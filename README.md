@@ -1,0 +1,62 @@
+# BDRPG Systems Editor
+
+## Run the Rust spatial kernel
+
+The native library can author sparse cardinal maps, compile shared boundaries and walk directed links. The two fixtures run without a renderer, assets or downloaded crates. From the project directory:
+
+```sh
+cargo test --workspace --locked --offline
+cargo run --example walk -- cardinal 20 30 40
+cargo run --example walk -- archive 2 4 5 1
+```
+
+The archive starts at node 1. Its door leads to 2 and its return shortcut leads from 5 to 1. Asking for `archive 5` at the start reports a blocked route and exits with status 1. The fixture definitions are in [fixtures](fixtures). The native desktop window, project files and first-person camera are pending. See the [implementation sequence and status](docs/ROADMAP.md).
+
+## Play the browser workshop
+
+Open **target/Passage Workshop.html** in your browser. On the painted sheet, drag the floor brush to make a passage. Paint adjacent rows for a room. Choose **Wall** to draw boundaries and **Marker** to leave a note. Undo removes one stroke. Export the active map to keep it after closing the page.
+
+**Smart Draw** fills a rectangular room. Drag between opposite floor squares to preview it, then release to place its outer walls. Press **G** before dragging for a diagonal room. Extending a room opens shared automatic walls and preserves hand-drawn partitions. **Esc** cancels the preview, and **Undo** removes one completed stroke.
+
+Painting starts in four cardinal directions. Press **G** or choose **Diagonal brush** between strokes to rotate the four directions by 45°. Press again to return to cardinal painting. In **Playtest**, W/S moves forward or back and A/D turns 90° in place. G switches facing between the cardinal and diagonal sets. Forward follows an open, unambiguous shallow bend. At a wall or a square corner, the player stops facing ahead.
+
+### 3D preview and mesh export
+
+Open **3D preview** below the painted map. Drag **View angle** to inspect the floors and walls. **Export 3D mesh (.obj)** produces separate floor and wall objects for a 3D editor such as Blender. Use **Export map** to keep an editable workshop copy, including markers. This first mesh uses one floor level, one world unit per grid square, and walls 1.5 units high.
+
+New diagonal strokes step between the centers of neighboring grid squares. Earlier painted maps retain their authored positions when imported.
+
+### Passage construction
+
+Select **Lantern Galleries** in the map selector to edit the original passage layout or try elevation changes. Choose **Playtest** and press **W** or **↑** to walk from the entry hall to the lookout. Forward follows the angled passage and crosses the steps. **S** or **↓** retraces the route. At the far end, read the inscription.
+
+In **Edit map**, select Lantern walk. Set its elevation to **0** for a level entry, **1** for steps, or **2** to block the entry. The prototype uses one elevation level as its provisional step limit. Set width and length in tiles. Cardinal walls follow grid lines. Changing a heading or length moves the connected run beyond the exit with it. Select a free exit to extend the passage. Undo and Redo let you compare layouts. Export your map before closing the page to keep your edits. Import the JSON file to resume.
+
+## Build from source
+
+Rust, Cargo and Python 3 build the standalone offline HTML file. The final command uses Node to exercise the Wasm inside that file.
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo test
+python3 editor/build.py
+node tests/workshop.mjs
+```
+
+## Start here
+
+1. Read [AGENTS.md](AGENTS.md) and the [specification](docs/SPECIFICATION.md).
+2. See the [Bend feasibility results](docs/FORMAL-VERIFICATION.md) and the conditions for running the checker.
+3. Build the original test map and follow the first prototype sequence in the [roadmap](docs/ROADMAP.md).
+4. Use the [test plan](docs/TEST-PLAN.md) to record results and open issues.
+
+| Document | Use |
+|---|---|
+| [Architecture](docs/ARCHITECTURE.md) | Ownership, compilation and runtime boundaries |
+| [Data model](docs/DATA-MODEL.md) | Authored records, logical heading and elevation |
+| [Design decisions](docs/DESIGN-DECISIONS.md) | Accepted direction, proposals and open questions |
+| [UI](docs/UI.md) | Authoring and playtest workflow |
+| [Research](docs/RESEARCH.md) | Reference games and deferred ideas |
+| [Changelog](CHANGELOG.md) | Documentation and development history |
+
+Source: [DRPG Systems Editor Planning](chatgpt-conversation://6b0f63b6-0be0-83e8-aa83-315920126940). The available history contained five turns, with several long assistant replies truncated. The initial numbered specification was visible through the user's revisions and the assistant's recap. Treat unrecovered details as open. The prototype fixture and acceptance checks are new planning proposals.

@@ -1,0 +1,12 @@
+[package]
+name = "bdrpg-desktop-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# A failed desktop dependency resolution must leave the offline workshop buildable.
+[workspace]
+
+[dependencies]
+bevy = "=0.20.0"
+bevy_egui = "=0.43.1"

@@ -1,0 +1,33 @@
+[
+  {
+    "name": "level cardinal join",
+    "pieces": [[0,0,0,1,0,0], [1024,0,0,1,0,0]],
+    "status": 1, "forward": true
+  },
+  {
+    "name": "angled step at the trial limit",
+    "pieces": [[0,0,0,1,-1,0], [1024,0,2,1,0,0]],
+    "status": 1, "forward": true
+  },
+  {
+    "name": "level gap over trial limit",
+    "pieces": [[0,0,0,1,-1,0], [1024,0,2,1,1,0]],
+    "status": -3, "forward": false
+  },
+  {
+    "name": "doorway sealed on destination side",
+    "pieces": [[0,0,0,1,0,0], [1024,0,0,1,0,1]],
+    "status": -2, "forward": false
+  },
+  {
+    "name": "two compatible destinations",
+    "pieces": [[0,0,0,1,0,0], [1024,0,2,1,0,0], [1024,0,14,1,0,0]],
+    "status": -4, "forward": false
+  },
+  {
+    "name": "out-of-range legacy heading rejected",
+    "pieces": [[0,0,0,1,0,0]],
+    "invalidPiece": [1024,0,16,1,0,0],
+    "status": -1, "forward": false
+  }
+]
