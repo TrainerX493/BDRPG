@@ -26,3 +26,23 @@ for (const sample of cases) {
     assert.deepEqual(position(), before);
   });
 }
+
+test('a fresh instance starts facing forward before the first reset', async () => {
+  const { exports: core } = await WebAssembly.instantiate(wasm);
+  assert.equal(core.add(0, 0, 0, 2, 0, 0), 1);
+  assert.equal(core.walk(1), 1);
+  assert.equal(core.position(1), 1);
+  assert.equal(core.position(2), 1);
+});
+
+test('a wall at the current level takes precedence over a height gap in either order', async () => {
+  const wall = [1024, 0, 0, 1, 0, 1];
+  const upper = [1024, 0, 2, 1, 3, 0];
+  for (const neighbors of [[wall, upper], [upper, wall]]) {
+    const { exports: core } = await WebAssembly.instantiate(wasm);
+    core.clear();
+    for (const piece of [[0, 0, 0, 1, 0, 0], ...neighbors]) assert.equal(core.add(...piece), 1);
+    assert.equal(core.connection(0, 1), -2);
+    assert.equal(core.walk(1), 0);
+  }
+});

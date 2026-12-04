@@ -20,20 +20,27 @@ fn run() -> Result<(), String> {
     for arg in args {
         let destination = NodeId(arg.parse().map_err(|_| format!("Invalid node ID: {arg}"))?);
         let from = player.current();
-        let mut exits = revision.links().iter().filter(|(_, link)| {
-            link.from == from && link.to == destination
-        });
-        let (&id, link) = exits.next()
+        let mut exits = revision
+            .links()
+            .iter()
+            .filter(|(_, link)| link.from == from && link.to == destination);
+        let (&id, link) = exits
+            .next()
             .ok_or_else(|| format!("No connection from {} to {}", from.0, destination.0))?;
         if exits.next().is_some() {
-            return Err(format!("Multiple connections from {} to {}", from.0, destination.0));
+            return Err(format!(
+                "Multiple connections from {} to {}",
+                from.0, destination.0
+            ));
         }
         if !player.follow(id) {
             return Err(format!("Cannot follow {id:?}"));
         }
         println!("{} -> {} via {:?}", from.0, player.current().0, link.travel);
     }
-    let exits: Vec<_> = revision.links().values()
+    let exits: Vec<_> = revision
+        .links()
+        .values()
         .filter(|link| link.from == player.current())
         .map(|link| link.to.0)
         .collect();

@@ -34,13 +34,14 @@ In **Edit map**, select Lantern walk. Set its elevation to **0** for a level ent
 
 ## Build from source
 
-Rust, Cargo and Python 3 build the standalone offline HTML file. The final command uses Node to exercise the Wasm inside that file.
+Rust, Cargo and Python 3 build the standalone offline HTML file. The Node tests exercise its Wasm and the bundled editor event handlers.
 
 ```sh
 rustup target add wasm32-unknown-unknown
 cargo test
 python3 editor/build.py
 node tests/workshop.mjs
+node tests/workshop-ui.mjs
 ```
 
 ## Start here

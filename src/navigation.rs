@@ -1,5 +1,7 @@
 //! Derived structures for one revision. Preview movement consumes an immutable compiled map.
-use crate::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, NodeId, TransitionId, TransitionKind};
+use crate::dungeon::{
+    Boundary, BoundaryId, BoundaryKind, Dungeon, NodeId, TransitionId, TransitionKind,
+};
 use crate::spatial::{Cell, Edge, Side};
 use std::collections::BTreeMap;
 
@@ -44,9 +46,15 @@ impl PlanBoundary {
         let (x, y, z) = (2.0 * x as f64, edge.level().meters(), 2.0 * z as f64);
         let section = |from: f64, to: f64, low: f64, high: f64| {
             if along_x {
-                Block { min: [x + from, y + low, z - 0.06], max: [x + to, y + high, z + 0.06] }
+                Block {
+                    min: [x + from, y + low, z - 0.06],
+                    max: [x + to, y + high, z + 0.06],
+                }
             } else {
-                Block { min: [x - 0.06, y + low, z + from], max: [x + 0.06, y + high, z + to] }
+                Block {
+                    min: [x - 0.06, y + low, z + from],
+                    max: [x + 0.06, y + high, z + to],
+                }
             }
         };
         let blocks = match boundary.kind {
@@ -57,7 +65,11 @@ impl PlanBoundary {
                 section(0.4, 1.6, 2.2, 3.0),
             ],
         };
-        Self { edge, boundary, blocks }
+        Self {
+            edge,
+            boundary,
+            blocks,
+        }
     }
 }
 
@@ -86,15 +98,22 @@ impl Dungeon {
             }
         }
         for t in self.transitions().values() {
-            links.insert(LinkId::Transition(t.id), Link {
-                from: t.from,
-                to: t.to,
-                travel: Travel::Transition(t.kind),
-            });
+            links.insert(
+                LinkId::Transition(t.id),
+                Link {
+                    from: t.from,
+                    to: t.to,
+                    travel: Travel::Transition(t.kind),
+                },
+            );
         }
         CompiledMap {
             floors: self.floors().clone(),
-            boundaries: self.boundaries().iter().map(|(&e, &b)| PlanBoundary::build(e, b)).collect(),
+            boundaries: self
+                .boundaries()
+                .iter()
+                .map(|(&e, &b)| PlanBoundary::build(e, b))
+                .collect(),
             links,
             start: self.start(),
         }
@@ -115,7 +134,10 @@ impl CompiledMap {
     }
 
     pub fn preview(&self) -> Option<Preview<'_>> {
-        Some(Preview { revision: self, current: self.start? })
+        Some(Preview {
+            revision: self,
+            current: self.start?,
+        })
     }
 }
 

@@ -1,13 +1,13 @@
 # Roadmap
 
-## Session status · 2026-12-02
+## Session status · 2026-12-03
 
 | Phase | Observed state | Exit work |
 |---|---|---|
-| P0 | Existing Cargo package rebuilt for native and Wasm. Packaged Wasm exercised on six cases. Compatible native UI dependencies identified and an isolated probe prepared. | Resolve the probe dependencies, run its window and click test, install/check rustfmt and Clippy, run the independent Bend verdict. |
-| P1 | Sparse cardinal model, canonical boundary records, commands, history, validated record round trips, deterministic directed navigation and two runnable fixtures. | Add versioned project/map JSON, map identity allocation and atomic saves. Test invalid files, interrupted saves, and reload of both fixtures. |
+| P0 | Existing Cargo package rebuilt for native and Wasm. Packaged Wasm and workshop event handlers tested. Bevy/egui probe builds and links offline. Rustfmt and strict Clippy pass. | Exercise the probe window and pointer input in a graphical session. Run the independent Bend verdict. |
+| P1 | Sparse cardinal model, canonical boundary records, commands, history, validated record round trips, deterministic directed navigation and two runnable fixtures. Native atomic file replacement passes failure and concurrent-write tests. | Connect the file writer to versioned project/map JSON and map identity allocation. Test invalid files, interrupted saves, and reload of both fixtures. |
 | P2–P4 | Pre-existing workshop provides browser painting, map-file import/export, an axonometric mesh view and top-down playtest. Desktop GUI and first-person preview are pending. | Bind desktop tools and rendering to one compiled revision. Exercise the milestone workflow from project creation through reopening. |
-| P5 | The passage workshop has an angled fixture. The cardinal kernel separates elevations and supports explicit directed stair links. | Verify authored angled, ramp and stacked bridge fixtures in map, 3D and first-person views. |
+| P5 | The passage workshop has an angled fixture. The cardinal kernel separates elevations and supports explicit directed stair links. | Define a clearance rule for walls crossing other elevations. Exercise the documented low-bridge case and verify angled, ramp and stacked bridge fixtures in map, 3D and first-person views. |
 
 ## Implementation sequence for the desktop milestone
 

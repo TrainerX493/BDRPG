@@ -2,16 +2,30 @@ pub mod dungeon;
 pub mod navigation;
 pub mod records;
 pub mod spatial;
+#[cfg(not(target_family = "wasm"))]
+pub mod storage;
 
 use std::cell::RefCell;
 
 const STEP_LIMIT: i32 = 1;
 // One tile is 1024 map units. Shared ends use exact integer coordinates.
 const DIRECTIONS: [(i32, i32); 16] = [
-    (1024, 0), (946, -392), (724, -724), (392, -946),
-    (0, -1024), (-392, -946), (-724, -724), (-946, -392),
-    (-1024, 0), (-946, 392), (-724, 724), (-392, 946),
-    (0, 1024), (392, 946), (724, 724), (946, 392),
+    (1024, 0),
+    (946, -392),
+    (724, -724),
+    (392, -946),
+    (0, -1024),
+    (-392, -946),
+    (-724, -724),
+    (-946, -392),
+    (-1024, 0),
+    (-946, 392),
+    (-724, 724),
+    (-392, 946),
+    (0, 1024),
+    (392, 946),
+    (724, 724),
+    (946, 392),
 ];
 
 #[derive(Clone, Copy)]
@@ -31,9 +45,13 @@ impl Piece {
     }
 
     fn outward(&self, side: usize) -> spatial::Heading {
-        let heading = spatial::Heading::from_workshop(self.heading as u8)
-            .expect("validated piece heading");
-        if side == 0 { heading.opposite() } else { heading }
+        let heading =
+            spatial::Heading::from_workshop(self.heading as u8).expect("validated piece heading");
+        if side == 0 {
+            heading.opposite()
+        } else {
+            heading
+        }
     }
 }
 
@@ -41,44 +59,67 @@ type End = (usize, usize);
 
 #[derive(Debug, PartialEq)]
 enum Join {
-    Empty, Wall, High, Ambiguous, Connected(End),
+    Empty,
+    Wall,
+    High,
+    Ambiguous,
+    Connected(End),
 }
 
 fn candidate(pieces: &[Piece], (id, side): End) -> Join {
     let a = pieces[id];
-    if a.closed[side] { return Join::Wall; }
-    let mut result = Join::Empty;
+    if a.closed[side] {
+        return Join::Wall;
+    }
+    let point = a.end(side);
+    let outward = a.outward(side);
+    let mut open = None;
+    let mut blocked = Join::Empty;
     for (other, b) in pieces.iter().enumerate().filter(|(other, _)| *other != id) {
         for entry in 0..2 {
-            if b.end(entry) != a.end(side) || a.outward(side) == b.outward(entry) { continue; }
-            let reason = if a.level.abs_diff(b.level) > STEP_LIMIT as u32 {
-                Join::High
+            if b.end(entry) != point || outward == b.outward(entry) {
+                continue;
+            }
+            if a.level.abs_diff(b.level) > STEP_LIMIT as u32 {
+                if blocked == Join::Empty {
+                    blocked = Join::High;
+                }
             } else if b.closed[entry] {
-                Join::Wall
-            } else {
-                if matches!(result, Join::Connected(_)) { return Join::Ambiguous; }
-                Join::Connected((other, entry))
-            };
-            if !matches!(result, Join::Connected(_)) { result = reason; }
+                blocked = Join::Wall;
+            } else if open.replace((other, entry)).is_some() {
+                return Join::Ambiguous;
+            }
         }
     }
-    result
+    open.map_or(blocked, Join::Connected)
 }
 
 fn join(pieces: &[Piece], end: End) -> Join {
     let result = candidate(pieces, end);
     if let Join::Connected(other) = result {
-        if candidate(pieces, other) != Join::Connected(end) { return Join::Ambiguous; }
+        if candidate(pieces, other) != Join::Connected(end) {
+            return Join::Ambiguous;
+        }
     }
     result
 }
 
-#[derive(Default)]
 struct World {
     pieces: Vec<Piece>,
     current: usize,
     cell: i32,
     direction: i32,
+}
+
+impl Default for World {
+    fn default() -> Self {
+        Self {
+            pieces: Vec::new(),
+            current: 0,
+            cell: 0,
+            direction: 1,
+        }
+    }
 }
 
 impl World {
@@ -92,7 +133,11 @@ impl World {
         let side = usize::from(direction > 0);
         if let Join::Connected((other, entry)) = join(&self.pieces, (self.current, side)) {
             self.current = other;
-            self.cell = if entry == 0 { 0 } else { self.pieces[other].length - 1 };
+            self.cell = if entry == 0 {
+                0
+            } else {
+                self.pieces[other].length - 1
+            };
             self.direction = if entry == 0 { input } else { -input };
             return true;
         }
@@ -103,17 +148,33 @@ impl World {
 thread_local! { static WORLD: RefCell<World> = RefCell::new(World::default()); }
 
 #[no_mangle]
-pub extern "C" fn clear() { WORLD.with(|w| *w.borrow_mut() = World { direction: 1, ..World::default() }); }
+pub extern "C" fn clear() {
+    WORLD.with(|w| *w.borrow_mut() = World::default());
+}
 
 #[no_mangle]
 pub extern "C" fn add(x: i32, y: i32, heading: u32, length: i32, level: i32, walls: u32) -> bool {
-    if x.unsigned_abs() > 1_000_000 || y.unsigned_abs() > 1_000_000 || heading >= 16 ||
-       !(1..=24).contains(&length) || level.unsigned_abs() > 16 || walls > 3 { return false; }
+    if x.unsigned_abs() > 1_000_000
+        || y.unsigned_abs() > 1_000_000
+        || heading >= 16
+        || !(1..=24).contains(&length)
+        || level.unsigned_abs() > 16
+        || walls > 3
+    {
+        return false;
+    }
     WORLD.with(|w| {
         let mut w = w.borrow_mut();
-        if w.pieces.len() >= 128 { return false; }
-        w.pieces.push(Piece { start: (x, y), heading: heading as usize, length, level,
-            closed: [walls & 1 != 0, walls & 2 != 0] });
+        if w.pieces.len() >= 128 {
+            return false;
+        }
+        w.pieces.push(Piece {
+            start: (x, y),
+            heading: heading as usize,
+            length,
+            level,
+            closed: [walls & 1 != 0, walls & 2 != 0],
+        });
         true
     })
 }
@@ -121,17 +182,26 @@ pub extern "C" fn add(x: i32, y: i32, heading: u32, length: i32, level: i32, wal
 #[no_mangle]
 pub extern "C" fn vector(heading: usize, axis: usize) -> i32 {
     let (x, y) = DIRECTIONS[heading % 16];
-    if axis == 0 { x } else { y }
+    if axis == 0 {
+        x
+    } else {
+        y
+    }
 }
 
 #[no_mangle]
 pub extern "C" fn connection(id: usize, side: usize) -> i32 {
     WORLD.with(|w| {
         let w = w.borrow();
-        if id >= w.pieces.len() || side > 1 { return -1; }
+        if id >= w.pieces.len() || side > 1 {
+            return -1;
+        }
         match join(&w.pieces, (id, side)) {
             Join::Connected((other, _)) => other as i32,
-            Join::Empty => -1, Join::Wall => -2, Join::High => -3, Join::Ambiguous => -4,
+            Join::Empty => -1,
+            Join::Wall => -2,
+            Join::High => -3,
+            Join::Ambiguous => -4,
         }
     })
 }
@@ -148,7 +218,11 @@ pub extern "C" fn walk(input: i32) -> bool {
 pub extern "C" fn position(field: usize) -> i32 {
     WORLD.with(|w| {
         let w = w.borrow();
-        match field { 0 => w.current as i32, 1 => w.cell, _ => w.direction }
+        match field {
+            0 => w.current as i32,
+            1 => w.cell,
+            _ => w.direction,
+        }
     })
 }
 
@@ -157,10 +231,28 @@ mod tests {
     use super::*;
 
     fn passage(level: i32, reverse: bool) -> World {
-        let room = Piece { start: (0, 0), heading: 0, length: 1, level: 0, closed: [false; 2] };
-        let mut arm = Piece { start: room.end(1), heading: 1, level, ..room };
-        if reverse { arm.start = arm.end(1); arm.heading = 9; }
-        World { pieces: vec![room, arm], direction: 1, ..World::default() }
+        let room = Piece {
+            start: (0, 0),
+            heading: 0,
+            length: 1,
+            level: 0,
+            closed: [false; 2],
+        };
+        let mut arm = Piece {
+            start: room.end(1),
+            heading: 1,
+            level,
+            ..room
+        };
+        if reverse {
+            arm.start = arm.end(1);
+            arm.heading = 9;
+        }
+        World {
+            pieces: vec![room, arm],
+            direction: 1,
+            ..World::default()
+        }
     }
 
     #[test]
@@ -185,7 +277,10 @@ mod tests {
         w.pieces[1].closed[0] = true;
         assert!(!w.advance(1));
         w.pieces[1].closed[0] = false;
-        w.pieces.push(Piece { heading: 2, ..w.pieces[1] });
+        w.pieces.push(Piece {
+            heading: 2,
+            ..w.pieces[1]
+        });
         assert_eq!(join(&w.pieces, (0, 1)), Join::Ambiguous);
         assert_eq!(join(&w.pieces, (1, 0)), Join::Ambiguous);
     }

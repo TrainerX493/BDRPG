@@ -442,12 +442,17 @@
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   };
+  let latestImport = 0;
   $('file').onchange = async e => {
     const file = e.target.files[0];
     if (!file) return;
+    const request = ++latestImport;
+    e.target.value = '';
     try {
       if (file.size > 1024 * 1024) throw Error('Map file is too large.');
-      const map = JSON.parse(await file.text());
+      const contents = await file.text();
+      if (request !== latestImport) return;
+      const map = JSON.parse(contents);
       if(map.version===2||map.version===3){
         painter.load(map);showMap('paint');notice('Painted map imported.');return;
       }
@@ -458,9 +463,8 @@
       showMap('passages');
       notice('Map imported.');
     } catch (err) {
-      notice('Import failed. ' + err.message);
+      if (request === latestImport) notice('Import failed. ' + err.message);
     }
-    e.target.value = '';
   };
   new ResizeObserver(draw).observe(canvas);
   compile();

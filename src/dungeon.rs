@@ -1,6 +1,6 @@
 //! Sparse, authored cardinal structures. Only a successful transaction replaces the map.
 use crate::spatial::{Cell, Edge, Side};
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub struct NodeId(pub u64);
@@ -64,6 +64,7 @@ pub struct Dungeon {
     floors: BTreeMap<NodeId, Cell>,
     occupants: BTreeMap<Cell, NodeId>,
     boundaries: BTreeMap<Edge, Boundary>,
+    boundary_ids: BTreeSet<BoundaryId>,
     transitions: BTreeMap<TransitionId, Transition>,
     start: Option<NodeId>,
 }
@@ -90,14 +91,23 @@ impl Dungeon {
     }
 
     fn cell(&self, id: NodeId) -> Result<Cell, EditError> {
-        self.floors.get(&id).copied().ok_or(EditError::MissingNode(id))
+        self.floors
+            .get(&id)
+            .copied()
+            .ok_or(EditError::MissingNode(id))
+    }
+
+    fn remove_boundary(&mut self, edge: Edge) {
+        if let Some(boundary) = self.boundaries.remove(&edge) {
+            self.boundary_ids.remove(&boundary.id);
+        }
     }
 
     fn vacate(&mut self, cell: Cell) {
         self.occupants.remove(&cell);
         for side in Side::ALL {
             if cell.neighbor(side).and_then(|n| self.at(n)).is_none() {
-                self.boundaries.remove(&cell.edge(side));
+                self.remove_boundary(cell.edge(side));
             }
         }
     }
@@ -142,14 +152,14 @@ impl Dungeon {
                     if previous.id != boundary.id {
                         return Err(EditError::EdgeOccupied(edge));
                     }
-                } else if self.boundaries.values().any(|b| b.id == boundary.id) {
+                } else if !self.boundary_ids.insert(boundary.id) {
                     return Err(EditError::DuplicateBoundary(boundary.id));
                 }
                 self.boundaries.insert(edge, boundary);
             }
             Edit::Open(id, side) => {
                 let edge = self.cell(id)?.edge(side);
-                self.boundaries.remove(&edge);
+                self.remove_boundary(edge);
             }
             Edit::AddTransition(t) => {
                 if self.transitions.contains_key(&t.id) {
@@ -160,7 +170,9 @@ impl Dungeon {
                 self.transitions.insert(t.id, t);
             }
             Edit::RemoveTransition(id) => {
-                self.transitions.remove(&id).ok_or(EditError::MissingTransition(id))?;
+                self.transitions
+                    .remove(&id)
+                    .ok_or(EditError::MissingTransition(id))?;
             }
             Edit::SetStart(start) => {
                 if let Some(id) = start {
@@ -214,7 +226,8 @@ impl History {
             if self.past.len() == 50 {
                 self.past.pop_front();
             }
-            self.past.push_back(std::mem::replace(&mut self.current, candidate));
+            self.past
+                .push_back(std::mem::replace(&mut self.current, candidate));
             self.future.clear();
         }
         Ok(())
@@ -222,7 +235,8 @@ impl History {
 
     pub fn undo(&mut self) -> bool {
         if let Some(previous) = self.past.pop_back() {
-            self.future.push(std::mem::replace(&mut self.current, previous));
+            self.future
+                .push(std::mem::replace(&mut self.current, previous));
             true
         } else {
             false
@@ -231,7 +245,8 @@ impl History {
 
     pub fn redo(&mut self) -> bool {
         if let Some(next) = self.future.pop() {
-            self.past.push_back(std::mem::replace(&mut self.current, next));
+            self.past
+                .push_back(std::mem::replace(&mut self.current, next));
             true
         } else {
             false

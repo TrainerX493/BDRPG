@@ -79,7 +79,11 @@ impl Side {
 
 impl Cell {
     pub fn new(x: i32, z: i32, level: i16) -> Self {
-        Self { x, z, level: Elevation(level) }
+        Self {
+            x,
+            z,
+            level: Elevation(level),
+        }
     }
 
     pub fn neighbor(self, side: Side) -> Option<Self> {
@@ -97,7 +101,11 @@ impl Cell {
     }
 
     pub fn center_meters(self) -> [f64; 3] {
-        [2.0 * f64::from(self.x) + 1.0, self.level.meters(), 2.0 * f64::from(self.z) + 1.0]
+        [
+            2.0 * f64::from(self.x) + 1.0,
+            self.level.meters(),
+            2.0 * f64::from(self.z) + 1.0,
+        ]
     }
 
     /// Endpoints ordered west-to-east or north-to-south, even at i32::MAX.
@@ -110,7 +118,11 @@ impl Cell {
             Side::South => ([x, z + 1], [x + 1, z + 1]),
             Side::West => ([x, z], [x, z + 1]),
         };
-        Edge { start, end, level: self.level }
+        Edge {
+            start,
+            end,
+            level: self.level,
+        }
     }
 }
 

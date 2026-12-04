@@ -58,3 +58,28 @@ The final all-target Cargo check passed with compiler warnings denied. The same 
 | Desktop feasibility | spikes/desktop/Cargo.toml, spikes/desktop/src/main.rs, .gitignore |
 | Documentation | README.md, CHANGELOG.md, docs/ROADMAP.md, docs/DATA-MODEL.md, docs/ARCHITECTURE.md, docs/DESIGN-DECISIONS.md, docs/FORMAL-VERIFICATION.md, docs/TEST-PLAN.md |
 | Rebuilt output | target/Passage Workshop.html and native/Wasm Cargo build artifacts |
+
+### Native save follow-up on baseline 85ed879
+
+Git now exposes the initialized master branch and baseline commit. The session sees the Git metadata mount as read-only. Fetching the pinned desktop manifest still failed at crates.io DNS, and adding the user-local rustfmt and Clippy components failed at the Rust distribution host. Bend 2 was absent.
+
+The native file writer passed three filesystem regressions in tests/storage.rs. They cover partial encoder output followed by failure and retry, a failed rename, and two concurrent writers. All 15 root tests passed with compiler warnings denied. The locked offline all-target Wasm compilation check passed. These are file-publication tests with synthetic payloads. The archive's JSON disk round trip and a Bend verdict are still pending.
+
+### Independent foundation review · 2026-12-03
+
+Reviewed the working tree based on 85ed879, including pending native storage changes. A second reviewer independently inspected the kernel, atomic writer, packaged workshop, desktop probe and verification evidence.
+
+| Check | Observed result after fixes |
+|---|---|
+| Native kernel and filesystem tests | All 17 tests passed in debug and release. The boundary-ID index releases IDs on opening or erasing a boundary. Saving to a symlink returns a pre-replacement error and preserves both the link and target. The directory case now exercises destination validation before rename. |
+| Packaged Wasm movement | Eight tests passed, including movement before the first reset and stable blocked-join diagnostics under both orderings of candidate pieces. A compatible closed endpoint takes precedence over an out-of-range height when no legal join exists. |
+| Workshop UI handlers | Two Node tests ran the bundled handlers with DOM/canvas stubs. Reloading the same file, overlapping file selections, clipped-sheet placement and legacy diagonal import passed. |
+| Packaging with a custom Cargo target | A clean copy using an external target directory produced HTML containing the exact Wasm bytes reported by Cargo. The previous builder failed to locate them. |
+| Code quality | Root and desktop rustfmt checks and strict offline Clippy checks passed. Root all-target Wasm compilation passed with compiler warnings denied. |
+| Desktop | Locked offline Bevy/egui check and native executable build passed. Starting the probe exited 101 with Wayland NoCompositor before window creation. Pointer interaction remains unverified. |
+| Bend | The verdict command exited 127 because the checker was absent. Zero checked proofs. |
+| Boundary load cost | One optimized native run loaded 16,384 distinct north boundaries in approximately 511 ms before the index and 9 ms afterwards. The supplied batch used 128 cells per row. Timings illustrate this machine and input. |
+
+The open stacked-floor clearance case and legacy turn semantics are recorded in ARCHITECTURE.md. Whole-map snapshots still scale with map size for each retained undo revision. Profile representative brush strokes before expanding the history implementation.
+
+Behavioral changes are in src/lib.rs, src/dungeon.rs, src/storage.rs and editor/{app.js,painter.js,build.py}. Regressions are in tests/{kernel.rs,storage.rs,workshop.mjs,workshop-ui.mjs}. Rustfmt also normalized existing Rust examples, fixtures and kernel modules.

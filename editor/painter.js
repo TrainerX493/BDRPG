@@ -170,7 +170,9 @@ function createPainter(core, notice) {
   function markFloor(p, h) {
     const key = pointKey(p);
     if (!insideFloor(p) || floors.has(key) || floors.size >= 2048) return;
-    floors.set(key, {x: p[0], y: p[1], h, note: '', ...(h % 4 === 2 ? {centered: true} : {})});
+    const floor = {x: p[0], y: p[1], h, note: '', ...(h % 4 === 2 ? {centered: true} : {})};
+    if (!footprint(floor).every(inside)) return;
+    floors.set(key, floor);
     stroke.changed = true;
   }
   function markWall(a, b) {
@@ -574,13 +576,12 @@ function createPainter(core, notice) {
     if (hover && !player && !stroke && inside(hover)) {
       if (tool === 'wall')
         line(...nearestEdge(hover), '#af7443', 3);
-      else
-        fillTile(
-            tileCorners(
-                tool === 'floor' || tool === 'smart' ? cell(hover) :
-                                                       nearestFloor(hover) || cell(hover),
-                diagonalBrush),
-            '#42786845');
+      else {
+        const placing = tool === 'floor' || tool === 'smart';
+        const center = placing ? cell(hover) : nearestFloor(hover) || cell(hover);
+        const corners = tileCorners(center, diagonalBrush);
+        if (!placing || corners.every(inside)) fillTile(corners, '#42786845');
+      }
     }
     if (player) {
       ctx.save();

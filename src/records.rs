@@ -27,13 +27,21 @@ impl Dungeon {
             for side in Side::ALL {
                 if let Some(&boundary) = self.boundaries().get(&cell.edge(side)) {
                     if seen.insert(boundary.id) {
-                        boundaries.push(BoundaryRecord { floor, side, boundary });
+                        boundaries.push(BoundaryRecord {
+                            floor,
+                            side,
+                            boundary,
+                        });
                     }
                 }
             }
         }
         MapRecords {
-            floors: self.floors().iter().map(|(&id, &cell)| (id, cell)).collect(),
+            floors: self
+                .floors()
+                .iter()
+                .map(|(&id, &cell)| (id, cell))
+                .collect(),
             boundaries,
             transitions: self.transitions().values().copied().collect(),
             start: self.start(),
@@ -51,7 +59,11 @@ impl Dungeon {
             if !ids.insert(record.boundary.id) {
                 return Err(EditError::DuplicateBoundary(record.boundary.id));
             }
-            edits.push(Edit::SetBoundary(record.floor, record.side, record.boundary));
+            edits.push(Edit::SetBoundary(
+                record.floor,
+                record.side,
+                record.boundary,
+            ));
         }
         edits.extend(records.transitions.iter().copied().map(Edit::AddTransition));
         edits.push(Edit::SetStart(records.start));
