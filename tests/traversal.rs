@@ -1,0 +1,271 @@
+use bdrpg::dungeon::{
+    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId, Transition, TransitionId,
+    TransitionKind,
+};
+use bdrpg::layout::{LayoutEdit, Surface, SurfaceId, SurfaceRef};
+use bdrpg::metrics::Dimensions;
+use bdrpg::navigation::{FollowError, LinkId, Obstruction, Travel, Traversal};
+use bdrpg::spatial::{Cell, Elevation, Side};
+
+const A: NodeId = NodeId(1);
+const B: NodeId = NodeId(2);
+const EDGE: LinkId = LinkId::Neighbor(A, B);
+
+fn pair(from: Cell, to: Cell) -> Dungeon {
+    Dungeon::default()
+        .edited(&[
+            Edit::Paint(A, from),
+            Edit::Paint(B, to),
+            Edit::SetStart(Some(A)),
+        ])
+        .unwrap()
+}
+
+fn boundary(kind: BoundaryKind) -> Boundary {
+    Boundary {
+        id: BoundaryId(1),
+        kind,
+    }
+}
+
+#[test]
+fn upper_walk_crosses_lower_wall_only_when_clear() {
+    let lower = Cell::new(0, 0, 0);
+    let cause = Obstruction::AuthoredBoundary(lower.edge(Side::East), BoundaryId(1));
+    for (level, expected) in [(4, Traversal::Blocked(cause)), (12, Traversal::Walk)] {
+        let map = pair(Cell::new(0, 0, level), Cell::new(1, 0, level))
+            .edited(&[
+                Edit::Paint(NodeId(3), lower),
+                Edit::SetBoundary(NodeId(3), Side::East, boundary(BoundaryKind::Wall)),
+            ])
+            .unwrap()
+            .compile();
+        assert_eq!(map.links()[&EDGE].travel, Travel::Walk);
+        assert_eq!(map.traversal(EDGE), Some(&expected));
+        let mut player = map.try_preview().unwrap();
+        match expected {
+            Traversal::Blocked(cause) => {
+                assert_eq!(
+                    player.try_follow(EDGE, |_| panic!("physical check precedes permission")),
+                    Err(FollowError::Blocked(cause))
+                );
+                assert_eq!(player.current(), A);
+            }
+            _ => assert!(player.follow(EDGE)),
+        }
+    }
+}
+
+#[test]
+fn custom_and_cardinal_overhead_surfaces_are_physical() {
+    let base = pair(Cell::new(0, 0, 0), Cell::new(1, 0, 0));
+    let custom = SurfaceId(1);
+    let roof = |level| {
+        Edit::Layout(LayoutEdit::AddSurface(
+            custom,
+            Surface {
+                min: [3, 1],
+                max: [5, 3],
+                level: Elevation(level),
+            },
+        ))
+    };
+    let obstructed = base.edited(&[roof(7)]).unwrap().compile();
+    assert_eq!(
+        obstructed.traversal(EDGE),
+        Some(&Traversal::Blocked(Obstruction::Surface(
+            SurfaceRef::Custom(custom)
+        )))
+    );
+    assert!(obstructed.try_preview().is_ok());
+    let clear = base.edited(&[roof(8)]).unwrap().compile();
+    assert!(clear.try_preview().unwrap().follow(EDGE));
+    let cardinal = base
+        .edited(&[Edit::Paint(NodeId(3), Cell::new(0, 0, 7))])
+        .unwrap()
+        .compile();
+    assert!(matches!(
+        cardinal.try_preview(),
+        Err(FollowError::Blocked(Obstruction::Surface(
+            SurfaceRef::Floor(NodeId(3))
+        )))
+    ));
+}
+
+#[test]
+fn doorway_uses_configured_geometry_and_separate_runtime_permission() {
+    let base = pair(Cell::new(0, 0, 0), Cell::new(1, 0, 0))
+        .edited(&[Edit::SetBoundary(
+            A,
+            Side::East,
+            boundary(BoundaryKind::Door),
+        )])
+        .unwrap();
+    let normal = base.compile();
+    let blocks = &normal.boundaries()[0].blocks;
+    assert_eq!(blocks[0].min, [1.9, 0.0, 0.0]);
+    assert_eq!(blocks[0].max, [2.1, 3.0, 0.4]);
+    assert_eq!(blocks[2].min, [1.9, 2.2, 0.4]);
+    assert_eq!(blocks[2].max, [2.1, 3.0, 1.6]);
+    let mut player = normal.try_preview().unwrap();
+    assert_eq!(
+        player.try_follow(EDGE, |link| link.travel != Travel::Door(BoundaryId(1))),
+        Err(FollowError::Denied)
+    );
+    assert_eq!(player.current(), A);
+    assert!(player.follow(EDGE));
+
+    let custom = Dimensions {
+        cell_mm: 3000,
+        wall_height_mm: 2600,
+        wall_thickness_mm: 300,
+        door_width_mm: 500,
+        door_height_mm: 1800,
+        ..Dimensions::default()
+    };
+    let exact = base
+        .edited(&[Edit::SetDimensions(custom)])
+        .unwrap()
+        .compile();
+    assert_eq!(exact.boundaries()[0].blocks[2].min, [2.85, 1.8, 1.25]);
+    assert_eq!(exact.boundaries()[0].blocks[2].max, [3.15, 2.6, 1.75]);
+    assert_eq!(exact.traversal(EDGE), Some(&Traversal::Walk));
+    for dims in [
+        Dimensions {
+            door_width_mm: 499,
+            ..custom
+        },
+        Dimensions {
+            door_height_mm: 1799,
+            ..custom
+        },
+    ] {
+        let map = base.edited(&[Edit::SetDimensions(dims)]).unwrap().compile();
+        assert!(matches!(
+            map.traversal(EDGE),
+            Some(Traversal::Blocked(Obstruction::AuthoredBoundary(
+                _,
+                BoundaryId(1)
+            )))
+        ));
+    }
+}
+
+#[test]
+fn generated_lower_exterior_wall_can_be_overridden() {
+    let lower = Cell::new(0, 0, 0);
+    let edge = lower.edge(Side::East);
+    let base = pair(Cell::new(0, 0, 4), Cell::new(1, 0, 4))
+        .edited(&[Edit::Paint(NodeId(3), lower), Edit::SetExteriorWalls(true)])
+        .unwrap();
+    let generated = base.compile();
+    assert_eq!(generated.generated_walls()[&edge].min[0], 1.9);
+    assert_eq!(
+        generated.traversal(EDGE),
+        Some(&Traversal::Blocked(Obstruction::GeneratedWall(edge)))
+    );
+    let open = base
+        .edited(&[Edit::Open(NodeId(3), Side::East)])
+        .unwrap()
+        .compile();
+    assert!(!open.generated_walls().contains_key(&edge));
+    assert!(open.try_preview().unwrap().follow(EDGE));
+}
+
+fn transition(id: u64, from: NodeId, to: NodeId, kind: TransitionKind) -> Edit {
+    Edit::AddTransition(Transition {
+        id: TransitionId(id),
+        from,
+        to,
+        kind,
+    })
+}
+
+#[test]
+fn stair_requires_explicit_flight_and_traverses_in_both_authored_directions() {
+    let up = LinkId::Transition(TransitionId(1));
+    let down = LinkId::Transition(TransitionId(2));
+    let base = pair(Cell::new(0, 0, 0), Cell::new(1, 0, 4))
+        .edited(&[
+            transition(1, A, B, TransitionKind::Stair),
+            transition(2, B, A, TransitionKind::Stair),
+        ])
+        .unwrap();
+    let abstract_map = base.compile();
+    assert_eq!(abstract_map.traversal(up), Some(&Traversal::AbstractStair));
+    assert_eq!(
+        abstract_map.try_preview().unwrap().try_follow(up, |_| true),
+        Err(FollowError::AbstractStair)
+    );
+    let map = base
+        .edited(&[
+            Edit::SetStairRun(TransitionId(1), true),
+            Edit::SetStairRun(TransitionId(2), true),
+        ])
+        .unwrap()
+        .compile();
+    assert_eq!(map.traversal(up), Some(&Traversal::Stair));
+    assert_eq!(map.traversal(down), Some(&Traversal::Stair));
+    let ascent = map.stair_flight(TransitionId(1)).unwrap();
+    let descent = map.stair_flight(TransitionId(2)).unwrap();
+    assert_eq!(ascent.route[0], [1.0, 0.0, 1.0]);
+    assert_eq!(ascent.route.last(), Some(&[3.0, 1.0, 1.0]));
+    assert_eq!(ascent.treads.len(), 4);
+    assert_eq!(
+        ascent.route.iter().rev().collect::<Vec<_>>(),
+        descent.route.iter().collect::<Vec<_>>()
+    );
+    let mut player = map.try_preview().unwrap();
+    assert!(player.follow(up));
+    assert!(player.follow(down));
+    assert_eq!(player.current(), A);
+}
+
+#[test]
+fn physical_stair_rejects_invalid_run_and_obstruction_while_portal_can_bypass_route() {
+    let stair = LinkId::Transition(TransitionId(1));
+    let portal = LinkId::Transition(TransitionId(2));
+    let with_links = |base: Dungeon| {
+        base.edited(&[
+            transition(1, A, B, TransitionKind::Stair),
+            transition(2, A, B, TransitionKind::Portal),
+            Edit::SetStairRun(TransitionId(1), true),
+        ])
+        .unwrap()
+    };
+    for to in [Cell::new(0, 0, 4), Cell::new(1, 1, 4), Cell::new(1, 0, 5)] {
+        let map = with_links(pair(Cell::new(0, 0, 0), to)).compile();
+        assert_eq!(
+            map.traversal(stair),
+            Some(&Traversal::Blocked(Obstruction::InvalidStairRun))
+        );
+    }
+    let lower = Cell::new(0, 0, 0);
+    let map = with_links(pair(lower, Cell::new(1, 0, 4)))
+        .edited(&[Edit::SetBoundary(
+            A,
+            Side::East,
+            boundary(BoundaryKind::Wall),
+        )])
+        .unwrap()
+        .compile();
+    assert_eq!(
+        map.traversal(stair),
+        Some(&Traversal::Blocked(Obstruction::AuthoredBoundary(
+            lower.edge(Side::East),
+            BoundaryId(1)
+        )))
+    );
+    assert!(map.try_preview().unwrap().follow(portal));
+
+    let blocked_arrival = with_links(pair(lower, Cell::new(1, 0, 4)))
+        .edited(&[Edit::Paint(NodeId(3), Cell::new(1, 0, 6))])
+        .unwrap()
+        .compile();
+    assert_eq!(
+        blocked_arrival.traversal(portal),
+        Some(&Traversal::Blocked(Obstruction::Surface(
+            SurfaceRef::Floor(NodeId(3))
+        )))
+    );
+}

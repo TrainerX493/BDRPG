@@ -1,12 +1,12 @@
 //! V1 directory projects publish their cardinal maps together in project.json.
 use crate::dungeon::{Dungeon, Edit, UndoLog};
 use crate::records::MapRecords;
-use crate::storage::{save_atomic, SaveError};
+use crate::storage::{create_snapshot, save_atomic, SaveError};
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
 use std::collections::{btree_map::Entry, BTreeMap};
 use std::fs::{self, File, OpenOptions};
-use std::io::{self, BufReader, BufWriter, Write};
+use std::io::{self, BufReader, BufWriter, Read, Seek, Write};
 use std::path::Path;
 
 const MANIFEST: &str = "project.json";
@@ -80,6 +80,65 @@ fn open_manifest(path: &Path) -> io::Result<File> {
     Ok(file)
 }
 
+/// Inspect the destination on save so Save As also protects an existing older project.
+fn backup_before_migration(directory: &Path) -> io::Result<()> {
+    #[derive(Deserialize)]
+    struct Versions {
+        format: String,
+        project_version: u32,
+        maps: Vec<MapVersion>,
+    }
+    #[derive(Deserialize)]
+    struct MapVersion {
+        cardinal_version: u32,
+    }
+    let mut source = match open_manifest(&directory.join(MANIFEST)) {
+        Ok(file) => file,
+        Err(err) if err.kind() == io::ErrorKind::NotFound => return Ok(()),
+        Err(err) => return Err(err),
+    };
+    let versions: Versions = serde_json::from_reader(BufReader::new(&source))?;
+    if versions.format != FORMAT
+        || versions.project_version != PROJECT_VERSION
+        || versions
+            .maps
+            .iter()
+            .any(|m| !matches!(m.cardinal_version, 1 | CARDINAL_VERSION))
+    {
+        return Err(invalid(
+            "cannot overwrite a project with an unsupported version",
+        ));
+    }
+    if versions
+        .maps
+        .iter()
+        .all(|m| m.cardinal_version == CARDINAL_VERSION)
+    {
+        return Ok(());
+    }
+    source.rewind()?;
+    let mut original = Vec::new();
+    source.read_to_end(&mut original)?;
+    let backup = directory.join("project.pre-v2.json");
+    match create_snapshot(&backup, |out| out.write_all(&original)) {
+        Ok(()) => Ok(()),
+        Err(SaveError::BeforeReplace(err)) if err.kind() == io::ErrorKind::AlreadyExists => {
+            let mut previous = Vec::new();
+            open_manifest(&backup)?.read_to_end(&mut previous)?;
+            if previous != original {
+                return Err(invalid(
+                    "existing migration backup differs from project.json",
+                ));
+            }
+            // A previous backup publication might have failed during directory sync.
+            #[cfg(unix)]
+            File::open(directory)?.sync_all()?;
+            Ok(())
+        }
+        Err(SaveError::BeforeReplace(err) | SaveError::AfterReplace(err)) => Err(err),
+    }
+}
+
 impl Project {
     pub fn maps(&self) -> &BTreeMap<MapId, ProjectMap> {
         &self.maps
@@ -112,16 +171,21 @@ impl Project {
         let map = self.maps.get_mut(&id).ok_or_else(|| {
             io::Error::new(io::ErrorKind::NotFound, format!("unknown map {}", id.0))
         })?;
-        map.history.commit(&mut map.dungeon, edits)
+        map.history
+            .commit(&mut map.dungeon, edits)
             .map_err(|err| invalid(format!("map {}: {err:?}", id.0)))
     }
 
     pub fn undo_map(&mut self, id: MapId) -> bool {
-        self.maps.get_mut(&id).is_some_and(|map| map.history.undo(&mut map.dungeon))
+        self.maps
+            .get_mut(&id)
+            .is_some_and(|map| map.history.undo(&mut map.dungeon))
     }
 
     pub fn redo_map(&mut self, id: MapId) -> bool {
-        self.maps.get_mut(&id).is_some_and(|map| map.history.redo(&mut map.dungeon))
+        self.maps
+            .get_mut(&id)
+            .is_some_and(|map| map.history.redo(&mut map.dungeon))
     }
 
     /// Validate all maps before publishing a project to the caller.
@@ -140,7 +204,10 @@ impl Project {
             metadata: file.metadata,
         };
         for map in file.maps {
-            if !matches!((map.cardinal_version, map.records.spatial.is_some()), (1, false) | (CARDINAL_VERSION, true)) {
+            if !matches!(
+                (map.cardinal_version, map.records.spatial.is_some()),
+                (1, false) | (CARDINAL_VERSION, true)
+            ) {
                 return Err(invalid(format!(
                     "map {}: unsupported cardinal version {}",
                     map.id.0, map.cardinal_version
@@ -169,6 +236,7 @@ impl Project {
 
     /// Atomically replace the manifest inside an existing project directory.
     pub fn save(&self, directory: &Path) -> Result<(), SaveError> {
+        backup_before_migration(directory).map_err(SaveError::BeforeReplace)?;
         save_atomic(&directory.join(MANIFEST), |out| {
             let file = Manifest {
                 format: FORMAT.into(),

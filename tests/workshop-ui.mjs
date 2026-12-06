@@ -144,17 +144,35 @@ for (const route of routes.filter(r => r.cells.every(cell => cell[2] === 0))) {
   });
 }
 
-test('painted forward follows a single shallow bend but waits at a fork', async () => {
-  for (const fork of [false, true]) {
+for (const {name, notice, fork, wallAhead} of [
+  {name: 'follows a single shallow bend', notice: 'Upper'},
+  {name: 'waits at a fork', notice: 'Passage blocked.', fork: true},
+  {name: 'stops at a wall ahead of an open shallow bend', notice: 'Wall.', wallAhead: true}
+]) {
+  test('painted forward ' + name, async () => {
     const {get, selectFile} = await workshop();
     const tile = (x, y, note) => ({x, y, note, h: 2, centered: true});
     const floors = [tile(512, 1536, 'Start'), tile(1536, 1536, 'Bend'), tile(2560, 512, 'Upper')];
     if (fork) floors.push(tile(2560, 2560, 'Lower'));
-    await selectFile(saved(floors));
+    // At x = 2048 the diagonal crosses y = 1024, above the wall.
+    const walls = wallAhead ? [[[2048, 1280], [2048, 2304]]] : [];
+    await selectFile(JSON.stringify({version: 3, floors, walls}));
+    assert.equal(get('notice').textContent, 'Painted map imported.');
     get('play').onclick();
     get('paintForward').onclick();
     assert.equal(get('notice').textContent, 'Bend');
+    assert.equal(get('snapLabel').textContent, 'Facing E');
     get('paintForward').onclick();
-    assert.equal(get('notice').textContent, fork ? 'Passage blocked.' : 'Upper');
-  }
-});
+    assert.equal(get('notice').textContent, notice);
+    if (wallAhead) {
+      assert.equal(get('snapLabel').textContent, 'Facing E');
+      get('paintBack').onclick();
+      assert.equal(get('notice').textContent, 'Start');
+      get('paintForward').onclick();
+      assert.equal(get('notice').textContent, 'Bend');
+      get('rotateFacing').onclick();
+      get('paintForward').onclick();
+      assert.equal(get('notice').textContent, 'Upper');
+    }
+  });
+}

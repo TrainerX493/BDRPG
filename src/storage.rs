@@ -82,6 +82,22 @@ pub fn save_atomic(
     path: &Path,
     encode: impl FnOnce(&mut dyn Write) -> io::Result<()>,
 ) -> Result<(), SaveError> {
+    publish(path, encode, false)
+}
+
+/// Publish a complete migration backup only if its name is still unused.
+pub(crate) fn create_snapshot(
+    path: &Path,
+    encode: impl FnOnce(&mut dyn Write) -> io::Result<()>,
+) -> Result<(), SaveError> {
+    publish(path, encode, true)
+}
+
+fn publish(
+    path: &Path,
+    encode: impl FnOnce(&mut dyn Write) -> io::Result<()>,
+    create_only: bool,
+) -> Result<(), SaveError> {
     let name = path.file_name().ok_or_else(|| {
         SaveError::BeforeReplace(io::Error::new(
             io::ErrorKind::InvalidInput,
@@ -115,8 +131,13 @@ pub fn save_atomic(
     }
     file.sync_all().map_err(SaveError::BeforeReplace)?;
     drop(file);
-    fs::rename(&pending.path, path).map_err(SaveError::BeforeReplace)?;
-    pending.published = true;
+    if create_only {
+        fs::hard_link(&pending.path, path).map_err(SaveError::BeforeReplace)?;
+        drop(pending);
+    } else {
+        fs::rename(&pending.path, path).map_err(SaveError::BeforeReplace)?;
+        pending.published = true;
+    }
     #[cfg(unix)]
     directory.sync_all().map_err(SaveError::AfterReplace)?;
     Ok(())

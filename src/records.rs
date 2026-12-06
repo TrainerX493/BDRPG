@@ -1,5 +1,8 @@
 //! Authored interchange records for one cardinal map. File encoding belongs to the project layer.
-use crate::dungeon::{Allocations, Boundary, BoundaryKind, TransitionId, TransitionKind, Dungeon, Edit, EditError, NodeId, Transition};
+use crate::dungeon::{
+    Allocations, Boundary, BoundaryKind, Dungeon, Edit, EditError, NodeId, Transition,
+    TransitionId, TransitionKind,
+};
 use crate::layout::{Layout, LayoutRecords};
 use crate::metrics::Dimensions;
 use crate::spatial::{Cell, Side};
@@ -18,7 +21,11 @@ pub struct BoundaryRecord {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
-#[cfg_attr(not(target_family = "wasm"),derive(serde::Serialize,serde::Deserialize),serde(deny_unknown_fields))]
+#[cfg_attr(
+    not(target_family = "wasm"),
+    derive(serde::Serialize, serde::Deserialize),
+    serde(deny_unknown_fields)
+)]
 pub struct SpatialRecords {
     pub allocations: Allocations,
     pub dimensions: Dimensions,
@@ -103,17 +110,29 @@ impl Dungeon {
                 return Err(EditError::InvalidAllocation);
             }
             map.allocations = spatial.allocations;
-            spatial.dimensions.validate().map_err(EditError::InvalidDimensions)?;
+            spatial
+                .dimensions
+                .validate()
+                .map_err(EditError::InvalidDimensions)?;
             map.dimensions = spatial.dimensions;
             map.exterior_walls = spatial.exterior_walls;
-            map.layout = Layout::from_records(&spatial.layout, map.floors()).map_err(EditError::InvalidLayout)?;
+            map.layout = Layout::from_records(&spatial.layout, map.floors())
+                .map_err(EditError::InvalidLayout)?;
             for &id in &spatial.stair_runs {
-                if !map.transitions().get(&id).is_some_and(|t| t.kind == TransitionKind::Stair)
-                    || !map.stair_runs.insert(id) {
+                if !map
+                    .transitions()
+                    .get(&id)
+                    .is_some_and(|t| t.kind == TransitionKind::Stair)
+                    || !map.stair_runs.insert(id)
+                {
                     return Err(EditError::InvalidStair(id));
                 }
             }
-        } else if records.boundaries.iter().any(|row| row.boundary.kind == BoundaryKind::Opening) {
+        } else if records
+            .boundaries
+            .iter()
+            .any(|row| row.boundary.kind == BoundaryKind::Opening)
+        {
             return Err(EditError::InvalidMapVersion);
         }
         Ok(map)

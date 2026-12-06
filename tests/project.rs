@@ -107,7 +107,7 @@ fn invalid_second_map_future_schema_and_malformed_files_are_rejected() {
     for (pointer, value) in [
         ("/format", json!("workshop")),
         ("/project_version", json!(2)),
-        ("/maps/1/cardinal_version", json!(2)),
+        ("/maps/1/cardinal_version", json!(3)),
         ("/last_map_id", json!(1)),
         ("/maps/1/id", json!(1)),
         ("/maps/1/id", json!(0)),
@@ -151,7 +151,7 @@ fn exhausted_allocator_and_save_failure_preserve_state() {
 }
 
 #[test]
-fn literal_v1_file_loads_walks_and_normalizes_on_save() {
+fn literal_v1_preserves_topology_and_backs_up_before_migration() {
     use bdrpg::dungeon::{BoundaryId, TransitionId, TransitionKind};
     use bdrpg::navigation::{LinkId, Travel};
     use bdrpg::spatial::Cell;
@@ -169,6 +169,7 @@ fn literal_v1_file_loads_walks_and_normalizes_on_save() {
     assert_eq!(compiled.boundaries().len(), 2);
     assert_eq!(compiled.links().len(), 4);
     let mut player = compiled.preview().unwrap();
+    assert!(!player.follow(LinkId::Neighbor(NodeId(21), NodeId(22))));
     assert_eq!(player.current(), NodeId(21));
     for (id, travel, to) in [
         (
@@ -188,13 +189,26 @@ fn literal_v1_file_loads_walks_and_normalizes_on_save() {
         ),
     ] {
         assert_eq!(compiled.links()[&id].travel, travel);
-        assert!(player.follow(id));
-        assert_eq!(player.current(), NodeId(to));
+        assert_eq!(compiled.links()[&id].to, NodeId(to));
     }
     assert_eq!(
         project.add_map("Fresh".into(), Dungeon::default()).unwrap(),
         MapId(11)
     );
+    let backup = dir.0.join("project.pre-v2.json");
+    let legacy = include_bytes!("../fixtures/cardinal-project-v1.json");
+    fs::write(&backup, b"prior backup").unwrap();
+    assert!(matches!(
+        project.save(&dir.0),
+        Err(SaveError::BeforeReplace(_))
+    ));
+    assert_eq!(fs::read(&backup).unwrap(), b"prior backup");
+    assert_eq!(fs::read(dir.0.join("project.json")).unwrap(), legacy);
+    fs::remove_file(&backup).unwrap();
+    project.save(&dir.0).unwrap();
+    assert_eq!(fs::read(&backup).unwrap(), legacy);
+    // A retry after restoring the original file must accept the matching backup.
+    fs::write(dir.0.join("project.json"), legacy).unwrap();
     project.save(&dir.0).unwrap();
     assert_eq!(
         Project::open(&dir.0).unwrap().maps()[&MapId(9)]

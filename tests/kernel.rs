@@ -134,7 +134,7 @@ fn same_boundary_edit_reaches_plan_solid_geometry_navigation_and_preview() {
     assert_eq!(wall.boundaries().len(), 1);
     assert_eq!(wall.boundaries()[0].edge, entry.edge);
     assert_eq!(wall.boundaries()[0].blocks.len(), 1);
-    assert_eq!(wall.boundaries()[0].blocks[0].max, [2.06, 3.0, 4.0]);
+    assert_eq!(wall.boundaries()[0].blocks[0].max, [2.1, 3.0, 4.0]);
     assert!(!wall.links().contains_key(&step(2, 1)));
     assert!(!wall.preview().unwrap().follow(step(1, 2)));
     assert!(prior_visitor.follow(step(1, 2)));
@@ -269,9 +269,11 @@ fn stacked_floors_require_explicit_directed_transitions() {
     let connected = map.edited(&[Edit::AddTransition(stair)]).unwrap();
     let revision = connected.compile();
     assert_eq!(revision.links().len(), 1);
-    let mut player = revision.preview().unwrap();
-    assert!(player.follow(LinkId::Transition(stair.id)));
-    assert!(!player.follow(LinkId::Transition(stair.id)));
+    assert!(revision.links().contains_key(&LinkId::Transition(stair.id)));
+    assert!(
+        revision.preview().is_none(),
+        "upper surface obstructs the start"
+    );
     assert_eq!(
         connected.edited(&[Edit::Move(NodeId(1), Cell::new(1, 0, 0))]),
         Err(EditError::InvalidStair(stair.id)),
@@ -418,19 +420,23 @@ fn deletion_matches_membership_model_for_three_ids_and_both_link_states() {
 }
 
 #[test]
-fn boundary_ids_are_released_after_open_or_last_floor_removal() {
+fn boundary_identity_survives_opening_and_retires_after_removal() {
     let original = cardinal::map();
     let wall = boundary(1, BoundaryKind::Wall);
     let open = original
         .edited(&[Edit::Open(NodeId(30), Side::East)])
         .unwrap();
-    let moved = open
-        .edited(&[Edit::SetBoundary(NodeId(10), Side::West, wall)])
+    assert_eq!(
+        open.edited(&[Edit::SetBoundary(NodeId(10), Side::West, wall)]),
+        Err(EditError::DuplicateBoundary(wall.id))
+    );
+    let clear = open
+        .edited(&[Edit::ClearBoundary(NodeId(30), Side::East)])
         .unwrap();
-    let cleared = moved.edited(&[Edit::Erase(NodeId(10))]).unwrap();
-    let reused = cleared
-        .edited(&[Edit::SetBoundary(NodeId(30), Side::East, wall)])
-        .unwrap();
-    assert_eq!(reused.boundaries(), original.boundaries());
-    assert_eq!(Dungeon::from_records(&reused.records()).unwrap(), reused);
+    let restored = Dungeon::from_records(&clear.records()).unwrap();
+    assert_eq!(clear, restored);
+    assert_eq!(
+        restored.edited(&[Edit::SetBoundary(NodeId(30), Side::East, wall)]),
+        Err(EditError::RetiredBoundary(wall.id))
+    );
 }

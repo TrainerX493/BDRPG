@@ -110,13 +110,26 @@ pub enum EditError {
 /// IDs up to each committed maximum are unavailable to subsequent create commands.
 /// None also permits importing legacy zero IDs.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
-#[cfg_attr(not(target_family = "wasm"), derive(serde::Serialize, serde::Deserialize), serde(deny_unknown_fields))]
+#[cfg_attr(
+    not(target_family = "wasm"),
+    derive(serde::Serialize, serde::Deserialize),
+    serde(deny_unknown_fields)
+)]
 pub struct Allocations {
-    #[cfg_attr(not(target_family = "wasm"), serde(deserialize_with = "serde::Deserialize::deserialize"))]
+    #[cfg_attr(
+        not(target_family = "wasm"),
+        serde(deserialize_with = "serde::Deserialize::deserialize")
+    )]
     pub nodes: Option<u64>,
-    #[cfg_attr(not(target_family = "wasm"), serde(deserialize_with = "serde::Deserialize::deserialize"))]
+    #[cfg_attr(
+        not(target_family = "wasm"),
+        serde(deserialize_with = "serde::Deserialize::deserialize")
+    )]
     pub boundaries: Option<u64>,
-    #[cfg_attr(not(target_family = "wasm"), serde(deserialize_with = "serde::Deserialize::deserialize"))]
+    #[cfg_attr(
+        not(target_family = "wasm"),
+        serde(deserialize_with = "serde::Deserialize::deserialize")
+    )]
     pub transitions: Option<u64>,
 }
 
@@ -159,13 +172,27 @@ pub struct Dungeon {
 }
 
 impl Dungeon {
-    pub fn layout(&self) -> &Layout { &self.layout }
-    pub fn dimensions(&self) -> Dimensions { self.dimensions }
-    pub fn stair_runs(&self) -> &BTreeSet<TransitionId> { &self.stair_runs }
-    pub fn exterior_walls(&self) -> bool { self.exterior_walls }
-    pub fn next_node_id(&self) -> Option<NodeId> { next_id(self.allocations.nodes).map(NodeId) }
-    pub fn next_boundary_id(&self) -> Option<BoundaryId> { next_id(self.allocations.boundaries).map(BoundaryId) }
-    pub fn next_transition_id(&self) -> Option<TransitionId> { next_id(self.allocations.transitions).map(TransitionId) }
+    pub fn layout(&self) -> &Layout {
+        &self.layout
+    }
+    pub fn dimensions(&self) -> Dimensions {
+        self.dimensions
+    }
+    pub fn stair_runs(&self) -> &BTreeSet<TransitionId> {
+        &self.stair_runs
+    }
+    pub fn exterior_walls(&self) -> bool {
+        self.exterior_walls
+    }
+    pub fn next_node_id(&self) -> Option<NodeId> {
+        next_id(self.allocations.nodes).map(NodeId)
+    }
+    pub fn next_boundary_id(&self) -> Option<BoundaryId> {
+        next_id(self.allocations.boundaries).map(BoundaryId)
+    }
+    pub fn next_transition_id(&self) -> Option<TransitionId> {
+        next_id(self.allocations.transitions).map(TransitionId)
+    }
     pub fn floors(&self) -> &BTreeMap<NodeId, Cell> {
         &self.floors
     }
@@ -208,7 +235,12 @@ impl Dungeon {
         }
     }
 
-    fn apply(&mut self, edit: &Edit, prior: Allocations, claims: &mut Claims) -> Result<(), EditError> {
+    fn apply(
+        &mut self,
+        edit: &Edit,
+        prior: Allocations,
+        claims: &mut Claims,
+    ) -> Result<(), EditError> {
         match *edit {
             Edit::Paint(id, cell) => {
                 if self.floors.contains_key(&id) {
@@ -217,7 +249,9 @@ impl Dungeon {
                 if self.at(cell).is_some() {
                     return Err(EditError::Occupied(cell));
                 }
-                if Some(id.0) <= prior.nodes || !claims.nodes.insert(id) { return Err(EditError::RetiredNode(id)); }
+                if Some(id.0) <= prior.nodes || !claims.nodes.insert(id) {
+                    return Err(EditError::RetiredNode(id));
+                }
                 self.allocations.nodes = self.allocations.nodes.max(Some(id.0));
                 self.floors.insert(id, cell);
                 self.occupants.insert(cell, id);
@@ -229,7 +263,9 @@ impl Dungeon {
                 self.layout.remove_floor_anchors(id);
                 self.transitions.retain(|key, t| {
                     let keep = t.from != id && t.to != id;
-                    if !keep { self.stair_runs.remove(key); }
+                    if !keep {
+                        self.stair_runs.remove(key);
+                    }
                     keep
                 });
                 if self.start == Some(id) {
@@ -256,9 +292,16 @@ impl Dungeon {
                         return Err(EditError::EdgeOccupied(edge));
                     }
                 } else {
-                    if !self.boundary_ids.insert(boundary.id) { return Err(EditError::DuplicateBoundary(boundary.id)); }
-                    if Some(boundary.id.0) <= prior.boundaries || !claims.boundaries.insert(boundary.id) { return Err(EditError::RetiredBoundary(boundary.id)); }
-                    self.allocations.boundaries = self.allocations.boundaries.max(Some(boundary.id.0));
+                    if !self.boundary_ids.insert(boundary.id) {
+                        return Err(EditError::DuplicateBoundary(boundary.id));
+                    }
+                    if Some(boundary.id.0) <= prior.boundaries
+                        || !claims.boundaries.insert(boundary.id)
+                    {
+                        return Err(EditError::RetiredBoundary(boundary.id));
+                    }
+                    self.allocations.boundaries =
+                        self.allocations.boundaries.max(Some(boundary.id.0));
                 }
                 self.boundaries.insert(edge, boundary);
             }
@@ -268,7 +311,18 @@ impl Dungeon {
                     Some(boundary) => boundary.id,
                     None => self.next_boundary_id().ok_or(EditError::IdExhausted)?,
                 };
-                self.apply(&Edit::SetBoundary(id, side, Boundary { id:boundary_id,kind:BoundaryKind::Opening }),prior,claims)?;
+                self.apply(
+                    &Edit::SetBoundary(
+                        id,
+                        side,
+                        Boundary {
+                            id: boundary_id,
+                            kind: BoundaryKind::Opening,
+                        },
+                    ),
+                    prior,
+                    claims,
+                )?;
             }
             Edit::SetDimensions(dims) => {
                 dims.validate().map_err(EditError::InvalidDimensions)?;
@@ -276,11 +330,23 @@ impl Dungeon {
             }
             Edit::SetExteriorWalls(enabled) => self.exterior_walls = enabled,
             Edit::SetStairRun(id, enabled) => {
-                let t = self.transitions.get(&id).ok_or(EditError::MissingTransition(id))?;
-                if t.kind != TransitionKind::Stair { return Err(EditError::InvalidStair(id)); }
-                if enabled {self.stair_runs.insert(id);} else {self.stair_runs.remove(&id);}
+                let t = self
+                    .transitions
+                    .get(&id)
+                    .ok_or(EditError::MissingTransition(id))?;
+                if t.kind != TransitionKind::Stair {
+                    return Err(EditError::InvalidStair(id));
+                }
+                if enabled {
+                    self.stair_runs.insert(id);
+                } else {
+                    self.stair_runs.remove(&id);
+                }
             }
-            Edit::Layout(command) => self.layout.apply(command, &self.floors).map_err(EditError::InvalidLayout)?,
+            Edit::Layout(command) => self
+                .layout
+                .apply(command, &self.floors)
+                .map_err(EditError::InvalidLayout)?,
             Edit::ClearBoundary(id, side) => {
                 let edge = self.cell(id)?.edge(side);
                 self.remove_boundary(edge);
@@ -291,7 +357,9 @@ impl Dungeon {
                 }
                 self.cell(t.from)?;
                 self.cell(t.to)?;
-                if Some(t.id.0) <= prior.transitions || !claims.transitions.insert(t.id) { return Err(EditError::RetiredTransition(t.id)); }
+                if Some(t.id.0) <= prior.transitions || !claims.transitions.insert(t.id) {
+                    return Err(EditError::RetiredTransition(t.id));
+                }
                 self.allocations.transitions = self.allocations.transitions.max(Some(t.id.0));
                 self.transitions.insert(t.id, t);
             }
@@ -345,10 +413,16 @@ impl Dungeon {
 }
 
 impl UndoLog {
-    pub(crate) fn commit(&mut self, current: &mut Dungeon, edits: &[Edit]) -> Result<(), EditError> {
+    pub(crate) fn commit(
+        &mut self,
+        current: &mut Dungeon,
+        edits: &[Edit],
+    ) -> Result<(), EditError> {
         let candidate = current.edited(edits)?;
         if candidate != *current {
-            if self.past.len() == 50 { self.past.pop_front(); }
+            if self.past.len() == 50 {
+                self.past.pop_front();
+            }
             self.past.push_back(std::mem::replace(current, candidate));
             self.future.clear();
         }
@@ -359,14 +433,18 @@ impl UndoLog {
         if let Some(previous) = self.past.pop_back() {
             self.future.push(current.restore(previous));
             true
-        } else { false }
+        } else {
+            false
+        }
     }
 
     pub(crate) fn redo(&mut self, current: &mut Dungeon) -> bool {
         if let Some(next) = self.future.pop() {
             self.past.push_back(current.restore(next));
             true
-        } else { false }
+        } else {
+            false
+        }
     }
 }
 
@@ -377,9 +455,22 @@ pub struct History {
 }
 
 impl History {
-    pub fn new(current: Dungeon) -> Self { Self { current, log: UndoLog::default() } }
-    pub fn map(&self) -> &Dungeon { &self.current }
-    pub fn commit(&mut self, edits: &[Edit]) -> Result<(), EditError> { self.log.commit(&mut self.current, edits) }
-    pub fn undo(&mut self) -> bool { self.log.undo(&mut self.current) }
-    pub fn redo(&mut self) -> bool { self.log.redo(&mut self.current) }
+    pub fn new(current: Dungeon) -> Self {
+        Self {
+            current,
+            log: UndoLog::default(),
+        }
+    }
+    pub fn map(&self) -> &Dungeon {
+        &self.current
+    }
+    pub fn commit(&mut self, edits: &[Edit]) -> Result<(), EditError> {
+        self.log.commit(&mut self.current, edits)
+    }
+    pub fn undo(&mut self) -> bool {
+        self.log.undo(&mut self.current)
+    }
+    pub fn redo(&mut self) -> bool {
+        self.log.redo(&mut self.current)
+    }
 }

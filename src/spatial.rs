@@ -1,4 +1,4 @@
-//! Logical coordinates for new maps. The workshop's legacy vector ABI stays in lib.rs.
+//! Logical coordinates for new maps. The workshop uses a separate legacy vector ABI.
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub struct Heading(u8);
@@ -40,7 +40,7 @@ pub struct Elevation(pub i16);
 
 impl Elevation {
     pub fn meters(self) -> f64 {
-        f64::from(self.0) * 0.25
+        crate::metrics::Dimensions::default().height(self)
     }
 }
 
@@ -115,11 +115,7 @@ impl Cell {
     }
 
     pub fn center_meters(self) -> [f64; 3] {
-        [
-            2.0 * f64::from(self.x) + 1.0,
-            self.level.meters(),
-            2.0 * f64::from(self.z) + 1.0,
-        ]
+        crate::metrics::Dimensions::default().center(self)
     }
 
     /// Endpoints ordered west-to-east or north-to-south, even at i32::MAX.
