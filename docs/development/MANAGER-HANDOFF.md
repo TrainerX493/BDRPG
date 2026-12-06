@@ -91,7 +91,7 @@ See [ARCHITECTURE.md](../ARCHITECTURE.md) and [DATA-MODEL.md](../DATA-MODEL.md) 
   - Positional v1 manifests are restored.
   - Dimensions are bounded.
   - Stair flights: per-flight cap of 1024 risers; per-map budget of 4096 risers with a distinct `StairBudgetExceeded` cause and a prefix rule in transition-ID order. That gives 341 default one-storey flights.
-  - Details: [audit register](../AUDIT-FOLLOW-UP.md), [R1 resolution](../reviews/R1-resolution.md).
+  - Details: [audit register](../AUDIT-FOLLOW-UP.md), [R1 summary](../reviews/R1.md).
 - **Architecture review (Stage 5):** 9 candidates were presented to the owner, who chose candidate 1 first.
   - **AR1 · collision module** (`a1988d9` plus corrections): the obstruction sweep moved out of `compile` into a deep private module (`insert`, `at`, `sweep`). This sets up #8 (earliest obstruction) and #9 (spatial index). Its contract: all insertions precede the first query, and insertion order is part of the interface and the tie-break for the reported obstruction.
   - AR1 changed no behavior: compiled output and every follow result are byte-identical to `4578f0c` across 7,300 seeded random maps from the lead's and reviewer's probes (stacked levels, long stairs, non-default dimensions, budget-refused runs). The probes detect scan-order, earliest-contact and segment-order mutations.
@@ -123,13 +123,13 @@ On the handoff head, with the commands in [WORKFLOW.md](WORKFLOW.md#full-verific
 | R1b | R1 corrections | PASS WITH FOLLOW-UPS | N1 Medium fixed |
 | R1c | R1b corrections | PASS WITH FOLLOW-UPS | F1 Medium fixed (distinct budget cause) |
 | R1d | R1c corrections | PASS WITH FOLLOW-UPS | Low only (G1–G3), corrected; reinspected in Stage 7 |
-| AR1 | Collision module (`a1988d9`) | PASS WITH FOLLOW-UPS (Low only) | L1–L3 fixed, S1–S2 adopted ([resolution](../reviews/AR1-resolution.md)) |
-| AR1b | AR1 corrections (`a5fe3ae`) | [PASS WITH FOLLOW-UPS](../reviews/AR1b-reinspection.md) | All five AR1 findings resolved; byte-identical to `4578f0c` on 9,300 maps. N1 (Low, probes not durable) fixed by committing them to [evidence](../reviews/evidence/2026-12-06-AR1-probes/); S-a and S-b wording fixed. First run was interrupted by a usage limit. |
-| S7 | Repository organization, backlog, docs, R1d corrections | [PASS WITH FOLLOW-UPS](../reviews/S7-repository-organization.md) | M1–M3 fixed (history benchmark, integration branch, ADR 0001); L1–L10 fixed; S1 kept, S2 adopted ([resolution](../reviews/S7-resolution.md)). First run was interrupted by a usage limit. |
-| S7b | S7 corrections (`4a9a550`) | [PASS WITH FOLLOW-UPS](../reviews/S7b-reinspection.md) | M1–M3 and nine Lows resolved; L8 partly (two tracker spots). New Lows N1–N3 and suggestions N4–N7 corrected afterwards ([resolution](../reviews/S7-resolution.md#s7b-follow-ups)); those Low-only corrections are not yet independently reinspected. |
-| Z1–Z1e | Z-Stack and engineering-skill integration (PR #23) | [PASS WITH FOLLOW-UPS](../reviews/Z1-zstack-integration.md), then four reinspections ([Z1b](../reviews/Z1b-reinspection.md), [Z1c](../reviews/Z1c-reinspection.md), [Z1d](../reviews/Z1d-reinspection.md), [Z1e](../reviews/Z1e-reinspection.md)), each PASS WITH FOLLOW-UPS | Z1's two Medium findings (capture cleanup, audit vocabulary coverage) fixed; no later finding above Low; all corrected ([resolution](../reviews/Z1-resolution.md)); S4 (commit email on the public forks) accepted by the owner. Z1e's wording-only follow-ups are not yet independently reinspected. |
+| AR1 | Collision module (`a1988d9`) | PASS WITH FOLLOW-UPS (Low only) | L1–L3 fixed, S1–S2 adopted ([summary](../reviews/AR1.md)) |
+| AR1b | AR1 corrections (`a5fe3ae`) | PASS WITH FOLLOW-UPS | All five AR1 findings resolved; byte-identical to `4578f0c` on 9,300 maps. N1 (Low, probes not durable) fixed by committing them to [evidence](../reviews/evidence/2026-12-06-AR1-probes/). |
+| S7 | Repository organization, backlog, docs, R1d corrections | PASS WITH FOLLOW-UPS | M1–M3 and L1–L10 fixed ([summary](../reviews/S7.md)). |
+| S7b | S7 corrections (`4a9a550`) | PASS WITH FOLLOW-UPS | Low-only follow-ups corrected in `61dec6c`, not yet independently reinspected. |
+| Z1–Z1e | Z-Stack and engineering-skill integration (PR #23) | PASS WITH FOLLOW-UPS, then four reinspections, each PASS WITH FOLLOW-UPS | Z1's two Medium findings (capture cleanup, audit vocabulary coverage) fixed; no later finding above Low; all corrected; S4 (commit email on the public forks) accepted by the owner ([summary](../reviews/Z1.md)). Z1e's wording-only follow-ups are not yet independently reinspected. |
 
-Reports: [docs/reviews/](../reviews/).
+Summaries: [docs/reviews/](../reviews/) ([R1](../reviews/R1.md), [AR1](../reviews/AR1.md), [S7](../reviews/S7.md), [Z1](../reviews/Z1.md)). The full reviewer reports are comments on PR #19 (R1–S7b) and PR #23 (Z1–Z1e).
 
 **Handoff status: final.** Every review has run, and none has an open Critical, High or Medium finding. The handoff head is tagged `checkpoint/handoff-2026-12-06`. The S7b Low-only corrections and Z1e's wording follow-ups should be reinspected alongside the next review, as R1d's were in S7.
 
@@ -170,7 +170,7 @@ Recommended order. Arrows show "blocks".
 ## 12. Subagent responsibilities
 
 - **Implementer:** one per ticket, on its own branch or worktree created from `master`. Follows the ticket's scope, runs the full suite, and records commands and results. Never changes persistence contracts or ADR-settled decisions without the lead.
-- **Independent reviewer:** a fresh agent that didn't implement the change. Gets [the reviewer prompt](../INDEPENDENT-REVIEWER-PROMPT.md), the change, the acceptance criteria and the checks. Executes the checks rather than reading them, and reports severity, evidence, remedy and verdict to `docs/reviews/`.
+- **Independent reviewer:** a fresh agent that didn't implement the change. Gets [the reviewer prompt](../INDEPENDENT-REVIEWER-PROMPT.md), the change, the acceptance criteria and the checks. Executes the checks rather than reading them, and returns severity, evidence, remedy and verdict as its report, which the lead posts on the PR.
 - **Reinspector:** a new reviewer for each correction round (R1b, R1c, …), never a continuation of the earlier one.
 - **Explorer:** read-only, for architecture or research questions. Reports friction with evidence and doesn't change files.
 - **Lead:** integrates. Owns contracts, persistence, docs and checkpoints. Fixes or defers findings (Critical and High block integration; a deferred Medium needs written justification) and asks the owner for decisions.

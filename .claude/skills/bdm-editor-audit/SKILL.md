@@ -16,7 +16,7 @@ Run a full audit only when the owner or manager asks for one; a focused run may 
 /bdm-editor-audit --plan-only <audit.md>
 ```
 
-Use [vocabulary](references/vocabulary.md), [auditor brief](references/auditor-brief.md) and [plan template](references/plan-template.md). Write dated reports under the project's existing `docs/reviews/` convention (or an agreed scratch directory). Reports are drafts until accepted by the manager. Never create/close issues, modify product code, change ADRs or commit without authorization.
+Use [vocabulary](references/vocabulary.md), [auditor brief](references/auditor-brief.md) and [plan template](references/plan-template.md). Return the dated report in your answer (or write it to an agreed scratch directory); the lead posts it where the project keeps review discussion, a PR or issue thread, and writes any summary. Reports are drafts until accepted by the manager. Never create/close issues, modify product code, change ADRs or commit without authorization.
 
 ## 1. Establish scope
 

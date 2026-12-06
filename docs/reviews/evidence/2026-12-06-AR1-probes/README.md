@@ -26,4 +26,4 @@ cmp /tmp/p/4578f0c/out.lead.txt /tmp/p/a5fe3ae/out.lead.txt
 
 Use `ar1 -- 4000`, `budget -- 300` and `tie -- 2000` for the others. Each prints a tally to stderr.
 
-Sensitivity: reversing the solid scan changes output in 298/3000, 1801/4000 and 1911/2000 seeds (lead, ar1, tie). Reversing only the occupancy scan changes 61, 1395 and 1847. See [AR1b](../../AR1b-reinspection.md) §2.
+Sensitivity: reversing the solid scan changes output in 298/3000, 1801/4000 and 1911/2000 seeds (lead, ar1, tie). Reversing only the occupancy scan changes 61, 1395 and 1847. See the [AR1b report](https://github.com/TrainerX493/BDRPG/pull/19#issuecomment-7465615742) §2.
