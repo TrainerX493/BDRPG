@@ -2,6 +2,8 @@
 
 Original baseline: GitHub master `76022fc2dc44377347bbbe592d61261828329c5f`. Rows updated against checkpoint `83a209d` plus the stabilization branch `stabilize/p1-checkpoint-recovery`. This register tracks native kernel and workshop work separately. The native file milestone covers the existing cardinal records. A proposed format for this subset does not settle the full world schema.
 
+Open rows are tracked as [GitHub issues](https://github.com/TrainerX493/BDRPG/issues) in milestones P0 and P1. A03: #12. A07: #16. A09: #17. A13: #9. A14: #10 (decision), #11. A15: #8 (L1), #13 (L2), #14 (L3), #15 (S1–S3). A16: #5, #6, #7. Feasibility: #1 (toolchain), #2, #3 (Bend), #4 (desktop pointer), #18 (CI). A12 and the P3/P4 parts of A03 stay deferred without tickets. A row closes only when its tickets close after independent review.
+
 | Finding | Status | Evidence and completion criterion |
 |---|---|---|
 | A01 · specifications | Resolved | Removed the native eight-direction trial and open compass decision, documented source precedence and required independent review. Reconciled the approved master f5d8d0d1 integer-vector, alignment and placement rules. Independent reinspection passed after correcting a legacy-only brush law, type name and historical diagram label. |

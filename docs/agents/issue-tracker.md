@@ -53,4 +53,4 @@ Used by `/wayfinder`. The **map** is a single issue with **child** issues as tic
 
 - Target repo: `TrainerX493/BDRPG`. Never file into `mattpocock/skills`.
 - An implementation ticket is closed only after the independent review required by `AGENTS.md`. The closing comment links the review report (severity, evidence, verdict) and the verifying commit. A ticket with unresolved Critical/High findings stays open.
-- Tickets cite their source: Master Directive §, audit row (A01–A12), roadmap milestone (P0–P9) or test-plan case (T1–T10).
+- Tickets cite their source: Master Directive §, audit row (A01–A16), roadmap milestone (P0–P9) or test-plan case (T1–T10).
