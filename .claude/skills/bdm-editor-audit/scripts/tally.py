@@ -8,6 +8,7 @@ from pathlib import Path
 STATUS = ('HAVE', 'PARTIAL', 'MISSING', 'N/A')
 EXPECT = ('NOW', 'LATER', 'EXCLUDED', 'UNSET')
 ROW = re.compile(r'^(HAVE(?: \(off\))?|PARTIAL(?: \+ bug)?|MISSING(?: \+ bug)?|N/A)$')
+TOTALS = re.compile(r'^## Totals\s*$', re.M)  # the counter and --write use the same rule
 
 
 def tally(text):
@@ -16,13 +17,10 @@ def tally(text):
     table = False
     n = 0
     for i, line in enumerate(text.splitlines(), 1):
-        if line.strip() == '## Totals':
+        if TOTALS.match(line):
             break
-        if line.startswith('#'):
-            table = False
         if not line.startswith('|'):
-            if line.strip():
-                table = False
+            table = False  # any non-row line, blank included, ends the table
             continue
         cells = [s.strip() for s in re.split(r'(?<!\\)\|', line.strip().strip('|'))]
         if cells[:3] == ['term', 'status', 'expectation']:
@@ -69,7 +67,7 @@ def main():
         p.error(str(error))
     output = markdown(result)
     if a.write:
-        body = text.split('\n## Totals\n', 1)[0].rstrip()
+        body = TOTALS.split(text, 1)[0].rstrip()
         a.path.write_text(body + '\n\n' + output, encoding='utf-8')
     print(json.dumps(result, indent=2) if a.json else output, end='\n')
 

@@ -1,6 +1,6 @@
 ---
 name: bdm-editor-audit
-description: "Evidence-led, milestone-aware audit of BendyDungeonMaker's world editor and reusable spatial runtime. Grades current and future requirements separately, checks authored structure, navigation, clearance, persistence, usability, camera, assets, performance and verification; proposes existing-tracker follow-ups. Use for /bdm-editor-audit, a focused spatial or editor defect, or a BDRPG milestone readiness review. Not a review of a finished RPG or a substitute for independent implementation review."
+description: "Evidence-led, milestone-aware audit of BendyDungeonMaker's world editor and reusable spatial runtime. Grades current and future requirements separately, checks authored structure, navigation, clearance, persistence, usability, camera, assets, performance and verification; proposes existing-tracker follow-ups. Use for /bdm-editor-audit, a focused spatial or editor defect, or a BDRPG milestone readiness review. Use instead of z-stack:game-audit in BDRPG. Not a review of a finished RPG or a substitute for independent implementation review."
 ---
 
 # bdm-editor-audit
@@ -21,6 +21,8 @@ Use [vocabulary](references/vocabulary.md), [auditor brief](references/auditor-b
 ## 1. Establish scope
 
 Read AGENTS.md, Master Development Directive, GLOSSARY.md, relevant ADRs, roadmap, audit register, test plan, workflow, existing issues and native dependencies. Read the repository's `docs/agents/z-stack.md` if present. Establish branch, full commit, dirty state, owner constraints, accepted milestone, expected current deliverables and available runtime/GUI/checker tools. The Master and owner decisions outrank this checklist. Distinguish a native editor, its reusable runtime, and the historical browser workshop; compatibility evidence does not prove native behavior. BDRPG is an editor and spatial runtime, not a finished game: combat, inventory, quests, dialogue trees and other game-specific systems are outside its scope, so their absence is never a finding. Game hooks that the Master asks for (for example External Events) are graded as editor or runtime contracts. Retain approved commercial design references; do not copy proprietary assets.
+
+For a full run, first run `python3 <skill>/scripts/coverage.py GLOSSARY.md`; it must print every glossary term as covered. A missing term means the vocabulary is stale: add it to the matching section before auditing, so no requirement goes ungraded.
 
 ## 2. Audit in parallel
 
