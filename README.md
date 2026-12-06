@@ -64,6 +64,8 @@ node tests/workshop-ui.mjs
 | [Data model](docs/DATA-MODEL.md) | Authored records, logical heading and elevation |
 | [Glossary](GLOSSARY.md) | Canonical domain terms |
 | [Architecture decision records](docs/adr/) | Settled decisions, rationale and superseded options |
+| [Development workflow](docs/development/WORKFLOW.md) | Requirement to integration, independent review, verification suite |
+| [Manager handoff](docs/development/MANAGER-HANDOFF.md) | Current state, backlog and next ticket |
 | [Design decisions](docs/DESIGN-DECISIONS.md) | Accepted direction, proposals and open questions |
 | [UI](docs/UI.md) | Authoring and playtest workflow |
 | [Research](docs/RESEARCH.md) | Reference games and deferred ideas |

@@ -8,6 +8,8 @@ Preserve the native Rust kernel, both cardinal fixtures and the browser workshop
 - Follow the [roadmap](docs/ROADMAP.md) and [test plan](docs/TEST-PLAN.md). Use the [UI workflow](docs/UI.md) for editor changes and the [Bend feasibility gate](docs/FORMAL-VERIFICATION.md) for proof claims.
 - **Every coherent implementation task requires independent review before completion.** Give a separate review agent the change, its acceptance criteria and reproducible checks. Request findings on correctness, edge cases, clarity, architecture, performance, tests, formal claims, usability and observable visual behavior where applicable. Record findings and evidence, fix defects, and submit corrections for independent reinspection. Require the prompt’s severity, evidence, remedy and verdict. Critical and High findings block integration. Correct Medium findings or document the justification for deferral. Identify unavailable evidence and record a recoverable checkpoint.
 
+Follow the [development workflow](docs/development/WORKFLOW.md) from requirement to integration. Skills support these rules; they do not replace them.
+
 ## Agent skills
 
 ### Issue tracker

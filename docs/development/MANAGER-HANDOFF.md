@@ -1,0 +1,190 @@
+# Manager handoff · 2026-12-06
+
+This hands off BendyDungeonMaker after the stabilization and engineering-setup directive. The next major feature milestone (P2, editor shell) has **not** been started. Everything below was observed on the development host (x86_64 Linux, Intel Iris Xe, Mesa 26.3.1) unless marked otherwise.
+
+## 1. Verified revision and branch
+
+| Item | Value |
+|---|---|
+| Repository | `TrainerX493/BDRPG` (GitHub) |
+| Working branch | `stabilize/p1-checkpoint-recovery` (pushed). Final reviewed head: see [§9](#9-review-findings-and-resolutions) and tag `checkpoint/handoff-2026-12-06`. |
+| Stage 1 checkpoint | tag `checkpoint/stage1-stabilized` → `cda33f9` (kernel corrections, reviewed R1–R1d) |
+| Repository organization | `30fb0b8` (skills config, glossary, ADRs), `4578f0c` (backlog links), plus this handoff and the workflow doc |
+| Architecture refactor 1 | `a1988d9` (collision module), reviewed as AR1 |
+| Default branch | `master`. `origin/master` is `f5d8d0d`; the stabilization branch is not merged yet. Your local `master` may be older (`85ed879`); run `git fetch` first. Merging is an owner decision, done through a pull request. |
+
+## 2. Milestone status
+
+From the [roadmap](../ROADMAP.md):
+
+- **P0 · feasibility: open.**
+  - Done: Rust and Wasm build. The Bevy 0.20 / bevy_egui 0.43.1 desktop probe builds and opens a window ([screenshot](../reviews/evidence/2026-12-05-desktop-probe-window.png)).
+  - Open:
+    - Pointer input on the probe has never been checked (#4).
+    - Bend 2 isn't installed, and zero proofs have been checked (#2, #3).
+    - The toolchain isn't pinned (#1).
+- **P1 · spatial kernel and persistence: open.**
+  - Done: transactional editing, canonical boundaries, compiled revisions, project v1 with cardinal map v2, migration of v1 maps with a create-only backup, ID retirement (A06), physical traversal verdicts (A02) and straight stair flights (A03, partial).
+  - Open: the audit rows below, tracked as issues #5–#18.
+- **P2–P9: not started**, as directed.
+
+## 3. Engineering skills and configuration
+
+- [mattpocock/skills](https://github.com/mattpocock/skills) at `f72828b1963140a33111a18bb3c4c64ebac305bc` (2026-12-05), installed globally through skills.sh into `~/.agents/skills`, with symlinks in `~/.claude/skills`. The upstream definitions are unmodified.
+- `/setup-matt-pocock-skills` was run with these settings:
+  - Issue tracker: GitHub Issues on `TrainerX493/BDRPG`.
+  - Triage labels: the canonical five.
+  - Domain docs: single-context, with root `GLOSSARY.md` and `docs/adr/`.
+  - The existing `AGENTS.md` stays canonical.
+- Repo configuration lives in [docs/agents/](../agents/) (issue tracker, triage labels, domain) and the "Agent skills" block of [AGENTS.md](../../AGENTS.md). The BDRPG-specific rules are in each file's last section.
+- Several skills start only when a person types them, including `/to-spec`, `/to-tickets`, `/triage`, `/implement`, `/improve-codebase-architecture` and `/handoff`. See the [workflow](WORKFLOW.md#skills) for the full list.
+
+## 4. Issue tracker and triage workflow
+
+- **Issues:** [GitHub issues](https://github.com/TrainerX493/BDRPG/issues) #1–#18, in milestones "P0 · feasibility" and "P1 · spatial kernel and persistence".
+- **Blocking:** native "blocked by" edges. A ticket can start when it has no open blockers: `gh api repos/TrainerX493/BDRPG/issues/<n> --jq .issue_dependencies_summary.blocked_by` returns 0.
+- **Labels:** each issue has `bug` or `enhancement` plus one state label. `ready-for-human` marks your decisions and the hands-on pointer check.
+- **Ticket contents:** each ticket states its kind (defect, unconfirmed defect, missing tests, incomplete implementation, research, environmental blocker or decision) and cites its audit row, roadmap phase or test case.
+- **Closing:** an issue closes only after independent review, with a comment linking the review report and the verifying commit.
+- **The full pipeline** (requirement → spec → tickets → triage → implementation → testing → review → integration → documentation) is in [WORKFLOW.md](WORKFLOW.md).
+
+## 5. Glossary and ADRs
+
+- [GLOSSARY.md](../../GLOSSARY.md) holds the canonical domain terms. It reconciles the owner's draft with these answers:
+  - Spatial State vs State Variant.
+  - Map Variant kinds: Presentation, State and Structural.
+  - Runtime State includes Camera State.
+  - Movement Mode, Traversal Profile and Collision Profile are distinct.
+  - Cell vs Floor, Surface vs Structural Tile.
+- [docs/adr/](../adr/) holds ADRs 0001–0016, the settled decisions with superseded options. Rationale that wasn't preserved in the record is marked as such rather than invented. The evidence behind each decision is in the [decision register](../DESIGN-DECISIONS.md).
+- The [Master Development Directive](../MASTER-DEVELOPMENT-DIRECTIVE.md) overrides both.
+
+## 6. Architecture and module ownership
+
+The **lead** (integrating agent or owner) owns spatial contracts, persistence and integration ([AGENTS.md](../../AGENTS.md)).
+
+| Module | Responsibility |
+|---|---|
+| `src/spatial.rs`, `src/metrics.rs` | Cells, edges, headings, elevation; configurable `Dimensions` (bounded to 100 m, step ≥ 1 mm) |
+| `src/dungeon.rs` | Authored map, `Edit` commands, transactions (`edited`), undo history, per-namespace ID allocation and retirement |
+| `src/layout.rs` | Integer subgrid, independent custom surfaces and anchors (ADR 0003) |
+| `src/navigation.rs` | `compile`: plan boundaries, generated walls, links from authored records only, physical `Traversal` verdicts, stair flights and budget, `Preview` and `FollowError` |
+| `src/navigation/collision.rs` | Private collision module: swept body box against compiled solids (AR1) |
+| `src/records.rs`, `src/project.rs`, `src/storage.rs` | Record conversion, directory projects (project v1, cardinal v2, v1 migration), atomic save and create-only backup |
+| `src/movement.rs`, `src/passage.rs`, `src/workshop_abi.rs` | Legacy workshop movement and the Wasm ABI. The workshop is a compatibility fixture (ADR 0015) |
+| `editor/` | Browser workshop source, built into `target/Passage Workshop.html` |
+| `spikes/desktop` | Bevy/egui desktop probe, kept outside the kernel (ADR 0013) |
+| `verification/` | Shared route and passage fixtures, `PROOF.bend` |
+
+See [ARCHITECTURE.md](../ARCHITECTURE.md) and [DATA-MODEL.md](../DATA-MODEL.md) for the contracts.
+
+## 7. Audit corrections and architecture refactors
+
+- **Stage 1 (kernel):**
+  - Physical traversal verdicts are separate from link existence and permission, with `FollowError` checked in this order: MissingLink, WrongOrigin, Blocked or AbstractStair, Denied.
+  - Allocation high-water marks give ID retirement across delete, undo, reject and reload.
+  - Cardinal map v2 with `spatial` records, and v1 migration with a create-only `project.pre-v2.json` backup published by hard link.
+  - Positional v1 manifests are restored.
+  - Dimensions are bounded.
+  - Stair flights: per-flight cap of 1024 risers; per-map budget of 4096 risers with a distinct `StairBudgetExceeded` cause and a prefix rule in transition-ID order. That gives 341 default one-storey flights.
+  - Details: [audit register](../AUDIT-FOLLOW-UP.md), [R1 resolution](../reviews/R1-resolution.md).
+- **Architecture review (Stage 5):** 9 candidates were presented to the owner, who chose candidate 1 first.
+  - **AR1 · collision module** (`a1988d9`): the obstruction sweep moved out of `compile` into a deep private module (`insert`, `at`, `sweep`). This sets up #8 (earliest obstruction) and #9 (spatial index).
+  - AR1 changed no behavior: compiled output is byte-identical to `4578f0c` over 3,000 seeded random maps, and a scan-order mutation is caught (298 seeds differ, and two tests fail).
+- **Candidates proposed but not implemented:**
+  - Strong: 2 (one identity module for all allocation namespaces, the prefactor for #15 S1), 3 (one map-loading path through the transaction rules, with typed errors) and 5 (unit conversion through `Dimensions`; `Elevation::meters` and `Cell::center_meters` silently assume default dimensions).
+  - Worth exploring: 4 (Stair module, after the decisions in #10 and #12), 6 (storage owns the whole backup), 7 (thin the workshop Wasm adapter) and 8 (strict correspondence fixture schema).
+  - Speculative: 9 (wire format defined in one place).
+  - The report was a temporary file. To reproduce it, run `/improve-codebase-architecture` again.
+
+## 8. Verification results
+
+On `a1988d9`, with the commands in [WORKFLOW.md](WORKFLOW.md#full-verification-suite):
+
+| Check | Result |
+|---|---|
+| `cargo fmt --check` | pass |
+| strict Clippy, native and wasm32 | pass, no warnings |
+| `cargo test` debug and release (`-D warnings`) | 55 passed: 9 lib (7 collision), 11 kernel, 4 layout, 1 movement_routes, 10 project, 4 storage, 4 structural_history, 12 traversal |
+| Workshop build, `node tests/workshop.mjs`, `node tests/workshop-ui.mjs` | built; 13 + 10 pass (simulated DOM) |
+| `walk` routes | unchanged; `archive 5` from the start reports no connection |
+| Desktop probe | built and opened a window on 2026-12-05; **pointer input not verified** (#4) |
+| Bend 2 | **not available**; no proofs checked (#2) |
+
+## 9. Review findings and resolutions
+
+| Review | Subject | Verdict | Outcome |
+|---|---|---|---|
+| R1 | Stage 1 kernel (`3ed9832`) | CHANGES REQUIRED (5 Medium) | M1, M3, M5 fixed; M2 deferred to A13 and M4 to A14, both with evidence |
+| R1b | R1 corrections | PASS WITH FOLLOW-UPS | N1 Medium fixed |
+| R1c | R1b corrections | PASS WITH FOLLOW-UPS | F1 Medium fixed (distinct budget cause) |
+| R1d | R1c corrections | PASS WITH FOLLOW-UPS | Low only (G1–G3), corrected; reinspected in Stage 7 |
+| AR1 | Collision module (`a1988d9`) | _pending_ | |
+| S7 | Repository organization, backlog, docs, R1d corrections | _pending_ | |
+
+Reports: [docs/reviews/](../reviews/).
+
+## 10. Technical debt and blockers
+
+- **Environment:**
+  - No system Rust; use the user-local toolchain in [WORKFLOW.md](WORKFLOW.md#full-verification-suite) until #1 pins it.
+  - Bend 2 is absent.
+  - Desktop pointer input needs a person at the compositor.
+  - There is no CI yet (#18).
+- **Design decisions owed by you:**
+  - Exterior walls at stair edges (#10, A14). Required before P2 stair authoring.
+  - What counts as support under a stair flight (#12, A03).
+  - The single ID-ordering rule (#15, S1).
+  - Limiting the riser budget to overlapping flights, a compatibility change (#9).
+- **Known debt:**
+  - Compile cost grows quadratically, so P2's recompile-per-edit needs #9 first (A13).
+  - The reported obstruction is the first in insertion order, not along the path (#8).
+  - Hard-link-only backup (#13), and no recovery from a corrupt manifest (#14).
+  - Regression gaps (#5–#7).
+  - History keeps full snapshots (#17, A09).
+  - Movement dialects differ on sharp turns and height joins (#16, A07).
+  - The legacy module split is deferred to P3 (A12).
+  - `Elevation::meters` and `Cell::center_meters` assume default dimensions (architecture candidate 5; no ticket yet).
+
+## 11. Prioritized backlog and dependencies
+
+Recommended order. Arrows show "blocks".
+
+1. **#1** pin the toolchain → **#18** CI. This unblocks reproducible work for everyone.
+2. **#5** stair and traversal edge-case tests → **#8** earliest obstruction → **#9** spatial index. This is the critical path to P2. AR1 has prepared the seam.
+3. **#6** persistence and history edge-case tests → **#15** consistency polish (architecture candidates 2 and 3 are its prefactors).
+4. **#13** backup without hard links → **#14** corrupt-manifest recovery.
+5. **#7** exhaustive painted-continuation test, **#16** correspondence fixtures, **#17** history profiling. These are independent.
+6. **#2** Bend 2 verdict → **#3** parity run. Environmental.
+7. Owner tasks: **#4** pointer check, **#10** stair-edge walls → **#11**, **#12** stair support.
+
+## 12. Subagent responsibilities
+
+- **Implementer:** one per ticket, on its own branch or worktree. Follows the ticket's scope, runs the full suite, and records commands and results. Never changes persistence contracts or ADR-settled decisions without the lead.
+- **Independent reviewer:** a fresh agent that didn't implement the change. Gets [the reviewer prompt](../INDEPENDENT-REVIEWER-PROMPT.md), the change, the acceptance criteria and the checks. Executes the checks rather than reading them, and reports severity, evidence, remedy and verdict to `docs/reviews/`.
+- **Reinspector:** a new reviewer for each correction round (R1b, R1c, …), never a continuation of the earlier one.
+- **Explorer:** read-only, for architecture or research questions. Reports friction with evidence and doesn't change files.
+- **Lead:** integrates. Owns contracts, persistence, docs and checkpoints. Fixes or defers findings (Critical and High block integration; a deferred Medium needs written justification) and asks the owner for decisions.
+
+## 13. Development and launch
+
+```sh
+export CARGO_HOME=$HOME/.cache/bdrpg/cargo RUSTUP_HOME=$HOME/.cache/bdrpg/rustup
+export PATH="$CARGO_HOME/bin:$PATH"
+
+cargo test --workspace --locked --offline                  # kernel suite
+cargo run --offline --example walk -- archive 2 4 5 1      # headless walk
+cargo run --offline --example walk -- create ./sample-dungeon
+python3 editor/build.py                                    # then open target/Passage Workshop.html
+(cd spikes/desktop && cargo build --locked --offline)      # desktop probe, about 3.5 min cold
+spikes/desktop/target/debug/bdrpg-desktop-probe            # click the button; "Clicks" should increment
+```
+
+If you see `cargo: command not found`, the exports above are missing. The desktop probe binary can also be run directly without them. The full check list is in [WORKFLOW.md](WORKFLOW.md#full-verification-suite).
+
+## 14. Next ticket
+
+**#1 · Pin the Rust toolchain and dev environment.** It is unblocked and small, and every later ticket and CI (#18) depends on a reproducible toolchain. In parallel:
+
+- An agent can take **#5** (stair and traversal edge-case tests), which starts the #8 → #9 critical path.
+- You can do **#4** (the pointer check, about a minute) and decide **#10**.
