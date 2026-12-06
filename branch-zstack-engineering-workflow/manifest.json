@@ -2,14 +2,14 @@
   "title": "Desktop probe unchanged by the workflow docs",
   "base": "4ec1c29a36e2a1b01bc7d3c9423277f177800df9",
   "after": "zstack/engineering-workflow working tree, later committed as 37d22d1",
-  "createdAt": "2026-12-06T20:03:36.749041+00:00",
+  "createdAt": "2026-12-06T20:06:11.647031+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
     {
       "id": "desktop-probe-default-window",
       "name": "desktop-probe-default-window",
-      "note": "Bevy/egui probe at its default 1280x720 window, UI scale 1, dark egui theme, no fixture, Vulkan on Intel Iris Xe (Mesa 26.3.1). git diff 4ec1c29 37d22d1 -- spikes/ crates/ is empty.",
+      "note": "Bevy/egui probe at its default 1280x720 window, UI scale 1, dark egui theme, no fixture, Vulkan on Intel Iris Xe (Mesa 26.3.1). 4ec1c29..37d22d1 changes only docs, AGENTS.md, .gitignore, .claude/skills and tools/; no Rust, Cargo or spikes/ file.",
       "before": "before/desktop-probe-default-window.png",
       "after": "after/desktop-probe-default-window.png",
       "beforeSHA256": "cd08a585b97ef9f38226a9efb6cb0f0ef2de2e748f6e52396efa03efebbb4c5d",
