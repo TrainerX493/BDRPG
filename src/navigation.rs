@@ -124,7 +124,10 @@ pub enum Obstruction {
     GeneratedWall(Edge),
     Surface(SurfaceRef),
     StairTread(TransitionId),
+    /// The run is geometrically impossible: noncardinal, level, too steep or too long.
     InvalidStairRun,
+    /// The run is valid but the map's derived-riser budget was already spent.
+    StairBudgetExceeded,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -180,22 +183,49 @@ impl Collision {
     }
 }
 
-/// Longer flights report `InvalidStairRun`, bounding allocation and sweep cost.
+/// Longer flights report `InvalidStairRun`, bounding allocation and sweep cost per flight.
 pub const MAX_STAIR_RISERS: usize = 1024;
 
-/// Total risers derived per map. Each flight's route is swept against every tread,
-/// so cost grows with the square of this total; flights beyond it (in transition-ID
-/// order) report `InvalidStairRun`.
+/// Total risers derived per map. Each flight's route is swept against every solid,
+/// so cost grows with the square of this total. Enabled runs are taken in
+/// transition-ID order; the first valid run that would exceed the budget and every
+/// later enabled run report `StairBudgetExceeded` (a prefix rule). Capacity at
+/// default dimensions is 341 one-storey (3 m, 12-riser) flights.
 pub const MAX_MAP_STAIR_RISERS: usize = 4 * MAX_STAIR_RISERS;
 
 /// An explicitly enabled stair derives one cardinal flight between its nodes.
 /// Every riser fits the step allowance and each new tread has a minimum run.
 /// The upper flight reaches landing height before the body enters that floor.
-fn stair_flight(from: Cell, to: Cell, dimensions: Dimensions) -> Option<StairFlight> {
+fn stair_flight(
+    from: Cell,
+    to: Cell,
+    dimensions: Dimensions,
+    budget: usize,
+) -> Result<StairFlight, Obstruction> {
+    stair_plan(from, to, dimensions).and_then(|plan| plan.build(budget))
+}
+
+struct StairPlan {
+    axis: usize,
+    sign: f64,
+    descending: bool,
+    low: Point,
+    high: Point,
+    rise: f64,
+    count: usize,
+    stride: f64,
+    landing: f64,
+    body_half: f64,
+    cell_half: f64,
+}
+
+/// Validate a run and size its flight without allocating any of it.
+fn stair_plan(from: Cell, to: Cell, dimensions: Dimensions) -> Result<StairPlan, Obstruction> {
+    let invalid = Obstruction::InvalidStairRun;
     let axis = match (from.x == to.x, from.z == to.z) {
         (false, true) => 0,
         (true, false) => 2,
-        _ => return None,
+        _ => return Err(invalid),
     };
     let descending = from.level > to.level;
     let (lower, upper) = if descending { (to, from) } else { (from, to) };
@@ -206,11 +236,11 @@ fn stair_flight(from: Cell, to: Cell, dimensions: Dimensions) -> Option<StairFli
     let rise = high[1] - low[1];
     let allowance = f64::from(dimensions.step_mm);
     if rise <= 0.0 || allowance == 0.0 {
-        return None;
+        return Err(invalid);
     }
     let count = (rise / allowance).ceil();
     if count > MAX_STAIR_RISERS as f64 {
-        return None;
+        return Err(invalid);
     }
     let count = count as usize;
     let cell_half = f64::from(dimensions.cell_mm) / 2.0;
@@ -220,62 +250,96 @@ fn stair_flight(from: Cell, to: Cell, dimensions: Dimensions) -> Option<StairFli
     let final_depth = body_half.max(tread);
     let available = landing - body_half - final_depth;
     if available < tread * (count - 1) as f64 {
-        return None;
+        return Err(invalid);
     }
     let stride = if count == 1 {
         0.0
     } else {
         (available / (count - 1) as f64).floor()
     };
-    let point = |distance, y| {
-        let mut p = low;
-        p[axis] += sign * distance;
-        p[1] = y;
-        p
-    };
-    let mut route = vec![low];
-    let mut treads = Vec::with_capacity(count);
-    let mut current_y = low[1];
-    for step in 0..count {
-        let distance = stride * step as f64;
-        // Lift at front-edge contact with the next tread, before its higher
-        // surface would enter the body. During that step the body stays
-        // alongside the previous support surface.
-        let before = point(distance, current_y);
-        current_y = if step + 1 == count {
-            high[1]
-        } else {
-            low[1] + rise * (step + 1) as f64 / count as f64
-        };
-        let after = point(distance, current_y);
-        let edge = point(distance + body_half, current_y);
-        let end = point(
-            if step + 1 == count {
-                landing
-            } else {
-                distance + body_half + stride
-            },
-            current_y,
-        );
-        let transverse = 2 - axis;
-        let mut min = edge;
-        let mut max = end;
-        min[axis] = edge[axis].min(end[axis]);
-        max[axis] = edge[axis].max(end[axis]);
-        min[transverse] -= cell_half;
-        max[transverse] += cell_half;
-        treads.push(Block { min, max });
-        if route.last() != Some(&before) {
-            route.push(before);
+    Ok(StairPlan {
+        axis,
+        sign,
+        descending,
+        low,
+        high,
+        rise,
+        count,
+        stride,
+        landing,
+        body_half,
+        cell_half,
+    })
+}
+
+impl StairPlan {
+    fn build(self, budget: usize) -> Result<StairFlight, Obstruction> {
+        if self.count > budget {
+            return Err(Obstruction::StairBudgetExceeded);
         }
-        route.push(after);
+        let StairPlan {
+            axis,
+            sign,
+            descending,
+            low,
+            high,
+            rise,
+            count,
+            stride,
+            landing,
+            body_half,
+            cell_half,
+        } = self;
+        let point = |distance, y| {
+            let mut p = low;
+            p[axis] += sign * distance;
+            p[1] = y;
+            p
+        };
+        let mut route = vec![low];
+        let mut treads = Vec::with_capacity(count);
+        let mut current_y = low[1];
+        for step in 0..count {
+            let distance = stride * step as f64;
+            // Lift at front-edge contact with the next tread, before its higher
+            // surface would enter the body. During that step the body stays
+            // alongside the previous support surface.
+            let before = point(distance, current_y);
+            current_y = if step + 1 == count {
+                high[1]
+            } else {
+                low[1] + rise * (step + 1) as f64 / count as f64
+            };
+            let after = point(distance, current_y);
+            let edge = point(distance + body_half, current_y);
+            let end = point(
+                if step + 1 == count {
+                    landing
+                } else {
+                    distance + body_half + stride
+                },
+                current_y,
+            );
+            let transverse = 2 - axis;
+            let mut min = edge;
+            let mut max = end;
+            min[axis] = edge[axis].min(end[axis]);
+            max[axis] = edge[axis].max(end[axis]);
+            min[transverse] -= cell_half;
+            max[transverse] += cell_half;
+            treads.push(Block { min, max });
+            if route.last() != Some(&before) {
+                route.push(before);
+            }
+            route.push(after);
+        }
+        route.push(high);
+        if descending {
+            route.reverse();
+            treads.reverse();
+        }
+        Ok(StairFlight { route, treads })
     }
-    route.push(high);
-    if descending {
-        route.reverse();
-        treads.reverse();
-    }
-    Some(StairFlight { route, treads })
 }
 
 impl Dungeon {
@@ -351,6 +415,8 @@ impl Dungeon {
         }
         let mut stair_flights = BTreeMap::new();
         let mut derived_risers = 0;
+        let mut budget_spent = false;
+        let mut refused_runs = BTreeMap::new();
         for t in self.transitions().values() {
             links.insert(
                 LinkId::Transition(t.id),
@@ -361,18 +427,35 @@ impl Dungeon {
                 },
             );
             if self.stair_runs().contains(&t.id) {
-                // Flights are derived in transition-ID order until the map budget is spent.
-                let flight = stair_flight(self.floors()[&t.from], self.floors()[&t.to], dimensions)
-                    .filter(|f| derived_risers + f.treads.len() <= MAX_MAP_STAIR_RISERS);
-                if let Some(flight) = flight {
-                    derived_risers += flight.treads.len();
-                    collision.solids.extend(
-                        flight
-                            .treads
-                            .iter()
-                            .map(|&block| (Obstruction::StairTread(t.id), block)),
-                    );
-                    stair_flights.insert(t.id, flight);
+                // Prefix rule: once a valid run exceeds the budget, later runs are refused too.
+                let budget = if budget_spent {
+                    0
+                } else {
+                    MAX_MAP_STAIR_RISERS - derived_risers
+                };
+                let flight = stair_flight(
+                    self.floors()[&t.from],
+                    self.floors()[&t.to],
+                    dimensions,
+                    budget,
+                );
+                if flight == Err(Obstruction::StairBudgetExceeded) {
+                    budget_spent = true;
+                }
+                match flight {
+                    Err(cause) => {
+                        refused_runs.insert(t.id, cause);
+                    }
+                    Ok(flight) => {
+                        derived_risers += flight.treads.len();
+                        collision.solids.extend(
+                            flight
+                                .treads
+                                .iter()
+                                .map(|&block| (Obstruction::StairTread(t.id), block)),
+                        );
+                        stair_flights.insert(t.id, flight);
+                    }
                 }
             }
         }
@@ -404,8 +487,8 @@ impl Dungeon {
                                 .windows(2)
                                 .find_map(|pair| collision.obstruction(pair[0], pair[1]))
                                 .map_or(Traversal::Stair, Traversal::Blocked)
-                        } else if self.stair_runs().contains(&id) {
-                            Traversal::Blocked(Obstruction::InvalidStairRun)
+                        } else if let Some(&cause) = refused_runs.get(&id) {
+                            Traversal::Blocked(cause)
                         } else {
                             Traversal::AbstractStair
                         }

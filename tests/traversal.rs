@@ -391,7 +391,7 @@ fn generated_exterior_walls_block_a_stair_until_both_edges_are_opened() {
 }
 
 #[test]
-fn derived_stair_risers_are_budgeted_per_map_in_transition_order() {
+fn derived_stair_risers_are_budgeted_per_map_with_a_distinct_cause() {
     use bdrpg::navigation::{MAX_MAP_STAIR_RISERS, MAX_STAIR_RISERS};
     let flights = MAX_MAP_STAIR_RISERS / MAX_STAIR_RISERS + 2;
     let dims = Dimensions {
@@ -421,10 +421,65 @@ fn derived_stair_risers_are_budgeted_per_map_in_transition_order() {
         } else {
             assert_eq!(
                 map.traversal(link),
-                Some(&Traversal::Blocked(Obstruction::InvalidStairRun)),
+                Some(&Traversal::Blocked(Obstruction::StairBudgetExceeded)),
                 "flight {id}"
             );
             assert!(map.stair_flight(TransitionId(id)).is_none());
         }
+    }
+}
+
+/// Prefix rule (R1c F2): after the first valid run that does not fit, every later
+/// enabled run is refused, even one small enough to fit; invalid runs spend nothing.
+#[test]
+fn stair_budget_uses_a_prefix_rule_in_transition_order() {
+    use bdrpg::navigation::MAX_STAIR_RISERS;
+    let full = MAX_STAIR_RISERS as u32;
+    let dims = Dimensions {
+        elevation_mm: 1,
+        step_mm: 1,
+        tread_min_mm: 1,
+        ..Dimensions::default()
+    };
+    // Level differences give riser counts: 1 mm per level and 1 mm steps.
+    let c = NodeId(3);
+    let d = NodeId(4);
+    let e = NodeId(5);
+    let mut edits = vec![
+        Edit::SetDimensions(dims),
+        Edit::Paint(A, Cell::new(0, 0, 0)),
+        Edit::Paint(B, Cell::new(2, 0, full as i16)),
+        Edit::Paint(c, Cell::new(0, 2, 0)),
+        Edit::Paint(d, Cell::new(2, 2, 24)),
+        Edit::Paint(e, Cell::new(1, 1, 5)),
+        Edit::SetStart(Some(A)),
+    ];
+    // 1-3: full flights (3072 risers); 4: invalid (noncardinal), spends nothing;
+    // 5: 1000 risers, fits (24 left); 6: a full flight that does not fit;
+    // 7: 24 risers that would fit but follow the first refusal.
+    let five = NodeId(6);
+    edits.push(Edit::Paint(five, Cell::new(2, 0, 1000)));
+    let runs = [(A, B), (A, B), (A, B), (A, e), (A, five), (A, B), (c, d)];
+    for (i, &(from, to)) in runs.iter().enumerate() {
+        let id = i as u64 + 1;
+        edits.push(transition(id, from, to, TransitionKind::Stair));
+        edits.push(Edit::SetStairRun(TransitionId(id), true));
+    }
+    let map = Dungeon::default().edited(&edits).unwrap().compile();
+    let verdict = |id| map.traversal(LinkId::Transition(TransitionId(id))).copied();
+    for id in [1, 2, 3, 5] {
+        assert!(map.stair_flight(TransitionId(id)).is_some(), "flight {id}");
+    }
+    assert_eq!(
+        verdict(4),
+        Some(Traversal::Blocked(Obstruction::InvalidStairRun))
+    );
+    for id in 6..=7 {
+        assert!(map.stair_flight(TransitionId(id)).is_none(), "flight {id}");
+        assert_eq!(
+            verdict(id),
+            Some(Traversal::Blocked(Obstruction::StairBudgetExceeded)),
+            "flight {id}"
+        );
     }
 }

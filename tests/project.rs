@@ -317,18 +317,27 @@ fn malformed_spatial_payloads_are_rejected_on_open() {
     sample().save(&dir.0).unwrap();
     let path = dir.0.join("project.json");
     let good: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
-    for (pointer, value) in [
+    // Assert the specific reason so an unrelated rejection cannot mask a lost guard.
+    let dimensions = "InvalidDimensions";
+    let no_spatial = "unsupported cardinal version 2";
+    for (pointer, value, reason) in [
         (
             "/maps/0/records/spatial/dimensions/elevation_mm",
             json!(100_001),
+            dimensions,
         ),
-        ("/maps/0/records/spatial/dimensions/step_mm", json!(0)),
-        ("/maps/0/records/spatial", Value::Null),
+        (
+            "/maps/0/records/spatial/dimensions/step_mm",
+            json!(0),
+            dimensions,
+        ),
+        ("/maps/0/records/spatial", Value::Null, no_spatial),
     ] {
         let mut bad = good.clone();
         *bad.pointer_mut(pointer).unwrap() = value;
         fs::write(&path, serde_json::to_vec(&bad).unwrap()).unwrap();
-        assert!(Project::open(&dir.0).is_err(), "{pointer} accepted");
+        let err = Project::open(&dir.0).expect_err(pointer).to_string();
+        assert!(err.contains(reason), "{pointer}: {err}");
     }
     let mut missing = good.clone();
     missing["maps"][0]["records"]
@@ -336,8 +345,6 @@ fn malformed_spatial_payloads_are_rejected_on_open() {
         .unwrap()
         .remove("spatial");
     fs::write(&path, serde_json::to_vec(&missing).unwrap()).unwrap();
-    assert!(
-        Project::open(&dir.0).is_err(),
-        "v2 without spatial accepted"
-    );
+    let err = Project::open(&dir.0).expect_err("v2 without spatial");
+    assert!(err.to_string().contains(no_spatial), "{err}");
 }
