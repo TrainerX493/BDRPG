@@ -58,4 +58,18 @@ Reinspection: [Z1d-reinspection.md](Z1d-reinspection.md) (PASS WITH FOLLOW-UPS: 
 | D3 | Suggestion | The sidecar hashes the executable with `hashlib.file_digest` (streamed). | Hashing the 1.8 GB debug probe this way peaked at 14 MiB RSS (Z1d measured 1775 MiB before). A capture after the change: exit 0, PNG `cd08a585…`, `binarySHA256` equal to `sha256sum` of the binary, nothing left running. |
 | D4 | Suggestion | The umbrella terms moved to their own "Umbrella terms (no rows)" section at the end of the vocabulary, which names the items that grade each one. | `coverage.py GLOSSARY.md`: 127 of 127. |
 
-Final reinspection: [Z1e-reinspection.md](Z1e-reinspection.md).
+Reinspection: [Z1e-reinspection.md](Z1e-reinspection.md) (PASS WITH FOLLOW-UPS: D1–D4 resolved; one Low and two suggestions, all wording).
+
+## Z1e findings
+
+Each is a wording change and is closed without a further review round, as S7b's Low-only follow-ups were in `61dec6c`. No behavior changed; `bash -n` passes and `coverage.py` still reports 127 of 127.
+
+| ID | Severity | Resolution |
+|---|---|---|
+| E1 | Low | [z-stack.md](../agents/z-stack.md) and the script header say the script names an escaped process only if its window appears within about 5 s of the failure; slower or windowless escapees are not detected. The poll is not lengthened, so clean failures stay quick. Z1e's run 3e is the reproduction. |
+| E2 | Suggestion | The script's requirements line names Python 3.11+ for `hashlib.file_digest`. |
+| E3 | Suggestion | The vocabulary intro and SKILL.md §3 mention the no-row Umbrella terms section. Checking the items it names stays manual; a rename shows up in review. |
+
+## Outcome
+
+Five independent passes (Z1, Z1b, Z1c, Z1d, Z1e). Z1 found two Medium findings; no later pass found anything above Low. Every finding is corrected except Z1's S4, which is the owner's decision (commit email on the public forks). No Critical or High finding was raised at any stage.

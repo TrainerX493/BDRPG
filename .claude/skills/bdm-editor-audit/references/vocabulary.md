@@ -1,6 +1,6 @@
 # BDRPG audit checklist
 
-This is an audit vocabulary, not a replacement glossary or a new feature specification. Use the repository's canonical terminology, ADRs and actual approved milestones to determine NOW/LATER/EXCLUDED/UNSET. Phases listed below are guidance; the roadmap wins. Each bullet is an audit item: identify the mechanism and its test/evidence, not merely a matching symbol. Audit relevant entries only for a focused run; enumerate all for a full run.
+This is an audit vocabulary, not a replacement glossary or a new feature specification. Use the repository's canonical terminology, ADRs and actual approved milestones to determine NOW/LATER/EXCLUDED/UNSET. Phases listed below are guidance; the roadmap wins. Each bullet is an audit item: identify the mechanism and its test/evidence, not merely a matching symbol. Audit relevant entries only for a focused run; enumerate all for a full run, except the no-row Umbrella terms section at the end.
 
 ## Structure (`structure`)
 - Construction Grid / Cell / Floor / Structural Component / Structural Tile — authoring coordinates and structural records remain distinct.

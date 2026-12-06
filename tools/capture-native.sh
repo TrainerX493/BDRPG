@@ -8,8 +8,8 @@
 # session may own the window. The command must stay in that session: a launcher that
 # daemonizes (`setsid -f`, `nohup ... &` with a new session) or hands off to an already
 # running instance can't be matched or cleaned up. When the capture fails for that reason,
-# the script names any process that opened a window with the title outside the session;
-# other escaped processes are not detected.
+# the script names any process outside the session that opened a window with the title
+# within about 5 s of the failure; slower or windowless escaped processes are not detected.
 #
 # Launches <command>, waits for a window titled <window-title>, floats it so it takes the
 # app's own default size (tiling would impose the layout's size), waits <wait-seconds> for it
@@ -22,7 +22,7 @@
 # scale; the Hyprland version; and the first Vulkan device and its driver (on a multi-GPU
 # machine, check it is the one the app used).
 #
-# Needs Hyprland 0.57+ (Lua dispatch API) and grim 1.5+ (`-T`). No control over fixtures,
+# Needs Hyprland 0.57+ (Lua dispatch API), grim 1.5+ (`-T`) and Python 3.11+ (`hashlib.file_digest`). No control over fixtures,
 # camera, seed or UI scale; the app must start in the state to capture. The in-app capture
 # command is issue #21.
 set -euo pipefail
