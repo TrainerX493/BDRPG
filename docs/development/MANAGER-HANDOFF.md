@@ -7,10 +7,13 @@ This hands off BendyDungeonMaker after the stabilization and engineering-setup d
 | Item | Value |
 |---|---|
 | Repository | `TrainerX493/BDRPG` (GitHub) |
-| Working branch | `stabilize/p1-checkpoint-recovery`, merged into `master` on 2026-12-06 at the owner's request. Final reviewed head: see [§9](#9-review-findings-and-resolutions) and tag `checkpoint/handoff-2026-12-06`. |
+| Stabilization | PR #19, merged into `master` on 2026-12-06 at the owner's request. Reviewed head tagged `checkpoint/handoff-2026-12-06` → `4ec1c29`. |
 | Stage 1 checkpoint | tag `checkpoint/stage1-stabilized` → `cda33f9` (kernel corrections, reviewed R1–R1d) |
 | Repository organization | `30fb0b8` (skills config, glossary, ADRs), `4578f0c` (backlog links), plus this handoff and the workflow doc |
 | Architecture refactor 1 | `a1988d9` (collision module) and its AR1 corrections, reviewed as AR1 and reinspected as AR1b |
+| Engineering setup | PR #23 (Z-Stack, the skill forks, `bdm-editor-audit`), merged as `67a12d8` after reviews Z1–Z1e. |
+| Workflow updates | PR #24 (`ed43f4e`, review reports on PRs) and `be7eb75`, `e95dcf6`, `808dab2` (PRs only on request, the short PR body, fork revisions). |
+| Branches | Only `master` and `z-stack-evidence`. Finished branches are merged and deleted; each PR keeps its final head as `refs/pull/<n>/head`. `z-stack-evidence` holds PR screenshots pinned by commit, so deleting it would break them. |
 | Default and integration branch | `master`, which now contains all of the above. **Start new work from `master`.** Before the merge it was `f5d8d0d`; run `git pull` if your local copy is older. |
 
 ## 2. Milestone status
@@ -30,7 +33,7 @@ From the [roadmap](../ROADMAP.md):
 
 ## 3. Engineering skills and configuration
 
-- **Engineering skills** come from the fork [TrainerX493/skills](https://github.com/TrainerX493/skills) of mattpocock/skills, installed through skills.sh into `~/.agents/skills` with links in `~/.claude/skills`. Upstream base `3e16bfa`; the fork adds opt-in Z-Stack hooks to `pr`, `to-spec`, `to-tickets`, `implement`, `implement-spec`, `code-review` and `prototype`. The hooks are dormant in repositories without `docs/agents/z-stack.md`.
+- **Engineering skills** come from the fork [TrainerX493/skills](https://github.com/TrainerX493/skills) of mattpocock/skills, installed through skills.sh into `~/.agents/skills` with links in `~/.claude/skills`. Upstream base `3e16bfa`; the fork adds opt-in Z-Stack hooks to `pr`, `to-spec`, `to-tickets`, `implement`, `implement-spec`, `code-review` and `prototype`. The hooks are dormant in repositories without `docs/agents/z-stack.md`. The fork also rewrites `pr` to a short body: the problem, the fix, evidence, `Closes #n`, then the model and harness. Its optional visuals for the fix are in `visuals.md`.
 - **Z-Stack** comes from the fork [TrainerX493/z-stack](https://github.com/TrainerX493/z-stack) of duolahypercho/z-stack, installed as the Claude Code plugin `z-stack@z-stack`, version `0.6.6-fork.4`. The fork adds generic native-app guidance to `ui-demo`, `evidence` and `pr-evidence`, commit-pinned evidence URLs, and no external provider in Claude Code (the ElevenLabs MCP entry was removed; the unused Antigravity manifest keeps it, as upstream). `game-audit` and `bird` are unchanged.
 - **`bdm-editor-audit`** lives in this repository at [.claude/skills/bdm-editor-audit/](../../.claude/skills/bdm-editor-audit/). It audits BDRPG as an editor and spatial runtime and grades requirements NOW, LATER or EXCLUDED; it never treats missing game systems as defects.
 - Revisions, update steps and which skills start automatically, by slash command or after owner approval are in the [workflow](WORKFLOW.md#skills). Each fork's `FORK.md` lists its changes.
@@ -41,6 +44,7 @@ From the [roadmap](../ROADMAP.md):
   - The existing `AGENTS.md` stays canonical.
 - Repo configuration lives in [docs/agents/](../agents/) (issue tracker, triage labels, domain, [Z-Stack evidence](../agents/z-stack.md)) and the "Agent skills" block of [AGENTS.md](../../AGENTS.md).
 - **Evidence.** Native screenshots come from `tools/capture-native.sh` (Hyprland and grim) until the in-app capture command exists. Evidence is published to the `z-stack-evidence` branch and linked by commit SHA, so older reports keep their exact images. See [z-stack.md](../agents/z-stack.md) for what each kind of change must show.
+- **Pull requests** open only when you ask, directly or through a skill you started. Reviewer reports go on the PR as comments, and the lead writes a short summary in `docs/reviews/` ([workflow](WORKFLOW.md#independent-review)).
 - **Adoption PR:** #23 brought this in. Follow-ups: #21 (in-app capture command with fixture, camera, seed and scale flags), #22 (recordings and traces, blocked by #21), #20 (scratch cleanup).
 
 ## 4. Issue tracker and triage workflow
@@ -49,7 +53,7 @@ From the [roadmap](../ROADMAP.md):
 - **Blocking:** native "blocked by" edges. A ticket can start when it has no open blockers: `gh api repos/TrainerX493/BDRPG/issues/<n> --jq .issue_dependencies_summary.blocked_by` returns 0.
 - **Labels:** each issue has `bug` or `enhancement` plus one state label. `ready-for-human` marks your decisions and the hands-on pointer check.
 - **Ticket contents:** each ticket states its kind (defect, unconfirmed defect, missing tests, incomplete implementation, research, environmental blocker, decision or process improvement) and cites its audit row, roadmap phase or test case.
-- **Closing:** an issue closes only after independent review, with a comment linking the review report and the verifying commit.
+- **Closing:** an issue closes only after independent review, with a comment linking the review summary and the verifying commit.
 - **The full pipeline** (requirement → spec → tickets → triage → implementation → testing → review → integration → documentation) is in [WORKFLOW.md](WORKFLOW.md).
 
 ## 5. Glossary and ADRs
@@ -129,9 +133,9 @@ On the handoff head, with the commands in [WORKFLOW.md](WORKFLOW.md#full-verific
 | S7b | S7 corrections (`4a9a550`) | PASS WITH FOLLOW-UPS | Low-only follow-ups corrected in `61dec6c`, not yet independently reinspected. |
 | Z1–Z1e | Z-Stack and engineering-skill integration (PR #23) | PASS WITH FOLLOW-UPS, then four reinspections, each PASS WITH FOLLOW-UPS | Z1's two Medium findings (capture cleanup, audit vocabulary coverage) fixed; no later finding above Low; all corrected; S4 (commit email on the public forks) accepted by the owner ([summary](../reviews/Z1.md)). Z1e's wording-only follow-ups are not yet independently reinspected. |
 
-Summaries: [docs/reviews/](../reviews/) ([R1](../reviews/R1.md), [AR1](../reviews/AR1.md), [S7](../reviews/S7.md), [Z1](../reviews/Z1.md)). The full reviewer reports are comments on PR #19 (R1–S7b) and PR #23 (Z1–Z1e).
+Summaries: [docs/reviews/](../reviews/) ([R1](../reviews/R1.md), [AR1](../reviews/AR1.md), [S7](../reviews/S7.md), [Z1](../reviews/Z1.md)). The full reviewer reports are comments on PR #19 (R1–S7b) and PR #23 (Z1–Z1e). The workflow updates after #23 are owner-directed doc changes and had no independent review.
 
-**Handoff status: final.** Every review has run, and none has an open Critical, High or Medium finding. The handoff head is tagged `checkpoint/handoff-2026-12-06`. The S7b Low-only corrections and Z1e's wording follow-ups should be reinspected alongside the next review, as R1d's were in S7.
+**Handoff status: final.** Every review has run, and none has an open Critical, High or Medium finding. The stabilization head is tagged `checkpoint/handoff-2026-12-06`; the later work on `master` has no tag of its own. The S7b Low-only corrections and Z1e's wording follow-ups should be reinspected alongside the next review, as R1d's were in S7.
 
 ## 10. Technical debt and blockers
 
