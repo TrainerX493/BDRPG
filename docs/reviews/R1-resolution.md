@@ -41,3 +41,15 @@ Review: [R1-stage1-kernel.md](R1-stage1-kernel.md) on `3ed9832` (verdict CHANGES
 | F4 A13 understated the sweep term | Low | A13 reworded with R1c's measurements and the persistence/compatibility note. |
 | F5 tracking wording | Low | A03 cites the budget and its review state; A16 enumerates R1 L5's malformed payloads and the positional v2 case; S3 added to A15; TEST-PLAN cites R1c. |
 | F6 `is_err()` only | Suggestion | Fixed. The load-guard test asserts `InvalidDimensions` or "unsupported cardinal version 2". |
+
+## R1d reinspection and follow-up
+
+[R1d](R1d-reinspection.md) on `1eedce1`: **PASS WITH FOLLOW-UPS**. F1–F6 resolved; 30,000 random stair cases bit-identical to `9794096`; documented capacities exact. No Critical, High or Medium findings.
+
+| Finding | Severity | Resolution |
+|---|---|---|
+| G1 prefix rule wording | Low | ARCHITECTURE.md and the constant's doc comment now say "every later valid run"; invalid runs keep `InvalidStairRun` and spend nothing. The prefix test adds an invalid run after the overflow. |
+| G2 budget value unpinned | Low | `default_dimensions_derive_exactly_341_one_storey_flights` uses literal values: 341 of 342 default one-storey flights derive, and four 1024-riser flights fit exactly while a further 1-riser flight does not. Mutating the budget to 4095 or 4097 fails it. |
+| G3 wording | Suggestion | A13 describes the prefix effect; DATA-MODEL states both limits, the capacity and both causes; A03's duplicate cause list removed. |
+
+Stage 1 is closed on this basis. These final Low corrections were mutation-checked by the lead and are included in the Stage 7 independent repository review.

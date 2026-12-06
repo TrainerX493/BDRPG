@@ -189,7 +189,8 @@ pub const MAX_STAIR_RISERS: usize = 1024;
 /// Total risers derived per map. Each flight's route is swept against every solid,
 /// so cost grows with the square of this total. Enabled runs are taken in
 /// transition-ID order; the first valid run that would exceed the budget and every
-/// later enabled run report `StairBudgetExceeded` (a prefix rule). Capacity at
+/// later valid run report `StairBudgetExceeded` (a prefix rule). Invalid runs keep
+/// `InvalidStairRun` and spend nothing. Capacity at
 /// default dimensions is 341 one-storey (3 m, 12-riser) flights.
 pub const MAX_MAP_STAIR_RISERS: usize = 4 * MAX_STAIR_RISERS;
 

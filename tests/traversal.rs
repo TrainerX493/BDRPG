@@ -456,10 +456,20 @@ fn stair_budget_uses_a_prefix_rule_in_transition_order() {
     ];
     // 1-3: full flights (3072 risers); 4: invalid (noncardinal), spends nothing;
     // 5: 1000 risers, fits (24 left); 6: a full flight that does not fit;
-    // 7: 24 risers that would fit but follow the first refusal.
+    // 7: 24 risers that would fit but follow the first refusal; 8: invalid after
+    // the overflow still reports its geometric cause.
     let five = NodeId(6);
     edits.push(Edit::Paint(five, Cell::new(2, 0, 1000)));
-    let runs = [(A, B), (A, B), (A, B), (A, e), (A, five), (A, B), (c, d)];
+    let runs = [
+        (A, B),
+        (A, B),
+        (A, B),
+        (A, e),
+        (A, five),
+        (A, B),
+        (c, d),
+        (A, e),
+    ];
     for (i, &(from, to)) in runs.iter().enumerate() {
         let id = i as u64 + 1;
         edits.push(transition(id, from, to, TransitionKind::Stair));
@@ -470,10 +480,13 @@ fn stair_budget_uses_a_prefix_rule_in_transition_order() {
     for id in [1, 2, 3, 5] {
         assert!(map.stair_flight(TransitionId(id)).is_some(), "flight {id}");
     }
-    assert_eq!(
-        verdict(4),
-        Some(Traversal::Blocked(Obstruction::InvalidStairRun))
-    );
+    for id in [4, 8] {
+        assert_eq!(
+            verdict(id),
+            Some(Traversal::Blocked(Obstruction::InvalidStairRun)),
+            "flight {id}"
+        );
+    }
     for id in 6..=7 {
         assert!(map.stair_flight(TransitionId(id)).is_none(), "flight {id}");
         assert_eq!(
@@ -482,4 +495,51 @@ fn stair_budget_uses_a_prefix_rule_in_transition_order() {
             "flight {id}"
         );
     }
+}
+
+/// The budget is a compatibility-relevant constant: pin it with literal values (R1d G2).
+#[test]
+fn default_dimensions_derive_exactly_341_one_storey_flights() {
+    let mut edits = vec![
+        Edit::Paint(A, Cell::new(0, 0, 0)),
+        Edit::Paint(B, Cell::new(2, 0, 12)),
+        Edit::SetStart(Some(A)),
+    ];
+    for id in 1..=342 {
+        edits.push(transition(id, A, B, TransitionKind::Stair));
+        edits.push(Edit::SetStairRun(TransitionId(id), true));
+    }
+    let map = Dungeon::default().edited(&edits).unwrap().compile();
+    assert_eq!(map.stair_flight(TransitionId(1)).unwrap().treads.len(), 12);
+    assert!(map.stair_flight(TransitionId(341)).is_some());
+    assert_eq!(
+        map.traversal(LinkId::Transition(TransitionId(342))),
+        Some(&Traversal::Blocked(Obstruction::StairBudgetExceeded))
+    );
+
+    // Exactly 4096: four 1024-riser flights fit, and a further 1-riser flight does not.
+    let dims = Dimensions {
+        elevation_mm: 1,
+        step_mm: 1,
+        tread_min_mm: 1,
+        ..Dimensions::default()
+    };
+    let one = NodeId(3);
+    let mut edits = vec![
+        Edit::SetDimensions(dims),
+        Edit::Paint(A, Cell::new(0, 0, 0)),
+        Edit::Paint(B, Cell::new(2, 0, 1024)),
+        Edit::Paint(one, Cell::new(0, 2, 1)),
+    ];
+    for id in 1..=5 {
+        let to = if id == 5 { one } else { B };
+        edits.push(transition(id, A, to, TransitionKind::Stair));
+        edits.push(Edit::SetStairRun(TransitionId(id), true));
+    }
+    let map = Dungeon::default().edited(&edits).unwrap().compile();
+    assert!(map.stair_flight(TransitionId(4)).is_some());
+    assert_eq!(
+        map.traversal(LinkId::Transition(TransitionId(5))),
+        Some(&Traversal::Blocked(Obstruction::StairBudgetExceeded))
+    );
 }
