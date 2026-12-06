@@ -7,11 +7,11 @@ This hands off BendyDungeonMaker after the stabilization and engineering-setup d
 | Item | Value |
 |---|---|
 | Repository | `TrainerX493/BDRPG` (GitHub) |
-| Working branch | `stabilize/p1-checkpoint-recovery` (pushed). Final reviewed head: see [§9](#9-review-findings-and-resolutions) and tag `checkpoint/handoff-2026-12-06`. |
+| Working branch | `stabilize/p1-checkpoint-recovery`, merged into `master` on 2026-12-06 at the owner's request. Final reviewed head: see [§9](#9-review-findings-and-resolutions) and tag `checkpoint/handoff-2026-12-06`. |
 | Stage 1 checkpoint | tag `checkpoint/stage1-stabilized` → `cda33f9` (kernel corrections, reviewed R1–R1d) |
 | Repository organization | `30fb0b8` (skills config, glossary, ADRs), `4578f0c` (backlog links), plus this handoff and the workflow doc |
 | Architecture refactor 1 | `a1988d9` (collision module) and its AR1 corrections, reviewed as AR1 and reinspected as AR1b |
-| Default branch | `master`. `origin/master` is `f5d8d0d`; the stabilization branch is not merged yet, so **start new work from `stabilize/p1-checkpoint-recovery`**, the integration branch until you merge it. Your local `master` may be older (`85ed879`); run `git fetch` first. Merging is an owner decision, done through a pull request. |
+| Default and integration branch | `master`, which now contains all of the above. **Start new work from `master`.** Before the merge it was `f5d8d0d`; run `git pull` if your local copy is older. |
 
 ## 2. Milestone status
 
@@ -30,7 +30,7 @@ From the [roadmap](../ROADMAP.md):
 
 ## 3. Engineering skills and configuration
 
-- [mattpocock/skills](https://github.com/mattpocock/skills) at `f72828b1963140a33111a18bb3c4c64ebac305bc` (2026-12-05), installed globally through skills.sh into `~/.agents/skills`, with symlinks in `~/.claude/skills` for most of them. `to-spec`, `grill-me`, `grill-with-docs`, `to-questionnaire` and `writing-for-agents` are not linked, so Claude Code on this host cannot run them until you link them. The upstream definitions are unmodified.
+- [mattpocock/skills](https://github.com/mattpocock/skills) at `f72828b1963140a33111a18bb3c4c64ebac305bc` (2026-12-05), installed globally through skills.sh into `~/.agents/skills`, with symlinks in `~/.claude/skills` (the last five were linked on 2026-12-06). The upstream definitions are unmodified.
 - `/setup-matt-pocock-skills` was run with these settings:
   - Issue tracker: GitHub Issues on `TrainerX493/BDRPG`.
   - Triage labels: the canonical five.
@@ -164,7 +164,7 @@ Recommended order. Arrows show "blocks".
 
 ## 12. Subagent responsibilities
 
-- **Implementer:** one per ticket, on its own branch or worktree created from `stabilize/p1-checkpoint-recovery` until it is merged into `master`. Follows the ticket's scope, runs the full suite, and records commands and results. Never changes persistence contracts or ADR-settled decisions without the lead.
+- **Implementer:** one per ticket, on its own branch or worktree created from `master`. Follows the ticket's scope, runs the full suite, and records commands and results. Never changes persistence contracts or ADR-settled decisions without the lead.
 - **Independent reviewer:** a fresh agent that didn't implement the change. Gets [the reviewer prompt](../INDEPENDENT-REVIEWER-PROMPT.md), the change, the acceptance criteria and the checks. Executes the checks rather than reading them, and reports severity, evidence, remedy and verdict to `docs/reviews/`.
 - **Reinspector:** a new reviewer for each correction round (R1b, R1c, …), never a continuation of the earlier one.
 - **Explorer:** read-only, for architecture or research questions. Reports friction with evidence and doesn't change files.
@@ -188,7 +188,7 @@ If you see `cargo: command not found`, the exports above are missing. The deskto
 
 ## 14. Next ticket
 
-**#1 · Pin the Rust toolchain and dev environment.** Branch from `stabilize/p1-checkpoint-recovery`, not `master` (see §1). It is unblocked and small, and every later ticket and CI (#18) depends on a reproducible toolchain. In parallel:
+**#1 · Pin the Rust toolchain and dev environment.** Branch from `master`. It is unblocked and small, and every later ticket and CI (#18) depends on a reproducible toolchain. In parallel:
 
 - An agent can take **#5** (stair and traversal edge-case tests), which starts the #8 → #9 critical path.
 - You can do **#4** (the pointer check, about a minute) and decide **#10**.

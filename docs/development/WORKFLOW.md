@@ -54,7 +54,7 @@ Desktop probe changes also build `spikes/desktop` and need a visual check on a m
 
 ## Checkpoints
 
-- Commit on a branch. The default branch is `master`, but the **integration branch is `stabilize/p1-checkpoint-recovery` until the owner merges it into `master`**. Start new work from the integration branch: `master` lacks the Stage 1 kernel, its tests, these docs and the skills configuration.
+- Commit on a branch created from the integration branch, `master` (the default branch).
 - Mark work awaiting review "(review pending)" in the commit subject.
 - Tag a reviewed, stable state `checkpoint/<topic>`.
 - Keep implementation corrections, repository organization and architecture refactors in separate commits, so each can be recovered on its own.
@@ -62,6 +62,6 @@ Desktop probe changes also build `spikes/desktop` and need a visual check on a m
 
 ## Skills
 
-The skills are installed globally from `mattpocock/skills@f72828b1963140a33111a18bb3c4c64ebac305bc` (2026-12-05) through skills.sh. Repo configuration lives in [docs/agents/](../agents/) and the "Agent skills" block of `AGENTS.md`. Not every installed skill is linked into `~/.claude/skills`: on the development host, Claude Code cannot see `to-spec`, `grill-me`, `grill-with-docs`, `to-questionnaire` or `writing-for-agents` until they are linked (an owner action). Don't edit the upstream skill definitions to customize this repository; put project rules here or in `docs/agents/`.
+The skills are installed globally from `mattpocock/skills@f72828b1963140a33111a18bb3c4c64ebac305bc` (2026-12-05) through skills.sh. Repo configuration lives in [docs/agents/](../agents/) and the "Agent skills" block of `AGENTS.md`. Each is linked into `~/.claude/skills` so Claude Code can see it. Don't edit the upstream skill definitions to customize this repository; put project rules here or in `docs/agents/`.
 
 Some skills only start when a person types them as a slash command: `/setup-matt-pocock-skills`, `/to-spec`, `/to-tickets`, `/triage`, `/wayfinder`, `/implement`, `/implement-spec`, `/improve-codebase-architecture`, `/handoff`, `/retro`, `/grill-me`, `/grill-with-docs`, `/ask-matt`, `/teach`, `/to-questionnaire` and `/wait-what`. Agents may use the others (`grilling`, `domain-modeling`, `codebase-design`, `tdd`, `diagnosing-bugs`, `code-review`, `pr`, `prototype`, `research`, `wizard`, `writing-for-agents`) on their own.
