@@ -47,4 +47,15 @@ Reinspection: [Z1c-reinspection.md](Z1c-reinspection.md) (PASS WITH FOLLOW-UPS: 
 | C4 | Suggestion | Both fork READMEs say ElevenLabs isn't bundled in this fork and how to connect it; the plugin README's `.mcp.json` row now says it was removed. Version `0.6.6-fork.3`. | Z-Stack fork `d6780f8`; installed plugin `0.6.6-fork.3` identical to the fork's `plugins/z-stack`. |
 | C5 | Suggestion | `coverage.py` matches a term as a whole phrase outside any longer glossary term containing it. A new "Umbrella terms: Geometry / Traversal / Asset" item names the umbrella terms, and "Transactions" became "Transaction" to match the glossary. SKILL.md uses the script's wording. | `coverage.py GLOSSARY.md`: 127 of 127, exit 0. With Geometry removed from the umbrella item: "missing: Geometry" (Render and Collision Geometry no longer hide it). With Navigation Graph removed: "missing: Navigation Graph". |
 
-Final reinspection: [Z1d-reinspection.md](Z1d-reinspection.md).
+Reinspection: [Z1d-reinspection.md](Z1d-reinspection.md) (PASS WITH FOLLOW-UPS: C1–C5 resolved; its new findings are resolved [below](#z1d-findings)).
+
+## Z1d findings
+
+| ID | Severity | Resolution | Evidence |
+|---|---|---|---|
+| D1 | Low | [z-stack.md](../agents/z-stack.md) and the script header now say the script names escaped processes only when a capture fails because the command left its session, and that other escaped processes are not detected. Detecting every escapee would need cgroups; not added. | The two texts. Z1d's run 2m is the example of the documented limit. |
+| D2 | Suggestion | The doc lists `cwd` and `commitOf`, and says that when `binaryReplacedSinceLaunch` is true the hash identifies the running image but `commit` and `dirty` may not, so recapture. | The doc. |
+| D3 | Suggestion | The sidecar hashes the executable with `hashlib.file_digest` (streamed). | Hashing the 1.8 GB debug probe this way peaked at 14 MiB RSS (Z1d measured 1775 MiB before). A capture after the change: exit 0, PNG `cd08a585…`, `binarySHA256` equal to `sha256sum` of the binary, nothing left running. |
+| D4 | Suggestion | The umbrella terms moved to their own "Umbrella terms (no rows)" section at the end of the vocabulary, which names the items that grade each one. | `coverage.py GLOSSARY.md`: 127 of 127. |
+
+Final reinspection: [Z1e-reinspection.md](Z1e-reinspection.md).

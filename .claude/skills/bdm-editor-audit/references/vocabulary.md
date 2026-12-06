@@ -2,8 +2,6 @@
 
 This is an audit vocabulary, not a replacement glossary or a new feature specification. Use the repository's canonical terminology, ADRs and actual approved milestones to determine NOW/LATER/EXCLUDED/UNSET. Phases listed below are guidance; the roadmap wins. Each bullet is an audit item: identify the mechanism and its test/evidence, not merely a matching symbol. Audit relevant entries only for a focused run; enumerate all for a full run.
 
-- Umbrella terms: Geometry / Traversal / Asset — audited through the specific items in the sections below.
-
 ## Structure (`structure`)
 - Construction Grid / Cell / Floor / Structural Component / Structural Tile — authoring coordinates and structural records remain distinct.
 - Canonical Boundary and Boundary Face — opposite-side edits share identity; independent faces are possible where supported.
@@ -102,3 +100,9 @@ This is an audit vocabulary, not a replacement glossary or a new feature specifi
 - Reproducibility — pinned toolchain, commands, lockfiles, CI and explicit environment blockers.
 - Independent review — reviewer actually runs relevant tests; severity, evidence, fixes and fresh reinspection.
 - Issue workflow — canonical issues, dependency graph, glossary and ADR consistency, closure only after review/integration.
+
+## Umbrella terms (no rows)
+
+These glossary terms name whole areas. They get no row of their own; the listed items grade them.
+
+- Geometry / Traversal / Asset — Geometry through Render Geometry / Collision Geometry and Structural dimensions; Traversal through Topological Validity / Physical Traversal Validity / Runtime Permission and Traversal Path; Asset through Asset Workshop and Asset Definition / Asset Library / Prefab.

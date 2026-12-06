@@ -7,7 +7,9 @@
 # Wrappers still work, because the command runs in its own session and any process in that
 # session may own the window. The command must stay in that session: a launcher that
 # daemonizes (`setsid -f`, `nohup ... &` with a new session) or hands off to an already
-# running instance can't be matched or cleaned up, and the script says so.
+# running instance can't be matched or cleaned up. When the capture fails for that reason,
+# the script names any process that opened a window with the title outside the session;
+# other escaped processes are not detected.
 #
 # Launches <command>, waits for a window titled <window-title>, floats it so it takes the
 # app's own default size (tiling would impose the layout's size), waits <wait-seconds> for it
@@ -156,7 +158,8 @@ try:
     link = os.readlink(exe)
     replaced = link.endswith(" (deleted)")
     binary = link[: -len(" (deleted)")] if replaced else link
-    digest = hashlib.sha256(open(exe, "rb").read()).hexdigest()
+    with open(exe, "rb") as f:  # streamed: debug builds run to gigabytes
+        digest = hashlib.file_digest(f, "sha256").hexdigest()
 except OSError:
     binary = digest = replaced = None
 # The checkout that holds the executable. Unknown (null) rather than guessed from the cwd.
