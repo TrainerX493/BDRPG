@@ -183,6 +183,11 @@ impl Collision {
 /// Longer flights report `InvalidStairRun`, bounding allocation and sweep cost.
 pub const MAX_STAIR_RISERS: usize = 1024;
 
+/// Total risers derived per map. Each flight's route is swept against every tread,
+/// so cost grows with the square of this total; flights beyond it (in transition-ID
+/// order) report `InvalidStairRun`.
+pub const MAX_MAP_STAIR_RISERS: usize = 4 * MAX_STAIR_RISERS;
+
 /// An explicitly enabled stair derives one cardinal flight between its nodes.
 /// Every riser fits the step allowance and each new tread has a minimum run.
 /// The upper flight reaches landing height before the body enters that floor.
@@ -345,6 +350,7 @@ impl Dungeon {
             ));
         }
         let mut stair_flights = BTreeMap::new();
+        let mut derived_risers = 0;
         for t in self.transitions().values() {
             links.insert(
                 LinkId::Transition(t.id),
@@ -355,9 +361,11 @@ impl Dungeon {
                 },
             );
             if self.stair_runs().contains(&t.id) {
-                if let Some(flight) =
-                    stair_flight(self.floors()[&t.from], self.floors()[&t.to], dimensions)
-                {
+                // Flights are derived in transition-ID order until the map budget is spent.
+                let flight = stair_flight(self.floors()[&t.from], self.floors()[&t.to], dimensions)
+                    .filter(|f| derived_risers + f.treads.len() <= MAX_MAP_STAIR_RISERS);
+                if let Some(flight) = flight {
+                    derived_risers += flight.treads.len();
                     collision.solids.extend(
                         flight
                             .treads

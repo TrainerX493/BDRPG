@@ -98,10 +98,10 @@ Branch `stabilize/p1-checkpoint-recovery` from `origin/checkpoint/audit-traversa
 
 | Execution | Observed result |
 |---|---|
-| `RUSTFLAGS="-D warnings" cargo test --workspace --locked --offline` and `--release` | Before corrections 39 passed; after R1 corrections 44 passed (2 lib, 11 kernel, 4 layout, 1 movement_routes, 9 project, 4 storage, 4 structural_history, 9 traversal). |
+| `RUSTFLAGS="-D warnings" cargo test --workspace --locked --offline` and `--release` | Before corrections 39 passed; after R1 and R1b corrections 46 passed (2 lib, 11 kernel, 4 layout, 1 movement_routes, 10 project, 4 storage, 4 structural_history, 10 traversal). |
 | `cargo fmt --all -- --check`, strict Clippy, Wasm all-target check | rustfmt initially failed on 9 files and was applied; all three pass. |
 | `python3 editor/build.py`, `node tests/workshop.mjs`, `node tests/workshop-ui.mjs` | Built; 13 Wasm + 10 handler Node tests pass (simulated DOM). |
 | `walk` example: cardinal, archive, blocked archive 5, create + project | Same routes as 2026-12-04; blocked request exits 1; existing directory refused. |
 | Desktop probe `cargo build --locked`, then run for 20 s | Built in 3 min 34 s. Bevy selected Vulkan on Intel Iris Xe (Mesa 26.3.1) and created the window. [Screenshot](reviews/evidence/2026-12-05-desktop-probe-window.png) shows the egui panel with "Clicks: 0". Pointer input was not exercised; click the button and confirm the counter increments. |
 | Bend | No `bend` executable. Zero proofs checked. |
-| Independent review R1 | CHANGES REQUIRED (5 Medium). See [resolution](reviews/R1-resolution.md). |
+| Independent review R1, reinspection R1b | R1 CHANGES REQUIRED (5 Medium); R1b PASS WITH FOLLOW-UPS (1 new Medium, fixed). See [resolution](reviews/R1-resolution.md). |

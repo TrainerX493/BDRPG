@@ -389,3 +389,42 @@ fn generated_exterior_walls_block_a_stair_until_both_edges_are_opened() {
     let both = one.edited(&[Edit::Open(B, Side::West)]).unwrap();
     assert_eq!(both.compile().traversal(up), Some(&Traversal::Stair));
 }
+
+#[test]
+fn derived_stair_risers_are_budgeted_per_map_in_transition_order() {
+    use bdrpg::navigation::{MAX_MAP_STAIR_RISERS, MAX_STAIR_RISERS};
+    let flights = MAX_MAP_STAIR_RISERS / MAX_STAIR_RISERS + 2;
+    let dims = Dimensions {
+        elevation_mm: MAX_STAIR_RISERS as u32,
+        step_mm: 1,
+        tread_min_mm: 1,
+        ..Dimensions::default()
+    };
+    let mut edits = vec![
+        Edit::SetDimensions(dims),
+        Edit::Paint(A, Cell::new(0, 0, 0)),
+        Edit::Paint(B, Cell::new(2, 0, 1)),
+        Edit::SetStart(Some(A)),
+    ];
+    for id in 1..=flights as u64 {
+        edits.push(transition(id, A, B, TransitionKind::Stair));
+        edits.push(Edit::SetStairRun(TransitionId(id), true));
+    }
+    let started = std::time::Instant::now();
+    let map = Dungeon::default().edited(&edits).unwrap().compile();
+    assert!(started.elapsed() < std::time::Duration::from_secs(10));
+    let within = MAX_MAP_STAIR_RISERS / MAX_STAIR_RISERS;
+    for id in 1..=flights as u64 {
+        let link = LinkId::Transition(TransitionId(id));
+        if id as usize <= within {
+            assert_eq!(map.traversal(link), Some(&Traversal::Stair), "flight {id}");
+        } else {
+            assert_eq!(
+                map.traversal(link),
+                Some(&Traversal::Blocked(Obstruction::InvalidStairRun)),
+                "flight {id}"
+            );
+            assert!(map.stair_flight(TransitionId(id)).is_none());
+        }
+    }
+}

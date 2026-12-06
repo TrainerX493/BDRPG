@@ -309,3 +309,35 @@ fn positional_v2_manifest_is_replaced_without_a_backup() {
         serde_json::from_slice(&fs::read(dir.0.join("project.json")).unwrap()).unwrap();
     assert_eq!(saved["format"], json!("bendy-dungeon-project"));
 }
+
+/// Load-time guards (R1b N2): out-of-range dimensions and a v2 map without spatial records.
+#[test]
+fn malformed_spatial_payloads_are_rejected_on_open() {
+    let dir = TestDir::new();
+    sample().save(&dir.0).unwrap();
+    let path = dir.0.join("project.json");
+    let good: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    for (pointer, value) in [
+        (
+            "/maps/0/records/spatial/dimensions/elevation_mm",
+            json!(100_001),
+        ),
+        ("/maps/0/records/spatial/dimensions/step_mm", json!(0)),
+        ("/maps/0/records/spatial", Value::Null),
+    ] {
+        let mut bad = good.clone();
+        *bad.pointer_mut(pointer).unwrap() = value;
+        fs::write(&path, serde_json::to_vec(&bad).unwrap()).unwrap();
+        assert!(Project::open(&dir.0).is_err(), "{pointer} accepted");
+    }
+    let mut missing = good.clone();
+    missing["maps"][0]["records"]
+        .as_object_mut()
+        .unwrap()
+        .remove("spatial");
+    fs::write(&path, serde_json::to_vec(&missing).unwrap()).unwrap();
+    assert!(
+        Project::open(&dir.0).is_err(),
+        "v2 without spatial accepted"
+    );
+}
