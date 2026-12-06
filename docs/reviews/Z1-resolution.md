@@ -72,4 +72,4 @@ Each is a wording change and is closed without a further review round, as S7b's 
 
 ## Outcome
 
-Five independent passes (Z1, Z1b, Z1c, Z1d, Z1e). Z1 found two Medium findings; no later pass found anything above Low. Every finding is corrected except Z1's S4, which is the owner's decision (commit email on the public forks). No Critical or High finding was raised at any stage.
+Five independent passes (Z1, Z1b, Z1c, Z1d, Z1e). Z1 found two Medium findings; no later pass found anything above Low. Every finding is corrected. Z1's S4 (commit email on the public forks) was accepted by the owner on 2026-12-06: the address stays. The owner also confirmed that PR #23's images render for a signed-in viewer. No Critical or High finding was raised at any stage.
