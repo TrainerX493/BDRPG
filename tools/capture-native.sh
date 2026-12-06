@@ -14,8 +14,9 @@
 # to settle, captures only that window's content with `grim -T` (no notifications or other
 # windows on top), ends the whole session it started, and prints the capture conditions as
 # JSON on stdout: the command as an argv array; the executable that owns the window (read
-# from /proc while it runs, so a wrapper doesn't hide it) with its sha256, and the commit and
-# dirty flag of the git checkout that contains it; window size; the window's own monitor
+# from /proc while it runs, so a wrapper doesn't hide it) with its sha256 and whether the file
+# was replaced since launch, and the commit and dirty flag of the git checkout that contains
+# it (null when unknown, never the working directory's); window size; the window's own monitor
 # scale; the Hyprland version; and the first Vulkan device and its driver (on a multi-GPU
 # machine, check it is the one the app used).
 #
@@ -52,6 +53,11 @@ command -v "$1" >/dev/null || { echo "error: command not found: $1" >&2; exit 1;
 
 # setsid makes the command a session leader (its pid is the session id), so the window may
 # belong to any process it spawns and cleanup can end them all.
+# Windows that already have the title, so a failure report names only new ones.
+before=$(hyprctl clients -j | TITLE="$title" python3 -c '
+import json, os, sys
+print(" ".join(w["address"] for w in json.load(sys.stdin) if w["title"] == os.environ["TITLE"]))')
+
 setsid "$@" >/dev/null 2>&1 </dev/null &
 app=$!
 cleanup() {
@@ -88,28 +94,38 @@ for w in json.load(sys.stdin):
     break'
 }
 
-elsewhere() {  # warns about windows with the title that belong to other sessions
-  hyprctl clients -j | TITLE="$title" SID="$app" python3 -c '
+escaped() {  # after a failure: report new windows with the title outside the launched session
+  # A launcher that leaves its session exits before its window maps, so poll for a few seconds.
+  local found=""
+  for _ in $(seq 1 10); do
+    found=$(hyprctl clients -j | TITLE="$title" SID="$app" BEFORE="$before" python3 -c '
 import json, os, sys
+before = set(os.environ["BEFORE"].split())
 for w in json.load(sys.stdin):
-    if w["title"] == os.environ["TITLE"]:
-        try:
-            sid = os.getsid(w["pid"])
-        except OSError:
-            sid = None
-        if sid != int(os.environ["SID"]):
-            name, pid = w["title"], w["pid"]
-            print(f"warning: a window titled {name!r} belongs to pid {pid} outside the launched session; if the command started it, it is still running", file=sys.stderr)'
+    if w["title"] != os.environ["TITLE"] or w["address"] in before:
+        continue
+    try:
+        if os.getsid(w["pid"]) == int(os.environ["SID"]):
+            continue
+    except OSError:
+        pass
+    print(w["pid"])')
+    [ -n "$found" ] && break
+    sleep 0.5
+  done
+  for pid in $found; do
+    echo "warning: pid $pid opened a window titled '$title' outside the launched session; it is still running (kill $pid)" >&2
+  done
 }
 
 info=""
 for _ in $(seq 1 60); do
   info=$(window)
   [ -n "$info" ] && break
-  pgrep -s "$app" >/dev/null || { elsewhere; echo "error: the command exited, or left its session, before opening a window titled '$title'" >&2; exit 1; }
+  pgrep -s "$app" >/dev/null || { escaped; echo "error: the command exited, or left its session, before opening a window titled '$title'" >&2; exit 1; }
   sleep 0.5
 done
-[ -n "$info" ] || { elsewhere; echo "error: no window titled '$title' from the launched command within 30 s" >&2; exit 1; }
+[ -n "$info" ] || { escaped; echo "error: no window titled '$title' from the launched command within 30 s" >&2; exit 1; }
 address=$(python3 -c 'import json, sys; print(json.loads(sys.argv[1])["address"])' "$info")
 
 hyprctl dispatch "hl.dsp.window.float({ action = \"enable\", window = \"address:$address\" })" >/dev/null
@@ -133,12 +149,18 @@ def run(*args):
         return None
     return r.stdout.strip() if r.returncode == 0 else None
 
-try:  # the window owner's executable, so a wrapper command doesn't hide the real binary
-    binary = os.path.realpath(f"/proc/{window['pid']}/exe")
-    digest = hashlib.sha256(open(binary, "rb").read()).hexdigest()
+# The window owner's executable, so a wrapper command doesn't hide the real binary. Hash it
+# through /proc, which still reads the running image after the file is rebuilt or deleted.
+exe = f"/proc/{window['pid']}/exe"
+try:
+    link = os.readlink(exe)
+    replaced = link.endswith(" (deleted)")
+    binary = link[: -len(" (deleted)")] if replaced else link
+    digest = hashlib.sha256(open(exe, "rb").read()).hexdigest()
 except OSError:
-    binary = digest = None
-checkout = os.path.dirname(binary) if binary else os.getcwd()
+    binary = digest = replaced = None
+# The checkout that holds the executable. Unknown (null) rather than guessed from the cwd.
+checkout = os.path.dirname(binary) if binary and os.path.isdir(os.path.dirname(binary)) else None
 monitors = json.loads(run("hyprctl", "monitors", "-j") or "[]")
 scale = next((m["scale"] for m in monitors if m["id"] == window["monitor"]), None)
 vulkan = {}
@@ -146,7 +168,7 @@ for line in (run("vulkaninfo", "--summary") or "").splitlines():
     key, _, value = line.strip().partition("=")
     if key.strip() in ("deviceName", "driverInfo") and key.strip() not in vulkan:
         vulkan[key.strip()] = value.strip()
-status = run("git", "-C", checkout, "status", "--porcelain")
+status = run("git", "-C", checkout, "status", "--porcelain") if checkout else None
 
 print(json.dumps({
     "file": out,
@@ -156,9 +178,10 @@ print(json.dumps({
     "command": command,
     "binary": binary,
     "binarySHA256": digest,
+    "binaryReplacedSinceLaunch": replaced,
     "cwd": os.getcwd(),
-    "commit": run("git", "-C", checkout, "rev-parse", "HEAD"),
-    "commitOf": run("git", "-C", checkout, "rev-parse", "--show-toplevel"),
+    "commit": run("git", "-C", checkout, "rev-parse", "HEAD") if checkout else None,
+    "commitOf": run("git", "-C", checkout, "rev-parse", "--show-toplevel") if checkout else None,
     "dirty": None if status is None else bool(status),
     "hyprland": hypr_version,
     "firstVulkanDevice": vulkan.get("deviceName"),

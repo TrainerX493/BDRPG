@@ -2,6 +2,8 @@
 
 This is an audit vocabulary, not a replacement glossary or a new feature specification. Use the repository's canonical terminology, ADRs and actual approved milestones to determine NOW/LATER/EXCLUDED/UNSET. Phases listed below are guidance; the roadmap wins. Each bullet is an audit item: identify the mechanism and its test/evidence, not merely a matching symbol. Audit relevant entries only for a focused run; enumerate all for a full run.
 
+- Umbrella terms: Geometry / Traversal / Asset — audited through the specific items in the sections below.
+
 ## Structure (`structure`)
 - Construction Grid / Cell / Floor / Structural Component / Structural Tile — authoring coordinates and structural records remain distinct.
 - Canonical Boundary and Boundary Face — opposite-side edits share identity; independent faces are possible where supported.
@@ -42,7 +44,7 @@ This is an audit vocabulary, not a replacement glossary or a new feature specifi
 ## Identity and transactions (`identity`)
 - Persistent Identity — distinguish namespaces; preserve identity across rename, move and migration.
 - Identity Retirement — deletion and abandoned undo branches never recycle identity; rejected transaction consumes no ID; exhaustion safe.
-- Transactions — atomic multi-edit validity, rejected edits unchanged, undo/redo meaningful operations and branch behavior.
+- Transaction — atomic multi-edit validity, rejected edits unchanged, undo/redo meaningful operations and branch behavior.
 - Compiled Map / Revision / Spatial Runtime / Traversal State / preview isolation — authored changes and runtime or debug state cannot silently mutate each other.
 
 ## Storage (`storage`)

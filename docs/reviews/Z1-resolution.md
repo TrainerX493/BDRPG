@@ -35,4 +35,16 @@ Z1b verified every Z1 resolution and raised three Low findings and three suggest
 | N5 | Suggestion | The fork README and MANAGER-HANDOFF §3 now say the provider is removed for Claude Code and the unused Antigravity manifest keeps it. | Z-Stack fork `d9e2c69` (README only; the plugin content is still `111cf06`); [MANAGER-HANDOFF §3](../development/MANAGER-HANDOFF.md#3-engineering-skills-and-configuration). |
 | N6 | Suggestion | The Cartography item cites "Master §5, §13; GLOSSARY". | [vocabulary.md](../../.claude/skills/bdm-editor-audit/references/vocabulary.md). |
 
-Final reinspection: [Z1c-reinspection.md](Z1c-reinspection.md).
+Reinspection: [Z1c-reinspection.md](Z1c-reinspection.md) (PASS WITH FOLLOW-UPS: N2–N6 resolved, N1 in part; its new findings are resolved [below](#z1c-findings)).
+
+## Z1c findings
+
+| ID | Severity | Resolution | Evidence |
+|---|---|---|---|
+| C1 (completes N1) | Low | Before launch the script records the windows that already carry the title. After a failure it polls for 5 s for a *new* window with the title outside the launched session and names its PID with a `kill` hint. | `-- setsid -f <bin>` with nothing running: "warning: pid 605613 opened a window titled 'bdrpg-desktop-probe' outside the launched session; it is still running (kill 605613)", exit 1. Repeated with 605613 still running: it named only the new 605774. Both orphans were then killed. |
+| C2 | Low | The sidecar hashes `/proc/<pid>/exe` itself, takes the path from `readlink` without the " (deleted)" suffix, records `binaryReplacedSinceLaunch`, and sets `commit`, `commitOf` and `dirty` to null when the checkout is unknown instead of using the working directory. | Binary in a temporary worktree at `4ec1c29`, deleted 5 s into an 8 s wait, run from this checkout: exit 0, PNG `cd08a585…`, hash equal to the original file, `binaryReplacedSinceLaunch: true`, `commit 4ec1c29`, `commitOf` the temporary worktree. Through `sh -c`: hash equals the built binary, `false`, this checkout. |
+| C3 | Suggestion | [z-stack.md](../agents/z-stack.md) § Capturing describes the executable and checkout fields, `firstVulkanDevice`, and the stay-in-session rule. | The doc. |
+| C4 | Suggestion | Both fork READMEs say ElevenLabs isn't bundled in this fork and how to connect it; the plugin README's `.mcp.json` row now says it was removed. Version `0.6.6-fork.3`. | Z-Stack fork `d6780f8`; installed plugin `0.6.6-fork.3` identical to the fork's `plugins/z-stack`. |
+| C5 | Suggestion | `coverage.py` matches a term as a whole phrase outside any longer glossary term containing it. A new "Umbrella terms: Geometry / Traversal / Asset" item names the umbrella terms, and "Transactions" became "Transaction" to match the glossary. SKILL.md uses the script's wording. | `coverage.py GLOSSARY.md`: 127 of 127, exit 0. With Geometry removed from the umbrella item: "missing: Geometry" (Render and Collision Geometry no longer hide it). With Navigation Graph removed: "missing: Navigation Graph". |
+
+Final reinspection: [Z1d-reinspection.md](Z1d-reinspection.md).
