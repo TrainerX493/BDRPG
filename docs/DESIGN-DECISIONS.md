@@ -2,7 +2,7 @@
 
 ## Governing sources
 
-The [Master Development Directive](MASTER-DEVELOPMENT-DIRECTIVE.md) at master `f5d8d0d1` governs new work. It supersedes the Initial Directive’s exact-angle construction and the workshop’s eight-direction trial. The [independent review prompt](INDEPENDENT-REVIEWER-PROMPT.md) governs implementation acceptance. See the [audit register](AUDIT-FOLLOW-UP.md) for gaps against the running kernel.
+The [Master Development Directive](MASTER-DEVELOPMENT-DIRECTIVE.md) at master `f5d8d0d1` governs new work. It supersedes the Initial Directive’s exact-angle construction and the workshop’s eight-direction trial. The [independent review prompt](INDEPENDENT-REVIEWER-PROMPT.md) governs implementation acceptance. See the [audit register](AUDIT-FOLLOW-UP.md) for gaps against the running kernel. Settled decisions and their rationale and superseded alternatives are recorded as [architecture decision records](adr/); this register keeps the current evidence and status for each subject. Terms follow the root [glossary](../GLOSSARY.md).
 
 | Subject | Decision for native development |
 |---|---|

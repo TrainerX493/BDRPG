@@ -7,3 +7,17 @@ Preserve the native Rust kernel, both cardinal fixtures and the browser workshop
 - Read the [data model](docs/DATA-MODEL.md) and [architecture](docs/ARCHITECTURE.md) before changing spatial contracts or persistence. The lead owns these contracts, persistence and integration. Label cardinal records by version and preserve IDs during migration.
 - Follow the [roadmap](docs/ROADMAP.md) and [test plan](docs/TEST-PLAN.md). Use the [UI workflow](docs/UI.md) for editor changes and the [Bend feasibility gate](docs/FORMAL-VERIFICATION.md) for proof claims.
 - **Every coherent implementation task requires independent review before completion.** Give a separate review agent the change, its acceptance criteria and reproducible checks. Request findings on correctness, edge cases, clarity, architecture, performance, tests, formal claims, usability and observable visual behavior where applicable. Record findings and evidence, fix defects, and submit corrections for independent reinspection. Require the prompt’s severity, evidence, remedy and verdict. Critical and High findings block integration. Correct Medium findings or document the justification for deferral. Identify unavailable evidence and record a recoverable checkpoint.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues for TrainerX493/BDRPG, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five canonical labels are used verbatim: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: root `GLOSSARY.md` plus `docs/adr/`. See `docs/agents/domain.md`.
