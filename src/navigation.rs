@@ -5,7 +5,10 @@ use crate::dungeon::{
 use crate::layout::SurfaceRef;
 use crate::metrics::Dimensions;
 use crate::spatial::{Cell, Edge, Side};
+use collision::Collision;
 use std::collections::BTreeMap;
+
+mod collision;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub enum LinkId {
@@ -40,34 +43,6 @@ impl Block {
             min: self.min.map(|n| n / 1000.0),
             max: self.max.map(|n| n / 1000.0),
         }
-    }
-
-    /// Intersect a moving foot point with the open box expanded by the body's
-    /// square horizontal footprint and by its height above the foot point.
-    fn obstructs(self, from: Point, to: Point, dimensions: Dimensions) -> bool {
-        let half = f64::from(dimensions.body_width_mm) / 2.0;
-        let height = f64::from(dimensions.body_height_mm);
-        let low = [self.min[0] - half, self.min[1] - height, self.min[2] - half];
-        let high = [self.max[0] + half, self.max[1], self.max[2] + half];
-        let mut enter: f64 = 0.0;
-        let mut exit: f64 = 1.0;
-        for axis in 0..3 {
-            let delta = to[axis] - from[axis];
-            if delta == 0.0 {
-                if from[axis] <= low[axis] || from[axis] >= high[axis] {
-                    return false;
-                }
-            } else {
-                let a = (low[axis] - from[axis]) / delta;
-                let b = (high[axis] - from[axis]) / delta;
-                enter = enter.max(a.min(b));
-                exit = exit.min(a.max(b));
-                if enter >= exit {
-                    return false;
-                }
-            }
-        }
-        true
     }
 }
 
@@ -168,19 +143,6 @@ pub struct CompiledMap {
     stair_flights: BTreeMap<TransitionId, StairFlight>,
     occupancy: BTreeMap<NodeId, Obstruction>,
     start: Option<NodeId>,
-}
-
-struct Collision {
-    solids: Vec<(Obstruction, Block)>,
-    dimensions: Dimensions,
-}
-
-impl Collision {
-    fn obstruction(&self, from: Point, to: Point) -> Option<Obstruction> {
-        self.solids.iter().find_map(|&(source, block)| {
-            block.obstructs(from, to, self.dimensions).then_some(source)
-        })
-    }
 }
 
 /// Longer flights report `InvalidStairRun`, bounding allocation and sweep cost per flight.
@@ -349,18 +311,13 @@ impl Dungeon {
         let mut links = BTreeMap::new();
         let mut boundaries = Vec::new();
         let mut generated_walls = BTreeMap::new();
-        let mut collision = Collision {
-            solids: Vec::new(),
-            dimensions,
-        };
+        let mut collision = Collision::new(dimensions);
         for (&edge, &boundary) in self.boundaries() {
             let blocks = boundary_blocks(edge, boundary.kind, dimensions);
             if !blocks.is_empty() {
-                collision.solids.extend(
-                    blocks
-                        .iter()
-                        .map(|&block| (Obstruction::AuthoredBoundary(edge, boundary.id), block)),
-                );
+                for &block in &blocks {
+                    collision.insert(Obstruction::AuthoredBoundary(edge, boundary.id), block);
+                }
                 boundaries.push(PlanBoundary {
                     edge,
                     boundary,
@@ -376,9 +333,7 @@ impl Dungeon {
                     if self.exterior_walls() && boundary.is_none() {
                         let block = boundary_blocks(edge, BoundaryKind::Wall, dimensions)[0];
                         generated_walls.insert(edge, block.meters());
-                        collision
-                            .solids
-                            .push((Obstruction::GeneratedWall(edge), block));
+                        collision.insert(Obstruction::GeneratedWall(edge), block);
                     }
                     continue;
                 };
@@ -406,13 +361,13 @@ impl Dungeon {
             let y = f64::from(surface.level.0) * f64::from(dimensions.elevation_mm);
             let [x0, z0] = surface.min.map(|n| n as f64 * scale);
             let [x1, z1] = surface.max.map(|n| n as f64 * scale);
-            collision.solids.push((
+            collision.insert(
                 Obstruction::Surface(owner),
                 Block {
                     min: [x0, y, z0],
                     max: [x1, y, z1],
                 },
-            ));
+            );
         }
         let mut stair_flights = BTreeMap::new();
         let mut derived_risers = 0;
@@ -449,12 +404,9 @@ impl Dungeon {
                     }
                     Ok(flight) => {
                         derived_risers += flight.treads.len();
-                        collision.solids.extend(
-                            flight
-                                .treads
-                                .iter()
-                                .map(|&block| (Obstruction::StairTread(t.id), block)),
-                        );
+                        for &block in &flight.treads {
+                            collision.insert(Obstruction::StairTread(t.id), block);
+                        }
                         stair_flights.insert(t.id, flight);
                     }
                 }
@@ -465,7 +417,7 @@ impl Dungeon {
             .iter()
             .filter_map(|(&id, &cell)| {
                 let point = dimensions.center_mm(cell);
-                collision.obstruction(point, point).map(|cause| (id, cause))
+                collision.at(point).map(|cause| (id, cause))
             })
             .collect::<BTreeMap<_, _>>();
         let traversal = links
@@ -475,7 +427,7 @@ impl Dungeon {
                 let to = dimensions.center_mm(self.floors()[&link.to]);
                 let result = match (id, link.travel) {
                     (_, Travel::Walk | Travel::Door(_)) => collision
-                        .obstruction(from, to)
+                        .sweep(&[from, to])
                         .map_or(Traversal::Walk, Traversal::Blocked),
                     (_, Travel::Transition(TransitionKind::Portal)) => occupancy
                         .get(&link.from)
@@ -483,10 +435,8 @@ impl Dungeon {
                         .map_or(Traversal::Portal, |&cause| Traversal::Blocked(cause)),
                     (LinkId::Transition(id), Travel::Transition(TransitionKind::Stair)) => {
                         if let Some(flight) = stair_flights.get(&id) {
-                            flight
-                                .route
-                                .windows(2)
-                                .find_map(|pair| collision.obstruction(pair[0], pair[1]))
+                            collision
+                                .sweep(&flight.route)
                                 .map_or(Traversal::Stair, Traversal::Blocked)
                         } else if let Some(&cause) = refused_runs.get(&id) {
                             Traversal::Blocked(cause)
