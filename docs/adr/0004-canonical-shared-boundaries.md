@@ -4,7 +4,7 @@ A shared edge between **Cells** holds at most one **Canonical Boundary**, locate
 
 ## Considered Options
 
-- **Separate opposing walls per cell side.** Rejected: the two halves could diverge, and the edge would have two identities.
+- **Separate opposing walls per cell side.** Rejected; the record preserves no rationale beyond Master §5's "shared logical boundary". (Inferred, not in the record: the two halves could diverge, and the edge would have two identities.)
 
 ## Consequences
 

@@ -11,7 +11,7 @@ The physical verdict is **Derived Data** of the compiled **Revision**. Permissio
 ## Considered Options
 
 - **Topology only.** This was the earlier kernel. A walk at 1 m crossed a lower 3 m wall (audit A02).
-- **Folding permission into links.** Rejected, because runtime state would then rewrite derived navigation and leak game rules into authored data.
+- **Folding permission into links.** Rejected; the [decision register](../DESIGN-DECISIONS.md) (Traversal) validates link existence, the physical route and runtime permission separately. (Inferred, not in the record: folding them together would let runtime state rewrite derived navigation and leak game rules into authored data.)
 
 ## Consequences
 

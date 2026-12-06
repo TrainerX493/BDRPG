@@ -13,8 +13,8 @@ cargo run --example walk -- archive 2 4 5 1
 The archive starts at node 1. Its door leads to 2 and its return shortcut leads from 5 to 1. Asking for `archive 5` at the start reports a blocked route and exits with status 1. The fixture definitions are in [fixtures](fixtures). To save both fixtures together and reopen the archive in a fresh process, choose a new directory name and run:
 
 ```sh
-cargo run --example walk -- create ./sample-dungeon
-cargo run --example walk -- project ./sample-dungeon 2 2 4 5 1
+cargo run --example walk -- create target/sample-dungeon
+cargo run --example walk -- project target/sample-dungeon 2 2 4 5 1
 ```
 
 The first command creates a directory containing `project.json`. The second selects map 2 and walks nodes 2, 4, 5 and 1. An existing directory is preserved. Native GUI authoring and first-person presentation are pending. See the [implementation sequence and status](docs/ROADMAP.md).

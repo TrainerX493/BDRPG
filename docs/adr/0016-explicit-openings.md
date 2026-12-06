@@ -4,7 +4,7 @@ Opening an edge writes an **Explicit Opening**: a **Boundary Override** that kee
 
 ## Considered Options
 
-- **Open = remove the boundary.** This was the earlier behavior (audit A08). It was rejected because a later exterior-wall regeneration silently closed the designer's opening, and the edge's identity was lost.
+- **Open = remove the boundary.** This was the earlier behavior (audit A08). Audit A08 replaced it with an explicit opening record so that absence and openness differ. (Inferred, not observed: with removal, a later exterior-wall regeneration could close the designer's opening, and the edge's identity would be lost.)
 
 ## Consequences
 

@@ -4,4 +4,4 @@ A **Project** is a directory whose `project.json` holds a format marker, a proje
 
 ## Consequences
 
-Each new map schema needs a migration fixture written by hand (see `fixtures/cardinal-project-v1.json`), and readers must accept every supported older version, in both named and positional form. Concurrent saves are last-writer-wins. Autosave, recovery snapshots and conflict detection are separate, later work.
+Each supported older version is read and migrated: the current reader accepts cardinal v1 maps in both named and positional form (see `fixtures/cardinal-project-v1.json`), and [DATA-MODEL](../DATA-MODEL.md) asks that the named form be used for interchange and future migration fixtures. Concurrent saves are last-writer-wins. Autosave, recovery snapshots and conflict detection are separate, later work.

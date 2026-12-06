@@ -1,6 +1,6 @@
 # Construction grid and navigation graph are independent
 
-The **Construction Grid** assists authoring, the **Navigation Graph** determines permitted movement, and geometry determines physical space (Master §3). Painting a **Cell** does not by itself permit movement: ordinary **Generated Links** come from adjacent compatible **Floors** and the authored **Canonical Boundaries** between them, while vertical and noncardinal movement uses explicit **Authored Links**. Designated surface-constrained regions are a later extension of the same graph, not a second grid.
+The **Construction Grid** assists authoring, the **Navigation Graph** determines permitted movement, and geometry determines physical space (Master §3). Painting a **Cell** does not by itself permit movement: ordinary **Generated Links** come from adjacent compatible **Floors** and the authored **Canonical Boundaries** between them, while vertical and noncardinal movement uses explicit **Authored Links**. Designated surface-constrained regions are a later extension: a separate **Movement Mode** in designated areas (S1). How they relate to the **Navigation Graph** is not yet decided.
 
 ## Considered Options
 

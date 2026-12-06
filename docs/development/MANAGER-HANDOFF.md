@@ -11,7 +11,7 @@ This hands off BendyDungeonMaker after the stabilization and engineering-setup d
 | Stage 1 checkpoint | tag `checkpoint/stage1-stabilized` → `cda33f9` (kernel corrections, reviewed R1–R1d) |
 | Repository organization | `30fb0b8` (skills config, glossary, ADRs), `4578f0c` (backlog links), plus this handoff and the workflow doc |
 | Architecture refactor 1 | `a1988d9` (collision module) and its AR1 corrections, reviewed as AR1 and reinspected as AR1b |
-| Default branch | `master`. `origin/master` is `f5d8d0d`; the stabilization branch is not merged yet. Your local `master` may be older (`85ed879`); run `git fetch` first. Merging is an owner decision, done through a pull request. |
+| Default branch | `master`. `origin/master` is `f5d8d0d`; the stabilization branch is not merged yet, so **start new work from `stabilize/p1-checkpoint-recovery`**, the integration branch until you merge it. Your local `master` may be older (`85ed879`); run `git fetch` first. Merging is an owner decision, done through a pull request. |
 
 ## 2. Milestone status
 
@@ -25,12 +25,12 @@ From the [roadmap](../ROADMAP.md):
     - The toolchain isn't pinned (#1).
 - **P1 · spatial kernel and persistence: open.**
   - Done: transactional editing, canonical boundaries, compiled revisions, project v1 with cardinal map v2, migration of v1 maps with a create-only backup, ID retirement (A06), physical traversal verdicts (A02) and straight stair flights (A03, partial).
-  - Open: the audit rows below, tracked as issues #5–#18.
+  - Open: audit rows A03, A07, A09 and A13–A16 ([audit register](../AUDIT-FOLLOW-UP.md)), tracked as issues #5–#17, plus CI (#18).
 - **P2–P9: not started**, as directed.
 
 ## 3. Engineering skills and configuration
 
-- [mattpocock/skills](https://github.com/mattpocock/skills) at `f72828b1963140a33111a18bb3c4c64ebac305bc` (2026-12-05), installed globally through skills.sh into `~/.agents/skills`, with symlinks in `~/.claude/skills`. The upstream definitions are unmodified.
+- [mattpocock/skills](https://github.com/mattpocock/skills) at `f72828b1963140a33111a18bb3c4c64ebac305bc` (2026-12-05), installed globally through skills.sh into `~/.agents/skills`, with symlinks in `~/.claude/skills` for most of them. `to-spec`, `grill-me`, `grill-with-docs`, `to-questionnaire` and `writing-for-agents` are not linked, so Claude Code on this host cannot run them until you link them. The upstream definitions are unmodified.
 - `/setup-matt-pocock-skills` was run with these settings:
   - Issue tracker: GitHub Issues on `TrainerX493/BDRPG`.
   - Triage labels: the canonical five.
@@ -44,7 +44,7 @@ From the [roadmap](../ROADMAP.md):
 - **Issues:** [GitHub issues](https://github.com/TrainerX493/BDRPG/issues) #1–#18, in milestones "P0 · feasibility" and "P1 · spatial kernel and persistence".
 - **Blocking:** native "blocked by" edges. A ticket can start when it has no open blockers: `gh api repos/TrainerX493/BDRPG/issues/<n> --jq .issue_dependencies_summary.blocked_by` returns 0.
 - **Labels:** each issue has `bug` or `enhancement` plus one state label. `ready-for-human` marks your decisions and the hands-on pointer check.
-- **Ticket contents:** each ticket states its kind (defect, unconfirmed defect, missing tests, incomplete implementation, research, environmental blocker or decision) and cites its audit row, roadmap phase or test case.
+- **Ticket contents:** each ticket states its kind (defect, unconfirmed defect, missing tests, incomplete implementation, research, environmental blocker, decision or process improvement) and cites its audit row, roadmap phase or test case.
 - **Closing:** an issue closes only after independent review, with a comment linking the review report and the verifying commit.
 - **The full pipeline** (requirement → spec → tickets → triage → implementation → testing → review → integration → documentation) is in [WORKFLOW.md](WORKFLOW.md).
 
@@ -71,8 +71,8 @@ The **lead** (integrating agent or owner) owns spatial contracts, persistence an
 | `src/navigation.rs` | `compile`: plan boundaries, generated walls, links from authored records only, physical `Traversal` verdicts, stair flights and budget, `Preview` and `FollowError` |
 | `src/navigation/collision.rs` | Private collision module: swept body box against compiled solids (AR1) |
 | `src/records.rs`, `src/project.rs`, `src/storage.rs` | Record conversion, directory projects (project v1, cardinal v2, v1 migration), atomic save and create-only backup |
-| `src/movement.rs`, `src/passage.rs`, `src/workshop_abi.rs` | Legacy workshop movement and the Wasm ABI. The workshop is a compatibility fixture (ADR 0015) |
-| `editor/` | Browser workshop source, built into `target/Passage Workshop.html` |
+| `src/movement.rs`, `src/passage.rs`, `src/workshop_abi.rs` | Legacy Browser Workshop movement and the Wasm ABI. The Browser Workshop is a compatibility fixture (ADR 0015) |
+| `editor/` | Browser Workshop source, built into `target/Passage Workshop.html` |
 | `spikes/desktop` | Bevy/egui desktop probe, kept outside the kernel (ADR 0013) |
 | `verification/` | Shared route and passage fixtures, `PROOF.bend` |
 
@@ -93,7 +93,7 @@ See [ARCHITECTURE.md](../ARCHITECTURE.md) and [DATA-MODEL.md](../DATA-MODEL.md) 
   - AR1 changed no behavior: compiled output and every follow result are byte-identical to `4578f0c` across 7,300 seeded random maps from the lead's and reviewer's probes (stacked levels, long stairs, non-default dimensions, budget-refused runs). The probes detect scan-order, earliest-contact and segment-order mutations.
 - **Candidates proposed but not implemented:**
   - Strong: 2 (one identity module for all allocation namespaces, the prefactor for #15 S1), 3 (one map-loading path through the transaction rules, with typed errors) and 5 (unit conversion through `Dimensions`; `Elevation::meters` and `Cell::center_meters` silently assume default dimensions).
-  - Worth exploring: 4 (Stair module, after the decisions in #10 and #12), 6 (storage owns the whole backup), 7 (thin the workshop Wasm adapter) and 8 (strict correspondence fixture schema).
+  - Worth exploring: 4 (Stair module, after the decisions in #10 and #12), 6 (storage owns the whole backup), 7 (thin the Browser Workshop Wasm adapter) and 8 (strict correspondence fixture schema).
   - Speculative: 9 (wire format defined in one place).
   - The report was a temporary file. To reproduce it, run `/improve-codebase-architecture` again.
 
@@ -106,7 +106,7 @@ On the handoff head, with the commands in [WORKFLOW.md](WORKFLOW.md#full-verific
 | `cargo fmt --check` | pass |
 | strict Clippy, native and wasm32 | pass, no warnings |
 | `cargo test` debug and release (`-D warnings`) | 56 passed: 10 lib (8 collision), 11 kernel, 4 layout, 1 movement_routes, 10 project, 4 storage, 4 structural_history, 12 traversal |
-| Workshop build, `node tests/workshop.mjs`, `node tests/workshop-ui.mjs` | built; 13 + 10 pass (simulated DOM) |
+| Browser Workshop build, `node tests/workshop.mjs`, `node tests/workshop-ui.mjs` | built; 13 + 10 pass (simulated DOM) |
 | `walk` routes | unchanged; `archive 5` from the start reports no connection |
 | Desktop probe | built and opened a window on 2026-12-05; **pointer input not verified** (#4) |
 | Bend 2 | **not available**; no proofs checked (#2) |
@@ -120,12 +120,13 @@ On the handoff head, with the commands in [WORKFLOW.md](WORKFLOW.md#full-verific
 | R1c | R1b corrections | PASS WITH FOLLOW-UPS | F1 Medium fixed (distinct budget cause) |
 | R1d | R1c corrections | PASS WITH FOLLOW-UPS | Low only (G1–G3), corrected; reinspected in Stage 7 |
 | AR1 | Collision module (`a1988d9`) | PASS WITH FOLLOW-UPS (Low only) | L1–L3 fixed, S1–S2 adopted ([resolution](../reviews/AR1-resolution.md)) |
-| AR1b | AR1 corrections (`a5fe3ae`) | [Pass with follow-ups](../reviews/AR1b-reinspection.md) | All five AR1 findings resolved; byte-identical to `4578f0c` on 9,300 maps. N1 (Low, probes not durable) fixed by committing them to [evidence](../reviews/evidence/2026-12-06-AR1-probes/); S-a and S-b wording fixed. First run was interrupted by a usage limit. |
-| S7 | Repository organization, backlog, docs, R1d corrections | _not yet reviewed_ | First run interrupted by an API usage limit on 2026-12-06. Rerun from the [brief](../reviews/briefs/S7-repository-organization.md). |
+| AR1b | AR1 corrections (`a5fe3ae`) | [PASS WITH FOLLOW-UPS](../reviews/AR1b-reinspection.md) | All five AR1 findings resolved; byte-identical to `4578f0c` on 9,300 maps. N1 (Low, probes not durable) fixed by committing them to [evidence](../reviews/evidence/2026-12-06-AR1-probes/); S-a and S-b wording fixed. First run was interrupted by a usage limit. |
+| S7 | Repository organization, backlog, docs, R1d corrections | [PASS WITH FOLLOW-UPS](../reviews/S7-repository-organization.md) | M1–M3 fixed (history benchmark, integration branch, ADR 0001); L1–L10 fixed; S1 kept, S2 adopted ([resolution](../reviews/S7-resolution.md)). First run was interrupted by a usage limit. |
+| S7b | S7 corrections | _pending_ | |
 
 Reports: [docs/reviews/](../reviews/).
 
-**Handoff status: not yet final.** S7 must run and its Critical and High findings must be resolved before the handoff is complete and `checkpoint/handoff-2026-12-06` is tagged. Until then the recoverable checkpoint is the head of `stabilize/p1-checkpoint-recovery`.
+**Handoff status: not yet final.** S7b must reinspect the S7 corrections, and any Critical or High findings must be resolved, before the handoff is complete and `checkpoint/handoff-2026-12-06` is tagged. Until then the recoverable checkpoint is the head of `stabilize/p1-checkpoint-recovery`.
 
 ## 10. Technical debt and blockers
 
@@ -159,11 +160,11 @@ Recommended order. Arrows show "blocks".
 4. **#13** backup without hard links → **#14** corrupt-manifest recovery.
 5. **#7** exhaustive painted-continuation test, **#16** correspondence fixtures, **#17** history profiling. These are independent.
 6. **#2** Bend 2 verdict → **#3** parity run. Environmental.
-7. Owner tasks: **#4** pointer check, **#10** stair-edge walls → **#11**, **#12** stair support.
+7. Owner tasks: **#4** pointer check, **#10** stair-edge walls, **#12** stair support. After #10 is decided and #5 is done, an agent can take **#11**; **#12** is also blocked by #5.
 
 ## 12. Subagent responsibilities
 
-- **Implementer:** one per ticket, on its own branch or worktree. Follows the ticket's scope, runs the full suite, and records commands and results. Never changes persistence contracts or ADR-settled decisions without the lead.
+- **Implementer:** one per ticket, on its own branch or worktree created from `stabilize/p1-checkpoint-recovery` until it is merged into `master`. Follows the ticket's scope, runs the full suite, and records commands and results. Never changes persistence contracts or ADR-settled decisions without the lead.
 - **Independent reviewer:** a fresh agent that didn't implement the change. Gets [the reviewer prompt](../INDEPENDENT-REVIEWER-PROMPT.md), the change, the acceptance criteria and the checks. Executes the checks rather than reading them, and reports severity, evidence, remedy and verdict to `docs/reviews/`.
 - **Reinspector:** a new reviewer for each correction round (R1b, R1c, …), never a continuation of the earlier one.
 - **Explorer:** read-only, for architecture or research questions. Reports friction with evidence and doesn't change files.
@@ -177,7 +178,7 @@ export PATH="$CARGO_HOME/bin:$PATH"
 
 cargo test --workspace --locked --offline                  # kernel suite
 cargo run --offline --example walk -- archive 2 4 5 1      # headless walk
-cargo run --offline --example walk -- create ./sample-dungeon
+cargo run --offline --example walk -- create target/sample-dungeon
 python3 editor/build.py                                    # then open target/Passage Workshop.html
 (cd spikes/desktop && cargo build --locked --offline)      # desktop probe, about 3.5 min cold
 spikes/desktop/target/debug/bdrpg-desktop-probe            # click the button; "Clicks" should increment
@@ -187,7 +188,7 @@ If you see `cargo: command not found`, the exports above are missing. The deskto
 
 ## 14. Next ticket
 
-**#1 · Pin the Rust toolchain and dev environment.** It is unblocked and small, and every later ticket and CI (#18) depends on a reproducible toolchain. In parallel:
+**#1 · Pin the Rust toolchain and dev environment.** Branch from `stabilize/p1-checkpoint-recovery`, not `master` (see §1). It is unblocked and small, and every later ticket and CI (#18) depends on a reproducible toolchain. In parallel:
 
 - An agent can take **#5** (stair and traversal edge-case tests), which starts the #8 → #9 critical path.
 - You can do **#4** (the pointer check, about a minute) and decide **#10**.

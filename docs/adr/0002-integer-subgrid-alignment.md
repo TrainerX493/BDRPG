@@ -4,8 +4,8 @@ Ordinary angled corridors are **Directional Segments**: whole-number multiples o
 
 ## Considered Options
 
-- **Equal-length exact-compass segments** (Initial Directive). Explicitly superseded for ordinary corridors by the approved Master (§4). Except on cardinal directions, equal-length segments at exact compass angles do not end on integer lattice points, so integer comparison could not meet the exactness requirements above. The record preserves no further rationale.
-- **Eight-direction brush trial** (browser workshop, authored in 45° increments while preserving geometry saved by an earlier 22.5° prototype). Superseded for native construction. It is retained only as a compatibility fixture of the **Browser Workshop** (see [0015](0015-browser-workshop-compatibility-fixture.md)).
+- **Equal-length exact-compass segments** (Initial Directive). Explicitly superseded for ordinary corridors by the approved Master (§4). The record preserves no further rationale. (Derived, not in the record: except on cardinal directions, equal-length segments at exact compass angles do not end on integer lattice points, so integer comparison could not meet the exactness requirements above.)
+- **Eight-direction brush trial** (Browser Workshop, authored in 45° increments while preserving geometry saved by an earlier 22.5° prototype). Superseded for native construction. It is retained only as a compatibility fixture of the **Browser Workshop** (see [0015](0015-browser-workshop-compatibility-fixture.md)).
 - **Unrestricted curved drawing.** Rejected. Only predefined rounded modules and specialized **Guided Movement** are allowed.
 
 ## Consequences
