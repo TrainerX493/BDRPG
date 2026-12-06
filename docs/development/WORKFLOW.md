@@ -68,7 +68,7 @@ Desktop probe changes also build `spikes/desktop` and need a visual check on a m
 
 | Collection | Maintained at | Installed with | Installed revision (2026-12-06) |
 |---|---|---|---|
-| Engineering skills | Fork [TrainerX493/skills](https://github.com/TrainerX493/skills) of [mattpocock/skills](https://github.com/mattpocock/skills), clone at `~/Projects/skills` | skills.sh: canonical copies in `~/.agents/skills`, linked into `~/.claude/skills` | `37662b0` (upstream `3e16bfa` plus the Z-Stack hooks and a shorter `pr` body) |
+| Engineering skills | Fork [TrainerX493/skills](https://github.com/TrainerX493/skills) of [mattpocock/skills](https://github.com/mattpocock/skills), clone at `~/Projects/skills` | skills.sh: canonical copies in `~/.agents/skills`, linked into `~/.claude/skills` | `72643a0` (upstream `3e16bfa` plus the Z-Stack hooks and a shorter `pr` body) |
 | Z-Stack | Fork [TrainerX493/z-stack](https://github.com/TrainerX493/z-stack) of [duolahypercho/z-stack](https://github.com/duolahypercho/z-stack), clone at `~/Projects/z-stack` | Claude Code plugin `z-stack@z-stack` from the fork's marketplace | `24d5bd9`, version `0.6.6-fork.4` (upstream `943dc27` plus the fork changes) |
 | `bdm-editor-audit` | This repository, [.claude/skills/bdm-editor-audit/](../../.claude/skills/bdm-editor-audit/) | Discovered by Claude Code in this repository only | Versioned with BDRPG |
 
