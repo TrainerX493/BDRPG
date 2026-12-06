@@ -5,7 +5,7 @@
 | Phase | Current state and next acceptance check |
 |---|---|
 | P0 · feasibility | Rust/Wasm builds and the Bevy/egui probe links. Native window and pointer checks need a compositor. Five Bend 2 candidate proofs await their first checker verdict. |
-| P1 · spatial kernel and persistence | Two cardinal fixtures, transactional editing, canonical boundaries, compiled revisions, checked records and native atomic replacement exist. Project v1 saves and reloads both fixtures with map-level identity allocation. Next, establish non-reuse of structural IDs through deletion, undo branches and reload (A06). |
+| P1 · spatial kernel and persistence | Two cardinal fixtures, transactional editing, canonical boundaries, compiled revisions, checked records and native atomic replacement exist. Project v1 with cardinal map v2 persists dimensions, layout, stair runs and per-namespace allocation; structural IDs are not reused through deletion, undo branches or reload (A06). Physical traversal verdicts (A02) and straight stair flights (A03, partial) exist. Remaining P1 work is tracked in the audit register: compile scaling (A13), exterior walls at stairs (A14) and the Bend verdict. |
 | P2 · editor shell | Connect Maps/Outliner, map documents, painting and undo to the native kernel. Preserve the workshop as a compatibility reference. |
 | P3 · geometry and first person | Geometry inputs and topological walks exist. Gate physical movement on A02/A03 route, support and clearance checks plus separate runtime permissions. Verify preview isolation in a graphical session. |
 | P4 · directional construction | Validate the candidate subgrid palette, exact endpoints, loop alignment and migrations. Add ramps, independent surfaces and stacked bridge fixtures. |

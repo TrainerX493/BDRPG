@@ -21,6 +21,9 @@ pub struct Dimensions {
     pub tread_min_mm: u32,
 }
 
+/// Upper bound for every authored length (100 m).
+pub const MAX_DIMENSION_MM: u32 = 100_000;
+
 impl Default for Dimensions {
     fn default() -> Self {
         Self {
@@ -42,8 +45,27 @@ impl Default for Dimensions {
 impl Dimensions {
     pub fn validate(self) -> Result<(), &'static str> {
         // Keeps half-millimeter offsets representable even at the extremes of the i32 grid.
-        if !(1..=100_000).contains(&self.cell_mm) {
+        if !(1..=MAX_DIMENSION_MM).contains(&self.cell_mm) {
             return Err("cell width must be 1..=100000 mm");
+        }
+        // Bound every authored length so derived geometry stays finite and small.
+        let lengths = [
+            self.wall_height_mm,
+            self.wall_thickness_mm,
+            self.elevation_mm,
+            self.door_width_mm,
+            self.door_height_mm,
+            self.step_mm,
+            self.eye_mm,
+            self.body_height_mm,
+            self.body_width_mm,
+            self.tread_min_mm,
+        ];
+        if lengths.iter().any(|&mm| mm > MAX_DIMENSION_MM) {
+            return Err("every dimension must be at most 100000 mm");
+        }
+        if self.step_mm == 0 {
+            return Err("step allowance must be positive");
         }
         if self.wall_height_mm == 0
             || self.wall_thickness_mm == 0

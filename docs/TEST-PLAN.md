@@ -91,3 +91,17 @@ The locked offline native suite passed 24 tests: 2 passage, 11 kernel, 7 project
 Separate native CLI processes created a new project and reopened each map. Observed routes were 10→20→30→40 in Cardinal and 1→2→4→5→1 in Archive. A direct step from 1 to 5 was rejected. The manifest digest was unchanged after exploration. The checked-in v1 sample also exercises a directed stair and return portal.
 
 The independent reviewer reproduced an indefinite FIFO open and identified a missing compatibility test based on fixed input. Corrections restrict opening to regular manifests and add a hand-authored v1 fixture. Reinspection passed, including a FIFO with no writer, a symlink, the fixed sample and normalization of positional input. The Bend verdict command exited 127 because the Bend 2 executable was unavailable. Zero formal proofs were checked.
+
+## Stage 1 stabilization · 2026-12-05
+
+Branch `stabilize/p1-checkpoint-recovery` from `origin/checkpoint/audit-traversal-20261205` (`83a209d`) plus the recovered uncommitted work. The previous `/tmp` toolchain was gone; Rust 1.100.1 with rustfmt, Clippy and wasm32 was installed user-local (`CARGO_HOME=$HOME/.cache/bdrpg/cargo`, `RUSTUP_HOME=$HOME/.cache/bdrpg/rustup`), not on the default PATH.
+
+| Execution | Observed result |
+|---|---|
+| `RUSTFLAGS="-D warnings" cargo test --workspace --locked --offline` and `--release` | Before corrections 39 passed; after R1 corrections 44 passed (2 lib, 11 kernel, 4 layout, 1 movement_routes, 9 project, 4 storage, 4 structural_history, 9 traversal). |
+| `cargo fmt --all -- --check`, strict Clippy, Wasm all-target check | rustfmt initially failed on 9 files and was applied; all three pass. |
+| `python3 editor/build.py`, `node tests/workshop.mjs`, `node tests/workshop-ui.mjs` | Built; 13 Wasm + 10 handler Node tests pass (simulated DOM). |
+| `walk` example: cardinal, archive, blocked archive 5, create + project | Same routes as 2026-12-04; blocked request exits 1; existing directory refused. |
+| Desktop probe `cargo build --locked`, then run for 20 s | Built in 3 min 34 s. Bevy selected Vulkan on Intel Iris Xe (Mesa 26.3.1) and created the window. [Screenshot](reviews/evidence/2026-12-05-desktop-probe-window.png) shows the egui panel with "Clicks: 0". Pointer input was not exercised; click the button and confirm the counter increments. |
+| Bend | No `bend` executable. Zero proofs checked. |
+| Independent review R1 | CHANGES REQUIRED (5 Medium). See [resolution](reviews/R1-resolution.md). |

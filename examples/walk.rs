@@ -7,6 +7,9 @@ mod door_and_shortcut;
 use bdrpg::dungeon::NodeId;
 use std::process::ExitCode;
 
+const USAGE: &str = "Usage: walk create NEW_DIR | walk project DIR MAP_ID [node ...] \
+                     | walk <cardinal|archive> [node ...]";
+
 fn run() -> Result<(), String> {
     let mut args = std::env::args_os().skip(1);
     let map = match args.next().as_deref().and_then(|arg| arg.to_str()) {
@@ -15,26 +18,46 @@ fn run() -> Result<(), String> {
         #[cfg(not(target_family = "wasm"))]
         Some("create") => {
             use bdrpg::project::Project;
-            let directory = std::path::PathBuf::from(args.next().ok_or("Expected a new directory path")?);
-            if args.next().is_some() {return Err("Expected one new directory path".into());}
+            let directory = args.next().ok_or("Expected a new directory path")?;
+            let directory = std::path::PathBuf::from(directory);
+            if args.next().is_some() {
+                return Err("Expected one new directory path".into());
+            }
             let mut project = Project::default();
-            for (name, map) in [("Cardinal", cardinal::map()), ("Archive", door_and_shortcut::map())] {
-                project.add_map(name.into(),map).map_err(|e|e.to_string())?;
+            let fixtures = [
+                ("Cardinal", cardinal::map()),
+                ("Archive", door_and_shortcut::map()),
+            ];
+            for (name, map) in fixtures {
+                project
+                    .add_map(name.into(), map)
+                    .map_err(|e| e.to_string())?;
             }
             std::fs::create_dir(&directory).map_err(|e| format!("{}: {e}", directory.display()))?;
             project.save(&directory).map_err(|e| e.to_string())?;
-            println!("Created {} with maps 1 (Cardinal) and 2 (Archive)", directory.display());
+            println!(
+                "Created {} with maps 1 (Cardinal) and 2 (Archive)",
+                directory.display()
+            );
             return Ok(());
         }
         #[cfg(not(target_family = "wasm"))]
         Some("project") => {
-            use bdrpg::project::{MapId,Project};
-            let directory = std::path::PathBuf::from(args.next().ok_or("Expected a project directory")?);
-            let id = args.next().and_then(|arg| arg.to_str()?.parse().ok()).ok_or("Expected a numeric map ID")?;
-            let project = Project::open(&directory).map_err(|e|format!("{}: {e}",directory.display()))?;
-            project.maps().get(&MapId(id)).ok_or_else(||format!("Unknown map ID {id}"))?.dungeon.clone()
+            use bdrpg::project::{MapId, Project};
+            let directory = args.next().ok_or("Expected a project directory")?;
+            let directory = std::path::PathBuf::from(directory);
+            let id = args
+                .next()
+                .and_then(|arg| arg.to_str()?.parse().ok())
+                .ok_or("Expected a numeric map ID")?;
+            let project =
+                Project::open(&directory).map_err(|e| format!("{}: {e}", directory.display()))?;
+            let map = project.maps().get(&MapId(id));
+            map.ok_or_else(|| format!("Unknown map ID {id}"))?
+                .dungeon
+                .clone()
         }
-        _ => return Err("Usage: walk create NEW_DIR | walk project DIR MAP_ID [node ...] | walk <cardinal|archive> [node ...]".into()),
+        _ => return Err(USAGE.into()),
     };
     let revision = map.compile();
     let mut player = revision.preview().ok_or("Map has no start")?;

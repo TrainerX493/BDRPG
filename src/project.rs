@@ -2,6 +2,7 @@
 use crate::dungeon::{Dungeon, Edit, UndoLog};
 use crate::records::MapRecords;
 use crate::storage::{create_snapshot, save_atomic, SaveError};
+use serde::de::IgnoredAny;
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
 use std::collections::{btree_map::Entry, BTreeMap};
@@ -82,15 +83,27 @@ fn open_manifest(path: &Path) -> io::Result<File> {
 
 /// Inspect the destination on save so Save As also protects an existing older project.
 fn backup_before_migration(directory: &Path) -> io::Result<()> {
+    // Mirror the field order of Manifest and CardinalMap so named and positional
+    // manifests are both understood. Fields not needed here are skipped unparsed.
     #[derive(Deserialize)]
+    #[allow(dead_code)]
     struct Versions {
         format: String,
         project_version: u32,
+        last_map_id: IgnoredAny,
         maps: Vec<MapVersion>,
+        #[serde(default)]
+        metadata: Option<IgnoredAny>,
     }
     #[derive(Deserialize)]
+    #[allow(dead_code)]
     struct MapVersion {
+        id: IgnoredAny,
+        name: IgnoredAny,
         cardinal_version: u32,
+        records: IgnoredAny,
+        #[serde(default)]
+        metadata: Option<IgnoredAny>,
     }
     let mut source = match open_manifest(&directory.join(MANIFEST)) {
         Ok(file) => file,

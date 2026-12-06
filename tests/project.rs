@@ -251,3 +251,61 @@ fn symlink_and_fifo_manifests_are_rejected_without_waiting_for_a_writer() {
         .expect("FIFO blocked manifest open");
     assert_eq!(result.unwrap_err().kind(), std::io::ErrorKind::InvalidData);
 }
+
+/// The positional spelling of fixtures/cardinal-project-v1.json (R1 M3).
+const POSITIONAL_V1: &str = r#"["bendy-dungeon-project", 1, 10, [
+  [9, "Two landings", 1, [
+    [[21, [0, -1, 0]], [22, [1, -1, 0]], [23, [1, -1, 4]]],
+    [[22, "west", [31, "door"]], [21, "north", [32, "wall"]]],
+    [[41, 22, 23, "stair"], [42, 23, 21, "portal"]],
+    21
+  ]]
+]]"#;
+
+#[test]
+fn positional_v1_opens_backs_up_and_saves_in_named_form() {
+    let named = TestDir::new();
+    fs::write(
+        named.0.join("project.json"),
+        include_bytes!("../fixtures/cardinal-project-v1.json"),
+    )
+    .unwrap();
+    let expected = Project::open(&named.0).unwrap();
+
+    let dir = TestDir::new();
+    let manifest = dir.0.join("project.json");
+    fs::write(&manifest, POSITIONAL_V1).unwrap();
+    let project = Project::open(&dir.0).unwrap();
+    assert_eq!(
+        project.maps()[&MapId(9)].dungeon,
+        expected.maps()[&MapId(9)].dungeon
+    );
+    project.save(&dir.0).unwrap();
+    assert_eq!(
+        fs::read_to_string(dir.0.join("project.pre-v2.json")).unwrap(),
+        POSITIONAL_V1
+    );
+    let saved: Value = serde_json::from_slice(&fs::read(&manifest).unwrap()).unwrap();
+    assert_eq!(saved["maps"][0]["cardinal_version"], json!(2));
+    assert_eq!(
+        Project::open(&dir.0).unwrap().maps()[&MapId(9)].dungeon,
+        expected.maps()[&MapId(9)].dungeon
+    );
+}
+
+#[test]
+fn positional_v2_manifest_is_replaced_without_a_backup() {
+    let dir = TestDir::new();
+    fs::write(
+        dir.0.join("project.json"),
+        r#"["bendy-dungeon-project",1,0,[]]"#,
+    )
+    .unwrap();
+    let project = Project::open(&dir.0).unwrap();
+    assert!(project.maps().is_empty());
+    project.save(&dir.0).unwrap();
+    assert!(!dir.0.join("project.pre-v2.json").exists());
+    let saved: Value =
+        serde_json::from_slice(&fs::read(dir.0.join("project.json")).unwrap()).unwrap();
+    assert_eq!(saved["format"], json!("bendy-dungeon-project"));
+}

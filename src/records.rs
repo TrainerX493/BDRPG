@@ -45,6 +45,8 @@ pub struct MapRecords {
     pub boundaries: Vec<BoundaryRecord>,
     pub transitions: Vec<Transition>,
     pub start: Option<NodeId>,
+    /// Absent in cardinal v1, including four-element positional v1 rows.
+    #[cfg_attr(not(target_family = "wasm"), serde(default))]
     pub spatial: Option<SpatialRecords>,
 }
 

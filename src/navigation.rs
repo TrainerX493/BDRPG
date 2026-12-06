@@ -180,6 +180,9 @@ impl Collision {
     }
 }
 
+/// Longer flights report `InvalidStairRun`, bounding allocation and sweep cost.
+pub const MAX_STAIR_RISERS: usize = 1024;
+
 /// An explicitly enabled stair derives one cardinal flight between its nodes.
 /// Every riser fits the step allowance and each new tread has a minimum run.
 /// The upper flight reaches landing height before the body enters that floor.
@@ -200,7 +203,11 @@ fn stair_flight(from: Cell, to: Cell, dimensions: Dimensions) -> Option<StairFli
     if rise <= 0.0 || allowance == 0.0 {
         return None;
     }
-    let count = (rise / allowance).ceil() as usize;
+    let count = (rise / allowance).ceil();
+    if count > MAX_STAIR_RISERS as f64 {
+        return None;
+    }
+    let count = count as usize;
     let cell_half = f64::from(dimensions.cell_mm) / 2.0;
     let body_half = f64::from(dimensions.body_width_mm) / 2.0;
     let landing = run - cell_half;

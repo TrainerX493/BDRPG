@@ -269,3 +269,123 @@ fn physical_stair_rejects_invalid_run_and_obstruction_while_portal_can_bypass_ro
         )))
     );
 }
+
+#[test]
+fn dimensions_reject_unbounded_or_zero_lengths() {
+    use bdrpg::metrics::MAX_DIMENSION_MM;
+    let base = Dimensions::default();
+    let too_long = MAX_DIMENSION_MM + 1;
+    for dims in [
+        Dimensions {
+            wall_height_mm: too_long,
+            ..base
+        },
+        Dimensions {
+            elevation_mm: too_long,
+            ..base
+        },
+        Dimensions {
+            step_mm: too_long,
+            ..base
+        },
+        Dimensions { step_mm: 0, ..base },
+        Dimensions {
+            tread_min_mm: too_long,
+            ..base
+        },
+        Dimensions {
+            body_height_mm: too_long,
+            ..base
+        },
+        Dimensions {
+            elevation_mm: u32::MAX,
+            step_mm: 1,
+            tread_min_mm: 1,
+            ..base
+        },
+    ] {
+        assert!(dims.validate().is_err(), "{dims:?}");
+        assert!(matches!(
+            Dungeon::default().edited(&[Edit::SetDimensions(dims)]),
+            Err(bdrpg::dungeon::EditError::InvalidDimensions(_))
+        ));
+    }
+    assert!(Dimensions {
+        elevation_mm: MAX_DIMENSION_MM,
+        ..base
+    }
+    .validate()
+    .is_ok());
+}
+
+#[test]
+fn stair_flights_are_capped_at_the_maximum_riser_count() {
+    use bdrpg::navigation::MAX_STAIR_RISERS;
+    let stair = LinkId::Transition(TransitionId(1));
+    // One elevation level rises `risers` mm with a 1 mm step allowance.
+    let flight = |risers: u32| {
+        let dims = Dimensions {
+            elevation_mm: risers,
+            step_mm: 1,
+            tread_min_mm: 1,
+            ..Dimensions::default()
+        };
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(dims),
+                Edit::Paint(A, Cell::new(0, 0, 0)),
+                Edit::Paint(B, Cell::new(2, 0, 1)),
+                Edit::SetStart(Some(A)),
+                transition(1, A, B, TransitionKind::Stair),
+                Edit::SetStairRun(TransitionId(1), true),
+            ])
+            .unwrap()
+            .compile();
+        let treads = map.stair_flight(TransitionId(1)).map(|f| f.treads.len());
+        (map.traversal(stair).copied(), treads)
+    };
+    let cap = MAX_STAIR_RISERS as u32;
+    assert_eq!(
+        flight(cap),
+        (Some(Traversal::Stair), Some(MAX_STAIR_RISERS))
+    );
+    assert_eq!(
+        flight(cap + 1),
+        (Some(Traversal::Blocked(Obstruction::InvalidStairRun)), None)
+    );
+    let started = std::time::Instant::now();
+    assert_eq!(flight(100_000).1, None);
+    assert!(started.elapsed() < std::time::Duration::from_secs(5));
+}
+
+/// Current, documented behavior (R1 M4, deferred): automatic exterior walls are
+/// generated per level, so a stair between differently leveled neighbors needs an
+/// explicit opening on both the lower and the upper edge.
+#[test]
+fn generated_exterior_walls_block_a_stair_until_both_edges_are_opened() {
+    let lower = Cell::new(0, 0, 0);
+    let upper = Cell::new(1, 0, 4);
+    let up = LinkId::Transition(TransitionId(1));
+    let base = pair(lower, upper)
+        .edited(&[
+            Edit::SetExteriorWalls(true),
+            transition(1, A, B, TransitionKind::Stair),
+            Edit::SetStairRun(TransitionId(1), true),
+        ])
+        .unwrap();
+    assert_eq!(
+        base.compile().traversal(up),
+        Some(&Traversal::Blocked(Obstruction::GeneratedWall(
+            lower.edge(Side::East)
+        )))
+    );
+    let one = base.edited(&[Edit::Open(A, Side::East)]).unwrap();
+    assert_eq!(
+        one.compile().traversal(up),
+        Some(&Traversal::Blocked(Obstruction::GeneratedWall(
+            upper.edge(Side::West)
+        )))
+    );
+    let both = one.edited(&[Edit::Open(B, Side::West)]).unwrap();
+    assert_eq!(both.compile().traversal(up), Some(&Traversal::Stair));
+}
