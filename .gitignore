@@ -1,3 +1,4 @@
 /target/
 /spikes/desktop/target/
 /.evidence/
+__pycache__/
