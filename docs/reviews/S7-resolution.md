@@ -30,3 +30,17 @@ Documentation and tracker only; no code changed. The A09 figures come from `carg
 |---|---|---|---|---|---|---|---|
 | 32 | 1644 / 1661 / 1655 | 1478 / 1548 / 1536 | 34 / 35 / 46 | 2110 / 2791 / 2216 | 1311 / 1171 / 1222 | 5104 ×3 | 5808 ×3 |
 | 128 | 28467 / 31167 / 29215 | 25947 / 23375 / 23860 | 888 / 587 / 660 | 5255 / 18406 / 4036 | 2877 / 2653 / 3099 | 77284 / 77300 / 77284 | 79500 / 79516 / 79500 |
+
+## S7b follow-ups
+
+[S7b](S7b-reinspection.md) passed with follow-ups (Low and Suggestions only). Corrected afterwards:
+
+| Finding | Severity | Resolution |
+|---|---|---|
+| N1 · `target/sample-dungeon` fails without `./target` | Low | Fixed. README and handoff §13 run `mkdir -p target` first. |
+| N2 · A09 states no variance | Low | Fixed. A09 links the raw table above, notes three runs instead of HISTORY-COST's seven, names the CPU, and states the observed variance (timings about ±35 % between batches; RSS within 20 KiB). |
+| N3 · A09 implies the harness changed | Low | Fixed with S7b's wording. |
+| N4 · bare "workshop" in the #7 title and #15 | Suggestion | Adopted. |
+| N5 · ADR 0001 attribution | Suggestion | Adopted: cites S1, the decision register and the glossary. |
+| N6 · #3 Source line; #17 on 64²; branch-name links | Suggestion | Adopted. #3 cites Gate steps 3–5 and notes step 2 is deferred. #17 says the documented loop omits 64². Links are pinned to commit `4a9a550`. |
+| N7 · WORKFLOW's agent skill list | Suggestion | Adopted: adds `wizard` and `writing-for-agents`. |

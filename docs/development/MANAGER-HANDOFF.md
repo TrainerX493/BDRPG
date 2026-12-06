@@ -122,11 +122,11 @@ On the handoff head, with the commands in [WORKFLOW.md](WORKFLOW.md#full-verific
 | AR1 | Collision module (`a1988d9`) | PASS WITH FOLLOW-UPS (Low only) | L1–L3 fixed, S1–S2 adopted ([resolution](../reviews/AR1-resolution.md)) |
 | AR1b | AR1 corrections (`a5fe3ae`) | [PASS WITH FOLLOW-UPS](../reviews/AR1b-reinspection.md) | All five AR1 findings resolved; byte-identical to `4578f0c` on 9,300 maps. N1 (Low, probes not durable) fixed by committing them to [evidence](../reviews/evidence/2026-12-06-AR1-probes/); S-a and S-b wording fixed. First run was interrupted by a usage limit. |
 | S7 | Repository organization, backlog, docs, R1d corrections | [PASS WITH FOLLOW-UPS](../reviews/S7-repository-organization.md) | M1–M3 fixed (history benchmark, integration branch, ADR 0001); L1–L10 fixed; S1 kept, S2 adopted ([resolution](../reviews/S7-resolution.md)). First run was interrupted by a usage limit. |
-| S7b | S7 corrections | _pending_ | |
+| S7b | S7 corrections (`4a9a550`) | [PASS WITH FOLLOW-UPS](../reviews/S7b-reinspection.md) | M1–M3 and nine Lows resolved; L8 partly (two tracker spots). New Lows N1–N3 and suggestions N4–N7 corrected afterwards ([resolution](../reviews/S7-resolution.md#s7b-follow-ups)); those Low-only corrections are not yet independently reinspected. |
 
 Reports: [docs/reviews/](../reviews/).
 
-**Handoff status: not yet final.** S7b must reinspect the S7 corrections, and any Critical or High findings must be resolved, before the handoff is complete and `checkpoint/handoff-2026-12-06` is tagged. Until then the recoverable checkpoint is the head of `stabilize/p1-checkpoint-recovery`.
+**Handoff status: final.** Every review has run, and none has an open Critical, High or Medium finding. The handoff head is tagged `checkpoint/handoff-2026-12-06`. The S7b Low-only corrections should be reinspected alongside the next review, as R1d's were in S7.
 
 ## 10. Technical debt and blockers
 
@@ -178,7 +178,7 @@ export PATH="$CARGO_HOME/bin:$PATH"
 
 cargo test --workspace --locked --offline                  # kernel suite
 cargo run --offline --example walk -- archive 2 4 5 1      # headless walk
-cargo run --offline --example walk -- create target/sample-dungeon
+mkdir -p target && cargo run --offline --example walk -- create target/sample-dungeon
 python3 editor/build.py                                    # then open target/Passage Workshop.html
 (cd spikes/desktop && cargo build --locked --offline)      # desktop probe, about 3.5 min cold
 spikes/desktop/target/debug/bdrpg-desktop-probe            # click the button; "Clicks" should increment
