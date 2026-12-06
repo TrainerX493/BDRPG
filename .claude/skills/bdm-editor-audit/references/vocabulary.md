@@ -26,16 +26,16 @@ This is an audit vocabulary, not a replacement glossary or a new feature specifi
 - Spatial Diagnostic — attached to the relevant elements, actionable, separates errors from advisories (P1+).
 
 ## Traversal (`traversal`)
-- Navigation Node / Navigation Link — directed endpoint integrity; no accidental links from coordinate coincidence.
+- Navigation Graph / Navigation Node / Navigation Link — directed endpoint integrity; no accidental links from coordinate coincidence.
 - Generated Link / Authored Link — derived links regenerate from structure; authored links survive regeneration and report vanished endpoints (P1/P3).
 - Topological Validity / Physical Traversal Validity / Runtime Permission — distinct results with diagnostics.
 - Collision Profile / Clearance — applicable body shape, continuous route checks and contact policy; endpoint checks for portals rather than a fictitious swept route.
 - Automatic Step / Stair — supported paths, landing/headroom/obstruction, configured limits; abstract transitions distinguished.
 - Portal — explicit transfer and endpoint validity, no implied physical route.
-- Movement Mode / Traversal Profile / Capability / Logical Heading — distinguish Discrete Movement, Guided Movement and Surface-Constrained Movement; entity capabilities and heading.
+- Movement Mode (Discrete Movement / Guided Movement / Surface-Constrained Movement) / Traversal Profile / Capability / Logical Heading — the modes stay distinct; entity capabilities and heading.
 - Movement intent and ambiguity — no unintended branch or corner cutting; blocked movement stays blocked.
 - Logical Step / Traversal Path / distance / timing / path cost — independent quantities and intermediate interactions.
-- Movement correspondence — native/runtime and legacy Browser Workshop behavior agree where contracts match; differences explicitly recorded.
+- Movement correspondence with the Browser Workshop — native/runtime and legacy workshop behavior agree where contracts match; differences explicitly recorded.
 - Forced Movement / Ice Traversal / Directional Force / Force Assignment — first normal tile entered then stop; simultaneous conflicting forces forbidden on same support (P6).
 - Traversal Interruption / Suspended Traversal — suspend, consume event once, revalidate and resume or terminate safely (P6).
 
@@ -43,7 +43,7 @@ This is an audit vocabulary, not a replacement glossary or a new feature specifi
 - Persistent Identity — distinguish namespaces; preserve identity across rename, move and migration.
 - Identity Retirement — deletion and abandoned undo branches never recycle identity; rejected transaction consumes no ID; exhaustion safe.
 - Transactions — atomic multi-edit validity, rejected edits unchanged, undo/redo meaningful operations and branch behavior.
-- Compiled Map / Revision / preview isolation — authored changes and runtime/debug state (Spatial Runtime, Traversal State) cannot silently mutate each other.
+- Compiled Map / Revision / Spatial Runtime / Traversal State / preview isolation — authored changes and runtime or debug state cannot silently mutate each other.
 
 ## Storage (`storage`)
 - Versioned project and map records — independent versions, deterministic round trip, exact IDs, validation before exposure.
@@ -52,7 +52,7 @@ This is an audit vocabulary, not a replacement glossary or a new feature specifi
 - Recovery — corrupt file and abandoned temporaries, backup fallback, portable filesystem behavior.
 - Unknown metadata — opaque optional data retained; required unknown schema rejected or read-only.
 - World, Map Folder, Map, Layer, Region — organization distinct from physical structure; connection dependencies (P8).
-- Map Variant — Presentation Variant, State Variant and Structural Variant kinds with base/override semantics and conflicts (P8).
+- Map Variant (Presentation Variant / State Variant / Structural Variant) — base/override semantics and conflicts for each kind (P8).
 - Runtime Package — engine-independent export, dependencies, stable references and SDK loading (P8).
 - Map Connection / Physical Alignment — authored cross-map relationships independent of shared coordinates; physical alignment validated where claimed (Master §12; P8).
 - Map Instance — runtime occurrence of a Map with its own identity and Runtime State (P8).
@@ -66,18 +66,18 @@ This is an audit vocabulary, not a replacement glossary or a new feature specifi
 - Feedback and discoverability — invalid placement, blocked-route reasons, keyboard focus, scaling, readable controls.
 - Exploration Preview / Debug Scenario — selected-anchor start, isolated flags, navigation/clearance overlays, explicit save operations (P3+).
 - Detail Placement — independent of structural painting; does not change structure or traversal unless it declares so (Master §7; P2/P5).
-- Cartography / Cartographic Discovery — map representation separate from render geometry and the navigation graph; discovery separate from visibility and permission (Master §5, §12–13; P5/P8).
+- Cartography / Cartographic Discovery — map representation separate from render geometry and the navigation graph; discovery separate from visibility and permission (Master §5, §13; GLOSSARY; P5/P8).
 
 ## Assets and presentation (`assets`)
 - Asset Workshop — GLB/glTF import, role/origin/material/collider/surface/connector setup, reimport identity (P5).
 - Blender starter kit — documented units, axes, origins, export settings and reference dimensions (P5).
-- Asset Definition / Asset Library / Prefab — pinned versions, local overrides, instance-local behavior, dependency validation (P5/P8).
+- Asset Definition / Asset Library / Prefab / Prefab Instance — pinned versions, local overrides, instance-local behavior, dependency validation (P5/P8).
 - Render Geometry / Collision Geometry — separation, meaningful visual previews, no cosmetic change to traversal (P3+).
 - Architectural Theme / Presentation Variant — consistent visual choices, materials, lighting and audio where in scope (P5/P8).
 
 ## Spatial behavior (`behavior`)
-- Trigger / Condition / Action / Response — typed references and deterministic execution (P6).
-- Spatial State / State Scope / State Persistence — correct Spatial Object, prefab instance, map, region and world scope (P6/P8).
+- Spatial Behavior: Trigger / Condition / Action / Response — typed references and deterministic execution (P6).
+- Spatial Object / Spatial State / State Scope / State Persistence — correct object, prefab instance, map, region and world scope (P6/P8).
 - Event Link / External Event — distinct from navigation/connector, game-specific integration without implementing RPG systems (P6).
 - Doors and interaction — explicit/automatic interactions; geometry and permission change in correct order (P6).
 - Event safety — cycle detection, bounded queues, reset/persistence semantics (P6).

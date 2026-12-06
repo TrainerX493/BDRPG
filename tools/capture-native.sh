@@ -5,15 +5,19 @@
 #
 # Pass the built binary, not `cargo run`: build first so the wait covers only startup.
 # Wrappers still work, because the command runs in its own session and any process in that
-# session may own the window.
+# session may own the window. The command must stay in that session: a launcher that
+# daemonizes (`setsid -f`, `nohup ... &` with a new session) or hands off to an already
+# running instance can't be matched or cleaned up, and the script says so.
 #
 # Launches <command>, waits for a window titled <window-title>, floats it so it takes the
 # app's own default size (tiling would impose the layout's size), waits <wait-seconds> for it
 # to settle, captures only that window's content with `grim -T` (no notifications or other
 # windows on top), ends the whole session it started, and prints the capture conditions as
-# JSON on stdout: commit and dirty flag of the working directory, the command as an argv
-# array, the binary's path and sha256, window size, the window's own monitor scale, the
-# Hyprland version and the Vulkan device and driver.
+# JSON on stdout: the command as an argv array; the executable that owns the window (read
+# from /proc while it runs, so a wrapper doesn't hide it) with its sha256, and the commit and
+# dirty flag of the git checkout that contains it; window size; the window's own monitor
+# scale; the Hyprland version; and the first Vulkan device and its driver (on a multi-GPU
+# machine, check it is the one the app used).
 #
 # Needs Hyprland 0.57+ (Lua dispatch API) and grim 1.5+ (`-T`). No control over fixtures,
 # camera, seed or UI scale; the app must start in the state to capture. The in-app capture
@@ -30,13 +34,21 @@ for tool in hyprctl grim python3 setsid; do
 done
 [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || { echo "error: not in a Hyprland session (HYPRLAND_INSTANCE_SIGNATURE is unset)" >&2; exit 1; }
 hypr_version=$(hyprctl version -j | python3 -c '
-import json, sys
-v = json.load(sys.stdin)["version"]
-major, minor = (int(p) for p in v.split(".")[:2])
+import json, re, sys
+try:
+    data = json.load(sys.stdin)
+except ValueError:
+    sys.exit("error: hyprctl version -j did not return JSON")
+v = str(data.get("version") or data.get("tag") or "").lstrip("v")
+m = re.match(r"(\d+)\.(\d+)", v)
+if not m:
+    sys.exit("error: cannot read the Hyprland version from hyprctl version -j")
+major, minor = int(m.group(1)), int(m.group(2))
 if (major, minor) < (0, 57):
     sys.exit(f"error: Hyprland {v} is older than 0.57; this script uses the Lua dispatch API")
 print(v)')
 grim -h 2>&1 | grep -q -- '-T <' || { echo "error: grim lacks -T (needs grim 1.5+)" >&2; exit 1; }
+command -v "$1" >/dev/null || { echo "error: command not found: $1" >&2; exit 1; }
 
 # setsid makes the command a session leader (its pid is the session id), so the window may
 # belong to any process it spawns and cleanup can end them all.
@@ -76,14 +88,28 @@ for w in json.load(sys.stdin):
     break'
 }
 
+elsewhere() {  # warns about windows with the title that belong to other sessions
+  hyprctl clients -j | TITLE="$title" SID="$app" python3 -c '
+import json, os, sys
+for w in json.load(sys.stdin):
+    if w["title"] == os.environ["TITLE"]:
+        try:
+            sid = os.getsid(w["pid"])
+        except OSError:
+            sid = None
+        if sid != int(os.environ["SID"]):
+            name, pid = w["title"], w["pid"]
+            print(f"warning: a window titled {name!r} belongs to pid {pid} outside the launched session; if the command started it, it is still running", file=sys.stderr)'
+}
+
 info=""
 for _ in $(seq 1 60); do
   info=$(window)
   [ -n "$info" ] && break
-  pgrep -s "$app" >/dev/null || { echo "error: the command exited before opening a window titled '$title'" >&2; exit 1; }
+  pgrep -s "$app" >/dev/null || { elsewhere; echo "error: the command exited, or left its session, before opening a window titled '$title'" >&2; exit 1; }
   sleep 0.5
 done
-[ -n "$info" ] || { echo "error: no window titled '$title' from the launched command within 30 s" >&2; exit 1; }
+[ -n "$info" ] || { elsewhere; echo "error: no window titled '$title' from the launched command within 30 s" >&2; exit 1; }
 address=$(python3 -c 'import json, sys; print(json.loads(sys.argv[1])["address"])' "$info")
 
 hyprctl dispatch "hl.dsp.window.float({ action = \"enable\", window = \"address:$address\" })" >/dev/null
@@ -95,7 +121,7 @@ read -r stable floating <<<"$(python3 -c 'import json, sys; w = json.loads(sys.a
 grim -T "$stable" "$out"
 
 python3 - "$out" "$info" "$hypr_version" "$@" <<'EOF'
-import hashlib, json, os, shutil, subprocess, sys
+import hashlib, json, os, subprocess, sys
 
 out, info, hypr_version, *command = sys.argv[1:]
 window = json.loads(info)
@@ -107,9 +133,12 @@ def run(*args):
         return None
     return r.stdout.strip() if r.returncode == 0 else None
 
-binary = shutil.which(command[0])
-binary = os.path.realpath(binary) if binary else None
-digest = hashlib.sha256(open(binary, "rb").read()).hexdigest() if binary else None
+try:  # the window owner's executable, so a wrapper command doesn't hide the real binary
+    binary = os.path.realpath(f"/proc/{window['pid']}/exe")
+    digest = hashlib.sha256(open(binary, "rb").read()).hexdigest()
+except OSError:
+    binary = digest = None
+checkout = os.path.dirname(binary) if binary else os.getcwd()
 monitors = json.loads(run("hyprctl", "monitors", "-j") or "[]")
 scale = next((m["scale"] for m in monitors if m["id"] == window["monitor"]), None)
 vulkan = {}
@@ -117,7 +146,7 @@ for line in (run("vulkaninfo", "--summary") or "").splitlines():
     key, _, value = line.strip().partition("=")
     if key.strip() in ("deviceName", "driverInfo") and key.strip() not in vulkan:
         vulkan[key.strip()] = value.strip()
-status = run("git", "status", "--porcelain")
+status = run("git", "-C", checkout, "status", "--porcelain")
 
 print(json.dumps({
     "file": out,
@@ -128,10 +157,11 @@ print(json.dumps({
     "binary": binary,
     "binarySHA256": digest,
     "cwd": os.getcwd(),
-    "commit": run("git", "rev-parse", "HEAD"),
+    "commit": run("git", "-C", checkout, "rev-parse", "HEAD"),
+    "commitOf": run("git", "-C", checkout, "rev-parse", "--show-toplevel"),
     "dirty": None if status is None else bool(status),
     "hyprland": hypr_version,
-    "gpu": vulkan.get("deviceName"),
+    "firstVulkanDevice": vulkan.get("deviceName"),
     "driver": vulkan.get("driverInfo"),
     "capture": "grim -T (window content only)",
 }))
