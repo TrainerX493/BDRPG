@@ -10,7 +10,7 @@ This hands off BendyDungeonMaker after the stabilization and engineering-setup d
 | Working branch | `stabilize/p1-checkpoint-recovery` (pushed). Final reviewed head: see [§9](#9-review-findings-and-resolutions) and tag `checkpoint/handoff-2026-12-06`. |
 | Stage 1 checkpoint | tag `checkpoint/stage1-stabilized` → `cda33f9` (kernel corrections, reviewed R1–R1d) |
 | Repository organization | `30fb0b8` (skills config, glossary, ADRs), `4578f0c` (backlog links), plus this handoff and the workflow doc |
-| Architecture refactor 1 | `a1988d9` (collision module), reviewed as AR1 |
+| Architecture refactor 1 | `a1988d9` (collision module) and its AR1 corrections, reviewed as AR1 and reinspected as AR1b |
 | Default branch | `master`. `origin/master` is `f5d8d0d`; the stabilization branch is not merged yet. Your local `master` may be older (`85ed879`); run `git fetch` first. Merging is an owner decision, done through a pull request. |
 
 ## 2. Milestone status
@@ -89,8 +89,8 @@ See [ARCHITECTURE.md](../ARCHITECTURE.md) and [DATA-MODEL.md](../DATA-MODEL.md) 
   - Stair flights: per-flight cap of 1024 risers; per-map budget of 4096 risers with a distinct `StairBudgetExceeded` cause and a prefix rule in transition-ID order. That gives 341 default one-storey flights.
   - Details: [audit register](../AUDIT-FOLLOW-UP.md), [R1 resolution](../reviews/R1-resolution.md).
 - **Architecture review (Stage 5):** 9 candidates were presented to the owner, who chose candidate 1 first.
-  - **AR1 · collision module** (`a1988d9`): the obstruction sweep moved out of `compile` into a deep private module (`insert`, `at`, `sweep`). This sets up #8 (earliest obstruction) and #9 (spatial index).
-  - AR1 changed no behavior: compiled output is byte-identical to `4578f0c` over 3,000 seeded random maps, and a scan-order mutation is caught (298 seeds differ, and two tests fail).
+  - **AR1 · collision module** (`a1988d9` plus corrections): the obstruction sweep moved out of `compile` into a deep private module (`insert`, `at`, `sweep`). This sets up #8 (earliest obstruction) and #9 (spatial index). Its contract: all insertions precede the first query, and insertion order is part of the interface and the tie-break for the reported obstruction.
+  - AR1 changed no behavior: compiled output and every follow result are byte-identical to `4578f0c` across 7,300 seeded random maps from the lead's and reviewer's probes (stacked levels, long stairs, non-default dimensions, budget-refused runs). The probes detect scan-order, earliest-contact and segment-order mutations.
 - **Candidates proposed but not implemented:**
   - Strong: 2 (one identity module for all allocation namespaces, the prefactor for #15 S1), 3 (one map-loading path through the transaction rules, with typed errors) and 5 (unit conversion through `Dimensions`; `Elevation::meters` and `Cell::center_meters` silently assume default dimensions).
   - Worth exploring: 4 (Stair module, after the decisions in #10 and #12), 6 (storage owns the whole backup), 7 (thin the workshop Wasm adapter) and 8 (strict correspondence fixture schema).
@@ -99,13 +99,13 @@ See [ARCHITECTURE.md](../ARCHITECTURE.md) and [DATA-MODEL.md](../DATA-MODEL.md) 
 
 ## 8. Verification results
 
-On `a1988d9`, with the commands in [WORKFLOW.md](WORKFLOW.md#full-verification-suite):
+On the handoff head, with the commands in [WORKFLOW.md](WORKFLOW.md#full-verification-suite):
 
 | Check | Result |
 |---|---|
 | `cargo fmt --check` | pass |
 | strict Clippy, native and wasm32 | pass, no warnings |
-| `cargo test` debug and release (`-D warnings`) | 55 passed: 9 lib (7 collision), 11 kernel, 4 layout, 1 movement_routes, 10 project, 4 storage, 4 structural_history, 12 traversal |
+| `cargo test` debug and release (`-D warnings`) | 56 passed: 10 lib (8 collision), 11 kernel, 4 layout, 1 movement_routes, 10 project, 4 storage, 4 structural_history, 12 traversal |
 | Workshop build, `node tests/workshop.mjs`, `node tests/workshop-ui.mjs` | built; 13 + 10 pass (simulated DOM) |
 | `walk` routes | unchanged; `archive 5` from the start reports no connection |
 | Desktop probe | built and opened a window on 2026-12-05; **pointer input not verified** (#4) |
@@ -119,7 +119,8 @@ On `a1988d9`, with the commands in [WORKFLOW.md](WORKFLOW.md#full-verification-s
 | R1b | R1 corrections | PASS WITH FOLLOW-UPS | N1 Medium fixed |
 | R1c | R1b corrections | PASS WITH FOLLOW-UPS | F1 Medium fixed (distinct budget cause) |
 | R1d | R1c corrections | PASS WITH FOLLOW-UPS | Low only (G1–G3), corrected; reinspected in Stage 7 |
-| AR1 | Collision module (`a1988d9`) | _pending_ | |
+| AR1 | Collision module (`a1988d9`) | PASS WITH FOLLOW-UPS (Low only) | L1–L3 fixed, S1–S2 adopted ([resolution](../reviews/AR1-resolution.md)) |
+| AR1b | AR1 corrections | _pending_ | |
 | S7 | Repository organization, backlog, docs, R1d corrections | _pending_ | |
 
 Reports: [docs/reviews/](../reviews/).

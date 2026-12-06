@@ -1,14 +1,23 @@
 //! Physical obstruction of the body's Collision Profile against compiled solids.
 //!
-//! `compile` inserts every solid once, then asks two questions: what obstructs a
-//! body standing at a point, and what obstructs a body moving along a route. How
-//! the answer is found (today a linear scan; a spatial index is planned, audit A13)
-//! stays behind this interface.
+//! `compile` inserts every solid before its first query, then asks two questions:
+//! what obstructs a body standing at a point, and what obstructs a body moving
+//! along a route. How the answer is found (today a linear scan; a spatial index is
+//! planned, audit A13) stays behind this interface. An implementation may rely on
+//! all insertions preceding the first query.
 //!
 //! Reporting rule (current behavior, audit A15 L1): a route is checked segment by
 //! segment in order; within the first obstructed segment, the reported
 //! obstruction is the earliest inserted solid that obstructs it, not the first
 //! one the body touches.
+//!
+//! Insertion order is part of this interface. `compile` inserts authored
+//! boundaries, then generated walls, then surfaces, then stair treads, and that
+//! order decides which obstruction a player sees. Any replacement must preserve
+//! the reported obstruction, not only blocked versus clear. Earliest-contact
+//! reporting (issue #8) still needs insertion order to break ties among equally
+//! early contacts, which are the norm for `at` and for segments that start inside
+//! a solid.
 use super::{Block, Obstruction, Point};
 use crate::metrics::Dimensions;
 
@@ -44,16 +53,16 @@ impl Collision {
     }
 
     fn segment(&self, from: Point, to: Point) -> Option<Obstruction> {
-        self.solids
-            .iter()
-            .find_map(|&(source, block)| contact(block, from, to, self.dimensions).map(|_| source))
+        self.solids.iter().find_map(|&(source, block)| {
+            obstructs(block, from, to, self.dimensions).then_some(source)
+        })
     }
 }
 
 /// Intersect a moving foot point with the open box expanded by the body's
 /// square horizontal footprint and by its height above the foot point.
-/// Returns the fraction of the segment at which contact begins.
-fn contact(block: Block, from: Point, to: Point, dimensions: Dimensions) -> Option<f64> {
+/// Touching a face, at rest or while moving, does not obstruct.
+fn obstructs(block: Block, from: Point, to: Point, dimensions: Dimensions) -> bool {
     let half = f64::from(dimensions.body_width_mm) / 2.0;
     let height = f64::from(dimensions.body_height_mm);
     let low = [
@@ -68,7 +77,7 @@ fn contact(block: Block, from: Point, to: Point, dimensions: Dimensions) -> Opti
         let delta = to[axis] - from[axis];
         if delta == 0.0 {
             if from[axis] <= low[axis] || from[axis] >= high[axis] {
-                return None;
+                return false;
             }
         } else {
             let a = (low[axis] - from[axis]) / delta;
@@ -76,11 +85,11 @@ fn contact(block: Block, from: Point, to: Point, dimensions: Dimensions) -> Opti
             enter = enter.max(a.min(b));
             exit = exit.min(a.max(b));
             if enter >= exit {
-                return None;
+                return false;
             }
         }
     }
-    Some(enter)
+    true
 }
 
 #[cfg(test)]
@@ -167,12 +176,42 @@ mod tests {
     }
 
     #[test]
-    fn contact_reports_when_along_the_segment_it_begins() {
-        let near = slab([900.0, 0.0, -100.0], [1100.0, 3000.0, 100.0]);
-        let d = Dimensions::default();
-        // The expanded box starts at 900 - 250 = 650 mm of a 4000 mm segment.
-        let t = contact(near, [0.0; 3], [4000.0, 0.0, 0.0], d).unwrap();
-        assert!((t - 650.0 / 4000.0).abs() < 1e-12);
-        assert_eq!(contact(near, [0.0; 3], [0.0; 3], d), None);
+    fn motion_that_ends_or_starts_on_a_face_grazes() {
+        // Expanded post spans x 1000..1600; the foot moves along x.
+        let post = (
+            wall(1),
+            slab([1250.0, 0.0, -100.0], [1350.0, 3000.0, 100.0]),
+        );
+        assert_eq!(world(&[post]).sweep(&[[0.0; 3], [1000.0, 0.0, 0.0]]), None);
+        assert_eq!(
+            world(&[post]).sweep(&[[1600.0, 0.0, 0.0], [3000.0, 0.0, 0.0]]),
+            None
+        );
+        assert_eq!(
+            world(&[post]).sweep(&[[0.0; 3], [1001.0, 0.0, 0.0]]),
+            Some(wall(1))
+        );
+        // A rising step that stops exactly where a roof would enter the body.
+        let roof = (
+            wall(2),
+            slab([-1000.0, 2000.0, -1000.0], [1000.0, 2000.0, 1000.0]),
+        );
+        assert_eq!(world(&[roof]).sweep(&[[0.0; 3], [0.0, 200.0, 0.0]]), None);
+        assert_eq!(
+            world(&[roof]).sweep(&[[0.0; 3], [0.0, 201.0, 0.0]]),
+            Some(wall(2))
+        );
+    }
+
+    /// Two solids in the standing volume tie at the start; insertion order decides.
+    #[test]
+    fn insertion_order_breaks_ties_in_the_standing_volume() {
+        let a = (wall(1), slab([-100.0, 0.0, -100.0], [100.0, 1000.0, 100.0]));
+        let b = (
+            wall(2),
+            slab([-100.0, 500.0, -100.0], [100.0, 1500.0, 100.0]),
+        );
+        assert_eq!(world(&[a, b]).at([0.0; 3]), Some(wall(1)));
+        assert_eq!(world(&[b, a]).at([0.0; 3]), Some(wall(2)));
     }
 }
