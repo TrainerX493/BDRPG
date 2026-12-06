@@ -1,0 +1,81 @@
+{
+  "title": "Undo history cost unchanged (docs-only change)",
+  "machine": "Intel Core i7-1185G7, Linux, Rust 1.100.1 release build; base master 4ec1c29 in a detached worktree; head the uncommitted zstack/engineering-workflow working tree on 4ec1c29 (no Rust or Cargo file differs); sides run one after the other",
+  "metrics": [
+    {
+      "name": "Fill 50 transactions (32x32)",
+      "unit": "us",
+      "better": "lower",
+      "command": "cargo build --release --locked --offline --example history_cost; then 6 x ./target/release/examples/history_cost 32 per side, first run discarded",
+      "before": [
+        1665.0,
+        1643.0,
+        2114.0,
+        1692.0,
+        1652.0
+      ],
+      "after": [
+        1667.0,
+        1672.0,
+        1629.0,
+        1574.0,
+        1736.0
+      ],
+      "beforeMedian": 1665.0,
+      "afterMedian": 1667.0,
+      "changePercent": 0.1,
+      "verdict": "within noise",
+      "chart": "charts/fill-50-transactions-32x32.svg"
+    },
+    {
+      "name": "Evict 50 transactions (32x32)",
+      "unit": "us",
+      "better": "lower",
+      "command": "cargo build --release --locked --offline --example history_cost; then 6 x ./target/release/examples/history_cost 32 per side, first run discarded",
+      "before": [
+        1496.0,
+        1414.0,
+        2813.0,
+        1456.0,
+        1503.0
+      ],
+      "after": [
+        1485.0,
+        1509.0,
+        1456.0,
+        1492.0,
+        1484.0
+      ],
+      "beforeMedian": 1496.0,
+      "afterMedian": 1485.0,
+      "changePercent": -0.7,
+      "verdict": "within noise",
+      "chart": "charts/evict-50-transactions-32x32.svg"
+    },
+    {
+      "name": "RSS growth after eviction (32x32)",
+      "unit": "KiB",
+      "better": "lower",
+      "command": "cargo build --release --locked --offline --example history_cost; then 6 x ./target/release/examples/history_cost 32 per side, first run discarded",
+      "before": [
+        5828.0,
+        5824.0,
+        5808.0,
+        5808.0,
+        5808.0
+      ],
+      "after": [
+        5808.0,
+        5808.0,
+        5808.0,
+        5808.0,
+        5816.0
+      ],
+      "beforeMedian": 5808.0,
+      "afterMedian": 5808.0,
+      "changePercent": 0.0,
+      "verdict": "within noise",
+      "chart": "charts/rss-growth-after-eviction-32x32.svg"
+    }
+  ]
+}

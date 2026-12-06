@@ -1,0 +1,66 @@
+{
+  "title": "Undo history cost unchanged (docs-only change)",
+  "machine": "Intel Core i7-1185G7, Linux, Rust 1.100.1 release build; base master 4ec1c29 in a detached worktree; head the uncommitted zstack/engineering-workflow working tree on 4ec1c29 (no Rust or Cargo file differs); sides run one after the other",
+  "metrics": [
+    {
+      "name": "Fill 50 transactions (32x32)",
+      "unit": "us",
+      "better": "lower",
+      "command": "cargo build --release --locked --offline --example history_cost; then 6 x ./target/release/examples/history_cost 32 per side, first run discarded",
+      "before": [
+        1665,
+        1643,
+        2114,
+        1692,
+        1652
+      ],
+      "after": [
+        1667,
+        1672,
+        1629,
+        1574,
+        1736
+      ]
+    },
+    {
+      "name": "Evict 50 transactions (32x32)",
+      "unit": "us",
+      "better": "lower",
+      "command": "cargo build --release --locked --offline --example history_cost; then 6 x ./target/release/examples/history_cost 32 per side, first run discarded",
+      "before": [
+        1496,
+        1414,
+        2813,
+        1456,
+        1503
+      ],
+      "after": [
+        1485,
+        1509,
+        1456,
+        1492,
+        1484
+      ]
+    },
+    {
+      "name": "RSS growth after eviction (32x32)",
+      "unit": "KiB",
+      "better": "lower",
+      "command": "cargo build --release --locked --offline --example history_cost; then 6 x ./target/release/examples/history_cost 32 per side, first run discarded",
+      "before": [
+        5828,
+        5824,
+        5808,
+        5808,
+        5808
+      ],
+      "after": [
+        5808,
+        5808,
+        5808,
+        5808,
+        5816
+      ]
+    }
+  ]
+}

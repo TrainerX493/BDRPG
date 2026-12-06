@@ -1,0 +1,1 @@
+{"file": ".evidence/2026-12-06-zstack-workflow/raw/probe-before.png", "window": "bdrpg-desktop-probe", "size": "1280x720", "command": "spikes/desktop/target/debug/bdrpg-desktop-probe", "monitorScale": 1, "capture": "grim -T (window content only)"}
