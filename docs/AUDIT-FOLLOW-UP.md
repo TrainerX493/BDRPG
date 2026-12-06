@@ -1,0 +1,25 @@
+# Audit follow-up · 2026-12-04
+
+Baseline: GitHub master `76022fc2dc44377347bbbe592d61261828329c5f`. This register tracks native kernel and workshop work separately. The native file milestone covers the existing cardinal records. A proposed format for this subset does not settle the full world schema.
+
+| Finding | Status | Evidence and completion criterion |
+|---|---|---|
+| A01 · specifications | Resolved | Removed the native eight-direction trial and open compass decision, documented source precedence and required independent review. Reconciled the approved master f5d8d0d1 integer-vector, alignment and placement rules. Independent reinspection passed after correcting a legacy-only brush law, type name and historical diagram label. |
+| A02 · obstructed navigation | In progress | A native step on a 1 m-high walkway crosses the solid volume of a lower 3 m wall. Topology permits the step. Before first-person movement, test blocked and clear crossings separately from runtime-locked gates. |
+| A03 · physical stairs | Deferred | Existing stairs validate endpoints and differing levels only. Add route, landings, support and swept clearance with physical traversal. Keep portals and abstract transitions distinct. |
+| A04 · spatial contracts | In progress | Cardinal occupancy is unique per (x,z,level). Preserve this subset in a versioned format. Implement the configurable quarter-cell default (0.5 m) and independent surface/anchor ownership before adding co-located anchors. Test migration retaining existing IDs. |
+| A05 · dimensions | Deferred | Current wall half-thickness is 0.06 m. Centralize dimensions and test the approved 0.20 m total alongside doorway and traversal clearance. |
+| A06 · identity reuse | In progress | Project map IDs now stay retired across deletion and reload. Within each map, structural commands still take caller-supplied IDs and permit reuse after deletion. Persist allocation state through deletion, undo branches and reopen before cross-map, prefab or event references. |
+| A07 · movement correspondence | In progress | A specialist exercised native, passage Wasm and painted JS on the same three-cell open and blocked routes. Backtracking and the blocked step agreed. Add maintained correspondence fixtures before sharing Rust/Wasm movement logic. Sharper turns, height joins and intent selection still differ. |
+| A08 · opening overrides | Deferred | Native Open removes a boundary. Preserve absence as unassigned. Introduce an explicit opening record when implementing authored overrides, then test regeneration, undo and reopen. |
+| A09 · history cost | Deferred | Retain snapshots pending larger mixed-edit workloads. Three release-mode Linux processes per size filled square maps, then committed 50 successive start changes, undid all 50 and redid them. At 32² cells median totals were 1.468 ms / 3 µs / 1 µs and RSS grew 4,048 KiB. At 128² cells: 26.318 ms / 3 µs / 1 µs and 65,888 KiB. RSS is process memory, not exact allocation size. |
+| A10 · duplicate painted walls | Resolved | Both workshop readers reject identical or reversed duplicate edges and duplicate generated-wall references before changing the map or its undo/redo history. A single reversed wall is valid. Independent reinspection passed on the packaged handlers. |
+| A11 · native persistence | Resolved for cardinal v1 | Atomic replacement distinguishes failure before rename from directory-sync failure afterward. Both saved fixtures reopened and walked in fresh processes. Independent reinspection passed on FIFO and symlink rejection, a hand-authored v1 compatibility fixture, and normalization of accepted positional input. Concurrent saves are last-rename-wins. The path-based metadata check and rename can race with changes to the destination or relocation of its parent. Use a stable project directory; recovery of abandoned temporary files and conflict detection are separate work. |
+| A12 · legacy module | Deferred | Keep the passage model and Wasm entry points working. Extract private modules when sharing movement logic, retaining ABI names and packaged tests. |
+
+## Specialist evidence
+
+- **Bend 2.** The verdict invocation exited 127. All five deletion laws await checking. The Rust membership regression exercises 54 inputs. Concrete-ID correspondence and Bend ABI behavior remain unverified.
+- **Spatial.** Lower wall bounds in the reproduced crossing were [1.94, 0, 0] to [2.06, 3, 2] meters. A topological walk crossed it at y = 1 m. Include a clear bridge, unsupported stair, door lintel and independent co-located anchors in later spatial fixtures.
+- **Desktop.** The built probe exited 101 with Wayland NoCompositor before creating a window. A local compositor socket bind was denied. No graphical or pointer result was observed. In a desktop session click the probe button and verify its counter changes from 0 to 1.
+- **Movement.** A specialist ran an isolated native build and packaged workshop handlers/Wasm. On three cells A/B/C all implementations walked A→B→C→B when open and A→B→blocked→A with a wall. The workshop import also reproduced all four v2/v3 duplicate-wall cases.

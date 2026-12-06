@@ -1,0 +1,39 @@
+[
+  {
+    "name": "open corridor",
+    "cells": [[0,1,0], [1,1,0], [2,1,0]],
+    "moves": [
+      {"input":1, "aim":1, "arrive":1},
+      {"input":1, "aim":2, "arrive":2},
+      {"input":-1, "aim":1, "arrive":1}
+    ]
+  },
+  {
+    "name": "sealed edge and retreat",
+    "cells": [[0,1,0], [1,1,0], [2,1,0]],
+    "wallAfter": 1,
+    "moves": [
+      {"input":1, "aim":1, "arrive":1},
+      {"input":1, "aim":2, "arrive":1, "paintedNotice":"Wall."},
+      {"input":-1, "aim":0, "arrive":0}
+    ]
+  },
+  {
+    "name": "north turn at a square corner",
+    "cells": [[0,1,0], [1,1,0], [1,0,0]],
+    "moves": [
+      {"input":1, "aim":1, "arrive":1},
+      {"input":1, "aim":2, "arrive":2, "paintedNotice":"Passage blocked."}
+    ],
+    "paintedAfterLeftTurn": 2
+  },
+  {
+    "name": "one-level rise without a native stair",
+    "cells": [[0,1,0], [1,1,0], [2,1,1]],
+    "moves": [
+      {"input":1, "aim":1, "arrive":1},
+      {"input":1, "aim":2, "arrive":2, "nativeArrive":1},
+      {"input":-1, "aim":0, "arrive":1, "nativeArrive":0}
+    ]
+  }
+]

@@ -8,7 +8,7 @@ Open `gallery.html` with internet access. For offline copies, optionally run `py
 
 - Porymap-inspired map list / outliner toggle, paint palette, independent structure and traversal overlays; optional 2D/3D split.
 - Etrian Odyssey-style cardinal grid with floors and shared edge walls.
-- Wizardry-inspired angled straight segments on the cardinal background. Provisional 22.5° (16 headings), internal 32-index representation supports 11.25° if later confirmed. No general curved construction.
+- Wizardry-inspired angled straight segments on the cardinal background. Historical exact-angle illustration. Native directional corridors follow subgrid displacement vectors with nominal compass labels. No general curved construction.
 - Discrete elevation indices; independent surface IDs for overlapping paths; graph-controlled dungeon movement and designated free-movement regions.
 - Pokémon Gen V specialized circular/spiral traversal deferred, not free-form corridor curves. Camera volumes, independent free-look, no head bob, optional sphere cast and fading.
 - EO/Refrain/Galleria research: conditional links, forced movement, movable obstacles, breakable walls, capability gates, hidden surfaces, dynamic portals and runtime overlays are proposed/deferred extensions, not prototype acceptance requirements.

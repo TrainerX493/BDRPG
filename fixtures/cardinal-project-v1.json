@@ -1,0 +1,26 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 1,
+  "last_map_id": 10,
+  "maps": [{
+    "id": 9,
+    "name": "Two landings",
+    "cardinal_version": 1,
+    "records": {
+      "floors": [
+        [21, {"x": 0, "z": -1, "level": 0}],
+        [22, {"x": 1, "z": -1, "level": 0}],
+        [23, {"x": 1, "z": -1, "level": 4}]
+      ],
+      "boundaries": [
+        {"floor": 22, "side": "west", "boundary": {"id": 31, "kind": "door"}},
+        {"floor": 21, "side": "north", "boundary": {"id": 32, "kind": "wall"}}
+      ],
+      "transitions": [
+        {"id": 41, "from": 22, "to": 23, "kind": "stair"},
+        {"id": 42, "from": 23, "to": 21, "kind": "portal"}
+      ],
+      "start": 21
+    }
+  }]
+}

@@ -46,3 +46,42 @@ test('a wall at the current level takes precedence over a height gap in either o
     assert.equal(core.walk(1), 0);
   }
 });
+
+const routes = JSON.parse(await readFile(new URL('../verification/movement-routes.json', import.meta.url)));
+for (const route of routes) {
+  test('passage route: ' + route.name, async () => {
+    const {exports: core} = await WebAssembly.instantiate(wasm);
+    // Each label is one piece. Connect successive endpoints at the turn of the floor trace.
+    let x = 0, y = 0;
+    const headings = [[1, 0], [0, -1], [-1, 0], [0, 1]];
+    for (let i = 0; i < route.cells.length; i++) {
+      const start = Math.min(i, route.cells.length - 2);
+      const [ax, ay] = route.cells[start], [bx, by] = route.cells[start + 1];
+      const heading = 4 * headings.findIndex(([dx, dy]) => bx - ax === dx && by - ay === dy);
+      assert.ok(heading >= 0);
+      const entryWall = route.wallAfter === i - 1 ? 1 : 0;
+      assert.equal(core.add(x, y, heading, 1, route.cells[i][2], entryWall), 1);
+      x += core.vector(heading, 0);
+      y += core.vector(heading, 1);
+    }
+    for (const move of route.moves) {
+      const before = core.position(0);
+      assert.equal(Boolean(core.walk(move.input)), before !== move.arrive);
+      assert.equal(core.position(0), move.arrive);
+    }
+  });
+}
+
+test('packaged bend selection respects wrap, direct priority and ambiguous exits', async () => {
+  const {exports: core} = await WebAssembly.instantiate(wasm);
+  for (let h = 0; h < 16; h++) {
+    for (let other = 0; other < 16; other++) {
+      const distance = Math.min((h - other + 16) % 16, (other - h + 16) % 16);
+      assert.equal(core.painted_continuation(h, 1 << other), distance <= 2 ? other : -1);
+      assert.equal(core.painted_continuation(h, (1 << h) | (1 << other)), h);
+    }
+    const fork = (1 << ((h + 2) % 16)) | (1 << ((h + 14) % 16));
+    assert.equal(core.painted_continuation(h, fork), -1);
+    assert.equal(core.painted_continuation(h, 0), -1);
+  }
+});

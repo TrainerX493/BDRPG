@@ -30,7 +30,7 @@ On a host with Bend 2, record the release/build and backend, run the verdict, ch
 
 ## Candidate properties
 
-- Logical headings stay in range. Opposite applied twice is identity. A full cycle wraps to its starting heading. New brush steps stay within the selected four-direction set.
+- Logical headings stay in range. Opposite applied twice is identity. A full cycle wraps to its starting heading. The legacy workshop brush stays within its selected four-direction set. Native candidate laws cover integer lattice membership, permitted displacement multiples, reversal, reflection, cardinal rotation and exact residual offsets for loop closure. All of these native lattice laws await proof. See the full [law catalog](MASTER-DEVELOPMENT-DIRECTIVE.md#14-formal-verification).
 - Every graph edge references existing anchors and compatible surfaces. An ordinary move across a solid wall or between unconnected elevations has no legal edge.
 - Ordinary open boundaries yield reciprocal edges where expected. One-way special connections never imply a reverse edge.
 - Compilation is deterministic for equivalent authored data and stable references. A bounded traversal query terminates and finds the expected routes on fixtures.

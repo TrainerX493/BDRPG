@@ -1,4 +1,4 @@
-//! Run a headless playtest. Arguments after the fixture name are destination node IDs.
+//! Walk a fixture or a saved project. Arguments after the map selector are destination node IDs.
 #[path = "../fixtures/cardinal.rs"]
 mod cardinal;
 #[path = "../fixtures/door_and_shortcut.rs"]
@@ -8,16 +8,39 @@ use bdrpg::dungeon::NodeId;
 use std::process::ExitCode;
 
 fn run() -> Result<(), String> {
-    let mut args = std::env::args().skip(1);
-    let map = match args.next().as_deref() {
+    let mut args = std::env::args_os().skip(1);
+    let map = match args.next().as_deref().and_then(|arg| arg.to_str()) {
         Some("cardinal") => cardinal::map(),
         Some("archive") => door_and_shortcut::map(),
-        _ => return Err("Usage: cargo run --example walk -- <cardinal|archive> [node ...]".into()),
+        #[cfg(not(target_family = "wasm"))]
+        Some("create") => {
+            use bdrpg::project::Project;
+            let directory = std::path::PathBuf::from(args.next().ok_or("Expected a new directory path")?);
+            if args.next().is_some() {return Err("Expected one new directory path".into());}
+            let mut project = Project::default();
+            for (name, map) in [("Cardinal", cardinal::map()), ("Archive", door_and_shortcut::map())] {
+                project.add_map(name.into(),map).map_err(|e|e.to_string())?;
+            }
+            std::fs::create_dir(&directory).map_err(|e| format!("{}: {e}", directory.display()))?;
+            project.save(&directory).map_err(|e| e.to_string())?;
+            println!("Created {} with maps 1 (Cardinal) and 2 (Archive)", directory.display());
+            return Ok(());
+        }
+        #[cfg(not(target_family = "wasm"))]
+        Some("project") => {
+            use bdrpg::project::{MapId,Project};
+            let directory = std::path::PathBuf::from(args.next().ok_or("Expected a project directory")?);
+            let id = args.next().and_then(|arg| arg.to_str()?.parse().ok()).ok_or("Expected a numeric map ID")?;
+            let project = Project::open(&directory).map_err(|e|format!("{}: {e}",directory.display()))?;
+            project.maps().get(&MapId(id)).ok_or_else(||format!("Unknown map ID {id}"))?.dungeon.clone()
+        }
+        _ => return Err("Usage: walk create NEW_DIR | walk project DIR MAP_ID [node ...] | walk <cardinal|archive> [node ...]".into()),
     };
     let revision = map.compile();
     let mut player = revision.preview().ok_or("Map has no start")?;
     println!("Start at {}", player.current().0);
     for arg in args {
+        let arg = arg.to_str().ok_or("Expected a numeric node ID")?;
         let destination = NodeId(arg.parse().map_err(|_| format!("Invalid node ID: {arg}"))?);
         let from = player.current();
         let mut exits = revision

@@ -86,3 +86,75 @@ test('floor and room brushes keep new diagonal footprints on the sheet', async (
   assert.equal(get('notice').textContent, 'Painted map imported.');
   assert.equal(get('state').textContent, '1 floor squares · 0 walls');
 });
+
+for (const version of [2, 3]) {
+  test(`painted v${version} rejects duplicate edges without changing map or history`, async () => {
+    const {get, selectFile} = await workshop();
+    const wall = [[0, 0], [1024, 0]];
+    const reverse = [...wall].reverse();
+    const other = [[0, 0], [0, 1024]];
+    const load = (walls, generatedWalls) =>
+      selectFile(JSON.stringify({version, floors: [], walls, generatedWalls}));
+    await load([reverse]);
+    assert.equal(get('notice').textContent, 'Painted map imported.');
+    await load([reverse, other]);
+    get('undo').onclick(); // Both undo and redo are available at this point.
+    for (const duplicate of [wall, reverse]) {
+      await load([wall, duplicate]);
+      assert.equal(get('notice').textContent, 'Import failed. Duplicate painted wall.');
+      assert.equal(get('state').textContent, '0 floor squares · 1 walls');
+    }
+    const key = '0,0/1024,0';
+    await load([wall, other], [key, key]);
+    assert.equal(get('notice').textContent, 'Import failed. Invalid generated room wall.');
+    get('redo').onclick();
+    assert.equal(get('state').textContent, '0 floor squares · 2 walls');
+    get('undo').onclick();
+    get('undo').onclick();
+    assert.equal(get('state').textContent, '0 floor squares · 0 walls');
+  });
+}
+
+const routes = JSON.parse(await readFile(new URL('../verification/movement-routes.json', import.meta.url)));
+// Painted v3 has a single level. Run only traces it can represent without losing information.
+for (const route of routes.filter(r => r.cells.every(cell => cell[2] === 0))) {
+  test('painted route: ' + route.name, async () => {
+    const {get, selectFile} = await workshop();
+    const floors = route.cells.map(([x, y], i) =>
+      ({x: x * 1024 + 512, y: y * 1024 + 512, h: 0, note: 'Node ' + i}));
+    const walls = [];
+    if (route.wallAfter !== undefined) {
+      const a = floors[route.wallAfter], b = floors[route.wallAfter + 1];
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const dx = (b.x - a.x) / 2, dy = (b.y - a.y) / 2;
+      walls.push([[mx - dy, my + dx], [mx + dy, my - dx]]);
+    }
+    await selectFile(JSON.stringify({version: 3, floors, walls}));
+    get('play').onclick();
+    assert.equal(get('notice').textContent, 'Node 0');
+    for (const move of route.moves) {
+      get(move.input === 1 ? 'paintForward' : 'paintBack').onclick();
+      assert.equal(get('notice').textContent, move.paintedNotice ?? 'Node ' + move.arrive);
+    }
+    if (route.paintedAfterLeftTurn !== undefined) {
+      get('turnLeft').onclick();
+      get('paintForward').onclick();
+      assert.equal(get('notice').textContent, 'Node ' + route.paintedAfterLeftTurn);
+    }
+  });
+}
+
+test('painted forward follows a single shallow bend but waits at a fork', async () => {
+  for (const fork of [false, true]) {
+    const {get, selectFile} = await workshop();
+    const tile = (x, y, note) => ({x, y, note, h: 2, centered: true});
+    const floors = [tile(512, 1536, 'Start'), tile(1536, 1536, 'Bend'), tile(2560, 512, 'Upper')];
+    if (fork) floors.push(tile(2560, 2560, 'Lower'));
+    await selectFile(saved(floors));
+    get('play').onclick();
+    get('paintForward').onclick();
+    assert.equal(get('notice').textContent, 'Bend');
+    get('paintForward').onclick();
+    assert.equal(get('notice').textContent, fork ? 'Passage blocked.' : 'Upper');
+  }
+});

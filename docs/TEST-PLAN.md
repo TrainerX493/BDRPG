@@ -4,18 +4,18 @@ The first playable slice has Rust tests for passage joins and forward/backward t
 
 | Case | Check | Expected |
 |---|---|---|
-| T1 | Apply successive default rotations and wrap | G alternates two four-direction sets offset by 45°. Two presses restore the original set. Any denser heading option remains undecided. |
+| T1 | Apply successive default rotations and wrap | G alternates two four-direction sets offset by 45°. Two presses restore the original set. This check covers the legacy workshop brushes. Exercise native lattice directions separately. |
 | T2 | Compile open neighbors then insert a wall or door | Open neighbors connect. A wall blocks. A door follows its gate rule. |
-| T3 | Meet two open ends at a 45° change in direction. Try equal heights, the chosen step limit, and one elevation increment above it. | Equal heights auto-join level. At the limit, steps appear and allow travel both ways. Above the limit, the ends stay separate unless explicitly connected. |
+| T3 (legacy passage) | Meet two open ends at a 45° change in direction. Try equal heights, the chosen step limit, and one elevation increment above it. | Equal heights auto-join level. At the limit, steps appear and allow travel both ways. Above the limit, the ends stay separate unless explicitly connected. |
 | T4 | Walk underneath an upper surface and take the stair | Stacked surfaces stay distinct. Stair leads to the authored upper anchor. |
 | T5 | Draw then erase an element | Map overlay, geometry and graph reflect the same revision. |
 | T6 | Save, reload and compile fixture | IDs, heading and elevation survive. Derived behavior matches. Invalid references produce diagnostics. |
-| T7 | Press forward through the angled join, attempt a blocked route, then inspect the sign | Forward follows the passage without a turn input. With a wall ahead and a side exit open, position and facing stay fixed. No turn prompt appears. Text displays on interaction. Camera smoothing does not change the committed anchor. |
+| T7 (workshop movement reference) | Press forward through the angled join, attempt a blocked route, then inspect the sign | Forward follows the passage without a turn input. With a wall ahead and a side exit open, position and facing stay fixed. No turn prompt appears. Text displays on interaction. Camera smoothing does not change the committed anchor. |
 | T8 | Swap Map List and Outliner | Map switching stays separate from inspecting contents and behaves predictably on selection changes. |
 | T9 | Exercise obstruction modes when implemented | Eligible objects fade, sphere cast adjusts camera position, and visual behavior preserves collision. |
 | T10 | Run shared valid and invalid fixtures through Rust and Bend during the spike | Record parity, divergences and tool failures with scope. Treat this as empirical evidence. |
 
-Prototype exit target is T1–T7 on the original fixture. T8–T9 follow applicable UI slices. Record T10 independently as a feasibility outcome.
+Run legacy brush, auto-step and bend-follow cases against the workshop. For native P1 exercise T2, T5 and T6 on cardinal records. Before P3 movement, test an obstructed upper walkway, a clear bridge, supported and unsupported steps and a geometrically clear but runtime-locked passage. For P4 test exact vector multiples, reflection, reversal, quarter-turns, endpoint snapping and residual loop offsets, including cases requiring multiple alignment pieces. T8–T9 follow applicable UI slices. Record T10 independently as a feasibility outcome.
 
 ## 2026-12-02 session evidence
 
@@ -83,3 +83,11 @@ Reviewed the working tree based on 85ed879, including pending native storage cha
 The open stacked-floor clearance case and legacy turn semantics are recorded in ARCHITECTURE.md. Whole-map snapshots still scale with map size for each retained undo revision. Profile representative brush strokes before expanding the history implementation.
 
 Behavioral changes are in src/lib.rs, src/dungeon.rs, src/storage.rs and editor/{app.js,painter.js,build.py}. Regressions are in tests/{kernel.rs,storage.rs,workshop.mjs,workshop-ui.mjs}. Rustfmt also normalized existing Rust examples, fixtures and kernel modules.
+
+## Cardinal project v1 checkpoint · 2026-12-04
+
+The locked offline native suite passed 24 tests: 2 passage, 11 kernel, 7 project and 4 atomic storage. Rustfmt, strict all-target native Clippy, the native all-target build and the Wasm all-target check passed. The rebuilt workshop passed 4 packaged handler tests and 8 Wasm cases. Its handler tests use a simulated DOM.
+
+Separate native CLI processes created a new project and reopened each map. Observed routes were 10→20→30→40 in Cardinal and 1→2→4→5→1 in Archive. A direct step from 1 to 5 was rejected. The manifest digest was unchanged after exploration. The checked-in v1 sample also exercises a directed stair and return portal.
+
+The independent reviewer reproduced an indefinite FIFO open and identified a missing compatibility test based on fixed input. Corrections restrict opening to regular manifests and add a hand-authored v1 fixture. Reinspection passed, including a FIFO with no writer, a symlink, the fixed sample and normalization of positional input. The Bend verdict command exited 127 because the Bend 2 executable was unavailable. Zero formal proofs were checked.

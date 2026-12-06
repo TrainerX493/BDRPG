@@ -72,15 +72,19 @@ function createPainter(core, notice) {
         throw Error('Invalid centered tile.');
       seen.add(pointKey([f.x, f.y]));
     }
+    const keys = new Set();
     for (const wall of map.walls) {
       if (!Array.isArray(wall) || wall.length !== 2 || !wall.every(validPoint) ||
           ![...vectors, ...gridVectors].some(
               ([x, y]) => wall[0][0] + x === wall[1][0] && wall[0][1] + y === wall[1][1]))
         throw Error('Invalid painted wall.');
+      const key = edgeKey(...wall);
+      if (keys.has(key)) throw Error('Duplicate painted wall.');
+      keys.add(key);
     }
-    const keys = new Set(map.walls.map(([a, b]) => edgeKey(a, b)));
     if (map.generatedWalls !== undefined &&
         (!Array.isArray(map.generatedWalls) || map.generatedWalls.length > map.walls.length ||
+         new Set(map.generatedWalls).size !== map.generatedWalls.length ||
          map.generatedWalls.some(key => !keys.has(key))))
       throw Error('Invalid generated room wall.');
     cancel();
@@ -410,13 +414,12 @@ function createPainter(core, notice) {
     let next = wanted;
     if (!destination(wanted)) {
       // Follow a single shallow bend. A side exit at a square corner needs a deliberate turn.
-      const bends =
-          exits().filter(h => Math.min((h - wanted + 16) % 16, (wanted - h + 16) % 16) <= 2);
-      if (bends.length !== 1) {
+      const exitMask = exits().reduce((mask, h) => mask | (1 << h), 0);
+      next = core.painted_continuation(wanted, exitMask);
+      if (next < 0) {
         notice('Passage blocked.');
         return;
       }
-      next = bends[0];
     }
     player = destination(next);
     heading = (Math.round(next / 2) * 2 + (sign < 0 ? 8 : 0)) % 16;
