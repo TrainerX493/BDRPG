@@ -13,3 +13,5 @@ How each number was measured:
 - Fill 50 transactions (32x32): `cargo build --release --locked --offline --example history_cost; then 6 x ./target/release/examples/history_cost 32 per side, first run discarded`
 - Evict 50 transactions (32x32): `cargo build --release --locked --offline --example history_cost; then 6 x ./target/release/examples/history_cost 32 per side, first run discarded`
 - RSS growth after eviction (32x32): `cargo build --release --locked --offline --example history_cost; then 6 x ./target/release/examples/history_cost 32 per side, first run discarded`
+
+Republish test 2026-12-06: this line exists only in the second publish.
