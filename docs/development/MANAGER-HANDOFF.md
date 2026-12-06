@@ -127,10 +127,11 @@ On the handoff head, with the commands in [WORKFLOW.md](WORKFLOW.md#full-verific
 | AR1b | AR1 corrections (`a5fe3ae`) | [PASS WITH FOLLOW-UPS](../reviews/AR1b-reinspection.md) | All five AR1 findings resolved; byte-identical to `4578f0c` on 9,300 maps. N1 (Low, probes not durable) fixed by committing them to [evidence](../reviews/evidence/2026-12-06-AR1-probes/); S-a and S-b wording fixed. First run was interrupted by a usage limit. |
 | S7 | Repository organization, backlog, docs, R1d corrections | [PASS WITH FOLLOW-UPS](../reviews/S7-repository-organization.md) | M1–M3 fixed (history benchmark, integration branch, ADR 0001); L1–L10 fixed; S1 kept, S2 adopted ([resolution](../reviews/S7-resolution.md)). First run was interrupted by a usage limit. |
 | S7b | S7 corrections (`4a9a550`) | [PASS WITH FOLLOW-UPS](../reviews/S7b-reinspection.md) | M1–M3 and nine Lows resolved; L8 partly (two tracker spots). New Lows N1–N3 and suggestions N4–N7 corrected afterwards ([resolution](../reviews/S7-resolution.md#s7b-follow-ups)); those Low-only corrections are not yet independently reinspected. |
+| Z1–Z1e | Z-Stack and engineering-skill integration (PR #23) | [PASS WITH FOLLOW-UPS](../reviews/Z1-zstack-integration.md), then four reinspections ([Z1b](../reviews/Z1b-reinspection.md), [Z1c](../reviews/Z1c-reinspection.md), [Z1d](../reviews/Z1d-reinspection.md), [Z1e](../reviews/Z1e-reinspection.md)), each PASS WITH FOLLOW-UPS | Z1's two Medium findings (capture cleanup, audit vocabulary coverage) fixed; no later finding above Low; all corrected ([resolution](../reviews/Z1-resolution.md)) except S4 (commit email on the public forks), which is the owner's call. Z1e's wording-only follow-ups are not yet independently reinspected. |
 
 Reports: [docs/reviews/](../reviews/).
 
-**Handoff status: final.** Every review has run, and none has an open Critical, High or Medium finding. The handoff head is tagged `checkpoint/handoff-2026-12-06`. The S7b Low-only corrections should be reinspected alongside the next review, as R1d's were in S7.
+**Handoff status: final.** Every review has run, and none has an open Critical, High or Medium finding. The handoff head is tagged `checkpoint/handoff-2026-12-06`. The S7b Low-only corrections and Z1e's wording follow-ups should be reinspected alongside the next review, as R1d's were in S7.
 
 ## 10. Technical debt and blockers
 
