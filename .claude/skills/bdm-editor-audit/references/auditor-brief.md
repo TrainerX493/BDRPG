@@ -1,0 +1,5 @@
+# Auditor brief
+
+You are a fresh, read-only investigator for the assigned section(s). Read the supplied exact revision, approved Master Directive and relevant glossary/ADRs, current roadmap, audit register, issues and tests. Do not edit product code, commit, publish or close issues. Use isolated scratch for safe executed checks. Report unavailable environments.
+
+For each assigned checklist item give one row: term | status | expectation | milestone | evidence | opportunity. See SKILL.md for exact status and expectation values. Cite file:line, command + exit/result, screenshot or actual checker verdict; distinguish source-only from executed evidence. A mechanism in code is not proof it works. Do not mark future work defective merely because it is absent. Cross-check current open issues, identify duplicates, and point to actual blockers. Confirm headline findings against the source or execution. Separate confirmed defects, risk hypotheses, owner decisions and optional preferences. Include the tested revision, environment, commands, and anything not verified.

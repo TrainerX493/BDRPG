@@ -1,20 +1,20 @@
 # Development workflow
 
-This is the permanent path from a requirement to integrated work. The engineering skills from [mattpocock/skills](https://github.com/mattpocock/skills) support each step. They do not replace the project's own rules. Where they conflict, follow the [Master Development Directive](../MASTER-DEVELOPMENT-DIRECTIVE.md), then [AGENTS.md](../../AGENTS.md), then this page.
+This is the permanent path from a requirement to integrated work. The engineering skills (our forks of [mattpocock/skills](https://github.com/mattpocock/skills) and [Z-Stack](https://github.com/duolahypercho/z-stack), see [Skills](#skills)) support each step. They do not replace the project's own rules. Where they conflict, follow the [Master Development Directive](../MASTER-DEVELOPMENT-DIRECTIVE.md), then [AGENTS.md](../../AGENTS.md), then this page.
 
 ## Pipeline
 
 | Step | What happens | Skill support | Output |
 |---|---|---|---|
-| 1. Requirement | The owner states or approves a requirement. It is traced to a Master Directive section, roadmap milestone (P0–P9), audit row or test-plan case. Settled decisions in [ADRs](../adr/) are not reopened without the owner. | `grilling`, `domain-modeling` | An approved requirement. Glossary or ADR updates if a term or decision is sharpened. |
-| 2. Specification | Larger work gets a spec that states behavior, scope, out-of-scope items and acceptance criteria in [glossary](../../GLOSSARY.md) terms. | `/to-spec` | A GitHub issue holding the spec. |
-| 3. Tickets | The spec, plan or audit rows are broken into vertical slices with blocking edges. **The owner approves the breakdown before issues are created in bulk.** | `/to-tickets` | GitHub issues in a milestone, with native "blocked by" edges. |
-| 4. Triage | Each issue gets a category (`bug`/`enhancement`) and one state label: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human` or `wontfix`. Owner decisions are `ready-for-human`. | `/triage` | Labeled issues. See [triage labels](../agents/triage-labels.md). |
-| 5. Implementation | One agent or person takes one unblocked issue (no open blockers) and branches from the integration branch (see [Checkpoints](#checkpoints)). Changes go through commands and transactions. Browser Workshop compatibility fixtures and persisted IDs are preserved. The lead owns spatial contracts, persistence and integration. | `/implement`, `tdd`, `diagnosing-bugs`, `codebase-design` | Commits on a branch. |
-| 6. Testing | The implementer runs the full suite (below) and records what was executed and observed. A test that passes is shown to fail under a mutation of the behavior it protects. | `tdd` | Commands and results in the commit, PR or review report. |
-| 7. Independent review | **Mandatory.** See [Independent review](#independent-review). | `/code-review` may supplement it, but doesn't satisfy it | A report in `docs/reviews/`. |
-| 8. Integration | After review passes, merge through a pull request. Close the issue with a comment that links the review report and the verifying commit. Issues with unresolved Critical or High findings stay open. | `pr` | A merged PR, closed issues and a recoverable checkpoint. |
-| 9. Documentation | Update whatever the change touched: [roadmap](../ROADMAP.md), [audit register](../AUDIT-FOLLOW-UP.md), [test plan](../TEST-PLAN.md), [architecture](../ARCHITECTURE.md), [data model](../DATA-MODEL.md), glossary, ADRs or [decision register](../DESIGN-DECISIONS.md). Status is reported as it was observed, never in advance. | `domain-modeling` | Docs in the same PR as the change. |
+| 1. Requirements and domain | The owner states or approves a requirement. It is traced to a Master Directive section, roadmap milestone (P0–P9), audit row or test-plan case. Terms are sharpened in the [glossary](../../GLOSSARY.md). Settled decisions in [ADRs](../adr/) are not reopened without the owner. | `grilling`, `domain-modeling` | An approved requirement, with glossary or ADR updates where a term or decision was sharpened. |
+| 2. Interactive demo | Only when a significant layout or interaction choice is still open: a demo draws every option side by side, and **the owner picks**. Work that depends on the choice waits; unrelated tickets continue. | `z-stack:ui-demo` (from `/to-spec`, `/to-tickets` or `prototype`) | The pick and demo link, recorded in the spec, ticket or ADR. |
+| 3. Spec, tickets and triage | Larger work gets a spec with behavior, scope, out-of-scope items, acceptance criteria and the evidence that will prove it. It is broken into vertical slices with blocking edges; **the owner approves the breakdown before issues are created in bulk.** Each issue gets `bug`/`enhancement` and one [state label](../agents/triage-labels.md); owner decisions are `ready-for-human`. | `/to-spec`, `/to-tickets`, `/triage` | GitHub issues in a milestone with native "blocked by" edges and evidence in their acceptance criteria. |
+| 4. Implementation and testing | One agent or person takes one unblocked issue and branches from the integration branch (see [Checkpoints](#checkpoints)). Changes go through commands and transactions; Browser Workshop compatibility fixtures and persisted IDs are preserved. The implementer runs the [full suite](#full-verification-suite) and shows each new test failing under a mutation of the behavior it protects. | `/implement`, `tdd`, `diagnosing-bugs`, `codebase-design` | Commits on a branch, with commands and results. |
+| 5. Evidence | Before and after evidence of the kind the ticket names: real app captures for visible changes, traces, fixture round trips, measurements or checker verdicts otherwise ([evidence policy](../agents/z-stack.md)). | `z-stack:evidence` | An evidence folder with exact SHAs and capture conditions. |
+| 6. Independent review | **Mandatory.** A fresh reviewer runs the checks and examines the evidence. See [Independent review](#independent-review). | `code-review` supplements it but doesn't satisfy it | A report in `docs/reviews/`. |
+| 7. Corrections and reinspection | Findings are fixed (Critical and High block; Medium is fixed or deferred in writing). Evidence the fixes affect is recaptured, and a new reviewer reinspects. | `z-stack:evidence` | A resolution file and a reinspection report. |
+| 8. Pull request | The PR body keeps Summary, Evidence and Merge Danger, with real evidence pinned to its evidence commit, the test plan, issue references and review links. It opens (or leaves draft) only when its evidence and reviews are in. | `pr`, `z-stack:pr-evidence` | A reviewable PR. |
+| 9. Integration and documentation | Merge after review passes. Close each issue with a comment linking the review report and the verifying commit; issues with unresolved Critical or High findings stay open. Update what the change touched: [roadmap](../ROADMAP.md), [audit register](../AUDIT-FOLLOW-UP.md), [test plan](../TEST-PLAN.md), [architecture](../ARCHITECTURE.md), [data model](../DATA-MODEL.md), glossary, ADRs or [decision register](../DESIGN-DECISIONS.md). Status is reported as observed, never in advance. | `domain-modeling` | A merged PR, closed issues, updated docs and a recoverable checkpoint. |
 
 Architecture work follows `/improve-codebase-architecture`. Significant refactors are presented to the owner before implementation. Each one must preserve behavior, gets its own independent review and gets its own checkpoint.
 
@@ -23,7 +23,7 @@ Architecture work follows `/improve-codebase-architecture`. Significant refactor
 Every coherent implementation task requires it ([AGENTS.md](../../AGENTS.md)). The rules:
 
 - **The reviewer did not implement the change.** Give them [the reviewer prompt](../INDEPENDENT-REVIEWER-PROMPT.md), the change (commit range or PR), the acceptance criteria and the reproducible checks. Agents use a fresh context in a separate worktree.
-- **Evidence is executed, not read.** The reviewer runs the checks and their own probes, and inspects screenshots or the running application for visual work. Anything they couldn't run is listed as unavailable evidence.
+- **Evidence is executed, not read.** The reviewer runs the checks and their own probes, and inspects the captures or the running application for visual work. Screenshots show appearance; behavior needs tests or traces. Anything they couldn't run is listed as unavailable evidence.
 - **Each finding has a severity, evidence, a remedy and a verdict.** The report ends with PASS, PASS WITH FOLLOW-UPS, CHANGES REQUIRED or REVIEW INCOMPLETE. REVIEW INCOMPLETE blocks closing the ticket until the missing evidence is obtained or the owner accepts the gap.
 - **Critical and High findings block integration.** Medium findings are fixed, or deferred with a written justification and an issue or audit row. Low findings and suggestions are recorded.
 - **Corrections are reinspected.** After fixes, a new reviewer (not a follow-up message to the old one) checks the corrections against the findings. Rounds are named R1, R1b, … (implementation) or AR1, AR1b, … (architecture refactors).
@@ -62,6 +62,31 @@ Desktop probe changes also build `spikes/desktop` and need a visual check on a m
 
 ## Skills
 
-The skills are installed globally from `mattpocock/skills@f72828b1963140a33111a18bb3c4c64ebac305bc` (2026-12-05) through skills.sh. Repo configuration lives in [docs/agents/](../agents/) and the "Agent skills" block of `AGENTS.md`. Each is linked into `~/.claude/skills` so Claude Code can see it. Don't edit the upstream skill definitions to customize this repository; put project rules here or in `docs/agents/`.
+### Sources
 
-Some skills only start when a person types them as a slash command: `/setup-matt-pocock-skills`, `/to-spec`, `/to-tickets`, `/triage`, `/wayfinder`, `/implement`, `/implement-spec`, `/improve-codebase-architecture`, `/handoff`, `/retro`, `/grill-me`, `/grill-with-docs`, `/ask-matt`, `/teach`, `/to-questionnaire` and `/wait-what`. Agents may use the others (`grilling`, `domain-modeling`, `codebase-design`, `tdd`, `diagnosing-bugs`, `code-review`, `pr`, `prototype`, `research`, `wizard`, `writing-for-agents`) on their own.
+| Collection | Maintained at | Installed with | Installed revision (2026-12-06) |
+|---|---|---|---|
+| Engineering skills | Fork [TrainerX493/skills](https://github.com/TrainerX493/skills) of [mattpocock/skills](https://github.com/mattpocock/skills), clone at `~/Projects/skills` | skills.sh: canonical copies in `~/.agents/skills`, linked into `~/.claude/skills` | `2d2563a` (upstream `3e16bfa` plus the Z-Stack hooks) |
+| Z-Stack | Fork [TrainerX493/z-stack](https://github.com/TrainerX493/z-stack) of [duolahypercho/z-stack](https://github.com/duolahypercho/z-stack), clone at `~/Projects/z-stack` | Claude Code plugin `z-stack@z-stack` from the fork's marketplace | `396d6f4`, version `0.6.6-fork.1` (upstream `943dc27` plus the fork changes) |
+| `bdm-editor-audit` | This repository, [.claude/skills/bdm-editor-audit/](../../.claude/skills/bdm-editor-audit/) | Discovered by Claude Code in this repository only | Versioned with BDRPG |
+
+Each fork's `FORK.md` lists its changes and update steps. Both forks are public, so they hold only project-neutral changes; BDRPG-specific rules live in [docs/agents/](../agents/). The fork hooks act only in repositories with `docs/agents/z-stack.md`, so other projects are unaffected. Each clone's `upstream` remote is fetch-only. Never push to the original authors' repositories.
+
+**Updating.** Merge upstream into the fork's `main`, push, then reinstall:
+
+```sh
+# Engineering skills: reinstall the same 27 skills from the fork
+npx skills add TrainerX493/skills -g -a claude-code -a codex -y --skill <name> ...   # or: npx skills update -g
+# Z-Stack
+claude plugin marketplace update z-stack && claude plugin update z-stack@z-stack
+```
+
+Name both `claude-code` and `codex`: with a single agent the installer copies into `~/.claude/skills` and leaves `~/.agents/skills` stale. The full skill list and the reasons are in each `FORK.md`. Record the new revisions in the table above.
+
+### How skills start
+
+- **Automatically (model-invoked):** `grilling`, `domain-modeling`, `codebase-design`, `tdd`, `diagnosing-bugs`, `code-review`, `pr`, `prototype`, `research`, `wizard`, `writing-for-agents`, `z-stack:evidence`, `z-stack:pr-evidence`, `z-stack:ui-demo`, and focused runs of `bdm-editor-audit`.
+- **Only when a person types them:** `/setup-matt-pocock-skills`, `/to-spec`, `/to-tickets`, `/triage`, `/wayfinder`, `/implement`, `/implement-spec`, `/improve-codebase-architecture`, `/handoff`, `/retro`, `/grill-me`, `/grill-with-docs`, `/ask-matt`, `/teach`, `/to-questionnaire` and `/wait-what`.
+- **Owner approval:** the pick in a `z-stack:ui-demo`, a full `bdm-editor-audit`, ticket breakdowns before bulk creation, publishing evidence outside this repository, and any external provider for `z-stack:bird`. `z-stack:game-audit` and `z-stack:bird` aren't used for BDRPG unless asked.
+
+Don't edit installed copies. Change a skill in its fork (or, for project rules, in [docs/agents/](../agents/)), push, and reinstall.

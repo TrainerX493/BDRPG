@@ -30,14 +30,17 @@ From the [roadmap](../ROADMAP.md):
 
 ## 3. Engineering skills and configuration
 
-- [mattpocock/skills](https://github.com/mattpocock/skills) at `f72828b1963140a33111a18bb3c4c64ebac305bc` (2026-12-05), installed globally through skills.sh into `~/.agents/skills`, with symlinks in `~/.claude/skills` (the last five were linked on 2026-12-06). The upstream definitions are unmodified.
+- **Engineering skills** come from the fork [TrainerX493/skills](https://github.com/TrainerX493/skills) of mattpocock/skills, installed through skills.sh into `~/.agents/skills` with links in `~/.claude/skills`. Upstream base `3e16bfa`; the fork adds opt-in Z-Stack hooks to `pr`, `to-spec`, `to-tickets`, `implement`, `implement-spec`, `code-review` and `prototype`. The hooks are dormant in repositories without `docs/agents/z-stack.md`.
+- **Z-Stack** comes from the fork [TrainerX493/z-stack](https://github.com/TrainerX493/z-stack) of duolahypercho/z-stack, installed as the Claude Code plugin `z-stack@z-stack`, version `0.6.6-fork.1`. The fork adds generic native-app guidance to `ui-demo`, `evidence` and `pr-evidence`, commit-pinned evidence URLs, and no external provider (the ElevenLabs MCP entry was removed). `game-audit` and `bird` are unchanged.
+- **`bdm-editor-audit`** lives in this repository at [.claude/skills/bdm-editor-audit/](../../.claude/skills/bdm-editor-audit/). It audits BDRPG as an editor and spatial runtime and grades requirements NOW, LATER or EXCLUDED; it never treats missing game systems as defects.
+- Revisions, update steps and which skills start automatically, by slash command or after owner approval are in the [workflow](WORKFLOW.md#skills). Each fork's `FORK.md` lists its changes.
 - `/setup-matt-pocock-skills` was run with these settings:
   - Issue tracker: GitHub Issues on `TrainerX493/BDRPG`.
   - Triage labels: the canonical five.
   - Domain docs: single-context, with root `GLOSSARY.md` and `docs/adr/`.
   - The existing `AGENTS.md` stays canonical.
-- Repo configuration lives in [docs/agents/](../agents/) (issue tracker, triage labels, domain) and the "Agent skills" block of [AGENTS.md](../../AGENTS.md). The BDRPG-specific rules are in each file's last section.
-- Several skills start only when a person types them, including `/to-spec`, `/to-tickets`, `/triage`, `/implement`, `/improve-codebase-architecture` and `/handoff`. See the [workflow](WORKFLOW.md#skills) for the full list.
+- Repo configuration lives in [docs/agents/](../agents/) (issue tracker, triage labels, domain, [Z-Stack evidence](../agents/z-stack.md)) and the "Agent skills" block of [AGENTS.md](../../AGENTS.md).
+- **Evidence.** Native screenshots come from `tools/capture-native.sh` (Hyprland and grim) until the in-app capture command exists. Evidence is published to the `z-stack-evidence` branch and linked by commit SHA, so older reports keep their exact images. See [z-stack.md](../agents/z-stack.md) for what each kind of change must show.
 
 ## 4. Issue tracker and triage workflow
 

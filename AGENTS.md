@@ -20,6 +20,10 @@ Issues and specs live in GitHub Issues for TrainerX493/BDRPG, via the `gh` CLI. 
 
 The five canonical labels are used verbatim: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
 
+### Evidence (Z-Stack)
+
+Unresolved UI choices, before/after evidence, PR evidence and editor audits follow the [Z-Stack evidence policy](docs/agents/z-stack.md). It supplements the mandatory independent review and never replaces it.
+
 ### Domain docs
 
 Single-context: root `GLOSSARY.md` plus `docs/adr/`. See `docs/agents/domain.md`.
