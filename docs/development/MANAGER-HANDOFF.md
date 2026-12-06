@@ -41,6 +41,7 @@ From the [roadmap](../ROADMAP.md):
   - The existing `AGENTS.md` stays canonical.
 - Repo configuration lives in [docs/agents/](../agents/) (issue tracker, triage labels, domain, [Z-Stack evidence](../agents/z-stack.md)) and the "Agent skills" block of [AGENTS.md](../../AGENTS.md).
 - **Evidence.** Native screenshots come from `tools/capture-native.sh` (Hyprland and grim) until the in-app capture command exists. Evidence is published to the `z-stack-evidence` branch and linked by commit SHA, so older reports keep their exact images. See [z-stack.md](../agents/z-stack.md) for what each kind of change must show.
+- **Adoption PR:** #23 brought this in. Follow-ups: #21 (in-app capture command with fixture, camera, seed and scale flags), #22 (recordings and traces, blocked by #21), #20 (scratch cleanup).
 
 ## 4. Issue tracker and triage workflow
 

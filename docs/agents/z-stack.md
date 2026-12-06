@@ -60,6 +60,12 @@ Keep bulky captures in `.evidence/` (ignored by git) until reviewed. Durable evi
 - Publish only to `TrainerX493/BDRPG`'s `z-stack-evidence` branch, after looking at every file to be published (images, HTML, JSON and Markdown). Never publish to a skills repository.
 - Pin the section: pass the `Evidence commit` that `publish.py` prints to `section.py --evidence-ref`. Review reports cite that pinned commit, so they keep pointing at exactly what was inspected after later publishes. Never rewrite or force-push the evidence branch; if a push is rejected, fetch and rerun.
 - While the repository is private, images load only for signed-in collaborators. Check after each edit that the images render on the PR. When they don't, the section's "Browse pinned evidence files" link is the fallback.
+- Agents and scripts can't load these links: `github.com/.../raw/...` answers 404 without a browser session, even with an API token. Fetch the exact bytes through the API instead:
+
+  ```sh
+  gh api -H "Accept: application/vnd.github.raw" \
+    "repos/TrainerX493/BDRPG/contents/<key>/<path>?ref=<evidence commit>" > file
+  ```
 - A reviewable PR opens with real evidence, or states what couldn't be captured and why. It never carries a placeholder promising evidence later. Required acceptance checks stay open while evidence is missing.
 - When the repository becomes public, everything on the evidence branch becomes public too. Check it before the visibility changes.
 
