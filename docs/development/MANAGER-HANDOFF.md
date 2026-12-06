@@ -120,10 +120,12 @@ On the handoff head, with the commands in [WORKFLOW.md](WORKFLOW.md#full-verific
 | R1c | R1b corrections | PASS WITH FOLLOW-UPS | F1 Medium fixed (distinct budget cause) |
 | R1d | R1c corrections | PASS WITH FOLLOW-UPS | Low only (G1–G3), corrected; reinspected in Stage 7 |
 | AR1 | Collision module (`a1988d9`) | PASS WITH FOLLOW-UPS (Low only) | L1–L3 fixed, S1–S2 adopted ([resolution](../reviews/AR1-resolution.md)) |
-| AR1b | AR1 corrections | _pending_ | |
-| S7 | Repository organization, backlog, docs, R1d corrections | _pending_ | |
+| AR1b | AR1 corrections (`a5fe3ae`) | _not yet reviewed_ | First run interrupted by an API usage limit on 2026-12-06. Rerun from the [brief](../reviews/briefs/AR1b-reinspection.md). |
+| S7 | Repository organization, backlog, docs, R1d corrections | _not yet reviewed_ | First run interrupted by an API usage limit on 2026-12-06. Rerun from the [brief](../reviews/briefs/S7-repository-organization.md). |
 
 Reports: [docs/reviews/](../reviews/).
+
+**Handoff status: not yet final.** AR1b and S7 must run and their Critical and High findings must be resolved before the handoff is complete and `checkpoint/handoff-2026-12-06` is tagged. Until then the recoverable checkpoint is the head of `stabilize/p1-checkpoint-recovery`.
 
 ## 10. Technical debt and blockers
 
