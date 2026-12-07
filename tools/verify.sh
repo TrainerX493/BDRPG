@@ -22,7 +22,7 @@ step() {
 
 pinned_rustc() {
     local pin version
-    pin=$(sed -n 's/^channel = "\([0-9]*\.[0-9]*\.[0-9]*\)"$/\1/p' rust-toolchain.toml)
+    pin=$(sed -n 's/^channel = "\([0-9]\+\.[0-9]\+\.[0-9]\+\)"$/\1/p' rust-toolchain.toml)
     [[ -n $pin ]] || { echo 'rust-toolchain.toml must pin an exact channel = "X.Y.Z"' >&2; return 1; }
     version=$(rustc --version) || return
     echo "$version"
