@@ -1,4 +1,5 @@
 //! Atomic replacement for native project files.
+use crate::project::UnreadableManifest;
 use std::ffi::OsStr;
 use std::fmt;
 use std::fs::{self, File, OpenOptions};
@@ -15,6 +16,8 @@ pub enum SaveError {
     BeforeReplace(io::Error),
     /// The new file is visible. Persistence of the directory entry is uncertain.
     AfterReplace(io::Error),
+    /// Nothing was replaced.
+    Unreadable(UnreadableManifest),
 }
 
 impl fmt::Display for SaveError {
@@ -22,6 +25,7 @@ impl fmt::Display for SaveError {
         match self {
             Self::BeforeReplace(err) => write!(f, "could not save project: {err}"),
             Self::AfterReplace(err) => write!(f, "project replaced, directory sync failed: {err}"),
+            Self::Unreadable(err) => write!(f, "could not save project over {err}"),
         }
     }
 }
@@ -30,6 +34,7 @@ impl std::error::Error for SaveError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::BeforeReplace(err) | Self::AfterReplace(err) => Some(err),
+            Self::Unreadable(err) => Some(err),
         }
     }
 }
@@ -87,12 +92,16 @@ pub fn save_atomic(
     publish(path, encode, None)
 }
 
-/// Publish a complete migration backup only if its name is still unused.
+/// Publish a complete file only if its name is still unused.
 pub(crate) fn create_snapshot(
     path: &Path,
     encode: impl FnOnce(&mut dyn Write) -> io::Result<()>,
-) -> Result<(), SaveError> {
-    publish(path, encode, Some(|from, to| fs::hard_link(from, to)))
+) -> io::Result<()> {
+    match publish(path, encode, Some(|from, to| fs::hard_link(from, to))) {
+        Ok(()) => Ok(()),
+        Err(SaveError::BeforeReplace(err) | SaveError::AfterReplace(err)) => Err(err),
+        Err(SaveError::Unreadable(err)) => Err(io::Error::new(io::ErrorKind::InvalidData, err)),
+    }
 }
 
 /// On Linux, filesystems without hard links, such as FAT, get the staged file

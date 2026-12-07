@@ -6,9 +6,10 @@ use serde::de::IgnoredAny;
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
 use std::collections::{btree_map::Entry, BTreeMap};
+use std::fmt;
 use std::fs::{self, File, OpenOptions};
-use std::io::{self, BufReader, BufWriter, Read, Seek, Write};
-use std::path::Path;
+use std::io::{self, BufReader, BufWriter, Read, Write};
+use std::path::{Path, PathBuf};
 
 const MANIFEST: &str = "project.json";
 const FORMAT: &str = "bendy-dungeon-project";
@@ -81,8 +82,67 @@ fn open_manifest(path: &Path) -> io::Result<File> {
     Ok(file)
 }
 
-/// Inspect the destination on save so Save As also protects an existing older project.
-fn backup_before_migration(directory: &Path) -> io::Result<()> {
+/// Why this build refuses to save over an existing manifest whose bytes it can read.
+#[derive(Debug)]
+pub enum ManifestProblem {
+    /// The file ends before its JSON value does.
+    Truncated,
+    /// Bad syntax, or JSON that does not have the shape of a manifest.
+    InvalidJson(serde_json::Error),
+    UnsupportedFormat(String),
+    UnsupportedProjectVersion(u32),
+    UnsupportedCardinalVersion(u32),
+}
+
+impl fmt::Display for ManifestProblem {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Truncated => f.write_str("the file is truncated"),
+            Self::InvalidJson(err) => write!(f, "invalid JSON: {err}"),
+            Self::UnsupportedFormat(format) => write!(f, "unsupported format {format:?}"),
+            Self::UnsupportedProjectVersion(version) => write!(
+                f,
+                "project version {version} is not supported by this build, which reads version {PROJECT_VERSION}"
+            ),
+            Self::UnsupportedCardinalVersion(version) => {
+                write!(f, "cardinal map version {version} is not supported by this build")
+            }
+        }
+    }
+}
+
+/// A manifest that a save refused to replace. [`Project::save_preserving_unreadable`]
+/// keeps its bytes in a sidecar and then saves.
+#[derive(Debug)]
+pub struct UnreadableManifest {
+    pub path: PathBuf,
+    pub problem: ManifestProblem,
+}
+
+impl fmt::Display for UnreadableManifest {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}: {}", self.path.display(), self.problem)
+    }
+}
+
+impl std::error::Error for UnreadableManifest {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match &self.problem {
+            ManifestProblem::InvalidJson(err) => Some(err),
+            _ => None,
+        }
+    }
+}
+
+enum Destination {
+    Absent,
+    Current,
+    V1(Vec<u8>),
+    Unreadable(Vec<u8>, ManifestProblem),
+}
+
+/// Inspect the destination on save so Save As also protects an existing project.
+fn inspect_destination(path: &Path) -> io::Result<Destination> {
     // Mirror the field order of Manifest and CardinalMap so named and positional
     // manifests are both understood. Fields not needed here are skipped unparsed.
     #[derive(Deserialize)]
@@ -105,37 +165,57 @@ fn backup_before_migration(directory: &Path) -> io::Result<()> {
         #[serde(default)]
         metadata: Option<IgnoredAny>,
     }
-    let mut source = match open_manifest(&directory.join(MANIFEST)) {
-        Ok(file) => file,
-        Err(err) if err.kind() == io::ErrorKind::NotFound => return Ok(()),
+    // A later named manifest may change every other field.
+    #[derive(Deserialize)]
+    struct Header {
+        format: String,
+        project_version: u32,
+    }
+    let mut bytes = Vec::new();
+    match open_manifest(path) {
+        Ok(mut file) => file.read_to_end(&mut bytes)?,
+        Err(err) if err.kind() == io::ErrorKind::NotFound => return Ok(Destination::Absent),
         Err(err) => return Err(err),
     };
-    let versions: Versions = serde_json::from_reader(BufReader::new(&source))?;
-    if versions.format != FORMAT
-        || versions.project_version != PROJECT_VERSION
-        || versions
-            .maps
-            .iter()
-            .any(|m| !matches!(m.cardinal_version, 1 | CARDINAL_VERSION))
-    {
-        return Err(invalid(
-            "cannot overwrite a project with an unsupported version",
-        ));
-    }
-    if versions
-        .maps
+    let (format, project_version, maps) = match serde_json::from_slice::<Versions>(&bytes) {
+        Ok(v) => (v.format, v.project_version, v.maps),
+        Err(err) if err.is_eof() => {
+            return Ok(Destination::Unreadable(bytes, ManifestProblem::Truncated))
+        }
+        Err(err) => match serde_json::from_slice::<Header>(&bytes) {
+            Ok(h) if h.format != FORMAT || h.project_version != PROJECT_VERSION => {
+                (h.format, h.project_version, Vec::new())
+            }
+            _ => {
+                return Ok(Destination::Unreadable(
+                    bytes,
+                    ManifestProblem::InvalidJson(err),
+                ))
+            }
+        },
+    };
+    let problem = if format != FORMAT {
+        ManifestProblem::UnsupportedFormat(format)
+    } else if project_version != PROJECT_VERSION {
+        ManifestProblem::UnsupportedProjectVersion(project_version)
+    } else if let Some(map) = maps
         .iter()
-        .all(|m| m.cardinal_version == CARDINAL_VERSION)
+        .find(|m| !matches!(m.cardinal_version, 1 | CARDINAL_VERSION))
     {
-        return Ok(());
-    }
-    source.rewind()?;
-    let mut original = Vec::new();
-    source.read_to_end(&mut original)?;
+        ManifestProblem::UnsupportedCardinalVersion(map.cardinal_version)
+    } else if maps.iter().all(|m| m.cardinal_version == CARDINAL_VERSION) {
+        return Ok(Destination::Current);
+    } else {
+        return Ok(Destination::V1(bytes));
+    };
+    Ok(Destination::Unreadable(bytes, problem))
+}
+
+fn backup_before_migration(directory: &Path, original: &[u8]) -> io::Result<()> {
     let backup = directory.join("project.pre-v2.json");
-    match create_snapshot(&backup, |out| out.write_all(&original)) {
+    match create_snapshot(&backup, |out| out.write_all(original)) {
         Ok(()) => Ok(()),
-        Err(SaveError::BeforeReplace(err)) if err.kind() == io::ErrorKind::AlreadyExists => {
+        Err(err) if err.kind() == io::ErrorKind::AlreadyExists => {
             let mut previous = Vec::new();
             open_manifest(&backup)?.read_to_end(&mut previous)?;
             if previous != original {
@@ -148,8 +228,22 @@ fn backup_before_migration(directory: &Path) -> io::Result<()> {
             File::open(directory)?.sync_all()?;
             Ok(())
         }
-        Err(SaveError::BeforeReplace(err) | SaveError::AfterReplace(err)) => Err(err),
+        result => result,
     }
+}
+
+/// Claim the first free `project.unreadable-N.json`. The create-only publish
+/// fails on an existing name, so concurrent recoveries never share a sidecar.
+fn preserve_unreadable(directory: &Path, original: &[u8]) -> io::Result<PathBuf> {
+    for n in 1u64.. {
+        let sidecar = directory.join(format!("project.unreadable-{n}.json"));
+        match create_snapshot(&sidecar, |out| out.write_all(original)) {
+            Ok(()) => return Ok(sidecar),
+            Err(err) if err.kind() == io::ErrorKind::AlreadyExists => {}
+            Err(err) => return Err(err),
+        }
+    }
+    unreachable!("sidecar numbers exhausted")
 }
 
 impl Project {
@@ -248,9 +342,38 @@ impl Project {
     }
 
     /// Atomically replace the manifest inside an existing project directory.
+    /// A manifest this build cannot read is left in place and reported as
+    /// [`SaveError::Unreadable`].
     pub fn save(&self, directory: &Path) -> Result<(), SaveError> {
-        backup_before_migration(directory).map_err(SaveError::BeforeReplace)?;
-        save_atomic(&directory.join(MANIFEST), |out| {
+        self.save_to(directory, false).map(drop)
+    }
+
+    /// Save, first publishing an unreadable manifest's bytes unchanged to the first
+    /// free `project.unreadable-N.json` and returning that path. If the sidecar
+    /// cannot be published and synced, nothing is replaced.
+    pub fn save_preserving_unreadable(
+        &self,
+        directory: &Path,
+    ) -> Result<Option<PathBuf>, SaveError> {
+        self.save_to(directory, true)
+    }
+
+    fn save_to(&self, directory: &Path, preserve: bool) -> Result<Option<PathBuf>, SaveError> {
+        let path = directory.join(MANIFEST);
+        let sidecar = match inspect_destination(&path).map_err(SaveError::BeforeReplace)? {
+            Destination::Absent | Destination::Current => None,
+            Destination::V1(original) => {
+                backup_before_migration(directory, &original).map_err(SaveError::BeforeReplace)?;
+                None
+            }
+            Destination::Unreadable(original, _) if preserve => {
+                Some(preserve_unreadable(directory, &original).map_err(SaveError::BeforeReplace)?)
+            }
+            Destination::Unreadable(_, problem) => {
+                return Err(SaveError::Unreadable(UnreadableManifest { path, problem }))
+            }
+        };
+        save_atomic(&path, |out| {
             let file = Manifest {
                 format: FORMAT.into(),
                 project_version: PROJECT_VERSION,
@@ -272,6 +395,7 @@ impl Project {
             serde_json::to_writer_pretty(&mut writer, &file)?;
             writer.write_all(b"\n")?;
             writer.flush()
-        })
+        })?;
+        Ok(sidecar)
     }
 }

@@ -10,7 +10,7 @@ use bdrpg::dungeon::{
     TransitionKind,
 };
 use bdrpg::layout::{Anchor, AnchorId, LayoutEdit, Surface, SurfaceId, SurfaceRef};
-use bdrpg::project::{MapId, Project};
+use bdrpg::project::{ManifestProblem, MapId, Project};
 use bdrpg::spatial::{Cell, Elevation, Side};
 use bdrpg::storage::SaveError;
 use common::TestDir;
@@ -640,6 +640,121 @@ fn migration_backup_path_that_is_a_directory_or_symlink_aborts_the_save() {
             assert_eq!(fs::read(&target).unwrap(), legacy);
         }
     }
+}
+
+/// A truncated manifest, invalid JSON and a newer project version.
+fn unreadable_manifests() -> [Vec<u8>; 3] {
+    let dir = TestDir::new();
+    sample().save(&dir.0).unwrap();
+    let valid = fs::read(dir.0.join("project.json")).unwrap();
+    let newer = br#"{"format": "bendy-dungeon-project", "project_version": 2, "regions": []}"#;
+    [
+        valid[..valid.len() / 2].to_vec(),
+        br#"{"format": "bendy-dungeon-project", "project_version": 1,,}"#.to_vec(),
+        newer.to_vec(),
+    ]
+}
+
+/// Saves over `bytes` and returns the refusal and its message after checking that
+/// nothing on disk changed.
+fn refusal(bytes: &[u8]) -> (ManifestProblem, String) {
+    let dir = TestDir::new();
+    let manifest = dir.0.join("project.json");
+    fs::write(&manifest, bytes).unwrap();
+    let err = match sample().save(&dir.0) {
+        Err(SaveError::Unreadable(err)) => err,
+        other => panic!("save was not refused as unreadable: {other:?}"),
+    };
+    assert_eq!(err.path, manifest);
+    let message = err.to_string();
+    assert!(
+        message.starts_with(&manifest.display().to_string()),
+        "{message}"
+    );
+    assert_eq!(fs::read(&manifest).unwrap(), bytes);
+    assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
+    (err.problem, message)
+}
+
+#[test]
+fn save_over_an_unreadable_manifest_names_the_file_and_the_problem() {
+    let [truncated, invalid, newer] = unreadable_manifests();
+    let (problem, message) = refusal(&truncated);
+    assert!(matches!(problem, ManifestProblem::Truncated), "{message}");
+    assert!(message.ends_with(": the file is truncated"), "{message}");
+    let (problem, message) = refusal(&invalid);
+    assert!(
+        matches!(problem, ManifestProblem::InvalidJson(_)),
+        "{message}"
+    );
+    assert!(
+        message.ends_with(": invalid JSON: key must be a string at line 1 column 58"),
+        "{message}"
+    );
+    let (problem, message) = refusal(&newer);
+    assert!(
+        matches!(problem, ManifestProblem::UnsupportedProjectVersion(2)),
+        "{message}"
+    );
+    assert!(
+        message.contains(": project version 2 is not supported"),
+        "{message}"
+    );
+}
+
+#[test]
+fn recovery_keeps_the_exact_bytes_then_saves_a_project_that_reopens() {
+    for bytes in unreadable_manifests() {
+        let dir = TestDir::new();
+        fs::write(dir.0.join("project.json"), &bytes).unwrap();
+        let project = sample();
+        let sidecar = project.save_preserving_unreadable(&dir.0).unwrap();
+        assert_eq!(sidecar, Some(dir.0.join("project.unreadable-1.json")));
+        assert_eq!(fs::read(sidecar.unwrap()).unwrap(), bytes);
+        let reopened = Project::open(&dir.0).unwrap();
+        assert_eq!(reopened.maps().len(), 2);
+        assert_eq!(
+            reopened.maps()[&MapId(2)].dungeon,
+            project.maps()[&MapId(2)].dungeon
+        );
+        assert_eq!(project.save_preserving_unreadable(&dir.0).unwrap(), None);
+        assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 2);
+    }
+}
+
+#[test]
+fn a_second_recovery_never_overwrites_the_first_sidecar() {
+    let [first, second, _] = unreadable_manifests();
+    let dir = TestDir::new();
+    let manifest = dir.0.join("project.json");
+    fs::write(&manifest, &first).unwrap();
+    sample().save_preserving_unreadable(&dir.0).unwrap();
+    fs::write(&manifest, &second).unwrap();
+    let sidecar = sample().save_preserving_unreadable(&dir.0).unwrap();
+    assert_eq!(sidecar, Some(dir.0.join("project.unreadable-2.json")));
+    assert_eq!(
+        fs::read(dir.0.join("project.unreadable-1.json")).unwrap(),
+        first
+    );
+    assert_eq!(fs::read(sidecar.unwrap()).unwrap(), second);
+}
+
+#[test]
+fn a_sidecar_that_cannot_be_written_leaves_the_manifest_untouched() {
+    let [truncated, ..] = unreadable_manifests();
+    let dir = TestDir::new();
+    let manifest = dir.0.join("project.json");
+    let occupied = dir.0.join("project.unreadable-1.json");
+    fs::write(&manifest, &truncated).unwrap();
+    fs::create_dir(&occupied).unwrap();
+    let result = sample().save_preserving_unreadable(&dir.0);
+    let Err(SaveError::BeforeReplace(err)) = result else {
+        panic!("recovery did not stop before replacement: {result:?}");
+    };
+    assert_eq!(err.kind(), ErrorKind::InvalidInput, "{err}");
+    assert_eq!(fs::read(&manifest).unwrap(), truncated);
+    assert!(occupied.is_dir());
+    assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 2);
 }
 
 fn collect_keys(value: &Value, keys: &mut Vec<String>) {
