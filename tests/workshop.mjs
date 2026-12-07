@@ -53,6 +53,8 @@ for (const route of routes) {
     const {exports: core} = await WebAssembly.instantiate(wasm);
     // Each label is one piece ending at its cell. It starts where the piece of the previous
     // cell, or of the junction named in branchFrom, ends, so turns sit at the cell they turn at.
+    // wallAfter names a list neighbor natively but a parent piece here, so they never mix.
+    assert.ok(route.wallAfter === undefined || route.branchFrom === undefined);
     const parent = i => route.branchFrom?.[i] ?? i - 1;
     const heading = (a, b) => {
       const [ax, ay] = route.cells[a], [bx, by] = route.cells[b];
