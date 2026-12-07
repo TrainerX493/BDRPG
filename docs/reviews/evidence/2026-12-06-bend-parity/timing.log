@@ -1,0 +1,22 @@
+# Wall time of 5 consecutive runs each: checking only, an empty input, and the 216 queries.
+$ bend verification/deletion_parity.bend --check-only
+0.175 s
+0.183 s
+0.193 s
+0.200 s
+0.161 s
+
+$ bend verification/deletion_parity.bend target/bend-parity/empty.txt
+0.202 s
+0.227 s
+0.217 s
+0.234 s
+0.201 s
+
+$ bend verification/deletion_parity.bend target/bend-parity/queries.txt
+0.230 s
+0.222 s
+0.239 s
+0.258 s
+0.225 s
+

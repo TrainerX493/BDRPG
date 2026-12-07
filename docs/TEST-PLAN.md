@@ -13,7 +13,7 @@ The first playable slice has Rust tests for passage joins and forward/backward t
 | T7 (workshop movement reference) | Press forward through the angled join, attempt a blocked route, then inspect the sign | Forward follows the passage without a turn input. With a wall ahead and a side exit open, position and facing stay fixed. No turn prompt appears. Text displays on interaction. Camera smoothing does not change the committed anchor. |
 | T8 | Swap Map List and Outliner | Map switching stays separate from inspecting contents and behaves predictably on selection changes. |
 | T9 | Exercise obstruction modes when implemented | Eligible objects fade, sphere cast adjusts camera position, and visual behavior preserves collision. |
-| T10 | Run shared valid and invalid fixtures through Rust and Bend during the spike | Record parity, divergences and tool failures with scope. Treat this as empirical evidence. |
+| T10 | Run shared valid and invalid fixtures through Rust and Bend during the spike (`cargo run --example bend_parity` for deletion) | Record parity, divergences and tool failures with scope. Treat this as empirical evidence. |
 
 Run legacy brush, auto-step and bend-follow cases against the workshop. For native P1 exercise T2, T5 and T6 on cardinal records. Before P3 movement, test an obstructed upper walkway, a clear bridge, supported and unsupported steps and a geometrically clear but runtime-locked passage. For P4 test exact vector multiples, reflection, reversal, quarter-turns, endpoint snapping and residual loop offsets, including cases requiring multiple alignment pieces. T8–T9 follow applicable UI slices. Record T10 independently as a feasibility outcome.
 
@@ -106,6 +106,8 @@ Branch `stabilize/p1-checkpoint-recovery` from `origin/checkpoint/audit-traversa
 | Bend | No `bend` executable. Zero proofs checked. |
 | Independent review R1, reinspection R1b | R1 CHANGES REQUIRED (5 Medium); R1b PASS WITH FOLLOW-UPS (N1 Medium, fixed); R1c PASS WITH FOLLOW-UPS (N1 confirmed, F1 Medium fixed); R1d PASS WITH FOLLOW-UPS (Low only, corrected). See the [R1 summary](reviews/R1.md). |
 
-## Bend 2 verdict · 2026-12-06
+## Bend 2 verdict and Rust parity · 2026-12-06
 
 Bend 2.0.40 (`624dd9f`) with Lean 4.34.0 ran `bend verification/PROOF.bend --verdict` on the development host: ALL PROOFS CHECK, exit 0, for all five deletion laws. Eight negative controls each failed as expected. Independent review RB reproduced the verdict from a clean kernel build. Commands, trust findings and scope are in [FORMAL-VERIFICATION](FORMAL-VERIFICATION.md#checker-verdict); logs are in [evidence](reviews/evidence/2026-12-06-bend2-verdict/).
+
+T10 feasibility result (#3): `cargo run --example bend_parity` ran the 54 shared deletion cases through real erase commands and, as a `bend` subprocess, through the model. All 216 membership queries agreed in 20 runs with identical output, at a median of 264 ms per Bend run. Thirteen controls each produced the failure they target, including planted disagreements in the model and in the ID mapping and an empty fixture. Scope: three node IDs, one Portal transition and one erase; this is empirical evidence, not a proof about Rust. Encoding, ID mapping, Gate statements and the owner's Gate step 5 decision (deep laws first, #26) are in [FORMAL-VERIFICATION](FORMAL-VERIFICATION.md#rustbend-parity); logs are in [evidence](reviews/evidence/2026-12-06-bend-parity/).
