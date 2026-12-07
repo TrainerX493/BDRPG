@@ -112,3 +112,43 @@ law link_effect:
   for b: Nat
   {link_of(erase(g, x), a, b)
     == Bool.and(Bool.not(same(a, x)), Bool.and(Bool.not(same(b, x)), link_of(g, a, b))) : Bool}
+
+# What the helpers mean. These pin each definition the laws above mention.
+
+# same is equality on Nat.
+law same_refl:
+  for a: Nat
+  {same(a, a) == True{} : Bool}
+
+law same_eq:
+  for a: Nat
+  for b: Nat
+  for e: {same(a, b) == True{} : Bool}
+  {a == b : Nat}
+
+# A one-node graph holds exactly its node.
+law node_of_one:
+  for a: Nat
+  for y: Nat
+  for ls: List<&2, Link>
+  {node_of(Graph{[a], ls}, y) == same(a, y) : Bool}
+
+# A one-link graph holds exactly its link, in its direction.
+law link_of_one:
+  for ns: List<&2, Nat>
+  for a: Nat
+  for b: Nat
+  for c: Nat
+  for d: Nat
+  {link_of(Graph{ns, [Link{a, b}]}, c, d) == Bool.and(same(a, c), same(b, d)) : Bool}
+
+# A link is well formed only when both its src and its dst are nodes.
+law wellformed_one_src:
+  for +a: Nat
+  for +b: Nat
+  {wellformed(Graph{[a], [Link{a, b}]}) == same(a, b) : Bool}
+
+law wellformed_one_dst:
+  for +a: Nat
+  for +b: Nat
+  {wellformed(Graph{[b], [Link{a, b}]}) == same(a, b) : Bool}

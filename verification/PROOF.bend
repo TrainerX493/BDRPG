@@ -1,9 +1,10 @@
 import Base
 import ./LAWS.bend as L
 
-# Proofs of the laws in LAWS.bend; see docs/FORMAL-VERIFICATION.md. Each law
-# follows by induction on the graph's node or link list. The Bool lemmas below
-# do the propositional steps; none of them mentions a graph.
+# Proofs of the laws in LAWS.bend; see docs/FORMAL-VERIFICATION.md. Each
+# deletion law follows by induction on the graph's node or link list. The laws
+# on what the helpers mean follow by induction on IDs or from a Bool identity.
+# The Bool lemmas below do the propositional steps; none of them mentions a graph.
 
 # Bool algebra
 # ------------
@@ -120,25 +121,14 @@ def clash(e: {False{} == True{} : Bool}) -> Empty:
   %e : clash.motive(_)
   Unit{}
 
-# same is equality on Nat: reflexive, and True only for equal IDs.
-law same_refl:
-  for a: Nat
-  {L.same(a, a) == True{} : Bool}
-
-def same_refl(a):
+def L.same_refl(a):
   match a:
     case 0n:
       {==}
     case 1n+p:
-      same_refl(p)
+      L.same_refl(p)
 
-law same_eq:
-  for a: Nat
-  for b: Nat
-  for e: {L.same(a, b) == True{} : Bool}
-  {a == b : Nat}
-
-def same_eq(a, b, e):
+def L.same_eq(a, b, e):
   match a b:
     case 0n 0n:
       {==}
@@ -147,7 +137,23 @@ def same_eq(a, b, e):
     case 1n+p 0n:
       Empty.absurd({1n+p == 0n : Nat}, clash(e))
     case 1n+p 1n+q:
-      Equal.cong(Nat, Nat, n => 1n+n, p, q, same_eq(p, q, e))
+      Equal.cong(Nat, Nat, n => 1n+n, p, q, L.same_eq(p, q, e))
+
+law same_sym:
+  for a: Nat
+  for b: Nat
+  {L.same(a, b) == L.same(b, a) : Bool}
+
+def same_sym(a, b):
+  match a b:
+    case 0n 0n:
+      {==}
+    case 0n 1n+q:
+      {==}
+    case 1n+p 0n:
+      {==}
+    case 1n+p 1n+q:
+      same_sym(p, q)
 
 # When h is y, h's equality with x is y's.
 law swap:
@@ -353,39 +359,55 @@ def L.link_effect(g, x, a, b):
     case L.Graph{ns, ls}:
       links(ls, x, a, b)
 
-# Helper sanity: membership sees what a graph holds, and a link to a missing
-# node is ill formed, so neither helper can be constant.
-# -------------------------------------------------------------------------
+# What the helpers mean
+# ---------------------
 
-law node_seen:
-  for +y: Nat
-  for ns: List<&2, Nat>
-  for ls: List<&2, L.Link>
-  {L.node_of(L.Graph{y <> ns, ls}, y) == True{} : Bool}
+law or_false:
+  for a: Bool
+  {Bool.or(a, False{}) == a : Bool}
 
-def node_seen(y, ns, ls):
-  %Equal.sym(Bool, L.same(y, y), True{}, same_refl(y)) : {Bool.or(_, L.has_node(ns, y)) == True{} : Bool}
-  {==}
+def or_false(a):
+  match a:
+    case False{}:
+      {==}
+    case True{}:
+      {==}
 
-law link_seen:
-  for +a: Nat
-  for +b: Nat
-  for ns: List<&2, Nat>
-  for ls: List<&2, L.Link>
-  {L.link_of(L.Graph{ns, L.Link{a, b} <> ls}, a, b) == True{} : Bool}
+law one_src:
+  for a: Bool
+  {Bool.and(Bool.or(a, False{}), True{}) == a : Bool}
 
-def link_seen(a, b, ns, ls):
-  %Equal.sym(Bool, L.same(a, a), True{}, same_refl(a))
-    : {Bool.or(Bool.and(_, L.same(b, b)), L.has_link(ls, a, b)) == True{} : Bool}
-  %Equal.sym(Bool, L.same(b, b), True{}, same_refl(b))
-    : {Bool.or(Bool.and(True{}, _), L.has_link(ls, a, b)) == True{} : Bool}
-  {==}
+def one_src(a):
+  match a:
+    case False{}:
+      {==}
+    case True{}:
+      {==}
 
-law dangling_link:
-  for a: Nat
-  for b: Nat
-  for ls: List<&2, L.Link>
-  {L.wellformed(L.Graph{Nil{}, L.Link{a, b} <> ls}) == False{} : Bool}
+law one_dst:
+  for a: Bool
+  {Bool.and(Bool.and(Bool.or(a, False{}), True{}), True{}) == a : Bool}
 
-def dangling_link(a, b, ls):
-  {==}
+def one_dst(a):
+  match a:
+    case False{}:
+      {==}
+    case True{}:
+      {==}
+
+def L.node_of_one(a, y, ls):
+  or_false(L.same(a, y))
+
+def L.link_of_one(ns, a, b, c, d):
+  or_false(Bool.and(L.same(a, c), L.same(b, d)))
+
+def L.wellformed_one_src(a, b):
+  %Equal.sym(Bool, L.same(a, a), True{}, L.same_refl(a))
+    : {Bool.and(Bool.and(Bool.or(_, False{}), Bool.or(L.same(a, b), False{})), True{}) == L.same(a, b) : Bool}
+  one_src(L.same(a, b))
+
+def L.wellformed_one_dst(a, b):
+  %Equal.sym(Bool, L.same(b, b), True{}, L.same_refl(b))
+    : {Bool.and(Bool.and(Bool.or(L.same(b, a), False{}), Bool.or(_, False{})), True{}) == L.same(a, b) : Bool}
+  %same_sym(a, b) : {Bool.and(Bool.and(Bool.or(_, False{}), True{}), True{}) == L.same(a, b) : Bool}
+  one_dst(L.same(a, b))

@@ -95,7 +95,8 @@ pub fn coverage(cases: &[Case]) -> [usize; 3] {
 
 impl Case {
     /// Builds the graph with real Paint and AddTransition commands and applies
-    /// a real Erase. Floors sit apart, so transitions are the map's only links.
+    /// a real Erase. Floors sit apart, so transitions are the map's only links,
+    /// before and after erasing, in both the authored map and its compiled revision.
     /// Erasing an absent node fails with MissingNode and leaves the map as it was.
     pub fn erase_in_kernel(&self) -> Result<Graph, String> {
         let paint = self
@@ -116,21 +117,20 @@ impl Case {
         let map = Dungeon::default()
             .edited(&edits)
             .map_err(|e| format!("building {self:?}: {e:?}"))?;
-        if graph_of(&map) != self.graph.sorted() {
-            return Err(format!(
-                "{self:?}: the built map holds {:?}",
-                graph_of(&map)
-            ));
+        let built = graph_of(&map).map_err(|e| format!("{self:?} before erasing: {e}"))?;
+        if built != self.graph.sorted() {
+            return Err(format!("{self:?}: the built map holds {built:?}"));
         }
-        match map.edited(&[Edit::Erase(NodeId(self.erase))]) {
-            Ok(after) => Ok(graph_of(&after)),
+        let after = match map.edited(&[Edit::Erase(NodeId(self.erase))]) {
+            Ok(after) => after,
             Err(EditError::MissingNode(NodeId(id)))
                 if id == self.erase && !self.graph.nodes.contains(&id) =>
             {
-                Ok(graph_of(&map))
+                map
             }
-            Err(e) => Err(format!("erasing in {self:?}: {e:?}")),
-        }
+            Err(e) => return Err(format!("erasing in {self:?}: {e:?}")),
+        };
+        graph_of(&after).map_err(|e| format!("{self:?} after erasing: {e}"))
     }
 }
 
@@ -144,8 +144,10 @@ impl Graph {
     }
 }
 
-fn graph_of(map: &Dungeon) -> Graph {
-    Graph {
+/// The authored floors and transitions, after checking the compiled revision
+/// holds the same floors and exactly those links.
+fn graph_of(map: &Dungeon) -> Result<Graph, String> {
+    let authored = Graph {
         nodes: map.floors().keys().map(|n| n.0).collect(),
         links: map
             .transitions()
@@ -153,5 +155,20 @@ fn graph_of(map: &Dungeon) -> Graph {
             .map(|t| (t.from.0, t.to.0))
             .collect(),
     }
-    .sorted()
+    .sorted();
+    let revision = map.compile();
+    let compiled = Graph {
+        nodes: revision.floors().keys().map(|n| n.0).collect(),
+        links: revision
+            .links()
+            .values()
+            .map(|l| (l.from.0, l.to.0))
+            .collect(),
+    }
+    .sorted();
+    if compiled == authored {
+        Ok(authored)
+    } else {
+        Err(format!("authored {authored:?} but compiled {compiled:?}"))
+    }
 }
