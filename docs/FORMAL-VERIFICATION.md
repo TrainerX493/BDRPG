@@ -22,7 +22,7 @@ export PATH="$ELAN_HOME/bin:$HOME/.cache/bdrpg/bend/bin:$PATH"
 bend verification/PROOF.bend --verdict     # ALL PROOFS CHECK, exit 0
 ```
 
-Only the elan installer script is pinned; it fetches the latest elan release, while the Lean toolchain the verdict depends on is pinned to v4.34.0. The first verdict took 26 s, almost all of it building the kernel. `BEND_NO_TELEMETRY=1` stops the daily version check against bend-lang.com.
+Of the elan downloads, only the installer script is pinned; it fetches the latest elan release, while the Lean toolchain the verdict depends on is pinned to v4.34.0. The first verdict took 26 s, almost all of it building the kernel. `BEND_NO_TELEMETRY=1` stops the daily version check against bend-lang.com.
 
 | Law | Statement | Verdict |
 |---|---|---|
@@ -44,7 +44,7 @@ Bend has no separate trust report. `--verdict` prints ALL PROOFS CHECK only when
 - The kernel translation holds 13 definitions: the model, the five laws, and Base's `Bool` and `Nat`. Each has a body. Its law types match the statements above.
 - The verdict trusts the front end's translation, which has no proof, the kernel source (including its `.bendtt` parser, whose `partial def`s no Lean theorem covers), Lean 4.34.0 and the C compiler behind `leanc`. The `bend` front end is the published release binary, checked only by its asset digest, not rebuilt from the commit. The kernel source contains no `sorry`, `axiom` or `admit`, and Lean accepted every proof in it while building. This verdict does not audit what the kernel's theorems state.
 
-[PROOF.bend](../verification/PROOF.bend) models membership of a node or directed link after deleting a distinguished ID. `Deleted` denotes equality with the selected ID. `Kept(n)` retains the identity of another node. Mapping concrete IDs to this partition is a separate correspondence obligation (#3).
+[PROOF.bend](../verification/PROOF.bend) models membership of a node or directed link after deleting a distinguished ID. `Deleted` denotes equality with the selected ID. `Kept{n}` retains the identity of another node. Mapping concrete IDs to this partition is a separate correspondence obligation (#3).
 
 The Rust test `deletion_matches_membership_model_for_three_ids_and_both_link_states` checks 54 input combinations, including self-links and absent links, using real erase commands. This is bounded test evidence. The [portable passage cases](../verification/passage-cases.json) independently exercise the Rust/Wasm ABI on ordinary, stepped, blocked, malformed and ambiguous input.
 

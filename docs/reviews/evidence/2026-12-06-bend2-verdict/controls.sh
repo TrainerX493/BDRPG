@@ -1,5 +1,5 @@
 #!/bin/bash
-# Negative controls for verification/PROOF.bend. Every mutant must print SOME PROOFS FAIL and exit 1.
+# Negative controls for verification/PROOF.bend. Every mutant must exit non-zero and print the failure it targets.
 # Usage: controls.sh <PROOF.bend> <PROOF.bendtt> <bendtt kernel> <scratch dir>
 # bend and lean on PATH; line numbers refer to PROOF.bend. Exits 1 unless every control fails where it should.
 set -u
@@ -31,7 +31,7 @@ mutate L2_kept_node_dropped  --verdict '14s/was_present/False{}/'      'Location
 mutate L3_outgoing_kept      --verdict '19s/False\{\}/was_present/'  'Location: outgoing_absent'
 mutate L4_incoming_kept      --verdict '21s/False\{\}/was_present/'  'Location: incoming_absent'
 mutate L5_kept_link_dropped  --verdict '23s/was_present/False{}/'      'Location: unrelated_link_preserved'
-# A placeholder proof and a law with no proof.
+# A placeholder proof and a law with no proof. Bend's TODO error names no location, so these can't detect a wrong line.
 mutate hole_todo             --check-only '30s/\{==\}/?TODO/'            '1 TODO found'
 mutate open_law              --verdict '29,31d'                        '1 TODO found'
 
@@ -42,7 +42,7 @@ echo "== kernel_L1 (bendtt kernel only)"
 if cmp -s "$tt" "$k"; then echo "   CONTROL BROKEN: mutation changed nothing"; exit 1; fi
 show "$tt" "$k"
 result=$("$kernel" "$k" 2>&1; echo "exit=$?")
-echo "$result"
+echo "$result" | sed '$!b; s/^/   /'
 case $result in
   *exit=0) echo "   CONTROL BROKEN: kernel accepted"; bad=1 ;;
   *"In deleted__node__absent:"*) ;;

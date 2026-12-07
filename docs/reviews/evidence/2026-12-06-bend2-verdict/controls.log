@@ -120,5 +120,5 @@ SOME PROOFS FAIL
 In deleted__node__absent:
 expected: ((node__after (.Deleted, ())) x0)
 observed: (.False, ())
-exit=1
+   exit=1
 controls exit=0
