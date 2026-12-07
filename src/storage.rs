@@ -8,6 +8,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 static NEXT_TEMP: AtomicU64 = AtomicU64::new(0);
 
+type Link = fn(&Path, &Path) -> io::Result<()>;
+
 #[derive(Debug)]
 pub enum SaveError {
     BeforeReplace(io::Error),
@@ -82,7 +84,7 @@ pub fn save_atomic(
     path: &Path,
     encode: impl FnOnce(&mut dyn Write) -> io::Result<()>,
 ) -> Result<(), SaveError> {
-    publish(path, encode, false)
+    publish(path, encode, None)
 }
 
 /// Publish a complete migration backup only if its name is still unused.
@@ -90,13 +92,58 @@ pub(crate) fn create_snapshot(
     path: &Path,
     encode: impl FnOnce(&mut dyn Write) -> io::Result<()>,
 ) -> Result<(), SaveError> {
-    publish(path, encode, true)
+    publish(path, encode, Some(|from, to| fs::hard_link(from, to)))
+}
+
+/// On Linux, filesystems without hard links, such as FAT, get the staged file
+/// renamed onto the name instead. Local filesystems refuse that rename if the name
+/// exists; SMB may not check against another client's concurrent create.
+fn publish_new(pending: &mut PendingFile, path: &Path, link: Link) -> io::Result<()> {
+    match link(&pending.path, path) {
+        #[cfg(target_os = "linux")]
+        Err(err) if err.kind() != io::ErrorKind::AlreadyExists => {
+            // Only an existing name is worth reporting over the original link error.
+            rename_noreplace(&pending.path, path).map_err(|rename| {
+                if rename.kind() == io::ErrorKind::AlreadyExists {
+                    rename
+                } else {
+                    err
+                }
+            })?;
+            pending.published = true;
+            Ok(())
+        }
+        result => result,
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn rename_noreplace(from: &Path, to: &Path) -> io::Result<()> {
+    use std::ffi::CString;
+    use std::os::unix::ffi::OsStrExt;
+    let from = CString::new(from.as_os_str().as_bytes())?;
+    let to = CString::new(to.as_os_str().as_bytes())?;
+    // SAFETY: both pointers are NUL-terminated strings that outlive the call.
+    let status = unsafe {
+        libc::renameat2(
+            libc::AT_FDCWD,
+            from.as_ptr(),
+            libc::AT_FDCWD,
+            to.as_ptr(),
+            libc::RENAME_NOREPLACE,
+        )
+    };
+    if status == 0 {
+        Ok(())
+    } else {
+        Err(io::Error::last_os_error())
+    }
 }
 
 fn publish(
     path: &Path,
     encode: impl FnOnce(&mut dyn Write) -> io::Result<()>,
-    create_only: bool,
+    create_only: Option<Link>,
 ) -> Result<(), SaveError> {
     let name = path.file_name().ok_or_else(|| {
         SaveError::BeforeReplace(io::Error::new(
@@ -131,8 +178,8 @@ fn publish(
     }
     file.sync_all().map_err(SaveError::BeforeReplace)?;
     drop(file);
-    if create_only {
-        fs::hard_link(&pending.path, path).map_err(SaveError::BeforeReplace)?;
+    if let Some(link) = create_only {
+        publish_new(&mut pending, path, link).map_err(SaveError::BeforeReplace)?;
         drop(pending);
     } else {
         fs::rename(&pending.path, path).map_err(SaveError::BeforeReplace)?;
@@ -141,4 +188,70 @@ fn publish(
     #[cfg(unix)]
     directory.sync_all().map_err(SaveError::AfterReplace)?;
     Ok(())
+}
+
+#[cfg(all(test, target_os = "linux"))]
+#[path = "../tests/common/mod.rs"]
+mod common;
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    use super::common::TestDir;
+    use super::*;
+
+    fn no_hard_links(_: &Path, _: &Path) -> io::Result<()> {
+        Err(io::Error::from_raw_os_error(libc::EPERM))
+    }
+
+    fn names(dir: &Path) -> Vec<std::ffi::OsString> {
+        fs::read_dir(dir)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name())
+            .collect()
+    }
+
+    #[test]
+    fn snapshot_without_hard_links_is_renamed_into_place() {
+        let dir = TestDir::new();
+        let path = dir.0.join("project.pre-v2.json");
+        publish(&path, |out| out.write_all(b"original"), Some(no_hard_links)).unwrap();
+        assert_eq!(fs::read(&path).unwrap(), b"original");
+        assert_eq!(names(&dir.0), ["project.pre-v2.json"]);
+    }
+
+    #[test]
+    fn a_failed_fallback_reports_the_link_error() {
+        fn link_fails_after_losing_the_staged_file(from: &Path, _: &Path) -> io::Result<()> {
+            fs::remove_file(from)?;
+            no_hard_links(from, from)
+        }
+        let dir = TestDir::new();
+        let path = dir.0.join("project.pre-v2.json");
+        let result = publish(
+            &path,
+            |out| out.write_all(b"original"),
+            Some(link_fails_after_losing_the_staged_file),
+        );
+        let Err(SaveError::BeforeReplace(err)) = result else {
+            panic!("save did not fail: {result:?}");
+        };
+        assert_eq!(err.kind(), io::ErrorKind::PermissionDenied);
+        assert!(names(&dir.0).is_empty());
+    }
+
+    #[test]
+    fn snapshot_without_hard_links_never_replaces_an_existing_backup() {
+        for existing in [&b"original"[..], b"other"] {
+            let dir = TestDir::new();
+            let path = dir.0.join("project.pre-v2.json");
+            fs::write(&path, existing).unwrap();
+            let result = publish(&path, |out| out.write_all(b"original"), Some(no_hard_links));
+            let Err(SaveError::BeforeReplace(err)) = result else {
+                panic!("existing backup was not refused: {result:?}");
+            };
+            assert_eq!(err.kind(), io::ErrorKind::AlreadyExists);
+            assert_eq!(fs::read(&path).unwrap(), existing);
+            assert_eq!(names(&dir.0), ["project.pre-v2.json"]);
+        }
+    }
 }
