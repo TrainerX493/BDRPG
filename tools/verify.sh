@@ -20,7 +20,15 @@ step() {
     fi
 }
 
-step "toolchain" rustc --version
+pinned_rustc() {
+    local pin version
+    pin=$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)
+    version=$(rustc --version) || return
+    echo "$version"
+    [[ $version == "rustc $pin "* ]] || { echo "expected rustc $pin from rust-toolchain.toml" >&2; return 1; }
+}
+
+step "toolchain" pinned_rustc
 
 # walk STATUS EXPECTED ARGS...: the example must exit with STATUS and print exactly EXPECTED.
 walk() {

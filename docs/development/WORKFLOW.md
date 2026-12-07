@@ -55,7 +55,7 @@ To launch each part:
 
 Run `tools/verify.sh` from any directory. It runs these steps in order, stops at the first failure, names the failing step and exits 1:
 
-1. `rustc --version`, which fails if the pinned toolchain isn't installed
+1. `rustc --version`, which must match the channel in `rust-toolchain.toml`; rustup installs the pinned toolchain first if it is missing
 2. `cargo fmt --all -- --check`
 3. Clippy with `-D warnings` on all targets, for the host and for wasm32
 4. `cargo test --workspace --locked --offline` with `RUSTFLAGS="-D warnings"`, in debug and in `--release`
