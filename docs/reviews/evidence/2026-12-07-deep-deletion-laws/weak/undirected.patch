@@ -1,0 +1,89 @@
+--- a/LAWS.bend
++++ b/LAWS.bend
+@@ -41,8 +41,8 @@
+   match ls:
+     case Nil{}:
+       False{}
+-    case Con{Link{s, d}, t}:
+-      Bool.or(Bool.and(same(s, a), same(d, b)), has_link(t, a, b))
++    case Con{Link{+s, +d}, t}:
++      Bool.or(Bool.or(Bool.and(same(s, a), same(d, b)), Bool.and(same(s, b), same(d, a))), has_link(t, a, b))
+ 
+ def link_of(g: Graph, a: Nat, b: Nat) -> Bool:
+   match g:
+--- a/PROOF.bend
++++ b/PROOF.bend
+@@ -221,6 +221,46 @@
+     case True{}:
+       {==}
+ 
++law comm2:
++  for p: Bool
++  for q: Bool
++  for -r: Bool
++  {Bool.and(p, Bool.and(q, r)) == Bool.and(q, Bool.and(p, r)) : Bool}
++
++def comm2(p, q, r):
++  match p q:
++    case False{} False{}:
++      {==}
++    case False{} True{}:
++      {==}
++    case True{} _:
++      {==}
++
++law link_swap_both:
++  for +s: Nat
++  for +d: Nat
++  for +x: Nat
++  for +a: Nat
++  for +b: Nat
++  {Bool.and(Bool.and(Bool.not(L.same(s, x)), Bool.not(L.same(d, x))),
++      Bool.or(Bool.and(L.same(s, a), L.same(d, b)), Bool.and(L.same(s, b), L.same(d, a))))
++    == Bool.and(Bool.not(L.same(a, x)), Bool.and(Bool.not(L.same(b, x)),
++      Bool.or(Bool.and(L.same(s, a), L.same(d, b)), Bool.and(L.same(s, b), L.same(d, a))))) : Bool}
++
++def link_swap_both(s, d, x, a, b):
++  +k = Bool.and(Bool.not(L.same(s, x)), Bool.not(L.same(d, x)))
++  +nax = Bool.not(L.same(a, x))
++  +nbx = Bool.not(L.same(b, x))
++  +ab = Bool.and(L.same(s, a), L.same(d, b))
++  +ba = Bool.and(L.same(s, b), L.same(d, a))
++  +lhs = Bool.and(k, Bool.or(ab, ba))
++  %dist(nbx, ab, ba) : {lhs == Bool.and(nax, _) : Bool}
++  %dist(nax, Bool.and(nbx, ab), Bool.and(nbx, ba)) : {lhs == _ : Bool}
++  %link_swap(s, d, x, a, b) : {lhs == Bool.or(_, Bool.and(nax, Bool.and(nbx, ba))) : Bool}
++  %comm2(nbx, nax, ba) : {lhs == Bool.or(Bool.and(k, ab), _) : Bool}
++  %link_swap(s, d, x, b, a) : {lhs == Bool.or(Bool.and(k, ab), _) : Bool}
++  Equal.sym(Bool, Bool.or(Bool.and(k, ab), Bool.and(k, ba)), lhs, dist(k, ab, ba))
++
+ law put_link:
+   for k: Bool
+   for -s: Nat
+@@ -229,7 +269,8 @@
+   for -a: Nat
+   for -b: Nat
+   {L.has_link(L.put(L.Link, k, L.Link{s, d}, r), a, b)
+-    == Bool.or(Bool.and(k, Bool.and(L.same(s, a), L.same(d, b))), L.has_link(r, a, b)) : Bool}
++    == Bool.or(Bool.and(k, Bool.or(Bool.and(L.same(s, a), L.same(d, b)), Bool.and(L.same(s, b), L.same(d, a)))),
++      L.has_link(r, a, b)) : Bool}
+ 
+ def put_link(k, s, d, r, a, b):
+   match k:
+@@ -296,14 +337,14 @@
+     case Con{L.Link{+s, +d}, +t}:
+       +nax = Bool.not(L.same(a, x))
+       +nbx = Bool.not(L.same(b, x))
+-      +ab = Bool.and(L.same(s, a), L.same(d, b))
++      +ab = Bool.or(Bool.and(L.same(s, a), L.same(d, b)), Bool.and(L.same(s, b), L.same(d, a)))
+       +k = Bool.and(Bool.not(L.same(s, x)), Bool.not(L.same(d, x)))
+       +kt = L.keep_links(t, x)
+       +lhs = L.has_link(L.put(L.Link, k, L.Link{s, d}, kt), a, b)
+       %dist(nbx, ab, L.has_link(t, a, b)) : {lhs == Bool.and(nax, _) : Bool}
+       %dist(nax, Bool.and(nbx, ab), Bool.and(nbx, L.has_link(t, a, b))) : {lhs == _ : Bool}
+       %links(t, x, a, b) : {lhs == Bool.or(Bool.and(nax, Bool.and(nbx, ab)), _) : Bool}
+-      %link_swap(s, d, x, a, b) : {lhs == Bool.or(_, L.has_link(kt, a, b)) : Bool}
++      %link_swap_both(s, d, x, a, b) : {lhs == Bool.or(_, L.has_link(kt, a, b)) : Bool}
+       put_link(k, s, d, kt, a, b)
+ 
+ # Links that were within ns, once erased, are within ns erased.

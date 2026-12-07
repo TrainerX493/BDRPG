@@ -26,7 +26,7 @@ Of the elan downloads, only the installer script is pinned; it fetches the lates
 
 ### Laws
 
-[LAWS.bend](../verification/LAWS.bend) holds the model and the owner-approved laws from #26; [PROOF.bend](../verification/PROOF.bend) imports it and proves them. The owner signed off on LAWS.bend on 2026-12-07 at SHA-256 `0335bad3bd4214e47c5c71e210803d9e26569926deb9af8a3dedd89c0cdfadba`, the file the verdict below checked. Changing a law, or a definition a law mentions, needs the owner's sign-off again; review compares the file's hash with this one.
+[LAWS.bend](../verification/LAWS.bend) holds the model and the owner-approved laws from #26; [PROOF.bend](../verification/PROOF.bend) imports it and proves them. The owner signed off on the three deletion laws on 2026-12-07 at SHA-256 `0335bad3bd4214e47c5c71e210803d9e26569926deb9af8a3dedd89c0cdfadba`. Review I26 then showed that two weakened helpers passed every automated check, so the owner approved appending six laws that pin what the helpers mean. The owner's re-sign for those laws is pending. Current LAWS.bend SHA-256: `a86d747153e660d288103b543afee25b83acb6e10775241e960b95b275270ba4`. Changing a law, or a definition a law mentions, needs the owner's sign-off again. The controls check LAWS.bend against this hash.
 
 A graph is a list of `Nat` node IDs and a list of directed links `Link{src, dst}`. `same` is ID equality, `node_of` and `link_of` are membership, and `wellformed` holds when every link's `src` and `dst` are nodes. `erase(g, x)` keeps the nodes other than `x` and the links with neither end at `x`. Equality and membership return `Bool`, so "exactly when" is an equation between `Bool`s.
 
@@ -43,9 +43,22 @@ Each law follows by induction on the graph's node or link list; no proof evaluat
 - **A.** `within` inducts on the links and applies `nodes` to each kept link's ends. A kept link has neither end at `x`, so both ends survive erasure.
 - **Steps.** `dist`, `shuffle`, `within_step` and the other `Bool` lemmas are identities over at most six `Bool`s, proven by case split; none mentions a graph. `put_link` and `put_within` unfold one step of `put`.
 
-`same_refl` and `same_eq` prove that `same(a, b)` is `True` exactly when `a` and `b` are equal `Nat`s, so `not(same(y, x))` in B means `y ≠ x`. `node_seen`, `link_seen` and `dangling_link` show that membership finds what a graph holds and that a link to a missing node is ill formed, so neither helper is constant. These sanity lemmas live in PROOF.bend, outside the locked file.
+B fixes which nodes and links remain, not how many copies of a repeated link remain. The random comparison and the kernel test check repeated links, because both compare link lists as multisets.
 
-[Verdict log](reviews/evidence/2026-12-07-deep-deletion-laws/verdict.log) · [kernel translation](reviews/evidence/2026-12-07-deep-deletion-laws/PROOF.bendtt) · [controls](reviews/evidence/2026-12-07-deep-deletion-laws/controls.log)
+The meaning laws pin the helpers the laws above unfold to. Each holds for all IDs and lists:
+
+| Law | Statement | Proof |
+|---|---|---|
+| `same_refl` | `same(a, a) == True` | Induction on `a` |
+| `same_eq` | If `same(a, b) == True`, then `a == b` as `Nat`s | Induction on `a` and `b`; mismatched zero and successor give `False == True`, refuted |
+| `node_of_one` | `node_of(Graph{[a], ls}, y) == same(a, y)` | `or(p, False) == p` |
+| `link_of_one` | `link_of(Graph{ns, [Link{a, b}]}, c, d) == and(same(a, c), same(b, d))` | `or(p, False) == p` |
+| `wellformed_one_src` | `wellformed(Graph{[a], [Link{a, b}]}) == same(a, b)` | `same_refl`, then a `Bool` identity |
+| `wellformed_one_dst` | `wellformed(Graph{[b], [Link{a, b}]}) == same(a, b)` | `same_refl`, `same_sym` (by induction), then a `Bool` identity |
+
+`same_refl` and `same_eq` make `same` exactly `Nat` equality, so `not(same(y, x))` in B means `y ≠ x`. The other four fix membership and well-formedness on graphs with one node or one link: membership tests its argument, a link is directed, and a link is well formed only when both its ends are nodes. They say nothing directly about longer lists.
+
+[Verdict log](reviews/evidence/2026-12-07-deep-deletion-laws/verdict.log) · [controls](reviews/evidence/2026-12-07-deep-deletion-laws/controls.log). `bend verification/PROOF.bend -o PROOF.bendtt` regenerates the kernel translation byte for byte; the verdict log records its SHA-256.
 
 ### Negative controls
 
@@ -56,8 +69,14 @@ Each law follows by induction on the graph's node or link list; no proof evaluat
 | `erase` keeps links into `x`, keeps links out of `x`, drops self-links that avoid `x`, or keeps node `x` | The verdict fails in `links` or `nodes`. A [refutation](reviews/evidence/2026-12-07-deep-deletion-laws/refute/) derives `Empty` from the targeted law's statement on a graph of one or two nodes. It checks against the mutant and fails against the real model. The first two also refute A. |
 | A `?TODO` proof, or a law's proof deleted | `1 TODO found` |
 | An `@unsafe` proof | `defs that depend on @unsafe: LAWS.node_effect` |
-| `wellformed` always `True`, with A's proof replaced by `{==}` | A becomes vacuous and checks; `dangling_link` fails |
-| The same with `dangling_link` deleted | ALL PROOFS CHECK, so only review catches it |
+| `wellformed` always `True`, with A's proof replaced by `{==}` | A becomes vacuous and checks; the verdict fails at `wellformed_one_src` |
+| The same with the meaning laws deleted | ALL PROOFS CHECK, but LAWS.bend's hash differs from the recorded one |
+| [`links_within`](reviews/evidence/2026-12-07-deep-deletion-laws/weak/src_only.patch) checks only each link's `src`, with A's proof re-done | The verdict fails at `wellformed_one_src`; with that proof removed, it is the only open law |
+| [`has_link`](reviews/evidence/2026-12-07-deep-deletion-laws/weak/undirected.patch) also accepts `b → a`, with B's link proof re-done | The verdict fails at `link_of_one`; with that proof removed, it is the only open law |
+| [`same(0n, 0n)`](reviews/evidence/2026-12-07-deep-deletion-laws/weak/same_zero.patch) is `False` | The verdict fails at `same_refl`; with the three meaning laws it falsifies left open, A and B still check |
+| LAWS.bend as committed | Its SHA-256 matches the recorded one |
+
+For the three weakened helpers, a refutation also checks against the weakened definitions and fails against the real ones.
 
 A failed proof alone does not show which law a mutant breaks, because the proofs restate erase's keep test and any rewrite of it breaks them. The refutations show the law itself is false.
 
@@ -66,16 +85,16 @@ A failed proof alone does not show which law a mutant breaks, because the proofs
 Bend has no separate trust report. `--verdict` prints ALL PROOFS CHECK only when both checkers accept every definition outside Base and none relies on `@unsafe` or foreign code.
 
 - PROOF.bend imports only Base and LAWS.bend. Neither has an `@unsafe` definition, foreign effect or `?` placeholder. Bend has no axiom or postulate form. A law without a proof counts as an open TODO and fails.
-- The kernel translation holds 56 definitions: LAWS.bend's model and three laws, PROOF.bend's 21 lemmas and helpers, and the Base definitions they use. Each has a body. Its law types match the statements above.
+- The kernel translation holds 61 definitions: LAWS.bend's model and nine laws, PROOF.bend's lemmas and helpers, and the Base definitions they use. Each has a body. Its law types match the statements above.
 - The verdict trusts the front end's translation, which has no proof, the kernel source (including its `.bendtt` parser, whose `partial def`s no Lean theorem covers), Lean 4.34.0 and the C compiler behind `leanc`. The `bend` front end is the published release binary, checked only by its asset digest, not rebuilt from the commit. The kernel source contains no `sorry`, `axiom` or `admit`, and Lean accepted every proof in it while building. This verdict does not audit what the kernel's theorems state.
-- The verdict cannot tell whether a helper means what its name says. A constant `wellformed` makes A vacuous and still checks. Review therefore compares LAWS.bend's hash with the approved text and reads every helper a law unfolds to. The sanity lemmas catch a constant helper only while they stay in PROOF.bend.
+- The verdict cannot tell whether a helper means what its name says. The meaning laws pin the helpers on one-node and one-link graphs, and the controls catch a constant `wellformed`, a `src`-only `links_within`, an undirected `has_link` and a wrong `same`. A weakening that only shows on longer lists would pass them. Review therefore compares LAWS.bend's hash with the approved one and reads every helper a law unfolds to.
 
-The Rust test `erase_removes_exactly_the_node_and_its_links_on_random_graphs` checks the first 1,000 [shared random graphs](#rustbend-parity) against B restated in Rust, using real erase commands, and requires the set to include absent IDs, self-links and repeated links. This is test evidence. The [portable passage cases](../verification/passage-cases.json) independently exercise the Rust/Wasm ABI on ordinary, stepped, blocked, malformed and ambiguous input.
+The Rust test `erase_removes_exactly_the_node_and_its_links_on_random_graphs` runs real erase commands on the first 1,000 [shared random graphs](#rustbend-parity). It checks the result against `erase` restated in Rust as an exact multiset, and requires the set to include absent IDs, self-links and repeated links. This is test evidence. The [portable passage cases](../verification/passage-cases.json) independently exercise the Rust/Wasm ABI on ordinary, stepped, blocked, malformed and ambiguous input.
 
 | Integration alternative | Next experiment | Current evidence |
 |---|---|---|
 | Reference model and differential tests | Gate step 2's fixture | 10,000 random graphs agree on deletion. |
-| Bend subprocess | The same harness design for the next fixture | Repeatable, failures observable, 0.25–0.6 s per run. Inputs above about 30 KB overflow the JavaScript lane's stack, so the harness sends batches. |
+| Bend subprocess | The same harness design for the next fixture | Repeatable, failures observable, 0.24–0.6 s per run. Inputs above about 30 KB overflow the JavaScript lane's stack, so the harness sends batches. |
 | Native compiled integration | Compile the same pure model, inspect its supported calling convention, then call and compare the fixture through Rust | `bend -o` emits C, JavaScript or a native binary. None built or called from Rust yet. |
 
 Next: Gate step 2's fixture, per the owner's [Gate step 5 decision](#gate-step-5-decision).
@@ -91,9 +110,9 @@ cargo run --locked --offline --example bend_parity -- 5000 3     # COUNT RUNS [S
 bash docs/reviews/evidence/2026-12-07-deep-deletion-laws/controls.sh <scratch dir>
 ```
 
-[deletion_graphs.rs](../fixtures/deletion_graphs.rs) generates the cases from a seed with SplitMix64. The kernel test and the harness both call it, so they share one case source. Each graph has up to 6 distinct node IDs below 4, 64 or 5,000, and up to 8 links among them. One link in six is drawn as a self-link and one in six as a repeat of an earlier link. Three cases in four erase a node of the graph; the rest erase any ID in range, which may be absent. Seed 26's 5,000 graphs include 1,508 that erase an absent ID, 3,268 with a self-link and 2,696 with a repeated link, and erasing removes 8,353 links in all.
+[deletion_graphs.rs](../fixtures/deletion_graphs.rs) generates the cases from a seed with SplitMix64. The kernel test and the harness both call it, so they share one case source. Each graph has up to 6 distinct node IDs below 4, 64 or 5,000, and up to 8 links among them. One link in six is drawn as a self-link and one in six as a repeat of an earlier link. A graph with nodes erases one of them three times in four; otherwise, and always for a graph with no nodes, the case erases any ID in range, which may be absent. Seed 26's 5,000 graphs include 706 with no nodes and 1,508 that erase an absent ID, 3,268 with a self-link and 2,696 with a repeated link, and erasing removes 8,353 links in all.
 
-For each case the harness, [bend_parity.rs](../examples/bend_parity.rs), paints the nodes three cells apart and adds one Portal transition per link, using real `Paint` and `AddTransition` commands. It checks that the map holds the generated graph, applies a real `Erase`, and reads the floors and transitions afterward. It runs `bend verification/deletion_parity.bend <queries>` as a subprocess and compares Bend's node and link lists with Rust's as multisets, so a lost duplicate link counts as a disagreement.
+For each case the harness, [bend_parity.rs](../examples/bend_parity.rs), paints the nodes three cells apart and adds one Portal transition per link, using real `Paint` and `AddTransition` commands. It checks that the map holds the generated graph, applies a real `Erase`, and reads the floors and transitions afterward. Before and after erasing, it also checks that the compiled revision holds the same floors and exactly those links. It runs `bend verification/deletion_parity.bend <queries>` as a subprocess and compares Bend's node and link lists with Rust's as multisets, so a lost duplicate link counts as a disagreement.
 
 The harness is an example rather than a test. Every Clippy run compiles it, but it runs only on request, so `tools/verify.sh` passes on a machine without Bend. An ignored test or an environment switch would make the suite's result depend on the machine.
 
@@ -117,11 +136,11 @@ Every failure below exits non-zero and names its cause. The [controls](reviews/e
 | Output differs between runs | Stops at the first differing run, exit 1 |
 | Disagreement | One `DISAGREE` line per graph, with the input and both results, exit 1 |
 
-A changed model runs only if its laws are removed too. With the laws removed, the four `erase` mutations above disagree with Rust on 68, 77, 134 and 208 of 300 graphs. A kernel `Erase` that keeps transitions into the erased node disagrees on 68.
+A changed model runs only if its laws are removed too. With the laws removed, the four `erase` mutations above disagree with Rust on 68, 77, 134 and 208 of 300 graphs. A kernel `Erase` that also drops self-links away from the erased node disagrees on 104. One that keeps transitions into the erased node leaves them dangling, and the harness's compile of the erased map panics before Bend runs.
 
 ### Repeatability and cost
 
-Three runs of seed 26 returned the same answers (SHA-256 `a40e6ac3…`). Each run of 5,000 graphs made 50 Bend runs. The four logged runs took 14.9–29.8 s, 0.3–0.6 s per Bend run, on the 8 threads of the host above while other work raised its load average from 5.1 to 6.4. Most of a Bend run is checking the proofs and starting up: one graph took 256–295 ms and a batch of 100 took 250–310 ms. Setup needs only the pinned `bend` binary.
+Three runs of seed 26 returned the same answers (SHA-256 `a40e6ac3…`). Each run of 5,000 graphs made 50 Bend runs. The four logged runs took 11.8–28.7 s, 0.24–0.57 s per Bend run, on the 8 threads of the host above while other work raised its load average from 4.5 to 8.8. Most of a Bend run is checking the proofs and starting up: one graph took 246–325 ms and a batch of 100 took 266–353 ms. Setup needs only the pinned `bend` binary.
 
 ### Model and kernel
 
@@ -132,12 +151,12 @@ The comparison tests the model against the kernel only as far as the two describ
 - **Links.** Each transition becomes the link `(from, to)`; its ID and kind are dropped. Two transitions with the same ends become two equal links, so the comparison counts them.
 - **Erase.** `Erase(x)` removes floor `x` and keeps the transitions whose `from` and `to` both differ from `x`, as `erase` does. It also vacates the cell's boundaries, removes layout anchors, stair runs and the start; the model has none of these and the harness does not compare them.
 - **Absent IDs.** Rust rejects erasing an absent node with `MissingNode` and keeps the map. For a well-formed graph and an absent ID, `erase` changes nothing, so the harness compares the unchanged map.
-- **Derived links.** A compiled map also links adjacent floors and doors. The model does not cover them, and the generator keeps floors apart.
+- **Derived links.** A compiled map also links adjacent floors and doors. The model does not cover them. The generator keeps floors apart, and the harness checks that the compiled revision holds no other links.
 
 ### Gate step 4 statement
 
-- **Formal proof.** A and B hold for the model for every graph and every ID, and `same` is `Nat` equality. They say nothing about Rust.
-- **Tested.** On 10,000 random graphs from two seeds, Rust's `Erase` and the model's `erase` leave the same nodes and links. The Rust test checks the first 1,000 graphs of seed 26 against B restated in Rust. This is empirical evidence about those inputs. Bend's answers come from its JavaScript runtime evaluating the model, a path the kernel verdict does not cover.
+- **Formal proof.** A and B hold for the model for every graph and every ID, and the meaning laws hold for the helpers. B fixes membership, not multiplicity; the random comparison and the kernel test check repeated links as multisets. None of this says anything about Rust.
+- **Tested.** On 10,000 random graphs from two seeds, Rust's `Erase` and the model's `erase` leave the same nodes and links. The Rust test checks the first 1,000 graphs of seed 26 against `erase` restated in Rust as an exact multiset. This is empirical evidence about those inputs. Bend's answers come from its JavaScript runtime evaluating the model, a path the kernel verdict does not cover.
 - **Trusted.** Bend's front end and runtime, the kernel, Lean and the C compiler above, the generator, the harness's parsing and comparison, and the correspondence argued under [Model and kernel](#model-and-kernel).
 - **Not established.** That Rust's `Erase` satisfies A and B outside the generated shape: adjacent floors with their neighbor and door links, stair transitions, edit histories, maps above 6 floors or IDs above 4,999. That Rust's other edits preserve reference integrity. Nothing is checked exhaustively.
 

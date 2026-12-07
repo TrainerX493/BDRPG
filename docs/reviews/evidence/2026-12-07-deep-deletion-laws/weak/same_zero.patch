@@ -1,0 +1,11 @@
+--- a/LAWS.bend
++++ b/LAWS.bend
+@@ -15,7 +15,7 @@
+ def same(a: Nat, b: Nat) -> Bool:
+   match a b:
+     case 0n 0n:
+-      True{}
++      False{}
+     case 0n 1n+q:
+       False{}
+     case 1n+p 0n:

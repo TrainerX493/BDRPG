@@ -72,17 +72,57 @@ verdict open_law fail "1 TODO found"
 copy unsafe PROOF.bend 's/^def L.node_effect/@unsafe def L.node_effect/'
 verdict unsafe fail "SOME PROOFS FAIL"
 
-# A constant wellformed makes law A vacuous. The A proof becomes {==}; only dangling_link notices.
+# hashed NAME DIR STATUS: compares DIR/LAWS.bend's SHA-256 with the one FORMAL-VERIFICATION records.
+recorded=$(grep -o 'Current LAWS.bend SHA-256: `[0-9a-f]\{64\}`' docs/FORMAL-VERIFICATION.md | grep -o '[0-9a-f]\{64\}')
+hashed() {
+  local actual; actual=$(sha256sum "$2/LAWS.bend" | cut -d' ' -f1)
+  echo "== $1: LAWS.bend hash"
+  if [[ $actual == "$recorded" ]]; then
+    expect "$1" "$3" "$(echo "LAWS.bend $actual matches the recorded hash"; echo exit=0)"
+  else
+    expect "$1" "$3" "$(echo "LAWS.bend $actual differs from the recorded ${recorded:-<none>}"; echo exit=1)" "differs"
+  fi
+}
+hashed recorded_hash verification pass
+
+# A constant wellformed makes law A vacuous; A's proof becomes {==}. The meaning laws reject it.
 weak='/^def wellformed/,/^$/c\def wellformed(g: Graph) -> Bool:\n  True{}\n'
 vacuous='/^def L.reference_integrity/,/^$/c\def L.reference_integrity(g, x, ok):\n  {==}\n'
 copy weak_wellformed LAWS.bend "$weak"
 sed -E -i "$vacuous" "$out/weak_wellformed/PROOF.bend"
-verdict weak_wellformed fail "Location: dangling_link"
-# With that sanity lemma deleted too, everything checks: only review catches this.
+verdict weak_wellformed fail "Location: L.wellformed_one_src"
+# Deleting the meaning laws and their proofs lets it check, but changes LAWS.bend's hash.
 rm -rf "$out/weak_unguarded"; cp -r "$out/weak_wellformed" "$out/weak_unguarded"
-sed -E -i '/^law dangling_link/,$d' "$out/weak_unguarded/PROOF.bend"
-echo "== weak_unguarded: weak_wellformed without dangling_link (expected to pass)"
+sed -i '/^# What the helpers mean. These pin/,$d' "$out/weak_unguarded/LAWS.bend"
+sed -i '/^def L.same_refl(/,/^$/d; /^def L.same_eq(/,/^$/d; /^# What the helpers mean$/,$d' "$out/weak_unguarded/PROOF.bend"
+echo "== weak_unguarded: weak_wellformed without the meaning laws (expected to check)"
 verdict weak_unguarded pass
+hashed weak_unguarded "$out/weak_unguarded" fail
+
+# patched NAME: verification/ copied to $out/NAME with weak/NAME.patch applied.
+patched() {
+  rm -rf "$out/$1"; cp -r verification "$out/$1"
+  echo "== $1: weak/$1.patch"
+  patch -s -p1 -d "$out/$1" < "$here/weak/$1.patch" || { echo "   CONTROL BROKEN: patch failed"; bad=1; }
+}
+
+# Helpers weakened so the deletion laws still check, with their proofs re-done where needed.
+# Each must fail at a meaning law; with that law's proof removed, only it stays open, and its
+# refutation shows the law is false for the weakened helper.
+declare -A target=([src_only]=L.wellformed_one_src [undirected]=L.link_of_one [same_zero]=L.same_refl)
+declare -A open_laws=([src_only]="L.wellformed_one_src" [undirected]="L.link_of_one"
+  [same_zero]="L.same_refl L.wellformed_one_src L.wellformed_one_dst")
+declare -A todos=([src_only]="1 TODO found" [undirected]="1 TODO found" [same_zero]="3 TODOs found")
+for m in src_only undirected same_zero; do
+  patched "$m"
+  verdict "$m" fail "Location: ${target[$m]}"
+  rm -rf "$out/$m-open"; cp -r "$out/$m" "$out/$m-open"
+  for law in ${open_laws[$m]}; do sed -i "/^def $law(/,/^\$/d" "$out/$m-open/PROOF.bend"; done
+  echo "== $m-open: proofs of ${open_laws[$m]} removed"
+  verdict "$m-open" fail "${todos[$m]}"
+  refute "$m" mutated "$out/$m/LAWS.bend"
+  refute "$m" real verification/LAWS.bend
+done
 
 echo "######## Comparison"
 # control NAME EXPECT [ARGS]: runs the harness from $repo with $BEND and checks it fails printing EXPECT.
@@ -132,15 +172,25 @@ fake unstable.sh "f='$out/unstable.count'; n=\$(cat \"\$f\" 2>/dev/null || echo 
 rm -f "$out/unstable.count"
 control unstable_output "run 2 output differs from run 1" "300 2"
 
-# The kernel's Erase keeps transitions into the erased node, in a copy of the crate.
+# Kernel Erase mutations, in a copy of the crate. One that drops unrelated self-links must disagree.
+# One that keeps transitions into the erased node leaves a dangling transition, and compiling it panics.
 unset BEND
 repo="$out/crate"
 rm -rf "$repo"; mkdir -p "$repo"
 cp -r Cargo.toml Cargo.lock rust-toolchain.toml src examples fixtures verification "$repo"
 export CARGO_TARGET_DIR="$out/target"
-sed -i 's/let keep = t.from != id \&\& t.to != id;/let keep = t.from != id;/' "$repo/src/dungeon.rs"
-echo "== kernel_keeps_incoming: src/dungeon.rs mutation"
-diff -u src/dungeon.rs "$repo/src/dungeon.rs" | sed 's/^/   /'
-cmp -s src/dungeon.rs "$repo/src/dungeon.rs" && { echo "   CONTROL BROKEN: mutation changed nothing"; bad=1; }
-control kernel_keeps_incoming " disagree,"
+keep='let keep = t.from != id \&\& t.to != id;'
+declare -A kernel=(
+  [kernel_drops_self_links]="s/$keep/let keep = t.from != id \&\& t.to != id \&\& t.from != t.to;/"
+  [kernel_keeps_incoming]="s/$keep/let keep = t.from != id;/"
+)
+declare -A caught=([kernel_drops_self_links]=" disagree," [kernel_keeps_incoming]="panicked")
+for m in kernel_drops_self_links kernel_keeps_incoming; do
+  cp src/dungeon.rs "$repo/src/dungeon.rs"
+  sed -i "${kernel[$m]}" "$repo/src/dungeon.rs"
+  echo "== $m: src/dungeon.rs mutation"
+  diff -u src/dungeon.rs "$repo/src/dungeon.rs" | sed 's/^/   /'
+  cmp -s src/dungeon.rs "$repo/src/dungeon.rs" && { echo "   CONTROL BROKEN: mutation changed nothing"; bad=1; }
+  control "$m" "${caught[$m]}"
+done
 exit $bad
