@@ -6,20 +6,20 @@
 //! planned, audit A13) stays behind this interface. An implementation may rely on
 //! all insertions preceding the first query.
 //!
-//! Reporting rule (current behavior, audit A15 L1): a route is checked segment by
-//! segment in order; within the first obstructed segment, the reported
-//! obstruction is the earliest inserted solid that obstructs it, not the first
-//! one the body touches.
+//! Reporting rule (audit A15 L1): the reported obstruction is the one the body
+//! touches first along the route. Segments are checked in route order, so any
+//! contact in an earlier segment precedes every contact in a later one. Within a
+//! segment, the earliest entry fraction wins.
 //!
 //! Insertion order is part of this interface. `compile` inserts authored
 //! boundaries, then generated walls, then surfaces, then stair treads, and that
-//! order decides which obstruction a player sees. Any replacement must preserve
-//! the reported obstruction, not only blocked versus clear. Earliest-contact
-//! reporting (issue #8) still needs insertion order to break ties among equally
-//! early contacts, which are the norm for `at` and for segments that start inside
-//! a solid.
+//! order breaks ties among equally early contacts. Ties are the norm for `at` and
+//! for segments that start inside or against a solid, where contacts are at 0.
+//! Any replacement must preserve the reported obstruction, not only blocked
+//! versus clear.
 use super::{Block, Obstruction, Point};
 use crate::metrics::Dimensions;
+use std::cmp::Ordering;
 
 pub(super) struct Collision {
     solids: Vec<(Obstruction, Block)>,
@@ -53,16 +53,26 @@ impl Collision {
     }
 
     fn segment(&self, from: Point, to: Point) -> Option<Obstruction> {
-        self.solids.iter().find_map(|&(source, block)| {
-            obstructs(block, from, to, self.dimensions).then_some(source)
-        })
+        self.solids
+            .iter()
+            .filter_map(|&(source, block)| {
+                contact(block, from, to, self.dimensions).map(|enter| (enter, source))
+            })
+            // `min_by` keeps the first of equal minima: insertion order breaks ties.
+            .min_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(Ordering::Equal))
+            .map(|(_, source)| source)
     }
 }
 
 /// Intersect a moving foot point with the open box expanded by the body's
-/// square horizontal footprint and by its height above the foot point.
+/// square horizontal footprint and by its height above the foot point, and
+/// return the fraction of the segment at which the body enters it.
 /// Touching a face, at rest or while moving, does not obstruct.
-fn obstructs(block: Block, from: Point, to: Point, dimensions: Dimensions) -> bool {
+///
+/// The fraction is a correctly rounded quotient of the values that decide
+/// obstruction. Rounding is monotone, so equal quotients tie exactly and a
+/// larger one never sorts first; quotients within an ulp may tie.
+fn contact(block: Block, from: Point, to: Point, dimensions: Dimensions) -> Option<f64> {
     let half = f64::from(dimensions.body_width_mm) / 2.0;
     let height = f64::from(dimensions.body_height_mm);
     let low = [
@@ -77,7 +87,7 @@ fn obstructs(block: Block, from: Point, to: Point, dimensions: Dimensions) -> bo
         let delta = to[axis] - from[axis];
         if delta == 0.0 {
             if from[axis] <= low[axis] || from[axis] >= high[axis] {
-                return false;
+                return None;
             }
         } else {
             let a = (low[axis] - from[axis]) / delta;
@@ -85,17 +95,18 @@ fn obstructs(block: Block, from: Point, to: Point, dimensions: Dimensions) -> bo
             enter = enter.max(a.min(b));
             exit = exit.min(a.max(b));
             if enter >= exit {
-                return false;
+                return None;
             }
         }
     }
-    true
+    Some(enter)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::dungeon::BoundaryId;
+    use crate::layout::{SurfaceId, SurfaceRef};
     use crate::spatial::{Cell, Side};
 
     fn slab(min: Point, max: Point) -> Block {
@@ -160,19 +171,54 @@ mod tests {
         assert_eq!(world(&[far]).sweep(&route), Some(wall(2)));
     }
 
-    /// Pins audit A15 L1: within one segment the earliest inserted solid is
-    /// reported, even when the body touches another solid first. Issue #8 will
-    /// change this to the first contact along the path.
     #[test]
-    fn within_a_segment_insertion_order_decides_the_reported_obstruction() {
+    fn within_a_segment_the_first_contact_is_reported_in_either_insertion_order() {
         let near = (wall(1), slab([900.0, 0.0, -100.0], [1100.0, 3000.0, 100.0]));
         let far = (
             wall(2),
             slab([2900.0, 0.0, -100.0], [3100.0, 3000.0, 100.0]),
         );
         let route = [[0.0; 3], [4000.0, 0.0, 0.0]];
-        assert_eq!(world(&[far, near]).sweep(&route), Some(wall(2)));
+        assert_eq!(world(&[far, near]).sweep(&route), Some(wall(1)));
         assert_eq!(world(&[near, far]).sweep(&route), Some(wall(1)));
+    }
+
+    /// R1's fixture in millimeters: a walk at level 4 meets an overhead slab at
+    /// fraction 0.125 and a lower wall at 0.325.
+    #[test]
+    fn an_overhead_slab_met_first_is_reported_before_a_lower_wall() {
+        let surface = Obstruction::Surface(SurfaceRef::Custom(SurfaceId(1)));
+        let overhead = (
+            surface,
+            slab([1500.0, 2250.0, 0.0], [2500.0, 2250.0, 2000.0]),
+        );
+        let lower = (wall(1), slab([1900.0, 0.0, 0.0], [2100.0, 3000.0, 2000.0]));
+        let route = [[1000.0, 1000.0, 1000.0], [3000.0, 1000.0, 1000.0]];
+        assert_eq!(world(&[lower, overhead]).sweep(&route), Some(surface));
+        assert_eq!(world(&[overhead, lower]).sweep(&route), Some(surface));
+    }
+
+    #[test]
+    fn insertion_order_breaks_ties_when_a_segment_starts_inside_two_solids() {
+        let a = (wall(1), slab([-100.0, 0.0, -100.0], [100.0, 1000.0, 100.0]));
+        let b = (wall(2), slab([-100.0, 0.0, -100.0], [300.0, 1000.0, 100.0]));
+        let route = [[0.0; 3], [2000.0, 0.0, 0.0]];
+        assert_eq!(world(&[a, b]).sweep(&route), Some(wall(1)));
+        assert_eq!(world(&[b, a]).sweep(&route), Some(wall(2)));
+    }
+
+    /// Diagonal motion enters one post through its x face at 1000/3000 and the
+    /// other through its z face at 2000/6000: equal fractions, so a tie.
+    #[test]
+    fn insertion_order_breaks_ties_between_equally_early_contacts_on_different_axes() {
+        let x_face = (
+            wall(1),
+            slab([1250.0, 0.0, 1750.0], [1450.0, 3000.0, 6000.0]),
+        );
+        let z_face = (wall(2), slab([0.0, 0.0, 2250.0], [1500.0, 3000.0, 2450.0]));
+        let route = [[0.0; 3], [3000.0, 0.0, 6000.0]];
+        assert_eq!(world(&[x_face, z_face]).sweep(&route), Some(wall(1)));
+        assert_eq!(world(&[z_face, x_face]).sweep(&route), Some(wall(2)));
     }
 
     #[test]

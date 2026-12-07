@@ -172,6 +172,40 @@ fn generated_lower_exterior_wall_can_be_overridden() {
     assert!(open.try_preview().unwrap().follow(EDGE));
 }
 
+/// R1's two-obstruction walk: an overhead slab 0.25 m ahead of the body meets it at
+/// fraction 0.125, before the generated lower wall at 0.325, though compile inserts walls first.
+#[test]
+fn a_blocked_walk_reports_the_obstruction_it_meets_first() {
+    let lower = Cell::new(0, 0, 0);
+    let slab = SurfaceId(1);
+    let base = pair(Cell::new(0, 0, 4), Cell::new(1, 0, 4))
+        .edited(&[Edit::Paint(NodeId(3), lower), Edit::SetExteriorWalls(true)])
+        .unwrap();
+    let both = base
+        .edited(&[Edit::Layout(LayoutEdit::AddSurface(
+            slab,
+            Surface {
+                min: [3, 0],
+                max: [5, 4],
+                level: Elevation(9),
+            },
+        ))])
+        .unwrap()
+        .compile();
+    assert_eq!(
+        both.traversal(EDGE),
+        Some(&Traversal::Blocked(Obstruction::Surface(
+            SurfaceRef::Custom(slab)
+        )))
+    );
+    assert_eq!(
+        base.compile().traversal(EDGE),
+        Some(&Traversal::Blocked(Obstruction::GeneratedWall(
+            lower.edge(Side::East)
+        )))
+    );
+}
+
 fn transition(id: u64, from: NodeId, to: NodeId, kind: TransitionKind) -> Edit {
     Edit::AddTransition(Transition {
         id: TransitionId(id),
