@@ -125,8 +125,8 @@ struct Grid([f64; 3]);
 impl Grid {
     /// Per axis, the buckets covering the closed interval between `a` and `b`.
     /// Division and ceiling are monotone, so any value both intervals contain
-    /// lands in a bucket both spans contain. Ceiling keeps a body standing on
-    /// level 0, from -body height to 0, in one band.
+    /// lands in a bucket both spans contain. Ceiling keeps a level-0 floor,
+    /// expanded from -body height to 0, in one band.
     fn span(self, a: Point, b: Point) -> [[i64; 2]; 3] {
         std::array::from_fn(|axis| {
             let bucket = |v: f64| (v / self.0[axis]).ceil() as i64;
