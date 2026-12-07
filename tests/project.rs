@@ -5,12 +5,18 @@ mod archive;
 mod cardinal;
 mod common;
 
-use bdrpg::dungeon::{Dungeon, Edit, NodeId};
+use bdrpg::dungeon::{
+    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId, Transition, TransitionId,
+    TransitionKind,
+};
+use bdrpg::layout::{Anchor, AnchorId, LayoutEdit, Surface, SurfaceId, SurfaceRef};
 use bdrpg::project::{MapId, Project};
+use bdrpg::spatial::{Cell, Elevation, Side};
 use bdrpg::storage::SaveError;
 use common::TestDir;
 use serde_json::{json, Value};
 use std::fs;
+use std::io::ErrorKind;
 
 fn sample() -> Project {
     let mut p = Project::default();
@@ -310,41 +316,341 @@ fn positional_v2_manifest_is_replaced_without_a_backup() {
     assert_eq!(saved["format"], json!("bendy-dungeon-project"));
 }
 
-/// Load-time guards (R1b N2): out-of-range dimensions and a v2 map without spatial records.
+/// Populates every `spatial` record, including a stair run beside a portal.
+fn spatial_sample() -> Project {
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+            Edit::Paint(NodeId(2), Cell::new(1, 0, 0)),
+            Edit::Paint(NodeId(3), Cell::new(2, 0, 1)),
+            Edit::SetBoundary(
+                NodeId(1),
+                Side::North,
+                Boundary {
+                    id: BoundaryId(4),
+                    kind: BoundaryKind::Door,
+                },
+            ),
+            Edit::Open(NodeId(1), Side::East),
+            Edit::AddTransition(Transition {
+                id: TransitionId(6),
+                from: NodeId(2),
+                to: NodeId(3),
+                kind: TransitionKind::Stair,
+            }),
+            Edit::AddTransition(Transition {
+                id: TransitionId(7),
+                from: NodeId(3),
+                to: NodeId(1),
+                kind: TransitionKind::Portal,
+            }),
+            Edit::SetStairRun(TransitionId(6), true),
+            Edit::SetExteriorWalls(true),
+            Edit::Layout(LayoutEdit::SetSubdivisions(8)),
+            Edit::Layout(LayoutEdit::AddSurface(
+                SurfaceId(1),
+                Surface {
+                    min: [0, 0],
+                    max: [8, 8],
+                    level: Elevation(0),
+                },
+            )),
+            Edit::Layout(LayoutEdit::AddAnchor(
+                AnchorId(1),
+                Anchor {
+                    owner: SurfaceRef::Custom(SurfaceId(1)),
+                    offset: [2, 2],
+                },
+            )),
+            Edit::Layout(LayoutEdit::AddAnchor(
+                AnchorId(2),
+                Anchor {
+                    owner: SurfaceRef::Floor(NodeId(1)),
+                    offset: [4, 4],
+                },
+            )),
+            Edit::SetStart(Some(NodeId(1))),
+        ])
+        .unwrap();
+    let mut p = Project::default();
+    p.add_map("Spatial".into(), map).unwrap();
+    p
+}
+
 #[test]
 fn malformed_spatial_payloads_are_rejected_on_open() {
     let dir = TestDir::new();
-    sample().save(&dir.0).unwrap();
+    spatial_sample().save(&dir.0).unwrap();
     let path = dir.0.join("project.json");
     let good: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
     // Assert the specific reason so an unrelated rejection cannot mask a lost guard.
+    let spatial = "/maps/0/records/spatial";
     let dimensions = "InvalidDimensions";
+    let subdivisions = "InvalidLayout(InvalidSubdivisions)";
+    let allocation = "InvalidAllocation";
     let no_spatial = "unsupported cardinal version 2";
     for (pointer, value, reason) in [
+        ("/dimensions/elevation_mm", json!(100_001), dimensions),
+        ("/dimensions/step_mm", json!(0), dimensions),
         (
-            "/maps/0/records/spatial/dimensions/elevation_mm",
-            json!(100_001),
-            dimensions,
+            "/stair_runs",
+            json!([6, 7]),
+            "InvalidStair(TransitionId(7))",
         ),
         (
-            "/maps/0/records/spatial/dimensions/step_mm",
+            "/stair_runs",
+            json!([6, 6]),
+            "InvalidStair(TransitionId(6))",
+        ),
+        (
+            "/stair_runs",
+            json!([6, 99]),
+            "InvalidStair(TransitionId(99))",
+        ),
+        ("/layout/subdivisions", json!(7), subdivisions),
+        ("/layout/subdivisions", json!(0), subdivisions),
+        (
+            "/layout/surfaces/0/0",
             json!(0),
-            dimensions,
+            "UnavailableSurfaceId(SurfaceId(0))",
         ),
-        ("/maps/0/records/spatial", Value::Null, no_spatial),
+        (
+            "/layout/surfaces/0/0",
+            json!(2),
+            "UnavailableSurfaceId(SurfaceId(2))",
+        ),
+        (
+            "/layout/surfaces/0/1",
+            json!({"min": [8, 8], "max": [0, 0], "level": 0}),
+            "InvalidLayout(InvalidRectangle)",
+        ),
+        ("/allocations/nodes", json!(2), allocation),
+        ("/allocations/boundaries", json!(4), allocation),
+        ("/allocations/transitions", json!(6), allocation),
+        ("", Value::Null, no_spatial),
     ] {
+        let pointer = format!("{spatial}{pointer}");
         let mut bad = good.clone();
-        *bad.pointer_mut(pointer).unwrap() = value;
+        *bad.pointer_mut(&pointer).unwrap() = value;
         fs::write(&path, serde_json::to_vec(&bad).unwrap()).unwrap();
-        let err = Project::open(&dir.0).expect_err(pointer).to_string();
+        let err = Project::open(&dir.0).expect_err(&pointer).to_string();
         assert!(err.contains(reason), "{pointer}: {err}");
     }
-    let mut missing = good.clone();
-    missing["maps"][0]["records"]
-        .as_object_mut()
-        .unwrap()
-        .remove("spatial");
-    fs::write(&path, serde_json::to_vec(&missing).unwrap()).unwrap();
-    let err = Project::open(&dir.0).expect_err("v2 without spatial");
-    assert!(err.to_string().contains(no_spatial), "{err}");
+    for (object, key, reason) in [
+        ("/maps/0/records", "spatial", no_spatial),
+        (spatial, "stair_runs", "missing field `stair_runs`"),
+    ] {
+        let mut missing = good.clone();
+        missing
+            .pointer_mut(object)
+            .unwrap()
+            .as_object_mut()
+            .unwrap()
+            .remove(key);
+        fs::write(&path, serde_json::to_vec(&missing).unwrap()).unwrap();
+        let err = Project::open(&dir.0).expect_err(key).to_string();
+        assert!(err.contains(reason), "{key}: {err}");
+    }
+    for object in structural_objects(&good, String::new()) {
+        let mut unknown = good.clone();
+        unknown.pointer_mut(&object).unwrap()["unexpected"] = json!(true);
+        fs::write(&path, serde_json::to_vec(&unknown).unwrap()).unwrap();
+        let err = Project::open(&dir.0).expect_err(&object).to_string();
+        assert!(
+            err.contains("unknown field `unexpected`"),
+            "{object}: {err}"
+        );
+    }
+}
+
+/// Pointers to every record object; single-key objects are enum variants and `metadata` is open.
+fn structural_objects(value: &Value, pointer: String) -> Vec<String> {
+    let mut found = Vec::new();
+    match value {
+        Value::Object(fields) => {
+            if fields.len() > 1 {
+                found.push(pointer.clone());
+            }
+            for (key, child) in fields.iter().filter(|(key, _)| *key != "metadata") {
+                found.extend(structural_objects(child, format!("{pointer}/{key}")));
+            }
+        }
+        Value::Array(items) => {
+            for (index, child) in items.iter().enumerate() {
+                found.extend(structural_objects(child, format!("{pointer}/{index}")));
+            }
+        }
+        _ => {}
+    }
+    found
+}
+
+#[test]
+fn positional_v2_with_four_element_records_is_rejected() {
+    let dir = TestDir::new();
+    let v2 = POSITIONAL_V1.replacen("\"Two landings\", 1,", "\"Two landings\", 2,", 1);
+    assert_ne!(v2, POSITIONAL_V1);
+    fs::write(dir.0.join("project.json"), v2).unwrap();
+    let err = Project::open(&dir.0).unwrap_err().to_string();
+    assert!(
+        err.contains("map 9: unsupported cardinal version 2"),
+        "{err}"
+    );
+}
+
+/// Rewrites every JSON object as an array of its values in document order. Single-key
+/// objects stay named because they encode enum variants such as `{"custom": 1}`.
+struct Positional(Value);
+
+impl<'de> serde::Deserialize<'de> for Positional {
+    fn deserialize<D: serde::Deserializer<'de>>(input: D) -> Result<Self, D::Error> {
+        struct Visitor;
+        impl<'de> serde::de::Visitor<'de> for Visitor {
+            type Value = Positional;
+            fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+                f.write_str("JSON")
+            }
+            fn visit_unit<E>(self) -> Result<Positional, E> {
+                Ok(Positional(Value::Null))
+            }
+            fn visit_bool<E>(self, v: bool) -> Result<Positional, E> {
+                Ok(Positional(v.into()))
+            }
+            fn visit_i64<E>(self, v: i64) -> Result<Positional, E> {
+                Ok(Positional(v.into()))
+            }
+            fn visit_u64<E>(self, v: u64) -> Result<Positional, E> {
+                Ok(Positional(v.into()))
+            }
+            fn visit_str<E>(self, v: &str) -> Result<Positional, E> {
+                Ok(Positional(v.into()))
+            }
+            fn visit_seq<A: serde::de::SeqAccess<'de>>(
+                self,
+                mut seq: A,
+            ) -> Result<Positional, A::Error> {
+                let mut items = Vec::new();
+                while let Some(Positional(item)) = seq.next_element()? {
+                    items.push(item);
+                }
+                Ok(Positional(Value::Array(items)))
+            }
+            fn visit_map<A: serde::de::MapAccess<'de>>(
+                self,
+                mut map: A,
+            ) -> Result<Positional, A::Error> {
+                let mut entries = Vec::new();
+                while let Some((key, Positional(value))) = map.next_entry::<String, _>()? {
+                    entries.push((key, value));
+                }
+                Ok(Positional(if entries.len() == 1 {
+                    Value::Object(entries.into_iter().collect())
+                } else {
+                    Value::Array(entries.into_iter().map(|(_, value)| value).collect())
+                }))
+            }
+        }
+        input.deserialize_any(Visitor)
+    }
+}
+
+#[test]
+fn writer_output_round_trips_in_positional_form() {
+    let named = TestDir::new();
+    let project = spatial_sample();
+    project.save(&named.0).unwrap();
+    let written = fs::read(named.0.join("project.json")).unwrap();
+    let Positional(positional) = serde_json::from_slice(&written).unwrap();
+    let mut named_keys = Vec::new();
+    collect_keys(&positional, &mut named_keys);
+    named_keys.sort();
+    named_keys.dedup();
+    assert_eq!(
+        named_keys,
+        ["custom", "floor"],
+        "only enum variants stay named"
+    );
+
+    let dir = TestDir::new();
+    let manifest = dir.0.join("project.json");
+    fs::write(&manifest, serde_json::to_vec(&positional).unwrap()).unwrap();
+    let reopened = Project::open(&dir.0).unwrap();
+    assert_eq!(
+        reopened.maps()[&MapId(1)].dungeon,
+        project.maps()[&MapId(1)].dungeon
+    );
+    reopened.save(&dir.0).unwrap();
+    assert!(!dir.0.join("project.pre-v2.json").exists());
+    assert_eq!(fs::read(&manifest).unwrap(), written);
+}
+
+#[cfg(unix)]
+#[test]
+fn read_only_directory_refuses_save_and_keeps_the_manifest() {
+    use std::os::unix::fs::PermissionsExt;
+    // Root bypasses directory permissions, so the save would succeed.
+    if unsafe { libc::geteuid() } == 0 {
+        eprintln!("skipped: running as root ignores the read-only directory");
+        return;
+    }
+    let dir = TestDir::new();
+    let project = sample();
+    project.save(&dir.0).unwrap();
+    let manifest = dir.0.join("project.json");
+    let before = fs::read(&manifest).unwrap();
+    fs::set_permissions(&dir.0, fs::Permissions::from_mode(0o555)).unwrap();
+    let result = project.save(&dir.0);
+    fs::set_permissions(&dir.0, fs::Permissions::from_mode(0o755)).unwrap();
+    let Err(SaveError::BeforeReplace(err)) = result else {
+        panic!("saved into a read-only directory: {result:?}");
+    };
+    assert_eq!(err.kind(), ErrorKind::PermissionDenied);
+    assert_eq!(fs::read(&manifest).unwrap(), before);
+    assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
+}
+
+#[cfg(unix)]
+#[test]
+fn migration_backup_path_that_is_a_directory_or_symlink_aborts_the_save() {
+    use std::os::unix::fs::symlink;
+    let legacy = include_bytes!("../fixtures/cardinal-project-v1.json");
+    for occupant in ["directory", "symlink"] {
+        let dir = TestDir::new();
+        let manifest = dir.0.join("project.json");
+        let backup = dir.0.join("project.pre-v2.json");
+        let target = dir.0.join("target.json");
+        fs::write(&manifest, legacy).unwrap();
+        if occupant == "directory" {
+            fs::create_dir(&backup).unwrap();
+        } else {
+            fs::write(&target, legacy).unwrap();
+            symlink(&target, &backup).unwrap();
+        }
+        let project = Project::open(&dir.0).unwrap();
+        let Err(SaveError::BeforeReplace(err)) = project.save(&dir.0) else {
+            panic!("{occupant}: save was not refused before replacement");
+        };
+        assert_eq!(err.kind(), ErrorKind::InvalidInput, "{occupant}: {err}");
+        assert!(err.to_string().contains("regular project file"), "{err}");
+        assert_eq!(fs::read(&manifest).unwrap(), legacy);
+        if occupant == "directory" {
+            assert!(backup.is_dir());
+        } else {
+            assert_eq!(fs::read_link(&backup).unwrap(), target);
+            assert_eq!(fs::read(&target).unwrap(), legacy);
+        }
+    }
+}
+
+fn collect_keys(value: &Value, keys: &mut Vec<String>) {
+    match value {
+        Value::Object(fields) => {
+            for (key, child) in fields {
+                keys.push(key.clone());
+                collect_keys(child, keys);
+            }
+        }
+        Value::Array(items) => items.iter().for_each(|child| collect_keys(child, keys)),
+        _ => {}
+    }
 }
