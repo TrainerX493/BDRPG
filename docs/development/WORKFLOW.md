@@ -62,7 +62,9 @@ Run `tools/verify.sh` from any directory. It runs these steps in order, stops at
 5. `python3 editor/build.py`, then `node tests/workshop.mjs` and `node tests/workshop-ui.mjs`
 6. The `walk` routes in the README, compared line for line with their expected output
 
-When a change alters a route on purpose, update the expected output in the script and the README together. Desktop probe changes also build `spikes/desktop` and need the pointer check above. Bend claims follow the [feasibility gate](../FORMAL-VERIFICATION.md).
+[CI](../../.github/workflows/verify.yml) runs the suite on every push and pull request, and [builds the desktop probe](../../.github/workflows/desktop-probe.yml) weekly and when `spikes/desktop` or the toolchain pin changes.
+
+When a change alters a route on purpose, update the expected output in the script and the README together. Desktop probe changes also need the pointer check above. Bend claims follow the [feasibility gate](../FORMAL-VERIFICATION.md).
 
 ## Checkpoints
 
