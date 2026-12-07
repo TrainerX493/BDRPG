@@ -19,7 +19,6 @@
 //! versus clear.
 use super::{Block, Obstruction, Point};
 use crate::metrics::Dimensions;
-use std::cmp::Ordering;
 
 pub(super) struct Collision {
     solids: Vec<(Obstruction, Block)>,
@@ -53,14 +52,21 @@ impl Collision {
     }
 
     fn segment(&self, from: Point, to: Point) -> Option<Obstruction> {
-        self.solids
-            .iter()
-            .filter_map(|&(source, block)| {
-                contact(block, from, to, self.dimensions).map(|enter| (enter, source))
-            })
-            // `min_by` keeps the first of equal minima: insertion order breaks ties.
-            .min_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(Ordering::Equal))
-            .map(|(_, source)| source)
+        let mut first: Option<(f64, Obstruction)> = None;
+        for &(source, block) in &self.solids {
+            let Some(enter) = contact(block, from, to, self.dimensions) else {
+                continue;
+            };
+            // Nothing precedes 0 (-0.0, from a start against a high face, equals it too), and
+            // the strict `<` below keeps the earliest-inserted of equal fractions.
+            if enter == 0.0 {
+                return Some(source);
+            }
+            if first.is_none_or(|(best, _)| enter < best) {
+                first = Some((enter, source));
+            }
+        }
+        first.map(|(_, source)| source)
     }
 }
 
@@ -259,5 +265,42 @@ mod tests {
         );
         assert_eq!(world(&[a, b]).at([0.0; 3]), Some(wall(1)));
         assert_eq!(world(&[b, a]).at([0.0; 3]), Some(wall(2)));
+    }
+
+    #[test]
+    fn a_later_segment_cannot_win_with_a_smaller_fraction() {
+        let near = (wall(1), slab([900.0, 0.0, -100.0], [1100.0, 3000.0, 100.0]));
+        let far = (
+            wall(2),
+            slab([2300.0, 0.0, -100.0], [2400.0, 3000.0, 100.0]),
+        );
+        let route = [[0.0; 3], [2000.0, 0.0, 0.0], [4000.0, 0.0, 0.0]];
+        assert_eq!(world(&[far, near]).sweep(&route), Some(wall(1)));
+    }
+
+    #[test]
+    fn a_rising_body_meets_a_roof_through_its_head() {
+        let roof = (
+            wall(2),
+            slab([-3000.0, 2000.0, -1000.0], [3000.0, 2000.0, 1000.0]),
+        );
+        let post = (
+            wall(1),
+            slab([1250.0, 0.0, -100.0], [1350.0, 3000.0, 100.0]),
+        );
+        let route = [[0.0; 3], [2000.0, 300.0, 0.0]];
+        assert_eq!(world(&[roof, post]).sweep(&route), Some(wall(1)));
+    }
+
+    #[test]
+    fn touching_a_high_face_ties_with_starting_inside() {
+        let a = (wall(1), slab([-100.0, 0.0, -100.0], [100.0, 1000.0, 100.0]));
+        let b = (
+            wall(2),
+            slab([-1000.0, 0.0, -100.0], [-250.0, 1000.0, 100.0]),
+        );
+        let route = [[0.0; 3], [-2000.0, 0.0, 0.0]];
+        assert_eq!(world(&[a, b]).sweep(&route), Some(wall(1)));
+        assert_eq!(world(&[b, a]).sweep(&route), Some(wall(2)));
     }
 }
