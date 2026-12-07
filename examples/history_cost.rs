@@ -70,8 +70,10 @@ fn grid_node(size: usize, x: usize, z: usize) -> NodeId {
     NodeId((1 + x + z * size) as u64)
 }
 
-fn initial_map(size: usize) -> Dungeon {
-    let mut edits = Vec::with_capacity(size * size + size * size / 8 + 1);
+/// A filled square with a north wall on every eighth row, or with `dense` north and west
+/// walls on every cell.
+fn initial_map(size: usize, dense: bool) -> Dungeon {
+    let mut edits = Vec::new();
     for z in 0..size {
         for x in 0..size {
             edits.push(Edit::Paint(
@@ -80,16 +82,25 @@ fn initial_map(size: usize) -> Dungeon {
             ));
         }
     }
-    for z in (0..size).step_by(8) {
+    let (rows, sides): (usize, &[Side]) = if dense {
+        (1, &[Side::North, Side::West])
+    } else {
+        (8, &[Side::North])
+    };
+    let mut id = 0;
+    for z in (0..size).step_by(rows) {
         for x in 0..size {
-            edits.push(Edit::SetBoundary(
-                grid_node(size, x, z),
-                Side::North,
-                Boundary {
-                    id: BoundaryId((1 + z / 8 * size + x) as u64),
-                    kind: BoundaryKind::Wall,
-                },
-            ));
+            for &side in sides {
+                id += 1;
+                edits.push(Edit::SetBoundary(
+                    grid_node(size, x, z),
+                    side,
+                    Boundary {
+                        id: BoundaryId(id),
+                        kind: BoundaryKind::Wall,
+                    },
+                ));
+            }
         }
     }
     edits.push(Edit::SetStart(Some(grid_node(size, 0, 0))));
@@ -256,13 +267,18 @@ fn rss_growth(before: Option<i64>, after: Option<i64>) -> String {
 
 fn main() -> Result<(), String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let size = match args.as_slice() {
-        [value] => value.parse().ok().filter(|&size: &usize| size > 0),
-        _ => None,
-    }
-    .ok_or("usage: history_cost SIZE (one size per process, e.g. 32, 64 or 128)")?;
+    let (size, dense) = match args.as_slice() {
+        [size] => (size, false),
+        [size, mode] if mode == "dense" => (size, true),
+        _ => (&String::new(), false),
+    };
+    let size = size
+        .parse()
+        .ok()
+        .filter(|&size: &usize| size > 0)
+        .ok_or("usage: history_cost SIZE [dense] (one size per process, e.g. 32, 64 or 128)")?;
 
-    let initial = initial_map(size);
+    let initial = initial_map(size, dense);
     let batches = strokes(size, &initial);
     let main = ROUNDS * 10;
     let center = main / 2;
@@ -331,7 +347,8 @@ fn main() -> Result<(), String> {
 
     let kib = |bytes: usize| bytes / 1024;
     println!(
-        "size={size} fill50_us={} evict50_us={} evict_p95_us={} undo50_ns={} redo50_ns={} branch10_us={} plain100_us={} map_start_kib={} map_end_kib={} log_fill_kib={} log_evict_kib={} log_branch_kib={} fill_rss_delta_kib={} evict_rss_delta_kib={}",
+        "size={size} walls={} fill50_us={} evict50_us={} evict_p95_us={} undo50_ns={} redo50_ns={} branch10_us={} plain100_us={} map_start_kib={} map_end_kib={} log_fill_kib={} log_evict_kib={} log_branch_kib={} fill_rss_delta_kib={} evict_rss_delta_kib={}",
+        if dense { "dense" } else { "every8" },
         fill.as_micros(),
         evict.as_micros(),
         p95.as_micros(),

@@ -9,11 +9,12 @@ for run in $(seq 15); do
         echo "load=$(cut -d' ' -f1 /proc/loadavg) $(./target/release/examples/history_cost "$size")"
     done
 done
+./target/release/examples/history_cost 128 dense
 ```
 
 ## Workload
 
-The fixture is a filled square with north walls on every eighth row. All commands are prepared before timing, with IDs taken from the fixture's allocators. Ten rounds east of the square each commit ten transactions on a new row:
+The fixture is a filled square with north walls on every eighth row. With `dense`, it has north and west walls on every cell instead. All commands are prepared before timing, with IDs taken from the fixture's allocators. Ten rounds east of the square each commit ten transactions on a new row:
 
 1. Paint eight floors.
 2. Draw a north wall on each.
@@ -26,7 +27,7 @@ The fixture is a filled square with north walls on every eighth row. All command
 9. Erase two floors.
 10. Move the start.
 
-The first 50 transactions fill the log (`fill50_us`). The next 50 also evict the oldest snapshot (`evict50_us`, with nearest-rank p95 per transaction). The program then times 50 undos and 50 redos as groups, and checks that the 51st undo fails. The branching phase runs ten cycles: undo four, redo one, then commit a new transaction, which abandons the other three redo snapshots, and check that redo now fails (`branch10_us`). Finally the same 100 transactions run through `Dungeon::edited` with no history, dropping each replaced map (`plain100_us`). This baseline runs after the history is dropped.
+The first 50 transactions fill the log (`fill50_us`). The next 50 also evict the oldest snapshot (`evict50_us`, with nearest-rank p95 per transaction). The program then times 50 undos and 50 redos as groups, and checks that the 51st undo fails. The branching phase runs ten cycles: undo four, redo one, then commit a new transaction, which abandons the other three redo snapshots, and check that redo now fails (`branch10_us`). Finally the same 100 transactions run with no history (`plain100_us`): each clones the map into a candidate, applies the edits and drops the replaced map. This baseline runs after the history is dropped.
 
 Outside the timed sections, a replay oracle checks the map after each phase. It applies the transactions that should be in effect to the fixture and compares floors, boundaries, transitions, stair runs, start, surfaces and anchors.
 
@@ -56,13 +57,15 @@ Release build on the development host, an Intel Core i7-1185G7 (8 threads, `powe
 
 Heap sizes were identical in every run, and RSS varied by at most 64 KiB. A second batch of fifteen at load 4.0–4.3 the same morning gave timing medians within 30 % of these, the largest gap being eviction p95 at 128² (665 µs). Single runs reached three times the median in both batches, so compare medians.
 
+Stored walls set the bytes per cell. A filled 128² map takes 1,497 KiB (94 B per cell) with the default fixture and 5,360 KiB (335 B per cell) with `dense`, so a full log of 50 snapshots retains 73.1 MiB or 262 MiB.
+
 ## Recommendation
 
-Keep whole snapshots through P2. History costs memory, not edit time.
+On 2026-12-07 the owner kept whole snapshots under a 256 MiB history budget, which may change as the product develops. History costs memory, not edit time.
 
-- **Time.** At 128², a transaction takes about 0.55 ms with history and 0.35 ms without. The 0.35 ms is the candidate clone in `Dungeon::edited`, which every transaction pays with or without history. History adds about 0.2 ms, which this benchmark does not break down further. Each P2 edit then recompiles, and compiling a filled 128² map takes 36–44 ms of the 50-ms budget. Undo and redo swap maps in about 0.1 µs.
-- **Memory.** A full log holds 50 copies of the map, about 94 bytes per filled cell each, so 4.7 KiB per cell. A filled 128² map retains 74 MiB, and every open map document keeps its own log.
+- **Time.** At 128², a transaction takes about 0.55 ms with history and 0.35 ms without. Every transaction pays the 0.35 ms baseline, history or not. The likely main cause of history's extra 0.2 ms, not yet tested, is the whole-map comparison `candidate != *current` in `UndoLog::commit`, which the baseline skips. Each P2 edit then recompiles, and compiling a filled 128² map takes 36–44 ms of the 50-ms budget. Undo and redo swap maps in about 0.1 µs.
+- **Memory.** A full log holds 50 copies of the map: 4.6 KiB per filled cell with the default fixture and 16.4 KiB with `dense`. Every open map document keeps its own log.
 
-The named alternative is structural sharing: store the map's collections in persistent ordered maps, such as the `im` crate's `OrdMap`, so consecutive snapshots share unchanged nodes. Undo stays a swap, transactions stay all-or-nothing, and the candidate clone becomes cheap as well. Command-inverse diffs would also shrink memory, but they keep the candidate clone and need an exact inverse for every edit, including erase cascades and allocation high-water marks.
+Switch when projected history exceeds the budget: each map open for editing contributes its measured heap size times 50, and the sum passes 256 MiB. That allows about 3.5 filled 128² maps with the default fixture, and slightly less than one with `dense`. Time is not the trigger. Scaling linearly, a whole transaction with history reaches 5 ms, 10 % of the 50-ms budget, only near 400², where compiling is already far over it.
 
-Switch when retained history for the maps a session can edit is projected to exceed 256 MiB (the owner may set a different budget). At 4.7 KiB per cell that is about 57,000 filled cells under full logs: one filled 240² map, or four filled 128² maps. Time is not the trigger. Scaling linearly, a whole transaction with history reaches 5 ms, 10 % of the budget, only near 400², where compiling is already far over it.
+The alternative is structural sharing: store the map's collections in persistent ordered maps, such as `OrdMap` from `imbl` (the maintained fork of `im`), so consecutive snapshots share unchanged nodes. Undo stays a swap, transactions stay all-or-nothing, and the candidate clone becomes cheap as well. Command-inverse diffs would also shrink memory, but every edit would need an exact inverse, including the cascades of erasing a floor and the allocation high-water marks.
