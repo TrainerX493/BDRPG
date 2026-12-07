@@ -205,8 +205,8 @@ A **Navigation Link** derived from authored structure and applicable connection 
 An explicitly specified **Navigation Link** that does not depend solely on automatic neighbor connection rules.
 
 **Stair**:
-An **Authored Link** between different **Elevations** whose **Traversal Path** follows physical steps or a smoothed trajectory.
-_Avoid_: Steps (for the link), ramp, transition (unqualified).
+An **Authored Link** between different **Elevations** within one **Map** whose **Traversal Path** follows physical steps or a smoothed trajectory. Stairs that lead to another map are **Exits**.
+_Avoid_: Steps (for the link), ramp, transition (unqualified), exit.
 
 **Traversal**:
 Following one **Navigation Link**. It succeeds only with **Topological Validity**, **Physical Traversal Validity** and **Runtime Permission**, which are evaluated independently.
@@ -240,6 +240,14 @@ _Avoid_: Physical clearance, graph connectivity.
 **Portal**:
 A connection that transfers an entity between spatial locations without requiring a continuous physical traversal path between them.
 _Avoid_: Door, ordinary navigation link, staircase.
+
+**Exit**:
+A **Portal** placed on a wall or floor that takes the player to another **Map** when they walk into it or interact with it, like Etrian Odyssey's stairs. By default its destination lines up with the destination map's position, but the author may place it anywhere. Its look, from a full staircase model to a texture on a wall, is presentation.
+_Avoid_: Stair (for a link to another map), warp.
+
+**Warp**:
+A **Portal** the player triggers by stepping onto its floor location; a teleporter.
+_Avoid_: Exit.
 
 **Automatic Step**:
 A generated step between compatible **Surfaces** whose elevation difference falls within the configured step allowance.
@@ -514,7 +522,8 @@ _Avoid_: Editable project, Blender source file.
 - **Opening and Absence**: An explicit opening suppresses generated boundaries; an unassigned boundary has no authored assignment.
 - **Door and Doorway**: A door is a potentially stateful element; a doorway is an architectural opening.
 - **Connection**: Qualify it as a structural connector, navigation link, event link or map connection.
-- **Transition**: Qualify it as a **Camera Transition** or name the **Authored Link** kind (**Stair**, **Portal**).
+- **Transition**: Qualify it as a **Camera Transition** or name the **Authored Link** kind (**Stair**, **Portal**, **Exit**, **Warp**).
+- **Stair and Exit**: Resolved: what players call stairs between maps is an **Exit**; a **Stair** stays within one **Map**. In-map elevation changes use floors at different **Elevations**, joined by **Stairs**, ramps, bridges or raised platforms.
 - **Free Movement and Free Look**: The former concerns spatial movement; the latter concerns camera rotation.
 - **Workshop**: Resolved: write **Asset Workshop** or **Browser Workshop**, never the bare word.
 - **State and Variant**: Resolved: **Spatial State** is runtime; **State Variant**, **Presentation Variant** and **Structural Variant** are authored.

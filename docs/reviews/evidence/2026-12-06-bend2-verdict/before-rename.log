@@ -1,0 +1,13 @@
+# verification/PROOF.bend at a181dad (before the constructor rename)
+$ bend ~/.cache/bdrpg/scratch/PROOF-a181dad.bend --check-only
+SOME PROOFS FAIL
+Error:
+- expected : a fresh constructor name (duplicate declaration: Focus)
+- observed : 'Focus'
+Location:
+5 | type Key is Data:
+6>|   Focus{}
+  |   ^^^^^
+7 |   Other{id: Nat}
+exit=1
+

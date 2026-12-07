@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Run the full verification suite (docs/development/WORKFLOW.md) from any directory.
+# Stops at the first failing step, names it and exits 1.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+
+command -v cargo >/dev/null || PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
+if ! command -v cargo >/dev/null; then
+    echo "verify: cargo is not on PATH; see docs/development/WORKFLOW.md#developer-setup" >&2
+    exit 1
+fi
+
+step() {
+    local name=$1
+    shift
+    echo "==> $name"
+    if ! "$@"; then
+        echo "verify: FAILED at step: $name" >&2
+        exit 1
+    fi
+}
+
+pinned_rustc() {
+    local pin version
+    pin=$(sed -n 's/^channel = "\([0-9]*\.[0-9]*\.[0-9]*\)"$/\1/p' rust-toolchain.toml)
+    [[ -n $pin ]] || { echo 'rust-toolchain.toml must pin an exact channel = "X.Y.Z"' >&2; return 1; }
+    version=$(rustc --version) || return
+    echo "$version"
+    [[ $version == "rustc $pin "* ]] || { echo "expected rustc $pin from rust-toolchain.toml" >&2; return 1; }
+}
+
+step "toolchain" pinned_rustc
+
+# walk STATUS EXPECTED ARGS...: the example must exit with STATUS and print exactly EXPECTED.
+walk() {
+    local expected_status=$1 expected=$2 output status=0
+    shift 2
+    output=$(RUSTFLAGS="-D warnings" cargo run -q --locked --offline --example walk -- "$@" 2>&1) || status=$?
+    if [[ $status != "$expected_status" || $output != "$expected" ]]; then
+        printf 'walk %s: exit %s (expected %s)\n--- output\n%s\n--- expected\n%s\n' \
+            "$*" "$status" "$expected_status" "$output" "$expected" >&2
+        return 1
+    fi
+}
+
+archive_route='Start at 1
+1 -> 2 via Door(BoundaryId(1))
+2 -> 4 via Walk
+4 -> 5 via Walk
+5 -> 1 via Transition(Portal)
+Exits from 1: [2]'
+
+walk_routes() {
+    walk 0 "$archive_route" archive 2 4 5 1 &&
+        walk 0 'Start at 10
+10 -> 20 via Walk
+20 -> 30 via Walk
+30 -> 40 via Walk
+Exits from 40: [30]' cardinal 20 30 40 &&
+        walk 1 'Start at 1
+No connection from 1 to 5' archive 5 || return 1
+    local dir
+    dir=$(mktemp -d) || return 1
+    walk 0 "Created $dir/dungeon with maps 1 (Cardinal) and 2 (Archive)" create "$dir/dungeon" &&
+        walk 0 "$archive_route" project "$dir/dungeon" 2 2 4 5 1
+    local status=$?
+    rm -rf "$dir"
+    return $status
+}
+
+step "rustfmt" cargo fmt --all -- --check
+step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings
+step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings
+step "tests (debug)" env RUSTFLAGS="-D warnings" cargo test --workspace --locked --offline
+step "tests (release)" env RUSTFLAGS="-D warnings" cargo test --workspace --locked --offline --release
+step "workshop build" python3 editor/build.py
+step "workshop tests" node tests/workshop.mjs
+step "workshop UI tests" node tests/workshop-ui.mjs
+step "walk routes" walk_routes
+echo "verify: all steps passed"

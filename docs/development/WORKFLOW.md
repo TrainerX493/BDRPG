@@ -11,10 +11,10 @@ This is the permanent path from a requirement to integrated work. The engineerin
 | 3. Spec, tickets and triage | Larger work gets a spec with behavior, scope, out-of-scope items, acceptance criteria and the evidence that will prove it. It is broken into vertical slices with blocking edges; **the owner approves the breakdown before issues are created in bulk.** Each issue gets `bug`/`enhancement` and one [state label](../agents/triage-labels.md); owner decisions are `ready-for-human`. | `/to-spec`, `/to-tickets`, `/triage` | GitHub issues in a milestone with native "blocked by" edges and evidence in their acceptance criteria. |
 | 4. Implementation and testing | One agent or person takes one unblocked issue and branches from the integration branch (see [Checkpoints](#checkpoints)). Changes go through commands and transactions; Browser Workshop compatibility fixtures and persisted IDs are preserved. The implementer runs the [full suite](#full-verification-suite) and shows each new test failing under a mutation of the behavior it protects. | `/implement`, `tdd`, `diagnosing-bugs`, `codebase-design` | Commits on a branch, with commands and results. |
 | 5. Evidence | Before and after evidence of the kind the ticket names: real app captures for visible changes, traces, fixture round trips, measurements or checker verdicts otherwise ([evidence policy](../agents/z-stack.md)). | `z-stack:evidence` | An evidence folder with exact SHAs and capture conditions. |
-| 6. Independent review | **Mandatory.** A fresh reviewer runs the checks and examines the evidence. See [Independent review](#independent-review). | `code-review` supplements it but doesn't satisfy it | The reviewer's report, posted as a comment on the PR. |
-| 7. Corrections and reinspection | Findings are fixed (Critical and High block; Medium is fixed or deferred in writing). Evidence the fixes affect is recaptured, and a new reviewer reinspects. | `z-stack:evidence` | Correction commits and a reinspection report, both in the PR thread. |
+| 6. Independent review | **Mandatory.** A fresh reviewer runs the checks and examines the evidence. See [Independent review](#independent-review). | `code-review` supplements it but doesn't satisfy it | The reviewer's report, posted as a comment on the issue or PR. |
+| 7. Corrections and reinspection | Findings are fixed (Critical and High block; Medium is fixed or deferred in writing). Evidence the fixes affect is recaptured, and a new reviewer reinspects. | `z-stack:evidence` | Correction commits and a reinspection report, both in the issue or PR thread. |
 | 8. Pull request | Opened only when the owner asks, directly or through a skill they started. The body states the problem and the fix, shows real evidence pinned to its evidence commit, and closes its issues. It leaves draft only when its evidence and reviews are in. | `pr`, `z-stack:pr-evidence` | A reviewable PR. |
-| 9. Integration and documentation | Merge after review passes. Write the review summary in `docs/reviews/` (see [Independent review](#independent-review)). Close each issue with a comment linking the review summary and the verifying commit; issues with unresolved Critical or High findings stay open. Update what the change touched: [roadmap](../ROADMAP.md), [audit register](../AUDIT-FOLLOW-UP.md), [test plan](../TEST-PLAN.md), [architecture](../ARCHITECTURE.md), [data model](../DATA-MODEL.md), glossary, ADRs or [decision register](../DESIGN-DECISIONS.md). Status is reported as observed, never in advance. | `domain-modeling` | A merged PR, closed issues, updated docs and a recoverable checkpoint. |
+| 9. Integration and documentation | Merge after review passes. Without a PR, the lead merges the reviewed branch into `master` with `--no-ff` and pushes, as the owner approved on 2026-12-06. Write the review summary in `docs/reviews/` (see [Independent review](#independent-review)). Close each issue with a comment linking the review summary and the verifying commit; issues with unresolved Critical or High findings stay open. Update what the change touched: [roadmap](../ROADMAP.md), [audit register](../AUDIT-FOLLOW-UP.md), [test plan](../TEST-PLAN.md), [architecture](../ARCHITECTURE.md), [data model](../DATA-MODEL.md), glossary, ADRs or [decision register](../DESIGN-DECISIONS.md). Status is reported as observed, never in advance. | `domain-modeling` | A merged PR, closed issues, updated docs and a recoverable checkpoint. |
 
 Architecture work follows `/improve-codebase-architecture`. Significant refactors are presented to the owner before implementation. Each one must preserve behavior, gets its own independent review and gets its own checkpoint.
 
@@ -27,32 +27,44 @@ Every coherent implementation task requires it ([AGENTS.md](../../AGENTS.md)). T
 - **Each finding has a severity, evidence, a remedy and a verdict.** The report ends with PASS, PASS WITH FOLLOW-UPS, CHANGES REQUIRED or REVIEW INCOMPLETE. REVIEW INCOMPLETE blocks closing the ticket until the missing evidence is obtained or the owner accepts the gap.
 - **Critical and High findings block integration.** Medium findings are fixed, or deferred with a written justification and an issue or audit row. Low findings and suggestions are recorded.
 - **Corrections are reinspected.** After fixes, a new reviewer (not a follow-up message to the old one) checks the corrections against the findings. Rounds are named R1, R1b, … (implementation) or AR1, AR1b, … (architecture refactors).
-- **Review discussion lives in the PR.** Once the owner has asked for the PR, open it as a draft before the first review. The lead posts each reviewer's report verbatim as a PR comment, with the brief in a collapsed `<details>` block, and answers findings and corrections in the same thread. Reviewers return their report as their final answer and write no files.
-- **The repository keeps a short summary.** When a review series ends, the lead writes `docs/reviews/<series>.md` (for example `R1.md`): one row per round with the reviewed commit, verdict and a link to the PR comment; the fixes applied; each deferral with its justification or the audit row or issue that holds it; anything not yet reinspected; and the checkpoint. Design decisions go in the [decision register](../DESIGN-DECISIONS.md) or an [ADR](../adr/), not in the summary.
+- **Review discussion lives in the issue, or in the PR when the owner asked for one.** A requested PR opens as a draft before the first review. The lead posts each reviewer's report verbatim as a comment there, with the brief in a collapsed `<details>` block, and answers findings and corrections in the same thread. Reviewers return their report as their final answer and write no files.
+- **The repository keeps a short summary.** When a review series ends, the lead writes `docs/reviews/<series>.md` (for example `R1.md`): one row per round with the reviewed commit, verdict and a link to the report comment; the fixes applied; each deferral with its justification or the audit row or issue that holds it; anything not yet reinspected; and the checkpoint. Design decisions go in the [decision register](../DESIGN-DECISIONS.md) or an [ADR](../adr/), not in the summary.
 - **Evidence that a claim relies on** goes in `docs/reviews/evidence/<date>-<topic>/`.
 
-## Full verification suite
+## Developer setup
 
-Until the toolchain is pinned (#1), Rust lives in a user-local install that isn't on the default PATH:
+[rust-toolchain.toml](../../rust-toolchain.toml) pins Rust 1.100.1 with rustfmt, Clippy and the wasm32-unknown-unknown target, and rustup selects it inside the repository. You also need a C linker (`cc`), Python 3 and Node.js (verified with 3.14 and 26). The desktop probe also needs [Bevy's Linux system packages](https://github.com/bevyengine/bevy/blob/main/docs/linux_dependencies.md), which your distribution installs with root. Rust itself installs in your home directory without root:
 
 ```sh
 export CARGO_HOME=$HOME/.cache/bdrpg/cargo RUSTUP_HOME=$HOME/.cache/bdrpg/rustup
 export PATH="$CARGO_HOME/bin:$PATH"
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --default-toolchain none
+rustup toolchain install    # from the repository root: installs the pinned toolchain
+cargo fetch --locked        # the suite runs offline
 ```
 
-Run from the repository root:
+Any user-local `CARGO_HOME` and `RUSTUP_HOME` work; these are the ones the development host uses. If a shell reports `cargo: command not found`, `$CARGO_HOME/bin` isn't on its PATH: run the exports again or add them to your shell profile. `tools/verify.sh` finds Cargo through `CARGO_HOME`, or `~/.cargo` when it is unset.
 
-```sh
-cargo fmt --all -- --check
-cargo clippy --workspace --all-targets --locked --offline -- -D warnings
-cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings
-RUSTFLAGS="-D warnings" cargo test --workspace --locked --offline
-RUSTFLAGS="-D warnings" cargo test --workspace --locked --offline --release
-python3 editor/build.py && node tests/workshop.mjs && node tests/workshop-ui.mjs
-cargo run --offline --example walk -- archive 2 4 5 1   # and the routes in README.md
-```
+To launch each part:
 
-Desktop probe changes also build `spikes/desktop` and need a visual check on a machine with a compositor. Bend claims follow the [feasibility gate](../FORMAL-VERIFICATION.md).
+- **`walk`:** `cargo run --example walk -- archive 2 4 5 1`, and the other routes in the [README](../../README.md#run-the-rust-spatial-kernel).
+- **Browser Workshop:** `python3 editor/build.py`, then open `target/Passage Workshop.html`.
+- **Desktop probe:** `(cd spikes/desktop && cargo build --locked)` takes about 3.5 minutes cold. Run `spikes/desktop/target/debug/bdrpg-desktop-probe` under a Wayland or X11 compositor, then click the button: "Clicks" must go from 0 to 1. The built binary runs without the exports.
+
+## Full verification suite
+
+Run `tools/verify.sh` from any directory. It runs these steps in order, stops at the first failure, names the failing step and exits 1:
+
+1. `rustc --version`, which must match the channel in `rust-toolchain.toml`; rustup installs the pinned toolchain first if it is missing
+2. `cargo fmt --all -- --check`
+3. Clippy with `-D warnings` on all targets, for the host and for wasm32
+4. `cargo test --workspace --locked --offline` with `RUSTFLAGS="-D warnings"`, in debug and in `--release`
+5. `python3 editor/build.py`, then `node tests/workshop.mjs` and `node tests/workshop-ui.mjs`
+6. The `walk` routes in the README, compared line for line with their expected output
+
+[CI](../../.github/workflows/verify.yml) runs the suite on every push and pull request, and [builds the desktop probe](../../.github/workflows/desktop-probe.yml) weekly and when `spikes/desktop` or the toolchain pin changes.
+
+When a change alters a route on purpose, update the expected output in the script and the README together. Desktop probe changes also need the pointer check above. Bend claims follow the [feasibility gate](../FORMAL-VERIFICATION.md).
 
 ## Checkpoints
 
