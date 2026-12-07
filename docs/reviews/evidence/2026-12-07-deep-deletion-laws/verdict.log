@@ -1,4 +1,4 @@
-# at the working tree on 8c80591; <scratch> is outside the repository
+# at the working tree on 2736ce9; <scratch> is outside the repository
 
 $ bend version
 bend 2.0.40
@@ -9,7 +9,7 @@ Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3cc
 exit=0
 
 $ sha256sum verification/LAWS.bend verification/PROOF.bend
-a86d747153e660d288103b543afee25b83acb6e10775241e960b95b275270ba4  verification/LAWS.bend
+63b87ea920f9033651101f541a49c41496421f53a1a0b5255fd098162163d7e9  verification/LAWS.bend
 f81b44de69b16450a7399ff17c38f2ca566dd4b8bf60b238e6d0775e6ad1f194  verification/PROOF.bend
 exit=0
 

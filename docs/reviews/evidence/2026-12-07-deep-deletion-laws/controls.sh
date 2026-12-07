@@ -93,7 +93,7 @@ sed -E -i "$vacuous" "$out/weak_wellformed/PROOF.bend"
 verdict weak_wellformed fail "Location: L.wellformed_one_src"
 # Deleting the meaning laws and their proofs lets it check, but changes LAWS.bend's hash.
 rm -rf "$out/weak_unguarded"; cp -r "$out/weak_wellformed" "$out/weak_unguarded"
-sed -i '/^# What the helpers mean. These pin/,$d' "$out/weak_unguarded/LAWS.bend"
+sed -i '/^# What the helpers mean: same is equality/,$d' "$out/weak_unguarded/LAWS.bend"
 sed -i '/^def L.same_refl(/,/^$/d; /^def L.same_eq(/,/^$/d; /^# What the helpers mean$/,$d' "$out/weak_unguarded/PROOF.bend"
 echo "== weak_unguarded: weak_wellformed without the meaning laws (expected to check)"
 verdict weak_unguarded pass

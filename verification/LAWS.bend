@@ -113,7 +113,8 @@ law link_effect:
   {link_of(erase(g, x), a, b)
     == Bool.and(Bool.not(same(a, x)), Bool.and(Bool.not(same(b, x)), link_of(g, a, b))) : Bool}
 
-# What the helpers mean. These pin each definition the laws above mention.
+# What the helpers mean: same is equality on Nat, and membership and
+# well-formedness are fixed on graphs with one node or one link.
 
 # same is equality on Nat.
 law same_refl:
