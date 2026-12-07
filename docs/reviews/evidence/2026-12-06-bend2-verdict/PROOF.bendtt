@@ -1,28 +1,28 @@
-Key.arms : ∀x0 : <Key.Focus, Key.Other> -> *(.Q2) =
-  λ{.Key.Focus: <()>; λ{.Key.Other: Σx0 : Nat -> <()>; λ{}}}
+Key.arms : ∀x0 : <Deleted, Kept> -> *(.Q2) =
+  λ{.Deleted: <()>; λ{.Kept: Σx0 : Nat -> <()>; λ{}}}
 
 Key : *(.Q2) =
-  Σx0 : <Key.Focus, Key.Other> -> (Key.arms x0)
+  Σx0 : <Deleted, Kept> -> (Key.arms x0)
 
 node__after : ∀x0 : Key -> ∀x1 : Bool -> Bool =
-  λ{(,): λ{.Key.Focus: λ{(): λx0 => (.False, ()); λ{}}; λ{.Key.Other: λ{(,): λx0 => λ{(): λx1 => x1; λ{}}}; λ{}}}}
+  λ{(,): λ{.Deleted: λ{(): λx0 => (.False, ()); λ{}}; λ{.Kept: λ{(,): λx0 => λ{(): λx1 => x1; λ{}}}; λ{}}}}
 
 link__after : ∀x0 : Key -> ∀x1 : Key -> ∀x2 : Bool -> Bool =
-  λ{(,): λ{.Key.Focus: λ{(): λx0 => λx1 => (.False, ()); λ{}}; λ{.Key.Other: λ{(,): λx0 => λ{(): λ{(,): λ{.Key.Focus: λ{(): λx1 => (.False, ()); λ{}}; λ{.Key.Other: λ{(,): λx1 => λ{(): λx2 => x2; λ{}}}; λ{}}}}; λ{}}}; λ{}}}}
+  λ{(,): λ{.Deleted: λ{(): λx0 => λx1 => (.False, ()); λ{}}; λ{.Kept: λ{(,): λx0 => λ{(): λ{(,): λ{.Deleted: λ{(): λx1 => (.False, ()); λ{}}; λ{.Kept: λ{(,): λx1 => λ{(): λx2 => x2; λ{}}}; λ{}}}}; λ{}}}; λ{}}}}
 
-deleted__node__absent : ∀x0 : Bool -> {(node__after (.Key.Focus, ()) x0) == (.False, ()) : Bool} =
+deleted__node__absent : ∀x0 : Bool -> {(node__after (.Deleted, ()) x0) == (.False, ()) : Bool} =
   λx0 => {==}
 
-unrelated__node__preserved : ∀x0 : Nat -> ∀x1 : Bool -> {(node__after (.Key.Other, (x0, ())) x1) == x1 : Bool} =
+unrelated__node__preserved : ∀x0 : Nat -> ∀x1 : Bool -> {(node__after (.Kept, (x0, ())) x1) == x1 : Bool} =
   λx0 => λx1 => {==}
 
-outgoing__absent : ∀x0 : Key -> ∀x1 : Bool -> {(link__after (.Key.Focus, ()) x0 x1) == (.False, ()) : Bool} =
-  λ{(,): λ{.Key.Focus: λ{(): λx0 => {==}; λ{}}; λ{.Key.Other: λ{(,): λx0 => λ{(): λx1 => {==}; λ{}}}; λ{}}}}
+outgoing__absent : ∀x0 : Key -> ∀x1 : Bool -> {(link__after (.Deleted, ()) x0 x1) == (.False, ()) : Bool} =
+  λ{(,): λ{.Deleted: λ{(): λx0 => {==}; λ{}}; λ{.Kept: λ{(,): λx0 => λ{(): λx1 => {==}; λ{}}}; λ{}}}}
 
-incoming__absent : ∀x0 : Key -> ∀x1 : Bool -> {(link__after x0 (.Key.Focus, ()) x1) == (.False, ()) : Bool} =
-  λ{(,): λ{.Key.Focus: λ{(): λx0 => {==}; λ{}}; λ{.Key.Other: λ{(,): λx0 => λ{(): λx1 => {==}; λ{}}}; λ{}}}}
+incoming__absent : ∀x0 : Key -> ∀x1 : Bool -> {(link__after x0 (.Deleted, ()) x1) == (.False, ()) : Bool} =
+  λ{(,): λ{.Deleted: λ{(): λx0 => {==}; λ{}}; λ{.Kept: λ{(,): λx0 => λ{(): λx1 => {==}; λ{}}}; λ{}}}}
 
-unrelated__link__preserved : ∀x0 : Nat -> ∀x1 : Nat -> ∀x2 : Bool -> {(link__after (.Key.Other, (x0, ())) (.Key.Other, (x1, ())) x2) == x2 : Bool} =
+unrelated__link__preserved : ∀x0 : Nat -> ∀x1 : Nat -> ∀x2 : Bool -> {(link__after (.Kept, (x0, ())) (.Kept, (x1, ())) x2) == x2 : Bool} =
   λx0 => λx1 => λx2 => {==}
 
 Bool.arms : ∀x0 : <False, True> -> *(.Q2) =

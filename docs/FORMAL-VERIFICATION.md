@@ -22,19 +22,19 @@ export PATH="$ELAN_HOME/bin:$HOME/.cache/bdrpg/bend/bin:$PATH"
 bend verification/PROOF.bend --verdict     # ALL PROOFS CHECK, exit 0
 ```
 
-The first verdict took 26 s, almost all of it building the kernel. `BEND_NO_TELEMETRY=1` stops the daily version check against bend-lang.com.
+Only the elan installer script is pinned; it fetches the latest elan release, while the Lean toolchain the verdict depends on is pinned to v4.34.0. The first verdict took 26 s, almost all of it building the kernel. `BEND_NO_TELEMETRY=1` stops the daily version check against bend-lang.com.
 
 | Law | Statement | Verdict |
 |---|---|---|
-| `deleted_node_absent` | For every `present`, `node_after(Key.Focus{}, present) == False{}` | Checked |
-| `unrelated_node_preserved` | For every `id` and `present`, `node_after(Key.Other{id}, present) == present` | Checked |
-| `outgoing_absent` | For every `dst: Key` and `present`, `link_after(Key.Focus{}, dst, present) == False{}` | Checked |
-| `incoming_absent` | For every `src: Key` and `present`, `link_after(src, Key.Focus{}, present) == False{}` | Checked |
-| `unrelated_link_preserved` | For every `src`, `dst` and `present`, `link_after(Key.Other{src}, Key.Other{dst}, present) == present` | Checked |
+| `deleted_node_absent` | For every `present`, `node_after(Deleted{}, present) == False{}` | Checked |
+| `unrelated_node_preserved` | For every `id` and `present`, `node_after(Kept{id}, present) == present` | Checked |
+| `outgoing_absent` | For every `dst: Key` and `present`, `link_after(Deleted{}, dst, present) == False{}` | Checked |
+| `incoming_absent` | For every `src: Key` and `present`, `link_after(src, Deleted{}, present) == False{}` | Checked |
+| `unrelated_link_preserved` | For every `src`, `dst` and `present`, `link_after(Kept{src}, Kept{dst}, present) == present` | Checked |
 
-Each law holds by computation on a two-case abstraction of IDs: every proof is `{==}`, so the verdict confirms that the model's case table says what the laws say. Its real content is the `Key.Focus`/`Key.Other` partition, whose mapping to concrete IDs is #3.
+Each law holds by computation on a two-case abstraction of IDs: every proof is `{==}` after at most one case split, so the verdict confirms that the model's case table says what the laws say. Its real content is the `Deleted`/`Kept` partition, whose mapping to concrete IDs is #3.
 
-Negative controls show each verdict depends on the model for the stated law; the law text itself is protected only by review, since a weakened statement still checks. Five model mutations each falsify one law, and the verdict fails at that law. A `?TODO` proof and a law without a proof both fail. The kernel alone rejects a translation whose `node_after` keeps the deleted node. Base already declares a `Focus` constructor, so the model's constructors became `Key.Focus` and `Key.Other`. No law changed otherwise. [Verdict log](reviews/evidence/2026-12-06-bend2-verdict/verdict.log) · [controls](reviews/evidence/2026-12-06-bend2-verdict/controls.log) · [before the rename](reviews/evidence/2026-12-06-bend2-verdict/before-rename.log) · [kernel translation](reviews/evidence/2026-12-06-bend2-verdict/PROOF.bendtt)
+Negative controls show each verdict depends on the model for the stated law; the law text itself is protected only by review, since a weakened statement still checks. Five model mutations each falsify one law, and the verdict fails at that law. A `?TODO` proof and a law without a proof both fail. The kernel alone rejects a translation whose `node_after` keeps the deleted node. Base already declares a `Focus` constructor, so the owner chose new names for the model's constructors: `Focus` became `Deleted` and `Other` became `Kept`. No law changed otherwise. [Verdict log](reviews/evidence/2026-12-06-bend2-verdict/verdict.log) · [controls](reviews/evidence/2026-12-06-bend2-verdict/controls.log) · [before the rename](reviews/evidence/2026-12-06-bend2-verdict/before-rename.log) · [kernel translation](reviews/evidence/2026-12-06-bend2-verdict/PROOF.bendtt)
 
 ### Trust
 
@@ -44,7 +44,7 @@ Bend has no separate trust report. `--verdict` prints ALL PROOFS CHECK only when
 - The kernel translation holds 13 definitions: the model, the five laws, and Base's `Bool` and `Nat`. Each has a body. Its law types match the statements above.
 - The verdict trusts the front end's translation, which has no proof, the kernel source (including its `.bendtt` parser, whose `partial def`s no Lean theorem covers), Lean 4.34.0 and the C compiler behind `leanc`. The `bend` front end is the published release binary, checked only by its asset digest, not rebuilt from the commit. The kernel source contains no `sorry`, `axiom` or `admit`, and Lean accepted every proof in it while building. This verdict does not audit what the kernel's theorems state.
 
-[PROOF.bend](../verification/PROOF.bend) models membership of a node or directed link after deleting a distinguished ID. `Key.Focus` denotes equality with the selected ID. `Key.Other(n)` retains the identity of another node. Mapping concrete IDs to this partition is a separate correspondence obligation (#3).
+[PROOF.bend](../verification/PROOF.bend) models membership of a node or directed link after deleting a distinguished ID. `Deleted` denotes equality with the selected ID. `Kept(n)` retains the identity of another node. Mapping concrete IDs to this partition is a separate correspondence obligation (#3).
 
 The Rust test `deletion_matches_membership_model_for_three_ids_and_both_link_states` checks 54 input combinations, including self-links and absent links, using real erase commands. This is bounded test evidence. The [portable passage cases](../verification/passage-cases.json) independently exercise the Rust/Wasm ABI on ordinary, stepped, blocked, malformed and ambiguous input.
 

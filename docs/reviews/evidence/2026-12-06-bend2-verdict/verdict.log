@@ -7,7 +7,7 @@ Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3cc
 exit=0
 
 $ sha256sum verification/PROOF.bend
-e1a18adbbfb4a99dd27bfddff60b5a79d615201bee96b19bb6cb8970b1d36f6a  verification/PROOF.bend
+1ec2f6cbd7f509ea6606a8a0459ad4eb9f612570f8acf17fe3a1229d586314ec  verification/PROOF.bend
 exit=0
 
 $ bend verification/PROOF.bend --check-only

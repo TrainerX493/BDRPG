@@ -1,5 +1,5 @@
 $ bash docs/reviews/evidence/2026-12-06-bend2-verdict/controls.sh verification/PROOF.bend docs/reviews/evidence/2026-12-06-bend2-verdict/PROOF.bendtt ~/.bend/bendtt/<hash>/bendtt <scratch>
-== L1_focus_node_kept (bend --verdict)
+== L1_deleted_node_kept (bend --verdict)
    12c12
    <       False{}
    ---
@@ -17,7 +17,7 @@ Location: deleted_node_absent
 31 | 
 Note: the left side of the equality is the expected, the right side is the observed.
    exit=1
-== L2_other_node_dropped (bend --verdict)
+== L2_kept_node_dropped (bend --verdict)
    14c14
    <       was_present
    ---
@@ -48,10 +48,10 @@ Error:
 Context:
 - present : Bool
 Location: outgoing_absent
-47 |     case Key.Focus{}:
+47 |     case Deleted{}:
 48>|       {==}
    |       ^^^^
-49 |     case Key.Other{id}:
+49 |     case Kept{id}:
 Note: the left side of the equality is the expected, the right side is the observed.
    exit=1
 == L4_incoming_kept (bend --verdict)
@@ -67,13 +67,13 @@ Context:
 - id      : Nat
 - present : Bool
 Location: incoming_absent
-61 |     case Key.Other{id}:
+61 |     case Kept{id}:
 62>|       {==}
    |       ^^^^
 63 | 
 Note: the left side of the equality is the expected, the right side is the observed.
    exit=1
-== L5_other_link_dropped (bend --verdict)
+== L5_kept_link_dropped (bend --verdict)
    23c23
    <       was_present
    ---
@@ -113,12 +113,12 @@ The code is incomplete, and not a valid proof yet.
    exit=1
 == kernel_L1 (bendtt kernel only)
    8c8
-   <   λ{(,): λ{.Key.Focus: λ{(): λx0 => (.False, ()); λ{}}; λ{.Key.Other: λ{(,): λx0 => λ{(): λx1 => x1; λ{}}}; λ{}}}}
+   <   λ{(,): λ{.Deleted: λ{(): λx0 => (.False, ()); λ{}}; λ{.Kept: λ{(,): λx0 => λ{(): λx1 => x1; λ{}}}; λ{}}}}
    ---
-   >   λ{(,): λ{.Key.Focus: λ{(): λx0 => x0; λ{}}; λ{.Key.Other: λ{(,): λx0 => λ{(): λx1 => x1; λ{}}}; λ{}}}}
+   >   λ{(,): λ{.Deleted: λ{(): λx0 => x0; λ{}}; λ{.Kept: λ{(,): λx0 => λ{(): λx1 => x1; λ{}}}; λ{}}}}
 SOME PROOFS FAIL
 In deleted__node__absent:
-expected: ((node__after (.Key.Focus, ())) x0)
+expected: ((node__after (.Deleted, ())) x0)
 observed: (.False, ())
-   exit=1
+exit=1
 controls exit=0
