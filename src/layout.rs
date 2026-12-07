@@ -139,7 +139,7 @@ pub struct LayoutRecords {
 }
 
 /// The surface and anchor IDs one transaction creates, checked against the marks
-/// committed before it. A single [`Layout::apply`] is its own transaction.
+/// committed before it.
 pub(crate) struct LayoutClaims {
     last_surface_id: u64,
     last_anchor_id: u64,
@@ -293,6 +293,7 @@ impl Layout {
             .collect()
     }
 
+    /// Each call is its own transaction, so IDs created across calls must increase.
     pub fn apply(
         &mut self,
         edit: LayoutEdit,
