@@ -8,7 +8,7 @@ use serde_json::value::RawValue;
 use std::collections::{btree_map::Entry, BTreeMap};
 use std::fmt;
 use std::fs::{self, File, OpenOptions};
-use std::io::{self, BufReader, BufWriter, Read, Write};
+use std::io::{self, BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 
 const MANIFEST: &str = "project.json";
@@ -82,7 +82,7 @@ fn open_manifest(path: &Path) -> io::Result<File> {
     Ok(file)
 }
 
-/// Why this build refuses to save over an existing manifest whose bytes it can read.
+/// Why a save refuses to replace an existing manifest whose bytes [`Project::open`] rejects.
 #[derive(Debug)]
 pub enum ManifestProblem {
     /// The file ends before its JSON value does.
@@ -92,6 +92,8 @@ pub enum ManifestProblem {
     UnsupportedFormat(String),
     UnsupportedProjectVersion(u32),
     UnsupportedCardinalVersion(u32),
+    /// Supported versions that [`Project::open`] still rejects, such as a broken record.
+    InvalidProject(io::Error),
 }
 
 impl fmt::Display for ManifestProblem {
@@ -107,6 +109,7 @@ impl fmt::Display for ManifestProblem {
             Self::UnsupportedCardinalVersion(version) => {
                 write!(f, "cardinal map version {version} is not supported by this build")
             }
+            Self::InvalidProject(err) => write!(f, "invalid project: {err}"),
         }
     }
 }
@@ -129,6 +132,7 @@ impl std::error::Error for UnreadableManifest {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match &self.problem {
             ManifestProblem::InvalidJson(err) => Some(err),
+            ManifestProblem::InvalidProject(err) => Some(err),
             _ => None,
         }
     }
@@ -203,6 +207,8 @@ fn inspect_destination(path: &Path) -> io::Result<Destination> {
         .find(|m| !matches!(m.cardinal_version, 1 | CARDINAL_VERSION))
     {
         ManifestProblem::UnsupportedCardinalVersion(map.cardinal_version)
+    } else if let Err(err) = Project::decode(&bytes) {
+        ManifestProblem::InvalidProject(err)
     } else if maps.iter().all(|m| m.cardinal_version == CARDINAL_VERSION) {
         return Ok(Destination::Current);
     } else {
@@ -297,8 +303,13 @@ impl Project {
 
     /// Validate all maps before publishing a project to the caller.
     pub fn open(directory: &Path) -> io::Result<Self> {
-        let input = BufReader::new(open_manifest(&directory.join(MANIFEST))?);
-        let file: Manifest = serde_json::from_reader(input)?;
+        let mut bytes = Vec::new();
+        open_manifest(&directory.join(MANIFEST))?.read_to_end(&mut bytes)?;
+        Self::decode(&bytes)
+    }
+
+    fn decode(bytes: &[u8]) -> io::Result<Self> {
+        let file: Manifest = serde_json::from_slice(bytes)?;
         if file.format != FORMAT || file.project_version != PROJECT_VERSION {
             return Err(invalid(format!(
                 "unsupported project format {:?} version {}",

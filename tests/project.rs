@@ -703,6 +703,29 @@ fn save_over_an_unreadable_manifest_names_the_file_and_the_problem() {
 }
 
 #[test]
+fn a_broken_record_in_a_supported_version_is_refused_and_recoverable() {
+    let dir = TestDir::new();
+    sample().save(&dir.0).unwrap();
+    let manifest = dir.0.join("project.json");
+    let mut data: Value = serde_json::from_slice(&fs::read(&manifest).unwrap()).unwrap();
+    data["maps"][1]["records"]["transitions"][0]["to"] = json!(9999);
+    let broken = serde_json::to_vec(&data).unwrap();
+    let (problem, message) = refusal(&broken);
+    assert!(
+        matches!(problem, ManifestProblem::InvalidProject(_)),
+        "{message}"
+    );
+    assert!(message.contains(": invalid project: map 2: "), "{message}");
+    fs::write(&manifest, &broken).unwrap();
+    let sidecar = sample()
+        .save_preserving_unreadable(&dir.0)
+        .unwrap()
+        .unwrap();
+    assert_eq!(fs::read(sidecar).unwrap(), broken);
+    Project::open(&dir.0).unwrap();
+}
+
+#[test]
 fn recovery_keeps_the_exact_bytes_then_saves_a_project_that_reopens() {
     for bytes in unreadable_manifests() {
         let dir = TestDir::new();
