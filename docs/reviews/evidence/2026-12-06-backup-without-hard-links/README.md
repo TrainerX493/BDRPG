@@ -13,7 +13,7 @@ cc -O2 -o nolinkfs nolinkfs.c $(pkg-config --cflags --libs fuse3)
 mkdir backing mnt && ./nolinkfs backing mnt
 M=$PWD/mnt
 for rev in eea638b 356d048; do
-  mkdir -p /tmp/p/$rev && git archive $rev | tar -x -C /tmp/p/$rev
+  mkdir -p /tmp/p/$rev && (cd "$(git rev-parse --show-toplevel)" && git archive $rev) | tar -x -C /tmp/p/$rev
   mkdir -p /tmp/p/$rev/examples && cp probe.rs /tmp/p/$rev/examples/
   (cd /tmp/p/$rev && CARGO_TARGET_DIR=/tmp/p/$rev/target cargo run --offline --example probe -- "$M/probe" fixtures/cardinal-project-v1.json)
 done
