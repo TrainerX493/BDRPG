@@ -77,4 +77,5 @@ step "workshop build" python3 editor/build.py
 step "workshop tests" node tests/workshop.mjs
 step "workshop UI tests" node tests/workshop-ui.mjs
 step "walk routes" walk_routes
+step "scratch cleanup" tests/clean-scratch.sh
 echo "verify: all steps passed"
