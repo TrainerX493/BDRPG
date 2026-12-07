@@ -5,7 +5,7 @@ use crate::dungeon::{
 use crate::layout::SurfaceRef;
 use crate::metrics::Dimensions;
 use crate::spatial::{Cell, Edge, Side};
-use collision::Collision;
+use collision::Solids;
 use std::collections::BTreeMap;
 
 mod collision;
@@ -293,12 +293,12 @@ impl Dungeon {
         let mut links = BTreeMap::new();
         let mut boundaries = Vec::new();
         let mut generated_walls = BTreeMap::new();
-        let mut collision = Collision::new(dimensions);
+        let mut solids = Solids::new(dimensions);
         for (&edge, &boundary) in self.boundaries() {
             let blocks = boundary_blocks(edge, boundary.kind, dimensions);
             if !blocks.is_empty() {
                 for &block in &blocks {
-                    collision.insert(Obstruction::AuthoredBoundary(edge, boundary.id), block);
+                    solids.insert(Obstruction::AuthoredBoundary(edge, boundary.id), block);
                 }
                 boundaries.push(PlanBoundary {
                     edge,
@@ -315,7 +315,7 @@ impl Dungeon {
                     if self.exterior_walls() && boundary.is_none() {
                         let block = boundary_blocks(edge, BoundaryKind::Wall, dimensions)[0];
                         generated_walls.insert(edge, block.meters());
-                        collision.insert(Obstruction::GeneratedWall(edge), block);
+                        solids.insert(Obstruction::GeneratedWall(edge), block);
                     }
                     continue;
                 };
@@ -343,7 +343,7 @@ impl Dungeon {
             let y = f64::from(surface.level.0) * f64::from(dimensions.elevation_mm);
             let [x0, z0] = surface.min.map(|n| n as f64 * scale);
             let [x1, z1] = surface.max.map(|n| n as f64 * scale);
-            collision.insert(
+            solids.insert(
                 Obstruction::Surface(owner),
                 Block {
                     min: [x0, y, z0],
@@ -369,13 +369,14 @@ impl Dungeon {
                     }
                     Ok(flight) => {
                         for &block in &flight.treads {
-                            collision.insert(Obstruction::StairTread(t.id), block);
+                            solids.insert(Obstruction::StairTread(t.id), block);
                         }
                         stair_flights.insert(t.id, flight);
                     }
                 }
             }
         }
+        let collision = solids.index();
         let occupancy = self
             .floors()
             .iter()
