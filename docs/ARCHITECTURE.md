@@ -43,4 +43,4 @@ Stairs are abstract (`AbstractStair`) until `SetStairRun` enables a derived stra
 
 `Preview::try_follow` checks, in order: link existence, origin, physical traversal, then a caller-supplied runtime permission closure. A rejection leaves the player in place. Runtime permission (locks, flags) therefore never substitutes for, or is masked by, the physical check.
 
-Legacy passage files also admit exact endpoint joins at sharp turns. The painted workshop has its own shallow-bend and deliberate-turn rules. Porting passage data to the native editor requires a fixture for a 90° corner and a near-reversing join so the importer can diagnose conflicting geometry.
+Legacy passage files also admit exact endpoint joins at sharp turns. The painted workshop has its own shallow-bend and deliberate-turn rules. The movement fixtures include a 90° corner and a 135° near-reversing join so a future importer can diagnose conflicting geometry. On the grid, the near-reversing cell also borders the cell two steps back, a neighbor the passage join does not connect.

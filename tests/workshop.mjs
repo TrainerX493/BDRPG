@@ -51,23 +51,29 @@ const routes = JSON.parse(await readFile(new URL('../verification/movement-route
 for (const route of routes) {
   test('passage route: ' + route.name, async () => {
     const {exports: core} = await WebAssembly.instantiate(wasm);
-    // Each label is one piece. Connect successive endpoints at the turn of the floor trace.
-    let x = 0, y = 0;
-    const headings = [[1, 0], [0, -1], [-1, 0], [0, 1]];
+    // Each label is one piece ending at its cell. It starts where the piece of the previous
+    // cell, or of the junction named in branchFrom, ends, so turns sit at the cell they turn at.
+    const parent = i => route.branchFrom?.[i] ?? i - 1;
+    const heading = (a, b) => {
+      const [ax, ay] = route.cells[a], [bx, by] = route.cells[b];
+      const h = [0, 2, 4, 6, 8, 10, 12, 14].find(
+          h => Math.sign(core.vector(h, 0)) === bx - ax && Math.sign(core.vector(h, 1)) === by - ay);
+      assert.ok(h !== undefined, `cells ${a} and ${b} are not neighbors`);
+      return h;
+    };
+    const ends = [];
     for (let i = 0; i < route.cells.length; i++) {
-      const start = Math.min(i, route.cells.length - 2);
-      const [ax, ay] = route.cells[start], [bx, by] = route.cells[start + 1];
-      const heading = 4 * headings.findIndex(([dx, dy]) => bx - ax === dx && by - ay === dy);
-      assert.ok(heading >= 0);
+      const h = i === 0 ? heading(0, 1) : heading(parent(i), i);
+      const [x, y] = i === 0 ? [0, 0] : ends[parent(i)];
       const entryWall = route.wallAfter === i - 1 ? 1 : 0;
-      assert.equal(core.add(x, y, heading, 1, route.cells[i][2], entryWall), 1);
-      x += core.vector(heading, 0);
-      y += core.vector(heading, 1);
+      assert.equal(core.add(x, y, h, 1, route.cells[i][2], entryWall), 1);
+      ends.push([x + core.vector(h, 0), y + core.vector(h, 1)]);
     }
     for (const move of route.moves) {
       const before = core.position(0);
-      assert.equal(Boolean(core.walk(move.input)), before !== move.arrive);
-      assert.equal(core.position(0), move.arrive);
+      const arrive = move.passageArrive ?? move.arrive;
+      assert.equal(Boolean(core.walk(move.input)), before !== arrive);
+      assert.equal(core.position(0), arrive);
     }
   });
 }
