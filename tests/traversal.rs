@@ -424,158 +424,28 @@ fn generated_exterior_walls_block_a_stair_until_both_edges_are_opened() {
     assert_eq!(both.compile().traversal(up), Some(&Traversal::Stair));
 }
 
+/// 400 one-storey flights derive 4,800 risers, beyond the 4,096-riser per-map
+/// budget that refused flights before #9.
 #[test]
-fn derived_stair_risers_are_budgeted_per_map_with_a_distinct_cause() {
-    use bdrpg::navigation::{MAX_MAP_STAIR_RISERS, MAX_STAIR_RISERS};
-    let flights = MAX_MAP_STAIR_RISERS / MAX_STAIR_RISERS + 2;
-    let dims = Dimensions {
-        elevation_mm: MAX_STAIR_RISERS as u32,
-        step_mm: 1,
-        tread_min_mm: 1,
-        ..Dimensions::default()
-    };
-    let mut edits = vec![
-        Edit::SetDimensions(dims),
-        Edit::Paint(A, Cell::new(0, 0, 0)),
-        Edit::Paint(B, Cell::new(2, 0, 1)),
-        Edit::SetStart(Some(A)),
-    ];
-    for id in 1..=flights as u64 {
-        edits.push(transition(id, A, B, TransitionKind::Stair));
-        edits.push(Edit::SetStairRun(TransitionId(id), true));
-    }
-    let started = std::time::Instant::now();
-    let map = Dungeon::default().edited(&edits).unwrap().compile();
-    assert!(started.elapsed() < std::time::Duration::from_secs(10));
-    let within = MAX_MAP_STAIR_RISERS / MAX_STAIR_RISERS;
-    for id in 1..=flights as u64 {
-        let link = LinkId::Transition(TransitionId(id));
-        if id as usize <= within {
-            assert_eq!(map.traversal(link), Some(&Traversal::Stair), "flight {id}");
-        } else {
-            assert_eq!(
-                map.traversal(link),
-                Some(&Traversal::Blocked(Obstruction::StairBudgetExceeded)),
-                "flight {id}"
-            );
-            assert!(map.stair_flight(TransitionId(id)).is_none());
-        }
-    }
-}
-
-/// Prefix rule (R1c F2): after the first valid run that does not fit, every later
-/// enabled run is refused, even one small enough to fit; invalid runs spend nothing.
-#[test]
-fn stair_budget_uses_a_prefix_rule_in_transition_order() {
-    use bdrpg::navigation::MAX_STAIR_RISERS;
-    let full = MAX_STAIR_RISERS as u32;
-    let dims = Dimensions {
-        elevation_mm: 1,
-        step_mm: 1,
-        tread_min_mm: 1,
-        ..Dimensions::default()
-    };
-    // Level differences give riser counts: 1 mm per level and 1 mm steps.
-    let c = NodeId(3);
-    let d = NodeId(4);
-    let e = NodeId(5);
-    let mut edits = vec![
-        Edit::SetDimensions(dims),
-        Edit::Paint(A, Cell::new(0, 0, 0)),
-        Edit::Paint(B, Cell::new(2, 0, full as i16)),
-        Edit::Paint(c, Cell::new(0, 2, 0)),
-        Edit::Paint(d, Cell::new(2, 2, 24)),
-        Edit::Paint(e, Cell::new(1, 1, 5)),
-        Edit::SetStart(Some(A)),
-    ];
-    // 1-3: full flights (3072 risers); 4: invalid (noncardinal), spends nothing;
-    // 5: 1000 risers, fits (24 left); 6: a full flight that does not fit;
-    // 7: 24 risers that would fit but follow the first refusal; 8: invalid after
-    // the overflow still reports its geometric cause.
-    let five = NodeId(6);
-    edits.push(Edit::Paint(five, Cell::new(2, 0, 1000)));
-    let runs = [
-        (A, B),
-        (A, B),
-        (A, B),
-        (A, e),
-        (A, five),
-        (A, B),
-        (c, d),
-        (A, e),
-    ];
-    for (i, &(from, to)) in runs.iter().enumerate() {
-        let id = i as u64 + 1;
-        edits.push(transition(id, from, to, TransitionKind::Stair));
-        edits.push(Edit::SetStairRun(TransitionId(id), true));
-    }
-    let map = Dungeon::default().edited(&edits).unwrap().compile();
-    let verdict = |id| map.traversal(LinkId::Transition(TransitionId(id))).copied();
-    for id in [1, 2, 3, 5] {
-        assert!(map.stair_flight(TransitionId(id)).is_some(), "flight {id}");
-    }
-    for id in [4, 8] {
-        assert_eq!(
-            verdict(id),
-            Some(Traversal::Blocked(Obstruction::InvalidStairRun)),
-            "flight {id}"
-        );
-    }
-    for id in 6..=7 {
-        assert!(map.stair_flight(TransitionId(id)).is_none(), "flight {id}");
-        assert_eq!(
-            verdict(id),
-            Some(Traversal::Blocked(Obstruction::StairBudgetExceeded)),
-            "flight {id}"
-        );
-    }
-}
-
-/// The budget is a compatibility-relevant constant: pin it with literal values (R1d G2).
-#[test]
-fn default_dimensions_derive_exactly_341_one_storey_flights() {
+fn every_valid_flight_derives_regardless_of_map_total() {
     let mut edits = vec![
         Edit::Paint(A, Cell::new(0, 0, 0)),
         Edit::Paint(B, Cell::new(2, 0, 12)),
         Edit::SetStart(Some(A)),
     ];
-    for id in 1..=342 {
+    for id in 1..=400 {
         edits.push(transition(id, A, B, TransitionKind::Stair));
         edits.push(Edit::SetStairRun(TransitionId(id), true));
     }
     let map = Dungeon::default().edited(&edits).unwrap().compile();
-    assert_eq!(map.stair_flight(TransitionId(1)).unwrap().treads.len(), 12);
-    assert!(map.stair_flight(TransitionId(341)).is_some());
-    assert_eq!(
-        map.traversal(LinkId::Transition(TransitionId(342))),
-        Some(&Traversal::Blocked(Obstruction::StairBudgetExceeded))
-    );
-
-    // Exactly 4096: four 1024-riser flights fit, and a further 1-riser flight does not.
-    let dims = Dimensions {
-        elevation_mm: 1,
-        step_mm: 1,
-        tread_min_mm: 1,
-        ..Dimensions::default()
-    };
-    let one = NodeId(3);
-    let mut edits = vec![
-        Edit::SetDimensions(dims),
-        Edit::Paint(A, Cell::new(0, 0, 0)),
-        Edit::Paint(B, Cell::new(2, 0, 1024)),
-        Edit::Paint(one, Cell::new(0, 2, 1)),
-    ];
-    for id in 1..=5 {
-        let to = if id == 5 { one } else { B };
-        edits.push(transition(id, A, to, TransitionKind::Stair));
-        edits.push(Edit::SetStairRun(TransitionId(id), true));
+    for id in 1..=400 {
+        assert_eq!(map.stair_flight(TransitionId(id)).unwrap().treads.len(), 12);
+        assert_eq!(
+            map.traversal(LinkId::Transition(TransitionId(id))),
+            Some(&Traversal::Stair),
+            "flight {id}"
+        );
     }
-    let map = Dungeon::default().edited(&edits).unwrap().compile();
-    assert!(map.stair_flight(TransitionId(4)).is_some());
-    assert_eq!(
-        map.traversal(LinkId::Transition(TransitionId(5))),
-        Some(&Traversal::Blocked(Obstruction::StairBudgetExceeded))
-    );
 }
 
 const STAIR: LinkId = LinkId::Transition(TransitionId(1));

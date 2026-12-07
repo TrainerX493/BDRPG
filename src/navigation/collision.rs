@@ -1,10 +1,8 @@
 //! Physical obstruction of the body's Collision Profile against compiled solids.
 //!
-//! `compile` inserts every solid before its first query, then asks two questions:
-//! what obstructs a body standing at a point, and what obstructs a body moving
-//! along a route. How the answer is found (today a linear scan; a spatial index is
-//! planned, audit A13) stays behind this interface. An implementation may rely on
-//! all insertions preceding the first query.
+//! `compile` inserts every solid into `Solids`, then indexes them once and asks
+//! `Collision` two questions: what obstructs a body standing at a point, and what
+//! obstructs a body moving along a route.
 //!
 //! Reporting rule (audit A15 L1): the reported obstruction is the one the body
 //! touches first along the route. Segments are checked in route order, so any
@@ -15,17 +13,37 @@
 //! boundaries, then generated walls, then surfaces, then stair treads, and that
 //! order breaks ties among equally early contacts. Ties are the norm for `at` and
 //! for segments that start inside or against a solid, where contacts are at 0.
-//! Any replacement must preserve the reported obstruction, not only blocked
-//! versus clear.
+//!
+//! The index (audit A13) buckets each solid, expanded by the body, into the
+//! horizontal squares of side `cell_mm` it overlaps. `contact` never reports a
+//! solid whose expanded box misses the segment's bounding box on x or z, so a
+//! segment evaluates only the solids in buckets that box overlaps. It applies the
+//! same `contact` to the same values as a full scan and keeps the least
+//! (fraction, insertion index), so it reports what a full scan would.
 use super::{Block, Obstruction, Point};
 use crate::metrics::Dimensions;
+use std::collections::HashMap;
 
-pub(super) struct Collision {
-    solids: Vec<(Obstruction, Block)>,
+/// A solid spanning more buckets than this is checked by every query instead.
+/// The body is narrower than a cell, so a floor or wall spans at most 3 × 3.
+const MAX_BUCKETS_PER_SOLID: u128 = 64;
+
+type Buckets = HashMap<(i64, i64), Vec<usize>>;
+
+/// A solid as the open box the foot point must enter: expanded by the body's
+/// square horizontal footprint and downward by its height.
+#[derive(Clone, Copy)]
+struct Expanded {
+    low: Point,
+    high: Point,
+}
+
+pub(super) struct Solids {
+    solids: Vec<(Obstruction, Expanded)>,
     dimensions: Dimensions,
 }
 
-impl Collision {
+impl Solids {
     pub(super) fn new(dimensions: Dimensions) -> Self {
         Self {
             solids: Vec::new(),
@@ -35,9 +53,70 @@ impl Collision {
 
     /// Add a solid in millimeters, attributed to `source`.
     pub(super) fn insert(&mut self, source: Obstruction, block: Block) {
-        self.solids.push((source, block));
+        let half = f64::from(self.dimensions.body_width_mm) / 2.0;
+        let height = f64::from(self.dimensions.body_height_mm);
+        let low = [
+            block.min[0] - half,
+            block.min[1] - height,
+            block.min[2] - half,
+        ];
+        let high = [block.max[0] + half, block.max[1], block.max[2] + half];
+        self.solids.push((source, Expanded { low, high }));
     }
 
+    /// Every insertion precedes every query.
+    pub(super) fn index(self) -> Collision {
+        let grid = Grid(f64::from(self.dimensions.cell_mm));
+        let mut buckets = Buckets::default();
+        let mut wide = Vec::new();
+        for (i, (_, solid)) in self.solids.iter().enumerate() {
+            let [x0, x1] = grid.span(solid.low[0], solid.high[0]);
+            let [z0, z1] = grid.span(solid.low[2], solid.high[2]);
+            if Grid::count(x0, x1, z0, z1) > MAX_BUCKETS_PER_SOLID {
+                wide.push(i);
+                continue;
+            }
+            for x in x0..=x1 {
+                for z in z0..=z1 {
+                    buckets.entry((x, z)).or_default().push(i);
+                }
+            }
+        }
+        Collision {
+            solids: self.solids,
+            grid,
+            buckets,
+            wide,
+        }
+    }
+}
+
+/// Square horizontal buckets of one side length in millimeters.
+#[derive(Clone, Copy)]
+struct Grid(f64);
+
+impl Grid {
+    /// Buckets covering the closed interval between `a` and `b`. Division and
+    /// floor are monotone, so any value both intervals contain lands in a bucket
+    /// both spans contain.
+    fn span(self, a: f64, b: f64) -> [i64; 2] {
+        let bucket = |v: f64| (v / self.0).floor() as i64;
+        [bucket(a.min(b)), bucket(a.max(b))]
+    }
+
+    fn count(x0: i64, x1: i64, z0: i64, z1: i64) -> u128 {
+        (u128::from(x1.abs_diff(x0)) + 1) * (u128::from(z1.abs_diff(z0)) + 1)
+    }
+}
+
+pub(super) struct Collision {
+    solids: Vec<(Obstruction, Expanded)>,
+    grid: Grid,
+    buckets: Buckets,
+    wide: Vec<usize>,
+}
+
+impl Collision {
     /// The obstruction inside the standing volume of a body whose foot is at `point`.
     pub(super) fn at(&self, point: Point) -> Option<Obstruction> {
         self.segment(point, point)
@@ -52,13 +131,42 @@ impl Collision {
     }
 
     fn segment(&self, from: Point, to: Point) -> Option<Obstruction> {
+        let mut first: Option<(f64, usize)> = None;
+        let mut consider = |i: usize| {
+            let Some(enter) = contact(self.solids[i].1, from, to) else {
+                return;
+            };
+            // -0.0, from a start against a high face, equals 0.0 here, as in a full scan.
+            if first.is_none_or(|(best, j)| enter < best || (enter == best && i < j)) {
+                first = Some((enter, i));
+            }
+        };
+        let [x0, x1] = self.grid.span(from[0], to[0]);
+        let [z0, z1] = self.grid.span(from[2], to[2]);
+        // A segment spanning more buckets than the index holds is cheaper to scan in full.
+        if Grid::count(x0, x1, z0, z1) > self.buckets.len() as u128 {
+            (0..self.solids.len()).for_each(&mut consider);
+        } else {
+            self.wide.iter().copied().for_each(&mut consider);
+            for x in x0..=x1 {
+                for z in z0..=z1 {
+                    if let Some(bucket) = self.buckets.get(&(x, z)) {
+                        bucket.iter().copied().for_each(&mut consider);
+                    }
+                }
+            }
+        }
+        first.map(|(_, i)| self.solids[i].0)
+    }
+
+    /// The full scan in insertion order that the index must agree with.
+    #[cfg(test)]
+    fn scan(&self, from: Point, to: Point) -> Option<Obstruction> {
         let mut first: Option<(f64, Obstruction)> = None;
-        for &(source, block) in &self.solids {
-            let Some(enter) = contact(block, from, to, self.dimensions) else {
+        for &(source, solid) in &self.solids {
+            let Some(enter) = contact(solid, from, to) else {
                 continue;
             };
-            // Nothing precedes 0 (-0.0, from a start against a high face, equals it too), and
-            // the strict `<` below keeps the earliest-inserted of equal fractions.
             if enter == 0.0 {
                 return Some(source);
             }
@@ -70,23 +178,15 @@ impl Collision {
     }
 }
 
-/// Intersect a moving foot point with the open box expanded by the body's
-/// square horizontal footprint and by its height above the foot point, and
-/// return the fraction of the segment at which the body enters it.
+/// Intersect a moving foot point with an expanded solid and return the fraction
+/// of the segment at which the body enters it.
 /// Touching a face, at rest or while moving, does not obstruct.
 ///
 /// The fraction is a correctly rounded quotient of the values that decide
 /// obstruction. Rounding is monotone, so equal quotients tie exactly and a
 /// larger one never sorts first; quotients within an ulp may tie.
-fn contact(block: Block, from: Point, to: Point, dimensions: Dimensions) -> Option<f64> {
-    let half = f64::from(dimensions.body_width_mm) / 2.0;
-    let height = f64::from(dimensions.body_height_mm);
-    let low = [
-        block.min[0] - half,
-        block.min[1] - height,
-        block.min[2] - half,
-    ];
-    let high = [block.max[0] + half, block.max[1], block.max[2] + half];
+fn contact(solid: Expanded, from: Point, to: Point) -> Option<f64> {
+    let Expanded { low, high } = solid;
     let mut enter: f64 = 0.0;
     let mut exit: f64 = 1.0;
     for axis in 0..3 {
@@ -111,8 +211,9 @@ fn contact(block: Block, from: Point, to: Point, dimensions: Dimensions) -> Opti
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::dungeon::BoundaryId;
+    use crate::dungeon::{BoundaryId, BoundaryKind};
     use crate::layout::{SurfaceId, SurfaceRef};
+    use crate::navigation::{boundary_blocks, stair_flight};
     use crate::spatial::{Cell, Side};
 
     fn slab(min: Point, max: Point) -> Block {
@@ -125,11 +226,11 @@ mod tests {
 
     /// Default body: 500 mm wide, 1800 mm tall.
     fn world(solids: &[(Obstruction, Block)]) -> Collision {
-        let mut collision = Collision::new(Dimensions::default());
+        let mut world = Solids::new(Dimensions::default());
         for &(source, block) in solids {
-            collision.insert(source, block);
+            world.insert(source, block);
         }
-        collision
+        world.index()
     }
 
     #[test]
@@ -269,6 +370,8 @@ mod tests {
 
     #[test]
     fn a_later_segment_cannot_win_with_a_smaller_fraction() {
+        // The near post is entered at 0.325 and passed within segment 1; the far post is
+        // entered at 0.025 of segment 2. A wider near post would tie at 0 in segment 2.
         let near = (wall(1), slab([900.0, 0.0, -100.0], [1100.0, 3000.0, 100.0]));
         let far = (
             wall(2),
@@ -279,7 +382,8 @@ mod tests {
     }
 
     #[test]
-    fn a_rising_body_meets_a_roof_through_its_head() {
+    fn a_post_entered_sideways_precedes_a_roof_entered_through_the_head() {
+        // The head enters the roof through y at 2/3; the body enters the post through x at 1/2.
         let roof = (
             wall(2),
             slab([-3000.0, 2000.0, -1000.0], [3000.0, 2000.0, 1000.0]),
@@ -302,5 +406,188 @@ mod tests {
         let route = [[0.0; 3], [-2000.0, 0.0, 0.0]];
         assert_eq!(world(&[a, b]).sweep(&route), Some(wall(1)));
         assert_eq!(world(&[b, a]).sweep(&route), Some(wall(2)));
+    }
+
+    /// Xorshift, as in the AR1 probes.
+    struct Rng(u64);
+
+    impl Rng {
+        fn below(&mut self, n: u64) -> u64 {
+            self.0 ^= self.0 << 13;
+            self.0 ^= self.0 >> 7;
+            self.0 ^= self.0 << 17;
+            self.0 % n
+        }
+
+        fn range(&mut self, low: u32, high: u32) -> u32 {
+            low + self.below(u64::from(high - low) + 1) as u32
+        }
+    }
+
+    fn random_dimensions(r: &mut Rng) -> Dimensions {
+        if r.below(3) == 0 {
+            return Dimensions::default();
+        }
+        let cell_mm = r.range(400, 4000);
+        let wall_height_mm = r.range(500, 4000);
+        let body_height_mm = r.range(200, 3000);
+        let dimensions = Dimensions {
+            cell_mm,
+            wall_height_mm,
+            wall_thickness_mm: r.range(1, cell_mm / 2),
+            elevation_mm: r.range(1, 1000),
+            door_width_mm: r.range(1, cell_mm - 1),
+            door_height_mm: r.range(1, wall_height_mm - 1),
+            step_mm: r.range(1, 400),
+            eye_mm: r.range(1, body_height_mm),
+            body_height_mm,
+            body_width_mm: r.range(1, cell_mm - 1),
+            tread_min_mm: r.range(1, 300),
+        };
+        dimensions.validate().unwrap();
+        dimensions
+    }
+
+    /// Seeded maps in the AR1 probes' style: stacked and uneven levels, walls,
+    /// doors, cardinal and custom surfaces (some wide enough to skip the
+    /// buckets), long flights and lattice routes that tie exactly. Every solid
+    /// has its own label, so a wrong tie-break shows.
+    #[test]
+    fn the_index_reports_what_a_full_scan_reports() {
+        const CASES: u64 = 400;
+        let (mut blocked, mut clear, mut wide) = (0, 0, 0);
+        for case in 1..=CASES {
+            let mut r = Rng(case.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+            let dimensions = random_dimensions(&mut r);
+            let cell = f64::from(dimensions.cell_mm);
+            let size = 2 + r.below(5) as i32;
+            let mut cells = Vec::new();
+            for x in 0..size {
+                for z in 0..size {
+                    for _ in 0..1 + r.below(3) {
+                        let level = (r.below(4) * 8 + r.below(3) * r.below(4)) as i16;
+                        cells.push(Cell::new(x, z, level));
+                    }
+                }
+            }
+            let mut world = Solids::new(dimensions);
+            let mut label = 0;
+            let mut insert = |world: &mut Solids, block| {
+                label += 1;
+                world.insert(wall(label), block);
+            };
+            for _ in 0..r.below(2 * size as u64) {
+                let edge = cells[r.below(cells.len() as u64) as usize]
+                    .edge(Side::ALL[r.below(4) as usize]);
+                let kind = [BoundaryKind::Wall, BoundaryKind::Door][r.below(2) as usize];
+                for block in boundary_blocks(edge, kind, dimensions) {
+                    insert(&mut world, block);
+                }
+            }
+            for &cell in &cells {
+                for side in Side::ALL {
+                    if r.below(4) == 0 {
+                        insert(
+                            &mut world,
+                            boundary_blocks(cell.edge(side), BoundaryKind::Wall, dimensions)[0],
+                        );
+                    }
+                }
+            }
+            let floor = |c: Cell| {
+                let y = f64::from(c.level.0) * f64::from(dimensions.elevation_mm);
+                let (x, z) = (f64::from(c.x) * cell, f64::from(c.z) * cell);
+                slab([x, y, z], [x + cell, y, z + cell])
+            };
+            for &c in &cells {
+                insert(&mut world, floor(c));
+            }
+            let scale = cell / f64::from(2 + 2 * r.range(0, 3));
+            for _ in 0..r.below(12) {
+                let wide = if r.below(6) == 0 { 40.0 } else { 3.0 };
+                let span = |r: &mut Rng| (r.below(4 * size as u64) as f64 - 4.0) * scale;
+                let (x, z) = (span(&mut r), span(&mut r));
+                let (w, d) = (
+                    r.range(1, 8) as f64 * scale * wide / 3.0,
+                    r.range(1, 8) as f64 * scale * wide / 3.0,
+                );
+                let y = f64::from(r.range(0, 30)) * f64::from(dimensions.elevation_mm);
+                insert(&mut world, slab([x, y, z], [x + w, y, z + d]));
+            }
+            let mut routes: Vec<Vec<Point>> = Vec::new();
+            for _ in 0..r.below(4) {
+                let from = cells[r.below(cells.len() as u64) as usize];
+                let mut to = from;
+                to.level.0 += 1 + r.below(24) as i16;
+                if r.below(2) == 0 {
+                    to.x = r.range(0, size as u32 * 3) as i32 - size;
+                } else {
+                    to.z = r.range(0, size as u32 * 3) as i32 - size;
+                }
+                let (from, to) = if r.below(2) == 0 {
+                    (from, to)
+                } else {
+                    (to, from)
+                };
+                if let Ok(flight) = stair_flight(from, to, dimensions) {
+                    for &tread in &flight.treads {
+                        insert(&mut world, tread);
+                    }
+                    routes.push(flight.route);
+                }
+            }
+            let collision = world.index();
+            wide += usize::from(!collision.wide.is_empty());
+            for &c in &cells {
+                for side in Side::ALL {
+                    let to = c.neighbor(side).unwrap();
+                    routes.push(vec![dimensions.center_mm(c), dimensions.center_mm(to)]);
+                }
+            }
+            // Some routes reach far enough to span more buckets than the index holds.
+            let lattice = |r: &mut Rng, reach: f64| {
+                let across =
+                    |r: &mut Rng| (r.below(4 * size as u64 + 8) as f64 - 4.0) * reach * cell / 4.0;
+                let up = (r.below(40) as f64 - 4.0) * f64::from(dimensions.elevation_mm);
+                [across(r), up, across(r)]
+            };
+            for _ in 0..40 {
+                let reach = if r.below(10) == 0 { 6.0 } else { 1.0 };
+                let mut route = vec![lattice(&mut r, reach)];
+                for _ in 0..1 + r.below(3) {
+                    let mut next = lattice(&mut r, reach);
+                    if r.below(3) == 0 {
+                        next[1] = route.last().unwrap()[1];
+                    }
+                    route.push(next);
+                }
+                routes.push(route);
+            }
+            for route in &routes {
+                let expected = route
+                    .windows(2)
+                    .find_map(|pair| collision.scan(pair[0], pair[1]));
+                assert_eq!(
+                    collision.sweep(route),
+                    expected,
+                    "case {case}, route {route:?}"
+                );
+                if expected.is_some() {
+                    blocked += 1
+                } else {
+                    clear += 1
+                }
+                let start = route[0];
+                assert_eq!(
+                    collision.at(start),
+                    collision.scan(start, start),
+                    "case {case}, at {start:?}"
+                );
+            }
+        }
+        assert!(
+            blocked > 0 && clear > 0 && wide > 0,
+            "{blocked} {clear} {wide}"
+        );
     }
 }

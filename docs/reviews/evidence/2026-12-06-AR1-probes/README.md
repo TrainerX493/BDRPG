@@ -6,7 +6,7 @@ These four programs show that the collision refactor (`4578f0c` → `a5fe3ae`) l
 |---|---|---|---|---|
 | `lead.rs` | lead | 3000 | Random grids, levels, exterior walls, boundaries, surfaces, transitions; prints `compile()` | `9edb052847e284b44728bbbc20fd14f4b73d7de1bb1dc69105842dc178b6578f` |
 | `ar1.rs` | AR1 reviewer | 4000 | Stacked levels, long stairs, random `Dimensions`, up to 25 surfaces; `try_follow` over BFS paths with permits denied and allowed, plus `MissingLink` | `24a08663aba57bc7b6a659bc92be98b6da4004814fd25a6e4b94554250038cb7` |
-| `budget.rs` | AR1 reviewer | 300 | 4–11 flights of up to about 1000 risers; reaches `StairBudgetExceeded` | `606b587bab600737f7a620eb6cfeb4f57cc9b54417dc8ccf7e65f9e0b471982f` |
+| `budget.rs` | AR1 reviewer | 300 | 4–11 flights of up to about 1000 risers; reached `StairBudgetExceeded` until #9 removed the budget | `606b587bab600737f7a620eb6cfeb4f57cc9b54417dc8ccf7e65f9e0b471982f` |
 | `tie.rs` | AR1b reinspector | 2000 | Closely stacked levels, random `Dimensions` and subdivisions, up to 40 overlapping custom surfaces; `try_follow` on every link from up to 16 start nodes | `d95ac7e6c263b52593537e21aa24a6672a8c75ed3c5cb9e7b33e60429df92f17` |
 
 The hashes hold for both `4578f0c` and `a5fe3ae`. They change if any `Debug` output of the compiled map changes, including for unrelated reasons, so compare two builds of the same probe rather than relying on the hash at a later commit.

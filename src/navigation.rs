@@ -5,7 +5,7 @@ use crate::dungeon::{
 use crate::layout::SurfaceRef;
 use crate::metrics::Dimensions;
 use crate::spatial::{Cell, Edge, Side};
-use collision::Collision;
+use collision::Solids;
 use std::collections::BTreeMap;
 
 mod collision;
@@ -101,8 +101,6 @@ pub enum Obstruction {
     StairTread(TransitionId),
     /// The run is geometrically impossible: noncardinal, level, too steep or too long.
     InvalidStairRun,
-    /// The run is valid but the map's derived-riser budget was already spent.
-    StairBudgetExceeded,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -148,24 +146,11 @@ pub struct CompiledMap {
 /// Longer flights report `InvalidStairRun`, bounding allocation and sweep cost per flight.
 pub const MAX_STAIR_RISERS: usize = 1024;
 
-/// Total risers derived per map. Each flight's route is swept against every solid,
-/// so cost grows with the square of this total. Enabled runs are taken in
-/// transition-ID order; the first valid run that would exceed the budget and every
-/// later valid run report `StairBudgetExceeded` (a prefix rule). Invalid runs keep
-/// `InvalidStairRun` and spend nothing. Capacity at
-/// default dimensions is 341 one-storey (3 m, 12-riser) flights.
-pub const MAX_MAP_STAIR_RISERS: usize = 4 * MAX_STAIR_RISERS;
-
 /// An explicitly enabled stair derives one cardinal flight between its nodes.
 /// Every riser fits the step allowance and each new tread has a minimum run.
 /// The upper flight reaches landing height before the body enters that floor.
-fn stair_flight(
-    from: Cell,
-    to: Cell,
-    dimensions: Dimensions,
-    budget: usize,
-) -> Result<StairFlight, Obstruction> {
-    stair_plan(from, to, dimensions).and_then(|plan| plan.build(budget))
+fn stair_flight(from: Cell, to: Cell, dimensions: Dimensions) -> Result<StairFlight, Obstruction> {
+    stair_plan(from, to, dimensions).map(StairPlan::build)
 }
 
 struct StairPlan {
@@ -236,10 +221,7 @@ fn stair_plan(from: Cell, to: Cell, dimensions: Dimensions) -> Result<StairPlan,
 }
 
 impl StairPlan {
-    fn build(self, budget: usize) -> Result<StairFlight, Obstruction> {
-        if self.count > budget {
-            return Err(Obstruction::StairBudgetExceeded);
-        }
+    fn build(self) -> StairFlight {
         let StairPlan {
             axis,
             sign,
@@ -301,7 +283,7 @@ impl StairPlan {
             route.reverse();
             treads.reverse();
         }
-        Ok(StairFlight { route, treads })
+        StairFlight { route, treads }
     }
 }
 
@@ -311,12 +293,12 @@ impl Dungeon {
         let mut links = BTreeMap::new();
         let mut boundaries = Vec::new();
         let mut generated_walls = BTreeMap::new();
-        let mut collision = Collision::new(dimensions);
+        let mut solids = Solids::new(dimensions);
         for (&edge, &boundary) in self.boundaries() {
             let blocks = boundary_blocks(edge, boundary.kind, dimensions);
             if !blocks.is_empty() {
                 for &block in &blocks {
-                    collision.insert(Obstruction::AuthoredBoundary(edge, boundary.id), block);
+                    solids.insert(Obstruction::AuthoredBoundary(edge, boundary.id), block);
                 }
                 boundaries.push(PlanBoundary {
                     edge,
@@ -333,7 +315,7 @@ impl Dungeon {
                     if self.exterior_walls() && boundary.is_none() {
                         let block = boundary_blocks(edge, BoundaryKind::Wall, dimensions)[0];
                         generated_walls.insert(edge, block.meters());
-                        collision.insert(Obstruction::GeneratedWall(edge), block);
+                        solids.insert(Obstruction::GeneratedWall(edge), block);
                     }
                     continue;
                 };
@@ -361,7 +343,7 @@ impl Dungeon {
             let y = f64::from(surface.level.0) * f64::from(dimensions.elevation_mm);
             let [x0, z0] = surface.min.map(|n| n as f64 * scale);
             let [x1, z1] = surface.max.map(|n| n as f64 * scale);
-            collision.insert(
+            solids.insert(
                 Obstruction::Surface(owner),
                 Block {
                     min: [x0, y, z0],
@@ -370,8 +352,6 @@ impl Dungeon {
             );
         }
         let mut stair_flights = BTreeMap::new();
-        let mut derived_risers = 0;
-        let mut budget_spent = false;
         let mut refused_runs = BTreeMap::new();
         for t in self.transitions().values() {
             links.insert(
@@ -383,35 +363,20 @@ impl Dungeon {
                 },
             );
             if self.stair_runs().contains(&t.id) {
-                // Prefix rule: once a valid run exceeds the budget, later runs are refused too.
-                let budget = if budget_spent {
-                    0
-                } else {
-                    MAX_MAP_STAIR_RISERS - derived_risers
-                };
-                let flight = stair_flight(
-                    self.floors()[&t.from],
-                    self.floors()[&t.to],
-                    dimensions,
-                    budget,
-                );
-                if flight == Err(Obstruction::StairBudgetExceeded) {
-                    budget_spent = true;
-                }
-                match flight {
+                match stair_flight(self.floors()[&t.from], self.floors()[&t.to], dimensions) {
                     Err(cause) => {
                         refused_runs.insert(t.id, cause);
                     }
                     Ok(flight) => {
-                        derived_risers += flight.treads.len();
                         for &block in &flight.treads {
-                            collision.insert(Obstruction::StairTread(t.id), block);
+                            solids.insert(Obstruction::StairTread(t.id), block);
                         }
                         stair_flights.insert(t.id, flight);
                     }
                 }
             }
         }
+        let collision = solids.index();
         let occupancy = self
             .floors()
             .iter()
