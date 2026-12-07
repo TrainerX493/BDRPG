@@ -23,36 +23,12 @@
 use super::{Block, Obstruction, Point};
 use crate::metrics::Dimensions;
 use std::collections::HashMap;
-use std::hash::{BuildHasherDefault, Hasher};
 
 /// A solid spanning more buckets than this is checked by every query instead.
 /// The body is narrower than a cell, so a floor or wall spans at most 3 × 3.
 const MAX_BUCKETS_PER_SOLID: u128 = 64;
 
-/// Bucket keys are small integer pairs from local geometry, so a multiplicative
-/// hash suffices and is several times cheaper than the default SipHash.
-#[derive(Default)]
-struct BucketHasher(u64);
-
-impl Hasher for BucketHasher {
-    fn write(&mut self, bytes: &[u8]) {
-        bytes.iter().for_each(|&b| self.write_u64(b.into()));
-    }
-
-    fn write_i64(&mut self, n: i64) {
-        self.write_u64(n as u64);
-    }
-
-    fn write_u64(&mut self, n: u64) {
-        self.0 = (self.0.rotate_left(5) ^ n).wrapping_mul(0x517c_c1b7_2722_0a95);
-    }
-
-    fn finish(&self) -> u64 {
-        self.0
-    }
-}
-
-type Buckets = HashMap<(i64, i64), Vec<usize>, BuildHasherDefault<BucketHasher>>;
+type Buckets = HashMap<(i64, i64), Vec<usize>>;
 
 /// A solid as the open box the foot point must enter: expanded by the body's
 /// square horizontal footprint and downward by its height.
@@ -394,6 +370,8 @@ mod tests {
 
     #[test]
     fn a_later_segment_cannot_win_with_a_smaller_fraction() {
+        // The near post is entered at 0.325 and passed within segment 1; the far post is
+        // entered at 0.025 of segment 2. A wider near post would tie at 0 in segment 2.
         let near = (wall(1), slab([900.0, 0.0, -100.0], [1100.0, 3000.0, 100.0]));
         let far = (
             wall(2),
@@ -404,7 +382,8 @@ mod tests {
     }
 
     #[test]
-    fn a_rising_body_meets_a_roof_through_its_head() {
+    fn a_post_entered_sideways_precedes_a_roof_entered_through_the_head() {
+        // The head enters the roof through y at 2/3; the body enters the post through x at 1/2.
         let roof = (
             wall(2),
             slab([-3000.0, 2000.0, -1000.0], [3000.0, 2000.0, 1000.0]),
