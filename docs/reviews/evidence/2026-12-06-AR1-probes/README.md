@@ -13,17 +13,27 @@ The hashes hold for both `4578f0c` and `a5fe3ae`. They change if any `Debug` out
 
 ## Running
 
-Each probe uses only the `bdrpg` crate and the standard library. Build each revision from its own copy with its own target directory (a shared one reuses stale binaries):
+Each probe uses only the `bdrpg` crate and the standard library. Build each revision from its own copy with its own target directory (a shared one reuses stale binaries), and keep only the hash of each output:
 
 ```sh
+p=$HOME/.cache/bdrpg/probe-ar1
 for rev in 4578f0c a5fe3ae; do
-  mkdir -p /tmp/p/$rev && git archive $rev | tar -x -C /tmp/p/$rev
-  mkdir -p /tmp/p/$rev/examples && cp docs/reviews/evidence/2026-12-06-AR1-probes/*.rs /tmp/p/$rev/examples/
-  (cd /tmp/p/$rev && cargo run --release --offline --example lead -- 3000 > out.lead.txt)
+  mkdir -p $p/$rev && git archive $rev | tar -x -C $p/$rev
+  mkdir -p $p/$rev/examples && cp docs/reviews/evidence/2026-12-06-AR1-probes/*.rs $p/$rev/examples/
+  (cd $p/$rev && cargo run --release --offline --example lead -- 3000 | sha256sum > lead.sha256)
 done
-cmp /tmp/p/4578f0c/out.lead.txt /tmp/p/a5fe3ae/out.lead.txt
+cat $p/*/lead.sha256   # both must match the table
 ```
 
-Use `ar1 -- 4000`, `budget -- 300` and `tie -- 2000` for the others. Each prints a tally to stderr.
+Use `ar1 -- 4000`, `budget -- 300` and `tie -- 2000` for the others. Each prints a tally to stderr. A hash starting `e3b0c442` means the probe printed nothing; rerun it without the pipe to see why.
+
+Only when the hashes differ, show the first differing records without writing either output:
+
+```sh
+run() { (cd $p/$1 && cargo run -q --release --offline --example lead -- 3000); }
+diff <(run 4578f0c) <(run a5fe3ae) | head -40
+```
+
+Delete `$p` once the hashes are recorded, or let `tools/clean-scratch.sh --apply` remove it.
 
 Sensitivity: reversing the solid scan changes output in 298/3000, 1801/4000 and 1911/2000 seeds (lead, ar1, tie). Reversing only the occupancy scan changes 61, 1395 and 1847. See the [AR1b report](https://github.com/TrainerX493/BDRPG/pull/19#issuecomment-7465615742) §2.
