@@ -523,7 +523,7 @@ _Avoid_: Editable project, Blender source file.
 - **Door and Doorway**: A door is a potentially stateful element; a doorway is an architectural opening.
 - **Connection**: Qualify it as a structural connector, navigation link, event link or map connection.
 - **Transition**: Qualify it as a **Camera Transition** or name the **Authored Link** kind (**Stair**, **Portal**, **Exit**, **Warp**).
-- **Stair and Exit**: Resolved: what players call stairs between maps is an **Exit**; a **Stair** stays within one **Map**. In-map elevation changes are rare and use floors at different **Elevations**; whether derived stair flights remain is open (#25).
+- **Stair and Exit**: Resolved: what players call stairs between maps is an **Exit**; a **Stair** stays within one **Map**. In-map elevation changes use floors at different **Elevations**, joined by **Stairs**, ramps, bridges or raised platforms.
 - **Free Movement and Free Look**: The former concerns spatial movement; the latter concerns camera rotation.
 - **Workshop**: Resolved: write **Asset Workshop** or **Browser Workshop**, never the bare word.
 - **State and Variant**: Resolved: **Spatial State** is runtime; **State Variant**, **Presentation Variant** and **Structural Variant** are authored.
