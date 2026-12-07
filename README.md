@@ -41,14 +41,10 @@ In **Edit map**, select Lantern walk. Set its elevation to **0** for a level ent
 
 ## Build from source
 
-Rust, Cargo and Python 3 build the standalone offline HTML file. The Node tests exercise its Wasm and the bundled editor event handlers.
+Rust, Cargo and Python 3 build the standalone offline HTML file. The Node tests exercise its Wasm and the bundled editor event handlers. The repository pins its Rust toolchain, so rustup installs the right version and targets; [developer setup](docs/development/WORKFLOW.md#developer-setup) covers a user-local install and launching the desktop probe. This builds the workshop and runs the full verification suite:
 
 ```sh
-rustup target add wasm32-unknown-unknown
-cargo test
-python3 editor/build.py
-node tests/workshop.mjs
-node tests/workshop-ui.mjs
+tools/verify.sh
 ```
 
 ## Start here
