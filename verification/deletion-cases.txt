@@ -1,4 +1,6 @@
-# Deletion membership cases shared by the Rust kernel and the Bend model (#3).
+# Deletion membership cases for examples/bend_parity.rs (#3). The Rust test
+# deletion_matches_membership_model_for_three_ids_and_both_link_states enumerates
+# the same set in code.
 # Every map paints the listed nodes. When LINKED is 1 it also holds Portal
 # transition 17 from FROM to TO. Each case erases ERASE.
 nodes 7 11 42

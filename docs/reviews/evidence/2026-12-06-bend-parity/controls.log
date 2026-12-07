@@ -21,13 +21,13 @@ $ bash docs/reviews/evidence/2026-12-06-bend-parity/controls.sh <scratch>
    bend_parity: malformed Bend output line: "garbage"
    exit=1
 == extra_answer
-   run 1: bend exited 0 in 252 ms
+   run 1: bend exited 0 in 307 ms
    EXTRA unasked
    54 cases, 216 queries: 216 agree, 0 disagree, 0 missing, 1 extra
    bend_parity: parity failed
    exit=1
 == missing_answers
-   run 1: bend exited 0 in 235 ms
+   run 1: bend exited 0 in 252 ms
    MISSING e42-f42-t11-l0/link
    MISSING e42-f42-t11-l0/node11
    MISSING e42-f42-t11-l0/node42
@@ -48,19 +48,26 @@ $ bash docs/reviews/evidence/2026-12-06-bend-parity/controls.sh <scratch>
    bend_parity: parity failed
    exit=1
 == duplicate_answer
-   run 1: bend exited 0 in 247 ms
+   run 1: bend exited 0 in 240 ms
    bend_parity: Bend answered e7-f7-t7-l0/node7 twice
    exit=1
 == unstable_output
-   run 1: bend exited 0 in 229 ms
-   run 2: bend exited 0 in 236 ms
+   run 1: bend exited 0 in 274 ms
+   run 2: bend exited 0 in 250 ms
    bend_parity: run 2 output differs from run 1
    exit=1
 == law_breaks: PROOF.bend mutation
-   21c21
-   <       False{}
-   ---
-   >       was_present
+   --- verification/PROOF.bend	2026-12-06 19:26:00.938645258 -0700
+   +++ <scratch>/law_breaks/PROOF.bend	2026-12-06 23:32:51.158708351 -0700
+   @@ -18,7 +18,7 @@
+        case Deleted{} _:
+          False{}
+        case Kept{s} Deleted{}:
+   -      False{}
+   +      was_present
+        case Kept{s} Kept{t}:
+          was_present
+    
 == law_breaks
    bend_parity: Bend failed (exit status: 1) on run 1
    --- stdout
@@ -81,25 +88,38 @@ $ bash docs/reviews/evidence/2026-12-06-bend-parity/controls.sh <scratch>
    
    exit=1
 == model_disagrees: PROOF.bend mutation
-   21c21
-   <       False{}
-   ---
-   >       was_present
-   47,58d46
-   <     case Deleted{}:
-   <       {==}
-   <     case Kept{id}:
-   <       {==}
-   < 
-   < law incoming_absent:
-   <   for src: Key
-   <   for present: Bool
-   <   {link_after(src, Deleted{}, present) == False{} : Bool}
-   < 
-   < def incoming_absent(src, present):
-   <   match src:
+   --- verification/PROOF.bend	2026-12-06 19:26:00.938645258 -0700
+   +++ <scratch>/model_disagrees/PROOF.bend	2026-12-06 23:32:51.363432952 -0700
+   @@ -18,7 +18,7 @@
+        case Deleted{} _:
+          False{}
+        case Kept{s} Deleted{}:
+   -      False{}
+   +      was_present
+        case Kept{s} Kept{t}:
+          was_present
+    
+   @@ -47,18 +47,6 @@
+        case Deleted{}:
+          {==}
+        case Kept{id}:
+   -      {==}
+   -
+   -law incoming_absent:
+   -  for src: Key
+   -  for present: Bool
+   -  {link_after(src, Deleted{}, present) == False{} : Bool}
+   -
+   -def incoming_absent(src, present):
+   -  match src:
+   -    case Deleted{}:
+   -      {==}
+   -    case Kept{id}:
+          {==}
+    
+    law unrelated_link_preserved:
 == model_disagrees
-   run 1: bend exited 0 in 218 ms
+   run 1: bend exited 0 in 257 ms
    DISAGREE e11-f42-t11-l1/link: Rust 0 Bend 1
    DISAGREE e11-f7-t11-l1/link: Rust 0 Bend 1
    DISAGREE e42-f11-t42-l1/link: Rust 0 Bend 1
@@ -110,12 +130,19 @@ $ bash docs/reviews/evidence/2026-12-06-bend-parity/controls.sh <scratch>
    bend_parity: parity failed
    exit=1
 == mapping_keeps_erased: bend_parity.rs mutation
-   72c72
-   <         "D".into()
-   ---
-   >         format!("K{}", id.0)
+   --- examples/bend_parity.rs	2026-12-06 23:32:09.242664986 -0700
+   +++ <scratch>/crate/examples/bend_parity.rs	2026-12-06 23:32:51.661978218 -0700
+   @@ -72,7 +72,7 @@
+    /// The ID mapping: the erased node is Deleted and every other node keeps its own ID.
+    fn key(id: NodeId, erased: NodeId) -> String {
+        if id == erased {
+   -        "D".into()
+   +        format!("K{}", id.0)
+        } else {
+            format!("K{}", id.0)
+        }
 == mapping_keeps_erased
-   run 1: bend exited 0 in 240 ms
+   run 1: bend exited 0 in 241 ms
    DISAGREE e11-f11-t11-l0/node11: Rust 0 Bend 1
    DISAGREE e11-f11-t11-l1/link: Rust 0 Bend 1
    DISAGREE e11-f11-t11-l1/node11: Rust 0 Bend 1
@@ -191,4 +218,7 @@ $ bash docs/reviews/evidence/2026-12-06-bend-parity/controls.sh <scratch>
 == duplicate_case
    bend_parity: expected 54 distinct keyed cases over nodes [NodeId(7), NodeId(11), NodeId(42)]
    exit=1
-exit=0
+== empty_fixture
+   bend_parity: the fixture lists no nodes
+   exit=1
+controls exit=0

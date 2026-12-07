@@ -47,6 +47,9 @@ fn parse(text: &str) -> Result<(Vec<NodeId>, Vec<Case>), String> {
             _ => return Err(format!("bad case: {line}")),
         }
     }
+    if nodes.is_empty() {
+        return Err("the fixture lists no nodes".into());
+    }
     let keys: BTreeSet<_> = cases.iter().map(|c| c.key.as_str()).collect();
     let combos: BTreeSet<_> = cases
         .iter()

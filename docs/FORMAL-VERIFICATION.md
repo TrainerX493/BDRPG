@@ -50,15 +50,15 @@ The Rust test `deletion_matches_membership_model_for_three_ids_and_both_link_sta
 
 | Integration alternative | Next experiment | Current evidence |
 |---|---|---|
-| Reference model and differential tests | Gate step 2's fixture for heading steps, elevation matching and directed connections, if the owner accepts the [recommendation](#gate-step-5-recommendation) | All 216 deletion queries agree. |
+| Reference model and differential tests | Deep deletion laws over every graph, compared with Rust on random graphs (#26); Gate step 2's fixture after that | All 216 deletion queries agree. |
 | Bend subprocess | The same harness design for the next fixture | Repeatable, failures observable, about a quarter second per run. |
 | Native compiled integration | Compile the same pure model, inspect its supported calling convention, then call and compare the fixture through Rust | `bend -o` emits C, JavaScript or a native binary. None built or called from Rust yet. |
 
-Next, the owner decides Gate step 5.
+Next: the deep deletion laws (#26), per the owner's Gate step 5 decision.
 
 ## Rust/Bend parity
 
-On 2026-12-06 (#3) the Rust kernel and the Bend model agreed on all 54 deletion cases, 216 membership queries in all, in 20 runs with byte-identical output. [Parity log](reviews/evidence/2026-12-06-bend-parity/parity.log) · [controls](reviews/evidence/2026-12-06-bend-parity/controls.log) · [timing](reviews/evidence/2026-12-06-bend-parity/timing.log) · [queries](reviews/evidence/2026-12-06-bend-parity/queries.txt) · [answers](reviews/evidence/2026-12-06-bend-parity/answers.txt)
+On 2026-12-06 (#3) the Rust kernel and the Bend model agreed on all 54 deletion cases, 216 membership queries in all, in 20 runs with byte-identical output. [Parity log](reviews/evidence/2026-12-06-bend-parity/parity.log) · [controls](reviews/evidence/2026-12-06-bend-parity/controls.log) · [timing](reviews/evidence/2026-12-06-bend-parity/timing.log)
 
 With `bend` 2.0.40 on `PATH` (installed as above; Lean is not needed):
 
@@ -90,8 +90,9 @@ Every failure below exits non-zero and names its cause. The [controls](reviews/e
 | Malformed, missing, duplicate or extra answers | Each is named, exit 1 |
 | Output differs between runs | Stops at the first differing run, exit 1 |
 | Disagreement | One `DISAGREE` line per query, exit 1 |
+| Fixture with a duplicate, missing or no case | `expected 54 distinct keyed cases` or `the fixture lists no nodes`, exit 1 |
 
-The laws fix every row of the model and Bend checks them before every run, so a model that answers differently runs only if a law is removed too. The `model_disagrees` control does both and the harness reports 6 disagreements: the transitions into the erased node. The `mapping_keeps_erased` control maps the erased ID to `Kept` and reports 69.
+The laws fix every row of the model and Bend checks them before every run, so a model that answers differently runs only if a law is removed or weakened too. The `model_disagrees` control does both and the harness reports 6 disagreements: the transitions into the erased node. The `mapping_keeps_erased` control maps the erased ID to `Kept` and reports 69.
 
 ### Repeatability and cost
 
@@ -116,18 +117,9 @@ Limits:
 - **Bounded checking.** Within this shape the cases contain every equality pattern among the erased, source and target IDs, with the transition present and absent. That exercises every row of `link_after` and the present-node rows of `node_after`. The absent-node rows are not exercised. Nothing is checked exhaustively beyond this shape.
 - **Not established.** That the Rust kernel satisfies the laws for other maps, links or histories. This run adds no evidence for any other law.
 
-### Gate step 5 recommendation
+### Gate step 5 decision
 
-This is a recommendation for the owner. Nothing here adopts it.
-
-**Recommendation:** keep Bend as an opt-in subprocess oracle and file Gate step 2's fixture as the follow-up. Keep native compiled integration deferred, and keep Bend out of `tools/verify.sh` and CI until the owner decides.
-
-- Step 5's first three conditions hold for this run: the toolchain is pinned and repeatable, inputs and failures are observable, and parity holds on every agreed case. Whether cost and maintenance are acceptable is the owner's call; a run costs about a quarter second.
-- The current model is a two-case table the Rust test already restates inline, so this run mainly proves the harness. A model with its own logic, such as heading steps or elevation matching, is where an independent oracle could catch a Rust bug.
-- A subprocess is fast enough. Native integration would add clang to the build and depend on runtime internals that Bend's effects guide says carry no ABI promise.
-- Costs: Bend 2 is young (2.0.x) and its front end is a trusted release binary. Its affine types and lack of `if` made even a line parser take several rounds, and each new fixture shape needs runner code.
-
-If the owner declines, Bend stays deferred, this run stands as the T10 feasibility result, and Rust tests continue alone.
+The owner decided on 2026-12-06: deepen the existing laws before any new fixture. The five deletion laws are a case table that the Rust test already restates, so this run mainly proves the harness. #26 replaces them with two laws proven for every graph, reference integrity and exact effect, locked in `LAWS.bend` and compared with the Rust kernel on random graphs. Gate step 2's fixture comes after that. Bend stays an opt-in subprocess check, outside `tools/verify.sh` and CI, and native compiled integration stays deferred.
 
 ## Gate
 

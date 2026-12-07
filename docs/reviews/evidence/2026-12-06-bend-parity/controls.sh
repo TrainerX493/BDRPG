@@ -34,7 +34,7 @@ model() {
   rm -rf "$out/$1"; cp -r verification "$out/$1"
   sed -E -i "$2" "$out/$1/PROOF.bend"
   echo "== $1: PROOF.bend mutation"
-  diff verification/PROOF.bend "$out/$1/PROOF.bend" | sed 's/^/   /'
+  diff -u verification/PROOF.bend "$out/$1/PROOF.bend" | sed 's/^/   /'
   fake "$1.sh" "exec '$bend_path' '$out/$1/deletion_parity.bend' \"\$2\""
 }
 
@@ -72,9 +72,11 @@ cp -r Cargo.toml Cargo.lock rust-toolchain.toml src examples fixtures verificati
 export CARGO_TARGET_DIR="$out/target"
 sed -i 's/        "D".into()/        format!("K{}", id.0)/' "$repo/examples/bend_parity.rs"
 echo "== mapping_keeps_erased: bend_parity.rs mutation"
-diff examples/bend_parity.rs "$repo/examples/bend_parity.rs" | sed 's/^/   /'
+diff -u examples/bend_parity.rs "$repo/examples/bend_parity.rs" | sed 's/^/   /'
 control mapping_keeps_erased "disagree"
 cp examples/bend_parity.rs "$repo/examples/"
 sed -i '$p' "$repo/verification/deletion-cases.txt"
 control duplicate_case "expected 54 distinct keyed cases"
+printf '# nothing\n' > "$repo/verification/deletion-cases.txt"
+control empty_fixture "the fixture lists no nodes"
 exit $bad
