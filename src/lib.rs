@@ -1,4 +1,4 @@
-pub   mod dungeon;
+pub mod dungeon;
 pub mod layout;
 pub mod metrics;
 pub mod navigation;
