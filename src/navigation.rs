@@ -296,16 +296,14 @@ impl Dungeon {
         let mut solids = Solids::new(dimensions);
         for (&edge, &boundary) in self.boundaries() {
             let blocks = boundary_blocks(edge, boundary.kind, dimensions);
-            if !blocks.is_empty() {
-                for &block in &blocks {
-                    solids.insert(Obstruction::AuthoredBoundary(edge, boundary.id), block);
-                }
-                boundaries.push(PlanBoundary {
-                    edge,
-                    boundary,
-                    blocks: blocks.into_iter().map(Block::meters).collect(),
-                });
+            for &block in &blocks {
+                solids.insert(Obstruction::AuthoredBoundary(edge, boundary.id), block);
             }
+            boundaries.push(PlanBoundary {
+                edge,
+                boundary,
+                blocks: blocks.into_iter().map(Block::meters).collect(),
+            });
         }
         for (&from, &cell) in self.floors() {
             for side in Side::ALL {
@@ -445,6 +443,7 @@ impl CompiledMap {
         self.dimensions
     }
 
+    /// Every authored boundary in edge order. An opening has no blocks.
     pub fn boundaries(&self) -> &[PlanBoundary] {
         &self.boundaries
     }
