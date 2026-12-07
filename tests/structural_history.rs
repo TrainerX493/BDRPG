@@ -13,6 +13,7 @@ use bdrpg::navigation::{LinkId, Travel};
 use bdrpg::project::{MapId, Project};
 use bdrpg::spatial::{Cell, Elevation, Side};
 use common::TestDir;
+use serde_json::{json, Value};
 use std::fs;
 
 const FIRST: NodeId = NodeId(1);
@@ -308,4 +309,116 @@ fn migrating_cardinal_v1_keeps_existing_ids_and_creates_implicit_layout() {
     project.save(&dir.0).unwrap();
     let reopened = Project::open(&dir.0).unwrap();
     assert_eq!(&reopened.maps()[&id].dungeon, map);
+}
+
+#[test]
+fn ids_stay_retired_after_the_undo_cap_drops_their_snapshots() {
+    let mut project = Project::default();
+    let id = project
+        .add_map("Capped".into(), Dungeon::default())
+        .unwrap();
+    for n in 1..=60 {
+        project
+            .edit_map(
+                id,
+                &[Edit::Paint(
+                    NodeId(n),
+                    Cell {
+                        x: n as i32,
+                        ..ORIGIN
+                    },
+                )],
+            )
+            .unwrap();
+    }
+    let mut undone = 0;
+    while project.undo_map(id) {
+        undone += 1;
+    }
+    assert_eq!(undone, 50);
+    let map = &project.maps()[&id].dungeon;
+    assert_eq!(
+        map.floors().keys().copied().collect::<Vec<_>>(),
+        (1..=10).map(NodeId).collect::<Vec<_>>()
+    );
+    assert_eq!(map.next_node_id(), Some(NodeId(61)));
+    for n in [11, 60] {
+        assert_eq!(
+            map.edited(&[Edit::Paint(NodeId(n), Cell::new(-1, 0, 0))]),
+            Err(EditError::RetiredNode(NodeId(n)))
+        );
+    }
+}
+
+#[test]
+fn opening_an_edge_reports_exhaustion_at_the_last_boundary_id() {
+    let last = BoundaryId(u64::MAX);
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::Paint(FIRST, ORIGIN),
+            Edit::Paint(SECOND, EAST),
+            Edit::SetBoundary(FIRST, Side::North, wall(last.0)),
+        ])
+        .unwrap();
+    assert_eq!(map.next_boundary_id(), None);
+    assert_eq!(
+        map.edited(&[Edit::Open(FIRST, Side::East)]),
+        Err(EditError::IdExhausted)
+    );
+    let reopened = map.edited(&[Edit::Open(FIRST, Side::North)]).unwrap();
+    assert_eq!(
+        reopened.boundaries()[&ORIGIN.edge(Side::North)],
+        Boundary {
+            id: last,
+            kind: BoundaryKind::Opening,
+        }
+    );
+}
+
+#[test]
+fn unset_allocation_admits_node_zero_and_zero_allocation_retires_it() {
+    let dir = TestDir::new();
+    let zero = NodeId(0);
+    let fresh = Dungeon::default();
+    assert_eq!(fresh.next_node_id(), Some(NodeId(1)));
+    let painted = fresh.edited(&[Edit::Paint(zero, ORIGIN)]).unwrap();
+    assert_eq!(painted.next_node_id(), Some(NodeId(1)));
+
+    let mut project = Project::default();
+    let empty = project.add_map("Empty".into(), fresh).unwrap();
+    let floored = project.add_map("Zero".into(), painted).unwrap();
+    project.save(&dir.0).unwrap();
+    let path = dir.0.join("project.json");
+    let saved: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    let nodes = |map: usize| format!("/maps/{map}/records/spatial/allocations/nodes");
+    assert_eq!(saved.pointer(&nodes(0)), Some(&Value::Null));
+    assert_eq!(saved.pointer(&nodes(1)), Some(&json!(0)));
+
+    let paint_zero = [Edit::Paint(zero, EAST)];
+    let reopened = Project::open(&dir.0).unwrap();
+    assert!(reopened.maps()[&empty].dungeon.edited(&paint_zero).is_ok());
+    let erased = reopened.maps()[&floored]
+        .dungeon
+        .edited(&[Edit::Erase(zero)])
+        .unwrap();
+    assert_eq!(
+        erased.edited(&paint_zero),
+        Err(EditError::RetiredNode(zero))
+    );
+
+    let write = |map: usize, value: Value| {
+        let mut changed = saved.clone();
+        *changed.pointer_mut(&nodes(map)).unwrap() = value;
+        fs::write(&path, serde_json::to_vec(&changed).unwrap()).unwrap();
+    };
+    write(0, json!(0));
+    assert_eq!(
+        Project::open(&dir.0).unwrap().maps()[&empty]
+            .dungeon
+            .edited(&paint_zero),
+        Err(EditError::RetiredNode(zero))
+    );
+    write(1, Value::Null);
+    let err = Project::open(&dir.0).unwrap_err().to_string();
+    assert!(err.contains("map 2: InvalidAllocation"), "{err}");
 }
