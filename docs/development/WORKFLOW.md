@@ -33,7 +33,7 @@ Every coherent implementation task requires it ([AGENTS.md](../../AGENTS.md)). T
 
 ## Developer setup
 
-[rust-toolchain.toml](../../rust-toolchain.toml) pins Rust 1.100.1 with rustfmt, Clippy and the wasm32-unknown-unknown target, and rustup selects it inside the repository. You also need Python 3 and Node.js (verified with 3.14 and 26). Install rustup in your home directory; nothing needs root:
+[rust-toolchain.toml](../../rust-toolchain.toml) pins Rust 1.100.1 with rustfmt, Clippy and the wasm32-unknown-unknown target, and rustup selects it inside the repository. You also need a C linker (`cc`), Python 3 and Node.js (verified with 3.14 and 26). The desktop probe also needs [Bevy's Linux system packages](https://github.com/bevyengine/bevy/blob/main/docs/linux_dependencies.md), which your distribution installs with root. Rust itself installs in your home directory without root:
 
 ```sh
 export CARGO_HOME=$HOME/.cache/bdrpg/cargo RUSTUP_HOME=$HOME/.cache/bdrpg/rustup

@@ -184,16 +184,10 @@ Recommended order. Arrows show "blocks".
 ```sh
 export CARGO_HOME=$HOME/.cache/bdrpg/cargo RUSTUP_HOME=$HOME/.cache/bdrpg/rustup
 export PATH="$CARGO_HOME/bin:$PATH"
-
-tools/verify.sh                                            # full verification suite
-cargo run --offline --example walk -- archive 2 4 5 1      # headless walk
-mkdir -p target && cargo run --offline --example walk -- create target/sample-dungeon
-python3 editor/build.py                                    # then open target/Passage Workshop.html
-(cd spikes/desktop && cargo build --locked --offline)      # desktop probe, about 3.5 min cold
-spikes/desktop/target/debug/bdrpg-desktop-probe            # click the button; "Clicks" goes from 0 to 1
+tools/verify.sh
 ```
 
-`rust-toolchain.toml` pins Rust 1.100.1, so rustup selects it in the repository. If you see `cargo: command not found`, the exports above are missing. The desktop probe binary runs without them. Setup and launch steps are in [WORKFLOW.md](WORKFLOW.md#developer-setup).
+Setup, `cargo: command not found` and launch steps for `walk`, the Browser Workshop and the desktop probe are in [WORKFLOW.md](WORKFLOW.md#developer-setup).
 
 ## 14. Next ticket
 

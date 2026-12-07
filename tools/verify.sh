@@ -9,7 +9,6 @@ if ! command -v cargo >/dev/null; then
     echo "verify: cargo is not on PATH; see docs/development/WORKFLOW.md#developer-setup" >&2
     exit 1
 fi
-rustc --version
 
 step() {
     local name=$1
@@ -20,6 +19,8 @@ step() {
         exit 1
     fi
 }
+
+step "toolchain" rustc --version
 
 # walk STATUS EXPECTED ARGS...: the example must exit with STATUS and print exactly EXPECTED.
 walk() {
