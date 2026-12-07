@@ -556,20 +556,23 @@ fn stair_run(from: Cell, to: Cell) -> Dungeon {
 }
 
 /// R1's flight checks (risers within the step allowance, treads at least the
-/// minimum depth) plus a route from `from` to `to` that never turns back.
-fn assert_valid_flight(from: Cell, to: Cell) {
-    let map = stair_run(from, to).compile();
+/// minimum depth) plus a straight route from `from` to `to` that never turns back.
+fn assert_valid_flight(dims: Dimensions, from: Cell, to: Cell) {
+    let map = stair_run(from, to)
+        .edited(&[Edit::SetDimensions(dims)])
+        .unwrap()
+        .compile();
     let case = format!("{from:?} -> {to:?}");
     assert_eq!(map.traversal(STAIR), Some(&Traversal::Stair), "{case}");
-    let dims = Dimensions::default();
     let (start, end) = (dims.center(from), dims.center(to));
     let flight = map.stair_flight(TransitionId(1)).unwrap();
     assert_eq!(flight.route.first(), Some(&start), "{case}");
     assert_eq!(flight.route.last(), Some(&end), "{case}");
     let axis = if from.x == to.x { 2 } else { 0 };
     let step = f64::from(dims.step_mm) / 1000.0;
-    for pair in flight.route.windows(2) {
-        let [a, b] = [pair[0], pair[1]];
+    for w in flight.route.windows(2) {
+        let [a, b] = [w[0], w[1]];
+        assert_eq!(b[2 - axis], start[2 - axis], "{case}");
         assert!(
             (b[axis] - a[axis]) * (end[axis] - start[axis]) >= 0.0,
             "{case}"
@@ -589,19 +592,47 @@ fn descending_and_negative_direction_flights_are_valid_in_every_cardinal_directi
     for side in Side::ALL {
         let mut head = foot.neighbor(side).unwrap();
         head.level = Elevation(4);
-        assert_valid_flight(foot, head);
-        assert_valid_flight(head, foot);
+        assert_valid_flight(Dimensions::default(), foot, head);
+        assert_valid_flight(Dimensions::default(), head, foot);
     }
+}
+
+#[test]
+fn a_rise_that_is_not_a_multiple_of_the_step_splits_into_risers_within_it() {
+    let dims = Dimensions {
+        cell_mm: 3000,
+        step_mm: 170,
+        ..Dimensions::default()
+    };
+    let (foot, head) = (Cell::new(0, 0, 0), Cell::new(4, 0, 1));
+    assert_valid_flight(dims, foot, head);
+    assert_valid_flight(dims, head, foot);
 }
 
 #[test]
 fn flights_are_valid_at_extreme_cells_and_levels() {
     let (min, max) = (i32::MIN, i32::MAX);
     let (low, high) = (i16::MIN, i16::MAX);
-    assert_valid_flight(Cell::new(min + 1, min, low), Cell::new(min, min, low + 4));
-    assert_valid_flight(Cell::new(min, min, low + 4), Cell::new(min, min + 1, low));
-    assert_valid_flight(Cell::new(max - 1, max, high - 4), Cell::new(max, max, high));
-    assert_valid_flight(Cell::new(max, max, high), Cell::new(max, max - 1, high - 4));
+    assert_valid_flight(
+        Dimensions::default(),
+        Cell::new(min + 1, min, low),
+        Cell::new(min, min, low + 4),
+    );
+    assert_valid_flight(
+        Dimensions::default(),
+        Cell::new(min, min, low + 4),
+        Cell::new(min, min + 1, low),
+    );
+    assert_valid_flight(
+        Dimensions::default(),
+        Cell::new(max - 1, max, high - 4),
+        Cell::new(max, max, high),
+    );
+    assert_valid_flight(
+        Dimensions::default(),
+        Cell::new(max, max, high),
+        Cell::new(max, max - 1, high - 4),
+    );
 }
 
 #[test]
@@ -646,6 +677,7 @@ fn a_door_on_the_lower_edge_of_a_flight_blocks_and_one_on_the_upper_edge_is_clea
 
 #[test]
 fn a_perpendicular_exit_from_the_foot_of_a_flight_is_clear() {
+    // The first riser face is exactly half a body width from the foot, so this exit clears by grazing contact.
     let foot = Cell::new(0, 0, 0);
     let c = NodeId(3);
     for side in [Side::North, Side::South] {
