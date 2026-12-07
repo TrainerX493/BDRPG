@@ -388,7 +388,7 @@ fn malformed_spatial_payloads_are_rejected_on_open() {
     let dimensions = "InvalidDimensions";
     let subdivisions = "InvalidLayout(InvalidSubdivisions)";
     let allocation = "InvalidAllocation";
-    let no_spatial = "unsupported cardinal version 2";
+    let no_spatial = "map 1: cardinal version 2 is missing its `spatial` records";
     for (pointer, value, reason) in [
         ("/dimensions/elevation_mm", json!(100_001), dimensions),
         ("/dimensions/step_mm", json!(0), dimensions),
@@ -451,6 +451,14 @@ fn malformed_spatial_payloads_are_rejected_on_open() {
         let err = Project::open(&dir.0).expect_err(key).to_string();
         assert!(err.contains(reason), "{key}: {err}");
     }
+    let mut v1 = good.clone();
+    v1["maps"][0]["cardinal_version"] = json!(1);
+    fs::write(&path, serde_json::to_vec(&v1).unwrap()).unwrap();
+    let err = Project::open(&dir.0).unwrap_err().to_string();
+    assert!(
+        err.contains("map 1: cardinal version 1 does not allow `spatial` records"),
+        "{err}"
+    );
     for object in structural_objects(&good, String::new()) {
         let mut unknown = good.clone();
         unknown.pointer_mut(&object).unwrap()["unexpected"] = json!(true);
@@ -493,7 +501,7 @@ fn positional_v2_with_four_element_records_is_rejected() {
     fs::write(dir.0.join("project.json"), v2).unwrap();
     let err = Project::open(&dir.0).unwrap_err().to_string();
     assert!(
-        err.contains("map 9: unsupported cardinal version 2"),
+        err.contains("map 9: cardinal version 2 is missing its `spatial` records"),
         "{err}"
     );
 }
@@ -712,6 +720,22 @@ fn save_over_an_unreadable_manifest_names_the_file_and_the_problem() {
     let (problem, message) = refusal(&serde_json::to_vec(&data).unwrap());
     assert!(
         matches!(problem, ManifestProblem::UnsupportedCardinalVersion(3)),
+        "{message}"
+    );
+    let mut data: Value = serde_json::from_slice(&valid_manifest()).unwrap();
+    data["maps"][0]["records"]
+        .as_object_mut()
+        .unwrap()
+        .remove("spatial");
+    let (problem, message) = refusal(&serde_json::to_vec(&data).unwrap());
+    assert!(
+        matches!(problem, ManifestProblem::InvalidProject(_)),
+        "{message}"
+    );
+    assert!(
+        message.ends_with(
+            ": invalid project: map 1: cardinal version 2 is missing its `spatial` records"
+        ),
         "{message}"
     );
 }
