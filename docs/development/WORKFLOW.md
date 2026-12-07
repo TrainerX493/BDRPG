@@ -31,28 +31,38 @@ Every coherent implementation task requires it ([AGENTS.md](../../AGENTS.md)). T
 - **The repository keeps a short summary.** When a review series ends, the lead writes `docs/reviews/<series>.md` (for example `R1.md`): one row per round with the reviewed commit, verdict and a link to the PR comment; the fixes applied; each deferral with its justification or the audit row or issue that holds it; anything not yet reinspected; and the checkpoint. Design decisions go in the [decision register](../DESIGN-DECISIONS.md) or an [ADR](../adr/), not in the summary.
 - **Evidence that a claim relies on** goes in `docs/reviews/evidence/<date>-<topic>/`.
 
-## Full verification suite
+## Developer setup
 
-Until the toolchain is pinned (#1), Rust lives in a user-local install that isn't on the default PATH:
+[rust-toolchain.toml](../../rust-toolchain.toml) pins Rust 1.100.1 with rustfmt, Clippy and the wasm32-unknown-unknown target, and rustup selects it inside the repository. You also need a C linker (`cc`), Python 3 and Node.js (verified with 3.14 and 26). The desktop probe also needs [Bevy's Linux system packages](https://github.com/bevyengine/bevy/blob/main/docs/linux_dependencies.md), which your distribution installs with root. Rust itself installs in your home directory without root:
 
 ```sh
 export CARGO_HOME=$HOME/.cache/bdrpg/cargo RUSTUP_HOME=$HOME/.cache/bdrpg/rustup
 export PATH="$CARGO_HOME/bin:$PATH"
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --default-toolchain none
+rustup toolchain install    # from the repository root: installs the pinned toolchain
+cargo fetch --locked        # the suite runs offline
 ```
 
-Run from the repository root:
+Any user-local `CARGO_HOME` and `RUSTUP_HOME` work; these are the ones the development host uses. If a shell reports `cargo: command not found`, `$CARGO_HOME/bin` isn't on its PATH: run the exports again or add them to your shell profile. `tools/verify.sh` finds Cargo through `CARGO_HOME`, or `~/.cargo` when it is unset.
 
-```sh
-cargo fmt --all -- --check
-cargo clippy --workspace --all-targets --locked --offline -- -D warnings
-cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings
-RUSTFLAGS="-D warnings" cargo test --workspace --locked --offline
-RUSTFLAGS="-D warnings" cargo test --workspace --locked --offline --release
-python3 editor/build.py && node tests/workshop.mjs && node tests/workshop-ui.mjs
-cargo run --offline --example walk -- archive 2 4 5 1   # and the routes in README.md
-```
+To launch each part:
 
-Desktop probe changes also build `spikes/desktop` and need a visual check on a machine with a compositor. Bend claims follow the [feasibility gate](../FORMAL-VERIFICATION.md).
+- **`walk`:** `cargo run --example walk -- archive 2 4 5 1`, and the other routes in the [README](../../README.md#run-the-rust-spatial-kernel).
+- **Browser Workshop:** `python3 editor/build.py`, then open `target/Passage Workshop.html`.
+- **Desktop probe:** `(cd spikes/desktop && cargo build --locked)` takes about 3.5 minutes cold. Run `spikes/desktop/target/debug/bdrpg-desktop-probe` under a Wayland or X11 compositor, then click the button: "Clicks" must go from 0 to 1. The built binary runs without the exports.
+
+## Full verification suite
+
+Run `tools/verify.sh` from any directory. It runs these steps in order, stops at the first failure, names the failing step and exits 1:
+
+1. `rustc --version`, which fails if the pinned toolchain isn't installed
+2. `cargo fmt --all -- --check`
+3. Clippy with `-D warnings` on all targets, for the host and for wasm32
+4. `cargo test --workspace --locked --offline` with `RUSTFLAGS="-D warnings"`, in debug and in `--release`
+5. `python3 editor/build.py`, then `node tests/workshop.mjs` and `node tests/workshop-ui.mjs`
+6. The `walk` routes in the README, compared line for line with their expected output
+
+When a change alters a route on purpose, update the expected output in the script and the README together. Desktop probe changes also build `spikes/desktop` and need the pointer check above. Bend claims follow the [feasibility gate](../FORMAL-VERIFICATION.md).
 
 ## Checkpoints
 

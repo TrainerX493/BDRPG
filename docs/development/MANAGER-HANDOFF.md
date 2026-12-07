@@ -140,7 +140,7 @@ Summaries: [docs/reviews/](../reviews/) ([R1](../reviews/R1.md), [AR1](../review
 ## 10. Technical debt and blockers
 
 - **Environment:**
-  - No system Rust; use the user-local toolchain in [WORKFLOW.md](WORKFLOW.md#full-verification-suite) until #1 pins it.
+  - No system Rust; use the user-local rustup in [WORKFLOW.md](WORKFLOW.md#developer-setup).
   - Bend 2 is absent.
   - Desktop pointer input needs a person at the compositor.
   - There is no CI yet (#18).
@@ -184,16 +184,10 @@ Recommended order. Arrows show "blocks".
 ```sh
 export CARGO_HOME=$HOME/.cache/bdrpg/cargo RUSTUP_HOME=$HOME/.cache/bdrpg/rustup
 export PATH="$CARGO_HOME/bin:$PATH"
-
-cargo test --workspace --locked --offline                  # kernel suite
-cargo run --offline --example walk -- archive 2 4 5 1      # headless walk
-mkdir -p target && cargo run --offline --example walk -- create target/sample-dungeon
-python3 editor/build.py                                    # then open target/Passage Workshop.html
-(cd spikes/desktop && cargo build --locked --offline)      # desktop probe, about 3.5 min cold
-spikes/desktop/target/debug/bdrpg-desktop-probe            # click the button; "Clicks" should increment
+tools/verify.sh
 ```
 
-If you see `cargo: command not found`, the exports above are missing. The desktop probe binary can also be run directly without them. The full check list is in [WORKFLOW.md](WORKFLOW.md#full-verification-suite).
+Setup, `cargo: command not found` and launch steps for `walk`, the Browser Workshop and the desktop probe are in [WORKFLOW.md](WORKFLOW.md#developer-setup).
 
 ## 14. Next ticket
 
