@@ -4,7 +4,7 @@
 use crate::dungeon::NodeId;
 use crate::metrics::Dimensions;
 use crate::spatial::{Cell, Elevation};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(
@@ -136,6 +136,26 @@ pub struct LayoutRecords {
     pub last_anchor_id: u64,
     pub surfaces: Vec<(SurfaceId, Surface)>,
     pub anchors: Vec<(AnchorId, Anchor)>,
+}
+
+/// The surface and anchor IDs one transaction creates, checked against the marks
+/// committed before it. A single [`Layout::apply`] is its own transaction.
+pub(crate) struct LayoutClaims {
+    last_surface_id: u64,
+    last_anchor_id: u64,
+    surfaces: BTreeSet<SurfaceId>,
+    anchors: BTreeSet<AnchorId>,
+}
+
+impl LayoutClaims {
+    pub(crate) fn after(committed: &Layout) -> Self {
+        Self {
+            last_surface_id: committed.last_surface_id,
+            last_anchor_id: committed.last_anchor_id,
+            surfaces: BTreeSet::new(),
+            anchors: BTreeSet::new(),
+        }
+    }
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -278,15 +298,25 @@ impl Layout {
         edit: LayoutEdit,
         floors: &BTreeMap<NodeId, Cell>,
     ) -> Result<(), LayoutError> {
+        let mut claims = LayoutClaims::after(self);
+        self.apply_claimed(edit, floors, &mut claims)
+    }
+
+    pub(crate) fn apply_claimed(
+        &mut self,
+        edit: LayoutEdit,
+        floors: &BTreeMap<NodeId, Cell>,
+        claims: &mut LayoutClaims,
+    ) -> Result<(), LayoutError> {
         match edit {
             LayoutEdit::SetSubdivisions(n) => self.rescale(n)?,
             LayoutEdit::AddSurface(id, surface) => {
-                if id.0 <= self.last_surface_id {
+                if id.0 <= claims.last_surface_id || !claims.surfaces.insert(id) {
                     return Err(LayoutError::UnavailableSurfaceId(id));
                 }
                 surface.validate(self.subdivisions)?;
                 self.surfaces.insert(id, surface);
-                self.last_surface_id = id.0;
+                self.last_surface_id = self.last_surface_id.max(id.0);
             }
             LayoutEdit::RemoveSurface(id) => {
                 let owner = SurfaceRef::Custom(id);
@@ -296,12 +326,12 @@ impl Layout {
                 self.anchors.retain(|_, a| a.owner != owner);
             }
             LayoutEdit::AddAnchor(id, anchor) => {
-                if id.0 <= self.last_anchor_id {
+                if id.0 <= claims.last_anchor_id || !claims.anchors.insert(id) {
                     return Err(LayoutError::UnavailableAnchorId(id));
                 }
                 self.locate(anchor, floors)?;
                 self.anchors.insert(id, anchor);
-                self.last_anchor_id = id.0;
+                self.last_anchor_id = self.last_anchor_id.max(id.0);
             }
             LayoutEdit::RemoveAnchor(id) => {
                 self.anchors
