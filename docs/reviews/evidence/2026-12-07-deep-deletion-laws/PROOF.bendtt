@@ -1,0 +1,167 @@
+LAWS_3a_Link.arms : ∀x0 : <LAWS_3a_Link> -> *(.Q2) =
+  λ{.LAWS_3a_Link: Σx0 : Nat -> Σx1 : Nat -> <()>; λ{}}
+
+LAWS_3a_Link : *(.Q2) =
+  Σx0 : <LAWS_3a_Link> -> (LAWS_3a_Link.arms x0)
+
+LAWS_3a_Graph.arms : ∀x0 : <LAWS_3a_Graph> -> *(.Q2) =
+  λ{.LAWS_3a_Graph: Σx0 : (List -.Q2 -Nat) -> Σx1 : (List -.Q2 -LAWS_3a_Link) -> <()>; λ{}}
+
+LAWS_3a_Graph : *(.Q2) =
+  Σx0 : <LAWS_3a_Graph> -> (LAWS_3a_Graph.arms x0)
+
+LAWS_3a_same : ∀x0 : Nat -> ∀x1 : Nat -> Bool =
+  λ{(,): λ{.Zero: λ{(): λ{(,): λ{.Zero: λ{(): (.True, ()); λ{}}; λ{.Succ: λ{(,): λx0 => λ{(): (.False, ()); λ{}}}; λ{}}}}; λ{}}; λ{.Succ: λ{(,): λx0 => λ{(): λ{(,): λ{.Zero: λ{(): (.False, ()); λ{}}; λ{.Succ: λ{(,): λx1 => λ{(): (LAWS_3a_same x0 x1); λ{}}}; λ{}}}}; λ{}}}; λ{}}}}
+
+Bool.or : ∀x0 : Bool -> ∀x1 : Bool -> Bool =
+  λ{(,): λ{.False: λ{(): λx0 => x0; λ{}}; λ{.True: λ{(): λx0 => (.True, ()); λ{}}; λ{}}}}
+
+LAWS_3a_has__node : ∀x0 : (List -.Q2 -Nat) -> ∀+x1 : Nat -> Bool =
+  λ{(,): λ{.Nil: λ{(): λ+x0 => (.False, ()); λ{}}; λ{.Con: λ{(,): λx0 => λ{(,): λx1 => λ{(): λ+x2 => (Bool.or (LAWS_3a_same x0 x2) (LAWS_3a_has__node x1 +x2)); λ{}}}}; λ{}}}}
+
+LAWS_3a_node__of : ∀x0 : LAWS_3a_Graph -> ∀x1 : Nat -> Bool =
+  λ{(,): λ{.LAWS_3a_Graph: λ{(,): λx0 => λ{(,): λx1 => λ{(): λx2 => (LAWS_3a_has__node x0 +x2); λ{}}}}; λ{}}}
+
+Bool.and : ∀x0 : Bool -> ∀x1 : Bool -> Bool =
+  λ{(,): λ{.False: λ{(): λx0 => (.False, ()); λ{}}; λ{.True: λ{(): λx0 => x0; λ{}}; λ{}}}}
+
+LAWS_3a_has__link : ∀x0 : (List -.Q2 -LAWS_3a_Link) -> ∀+x1 : Nat -> ∀+x2 : Nat -> Bool =
+  λ{(,): λ{.Nil: λ{(): λ+x0 => λ+x1 => (.False, ()); λ{}}; λ{.Con: λ{(,): λ{(,): λ{.LAWS_3a_Link: λ{(,): λx0 => λ{(,): λx1 => λ{(): λ{(,): λx2 => λ{(): λ+x3 => λ+x4 => (Bool.or (Bool.and (LAWS_3a_same x0 x3) (LAWS_3a_same x1 x4)) (LAWS_3a_has__link x2 +x3 +x4)); λ{}}}; λ{}}}}; λ{}}}}; λ{}}}}
+
+LAWS_3a_link__of : ∀x0 : LAWS_3a_Graph -> ∀x1 : Nat -> ∀x2 : Nat -> Bool =
+  λ{(,): λ{.LAWS_3a_Graph: λ{(,): λx0 => λ{(,): λx1 => λ{(): λx2 => λx3 => (LAWS_3a_has__link x1 +x2 +x3); λ{}}}}; λ{}}}
+
+LAWS_3a_links__within : ∀x0 : (List -.Q2 -LAWS_3a_Link) -> ∀+x1 : (List -.Q2 -Nat) -> Bool =
+  λ{(,): λ{.Nil: λ{(): λ+x0 => (.True, ()); λ{}}; λ{.Con: λ{(,): λ{(,): λ{.LAWS_3a_Link: λ{(,): λx0 => λ{(,): λx1 => λ{(): λ{(,): λx2 => λ{(): λ+x3 => (Bool.and (Bool.and (LAWS_3a_has__node x3 +x0) (LAWS_3a_has__node x3 +x1)) (LAWS_3a_links__within x2 +x3)); λ{}}}; λ{}}}}; λ{}}}}; λ{}}}}
+
+LAWS_3a_wellformed : ∀x0 : LAWS_3a_Graph -> Bool =
+  λ{(,): λ{.LAWS_3a_Graph: λ{(,): λx0 => λ{(,): λx1 => λ{(): (LAWS_3a_links__within x1 +x0); λ{}}}}; λ{}}}
+
+LAWS_3a_put : ∀-x0 : *(.Q2) -> ∀x1 : Bool -> ∀x2 : x0 -> ∀x3 : (List -.Q2 -x0) -> (List -.Q2 -x0) =
+  λ-x0 => λ{(,): λ{.False: λ{(): λx1 => λx2 => x2; λ{}}; λ{.True: λ{(): λx1 => λx2 => (.Con, (x1, (x2, ()))); λ{}}; λ{}}}}
+
+Bool.not : ∀x0 : Bool -> Bool =
+  λ{(,): λ{.False: λ{(): (.True, ()); λ{}}; λ{.True: λ{(): (.False, ()); λ{}}; λ{}}}}
+
+LAWS_3a_keep__nodes : ∀x0 : (List -.Q2 -Nat) -> ∀+x1 : Nat -> (List -.Q2 -Nat) =
+  λ{(,): λ{.Nil: λ{(): λ+x0 => (.Nil, ()); λ{}}; λ{.Con: λ{(,): λ+x0 => λ{(,): λx1 => λ{(): λ+x2 => (LAWS_3a_put -Nat (Bool.not (LAWS_3a_same x0 x2)) x0 (LAWS_3a_keep__nodes x1 +x2)); λ{}}}}; λ{}}}}
+
+LAWS_3a_keep__links : ∀x0 : (List -.Q2 -LAWS_3a_Link) -> ∀+x1 : Nat -> (List -.Q2 -LAWS_3a_Link) =
+  λ{(,): λ{.Nil: λ{(): λ+x0 => (.Nil, ()); λ{}}; λ{.Con: λ{(,): λ{(,): λ{.LAWS_3a_Link: λ{(,): λ+x0 => λ{(,): λ+x1 => λ{(): λ{(,): λx2 => λ{(): λ+x3 => (LAWS_3a_put -LAWS_3a_Link (Bool.and (Bool.not (LAWS_3a_same x0 x3)) (Bool.not (LAWS_3a_same x1 x3))) (.LAWS_3a_Link, (x0, (x1, ()))) (LAWS_3a_keep__links x2 +x3)); λ{}}}; λ{}}}}; λ{}}}}; λ{}}}}
+
+LAWS_3a_erase : ∀x0 : LAWS_3a_Graph -> ∀+x1 : Nat -> LAWS_3a_Graph =
+  λ{(,): λ{.LAWS_3a_Graph: λ{(,): λx0 => λ{(,): λx1 => λ{(): λ+x2 => (.LAWS_3a_Graph, ((LAWS_3a_keep__nodes x0 +x2), ((LAWS_3a_keep__links x1 +x2), ()))); λ{}}}}; λ{}}}
+
+and__false : ∀x0 : Bool -> {(Bool.and x0 (.False, ())) == (.False, ()) : Bool} =
+  λ{(,): λ{.False: λ{(): {==}; λ{}}; λ{.True: λ{(): {==}; λ{}}; λ{}}}}
+
+and__false2 : ∀x0 : Bool -> ∀x1 : Bool -> {(.False, ()) == (Bool.and x0 (Bool.and x1 (.False, ()))) : Bool} =
+  λ{(,): λ{.False: λ{(): λx0 => {==}; λ{}}; λ{.True: λ{(): λ{(,): λ{.False: λ{(): {==}; λ{}}; λ{.True: λ{(): {==}; λ{}}; λ{}}}}; λ{}}; λ{}}}}
+
+dist : ∀x0 : Bool -> ∀-x1 : Bool -> ∀-x2 : Bool -> {(Bool.or (Bool.and x0 x1) (Bool.and x0 x2)) == (Bool.and x0 (Bool.or x1 x2)) : Bool} =
+  λ{(,): λ{.False: λ{(): λ-x0 => λ-x1 => {==}; λ{}}; λ{.True: λ{(): λ-x0 => λ-x1 => {==}; λ{}}; λ{}}}}
+
+shuffle : ∀x0 : Bool -> ∀x1 : Bool -> ∀x2 : Bool -> ∀-x3 : Bool -> {(Bool.and (Bool.and x0 x1) (Bool.and x2 x3)) == (Bool.and (Bool.and x0 x2) (Bool.and x1 x3)) : Bool} =
+  λ{(,): λ{.False: λ{(): λx0 => λx1 => λ-x2 => {==}; λ{}}; λ{.True: λ{(): λ{(,): λ{.False: λ{(): λ{(,): λ{.False: λ{(): λ-x0 => {==}; λ{}}; λ{.True: λ{(): λ-x0 => {==}; λ{}}; λ{}}}}; λ{}}; λ{.True: λ{(): λx0 => λ-x1 => {==}; λ{}}; λ{}}}}; λ{}}; λ{}}}}
+
+shuffle2 : ∀x0 : Bool -> ∀x1 : Bool -> ∀x2 : Bool -> ∀-x3 : Bool -> {(Bool.and (Bool.and x0 x1) (Bool.and x2 x3)) == (Bool.and x0 (Bool.and x2 (Bool.and x1 x3))) : Bool} =
+  λ{(,): λ{.False: λ{(): λx0 => λx1 => λ-x2 => {==}; λ{}}; λ{.True: λ{(): λ{(,): λ{.False: λ{(): λ{(,): λ{.False: λ{(): λ-x0 => {==}; λ{}}; λ{.True: λ{(): λ-x0 => {==}; λ{}}; λ{}}}}; λ{}}; λ{.True: λ{(): λx0 => λ-x1 => {==}; λ{}}; λ{}}}}; λ{}}; λ{}}}}
+
+within__step : ∀x0 : Bool -> ∀x1 : Bool -> ∀x2 : Bool -> ∀x3 : Bool -> ∀-x4 : Bool -> ∀-x5 : Bool -> {(Bool.and (Bool.and (Bool.and x0 x1) x4) (Bool.and (Bool.or (Bool.not (Bool.and x2 x3)) (Bool.and (Bool.and x2 x0) (Bool.and x3 x1))) x5)) == (Bool.and (Bool.and x0 x1) (Bool.and x4 x5)) : Bool} =
+  λ{(,): λ{.False: λ{(): λx0 => λx1 => λx2 => λ-x3 => λ-x4 => {==}; λ{}}; λ{.True: λ{(): λ{(,): λ{.False: λ{(): λx0 => λx1 => λ-x2 => λ-x3 => {==}; λ{}}; λ{.True: λ{(): λ{(,): λ{.False: λ{(): λx0 => λ-x1 => λ-x2 => {==}; λ{}}; λ{.True: λ{(): λ{(,): λ{.False: λ{(): λ-x0 => λ-x1 => {==}; λ{}}; λ{.True: λ{(): λ-x0 => λ-x1 => {==}; λ{}}; λ{}}}}; λ{}}; λ{}}}}; λ{}}; λ{}}}}; λ{}}; λ{}}}}
+
+Unit.arms : ∀x0 : <Unit> -> *(.Q2) =
+  λ{.Unit: <()>; λ{}}
+
+Unit : *(.Q2) =
+  Σx0 : <Unit> -> (Unit.arms x0)
+
+Empty.arms : ∀x0 : <> -> *(.Q2) =
+  λ{}
+
+Empty : *(.Q2) =
+  Σx0 : <> -> (Empty.arms x0)
+
+Empty.efq : ∀x0 : Empty -> <> =
+  λ{(,): λ{}}
+
+clash.motive : ∀x0 : Bool -> *(.Q1) =
+  λ{(,): λ{.False: λ{(): Unit; λ{}}; λ{.True: λ{(): Empty; λ{}}; λ{}}}}
+
+clash : ∀x0 : {(.False, ()) == (.True, ()) : Bool} -> Empty =
+  λx0 => %x0 : x1, x2 => (clash.motive x1); (.Unit, ())
+
+same__refl : ∀x0 : Nat -> {(LAWS_3a_same x0 x0) == (.True, ()) : Bool} =
+  λ{(,): λ{.Zero: λ{(): {==}; λ{}}; λ{.Succ: λ{(,): λx0 => λ{(): (same__refl x0); λ{}}}; λ{}}}}
+
+Empty.absurd : ∀-x0 : *(.Q1) -> ∀x1 : Empty -> x0 =
+  λ-x0 => λ{(,): λ{}}
+
+Equal.cong : ∀-x0 : *(.Q1) -> ∀-x1 : *(.Q1) -> ∀-x2 : ∀x2 : x0 -> x1 -> ∀-x3 : x0 -> ∀-x4 : x0 -> ∀x5 : {x3 == x4 : x0} -> {(x2 x3) == (x2 x4) : x1} =
+  λ-x0 => λ-x1 => λ-x2 => λ-x3 => λ-x4 => λx5 => %x5 : x6, x7 => {(x2 x3) == (x2 x6) : x1}; {==}
+
+same__eq : ∀x0 : Nat -> ∀x1 : Nat -> ∀x2 : {(LAWS_3a_same x0 x1) == (.True, ()) : Bool} -> {x0 == x1 : Nat} =
+  λ{(,): λ{.Zero: λ{(): λ{(,): λ{.Zero: λ{(): λx0 => {==}; λ{}}; λ{.Succ: λ{(,): λx0 => λ{(): λx1 => (Empty.absurd -{(.Zero, ()) == (.Succ, (x0, ())) : Nat} (clash x1)); λ{}}}; λ{}}}}; λ{}}; λ{.Succ: λ{(,): λx0 => λ{(): λ{(,): λ{.Zero: λ{(): λx1 => (Empty.absurd -{(.Succ, (x0, ())) == (.Zero, ()) : Nat} (clash x1)); λ{}}; λ{.Succ: λ{(,): λx1 => λ{(): λx2 => (Equal.cong -Nat -Nat -λx3 => (.Succ, (x3, ())) -x0 -x1 (same__eq x0 x1 x2)); λ{}}}; λ{}}}}; λ{}}}; λ{}}}}
+
+Equal.sym : ∀-x0 : *(.Q1) -> ∀-x1 : x0 -> ∀-x2 : x0 -> ∀x3 : {x1 == x2 : x0} -> {x2 == x1 : x0} =
+  λ-x0 => λ-x1 => λ-x2 => λx3 => %x3 : x4, x5 => {x4 == x1 : x0}; {==}
+
+swap : ∀+x0 : Nat -> ∀+x1 : Nat -> ∀+x2 : Nat -> {(Bool.and (Bool.not (LAWS_3a_same x0 x1)) (LAWS_3a_same x0 x2)) == (Bool.and (Bool.not (LAWS_3a_same x2 x1)) (LAWS_3a_same x0 x2)) : Bool} =
+  λ{(,): λ{.Zero: λ{(): λ{(,): λ{.Zero: λ{(): λ{(,): λ{.Zero: λ{(): {==}; λ{}}; λ{.Succ: λ{(,): λ+x0 => λ{(): {==}; λ{}}}; λ{}}}}; λ{}}; λ{.Succ: λ{(,): λ+x0 => λ{(): λ{(,): λ{.Zero: λ{(): {==}; λ{}}; λ{.Succ: λ{(,): λ+x1 => λ{(): (Equal.sym -Bool -(Bool.and (Bool.not (LAWS_3a_same x1 x0)) (.False, ())) -(.False, ()) (and__false (Bool.not (LAWS_3a_same x1 x0)))); λ{}}}; λ{}}}}; λ{}}}; λ{}}}}; λ{}}; λ{.Succ: λ{(,): λ+x0 => λ{(): λ{(,): λ{.Zero: λ{(): λ{(,): λ{.Zero: λ{(): {==}; λ{}}; λ{.Succ: λ{(,): λ+x1 => λ{(): {==}; λ{}}}; λ{}}}}; λ{}}; λ{.Succ: λ{(,): λ+x1 => λ{(): λ{(,): λ{.Zero: λ{(): (and__false (Bool.not (LAWS_3a_same x0 x1))); λ{}}; λ{.Succ: λ{(,): λ+x2 => λ{(): (swap +x0 +x1 +x2); λ{}}}; λ{}}}}; λ{}}}; λ{}}}}; λ{}}}; λ{}}}}
+
+link__swap : ∀+x0 : Nat -> ∀+x1 : Nat -> ∀+x2 : Nat -> ∀+x3 : Nat -> ∀+x4 : Nat -> {(Bool.and (Bool.and (Bool.not (LAWS_3a_same x0 x2)) (Bool.not (LAWS_3a_same x1 x2))) (Bool.and (LAWS_3a_same x0 x3) (LAWS_3a_same x1 x4))) == (Bool.and (Bool.not (LAWS_3a_same x3 x2)) (Bool.and (Bool.not (LAWS_3a_same x4 x2)) (Bool.and (LAWS_3a_same x0 x3) (LAWS_3a_same x1 x4)))) : Bool} =
+  λ+x0 => λ+x1 => λ+x2 => λ+x3 => λ+x4 => !+x5 = (Bool.not (LAWS_3a_same x0 x2)); !+x6 = (Bool.not (LAWS_3a_same x1 x2)); !+x7 = (LAWS_3a_same x0 x3); !+x8 = (LAWS_3a_same x1 x4); !+x9 = (Bool.and (Bool.and x5 x6) (Bool.and x7 x8)); %(shuffle2 (Bool.not (LAWS_3a_same x3 x2)) x7 (Bool.not (LAWS_3a_same x4 x2)) -x8) : x10, x11 => {x9 == x10 : Bool}; %(swap +x1 +x2 +x4) : x10, x11 => {x9 == (Bool.and (Bool.and (Bool.not (LAWS_3a_same x3 x2)) x7) x10) : Bool}; %(swap +x0 +x2 +x3) : x10, x11 => {x9 == (Bool.and x10 (Bool.and x6 x8)) : Bool}; (shuffle x5 x6 x7 -x8)
+
+put__node : ∀x0 : Bool -> ∀-x1 : Nat -> ∀-x2 : (List -.Q2 -Nat) -> ∀-x3 : Nat -> {(LAWS_3a_has__node (LAWS_3a_put -Nat x0 x1 x2) +x3) == (Bool.or (Bool.and x0 (LAWS_3a_same x1 x3)) (LAWS_3a_has__node x2 +x3)) : Bool} =
+  λ{(,): λ{.False: λ{(): λ-x0 => λ-x1 => λ-x2 => {==}; λ{}}; λ{.True: λ{(): λ-x0 => λ-x1 => λ-x2 => {==}; λ{}}; λ{}}}}
+
+put__link : ∀x0 : Bool -> ∀-x1 : Nat -> ∀-x2 : Nat -> ∀-x3 : (List -.Q2 -LAWS_3a_Link) -> ∀-x4 : Nat -> ∀-x5 : Nat -> {(LAWS_3a_has__link (LAWS_3a_put -LAWS_3a_Link x0 (.LAWS_3a_Link, (x1, (x2, ()))) x3) +x4 +x5) == (Bool.or (Bool.and x0 (Bool.and (LAWS_3a_same x1 x4) (LAWS_3a_same x2 x5))) (LAWS_3a_has__link x3 +x4 +x5)) : Bool} =
+  λ{(,): λ{.False: λ{(): λ-x0 => λ-x1 => λ-x2 => λ-x3 => λ-x4 => {==}; λ{}}; λ{.True: λ{(): λ-x0 => λ-x1 => λ-x2 => λ-x3 => λ-x4 => {==}; λ{}}; λ{}}}}
+
+put__within : ∀x0 : Bool -> ∀-x1 : Nat -> ∀-x2 : Nat -> ∀-x3 : (List -.Q2 -LAWS_3a_Link) -> ∀-x4 : (List -.Q2 -Nat) -> {(LAWS_3a_links__within (LAWS_3a_put -LAWS_3a_Link x0 (.LAWS_3a_Link, (x1, (x2, ()))) x3) +x4) == (Bool.and (Bool.or (Bool.not x0) (Bool.and (LAWS_3a_has__node x4 +x1) (LAWS_3a_has__node x4 +x2))) (LAWS_3a_links__within x3 +x4)) : Bool} =
+  λ{(,): λ{.False: λ{(): λ-x0 => λ-x1 => λ-x2 => λ-x3 => {==}; λ{}}; λ{.True: λ{(): λ-x0 => λ-x1 => λ-x2 => λ-x3 => {==}; λ{}}; λ{}}}}
+
+nodes : ∀x0 : (List -.Q2 -Nat) -> ∀+x1 : Nat -> ∀+x2 : Nat -> {(LAWS_3a_has__node (LAWS_3a_keep__nodes x0 +x1) +x2) == (Bool.and (Bool.not (LAWS_3a_same x2 x1)) (LAWS_3a_has__node x0 +x2)) : Bool} =
+  λ{(,): λ{.Nil: λ{(): λ+x0 => λ+x1 => (Equal.sym -Bool -(Bool.and (Bool.not (LAWS_3a_same x1 x0)) (.False, ())) -(.False, ()) (and__false (Bool.not (LAWS_3a_same x1 x0)))); λ{}}; λ{.Con: λ{(,): λ+x0 => λ{(,): λ+x1 => λ{(): λ+x2 => λ+x3 => !+x4 = (Bool.not (LAWS_3a_same x0 x2)); !+x5 = (Bool.not (LAWS_3a_same x3 x2)); !+x6 = (LAWS_3a_same x0 x3); !+x7 = (LAWS_3a_keep__nodes x1 +x2); !+x8 = (LAWS_3a_has__node (LAWS_3a_put -Nat x4 x0 x7) +x3); %(dist x5 -x6 -(LAWS_3a_has__node x1 +x3)) : x9, x10 => {x8 == x9 : Bool}; %(nodes x1 +x2 +x3) : x9, x10 => {x8 == (Bool.or (Bool.and x5 x6) x9) : Bool}; %(swap +x0 +x2 +x3) : x9, x10 => {x8 == (Bool.or x9 (LAWS_3a_has__node x7 +x3)) : Bool}; (put__node x4 -x0 -x7 -x3); λ{}}}}; λ{}}}}
+
+links : ∀x0 : (List -.Q2 -LAWS_3a_Link) -> ∀+x1 : Nat -> ∀+x2 : Nat -> ∀+x3 : Nat -> {(LAWS_3a_has__link (LAWS_3a_keep__links x0 +x1) +x2 +x3) == (Bool.and (Bool.not (LAWS_3a_same x2 x1)) (Bool.and (Bool.not (LAWS_3a_same x3 x1)) (LAWS_3a_has__link x0 +x2 +x3))) : Bool} =
+  λ{(,): λ{.Nil: λ{(): λ+x0 => λ+x1 => λ+x2 => (and__false2 (Bool.not (LAWS_3a_same x1 x0)) (Bool.not (LAWS_3a_same x2 x0))); λ{}}; λ{.Con: λ{(,): λ{(,): λ{.LAWS_3a_Link: λ{(,): λ+x0 => λ{(,): λ+x1 => λ{(): λ{(,): λ+x2 => λ{(): λ+x3 => λ+x4 => λ+x5 => !+x6 = (Bool.not (LAWS_3a_same x4 x3)); !+x7 = (Bool.not (LAWS_3a_same x5 x3)); !+x8 = (Bool.and (LAWS_3a_same x0 x4) (LAWS_3a_same x1 x5)); !+x9 = (Bool.and (Bool.not (LAWS_3a_same x0 x3)) (Bool.not (LAWS_3a_same x1 x3))); !+x10 = (LAWS_3a_keep__links x2 +x3); !+x11 = (LAWS_3a_has__link (LAWS_3a_put -LAWS_3a_Link x9 (.LAWS_3a_Link, (x0, (x1, ()))) x10) +x4 +x5); %(dist x7 -x8 -(LAWS_3a_has__link x2 +x4 +x5)) : x12, x13 => {x11 == (Bool.and x6 x12) : Bool}; %(dist x6 -(Bool.and x7 x8) -(Bool.and x7 (LAWS_3a_has__link x2 +x4 +x5))) : x12, x13 => {x11 == x12 : Bool}; %(links x2 +x3 +x4 +x5) : x12, x13 => {x11 == (Bool.or (Bool.and x6 (Bool.and x7 x8)) x12) : Bool}; %(link__swap +x0 +x1 +x3 +x4 +x5) : x12, x13 => {x11 == (Bool.or x12 (LAWS_3a_has__link x10 +x4 +x5)) : Bool}; (put__link x9 -x0 -x1 -x10 -x4 -x5); λ{}}}; λ{}}}}; λ{}}}}; λ{}}}}
+
+within : ∀x0 : (List -.Q2 -LAWS_3a_Link) -> ∀+x1 : (List -.Q2 -Nat) -> ∀+x2 : Nat -> {(Bool.and (LAWS_3a_links__within x0 +x1) (LAWS_3a_links__within (LAWS_3a_keep__links x0 +x2) +(LAWS_3a_keep__nodes x1 +x2))) == (LAWS_3a_links__within x0 +x1) : Bool} =
+  λ{(,): λ{.Nil: λ{(): λ+x0 => λ+x1 => {==}; λ{}}; λ{.Con: λ{(,): λ{(,): λ{.LAWS_3a_Link: λ{(,): λ+x0 => λ{(,): λ+x1 => λ{(): λ{(,): λ+x2 => λ{(): λ+x3 => λ+x4 => !+x5 = (LAWS_3a_has__node x3 +x0); !+x6 = (LAWS_3a_has__node x3 +x1); !+x7 = (Bool.not (LAWS_3a_same x0 x4)); !+x8 = (Bool.not (LAWS_3a_same x1 x4)); !+x9 = (LAWS_3a_keep__nodes x3 +x4); !+x10 = (LAWS_3a_keep__links x2 +x4); !+x11 = (LAWS_3a_links__within x2 +x3); !+x12 = (Bool.and (Bool.and (Bool.and x5 x6) x11) (LAWS_3a_links__within (LAWS_3a_put -LAWS_3a_Link (Bool.and x7 x8) (.LAWS_3a_Link, (x0, (x1, ()))) x10) +x9)); %(within x2 +x3 +x4) : x13, x14 => {x12 == (Bool.and (Bool.and x5 x6) x13) : Bool}; %(within__step x5 x6 x7 x8 -x11 -(LAWS_3a_links__within x10 +x9)) : x13, x14 => {x12 == x13 : Bool}; %(nodes x3 +x4 +x0) : x13, x14 => {x12 == (Bool.and (Bool.and (Bool.and x5 x6) x11) (Bool.and (Bool.or (Bool.not (Bool.and x7 x8)) (Bool.and x13 (Bool.and x8 x6))) (LAWS_3a_links__within x10 +x9))) : Bool}; %(nodes x3 +x4 +x1) : x13, x14 => {x12 == (Bool.and (Bool.and (Bool.and x5 x6) x11) (Bool.and (Bool.or (Bool.not (Bool.and x7 x8)) (Bool.and (LAWS_3a_has__node x9 +x0) x13)) (LAWS_3a_links__within x10 +x9))) : Bool}; %(put__within (Bool.and x7 x8) -x0 -x1 -x10 -x9) : x13, x14 => {x12 == (Bool.and (Bool.and (Bool.and x5 x6) x11) x13) : Bool}; {==}; λ{}}}; λ{}}}}; λ{}}}}; λ{}}}}
+
+LAWS_3a_reference__integrity : ∀x0 : LAWS_3a_Graph -> ∀x1 : Nat -> ∀x2 : {(LAWS_3a_wellformed x0) == (.True, ()) : Bool} -> {(LAWS_3a_wellformed (LAWS_3a_erase x0 +x1)) == (.True, ()) : Bool} =
+  λ{(,): λ{.LAWS_3a_Graph: λ{(,): λx0 => λ{(,): λx1 => λ{(): λx2 => λx3 => %x3 : x4, x5 => {(Bool.and x4 (LAWS_3a_links__within (LAWS_3a_keep__links x1 +x2) +(LAWS_3a_keep__nodes x0 +x2))) == x4 : Bool}; (within x1 +x0 +x2); λ{}}}}; λ{}}}
+
+LAWS_3a_node__effect : ∀x0 : LAWS_3a_Graph -> ∀x1 : Nat -> ∀x2 : Nat -> {(LAWS_3a_node__of (LAWS_3a_erase x0 +x1) x2) == (Bool.and (Bool.not (LAWS_3a_same x2 x1)) (LAWS_3a_node__of x0 x2)) : Bool} =
+  λ{(,): λ{.LAWS_3a_Graph: λ{(,): λx0 => λ{(,): λx1 => λ{(): λx2 => λx3 => (nodes x0 +x2 +x3); λ{}}}}; λ{}}}
+
+LAWS_3a_link__effect : ∀x0 : LAWS_3a_Graph -> ∀x1 : Nat -> ∀x2 : Nat -> ∀x3 : Nat -> {(LAWS_3a_link__of (LAWS_3a_erase x0 +x1) x2 x3) == (Bool.and (Bool.not (LAWS_3a_same x2 x1)) (Bool.and (Bool.not (LAWS_3a_same x3 x1)) (LAWS_3a_link__of x0 x2 x3))) : Bool} =
+  λ{(,): λ{.LAWS_3a_Graph: λ{(,): λx0 => λ{(,): λx1 => λ{(): λx2 => λx3 => λx4 => (links x1 +x2 +x3 +x4); λ{}}}}; λ{}}}
+
+node__seen : ∀+x0 : Nat -> ∀x1 : (List -.Q2 -Nat) -> ∀x2 : (List -.Q2 -LAWS_3a_Link) -> {(LAWS_3a_node__of (.LAWS_3a_Graph, ((.Con, (x0, (x1, ()))), (x2, ()))) x0) == (.True, ()) : Bool} =
+  λ+x0 => λx1 => λx2 => %(Equal.sym -Bool -(LAWS_3a_same x0 x0) -(.True, ()) (same__refl x0)) : x3, x4 => {(Bool.or x3 (LAWS_3a_has__node x1 +x0)) == (.True, ()) : Bool}; {==}
+
+link__seen : ∀+x0 : Nat -> ∀+x1 : Nat -> ∀x2 : (List -.Q2 -Nat) -> ∀x3 : (List -.Q2 -LAWS_3a_Link) -> {(LAWS_3a_link__of (.LAWS_3a_Graph, (x2, ((.Con, ((.LAWS_3a_Link, (x0, (x1, ()))), (x3, ()))), ()))) x0 x1) == (.True, ()) : Bool} =
+  λ+x0 => λ+x1 => λx2 => λx3 => %(Equal.sym -Bool -(LAWS_3a_same x0 x0) -(.True, ()) (same__refl x0)) : x4, x5 => {(Bool.or (Bool.and x4 (LAWS_3a_same x1 x1)) (LAWS_3a_has__link x3 +x0 +x1)) == (.True, ()) : Bool}; %(Equal.sym -Bool -(LAWS_3a_same x1 x1) -(.True, ()) (same__refl x1)) : x4, x5 => {(Bool.or (Bool.and (.True, ()) x4) (LAWS_3a_has__link x3 +x0 +x1)) == (.True, ()) : Bool}; {==}
+
+dangling__link : ∀x0 : Nat -> ∀x1 : Nat -> ∀x2 : (List -.Q2 -LAWS_3a_Link) -> {(LAWS_3a_wellformed (.LAWS_3a_Graph, ((.Nil, ()), ((.Con, ((.LAWS_3a_Link, (x0, (x1, ()))), (x2, ()))), ())))) == (.False, ()) : Bool} =
+  λx0 => λx1 => λx2 => {==}
+
+Bool.arms : ∀x0 : <False, True> -> *(.Q2) =
+  λ{.False: <()>; λ{.True: <()>; λ{}}}
+
+Bool : *(.Q2) =
+  Σx0 : <False, True> -> (Bool.arms x0)
+
+List.arms : ∀-x0 : <Q0, Q1, Q2> -> ∀-x1 : *(x0) -> ∀x2 : <Nil, Con> -> *(x0) =
+  λ-x0 => λ-x1 => λ{.Nil: <()>; λ{.Con: Σx2 : x1 -> Σx3 : (List -x0 -x1) -> <()>; λ{}}}
+
+List : ∀-x0 : <Q0, Q1, Q2> -> ∀-x1 : *(x0) -> *(x0) =
+  λ-x0 => λ-x1 => Σx2 : <Nil, Con> -> (List.arms -x0 -x1 x2)
+
+Nat.arms : ∀x0 : <Zero, Succ> -> *(.Q2) =
+  λ{.Zero: <()>; λ{.Succ: Σx0 : Nat -> <()>; λ{}}}
+
+Nat : *(.Q2) =
+  Σx0 : <Zero, Succ> -> (Nat.arms x0)

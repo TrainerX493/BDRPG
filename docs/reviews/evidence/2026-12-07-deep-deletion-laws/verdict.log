@@ -1,0 +1,49 @@
+# at 6c55022, the code commit
+
+$ bend version
+bend 2.0.40
+exit=0
+
+$ lean --version
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+exit=0
+
+$ sha256sum verification/LAWS.bend verification/PROOF.bend
+0335bad3bd4214e47c5c71e210803d9e26569926deb9af8a3dedd89c0cdfadba  verification/LAWS.bend
+7c20e63ed5041dd73421aa989a168b958259139bf0c10001ca7f68f1f1d99d61  verification/PROOF.bend
+exit=0
+
+$ bend verification/PROOF.bend --check-only
+ALL PROOFS CHECK
+Use --verdict for mathematical validity.
+exit=0
+
+$ bend verification/PROOF.bend --verdict
+ALL PROOFS CHECK
+exit=0
+
+$ bend verification/PROOF.bend -o docs/reviews/evidence/2026-12-07-deep-deletion-laws/PROOF.bendtt
+exit=0
+
+$ ~/.bend/bendtt/a3833940d171cdc9/bendtt docs/reviews/evidence/2026-12-07-deep-deletion-laws/PROOF.bendtt
+ALL PROOFS CHECK
+exit=0
+
+$ sha256sum ~/.bend/bendtt/a3833940d171cdc9/bendtt
+b8833793dd6a2fa9c9a580c8de4423fcccea8e4ada4ac38a3702ff6c90bb9ba6  ~/.bend/bendtt/a3833940d171cdc9/bendtt
+exit=0
+
+$ grep -c '' docs/reviews/evidence/2026-12-07-deep-deletion-laws/PROOF.bendtt
+167
+exit=0
+
+$ grep -E '^LAWS_3a_(reference__integrity|node__effect|link__effect) :' docs/reviews/evidence/2026-12-07-deep-deletion-laws/PROOF.bendtt | sed 's/ =$//'
+LAWS_3a_reference__integrity : ∀x0 : LAWS_3a_Graph -> ∀x1 : Nat -> ∀x2 : {(LAWS_3a_wellformed x0) == (.True, ()) : Bool} -> {(LAWS_3a_wellformed (LAWS_3a_erase x0 +x1)) == (.True, ()) : Bool}
+LAWS_3a_node__effect : ∀x0 : LAWS_3a_Graph -> ∀x1 : Nat -> ∀x2 : Nat -> {(LAWS_3a_node__of (LAWS_3a_erase x0 +x1) x2) == (Bool.and (Bool.not (LAWS_3a_same x2 x1)) (LAWS_3a_node__of x0 x2)) : Bool}
+LAWS_3a_link__effect : ∀x0 : LAWS_3a_Graph -> ∀x1 : Nat -> ∀x2 : Nat -> ∀x3 : Nat -> {(LAWS_3a_link__of (LAWS_3a_erase x0 +x1) x2 x3) == (Bool.and (Bool.not (LAWS_3a_same x2 x1)) (Bool.and (Bool.not (LAWS_3a_same x3 x1)) (LAWS_3a_link__of x0 x2 x3))) : Bool}
+exit=0
+
+$ grep -ciE 'unsafe|sorry|axiom' docs/reviews/evidence/2026-12-07-deep-deletion-laws/PROOF.bendtt
+0
+exit=1
+

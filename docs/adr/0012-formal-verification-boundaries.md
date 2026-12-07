@@ -4,4 +4,4 @@ Rust implements the kernel, the editor and the runtime. Bend 2 (the dependently 
 
 ## Consequences
 
-The five checked deletion laws cover only the Bend reference model. Rust correctness still rests on bounded tests, differential cases exist for deletion (#3), and deeper laws over whole graphs are next (see [FORMAL-VERIFICATION.md](../FORMAL-VERIFICATION.md)).
+The checked deletion laws, reference integrity and exact effect over every graph (#26), cover only the Bend reference model. Rust's deletion is compared with that model on random graphs, which is test evidence; the rest of Rust correctness rests on its own tests (see [FORMAL-VERIFICATION.md](../FORMAL-VERIFICATION.md)).
