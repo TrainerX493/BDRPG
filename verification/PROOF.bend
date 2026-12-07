@@ -1,7 +1,7 @@
 import Base
 
 # Reference model of deletion, queried one node or directed link at a time.
-# Focus is the selected ID. Each remaining stable ID has a distinct Other key.
+# Key.Focus is the selected ID. Each remaining stable ID has a distinct Key.Other key.
 type Key is Data:
   Key.Focus{}
   Key.Other{id: Nat}

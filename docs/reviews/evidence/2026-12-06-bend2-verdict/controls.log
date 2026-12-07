@@ -1,4 +1,4 @@
-$ bash docs/reviews/evidence/2026-12-06-bend2-verdict/controls.sh verification/PROOF.bend docs/reviews/evidence/2026-12-06-bend2-verdict/PROOF.bendtt <scratch>
+$ bash docs/reviews/evidence/2026-12-06-bend2-verdict/controls.sh verification/PROOF.bend docs/reviews/evidence/2026-12-06-bend2-verdict/PROOF.bendtt ~/.bend/bendtt/<hash>/bendtt <scratch>
 == L1_focus_node_kept (bend --verdict)
    12c12
    <       False{}
@@ -121,3 +121,4 @@ In deleted__node__absent:
 expected: ((node__after (.Key.Focus, ())) x0)
 observed: (.False, ())
    exit=1
+controls exit=0
