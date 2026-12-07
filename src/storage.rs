@@ -96,12 +96,20 @@ pub(crate) fn create_snapshot(
 }
 
 /// On Linux, filesystems without hard links, such as FAT, get the staged file
-/// renamed onto the name instead. The kernel refuses that rename if the name exists.
+/// renamed onto the name instead. Local filesystems refuse that rename if the name
+/// exists; SMB may not check against another client's concurrent create.
 fn publish_new(pending: &mut PendingFile, path: &Path, link: Link) -> io::Result<()> {
     match link(&pending.path, path) {
         #[cfg(target_os = "linux")]
         Err(err) if err.kind() != io::ErrorKind::AlreadyExists => {
-            rename_noreplace(&pending.path, path)?;
+            // Only an existing name is worth reporting over the original link error.
+            rename_noreplace(&pending.path, path).map_err(|rename| {
+                if rename.kind() == io::ErrorKind::AlreadyExists {
+                    rename
+                } else {
+                    err
+                }
+            })?;
             pending.published = true;
             Ok(())
         }
@@ -209,6 +217,26 @@ mod tests {
         publish(&path, |out| out.write_all(b"original"), Some(no_hard_links)).unwrap();
         assert_eq!(fs::read(&path).unwrap(), b"original");
         assert_eq!(names(&dir.0), ["project.pre-v2.json"]);
+    }
+
+    #[test]
+    fn a_failed_fallback_reports_the_link_error() {
+        fn link_fails_after_losing_the_staged_file(from: &Path, _: &Path) -> io::Result<()> {
+            fs::remove_file(from)?;
+            no_hard_links(from, from)
+        }
+        let dir = TestDir::new();
+        let path = dir.0.join("project.pre-v2.json");
+        let result = publish(
+            &path,
+            |out| out.write_all(b"original"),
+            Some(link_fails_after_losing_the_staged_file),
+        );
+        let Err(SaveError::BeforeReplace(err)) = result else {
+            panic!("save did not fail: {result:?}");
+        };
+        assert_eq!(err.kind(), io::ErrorKind::PermissionDenied);
+        assert!(names(&dir.0).is_empty());
     }
 
     #[test]

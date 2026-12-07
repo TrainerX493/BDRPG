@@ -6,15 +6,16 @@ These files show what a cardinal v1→v2 migration save does on a filesystem tha
 
 ## Running
 
-`fusermount3` mounts it without root; it needs the libfuse 3 headers.
+`fusermount3` mounts it without root; it needs the libfuse 3 headers. Recorded on Linux 7.3.6 with fuse3 3.18.3; `356d048` is the fix.
 
 ```sh
 cc -O2 -o nolinkfs nolinkfs.c $(pkg-config --cflags --libs fuse3)
 mkdir backing mnt && ./nolinkfs backing mnt
-for rev in eea638b fix/backup-without-hard-links; do
+M=$PWD/mnt
+for rev in eea638b 356d048; do
   mkdir -p /tmp/p/$rev && git archive $rev | tar -x -C /tmp/p/$rev
   mkdir -p /tmp/p/$rev/examples && cp probe.rs /tmp/p/$rev/examples/
-  (cd /tmp/p/$rev && cargo run --offline --example probe -- "$PWD/mnt/probe" fixtures/cardinal-project-v1.json)
+  (cd /tmp/p/$rev && CARGO_TARGET_DIR=/tmp/p/$rev/target cargo run --offline --example probe -- "$M/probe" fixtures/cardinal-project-v1.json)
 done
 fusermount3 -u mnt
 ```
