@@ -85,3 +85,33 @@ test('packaged bend selection respects wrap, direct priority and ambiguous exits
     assert.equal(core.painted_continuation(h, 0), -1);
   }
 });
+
+// The Browser Workshop's bend rule from 76022fc:editor/painter.js:413-419, replaced in 83a209d.
+// The bends filter and its check are verbatim; -1 stands for 'Passage blocked.'
+// The rule ran only when the wanted heading had no exit.
+function legacyContinuation(wanted, exitMask) {
+  const exits = () => [...Array(16).keys()].filter(h => exitMask & (1 << h));
+  const bends =
+      exits().filter(h => Math.min((h - wanted + 16) % 16, (wanted - h + 16) % 16) <= 2);
+  if (bends.length !== 1) {
+    return -1;
+  }
+  return bends[0];
+}
+
+test('painted_continuation matches the legacy bend rule on all 524,288 inputs', async () => {
+  const {exports: core} = await WebAssembly.instantiate(wasm);
+  let compared = 0;
+  for (let wanted = 0; wanted < 16; wanted++) {
+    for (let exitMask = 0; exitMask < 1 << 16; exitMask++) {
+      if (exitMask & (1 << wanted)) continue;
+      const wasmResult = core.painted_continuation(wanted, exitMask);
+      const legacyResult = legacyContinuation(wanted, exitMask);
+      if (wasmResult !== legacyResult)
+        assert.fail(`wanted ${wanted}, exits 0x${exitMask.toString(16).padStart(4, '0')}: ` +
+                    `Wasm ${wasmResult}, legacy ${legacyResult}`);
+      compared++;
+    }
+  }
+  assert.equal(compared, 524288);
+});
