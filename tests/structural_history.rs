@@ -342,9 +342,14 @@ fn ids_stay_retired_after_the_undo_cap_drops_their_snapshots() {
         (1..=10).map(NodeId).collect::<Vec<_>>()
     );
     assert_eq!(map.next_node_id(), Some(NodeId(61)));
+    project
+        .edit_map(id, &[Edit::Paint(NodeId(61), Cell::new(-1, 0, 0))])
+        .unwrap();
+    assert!(!project.redo_map(id));
+    let map = &project.maps()[&id].dungeon;
     for n in [11, 60] {
         assert_eq!(
-            map.edited(&[Edit::Paint(NodeId(n), Cell::new(-1, 0, 0))]),
+            map.edited(&[Edit::Paint(NodeId(n), Cell::new(-2, 0, 0))]),
             Err(EditError::RetiredNode(NodeId(n)))
         );
     }

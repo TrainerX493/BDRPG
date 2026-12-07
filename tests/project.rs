@@ -385,7 +385,6 @@ fn malformed_spatial_payloads_are_rejected_on_open() {
     let good: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
     // Assert the specific reason so an unrelated rejection cannot mask a lost guard.
     let spatial = "/maps/0/records/spatial";
-    let layout = "/maps/0/records/spatial/layout";
     let dimensions = "InvalidDimensions";
     let subdivisions = "InvalidLayout(InvalidSubdivisions)";
     let allocation = "InvalidAllocation";
@@ -437,24 +436,53 @@ fn malformed_spatial_payloads_are_rejected_on_open() {
         let err = Project::open(&dir.0).expect_err(&pointer).to_string();
         assert!(err.contains(reason), "{pointer}: {err}");
     }
-    let mut missing = good.clone();
-    missing["maps"][0]["records"]
-        .as_object_mut()
-        .unwrap()
-        .remove("spatial");
-    fs::write(&path, serde_json::to_vec(&missing).unwrap()).unwrap();
-    let err = Project::open(&dir.0).expect_err("v2 without spatial");
-    assert!(err.to_string().contains(no_spatial), "{err}");
-    for object in [spatial, layout] {
+    for (object, key, reason) in [
+        ("/maps/0/records", "spatial", no_spatial),
+        (spatial, "stair_runs", "missing field `stair_runs`"),
+    ] {
+        let mut missing = good.clone();
+        missing
+            .pointer_mut(object)
+            .unwrap()
+            .as_object_mut()
+            .unwrap()
+            .remove(key);
+        fs::write(&path, serde_json::to_vec(&missing).unwrap()).unwrap();
+        let err = Project::open(&dir.0).expect_err(key).to_string();
+        assert!(err.contains(reason), "{key}: {err}");
+    }
+    for object in structural_objects(&good, String::new()) {
         let mut unknown = good.clone();
-        unknown.pointer_mut(object).unwrap()["unexpected"] = json!(true);
+        unknown.pointer_mut(&object).unwrap()["unexpected"] = json!(true);
         fs::write(&path, serde_json::to_vec(&unknown).unwrap()).unwrap();
-        let err = Project::open(&dir.0).expect_err(object).to_string();
+        let err = Project::open(&dir.0).expect_err(&object).to_string();
         assert!(
             err.contains("unknown field `unexpected`"),
             "{object}: {err}"
         );
     }
+}
+
+/// Pointers to every record object; single-key objects are enum variants and `metadata` is open.
+fn structural_objects(value: &Value, pointer: String) -> Vec<String> {
+    let mut found = Vec::new();
+    match value {
+        Value::Object(fields) => {
+            if fields.len() > 1 {
+                found.push(pointer.clone());
+            }
+            for (key, child) in fields.iter().filter(|(key, _)| *key != "metadata") {
+                found.extend(structural_objects(child, format!("{pointer}/{key}")));
+            }
+        }
+        Value::Array(items) => {
+            for (index, child) in items.iter().enumerate() {
+                found.extend(structural_objects(child, format!("{pointer}/{index}")));
+            }
+        }
+        _ => {}
+    }
+    found
 }
 
 #[test]
@@ -533,7 +561,15 @@ fn writer_output_round_trips_in_positional_form() {
     project.save(&named.0).unwrap();
     let written = fs::read(named.0.join("project.json")).unwrap();
     let Positional(positional) = serde_json::from_slice(&written).unwrap();
-    assert!(!positional.to_string().contains("\"subdivisions\""));
+    let mut named_keys = Vec::new();
+    collect_keys(&positional, &mut named_keys);
+    named_keys.sort();
+    named_keys.dedup();
+    assert_eq!(
+        named_keys,
+        ["custom", "floor"],
+        "only enum variants stay named"
+    );
 
     let dir = TestDir::new();
     let manifest = dir.0.join("project.json");
@@ -603,5 +639,18 @@ fn migration_backup_path_that_is_a_directory_or_symlink_aborts_the_save() {
             assert_eq!(fs::read_link(&backup).unwrap(), target);
             assert_eq!(fs::read(&target).unwrap(), legacy);
         }
+    }
+}
+
+fn collect_keys(value: &Value, keys: &mut Vec<String>) {
+    match value {
+        Value::Object(fields) => {
+            for (key, child) in fields {
+                keys.push(key.clone());
+                collect_keys(child, keys);
+            }
+        }
+        Value::Array(items) => items.iter().for_each(|child| collect_keys(child, keys)),
+        _ => {}
     }
 }

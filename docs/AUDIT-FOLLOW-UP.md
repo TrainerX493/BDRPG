@@ -2,7 +2,7 @@
 
 Original baseline: GitHub master `76022fc2dc44377347bbbe592d61261828329c5f`. Rows updated against checkpoint `83a209d` plus the stabilization branch `stabilize/p1-checkpoint-recovery`. This register tracks native kernel and workshop work separately. The native file milestone covers the existing cardinal records. A proposed format for this subset does not settle the full world schema.
 
-Open rows are tracked as [GitHub issues](https://github.com/TrainerX493/BDRPG/issues) in milestones P0 and P1. A03: #25. A07: #16. A09: #17. A13: #9. A15: #8 (L1), #13 (L2), #14 (L3), #15 (S1–S3). A16: #5, #6, #7. Feasibility (P0): #1 (toolchain), #2, #3 (Bend), #4 (desktop pointer). Process (P1): #18 (CI). A12 and the P3/P4 parts of A03 stay deferred without tickets. A row closes only when its tickets close after independent review.
+Open rows are tracked as [GitHub issues](https://github.com/TrainerX493/BDRPG/issues) in milestones P0 and P1. A03: #25. A07: #16. A09: #17. A13: #9. A15: #8 (L1), #13 (L2), #14 (L3), #15 (S1–S3). A16: #7. Feasibility (P0): #1 (toolchain), #2, #3 (Bend), #4 (desktop pointer). Process (P1): #18 (CI). A12 and the P3/P4 parts of A03 stay deferred without tickets. A row closes only when its tickets close after independent review.
 
 | Finding | Status | Evidence and completion criterion |
 |---|---|---|
