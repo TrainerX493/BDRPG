@@ -700,6 +700,58 @@ fn save_over_an_unreadable_manifest_names_the_file_and_the_problem() {
         message.contains(": project version 2 is not supported"),
         "{message}"
     );
+    let mut data: Value = serde_json::from_slice(&valid_manifest()).unwrap();
+    data["format"] = json!("workshop");
+    let (problem, message) = refusal(&serde_json::to_vec(&data).unwrap());
+    assert!(
+        matches!(&problem, ManifestProblem::UnsupportedFormat(f) if f == "workshop"),
+        "{message}"
+    );
+    let mut data: Value = serde_json::from_slice(&valid_manifest()).unwrap();
+    data["maps"][0]["cardinal_version"] = json!(3);
+    let (problem, message) = refusal(&serde_json::to_vec(&data).unwrap());
+    assert!(
+        matches!(problem, ManifestProblem::UnsupportedCardinalVersion(3)),
+        "{message}"
+    );
+}
+
+fn valid_manifest() -> Vec<u8> {
+    let dir = TestDir::new();
+    sample().save(&dir.0).unwrap();
+    fs::read(dir.0.join("project.json")).unwrap()
+}
+
+#[test]
+fn recovery_over_a_readable_v1_manifest_still_backs_it_up() {
+    let legacy = include_bytes!("../fixtures/cardinal-project-v1.json");
+    let dir = TestDir::new();
+    fs::write(dir.0.join("project.json"), legacy).unwrap();
+    let project = Project::open(&dir.0).unwrap();
+    assert_eq!(project.save_preserving_unreadable(&dir.0).unwrap(), None);
+    assert_eq!(fs::read(dir.0.join("project.pre-v2.json")).unwrap(), legacy);
+    assert!(!dir.0.join("project.unreadable-1.json").exists());
+}
+
+#[test]
+fn a_broken_v1_manifest_is_refused_then_kept_in_a_sidecar() {
+    let mut data: Value =
+        serde_json::from_slice(include_bytes!("../fixtures/cardinal-project-v1.json")).unwrap();
+    data["maps"][0]["records"]["start"] = json!(9999);
+    let broken = serde_json::to_vec(&data).unwrap();
+    let (problem, message) = refusal(&broken);
+    assert!(
+        matches!(problem, ManifestProblem::InvalidProject(_)),
+        "{message}"
+    );
+    let dir = TestDir::new();
+    fs::write(dir.0.join("project.json"), &broken).unwrap();
+    let sidecar = sample()
+        .save_preserving_unreadable(&dir.0)
+        .unwrap()
+        .unwrap();
+    assert_eq!(fs::read(sidecar).unwrap(), broken);
+    assert!(!dir.0.join("project.pre-v2.json").exists());
 }
 
 #[test]

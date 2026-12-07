@@ -361,7 +361,9 @@ impl Project {
 
     /// Save, first publishing an unreadable manifest's bytes unchanged to the first
     /// free `project.unreadable-N.json` and returning that path. If the sidecar
-    /// cannot be published and synced, nothing is replaced.
+    /// cannot be published and synced, nothing is replaced. The sidecar stays if the
+    /// save that follows fails, so a retry adds another. A readable manifest is saved
+    /// over normally and returns `None`.
     pub fn save_preserving_unreadable(
         &self,
         directory: &Path,
