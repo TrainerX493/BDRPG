@@ -1,0 +1,59 @@
+# Deletion membership cases shared by the Rust kernel and the Bend model (#3).
+# Every map paints the listed nodes. When LINKED is 1 it also holds Portal
+# transition 17 from FROM to TO. Each case erases ERASE.
+nodes 7 11 42
+# KEY ERASE FROM TO LINKED
+e7-f7-t7-l0 7 7 7 0
+e7-f7-t7-l1 7 7 7 1
+e7-f7-t11-l0 7 7 11 0
+e7-f7-t11-l1 7 7 11 1
+e7-f7-t42-l0 7 7 42 0
+e7-f7-t42-l1 7 7 42 1
+e7-f11-t7-l0 7 11 7 0
+e7-f11-t7-l1 7 11 7 1
+e7-f11-t11-l0 7 11 11 0
+e7-f11-t11-l1 7 11 11 1
+e7-f11-t42-l0 7 11 42 0
+e7-f11-t42-l1 7 11 42 1
+e7-f42-t7-l0 7 42 7 0
+e7-f42-t7-l1 7 42 7 1
+e7-f42-t11-l0 7 42 11 0
+e7-f42-t11-l1 7 42 11 1
+e7-f42-t42-l0 7 42 42 0
+e7-f42-t42-l1 7 42 42 1
+e11-f7-t7-l0 11 7 7 0
+e11-f7-t7-l1 11 7 7 1
+e11-f7-t11-l0 11 7 11 0
+e11-f7-t11-l1 11 7 11 1
+e11-f7-t42-l0 11 7 42 0
+e11-f7-t42-l1 11 7 42 1
+e11-f11-t7-l0 11 11 7 0
+e11-f11-t7-l1 11 11 7 1
+e11-f11-t11-l0 11 11 11 0
+e11-f11-t11-l1 11 11 11 1
+e11-f11-t42-l0 11 11 42 0
+e11-f11-t42-l1 11 11 42 1
+e11-f42-t7-l0 11 42 7 0
+e11-f42-t7-l1 11 42 7 1
+e11-f42-t11-l0 11 42 11 0
+e11-f42-t11-l1 11 42 11 1
+e11-f42-t42-l0 11 42 42 0
+e11-f42-t42-l1 11 42 42 1
+e42-f7-t7-l0 42 7 7 0
+e42-f7-t7-l1 42 7 7 1
+e42-f7-t11-l0 42 7 11 0
+e42-f7-t11-l1 42 7 11 1
+e42-f7-t42-l0 42 7 42 0
+e42-f7-t42-l1 42 7 42 1
+e42-f11-t7-l0 42 11 7 0
+e42-f11-t7-l1 42 11 7 1
+e42-f11-t11-l0 42 11 11 0
+e42-f11-t11-l1 42 11 11 1
+e42-f11-t42-l0 42 11 42 0
+e42-f11-t42-l1 42 11 42 1
+e42-f42-t7-l0 42 42 7 0
+e42-f42-t7-l1 42 42 7 1
+e42-f42-t11-l0 42 42 11 0
+e42-f42-t11-l1 42 42 11 1
+e42-f42-t42-l0 42 42 42 0
+e42-f42-t42-l1 42 42 42 1

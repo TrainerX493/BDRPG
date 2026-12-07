@@ -1,0 +1,194 @@
+$ bash docs/reviews/evidence/2026-12-06-bend-parity/controls.sh <scratch>
+== missing_bend
+   bend_parity: could not start <scratch>/no-such-bend: No such file or directory (os error 2)
+   exit=1
+== nonzero_exit
+   bend_parity: Bend failed (exit status: 3) on run 1
+   --- stdout
+   --- stderr
+   boom
+   
+   exit=1
+== malformed_query
+   bend_parity: Bend failed (exit status: 2) on run 1
+   --- stdout
+   --- stderr
+   malformed query: e7-f7-t7-l0/node7 node X 1
+   
+   exit=1
+== malformed_output
+   run 1: bend exited 0 in 1 ms
+   bend_parity: malformed Bend output line: "garbage"
+   exit=1
+== extra_answer
+   run 1: bend exited 0 in 252 ms
+   EXTRA unasked
+   54 cases, 216 queries: 216 agree, 0 disagree, 0 missing, 1 extra
+   bend_parity: parity failed
+   exit=1
+== missing_answers
+   run 1: bend exited 0 in 235 ms
+   MISSING e42-f42-t11-l0/link
+   MISSING e42-f42-t11-l0/node11
+   MISSING e42-f42-t11-l0/node42
+   MISSING e42-f42-t11-l0/node7
+   MISSING e42-f42-t11-l1/link
+   MISSING e42-f42-t11-l1/node11
+   MISSING e42-f42-t11-l1/node42
+   MISSING e42-f42-t11-l1/node7
+   MISSING e42-f42-t42-l0/link
+   MISSING e42-f42-t42-l0/node11
+   MISSING e42-f42-t42-l0/node42
+   MISSING e42-f42-t42-l0/node7
+   MISSING e42-f42-t42-l1/link
+   MISSING e42-f42-t42-l1/node11
+   MISSING e42-f42-t42-l1/node42
+   MISSING e42-f42-t42-l1/node7
+   54 cases, 216 queries: 200 agree, 0 disagree, 16 missing, 0 extra
+   bend_parity: parity failed
+   exit=1
+== duplicate_answer
+   run 1: bend exited 0 in 247 ms
+   bend_parity: Bend answered e7-f7-t7-l0/node7 twice
+   exit=1
+== unstable_output
+   run 1: bend exited 0 in 229 ms
+   run 2: bend exited 0 in 236 ms
+   bend_parity: run 2 output differs from run 1
+   exit=1
+== law_breaks: PROOF.bend mutation
+   21c21
+   <       False{}
+   ---
+   >       was_present
+== law_breaks
+   bend_parity: Bend failed (exit status: 1) on run 1
+   --- stdout
+   --- stderr
+   SOME PROOFS FAIL
+   Error:
+   - expected : present
+   - observed : False{}
+   Context:
+   - id      : Nat
+   - present : Bool
+   Location: incoming_absent
+   61 |     case Kept{id}:
+   62>|       {==}
+      |       ^^^^
+   63 | 
+   Note: the left side of the equality is the expected, the right side is the observed.
+   
+   exit=1
+== model_disagrees: PROOF.bend mutation
+   21c21
+   <       False{}
+   ---
+   >       was_present
+   47,58d46
+   <     case Deleted{}:
+   <       {==}
+   <     case Kept{id}:
+   <       {==}
+   < 
+   < law incoming_absent:
+   <   for src: Key
+   <   for present: Bool
+   <   {link_after(src, Deleted{}, present) == False{} : Bool}
+   < 
+   < def incoming_absent(src, present):
+   <   match src:
+== model_disagrees
+   run 1: bend exited 0 in 218 ms
+   DISAGREE e11-f42-t11-l1/link: Rust 0 Bend 1
+   DISAGREE e11-f7-t11-l1/link: Rust 0 Bend 1
+   DISAGREE e42-f11-t42-l1/link: Rust 0 Bend 1
+   DISAGREE e42-f7-t42-l1/link: Rust 0 Bend 1
+   DISAGREE e7-f11-t7-l1/link: Rust 0 Bend 1
+   DISAGREE e7-f42-t7-l1/link: Rust 0 Bend 1
+   54 cases, 216 queries: 210 agree, 6 disagree, 0 missing, 0 extra
+   bend_parity: parity failed
+   exit=1
+== mapping_keeps_erased: bend_parity.rs mutation
+   72c72
+   <         "D".into()
+   ---
+   >         format!("K{}", id.0)
+== mapping_keeps_erased
+   run 1: bend exited 0 in 240 ms
+   DISAGREE e11-f11-t11-l0/node11: Rust 0 Bend 1
+   DISAGREE e11-f11-t11-l1/link: Rust 0 Bend 1
+   DISAGREE e11-f11-t11-l1/node11: Rust 0 Bend 1
+   DISAGREE e11-f11-t42-l0/node11: Rust 0 Bend 1
+   DISAGREE e11-f11-t42-l1/link: Rust 0 Bend 1
+   DISAGREE e11-f11-t42-l1/node11: Rust 0 Bend 1
+   DISAGREE e11-f11-t7-l0/node11: Rust 0 Bend 1
+   DISAGREE e11-f11-t7-l1/link: Rust 0 Bend 1
+   DISAGREE e11-f11-t7-l1/node11: Rust 0 Bend 1
+   DISAGREE e11-f42-t11-l0/node11: Rust 0 Bend 1
+   DISAGREE e11-f42-t11-l1/link: Rust 0 Bend 1
+   DISAGREE e11-f42-t11-l1/node11: Rust 0 Bend 1
+   DISAGREE e11-f42-t42-l0/node11: Rust 0 Bend 1
+   DISAGREE e11-f42-t42-l1/node11: Rust 0 Bend 1
+   DISAGREE e11-f42-t7-l0/node11: Rust 0 Bend 1
+   DISAGREE e11-f42-t7-l1/node11: Rust 0 Bend 1
+   DISAGREE e11-f7-t11-l0/node11: Rust 0 Bend 1
+   DISAGREE e11-f7-t11-l1/link: Rust 0 Bend 1
+   DISAGREE e11-f7-t11-l1/node11: Rust 0 Bend 1
+   DISAGREE e11-f7-t42-l0/node11: Rust 0 Bend 1
+   DISAGREE e11-f7-t42-l1/node11: Rust 0 Bend 1
+   DISAGREE e11-f7-t7-l0/node11: Rust 0 Bend 1
+   DISAGREE e11-f7-t7-l1/node11: Rust 0 Bend 1
+   DISAGREE e42-f11-t11-l0/node42: Rust 0 Bend 1
+   DISAGREE e42-f11-t11-l1/node42: Rust 0 Bend 1
+   DISAGREE e42-f11-t42-l0/node42: Rust 0 Bend 1
+   DISAGREE e42-f11-t42-l1/link: Rust 0 Bend 1
+   DISAGREE e42-f11-t42-l1/node42: Rust 0 Bend 1
+   DISAGREE e42-f11-t7-l0/node42: Rust 0 Bend 1
+   DISAGREE e42-f11-t7-l1/node42: Rust 0 Bend 1
+   DISAGREE e42-f42-t11-l0/node42: Rust 0 Bend 1
+   DISAGREE e42-f42-t11-l1/link: Rust 0 Bend 1
+   DISAGREE e42-f42-t11-l1/node42: Rust 0 Bend 1
+   DISAGREE e42-f42-t42-l0/node42: Rust 0 Bend 1
+   DISAGREE e42-f42-t42-l1/link: Rust 0 Bend 1
+   DISAGREE e42-f42-t42-l1/node42: Rust 0 Bend 1
+   DISAGREE e42-f42-t7-l0/node42: Rust 0 Bend 1
+   DISAGREE e42-f42-t7-l1/link: Rust 0 Bend 1
+   DISAGREE e42-f42-t7-l1/node42: Rust 0 Bend 1
+   DISAGREE e42-f7-t11-l0/node42: Rust 0 Bend 1
+   DISAGREE e42-f7-t11-l1/node42: Rust 0 Bend 1
+   DISAGREE e42-f7-t42-l0/node42: Rust 0 Bend 1
+   DISAGREE e42-f7-t42-l1/link: Rust 0 Bend 1
+   DISAGREE e42-f7-t42-l1/node42: Rust 0 Bend 1
+   DISAGREE e42-f7-t7-l0/node42: Rust 0 Bend 1
+   DISAGREE e42-f7-t7-l1/node42: Rust 0 Bend 1
+   DISAGREE e7-f11-t11-l0/node7: Rust 0 Bend 1
+   DISAGREE e7-f11-t11-l1/node7: Rust 0 Bend 1
+   DISAGREE e7-f11-t42-l0/node7: Rust 0 Bend 1
+   DISAGREE e7-f11-t42-l1/node7: Rust 0 Bend 1
+   DISAGREE e7-f11-t7-l0/node7: Rust 0 Bend 1
+   DISAGREE e7-f11-t7-l1/link: Rust 0 Bend 1
+   DISAGREE e7-f11-t7-l1/node7: Rust 0 Bend 1
+   DISAGREE e7-f42-t11-l0/node7: Rust 0 Bend 1
+   DISAGREE e7-f42-t11-l1/node7: Rust 0 Bend 1
+   DISAGREE e7-f42-t42-l0/node7: Rust 0 Bend 1
+   DISAGREE e7-f42-t42-l1/node7: Rust 0 Bend 1
+   DISAGREE e7-f42-t7-l0/node7: Rust 0 Bend 1
+   DISAGREE e7-f42-t7-l1/link: Rust 0 Bend 1
+   DISAGREE e7-f42-t7-l1/node7: Rust 0 Bend 1
+   DISAGREE e7-f7-t11-l0/node7: Rust 0 Bend 1
+   DISAGREE e7-f7-t11-l1/link: Rust 0 Bend 1
+   DISAGREE e7-f7-t11-l1/node7: Rust 0 Bend 1
+   DISAGREE e7-f7-t42-l0/node7: Rust 0 Bend 1
+   DISAGREE e7-f7-t42-l1/link: Rust 0 Bend 1
+   DISAGREE e7-f7-t42-l1/node7: Rust 0 Bend 1
+   DISAGREE e7-f7-t7-l0/node7: Rust 0 Bend 1
+   DISAGREE e7-f7-t7-l1/link: Rust 0 Bend 1
+   DISAGREE e7-f7-t7-l1/node7: Rust 0 Bend 1
+   54 cases, 216 queries: 147 agree, 69 disagree, 0 missing, 0 extra
+   bend_parity: parity failed
+   exit=1
+== duplicate_case
+   bend_parity: expected 54 distinct keyed cases over nodes [NodeId(7), NodeId(11), NodeId(42)]
+   exit=1
+exit=0

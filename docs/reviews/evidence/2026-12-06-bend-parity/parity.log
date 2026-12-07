@@ -1,0 +1,60 @@
+$ bend version
+bend 2.0.40
+exit=0
+
+$ rustc --version
+rustc 1.100.1 (20ddd0171 2026-11-25)
+exit=0
+
+$ sha256sum verification/PROOF.bend verification/deletion_parity.bend verification/deletion-cases.txt examples/bend_parity.rs
+1ec2f6cbd7f509ea6606a8a0459ad4eb9f612570f8acf17fe3a1229d586314ec  verification/PROOF.bend
+40e22b8843d751986ca28476ec932e72c3f491711b9cadc7975b04808b98e305  verification/deletion_parity.bend
+d5ee7b1df96ed34a315528eeac049907e892089425395c7f0243e0af1cef9efd  verification/deletion-cases.txt
+431e1482751d9d7e03b8caab58db18742a9efd01ff5e44048b4bbd8c7db2047c  examples/bend_parity.rs
+exit=0
+
+$ cargo run -q --locked --offline --example bend_parity -- 10
+run 1: bend exited 0 in 250 ms
+run 2: bend exited 0 in 249 ms
+run 3: bend exited 0 in 253 ms
+run 4: bend exited 0 in 249 ms
+run 5: bend exited 0 in 242 ms
+run 6: bend exited 0 in 254 ms
+run 7: bend exited 0 in 275 ms
+run 8: bend exited 0 in 294 ms
+run 9: bend exited 0 in 233 ms
+run 10: bend exited 0 in 293 ms
+54 cases, 216 queries: 216 agree, 0 disagree, 0 missing, 0 extra
+exit=0
+
+$ sha256sum target/bend-parity/queries.txt target/bend-parity/answers.txt
+6edb08845a2817cfa638fbafd2ae8e133bb5a7d52f020773f114eff17bffe928  target/bend-parity/queries.txt
+11a885f34e7bdc637ec978d1174fe1c7f26068459ffd8d64e8986f1acbe39a85  target/bend-parity/answers.txt
+exit=0
+
+$ cargo run -q --locked --offline --example bend_parity -- 5
+run 1: bend exited 0 in 325 ms
+run 2: bend exited 0 in 267 ms
+run 3: bend exited 0 in 297 ms
+run 4: bend exited 0 in 245 ms
+run 5: bend exited 0 in 285 ms
+54 cases, 216 queries: 216 agree, 0 disagree, 0 missing, 0 extra
+exit=0
+
+$ sha256sum target/bend-parity/answers.txt
+11a885f34e7bdc637ec978d1174fe1c7f26068459ffd8d64e8986f1acbe39a85  target/bend-parity/answers.txt
+exit=0
+
+$ cargo run -q --locked --offline --example bend_parity -- 5
+run 1: bend exited 0 in 267 ms
+run 2: bend exited 0 in 255 ms
+run 3: bend exited 0 in 261 ms
+run 4: bend exited 0 in 287 ms
+run 5: bend exited 0 in 346 ms
+54 cases, 216 queries: 216 agree, 0 disagree, 0 missing, 0 extra
+exit=0
+
+$ sha256sum target/bend-parity/answers.txt
+11a885f34e7bdc637ec978d1174fe1c7f26068459ffd8d64e8986f1acbe39a85  target/bend-parity/answers.txt
+exit=0
+
