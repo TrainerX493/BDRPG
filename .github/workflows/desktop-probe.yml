@@ -1,0 +1,34 @@
+# The probe takes minutes to build, so it builds weekly and when its inputs change.
+name: desktop probe
+
+on:
+  push:
+    paths: &inputs
+      - spikes/desktop/**
+      - rust-toolchain.toml
+      - .github/workflows/desktop-probe.yml
+  pull_request:
+    paths: *inputs
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Bevy's Linux packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends g++ pkg-config libx11-dev libasound2-dev libudev-dev libxkbcommon-x11-0 libwayland-dev libxkbcommon-dev
+      - name: Install the pinned Rust toolchain
+        run: |
+          rustup toolchain install
+          rustup show active-toolchain
+      - run: cargo build --locked
+        working-directory: spikes/desktop
