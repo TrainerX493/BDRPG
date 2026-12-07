@@ -15,7 +15,7 @@ The [Master Development Directive](MASTER-DEVELOPMENT-DIRECTIVE.md) at master `f
 | Traversal | Validate the existence and direction of a link, the physical route including support and swept clearance, and runtime permission separately. A native stair record is an abstract directed elevation change until `SetStairRun` derives a straight physical flight; support under multi-cell flights is not yet checked (A03). |
 | Structure and presentation | Use canonical shared boundaries, straight or fixed-angle structures, and a cardinal cartographic grid. Reserve specialized curved traversal for dedicated modules. Retain Map List / Outliner, independent camera, obstruction fading and sphere casting, displayable text and combat-free scope. |
 | Technology | Keep the Rust kernel independent of Bevy and egui. The isolated Bevy 0.20.0 / bevy_egui 0.43.1 probe builds. Window and pointer acceptance still require a graphical session. |
-| Formal verification | Use the dependently typed Bend 2. Five candidate deletion laws have bodies. Zero have checker verdicts. Rust differential testing, subprocess execution and native integration still require feasibility evidence. |
+| Formal verification | Use the dependently typed Bend 2. Bend 2.0.40 and its kernel check all five deletion laws on a standalone reference model. Rust differential testing, subprocess execution and native integration still require feasibility evidence. |
 | Review | A separate reviewer inspects each coherent change and its corrections under [AGENTS.md](../AGENTS.md). |
 
 ## Workshop compatibility

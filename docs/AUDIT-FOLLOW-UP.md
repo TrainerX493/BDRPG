@@ -25,7 +25,7 @@ Open rows are tracked as [GitHub issues](https://github.com/TrainerX493/BDRPG/is
 
 ## Specialist evidence
 
-- **Bend 2.** The verdict invocation exited 127. All five deletion laws await checking. The Rust membership regression exercises 54 inputs. Concrete-ID correspondence and Bend ABI behavior remain unverified.
+- **Bend 2.** Bend 2.0.40 and its kernel check all five deletion laws on the reference model (2026-12-06). The Rust membership regression exercises 54 inputs. Concrete-ID correspondence and Bend ABI behavior remain unverified.
 - **Spatial (historical, 2026-12-04, before A05).** Lower wall bounds in the reproduced crossing were [1.94, 0, 0] to [2.06, 3, 2] meters. A topological walk crossed it at y = 1 m. Include a clear bridge, unsupported stair, door lintel and independent co-located anchors in later spatial fixtures.
 - **Desktop.** On 2026-12-04 the probe exited 101 with Wayland NoCompositor. On 2026-12-05 it built and created a window on Vulkan/Intel Iris Xe and rendered the egui panel ([screenshot](reviews/evidence/2026-12-05-desktop-probe-window.png), "Clicks: 0"). Pointer input is still unverified: click the probe button and confirm the counter changes from 0 to 1.
 - **Movement.** A specialist ran an isolated native build and packaged workshop handlers/Wasm. On three cells A/B/C all implementations walked A→B→C→B when open and A→B→blocked→A with a wall. The workshop import also reproduced all four v2/v3 duplicate-wall cases.

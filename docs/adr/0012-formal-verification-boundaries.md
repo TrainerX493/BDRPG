@@ -4,4 +4,4 @@ Rust implements the kernel, the editor and the runtime. Bend 2 (the dependently 
 
 ## Consequences
 
-Until a Bend 2 checker runs in the development environment, the proof count is zero, and Rust work continues on bounded tests (see [FORMAL-VERIFICATION.md](../FORMAL-VERIFICATION.md)).
+The five checked deletion laws cover only the Bend reference model. Rust correctness still rests on bounded tests, and differential cases are the next step toward correspondence (see [FORMAL-VERIFICATION.md](../FORMAL-VERIFICATION.md)).

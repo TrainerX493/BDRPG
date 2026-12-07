@@ -1,0 +1,123 @@
+$ bash docs/reviews/evidence/2026-12-06-bend2-verdict/controls.sh verification/PROOF.bend docs/reviews/evidence/2026-12-06-bend2-verdict/PROOF.bendtt <scratch>
+== L1_focus_node_kept (bend --verdict)
+   12c12
+   <       False{}
+   ---
+   >       was_present
+SOME PROOFS FAIL
+Error:
+- expected : present
+- observed : False{}
+Context:
+- present : Bool
+Location: deleted_node_absent
+29 | def deleted_node_absent(present):
+30>|   {==}
+   |   ^^^^
+31 | 
+Note: the left side of the equality is the expected, the right side is the observed.
+   exit=1
+== L2_other_node_dropped (bend --verdict)
+   14c14
+   <       was_present
+   ---
+   >       False{}
+SOME PROOFS FAIL
+Error:
+- expected : False{}
+- observed : present
+Context:
+- id      : Nat
+- present : Bool
+Location: unrelated_node_preserved
+37 | def unrelated_node_preserved(id, present):
+38>|   {==}
+   |   ^^^^
+39 | 
+Note: the left side of the equality is the expected, the right side is the observed.
+   exit=1
+== L3_outgoing_kept (bend --verdict)
+   19c19
+   <       False{}
+   ---
+   >       was_present
+SOME PROOFS FAIL
+Error:
+- expected : present
+- observed : False{}
+Context:
+- present : Bool
+Location: outgoing_absent
+47 |     case Key.Focus{}:
+48>|       {==}
+   |       ^^^^
+49 |     case Key.Other{id}:
+Note: the left side of the equality is the expected, the right side is the observed.
+   exit=1
+== L4_incoming_kept (bend --verdict)
+   21c21
+   <       False{}
+   ---
+   >       was_present
+SOME PROOFS FAIL
+Error:
+- expected : present
+- observed : False{}
+Context:
+- id      : Nat
+- present : Bool
+Location: incoming_absent
+61 |     case Key.Other{id}:
+62>|       {==}
+   |       ^^^^
+63 | 
+Note: the left side of the equality is the expected, the right side is the observed.
+   exit=1
+== L5_other_link_dropped (bend --verdict)
+   23c23
+   <       was_present
+   ---
+   >       False{}
+SOME PROOFS FAIL
+Error:
+- expected : False{}
+- observed : present
+Context:
+- src     : Nat
+- dst     : Nat
+- present : Bool
+Location: unrelated_link_preserved
+70 | def unrelated_link_preserved(src, dst, present):
+71>|   {==}
+   |   ^^^^
+72 | 
+Note: the left side of the equality is the expected, the right side is the observed.
+   exit=1
+== hole_todo (bend --check-only)
+   30c30
+   <   {==}
+   ---
+   >   ?TODO
+SOME PROOFS FAIL
+Error: 1 TODO found.
+The code is incomplete, and not a valid proof yet.
+   exit=1
+== open_law (bend --verdict)
+   29,31d28
+   < def deleted_node_absent(present):
+   <   {==}
+   < 
+SOME PROOFS FAIL
+Error: 1 TODO found.
+The code is incomplete, and not a valid proof yet.
+   exit=1
+== kernel_L1 (bendtt kernel only)
+   8c8
+   <   λ{(,): λ{.Key.Focus: λ{(): λx0 => (.False, ()); λ{}}; λ{.Key.Other: λ{(,): λx0 => λ{(): λx1 => x1; λ{}}}; λ{}}}}
+   ---
+   >   λ{(,): λ{.Key.Focus: λ{(): λx0 => x0; λ{}}; λ{.Key.Other: λ{(,): λx0 => λ{(): λx1 => x1; λ{}}}; λ{}}}}
+SOME PROOFS FAIL
+In deleted__node__absent:
+expected: ((node__after (.Key.Focus, ())) x0)
+observed: (.False, ())
+   exit=1

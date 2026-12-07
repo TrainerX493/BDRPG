@@ -1,0 +1,30 @@
+$ bend version
+bend 2.0.40
+exit=0
+
+$ lean --version
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+exit=0
+
+$ sha256sum verification/PROOF.bend
+e1a18adbbfb4a99dd27bfddff60b5a79d615201bee96b19bb6cb8970b1d36f6a  verification/PROOF.bend
+exit=0
+
+$ bend verification/PROOF.bend --check-only
+ALL PROOFS CHECK
+Use --verdict for mathematical validity.
+exit=0
+
+$ bend verification/PROOF.bend --verdict
+ALL PROOFS CHECK
+exit=0
+
+$ bend verification/PROOF.bend -o docs/reviews/evidence/2026-12-06-bend2-verdict/PROOF.bendtt
+exit=0
+
+$ ~/.bend/bendtt/a3833940d171cdc9/bendtt docs/reviews/evidence/2026-12-06-bend2-verdict/PROOF.bendtt
+ALL PROOFS CHECK
+exit=0
+
+$ sha256sum ~/.bend/bendtt/a3833940d171cdc9/bendtt
+b8833793dd6a2fa9c9a580c8de4423fcccea8e4ada4ac38a3702ff6c90bb9ba6
