@@ -55,11 +55,12 @@ To launch each part:
 
 Run `tools/verify.sh` from any directory. It runs these steps in order, stops at the first failure, names the failing step and exits 1:
 
-1. `cargo fmt --all -- --check`
-2. Clippy with `-D warnings` on all targets, for the host and for wasm32
-3. `cargo test --workspace --locked --offline` with `RUSTFLAGS="-D warnings"`, in debug and in `--release`
-4. `python3 editor/build.py`, then `node tests/workshop.mjs` and `node tests/workshop-ui.mjs`
-5. The `walk` routes in the README, compared line for line with their expected output
+1. `rustc --version`, which fails if the pinned toolchain isn't installed
+2. `cargo fmt --all -- --check`
+3. Clippy with `-D warnings` on all targets, for the host and for wasm32
+4. `cargo test --workspace --locked --offline` with `RUSTFLAGS="-D warnings"`, in debug and in `--release`
+5. `python3 editor/build.py`, then `node tests/workshop.mjs` and `node tests/workshop-ui.mjs`
+6. The `walk` routes in the README, compared line for line with their expected output
 
 When a change alters a route on purpose, update the expected output in the script and the README together. Desktop probe changes also build `spikes/desktop` and need the pointer check above. Bend claims follow the [feasibility gate](../FORMAL-VERIFICATION.md).
 
