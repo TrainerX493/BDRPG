@@ -105,3 +105,7 @@ Branch `stabilize/p1-checkpoint-recovery` from `origin/checkpoint/audit-traversa
 | Desktop probe `cargo build --locked`, then run for 20 s | Built in 3 min 34 s. Bevy selected Vulkan on Intel Iris Xe (Mesa 26.3.1) and created the window. [Screenshot](reviews/evidence/2026-12-05-desktop-probe-window.png) shows the egui panel with "Clicks: 0". Pointer input was not exercised; click the button and confirm the counter increments. |
 | Bend | No `bend` executable. Zero proofs checked. |
 | Independent review R1, reinspection R1b | R1 CHANGES REQUIRED (5 Medium); R1b PASS WITH FOLLOW-UPS (N1 Medium, fixed); R1c PASS WITH FOLLOW-UPS (N1 confirmed, F1 Medium fixed); R1d PASS WITH FOLLOW-UPS (Low only, corrected). See the [R1 summary](reviews/R1.md). |
+
+## Bend 2 verdict · 2026-12-06
+
+Bend 2.0.40 (`624dd9f`) with Lean 4.34.0 ran `bend verification/PROOF.bend --verdict` on the development host: ALL PROOFS CHECK, exit 0, for all five deletion laws. Eight negative controls each failed as expected. Independent review RB reproduced the verdict from a clean kernel build. Commands, trust findings and scope are in [FORMAL-VERIFICATION](FORMAL-VERIFICATION.md#checker-verdict); logs are in [evidence](reviews/evidence/2026-12-06-bend2-verdict/).
