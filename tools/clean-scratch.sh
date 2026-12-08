@@ -9,13 +9,13 @@ usage: tools/clean-scratch.sh [--apply] [--age HOURS | --all] [--worktrees]
 
 Lists BDRPG scratch with sizes. Nothing is removed without --apply.
   --apply       remove what is listed as "remove"
-  --age HOURS   skip scratch modified in the last HOURS hours (default 6, at most 99999)
+  --age HOURS   skip scratch modified in the last HOURS hours (default 24, at most 99999)
   --all         ignore the age rule, including for running sessions
   --worktrees   with --apply, also remove finished linked worktrees (never branches or tags)
 EOF
 }
 
-apply=0 age=6 all=0 worktrees=0
+apply=0 age=24 all=0 worktrees=0
 while (($#)); do
     case $1 in
         --apply) apply=1 ;;
@@ -33,7 +33,15 @@ cache_root=$HOME/.cache/bdrpg
 repo=$(git -C "$(dirname "$0")" rev-parse --path-format=absolute --git-common-dir) || exit 1
 repo=$(dirname "$repo")
 t3_worktrees=$HOME/.t3/worktrees/$(basename "$repo")
-mapfile -t worktree_paths < <(git -C "$repo" worktree list --porcelain | sed -n 's/^worktree //p')
+worktree_paths=()
+declare -A locked=() prunable=()
+while IFS= read -r -d '' field; do
+    case $field in
+        'worktree '*) wt=${field#worktree }; worktree_paths+=("$wt") ;;
+        locked | 'locked '*) locked[$wt]=1 ;;
+        prunable | 'prunable '*) prunable[$wt]=1 ;;
+    esac
+done < <(git -C "$repo" worktree list --porcelain -z)
 
 # Claude Code names a scratchpad's project directory after the session's start directory,
 # with every character outside [A-Za-z0-9] replaced by '-'. The encoding is lossy: ~/Projects_BDRPG
@@ -92,31 +100,46 @@ for dir in "$cache_root"/*; do
     esac
 done
 
-# Finished means HEAD is reachable from master. git exits non-zero for "no" and for any error,
-# so orphan, unmerged or unreadable worktrees are always kept. Squash-merged work is kept too.
+keep() { printf 'keep     %6s  %s  (%s)\n' - "$1" "$2"; }
+
+# A worktree is finished only when every commit its HEAD has pointed at is on master, so a commit
+# left behind by a later checkout keeps it. Any git error also keeps it.
 echo "== linked worktrees"
-master=$(git -C "$repo" rev-parse --verify -q master) || { echo "no local master; skipping worktrees"; master=; }
+if ! git -C "$repo" rev-parse -q --verify refs/heads/master >/dev/null; then
+    echo "no master branch; skipping worktrees"
+    worktree_paths=("${worktree_paths[@]:0:1}")
+fi
 for wt in "${worktree_paths[@]:1}"; do
-    [[ -n $master ]] || break
-    [[ -d $wt ]] || continue
-    if ! git -C "$wt" merge-base --is-ancestor HEAD "$master" 2>/dev/null; then
-        printf 'keep     %6s  %s  (commits not on master)\n' - "$wt"
-    elif ! git -C "$wt" reflog --format=%gs HEAD 2>/dev/null | grep -q '^commit'; then
+    if [[ -n ${prunable[$wt]-} || ! -d $wt || $(git -C "$wt" rev-parse --show-toplevel 2>/dev/null) != "$wt" ]]; then
+        keep "$wt" "broken worktree"
+        continue
+    fi
+    [[ -n ${locked[$wt]-} ]] && { keep "$wt" locked; continue; }
+    if ! unmerged=$(git -C "$wt" log -g --format=%H HEAD | git -C "$wt" rev-list --stdin --not refs/heads/master) ||
+        [[ -n $unmerged ]]; then
+        keep "$wt" "commits not on master"
+        continue
+    fi
+    subjects=$(git -C "$wt" reflog --format=%gs HEAD)
+    if ! grep -q '^commit' <<<"$subjects"; then
         printf 'unused   %6s  %s\n' - "$wt"
     elif [[ -n $(GIT_OPTIONAL_LOCKS=0 git -C "$wt" status --porcelain) ]]; then
-        printf 'keep     %6s  %s  (uncommitted changes)\n' - "$wt"
+        keep "$wt" "uncommitted changes"
+    elif [[ -n $(ls -A "$wt/.evidence" 2>/dev/null) ]]; then
+        keep "$wt" ".evidence/ is not empty"
     elif recent "$(git -C "$wt" rev-parse --absolute-git-dir)" "$scratch_root/$(encode "$wt")"; then
-        printf 'keep     %6s  %s  (used in the last %sh)\n' - "$wt" "$age"
+        keep "$wt" "used in the last ${age}h"
     elif ((worktrees && apply)); then
-        size=$(human "$(kib "$wt")")
-        git -C "$repo" worktree remove -- "$wt" && printf 'removed  %6s  %s\n' "$size" "$wt"
+        size=$(kib "$wt")
+        git -C "$repo" worktree remove -- "$wt" && printf 'removed  %6s  %s\n' "$(human "$size")" "$wt" &&
+            freed=$((freed + size))
     else
         printf 'finished %6s  %s  (remove with --worktrees --apply)\n' "$(human "$(kib "$wt")")" "$wt"
     fi
 done
 
 if ((apply)); then
-    echo "removed $(human "$freed") of scratch"
+    echo "removed $(human "$freed")"
 else
     echo "would remove $(human "$total") of scratch; run with --apply to remove it"
 fi
