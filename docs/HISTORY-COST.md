@@ -57,7 +57,7 @@ Release build on the development host, an Intel Core i7-1185G7 (8 threads, `powe
 
 Heap sizes were identical in every run, and RSS varied by at most 64 KiB. A second batch of fifteen at load 4.0–4.3 the same morning gave timing medians within 30 % of these, the largest gap being eviction p95 at 128² (665 µs). Single runs reached three times the median in both batches, so compare medians.
 
-Stored walls set the bytes per cell. A filled 128² map takes 1,497 KiB (94 B per cell) with the default fixture and 5,360 KiB (335 B per cell) with `dense`, so a full log of 50 snapshots retains 73.1 MiB or 262 MiB.
+Stored walls set the bytes per cell. A filled 128² map takes 1,497 KiB (94 B per cell) with the default fixture and 5,360 KiB (335 B per cell) with `dense`, so a full log of 50 snapshots retains 73.8 MiB or 262.4 MiB, measured after eviction. Clones keep the source's tree shape, so the same map built in a different order differs by a few percent.
 
 ## Recommendation
 
@@ -66,6 +66,6 @@ On 2026-12-07 the owner kept whole snapshots under a 256 MiB history budget, whi
 - **Time.** At 128², a transaction takes about 0.55 ms with history and 0.35 ms without. Every transaction pays the 0.35 ms baseline, history or not. The likely main cause of history's extra 0.2 ms, not yet tested, is the whole-map comparison `candidate != *current` in `UndoLog::commit`, which the baseline skips. Each P2 edit then recompiles, and compiling a filled 128² map takes 36–44 ms of the 50-ms budget. Undo and redo swap maps in about 0.1 µs.
 - **Memory.** A full log holds 50 copies of the map: 4.6 KiB per filled cell with the default fixture and 16.4 KiB with `dense`. Every open map document keeps its own log.
 
-Switch when projected history exceeds the budget: each map open for editing contributes its measured heap size times 50, and the sum passes 256 MiB. That allows about 3.5 filled 128² maps with the default fixture, and slightly less than one with `dense`. Time is not the trigger. Scaling linearly, a whole transaction with history reaches 5 ms, 10 % of the 50-ms budget, only near 400², where compiling is already far over it.
+Switch when projected history exceeds the budget: each map open for editing contributes its measured heap size times 50, and the sum passes 256 MiB. That allows about 3.5 filled 128² maps with the default fixture, and slightly less than one with `dense`. Time is not the trigger. Scaling linearly, a whole transaction with history reaches 5 ms, 10 % of the 50-ms budget, only near 400² with the default fixture and near 210² with `dense`, where compiling is already far over it.
 
-The alternative is structural sharing: store the map's collections in persistent ordered maps, such as `OrdMap` from `imbl` (the maintained fork of `im`), so consecutive snapshots share unchanged nodes. Undo stays a swap, transactions stay all-or-nothing, and the candidate clone becomes cheap as well. Command-inverse diffs would also shrink memory, but every edit would need an exact inverse, including the cascades of erasing a floor and the allocation high-water marks.
+The alternative is structural sharing: store the map's collections in persistent ordered maps, such as `OrdMap` from `imbl` (the maintained fork of `im`), so consecutive snapshots share unchanged nodes. Undo stays a swap, transactions stay all-or-nothing, and the candidate clone becomes cheap as well. Command-inverse diffs would also shrink memory, but every edit would need an exact inverse, including the cascades of erasing a floor.
