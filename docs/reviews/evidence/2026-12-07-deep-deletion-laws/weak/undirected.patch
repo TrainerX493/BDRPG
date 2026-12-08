@@ -13,7 +13,7 @@
    match g:
 --- a/PROOF.bend
 +++ b/PROOF.bend
-@@ -221,6 +221,46 @@
+@@ -207,6 +207,46 @@
      case True{}:
        {==}
  
@@ -60,7 +60,7 @@
  law put_link:
    for k: Bool
    for -s: Nat
-@@ -229,7 +269,8 @@
+@@ -215,7 +255,8 @@
    for -a: Nat
    for -b: Nat
    {L.has_link(L.put(L.Link, k, L.Link{s, d}, r), a, b)
@@ -70,7 +70,7 @@
  
  def put_link(k, s, d, r, a, b):
    match k:
-@@ -296,14 +337,14 @@
+@@ -282,14 +323,14 @@
      case Con{L.Link{+s, +d}, +t}:
        +nax = Bool.not(L.same(a, x))
        +nbx = Bool.not(L.same(b, x))
@@ -87,3 +87,12 @@
        put_link(k, s, d, kt, a, b)
  
  # Links that were within ns, once erased, are within ns erased.
+@@ -422,7 +463,7 @@
+     case Nil{}:
+       {==}
+     case Con{L.Link{+s, +d}, +t}:
+-      +l = Bool.and(L.same(s, a), L.same(d, b))
++      +l = Bool.or(Bool.and(L.same(s, a), L.same(d, b)), Bool.and(L.same(s, b), L.same(d, a)))
+       +lhs = Bool.or(l, L.has_link(List.append(&2, L.Link, t, ks), a, b))
+       %or_assoc(l, L.has_link(t, a, b), L.has_link(ks, a, b)) : {lhs == _ : Bool}
+       %L.has_link_append(t, ks, a, b) : {lhs == Bool.or(l, _) : Bool}

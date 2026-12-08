@@ -1,0 +1,77 @@
+--- a/LAWS.bend
++++ b/LAWS.bend
+@@ -42,7 +42,7 @@
+     case Nil{}:
+       False{}
+     case Con{Link{s, d}, t}:
+-      Bool.or(Bool.and(same(s, a), same(d, b)), has_link(t, a, b))
++      Bool.xor(Bool.and(same(s, a), same(d, b)), has_link(t, a, b))
+ 
+ def link_of(g: Graph, a: Nat, b: Nat) -> Bool:
+   match g:
+--- a/PROOF.bend
++++ b/PROOF.bend
+@@ -192,6 +192,30 @@
+ # One step of erase: put either keeps the head or drops it.
+ # ------------------------------------------------------------
+ 
++law dist_xor:
++  for a: Bool
++  for -d: Bool
++  for -e: Bool
++  {Bool.xor(Bool.and(a, d), Bool.and(a, e)) == Bool.and(a, Bool.xor(d, e)) : Bool}
++
++def dist_xor(a, d, e):
++  match a:
++    case False{}:
++      {==}
++    case True{}:
++      {==}
++
++law xor_false:
++  for a: Bool
++  {Bool.xor(a, False{}) == a : Bool}
++
++def xor_false(a):
++  match a:
++    case False{}:
++      {==}
++    case True{}:
++      {==}
++
+ law put_node:
+   for k: Bool
+   for -h: Nat
+@@ -215,7 +239,7 @@
+   for -a: Nat
+   for -b: Nat
+   {L.has_link(L.put(L.Link, k, L.Link{s, d}, r), a, b)
+-    == Bool.or(Bool.and(k, Bool.and(L.same(s, a), L.same(d, b))), L.has_link(r, a, b)) : Bool}
++    == Bool.xor(Bool.and(k, Bool.and(L.same(s, a), L.same(d, b))), L.has_link(r, a, b)) : Bool}
+ 
+ def put_link(k, s, d, r, a, b):
+   match k:
+@@ -286,10 +310,10 @@
+       +k = Bool.and(Bool.not(L.same(s, x)), Bool.not(L.same(d, x)))
+       +kt = L.keep_links(t, x)
+       +lhs = L.has_link(L.put(L.Link, k, L.Link{s, d}, kt), a, b)
+-      %dist(nbx, ab, L.has_link(t, a, b)) : {lhs == Bool.and(nax, _) : Bool}
+-      %dist(nax, Bool.and(nbx, ab), Bool.and(nbx, L.has_link(t, a, b))) : {lhs == _ : Bool}
+-      %links(t, x, a, b) : {lhs == Bool.or(Bool.and(nax, Bool.and(nbx, ab)), _) : Bool}
+-      %link_swap(s, d, x, a, b) : {lhs == Bool.or(_, L.has_link(kt, a, b)) : Bool}
++      %dist_xor(nbx, ab, L.has_link(t, a, b)) : {lhs == Bool.and(nax, _) : Bool}
++      %dist_xor(nax, Bool.and(nbx, ab), Bool.and(nbx, L.has_link(t, a, b))) : {lhs == _ : Bool}
++      %links(t, x, a, b) : {lhs == Bool.xor(Bool.and(nax, Bool.and(nbx, ab)), _) : Bool}
++      %link_swap(s, d, x, a, b) : {lhs == Bool.xor(_, L.has_link(kt, a, b)) : Bool}
+       put_link(k, s, d, kt, a, b)
+ 
+ # Links that were within ns, once erased, are within ns erased.
+@@ -399,7 +423,7 @@
+   or_false(L.same(a, y))
+ 
+ def L.link_of_one(ns, a, b, c, d):
+-  or_false(Bool.and(L.same(a, c), L.same(b, d)))
++  xor_false(Bool.and(L.same(a, c), L.same(b, d)))
+ 
+ def L.has_node_nil(y):
+   {==}

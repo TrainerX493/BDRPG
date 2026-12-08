@@ -90,10 +90,10 @@ weak='/^def wellformed/,/^$/c\def wellformed(g: Graph) -> Bool:\n  True{}\n'
 vacuous='/^def L.reference_integrity/,/^$/c\def L.reference_integrity(g, x, ok):\n  {==}\n'
 copy weak_wellformed LAWS.bend "$weak"
 sed -E -i "$vacuous" "$out/weak_wellformed/PROOF.bend"
-verdict weak_wellformed fail "Location: L.wellformed_one_src"
+verdict weak_wellformed fail "Location: L.wellformed_one_link"
 # Deleting the meaning laws and their proofs lets it check, but changes LAWS.bend's hash.
 rm -rf "$out/weak_unguarded"; cp -r "$out/weak_wellformed" "$out/weak_unguarded"
-sed -i '/^# What the helpers mean: same is equality/,$d' "$out/weak_unguarded/LAWS.bend"
+sed -i '/^# What the helpers mean\./,$d' "$out/weak_unguarded/LAWS.bend"
 sed -i '/^def L.same_refl(/,/^$/d; /^def L.same_eq(/,/^$/d; /^# What the helpers mean$/,$d' "$out/weak_unguarded/PROOF.bend"
 echo "== weak_unguarded: weak_wellformed without the meaning laws (expected to check)"
 verdict weak_unguarded pass
@@ -109,17 +109,15 @@ patched() {
 # Helpers weakened so the deletion laws still check, with their proofs re-done where needed.
 # Each must fail at a meaning law; with that law's proof removed, only it stays open, and its
 # refutation shows the law is false for the weakened helper.
-declare -A target=([src_only]=L.wellformed_one_src [undirected]=L.link_of_one [same_zero]=L.same_refl)
-declare -A open_laws=([src_only]="L.wellformed_one_src" [undirected]="L.link_of_one"
-  [same_zero]="L.same_refl L.wellformed_one_src L.wellformed_one_dst")
-declare -A todos=([src_only]="1 TODO found" [undirected]="1 TODO found" [same_zero]="3 TODOs found")
-for m in src_only undirected same_zero; do
+declare -A target=([src_only]=L.wellformed_one_link [undirected]=L.link_of_one [same_zero]=L.same_refl
+  [xor_node]=L.has_node_append [xor_link]=L.has_link_append [skip_self]=L.wellformed_one_link)
+for m in src_only undirected same_zero xor_node xor_link skip_self; do
   patched "$m"
   verdict "$m" fail "Location: ${target[$m]}"
   rm -rf "$out/$m-open"; cp -r "$out/$m" "$out/$m-open"
-  for law in ${open_laws[$m]}; do sed -i "/^def $law(/,/^\$/d" "$out/$m-open/PROOF.bend"; done
-  echo "== $m-open: proofs of ${open_laws[$m]} removed"
-  verdict "$m-open" fail "${todos[$m]}"
+  sed -i "/^def ${target[$m]}(/,/^\$/d" "$out/$m-open/PROOF.bend"
+  echo "== $m-open: proof of ${target[$m]} removed"
+  verdict "$m-open" fail "1 TODO found"
   refute "$m" mutated "$out/$m/LAWS.bend"
   refute "$m" real verification/LAWS.bend
 done
@@ -173,7 +171,7 @@ rm -f "$out/unstable.count"
 control unstable_output "run 2 output differs from run 1" "300 2"
 
 # Kernel Erase mutations, in a copy of the crate. One that drops unrelated self-links must disagree.
-# One that keeps transitions into the erased node leaves a dangling transition, and compiling it panics.
+# One that keeps transitions into the erased node leaves a dangling transition.
 unset BEND
 repo="$out/crate"
 rm -rf "$repo"; mkdir -p "$repo"
@@ -184,7 +182,7 @@ declare -A kernel=(
   [kernel_drops_self_links]="s/$keep/let keep = t.from != id \&\& t.to != id \&\& t.from != t.to;/"
   [kernel_keeps_incoming]="s/$keep/let keep = t.from != id;/"
 )
-declare -A caught=([kernel_drops_self_links]=" disagree," [kernel_keeps_incoming]="panicked")
+declare -A caught=([kernel_drops_self_links]=" disagree," [kernel_keeps_incoming]="dangling transition")
 for m in kernel_drops_self_links kernel_keeps_incoming; do
   cp src/dungeon.rs "$repo/src/dungeon.rs"
   sed -i "${kernel[$m]}" "$repo/src/dungeon.rs"

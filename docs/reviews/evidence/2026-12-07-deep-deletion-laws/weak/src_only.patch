@@ -11,7 +11,7 @@
    match g:
 --- a/PROOF.bend
 +++ b/PROOF.bend
-@@ -84,26 +84,22 @@
+@@ -86,26 +86,22 @@
  
  law within_step:
    for hs: Bool
@@ -46,7 +46,7 @@
        {==}
  
  # ID equality
-@@ -245,8 +241,7 @@
+@@ -231,8 +227,7 @@
    for -r: List<&2, L.Link>
    for -ns: List<&2, Nat>
    {L.links_within(L.put(L.Link, k, L.Link{s, d}, r), ns)
@@ -56,7 +56,7 @@
  
  def put_within(k, s, d, r, ns):
    match k:
-@@ -320,23 +315,18 @@
+@@ -306,23 +301,18 @@
        {==}
      case Con{L.Link{+s, +d}, +t}:
        +hs = L.has_node(ns, s)
@@ -86,13 +86,12 @@
        {==}
  
  # The laws
-@@ -406,7 +396,5 @@
-   one_src(L.same(a, b))
- 
- def L.wellformed_one_dst(a, b):
--  %Equal.sym(Bool, L.same(b, b), True{}, L.same_refl(b))
--    : {Bool.and(Bool.and(Bool.or(L.same(b, a), False{}), Bool.or(_, False{})), True{}) == L.same(a, b) : Bool}
--  %same_sym(a, b) : {Bool.and(Bool.and(Bool.or(_, False{}), True{}), True{}) == L.same(a, b) : Bool}
--  one_dst(L.same(a, b))
-+  %same_sym(a, b) : {Bool.and(Bool.or(_, False{}), True{}) == L.same(a, b) : Bool}
-+  one_src(L.same(a, b))
+@@ -436,7 +426,7 @@
+     case Nil{}:
+       {==}
+     case Con{L.Link{+s, +d}, +t}:
+-      +l = Bool.and(L.has_node(ns, s), L.has_node(ns, d))
++      +l = L.has_node(ns, s)
+       +lhs = Bool.and(l, L.links_within(List.append(&2, L.Link, t, ks), ns))
+       %and_assoc(l, L.links_within(t, ns), L.links_within(ks, ns)) : {lhs == _ : Bool}
+       %L.links_within_append(t, ks, ns) : {lhs == Bool.and(l, _) : Bool}
