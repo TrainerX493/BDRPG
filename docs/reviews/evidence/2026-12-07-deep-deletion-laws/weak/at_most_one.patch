@@ -1,0 +1,110 @@
+--- a/LAWS.bend
++++ b/LAWS.bend
+@@ -57,10 +57,17 @@
+     case Con{Link{s, d}, t}:
+       Bool.and(Bool.and(has_node(ns, s), has_node(ns, d)), links_within(t, ns))
+ 
++def at_most_one(ls: List<&2, Link>) -> Bool:
++  match ls:
++    case Con{l, Con{m, t}}:
++      False{}
++    case _:
++      True{}
++
+ def wellformed(g: Graph) -> Bool:
+   match g:
+-    case Graph{ns, ls}:
+-      links_within(ls, ns)
++    case Graph{ns, +ls}:
++      Bool.and(links_within(ls, ns), at_most_one(ls))
+ 
+ # Deletion: keep h in front of r when keep is True.
+ def put(-A: Data, keep: Bool, h: A, r: List<&2, A>) -> List<&2, A>:
+--- a/PROOF.bend
++++ b/PROOF.bend
+@@ -325,14 +325,77 @@
+       %put_within(Bool.and(nsx, ndx), s, d, kt, kn) : {lhs == Bool.and(Bool.and(Bool.and(hs, hd), wt), _) : Bool}
+       {==}
+ 
++law amo_put:
++  for k: Bool
++  for -l: L.Link
++  {L.at_most_one(L.put(L.Link, k, l, Nil{})) == True{} : Bool}
++
++def amo_put(k, l):
++  match k:
++    case False{}:
++      {==}
++    case True{}:
++      {==}
++
++# Erasing never adds links, so at most one link stays at most one.
++law amo:
++  for ls: List<&2, L.Link>
++  for +x: Nat
++  {Bool.and(L.at_most_one(ls), L.at_most_one(L.keep_links(ls, x))) == L.at_most_one(ls) : Bool}
++
++def amo(ls, x):
++  match ls:
++    case Nil{}:
++      {==}
++    case Con{L.Link{+s, +d}, Nil{}}:
++      amo_put(Bool.and(Bool.not(L.same(s, x)), Bool.not(L.same(d, x))), L.Link{s, d})
++    case Con{l, Con{m, t}}:
++      {==}
++
++law both:
++  for w: Bool
++  for m: Bool
++  for w2: Bool
++  for m2: Bool
++  for e1: {Bool.and(w, w2) == w : Bool}
++  for e2: {Bool.and(m, m2) == m : Bool}
++  for ok: {Bool.and(w, m) == True{} : Bool}
++  {Bool.and(w2, m2) == True{} : Bool}
++
++def both(w, m, w2, m2, e1, e2, ok):
++  match w m w2 m2:
++    case False{} _ _ _:
++      Empty.absurd({Bool.and(w2, m2) == True{} : Bool}, clash(ok))
++    case True{} False{} _ _:
++      Empty.absurd({Bool.and(w2, m2) == True{} : Bool}, clash(ok))
++    case True{} True{} False{} _:
++      Empty.absurd({Bool.and(False{}, m2) == True{} : Bool}, clash(e1))
++    case True{} True{} True{} False{}:
++      Empty.absurd({Bool.and(True{}, False{}) == True{} : Bool}, clash(e2))
++    case True{} True{} True{} True{}:
++      {==}
++
++law and_true2:
++  for a: Bool
++  {Bool.and(Bool.and(a, True{}), True{}) == a : Bool}
++
++def and_true2(a):
++  match a:
++    case False{}:
++      {==}
++    case True{}:
++      {==}
++
+ # The laws
+ # --------
+ 
+ def L.reference_integrity(g, x, ok):
+   match g:
+     case L.Graph{+ns, +ls}:
+-      %ok : {Bool.and(_, L.links_within(L.keep_links(ls, x), L.keep_nodes(ns, x))) == _ : Bool}
+-      within(ls, ns, x)
++      +y = x
++      both(L.links_within(ls, ns), L.at_most_one(ls),
++        L.links_within(L.keep_links(ls, y), L.keep_nodes(ns, y)), L.at_most_one(L.keep_links(ls, y)),
++        within(ls, ns, y), amo(ls, y), ok)
+ 
+ def L.node_effect(g, x, y):
+   match g:
+@@ -437,4 +500,4 @@
+       {==}
+ 
+ def L.wellformed_one_link(ns, a, b):
+-  and_true(Bool.and(L.has_node(ns, a), L.has_node(ns, b)))
++  and_true2(Bool.and(L.has_node(ns, a), L.has_node(ns, b)))

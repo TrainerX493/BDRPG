@@ -1,0 +1,98 @@
+--- a/LAWS.bend
++++ b/LAWS.bend
+@@ -54,8 +54,8 @@
+   match ls:
+     case Nil{}:
+       True{}
+-    case Con{Link{s, d}, t}:
+-      Bool.and(Bool.and(has_node(ns, s), has_node(ns, d)), links_within(t, ns))
++    case Con{Link{+s, +d}, t}:
++      Bool.and(Bool.or(same(s, d), Bool.and(has_node(ns, s), has_node(ns, d))), links_within(t, ns))
+ 
+ def wellformed(g: Graph) -> Bool:
+   match g:
+--- a/PROOF.bend
++++ b/PROOF.bend
+@@ -108,6 +108,29 @@
+     case True{} True{} True{} True{}:
+       {==}
+ 
++law within_step_self:
++  for e: Bool
++  for hs: Bool
++  for hd: Bool
++  for a: Bool
++  for b: Bool
++  for -w: Bool
++  for -w2: Bool
++  {Bool.and(Bool.and(Bool.or(e, Bool.and(hs, hd)), w),
++      Bool.and(Bool.or(Bool.not(Bool.and(a, b)), Bool.or(e, Bool.and(Bool.and(a, hs), Bool.and(b, hd)))), w2))
++    == Bool.and(Bool.or(e, Bool.and(hs, hd)), Bool.and(w, w2)) : Bool}
++
++def within_step_self(e, hs, hd, a, b, w, w2):
++  match e a b:
++    case False{} _ _:
++      within_step(hs, hd, a, b, w, w2)
++    case True{} False{} _:
++      {==}
++    case True{} True{} False{}:
++      {==}
++    case True{} True{} True{}:
++      {==}
++
+ # ID equality
+ # -----------
+ 
+@@ -231,7 +254,7 @@
+   for -r: List<&2, L.Link>
+   for -ns: List<&2, Nat>
+   {L.links_within(L.put(L.Link, k, L.Link{s, d}, r), ns)
+-    == Bool.and(Bool.or(Bool.not(k), Bool.and(L.has_node(ns, s), L.has_node(ns, d))),
++    == Bool.and(Bool.or(Bool.not(k), Bool.or(L.same(s, d), Bool.and(L.has_node(ns, s), L.has_node(ns, d)))),
+       L.links_within(r, ns)) : Bool}
+ 
+ def put_within(k, s, d, r, ns):
+@@ -305,6 +328,7 @@
+     case Nil{}:
+       {==}
+     case Con{L.Link{+s, +d}, +t}:
++      +e = L.same(s, d)
+       +hs = L.has_node(ns, s)
+       +hd = L.has_node(ns, d)
+       +nsx = Bool.not(L.same(s, x))
+@@ -312,17 +336,18 @@
+       +kn = L.keep_nodes(ns, x)
+       +kt = L.keep_links(t, x)
+       +wt = L.links_within(t, ns)
+-      +lhs = Bool.and(Bool.and(Bool.and(hs, hd), wt),
++      +ok = Bool.or(e, Bool.and(hs, hd))
++      +lhs = Bool.and(Bool.and(ok, wt),
+         L.links_within(L.put(L.Link, Bool.and(nsx, ndx), L.Link{s, d}, kt), kn))
+-      %within(t, ns, x) : {lhs == Bool.and(Bool.and(hs, hd), _) : Bool}
+-      %within_step(hs, hd, nsx, ndx, wt, L.links_within(kt, kn)) : {lhs == _ : Bool}
+-      %nodes(ns, x, s) : {lhs == Bool.and(Bool.and(Bool.and(hs, hd), wt),
+-        Bool.and(Bool.or(Bool.not(Bool.and(nsx, ndx)), Bool.and(_, Bool.and(ndx, hd))),
++      %within(t, ns, x) : {lhs == Bool.and(ok, _) : Bool}
++      %within_step_self(e, hs, hd, nsx, ndx, wt, L.links_within(kt, kn)) : {lhs == _ : Bool}
++      %nodes(ns, x, s) : {lhs == Bool.and(Bool.and(ok, wt),
++        Bool.and(Bool.or(Bool.not(Bool.and(nsx, ndx)), Bool.or(e, Bool.and(_, Bool.and(ndx, hd)))),
+           L.links_within(kt, kn))) : Bool}
+-      %nodes(ns, x, d) : {lhs == Bool.and(Bool.and(Bool.and(hs, hd), wt),
+-        Bool.and(Bool.or(Bool.not(Bool.and(nsx, ndx)), Bool.and(L.has_node(kn, s), _)),
++      %nodes(ns, x, d) : {lhs == Bool.and(Bool.and(ok, wt),
++        Bool.and(Bool.or(Bool.not(Bool.and(nsx, ndx)), Bool.or(e, Bool.and(L.has_node(kn, s), _))),
+           L.links_within(kt, kn))) : Bool}
+-      %put_within(Bool.and(nsx, ndx), s, d, kt, kn) : {lhs == Bool.and(Bool.and(Bool.and(hs, hd), wt), _) : Bool}
++      %put_within(Bool.and(nsx, ndx), s, d, kt, kn) : {lhs == Bool.and(Bool.and(ok, wt), _) : Bool}
+       {==}
+ 
+ # The laws
+@@ -430,7 +455,7 @@
+     case Nil{}:
+       {==}
+     case Con{L.Link{+s, +d}, +t}:
+-      +l = Bool.and(L.has_node(ns, s), L.has_node(ns, d))
++      +l = Bool.or(L.same(s, d), Bool.and(L.has_node(ns, s), L.has_node(ns, d)))
+       +lhs = Bool.and(l, L.links_within(List.append(&2, L.Link, t, ks), ns))
+       %and_assoc(l, L.links_within(t, ns), L.links_within(ks, ns)) : {lhs == _ : Bool}
+       %L.wellformed_append(ns, t, ks) : {lhs == Bool.and(l, _) : Bool}

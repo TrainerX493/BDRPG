@@ -1,69 +1,89 @@
 import Base
+import ./LAWS.bend as L
 import ./PROOF.bend as P
 
-# Answers deletion queries with the model in PROOF.bend; see docs/FORMAL-VERIFICATION.md.
-# Each input line is `LABEL node KEY BIT` or `LABEL link KEY KEY BIT`, where KEY
-# is D (Deleted) or K<n> (Kept{n}) and BIT is 0 or 1. Each output line is
-# `LABEL BIT`. A malformed line prints it to stderr and exits 2. Input past 1 MiB is ignored.
+# Applies LAWS.bend's erase to graphs; see docs/FORMAL-VERIFICATION.md#rustbend-parity.
+# Importing PROOF.bend makes the checker refuse to run while any law fails.
+# Each input line is `LABEL X NODES LINKS`: NODES is `n,n,...` and LINKS is
+# `s:d,s:d,...`, either `-` when empty. Each output line is `LABEL NODES LINKS`
+# for erase(graph, X), in input order. A malformed line prints it to stderr and
+# exits 2. Input past 1 MiB is ignored.
 
-def bit(b: Bool) -> String:
-  match b:
-    case False{}:
-      "0"
+def cons(-A: Data, h: Maybe<&2, A>, t: Maybe<&2, List<&2, A>>) -> Maybe<&2, List<&2, A>>:
+  match h t:
+    case Some{x} Some{xs}:
+      Some{x <> xs}
+    case _ _:
+      None{}
+
+def read_nodes(ws: List<&2, String>) -> Maybe<&2, List<&2, Nat>>:
+  match ws:
+    case Nil{}:
+      Some{Nil{}}
+    case Con{w, t}:
+      cons(Nat, Nat.read(w), read_nodes(t))
+
+def read_link(ws: List<&2, String>) -> Maybe<&2, L.Link>:
+  match ws:
+    case Con{s, Con{d, Nil{}}}:
+      do Maybe<&2, L.Link>:
+        a : Nat <- Nat.read(s)
+        b : Nat <- Nat.read(d)
+        return L.Link{a, b}
+    case _:
+      None{}
+
+def read_links(ws: List<&2, String>) -> Maybe<&2, List<&2, L.Link>>:
+  match ws:
+    case Nil{}:
+      Some{Nil{}}
+    case Con{w, t}:
+      cons(L.Link, read_link(String.split(w, ':')), read_links(t))
+
+def items.go(+s: String, empty: Bool) -> List<&2, String>:
+  match empty:
     case True{}:
-      "1"
+      Nil{}
+    case False{}:
+      String.split(s, ',')
 
-def read_bit.go(zero: Bool, one: Bool) -> Maybe<&2, Bool>:
-  match zero one:
-    case True{} _:
-      Some{False{}}
-    case _ True{}:
-      Some{True{}}
-    case _ _:
-      None{}
+def items(+s: String) -> List<&2, String>:
+  items.go(s, String.eq(s, "-"))
 
-def read_bit(+s: String) -> Maybe<&2, Bool>:
-  read_bit.go(String.eq(s, "0"), String.eq(s, "1"))
+def show_nodes(ns: List<&2, Nat>) -> List<&2, String>:
+  match ns:
+    case Nil{}:
+      Nil{}
+    case Con{n, t}:
+      Nat.show(n) <> show_nodes(t)
 
-def read_key.go(+s: String, deleted: Bool, kept: Bool) -> Maybe<&2, P.Key>:
-  match deleted kept:
-    case True{} _:
-      Some{P.Deleted{}}
-    case _ True{}:
-      Maybe.map(&2, Nat, P.Key, n => P.Kept{n}, Nat.read(String.drop(s, 1n)))
-    case _ _:
-      None{}
+def show_links(ls: List<&2, L.Link>) -> List<&2, String>:
+  match ls:
+    case Nil{}:
+      Nil{}
+    case Con{L.Link{s, d}, t}:
+      (Nat.show(s) ++ ":" ++ Nat.show(d)) <> show_links(t)
 
-def read_key(+s: String) -> Maybe<&2, P.Key>:
-  read_key.go(s, String.eq(s, "D"), String.starts_with(s, "K"))
+def field(xs: List<&2, String>) -> String:
+  match xs:
+    case Nil{}:
+      "-"
+    case Con{h, t}:
+      String.join(h <> t, ",")
 
-def node(label: String, k: String, b: String) -> Maybe<&2, String>:
-  do Maybe<&2, String>:
-    key : P.Key <- read_key(k)
-    was : Bool <- read_bit(b)
-    return label ++ " " ++ bit(P.node_after(key, was))
-
-def link(label: String, s: String, t: String, b: String) -> Maybe<&2, String>:
-  do Maybe<&2, String>:
-    src : P.Key <- read_key(s)
-    dst : P.Key <- read_key(t)
-    was : Bool <- read_bit(b)
-    return label ++ " " ++ bit(P.link_after(src, dst, was))
-
-def query.go(label: String, is_node: Bool, is_link: Bool, args: List<&2, String>) ->
-  Maybe<&2, String>:
-  match is_node is_link args:
-    case True{} _ Con{k, Con{b, Nil{}}}:
-      node(label, k, b)
-    case _ True{} Con{s, Con{t, Con{b, Nil{}}}}:
-      link(label, s, t, b)
-    case _ _ _:
-      None{}
+def show(g: L.Graph) -> String:
+  match g:
+    case L.Graph{ns, ls}:
+      field(show_nodes(ns)) ++ " " ++ field(show_links(ls))
 
 def query(words: List<&2, String>) -> Maybe<&2, String>:
   match words:
-    case Con{label, Con{+kind, args}}:
-      query.go(label, String.eq(kind, "node"), String.eq(kind, "link"), args)
+    case Con{label, Con{x, Con{+ns, Con{+ls, Nil{}}}}}:
+      do Maybe<&2, String>:
+        id : Nat <- Nat.read(x)
+        nodes : List<&2, Nat> <- read_nodes(items(ns))
+        links : List<&2, L.Link> <- read_links(items(ls))
+        return label ++ " " ++ show(L.erase(L.Graph{nodes, links}, id))
     case _:
       None{}
 

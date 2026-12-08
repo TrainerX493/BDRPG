@@ -1,0 +1,89 @@
+# at commit 6b71597; verification/LAWS.bend last changed in ffbd2d7. <scratch> is outside the repository.
+
+$ git rev-parse --short HEAD
+6b71597
+exit=0
+
+$ git status --short verification
+exit=0
+
+$ bend version
+bend 2.0.40
+exit=0
+
+$ lean --version
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+exit=0
+
+$ sha256sum verification/LAWS.bend verification/PROOF.bend
+0532d89cb81c23513d0d2606ee5274cbd1898091dd421e66857e0bb7c327137a  verification/LAWS.bend
+07be29ebe00559f0109c2c6befc9688694bfccc6fa9efa67e7da8299bbc05c1e  verification/PROOF.bend
+exit=0
+
+$ bend verification/PROOF.bend --check-only
+ALL PROOFS CHECK
+Use --verdict for mathematical validity.
+exit=0
+
+$ bend verification/PROOF.bend --verdict
+ALL PROOFS CHECK
+exit=0
+
+$ bend verification/PROOF.bend -o <scratch>/PROOF.bendtt
+exit=0
+
+$ cp <scratch>/PROOF.bendtt <scratch>/PROOF.bendtt.1
+exit=0
+
+$ bend verification/PROOF.bend -o <scratch>/PROOF.bendtt
+exit=0
+
+$ cmp <scratch>/PROOF.bendtt <scratch>/PROOF.bendtt.1
+exit=0
+
+$ sha256sum <scratch>/PROOF.bendtt
+b01d82a2498f3ab7e9a251cbfc941192584b70af62019b5ea5916dd95a9a9980  <scratch>/PROOF.bendtt
+exit=0
+
+$ ~/.bend/bendtt/a3833940d171cdc9/bendtt <scratch>/PROOF.bendtt
+ALL PROOFS CHECK
+exit=0
+
+$ sha256sum ~/.bend/bendtt/a3833940d171cdc9/bendtt
+b8833793dd6a2fa9c9a580c8de4423fcccea8e4ada4ac38a3702ff6c90bb9ba6  ~/.bend/bendtt/a3833940d171cdc9/bendtt
+exit=0
+
+$ grep -cE '^[A-Za-z_.0-9]+ :' <scratch>/PROOF.bendtt
+65
+exit=0
+
+$ grep -E '^LAWS_3a_[a-z_]+ : ∀' <scratch>/PROOF.bendtt | sed 's/ =$//'
+LAWS_3a_same : ∀x0 : Nat -> ∀x1 : Nat -> Bool
+LAWS_3a_has__node : ∀x0 : (List -.Q2 -Nat) -> ∀+x1 : Nat -> Bool
+LAWS_3a_node__of : ∀x0 : LAWS_3a_Graph -> ∀x1 : Nat -> Bool
+LAWS_3a_has__link : ∀x0 : (List -.Q2 -LAWS_3a_Link) -> ∀+x1 : Nat -> ∀+x2 : Nat -> Bool
+LAWS_3a_link__of : ∀x0 : LAWS_3a_Graph -> ∀x1 : Nat -> ∀x2 : Nat -> Bool
+LAWS_3a_links__within : ∀x0 : (List -.Q2 -LAWS_3a_Link) -> ∀+x1 : (List -.Q2 -Nat) -> Bool
+LAWS_3a_wellformed : ∀x0 : LAWS_3a_Graph -> Bool
+LAWS_3a_put : ∀-x0 : *(.Q2) -> ∀x1 : Bool -> ∀x2 : x0 -> ∀x3 : (List -.Q2 -x0) -> (List -.Q2 -x0)
+LAWS_3a_keep__nodes : ∀x0 : (List -.Q2 -Nat) -> ∀+x1 : Nat -> (List -.Q2 -Nat)
+LAWS_3a_keep__links : ∀x0 : (List -.Q2 -LAWS_3a_Link) -> ∀+x1 : Nat -> (List -.Q2 -LAWS_3a_Link)
+LAWS_3a_erase : ∀x0 : LAWS_3a_Graph -> ∀+x1 : Nat -> LAWS_3a_Graph
+LAWS_3a_same__refl : ∀x0 : Nat -> {(LAWS_3a_same x0 x0) == (.True, ()) : Bool}
+LAWS_3a_same__eq : ∀x0 : Nat -> ∀x1 : Nat -> ∀x2 : {(LAWS_3a_same x0 x1) == (.True, ()) : Bool} -> {x0 == x1 : Nat}
+LAWS_3a_reference__integrity : ∀x0 : LAWS_3a_Graph -> ∀x1 : Nat -> ∀x2 : {(LAWS_3a_wellformed x0) == (.True, ()) : Bool} -> {(LAWS_3a_wellformed (LAWS_3a_erase x0 +x1)) == (.True, ()) : Bool}
+LAWS_3a_node__effect : ∀x0 : LAWS_3a_Graph -> ∀x1 : Nat -> ∀x2 : Nat -> {(LAWS_3a_node__of (LAWS_3a_erase x0 +x1) x2) == (Bool.and (Bool.not (LAWS_3a_same x2 x1)) (LAWS_3a_node__of x0 x2)) : Bool}
+LAWS_3a_link__effect : ∀x0 : LAWS_3a_Graph -> ∀x1 : Nat -> ∀x2 : Nat -> ∀x3 : Nat -> {(LAWS_3a_link__of (LAWS_3a_erase x0 +x1) x2 x3) == (Bool.and (Bool.not (LAWS_3a_same x2 x1)) (Bool.and (Bool.not (LAWS_3a_same x3 x1)) (LAWS_3a_link__of x0 x2 x3))) : Bool}
+LAWS_3a_node__of__one : ∀x0 : Nat -> ∀x1 : Nat -> ∀x2 : (List -.Q2 -LAWS_3a_Link) -> {(LAWS_3a_node__of (.LAWS_3a_Graph, ((.Con, (x0, ((.Nil, ()), ()))), (x2, ()))) x1) == (LAWS_3a_same x0 x1) : Bool}
+LAWS_3a_link__of__one : ∀x0 : (List -.Q2 -Nat) -> ∀x1 : Nat -> ∀x2 : Nat -> ∀x3 : Nat -> ∀x4 : Nat -> {(LAWS_3a_link__of (.LAWS_3a_Graph, (x0, ((.Con, ((.LAWS_3a_Link, (x1, (x2, ()))), ((.Nil, ()), ()))), ()))) x3 x4) == (Bool.and (LAWS_3a_same x1 x3) (LAWS_3a_same x2 x4)) : Bool}
+LAWS_3a_node__of__append : ∀x0 : (List -.Q2 -Nat) -> ∀+x1 : (List -.Q2 -Nat) -> ∀+x2 : (List -.Q2 -LAWS_3a_Link) -> ∀+x3 : Nat -> {(LAWS_3a_node__of (.LAWS_3a_Graph, ((List.append -.Q2 -Nat x0 x1), (x2, ()))) x3) == (Bool.or (LAWS_3a_node__of (.LAWS_3a_Graph, (x0, (x2, ()))) x3) (LAWS_3a_node__of (.LAWS_3a_Graph, (x1, (x2, ()))) x3)) : Bool}
+LAWS_3a_link__of__append : ∀+x0 : (List -.Q2 -Nat) -> ∀x1 : (List -.Q2 -LAWS_3a_Link) -> ∀+x2 : (List -.Q2 -LAWS_3a_Link) -> ∀+x3 : Nat -> ∀+x4 : Nat -> {(LAWS_3a_link__of (.LAWS_3a_Graph, (x0, ((List.append -.Q2 -LAWS_3a_Link x1 x2), ()))) x3 x4) == (Bool.or (LAWS_3a_link__of (.LAWS_3a_Graph, (x0, (x1, ()))) x3 x4) (LAWS_3a_link__of (.LAWS_3a_Graph, (x0, (x2, ()))) x3 x4)) : Bool}
+LAWS_3a_wellformed__nil : ∀x0 : (List -.Q2 -Nat) -> {(LAWS_3a_wellformed (.LAWS_3a_Graph, (x0, ((.Nil, ()), ())))) == (.True, ()) : Bool}
+LAWS_3a_wellformed__append : ∀+x0 : (List -.Q2 -Nat) -> ∀x1 : (List -.Q2 -LAWS_3a_Link) -> ∀+x2 : (List -.Q2 -LAWS_3a_Link) -> {(LAWS_3a_wellformed (.LAWS_3a_Graph, (x0, ((List.append -.Q2 -LAWS_3a_Link x1 x2), ())))) == (Bool.and (LAWS_3a_wellformed (.LAWS_3a_Graph, (x0, (x1, ())))) (LAWS_3a_wellformed (.LAWS_3a_Graph, (x0, (x2, ()))))) : Bool}
+LAWS_3a_wellformed__one__link : ∀+x0 : (List -.Q2 -Nat) -> ∀+x1 : Nat -> ∀+x2 : Nat -> {(LAWS_3a_wellformed (.LAWS_3a_Graph, (x0, ((.Con, ((.LAWS_3a_Link, (x1, (x2, ()))), ((.Nil, ()), ()))), ())))) == (Bool.and (LAWS_3a_node__of (.LAWS_3a_Graph, (x0, ((.Con, ((.LAWS_3a_Link, (x1, (x2, ()))), ((.Nil, ()), ()))), ()))) x1) (LAWS_3a_node__of (.LAWS_3a_Graph, (x0, ((.Con, ((.LAWS_3a_Link, (x1, (x2, ()))), ((.Nil, ()), ()))), ()))) x2)) : Bool}
+exit=0
+
+$ grep -ciE 'unsafe|sorry|axiom' <scratch>/PROOF.bendtt
+0
+exit=1
+

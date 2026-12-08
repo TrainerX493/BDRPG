@@ -1,205 +1,153 @@
-//! Compare real erase commands with the Bend deletion model on the shared cases.
-//! BEND=bend cargo run --example bend_parity -- [RUNS]
-//! See docs/FORMAL-VERIFICATION.md#rustbend-parity for the encoding and the ID mapping.
-use bdrpg::dungeon::{Dungeon, Edit, NodeId, Transition, TransitionId, TransitionKind};
-use bdrpg::navigation::LinkId;
-use bdrpg::spatial::Cell;
+//! Compare real erase commands with LAWS.bend's `erase` on seeded random graphs.
+//! BEND=bend cargo run --example bend_parity -- [COUNT [RUNS [SEED]]]
+//! See docs/FORMAL-VERIFICATION.md#rustbend-parity for the encoding.
+#[path = "../fixtures/deletion_graphs.rs"]
+mod deletion_graphs;
+
+use deletion_graphs::{cases, coverage, Case, Graph, SEED};
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 use std::time::Instant;
 
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
-const PORTAL: TransitionId = TransitionId(17);
+/// Bend's JavaScript lane overflows its stack on inputs of about 30 KB; a batch is about 11 KB.
+const BATCH: usize = 100;
 
-struct Case {
-    key: String,
-    erase: NodeId,
-    from: NodeId,
-    to: NodeId,
-    linked: bool,
-}
-
-fn parse(text: &str) -> Result<(Vec<NodeId>, Vec<Case>), String> {
-    let mut nodes = Vec::new();
-    let mut cases = Vec::new();
-    for line in text
-        .lines()
-        .filter(|l| !l.is_empty() && !l.starts_with('#'))
-    {
-        let words: Vec<_> = line.split(' ').collect();
-        let id = |w: &str| {
-            w.parse()
-                .map(NodeId)
-                .map_err(|_| format!("bad case: {line}"))
-        };
-        match words[..] {
-            ["nodes", ref ids @ ..] => {
-                nodes = ids.iter().map(|w| id(w)).collect::<Result<_, _>>()?
-            }
-            [key, erase, from, to, linked @ ("0" | "1")] => cases.push(Case {
-                key: key.into(),
-                erase: id(erase)?,
-                from: id(from)?,
-                to: id(to)?,
-                linked: linked == "1",
-            }),
-            _ => return Err(format!("bad case: {line}")),
-        }
-    }
-    if nodes.is_empty() {
-        return Err("the fixture lists no nodes".into());
-    }
-    let keys: BTreeSet<_> = cases.iter().map(|c| c.key.as_str()).collect();
-    let combos: BTreeSet<_> = cases
-        .iter()
-        .map(|c| (c.erase, c.from, c.to, c.linked))
-        .collect();
-    let all = nodes.len().pow(3) * 2;
-    let known = |c: &Case| [c.erase, c.from, c.to].iter().all(|n| nodes.contains(n));
-    if keys.len() != cases.len()
-        || combos.len() != all
-        || cases.len() != all
-        || !cases.iter().all(known)
-    {
-        return Err(format!(
-            "expected {all} distinct keyed cases over nodes {nodes:?}"
-        ));
-    }
-    Ok((nodes, cases))
-}
-
-/// The ID mapping: the erased node is Deleted and every other node keeps its own ID.
-fn key(id: NodeId, erased: NodeId) -> String {
-    if id == erased {
-        "D".into()
+fn field<T>(xs: &[T], show: impl Fn(&T) -> String) -> String {
+    if xs.is_empty() {
+        "-".into()
     } else {
-        format!("K{}", id.0)
+        xs.iter().map(show).collect::<Vec<_>>().join(",")
     }
 }
 
-fn bit(b: bool) -> &'static str {
-    if b {
-        "1"
-    } else {
-        "0"
-    }
+fn query(label: &str, c: &Case) -> String {
+    format!(
+        "{label} {} {} {}\n",
+        c.erase,
+        field(&c.graph.nodes, |n| n.to_string()),
+        field(&c.graph.links, |(s, d)| format!("{s}:{d}"))
+    )
 }
 
-/// Runs each case through real erase commands, answering every Bend query label.
-fn rust_answers(
-    nodes: &[NodeId],
-    cases: &[Case],
-) -> Result<(String, BTreeMap<String, bool>), String> {
-    let paint: Vec<_> = nodes
-        .iter()
-        .zip(0..)
-        .map(|(&n, i)| Edit::Paint(n, Cell::new(3 * i, 0, 0)))
-        .collect();
-    let base = Dungeon::default()
-        .edited(&paint)
-        .map_err(|e| format!("{e:?}"))?;
-    let mut queries = String::new();
-    let mut answers = BTreeMap::new();
-    for c in cases {
-        let portal = Transition {
-            id: PORTAL,
-            from: c.from,
-            to: c.to,
-            kind: TransitionKind::Portal,
-        };
-        let map = if c.linked {
-            base.edited(&[Edit::AddTransition(portal)])
-                .map_err(|e| format!("{e:?}"))?
+fn parse_graph(nodes: &str, links: &str) -> Option<Graph> {
+    let items = |s: &str| -> Vec<String> {
+        if s == "-" {
+            Vec::new()
         } else {
-            base.clone()
-        };
-        let before = map.compile();
-        let link = LinkId::Transition(PORTAL);
-        // Model inputs come from the compiled map, so check it holds what the case describes.
-        if !nodes.iter().all(|n| before.floors().contains_key(n))
-            || before.links().contains_key(&link) != c.linked
-        {
-            return Err(format!(
-                "{}: the map before erasing does not match the case",
-                c.key
-            ));
+            s.split(',').map(String::from).collect()
         }
-        let after = map
-            .edited(&[Edit::Erase(c.erase)])
-            .map_err(|e| format!("{e:?}"))?
-            .compile();
-        for &n in nodes {
-            let label = format!("{}/node{}", c.key, n.0);
-            let was = before.floors().contains_key(&n);
-            queries += &format!("{label} node {} {}\n", key(n, c.erase), bit(was));
-            answers.insert(label, after.floors().contains_key(&n));
-        }
-        let label = format!("{}/link", c.key);
-        let (src, dst) = (key(c.from, c.erase), key(c.to, c.erase));
-        let was = before.links().contains_key(&link);
-        queries += &format!("{label} link {src} {dst} {}\n", bit(was));
-        answers.insert(label, after.links().contains_key(&link));
-    }
-    Ok((queries, answers))
+    };
+    let id = |w: &str| w.parse::<u64>().ok();
+    Some(Graph {
+        nodes: items(nodes).iter().map(|w| id(w)).collect::<Option<_>>()?,
+        links: items(links)
+            .iter()
+            .map(|w| {
+                let (s, d) = w.split_once(':')?;
+                Some((id(s)?, id(d)?))
+            })
+            .collect::<Option<_>>()?,
+    })
 }
 
-fn bend_answers(stdout: &str) -> Result<BTreeMap<String, bool>, String> {
+fn bend_answers(stdout: &str) -> Result<BTreeMap<String, Graph>, String> {
     let mut answers = BTreeMap::new();
     for line in stdout.lines() {
-        let (label, value) = match line.split(' ').collect::<Vec<_>>()[..] {
-            [label, "0"] => (label, false),
-            [label, "1"] => (label, true),
-            _ => return Err(format!("malformed Bend output line: {line:?}")),
+        let graph = match line.split(' ').collect::<Vec<_>>()[..] {
+            [label, nodes, links] => parse_graph(nodes, links).map(|g| (label, g)),
+            _ => None,
         };
-        if answers.insert(label.to_string(), value).is_some() {
+        let (label, graph) = graph.ok_or(format!("malformed Bend output line: {line:?}"))?;
+        if answers.insert(label.to_string(), graph).is_some() {
             return Err(format!("Bend answered {label} twice"));
         }
     }
     Ok(answers)
 }
 
-fn run() -> Result<(), String> {
-    let runs: usize = match std::env::args().nth(1) {
-        None => 1,
-        Some(n) => n
+fn arg(n: usize, default: u64, name: &str) -> Result<u64, String> {
+    match std::env::args().nth(n) {
+        None => Ok(default),
+        Some(s) => s
             .parse()
             .ok()
-            .filter(|&n| n > 0)
-            .ok_or("RUNS must be a positive integer")?,
-    };
-    let fixture = Path::new(ROOT).join("verification/deletion-cases.txt");
-    let text =
-        std::fs::read_to_string(&fixture).map_err(|e| format!("{}: {e}", fixture.display()))?;
-    let (nodes, cases) = parse(&text)?;
-    let (queries, rust) = rust_answers(&nodes, &cases)?;
+            .filter(|&v| v > 0 || name == "SEED")
+            .ok_or(format!("{name} must be a positive integer")),
+    }
+}
+
+/// Runs every batch through Bend once and returns the concatenated output.
+fn run_bend(bend: &Path, runner: &Path, batches: &[PathBuf], run: u64) -> Result<String, String> {
+    let mut stdout = String::new();
+    for batch in batches {
+        let output = Command::new(bend)
+            .arg(runner)
+            .arg(batch)
+            .env("BEND_NO_TELEMETRY", "1")
+            .output()
+            .map_err(|e| format!("could not start {}: {e}", bend.display()))?;
+        let out = String::from_utf8_lossy(&output.stdout);
+        if !output.status.success() {
+            return Err(format!(
+                "Bend failed ({}) on run {run}, {}\n--- stdout\n{out}--- stderr\n{}",
+                output.status,
+                batch.display(),
+                String::from_utf8_lossy(&output.stderr)
+            ));
+        }
+        stdout += &out;
+    }
+    Ok(stdout)
+}
+
+fn run() -> Result<(), String> {
+    let count = arg(1, 5000, "COUNT")? as usize;
+    let runs = arg(2, 1, "RUNS")?;
+    let seed = arg(3, SEED, "SEED")?;
+    let cases = cases(seed, count);
+
+    let mut rust = BTreeMap::new();
+    let mut queries = Vec::new();
+    let mut removed = 0;
+    for (i, c) in cases.iter().enumerate() {
+        let label = format!("g{i}");
+        let after = c.erase_in_kernel()?;
+        removed += c.graph.links.len() - after.links.len();
+        queries.push(query(&label, c));
+        rust.insert(label, after);
+    }
+    let [absent, self_links, repeats] = coverage(&cases);
+    let max_id = cases.iter().flat_map(|c| c.graph.nodes.iter()).max();
+    println!(
+        "seed {seed}: {} graphs; {absent} erase an absent ID, {self_links} hold a self-link, \
+         {repeats} repeat a link; {removed} links removed in all; largest node ID {}",
+        cases.len(),
+        max_id.copied().unwrap_or_default(),
+    );
 
     let out = Path::new(ROOT).join("target/bend-parity");
+    let _ = std::fs::remove_dir_all(&out);
     std::fs::create_dir_all(&out).map_err(|e| format!("{}: {e}", out.display()))?;
-    let input = out.join("queries.txt");
-    std::fs::write(&input, &queries).map_err(|e| format!("{}: {e}", input.display()))?;
+    let mut batches = Vec::new();
+    for (i, chunk) in queries.chunks(BATCH).enumerate() {
+        let path = out.join(format!("batch-{i:03}.txt"));
+        std::fs::write(&path, chunk.concat()).map_err(|e| format!("{}: {e}", path.display()))?;
+        batches.push(path);
+    }
 
-    let bend = std::env::var_os("BEND").unwrap_or_else(|| "bend".into());
+    let bend = PathBuf::from(std::env::var_os("BEND").unwrap_or_else(|| "bend".into()));
     let runner = Path::new(ROOT).join("verification/deletion_parity.bend");
     let mut first: Option<String> = None;
     for run in 1..=runs {
         let start = Instant::now();
-        let output = Command::new(&bend)
-            .arg(&runner)
-            .arg(&input)
-            .env("BEND_NO_TELEMETRY", "1")
-            .output()
-            .map_err(|e| format!("could not start {}: {e}", Path::new(&bend).display()))?;
-        let millis = start.elapsed().as_millis();
-        let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
-        if !output.status.success() {
-            return Err(format!(
-                "Bend failed ({}) on run {run}\n--- stdout\n{stdout}--- stderr\n{}",
-                output.status,
-                String::from_utf8_lossy(&output.stderr)
-            ));
-        }
-        println!("run {run}: bend exited 0 in {millis} ms");
+        let stdout = run_bend(&bend, &runner, &batches, run)?;
+        println!(
+            "run {run}: {} Bend runs exited 0 in {} ms",
+            batches.len(),
+            start.elapsed().as_millis()
+        );
         match &first {
             None => first = Some(stdout),
             Some(first) if *first != stdout => {
@@ -215,10 +163,16 @@ fn run() -> Result<(), String> {
     let (mut agree, mut disagree, mut missing, mut extra) = (0, 0, 0, 0);
     for label in rust.keys().chain(bend.keys()).collect::<BTreeSet<_>>() {
         match (rust.get(label), bend.get(label)) {
-            (Some(r), Some(b)) if r == b => agree += 1,
+            (Some(r), Some(b)) if *r == b.sorted() => agree += 1,
             (Some(r), Some(b)) => {
                 disagree += 1;
-                println!("DISAGREE {label}: Rust {} Bend {}", bit(*r), bit(*b));
+                let c = &cases[label[1..].parse::<usize>().unwrap()];
+                println!(
+                    "DISAGREE {label}: erase {} from {:?}: Rust {r:?} Bend {:?}",
+                    c.erase,
+                    c.graph,
+                    b.sorted()
+                );
             }
             (Some(_), None) => {
                 missing += 1;
@@ -231,8 +185,7 @@ fn run() -> Result<(), String> {
         }
     }
     println!(
-        "{} cases, {} queries: {agree} agree, {disagree} disagree, {missing} missing, {extra} extra",
-        cases.len(),
+        "{} graphs: {agree} agree, {disagree} disagree, {missing} missing, {extra} extra",
         rust.len()
     );
     if agree == rust.len() && extra == 0 {

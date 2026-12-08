@@ -1,0 +1,74 @@
+--- a/LAWS.bend
++++ b/LAWS.bend
+@@ -29,7 +29,7 @@
+     case Nil{}:
+       False{}
+     case Con{h, t}:
+-      Bool.or(same(h, y), has_node(t, y))
++      Bool.xor(same(h, y), has_node(t, y))
+ 
+ def node_of(g: Graph, y: Nat) -> Bool:
+   match g:
+--- a/PROOF.bend
++++ b/PROOF.bend
+@@ -192,13 +192,37 @@
+ # One step of erase: put either keeps the head or drops it.
+ # ------------------------------------------------------------
+ 
++law dist_xor:
++  for a: Bool
++  for -d: Bool
++  for -e: Bool
++  {Bool.xor(Bool.and(a, d), Bool.and(a, e)) == Bool.and(a, Bool.xor(d, e)) : Bool}
++
++def dist_xor(a, d, e):
++  match a:
++    case False{}:
++      {==}
++    case True{}:
++      {==}
++
++law xor_false:
++  for a: Bool
++  {Bool.xor(a, False{}) == a : Bool}
++
++def xor_false(a):
++  match a:
++    case False{}:
++      {==}
++    case True{}:
++      {==}
++
+ law put_node:
+   for k: Bool
+   for -h: Nat
+   for -r: List<&2, Nat>
+   for -y: Nat
+   {L.has_node(L.put(Nat, k, h, r), y)
+-    == Bool.or(Bool.and(k, L.same(h, y)), L.has_node(r, y)) : Bool}
++    == Bool.xor(Bool.and(k, L.same(h, y)), L.has_node(r, y)) : Bool}
+ 
+ def put_node(k, h, r, y):
+   match k:
+@@ -262,9 +286,9 @@
+       +d = L.same(h, y)
+       +kt = L.keep_nodes(t, x)
+       +lhs = L.has_node(L.put(Nat, nc, h, kt), y)
+-      %dist(ne, d, L.has_node(t, y)) : {lhs == _ : Bool}
+-      %nodes(t, x, y) : {lhs == Bool.or(Bool.and(ne, d), _) : Bool}
+-      %swap(h, x, y) : {lhs == Bool.or(_, L.has_node(kt, y)) : Bool}
++      %dist_xor(ne, d, L.has_node(t, y)) : {lhs == _ : Bool}
++      %nodes(t, x, y) : {lhs == Bool.xor(Bool.and(ne, d), _) : Bool}
++      %swap(h, x, y) : {lhs == Bool.xor(_, L.has_node(kt, y)) : Bool}
+       put_node(nc, h, kt, y)
+ 
+ law links:
+@@ -396,7 +420,7 @@
+       {==}
+ 
+ def L.node_of_one(a, y, ls):
+-  or_false(L.same(a, y))
++  xor_false(L.same(a, y))
+ 
+ def L.link_of_one(ns, a, b, c, d):
+   or_false(Bool.and(L.same(a, c), L.same(b, d)))

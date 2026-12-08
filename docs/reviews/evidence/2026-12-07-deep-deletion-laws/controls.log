@@ -1,0 +1,808 @@
+$ bash docs/reviews/evidence/2026-12-07-deep-deletion-laws/controls.sh <scratch>
+######## Proofs
+== keep_incoming: LAWS.bend mutation
+   --- verification/LAWS.bend	2026-12-08 03:02:53.605729353 -0700
+   +++ <scratch>/keep_incoming/LAWS.bend	2026-12-08 15:49:11.793861129 -0700
+   @@ -82,7 +82,7 @@
+        case Nil{}:
+          Nil{}
+        case Con{Link{+s, +d}, t}:
+   -      put(Link, Bool.and(Bool.not(same(s, x)), Bool.not(same(d, x))), Link{s, d}, keep_links(t, x))
+   +      put(Link, Bool.not(same(s, x)), Link{s, d}, keep_links(t, x))
+    
+    # erase(g, x) removes node x and every link whose src or dst is x.
+    def erase(g: Graph, +x: Nat) -> Graph:
+   SOME PROOFS FAIL
+   Error:
+   - expected : {L.has_link(L.put(L.Link, Bool.not(L.same(s, x)), L.Link{s, d}, L.keep_links(t, x)), a, b) == Bool.and(Bool.not(L.same(a, x)), Bool.and(Bool.not(L.same(b, x)), Bool.or(Bool.and(L.same(s, a), L.same(d, b)), L.has_link(t, a, b)))) : Bool}
+   - observed : {L.has_link(L.put(L.Link, Bool.and(Bool.not(L.same(s, x)), Bool.not(L.same(d, x))), L.Link{s, d}, L.keep_links(t, x)), a, b) == Bool.and(Bool.not(L.same(a, x)), Bool.and(Bool.not(L.same(b, x)), Bool.or(Bool.and(L.same(s, a), L.same(d, b)), L.has_link(t, a, b)))) : Bool}
+   Context:
+   - s   : Nat
+   - d   : Nat
+   - t   : List<&2, L.Link>
+   - x   : Nat
+   - a   : Nat
+   - b   : Nat
+   - nax : Bool
+   - nbx : Bool
+   - ab  : Bool
+   - k   : Bool
+   - kt  : List<&2, L.Link>
+   - lhs : Bool
+   Location: links
+   288 |       +lhs = L.has_link(L.put(L.Link, k, L.Link{s, d}, kt), a, b)
+   289>|       %dist(nbx, ab, L.has_link(t, a, b)) : {lhs == Bool.and(nax, _) : Bool}
+       |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   290 |       %dist(nax, Bool.and(nbx, ab), Bool.and(nbx, L.has_link(t, a, b))) : {lhs == _ : Bool}
+   exit=1
+== refute/keep_incoming.bend against the mutated definitions
+   ALL PROOFS CHECK
+   exit=0
+== refute/keep_incoming.bend against the real definitions
+   SOME PROOFS FAIL
+   Error:
+   - expected : {True{} == False{} : Bool}
+   - observed : {False{} == False{} : Bool}
+   Context:
+   - f : @g:L.Graph -> @x:Nat -> @a:Nat -> @b:Nat -> {L.link_of(L.erase(g, x), a, b) == Bool.and(Bool.not(L.same(a, x)), Bool.and(Bool.not(L.same(b, x)), L.link_of(g, a, b))) : Bool}
+   Location: link_effect_false
+   13 | def link_effect_false(f):
+   14>|   C.clash(Equal.sym(Bool, True{}, False{}, f(L.Graph{[1n, 2n], [L.Link{1n, 2n}]}, 2n, 1n, 2n)))
+      |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   15 | 
+   exit=1
+== keep_outgoing: LAWS.bend mutation
+   --- verification/LAWS.bend	2026-12-08 03:02:53.605729353 -0700
+   +++ <scratch>/keep_outgoing/LAWS.bend	2026-12-08 15:49:12.555854237 -0700
+   @@ -82,7 +82,7 @@
+        case Nil{}:
+          Nil{}
+        case Con{Link{+s, +d}, t}:
+   -      put(Link, Bool.and(Bool.not(same(s, x)), Bool.not(same(d, x))), Link{s, d}, keep_links(t, x))
+   +      put(Link, Bool.not(same(d, x)), Link{s, d}, keep_links(t, x))
+    
+    # erase(g, x) removes node x and every link whose src or dst is x.
+    def erase(g: Graph, +x: Nat) -> Graph:
+   SOME PROOFS FAIL
+   Error:
+   - expected : {L.has_link(L.put(L.Link, Bool.not(L.same(d, x)), L.Link{s, d}, L.keep_links(t, x)), a, b) == Bool.and(Bool.not(L.same(a, x)), Bool.and(Bool.not(L.same(b, x)), Bool.or(Bool.and(L.same(s, a), L.same(d, b)), L.has_link(t, a, b)))) : Bool}
+   - observed : {L.has_link(L.put(L.Link, Bool.and(Bool.not(L.same(s, x)), Bool.not(L.same(d, x))), L.Link{s, d}, L.keep_links(t, x)), a, b) == Bool.and(Bool.not(L.same(a, x)), Bool.and(Bool.not(L.same(b, x)), Bool.or(Bool.and(L.same(s, a), L.same(d, b)), L.has_link(t, a, b)))) : Bool}
+   Context:
+   - s   : Nat
+   - d   : Nat
+   - t   : List<&2, L.Link>
+   - x   : Nat
+   - a   : Nat
+   - b   : Nat
+   - nax : Bool
+   - nbx : Bool
+   - ab  : Bool
+   - k   : Bool
+   - kt  : List<&2, L.Link>
+   - lhs : Bool
+   Location: links
+   288 |       +lhs = L.has_link(L.put(L.Link, k, L.Link{s, d}, kt), a, b)
+   289>|       %dist(nbx, ab, L.has_link(t, a, b)) : {lhs == Bool.and(nax, _) : Bool}
+       |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   290 |       %dist(nax, Bool.and(nbx, ab), Bool.and(nbx, L.has_link(t, a, b))) : {lhs == _ : Bool}
+   exit=1
+== refute/keep_outgoing.bend against the mutated definitions
+   ALL PROOFS CHECK
+   exit=0
+== refute/keep_outgoing.bend against the real definitions
+   SOME PROOFS FAIL
+   Error:
+   - expected : {True{} == False{} : Bool}
+   - observed : {False{} == False{} : Bool}
+   Context:
+   - f : @g:L.Graph -> @x:Nat -> @a:Nat -> @b:Nat -> {L.link_of(L.erase(g, x), a, b) == Bool.and(Bool.not(L.same(a, x)), Bool.and(Bool.not(L.same(b, x)), L.link_of(g, a, b))) : Bool}
+   Location: link_effect_false
+   13 | def link_effect_false(f):
+   14>|   C.clash(Equal.sym(Bool, True{}, False{}, f(L.Graph{[1n, 2n], [L.Link{1n, 2n}]}, 1n, 1n, 2n)))
+      |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   15 | 
+   exit=1
+== drop_unrelated: LAWS.bend mutation
+   --- verification/LAWS.bend	2026-12-08 03:02:53.605729353 -0700
+   +++ <scratch>/drop_unrelated/LAWS.bend	2026-12-08 15:49:13.558845163 -0700
+   @@ -82,7 +82,7 @@
+        case Nil{}:
+          Nil{}
+        case Con{Link{+s, +d}, t}:
+   -      put(Link, Bool.and(Bool.not(same(s, x)), Bool.not(same(d, x))), Link{s, d}, keep_links(t, x))
+   +      put(Link, Bool.and(Bool.and(Bool.not(same(s, x)), Bool.not(same(d, x))), Bool.not(same(s, d))), Link{s, d}, keep_links(t, x))
+    
+    # erase(g, x) removes node x and every link whose src or dst is x.
+    def erase(g: Graph, +x: Nat) -> Graph:
+   SOME PROOFS FAIL
+   Error:
+   - expected : {L.has_link(L.put(L.Link, Bool.and(Bool.and(Bool.not(L.same(s, x)), Bool.not(L.same(d, x))), Bool.not(L.same(s, d))), L.Link{s, d}, L.keep_links(t, x)), a, b) == Bool.and(Bool.not(L.same(a, x)), Bool.and(Bool.not(L.same(b, x)), Bool.or(Bool.and(L.same(s, a), L.same(d, b)), L.has_link(t, a, b)))) : Bool}
+   - observed : {L.has_link(L.put(L.Link, Bool.and(Bool.not(L.same(s, x)), Bool.not(L.same(d, x))), L.Link{s, d}, L.keep_links(t, x)), a, b) == Bool.and(Bool.not(L.same(a, x)), Bool.and(Bool.not(L.same(b, x)), Bool.or(Bool.and(L.same(s, a), L.same(d, b)), L.has_link(t, a, b)))) : Bool}
+   Context:
+   - s   : Nat
+   - d   : Nat
+   - t   : List<&2, L.Link>
+   - x   : Nat
+   - a   : Nat
+   - b   : Nat
+   - nax : Bool
+   - nbx : Bool
+   - ab  : Bool
+   - k   : Bool
+   - kt  : List<&2, L.Link>
+   - lhs : Bool
+   Location: links
+   288 |       +lhs = L.has_link(L.put(L.Link, k, L.Link{s, d}, kt), a, b)
+   289>|       %dist(nbx, ab, L.has_link(t, a, b)) : {lhs == Bool.and(nax, _) : Bool}
+       |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   290 |       %dist(nax, Bool.and(nbx, ab), Bool.and(nbx, L.has_link(t, a, b))) : {lhs == _ : Bool}
+   exit=1
+== refute/drop_unrelated.bend against the mutated definitions
+   ALL PROOFS CHECK
+   exit=0
+== refute/drop_unrelated.bend against the real definitions
+   SOME PROOFS FAIL
+   Error:
+   - expected : {False{} == True{} : Bool}
+   - observed : {True{} == True{} : Bool}
+   Context:
+   - f : @g:L.Graph -> @x:Nat -> @a:Nat -> @b:Nat -> {L.link_of(L.erase(g, x), a, b) == Bool.and(Bool.not(L.same(a, x)), Bool.and(Bool.not(L.same(b, x)), L.link_of(g, a, b))) : Bool}
+   Location: link_effect_false
+   13 | def link_effect_false(f):
+   14>|   C.clash(f(L.Graph{[0n, 1n], [L.Link{0n, 0n}]}, 1n, 0n, 0n))
+      |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   15 | 
+   exit=1
+== keep_node: LAWS.bend mutation
+   --- verification/LAWS.bend	2026-12-08 03:02:53.605729353 -0700
+   +++ <scratch>/keep_node/LAWS.bend	2026-12-08 15:49:14.940832661 -0700
+   @@ -75,7 +75,7 @@
+        case Nil{}:
+          Nil{}
+        case Con{+h, t}:
+   -      put(Nat, Bool.not(same(h, x)), h, keep_nodes(t, x))
+   +      put(Nat, True{}, h, keep_nodes(t, x))
+    
+    def keep_links(ls: List<&2, Link>, +x: Nat) -> List<&2, Link>:
+      match ls:
+   SOME PROOFS FAIL
+   Error:
+   - expected : {Bool.or(L.same(h, y), L.has_node(L.keep_nodes(t, x), y)) == Bool.and(Bool.not(L.same(y, x)), Bool.or(L.same(h, y), L.has_node(t, y))) : Bool}
+   - observed : {L.has_node(L.put(Nat, Bool.not(L.same(h, x)), h, L.keep_nodes(t, x)), y) == Bool.and(Bool.not(L.same(y, x)), Bool.or(L.same(h, y), L.has_node(t, y))) : Bool}
+   Context:
+   - h   : Nat
+   - t   : List<&2, Nat>
+   - x   : Nat
+   - y   : Nat
+   - nc  : Bool
+   - ne  : Bool
+   - d   : Bool
+   - kt  : List<&2, Nat>
+   - lhs : Bool
+   Location: nodes
+   264 |       +lhs = L.has_node(L.put(Nat, nc, h, kt), y)
+   265>|       %dist(ne, d, L.has_node(t, y)) : {lhs == _ : Bool}
+       |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   266 |       %nodes(t, x, y) : {lhs == Bool.or(Bool.and(ne, d), _) : Bool}
+   exit=1
+== refute/keep_node.bend against the mutated definitions
+   ALL PROOFS CHECK
+   exit=0
+== refute/keep_node.bend against the real definitions
+   SOME PROOFS FAIL
+   Error:
+   - expected : {True{} == False{} : Bool}
+   - observed : {False{} == False{} : Bool}
+   Context:
+   - f : @g:L.Graph -> @x:Nat -> @y:Nat -> {L.node_of(L.erase(g, x), y) == Bool.and(Bool.not(L.same(y, x)), L.node_of(g, y)) : Bool}
+   Location: node_effect_false
+   12 | def node_effect_false(f):
+   13>|   C.clash(Equal.sym(Bool, True{}, False{}, f(L.Graph{[1n], []}, 1n, 1n)))
+      |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   14 | 
+   exit=1
+== hole: PROOF.bend mutation
+   --- verification/PROOF.bend	2026-12-08 15:44:03.788417660 -0700
+   +++ <scratch>/hole/PROOF.bend	2026-12-08 15:49:16.051861017 -0700
+   @@ -337,7 +337,7 @@
+    def L.node_effect(g, x, y):
+      match g:
+        case L.Graph{ns, ls}:
+   -      nodes(ns, x, y)
+   +      ?TODO
+    
+    def L.link_effect(g, x, a, b):
+      match g:
+   SOME PROOFS FAIL
+   Error: 1 TODO found.
+   The code is incomplete, and not a valid proof yet.
+   exit=1
+== open_law: PROOF.bend mutation
+   --- verification/PROOF.bend	2026-12-08 15:44:03.788417660 -0700
+   +++ <scratch>/open_law/PROOF.bend	2026-12-08 15:49:16.255689676 -0700
+   @@ -339,11 +339,6 @@
+        case L.Graph{ns, ls}:
+          nodes(ns, x, y)
+    
+   -def L.link_effect(g, x, a, b):
+   -  match g:
+   -    case L.Graph{ns, ls}:
+   -      links(ls, x, a, b)
+   -
+    # What the helpers mean
+    # ---------------------
+    
+   SOME PROOFS FAIL
+   Error: 1 TODO found.
+   The code is incomplete, and not a valid proof yet.
+   exit=1
+== unsafe: PROOF.bend mutation
+   --- verification/PROOF.bend	2026-12-08 15:44:03.788417660 -0700
+   +++ <scratch>/unsafe/PROOF.bend	2026-12-08 15:49:16.460818908 -0700
+   @@ -334,7 +334,7 @@
+          %ok : {Bool.and(_, L.links_within(L.keep_links(ls, x), L.keep_nodes(ns, x))) == _ : Bool}
+          within(ls, ns, x)
+    
+   -def L.node_effect(g, x, y):
+   +@unsafe def L.node_effect(g, x, y):
+      match g:
+        case L.Graph{ns, ls}:
+          nodes(ns, x, y)
+   SOME PROOFS FAIL
+   Error: 1 def relies on unsafe or foreign code:
+   defs that depend on @unsafe: LAWS.node_effect
+   exit=1
+== recorded_hash: LAWS.bend hash
+   LAWS.bend 0532d89cb81c23513d0d2606ee5274cbd1898091dd421e66857e0bb7c327137a matches the recorded hash
+   exit=0
+== weak_wellformed: LAWS.bend mutation
+   --- verification/LAWS.bend	2026-12-08 03:02:53.605729353 -0700
+   +++ <scratch>/weak_wellformed/LAWS.bend	2026-12-08 15:49:16.695816781 -0700
+   @@ -58,9 +58,7 @@
+          Bool.and(Bool.and(has_node(ns, s), has_node(ns, d)), links_within(t, ns))
+    
+    def wellformed(g: Graph) -> Bool:
+   -  match g:
+   -    case Graph{ns, ls}:
+   -      links_within(ls, ns)
+   +  True{}
+    
+    # Deletion: keep h in front of r when keep is True.
+    def put(-A: Data, keep: Bool, h: A, r: List<&2, A>) -> List<&2, A>:
+   SOME PROOFS FAIL
+   Error:
+   - expected : {True{} == Bool.and(L.has_node(ns, a), L.has_node(ns, b)) : Bool}
+   - observed : {Bool.and(Bool.and(L.has_node(ns, a), L.has_node(ns, b)), True{}) == Bool.and(L.has_node(ns, a), L.has_node(ns, b)) : Bool}
+   Context:
+   - ns : List<&2, Nat>
+   - a  : Nat
+   - b  : Nat
+   Location: L.wellformed_one_link
+   428 | def L.wellformed_one_link(ns, a, b):
+   429>|   and_true(Bool.and(L.has_node(ns, a), L.has_node(ns, b)))
+       |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   430 | 
+   exit=1
+== weak_unguarded: weak_wellformed without the meaning laws (expected to check)
+   ALL PROOFS CHECK
+   exit=0
+== weak_unguarded: LAWS.bend hash
+   LAWS.bend abe6ef340dc90cdff46e8ba3a327ddbb7c7112bd575b3115bc227b231aeaa884 differs from the recorded 0532d89cb81c23513d0d2606ee5274cbd1898091dd421e66857e0bb7c327137a
+   exit=1
+== src_only: weak/src_only.patch
+   SOME PROOFS FAIL
+   Error:
+   - expected : {Bool.and(L.has_node(ns, a), True{}) == Bool.and(L.has_node(ns, a), L.has_node(ns, b)) : Bool}
+   - observed : {Bool.and(Bool.and(L.has_node(ns, a), L.has_node(ns, b)), True{}) == Bool.and(L.has_node(ns, a), L.has_node(ns, b)) : Bool}
+   Context:
+   - ns : List<&2, Nat>
+   - a  : Nat
+   - b  : Nat
+   Location: L.wellformed_one_link
+   429 | def L.wellformed_one_link(ns, a, b):
+   430>|   and_true(Bool.and(L.has_node(ns, a), L.has_node(ns, b)))
+       |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   431 | 
+   exit=1
+== src_only-open: proof of L.wellformed_one_link removed
+   SOME PROOFS FAIL
+   Error: 1 TODO found.
+   The code is incomplete, and not a valid proof yet.
+   exit=1
+== refute/src_only.bend against the mutated definitions
+   ALL PROOFS CHECK
+   exit=0
+== refute/src_only.bend against the real definitions
+   SOME PROOFS FAIL
+   Error:
+   - expected : {True{} == False{} : Bool}
+   - observed : {False{} == False{} : Bool}
+   Context:
+   - f : @ns:List<&2, Nat> -> @a:Nat -> @b:Nat -> {Bool.and(Bool.and(L.has_node(ns, a), L.has_node(ns, b)), True{}) == Bool.and(L.has_node(ns, a), L.has_node(ns, b)) : Bool}
+   Location: wellformed_one_link_false
+   13 | def wellformed_one_link_false(f):
+   14>|   C.clash(Equal.sym(Bool, True{}, False{}, f([0n], 0n, 1n)))
+      |                                            ^^^^^^^^^^^^^^^
+   15 | 
+   exit=1
+== undirected: weak/undirected.patch
+   SOME PROOFS FAIL
+   Error:
+   - expected : {Bool.or(Bool.or(Bool.and(L.same(a, c), L.same(b, d)), Bool.and(L.same(a, d), L.same(b, c))), False{}) == Bool.and(L.same(a, c), L.same(b, d)) : Bool}
+   - observed : {Bool.or(Bool.and(L.same(a, c), L.same(b, d)), False{}) == Bool.and(L.same(a, c), L.same(b, d)) : Bool}
+   Context:
+   - ns : List<&2, Nat>
+   - a  : Nat
+   - b  : Nat
+   - c  : Nat
+   - d  : Nat
+   Location: L.link_of_one
+   442 | def L.link_of_one(ns, a, b, c, d):
+   443>|   or_false(Bool.and(L.same(a, c), L.same(b, d)))
+       |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   444 | 
+   exit=1
+== undirected-open: proof of L.link_of_one removed
+   SOME PROOFS FAIL
+   Error: 1 TODO found.
+   The code is incomplete, and not a valid proof yet.
+   exit=1
+== refute/undirected.bend against the mutated definitions
+   ALL PROOFS CHECK
+   exit=0
+== refute/undirected.bend against the real definitions
+   SOME PROOFS FAIL
+   Error:
+   - expected : {True{} == False{} : Bool}
+   - observed : {False{} == False{} : Bool}
+   Context:
+   - f : @ns:List<&2, Nat> -> @a:Nat -> @b:Nat -> @c:Nat -> @d:Nat -> {Bool.or(Bool.and(L.same(a, c), L.same(b, d)), False{}) == Bool.and(L.same(a, c), L.same(b, d)) : Bool}
+   Location: link_of_one_false
+   12 | def link_of_one_false(f):
+   13>|   C.clash(Equal.sym(Bool, True{}, False{}, f([], 0n, 1n, 1n, 0n)))
+      |                                            ^^^^^^^^^^^^^^^^^^^^^
+   14 | 
+   exit=1
+== same_zero: weak/same_zero.patch
+   SOME PROOFS FAIL
+   Error:
+   - expected : False{}
+   - observed : True{}
+   Location: L.same_refl
+   127 |     case 0n:
+   128>|       {==}
+       |       ^^^^
+   129 |     case 1n+p:
+   Note: the left side of the equality is the expected, the right side is the observed.
+   exit=1
+== same_zero-open: proof of L.same_refl removed
+   SOME PROOFS FAIL
+   Error: 1 TODO found.
+   The code is incomplete, and not a valid proof yet.
+   exit=1
+== refute/same_zero.bend against the mutated definitions
+   ALL PROOFS CHECK
+   exit=0
+== refute/same_zero.bend against the real definitions
+   SOME PROOFS FAIL
+   Error:
+   - expected : {False{} == True{} : Bool}
+   - observed : {True{} == True{} : Bool}
+   Context:
+   - f : @a:Nat -> {L.same(a, a) == True{} : Bool}
+   Location: same_refl_false
+   11 | def same_refl_false(f):
+   12>|   C.clash(f(0n))
+      |           ^^^^^
+   13 | 
+   exit=1
+== xor_node: weak/xor_node.patch
+   SOME PROOFS FAIL
+   Error:
+   - expected : {Bool.xor(L.same(h, y), L.has_node(List.append(&2, Nat, t, ms), y)) == Bool.or(Bool.xor(L.same(h, y), L.has_node(t, y)), L.has_node(ms, y)) : Bool}
+   - observed : {Bool.or(L.same(h, y), L.has_node(List.append(&2, Nat, t, ms), y)) == Bool.or(Bool.or(L.same(h, y), L.has_node(t, y)), L.has_node(ms, y)) : Bool}
+   Context:
+   - h   : Nat
+   - t   : List<&2, Nat>
+   - ms  : List<&2, Nat>
+   - ls  : List<&2, L.Link>
+   - y   : Nat
+   - lhs : Bool
+   Location: L.node_of_append
+   433 |       +lhs = Bool.or(L.same(h, y), L.has_node(List.append(&2, Nat, t, ms), y))
+   434>|       %or_assoc(L.same(h, y), L.has_node(t, y), L.has_node(ms, y)) : {lhs == _ : Bool}
+       |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   435 |       %L.node_of_append(t, ms, ls, y) : {lhs == Bool.or(L.same(h, y), _) : Bool}
+   exit=1
+== xor_node-open: proof of L.node_of_append removed
+   SOME PROOFS FAIL
+   Error: 1 TODO found.
+   The code is incomplete, and not a valid proof yet.
+   exit=1
+== refute/xor_node.bend against the mutated definitions
+   ALL PROOFS CHECK
+   exit=0
+== refute/xor_node.bend against the real definitions
+   SOME PROOFS FAIL
+   Error:
+   - expected : {False{} == True{} : Bool}
+   - observed : {True{} == True{} : Bool}
+   Context:
+   - f : @ns:List<&2, Nat> -> @ms:List<&2, Nat> -> @ls:List<&2, L.Link> -> @y:Nat -> {L.has_node(List.append(&2, Nat, ns, ms), y) == Bool.or(L.has_node(ns, y), L.has_node(ms, y)) : Bool}
+   Location: node_of_append_false
+   13 | def node_of_append_false(f):
+   14>|   C.clash(f([1n], [1n], [], 1n))
+      |           ^^^^^^^^^^^^^^^^^^^^^
+   15 | 
+   exit=1
+== xor_link: weak/xor_link.patch
+   SOME PROOFS FAIL
+   Error:
+   - expected : {Bool.xor(Bool.and(L.same(s, a), L.same(d, b)), L.has_link(List.append(&2, L.Link, t, ks), a, b)) == Bool.or(Bool.xor(Bool.and(L.same(s, a), L.same(d, b)), L.has_link(t, a, b)), L.has_link(ks, a, b)) : Bool}
+   - observed : {Bool.or(Bool.and(L.same(s, a), L.same(d, b)), L.has_link(List.append(&2, L.Link, t, ks), a, b)) == Bool.or(Bool.or(Bool.and(L.same(s, a), L.same(d, b)), L.has_link(t, a, b)), L.has_link(ks, a, b)) : Bool}
+   Context:
+   - ns  : List<&2, Nat>
+   - s   : Nat
+   - d   : Nat
+   - t   : List<&2, L.Link>
+   - ks  : List<&2, L.Link>
+   - a   : Nat
+   - b   : Nat
+   - l   : Bool
+   - lhs : Bool
+   Location: L.link_of_append
+   444 |       +lhs = Bool.or(l, L.has_link(List.append(&2, L.Link, t, ks), a, b))
+   445>|       %or_assoc(l, L.has_link(t, a, b), L.has_link(ks, a, b)) : {lhs == _ : Bool}
+       |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   446 |       %L.link_of_append(ns, t, ks, a, b) : {lhs == Bool.or(l, _) : Bool}
+   exit=1
+== xor_link-open: proof of L.link_of_append removed
+   SOME PROOFS FAIL
+   Error: 1 TODO found.
+   The code is incomplete, and not a valid proof yet.
+   exit=1
+== refute/xor_link.bend against the mutated definitions
+   ALL PROOFS CHECK
+   exit=0
+== refute/xor_link.bend against the real definitions
+   SOME PROOFS FAIL
+   Error:
+   - expected : {False{} == True{} : Bool}
+   - observed : {True{} == True{} : Bool}
+   Context:
+   - f : @ns:List<&2, Nat> -> @ls:List<&2, L.Link> -> @ks:List<&2, L.Link> -> @a:Nat -> @b:Nat -> {L.has_link(List.append(&2, L.Link, ls, ks), a, b) == Bool.or(L.has_link(ls, a, b), L.has_link(ks, a, b)) : Bool}
+   Location: link_of_append_false
+   13 | def link_of_append_false(f):
+   14>|   C.clash(f([], [L.Link{0n, 1n}], [L.Link{0n, 1n}], 0n, 1n))
+      |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   15 | 
+   exit=1
+== skip_self: weak/skip_self.patch
+   SOME PROOFS FAIL
+   Error:
+   - expected : {Bool.and(Bool.or(L.same(a, b), Bool.and(L.has_node(ns, a), L.has_node(ns, b))), True{}) == Bool.and(L.has_node(ns, a), L.has_node(ns, b)) : Bool}
+   - observed : {Bool.and(Bool.and(L.has_node(ns, a), L.has_node(ns, b)), True{}) == Bool.and(L.has_node(ns, a), L.has_node(ns, b)) : Bool}
+   Context:
+   - ns : List<&2, Nat>
+   - a  : Nat
+   - b  : Nat
+   Location: L.wellformed_one_link
+   464 | def L.wellformed_one_link(ns, a, b):
+   465>|   and_true(Bool.and(L.has_node(ns, a), L.has_node(ns, b)))
+       |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   466 | 
+   exit=1
+== skip_self-open: proof of L.wellformed_one_link removed
+   SOME PROOFS FAIL
+   Error: 1 TODO found.
+   The code is incomplete, and not a valid proof yet.
+   exit=1
+== refute/skip_self.bend against the mutated definitions
+   ALL PROOFS CHECK
+   exit=0
+== refute/skip_self.bend against the real definitions
+   SOME PROOFS FAIL
+   Error:
+   - expected : {True{} == False{} : Bool}
+   - observed : {False{} == False{} : Bool}
+   Context:
+   - f : @ns:List<&2, Nat> -> @a:Nat -> @b:Nat -> {Bool.and(Bool.and(L.has_node(ns, a), L.has_node(ns, b)), True{}) == Bool.and(L.has_node(ns, a), L.has_node(ns, b)) : Bool}
+   Location: wellformed_one_link_false
+   13 | def wellformed_one_link_false(f):
+   14>|   C.clash(Equal.sym(Bool, True{}, False{}, f([], 0n, 0n)))
+      |                                            ^^^^^^^^^^^^^
+   15 | 
+   exit=1
+== at_most_one: weak/at_most_one.patch
+   SOME PROOFS FAIL
+   Error:
+   - expected : {Bool.and(Bool.and(Bool.and(L.has_node(ns, s), L.has_node(ns, d)), L.links_within(List.append(&2, L.Link, t, ks), ns)), L.at_most_one(L.Link{s, d} <> List.append(&2, L.Link, t, ks))) == Bool.and(Bool.and(Bool.and(Bool.and(L.has_node(ns, s), L.has_node(ns, d)), L.links_within(t, ns)), L.at_most_one(L.Link{s, d} <> t)), Bool.and(L.links_within(ks, ns), L.at_most_one(ks))) : Bool}
+   - observed : {Bool.and(Bool.and(L.has_node(ns, s), L.has_node(ns, d)), L.links_within(List.append(&2, L.Link, t, ks), ns)) == Bool.and(Bool.and(Bool.and(L.has_node(ns, s), L.has_node(ns, d)), L.links_within(t, ns)), L.links_within(ks, ns)) : Bool}
+   Context:
+   - ns  : List<&2, Nat>
+   - s   : Nat
+   - d   : Nat
+   - t   : List<&2, L.Link>
+   - ks  : List<&2, L.Link>
+   - l   : Bool
+   - lhs : Bool
+   Location: L.wellformed_append
+   497 |       +lhs = Bool.and(l, L.links_within(List.append(&2, L.Link, t, ks), ns))
+   498>|       %and_assoc(l, L.links_within(t, ns), L.links_within(ks, ns)) : {lhs == _ : Bool}
+       |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   499 |       %L.wellformed_append(ns, t, ks) : {lhs == Bool.and(l, _) : Bool}
+   exit=1
+== at_most_one-open: proof of L.wellformed_append removed
+   SOME PROOFS FAIL
+   Error: 1 TODO found.
+   The code is incomplete, and not a valid proof yet.
+   exit=1
+== refute/at_most_one.bend against the mutated definitions
+   ALL PROOFS CHECK
+   exit=0
+== refute/at_most_one.bend against the real definitions
+   SOME PROOFS FAIL
+   Error:
+   - expected : {False{} == True{} : Bool}
+   - observed : {True{} == True{} : Bool}
+   Context:
+   - f : @ns:List<&2, Nat> -> @ls:List<&2, L.Link> -> @ks:List<&2, L.Link> -> {L.links_within(List.append(&2, L.Link, ls, ks), ns) == Bool.and(L.links_within(ls, ns), L.links_within(ks, ns)) : Bool}
+   Location: wellformed_append_false
+   14 | def wellformed_append_false(f):
+   15>|   C.clash(f([1n, 2n], [L.Link{1n, 2n}], [L.Link{2n, 1n}]))
+      |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   16 | 
+   exit=1
+== skip_third: weak/skip_third.patch
+   SOME PROOFS FAIL
+   Error:
+   - expected : L.has_node(h <> r, y)
+   - observed : Bool.or(L.same(h, y), L.has_node(r, y))
+   Context:
+   - h : Nat
+   - r : List<&2, Nat>
+   - y : Nat
+   Location: put_node
+   207 |     case True{}:
+   208>|       {==}
+       |       ^^^^
+   209 | 
+   Note: the left side of the equality is the expected, the right side is the observed.
+   exit=1
+== refute/skip_third.bend against the mutated definitions
+   ALL PROOFS CHECK
+   exit=0
+== refute/skip_third.bend against the real definitions
+   SOME PROOFS FAIL
+   Error:
+   - expected : {False{} == True{} : Bool}
+   - observed : {True{} == True{} : Bool}
+   Context:
+   - f : @ns:List<&2, Nat> -> @ms:List<&2, Nat> -> @ls:List<&2, L.Link> -> @y:Nat -> {L.has_node(List.append(&2, Nat, ns, ms), y) == Bool.or(L.has_node(ns, y), L.has_node(ms, y)) : Bool}
+   Location: node_of_append_false
+   13 | def node_of_append_false(f):
+   14>|   C.clash(f([0n, 0n], [1n], [], 1n))
+      |           ^^^^^^^^^^^^^^^^^^^^^^^^^
+   15 | 
+   exit=1
+== dst_only: weak/dst_only.patch
+   SOME PROOFS FAIL
+   Error:
+   - expected : Bool.and(L.has_node(ns, d), L.links_within(r, ns))
+   - observed : Bool.and(Bool.and(L.has_node(ns, s), L.has_node(ns, d)), L.links_within(r, ns))
+   Context:
+   - s  : Nat
+   - d  : Nat
+   - r  : List<&2, L.Link>
+   - ns : List<&2, Nat>
+   Location: put_within
+   241 |     case True{}:
+   242>|       {==}
+       |       ^^^^
+   243 | 
+   Note: the left side of the equality is the expected, the right side is the observed.
+   exit=1
+== refute/dst_only.bend against the mutated definitions
+   ALL PROOFS CHECK
+   exit=0
+== refute/dst_only.bend against the real definitions
+   SOME PROOFS FAIL
+   Error:
+   - expected : {True{} == False{} : Bool}
+   - observed : {False{} == False{} : Bool}
+   Context:
+   - f : @ns:List<&2, Nat> -> @a:Nat -> @b:Nat -> {Bool.and(Bool.and(L.has_node(ns, a), L.has_node(ns, b)), True{}) == Bool.and(L.has_node(ns, a), L.has_node(ns, b)) : Bool}
+   Location: wellformed_one_link_false
+   13 | def wellformed_one_link_false(f):
+   14>|   C.clash(Equal.sym(Bool, True{}, False{}, f([1n], 0n, 1n)))
+      |                                            ^^^^^^^^^^^^^^^
+   15 | 
+   exit=1
+== first_directed: weak/first_directed.patch
+   SOME PROOFS FAIL
+   Error:
+   - expected : Bool.or(Bool.and(L.same(s, a), L.same(d, b)), L.has_link_any(r, a, b))
+   - observed : Bool.or(Bool.and(L.same(s, a), L.same(d, b)), L.has_link(r, a, b))
+   Context:
+   - s : Nat
+   - d : Nat
+   - r : List<&2, L.Link>
+   - a : Nat
+   - b : Nat
+   Location: put_link
+   224 |     case True{}:
+   225>|       {==}
+       |       ^^^^
+   226 | 
+   Note: the left side of the equality is the expected, the right side is the observed.
+   exit=1
+== refute/first_directed.bend against the mutated definitions
+   ALL PROOFS CHECK
+   exit=0
+== refute/first_directed.bend against the real definitions
+   SOME PROOFS FAIL
+   Error:
+   - expected : {True{} == False{} : Bool}
+   - observed : {False{} == False{} : Bool}
+   Context:
+   - f : @ns:List<&2, Nat> -> @ls:List<&2, L.Link> -> @ks:List<&2, L.Link> -> @a:Nat -> @b:Nat -> {L.has_link(List.append(&2, L.Link, ls, ks), a, b) == Bool.or(L.has_link(ls, a, b), L.has_link(ks, a, b)) : Bool}
+   Location: link_of_append_false
+   13 | def link_of_append_false(f):
+   14>|   C.clash(Equal.sym(Bool, True{}, False{}, f([], [L.Link{2n, 2n}], [L.Link{1n, 0n}], 0n, 1n)))
+      |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   15 | 
+   exit=1
+######## Comparison
+== compare_keep_incoming
+   seed 26: 300 graphs; 92 erase an absent ID, 183 hold a self-link, 150 repeat a link; 467 links removed in all; largest node ID 4974
+   run 1: 3 Bend runs exited 0 in 963 ms
+   DISAGREE g10: erase 23 from Graph { nodes: [19, 43, 37, 23], links: [(37, 23)] }: Rust Graph { nodes: [19, 37, 43], links: [] } Bend Graph { nodes: [19, 37, 43], links: [(37, 23)] }
+   DISAGREE g109: erase 47 from Graph { nodes: [47, 15], links: [(47, 47), (47, 47), (15, 47), (15, 47), (15, 15), (47, 47)] }: Rust Graph { nodes: [15], links: [(15, 15)] } Bend Graph { nodes: [15], links: [(15, 15), (15, 47), (15, 47)] }
+   DISAGREE g11: erase 1066 from Graph { nodes: [1066, 617], links: [(617, 1066), (1066, 617), (1066, 1066), (1066, 617)] }: Rust Graph { nodes: [617], links: [] } Bend Graph { nodes: [617], links: [(617, 1066)] }
+   300 graphs: 232 agree, 68 disagree, 0 missing, 0 extra
+   bend_parity: parity failed
+   exit=1
+== compare_keep_outgoing
+   seed 26: 300 graphs; 92 erase an absent ID, 183 hold a self-link, 150 repeat a link; 467 links removed in all; largest node ID 4974
+   run 1: 3 Bend runs exited 0 in 1367 ms
+   DISAGREE g100: erase 2898 from Graph { nodes: [2031, 2898, 3990], links: [(2898, 3990), (2031, 3990), (2898, 2898), (3990, 2031)] }: Rust Graph { nodes: [2031, 3990], links: [(2031, 3990), (3990, 2031)] } Bend Graph { nodes: [2031, 3990], links: [(2031, 3990), (2898, 3990), (3990, 2031)] }
+   DISAGREE g105: erase 3038 from Graph { nodes: [3038, 3618, 4451, 2645, 2323, 1647], links: [(1647, 1647), (3618, 3618), (4451, 2645), (3618, 3618), (3038, 1647), (1647, 1647), (1647, 2323), (2323, 2323)] }: Rust Graph { nodes: [1647, 2323, 2645, 3618, 4451], links: [(1647, 1647), (1647, 1647), (1647, 2323), (2323, 2323), (3618, 3618), (3618, 3618), (4451, 2645)] } Bend Graph { nodes: [1647, 2323, 2645, 3618, 4451], links: [(1647, 1647), (1647, 1647), (1647, 2323), (2323, 2323), (3038, 1647), (3618, 3618), (3618, 3618), (4451, 2645)] }
+   DISAGREE g11: erase 1066 from Graph { nodes: [1066, 617], links: [(617, 1066), (1066, 617), (1066, 1066), (1066, 617)] }: Rust Graph { nodes: [617], links: [] } Bend Graph { nodes: [617], links: [(1066, 617), (1066, 617)] }
+   300 graphs: 223 agree, 77 disagree, 0 missing, 0 extra
+   bend_parity: parity failed
+   exit=1
+== compare_drop_unrelated
+   seed 26: 300 graphs; 92 erase an absent ID, 183 hold a self-link, 150 repeat a link; 467 links removed in all; largest node ID 4974
+   run 1: 3 Bend runs exited 0 in 952 ms
+   DISAGREE g0: erase 36 from Graph { nodes: [56], links: [(56, 56), (56, 56), (56, 56)] }: Rust Graph { nodes: [56], links: [(56, 56), (56, 56), (56, 56)] } Bend Graph { nodes: [56], links: [] }
+   DISAGREE g104: erase 3 from Graph { nodes: [3, 2, 1], links: [(1, 1), (1, 2)] }: Rust Graph { nodes: [1, 2], links: [(1, 1), (1, 2)] } Bend Graph { nodes: [1, 2], links: [(1, 2)] }
+   DISAGREE g105: erase 3038 from Graph { nodes: [3038, 3618, 4451, 2645, 2323, 1647], links: [(1647, 1647), (3618, 3618), (4451, 2645), (3618, 3618), (3038, 1647), (1647, 1647), (1647, 2323), (2323, 2323)] }: Rust Graph { nodes: [1647, 2323, 2645, 3618, 4451], links: [(1647, 1647), (1647, 1647), (1647, 2323), (2323, 2323), (3618, 3618), (3618, 3618), (4451, 2645)] } Bend Graph { nodes: [1647, 2323, 2645, 3618, 4451], links: [(1647, 2323), (4451, 2645)] }
+   300 graphs: 166 agree, 134 disagree, 0 missing, 0 extra
+   bend_parity: parity failed
+   exit=1
+== compare_keep_node
+   seed 26: 300 graphs; 92 erase an absent ID, 183 hold a self-link, 150 repeat a link; 467 links removed in all; largest node ID 4974
+   run 1: 3 Bend runs exited 0 in 774 ms
+   DISAGREE g1: erase 3 from Graph { nodes: [3], links: [(3, 3), (3, 3), (3, 3), (3, 3), (3, 3), (3, 3)] }: Rust Graph { nodes: [], links: [] } Bend Graph { nodes: [3], links: [] }
+   DISAGREE g10: erase 23 from Graph { nodes: [19, 43, 37, 23], links: [(37, 23)] }: Rust Graph { nodes: [19, 37, 43], links: [] } Bend Graph { nodes: [19, 23, 37, 43], links: [] }
+   DISAGREE g100: erase 2898 from Graph { nodes: [2031, 2898, 3990], links: [(2898, 3990), (2031, 3990), (2898, 2898), (3990, 2031)] }: Rust Graph { nodes: [2031, 3990], links: [(2031, 3990), (3990, 2031)] } Bend Graph { nodes: [2031, 2898, 3990], links: [(2031, 3990), (3990, 2031)] }
+   300 graphs: 92 agree, 208 disagree, 0 missing, 0 extra
+   bend_parity: parity failed
+   exit=1
+== law_breaks
+   seed 26: 300 graphs; 92 erase an absent ID, 183 hold a self-link, 150 repeat a link; 467 links removed in all; largest node ID 4974
+   bend_parity: Bend failed (exit status: 1) on run 1, <repo>/target/bend-parity/batch-000.txt
+   --- stdout
+   --- stderr
+   SOME PROOFS FAIL
+   Error:
+   - expected : {Bool.or(L.same(h, y), L.has_node(L.keep_nodes(t, x), y)) == Bool.and(Bool.not(L.same(y, x)), Bool.or(L.same(h, y), L.has_node(t, y))) : Bool}
+   - observed : {L.has_node(L.put(Nat, Bool.not(L.same(h, x)), h, L.keep_nodes(t, x)), y) == Bool.and(Bool.not(L.same(y, x)), Bool.or(L.same(h, y), L.has_node(t, y))) : Bool}
+   Context:
+   - h   : Nat
+   - t   : List<&2, Nat>
+   - x   : Nat
+   - y   : Nat
+   - nc  : Bool
+   - ne  : Bool
+   - d   : Bool
+   - kt  : List<&2, Nat>
+   - lhs : Bool
+   Location: nodes
+   264 |       +lhs = L.has_node(L.put(Nat, nc, h, kt), y)
+   265>|       %dist(ne, d, L.has_node(t, y)) : {lhs == _ : Bool}
+       |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   266 |       %nodes(t, x, y) : {lhs == Bool.or(Bool.and(ne, d), _) : Bool}
+   
+   exit=1
+== missing_bend
+   seed 26: 300 graphs; 92 erase an absent ID, 183 hold a self-link, 150 repeat a link; 467 links removed in all; largest node ID 4974
+   bend_parity: could not start <scratch>/no-such-bend: No such file or directory (os error 2)
+   exit=1
+== nonzero_exit
+   seed 26: 300 graphs; 92 erase an absent ID, 183 hold a self-link, 150 repeat a link; 467 links removed in all; largest node ID 4974
+   bend_parity: Bend failed (exit status: 3) on run 1, <repo>/target/bend-parity/batch-000.txt
+   --- stdout
+   --- stderr
+   boom
+   
+   exit=1
+== malformed_query
+   seed 26: 300 graphs; 92 erase an absent ID, 183 hold a self-link, 150 repeat a link; 467 links removed in all; largest node ID 4974
+   bend_parity: Bend failed (exit status: 2) on run 1, <repo>/target/bend-parity/batch-000.txt
+   --- stdout
+   --- stderr
+   malformed query: g0 X 56 56:56,56:56,56:56
+   
+   exit=1
+== malformed_output
+   seed 26: 300 graphs; 92 erase an absent ID, 183 hold a self-link, 150 repeat a link; 467 links removed in all; largest node ID 4974
+   run 1: 3 Bend runs exited 0 in 4 ms
+   bend_parity: malformed Bend output line: "garbage"
+   exit=1
+== extra_answer
+   seed 26: 300 graphs; 92 erase an absent ID, 183 hold a self-link, 150 repeat a link; 467 links removed in all; largest node ID 4974
+   run 1: 3 Bend runs exited 0 in 717 ms
+   EXTRA unasked-batch-000.txt
+   EXTRA unasked-batch-001.txt
+   EXTRA unasked-batch-002.txt
+   300 graphs: 300 agree, 0 disagree, 0 missing, 3 extra
+   bend_parity: parity failed
+   exit=1
+== missing_answers
+   seed 26: 300 graphs; 92 erase an absent ID, 183 hold a self-link, 150 repeat a link; 467 links removed in all; largest node ID 4974
+   run 1: 3 Bend runs exited 0 in 738 ms
+   MISSING g190
+   MISSING g191
+   MISSING g192
+   300 graphs: 270 agree, 0 disagree, 30 missing, 0 extra
+   bend_parity: parity failed
+   exit=1
+== duplicate_answer
+   seed 26: 300 graphs; 92 erase an absent ID, 183 hold a self-link, 150 repeat a link; 467 links removed in all; largest node ID 4974
+   run 1: 3 Bend runs exited 0 in 723 ms
+   bend_parity: Bend answered g0 twice
+   exit=1
+== unstable_output
+   seed 26: 300 graphs; 92 erase an absent ID, 183 hold a self-link, 150 repeat a link; 467 links removed in all; largest node ID 4974
+   run 1: 3 Bend runs exited 0 in 776 ms
+   run 2: 3 Bend runs exited 0 in 786 ms
+   bend_parity: run 2 output differs from run 1
+   exit=1
+== kernel_drops_self_links: src/dungeon.rs mutation
+   --- src/dungeon.rs	2026-12-06 23:34:15.387373686 -0700
+   +++ <scratch>/crate/src/dungeon.rs	2026-12-08 15:49:41.828589145 -0700
+   @@ -262,7 +262,7 @@
+                    self.vacate(cell);
+                    self.layout.remove_floor_anchors(id);
+                    self.transitions.retain(|key, t| {
+   -                    let keep = t.from != id && t.to != id;
+   +                    let keep = t.from != id && t.to != id && t.from != t.to;
+                        if !keep {
+                            self.stair_runs.remove(key);
+                        }
+== kernel_drops_self_links
+   seed 26: 300 graphs; 92 erase an absent ID, 183 hold a self-link, 150 repeat a link; 696 links removed in all; largest node ID 4974
+   run 1: 3 Bend runs exited 0 in 792 ms
+   DISAGREE g104: erase 3 from Graph { nodes: [3, 2, 1], links: [(1, 1), (1, 2)] }: Rust Graph { nodes: [1, 2], links: [(1, 2)] } Bend Graph { nodes: [1, 2], links: [(1, 1), (1, 2)] }
+   DISAGREE g105: erase 3038 from Graph { nodes: [3038, 3618, 4451, 2645, 2323, 1647], links: [(1647, 1647), (3618, 3618), (4451, 2645), (3618, 3618), (3038, 1647), (1647, 1647), (1647, 2323), (2323, 2323)] }: Rust Graph { nodes: [1647, 2323, 2645, 3618, 4451], links: [(1647, 2323), (4451, 2645)] } Bend Graph { nodes: [1647, 2323, 2645, 3618, 4451], links: [(1647, 1647), (1647, 1647), (1647, 2323), (2323, 2323), (3618, 3618), (3618, 3618), (4451, 2645)] }
+   DISAGREE g107: erase 1 from Graph { nodes: [1, 0], links: [(0, 0)] }: Rust Graph { nodes: [0], links: [] } Bend Graph { nodes: [0], links: [(0, 0)] }
+   300 graphs: 196 agree, 104 disagree, 0 missing, 0 extra
+   bend_parity: parity failed
+   exit=1
+== kernel_keeps_incoming: src/dungeon.rs mutation
+   --- src/dungeon.rs	2026-12-06 23:34:15.387373686 -0700
+   +++ <scratch>/crate/src/dungeon.rs	2026-12-08 15:49:49.132522910 -0700
+   @@ -262,7 +262,7 @@
+                    self.vacate(cell);
+                    self.layout.remove_floor_anchors(id);
+                    self.transitions.retain(|key, t| {
+   -                    let keep = t.from != id && t.to != id;
+   +                    let keep = t.from != id;
+                        if !keep {
+                            self.stair_runs.remove(key);
+                        }
+== kernel_keeps_incoming
+   bend_parity: Case { graph: Graph { nodes: [1944, 545], links: [(545, 545), (545, 545), (1944, 545), (545, 1944), (1944, 1944), (1944, 1944), (545, 1944), (545, 1944)] }, erase: 545 } after erasing: dangling transition Transition { id: TransitionId(3), from: NodeId(1944), to: NodeId(545), kind: Portal }
+   exit=1
+exit=0

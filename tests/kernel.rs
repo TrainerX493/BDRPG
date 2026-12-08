@@ -1,5 +1,7 @@
 #[path = "../fixtures/cardinal.rs"]
 mod cardinal;
+#[path = "../fixtures/deletion_graphs.rs"]
+mod deletion_graphs;
 #[path = "../fixtures/door_and_shortcut.rs"]
 mod door_and_shortcut;
 
@@ -384,42 +386,23 @@ fn authored_records_round_trip_without_generated_or_runtime_state() {
 }
 
 #[test]
-fn deletion_matches_membership_model_for_three_ids_and_both_link_states() {
-    let nodes = [NodeId(7), NodeId(11), NodeId(42)];
-    let base = Dungeon::default()
-        .edited(&[
-            Edit::Paint(nodes[0], Cell::new(0, 0, 0)),
-            Edit::Paint(nodes[1], Cell::new(3, 0, 0)),
-            Edit::Paint(nodes[2], Cell::new(6, 0, 0)),
-        ])
-        .unwrap();
-    for gone in nodes {
-        for from in nodes {
-            for to in nodes {
-                for present in [false, true] {
-                    let t = Transition {
-                        id: TransitionId(17),
-                        from,
-                        to,
-                        kind: TransitionKind::Portal,
-                    };
-                    let map = if present {
-                        base.edited(&[Edit::AddTransition(t)]).unwrap()
-                    } else {
-                        base.clone()
-                    };
-                    let compiled = map.edited(&[Edit::Erase(gone)]).unwrap().compile();
-                    for node in nodes {
-                        assert_eq!(compiled.floors().contains_key(&node), node != gone);
-                    }
-                    assert_eq!(
-                        compiled.links().contains_key(&LinkId::Transition(t.id)),
-                        present && from != gone && to != gone,
-                    );
-                }
-            }
-        }
+fn erase_removes_exactly_the_node_and_its_links_on_random_graphs() {
+    let cases = deletion_graphs::cases(deletion_graphs::SEED, 1000);
+    for c in &cases {
+        let x = c.erase;
+        let expected = deletion_graphs::Graph {
+            nodes: c.graph.nodes.iter().copied().filter(|&n| n != x).collect(),
+            links: c
+                .graph
+                .links
+                .iter()
+                .copied()
+                .filter(|&(s, d)| s != x && d != x)
+                .collect(),
+        };
+        assert_eq!(c.erase_in_kernel(), Ok(expected.sorted()), "{c:?}");
     }
+    assert!(deletion_graphs::coverage(&cases).iter().all(|&n| n > 50));
 }
 
 #[test]
