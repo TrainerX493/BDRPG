@@ -4,14 +4,17 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
+# shellcheck disable=SC2046
+unset $(git rev-parse --local-env-vars)
 real_git=$(command -v git) || exit 1
 tmp=$(mktemp -d) || exit 1
-trap 'rm -rf "$tmp"' EXIT
+trap 'chmod -R u+rwx "$tmp"; rm -rf "$tmp"' EXIT
 unset XDG_CONFIG_HOME
 export HOME=$tmp/home CLAUDE_CODE_TMPDIR=$tmp GIT_CONFIG_GLOBAL=$tmp/gitconfig GIT_CONFIG_NOSYSTEM=1 \
     GIT_AUTHOR_NAME=fixture GIT_AUTHOR_EMAIL=fixture@example.invalid \
     GIT_COMMITTER_NAME=fixture GIT_COMMITTER_EMAIL=fixture@example.invalid
-[[ $HOME == "$tmp"/* && $GIT_CONFIG_GLOBAL == "$tmp"/* ]] || exit 1
+[[ $HOME == "$tmp"/* && $GIT_CONFIG_GLOBAL == "$tmp"/* ]] ||
+    { echo "clean-scratch test: HOME or GIT_CONFIG_GLOBAL is outside $tmp; stopping" >&2; exit 1; }
 touch "$GIT_CONFIG_GLOBAL"
 
 # Log every git command the script runs, to check how it removes worktrees.
@@ -44,14 +47,19 @@ wt() { printf '%s/t3-%08d-%016d' "$t3" "$1" "$1"; }
 add_commit() { echo x >"$1/$2" && git -C "$1" add -A && git -C "$1" commit -qm "add $2"; }
 merge() { git -C "$repo" merge -q --no-ff -m "merge $1" "$1"; }
 
-# Finished once merged: plain, dirty, untracked, recently used, locked, holding .evidence/.
-for n in 1 7 8 9 10 11; do
+# Finished once merged: plain, dirty, untracked, recently used, locked, holding .evidence/,
+# with unreadable .evidence/, with a corrupt index, and with HEAD moved without a reflog entry.
+for n in 1 7 8 9 10 11 14 16 17; do
     git -C "$repo" worktree add -q -b "merged-$n" "$(wt $n)" && add_commit "$(wt $n)" "report-$n.md" && merge "merged-$n"
 done
 echo changed >>"$(wt 7)/report-7.md"
 echo notes >"$(wt 8)/notes.txt"
 git -C "$repo" worktree lock "$(wt 10)"
 mkdir -p "$(wt 11)/.evidence" && echo png >"$(wt 11)/.evidence/capture.png"
+mkdir -p "$(wt 16)/.evidence" && echo png >"$(wt 16)/.evidence/capture.png" && chmod 000 "$(wt 16)/.evidence"
+echo garbage >"$(git -C "$(wt 17)" rev-parse --absolute-git-dir)/index"
+loose=$(git -C "$(wt 14)" commit-tree -m loose "$(git -C "$(wt 14)" rev-parse 'HEAD^{tree}')")
+echo "$loose" >"$(git -C "$(wt 14)" rev-parse --absolute-git-dir)/HEAD"
 # Unused: detached and on a branch, no commits of their own.
 git -C "$repo" worktree add -q --detach "$(wt 2)"
 git -C "$repo" worktree add -q -b unused-branch "$(wt 12)"
@@ -62,10 +70,15 @@ git -C "$repo" worktree add -q -b quoted "$(wt 5)" && add_commit "$(wt 5)" 'a"qu
 git -C "$repo" worktree add -q --detach "$(wt 6)" && add_commit "$(wt 6)" naïve-report.md
 git -C "$repo" worktree add -q --detach "$(wt 13)" && add_commit "$(wt 13)" lost.md &&
     git -C "$(wt 13)" checkout -q --detach master
+git -C "$repo" worktree add -q --detach "$(wt 15)" && add_commit "$(wt 15)" no-reflog.md &&
+    rm "$(git -C "$(wt 15)" rev-parse --absolute-git-dir)/logs/HEAD"
 # A nested worktree whose .git file is gone: git -C would otherwise judge the main repository.
 nested=$repo/.claude/worktrees/S
 git -C "$repo" worktree add -q -b nested "$nested" && add_commit "$nested" nested.md && rm "$nested/.git"
-merged=$(wt 1) unused=("$(wt 2)" "$(wt 12)") unmerged=("$(wt 3)" "$(wt 4)" "$(wt 5)" "$(wt 6)" "$(wt 13)")
+# A tag named master must not stand in for the branch.
+git -C "$repo" tag master "$(git -C "$(wt 4)" rev-parse HEAD)"
+merged=$(wt 1) unused=("$(wt 2)" "$(wt 12)")
+unmerged=("$(wt 3)" "$(wt 4)" "$(wt 5)" "$(wt 6)" "$(wt 13)" "$(wt 14)" "$(wt 15)")
 
 fill() { mkdir -p "$1" && head -c 100000 /dev/zero >"$1/out.txt"; }
 protected=("$cache"/{cargo,rustup,elan,bend-home,dl,scripts,skills-backup-2026-12-06,scratch})
@@ -83,7 +96,7 @@ fill "$cache/review-recent"
 touch "$(git -C "$(wt 9)" rev-parse --absolute-git-dir)/HEAD"
 
 clean() { "$repo/tools/clean-scratch.sh" "$@"; }
-tree() { find "$tmp" -path "$repo/.git" -prune -o -path "$tmp/git.log" -prune -o -print | sort; }
+tree() { find "$tmp" 2>/dev/null -path "$repo/.git" -prune -o -path "$tmp/git.log" -prune -o -print | sort; }
 expect_kept() { for path; do [[ -e $path ]] || fail "removed $path"; done; }
 expect_gone() { for path; do [[ ! -e $path ]] || fail "kept $path"; done; }
 expect_row() { grep -Eq "$1" <<<"$listing" || fail "${2:-listing has no row matching $1}"; }
@@ -104,7 +117,9 @@ expect_row "^keep +-  $(wt 7)  \(uncommitted changes\)"
 expect_row "^keep +-  $(wt 8)  \(uncommitted changes\)"
 expect_row "^keep +-  $(wt 9)  \(used in the last 24h\)"
 expect_row "^keep +-  $(wt 10)  \(locked\)"
-expect_row "^keep +-  $(wt 11)  \(\.evidence/ is not empty\)"
+expect_row "^keep +-  $(wt 11)  \(\.evidence/ is not empty or unreadable\)"
+expect_row "^keep +-  $(wt 16)  \(\.evidence/ is not empty or unreadable\)"
+expect_row "^keep +-  $(wt 17)  \(git status failed\)"
 expect_row "^keep +-  $nested  \(broken worktree\)"
 if grep -Eq "  $repo(  |\$)" <<<"$listing"; then fail "dry run lists the main worktree"; fi
 if grep -Eq "$other|$prefixed|$suffixed|$linked" <<<"$listing"; then fail "dry run lists another project's scratchpad"; fi
@@ -118,7 +133,8 @@ listing=$(clean --worktrees --apply)
 expect_row "^removed +[0-9.]+[KMG]?  $merged\$"
 expect_row "^removed [1-9][0-9.]*[KMG]\$" "the total leaves out the removed worktree"
 expect_gone "$merged"
-expect_kept "${unused[@]}" "${unmerged[@]}" "$nested" "$(wt 7)" "$(wt 8)" "$(wt 9)" "$(wt 10)" "$(wt 11)/.evidence/capture.png"
+expect_kept "${unused[@]}" "${unmerged[@]}" "$nested" "$(wt 7)" "$(wt 8)" "$(wt 9)" "$(wt 10)" \
+    "$(wt 11)/.evidence/capture.png" "$(wt 16)" "$(wt 17)"
 git -C "$repo" rev-parse -q --verify refs/heads/merged-1 >/dev/null || fail "deleted the merged branch"
 grep -E '(^| )worktree remove' "$tmp/git.log" | grep -Eq -- ' (--force|-f)( |$)' && fail "removed a worktree with --force"
 

@@ -102,7 +102,7 @@ done
 
 keep() { printf 'keep     %6s  %s  (%s)\n' - "$1" "$2"; }
 
-# A worktree is finished only when every commit its HEAD has pointed at is on master, so a commit
+# A worktree is finished only when HEAD and every commit its reflog names are on master, so a commit
 # left behind by a later checkout keeps it. Any git error also keeps it.
 echo "== linked worktrees"
 if ! git -C "$repo" rev-parse -q --verify refs/heads/master >/dev/null; then
@@ -115,7 +115,8 @@ for wt in "${worktree_paths[@]:1}"; do
         continue
     fi
     [[ -n ${locked[$wt]-} ]] && { keep "$wt" locked; continue; }
-    if ! unmerged=$(git -C "$wt" log -g --format=%H HEAD | git -C "$wt" rev-list --stdin --not refs/heads/master) ||
+    if ! unmerged=$({ git -C "$wt" rev-parse HEAD && git -C "$wt" log -g --format=%H HEAD; } |
+        git -C "$wt" rev-list --stdin --not refs/heads/master) ||
         [[ -n $unmerged ]]; then
         keep "$wt" "commits not on master"
         continue
@@ -123,10 +124,15 @@ for wt in "${worktree_paths[@]:1}"; do
     subjects=$(git -C "$wt" reflog --format=%gs HEAD)
     if ! grep -q '^commit' <<<"$subjects"; then
         printf 'unused   %6s  %s\n' - "$wt"
-    elif [[ -n $(GIT_OPTIONAL_LOCKS=0 git -C "$wt" status --porcelain) ]]; then
+        continue
+    fi
+    if ! changes=$(GIT_OPTIONAL_LOCKS=0 git -C "$wt" status --porcelain); then
+        keep "$wt" "git status failed"
+    elif [[ -n $changes ]]; then
         keep "$wt" "uncommitted changes"
-    elif [[ -n $(ls -A "$wt/.evidence" 2>/dev/null) ]]; then
-        keep "$wt" ".evidence/ is not empty"
+    elif [[ -e $wt/.evidence || -L $wt/.evidence ]] &&
+        { ! evidence=$(find "$wt/.evidence" -mindepth 1 -print -quit 2>/dev/null) || [[ -n $evidence ]]; }; then
+        keep "$wt" ".evidence/ is not empty or unreadable"
     elif recent "$(git -C "$wt" rev-parse --absolute-git-dir)" "$scratch_root/$(encode "$wt")"; then
         keep "$wt" "used in the last ${age}h"
     elif ((worktrees && apply)); then
