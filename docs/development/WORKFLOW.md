@@ -30,7 +30,7 @@ Every coherent implementation task requires it ([AGENTS.md](../../AGENTS.md)). T
 - **Review discussion lives in the issue, or in the PR when the owner asked for one.** A requested PR opens as a draft before the first review. The lead posts each reviewer's report verbatim as a comment there, with the brief in a collapsed `<details>` block, and answers findings and corrections in the same thread. Reviewers return their report as their final answer and write no files.
 - **The repository keeps a short summary.** When a review series ends, the lead writes `docs/reviews/<series>.md` (for example `R1.md`): one row per round with the reviewed commit, verdict and a link to the report comment; the fixes applied; each deferral with its justification or the audit row or issue that holds it; anything not yet reinspected; and the checkpoint. Design decisions go in the [decision register](../DESIGN-DECISIONS.md) or an [ADR](../adr/), not in the summary.
 - **Evidence that a claim relies on** goes in `docs/reviews/evidence/<date>-<topic>/`.
-- **Reviewers clean up before reporting.** They keep build directories and probe outputs in a `review-*` or `probe-*` directory under `~/.cache/bdrpg/`, and delete them once the report records the hashes and results. They keep anything a claim depends on and name its path in the report, and the lead commits it to `docs/reviews/evidence/`.
+- **Reviewers clean up before reporting.** They keep build directories and probe outputs in a `review-*` or `probe-*` directory under `~/.cache/bdrpg/`, not their session scratchpad, which `tools/clean-scratch.sh` may delete once the session has been idle for 6 hours. They delete them once the report records the hashes and results. They keep anything a claim depends on and name its path in the report, and the lead commits it to `docs/reviews/evidence/`.
 
 ## Scratch cleanup
 
@@ -39,9 +39,9 @@ Every coherent implementation task requires it ([AGENTS.md](../../AGENTS.md)). T
 - **Session scratchpads** under `/tmp/claude-$UID/`, only in directories named after this repository or one of its worktrees. Other projects' scratchpads are never listed.
 - **`~/.cache/bdrpg/`**, only `review-*` and `probe-*` directories. It lists everything else there, such as the toolchains, as skipped. It never looks at `~/.bend/`.
 
-It skips anything modified in the last 6 hours, so it doesn't remove files a running session is using. Change the window with `--age HOURS`, or ignore it with `--all`. It also lists finished review worktrees, whose every committed change is already on `master` and which have no uncommitted changes. It removes them only with `--worktrees --apply`, after the owner approves (see [Checkpoints](#checkpoints)). It never deletes branches or tags.
+It skips anything modified in the last 6 hours, so it doesn't remove files a running session is using. Change the window with `--age HOURS`, or ignore it with `--all`. It also lists linked worktrees. A worktree is finished when it has commits of its own, its HEAD is reachable from `master`, and it has no uncommitted changes. One without commits is listed as unused and never removed. It removes finished worktrees only with `--worktrees --apply`, after the owner approves (see [Checkpoints](#checkpoints)). It never deletes branches or tags.
 
-The project's [Claude Code settings](../../.claude/settings.json) run it when a session ends, limited to that session's own scratchpad. It doesn't run when a subagent ends, because subagents share their parent's scratchpad. To turn it off on your machine, set `BDRPG_KEEP_SCRATCH=1` in your environment or in the `env` block of `.claude/settings.local.json`.
+Nothing runs it automatically. Claude Code fires its `SessionEnd` hook whenever its process exits, and T3 Code resumes the same session, with the same scratchpad, in a new process. A session-end hook would therefore delete a live conversation's scratchpad.
 
 ## Developer setup
 

@@ -27,7 +27,7 @@ For visual work, inspect actual application screenshots or running behavior wher
 
 Run relevant independent checks where feasible.
 
-Keep build directories and probe outputs in a `review-*` or `probe-*` directory under `~/.cache/bdrpg/`. Once your report records their hashes and results, delete them, except anything a claim depends on: name its path in the report so the lead can commit it to `docs/reviews/evidence/`.
+Keep build directories and probe outputs in a `review-*` or `probe-*` directory under `~/.cache/bdrpg/`, not your session scratchpad, which `tools/clean-scratch.sh` may delete once your session has been idle for 6 hours. Once your report records their hashes and results, delete them, except anything a claim depends on: name its path in the report so the lead can commit it to `docs/reviews/evidence/`.
 
 Look for missing tests and cases where tests pass without establishing the intended behavior.
 
