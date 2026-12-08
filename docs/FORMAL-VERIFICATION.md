@@ -160,7 +160,7 @@ A changed model runs only if its laws are removed too. With the laws removed, th
 
 ### Repeatability and cost
 
-Three runs of seed 26 returned the same answers (SHA-256 `a40e6ac3…`). Each run of 5,000 graphs made 50 Bend runs. The four logged runs took 13.5–54.3 s, 0.27–1.09 s per Bend run, on the 8 threads of the host above while other work held its load average between 6.5 and 12.9. Most of a Bend run is checking the proofs and starting up: one graph took 230–266 ms and a batch of 100 took 257–307 ms. Setup needs only the pinned `bend` binary.
+Three runs of seed 26 returned the same answers (SHA-256 `a40e6ac3…`). Each run of 5,000 graphs made 50 Bend runs. The four logged runs took 11.6–21.3 s, 0.23–0.43 s per Bend run, on the 8 threads of the host above at a load average of 3.5–4.2. Most of a Bend run is checking the proofs and starting up: one graph took 251–338 ms and a batch of 100 took 245–269 ms. Setup needs only the pinned `bend` binary.
 
 ### Model and kernel
 

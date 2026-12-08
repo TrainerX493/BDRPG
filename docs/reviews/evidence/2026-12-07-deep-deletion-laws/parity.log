@@ -1,10 +1,10 @@
-# 2026-12-08T05:09Z at commit b5be73e; load 6.51 2.99 2.15 on 8 threads
+# 2026-12-08T22:49Z at commit 6b71597; load 3.52 1.91 0.95 on 8 threads
 
 $ cargo run -q --locked --offline --example bend_parity -- 5000 3
 seed 26: 5000 graphs; 1508 erase an absent ID, 3268 hold a self-link, 2696 repeat a link; 8353 links removed in all; largest node ID 4998
-run 1: 50 Bend runs exited 0 in 54310 ms
-run 2: 50 Bend runs exited 0 in 36480 ms
-run 3: 50 Bend runs exited 0 in 26277 ms
+run 1: 50 Bend runs exited 0 in 11575 ms
+run 2: 50 Bend runs exited 0 in 16260 ms
+run 3: 50 Bend runs exited 0 in 16191 ms
 5000 graphs: 5000 agree, 0 disagree, 0 missing, 0 extra
 exit=0
 
@@ -20,13 +20,13 @@ $ cat target/bend-parity/batch-*.txt | awk '$3 == "-"' | wc -l
 706
 exit=0
 
-$ # one Bend run each on 1 graph and on the first batch of 100 graphs, 5 times, in ms; load 12.85 6.90 3.70
-257 232 230 258 266 
-262 257 276 300 307 
+$ # one Bend run each on 1 graph and on the first batch of 100 graphs, 5 times, in ms; load 4.23 2.31 1.13
+270 286 335 338 251 
+249 245 252 257 269 
 
 $ cargo run -q --locked --offline --example bend_parity -- 5000 1 7
 seed 7: 5000 graphs; 1597 erase an absent ID, 3207 hold a self-link, 2589 repeat a link; 7903 links removed in all; largest node ID 4999
-run 1: 50 Bend runs exited 0 in 13522 ms
+run 1: 50 Bend runs exited 0 in 21335 ms
 5000 graphs: 5000 agree, 0 disagree, 0 missing, 0 extra
 exit=0
 
