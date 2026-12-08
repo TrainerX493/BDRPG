@@ -716,6 +716,16 @@ fn boundaries_on_either_face_of_a_step_follow_level_edge_rules() {
         set(faces[1], 2, BoundaryKind::Wall),
     ]);
     assert!(opened_and_walled.links().is_empty());
+    let opened_and_doored = with(&[
+        set(faces[0], 1, BoundaryKind::Opening),
+        set(faces[1], 2, BoundaryKind::Door),
+    ]);
+    for link in both {
+        assert_eq!(
+            opened_and_doored.links()[&link].travel,
+            Travel::Door(BoundaryId(2))
+        );
+    }
     let two_doors = with(&[
         set(faces[1], 2, BoundaryKind::Door),
         set(faces[0], 3, BoundaryKind::Door),
@@ -850,8 +860,8 @@ fn steps_link_at_extreme_cells_levels_and_allowances() {
     }
 }
 
-/// A 2.0 m beam over the half of the lower floor away from the step: the head
-/// (1.8 m) passes under it and rises 0.25 m only past it. With a 2.0 m doorway the
+/// A 2.0 m beam over the lower floor whose widened box ends exactly at the rise: the
+/// head (1.8 m) passes under it and rises 0.25 m only past it. With a 2.0 m doorway the
 /// rise lifts the head into a lower face's lintel but stays under an upper face's.
 #[test]
 fn a_step_rises_half_a_body_width_short_of_the_upper_floor() {
@@ -861,10 +871,10 @@ fn a_step_rises_half_a_body_width_short_of_the_upper_floor() {
         let mut head = foot.neighbor(side).unwrap();
         head.level = Elevation(1);
         let (min, max) = match side {
-            Side::East => ([0, 0], [2, 4]),
-            Side::West => ([2, 0], [4, 4]),
-            Side::South => ([0, 0], [4, 2]),
-            Side::North => ([0, 2], [4, 4]),
+            Side::East => ([0, 0], [3, 4]),
+            Side::West => ([1, 0], [4, 4]),
+            Side::South => ([0, 0], [4, 3]),
+            Side::North => ([0, 1], [4, 4]),
         };
         let beam = Surface {
             min,
