@@ -1,0 +1,23 @@
+--- a/LAWS.bend
++++ b/LAWS.bend
+@@ -37,12 +37,19 @@
+       has_node(ns, y)
+ 
+ # Link membership: (a, b) is a link of g.
++def has_link_any(ls: List<&2, Link>, +a: Nat, +b: Nat) -> Bool:
++  match ls:
++    case Nil{}:
++      False{}
++    case Con{Link{+s, +d}, t}:
++      Bool.or(Bool.or(Bool.and(same(s, a), same(d, b)), Bool.and(same(s, b), same(d, a))), has_link_any(t, a, b))
++
+ def has_link(ls: List<&2, Link>, +a: Nat, +b: Nat) -> Bool:
+   match ls:
+     case Nil{}:
+       False{}
+     case Con{Link{s, d}, t}:
+-      Bool.or(Bool.and(same(s, a), same(d, b)), has_link(t, a, b))
++      Bool.or(Bool.and(same(s, a), same(d, b)), has_link_any(t, a, b))
+ 
+ def link_of(g: Graph, a: Nat, b: Nat) -> Bool:
+   match g:

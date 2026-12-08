@@ -85,11 +85,13 @@ hashed() {
 }
 hashed recorded_hash verification pass
 
-# A constant wellformed makes law A vacuous; A's proof becomes {==}. The meaning laws reject it.
+# A constant wellformed makes law A vacuous; A's proof becomes {==}. wellformed_one_link rejects it.
 weak='/^def wellformed/,/^$/c\def wellformed(g: Graph) -> Bool:\n  True{}\n'
 vacuous='/^def L.reference_integrity/,/^$/c\def L.reference_integrity(g, x, ok):\n  {==}\n'
 copy weak_wellformed LAWS.bend "$weak"
 sed -E -i "$vacuous" "$out/weak_wellformed/PROOF.bend"
+# wellformed_append holds for a constant too; its proof becomes {==} as well.
+sed -E -i '/^def L.wellformed_append/,/^$/c\def L.wellformed_append(ns, ls, ks):\n  {==}\n' "$out/weak_wellformed/PROOF.bend"
 verdict weak_wellformed fail "Location: L.wellformed_one_link"
 # Deleting the meaning laws and their proofs lets it check, but changes LAWS.bend's hash.
 rm -rf "$out/weak_unguarded"; cp -r "$out/weak_wellformed" "$out/weak_unguarded"
@@ -110,14 +112,24 @@ patched() {
 # Each must fail at a meaning law; with that law's proof removed, only it stays open, and its
 # refutation shows the law is false for the weakened helper.
 declare -A target=([src_only]=L.wellformed_one_link [undirected]=L.link_of_one [same_zero]=L.same_refl
-  [xor_node]=L.has_node_append [xor_link]=L.has_link_append [skip_self]=L.wellformed_one_link)
-for m in src_only undirected same_zero xor_node xor_link skip_self; do
+  [xor_node]=L.node_of_append [xor_link]=L.link_of_append [skip_self]=L.wellformed_one_link
+  [at_most_one]=L.wellformed_append)
+for m in src_only undirected same_zero xor_node xor_link skip_self at_most_one; do
   patched "$m"
   verdict "$m" fail "Location: ${target[$m]}"
   rm -rf "$out/$m-open"; cp -r "$out/$m" "$out/$m-open"
   sed -i "/^def ${target[$m]}(/,/^\$/d" "$out/$m-open/PROOF.bend"
   echo "== $m-open: proof of ${target[$m]} removed"
   verdict "$m-open" fail "1 TODO found"
+  refute "$m" mutated "$out/$m/LAWS.bend"
+  refute "$m" real verification/LAWS.bend
+done
+
+# Weakenings without re-done proofs: the verdict fails somewhere, and the refutation shows the
+# named meaning law is false for the weakened helper.
+for m in skip_third dst_only first_directed; do
+  patched "$m"
+  verdict "$m" fail "SOME PROOFS FAIL"
   refute "$m" mutated "$out/$m/LAWS.bend"
   refute "$m" real verification/LAWS.bend
 done

@@ -86,7 +86,7 @@
        {==}
  
  # The laws
-@@ -436,7 +426,7 @@
+@@ -430,7 +420,7 @@
      case Nil{}:
        {==}
      case Con{L.Link{+s, +d}, +t}:
@@ -94,4 +94,4 @@
 +      +l = L.has_node(ns, s)
        +lhs = Bool.and(l, L.links_within(List.append(&2, L.Link, t, ks), ns))
        %and_assoc(l, L.links_within(t, ns), L.links_within(ks, ns)) : {lhs == _ : Bool}
-       %L.links_within_append(t, ks, ns) : {lhs == Bool.and(l, _) : Bool}
+       %L.wellformed_append(ns, t, ks) : {lhs == Bool.and(l, _) : Bool}

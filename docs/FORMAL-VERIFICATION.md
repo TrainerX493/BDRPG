@@ -26,7 +26,7 @@ Of the elan downloads, only the installer script is pinned; it fetches the lates
 
 ### Laws
 
-[LAWS.bend](../verification/LAWS.bend) holds the model and the owner-approved laws from #26; [PROOF.bend](../verification/PROOF.bend) imports it and proves them. The owner signed off on the three deletion laws on 2026-12-07 at SHA-256 `0335bad3bd4214e47c5c71e210803d9e26569926deb9af8a3dedd89c0cdfadba`. Reviews I26 and I26b then showed weakened helpers that passed every automated check, so the owner approved appending laws that pin what the helpers mean. Two of the first such laws, `wellformed_one_src` and `wellformed_one_dst`, follow from `wellformed_one_link`, `node_of_one` and `same_refl`, so they were dropped. The owner's re-sign for the meaning laws is pending. Current LAWS.bend SHA-256: `b421bb338c6dcecf14aafd05759116cf18afbbe22efd0428627fad555b807480`. Changing a law, or a definition a law mentions, needs the owner's sign-off again. The controls check LAWS.bend against this hash.
+[LAWS.bend](../verification/LAWS.bend) holds the model and the owner-approved laws from #26; [PROOF.bend](../verification/PROOF.bend) imports it and proves them. The owner signed off on the three deletion laws on 2026-12-07 at SHA-256 `0335bad3bd4214e47c5c71e210803d9e26569926deb9af8a3dedd89c0cdfadba`. Reviews I26, I26b and I26c then showed weakened helpers that passed every automated check, so the owner approved laws that fix what the functions in A and B mean. The owner signs each LAWS.bend hash in an owner comment on PR #33, and review compares LAWS.bend with that comment, not with this page. The re-sign for the current meaning laws is pending. Current LAWS.bend SHA-256: `0532d89cb81c23513d0d2606ee5274cbd1898091dd421e66857e0bb7c327137a`. The controls check LAWS.bend against this line, so that a stale page fails them. Changing a law, or a definition a law mentions, needs the owner's sign-off again.
 
 A graph is a list of `Nat` node IDs and a list of directed links `Link{src, dst}`. `same` is ID equality, `node_of` and `link_of` are membership, and `wellformed` holds when every link's `src` and `dst` are nodes. `erase(g, x)` keeps the nodes other than `x` and the links with neither end at `x`. Equality and membership return `Bool`, so "exactly when" is an equation between `Bool`s.
 
@@ -45,28 +45,33 @@ Each law follows by induction on the graph's node or link list; no proof evaluat
 
 B fixes which nodes and links remain, not how many copies of a repeated link remain. The random comparison and the kernel test check repeated links, because both compare link lists as multisets.
 
-The meaning laws state what the helpers the laws above unfold to compute. Each holds for all IDs and lists; `append` is Base's `List.append`.
+The meaning laws state what `same`, `node_of`, `link_of` and `wellformed` compute, the functions A and B mention besides `erase`. Each holds for all IDs and lists; `append` is Base's `List.append`.
 
 | Law | Statement | Proof |
 |---|---|---|
 | `same_refl` | `same(a, a) == True` | Induction on `a` |
 | `same_eq` | If `same(a, b) == True`, then `a == b` as `Nat`s | Induction on `a` and `b`; mismatched zero and successor give `False == True`, refuted |
 | `node_of_one` | `node_of(Graph{[a], ls}, y) == same(a, y)` | `or(p, False) == p` |
+| `node_of_append` | `node_of(Graph{append(ns, ms), ls}, y) == or(node_of(Graph{ns, ls}, y), node_of(Graph{ms, ls}, y))` | Induction on `ns`, with `or` associativity |
 | `link_of_one` | `link_of(Graph{ns, [Link{a, b}]}, c, d) == and(same(a, c), same(b, d))` | `or(p, False) == p` |
-| `has_node_nil`, `has_link_nil` | Membership in `Nil` is `False` | Computation |
-| `has_node_append` | `has_node(append(ns, ms), y) == or(has_node(ns, y), has_node(ms, y))` | Induction on `ns`, with `or` associativity |
-| `has_link_append` | The same for `has_link` | Induction on the first list, with `or` associativity |
-| `links_within_nil` | `links_within(Nil, ns) == True` | Computation |
-| `links_within_append` | `links_within(append(ls, ks), ns) == and(links_within(ls, ns), links_within(ks, ns))` | Induction on `ls`, with `and` associativity |
-| `wellformed_one_link` | `wellformed(Graph{ns, [Link{a, b}]}) == and(has_node(ns, a), has_node(ns, b))` for every `ns` | `and(p, True) == p` |
+| `link_of_append` | `link_of(Graph{ns, append(ls, ks)}, a, b) == or(link_of(Graph{ns, ls}, a, b), link_of(Graph{ns, ks}, a, b))` | Induction on `ls`, with `or` associativity |
+| `wellformed_nil` | `wellformed(Graph{ns, Nil}) == True` | Computation on symbolic `ns` |
+| `wellformed_append` | `wellformed(Graph{ns, append(ls, ks)}) == and(wellformed(Graph{ns, ls}), wellformed(Graph{ns, ks}))` | Induction on `ls`, with `and` associativity |
+| `wellformed_one_link` | `wellformed(g) == and(node_of(g, a), node_of(g, b))` for `g = Graph{ns, [Link{a, b}]}` and every `ns` | `and(p, True) == p` |
 
-What these pin:
+What these pin, on every graph:
 
 - **`same`** is exactly `Nat` equality, so `not(same(y, x))` in B means `y ≠ x`.
-- **`has_node` and `has_link`** are fixed on every list. A list `h <> t` is `append([h], t)`, so the nil and append laws reduce any list to one-element lists, and `node_of_one` and `link_of_one` fix those: membership tests its argument, a link is directed, and a repeated item does not cancel.
-- **`links_within`** is fixed on every list in the same way by its nil and append laws and by `wellformed_one_link`: a link is within `ns` exactly when both its ends are nodes, self-links included.
+- **`node_of(Graph{ns, ls}, y)`** is "y occurs in `ns`", whatever `ls` is. For `Nil`: `node_of_append` with `Nil` and `[y + 1]` gives `same(y + 1, y) == or(node_of(Graph{Nil, ls}, y), same(y + 1, y))`, and `same(y + 1, y)` is `False` by `same_eq`, so `node_of(Graph{Nil, ls}, y)` is `False`. A list `h <> t` is `append([h], t)`, so `node_of_append` and `node_of_one` give `or(same(h, y), node_of(Graph{t, ls}, y))`.
+- **`link_of(Graph{ns, ls}, a, b)`** is "a → b occurs in `ls`", whatever `ns` is, by the same steps with `link_of_one` and the one-link list `[Link{a + 1, a + 1}]`.
+- **`wellformed(Graph{ns, ls})`** is "both ends of every link in `ls` occur in `ns`", by `wellformed_nil`, `wellformed_append` and `wellformed_one_link`.
+- **`erase`**: B fixes which nodes and links `erase(g, x)` holds, but not their order or how many copies of a repeated link remain. The random comparison checks the copies against Rust.
 
-That last step from the laws to "fixed on every list" is an argument on paper; Bend checks only the laws. They reach the membership and well-formedness helpers through `node_of`, `link_of` and `wellformed`, which are one-line projections of a graph's lists, and through `wellformed` only on one-link graphs. Review reads those three definitions. Nothing pins `put`, `keep_nodes`, `keep_links` or `erase` beyond B, which fixes which nodes and links remain but not their order or how many copies of a repeated link remain. The random comparison checks those copies against Rust.
+These steps from the laws to every graph are an argument on paper; Bend checks only the laws. `has_node`, `has_link`, `links_within`, `put`, `keep_nodes` and `keep_links` appear in no law. They matter only through the functions above, so no helper that A or B depends on is left to review alone; review reads only the laws themselves. Order and copies in `erase`'s output are covered by the comparison, not by a law.
+
+Laws dropped as implied by the ones above:
+- `wellformed_one_src` and `wellformed_one_dst` follow from `wellformed_one_link`, `node_of_one`, `same_refl` and `same_eq`.
+- `has_node_nil`, `has_node_append`, `has_link_nil`, `has_link_append`, `links_within_nil` and `links_within_append` are the `node_of`, `link_of` and `wellformed` laws with the projection definitions of those three unfolded. The `Nil` cases follow as shown above.
 
 [Verdict log](reviews/evidence/2026-12-07-deep-deletion-laws/verdict.log) · [controls](reviews/evidence/2026-12-07-deep-deletion-laws/controls.log). `bend verification/PROOF.bend -o PROOF.bendtt` regenerates the kernel translation byte for byte; the verdict log records its SHA-256.
 
@@ -84,12 +89,14 @@ That last step from the laws to "fixed on every list" is an argument on paper; B
 | [`links_within`](reviews/evidence/2026-12-07-deep-deletion-laws/weak/src_only.patch) checks only each link's `src` | Fails at `wellformed_one_link` |
 | [`links_within`](reviews/evidence/2026-12-07-deep-deletion-laws/weak/skip_self.patch) lets every self-link through | Fails at `wellformed_one_link` |
 | [`has_link`](reviews/evidence/2026-12-07-deep-deletion-laws/weak/undirected.patch) also accepts `b → a` | Fails at `link_of_one` |
-| [`has_node`](reviews/evidence/2026-12-07-deep-deletion-laws/weak/xor_node.patch) uses `xor`, so a repeated node cancels | Fails at `has_node_append` |
-| [`has_link`](reviews/evidence/2026-12-07-deep-deletion-laws/weak/xor_link.patch) uses `xor`, so a repeated link cancels | Fails at `has_link_append` |
+| [`has_node`](reviews/evidence/2026-12-07-deep-deletion-laws/weak/xor_node.patch) uses `xor`, so a repeated node cancels | Fails at `node_of_append` |
+| [`has_link`](reviews/evidence/2026-12-07-deep-deletion-laws/weak/xor_link.patch) uses `xor`, so a repeated link cancels | Fails at `link_of_append` |
 | [`same(0n, 0n)`](reviews/evidence/2026-12-07-deep-deletion-laws/weak/same_zero.patch) is `False` | Fails at `same_refl` |
+| [`wellformed`](reviews/evidence/2026-12-07-deep-deletion-laws/weak/at_most_one.patch) also requires at most one link (I26c W6) | Fails at `wellformed_append` |
+| [`has_node`](reviews/evidence/2026-12-07-deep-deletion-laws/weak/skip_third.patch) skips the third node (W1), [`links_within`](reviews/evidence/2026-12-07-deep-deletion-laws/weak/dst_only.patch) checks only `dst` (W2), [`has_link`](reviews/evidence/2026-12-07-deep-deletion-laws/weak/first_directed.patch) checks direction only for the first link (W3) | The verdict fails; refutations show `node_of_append`, `wellformed_one_link` and `link_of_append` false |
 | LAWS.bend as committed | Its SHA-256 matches the recorded one |
 
-Each weakened-helper patch also re-does whatever proofs of A and B the weakening breaks, since A and B still hold. With the target law's proof removed, the verdict reports `1 TODO found`, so every other law still checks. A refutation of the target law checks against the weakened definitions and fails against the real ones.
+Each weakened-helper patch except W1–W3 also re-does whatever proofs the weakening breaks among the laws that still hold; the W6 patch re-proves A. With the target law's proof removed, the verdict reports `1 TODO found`, so every other law still checks. For every weakened helper, a refutation of the target law checks against the weakened definitions and fails against the real ones. W1–W3 have only the refutation.
 
 A failed proof alone does not show which law a mutant breaks, because the proofs restate erase's keep test and any rewrite of it breaks them. The refutations show the law itself is false.
 
@@ -98,9 +105,9 @@ A failed proof alone does not show which law a mutant breaks, because the proofs
 Bend has no separate trust report. `--verdict` prints ALL PROOFS CHECK only when both checkers accept every definition outside Base and none relies on `@unsafe` or foreign code.
 
 - PROOF.bend imports only Base and LAWS.bend. Neither has an `@unsafe` definition, foreign effect or `?` placeholder. Bend has no axiom or postulate form. A law without a proof counts as an open TODO and fails.
-- The kernel translation holds 67 definitions: LAWS.bend's model and 14 laws, PROOF.bend's lemmas and helpers, and the Base definitions they use. Each has a body. Its law types match the statements above.
+- The kernel translation holds 65 definitions: LAWS.bend's model and 12 laws, PROOF.bend's lemmas and helpers, and the Base definitions they use. Each has a body. Its law types match the statements above.
 - The verdict trusts the front end's translation, which has no proof, the kernel source (including its `.bendtt` parser, whose `partial def`s no Lean theorem covers), Lean 4.34.0 and the C compiler behind `leanc`. The `bend` front end is the published release binary, checked only by its asset digest, not rebuilt from the commit. The kernel source contains no `sorry`, `axiom` or `admit`, and Lean accepted every proof in it while building. This verdict does not audit what the kernel's theorems state.
-- The verdict cannot tell whether a helper means what its name says. The meaning laws fix `same`, membership and well-formedness, as argued above; review still reads `node_of`, `link_of` and `wellformed`, and compares LAWS.bend's hash with the approved one. Multiplicity in `erase` rests on the random comparison.
+- The verdict cannot tell whether a helper means what its name says. The meaning laws fix `same`, `node_of`, `link_of` and `wellformed` on every graph, as argued above, and B fixes `erase` up to the order and copies in its output, which the random comparison checks. Review reads the law statements and compares LAWS.bend with the owner's signed hash.
 
 The Rust test `erase_removes_exactly_the_node_and_its_links_on_random_graphs` runs real erase commands on the first 1,000 [shared random graphs](#rustbend-parity). It checks the result against `erase` restated in Rust as an exact multiset, and requires the set to include absent IDs, self-links and repeated links. This is test evidence. The [portable passage cases](../verification/passage-cases.json) independently exercise the Rust/Wasm ABI on ordinary, stepped, blocked, malformed and ambiguous input.
 

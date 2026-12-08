@@ -6,7 +6,8 @@ import ./clash.bend as C
 
 law wellformed_one_link_false:
   for f: @ns: List<&2, Nat> -> @a: Nat -> @b: Nat ->
-    {L.wellformed(L.Graph{ns, [L.Link{a, b}]}) == Bool.and(L.has_node(ns, a), L.has_node(ns, b)) : Bool}
+    {L.wellformed(L.Graph{ns, [L.Link{a, b}]})
+      == Bool.and(L.node_of(L.Graph{ns, [L.Link{a, b}]}, a), L.node_of(L.Graph{ns, [L.Link{a, b}]}, b)) : Bool}
   Empty
 
 def wellformed_one_link_false(f):

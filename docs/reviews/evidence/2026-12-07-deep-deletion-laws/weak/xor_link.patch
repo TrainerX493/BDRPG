@@ -73,5 +73,5 @@
 -  or_false(Bool.and(L.same(a, c), L.same(b, d)))
 +  xor_false(Bool.and(L.same(a, c), L.same(b, d)))
  
- def L.has_node_nil(y):
-   {==}
+ def L.node_of_append(ns, ms, ls, y):
+   match ns:

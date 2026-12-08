@@ -13,15 +13,7 @@
    match g:
 --- a/PROOF.bend
 +++ b/PROOF.bend
-@@ -84,6 +84,7 @@
-     case True{} True{} _:
-       {==}
- 
-+
- law within_step:
-   for hs: Bool
-   for hd: Bool
-@@ -108,6 +109,29 @@
+@@ -108,6 +108,29 @@
      case True{} True{} True{} True{}:
        {==}
  
@@ -51,7 +43,7 @@
  # ID equality
  # -----------
  
-@@ -231,7 +255,7 @@
+@@ -231,7 +254,7 @@
    for -r: List<&2, L.Link>
    for -ns: List<&2, Nat>
    {L.links_within(L.put(L.Link, k, L.Link{s, d}, r), ns)
@@ -60,7 +52,7 @@
        L.links_within(r, ns)) : Bool}
  
  def put_within(k, s, d, r, ns):
-@@ -305,6 +329,7 @@
+@@ -305,6 +328,7 @@
      case Nil{}:
        {==}
      case Con{L.Link{+s, +d}, +t}:
@@ -68,7 +60,7 @@
        +hs = L.has_node(ns, s)
        +hd = L.has_node(ns, d)
        +nsx = Bool.not(L.same(s, x))
-@@ -312,17 +337,18 @@
+@@ -312,17 +336,18 @@
        +kn = L.keep_nodes(ns, x)
        +kt = L.keep_links(t, x)
        +wt = L.links_within(t, ns)
@@ -95,7 +87,7 @@
        {==}
  
  # The laws
-@@ -436,7 +462,7 @@
+@@ -430,7 +455,7 @@
      case Nil{}:
        {==}
      case Con{L.Link{+s, +d}, +t}:
@@ -103,4 +95,4 @@
 +      +l = Bool.or(L.same(s, d), Bool.and(L.has_node(ns, s), L.has_node(ns, d)))
        +lhs = Bool.and(l, L.links_within(List.append(&2, L.Link, t, ks), ns))
        %and_assoc(l, L.links_within(t, ns), L.links_within(ks, ns)) : {lhs == _ : Bool}
-       %L.links_within_append(t, ks, ns) : {lhs == Bool.and(l, _) : Bool}
+       %L.wellformed_append(ns, t, ks) : {lhs == Bool.and(l, _) : Bool}

@@ -1,0 +1,17 @@
+--- a/LAWS.bend
++++ b/LAWS.bend
+@@ -26,10 +26,12 @@
+ # Node membership: y is a node of g.
+ def has_node(ns: List<&2, Nat>, +y: Nat) -> Bool:
+   match ns:
+-    case Nil{}:
+-      False{}
++    case Con{h, Con{h2, Con{h3, t}}}:
++      Bool.or(same(h, y), Bool.or(same(h2, y), has_node(t, y)))
+     case Con{h, t}:
+       Bool.or(same(h, y), has_node(t, y))
++    case Nil{}:
++      False{}
+ 
+ def node_of(g: Graph, y: Nat) -> Bool:
+   match g:

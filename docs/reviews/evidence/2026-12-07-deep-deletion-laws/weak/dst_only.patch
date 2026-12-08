@@ -1,0 +1,11 @@
+--- a/LAWS.bend
++++ b/LAWS.bend
+@@ -55,7 +55,7 @@
+     case Nil{}:
+       True{}
+     case Con{Link{s, d}, t}:
+-      Bool.and(Bool.and(has_node(ns, s), has_node(ns, d)), links_within(t, ns))
++      Bool.and(has_node(ns, d), links_within(t, ns))
+ 
+ def wellformed(g: Graph) -> Bool:
+   match g:
