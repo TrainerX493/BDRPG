@@ -322,14 +322,16 @@ impl Project {
             metadata: file.metadata,
         };
         for map in file.maps {
-            if !matches!(
-                (map.cardinal_version, map.records.spatial.is_some()),
-                (1, false) | (CARDINAL_VERSION, true)
-            ) {
-                return Err(invalid(format!(
-                    "map {}: unsupported cardinal version {}",
-                    map.id.0, map.cardinal_version
-                )));
+            let problem = match (map.cardinal_version, map.records.spatial.is_some()) {
+                (1, false) | (CARDINAL_VERSION, true) => None,
+                (CARDINAL_VERSION, false) => Some(format!(
+                    "cardinal version {CARDINAL_VERSION} is missing its `spatial` records"
+                )),
+                (1, true) => Some("cardinal version 1 does not allow `spatial` records".into()),
+                (version, _) => Some(format!("unsupported cardinal version {version}")),
+            };
+            if let Some(problem) = problem {
+                return Err(invalid(format!("map {}: {problem}", map.id.0)));
             }
             if map.id.0 == 0 || map.id.0 > project.last_map_id {
                 return Err(invalid(format!(

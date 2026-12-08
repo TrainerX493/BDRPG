@@ -1,5 +1,5 @@
 //! Sparse, authored cardinal structures. Only a successful transaction replaces the map.
-use crate::layout::{Layout, LayoutEdit, LayoutError};
+use crate::layout::{Layout, LayoutClaims, LayoutEdit, LayoutError};
 use crate::metrics::Dimensions;
 use crate::spatial::{Cell, Edge, Side};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -149,11 +149,11 @@ fn next_id(last: Option<u64>) -> Option<u64> {
 
 // A transaction may create fresh IDs in any order, even during a legacy import.
 // Remember its claims through erasures; only commit the maxima on success.
-#[derive(Default)]
 struct Claims {
     nodes: BTreeSet<NodeId>,
     boundaries: BTreeSet<BoundaryId>,
     transitions: BTreeSet<TransitionId>,
+    layout: LayoutClaims,
 }
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -345,7 +345,7 @@ impl Dungeon {
             }
             Edit::Layout(command) => self
                 .layout
-                .apply(command, &self.floors)
+                .apply_claimed(command, &self.floors, &mut claims.layout)
                 .map_err(EditError::InvalidLayout)?,
             Edit::ClearBoundary(id, side) => {
                 let edge = self.cell(id)?.edge(side);
@@ -382,7 +382,12 @@ impl Dungeon {
     /// Commands are ordered. Check cross-record elevation rules against the final candidate.
     pub fn edited(&self, edits: &[Edit]) -> Result<Self, EditError> {
         let mut candidate = self.clone();
-        let mut claims = Claims::default();
+        let mut claims = Claims {
+            nodes: BTreeSet::new(),
+            boundaries: BTreeSet::new(),
+            transitions: BTreeSet::new(),
+            layout: LayoutClaims::after(&self.layout),
+        };
         for edit in edits {
             candidate.apply(edit, self.allocations, &mut claims)?;
         }

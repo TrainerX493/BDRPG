@@ -222,6 +222,88 @@ fn moving_a_floor_carries_its_anchor_and_deleting_it_preserves_independent_layou
 }
 
 #[test]
+fn layout_ids_may_arrive_in_any_order_and_stay_retired_after_undo_and_reopen() {
+    let dir = TestDir::new();
+    let mut project = Project::default();
+    let id = project
+        .add_map(
+            "Order".into(),
+            Dungeon::default()
+                .edited(&[Edit::Paint(FIRST, ORIGIN)])
+                .unwrap(),
+        )
+        .unwrap();
+    let surface = Surface {
+        min: [0, 0],
+        max: [4, 4],
+        level: Elevation(0),
+    };
+    let anchor = Anchor {
+        owner: SurfaceRef::Floor(FIRST),
+        offset: [2, 2],
+    };
+    project
+        .edit_map(
+            id,
+            &[
+                Edit::Layout(LayoutEdit::AddSurface(SurfaceId(3), surface)),
+                Edit::Layout(LayoutEdit::AddSurface(SurfaceId(2), surface)),
+                Edit::Layout(LayoutEdit::AddAnchor(AnchorId(5), anchor)),
+                Edit::Layout(LayoutEdit::AddAnchor(AnchorId(4), anchor)),
+            ],
+        )
+        .unwrap();
+    let layout = project.maps()[&id].dungeon.layout();
+    assert_eq!(layout.next_surface_id(), Some(SurfaceId(4)));
+    assert_eq!(layout.next_anchor_id(), Some(AnchorId(6)));
+
+    let duplicates = [
+        [
+            Edit::Layout(LayoutEdit::AddSurface(SurfaceId(7), surface)),
+            Edit::Layout(LayoutEdit::RemoveSurface(SurfaceId(7))),
+            Edit::Layout(LayoutEdit::AddSurface(SurfaceId(7), surface)),
+        ],
+        [
+            Edit::Layout(LayoutEdit::AddAnchor(AnchorId(7), anchor)),
+            Edit::Layout(LayoutEdit::RemoveAnchor(AnchorId(7))),
+            Edit::Layout(LayoutEdit::AddAnchor(AnchorId(7), anchor)),
+        ],
+    ];
+    let errors = [
+        LayoutError::UnavailableSurfaceId(SurfaceId(7)),
+        LayoutError::UnavailableAnchorId(AnchorId(7)),
+    ];
+    for (batch, error) in duplicates.iter().zip(errors) {
+        assert_eq!(
+            project.maps()[&id].dungeon.edited(batch),
+            Err(EditError::InvalidLayout(error))
+        );
+    }
+
+    assert!(project.undo_map(id));
+    project.save(&dir.0).unwrap();
+    let reopened = Project::open(&dir.0).unwrap();
+    for map in [&project.maps()[&id].dungeon, &reopened.maps()[&id].dungeon] {
+        assert!(map.layout().custom_surfaces().is_empty());
+        for (edit, error) in [
+            (
+                LayoutEdit::AddSurface(SurfaceId(2), surface),
+                LayoutError::UnavailableSurfaceId(SurfaceId(2)),
+            ),
+            (
+                LayoutEdit::AddAnchor(AnchorId(4), anchor),
+                LayoutError::UnavailableAnchorId(AnchorId(4)),
+            ),
+        ] {
+            assert_eq!(
+                map.edited(&[Edit::Layout(edit)]),
+                Err(EditError::InvalidLayout(error))
+            );
+        }
+    }
+}
+
+#[test]
 fn explicit_opening_overrides_regeneration_and_survives_undo_and_reopen() {
     let dir = TestDir::new();
     let mut project = Project::default();
