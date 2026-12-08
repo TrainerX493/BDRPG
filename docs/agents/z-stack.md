@@ -73,7 +73,7 @@ Without the Z-Stack plugin, the same scripts run from the fork clone: `~/Project
 
 ## Review and integration
 
-- A fresh independent reviewer examines each coherent task before integration, runs the checks, looks at the captures and tries other states. Critical and High findings block. Medium findings are fixed or deferred with a written reason. Corrections get a fresh reinspection. Reports go in the PR thread and a short summary in `docs/reviews/` ([workflow](../development/WORKFLOW.md#independent-review)).
+- A fresh independent reviewer examines each coherent task before integration, runs the checks, looks at the captures and tries other states. Critical and High findings block. Medium findings are fixed or deferred with a written reason. Corrections get a fresh reinspection. Each ticket has one PR; reports go in its thread and a short summary in `docs/reviews/` ([workflow](../development/WORKFLOW.md#independent-review)).
 - Evidence must match the final reviewed head. When a correction changes it, recapture what it affects.
 - `code-review` complements that review. It never stands in for it.
 - The lead owns shared contracts, ADRs, persistence, issue closure and integration. Nothing here merges a PR or closes an issue automatically.
