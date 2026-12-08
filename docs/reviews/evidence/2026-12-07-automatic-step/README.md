@@ -19,7 +19,7 @@ docs/reviews/evidence/2026-12-07-automatic-step/run.sh 75b7d31 <branch SHA> [wor
 
 ## Result
 
-Base `75b7d31`, branch `3ea4d51`:
+Base `75b7d31`, branch `242cbd0`:
 
 | Probe | Maps | Changed | (a) links | (b) walls | (c) verdicts | (c) occupancy | (d) | Unexplained |
 |---|---|---|---|---|---|---|---|---|
