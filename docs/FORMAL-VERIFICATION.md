@@ -107,7 +107,7 @@ The Rust test `erase_removes_exactly_the_node_and_its_links_on_random_graphs` ru
 | Integration alternative | Next experiment | Current evidence |
 |---|---|---|
 | Reference model and differential tests | Gate step 2's fixture | 10,000 random graphs agree on deletion. |
-| Bend subprocess | The same harness design for the next fixture | Repeatable, failures observable, 0.24–0.6 s per run. Inputs above about 30 KB overflow the JavaScript lane's stack, so the harness sends batches. |
+| Bend subprocess | The same harness design for the next fixture | Repeatable, failures observable, 0.23–1.1 s per run depending on load. Inputs above about 30 KB overflow the JavaScript lane's stack, so the harness sends batches. |
 | Native compiled integration | Compile the same pure model, inspect its supported calling convention, then call and compare the fixture through Rust | `bend -o` emits C, JavaScript or a native binary. None built or called from Rust yet. |
 
 Next: Gate step 2's fixture, per the owner's [Gate step 5 decision](#gate-step-5-decision).
@@ -153,7 +153,7 @@ A changed model runs only if its laws are removed too. With the laws removed, th
 
 ### Repeatability and cost
 
-Three runs of seed 26 returned the same answers (SHA-256 `a40e6ac3…`). Each run of 5,000 graphs made 50 Bend runs. The four logged runs took 11.8–28.7 s, 0.24–0.57 s per Bend run, on the 8 threads of the host above while other work raised its load average from 4.5 to 8.8. Most of a Bend run is checking the proofs and starting up: one graph took 246–325 ms and a batch of 100 took 266–353 ms. Setup needs only the pinned `bend` binary.
+Three runs of seed 26 returned the same answers (SHA-256 `a40e6ac3…`). Each run of 5,000 graphs made 50 Bend runs. The four logged runs took 13.5–54.3 s, 0.27–1.09 s per Bend run, on the 8 threads of the host above while other work held its load average between 6.5 and 12.9. Most of a Bend run is checking the proofs and starting up: one graph took 230–266 ms and a batch of 100 took 257–307 ms. Setup needs only the pinned `bend` binary.
 
 ### Model and kernel
 
