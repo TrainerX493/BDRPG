@@ -215,12 +215,11 @@ impl Dungeon {
 
     /// Floors in `around`'s column whose height differs from it by at most the step allowance.
     pub(crate) fn within_step(&self, around: Cell) -> impl Iterator<Item = (Cell, NodeId)> + '_ {
-        let reach = i32::try_from(self.dimensions.step_mm / self.dimensions.elevation_mm)
-            .unwrap_or(i32::MAX);
+        // `Dimensions::validate` caps `step_mm` at 100 000, so the reach fits in i32.
+        let reach = (self.dimensions.step_mm / self.dimensions.elevation_mm) as i32;
         let bound = |offset: i32| Cell {
             level: Elevation(
-                (i32::from(around.level.0).saturating_add(offset))
-                    .clamp(i16::MIN.into(), i16::MAX.into()) as i16,
+                (i32::from(around.level.0) + offset).clamp(i16::MIN.into(), i16::MAX.into()) as i16,
             ),
             ..around
         };
