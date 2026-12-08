@@ -1,0 +1,144 @@
+#!/usr/bin/env bash
+# Fixture test for tools/clean-scratch.sh. It runs a copy of the script in a throwaway repository,
+# with HOME, git's global config and Claude Code's temp root inside one temporary directory.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+
+# shellcheck disable=SC2046
+unset $(git rev-parse --local-env-vars)
+real_git=$(command -v git) || exit 1
+tmp=$(mktemp -d) || exit 1
+trap 'chmod -R u+rwx "$tmp"; rm -rf "$tmp"' EXIT
+unset XDG_CONFIG_HOME
+export HOME=$tmp/home CLAUDE_CODE_TMPDIR=$tmp GIT_CONFIG_GLOBAL=$tmp/gitconfig GIT_CONFIG_NOSYSTEM=1 \
+    GIT_AUTHOR_NAME=fixture GIT_AUTHOR_EMAIL=fixture@example.invalid \
+    GIT_COMMITTER_NAME=fixture GIT_COMMITTER_EMAIL=fixture@example.invalid
+[[ $HOME == "$tmp"/* && $GIT_CONFIG_GLOBAL == "$tmp"/* ]] ||
+    { echo "clean-scratch test: HOME or GIT_CONFIG_GLOBAL is outside $tmp; stopping" >&2; exit 1; }
+touch "$GIT_CONFIG_GLOBAL"
+
+# Log every git command the script runs, to check how it removes worktrees.
+mkdir -p "$tmp/bin"
+printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>"%s"\nexec "%s" "$@"\n' "$tmp/git.log" "$real_git" >"$tmp/bin/git"
+chmod +x "$tmp/bin/git"
+export PATH=$tmp/bin:$PATH
+
+scratch=$tmp/claude-$(id -u) cache=$tmp/home/.cache/bdrpg repo=$tmp/home/Projects/BDRPG t3=$tmp/home/.t3/worktrees/BDRPG
+failures=0
+fail() { echo "clean-scratch test: $*" >&2; failures=$((failures + 1)); }
+
+mkdir -p "$repo/tools"
+git init -q -b master "$repo"
+cp tools/clean-scratch.sh "$repo/tools/"
+printf '/.evidence/\n/.claude/worktrees/\n' >"$repo/.gitignore"
+git -C "$repo" add -A && git -C "$repo" commit -qm init
+
+encode() { printf '%s' "${1//[^A-Za-z0-9]/-}"; }
+main=$scratch/$(encode "$repo")
+worktree=$scratch/$(encode "$t3/t3-0123abcd-0123456789abcdef")
+suffixed=$scratch/$(encode "$t3/t3-0123abcd-0123456789abcdef")-x
+linked=$scratch/$(encode "$t3/t3-fedcba98-fedcba9876543210")
+other=$scratch/-home-someone-Projects-other
+prefixed=$scratch/$(encode "$repo")-editor
+old=11111111-1111-4111-8111-111111111111
+recent=22222222-2222-4222-8222-222222222222
+
+wt() { printf '%s/t3-%08d-%016d' "$t3" "$1" "$1"; }
+add_commit() { echo x >"$1/$2" && git -C "$1" add -A && git -C "$1" commit -qm "add $2"; }
+merge() { git -C "$repo" merge -q --no-ff -m "merge $1" "$1"; }
+
+# Finished once merged: plain, dirty, untracked, recently used, locked, holding .evidence/,
+# with unreadable .evidence/, with a corrupt index, and with HEAD moved without a reflog entry.
+for n in 1 7 8 9 10 11 14 16 17; do
+    git -C "$repo" worktree add -q -b "merged-$n" "$(wt $n)" && add_commit "$(wt $n)" "report-$n.md" && merge "merged-$n"
+done
+echo changed >>"$(wt 7)/report-7.md"
+echo notes >"$(wt 8)/notes.txt"
+git -C "$repo" worktree lock "$(wt 10)"
+mkdir -p "$(wt 11)/.evidence" && echo png >"$(wt 11)/.evidence/capture.png"
+mkdir -p "$(wt 16)/.evidence" && echo png >"$(wt 16)/.evidence/capture.png" && chmod 000 "$(wt 16)/.evidence"
+echo garbage >"$(git -C "$(wt 17)" rev-parse --absolute-git-dir)/index"
+loose=$(git -C "$(wt 14)" commit-tree -m loose "$(git -C "$(wt 14)" rev-parse 'HEAD^{tree}')")
+echo "$loose" >"$(git -C "$(wt 14)" rev-parse --absolute-git-dir)/HEAD"
+# Unused: detached and on a branch, no commits of their own.
+git -C "$repo" worktree add -q --detach "$(wt 2)"
+git -C "$repo" worktree add -q -b unused-branch "$(wt 12)"
+# Commits not on master.
+git -C "$repo" worktree add -q --orphan -b orphan "$(wt 3)" && add_commit "$(wt 3)" evidence.png
+git -C "$repo" worktree add -q -b non-ascii "$(wt 4)" && add_commit "$(wt 4)" réview.md
+git -C "$repo" worktree add -q -b quoted "$(wt 5)" && add_commit "$(wt 5)" 'a"quote.md'
+git -C "$repo" worktree add -q --detach "$(wt 6)" && add_commit "$(wt 6)" naïve-report.md
+git -C "$repo" worktree add -q --detach "$(wt 13)" && add_commit "$(wt 13)" lost.md &&
+    git -C "$(wt 13)" checkout -q --detach master
+git -C "$repo" worktree add -q --detach "$(wt 15)" && add_commit "$(wt 15)" no-reflog.md &&
+    rm "$(git -C "$(wt 15)" rev-parse --absolute-git-dir)/logs/HEAD"
+# A nested worktree whose .git file is gone: git -C would otherwise judge the main repository.
+nested=$repo/.claude/worktrees/S
+git -C "$repo" worktree add -q -b nested "$nested" && add_commit "$nested" nested.md && rm "$nested/.git"
+# A tag named master must not stand in for the branch.
+git -C "$repo" tag master "$(git -C "$(wt 4)" rev-parse HEAD)"
+merged=$(wt 1) unused=("$(wt 2)" "$(wt 12)")
+unmerged=("$(wt 3)" "$(wt 4)" "$(wt 5)" "$(wt 6)" "$(wt 13)" "$(wt 14)" "$(wt 15)")
+
+fill() { mkdir -p "$1" && head -c 100000 /dev/zero >"$1/out.txt"; }
+protected=("$cache"/{cargo,rustup,elan,bend-home,dl,scripts,skills-backup-2026-12-06,scratch})
+for dir in "$main/$old/scratchpad" "$worktree/$old/scratchpad/target" "$suffixed/$old/scratchpad" \
+    "$other/$old/scratchpad" "$prefixed/$old/scratchpad" "$tmp/outside/$old" \
+    "$cache"/{review-old,probe-old,review,reviewx,review-future} "$cache/review-deep/a/b" "${protected[@]}"; do
+    fill "$dir"
+done
+ln -s "$tmp/outside" "$linked"
+find "$tmp" -exec touch -h -d '2 days ago' {} +
+touch -d '2 days' "$cache/review-future" "$cache/review-future/out.txt"
+fill "$cache/review-deep/a/b/new" # only a deep file is recent
+fill "$main/$recent/scratchpad"
+fill "$cache/review-recent"
+touch "$(git -C "$(wt 9)" rev-parse --absolute-git-dir)/HEAD"
+
+clean() { "$repo/tools/clean-scratch.sh" "$@"; }
+tree() { find "$tmp" 2>/dev/null -path "$repo/.git" -prune -o -path "$tmp/git.log" -prune -o -print | sort; }
+expect_kept() { for path; do [[ -e $path ]] || fail "removed $path"; done; }
+expect_gone() { for path; do [[ ! -e $path ]] || fail "kept $path"; done; }
+expect_row() { grep -Eq "$1" <<<"$listing" || fail "${2:-listing has no row matching $1}"; }
+
+before=$(tree)
+listing=$(clean)
+[[ $(tree) == "$before" ]] || fail "dry run changed the fixture"
+for path in "$main/$old" "$worktree/$old" "$cache/review-old" "$cache/probe-old"; do
+    expect_row "^remove +[1-9][0-9.]*[KMG]  $path\$" "dry run does not list $path with a size"
+done
+for path in "$main/$recent" "$cache"/{review-recent,review-deep,review-future,review,reviewx,cargo,scratch}; do
+    expect_row "^skip +[0-9.]+[KMG]?  $path  \(" "dry run does not list $path as skipped"
+done
+expect_row "^finished +[0-9.]+[KMG]  $merged  \(" "dry run does not list the merged worktree as finished"
+for path in "${unused[@]}"; do expect_row "^unused +-  $path\$" "dry run does not list $path as unused"; done
+for path in "${unmerged[@]}"; do expect_row "^keep +-  $path  \(commits not on master\)" "dry run does not keep $path"; done
+expect_row "^keep +-  $(wt 7)  \(uncommitted changes\)"
+expect_row "^keep +-  $(wt 8)  \(uncommitted changes\)"
+expect_row "^keep +-  $(wt 9)  \(used in the last 24h\)"
+expect_row "^keep +-  $(wt 10)  \(locked\)"
+expect_row "^keep +-  $(wt 11)  \(\.evidence/ is not empty or unreadable\)"
+expect_row "^keep +-  $(wt 16)  \(\.evidence/ is not empty or unreadable\)"
+expect_row "^keep +-  $(wt 17)  \(git status failed\)"
+expect_row "^keep +-  $nested  \(broken worktree\)"
+if grep -Eq "  $repo(  |\$)" <<<"$listing"; then fail "dry run lists the main worktree"; fi
+if grep -Eq "$other|$prefixed|$suffixed|$linked" <<<"$listing"; then fail "dry run lists another project's scratchpad"; fi
+
+clean --apply >/dev/null
+expect_gone "$main/$old" "$worktree" "$cache/review-old" "$cache/probe-old"
+expect_kept "$main/$recent" "$suffixed/$old" "$other/$old" "$prefixed/$old" "$tmp/outside/$old" \
+    "$cache"/{review-recent,review-deep,review-future,review,reviewx} "${protected[@]}" "$merged"
+
+listing=$(clean --worktrees --apply)
+expect_row "^removed +[0-9.]+[KMG]?  $merged\$"
+expect_row "^removed [1-9][0-9.]*[KMG]\$" "the total leaves out the removed worktree"
+expect_gone "$merged"
+expect_kept "${unused[@]}" "${unmerged[@]}" "$nested" "$(wt 7)" "$(wt 8)" "$(wt 9)" "$(wt 10)" \
+    "$(wt 11)/.evidence/capture.png" "$(wt 16)" "$(wt 17)"
+git -C "$repo" rev-parse -q --verify refs/heads/merged-1 >/dev/null || fail "deleted the merged branch"
+grep -E '(^| )worktree remove' "$tmp/git.log" | grep -Eq -- ' (--force|-f)( |$)' && fail "removed a worktree with --force"
+
+clean --age 100000 >/dev/null 2>&1 && fail "accepted --age 100000"
+
+((failures == 0)) || exit 1
+echo "clean-scratch: fixture test passed"

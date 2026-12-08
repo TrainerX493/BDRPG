@@ -77,4 +77,20 @@ step "workshop build" python3 editor/build.py
 step "workshop tests" node tests/workshop.mjs
 step "workshop UI tests" node tests/workshop-ui.mjs
 step "walk routes" walk_routes
+# The fixture test must not write git config outside its temp directory (XDG_CONFIG_HOME is common).
+scratch_cleanup() {
+    local dir before status=0
+    dir=$(mktemp -d) || return 1
+    mkdir -p "$dir/git" && printf '[user]\n\tname = Owner\n' >"$dir/git/config"
+    before=$(sha256sum <"$dir/git/config")
+    XDG_CONFIG_HOME=$dir tests/clean-scratch.sh || status=1
+    if [[ $(sha256sum <"$dir/git/config") != "$before" ]]; then
+        echo "tests/clean-scratch.sh changed \$XDG_CONFIG_HOME/git/config" >&2
+        status=1
+    fi
+    rm -rf "$dir"
+    return $status
+}
+
+step "scratch cleanup" scratch_cleanup
 echo "verify: all steps passed"
