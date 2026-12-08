@@ -145,7 +145,10 @@ fn same_boundary_edit_reaches_plan_solid_geometry_navigation_and_preview() {
         .commit(&[Edit::Open(NodeId(1), Side::East)])
         .unwrap();
     let open = history.map().compile();
-    assert!(open.boundaries().is_empty());
+    assert_eq!(open.boundaries().len(), 1);
+    assert_eq!(open.boundaries()[0].edge, entry.edge);
+    assert_eq!(open.boundaries()[0].boundary.kind, BoundaryKind::Opening);
+    assert!(open.boundaries()[0].blocks.is_empty());
     assert_eq!(open.links()[&step(1, 2)].travel, Travel::Walk);
     assert!(open.preview().unwrap().follow(step(1, 2)));
     assert!(history.undo());

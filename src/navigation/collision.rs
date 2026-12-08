@@ -15,20 +15,21 @@
 //! for segments that start inside or against a solid, where contacts are at 0.
 //!
 //! The index (audit A13) buckets each solid, expanded by the body, into the
-//! horizontal squares of side `cell_mm` it overlaps. `contact` never reports a
-//! solid whose expanded box misses the segment's bounding box on x or z, so a
-//! segment evaluates only the solids in buckets that box overlaps. It applies the
-//! same `contact` to the same values as a full scan and keeps the least
-//! (fraction, insertion index), so it reports what a full scan would.
+//! boxes it overlaps: squares of side `cell_mm` across, bands of wall height
+//! plus body height up. `contact` never reports a solid whose expanded box
+//! misses the segment's bounding box on any axis, so a segment evaluates only
+//! the solids in buckets that box overlaps. It applies the same `contact` to the
+//! same values as a full scan and keeps the least (fraction, insertion index),
+//! so it reports what a full scan would.
 use super::{Block, Obstruction, Point};
 use crate::metrics::Dimensions;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
-/// A solid spanning more buckets than this is checked by every query instead.
+/// A solid spanning more squares than this is checked by every query instead.
 /// The body is narrower than a cell, so a floor or wall spans at most 3 × 3.
-const MAX_BUCKETS_PER_SOLID: u128 = 64;
+const MAX_SQUARES_PER_SOLID: u128 = 64;
 
-type Buckets = HashMap<(i64, i64), Vec<usize>>;
+type Buckets = HashMap<(i64, i64, i64), Vec<usize>>;
 
 /// A solid as the open box the foot point must enter: expanded by the body's
 /// square horizontal footprint and downward by its height.
@@ -66,24 +67,42 @@ impl Solids {
 
     /// Every insertion precedes every query.
     pub(super) fn index(self) -> Collision {
-        let grid = Grid(f64::from(self.dimensions.cell_mm));
+        let Dimensions {
+            cell_mm,
+            wall_height_mm,
+            body_height_mm,
+            ..
+        } = self.dimensions;
+        let cell = f64::from(cell_mm);
+        // No block is taller than a wall, so every expanded solid spans at most two bands.
+        let band = f64::from(wall_height_mm) + f64::from(body_height_mm);
+        let grid = Grid([cell, band, cell]);
+        // `contact` gives a solid identical to an earlier one the same fraction, and the
+        // earlier one wins the tie, so coincident solids after the first never report.
+        let mut seen = HashSet::new();
+        let solids: Vec<_> = self
+            .solids
+            .into_iter()
+            .filter(|(_, solid)| seen.insert(solid.bits()))
+            .collect();
         let mut buckets = Buckets::default();
         let mut wide = Vec::new();
-        for (i, (_, solid)) in self.solids.iter().enumerate() {
-            let [x0, x1] = grid.span(solid.low[0], solid.high[0]);
-            let [z0, z1] = grid.span(solid.low[2], solid.high[2]);
-            if Grid::count(x0, x1, z0, z1) > MAX_BUCKETS_PER_SOLID {
+        for (i, (_, solid)) in solids.iter().enumerate() {
+            let [[x0, x1], [y0, y1], [z0, z1]] = grid.span(solid.low, solid.high);
+            if Grid::count(&[[x0, x1], [z0, z1]]) > MAX_SQUARES_PER_SOLID {
                 wide.push(i);
                 continue;
             }
             for x in x0..=x1 {
-                for z in z0..=z1 {
-                    buckets.entry((x, z)).or_default().push(i);
+                for y in y0..=y1 {
+                    for z in z0..=z1 {
+                        buckets.entry((x, y, z)).or_default().push(i);
+                    }
                 }
             }
         }
         Collision {
-            solids: self.solids,
+            solids,
             grid,
             buckets,
             wide,
@@ -91,21 +110,34 @@ impl Solids {
     }
 }
 
-/// Square horizontal buckets of one side length in millimeters.
+impl Expanded {
+    fn bits(self) -> [u64; 6] {
+        let [a, b, c] = self.low.map(f64::to_bits);
+        let [d, e, f] = self.high.map(f64::to_bits);
+        [a, b, c, d, e, f]
+    }
+}
+
+/// Buckets with a side length in millimeters per axis.
 #[derive(Clone, Copy)]
-struct Grid(f64);
+struct Grid([f64; 3]);
 
 impl Grid {
-    /// Buckets covering the closed interval between `a` and `b`. Division and
-    /// floor are monotone, so any value both intervals contain lands in a bucket
-    /// both spans contain.
-    fn span(self, a: f64, b: f64) -> [i64; 2] {
-        let bucket = |v: f64| (v / self.0).floor() as i64;
-        [bucket(a.min(b)), bucket(a.max(b))]
+    /// Per axis, the buckets covering the closed interval between `a` and `b`.
+    /// Division and ceiling are monotone, so any value both intervals contain
+    /// lands in a bucket both spans contain. Ceiling keeps a level-0 floor,
+    /// expanded from -body height to 0, in one band.
+    fn span(self, a: Point, b: Point) -> [[i64; 2]; 3] {
+        std::array::from_fn(|axis| {
+            let bucket = |v: f64| (v / self.0[axis]).ceil() as i64;
+            [bucket(a[axis].min(b[axis])), bucket(a[axis].max(b[axis]))]
+        })
     }
 
-    fn count(x0: i64, x1: i64, z0: i64, z1: i64) -> u128 {
-        (u128::from(x1.abs_diff(x0)) + 1) * (u128::from(z1.abs_diff(z0)) + 1)
+    fn count(spans: &[[i64; 2]]) -> u128 {
+        spans.iter().fold(1, |n, [low, high]| {
+            n.saturating_mul(u128::from(high.abs_diff(*low)) + 1)
+        })
     }
 }
 
@@ -141,40 +173,24 @@ impl Collision {
                 first = Some((enter, i));
             }
         };
-        let [x0, x1] = self.grid.span(from[0], to[0]);
-        let [z0, z1] = self.grid.span(from[2], to[2]);
+        let spans = self.grid.span(from, to);
         // A segment spanning more buckets than the index holds is cheaper to scan in full.
-        if Grid::count(x0, x1, z0, z1) > self.buckets.len() as u128 {
+        if Grid::count(&spans) > self.buckets.len() as u128 {
             (0..self.solids.len()).for_each(&mut consider);
         } else {
             self.wide.iter().copied().for_each(&mut consider);
+            let [[x0, x1], [y0, y1], [z0, z1]] = spans;
             for x in x0..=x1 {
-                for z in z0..=z1 {
-                    if let Some(bucket) = self.buckets.get(&(x, z)) {
-                        bucket.iter().copied().for_each(&mut consider);
+                for y in y0..=y1 {
+                    for z in z0..=z1 {
+                        if let Some(bucket) = self.buckets.get(&(x, y, z)) {
+                            bucket.iter().copied().for_each(&mut consider);
+                        }
                     }
                 }
             }
         }
         first.map(|(_, i)| self.solids[i].0)
-    }
-
-    /// The full scan in insertion order that the index must agree with.
-    #[cfg(test)]
-    fn scan(&self, from: Point, to: Point) -> Option<Obstruction> {
-        let mut first: Option<(f64, Obstruction)> = None;
-        for &(source, solid) in &self.solids {
-            let Some(enter) = contact(solid, from, to) else {
-                continue;
-            };
-            if enter == 0.0 {
-                return Some(source);
-            }
-            if first.is_none_or(|(best, _)| enter < best) {
-                first = Some((enter, source));
-            }
-        }
-        first.map(|(_, source)| source)
     }
 }
 
@@ -448,14 +464,32 @@ mod tests {
         dimensions
     }
 
+    /// The full scan in insertion order that the index must agree with.
+    fn scan(solids: &[(Obstruction, Expanded)], from: Point, to: Point) -> Option<Obstruction> {
+        let mut first: Option<(f64, Obstruction)> = None;
+        for &(source, solid) in solids {
+            let Some(enter) = contact(solid, from, to) else {
+                continue;
+            };
+            if enter == 0.0 {
+                return Some(source);
+            }
+            if first.is_none_or(|(best, _)| enter < best) {
+                first = Some((enter, source));
+            }
+        }
+        first.map(|(_, source)| source)
+    }
+
     /// Seeded maps in the AR1 probes' style: stacked and uneven levels, walls,
     /// doors, cardinal and custom surfaces (some wide enough to skip the
-    /// buckets), long flights and lattice routes that tie exactly. Every solid
+    /// buckets), posts many bands tall, long flights with coincident and stacked
+    /// copies, repeated solids, and lattice routes that tie exactly. Every solid
     /// has its own label, so a wrong tie-break shows.
     #[test]
     fn the_index_reports_what_a_full_scan_reports() {
         const CASES: u64 = 400;
-        let (mut blocked, mut clear, mut wide) = (0, 0, 0);
+        let (mut blocked, mut clear, mut wide, mut repeated) = (0, 0, 0, 0);
         for case in 1..=CASES {
             let mut r = Rng(case.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
             let dimensions = random_dimensions(&mut r);
@@ -471,10 +505,8 @@ mod tests {
                 }
             }
             let mut world = Solids::new(dimensions);
-            let mut label = 0;
-            let mut insert = |world: &mut Solids, block| {
-                label += 1;
-                world.insert(wall(label), block);
+            let insert = |world: &mut Solids, block| {
+                world.insert(wall(world.solids.len() as u64 + 1), block);
             };
             for _ in 0..r.below(2 * size as u64) {
                 let edge = cells[r.below(cells.len() as u64) as usize]
@@ -514,6 +546,14 @@ mod tests {
                 let y = f64::from(r.range(0, 30)) * f64::from(dimensions.elevation_mm);
                 insert(&mut world, slab([x, y, z], [x + w, y, z + d]));
             }
+            let band = f64::from(dimensions.wall_height_mm + dimensions.body_height_mm);
+            for _ in 0..r.below(4) {
+                let span = |r: &mut Rng| (r.below(4 * size as u64) as f64 - 4.0) * scale;
+                let (x, z) = (span(&mut r), span(&mut r));
+                let y = (r.below(30) as f64 - 4.0) * f64::from(dimensions.elevation_mm);
+                let top = y + r.range(1, 5) as f64 * band;
+                insert(&mut world, slab([x, y, z], [x + scale, top, z + scale]));
+            }
             let mut routes: Vec<Vec<Point>> = Vec::new();
             for _ in 0..r.below(4) {
                 let from = cells[r.below(cells.len() as u64) as usize];
@@ -529,15 +569,32 @@ mod tests {
                 } else {
                     (to, from)
                 };
-                if let Ok(flight) = stair_flight(from, to, dimensions) {
-                    for &tread in &flight.treads {
-                        insert(&mut world, tread);
+                // The flight, sometimes again in either direction, sometimes stacked higher.
+                let up = |c: Cell, k: i16| Cell::new(c.x, c.z, c.level.0 + k);
+                let k = 1 + r.below(24) as i16;
+                let copies = [(from, to), (from, to), (to, from), (up(from, k), up(to, k))];
+                for (i, &(from, to)) in copies.iter().enumerate() {
+                    if i > 0 && r.below(3) != 0 {
+                        continue;
                     }
-                    routes.push(flight.route);
+                    if let Ok(flight) = stair_flight(from, to, dimensions) {
+                        for &tread in &flight.treads {
+                            insert(&mut world, tread);
+                        }
+                        routes.push(flight.route);
+                    }
                 }
             }
+            for _ in 0..r.below(6) {
+                let copy = world.solids[r.below(world.solids.len() as u64) as usize].1;
+                world
+                    .solids
+                    .push((wall(world.solids.len() as u64 + 1), copy));
+            }
+            let solids = world.solids.clone();
             let collision = world.index();
             wide += usize::from(!collision.wide.is_empty());
+            repeated += usize::from(collision.solids.len() < solids.len());
             for &c in &cells {
                 for side in Side::ALL {
                     let to = c.neighbor(side).unwrap();
@@ -566,7 +623,7 @@ mod tests {
             for route in &routes {
                 let expected = route
                     .windows(2)
-                    .find_map(|pair| collision.scan(pair[0], pair[1]));
+                    .find_map(|pair| scan(&solids, pair[0], pair[1]));
                 assert_eq!(
                     collision.sweep(route),
                     expected,
@@ -580,14 +637,14 @@ mod tests {
                 let start = route[0];
                 assert_eq!(
                     collision.at(start),
-                    collision.scan(start, start),
+                    scan(&solids, start, start),
                     "case {case}, at {start:?}"
                 );
             }
         }
         assert!(
-            blocked > 0 && clear > 0 && wide > 0,
-            "{blocked} {clear} {wide}"
+            blocked > 0 && clear > 0 && wide > 0 && repeated > 0,
+            "{blocked} {clear} {wide} {repeated}"
         );
     }
 }

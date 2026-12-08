@@ -1,7 +1,7 @@
 //! Sparse, authored cardinal structures. Only a successful transaction replaces the map.
-use crate::layout::{Layout, LayoutEdit, LayoutError};
+use crate::layout::{Layout, LayoutClaims, LayoutEdit, LayoutError};
 use crate::metrics::Dimensions;
-use crate::spatial::{Cell, Edge, Side};
+use crate::spatial::{Cell, Edge, Elevation, Side};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
@@ -149,11 +149,11 @@ fn next_id(last: Option<u64>) -> Option<u64> {
 
 // A transaction may create fresh IDs in any order, even during a legacy import.
 // Remember its claims through erasures; only commit the maxima on success.
-#[derive(Default)]
 struct Claims {
     nodes: BTreeSet<NodeId>,
     boundaries: BTreeSet<BoundaryId>,
     transitions: BTreeSet<TransitionId>,
+    layout: LayoutClaims,
 }
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -211,6 +211,21 @@ impl Dungeon {
 
     pub fn at(&self, cell: Cell) -> Option<NodeId> {
         self.occupants.get(&cell).copied()
+    }
+
+    /// Floors in `around`'s column whose height differs from it by at most the step allowance.
+    pub(crate) fn within_step(&self, around: Cell) -> impl Iterator<Item = (Cell, NodeId)> + '_ {
+        // `Dimensions::validate` caps `step_mm` at 100 000, so the reach fits in i32.
+        let reach = (self.dimensions.step_mm / self.dimensions.elevation_mm) as i32;
+        let bound = |offset: i32| Cell {
+            level: Elevation(
+                (i32::from(around.level.0) + offset).clamp(i16::MIN.into(), i16::MAX.into()) as i16,
+            ),
+            ..around
+        };
+        self.occupants
+            .range(bound(-reach)..=bound(reach))
+            .map(|(&cell, &id)| (cell, id))
     }
 
     fn cell(&self, id: NodeId) -> Result<Cell, EditError> {
@@ -345,7 +360,7 @@ impl Dungeon {
             }
             Edit::Layout(command) => self
                 .layout
-                .apply(command, &self.floors)
+                .apply_claimed(command, &self.floors, &mut claims.layout)
                 .map_err(EditError::InvalidLayout)?,
             Edit::ClearBoundary(id, side) => {
                 let edge = self.cell(id)?.edge(side);
@@ -382,7 +397,12 @@ impl Dungeon {
     /// Commands are ordered. Check cross-record elevation rules against the final candidate.
     pub fn edited(&self, edits: &[Edit]) -> Result<Self, EditError> {
         let mut candidate = self.clone();
-        let mut claims = Claims::default();
+        let mut claims = Claims {
+            nodes: BTreeSet::new(),
+            boundaries: BTreeSet::new(),
+            transitions: BTreeSet::new(),
+            layout: LayoutClaims::after(&self.layout),
+        };
         for edit in edits {
             candidate.apply(edit, self.allocations, &mut claims)?;
         }

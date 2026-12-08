@@ -80,7 +80,7 @@ Reviewed the working tree based on 85ed879, including pending native storage cha
 | Bend | The verdict command exited 127 because the checker was absent. Zero checked proofs. |
 | Boundary load cost | One optimized native run loaded 16,384 distinct north boundaries in approximately 511 ms before the index and 9 ms afterwards. The supplied batch used 128 cells per row. Timings illustrate this machine and input. |
 
-The open stacked-floor clearance case and legacy turn semantics are recorded in ARCHITECTURE.md. Whole-map snapshots still scale with map size for each retained undo revision. Profile representative brush strokes before expanding the history implementation.
+The open stacked-floor clearance case and legacy turn semantics are recorded in ARCHITECTURE.md. Whole-map snapshots still scale with map size for each retained undo revision. [HISTORY-COST.md](HISTORY-COST.md) records the measurements and the owner's 256 MiB budget for switching to structural sharing.
 
 Behavioral changes are in src/lib.rs, src/dungeon.rs, src/storage.rs and editor/{app.js,painter.js,build.py}. Regressions are in tests/{kernel.rs,storage.rs,workshop.mjs,workshop-ui.mjs}. Rustfmt also normalized existing Rust examples, fixtures and kernel modules.
 

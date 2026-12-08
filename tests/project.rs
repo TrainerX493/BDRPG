@@ -10,7 +10,7 @@ use bdrpg::dungeon::{
     TransitionKind,
 };
 use bdrpg::layout::{Anchor, AnchorId, LayoutEdit, Surface, SurfaceId, SurfaceRef};
-use bdrpg::project::{MapId, Project};
+use bdrpg::project::{ManifestProblem, MapId, Project};
 use bdrpg::spatial::{Cell, Elevation, Side};
 use bdrpg::storage::SaveError;
 use common::TestDir;
@@ -388,7 +388,7 @@ fn malformed_spatial_payloads_are_rejected_on_open() {
     let dimensions = "InvalidDimensions";
     let subdivisions = "InvalidLayout(InvalidSubdivisions)";
     let allocation = "InvalidAllocation";
-    let no_spatial = "unsupported cardinal version 2";
+    let no_spatial = "map 1: cardinal version 2 is missing its `spatial` records";
     for (pointer, value, reason) in [
         ("/dimensions/elevation_mm", json!(100_001), dimensions),
         ("/dimensions/step_mm", json!(0), dimensions),
@@ -451,6 +451,14 @@ fn malformed_spatial_payloads_are_rejected_on_open() {
         let err = Project::open(&dir.0).expect_err(key).to_string();
         assert!(err.contains(reason), "{key}: {err}");
     }
+    let mut v1 = good.clone();
+    v1["maps"][0]["cardinal_version"] = json!(1);
+    fs::write(&path, serde_json::to_vec(&v1).unwrap()).unwrap();
+    let err = Project::open(&dir.0).unwrap_err().to_string();
+    assert!(
+        err.contains("map 1: cardinal version 1 does not allow `spatial` records"),
+        "{err}"
+    );
     for object in structural_objects(&good, String::new()) {
         let mut unknown = good.clone();
         unknown.pointer_mut(&object).unwrap()["unexpected"] = json!(true);
@@ -493,7 +501,7 @@ fn positional_v2_with_four_element_records_is_rejected() {
     fs::write(dir.0.join("project.json"), v2).unwrap();
     let err = Project::open(&dir.0).unwrap_err().to_string();
     assert!(
-        err.contains("map 9: unsupported cardinal version 2"),
+        err.contains("map 9: cardinal version 2 is missing its `spatial` records"),
         "{err}"
     );
 }
@@ -640,6 +648,212 @@ fn migration_backup_path_that_is_a_directory_or_symlink_aborts_the_save() {
             assert_eq!(fs::read(&target).unwrap(), legacy);
         }
     }
+}
+
+/// A truncated manifest, invalid JSON and a newer project version.
+fn unreadable_manifests() -> [Vec<u8>; 3] {
+    let dir = TestDir::new();
+    sample().save(&dir.0).unwrap();
+    let valid = fs::read(dir.0.join("project.json")).unwrap();
+    let newer = br#"{"format": "bendy-dungeon-project", "project_version": 2, "regions": []}"#;
+    [
+        valid[..valid.len() / 2].to_vec(),
+        br#"{"format": "bendy-dungeon-project", "project_version": 1,,}"#.to_vec(),
+        newer.to_vec(),
+    ]
+}
+
+/// Saves over `bytes` and returns the refusal and its message after checking that
+/// nothing on disk changed.
+fn refusal(bytes: &[u8]) -> (ManifestProblem, String) {
+    let dir = TestDir::new();
+    let manifest = dir.0.join("project.json");
+    fs::write(&manifest, bytes).unwrap();
+    let err = match sample().save(&dir.0) {
+        Err(SaveError::Unreadable(err)) => err,
+        other => panic!("save was not refused as unreadable: {other:?}"),
+    };
+    assert_eq!(err.path, manifest);
+    let message = err.to_string();
+    assert!(
+        message.starts_with(&manifest.display().to_string()),
+        "{message}"
+    );
+    assert_eq!(fs::read(&manifest).unwrap(), bytes);
+    assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
+    (err.problem, message)
+}
+
+#[test]
+fn save_over_an_unreadable_manifest_names_the_file_and_the_problem() {
+    let [truncated, invalid, newer] = unreadable_manifests();
+    let (problem, message) = refusal(&truncated);
+    assert!(matches!(problem, ManifestProblem::Truncated), "{message}");
+    assert!(message.ends_with(": the file is truncated"), "{message}");
+    let (problem, message) = refusal(&invalid);
+    assert!(
+        matches!(problem, ManifestProblem::InvalidJson(_)),
+        "{message}"
+    );
+    assert!(
+        message.ends_with(": invalid JSON: key must be a string at line 1 column 58"),
+        "{message}"
+    );
+    let (problem, message) = refusal(&newer);
+    assert!(
+        matches!(problem, ManifestProblem::UnsupportedProjectVersion(2)),
+        "{message}"
+    );
+    assert!(
+        message.contains(": project version 2 is not supported"),
+        "{message}"
+    );
+    let mut data: Value = serde_json::from_slice(&valid_manifest()).unwrap();
+    data["format"] = json!("workshop");
+    let (problem, message) = refusal(&serde_json::to_vec(&data).unwrap());
+    assert!(
+        matches!(&problem, ManifestProblem::UnsupportedFormat(f) if f == "workshop"),
+        "{message}"
+    );
+    let mut data: Value = serde_json::from_slice(&valid_manifest()).unwrap();
+    data["maps"][0]["cardinal_version"] = json!(3);
+    let (problem, message) = refusal(&serde_json::to_vec(&data).unwrap());
+    assert!(
+        matches!(problem, ManifestProblem::UnsupportedCardinalVersion(3)),
+        "{message}"
+    );
+    let mut data: Value = serde_json::from_slice(&valid_manifest()).unwrap();
+    data["maps"][0]["records"]
+        .as_object_mut()
+        .unwrap()
+        .remove("spatial");
+    let (problem, message) = refusal(&serde_json::to_vec(&data).unwrap());
+    assert!(
+        matches!(problem, ManifestProblem::InvalidProject(_)),
+        "{message}"
+    );
+    assert!(
+        message.ends_with(
+            ": invalid project: map 1: cardinal version 2 is missing its `spatial` records"
+        ),
+        "{message}"
+    );
+}
+
+fn valid_manifest() -> Vec<u8> {
+    let dir = TestDir::new();
+    sample().save(&dir.0).unwrap();
+    fs::read(dir.0.join("project.json")).unwrap()
+}
+
+#[test]
+fn recovery_over_a_readable_v1_manifest_still_backs_it_up() {
+    let legacy = include_bytes!("../fixtures/cardinal-project-v1.json");
+    let dir = TestDir::new();
+    fs::write(dir.0.join("project.json"), legacy).unwrap();
+    let project = Project::open(&dir.0).unwrap();
+    assert_eq!(project.save_preserving_unreadable(&dir.0).unwrap(), None);
+    assert_eq!(fs::read(dir.0.join("project.pre-v2.json")).unwrap(), legacy);
+    assert!(!dir.0.join("project.unreadable-1.json").exists());
+}
+
+#[test]
+fn a_broken_v1_manifest_is_refused_then_kept_in_a_sidecar() {
+    let mut data: Value =
+        serde_json::from_slice(include_bytes!("../fixtures/cardinal-project-v1.json")).unwrap();
+    data["maps"][0]["records"]["start"] = json!(9999);
+    let broken = serde_json::to_vec(&data).unwrap();
+    let (problem, message) = refusal(&broken);
+    assert!(
+        matches!(problem, ManifestProblem::InvalidProject(_)),
+        "{message}"
+    );
+    let dir = TestDir::new();
+    fs::write(dir.0.join("project.json"), &broken).unwrap();
+    let sidecar = sample()
+        .save_preserving_unreadable(&dir.0)
+        .unwrap()
+        .unwrap();
+    assert_eq!(fs::read(sidecar).unwrap(), broken);
+    assert!(!dir.0.join("project.pre-v2.json").exists());
+}
+
+#[test]
+fn a_broken_record_in_a_supported_version_is_refused_and_recoverable() {
+    let dir = TestDir::new();
+    sample().save(&dir.0).unwrap();
+    let manifest = dir.0.join("project.json");
+    let mut data: Value = serde_json::from_slice(&fs::read(&manifest).unwrap()).unwrap();
+    data["maps"][1]["records"]["transitions"][0]["to"] = json!(9999);
+    let broken = serde_json::to_vec(&data).unwrap();
+    let (problem, message) = refusal(&broken);
+    assert!(
+        matches!(problem, ManifestProblem::InvalidProject(_)),
+        "{message}"
+    );
+    assert!(message.contains(": invalid project: map 2: "), "{message}");
+    fs::write(&manifest, &broken).unwrap();
+    let sidecar = sample()
+        .save_preserving_unreadable(&dir.0)
+        .unwrap()
+        .unwrap();
+    assert_eq!(fs::read(sidecar).unwrap(), broken);
+    Project::open(&dir.0).unwrap();
+}
+
+#[test]
+fn recovery_keeps_the_exact_bytes_then_saves_a_project_that_reopens() {
+    for bytes in unreadable_manifests() {
+        let dir = TestDir::new();
+        fs::write(dir.0.join("project.json"), &bytes).unwrap();
+        let project = sample();
+        let sidecar = project.save_preserving_unreadable(&dir.0).unwrap();
+        assert_eq!(sidecar, Some(dir.0.join("project.unreadable-1.json")));
+        assert_eq!(fs::read(sidecar.unwrap()).unwrap(), bytes);
+        let reopened = Project::open(&dir.0).unwrap();
+        assert_eq!(reopened.maps().len(), 2);
+        assert_eq!(
+            reopened.maps()[&MapId(2)].dungeon,
+            project.maps()[&MapId(2)].dungeon
+        );
+        assert_eq!(project.save_preserving_unreadable(&dir.0).unwrap(), None);
+        assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 2);
+    }
+}
+
+#[test]
+fn a_second_recovery_never_overwrites_the_first_sidecar() {
+    let [first, second, _] = unreadable_manifests();
+    let dir = TestDir::new();
+    let manifest = dir.0.join("project.json");
+    fs::write(&manifest, &first).unwrap();
+    sample().save_preserving_unreadable(&dir.0).unwrap();
+    fs::write(&manifest, &second).unwrap();
+    let sidecar = sample().save_preserving_unreadable(&dir.0).unwrap();
+    assert_eq!(sidecar, Some(dir.0.join("project.unreadable-2.json")));
+    assert_eq!(
+        fs::read(dir.0.join("project.unreadable-1.json")).unwrap(),
+        first
+    );
+    assert_eq!(fs::read(sidecar.unwrap()).unwrap(), second);
+}
+
+#[test]
+fn a_sidecar_that_cannot_be_written_leaves_the_manifest_untouched() {
+    let [truncated, ..] = unreadable_manifests();
+    let dir = TestDir::new();
+    let manifest = dir.0.join("project.json");
+    let occupied = dir.0.join("project.unreadable-1.json");
+    fs::write(&manifest, &truncated).unwrap();
+    fs::create_dir(&occupied).unwrap();
+    let result = sample().save_preserving_unreadable(&dir.0);
+    let Err(SaveError::BeforeReplace(err)) = result else {
+        panic!("recovery did not stop before replacement: {result:?}");
+    };
+    assert_eq!(err.kind(), ErrorKind::InvalidInput, "{err}");
+    assert_eq!(fs::read(&manifest).unwrap(), truncated);
+    assert!(occupied.is_dir());
+    assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 2);
 }
 
 fn collect_keys(value: &Value, keys: &mut Vec<String>) {

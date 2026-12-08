@@ -51,23 +51,31 @@ const routes = JSON.parse(await readFile(new URL('../verification/movement-route
 for (const route of routes) {
   test('passage route: ' + route.name, async () => {
     const {exports: core} = await WebAssembly.instantiate(wasm);
-    // Each label is one piece. Connect successive endpoints at the turn of the floor trace.
-    let x = 0, y = 0;
-    const headings = [[1, 0], [0, -1], [-1, 0], [0, 1]];
+    // Each label is one piece ending at its cell. It starts where the piece of the previous
+    // cell, or of the junction named in branchFrom, ends, so turns sit at the cell they turn at.
+    // wallAfter names a list neighbor natively but a parent piece here, so they never mix.
+    assert.ok(route.wallAfter === undefined || route.branchFrom === undefined);
+    const parent = i => route.branchFrom?.[i] ?? i - 1;
+    const heading = (a, b) => {
+      const [ax, ay] = route.cells[a], [bx, by] = route.cells[b];
+      const h = [0, 2, 4, 6, 8, 10, 12, 14].find(
+          h => Math.sign(core.vector(h, 0)) === bx - ax && Math.sign(core.vector(h, 1)) === by - ay);
+      assert.ok(h !== undefined, `cells ${a} and ${b} are not neighbors`);
+      return h;
+    };
+    const ends = [];
     for (let i = 0; i < route.cells.length; i++) {
-      const start = Math.min(i, route.cells.length - 2);
-      const [ax, ay] = route.cells[start], [bx, by] = route.cells[start + 1];
-      const heading = 4 * headings.findIndex(([dx, dy]) => bx - ax === dx && by - ay === dy);
-      assert.ok(heading >= 0);
+      const h = i === 0 ? heading(0, 1) : heading(parent(i), i);
+      const [x, y] = i === 0 ? [0, 0] : ends[parent(i)];
       const entryWall = route.wallAfter === i - 1 ? 1 : 0;
-      assert.equal(core.add(x, y, heading, 1, route.cells[i][2], entryWall), 1);
-      x += core.vector(heading, 0);
-      y += core.vector(heading, 1);
+      assert.equal(core.add(x, y, h, 1, route.cells[i][2], entryWall), 1);
+      ends.push([x + core.vector(h, 0), y + core.vector(h, 1)]);
     }
     for (const move of route.moves) {
       const before = core.position(0);
-      assert.equal(Boolean(core.walk(move.input)), before !== move.arrive);
-      assert.equal(core.position(0), move.arrive);
+      const arrive = move.passageArrive ?? move.arrive;
+      assert.equal(Boolean(core.walk(move.input)), before !== arrive);
+      assert.equal(core.position(0), arrive);
     }
   });
 }
@@ -84,4 +92,34 @@ test('packaged bend selection respects wrap, direct priority and ambiguous exits
     assert.equal(core.painted_continuation(h, fork), -1);
     assert.equal(core.painted_continuation(h, 0), -1);
   }
+});
+
+// The Browser Workshop's bend rule from 76022fc:editor/painter.js:413-419, replaced in 83a209d.
+// The bends filter and its check are verbatim; -1 stands for 'Passage blocked.'
+// The rule ran only when the wanted heading had no exit.
+function legacyContinuation(wanted, exitMask) {
+  const exits = () => [...Array(16).keys()].filter(h => exitMask & (1 << h));
+  const bends =
+      exits().filter(h => Math.min((h - wanted + 16) % 16, (wanted - h + 16) % 16) <= 2);
+  if (bends.length !== 1) {
+    return -1;
+  }
+  return bends[0];
+}
+
+test('painted_continuation matches the legacy bend rule on all 524,288 inputs', async () => {
+  const {exports: core} = await WebAssembly.instantiate(wasm);
+  let compared = 0;
+  for (let wanted = 0; wanted < 16; wanted++) {
+    for (let exitMask = 0; exitMask < 1 << 16; exitMask++) {
+      if (exitMask & (1 << wanted)) continue;
+      const wasmResult = core.painted_continuation(wanted, exitMask);
+      const legacyResult = legacyContinuation(wanted, exitMask);
+      if (wasmResult !== legacyResult)
+        assert.fail(`wanted ${wanted}, exits 0x${exitMask.toString(16).padStart(4, '0')}: ` +
+                    `Wasm ${wasmResult}, legacy ${legacyResult}`);
+      compared++;
+    }
+  }
+  assert.equal(compared, 524288);
 });

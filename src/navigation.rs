@@ -288,6 +288,44 @@ impl StairPlan {
 }
 
 impl Dungeon {
+    /// The foot route checked for a neighbor link; a clearance check, not the presented motion.
+    /// An Automatic Step walks level to half a body width short of the upper floor, rises or
+    /// falls there, then walks level. Down is the reverse of up.
+    fn walk_route(&self, from: NodeId, to: NodeId) -> Vec<Point> {
+        let dimensions = self.dimensions();
+        let (a, b) = (self.floors()[&from], self.floors()[&to]);
+        let (start, end) = (dimensions.center_mm(a), dimensions.center_mm(b));
+        if a.level == b.level {
+            return vec![start, end];
+        }
+        let ((low, high), upper) = if a.level < b.level {
+            ((start, end), to)
+        } else {
+            ((end, start), from)
+        };
+        let axis = if a.x == b.x { 2 } else { 0 };
+        let slab = self
+            .layout()
+            .surface(SurfaceRef::Floor(upper), self.floors())
+            .expect("linked floor has a surface");
+        let scale = f64::from(dimensions.cell_mm) / f64::from(self.layout().subdivisions());
+        let half = f64::from(dimensions.body_width_mm) / 2.0;
+        // Computed as the slab and its body expansion are, so the rise grazes that face exactly.
+        let mut lift = low;
+        lift[axis] = if high[axis] > low[axis] {
+            slab.min[axis / 2] as f64 * scale - half
+        } else {
+            slab.max[axis / 2] as f64 * scale + half
+        };
+        let mut top = lift;
+        top[1] = high[1];
+        let mut route = vec![low, lift, top, high];
+        if a.level > b.level {
+            route.reverse();
+        }
+        route
+    }
+
     pub fn compile(&self) -> CompiledMap {
         let dimensions = self.dimensions();
         let mut links = BTreeMap::new();
@@ -296,35 +334,49 @@ impl Dungeon {
         let mut solids = Solids::new(dimensions);
         for (&edge, &boundary) in self.boundaries() {
             let blocks = boundary_blocks(edge, boundary.kind, dimensions);
-            if !blocks.is_empty() {
-                for &block in &blocks {
-                    solids.insert(Obstruction::AuthoredBoundary(edge, boundary.id), block);
-                }
-                boundaries.push(PlanBoundary {
-                    edge,
-                    boundary,
-                    blocks: blocks.into_iter().map(Block::meters).collect(),
-                });
+            for &block in &blocks {
+                solids.insert(Obstruction::AuthoredBoundary(edge, boundary.id), block);
             }
+            boundaries.push(PlanBoundary {
+                edge,
+                boundary,
+                blocks: blocks.into_iter().map(Block::meters).collect(),
+            });
         }
         for (&from, &cell) in self.floors() {
             for side in Side::ALL {
                 let edge = cell.edge(side);
                 let boundary = self.boundaries().get(&edge);
-                let Some(to) = cell.neighbor(side).and_then(|n| self.at(n)) else {
+                let mut candidates = cell
+                    .neighbor(side)
+                    .into_iter()
+                    .flat_map(|n| self.within_step(n))
+                    .peekable();
+                if candidates.peek().is_none() {
                     if self.exterior_walls() && boundary.is_none() {
                         let block = boundary_blocks(edge, BoundaryKind::Wall, dimensions)[0];
                         generated_walls.insert(edge, block.meters());
                         solids.insert(Obstruction::GeneratedWall(edge), block);
                     }
                     continue;
-                };
-                let travel = match boundary.map(|b| b.kind) {
-                    Some(BoundaryKind::Wall) => continue,
-                    Some(BoundaryKind::Door) => Travel::Door(boundary.unwrap().id),
-                    _ => Travel::Walk,
-                };
-                links.insert(LinkId::Neighbor(from, to), Link { from, to, travel });
+                }
+                for (next, to) in candidates {
+                    // Each face of a step keeps its own record; a level edge has one.
+                    let other = self.boundaries().get(&next.edge(side.opposite()));
+                    let faces = if cell.level <= next.level {
+                        [boundary, other]
+                    } else {
+                        [other, boundary]
+                    };
+                    let mut faces = faces.into_iter().flatten();
+                    if faces.clone().any(|b| b.kind == BoundaryKind::Wall) {
+                        continue;
+                    }
+                    let travel = faces
+                        .find(|b| b.kind == BoundaryKind::Door)
+                        .map_or(Travel::Walk, |door| Travel::Door(door.id));
+                    links.insert(LinkId::Neighbor(from, to), Link { from, to, travel });
+                }
             }
         }
         let layout = self.layout();
@@ -388,11 +440,9 @@ impl Dungeon {
         let traversal = links
             .iter()
             .map(|(&id, link)| {
-                let from = dimensions.center_mm(self.floors()[&link.from]);
-                let to = dimensions.center_mm(self.floors()[&link.to]);
                 let result = match (id, link.travel) {
                     (_, Travel::Walk | Travel::Door(_)) => collision
-                        .sweep(&[from, to])
+                        .sweep(&self.walk_route(link.from, link.to))
                         .map_or(Traversal::Walk, Traversal::Blocked),
                     (_, Travel::Transition(TransitionKind::Portal)) => occupancy
                         .get(&link.from)
@@ -445,6 +495,7 @@ impl CompiledMap {
         self.dimensions
     }
 
+    /// Every authored boundary in edge order. An opening has no blocks.
     pub fn boundaries(&self) -> &[PlanBoundary] {
         &self.boundaries
     }

@@ -133,6 +133,7 @@ for (const route of routes.filter(r => r.cells.every(cell => cell[2] === 0))) {
     get('play').onclick();
     assert.equal(get('notice').textContent, 'Node 0');
     for (const move of route.moves) {
+      if (move.paintedTurn) get(move.paintedTurn).onclick();
       get(move.input === 1 ? 'paintForward' : 'paintBack').onclick();
       assert.equal(get('notice').textContent, move.paintedNotice ?? 'Node ' + move.arrive);
     }
