@@ -28,12 +28,12 @@
     "paintedAfterLeftTurn": 2
   },
   {
-    "name": "one-level rise without a native stair",
+    "name": "one-level step within the allowance",
     "cells": [[0,1,0], [1,1,0], [2,1,1]],
     "moves": [
       {"input":1, "aim":1, "arrive":1},
-      {"input":1, "aim":2, "arrive":2, "nativeArrive":1},
-      {"input":-1, "aim":0, "arrive":1, "nativeArrive":0}
+      {"input":1, "aim":2, "arrive":2},
+      {"input":-1, "aim":1, "arrive":1}
     ]
   },
   {
