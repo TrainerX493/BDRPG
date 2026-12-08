@@ -28,12 +28,85 @@
     "paintedAfterLeftTurn": 2
   },
   {
-    "name": "one-level rise without a native stair",
+    "name": "one-level step within the allowance",
     "cells": [[0,1,0], [1,1,0], [2,1,1]],
+    "moves": [
+      {"input":1, "aim":1, "arrive":1},
+      {"input":1, "aim":2, "arrive":2},
+      {"input":-1, "aim":1, "arrive":1}
+    ]
+  },
+  {
+    "name": "square corner turned right and retraced",
+    "cells": [[0,0,0], [1,0,0], [1,1,0]],
+    "moves": [
+      {"input":1, "aim":1, "arrive":1},
+      {"input":1, "aim":2, "arrive":2, "paintedTurn":"turnRight"},
+      {"input":-1, "aim":1, "arrive":1},
+      {"input":-1, "aim":0, "arrive":0, "paintedTurn":"turnLeft"}
+    ]
+  },
+  {
+    "name": "near-reversing 135-degree join",
+    "cells": [[0,0,0], [1,0,0], [0,1,0]],
+    "moves": [
+      {"input":1, "aim":1, "arrive":1},
+      {"input":1, "aim":2, "arrive":1, "passageArrive":2, "paintedNotice":"Passage blocked."},
+      {"input":-1, "aim":0, "arrive":0, "passageArrive":1}
+    ]
+  },
+  {
+    "name": "level 45-degree bend",
+    "cells": [[0,1,0], [1,1,0], [2,0,0]],
+    "moves": [
+      {"input":1, "aim":1, "arrive":1},
+      {"input":1, "aim":2, "arrive":1, "passageArrive":2, "paintedNotice":"Passage blocked."},
+      {"input":-1, "aim":0, "arrive":0, "passageArrive":1}
+    ]
+  },
+  {
+    "name": "45-degree bend rising to the step limit",
+    "cells": [[0,1,0], [1,1,0], [2,0,1]],
     "moves": [
       {"input":1, "aim":1, "arrive":1},
       {"input":1, "aim":2, "arrive":2, "nativeArrive":1},
       {"input":-1, "aim":0, "arrive":1, "nativeArrive":0}
+    ]
+  },
+  {
+    "name": "45-degree bend rising one level above the step limit",
+    "cells": [[0,1,0], [1,1,0], [2,0,2]],
+    "moves": [
+      {"input":1, "aim":1, "arrive":1},
+      {"input":1, "aim":2, "arrive":1},
+      {"input":-1, "aim":0, "arrive":0}
+    ]
+  },
+  {
+    "name": "straight rise one level above the step limit",
+    "cells": [[0,1,0], [1,1,0], [2,1,2]],
+    "moves": [
+      {"input":1, "aim":1, "arrive":1},
+      {"input":1, "aim":2, "arrive":1},
+      {"input":-1, "aim":0, "arrive":0}
+    ]
+  },
+  {
+    "name": "branch chosen at a T-junction",
+    "cells": [[0,1,0], [1,1,0], [1,0,0], [1,2,0]],
+    "branchFrom": {"3":1},
+    "moves": [
+      {"input":1, "aim":1, "arrive":1},
+      {"input":1, "aim":3, "arrive":3, "passageArrive":1, "paintedTurn":"turnRight"}
+    ]
+  },
+  {
+    "name": "straight past a side branch",
+    "cells": [[0,1,0], [1,1,0], [2,1,0], [1,0,0]],
+    "branchFrom": {"3":1},
+    "moves": [
+      {"input":1, "aim":1, "arrive":1},
+      {"input":1, "aim":2, "arrive":2, "passageArrive":1}
     ]
   }
 ]

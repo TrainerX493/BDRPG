@@ -393,8 +393,8 @@ fn stair_flights_are_capped_at_the_maximum_riser_count() {
 }
 
 /// Current, documented behavior (R1 M4, deferred): automatic exterior walls are
-/// generated per level, so a stair between differently leveled neighbors needs an
-/// explicit opening on both the lower and the upper edge.
+/// generated per level, so a stair between neighbors more than the step allowance
+/// apart needs an explicit opening on both the lower and the upper edge.
 #[test]
 fn generated_exterior_walls_block_a_stair_until_both_edges_are_opened() {
     let lower = Cell::new(0, 0, 0);
@@ -628,4 +628,335 @@ fn a_slab_beside_a_walk_grazes_at_exactly_half_the_body_width() {
             SurfaceRef::Custom(slab)
         )))
     );
+}
+
+#[test]
+fn floors_within_the_step_allowance_link_both_ways_and_walk() {
+    let foot = Cell::new(0, 0, 0);
+    for side in Side::ALL {
+        for rise in [1, -1] {
+            let mut next = foot.neighbor(side).unwrap();
+            next.level = Elevation(rise);
+            let map = pair(foot, next).compile();
+            for link in [EDGE, LinkId::Neighbor(B, A)] {
+                assert_eq!(map.links()[&link].travel, Travel::Walk, "{side:?} {rise}");
+                assert_eq!(
+                    map.traversal(link),
+                    Some(&Traversal::Walk),
+                    "{side:?} {rise}"
+                );
+            }
+            let mut player = map.try_preview().unwrap();
+            assert!(player.follow(EDGE) && player.follow(LinkId::Neighbor(B, A)));
+            next.level = Elevation(2 * rise);
+            assert!(
+                pair(foot, next).compile().links().is_empty(),
+                "{side:?} {rise}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_custom_step_allowance_changes_which_neighbours_link() {
+    let linked = |step_mm, rise| {
+        pair(Cell::new(0, 0, 0), Cell::new(1, 0, rise))
+            .edited(&[Edit::SetDimensions(Dimensions {
+                step_mm,
+                ..Dimensions::default()
+            })])
+            .unwrap()
+            .compile()
+            .traversal(EDGE)
+            .copied()
+    };
+    assert_eq!(linked(249, 1), None);
+    assert_eq!(linked(250, 1), Some(Traversal::Walk));
+    assert_eq!(linked(499, 2), None);
+    assert_eq!(linked(500, 2), Some(Traversal::Walk));
+    assert_eq!(linked(500, -2), Some(Traversal::Walk));
+}
+
+#[test]
+fn boundaries_on_either_face_of_a_step_follow_level_edge_rules() {
+    let step = pair(Cell::new(0, 0, 0), Cell::new(1, 0, 1));
+    let faces = [(A, Side::East), (B, Side::West)];
+    let both = [EDGE, LinkId::Neighbor(B, A)];
+    let with = |edits: &[Edit]| step.edited(edits).unwrap().compile();
+    let set = |(node, side): (NodeId, Side), id, kind| {
+        Edit::SetBoundary(
+            node,
+            side,
+            Boundary {
+                id: BoundaryId(id),
+                kind,
+            },
+        )
+    };
+    for face in faces {
+        let walled = with(&[set(face, 1, BoundaryKind::Wall)]);
+        assert!(walled.links().is_empty(), "{face:?}");
+        for (kind, travel) in [
+            (BoundaryKind::Door, Travel::Door(BoundaryId(1))),
+            (BoundaryKind::Opening, Travel::Walk),
+        ] {
+            let map = with(&[set(face, 1, kind)]);
+            for link in both {
+                assert_eq!(map.links()[&link].travel, travel, "{face:?} {kind:?}");
+                assert_eq!(
+                    map.traversal(link),
+                    Some(&Traversal::Walk),
+                    "{face:?} {kind:?}"
+                );
+            }
+        }
+    }
+    let opened_and_walled = with(&[
+        set(faces[0], 1, BoundaryKind::Opening),
+        set(faces[1], 2, BoundaryKind::Wall),
+    ]);
+    assert!(opened_and_walled.links().is_empty());
+    let opened_and_doored = with(&[
+        set(faces[0], 1, BoundaryKind::Opening),
+        set(faces[1], 2, BoundaryKind::Door),
+    ]);
+    for link in both {
+        assert_eq!(
+            opened_and_doored.links()[&link].travel,
+            Travel::Door(BoundaryId(2))
+        );
+    }
+    let two_doors = with(&[
+        set(faces[1], 2, BoundaryKind::Door),
+        set(faces[0], 3, BoundaryKind::Door),
+    ]);
+    for link in both {
+        assert_eq!(two_doors.links()[&link].travel, Travel::Door(BoundaryId(3)));
+    }
+}
+
+/// A slab over the last half meter before the riser: the body clears it standing below
+/// (head at 1.8 m) but not after rising 0.25 m, unless the slab is one level higher.
+#[test]
+fn a_step_needs_headroom_where_it_rises() {
+    let ceiling = SurfaceRef::Custom(SurfaceId(1));
+    for (level, expected) in [
+        (8, Traversal::Blocked(Obstruction::Surface(ceiling))),
+        (9, Traversal::Walk),
+    ] {
+        let map = pair(Cell::new(0, 0, 0), Cell::new(1, 0, 1))
+            .edited(&[Edit::Layout(LayoutEdit::AddSurface(
+                SurfaceId(1),
+                Surface {
+                    min: [3, 0],
+                    max: [4, 4],
+                    level: Elevation(level),
+                },
+            ))])
+            .unwrap()
+            .compile();
+        assert!(map.try_preview().is_ok());
+        for link in [EDGE, LinkId::Neighbor(B, A)] {
+            assert_eq!(map.traversal(link), Some(&expected), "{level} {link:?}");
+        }
+    }
+}
+
+#[test]
+fn generated_walls_are_suppressed_exactly_between_step_neighbours() {
+    let (a, b, c) = (Cell::new(0, 0, 0), Cell::new(1, 0, 1), Cell::new(0, 1, 2));
+    let base = pair(a, b)
+        .edited(&[Edit::Paint(NodeId(3), c), Edit::SetExteriorWalls(true)])
+        .unwrap();
+    let mut expected = vec![
+        a.edge(Side::North),
+        a.edge(Side::West),
+        a.edge(Side::South),
+        b.edge(Side::North),
+        b.edge(Side::East),
+        b.edge(Side::South),
+        c.edge(Side::North),
+        c.edge(Side::East),
+        c.edge(Side::South),
+        c.edge(Side::West),
+    ];
+    expected.sort();
+    let generated = |map: &Dungeon| {
+        map.compile()
+            .generated_walls()
+            .keys()
+            .copied()
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(generated(&base), expected);
+    let walled = base
+        .edited(&[Edit::SetBoundary(
+            A,
+            Side::East,
+            boundary(BoundaryKind::Wall),
+        )])
+        .unwrap();
+    assert!(walled.compile().links().is_empty());
+    assert_eq!(generated(&walled), expected);
+}
+
+/// Two floors 0.25 m apart beside A: the lower one is under the upper one's slab.
+#[test]
+fn stacked_candidates_each_get_their_own_link_and_verdict() {
+    let c = NodeId(3);
+    let map = pair(Cell::new(0, 0, 0), Cell::new(1, 0, 0))
+        .edited(&[Edit::Paint(c, Cell::new(1, 0, 1))])
+        .unwrap()
+        .compile();
+    assert_eq!(
+        map.traversal(EDGE),
+        Some(&Traversal::Blocked(Obstruction::Surface(
+            SurfaceRef::Floor(c)
+        )))
+    );
+    assert_eq!(
+        map.traversal(LinkId::Neighbor(A, c)),
+        Some(&Traversal::Walk)
+    );
+    assert_eq!(
+        map.traversal(LinkId::Neighbor(c, A)),
+        Some(&Traversal::Walk)
+    );
+}
+
+#[test]
+fn steps_link_at_extreme_cells_levels_and_allowances() {
+    let (min, max) = (i32::MIN, i32::MAX);
+    let (low, high) = (i16::MIN, i16::MAX);
+    let tall = Dimensions {
+        elevation_mm: 1,
+        step_mm: 100_000,
+        ..Dimensions::default()
+    };
+    for (dims, from, to) in [
+        (
+            Dimensions::default(),
+            Cell::new(min, min, low),
+            Cell::new(min + 1, min, low + 1),
+        ),
+        (
+            Dimensions::default(),
+            Cell::new(max, max - 1, high - 1),
+            Cell::new(max, max, high),
+        ),
+        (tall, Cell::new(0, 0, low), Cell::new(1, 0, high)),
+    ] {
+        let map = pair(from, to)
+            .edited(&[Edit::SetDimensions(dims)])
+            .unwrap()
+            .compile();
+        for link in [EDGE, LinkId::Neighbor(B, A)] {
+            assert_eq!(
+                map.traversal(link),
+                Some(&Traversal::Walk),
+                "{from:?} {to:?}"
+            );
+        }
+    }
+}
+
+/// A 2.0 m beam over the lower floor whose widened box ends exactly at the rise: the
+/// head (1.8 m) passes under it and rises 0.25 m only past it. With a 2.0 m doorway the
+/// rise lifts the head into a lower face's lintel but stays under an upper face's.
+#[test]
+fn a_step_rises_half_a_body_width_short_of_the_upper_floor() {
+    let foot = Cell::new(0, 0, 0);
+    let both = [EDGE, LinkId::Neighbor(B, A)];
+    for side in Side::ALL {
+        let mut head = foot.neighbor(side).unwrap();
+        head.level = Elevation(1);
+        let (min, max) = match side {
+            Side::East => ([0, 0], [3, 4]),
+            Side::West => ([1, 0], [4, 4]),
+            Side::South => ([0, 0], [4, 3]),
+            Side::North => ([0, 1], [4, 4]),
+        };
+        let beam = Surface {
+            min,
+            max,
+            level: Elevation(8),
+        };
+        let map = pair(foot, head)
+            .edited(&[Edit::Layout(LayoutEdit::AddSurface(SurfaceId(1), beam))])
+            .unwrap()
+            .compile();
+        for link in both {
+            assert_eq!(
+                map.traversal(link),
+                Some(&Traversal::Walk),
+                "{side:?} {link:?}"
+            );
+        }
+    }
+    let low_door = Edit::SetDimensions(Dimensions {
+        door_height_mm: 2000,
+        ..Dimensions::default()
+    });
+    let head = Cell::new(1, 0, 1);
+    for (node, side, expected) in [
+        (
+            A,
+            Side::East,
+            Traversal::Blocked(Obstruction::AuthoredBoundary(
+                foot.edge(Side::East),
+                BoundaryId(1),
+            )),
+        ),
+        (B, Side::West, Traversal::Walk),
+    ] {
+        let map = pair(foot, head)
+            .edited(&[
+                low_door.clone(),
+                Edit::SetBoundary(node, side, boundary(BoundaryKind::Door)),
+            ])
+            .unwrap()
+            .compile();
+        for link in both {
+            assert_eq!(map.traversal(link), Some(&expected), "{side:?} {link:?}");
+        }
+    }
+}
+
+/// One low ceiling over the rise, another over the far half of the upper floor:
+/// each direction reports the one it meets first.
+#[test]
+fn a_step_down_reports_the_obstruction_it_meets_first() {
+    let ceiling = |id, min, max| {
+        Edit::Layout(LayoutEdit::AddSurface(
+            SurfaceId(id),
+            Surface {
+                min,
+                max,
+                level: Elevation(8),
+            },
+        ))
+    };
+    let map = pair(Cell::new(0, 0, 0), Cell::new(1, 0, 1))
+        .edited(&[ceiling(1, [3, 0], [4, 4]), ceiling(2, [6, 0], [8, 4])])
+        .unwrap()
+        .compile();
+    let blocked = |id| {
+        Some(Traversal::Blocked(Obstruction::Surface(
+            SurfaceRef::Custom(SurfaceId(id)),
+        )))
+    };
+    assert_eq!(map.traversal(EDGE).copied(), blocked(1));
+    assert_eq!(map.traversal(LinkId::Neighbor(B, A)).copied(), blocked(2));
+}
+
+/// The one-riser flight's tread stands in the step's level walk, so the stair
+/// carries the body and the step beside it does not.
+#[test]
+fn a_step_beside_an_enabled_stair_is_blocked_by_its_treads() {
+    let map = stair_run(Cell::new(0, 0, 0), Cell::new(1, 0, 1)).compile();
+    assert_eq!(map.traversal(STAIR), Some(&Traversal::Stair));
+    let tread = Traversal::Blocked(Obstruction::StairTread(TransitionId(1)));
+    for link in [EDGE, LinkId::Neighbor(B, A)] {
+        assert_eq!(map.traversal(link), Some(&tread), "{link:?}");
+    }
 }

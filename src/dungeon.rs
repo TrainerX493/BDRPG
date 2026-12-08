@@ -1,7 +1,7 @@
 //! Sparse, authored cardinal structures. Only a successful transaction replaces the map.
 use crate::layout::{Layout, LayoutClaims, LayoutEdit, LayoutError};
 use crate::metrics::Dimensions;
-use crate::spatial::{Cell, Edge, Side};
+use crate::spatial::{Cell, Edge, Elevation, Side};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
@@ -211,6 +211,21 @@ impl Dungeon {
 
     pub fn at(&self, cell: Cell) -> Option<NodeId> {
         self.occupants.get(&cell).copied()
+    }
+
+    /// Floors in `around`'s column whose height differs from it by at most the step allowance.
+    pub(crate) fn within_step(&self, around: Cell) -> impl Iterator<Item = (Cell, NodeId)> + '_ {
+        // `Dimensions::validate` caps `step_mm` at 100 000, so the reach fits in i32.
+        let reach = (self.dimensions.step_mm / self.dimensions.elevation_mm) as i32;
+        let bound = |offset: i32| Cell {
+            level: Elevation(
+                (i32::from(around.level.0) + offset).clamp(i16::MIN.into(), i16::MAX.into()) as i16,
+            ),
+            ..around
+        };
+        self.occupants
+            .range(bound(-reach)..=bound(reach))
+            .map(|(&cell, &id)| (cell, id))
     }
 
     fn cell(&self, id: NodeId) -> Result<Cell, EditError> {

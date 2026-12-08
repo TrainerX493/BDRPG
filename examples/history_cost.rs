@@ -1,18 +1,79 @@
 //! Measure native history cost for one map size per process.
-//! cargo run --release --example history_cost -- 32
-use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, History, NodeId};
-use bdrpg::spatial::{Cell, Side};
+//! cargo run --release --example history_cost -- 64
+use bdrpg::dungeon::{
+    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, History, NodeId, Transition, TransitionId,
+    TransitionKind,
+};
+use bdrpg::layout::{Anchor, AnchorId, LayoutEdit, Surface, SurfaceId, SurfaceRef};
+use bdrpg::spatial::{Cell, Elevation, Side};
+use std::alloc::{GlobalAlloc, System};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
-const ROUNDS: usize = 20;
+const ROUNDS: usize = 10;
 const WIDTH: usize = 8;
+// Per round: WIDTH level-0 floors plus one upper floor; WIDTH walls plus one allocated opening.
+const STRIDE: usize = WIDTH + 1;
+const CYCLES: usize = 10;
+const BRANCH_UNDOS: usize = 4;
+
+/// Counts requested heap bytes, excluding allocator headers and fragmentation.
+struct Counting;
+
+static LIVE: AtomicUsize = AtomicUsize::new(0);
+
+unsafe impl GlobalAlloc for Counting {
+    unsafe fn alloc(&self, layout: std::alloc::Layout) -> *mut u8 {
+        let ptr = unsafe { System.alloc(layout) };
+        if !ptr.is_null() {
+            LIVE.fetch_add(layout.size(), Ordering::Relaxed);
+        }
+        ptr
+    }
+    unsafe fn dealloc(&self, ptr: *mut u8, layout: std::alloc::Layout) {
+        unsafe { System.dealloc(ptr, layout) };
+        LIVE.fetch_sub(layout.size(), Ordering::Relaxed);
+    }
+    unsafe fn realloc(&self, ptr: *mut u8, layout: std::alloc::Layout, size: usize) -> *mut u8 {
+        let moved = unsafe { System.realloc(ptr, layout, size) };
+        if !moved.is_null() {
+            LIVE.fetch_add(size, Ordering::Relaxed);
+            LIVE.fetch_sub(layout.size(), Ordering::Relaxed);
+        }
+        moved
+    }
+}
+
+#[global_allocator]
+static ALLOCATOR: Counting = Counting;
+
+fn live() -> usize {
+    LIVE.load(Ordering::Relaxed)
+}
+
+/// A clone has the same tree shape as its source, so its allocation is the map's heap size.
+fn heap_bytes(map: &Dungeon) -> usize {
+    let before = live();
+    let copy = map.clone();
+    let size = live() - before;
+    drop(copy);
+    size
+}
+
+/// Live heap minus the current map: the bytes the undo log adds on top of `base`.
+fn log_bytes(history: &History, base: usize) -> usize {
+    let total = live();
+    total - heap_bytes(history.map()) - base
+}
 
 fn grid_node(size: usize, x: usize, z: usize) -> NodeId {
     NodeId((1 + x + z * size) as u64)
 }
 
-fn initial_map(size: usize) -> Dungeon {
-    let mut edits = Vec::with_capacity(size * size + size * size / 8 + 1);
+/// A filled square with a north wall on every eighth row, or with `dense` north and west
+/// walls on every cell.
+fn initial_map(size: usize, dense: bool) -> Dungeon {
+    let mut edits = Vec::new();
     for z in 0..size {
         for x in 0..size {
             edits.push(Edit::Paint(
@@ -21,16 +82,25 @@ fn initial_map(size: usize) -> Dungeon {
             ));
         }
     }
-    for z in (0..size).step_by(8) {
+    let (rows, sides): (usize, &[Side]) = if dense {
+        (1, &[Side::North, Side::West])
+    } else {
+        (8, &[Side::North])
+    };
+    let mut id = 0;
+    for z in (0..size).step_by(rows) {
         for x in 0..size {
-            edits.push(Edit::SetBoundary(
-                grid_node(size, x, z),
-                Side::North,
-                Boundary {
-                    id: BoundaryId((1 + z / 8 * size + x) as u64),
-                    kind: BoundaryKind::Wall,
-                },
-            ));
+            for &side in sides {
+                id += 1;
+                edits.push(Edit::SetBoundary(
+                    grid_node(size, x, z),
+                    side,
+                    Boundary {
+                        id: BoundaryId(id),
+                        kind: BoundaryKind::Wall,
+                    },
+                ));
+            }
         }
     }
     edits.push(Edit::SetStart(Some(grid_node(size, 0, 0))));
@@ -39,90 +109,142 @@ fn initial_map(size: usize) -> Dungeon {
         .expect("valid initial map")
 }
 
-fn extension_node(size: usize, round: usize, column: usize) -> NodeId {
-    NodeId((1 + size * size + round * WIDTH + column) as u64)
-}
-
-fn extension_cell(size: usize, round: usize, column: usize) -> Cell {
-    Cell::new((size + column) as i32, (round * 2) as i32, 0)
-}
-
-fn extension_boundary(size: usize, round: usize, column: usize, kind: BoundaryKind) -> Boundary {
-    Boundary {
-        id: BoundaryId((1 + size * size / 8 + round * WIDTH + column) as u64),
+/// Ten transactions per round on row `2 * round` east of the square, then one branch
+/// transaction per cycle on row -2. All IDs come from the initial map's allocators.
+fn strokes(size: usize, map: &Dungeon) -> Vec<Vec<Edit>> {
+    let node0 = map.next_node_id().unwrap().0 as usize;
+    let boundary0 = map.next_boundary_id().unwrap().0 as usize;
+    let transition0 = map.next_transition_id().unwrap().0;
+    let surface0 = map.layout().next_surface_id().unwrap().0;
+    let anchor0 = map.layout().next_anchor_id().unwrap().0;
+    let node = |round: usize, column: usize| NodeId((node0 + round * STRIDE + column) as u64);
+    let cell = |round: usize, column: usize, level: i16| {
+        Cell::new((size + column) as i32, (round * 2) as i32, level)
+    };
+    let boundary = |round: usize, column: usize, kind| Boundary {
+        id: BoundaryId((boundary0 + round * STRIDE + column) as u64),
         kind,
-    }
-}
-
-fn strokes(size: usize) -> Vec<Vec<Edit>> {
-    let mut strokes = Vec::new();
+    };
+    let mut strokes = Vec::with_capacity(ROUNDS * 10 + CYCLES);
     for round in 0..ROUNDS {
-        let floor = |column| extension_node(size, round, column);
-        let boundary = |column, kind| {
-            Edit::SetBoundary(
-                floor(column),
-                Side::North,
-                extension_boundary(size, round, column, kind),
-            )
+        let floor = |column| node(round, column);
+        let wall = |column, kind| {
+            Edit::SetBoundary(floor(column), Side::North, boundary(round, column, kind))
         };
-        strokes.push(
+        let stair = TransitionId(transition0 + round as u64);
+        let surface = SurfaceId(surface0 + round as u64);
+        let units = i64::from(map.layout().subdivisions());
+        let row = (round * 2 + 1) as i64;
+        strokes.extend([
             (0..WIDTH)
-                .map(|column| Edit::Paint(floor(column), extension_cell(size, round, column)))
+                .map(|column| Edit::Paint(floor(column), cell(round, column, 0)))
                 .collect(),
-        );
-        strokes.push(
             (0..WIDTH)
-                .map(|column| boundary(column, BoundaryKind::Wall))
+                .map(|column| wall(column, BoundaryKind::Wall))
                 .collect(),
-        );
-        strokes.push(vec![
-            boundary(2, BoundaryKind::Door),
-            boundary(5, BoundaryKind::Door),
+            vec![wall(2, BoundaryKind::Door), wall(5, BoundaryKind::Door)],
+            // Reuses the wall's ID, then allocates the next boundary ID for a bare edge.
+            vec![
+                Edit::Open(floor(3), Side::North),
+                Edit::Open(floor(4), Side::South),
+            ],
+            vec![Edit::Layout(LayoutEdit::AddSurface(
+                surface,
+                Surface {
+                    min: [size as i64 * units, row * units],
+                    max: [(size + WIDTH) as i64 * units, (row + 1) * units],
+                    level: Elevation(0),
+                },
+            ))],
+            vec![
+                Edit::Layout(LayoutEdit::AddAnchor(
+                    AnchorId(anchor0 + 2 * round as u64),
+                    Anchor {
+                        owner: SurfaceRef::Custom(surface),
+                        offset: [units / 2, units / 2],
+                    },
+                )),
+                Edit::Layout(LayoutEdit::AddAnchor(
+                    AnchorId(anchor0 + 2 * round as u64 + 1),
+                    Anchor {
+                        owner: SurfaceRef::Floor(floor(1)),
+                        offset: [0, 0],
+                    },
+                )),
+            ],
+            vec![
+                Edit::Paint(floor(WIDTH), cell(round, 0, 1)),
+                Edit::AddTransition(Transition {
+                    id: stair,
+                    from: floor(0),
+                    to: floor(WIDTH),
+                    kind: TransitionKind::Stair,
+                }),
+            ],
+            vec![Edit::SetStairRun(stair, true)],
+            vec![Edit::Erase(floor(6)), Edit::Erase(floor(7))],
+            vec![Edit::SetStart(Some(floor(0)))],
         ]);
-        strokes.push(vec![Edit::Erase(floor(6)), Edit::Erase(floor(7))]);
-        strokes.push(vec![Edit::SetStart(Some(floor(0)))]);
+    }
+    for cycle in 0..CYCLES {
+        let fresh = node(ROUNDS, cycle);
+        strokes.push(vec![
+            Edit::Paint(fresh, Cell::new((size + cycle) as i32, -2, 0)),
+            Edit::SetBoundary(
+                fresh,
+                Side::North,
+                boundary(ROUNDS, cycle, BoundaryKind::Wall),
+            ),
+        ]);
     }
     strokes
 }
 
-fn check_layout(map: &Dungeon, size: usize, rounds: usize) {
-    assert_eq!(map.floors().len(), size * size + 6 * rounds);
-    assert_eq!(map.boundaries().len(), size * size / 8 + 6 * rounds);
-    assert_eq!(map.start(), Some(extension_node(size, rounds - 1, 0)));
-    for z in 0..size {
-        for x in 0..size {
-            let cell = Cell::new(x as i32, z as i32, 0);
-            assert_eq!(map.at(cell), Some(grid_node(size, x, z)));
-            if z % 8 == 0 {
-                let wall = map.boundaries()[&cell.edge(Side::North)];
-                assert_eq!(wall.kind, BoundaryKind::Wall);
-                assert_eq!(wall.id, BoundaryId((1 + z / 8 * size + x) as u64));
-            }
-        }
+/// Stroke indices from the initial map, ignoring the 50-entry cap.
+struct Oracle {
+    done: Vec<usize>,
+    undone: Vec<usize>,
+}
+
+impl Oracle {
+    fn commit(&mut self, stroke: usize) {
+        self.done.push(stroke);
+        self.undone.clear();
     }
-    for round in 0..rounds {
-        for column in 0..6 {
-            let cell = extension_cell(size, round, column);
-            let kind = if column == 2 || column == 5 {
-                BoundaryKind::Door
-            } else {
-                BoundaryKind::Wall
-            };
-            assert_eq!(map.at(cell), Some(extension_node(size, round, column)));
-            assert_eq!(
-                map.boundaries().get(&cell.edge(Side::North)),
-                Some(&extension_boundary(size, round, column, kind))
-            );
-        }
+    fn undo(&mut self) {
+        self.undone.push(self.done.pop().unwrap());
+    }
+    fn redo(&mut self) {
+        self.done.push(self.undone.pop().unwrap());
+    }
+    /// Compare geometry only: undo and redo carry allocation high-water marks forward.
+    fn check(&self, map: &Dungeon, initial: &Dungeon, strokes: &[Vec<Edit>]) {
+        let expected = self.done.iter().fold(initial.clone(), |map, &i| {
+            map.edited(&strokes[i]).expect("replayable stroke")
+        });
+        assert_eq!(map.floors(), expected.floors());
+        assert_eq!(map.boundaries(), expected.boundaries());
+        assert_eq!(map.transitions(), expected.transitions());
+        assert_eq!(map.stair_runs(), expected.stair_runs());
+        assert_eq!(map.start(), expected.start());
+        let (actual, expected) = (map.layout().records(), expected.layout().records());
+        assert_eq!(actual.surfaces, expected.surfaces);
+        assert_eq!(actual.anchors, expected.anchors);
     }
 }
 
-fn measure_commits(history: &mut History, strokes: &[Vec<Edit>]) -> (Duration, Duration) {
-    let mut times = Vec::with_capacity(strokes.len());
-    for stroke in strokes {
+fn measure_commits(
+    history: &mut History,
+    oracle: &mut Oracle,
+    strokes: &[Vec<Edit>],
+    range: std::ops::Range<usize>,
+) -> (Duration, Duration) {
+    let mut times = Vec::with_capacity(range.len());
+    for i in range {
         let start = Instant::now();
-        history.commit(stroke).expect("valid editing stroke");
+        history.commit(&strokes[i]).expect("valid editing stroke");
         times.push(start.elapsed());
+        oracle.commit(i);
     }
     let total = times.iter().sum();
     times.sort_unstable();
@@ -144,57 +266,102 @@ fn rss_growth(before: Option<i64>, after: Option<i64>) -> String {
 }
 
 fn main() -> Result<(), String> {
-    let args: Vec<_> = std::env::args_os().skip(1).collect();
-    let size = match args.as_slice() {
-        [value] if value == "32" => 32,
-        [value] if value == "128" => 128,
-        _ => return Err("usage: history_cost <32|128> (one size per process)".into()),
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let (size, dense) = match args.as_slice() {
+        [size] => (size, false),
+        [size, mode] if mode == "dense" => (size, true),
+        _ => (&String::new(), false),
     };
+    let size = size
+        .parse()
+        .ok()
+        .filter(|&size: &usize| size > 0)
+        .ok_or("usage: history_cost SIZE [dense] (one size per process, e.g. 32, 64 or 128)")?;
 
-    let mut history = History::new(initial_map(size));
-    let batches = strokes(size);
-    let center = batches.len() / 2;
+    let initial = initial_map(size, dense);
+    let batches = strokes(size, &initial);
+    let main = ROUNDS * 10;
+    let center = main / 2;
+    let mut oracle = Oracle {
+        done: Vec::with_capacity(batches.len()),
+        undone: Vec::with_capacity(batches.len()),
+    };
+    let mut history = History::new(initial.clone());
+    let snapshot_start = heap_bytes(history.map());
+    let base = log_bytes(&history, 0);
     let initial_rss = rss_kib();
-    let (fill, _) = measure_commits(&mut history, &batches[..center]);
-    let full_rss = rss_kib();
-    let (evict, p95) = measure_commits(&mut history, &batches[center..]);
-    let evict_rss = rss_kib();
 
-    check_layout(history.map(), size, ROUNDS);
+    let (fill, _) = measure_commits(&mut history, &mut oracle, &batches, 0..center);
+    let fill_rss = rss_kib();
+    let fill_log = log_bytes(&history, base);
+    let (evict, p95) = measure_commits(&mut history, &mut oracle, &batches, center..main);
+    let evict_rss = rss_kib();
+    let evict_log = log_bytes(&history, base);
+    let snapshot_end = heap_bytes(history.map());
+    oracle.check(history.map(), &initial, &batches);
+
     let start = Instant::now();
     for _ in 0..center {
         assert!(history.undo());
     }
     let undo = start.elapsed();
     assert!(!history.undo(), "oldest revisions should be evicted");
-    check_layout(history.map(), size, ROUNDS / 2);
+    (0..center).for_each(|_| oracle.undo());
+    oracle.check(history.map(), &initial, &batches);
     let start = Instant::now();
     for _ in 0..center {
         assert!(history.redo());
     }
     let redo = start.elapsed();
     assert!(!history.redo());
-    check_layout(history.map(), size, ROUNDS);
+    (0..center).for_each(|_| oracle.redo());
+    oracle.check(history.map(), &initial, &batches);
 
-    // Drop the last round and branch from a new edit.
-    for _ in 0..5 {
-        assert!(history.undo());
+    // Each cycle undoes four, redoes one, then abandons the other three with a new edit.
+    let start = Instant::now();
+    for cycle in 0..CYCLES {
+        for _ in 0..BRANCH_UNDOS {
+            assert!(history.undo());
+        }
+        assert!(history.redo());
+        history.commit(&batches[main + cycle]).expect("branch");
+        assert!(!history.redo(), "new edit should discard redo");
     }
-    check_layout(history.map(), size, ROUNDS - 1);
-    let fresh = extension_node(size, ROUNDS, 0);
-    let at = extension_cell(size, ROUNDS, 0);
-    history.commit(&[Edit::Paint(fresh, at)]).expect("branch");
-    assert_eq!(history.map().at(at), Some(fresh));
-    assert!(!history.redo(), "new edit should discard redo");
+    let branch = start.elapsed();
+    let branch_log = log_bytes(&history, base);
+    for cycle in 0..CYCLES {
+        (0..BRANCH_UNDOS).for_each(|_| oracle.undo());
+        oracle.redo();
+        oracle.commit(main + cycle);
+    }
+    oracle.check(history.map(), &initial, &batches);
+    drop(history);
 
+    // The same 100 transactions without history: each replaced map is dropped.
+    let mut map = initial.clone();
+    let start = Instant::now();
+    for stroke in &batches[..main] {
+        map = map.edited(stroke).expect("valid editing stroke");
+    }
+    let plain = start.elapsed();
+
+    let kib = |bytes: usize| bytes / 1024;
     println!(
-        "size={size} fill50_us={} evict50_us={} evict_p95_us={} undo50_ns={} redo50_ns={} fill_rss_delta_kib={} evict_rss_delta_kib={}",
+        "size={size} walls={} fill50_us={} evict50_us={} evict_p95_us={} undo50_ns={} redo50_ns={} branch10_us={} plain100_us={} map_start_kib={} map_end_kib={} log_fill_kib={} log_evict_kib={} log_branch_kib={} fill_rss_delta_kib={} evict_rss_delta_kib={}",
+        if dense { "dense" } else { "every8" },
         fill.as_micros(),
         evict.as_micros(),
         p95.as_micros(),
         undo.as_nanos(),
         redo.as_nanos(),
-        rss_growth(initial_rss, full_rss),
+        branch.as_micros(),
+        plain.as_micros(),
+        kib(snapshot_start),
+        kib(snapshot_end),
+        kib(fill_log),
+        kib(evict_log),
+        kib(branch_log),
+        rss_growth(initial_rss, fill_rss),
         rss_growth(initial_rss, evict_rss),
     );
     Ok(())
