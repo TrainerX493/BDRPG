@@ -30,7 +30,7 @@ Every coherent implementation task requires it ([AGENTS.md](../../AGENTS.md)). T
 - **Review discussion lives in the issue, or in the PR when the owner asked for one.** A requested PR opens as a draft before the first review. The lead posts each reviewer's report verbatim as a comment there, with the brief in a collapsed `<details>` block, and answers findings and corrections in the same thread. Reviewers return their report as their final answer and write no files.
 - **The repository keeps a short summary.** When a review series ends, the lead writes `docs/reviews/<series>.md` (for example `R1.md`): one row per round with the reviewed commit, verdict and a link to the report comment; the fixes applied; each deferral with its justification or the audit row or issue that holds it; anything not yet reinspected; and the checkpoint. Design decisions go in the [decision register](../DESIGN-DECISIONS.md) or an [ADR](../adr/), not in the summary.
 - **Evidence that a claim relies on** goes in `docs/reviews/evidence/<date>-<topic>/`.
-- **Reviewers clean up before reporting.** They keep build directories and probe outputs in a `review-*` or `probe-*` directory under `~/.cache/bdrpg/`, not their session scratchpad, which `tools/clean-scratch.sh` may delete once the session has been idle for 6 hours. They delete them once the report records the hashes and results. They keep anything a claim depends on and name its path in the report, and the lead commits it to `docs/reviews/evidence/`.
+- **Reviewers clean up before reporting.** They keep build directories and probe outputs in a `review-*` or `probe-*` directory under `~/.cache/bdrpg/`, not their session scratchpad, which `tools/clean-scratch.sh` may delete once nothing in it has changed for 24 hours. They delete them once the report records the hashes and results. They keep anything a claim depends on and name its path in the report, and the lead commits it to `docs/reviews/evidence/`.
 
 ## Scratch cleanup
 
@@ -39,7 +39,7 @@ Every coherent implementation task requires it ([AGENTS.md](../../AGENTS.md)). T
 - **Session scratchpads** under `/tmp/claude-$UID/`, only in directories named after this repository or one of its worktrees. Other projects' scratchpads are never listed.
 - **`~/.cache/bdrpg/`**, only `review-*` and `probe-*` directories. It lists everything else there, such as the toolchains, as skipped. It never looks at `~/.bend/`.
 
-It skips anything modified in the last 6 hours, so it doesn't remove files a running session is using. Change the window with `--age HOURS`, or ignore it with `--all`. It also lists linked worktrees. A worktree is finished when it has commits of its own, its HEAD is reachable from `master`, and it has no uncommitted changes. One without commits is listed as unused and never removed. It removes finished worktrees only with `--worktrees --apply`, after the owner approves (see [Checkpoints](#checkpoints)). It never deletes branches or tags.
+It skips anything modified in the last 24 hours, so it doesn't remove files a running session is using. Change the window with `--age HOURS`, or ignore it with `--all`. It also lists linked worktrees. A worktree is finished when it has commits of its own and every commit its HEAD has pointed at is on `master`. It keeps a finished worktree that is locked, used in the last 24 hours, has uncommitted or untracked changes, or holds captures in `.evidence/`. One without commits is listed as unused and never removed. It removes finished worktrees only with `--worktrees --apply`, after the owner approves (see [Checkpoints](#checkpoints)). It never deletes branches or tags.
 
 Nothing runs it automatically. Claude Code fires its `SessionEnd` hook whenever its process exits, and T3 Code resumes the same session, with the same scratchpad, in a new process. A session-end hook would therefore delete a live conversation's scratchpad.
 
@@ -73,7 +73,7 @@ Run `tools/verify.sh` from any directory. It runs these steps in order, stops at
 4. `cargo test --workspace --locked --offline` with `RUSTFLAGS="-D warnings"`, in debug and in `--release`
 5. `python3 editor/build.py`, then `node tests/workshop.mjs` and `node tests/workshop-ui.mjs`
 6. The `walk` routes in the README, compared line for line with their expected output
-7. `tests/clean-scratch.sh`, the [scratch cleanup](#scratch-cleanup) fixture test
+7. `tests/clean-scratch.sh`, the [scratch cleanup](#scratch-cleanup) fixture test, which must leave git's global config untouched
 
 [CI](../../.github/workflows/verify.yml) runs the suite on every push and pull request, and [builds the desktop probe](../../.github/workflows/desktop-probe.yml) weekly and when `spikes/desktop` or the toolchain pin changes.
 
