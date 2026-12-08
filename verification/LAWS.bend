@@ -142,45 +142,42 @@ law link_of_one:
   for d: Nat
   {link_of(Graph{ns, [Link{a, b}]}, c, d) == Bool.and(same(a, c), same(b, d)) : Bool}
 
-# Membership holds nothing in an empty list and splits over append, so with
-# node_of_one and link_of_one it is fixed on every list.
-law has_node_nil:
-  for y: Nat
-  {has_node(Nil{}, y) == False{} : Bool}
-
-law has_node_append:
+# Membership splits over append. With the one-element laws above and same_eq,
+# this fixes node_of and link_of on every graph.
+law node_of_append:
   for ns: List<&2, Nat>
   for +ms: List<&2, Nat>
+  for +ls: List<&2, Link>
   for +y: Nat
-  {has_node(List.append(&2, Nat, ns, ms), y) == Bool.or(has_node(ns, y), has_node(ms, y)) : Bool}
+  {node_of(Graph{List.append(&2, Nat, ns, ms), ls}, y)
+    == Bool.or(node_of(Graph{ns, ls}, y), node_of(Graph{ms, ls}, y)) : Bool}
 
-law has_link_nil:
-  for a: Nat
-  for b: Nat
-  {has_link(Nil{}, a, b) == False{} : Bool}
-
-law has_link_append:
+law link_of_append:
+  for +ns: List<&2, Nat>
   for ls: List<&2, Link>
   for +ks: List<&2, Link>
   for +a: Nat
   for +b: Nat
-  {has_link(List.append(&2, Link, ls, ks), a, b) == Bool.or(has_link(ls, a, b), has_link(ks, a, b)) : Bool}
+  {link_of(Graph{ns, List.append(&2, Link, ls, ks)}, a, b)
+    == Bool.or(link_of(Graph{ns, ls}, a, b), link_of(Graph{ns, ks}, a, b)) : Bool}
 
-# Well-formedness holds for no links, splits over append, and holds for one
-# link exactly when both its ends are nodes, so it is fixed on every list.
-law links_within_nil:
+# A graph with no links is well formed, joined link lists are well formed
+# exactly when each is, and one link is well formed exactly when both its ends
+# are nodes. Together these fix wellformed on every graph.
+law wellformed_nil:
   for ns: List<&2, Nat>
-  {links_within(Nil{}, ns) == True{} : Bool}
+  {wellformed(Graph{ns, Nil{}}) == True{} : Bool}
 
-law links_within_append:
+law wellformed_append:
+  for +ns: List<&2, Nat>
   for ls: List<&2, Link>
   for +ks: List<&2, Link>
-  for +ns: List<&2, Nat>
-  {links_within(List.append(&2, Link, ls, ks), ns)
-    == Bool.and(links_within(ls, ns), links_within(ks, ns)) : Bool}
+  {wellformed(Graph{ns, List.append(&2, Link, ls, ks)})
+    == Bool.and(wellformed(Graph{ns, ls}), wellformed(Graph{ns, ks})) : Bool}
 
 law wellformed_one_link:
   for +ns: List<&2, Nat>
-  for a: Nat
-  for b: Nat
-  {wellformed(Graph{ns, [Link{a, b}]}) == Bool.and(has_node(ns, a), has_node(ns, b)) : Bool}
+  for +a: Nat
+  for +b: Nat
+  {wellformed(Graph{ns, [Link{a, b}]})
+    == Bool.and(node_of(Graph{ns, [Link{a, b}]}, a), node_of(Graph{ns, [Link{a, b}]}, b)) : Bool}

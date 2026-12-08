@@ -401,23 +401,17 @@ def L.node_of_one(a, y, ls):
 def L.link_of_one(ns, a, b, c, d):
   or_false(Bool.and(L.same(a, c), L.same(b, d)))
 
-def L.has_node_nil(y):
-  {==}
-
-def L.has_node_append(ns, ms, y):
+def L.node_of_append(ns, ms, ls, y):
   match ns:
     case Nil{}:
       {==}
     case Con{+h, +t}:
       +lhs = Bool.or(L.same(h, y), L.has_node(List.append(&2, Nat, t, ms), y))
       %or_assoc(L.same(h, y), L.has_node(t, y), L.has_node(ms, y)) : {lhs == _ : Bool}
-      %L.has_node_append(t, ms, y) : {lhs == Bool.or(L.same(h, y), _) : Bool}
+      %L.node_of_append(t, ms, ls, y) : {lhs == Bool.or(L.same(h, y), _) : Bool}
       {==}
 
-def L.has_link_nil(a, b):
-  {==}
-
-def L.has_link_append(ls, ks, a, b):
+def L.link_of_append(ns, ls, ks, a, b):
   match ls:
     case Nil{}:
       {==}
@@ -425,13 +419,13 @@ def L.has_link_append(ls, ks, a, b):
       +l = Bool.and(L.same(s, a), L.same(d, b))
       +lhs = Bool.or(l, L.has_link(List.append(&2, L.Link, t, ks), a, b))
       %or_assoc(l, L.has_link(t, a, b), L.has_link(ks, a, b)) : {lhs == _ : Bool}
-      %L.has_link_append(t, ks, a, b) : {lhs == Bool.or(l, _) : Bool}
+      %L.link_of_append(ns, t, ks, a, b) : {lhs == Bool.or(l, _) : Bool}
       {==}
 
-def L.links_within_nil(ns):
+def L.wellformed_nil(ns):
   {==}
 
-def L.links_within_append(ls, ks, ns):
+def L.wellformed_append(ns, ls, ks):
   match ls:
     case Nil{}:
       {==}
@@ -439,7 +433,7 @@ def L.links_within_append(ls, ks, ns):
       +l = Bool.and(L.has_node(ns, s), L.has_node(ns, d))
       +lhs = Bool.and(l, L.links_within(List.append(&2, L.Link, t, ks), ns))
       %and_assoc(l, L.links_within(t, ns), L.links_within(ks, ns)) : {lhs == _ : Bool}
-      %L.links_within_append(t, ks, ns) : {lhs == Bool.and(l, _) : Bool}
+      %L.wellformed_append(ns, t, ks) : {lhs == Bool.and(l, _) : Bool}
       {==}
 
 def L.wellformed_one_link(ns, a, b):
