@@ -144,8 +144,9 @@ impl Graph {
     }
 }
 
-/// The authored floors and transitions, after checking the compiled revision
-/// holds the same floors and exactly those links.
+/// The authored floors and transitions, after checking that every transition's
+/// ends are floors and that the compiled revision holds the same floors and
+/// exactly those links.
 fn graph_of(map: &Dungeon) -> Result<Graph, String> {
     let authored = Graph {
         nodes: map.floors().keys().map(|n| n.0).collect(),
@@ -156,6 +157,13 @@ fn graph_of(map: &Dungeon) -> Result<Graph, String> {
             .collect(),
     }
     .sorted();
+    if let Some(t) = map
+        .transitions()
+        .values()
+        .find(|t| !map.floors().contains_key(&t.from) || !map.floors().contains_key(&t.to))
+    {
+        return Err(format!("dangling transition {t:?}"));
+    }
     let revision = map.compile();
     let compiled = Graph {
         nodes: revision.floors().keys().map(|n| n.0).collect(),

@@ -3,8 +3,9 @@ import ./LAWS.bend as L
 
 # Proofs of the laws in LAWS.bend; see docs/FORMAL-VERIFICATION.md. Each
 # deletion law follows by induction on the graph's node or link list. The laws
-# on what the helpers mean follow by induction on IDs or from a Bool identity.
-# The Bool lemmas below do the propositional steps; none of them mentions a graph.
+# on what the helpers mean follow by induction on IDs or lists, or from a Bool
+# identity. The Bool lemmas below do the propositional steps; none of them
+# mentions a graph.
 
 # Bool algebra
 # ------------
@@ -138,22 +139,6 @@ def L.same_eq(a, b, e):
       Empty.absurd({1n+p == 0n : Nat}, clash(e))
     case 1n+p 1n+q:
       Equal.cong(Nat, Nat, n => 1n+n, p, q, L.same_eq(p, q, e))
-
-law same_sym:
-  for a: Nat
-  for b: Nat
-  {L.same(a, b) == L.same(b, a) : Bool}
-
-def same_sym(a, b):
-  match a b:
-    case 0n 0n:
-      {==}
-    case 0n 1n+q:
-      {==}
-    case 1n+p 0n:
-      {==}
-    case 1n+p 1n+q:
-      same_sym(p, q)
 
 # When h is y, h's equality with x is y's.
 law swap:
@@ -373,22 +358,37 @@ def or_false(a):
     case True{}:
       {==}
 
-law one_src:
+law and_true:
   for a: Bool
-  {Bool.and(Bool.or(a, False{}), True{}) == a : Bool}
+  {Bool.and(a, True{}) == a : Bool}
 
-def one_src(a):
+def and_true(a):
   match a:
     case False{}:
       {==}
     case True{}:
       {==}
 
-law one_dst:
+law or_assoc:
   for a: Bool
-  {Bool.and(Bool.and(Bool.or(a, False{}), True{}), True{}) == a : Bool}
+  for -b: Bool
+  for -c: Bool
+  {Bool.or(a, Bool.or(b, c)) == Bool.or(Bool.or(a, b), c) : Bool}
 
-def one_dst(a):
+def or_assoc(a, b, c):
+  match a:
+    case False{}:
+      {==}
+    case True{}:
+      {==}
+
+law and_assoc:
+  for a: Bool
+  for -b: Bool
+  for -c: Bool
+  {Bool.and(a, Bool.and(b, c)) == Bool.and(Bool.and(a, b), c) : Bool}
+
+def and_assoc(a, b, c):
   match a:
     case False{}:
       {==}
@@ -401,13 +401,46 @@ def L.node_of_one(a, y, ls):
 def L.link_of_one(ns, a, b, c, d):
   or_false(Bool.and(L.same(a, c), L.same(b, d)))
 
-def L.wellformed_one_src(a, b):
-  %Equal.sym(Bool, L.same(a, a), True{}, L.same_refl(a))
-    : {Bool.and(Bool.and(Bool.or(_, False{}), Bool.or(L.same(a, b), False{})), True{}) == L.same(a, b) : Bool}
-  one_src(L.same(a, b))
+def L.has_node_nil(y):
+  {==}
 
-def L.wellformed_one_dst(a, b):
-  %Equal.sym(Bool, L.same(b, b), True{}, L.same_refl(b))
-    : {Bool.and(Bool.and(Bool.or(L.same(b, a), False{}), Bool.or(_, False{})), True{}) == L.same(a, b) : Bool}
-  %same_sym(a, b) : {Bool.and(Bool.and(Bool.or(_, False{}), True{}), True{}) == L.same(a, b) : Bool}
-  one_dst(L.same(a, b))
+def L.has_node_append(ns, ms, y):
+  match ns:
+    case Nil{}:
+      {==}
+    case Con{+h, +t}:
+      +lhs = Bool.or(L.same(h, y), L.has_node(List.append(&2, Nat, t, ms), y))
+      %or_assoc(L.same(h, y), L.has_node(t, y), L.has_node(ms, y)) : {lhs == _ : Bool}
+      %L.has_node_append(t, ms, y) : {lhs == Bool.or(L.same(h, y), _) : Bool}
+      {==}
+
+def L.has_link_nil(a, b):
+  {==}
+
+def L.has_link_append(ls, ks, a, b):
+  match ls:
+    case Nil{}:
+      {==}
+    case Con{L.Link{+s, +d}, +t}:
+      +l = Bool.and(L.same(s, a), L.same(d, b))
+      +lhs = Bool.or(l, L.has_link(List.append(&2, L.Link, t, ks), a, b))
+      %or_assoc(l, L.has_link(t, a, b), L.has_link(ks, a, b)) : {lhs == _ : Bool}
+      %L.has_link_append(t, ks, a, b) : {lhs == Bool.or(l, _) : Bool}
+      {==}
+
+def L.links_within_nil(ns):
+  {==}
+
+def L.links_within_append(ls, ks, ns):
+  match ls:
+    case Nil{}:
+      {==}
+    case Con{L.Link{+s, +d}, +t}:
+      +l = Bool.and(L.has_node(ns, s), L.has_node(ns, d))
+      +lhs = Bool.and(l, L.links_within(List.append(&2, L.Link, t, ks), ns))
+      %and_assoc(l, L.links_within(t, ns), L.links_within(ks, ns)) : {lhs == _ : Bool}
+      %L.links_within_append(t, ks, ns) : {lhs == Bool.and(l, _) : Bool}
+      {==}
+
+def L.wellformed_one_link(ns, a, b):
+  and_true(Bool.and(L.has_node(ns, a), L.has_node(ns, b)))

@@ -113,8 +113,7 @@ law link_effect:
   {link_of(erase(g, x), a, b)
     == Bool.and(Bool.not(same(a, x)), Bool.and(Bool.not(same(b, x)), link_of(g, a, b))) : Bool}
 
-# What the helpers mean: same is equality on Nat, and membership and
-# well-formedness are fixed on graphs with one node or one link.
+# What the helpers mean.
 
 # same is equality on Nat.
 law same_refl:
@@ -143,13 +142,45 @@ law link_of_one:
   for d: Nat
   {link_of(Graph{ns, [Link{a, b}]}, c, d) == Bool.and(same(a, c), same(b, d)) : Bool}
 
-# A link is well formed only when both its src and its dst are nodes.
-law wellformed_one_src:
-  for +a: Nat
-  for +b: Nat
-  {wellformed(Graph{[a], [Link{a, b}]}) == same(a, b) : Bool}
+# Membership holds nothing in an empty list and splits over append, so with
+# node_of_one and link_of_one it is fixed on every list.
+law has_node_nil:
+  for y: Nat
+  {has_node(Nil{}, y) == False{} : Bool}
 
-law wellformed_one_dst:
+law has_node_append:
+  for ns: List<&2, Nat>
+  for +ms: List<&2, Nat>
+  for +y: Nat
+  {has_node(List.append(&2, Nat, ns, ms), y) == Bool.or(has_node(ns, y), has_node(ms, y)) : Bool}
+
+law has_link_nil:
+  for a: Nat
+  for b: Nat
+  {has_link(Nil{}, a, b) == False{} : Bool}
+
+law has_link_append:
+  for ls: List<&2, Link>
+  for +ks: List<&2, Link>
   for +a: Nat
   for +b: Nat
-  {wellformed(Graph{[b], [Link{a, b}]}) == same(a, b) : Bool}
+  {has_link(List.append(&2, Link, ls, ks), a, b) == Bool.or(has_link(ls, a, b), has_link(ks, a, b)) : Bool}
+
+# Well-formedness holds for no links, splits over append, and holds for one
+# link exactly when both its ends are nodes, so it is fixed on every list.
+law links_within_nil:
+  for ns: List<&2, Nat>
+  {links_within(Nil{}, ns) == True{} : Bool}
+
+law links_within_append:
+  for ls: List<&2, Link>
+  for +ks: List<&2, Link>
+  for +ns: List<&2, Nat>
+  {links_within(List.append(&2, Link, ls, ks), ns)
+    == Bool.and(links_within(ls, ns), links_within(ks, ns)) : Bool}
+
+law wellformed_one_link:
+  for +ns: List<&2, Nat>
+  for a: Nat
+  for b: Nat
+  {wellformed(Graph{ns, [Link{a, b}]}) == Bool.and(has_node(ns, a), has_node(ns, b)) : Bool}
