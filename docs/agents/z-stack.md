@@ -13,6 +13,7 @@ Skill sources and install details are in [WORKFLOW.md § Skills](../development/
 | `z-stack:pr-evidence` | A PR is written | From `pr` and `implement-spec` | Publishing to this repository's `z-stack-evidence` branch is covered by a request for PR evidence. Publishing anywhere else needs the owner. |
 | `bdm-editor-audit` (project skill) | A focused complaint about the editor or spatial runtime, or a milestone readiness review | Focused runs on request or from a reported symptom. **Full audits only when the owner or lead asks.** | The lead decides which findings become issues. |
 | `z-stack:game-audit` | Not for BDRPG | Only on explicit request | |
+| `z-stack:ambitious`, `z-stack:game-cinematic`, `z-stack:tpose-turnaround` | Not for BDRPG yet | Only on explicit request | |
 | `z-stack:bird` | Not for BDRPG | Only on explicit request. No external provider (ElevenLabs, fal.ai) is configured, and none is set up without the owner. | Owner, for any provider account or key |
 
 A demo isn't needed for a settled requirement, minor maintenance or a nonvisual kernel change. When a visual question is already settled (Master, [UI.md](../UI.md), an ADR or an earlier pick), capture the implemented behavior instead of reopening it.
