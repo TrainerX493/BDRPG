@@ -4,6 +4,10 @@ This is a reference-only supplement to the existing specification, not a specifi
 
 Open `gallery.html` with internet access. For offline copies, optionally run `python3 fetch_references.py` from this folder. The script downloads only listed image URLs, uses no credentials, skips existing files, checks image signatures and reports failures. Some sites may deny downloads; use the source page manually instead. Check usage rights before redistribution; third-party screenshots and maps are research references, not assets to ship or commit to a public repository.
 
+## Editor interaction research
+
+- [TrenchBroom research and editor reference hierarchy](TRENCHBROOM-RESEARCH.md): Porymap (grid painting), TrenchBroom (spatial manipulation), and Legend of Grimrock 2 (dungeon assembly and playtesting) are the primary editor references. Pokémon DS Map Studio remains a secondary reference for modular 3D tiles and terrain; Pokémon Gen V/VI remain presentation and camera references. This prioritizes research, not a change to approved features or milestones.
+
 ## Design decisions to preserve
 
 - Porymap-inspired map list / outliner toggle, paint palette, independent structure and traversal overlays; optional 2D/3D split.
