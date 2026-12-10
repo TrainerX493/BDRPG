@@ -1,5 +1,7 @@
 # Manager handoff · 2026-12-06
 
+> **Historical record.** This describes the project on 2026-12-06. P0 and P1 have since closed (2026-12-08). The [roadmap](../ROADMAP.md) and [GitHub issues](https://github.com/TrainerX493/BDRPG/issues) hold the current state; [WORKFLOW.md](WORKFLOW.md) holds the current process.
+
 This hands off BendyDungeonMaker after the stabilization and engineering-setup directive. The next major feature milestone (P2, editor shell) has **not** been started. Everything below was observed on the development host (x86_64 Linux, Intel Iris Xe, Mesa 26.3.1) unless marked otherwise.
 
 ## 1. Verified revision and branch
