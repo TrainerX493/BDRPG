@@ -1,5 +1,5 @@
 //! V1 directory projects publish their cardinal maps together in project.json.
-use crate::dungeon::{Dungeon, Edit, UndoLog};
+use crate::dungeon::{Dungeon, Edit, EditError, UndoLog};
 use crate::records::MapRecords;
 use crate::storage::{create_snapshot, save_atomic, SaveError};
 use serde::de::IgnoredAny;
@@ -104,6 +104,41 @@ fn open_manifest(path: &Path) -> io::Result<File> {
     }
     Ok(file)
 }
+
+/// Why [`Project::edit_map`] made no revision.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum MapEditError {
+    UnknownMap(MapId),
+    Edit(EditError),
+}
+
+impl fmt::Display for MapEditError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::UnknownMap(id) => write!(f, "the project has no map {}", id.0),
+            Self::Edit(EditError::IdExhausted) => {
+                f.write_str("the map has no free IDs left (IdExhausted)")
+            }
+            Self::Edit(EditError::Occupied(cell)) => write!(
+                f,
+                "cell ({}, {}) at elevation {} already has a floor (Occupied)",
+                cell.x, cell.z, cell.level.0
+            ),
+            Self::Edit(EditError::EdgeOccupied(edge)) => {
+                let [[ax, az], [bx, bz]] = edge.endpoints();
+                write!(
+                    f,
+                    "the side from ({ax}, {az}) to ({bx}, {bz}) at elevation {} already has a \
+                     boundary (EdgeOccupied)",
+                    edge.level().0
+                )
+            }
+            Self::Edit(err) => write!(f, "{err:?}"),
+        }
+    }
+}
+
+impl std::error::Error for MapEditError {}
 
 /// Why a save refuses to replace an existing manifest whose bytes [`Project::open`] rejects.
 #[derive(Debug)]
@@ -303,13 +338,11 @@ impl Project {
         self.maps.remove(&id)
     }
 
-    pub fn edit_map(&mut self, id: MapId, edits: &[Edit]) -> io::Result<()> {
-        let map = self.maps.get_mut(&id).ok_or_else(|| {
-            io::Error::new(io::ErrorKind::NotFound, format!("unknown map {}", id.0))
-        })?;
+    pub fn edit_map(&mut self, id: MapId, edits: &[Edit]) -> Result<(), MapEditError> {
+        let map = self.maps.get_mut(&id).ok_or(MapEditError::UnknownMap(id))?;
         map.history
             .commit(&mut map.dungeon, edits)
-            .map_err(|err| invalid(format!("map {}: {err:?}", id.0)))
+            .map_err(MapEditError::Edit)
     }
 
     pub fn undo_map(&mut self, id: MapId) -> bool {
