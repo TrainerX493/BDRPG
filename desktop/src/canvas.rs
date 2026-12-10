@@ -16,6 +16,7 @@ const STROKE_PAINT: Color32 = Color32::from_rgb(112, 124, 88);
 const STROKE_ERASE: Color32 = Color32::from_rgb(112, 58, 58);
 const STROKE_CLEAR: Color32 = Color32::from_rgb(176, 84, 84);
 const HOVER: Color32 = Color32::from_rgb(150, 156, 168);
+const HOVER_SIDE: Color32 = Color32::from_rgb(250, 222, 120);
 
 const MIN_ZOOM: f32 = 2.0;
 const MAX_ZOOM: f32 = 160.0;
@@ -334,9 +335,20 @@ impl Canvas {
         match hover {
             Some(point) if session.tool.paints_boundaries() && session.stroke().is_none() => {
                 let edge = segment(nearest_edge(point, session.elevation), HOVER, Style::Solid);
-                painter.line_segment(
-                    [view.to_screen(frame, edge.a), view.to_screen(frame, edge.b)],
-                    egui::Stroke::new(thickness.max(3.0), HOVER),
+                let color = if session.would_change(point) {
+                    HOVER_SIDE
+                } else {
+                    HOVER_SIDE.gamma_multiply(0.3)
+                };
+                painter.rect_stroke(
+                    Rect::from_two_pos(
+                        view.to_screen(frame, edge.a),
+                        view.to_screen(frame, edge.b),
+                    )
+                    .expand(thickness / 2.0 + 2.0),
+                    0.0,
+                    egui::Stroke::new(1.5, color),
+                    egui::StrokeKind::Outside,
                 );
             }
             Some((x, z)) if !session.tool.paints_boundaries() => {

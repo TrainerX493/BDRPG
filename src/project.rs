@@ -115,7 +115,24 @@ pub enum MapEditError {
 impl fmt::Display for MapEditError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::UnknownMap(id) => write!(f, "unknown map {}", id.0),
+            Self::UnknownMap(id) => write!(f, "the project has no map {}", id.0),
+            Self::Edit(EditError::IdExhausted) => {
+                f.write_str("the map has no free IDs left (IdExhausted)")
+            }
+            Self::Edit(EditError::Occupied(cell)) => write!(
+                f,
+                "cell ({}, {}) at elevation {} already has a floor (Occupied)",
+                cell.x, cell.z, cell.level.0
+            ),
+            Self::Edit(EditError::EdgeOccupied(edge)) => {
+                let [[ax, az], [bx, bz]] = edge.endpoints();
+                write!(
+                    f,
+                    "the side from ({ax}, {az}) to ({bx}, {bz}) at elevation {} already has a \
+                     boundary (EdgeOccupied)",
+                    edge.level().0
+                )
+            }
             Self::Edit(err) => write!(f, "{err:?}"),
         }
     }

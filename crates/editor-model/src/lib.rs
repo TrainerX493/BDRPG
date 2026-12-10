@@ -116,6 +116,13 @@ impl Session {
         !self.unsaved.is_empty()
     }
 
+    /// Whether a press at `at` with the current tool would change the map.
+    pub fn would_change(&self, at: Point) -> bool {
+        !Stroke::new(self.tool, self.elevation, self.map().dungeon(), at)
+            .edits()
+            .is_empty()
+    }
+
     pub fn stroke(&self) -> Option<&Stroke> {
         self.stroke.as_ref()
     }

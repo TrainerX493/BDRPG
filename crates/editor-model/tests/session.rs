@@ -295,6 +295,12 @@ fn an_opening_suppresses_the_generated_wall_and_clear_restores_it_across_undo_an
     assert!(click(&mut session, Tool::Clear, (0.5, -0.1)));
     assert_eq!(boundary(&session, floor, Side::North), None);
     assert!(generated(&session, floor, Side::North));
+    assert!(session.undo());
+    assert_eq!(boundary(&session, floor, Side::North), Some(opening));
+    assert!(!generated(&session, floor, Side::North));
+    assert!(session.redo());
+    assert_eq!(boundary(&session, floor, Side::North), None);
+    assert!(generated(&session, floor, Side::North));
     session.save().unwrap();
 
     let mut session = Session::open(&dir.0, None).unwrap();
@@ -326,7 +332,7 @@ fn a_boundary_drag_walks_the_grid_lines_in_one_transaction_and_skips_edges_witho
     let cells: Vec<_> = (0..4).map(|x| Cell::new(x, 0, 0)).collect();
     let mut session = session(&dir, &cells);
     session.tool = Tool::Wall;
-    session.begin_stroke((0.6, 0.1));
+    session.begin_stroke((0.1, 0.1));
     session.extend_stroke((3.4, 0.2));
     session.extend_stroke((6.4, -0.1));
     let north: Vec<_> = (0..4)
@@ -342,21 +348,52 @@ fn a_boundary_drag_walks_the_grid_lines_in_one_transaction_and_skips_edges_witho
 }
 
 #[test]
-fn a_boundary_drag_continues_from_the_end_of_the_pressed_side_nearer_the_pointer() {
+fn a_boundary_drag_starts_at_the_corner_nearest_the_press() {
     let dir = TestDir::new();
-    let cells: Vec<_> = (0..3).map(|x| Cell::new(x, 0, 0)).collect();
+    let cells: Vec<_> = (-3..3).map(|x| Cell::new(x, 0, 0)).collect();
     let mut session = session(&dir, &cells);
     session.tool = Tool::Wall;
-    session.begin_stroke((0.1, 0.6));
-    session.extend_stroke((2.4, 1.1));
+    session.begin_stroke((0.03, 0.02));
     assert_eq!(
         session.stroke().unwrap().edges(),
-        [
-            Cell::new(0, 0, 0).edge(Side::West),
-            Cell::new(0, 0, 0).edge(Side::South),
-            Cell::new(1, 0, 0).edge(Side::South),
-        ]
+        [Cell::new(0, 0, 0).edge(Side::North)],
+        "a press alone paints the nearest side"
     );
+    session.extend_stroke((-3.0, 0.02));
+    let west: Vec<_> = (1..=3)
+        .map(|x| Cell::new(-x, 0, 0).edge(Side::North))
+        .collect();
+    assert_eq!(session.stroke().unwrap().edges(), west);
+}
+
+#[test]
+fn a_pointer_wobbling_near_a_cell_centre_paints_at_most_one_side() {
+    let dir = TestDir::new();
+    let mut session = session(&dir, &[Cell::new(0, 0, 0)]);
+    session.tool = Tool::Wall;
+    session.begin_stroke((0.5, 0.1));
+    for point in [(0.45, 0.55), (0.55, 0.45), (0.45, 0.55), (0.55, 0.55)] {
+        session.extend_stroke(point);
+    }
+    assert!(session.stroke().unwrap().edges().len() <= 1);
+}
+
+#[test]
+fn a_drag_that_doubles_back_paints_each_side_once() {
+    let dir = TestDir::new();
+    let cells: Vec<_> = (0..6).map(|x| Cell::new(x, 0, 0)).collect();
+    let mut session = session(&dir, &cells);
+    session.tool = Tool::Wall;
+    session.begin_stroke((0.03, 0.02));
+    session.extend_stroke((3.0, 0.02));
+    session.extend_stroke((0.0, 0.02));
+    session.extend_stroke((5.0, 0.02));
+    let north: Vec<_> = (0..5)
+        .map(|x| Cell::new(x, 0, 0).edge(Side::North))
+        .collect();
+    assert_eq!(session.stroke().unwrap().edges(), north);
+    assert!(session.finish_stroke().unwrap());
+    assert_eq!(session.map().dungeon().boundaries().len(), 5);
 }
 
 #[test]
@@ -397,6 +434,17 @@ fn boundary_strokes_that_change_nothing_leave_history_untouched() {
 }
 
 #[test]
+fn a_press_would_change_the_map_only_on_a_side_it_would_paint() {
+    let dir = TestDir::new();
+    let mut session = session(&dir, &[Cell::new(0, 0, 0)]);
+    session.tool = Tool::Wall;
+    assert!(session.would_change((0.5, 0.1)));
+    assert!(!session.would_change((3.5, 0.1)));
+    assert!(click(&mut session, Tool::Wall, (0.5, 0.1)));
+    assert!(!session.would_change((0.5, 0.1)));
+}
+
+#[test]
 fn a_stroke_the_kernel_rejects_names_the_error_and_changes_nothing() {
     let dir = TestDir::new();
     let floor = Cell::new(0, 0, 0);
@@ -413,7 +461,10 @@ fn a_stroke_the_kernel_rejects_names_the_error_and_changes_nothing() {
     session.begin_stroke((0.5, 0.9));
     let err = session.finish_stroke().unwrap_err();
     assert_eq!(err, MapEditError::Edit(EditError::IdExhausted));
-    assert_eq!(err.to_string(), "IdExhausted");
+    assert_eq!(
+        err.to_string(),
+        "the map has no free IDs left (IdExhausted)"
+    );
     assert!(boundary(&session, floor, Side::South).is_none());
     assert!(!session.can_undo());
 

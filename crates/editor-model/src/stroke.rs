@@ -43,6 +43,10 @@ fn nearest_side((px, pz): Point) -> ((i32, i32), Side) {
     ((x as i32, z as i32), side)
 }
 
+/// How much closer, in cells, the pointer must be to the next corner before a drag steps to it.
+/// The workshop's 0.025 lets a pointer wobbling near a cell's centre paint all four sides.
+const STEP_MARGIN: f64 = 0.25;
+
 fn corner((px, pz): Point) -> (i32, i32) {
     (px.round() as i32, pz.round() as i32)
 }
@@ -64,15 +68,15 @@ fn side_corners((x, z): (i32, i32), side: Side) -> Option<[(i32, i32); 2]> {
 
 /// The edits of one pointer drag, built against the map as it stood when the drag began.
 ///
-/// Floor tools visit the cells under the pointer. Boundary tools paint the side nearest the
-/// press, then walk the grid lines from its nearer end to the corner nearest the pointer.
+/// Floor tools visit the cells under the pointer. Boundary tools walk the grid lines from the
+/// corner nearest the press; a press that never steps to another corner paints the nearest side.
 #[derive(Debug)]
 pub struct Stroke {
     tool: Tool,
     level: Elevation,
-    /// The last cell or corner visited; `None` until a boundary drag leaves its first side.
-    last: Option<(i32, i32)>,
-    first_side: [(i32, i32); 2],
+    /// The last cell or corner visited.
+    last: (i32, i32),
+    walked: bool,
     visited_cells: HashSet<(i32, i32)>,
     visited_edges: BTreeSet<Edge>,
     cells: Vec<(i32, i32)>,
@@ -88,8 +92,8 @@ impl Stroke {
         let mut stroke = Self {
             tool,
             level,
-            last: None,
-            first_side: [(0, 0); 2],
+            last: cell(at),
+            walked: false,
             visited_cells: HashSet::new(),
             visited_edges: BTreeSet::new(),
             cells: Vec::new(),
@@ -100,18 +104,13 @@ impl Stroke {
             out_of_ids: false,
         };
         if tool.paints_boundaries() {
+            stroke.last = corner(at);
             let (cell, side) = nearest_side(at);
-            match side_corners(cell, side) {
-                Some(corners) => {
-                    stroke.first_side = corners;
-                    stroke.visit_side(map, corners);
-                }
-                None => stroke.last = Some(corner(at)),
+            if let Some(corners) = side_corners(cell, side) {
+                stroke.visit_side(map, corners);
             }
         } else {
-            let at = cell(at);
-            stroke.last = Some(at);
-            stroke.visit_cell(map, at);
+            stroke.visit_cell(map, stroke.last);
         }
         stroke
     }
@@ -140,30 +139,17 @@ impl Stroke {
     }
 
     pub(crate) fn extend(&mut self, map: &Dungeon, to: Point) {
-        if !self.tool.paints_boundaries() {
-            self.walk(map, cell(to));
-            return;
+        if self.tool.paints_boundaries() {
+            self.walk_corners(map, to);
+        } else {
+            self.walk_cells(map, cell(to));
         }
-        let to = corner(to);
-        if self.last.is_none() {
-            let [a, b] = self.first_side;
-            if to == a || to == b {
-                return;
-            }
-            let distance = |(x, z): (i32, i32)| {
-                (i64::from(x) - i64::from(to.0)).pow(2) + (i64::from(z) - i64::from(to.1)).pow(2)
-            };
-            self.last = Some(if distance(b) < distance(a) { b } else { a });
-        }
-        self.walk(map, to);
     }
 
-    /// Step along a 4-connected path from the previous cell or corner, so a fast drag leaves no
-    /// gaps and a diagonal drag paints floors that join along their sides.
-    fn walk(&mut self, map: &Dungeon, to: (i32, i32)) {
-        let Some((from_x, from_z)) = self.last else {
-            return;
-        };
+    /// Step along a 4-connected path from the previous cell, so a fast drag leaves no gaps and a
+    /// diagonal drag paints floors that join along their sides.
+    fn walk_cells(&mut self, map: &Dungeon, to: (i32, i32)) {
+        let (from_x, from_z) = self.last;
         let (dx, dz) = (
             i64::from(to.0) - i64::from(from_x),
             i64::from(to.1) - i64::from(from_z),
@@ -172,7 +158,6 @@ impl Stroke {
         let (mut x, mut z) = (from_x, from_z);
         let (mut ix, mut iz) = (0, 0);
         while ix < nx || iz < nz {
-            let previous = (x, z);
             // Step along x while (ix + 0.5) / nx < (iz + 0.5) / nz, in integers.
             if iz == nz || (ix < nx && (2 * ix + 1) * nz < (2 * iz + 1) * nx) {
                 x += dx.signum() as i32;
@@ -181,13 +166,46 @@ impl Stroke {
                 z += dz.signum() as i32;
                 iz += 1;
             }
-            if self.tool.paints_boundaries() {
-                self.visit_side(map, [previous, (x, z)]);
-            } else {
-                self.visit_cell(map, (x, z));
-            }
+            self.visit_cell(map, (x, z));
         }
-        self.last = Some(to);
+        self.last = to;
+    }
+
+    /// Step one side at a time towards the pointer while the next corner is closer to it by
+    /// [`STEP_MARGIN`], so a pointer wobbling near a cell's centre stays put.
+    fn walk_corners(&mut self, map: &Dungeon, (px, pz): Point) {
+        let distance =
+            |(x, z): (i32, i32)| (f64::from(px) - f64::from(x)).hypot(f64::from(pz) - f64::from(z));
+        loop {
+            let from = self.last;
+            let (dx, dz) = (
+                f64::from(px) - f64::from(from.0),
+                f64::from(pz) - f64::from(from.1),
+            );
+            let to = if dx.abs() >= dz.abs() {
+                from.0.checked_add(dx.signum() as i32).map(|x| (x, from.1))
+            } else {
+                from.1.checked_add(dz.signum() as i32).map(|z| (from.0, z))
+            };
+            let Some(to) = to.filter(|&to| distance(from) - distance(to) >= STEP_MARGIN) else {
+                return;
+            };
+            if !self.walked {
+                self.walked = true;
+                self.forget(map);
+            }
+            self.visit_side(map, [from, to]);
+            self.last = to;
+        }
+    }
+
+    /// Drop the pressed side once the drag walks, so a drag starts at the pressed corner.
+    fn forget(&mut self, map: &Dungeon) {
+        self.visited_edges.clear();
+        self.edges.clear();
+        self.edits.clear();
+        self.next_boundary = map.next_boundary_id().map(|id| id.0);
+        self.out_of_ids = false;
     }
 
     fn visit_cell(&mut self, map: &Dungeon, (x, z): (i32, i32)) {
