@@ -2,7 +2,7 @@ use bdrpg::dungeon::BoundaryKind;
 use bdrpg::spatial::{Edge, Elevation};
 use bevy::color::Color as BevyColor;
 use bevy_egui::egui::{self, pos2, vec2, Color32, Mesh, Pos2, Rect, Sense, Vec2};
-use editor_model::{Session, Tool};
+use editor_model::{nearest_edge, Session, Tool};
 
 pub const BACKGROUND_BEVY: BevyColor = BevyColor::srgb_u8(24, 26, 31);
 const BACKGROUND: Color32 = Color32::from_rgb(24, 26, 31);
@@ -10,10 +10,11 @@ const GRID: Color32 = Color32::from_rgb(38, 41, 48);
 const FLOOR: Color32 = Color32::from_rgb(74, 70, 62);
 const GENERATED_WALL: Color32 = Color32::from_rgb(92, 106, 132);
 const WALL: Color32 = Color32::from_rgb(132, 146, 172);
-const DOOR: Color32 = Color32::from_rgb(166, 128, 78);
-const OPENING: Color32 = Color32::from_rgb(86, 146, 136);
+const DOOR: Color32 = Color32::from_rgb(150, 118, 80);
+const OPENING: Color32 = Color32::from_rgb(92, 134, 126);
 const STROKE_PAINT: Color32 = Color32::from_rgb(112, 124, 88);
 const STROKE_ERASE: Color32 = Color32::from_rgb(112, 58, 58);
+const STROKE_CLEAR: Color32 = Color32::from_rgb(176, 84, 84);
 const HOVER: Color32 = Color32::from_rgb(150, 156, 168);
 
 const MIN_ZOOM: f32 = 2.0;
@@ -59,11 +60,19 @@ impl View {
 }
 
 #[derive(Clone, Copy)]
+enum Style {
+    Solid,
+    /// Jambs at both ends joined by a thin leaf.
+    Door,
+    Thin,
+}
+
+#[derive(Clone, Copy)]
 struct Segment {
     a: Pos2,
     b: Pos2,
     color: Color32,
-    thin: bool,
+    style: Style,
 }
 
 /// Draw data for one revision at one elevation, in cell units.
@@ -109,34 +118,42 @@ impl Plan {
         self.bounds = self.floors.iter().copied().reduce(|a, b| a.union(b));
 
         let compiled = session.compiled();
-        let segment = |edge: Edge, color, thin| {
-            let [[ax, az], [bx, bz]] = edge.endpoints();
-            Segment {
-                a: pos2(ax as f32, az as f32),
-                b: pos2(bx as f32, bz as f32),
-                color,
-                thin,
-            }
-        };
         self.walls.clear();
         self.walls.extend(
             compiled
                 .generated_walls()
                 .keys()
                 .filter(|edge| edge.level() == level)
-                .map(|&edge| segment(edge, GENERATED_WALL, false)),
+                .map(|&edge| segment(edge, GENERATED_WALL, Style::Solid)),
         );
         self.walls.extend(
             compiled
                 .boundaries()
                 .iter()
                 .filter(|b| b.edge.level() == level)
-                .map(|b| match b.boundary.kind {
-                    BoundaryKind::Wall => segment(b.edge, WALL, false),
-                    BoundaryKind::Door => segment(b.edge, DOOR, false),
-                    BoundaryKind::Opening => segment(b.edge, OPENING, true),
+                .map(|b| {
+                    let (color, style) = boundary_look(b.boundary.kind);
+                    segment(b.edge, color, style)
                 }),
         );
+    }
+}
+
+fn segment(edge: Edge, color: Color32, style: Style) -> Segment {
+    let [[ax, az], [bx, bz]] = edge.endpoints();
+    Segment {
+        a: pos2(ax as f32, az as f32),
+        b: pos2(bx as f32, bz as f32),
+        color,
+        style,
+    }
+}
+
+fn boundary_look(kind: BoundaryKind) -> (Color32, Style) {
+    match kind {
+        BoundaryKind::Wall => (WALL, Style::Solid),
+        BoundaryKind::Door => (DOOR, Style::Door),
+        BoundaryKind::Opening => (OPENING, Style::Thin),
     }
 }
 
@@ -189,9 +206,9 @@ impl Canvas {
         }
 
         let view = *view;
-        let pointer_cell = |pos: Pos2| {
+        let pointer = |pos: Pos2| {
             let world = view.to_world(frame, pos);
-            (world.x.floor() as i32, world.y.floor() as i32)
+            (world.x, world.y)
         };
         let (pressed, down, latest) = ui.input(|i| {
             (
@@ -203,7 +220,7 @@ impl Canvas {
         self.drawing &= session.stroke().is_some();
         if pressed {
             if let Some(pos) = response.hover_pos() {
-                session.begin_stroke(pointer_cell(pos));
+                session.begin_stroke(pointer(pos));
                 *message = None;
                 self.drawing = true;
                 self.fitting = false;
@@ -211,7 +228,7 @@ impl Canvas {
         }
         if self.drawing {
             if let Some(pos) = latest {
-                session.extend_stroke(pointer_cell(pos));
+                session.extend_stroke(pointer(pos));
             }
             if !down {
                 self.drawing = false;
@@ -222,7 +239,7 @@ impl Canvas {
             }
         }
 
-        let hover = response.hover_pos().map(pointer_cell);
+        let hover = response.hover_pos().map(pointer);
         self.paint(ui, frame, view, session, hover);
     }
 
@@ -232,7 +249,7 @@ impl Canvas {
         frame: Rect,
         view: View,
         session: &Session,
-        hover: Option<(i32, i32)>,
+        hover: Option<(f32, f32)>,
     ) {
         let visible = Rect::from_min_max(
             view.to_world(frame, frame.min),
@@ -265,7 +282,7 @@ impl Canvas {
         if let Some(stroke) = session.stroke() {
             let color = match stroke.tool() {
                 Tool::Floor => STROKE_PAINT,
-                Tool::Erase => STROKE_ERASE,
+                _ => STROKE_ERASE,
             };
             for &(x, z) in stroke.cells() {
                 let cell = Rect::from_min_size(pos2(x as f32, z as f32), vec2(1.0, 1.0));
@@ -274,36 +291,64 @@ impl Canvas {
         }
         let thickness = (0.1 * view.zoom).max(2.0);
         let margin = thickness / view.zoom;
-        for wall in &self.plan.walls {
+        let preview = session.stroke().into_iter().flat_map(|stroke| {
+            let (color, style) = match stroke.tool() {
+                Tool::Wall => boundary_look(BoundaryKind::Wall),
+                Tool::Door => boundary_look(BoundaryKind::Door),
+                Tool::Opening => boundary_look(BoundaryKind::Opening),
+                _ => (STROKE_CLEAR, Style::Thin),
+            };
+            stroke
+                .edges()
+                .iter()
+                .map(move |&edge| segment(edge, color, style))
+        });
+        for wall in self.plan.walls.iter().copied().chain(preview) {
             let extent = Rect::from_two_pos(wall.a, wall.b).expand(margin);
             if !extent.intersects(visible) {
                 continue;
             }
-            let width = if wall.thin {
-                (thickness * 0.5).max(1.5)
-            } else {
-                thickness
-            };
             let a = view.to_screen(frame, wall.a);
             let b = view.to_screen(frame, wall.b);
-            let half = width / 2.0;
-            let rect = Rect::from_two_pos(a, b).expand2(if a.x == b.x {
-                vec2(half, 0.0)
-            } else {
-                vec2(0.0, half)
-            });
-            mesh.add_colored_rect(rect, wall.color);
+            let thin = (thickness * 0.5).max(1.5);
+            let bar = |from: f32, to: f32, width: f32| {
+                let half = if a.x == b.x {
+                    vec2(width / 2.0, 0.0)
+                } else {
+                    vec2(0.0, width / 2.0)
+                };
+                Rect::from_two_pos(a.lerp(b, from), a.lerp(b, to)).expand2(half)
+            };
+            match wall.style {
+                Style::Solid => mesh.add_colored_rect(bar(0.0, 1.0, thickness), wall.color),
+                Style::Thin => mesh.add_colored_rect(bar(0.0, 1.0, thin), wall.color),
+                Style::Door => {
+                    mesh.add_colored_rect(bar(0.0, 0.2, thickness), wall.color);
+                    mesh.add_colored_rect(bar(0.8, 1.0, thickness), wall.color);
+                    mesh.add_colored_rect(bar(0.2, 0.8, thin), wall.color);
+                }
+            }
         }
         let painter = ui.painter_at(frame);
         painter.add(egui::Shape::mesh(mesh));
-        if let Some((x, z)) = hover {
-            let cell = Rect::from_min_size(pos2(x as f32, z as f32), vec2(1.0, 1.0));
-            painter.rect_stroke(
-                view.rect_to_screen(frame, cell),
-                0.0,
-                egui::Stroke::new(1.0, HOVER),
-                egui::StrokeKind::Inside,
-            );
+        match hover {
+            Some(point) if session.tool.paints_boundaries() && session.stroke().is_none() => {
+                let edge = segment(nearest_edge(point, session.elevation), HOVER, Style::Solid);
+                painter.line_segment(
+                    [view.to_screen(frame, edge.a), view.to_screen(frame, edge.b)],
+                    egui::Stroke::new(thickness.max(3.0), HOVER),
+                );
+            }
+            Some((x, z)) if !session.tool.paints_boundaries() => {
+                let cell = Rect::from_min_size(pos2(x.floor(), z.floor()), vec2(1.0, 1.0));
+                painter.rect_stroke(
+                    view.rect_to_screen(frame, cell),
+                    0.0,
+                    egui::Stroke::new(1.0, HOVER),
+                    egui::StrokeKind::Inside,
+                );
+            }
+            _ => {}
         }
     }
 }

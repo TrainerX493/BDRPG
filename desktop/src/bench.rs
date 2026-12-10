@@ -40,6 +40,8 @@ static ALLOCATOR: Counting = Counting;
 pub enum Mode {
     Pan,
     Paint,
+    /// Paint walls along grid lines, then clear them.
+    Walls,
 }
 
 const WARMUP_FRAMES: usize = 30;
@@ -117,23 +119,29 @@ impl Bench {
                     );
                 }
             }
-            Mode::Paint => {
+            Mode::Paint | Mode::Walls => {
                 let cycle = STROKE_FRAMES + 3;
                 let (stroke, phase) = (step / cycle, step % cycle);
                 if stroke == STROKES {
                     return Some(self.report());
                 }
-                // Each erase stroke is followed by a paint stroke over the same cells.
+                // Each stroke is followed by one that undoes its effect on the same cells or lines.
                 let row = 8 + (stroke / 2) as i32 * 2;
                 let x = 16 + phase as i32 * CELLS_PER_FRAME;
-                session.tool = if stroke % 2 == 0 {
-                    Tool::Erase
-                } else {
-                    Tool::Floor
+                let (tools, at) = match self.mode {
+                    Mode::Walls => (
+                        [Tool::Wall, Tool::Clear],
+                        (x as f32 + 0.5, row as f32 + 0.1),
+                    ),
+                    _ => (
+                        [Tool::Erase, Tool::Floor],
+                        (x as f32 + 0.5, row as f32 + 0.5),
+                    ),
                 };
+                session.tool = tools[stroke % 2];
                 match phase {
-                    0 => session.begin_stroke((x, row)),
-                    p if p < STROKE_FRAMES => session.extend_stroke((x, row)),
+                    0 => session.begin_stroke(at),
+                    p if p < STROKE_FRAMES => session.extend_stroke(at),
                     p if p == STROKE_FRAMES => {
                         self.pending = Some((Instant::now(), frame));
                         match session.finish_stroke() {
@@ -159,7 +167,7 @@ impl Bench {
                 percentile(&all, 95.0),
                 percentile(&all, 100.0),
             )),
-            Mode::Paint => {
+            Mode::Paint | Mode::Walls => {
                 let drag: Vec<f64> = self
                     .frames
                     .iter()
@@ -167,10 +175,20 @@ impl Bench {
                     .map(|&(t, _)| t)
                     .collect();
                 lines.push(format!(
-                    "bench paint: {} strokes ({} rejected or empty), {} cells each",
+                    "bench {}: {} strokes ({} rejected or empty), {} {} each",
+                    if matches!(self.mode, Mode::Walls) {
+                        "walls"
+                    } else {
+                        "paint"
+                    },
                     self.commits.len(),
                     self.rejected,
                     STROKE_FRAMES as i32 * CELLS_PER_FRAME - CELLS_PER_FRAME + 1,
+                    if matches!(self.mode, Mode::Walls) {
+                        "edges"
+                    } else {
+                        "cells"
+                    },
                 ));
                 lines.push(format!(
                     "  frame time while dragging: {} frames, p50 {:.2} ms, p95 {:.2} ms, max {:.2} ms",

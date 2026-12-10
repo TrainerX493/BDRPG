@@ -10,7 +10,7 @@ use bdrpg::layout::{
     Anchor, AnchorId, AnchorRef, LayoutEdit, LayoutError, Surface, SurfaceId, SurfaceRef,
 };
 use bdrpg::navigation::{LinkId, Travel};
-use bdrpg::project::{MapId, Project};
+use bdrpg::project::{MapEditError, MapId, Project};
 use bdrpg::spatial::{Cell, Elevation, Side};
 use common::TestDir;
 use serde_json::{json, Value};
@@ -84,7 +84,14 @@ fn branch_and_failed_edit_preserve_the_correct_allocation_state_on_reopen() {
     ];
     let mut rejected = next.to_vec();
     rejected.push(Edit::Erase(NodeId(999)));
-    assert!(project.edit_map(id, &rejected).is_err());
+    let err = project.edit_map(id, &rejected).unwrap_err();
+    assert_eq!(err, MapEditError::Edit(EditError::MissingNode(NodeId(999))));
+    assert_eq!(err.to_string(), "MissingNode(NodeId(999))");
+    let unknown = MapId(id.0 + 1);
+    assert_eq!(
+        project.edit_map(unknown, &next),
+        Err(MapEditError::UnknownMap(unknown))
+    );
     assert_eq!(project.maps()[&id].dungeon(), &before);
     assert!(project.redo_map(id));
     assert_eq!(project.maps()[&id].dungeon(), &committed);

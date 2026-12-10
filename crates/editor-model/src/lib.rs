@@ -3,11 +3,11 @@
 
 mod stroke;
 
-pub use stroke::{Stroke, Tool};
+pub use stroke::{nearest_edge, Point, Stroke, Tool};
 
-use bdrpg::dungeon::Dungeon;
+use bdrpg::dungeon::{Dungeon, Edit, EditError};
 use bdrpg::navigation::{CompiledMap, FollowError};
-use bdrpg::project::{MapId, Project, ProjectMap};
+use bdrpg::project::{MapEditError, MapId, Project, ProjectMap};
 use bdrpg::spatial::Elevation;
 use bdrpg::storage::SaveError;
 use std::collections::{BTreeMap, BTreeSet};
@@ -120,12 +120,12 @@ impl Session {
         self.stroke.as_ref()
     }
 
-    pub fn begin_stroke(&mut self, at: (i32, i32)) {
+    pub fn begin_stroke(&mut self, at: Point) {
         let map = self.project.maps()[&self.map].dungeon();
         self.stroke = Some(Stroke::new(self.tool, self.elevation, map, at));
     }
 
-    pub fn extend_stroke(&mut self, to: (i32, i32)) {
+    pub fn extend_stroke(&mut self, to: Point) {
         if let Some(stroke) = &mut self.stroke {
             stroke.extend(self.project.maps()[&self.map].dungeon(), to);
         }
@@ -136,19 +136,30 @@ impl Session {
     }
 
     /// Commit the stroke as one transaction. Returns whether it made a new revision.
-    pub fn finish_stroke(&mut self) -> io::Result<bool> {
+    pub fn finish_stroke(&mut self) -> Result<bool, MapEditError> {
         let Some(stroke) = self.stroke.take() else {
             return Ok(false);
         };
         if stroke.out_of_ids() {
-            return Err(io::Error::other(
-                "the map has no floor IDs left, so nothing was painted",
-            ));
+            return Err(MapEditError::Edit(EditError::IdExhausted));
         }
-        if stroke.edits().is_empty() {
+        self.commit(stroke.edits())
+    }
+
+    /// Turn the map's generated exterior walls on or off. Returns whether it made a new revision.
+    pub fn set_exterior_walls(&mut self, enabled: bool) -> Result<bool, MapEditError> {
+        if self.map().dungeon().exterior_walls() == enabled {
             return Ok(false);
         }
-        self.project.edit_map(self.map, stroke.edits())?;
+        self.commit(&[Edit::SetExteriorWalls(enabled)])
+    }
+
+    /// Every edit must change the map, so that a commit always adds one undo step.
+    fn commit(&mut self, edits: &[Edit]) -> Result<bool, MapEditError> {
+        if edits.is_empty() {
+            return Ok(false);
+        }
+        self.project.edit_map(self.map, edits)?;
         self.redone.clear();
         self.undone.push(self.revision);
         self.last_revision += 1;

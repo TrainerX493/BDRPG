@@ -14,7 +14,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 const USAGE: &str = "Usage: bdrpg-editor PROJECT_DIR [--map ID] [--elevation N] \
-                     [--view X,Z,ZOOM] [--size WIDTHxHEIGHT] [--scale FACTOR] [--bench pan|paint]";
+                     [--view X,Z,ZOOM] [--size WIDTHxHEIGHT] [--scale FACTOR] [--bench pan|paint|walls]";
 
 struct Args {
     project: PathBuf,
@@ -80,6 +80,7 @@ fn parse_args() -> Result<Args, String> {
                 parsed.bench = Some(match value("--bench")?.as_str() {
                     "pan" => bench::Mode::Pan,
                     "paint" => bench::Mode::Paint,
+                    "walls" => bench::Mode::Walls,
                     _ => return Err(bad("--bench")),
                 })
             }
@@ -255,8 +256,28 @@ fn save_project(editor: &mut Editor) {
 fn toolbar(ui: &mut egui::Ui, editor: &mut Editor) {
     ui.horizontal(|ui| {
         let session = &mut editor.session;
-        ui.selectable_value(&mut session.tool, Tool::Floor, "Floor");
-        ui.selectable_value(&mut session.tool, Tool::Erase, "Erase");
+        for (tool, name) in [
+            (Tool::Floor, "Floor"),
+            (Tool::Erase, "Erase"),
+            (Tool::Wall, "Wall"),
+            (Tool::Door, "Door"),
+            (Tool::Opening, "Opening"),
+            (Tool::Clear, "Clear"),
+        ] {
+            ui.selectable_value(&mut session.tool, tool, name);
+        }
+        ui.separator();
+        let mut exterior = session.map().dungeon().exterior_walls();
+        if ui
+            .checkbox(&mut exterior, "Exterior walls")
+            .on_hover_text("Generate walls along floor edges that face nothing")
+            .changed()
+        {
+            editor.message = session
+                .set_exterior_walls(exterior)
+                .err()
+                .map(|err| format!("Exterior walls rejected: {err}"));
+        }
         ui.separator();
         ui.label("Elevation");
         let mut level = session.elevation.0;
