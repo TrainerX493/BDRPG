@@ -4,6 +4,9 @@
 //! - `stacked N`: N 1024-riser flights one above another over the same squares, 3 compiles.
 //!
 //! cargo run --release --example compile_cost -- 128
+#[path = "../fixtures/dense.rs"]
+mod dense;
+
 use bdrpg::dungeon::{Dungeon, Edit, NodeId, Transition, TransitionId, TransitionKind};
 use bdrpg::metrics::Dimensions;
 use bdrpg::navigation::{LinkId, Traversal};
@@ -23,7 +26,7 @@ fn main() {
         }
         _ => {
             let size = count(args.first()) as i32;
-            (format!("{size}x{size}"), grid(size), 11)
+            (format!("{size}x{size}"), dense::map(size), 11)
         }
     };
     let mut times: Vec<Duration> = (0..runs)
@@ -47,20 +50,6 @@ fn main() {
         ms(times[0]),
         ms(times[runs - 1]),
     );
-}
-
-fn grid(size: i32) -> Dungeon {
-    let mut edits = vec![Edit::SetExteriorWalls(true)];
-    for z in 0..size {
-        for x in 0..size {
-            edits.push(Edit::Paint(
-                NodeId((1 + x + z * size) as u64),
-                Cell::new(x, z, 0),
-            ));
-        }
-    }
-    edits.push(Edit::SetStart(Some(NodeId(1))));
-    Dungeon::default().edited(&edits).expect("valid map")
 }
 
 /// Coincident flights all climb one 1024 mm level in 1 mm risers (I9 F1).

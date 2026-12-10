@@ -54,7 +54,7 @@ fn run() -> Result<(), String> {
                 Project::open(&directory).map_err(|e| format!("{}: {e}", directory.display()))?;
             let map = project.maps().get(&MapId(id));
             map.ok_or_else(|| format!("Unknown map ID {id}"))?
-                .dungeon
+                .dungeon()
                 .clone()
         }
         _ => return Err(USAGE.into()),

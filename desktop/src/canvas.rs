@@ -1,0 +1,318 @@
+use bdrpg::dungeon::BoundaryKind;
+use bdrpg::spatial::{Edge, Elevation};
+use bevy::color::Color as BevyColor;
+use bevy_egui::egui::{self, pos2, vec2, Color32, Mesh, Pos2, Rect, Sense, Vec2};
+use editor_model::{Session, Tool};
+
+pub const BACKGROUND_BEVY: BevyColor = BevyColor::srgb_u8(24, 26, 31);
+const BACKGROUND: Color32 = Color32::from_rgb(24, 26, 31);
+const GRID: Color32 = Color32::from_rgb(38, 41, 48);
+const FLOOR: Color32 = Color32::from_rgb(74, 70, 62);
+const GENERATED_WALL: Color32 = Color32::from_rgb(92, 106, 132);
+const WALL: Color32 = Color32::from_rgb(132, 146, 172);
+const DOOR: Color32 = Color32::from_rgb(166, 128, 78);
+const OPENING: Color32 = Color32::from_rgb(86, 146, 136);
+const STROKE_PAINT: Color32 = Color32::from_rgb(112, 124, 88);
+const STROKE_ERASE: Color32 = Color32::from_rgb(112, 58, 58);
+const HOVER: Color32 = Color32::from_rgb(150, 156, 168);
+
+const MIN_ZOOM: f32 = 2.0;
+const MAX_ZOOM: f32 = 160.0;
+
+/// Screen points per cell, centred on a point in cell units (x east, z south).
+#[derive(Clone, Copy, Debug)]
+pub struct View {
+    pub center: Vec2,
+    pub zoom: f32,
+}
+
+impl View {
+    pub fn new(center: Vec2, zoom: f32) -> Self {
+        Self {
+            center,
+            zoom: zoom.clamp(MIN_ZOOM, MAX_ZOOM),
+        }
+    }
+
+    fn to_screen(self, frame: Rect, world: Pos2) -> Pos2 {
+        frame.center() + (world.to_vec2() - self.center) * self.zoom
+    }
+
+    fn to_world(self, frame: Rect, screen: Pos2) -> Pos2 {
+        ((screen - frame.center()) / self.zoom + self.center).to_pos2()
+    }
+
+    fn rect_to_screen(self, frame: Rect, world: Rect) -> Rect {
+        Rect::from_min_max(
+            self.to_screen(frame, world.min),
+            self.to_screen(frame, world.max),
+        )
+    }
+
+    /// Scale by `factor` while the world point under `anchor` stays put.
+    pub fn zoom_about(&mut self, frame: Rect, anchor: Pos2, factor: f32) {
+        let before = self.to_world(frame, anchor);
+        self.zoom = (self.zoom * factor).clamp(MIN_ZOOM, MAX_ZOOM);
+        let after = self.to_world(frame, anchor);
+        self.center += before - after;
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Segment {
+    a: Pos2,
+    b: Pos2,
+    color: Color32,
+    thin: bool,
+}
+
+/// Draw data for one revision at one elevation, in cell units.
+#[derive(Default)]
+struct Plan {
+    key: Option<(u64, Elevation)>,
+    floors: Vec<Rect>,
+    walls: Vec<Segment>,
+    bounds: Option<Rect>,
+}
+
+impl Plan {
+    fn rebuild(&mut self, session: &Session) {
+        let key = (session.revision(), session.elevation);
+        if self.key == Some(key) {
+            return;
+        }
+        self.key = Some(key);
+        let level = session.elevation;
+        let mut cells: Vec<(i32, i32)> = session
+            .map()
+            .dungeon()
+            .floors()
+            .values()
+            .filter(|cell| cell.level == level)
+            .map(|cell| (cell.z, cell.x))
+            .collect();
+        cells.sort_unstable();
+        // Merge each row's adjacent floors into one rectangle.
+        self.floors.clear();
+        let mut cells = cells.into_iter().peekable();
+        while let Some((z, x0)) = cells.next() {
+            let mut x1 = x0;
+            while cells.peek() == Some(&(z, x1 + 1)) {
+                x1 += 1;
+                cells.next();
+            }
+            self.floors.push(Rect::from_min_max(
+                pos2(x0 as f32, z as f32),
+                pos2(x1 as f32 + 1.0, z as f32 + 1.0),
+            ));
+        }
+        self.bounds = self.floors.iter().copied().reduce(|a, b| a.union(b));
+
+        let compiled = session.compiled();
+        let segment = |edge: Edge, color, thin| {
+            let [[ax, az], [bx, bz]] = edge.endpoints();
+            Segment {
+                a: pos2(ax as f32, az as f32),
+                b: pos2(bx as f32, bz as f32),
+                color,
+                thin,
+            }
+        };
+        self.walls.clear();
+        self.walls.extend(
+            compiled
+                .generated_walls()
+                .keys()
+                .filter(|edge| edge.level() == level)
+                .map(|&edge| segment(edge, GENERATED_WALL, false)),
+        );
+        self.walls.extend(
+            compiled
+                .boundaries()
+                .iter()
+                .filter(|b| b.edge.level() == level)
+                .map(|b| match b.boundary.kind {
+                    BoundaryKind::Wall => segment(b.edge, WALL, false),
+                    BoundaryKind::Door => segment(b.edge, DOOR, false),
+                    BoundaryKind::Opening => segment(b.edge, OPENING, true),
+                }),
+        );
+    }
+}
+
+pub struct Canvas {
+    view: Option<View>,
+    /// Keep fitting the map to the canvas until the user moves the view or paints.
+    fitting: bool,
+    plan: Plan,
+    /// The pointer owns the session's stroke, so releasing the button commits it.
+    drawing: bool,
+}
+
+impl Canvas {
+    pub fn new(view: Option<View>) -> Self {
+        Self {
+            fitting: view.is_none(),
+            view,
+            plan: Plan::default(),
+            drawing: false,
+        }
+    }
+
+    pub fn view_mut(&mut self) -> Option<&mut View> {
+        self.fitting = false;
+        self.view.as_mut()
+    }
+
+    pub fn show(&mut self, ui: &mut egui::Ui, session: &mut Session, message: &mut Option<String>) {
+        let (frame, response) =
+            ui.allocate_exact_size(ui.available_size(), Sense::click_and_drag());
+        self.plan.rebuild(session);
+        if self.fitting {
+            self.view = Some(fit(frame, self.plan.bounds));
+        }
+        let view = self
+            .view
+            .get_or_insert_with(|| fit(frame, self.plan.bounds));
+
+        if response.dragged_by(egui::PointerButton::Middle) {
+            view.center -= response.drag_delta() / view.zoom;
+            self.fitting = false;
+        }
+        if let Some(hover) = response.hover_pos() {
+            let (scroll, pinch) = ui.input(|i| (i.smooth_scroll_delta.y, i.zoom_delta()));
+            let factor = pinch * (scroll / 200.0).exp();
+            if factor != 1.0 {
+                view.zoom_about(frame, hover, factor);
+                self.fitting = false;
+            }
+        }
+
+        let view = *view;
+        let pointer_cell = |pos: Pos2| {
+            let world = view.to_world(frame, pos);
+            (world.x.floor() as i32, world.y.floor() as i32)
+        };
+        let (pressed, down, latest) = ui.input(|i| {
+            (
+                i.pointer.primary_pressed(),
+                i.pointer.primary_down(),
+                i.pointer.latest_pos(),
+            )
+        });
+        self.drawing &= session.stroke().is_some();
+        if pressed {
+            if let Some(pos) = response.hover_pos() {
+                session.begin_stroke(pointer_cell(pos));
+                *message = None;
+                self.drawing = true;
+                self.fitting = false;
+            }
+        }
+        if self.drawing {
+            if let Some(pos) = latest {
+                session.extend_stroke(pointer_cell(pos));
+            }
+            if !down {
+                self.drawing = false;
+                if let Err(err) = session.finish_stroke() {
+                    *message = Some(format!("Stroke rejected: {err}"));
+                }
+                self.plan.rebuild(session);
+            }
+        }
+
+        let hover = response.hover_pos().map(pointer_cell);
+        self.paint(ui, frame, view, session, hover);
+    }
+
+    fn paint(
+        &self,
+        ui: &egui::Ui,
+        frame: Rect,
+        view: View,
+        session: &Session,
+        hover: Option<(i32, i32)>,
+    ) {
+        let visible = Rect::from_min_max(
+            view.to_world(frame, frame.min),
+            view.to_world(frame, frame.max),
+        );
+        let mut mesh = Mesh::default();
+        mesh.add_colored_rect(frame, BACKGROUND);
+        for &floor in &self.plan.floors {
+            if floor.intersects(visible) {
+                mesh.add_colored_rect(view.rect_to_screen(frame, floor), FLOOR);
+            }
+        }
+        if view.zoom >= 8.0 {
+            let line = 1.0;
+            for x in visible.min.x.floor() as i32..=visible.max.x.ceil() as i32 {
+                let sx = view.to_screen(frame, pos2(x as f32, 0.0)).x;
+                mesh.add_colored_rect(
+                    Rect::from_min_max(pos2(sx, frame.min.y), pos2(sx + line, frame.max.y)),
+                    GRID,
+                );
+            }
+            for z in visible.min.y.floor() as i32..=visible.max.y.ceil() as i32 {
+                let sz = view.to_screen(frame, pos2(0.0, z as f32)).y;
+                mesh.add_colored_rect(
+                    Rect::from_min_max(pos2(frame.min.x, sz), pos2(frame.max.x, sz + line)),
+                    GRID,
+                );
+            }
+        }
+        if let Some(stroke) = session.stroke() {
+            let color = match stroke.tool() {
+                Tool::Floor => STROKE_PAINT,
+                Tool::Erase => STROKE_ERASE,
+            };
+            for &(x, z) in stroke.cells() {
+                let cell = Rect::from_min_size(pos2(x as f32, z as f32), vec2(1.0, 1.0));
+                mesh.add_colored_rect(view.rect_to_screen(frame, cell), color);
+            }
+        }
+        let thickness = (0.1 * view.zoom).max(2.0);
+        let margin = thickness / view.zoom;
+        for wall in &self.plan.walls {
+            let extent = Rect::from_two_pos(wall.a, wall.b).expand(margin);
+            if !extent.intersects(visible) {
+                continue;
+            }
+            let width = if wall.thin {
+                (thickness * 0.5).max(1.5)
+            } else {
+                thickness
+            };
+            let a = view.to_screen(frame, wall.a);
+            let b = view.to_screen(frame, wall.b);
+            let half = width / 2.0;
+            let rect = Rect::from_two_pos(a, b).expand2(if a.x == b.x {
+                vec2(half, 0.0)
+            } else {
+                vec2(0.0, half)
+            });
+            mesh.add_colored_rect(rect, wall.color);
+        }
+        let painter = ui.painter_at(frame);
+        painter.add(egui::Shape::mesh(mesh));
+        if let Some((x, z)) = hover {
+            let cell = Rect::from_min_size(pos2(x as f32, z as f32), vec2(1.0, 1.0));
+            painter.rect_stroke(
+                view.rect_to_screen(frame, cell),
+                0.0,
+                egui::Stroke::new(1.0, HOVER),
+                egui::StrokeKind::Inside,
+            );
+        }
+    }
+}
+
+fn fit(frame: Rect, bounds: Option<Rect>) -> View {
+    let Some(bounds) = bounds else {
+        return View::new(Vec2::ZERO, 32.0);
+    };
+    let bounds = bounds.expand(1.0);
+    let zoom = (frame.width() / bounds.width()).min(frame.height() / bounds.height());
+    View::new(bounds.center().to_vec2(), zoom)
+}

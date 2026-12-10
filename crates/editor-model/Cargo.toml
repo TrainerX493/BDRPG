@@ -1,0 +1,9 @@
+[package]
+name = "editor-model"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# The project format is native only, so the crate is empty on wasm.
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+bdrpg = { path = "../.." }

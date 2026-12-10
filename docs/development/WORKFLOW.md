@@ -45,7 +45,7 @@ Nothing runs it automatically. Claude Code fires its `SessionEnd` hook whenever 
 
 ## Developer setup
 
-[rust-toolchain.toml](../../rust-toolchain.toml) pins Rust 1.100.1 with rustfmt, Clippy and the wasm32-unknown-unknown target, and rustup selects it inside the repository. You also need a C linker (`cc`), Python 3 and Node.js (verified with 3.14 and 26). The desktop probe also needs [Bevy's Linux system packages](https://github.com/bevyengine/bevy/blob/main/docs/linux_dependencies.md), which your distribution installs with root. Rust itself installs in your home directory without root:
+[rust-toolchain.toml](../../rust-toolchain.toml) pins Rust 1.100.1 with rustfmt, Clippy and the wasm32-unknown-unknown target, and rustup selects it inside the repository. You also need a C linker (`cc`), Python 3 and Node.js (verified with 3.14 and 26). The desktop editor also needs [Bevy's Linux system packages](https://github.com/bevyengine/bevy/blob/main/docs/linux_dependencies.md), which your distribution installs with root. Rust itself installs in your home directory without root:
 
 ```sh
 export CARGO_HOME=$HOME/.cache/bdrpg/cargo RUSTUP_HOME=$HOME/.cache/bdrpg/rustup
@@ -61,7 +61,7 @@ To launch each part:
 
 - **`walk`:** `cargo run --example walk -- archive 2 4 5 1`, and the other routes in the [README](../../README.md#run-the-rust-spatial-kernel).
 - **Browser Workshop:** `python3 editor/build.py`, then open `target/Passage Workshop.html`.
-- **Desktop probe:** `(cd spikes/desktop && cargo build --locked)` takes about 3.5 minutes cold. Run `spikes/desktop/target/debug/bdrpg-desktop-probe` under a Wayland or X11 compositor, then click the button: "Clicks" must go from 0 to 1. The built binary runs without the exports.
+- **Desktop editor:** `(cd desktop && cargo build --release --locked)` takes several minutes cold. Run `desktop/target/release/bdrpg-editor PROJECT_DIR` under a Wayland or X11 compositor; `walk create DIR` makes a project with both cardinal fixtures, and `cargo run --release --example dense_project -- DIR` makes the filled 128×128 map. `--map ID`, `--elevation N` and `--view X,Z,ZOOM` start in a given state for captures; `--bench pan|paint` prints frame and commit timings. The built binary runs without the exports.
 
 ## Full verification suite
 
@@ -75,9 +75,9 @@ Run `tools/verify.sh` from any directory. It runs these steps in order, stops at
 6. The `walk` routes in the README, compared line for line with their expected output
 7. `tests/clean-scratch.sh`, the [scratch cleanup](#scratch-cleanup) fixture test, which must leave git's global config untouched
 
-[CI](../../.github/workflows/verify.yml) runs the suite on every push and pull request, and [builds the desktop probe](../../.github/workflows/desktop-probe.yml) weekly and when `spikes/desktop` or the toolchain pin changes.
+[CI](../../.github/workflows/verify.yml) runs the suite on every push and pull request, and [checks and builds the desktop editor](../../.github/workflows/desktop.yml) weekly and when the editor, the kernel or the toolchain pin changes.
 
-When a change alters a route on purpose, update the expected output in the script and the README together. Desktop probe changes also need the pointer check above. Bend claims follow the [feasibility gate](../FORMAL-VERIFICATION.md).
+When a change alters a route on purpose, update the expected output in the script and the README together. Desktop editor changes also need a real-input check of painting, panning and zoom. Bend claims follow the [feasibility gate](../FORMAL-VERIFICATION.md).
 
 ## Checkpoints
 

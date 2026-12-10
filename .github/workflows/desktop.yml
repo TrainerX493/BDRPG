@@ -1,12 +1,15 @@
-# The probe takes minutes to build, so it builds weekly and when its inputs change.
-name: desktop probe
+# The editor takes minutes to build, so it builds weekly and when its inputs change.
+name: desktop editor
 
 on:
   push:
     paths: &inputs
-      - spikes/desktop/**
+      - desktop/**
+      - crates/editor-model/**
+      - src/**
+      - Cargo.toml
       - rust-toolchain.toml
-      - .github/workflows/desktop-probe.yml
+      - .github/workflows/desktop.yml
   pull_request:
     paths: *inputs
   schedule:
@@ -19,7 +22,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: desktop
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Bevy's Linux packages
@@ -30,5 +36,6 @@ jobs:
         run: |
           rustup toolchain install
           rustup show active-toolchain
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo build --locked
-        working-directory: spikes/desktop

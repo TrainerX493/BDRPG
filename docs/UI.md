@@ -16,6 +16,12 @@ Proposed map layers include footprints, boundaries, elevation coloring, connecto
 
 For native controls, use left-drag to paint, right-drag to sample, middle-drag to pan and cursor-centered zoom. Provide configurable shortcuts, map tabs, lightweight inactive documents, aligned read-only comparison overlays and Front/Side/Top cycling. See [Master §7](MASTER-DEVELOPMENT-DIRECTIVE.md#7-editor-workflow).
 
+## Native editor
+
+`bdrpg-editor PROJECT_DIR` opens the project's first map fitted to the window; `--map ID` opens another and `--elevation N` picks the starting elevation. Choose Floor or Erase and left-drag to paint at the active elevation. The drag shows a preview and becomes one undo step when you release it. Esc, switching windows or Ctrl+Z during a drag cancels it. Middle-drag pans and the wheel zooms about the cursor. Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes and Ctrl+S saves every map in the project.
+
+The status bar shows the map, its revision, whether it has unsaved changes and whether a preview could start from its start floor. Undoing a paint made since the last save still shows unsaved changes, because the painted floor's ID stays used and saving would record that. The layout is provisional until the owner picks one.
+
 ## Camera
 
 Proposed defaults are 80° horizontal FOV, ±60° free-look yaw, 65° upward pitch and 45° downward pitch, with smoothed turns and travel, configurable recentering and no roll. No head bob. Provide obstruction modes for sphere cast, fade, both or neither. Let individual objects opt into fading. Preserve collision and graph connectivity when changing visual opacity.

@@ -39,8 +39,8 @@ fn both_fixtures_reopen_recompile_and_resave_deterministically() {
     ] {
         let saved = &reopened.maps()[&id];
         assert_eq!(saved.name, name);
-        assert_eq!(saved.dungeon.records(), map.records());
-        assert_eq!(saved.dungeon.compile(), map.compile());
+        assert_eq!(saved.dungeon().records(), map.records());
+        assert_eq!(saved.dungeon().compile(), map.compile());
     }
     reopened.save(&dir.0).unwrap();
     assert_eq!(bytes, fs::read(path).unwrap());
@@ -57,20 +57,23 @@ fn map_allocation_survives_deletion_edit_and_reopen() {
         project.add_map("Next".into(), Dungeon::default()).unwrap(),
         MapId(3)
     );
-    let original = project.maps()[&MapId(1)].dungeon.clone();
+    let original = project.maps()[&MapId(1)].dungeon().clone();
     assert!(project
         .edit_map(
             MapId(1),
             &[Edit::SetStart(Some(NodeId(20))), Edit::Erase(NodeId(999))]
         )
         .is_err());
-    assert_eq!(project.maps()[&MapId(1)].dungeon, original);
+    assert_eq!(project.maps()[&MapId(1)].dungeon(), &original);
     project
         .edit_map(MapId(1), &[Edit::SetStart(Some(NodeId(20)))])
         .unwrap();
     project.save(&dir.0).unwrap();
     let reopened = Project::open(&dir.0).unwrap();
-    assert_eq!(reopened.maps()[&MapId(1)].dungeon.start(), Some(NodeId(20)));
+    assert_eq!(
+        reopened.maps()[&MapId(1)].dungeon().start(),
+        Some(NodeId(20))
+    );
     assert!(reopened.maps().contains_key(&MapId(3)));
     assert!(!reopened.maps().contains_key(&MapId(2)));
 }
@@ -98,7 +101,7 @@ fn opaque_optional_metadata_survives_an_edit() {
     assert!(saved.contains(map_payload));
     assert_eq!(
         Project::open(&dir.0).unwrap().maps()[&MapId(1)]
-            .dungeon
+            .dungeon()
             .start(),
         None
     );
@@ -170,8 +173,8 @@ fn literal_v1_preserves_topology_and_backs_up_before_migration() {
     let mut project = Project::open(&dir.0).unwrap();
     let map = &project.maps()[&MapId(9)];
     assert_eq!(map.name, "Two landings");
-    assert_eq!(map.dungeon.at(Cell::new(1, -1, 4)), Some(NodeId(23)));
-    let compiled = map.dungeon.compile();
+    assert_eq!(map.dungeon().at(Cell::new(1, -1, 4)), Some(NodeId(23)));
+    let compiled = map.dungeon().compile();
     assert_eq!(compiled.boundaries().len(), 2);
     assert_eq!(compiled.links().len(), 4);
     let mut player = compiled.preview().unwrap();
@@ -218,7 +221,7 @@ fn literal_v1_preserves_topology_and_backs_up_before_migration() {
     project.save(&dir.0).unwrap();
     assert_eq!(
         Project::open(&dir.0).unwrap().maps()[&MapId(9)]
-            .dungeon
+            .dungeon()
             .compile(),
         compiled
     );
@@ -283,8 +286,8 @@ fn positional_v1_opens_backs_up_and_saves_in_named_form() {
     fs::write(&manifest, POSITIONAL_V1).unwrap();
     let project = Project::open(&dir.0).unwrap();
     assert_eq!(
-        project.maps()[&MapId(9)].dungeon,
-        expected.maps()[&MapId(9)].dungeon
+        project.maps()[&MapId(9)].dungeon(),
+        expected.maps()[&MapId(9)].dungeon()
     );
     project.save(&dir.0).unwrap();
     assert_eq!(
@@ -294,8 +297,8 @@ fn positional_v1_opens_backs_up_and_saves_in_named_form() {
     let saved: Value = serde_json::from_slice(&fs::read(&manifest).unwrap()).unwrap();
     assert_eq!(saved["maps"][0]["cardinal_version"], json!(2));
     assert_eq!(
-        Project::open(&dir.0).unwrap().maps()[&MapId(9)].dungeon,
-        expected.maps()[&MapId(9)].dungeon
+        Project::open(&dir.0).unwrap().maps()[&MapId(9)].dungeon(),
+        expected.maps()[&MapId(9)].dungeon()
     );
 }
 
@@ -584,8 +587,8 @@ fn writer_output_round_trips_in_positional_form() {
     fs::write(&manifest, serde_json::to_vec(&positional).unwrap()).unwrap();
     let reopened = Project::open(&dir.0).unwrap();
     assert_eq!(
-        reopened.maps()[&MapId(1)].dungeon,
-        project.maps()[&MapId(1)].dungeon
+        reopened.maps()[&MapId(1)].dungeon(),
+        project.maps()[&MapId(1)].dungeon()
     );
     reopened.save(&dir.0).unwrap();
     assert!(!dir.0.join("project.pre-v2.json").exists());
@@ -813,8 +816,8 @@ fn recovery_keeps_the_exact_bytes_then_saves_a_project_that_reopens() {
         let reopened = Project::open(&dir.0).unwrap();
         assert_eq!(reopened.maps().len(), 2);
         assert_eq!(
-            reopened.maps()[&MapId(2)].dungeon,
-            project.maps()[&MapId(2)].dungeon
+            reopened.maps()[&MapId(2)].dungeon(),
+            project.maps()[&MapId(2)].dungeon()
         );
         assert_eq!(project.save_preserving_unreadable(&dir.0).unwrap(), None);
         assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 2);
