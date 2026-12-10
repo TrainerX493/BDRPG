@@ -22,12 +22,35 @@ type Metadata = Box<RawValue>;
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize, Deserialize)]
 pub struct MapId(pub u64);
 
+/// Only [`Project::edit_map`], undo and redo change a map, so every change reaches its history.
+///
+/// ```compile_fail
+/// # use bdrpg::project::Project;
+/// # let mut project = Project::default();
+/// # let id = project.add_map("A".into(), Default::default()).unwrap();
+/// let mut map = project.remove_map(id).unwrap();
+/// map.dungeon = Default::default();
+/// ```
 #[derive(Debug)]
 pub struct ProjectMap {
     pub name: String,
-    pub dungeon: Dungeon,
+    dungeon: Dungeon,
     history: UndoLog,
     metadata: Metadata,
+}
+
+impl ProjectMap {
+    pub fn dungeon(&self) -> &Dungeon {
+        &self.dungeon
+    }
+
+    pub fn can_undo(&self) -> bool {
+        self.history.can_undo()
+    }
+
+    pub fn can_redo(&self) -> bool {
+        self.history.can_redo()
+    }
 }
 
 #[derive(Default, Debug)]

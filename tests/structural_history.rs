@@ -70,10 +70,10 @@ fn branch_and_failed_edit_preserve_the_correct_allocation_state_on_reopen() {
         Edit::Layout(LayoutEdit::AddAnchor(AnchorId(40), anchor)),
     ];
     project.edit_map(id, &branch).unwrap();
-    let committed = project.maps()[&id].dungeon.clone();
+    let committed = project.maps()[&id].dungeon().clone();
     assert!(project.undo_map(id));
 
-    let before = project.maps()[&id].dungeon.clone();
+    let before = project.maps()[&id].dungeon().clone();
     let next_floor = NodeId(3);
     let next = [
         Edit::Paint(next_floor, EAST),
@@ -85,9 +85,9 @@ fn branch_and_failed_edit_preserve_the_correct_allocation_state_on_reopen() {
     let mut rejected = next.to_vec();
     rejected.push(Edit::Erase(NodeId(999)));
     assert!(project.edit_map(id, &rejected).is_err());
-    assert_eq!(project.maps()[&id].dungeon, before);
+    assert_eq!(project.maps()[&id].dungeon(), &before);
     assert!(project.redo_map(id));
-    assert_eq!(project.maps()[&id].dungeon, committed);
+    assert_eq!(project.maps()[&id].dungeon(), &committed);
     assert!(project.undo_map(id));
 
     for (edit, error) in [
@@ -109,7 +109,7 @@ fn branch_and_failed_edit_preserve_the_correct_allocation_state_on_reopen() {
             EditError::InvalidLayout(LayoutError::UnavailableAnchorId(AnchorId(40))),
         ),
     ] {
-        assert_eq!(project.maps()[&id].dungeon.edited(&[edit]), Err(error));
+        assert_eq!(project.maps()[&id].dungeon().edited(&[edit]), Err(error));
     }
     project.edit_map(id, &next).unwrap();
     assert!(!project.redo_map(id));
@@ -125,8 +125,8 @@ fn branch_and_failed_edit_preserve_the_correct_allocation_state_on_reopen() {
         .unwrap();
     project.save(&dir.0).unwrap();
     let reopened = Project::open(&dir.0).unwrap();
-    let map = &reopened.maps()[&id].dungeon;
-    assert_eq!(map, &project.maps()[&id].dungeon);
+    let map = reopened.maps()[&id].dungeon();
+    assert_eq!(map, project.maps()[&id].dungeon());
     assert_eq!(map.next_node_id(), Some(NodeId(4)));
     assert_eq!(map.next_boundary_id(), Some(BoundaryId(12)));
     assert_eq!(map.next_transition_id(), Some(TransitionId(22)));
@@ -175,7 +175,7 @@ fn moving_a_floor_carries_its_anchor_and_deleting_it_preserves_independent_layou
             ],
         )
         .unwrap();
-    let original = &project.maps()[&id].dungeon;
+    let original = project.maps()[&id].dungeon();
     assert_eq!(
         original
             .layout()
@@ -185,7 +185,7 @@ fn moving_a_floor_carries_its_anchor_and_deleting_it_preserves_independent_layou
     project
         .edit_map(id, &[Edit::Move(FIRST, Cell::new(-2, 3, 4))])
         .unwrap();
-    let moved = project.maps()[&id].dungeon.clone();
+    let moved = project.maps()[&id].dungeon().clone();
     let location = moved.layout().anchor(floor_anchor, moved.floors()).unwrap();
     assert_eq!(location.owner, SurfaceRef::Floor(FIRST));
     assert_eq!(location.position, [-12, 28]);
@@ -199,9 +199,9 @@ fn moving_a_floor_carries_its_anchor_and_deleting_it_preserves_independent_layou
 
     project.save(&dir.0).unwrap();
     let mut reopened = Project::open(&dir.0).unwrap();
-    assert_eq!(reopened.maps()[&id].dungeon, moved);
+    assert_eq!(reopened.maps()[&id].dungeon(), &moved);
     reopened.edit_map(id, &[Edit::Erase(FIRST)]).unwrap();
-    let erased = &reopened.maps()[&id].dungeon;
+    let erased = reopened.maps()[&id].dungeon();
     assert_eq!(erased.layout().records().anchors.len(), 1);
     assert!(erased
         .layout()
@@ -212,9 +212,9 @@ fn moving_a_floor_carries_its_anchor_and_deleting_it_preserves_independent_layou
         Some(location)
     );
     assert!(reopened.undo_map(id));
-    assert_eq!(reopened.maps()[&id].dungeon, moved);
+    assert_eq!(reopened.maps()[&id].dungeon(), &moved);
     assert!(reopened.redo_map(id));
-    let erased = &reopened.maps()[&id].dungeon;
+    let erased = reopened.maps()[&id].dungeon();
     assert!(erased
         .layout()
         .anchor(floor_anchor, erased.floors())
@@ -253,7 +253,7 @@ fn layout_ids_may_arrive_in_any_order_and_stay_retired_after_undo_and_reopen() {
             ],
         )
         .unwrap();
-    let layout = project.maps()[&id].dungeon.layout();
+    let layout = project.maps()[&id].dungeon().layout();
     assert_eq!(layout.next_surface_id(), Some(SurfaceId(4)));
     assert_eq!(layout.next_anchor_id(), Some(AnchorId(6)));
 
@@ -275,7 +275,7 @@ fn layout_ids_may_arrive_in_any_order_and_stay_retired_after_undo_and_reopen() {
     ];
     for (batch, error) in duplicates.iter().zip(errors) {
         assert_eq!(
-            project.maps()[&id].dungeon.edited(batch),
+            project.maps()[&id].dungeon().edited(batch),
             Err(EditError::InvalidLayout(error))
         );
     }
@@ -283,7 +283,10 @@ fn layout_ids_may_arrive_in_any_order_and_stay_retired_after_undo_and_reopen() {
     assert!(project.undo_map(id));
     project.save(&dir.0).unwrap();
     let reopened = Project::open(&dir.0).unwrap();
-    for map in [&project.maps()[&id].dungeon, &reopened.maps()[&id].dungeon] {
+    for map in [
+        project.maps()[&id].dungeon(),
+        reopened.maps()[&id].dungeon(),
+    ] {
         assert!(map.layout().custom_surfaces().is_empty());
         for (edit, error) in [
             (
@@ -325,7 +328,7 @@ fn explicit_opening_overrides_regeneration_and_survives_undo_and_reopen() {
     project
         .edit_map(id, &[Edit::Open(SECOND, Side::West)])
         .unwrap();
-    let open = &project.maps()[&id].dungeon;
+    let open = project.maps()[&id].dungeon();
     let opening = Boundary {
         id: BoundaryId(10),
         kind: BoundaryKind::Opening,
@@ -340,21 +343,21 @@ fn explicit_opening_overrides_regeneration_and_survives_undo_and_reopen() {
     }
 
     project.edit_map(id, &[Edit::Erase(SECOND)]).unwrap();
-    let open = &project.maps()[&id].dungeon;
+    let open = project.maps()[&id].dungeon();
     assert_eq!(open.boundaries()[&edge], opening);
     assert!(!open.compile().generated_walls().contains_key(&edge));
     project
         .edit_map(id, &[Edit::ClearBoundary(FIRST, Side::East)])
         .unwrap();
-    let cleared = &project.maps()[&id].dungeon;
+    let cleared = project.maps()[&id].dungeon();
     assert!(!cleared.boundaries().contains_key(&edge));
     assert!(cleared.compile().generated_walls().contains_key(&edge));
     assert!(project.undo_map(id));
-    let open = &project.maps()[&id].dungeon;
+    let open = project.maps()[&id].dungeon();
     assert_eq!(open.boundaries()[&edge], opening);
     project.save(&dir.0).unwrap();
     let reopened = Project::open(&dir.0).unwrap();
-    let reopened = &reopened.maps()[&id].dungeon;
+    let reopened = reopened.maps()[&id].dungeon();
     assert_eq!(reopened, open);
     assert_eq!(reopened.compile(), open.compile());
 }
@@ -369,7 +372,7 @@ fn migrating_cardinal_v1_keeps_existing_ids_and_creates_implicit_layout() {
     .unwrap();
     let id = MapId(9);
     let project = Project::open(&dir.0).unwrap();
-    let map = &project.maps()[&id].dungeon;
+    let map = project.maps()[&id].dungeon();
     assert_eq!(
         map.floors().keys().copied().collect::<Vec<_>>(),
         [NodeId(21), NodeId(22), NodeId(23)]
@@ -390,7 +393,27 @@ fn migrating_cardinal_v1_keeps_existing_ids_and_creates_implicit_layout() {
     }
     project.save(&dir.0).unwrap();
     let reopened = Project::open(&dir.0).unwrap();
-    assert_eq!(&reopened.maps()[&id].dungeon, map);
+    assert_eq!(reopened.maps()[&id].dungeon(), map);
+}
+
+#[test]
+fn undo_and_redo_availability_matches_what_undo_and_redo_would_do() {
+    let mut project = Project::default();
+    let id = project.add_map("Steps".into(), Dungeon::default()).unwrap();
+    let available = |project: &Project| {
+        let map = &project.maps()[&id];
+        (map.can_undo(), map.can_redo())
+    };
+    assert_eq!(available(&project), (false, false));
+    project.edit_map(id, &[Edit::Paint(FIRST, ORIGIN)]).unwrap();
+    project.edit_map(id, &[]).unwrap();
+    assert_eq!(available(&project), (true, false));
+    assert!(project.undo_map(id));
+    assert_eq!(available(&project), (false, true));
+    assert!(project.edit_map(id, &[Edit::Erase(SECOND)]).is_err());
+    assert_eq!(available(&project), (false, true));
+    assert!(project.redo_map(id));
+    assert_eq!(available(&project), (true, false));
 }
 
 #[test]
@@ -418,7 +441,7 @@ fn ids_stay_retired_after_the_undo_cap_drops_their_snapshots() {
         undone += 1;
     }
     assert_eq!(undone, 50);
-    let map = &project.maps()[&id].dungeon;
+    let map = project.maps()[&id].dungeon();
     assert_eq!(
         map.floors().keys().copied().collect::<Vec<_>>(),
         (1..=10).map(NodeId).collect::<Vec<_>>()
@@ -428,7 +451,7 @@ fn ids_stay_retired_after_the_undo_cap_drops_their_snapshots() {
         .edit_map(id, &[Edit::Paint(NodeId(61), Cell::new(-1, 0, 0))])
         .unwrap();
     assert!(!project.redo_map(id));
-    let map = &project.maps()[&id].dungeon;
+    let map = project.maps()[&id].dungeon();
     for n in [11, 60] {
         assert_eq!(
             map.edited(&[Edit::Paint(NodeId(n), Cell::new(-2, 0, 0))]),
@@ -483,9 +506,12 @@ fn unset_allocation_admits_node_zero_and_zero_allocation_retires_it() {
 
     let paint_zero = [Edit::Paint(zero, EAST)];
     let reopened = Project::open(&dir.0).unwrap();
-    assert!(reopened.maps()[&empty].dungeon.edited(&paint_zero).is_ok());
+    assert!(reopened.maps()[&empty]
+        .dungeon()
+        .edited(&paint_zero)
+        .is_ok());
     let erased = reopened.maps()[&floored]
-        .dungeon
+        .dungeon()
         .edited(&[Edit::Erase(zero)])
         .unwrap();
     assert_eq!(
@@ -501,7 +527,7 @@ fn unset_allocation_admits_node_zero_and_zero_allocation_retires_it() {
     write(0, json!(0));
     assert_eq!(
         Project::open(&dir.0).unwrap().maps()[&empty]
-            .dungeon
+            .dungeon()
             .edited(&paint_zero),
         Err(EditError::RetiredNode(zero))
     );

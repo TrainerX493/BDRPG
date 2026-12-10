@@ -449,6 +449,16 @@ impl UndoLog {
         Ok(())
     }
 
+    #[cfg(not(target_family = "wasm"))]
+    pub(crate) fn can_undo(&self) -> bool {
+        !self.past.is_empty()
+    }
+
+    #[cfg(not(target_family = "wasm"))]
+    pub(crate) fn can_redo(&self) -> bool {
+        !self.future.is_empty()
+    }
+
     pub(crate) fn undo(&mut self, current: &mut Dungeon) -> bool {
         if let Some(previous) = self.past.pop_back() {
             self.future.push(current.restore(previous));
