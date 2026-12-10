@@ -12,6 +12,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "editor-model"
+version = "0.1.0"
+dependencies = [
+ "bdrpg",
+]
+
+[[package]]
 name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
