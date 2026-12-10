@@ -364,6 +364,34 @@ fn a_boundary_drag_starts_at_the_corner_nearest_the_press() {
         .map(|x| Cell::new(-x, 0, 0).edge(Side::North))
         .collect();
     assert_eq!(session.stroke().unwrap().edges(), west);
+    let first = session.map().dungeon().next_boundary_id().unwrap().0;
+    assert!(session.finish_stroke().unwrap());
+    let ids: Vec<_> = (1..=3)
+        .map(|x| {
+            boundary(&session, Cell::new(-x, 0, 0), Side::North)
+                .unwrap()
+                .id
+                .0
+        })
+        .collect();
+    assert_eq!(
+        ids,
+        [first, first + 1, first + 2],
+        "the dropped side takes no ID"
+    );
+}
+
+#[test]
+fn a_boundary_drag_steps_only_when_clearly_nearer_the_next_corner() {
+    let dir = TestDir::new();
+    let cells: Vec<_> = (0..4).map(|x| Cell::new(x, 0, 0)).collect();
+    let mut session = session(&dir, &cells);
+    session.tool = Tool::Wall;
+    session.begin_stroke((0.03, 0.02));
+    session.extend_stroke((2.6, 0.02));
+    assert_eq!(session.stroke().unwrap().edges().len(), 2);
+    session.extend_stroke((2.65, 0.02));
+    assert_eq!(session.stroke().unwrap().edges().len(), 3);
 }
 
 #[test]

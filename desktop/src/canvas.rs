@@ -334,7 +334,7 @@ impl Canvas {
         painter.add(egui::Shape::mesh(mesh));
         match hover {
             Some(point) if session.tool.paints_boundaries() && session.stroke().is_none() => {
-                let edge = segment(nearest_edge(point, session.elevation), HOVER, Style::Solid);
+                let [[ax, az], [bx, bz]] = nearest_edge(point, session.elevation).endpoints();
                 let color = if session.would_change(point) {
                     HOVER_SIDE
                 } else {
@@ -342,8 +342,8 @@ impl Canvas {
                 };
                 painter.rect_stroke(
                     Rect::from_two_pos(
-                        view.to_screen(frame, edge.a),
-                        view.to_screen(frame, edge.b),
+                        view.to_screen(frame, pos2(ax as f32, az as f32)),
+                        view.to_screen(frame, pos2(bx as f32, bz as f32)),
                     )
                     .expand(thickness / 2.0 + 2.0),
                     0.0,
