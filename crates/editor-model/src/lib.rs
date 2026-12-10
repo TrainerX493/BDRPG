@@ -40,7 +40,7 @@ impl Session {
     }
 
     /// Start on `map`, or on the first map. The elevation starts at the map's start floor.
-    pub fn new(project: Project, directory: PathBuf, map: Option<MapId>) -> io::Result<Self> {
+    fn new(project: Project, directory: PathBuf, map: Option<MapId>) -> io::Result<Self> {
         let map = match map {
             Some(id) if project.maps().contains_key(&id) => id,
             Some(id) => {
@@ -140,6 +140,11 @@ impl Session {
         let Some(stroke) = self.stroke.take() else {
             return Ok(false);
         };
+        if stroke.out_of_ids() {
+            return Err(io::Error::other(
+                "the map has no floor IDs left, so nothing was painted",
+            ));
+        }
         if stroke.edits().is_empty() {
             return Ok(false);
         }

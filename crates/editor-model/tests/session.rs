@@ -94,12 +94,10 @@ fn a_diagonal_drag_paints_floors_that_join_along_their_sides() {
     let mut session = session(&dir, &[]);
     session.begin_stroke((0, 0));
     session.extend_stroke((2, 2));
-    let cells = session.stroke().unwrap().cells().to_vec();
-    assert_eq!(cells.len(), 5);
-    for pair in cells.windows(2) {
-        let [(ax, az), (bx, bz)] = [pair[0], pair[1]];
-        assert_eq!((ax - bx).abs() + (az - bz).abs(), 1, "{cells:?}");
-    }
+    assert_eq!(
+        session.stroke().unwrap().cells(),
+        [(0, 0), (0, 1), (1, 1), (1, 2), (2, 2)]
+    );
 }
 
 #[test]
@@ -137,6 +135,9 @@ fn cancelled_and_no_op_strokes_leave_history_untouched() {
     session.begin_stroke((5, 0));
     assert!(!session.undo(), "undo during a stroke cancels it");
     assert!(session.stroke().is_none());
+    session.begin_stroke((5, 0));
+    assert!(!session.redo(), "redo during a stroke cancels it");
+    assert!(session.stroke().is_none());
     assert_eq!(row(&session, 0), [0, 1]);
 
     session.begin_stroke((0, 0));
@@ -162,10 +163,13 @@ fn unsaved_matches_the_last_saved_copy_after_save_edit_undo_and_redo() {
     session.begin_stroke((1, 0));
     session.finish_stroke().unwrap();
     assert!(session.unsaved());
+    // Undo keeps the paint's ID retired, so saving would still change the file.
+    assert!(session.undo());
+    assert!(session.unsaved());
+    assert!(session.redo());
     session.save().unwrap();
     assert!(!session.unsaved());
 
-    // Undoing a paint keeps its allocated ID, so the file would still change.
     assert!(session.undo());
     assert!(session.unsaved());
     assert!(session.redo());
@@ -194,4 +198,21 @@ fn save_reopen_and_save_again_is_byte_identical_and_keeps_the_edit() {
     assert_eq!(row(&reopened, 0), [0, 1, 2]);
     reopened.save().unwrap();
     assert_eq!(std::fs::read_to_string(&manifest).unwrap(), first);
+}
+
+#[test]
+fn a_stroke_on_a_map_without_free_floor_ids_is_refused() {
+    let dir = TestDir::new();
+    let mut project = Project::default();
+    let full = Dungeon::default()
+        .edited(&[Edit::Paint(NodeId(u64::MAX), Cell::new(0, 0, 0))])
+        .unwrap();
+    project.add_map("Full".into(), full).unwrap();
+    project.save(&dir.0).unwrap();
+    let mut session = Session::open(&dir.0, None).unwrap();
+    session.begin_stroke((1, 0));
+    session.extend_stroke((3, 0));
+    assert!(session.finish_stroke().is_err());
+    assert_eq!(row(&session, 0), [0]);
+    assert!(!session.can_undo());
 }

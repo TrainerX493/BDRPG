@@ -18,6 +18,7 @@ pub struct Stroke {
     cells: Vec<(i32, i32)>,
     edits: Vec<Edit>,
     next_node: Option<u64>,
+    out_of_ids: bool,
 }
 
 impl Stroke {
@@ -30,6 +31,7 @@ impl Stroke {
             cells: Vec::new(),
             edits: Vec::new(),
             next_node: map.next_node_id().map(|id| id.0),
+            out_of_ids: false,
         };
         stroke.visit(map, at);
         stroke
@@ -39,8 +41,9 @@ impl Stroke {
         self.tool
     }
 
-    pub fn level(&self) -> Elevation {
-        self.level
+    /// Whether a cell went unpainted because the map has no fresh floor IDs.
+    pub fn out_of_ids(&self) -> bool {
+        self.out_of_ids
     }
 
     /// The cells this stroke changes, in the order the pointer reached them.
@@ -88,7 +91,10 @@ impl Stroke {
         };
         let edit = match (self.tool, map.at(cell)) {
             (Tool::Floor, None) => {
-                let Some(id) = self.next_node else { return };
+                let Some(id) = self.next_node else {
+                    self.out_of_ids = true;
+                    return;
+                };
                 self.next_node = id.checked_add(1);
                 Edit::Paint(NodeId(id), cell)
             }

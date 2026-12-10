@@ -20,7 +20,7 @@ For native controls, use left-drag to paint, right-drag to sample, middle-drag t
 
 `bdrpg-editor PROJECT_DIR` opens the project's first map fitted to the window; `--map ID` opens another and `--elevation N` picks the starting elevation. Choose Floor or Erase and left-drag to paint at the active elevation. The drag shows a preview and becomes one undo step when you release it. Esc, switching windows or Ctrl+Z during a drag cancels it. Middle-drag pans and the wheel zooms about the cursor. Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes and Ctrl+S saves every map in the project.
 
-The status bar shows the map, its revision, whether it has unsaved changes and whether a preview could start from its start floor. Undoing a paint after a save still shows unsaved changes, because the painted floor's ID stays used and saving would record that. The layout is provisional until the owner picks one.
+The status bar shows the map, its revision, whether it has unsaved changes and whether a preview could start from its start floor. Undoing a paint made since the last save still shows unsaved changes, because the painted floor's ID stays used and saving would record that. The layout is provisional until the owner picks one.
 
 ## Camera
 
