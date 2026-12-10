@@ -1,5 +1,5 @@
 [package]
-name = "bdrpg-desktop-probe"
+name = "bdrpg-editor"
 version = "0.1.0"
 edition = "2021"
 publish = false
@@ -8,5 +8,7 @@ publish = false
 [workspace]
 
 [dependencies]
+bdrpg = { path = ".." }
 bevy = "=0.20.0"
 bevy_egui = "=0.43.1"
+editor-model = { path = "../crates/editor-model" }

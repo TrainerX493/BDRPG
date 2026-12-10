@@ -22,6 +22,9 @@
 # scale; the Hyprland version; and the first Vulkan device and its driver (on a multi-GPU
 # machine, check it is the one the app used).
 #
+# Set CAPTURE_SIZE=WIDTHxHEIGHT to resize the floating window to that size first, for apps
+# that Hyprland floats at another size (the editor floats at the monitor's size).
+#
 # Needs Hyprland 0.57+ (Lua dispatch API), grim 1.5+ (`-T`) and Python 3.11+ (`hashlib.file_digest`). No control over fixtures,
 # camera, seed or UI scale; the app must start in the state to capture. The in-app capture
 # command is issue #21.
@@ -131,6 +134,10 @@ done
 address=$(python3 -c 'import json, sys; print(json.loads(sys.argv[1])["address"])' "$info")
 
 hyprctl dispatch "hl.dsp.window.float({ action = \"enable\", window = \"address:$address\" })" >/dev/null
+if [ -n "${CAPTURE_SIZE:-}" ]; then
+  [[ $CAPTURE_SIZE =~ ^([0-9]+)x([0-9]+)$ ]] || { echo "error: CAPTURE_SIZE must be WIDTHxHEIGHT" >&2; exit 2; }
+  hyprctl dispatch "hl.dsp.window.resize({ x = ${BASH_REMATCH[1]}, y = ${BASH_REMATCH[2]}, window = \"address:$address\" })" >/dev/null
+fi
 sleep "$wait"
 info=$(window)
 [ -n "$info" ] || { echo "error: the window closed during the ${wait} s settle wait" >&2; exit 1; }

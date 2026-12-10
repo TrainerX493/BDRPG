@@ -1,0 +1,227 @@
+//! Scripted input for `--bench`, driven through the same session and canvas as real input.
+use crate::canvas::{Canvas, View};
+use bevy_egui::egui::vec2;
+use editor_model::{Session, Tool};
+use std::alloc::{GlobalAlloc, Layout, System};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::Instant;
+
+/// Counts requested heap bytes, excluding allocator headers and fragmentation.
+struct Counting;
+
+static LIVE: AtomicUsize = AtomicUsize::new(0);
+
+unsafe impl GlobalAlloc for Counting {
+    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+        let ptr = unsafe { System.alloc(layout) };
+        if !ptr.is_null() {
+            LIVE.fetch_add(layout.size(), Ordering::Relaxed);
+        }
+        ptr
+    }
+    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+        unsafe { System.dealloc(ptr, layout) };
+        LIVE.fetch_sub(layout.size(), Ordering::Relaxed);
+    }
+    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, size: usize) -> *mut u8 {
+        let moved = unsafe { System.realloc(ptr, layout, size) };
+        if !moved.is_null() {
+            LIVE.fetch_add(size, Ordering::Relaxed);
+            LIVE.fetch_sub(layout.size(), Ordering::Relaxed);
+        }
+        moved
+    }
+}
+
+#[global_allocator]
+static ALLOCATOR: Counting = Counting;
+
+#[derive(Clone, Copy, Debug)]
+pub enum Mode {
+    Pan,
+    Paint,
+}
+
+const WARMUP_FRAMES: usize = 30;
+const PAN_FRAMES: usize = 600;
+const STROKES: usize = 40;
+const STROKE_FRAMES: usize = 8;
+const CELLS_PER_FRAME: i32 = 8;
+
+pub struct Bench {
+    mode: Mode,
+    frame: usize,
+    last: Option<Instant>,
+    /// Frame intervals in ms, labelled with whether a commit ran in that frame or the next.
+    frames: Vec<(f64, bool)>,
+    commits: Vec<f64>,
+    /// When the last commit started; it is in view once the frame after its frame begins.
+    pending: Option<(Instant, usize)>,
+    rejected: usize,
+    history_bytes: usize,
+    maps: usize,
+}
+
+impl Bench {
+    /// Call before the app starts, while no other thread allocates.
+    pub fn new(mode: Mode, session: &Session) -> Self {
+        let maps = session.project().maps();
+        Self {
+            history_bytes: maps
+                .values()
+                .map(|map| heap_bytes(map.dungeon()) * 50)
+                .sum(),
+            maps: maps.len(),
+            mode,
+            frame: 0,
+            last: None,
+            frames: Vec::new(),
+            commits: Vec::new(),
+            pending: None,
+            rejected: 0,
+        }
+    }
+
+    /// Advance one frame of the script. Returns the report when the script ends.
+    pub fn step(&mut self, session: &mut Session, canvas: &mut Canvas) -> Option<String> {
+        let now = Instant::now();
+        let frame = self.frame;
+        self.frame += 1;
+        if let Some(last) = self.last.replace(now) {
+            if frame > WARMUP_FRAMES {
+                let near_commit = self.pending.is_some_and(|(_, at)| frame <= at + 2);
+                self.frames.push((ms(now - last), near_commit));
+            }
+        }
+        // With pipelined rendering, a frame is on screen once the second frame after it starts.
+        if let Some((started, at)) = self.pending {
+            if frame == at + 2 {
+                self.commits.push(ms(now - started));
+                self.pending = None;
+            }
+        }
+        if frame < WARMUP_FRAMES {
+            return None;
+        }
+        let step = frame - WARMUP_FRAMES;
+        match self.mode {
+            Mode::Pan => {
+                if step == PAN_FRAMES {
+                    return Some(self.report());
+                }
+                let t = step as f32 / PAN_FRAMES as f32 * std::f32::consts::TAU;
+                if let Some(view) = canvas.view_mut() {
+                    *view = View::new(
+                        vec2(64.0 + 40.0 * t.cos(), 64.0 + 40.0 * (2.0 * t).sin()),
+                        4.0 + 10.0 * (1.0 + (3.0 * t).sin()),
+                    );
+                }
+            }
+            Mode::Paint => {
+                let cycle = STROKE_FRAMES + 3;
+                let (stroke, phase) = (step / cycle, step % cycle);
+                if stroke == STROKES {
+                    return Some(self.report());
+                }
+                // Each erase stroke is followed by a paint stroke over the same cells.
+                let row = 8 + (stroke / 2) as i32 * 2;
+                let x = 16 + phase as i32 * CELLS_PER_FRAME;
+                session.tool = if stroke % 2 == 0 {
+                    Tool::Erase
+                } else {
+                    Tool::Floor
+                };
+                match phase {
+                    0 => session.begin_stroke((x, row)),
+                    p if p < STROKE_FRAMES => session.extend_stroke((x, row)),
+                    p if p == STROKE_FRAMES => {
+                        self.pending = Some((Instant::now(), frame));
+                        match session.finish_stroke() {
+                            Ok(true) => {}
+                            _ => self.rejected += 1,
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+        None
+    }
+
+    fn report(&self) -> String {
+        let all: Vec<f64> = self.frames.iter().map(|&(t, _)| t).collect();
+        let mut lines = Vec::new();
+        match self.mode {
+            Mode::Pan => lines.push(format!(
+                "bench pan: {} frames, frame time p50 {:.2} ms, p95 {:.2} ms, max {:.2} ms",
+                all.len(),
+                percentile(&all, 50.0),
+                percentile(&all, 95.0),
+                percentile(&all, 100.0),
+            )),
+            Mode::Paint => {
+                let drag: Vec<f64> = self
+                    .frames
+                    .iter()
+                    .filter(|&&(_, near)| !near)
+                    .map(|&(t, _)| t)
+                    .collect();
+                lines.push(format!(
+                    "bench paint: {} strokes ({} rejected or empty), {} cells each",
+                    self.commits.len(),
+                    self.rejected,
+                    STROKE_FRAMES as i32 * CELLS_PER_FRAME - CELLS_PER_FRAME + 1,
+                ));
+                lines.push(format!(
+                    "  frame time while dragging: {} frames, p50 {:.2} ms, p95 {:.2} ms, max {:.2} ms",
+                    drag.len(),
+                    percentile(&drag, 50.0),
+                    percentile(&drag, 95.0),
+                    percentile(&drag, 100.0),
+                ));
+                lines.push(format!(
+                    "  frame time, all frames: {} frames, p50 {:.2} ms, p95 {:.2} ms, max {:.2} ms",
+                    all.len(),
+                    percentile(&all, 50.0),
+                    percentile(&all, 95.0),
+                    percentile(&all, 100.0),
+                ));
+                lines.push(format!(
+                    "  commit-to-view: p50 {:.2} ms, p95 {:.2} ms, max {:.2} ms",
+                    percentile(&self.commits, 50.0),
+                    percentile(&self.commits, 95.0),
+                    percentile(&self.commits, 100.0),
+                ));
+            }
+        }
+        lines.push(format!(
+            "projected history at open: {:.1} MiB across {} map(s) (each map's heap bytes x 50)",
+            self.history_bytes as f64 / (1024.0 * 1024.0),
+            self.maps,
+        ));
+        lines.join("\n")
+    }
+}
+
+fn ms(duration: std::time::Duration) -> f64 {
+    duration.as_secs_f64() * 1000.0
+}
+
+fn percentile(samples: &[f64], p: f64) -> f64 {
+    if samples.is_empty() {
+        return f64::NAN;
+    }
+    let mut sorted = samples.to_vec();
+    sorted.sort_by(f64::total_cmp);
+    let rank = ((p / 100.0) * (sorted.len() - 1) as f64).round() as usize;
+    sorted[rank]
+}
+
+/// A clone has the same tree shape as its source, so its allocation is the map's heap size.
+fn heap_bytes(map: &bdrpg::dungeon::Dungeon) -> usize {
+    let before = LIVE.load(Ordering::Relaxed);
+    let copy = map.clone();
+    let size = LIVE.load(Ordering::Relaxed) - before;
+    drop(copy);
+    size
+}

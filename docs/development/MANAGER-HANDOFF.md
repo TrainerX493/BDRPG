@@ -83,7 +83,8 @@ The **lead** (integrating agent or owner) owns spatial contracts, persistence an
 | `src/records.rs`, `src/project.rs`, `src/storage.rs` | Record conversion, directory projects (project v1, cardinal v2, v1 migration), atomic save and create-only backup |
 | `src/movement.rs`, `src/passage.rs`, `src/workshop_abi.rs` | Legacy Browser Workshop movement and the Wasm ABI. The Browser Workshop is a compatibility fixture (ADR 0015) |
 | `editor/` | Browser Workshop source, built into `target/Passage Workshop.html` |
-| `spikes/desktop` | Bevy/egui desktop probe, kept outside the kernel (ADR 0013) |
+| `desktop/` | `bdrpg-editor`, the Bevy/egui native editor, kept outside the kernel (ADR 0013) |
+| `crates/editor-model/` | The editor's headless session: strokes, undo routing, unsaved tracking and save |
 | `verification/` | Shared route and passage fixtures, `PROOF.bend` |
 
 See [ARCHITECTURE.md](../ARCHITECTURE.md) and [DATA-MODEL.md](../DATA-MODEL.md) for the contracts.
@@ -189,7 +190,7 @@ export PATH="$CARGO_HOME/bin:$PATH"
 tools/verify.sh
 ```
 
-Setup, `cargo: command not found` and launch steps for `walk`, the Browser Workshop and the desktop probe are in [WORKFLOW.md](WORKFLOW.md#developer-setup).
+Setup, `cargo: command not found` and launch steps for `walk`, the Browser Workshop and the desktop editor are in [WORKFLOW.md](WORKFLOW.md#developer-setup).
 
 ## 14. Next ticket
 
