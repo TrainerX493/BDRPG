@@ -60,6 +60,8 @@ pub struct Bench {
     /// When the last commit started; it is in view once the frame after its frame begins.
     pending: Option<(Instant, usize)>,
     rejected: usize,
+    /// Cells or sides in the last stroke.
+    stroke_size: usize,
     history_bytes: usize,
     maps: usize,
 }
@@ -81,6 +83,7 @@ impl Bench {
             commits: Vec::new(),
             pending: None,
             rejected: 0,
+            stroke_size: 0,
         }
     }
 
@@ -129,10 +132,7 @@ impl Bench {
                 let row = 8 + (stroke / 2) as i32 * 2;
                 let x = 16 + phase as i32 * CELLS_PER_FRAME;
                 let (tools, at) = match self.mode {
-                    Mode::Walls => (
-                        [Tool::Wall, Tool::Clear],
-                        (x as f32 + 0.5, row as f32 + 0.1),
-                    ),
+                    Mode::Walls => ([Tool::Wall, Tool::Clear], (x as f32, row as f32 + 0.1)),
                     _ => (
                         [Tool::Erase, Tool::Floor],
                         (x as f32 + 0.5, row as f32 + 0.5),
@@ -143,6 +143,9 @@ impl Bench {
                     0 => session.begin_stroke(at),
                     p if p < STROKE_FRAMES => session.extend_stroke(at),
                     p if p == STROKE_FRAMES => {
+                        self.stroke_size = session
+                            .stroke()
+                            .map_or(0, |s| s.cells().len() + s.edges().len());
                         self.pending = Some((Instant::now(), frame));
                         match session.finish_stroke() {
                             Ok(true) => {}
@@ -183,9 +186,9 @@ impl Bench {
                     },
                     self.commits.len(),
                     self.rejected,
-                    STROKE_FRAMES as i32 * CELLS_PER_FRAME - CELLS_PER_FRAME + 1,
+                    self.stroke_size,
                     if matches!(self.mode, Mode::Walls) {
-                        "edges"
+                        "sides"
                     } else {
                         "cells"
                     },
