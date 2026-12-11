@@ -7,6 +7,13 @@ root=$PWD
 mkdir -p "$out"
 bad=0
 bend_path=$(command -v bend) || { echo "bend is not on PATH"; exit 1; }
+cases=$(grep -c '^[HM] ' verification/connection-cases.txt)
+
+echo "######## Inputs"
+sha256sum "$bend_path" | sed "s#$HOME#~#"
+sha256sum "$0" verification/LAWS.bend verification/connection-cases.txt verification/connections.bend \
+  verification/connection_parity.bend fixtures/connection_cases.rs tests/connection_cases.rs \
+  examples/bend_connections.rs src/dungeon.rs src/movement.rs src/navigation.rs
 
 # expect NAME RESULT EXPECT: RESULT ends in exit=N and must be a failure containing EXPECT.
 expect() {
@@ -52,7 +59,7 @@ echo "######## Unchanged"
 echo "== baseline"
 result=$(harness)
 echo "$result" | sed 's/^/   /'
-[[ $result == *"47 agree, 0 disagree, 0 missing"*exit=0 ]] || { echo "   CONTROL BROKEN: baseline failed"; bad=1; }
+[[ $result == *"$cases agree, 0 disagree, 0 missing"*exit=0 ]] || { echo "   CONTROL BROKEN: baseline failed"; bad=1; }
 
 echo "######## Rust reference"
 declare -A reference=(
@@ -62,12 +69,16 @@ declare -A reference=(
   [no_ambiguity]='s/else if near.len\(\) == 1/else if !near.is_empty()/'
   [no_wrap]='s/\.min\(32 - e.abs_diff\(requested\)\)//'
   [door_as_walk]='s/if pair.contains\(&Some\(&Face::Door\)\)/if false/'
+  [south_edge]='s/Side::S => \(x, z \+ 1, f.level, false\)/Side::S => (x, z, f.level, false)/'
+  [adapter_north_south_swapped]='s/Side::N => spatial::Side::North/Side::N => spatial::Side::South/; s/Side::S => spatial::Side::South,/Side::S => spatial::Side::North,/'
   [shared_cell_allowed]='s/a.id == b.id \|\| \(a.x, a.z, a.level\) == \(b.x, b.z, b.level\)/a.id == b.id/'
 )
-for m in reach_strict own_face_only portal_both_ways no_ambiguity no_wrap door_as_walk shared_cell_allowed; do
+for m in reach_strict own_face_only portal_both_ways no_ambiguity no_wrap door_as_walk south_edge shared_cell_allowed; do
   mutate "$m" fixtures/connection_cases.rs "${reference[$m]}"
   expect "$m" "$(kernel_test)" ": reference "
 done
+mutate adapter_north_south_swapped fixtures/connection_cases.rs "${reference[adapter_north_south_swapped]}"
+expect adapter_north_south_swapped "$(kernel_test)" ": kernel "
 cp fixtures/connection_cases.rs "$repo/fixtures/connection_cases.rs"
 
 echo "######## Kernel"
@@ -98,10 +109,11 @@ declare -A model=(
   [bend_negative_turn]='s/Nat.sub\(32n, Nat.mod\(1n\+n, 32n\)\)/Nat.sub(32n, Nat.mod(n, 32n))/'
   [bend_no_wrap]='s/Nat.min\(gap\(a, b\), Nat.sub\(32n, gap\(a, b\)\)\)/gap(a, b)/'
   [bend_edge_ignores_level]='s/Bool.and\(Int.same\(l, l2\), Bool.same\(u, u2\)\)/Bool.same(u, u2)/'
+  [bend_south_edge]='s/Edge\{x, Int.succ\(z\), l, False\{\}\}/Edge{x, z, l, False{}}/'
   [bend_shared_cell_allowed]='s/Bool.not\(same_cell\(a, f\)\)/True{}/'
 )
 export BEND="$bend_path"
-for m in bend_reach_strict bend_own_face_only bend_jump_both_ways bend_no_ambiguity bend_negative_turn bend_no_wrap bend_edge_ignores_level bend_shared_cell_allowed; do
+for m in bend_reach_strict bend_own_face_only bend_jump_both_ways bend_no_ambiguity bend_negative_turn bend_no_wrap bend_edge_ignores_level bend_south_edge bend_shared_cell_allowed; do
   mutate "$m" verification/connections.bend "${model[$m]}"
   expect "$m" "$(harness)" "DISAGREE"
 done
@@ -124,7 +136,7 @@ fake_control malformed_answer "ordinary/straight: malformed answer"
 fake extra.sh "'$bend_path' \"\$@\"; echo 'unasked/case -'"
 fake_control extra_answer "Bend answered unasked unasked/case"
 fake short.sh "'$bend_path' \"\$@\" | head -n 40"
-fake_control missing_answers "7 missing"
+fake_control missing_answers "$((cases - 40)) missing"
 fake twice.sh "'$bend_path' \"\$@\" | sed 1p"
 fake_control duplicate_answer "answered ordinary/straight twice"
 fake unstable.sh "f='$out/unstable.count'; n=\$(cat \"\$f\" 2>/dev/null || echo 0); echo \$((n+1)) > \"\$f\"; '$bend_path' \"\$@\" | sed \"1s/\$/\$((n%2))/\""

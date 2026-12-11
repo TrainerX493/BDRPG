@@ -1,14 +1,28 @@
+# controls.sh for #51 on 2026-12-11; input SHA-256s first.
+######## Inputs
+983e306459db3e3a1bc6b8452f964440301d4ec4fb2d8fe4d399b14e5edc3bd4  ~/.cache/bdrpg/bend-home/bin/bend
+c41cbae0e7542b326a3e976ee256c5ca4dfbbe8f48a4d16112a06b80278c9fa6  docs/reviews/evidence/2026-12-11-bend-connections/controls.sh
+0532d89cb81c23513d0d2606ee5274cbd1898091dd421e66857e0bb7c327137a  verification/LAWS.bend
+e663aa21c4b7623aed68706b2f8d01e51351ee01c48544a3c790f7f7ce7ebe12  verification/connection-cases.txt
+33276c31327af2ec053fd2f3d0de4c26dc6710338af40318a437e477f32755b1  verification/connections.bend
+604479067fa42471535dcb66d6dc33592049513feff90da48cadbf850671ebc1  verification/connection_parity.bend
+0f474a2d5e9d7b39380ee6d18b1e7319a10821638d75c0b4aaadc0cc66c5f3a7  fixtures/connection_cases.rs
+eb2d04dc9b46baa75bf30624388cc9024b9f89c0292e14247f602d819ec6f970  tests/connection_cases.rs
+47bd95d23d4e19dbd5917e2908fc0e3ce1504a32bf86ef53e63cabe010047fe3  examples/bend_connections.rs
+0f6f5199523576fb3850b960f4ca94a155252cc571a500925a2c7e6a66c53e83  src/dungeon.rs
+382c1c77e0ad5f92ad5aba73e76fb5db0cc55dbaaf16994eaca512235ce40e9c  src/movement.rs
+e28e28aab2610ddbb7e3fb3d6ca58b7edeb5023d08f631e43192c95294d67711  src/navigation.rs
 ######## Unchanged
 == baseline
-   47 cases, 2211 bytes of queries
-   run 1: exit 0 in 519 ms
-   47 cases: 47 agree, 0 disagree, 0 missing
+   63 cases, 3078 bytes of queries
+   run 1: exit 0 in 451 ms
+   63 cases: 63 agree, 0 disagree, 0 missing
    exit=0
 ######## Rust reference
 == reach_strict: fixtures/connection_cases.rs
-   --- $REPO/fixtures/connection_cases.rs	2026-12-11 00:30:41.714418350 -0700
-   +++ $OUT/crate/fixtures/connection_cases.rs	2026-12-11 00:34:55.736078147 -0700
-   @@ -334,7 +334,7 @@
+   --- $REPO/fixtures/connection_cases.rs	2026-12-11 00:35:20.724676252 -0700
+   +++ $OUT/crate/fixtures/connection_cases.rs	2026-12-11 00:49:51.645817251 -0700
+   @@ -348,7 +348,7 @@
                         let Some((out, back)) = toward(a, b) else {
                             continue;
                         };
@@ -17,19 +31,22 @@
                             continue;
                         }
                         let pair = [faces.get(&edge(a, out)), faces.get(&edge(b, back))];
-   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1259951) panicked at tests/connection_cases.rs:20:5:
+   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1304697) panicked at tests/connection_cases.rs:23:5:
    ordinary/step-up: reference Links([]), expected Links([(1, 2, Walk), (2, 1, Walk)])
    ordinary/negative-levels: reference Links([]), expected Links([(1, 2, Walk), (2, 1, Walk)])
    ordinary/door-on-upper-face: reference Links([]), expected Links([(1, 2, Door), (2, 1, Door)])
+   ordinary/doors-both-faces: reference Links([]), expected Links([(1, 2, Door), (2, 1, Door)])
+   ordinary/door-and-open: reference Links([]), expected Links([(1, 2, Door), (2, 1, Door)])
+   ordinary/reach-399-clamp: reference Links([]), expected Links([(1, 2, Walk), (2, 1, Walk)])
    ambiguous/two-levels-in-reach: reference Links([]), expected Links([(1, 2, Walk), (1, 3, Walk), (2, 1, Walk), (3, 1, Walk)])
    ambiguous/one-of-two-walled: reference Links([]), expected Links([(1, 2, Walk), (2, 1, Walk)])
-   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
    error: test failed, to rerun pass `--test connection_cases`
    exit=101
 == own_face_only: fixtures/connection_cases.rs
-   --- $REPO/fixtures/connection_cases.rs	2026-12-11 00:30:41.714418350 -0700
-   +++ $OUT/crate/fixtures/connection_cases.rs	2026-12-11 00:34:56.035561683 -0700
-   @@ -337,7 +337,7 @@
+   --- $REPO/fixtures/connection_cases.rs	2026-12-11 00:35:20.724676252 -0700
+   +++ $OUT/crate/fixtures/connection_cases.rs	2026-12-11 00:49:53.232386357 -0700
+   @@ -351,7 +351,7 @@
                         if a.level.abs_diff(b.level) > *reach as u16 {
                             continue;
                         }
@@ -38,20 +55,22 @@
                         if pair.contains(&Some(&Face::Wall)) {
                             continue;
                         }
-   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1260093) panicked at tests/connection_cases.rs:20:5:
+   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1304857) panicked at tests/connection_cases.rs:23:5:
    ordinary/door-on-upper-face: reference Links([(1, 2, Walk), (2, 1, Door)]), expected Links([(1, 2, Door), (2, 1, Door)])
+   ordinary/door-and-open: reference Links([(1, 2, Walk), (2, 1, Door)]), expected Links([(1, 2, Door), (2, 1, Door)])
    blocked/wall-lower-face: reference Links([(2, 1, Walk)]), expected Links([])
    blocked/wall-upper-face: reference Links([(1, 2, Walk)]), expected Links([])
    blocked/door-and-wall: reference Links([(1, 2, Door)]), expected Links([])
    blocked/wall-at-other-level: reference Links([(1, 2, Walk), (1, 3, Walk), (2, 1, Walk)]), expected Links([(1, 2, Walk), (2, 1, Walk)])
+   blocked/wall-north-upper: reference Links([(1, 2, Walk)]), expected Links([])
    ambiguous/one-of-two-walled: reference Links([(1, 2, Walk), (1, 3, Walk), (2, 1, Walk)]), expected Links([(1, 2, Walk), (2, 1, Walk)])
-   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
    error: test failed, to rerun pass `--test connection_cases`
    exit=101
 == portal_both_ways: fixtures/connection_cases.rs
-   --- $REPO/fixtures/connection_cases.rs	2026-12-11 00:30:41.714418350 -0700
-   +++ $OUT/crate/fixtures/connection_cases.rs	2026-12-11 00:34:56.304126528 -0700
-   @@ -349,7 +349,7 @@
+   --- $REPO/fixtures/connection_cases.rs	2026-12-11 00:35:20.724676252 -0700
+   +++ $OUT/crate/fixtures/connection_cases.rs	2026-12-11 00:49:53.989864173 -0700
+   @@ -363,7 +363,7 @@
                         links.push((a.id, b.id, via));
                     }
                 }
@@ -60,19 +79,19 @@
                 links.sort_unstable();
                 Answer::Links(links)
             }
-   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1260265) panicked at tests/connection_cases.rs:20:5:
+   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1305019) panicked at tests/connection_cases.rs:23:5:
    ordinary/one-way-portal: reference Links([(1, 2, Portal), (2, 1, Portal)]), expected Links([(1, 2, Portal)])
    ordinary/portal-beside-walk: reference Links([(1, 2, Walk), (1, 2, Portal), (2, 1, Walk), (2, 1, Portal)]), expected Links([(1, 2, Walk), (1, 2, Portal), (2, 1, Walk)])
    ordinary/self-portal: reference Links([(7, 7, Portal), (7, 7, Portal)]), expected Links([(7, 7, Portal)])
    ordinary/repeated-portal: reference Links([(1, 2, Portal), (1, 2, Portal), (2, 1, Portal), (2, 1, Portal)]), expected Links([(2, 1, Portal), (2, 1, Portal)])
    ambiguous/two-portals-out: reference Links([(1, 2, Portal), (1, 3, Portal), (2, 1, Portal), (3, 1, Portal)]), expected Links([(1, 2, Portal), (1, 3, Portal)])
-   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
    error: test failed, to rerun pass `--test connection_cases`
    exit=101
 == no_ambiguity: fixtures/connection_cases.rs
-   --- $REPO/fixtures/connection_cases.rs	2026-12-11 00:30:41.714418350 -0700
-   +++ $OUT/crate/fixtures/connection_cases.rs	2026-12-11 00:34:56.751220638 -0700
-   @@ -292,7 +292,7 @@
+   --- $REPO/fixtures/connection_cases.rs	2026-12-11 00:35:20.724676252 -0700
+   +++ $OUT/crate/fixtures/connection_cases.rs	2026-12-11 00:49:55.221109400 -0700
+   @@ -306,7 +306,7 @@
                     .collect();
                 let chosen = if exits.contains(&requested) {
                     Some(requested)
@@ -81,17 +100,18 @@
                     near.first().copied()
                 } else {
                     None
-   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1260435) panicked at tests/connection_cases.rs:20:5:
+   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1305179) panicked at tests/connection_cases.rs:23:5:
    ambiguous/either-side: reference Heading { requested: 0, chosen: Some(4) }, expected Heading { requested: 0, chosen: None }
    ambiguous/same-side: reference Heading { requested: 0, chosen: Some(4) }, expected Heading { requested: 0, chosen: None }
    ambiguous/repeat-then-other: reference Heading { requested: 0, chosen: Some(2) }, expected Heading { requested: 0, chosen: None }
-   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   thread 'kernel_continuation_matches_the_reference_on_every_short_exit_list' (1305178) panicked at tests/connection_cases.rs:52:17:
+   test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
    error: test failed, to rerun pass `--test connection_cases`
    exit=101
 == no_wrap: fixtures/connection_cases.rs
-   --- $REPO/fixtures/connection_cases.rs	2026-12-11 00:30:41.714418350 -0700
-   +++ $OUT/crate/fixtures/connection_cases.rs	2026-12-11 00:34:57.167277604 -0700
-   @@ -284,7 +284,7 @@
+   --- $REPO/fixtures/connection_cases.rs	2026-12-11 00:35:20.724676252 -0700
+   +++ $OUT/crate/fixtures/connection_cases.rs	2026-12-11 00:49:55.633764667 -0700
+   @@ -298,7 +298,7 @@
                     return Answer::Invalid;
                 }
                 let requested = (*heading as i64 + i64::from(*turn)).rem_euclid(32) as u64;
@@ -100,16 +120,17 @@
                 let near: BTreeSet<_> = exits
                     .iter()
                     .copied()
-   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1260578) panicked at tests/connection_cases.rs:20:5:
+   thread 'kernel_continuation_matches_the_reference_on_every_short_exit_list' (1305328) panicked at tests/connection_cases.rs:52:17:
+   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1305329) panicked at tests/connection_cases.rs:23:5:
    ordinary/bend-across-north: reference Heading { requested: 31, chosen: None }, expected Heading { requested: 31, chosen: Some(1) }
    ambiguous/either-side: reference Heading { requested: 0, chosen: Some(4) }, expected Heading { requested: 0, chosen: None }
-   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
    error: test failed, to rerun pass `--test connection_cases`
    exit=101
 == door_as_walk: fixtures/connection_cases.rs
-   --- $REPO/fixtures/connection_cases.rs	2026-12-11 00:30:41.714418350 -0700
-   +++ $OUT/crate/fixtures/connection_cases.rs	2026-12-11 00:34:57.456250934 -0700
-   @@ -341,7 +341,7 @@
+   --- $REPO/fixtures/connection_cases.rs	2026-12-11 00:35:20.724676252 -0700
+   +++ $OUT/crate/fixtures/connection_cases.rs	2026-12-11 00:49:55.937206238 -0700
+   @@ -355,7 +355,7 @@
                         if pair.contains(&Some(&Face::Wall)) {
                             continue;
                         }
@@ -118,16 +139,38 @@
                             Via::Door
                         } else {
                             Via::Walk
-   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1260719) panicked at tests/connection_cases.rs:20:5:
+   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1305478) panicked at tests/connection_cases.rs:23:5:
    ordinary/door-on-level-edge: reference Links([(1, 2, Walk), (2, 1, Walk)]), expected Links([(1, 2, Door), (2, 1, Door)])
    ordinary/door-on-upper-face: reference Links([(1, 2, Walk), (2, 1, Walk)]), expected Links([(1, 2, Door), (2, 1, Door)])
-   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   ordinary/door-south: reference Links([(1, 2, Walk), (2, 1, Walk)]), expected Links([(1, 2, Door), (2, 1, Door)])
+   ordinary/door-north-of-other: reference Links([(1, 2, Walk), (2, 1, Walk)]), expected Links([(1, 2, Door), (2, 1, Door)])
+   ordinary/doors-both-faces: reference Links([(1, 2, Walk), (2, 1, Walk)]), expected Links([(1, 2, Door), (2, 1, Door)])
+   ordinary/door-and-open: reference Links([(1, 2, Walk), (2, 1, Walk)]), expected Links([(1, 2, Door), (2, 1, Door)])
+   test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+   error: test failed, to rerun pass `--test connection_cases`
+   exit=101
+== south_edge: fixtures/connection_cases.rs
+   --- $REPO/fixtures/connection_cases.rs	2026-12-11 00:35:20.724676252 -0700
+   +++ $OUT/crate/fixtures/connection_cases.rs	2026-12-11 00:49:56.873471949 -0700
+   @@ -266,7 +266,7 @@
+        let (x, z) = (i64::from(f.x), i64::from(f.z));
+        match side {
+            Side::N => (x, z, f.level, false),
+   -        Side::S => (x, z + 1, f.level, false),
+   +        Side::S => (x, z, f.level, false),
+            Side::W => (x, z, f.level, true),
+            Side::E => (x + 1, z, f.level, true),
+        }
+   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1305640) panicked at tests/connection_cases.rs:23:5:
+   ordinary/dangling-faces: reference Invalid, expected Links([])
+   malformed/two-boundaries-ns: reference Links([]), expected Invalid
+   test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
    error: test failed, to rerun pass `--test connection_cases`
    exit=101
 == shared_cell_allowed: fixtures/connection_cases.rs
-   --- $REPO/fixtures/connection_cases.rs	2026-12-11 00:30:41.714418350 -0700
-   +++ $OUT/crate/fixtures/connection_cases.rs	2026-12-11 00:34:57.727227023 -0700
-   @@ -307,7 +307,7 @@
+   --- $REPO/fixtures/connection_cases.rs	2026-12-11 00:35:20.724676252 -0700
+   +++ $OUT/crate/fixtures/connection_cases.rs	2026-12-11 00:49:57.764816188 -0700
+   @@ -321,7 +321,7 @@
             } => {
                 for (i, a) in floors.iter().enumerate() {
                     for b in &floors[i + 1..] {
@@ -136,15 +179,38 @@
                             return Answer::Invalid;
                         }
                     }
-   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1260861) panicked at tests/connection_cases.rs:20:5:
+   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1305800) panicked at tests/connection_cases.rs:23:5:
    malformed/shared-cell: reference Links([]), expected Invalid
-   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+   error: test failed, to rerun pass `--test connection_cases`
+   exit=101
+== adapter_north_south_swapped: fixtures/connection_cases.rs
+   --- $REPO/fixtures/connection_cases.rs	2026-12-11 00:35:20.724676252 -0700
+   +++ $OUT/crate/fixtures/connection_cases.rs	2026-12-11 00:49:58.678240337 -0700
+   @@ -411,9 +411,9 @@
+                );
+                edits.extend(boundaries.iter().zip(1..).map(|(&(node, side, face), id)| {
+                    let side = match side {
+   -                    Side::N => spatial::Side::North,
+   +                    Side::N => spatial::Side::South,
+                        Side::E => spatial::Side::East,
+   -                    Side::S => spatial::Side::South,
+   +                    Side::S => spatial::Side::North,
+                        Side::W => spatial::Side::West,
+                    };
+                    let kind = match face {
+   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1305988) panicked at tests/connection_cases.rs:23:5:
+   ordinary/door-south: kernel Links([(1, 2, Walk), (2, 1, Walk)]), expected Links([(1, 2, Door), (2, 1, Door)])
+   ordinary/door-north-of-other: kernel Links([(1, 2, Walk), (2, 1, Walk)]), expected Links([(1, 2, Door), (2, 1, Door)])
+   blocked/wall-north-upper: kernel Links([(1, 2, Walk), (2, 1, Walk)]), expected Links([])
+   malformed/two-boundaries-ns: kernel Links([(1, 2, Walk), (2, 1, Walk)]), expected Invalid
+   test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
    error: test failed, to rerun pass `--test connection_cases`
    exit=101
 ######## Kernel
 == kernel_reach_exclusive: src/dungeon.rs
    --- $REPO/src/dungeon.rs	2026-12-11 00:22:17.448303752 -0700
-   +++ $OUT/crate/src/dungeon.rs	2026-12-11 00:34:58.001089170 -0700
+   +++ $OUT/crate/src/dungeon.rs	2026-12-11 00:49:59.593660489 -0700
    @@ -224,7 +224,7 @@
                 ..around
             };
@@ -154,19 +220,22 @@
                 .map(|(&cell, &id)| (cell, id))
         }
     
-   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1261232) panicked at tests/connection_cases.rs:20:5:
+   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1306355) panicked at tests/connection_cases.rs:23:5:
    ordinary/step-up: kernel Links([(2, 1, Walk)]), expected Links([(1, 2, Walk), (2, 1, Walk)])
    ordinary/negative-levels: kernel Links([(2, 1, Walk)]), expected Links([(1, 2, Walk), (2, 1, Walk)])
    ordinary/door-on-upper-face: kernel Links([(2, 1, Door)]), expected Links([(1, 2, Door), (2, 1, Door)])
    ordinary/extreme-coordinates: kernel Links([]), expected Links([(1, 2, Walk), (2, 1, Walk)])
+   ordinary/doors-both-faces: kernel Links([(2, 1, Door)]), expected Links([(1, 2, Door), (2, 1, Door)])
+   ordinary/door-and-open: kernel Links([(2, 1, Door)]), expected Links([(1, 2, Door), (2, 1, Door)])
+   ordinary/reach-399-clamp: kernel Links([(1, 2, Walk)]), expected Links([(1, 2, Walk), (2, 1, Walk)])
    ambiguous/two-levels-in-reach: kernel Links([(1, 2, Walk), (3, 1, Walk)]), expected Links([(1, 2, Walk), (1, 3, Walk), (2, 1, Walk), (3, 1, Walk)])
    ambiguous/one-of-two-walled: kernel Links([(1, 2, Walk)]), expected Links([(1, 2, Walk), (2, 1, Walk)])
-   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
    error: test failed, to rerun pass `--test connection_cases`
    exit=101
 == kernel_no_ambiguity: src/movement.rs
    --- $REPO/src/movement.rs	2026-12-11 00:22:17.449303727 -0700
-   +++ $OUT/crate/src/movement.rs	2026-12-11 00:34:59.643992529 -0700
+   +++ $OUT/crate/src/movement.rs	2026-12-11 00:50:01.799537854 -0700
    @@ -22,7 +22,7 @@
                 candidate = Some(exit);
             }
@@ -176,16 +245,17 @@
             None
         } else {
             candidate
-   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1261635) panicked at tests/connection_cases.rs:20:5:
+   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1306713) panicked at tests/connection_cases.rs:23:5:
    ambiguous/either-side: kernel Heading { requested: 0, chosen: Some(28) }, expected Heading { requested: 0, chosen: None }
    ambiguous/same-side: kernel Heading { requested: 0, chosen: Some(8) }, expected Heading { requested: 0, chosen: None }
    ambiguous/repeat-then-other: kernel Heading { requested: 0, chosen: Some(2) }, expected Heading { requested: 0, chosen: None }
-   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   thread 'kernel_continuation_matches_the_reference_on_every_short_exit_list' (1306712) panicked at tests/connection_cases.rs:52:17:
+   test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
    error: test failed, to rerun pass `--test connection_cases`
    exit=101
 == kernel_own_face_only: src/navigation.rs
    --- $REPO/src/navigation.rs	2026-12-11 00:22:17.450303703 -0700
-   +++ $OUT/crate/src/navigation.rs	2026-12-11 00:35:01.273786121 -0700
+   +++ $OUT/crate/src/navigation.rs	2026-12-11 00:50:03.328749964 -0700
    @@ -362,7 +362,7 @@
                     }
                     for (next, to) in candidates {
@@ -195,21 +265,23 @@
                         let faces = if cell.level <= next.level {
                             [boundary, other]
                         } else {
-   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1261976) panicked at tests/connection_cases.rs:20:5:
+   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1307056) panicked at tests/connection_cases.rs:23:5:
    ordinary/door-on-upper-face: kernel Links([(1, 2, Walk), (2, 1, Door)]), expected Links([(1, 2, Door), (2, 1, Door)])
+   ordinary/door-and-open: kernel Links([(1, 2, Walk), (2, 1, Door)]), expected Links([(1, 2, Door), (2, 1, Door)])
    blocked/wall-lower-face: kernel Links([(2, 1, Walk)]), expected Links([])
    blocked/wall-upper-face: kernel Links([(1, 2, Walk)]), expected Links([])
    blocked/door-and-wall: kernel Links([(1, 2, Door)]), expected Links([])
    blocked/wall-at-other-level: kernel Links([(1, 2, Walk), (1, 3, Walk), (2, 1, Walk)]), expected Links([(1, 2, Walk), (2, 1, Walk)])
+   blocked/wall-north-upper: kernel Links([(1, 2, Walk)]), expected Links([])
    ambiguous/one-of-two-walled: kernel Links([(1, 2, Walk), (1, 3, Walk), (2, 1, Walk)]), expected Links([(1, 2, Walk), (2, 1, Walk)])
-   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
    error: test failed, to rerun pass `--test connection_cases`
    exit=101
 ######## Fixture
 == wrong_expectation: verification/connection-cases.txt
-   --- $REPO/verification/connection-cases.txt	2026-12-11 00:28:39.439241630 -0700
-   +++ $OUT/crate/verification/connection-cases.txt	2026-12-11 00:35:02.032255031 -0700
-   @@ -38,7 +38,7 @@
+   --- $REPO/verification/connection-cases.txt	2026-12-11 00:48:22.834265244 -0700
+   +++ $OUT/crate/verification/connection-cases.txt	2026-12-11 00:50:04.681447084 -0700
+   @@ -48,7 +48,7 @@
     M blocked/wall-lower-face 1 1:0:0:0,2:1:0:1 1:E:wall - = -
     M blocked/wall-upper-face 1 1:0:0:0,2:1:0:1 2:W:wall - = -
     M blocked/door-and-wall 1 1:0:0:0,2:1:0:1 1:E:door,2:W:wall - = -
@@ -218,39 +290,39 @@
     M blocked/zero-reach 0 1:0:0:0,2:1:0:1 - - = -
     M blocked/extreme-levels 1 1:0:0:-32768,2:1:0:32767 - - = -
     M blocked/diagonal 1 1:0:0:0,2:1:1:0 - - = -
-   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1262324) panicked at tests/connection_cases.rs:20:5:
+   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1307404) panicked at tests/connection_cases.rs:23:5:
    blocked/beyond-reach: reference Links([]), expected Links([(1, 2, Walk), (2, 1, Walk)])
    blocked/beyond-reach: kernel Links([]), expected Links([(1, 2, Walk), (2, 1, Walk)])
-   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
    error: test failed, to rerun pass `--test connection_cases`
    exit=101
-   47 cases, 2211 bytes of queries
-   run 1: exit 0 in 486 ms
+   63 cases, 3078 bytes of queries
+   run 1: exit 0 in 487 ms
    DISAGREE blocked/beyond-reach: expected Links([(1, 2, Walk), (2, 1, Walk)]), Bend Links([]), reference Links([]), kernel Links([])
-   47 cases: 46 agree, 1 disagree, 0 missing
+   63 cases: 62 agree, 1 disagree, 0 missing
    bend_connections: parity failed
    exit=1
 == fixture_unencodable: verification/connection-cases.txt
-   --- $REPO/verification/connection-cases.txt	2026-12-11 00:28:39.439241630 -0700
-   +++ $OUT/crate/verification/connection-cases.txt	2026-12-11 00:35:03.548290145 -0700
-   @@ -13,7 +13,7 @@
-    H ordinary/requested-beats-ambiguity 8 0 4 6,10,8 = 8 8
-    H ordinary/repeated-exit 8 0 4 10,10 = 8 10
-    H ordinary/reverse-at-half-turn 0 0 16 16 = 0 16
+   --- $REPO/verification/connection-cases.txt	2026-12-11 00:48:22.834265244 -0700
+   +++ $OUT/crate/verification/connection-cases.txt	2026-12-11 00:50:06.739075827 -0700
+   @@ -16,7 +16,7 @@
+    H ordinary/max-255 0 0 255 16 = 0 16
+    H ordinary/turn-extreme 0 2147483616 0 0 = 0 0
+    H ordinary/turn-extreme-neg 3 -2147483616 0 3 = 3 3
    -H blocked/no-exits 8 0 4 - = 8 -
    +H blocked/no-exits eight 0 4 - = 8 -
     H blocked/outside-turn 0 0 3 4,28,16 = 0 -
     H blocked/reverse-past-turn 0 0 15 16 = 0 -
     H ambiguous/either-side 0 0 4 4,28 = 0 -
-   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1262631) panicked at tests/connection_cases.rs:8:32:
-   called `Result::unwrap()` on an `Err` value: "fixture line 16: \"eight\" is not a number from 0 to 2^48 - 1"
-   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   thread 'the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects' (1307723) panicked at tests/connection_cases.rs:8:32:
+   called `Result::unwrap()` on an `Err` value: "fixture line 19: \"eight\" is not a number from 0 to 2^48 - 1"
+   test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
    error: test failed, to rerun pass `--test connection_cases`
    exit=101
 ######## Bend model
 == bend_reach_strict: verification/connections.bend
    --- $REPO/verification/connections.bend	2026-12-11 00:26:55.186961841 -0700
-   +++ $OUT/crate/verification/connections.bend	2026-12-11 00:35:03.821929654 -0700
+   +++ $OUT/crate/verification/connections.bend	2026-12-11 00:50:07.609333937 -0700
    @@ -237,7 +237,7 @@
     
     # Elevation matching: two levels match when they differ by at most the reach.
@@ -260,16 +332,16 @@
     
     def Plan.floors(m: Plan) -> List<&2, Floor>:
       match m:
-   47 cases, 2211 bytes of queries
-   run 1: exit 0 in 649 ms
+   63 cases, 3078 bytes of queries
+   run 1: exit 0 in 471 ms
    DISAGREE ordinary/step-up: expected Links([(1, 2, Walk), (2, 1, Walk)]), Bend Links([]), reference Links([(1, 2, Walk), (2, 1, Walk)]), kernel Links([(1, 2, Walk), (2, 1, Walk)])
    DISAGREE ordinary/negative-levels: expected Links([(1, 2, Walk), (2, 1, Walk)]), Bend Links([]), reference Links([(1, 2, Walk), (2, 1, Walk)]), kernel Links([(1, 2, Walk), (2, 1, Walk)])
-   47 cases: 42 agree, 5 disagree, 0 missing
+   63 cases: 55 agree, 8 disagree, 0 missing
    bend_connections: parity failed
    exit=1
 == bend_own_face_only: verification/connections.bend
    --- $REPO/verification/connections.bend	2026-12-11 00:26:55.186961841 -0700
-   +++ $OUT/crate/verification/connections.bend	2026-12-11 00:35:04.793915040 -0700
+   +++ $OUT/crate/verification/connections.bend	2026-12-11 00:50:08.329389622 -0700
    @@ -308,7 +308,7 @@
     def step.side(+m: Plan, +a: Floor, +b: Floor, s: Maybe<&2, Side>, ok: Bool) -> Maybe<&2, Travel>:
       match s ok:
@@ -279,16 +351,16 @@
         case _ _:
           None{}
     
-   47 cases, 2211 bytes of queries
-   run 1: exit 0 in 582 ms
+   63 cases, 3078 bytes of queries
+   run 1: exit 0 in 538 ms
    DISAGREE ordinary/door-on-upper-face: expected Links([(1, 2, Door), (2, 1, Door)]), Bend Links([(1, 2, Walk), (2, 1, Door)]), reference Links([(1, 2, Door), (2, 1, Door)]), kernel Links([(1, 2, Door), (2, 1, Door)])
-   DISAGREE blocked/wall-lower-face: expected Links([]), Bend Links([(2, 1, Walk)]), reference Links([]), kernel Links([])
-   47 cases: 41 agree, 6 disagree, 0 missing
+   DISAGREE ordinary/door-and-open: expected Links([(1, 2, Door), (2, 1, Door)]), Bend Links([(1, 2, Walk), (2, 1, Door)]), reference Links([(1, 2, Door), (2, 1, Door)]), kernel Links([(1, 2, Door), (2, 1, Door)])
+   63 cases: 55 agree, 8 disagree, 0 missing
    bend_connections: parity failed
    exit=1
 == bend_jump_both_ways: verification/connections.bend
    --- $REPO/verification/connections.bend	2026-12-11 00:26:55.186961841 -0700
-   +++ $OUT/crate/verification/connections.bend	2026-12-11 00:35:05.463339226 -0700
+   +++ $OUT/crate/verification/connections.bend	2026-12-11 00:50:08.925827197 -0700
    @@ -342,8 +342,8 @@
       match js:
         case Nil{}:
@@ -309,16 +381,16 @@
           Bool.and(Bool.and(has_id(fs, s), has_id(fs, d)), jumps_ok(fs, t))
     
     def valid(m: Plan) -> Bool:
-   47 cases, 2211 bytes of queries
-   run 1: exit 0 in 492 ms
+   63 cases, 3078 bytes of queries
+   run 1: exit 0 in 476 ms
    DISAGREE ordinary/one-way-portal: expected Links([(1, 2, Portal)]), Bend Links([(1, 2, Portal), (2, 1, Portal)]), reference Links([(1, 2, Portal)]), kernel Links([(1, 2, Portal)])
    DISAGREE ordinary/portal-beside-walk: expected Links([(1, 2, Walk), (1, 2, Portal), (2, 1, Walk)]), Bend Links([(1, 2, Walk), (1, 2, Portal), (2, 1, Walk), (2, 1, Portal)]), reference Links([(1, 2, Walk), (1, 2, Portal), (2, 1, Walk)]), kernel Links([(1, 2, Walk), (1, 2, Portal), (2, 1, Walk)])
-   47 cases: 42 agree, 5 disagree, 0 missing
+   63 cases: 58 agree, 5 disagree, 0 missing
    bend_connections: parity failed
    exit=1
 == bend_no_ambiguity: verification/connections.bend
    --- $REPO/verification/connections.bend	2026-12-11 00:26:55.186961841 -0700
-   +++ $OUT/crate/verification/connections.bend	2026-12-11 00:35:06.018772363 -0700
+   +++ $OUT/crate/verification/connections.bend	2026-12-11 00:50:09.457840506 -0700
    @@ -104,7 +104,7 @@
         case Nil{}:
           None{}
@@ -328,16 +400,16 @@
     
     def choose.pick(+exits: List<&2, Nat>, +req: Nat, +max: Nat, hit: Bool) -> Maybe<&2, Nat>:
       match hit:
-   47 cases, 2211 bytes of queries
-   run 1: exit 0 in 468 ms
+   63 cases, 3078 bytes of queries
+   run 1: exit 0 in 485 ms
    DISAGREE ambiguous/either-side: expected Heading { requested: 0, chosen: None }, Bend Heading { requested: 0, chosen: Some(4) }, reference Heading { requested: 0, chosen: None }, kernel Heading { requested: 0, chosen: None }
    DISAGREE ambiguous/same-side: expected Heading { requested: 0, chosen: None }, Bend Heading { requested: 0, chosen: Some(4) }, reference Heading { requested: 0, chosen: None }, kernel Heading { requested: 0, chosen: None }
-   47 cases: 44 agree, 3 disagree, 0 missing
+   63 cases: 60 agree, 3 disagree, 0 missing
    bend_connections: parity failed
    exit=1
 == bend_negative_turn: verification/connections.bend
    --- $REPO/verification/connections.bend	2026-12-11 00:26:55.186961841 -0700
-   +++ $OUT/crate/verification/connections.bend	2026-12-11 00:35:06.545536004 -0700
+   +++ $OUT/crate/verification/connections.bend	2026-12-11 00:50:10.005660686 -0700
    @@ -56,7 +56,7 @@
         case Pos{n}:
           Nat.mod(Nat.add(h, n), 32n)
@@ -347,16 +419,16 @@
     
     # The shorter way round between two headings.
     def arc(+a: Nat, +b: Nat) -> Nat:
-   47 cases, 2211 bytes of queries
-   run 1: exit 0 in 488 ms
+   63 cases, 3078 bytes of queries
+   run 1: exit 0 in 510 ms
    DISAGREE ordinary/turn-wraps-back: expected Heading { requested: 30, chosen: Some(30) }, Bend Heading { requested: 31, chosen: None }, reference Heading { requested: 30, chosen: Some(30) }, kernel Heading { requested: 30, chosen: Some(30) }
    DISAGREE ordinary/negative-cycle: expected Heading { requested: 5, chosen: Some(5) }, Bend Heading { requested: 6, chosen: None }, reference Heading { requested: 5, chosen: Some(5) }, kernel Heading { requested: 5, chosen: Some(5) }
-   47 cases: 45 agree, 2 disagree, 0 missing
+   63 cases: 60 agree, 3 disagree, 0 missing
    bend_connections: parity failed
    exit=1
 == bend_no_wrap: verification/connections.bend
    --- $REPO/verification/connections.bend	2026-12-11 00:26:55.186961841 -0700
-   +++ $OUT/crate/verification/connections.bend	2026-12-11 00:35:07.091161481 -0700
+   +++ $OUT/crate/verification/connections.bend	2026-12-11 00:50:10.574610444 -0700
    @@ -60,7 +60,7 @@
     
     # The shorter way round between two headings.
@@ -366,16 +438,16 @@
     
     def member(xs: List<&2, Nat>, +y: Nat) -> Bool:
       match xs:
-   47 cases, 2211 bytes of queries
-   run 1: exit 0 in 490 ms
+   63 cases, 3078 bytes of queries
+   run 1: exit 0 in 509 ms
    DISAGREE ordinary/bend-across-north: expected Heading { requested: 31, chosen: Some(1) }, Bend Heading { requested: 31, chosen: None }, reference Heading { requested: 31, chosen: Some(1) }, kernel Heading { requested: 31, chosen: Some(1) }
    DISAGREE ambiguous/either-side: expected Heading { requested: 0, chosen: None }, Bend Heading { requested: 0, chosen: Some(4) }, reference Heading { requested: 0, chosen: None }, kernel Heading { requested: 0, chosen: None }
-   47 cases: 45 agree, 2 disagree, 0 missing
+   63 cases: 61 agree, 2 disagree, 0 missing
    bend_connections: parity failed
    exit=1
 == bend_edge_ignores_level: verification/connections.bend
    --- $REPO/verification/connections.bend	2026-12-11 00:26:55.186961841 -0700
-   +++ $OUT/crate/verification/connections.bend	2026-12-11 00:35:07.639383928 -0700
+   +++ $OUT/crate/verification/connections.bend	2026-12-11 00:50:11.143600954 -0700
    @@ -189,7 +189,7 @@
     def edge_same(a: Edge, b: Edge) -> Bool:
       match a b:
@@ -385,16 +457,35 @@
     
     def Floor.id(f: Floor) -> Nat:
       match f:
-   47 cases, 2211 bytes of queries
-   run 1: exit 0 in 480 ms
-   DISAGREE blocked/door-and-wall: expected Links([]), Bend Invalid, reference Links([]), kernel Links([])
-   DISAGREE blocked/wall-at-other-level: expected Links([(1, 2, Walk), (2, 1, Walk)]), Bend Links([]), reference Links([(1, 2, Walk), (2, 1, Walk)]), kernel Links([(1, 2, Walk), (2, 1, Walk)])
-   47 cases: 44 agree, 3 disagree, 0 missing
+   63 cases, 3078 bytes of queries
+   run 1: exit 0 in 495 ms
+   DISAGREE ordinary/doors-both-faces: expected Links([(1, 2, Door), (2, 1, Door)]), Bend Invalid, reference Links([(1, 2, Door), (2, 1, Door)]), kernel Links([(1, 2, Door), (2, 1, Door)])
+   DISAGREE ordinary/door-and-open: expected Links([(1, 2, Door), (2, 1, Door)]), Bend Invalid, reference Links([(1, 2, Door), (2, 1, Door)]), kernel Links([(1, 2, Door), (2, 1, Door)])
+   63 cases: 58 agree, 5 disagree, 0 missing
+   bend_connections: parity failed
+   exit=1
+== bend_south_edge: verification/connections.bend
+   --- $REPO/verification/connections.bend	2026-12-11 00:26:55.186961841 -0700
+   +++ $OUT/crate/verification/connections.bend	2026-12-11 00:50:11.705859676 -0700
+   @@ -160,7 +160,7 @@
+        case Floor{_, x, z, l} North{}:
+          Edge{x, z, l, False{}}
+        case Floor{_, x, z, l} South{}:
+   -      Edge{x, Int.succ(z), l, False{}}
+   +      Edge{x, z, l, False{}}
+        case Floor{_, x, z, l} West{}:
+          Edge{x, z, l, True{}}
+        case Floor{_, x, z, l} East{}:
+   63 cases, 3078 bytes of queries
+   run 1: exit 0 in 483 ms
+   DISAGREE ordinary/dangling-faces: expected Links([]), Bend Invalid, reference Links([]), kernel Links([])
+   DISAGREE malformed/two-boundaries-ns: expected Invalid, Bend Links([]), reference Invalid, kernel Invalid
+   63 cases: 61 agree, 2 disagree, 0 missing
    bend_connections: parity failed
    exit=1
 == bend_shared_cell_allowed: verification/connections.bend
    --- $REPO/verification/connections.bend	2026-12-11 00:26:55.186961841 -0700
-   +++ $OUT/crate/verification/connections.bend	2026-12-11 00:35:08.179042222 -0700
+   +++ $OUT/crate/verification/connections.bend	2026-12-11 00:50:12.249892231 -0700
    @@ -371,7 +371,7 @@
         case Nil{}:
           True{}
@@ -404,15 +495,15 @@
             clear_of(a, t))
     
     # No two floors share an ID or a cell.
-   47 cases, 2211 bytes of queries
-   run 1: exit 0 in 528 ms
+   63 cases, 3078 bytes of queries
+   run 1: exit 0 in 482 ms
    DISAGREE malformed/shared-cell: expected Invalid, Bend Links([]), reference Invalid, kernel Invalid
-   47 cases: 46 agree, 1 disagree, 0 missing
+   63 cases: 62 agree, 1 disagree, 0 missing
    bend_connections: parity failed
    exit=1
 == bend_ill_typed: verification/connections.bend
    --- $REPO/verification/connections.bend	2026-12-11 00:26:55.186961841 -0700
-   +++ $OUT/crate/verification/connections.bend	2026-12-11 00:35:08.768234483 -0700
+   +++ $OUT/crate/verification/connections.bend	2026-12-11 00:50:12.795625263 -0700
    @@ -26,7 +26,7 @@
         case Neg{n}:
           Neg{1n+n}
@@ -422,7 +513,7 @@
       Nat.add(Nat.sub(a, b), Nat.sub(b, a))
     
     # |a - b|.
-   47 cases, 2211 bytes of queries
+   63 cases, 3078 bytes of queries
    bend_connections: Bend failed (exit status: 1) on run 1
    --- stdout
    --- stderr
@@ -441,11 +532,11 @@
    exit=1
 ######## Exchange
 == missing_bend
-   47 cases, 2211 bytes of queries
+   63 cases, 3078 bytes of queries
    bend_connections: could not start $OUT/no-such-bend: No such file or directory (os error 2)
    exit=1
 == nonzero_exit
-   47 cases, 2211 bytes of queries
+   63 cases, 3078 bytes of queries
    bend_connections: Bend failed (exit status: 3) on run 1
    --- stdout
    --- stderr
@@ -453,7 +544,7 @@
    
    exit=1
 == malformed_query
-   47 cases, 2211 bytes of queries
+   63 cases, 3078 bytes of queries
    bend_connections: Bend failed (exit status: 2) on run 1
    --- stdout
    --- stderr
@@ -461,37 +552,37 @@
    
    exit=1
 == malformed_output
-   47 cases, 2211 bytes of queries
+   63 cases, 3078 bytes of queries
    run 1: exit 0 in 1 ms
    bend_connections: malformed Bend output line: "garbage"
    exit=1
 == malformed_answer
-   47 cases, 2211 bytes of queries
-   run 1: exit 0 in 553 ms
+   63 cases, 3078 bytes of queries
+   run 1: exit 0 in 431 ms
    bend_connections: ordinary/straight: malformed answer "8 eight"
    exit=1
 == extra_answer
-   47 cases, 2211 bytes of queries
-   run 1: exit 0 in 595 ms
+   63 cases, 3078 bytes of queries
+   run 1: exit 0 in 512 ms
    bend_connections: Bend answered unasked unasked/case
    exit=1
 == missing_answers
-   47 cases, 2211 bytes of queries
-   run 1: exit 0 in 649 ms
-   MISSING ambiguous/one-of-two-walled
-   MISSING ambiguous/two-portals-out
-   47 cases: 40 agree, 0 disagree, 7 missing
+   63 cases, 3078 bytes of queries
+   run 1: exit 0 in 474 ms
+   MISSING blocked/wall-level-edge
+   MISSING blocked/wall-lower-face
+   63 cases: 40 agree, 0 disagree, 23 missing
    bend_connections: parity failed
    exit=1
 == duplicate_answer
-   47 cases, 2211 bytes of queries
-   run 1: exit 0 in 726 ms
+   63 cases, 3078 bytes of queries
+   run 1: exit 0 in 526 ms
    bend_connections: Bend answered ordinary/straight twice
    exit=1
 == unstable_output
-   47 cases, 2211 bytes of queries
-   run 1: exit 0 in 658 ms
-   run 2: exit 0 in 694 ms
+   63 cases, 3078 bytes of queries
+   run 1: exit 0 in 456 ms
+   run 2: exit 0 in 462 ms
    bend_connections: run 2 output differs from run 1
    exit=1
-exit=0 (controls.sh: the baseline passed and all 30 controls failed where they should)
+exit=0 (controls.sh: the baseline passed and all 33 controls failed where they should)

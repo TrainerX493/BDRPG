@@ -8,13 +8,15 @@ $ bend --help | head -1
 Bend 2.0.40: check, run, build and publish Bend programs.
 exit=0
 
-$ sha256sum "$(command -v bend)" ~/.cache/bdrpg/bend-home/bend2/base.bend verification/LAWS.bend verification/connection-cases.txt verification/connections.bend verification/connection_parity.bend
-983e306459db3e3a1bc6b8452f964440301d4ec4fb2d8fe4d399b14e5edc3bd4  /home/trainerx493/.cache/bdrpg/bend-home/bin/bend
-ff90fb27ed19d5c7a6165170f28ad81562bf345b9a9e6134e5c2e326beff9de4  /home/trainerx493/.cache/bdrpg/bend-home/bend2/base.bend
+$ sha256sum ~/.cache/bdrpg/bend-home/bin/bend ~/.cache/bdrpg/bend-home/bend2/base.bend verification/LAWS.bend verification/connection-cases.txt verification/connections.bend verification/connection_parity.bend verification/connection_laws_candidate.bend fixtures/connection_cases.rs
+983e306459db3e3a1bc6b8452f964440301d4ec4fb2d8fe4d399b14e5edc3bd4  ~/.cache/bdrpg/bend-home/bin/bend
+ff90fb27ed19d5c7a6165170f28ad81562bf345b9a9e6134e5c2e326beff9de4  ~/.cache/bdrpg/bend-home/bend2/base.bend
 0532d89cb81c23513d0d2606ee5274cbd1898091dd421e66857e0bb7c327137a  verification/LAWS.bend
-1d3f03f873503338598a8641652f2a98f5209c0753d347151fe7e5789e7360af  verification/connection-cases.txt
+e663aa21c4b7623aed68706b2f8d01e51351ee01c48544a3c790f7f7ce7ebe12  verification/connection-cases.txt
 33276c31327af2ec053fd2f3d0de4c26dc6710338af40318a437e477f32755b1  verification/connections.bend
 604479067fa42471535dcb66d6dc33592049513feff90da48cadbf850671ebc1  verification/connection_parity.bend
+41c00547383f78043a631dffd83f6138165e502ad68f1c693f4aa3a0d9057494  verification/connection_laws_candidate.bend
+0f474a2d5e9d7b39380ee6d18b1e7319a10821638d75c0b4aaadc0cc66c5f3a7  fixtures/connection_cases.rs
 exit=0
 
 $ cd verification && bend connections.bend --verdict
@@ -23,54 +25,62 @@ exit=0
 
 $ cd verification && bend connection_laws_candidate.bend
 SOME PROOFS FAIL
-Error: 16 TODOs found.
+Error: 18 TODOs found.
 The code is incomplete, and not a valid proof yet.
 exit=1
 
 $ cat /proc/loadavg
-4.70 3.77 2.32 4/1251 1271323
+3.58 3.67 3.25 4/1190 1308811
 exit=0
 
 $ cargo run -q --locked --offline --example bend_connections -- 20
-47 cases, 2211 bytes of queries
-run 1: exit 0 in 563 ms
-run 2: exit 0 in 579 ms
-run 3: exit 0 in 556 ms
-run 4: exit 0 in 548 ms
-run 5: exit 0 in 565 ms
-run 6: exit 0 in 554 ms
-run 7: exit 0 in 615 ms
-run 8: exit 0 in 573 ms
-run 9: exit 0 in 564 ms
-run 10: exit 0 in 584 ms
-run 11: exit 0 in 561 ms
-run 12: exit 0 in 587 ms
-run 13: exit 0 in 569 ms
-run 14: exit 0 in 677 ms
-run 15: exit 0 in 584 ms
-run 16: exit 0 in 594 ms
-run 17: exit 0 in 606 ms
-run 18: exit 0 in 642 ms
-run 19: exit 0 in 812 ms
-run 20: exit 0 in 611 ms
-47 cases: 47 agree, 0 disagree, 0 missing
+63 cases, 3078 bytes of queries
+run 1: exit 0 in 508 ms
+run 2: exit 0 in 492 ms
+run 3: exit 0 in 502 ms
+run 4: exit 0 in 464 ms
+run 5: exit 0 in 512 ms
+run 6: exit 0 in 489 ms
+run 7: exit 0 in 490 ms
+run 8: exit 0 in 538 ms
+run 9: exit 0 in 465 ms
+run 10: exit 0 in 503 ms
+run 11: exit 0 in 508 ms
+run 12: exit 0 in 499 ms
+run 13: exit 0 in 499 ms
+run 14: exit 0 in 501 ms
+run 15: exit 0 in 517 ms
+run 16: exit 0 in 503 ms
+run 17: exit 0 in 520 ms
+run 18: exit 0 in 471 ms
+run 19: exit 0 in 586 ms
+run 20: exit 0 in 502 ms
+63 cases: 63 agree, 0 disagree, 0 missing
 exit=0
 
 $ sha256sum target/bend-connections/queries.txt target/bend-connections/answers.txt
-161d4a62006458a629b0380161a3533ed9dcdc8e6b1c785dfc5fd155bcb4bd19  target/bend-connections/queries.txt
-18546b7ac361a575cd11ee198103b4e40ececaecc82e15064789d5812f8060a7  target/bend-connections/answers.txt
+8d9e7dffd4a060293cad459567e46cd0f5033703e38de345789d0bd57f9d4984  target/bend-connections/queries.txt
+972cb0ee82d8835098b580c1bf1c5a07f2d01767749d9cbbb056a2be5ff637d9  target/bend-connections/answers.txt
 exit=0
 
 $ cat /proc/loadavg
-5.67 4.03 2.43 5/1251 1271816
+4.13 3.78 3.29 3/1193 1309244
 exit=0
 
-$ # one Bend run on the first query alone, then on all 47, 5 times each, in ms
-543 546 548 548 533 
-529 598 549 622 534 
+$ # one Bend run on the first query alone, then on all 63, 5 times each, in ms
+504 487 437 456 495 
+492 516 486 488 518 
+
+$ cargo test -q --locked --offline --test connection_cases -- --exact kernel_continuation_matches_the_reference_on_every_short_exit_list
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.64s
+
+exit=0
 
 $ cat /proc/loadavg
-5.53 4.03 2.43 4/1252 1272032
+4.04 3.77 3.29 3/1194 1309425
 exit=0
 
 $ cd verification && bend PROOF.bend --verdict

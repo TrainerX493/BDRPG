@@ -2,7 +2,7 @@
 
 Status on 2026-12-07: Bend 2 and its proven kernel accept two deletion laws, reference integrity and exact effect, for every graph of the reference model in [LAWS.bend](../verification/LAWS.bend). On 10,000 seeded random graphs, the Rust kernel's `Erase` and the model's `erase` leave the same nodes and links ([Rust/Bend parity](#rustbend-parity)). That agreement is test evidence about those graphs, not a proof about the Rust kernel.
 
-On 2026-12-11 (#51), Gate steps 2 and 3 ran on a second fixture: 47 cases of heading steps, elevation matching and directed connections. The fixture's expected answers, an independent Rust reference, the Rust kernel and a Bend model agree on every case ([Connection fixture](#connection-fixture)). That is evidence about those 47 cases; nothing about the new model is proven yet, and its 16 candidate laws await the owner.
+On 2026-12-11 (#51), Gate steps 2 and 3 ran on a second fixture: 63 cases of heading steps, elevation matching and directed connections. The fixture's expected answers, an independent Rust reference, the Rust kernel and a Bend model agree on every case ([Connection fixture](#connection-fixture)). That is evidence about those 63 cases. A bounded check also compares the kernel's continuation with the reference on every exit list of up to two headings. Nothing about the new model is proven yet, and its 18 candidate laws await the owner.
 
 ## Checker verdict
 
@@ -115,7 +115,7 @@ The Rust test `erase_removes_exactly_the_node_and_its_links_on_random_graphs` ru
 
 | Integration alternative | Next experiment | Current evidence |
 |---|---|---|
-| Reference model and differential tests | The owner's decision on the [candidate connection laws](#candidate-laws) | 10,000 random graphs agree on deletion; 47 connection cases agree. |
+| Reference model and differential tests | The owner's decision on the [candidate connection laws](#candidate-laws) | 10,000 random graphs agree on deletion; 63 connection cases agree. |
 | Bend subprocess | The same harness design for any later fixture | Repeatable, failures observable, 0.23–1.1 s per run depending on load. Inputs above about 30 KB overflow the JavaScript lane's stack, so the deletion harness sends batches. |
 | Native compiled integration | Compile the same pure model, inspect its supported calling convention, then call and compare the fixture through Rust | `bend -o` emits C, JavaScript or a native binary. None built or called from Rust yet. |
 
@@ -188,17 +188,17 @@ The owner decided on 2026-12-06: deepen the deletion laws before any new fixture
 
 ## Connection fixture
 
-Gate steps 2 and 3 for heading steps, elevation matching and directed connections (#51, 2026-12-11). The fixture's expected answers, the Rust reference, the kernel and Bend agree on all 47 cases, in 20 runs with identical output. [Parity log](reviews/evidence/2026-12-11-bend-connections/parity.log) · [controls](reviews/evidence/2026-12-11-bend-connections/controls.log)
+Gate steps 2 and 3 for heading steps, elevation matching and directed connections (#51, 2026-12-11). The fixture's expected answers, the Rust reference, the kernel and Bend agree on all 63 cases, in 20 runs with identical output. [Parity log](reviews/evidence/2026-12-11-bend-connections/parity.log) · [controls](reviews/evidence/2026-12-11-bend-connections/controls.log)
 
 ```sh
-cargo test --locked --offline --test connection_cases               # reference and kernel; part of tools/verify.sh
+cargo test --locked --offline --test connection_cases               # reference, kernel and the bounded check; part of tools/verify.sh
 cargo run --locked --offline --example bend_connections -- 20       # RUNS; adds Bend. BEND=<path> picks another executable
 bash docs/reviews/evidence/2026-12-11-bend-connections/controls.sh <scratch dir>
 ```
 
 ### Fixture
 
-[connection-cases.txt](../verification/connection-cases.txt) holds one case per line, its expected answer after ` = `. Each label starts with its category: 18 heading cases (10 ordinary, 3 blocked, 3 ambiguous, 2 malformed) and 29 plan cases (12, 9, 3 and 5). The test fails if a kind lacks a category.
+[connection-cases.txt](../verification/connection-cases.txt) holds one case per line, its expected answer after ` = `. Each label starts with its category: 22 heading cases (13 ordinary, 3 blocked, 4 ambiguous, 2 malformed) and 41 plan cases (18, 14, 3 and 6). Boundaries appear on all four sides. The test fails if a kind lacks a category.
 
 - **Heading steps.** `H LABEL HEADING TURN MAX EXITS` turns HEADING, clockwise from north in 1/32 turns, by TURN signed ticks to get the requested heading, then chooses among EXITS. The answer `REQUESTED CHOSEN` gives `-` when nothing is chosen. The requested heading wins when it is an exit. Otherwise the choice is the one distinct exit within MAX ticks of it, the shorter way round, and there is none when no exit or two distinct exits qualify. A heading or exit of 32 or more is malformed.
 - **Plans.** `M LABEL REACH FLOORS BOUNDARIES PORTALS` lists floors `id:x:z:level`, boundaries `node:side:face` (side `N`, `E`, `S` or `W`; face `wall`, `door` or `open`) and portals `from:to`. The answer lists every directed link `from>to:walk|door|portal`, or `-`.
@@ -216,32 +216,32 @@ Three implementations answer each case:
 
 ### Exchange
 
-[bend_connections.rs](../examples/bend_connections.rs) writes the fixture's lines without their answers to one file, 2,211 bytes, and runs `bend verification/connection_parity.bend <file>` once per run. Bend prints `LABEL ANSWER` per case. The harness sorts link lists, so they compare as multisets, and requires all four answers to match. The fixture parser refuses any number Bend's `Nat.read` cannot read (above 2^48 − 1) or the kernel's types cannot hold (x and z in `i32`, level in `i16`, MAX in `u8`, REACH at most 399), so a line means the same on every side.
+[bend_connections.rs](../examples/bend_connections.rs) writes the fixture's lines without their answers to one file, 3,078 bytes, and runs `bend verification/connection_parity.bend <file>` once per run. Bend prints `LABEL ANSWER` per case. The harness sorts link lists, so they compare as multisets, and requires all four answers to match. The fixture parser refuses any number Bend's `Nat.read` cannot read (above 2^48 − 1) or the kernel's types cannot hold (x and z in `i32`, level in `i16`, MAX in `u8`, REACH at most 399), so a line means the same on every side.
 
 Every failure exits non-zero and names its cause, as the [deletion harness](#failure-behavior) does: no Bend executable, a non-zero Bend exit with its output, a malformed query (Bend exits 2), a malformed output line or answer, an unasked, repeated or missing label, output that differs between runs, and one `DISAGREE` line per case with all four answers. A model the checker rejects never runs.
 
 ### Determinism and cost
 
-Twenty runs gave identical answers (SHA-256 `18546b7a…`). Each Bend run took 0.53–0.81 s at a load average of 4.7–5.7 from other builds. One query alone took 533–548 ms and all 47 took 529–622 ms, so checking and startup dominate. Setup needs only the pinned `bend` binary; Lean serves only `--verdict`. The whole fixture fits one run, far below the JavaScript lane's 30 KB limit.
+Twenty runs gave identical answers (SHA-256 `972cb0ee…`). Each Bend run took 0.46–0.59 s at a load average of 3.6–4.1 from other builds. One query alone took 437–504 ms and all 63 took 486–518 ms, so checking and startup dominate. Setup needs only the pinned `bend` binary; Lean serves only `--verdict`. The whole fixture fits one run, far below the JavaScript lane's 30 KB limit.
 
 ### Controls
 
-[controls.sh](reviews/evidence/2026-12-11-bend-connections/controls.sh) mutates a copy of the crate. The unchanged copy passes, and each of 30 controls fails where it should.
+[controls.sh](reviews/evidence/2026-12-11-bend-connections/controls.sh) mutates a copy of the crate. The unchanged copy passes, and each of 33 controls fails where it should. [controls.log](reviews/evidence/2026-12-11-bend-connections/controls.log) opens with the SHA-256 of every input.
 
 | Mutation | Result |
 |---|---|
-| Rust reference: reach test strict, only a's own face checked, portals both ways, ambiguity ignored, no wrap past north, doors as walks, two floors on one cell accepted | The test names the reference on the cases each breaks |
-| Kernel: `within_step` drops the top of the reach, `continuation` ignores ambiguity, `compile` checks only its own face | The test names the kernel |
+| Rust reference: reach test strict, only a's own face checked, portals both ways, ambiguity ignored, no wrap past north, doors as walks, a south face on the north edge, two floors on one cell accepted | The test names the reference on the cases each breaks |
+| Kernel: `within_step` drops the top of the reach, `continuation` ignores ambiguity, `compile` checks only its own face; the harness's kernel adapter swaps north and south | The test names the kernel; the continuation mutation also fails the bounded check |
 | Fixture: one wrong expected answer | The test names the reference and the kernel; the harness reports `DISAGREE` |
 | Fixture: a word where a number belongs | The parser names the line |
-| Bend model: reach test strict, only a's own face checked, jumps both ways, ambiguity ignored, negative turns off by one, no wrap past north, edges ignore level, two floors on one cell accepted | `DISAGREE` on the cases each breaks |
+| Bend model: reach test strict, only a's own face checked, jumps both ways, ambiguity ignored, negative turns off by one, no wrap past north, edges ignore level, a south face on the north edge, two floors on one cell accepted | `DISAGREE` on the cases each breaks |
 | Bend model with a linearity error | Bend refuses to run it: SOME PROOFS FAIL |
 | Each exchange failure above, from a stand-in executable | Named, exit 1 |
 
 ### Model and kernel
 
 - **Headings.** A model heading is a `Nat` below 32 and a turn is an unbounded integer; the kernel uses `Heading(u8)` and `i32` ticks, which the parser keeps in range.
-- **Continuation.** The model and the reference state the choice directly, while the kernel scans the exits once. They agree on the 47 cases. Nothing shows they agree on every list.
+- **Continuation.** The model and the reference state the choice directly, while the kernel scans the exits once. `kernel_continuation_matches_the_reference_on_every_short_exit_list` compares the kernel with the reference for every requested heading, every exit list of up to two headings and every MAX from 0 to 16: 575,008 cases, in 0.59–0.64 s in a debug build. Longer lists, and Bend on anything beyond the fixture, are untested.
 - **Coordinates.** The model's integers are unbounded. The kernel's `i32` coordinates and `i16` levels are reached by the extreme-coordinate and extreme-level cases only.
 - **Reach.** The harness sets `step_mm` to REACH × `elevation_mm` + `elevation_mm` / 2, which the kernel divides back to REACH.
 - **Boundaries.** The kernel keys a boundary by its edge's ends and level. The model names the same edge by its north-west end, level and orientation. The harness gives each boundary its own ID, so a second one on an edge is `EdgeOccupied`.
@@ -250,23 +250,29 @@ Twenty runs gave identical answers (SHA-256 `18546b7a…`). Each Bend run took 0
 ### Gate step 4 statement
 
 - **Formal proof.** None. The candidate laws below are unproven and unsigned.
-- **Tested.** On the 47 cases, the expected answers, the reference, the kernel and the model agree. These are evaluated cases, chosen by hand; nothing was generated or checked exhaustively. Bend's answers come from its JavaScript runtime.
+- **Bounded checking.** The kernel's continuation equals the Rust reference's on every exit list of up to two headings, every requested heading and every MAX from 0 to 16. Bend is not part of this check.
+- **Evaluated cases.** On the 63 hand-picked fixture cases, the expected answers, the reference, the kernel and the model agree. Bend's answers come from its JavaScript runtime.
 - **Trusted.** Bend's front end and runtime, the fixture parser, the harness's comparison, and the correspondence above.
-- **Not established.** Agreement on any other input; stairs, traversal and runtime permission; that the kernel or the model satisfies any candidate law.
+- **Not established.** Agreement on any other plan, or on longer exit lists; stairs, traversal and runtime permission; that the kernel or the model satisfies any candidate law.
 
 ### Candidate laws
 
-[connection_laws_candidate.bend](../verification/connection_laws_candidate.bend) states 16 laws over every input of the model, for the owner's review. None is proven or signed, and `bend` reports 16 TODOs. LAWS.bend is unchanged.
+[connection_laws_candidate.bend](../verification/connection_laws_candidate.bend) states 18 laws over every input of the model, for the owner's review. None is proven or signed, and `bend` reports 18 TODOs, so each statement is well-typed. LAWS.bend is unchanged.
 
-| Group | Laws | What they would fix |
-|---|---|---|
-| Headings | `turn_range`, `turn_zero`, `turn_succ` | `turn` stays below 32, turning by 0 is `h mod 32`, and one more tick adds one mod 32. Together they fix `turn` on every heading and turn, so a full cycle and opposite-twice follow. |
-| Continuation | `choose_requested`, `choose_sound`, `choose_unique`, `choose_ambiguous` | The requested exit wins; a choice is an exit within the turn; no other exit within the turn differs from it; and when nothing is chosen but some exit is within the turn, a second distinct one is too. Together they fix `choose` given `member` and `arc`. |
-| Elevation | `dist_sym`, `dist_shift`, `dist_from_zero` | `dist` is the absolute difference, so `matches` is the level test |
-| Connections | `reciprocal`, `one_way`, `reference_integrity` | Every walk or door link has a reverse with the same travel; portal links are exactly the jumps, each in its own direction; every link of a valid plan joins two of its floors |
-| Neighbour links | `wall_blocks`, `reach_blocks`, `open_links` | A wall on either face or levels beyond the reach leave no link; otherwise neighbouring columns link |
+Each law takes the helpers it names as given. The last column says what the law leaves open.
 
-Before a lock, as in #26, the helpers these laws use (`member`, `arc`, `side_to`, `face_on`, `edge`, `count` and `jump_count`) need meaning laws or the owner's reading.
+| Group | Laws | What they fix | Left open |
+|---|---|---|---|
+| Headings | `turn_range`, `turn_zero`, `turn_succ` | `turn` on every heading and turn: below 32, `h mod 32` at zero, one more mod 32 per tick. A full cycle and opposite-twice follow. | What `Int.succ` means |
+| Continuation | `choose_requested`, `choose_sound`, `choose_unique`, `choose_ambiguous` | `choose` on every exit list: the requested exit if present, else the one distinct exit within the turn, else nothing | What `member` and `arc` mean. `arc` is 0 for any gap above 32, because `Nat.sub` stops at 0, so its meaning law must be limited to headings below 32. |
+| Elevation | `dist_sym`, `dist_shift`, `dist_from_zero` | `dist` is the absolute difference | `Int.succ` and `Int.pred`; `matches` is read off its one-line definition |
+| Neighbour links | `apart_unlinked`, `reach_blocks`, `wall_blocks`, `open_travel` | `step` on every pair of floors: no link unless the columns are neighbours, the levels match and neither face is a wall; then a door exactly when either face is a door | What `side_to`, `face_on`, `edge`, `edge_same`, `opposite`, `floor_at`, `is_wall`, `is_door` and `Int.same` mean |
+| Bridge | `bridge` | On every plan, `connect`'s walk and door links are exactly `step` over every ordered pair of floors, counted with repeats | `count` and `pair_count` |
+| Portals | `one_way` | Portal links are exactly the jumps, each in its own direction | `count` and `jump_count` |
+| Derived | `reciprocal` | Every walk or door link has a reverse with the same travel | Nothing beyond the laws above, which imply it given the helpers |
+| Integrity | `reference_integrity` | Every link of a valid plan joins two of its floors | What `valid`, `floors_ok`, `boundaries_ok`, `jumps_ok` and `has_id` mean. A `valid` that is always False would make this law hold vacuously, as #26's constant `wellformed` showed. |
+
+Before a lock, as in #26, every helper in the last column needs a meaning law or the owner's reading. So do the candidate file's own helpers, `travel_same`, `travel_is`, `door_or_walk`, `is_portal` and `is_none`.
 
 ## Gate
 
