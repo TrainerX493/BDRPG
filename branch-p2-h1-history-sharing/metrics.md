@@ -1,17 +1,19 @@
 ### Undo history shares unchanged map data
 
-Measured on Intel i7-1185G7, Linux, release build, load 4.2–5.0.
+Measured on Intel i7-1185G7, Linux, release build, load 2.0–2.3.
 
 | Metric | Before (median) | After (median) | Change | Verdict | Runs | Range before → after |
 |---|---:|---:|---:|---|---:|---|
-| Undo log kept, sparse 128² | 73.8 MiB | 1.35 MiB | -98.2% | better | 15 / 15 | 73.8–73.8 → 1.35–1.35 |
-| Undo log kept, dense 128² | 262 MiB | 1.74 MiB | -99.3% | better | 15 / 15 | 262–262 → 1.74–1.74 |
-| 50 commits filling the log, dense 128² | 132 ms | 0.80 ms | -99.4% | better | 15 / 15 | 128–195 → 0.77–1.03 |
-| Compile filled 128² map | 58.4 ms | 57.6 ms | -1.3% | within noise | 15 / 15 | 45.0–64.7 → 56.1–62.7 |
+| Undo log kept, 64-wall row strokes inside a dense 128² map | 262 MiB | 13.5 MiB | -94.8% | better | 5 / 5 | 262–262 → 13.5–13.5 |
+| Undo log kept, 64-wall row strokes inside a sparse 128² map | 73.1 MiB | 5.12 MiB | -93.0% | better | 5 / 5 | 73.1–73.1 → 5.12–5.12 |
+| Undo log kept, full-width strokes across a band line, dense 128² | 262 MiB | 43.7 MiB | -83.3% | better | 5 / 5 | 262–262 → 43.7–43.7 |
+| 50 commits filling the log, dense 128² | 94.7 ms | 1.13 ms | -98.8% | better | 5 / 5 | 92.0–98.4 → 1.12–1.49 |
+| Map heap, sparse 128² | 1,497 KiB | 2,256 KiB | +50.7% | worse | 5 / 5 | 1,497–1,497 → 2,256–2,256 |
 
 How each number was measured:
 
-- Undo log kept, sparse 128²: `cargo run --release --example history_cost -- 128 [dense], master 287d6d1 vs branch interleaved, 15 runs`
-- Undo log kept, dense 128²: `cargo run --release --example history_cost -- 128 [dense], master 287d6d1 vs branch interleaved, 15 runs (dense)`
-- 50 commits filling the log, dense 128²: `cargo run --release --example history_cost -- 128 [dense], master 287d6d1 vs branch interleaved, 15 runs (dense)`
-- Compile filled 128² map: `cargo run --release --example compile_cost -- 128 (per-process median of 11)`
+- Undo log kept, 64-wall row strokes inside a dense 128² map: `cargo run --release --example history_cost -- 128 [dense] (master 56c1a40 vs branch bc96aca, 5 interleaved runs)`
+- Undo log kept, 64-wall row strokes inside a sparse 128² map: `cargo run --release --example history_cost -- 128 [dense] (master 56c1a40 vs branch bc96aca, 5 interleaved runs)`
+- Undo log kept, full-width strokes across a band line, dense 128²: `cargo run --release --example history_cost -- 128 [dense] (master 56c1a40 vs branch bc96aca, 5 interleaved runs)`
+- 50 commits filling the log, dense 128²: `cargo run --release --example history_cost -- 128 [dense] (master 56c1a40 vs branch bc96aca, 5 interleaved runs)`
+- Map heap, sparse 128²: `cargo run --release --example history_cost -- 128 [dense] (master 56c1a40 vs branch bc96aca, 5 interleaved runs)`
