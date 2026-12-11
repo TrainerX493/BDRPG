@@ -68,6 +68,31 @@ fn log_bytes(history: &History, outside: usize) -> i64 {
     total - heap_bytes(history.map()) as i64 - outside as i64
 }
 
+/// The log after 50 transactions that switch the middle half of one walled row inside the
+/// map between doors and walls, so every edit lands in a bucket the map already fills.
+fn inside_log_bytes(size: usize, dense: bool) -> i64 {
+    let outside = live();
+    let mut history = History::new(initial_map(size, dense));
+    let base = log_bytes(&history, outside);
+    let row = size / 4 / 8 * 8;
+    for step in 0..50 {
+        let kind = if step % 2 == 0 {
+            BoundaryKind::Door
+        } else {
+            BoundaryKind::Wall
+        };
+        let edits: Vec<Edit> = (size / 4..size * 3 / 4)
+            .map(|x| {
+                let edge = Cell::new(x as i32, row as i32, 0).edge(Side::North);
+                let id = history.map().boundaries()[&edge].id;
+                Edit::SetBoundary(grid_node(size, x, row), Side::North, Boundary { id, kind })
+            })
+            .collect();
+        history.commit(&edits).expect("valid in-map stroke");
+    }
+    log_bytes(&history, outside) - base
+}
+
 fn grid_node(size: usize, x: usize, z: usize) -> NodeId {
     NodeId((1 + x + z * size) as u64)
 }
@@ -348,11 +373,12 @@ fn main() -> Result<(), String> {
         map = map.edited(stroke).expect("valid editing stroke");
     }
     let plain = start.elapsed();
+    let inside_log = inside_log_bytes(size, dense);
 
     let kib = |bytes: usize| bytes / 1024;
     let log_kib = |bytes: i64| bytes / 1024;
     println!(
-        "size={size} walls={} fill50_us={} evict50_us={} evict_p95_us={} undo50_ns={} redo50_ns={} branch10_us={} plain100_us={} map_start_kib={} map_end_kib={} log_fill_kib={} log_evict_kib={} log_branch_kib={} fill_rss_delta_kib={} evict_rss_delta_kib={}",
+        "size={size} walls={} fill50_us={} evict50_us={} evict_p95_us={} undo50_ns={} redo50_ns={} branch10_us={} plain100_us={} map_start_kib={} map_end_kib={} log_fill_kib={} log_evict_kib={} log_branch_kib={} log_inside_kib={} fill_rss_delta_kib={} evict_rss_delta_kib={}",
         if dense { "dense" } else { "every8" },
         fill.as_micros(),
         evict.as_micros(),
@@ -366,6 +392,7 @@ fn main() -> Result<(), String> {
         log_kib(fill_log),
         log_kib(evict_log),
         log_kib(branch_log),
+        log_kib(inside_log),
         rss_growth(initial_rss, fill_rss),
         rss_growth(initial_rss, evict_rss),
     );
