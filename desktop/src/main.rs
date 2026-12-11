@@ -121,7 +121,19 @@ fn main() -> ExitCode {
     if let Some(level) = args.elevation {
         session.elevation = Elevation(level);
     }
-    let bench = args.bench.map(|mode| bench::Bench::new(mode, &session));
+    let bench = match args.bench {
+        Some(mode) => match Session::open(&args.project, args.map) {
+            Ok(mut probe) => {
+                probe.elevation = session.elevation;
+                Some(bench::Bench::new(mode, probe))
+            }
+            Err(err) => {
+                eprintln!("{err}");
+                return ExitCode::FAILURE;
+            }
+        },
+        None => None,
+    };
     let benching = bench.is_some();
     let mut resolution = WindowResolution::new(args.size.0, args.size.1);
     if let Some(scale) = args.scale {
