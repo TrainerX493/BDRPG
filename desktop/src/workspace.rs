@@ -11,7 +11,8 @@ use bevy_egui::egui::{
 use editor_model::{Tool, EDITABLE_ELEVATIONS};
 
 const HEADER: Color32 = Color32::from_rgb(36, 39, 46);
-const OPEN_MAP: Color32 = Color32::from_rgb(214, 160, 80);
+/// 5.2:1 on the selection colour.
+const OPEN_MAP: Color32 = Color32::from_rgb(255, 210, 140);
 const COLLAPSED: f32 = 22.0;
 
 const BRUSHES: [(Tool, &str, &str); 6] = [
@@ -129,7 +130,7 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
                 .clicked()
             {
                 let directory = editor.session.directory().to_path_buf();
-                dialogs::save(editor, directory, false, None);
+                dialogs::save(editor, directory, false, None, false);
             }
             if ui
                 .add(Button::new("Save As\u{2026}").shortcut_text("Ctrl+Shift+S"))
@@ -360,7 +361,8 @@ fn right_column(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
                     let _ = ui.button("Stop");
                 });
             });
-            ui.centered_and_justified(|ui| {
+            ui.add_space(12.0);
+            ui.vertical_centered(|ui| {
                 ui.label(RichText::new("The 3D preview arrives in a later build").weak());
             });
         });
@@ -406,11 +408,15 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) {
         ui.separator();
         ui.label("Elevation");
         let mut level = session.elevation.0;
-        ui.add(
+        let field = ui.add(
             egui::DragValue::new(&mut level)
                 .range(EDITABLE_ELEVATIONS)
                 .clamp_existing_to_range(false),
         );
+        // Arrow keys skip egui's clamp when existing values are left unclamped.
+        if field.changed() {
+            level = level.clamp(*EDITABLE_ELEVATIONS.start(), *EDITABLE_ELEVATIONS.end());
+        }
         session.elevation = Elevation(level);
         ui.separator();
         let mut exterior = session.map().dungeon().exterior_walls();

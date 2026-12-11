@@ -1,9 +1,8 @@
 use crate::Editor;
-use bdrpg::project::{MapId, Project};
+use bdrpg::project::MapId;
 use bdrpg::storage::SaveError;
 use bevy_egui::egui::{self, Key, TextEdit};
 use editor_model::Session;
-use std::fs;
 use std::path::{Path, PathBuf};
 
 pub enum Dialog {
@@ -19,6 +18,7 @@ pub enum Dialog {
         directory: PathBuf,
         problem: String,
         then: Option<After>,
+        save_as: bool,
     },
     Delete(MapId),
 }
@@ -91,38 +91,67 @@ fn perform(editor: &mut Editor, after: After) {
     }
 }
 
-pub fn save(editor: &mut Editor, directory: PathBuf, preserve: bool, then: Option<After>) {
+/// `save_as` reopens the Save As dialog with the error when the save changed nothing.
+pub fn save(
+    editor: &mut Editor,
+    directory: PathBuf,
+    preserve: bool,
+    then: Option<After>,
+    save_as: bool,
+) {
     let result = if preserve {
         editor.session.save_preserving_unreadable(&directory)
     } else {
         editor.session.save_as(&directory)
     };
     editor.dialog = None;
-    match result {
+    let (note, warning) = match result {
         Ok(kept) => {
-            let mut message = format!("Saved {}", directory.display());
+            let mut note = format!("Saved {}", directory.display());
             if let Some(name) = kept.as_deref().and_then(Path::file_name) {
-                message += &format!(". The old file is kept as {}", name.to_string_lossy());
+                note += &format!(". The old file is kept as {}", name.to_string_lossy());
             }
-            editor.message = Some(message);
-            if let Some(then) = then {
-                perform(editor, then);
-            }
+            (note, false)
         }
+        Err(SaveError::AfterReplace(err)) => (
+            format!("Saved, but the system could not confirm the file reached the disk: {err}"),
+            true,
+        ),
         Err(SaveError::Unreadable(unreadable)) => {
             editor.dialog = Some(Dialog::Recover {
                 directory,
                 problem: unreadable.to_string(),
                 then,
-            })
-        }
-        Err(SaveError::AfterReplace(err)) => {
-            editor.message = Some(format!(
-                "Saved, but the system could not confirm the file reached the disk: {err}"
-            ))
+                save_as,
+            });
+            return;
         }
         Err(SaveError::BeforeReplace(err)) => {
-            editor.message = Some(format!("Could not save, so nothing changed: {err}"))
+            let error = format!("Could not save, so nothing changed: {err}");
+            if save_as {
+                editor.dialog = Some(Dialog::Path {
+                    purpose: Purpose::SaveAs,
+                    text: directory.display().to_string(),
+                    error: Some(error),
+                    focus: true,
+                });
+            } else {
+                editor.message = Some(error);
+            }
+            return;
+        }
+    };
+    editor.message = Some(note.clone());
+    // The session counts a replaced file as saved even when the disk sync is unconfirmed.
+    let Some(then) = then.filter(|_| !editor.session.unsaved()) else {
+        return;
+    };
+    perform(editor, then);
+    if warning {
+        if editor.quit {
+            eprintln!("{note}");
+        } else if let Some(message) = editor.message.take() {
+            editor.message = Some(format!("{note}. {message}"));
         }
     }
 }
@@ -141,10 +170,10 @@ fn submit_path(editor: &mut Editor, purpose: Purpose, text: String) {
     match purpose {
         Purpose::New => request(editor, After::New(path)),
         Purpose::Open => request(editor, After::Open(path)),
-        Purpose::SaveAs if holds_other_project(&editor.session, &path) => {
+        Purpose::SaveAs if editor.session.holds_other_project(&path) => {
             editor.dialog = Some(Dialog::Replace(path))
         }
-        Purpose::SaveAs => save(editor, path, false, None),
+        Purpose::SaveAs => save(editor, path, false, None, true),
     }
 }
 
@@ -156,18 +185,6 @@ fn expand_home(text: &str) -> PathBuf {
         }
         _ => PathBuf::from(text),
     }
-}
-
-/// An unreadable manifest gets the recovery dialog from the save instead.
-fn holds_other_project(session: &Session, directory: &Path) -> bool {
-    let same = match (
-        fs::canonicalize(directory),
-        fs::canonicalize(session.directory()),
-    ) {
-        (Ok(a), Ok(b)) => a == b,
-        _ => false,
-    };
-    !same && Project::open(directory).is_ok()
 }
 
 fn folder_name(path: &Path) -> String {
@@ -272,7 +289,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor) {
             match choice {
                 Some(Choice::Accept) => {
                     let directory = editor.session.directory().to_path_buf();
-                    save(editor, directory, false, Some(after));
+                    save(editor, directory, false, Some(after), false);
                 }
                 Some(Choice::Discard) => perform(editor, after),
                 None if !response.should_close() => editor.dialog = Some(Dialog::Unsaved(after)),
@@ -292,7 +309,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor) {
                 choice = buttons(ui, "Replace", None);
             });
             match choice {
-                Some(Choice::Accept) => save(editor, directory, false, None),
+                Some(Choice::Accept) => save(editor, directory, false, None, true),
                 None if !response.should_close() => {
                     editor.dialog = Some(Dialog::Replace(directory))
                 }
@@ -303,6 +320,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor) {
             directory,
             problem,
             then,
+            save_as,
         } => {
             let mut choice = None;
             let response = modal.show(ctx, |ui| {
@@ -316,12 +334,13 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor) {
                 choice = buttons(ui, "Keep a copy and save", None);
             });
             match choice {
-                Some(Choice::Accept) => save(editor, directory, true, then),
+                Some(Choice::Accept) => save(editor, directory, true, then, save_as),
                 None if !response.should_close() => {
                     editor.dialog = Some(Dialog::Recover {
                         directory,
                         problem,
                         then,
+                        save_as,
                     })
                 }
                 _ => {}

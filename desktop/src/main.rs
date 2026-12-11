@@ -299,7 +299,7 @@ fn shortcuts(ctx: &egui::Context, editor: &mut Editor) {
     }
     if save {
         let directory = editor.session.directory().to_path_buf();
-        dialogs::save(editor, directory, false, None);
+        dialogs::save(editor, directory, false, None, false);
     } else if save_as {
         dialogs::ask_path(editor, Purpose::SaveAs);
     } else if open {

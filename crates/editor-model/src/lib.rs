@@ -152,7 +152,7 @@ impl Session {
         self.revisions.get(&self.map).map_or(0, |r| r.current)
     }
 
-    /// Whether saving would change the project file, so closing the project should ask first.
+    /// Whether saving may change the project file, so closing the project should ask first.
     pub fn unsaved(&self) -> bool {
         self.maps_changed || !self.unsaved.is_empty()
     }
@@ -162,6 +162,9 @@ impl Session {
         let Some(map) = self.project.maps().get(&id) else {
             return false;
         };
+        if id == self.map {
+            return true;
+        }
         self.stroke = None;
         self.elevation = start_elevation(map.dungeon());
         self.map = id;
@@ -312,6 +315,19 @@ impl Session {
         revisions.current = revisions.redone.pop().expect("redo follows an undo");
         self.refresh();
         true
+    }
+
+    /// Whether Save As to `directory` would replace a different project that opens. An unreadable
+    /// manifest is not one: the save refuses it and offers recovery instead.
+    pub fn holds_other_project(&self, directory: &Path) -> bool {
+        let same = match (
+            fs::canonicalize(directory),
+            fs::canonicalize(&self.directory),
+        ) {
+            (Ok(a), Ok(b)) => a == b,
+            _ => false,
+        };
+        !same && Project::open(directory).is_ok()
     }
 
     /// Save the project to its folder. Returns the backup a save keeps of a v1 manifest.

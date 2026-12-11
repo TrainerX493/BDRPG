@@ -708,3 +708,44 @@ fn strokes_stay_within_the_editable_elevations_and_other_levels_still_open() {
     assert!(session.finish_stroke().unwrap());
     assert_eq!(row(&session, 12), [0]);
 }
+
+#[test]
+fn save_as_asks_before_replacing_only_another_readable_project() {
+    let dir = TestDir::new();
+    let session = session(&dir, &[Cell::new(0, 0, 0)]);
+    assert!(!session.holds_other_project(&dir.0), "the same folder");
+    assert!(
+        !session.holds_other_project(&dir.0.join(".")),
+        "the same folder, spelled differently"
+    );
+
+    let other = TestDir::new();
+    Project::default().save(&other.0).unwrap();
+    assert!(
+        session.holds_other_project(&other.0),
+        "another readable project"
+    );
+
+    let unreadable = TestDir::new();
+    fs::write(unreadable.0.join("project.json"), b"{").unwrap();
+    assert!(
+        !session.holds_other_project(&unreadable.0),
+        "recovery handles it"
+    );
+
+    assert!(
+        !session.holds_other_project(&dir.0.join("missing")),
+        "a missing folder"
+    );
+}
+
+#[test]
+fn opening_the_open_map_keeps_the_elevation_and_stroke() {
+    let dir = TestDir::new();
+    let mut session = session(&dir, &[Cell::new(0, 0, 0)]);
+    session.elevation = Elevation(3);
+    session.begin_stroke(at(1, 0));
+    assert!(session.open_map(MapId(1)));
+    assert_eq!(session.elevation, Elevation(3));
+    assert!(session.stroke().is_some());
+}
