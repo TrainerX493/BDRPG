@@ -43,10 +43,9 @@ impl Bucketed for Edge {
 }
 
 /// A `BTreeMap` split into shared buckets: a clone copies only the bucket index, and a
-/// write copies only the bucket it touches. IDs group 128 consecutive values. Cells and
-/// edges order by x first, so they group 64 rows of one column: a filled 128² map has
-/// 64–128 cells and up to 128 edges per bucket, and a stroke across the whole map copies
-/// half of its cells or edges.
+/// write copies the whole bucket it touches, so one revision costs at most one copy of the
+/// map. IDs group 128 consecutive values. Cells and edges order by x first, so they group
+/// 64 rows of one column: a filled 128² map has 64–128 cells and up to 128 edges per bucket.
 #[derive(Clone)]
 pub struct Chunked<K, V> {
     // No bucket is empty, so equal maps have equal bucket keys.
@@ -82,7 +81,7 @@ impl<K: Bucketed + Clone, V: Clone> Chunked<K, V> {
         self.iter().map(|(_, value)| value)
     }
 
-    /// Panics where `BTreeMap::range` would.
+    /// Expects start ≤ end.
     pub fn range<R: RangeBounds<K>>(&self, range: R) -> impl Iterator<Item = (&K, &V)> + '_ {
         let (start, end) = (range.start_bound().cloned(), range.end_bound().cloned());
         let bucket = |bound: &Bound<K>| match bound {
@@ -188,20 +187,23 @@ mod tests {
         assert_eq!(map.len(), expected.len());
 
         let coordinates = [i32::MIN, -200, -65, -64, -1, 0, 63, 64, 200, i32::MAX];
-        let mut edges = BTreeMap::new();
-        let mut chunked = Chunked::default();
+        let (mut cells, mut chunked_cells) = (BTreeMap::new(), Chunked::default());
+        let (mut edges, mut chunked_edges) = (BTreeMap::new(), Chunked::default());
         for x in coordinates {
             for z in coordinates {
-                for level in [-1, 0, 1] {
+                for level in [i16::MIN, -1, 0, 1, i16::MAX] {
+                    let cell = Cell::new(x, z, level);
+                    cells.insert(cell, ());
+                    chunked_cells.insert(cell, ());
                     for side in Side::ALL {
-                        let edge = Cell::new(x, z, level).edge(side);
-                        edges.insert(edge, ());
-                        chunked.insert(edge, ());
+                        edges.insert(cell.edge(side), ());
+                        chunked_edges.insert(cell.edge(side), ());
                     }
                 }
             }
         }
-        assert!(chunked.keys().eq(edges.keys()));
+        assert!(chunked_cells.keys().eq(cells.keys()));
+        assert!(chunked_edges.keys().eq(edges.keys()));
     }
 
     #[test]
