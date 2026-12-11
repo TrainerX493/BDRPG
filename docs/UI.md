@@ -18,11 +18,23 @@ For native controls, use left-drag to paint, right-drag to sample, middle-drag t
 
 ## Native editor
 
-`bdrpg-editor PROJECT_DIR` opens the project's first map fitted to the window; `--map ID` opens another and `--elevation N` picks the starting elevation. Choose Floor or Erase and left-drag to paint at the active elevation. The drag shows a preview and becomes one undo step when you release it. Esc, switching windows or Ctrl+Z during a drag cancels it. Middle-drag pans and the wheel zooms about the cursor. Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes and Ctrl+S saves every map in the project.
+`bdrpg-editor PROJECT_DIR` opens the project's first map fitted to the window; `--map ID` opens another and `--elevation N` picks the starting elevation.
+
+The workspace follows Legend of Grimrock 2's editor. The left column holds the Project panel over the Brushes list. The centre holds the Map View, with its tool options (elevation and exterior walls) above it. The right column holds the Preview, Inspector and Diagnostics, which arrive in later builds. Drag a column's edge to resize it, and drag the line between two panels to share the height. The arrow in a panel's title, a double-click on a column's edge or the View menu hides a column, and the arrow on its thin strip brings it back.
+
+Choose Floor or Erase in Brushes and left-drag to paint at the active elevation. The drag shows a preview and becomes one undo step when you release it. Esc, switching windows or Ctrl+Z during a drag cancels it. Middle-drag pans and the wheel zooms about the cursor. Ctrl+Z undoes and Ctrl+Shift+Z or Ctrl+Y redoes, on the open map only.
 
 Wall, Door, Opening and Clear paint the cell sides at the active elevation. The side nearest the cursor highlights, faintly where a click would change nothing. A click paints that side. A drag starts at the corner nearest the press and follows the grid lines towards the cursor. A side needs a floor at the active elevation on at least one side of it. Repainting a side keeps its identity, from either side. An opening removes the generated wall on a map's outer edge, and Clear removes whatever you painted, so a generated wall returns. The Exterior walls box turns the generated walls on or off for the map, as one undo step. When the map refuses an edit, the status bar names the reason.
 
-The status bar shows the map, its revision, whether it has unsaved changes and whether a preview could start from its start floor. Undoing a paint made since the last save still shows unsaved changes, because the painted floor's ID stays used and saving would record that. The layout is provisional until the owner picks one.
+### Projects and maps
+
+The File menu creates, opens and saves projects: New project (Ctrl+N), Open (Ctrl+O), Save (Ctrl+S) and Save As (Ctrl+Shift+S). Type the project's folder; `~` means your home folder. A new project starts with one empty map, in a new folder or an empty one. Save As moves the editor to the new folder, and asks before replacing another project there. Creating, opening or quitting (Ctrl+Q, or closing the window) with unsaved changes asks whether to save them first.
+
+If the project file a save would replace can't be read, the editor names the problem and replaces nothing. Keep a copy and save copies the unreadable file to `project.unreadable-1.json` (or the next free number) and then saves. The first save of a project from an older version keeps the original as `project.pre-v2.json`, and the status bar says so.
+
+The Map List shows each map's ID and name, with the open map in amber. Click a map to show it in the Inspector, and double-click it or press Enter to open it in the Map View. The + button adds a map. Right-click a map to open, rename or delete it, or to add one. Adding, renaming and deleting maps are not undo steps: they reach the project file when you save. A project keeps at least one map, and a deleted map's ID is never reused.
+
+The status bar shows the open map, its revision, whether the project has unsaved changes and whether a preview could start from the map's start floor. Undoing a paint made since the last save still shows unsaved changes, because the painted floor's ID stays used and saving would record that.
 
 ## Camera
 

@@ -1,0 +1,454 @@
+//! The Grimrock 2-style workspace: Project and Brushes on the left, the Map View in the centre,
+//! and Preview, Inspector and Diagnostics on the right.
+use crate::dialogs::{self, After, Dialog, Purpose};
+use crate::{Editor, Rename};
+use bdrpg::navigation::FollowError;
+use bdrpg::project::MapId;
+use bdrpg::spatial::Elevation;
+use bevy_egui::egui::{
+    self, text::CCursorRange, vec2, Align, Button, Color32, Key, Layout, RichText, TextEdit,
+};
+use editor_model::Tool;
+
+const HEADER: Color32 = Color32::from_rgb(36, 39, 46);
+const OPEN_MAP: Color32 = Color32::from_rgb(214, 160, 80);
+const COLLAPSED: f32 = 22.0;
+
+const BRUSHES: [(Tool, &str, &str); 6] = [
+    (Tool::Floor, "Floor", "Paint floors at the active elevation"),
+    (Tool::Erase, "Erase", "Erase floors at the active elevation"),
+    (Tool::Wall, "Wall", "Paint walls on cell sides"),
+    (Tool::Door, "Door", "Paint doors on cell sides"),
+    (
+        Tool::Opening,
+        "Opening",
+        "Paint openings: a side with no wall, even on the map's outer edge",
+    ),
+    (
+        Tool::Clear,
+        "Clear",
+        "Remove painted walls, doors and openings",
+    ),
+];
+
+pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
+    egui::Panel::top("menu").show(root, |ui| menu_bar(ui, editor));
+    egui::Panel::bottom("status").show(root, |ui| status(ui, editor));
+
+    let mut open = editor.left_open;
+    let mut toggle = false;
+    egui::Panel::show_switched(
+        root,
+        &mut open,
+        egui::Panel::left("left_collapsed")
+            .resizable(true)
+            .exact_size(COLLAPSED),
+        egui::Panel::left("left")
+            .resizable(true)
+            .default_size(210.0)
+            .size_range(150.0..=420.0),
+        |ui, expanded| {
+            if expanded {
+                left_column(ui, editor, &mut toggle);
+            } else {
+                toggle = collapsed_strip(ui, "\u{25b6}", "Show Project and Brushes");
+            }
+        },
+    );
+    editor.left_open = open != toggle;
+
+    let mut open = editor.right_open;
+    let mut toggle = false;
+    egui::Panel::show_switched(
+        root,
+        &mut open,
+        egui::Panel::right("right_collapsed")
+            .resizable(true)
+            .exact_size(COLLAPSED),
+        egui::Panel::right("right")
+            .resizable(true)
+            .default_size(230.0)
+            .size_range(170.0..=480.0),
+        |ui, expanded| {
+            if expanded {
+                right_column(ui, editor, &mut toggle);
+            } else {
+                toggle = collapsed_strip(ui, "\u{25c0}", "Show Preview, Inspector and Diagnostics");
+            }
+        },
+    );
+    editor.right_open = open != toggle;
+
+    egui::CentralPanel::no_frame().show(root, |ui| {
+        egui::Panel::top("tool_options").show(ui, |ui| tool_options(ui, editor));
+        egui::CentralPanel::no_frame().show(ui, |ui| {
+            editor
+                .canvas
+                .show(ui, &mut editor.session, &mut editor.message)
+        });
+    });
+}
+
+fn collapsed_strip(ui: &mut egui::Ui, icon: &str, hint: &str) -> bool {
+    ui.vertical_centered(|ui| ui.small_button(icon).on_hover_text(hint).clicked())
+        .inner
+}
+
+/// A titled strip across the panel, with optional buttons on its right.
+fn header(ui: &mut egui::Ui, title: &str, right: impl FnOnce(&mut egui::Ui)) {
+    egui::Frame::new()
+        .fill(HEADER)
+        .inner_margin(egui::Margin::symmetric(6, 3))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.horizontal(|ui| {
+                ui.strong(title);
+                ui.with_layout(Layout::right_to_left(Align::Center), right);
+            });
+        });
+}
+
+fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
+    egui::MenuBar::new().ui(ui, |ui| {
+        ui.menu_button("File", |ui| {
+            if ui
+                .add(Button::new("New project\u{2026}").shortcut_text("Ctrl+N"))
+                .clicked()
+            {
+                dialogs::ask_path(editor, Purpose::New);
+            }
+            if ui
+                .add(Button::new("Open\u{2026}").shortcut_text("Ctrl+O"))
+                .clicked()
+            {
+                dialogs::ask_path(editor, Purpose::Open);
+            }
+            ui.separator();
+            if ui
+                .add(Button::new("Save").shortcut_text("Ctrl+S"))
+                .clicked()
+            {
+                let directory = editor.session.directory().to_path_buf();
+                dialogs::save(editor, directory, false, None);
+            }
+            if ui
+                .add(Button::new("Save As\u{2026}").shortcut_text("Ctrl+Shift+S"))
+                .clicked()
+            {
+                dialogs::ask_path(editor, Purpose::SaveAs);
+            }
+            ui.separator();
+            if ui
+                .add(Button::new("Quit").shortcut_text("Ctrl+Q"))
+                .clicked()
+            {
+                dialogs::request(editor, After::Quit);
+            }
+        });
+        ui.menu_button("Edit", |ui| {
+            let session = &mut editor.session;
+            if ui
+                .add_enabled(
+                    session.can_undo(),
+                    Button::new("Undo").shortcut_text("Ctrl+Z"),
+                )
+                .clicked()
+            {
+                session.undo();
+            }
+            if ui
+                .add_enabled(
+                    session.can_redo(),
+                    Button::new("Redo").shortcut_text("Ctrl+Shift+Z"),
+                )
+                .clicked()
+            {
+                session.redo();
+            }
+        });
+        ui.menu_button("View", |ui| {
+            ui.checkbox(&mut editor.left_open, "Project and Brushes");
+            ui.checkbox(&mut editor.right_open, "Preview, Inspector and Diagnostics");
+        });
+    });
+}
+
+fn left_column(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
+    let max = (ui.available_height() - 190.0).max(90.0);
+    egui::Panel::top("project")
+        .frame(egui::Frame::new())
+        .resizable(true)
+        .default_size(200.0_f32.min(max))
+        .size_range(90.0..=max)
+        .show(ui, |ui| project_panel(ui, editor, collapse));
+    brushes_panel(ui, editor);
+}
+
+fn project_panel(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
+    header(ui, "Project", |ui| {
+        *collapse = ui
+            .small_button("\u{25c0}")
+            .on_hover_text("Hide Project and Brushes")
+            .clicked();
+    });
+    let directory = editor.session.directory();
+    let full = std::path::absolute(directory).unwrap_or_else(|_| directory.into());
+    let folder = full.file_name().map_or_else(
+        || full.display().to_string(),
+        |n| n.to_string_lossy().into(),
+    );
+    ui.horizontal(|ui| {
+        let _ = ui.add(Button::selectable(true, "Map List"));
+        ui.add_enabled(false, Button::selectable(false, "Outliner"))
+            .on_disabled_hover_text("The Outliner arrives in a later build");
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            if ui.small_button("+").on_hover_text("Add map").clicked() {
+                add_map(editor);
+            }
+        });
+    });
+    ui.label(RichText::new(folder).weak())
+        .on_hover_text(full.display().to_string());
+    egui::ScrollArea::vertical()
+        .auto_shrink(false)
+        .show(ui, |ui| map_list(ui, editor));
+}
+
+fn add_map(editor: &mut Editor) {
+    match editor.session.add_map("New map") {
+        Ok(id) => {
+            editor.session.open_map(id);
+            editor.selected = id;
+            editor.renaming = Some(Rename {
+                id,
+                text: "New map".into(),
+                started: false,
+            });
+        }
+        Err(err) => editor.message = Some(format!("Could not add a map: {err}")),
+    }
+}
+
+fn map_list(ui: &mut egui::Ui, editor: &mut Editor) {
+    let maps: Vec<(MapId, String)> = editor
+        .session
+        .project()
+        .maps()
+        .iter()
+        .map(|(&id, map)| (id, map.name.clone()))
+        .collect();
+    let deletable = maps.len() > 1;
+    for (id, name) in maps {
+        if editor.renaming.as_ref().is_some_and(|r| r.id == id) {
+            rename_field(ui, editor);
+            continue;
+        }
+        let open = id == editor.session.map_id();
+        let label = RichText::new(format!("{}  {name}", id.0));
+        let label = if open { label.color(OPEN_MAP) } else { label };
+        let row = ui
+            .add(
+                Button::selectable(editor.selected == id, label)
+                    .min_size(vec2(ui.available_width(), 0.0)),
+            )
+            .on_hover_text(if open {
+                "Open in the Map View"
+            } else {
+                "Double-click or press Enter to open"
+            });
+        if row.clicked() {
+            editor.selected = id;
+        }
+        if row.double_clicked() || (row.has_focus() && ui.input(|i| i.key_pressed(Key::Enter))) {
+            editor.selected = id;
+            editor.session.open_map(id);
+        }
+        row.context_menu(|ui| {
+            if ui.add_enabled(!open, Button::new("Open")).clicked() {
+                editor.selected = id;
+                editor.session.open_map(id);
+            }
+            if ui.button("Rename").clicked() {
+                editor.renaming = Some(Rename {
+                    id,
+                    text: name.clone(),
+                    started: false,
+                });
+            }
+            if ui
+                .add_enabled(deletable, Button::new("Delete\u{2026}"))
+                .on_disabled_hover_text("A project keeps at least one map")
+                .clicked()
+            {
+                editor.dialog = Some(Dialog::Delete(id));
+            }
+            ui.separator();
+            if ui.button("Add map").clicked() {
+                add_map(editor);
+            }
+        });
+    }
+}
+
+fn rename_field(ui: &mut egui::Ui, editor: &mut Editor) {
+    let Some(rename) = &mut editor.renaming else {
+        return;
+    };
+    let mut output = TextEdit::singleline(&mut rename.text)
+        .desired_width(f32::INFINITY)
+        .show(ui);
+    let response = output.response.response.clone();
+    if !rename.started {
+        rename.started = true;
+        output
+            .state
+            .cursor
+            .set_char_range(Some(CCursorRange::select_all(&output.galley)));
+        output.state.store(ui.ctx(), response.id);
+        response.request_focus();
+        return;
+    }
+    if response.lost_focus() {
+        let rename = editor.renaming.take().expect("renaming");
+        if !ui.input(|i| i.key_pressed(Key::Escape))
+            && !editor.session.rename_map(rename.id, &rename.text)
+            && rename.text.trim().is_empty()
+        {
+            editor.message = Some("A map needs a name, so it kept its old one".into());
+        }
+    }
+}
+
+fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) {
+    header(ui, "Brushes", |_| {});
+    egui::ScrollArea::vertical()
+        .auto_shrink(false)
+        .show(ui, |ui| {
+            for (tool, name, hint) in BRUSHES {
+                if ui
+                    .add(
+                        Button::selectable(editor.session.tool == tool, name)
+                            .min_size(vec2(ui.available_width(), 0.0)),
+                    )
+                    .on_hover_text(hint)
+                    .clicked()
+                {
+                    editor.session.tool = tool;
+                }
+            }
+        });
+}
+
+fn right_column(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
+    let max = (ui.available_height() - 140.0).max(80.0);
+    egui::Panel::top("preview")
+        .frame(egui::Frame::new())
+        .resizable(true)
+        .default_size(130.0_f32.min(max))
+        .size_range(60.0..=max)
+        .show(ui, |ui| {
+            header(ui, "Preview", |ui| {
+                *collapse = ui
+                    .small_button("\u{25b6}")
+                    .on_hover_text("Hide Preview, Inspector and Diagnostics")
+                    .clicked();
+            });
+            ui.add_enabled_ui(false, |ui| {
+                ui.horizontal(|ui| {
+                    let _ = ui.button("Play");
+                    let _ = ui.button("Pause");
+                    let _ = ui.button("Stop");
+                });
+            });
+            ui.centered_and_justified(|ui| {
+                ui.label(RichText::new("The 3D preview arrives in a later build").weak());
+            });
+        });
+    let max = (ui.available_height() - 70.0).max(60.0);
+    egui::Panel::top("inspector")
+        .frame(egui::Frame::new())
+        .resizable(true)
+        .default_size(150.0_f32.min(max))
+        .size_range(60.0..=max)
+        .show(ui, |ui| inspector(ui, editor));
+    header(ui, "Diagnostics", |_| {});
+    ui.label(RichText::new("Diagnostics arrive in a later build").weak());
+}
+
+fn inspector(ui: &mut egui::Ui, editor: &Editor) {
+    header(ui, "Inspector", |_| {});
+    let Some(map) = editor.session.project().maps().get(&editor.selected) else {
+        return;
+    };
+    let dungeon = map.dungeon();
+    egui::Grid::new("map_details")
+        .num_columns(2)
+        .show(ui, |ui| {
+            ui.label("Map");
+            ui.label(editor.selected.0.to_string());
+            ui.end_row();
+            ui.label("Name");
+            ui.label(&map.name);
+            ui.end_row();
+            ui.label("Floors");
+            ui.label(dungeon.floors().len().to_string());
+            ui.end_row();
+            ui.label("Boundaries");
+            ui.label(dungeon.boundaries().len().to_string());
+            ui.end_row();
+        });
+}
+
+fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) {
+    ui.horizontal(|ui| {
+        let session = &mut editor.session;
+        ui.strong("Map View");
+        ui.separator();
+        ui.label("Elevation");
+        let mut level = session.elevation.0;
+        ui.add(egui::DragValue::new(&mut level));
+        session.elevation = Elevation(level);
+        ui.separator();
+        let mut exterior = session.map().dungeon().exterior_walls();
+        if ui
+            .checkbox(&mut exterior, "Exterior walls")
+            .on_hover_text("Generate walls along floor edges that face nothing")
+            .changed()
+        {
+            editor.message = session
+                .set_exterior_walls(exterior)
+                .err()
+                .map(|err| format!("Exterior walls rejected: {err}"));
+        }
+    });
+}
+
+fn status(ui: &mut egui::Ui, editor: &Editor) {
+    let session = &editor.session;
+    ui.horizontal(|ui| {
+        ui.label(format!(
+            "Map {}: {}",
+            session.map_id().0,
+            session.map().name
+        ));
+        ui.separator();
+        ui.label(format!("Revision {}", session.revision()));
+        ui.separator();
+        ui.label(if session.unsaved() {
+            "\u{25cf} Unsaved"
+        } else {
+            "Saved"
+        });
+        ui.separator();
+        ui.label(match session.playable() {
+            Ok(()) => "Playable from the start".into(),
+            Err(FollowError::MissingStart) => "Not playable: no start floor".into(),
+            Err(FollowError::Blocked(cause)) => format!("Not playable: start blocked by {cause:?}"),
+            Err(err) => format!("Not playable: {err:?}"),
+        });
+        if let Some(message) = &editor.message {
+            ui.separator();
+            ui.label(message);
+        }
+    });
+}

@@ -11,8 +11,11 @@ use bdrpg::project::{MapEditError, MapId, Project, ProjectMap};
 use bdrpg::spatial::Elevation;
 use bdrpg::storage::SaveError;
 use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+
+const MIGRATION_BACKUP: &str = "project.pre-v2.json";
 
 /// One open project, edited one map at a time.
 pub struct Session {
@@ -23,13 +26,21 @@ pub struct Session {
     pub elevation: Elevation,
     saved: BTreeMap<MapId, Dungeon>,
     unsaved: BTreeSet<MapId>,
+    /// A map was added, renamed or deleted since the last save.
+    maps_changed: bool,
     compiled: CompiledMap,
     playable: Result<(), FollowError>,
-    revision: u64,
+    revisions: BTreeMap<MapId, Revisions>,
     last_revision: u64,
+    stroke: Option<Stroke>,
+}
+
+/// Revision numbers follow each map's own undo history.
+#[derive(Default)]
+struct Revisions {
+    current: u64,
     undone: Vec<u64>,
     redone: Vec<u64>,
-    stroke: Option<Stroke>,
 }
 
 impl Session {
@@ -37,6 +48,31 @@ impl Session {
         let project = Project::open(directory)
             .map_err(|err| io::Error::new(err.kind(), format!("{}: {err}", directory.display())))?;
         Self::new(project, directory.into(), map)
+    }
+
+    /// Make a project with one empty map in `directory`, which must not hold a project yet.
+    /// The folder is created if its parent exists.
+    pub fn create(directory: &Path) -> io::Result<Self> {
+        let named =
+            |err: io::Error| io::Error::new(err.kind(), format!("{}: {err}", directory.display()));
+        match fs::create_dir(directory) {
+            Err(err) if !(err.kind() == io::ErrorKind::AlreadyExists && directory.is_dir()) => {
+                return Err(named(err))
+            }
+            _ => {}
+        }
+        if fs::symlink_metadata(directory.join("project.json")).is_ok() {
+            return Err(named(io::Error::new(
+                io::ErrorKind::AlreadyExists,
+                "the folder already holds a project",
+            )));
+        }
+        let mut project = Project::default();
+        project.add_map("Map 1".into(), Dungeon::default())?;
+        project
+            .save(directory)
+            .map_err(|err| named(io::Error::other(err)))?;
+        Self::new(project, directory.into(), None)
     }
 
     /// Start on `map`, or on the first map. The elevation starts at the map's start floor.
@@ -54,10 +90,7 @@ impl Session {
             })?,
         };
         let dungeon = project.maps()[&map].dungeon();
-        let elevation = dungeon
-            .start()
-            .or_else(|| dungeon.floors().keys().next().copied())
-            .map_or(Elevation(0), |id| dungeon.floors()[&id].level);
+        let elevation = start_elevation(dungeon);
         let compiled = dungeon.compile();
         let saved = project
             .maps()
@@ -72,12 +105,11 @@ impl Session {
             elevation,
             saved,
             unsaved: BTreeSet::new(),
+            maps_changed: false,
             playable: Ok(()),
             compiled,
-            revision: 0,
+            revisions: BTreeMap::new(),
             last_revision: 0,
-            undone: Vec::new(),
-            redone: Vec::new(),
             stroke: None,
         };
         session.playable = playability(&session.compiled);
@@ -86,6 +118,10 @@ impl Session {
 
     pub fn project(&self) -> &Project {
         &self.project
+    }
+
+    pub fn directory(&self) -> &Path {
+        &self.directory
     }
 
     pub fn map_id(&self) -> MapId {
@@ -108,12 +144,67 @@ impl Session {
     /// Identifies the displayed revision of the active map. Undo and redo return to earlier
     /// numbers; each commit takes a new one.
     pub fn revision(&self) -> u64 {
-        self.revision
+        self.revisions.get(&self.map).map_or(0, |r| r.current)
     }
 
-    /// Whether saving would change any map in the project file.
+    /// Whether saving would change the project file, so closing the project should ask first.
     pub fn unsaved(&self) -> bool {
-        !self.unsaved.is_empty()
+        self.maps_changed || !self.unsaved.is_empty()
+    }
+
+    /// Edit another map. The elevation moves to that map's start floor.
+    pub fn open_map(&mut self, id: MapId) -> bool {
+        let Some(map) = self.project.maps().get(&id) else {
+            return false;
+        };
+        self.stroke = None;
+        self.elevation = start_elevation(map.dungeon());
+        self.map = id;
+        self.refresh();
+        true
+    }
+
+    /// Add an empty map, outside undo. Its ID is never one a deleted map had.
+    pub fn add_map(&mut self, name: &str) -> io::Result<MapId> {
+        let id = self
+            .project
+            .add_map(name.trim().into(), Dungeon::default())?;
+        self.maps_changed = true;
+        Ok(id)
+    }
+
+    /// Rename a map, outside undo. Returns false for a blank or unchanged name.
+    pub fn rename_map(&mut self, id: MapId, name: &str) -> bool {
+        let name = name.trim();
+        if name.is_empty()
+            || self
+                .project
+                .maps()
+                .get(&id)
+                .is_none_or(|map| map.name == name)
+        {
+            return false;
+        }
+        self.project.rename_map(id, name.into());
+        self.maps_changed = true;
+        true
+    }
+
+    /// Delete a map, outside undo. The project keeps at least one map. Deleting the open map
+    /// opens the first remaining one.
+    pub fn delete_map(&mut self, id: MapId) -> bool {
+        if self.project.maps().len() < 2 || self.project.remove_map(id).is_none() {
+            return false;
+        }
+        self.maps_changed = true;
+        self.saved.remove(&id);
+        self.unsaved.remove(&id);
+        self.revisions.remove(&id);
+        if self.map == id {
+            let first = *self.project.maps().keys().next().expect("one map remains");
+            self.open_map(first);
+        }
+        true
     }
 
     /// Whether a press at `at` with the current tool would change the map.
@@ -167,10 +258,11 @@ impl Session {
             return Ok(false);
         }
         self.project.edit_map(self.map, edits)?;
-        self.redone.clear();
-        self.undone.push(self.revision);
         self.last_revision += 1;
-        self.revision = self.last_revision;
+        let revisions = self.revisions.entry(self.map).or_default();
+        revisions.redone.clear();
+        revisions.undone.push(revisions.current);
+        revisions.current = self.last_revision;
         self.refresh();
         Ok(true)
     }
@@ -188,8 +280,9 @@ impl Session {
         if self.stroke.take().is_some() || !self.project.undo_map(self.map) {
             return false;
         }
-        self.redone.push(self.revision);
-        self.revision = self.undone.pop().expect("undo follows a commit");
+        let revisions = self.revisions.entry(self.map).or_default();
+        revisions.redone.push(revisions.current);
+        revisions.current = revisions.undone.pop().expect("undo follows a commit");
         self.refresh();
         true
     }
@@ -198,17 +291,53 @@ impl Session {
         if self.stroke.take().is_some() || !self.project.redo_map(self.map) {
             return false;
         }
-        self.undone.push(self.revision);
-        self.revision = self.redone.pop().expect("redo follows an undo");
+        let revisions = self.revisions.entry(self.map).or_default();
+        revisions.undone.push(revisions.current);
+        revisions.current = revisions.redone.pop().expect("redo follows an undo");
         self.refresh();
         true
     }
 
-    /// Save every map. After [`SaveError::AfterReplace`] the new file is visible, so it counts
-    /// as saved.
-    pub fn save(&mut self) -> Result<(), SaveError> {
-        let result = self.project.save(&self.directory);
-        if matches!(result, Ok(()) | Err(SaveError::AfterReplace(_))) {
+    /// Save the project to its folder. Returns the backup a save keeps of a v1 manifest.
+    /// After [`SaveError::AfterReplace`] the new file is visible, so it counts as saved.
+    pub fn save(&mut self) -> Result<Option<PathBuf>, SaveError> {
+        self.save_to(&self.directory.clone(), false)
+    }
+
+    /// Save the project to `directory`, creating the folder if its parent exists, and keep
+    /// editing it there. A failed save leaves the project where it was.
+    pub fn save_as(&mut self, directory: &Path) -> Result<Option<PathBuf>, SaveError> {
+        self.save_to(directory, false)
+    }
+
+    /// Save as [`Self::save_as`] does, but first keep an unreadable manifest's bytes in the
+    /// returned `project.unreadable-N.json`.
+    pub fn save_preserving_unreadable(
+        &mut self,
+        directory: &Path,
+    ) -> Result<Option<PathBuf>, SaveError> {
+        self.save_to(directory, true)
+    }
+
+    fn save_to(&mut self, directory: &Path, preserve: bool) -> Result<Option<PathBuf>, SaveError> {
+        if let Err(err) = fs::create_dir(directory) {
+            if err.kind() != io::ErrorKind::AlreadyExists {
+                let message = format!("{}: {err}", directory.display());
+                return Err(SaveError::BeforeReplace(io::Error::new(
+                    err.kind(),
+                    message,
+                )));
+            }
+        }
+        let backup = directory.join(MIGRATION_BACKUP);
+        let had_backup = fs::symlink_metadata(&backup).is_ok();
+        let result = if preserve {
+            self.project.save_preserving_unreadable(directory)
+        } else {
+            self.project.save(directory).map(|()| None)
+        };
+        if matches!(result, Ok(_) | Err(SaveError::AfterReplace(_))) {
+            self.directory = directory.into();
             self.saved = self
                 .project
                 .maps()
@@ -216,8 +345,10 @@ impl Session {
                 .map(|(&id, map)| (id, map.dungeon().clone()))
                 .collect();
             self.unsaved.clear();
+            self.maps_changed = false;
         }
-        result
+        let made_backup = !had_backup && fs::symlink_metadata(&backup).is_ok();
+        result.map(|kept| kept.or(made_backup.then_some(backup)))
     }
 
     fn refresh(&mut self) {
@@ -230,6 +361,13 @@ impl Session {
         self.compiled = dungeon.compile();
         self.playable = playability(&self.compiled);
     }
+}
+
+fn start_elevation(dungeon: &Dungeon) -> Elevation {
+    dungeon
+        .start()
+        .or_else(|| dungeon.floors().keys().next().copied())
+        .map_or(Elevation(0), |id| dungeon.floors()[&id].level)
 }
 
 fn playability(compiled: &CompiledMap) -> Result<(), FollowError> {

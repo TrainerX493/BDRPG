@@ -1,9 +1,11 @@
 #![cfg(not(target_family = "wasm"))]
 
 use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, NodeId};
-use bdrpg::project::{MapEditError, Project};
+use bdrpg::project::{ManifestProblem, MapEditError, MapId, Project};
 use bdrpg::spatial::{Cell, Elevation, Side};
+use bdrpg::storage::SaveError;
 use editor_model::{Point, Session, Tool};
+use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
@@ -503,4 +505,176 @@ fn a_stroke_the_kernel_rejects_names_the_error_and_changes_nothing() {
         Err(MapEditError::Edit(EditError::IdExhausted))
     );
     assert!(!session.can_undo());
+}
+
+fn names(session: &Session) -> Vec<(u64, &str)> {
+    session
+        .project()
+        .maps()
+        .iter()
+        .map(|(id, map)| (id.0, map.name.as_str()))
+        .collect()
+}
+
+#[test]
+fn added_renamed_and_deleted_maps_survive_save_and_reopen_and_ids_stay_retired() {
+    let dir = TestDir::new();
+    let mut session = session(&dir, &[Cell::new(0, 0, 0)]);
+    let hall = session.add_map("Second").unwrap();
+    let cellar = session.add_map("Third").unwrap();
+    assert_eq!((hall, cellar), (MapId(2), MapId(3)));
+    assert!(session.rename_map(hall, "  Hall "));
+    assert!(session.delete_map(cellar));
+    session.save().unwrap();
+
+    let mut reopened = Session::open(&dir.0, None).unwrap();
+    assert_eq!(names(&reopened), [(1, "Test"), (2, "Hall")]);
+    assert_eq!(reopened.add_map("Fourth").unwrap(), MapId(4));
+}
+
+#[test]
+fn map_changes_stay_outside_undo_and_leave_the_project_unsaved_until_saved() {
+    let dir = TestDir::new();
+    let mut session = session(&dir, &[Cell::new(0, 0, 0)]);
+    let added = session.add_map("Second").unwrap();
+    assert!(session.unsaved());
+    assert!(!session.can_undo());
+    assert!(!session.undo());
+    assert_eq!(names(&session).len(), 2);
+    session.save().unwrap();
+    assert!(!session.unsaved());
+
+    assert!(!session.rename_map(added, "Second"), "an unchanged name");
+    assert!(!session.rename_map(added, "  "), "a blank name");
+    assert!(!session.unsaved());
+    assert!(session.rename_map(added, "Hall"));
+    assert!(session.unsaved());
+    session.save().unwrap();
+
+    assert!(session.delete_map(added));
+    assert!(session.unsaved());
+    assert!(!session.can_undo());
+    session.save().unwrap();
+    assert!(!session.unsaved());
+}
+
+#[test]
+fn the_last_map_stays_and_deleting_the_open_map_opens_another() {
+    let dir = TestDir::new();
+    let mut session = session(&dir, &[Cell::new(0, 0, 0)]);
+    let second = session.add_map("Second").unwrap();
+    assert!(session.open_map(second));
+    session.begin_stroke(at(0, 0));
+    assert!(session.delete_map(second));
+    assert_eq!(session.map_id(), MapId(1));
+    assert!(session.stroke().is_none());
+    assert!(!session.delete_map(MapId(1)));
+    assert_eq!(names(&session), [(1, "Test")]);
+}
+
+#[test]
+fn each_map_keeps_its_own_undo_history_and_revisions() {
+    let dir = TestDir::new();
+    let mut session = session(&dir, &[Cell::new(0, 0, 0)]);
+    let second = session.add_map("Second").unwrap();
+    session.begin_stroke(at(1, 0));
+    session.finish_stroke().unwrap();
+    assert_eq!(session.revision(), 1);
+
+    assert!(session.open_map(second));
+    assert_eq!(session.revision(), 0);
+    assert!(!session.can_undo());
+    session.begin_stroke(at(5, 0));
+    session.finish_stroke().unwrap();
+    assert!(session.undo());
+    assert_eq!(session.revision(), 0);
+    assert!(row(&session, 0).is_empty());
+
+    assert!(session.open_map(MapId(1)));
+    assert_eq!(session.revision(), 1);
+    assert!(session.undo());
+    assert_eq!((session.revision(), row(&session, 0)), (0, vec![0]));
+    assert!(session.redo());
+    assert_eq!((session.revision(), row(&session, 0)), (1, vec![0, 1]));
+}
+
+#[test]
+fn save_as_creates_the_folder_and_keeps_editing_there() {
+    let dir = TestDir::new();
+    let mut session = session(&dir, &[Cell::new(0, 0, 0)]);
+    let copy = dir.0.join("copy");
+    assert_eq!(session.save_as(&copy).unwrap(), None);
+    assert_eq!(session.directory(), copy);
+    session.begin_stroke(at(1, 0));
+    session.finish_stroke().unwrap();
+    session.save().unwrap();
+    assert_eq!(row(&Session::open(&copy, None).unwrap(), 0), [0, 1]);
+    assert_eq!(row(&Session::open(&dir.0, None).unwrap(), 0), [0]);
+}
+
+#[test]
+fn a_corrupt_destination_is_refused_with_its_problem_and_recovery_keeps_it_then_saves() {
+    let dir = TestDir::new();
+    let mut session = session(&dir, &[Cell::new(0, 0, 0)]);
+    session.begin_stroke(at(1, 0));
+    session.finish_stroke().unwrap();
+    let destination = TestDir::new();
+    let manifest = destination.0.join("project.json");
+    let corrupt = br#"{"format": "bendy-dungeon-project", "project_ver"#;
+    fs::write(&manifest, corrupt).unwrap();
+
+    let Err(SaveError::Unreadable(refused)) = session.save_as(&destination.0) else {
+        panic!("the corrupt manifest was not refused");
+    };
+    assert_eq!(refused.path, manifest);
+    assert!(matches!(refused.problem, ManifestProblem::Truncated));
+    assert_eq!(fs::read(&manifest).unwrap(), corrupt);
+    assert_eq!(session.directory(), dir.0);
+    assert!(
+        session.unsaved(),
+        "a refused save keeps the unsaved-changes prompt"
+    );
+
+    let kept = session.save_preserving_unreadable(&destination.0).unwrap();
+    let sidecar = destination.0.join("project.unreadable-1.json");
+    assert_eq!(kept.as_ref(), Some(&sidecar));
+    assert_eq!(fs::read(&sidecar).unwrap(), corrupt);
+    assert_eq!(session.directory(), destination.0);
+    assert!(!session.unsaved());
+    assert_eq!(
+        row(&Session::open(&destination.0, None).unwrap(), 0),
+        [0, 1]
+    );
+}
+
+#[test]
+fn saving_a_v1_project_keeps_the_original_as_pre_v2_and_says_so_once() {
+    let dir = TestDir::new();
+    let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../fixtures/cardinal-project-v1.json");
+    fs::copy(&fixture, dir.0.join("project.json")).unwrap();
+    let mut session = Session::open(&dir.0, None).unwrap();
+    let backup = dir.0.join("project.pre-v2.json");
+    assert_eq!(session.save().unwrap(), Some(backup.clone()));
+    assert_eq!(fs::read(&backup).unwrap(), fs::read(&fixture).unwrap());
+    assert_eq!(session.save().unwrap(), None);
+}
+
+#[test]
+fn a_new_project_has_one_saved_empty_map_and_refuses_a_folder_holding_a_project() {
+    let parent = TestDir::new();
+    let path = parent.0.join("new");
+    let session = Session::create(&path).unwrap();
+    assert_eq!(names(&session), [(1, "Map 1")]);
+    assert!(!session.unsaved());
+    assert!(session.map().dungeon().floors().is_empty());
+    assert_eq!(names(&Session::open(&path, None).unwrap()), [(1, "Map 1")]);
+
+    let refused = Session::create(&path)
+        .err()
+        .expect("the folder holds a project");
+    assert_eq!(refused.kind(), std::io::ErrorKind::AlreadyExists);
+    let empty = parent.0.join("empty");
+    fs::create_dir(&empty).unwrap();
+    assert!(Session::create(&empty).is_ok());
 }
