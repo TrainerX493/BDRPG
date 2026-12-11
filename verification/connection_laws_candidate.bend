@@ -61,6 +61,39 @@ def is_none(x: Maybe<&2, C.Travel>) -> Bool:
     case Some{_}:
       False{}
 
+def door_or_walk(door: Bool) -> C.Travel:
+  match door:
+    case True{}:
+      C.Through{}
+    case False{}:
+      C.Walk{}
+
+def travel_is(x: Maybe<&2, C.Travel>, +t: C.Travel) -> Bool:
+  match x:
+    case None{}:
+      False{}
+    case Some{u}:
+      travel_same(u, t)
+
+def pair_count.one(+m: C.Plan, +fa: C.Floor, +fb: C.Floor, +a: Nat, +b: Nat, +t: C.Travel) -> Nat:
+  one_if(Bool.and(Nat.is_eq(C.Floor.id(fa), a),
+    Bool.and(Nat.is_eq(C.Floor.id(fb), b), travel_is(C.step(m, fa, fb), t))))
+
+def pair_count.from(+m: C.Plan, +fa: C.Floor, fbs: List<&2, C.Floor>, +a: Nat, +b: Nat, +t: C.Travel) -> Nat:
+  match fbs:
+    case Nil{}:
+      0n
+    case Con{+fb, rest}:
+      Nat.add(pair_count.one(m, fa, fb, a, b, t), pair_count.from(m, fa, rest, a, b, t))
+
+# How many ordered pairs of m's floors, with IDs a and b, step gives travel t.
+def pair_count(+m: C.Plan, fas: List<&2, C.Floor>, +a: Nat, +b: Nat, +t: C.Travel) -> Nat:
+  match fas:
+    case Nil{}:
+      0n
+    case Con{+fa, rest}:
+      Nat.add(pair_count.from(m, fa, C.Plan.floors(m), a, b, t), pair_count(m, rest, a, b, t))
+
 # Headings. Range, zero and successor together fix turn for every heading and turn.
 
 law turn_range:
@@ -134,6 +167,15 @@ law dist_from_zero:
 
 # Directed connections.
 
+# connect's walk and door links are exactly step over ordered pairs of floors.
+law bridge:
+  for m: C.Plan
+  for a: Nat
+  for b: Nat
+  for t: C.Travel
+  for walk: {is_portal(t) == False{} : Bool}
+  {count(C.connect(m), a, b, t) == pair_count(m, C.Plan.floors(m), a, b, t) : Nat}
+
 # Neighbour links are reciprocal, with the same travel both ways.
 law reciprocal:
   for m: C.Plan
@@ -160,8 +202,7 @@ law reference_integrity:
   for hit: {Nat.is_lt(0n, count(C.connect(m), a, b, t)) == True{} : Bool}
   {Bool.and(C.has_id(C.Plan.floors(m), a), C.has_id(C.Plan.floors(m), b)) == True{} : Bool}
 
-# A wall on either face, or levels beyond the reach, leave no neighbour link;
-# otherwise neighbouring columns are linked.
+# A wall on either face, or levels beyond the reach, leave no neighbour link.
 law wall_blocks:
   for m: C.Plan
   for a: C.Floor
@@ -179,7 +220,17 @@ law reach_blocks:
   for far: {C.matches(C.Plan.reach(m), C.Floor.level(a), C.Floor.level(b)) == False{} : Bool}
   {is_none(C.step(m, a, b)) == True{} : Bool}
 
-law open_links:
+# Floors whose columns are not cardinal neighbours get no neighbour link.
+law apart_unlinked:
+  for m: C.Plan
+  for a: C.Floor
+  for b: C.Floor
+  for apart: {C.side_to(a, b) == None{} : Maybe<&2, C.Side>}
+  {is_none(C.step(m, a, b)) == True{} : Bool}
+
+# Neighbouring columns whose levels match and whose faces hold no wall link,
+# through a door exactly when either face is a door.
+law open_travel:
   for m: C.Plan
   for a: C.Floor
   for b: C.Floor
@@ -188,4 +239,5 @@ law open_links:
   for near: {C.matches(C.Plan.reach(m), C.Floor.level(a), C.Floor.level(b)) == True{} : Bool}
   for clear: {Bool.or(C.is_wall(C.face_on(m, C.Plan.boundaries(m), C.edge(a, s))),
     C.is_wall(C.face_on(m, C.Plan.boundaries(m), C.edge(b, C.opposite(s))))) == False{} : Bool}
-  {is_none(C.step(m, a, b)) == False{} : Bool}
+  {C.step(m, a, b) == Some{door_or_walk(Bool.or(C.is_door(C.face_on(m, C.Plan.boundaries(m), C.edge(a, s))),
+    C.is_door(C.face_on(m, C.Plan.boundaries(m), C.edge(b, C.opposite(s))))))} : Maybe<&2, C.Travel>}

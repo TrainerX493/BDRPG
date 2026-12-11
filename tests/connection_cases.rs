@@ -1,7 +1,7 @@
 #[path = "../fixtures/connection_cases.rs"]
 mod connection_cases;
 
-use connection_cases::{cases, kernel, reference, CATEGORIES, FIXTURE};
+use connection_cases::{cases, kernel, reference, Query, CATEGORIES, FIXTURE};
 
 #[test]
 fn the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects() {
@@ -32,4 +32,27 @@ fn the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expe
             );
         }
     }
+}
+
+#[test]
+fn kernel_continuation_matches_the_reference_on_every_short_exit_list() {
+    let lists = std::iter::once(Vec::new())
+        .chain((0..32).map(|a| vec![a]))
+        .chain((0..32).flat_map(|a| (0..32).map(move |b| vec![a, b])));
+    let mut checked = 0;
+    for exits in lists {
+        for heading in 0..32 {
+            for max in 0..=16 {
+                let query = Query::Heading {
+                    heading,
+                    turn: 0,
+                    max,
+                    exits: exits.clone(),
+                };
+                assert_eq!(kernel(&query).unwrap(), reference(&query), "{query:?}");
+                checked += 1;
+            }
+        }
+    }
+    assert_eq!(checked, 1057 * 32 * 17);
 }
