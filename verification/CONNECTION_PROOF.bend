@@ -1559,3 +1559,184 @@ def L.opposite_reverses(a, b, s, beside):
       rev.east(ib, bl, ia, al, ax, az, bx, bz, same_both(az, C.Int.succ(ax), bz, bx, side_sound(ax, az, bx, bz, C.East{}, beside)))
     case C.Floor{ia, +ax, +az, al} C.Floor{ib, +bx, +bz, bl} C.West{}:
       rev.west(ib, bl, ia, al, ax, az, bx, bz, same_both(az, C.Int.pred(ax), bz, bx, side_sound(ax, az, bx, bz, C.West{}, beside)))
+
+# Elevation
+# ---------
+
+law add_succ:
+  for a: Nat
+  for -b: Nat
+  {Nat.add(a, 1n+b) == 1n+Nat.add(a, b) : Nat}
+
+def add_succ(a, b):
+  match a:
+    case 0n:
+      {==}
+    case 1n+p:
+      %add_succ(p, b) : {1n+Nat.add(p, 1n+b) == 1n+_ : Nat}
+      {==}
+
+law add_comm:
+  for a: Nat
+  for +b: Nat
+  {Nat.add(a, b) == Nat.add(b, a) : Nat}
+
+def add_comm(a, b):
+  match a:
+    case 0n:
+      Equal.sym(Nat, Nat.add(b, 0n), b, add_zero(b))
+    case 1n+p:
+      %Equal.sym(Nat, Nat.add(b, 1n+p), 1n+Nat.add(b, p), add_succ(b, p)) : {1n+Nat.add(p, b) == _ : Nat}
+      %add_comm(p, b) : {1n+Nat.add(p, b) == 1n+_ : Nat}
+      {==}
+
+def L.dist_sym(a, b):
+  match a b:
+    case C.Pos{m} C.Pos{n}:
+      gap_sym(m, n)
+    case C.Neg{m} C.Neg{n}:
+      gap_sym(m, n)
+    case C.Pos{m} C.Neg{+n}:
+      %add_comm(m, n) : {1n+Nat.add(m, n) == 1n+_ : Nat}
+      {==}
+    case C.Neg{m} C.Pos{+n}:
+      %add_comm(m, n) : {1n+Nat.add(m, n) == 1n+_ : Nat}
+      {==}
+
+def L.dist_shift(a, b):
+  match a b:
+    case C.Pos{m} C.Pos{n}:
+      {==}
+    case C.Neg{0n} C.Neg{0n}:
+      {==}
+    case C.Neg{0n} C.Neg{1n+n}:
+      {==}
+    case C.Neg{1n+m} C.Neg{0n}:
+      {==}
+    case C.Neg{1n+m} C.Neg{1n+n}:
+      {==}
+    case C.Pos{m} C.Neg{0n}:
+      {==}
+    case C.Pos{m} C.Neg{1n+n}:
+      %Equal.sym(Nat, Nat.add(m, 1n+n), 1n+Nat.add(m, n), add_succ(m, n)) : {2n+Nat.add(m, n) == 1n+_ : Nat}
+      {==}
+    case C.Neg{0n} C.Pos{n}:
+      {==}
+    case C.Neg{1n+m} C.Pos{n}:
+      %Equal.sym(Nat, Nat.add(m, 1n+n), 1n+Nat.add(m, n), add_succ(m, n)) : {1n+_ == 2n+Nat.add(m, n) : Nat}
+      {==}
+
+def L.dist_from_zero(n):
+  sub_zero(n)
+
+# Headings
+# --------
+
+def L.turn_zero(h):
+  %add_zero(h) : {Nat.mod(Nat.add(h, 0n), 32n) == Nat.mod(_, 32n) : Nat}
+  {==}
+
+def L.choose_requested(exits, req, max, hit):
+  %Equal.sym(Bool, C.member(exits, req), True{}, hit) : {C.choose.pick(exits, req, max, _) == Some{req} : Maybe<&2, Nat>}
+  {==}
+
+# Neighbour links
+# ---------------
+
+law wall_side:
+  for +m: C.Plan
+  for +a: C.Floor
+  for +b: C.Floor
+  for +s: C.Side
+  for ok: Bool
+  for wall: {Bool.or(C.is_wall(C.face_on(m, C.Plan.boundaries(m), C.edge(a, s))),
+    C.is_wall(C.face_on(m, C.Plan.boundaries(m), C.edge(b, C.opposite(s))))) == True{} : Bool}
+  {L.is_none(C.step.side(m, a, b, Some{s}, ok)) == True{} : Bool}
+
+def wall_side(m, a, b, s, ok, wall):
+  match ok:
+    case False{}:
+      {==}
+    case True{}:
+      +fa = C.face_on(m, C.Plan.boundaries(m), C.edge(a, s))
+      +fb = C.face_on(m, C.Plan.boundaries(m), C.edge(b, C.opposite(s)))
+      %Equal.sym(Bool, Bool.or(C.is_wall(fa), C.is_wall(fb)), True{}, wall) : {L.is_none(C.travel.pick(_, Bool.or(C.is_door(fa), C.is_door(fb)))) == True{} : Bool}
+      {==}
+
+def L.wall_blocks(m, a, b, s, beside, wall):
+  +m2 = m
+  +a2 = a
+  +b2 = b
+  +s2 = s
+  %Equal.sym(Maybe<&2, C.Side>, C.side_to(a2, b2), Some{s2}, beside) : {L.is_none(C.step.side(m2, a2, b2, _,
+    C.matches(C.Plan.reach(m2), C.Floor.level(a2), C.Floor.level(b2)))) == True{} : Bool}
+  wall_side(m2, a2, b2, s2, C.matches(C.Plan.reach(m2), C.Floor.level(a2), C.Floor.level(b2)), wall)
+
+law far_side:
+  for +m: C.Plan
+  for +a: C.Floor
+  for +b: C.Floor
+  for side: Maybe<&2, C.Side>
+  {L.is_none(C.step.side(m, a, b, side, False{})) == True{} : Bool}
+
+def far_side(m, a, b, side):
+  match side:
+    case None{}:
+      {==}
+    case Some{s}:
+      {==}
+
+def L.reach_blocks(m, a, b, far):
+  +m2 = m
+  +a2 = a
+  +b2 = b
+  %Equal.sym(Bool, C.matches(C.Plan.reach(m2), C.Floor.level(a2), C.Floor.level(b2)), False{}, far) : {L.is_none(C.step.side(m2, a2, b2, C.side_to(a2, b2), _)) == True{} : Bool}
+  far_side(m2, a2, b2, C.side_to(a2, b2))
+
+law apart_side:
+  for +m: C.Plan
+  for +a: C.Floor
+  for +b: C.Floor
+  for ok: Bool
+  {L.is_none(C.step.side(m, a, b, None{}, ok)) == True{} : Bool}
+
+def apart_side(m, a, b, ok):
+  match ok:
+    case False{}:
+      {==}
+    case True{}:
+      {==}
+
+def L.apart_unlinked(m, a, b, apart):
+  +m2 = m
+  +a2 = a
+  +b2 = b
+  %Equal.sym(Maybe<&2, C.Side>, C.side_to(a2, b2), None{}, apart) : {L.is_none(C.step.side(m2, a2, b2, _,
+    C.matches(C.Plan.reach(m2), C.Floor.level(a2), C.Floor.level(b2)))) == True{} : Bool}
+  apart_side(m2, a2, b2, C.matches(C.Plan.reach(m2), C.Floor.level(a2), C.Floor.level(b2)))
+
+law open_pick:
+  for door: Bool
+  {C.travel.pick(False{}, door) == Some{L.door_or_walk(door)} : Maybe<&2, C.Travel>}
+
+def open_pick(door):
+  match door:
+    case False{}:
+      {==}
+    case True{}:
+      {==}
+
+def L.open_travel(m, a, b, s, beside, near, clear):
+  +m2 = m
+  +a2 = a
+  +b2 = b
+  +s2 = s
+  +fa = C.face_on(m2, C.Plan.boundaries(m2), C.edge(a2, s2))
+  +fb = C.face_on(m2, C.Plan.boundaries(m2), C.edge(b2, C.opposite(s2)))
+  +door = Bool.or(C.is_door(fa), C.is_door(fb))
+  %Equal.sym(Maybe<&2, C.Side>, C.side_to(a2, b2), Some{s2}, beside) : {C.step.side(m2, a2, b2, _,
+    C.matches(C.Plan.reach(m2), C.Floor.level(a2), C.Floor.level(b2))) == Some{L.door_or_walk(door)} : Maybe<&2, C.Travel>}
+  %Equal.sym(Bool, C.matches(C.Plan.reach(m2), C.Floor.level(a2), C.Floor.level(b2)), True{}, near) : {C.step.side(m2, a2, b2, Some{s2}, _)
+    == Some{L.door_or_walk(door)} : Maybe<&2, C.Travel>}
+  %Equal.sym(Bool, Bool.or(C.is_wall(fa), C.is_wall(fb)), False{}, clear) : {C.travel.pick(_, door) == Some{L.door_or_walk(door)} : Maybe<&2, C.Travel>}
+  open_pick(door)
