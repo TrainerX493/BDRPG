@@ -20,11 +20,11 @@ A demo isn't needed for a settled requirement, minor maintenance or a nonvisual 
 
 ## Design references for demos
 
-Every demo option keeps these fixed, from [UI.md](../UI.md), [Master §7](../MASTER-DEVELOPMENT-DIRECTIVE.md#7-editor-workflow) and the [glossary](../../GLOSSARY.md):
+Every demo option keeps these fixed, from [UI.md](../UI.md), [Master §7](../MASTER-DEVELOPMENT-DIRECTIVE.md#7-editor-workflow) as amended in [design decisions](../DESIGN-DECISIONS.md), and the [glossary](../../GLOSSARY.md):
 
-- A left panel switching between **Map List** and **Outliner**, a central cardinal-grid canvas with the aligned angled-architecture overlay, a map-editing toolbar and a selection inspector. Familiar workflows from Porymap, with original presentation and no copied assets.
-- Left-drag paints, right-drag samples, middle-drag pans, zoom centers on the cursor. Shortcuts are configurable and nothing essential needs a numpad. Map tabs, lightweight inactive documents, aligned read-only comparison overlays and Front/Side/Top view cycling.
-- Window sizes: the editor's default window (1280×720) and 1366×768 as the smallest desktop size, at UI scale 1.0 and 1.5. (1366×768 and the 1.5 scale are working assumptions until the owner confirms supported sizes.)
+- A workspace arranged like Legend of Grimrock 2's editor (owner, 2026-12-11), as #42 adapts it: a left column with the Project panel (switching between **Map List** and **Outliner**) over a brush or asset list, a central cardinal-grid canvas with the aligned angled-architecture overlay and a tool-options bar, and a right column with the preview (P3) over the inspector and diagnostics. Painting and shortcuts follow Porymap. Presentation is original, with no copied assets.
+- Left-drag paints, right-click opens the Quick Tool Palette (sampling was dropped), middle-drag pans, zoom centers on the cursor. Shortcuts are configurable and nothing essential needs a numpad. Map tabs, lightweight inactive documents, aligned read-only comparison overlays and Front/Side/Top view cycling.
+- Window sizes: the editor's default window (1280×720), and 1366×768 at scale 1.5 as the smallest supported desktop (owner, 2026-12-07). Check both at UI scale 1.0 and 1.5.
 - Scenarios where options differ: cardinal and angled construction, stacked floors and overlapping surfaces, an invalid placement with its diagnostic, undo, and a dense map.
 
 The demo page's own 375-wide check is so the owner can review it on a phone. The native editor targets desktop only. An HTML demo is a design prototype: it proves nothing about native rendering, 3D picking, input or frame time. Record the pick, with the demo path or link, in the spec, ticket or ADR it settles.

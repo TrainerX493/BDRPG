@@ -2,7 +2,12 @@
 
 ## Layout
 
-Provide a left panel switch between **Map List** and **Outliner**. Map List selects authored maps. Outliner lists contents of the active map. Use a central cardinal-grid drawing canvas with an aligned angled-architecture overlay, a toolbar for map editing and a selection inspector for properties and diagnostics. A preview can show the same scene in 3D. Borrow familiar workflows from Porymap while using original presentation.
+Arrange the workspace like Legend of Grimrock 2's editor ([owner, 2026-12-11](https://github.com/TrainerX493/BDRPG/issues/28#issuecomment-7613144418)), adapted as #42 plans it:
+- **Left column:** a Project panel that switches between **Map List** and **Outliner**, over a Brushes list. Map List selects authored maps, and Outliner lists the contents of the active map. In P5 the Brushes list becomes the asset browser.
+- **Centre:** a cardinal-grid Map View, with an aligned angled-architecture overlay and a tool-options bar above it.
+- **Right column:** the Inspector over Diagnostics. From P3, a docked preview with play, pause and stop sits above them.
+
+Painting and shortcuts follow Porymap, and the presentation is original.
 
 ## Editing workflow
 
@@ -14,13 +19,13 @@ Provide a left panel switch between **Map List** and **Outliner**. Map List sele
 
 Proposed map layers include footprints, boundaries, elevation coloring, connectors, entities, annotations and an optional graph overlay. Use the inspector to distinguish overlapping surfaces by elevation and ID. A text component may hold literal or localized content, an anchor, display mode and trigger. Start with interaction-triggered text. Proximity, facing, styling and timed dismissal are proposals.
 
-For native controls, use left-drag to paint, right-drag to sample, middle-drag to pan and cursor-centered zoom. Provide configurable shortcuts, map tabs, lightweight inactive documents, aligned read-only comparison overlays and Front/Side/Top cycling. See [Master §7](MASTER-DEVELOPMENT-DIRECTIVE.md#7-editor-workflow).
+For native controls, use left-drag to paint, right-click for the Quick Tool Palette, middle-drag to pan and cursor-centered zoom. There is no sampling: right-click only opens the palette ([owner decision](https://github.com/TrainerX493/BDRPG/issues/28#issuecomment-7613204546)). Provide configurable shortcuts, map tabs, lightweight inactive documents, aligned read-only comparison overlays and Front/Side/Top cycling. See [Master §7](MASTER-DEVELOPMENT-DIRECTIVE.md#7-editor-workflow).
 
 ## Native editor
 
 `bdrpg-editor PROJECT_DIR` opens the project's first map fitted to the window; `--map ID` opens another and `--elevation N` picks the starting elevation.
 
-The workspace follows Legend of Grimrock 2's editor. The left column holds the Project panel over the Brushes list. The centre holds the Map View, with its tool options (elevation and exterior walls) above it. The right column holds the Preview, Inspector and Diagnostics, which arrive in later builds. Drag a column's edge to resize it, and drag the line between two panels to share the height. The arrow in a panel's title, a double-click on a column's edge or the View menu hides a column, and the arrow on its thin strip brings it back.
+The workspace has the columns described under [Layout](#layout). The Preview and Diagnostics are placeholders until later builds, and the Inspector shows the selected map's details. Drag a column's edge to resize it, and drag the line between two panels to share the height. The arrow in a panel's title, a double-click on a column's edge or the View menu hides a column, and the arrow on its thin strip brings it back.
 
 Choose Floor or Erase in Brushes and left-drag to paint at the active elevation. You can edit elevations −12 to 12. A map with floors at other elevations still opens at them and shows them, but the status bar says they can't be edited and no paint reaches them. The drag shows a preview and becomes one undo step when you release it. Esc, switching windows or Ctrl+Z during a drag cancels it. Middle-drag pans and the wheel zooms about the cursor. Ctrl+Z undoes and Ctrl+Shift+Z or Ctrl+Y redoes, on the open map only.
 
@@ -28,7 +33,7 @@ Wall, Door, Opening and Clear paint the cell sides at the active elevation. The 
 
 ### Projects and maps
 
-The File menu creates, opens and saves projects: New project (Ctrl+N), Open (Ctrl+O), Save (Ctrl+S) and Save As (Ctrl+Shift+S). Type the project's folder; `~` means your home folder. A new project starts with one empty map, in a new folder or an empty one. Save As moves the editor to the new folder, and asks before replacing another project there. Creating, opening or quitting (Ctrl+Q, or closing the window) with unsaved changes asks whether to save them first.
+The File menu creates, opens and saves projects: New project (Ctrl+N), Open (Ctrl+O), Save (Ctrl+S) and Save As (Ctrl+Shift+S). Type the project's folder in the dialog; `~` means your home folder. A new project starts with one empty map, in any folder that doesn't already hold a `project.json`; a missing folder is created when its parent exists. Save As moves the editor to the new folder, and asks before replacing another project there. Creating, opening or quitting (Ctrl+Q, or closing the window) with unsaved changes asks whether to save them first.
 
 If the project file a save would replace can't be read, the editor names the problem and replaces nothing. Keep a copy and save copies the unreadable file to `project.unreadable-1.json` (or the next free number) and then saves. The first save of a project from an older version keeps the original as `project.pre-v2.json`, and the status bar says so.
 
