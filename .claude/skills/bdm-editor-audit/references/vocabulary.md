@@ -60,7 +60,7 @@ This is an audit vocabulary, not a replacement glossary or a new feature specifi
 ## Editor (`editor`)
 - Native window and pointer input — actual compositor and interaction evidence, not just a compiled probe.
 - Maps / Outliner / tabs / layer controls — selection, visibility, editable versus read-only state, inactive resource costs (P2).
-- Structural painting interaction — input precedence, stroke grouping, sample, erase, fill, Shift+left directional drawing, no essential numpad (P2/P4).
+- Structural painting interaction — input precedence, stroke grouping, erase, fill, Shift+left directional drawing, no essential numpad (P2/P4).
 - Viewport — top-down/3D coordination, cursor zoom, standard view cycling, picking, overlays (P2+).
 - Reference Overlay — comparison map alignment and opacity; cannot accidentally edit inactive map (P2+).
 - Feedback and discoverability — invalid placement, blocked-route reasons, keyboard focus, scaling, readable controls.
