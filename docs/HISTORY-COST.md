@@ -1,15 +1,14 @@
 # Undo history benchmark
 
-Each native map document keeps its own undo log of at most 50 whole-map snapshots. [`examples/history_cost.rs`](../examples/history_cost.rs) measures what that log costs in time and memory for one map size per process.
+Each native map document keeps an undo log of up to 50 revisions. The map stores its floors, occupancy and boundaries in [`Chunked`](../src/chunked.rs) maps, so a revision shares every bucket its transaction left alone. [`examples/history_cost.rs`](../examples/history_cost.rs) measures what the log costs in time and memory for one map per process.
 
 ```sh
 cargo build --release --locked --offline --example history_cost
 for run in $(seq 15); do
-    for size in 32 64 128; do
-        echo "load=$(cut -d' ' -f1 /proc/loadavg) $(./target/release/examples/history_cost "$size")"
+    for args in "128" "128 dense"; do
+        echo "load=$(cut -d' ' -f1 /proc/loadavg) $(./target/release/examples/history_cost $args)"
     done
 done
-./target/release/examples/history_cost 128 dense
 ```
 
 ## Workload
@@ -27,45 +26,41 @@ The fixture is a filled square with north walls on every eighth row. With `dense
 9. Erase two floors.
 10. Move the start.
 
-The first 50 transactions fill the log (`fill50_us`). The next 50 also evict the oldest snapshot (`evict50_us`, with nearest-rank p95 per transaction). The program then times 50 undos and 50 redos as groups, and checks that the 51st undo fails. The branching phase runs ten cycles: undo four, redo one, then commit a new transaction, which abandons the other three redo snapshots, and check that redo now fails (`branch10_us`). Finally the same 100 transactions run with no history (`plain100_us`): each clones the map into a candidate, applies the edits and drops the replaced map. This baseline runs after the history is dropped.
+The first 50 transactions fill the log (`fill50_us`). The next 50 also evict the oldest revision (`evict50_us`, with nearest-rank p95 per transaction). The program then times 50 undos and 50 redos as groups, and checks that the 51st undo fails. The branching phase runs ten cycles: undo four, redo one, then commit a new transaction, which abandons the other three redo revisions, and check that redo now fails (`branch10_us`). Finally the same 100 transactions run with no history (`plain100_us`): each clones the map into a candidate, applies the edits and drops the replaced map. This baseline runs after the history is dropped.
 
 Outside the timed sections, a replay oracle checks the map after each phase. It applies the transactions that should be in effect to the fixture and compares floors, boundaries, transitions, stair runs, start, surfaces and anchors.
 
 ## Method
 
-Snapshot size is measured. The example installs a counting global allocator that tracks live requested heap bytes, without allocator headers or fragmentation. `map_*_kib` is the allocation made by cloning the current map, which has the same tree shape as the original. `log_*_kib` is live heap minus the current map, minus the same quantity before the first edit: the bytes the undo log retains. These values do not vary between runs. The counting adds one relaxed atomic operation per allocation; six interleaved pairs with and without it at 128² differed by less than the run-to-run noise.
+The example installs a counting global allocator that tracks live requested heap bytes, without allocator headers or fragmentation. Revisions share storage with the current map, so a clone no longer measures anything. `map_*_kib` is the allocation of a copy rebuilt from the map's records, which shares nothing. `log_*_kib` is the live heap minus the bytes alive before the history existed, minus that rebuilt copy, less the same quantity before the first edit: what the history holds beyond its current map. These values do not vary between runs. On whole-map snapshots this method gives the same log sizes as the earlier clone-based one. The counting adds one relaxed atomic operation per allocation, which is below the run-to-run noise.
 
 `*_rss_delta_kib` is the growth of `VmRSS` from `/proc/self/status` since just before the first edit. It includes allocator retention and other process memory, and prints `unavailable` off Linux. The load column is the one-minute average from `/proc/loadavg`, so it lags short runs. Measurements cover the kernel's editing and history calls only; window input, compilation, rendering and disk access are separate.
 
 ## Results
 
-Release build on the development host, an Intel Core i7-1185G7 (8 threads, `powersave` governor), 2026-12-07. Fifteen interleaved processes per size at load 0.5–0.9. Each cell gives the median and the range.
+Release build on the development host, an Intel Core i7-1185G7 (8 threads, `powersave` governor), 2026-12-11. Before is master at `287d6d1`, with whole-map snapshots; after is H1 (#43). Fifteen runs each ran the sparse fixture, the dense fixture and `compile_cost 128`, alternating before and after within every run, at load 4.2–5.0 while other agents built. Each cell gives the median and the range.
 
-| Measure | 32² | 64² | 128² |
-|---|---|---|---|
-| Fill, 50 transactions | 1.64 ms (1.49–3.16) | 6.52 ms (5.86–14.00) | 27.5 ms (23.1–47.4) |
-| Evict, 50 transactions | 1.41 ms (1.26–2.40) | 5.45 ms (5.06–15.19) | 27.9 ms (22.8–44.7) |
-| Eviction p95 | 39 µs (32–76) | 142 µs (129–796) | 915 µs (580–1,674) |
-| 50 undos | 3.3 µs (2.9–5.0) | 4.9 µs (3.8–12.2) | 5.6 µs (5.0–10.9) |
-| 50 redos | 2.2 µs (1.6–3.3) | 2.3 µs (1.8–9.2) | 3.0 µs (2.5–6.0) |
-| 10 branch cycles | 0.59 ms (0.39–1.27) | 2.50 ms (1.91–4.57) | 9.05 ms (7.28–14.80) |
-| Same 100 transactions, no history | 2.11 ms (1.95–4.72) | 7.13 ms (6.48–13.17) | 35.3 ms (29.0–53.6) |
-| Mean per transaction, with / without history | 30 / 21 µs | 120 / 71 µs | 554 / 353 µs |
-| Map heap, before / after | 92 / 107 KiB | 371 / 386 KiB | 1,497 / 1,511 KiB |
-| Log after fill / evict / branching | 4,910 / 5,260 / 3,152 KiB | 18,874 / 19,210 / 11,521 KiB | 75,157 / 75,535 / 45,325 KiB |
-| RSS growth after fill / evict | 5,024 / 5,500 KiB | 19,112 / 19,896 KiB | 75,844 / 77,856 KiB |
+| Measure at 128² | Sparse, before | Sparse, after | Dense, before | Dense, after |
+|---|---|---|---|---|
+| Fill, 50 transactions | 36.9 ms (34.5–66.2) | 0.57 ms (0.55–0.81) | 131.9 ms (128.3–195.0) | 0.80 ms (0.77–1.03) |
+| Evict, 50 transactions | 31.3 ms (27.2–49.4) | 1.17 ms (1.10–2.31) | 102.0 ms (98.3–150.4) | 1.57 ms (1.16–1.80) |
+| Eviction p95 | 824 µs (685–1,465) | 39 µs (37–100) | 4,077 µs (3,019–5,526) | 54 µs (44–78) |
+| 50 undos | 6.7 µs (5.9–7.8) | 6.2 µs (5.8–16.2) | 8.2 µs (7.2–13.3) | 8.7 µs (6.7–9.4) |
+| 50 redos | 3.5 µs (3.0–4.5) | 3.0 µs (2.6–4.6) | 3.9 µs (3.3–6.4) | 4.8 µs (3.8–5.6) |
+| 10 branch cycles | 9.6 ms (9.2–13.7) | 0.47 ms (0.45–1.35) | 34.0 ms (29.7–48.5) | 0.62 ms (0.52–1.32) |
+| Same 100 transactions, no history | 47.2 ms (44.8–61.6) | 1.89 ms (1.81–2.96) | 234.1 ms (225.4–259.3) | 2.51 ms (1.76–2.97) |
+| Map heap, before / after edits | 1,497 / 1,511 KiB | 1,493 / 1,508 KiB | 5,272 / 5,287 KiB | 5,322 / 5,337 KiB |
+| Log after fill / evict / branching | 75,157 / 75,535 / 45,325 KiB | 1,277 / 1,380 / 851 KiB | 268,327 / 268,674 / 161,185 KiB | 1,676 / 1,779 / 1,090 KiB |
+| RSS growth after fill / evict | 74,156 / 77,600 KiB | 68 / 1,836 KiB | 263,636 / 274,824 KiB | 68 / 1,896 KiB |
 
-Heap sizes were identical in every run, and RSS varied by at most 64 KiB. A second batch of fifteen at load 4.0–4.3 the same morning gave timing medians within 30 % of these, the largest gap being eviction p95 at 128² (665 µs). Single runs reached three times the median in both batches, so compare medians.
+Sparse is the default fixture, with north walls on every eighth row; dense is `history_cost 128 dense`. Heap sizes were identical in every run, and RSS varied by at most 64 KiB. `compile_cost 128`, the median of each process's 11 compiles, gave 58.4 ms (45.0–64.7) before and 57.7 ms (56.1–62.7) after.
 
-Stored walls set the bytes per cell. A filled 128² map takes 1,497 KiB (94 B per cell) with the default fixture and 5,360 KiB (335 B per cell) with `dense`, so a full log of 50 snapshots retains 73.8 MiB or 262.4 MiB, measured after eviction. Clones keep the source's tree shape, so the same map built in a different order differs by a few percent.
+In the editor, `bdrpg-editor --bench paint|walls` first replays 50 of its strokes on a second copy of the map and prints the heap that copy gained: the log plus the map buckets the last strokes copied. On the dense 128² project that is 7.5 MiB for 57-cell floor strokes and 1.6 MiB for 56-side wall strokes.
 
-## Recommendation
+## Reading the results
 
-On 2026-12-07 the owner kept whole snapshots under a 256 MiB history budget, which may change as the product develops. History costs memory, not edit time.
+- **Memory.** A full log of this workload retains 1.3 MiB for the sparse map and 1.7 MiB for the dense one, down from 73.8 MiB and 262.4 MiB. Logs share nothing across maps, so a project of four sparse 128² maps holds 5.4 MiB, down from 295 MiB. A revision holds the buckets its transaction touched plus its own bucket index. The map itself is within 1 % of its old size.
+- **Time.** A transaction no longer copies the whole map or compares it with its predecessor, so it takes about 11–16 µs instead of 0.7–2.6 ms. Undo and redo still swap maps in about 0.1 µs. Compiling dominates every edit, and its cost did not change.
+- **Worst case.** A transaction that touches every column, such as a wall stroke across the whole 128-wide dense map, copies one bucket per column, half of the map's boundaries. Fifty of them keep 84.5 MiB, against 262 MiB with whole snapshots; fifty full-width rows of upper floors keep 16.6 MiB. Four dense maps edited that way would pass the budget. Narrower bands of 32 rows cut that worst case to 41.7 MiB per map, at 2.5 MiB for the dense workload above, and bands of 16 rows to 23.6 MiB, at 3.7 MiB.
 
-- **Time.** At 128², a transaction takes about 0.55 ms with history and 0.35 ms without. Every transaction pays the 0.35 ms baseline, history or not. The likely main cause of history's extra 0.2 ms, not yet tested, is the whole-map comparison `candidate != *current` in `UndoLog::commit`, which the baseline skips. Each P2 edit then recompiles, and compiling a filled 128² map takes 36–44 ms of the 50-ms budget. Undo and redo swap maps in about 0.1 µs.
-- **Memory.** A full log holds 50 copies of the map: 4.6 KiB per filled cell with the default fixture and 16.4 KiB with `dense`. Every open map document keeps its own log.
-
-Switch when projected history exceeds the budget: each map open for editing contributes its measured heap size times 50, and the sum passes 256 MiB. That allows about 3.5 filled 128² maps with the default fixture, and slightly less than one with `dense`. Time is not the trigger. Scaling linearly, a whole transaction with history reaches 5 ms, 10 % of the 50-ms budget, only near 400² with the default fixture and near 210² with `dense`, where compiling is already far over it.
-
-The alternative is structural sharing: store the map's collections in persistent ordered maps, such as `OrdMap` from `imbl` (the maintained fork of `im`), so consecutive snapshots share unchanged nodes. Undo stays a swap, transactions stay all-or-nothing, and the candidate clone becomes cheap as well. Command-inverse diffs would also shrink memory, but every edit would need an exact inverse, including the cascades of erasing a floor.
+The owner set a 256 MiB budget for history on 2026-12-07 and on 2026-12-11 chose shared storage over fewer undo steps.
