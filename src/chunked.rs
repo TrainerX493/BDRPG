@@ -23,10 +23,10 @@ impl Bucketed for BoundaryId {
     }
 }
 
-/// Orders by x, then by 64-row band of z. For any cell or edge corner the band lies
-/// within ±2^25, so one step of x outweighs it.
+/// Orders by x, then by 16-row band of z. For any cell or edge corner the band lies
+/// within ±2^27, so one step of x outweighs it.
 fn band(x: i64, z: i64) -> i64 {
-    (x << 29) + (z >> 6)
+    (x << 29) + (z >> 4)
 }
 
 impl Bucketed for Cell {
@@ -45,7 +45,7 @@ impl Bucketed for Edge {
 /// A `BTreeMap` split into shared buckets: a clone copies only the bucket index, and a
 /// write copies the whole bucket it touches, so one revision costs at most one copy of the
 /// map. IDs group 128 consecutive values. Cells and edges order by x first, so they group
-/// 64 rows of one column: a filled 128² map has 64–128 cells and up to 128 edges per bucket.
+/// 16 rows of one column: a filled 128² map has 16 cells and up to 32 edges per bucket.
 #[derive(Clone)]
 pub struct Chunked<K, V> {
     // No bucket is empty, so equal maps have equal bucket keys.

@@ -68,25 +68,29 @@ fn log_bytes(history: &History, outside: usize) -> i64 {
     total - heap_bytes(history.map()) as i64 - outside as i64
 }
 
-/// The log after 50 transactions that switch the middle half of one walled row inside the
-/// map between doors and walls, so every edit lands in a bucket the map already fills.
-fn inside_log_bytes(size: usize, dense: bool) -> i64 {
+/// The log after 50 transactions that switch the walls among `sides` between doors and
+/// walls. They lie inside the map, so every edit lands in a bucket the map already fills.
+fn stroke_log_bytes(size: usize, dense: bool, sides: &[(usize, usize, Side)]) -> i64 {
     let outside = live();
     let mut history = History::new(initial_map(size, dense));
+    let walls: Vec<_> = sides
+        .iter()
+        .filter_map(|&(x, z, side)| {
+            let edge = Cell::new(x as i32, z as i32, 0).edge(side);
+            let id = history.map().boundaries().get(&edge)?.id;
+            Some((grid_node(size, x, z), side, id))
+        })
+        .collect();
     let base = log_bytes(&history, outside);
-    let row = size / 4 / 8 * 8;
     for step in 0..50 {
         let kind = if step % 2 == 0 {
             BoundaryKind::Door
         } else {
             BoundaryKind::Wall
         };
-        let edits: Vec<Edit> = (size / 4..size * 3 / 4)
-            .map(|x| {
-                let edge = Cell::new(x as i32, row as i32, 0).edge(Side::North);
-                let id = history.map().boundaries()[&edge].id;
-                Edit::SetBoundary(grid_node(size, x, row), Side::North, Boundary { id, kind })
-            })
+        let edits: Vec<Edit> = walls
+            .iter()
+            .map(|&(node, side, id)| Edit::SetBoundary(node, side, Boundary { id, kind }))
             .collect();
         history.commit(&edits).expect("valid in-map stroke");
     }
@@ -373,12 +377,22 @@ fn main() -> Result<(), String> {
         map = map.edited(stroke).expect("valid editing stroke");
     }
     let plain = start.elapsed();
-    let inside_log = inside_log_bytes(size, dense);
+    // North walls of row 32 at 128², which every fixture has, and the band line at row 64.
+    let (row, middle) = (size / 4 / 8 * 8, size / 4..size * 3 / 4);
+    let north = |x, z| (x, z, Side::North);
+    let in_row: Vec<_> = middle.clone().map(|x| north(x, row)).collect();
+    let in_column: Vec<_> = middle.map(|z| north(size / 2, z)).collect();
+    let full_row: Vec<_> = (0..size).map(|x| north(x, row)).collect();
+    let band_line: Vec<_> = (0..size)
+        .flat_map(|x| [(x, size / 2 - 1, Side::West), north(x, size / 2)])
+        .collect();
+    let stroke_logs = [&in_row, &in_column, &full_row, &band_line]
+        .map(|sides| stroke_log_bytes(size, dense, sides) / 1024);
 
     let kib = |bytes: usize| bytes / 1024;
     let log_kib = |bytes: i64| bytes / 1024;
     println!(
-        "size={size} walls={} fill50_us={} evict50_us={} evict_p95_us={} undo50_ns={} redo50_ns={} branch10_us={} plain100_us={} map_start_kib={} map_end_kib={} log_fill_kib={} log_evict_kib={} log_branch_kib={} log_inside_kib={} fill_rss_delta_kib={} evict_rss_delta_kib={}",
+        "size={size} walls={} fill50_us={} evict50_us={} evict_p95_us={} undo50_ns={} redo50_ns={} branch10_us={} plain100_us={} map_start_kib={} map_end_kib={} log_fill_kib={} log_evict_kib={} log_branch_kib={} log_row_kib={} log_column_kib={} log_full_row_kib={} log_band_line_kib={} fill_rss_delta_kib={} evict_rss_delta_kib={}",
         if dense { "dense" } else { "every8" },
         fill.as_micros(),
         evict.as_micros(),
@@ -392,7 +406,10 @@ fn main() -> Result<(), String> {
         log_kib(fill_log),
         log_kib(evict_log),
         log_kib(branch_log),
-        log_kib(inside_log),
+        stroke_logs[0],
+        stroke_logs[1],
+        stroke_logs[2],
+        stroke_logs[3],
         rss_growth(initial_rss, fill_rss),
         rss_growth(initial_rss, evict_rss),
     );
