@@ -1,4 +1,5 @@
 //! Sparse, authored cardinal structures. Only a successful transaction replaces the map.
+use crate::chunked::Chunked;
 use crate::layout::{Layout, LayoutClaims, LayoutEdit, LayoutError};
 use crate::metrics::Dimensions;
 use crate::spatial::{Cell, Edge, Elevation, Side};
@@ -163,10 +164,10 @@ pub struct Dungeon {
     pub(crate) dimensions: Dimensions,
     pub(crate) exterior_walls: bool,
     pub(crate) stair_runs: BTreeSet<TransitionId>,
-    floors: BTreeMap<NodeId, Cell>,
-    occupants: BTreeMap<Cell, NodeId>,
-    boundaries: BTreeMap<Edge, Boundary>,
-    boundary_ids: BTreeSet<BoundaryId>,
+    floors: Chunked<NodeId, Cell>,
+    occupants: Chunked<Cell, NodeId>,
+    boundaries: Chunked<Edge, Boundary>,
+    boundary_ids: Chunked<BoundaryId, ()>,
     transitions: BTreeMap<TransitionId, Transition>,
     start: Option<NodeId>,
 }
@@ -193,11 +194,11 @@ impl Dungeon {
     pub fn next_transition_id(&self) -> Option<TransitionId> {
         next_id(self.allocations.transitions).map(TransitionId)
     }
-    pub fn floors(&self) -> &BTreeMap<NodeId, Cell> {
+    pub fn floors(&self) -> &Chunked<NodeId, Cell> {
         &self.floors
     }
 
-    pub fn boundaries(&self) -> &BTreeMap<Edge, Boundary> {
+    pub fn boundaries(&self) -> &Chunked<Edge, Boundary> {
         &self.boundaries
     }
 
@@ -307,7 +308,7 @@ impl Dungeon {
                         return Err(EditError::EdgeOccupied(edge));
                     }
                 } else {
-                    if !self.boundary_ids.insert(boundary.id) {
+                    if self.boundary_ids.insert(boundary.id, ()).is_some() {
                         return Err(EditError::DuplicateBoundary(boundary.id));
                     }
                     if Some(boundary.id.0) <= prior.boundaries

@@ -51,19 +51,21 @@ fn live() -> usize {
     LIVE.load(Ordering::Relaxed)
 }
 
-/// A clone has the same tree shape as its source, so its allocation is the map's heap size.
+/// Snapshots share storage with the map, so measure a copy rebuilt from its records.
 fn heap_bytes(map: &Dungeon) -> usize {
+    let records = map.records();
     let before = live();
-    let copy = map.clone();
+    let copy = Dungeon::from_records(&records).expect("valid records");
     let size = live() - before;
     drop(copy);
     size
 }
 
-/// Live heap minus the current map: the bytes the undo log adds on top of `base`.
-fn log_bytes(history: &History, base: usize) -> usize {
-    let total = live();
-    total - heap_bytes(history.map()) - base
+/// The heap the history holds beyond its current map, counted from `outside`, the live
+/// bytes before the history existed.
+fn log_bytes(history: &History, outside: usize) -> i64 {
+    let total = live() as i64;
+    total - heap_bytes(history.map()) as i64 - outside as i64
 }
 
 fn grid_node(size: usize, x: usize, z: usize) -> NodeId {
@@ -286,17 +288,19 @@ fn main() -> Result<(), String> {
         done: Vec::with_capacity(batches.len()),
         undone: Vec::with_capacity(batches.len()),
     };
-    let mut history = History::new(initial.clone());
+    let outside = live();
+    // Built separately so the history shares no storage with `initial`.
+    let mut history = History::new(initial_map(size, dense));
     let snapshot_start = heap_bytes(history.map());
-    let base = log_bytes(&history, 0);
+    let base = log_bytes(&history, outside);
     let initial_rss = rss_kib();
 
     let (fill, _) = measure_commits(&mut history, &mut oracle, &batches, 0..center);
     let fill_rss = rss_kib();
-    let fill_log = log_bytes(&history, base);
+    let fill_log = log_bytes(&history, outside) - base;
     let (evict, p95) = measure_commits(&mut history, &mut oracle, &batches, center..main);
     let evict_rss = rss_kib();
-    let evict_log = log_bytes(&history, base);
+    let evict_log = log_bytes(&history, outside) - base;
     let snapshot_end = heap_bytes(history.map());
     oracle.check(history.map(), &initial, &batches);
 
@@ -328,7 +332,7 @@ fn main() -> Result<(), String> {
         assert!(!history.redo(), "new edit should discard redo");
     }
     let branch = start.elapsed();
-    let branch_log = log_bytes(&history, base);
+    let branch_log = log_bytes(&history, outside) - base;
     for cycle in 0..CYCLES {
         (0..BRANCH_UNDOS).for_each(|_| oracle.undo());
         oracle.redo();
@@ -346,6 +350,7 @@ fn main() -> Result<(), String> {
     let plain = start.elapsed();
 
     let kib = |bytes: usize| bytes / 1024;
+    let log_kib = |bytes: i64| bytes / 1024;
     println!(
         "size={size} walls={} fill50_us={} evict50_us={} evict_p95_us={} undo50_ns={} redo50_ns={} branch10_us={} plain100_us={} map_start_kib={} map_end_kib={} log_fill_kib={} log_evict_kib={} log_branch_kib={} fill_rss_delta_kib={} evict_rss_delta_kib={}",
         if dense { "dense" } else { "every8" },
@@ -358,9 +363,9 @@ fn main() -> Result<(), String> {
         plain.as_micros(),
         kib(snapshot_start),
         kib(snapshot_end),
-        kib(fill_log),
-        kib(evict_log),
-        kib(branch_log),
+        log_kib(fill_log),
+        log_kib(evict_log),
+        log_kib(branch_log),
         rss_growth(initial_rss, fill_rss),
         rss_growth(initial_rss, evict_rss),
     );

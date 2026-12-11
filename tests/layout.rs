@@ -1,10 +1,10 @@
+use bdrpg::chunked::Chunked;
 use bdrpg::dungeon::NodeId;
 use bdrpg::layout::{
     Anchor, AnchorId, AnchorRef, Layout, LayoutEdit, LayoutError, Surface, SurfaceId, SurfaceRef,
 };
 use bdrpg::metrics::Dimensions;
 use bdrpg::spatial::{Cell, Elevation};
-use std::collections::BTreeMap;
 
 fn rectangle(min: [i64; 2], max: [i64; 2], level: i16) -> Surface {
     Surface {
@@ -17,7 +17,7 @@ fn rectangle(min: [i64; 2], max: [i64; 2], level: i16) -> Surface {
 #[test]
 fn coincident_owners_and_anchors_keep_separate_identities() {
     let id = NodeId(1);
-    let floors = BTreeMap::from([(id, Cell::new(0, 0, 0))]);
+    let floors = Chunked::from_iter([(id, Cell::new(0, 0, 0))]);
     let mut map = Layout::default();
     let low = rectangle([-1, 0], [6, 4], 0);
     let high = rectangle([-1, 0], [6, 4], 4);
@@ -83,7 +83,7 @@ fn coincident_owners_and_anchors_keep_separate_identities() {
 #[test]
 fn cardinal_extremes_center_exactly_and_anchors_ride_their_owner() {
     let id = NodeId(u64::MAX);
-    let mut floors = BTreeMap::from([(id, Cell::new(i32::MAX, i32::MIN, i16::MAX))]);
+    let mut floors = Chunked::from_iter([(id, Cell::new(i32::MAX, i32::MIN, i16::MAX))]);
     let mut map = Layout::default();
     map.apply(LayoutEdit::SetSubdivisions(65534), &floors)
         .unwrap();
@@ -110,7 +110,7 @@ fn cardinal_extremes_center_exactly_and_anchors_ride_their_owner() {
 
 #[test]
 fn resizing_preserves_authored_world_positions_or_rolls_back() {
-    let floors = BTreeMap::new();
+    let floors = Chunked::default();
     let mut map = Layout::default();
     let surface = SurfaceId(4);
     map.apply(
@@ -148,7 +148,7 @@ fn resizing_preserves_authored_world_positions_or_rolls_back() {
 
 #[test]
 fn invalid_layout_records_fail_without_issuing_ids() {
-    let floors = BTreeMap::new();
+    let floors = Chunked::default();
     let mut map = Layout::default();
     let id = SurfaceId(8);
     let box_ = rectangle([-2, -2], [2, 2], 0);

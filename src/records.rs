@@ -55,7 +55,7 @@ impl Dungeon {
     pub fn records(&self) -> MapRecords {
         let mut seen = BTreeSet::new();
         let mut boundaries = Vec::with_capacity(self.boundaries().len());
-        for (&floor, &cell) in self.floors() {
+        for (&floor, &cell) in self.floors().iter() {
             for side in Side::ALL {
                 if let Some(&boundary) = self.boundaries().get(&cell.edge(side)) {
                     if seen.insert(boundary.id) {
