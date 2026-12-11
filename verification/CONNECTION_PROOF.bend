@@ -805,3 +805,757 @@ def L.pair_count_from_unlinked(m, fa, fb, a, b, t, unlinked):
     Bool.and(Nat.is_eq(C.Floor.id(fb), b), L.travel_is(_, t)))), 0n) == 0n : Nat}
   %and_false2(Nat.is_eq(C.Floor.id(fa), a), Nat.is_eq(C.Floor.id(fb), b)) : {Nat.add(L.one_if(_), 0n) == 0n : Nat}
   {==}
+
+# Validity
+# --------
+
+law and_false:
+  for a: Bool
+  {Bool.and(a, False{}) == False{} : Bool}
+
+def and_false(a):
+  match a:
+    case False{}:
+      {==}
+    case True{}:
+      {==}
+
+law and_true2:
+  for a: Bool
+  {Bool.and(Bool.and(a, True{}), True{}) == a : Bool}
+
+def and_true2(a):
+  match a:
+    case False{}:
+      {==}
+    case True{}:
+      {==}
+
+# Both pairwise checks unfold to this shape.
+law split4:
+  for p: Bool
+  for q: Bool
+  for r: Bool
+  for s: Bool
+  {Bool.and(Bool.and(p, q), Bool.and(r, s))
+    == Bool.and(Bool.and(Bool.and(p, True{}), True{}), Bool.and(Bool.and(q, s), Bool.and(r, s))) : Bool}
+
+def split4(p, q, r, s):
+  match p q r s:
+    case False{} _ _ _:
+      {==}
+    case True{} False{} _ _:
+      {==}
+    case True{} True{} False{} False{}:
+      {==}
+    case True{} True{} False{} True{}:
+      {==}
+    case True{} True{} True{} False{}:
+      {==}
+    case True{} True{} True{} True{}:
+      {==}
+
+def L.has_id_one(i, x, z, l, n):
+  or_false(Nat.is_eq(i, n))
+
+law has_id_append:
+  for fs: List<&2, C.Floor>
+  for +gs: List<&2, C.Floor>
+  for +n: Nat
+  {C.has_id(List.append(&2, C.Floor, fs, gs), n) == Bool.or(C.has_id(fs, n), C.has_id(gs, n)) : Bool}
+
+def has_id_append(fs, gs, n):
+  match fs:
+    case Nil{}:
+      {==}
+    case Con{+f, +t}:
+      +hit = Nat.is_eq(C.Floor.id(f), n)
+      +lhs = Bool.or(hit, C.has_id(List.append(&2, C.Floor, t, gs), n))
+      %or_assoc(hit, C.has_id(t, n), C.has_id(gs, n)) : {lhs == _ : Bool}
+      %has_id_append(t, gs, n) : {lhs == Bool.or(hit, _) : Bool}
+      {==}
+
+def L.has_id_append(fs, gs, n):
+  +gs2 = gs
+  +n2 = n
+  has_id_append(fs, gs2, n2)
+
+def L.jumps_ok_nil(fs):
+  {==}
+
+def L.jumps_ok_one(fs, s, d):
+  +fs2 = fs
+  and_true(Bool.and(C.has_id(fs2, s), C.has_id(fs2, d)))
+
+law jumps_ok_append:
+  for +fs: List<&2, C.Floor>
+  for js: List<&2, C.Jump>
+  for +ks: List<&2, C.Jump>
+  {C.jumps_ok(fs, List.append(&2, C.Jump, js, ks)) == Bool.and(C.jumps_ok(fs, js), C.jumps_ok(fs, ks)) : Bool}
+
+def jumps_ok_append(fs, js, ks):
+  match js:
+    case Nil{}:
+      {==}
+    case Con{C.Jump{+s, +d}, +t}:
+      +j = Bool.and(C.has_id(fs, s), C.has_id(fs, d))
+      +lhs = Bool.and(j, C.jumps_ok(fs, List.append(&2, C.Jump, t, ks)))
+      %and_assoc(j, C.jumps_ok(fs, t), C.jumps_ok(fs, ks)) : {lhs == _ : Bool}
+      %jumps_ok_append(fs, t, ks) : {lhs == Bool.and(j, _) : Bool}
+      {==}
+
+def L.jumps_ok_append(fs, js, ks):
+  +fs2 = fs
+  +ks2 = ks
+  jumps_ok_append(fs2, js, ks2)
+
+def L.floors_ok_nil():
+  {==}
+
+def L.floors_ok_pair(i, x, z, l, j, x2, z2, l2):
+  and_true2(Bool.and(Bool.not(Nat.is_eq(i, j)),
+    Bool.not(Bool.and(C.Int.same(x, x2), Bool.and(C.Int.same(z, z2), C.Int.same(l, l2))))))
+
+def L.floors_ok_split(f, g, hs):
+  +f2 = f
+  +g2 = g
+  +hs2 = hs
+  split4(Bool.and(Bool.not(Nat.is_eq(C.Floor.id(f2), C.Floor.id(g2))), Bool.not(C.same_cell(f2, g2))),
+    C.clear_of(f2, hs2), C.clear_of(g2, hs2), C.floors_ok(hs2))
+
+def L.boundaries_ok_nil(fs):
+  {==}
+
+law one_pick:
+  for f: C.Floor
+  for hit: Bool
+  for -r: Maybe<&2, C.Floor>
+  for -s: C.Side
+  for -fs: List<&2, C.Floor>
+  for -h: Bool
+  for ih: {C.boundaries_ok.one(C.boundary_edge.at(r, s), fs, Nil{}) == h : Bool}
+  {C.boundaries_ok.one(C.boundary_edge.at(C.floor_at.pick(f, hit, r), s), fs, Nil{}) == Bool.or(hit, h) : Bool}
+
+def one_pick(f, hit, r, s, fs, h, ih):
+  match hit:
+    case True{}:
+      {==}
+    case False{}:
+      ih
+
+law found_one:
+  for fs: List<&2, C.Floor>
+  for +n: Nat
+  for +s: C.Side
+  for +gs: List<&2, C.Floor>
+  {C.boundaries_ok.one(C.boundary_edge.at(C.floor_at(fs, n), s), gs, Nil{}) == C.has_id(fs, n) : Bool}
+
+def found_one(fs, n, s, gs):
+  match fs:
+    case Nil{}:
+      {==}
+    case Con{+f, +t}:
+      one_pick(f, Nat.is_eq(C.Floor.id(f), n), C.floor_at(t, n), s, gs, C.has_id(t, n), found_one(t, n, s, gs))
+
+def L.boundaries_ok_one(fs, n, s, f):
+  +fs2 = fs
+  +n2 = n
+  +s2 = s
+  +x = C.boundaries_ok.one(C.boundary_edge.at(C.floor_at(fs2, n2), s2), fs2, Nil{})
+  Equal.trans(Bool, Bool.and(x, True{}), x, C.has_id(fs2, n2), and_true(x), found_one(fs2, n2, s2, fs2))
+
+def L.boundaries_ok_pair(fs, n, s, f, g, n2, s2, f2, g2, at, at2):
+  +s3 = s2
+  +b2 = {[C.Boundary{n2, s3, f2}] : List<&2, C.Boundary>}
+  +es = Bool.not(C.edge_same(C.edge(g, s), C.edge(g2, s3)))
+  %Equal.sym(Maybe<&2, C.Floor>, C.floor_at(fs, n), Some{g}, at) : {Bool.and(C.boundaries_ok.one(C.boundary_edge.at(_, s), fs, b2),
+    C.boundaries_ok(fs, b2)) == es : Bool}
+  %Equal.sym(Maybe<&2, C.Floor>, C.floor_at(fs, n2), Some{g2}, at2) : {Bool.and(Bool.and(C.edge_free.one(C.edge(g, s), C.boundary_edge.at(_, s2)), True{}),
+    Bool.and(C.boundaries_ok.one(C.boundary_edge.at(_, s2), fs, Nil{}), True{})) == es : Bool}
+  and_true2(es)
+
+law bsplit2:
+  for +d: C.Edge
+  for mc: Maybe<&2, C.Edge>
+  for +q: Bool
+  for +fs: List<&2, C.Floor>
+  for +rest: List<&2, C.Boundary>
+  for +s: Bool
+  {Bool.and(Bool.and(C.edge_free.one(d, mc), q), Bool.and(C.boundaries_ok.one(mc, fs, rest), s))
+    == Bool.and(Bool.and(Bool.and(C.edge_free.one(d, mc), True{}), Bool.and(C.boundaries_ok.one(mc, fs, Nil{}), True{})),
+      Bool.and(Bool.and(q, s), Bool.and(C.boundaries_ok.one(mc, fs, rest), s))) : Bool}
+
+def bsplit2(d, mc, q, fs, rest, s):
+  match mc:
+    case None{}:
+      and_false(q)
+    case Some{+dc}:
+      split4(Bool.not(C.edge_same(d, dc)), q, C.edge_free(dc, fs, rest), s)
+
+law bsplit:
+  for mb: Maybe<&2, C.Edge>
+  for +fs: List<&2, C.Floor>
+  for +c: C.Boundary
+  for +rest: List<&2, C.Boundary>
+  {Bool.and(C.boundaries_ok.one(mb, fs, c <> rest), C.boundaries_ok(fs, c <> rest))
+    == Bool.and(Bool.and(C.boundaries_ok.one(mb, fs, [c]), C.boundaries_ok(fs, [c])),
+      Bool.and(Bool.and(C.boundaries_ok.one(mb, fs, rest), C.boundaries_ok(fs, rest)), C.boundaries_ok(fs, c <> rest))) : Bool}
+
+def bsplit(mb, fs, c, rest):
+  match mb:
+    case None{}:
+      {==}
+    case Some{+d}:
+      bsplit2(d, C.boundary_edge(fs, c), C.edge_free(d, fs, rest), fs, rest, C.boundaries_ok(fs, rest))
+
+def L.boundaries_ok_split(fs, b, c, rest):
+  +fs2 = fs
+  +c2 = c
+  +rest2 = rest
+  bsplit(C.boundary_edge(fs2, b), fs2, c2, rest2)
+
+def L.valid_parts(r, fs, bs, js):
+  {==}
+
+# Columns
+# -------
+
+def clash2(e: {True{} == False{} : Bool}) -> Empty:
+  clash(Equal.sym(Bool, True{}, False{}, e))
+
+law gap_next:
+  for n: Nat
+  {Nat.is_eq(C.gap(n, 1n+n), 0n) == False{} : Bool}
+
+def gap_next(n):
+  match n:
+    case 0n:
+      {==}
+    case 1n+p:
+      gap_next(p)
+
+law gap_prev:
+  for n: Nat
+  {Nat.is_eq(C.gap(1n+n, n), 0n) == False{} : Bool}
+
+def gap_prev(n):
+  match n:
+    case 0n:
+      {==}
+    case 1n+p:
+      gap_prev(p)
+
+law gap_next2:
+  for n: Nat
+  {Nat.is_eq(C.gap(n, 2n+n), 0n) == False{} : Bool}
+
+def gap_next2(n):
+  match n:
+    case 0n:
+      {==}
+    case 1n+p:
+      gap_next2(p)
+
+law gap_prev2:
+  for n: Nat
+  {Nat.is_eq(C.gap(2n+n, n), 0n) == False{} : Bool}
+
+def gap_prev2(n):
+  match n:
+    case 0n:
+      {==}
+    case 1n+p:
+      gap_prev2(p)
+
+law same_succ:
+  for x: C.Int
+  {C.Int.same(x, C.Int.succ(x)) == False{} : Bool}
+
+def same_succ(x):
+  match x:
+    case C.Pos{n}:
+      gap_next(n)
+    case C.Neg{0n}:
+      {==}
+    case C.Neg{1n+n}:
+      gap_prev(n)
+
+law same_pred:
+  for x: C.Int
+  {C.Int.same(x, C.Int.pred(x)) == False{} : Bool}
+
+def same_pred(x):
+  match x:
+    case C.Pos{0n}:
+      {==}
+    case C.Pos{1n+n}:
+      gap_prev(n)
+    case C.Neg{n}:
+      gap_next(n)
+
+law same_succ_pred:
+  for x: C.Int
+  {C.Int.same(C.Int.succ(x), C.Int.pred(x)) == False{} : Bool}
+
+def same_succ_pred(x):
+  match x:
+    case C.Pos{0n}:
+      {==}
+    case C.Pos{1n+n}:
+      gap_prev2(n)
+    case C.Neg{0n}:
+      {==}
+    case C.Neg{1n+n}:
+      gap_next2(n)
+
+law pick_north:
+  for sz: Bool
+  for e: Bool
+  for w: Bool
+  {C.side_to.pick(True{}, sz, e, w, False{}, True{}) == Some{C.North{}} : Maybe<&2, C.Side>}
+
+def pick_north(sz, e, w):
+  match sz e w:
+    case True{} True{} True{}:
+      {==}
+    case True{} True{} False{}:
+      {==}
+    case True{} False{} True{}:
+      {==}
+    case True{} False{} False{}:
+      {==}
+    case False{} True{} True{}:
+      {==}
+    case False{} True{} False{}:
+      {==}
+    case False{} False{} True{}:
+      {==}
+    case False{} False{} False{}:
+      {==}
+
+law pick_south:
+  for sz: Bool
+  for e: Bool
+  for w: Bool
+  for n: Bool
+  {C.side_to.pick(True{}, sz, e, w, True{}, n) == Some{C.South{}} : Maybe<&2, C.Side>}
+
+def pick_south(sz, e, w, n):
+  match sz e w n:
+    case True{} True{} True{} True{}:
+      {==}
+    case True{} True{} True{} False{}:
+      {==}
+    case True{} True{} False{} True{}:
+      {==}
+    case True{} True{} False{} False{}:
+      {==}
+    case True{} False{} True{} True{}:
+      {==}
+    case True{} False{} True{} False{}:
+      {==}
+    case True{} False{} False{} True{}:
+      {==}
+    case True{} False{} False{} False{}:
+      {==}
+    case False{} True{} True{} True{}:
+      {==}
+    case False{} True{} True{} False{}:
+      {==}
+    case False{} True{} False{} True{}:
+      {==}
+    case False{} True{} False{} False{}:
+      {==}
+    case False{} False{} True{} True{}:
+      {==}
+    case False{} False{} True{} False{}:
+      {==}
+    case False{} False{} False{} True{}:
+      {==}
+    case False{} False{} False{} False{}:
+      {==}
+
+law pick_east:
+  for w: Bool
+  for s: Bool
+  for n: Bool
+  {C.side_to.pick(False{}, True{}, True{}, w, s, n) == Some{C.East{}} : Maybe<&2, C.Side>}
+
+def pick_east(w, s, n):
+  match w s n:
+    case True{} True{} True{}:
+      {==}
+    case True{} True{} False{}:
+      {==}
+    case True{} False{} True{}:
+      {==}
+    case True{} False{} False{}:
+      {==}
+    case False{} True{} True{}:
+      {==}
+    case False{} True{} False{}:
+      {==}
+    case False{} False{} True{}:
+      {==}
+    case False{} False{} False{}:
+      {==}
+
+law pick_west:
+  for s: Bool
+  for n: Bool
+  {C.side_to.pick(False{}, True{}, False{}, True{}, s, n) == Some{C.West{}} : Maybe<&2, C.Side>}
+
+def pick_west(s, n):
+  match s n:
+    case True{} True{}:
+      {==}
+    case True{} False{}:
+      {==}
+    case False{} True{}:
+      {==}
+    case False{} False{}:
+      {==}
+
+def cond(side: C.Side, sx: Bool, sz: Bool, e: Bool, w: Bool, s: Bool, n: Bool) -> Bool:
+  match side:
+    case C.North{}:
+      Bool.and(sx, n)
+    case C.East{}:
+      Bool.and(sz, e)
+    case C.South{}:
+      Bool.and(sx, s)
+    case C.West{}:
+      Bool.and(sz, w)
+
+def cond_of(m: Maybe<&2, C.Side>, sx: Bool, sz: Bool, e: Bool, w: Bool, s: Bool, n: Bool) -> Bool:
+  match m:
+    case None{}:
+      True{}
+    case Some{side}:
+      cond(side, sx, sz, e, w, s, n)
+
+# Whatever side pick names, the two tests for that side hold.
+law pick_cond:
+  for +sx: Bool
+  for +sz: Bool
+  for +e: Bool
+  for +w: Bool
+  for +s: Bool
+  for +n: Bool
+  {cond_of(C.side_to.pick(sx, sz, e, w, s, n), sx, sz, e, w, s, n) == True{} : Bool}
+
+def pick_cond(sx, sz, e, w, s, n):
+  match sx sz e w s n:
+    case True{} True{} True{} True{} True{} True{}:
+      {==}
+    case True{} True{} True{} True{} True{} False{}:
+      {==}
+    case True{} True{} True{} True{} False{} True{}:
+      {==}
+    case True{} True{} True{} True{} False{} False{}:
+      {==}
+    case True{} True{} True{} False{} True{} True{}:
+      {==}
+    case True{} True{} True{} False{} True{} False{}:
+      {==}
+    case True{} True{} True{} False{} False{} True{}:
+      {==}
+    case True{} True{} True{} False{} False{} False{}:
+      {==}
+    case True{} True{} False{} True{} True{} True{}:
+      {==}
+    case True{} True{} False{} True{} True{} False{}:
+      {==}
+    case True{} True{} False{} True{} False{} True{}:
+      {==}
+    case True{} True{} False{} True{} False{} False{}:
+      {==}
+    case True{} True{} False{} False{} True{} True{}:
+      {==}
+    case True{} True{} False{} False{} True{} False{}:
+      {==}
+    case True{} True{} False{} False{} False{} True{}:
+      {==}
+    case True{} True{} False{} False{} False{} False{}:
+      {==}
+    case True{} False{} True{} True{} True{} True{}:
+      {==}
+    case True{} False{} True{} True{} True{} False{}:
+      {==}
+    case True{} False{} True{} True{} False{} True{}:
+      {==}
+    case True{} False{} True{} True{} False{} False{}:
+      {==}
+    case True{} False{} True{} False{} True{} True{}:
+      {==}
+    case True{} False{} True{} False{} True{} False{}:
+      {==}
+    case True{} False{} True{} False{} False{} True{}:
+      {==}
+    case True{} False{} True{} False{} False{} False{}:
+      {==}
+    case True{} False{} False{} True{} True{} True{}:
+      {==}
+    case True{} False{} False{} True{} True{} False{}:
+      {==}
+    case True{} False{} False{} True{} False{} True{}:
+      {==}
+    case True{} False{} False{} True{} False{} False{}:
+      {==}
+    case True{} False{} False{} False{} True{} True{}:
+      {==}
+    case True{} False{} False{} False{} True{} False{}:
+      {==}
+    case True{} False{} False{} False{} False{} True{}:
+      {==}
+    case True{} False{} False{} False{} False{} False{}:
+      {==}
+    case False{} True{} True{} True{} True{} True{}:
+      {==}
+    case False{} True{} True{} True{} True{} False{}:
+      {==}
+    case False{} True{} True{} True{} False{} True{}:
+      {==}
+    case False{} True{} True{} True{} False{} False{}:
+      {==}
+    case False{} True{} True{} False{} True{} True{}:
+      {==}
+    case False{} True{} True{} False{} True{} False{}:
+      {==}
+    case False{} True{} True{} False{} False{} True{}:
+      {==}
+    case False{} True{} True{} False{} False{} False{}:
+      {==}
+    case False{} True{} False{} True{} True{} True{}:
+      {==}
+    case False{} True{} False{} True{} True{} False{}:
+      {==}
+    case False{} True{} False{} True{} False{} True{}:
+      {==}
+    case False{} True{} False{} True{} False{} False{}:
+      {==}
+    case False{} True{} False{} False{} True{} True{}:
+      {==}
+    case False{} True{} False{} False{} True{} False{}:
+      {==}
+    case False{} True{} False{} False{} False{} True{}:
+      {==}
+    case False{} True{} False{} False{} False{} False{}:
+      {==}
+    case False{} False{} True{} True{} True{} True{}:
+      {==}
+    case False{} False{} True{} True{} True{} False{}:
+      {==}
+    case False{} False{} True{} True{} False{} True{}:
+      {==}
+    case False{} False{} True{} True{} False{} False{}:
+      {==}
+    case False{} False{} True{} False{} True{} True{}:
+      {==}
+    case False{} False{} True{} False{} True{} False{}:
+      {==}
+    case False{} False{} True{} False{} False{} True{}:
+      {==}
+    case False{} False{} True{} False{} False{} False{}:
+      {==}
+    case False{} False{} False{} True{} True{} True{}:
+      {==}
+    case False{} False{} False{} True{} True{} False{}:
+      {==}
+    case False{} False{} False{} True{} False{} True{}:
+      {==}
+    case False{} False{} False{} True{} False{} False{}:
+      {==}
+    case False{} False{} False{} False{} True{} True{}:
+      {==}
+    case False{} False{} False{} False{} True{} False{}:
+      {==}
+    case False{} False{} False{} False{} False{} True{}:
+      {==}
+    case False{} False{} False{} False{} False{} False{}:
+      {==}
+
+def L.side_to_north(i, x, z, l, j, k):
+  +x1 = x
+  +z1 = z
+  +sz = C.Int.same(z1, C.Int.pred(z1))
+  +e = C.Int.same(C.Int.succ(x1), x1)
+  +w = C.Int.same(C.Int.pred(x1), x1)
+  +n = C.Int.same(C.Int.pred(z1), C.Int.pred(z1))
+  %Equal.sym(Bool, C.Int.same(x1, x1), True{}, L.int_same_refl(x1)) : {C.side_to.pick(_, sz, e, w, C.Int.same(C.Int.succ(z1), C.Int.pred(z1)), n) == Some{C.North{}} : Maybe<&2, C.Side>}
+  %Equal.sym(Bool, C.Int.same(C.Int.succ(z1), C.Int.pred(z1)), False{}, same_succ_pred(z1)) : {C.side_to.pick(True{}, sz, e, w, _, n) == Some{C.North{}} : Maybe<&2, C.Side>}
+  %Equal.sym(Bool, n, True{}, L.int_same_refl(C.Int.pred(z1))) : {C.side_to.pick(True{}, sz, e, w, False{}, _) == Some{C.North{}} : Maybe<&2, C.Side>}
+  pick_north(sz, e, w)
+
+def L.side_to_south(i, x, z, l, j, k):
+  +x1 = x
+  +z1 = z
+  +sz = C.Int.same(z1, C.Int.succ(z1))
+  +e = C.Int.same(C.Int.succ(x1), x1)
+  +w = C.Int.same(C.Int.pred(x1), x1)
+  +n = C.Int.same(C.Int.pred(z1), C.Int.succ(z1))
+  %Equal.sym(Bool, C.Int.same(x1, x1), True{}, L.int_same_refl(x1)) : {C.side_to.pick(_, sz, e, w, C.Int.same(C.Int.succ(z1), C.Int.succ(z1)), n) == Some{C.South{}} : Maybe<&2, C.Side>}
+  %Equal.sym(Bool, C.Int.same(C.Int.succ(z1), C.Int.succ(z1)), True{}, L.int_same_refl(C.Int.succ(z1))) : {C.side_to.pick(True{}, sz, e, w, _, n) == Some{C.South{}} : Maybe<&2, C.Side>}
+  pick_south(sz, e, w, n)
+
+def L.side_to_east(i, x, z, l, j, k):
+  +x1 = x
+  +z1 = z
+  +w = C.Int.same(C.Int.pred(x1), C.Int.succ(x1))
+  +s = C.Int.same(C.Int.succ(z1), z1)
+  +n = C.Int.same(C.Int.pred(z1), z1)
+  %Equal.sym(Bool, C.Int.same(x1, C.Int.succ(x1)), False{}, same_succ(x1)) : {C.side_to.pick(_, C.Int.same(z1, z1), C.Int.same(C.Int.succ(x1), C.Int.succ(x1)), w, s, n) == Some{C.East{}} : Maybe<&2, C.Side>}
+  %Equal.sym(Bool, C.Int.same(z1, z1), True{}, L.int_same_refl(z1)) : {C.side_to.pick(False{}, _, C.Int.same(C.Int.succ(x1), C.Int.succ(x1)), w, s, n) == Some{C.East{}} : Maybe<&2, C.Side>}
+  %Equal.sym(Bool, C.Int.same(C.Int.succ(x1), C.Int.succ(x1)), True{}, L.int_same_refl(C.Int.succ(x1))) : {C.side_to.pick(False{}, True{}, _, w, s, n) == Some{C.East{}} : Maybe<&2, C.Side>}
+  pick_east(w, s, n)
+
+def L.side_to_west(i, x, z, l, j, k):
+  +x1 = x
+  +z1 = z
+  +s = C.Int.same(C.Int.succ(z1), z1)
+  +n = C.Int.same(C.Int.pred(z1), z1)
+  %Equal.sym(Bool, C.Int.same(x1, C.Int.pred(x1)), False{}, same_pred(x1)) : {C.side_to.pick(_, C.Int.same(z1, z1), C.Int.same(C.Int.succ(x1), C.Int.pred(x1)), C.Int.same(C.Int.pred(x1), C.Int.pred(x1)), s, n) == Some{C.West{}} : Maybe<&2, C.Side>}
+  %Equal.sym(Bool, C.Int.same(z1, z1), True{}, L.int_same_refl(z1)) : {C.side_to.pick(False{}, _, C.Int.same(C.Int.succ(x1), C.Int.pred(x1)), C.Int.same(C.Int.pred(x1), C.Int.pred(x1)), s, n) == Some{C.West{}} : Maybe<&2, C.Side>}
+  %Equal.sym(Bool, C.Int.same(C.Int.succ(x1), C.Int.pred(x1)), False{}, same_succ_pred(x1)) : {C.side_to.pick(False{}, True{}, _, C.Int.same(C.Int.pred(x1), C.Int.pred(x1)), s, n) == Some{C.West{}} : Maybe<&2, C.Side>}
+  %Equal.sym(Bool, C.Int.same(C.Int.pred(x1), C.Int.pred(x1)), True{}, L.int_same_refl(C.Int.pred(x1))) : {C.side_to.pick(False{}, True{}, False{}, _, s, n) == Some{C.West{}} : Maybe<&2, C.Side>}
+  pick_west(s, n)
+
+# What side_to's answer says about the two columns.
+law side_sound:
+  for +ax: C.Int
+  for +az: C.Int
+  for +bx: C.Int
+  for +bz: C.Int
+  for -side: C.Side
+  for h: {C.side_to.pick(C.Int.same(ax, bx), C.Int.same(az, bz), C.Int.same(C.Int.succ(ax), bx),
+    C.Int.same(C.Int.pred(ax), bx), C.Int.same(C.Int.succ(az), bz), C.Int.same(C.Int.pred(az), bz)) == Some{side} : Maybe<&2, C.Side>}
+  {cond(side, C.Int.same(ax, bx), C.Int.same(az, bz), C.Int.same(C.Int.succ(ax), bx),
+    C.Int.same(C.Int.pred(ax), bx), C.Int.same(C.Int.succ(az), bz), C.Int.same(C.Int.pred(az), bz)) == True{} : Bool}
+
+def side_sound(ax, az, bx, bz, side, h):
+  +sx = C.Int.same(ax, bx)
+  +sz = C.Int.same(az, bz)
+  +e = C.Int.same(C.Int.succ(ax), bx)
+  +w = C.Int.same(C.Int.pred(ax), bx)
+  +s = C.Int.same(C.Int.succ(az), bz)
+  +n = C.Int.same(C.Int.pred(az), bz)
+  %h : {cond_of(_, sx, sz, e, w, s, n) == True{} : Bool}
+  pick_cond(sx, sz, e, w, s, n)
+
+law same_both:
+  for +p: C.Int
+  for +q: C.Int
+  for +a: C.Int
+  for +b: C.Int
+  for +h: {Bool.and(C.Int.same(p, a), C.Int.same(q, b)) == True{} : Bool}
+  {p == a : C.Int} & {q == b : C.Int}
+
+def same_both(p, q, a, b, h):
+  (L.int_same_eq(p, a, and_l(C.Int.same(p, a), C.Int.same(q, b), h)),
+    L.int_same_eq(q, b, and_r(C.Int.same(p, a), C.Int.same(q, b), h)))
+
+def meet(-A: Data, -a: A, -b: A, -c: A, ab: {a == b : A}, ac: {a == c : A}) -> {b == c : A}:
+  Equal.trans(A, b, a, c, Equal.sym(A, a, b, ab), ac)
+
+def swap_pair(-x: C.Int, -z: C.Int, -x2: C.Int, -z2: C.Int, p: {z == z2 : C.Int} & {x == x2 : C.Int}) -> {x == x2 : C.Int} & {z == z2 : C.Int}:
+  match p:
+    case (ez, ex):
+      (ex, ez)
+
+def unique.join(
+  -x: C.Int, -z: C.Int, -x2: C.Int, -z2: C.Int, -px: C.Int, -pz: C.Int,
+  hb: {px == x : C.Int} & {pz == z : C.Int},
+  hc: {px == x2 : C.Int} & {pz == z2 : C.Int}
+) -> {x == x2 : C.Int} & {z == z2 : C.Int}:
+  match hb:
+    case (bx, bz):
+      match hc:
+        case (cx, cz):
+          (meet(C.Int, px, x, x2, bx, cx), meet(C.Int, pz, z, z2, bz, cz))
+
+law unique.go:
+  for +ax: C.Int
+  for +az: C.Int
+  for side: C.Side
+  for +x: C.Int
+  for +z: C.Int
+  for +x2: C.Int
+  for +z2: C.Int
+  for +hb: {cond(side, C.Int.same(ax, x), C.Int.same(az, z), C.Int.same(C.Int.succ(ax), x),
+    C.Int.same(C.Int.pred(ax), x), C.Int.same(C.Int.succ(az), z), C.Int.same(C.Int.pred(az), z)) == True{} : Bool}
+  for +hc: {cond(side, C.Int.same(ax, x2), C.Int.same(az, z2), C.Int.same(C.Int.succ(ax), x2),
+    C.Int.same(C.Int.pred(ax), x2), C.Int.same(C.Int.succ(az), z2), C.Int.same(C.Int.pred(az), z2)) == True{} : Bool}
+  {x == x2 : C.Int} & {z == z2 : C.Int}
+
+def unique.go(ax, az, side, x, z, x2, z2, hb, hc):
+  match side:
+    case C.North{}:
+      unique.join(x, z, x2, z2, ax, C.Int.pred(az), same_both(ax, C.Int.pred(az), x, z, hb), same_both(ax, C.Int.pred(az), x2, z2, hc))
+    case C.South{}:
+      unique.join(x, z, x2, z2, ax, C.Int.succ(az), same_both(ax, C.Int.succ(az), x, z, hb), same_both(ax, C.Int.succ(az), x2, z2, hc))
+    case C.East{}:
+      swap_pair(x, z, x2, z2, unique.join(z, x, z2, x2, az, C.Int.succ(ax), same_both(az, C.Int.succ(ax), z, x, hb), same_both(az, C.Int.succ(ax), z2, x2, hc)))
+    case C.West{}:
+      swap_pair(x, z, x2, z2, unique.join(z, x, z2, x2, az, C.Int.pred(ax), same_both(az, C.Int.pred(ax), z, x, hb), same_both(az, C.Int.pred(ax), z2, x2, hc)))
+
+def L.side_to_unique(a, s, i, x, z, l, j, x2, z2, l2, b, c):
+  match a:
+    case C.Floor{ia, +ax, +az, al}:
+      +x1 = x
+      +z1 = z
+      +x3 = x2
+      +z3 = z2
+      +hb = side_sound(ax, az, x1, z1, s, b)
+      +hc = side_sound(ax, az, x3, z3, s, c)
+      unique.go(ax, az, s, x1, z1, x3, z3, hb, hc)
+
+def rev.north(ib: Nat, bl: C.Int, ia: Nat, al: C.Int, +ax: C.Int, +az: C.Int, -bx: C.Int, -bz: C.Int,
+  p: {ax == bx : C.Int} & {C.Int.pred(az) == bz : C.Int}
+) -> {C.side_to(C.Floor{ib, bx, bz, bl}, C.Floor{ia, ax, az, al}) == Some{C.South{}} : Maybe<&2, C.Side>}:
+  match p:
+    case (ex, ez):
+      %ex : {C.side_to(C.Floor{ib, _, bz, bl}, C.Floor{ia, ax, az, al}) == Some{C.South{}} : Maybe<&2, C.Side>}
+      %ez : {C.side_to(C.Floor{ib, ax, _, bl}, C.Floor{ia, ax, az, al}) == Some{C.South{}} : Maybe<&2, C.Side>}
+      %L.int_succ_pred(az) : {C.side_to(C.Floor{ib, ax, C.Int.pred(az), bl}, C.Floor{ia, ax, _, al}) == Some{C.South{}} : Maybe<&2, C.Side>}
+      L.side_to_south(ib, ax, C.Int.pred(az), bl, ia, al)
+
+def rev.south(ib: Nat, bl: C.Int, ia: Nat, al: C.Int, +ax: C.Int, +az: C.Int, -bx: C.Int, -bz: C.Int,
+  p: {ax == bx : C.Int} & {C.Int.succ(az) == bz : C.Int}
+) -> {C.side_to(C.Floor{ib, bx, bz, bl}, C.Floor{ia, ax, az, al}) == Some{C.North{}} : Maybe<&2, C.Side>}:
+  match p:
+    case (ex, ez):
+      %ex : {C.side_to(C.Floor{ib, _, bz, bl}, C.Floor{ia, ax, az, al}) == Some{C.North{}} : Maybe<&2, C.Side>}
+      %ez : {C.side_to(C.Floor{ib, ax, _, bl}, C.Floor{ia, ax, az, al}) == Some{C.North{}} : Maybe<&2, C.Side>}
+      %L.int_pred_succ(az) : {C.side_to(C.Floor{ib, ax, C.Int.succ(az), bl}, C.Floor{ia, ax, _, al}) == Some{C.North{}} : Maybe<&2, C.Side>}
+      L.side_to_north(ib, ax, C.Int.succ(az), bl, ia, al)
+
+def rev.east(ib: Nat, bl: C.Int, ia: Nat, al: C.Int, +ax: C.Int, +az: C.Int, -bx: C.Int, -bz: C.Int,
+  p: {az == bz : C.Int} & {C.Int.succ(ax) == bx : C.Int}
+) -> {C.side_to(C.Floor{ib, bx, bz, bl}, C.Floor{ia, ax, az, al}) == Some{C.West{}} : Maybe<&2, C.Side>}:
+  match p:
+    case (ez, ex):
+      %ex : {C.side_to(C.Floor{ib, _, bz, bl}, C.Floor{ia, ax, az, al}) == Some{C.West{}} : Maybe<&2, C.Side>}
+      %ez : {C.side_to(C.Floor{ib, C.Int.succ(ax), _, bl}, C.Floor{ia, ax, az, al}) == Some{C.West{}} : Maybe<&2, C.Side>}
+      %L.int_pred_succ(ax) : {C.side_to(C.Floor{ib, C.Int.succ(ax), az, bl}, C.Floor{ia, _, az, al}) == Some{C.West{}} : Maybe<&2, C.Side>}
+      L.side_to_west(ib, C.Int.succ(ax), az, bl, ia, al)
+
+def rev.west(ib: Nat, bl: C.Int, ia: Nat, al: C.Int, +ax: C.Int, +az: C.Int, -bx: C.Int, -bz: C.Int,
+  p: {az == bz : C.Int} & {C.Int.pred(ax) == bx : C.Int}
+) -> {C.side_to(C.Floor{ib, bx, bz, bl}, C.Floor{ia, ax, az, al}) == Some{C.East{}} : Maybe<&2, C.Side>}:
+  match p:
+    case (ez, ex):
+      %ex : {C.side_to(C.Floor{ib, _, bz, bl}, C.Floor{ia, ax, az, al}) == Some{C.East{}} : Maybe<&2, C.Side>}
+      %ez : {C.side_to(C.Floor{ib, C.Int.pred(ax), _, bl}, C.Floor{ia, ax, az, al}) == Some{C.East{}} : Maybe<&2, C.Side>}
+      %L.int_succ_pred(ax) : {C.side_to(C.Floor{ib, C.Int.pred(ax), az, bl}, C.Floor{ia, _, az, al}) == Some{C.East{}} : Maybe<&2, C.Side>}
+      L.side_to_east(ib, C.Int.pred(ax), az, bl, ia, al)
+
+def L.opposite_reverses(a, b, s, beside):
+  match a b s:
+    case C.Floor{ia, +ax, +az, al} C.Floor{ib, +bx, +bz, bl} C.North{}:
+      rev.north(ib, bl, ia, al, ax, az, bx, bz, same_both(ax, C.Int.pred(az), bx, bz, side_sound(ax, az, bx, bz, C.North{}, beside)))
+    case C.Floor{ia, +ax, +az, al} C.Floor{ib, +bx, +bz, bl} C.South{}:
+      rev.south(ib, bl, ia, al, ax, az, bx, bz, same_both(ax, C.Int.succ(az), bx, bz, side_sound(ax, az, bx, bz, C.South{}, beside)))
+    case C.Floor{ia, +ax, +az, al} C.Floor{ib, +bx, +bz, bl} C.East{}:
+      rev.east(ib, bl, ia, al, ax, az, bx, bz, same_both(az, C.Int.succ(ax), bz, bx, side_sound(ax, az, bx, bz, C.East{}, beside)))
+    case C.Floor{ia, +ax, +az, al} C.Floor{ib, +bx, +bz, bl} C.West{}:
+      rev.west(ib, bl, ia, al, ax, az, bx, bz, same_both(az, C.Int.pred(ax), bz, bx, side_sound(ax, az, bx, bz, C.West{}, beside)))
