@@ -2,7 +2,7 @@
 
 ## Layout
 
-Arrange the workspace like Legend of Grimrock 2's editor ([owner, 2026-12-11](https://github.com/TrainerX493/BDRPG/issues/28#issuecomment-7613144418)):
+Arrange the workspace like Legend of Grimrock 2's editor ([owner, 2026-12-11](https://github.com/TrainerX493/BDRPG/issues/28#issuecomment-7613144418)), adapted as #42 plans it:
 - **Left column:** a Project panel that switches between **Map List** and **Outliner**, over a Brushes list. Map List selects authored maps, and Outliner lists the contents of the active map. In P5 the Brushes list becomes the asset browser.
 - **Centre:** a cardinal-grid Map View, with an aligned angled-architecture overlay and a tool-options bar above it.
 - **Right column:** the Inspector over Diagnostics. From P3, a docked preview with play, pause and stop sits above them.
@@ -27,7 +27,7 @@ For native controls, use left-drag to paint, right-click for the Quick Tool Pale
 
 Wall, Door, Opening and Clear paint the cell sides at the active elevation. The side nearest the cursor highlights, faintly where a click would change nothing. A click paints that side. A drag starts at the corner nearest the press and follows the grid lines towards the cursor. A side needs a floor at the active elevation on at least one side of it. Repainting a side keeps its identity, from either side. An opening removes the generated wall on a map's outer edge, and Clear removes whatever you painted, so a generated wall returns. The Exterior walls box turns the generated walls on or off for the map, as one undo step. When the map refuses an edit, the status bar names the reason.
 
-The status bar shows the map, its revision, whether it has unsaved changes and whether a preview could start from its start floor. Undoing a paint made since the last save still shows unsaved changes, because the painted floor's ID stays used and saving would record that. The editor still uses a provisional top bar. The workspace layout above arrives with #42.
+The status bar shows the map, its revision, whether it has unsaved changes and whether a preview could start from its start floor. Undoing a paint made since the last save still shows unsaved changes, because the painted floor's ID stays used and saving would record that. The editor still uses a provisional top bar.
 
 ## Camera
 
