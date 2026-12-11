@@ -1,0 +1,91 @@
+# #51 connection fixture: Rust/Bend parity, 2026-12-11. Inputs are identified by the SHA-256 lines below.
+# host: Linux 7.3.6-15-omarchy x86_64, 11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz, 8 threads
+$ rustc --version
+rustc 1.100.1 (20ddd0171 2026-11-25)
+exit=0
+
+$ bend --help | head -1
+Bend 2.0.40: check, run, build and publish Bend programs.
+exit=0
+
+$ sha256sum ~/.cache/bdrpg/bend-home/bin/bend ~/.cache/bdrpg/bend-home/bend2/base.bend verification/LAWS.bend verification/connection-cases.txt verification/connections.bend verification/connection_parity.bend verification/connection_laws_candidate.bend fixtures/connection_cases.rs tests/connection_cases.rs examples/bend_connections.rs
+983e306459db3e3a1bc6b8452f964440301d4ec4fb2d8fe4d399b14e5edc3bd4  ~/.cache/bdrpg/bend-home/bin/bend
+ff90fb27ed19d5c7a6165170f28ad81562bf345b9a9e6134e5c2e326beff9de4  ~/.cache/bdrpg/bend-home/bend2/base.bend
+0532d89cb81c23513d0d2606ee5274cbd1898091dd421e66857e0bb7c327137a  verification/LAWS.bend
+fa186adde7d732c848e27615027d0ff69dc6e55d9a540ee2ae009c7da974b3fa  verification/connection-cases.txt
+33276c31327af2ec053fd2f3d0de4c26dc6710338af40318a437e477f32755b1  verification/connections.bend
+604479067fa42471535dcb66d6dc33592049513feff90da48cadbf850671ebc1  verification/connection_parity.bend
+41c00547383f78043a631dffd83f6138165e502ad68f1c693f4aa3a0d9057494  verification/connection_laws_candidate.bend
+0f474a2d5e9d7b39380ee6d18b1e7319a10821638d75c0b4aaadc0cc66c5f3a7  fixtures/connection_cases.rs
+eb2d04dc9b46baa75bf30624388cc9024b9f89c0292e14247f602d819ec6f970  tests/connection_cases.rs
+47bd95d23d4e19dbd5917e2908fc0e3ce1504a32bf86ef53e63cabe010047fe3  examples/bend_connections.rs
+exit=0
+
+$ cd verification && bend connections.bend --verdict
+ALL PROOFS CHECK
+exit=0
+
+$ cd verification && bend connection_laws_candidate.bend
+SOME PROOFS FAIL
+Error: 18 TODOs found.
+The code is incomplete, and not a valid proof yet.
+exit=1
+
+$ cat /proc/loadavg
+4.89 4.93 4.45 4/1211 1346576
+exit=0
+
+$ cargo run -q --locked --offline --example bend_connections -- 20
+65 cases, 3197 bytes of queries
+run 1: exit 0 in 519 ms
+run 2: exit 0 in 712 ms
+run 3: exit 0 in 816 ms
+run 4: exit 0 in 853 ms
+run 5: exit 0 in 988 ms
+run 6: exit 0 in 680 ms
+run 7: exit 0 in 593 ms
+run 8: exit 0 in 490 ms
+run 9: exit 0 in 495 ms
+run 10: exit 0 in 566 ms
+run 11: exit 0 in 498 ms
+run 12: exit 0 in 491 ms
+run 13: exit 0 in 426 ms
+run 14: exit 0 in 462 ms
+run 15: exit 0 in 534 ms
+run 16: exit 0 in 527 ms
+run 17: exit 0 in 532 ms
+run 18: exit 0 in 530 ms
+run 19: exit 0 in 590 ms
+run 20: exit 0 in 549 ms
+65 cases: 65 agree, 0 disagree, 0 missing
+exit=0
+
+$ sha256sum target/bend-connections/queries.txt target/bend-connections/answers.txt
+5b328559a4c3b9165806b4ad1586deec5f886b7031be694e568767797da1cbf5  target/bend-connections/queries.txt
+3fe0c1feff1858bb0b963b26d3ba13b312fd93a07abe8e83d32644be4087172e  target/bend-connections/answers.txt
+exit=0
+
+$ cat /proc/loadavg
+5.29 5.01 4.49 3/1253 1347098
+exit=0
+
+$ # one Bend run on the first query alone, then on all 65, 5 times each, in ms
+503 622 688 627 524 
+693 600 596 467 499 
+
+$ cargo test -q --locked --offline --test connection_cases -- --exact kernel_continuation_matches_the_reference_on_every_short_exit_list
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.61s
+
+exit=0
+
+$ cat /proc/loadavg
+5.46 5.06 4.51 4/1285 1347519
+exit=0
+
+$ cd verification && bend PROOF.bend --verdict
+ALL PROOFS CHECK
+exit=0
+

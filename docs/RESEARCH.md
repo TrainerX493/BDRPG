@@ -10,6 +10,30 @@ These notes consolidate the planning conversation. Treat game observations as le
 | Wizardry: Tale of the Forsaken Land | Use a cardinal background grid with angled architecture drawn over it. The conversation did not verify the original game's internal direction count. |
 | Pokémon generations V and VI | Use structured routes with flexible spatial presentation. Gen V inspired a later guided spiral staircase or curved bridge with explicit endpoints. |
 | Porymap | Use familiar paint and toolbar workflows, a map list and a separate object outliner. |
+| Legend of Grimrock 2 editor | The main workspace layout reference (owner, 2026-12-11): project and asset lists on the left, the map in the centre, a docked preview with play, pause and stop over an inspector on the right. Its inspector-based interaction workflow guides P6. |
+| TrenchBroom | Direct manipulation, selection, viewports and issue browsing. See the [research note](bdrpg-visual-references/TRENCHBROOM-RESEARCH.md). |
+
+## Researched editor features and their placement
+
+The owner's 2026-12-10 guidance and the [TrenchBroom note](bdrpg-visual-references/TRENCHBROOM-RESEARCH.md) raised these features. The lead evaluated them in #28. None is mandatory until its milestone's specification adopts it.
+
+| Feature | Fit | Milestone |
+|---|---|---|
+| Sweep Tool (straight, arc and S-bend previews; segmentation, rotation, taper, snap) | Fits as a constrained recipe for directional corridors that edits endpoints and segments, never meshes. Curves only as predefined rounded modules or guided routes (Master §4); spiral stairs as a specialized module. | P4 study; curved and spiral parts P9 |
+| Scaling handles, rotation pivots and angle increments, clipping, parametric shapes | Fit only as edits of structural parameters (wall extent, floor height, ramp slope, corridor endpoint) with a preview | P4 |
+| Command repetition (repeated arrangements, spirals) | Each repeat allocates fresh IDs and validates as normal | P4/P5, if useful |
+| Diagnostic quick fixes | Only where a safe rule exists; previewed, undoable, never silently deleting data | P3 onward |
+| Transparent special-purpose volumes | Force and event volumes (P6), camera volumes (P7) | P6/P7 |
+| Direct and transitive relationship views | Event and connector links, kept apart from walk links (the P2 links overlay covers navigation) | P6 |
+| Linked groups and instance relationships; named reusable brushes; prefab painting with selective cells; asset usage inspection; tileset/asset workshop; component properties; material replacement and alignment | Prefab, asset and material workflows | P5 |
+| Ghosted neighbouring-map alignment | With the read-only comparison overlays | P4 |
+| Independent ceiling editing | Needs a ceiling record first | P3 |
+| Integrated preview and preview teleport ("explore from here") | Exploration Preview | P3 |
+| Editor-only annotations; event connectors with target and action; runtime inspection | Text markers, event links, debugging | P6 |
+| Outdoor terrain and water | No Master requirement yet; research lead only | Unplaced |
+| Blockout look: muted dark developer materials, distinct wall, floor, ceiling and component colours, grid markings in metres and elevation, recognisable doors, arches, pillars, stairs and ramps, simple lighting, a separate diagnostic colour mode | The P2 plan canvas uses the muted palette now; the 3D blockout palette is chosen by visual evaluation | P3 |
+| Kenney Building and Prototype Kits (CC0) | Possible temporary test assets; no dependency | P3/P5, if needed |
+| Etrian Odyssey 3DS-era architecture; Potato Flowers in Full Bloom first/third-person switching; Cyclopean II dungeon camera movement (undocumented research lead) | Presentation and camera references | P3 look; P7 camera |
 
 ## Etrian Odyssey map survey recovered from the conversation
 
