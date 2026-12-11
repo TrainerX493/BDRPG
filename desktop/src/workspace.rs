@@ -8,7 +8,7 @@ use bdrpg::spatial::Elevation;
 use bevy_egui::egui::{
     self, text::CCursorRange, vec2, Align, Button, Color32, Key, Layout, RichText, TextEdit,
 };
-use editor_model::Tool;
+use editor_model::{Tool, EDITABLE_ELEVATIONS};
 
 const HEADER: Color32 = Color32::from_rgb(36, 39, 46);
 const OPEN_MAP: Color32 = Color32::from_rgb(214, 160, 80);
@@ -406,7 +406,11 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) {
         ui.separator();
         ui.label("Elevation");
         let mut level = session.elevation.0;
-        ui.add(egui::DragValue::new(&mut level));
+        ui.add(
+            egui::DragValue::new(&mut level)
+                .range(EDITABLE_ELEVATIONS)
+                .clamp_existing_to_range(false),
+        );
         session.elevation = Elevation(level);
         ui.separator();
         let mut exterior = session.map().dungeon().exterior_walls();
@@ -446,6 +450,15 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
             Err(FollowError::Blocked(cause)) => format!("Not playable: start blocked by {cause:?}"),
             Err(err) => format!("Not playable: {err:?}"),
         });
+        if !session.editable() {
+            ui.separator();
+            ui.label(format!(
+                "Elevation {} is outside {} to {}, so it can't be edited",
+                session.elevation.0,
+                EDITABLE_ELEVATIONS.start(),
+                EDITABLE_ELEVATIONS.end()
+            ));
+        }
         if let Some(message) = &editor.message {
             ui.separator();
             ui.label(message);

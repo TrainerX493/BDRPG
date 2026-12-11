@@ -4,7 +4,7 @@ use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditErro
 use bdrpg::project::{ManifestProblem, MapEditError, MapId, Project};
 use bdrpg::spatial::{Cell, Elevation, Side};
 use bdrpg::storage::SaveError;
-use editor_model::{Point, Session, Tool};
+use editor_model::{Point, Session, Tool, EDITABLE_ELEVATIONS};
 use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -677,4 +677,34 @@ fn a_new_project_has_one_saved_empty_map_and_refuses_a_folder_holding_a_project(
     let empty = parent.0.join("empty");
     fs::create_dir(&empty).unwrap();
     assert!(Session::create(&empty).is_ok());
+}
+
+#[test]
+fn strokes_stay_within_the_editable_elevations_and_other_levels_still_open() {
+    let dir = TestDir::new();
+    let mut session = session(&dir, &[Cell::new(0, 0, 13), Cell::new(0, 0, -13)]);
+    assert_eq!(EDITABLE_ELEVATIONS, -12..=12);
+    assert_eq!(session.elevation, Elevation(13));
+    assert_eq!(row(&session, 13), [0]);
+    for (level, tool, point) in [
+        (13, Tool::Floor, at(1, 0)),
+        (-13, Tool::Erase, at(0, 0)),
+        (13, Tool::Wall, (0.5, 0.1)),
+    ] {
+        session.elevation = Elevation(level);
+        session.tool = tool;
+        assert!(!session.editable());
+        assert!(!session.would_change(point));
+        session.begin_stroke(point);
+        assert!(session.stroke().is_none(), "level {level}, {tool:?}");
+        assert!(!session.finish_stroke().unwrap());
+    }
+    assert!(!session.can_undo());
+
+    session.elevation = Elevation(12);
+    session.tool = Tool::Floor;
+    assert!(session.editable());
+    session.begin_stroke(at(0, 0));
+    assert!(session.finish_stroke().unwrap());
+    assert_eq!(row(&session, 12), [0]);
 }

@@ -13,7 +13,12 @@ use bdrpg::storage::SaveError;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io;
+use std::ops::RangeInclusive;
 use std::path::{Path, PathBuf};
+
+/// Strokes edit only these levels for now (owner, 2026-12-11). Maps may hold floors outside
+/// them, which the editor still shows.
+pub const EDITABLE_ELEVATIONS: RangeInclusive<i16> = -12..=12;
 
 const MIGRATION_BACKUP: &str = "project.pre-v2.json";
 
@@ -207,18 +212,29 @@ impl Session {
         true
     }
 
+    /// Whether strokes may edit the active elevation.
+    pub fn editable(&self) -> bool {
+        EDITABLE_ELEVATIONS.contains(&self.elevation.0)
+    }
+
     /// Whether a press at `at` with the current tool would change the map.
     pub fn would_change(&self, at: Point) -> bool {
-        !Stroke::new(self.tool, self.elevation, self.map().dungeon(), at)
-            .edits()
-            .is_empty()
+        self.editable()
+            && !Stroke::new(self.tool, self.elevation, self.map().dungeon(), at)
+                .edits()
+                .is_empty()
     }
 
     pub fn stroke(&self) -> Option<&Stroke> {
         self.stroke.as_ref()
     }
 
+    /// Outside [`EDITABLE_ELEVATIONS`] no stroke starts.
     pub fn begin_stroke(&mut self, at: Point) {
+        if !self.editable() {
+            self.stroke = None;
+            return;
+        }
         let map = self.project.maps()[&self.map].dungeon();
         self.stroke = Some(Stroke::new(self.tool, self.elevation, map, at));
     }
