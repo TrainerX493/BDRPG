@@ -1740,3 +1740,233 @@ def L.open_travel(m, a, b, s, beside, near, clear):
     == Some{L.door_or_walk(door)} : Maybe<&2, C.Travel>}
   %Equal.sym(Bool, Bool.or(C.is_wall(fa), C.is_wall(fb)), False{}, clear) : {C.travel.pick(_, door) == Some{L.door_or_walk(door)} : Maybe<&2, C.Travel>}
   open_pick(door)
+
+# Directed connections
+# --------------------
+
+law put_count:
+  for +f: C.Floor
+  for +g: C.Floor
+  for st: Maybe<&2, C.Travel>
+  for +r: List<&2, C.Link>
+  for +a: Nat
+  for +b: Nat
+  for +t: C.Travel
+  {L.count(C.put_step(f, g, st, r), a, b, t)
+    == Nat.add(L.one_if(Bool.and(Nat.is_eq(C.Floor.id(f), a), Bool.and(Nat.is_eq(C.Floor.id(g), b), L.travel_is(st, t)))),
+      L.count(r, a, b, t)) : Nat}
+
+def put_count(f, g, st, r, a, b, t):
+  match st:
+    case None{}:
+      %and_false2(Nat.is_eq(C.Floor.id(f), a), Nat.is_eq(C.Floor.id(g), b)) : {L.count(r, a, b, t) == Nat.add(L.one_if(_), L.count(r, a, b, t)) : Nat}
+      {==}
+    case Some{u}:
+      {==}
+
+law steps_from_count:
+  for +m: C.Plan
+  for +f: C.Floor
+  for fbs: List<&2, C.Floor>
+  for +a: Nat
+  for +b: Nat
+  for +t: C.Travel
+  {L.count(C.steps_from(m, f, fbs), a, b, t) == L.pair_count.from(m, f, fbs, a, b, t) : Nat}
+
+def steps_from_count(m, f, fbs, a, b, t):
+  match fbs:
+    case Nil{}:
+      {==}
+    case Con{+g, +rest}:
+      +lhs = L.count(C.put_step(f, g, C.step(m, f, g), C.steps_from(m, f, rest)), a, b, t)
+      %steps_from_count(m, f, rest, a, b, t) : {lhs == Nat.add(L.pair_count.one(m, f, g, a, b, t), _) : Nat}
+      put_count(f, g, C.step(m, f, g), C.steps_from(m, f, rest), a, b, t)
+
+law steps_count:
+  for +m: C.Plan
+  for fas: List<&2, C.Floor>
+  for +a: Nat
+  for +b: Nat
+  for +t: C.Travel
+  {L.count(C.steps(m, fas), a, b, t) == L.pair_count(m, fas, a, b, t) : Nat}
+
+def steps_count(m, fas, a, b, t):
+  match fas:
+    case Nil{}:
+      {==}
+    case Con{+f, +rest}:
+      +sf = C.steps_from(m, f, C.Plan.floors(m))
+      +st = C.steps(m, rest)
+      +lhs = L.count(List.append(&2, C.Link, sf, st), a, b, t)
+      %steps_from_count(m, f, C.Plan.floors(m), a, b, t) : {lhs == Nat.add(_, L.pair_count(m, rest, a, b, t)) : Nat}
+      %steps_count(m, rest, a, b, t) : {lhs == Nat.add(L.count(sf, a, b, t), _) : Nat}
+      count_append(sf, st, a, b, t)
+
+law portal_other:
+  for t: C.Travel
+  for walk: {L.is_portal(t) == False{} : Bool}
+  {L.travel_same(C.Portal{}, t) == False{} : Bool}
+
+def portal_other(t, walk):
+  match t:
+    case C.Walk{}:
+      {==}
+    case C.Through{}:
+      {==}
+    case C.Portal{}:
+      Empty.absurd({True{} == False{} : Bool}, clash2(walk))
+
+law jumps_zero:
+  for js: List<&2, C.Jump>
+  for +a: Nat
+  for +b: Nat
+  for +t: C.Travel
+  for +walk: {L.is_portal(t) == False{} : Bool}
+  {L.count(C.jumps(js), a, b, t) == 0n : Nat}
+
+def jumps_zero(js, a, b, t, walk):
+  match js:
+    case Nil{}:
+      {==}
+    case Con{C.Jump{+s, +d}, +rest}:
+      +rc = L.count(C.jumps(rest), a, b, t)
+      %Equal.sym(Bool, L.travel_same(C.Portal{}, t), False{}, portal_other(t, walk)) : {Nat.add(L.one_if(Bool.and(Nat.is_eq(s, a), Bool.and(Nat.is_eq(d, b), _))), rc) == 0n : Nat}
+      %and_false2(Nat.is_eq(s, a), Nat.is_eq(d, b)) : {Nat.add(L.one_if(_), rc) == 0n : Nat}
+      jumps_zero(rest, a, b, t, walk)
+
+law bridge:
+  for m: C.Plan
+  for +a: Nat
+  for +b: Nat
+  for +t: C.Travel
+  for +walk: {L.is_portal(t) == False{} : Bool}
+  {L.count(C.connect(m), a, b, t) == L.pair_count(m, C.Plan.floors(m), a, b, t) : Nat}
+
+def bridge(m, a, b, t, walk):
+  match m:
+    case C.Plan{+r, +fs, +bs, +js}:
+      +p = {C.Plan{r, fs, bs, js} : C.Plan}
+      +st = C.steps(p, fs)
+      +jt = C.jumps(js)
+      +pc = L.pair_count(p, fs, a, b, t)
+      +lhs = L.count(List.append(&2, C.Link, st, jt), a, b, t)
+      %add_zero(pc) : {lhs == _ : Nat}
+      %steps_count(p, fs, a, b, t) : {lhs == Nat.add(_, 0n) : Nat}
+      %jumps_zero(js, a, b, t, walk) : {lhs == Nat.add(L.count(st, a, b, t), _) : Nat}
+      count_append(st, jt, a, b, t)
+
+def L.bridge(m, a, b, t, walk):
+  +a2 = a
+  +b2 = b
+  +t2 = t
+  +w = walk
+  bridge(m, a2, b2, t2, w)
+
+law pick_not_portal:
+  for w: Bool
+  for d: Bool
+  {L.travel_is(C.travel.pick(w, d), C.Portal{}) == False{} : Bool}
+
+def pick_not_portal(w, d):
+  match w d:
+    case True{} _:
+      {==}
+    case False{} True{}:
+      {==}
+    case False{} False{}:
+      {==}
+
+law side_not_portal:
+  for +m: C.Plan
+  for +a: C.Floor
+  for +b: C.Floor
+  for side: Maybe<&2, C.Side>
+  for ok: Bool
+  {L.travel_is(C.step.side(m, a, b, side, ok), C.Portal{}) == False{} : Bool}
+
+def side_not_portal(m, a, b, side, ok):
+  match side ok:
+    case None{} _:
+      {==}
+    case Some{+s} False{}:
+      {==}
+    case Some{+s} True{}:
+      +fa = C.face_on(m, C.Plan.boundaries(m), C.edge(a, s))
+      +fb = C.face_on(m, C.Plan.boundaries(m), C.edge(b, C.opposite(s)))
+      pick_not_portal(Bool.or(C.is_wall(fa), C.is_wall(fb)), Bool.or(C.is_door(fa), C.is_door(fb)))
+
+law from_zero:
+  for +m: C.Plan
+  for +f: C.Floor
+  for fbs: List<&2, C.Floor>
+  for +a: Nat
+  for +b: Nat
+  {L.pair_count.from(m, f, fbs, a, b, C.Portal{}) == 0n : Nat}
+
+def from_zero(m, f, fbs, a, b):
+  match fbs:
+    case Nil{}:
+      {==}
+    case Con{+g, +rest}:
+      +rc = L.pair_count.from(m, f, rest, a, b, C.Portal{})
+      +ia = Nat.is_eq(C.Floor.id(f), a)
+      +ib = Nat.is_eq(C.Floor.id(g), b)
+      %Equal.sym(Bool, L.travel_is(C.step(m, f, g), C.Portal{}), False{},
+        side_not_portal(m, f, g, C.side_to(f, g), C.matches(C.Plan.reach(m), C.Floor.level(f), C.Floor.level(g)))) : {Nat.add(L.one_if(Bool.and(ia, Bool.and(ib, _))), rc) == 0n : Nat}
+      %and_false2(ia, ib) : {Nat.add(L.one_if(_), rc) == 0n : Nat}
+      from_zero(m, f, rest, a, b)
+
+law pc_zero:
+  for +m: C.Plan
+  for fas: List<&2, C.Floor>
+  for +a: Nat
+  for +b: Nat
+  {L.pair_count(m, fas, a, b, C.Portal{}) == 0n : Nat}
+
+def pc_zero(m, fas, a, b):
+  match fas:
+    case Nil{}:
+      {==}
+    case Con{+f, +rest}:
+      %Equal.sym(Nat, L.pair_count.from(m, f, C.Plan.floors(m), a, b, C.Portal{}), 0n, from_zero(m, f, C.Plan.floors(m), a, b)) : {Nat.add(_, L.pair_count(m, rest, a, b, C.Portal{})) == 0n : Nat}
+      pc_zero(m, rest, a, b)
+
+law jumps_count:
+  for js: List<&2, C.Jump>
+  for +a: Nat
+  for +b: Nat
+  {L.count(C.jumps(js), a, b, C.Portal{}) == L.jump_count(js, a, b) : Nat}
+
+def jumps_count(js, a, b):
+  match js:
+    case Nil{}:
+      {==}
+    case Con{C.Jump{+s, +d}, +rest}:
+      +x = L.one_if(Bool.and(Nat.is_eq(s, a), Bool.and(Nat.is_eq(d, b), True{})))
+      +lhs = Nat.add(x, L.count(C.jumps(rest), a, b, C.Portal{}))
+      %and_true(Nat.is_eq(d, b)) : {lhs == Nat.add(L.one_if(Bool.and(Nat.is_eq(s, a), _)), L.jump_count(rest, a, b)) : Nat}
+      %jumps_count(rest, a, b) : {lhs == Nat.add(x, _) : Nat}
+      {==}
+
+law one_way:
+  for m: C.Plan
+  for +a: Nat
+  for +b: Nat
+  {L.count(C.connect(m), a, b, C.Portal{}) == L.jump_count(L.Plan.jumps(m), a, b) : Nat}
+
+def one_way(m, a, b):
+  match m:
+    case C.Plan{+r, +fs, +bs, +js}:
+      +p = {C.Plan{r, fs, bs, js} : C.Plan}
+      +st = C.steps(p, fs)
+      +jt = C.jumps(js)
+      +lhs = L.count(List.append(&2, C.Link, st, jt), a, b, C.Portal{})
+      %jumps_count(js, a, b) : {lhs == _ : Nat}
+      %Equal.trans(Nat, L.count(st, a, b, C.Portal{}), L.pair_count(p, fs, a, b, C.Portal{}), 0n,
+        steps_count(p, fs, a, b, C.Portal{}), pc_zero(p, fs, a, b)) : {lhs == Nat.add(_, L.count(jt, a, b, C.Portal{})) : Nat}
+      count_append(st, jt, a, b, C.Portal{})
+
+def L.one_way(m, a, b):
+  +a2 = a
+  +b2 = b
+  one_way(m, a2, b2)
