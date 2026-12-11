@@ -15,9 +15,12 @@ sha256sum "$0" verification/LAWS.bend verification/connection-cases.txt verifica
   verification/connection_parity.bend fixtures/connection_cases.rs tests/connection_cases.rs \
   examples/bend_connections.rs src/dungeon.rs src/movement.rs src/navigation.rs
 
+# clean: names the scratch directory, the repository and the home directory instead of spelling them out.
+clean() { sed "s#$out#\$OUT#g; s#$root#\$REPO#g; s#$HOME#~#g"; }
+
 # expect NAME RESULT EXPECT: RESULT ends in exit=N and must be a failure containing EXPECT.
 expect() {
-  echo "$2" | awk '/^(DISAGREE|MISSING)/ { if (++n[$1] > 2) next } 1' | sed 's/^/   /'
+  echo "$2" | clean | awk '/^(DISAGREE|MISSING)/ { if (++n[$1] > 2) next } 1' | sed 's/^/   /'
   case $2 in
     *exit=0) echo "   CONTROL BROKEN: $1 passed"; bad=1 ;;
     *"$3"*) ;;
@@ -31,7 +34,7 @@ mutate() {
   sed -E -i "$3" "$repo/$2"
   echo "== $1: $2"
   if cmp -s "$root/$2" "$repo/$2"; then echo "   CONTROL BROKEN: mutation changed nothing"; bad=1; fi
-  diff -u "$root/$2" "$repo/$2" | sed 's/^/   /'
+  diff -u --label "\$REPO/$2" --label "\$OUT/crate/$2" "$root/$2" "$repo/$2" | sed 's/^/   /'
 }
 
 harness() {
