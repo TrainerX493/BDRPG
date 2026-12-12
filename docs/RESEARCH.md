@@ -25,6 +25,7 @@ The owner's 2026-12-10 guidance and the [TrenchBroom note](bdrpg-visual-referenc
 | Diagnostic quick fixes | Only where a safe rule exists; previewed, undoable, never silently deleting data | P3 onward |
 | Transparent special-purpose volumes | Force and event volumes (P6), camera volumes (P7) | P6/P7 |
 | Direct and transitive relationship views | Event and connector links, kept apart from walk links (the P2 links overlay covers navigation) | P6 |
+| Single-cell and rectangular sampling ([owner clarification](https://github.com/TrainerX493/BDRPG/issues/28#issuecomment-7654200903)) | Explore an Eyedropper or configurable shortcut alongside reusable brushes. Consider sampled patterns for filling and prefab editing. Reserve Map View right-click for the palette. | P5 |
 | Linked groups and instance relationships; named reusable brushes; prefab painting with selective cells; asset usage inspection; tileset/asset workshop; component properties; material replacement and alignment | Prefab, asset and material workflows | P5 |
 | Ghosted neighbouring-map alignment | With the read-only comparison overlays | P4 |
 | Independent ceiling editing | Needs a ceiling record first | P3 |
