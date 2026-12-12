@@ -27,6 +27,7 @@ H malformed/heading-32 32 0 2 0 = invalid
 H malformed/exit-32 0 0 2 0,32 = invalid
 H malformed/heading-33 33 0 2 0 = invalid
 H malformed/exit-33 0 0 2 0,33 = invalid
+H malformed/interior-exit 0 0 2 0,33,1 = invalid
 
 M ordinary/level-pair 1 1:0:0:0,2:1:0:0 - - = 1>2:walk,2>1:walk
 M ordinary/step-up 1 1:0:0:0,2:0:1:1 - - = 1>2:walk,2>1:walk

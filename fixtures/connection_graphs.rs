@@ -2,6 +2,7 @@ use super::connection_cases::{request, Request};
 
 pub const SEEDS: [u64; 2] = [60, 7];
 pub const FAST_COUNT: usize = 512;
+const INVALID_HEADINGS: [u64; 6] = [33, 32, 34, 255, 256, (1 << 48) - 1];
 
 struct Rng(u64);
 
@@ -32,7 +33,9 @@ fn field(items: impl IntoIterator<Item = impl ToString>) -> String {
     }
 }
 
-fn heading(rng: &mut Rng, label: &str, mode: usize) -> String {
+fn heading(rng: &mut Rng, label: &str, index: usize) -> String {
+    let mode = index % 8;
+    let round = index / 8;
     let requested = rng.below(32) as i32;
     let turn = rng.pick(&[
         -2_147_483_616,
@@ -69,16 +72,17 @@ fn heading(rng: &mut Rng, label: &str, mode: usize) -> String {
         2 | 3 => "repeated-half-turn",
         4 => "long-exits",
         5 => {
-            start = 33;
-            "heading-33"
-        }
-        6 => {
-            exits.push(33);
-            "exit-33"
+            start = INVALID_HEADINGS[round % INVALID_HEADINGS.len()];
+            "invalid-start"
         }
         _ => {
-            exits.push(rng.pick(&[32, 34, 255, 256, (1 << 48) - 1]));
-            "exit-out-of-range"
+            let position = match (round / INVALID_HEADINGS.len() + usize::from(mode == 6)) % 3 {
+                0 => 0,
+                1 => exits.len() / 2,
+                _ => exits.len(),
+            };
+            exits.insert(position, INVALID_HEADINGS[round % INVALID_HEADINGS.len()]);
+            "invalid-exit"
         }
     };
     format!("H {label}/{name} {start} {turn} {max} {}", field(exits))
@@ -199,7 +203,7 @@ pub fn generated(seed: u64, count: usize) -> impl Iterator<Item = Result<Request
     (0..count).map(move |i| {
         let label = format!("generated/{seed}/{i}");
         let line = if i % 2 == 0 {
-            heading(&mut rng, &label, i / 2 % 8)
+            heading(&mut rng, &label, i / 2)
         } else {
             plan(&mut rng, &label, i / 2)
         };

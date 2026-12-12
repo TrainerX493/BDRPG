@@ -68,7 +68,20 @@ No connection from 1 to 5' archive 5 || return 1
     return $status
 }
 
-step "Bend connection definitions" sha256sum --strict --check verification/connection-definitions.sha256
+check_connection_definitions() {
+    local manifest=verification/connection-definitions.sha256
+    local entries file
+    entries=$(cut -c 67- "$manifest") || return 1
+    for file in verification/{connections,connection_parity}.bend; do
+        if ! grep -Fxq "$file" <<< "$entries"; then
+            printf '%s: missing hash for %s\n' "$manifest" "$file" >&2
+            return 1
+        fi
+    done
+    sha256sum --strict --check "$manifest"
+}
+
+step "Bend connection definitions" check_connection_definitions
 step "rustfmt" cargo fmt --all -- --check
 step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings

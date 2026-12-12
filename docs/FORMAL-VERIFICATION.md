@@ -2,7 +2,7 @@
 
 Status on 2026-12-07: Bend 2 and its proven kernel accept two deletion laws, reference integrity and exact effect, for every graph of the reference model in [LAWS.bend](../verification/LAWS.bend). On 10,000 seeded random graphs, the Rust kernel's `Erase` and the model's `erase` leave the same nodes and links ([Rust/Bend parity](#rustbend-parity)). That agreement is test evidence about those graphs, not a proof about the Rust kernel.
 
-Gate steps 2 and 3 for headings and connections cover 67 hand-written cases and 20,000 seeded cases (#51, #60). The independent Rust reference, the kernel and Bend agree on those cases, including which door each link uses. A separate bounded check compares the two Rust implementations on every exit list of up to two headings. The owner deferred connection laws to a separate sign-off. [Connection fixture](#connection-fixture)
+Gate steps 2 and 3 for headings and connections cover 68 hand-written cases and 20,000 seeded cases (#51, #60). The independent Rust reference, the kernel and Bend agree on those cases, including which door each link uses. A separate bounded check compares the two Rust implementations on every exit list of up to two headings. The owner deferred connection laws to a separate sign-off. [Connection fixture](#connection-fixture)
 
 ## Checker verdict
 
@@ -115,7 +115,7 @@ The Rust test `erase_removes_exactly_the_node_and_its_links_on_random_graphs` ru
 
 | Integration alternative | Next experiment | Current evidence |
 |---|---|---|
-| Reference model and differential tests | Owner sign-off on two exact specifications | All 10,000 deletion graphs and all 20,067 heading and connection cases agree. |
+| Reference model and differential tests | Owner sign-off on two exact specifications | All 10,000 deletion graphs and all 20,068 heading and connection cases agree. |
 | Bend subprocess | The same harness design for any later fixture | Deletion runs took 0.23–1.1 s. Both harnesses keep each batch below the JavaScript lane’s string processing limit. |
 | Native compiled integration | Compile the same pure model, inspect its supported calling convention, then call and compare the fixture through Rust | `bend -o` emits C, JavaScript or a native binary. None built or called from Rust yet. |
 
@@ -188,7 +188,7 @@ The owner decided on 2026-12-06: deepen the deletion laws before any new fixture
 
 ## Connection fixture
 
-`tools/verify.sh` checks 67 hand-written cases and 512 generated cases for each of seeds 60 and 7 against the Rust reference. The generated test took 0.07 s in the recorded debug run. The optional Bend example also agreed on the 67 cases and on 10,000 generated cases per seed. [Commands, results and hashes](reviews/evidence/2026-12-11-bend-generated-comparison/parity.log)
+`tools/verify.sh` checks 68 hand-written cases and 512 generated cases for each of seeds 60 and 7 against the Rust reference. The generated test took 0.08 s in the recorded debug run. The optional Bend example also agreed on the 68 cases and on 10,000 generated cases per seed. [Commands, results and hashes](reviews/evidence/2026-12-11-bend-generated-comparison/parity.log)
 
 ```sh
 cargo test --locked --offline --test connection_cases
@@ -203,7 +203,7 @@ Set `CARGO_BUILD_JOBS=2` and put the pinned Bend executable on PATH or set `BEND
 
 ### Fixture and generator
 
-[connection-cases.txt](../verification/connection-cases.txt) holds the expected answer after ` = ` for each of 24 heading cases and 43 plan cases. Both groups cover ordinary, blocked, ambiguous and malformed cases. The generator writes the same query format with reproducible seed and case numbers in each label.
+[connection-cases.txt](../verification/connection-cases.txt) holds the expected answer after ` = ` for each of 25 heading cases and 43 plan cases. Both groups cover ordinary, blocked, ambiguous and malformed cases. The generator writes the same query format with reproducible seed and case numbers in each label.
 
 - **Heading steps.** `H LABEL HEADING TURN MAX EXITS` applies a signed turn to a heading, clockwise from north in 1/32 turns. The answer is `REQUESTED CHOSEN`, with `-` when no exit is chosen. The requested heading wins when present. Otherwise exactly one distinct exit must lie within MAX ticks, measured the shorter way round. A start or exit of 32 or more is invalid.
 - **Plans.** `M LABEL REACH FLOORS BOUNDARIES PORTALS` lists floors as `id:x:z:level`, boundaries as `node:side:face` and portals as `from:to`. Boundary IDs are one-based positions in the boundary list. The answer lists directed links as `from>to:walk`, `from>to:door:ID` or `from>to:portal`. The answer is `-` when there are no links.
@@ -211,23 +211,23 @@ Set `CARGO_BUILD_JOBS=2` and put the pinned Bend executable on PATH or set `BEND
   - Each portal contributes one directed link, including self-portals and repeated portals.
   - Repeated floor IDs, shared cells, missing boundary or portal endpoints, and two boundaries on one edge produce `invalid`.
 
-[connection_graphs.rs](../fixtures/connection_graphs.rs) uses SplitMix64 and alternates heading and plan cases. It cycles all sixteen opposing face pairs across clear, wall, door and opening on stacked plans with neighbours at reach and one level on either side. It varies orientation, floor IDs, floor and boundary order, reach, and elevations including the limits. Other plans cover exact reach, same-level edges, separated columns, repeated portals and malformed records. Heading cases carry 3–25 exits with repeats, offsets near half a turn, late requested exits, and malformed starts and exits including 33.
+[connection_graphs.rs](../fixtures/connection_graphs.rs) uses SplitMix64 and alternates heading and plan cases. It cycles all sixteen opposing face pairs across clear, wall, door and opening on stacked plans with neighbours at reach and one level on either side. It varies orientation, floor IDs, floor and boundary order, reach, and elevations including the limits. Each 10,000-case seed includes 625 dedicated two-door plans and 78 stacked plans with two distinct doors, for 703 plans that exercise door choice. Other plans cover exact reach, same-level edges, separated columns, repeated portals and malformed records. Heading cases carry 3–25 exits with repeats, offsets near half a turn and late requested exits. Malformed starts and exits cycle through 32, 33, 34, 255, 256 and 2⁴⁸ − 1. Malformed exits appear first, in the middle and last.
 
 ### Model and kernel
 
 - **Rust reference.** [connection_cases.rs](../fixtures/connection_cases.rs) uses pairwise floor comparisons, its own edge representation, and a set of distinct nearby exits. The kernel adapter runs real `SetDimensions`, `Paint`, `SetBoundary` and `AddTransition` commands and reads `compile().links()`. It uses the kernel's `Heading` and `movement::continuation` for requests. It sets step allowance to REACH × elevation increment plus half an increment to exercise the kernel's rounding down.
-- **Bend.** [connections.bend](../verification/connections.bend) computes the connections and checks the strict heading bound for the start and every exit before choosing a heading. [connection_parity.bend](../verification/connection_parity.bend) parses and prints the exchange. [connection-definitions.sha256](../verification/connection-definitions.sha256) covers both files and `tools/verify.sh` checks their contents. The digest records the definitions used for comparison. The pinned Bend release supplies `Base`. The existing candidate laws still use the model's travel-kind projection.
+- **Bend.** [connections.bend](../verification/connections.bend) computes the connections and checks the strict heading bound for the start and every exit before choosing a heading. [connection_parity.bend](../verification/connection_parity.bend) parses and prints the exchange. [connection-definitions.sha256](../verification/connection-definitions.sha256) records the two evaluated definition files, and `tools/verify.sh` requires and checks both entries. The evidence log records the Bend executable and `Base` digests separately. The existing candidate laws still use the model's travel-kind projection.
 - **Scope.** The parser limits headings to Bend's input range (0 through 2⁴⁸ − 1), turns to safe `i32` arithmetic, coordinates to `i32`, levels to `i16`, MAX to `u8`, and REACH to 399. The comparison reads compiled link topology. Traversal geometry, runtime permissions, stairs, layout surfaces and exterior walls are outside its scope.
 
 ### Exchange and controls
 
 [bend_connections.rs](../examples/bend_connections.rs) sends queries in files of up to 10,000 bytes to stay below the JavaScript lane's string processing limit. One Bend process reads the files in order and prints one answer per label. The harness compares sorted link lists as multisets, preserving counts by source, destination and travel with door ID. It fails on invalid subprocess output, missing, repeated or unasked labels, differing fixture repeat output, or a disagreement naming the input and each answer.
 
-[The controls](reviews/evidence/2026-12-11-bend-generated-comparison/controls.py) mutate a temporary copy of the kernel, Rust reference and Bend model in turn. On each side, the upper face winning disagrees on `doors-both-faces`, accepting heading 33 disagrees on `heading-33`, exclusive reach disagrees on `exact-reach`, and dropping duplicate portals disagrees on `repeated-portals`. The heading mutation also fails the definition hash check. [Control output](reviews/evidence/2026-12-11-bend-generated-comparison/controls.log)
+[The controls](reviews/evidence/2026-12-11-bend-generated-comparison/controls.py) mutate a temporary copy of the kernel, Rust reference and Bend model in turn. On each side, the upper face winning disagrees on `doors-both-faces`, accepting heading 33 disagrees on `invalid-start`, exclusive reach disagrees on `exact-reach`, and dropping duplicate portals disagrees on `repeated-portals`. A Bend mutation that validates only the last exit disagrees on both an interior generated exit and the `malformed/interior-exit` fixture. The definition hash check rejects the changed Bend model and either omitted manifest entry. [Control output](reviews/evidence/2026-12-11-bend-generated-comparison/controls.log)
 
 ### Gate step 4 statement
 
-- **Evaluated cases.** The kernel, reference and Bend agree on the 67 fixture cases and 20,000 generated cases. This samples plans of up to five floors, portal multiplicity, longer exit lists and malformed inputs. Bend's answers come from its JavaScript runtime.
+- **Evaluated cases.** The kernel, reference and Bend agree on the 68 fixture cases and 20,000 generated cases. This samples plans of up to five floors, portal multiplicity, longer exit lists and malformed inputs. Bend's answers come from its JavaScript runtime.
 - **Bounded checking.** The kernel and Rust reference agree on all 575,008 combinations of requested heading, exit lists of length zero to two, and MAX 0 to 16.
 - **Trust and scope.** The comparison depends on the parser, kernel adapter, reference, Bend front end and runtime, and equality check. The evidence covers the evaluated inputs and the stated short-list bound.
 - **Formal proof.** The connection laws remain unsigned. The owner placed further proof work behind #60 and separate approval of exact specifications for plan compilation and heading requests. [Issue #55](https://github.com/TrainerX493/BDRPG/issues/55)
