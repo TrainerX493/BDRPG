@@ -1,0 +1,32 @@
+empty 1920x1052 scale 1: 1480 px viewport / 46.27 px pitch = 31.99 cells
+small 1920x1052 scale 1: 1480 px viewport / 46.27 px pitch = 31.99 cells
+dense 1920x1052 scale 1: 1480 px viewport / 46.27 px pitch = 31.99 cells
+empty 1920x1052 scale 1.5: 1260 px viewport / 39.37 px pitch = 32.01 cells
+small 1920x1052 scale 1.5: 1260 px viewport / 39.33 px pitch = 32.03 cells
+dense 1920x1052 scale 1.5: 1260 px viewport / 39.37 px pitch = 32.01 cells
+empty 1366x768 scale 1: 926 px viewport / 28.93 px pitch = 32.00 cells
+small 1366x768 scale 1: 926 px viewport / 28.97 px pitch = 31.97 cells
+dense 1366x768 scale 1: 926 px viewport / 28.93 px pitch = 32.00 cells
+empty 1366x768 scale 1.5: 706 px viewport / 22.03 px pitch = 32.04 cells
+small 1366x768 scale 1.5: 706 px viewport / 22.03 px pitch = 32.04 cells
+dense 1366x768 scale 1.5: 706 px viewport / 22.03 px pitch = 32.04 cells
+empty 1280x720 scale 1: 840 px viewport / 26.27 px pitch = 31.98 cells
+small 1280x720 scale 1: 840 px viewport / 26.27 px pitch = 31.98 cells
+dense 1280x720 scale 1: 840 px viewport / 26.27 px pitch = 31.98 cells
+empty 1280x720 scale 1.5: 620 px viewport / 19.37 px pitch = 32.01 cells
+small 1280x720 scale 1.5: 620 px viewport / 19.33 px pitch = 32.07 cells
+dense 1280x720 scale 1.5: 620 px viewport / 19.37 px pitch = 32.01 cells
+before pan frame p95 median 3.28 range 2.95 9.52
+before paint frame p95 median 4.31 range 3.23 5.09
+before paint commit p95 median 85.94 range 54.76 113.69
+before walls frame p95 median 4.62 range 3.15 5.28
+before walls commit p95 median 75.48 range 56.05 92.93
+before fill frame p95 median 2.8 range 2.65 3.04
+before fill commit p95 median 19.69 range 16.83 20.0
+after pan frame p95 median 3.57 range 3.3 3.76
+after paint frame p95 median 3.87 range 3.16 7.04
+after paint commit p95 median 80.7 range 61.82 113.67
+after walls frame p95 median 3.72 range 3.08 4.56
+after walls commit p95 median 69.98 range 59.91 83.87
+after fill frame p95 median 4.37 range 2.74 4.99
+after fill commit p95 median 31.95 range 19.72 38.49
