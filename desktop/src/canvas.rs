@@ -227,43 +227,72 @@ impl Canvas {
             let world = view.to_world(frame, pos);
             (world.x, world.y)
         };
-        let (pressed, down, latest, modifiers) = ui.input(|i| {
-            (
-                i.pointer.primary_pressed(),
-                i.pointer.primary_down(),
-                i.pointer.latest_pos(),
-                i.modifiers,
-            )
+        let (events, down) = ui.input(|i| {
+            let events: Vec<_> = i
+                .events
+                .iter()
+                .filter(|event| {
+                    matches!(
+                        event,
+                        egui::Event::PointerMoved(_)
+                            | egui::Event::PointerButton {
+                                button: egui::PointerButton::Primary,
+                                ..
+                            }
+                    )
+                })
+                .cloned()
+                .collect();
+            (events, i.pointer.primary_down())
         });
-        if let Some(pos) = response.hover_pos().filter(|_| pressed) {
-            if modifiers.shift {
-                *message = Some("Directional corridors arrive in P4".into());
-            } else if session.tool == Tool::Fill {
-                *message = session
-                    .fill(pointer(pos))
-                    .err()
-                    .map(|err| format!("Could not fill because {err}"));
-                self.plan.rebuild(session);
-                self.fitting = false;
-            } else {
-                session.begin_stroke_with_axis(pointer(pos), modifiers.ctrl);
-                *message = None;
-                self.drawing = session.stroke().is_some();
-                self.fitting = false;
-            }
-        }
-        if self.drawing {
-            if let Some(pos) = latest {
-                session.extend_stroke(pointer(pos.clamp(frame.min, frame.max)));
-            }
-            if !down {
-                self.drawing = false;
-                if let Err(err) = session.finish_stroke() {
-                    *message = Some(format!("Stroke rejected: {err}"));
+        for event in events {
+            match event {
+                egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: true,
+                    modifiers,
+                } if response.interact_rect.contains(pos)
+                    && ui.ctx().layer_id_at(pos) == Some(response.layer_id) =>
+                {
+                    if modifiers.shift {
+                        *message = Some("Directional corridors arrive in P4".into());
+                    } else if session.tool == Tool::Fill {
+                        *message = session
+                            .fill(pointer(pos))
+                            .err()
+                            .map(|err| format!("Could not fill because {err}"));
+                        self.fitting = false;
+                    } else {
+                        session.begin_stroke_with_axis(pointer(pos), modifiers.ctrl);
+                        *message = None;
+                        self.drawing = session.stroke().is_some();
+                        self.fitting = false;
+                    }
                 }
-                self.plan.rebuild(session);
+                egui::Event::PointerMoved(pos) if self.drawing => {
+                    session.extend_stroke(pointer(pos.clamp(frame.min, frame.max)));
+                }
+                egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    ..
+                } if self.drawing => {
+                    session.extend_stroke(pointer(pos.clamp(frame.min, frame.max)));
+                    self.drawing = false;
+                    if let Err(err) = session.finish_stroke() {
+                        *message = Some(format!("Stroke rejected: {err}"));
+                    }
+                }
+                _ => {}
             }
         }
+        if self.drawing && !down {
+            self.drawing = false;
+            session.cancel_stroke();
+        }
+        self.plan.rebuild(session);
 
         let hover = response.hover_pos().map(pointer);
         self.paint(ui, frame, view, session, hover);
@@ -310,10 +339,30 @@ impl Canvas {
                 Tool::Floor => STROKE_PAINT,
                 _ => STROKE_ERASE,
             };
-            for &(x, z) in stroke.cells() {
-                let cell = Rect::from_min_size(pos2(x as f32, z as f32), vec2(1.0, 1.0));
-                if cell.intersects(visible) {
-                    mesh.add_colored_rect(view.rect_to_screen(frame, cell), color);
+            if let Some([(left, top), (right, bottom)]) = stroke.cell_rectangle() {
+                let area = Rect::from_min_max(
+                    pos2(left as f32, top as f32),
+                    pos2(right as f32 + 1.0, bottom as f32 + 1.0),
+                );
+                if stroke.tool() == Tool::Erase {
+                    for &floor in &self.plan.floors {
+                        let overlap = floor.intersect(area).intersect(visible);
+                        if overlap.is_positive() {
+                            mesh.add_colored_rect(view.rect_to_screen(frame, overlap), color);
+                        }
+                    }
+                } else {
+                    mesh.add_colored_rect(
+                        view.rect_to_screen(frame, area),
+                        color.gamma_multiply(0.7),
+                    );
+                }
+            } else {
+                for &(x, z) in stroke.cells() {
+                    let cell = Rect::from_min_size(pos2(x as f32, z as f32), vec2(1.0, 1.0));
+                    if cell.intersects(visible) {
+                        mesh.add_colored_rect(view.rect_to_screen(frame, cell), color);
+                    }
                 }
             }
         }

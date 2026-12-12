@@ -839,6 +839,9 @@ fn floor_and_erase_rectangles_cover_the_inclusive_area_at_one_elevation() {
     editor.begin_stroke(at(1, 1));
     editor.extend_stroke(at(-4, -4));
     editor.extend_stroke(at(-1, 0));
+    let preview = editor.stroke().unwrap();
+    assert_eq!(preview.cell_rectangle(), Some([(-1, 0), (1, 1)]));
+    assert!(preview.cells().is_empty());
     assert!(editor.finish_stroke().unwrap());
     let room = floors(&editor);
     assert_eq!(

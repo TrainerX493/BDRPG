@@ -163,7 +163,9 @@ impl Stroke {
     fn press(&mut self, map: &Dungeon) {
         let here = grid_cell(self.origin);
         if self.shape == BrushShape::Rectangle {
-            self.rectangle(map, here, here);
+            if self.tool.paints_boundaries() {
+                self.boundary_rectangle(map, here, here);
+            }
         } else if self.tool.paints_boundaries() {
             let [[x, z], [_, end_z]] = nearest_edge(self.origin, self.level).endpoints();
             self.stamp_sides(map, (x, z), z != end_z);
@@ -183,6 +185,26 @@ impl Stroke {
 
     pub fn cells(&self) -> &[(i32, i32)] {
         &self.cells
+    }
+
+    /// The inclusive cell corners of a floor or erase rectangle.
+    pub fn cell_rectangle(&self) -> Option<[(i32, i32); 2]> {
+        if self.shape != BrushShape::Rectangle || self.tool.paints_boundaries() {
+            return None;
+        }
+        let (x, z) = cell(self.origin);
+        let (end_x, end_z) = (self.last.0 as i32, self.last.1 as i32);
+        Some([(x.min(end_x), z.min(end_z)), (x.max(end_x), z.max(end_z))])
+    }
+
+    pub(crate) fn prepare_commit(&mut self, map: &Dungeon) {
+        if let Some([(left, top), (right, bottom)]) = self.cell_rectangle() {
+            for z in top..=bottom {
+                for x in left..=right {
+                    self.edit_cell(map, (x, z));
+                }
+            }
+        }
     }
 
     pub fn edges(&self) -> &[Edge] {
@@ -222,8 +244,10 @@ impl Stroke {
             }
             _ if end == self.last => {}
             BrushShape::Rectangle => {
-                self.reset_edits(map);
-                self.rectangle(map, grid_cell(self.origin), end);
+                if boundaries {
+                    self.reset_edits(map);
+                    self.boundary_rectangle(map, grid_cell(self.origin), end);
+                }
                 self.last = end;
             }
             BrushShape::Line => {
@@ -277,24 +301,16 @@ impl Stroke {
         }
     }
 
-    fn rectangle(&mut self, map: &Dungeon, (ax, az): GridPoint, (bx, bz): GridPoint) {
+    fn boundary_rectangle(&mut self, map: &Dungeon, (ax, az): GridPoint, (bx, bz): GridPoint) {
         let (left, right) = (ax.min(bx) as i32, ax.max(bx) as i32);
         let (top, bottom) = (az.min(bz) as i32, az.max(bz) as i32);
-        if self.tool.paints_boundaries() {
-            for x in left..=right {
-                self.visit_boundary(map, Cell::new(x, top, self.level.0), Side::North);
-                self.visit_boundary(map, Cell::new(x, bottom, self.level.0), Side::South);
-            }
-            for z in top..=bottom {
-                self.visit_boundary(map, Cell::new(left, z, self.level.0), Side::West);
-                self.visit_boundary(map, Cell::new(right, z, self.level.0), Side::East);
-            }
-        } else {
-            for z in top..=bottom {
-                for x in left..=right {
-                    self.visit_cell(map, (x, z));
-                }
-            }
+        for x in left..=right {
+            self.visit_boundary(map, Cell::new(x, top, self.level.0), Side::North);
+            self.visit_boundary(map, Cell::new(x, bottom, self.level.0), Side::South);
+        }
+        for z in top..=bottom {
+            self.visit_boundary(map, Cell::new(left, z, self.level.0), Side::West);
+            self.visit_boundary(map, Cell::new(right, z, self.level.0), Side::East);
         }
     }
 
@@ -372,10 +388,13 @@ impl Stroke {
         }
     }
 
-    fn visit_cell(&mut self, map: &Dungeon, (x, z): (i32, i32)) {
-        if !self.visited_cells.insert((x, z)) {
-            return;
+    fn visit_cell(&mut self, map: &Dungeon, point: (i32, i32)) {
+        if self.visited_cells.insert(point) {
+            self.edit_cell(map, point);
         }
+    }
+
+    fn edit_cell(&mut self, map: &Dungeon, (x, z): (i32, i32)) {
         let cell = Cell {
             x,
             z,

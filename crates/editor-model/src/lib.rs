@@ -228,14 +228,16 @@ impl Session {
         EDITABLE_ELEVATIONS.contains(&self.elevation.0)
     }
 
-    /// Whether a press at `at` with the current tool would change the map.
+    /// Whether a click at `at` would produce a stroke that changes the map.
     pub fn would_change(&self, at: Point) -> bool {
         self.preview_stroke(at)
             .is_some_and(|stroke| !stroke.edits().is_empty())
     }
 
     pub fn preview_stroke(&self, at: Point) -> Option<Stroke> {
-        self.make_stroke(at, false)
+        let mut stroke = self.make_stroke(at, false)?;
+        stroke.prepare_commit(self.map().dungeon());
+        Some(stroke)
     }
 
     pub fn stroke(&self) -> Option<&Stroke> {
@@ -291,9 +293,10 @@ impl Session {
 
     /// Commit the stroke as one transaction. Returns whether it made a new revision.
     pub fn finish_stroke(&mut self) -> Result<bool, MapEditError> {
-        let Some(stroke) = self.stroke.take() else {
+        let Some(mut stroke) = self.stroke.take() else {
             return Ok(false);
         };
+        stroke.prepare_commit(self.map().dungeon());
         if stroke.out_of_ids() {
             return Err(MapEditError::Edit(EditError::IdExhausted));
         }
