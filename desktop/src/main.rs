@@ -1,6 +1,7 @@
 mod bench;
 mod canvas;
 mod dialogs;
+mod input;
 mod workspace;
 
 use bdrpg::project::MapId;
@@ -11,7 +12,7 @@ use bevy::window::{
     WindowResolution,
 };
 use bevy::winit::WinitSettings;
-use bevy_egui::{egui, EguiContexts, EguiPlugin, EguiPrimaryContextPass};
+use bevy_egui::{egui, EguiContexts, EguiPlugin, EguiPreUpdateSet, EguiPrimaryContextPass};
 use canvas::{Canvas, View};
 use dialogs::{After, Dialog, Purpose};
 use editor_model::Session;
@@ -197,6 +198,12 @@ fn main() -> ExitCode {
         .add_systems(Startup, |mut commands: Commands| {
             commands.spawn(Camera2d);
         })
+        .add_systems(
+            PreUpdate,
+            input::preserve_press_modifiers
+                .after(EguiPreUpdateSet::ProcessInput)
+                .before(EguiPreUpdateSet::BeginPass),
+        )
         .add_systems(Update, (redraw_after_resize, guard_close))
         .add_systems(EguiPrimaryContextPass, ui)
         .run();
