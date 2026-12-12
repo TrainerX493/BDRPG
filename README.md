@@ -17,7 +17,18 @@ mkdir -p target && cargo run --example walk -- create target/sample-dungeon
 cargo run --example walk -- project target/sample-dungeon 2 2 4 5 1
 ```
 
-The first command creates a directory containing `project.json`. The second selects map 2 and walks nodes 2, 4, 5 and 1. An existing directory is preserved. Native GUI authoring and first-person presentation are pending. See the [implementation sequence and status](docs/ROADMAP.md).
+The first command creates a directory containing `project.json`. The second selects map 2 and walks nodes 2, 4, 5 and 1. An existing directory is preserved. The native editor supports cardinal authoring. The docked playable preview is planned for P3. See the [implementation sequence and status](docs/ROADMAP.md).
+
+## Explore Lantern Abbey in the native editor
+
+Generate a fresh project in a new folder, then open it in the [native editor](docs/UI.md#native-editor).
+
+```sh
+cargo run --example demo_project -- target/lantern-abbey
+cargo run --release --manifest-path desktop/Cargo.toml -- target/lantern-abbey
+```
+
+The south gate leads through a door to the central stairs. Switch from elevation 0 to 4 to see the raised chamber. The outer corridors connect the two wings.
 
 ## Play the browser workshop
 

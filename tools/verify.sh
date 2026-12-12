@@ -62,7 +62,20 @@ No connection from 1 to 5' archive 5 || return 1
     local dir
     dir=$(mktemp -d) || return 1
     walk 0 "Created $dir/dungeon with maps 1 (Cardinal) and 2 (Archive)" create "$dir/dungeon" &&
-        walk 0 "$archive_route" project "$dir/dungeon" 2 2 4 5 1
+        walk 0 "$archive_route" project "$dir/dungeon" 2 2 4 5 1 &&
+        RUSTFLAGS="-D warnings" cargo run -q --locked --offline --example demo_project -- "$dir/abbey" &&
+        walk 0 'Start at 288
+288 -> 265 via Walk
+265 -> 242 via Walk
+242 -> 219 via Door(BoundaryId(1))
+219 -> 196 via Walk
+196 -> 173 via Transition(Stair)
+173 -> 196 via Transition(Stair)
+196 -> 219 via Walk
+219 -> 242 via Door(BoundaryId(1))
+242 -> 265 via Walk
+265 -> 288 via Walk
+Exits from 288: [265, 287, 289]' project "$dir/abbey" 1 265 242 219 196 173 196 219 242 265 288
     local status=$?
     rm -rf "$dir"
     return $status
