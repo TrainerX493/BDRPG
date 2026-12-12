@@ -2559,3 +2559,360 @@ def L.reference_integrity(m, ok, a, b, t, hit):
   +b2 = b
   +t2 = t
   ri(m, ok, a2, b2, t2, hit)
+
+# Reciprocity
+# -----------
+
+law or_comm:
+  for a: Bool
+  for b: Bool
+  {Bool.or(a, b) == Bool.or(b, a) : Bool}
+
+def or_comm(a, b):
+  match a b:
+    case True{} True{}:
+      {==}
+    case True{} False{}:
+      {==}
+    case False{} True{}:
+      {==}
+    case False{} False{}:
+      {==}
+
+law travel_sym:
+  for +x: Maybe<&2, C.Face>
+  for +y: Maybe<&2, C.Face>
+  {C.travel(x, y) == C.travel(y, x) : Maybe<&2, C.Travel>}
+
+def travel_sym(x, y):
+  +wx = C.is_wall(x)
+  +wy = C.is_wall(y)
+  +dx = C.is_door(x)
+  +dy = C.is_door(y)
+  %or_comm(wx, wy) : {C.travel.pick(Bool.or(wx, wy), Bool.or(dx, dy)) == C.travel.pick(_, Bool.or(dy, dx)) : Maybe<&2, C.Travel>}
+  %or_comm(dx, dy) : {C.travel.pick(Bool.or(wx, wy), Bool.or(dx, dy)) == C.travel.pick(Bool.or(wx, wy), _) : Maybe<&2, C.Travel>}
+  {==}
+
+law opp_opp:
+  for s: C.Side
+  {C.opposite(C.opposite(s)) == s : C.Side}
+
+def opp_opp(s):
+  match s:
+    case C.North{}:
+      {==}
+    case C.East{}:
+      {==}
+    case C.South{}:
+      {==}
+    case C.West{}:
+      {==}
+
+law side_sym:
+  for +m: C.Plan
+  for +f: C.Floor
+  for +g: C.Floor
+  for +s: C.Side
+  for ok: Bool
+  {C.step.side(m, f, g, Some{s}, ok) == C.step.side(m, g, f, Some{C.opposite(s)}, ok) : Maybe<&2, C.Travel>}
+
+def side_sym(m, f, g, s, ok):
+  match ok:
+    case False{}:
+      {==}
+    case True{}:
+      +x = C.face_on(m, C.Plan.boundaries(m), C.edge(f, s))
+      +y = C.face_on(m, C.Plan.boundaries(m), C.edge(g, C.opposite(s)))
+      %Equal.sym(C.Side, C.opposite(C.opposite(s)), s, opp_opp(s)) : {C.travel(x, y) == C.travel(y, C.face_on(m, C.Plan.boundaries(m), C.edge(f, _))) : Maybe<&2, C.Travel>}
+      travel_sym(x, y)
+
+law side_none:
+  for +m: C.Plan
+  for +f: C.Floor
+  for +g: C.Floor
+  for ok: Bool
+  {C.step.side(m, f, g, None{}, ok) == None{} : Maybe<&2, C.Travel>}
+
+def side_none(m, f, g, ok):
+  match ok:
+    case False{}:
+      {==}
+    case True{}:
+      {==}
+
+def side_clash(-s: C.Side, e: {None{} == Some{s} : Maybe<&2, C.Side>}) -> Empty:
+  clash(Equal.cong(Maybe<&2, C.Side>, Bool, mm => Maybe.is_some(&2, C.Side, mm), None{}, Some{s}, e))
+
+law step_sym.none:
+  for +m: C.Plan
+  for +f: C.Floor
+  for +g: C.Floor
+  for +ok: Bool
+  for e1: {C.side_to(f, g) == None{} : Maybe<&2, C.Side>}
+  for sd: Maybe<&2, C.Side>
+  for e2: {C.side_to(g, f) == sd : Maybe<&2, C.Side>}
+  {C.step.side(m, f, g, None{}, ok) == C.step.side(m, g, f, sd, ok) : Maybe<&2, C.Travel>}
+
+def step_sym.none(m, f, g, ok, e1, sd, e2):
+  match sd:
+    case None{}:
+      Equal.trans(Maybe<&2, C.Travel>, C.step.side(m, f, g, None{}, ok), None{}, C.step.side(m, g, f, None{}, ok),
+        side_none(m, f, g, ok), Equal.sym(Maybe<&2, C.Travel>, C.step.side(m, g, f, None{}, ok), None{}, side_none(m, g, f, ok)))
+    case Some{s}:
+      Empty.absurd({C.step.side(m, f, g, None{}, ok) == C.step.side(m, g, f, Some{s}, ok) : Maybe<&2, C.Travel>},
+        side_clash(C.opposite(s), Equal.trans(Maybe<&2, C.Side>, None{}, C.side_to(f, g), Some{C.opposite(s)},
+          Equal.sym(Maybe<&2, C.Side>, C.side_to(f, g), None{}, e1), L.opposite_reverses(g, f, s, e2))))
+
+law step_sym.go:
+  for +m: C.Plan
+  for +f: C.Floor
+  for +g: C.Floor
+  for +ok: Bool
+  for sd: Maybe<&2, C.Side>
+  for e1: {C.side_to(f, g) == sd : Maybe<&2, C.Side>}
+  {C.step.side(m, f, g, sd, ok) == C.step.side(m, g, f, C.side_to(g, f), ok) : Maybe<&2, C.Travel>}
+
+def step_sym.go(m, f, g, ok, sd, e1):
+  match sd:
+    case None{}:
+      step_sym.none(m, f, g, ok, e1, C.side_to(g, f), {==})
+    case Some{+s}:
+      %Equal.sym(Maybe<&2, C.Side>, C.side_to(g, f), Some{C.opposite(s)}, L.opposite_reverses(f, g, s, e1)) : {C.step.side(m, f, g, Some{s}, ok) == C.step.side(m, g, f, _, ok) : Maybe<&2, C.Travel>}
+      side_sym(m, f, g, s, ok)
+
+law step_sym:
+  for +m: C.Plan
+  for +f: C.Floor
+  for +g: C.Floor
+  {C.step(m, f, g) == C.step(m, g, f) : Maybe<&2, C.Travel>}
+
+def step_sym(m, f, g):
+  +lf = C.Floor.level(f)
+  +lg = C.Floor.level(g)
+  +r = C.Plan.reach(m)
+  %L.dist_sym(lf, lg) : {C.step(m, f, g) == C.step.side(m, g, f, C.side_to(g, f), Nat.is_le(_, r)) : Maybe<&2, C.Travel>}
+  step_sym.go(m, f, g, Nat.is_le(C.dist(lf, lg), r), C.side_to(f, g), {==})
+
+law and_swap3:
+  for p: Bool
+  for q: Bool
+  for -r: Bool
+  {Bool.and(p, Bool.and(q, r)) == Bool.and(q, Bool.and(p, r)) : Bool}
+
+def and_swap3(p, q, r):
+  match p q:
+    case True{} True{}:
+      {==}
+    case True{} False{}:
+      {==}
+    case False{} True{}:
+      {==}
+    case False{} False{}:
+      {==}
+
+law one_swap:
+  for +m: C.Plan
+  for +f: C.Floor
+  for +g: C.Floor
+  for +a: Nat
+  for +b: Nat
+  for +t: C.Travel
+  {L.pair_count.one(m, f, g, a, b, t) == L.pair_count.one(m, g, f, b, a, t) : Nat}
+
+def one_swap(m, f, g, a, b, t):
+  +ia = Nat.is_eq(C.Floor.id(f), a)
+  +ib = Nat.is_eq(C.Floor.id(g), b)
+  +x = L.travel_is(C.step(m, f, g), t)
+  %step_sym(m, f, g) : {L.one_if(Bool.and(ia, Bool.and(ib, x))) == L.one_if(Bool.and(ib, Bool.and(ia, L.travel_is(_, t)))) : Nat}
+  %and_swap3(ia, ib, x) : {L.one_if(Bool.and(ia, Bool.and(ib, x))) == L.one_if(_) : Nat}
+  {==}
+
+# Pairs counted row by row: each fa against every fb.
+def rows(+m: C.Plan, fas: List<&2, C.Floor>, +fbs: List<&2, C.Floor>, +a: Nat, +b: Nat, +t: C.Travel) -> Nat:
+  match fas:
+    case Nil{}:
+      0n
+    case Con{+f, r}:
+      Nat.add(L.pair_count.from(m, f, fbs, a, b, t), rows(m, r, fbs, a, b, t))
+
+def col(+m: C.Plan, +g: C.Floor, fas: List<&2, C.Floor>, +a: Nat, +b: Nat, +t: C.Travel) -> Nat:
+  match fas:
+    case Nil{}:
+      0n
+    case Con{+f, r}:
+      Nat.add(L.pair_count.one(m, f, g, a, b, t), col(m, g, r, a, b, t))
+
+# The same pairs counted column by column.
+def cols(+m: C.Plan, +fas: List<&2, C.Floor>, fbs: List<&2, C.Floor>, +a: Nat, +b: Nat, +t: C.Travel) -> Nat:
+  match fbs:
+    case Nil{}:
+      0n
+    case Con{+g, r}:
+      Nat.add(col(m, g, fas, a, b, t), cols(m, fas, r, a, b, t))
+
+law left_swap:
+  for +x: Nat
+  for +y: Nat
+  for +z: Nat
+  {Nat.add(x, Nat.add(y, z)) == Nat.add(y, Nat.add(x, z)) : Nat}
+
+def left_swap(x, y, z):
+  Equal.trans(Nat, Nat.add(x, Nat.add(y, z)), Nat.add(Nat.add(x, y), z), Nat.add(y, Nat.add(x, z)),
+    add_assoc(x, y, z),
+    Equal.trans(Nat, Nat.add(Nat.add(x, y), z), Nat.add(Nat.add(y, x), z), Nat.add(y, Nat.add(x, z)),
+      Equal.cong(Nat, Nat, n => Nat.add(n, z), Nat.add(x, y), Nat.add(y, x), add_comm(x, y)),
+      Equal.sym(Nat, Nat.add(y, Nat.add(x, z)), Nat.add(Nat.add(y, x), z), add_assoc(y, x, z))))
+
+law swap4:
+  for +a: Nat
+  for +b: Nat
+  for +c: Nat
+  for +d: Nat
+  {Nat.add(Nat.add(a, b), Nat.add(c, d)) == Nat.add(Nat.add(a, c), Nat.add(b, d)) : Nat}
+
+def swap4(a, b, c, d):
+  %add_assoc(a, b, Nat.add(c, d)) : {_ == Nat.add(Nat.add(a, c), Nat.add(b, d)) : Nat}
+  %add_assoc(a, c, Nat.add(b, d)) : {Nat.add(a, Nat.add(b, Nat.add(c, d))) == _ : Nat}
+  %left_swap(b, c, d) : {Nat.add(a, Nat.add(b, Nat.add(c, d))) == Nat.add(a, _) : Nat}
+  {==}
+
+law pc_rows:
+  for +m: C.Plan
+  for fas: List<&2, C.Floor>
+  for +a: Nat
+  for +b: Nat
+  for +t: C.Travel
+  {L.pair_count(m, fas, a, b, t) == rows(m, fas, C.Plan.floors(m), a, b, t) : Nat}
+
+def pc_rows(m, fas, a, b, t):
+  match fas:
+    case Nil{}:
+      {==}
+    case Con{+f, +r}:
+      %pc_rows(m, r, a, b, t) : {Nat.add(L.pair_count.from(m, f, C.Plan.floors(m), a, b, t), L.pair_count(m, r, a, b, t))
+        == Nat.add(L.pair_count.from(m, f, C.Plan.floors(m), a, b, t), _) : Nat}
+      {==}
+
+law rows_nil:
+  for +m: C.Plan
+  for fas: List<&2, C.Floor>
+  for +a: Nat
+  for +b: Nat
+  for +t: C.Travel
+  {rows(m, fas, Nil{}, a, b, t) == 0n : Nat}
+
+def rows_nil(m, fas, a, b, t):
+  match fas:
+    case Nil{}:
+      {==}
+    case Con{+f, +r}:
+      rows_nil(m, r, a, b, t)
+
+law split_rows:
+  for +m: C.Plan
+  for fas: List<&2, C.Floor>
+  for +g: C.Floor
+  for +gs: List<&2, C.Floor>
+  for +a: Nat
+  for +b: Nat
+  for +t: C.Travel
+  {rows(m, fas, g <> gs, a, b, t) == Nat.add(col(m, g, fas, a, b, t), rows(m, fas, gs, a, b, t)) : Nat}
+
+def split_rows(m, fas, g, gs, a, b, t):
+  match fas:
+    case Nil{}:
+      {==}
+    case Con{+f, +r}:
+      +o = L.pair_count.one(m, f, g, a, b, t)
+      +fr = L.pair_count.from(m, f, gs, a, b, t)
+      +c = col(m, g, r, a, b, t)
+      +d = rows(m, r, gs, a, b, t)
+      +lhs = Nat.add(Nat.add(o, fr), rows(m, r, g <> gs, a, b, t))
+      %swap4(o, fr, c, d) : {lhs == _ : Nat}
+      %split_rows(m, r, g, gs, a, b, t) : {lhs == Nat.add(Nat.add(o, fr), _) : Nat}
+      {==}
+
+law fubini:
+  for +m: C.Plan
+  for +fas: List<&2, C.Floor>
+  for fbs: List<&2, C.Floor>
+  for +a: Nat
+  for +b: Nat
+  for +t: C.Travel
+  {rows(m, fas, fbs, a, b, t) == cols(m, fas, fbs, a, b, t) : Nat}
+
+def fubini(m, fas, fbs, a, b, t):
+  match fbs:
+    case Nil{}:
+      rows_nil(m, fas, a, b, t)
+    case Con{+g, +gs}:
+      %fubini(m, fas, gs, a, b, t) : {rows(m, fas, g <> gs, a, b, t) == Nat.add(col(m, g, fas, a, b, t), _) : Nat}
+      split_rows(m, fas, g, gs, a, b, t)
+
+law col_sym:
+  for +m: C.Plan
+  for +g: C.Floor
+  for fas: List<&2, C.Floor>
+  for +a: Nat
+  for +b: Nat
+  for +t: C.Travel
+  {col(m, g, fas, a, b, t) == L.pair_count.from(m, g, fas, b, a, t) : Nat}
+
+def col_sym(m, g, fas, a, b, t):
+  match fas:
+    case Nil{}:
+      {==}
+    case Con{+f, +r}:
+      +lhs = Nat.add(L.pair_count.one(m, f, g, a, b, t), col(m, g, r, a, b, t))
+      %col_sym(m, g, r, a, b, t) : {lhs == Nat.add(L.pair_count.one(m, g, f, b, a, t), _) : Nat}
+      %one_swap(m, f, g, a, b, t) : {lhs == Nat.add(_, col(m, g, r, a, b, t)) : Nat}
+      {==}
+
+law cols_sym:
+  for +m: C.Plan
+  for +fas: List<&2, C.Floor>
+  for fbs: List<&2, C.Floor>
+  for +a: Nat
+  for +b: Nat
+  for +t: C.Travel
+  {cols(m, fas, fbs, a, b, t) == rows(m, fbs, fas, b, a, t) : Nat}
+
+def cols_sym(m, fas, fbs, a, b, t):
+  match fbs:
+    case Nil{}:
+      {==}
+    case Con{+g, +r}:
+      +lhs = Nat.add(col(m, g, fas, a, b, t), cols(m, fas, r, a, b, t))
+      %cols_sym(m, fas, r, a, b, t) : {lhs == Nat.add(L.pair_count.from(m, g, fas, b, a, t), _) : Nat}
+      %col_sym(m, g, fas, a, b, t) : {lhs == Nat.add(_, cols(m, fas, r, a, b, t)) : Nat}
+      {==}
+
+law pc_sym:
+  for +m: C.Plan
+  for +a: Nat
+  for +b: Nat
+  for +t: C.Travel
+  {L.pair_count(m, C.Plan.floors(m), a, b, t) == L.pair_count(m, C.Plan.floors(m), b, a, t) : Nat}
+
+def pc_sym(m, a, b, t):
+  +fs = C.Plan.floors(m)
+  +r1 = rows(m, fs, fs, a, b, t)
+  +c1 = cols(m, fs, fs, a, b, t)
+  +r2 = rows(m, fs, fs, b, a, t)
+  Equal.trans(Nat, L.pair_count(m, fs, a, b, t), r1, L.pair_count(m, fs, b, a, t), pc_rows(m, fs, a, b, t),
+    Equal.trans(Nat, r1, c1, L.pair_count(m, fs, b, a, t), fubini(m, fs, fs, a, b, t),
+      Equal.trans(Nat, c1, r2, L.pair_count(m, fs, b, a, t), cols_sym(m, fs, fs, a, b, t),
+        Equal.sym(Nat, L.pair_count(m, fs, b, a, t), r2, pc_rows(m, fs, b, a, t)))))
+
+def L.reciprocal(m, a, b, t, walk):
+  +m2 = m
+  +a2 = a
+  +b2 = b
+  +t2 = t
+  +w = walk
+  +fs = C.Plan.floors(m2)
+  Equal.trans(Nat, L.count(C.connect(m2), a2, b2, t2), L.pair_count(m2, fs, a2, b2, t2), L.count(C.connect(m2), b2, a2, t2),
+    bridge(m2, a2, b2, t2, w),
+    Equal.trans(Nat, L.pair_count(m2, fs, a2, b2, t2), L.pair_count(m2, fs, b2, a2, t2), L.count(C.connect(m2), b2, a2, t2),
+      pc_sym(m2, a2, b2, t2),
+      Equal.sym(Nat, L.count(C.connect(m2), b2, a2, t2), L.pair_count(m2, fs, b2, a2, t2), bridge(m2, b2, a2, t2, w))))
