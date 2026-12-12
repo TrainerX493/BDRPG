@@ -338,6 +338,11 @@ impl Project {
         self.maps.remove(&id)
     }
 
+    /// Like adding and removing maps, renaming stays outside map history.
+    pub fn rename_map(&mut self, id: MapId, name: String) -> bool {
+        self.maps.get_mut(&id).map(|map| map.name = name).is_some()
+    }
+
     pub fn edit_map(&mut self, id: MapId, edits: &[Edit]) -> Result<(), MapEditError> {
         let map = self.maps.get_mut(&id).ok_or(MapEditError::UnknownMap(id))?;
         map.history

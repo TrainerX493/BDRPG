@@ -1,4 +1,5 @@
 use bdrpg::dungeon::BoundaryKind;
+use bdrpg::project::MapId;
 use bdrpg::spatial::{Edge, Elevation};
 use bevy::color::Color as BevyColor;
 use bevy_egui::egui::{self, pos2, vec2, Color32, Mesh, Pos2, Rect, Sense, Vec2};
@@ -79,7 +80,7 @@ struct Segment {
 /// Draw data for one revision at one elevation, in cell units.
 #[derive(Default)]
 struct Plan {
-    key: Option<(u64, Elevation)>,
+    key: Option<(MapId, u64, Elevation)>,
     floors: Vec<Rect>,
     walls: Vec<Segment>,
     bounds: Option<Rect>,
@@ -87,7 +88,7 @@ struct Plan {
 
 impl Plan {
     fn rebuild(&mut self, session: &Session) {
-        let key = (session.revision(), session.elevation);
+        let key = (session.map_id(), session.revision(), session.elevation);
         if self.key == Some(key) {
             return;
         }
@@ -165,6 +166,8 @@ pub struct Canvas {
     plan: Plan,
     /// The pointer owns the session's stroke, so releasing the button commits it.
     drawing: bool,
+    /// Opening another map fits it to the canvas.
+    map: Option<MapId>,
 }
 
 impl Canvas {
@@ -174,6 +177,7 @@ impl Canvas {
             view,
             plan: Plan::default(),
             drawing: false,
+            map: None,
         }
     }
 
@@ -185,6 +189,14 @@ impl Canvas {
     pub fn show(&mut self, ui: &mut egui::Ui, session: &mut Session, message: &mut Option<String>) {
         let (frame, response) =
             ui.allocate_exact_size(ui.available_size(), Sense::click_and_drag());
+        if self
+            .map
+            .replace(session.map_id())
+            .is_some_and(|map| map != session.map_id())
+        {
+            self.fitting = true;
+            self.drawing = false;
+        }
         self.plan.rebuild(session);
         if self.fitting {
             self.view = Some(fit(frame, self.plan.bounds));
