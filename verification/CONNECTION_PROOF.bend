@@ -1970,3 +1970,328 @@ def L.one_way(m, a, b):
   +a2 = a
   +b2 = b
   one_way(m, a2, b2)
+
+# Continuation
+# ------------
+
+def some_eq(-h: Nat, -c: Nat, e: {Some{h} == Some{c} : Maybe<&2, Nat>}) -> {h == c : Nat}:
+  Equal.cong(Maybe<&2, Nat>, Nat, mm => Maybe.default(&2, Nat, mm, 0n), Some{h}, Some{c}, e)
+
+def none_some(-c: Nat, e: {None{} == Some{c} : Maybe<&2, Nat>}) -> Empty:
+  clash(Equal.cong(Maybe<&2, Nat>, Bool, mm => Maybe.is_some(&2, Nat, mm), None{}, Some{c}, e))
+
+def some_none(-c: Nat, e: {Some{c} == None{} : Maybe<&2, Nat>}) -> Empty:
+  none_some(c, Equal.sym(Maybe<&2, Nat>, Some{c}, None{}, e))
+
+law or_true_r:
+  for a: Bool
+  {Bool.or(a, True{}) == True{} : Bool}
+
+def or_true_r(a):
+  match a:
+    case False{}:
+      {==}
+    case True{}:
+      {==}
+
+law dist_r:
+  for e: Bool
+  for m: Bool
+  for o: Bool
+  {Bool.or(Bool.and(e, o), Bool.and(m, o)) == Bool.and(Bool.or(e, m), o) : Bool}
+
+def dist_r(e, m, o):
+  match e m o:
+    case True{} True{} True{}:
+      {==}
+    case True{} True{} False{}:
+      {==}
+    case True{} False{} True{}:
+      {==}
+    case True{} False{} False{}:
+      {==}
+    case False{} _ _:
+      {==}
+
+law le_zero:
+  for n: Nat
+  {Nat.is_le(0n, n) == True{} : Bool}
+
+def le_zero(n):
+  match n:
+    case 0n:
+      {==}
+    case 1n+p:
+      {==}
+
+law gap_refl:
+  for a: Nat
+  {C.gap(a, a) == 0n : Nat}
+
+def gap_refl(a):
+  match a:
+    case 0n:
+      {==}
+    case 1n+p:
+      gap_refl(p)
+
+law keep_member:
+  for ok: Bool
+  for -x: Nat
+  for -n: List<&2, Nat>
+  for -c: Nat
+  {C.member(C.keep(Nat, ok, x, n), c) == Bool.or(Bool.and(ok, Nat.is_eq(x, c)), C.member(n, c)) : Bool}
+
+def keep_member(ok, x, n, c):
+  match ok:
+    case False{}:
+      {==}
+    case True{}:
+      {==}
+
+law near_swap.go:
+  for +x: Nat
+  for +c: Nat
+  for +req: Nat
+  for +max: Nat
+  for hit: Bool
+  for +e: {Nat.is_eq(x, c) == hit : Bool}
+  {Bool.and(Nat.is_le(C.arc(x, req), max), Nat.is_eq(x, c)) == Bool.and(Nat.is_eq(x, c), Nat.is_le(C.arc(c, req), max)) : Bool}
+
+def near_swap.go(x, c, req, max, hit, e):
+  match hit:
+    case False{}:
+      %Equal.sym(Bool, Nat.is_eq(x, c), False{}, e) : {Bool.and(Nat.is_le(C.arc(x, req), max), _) == Bool.and(_, Nat.is_le(C.arc(c, req), max)) : Bool}
+      and_false(Nat.is_le(C.arc(x, req), max))
+    case True{}:
+      %Equal.sym(Bool, Nat.is_eq(x, c), True{}, e) : {Bool.and(Nat.is_le(C.arc(x, req), max), _) == Bool.and(_, Nat.is_le(C.arc(c, req), max)) : Bool}
+      %eq_sound(x, c, e) : {Bool.and(Nat.is_le(C.arc(x, req), max), True{}) == Nat.is_le(C.arc(_, req), max) : Bool}
+      and_true(Nat.is_le(C.arc(x, req), max))
+
+law near_member:
+  for xs: List<&2, Nat>
+  for +req: Nat
+  for +max: Nat
+  for +c: Nat
+  {C.member(C.near(xs, req, max), c) == Bool.and(C.member(xs, c), Nat.is_le(C.arc(c, req), max)) : Bool}
+
+def near_member(xs, req, max, c):
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{+x, +t}:
+      +ok = Nat.is_le(C.arc(x, req), max)
+      +eq = Nat.is_eq(x, c)
+      +o = Nat.is_le(C.arc(c, req), max)
+      +mt = C.member(t, c)
+      +lhs = C.member(C.keep(Nat, ok, x, C.near(t, req, max)), c)
+      %dist_r(eq, mt, o) : {lhs == _ : Bool}
+      %near_swap.go(x, c, req, max, eq, {==}) : {lhs == Bool.or(_, Bool.and(mt, o)) : Bool}
+      %near_member(t, req, max, c) : {lhs == Bool.or(Bool.and(ok, eq), _) : Bool}
+      keep_member(ok, x, C.near(t, req, max), c)
+
+def meet_nat(-a: Nat, -b: Nat, -c: Nat, ab: {a == b : Nat}, ac: {a == c : Nat}) -> {b == c : Nat}:
+  Equal.trans(Nat, b, a, c, Equal.sym(Nat, a, b, ab), ac)
+
+law all_same_mem.go:
+  for +y: Nat
+  for +r: List<&2, Nat>
+  for +h: Nat
+  for +d: Nat
+  for b: Bool
+  for +eb: {Nat.is_eq(y, d) == b : Bool}
+  for +ea: {Bool.and(Nat.is_eq(y, h), C.all_same(r, h)) == True{} : Bool}
+  for em: {Bool.or(b, C.member(r, d)) == True{} : Bool}
+  for ih: {C.all_same(r, h) == True{} : Bool} -> {C.member(r, d) == True{} : Bool} -> {d == h : Nat}
+  {d == h : Nat}
+
+def all_same_mem.go(y, r, h, d, b, eb, ea, em, ih):
+  match b:
+    case True{}:
+      meet_nat(y, d, h, eq_sound(y, d, eb), eq_sound(y, h, and_l(Nat.is_eq(y, h), C.all_same(r, h), ea)))
+    case False{}:
+      ih(and_r(Nat.is_eq(y, h), C.all_same(r, h), ea), em)
+
+law all_same_mem:
+  for t: List<&2, Nat>
+  for +h: Nat
+  for +d: Nat
+  for +ea: {C.all_same(t, h) == True{} : Bool}
+  for em: {C.member(t, d) == True{} : Bool}
+  {d == h : Nat}
+
+def all_same_mem(t, h, d, ea, em):
+  match t:
+    case Nil{}:
+      Empty.absurd({d == h : Nat}, clash(em))
+    case Con{+y, +r}:
+      all_same_mem.go(y, r, h, d, Nat.is_eq(y, d), {==}, ea, em, ea2 => em2 => all_same_mem(r, h, d, ea2, em2))
+
+law only_unique.go:
+  for +h: Nat
+  for +t: List<&2, Nat>
+  for +c: Nat
+  for +d: Nat
+  for s: Bool
+  for es: {C.all_same(t, h) == s : Bool}
+  for e: {C.only.pick(h, s) == Some{c} : Maybe<&2, Nat>}
+  for k: Bool
+  for +ek: {Nat.is_eq(h, d) == k : Bool}
+  for md: {Bool.or(k, C.member(t, d)) == True{} : Bool}
+  {d == c : Nat}
+
+def only_unique.go(h, t, c, d, s, es, e, k, ek, md):
+  match s:
+    case False{}:
+      Empty.absurd({d == c : Nat}, none_some(c, e))
+    case True{}:
+      match k:
+        case True{}:
+          meet_nat(h, d, c, eq_sound(h, d, ek), some_eq(h, c, e))
+        case False{}:
+          Equal.trans(Nat, d, h, c, all_same_mem(t, h, d, es, md), some_eq(h, c, e))
+
+law only_unique:
+  for xs: List<&2, Nat>
+  for +c: Nat
+  for +d: Nat
+  for e: {C.only(xs) == Some{c} : Maybe<&2, Nat>}
+  for md: {C.member(xs, d) == True{} : Bool}
+  {d == c : Nat}
+
+def only_unique(xs, c, d, e, md):
+  match xs:
+    case Nil{}:
+      Empty.absurd({d == c : Nat}, none_some(c, e))
+    case Con{+h, +t}:
+      only_unique.go(h, t, c, d, C.all_same(t, h), {==}, e, Nat.is_eq(h, d), {==}, md)
+
+law only_member.go:
+  for +h: Nat
+  for +t: List<&2, Nat>
+  for +c: Nat
+  for s: Bool
+  for e: {C.only.pick(h, s) == Some{c} : Maybe<&2, Nat>}
+  {C.member(h <> t, c) == True{} : Bool}
+
+def only_member.go(h, t, c, s, e):
+  match s:
+    case False{}:
+      Empty.absurd({C.member(h <> t, c) == True{} : Bool}, none_some(c, e))
+    case True{}:
+      %some_eq(h, c, e) : {Bool.or(Nat.is_eq(h, _), C.member(t, _)) == True{} : Bool}
+      %Equal.sym(Bool, Nat.is_eq(h, h), True{}, eq_refl(h)) : {Bool.or(_, C.member(t, h)) == True{} : Bool}
+      {==}
+
+law only_member:
+  for xs: List<&2, Nat>
+  for +c: Nat
+  for e: {C.only(xs) == Some{c} : Maybe<&2, Nat>}
+  {C.member(xs, c) == True{} : Bool}
+
+def only_member(xs, c, e):
+  match xs:
+    case Nil{}:
+      Empty.absurd({C.member(Nil{}, c) == True{} : Bool}, none_some(c, e))
+    case Con{+h, +t}:
+      only_member.go(h, t, c, C.all_same(t, h), e)
+
+law choose_sound.go:
+  for +exits: List<&2, Nat>
+  for +req: Nat
+  for +max: Nat
+  for +c: Nat
+  for hit: Bool
+  for eh: {C.member(exits, req) == hit : Bool}
+  for got: {C.choose.pick(exits, req, max, hit) == Some{c} : Maybe<&2, Nat>}
+  {Bool.and(C.member(exits, c), Nat.is_le(C.arc(c, req), max)) == True{} : Bool}
+
+def choose_sound.go(exits, req, max, c, hit, eh, got):
+  match hit:
+    case True{}:
+      %some_eq(req, c, got) : {Bool.and(C.member(exits, _), Nat.is_le(C.arc(_, req), max)) == True{} : Bool}
+      %Equal.sym(Bool, C.member(exits, req), True{}, eh) : {Bool.and(_, Nat.is_le(C.arc(req, req), max)) == True{} : Bool}
+      %Equal.sym(Nat, C.gap(req, req), 0n, gap_refl(req)) : {Nat.is_le(Nat.min(_, Nat.sub(32n, _)), max) == True{} : Bool}
+      le_zero(max)
+    case False{}:
+      Equal.trans(Bool, Bool.and(C.member(exits, c), Nat.is_le(C.arc(c, req), max)), C.member(C.near(exits, req, max), c), True{},
+        Equal.sym(Bool, C.member(C.near(exits, req, max), c), Bool.and(C.member(exits, c), Nat.is_le(C.arc(c, req), max)),
+          near_member(exits, req, max, c)),
+        only_member(C.near(exits, req, max), c, got))
+
+def L.choose_sound(exits, req, max, c, got):
+  +exits2 = exits
+  +req2 = req
+  +max2 = max
+  +c2 = c
+  choose_sound.go(exits2, req2, max2, c2, C.member(exits2, req2), {==}, got)
+
+def L.choose_unique(exits, req, max, c, d, miss, got, near):
+  +exits2 = exits
+  +req2 = req
+  +max2 = max
+  +c2 = c
+  +d2 = d
+  +n = C.near(exits2, req2, max2)
+  +got2 = Equal.trans(Maybe<&2, Nat>, C.only(n), C.choose(exits2, req2, max2), Some{c2},
+    Equal.sym(Maybe<&2, Nat>, C.choose(exits2, req2, max2), C.only(n),
+      Equal.cong(Bool, Maybe<&2, Nat>, v => C.choose.pick(exits2, req2, max2, v), C.member(exits2, req2), False{}, miss)),
+    got)
+  +md = Equal.trans(Bool, C.member(n, d2), Bool.and(C.member(exits2, d2), Nat.is_le(C.arc(d2, req2), max2)), True{},
+    near_member(exits2, req2, max2, d2), near)
+  only_unique(n, c2, d2, got2, md)
+
+# Some w in xs other than h.
+def other_in(xs: List<&2, Nat>, h: Nat) -> Type:
+  Sigma<&1, &1, Nat, w => {Bool.and(C.member(xs, w), Bool.not(Nat.is_eq(w, h))) == True{} : Bool}>
+
+def all_same_witness.step(
+  +y: Nat, +r: List<&2, Nat>, +h: Nat,
+  p: other_in(r, h)
+) -> other_in(y <> r, h):
+  match p:
+    case (+w, +pw):
+      +mw = and_l(C.member(r, w), Bool.not(Nat.is_eq(w, h)), pw)
+      (w, both(Bool.or(Nat.is_eq(y, w), C.member(r, w)), Bool.not(Nat.is_eq(w, h)),
+        Equal.trans(Bool, Bool.or(Nat.is_eq(y, w), C.member(r, w)), Bool.or(Nat.is_eq(y, w), True{}), True{},
+          Equal.cong(Bool, Bool, v => Bool.or(Nat.is_eq(y, w), v), C.member(r, w), True{}, mw),
+          or_true_r(Nat.is_eq(y, w))),
+        and_r(C.member(r, w), Bool.not(Nat.is_eq(w, h)), pw)))
+
+law all_same_witness.own:
+  for +y: Nat
+  for +r: List<&2, Nat>
+  for +h: Nat
+  for eb: {Nat.is_eq(y, h) == False{} : Bool}
+  {Bool.and(C.member(y <> r, y), Bool.not(Nat.is_eq(y, h))) == True{} : Bool}
+
+def all_same_witness.own(y, r, h, eb):
+  %Equal.sym(Bool, Nat.is_eq(y, y), True{}, eq_refl(y)) : {Bool.and(Bool.or(_, C.member(r, y)), Bool.not(Nat.is_eq(y, h))) == True{} : Bool}
+  %Equal.sym(Bool, Nat.is_eq(y, h), False{}, eb) : {Bool.not(_) == True{} : Bool}
+  {==}
+
+def all_same_witness.go(
+  +y: Nat, +r: List<&2, Nat>, +h: Nat, b: Bool,
+  +eb: {Nat.is_eq(y, h) == b : Bool},
+  e: {Bool.and(b, C.all_same(r, h)) == False{} : Bool},
+  ih: {C.all_same(r, h) == False{} : Bool} -> other_in(r, h)
+) -> other_in(y <> r, h):
+  match b:
+    case False{}:
+      (y, all_same_witness.own(y, r, h, eb))
+    case True{}:
+      all_same_witness.step(y, r, h, ih(e))
+
+law all_same_witness:
+  for t: List<&2, Nat>
+  for +h: Nat
+  for e: {C.all_same(t, h) == False{} : Bool}
+  exs w: Nat
+  {Bool.and(C.member(t, w), Bool.not(Nat.is_eq(w, h))) == True{} : Bool}
+
+def all_same_witness(t, h, e):
+  match t:
+    case Nil{}:
+      (0n, Empty.absurd({Bool.and(C.member(Nil{}, 0n), Bool.not(Nat.is_eq(0n, h))) == True{} : Bool}, clash2(e)))
+    case Con{+y, +r}:
+      all_same_witness.go(y, r, h, Nat.is_eq(y, h), {==}, e, e2 => all_same_witness(r, h, e2))
