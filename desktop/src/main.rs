@@ -1,15 +1,20 @@
 mod bench;
 mod canvas;
+mod dialogs;
+mod workspace;
 
-use bdrpg::navigation::FollowError;
 use bdrpg::project::MapId;
 use bdrpg::spatial::Elevation;
 use bevy::prelude::*;
-use bevy::window::{PresentMode, PrimaryWindow, RequestRedraw, WindowResized, WindowResolution};
+use bevy::window::{
+    PresentMode, PrimaryWindow, RequestRedraw, WindowCloseRequested, WindowResized,
+    WindowResolution,
+};
 use bevy::winit::WinitSettings;
 use bevy_egui::{egui, EguiContexts, EguiPlugin, EguiPrimaryContextPass};
 use canvas::{Canvas, View};
-use editor_model::{Session, Tool};
+use dialogs::{After, Dialog, Purpose};
+use editor_model::Session;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -101,6 +106,29 @@ struct Editor {
     message: Option<String>,
     was_focused: bool,
     bench: Option<bench::Bench>,
+    dialog: Option<Dialog>,
+    /// The Map List row whose details the Inspector shows.
+    selected: MapId,
+    renaming: Option<Rename>,
+    left_open: bool,
+    right_open: bool,
+    quit: bool,
+}
+
+struct Rename {
+    id: MapId,
+    text: String,
+    started: bool,
+}
+
+impl Editor {
+    fn replace_session(&mut self, session: Session) {
+        self.selected = session.map_id();
+        self.session = session;
+        self.canvas = Canvas::new(None);
+        self.renaming = None;
+        self.dialog = None;
+    }
 }
 
 fn main() -> ExitCode {
@@ -141,6 +169,7 @@ fn main() -> ExitCode {
                     },
                     ..default()
                 }),
+                close_when_requested: false,
                 ..default()
             }),
             EguiPlugin::default(),
@@ -152,16 +181,22 @@ fn main() -> ExitCode {
         })
         .insert_resource(ClearColor(canvas::BACKGROUND_BEVY))
         .insert_resource(Editor {
+            selected: session.map_id(),
             session,
             canvas: Canvas::new(args.view),
             message: None,
             was_focused: true,
             bench,
+            dialog: None,
+            renaming: None,
+            left_open: true,
+            right_open: true,
+            quit: false,
         })
         .add_systems(Startup, |mut commands: Commands| {
             commands.spawn(Camera2d);
         })
-        .add_systems(Update, redraw_after_resize)
+        .add_systems(Update, (redraw_after_resize, guard_close))
         .add_systems(EguiPrimaryContextPass, ui)
         .run();
     ExitCode::SUCCESS
@@ -178,6 +213,18 @@ fn redraw_after_resize(
     }
     if *pending > 0 {
         *pending -= 1;
+        redraw.write(RequestRedraw);
+    }
+}
+
+/// Closing the window with unsaved changes asks first.
+fn guard_close(
+    mut requests: MessageReader<WindowCloseRequested>,
+    mut editor: ResMut<Editor>,
+    mut redraw: MessageWriter<RequestRedraw>,
+) {
+    if requests.read().count() > 0 {
+        dialogs::request(&mut editor, After::Quit);
         redraw.write(RequestRedraw);
     }
 }
@@ -202,7 +249,9 @@ fn ui(
     }
     editor.was_focused = window.focused;
 
-    shortcuts(&ctx, editor);
+    if editor.dialog.is_none() && !ctx.egui_wants_keyboard_input() {
+        shortcuts(&ctx, editor);
+    }
 
     let mut root = egui::Ui::new(
         ctx.clone(),
@@ -211,29 +260,33 @@ fn ui(
             .layer_id(egui::LayerId::background())
             .max_rect(ctx.viewport_rect()),
     );
-    egui::Panel::top("tools").show(&mut root, |ui| toolbar(ui, editor));
-    egui::Panel::bottom("status").show(&mut root, |ui| status(ui, editor));
-    egui::CentralPanel::no_frame().show(&mut root, |ui| {
-        editor
-            .canvas
-            .show(ui, &mut editor.session, &mut editor.message)
-    });
+    workspace::show(&mut root, editor);
+    dialogs::show(&ctx, editor);
+    if editor.quit {
+        exit.write(AppExit::Success);
+    }
     Ok(())
 }
 
 fn shortcuts(ctx: &egui::Context, editor: &mut Editor) {
     use egui::{Key, KeyboardShortcut, Modifiers};
     let command = |key| KeyboardShortcut::new(Modifiers::COMMAND, key);
-    let (escape, redo, undo, save) = ctx.input_mut(|i| {
-        let escape = i.key_pressed(Key::Escape);
-        // Shift+Z first: Ctrl+Z also matches while Shift is held.
-        let redo = i.consume_shortcut(&KeyboardShortcut::new(
-            Modifiers::COMMAND | Modifiers::SHIFT,
-            Key::Z,
-        )) || i.consume_shortcut(&command(Key::Y));
-        let undo = i.consume_shortcut(&command(Key::Z));
-        let save = i.consume_shortcut(&command(Key::S));
-        (escape, redo, undo, save)
+    let command_shift = |key| KeyboardShortcut::new(Modifiers::COMMAND | Modifiers::SHIFT, key);
+    let (escape, redo, undo, save_as, save, open, new, quit) = ctx.input_mut(|i| {
+        // Shift first: Ctrl+Z also matches while Shift is held.
+        let redo =
+            i.consume_shortcut(&command_shift(Key::Z)) || i.consume_shortcut(&command(Key::Y));
+        let save_as = i.consume_shortcut(&command_shift(Key::S));
+        (
+            i.key_pressed(Key::Escape),
+            redo,
+            i.consume_shortcut(&command(Key::Z)),
+            save_as,
+            i.consume_shortcut(&command(Key::S)),
+            i.consume_shortcut(&command(Key::O)),
+            i.consume_shortcut(&command(Key::N)),
+            i.consume_shortcut(&command(Key::Q)),
+        )
     });
     if escape {
         editor.session.cancel_stroke();
@@ -245,95 +298,15 @@ fn shortcuts(ctx: &egui::Context, editor: &mut Editor) {
         editor.session.redo();
     }
     if save {
-        save_project(editor);
+        let directory = editor.session.directory().to_path_buf();
+        dialogs::save(editor, directory, false, None, false);
+    } else if save_as {
+        dialogs::ask_path(editor, Purpose::SaveAs);
+    } else if open {
+        dialogs::ask_path(editor, Purpose::Open);
+    } else if new {
+        dialogs::ask_path(editor, Purpose::New);
+    } else if quit {
+        dialogs::request(editor, After::Quit);
     }
-}
-
-fn save_project(editor: &mut Editor) {
-    editor.message = editor.session.save().err().map(|err| err.to_string());
-}
-
-fn toolbar(ui: &mut egui::Ui, editor: &mut Editor) {
-    ui.horizontal(|ui| {
-        let session = &mut editor.session;
-        for (tool, name) in [
-            (Tool::Floor, "Floor"),
-            (Tool::Erase, "Erase"),
-            (Tool::Wall, "Wall"),
-            (Tool::Door, "Door"),
-            (Tool::Opening, "Opening"),
-            (Tool::Clear, "Clear"),
-        ] {
-            ui.selectable_value(&mut session.tool, tool, name);
-        }
-        ui.separator();
-        let mut exterior = session.map().dungeon().exterior_walls();
-        if ui
-            .checkbox(&mut exterior, "Exterior walls")
-            .on_hover_text("Generate walls along floor edges that face nothing")
-            .changed()
-        {
-            editor.message = session
-                .set_exterior_walls(exterior)
-                .err()
-                .map(|err| format!("Exterior walls rejected: {err}"));
-        }
-        ui.separator();
-        ui.label("Elevation");
-        let mut level = session.elevation.0;
-        ui.add(egui::DragValue::new(&mut level));
-        session.elevation = Elevation(level);
-        ui.separator();
-        if ui
-            .add_enabled(session.can_undo(), egui::Button::new("Undo"))
-            .on_hover_text("Ctrl+Z")
-            .clicked()
-        {
-            session.undo();
-        }
-        if ui
-            .add_enabled(session.can_redo(), egui::Button::new("Redo"))
-            .on_hover_text("Ctrl+Shift+Z or Ctrl+Y")
-            .clicked()
-        {
-            session.redo();
-        }
-        if ui
-            .add_enabled(session.unsaved(), egui::Button::new("Save"))
-            .on_hover_text("Ctrl+S")
-            .clicked()
-        {
-            save_project(editor);
-        }
-    });
-}
-
-fn status(ui: &mut egui::Ui, editor: &Editor) {
-    let session = &editor.session;
-    ui.horizontal(|ui| {
-        ui.label(format!(
-            "Map {}: {}",
-            session.map_id().0,
-            session.map().name
-        ));
-        ui.separator();
-        ui.label(format!("Revision {}", session.revision()));
-        ui.separator();
-        ui.label(if session.unsaved() {
-            "● Unsaved"
-        } else {
-            "Saved"
-        });
-        ui.separator();
-        ui.label(match session.playable() {
-            Ok(()) => "Playable from the start".into(),
-            Err(FollowError::MissingStart) => "Not playable: no start floor".into(),
-            Err(FollowError::Blocked(cause)) => format!("Not playable: start blocked by {cause:?}"),
-            Err(err) => format!("Not playable: {err:?}"),
-        });
-        if let Some(message) = &editor.message {
-            ui.separator();
-            ui.label(message);
-        }
-    });
 }
