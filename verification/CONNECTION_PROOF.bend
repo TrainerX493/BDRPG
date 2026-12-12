@@ -3236,3 +3236,103 @@ def L.turn_range(h, t):
       md_lt(Nat.add(h, n))
     case C.Neg{n}:
       md_lt(Nat.add(h, Nat.sub(32n, md(1n+n))))
+
+law lt_le:
+  for q: Nat
+  for k: Nat
+  for h: {Nat.is_lt(q, 1n+k) == True{} : Bool}
+  {Nat.is_le(q, k) == True{} : Bool}
+
+def lt_le(q, k, h):
+  match q k:
+    case 0n _:
+      le_zero(k)
+    case 1n+p 0n:
+      Empty.absurd({Nat.is_le(1n+p, 0n) == True{} : Bool},
+        clash(Equal.trans(Bool, False{}, Nat.is_lt(p, 0n), True{}, Equal.sym(Bool, Nat.is_lt(p, 0n), False{}, lt_zero(p)), h)))
+    case 1n+p 1n+j:
+      lt_le(p, j, h)
+
+law sub_succ:
+  for a: Nat
+  for b: Nat
+  for le: {Nat.is_le(b, a) == True{} : Bool}
+  {Nat.sub(1n+a, b) == 1n+Nat.sub(a, b) : Nat}
+
+def sub_succ(a, b, le):
+  match a b:
+    case _ 0n:
+      Equal.cong(Nat, Nat, n => 1n+n, a, Nat.sub(a, 0n), Equal.sym(Nat, Nat.sub(a, 0n), a, sub_zero(a)))
+    case 0n 1n+q:
+      Empty.absurd({Nat.sub(1n, 1n+q) == 1n : Nat}, clash(le))
+    case 1n+p 1n+q:
+      sub_succ(p, q, le)
+
+law tsn.go:
+  for +h: Nat
+  for +q: Nat
+  for k: Bool
+  for +ek: {Nat.is_eq(q, 31n) == k : Bool}
+  for +lt: {Nat.is_lt(q, 32n) == True{} : Bool}
+  {md(Nat.add(h, Nat.sub(32n, q))) == bump(md(Nat.add(h, Nat.sub(32n, bump(q))))) : Nat}
+
+def tsn.go(h, q, k, ek, lt):
+  match k:
+    case True{}:
+      %Equal.sym(Nat, q, 31n, eq_sound(q, 31n, ek)) : {md(Nat.add(h, Nat.sub(32n, _))) == bump(md(Nat.add(h, Nat.sub(32n, bump(_))))) : Nat}
+      Equal.trans(Nat, md(Nat.add(h, 1n)), md(1n+h), bump(md(Nat.add(h, 32n))),
+        Equal.cong(Nat, Nat, z => md(z), Nat.add(h, 1n), 1n+h,
+          Equal.trans(Nat, Nat.add(h, 1n), 1n+Nat.add(h, 0n), 1n+h, add_succ(h, 0n),
+            Equal.cong(Nat, Nat, z => 1n+z, Nat.add(h, 0n), h, add_zero(h)))),
+        Equal.trans(Nat, md(1n+h), bump(md(h)), bump(md(Nat.add(h, 32n))), md_succ(h),
+          Equal.cong(Nat, Nat, z => bump(z), md(h), md(Nat.add(h, 32n)), Equal.sym(Nat, md(Nat.add(h, 32n)), md(h), md_32(h)))))
+    case False{}:
+      %Equal.sym(Nat, bump(q), 1n+q, bump_no(q, ek)) : {md(Nat.add(h, Nat.sub(32n, q))) == bump(md(Nat.add(h, Nat.sub(32n, _)))) : Nat}
+      +s = Nat.sub(31n, q)
+      Equal.trans(Nat, md(Nat.add(h, Nat.sub(32n, q))), md(Nat.add(h, 1n+s)), bump(md(Nat.add(h, s))),
+        Equal.cong(Nat, Nat, z => md(Nat.add(h, z)), Nat.sub(32n, q), 1n+s, sub_succ(31n, q, lt_le(q, 31n, lt))),
+        Equal.trans(Nat, md(Nat.add(h, 1n+s)), md(1n+Nat.add(h, s)), bump(md(Nat.add(h, s))),
+          Equal.cong(Nat, Nat, z => md(z), Nat.add(h, 1n+s), 1n+Nat.add(h, s), add_succ(h, s)),
+          md_succ(Nat.add(h, s))))
+
+law turn_succ.go:
+  for +h: Nat
+  for +t: C.Int
+  {C.turn(h, C.Int.succ(t)) == md(1n+C.turn(h, t)) : Nat}
+
+def turn_succ.go(h, t):
+  match t:
+    case C.Pos{+n}:
+      +y = Nat.add(h, n)
+      Equal.trans(Nat, md(Nat.add(h, 1n+n)), bump(md(y)), md(1n+md(y)),
+        Equal.trans(Nat, md(Nat.add(h, 1n+n)), md(1n+y), bump(md(y)),
+          Equal.cong(Nat, Nat, z => md(z), Nat.add(h, 1n+n), 1n+y, add_succ(h, n)), md_succ(y)),
+        Equal.sym(Nat, md(1n+md(y)), bump(md(y)),
+          Equal.trans(Nat, md(1n+md(y)), bump(md(md(y))), bump(md(y)), md_succ(md(y)),
+            Equal.cong(Nat, Nat, z => bump(z), md(md(y)), md(y), md_md(y)))))
+    case C.Neg{0n}:
+      +y = Nat.add(h, 31n)
+      Equal.trans(Nat, md(Nat.add(h, 0n)), md(h), md(1n+md(y)),
+        Equal.cong(Nat, Nat, z => md(z), Nat.add(h, 0n), h, add_zero(h)),
+        Equal.trans(Nat, md(h), md(Nat.add(h, 32n)), md(1n+md(y)), Equal.sym(Nat, md(Nat.add(h, 32n)), md(h), md_32(h)),
+          Equal.trans(Nat, md(Nat.add(h, 32n)), bump(md(y)), md(1n+md(y)),
+            Equal.trans(Nat, md(Nat.add(h, 32n)), md(1n+y), bump(md(y)),
+              Equal.cong(Nat, Nat, z => md(z), Nat.add(h, 32n), 1n+y, add_succ(h, 31n)), md_succ(y)),
+            Equal.sym(Nat, md(1n+md(y)), bump(md(y)),
+              Equal.trans(Nat, md(1n+md(y)), bump(md(md(y))), bump(md(y)), md_succ(md(y)),
+                Equal.cong(Nat, Nat, z => bump(z), md(md(y)), md(y), md_md(y)))))))
+    case C.Neg{1n+n}:
+      +q = md(1n+n)
+      +y = Nat.add(h, Nat.sub(32n, md(2n+n)))
+      +w = bump(md(Nat.add(h, Nat.sub(32n, bump(q)))))
+      Equal.trans(Nat, md(Nat.add(h, Nat.sub(32n, q))), w, md(1n+md(y)),
+        tsn.go(h, q, Nat.is_eq(q, 31n), {==}, md_lt(1n+n)),
+        Equal.sym(Nat, md(1n+md(y)), w,
+          Equal.trans(Nat, md(1n+md(y)), bump(md(md(y))), w, md_succ(md(y)),
+            Equal.trans(Nat, bump(md(md(y))), bump(md(y)), w, Equal.cong(Nat, Nat, z => bump(z), md(md(y)), md(y), md_md(y)),
+              Equal.cong(Nat, Nat, z => bump(md(Nat.add(h, Nat.sub(32n, z)))), md(2n+n), bump(q), md_succ(1n+n))))))
+
+def L.turn_succ(h, t):
+  +h2 = h
+  +t2 = t
+  turn_succ.go(h2, t2)
