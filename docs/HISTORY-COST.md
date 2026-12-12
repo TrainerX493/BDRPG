@@ -33,7 +33,7 @@ Those rounds edit east of the square, in buckets the map does not fill yet. Afte
 - `log_row_kib`: the north walls of the middle half of row 32 (64 sides at 128²);
 - `log_column_kib`: the north walls of the middle half of column 64 (64 sides dense, 8 sparse);
 - `log_full_row_kib`: every north wall of row 32 (128 sides);
-- `log_band_line_kib`: the west walls of row 63 and the north walls of row 64 across the whole map (256 sides dense, 128 sparse), which straddle a band boundary.
+- `log_band_line_kib`: the west walls of row 63 and the north walls of row 64 across the whole map (256 sides dense, 128 sparse). Only the dense map straddles a band boundary; the sparse fixture has no west walls, so there it is a second full row.
 
 Outside the timed sections, a replay oracle checks the map after each phase. It applies the transactions that should be in effect to the fixture and compares floors, boundaries, transitions, stair runs, start, surfaces and anchors.
 
@@ -45,7 +45,7 @@ The example installs a counting global allocator that tracks live requested heap
 
 ## Results
 
-Release build on the development host, an Intel Core i7-1185G7 (8 threads, `powersave` governor), 2026-12-11. Before is master at `56c1a40`, with whole-map snapshots; after is H1 (#43) with 16-row bands. Five runs alternated before and after for the sparse fixture, the dense fixture and `compile_cost 128`, at load 2.0–2.3. Each cell gives the median and the range. Heap sizes were identical in every run.
+Release build on the development host, an Intel Core i7-1185G7 (8 threads, `powersave` governor), 2026-12-11. Before is master at `56c1a40`, with whole-map snapshots, measured with the current `history_cost` built against that commit's kernel, because the example there lacked the in-map workloads; after is H1 (#43) with 16-row bands. Five runs alternated before and after for the sparse fixture, the dense fixture and `compile_cost 128`, at load 2.0–2.3. Each cell gives the median and the range. Heap sizes were identical in every run.
 
 | Measure at 128² | Sparse, before | Sparse, after | Dense, before | Dense, after |
 |---|---|---|---|---|
@@ -78,11 +78,11 @@ Cells and edges order by x first, so a bucket can only hold part of one column, 
 | 32 | 1,711 / 5,200 KiB | 2,575 KiB | 22,497 KiB | 2,952 KiB | 42,672 KiB | 83,022 KiB | 0.80 ms |
 | 64 | 1,493 / 5,322 KiB | 1,779 KiB | 44,025 KiB | 2,853 KiB | 86,525 KiB | 171,525 KiB | 0.54 ms |
 
-Sixteen rows give the smallest sum for in-map row and column strokes on the dense map. Eight rows save 1 MiB on the row stroke but cost 3 MiB more on the column stroke and the outside workload, and more map heap. `compile_cost 128` was flat across heights (39.5–41.5 ms).
+Sixteen rows give the smallest sum for in-map row and column strokes on the dense map. Eight rows save 1 MiB on the row stroke and lower the full-width and band-line cases (19.2 and 31.1 MiB against 23.6 and 43.7 MiB), but cost 3 MiB more on the column stroke and the outside workload, and more map heap. `compile_cost 128` was flat across heights (39.5–41.5 ms).
 
 ## Reading the results
 
-- **Memory.** A revision keeps the buckets its transaction touched plus its own bucket index, and never more than one copy of the map. On a filled 128² map, 50 strokes inside the map keep 3.2–5.1 MiB with sparse walls and 4.1–13.5 MiB with dense walls, against 73.1 and 261.8 MiB with whole snapshots. Logs share nothing across maps, so four sparse maps edited with 64-wall rows keep 20.5 MiB, down from 295 MiB.
+- **Memory.** A revision keeps the buckets its transaction touched plus its own bucket index, and never more than one copy of the map. On a filled 128² map, 50 strokes of 64 walls inside the map keep 3.2–5.1 MiB with sparse walls and 4.1–13.5 MiB with dense walls, and full-width strokes keep 7.2 and 23.6 MiB, against 73.1 and 261.8 MiB with whole snapshots. Logs share nothing across maps, so four sparse maps edited with 64-wall rows keep 20.5 MiB, down from 295 MiB.
 - **Cost of the buckets.** The sparse map takes 51 % more heap than before (2,256 against 1,497 KiB) and the dense one 4 % more, because each short bucket carries its own tree and `Arc` header.
 - **Time.** A transaction no longer copies the whole map or compares it with its predecessor, so it takes about 21–23 µs instead of 0.5–1.9 ms. Undo and redo still swap maps in about 0.1 µs. Compiling dominates every edit, and its cost did not change.
 - **Worst case.** A transaction that touches every bucket copies the whole map, as every revision did before. The worst stroke measured, full width across a band line on the dense map, keeps 43.7 MiB per 50 revisions. Nothing caps this, because undo is never shortened, so about six dense maps edited only with such strokes would pass the budget.
