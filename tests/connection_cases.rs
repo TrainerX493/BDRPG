@@ -9,13 +9,13 @@ fn the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expe
     let mut wrong = Vec::new();
     for c in &cases {
         for (side, got) in [
-            ("reference", reference(&c.query)),
-            ("kernel", kernel(&c.query).unwrap()),
+            ("reference", reference(&c.request.query)),
+            ("kernel", kernel(&c.request.query).unwrap()),
         ] {
             if got != c.expected {
                 wrong.push(format!(
                     "{}: {side} {got:?}, expected {:?}",
-                    c.label, c.expected
+                    c.request.label, c.expected
                 ));
             }
         }
@@ -24,10 +24,8 @@ fn the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expe
     for kind in ["H ", "M "] {
         for category in CATEGORIES {
             assert!(
-                cases
-                    .iter()
-                    .any(|c| c.line.starts_with(kind)
-                        && c.label.starts_with(&format!("{category}/"))),
+                cases.iter().any(|c| c.request.line.starts_with(kind)
+                    && c.request.label.starts_with(&format!("{category}/"))),
                 "no {kind}{category} case"
             );
         }
@@ -55,4 +53,25 @@ fn kernel_continuation_matches_the_reference_on_every_short_exit_list() {
         }
     }
     assert_eq!(checked, 1057 * 32 * 17);
+}
+
+#[path = "../fixtures/connection_graphs.rs"]
+mod connection_graphs;
+
+#[test]
+fn generated_connections_agree_with_the_kernel() {
+    use connection_graphs::{generated, FAST_COUNT, SEEDS};
+
+    for seed in SEEDS {
+        for request in generated(seed, FAST_COUNT) {
+            let request = request.unwrap();
+            let expected = reference(&request.query);
+            let actual = kernel(&request.query).unwrap_or_else(|e| panic!("{}: {e}", request.line));
+            assert_eq!(
+                actual, expected,
+                "DISAGREE {} (kernel vs reference)",
+                request.line
+            );
+        }
+    }
 }

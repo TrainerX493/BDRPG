@@ -1,0 +1,27 @@
+Source mutation controls on seed 60, first 11 cases
+a1dc6f73e59d2be917e08cdc91323f3a1ad0ad4e85638f5da27f64d648dff874  docs/reviews/evidence/2026-12-11-bend-generated-comparison/controls.py
+d70b97b1204fa47f4692a7dff47ea8a788be4820a22f09b971427871ce34d11d  verification/connection-definitions.sha256
+
+load before 6.89 6.51 4.11
+verification/connections.bend: OK
+verification/connection_parity.bend: OK
+seed 60, 11 generated cases
+Rust: 11/11 agree in 0 ms
+887 bytes of queries in 1 batches
+Bend run 1: exit 0 in 649 ms
+11 cases: 11 agree, 0 disagree, 0 missing
+kernel upper-door: DISAGREE M generated/60/3/doors-both-faces 2 95:6:-8:32766,56:5:-8:32764 56:W:open,95:W:door,56:E:door -: reference Links([(56, 95, Door(3)), (95, 56, Door(3))]), kernel Links([(56, 95, Door(2)), (95, 56, Door(2))]), Bend None, fixture None
+kernel heading-33: DISAGREE H generated/60/10/heading-33 33 27 0 12,25,26,28,25,24,28,24,26,28,27,12,28,12,24: reference Invalid, kernel Heading { requested: 28, chosen: Some(28) }, Bend None, fixture None
+kernel exclusive-reach: DISAGREE M generated/60/5/exact-reach 4 77:-6:3:32762,40:-6:4:32766 - -: reference Links([(40, 77, Walk), (77, 40, Walk)]), kernel Links([(40, 77, Walk)]), Bend None, fixture None
+kernel duplicate-portal: DISAGREE M generated/60/7/repeated-portals 3 102:-3:-5:-400,94:-3:-6:-397 - 102:94,94:94,102:94,94:94: reference Links([(94, 94, Portal), (94, 94, Portal), (94, 102, Walk), (102, 94, Walk), (102, 94, Portal), (102, 94, Portal)]), kernel Links([(94, 94, Portal), (94, 102, Walk), (102, 94, Walk), (102, 94, Portal)]), Bend None, fixture None
+reference upper-door: DISAGREE M generated/60/3/doors-both-faces 2 95:6:-8:32766,56:5:-8:32764 56:W:open,95:W:door,56:E:door -: reference Links([(56, 95, Door(2)), (95, 56, Door(2))]), kernel Links([(56, 95, Door(3)), (95, 56, Door(3))]), Bend None, fixture None
+reference heading-33: DISAGREE H generated/60/10/heading-33 33 27 0 12,25,26,28,25,24,28,24,26,28,27,12,28,12,24: reference Heading { requested: 28, chosen: Some(28) }, kernel Invalid, Bend None, fixture None
+reference exclusive-reach: DISAGREE M generated/60/5/exact-reach 4 77:-6:3:32762,40:-6:4:32766 - -: reference Links([]), kernel Links([(40, 77, Walk), (77, 40, Walk)]), Bend None, fixture None
+reference duplicate-portal: DISAGREE M generated/60/7/repeated-portals 3 102:-3:-5:-400,94:-3:-6:-397 - 102:94,94:94,102:94,94:94: reference Links([(94, 94, Portal), (94, 102, Walk), (102, 94, Walk), (102, 94, Portal)]), kernel Links([(94, 94, Portal), (94, 94, Portal), (94, 102, Walk), (102, 94, Walk), (102, 94, Portal), (102, 94, Portal)]), Bend None, fixture None
+Bend upper-door: DISAGREE M generated/60/3/doors-both-faces 2 95:6:-8:32766,56:5:-8:32764 56:W:open,95:W:door,56:E:door -: reference Links([(56, 95, Door(3)), (95, 56, Door(3))]), kernel Links([(56, 95, Door(3)), (95, 56, Door(3))]), Bend Some(Links([(56, 95, Door(2)), (95, 56, Door(2))])), fixture None
+Bend heading-33 hash control: verification/connections.bend: FAILED
+Bend heading-33: DISAGREE H generated/60/10/heading-33 33 27 0 12,25,26,28,25,24,28,24,26,28,27,12,28,12,24: reference Invalid, kernel Invalid, Bend Some(Heading { requested: 28, chosen: Some(28) }), fixture None
+Bend exclusive-reach: DISAGREE M generated/60/5/exact-reach 4 77:-6:3:32762,40:-6:4:32766 - -: reference Links([(40, 77, Walk), (77, 40, Walk)]), kernel Links([(40, 77, Walk), (77, 40, Walk)]), Bend Some(Links([])), fixture None
+Bend duplicate-portal: DISAGREE M generated/60/7/repeated-portals 3 102:-3:-5:-400,94:-3:-6:-397 - 102:94,94:94,102:94,94:94: reference Links([(94, 94, Portal), (94, 94, Portal), (94, 102, Walk), (102, 94, Walk), (102, 94, Portal), (102, 94, Portal)]), kernel Links([(94, 94, Portal), (94, 94, Portal), (94, 102, Walk), (102, 94, Walk), (102, 94, Portal), (102, 94, Portal)]), Bend Some(Links([(94, 94, Portal), (94, 102, Walk), (102, 94, Walk), (102, 94, Portal)])), fixture None
+34.957 s elapsed
+load after 8.07 6.85 4.32

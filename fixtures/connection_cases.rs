@@ -21,7 +21,7 @@ const REACH_MAX: u32 = 399;
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub enum Via {
     Walk,
-    Door,
+    Door(u64),
     Portal,
 }
 
@@ -76,11 +76,16 @@ pub enum Query {
 }
 
 #[derive(Clone, Debug)]
-pub struct Case {
+pub struct Request {
     pub label: String,
     /// The query exactly as Bend receives it.
     pub line: String,
     pub query: Query,
+}
+
+#[derive(Clone, Debug)]
+pub struct Case {
+    pub request: Request,
     pub expected: Answer,
 }
 
@@ -146,7 +151,7 @@ fn portal(item: &str) -> Result<(u64, u64), String> {
     Ok((nat(from)?, nat(to)?))
 }
 
-fn query(words: &[&str]) -> Result<Query, String> {
+fn parse_query(words: &[&str]) -> Result<Query, String> {
     match *words {
         ["H", _, heading, turn, max, exits] => {
             let turn: i32 = int(turn)?;
@@ -191,9 +196,8 @@ fn query(words: &[&str]) -> Result<Query, String> {
 fn via(w: &str) -> Option<Via> {
     match w {
         "walk" => Some(Via::Walk),
-        "door" => Some(Via::Door),
         "portal" => Some(Via::Portal),
-        _ => None,
+        _ => Some(Via::Door(nat(w.strip_prefix("door:")?).ok()?)),
     }
 }
 
@@ -230,6 +234,16 @@ pub fn answer(query: &Query, text: &str) -> Result<Answer, String> {
     }
 }
 
+pub fn request(line: &str) -> Result<Request, String> {
+    let words: Vec<_> = line.split(' ').collect();
+    let query = parse_query(&words)?;
+    Ok(Request {
+        label: words[1].into(),
+        line: line.into(),
+        query,
+    })
+}
+
 /// Every case of the fixture text, with its expected answer.
 pub fn cases(text: &str) -> Result<Vec<Case>, String> {
     let mut cases: Vec<Case> = Vec::new();
@@ -241,22 +255,16 @@ pub fn cases(text: &str) -> Result<Vec<Case>, String> {
         let (sent, expected) = line
             .split_once(" = ")
             .ok_or_else(|| at("no \" = \"".into()))?;
-        let words: Vec<_> = sent.split(' ').collect();
-        let query = query(&words).map_err(at)?;
-        let label = words[1].to_string();
+        let request = request(sent).map_err(at)?;
+        let label = &request.label;
         if !CATEGORIES.contains(&label.split('/').next().unwrap_or_default()) {
             return Err(at(format!("{label} names no category")));
         }
-        if cases.iter().any(|c| c.label == label) {
+        if cases.iter().any(|c| c.request.label == *label) {
             return Err(at(format!("{label} appears twice")));
         }
-        let expected = answer(&query, expected).map_err(at)?;
-        cases.push(Case {
-            label,
-            line: sent.to_string(),
-            query,
-            expected,
-        });
+        let expected = answer(&request.query, expected).map_err(at)?;
+        cases.push(Case { request, expected });
     }
     Ok(cases)
 }
@@ -328,11 +336,11 @@ pub fn reference(query: &Query) -> Answer {
             }
             let find = |id: u64| floors.iter().find(|f| f.id == id);
             let mut faces = BTreeMap::new();
-            for &(node, side, face) in boundaries {
+            for (id, &(node, side, face)) in (1..).zip(boundaries) {
                 let Some(f) = find(node) else {
                     return Answer::Invalid;
                 };
-                if faces.insert(edge(f, side), face).is_some() {
+                if faces.insert(edge(f, side), (face, id)).is_some() {
                     return Answer::Invalid;
                 }
             }
@@ -351,15 +359,19 @@ pub fn reference(query: &Query) -> Answer {
                     if a.level.abs_diff(b.level) > *reach as u16 {
                         continue;
                     }
-                    let pair = [faces.get(&edge(a, out)), faces.get(&edge(b, back))];
-                    if pair.contains(&Some(&Face::Wall)) {
+                    let pair = [(a, out), (b, back)];
+                    let faces = pair.iter().filter_map(|(floor, side)| {
+                        faces
+                            .get(&edge(floor, *side))
+                            .map(|&(face, id)| (floor.level, face, id))
+                    });
+                    if faces.clone().any(|(_, face, _)| face == Face::Wall) {
                         continue;
                     }
-                    let via = if pair.contains(&Some(&Face::Door)) {
-                        Via::Door
-                    } else {
-                        Via::Walk
-                    };
+                    let via = faces
+                        .filter(|(_, face, _)| *face == Face::Door)
+                        .min_by_key(|(level, _, _)| *level)
+                        .map_or(Via::Walk, |(_, _, id)| Via::Door(id));
                     links.push((a.id, b.id, via));
                 }
             }
@@ -455,7 +467,7 @@ pub fn kernel(query: &Query) -> Result<Answer, String> {
                 .map(|l| {
                     let via = match l.travel {
                         Travel::Walk => Via::Walk,
-                        Travel::Door(_) => Via::Door,
+                        Travel::Door(id) => Via::Door(id.0),
                         Travel::Transition(TransitionKind::Portal) => Via::Portal,
                         Travel::Transition(TransitionKind::Stair) => {
                             return Err(format!("unexpected stair in {query:?}"))

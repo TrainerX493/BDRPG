@@ -68,6 +68,7 @@ No connection from 1 to 5' archive 5 || return 1
     return $status
 }
 
+step "Bend connection definitions" sha256sum --strict --check verification/connection-definitions.sha256
 step "rustfmt" cargo fmt --all -- --check
 step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings
