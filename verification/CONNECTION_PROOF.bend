@@ -2295,3 +2295,267 @@ def all_same_witness(t, h, e):
       (0n, Empty.absurd({Bool.and(C.member(Nil{}, 0n), Bool.not(Nat.is_eq(0n, h))) == True{} : Bool}, clash2(e)))
     case Con{+y, +r}:
       all_same_witness.go(y, r, h, Nat.is_eq(y, h), {==}, e, e2 => all_same_witness(r, h, e2))
+
+def only_none.mid(+h: Nat, +t: List<&2, Nat>, -c: Nat, hc: {h == c : Nat}, p: other_in(t, h)) -> other_in(h <> t, c):
+  %hc : other_in(h <> t, _)
+  all_same_witness.step(h, t, h, p)
+
+def only_none.go(
+  +h: Nat, +t: List<&2, Nat>, +c: Nat, s: Bool,
+  +es: {C.all_same(t, h) == s : Bool},
+  e: {C.only.pick(h, s) == None{} : Maybe<&2, Nat>},
+  k: Bool,
+  +ek: {Nat.is_eq(h, c) == k : Bool}
+) -> other_in(h <> t, c):
+  match s:
+    case True{}:
+      (0n, Empty.absurd({Bool.and(C.member(h <> t, 0n), Bool.not(Nat.is_eq(0n, c))) == True{} : Bool}, some_none(h, e)))
+    case False{}:
+      match k:
+        case True{}:
+          only_none.mid(h, t, c, eq_sound(h, c, ek), all_same_witness(t, h, es))
+        case False{}:
+          (h, all_same_witness.own(h, t, c, ek))
+
+# A list with no single value, holding c, holds some other value.
+def only_none(xs: List<&2, Nat>, +c: Nat, e: {C.only(xs) == None{} : Maybe<&2, Nat>}, mc: {C.member(xs, c) == True{} : Bool}) -> other_in(xs, c):
+  match xs:
+    case Nil{}:
+      (0n, Empty.absurd({Bool.and(C.member(Nil{}, 0n), Bool.not(Nat.is_eq(0n, c))) == True{} : Bool}, clash(mc)))
+    case Con{+h, +t}:
+      only_none.go(h, t, c, C.all_same(t, h), {==}, e, Nat.is_eq(h, c), {==})
+
+def amb(exits: List<&2, Nat>, req: Nat, max: Nat, c: Nat) -> Type:
+  Sigma<&1, &1, Nat, d => {Bool.and(Bool.and(C.member(exits, d), Nat.is_le(C.arc(d, req), max)), Bool.not(Nat.is_eq(d, c))) == True{} : Bool}>
+
+def amb.near(+exits: List<&2, Nat>, +req: Nat, +max: Nat, +c: Nat, +d: Nat,
+  pd: {Bool.and(C.member(C.near(exits, req, max), d), Bool.not(Nat.is_eq(d, c))) == True{} : Bool}
+) -> {Bool.and(Bool.and(C.member(exits, d), Nat.is_le(C.arc(d, req), max)), Bool.not(Nat.is_eq(d, c))) == True{} : Bool}:
+  %near_member(exits, req, max, d) : {Bool.and(_, Bool.not(Nat.is_eq(d, c))) == True{} : Bool}
+  pd
+
+def amb.conv(+exits: List<&2, Nat>, +req: Nat, +max: Nat, +c: Nat, p: other_in(C.near(exits, req, max), c)) -> amb(exits, req, max, c):
+  match p:
+    case (+d, pd):
+      (d, amb.near(exits, req, max, c, d, pd))
+
+def amb.go(
+  +exits: List<&2, Nat>, +req: Nat, +max: Nat, +c: Nat, hit: Bool,
+  none: {C.choose.pick(exits, req, max, hit) == None{} : Maybe<&2, Nat>},
+  near: {Bool.and(C.member(exits, c), Nat.is_le(C.arc(c, req), max)) == True{} : Bool}
+) -> amb(exits, req, max, c):
+  match hit:
+    case True{}:
+      (0n, Empty.absurd({Bool.and(Bool.and(C.member(exits, 0n), Nat.is_le(C.arc(0n, req), max)), Bool.not(Nat.is_eq(0n, c))) == True{} : Bool},
+        some_none(req, none)))
+    case False{}:
+      amb.conv(exits, req, max, c, only_none(C.near(exits, req, max), c, none,
+        Equal.trans(Bool, C.member(C.near(exits, req, max), c), Bool.and(C.member(exits, c), Nat.is_le(C.arc(c, req), max)), True{},
+          near_member(exits, req, max, c), near)))
+
+def L.choose_ambiguous(exits, req, max, c, none, near):
+  +exits2 = exits
+  +req2 = req
+  +max2 = max
+  +c2 = c
+  amb.go(exits2, req2, max2, c2, C.member(exits2, req2), none, near)
+
+# Integrity
+# ---------
+
+def pos_tr(-x: Nat, -y: Nat, e: {x == y : Nat}, h: {Nat.is_lt(0n, x) == True{} : Bool}) -> {Nat.is_lt(0n, y) == True{} : Bool}:
+  %e : {Nat.is_lt(0n, _) == True{} : Bool}
+  h
+
+law ids_keep:
+  for p: Bool
+  for q: Bool
+  for r: Bool
+  for h: {Bool.and(p, q) == True{} : Bool}
+  {Bool.and(p, Bool.or(r, q)) == True{} : Bool}
+
+def ids_keep(p, q, r, h):
+  match p q r:
+    case True{} True{} True{}:
+      {==}
+    case True{} True{} False{}:
+      {==}
+    case True{} False{} _:
+      Empty.absurd({Bool.and(True{}, Bool.or(r, False{})) == True{} : Bool}, clash(h))
+    case False{} _ _:
+      Empty.absurd({Bool.and(False{}, Bool.or(r, q)) == True{} : Bool}, clash(h))
+
+law ids_hit:
+  for p: Bool
+  for r: Bool
+  for u: Bool
+  for -q: Bool
+  for h: {Bool.and(p, Bool.and(r, u)) == True{} : Bool}
+  {Bool.and(p, Bool.or(r, q)) == True{} : Bool}
+
+def ids_hit(p, r, u, q, h):
+  match p r:
+    case True{} True{}:
+      {==}
+    case True{} False{}:
+      Empty.absurd({Bool.and(True{}, Bool.or(False{}, q)) == True{} : Bool}, clash(h))
+    case False{} _:
+      Empty.absurd({Bool.and(False{}, Bool.or(r, q)) == True{} : Bool}, clash(h))
+
+law or_left_and:
+  for e: Bool
+  for p: Bool
+  for q: Bool
+  for h: {Bool.and(p, q) == True{} : Bool}
+  {Bool.and(Bool.or(e, p), q) == True{} : Bool}
+
+def or_left_and(e, p, q, h):
+  match e p q:
+    case True{} _ True{}:
+      {==}
+    case False{} True{} True{}:
+      {==}
+    case _ False{} _:
+      Empty.absurd({Bool.and(Bool.or(e, False{}), q) == True{} : Bool}, clash(h))
+    case _ True{} False{}:
+      Empty.absurd({Bool.and(Bool.or(e, True{}), False{}) == True{} : Bool}, clash(h))
+
+law or_right_and:
+  for e: Bool
+  for -p: Bool
+  for q: Bool
+  for h: {Bool.and(e, q) == True{} : Bool}
+  {Bool.and(Bool.or(e, p), q) == True{} : Bool}
+
+def or_right_and(e, p, q, h):
+  match e q:
+    case True{} True{}:
+      {==}
+    case True{} False{}:
+      Empty.absurd({Bool.and(True{}, False{}) == True{} : Bool}, clash(h))
+    case False{} _:
+      Empty.absurd({Bool.and(Bool.or(False{}, p), q) == True{} : Bool}, clash(h))
+
+def sf_ids.go(
+  +m: C.Plan, +f: C.Floor, +g: C.Floor, +rest: List<&2, C.Floor>, +a: Nat, +b: Nat, +t: C.Travel, c: Bool,
+  ec: {Bool.and(Nat.is_eq(C.Floor.id(f), a), Bool.and(Nat.is_eq(C.Floor.id(g), b), L.travel_is(C.step(m, f, g), t))) == c : Bool},
+  hit: {Nat.is_lt(0n, Nat.add(L.one_if(c), L.count(C.steps_from(m, f, rest), a, b, t))) == True{} : Bool},
+  ih: {Nat.is_lt(0n, L.count(C.steps_from(m, f, rest), a, b, t)) == True{} : Bool} -> {Bool.and(Nat.is_eq(C.Floor.id(f), a), C.has_id(rest, b)) == True{} : Bool}
+) -> {Bool.and(Nat.is_eq(C.Floor.id(f), a), Bool.or(Nat.is_eq(C.Floor.id(g), b), C.has_id(rest, b))) == True{} : Bool}:
+  match c:
+    case True{}:
+      ids_hit(Nat.is_eq(C.Floor.id(f), a), Nat.is_eq(C.Floor.id(g), b), L.travel_is(C.step(m, f, g), t), C.has_id(rest, b), ec)
+    case False{}:
+      ids_keep(Nat.is_eq(C.Floor.id(f), a), C.has_id(rest, b), Nat.is_eq(C.Floor.id(g), b), ih(hit))
+
+def sf_ids(+m: C.Plan, +f: C.Floor, fbs: List<&2, C.Floor>, +a: Nat, +b: Nat, +t: C.Travel,
+  hit: {Nat.is_lt(0n, L.count(C.steps_from(m, f, fbs), a, b, t)) == True{} : Bool}
+) -> {Bool.and(Nat.is_eq(C.Floor.id(f), a), C.has_id(fbs, b)) == True{} : Bool}:
+  match fbs:
+    case Nil{}:
+      Empty.absurd({Bool.and(Nat.is_eq(C.Floor.id(f), a), False{}) == True{} : Bool}, clash(hit))
+    case Con{+g, +rest}:
+      +sr = C.steps_from(m, f, rest)
+      +cond = Bool.and(Nat.is_eq(C.Floor.id(f), a), Bool.and(Nat.is_eq(C.Floor.id(g), b), L.travel_is(C.step(m, f, g), t)))
+      sf_ids.go(m, f, g, rest, a, b, t, cond, {==},
+        pos_tr(L.count(C.put_step(f, g, C.step(m, f, g), sr), a, b, t), Nat.add(L.one_if(cond), L.count(sr, a, b, t)),
+          put_count(f, g, C.step(m, f, g), sr, a, b, t), hit),
+        h => sf_ids(m, f, rest, a, b, t, h))
+
+def st_ids.go(
+  +m: C.Plan, +f: C.Floor, +rest: List<&2, C.Floor>, +a: Nat, +b: Nat, +t: C.Travel, x: Nat,
+  ex: {L.count(C.steps_from(m, f, C.Plan.floors(m)), a, b, t) == x : Nat},
+  hit: {Nat.is_lt(0n, Nat.add(x, L.count(C.steps(m, rest), a, b, t))) == True{} : Bool},
+  ih: {Nat.is_lt(0n, L.count(C.steps(m, rest), a, b, t)) == True{} : Bool} -> {Bool.and(C.has_id(rest, a), C.has_id(C.Plan.floors(m), b)) == True{} : Bool}
+) -> {Bool.and(Bool.or(Nat.is_eq(C.Floor.id(f), a), C.has_id(rest, a)), C.has_id(C.Plan.floors(m), b)) == True{} : Bool}:
+  match x:
+    case 0n:
+      or_left_and(Nat.is_eq(C.Floor.id(f), a), C.has_id(rest, a), C.has_id(C.Plan.floors(m), b), ih(hit))
+    case 1n+k:
+      or_right_and(Nat.is_eq(C.Floor.id(f), a), C.has_id(rest, a), C.has_id(C.Plan.floors(m), b),
+        sf_ids(m, f, C.Plan.floors(m), a, b, t,
+          pos_tr(1n+k, L.count(C.steps_from(m, f, C.Plan.floors(m)), a, b, t), Equal.sym(Nat, L.count(C.steps_from(m, f, C.Plan.floors(m)), a, b, t), 1n+k, ex), {==})))
+
+def st_ids(+m: C.Plan, fas: List<&2, C.Floor>, +a: Nat, +b: Nat, +t: C.Travel,
+  hit: {Nat.is_lt(0n, L.count(C.steps(m, fas), a, b, t)) == True{} : Bool}
+) -> {Bool.and(C.has_id(fas, a), C.has_id(C.Plan.floors(m), b)) == True{} : Bool}:
+  match fas:
+    case Nil{}:
+      Empty.absurd({Bool.and(False{}, C.has_id(C.Plan.floors(m), b)) == True{} : Bool}, clash(hit))
+    case Con{+f, +rest}:
+      +sf = C.steps_from(m, f, C.Plan.floors(m))
+      +sr = C.steps(m, rest)
+      st_ids.go(m, f, rest, a, b, t, L.count(sf, a, b, t), {==},
+        pos_tr(L.count(List.append(&2, C.Link, sf, sr), a, b, t), Nat.add(L.count(sf, a, b, t), L.count(sr, a, b, t)),
+          count_append(sf, sr, a, b, t), hit),
+        h => st_ids(m, rest, a, b, t, h))
+
+def jt_ids.go(
+  +fs: List<&2, C.Floor>, +s: Nat, +d: Nat, +rest: List<&2, C.Jump>, +a: Nat, +b: Nat, +t: C.Travel, c: Bool,
+  +ec: {Bool.and(Nat.is_eq(s, a), Bool.and(Nat.is_eq(d, b), L.travel_same(C.Portal{}, t))) == c : Bool},
+  +okj: {Bool.and(Bool.and(C.has_id(fs, s), C.has_id(fs, d)), C.jumps_ok(fs, rest)) == True{} : Bool},
+  hit: {Nat.is_lt(0n, Nat.add(L.one_if(c), L.count(C.jumps(rest), a, b, t))) == True{} : Bool},
+  ih: {C.jumps_ok(fs, rest) == True{} : Bool} -> {Nat.is_lt(0n, L.count(C.jumps(rest), a, b, t)) == True{} : Bool} -> {Bool.and(C.has_id(fs, a), C.has_id(fs, b)) == True{} : Bool}
+) -> {Bool.and(C.has_id(fs, a), C.has_id(fs, b)) == True{} : Bool}:
+  match c:
+    case True{}:
+      +sa = and_l(Nat.is_eq(s, a), Bool.and(Nat.is_eq(d, b), L.travel_same(C.Portal{}, t)), ec)
+      +db = and_l(Nat.is_eq(d, b), L.travel_same(C.Portal{}, t), and_r(Nat.is_eq(s, a), Bool.and(Nat.is_eq(d, b), L.travel_same(C.Portal{}, t)), ec))
+      %eq_sound(s, a, sa) : {Bool.and(C.has_id(fs, _), C.has_id(fs, b)) == True{} : Bool}
+      %eq_sound(d, b, db) : {Bool.and(C.has_id(fs, s), C.has_id(fs, _)) == True{} : Bool}
+      and_l(Bool.and(C.has_id(fs, s), C.has_id(fs, d)), C.jumps_ok(fs, rest), okj)
+    case False{}:
+      ih(and_r(Bool.and(C.has_id(fs, s), C.has_id(fs, d)), C.jumps_ok(fs, rest), okj), hit)
+
+def jt_ids(+fs: List<&2, C.Floor>, js: List<&2, C.Jump>, +a: Nat, +b: Nat, +t: C.Travel,
+  +okj: {C.jumps_ok(fs, js) == True{} : Bool},
+  hit: {Nat.is_lt(0n, L.count(C.jumps(js), a, b, t)) == True{} : Bool}
+) -> {Bool.and(C.has_id(fs, a), C.has_id(fs, b)) == True{} : Bool}:
+  match js:
+    case Nil{}:
+      Empty.absurd({Bool.and(C.has_id(fs, a), C.has_id(fs, b)) == True{} : Bool}, clash(hit))
+    case Con{C.Jump{+s, +d}, +rest}:
+      jt_ids.go(fs, s, d, rest, a, b, t, Bool.and(Nat.is_eq(s, a), Bool.and(Nat.is_eq(d, b), L.travel_same(C.Portal{}, t))), {==},
+        okj, hit, ok2 => h => jt_ids(fs, rest, a, b, t, ok2, h))
+
+def ri.go(
+  +p: C.Plan, +fs: List<&2, C.Floor>, +js: List<&2, C.Jump>, +a: Nat, +b: Nat, +t: C.Travel, x: Nat,
+  ex: {L.count(C.steps(p, fs), a, b, t) == x : Nat},
+  +okj: {C.jumps_ok(fs, js) == True{} : Bool},
+  hit: {Nat.is_lt(0n, Nat.add(x, L.count(C.jumps(js), a, b, t))) == True{} : Bool},
+  same_floors: {C.Plan.floors(p) == fs : List<&2, C.Floor>}
+) -> {Bool.and(C.has_id(fs, a), C.has_id(fs, b)) == True{} : Bool}:
+  match x:
+    case 0n:
+      jt_ids(fs, js, a, b, t, okj, hit)
+    case 1n+k:
+      %same_floors : {Bool.and(C.has_id(fs, a), C.has_id(_, b)) == True{} : Bool}
+      st_ids(p, fs, a, b, t, pos_tr(1n+k, L.count(C.steps(p, fs), a, b, t), Equal.sym(Nat, L.count(C.steps(p, fs), a, b, t), 1n+k, ex), {==}))
+
+law ri:
+  for m: C.Plan
+  for ok: {C.valid(m) == True{} : Bool}
+  for +a: Nat
+  for +b: Nat
+  for +t: C.Travel
+  for hit: {Nat.is_lt(0n, L.count(C.connect(m), a, b, t)) == True{} : Bool}
+  {Bool.and(C.has_id(C.Plan.floors(m), a), C.has_id(C.Plan.floors(m), b)) == True{} : Bool}
+
+def ri(m, ok, a, b, t, hit):
+  match m:
+    case C.Plan{+r, +fs, +bs, +js}:
+      +p = {C.Plan{r, fs, bs, js} : C.Plan}
+      +st = C.steps(p, fs)
+      +jt = C.jumps(js)
+      +rest = Bool.and(C.boundaries_ok(fs, bs), C.jumps_ok(fs, js))
+      ri.go(p, fs, js, a, b, t, L.count(st, a, b, t), {==},
+        and_r(C.boundaries_ok(fs, bs), C.jumps_ok(fs, js), and_r(C.floors_ok(fs), rest, ok)),
+        pos_tr(L.count(List.append(&2, C.Link, st, jt), a, b, t), Nat.add(L.count(st, a, b, t), L.count(jt, a, b, t)),
+          count_append(st, jt, a, b, t), hit),
+        {==})
+
+def L.reference_integrity(m, ok, a, b, t, hit):
+  +a2 = a
+  +b2 = b
+  +t2 = t
+  ri(m, ok, a2, b2, t2, hit)
