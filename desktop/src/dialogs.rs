@@ -1,11 +1,24 @@
 use crate::Editor;
 use bdrpg::project::MapId;
 use bdrpg::storage::SaveError;
+use bevy::tasks::{IoTaskPool, Task};
+use bevy::window::RawHandleWrapper;
 use bevy_egui::egui::{self, Key, TextEdit};
 use editor_model::Session;
+use std::future::Future;
 use std::path::{Path, PathBuf};
+use std::pin::Pin;
+use std::sync::Arc;
+use std::task::{Context, Poll, Wake, Waker};
+
+type FolderResult = Result<Option<PathBuf>, String>;
 
 pub enum Dialog {
+    ChooseFolder(Purpose),
+    Picking {
+        purpose: Purpose,
+        task: Task<FolderResult>,
+    },
     Path {
         purpose: Purpose,
         text: String,
@@ -30,6 +43,24 @@ pub enum Purpose {
     SaveAs,
 }
 
+impl Purpose {
+    fn title(self) -> &'static str {
+        match self {
+            Self::New => "New project",
+            Self::Open => "Open project",
+            Self::SaveAs => "Save project as",
+        }
+    }
+
+    fn verb(self) -> &'static str {
+        match self {
+            Self::New => "Create",
+            Self::Open => "Open",
+            Self::SaveAs => "Save",
+        }
+    }
+}
+
 /// What closes the current project once its unsaved changes are settled.
 pub enum After {
     Quit,
@@ -37,9 +68,61 @@ pub enum After {
     Open(PathBuf),
 }
 
-pub fn ask_path(editor: &mut Editor, purpose: Purpose) {
-    let directory = std::path::absolute(editor.session.directory())
-        .unwrap_or_else(|_| editor.session.directory().into());
+fn project_directory(editor: &Editor) -> PathBuf {
+    std::path::absolute(editor.session.directory())
+        .unwrap_or_else(|_| editor.session.directory().into())
+}
+
+pub fn ask_folder(editor: &mut Editor, purpose: Purpose) {
+    editor.session.cancel_stroke();
+    editor.dialog = Some(Dialog::ChooseFolder(purpose));
+}
+
+fn start_picker(
+    parent: Option<RawHandleWrapper>,
+    editor: &Editor,
+    purpose: Purpose,
+) -> Task<FolderResult> {
+    let directory = project_directory(editor);
+    let start = match purpose {
+        Purpose::SaveAs => directory,
+        Purpose::New | Purpose::Open => directory.parent().unwrap_or(&directory).to_path_buf(),
+    };
+    IoTaskPool::get().spawn(crate::folder_picker::pick(
+        purpose.title(),
+        purpose.verb(),
+        start,
+        parent,
+    ))
+}
+
+struct Repaint(egui::Context);
+
+impl Wake for Repaint {
+    fn wake(self: Arc<Self>) {
+        self.0.request_repaint();
+    }
+}
+
+pub fn poll_folder(ctx: &egui::Context, editor: &mut Editor) {
+    let Some(Dialog::Picking { purpose, task }) = &mut editor.dialog else {
+        return;
+    };
+    let waker = Waker::from(Arc::new(Repaint(ctx.clone())));
+    let Poll::Ready(result) = Pin::new(task).poll(&mut Context::from_waker(&waker)) else {
+        return;
+    };
+    let purpose = *purpose;
+    editor.dialog = None;
+    match result {
+        Ok(Some(path)) => submit_folder(editor, purpose, path),
+        Ok(None) => {}
+        Err(error) => ask_path(editor, purpose, Some(error)),
+    }
+}
+
+fn ask_path(editor: &mut Editor, purpose: Purpose, error: Option<String>) {
+    let directory = project_directory(editor);
     let text = match purpose {
         Purpose::SaveAs => directory.display().to_string(),
         Purpose::New | Purpose::Open => directory
@@ -49,7 +132,7 @@ pub fn ask_path(editor: &mut Editor, purpose: Purpose) {
     editor.dialog = Some(Dialog::Path {
         purpose,
         text,
-        error: None,
+        error,
         focus: true,
     });
 }
@@ -66,6 +149,7 @@ pub fn request(editor: &mut Editor, after: After) {
 fn perform(editor: &mut Editor, after: After) {
     let (purpose, result, path) = match after {
         After::Quit => {
+            editor.dialog = None;
             editor.quit = true;
             return;
         }
@@ -173,6 +257,10 @@ fn submit_path(editor: &mut Editor, purpose: Purpose, text: String) {
         });
         return;
     }
+    submit_folder(editor, purpose, path);
+}
+
+fn submit_folder(editor: &mut Editor, purpose: Purpose, path: PathBuf) {
     match purpose {
         Purpose::New => request(editor, After::New(path)),
         Purpose::Open => request(editor, After::Open(path)),
@@ -228,28 +316,42 @@ fn buttons(ui: &mut egui::Ui, accept: &str, discard: Option<&str>) -> Option<Cho
 }
 
 /// Escape or a click outside a dialog cancels it.
-pub fn show(ctx: &egui::Context, editor: &mut Editor) {
+pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleWrapper>) {
     let Some(dialog) = editor.dialog.take() else {
         return;
     };
     let modal = egui::Modal::new(egui::Id::new("dialog"));
     let width = (ctx.content_rect().width() - 64.0).clamp(240.0, 460.0);
     match dialog {
+        Dialog::ChooseFolder(purpose) => {
+            let task = start_picker(parent.cloned(), editor, purpose);
+            editor.dialog = Some(Dialog::Picking { purpose, task });
+            ctx.request_repaint();
+        }
+        Dialog::Picking { purpose, task } => {
+            let response = modal.show(ctx, |ui| {
+                ui.heading(purpose.title());
+                ui.label("Waiting for the folder picker…");
+                ui.button("Type a folder path").clicked()
+            });
+            if response.inner {
+                ask_path(editor, purpose, None);
+                ctx.request_repaint();
+            } else if !response.should_close() {
+                editor.dialog = Some(Dialog::Picking { purpose, task });
+            }
+        }
         Dialog::Path {
             purpose,
             mut text,
             error,
             focus,
         } => {
-            let (title, verb) = match purpose {
-                Purpose::New => ("New project", "Create"),
-                Purpose::Open => ("Open project", "Open"),
-                Purpose::SaveAs => ("Save project as", "Save"),
-            };
+            let verb = purpose.verb();
             let mut choice = None;
             let response = modal.show(ctx, |ui| {
                 ui.set_width(width);
-                ui.heading(title);
+                ui.heading(purpose.title());
                 ui.label("Type the project's folder. ~ means your home folder.");
                 let field = ui.add(TextEdit::singleline(&mut text).desired_width(f32::INFINITY));
                 if focus {

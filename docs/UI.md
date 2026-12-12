@@ -37,7 +37,9 @@ Each drag previews the edit and commits one undo step when you release. Each fil
 
 ### Projects and maps
 
-The File menu creates, opens and saves projects: New project (Ctrl+N), Open (Ctrl+O), Save (Ctrl+S) and Save As (Ctrl+Shift+S). Type the project's folder in the dialog; `~` means your home folder. A new project starts with one empty map, in any folder that doesn't already hold a `project.json`; a missing folder is created when its parent exists. Save As moves the editor to the new folder, and asks before replacing another project there. Creating, opening or quitting (Ctrl+Q, or closing the window) with unsaved changes asks whether to save them first.
+Use New project (Ctrl+N), Open (Ctrl+O) or Save As (Ctrl+Shift+S) in the File menu to choose a project folder. If the system picker is unavailable, type the folder path instead. In the path dialog, `~` means your home folder. If the picker gets stuck, choose **Type a folder path** in the editor.
+
+A new project starts with one empty map in a folder that doesn't already hold a `project.json`. In the path dialog, you can enter a folder that doesn't exist yet if its parent exists. Save (Ctrl+S) writes to the current folder. Save As moves the editor to the chosen folder and asks before replacing another project there. Creating, opening or quitting (Ctrl+Q, or closing the window) with unsaved changes asks whether to save them first.
 
 If the project file a save would replace can't be read, the editor names the problem and replaces nothing. Keep a copy and save copies the unreadable file to `project.unreadable-1.json` (or the next free number) and then saves. The first save of a project from an older version keeps the original as `project.pre-v2.json`, and the status bar says so.
 

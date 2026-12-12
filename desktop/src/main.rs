@@ -1,6 +1,7 @@
 mod bench;
 mod canvas;
 mod dialogs;
+mod folder_picker;
 mod input;
 mod workspace;
 
@@ -8,8 +9,8 @@ use bdrpg::project::MapId;
 use bdrpg::spatial::Elevation;
 use bevy::prelude::*;
 use bevy::window::{
-    PresentMode, PrimaryWindow, RequestRedraw, WindowCloseRequested, WindowResized,
-    WindowResolution,
+    PresentMode, PrimaryWindow, RawHandleWrapper, RequestRedraw, WindowCloseRequested,
+    WindowResized, WindowResolution,
 };
 use bevy::winit::WinitSettings;
 use bevy_egui::{egui, EguiContexts, EguiPlugin, EguiPrimaryContextPass};
@@ -247,11 +248,12 @@ fn guard_close(
 fn ui(
     mut contexts: EguiContexts,
     mut editor: ResMut<Editor>,
-    window: Single<&Window, With<PrimaryWindow>>,
+    window: Single<(&Window, Option<&RawHandleWrapper>), With<PrimaryWindow>>,
     mut exit: MessageWriter<AppExit>,
 ) -> Result {
     let ctx = contexts.ctx_mut()?.clone();
     let editor = &mut *editor;
+    let (window, parent) = *window;
 
     if let Some(bench) = &mut editor.bench {
         if let Some(report) = bench.step(&mut editor.session, &mut editor.canvas) {
@@ -264,6 +266,7 @@ fn ui(
     }
     editor.was_focused = window.focused;
 
+    dialogs::poll_folder(&ctx, editor);
     if editor.dialog.is_none() && !ctx.egui_wants_keyboard_input() {
         shortcuts(&ctx, editor);
     }
@@ -275,8 +278,14 @@ fn ui(
             .layer_id(egui::LayerId::background())
             .max_rect(ctx.viewport_rect()),
     );
+    if matches!(
+        editor.dialog,
+        Some(Dialog::ChooseFolder(_) | Dialog::Picking { .. })
+    ) {
+        root.disable();
+    }
     workspace::show(&mut root, editor);
-    dialogs::show(&ctx, editor);
+    dialogs::show(&ctx, editor, parent);
     if editor.quit {
         exit.write(AppExit::Success);
     }
@@ -316,11 +325,11 @@ fn shortcuts(ctx: &egui::Context, editor: &mut Editor) {
         let directory = editor.session.directory().to_path_buf();
         dialogs::save(editor, directory, false, None, false);
     } else if save_as {
-        dialogs::ask_path(editor, Purpose::SaveAs);
+        dialogs::ask_folder(editor, Purpose::SaveAs);
     } else if open {
-        dialogs::ask_path(editor, Purpose::Open);
+        dialogs::ask_folder(editor, Purpose::Open);
     } else if new {
-        dialogs::ask_path(editor, Purpose::New);
+        dialogs::ask_folder(editor, Purpose::New);
     } else if quit {
         dialogs::request(editor, After::Quit);
     }

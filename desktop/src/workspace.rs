@@ -121,13 +121,13 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
                 .add(Button::new("New project\u{2026}").shortcut_text("Ctrl+N"))
                 .clicked()
             {
-                dialogs::ask_path(editor, Purpose::New);
+                dialogs::ask_folder(editor, Purpose::New);
             }
             if ui
                 .add(Button::new("Open\u{2026}").shortcut_text("Ctrl+O"))
                 .clicked()
             {
-                dialogs::ask_path(editor, Purpose::Open);
+                dialogs::ask_folder(editor, Purpose::Open);
             }
             ui.separator();
             if ui
@@ -141,7 +141,7 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
                 .add(Button::new("Save As\u{2026}").shortcut_text("Ctrl+Shift+S"))
                 .clicked()
             {
-                dialogs::ask_path(editor, Purpose::SaveAs);
+                dialogs::ask_folder(editor, Purpose::SaveAs);
             }
             ui.separator();
             if ui
