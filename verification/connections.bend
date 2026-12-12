@@ -117,6 +117,27 @@ def choose.pick(+exits: List<&2, Nat>, +req: Nat, +max: Nat, hit: Bool) -> Maybe
 def choose(+exits: List<&2, Nat>, +req: Nat, +max: Nat) -> Maybe<&2, Nat>:
   choose.pick(exits, req, max, member(exits, req))
 
+type HeadingRequest is Data:
+  HeadingRequest{requested: Nat, chosen: Maybe<&2, Nat>}
+
+def all_headings(xs: List<&2, Nat>) -> Bool:
+  match xs:
+    case Nil{}:
+      True{}
+    case Con{h, t}:
+      Bool.and(heading_ok(h), all_headings(t))
+
+def request_heading.check(+h: Nat, t: Int, +max: Nat, +exits: List<&2, Nat>, ok: Bool) -> Maybe<&2, HeadingRequest>:
+  match ok:
+    case False{}:
+      None{}
+    case True{}:
+      +req = turn(h, t)
+      Some{HeadingRequest{req, choose(exits, req, max)}}
+
+def request_heading(+h: Nat, t: Int, +max: Nat, +exits: List<&2, Nat>) -> Maybe<&2, HeadingRequest>:
+  request_heading.check(h, t, max, exits, Bool.and(heading_ok(h), all_headings(exits)))
+
 # Maps
 # ----
 
@@ -136,6 +157,11 @@ type Travel is Data:
   Through{}
   Portal{}
 
+type Crossing is Data:
+  OnFoot{}
+  ViaDoor{id: Nat}
+  ViaPortal{}
+
 type Floor is Data:
   Floor{id: Nat, x: Int, z: Int, level: Int}
 
@@ -150,6 +176,9 @@ type Plan is Data:
 
 type Link is Data:
   Link{src: Nat, dst: Nat, travel: Travel}
+
+type Connection is Data:
+  Connection{src: Nat, dst: Nat, crossing: Crossing}
 
 # An edge is named by its north-west end, its level and whether it runs north-south.
 type Edge is Data:
@@ -264,20 +293,32 @@ def face_on.at(f: Maybe<&2, Floor>, s: Side, e: Edge) -> Bool:
 def face_on.hit(+m: Plan, +n: Nat, s: Side, +e: Edge) -> Bool:
   face_on.at(floor_at(Plan.floors(m), n), s, e)
 
-def face_on.pick(f: Face, hit: Bool, rest: Maybe<&2, Face>) -> Maybe<&2, Face>:
+type PlacedFace is Data:
+  PlacedFace{face: Face, id: Nat}
+
+def face_on.pick(f: PlacedFace, hit: Bool, rest: Maybe<&2, PlacedFace>) -> Maybe<&2, PlacedFace>:
   match hit:
     case True{}:
       Some{f}
     case False{}:
       rest
 
-# The face authored on edge e, if any boundary names it.
-def face_on(+m: Plan, bs: List<&2, Boundary>, +e: Edge) -> Maybe<&2, Face>:
+def face_on.numbered(+m: Plan, bs: List<&2, Boundary>, +e: Edge, +id: Nat) -> Maybe<&2, PlacedFace>:
   match bs:
     case Nil{}:
       None{}
     case Con{Boundary{n, s, f}, t}:
-      face_on.pick(f, face_on.hit(m, n, s, e), face_on(m, t, e))
+      face_on.pick(PlacedFace{f, id}, face_on.hit(m, n, s, e), face_on.numbered(m, t, e, 1n+id))
+
+def face_kind(f: Maybe<&2, PlacedFace>) -> Maybe<&2, Face>:
+  match f:
+    case None{}:
+      None{}
+    case Some{PlacedFace{f, _}}:
+      Some{f}
+
+def face_on(m: Plan, bs: List<&2, Boundary>, e: Edge) -> Maybe<&2, Face>:
+  face_kind(face_on.numbered(m, bs, e, 1n))
 
 def is_wall(f: Maybe<&2, Face>) -> Bool:
   match f:
@@ -293,63 +334,110 @@ def is_door(f: Maybe<&2, Face>) -> Bool:
     case _:
       False{}
 
-def travel.pick(wall: Bool, door: Bool) -> Maybe<&2, Travel>:
-  match wall door:
-    case True{} _:
+def Int.is_le(a: Int, b: Int) -> Bool:
+  match a b:
+    case Pos{m} Pos{n}:
+      Nat.is_le(m, n)
+    case Neg{m} Neg{n}:
+      Nat.is_le(n, m)
+    case Neg{_} Pos{_}:
+      True{}
+    case Pos{_} Neg{_}:
+      False{}
+
+def crossing.pick(wall: Bool, lower: Maybe<&2, PlacedFace>, upper: Maybe<&2, PlacedFace>) -> Maybe<&2, Crossing>:
+  match wall lower upper:
+    case True{} _ _:
       None{}
-    case False{} True{}:
-      Some{Through{}}
-    case False{} False{}:
-      Some{Walk{}}
+    case False{} Some{PlacedFace{Door{}, id}} _:
+      Some{ViaDoor{id}}
+    case False{} _ Some{PlacedFace{Door{}, id}}:
+      Some{ViaDoor{id}}
+    case False{} _ _:
+      Some{OnFoot{}}
 
-def travel(+a: Maybe<&2, Face>, +b: Maybe<&2, Face>) -> Maybe<&2, Travel>:
-  travel.pick(Bool.or(is_wall(a), is_wall(b)), Bool.or(is_door(a), is_door(b)))
+def crossing.ordered(+lower: Maybe<&2, PlacedFace>, +upper: Maybe<&2, PlacedFace>) -> Maybe<&2, Crossing>:
+  crossing.pick(Bool.or(is_wall(face_kind(lower)), is_wall(face_kind(upper))), lower, upper)
 
-def step.side(+m: Plan, +a: Floor, +b: Floor, s: Maybe<&2, Side>, ok: Bool) -> Maybe<&2, Travel>:
+def crossing.faces(a: Maybe<&2, PlacedFace>, b: Maybe<&2, PlacedFace>, a_lower: Bool) -> Maybe<&2, Crossing>:
+  match a_lower:
+    case True{}:
+      crossing.ordered(a, b)
+    case False{}:
+      crossing.ordered(b, a)
+
+def crossing.side(+m: Plan, +a: Floor, +b: Floor, s: Maybe<&2, Side>, ok: Bool) -> Maybe<&2, Crossing>:
   match s ok:
     case Some{+s} True{}:
-      travel(face_on(m, Plan.boundaries(m), edge(a, s)), face_on(m, Plan.boundaries(m), edge(b, opposite(s))))
+      crossing.faces(face_on.numbered(m, Plan.boundaries(m), edge(a, s), 1n),
+        face_on.numbered(m, Plan.boundaries(m), edge(b, opposite(s)), 1n), Int.is_le(Floor.level(a), Floor.level(b)))
     case _ _:
       None{}
 
-# The neighbour link from a to b: their columns are cardinal neighbours, their
-# levels match, and neither a's face toward b nor b's face toward a is a wall.
-def step(+m: Plan, +a: Floor, +b: Floor) -> Maybe<&2, Travel>:
-  step.side(m, a, b, side_to(a, b), matches(Plan.reach(m), Floor.level(a), Floor.level(b)))
+def crossing(+m: Plan, +a: Floor, +b: Floor) -> Maybe<&2, Crossing>:
+  crossing.side(m, a, b, side_to(a, b), matches(Plan.reach(m), Floor.level(a), Floor.level(b)))
 
-def put_step(a: Floor, b: Floor, t: Maybe<&2, Travel>, r: List<&2, Link>) -> List<&2, Link>:
+def travel_kind(c: Crossing) -> Travel:
+  match c:
+    case OnFoot{}:
+      Walk{}
+    case ViaDoor{_}:
+      Through{}
+    case ViaPortal{}:
+      Portal{}
+
+def step.kind(c: Maybe<&2, Crossing>) -> Maybe<&2, Travel>:
+  match c:
+    case None{}:
+      None{}
+    case Some{t}:
+      Some{travel_kind(t)}
+
+def step(m: Plan, a: Floor, b: Floor) -> Maybe<&2, Travel>:
+  step.kind(crossing(m, a, b))
+
+def put_step(a: Floor, b: Floor, t: Maybe<&2, Crossing>, r: List<&2, Connection>) -> List<&2, Connection>:
   match t:
     case None{}:
       r
     case Some{t}:
-      Link{Floor.id(a), Floor.id(b), t} <> r
+      Connection{Floor.id(a), Floor.id(b), t} <> r
 
-def steps_from(+m: Plan, +a: Floor, bs: List<&2, Floor>) -> List<&2, Link>:
+def steps_from(+m: Plan, +a: Floor, bs: List<&2, Floor>) -> List<&2, Connection>:
   match bs:
     case Nil{}:
       Nil{}
     case Con{+b, t}:
-      put_step(a, b, step(m, a, b), steps_from(m, a, t))
+      put_step(a, b, crossing(m, a, b), steps_from(m, a, t))
 
-def steps(+m: Plan, as: List<&2, Floor>) -> List<&2, Link>:
+def steps(+m: Plan, as: List<&2, Floor>) -> List<&2, Connection>:
   match as:
     case Nil{}:
       Nil{}
     case Con{+a, t}:
-      List.append(&2, Link, steps_from(m, a, Plan.floors(m)), steps(m, t))
+      List.append(&2, Connection, steps_from(m, a, Plan.floors(m)), steps(m, t))
 
-def jumps(js: List<&2, Jump>) -> List<&2, Link>:
+def jumps(js: List<&2, Jump>) -> List<&2, Connection>:
   match js:
     case Nil{}:
       Nil{}
     case Con{Jump{s, d}, t}:
-      Link{s, d, Portal{}} <> jumps(t)
+      Connection{s, d, ViaPortal{}} <> jumps(t)
 
-# Every directed connection of m: neighbour links and one link per jump, in its direction only.
-def connect(+m: Plan) -> List<&2, Link>:
+def connections(+m: Plan) -> List<&2, Connection>:
   match m:
     case Plan{_, fs, _, js}:
-      List.append(&2, Link, steps(m, fs), jumps(js))
+      List.append(&2, Connection, steps(m, fs), jumps(js))
+
+def links(ls: List<&2, Connection>) -> List<&2, Link>:
+  match ls:
+    case Nil{}:
+      Nil{}
+    case Con{Connection{src, dst, c}, t}:
+      Link{src, dst, travel_kind(c)} <> links(t)
+
+def connect(m: Plan) -> List<&2, Link>:
+  links(connections(m))
 
 # Validity
 # --------

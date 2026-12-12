@@ -1,0 +1,41 @@
+Source mutation controls using seed 60 and the hand-written fixture
+8e1b34f65c8cd8cef9f7f79711c3778e27112f35ee928f24cfd91dd63370e015  docs/reviews/evidence/2026-12-11-bend-generated-comparison/controls.py
+d70b97b1204fa47f4692a7dff47ea8a788be4820a22f09b971427871ce34d11d  verification/connection-definitions.sha256
+088c6fdd0ad48ec7668f50a202bddf888d1dfe1c96181a1efdf596f396cb80eb  verification/connections.bend
+4ea623b264eb8e70b0a84725b4e26a0e89d678c8efae6b41126e258305a8af2a  verification/connection_parity.bend
+5ac47a4642ea4b2d782cfb88b413e59ee4a690eb6c5877e3c4b54d6c11452af5  verification/connection-cases.txt
+fb63879cd3b96e75b79ab7af5b13c532f663c913c96bf63a5eb0825b95f428af  fixtures/connection_cases.rs
+5663a5cdd884f5217699f6fd1ab40ec15c772a15988c20046a788c40d775fd96  fixtures/connection_graphs.rs
+c961271903b5b56e75d03a001fd87c422fc0f81e1d0a91da49da352d827ce13b  examples/bend_connections.rs
+22cb5f064c741716317347ebaac1218caba6f0d4cc89fdaa0dd91d5a095bdf29  src/navigation.rs
+0cb224fa36fd0f05658d7834f4b44506beee65562f504d28dfb49940843d5e43  src/spatial.rs
+567406733bff849350f90be2ce8a832c6cd0f7df6adb2f07186651a47f0a78ad  src/dungeon.rs
+49406949334decb0a9a15e9bc9b72107ef360f26d67da14e9076a910f65d5439  tools/verify.sh
+
+load before 3.54 3.56 1.78
+verification/connections.bend: OK
+verification/connection_parity.bend: OK
+seed 60, 11 generated cases
+Rust: 11/11 agree in 0 ms
+890 bytes of queries in 1 batches
+Bend run 1: exit 0 in 522 ms
+11 cases: 11 agree, 0 disagree, 0 missing
+kernel upper-door: DISAGREE M generated/60/3/doors-both-faces 2 95:6:-8:32766,56:5:-8:32764 56:W:open,95:W:door,56:E:door -: reference Links([(56, 95, Door(3)), (95, 56, Door(3))]), kernel Links([(56, 95, Door(2)), (95, 56, Door(2))]), Bend None, fixture None
+kernel heading-33: DISAGREE H generated/60/10/invalid-start 33 27 0 12,25,26,28,25,24,28,24,26,28,27,12,28,12,24: reference Invalid, kernel Heading { requested: 28, chosen: Some(28) }, Bend None, fixture None
+kernel exclusive-reach: DISAGREE M generated/60/5/exact-reach 4 77:-6:3:32762,40:-6:4:32766 - -: reference Links([(40, 77, Walk), (77, 40, Walk)]), kernel Links([(40, 77, Walk)]), Bend None, fixture None
+kernel duplicate-portal: DISAGREE M generated/60/7/repeated-portals 3 102:-3:-5:-400,94:-3:-6:-397 - 102:94,94:94,102:94,94:94: reference Links([(94, 94, Portal), (94, 94, Portal), (94, 102, Walk), (102, 94, Walk), (102, 94, Portal), (102, 94, Portal)]), kernel Links([(94, 94, Portal), (94, 102, Walk), (102, 94, Walk), (102, 94, Portal)]), Bend None, fixture None
+reference upper-door: DISAGREE M generated/60/3/doors-both-faces 2 95:6:-8:32766,56:5:-8:32764 56:W:open,95:W:door,56:E:door -: reference Links([(56, 95, Door(2)), (95, 56, Door(2))]), kernel Links([(56, 95, Door(3)), (95, 56, Door(3))]), Bend None, fixture None
+reference heading-33: DISAGREE H generated/60/10/invalid-start 33 27 0 12,25,26,28,25,24,28,24,26,28,27,12,28,12,24: reference Heading { requested: 28, chosen: Some(28) }, kernel Invalid, Bend None, fixture None
+reference exclusive-reach: DISAGREE M generated/60/5/exact-reach 4 77:-6:3:32762,40:-6:4:32766 - -: reference Links([]), kernel Links([(40, 77, Walk), (77, 40, Walk)]), Bend None, fixture None
+reference duplicate-portal: DISAGREE M generated/60/7/repeated-portals 3 102:-3:-5:-400,94:-3:-6:-397 - 102:94,94:94,102:94,94:94: reference Links([(94, 94, Portal), (94, 102, Walk), (102, 94, Walk), (102, 94, Portal)]), kernel Links([(94, 94, Portal), (94, 94, Portal), (94, 102, Walk), (102, 94, Walk), (102, 94, Portal), (102, 94, Portal)]), Bend None, fixture None
+Bend upper-door: DISAGREE M generated/60/3/doors-both-faces 2 95:6:-8:32766,56:5:-8:32764 56:W:open,95:W:door,56:E:door -: reference Links([(56, 95, Door(3)), (95, 56, Door(3))]), kernel Links([(56, 95, Door(3)), (95, 56, Door(3))]), Bend Some(Links([(56, 95, Door(2)), (95, 56, Door(2))])), fixture None
+verification/connections.bend: FAILED
+Bend heading-33: DISAGREE H generated/60/10/invalid-start 33 27 0 12,25,26,28,25,24,28,24,26,28,27,12,28,12,24: reference Invalid, kernel Invalid, Bend Some(Heading { requested: 28, chosen: Some(28) }), fixture None
+Bend last-exit-only: DISAGREE H generated/60/12/invalid-exit 23 -6 1 0,1,31,19,18,33,31,19,2,18,0: reference Invalid, kernel Invalid, Bend Some(Heading { requested: 17, chosen: Some(18) }), fixture None
+Bend last-exit-only: DISAGREE H malformed/interior-exit 0 0 2 0,33,1: reference Invalid, kernel Invalid, Bend Some(Heading { requested: 0, chosen: Some(0) }), fixture Some(Invalid)
+Bend exclusive-reach: DISAGREE M generated/60/5/exact-reach 4 77:-6:3:32762,40:-6:4:32766 - -: reference Links([(40, 77, Walk), (77, 40, Walk)]), kernel Links([(40, 77, Walk), (77, 40, Walk)]), Bend Some(Links([])), fixture None
+Bend duplicate-portal: DISAGREE M generated/60/7/repeated-portals 3 102:-3:-5:-400,94:-3:-6:-397 - 102:94,94:94,102:94,94:94: reference Links([(94, 94, Portal), (94, 94, Portal), (94, 102, Walk), (102, 94, Walk), (102, 94, Portal), (102, 94, Portal)]), kernel Links([(94, 94, Portal), (94, 94, Portal), (94, 102, Walk), (102, 94, Walk), (102, 94, Portal), (102, 94, Portal)]), Bend Some(Links([(94, 94, Portal), (94, 102, Walk), (102, 94, Walk), (102, 94, Portal)])), fixture None
+verification/connection-definitions.sha256: missing hash for verification/connections.bend
+verification/connection-definitions.sha256: missing hash for verification/connection_parity.bend
+24.257 s elapsed
+load after 3.55 3.56 1.83
