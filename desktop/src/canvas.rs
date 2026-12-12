@@ -333,11 +333,14 @@ impl Canvas {
         mesh.add_colored_rect(frame, BACKGROUND);
         for &floor in &self.plan.floors {
             if floor.intersects(visible) {
-                let mut rect = view.rect_to_screen(frame, floor);
+                let rect = view.rect_to_screen(frame, floor);
                 if view.zoom < MIN_ZOOM {
-                    rect = Rect::from_center_size(rect.center(), rect.size().max(Vec2::splat(2.0)));
+                    let marker =
+                        Rect::from_center_size(rect.center(), rect.size().max(Vec2::splat(4.0)));
+                    mesh.add_colored_rect(marker, HOVER);
+                } else {
+                    mesh.add_colored_rect(rect, FLOOR);
                 }
-                mesh.add_colored_rect(rect, FLOOR);
             }
         }
         if view.zoom >= 8.0 {
