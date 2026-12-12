@@ -162,31 +162,36 @@ fn boundary_look(kind: BoundaryKind) -> (Color32, Style) {
     }
 }
 
+enum Camera {
+    Initial,
+    FrameMap,
+    Manual(View),
+}
+
 pub struct Canvas {
-    view: Option<View>,
-    /// Keep fitting the map to the canvas until the user moves the view or paints.
-    fitting: bool,
+    camera: Camera,
     plan: Plan,
     /// The pointer owns the session's stroke, so releasing the button commits it.
     drawing: bool,
-    /// Opening another map fits it to the canvas.
     map: Option<MapId>,
 }
 
 impl Canvas {
     pub fn new(view: Option<View>) -> Self {
         Self {
-            fitting: view.is_none(),
-            view,
+            camera: view.map_or(Camera::Initial, Camera::Manual),
             plan: Plan::default(),
             drawing: false,
             map: None,
         }
     }
 
-    pub fn view_mut(&mut self) -> Option<&mut View> {
-        self.fitting = false;
-        self.view.as_mut()
+    pub fn set_view(&mut self, view: View) {
+        self.camera = Camera::Manual(view);
+    }
+
+    pub fn frame_map(&mut self) {
+        self.camera = Camera::FrameMap;
     }
 
     pub fn show(&mut self, ui: &mut egui::Ui, session: &mut Session, message: &mut Option<String>) {
@@ -197,32 +202,34 @@ impl Canvas {
             .replace(session.map_id())
             .is_some_and(|map| map != session.map_id())
         {
-            self.fitting = true;
+            self.camera = Camera::Initial;
             self.drawing = false;
         }
         self.plan.rebuild(session);
-        if self.fitting {
-            self.view = Some(fit(frame, self.plan.bounds));
-        }
-        let view = self
-            .view
-            .get_or_insert_with(|| fit(frame, self.plan.bounds));
+        let mut view = match self.camera {
+            Camera::Initial => initial_view(frame, self.plan.bounds),
+            Camera::FrameMap => {
+                let view = fit(frame, self.plan.bounds);
+                self.set_view(view);
+                view
+            }
+            Camera::Manual(view) => view,
+        };
 
         self.drawing &= session.stroke().is_some();
         if !self.drawing && response.dragged_by(egui::PointerButton::Middle) {
             view.center -= response.drag_delta() / view.zoom;
-            self.fitting = false;
+            self.set_view(view);
         }
         if let Some(hover) = response.hover_pos().filter(|_| !self.drawing) {
             let (scroll, pinch) = ui.input(|i| (i.smooth_scroll_delta.y, i.zoom_delta()));
             let factor = pinch * (scroll / 200.0).exp();
             if factor != 1.0 {
                 view.zoom_about(frame, hover, factor);
-                self.fitting = false;
+                self.set_view(view);
             }
         }
 
-        let view = *view;
         let pointer = |pos: Pos2| {
             let world = view.to_world(frame, pos);
             (world.x, world.y)
@@ -262,12 +269,12 @@ impl Canvas {
                             .fill(pointer(pos))
                             .err()
                             .map(|err| format!("Could not fill because {err}"));
-                        self.fitting = false;
+                        self.set_view(view);
                     } else {
                         session.begin_stroke_with_axis(pointer(pos), modifiers.ctrl);
                         *message = None;
                         self.drawing = session.stroke().is_some();
-                        self.fitting = false;
+                        self.set_view(view);
                     }
                 }
                 egui::Event::PointerMoved(pos) if self.drawing => {
@@ -456,9 +463,14 @@ impl Canvas {
     }
 }
 
+fn initial_view(frame: Rect, bounds: Option<Rect>) -> View {
+    let center = bounds.map_or(Vec2::ZERO, |area| area.center().to_vec2());
+    View::new(center, frame.width() / 32.0)
+}
+
 fn fit(frame: Rect, bounds: Option<Rect>) -> View {
     let Some(bounds) = bounds else {
-        return View::new(Vec2::ZERO, 32.0);
+        return initial_view(frame, None);
     };
     let bounds = bounds.expand(1.0);
     let zoom = (frame.width() / bounds.width()).min(frame.height() / bounds.height());

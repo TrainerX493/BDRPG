@@ -19,7 +19,7 @@ const BRUSHES: [(Tool, &str, &str); 7] = [
     (Tool::Floor, "Floor", "Paint floors at the active elevation"),
     (Tool::Erase, "Erase", "Erase floors at the active elevation"),
     (Tool::Wall, "Wall", "Paint walls on cell sides"),
-    (Tool::Door, "Door", "Paint doors on cell sides"),
+    (Tool::Door, "Door", "Click a side to place one door"),
     (
         Tool::Opening,
         "Opening",
@@ -173,6 +173,11 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
             }
         });
         ui.menu_button("View", |ui| {
+            if ui.button("Frame map").clicked() {
+                editor.canvas.frame_map();
+                ui.close();
+            }
+            ui.separator();
             ui.checkbox(&mut editor.left_open, "Project and Brushes");
             ui.checkbox(&mut editor.right_open, "Preview, Inspector and Diagnostics");
         });
@@ -436,10 +441,12 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) {
                 .map(|err| format!("Exterior walls rejected: {err}"));
         }
         ui.separator();
-        if session.tool == Tool::Fill {
-            fill_options(ui, session);
-        } else {
-            brush_options(ui, session);
+        match session.tool {
+            Tool::Door => {
+                ui.label("Click a side to place one door");
+            }
+            Tool::Fill => fill_options(ui, session),
+            _ => brush_options(ui, session),
         }
     });
 }

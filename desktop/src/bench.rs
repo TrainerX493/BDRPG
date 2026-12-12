@@ -115,12 +115,10 @@ impl Bench {
                     return Some(self.report());
                 }
                 let t = step as f32 / PAN_FRAMES as f32 * std::f32::consts::TAU;
-                if let Some(view) = canvas.view_mut() {
-                    *view = View::new(
-                        vec2(64.0 + 40.0 * t.cos(), 64.0 + 40.0 * (2.0 * t).sin()),
-                        4.0 + 10.0 * (1.0 + (3.0 * t).sin()),
-                    );
-                }
+                canvas.set_view(View::new(
+                    vec2(64.0 + 40.0 * t.cos(), 64.0 + 40.0 * (2.0 * t).sin()),
+                    4.0 + 10.0 * (1.0 + (3.0 * t).sin()),
+                ));
             }
             Mode::Fill => {
                 let (fill, phase) = (step / 12, step % 12);
