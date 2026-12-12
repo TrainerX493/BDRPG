@@ -1,14 +1,16 @@
 //! Editing decisions for the native editor, kept free of rendering and windowing.
 #![cfg(not(target_family = "wasm"))]
 
+mod fill;
 mod stroke;
 
-pub use stroke::{nearest_edge, Point, Stroke, Tool};
+pub use fill::{FillError, FillMode};
+pub use stroke::{nearest_edge, BrushShape, BrushSize, Point, Stroke, Tool};
 
 use bdrpg::dungeon::{Dungeon, Edit, EditError};
 use bdrpg::navigation::{CompiledMap, FollowError};
 use bdrpg::project::{MapEditError, MapId, Project, ProjectMap};
-use bdrpg::spatial::Elevation;
+use bdrpg::spatial::{Cell, Elevation};
 use bdrpg::storage::SaveError;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -16,7 +18,7 @@ use std::io;
 use std::ops::RangeInclusive;
 use std::path::{Path, PathBuf};
 
-/// Strokes edit only these levels for now (owner, 2026-12-11). Maps may hold floors outside
+/// Brushes edit only these levels for now (owner, 2026-12-11). Maps may hold floors outside
 /// them, which the editor still shows.
 pub const EDITABLE_ELEVATIONS: RangeInclusive<i16> = -12..=12;
 
@@ -28,6 +30,9 @@ pub struct Session {
     directory: PathBuf,
     map: MapId,
     pub tool: Tool,
+    pub brush_shape: BrushShape,
+    pub brush_size: BrushSize,
+    pub fill_mode: FillMode,
     pub elevation: Elevation,
     saved: BTreeMap<MapId, Dungeon>,
     unsaved: BTreeSet<MapId>,
@@ -107,6 +112,9 @@ impl Session {
             directory,
             map,
             tool: Tool::Floor,
+            brush_shape: BrushShape::default(),
+            brush_size: BrushSize::default(),
+            fill_mode: FillMode::default(),
             elevation,
             saved,
             unsaved: BTreeSet::new(),
@@ -215,31 +223,60 @@ impl Session {
         true
     }
 
-    /// Whether strokes may edit the active elevation.
+    /// Whether brushes may edit the active elevation.
     pub fn editable(&self) -> bool {
         EDITABLE_ELEVATIONS.contains(&self.elevation.0)
     }
 
     /// Whether a press at `at` with the current tool would change the map.
     pub fn would_change(&self, at: Point) -> bool {
-        self.editable()
-            && !Stroke::new(self.tool, self.elevation, self.map().dungeon(), at)
-                .edits()
-                .is_empty()
+        self.preview_stroke(at)
+            .is_some_and(|stroke| !stroke.edits().is_empty())
+    }
+
+    pub fn preview_stroke(&self, at: Point) -> Option<Stroke> {
+        self.make_stroke(at, false)
     }
 
     pub fn stroke(&self) -> Option<&Stroke> {
         self.stroke.as_ref()
     }
 
-    /// Outside [`EDITABLE_ELEVATIONS`] no stroke starts.
     pub fn begin_stroke(&mut self, at: Point) {
+        self.begin_stroke_with_axis(at, false);
+    }
+
+    pub fn begin_stroke_with_axis(&mut self, at: Point, lock_axis: bool) {
+        self.stroke = self.make_stroke(at, lock_axis);
+    }
+
+    fn make_stroke(&self, at: Point, lock_axis: bool) -> Option<Stroke> {
+        (self.editable() && self.tool != Tool::Fill).then(|| {
+            Stroke::new(
+                self.tool,
+                self.elevation,
+                self.brush_shape,
+                self.brush_size,
+                lock_axis,
+                self.map().dungeon(),
+                at,
+            )
+        })
+    }
+
+    pub fn fill(&mut self, at: Point) -> Result<bool, FillError> {
+        self.cancel_stroke();
         if !self.editable() {
-            self.stroke = None;
-            return;
+            return Err(FillError::Elevation);
         }
-        let map = self.project.maps()[&self.map].dungeon();
-        self.stroke = Some(Stroke::new(self.tool, self.elevation, map, at));
+        let (x, z) = stroke::cell(at);
+        let seed = Cell {
+            x,
+            z,
+            level: self.elevation,
+        };
+        let edits = fill::edits(self.map().dungeon(), seed, self.fill_mode)?;
+        self.commit(&edits).map_err(FillError::Edit)
     }
 
     pub fn extend_stroke(&mut self, to: Point) {

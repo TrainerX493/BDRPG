@@ -42,6 +42,7 @@ pub enum Mode {
     Paint,
     /// Paint walls along grid lines, then clear them.
     Walls,
+    Fill,
 }
 
 const WARMUP_FRAMES: usize = 30;
@@ -54,13 +55,14 @@ pub struct Bench {
     mode: Mode,
     frame: usize,
     last: Option<Instant>,
-    /// Frame intervals in ms, labelled with whether a commit ran in that frame or the next.
+    /// Frame intervals in ms and whether an edit is still reaching the view.
     frames: Vec<(f64, bool)>,
     commits: Vec<f64>,
     /// When the last commit started; it is in view once the frame after its frame begins.
     pending: Option<(Instant, usize)>,
+    undo_frame: Option<usize>,
     rejected: usize,
-    /// Cells or sides in the last stroke.
+    /// Cells or sides changed by the last edit.
     stroke_size: usize,
     history_bytes: usize,
     maps: usize,
@@ -82,6 +84,7 @@ impl Bench {
             frames: Vec::new(),
             commits: Vec::new(),
             pending: None,
+            undo_frame: None,
             rejected: 0,
             stroke_size: 0,
         }
@@ -94,7 +97,8 @@ impl Bench {
         self.frame += 1;
         if let Some(last) = self.last.replace(now) {
             if frame > WARMUP_FRAMES {
-                let near_commit = self.pending.is_some_and(|(_, at)| frame <= at + 2);
+                let near_commit = self.pending.is_some_and(|(_, at)| frame <= at + 2)
+                    || self.undo_frame.is_some_and(|at| frame <= at + 2);
                 self.frames.push((ms(now - last), near_commit));
             }
         }
@@ -120,6 +124,28 @@ impl Bench {
                         vec2(64.0 + 40.0 * t.cos(), 64.0 + 40.0 * (2.0 * t).sin()),
                         4.0 + 10.0 * (1.0 + (3.0 * t).sin()),
                     );
+                }
+            }
+            Mode::Fill => {
+                let (fill, phase) = (step / 12, step % 12);
+                if fill == STROKES {
+                    return Some(self.report());
+                }
+                match phase {
+                    0 => {
+                        session.tool = Tool::Fill;
+                        let before = session.map().dungeon().floors().len();
+                        self.pending = Some((Instant::now(), frame));
+                        if !matches!(session.fill((64.5, 64.5)), Ok(true)) {
+                            self.rejected += 1;
+                        }
+                        self.stroke_size = before.abs_diff(session.map().dungeon().floors().len());
+                    }
+                    4 => {
+                        self.undo_frame = Some(frame);
+                        session.undo();
+                    }
+                    _ => {}
                 }
             }
             Mode::Paint | Mode::Walls => {
@@ -170,7 +196,7 @@ impl Bench {
                 percentile(&all, 95.0),
                 percentile(&all, 100.0),
             )),
-            Mode::Paint | Mode::Walls => {
+            Mode::Paint | Mode::Walls | Mode::Fill => {
                 let drag: Vec<f64> = self
                     .frames
                     .iter()
@@ -178,11 +204,11 @@ impl Bench {
                     .map(|&(t, _)| t)
                     .collect();
                 lines.push(format!(
-                    "bench {}: {} strokes ({} rejected or empty), {} {} each",
-                    if matches!(self.mode, Mode::Walls) {
-                        "walls"
-                    } else {
-                        "paint"
+                    "bench {}: {} edits ({} rejected or incomplete), {} {} each",
+                    match self.mode {
+                        Mode::Walls => "walls",
+                        Mode::Fill => "fill",
+                        _ => "paint",
                     },
                     self.commits.len(),
                     self.rejected,
@@ -194,7 +220,12 @@ impl Bench {
                     },
                 ));
                 lines.push(format!(
-                    "  frame time while dragging: {} frames, p50 {:.2} ms, p95 {:.2} ms, max {:.2} ms",
+                    "  frame time {}: {} frames, p50 {:.2} ms, p95 {:.2} ms, max {:.2} ms",
+                    if matches!(self.mode, Mode::Fill) {
+                        "between edits"
+                    } else {
+                        "while dragging"
+                    },
                     drag.len(),
                     percentile(&drag, 50.0),
                     percentile(&drag, 95.0),

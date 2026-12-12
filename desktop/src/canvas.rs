@@ -3,7 +3,7 @@ use bdrpg::project::MapId;
 use bdrpg::spatial::{Edge, Elevation};
 use bevy::color::Color as BevyColor;
 use bevy_egui::egui::{self, pos2, vec2, Color32, Mesh, Pos2, Rect, Sense, Vec2};
-use editor_model::{nearest_edge, Session, Tool};
+use editor_model::{nearest_edge, BrushShape, BrushSize, Session, Tool};
 
 pub const BACKGROUND_BEVY: BevyColor = BevyColor::srgb_u8(24, 26, 31);
 const BACKGROUND: Color32 = Color32::from_rgb(24, 26, 31);
@@ -108,8 +108,11 @@ impl Plan {
         let mut cells = cells.into_iter().peekable();
         while let Some((z, x0)) = cells.next() {
             let mut x1 = x0;
-            while cells.peek() == Some(&(z, x1 + 1)) {
-                x1 += 1;
+            while let Some(next) = x1
+                .checked_add(1)
+                .filter(|&next| cells.peek() == Some(&(z, next)))
+            {
+                x1 = next;
                 cells.next();
             }
             self.floors.push(Rect::from_min_max(
@@ -205,11 +208,12 @@ impl Canvas {
             .view
             .get_or_insert_with(|| fit(frame, self.plan.bounds));
 
-        if response.dragged_by(egui::PointerButton::Middle) {
+        self.drawing &= session.stroke().is_some();
+        if !self.drawing && response.dragged_by(egui::PointerButton::Middle) {
             view.center -= response.drag_delta() / view.zoom;
             self.fitting = false;
         }
-        if let Some(hover) = response.hover_pos() {
+        if let Some(hover) = response.hover_pos().filter(|_| !self.drawing) {
             let (scroll, pinch) = ui.input(|i| (i.smooth_scroll_delta.y, i.zoom_delta()));
             let factor = pinch * (scroll / 200.0).exp();
             if factor != 1.0 {
@@ -223,25 +227,34 @@ impl Canvas {
             let world = view.to_world(frame, pos);
             (world.x, world.y)
         };
-        let (pressed, down, latest) = ui.input(|i| {
+        let (pressed, down, latest, modifiers) = ui.input(|i| {
             (
                 i.pointer.primary_pressed(),
                 i.pointer.primary_down(),
                 i.pointer.latest_pos(),
+                i.modifiers,
             )
         });
-        self.drawing &= session.stroke().is_some();
-        if pressed {
-            if let Some(pos) = response.hover_pos() {
-                session.begin_stroke(pointer(pos));
+        if let Some(pos) = response.hover_pos().filter(|_| pressed) {
+            if modifiers.shift {
+                *message = Some("Directional corridors arrive in P4".into());
+            } else if session.tool == Tool::Fill {
+                *message = session
+                    .fill(pointer(pos))
+                    .err()
+                    .map(|err| format!("Could not fill because {err}"));
+                self.plan.rebuild(session);
+                self.fitting = false;
+            } else {
+                session.begin_stroke_with_axis(pointer(pos), modifiers.ctrl);
                 *message = None;
-                self.drawing = true;
+                self.drawing = session.stroke().is_some();
                 self.fitting = false;
             }
         }
         if self.drawing {
             if let Some(pos) = latest {
-                session.extend_stroke(pointer(pos));
+                session.extend_stroke(pointer(pos.clamp(frame.min, frame.max)));
             }
             if !down {
                 self.drawing = false;
@@ -299,7 +312,9 @@ impl Canvas {
             };
             for &(x, z) in stroke.cells() {
                 let cell = Rect::from_min_size(pos2(x as f32, z as f32), vec2(1.0, 1.0));
-                mesh.add_colored_rect(view.rect_to_screen(frame, cell), color);
+                if cell.intersects(visible) {
+                    mesh.add_colored_rect(view.rect_to_screen(frame, cell), color);
+                }
             }
         }
         let thickness = (0.1 * view.zoom).max(2.0);
@@ -346,25 +361,40 @@ impl Canvas {
         painter.add(egui::Shape::mesh(mesh));
         match hover {
             Some(point) if session.tool.paints_boundaries() && session.stroke().is_none() => {
-                let [[ax, az], [bx, bz]] = nearest_edge(point, session.elevation).endpoints();
-                let color = if session.would_change(point) {
-                    HOVER_SIDE
+                let preview = session.preview_stroke(point);
+                let edges = preview.as_ref().map_or(&[][..], |stroke| stroke.edges());
+                let fallback = [nearest_edge(point, session.elevation)];
+                let (edges, color) = if edges.is_empty() {
+                    (&fallback[..], HOVER_SIDE.gamma_multiply(0.3))
                 } else {
-                    HOVER_SIDE.gamma_multiply(0.3)
+                    (edges, HOVER_SIDE)
                 };
-                painter.rect_stroke(
-                    Rect::from_two_pos(
-                        view.to_screen(frame, pos2(ax as f32, az as f32)),
-                        view.to_screen(frame, pos2(bx as f32, bz as f32)),
-                    )
-                    .expand(thickness / 2.0 + 2.0),
-                    0.0,
-                    egui::Stroke::new(1.5, color),
-                    egui::StrokeKind::Outside,
-                );
+                for edge in edges {
+                    let [[ax, az], [bx, bz]] = edge.endpoints();
+                    painter.rect_stroke(
+                        Rect::from_two_pos(
+                            view.to_screen(frame, pos2(ax as f32, az as f32)),
+                            view.to_screen(frame, pos2(bx as f32, bz as f32)),
+                        )
+                        .expand(thickness / 2.0 + 2.0),
+                        0.0,
+                        egui::Stroke::new(1.5, color),
+                        egui::StrokeKind::Outside,
+                    );
+                }
             }
             Some((x, z)) if !session.tool.paints_boundaries() => {
-                let cell = Rect::from_min_size(pos2(x.floor(), z.floor()), vec2(1.0, 1.0));
+                let size =
+                    if session.tool == Tool::Fill || session.brush_shape == BrushShape::Rectangle {
+                        BrushSize::One
+                    } else {
+                        session.brush_size
+                    };
+                let offset = size.offsets().start as f32;
+                let cell = Rect::from_min_size(
+                    pos2(x.floor() + offset, z.floor() + offset),
+                    Vec2::splat(size.width() as f32),
+                );
                 painter.rect_stroke(
                     view.rect_to_screen(frame, cell),
                     0.0,

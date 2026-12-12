@@ -8,14 +8,14 @@ use bdrpg::spatial::Elevation;
 use bevy_egui::egui::{
     self, text::CCursorRange, vec2, Align, Button, Color32, Key, Layout, RichText, TextEdit,
 };
-use editor_model::{Tool, EDITABLE_ELEVATIONS};
+use editor_model::{BrushShape, BrushSize, FillMode, Session, Tool, EDITABLE_ELEVATIONS};
 
 const HEADER: Color32 = Color32::from_rgb(36, 39, 46);
 /// 5.2:1 on the selection colour.
 const OPEN_MAP: Color32 = Color32::from_rgb(255, 210, 140);
 const COLLAPSED: f32 = 22.0;
 
-const BRUSHES: [(Tool, &str, &str); 6] = [
+const BRUSHES: [(Tool, &str, &str); 7] = [
     (Tool::Floor, "Floor", "Paint floors at the active elevation"),
     (Tool::Erase, "Erase", "Erase floors at the active elevation"),
     (Tool::Wall, "Wall", "Paint walls on cell sides"),
@@ -29,6 +29,11 @@ const BRUSHES: [(Tool, &str, &str); 6] = [
         Tool::Clear,
         "Clear",
         "Remove painted walls, doors and openings",
+    ),
+    (
+        Tool::Fill,
+        "Fill",
+        "Click empty space to add floors, or a floor to erase",
     ),
 ];
 
@@ -402,7 +407,7 @@ fn inspector(ui: &mut egui::Ui, editor: &Editor) {
 }
 
 fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) {
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         let session = &mut editor.session;
         ui.strong("Map View");
         ui.separator();
@@ -430,7 +435,53 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) {
                 .err()
                 .map(|err| format!("Exterior walls rejected: {err}"));
         }
+        ui.separator();
+        if session.tool == Tool::Fill {
+            fill_options(ui, session);
+        } else {
+            brush_options(ui, session);
+        }
     });
+}
+
+fn brush_options(ui: &mut egui::Ui, session: &mut Session) {
+    for (shape, label) in [
+        (BrushShape::Freehand, "Freehand"),
+        (BrushShape::Line, "Line"),
+        (BrushShape::Rectangle, "Rectangle"),
+    ] {
+        ui.selectable_value(&mut session.brush_shape, shape, label)
+            .on_hover_text("Hold Ctrl when starting a drag to lock its axis");
+    }
+    if session.brush_shape != BrushShape::Rectangle {
+        ui.label("Size");
+        for size in [BrushSize::One, BrushSize::Two, BrushSize::Three] {
+            ui.selectable_value(&mut session.brush_size, size, size.width().to_string());
+        }
+    }
+}
+
+fn fill_options(ui: &mut egui::Ui, session: &mut Session) {
+    for (mode, label, hint) in [
+        (
+            FillMode::Contiguous,
+            "Contiguous",
+            "Fill cells connected by a side",
+        ),
+        (
+            FillMode::BoundaryAware,
+            "Boundary-aware",
+            "Stop the fill at walls and doors",
+        ),
+        (
+            FillMode::AllMatching,
+            "All matching",
+            "Fill every matching floor or every enclosed pocket",
+        ),
+    ] {
+        ui.selectable_value(&mut session.fill_mode, mode, label)
+            .on_hover_text(hint);
+    }
 }
 
 fn status(ui: &mut egui::Ui, editor: &Editor) {
