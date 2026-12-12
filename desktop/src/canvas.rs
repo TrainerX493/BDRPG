@@ -55,7 +55,7 @@ impl View {
     /// Scale by `factor` while the world point under `anchor` stays put.
     pub fn zoom_about(&mut self, frame: Rect, anchor: Pos2, factor: f32) {
         let before = self.to_world(frame, anchor);
-        self.zoom = (self.zoom * factor).clamp(MIN_ZOOM, MAX_ZOOM);
+        self.zoom = (self.zoom * factor).clamp(self.zoom.min(MIN_ZOOM), MAX_ZOOM);
         let after = self.to_world(frame, anchor);
         self.center += before - after;
     }
@@ -230,6 +230,18 @@ impl Canvas {
             }
         }
 
+        // A drag across a sparse overview could otherwise expand to billions of cells.
+        if view.zoom < MIN_ZOOM {
+            self.paint(ui, frame, view, session, None);
+            ui.painter_at(frame).text(
+                frame.center_top() + vec2(0.0, 8.0),
+                egui::Align2::CENTER_TOP,
+                "Zoom in to edit",
+                egui::FontId::proportional(14.0),
+                HOVER_SIDE,
+            );
+            return;
+        }
         let pointer = |pos: Pos2| {
             let world = view.to_world(frame, pos);
             (world.x, world.y)
@@ -321,7 +333,11 @@ impl Canvas {
         mesh.add_colored_rect(frame, BACKGROUND);
         for &floor in &self.plan.floors {
             if floor.intersects(visible) {
-                mesh.add_colored_rect(view.rect_to_screen(frame, floor), FLOOR);
+                let mut rect = view.rect_to_screen(frame, floor);
+                if view.zoom < MIN_ZOOM {
+                    rect = Rect::from_center_size(rect.center(), rect.size().max(Vec2::splat(2.0)));
+                }
+                mesh.add_colored_rect(rect, FLOOR);
             }
         }
         if view.zoom >= 8.0 {
@@ -481,9 +497,12 @@ fn fit(frame: Rect, bounds: Option<Rect>) -> View {
     let Some(bounds) = bounds else {
         return initial_view(frame, None);
     };
-    let bounds = bounds.expand(1.0);
-    let zoom = (frame.width() / bounds.width()).min(frame.height() / bounds.height());
-    View::new(bounds.center().to_vec2(), zoom)
+    let space = (frame.size() - Vec2::splat(8.0)).max(Vec2::splat(1.0));
+    let scale = space / (bounds.size() + Vec2::splat(2.0));
+    View {
+        center: bounds.center().to_vec2(),
+        zoom: scale.min_elem().min(MAX_ZOOM),
+    }
 }
 
 #[test]
@@ -504,5 +523,18 @@ fn opening_scale_depends_only_on_the_viewport_and_zoom_keeps_the_cursor_anchored
         }
         assert_eq!(initial_view(frame, Some(room)).center, vec2(72.0, -12.0));
         assert!(fit(frame, Some(dungeon)).zoom < initial_view(frame, Some(dungeon)).zoom);
+    }
+}
+
+#[test]
+fn framing_sparse_maps_includes_both_extremes_and_zooms_in_gradually() {
+    let frame = Rect::from_min_size(pos2(210.0, 46.0), vec2(840.0, 652.0));
+    for span in [vec2(601.0, 1.0), vec2(1.0, 10001.0)] {
+        let bounds = Rect::from_min_size(pos2(-50.0, -25.0), span);
+        let mut view = fit(frame, Some(bounds));
+        assert!(frame.contains_rect(view.rect_to_screen(frame, bounds)));
+        let zoom = view.zoom;
+        view.zoom_about(frame, frame.center(), 1.1);
+        assert!((view.zoom / zoom - 1.1).abs() < 0.001);
     }
 }

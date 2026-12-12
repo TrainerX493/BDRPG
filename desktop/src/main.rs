@@ -198,7 +198,7 @@ fn main() -> ExitCode {
         .insert_resource(Editor {
             selected: session.map_id(),
             session,
-            canvas: Canvas::new(args.view),
+            canvas: Canvas::new(args.view.or_else(|| args.bench.map(bench::default_view))),
             message: None,
             was_focused: true,
             bench,

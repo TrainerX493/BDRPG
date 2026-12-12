@@ -23,7 +23,7 @@ For native controls, use left-drag to paint, right-click for the Quick Tool Pale
 
 ## Native editor
 
-`bdrpg-editor PROJECT_DIR` opens the first map with about 32 cells across the Map View. The view centres on the floors at the active elevation or on the origin if there are none. Choose **View → Frame map** to fit those floors in the window. The option `--map ID` opens another and `--elevation N` picks the starting elevation.
+`bdrpg-editor PROJECT_DIR` opens the first map with about 32 cells across the Map View. The view centres on the floors at the active elevation or on the origin if there are none. Choose **View → Frame map** to fit those floors in the window. If the map is too wide or tall to edit at that scale, zoom in over the area you want to change. The option `--map ID` opens another and `--elevation N` picks the starting elevation.
 
 The workspace has the columns described under [Layout](#layout). The Preview and Diagnostics are placeholders until later builds, and the Inspector shows the selected map's details. Drag a column's edge to resize it, and drag the line between two panels to share the height. The arrow in a panel's title, a double-click on a column's edge or the View menu hides a column, and the arrow on its thin strip brings it back.
 

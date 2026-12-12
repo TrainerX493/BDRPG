@@ -878,9 +878,13 @@ fn doors_stay_on_the_pressed_side_until_release_for_every_shape() {
     let mut editor = session(&dir, &cells);
     editor.tool = Tool::Door;
     editor.brush_size = BrushSize::Three;
-    for (i, shape) in [BrushShape::Freehand, BrushShape::Line, BrushShape::Rectangle]
-        .into_iter()
-        .enumerate()
+    for (i, shape) in [
+        BrushShape::Freehand,
+        BrushShape::Line,
+        BrushShape::Rectangle,
+    ]
+    .into_iter()
+    .enumerate()
     {
         editor.brush_shape = shape;
         let press = (i as f32 + 0.4, 0.1);

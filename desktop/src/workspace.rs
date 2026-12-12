@@ -174,6 +174,7 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
         });
         ui.menu_button("View", |ui| {
             if ui.button("Frame map").clicked() {
+                editor.session.cancel_stroke();
                 editor.canvas.frame_map();
                 ui.close();
             }
