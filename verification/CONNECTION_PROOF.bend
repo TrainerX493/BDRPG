@@ -2916,3 +2916,323 @@ def L.reciprocal(m, a, b, t, walk):
     Equal.trans(Nat, L.pair_count(m2, fs, a2, b2, t2), L.pair_count(m2, fs, b2, a2, t2), L.count(C.connect(m2), b2, a2, t2),
       pc_sym(m2, a2, b2, t2),
       Equal.sym(Nat, L.count(C.connect(m2), b2, a2, t2), L.pair_count(m2, fs, b2, a2, t2), bridge(m2, b2, a2, t2, w))))
+
+# Headings modulo 32
+# ------------------
+
+# Nat.mod by 32 counts up from 0 and wraps after 31. bump.go(r, k) is 0
+# when r is k and r + 1 otherwise; it uses r once, so iterating it stays small.
+def bump.nz(n: Nat) -> Nat:
+  match n:
+    case 0n:
+      0n
+    case 1n+p:
+      2n+p
+
+def bump.go(r: Nat, k: Nat) -> Nat:
+  match r k:
+    case 0n 0n:
+      0n
+    case 0n 1n+q:
+      1n
+    case 1n+p 0n:
+      2n+p
+    case 1n+p 1n+q:
+      bump.nz(bump.go(p, q))
+
+def bump(r: Nat) -> Nat:
+  bump.go(r, 31n)
+
+def iter(n: Nat, +r: Nat) -> Nat:
+  match n:
+    case 0n:
+      r
+    case 1n+p:
+      iter(p, bump(r))
+
+def md(x: Nat) -> Nat:
+  Nat.mod(x, 32n)
+
+def pred(n: Nat) -> Nat:
+  match n:
+    case 0n:
+      0n
+    case 1n+p:
+      p
+
+law never_above:
+  for +m: Nat
+  for k: Nat
+  for e: {1n+Nat.add(m, k) == k : Nat}
+  {0n == 1n : Nat}
+
+def never_above(m, k, e):
+  match k:
+    case 0n:
+      Empty.absurd({0n == 1n : Nat}, clash(Equal.cong(Nat, Bool, n => Nat.is_eq(n, 0n), 1n+Nat.add(m, 0n), 0n, e)))
+    case 1n+q:
+      never_above(m, q, Equal.cong(Nat, Nat, n => pred(n), 2n+Nat.add(m, q), 1n+q,
+        Equal.trans(Nat, 2n+Nat.add(m, q), 1n+Nat.add(m, 1n+q), 1n+q,
+          Equal.cong(Nat, Nat, n => 1n+n, 1n+Nat.add(m, q), Nat.add(m, 1n+q), Equal.sym(Nat, Nat.add(m, 1n+q), 1n+Nat.add(m, q), add_succ(m, q))),
+          e)))
+
+def zero_one(e: {0n == 1n : Nat}) -> Empty:
+  clash(Equal.cong(Nat, Bool, n => Nat.is_eq(n, 1n), 0n, 1n, e))
+
+law no_wrap:
+  for +m: Nat
+  for +r: Nat
+  for e: {1n+Nat.add(m, r) == 31n : Nat}
+  {Nat.is_eq(r, 31n) == False{} : Bool}
+
+def no_wrap(m, r, e):
+  not_true(Nat.is_eq(r, 31n), h => zero_one(never_above(m, 31n,
+    Equal.trans(Nat, 1n+Nat.add(m, 31n), 1n+Nat.add(m, r), 31n,
+      Equal.cong(Nat, Nat, x => 1n+Nat.add(m, x), 31n, r, Equal.sym(Nat, r, 31n, eq_sound(r, 31n, h))), e))))
+
+law bump_go_no:
+  for r: Nat
+  for k: Nat
+  for e: {Nat.is_eq(r, k) == False{} : Bool}
+  {bump.go(r, k) == 1n+r : Nat}
+
+def bump_go_no(r, k, e):
+  match r k:
+    case 0n 0n:
+      Empty.absurd({0n == 1n : Nat}, clash2(e))
+    case 0n 1n+q:
+      {==}
+    case 1n+p 0n:
+      {==}
+    case 1n+p 1n+q:
+      %Equal.sym(Nat, bump.go(p, q), 1n+p, bump_go_no(p, q, e)) : {bump.nz(_) == 2n+p : Nat}
+      {==}
+
+law bump_no:
+  for r: Nat
+  for e: {Nat.is_eq(r, 31n) == False{} : Bool}
+  {bump(r) == 1n+r : Nat}
+
+def bump_no(r, e):
+  bump_go_no(r, 31n, e)
+
+law go_iter:
+  for n: Nat
+  for +m: Nat
+  for +d: Nat
+  for +r: Nat
+  for +inv: {Nat.add(m, r) == 31n : Nat}
+  {Pair.snd(Nat, Nat, Nat.divmod.go(n, m, d, r)) == iter(n, r) : Nat}
+
+def go_iter(n, m, d, r, inv):
+  match n m:
+    case 0n _:
+      {==}
+    case 1n+p 0n:
+      %Equal.sym(Nat, bump(r), 0n,
+        Equal.trans(Nat, bump(r), bump(31n), 0n, Equal.cong(Nat, Nat, x => bump(x), r, 31n, inv), {==})) : {Pair.snd(Nat, Nat, Nat.divmod.go(p, r, 1n+d, 0n)) == iter(p, _) : Nat}
+      go_iter(p, r, 1n+d, 0n, Equal.trans(Nat, Nat.add(r, 0n), r, 31n, add_zero(r), inv))
+    case 1n+p 1n+q:
+      %Equal.sym(Nat, bump(r), 1n+r, bump_no(r, no_wrap(q, r, inv))) : {Pair.snd(Nat, Nat, Nat.divmod.go(p, q, d, 1n+r)) == iter(p, _) : Nat}
+      go_iter(p, q, d, 1n+r, Equal.trans(Nat, Nat.add(q, 1n+r), 1n+Nat.add(q, r), 31n, add_succ(q, r), inv))
+
+law md_iter:
+  for x: Nat
+  {md(x) == iter(x, 0n) : Nat}
+
+def md_iter(x):
+  go_iter(x, 31n, 0n, 0n, {==})
+
+law iter_bump:
+  for n: Nat
+  for +r: Nat
+  {iter(n, bump(r)) == bump(iter(n, r)) : Nat}
+
+def iter_bump(n, r):
+  match n:
+    case 0n:
+      {==}
+    case 1n+p:
+      iter_bump(p, bump(r))
+
+law md_succ:
+  for +x: Nat
+  {md(1n+x) == bump(md(x)) : Nat}
+
+def md_succ(x):
+  Equal.trans(Nat, md(1n+x), iter(x, bump(0n)), bump(md(x)), md_iter(1n+x),
+    Equal.trans(Nat, iter(x, bump(0n)), bump(iter(x, 0n)), bump(md(x)), iter_bump(x, 0n),
+      Equal.cong(Nat, Nat, v => bump(v), iter(x, 0n), md(x), Equal.sym(Nat, md(x), iter(x, 0n), md_iter(x)))))
+
+law lt_zero:
+  for p: Nat
+  {Nat.is_lt(p, 0n) == False{} : Bool}
+
+def lt_zero(p):
+  match p:
+    case 0n:
+      {==}
+    case 1n+q:
+      {==}
+
+law lt_step:
+  for r: Nat
+  for k: Nat
+  for h1: {Nat.is_lt(r, 1n+k) == True{} : Bool}
+  for h2: {Nat.is_eq(r, k) == False{} : Bool}
+  {Nat.is_lt(r, k) == True{} : Bool}
+
+def lt_step(r, k, h1, h2):
+  match r k:
+    case 0n 0n:
+      Empty.absurd({Nat.is_lt(0n, 0n) == True{} : Bool}, clash2(h2))
+    case 0n 1n+q:
+      {==}
+    case 1n+p 0n:
+      Empty.absurd({Nat.is_lt(1n+p, 0n) == True{} : Bool},
+        clash(Equal.trans(Bool, False{}, Nat.is_lt(p, 0n), True{}, Equal.sym(Bool, Nat.is_lt(p, 0n), False{}, lt_zero(p)), h1)))
+    case 1n+p 1n+q:
+      lt_step(p, q, h1, h2)
+
+law bump_lt.go:
+  for +r: Nat
+  for hit: Bool
+  for +e: {Nat.is_eq(r, 31n) == hit : Bool}
+  for h: {Nat.is_lt(r, 32n) == True{} : Bool}
+  {Nat.is_lt(bump(r), 32n) == True{} : Bool}
+
+def bump_lt.go(r, hit, e, h):
+  match hit:
+    case True{}:
+      %Equal.sym(Nat, r, 31n, eq_sound(r, 31n, e)) : {Nat.is_lt(bump(_), 32n) == True{} : Bool}
+      {==}
+    case False{}:
+      %Equal.sym(Nat, bump(r), 1n+r, bump_no(r, e)) : {Nat.is_lt(_, 32n) == True{} : Bool}
+      lt_step(r, 31n, h, e)
+
+law bump_lt:
+  for +r: Nat
+  for h: {Nat.is_lt(r, 32n) == True{} : Bool}
+  {Nat.is_lt(bump(r), 32n) == True{} : Bool}
+
+def bump_lt(r, h):
+  bump_lt.go(r, Nat.is_eq(r, 31n), {==}, h)
+
+law iter_lt:
+  for n: Nat
+  for +r: Nat
+  for h: {Nat.is_lt(r, 32n) == True{} : Bool}
+  {Nat.is_lt(iter(n, r), 32n) == True{} : Bool}
+
+def iter_lt(n, r, h):
+  match n:
+    case 0n:
+      h
+    case 1n+p:
+      iter_lt(p, bump(r), bump_lt(r, h))
+
+law md_lt:
+  for +x: Nat
+  {Nat.is_lt(md(x), 32n) == True{} : Bool}
+
+def md_lt(x):
+  %Equal.sym(Nat, md(x), iter(x, 0n), md_iter(x)) : {Nat.is_lt(_, 32n) == True{} : Bool}
+  iter_lt(x, 0n, {==})
+
+law lt_ne:
+  for r: Nat
+  for k: Nat
+  for h: {Nat.is_lt(r, k) == True{} : Bool}
+  {Nat.is_eq(r, k) == False{} : Bool}
+
+def lt_ne(r, k, h):
+  match r k:
+    case 0n 0n:
+      Empty.absurd({Nat.is_eq(0n, 0n) == False{} : Bool}, clash(h))
+    case 0n 1n+q:
+      {==}
+    case 1n+p 0n:
+      {==}
+    case 1n+p 1n+q:
+      lt_ne(p, q, h)
+
+law lt_mono:
+  for r: Nat
+  for k: Nat
+  for h: {Nat.is_lt(r, k) == True{} : Bool}
+  {Nat.is_lt(r, 1n+k) == True{} : Bool}
+
+def lt_mono(r, k, h):
+  match r k:
+    case 0n _:
+      {==}
+    case 1n+p 0n:
+      Empty.absurd({Nat.is_lt(1n+p, 1n) == True{} : Bool}, clash(h))
+    case 1n+p 1n+q:
+      lt_mono(p, q, h)
+
+law iter_small:
+  for +r: Nat
+  for +h: {Nat.is_lt(r, 32n) == True{} : Bool}
+  {iter(r, 0n) == r : Nat}
+
+def iter_small(r, h):
+  match r:
+    case 0n:
+      {==}
+    case 1n+p:
+      +b = bump(iter(p, 0n))
+      Equal.trans(Nat, iter(p, 1n), b, 1n+p, iter_bump(p, 0n),
+        Equal.trans(Nat, b, bump(p), 1n+p,
+          Equal.cong(Nat, Nat, v => bump(v), iter(p, 0n), p, iter_small(p, lt_mono(p, 31n, h))),
+          bump_no(p, lt_ne(p, 31n, h))))
+
+law md_md:
+  for +x: Nat
+  {md(md(x)) == md(x) : Nat}
+
+def md_md(x):
+  Equal.trans(Nat, md(md(x)), iter(md(x), 0n), md(x), md_iter(md(x)), iter_small(md(x), md_lt(x)))
+
+law iter_add:
+  for x: Nat
+  for +k: Nat
+  for +r: Nat
+  {iter(Nat.add(x, k), r) == iter(k, iter(x, r)) : Nat}
+
+def iter_add(x, k, r):
+  match x:
+    case 0n:
+      {==}
+    case 1n+p:
+      iter_add(p, k, bump(r))
+
+law iter32:
+  for +r: Nat
+  for +h: {Nat.is_lt(r, 32n) == True{} : Bool}
+  {iter(32n, r) == r : Nat}
+
+def iter32(r, h):
+  +small = iter_small(r, h)
+  %small : {iter(32n, _) == r : Nat}
+  %iter_add(r, 32n, 0n) : {_ == r : Nat}
+  %add_comm(32n, r) : {iter(_, 0n) == r : Nat}
+  small
+
+law md_32:
+  for +x: Nat
+  {md(Nat.add(x, 32n)) == md(x) : Nat}
+
+def md_32(x):
+  Equal.trans(Nat, md(Nat.add(x, 32n)), iter(32n, iter(x, 0n)), md(x),
+    Equal.trans(Nat, md(Nat.add(x, 32n)), iter(Nat.add(x, 32n), 0n), iter(32n, iter(x, 0n)), md_iter(Nat.add(x, 32n)), iter_add(x, 32n, 0n)),
+    Equal.trans(Nat, iter(32n, iter(x, 0n)), iter(32n, md(x)), md(x),
+      Equal.cong(Nat, Nat, v => iter(32n, v), iter(x, 0n), md(x), Equal.sym(Nat, md(x), iter(x, 0n), md_iter(x))),
+      iter32(md(x), md_lt(x))))
+
+def L.turn_range(h, t):
+  match t:
+    case C.Pos{n}:
+      md_lt(Nat.add(h, n))
+    case C.Neg{n}:
+      md_lt(Nat.add(h, Nat.sub(32n, md(1n+n))))
