@@ -714,10 +714,20 @@ fn save_as_asks_before_replacing_only_another_readable_project() {
     let dir = TestDir::new();
     let session = session(&dir, &[Cell::new(0, 0, 0)]);
     assert!(!session.holds_other_project(&dir.0), "the same folder");
+    fs::create_dir(dir.0.join("sub")).unwrap();
     assert!(
-        !session.holds_other_project(&dir.0.join(".")),
+        !session.holds_other_project(&dir.0.join("sub").join("..")),
         "the same folder, spelled differently"
     );
+    #[cfg(unix)]
+    {
+        let link = TestDir::new();
+        std::os::unix::fs::symlink(&dir.0, link.0.join("own")).unwrap();
+        assert!(
+            !session.holds_other_project(&link.0.join("own")),
+            "the same folder, through a symlink"
+        );
+    }
 
     let other = TestDir::new();
     Project::default().save(&other.0).unwrap();

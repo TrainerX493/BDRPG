@@ -146,12 +146,18 @@ pub fn save(
     let Some(then) = then.filter(|_| !editor.session.unsaved()) else {
         return;
     };
+    if warning {
+        editor.message = None;
+    }
     perform(editor, then);
     if warning {
         if editor.quit {
             eprintln!("{note}");
-        } else if let Some(message) = editor.message.take() {
-            editor.message = Some(format!("{note}. {message}"));
+        } else {
+            editor.message = Some(match editor.message.take() {
+                Some(message) => format!("{note}. {message}"),
+                None => note,
+            });
         }
     }
 }
