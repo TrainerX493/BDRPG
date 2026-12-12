@@ -93,7 +93,7 @@ Coverage counted from the generated query files:
 Seed 60: 5000 heading queries, 5000 plan queries
 1250 stacked plans, all 16 face pairs in each of the four orientations
 625 dedicated two-door plans and 78 stacked plans with two distinct doors (703 total)
-625 clear exact-reach pairs
+625 dedicated clear exact-reach pairs (portal and stacked cases add more)
 625 plans with duplicate and self-portals, 625 malformed plans
 4829 lists with repeated exits
 625 malformed starts and 1250 malformed exits (415 first, 420 middle, 415 last)
@@ -101,7 +101,7 @@ All six malformed headings appear as starts and at each of the three exit positi
 Seed 7: 5000 heading queries, 5000 plan queries
 1250 stacked plans, all 16 face pairs in each of the four orientations
 625 dedicated two-door plans and 78 stacked plans with two distinct doors (703 total)
-625 clear exact-reach pairs
+625 dedicated clear exact-reach pairs (portal and stacked cases add more)
 625 plans with duplicate and self-portals, 625 malformed plans
 4818 lists with repeated exits
 625 malformed starts and 1250 malformed exits (415 first, 420 middle, 415 last)
