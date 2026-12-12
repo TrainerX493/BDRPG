@@ -51,6 +51,14 @@ impl Purpose {
             Self::SaveAs => "Save project as",
         }
     }
+
+    fn verb(self) -> &'static str {
+        match self {
+            Self::New => "Create",
+            Self::Open => "Open",
+            Self::SaveAs => "Save",
+        }
+    }
 }
 
 /// What closes the current project once its unsaved changes are settled.
@@ -80,7 +88,12 @@ fn start_picker(
         Purpose::SaveAs => directory,
         Purpose::New | Purpose::Open => directory.parent().unwrap_or(&directory).to_path_buf(),
     };
-    IoTaskPool::get().spawn(crate::folder_picker::pick(purpose.title(), start, parent))
+    IoTaskPool::get().spawn(crate::folder_picker::pick(
+        purpose.title(),
+        purpose.verb(),
+        start,
+        parent,
+    ))
 }
 
 struct Repaint(egui::Context);
@@ -119,7 +132,7 @@ fn ask_path(editor: &mut Editor, purpose: Purpose, error: Option<String>) {
     editor.dialog = Some(Dialog::Path {
         purpose,
         text,
-        error: error.map(|error| format!("The folder picker is unavailable: {error}")),
+        error,
         focus: true,
     });
 }
@@ -334,11 +347,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
             error,
             focus,
         } => {
-            let verb = match purpose {
-                Purpose::New => "Create",
-                Purpose::Open => "Open",
-                Purpose::SaveAs => "Save",
-            };
+            let verb = purpose.verb();
             let mut choice = None;
             let response = modal.show(ctx, |ui| {
                 ui.set_width(width);
