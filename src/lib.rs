@@ -1,3 +1,4 @@
+pub mod chunked;
 pub mod dungeon;
 pub mod layout;
 pub mod metrics;

@@ -1,4 +1,5 @@
 //! Derived structures for one revision. Graph links and physical traversal are independent.
+use crate::chunked::Chunked;
 use crate::dungeon::{
     Boundary, BoundaryId, BoundaryKind, Dungeon, NodeId, TransitionId, TransitionKind,
 };
@@ -132,7 +133,7 @@ pub struct StairFlight {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct CompiledMap {
-    floors: BTreeMap<NodeId, Cell>,
+    floors: Chunked<NodeId, Cell>,
     dimensions: Dimensions,
     boundaries: Vec<PlanBoundary>,
     generated_walls: BTreeMap<Edge, Block>,
@@ -332,7 +333,7 @@ impl Dungeon {
         let mut boundaries = Vec::new();
         let mut generated_walls = BTreeMap::new();
         let mut solids = Solids::new(dimensions);
-        for (&edge, &boundary) in self.boundaries() {
+        for (&edge, &boundary) in self.boundaries().iter() {
             let blocks = boundary_blocks(edge, boundary.kind, dimensions);
             for &block in &blocks {
                 solids.insert(Obstruction::AuthoredBoundary(edge, boundary.id), block);
@@ -343,7 +344,7 @@ impl Dungeon {
                 blocks: blocks.into_iter().map(Block::meters).collect(),
             });
         }
-        for (&from, &cell) in self.floors() {
+        for (&from, &cell) in self.floors().iter() {
             for side in Side::ALL {
                 let edge = cell.edge(side);
                 let boundary = self.boundaries().get(&edge);
@@ -487,7 +488,7 @@ impl Dungeon {
 }
 
 impl CompiledMap {
-    pub fn floors(&self) -> &BTreeMap<NodeId, Cell> {
+    pub fn floors(&self) -> &Chunked<NodeId, Cell> {
         &self.floors
     }
 

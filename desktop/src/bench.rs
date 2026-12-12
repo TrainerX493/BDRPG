@@ -1,7 +1,7 @@
 //! Scripted input for `--bench`, driven through the same session and canvas as real input.
 use crate::canvas::{Canvas, View};
 use bevy_egui::egui::vec2;
-use editor_model::{Session, Tool};
+use editor_model::{Point, Session, Tool};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
@@ -49,6 +49,7 @@ const PAN_FRAMES: usize = 600;
 const STROKES: usize = 40;
 const STROKE_FRAMES: usize = 8;
 const CELLS_PER_FRAME: i32 = 8;
+const HISTORY_STROKES: usize = 50;
 
 pub struct Bench {
     mode: Mode,
@@ -63,19 +64,14 @@ pub struct Bench {
     /// Cells or sides in the last stroke.
     stroke_size: usize,
     history_bytes: usize,
-    maps: usize,
 }
 
 impl Bench {
-    /// Call before the app starts, while no other thread allocates.
-    pub fn new(mode: Mode, session: &Session) -> Self {
-        let maps = session.project().maps();
+    /// Call before the app starts, while no other thread allocates. `probe` is a second
+    /// session on the same map, used up to measure history.
+    pub fn new(mode: Mode, probe: Session) -> Self {
         Self {
-            history_bytes: maps
-                .values()
-                .map(|map| heap_bytes(map.dungeon()) * 50)
-                .sum(),
-            maps: maps.len(),
+            history_bytes: history_bytes(mode, probe),
             mode,
             frame: 0,
             last: None,
@@ -128,17 +124,8 @@ impl Bench {
                 if stroke == STROKES {
                     return Some(self.report());
                 }
-                // Each stroke is followed by one that undoes its effect on the same cells or lines.
-                let row = 8 + (stroke / 2) as i32 * 2;
-                let x = 16 + phase as i32 * CELLS_PER_FRAME;
-                let (tools, at) = match self.mode {
-                    Mode::Walls => ([Tool::Wall, Tool::Clear], (x as f32, row as f32 + 0.1)),
-                    _ => (
-                        [Tool::Erase, Tool::Floor],
-                        (x as f32 + 0.5, row as f32 + 0.5),
-                    ),
-                };
-                session.tool = tools[stroke % 2];
+                let (tool, at) = script(self.mode, stroke, phase);
+                session.tool = tool;
                 match phase {
                     0 => session.begin_stroke(at),
                     p if p < STROKE_FRAMES => session.extend_stroke(at),
@@ -216,9 +203,13 @@ impl Bench {
             }
         }
         lines.push(format!(
-            "projected history at open: {:.1} MiB across {} map(s) (each map's heap bytes x 50)",
+            "history after {HISTORY_STROKES} {} strokes: {:.1} MiB heap growth (undo log and edited map)",
+            if matches!(self.mode, Mode::Walls) {
+                "walls"
+            } else {
+                "paint"
+            },
             self.history_bytes as f64 / (1024.0 * 1024.0),
-            self.maps,
         ));
         lines.join("\n")
     }
@@ -238,11 +229,36 @@ fn percentile(samples: &[f64], p: f64) -> f64 {
     sorted[rank]
 }
 
-/// A clone has the same tree shape as its source, so its allocation is the map's heap size.
-fn heap_bytes(map: &bdrpg::dungeon::Dungeon) -> usize {
+/// Each stroke is followed by one that undoes its effect on the same cells or lines.
+fn script(mode: Mode, stroke: usize, phase: usize) -> (Tool, Point) {
+    let row = 8 + (stroke / 2) as i32 * 2;
+    let x = 16 + phase as i32 * CELLS_PER_FRAME;
+    let (tools, at) = match mode {
+        Mode::Walls => ([Tool::Wall, Tool::Clear], (x as f32, row as f32 + 0.1)),
+        _ => (
+            [Tool::Erase, Tool::Floor],
+            (x as f32 + 0.5, row as f32 + 0.5),
+        ),
+    };
+    (tools[stroke % 2], at)
+}
+
+/// The heap a session gains over the bench's strokes. They leave the map as it was, so the
+/// gain is the undo log plus the map buckets the last strokes copied.
+fn history_bytes(mode: Mode, mut probe: Session) -> usize {
     let before = LIVE.load(Ordering::Relaxed);
-    let copy = map.clone();
-    let size = LIVE.load(Ordering::Relaxed) - before;
-    drop(copy);
-    size
+    for stroke in 0..HISTORY_STROKES {
+        for phase in 0..=STROKE_FRAMES {
+            let (tool, at) = script(mode, stroke, phase);
+            probe.tool = tool;
+            match phase {
+                0 => probe.begin_stroke(at),
+                p if p < STROKE_FRAMES => probe.extend_stroke(at),
+                _ => {
+                    let _ = probe.finish_stroke();
+                }
+            }
+        }
+    }
+    LIVE.load(Ordering::Relaxed).saturating_sub(before)
 }
