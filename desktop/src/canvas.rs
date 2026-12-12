@@ -415,28 +415,37 @@ impl Canvas {
         }
         let painter = ui.painter_at(frame);
         painter.add(egui::Shape::mesh(mesh));
+        let outline = |edge: Edge, color| {
+            let [[ax, az], [bx, bz]] = edge.endpoints();
+            painter.rect_stroke(
+                Rect::from_two_pos(
+                    view.to_screen(frame, pos2(ax as f32, az as f32)),
+                    view.to_screen(frame, pos2(bx as f32, bz as f32)),
+                )
+                .expand(thickness / 2.0 + 2.0),
+                0.0,
+                egui::Stroke::new(1.5, color),
+                egui::StrokeKind::Outside,
+            );
+        };
+        if let Some(stroke) = session.stroke().filter(|s| s.tool() == Tool::Door) {
+            for &edge in stroke.edges() {
+                outline(edge, HOVER_SIDE);
+            }
+            return;
+        }
         match hover {
             Some(point) if session.tool.paints_boundaries() && session.stroke().is_none() => {
                 let preview = session.preview_stroke(point);
                 let edges = preview.as_ref().map_or(&[][..], |stroke| stroke.edges());
-                let fallback = [nearest_edge(point, session.elevation)];
-                let (edges, color) = if edges.is_empty() {
-                    (&fallback[..], HOVER_SIDE.gamma_multiply(0.3))
-                } else {
-                    (edges, HOVER_SIDE)
-                };
-                for edge in edges {
-                    let [[ax, az], [bx, bz]] = edge.endpoints();
-                    painter.rect_stroke(
-                        Rect::from_two_pos(
-                            view.to_screen(frame, pos2(ax as f32, az as f32)),
-                            view.to_screen(frame, pos2(bx as f32, bz as f32)),
-                        )
-                        .expand(thickness / 2.0 + 2.0),
-                        0.0,
-                        egui::Stroke::new(1.5, color),
-                        egui::StrokeKind::Outside,
+                if edges.is_empty() {
+                    outline(
+                        nearest_edge(point, session.elevation),
+                        HOVER_SIDE.gamma_multiply(0.3),
                     );
+                }
+                for &edge in edges {
+                    outline(edge, HOVER_SIDE);
                 }
             }
             Some((x, z)) if !session.tool.paints_boundaries() => {
@@ -475,4 +484,25 @@ fn fit(frame: Rect, bounds: Option<Rect>) -> View {
     let bounds = bounds.expand(1.0);
     let zoom = (frame.width() / bounds.width()).min(frame.height() / bounds.height());
     View::new(bounds.center().to_vec2(), zoom)
+}
+
+#[test]
+fn opening_scale_depends_only_on_the_viewport_and_zoom_keeps_the_cursor_anchored() {
+    let room = Rect::from_min_size(pos2(70.0, -13.0), vec2(4.0, 2.0));
+    let dungeon = Rect::from_min_size(Pos2::ZERO, Vec2::splat(128.0));
+    for width in [416.0, 840.0, 1480.0] {
+        let frame = Rect::from_min_size(pos2(210.0, 46.0), vec2(width, 600.0));
+        for bounds in [None, Some(room), Some(dungeon)] {
+            let mut view = initial_view(frame, bounds);
+            let span = view.to_world(frame, frame.right_center())
+                - view.to_world(frame, frame.left_center());
+            assert_eq!(span, vec2(32.0, 0.0));
+            let anchor = frame.min + vec2(135.0, 87.0);
+            let cell = view.to_world(frame, anchor);
+            view.zoom_about(frame, anchor, 1.5);
+            assert!(view.to_screen(frame, cell).distance(anchor) < 0.001);
+        }
+        assert_eq!(initial_view(frame, Some(room)).center, vec2(72.0, -12.0));
+        assert!(fit(frame, Some(dungeon)).zoom < initial_view(frame, Some(dungeon)).zoom);
+    }
 }
