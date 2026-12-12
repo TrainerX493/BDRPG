@@ -1,0 +1,44 @@
+before multiple always exit=0 
+before multiple waiting exit=0 
+before focus always exit=0 
+before focus waiting exit=0 
+before mixed always exit=0 
+before mixed waiting exit=101 panicked at docs/reviews/evidence/2026-12-12-i44-input/mixed-input-probe.rs:224:13:a preceding unmatched primary press lost Ctrl on the later, position-correct mouse press
+before interleaved always exit=0 
+before interleaved waiting exit=0 
+before frames always exit=0 
+before frames waiting exit=101 panicked at docs/reviews/evidence/2026-12-12-i44-input/mixed-input-probe.rs:263:13:second-frame press lost press-time Shift
+before frames-touch always exit=0 
+before frames-touch waiting exit=101 panicked at docs/reviews/evidence/2026-12-12-i44-input/mixed-input-probe.rs:263:13:second-frame press lost press-time Shift
+before fuzz always seed=1 exit=0 fuzz ok: 418 mouse presses, 155 touch taps, 0 buffer swaps
+before fuzz always seed=7 exit=0 fuzz ok: 417 mouse presses, 146 touch taps, 0 buffer swaps
+before fuzz always seed=42 exit=0 fuzz ok: 404 mouse presses, 161 touch taps, 0 buffer swaps
+before fuzz always seed=1234 exit=0 fuzz ok: 369 mouse presses, 149 touch taps, 0 buffer swaps
+before fuzz always seed=99991 exit=0 fuzz ok: 402 mouse presses, 160 touch taps, 0 buffer swaps
+before fuzz waiting seed=1 exit=101 assertion `left == right` failed: frame 4: mouse press 0 modifiers
+before fuzz waiting seed=7 exit=101 assertion `left == right` failed: frame 2: mouse press 0 modifiers
+before fuzz waiting seed=42 exit=101 assertion `left == right` failed: frame 3: mouse press 1 modifiers
+before fuzz waiting seed=1234 exit=101 assertion `left == right` failed: frame 3: mouse press 0 modifiers
+before fuzz waiting seed=99991 exit=101 assertion `left == right` failed: frame 4: mouse press 0 modifiers
+after multiple always exit=0 
+after multiple waiting exit=0 
+after focus always exit=0 
+after focus waiting exit=0 
+after mixed always exit=0 
+after mixed waiting exit=0 
+after interleaved always exit=0 
+after interleaved waiting exit=0 
+after frames always exit=0 
+after frames waiting exit=0 
+after frames-touch always exit=0 
+after frames-touch waiting exit=0 
+after fuzz always seed=1 exit=0 fuzz ok: 418 mouse presses, 155 touch taps, 0 buffer swaps
+after fuzz always seed=7 exit=0 fuzz ok: 417 mouse presses, 146 touch taps, 0 buffer swaps
+after fuzz always seed=42 exit=0 fuzz ok: 404 mouse presses, 161 touch taps, 0 buffer swaps
+after fuzz always seed=1234 exit=0 fuzz ok: 369 mouse presses, 149 touch taps, 0 buffer swaps
+after fuzz always seed=99991 exit=0 fuzz ok: 402 mouse presses, 160 touch taps, 0 buffer swaps
+after fuzz waiting seed=1 exit=0 fuzz ok: 417 mouse presses, 156 touch taps, 88 buffer swaps
+after fuzz waiting seed=7 exit=0 fuzz ok: 387 mouse presses, 156 touch taps, 99 buffer swaps
+after fuzz waiting seed=42 exit=0 fuzz ok: 393 mouse presses, 149 touch taps, 95 buffer swaps
+after fuzz waiting seed=1234 exit=0 fuzz ok: 398 mouse presses, 149 touch taps, 107 buffer swaps
+after fuzz waiting seed=99991 exit=0 fuzz ok: 401 mouse presses, 156 touch taps, 96 buffer swaps

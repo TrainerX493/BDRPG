@@ -1,4 +1,4 @@
-use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
+use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, NodeId};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use std::collections::{BTreeSet, HashSet};
 
@@ -10,12 +10,48 @@ pub enum Tool {
     Door,
     Opening,
     Clear,
+    Fill,
 }
 
 impl Tool {
     pub fn paints_boundaries(self) -> bool {
-        !matches!(self, Self::Floor | Self::Erase)
+        matches!(self, Self::Wall | Self::Door | Self::Opening | Self::Clear)
     }
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum BrushShape {
+    #[default]
+    Freehand,
+    Line,
+    Rectangle,
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum BrushSize {
+    #[default]
+    One = 1,
+    Two = 2,
+    Three = 3,
+}
+
+impl BrushSize {
+    pub fn width(self) -> i32 {
+        self as i32
+    }
+
+    pub fn offsets(self) -> std::ops::Range<i32> {
+        let start = -(self.width() - 1) / 2;
+        start..start + self.width()
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+enum AxisLock {
+    Off,
+    Pending,
+    X,
+    Z,
 }
 
 /// A point in cell units: x east, z south. Cell `(x, z)` spans `x..x + 1` and `z..z + 1`.
@@ -47,35 +83,32 @@ fn nearest_side((px, pz): Point) -> ((i32, i32), Side) {
 /// The workshop's 0.025 lets a pointer wobbling near a cell's centre paint all four sides.
 const STEP_MARGIN: f64 = 0.25;
 
-fn corner((px, pz): Point) -> (i32, i32) {
-    (px.round() as i32, pz.round() as i32)
+type GridPoint = (i64, i64);
+
+fn corner((px, pz): Point) -> GridPoint {
+    let snap = |v: f32| (v.round() as i64).clamp(i64::from(i32::MIN), i64::from(i32::MAX) + 1);
+    (snap(px), snap(pz))
 }
 
-fn cell((px, pz): Point) -> (i32, i32) {
+pub(crate) fn cell((px, pz): Point) -> (i32, i32) {
     (px.floor() as i32, pz.floor() as i32)
 }
 
-/// The corners at either end of a cell side.
-fn side_corners((x, z): (i32, i32), side: Side) -> Option<[(i32, i32); 2]> {
-    let (x1, z1) = (x.checked_add(1)?, z.checked_add(1)?);
-    Some(match side {
-        Side::North => [(x, z), (x1, z)],
-        Side::East => [(x1, z), (x1, z1)],
-        Side::South => [(x, z1), (x1, z1)],
-        Side::West => [(x, z), (x, z1)],
-    })
+fn grid_cell(at: Point) -> GridPoint {
+    let (x, z) = cell(at);
+    (i64::from(x), i64::from(z))
 }
 
 /// The edits of one pointer drag, built against the map as it stood when the drag began.
-///
-/// Floor tools visit the cells under the pointer. Boundary tools walk the grid lines from the
-/// corner nearest the press; a press that never steps to another corner paints the nearest side.
 #[derive(Debug)]
 pub struct Stroke {
     tool: Tool,
     level: Elevation,
-    /// The last cell or corner visited.
-    last: (i32, i32),
+    shape: BrushShape,
+    size: BrushSize,
+    origin: Point,
+    axis: AxisLock,
+    last: GridPoint,
     walked: bool,
     visited_cells: HashSet<(i32, i32)>,
     visited_edges: BTreeSet<Edge>,
@@ -88,11 +121,31 @@ pub struct Stroke {
 }
 
 impl Stroke {
-    pub(crate) fn new(tool: Tool, level: Elevation, map: &Dungeon, at: Point) -> Self {
+    pub(crate) fn new(
+        tool: Tool,
+        level: Elevation,
+        shape: BrushShape,
+        size: BrushSize,
+        lock_axis: bool,
+        map: &Dungeon,
+        at: Point,
+    ) -> Self {
         let mut stroke = Self {
             tool,
             level,
-            last: cell(at),
+            shape,
+            size,
+            origin: at,
+            axis: if lock_axis {
+                AxisLock::Pending
+            } else {
+                AxisLock::Off
+            },
+            last: if tool.paints_boundaries() && shape != BrushShape::Rectangle {
+                corner(at)
+            } else {
+                grid_cell(at)
+            },
             walked: false,
             visited_cells: HashSet::new(),
             visited_edges: BTreeSet::new(),
@@ -103,16 +156,22 @@ impl Stroke {
             next_boundary: map.next_boundary_id().map(|id| id.0),
             out_of_ids: false,
         };
-        if tool.paints_boundaries() {
-            stroke.last = corner(at);
-            let (cell, side) = nearest_side(at);
-            if let Some(corners) = side_corners(cell, side) {
-                stroke.visit_side(map, corners);
-            }
-        } else {
-            stroke.visit_cell(map, stroke.last);
-        }
+        stroke.press(map);
         stroke
+    }
+
+    fn press(&mut self, map: &Dungeon) {
+        let here = grid_cell(self.origin);
+        if self.shape == BrushShape::Rectangle {
+            if self.tool.paints_boundaries() {
+                self.boundary_rectangle(map, here, here);
+            }
+        } else if self.tool.paints_boundaries() {
+            let [[x, z], [_, end_z]] = nearest_edge(self.origin, self.level).endpoints();
+            self.stamp_sides(map, (x, z), z != end_z);
+        } else {
+            self.stamp_cells(map, here);
+        }
     }
 
     pub fn tool(&self) -> Tool {
@@ -124,12 +183,30 @@ impl Stroke {
         self.out_of_ids
     }
 
-    /// The cells this stroke changes, in the order the pointer reached them.
     pub fn cells(&self) -> &[(i32, i32)] {
         &self.cells
     }
 
-    /// The edges this stroke changes, in the order the pointer reached them.
+    /// The inclusive cell corners of a floor or erase rectangle.
+    pub fn cell_rectangle(&self) -> Option<[(i32, i32); 2]> {
+        if self.shape != BrushShape::Rectangle || self.tool.paints_boundaries() {
+            return None;
+        }
+        let (x, z) = cell(self.origin);
+        let (end_x, end_z) = (self.last.0 as i32, self.last.1 as i32);
+        Some([(x.min(end_x), z.min(end_z)), (x.max(end_x), z.max(end_z))])
+    }
+
+    pub(crate) fn prepare_commit(&mut self, map: &Dungeon) {
+        if let Some([(left, top), (right, bottom)]) = self.cell_rectangle() {
+            for z in top..=bottom {
+                for x in left..=right {
+                    self.edit_cell(map, (x, z));
+                }
+            }
+        }
+    }
+
     pub fn edges(&self) -> &[Edge] {
         &self.edges
     }
@@ -138,94 +215,199 @@ impl Stroke {
         &self.edits
     }
 
-    pub(crate) fn extend(&mut self, map: &Dungeon, to: Point) {
-        if self.tool.paints_boundaries() {
-            self.walk_corners(map, to);
+    pub(crate) fn extend(&mut self, map: &Dungeon, mut to: Point) {
+        if matches!(self.axis, AxisLock::Pending) {
+            let dx = (to.0 - self.origin.0).abs();
+            let dz = (to.1 - self.origin.1).abs();
+            if dx.max(dz) < 0.25 {
+                return;
+            }
+            self.axis = if dx >= dz { AxisLock::X } else { AxisLock::Z };
+        }
+        match self.axis {
+            AxisLock::X => to.1 = self.origin.1,
+            AxisLock::Z => to.0 = self.origin.0,
+            _ => {}
+        }
+
+        let boundaries = self.tool.paints_boundaries();
+        let end = if boundaries && self.shape != BrushShape::Rectangle {
+            corner(to)
         } else {
-            self.walk_cells(map, cell(to));
+            grid_cell(to)
+        };
+        match self.shape {
+            BrushShape::Freehand if boundaries => self.walk_corners(map, to),
+            BrushShape::Freehand => {
+                self.line(map, self.last, end);
+                self.last = end;
+            }
+            _ if end == self.last => {}
+            BrushShape::Rectangle => {
+                if boundaries {
+                    self.reset_edits(map);
+                    self.boundary_rectangle(map, grid_cell(self.origin), end);
+                }
+                self.last = end;
+            }
+            BrushShape::Line => {
+                self.reset_edits(map);
+                let start = if boundaries {
+                    corner(self.origin)
+                } else {
+                    grid_cell(self.origin)
+                };
+                if start == end {
+                    self.press(map);
+                } else {
+                    self.line(map, start, end);
+                }
+                self.last = end;
+            }
         }
     }
 
-    /// Step along a 4-connected path from the previous cell, so a fast drag leaves no gaps and a
-    /// diagonal drag paints floors that join along their sides.
-    fn walk_cells(&mut self, map: &Dungeon, to: (i32, i32)) {
-        let (from_x, from_z) = self.last;
-        let (dx, dz) = (
-            i64::from(to.0) - i64::from(from_x),
-            i64::from(to.1) - i64::from(from_z),
-        );
-        let (nx, nz) = (dx.abs(), dz.abs());
-        let (mut x, mut z) = (from_x, from_z);
+    fn line(&mut self, map: &Dungeon, start: GridPoint, end: GridPoint) {
+        let boundaries = self.tool.paints_boundaries();
+        if !boundaries {
+            self.stamp_cells(map, start);
+        }
+        let (dx, dz) = (end.0 - start.0, end.1 - start.1);
+        let (nx, nz) = (i128::from(dx.abs()), i128::from(dz.abs()));
         let (mut ix, mut iz) = (0, 0);
+        let mut from = start;
         while ix < nx || iz < nz {
-            // Step along x while (ix + 0.5) / nx < (iz + 0.5) / nz, in integers.
-            if iz == nz || (ix < nx && (2 * ix + 1) * nz < (2 * iz + 1) * nx) {
-                x += dx.signum() as i32;
+            let mut to = from;
+            // Line mode keeps the same side joins when the endpoints swap.
+            let x_first = (2 * ix + 1) * nz;
+            let z_first = (2 * iz + 1) * nx;
+            if iz == nz
+                || (ix < nx
+                    && (x_first < z_first
+                        || (x_first == z_first && dx < 0 && self.shape == BrushShape::Line)))
+            {
+                to.0 += dx.signum();
                 ix += 1;
             } else {
-                z += dz.signum() as i32;
+                to.1 += dz.signum();
                 iz += 1;
             }
-            self.visit_cell(map, (x, z));
+            if boundaries {
+                self.stamp_sides(map, (from.0.min(to.0), from.1.min(to.1)), from.0 == to.0);
+            } else {
+                self.stamp_cells(map, to);
+            }
+            from = to;
         }
-        self.last = to;
     }
 
-    /// Step one side at a time towards the pointer while the next corner is closer to it by
-    /// [`STEP_MARGIN`], so a pointer wobbling near a cell's centre stays put.
-    fn walk_corners(&mut self, map: &Dungeon, (px, pz): Point) {
-        let distance =
-            |(x, z): (i32, i32)| (f64::from(px) - f64::from(x)).hypot(f64::from(pz) - f64::from(z));
+    fn boundary_rectangle(&mut self, map: &Dungeon, (ax, az): GridPoint, (bx, bz): GridPoint) {
+        let (left, right) = (ax.min(bx) as i32, ax.max(bx) as i32);
+        let (top, bottom) = (az.min(bz) as i32, az.max(bz) as i32);
+        for x in left..=right {
+            self.visit_boundary(map, Cell::new(x, top, self.level.0), Side::North);
+            self.visit_boundary(map, Cell::new(x, bottom, self.level.0), Side::South);
+        }
+        for z in top..=bottom {
+            self.visit_boundary(map, Cell::new(left, z, self.level.0), Side::West);
+            self.visit_boundary(map, Cell::new(right, z, self.level.0), Side::East);
+        }
+    }
+
+    fn walk_corners(&mut self, map: &Dungeon, (mut px, mut pz): Point) {
+        match self.axis {
+            AxisLock::X => pz = corner(self.origin).1 as f32,
+            AxisLock::Z => px = corner(self.origin).0 as f32,
+            _ => {}
+        }
+        let clamp = |v: f32| f64::from(v).clamp(f64::from(i32::MIN), f64::from(i32::MAX) + 1.0);
+        let (px, pz) = (clamp(px), clamp(pz));
+        if !px.is_finite() || !pz.is_finite() {
+            return;
+        }
+        let distance = |(x, z): GridPoint| (px - x as f64).hypot(pz - z as f64);
         loop {
             let from = self.last;
-            let (dx, dz) = (
-                f64::from(px) - f64::from(from.0),
-                f64::from(pz) - f64::from(from.1),
-            );
+            let (dx, dz) = (px - from.0 as f64, pz - from.1 as f64);
             let to = if dx.abs() >= dz.abs() {
-                from.0.checked_add(dx.signum() as i32).map(|x| (x, from.1))
+                (from.0 + dx.signum() as i64, from.1)
             } else {
-                from.1.checked_add(dz.signum() as i32).map(|z| (from.0, z))
+                (from.0, from.1 + dz.signum() as i64)
             };
-            let Some(to) = to.filter(|&to| distance(from) - distance(to) >= STEP_MARGIN) else {
+            if distance(from) - distance(to) < STEP_MARGIN {
                 return;
-            };
+            }
             if !self.walked {
                 self.walked = true;
-                self.forget(map);
+                self.reset_edits(map);
             }
-            self.visit_side(map, [from, to]);
+            self.stamp_sides(map, (from.0.min(to.0), from.1.min(to.1)), from.0 == to.0);
             self.last = to;
         }
     }
 
-    /// Drop the pressed side once the drag walks, so a drag starts at the pressed corner.
-    fn forget(&mut self, map: &Dungeon) {
+    fn reset_edits(&mut self, map: &Dungeon) {
+        self.visited_cells.clear();
         self.visited_edges.clear();
+        self.cells.clear();
         self.edges.clear();
         self.edits.clear();
+        self.next_node = map.next_node_id().map(|id| id.0);
         self.next_boundary = map.next_boundary_id().map(|id| id.0);
         self.out_of_ids = false;
     }
 
-    fn visit_cell(&mut self, map: &Dungeon, (x, z): (i32, i32)) {
-        if !self.visited_cells.insert((x, z)) {
-            return;
+    fn stamp_cells(&mut self, map: &Dungeon, (x, z): GridPoint) {
+        for dz in self.size.offsets() {
+            for dx in self.size.offsets() {
+                if let (Ok(x), Ok(z)) = (
+                    i32::try_from(x + i64::from(dx)),
+                    i32::try_from(z + i64::from(dz)),
+                ) {
+                    self.visit_cell(map, (x, z));
+                }
+            }
         }
+    }
+
+    fn stamp_sides(&mut self, map: &Dungeon, (x, z): GridPoint, vertical: bool) {
+        for dz in self.size.offsets() {
+            for dx in self.size.offsets() {
+                let x = x + i64::from(dx);
+                let z = z + i64::from(dz);
+                let (x, z, side) = match (vertical, x, z) {
+                    (true, x, z) if x == i64::from(i32::MAX) + 1 => (x - 1, z, Side::East),
+                    (false, x, z) if z == i64::from(i32::MAX) + 1 => (x, z - 1, Side::South),
+                    (true, x, z) => (x, z, Side::West),
+                    (false, x, z) => (x, z, Side::North),
+                };
+                if let (Ok(x), Ok(z)) = (i32::try_from(x), i32::try_from(z)) {
+                    self.visit_boundary(map, Cell::new(x, z, self.level.0), side);
+                }
+            }
+        }
+    }
+
+    fn visit_cell(&mut self, map: &Dungeon, point: (i32, i32)) {
+        if self.visited_cells.insert(point) {
+            self.edit_cell(map, point);
+        }
+    }
+
+    fn edit_cell(&mut self, map: &Dungeon, (x, z): (i32, i32)) {
         let cell = Cell {
             x,
             z,
             level: self.level,
         };
         let edit = match (self.tool, map.at(cell)) {
-            (Tool::Floor, None) => {
-                let Some(id) = self.next_node else {
+            (Tool::Floor, None) => match paint(&mut self.next_node, cell) {
+                Ok(edit) => edit,
+                Err(_) => {
                     self.out_of_ids = true;
                     return;
-                };
-                self.next_node = id.checked_add(1);
-                Edit::Paint(NodeId(id), cell)
-            }
+                }
+            },
             (Tool::Erase, Some(id)) => Edit::Erase(id),
             _ => return,
         };
@@ -233,27 +415,13 @@ impl Stroke {
         self.cells.push((x, z));
     }
 
-    /// Paint the grid line between two adjacent corners, if a floor at the stroke's elevation
-    /// lies on either side of it.
-    fn visit_side(&mut self, map: &Dungeon, [a, b]: [(i32, i32); 2]) {
-        let (x, z) = (a.0.min(b.0), a.1.min(b.1));
-        let at = |x, z| Cell {
-            x,
-            z,
-            level: self.level,
-        };
-        // The cell south or east of the line names its edge; the cell north or west may not exist.
-        let (inner, side, outer) = if a.1 == b.1 {
-            (at(x, z), Side::North, z.checked_sub(1).map(|z| at(x, z)))
-        } else {
-            (at(x, z), Side::West, x.checked_sub(1).map(|x| at(x, z)))
-        };
-        let edge = inner.edge(side);
+    fn visit_boundary(&mut self, map: &Dungeon, cell: Cell, side: Side) {
+        let edge = cell.edge(side);
         if !self.visited_edges.insert(edge) {
             return;
         }
-        let Some((node, side)) = map.at(inner).map(|id| (id, side)).or_else(|| {
-            outer
+        let Some((node, side)) = map.at(cell).map(|id| (id, side)).or_else(|| {
+            cell.neighbor(side)
                 .and_then(|cell| map.at(cell))
                 .map(|id| (id, side.opposite()))
         }) else {
@@ -271,7 +439,7 @@ impl Stroke {
                 }
                 return;
             }
-            Tool::Floor | Tool::Erase => return,
+            Tool::Floor | Tool::Erase | Tool::Fill => return,
         };
         let edit = match existing {
             Some(boundary) if boundary.kind == kind => return,
@@ -296,4 +464,10 @@ impl Stroke {
         self.edits.push(edit);
         self.edges.push(edge);
     }
+}
+
+pub(crate) fn paint(next: &mut Option<u64>, cell: Cell) -> Result<Edit, EditError> {
+    let id = next.ok_or(EditError::IdExhausted)?;
+    *next = id.checked_add(1);
+    Ok(Edit::Paint(NodeId(id), cell))
 }

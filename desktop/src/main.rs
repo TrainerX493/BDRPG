@@ -2,6 +2,7 @@ mod bench;
 mod canvas;
 mod dialogs;
 mod folder_picker;
+mod input;
 mod workspace;
 
 use bdrpg::project::MapId;
@@ -20,7 +21,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 const USAGE: &str = "Usage: bdrpg-editor PROJECT_DIR [--map ID] [--elevation N] \
-                     [--view X,Z,ZOOM] [--size WIDTHxHEIGHT] [--scale FACTOR] [--bench pan|paint|walls]";
+                     [--view X,Z,ZOOM] [--size WIDTHxHEIGHT] [--scale FACTOR] [--bench pan|paint|walls|fill]";
 
 struct Args {
     project: PathBuf,
@@ -87,6 +88,7 @@ fn parse_args() -> Result<Args, String> {
                     "pan" => bench::Mode::Pan,
                     "paint" => bench::Mode::Paint,
                     "walls" => bench::Mode::Walls,
+                    "fill" => bench::Mode::Fill,
                     _ => return Err(bad("--bench")),
                 })
             }
@@ -209,6 +211,7 @@ fn main() -> ExitCode {
         .add_systems(Startup, |mut commands: Commands| {
             commands.spawn(Camera2d);
         })
+        .add_plugins(input::plugin)
         .add_systems(Update, (redraw_after_resize, guard_close))
         .add_systems(EguiPrimaryContextPass, ui)
         .run();

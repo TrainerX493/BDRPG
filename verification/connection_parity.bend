@@ -5,7 +5,7 @@ import ./connections.bend as C
 # `H LABEL HEADING TURN MAX EXITS` prints `LABEL REQUESTED CHOSEN`, CHOSEN `-` when none.
 # `M LABEL REACH FLOORS BOUNDARIES JUMPS` prints `LABEL LINKS`, LINKS `-` when none.
 # Either prints `LABEL invalid` when the model rejects the case. A malformed line
-# prints it to stderr and exits 2. Input past 1 MiB is ignored.
+# prints it to stderr and exits 2. Inputs are sized by the Rust harness.
 
 def cons(-A: Data, h: Maybe<&2, A>, t: Maybe<&2, List<&2, A>>) -> Maybe<&2, List<&2, A>>:
   match h t:
@@ -139,28 +139,21 @@ def field(xs: List<&2, String>) -> String:
     case Con{h, t}:
       String.join(h <> t, ",")
 
-def show_travel(t: C.Travel) -> String:
+def show_travel(t: C.Crossing) -> String:
   match t:
-    case C.Walk{}:
+    case C.OnFoot{}:
       "walk"
-    case C.Through{}:
-      "door"
-    case C.Portal{}:
+    case C.ViaDoor{id}:
+      "door:" ++ Nat.show(id)
+    case C.ViaPortal{}:
       "portal"
 
-def show_links(ls: List<&2, C.Link>) -> List<&2, String>:
+def show_links(ls: List<&2, C.Connection>) -> List<&2, String>:
   match ls:
     case Nil{}:
       Nil{}
-    case Con{C.Link{s, d, t}, rest}:
+    case Con{C.Connection{s, d, t}, rest}:
       (Nat.show(s) ++ ">" ++ Nat.show(d) ++ ":" ++ show_travel(t)) <> show_links(rest)
-
-def all_headings(xs: List<&2, Nat>) -> Bool:
-  match xs:
-    case Nil{}:
-      True{}
-    case Con{h, t}:
-      Bool.and(C.heading_ok(h), all_headings(t))
 
 def show_choice(c: Maybe<&2, Nat>) -> String:
   match c:
@@ -169,23 +162,19 @@ def show_choice(c: Maybe<&2, Nat>) -> String:
     case Some{h}:
       Nat.show(h)
 
-def heading.answer(+h: Nat, t: C.Int, +max: Nat, +exits: List<&2, Nat>, ok: Bool) -> String:
-  match ok:
-    case False{}:
+def show_heading(result: Maybe<&2, C.HeadingRequest>) -> String:
+  match result:
+    case None{}:
       "invalid"
-    case True{}:
-      +req = C.turn(h, t)
-      Nat.show(req) ++ " " ++ show_choice(C.choose(exits, req, max))
-
-def heading(+h: Nat, t: C.Int, +max: Nat, +exits: List<&2, Nat>) -> String:
-  heading.answer(h, t, max, exits, Bool.and(C.heading_ok(h), all_headings(exits)))
+    case Some{C.HeadingRequest{requested, chosen}}:
+      Nat.show(requested) ++ " " ++ show_choice(chosen)
 
 def plan.answer(+p: C.Plan, ok: Bool) -> String:
   match ok:
     case False{}:
       "invalid"
     case True{}:
-      field(show_links(C.connect(p)))
+      field(show_links(C.connections(p)))
 
 def plan(+p: C.Plan) -> String:
   plan.answer(p, C.valid(p))
@@ -198,7 +187,7 @@ def query(words: List<&2, String>) -> Maybe<&2, String>:
         b : C.Int <- Int.read(t)
         c : Nat <- Nat.read(max)
         xs : List<&2, Nat> <- read_nats(items(exits))
-        return label ++ " " ++ heading(a, b, c, xs)
+        return label ++ " " ++ show_heading(C.request_heading(a, b, c, xs))
     case Con{"M", Con{label, Con{r, Con{+fs, Con{+bs, Con{+js, Nil{}}}}}}}:
       do Maybe<&2, String>:
         reach : Nat <- Nat.read(r)
@@ -228,13 +217,6 @@ def answers(lines: List<&2, String>) -> Result<&2, &2, String, String>:
     case Con{+line, rest}:
       answers.line(line, String.is_empty(line), query(String.split(line, ' ')), answers(rest))
 
-def input_path(args: List<String>) -> IO(String):
-  match args:
-    case Con{_, Con{path, Nil{}}}:
-      IO.pure(String, path)
-    case _:
-      IO.die(String, 2, "usage: bend connection_parity.bend INPUT")
-
 def report(r: Result<&2, &2, String, String>) -> IO(Unit):
   match r:
     case Done{out}:
@@ -249,10 +231,25 @@ def respond(read: File & Result<&1, &1, U32 & String, String>) -> IO(Unit):
     text : String <- IO.pass(String, got)
     report(answers(String.lines(text)))
 
+def run_files(paths: List<String>) -> IO(Unit):
+  match paths:
+    case Nil{}:
+      IO.pure(Unit, Unit{})
+    case Con{path, rest}:
+      do IO<Unit>:
+        file : File <- IO.try(File, File.open(path, "r"))
+        read : File & Result<&1, &1, U32 & String, String> <- File.read(file, 1048576)
+        respond(read)
+        run_files(rest)
+
+def run_args(args: List<String>) -> IO(Unit):
+  match args:
+    case Con{_, Con{path, rest}}:
+      run_files(path <> rest)
+    case _:
+      IO.die(Unit, 2, "usage: bend connection_parity.bend INPUT [INPUT ...]")
+
 def main() -> IO(Unit):
   do IO<Unit>:
     args : List<String> <- IO.args()
-    path : String <- input_path(args)
-    file : File <- IO.try(File, File.open(path, "r"))
-    read : File & Result<&1, &1, U32 & String, String> <- File.read(file, 1048576)
-    respond(read)
+    run_args(args)

@@ -2,7 +2,7 @@
 
 Status on 2026-12-07: Bend 2 and its proven kernel accept two deletion laws, reference integrity and exact effect, for every graph of the reference model in [LAWS.bend](../verification/LAWS.bend). On 10,000 seeded random graphs, the Rust kernel's `Erase` and the model's `erase` leave the same nodes and links ([Rust/Bend parity](#rustbend-parity)). That agreement is test evidence about those graphs, not a proof about the Rust kernel.
 
-On 2026-12-11 (#51), Gate steps 2 and 3 ran on a second fixture: 65 cases of heading steps, elevation matching and directed connections. The fixture's expected answers, an independent Rust reference, the Rust kernel and a Bend model agree on every case ([Connection fixture](#connection-fixture)). That is evidence about those 65 cases. A bounded check also compares the kernel's continuation with the reference on every exit list of up to two headings. Nothing about the new model is proven yet, and its 18 candidate laws await the owner.
+Gate steps 2 and 3 for headings and connections cover 68 hand-written cases and 20,000 seeded cases (#51, #60). The independent Rust reference, the kernel and Bend agree on those cases, including which door each link uses. A separate bounded check compares the two Rust implementations on every exit list of up to two headings. The owner deferred connection laws to a separate sign-off. [Connection fixture](#connection-fixture)
 
 ## Checker verdict
 
@@ -115,11 +115,11 @@ The Rust test `erase_removes_exactly_the_node_and_its_links_on_random_graphs` ru
 
 | Integration alternative | Next experiment | Current evidence |
 |---|---|---|
-| Reference model and differential tests | The owner's decision on the [candidate connection laws](#candidate-laws) | 10,000 random graphs agree on deletion; 65 connection cases agree. |
-| Bend subprocess | The same harness design for any later fixture | Repeatable, failures observable, 0.23–1.1 s per run depending on load. Inputs above about 30 KB overflow the JavaScript lane's stack, so the deletion harness sends batches. |
+| Reference model and differential tests | Owner sign-off on two exact specifications | All 10,000 deletion graphs and all 20,068 heading and connection cases agree. |
+| Bend subprocess | The same harness design for any later fixture | Deletion runs took 0.23–1.1 s. Both harnesses keep each batch below the JavaScript lane’s string processing limit. |
 | Native compiled integration | Compile the same pure model, inspect its supported calling convention, then call and compare the fixture through Rust | `bend -o` emits C, JavaScript or a native binary. None built or called from Rust yet. |
 
-Next: the owner decides which [candidate connection laws](#candidate-laws) to lock.
+Next, present two exact-specification laws and the hashes of their transitive definitions for the owner's approval.
 
 ## Rust/Bend parity
 
@@ -188,91 +188,51 @@ The owner decided on 2026-12-06: deepen the deletion laws before any new fixture
 
 ## Connection fixture
 
-Gate steps 2 and 3 for heading steps, elevation matching and directed connections (#51, 2026-12-11). The fixture's expected answers, the Rust reference, the kernel and Bend agree on all 65 cases, in 20 runs with identical output. [Parity log](reviews/evidence/2026-12-11-bend-connections/parity.log) · [controls](reviews/evidence/2026-12-11-bend-connections/controls.log)
+`tools/verify.sh` checks 68 hand-written cases and 512 generated cases for each of seeds 60 and 7 against the Rust reference. The generated test took 0.08 s in the recorded debug run. The optional Bend example also agreed on the 68 cases and on 10,000 generated cases per seed. [Commands, results and hashes](reviews/evidence/2026-12-11-bend-generated-comparison/parity.log)
 
 ```sh
-cargo test --locked --offline --test connection_cases               # reference, kernel and the bounded check; part of tools/verify.sh
-cargo run --locked --offline --example bend_connections -- 20       # RUNS; adds Bend. BEND=<path> picks another executable
-bash docs/reviews/evidence/2026-12-11-bend-connections/controls.sh <scratch dir>
+cargo test --locked --offline --test connection_cases
+cargo run --locked --offline --example bend_connections -- 2
+systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- \
+  cargo run --locked --offline --example bend_connections -- --generated 10000
+systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- \
+  python3 docs/reviews/evidence/2026-12-11-bend-generated-comparison/controls.py
 ```
 
-### Fixture
+Set `CARGO_BUILD_JOBS=2` and put the pinned Bend executable on PATH or set `BEND` to its path. The positional argument in fixture mode repeats Bend and checks identical output. Generated mode accepts an optional seed after the case count. Append `--rust-only` to run the example without Bend. CI checks hashes and runs the Rust tests without invoking Bend.
 
-[connection-cases.txt](../verification/connection-cases.txt) holds one case per line, its expected answer after ` = `. Each label starts with its category: 22 heading cases (13 ordinary, 3 blocked, 4 ambiguous, 2 malformed) and 43 plan cases (20, 14, 3 and 6). Boundaries appear on all four sides. The test fails if a kind lacks a category.
+### Fixture and generator
 
-- **Heading steps.** `H LABEL HEADING TURN MAX EXITS` turns HEADING, clockwise from north in 1/32 turns, by TURN signed ticks to get the requested heading, then chooses among EXITS. The answer `REQUESTED CHOSEN` gives `-` when nothing is chosen. The requested heading wins when it is an exit. Otherwise the choice is the one distinct exit within MAX ticks of it, the shorter way round, and there is none when no exit or two distinct exits qualify. A heading or exit of 32 or more is malformed.
-- **Plans.** `M LABEL REACH FLOORS BOUNDARIES PORTALS` lists floors `id:x:z:level`, boundaries `node:side:face` (side `N`, `E`, `S` or `W`; face `wall`, `door` or `open`) and portals `from:to`. The answer lists every directed link `from>to:walk|door|portal`, or `-`.
-  - Floor a links to floor b when b's column is a's north, east, south or west neighbour, their levels differ by at most REACH, and neither a's face toward b nor b's face toward a is a wall. That level test is the elevation matching. A door on either face makes the travel `door`.
-  - A face lies on its floor's edge at that floor's level, so a level edge has one face and a step has two.
-  - Each portal is one link in its own direction, never the reverse.
-  - A repeated floor ID, two floors on one cell, a boundary or portal naming no floor, or two boundaries on one edge is malformed.
-- Either kind answers `invalid` for a malformed case.
+[connection-cases.txt](../verification/connection-cases.txt) holds the expected answer after ` = ` for each of 25 heading cases and 43 plan cases. Both groups cover ordinary, blocked, ambiguous and malformed cases. The generator writes the same query format with reproducible seed and case numbers in each label.
 
-Three implementations answer each case:
+- **Heading steps.** `H LABEL HEADING TURN MAX EXITS` applies a signed turn to a heading, clockwise from north in 1/32 turns. The answer is `REQUESTED CHOSEN`, with `-` when no exit is chosen. The requested heading wins when present. Otherwise exactly one distinct exit must lie within MAX ticks, measured the shorter way round. A start or exit of 32 or more is invalid.
+- **Plans.** `M LABEL REACH FLOORS BOUNDARIES PORTALS` lists floors as `id:x:z:level`, boundaries as `node:side:face` and portals as `from:to`. Boundary IDs are one-based positions in the boundary list. The answer lists directed links as `from>to:walk`, `from>to:door:ID` or `from>to:portal`. The answer is `-` when there are no links.
+  - Neighbouring columns connect when the level difference is at most REACH and neither opposing face is a wall. A level edge shares one face. A step has two faces, and when both are doors the lower face supplies the ID.
+  - Each portal contributes one directed link, including self-portals and repeated portals.
+  - Repeated floor IDs, shared cells, missing boundary or portal endpoints, and two boundaries on one edge produce `invalid`.
 
-- **Rust reference.** `reference` in [connection_cases.rs](../fixtures/connection_cases.rs) restates the rules above without kernel code.
-- **Kernel.** `Heading::from_index`, `Heading::normalized` and `movement::continuation` answer heading cases. Plans run real `SetDimensions`, `Paint`, `SetBoundary` and `AddTransition` commands, then `compile().links()`. The kernel's `DuplicateNode`, `Occupied`, `MissingNode` and `EdgeOccupied` answer `invalid`; any other error fails the run.
-- **Bend.** [connections.bend](../verification/connections.bend) is the model; [connection_parity.bend](../verification/connection_parity.bend) only parses and prints. `bend connections.bend --verdict` prints ALL PROOFS CHECK, which says only that both checkers accept its definitions: it holds no laws.
-
-### Exchange
-
-[bend_connections.rs](../examples/bend_connections.rs) writes the fixture's lines without their answers to one file, 3,197 bytes, and runs `bend verification/connection_parity.bend <file>` once per run. Bend prints `LABEL ANSWER` per case. The harness sorts link lists, so they compare as multisets, and requires all four answers to match. The fixture parser refuses any number Bend's `Nat.read` cannot read (above 2^48 − 1) or the kernel's types cannot hold (x and z in `i32`, level in `i16`, MAX in `u8`, REACH at most 399), so a line means the same on every side.
-
-Every failure exits non-zero and names its cause, as the [deletion harness](#failure-behavior) does: no Bend executable, a non-zero Bend exit with its output, a malformed query (Bend exits 2), a malformed output line or answer, an unasked, repeated or missing label, output that differs between runs, and one `DISAGREE` line per case with all four answers. A model the checker rejects never runs.
-
-### Determinism and cost
-
-Twenty runs gave identical answers (SHA-256 `3fe0c1fe…`). Each Bend run took 0.43–0.99 s at a load average of 4.9–5.5 from other builds. One query alone took 503–688 ms and all 65 took 467–693 ms, so checking and startup dominate. Setup needs only the pinned `bend` binary; Lean serves only `--verdict`. The whole fixture fits one run, far below the JavaScript lane's 30 KB limit.
-
-### Controls
-
-[controls.sh](reviews/evidence/2026-12-11-bend-connections/controls.sh) mutates a copy of the crate. The unchanged copy passes, and each of 33 controls fails where it should. [controls.log](reviews/evidence/2026-12-11-bend-connections/controls.log) opens with the SHA-256 of every input.
-
-| Mutation | Result |
-|---|---|
-| Rust reference: reach test strict, only a's own face checked, portals both ways, ambiguity ignored, no wrap past north, doors as walks, a south face on the north edge, two floors on one cell accepted | The test names the reference on the cases each breaks |
-| Kernel: `within_step` drops the top of the reach, `continuation` ignores ambiguity, `compile` checks only its own face; the harness's kernel adapter swaps north and south | The test names the kernel; the continuation mutation also fails the bounded check |
-| Fixture: one wrong expected answer | The test names the reference and the kernel; the harness reports `DISAGREE` |
-| Fixture: a word where a number belongs | The parser names the line |
-| Bend model: reach test strict, only a's own face checked, jumps both ways, ambiguity ignored, negative turns off by one, no wrap past north, edges ignore level, a south face on the north edge, two floors on one cell accepted | `DISAGREE` on the cases each breaks |
-| Bend model with a linearity error | Bend refuses to run it: SOME PROOFS FAIL |
-| Each exchange failure above, from a stand-in executable | Named, exit 1 |
+[connection_graphs.rs](../fixtures/connection_graphs.rs) uses SplitMix64 and alternates heading and plan cases. It cycles all sixteen opposing face pairs across clear, wall, door and opening on stacked plans with neighbours at reach and one level on either side. It varies orientation, floor IDs, floor and boundary order, reach, and elevations including the limits. Each 10,000-case seed includes 625 dedicated two-door plans and 78 stacked plans with two distinct doors, for 703 plans that exercise door choice. Other plans cover exact reach, same-level edges, separated columns, repeated portals and malformed records. Heading cases carry 3–25 exits with repeats, offsets near half a turn and late requested exits. Malformed starts and exits cycle through 32, 33, 34, 255, 256 and 2⁴⁸ − 1. Malformed exits appear first, in the middle and last.
 
 ### Model and kernel
 
-- **Headings.** A model heading is a `Nat` below 32 and a turn is an unbounded integer; the kernel uses `Heading(u8)` and `i32` ticks, which the parser keeps in range.
-- **Continuation.** The model and the reference state the choice directly, while the kernel scans the exits once. `kernel_continuation_matches_the_reference_on_every_short_exit_list` compares the kernel with the reference for every requested heading, every exit list of up to two headings and every MAX from 0 to 16: 575,008 cases, in about 0.6 s in a debug build. Longer lists are tested only on the fixture's few, and Bend only on the fixture.
-- **Coordinates.** The model's integers are unbounded. The kernel's `i32` coordinates and `i16` levels are reached by the extreme-coordinate and extreme-level cases only.
-- **Reach.** The harness sets `step_mm` to REACH × `elevation_mm` + `elevation_mm` / 2, which the kernel divides back to REACH.
-- **Boundaries.** The kernel keys a boundary by its edge's ends and level. The model names the same edge by its north-west end, level and orientation. The harness gives each boundary its own ID, so a second one on an edge is `EdgeOccupied`.
-- **Not compared.** Traversal and its geometric sweeps, stairs, layout surfaces, which door a link uses, and the generated exterior walls, which add no links.
+- **Rust reference.** [connection_cases.rs](../fixtures/connection_cases.rs) uses pairwise floor comparisons, its own edge representation, and a set of distinct nearby exits. The kernel adapter runs real `SetDimensions`, `Paint`, `SetBoundary` and `AddTransition` commands and reads `compile().links()`. It uses the kernel's `Heading` and `movement::continuation` for requests. It sets step allowance to REACH × elevation increment plus half an increment to exercise the kernel's rounding down.
+- **Bend.** [connections.bend](../verification/connections.bend) computes the connections and checks the strict heading bound for the start and every exit before choosing a heading. [connection_parity.bend](../verification/connection_parity.bend) parses and prints the exchange. [connection-definitions.sha256](../verification/connection-definitions.sha256) records the two evaluated definition files, and `tools/verify.sh` requires and checks both entries. The evidence log records the Bend executable and `Base` digests separately. The existing candidate laws still use the model's travel-kind projection.
+- **Scope.** The parser limits headings to Bend's input range (0 through 2⁴⁸ − 1), turns to safe `i32` arithmetic, coordinates to `i32`, levels to `i16`, MAX to `u8`, and REACH to 399. The comparison reads compiled link topology. Traversal geometry, runtime permissions, stairs, layout surfaces and exterior walls are outside its scope.
+
+### Exchange and controls
+
+[bend_connections.rs](../examples/bend_connections.rs) sends queries in files of up to 10,000 bytes to stay below the JavaScript lane's string processing limit. One Bend process reads the files in order and prints one answer per label. The harness compares sorted link lists as multisets, preserving counts by source, destination and travel with door ID. It fails on invalid subprocess output, missing, repeated or unasked labels, differing fixture repeat output, or a disagreement naming the input and each answer.
+
+[The controls](reviews/evidence/2026-12-11-bend-generated-comparison/controls.py) mutate a temporary copy of the kernel, Rust reference and Bend model in turn. On each side, the upper face winning disagrees on `doors-both-faces`, accepting heading 33 disagrees on `invalid-start`, exclusive reach disagrees on `exact-reach`, and dropping duplicate portals disagrees on `repeated-portals`. A Bend mutation that validates only the last exit disagrees on both an interior generated exit and the `malformed/interior-exit` fixture. The definition hash check rejects the changed Bend model and either omitted manifest entry. [Control output](reviews/evidence/2026-12-11-bend-generated-comparison/controls.log)
 
 ### Gate step 4 statement
 
-- **Formal proof.** None. The candidate laws below are unproven and unsigned.
-- **Bounded checking.** The kernel's continuation equals the Rust reference's on every exit list of up to two headings, every requested heading and every MAX from 0 to 16. Bend is not part of this check.
-- **Evaluated cases.** On the 65 hand-picked fixture cases, the expected answers, the reference, the kernel and the model agree. Bend's answers come from its JavaScript runtime.
-- **Trusted.** Bend's front end and runtime, the fixture parser, the harness's comparison, and the correspondence above.
-- **Not established.** Agreement on any other plan, or on longer exit lists; stairs, traversal and runtime permission; that the kernel or the model satisfies any candidate law.
+- **Evaluated cases.** The kernel, reference and Bend agree on the 68 fixture cases and 20,000 generated cases. This samples plans of up to five floors, portal multiplicity, longer exit lists and malformed inputs. Bend's answers come from its JavaScript runtime.
+- **Bounded checking.** The kernel and Rust reference agree on all 575,008 combinations of requested heading, exit lists of length zero to two, and MAX 0 to 16.
+- **Trust and scope.** The comparison depends on the parser, kernel adapter, reference, Bend front end and runtime, and equality check. The evidence covers the evaluated inputs and the stated short-list bound.
+- **Formal proof.** The connection laws remain unsigned. The owner placed further proof work behind #60 and separate approval of exact specifications for plan compilation and heading requests. [Issue #55](https://github.com/TrainerX493/BDRPG/issues/55)
 
-### Candidate laws
-
-[connection_laws_candidate.bend](../verification/connection_laws_candidate.bend) states 18 laws over every input of the model, for the owner's review. None is proven or signed, and `bend` reports 18 TODOs, so each statement is well-typed. LAWS.bend is unchanged.
-
-Each law takes the helpers it names as given. The last column says what the law leaves open.
-
-| Group | Laws | What they fix | Left open |
-|---|---|---|---|
-| Headings | `turn_range`, `turn_zero`, `turn_succ` | `turn` on every heading and turn: below 32, `h mod 32` at zero, one more mod 32 per tick. A full cycle and opposite-twice follow. | What `Int.succ` means |
-| Continuation | `choose_requested`, `choose_sound`, `choose_unique`, `choose_ambiguous` | `choose` on every exit list: the requested exit if present, else the one distinct exit within the turn, else nothing | What `member` and `arc` mean. `arc` is 0 for any gap above 32, because `Nat.sub` stops at 0, so its meaning law must be limited to headings below 32. |
-| Elevation | `dist_sym`, `dist_shift`, `dist_from_zero` | `dist` is the absolute difference | `Int.succ`; `matches` is read off its one-line definition |
-| Neighbour links | `apart_unlinked`, `reach_blocks`, `wall_blocks`, `open_travel` | `step` on every pair of floors: no link unless the columns are neighbours, the levels match and neither face is a wall; then a door exactly when either face is a door | What `side_to`, `face_on`, `edge`, `edge_same`, `opposite`, `floor_at`, `is_wall`, `is_door`, `Int.same` and `Int.pred` mean |
-| Bridge | `bridge` | On every plan, `connect`'s walk and door links are exactly `step` over every ordered pair of floors, counted with repeats | `count` and `pair_count` |
-| Portals | `one_way` | Portal links are exactly the jumps, each in its own direction | `count`, `jump_count` and `Plan.jumps` |
-| Derived | `reciprocal` | Every walk or door link has a reverse with the same travel | Nothing beyond the laws above, which imply it given the helpers |
-| Integrity | `reference_integrity` | Every link of a valid plan joins two of its floors | What `valid`, `floors_ok`, `boundaries_ok`, `jumps_ok` and `has_id` mean. A `valid` that is always False would make this law hold vacuously, as #26's constant `wellformed` showed. |
-
-Before a lock, as in #26, every helper in the last column needs a meaning law or the owner's reading. So do the candidate file's own helpers, `travel_same`, `travel_is`, `door_or_walk`, `is_portal`, `is_none` and `Plan.jumps`.
+[Original #51 fixture evidence](reviews/evidence/2026-12-11-bend-connections/)
 
 ## Gate
 
