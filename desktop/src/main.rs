@@ -12,10 +12,7 @@ use bevy::window::{
     WindowResolution,
 };
 use bevy::winit::WinitSettings;
-use bevy_egui::input::{
-    write_pointer_moved_and_button_messages_system, write_window_touch_messages_system,
-};
-use bevy_egui::{egui, EguiContexts, EguiInputSet, EguiPlugin, EguiPrimaryContextPass};
+use bevy_egui::{egui, EguiContexts, EguiPlugin, EguiPrimaryContextPass};
 use canvas::{Canvas, View};
 use dialogs::{After, Dialog, Purpose};
 use editor_model::Session;
@@ -201,13 +198,7 @@ fn main() -> ExitCode {
         .add_systems(Startup, |mut commands: Commands| {
             commands.spawn(Camera2d);
         })
-        .add_systems(
-            PreUpdate,
-            input::preserve_press_modifiers
-                .in_set(EguiInputSet::FocusContext)
-                .after(write_pointer_moved_and_button_messages_system)
-                .before(write_window_touch_messages_system),
-        )
+        .add_plugins(input::plugin)
         .add_systems(Update, (redraw_after_resize, guard_close))
         .add_systems(EguiPrimaryContextPass, ui)
         .run();

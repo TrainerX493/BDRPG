@@ -1,23 +1,50 @@
-use bevy::ecs::message::Messages;
+use bevy::ecs::message::{MessageCursor, Messages};
 use bevy::input::{keyboard::KeyCode, mouse::MouseButton, ButtonState};
-use bevy::prelude::{Entity, Local, MessageReader, ResMut, Single, With};
+use bevy::prelude::{
+    App, Entity, IntoScheduleConfigs, Local, MessageReader, PreUpdate, Res, ResMut, Resource,
+    Single, With,
+};
 use bevy::window::{PrimaryWindow, WindowEvent};
 use bevy_egui::egui::{Event, PointerButton};
-use bevy_egui::{input::EguiInputEvent, PrimaryEguiContext};
+use bevy_egui::input::{
+    write_pointer_moved_and_button_messages_system, write_window_touch_messages_system,
+    EguiInputEvent,
+};
+use bevy_egui::{EguiInputSet, PrimaryEguiContext};
 
-// bevy_egui stamps mouse buttons with the final keyboard state. Correct them before it adds touch events.
-pub fn preserve_press_modifiers(
+/// bevy_egui stamps mouse buttons with the final keyboard state; this restores each press's own.
+pub fn plugin(app: &mut App) {
+    app.init_resource::<FrameStart>().add_systems(
+        PreUpdate,
+        (
+            mark_frame_start.before(write_pointer_moved_and_button_messages_system),
+            preserve_press_modifiers
+                .after(write_pointer_moved_and_button_messages_system)
+                .before(write_window_touch_messages_system),
+        )
+            .in_set(EguiInputSet::FocusContext),
+    );
+}
+
+// Message buffers swap only after a fixed tick, so they can't tell which presses this frame wrote.
+#[derive(Resource, Default)]
+struct FrameStart(MessageCursor<EguiInputEvent>);
+
+fn mark_frame_start(output: Res<Messages<EguiInputEvent>>, mut start: ResMut<FrameStart>) {
+    start.0 = output.get_cursor_current();
+}
+
+fn preserve_press_modifiers(
     mut events: MessageReader<WindowEvent>,
     mut output: ResMut<Messages<EguiInputEvent>>,
+    mut start: ResMut<FrameStart>,
     window: Single<Entity, With<PrimaryWindow>>,
     context: Single<Entity, With<PrimaryEguiContext>>,
     mut keys: Local<[bool; 4]>,
 ) {
-    let previous = output.len() - output.iter_current_update_messages().len();
-    let mut cursor = output.get_cursor();
-    let mut presses = cursor
+    let FrameStart(start) = &mut *start;
+    let mut presses = start
         .read_mut(&mut output)
-        .skip(previous)
         .filter_map(|message| match &mut message.event {
             Event::PointerButton {
                 button: PointerButton::Primary,
