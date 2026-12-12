@@ -2,9 +2,12 @@
 
 use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, NodeId};
 use bdrpg::project::{ManifestProblem, MapEditError, MapId, Project};
-use bdrpg::spatial::{Cell, Elevation, Side};
+use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use bdrpg::storage::SaveError;
-use editor_model::{Point, Session, Tool, EDITABLE_ELEVATIONS};
+use editor_model::{
+    BrushShape, BrushSize, FillError, FillMode, Point, Session, Tool, EDITABLE_ELEVATIONS,
+};
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -758,4 +761,362 @@ fn opening_the_open_map_keeps_the_elevation_and_stroke() {
     assert!(session.open_map(MapId(1)));
     assert_eq!(session.elevation, Elevation(3));
     assert!(session.stroke().is_some());
+}
+
+fn floors(session: &Session) -> BTreeSet<Cell> {
+    session.map().dungeon().floors().values().copied().collect()
+}
+
+#[test]
+fn square_brushes_cover_their_selected_width_without_gaps() {
+    for (size, left, width) in [
+        (BrushSize::One, 0, 1),
+        (BrushSize::Two, 0, 2),
+        (BrushSize::Three, -1, 3),
+    ] {
+        let dir = TestDir::new();
+        let mut editor = session(&dir, &[]);
+        editor.brush_size = size;
+        editor.begin_stroke(at(0, 0));
+        editor.extend_stroke(at(3, 0));
+        assert!(editor.finish_stroke().unwrap());
+        let expected = (left..left + width)
+            .flat_map(|z| (left..left + width + 3).map(move |x| Cell::new(x, z, 0)))
+            .collect();
+        assert_eq!(floors(&editor), expected);
+        assert!(editor.undo());
+        assert!(floors(&editor).is_empty());
+        assert!(!editor.can_undo());
+    }
+}
+
+#[test]
+fn line_uses_its_endpoints_and_commits_once() {
+    let dir = TestDir::new();
+    let mut editor = session(&dir, &[]);
+    editor.brush_shape = BrushShape::Line;
+    editor.begin_stroke(at(0, 0));
+    editor.extend_stroke(at(0, 5));
+    editor.extend_stroke(at(2, 2));
+    let expected: BTreeSet<_> = [(0, 0), (0, 1), (1, 1), (1, 2), (2, 2)]
+        .into_iter()
+        .collect();
+    let preview: BTreeSet<_> = editor.stroke().unwrap().cells().iter().copied().collect();
+    assert_eq!(preview, expected);
+    assert!(floors(&editor).is_empty());
+    assert!(editor.finish_stroke().unwrap());
+    assert_eq!(
+        floors(&editor),
+        expected.iter().map(|&(x, z)| Cell::new(x, z, 0)).collect()
+    );
+    assert!(editor.undo());
+    assert!(floors(&editor).is_empty());
+    assert!(!editor.can_undo());
+
+    editor.begin_stroke(at(2, 2));
+    editor.extend_stroke(at(0, 0));
+    assert_eq!(
+        editor
+            .stroke()
+            .unwrap()
+            .cells()
+            .iter()
+            .copied()
+            .collect::<BTreeSet<_>>(),
+        expected
+    );
+}
+
+#[test]
+fn floor_and_erase_rectangles_cover_the_inclusive_area_at_one_elevation() {
+    let dir = TestDir::new();
+    let stacked = Cell::new(0, 0, 1);
+    let existing = Cell::new(0, 0, 0);
+    let mut editor = session(&dir, &[stacked, existing]);
+    editor.elevation = Elevation(0);
+    editor.brush_shape = BrushShape::Rectangle;
+    editor.brush_size = BrushSize::Three;
+    editor.begin_stroke(at(1, 1));
+    editor.extend_stroke(at(-4, -4));
+    editor.extend_stroke(at(-1, 0));
+    let preview = editor.stroke().unwrap();
+    assert_eq!(preview.cell_rectangle(), Some([(-1, 0), (1, 1)]));
+    assert!(preview.cells().is_empty());
+    assert!(editor.finish_stroke().unwrap());
+    let room = floors(&editor);
+    assert_eq!(
+        room,
+        [
+            Cell::new(-1, 0, 0),
+            existing,
+            Cell::new(1, 0, 0),
+            Cell::new(-1, 1, 0),
+            Cell::new(0, 1, 0),
+            Cell::new(1, 1, 0),
+            stacked,
+        ]
+        .into_iter()
+        .collect()
+    );
+    assert!(editor.undo());
+    assert_eq!(floors(&editor), [existing, stacked].into_iter().collect());
+    assert!(editor.redo());
+
+    editor.tool = Tool::Erase;
+    editor.begin_stroke(at(-1, 0));
+    editor.extend_stroke(at(1, 1));
+    assert!(editor.finish_stroke().unwrap());
+    assert_eq!(floors(&editor), [stacked].into_iter().collect());
+    assert!(editor.undo());
+    assert_eq!(floors(&editor), room);
+}
+
+#[test]
+fn boundary_rectangle_paints_only_the_perimeter_and_keeps_edge_ids() {
+    let dir = TestDir::new();
+    let origin = Cell::new(0, 0, 0);
+    let original = Boundary {
+        id: BoundaryId(50),
+        kind: BoundaryKind::Wall,
+    };
+    let mut editor = session_with(
+        &dir,
+        &[
+            origin,
+            Cell::new(1, 0, 0),
+            Cell::new(0, 1, 0),
+            Cell::new(1, 1, 0),
+        ],
+        &[Edit::SetBoundary(NodeId(1), Side::North, original)],
+    );
+    editor.tool = Tool::Door;
+    editor.brush_shape = BrushShape::Rectangle;
+    editor.begin_stroke(at(1, 1));
+    editor.extend_stroke(at(0, 0));
+    let expected: BTreeSet<Edge> = [
+        origin.edge(Side::North),
+        origin.edge(Side::West),
+        Cell::new(1, 0, 0).edge(Side::North),
+        Cell::new(1, 0, 0).edge(Side::East),
+        Cell::new(0, 1, 0).edge(Side::West),
+        Cell::new(0, 1, 0).edge(Side::South),
+        Cell::new(1, 1, 0).edge(Side::East),
+        Cell::new(1, 1, 0).edge(Side::South),
+    ]
+    .into_iter()
+    .collect();
+    assert_eq!(
+        editor
+            .stroke()
+            .unwrap()
+            .edges()
+            .iter()
+            .copied()
+            .collect::<BTreeSet<_>>(),
+        expected
+    );
+    assert!(editor.finish_stroke().unwrap());
+    let boundaries = editor.map().dungeon().boundaries();
+    assert_eq!(
+        boundaries.keys().copied().collect::<BTreeSet<_>>(),
+        expected
+    );
+    assert!(boundaries
+        .values()
+        .all(|boundary| boundary.kind == BoundaryKind::Door));
+    assert_eq!(boundaries[&origin.edge(Side::North)].id, original.id);
+    assert!(editor.undo());
+    assert_eq!(editor.map().dungeon().boundaries().len(), 1);
+    assert_eq!(boundary(&editor, origin, Side::North), Some(original));
+    assert!(!editor.can_undo());
+}
+
+#[test]
+fn boundary_line_stamps_parallel_sides_along_the_final_drag() {
+    let dir = TestDir::new();
+    let cells: Vec<_> = (0..2)
+        .flat_map(|z| (0..4).map(move |x| Cell::new(x, z, 0)))
+        .collect();
+    let mut editor = session(&dir, &cells);
+    editor.tool = Tool::Wall;
+    editor.brush_shape = BrushShape::Line;
+    editor.brush_size = BrushSize::Two;
+    editor.begin_stroke((0.1, 0.1));
+    editor.extend_stroke((0.1, 1.9));
+    editor.extend_stroke((3.1, 0.1));
+    assert!(editor.finish_stroke().unwrap());
+    assert_eq!(
+        editor
+            .map()
+            .dungeon()
+            .boundaries()
+            .keys()
+            .copied()
+            .collect::<BTreeSet<_>>(),
+        cells.iter().map(|cell| cell.edge(Side::North)).collect(),
+    );
+    assert!(editor.undo());
+    assert!(editor.map().dungeon().boundaries().is_empty());
+}
+
+#[test]
+fn axis_lock_keeps_the_first_axis_when_the_pointer_changes_direction() {
+    let dir = TestDir::new();
+    let mut editor = session(&dir, &[]);
+    editor.begin_stroke_with_axis(at(0, 0), true);
+    editor.extend_stroke((0.5, 0.6));
+    editor.extend_stroke(at(2, 1));
+    editor.extend_stroke(at(3, 5));
+    assert_eq!(
+        editor.stroke().unwrap().cells(),
+        [(0, 0), (1, 0), (2, 0), (3, 0)]
+    );
+    assert!(editor.finish_stroke().unwrap());
+
+    editor.brush_shape = BrushShape::Line;
+    editor.begin_stroke_with_axis(at(-1, 0), true);
+    editor.extend_stroke(at(-1, 2));
+    editor.extend_stroke(at(-4, 3));
+    assert_eq!(
+        editor.stroke().unwrap().cells(),
+        [(-1, 0), (-1, 1), (-1, 2), (-1, 3)]
+    );
+}
+
+#[test]
+fn floor_fill_modes_distinguish_connectivity_boundaries_and_elevation() {
+    let dir = TestDir::new();
+    let cells = [
+        Cell::new(0, 0, 0),
+        Cell::new(1, 0, 0),
+        Cell::new(2, 0, 0),
+        Cell::new(0, 1, 0),
+        Cell::new(3, 1, 0),
+        Cell::new(1, 0, 1),
+    ];
+    let mut editor = session_with(
+        &dir,
+        &cells,
+        &[
+            Edit::Open(NodeId(1), Side::East),
+            Edit::SetBoundary(
+                NodeId(2),
+                Side::East,
+                Boundary {
+                    id: BoundaryId(2),
+                    kind: BoundaryKind::Door,
+                },
+            ),
+            Edit::SetBoundary(
+                NodeId(1),
+                Side::South,
+                Boundary {
+                    id: BoundaryId(3),
+                    kind: BoundaryKind::Wall,
+                },
+            ),
+        ],
+    );
+    let expected = [
+        (FillMode::Contiguous, vec![cells[4], cells[5]]),
+        (FillMode::BoundaryAware, cells[2..].to_vec()),
+        (FillMode::AllMatching, vec![cells[5]]),
+    ];
+    for (mode, remaining) in expected {
+        editor.fill_mode = mode;
+        assert!(editor.fill(at(0, 0)).unwrap());
+        assert_eq!(floors(&editor), remaining.into_iter().collect());
+        assert!(editor.undo());
+        assert_eq!(floors(&editor), cells.into_iter().collect());
+        assert!(!editor.can_undo());
+        assert!(editor.redo());
+        assert!(editor.undo());
+    }
+}
+
+fn ring(x: i32, z: i32, width: i32, height: i32, level: i16) -> impl Iterator<Item = Cell> {
+    (x..x + width)
+        .flat_map(move |x| [Cell::new(x, z - 1, level), Cell::new(x, z + height, level)])
+        .chain(
+            (z..z + height)
+                .flat_map(move |z| [Cell::new(x - 1, z, level), Cell::new(x + width, z, level)]),
+        )
+}
+
+#[test]
+fn empty_fill_crosses_rows_inside_a_floor_enclosure() {
+    let dir = TestDir::new();
+    let rim: Vec<_> = ring(-2, -1, 2, 2, 0).collect();
+    let mut editor = session(&dir, &rim);
+    assert!(editor.fill(at(-2, -1)).unwrap());
+    let interior = [-2, -1]
+        .into_iter()
+        .flat_map(|x| [-1, 0].into_iter().map(move |z| Cell::new(x, z, 0)));
+    assert_eq!(
+        floors(&editor),
+        rim.iter().copied().chain(interior).collect()
+    );
+    assert!(editor.undo());
+    assert_eq!(floors(&editor), rim.into_iter().collect());
+    assert!(!editor.can_undo());
+}
+
+#[test]
+fn empty_fill_refuses_a_leak_inside_sparse_map_bounds_and_preserves_redo() {
+    let dir = TestDir::new();
+    let mut cells: Vec<_> = ring(0, 0, 2, 2, 0)
+        .filter(|cell| *cell != Cell::new(2, 1, 0))
+        .collect();
+    cells.extend([
+        Cell::new(2, 1, 1),
+        Cell::new(1_000_000_000, 1, 0),
+        Cell::new(-1_000_000_000, 5, 0),
+    ]);
+    let mut editor = session(&dir, &cells);
+    assert!(click(&mut editor, Tool::Floor, at(2, 1)));
+    assert!(editor.undo());
+    for mode in [
+        FillMode::Contiguous,
+        FillMode::BoundaryAware,
+        FillMode::AllMatching,
+    ] {
+        editor.fill_mode = mode;
+        assert!(matches!(editor.fill(at(0, 0)), Err(FillError::Unenclosed)));
+        assert_eq!(floors(&editor), cells.iter().copied().collect());
+        assert_eq!(editor.revision(), 0);
+        assert!(editor.can_redo());
+    }
+}
+
+#[test]
+fn all_matching_empty_fill_paints_only_enclosed_pockets() {
+    let dir = TestDir::new();
+    let rims: Vec<_> = ring(0, 0, 1, 1, 0)
+        .chain(ring(5, 0, 2, 1, 0))
+        .chain(ring(9, 0, 1, 1, 1))
+        .collect();
+    let mut editor = session(&dir, &rims);
+    editor.fill_mode = FillMode::AllMatching;
+    assert!(matches!(editor.fill(at(3, 0)), Err(FillError::Unenclosed)));
+    assert!(editor.fill(at(0, 0)).unwrap());
+    let pockets = [Cell::new(0, 0, 0), Cell::new(5, 0, 0), Cell::new(6, 0, 0)];
+    assert_eq!(
+        floors(&editor),
+        rims.iter().copied().chain(pockets).collect()
+    );
+    assert!(editor.undo());
+    assert_eq!(floors(&editor), rims.into_iter().collect());
+}
+
+#[test]
+fn fill_refuses_elevations_outside_the_editor_range() {
+    let dir = TestDir::new();
+    let cells = [Cell::new(0, 0, -13), Cell::new(0, 0, 13)];
+    let mut editor = session(&dir, &cells);
+    for level in [-13, 13] {
+        editor.elevation = Elevation(level);
+        assert!(matches!(editor.fill(at(0, 0)), Err(FillError::Elevation)));
+    }
+    assert_eq!(floors(&editor), cells.into_iter().collect());
+    assert!(!editor.can_undo());
 }
