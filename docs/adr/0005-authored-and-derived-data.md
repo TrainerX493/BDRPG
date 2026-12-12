@@ -8,4 +8,4 @@ The authoritative world model holds only **Authored Data**. It is plain Rust dat
 
 ## Consequences
 
-Undo currently keeps up to 50 whole-map snapshots per **Map**. That cost is measured and tracked as audit A09, not decided.
+Undo keeps up to 50 revisions per **Map**. Revisions share unchanged storage; audit A09 records the cost.

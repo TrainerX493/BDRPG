@@ -1,0 +1,108 @@
+Bend B3 generated comparison, 2026-12-11
+Host: x86_64 Linux, Intel i7-1185G7
+Bend 2.0.40, upstream commit 624dd9f4607cd29b0871a9b96d413bfb11e92f52
+Run one Cargo or Bend command at a time.
+
+Commands from the repository root:
+  export BEND_NO_TELEMETRY=1 ELAN_HOME="$HOME/.cache/bdrpg/elan" CARGO_HOME="$HOME/.cache/bdrpg/cargo" RUSTUP_HOME="$HOME/.cache/bdrpg/rustup" CARGO_BUILD_JOBS=2
+  export PATH="$HOME/.cache/bdrpg/bend-home/bin:$ELAN_HOME/bin:$CARGO_HOME/bin:$PATH"
+  systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- tools/verify.sh
+  cargo build --locked --offline --example bend_connections
+  cargo test --locked --offline --test connection_cases generated_connections_agree_with_the_kernel
+  target/debug/examples/bend_connections 2
+  for seed in 60 7; do
+    systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- target/debug/examples/bend_connections --generated 10000 "$seed"
+  done
+  bend verification/connections.bend --verdict
+  bend verification/connection_laws_candidate.bend
+  systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- python3 -u docs/reviews/evidence/2026-12-11-bend-generated-comparison/controls.py
+
+Toolchain, inputs and output:
+rustc 1.100.1 (20ddd0171 2026-11-25)
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+088c6fdd0ad48ec7668f50a202bddf888d1dfe1c96181a1efdf596f396cb80eb  verification/connections.bend
+4ea623b264eb8e70b0a84725b4e26a0e89d678c8efae6b41126e258305a8af2a  verification/connection_parity.bend
+5ac47a4642ea4b2d782cfb88b413e59ee4a690eb6c5877e3c4b54d6c11452af5  verification/connection-cases.txt
+41c00547383f78043a631dffd83f6138165e502ad68f1c693f4aa3a0d9057494  verification/connection_laws_candidate.bend
+0532d89cb81c23513d0d2606ee5274cbd1898091dd421e66857e0bb7c327137a  verification/LAWS.bend
+Bend executable 983e306459db3e3a1bc6b8452f964440301d4ec4fb2d8fe4d399b14e5edc3bd4  -
+Bend Base ff90fb27ed19d5c7a6165170f28ad81562bf345b9a9e6134e5c2e326beff9de4  -
+fb63879cd3b96e75b79ab7af5b13c532f663c913c96bf63a5eb0825b95f428af  fixtures/connection_cases.rs
+5663a5cdd884f5217699f6fd1ab40ec15c772a15988c20046a788c40d775fd96  fixtures/connection_graphs.rs
+c961271903b5b56e75d03a001fd87c422fc0f81e1d0a91da49da352d827ce13b  examples/bend_connections.rs
+87adbc1beda5bc6a5fafe5466d734976e39566e8dfe88988cff8249dda32ce1d  tests/connection_cases.rs
+49406949334decb0a9a15e9bc9b72107ef360f26d67da14e9076a910f65d5439  tools/verify.sh
+
+running 1 test
+test generated_connections_agree_with_the_kernel ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.08s
+
+fixture load 3.97 3.63 1.77
+Rust: 68/68 agree in 3 ms
+3299 bytes of queries in 1 batches
+Bend run 1: exit 0 in 468 ms
+Bend run 2: exit 0 in 434 ms
+68 cases: 68 agree, 0 disagree, 0 missing
+load before 3.97 3.63 1.77
+seed 60, 10000 generated cases
+Rust: 10000/10000 agree in 527 ms
+855136 bytes of queries in 86 batches
+Bend run 1: exit 0 in 1326 ms
+10000 cases: 10000 agree, 0 disagree, 0 missing
+2.059 s elapsed
+load after 3.98 3.64 1.78
+scope peak bytes 179363840
+load before 3.98 3.64 1.78
+seed 7, 10000 generated cases
+Rust: 10000/10000 agree in 643 ms
+844100 bytes of queries in 85 batches
+Bend run 1: exit 0 in 1289 ms
+10000 cases: 10000 agree, 0 disagree, 0 missing
+2.182 s elapsed
+load after 3.98 3.64 1.78
+scope peak bytes 184254464
+adfea7e37291e57a2e83bcce323d4aed5310b8fc30eb15c152d2bf60921066f8  target/bend-connections/queries.txt
+61e29cd425913337fbe03f18e30b0b45c93fb92505832f588ca111408cf18e6f  target/bend-connections/answers.txt
+b412b982687b48aadb8d06adf0b47cf0aa23295e3175f41959ced24e793077f1  target/bend-connections/generated-60-10000/queries.txt
+a7794dd9cf2f5929cab9f87bf45703bbb2b364d914475edee5d941fd90ff3cff  target/bend-connections/generated-60-10000/answers.txt
+2ac5f28bc807d891d2693c03343d036931d4027ef5eaaa74a39c03615a476816  target/bend-connections/generated-7-10000/queries.txt
+086eb6cec3073a05e3d19185e3b5e54edaa88c31bf1afcaa7b68998e452edb04  target/bend-connections/generated-7-10000/answers.txt
+ALL PROOFS CHECK
+d70b97b1204fa47f4692a7dff47ea8a788be4820a22f09b971427871ce34d11d  verification/connection-definitions.sha256
+SOME PROOFS FAIL
+Error: 18 TODOs found.
+The code is incomplete, and not a valid proof yet.
+
+Verification steps (exit 0):
+==> toolchain
+==> Bend connection definitions
+==> rustfmt
+==> clippy (host)
+==> clippy (wasm32)
+==> tests (debug)
+==> tests (release)
+==> workshop build
+==> workshop tests
+==> workshop UI tests
+==> walk routes
+==> scratch cleanup
+verify: all steps passed
+
+Coverage counted from the generated query files:
+Seed 60: 5000 heading queries, 5000 plan queries
+1250 stacked plans, all 16 face pairs in each of the four orientations
+625 dedicated two-door plans and 78 stacked plans with two distinct doors (703 total)
+625 dedicated clear exact-reach pairs (portal and stacked cases add more)
+625 plans with duplicate and self-portals, 625 malformed plans
+4829 lists with repeated exits
+625 malformed starts and 1250 malformed exits (415 first, 420 middle, 415 last)
+All six malformed headings appear as starts and at each of the three exit positions.
+Seed 7: 5000 heading queries, 5000 plan queries
+1250 stacked plans, all 16 face pairs in each of the four orientations
+625 dedicated two-door plans and 78 stacked plans with two distinct doors (703 total)
+625 dedicated clear exact-reach pairs (portal and stacked cases add more)
+625 plans with duplicate and self-portals, 625 malformed plans
+4818 lists with repeated exits
+625 malformed starts and 1250 malformed exits (415 first, 420 middle, 415 last)
+All six malformed headings appear as starts and at each of the three exit positions.

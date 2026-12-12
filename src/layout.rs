@@ -1,6 +1,7 @@
 //! Exact horizontal placement for cardinal surfaces and independently owned rectangles.
 //! All positions use subgrid units. A cardinal floor keeps its original node ID in both
 //! the surface and anchor namespaces. Equal positions never imply equal identities.
+use crate::chunked::Chunked;
 use crate::dungeon::NodeId;
 use crate::metrics::Dimensions;
 use crate::spatial::{Cell, Elevation};
@@ -202,7 +203,7 @@ impl Layout {
     pub fn surface(
         &self,
         reference: SurfaceRef,
-        floors: &BTreeMap<NodeId, Cell>,
+        floors: &Chunked<NodeId, Cell>,
     ) -> Option<Surface> {
         match reference {
             SurfaceRef::Floor(id) => floors
@@ -215,7 +216,7 @@ impl Layout {
     fn locate(
         &self,
         anchor: Anchor,
-        floors: &BTreeMap<NodeId, Cell>,
+        floors: &Chunked<NodeId, Cell>,
     ) -> Result<LocatedAnchor, LayoutError> {
         let surface = self
             .surface(anchor.owner, floors)
@@ -240,7 +241,7 @@ impl Layout {
     pub fn anchor(
         &self,
         reference: AnchorRef,
-        floors: &BTreeMap<NodeId, Cell>,
+        floors: &Chunked<NodeId, Cell>,
     ) -> Option<LocatedAnchor> {
         let anchor = match reference {
             AnchorRef::Floor(id) => Anchor {
@@ -257,7 +258,7 @@ impl Layout {
         &self,
         point: [i64; 2],
         level: Elevation,
-        floors: &BTreeMap<NodeId, Cell>,
+        floors: &Chunked<NodeId, Cell>,
     ) -> Vec<SurfaceRef> {
         let cardinal = floors.iter().map(|(&id, &cell)| {
             (
@@ -279,7 +280,7 @@ impl Layout {
         &self,
         point: [i64; 2],
         level: Elevation,
-        floors: &BTreeMap<NodeId, Cell>,
+        floors: &Chunked<NodeId, Cell>,
     ) -> Vec<AnchorRef> {
         floors
             .keys()
@@ -297,7 +298,7 @@ impl Layout {
     pub fn apply(
         &mut self,
         edit: LayoutEdit,
-        floors: &BTreeMap<NodeId, Cell>,
+        floors: &Chunked<NodeId, Cell>,
     ) -> Result<(), LayoutError> {
         let mut claims = LayoutClaims::after(self);
         self.apply_claimed(edit, floors, &mut claims)
@@ -306,7 +307,7 @@ impl Layout {
     pub(crate) fn apply_claimed(
         &mut self,
         edit: LayoutEdit,
-        floors: &BTreeMap<NodeId, Cell>,
+        floors: &Chunked<NodeId, Cell>,
         claims: &mut LayoutClaims,
     ) -> Result<(), LayoutError> {
         match edit {
@@ -406,7 +407,7 @@ impl Layout {
 
     pub fn from_records(
         records: &LayoutRecords,
-        floors: &BTreeMap<NodeId, Cell>,
+        floors: &Chunked<NodeId, Cell>,
     ) -> Result<Self, LayoutError> {
         Self::validate_subdivisions(records.subdivisions)?;
         let mut layout = Self {
