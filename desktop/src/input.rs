@@ -27,6 +27,7 @@ pub fn plugin(app: &mut App) {
 }
 
 // Message buffers swap only after a fixed tick, so they can't tell which presses this frame wrote.
+// Touch taps arrive later as primary presses, so read from the frame's start and before touch runs.
 #[derive(Resource, Default)]
 struct FrameStart(MessageCursor<EguiInputEvent>);
 
