@@ -27,6 +27,7 @@ const MAX_ZOOM: f32 = 160.0;
 pub struct View {
     pub center: Vec2,
     pub zoom: f32,
+    min_zoom: f32,
 }
 
 impl View {
@@ -34,6 +35,7 @@ impl View {
         Self {
             center,
             zoom: zoom.clamp(MIN_ZOOM, MAX_ZOOM),
+            min_zoom: MIN_ZOOM,
         }
     }
 
@@ -55,7 +57,7 @@ impl View {
     /// Scale by `factor` while the world point under `anchor` stays put.
     pub fn zoom_about(&mut self, frame: Rect, anchor: Pos2, factor: f32) {
         let before = self.to_world(frame, anchor);
-        self.zoom = (self.zoom * factor).clamp(self.zoom.min(MIN_ZOOM), MAX_ZOOM);
+        self.zoom = (self.zoom * factor).clamp(self.min_zoom, MAX_ZOOM);
         let after = self.to_world(frame, anchor);
         self.center += before - after;
     }
@@ -505,6 +507,7 @@ fn fit(frame: Rect, bounds: Option<Rect>) -> View {
     View {
         center: bounds.center().to_vec2(),
         zoom: scale.min_elem().min(MAX_ZOOM),
+        min_zoom: scale.min_elem().min(MIN_ZOOM),
     }
 }
 
@@ -537,7 +540,12 @@ fn framing_sparse_maps_includes_both_extremes_and_zooms_in_gradually() {
         let mut view = fit(frame, Some(bounds));
         assert!(frame.contains_rect(view.rect_to_screen(frame, bounds)));
         let zoom = view.zoom;
-        view.zoom_about(frame, frame.center(), 1.1);
+        let anchor = frame.center() + vec2(120.0, 95.0);
+        let world = view.to_world(frame, anchor);
+        view.zoom_about(frame, anchor, 1.1);
         assert!((view.zoom / zoom - 1.1).abs() < 0.001);
+        view.zoom_about(frame, anchor, 1.0 / 1.1);
+        assert!((view.zoom / zoom - 1.0).abs() < 0.001);
+        assert!(view.to_screen(frame, world).distance(anchor) < 0.001);
     }
 }
