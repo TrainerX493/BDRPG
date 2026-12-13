@@ -1,0 +1,492 @@
+BEFORE b0d9b908baf073a2d569946c4d2db79f71e8385a
+R1     50e013863b45888955a0e54b1ba32148bc4bbf7d
+R1b    4e4c87709fa43a6c22292ffc52963a4e1c328309
+R1c    d8960d6735440b0e76754ba3cf77bc9c91fcbc4a
+SHA256 3ac4ef2c92a4ee5d433bd78c209b636541aa358869e912e1875c6f5cdc9a8369
+
+checks.log (raw log SHA-256 d24c077866657db9c83a252f3af586194acb5c29995de1889b033dc1b2f6a106)
+==> toolchain
+==> Bend connection definitions
+==> rustfmt
+==> clippy (host)
+==> clippy (wasm32)
+==> tests (debug)
+==> tests (release)
+==> workshop build
+==> workshop tests
+==> workshop UI tests
+==> walk routes
+==> scratch cleanup
+verify: all steps passed
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+all checks passed
+
+post.log (raw log SHA-256 eda9893db5e40ba56ba02be8196572bc2f785f337d1d964e14acbf5b70b22634)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+input: multiple always
+input: multiple waiting
+input: focus always
+input: focus waiting
+input: mixed always
+input: mixed waiting
+input: interleaved always
+input: interleaved waiting
+input: frames always
+input: frames waiting
+input: frames-touch always
+input: frames-touch waiting
+mutation failure (exit 1): AssertionError: ('Ok(None)', 'Err(')
+mutation cancel (exit 1): AssertionError: ('Err("Injected cancellation error")', 'Ok(None)')
+desktop post passed
+
+basics.log (raw log SHA-256 43668c12cb57372990c261153450e8aabf749f691c743a25b2b9ff2e9ca63261)
+git d8960d6735440b0e76754ba3cf77bc9c91fcbc4a
+project 16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe
+m 683 384
+chord 29 42 21 -21 -42 -29
+capture wall
+chord 17 -17
+capture old
+chord 33 -33
+m 818 598
+b 0 1
+m 876 598
+b 0 0
+capture paint
+chord 29 31 -31 -29
+painted [(16, 13), (17, 13), (18, 13)]
+m 683 384
+b 2 1
+m 613 344
+b 2 0
+capture pan
+m 683 384
+w -30 0
+capture zoom
+chord 29 31 -31 -29
+chord 29 44 -44 -29
+chord 29 31 -31 -29
+PASS Floor, paint 3 cells, pan + wheel (captures), no navigation edit, one undo
+
+native.log (raw log SHA-256 7da5828f9d8bf2f0df7bb9a7460ae58298cdb932bc40bc4430d39f850d53c54e)
+git b0d9b908baf073a2d569946c4d2db79f71e8385a
+project 16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe
+m 683 384
+m 54 11
+capture menu
+capture conflict
+git b0d9b908baf073a2d569946c4d2db79f71e8385a
+project 16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe
+m 683 384
+m 771 465
+capture fresh
+chord 17 -17
+capture old
+chord 29 42 21 -21 -42 -29
+capture restart
+PASS only corrected release restores its new brush binding
+git b0d9b908baf073a2d569946c4d2db79f71e8385a
+project 16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe
+m 683 384
+m 81 16
+capture menu
+capture conflict
+git b0d9b908baf073a2d569946c4d2db79f71e8385a
+project 16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe
+m 683 384
+m 771 465
+capture fresh
+chord 17 -17
+capture old
+chord 29 42 21 -21 -42 -29
+capture restart
+PASS only corrected release restores its new brush binding
+git d8960d6735440b0e76754ba3cf77bc9c91fcbc4a
+project 16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe
+m 683 384
+m 54 11
+capture menu
+m 75 85
+m 399 112
+capture dialog
+m 780 350
+capture record
+chord 29 21 -21 -29
+capture conflict
+chord 29 42 21 -21 -42 -29
+capture rebound
+m 460 536
+m 771 465
+capture saved
+PASS conflict → rebind saved outside unchanged project
+git d8960d6735440b0e76754ba3cf77bc9c91fcbc4a
+project 16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe
+m 683 384
+m 771 465
+capture fresh
+chord 17 -17
+capture old
+chord 29 42 21 -21 -42 -29
+capture restart
+PASS only corrected release restores its new brush binding
+git d8960d6735440b0e76754ba3cf77bc9c91fcbc4a
+project 16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe
+m 683 384
+m 81 16
+capture menu
+m 112 128
+m 399 112
+capture dialog
+m 879 333
+capture record
+chord 29 21 -21 -29
+capture conflict
+chord 29 42 21 -21 -42 -29
+capture rebound
+m 340 612
+m 771 465
+capture saved
+PASS conflict → rebind saved outside unchanged project
+git d8960d6735440b0e76754ba3cf77bc9c91fcbc4a
+project 16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe
+m 683 384
+m 771 465
+capture fresh
+chord 17 -17
+capture old
+chord 29 42 21 -21 -42 -29
+capture restart
+PASS only corrected release restores its new brush binding
+
+typed.log (raw log SHA-256 3f81ba9784f77f33340f430fdb089ddfb78307955e6166cb1743a3c3be63f8bf)
+git d8960d6735440b0e76754ba3cf77bc9c91fcbc4a
+project 16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe
+m 683 384
+m 714 363
+capture initial
+chord 29 42 21 -21 -42 -29
+capture wall
+m 193 61
+b 0 1
+b 0 0
+capture add
+chord 18 -18
+chord 32 -32
+chord 24 -24
+chord 48 -48
+m 740 411
+capture rename
+chord 28 -28
+chord 29 31 -31 -29
+capture written
+chord 29 24 -24 -29
+capture open
+chord 29 30 -30 -29
+chord 18 -18
+chord 32 -32
+chord 24 -24
+chord 48 -48
+m 828 662
+capture typed
+chord 1 -1
+capture cancel
+PASS edob as map name; original data intact; Wall still selected after typing into open dialog and canceling
+
+r1.log (raw log SHA-256 1cd85f150960cff3225be80736123a07527e3a7cbab1d739d28c8bfe7585983a)
+R1 post-idle Edit → Shortcuts opened
+R1 conflict owner, Escape, save, reload and palette status passed
+R1 rename, Ctrl+A/C, Ctrl+Q and path preserved fields and brush
+R1 AltGraph+A(ą),E path = "efbwąe"
+R1 Ctrl+AltGraph+A(ą) path = "efbwąeą"
+R1 subsequent E path = "e"
+R1 Ctrl+Alt+B path = "eb"
+R1 Ctrl+E map: Floor
+R1 Shift+E map: Floor
+R1 Super+E map: Erase
+R1 unidentified Shift+E map: Erase
+R1 same-update down-Z-up (3, 1, Floor, false, true) → (4, 1, Floor, false, true)
+R1 before → after (revision, dirty, redo, id/x/z): Ctrl+Z, split=true: (1, false, false, [(1, 0, -1)]) → (1, false, false, [(1, 0, -1)])
+R1 before → after (revision, dirty, redo, id/x/z): Ctrl+Z, split=false: (1, false, false, [(1, 0, -1)]) → (2, true, false, [(2, 5, -1), (3, 6, -1), (4, 7, -1)])
+R1 one Undo later: (0, true, true, [])
+R1 before → after (revision, dirty, redo, id/x/z): J, split=true: (1, false, false, [(1, 0, -1)]) → (1, false, false, [(1, 0, -1)])
+R1 before → after (revision, dirty, redo, id/x/z): J, split=false: (1, false, false, [(1, 0, -1)]) → (2, true, false, [(2, 5, -1), (3, 6, -1), (4, 7, -1)])
+R1 one Undo later: (0, true, true, [])
+R1 before → after (revision, dirty, redo, id/x/z): Esc, split=true: (1, false, false, [(1, 0, -1)]) → (1, false, false, [(1, 0, -1)])
+R1 before → after (revision, dirty, redo, id/x/z): Esc, split=false: (1, false, false, [(1, 0, -1)]) → (2, true, false, [(1, 0, -1), (2, 5, -1), (3, 6, -1), (4, 7, -1)])
+R1 one Undo later: (1, true, true, [(1, 0, -1)])
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 1.40s
+
+split-review-final.log (raw log SHA-256 4aa5fa5b7b3a25e55272bfeb2f5f947d7fb9966d498688a027d78acf76cd137b)
+R1 post-idle Edit → Shortcuts opened
+R1 conflict owner, Escape, save, reload and palette status passed
+R1 rename, Ctrl+A/C, Ctrl+Q and path preserved fields and brush
+R1 AltGraph+A(ą),E path = "efbwąe"
+R1 Ctrl+AltGraph+A(ą) path = "efbwąeą"
+R1 subsequent E path = "efbwąeąe"
+R1 Ctrl+Alt+B path = "efbwąeąeb"
+R1 Ctrl+E map: Floor
+R1 Shift+E map: Floor
+R1 Super+E map: Floor
+R1 unidentified Shift+E map: Floor
+R1 same-update down-Z-up (3, 1, Floor, false, true) → (3, 1, Floor, false, true)
+R1 before → after (revision, dirty, redo, id/x/z): Ctrl+Z, split=true: (1, false, false, [(1, 0, -1)]) → (1, false, false, [(1, 0, -1)])
+R1 before → after (revision, dirty, redo, id/x/z): Ctrl+Z, split=false: (1, false, false, [(1, 0, -1)]) → (1, false, false, [(1, 0, -1)])
+R1 one Undo later: (0, true, true, [])
+R1 before → after (revision, dirty, redo, id/x/z): J, split=true: (1, false, false, [(1, 0, -1)]) → (1, false, false, [(1, 0, -1)])
+R1 before → after (revision, dirty, redo, id/x/z): J, split=false: (1, false, false, [(1, 0, -1)]) → (1, false, false, [(1, 0, -1)])
+R1 one Undo later: (0, true, true, [])
+R1 before → after (revision, dirty, redo, id/x/z): Esc, split=true: (1, false, false, [(1, 0, -1)]) → (1, false, false, [(1, 0, -1)])
+R1 before → after (revision, dirty, redo, id/x/z): Esc, split=false: (1, false, false, [(1, 0, -1)]) → (1, false, false, [(1, 0, -1)])
+R1 one Undo later: (0, true, true, [])
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 1.39s
+
+split-cancel-red.log (raw log SHA-256 0c4580e23c160d3f8f1472be14f5f9e230061f504b0378109c807b69e0b95f1c)
+  left: 2
+ right: 1
+  left: 3
+ right: 1
+    shortcuts::tests::a_brush_button_cannot_retarget_an_earlier_map_click
+    shortcuts::tests::cancelling_a_batched_stroke_preserves_both_history_branches
+test result: FAILED. 11 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+split-text-red.log (raw log SHA-256 c59fd59b51cfe574d185a74f122a30fe66d92ccd24da1815798d81f11ac71960)
+  left: "e"
+ right: "dąe"
+    shortcuts::tests::fields_pending_rename_and_modals_keep_their_keys
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+
+split-ownership-red.log (raw log SHA-256 3e35410cd82b8eedb9ad3dd3d151445c977a041afffeac06d79de564b6b944a1)
+    input::system_shortcuts_do_not_steal_releases_or_turn_repeats_into_presses
+test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+split-ownership-green.log (raw log SHA-256 56472dda75b6648a431ac1cc429154add202b4c6654a12779460a91b115b48b7)
+test shortcuts::text_chord_probe::composed_text_survives_another_letter ... ok
+test shortcuts::text_chord_probe::native_map_chords_and_recorder_still_work ... ok
+test shortcuts::text_chord_probe::ordinary_commands_and_nontext_keys_keep_their_meaning ... ok
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+mutations.log (raw log SHA-256 3eaf410ea619e6027c0f7fb623c3274423cf71a8e784252a77761a2814567236)
+    input::batched_shortcuts_keep_their_modifiers_and_do_not_type_over_a_selection
+    input::digit_repeats_and_releases_follow_the_original_press
+    input::system_shortcuts_do_not_steal_releases_or_turn_repeats_into_presses
+    shortcuts::tests::a_brush_button_cannot_retarget_an_earlier_map_click
+    shortcuts::tests::a_map_click_cannot_use_a_stale_brush_after_a_panel_press
+    shortcuts::tests::brush_shortcuts_need_a_fresh_map_press
+    shortcuts::tests::cancelling_a_batched_stroke_preserves_both_history_branches
+    shortcuts::tests::capture_rejects_conflicts_and_the_rebound_brush_survives_restart
+    shortcuts::tests::fields_pending_rename_and_modals_keep_their_keys
+    shortcuts::tests::history_save_and_folder_shortcuts_use_exact_modifiers
+    shortcuts::tests::losing_and_regaining_focus_in_one_batch_cancels_map_gestures
+    shortcuts::tests::rejects_project_paths_and_preserves_invalid_preferences
+test result: FAILED. 4 passed; 12 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+PASS: all twelve predicted assertions failed, four controls passed, original source verified.
+
+release.log (raw log SHA-256 48b61cd30c4725b6d2f4e75e0c139544fd93c5270c12255200c406b393ba0c14)
+test shortcuts::tests::independent_events ... R1b Undo=1 changed=false split=false stroke_still_active=false after_release=(1, false, false, true, true, [1])
+R1b Undo=1 changed=false split=true stroke_still_active=false after_release=(1, false, false, true, true, [1])
+R1b Undo=1 changed=true split=false stroke_still_active=true after_release=(3, true, false, true, false, [1, 3, 4])
+R1b Undo=1 changed=true split=true stroke_still_active=true after_release=(3, true, false, true, false, [1, 3, 4])
+R1b Erase=1 auto-repeat after Shift was released: Erase
+  left: (2, Erase)
+ right: (0, Floor)
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.17s
+
+release.log (raw log SHA-256 23e4e98dd806140860dba0063fae1ed24f08de2ee4381446e150668c41b79f36)
+test shortcuts::tests::independent_events ... R1b Undo=1 changed=false split=false stroke_still_active=false after_release=(1, false, false, true, true, [1])
+R1b Undo=1 changed=false split=true stroke_still_active=false after_release=(1, false, false, true, true, [1])
+R1b Undo=1 changed=true split=false stroke_still_active=false after_release=(1, false, false, true, true, [1])
+R1b Undo=1 changed=true split=true stroke_still_active=false after_release=(1, false, false, true, true, [1])
+R1b Erase=1 auto-repeat after Shift was released: Floor
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.14s
+
+panel-b0d9b90.log (raw log SHA-256 1dcdc412a9cd509c03987f156d43f3c8a12ee7b5e92df72185711241fcbb5020)
+R1b Erase->Floor, brush-map: tool=Erase revision=2 dirty=true floors=0
+R1b Erase->Floor, map-brush: tool=Floor revision=1 dirty=false floors=1
+R1b Erase->Floor, brush/map: tool=Floor revision=1 dirty=false floors=1
+R1b Erase->Floor, map: tool=Erase revision=2 dirty=true floors=0
+R1b Erase->Floor, brush: tool=Floor revision=1 dirty=false floors=1
+R1b Floor->Erase, brush-map: tool=Floor revision=1 dirty=false floors=1
+R1b Floor->Erase, map-brush: tool=Erase revision=2 dirty=true floors=0
+R1b Floor->Erase, brush/map: tool=Erase revision=2 dirty=true floors=0
+R1b Floor->Erase, map: tool=Floor revision=1 dirty=false floors=1
+R1b Floor->Erase, brush: tool=Erase revision=1 dirty=false floors=1
+R1b brush-map old-tool edits: 1
+test panel_orders ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.25s
+
+panel-4e4c877.log (raw log SHA-256 e2a037a70d462f5385427c8d7029f31788b544063760e6216a36ca072b9cb423)
+R1b Erase->Floor, brush-map: tool=Erase revision=2 dirty=true floors=0
+R1b Erase->Floor, map-brush: tool=Floor revision=1 dirty=false floors=1
+R1b Erase->Floor, brush/map: tool=Floor revision=1 dirty=false floors=1
+R1b Erase->Floor, map: tool=Erase revision=2 dirty=true floors=0
+R1b Erase->Floor, brush: tool=Floor revision=1 dirty=false floors=1
+R1b Floor->Erase, brush-map: tool=Floor revision=1 dirty=false floors=1
+R1b Floor->Erase, map-brush: tool=Erase revision=1 dirty=false floors=1
+R1b Floor->Erase, brush/map: tool=Erase revision=2 dirty=true floors=0
+R1b Floor->Erase, map: tool=Floor revision=1 dirty=false floors=1
+R1b Floor->Erase, brush: tool=Erase revision=1 dirty=false floors=1
+R1b brush-map old-tool edits: 1
+test panel_orders ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.25s
+
+split-key-identity-red.log (raw log SHA-256 904b47cba06a8af37553f4e6e5ee7e3833d5da4aa7d1a09d6c24d3c37e682f04)
+  left: [(Num1, false), (Num1, true), (Exclamationmark, false), (Num1, false)]
+ right: [(Num1, false), (Num1, false), (Exclamationmark, false), (Exclamationmark, true)]
+    input::digit_repeats_and_releases_follow_the_original_press
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+split-key-identity-green.log (raw log SHA-256 6dd9dc22760563fe6a204b64c9afb1f74e764e44dbc2fd4210471c3d7547305b)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+split-mixed-red.log (raw log SHA-256 ec1265c6664078e17d098b201b3523f0f915a46b7ec77c4d7fd08b4d97f4c46d)
+  left: 2
+ right: 1
+    shortcuts::tests::a_map_click_cannot_use_a_stale_brush_after_a_panel_press
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.03s
+
+split-panel-release.log (raw log SHA-256 d13bb8a1cc14717de0ce5d51f2fe7dabaeb570c6e68651a000568a67596b863d)
+test shortcuts::panel_release_orders ... Erase->Floor map: tool=Erase rev=2 dirty=true floors=0 armed=false ok=true
+Erase->Floor hover/map: tool=Erase rev=2 dirty=true floors=0 armed=false ok=true
+Erase->Floor hover-map: tool=Erase rev=2 dirty=true floors=0 armed=false ok=true
+Erase->Floor panel/map: tool=Floor rev=1 dirty=false floors=1 armed=false ok=true
+Erase->Floor map-panel: tool=Floor rev=1 dirty=false floors=1 armed=false ok=true
+Erase->Floor panel-map: tool=Erase rev=1 dirty=false floors=1 armed=false ok=true
+Erase->Floor panel-map-held: tool=Erase rev=1 dirty=false floors=1 armed=false ok=true
+Erase->Floor split-release: tool=Erase rev=2 dirty=true floors=0 armed=false ok=false
+Erase->Floor split-release-held: tool=Floor rev=1 dirty=false floors=1 armed=false ok=true
+Floor->Erase map: tool=Floor rev=2 dirty=true floors=2 armed=false ok=true
+Floor->Erase hover/map: tool=Floor rev=2 dirty=true floors=2 armed=false ok=true
+Floor->Erase hover-map: tool=Floor rev=2 dirty=true floors=2 armed=false ok=true
+Floor->Erase panel/map: tool=Erase rev=1 dirty=false floors=1 armed=false ok=true
+Floor->Erase map-panel: tool=Erase rev=1 dirty=false floors=1 armed=false ok=true
+Floor->Erase panel-map: tool=Floor rev=1 dirty=false floors=1 armed=false ok=true
+Floor->Erase panel-map-held: tool=Floor rev=1 dirty=false floors=1 armed=false ok=true
+Floor->Erase split-release: tool=Floor rev=2 dirty=true floors=2 armed=false ok=false
+Floor->Erase split-release-held: tool=Erase rev=1 dirty=false floors=1 armed=false ok=true
+panel order failures: [(Erase, "split-release"), (Floor, "split-release")]
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.46s
+
+split-release-red.log (raw log SHA-256 a8915a6a05f94b72a333b8c96553e821c68a9cbe15495e8a359c022b15745cae)
+  left: 2
+ right: 1
+    shortcuts::tests::a_map_click_cannot_use_a_stale_brush_after_a_panel_press
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.03s
+
+split-release-green.log (raw log SHA-256 fbaa456b42b2dc5e9ce798da32b598477eff157b138b496f11a7049922c015e7)
+test shortcuts::panel_release_orders ... Erase->Floor map: tool=Erase rev=2 dirty=true floors=0 armed=false ok=true
+Erase->Floor hover/map: tool=Erase rev=2 dirty=true floors=0 armed=false ok=true
+Erase->Floor hover-map: tool=Erase rev=2 dirty=true floors=0 armed=false ok=true
+Erase->Floor panel/map: tool=Floor rev=1 dirty=false floors=1 armed=false ok=true
+Erase->Floor map-panel: tool=Floor rev=1 dirty=false floors=1 armed=false ok=true
+Erase->Floor panel-map: tool=Erase rev=1 dirty=false floors=1 armed=false ok=true
+Erase->Floor panel-map-held: tool=Erase rev=1 dirty=false floors=1 armed=false ok=true
+Erase->Floor split-release: tool=Erase rev=1 dirty=false floors=1 armed=false ok=true
+Erase->Floor split-release-held: tool=Floor rev=1 dirty=false floors=1 armed=false ok=true
+Floor->Erase map: tool=Floor rev=2 dirty=true floors=2 armed=false ok=true
+Floor->Erase hover/map: tool=Floor rev=2 dirty=true floors=2 armed=false ok=true
+Floor->Erase hover-map: tool=Floor rev=2 dirty=true floors=2 armed=false ok=true
+Floor->Erase panel/map: tool=Erase rev=1 dirty=false floors=1 armed=false ok=true
+Floor->Erase map-panel: tool=Erase rev=1 dirty=false floors=1 armed=false ok=true
+Floor->Erase panel-map: tool=Floor rev=1 dirty=false floors=1 armed=false ok=true
+Floor->Erase panel-map-held: tool=Floor rev=1 dirty=false floors=1 armed=false ok=true
+Floor->Erase split-release: tool=Floor rev=1 dirty=false floors=1 armed=false ok=true
+Floor->Erase split-release-held: tool=Erase rev=1 dirty=false floors=1 armed=false ok=true
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+combo-mid.log (raw log SHA-256 cb9000a081460d7bd41f9a27c747a552e2f3af53162e871790d12a3e8518bbbc)
+test shortcuts::panel_release_orders ... Erase->Floor map: tool=Erase rev=2 dirty=true floors=0 armed=false ok=true
+Erase->Floor hover/map: tool=Erase rev=2 dirty=true floors=0 armed=false ok=true
+Erase->Floor hover-map: tool=Erase rev=2 dirty=true floors=0 armed=false ok=true
+Erase->Floor panel/map: tool=Floor rev=1 dirty=false floors=1 armed=false ok=true
+Erase->Floor map-panel: tool=Floor rev=1 dirty=false floors=1 armed=false ok=true
+Erase->Floor panel-map: tool=Erase rev=2 dirty=true floors=0 armed=false ok=false
+Erase->Floor panel-map-held: tool=Erase rev=2 dirty=true floors=0 armed=true ok=false
+Erase->Floor split-release: tool=Erase rev=2 dirty=true floors=0 armed=false ok=false
+Erase->Floor split-release-held: tool=Floor rev=1 dirty=false floors=1 armed=false ok=true
+Floor->Erase map: tool=Floor rev=2 dirty=true floors=2 armed=false ok=true
+Floor->Erase hover/map: tool=Floor rev=2 dirty=true floors=2 armed=false ok=true
+Floor->Erase hover-map: tool=Floor rev=2 dirty=true floors=2 armed=false ok=true
+Floor->Erase panel/map: tool=Erase rev=1 dirty=false floors=1 armed=false ok=true
+Floor->Erase map-panel: tool=Erase rev=1 dirty=false floors=1 armed=false ok=true
+Floor->Erase panel-map: tool=Floor rev=2 dirty=true floors=2 armed=false ok=false
+Floor->Erase panel-map-held: tool=Floor rev=2 dirty=true floors=2 armed=true ok=false
+Floor->Erase split-release: tool=Floor rev=2 dirty=true floors=2 armed=false ok=false
+Floor->Erase split-release-held: tool=Erase rev=1 dirty=false floors=1 armed=false ok=true
+test result: FAILED. 8 passed; 2 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.75s
+
+combo-after.log (raw log SHA-256 63233ae241ae2a06e924a26beaac8294f71803b248c448de01551e4a0b5fed1c)
+test shortcuts::panel_release_orders ... Erase->Floor map: tool=Erase rev=2 dirty=true floors=0 armed=false ok=true
+Erase->Floor hover/map: tool=Erase rev=2 dirty=true floors=0 armed=false ok=true
+Erase->Floor hover-map: tool=Erase rev=2 dirty=true floors=0 armed=false ok=true
+Erase->Floor panel/map: tool=Floor rev=1 dirty=false floors=1 armed=false ok=true
+Erase->Floor map-panel: tool=Floor rev=1 dirty=false floors=1 armed=false ok=true
+Erase->Floor panel-map: tool=Erase rev=1 dirty=false floors=1 armed=false ok=true
+Erase->Floor panel-map-held: tool=Erase rev=1 dirty=false floors=1 armed=false ok=true
+Erase->Floor split-release: tool=Erase rev=1 dirty=false floors=1 armed=false ok=true
+Erase->Floor split-release-held: tool=Floor rev=1 dirty=false floors=1 armed=false ok=true
+Floor->Erase map: tool=Floor rev=2 dirty=true floors=2 armed=false ok=true
+Floor->Erase hover/map: tool=Floor rev=2 dirty=true floors=2 armed=false ok=true
+Floor->Erase hover-map: tool=Floor rev=2 dirty=true floors=2 armed=false ok=true
+Floor->Erase panel/map: tool=Erase rev=1 dirty=false floors=1 armed=false ok=true
+Floor->Erase map-panel: tool=Erase rev=1 dirty=false floors=1 armed=false ok=true
+Floor->Erase panel-map: tool=Floor rev=1 dirty=false floors=1 armed=false ok=true
+Floor->Erase panel-map-held: tool=Floor rev=1 dirty=false floors=1 armed=false ok=true
+Floor->Erase split-release: tool=Floor rev=1 dirty=false floors=1 armed=false ok=true
+Floor->Erase split-release-held: tool=Erase rev=1 dirty=false floors=1 armed=false ok=true
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 1.45s
+
+combo-private.log (raw log SHA-256 3f9326b6fdb24cd96f0f01f7524e8f9ed03f60ff431def1e8737b6a34a9ca374)
+R1c shared logical alias releases, Super, blur and keypad controls passed
+R1c printable repeat while modifiers change: "Path1!11"
+test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 2.10s
+
+trailing-b0d9b90.log (raw log SHA-256 adf84a111c8dd8ce079b77a823c9962df0b63cf72231cc62f14b39b7d20a3bf2)
+R1b Erase->Floor, trailing-4: tool=Floor revision=1 dirty=false floors=1
+R1b Erase->Floor, trailing-12: tool=Floor revision=1 dirty=false floors=1
+R1b Erase->Floor, trailing-28: tool=Erase revision=2 dirty=true floors=0
+R1b Erase->Floor, trailing-160: tool=Erase revision=2 dirty=true floors=0
+R1b Erase->Floor, trailing-map: tool=Erase revision=2 dirty=true floors=0
+R1b Erase->Floor, trailing-after: tool=Floor revision=1 dirty=false floors=1
+R1b Floor->Erase, trailing-4: tool=Erase revision=2 dirty=true floors=0
+R1b Floor->Erase, trailing-12: tool=Floor revision=1 dirty=false floors=1
+R1b Floor->Erase, trailing-28: tool=Floor revision=1 dirty=false floors=1
+R1b Floor->Erase, trailing-160: tool=Floor revision=1 dirty=false floors=1
+R1b Floor->Erase, trailing-map: tool=Floor revision=1 dirty=false floors=1
+R1b Floor->Erase, trailing-after: tool=Erase revision=2 dirty=true floors=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.51s
+
+trailing-4e4c877.log (raw log SHA-256 70bd4415156d9fb0e6ebe587ae377e52d061b0a248dfc62b15d29f37ff671b37)
+R1b Erase->Floor, trailing-4: tool=Floor revision=1 dirty=false floors=1
+R1b Erase->Floor, trailing-12: tool=Floor revision=1 dirty=false floors=1
+R1b Erase->Floor, trailing-28: tool=Erase revision=2 dirty=true floors=0
+R1b Erase->Floor, trailing-160: tool=Erase revision=2 dirty=true floors=0
+R1b Erase->Floor, trailing-map: tool=Erase revision=2 dirty=true floors=0
+R1b Erase->Floor, trailing-after: tool=Floor revision=1 dirty=false floors=1
+R1b Floor->Erase, trailing-4: tool=Erase revision=1 dirty=false floors=1
+R1b Floor->Erase, trailing-12: tool=Floor revision=1 dirty=false floors=1
+R1b Floor->Erase, trailing-28: tool=Floor revision=1 dirty=false floors=1
+R1b Floor->Erase, trailing-160: tool=Floor revision=1 dirty=false floors=1
+R1b Floor->Erase, trailing-map: tool=Floor revision=1 dirty=false floors=1
+R1b Floor->Erase, trailing-after: tool=Erase revision=1 dirty=false floors=1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.51s
+
+trailing-d8960d6.log (raw log SHA-256 ac9b685ca3d6ee875fb74e320242df21e9e2fcb970fc34a16b04ff69d184e0d4)
+R1b Erase->Floor, trailing-4: tool=Floor revision=1 dirty=false floors=1
+R1b Erase->Floor, trailing-12: tool=Floor revision=1 dirty=false floors=1
+R1b Erase->Floor, trailing-28: tool=Erase revision=2 dirty=true floors=0
+R1b Erase->Floor, trailing-160: tool=Erase revision=2 dirty=true floors=0
+R1b Erase->Floor, trailing-map: tool=Erase revision=2 dirty=true floors=0
+R1b Erase->Floor, trailing-after: tool=Floor revision=1 dirty=false floors=1
+R1b Floor->Erase, trailing-4: tool=Erase revision=1 dirty=false floors=1
+R1b Floor->Erase, trailing-12: tool=Floor revision=1 dirty=false floors=1
+R1b Floor->Erase, trailing-28: tool=Floor revision=1 dirty=false floors=1
+R1b Floor->Erase, trailing-160: tool=Floor revision=1 dirty=false floors=1
+R1b Floor->Erase, trailing-map: tool=Floor revision=1 dirty=false floors=1
+R1b Floor->Erase, trailing-after: tool=Erase revision=1 dirty=false floors=1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.51s
+
+baseline.log (raw log SHA-256 a3939baa40ee8c3643cb54b6f6b1fa889911e6a81402ce0a7efd42b05386cd8b)
+4e4c877 verified: 6 stale edits, 12 controls
+
+candidate.log (raw log SHA-256 b68c179244517afce2c7a6facdcff58d58905f2fbacdd86d6115ec05b2ffdd5e)
+d8960d6 verified: 18/18 passed

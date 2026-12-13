@@ -41,7 +41,7 @@ Each drag previews the edit and commits one undo step when you release. Each fil
 
 Choose **Edit → Shortcuts** to change a key. Choose an action and press the new combination. If another action uses it, try another key or press Esc to stop recording. Save shortcuts applies the changes to all projects for your user account. Cancel discards the draft, including a pending reset to defaults. The keys in this guide are the defaults.
 
-If a brush click and a map click arrive together, the editor skips the map click. Check the highlighted brush, then click the map again. If Esc, Undo or Redo arrives with the start of a stroke, the editor cancels the stroke and leaves earlier edits alone.
+If you click a brush and the map in quick succession, a click may be skipped. An earlier map click won’t switch to the new brush. Check the highlighted brush and the map before clicking again. If Esc, Undo or Redo arrives with the start of a stroke, the editor cancels the stroke and leaves earlier edits alone.
 
 ### Projects and maps
 
