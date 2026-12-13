@@ -27,6 +27,8 @@ For native controls, use left-drag to paint, right-click for the Quick Tool Pale
 
 `bdrpg-editor PROJECT_DIR` opens the first map with about 32 cells across the Map View. The view centres on the floors at the active elevation or on the origin if there are none. Choose **View → Frame map** to fit those floors in the window. If the map is too wide or tall to edit at that scale, zoom in over the area you want to change. The option `--map ID` opens another and `--elevation N` picks the starting elevation.
 
+In **View**, turn **Grid** or **Generated walls** off to see the layout without those lines. Neither option edits the map. The grid also hides when you zoom far out. Hiding generated walls leaves painted walls, doors and openings visible. **Exterior walls** above the Map View changes the map itself.
+
 The workspace has the columns described under [Layout](#layout). The Preview and Diagnostics are placeholders until later builds, and the Inspector shows the selected map's details. Drag a column's edge to resize it, and drag the line between two panels to share the height. The arrow in a panel's title, a double-click on a column's edge or the View menu hides a column, and the arrow on its thin strip brings it back.
 
 Choose a tool in Brushes and edit at the active elevation. You can edit elevations −12 to 12. The status bar marks other elevations as read-only. Pick Freehand, Line or Rectangle above the Map View. Freehand and Line use a square brush one, two or three cells wide. A two-cell brush extends east and south from the cursor. Hold Ctrl when you start dragging to lock the stroke to the first axis you move along.

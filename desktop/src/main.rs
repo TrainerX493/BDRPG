@@ -1,5 +1,6 @@
 mod bench;
 mod canvas;
+mod capture;
 mod dialogs;
 mod folder_picker;
 mod input;
@@ -25,7 +26,9 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 const USAGE: &str = "Usage: bdrpg-editor PROJECT_DIR [--map ID] [--elevation N] \
-                     [--view X,Z,ZOOM] [--size WIDTHxHEIGHT] [--scale FACTOR] [--bench pan|paint|walls|fill]";
+                     [--view X,Z,ZOOM] [--size WIDTHxHEIGHT] [--scale FACTOR] \
+                     [--grid on|off] [--generated-walls on|off] \
+                     [--capture OUT.png [--theme dark|light] | --bench pan|paint|walls|fill]";
 
 struct Args {
     project: PathBuf,
@@ -35,10 +38,13 @@ struct Args {
     size: (u32, u32),
     scale: Option<f32>,
     bench: Option<bench::Mode>,
+    capture: Option<PathBuf>,
+    theme: Option<egui::Theme>,
+    grid: bool,
+    generated_walls: bool,
 }
 
-fn parse_args() -> Result<Args, String> {
-    let mut args = std::env::args().skip(1);
+fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
     let mut parsed = Args {
         project: PathBuf::new(),
         map: None,
@@ -47,6 +53,10 @@ fn parse_args() -> Result<Args, String> {
         size: (1280, 720),
         scale: None,
         bench: None,
+        capture: None,
+        theme: None,
+        grid: true,
+        generated_walls: true,
     };
     let mut project = None;
     while let Some(arg) = args.next() {
@@ -70,6 +80,9 @@ fn parse_args() -> Result<Args, String> {
                 let [x, z, zoom] = numbers[..] else {
                     return Err(bad("--view"));
                 };
+                if !numbers.iter().all(|n| n.is_finite()) || zoom <= 0. {
+                    return Err(bad("--view"));
+                }
                 parsed.view = Some(View::new(egui::vec2(x, z), zoom));
             }
             "--size" => {
@@ -87,6 +100,26 @@ fn parse_args() -> Result<Args, String> {
                 }
                 parsed.scale = Some(scale);
             }
+            "--capture" => parsed.capture = Some(value("--capture")?.into()),
+            "--theme" => {
+                parsed.theme = Some(match value("--theme")?.as_str() {
+                    "dark" => egui::Theme::Dark,
+                    "light" => egui::Theme::Light,
+                    _ => return Err(bad("--theme")),
+                });
+            }
+            "--grid" | "--generated-walls" => {
+                let enabled = match value(&arg)?.as_str() {
+                    "on" => true,
+                    "off" => false,
+                    _ => return Err(bad(&arg)),
+                };
+                if arg == "--grid" {
+                    parsed.grid = enabled;
+                } else {
+                    parsed.generated_walls = enabled;
+                }
+            }
             "--bench" => {
                 parsed.bench = Some(match value("--bench")?.as_str() {
                     "pan" => bench::Mode::Pan,
@@ -103,6 +136,18 @@ fn parse_args() -> Result<Args, String> {
         }
     }
     parsed.project = project.ok_or("expected a project directory")?;
+    if parsed.size.0 == 0 || parsed.size.1 == 0 {
+        return Err("window dimensions must be positive".into());
+    }
+    if parsed.capture.is_some() {
+        if parsed.bench.is_some() {
+            return Err("choose either --capture or --bench".into());
+        }
+        let scale = *parsed.scale.get_or_insert(1.);
+        capture::check_size(parsed.size, scale)?;
+    } else if parsed.theme.is_some() {
+        return Err("--theme requires --capture".into());
+    }
     Ok(parsed)
 }
 
@@ -162,7 +207,7 @@ impl Editor {
 }
 
 fn main() -> ExitCode {
-    let args = match parse_args() {
+    let args = match parse_args(std::env::args().skip(1)) {
         Ok(args) => args,
         Err(err) => {
             eprintln!("{err}\n{USAGE}");
@@ -192,25 +237,51 @@ fn main() -> ExitCode {
         },
         None => None,
     };
-    let keymap = Keymap::load(session.directory());
+    let capture = match capture::prepare(&args, &session) {
+        Ok(capture) => capture,
+        Err(error) => {
+            eprintln!("Capture: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let capturing = capture.is_some();
+    let keymap = if capturing {
+        Keymap::for_capture()
+    } else {
+        Keymap::load(session.directory())
+    };
     let benching = bench.is_some();
     let mut resolution = WindowResolution::new(args.size.0, args.size.1);
     if let Some(scale) = args.scale {
         resolution = resolution.with_scale_factor_override(scale);
     }
-    App::new()
+    let mut editor = Editor::new(
+        session,
+        keymap,
+        args.view.or_else(|| args.bench.map(bench::default_view)),
+        bench,
+    );
+    editor.canvas.show_grid = args.grid;
+    editor.canvas.show_generated = args.generated_walls;
+    let mut app = App::new();
+    app
         // Before the plugins: remote control caps these waits when it is added.
-        .insert_resource(if benching {
+        .insert_resource(if benching || capturing {
             WinitSettings::continuous()
         } else {
             WinitSettings::desktop_app()
         })
         .add_plugins((
             DefaultPlugins
+                .set(bevy::render::RenderPlugin {
+                    synchronous_pipeline_compilation: capturing,
+                    ..default()
+                })
                 .set(WindowPlugin {
                     primary_window: Some(Window {
                         title: "BDRPG Editor".into(),
                         resolution,
+                        resizable: !capturing,
                         // The bench measures frame cost, which vsync would hide.
                         present_mode: if benching {
                             PresentMode::AutoNoVsync
@@ -228,20 +299,22 @@ fn main() -> ExitCode {
             EguiPlugin::default(),
         ))
         .insert_resource(ClearColor(canvas::BACKGROUND_BEVY))
-        .insert_resource(Editor::new(
-            session,
-            keymap,
-            args.view.or_else(|| args.bench.map(bench::default_view)),
-            bench,
-        ))
+        .insert_resource(editor)
         .add_systems(Startup, |mut commands: Commands| {
             commands.spawn(Camera2d);
         })
-        .add_plugins(input::plugin)
-        .add_systems(Update, (redraw_after_resize, guard_close))
-        .add_systems(EguiPrimaryContextPass, ui)
-        .run();
-    ExitCode::SUCCESS
+        .add_systems(EguiPrimaryContextPass, ui);
+    if let Some(job) = capture {
+        capture::install(&mut app, job);
+    } else {
+        app.add_plugins(input::plugin)
+            .add_systems(Update, (redraw_after_resize, guard_close));
+    }
+    if app.run().is_success() {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
+    }
 }
 
 /// A reactive app draws one frame per event, but egui lays out a new window size a frame late.

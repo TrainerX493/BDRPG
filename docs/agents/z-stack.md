@@ -49,7 +49,20 @@ Test counts supplement named assertions; they never replace them. When a feature
 
 Record for every capture: the before and after commit SHAs and whether the tree was dirty, the fixture and seed, window size and UI scale, theme, camera or viewport pose, overlays shown, simulation step, and the renderer, GPU and driver.
 
-- **Native app (Bevy/egui):** `tools/capture-native.sh <out.png> <window-title> <wait-seconds> -- <command>` launches the app in its own session, floats its window at the app's own default size, captures only the window's pixels with `grim -T`, ends everything it started and prints the conditions as JSON: the command and `cwd`, the executable that owns the window with its hash, `commit`, `commitOf` and `dirty` for the checkout holding that executable (null when unknown), window size, the window's monitor scale, Hyprland version, and `firstVulkanDevice` with its driver (on a multi-GPU machine, confirm it is the GPU the app used). When `binaryReplacedSinceLaunch` is true, the hash still identifies the running image but `commit` and `dirty` may describe newer code: recapture. Set `CAPTURE_SIZE=WIDTHxHEIGHT` when Hyprland floats the window at another size, as it floats the editor at the monitor's size. Pass the built binary rather than `cargo run`, and keep the command in the session it starts. When a capture fails because the command left its session, the script names any process outside it that opened a window with the title within about 5 s of the failure; slower or windowless escaped processes are not detected. Fixture, seed, theme, camera and overlays go in the evidence note until #21 lands. Build the before side in a detached worktree. Until the editor has its own capture command, the app must start in the state to capture.
+- **Native editor (Bevy/egui):** use the built editor's capture mode. From the repository root, with a synthetic project in `fixture`:
+
+  ```sh
+  for shot in a b; do
+    desktop/target/release/bdrpg-editor fixture --capture "$shot.png" \
+      --size 1366x768 --scale 1 --map 1 --elevation 0 \
+      --view 11.5,6.5,28 --theme dark --grid on --generated-walls on || exit 1
+  done
+  cmp a.png b.png && cmp a.json b.json
+  ```
+
+  Omit `--view` for the opening camera. Defaults: 1280×720 physical pixels, scale 1, dark theme, grid and generated walls on. Also check scale 1.5 and `--theme light`. Capture needs a real window on a working display (including headless Sway), but no compositor-specific screenshot tool. Allow at least 800×450 logical points (physical pixels divided by scale), at most 8192 pixels per side and 16,777,216 pixels total. A forced resize is an error. The static workspace uses embedded fonts, default shortcuts, no user input and synchronous pipelines. After 12 frames Bevy captures the window and the app exits. No 3D view, simulation, seed or navigation, clearance and collision overlays yet. Null values mean unavailable, not a simulated result.
+
+  Use new names in a stable, existing directory. Neither file is overwritten. A failure publishing the second file can leave a PNG: discard the incomplete pair. The JSON records the build commit and dirty state (unknown without Git), project argument, displayed folder and map labels, a fingerprint of the loaded visible data, resolved camera, display settings, GPU, driver and PNG hash. Record the working directory, fixture provenance and executable hash separately. Compare exact bytes on the same host, not across drivers. Build the before side in a detached worktree. For builds without `--capture`, document the capture method and record these settings separately.
 - **Browser Workshop:** build `target/Passage Workshop.html` on each side and capture it with headless Chromium at a fixed window size.
 - **Motion:** `gpu-screen-recorder` for the window, and `ffmpeg` to extract frames. Keep the input trace beside it.
 - A headless or offscreen render shows the frame. Pointer handling needs a real window and real input (#4).

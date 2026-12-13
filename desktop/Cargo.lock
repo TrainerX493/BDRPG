@@ -550,8 +550,11 @@ dependencies = [
  "bevy",
  "bevy_brp_extras",
  "bevy_egui",
+ "blake3",
  "editor-model",
  "egui_kittest",
+ "image",
+ "serde_json",
  "tempfile",
  "url",
 ]
