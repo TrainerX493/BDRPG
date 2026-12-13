@@ -19,6 +19,7 @@ const STROKE_CLEAR: Color32 = Color32::from_rgb(176, 84, 84);
 const HOVER: Color32 = Color32::from_rgb(150, 156, 168);
 const HOVER_SIDE: Color32 = Color32::from_rgb(250, 222, 120);
 
+const MAP_VIEW: &str = "map_canvas";
 const MIN_ZOOM: f32 = 2.0;
 const MAX_ZOOM: f32 = 160.0;
 
@@ -175,6 +176,7 @@ pub struct Canvas {
     plan: Plan,
     /// The pointer owns the session's stroke, so releasing the button commits it.
     drawing: bool,
+    pub blocked_map_press_pass: Option<u64>,
     map: Option<MapId>,
 }
 
@@ -184,6 +186,7 @@ impl Canvas {
             camera: view.map_or(Camera::Initial, Camera::Manual),
             plan: Plan::default(),
             drawing: false,
+            blocked_map_press_pass: None,
             map: None,
         }
     }
@@ -196,9 +199,43 @@ impl Canvas {
         self.camera = Camera::FrameMap;
     }
 
+    // Shortcuts run before layout. Test each press against the map the user saw,
+    // not just the last pointer position or the layout after the shortcut.
+    pub fn has_map_press(&self, ctx: &egui::Context) -> bool {
+        if matches!(self.camera, Camera::Manual(view) if view.zoom < MIN_ZOOM) {
+            return false;
+        }
+        let presses = ctx.input(|i| {
+            i.events
+                .iter()
+                .filter_map(|event| match event {
+                    egui::Event::PointerButton {
+                        pos,
+                        button: egui::PointerButton::Primary,
+                        pressed: true,
+                        ..
+                    } => Some(*pos),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+        });
+        if presses.is_empty() {
+            return false;
+        }
+        let Some(map) = ctx.read_response(MAP_VIEW.into()) else {
+            return true;
+        };
+        map.enabled()
+            && presses.into_iter().any(|pos| {
+                map.interact_rect.contains(pos) && ctx.layer_id_at(pos) == Some(map.layer_id)
+            })
+    }
+
     pub fn show(&mut self, ui: &mut egui::Ui, session: &mut Session, message: &mut Option<String>) {
-        let (frame, response) =
-            ui.allocate_exact_size(ui.available_size(), Sense::click_and_drag());
+        let size = ui.available_size();
+        let (_, rect) = ui.allocate_space(size);
+        let response = ui.interact(rect, MAP_VIEW.into(), Sense::click_and_drag());
+        let frame = ui.layout().align_size_within_rect(size, rect);
         if self
             .map
             .replace(session.map_id())
@@ -285,6 +322,10 @@ impl Canvas {
                     pressed: true,
                     modifiers,
                 } if editable && on_map(pos) => {
+                    // Pointer events can predate a shortcut or loss of focus in the same pass.
+                    if self.blocked_map_press_pass == Some(ui.ctx().cumulative_pass_nr()) {
+                        continue;
+                    }
                     if modifiers.shift {
                         *message = Some("Directional corridors arrive in P4".into());
                     } else if session.tool == Tool::Fill {
@@ -315,6 +356,13 @@ impl Canvas {
                         *message = Some(format!("Stroke rejected: {err}"));
                     }
                 }
+                // egui can drop a panel click when a map click follows in this pass.
+                // Finish real strokes above, then require a fresh press after a panel release.
+                egui::Event::PointerButton {
+                    pos,
+                    pressed: false,
+                    ..
+                } if !on_map(pos) => break,
                 _ => {}
             }
         }

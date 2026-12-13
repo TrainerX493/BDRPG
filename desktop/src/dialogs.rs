@@ -1,3 +1,4 @@
+use crate::shortcuts::ShortcutDialog;
 use crate::Editor;
 use bdrpg::project::MapId;
 use bdrpg::storage::SaveError;
@@ -14,6 +15,7 @@ use std::task::{Context, Poll, Wake, Waker};
 type FolderResult = Result<Option<PathBuf>, String>;
 
 pub enum Dialog {
+    Shortcuts(ShortcutDialog),
     ChooseFolder(Purpose),
     Picking {
         purpose: Purpose,
@@ -323,6 +325,11 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
     let modal = egui::Modal::new(egui::Id::new("dialog"));
     let width = (ctx.content_rect().width() - 64.0).clamp(240.0, 460.0);
     match dialog {
+        Dialog::Shortcuts(mut draft) => {
+            if draft.show(ctx, modal, &mut editor.keymap, editor.session.directory()) {
+                editor.dialog = Some(Dialog::Shortcuts(draft));
+            }
+        }
         Dialog::ChooseFolder(purpose) => {
             let task = start_picker(parent.cloned(), editor, purpose);
             editor.dialog = Some(Dialog::Picking { purpose, task });

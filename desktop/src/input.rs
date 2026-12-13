@@ -1,38 +1,71 @@
 use bevy::ecs::message::{MessageCursor, Messages};
-use bevy::input::{keyboard::KeyCode, mouse::MouseButton, ButtonState};
+use bevy::input::{
+    keyboard::{Key, KeyCode, KeyboardInput},
+    mouse::MouseButton,
+    ButtonState,
+};
 use bevy::prelude::{
     App, Entity, IntoScheduleConfigs, Local, MessageReader, PreUpdate, Res, ResMut, Resource,
     Single, With,
 };
 use bevy::window::{PrimaryWindow, WindowEvent};
-use bevy_egui::egui::{Event, PointerButton};
+use bevy_egui::egui::{self, Event, Modifiers, PointerButton};
+use bevy_egui::helpers::{bevy_to_egui_key, bevy_to_egui_physical_key};
 use bevy_egui::input::{
     write_pointer_moved_and_button_messages_system, write_window_touch_messages_system,
     EguiInputEvent,
 };
-use bevy_egui::{EguiInputSet, PrimaryEguiContext};
+use bevy_egui::{EguiClipboard, EguiGlobalSettings, EguiInput, EguiInputSet, PrimaryEguiContext};
+use std::collections::HashMap;
+use std::time::Instant;
 
-/// bevy_egui stamps mouse buttons with the final keyboard state; this restores each press's own.
+/// bevy_egui stamps every press with the frame's final modifier state.
 pub fn plugin(app: &mut App) {
-    app.init_resource::<FrameStart>().add_systems(
-        PreUpdate,
-        (
-            mark_frame_start.before(write_pointer_moved_and_button_messages_system),
-            preserve_press_modifiers
-                .after(write_pointer_moved_and_button_messages_system)
-                .before(write_window_touch_messages_system),
+    app.world_mut()
+        .resource_mut::<EguiGlobalSettings>()
+        .input_system_settings
+        .run_write_keyboard_input_messages_system = false;
+    app.init_resource::<FrameStart>()
+        .add_systems(
+            PreUpdate,
+            (
+                mark_frame_start.before(write_pointer_moved_and_button_messages_system),
+                preserve_press_modifiers
+                    .after(write_pointer_moved_and_button_messages_system)
+                    .before(write_window_touch_messages_system),
+            )
+                .in_set(EguiInputSet::FocusContext),
         )
-            .in_set(EguiInputSet::FocusContext),
+        .add_systems(
+            PreUpdate,
+            stamp_input_time
+                .after(bevy_egui::input::write_egui_input_system)
+                .in_set(EguiInputSet::WriteEguiEvents),
+        );
+}
+
+// After idle, Bevy's previous render timestamp can make a short click look like a long press.
+fn stamp_input_time(
+    mut input: Single<&mut EguiInput, With<PrimaryEguiContext>>,
+    mut start: Local<Option<Instant>>,
+) {
+    input.time = Some(
+        start
+            .get_or_insert_with(Instant::now)
+            .elapsed()
+            .as_secs_f64(),
     );
 }
 
 // Message buffers swap only after a fixed tick, so they can't tell which presses this frame wrote.
 // Touch taps arrive later as primary presses, so read from the frame's start and before touch runs.
 #[derive(Resource, Default)]
-struct FrameStart(MessageCursor<EguiInputEvent>);
+struct FrameStart {
+    cursor: MessageCursor<EguiInputEvent>,
+}
 
 fn mark_frame_start(output: Res<Messages<EguiInputEvent>>, mut start: ResMut<FrameStart>) {
-    start.0 = output.get_cursor_current();
+    start.cursor = output.get_cursor_current();
 }
 
 fn preserve_press_modifiers(
@@ -41,36 +74,39 @@ fn preserve_press_modifiers(
     mut start: ResMut<FrameStart>,
     window: Single<Entity, With<PrimaryWindow>>,
     context: Single<Entity, With<PrimaryEguiContext>>,
-    mut keys: Local<[bool; 4]>,
+    mut keys: Local<HeldKeys>,
+    mut clipboard: Option<ResMut<EguiClipboard>>,
 ) {
-    let FrameStart(start) = &mut *start;
-    let mut presses = start
-        .read_mut(&mut output)
-        .filter_map(|message| match &mut message.event {
-            Event::PointerButton {
-                button: PointerButton::Primary,
-                pressed: true,
-                modifiers,
-                ..
-            } if message.context == *context => Some(modifiers),
-            _ => None,
-        });
+    let mut keyboard = Vec::new();
+    let mut presses =
+        start
+            .cursor
+            .read_mut(&mut output)
+            .filter_map(|message| match &mut message.event {
+                Event::PointerButton {
+                    button: PointerButton::Primary,
+                    pressed: true,
+                    modifiers,
+                    ..
+                } if message.context == *context => Some(modifiers),
+                _ => None,
+            });
 
     for event in events.read() {
         match event {
             WindowEvent::KeyboardInput(key) if key.window == *window => {
-                let index = match key.key_code {
-                    KeyCode::ControlLeft => 0,
-                    KeyCode::ControlRight => 1,
-                    KeyCode::ShiftLeft => 2,
-                    KeyCode::ShiftRight => 3,
-                    _ => continue,
-                };
-                keys[index] = key.state == ButtonState::Pressed;
+                if !keys.update(key) {
+                    keyboard_events(
+                        key,
+                        &mut keys,
+                        || clipboard.as_mut()?.get_text(),
+                        &mut keyboard,
+                    );
+                }
             }
-            WindowEvent::KeyboardFocusLost(_) => *keys = [false; 4],
+            WindowEvent::KeyboardFocusLost(_) => keys.blur(&mut keyboard),
             WindowEvent::WindowFocused(focus) if focus.window == *window && !focus.focused => {
-                *keys = [false; 4];
+                keys.blur(&mut keyboard);
             }
             WindowEvent::MouseButtonInput(button)
                 if button.window == *window
@@ -78,15 +114,361 @@ fn preserve_press_modifiers(
                     && button.state == ButtonState::Pressed =>
             {
                 if let Some(modifiers) = presses.next() {
-                    let [left_ctrl, right_ctrl, left_shift, right_shift] = *keys;
-                    modifiers.ctrl = left_ctrl || right_ctrl;
-                    modifiers.shift = left_shift || right_shift;
-                    if !cfg!(target_os = "macos") {
-                        modifiers.command = modifiers.ctrl;
-                    }
+                    *modifiers = keys.modifiers();
                 }
             }
             _ => {}
         }
     }
+    output.write_batch(keyboard.into_iter().map(|event| EguiInputEvent {
+        context: *context,
+        event,
+    }));
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Modifier {
+    Ctrl,
+    Shift,
+    Alt,
+    Super,
+    SystemKey,
+}
+
+// The logical key names the modifier, so Caps Lock remapped to Ctrl counts as Ctrl.
+// Each physical key keeps its own entry, so releasing one side leaves the other held.
+#[derive(Default)]
+struct HeldKeys {
+    modifiers: Vec<(KeyCode, Modifier)>,
+    pressed: HashMap<KeyCode, egui::Key>,
+}
+
+impl HeldKeys {
+    fn blur(&mut self, events: &mut Vec<Event>) {
+        self.modifiers.clear();
+        self.pressed.clear();
+        events.push(Event::WindowFocused(false));
+    }
+
+    // Shift or Num Lock can change the character mid-press. egui infers repeats by
+    // logical key, so its key-down set must see the original key through release.
+    fn shortcut_key(
+        &mut self,
+        key: &KeyboardInput,
+        physical: Option<egui::Key>,
+    ) -> Option<egui::Key> {
+        if !key.state.is_pressed() {
+            let logical = self.pressed.remove(&key.key_code)?;
+            // Up and keypad Up share one egui key. Neither may repeat after it goes up.
+            self.pressed.retain(|_, other| *other != logical);
+            return Some(logical);
+        }
+        if key.repeat {
+            return self.pressed.get(&key.key_code).copied();
+        }
+        let logical = bevy_to_egui_key(&key.logical_key).or(physical)?;
+        self.pressed.insert(key.key_code, logical);
+        Some(logical)
+    }
+
+    /// Returns whether a modifier or a system shortcut owns the event.
+    fn update(&mut self, key: &KeyboardInput) -> bool {
+        let system = !cfg!(target_os = "macos") && self.holds(Modifier::Super);
+        if system && key.repeat && key.state.is_pressed() {
+            return true;
+        }
+        if (key.repeat || !key.state.is_pressed()) && self.pressed.contains_key(&key.key_code) {
+            return false;
+        }
+        let modifier = match key.logical_key {
+            Key::Control => Some(Modifier::Ctrl),
+            Key::Shift => Some(Modifier::Shift),
+            Key::Alt | Key::AltGraph => Some(Modifier::Alt),
+            Key::Super | Key::Meta => Some(Modifier::Super),
+            Key::Unidentified(_) => match key.key_code {
+                KeyCode::ControlLeft | KeyCode::ControlRight => Some(Modifier::Ctrl),
+                KeyCode::ShiftLeft | KeyCode::ShiftRight => Some(Modifier::Shift),
+                KeyCode::AltLeft | KeyCode::AltRight => Some(Modifier::Alt),
+                KeyCode::SuperLeft | KeyCode::SuperRight | KeyCode::Meta => Some(Modifier::Super),
+                _ => None,
+            },
+            _ => None,
+        };
+        let held = self
+            .modifiers
+            .iter()
+            .position(|(code, _)| *code == key.key_code);
+        match (key.state, held, modifier) {
+            (ButtonState::Released, Some(index), _) => {
+                self.modifiers.swap_remove(index);
+            }
+            (ButtonState::Pressed, None, Some(modifier)) => {
+                self.modifiers.push((key.key_code, modifier))
+            }
+            (ButtonState::Pressed, None, None) if system => {
+                // egui infers repeats from prior presses. Keep ignoring this key after Super goes up.
+                self.modifiers.push((key.key_code, Modifier::SystemKey));
+            }
+            (_, None, None) => return false,
+            _ => {}
+        }
+        true
+    }
+
+    fn holds(&self, modifier: Modifier) -> bool {
+        self.modifiers.iter().any(|(_, held)| *held == modifier)
+    }
+
+    fn modifiers(&self) -> Modifiers {
+        let ctrl = self.holds(Modifier::Ctrl);
+        let mac_cmd = cfg!(target_os = "macos") && self.holds(Modifier::Super);
+        Modifiers {
+            ctrl,
+            shift: self.holds(Modifier::Shift),
+            alt: self.holds(Modifier::Alt),
+            mac_cmd,
+            command: if cfg!(target_os = "macos") {
+                mac_cmd
+            } else {
+                ctrl
+            },
+        }
+    }
+}
+
+// Key, text and clipboard events must all see the same modifiers, including AltGr.
+fn keyboard_events(
+    key: &KeyboardInput,
+    keys: &mut HeldKeys,
+    paste: impl FnOnce() -> Option<String>,
+    events: &mut Vec<Event>,
+) {
+    use bevy_egui::egui::Key as EguiKey;
+    let modifiers = keys.modifiers();
+    let pressed = key.state.is_pressed();
+    let altgr = !cfg!(target_os = "macos") && modifiers.ctrl && modifiers.alt;
+    if pressed && !keys.holds(Modifier::Super) && (!modifiers.ctrl || altgr) {
+        match &key.logical_key {
+            Key::Character(text) if !text.contains(char::is_control) => {
+                events.push(Event::Text(text.to_string()))
+            }
+            Key::Space => events.push(Event::Text(" ".into())),
+            _ => {}
+        }
+    }
+    let physical_key = bevy_to_egui_physical_key(&key.key_code);
+    let Some(logical) = keys.shortcut_key(key, physical_key) else {
+        return;
+    };
+    events.push(Event::Key {
+        key: logical,
+        physical_key,
+        pressed,
+        repeat: key.repeat,
+        modifiers,
+    });
+    if pressed && modifiers.command && !modifiers.alt && !modifiers.shift {
+        match logical {
+            EguiKey::C => events.push(Event::Copy),
+            EguiKey::X => events.push(Event::Cut),
+            EguiKey::V => events.extend(paste().map(Event::Paste)),
+            _ => {}
+        }
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+#[test]
+fn batched_shortcuts_keep_their_modifiers_and_do_not_type_over_a_selection() {
+    use bevy::ecs::system::RunSystemOnce;
+    use bevy::prelude::World;
+    use ButtonState::{Pressed, Released};
+
+    let mut world = World::new();
+    world.init_resource::<Messages<WindowEvent>>();
+    world.init_resource::<Messages<EguiInputEvent>>();
+    world.init_resource::<FrameStart>();
+    let window = world.spawn(PrimaryWindow).id();
+    world.spawn(PrimaryEguiContext);
+    for (key_code, logical_key, state) in [
+        (KeyCode::ControlLeft, Key::Control, Pressed),
+        (KeyCode::KeyO, Key::Character("o".into()), Pressed),
+        (KeyCode::KeyC, Key::Character("c".into()), Pressed),
+        (KeyCode::KeyX, Key::Character("x".into()), Pressed),
+        (KeyCode::KeyV, Key::Character("v".into()), Pressed),
+        (KeyCode::ControlLeft, Key::Control, Released),
+        (KeyCode::KeyD, Key::Character("d".into()), Pressed),
+        (KeyCode::AltRight, Key::AltGraph, Pressed),
+        (KeyCode::ControlLeft, Key::Control, Pressed),
+        (KeyCode::KeyC, Key::Character("©".into()), Pressed),
+        (KeyCode::ControlLeft, Key::Control, Released),
+        (KeyCode::AltRight, Key::AltGraph, Released),
+        (KeyCode::CapsLock, Key::Control, Pressed),
+        (KeyCode::KeyC, Key::Character("c".into()), Pressed),
+        (KeyCode::CapsLock, Key::Control, Released),
+        (KeyCode::KeyE, Key::Character("e".into()), Pressed),
+    ] {
+        world.write_message(WindowEvent::KeyboardInput(KeyboardInput {
+            key_code,
+            logical_key,
+            state,
+            window,
+            repeat: false,
+            text: None,
+        }));
+    }
+    world.run_system_once(mark_frame_start).unwrap();
+    world.run_system_once(preserve_press_modifiers).unwrap();
+    let events: Vec<_> = world
+        .resource_mut::<Messages<EguiInputEvent>>()
+        .drain()
+        .map(|msg| msg.event)
+        .collect();
+    assert!(
+        matches!(events.first(), Some(Event::Key { key:egui::Key::O, modifiers, .. }) if modifiers.ctrl)
+    );
+    let edits: Vec<_> = events
+        .into_iter()
+        .filter(|e| !matches!(e, Event::Key { .. }))
+        .collect();
+    assert_eq!(
+        edits,
+        [
+            Event::Copy,
+            Event::Cut,
+            Event::Text("d".into()),
+            Event::Text("©".into()),
+            Event::Copy,
+            Event::Text("e".into())
+        ]
+    );
+    let mut pasted = Vec::new();
+    let mut keys = HeldKeys::default();
+    keys.modifiers.push((KeyCode::ControlLeft, Modifier::Ctrl));
+    keyboard_events(
+        &KeyboardInput {
+            key_code: KeyCode::KeyV,
+            logical_key: Key::Character("v".into()),
+            state: Pressed,
+            window,
+            repeat: false,
+            text: None,
+        },
+        &mut keys,
+        || Some("Abbey".into()),
+        &mut pasted,
+    );
+    assert_eq!(pasted.last(), Some(&Event::Paste("Abbey".into())));
+}
+
+#[cfg(not(target_os = "macos"))]
+#[test]
+fn system_shortcuts_do_not_steal_releases_or_turn_repeats_into_presses() {
+    use bevy::input::keyboard::NativeKey;
+    use bevy_egui::egui::Key as EguiKey;
+    use ButtonState::{Pressed, Released};
+
+    let mut keys = HeldKeys::default();
+    let mut events = Vec::new();
+    let unknown = Key::Unidentified(NativeKey::Unidentified);
+    let e = || Key::Character("e".into());
+    for (key_code, logical_key, state, repeat) in [
+        (KeyCode::ShiftLeft, unknown, Pressed, false),
+        (KeyCode::ArrowUp, Key::ArrowUp, Pressed, false),
+        (KeyCode::SuperLeft, Key::Super, Pressed, false),
+        (KeyCode::ArrowUp, Key::ArrowUp, Pressed, true),
+        (KeyCode::ArrowUp, Key::ArrowUp, Released, false),
+        (KeyCode::ShiftLeft, Key::Shift, Released, false),
+        (KeyCode::KeyE, e(), Pressed, false),
+        (KeyCode::SuperLeft, Key::Super, Released, false),
+        (KeyCode::KeyE, e(), Pressed, true),
+        (KeyCode::KeyE, e(), Released, false),
+        (KeyCode::ControlLeft, Key::CapsLock, Pressed, false),
+        (KeyCode::AltRight, Key::Shift, Pressed, false),
+        (KeyCode::KeyE, e(), Pressed, false),
+    ] {
+        let key = KeyboardInput {
+            key_code,
+            logical_key,
+            state,
+            window: Entity::PLACEHOLDER,
+            repeat,
+            text: None,
+        };
+        if !keys.update(&key) {
+            keyboard_events(&key, &mut keys, || None, &mut events);
+        }
+    }
+    assert!(matches!(
+        events.as_slice(),
+        [
+            Event::Key { key: EguiKey::ArrowUp, pressed: true, modifiers: start, .. },
+            Event::Key { key: EguiKey::ArrowUp, pressed: false, .. },
+            Event::Text(text),
+            Event::Key { key: EguiKey::E, pressed: true, modifiers: end, .. },
+        ] if *start == Modifiers::SHIFT && text == "e" && *end == Modifiers::SHIFT
+    ));
+}
+
+#[test]
+fn digit_repeats_and_releases_follow_the_original_press() {
+    use bevy_egui::egui::{self, Key::Exclamationmark, Key::Num1};
+    use ButtonState::{Pressed, Released};
+
+    let mut keys = Default::default();
+    let mut raw = egui::RawInput::default();
+    for (text, state, repeat) in [
+        ("1", Pressed, false),
+        ("!", Released, false),
+        ("1", Pressed, false),
+        ("1", Released, false),
+        ("!", Pressed, false),
+        ("1", Pressed, true),
+        ("1", Released, false),
+    ] {
+        keyboard_events(
+            &KeyboardInput {
+                key_code: KeyCode::Digit1,
+                logical_key: Key::Character(text.into()),
+                state,
+                window: Entity::PLACEHOLDER,
+                repeat,
+                text: None,
+            },
+            &mut keys,
+            || None,
+            &mut raw.events,
+        );
+    }
+    egui::Context::default()
+        .run_ui(raw, |ui| {
+            let mut presses = Vec::new();
+            let mut typed = String::new();
+            ui.input(|i| {
+                for event in &i.events {
+                    match event {
+                        Event::Key {
+                            key,
+                            pressed: true,
+                            repeat,
+                            ..
+                        } => presses.push((*key, *repeat)),
+                        Event::Text(text) => typed.push_str(text),
+                        _ => {}
+                    }
+                }
+                assert_eq!(typed, "11!1");
+                assert_eq!(
+                    presses,
+                    [
+                        (Num1, false),
+                        (Num1, false),
+                        (Exclamationmark, false),
+                        (Exclamationmark, true)
+                    ]
+                );
+                assert!(i.keys_down.is_empty());
+            });
+        })
+        .drop_without_applying_deltas();
 }

@@ -1,0 +1,1057 @@
+use crate::dialogs::{self, After, Purpose};
+use crate::{workspace::BRUSHES, Editor};
+use bevy_egui::egui::{self, Event, Key, KeyboardShortcut, ModifierNames, Modifiers};
+use editor_model::Tool;
+use std::env;
+use std::fs;
+use std::io::{self, Write};
+use std::path::{Path, PathBuf};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Action {
+    New,
+    Open,
+    Save,
+    SaveAs,
+    Quit,
+    Undo,
+    Redo,
+    AlternateRedo,
+    Brush(Tool),
+    Palette,
+}
+
+impl Action {
+    pub fn run(self, editor: &mut Editor) {
+        match self {
+            Self::New => dialogs::ask_folder(editor, Purpose::New),
+            Self::Open => dialogs::ask_folder(editor, Purpose::Open),
+            Self::Save => {
+                let directory = editor.session.directory().to_owned();
+                dialogs::save(editor, directory, false, None, false);
+            }
+            Self::SaveAs => dialogs::ask_folder(editor, Purpose::SaveAs),
+            Self::Quit => dialogs::request(editor, After::Quit),
+            Self::Undo => {
+                editor.session.undo();
+            }
+            Self::Redo | Self::AlternateRedo => {
+                editor.session.redo();
+            }
+            Self::Brush(tool) => {
+                editor.session.cancel_stroke();
+                editor.session.tool = tool;
+            }
+            Self::Palette => {
+                editor.message = Some("The Quick Tool Palette arrives in a later build".into());
+            }
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct Binding {
+    action: Action,
+    name: &'static str,
+    shortcut: KeyboardShortcut,
+}
+
+fn defaults() -> Vec<Binding> {
+    use Action::*;
+    let command = Modifiers::COMMAND;
+    let shifted = command | Modifiers::SHIFT;
+    let bind = |action, name, modifiers, key| Binding {
+        action,
+        name,
+        shortcut: KeyboardShortcut::new(modifiers, key),
+    };
+    let mut bindings = vec![
+        bind(New, "New project", command, Key::N),
+        bind(Open, "Open", command, Key::O),
+        bind(Save, "Save", command, Key::S),
+        bind(SaveAs, "Save As", shifted, Key::S),
+        bind(Quit, "Quit", command, Key::Q),
+        bind(Undo, "Undo", command, Key::Z),
+        bind(Redo, "Redo", shifted, Key::Z),
+        bind(AlternateRedo, "Alternate redo", command, Key::Y),
+    ];
+    for (tool, key, name, _) in BRUSHES {
+        bindings.push(bind(Brush(tool), name, Modifiers::NONE, key));
+    }
+    bindings.push(bind(Palette, "Quick Tool Palette", Modifiers::NONE, Key::P));
+    bindings
+}
+
+fn display(shortcut: KeyboardShortcut) -> String {
+    shortcut.format(&ModifierNames::NAMES, cfg!(target_os = "macos"))
+}
+
+fn press(event: &Event) -> Option<KeyboardShortcut> {
+    let Event::Key {
+        key,
+        pressed: true,
+        repeat: false,
+        modifiers,
+        ..
+    } = *event
+    else {
+        return None;
+    };
+    if cfg!(target_os = "macos") && modifiers.ctrl && !modifiers.command {
+        return None;
+    }
+    let modifiers = Modifiers {
+        command: modifiers.command || modifiers.ctrl,
+        shift: modifiers.shift,
+        alt: modifiers.alt,
+        ..Modifiers::NONE
+    };
+    Some(KeyboardShortcut::new(modifiers, key))
+}
+
+pub fn route(ctx: &egui::Context, editor: &mut Editor) {
+    if !editor.was_focused
+        || editor.dialog.is_some()
+        || editor.renaming.is_some()
+        || ctx.egui_wants_keyboard_input()
+    {
+        if ctx.text_edit_focused() && !matches!(editor.dialog, Some(dialogs::Dialog::Shortcuts(_)))
+        {
+            // keyboard_events sends AltGr text immediately before its key. TextEdit
+            // would also treat Ctrl+Alt+A as Select All, Ctrl+Alt+U as Delete, etc.
+            ctx.input_mut(|input| {
+                let mut typed = false;
+                input.events.retain(|event| {
+                    let paired = typed && matches!(
+                        event,
+                        Event::Key { key, pressed: true, modifiers, .. }
+                            if modifiers.ctrl && modifiers.alt && (Key::A..=Key::Z).contains(key)
+                    );
+                    typed = matches!(event, Event::Text(text) if !text.is_empty());
+                    !paired
+                });
+            });
+        }
+        return;
+    }
+    let mut actions = Vec::new();
+    let pass = ctx.cumulative_pass_nr();
+    let was_drawing = editor.session.stroke().is_some();
+    ctx.input_mut(|input| {
+        input.events.retain(|event| {
+            let Some(key) = press(event) else { return true };
+            if key.logical_key == Key::Escape {
+                editor.canvas.blocked_map_press_pass = Some(pass);
+                editor.session.cancel_stroke();
+                return true;
+            }
+            if let Some(binding) = editor.keymap.bindings.iter().find(|b| b.shortcut == key) {
+                actions.push(binding.action);
+                return false;
+            }
+            true
+        });
+    });
+    for action in actions {
+        let history = matches!(action, Action::Undo | Action::Redo | Action::AlternateRedo);
+        if history || matches!(action, Action::Brush(_)) {
+            editor.canvas.blocked_map_press_pass = Some(pass);
+        }
+        // A stroke can start and end before the canvas sees this batch.
+        if history
+            && (was_drawing || (editor.session.editable() && editor.canvas.has_map_press(ctx)))
+        {
+            editor.session.cancel_stroke();
+            continue;
+        }
+        action.run(editor);
+        if editor.dialog.is_some() || editor.quit {
+            break;
+        }
+    }
+}
+
+fn validate(
+    bindings: &[Binding],
+    action: Action,
+    shortcut: KeyboardShortcut,
+) -> Result<(), String> {
+    let key = shortcut.logical_key;
+    if !(Key::Num0..=Key::Num9).contains(&key)
+        && !(Key::A..=Key::Z).contains(&key)
+        && !(Key::F1..=Key::F20).contains(&key)
+        && key != Key::Space
+    {
+        return Err("Use a letter, number, function key or Space.".into());
+    }
+    if shortcut.modifiers.command && key == Key::Num0 {
+        return Err("The editor uses that shortcut to reset the zoom.".into());
+    }
+    if let Some(other) = bindings
+        .iter()
+        .find(|b| b.action != action && b.shortcut == shortcut)
+    {
+        return Err(format!(
+            "{} already uses {}. Choose another shortcut.",
+            other.name,
+            display(shortcut)
+        ));
+    }
+    Ok(())
+}
+
+fn config_path() -> Result<PathBuf, String> {
+    let absolute = |name| {
+        env::var_os(name)
+            .map(PathBuf::from)
+            .filter(|p| p.is_absolute())
+    };
+    absolute("XDG_CONFIG_HOME")
+        .or_else(|| absolute("HOME").map(|home| home.join(".config")))
+        .map(|root| root.join("bdrpg/shortcuts.conf"))
+        .ok_or_else(|| "Set XDG_CONFIG_HOME or HOME to an absolute path.".to_owned())
+}
+
+fn check_directory(directory: &Path, project: &Path) -> io::Result<()> {
+    if directory
+        .components()
+        .any(|part| part == std::path::Component::ParentDir)
+    {
+        return Err(io::Error::other("Use a config path without .. components"));
+    }
+    let existing = directory
+        .ancestors()
+        .find(|path| path.exists())
+        .ok_or_else(|| io::Error::other("Cannot locate the config folder"))?;
+    if existing
+        .canonicalize()?
+        .starts_with(project.canonicalize()?)
+    {
+        return Err(io::Error::other(
+            "Choose a config folder outside the project",
+        ));
+    }
+    Ok(())
+}
+
+fn parse_shortcut(value: &str) -> Option<KeyboardShortcut> {
+    let mut modifiers = Modifiers::NONE;
+    let mut parts = value.split('+');
+    let key = Key::from_name(parts.next_back()?)?;
+    for part in parts {
+        let modifier = match part {
+            "Ctrl" => Modifiers::COMMAND,
+            "Alt" => Modifiers::ALT,
+            "Shift" => Modifiers::SHIFT,
+            _ => return None,
+        };
+        if modifiers.contains(modifier) {
+            return None;
+        }
+        modifiers |= modifier;
+    }
+    Some(KeyboardShortcut::new(modifiers, key))
+}
+
+fn read(path: &Path, project: &Path) -> Result<Vec<Binding>, String> {
+    check_directory(path.parent().unwrap(), project).map_err(|e| e.to_string())?;
+    let mut bindings = defaults();
+    match fs::symlink_metadata(path) {
+        Ok(metadata) if !metadata.is_file() => return Err("Expected a regular file".into()),
+        Ok(_) => {}
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(bindings),
+        Err(e) => return Err(e.to_string()),
+    }
+    let text = fs::read_to_string(path).map_err(|e| e.to_string())?;
+    let mut seen = Vec::new();
+    for line in text.lines() {
+        let (name, value) = line.split_once('=').ok_or("Invalid shortcut entry")?;
+        let binding = bindings
+            .iter_mut()
+            .find(|b| b.name == name)
+            .ok_or_else(|| format!("Unknown action {name}"))?;
+        if seen.contains(&name) {
+            return Err(format!("Duplicate entry for {name}"));
+        }
+        seen.push(name);
+        binding.shortcut =
+            parse_shortcut(value).ok_or_else(|| format!("Invalid shortcut for {name}"))?;
+    }
+    for binding in &bindings {
+        validate(&bindings, binding.action, binding.shortcut)?;
+    }
+    Ok(bindings)
+}
+
+pub struct Keymap {
+    bindings: Vec<Binding>,
+    path: Result<PathBuf, String>,
+}
+
+impl Keymap {
+    pub fn load(project: &Path) -> Self {
+        Self::from_path(config_path(), project)
+    }
+
+    fn from_path(path: Result<PathBuf, String>, project: &Path) -> Self {
+        let mut bindings = defaults();
+        let path = path.and_then(|path| {
+            bindings = read(&path, project).map_err(|e| format!("{} — {e}", path.display()))?;
+            Ok(path)
+        });
+        if let Err(e) = &path {
+            eprintln!("Using default shortcuts. {e}");
+        }
+        Self { bindings, path }
+    }
+
+    pub fn hint(&self, action: Action) -> String {
+        display(
+            self.bindings
+                .iter()
+                .find(|b| b.action == action)
+                .expect("action has a binding")
+                .shortcut,
+        )
+    }
+
+    pub fn edit(&self) -> ShortcutDialog {
+        ShortcutDialog {
+            bindings: self.bindings.clone(),
+            recording: None,
+            error: None,
+        }
+    }
+
+    fn save(&mut self, bindings: &[Binding], project: &Path) -> Result<(), String> {
+        let path = self.path.as_ref().map_err(Clone::clone)?;
+        if read(path, project)? != self.bindings {
+            return Err("Shortcuts changed on disk. Restart the editor before saving.".into());
+        }
+        let write = || -> io::Result<()> {
+            let directory = path.parent().unwrap();
+            fs::create_dir_all(directory)?;
+            check_directory(directory, project)?;
+            let mut file = tempfile::NamedTempFile::new_in(directory)?;
+            for binding in bindings {
+                writeln!(
+                    file,
+                    "{}={}",
+                    binding.name,
+                    binding.shortcut.format(&ModifierNames::NAMES, false)
+                )?;
+            }
+            file.as_file().sync_all()?;
+            file.persist(path)?;
+            Ok(())
+        };
+        write().map_err(|e| format!("Could not save {} — {e}", path.display()))?;
+        self.bindings.copy_from_slice(bindings);
+        Ok(())
+    }
+}
+
+pub struct ShortcutDialog {
+    bindings: Vec<Binding>,
+    recording: Option<usize>,
+    error: Option<String>,
+}
+
+impl ShortcutDialog {
+    fn capture(&mut self, ctx: &egui::Context) {
+        let Some(index) = self.recording else { return };
+        let Some(key) = ctx.input_mut(|input| {
+            if !input.focused {
+                return None;
+            }
+            let index = input
+                .events
+                .iter()
+                .position(|event| press(event).is_some())?;
+            press(&input.events.remove(index))
+        }) else {
+            return;
+        };
+        self.error = None;
+        if key.logical_key != Key::Escape {
+            if let Err(reason) = validate(&self.bindings, self.bindings[index].action, key) {
+                self.error = Some(reason);
+                return;
+            }
+            self.bindings[index].shortcut = key;
+        }
+        self.recording = None;
+    }
+
+    pub fn show(
+        &mut self,
+        ctx: &egui::Context,
+        modal: egui::Modal,
+        keymap: &mut Keymap,
+        project: &Path,
+    ) -> bool {
+        self.capture(ctx);
+        let response = modal.show(ctx, |ui| {
+            ui.set_width((ctx.content_rect().width() - 64.0).clamp(300.0, 540.0));
+            ui.heading("Shortcuts");
+            if let Err(reason) = &keymap.path {
+                ui.colored_label(
+                    ui.visuals().error_fg_color,
+                    format!("Using defaults. {reason}"),
+                );
+                ui.label("Fix the config and restart to edit shortcuts.");
+                return ui.button("Close").clicked();
+            }
+            ui.label("Choose an action, then press its new shortcut. Esc cancels recording.");
+            egui::ScrollArea::vertical()
+                .max_height((ctx.content_rect().height() - 200.0).max(100.0))
+                .show(ui, |ui| {
+                    ui.columns(2, |columns| {
+                        columns[0].strong("Project and history");
+                        columns[1].strong("Tools");
+                        for (index, binding) in self.bindings.iter().enumerate() {
+                            let tool = matches!(binding.action, Action::Brush(_) | Action::Palette);
+                            let ui = &mut columns[usize::from(tool)];
+                            let recording = self.recording == Some(index);
+                            let hint = if recording {
+                                "Press a key…".to_owned()
+                            } else {
+                                display(binding.shortcut)
+                            };
+                            let button = egui::Button::new(binding.name)
+                                .selected(recording)
+                                .right_text(hint)
+                                .min_size(egui::vec2(ui.available_width(), 24.0));
+                            if ui.add(button).clicked() {
+                                self.recording = Some(index);
+                                self.error = None;
+                            }
+                        }
+                    });
+                });
+            ui.weak("The Quick Tool Palette arrives in a later build. You can set its key now.");
+            if let Some(error) = &self.error {
+                ui.colored_label(ui.visuals().error_fg_color, error);
+            }
+            ui.separator();
+            ui.horizontal(|ui| {
+                let ready = self.recording.is_none() && self.bindings != keymap.bindings;
+                if ui
+                    .add_enabled(ready, egui::Button::new("Save shortcuts"))
+                    .clicked()
+                {
+                    match keymap.save(&self.bindings, project) {
+                        Ok(()) => return true,
+                        Err(e) => self.error = Some(e),
+                    }
+                }
+                if ui.button("Restore defaults").clicked() {
+                    self.bindings = defaults();
+                    self.recording = None;
+                    self.error = None;
+                }
+                ui.button("Cancel").clicked()
+            })
+            .inner
+        });
+        !response.inner && !response.should_close()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{dialogs::Dialog, Rename};
+    use editor_model::Session;
+
+    fn editor(root: &Path) -> Editor {
+        let session = Session::create(&root.join("project")).unwrap();
+        let map = Keymap::from_path(
+            Ok(root.join("config/bdrpg/shortcuts.conf")),
+            session.directory(),
+        );
+        Editor::new(session, map, None, None)
+    }
+
+    fn input(modifiers: Modifiers, key: Key) -> egui::RawInput {
+        let mut input = egui::RawInput::default();
+        for pressed in [true, false] {
+            input.events.push(Event::Key {
+                key,
+                physical_key: None,
+                pressed,
+                repeat: false,
+                modifiers,
+            });
+        }
+        input
+    }
+
+    fn send(editor: &mut Editor, modifiers: Modifiers, key: Key) {
+        egui::Context::default()
+            .run_ui(input(modifiers, key), |ui| route(ui.ctx(), editor))
+            .drop_without_applying_deltas();
+    }
+
+    #[test]
+    fn capture_rejects_conflicts_and_the_rebound_brush_survives_restart() {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = editor(root.path());
+        let mut draft = editor.keymap.edit();
+        let wall = draft
+            .bindings
+            .iter()
+            .position(|b| b.action == Action::Brush(Tool::Wall))
+            .unwrap();
+        draft.recording = Some(wall);
+        let ctx = egui::Context::default();
+        let command = Modifiers::COMMAND | Modifiers::CTRL;
+        ctx.run_ui(input(command, Key::Y), |ui| draft.capture(ui.ctx()))
+            .drop_without_applying_deltas();
+        assert!(draft.error.as_deref().unwrap().contains("Alternate redo"));
+        assert_eq!(draft.bindings[wall].shortcut.logical_key, Key::W);
+        let shifted = command | Modifiers::SHIFT;
+        ctx.run_ui(input(shifted, Key::Y), |ui| draft.capture(ui.ctx()))
+            .drop_without_applying_deltas();
+        assert!(draft.recording.is_none());
+        let project = editor.session.directory();
+        let original = fs::read(project.join("project.json")).unwrap();
+        editor.keymap.save(&draft.bindings, project).unwrap();
+        assert_eq!(fs::read(project.join("project.json")).unwrap(), original);
+        let path = root.path().join("config/bdrpg/shortcuts.conf");
+        let map = Keymap::from_path(Ok(path), project);
+        let mut restarted = Editor::new(Session::open(project, None).unwrap(), map, None, None);
+        send(&mut restarted, Modifiers::NONE, Key::W);
+        assert_eq!(restarted.session.tool, Tool::Floor);
+        send(&mut restarted, shifted, Key::Y);
+        assert_eq!(restarted.session.tool, Tool::Wall);
+    }
+
+    #[test]
+    fn brush_shortcuts_need_a_fresh_map_press() {
+        use crate::canvas::View;
+        use egui::{pos2, vec2, PointerButton, Rect};
+
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = editor(root.path());
+        editor.session.begin_stroke((-0.5, 0.5));
+        editor.session.extend_stroke((1.5, 0.5));
+        assert!(editor.session.finish_stroke().unwrap());
+        editor.session.save().unwrap();
+        editor.canvas.set_view(View::new(vec2(0.5, 0.5), 20.));
+
+        let ctx = egui::Context::default();
+        let frame = |editor: &mut Editor, buttons: &[bool], key: Option<Key>| {
+            let mut raw = egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(pos2(0., 0.), vec2(400., 300.))),
+                ..Default::default()
+            };
+            raw.events
+                .extend(buttons.iter().map(|&pressed| Event::PointerButton {
+                    pos: pos2(200., 150.),
+                    button: PointerButton::Primary,
+                    pressed,
+                    modifiers: Modifiers::NONE,
+                }));
+            if let Some(key) = key {
+                raw.events.extend(input(Modifiers::NONE, key).events);
+            }
+            ctx.run_ui(raw, |ui| {
+                route(ui.ctx(), editor);
+                editor
+                    .canvas
+                    .show(ui, &mut editor.session, &mut editor.message);
+            })
+            .drop_without_applying_deltas();
+        };
+        let unchanged = |editor: &Editor, tool| {
+            assert_eq!(editor.session.tool, tool);
+            assert!(editor.session.stroke().is_none());
+            assert_eq!(editor.session.revision(), 1);
+            assert!(!editor.session.unsaved());
+            assert_eq!(editor.session.map().dungeon().floors().len(), 3);
+        };
+        frame(&mut editor, &[], None);
+        frame(&mut editor, &[true, false], Some(Key::E));
+        unchanged(&editor, Tool::Erase);
+        frame(&mut editor, &[true, false, true, false], Some(Key::B));
+        unchanged(&editor, Tool::Fill);
+
+        let config = root.path().join("rebound.conf");
+        fs::write(&config, "Erase=J\n").unwrap();
+        editor.keymap = Keymap::from_path(Ok(config), editor.session.directory());
+        frame(&mut editor, &[true], Some(Key::J));
+        unchanged(&editor, Tool::Erase);
+        frame(&mut editor, &[], None);
+        frame(&mut editor, &[false], None);
+        unchanged(&editor, Tool::Erase);
+
+        frame(&mut editor, &[true], None);
+        assert!(editor.session.stroke().is_some());
+        frame(&mut editor, &[false], Some(Key::B));
+        unchanged(&editor, Tool::Fill);
+        frame(&mut editor, &[true, false], None);
+        assert_eq!(editor.session.revision(), 2);
+        assert!(editor.session.map().dungeon().floors().is_empty());
+    }
+
+    fn workspace_batch(
+        ctx: &egui::Context,
+        editor: &mut Editor,
+        events: Vec<Event>,
+    ) -> egui::FullOutput {
+        let raw = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(1366., 768.),
+            )),
+            events,
+            ..Default::default()
+        };
+        ctx.run_ui(raw, |ui| {
+            route(ui.ctx(), editor);
+            crate::workspace::show(ui, editor);
+        })
+    }
+
+    fn primary(pos: egui::Pos2, pressed: bool) -> Event {
+        Event::PointerButton {
+            pos,
+            pressed,
+            button: egui::PointerButton::Primary,
+            modifiers: Modifiers::NONE,
+        }
+    }
+
+    #[test]
+    fn cancelling_a_batched_stroke_preserves_both_history_branches() {
+        use egui::pos2;
+        let dir = tempfile::tempdir().unwrap();
+        let mut e = editor(dir.path());
+        for x in [0.5, 1200.5] {
+            e.session.begin_stroke((x, 0.5));
+            assert!(e.session.finish_stroke().unwrap());
+        }
+        assert!(e.session.undo());
+        e.session.save().unwrap();
+        let saved = e.session.map().dungeon().clone();
+        let unchanged = |e: &Editor| {
+            assert_eq!(e.session.revision(), 1);
+            assert_eq!(e.session.map().dungeon(), &saved);
+            assert!(!e.session.unsaved() && e.session.can_undo() && e.session.can_redo());
+            assert!(e.session.stroke().is_none());
+        };
+        let ctx = egui::Context::default();
+        let frame = |e: &mut Editor, events| {
+            workspace_batch(&ctx, e, events).drop_without_applying_deltas()
+        };
+        let start = pos2(765., 360.);
+        let end = pos2(835., 360.);
+        let drag = || {
+            vec![
+                Event::PointerMoved(start),
+                primary(start, true),
+                Event::PointerMoved(end),
+            ]
+        };
+        let command = Modifiers::COMMAND;
+        let undo = || input(command, Key::Z).events;
+        let esc = || input(Modifiers::NONE, Key::Escape).events;
+        frame(&mut e, vec![]);
+        for keys in [
+            undo(),
+            esc(),
+            input(command, Key::Y).events,
+            input(command | Modifiers::SHIFT, Key::Z).events,
+        ] {
+            frame(&mut e, [drag(), keys, vec![primary(end, false)]].concat());
+            unchanged(&e);
+        }
+        frame(&mut e, drag());
+        assert!(e.session.stroke().is_some());
+        frame(&mut e, [esc(), undo(), vec![primary(end, false)]].concat());
+        unchanged(&e);
+
+        let path = dir.path().join("rebound.conf");
+        fs::write(&path, "Undo=J\n").unwrap();
+        e.keymap = Keymap::from_path(Ok(path), e.session.directory());
+        let rebound = || input(Modifiers::NONE, Key::J).events;
+        frame(&mut e, [drag(), rebound()].concat());
+        unchanged(&e);
+        frame(&mut e, vec![]);
+        frame(&mut e, vec![primary(end, false)]);
+        unchanged(&e);
+
+        // The Project panel and a zoomed-out overview cannot start a stroke.
+        let panel = pos2(30., 200.);
+        frame(
+            &mut e,
+            [
+                vec![primary(panel, true), primary(panel, false)],
+                input(command, Key::Y).events,
+            ]
+            .concat(),
+        );
+        assert_eq!(e.session.revision(), 2);
+        e.canvas.frame_map();
+        frame(&mut e, vec![]);
+        frame(
+            &mut e,
+            [drag(), rebound(), vec![primary(end, false)]].concat(),
+        );
+        unchanged(&e);
+        frame(&mut e, rebound());
+        assert_eq!(e.session.revision(), 0);
+    }
+
+    #[test]
+    fn a_brush_button_cannot_retarget_an_earlier_map_click() {
+        use egui::{pos2, vec2};
+        let root = tempfile::tempdir().unwrap();
+        let mut e = editor(root.path());
+        e.session.begin_stroke((0.5, 0.5));
+        assert!(e.session.finish_stroke().unwrap());
+        e.canvas
+            .set_view(crate::canvas::View::new(vec2(0.5, 0.5), 160.));
+        let ctx = egui::Context::default();
+        workspace_batch(&ctx, &mut e, vec![]).drop_without_applying_deltas();
+        let output = workspace_batch(&ctx, &mut e, vec![]);
+        let erase = output
+            .shapes
+            .iter()
+            .find_map(|s| match &s.shape {
+                egui::Shape::Text(t) if t.galley.rows[0].text() == "Erase" => {
+                    Some(t.visual_bounding_rect().center())
+                }
+                _ => None,
+            })
+            .unwrap();
+        output.drop_without_applying_deltas();
+        let click = |pos| {
+            vec![
+                Event::PointerMoved(pos),
+                primary(pos, true),
+                primary(pos, false),
+            ]
+        };
+        let floor = pos2(673., 400.);
+        workspace_batch(&ctx, &mut e, [click(floor), click(erase)].concat())
+            .drop_without_applying_deltas();
+        assert_eq!(e.session.tool, Tool::Erase);
+        assert_eq!(e.session.revision(), 1);
+        workspace_batch(&ctx, &mut e, click(floor)).drop_without_applying_deltas();
+        assert!(e.session.map().dungeon().floors().is_empty());
+    }
+
+    #[test]
+    fn losing_and_regaining_focus_in_one_batch_cancels_map_gestures() {
+        use bevy::input::{
+            mouse::{MouseButton, MouseButtonInput},
+            ButtonState,
+        };
+        use bevy::prelude::{
+            App, Camera, IntoScheduleConfigs, PreUpdate, Real, Time, Vec2, Window,
+        };
+        use bevy::window::{CursorMoved, PrimaryWindow, WindowEvent, WindowFocused};
+        use bevy_egui::input::{
+            write_egui_input_system, write_pointer_moved_and_button_messages_system,
+            EguiFileDragAndDropMessage, EguiInputEvent, ModifierKeysState, WindowToEguiContextMap,
+        };
+        use bevy_egui::{
+            run_egui_context_pass_loop_system, EguiFullOutput, EguiGlobalSettings, EguiInput,
+            EguiInputSet, EguiPrimaryContextPass, EguiUserTextures, PrimaryEguiContext,
+        };
+
+        let root = tempfile::tempdir().unwrap();
+        let mut app = App::new();
+        app.add_message::<WindowEvent>()
+            .add_message::<EguiInputEvent>()
+            .add_message::<EguiFileDragAndDropMessage>()
+            .init_resource::<EguiGlobalSettings>()
+            .init_resource::<EguiUserTextures>()
+            .init_resource::<ModifierKeysState>()
+            .init_resource::<WindowToEguiContextMap>()
+            .init_resource::<Time<Real>>()
+            .insert_resource(editor(root.path()))
+            .add_plugins(crate::input::plugin)
+            .add_systems(
+                PreUpdate,
+                (
+                    write_pointer_moved_and_button_messages_system,
+                    write_egui_input_system.after(EguiInputSet::FocusContext),
+                ),
+            )
+            .add_systems(EguiPrimaryContextPass, crate::ui);
+        let world = app.world_mut();
+        let window = world.spawn((PrimaryWindow, Window::default())).id();
+        let camera = world.spawn((PrimaryEguiContext, Camera::default())).id();
+        let mut map = world.resource_mut::<WindowToEguiContextMap>();
+        map.window_to_contexts
+            .entry(window)
+            .or_default()
+            .insert(camera);
+        map.context_to_window.insert(camera, window);
+
+        let frame = |app: &mut App, events: &[WindowEvent]| {
+            for event in events {
+                if let WindowEvent::WindowFocused(focus) = event {
+                    app.world_mut().get_mut::<Window>(window).unwrap().focused = focus.focused;
+                }
+                app.world_mut().write_message(event.clone());
+            }
+            app.update();
+            let world = app.world_mut();
+            world.get_mut::<EguiInput>(camera).unwrap().screen_rect = Some(
+                egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280., 720.)),
+            );
+            run_egui_context_pass_loop_system(world).unwrap();
+            world
+                .get_mut::<EguiFullOutput>(camera)
+                .unwrap()
+                .0
+                .take()
+                .unwrap()
+                .drop_without_applying_deltas();
+        };
+        let focus = |focused| WindowEvent::WindowFocused(WindowFocused { window, focused });
+        let moved = |x| {
+            WindowEvent::CursorMoved(CursorMoved {
+                window,
+                position: Vec2::new(x, 360.),
+                delta: None,
+            })
+        };
+        let button = |state| {
+            WindowEvent::MouseButtonInput(MouseButtonInput {
+                window,
+                button: MouseButton::Left,
+                state,
+            })
+        };
+        let down = || button(ButtonState::Pressed);
+        let up = || button(ButtonState::Released);
+        frame(&mut app, &[focus(true)]);
+        frame(&mut app, &[moved(640.), down(), up()]);
+        let mut e = app.world_mut().resource_mut::<Editor>();
+        e.session.save().unwrap();
+        e.session.tool = Tool::Erase;
+        let path = e.session.directory().join("project.json");
+        let saved = fs::read(&path).unwrap();
+        let unchanged = |app: &App| {
+            let s = &app.world().resource::<Editor>().session;
+            assert!(s.stroke().is_none());
+            assert_eq!(s.revision(), 1);
+            assert_eq!(s.map().dungeon().floors().len(), 1);
+            assert!(s.can_undo() && !s.can_redo() && !s.unsaved());
+            assert_eq!(fs::read(&path).unwrap(), saved);
+        };
+        unchanged(&app);
+        frame(&mut app, &[down()]);
+        assert!(app.world().resource::<Editor>().session.stroke().is_some());
+        frame(&mut app, &[focus(false), focus(true), up()]);
+        unchanged(&app);
+        frame(&mut app, &[down(), focus(false), focus(true), up()]);
+        unchanged(&app);
+        frame(&mut app, &[down(), focus(false), focus(true)]);
+        unchanged(&app);
+        frame(&mut app, &[up()]);
+        unchanged(&app);
+
+        frame(&mut app, &[down()]);
+        app.world_mut()
+            .get_mut::<EguiInput>(camera)
+            .unwrap()
+            .events
+            .extend(input(Modifiers::COMMAND, Key::Z).events);
+        frame(&mut app, &[focus(false), focus(true), up()]);
+        unchanged(&app);
+        frame(&mut app, &[down()]);
+        frame(&mut app, &[focus(false)]);
+        unchanged(&app);
+        frame(&mut app, &[focus(true), up()]);
+        unchanged(&app);
+
+        frame(&mut app, &[moved(640.), down()]);
+        frame(&mut app, &[up()]);
+        let s = &app.world().resource::<Editor>().session;
+        assert_eq!(s.revision(), 2);
+        assert!(s.map().dungeon().floors().is_empty());
+        assert!(s.can_undo() && s.unsaved());
+    }
+
+    #[test]
+    fn history_save_and_folder_shortcuts_use_exact_modifiers() {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = editor(root.path());
+        let command = Modifiers::COMMAND;
+        let shifted = command | Modifiers::SHIFT;
+        editor.session.begin_stroke((0.5, 0.5));
+        assert!(editor.session.finish_stroke().unwrap());
+        for (modifiers, key) in [(shifted, Key::Z), (command, Key::Y)] {
+            send(&mut editor, command, Key::Z);
+            assert_eq!(editor.session.revision(), 0);
+            send(&mut editor, modifiers, key);
+            assert!(editor.session.can_undo());
+        }
+        send(&mut editor, shifted, Key::S);
+        assert!(matches!(
+            editor.dialog,
+            Some(Dialog::ChooseFolder(Purpose::SaveAs))
+        ));
+        assert!(editor.session.unsaved());
+        editor.dialog = None;
+        send(&mut editor, command, Key::S);
+        assert!(!editor.session.unsaved());
+        send(&mut editor, command, Key::O);
+        assert!(matches!(
+            editor.dialog,
+            Some(Dialog::ChooseFolder(Purpose::Open))
+        ));
+    }
+
+    #[test]
+    fn fields_pending_rename_and_modals_keep_their_keys() {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = editor(root.path());
+        let ctx = egui::Context::default();
+        let mut text = String::new();
+        ctx.run_ui(Default::default(), |ui| {
+            ui.text_edit_singleline(&mut text).request_focus();
+        })
+        .drop_without_applying_deltas();
+        let mut typing = input(Modifiers::NONE, Key::D);
+        typing.events.push(Event::Text("d".into()));
+        ctx.run_ui(typing, |ui| {
+            route(ui.ctx(), &mut editor);
+            ui.text_edit_singleline(&mut text);
+        })
+        .drop_without_applying_deltas();
+        assert_eq!(text, "d");
+        for (key, symbol) in [(Key::A, "ą"), (Key::U, "ü"), (Key::W, "ŵ"), (Key::H, "ħ")] {
+            let mut altgr = input(Modifiers::CTRL | Modifiers::COMMAND | Modifiers::ALT, key);
+            altgr.events.insert(0, Event::Text(symbol.into()));
+            altgr.events.push(Event::Text("e".into()));
+            let expected = format!("{text}{symbol}e");
+            ctx.run_ui(altgr, |ui| {
+                route(ui.ctx(), &mut editor);
+                ui.text_edit_singleline(&mut text);
+            })
+            .drop_without_applying_deltas();
+            assert_eq!(text, expected);
+        }
+        assert_eq!(editor.session.tool, Tool::Floor);
+        editor.renaming = Some(Rename {
+            id: editor.selected,
+            text,
+            started: false,
+        });
+        send(&mut editor, Modifiers::NONE, Key::D);
+        assert_eq!(editor.session.tool, Tool::Floor);
+        editor.renaming = None;
+        editor.dialog = Some(Dialog::Shortcuts(editor.keymap.edit()));
+        send(&mut editor, Modifiers::COMMAND, Key::Q);
+        assert!(!editor.quit);
+        send(&mut editor, Modifiers::NONE, Key::D);
+        assert_eq!(editor.session.tool, Tool::Floor);
+        editor.dialog = None;
+        editor.session.begin_stroke((0.5, 0.5));
+        send(&mut editor, Modifiers::NONE, Key::D);
+        assert_eq!(editor.session.tool, Tool::Door);
+        assert!(editor.session.stroke().is_none());
+    }
+
+    #[test]
+    fn rejects_project_paths_and_preserves_invalid_preferences() {
+        let root = tempfile::tempdir().unwrap();
+        let project = root.path().join("project");
+        fs::create_dir(&project).unwrap();
+        let mut inside = Keymap::from_path(Ok(project.join("bdrpg/shortcuts.conf")), &project);
+        assert!(inside.save(&defaults(), &project).is_err());
+        assert!(!project.join("bdrpg").exists());
+        let sentinel = project.join("bdrpg/shortcuts.conf");
+        fs::create_dir(project.join("bdrpg")).unwrap();
+        fs::write(&sentinel, "untouched").unwrap();
+        let traversal = root.path().join("missing/../project/bdrpg/shortcuts.conf");
+        let mut indirect = Keymap::from_path(Ok(traversal), &project);
+        assert!(indirect.save(&defaults(), &project).is_err());
+        assert_eq!(fs::read(&sentinel).unwrap(), b"untouched");
+        assert!(!root.path().join("missing").exists());
+        let path = root.path().join("shortcuts.conf");
+        let invalid = "Wall=E\n";
+        fs::write(&path, invalid).unwrap();
+        let mut map = Keymap::from_path(Ok(path.clone()), &project);
+        assert_eq!(map.hint(Action::Brush(Tool::Wall)), "W");
+        assert!(map.save(&defaults(), &project).is_err());
+        assert_eq!(fs::read_to_string(path).unwrap(), invalid);
+    }
+
+    #[test]
+    fn a_map_click_cannot_use_a_stale_brush_after_a_panel_press() {
+        use egui::{pos2, vec2};
+        let root = tempfile::tempdir().unwrap();
+        let mut e = editor(root.path());
+        e.session.begin_stroke((0.5, 0.5));
+        assert!(e.session.finish_stroke().unwrap());
+        e.session.save().unwrap();
+        let saved = e.session.map().dungeon().clone();
+        e.session.tool = Tool::Erase;
+        e.canvas
+            .set_view(crate::canvas::View::new(vec2(0.5, 0.5), 160.));
+        let ctx = egui::Context::default();
+        let frame = |e: &mut Editor, events| {
+            workspace_batch(&ctx, e, events).drop_without_applying_deltas()
+        };
+        frame(&mut e, vec![]);
+        let output = workspace_batch(&ctx, &mut e, vec![]);
+        let floor = output
+            .shapes
+            .iter()
+            .find_map(|s| match &s.shape {
+                egui::Shape::Text(t) if t.galley.rows[0].text() == "Floor" => {
+                    Some(t.visual_bounding_rect().center())
+                }
+                _ => None,
+            })
+            .unwrap();
+        output.drop_without_applying_deltas();
+        let click = |p| vec![Event::PointerMoved(p), primary(p, true), primary(p, false)];
+        let cell = pos2(673., 400.);
+        frame(&mut e, [click(floor), click(cell)].concat());
+        assert_eq!(e.session.revision(), 1);
+        assert_eq!(e.session.map().dungeon(), &saved);
+        assert!(!e.session.unsaved() && e.session.stroke().is_none());
+
+        // A panel click can begin in the previous update and still lose its release.
+        e.session.tool = Tool::Erase;
+        frame(
+            &mut e,
+            vec![Event::PointerMoved(floor), primary(floor, true)],
+        );
+        frame(&mut e, [vec![primary(floor, false)], click(cell)].concat());
+        assert_eq!(e.session.revision(), 1);
+        assert_eq!(e.session.map().dungeon(), &saved);
+        assert!(!e.session.unsaved() && e.session.stroke().is_none());
+
+        // Moving over a panel is not a press. A later panel press cannot swallow a release.
+        e.session.tool = Tool::Erase;
+        frame(
+            &mut e,
+            vec![
+                Event::PointerMoved(floor),
+                Event::PointerMoved(cell),
+                primary(cell, true),
+            ],
+        );
+        assert!(e.session.stroke().is_some());
+        frame(
+            &mut e,
+            [vec![primary(cell, false)], click(pos2(30., 660.))].concat(),
+        );
+        assert!(e.session.map().dungeon().floors().is_empty());
+
+        frame(&mut e, click(floor));
+        assert_eq!(e.session.tool, Tool::Floor);
+        frame(&mut e, [click(cell), click(pos2(833., 400.))].concat());
+        assert_eq!(e.session.map().dungeon().floors().len(), 2);
+    }
+}
