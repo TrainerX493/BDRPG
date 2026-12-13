@@ -1,0 +1,46 @@
+{
+  "title": "Quick Tool Palette on the map",
+  "base": "0593f076724808cab088e6ff6a3745dd1c423e1f",
+  "after": "0ceeec48a5259e0725a3ba6ade35d1c00b13613b",
+  "createdAt": "2026-12-13T07:40:56.289274+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "right-center",
+      "name": "right-center",
+      "note": "Right-click the centre of Lantern Abbey at 1\u00d7. The previous editor leaves the map uncovered. The new palette opens around the pointer, with Floor highlighted in the grid and in Brushes.",
+      "before": "before/right-center.png",
+      "after": "after/right-center.png",
+      "beforeSHA256": "463ff4dc1158dab9f6c8497bdaf3b0774e68994eb8a9fde067ccaea1f309530c",
+      "afterSHA256": "618629071ba902fa94b1bcc7cba93a880e5e189b7d2abfb534a8f790dc26f3a1",
+      "identical": false,
+      "changedPercent": 1.55,
+      "diff": "diff/right-center.png"
+    },
+    {
+      "id": "j-se",
+      "name": "j-se",
+      "note": "Press J (rebound from P) near the bottom-right corner at 1.5\u00d7. The previous editor shows a placeholder in its status bar. All seven tools now fit inside the map, without covering the Inspector or status bar.",
+      "before": "before/j-se.png",
+      "after": "after/j-se.png",
+      "beforeSHA256": "ec273300c03bb8934ecd356f44c92e808d936054ca5b202ede04149cfdcf5499",
+      "afterSHA256": "afbfec2f3bd4950c2afef68a218f478855320cc3f1f0f493b462e1d7d6f1711c",
+      "identical": false,
+      "changedPercent": 3.53,
+      "diff": "diff/j-se.png"
+    },
+    {
+      "id": "wall-hint",
+      "name": "wall-hint",
+      "note": "Open with J at the centre at 1.5\u00d7 and hover over Wall. The hint reads \u201cWall  Ctrl+Shift+Y\u201d, matching its new binding in Brushes. Floor remains active until you choose Wall.",
+      "before": "before/wall-hint.png",
+      "after": "after/wall-hint.png",
+      "beforeSHA256": "cee695deb9c0e48d51afd329f1455866eb32322df8233b554ad5c3e58ec66888",
+      "afterSHA256": "5fe4c02faa04c22634a6c092dbd7680384aafda8fad38d100ae3d21e62505d6f",
+      "identical": false,
+      "changedPercent": 4.06,
+      "diff": "diff/wall-hint.png"
+    }
+  ]
+}
