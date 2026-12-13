@@ -60,6 +60,8 @@ jobs:
       - run: cargo build --locked
       # The editor's tests drive egui and Bevy in memory, so they need no display.
       - run: cargo test --locked
+      # The remote-control gate's own tests (desktop/src/remote.rs) need the feature.
+      - run: cargo test --locked --features remote
       - name: Save the Cargo cache
         if: github.event_name != 'pull_request' && steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
