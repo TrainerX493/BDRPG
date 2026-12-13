@@ -1,0 +1,46 @@
+{
+  "title": "Door placement and opening scale",
+  "base": "7ca658a6f4357bf714564d67fe705d0d79dce750",
+  "after": "f54eedc556f7d84c7fe8248620c20d021b7ed5ba",
+  "createdAt": "2026-12-13T04:37:03.443380+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "opening",
+      "name": "opening",
+      "note": "A filled 128\u00d7128 floor opens about 32 cells across instead of shrinking to fit the entire map. Native 1366\u00d7768, 1.5\u00d7, no view override.",
+      "before": "before/opening.png",
+      "after": "after/opening.png",
+      "beforeSHA256": "92967261523b3f10fc28257b0a0fd935f09f7b84c024c73d97017c6115ca9447",
+      "afterSHA256": "306020cc57d8fc9a6d000c06f0d08e03da77b546fb21cd61883466a3c4c4f3dd",
+      "identical": false,
+      "changedPercent": 10.06,
+      "diff": "diff/opening.png"
+    },
+    {
+      "id": "drag",
+      "name": "drag",
+      "note": "With Rectangle selected before Door, drag from (577,469) to (769,469). The new preview holds one edge rather than outlining a rectangle. Lantern Abbey, 1\u00d7, view 11.5,6.5,32.",
+      "before": "before/drag.png",
+      "after": "after/drag.png",
+      "beforeSHA256": "1fd8c01844c4485552d0eeb267cc192377363d7f0191bed7da442d94acb3ed95",
+      "afterSHA256": "691bc4abfbbf600698922e70a177367742fa73ee26cccc9965797e4ca9534024",
+      "identical": false,
+      "changedPercent": 0.26,
+      "diff": "diff/drag.png"
+    },
+    {
+      "id": "release",
+      "name": "release",
+      "note": "Release and move off the target. Boundary count went from 12 to 27 before and 12 to 13 after. Ctrl+S on the disposable copies verified the counts.",
+      "before": "before/release.png",
+      "after": "after/release.png",
+      "beforeSHA256": "ec81449bd1e62860dda389e3c843cf2cf80c47de5c5e83a5cd30264c5c594f90",
+      "afterSHA256": "9c2236156773e6c1982486793566456a2aef6154506a4d3dda8137a29cf47ea1",
+      "identical": false,
+      "changedPercent": 0.3,
+      "diff": "diff/release.png"
+    }
+  ]
+}
