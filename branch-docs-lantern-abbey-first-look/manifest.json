@@ -1,0 +1,22 @@
+{
+  "title": "A first look around Lantern Abbey",
+  "base": "0844fd676aa2037f5a838ebc1a898c12b26691ac",
+  "after": "83dcce8e158f1874506fbb19f550ae75cd250f07",
+  "createdAt": "2026-12-13T20:34:11.390184+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "first-run-guide",
+      "name": "First-run guide",
+      "note": "Exact README excerpt, both rendered locally with md2html 0.6.0 and Chromium 159 at 1100\u00d7750, 1\u00d7, same stylesheet. No editor UI change.",
+      "before": "before/first-run-guide.png",
+      "after": "after/first-run-guide.png",
+      "beforeSHA256": "f7e5b27bee0b5571600d931c0e67fc675a17c637c9bb4a4b119b5ae1d943e673",
+      "afterSHA256": "36c2a78af47966396c48d1cee25d33f164655b86905282f9fdcdd0729993ef59",
+      "identical": false,
+      "changedPercent": 7.93,
+      "diff": "diff/first-run-guide.png"
+    }
+  ]
+}
