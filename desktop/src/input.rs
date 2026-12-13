@@ -98,9 +98,9 @@ fn preserve_press_modifiers(
                     keyboard_events(key, &keys, || clipboard.as_mut()?.get_text(), &mut keyboard);
                 }
             }
-            WindowEvent::KeyboardFocusLost(_) => keys.0.clear(),
+            WindowEvent::KeyboardFocusLost(_) => keys.blur(&mut keyboard),
             WindowEvent::WindowFocused(focus) if focus.window == *window && !focus.focused => {
-                keys.0.clear();
+                keys.blur(&mut keyboard);
             }
             WindowEvent::MouseButtonInput(button)
                 if button.window == *window
@@ -134,6 +134,11 @@ enum Modifier {
 struct HeldModifiers(Vec<(KeyCode, Modifier)>);
 
 impl HeldModifiers {
+    fn blur(&mut self, events: &mut Vec<Event>) {
+        self.0.clear();
+        events.push(Event::WindowFocused(false));
+    }
+
     /// Returns whether the key was a modifier.
     fn update(&mut self, key: &KeyboardInput) -> bool {
         let modifier = match key.logical_key {

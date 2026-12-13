@@ -134,7 +134,7 @@ pub fn route(ctx: &egui::Context, editor: &mut Editor) {
     });
     for action in actions {
         if matches!(action, Action::Brush(_)) {
-            editor.canvas.brush_shortcut_pass = Some(ctx.cumulative_pass_nr());
+            editor.canvas.blocked_map_press_pass = Some(ctx.cumulative_pass_nr());
         }
         action.run(editor);
         if editor.dialog.is_some() || editor.quit {
@@ -565,6 +565,142 @@ mod tests {
         frame(&mut editor, &[true, false], None);
         assert_eq!(editor.session.revision(), 2);
         assert!(editor.session.map().dungeon().floors().is_empty());
+    }
+
+    #[test]
+    fn losing_and_regaining_focus_in_one_batch_cancels_map_gestures() {
+        use bevy::input::{
+            mouse::{MouseButton, MouseButtonInput},
+            ButtonState,
+        };
+        use bevy::prelude::{
+            App, Camera, IntoScheduleConfigs, PreUpdate, Real, Time, Vec2, Window,
+        };
+        use bevy::window::{CursorMoved, PrimaryWindow, WindowEvent, WindowFocused};
+        use bevy_egui::input::{
+            write_egui_input_system, write_pointer_moved_and_button_messages_system,
+            EguiFileDragAndDropMessage, EguiInputEvent, ModifierKeysState, WindowToEguiContextMap,
+        };
+        use bevy_egui::{
+            run_egui_context_pass_loop_system, EguiFullOutput, EguiGlobalSettings, EguiInput,
+            EguiInputSet, EguiPrimaryContextPass, EguiUserTextures, PrimaryEguiContext,
+        };
+
+        let root = tempfile::tempdir().unwrap();
+        let mut app = App::new();
+        app.add_message::<WindowEvent>()
+            .add_message::<EguiInputEvent>()
+            .add_message::<EguiFileDragAndDropMessage>()
+            .init_resource::<EguiGlobalSettings>()
+            .init_resource::<EguiUserTextures>()
+            .init_resource::<ModifierKeysState>()
+            .init_resource::<WindowToEguiContextMap>()
+            .init_resource::<Time<Real>>()
+            .insert_resource(editor(root.path()))
+            .add_plugins(crate::input::plugin)
+            .add_systems(
+                PreUpdate,
+                (
+                    write_pointer_moved_and_button_messages_system,
+                    write_egui_input_system.after(EguiInputSet::FocusContext),
+                ),
+            )
+            .add_systems(EguiPrimaryContextPass, crate::ui);
+        let world = app.world_mut();
+        let window = world.spawn((PrimaryWindow, Window::default())).id();
+        let camera = world.spawn((PrimaryEguiContext, Camera::default())).id();
+        let mut map = world.resource_mut::<WindowToEguiContextMap>();
+        map.window_to_contexts
+            .entry(window)
+            .or_default()
+            .insert(camera);
+        map.context_to_window.insert(camera, window);
+
+        let frame = |app: &mut App, events: &[WindowEvent]| {
+            for event in events {
+                if let WindowEvent::WindowFocused(focus) = event {
+                    app.world_mut().get_mut::<Window>(window).unwrap().focused = focus.focused;
+                }
+                app.world_mut().write_message(event.clone());
+            }
+            app.update();
+            let world = app.world_mut();
+            world.get_mut::<EguiInput>(camera).unwrap().screen_rect = Some(
+                egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280., 720.)),
+            );
+            run_egui_context_pass_loop_system(world).unwrap();
+            world
+                .get_mut::<EguiFullOutput>(camera)
+                .unwrap()
+                .0
+                .take()
+                .unwrap()
+                .drop_without_applying_deltas();
+        };
+        let focus = |focused| WindowEvent::WindowFocused(WindowFocused { window, focused });
+        let moved = |x| {
+            WindowEvent::CursorMoved(CursorMoved {
+                window,
+                position: Vec2::new(x, 360.),
+                delta: None,
+            })
+        };
+        let button = |state| {
+            WindowEvent::MouseButtonInput(MouseButtonInput {
+                window,
+                button: MouseButton::Left,
+                state,
+            })
+        };
+        let down = || button(ButtonState::Pressed);
+        let up = || button(ButtonState::Released);
+        frame(&mut app, &[focus(true)]);
+        frame(&mut app, &[moved(640.), down(), up()]);
+        let mut e = app.world_mut().resource_mut::<Editor>();
+        e.session.save().unwrap();
+        e.session.tool = Tool::Erase;
+        let path = e.session.directory().join("project.json");
+        let saved = fs::read(&path).unwrap();
+        let unchanged = |app: &App| {
+            let s = &app.world().resource::<Editor>().session;
+            assert!(s.stroke().is_none());
+            assert_eq!(s.revision(), 1);
+            assert_eq!(s.map().dungeon().floors().len(), 1);
+            assert!(s.can_undo() && !s.can_redo() && !s.unsaved());
+            assert_eq!(fs::read(&path).unwrap(), saved);
+        };
+        unchanged(&app);
+        frame(&mut app, &[down()]);
+        assert!(app.world().resource::<Editor>().session.stroke().is_some());
+        frame(&mut app, &[focus(false), focus(true), up()]);
+        unchanged(&app);
+        frame(&mut app, &[down(), focus(false), focus(true), up()]);
+        unchanged(&app);
+        frame(&mut app, &[down(), focus(false), focus(true)]);
+        unchanged(&app);
+        frame(&mut app, &[up()]);
+        unchanged(&app);
+
+        frame(&mut app, &[down()]);
+        app.world_mut()
+            .get_mut::<EguiInput>(camera)
+            .unwrap()
+            .events
+            .extend(input(Modifiers::COMMAND, Key::Z).events);
+        frame(&mut app, &[focus(false), focus(true), up()]);
+        unchanged(&app);
+        frame(&mut app, &[down()]);
+        frame(&mut app, &[focus(false)]);
+        unchanged(&app);
+        frame(&mut app, &[focus(true), up()]);
+        unchanged(&app);
+
+        frame(&mut app, &[moved(640.), down()]);
+        frame(&mut app, &[up()]);
+        let s = &app.world().resource::<Editor>().session;
+        assert_eq!(s.revision(), 2);
+        assert!(s.map().dungeon().floors().is_empty());
+        assert!(s.can_undo() && s.unsaved());
     }
 
     #[test]

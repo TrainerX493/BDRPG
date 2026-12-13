@@ -280,12 +280,18 @@ fn ui(
             exit.write(AppExit::Success);
         }
         ctx.request_repaint();
-    } else if editor.was_focused && !window.focused {
-        editor.session.cancel_stroke();
     }
     editor.was_focused = window.focused;
 
+    // A window can lose and regain focus before Bevy draws the next frame.
+    let interrupted =
+        !window.focused || ctx.input(|i| i.events.contains(&egui::Event::WindowFocused(false)));
+    // Let Undo cancel the active gesture instead of undoing an earlier edit.
     shortcuts::route(&ctx, editor);
+    if interrupted && editor.bench.is_none() {
+        editor.session.cancel_stroke();
+        editor.canvas.blocked_map_press_pass = Some(ctx.cumulative_pass_nr());
+    }
     dialogs::poll_folder(&ctx, editor);
 
     let mut root = egui::Ui::new(

@@ -175,7 +175,7 @@ pub struct Canvas {
     plan: Plan,
     /// The pointer owns the session's stroke, so releasing the button commits it.
     drawing: bool,
-    pub brush_shortcut_pass: Option<u64>,
+    pub blocked_map_press_pass: Option<u64>,
     map: Option<MapId>,
 }
 
@@ -185,7 +185,7 @@ impl Canvas {
             camera: view.map_or(Camera::Initial, Camera::Manual),
             plan: Plan::default(),
             drawing: false,
-            brush_shortcut_pass: None,
+            blocked_map_press_pass: None,
             map: None,
         }
     }
@@ -287,8 +287,8 @@ impl Canvas {
                     pressed: true,
                     modifiers,
                 } if editable && on_map(pos) => {
-                    // Keyboard and pointer events arrive in separate batches. This press may be older.
-                    if self.brush_shortcut_pass == Some(ui.ctx().cumulative_pass_nr()) {
+                    // Pointer events can predate a shortcut or loss of focus in the same pass.
+                    if self.blocked_map_press_pass == Some(ui.ctx().cumulative_pass_nr()) {
                         continue;
                     }
                     if modifiers.shift {
