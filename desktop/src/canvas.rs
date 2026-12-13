@@ -174,7 +174,7 @@ enum Camera {
 enum Palette {
     Closed,
     Requested,
-    Open(Pos2),
+    Open(crate::palette::Popup),
 }
 
 pub struct Canvas {
@@ -286,22 +286,25 @@ impl Canvas {
             self.paint(ui, frame, view, session, None);
             return;
         }
-        let opening = matches!(self.palette, Palette::Requested)
-            || (matches!(self.palette, Palette::Closed) && response.secondary_clicked());
         // A shortcut may already have dismissed the palette before this drag's release.
         let blocked = self.blocked_map_press_pass == Some(ui.ctx().cumulative_pass_nr());
+        let opening = matches!(self.palette, Palette::Requested)
+            || (!blocked
+                && matches!(self.palette, Palette::Closed)
+                && response.secondary_clicked());
         if opening || blocked {
             session.cancel_stroke();
             self.drawing = false;
         }
         if opening {
-            self.palette = Palette::Open(response.hover_pos().unwrap_or(frame.center()));
+            let anchor = response.hover_pos().unwrap_or(frame.center());
+            self.palette = Palette::Open(crate::palette::Popup::new(anchor));
         }
-        if let Palette::Open(anchor) = self.palette {
-            self.paint(ui, frame, view, session, None);
-            if crate::palette::show(ui.ctx(), frame, anchor, &mut session.tool, keys) {
+        if let Palette::Open(popup) = &mut self.palette {
+            if crate::palette::show(ui.ctx(), frame, popup, &mut session.tool, keys) {
                 self.close_palette();
             }
+            self.paint(ui, frame, view, session, None);
             return;
         }
 

@@ -39,7 +39,7 @@ Each drag previews the edit and commits one undo step when you release. Each fil
 
 ### Quick Tool Palette
 
-Right-click in the Map View or press P to open the Quick Tool Palette. The highlighted tool matches Brushes. Hover over a tool for its shortcut. Click to select it, or press Esc or click away to cancel. Opening the palette cancels an unfinished stroke.
+Right-click in the Map View or press P to open the Quick Tool Palette. The highlighted tool matches Brushes. Hover over a tool for its shortcut. Click to select it. Press Esc or click outside to cancel. The first outside click closes the palette without changing the map or another control. Opening the palette cancels an unfinished stroke.
 
 ### Shortcuts
 

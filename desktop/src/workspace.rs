@@ -108,6 +108,14 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
                 .show(ui, &mut editor.session, &mut editor.message, &editor.keymap)
         });
     });
+    // Put the outside-click target above the workspace, below the foreground palette.
+    if editor.canvas.palette_open() {
+        root.interact(
+            root.ctx().viewport_rect(),
+            "dismiss_quick_tools".into(),
+            egui::Sense::CLICK | egui::Sense::DRAG,
+        );
+    }
 }
 
 fn collapsed_strip(ui: &mut egui::Ui, icon: &str, hint: &str) -> bool {

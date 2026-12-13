@@ -136,6 +136,7 @@ pub fn route(ctx: &egui::Context, editor: &mut Editor) {
     let mut actions = Vec::new();
     let pass = ctx.cumulative_pass_nr();
     let was_drawing = editor.session.stroke().is_some();
+    let was_open = editor.canvas.palette_open();
     ctx.input_mut(|input| {
         input.events.retain(|event| {
             let Some(key) = press(event) else { return true };
@@ -156,12 +157,12 @@ pub fn route(ctx: &egui::Context, editor: &mut Editor) {
         if history || matches!(action, Action::Brush(_)) || editor.canvas.palette_open() {
             editor.canvas.blocked_map_press_pass = Some(pass);
         }
-        // Only a new canvas press can start a stroke. A palette dismissal cannot.
+        // A visible palette owns the press. A request in this batch cannot take over a drag.
+        let dismissing = editor.canvas.palette_open()
+            && (was_open || ctx.input(|i| i.pointer.primary_clicked()));
         if history
             && (was_drawing
-                || (!editor.canvas.palette_open()
-                    && editor.session.editable()
-                    && editor.canvas.has_map_press(ctx)))
+                || (!dismissing && editor.session.editable() && editor.canvas.has_map_press(ctx)))
         {
             editor.canvas.close_palette();
             editor.session.cancel_stroke();
@@ -662,6 +663,7 @@ mod tests {
         frame(&mut e, vec![]);
         for keys in [
             undo(),
+            [input(Modifiers::NONE, Key::P).events, undo()].concat(),
             esc(),
             input(command, Key::Y).events,
             input(command | Modifiers::SHIFT, Key::Z).events,
@@ -964,6 +966,53 @@ mod tests {
         frame(&mut editor, click.to_vec());
         assert_eq!(editor.session.revision(), 3);
         assert!(editor.session.map().dungeon().floors().is_empty());
+    }
+
+    #[test]
+    fn palette_dismissals_cannot_pick_another_tool_or_edit_the_map() {
+        use egui::{pos2, vec2};
+        let root = tempfile::tempdir().unwrap();
+        let mut e = editor(root.path());
+        e.session.tool = Tool::Wall;
+        let ctx = egui::Context::default();
+        let frame = |e: &mut Editor, events| {
+            workspace_batch(&ctx, e, events).drop_without_applying_deltas()
+        };
+        let open = |e: &mut Editor| {
+            frame(e, vec![Event::PointerMoved(pos2(670., 390.))]);
+            frame(e, input(Modifiers::NONE, Key::P).events);
+            frame(e, vec![]);
+            assert!(e.canvas.palette_open());
+        };
+        open(&mut e);
+        let rect = ctx.memory(|m| m.area_rect("quick_tools")).unwrap();
+        let erase = rect.center() - vec2(0., 46.);
+        frame(&mut e, vec![primary(erase, true)]);
+        let esc = input(Modifiers::NONE, Key::Escape).events;
+        frame(&mut e, [esc, vec![primary(erase, false)]].concat());
+        assert!(!e.canvas.palette_open() && e.session.tool == Tool::Wall);
+
+        let outside = rect.center_top() - vec2(0., 2.);
+        let exterior = pos2(429., 38.);
+        let click = |p, trail| {
+            vec![
+                primary(p, true),
+                primary(p, false),
+                Event::PointerMoved(trail),
+            ]
+        };
+        for (p, trail) in [(outside, erase), (outside, exterior), (exterior, exterior)] {
+            open(&mut e);
+            frame(&mut e, click(p, trail));
+            assert!(!e.canvas.palette_open() && e.session.tool == Tool::Wall);
+            assert_eq!(e.session.revision(), 0);
+        }
+        frame(&mut e, click(exterior, exterior));
+        assert_eq!(e.session.revision(), 1);
+
+        open(&mut e);
+        frame(&mut e, click(erase - vec2(34., 0.), erase - vec2(26., 0.)));
+        assert!(!e.canvas.palette_open() && e.session.tool == Tool::Floor);
     }
 
     #[test]

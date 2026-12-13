@@ -1,23 +1,86 @@
 use crate::shortcuts::{Action, Keymap};
 use crate::workspace::BRUSHES;
-use bevy_egui::egui::{self, vec2, Align2, Color32, Pos2, Rect, Stroke};
+use bevy_egui::egui::{self, vec2, Align2, Color32, Event, PointerButton, Pos2, Rect, Stroke};
 use editor_model::Tool;
 
 pub const SIZE: egui::Vec2 = vec2(191., 149.);
 
+pub struct Popup {
+    anchor: Pos2,
+    bounds: Rect,
+    slots: [Rect; BRUSHES.len()],
+    pressed: Option<Tool>,
+}
+
+impl Popup {
+    pub fn new(anchor: Pos2) -> Self {
+        Self {
+            anchor,
+            bounds: Rect::NOTHING,
+            slots: [Rect::NOTHING; BRUSHES.len()],
+            pressed: None,
+        }
+    }
+
+    // egui hit-tests the last pointer position, even when it moved after release.
+    // Resolve the click against the buttons the user saw, before drawing again.
+    fn dismiss(&mut self, input: &egui::InputState, tool: &mut Tool) -> bool {
+        if input.key_pressed(egui::Key::Escape) {
+            return true;
+        }
+        if self.bounds == Rect::NOTHING {
+            return false;
+        }
+        for event in &input.events {
+            let Event::PointerButton {
+                pos,
+                button,
+                pressed,
+                ..
+            } = *event
+            else {
+                continue;
+            };
+            if (button == PointerButton::Primary || !pressed) && !self.bounds.contains(pos) {
+                return true;
+            }
+            if button != PointerButton::Primary {
+                continue;
+            }
+            let hit = self
+                .slots
+                .iter()
+                .position(|rect| rect.contains(pos))
+                .map(|i| BRUSHES[i].0);
+            if pressed {
+                self.pressed = hit;
+            } else if let Some(brush) = self.pressed.take() {
+                if hit == Some(brush) && input.pointer.primary_clicked() {
+                    *tool = brush;
+                    return true;
+                }
+            }
+        }
+        false
+    }
+}
+
 pub fn show(
     ctx: &egui::Context,
     frame: Rect,
-    anchor: Pos2,
+    popup: &mut Popup,
     tool: &mut Tool,
     keys: &Keymap,
 ) -> bool {
+    if ctx.input(|i| popup.dismiss(i, tool)) {
+        return true;
+    }
     let mut picked = false;
     let area = egui::Area::new("quick_tools".into())
         .order(egui::Order::Foreground)
         .movable(false)
         .default_size(SIZE)
-        .fixed_pos(anchor - SIZE * 0.5)
+        .fixed_pos(popup.anchor - SIZE * 0.5)
         .constrain_to(frame)
         .show(ctx, |ui| {
             ui.set_min_size(SIZE);
@@ -25,11 +88,12 @@ pub fn show(
                 let cell = vec2(57., 43.);
                 ui.set_width(177.);
                 ui.spacing_mut().item_spacing = vec2(3., 3.);
-                for row in BRUSHES.chunks(3) {
+                for (row_index, row) in BRUSHES.chunks(3).enumerate() {
                     ui.horizontal(|ui| {
-                        for &(brush, _, name, _) in row {
+                        for (column, &(brush, _, name, _)) in row.iter().enumerate() {
                             let response =
                                 ui.add_sized(cell, egui::Button::new("").selected(*tool == brush));
+                            popup.slots[row_index * 3 + column] = response.interact_rect;
                             let center = response.rect.center();
                             let color = ui
                                 .style()
@@ -43,13 +107,11 @@ pub fn show(
                                 egui::FontId::proportional(12.),
                                 color,
                             );
-                            if response
-                                .on_hover_text(format!(
-                                    "{name}  {}",
-                                    keys.hint(Action::Brush(brush))
-                                ))
-                                .clicked()
-                            {
+                            let response = response.on_hover_text(format!(
+                                "{name}  {}",
+                                keys.hint(Action::Brush(brush))
+                            ));
+                            if response.clicked() && !response.clicked_by(PointerButton::Primary) {
                                 *tool = brush;
                                 picked = true;
                             }
@@ -58,14 +120,8 @@ pub fn show(
                 }
             });
         });
+    popup.bounds = area.response.rect;
     picked
-        || ctx.input(|i| {
-            i.key_pressed(egui::Key::Escape)
-                || (i.pointer.primary_pressed() || i.pointer.any_released())
-                    && i.pointer
-                        .interact_pos()
-                        .is_some_and(|p| !area.response.rect.contains(p))
-        })
 }
 
 fn icon(p: &egui::Painter, center: Pos2, tool: Tool, color: Color32) {
@@ -129,12 +185,13 @@ fn icon(p: &egui::Painter, center: Pos2, tool: Tool, color: Color32) {
 
 #[test]
 fn palette_fits_at_each_corner_and_selects_the_same_brush() {
-    use egui::{pos2, Event, Modifiers, PointerButton};
+    use egui::{pos2, Modifiers};
     let ctx = egui::Context::default();
     let frame = Rect::from_min_size(pos2(210., 48.), vec2(413., 396.));
     let root = tempfile::tempdir().unwrap();
     let keys = Keymap::from_path(Ok(root.path().join("keys")), std::path::Path::new("."));
     let mut tool = Tool::Floor;
+    let mut popup = Popup::new(frame.center());
     let mut draw = |anchor, events| {
         let mut closed = false;
         ctx.run_ui(
@@ -143,7 +200,8 @@ fn palette_fits_at_each_corner_and_selects_the_same_brush() {
                 ..Default::default()
             },
             |ui| {
-                closed = show(ui.ctx(), frame, anchor, &mut tool, &keys);
+                popup.anchor = anchor;
+                closed = show(ui.ctx(), frame, &mut popup, &mut tool, &keys);
             },
         )
         .drop_without_applying_deltas();
@@ -170,7 +228,7 @@ fn palette_fits_at_each_corner_and_selects_the_same_brush() {
 
 #[test]
 fn first_right_click_stays_open_at_both_ui_scales() {
-    use egui::{pos2, Event, Modifiers, PointerButton};
+    use egui::{pos2, Modifiers};
     let root = tempfile::tempdir().unwrap();
     let keys = Keymap::from_path(Ok(root.path().join("keys")), std::path::Path::new("."));
     for scale in [1., 1.5] {
@@ -204,14 +262,20 @@ fn first_right_click_stays_open_at_both_ui_scales() {
                 });
                 ctx.run_ui(input, |ui| {
                     if ui.input(|i| i.pointer.secondary_released()) {
-                        closed = show(ui.ctx(), frame, pos, &mut Tool::Floor, &keys);
+                        closed = show(
+                            ui.ctx(),
+                            frame,
+                            &mut Popup::new(pos),
+                            &mut Tool::Floor,
+                            &keys,
+                        );
                     }
                 })
                 .drop_without_applying_deltas();
             }
             let rect = ctx.memory(|m| m.area_rect("quick_tools").unwrap());
             assert!(
-                !closed && frame.expand(0.5).contains_rect(rect),
+                !closed && rect.contains(pos) && frame.expand(0.5).contains_rect(rect),
                 "{scale}x {pos:?}: {rect:?}"
             );
         }
