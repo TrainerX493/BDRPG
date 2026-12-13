@@ -1,8 +1,8 @@
 {
   "title": "Quick Tool Palette on the map",
   "base": "0593f076724808cab088e6ff6a3745dd1c423e1f",
-  "after": "7b2e51a8f90330d93f09581284323b90f9c0df8d",
-  "createdAt": "2026-12-13T08:32:25.737165+00:00",
+  "after": "16917e04b5750c2e8012402026b53b612cc25d22",
+  "createdAt": "2026-12-13T08:53:31.788164+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
