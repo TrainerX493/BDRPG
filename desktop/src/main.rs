@@ -4,6 +4,7 @@ mod dialogs;
 mod folder_picker;
 mod input;
 mod palette;
+mod remote;
 mod shortcuts;
 mod workspace;
 
@@ -198,6 +199,13 @@ fn main() -> ExitCode {
         resolution = resolution.with_scale_factor_override(scale);
     }
     App::new()
+        .insert_resource(if benching {
+            WinitSettings::continuous()
+        } else {
+            WinitSettings::desktop_app()
+        })
+        // Remote control goes before DefaultPlugins, so Bevy opens no second, render-world port.
+        .add_plugins(remote::plugin)
         .add_plugins((
             DefaultPlugins.set(WindowPlugin {
                 primary_window: Some(Window {
@@ -216,11 +224,6 @@ fn main() -> ExitCode {
             }),
             EguiPlugin::default(),
         ))
-        .insert_resource(if benching {
-            WinitSettings::continuous()
-        } else {
-            WinitSettings::desktop_app()
-        })
         .insert_resource(ClearColor(canvas::BACKGROUND_BEVY))
         .insert_resource(Editor::new(
             session,
