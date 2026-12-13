@@ -1,0 +1,34 @@
+{
+  "title": "Capture a map and choose the visible layers",
+  "base": "0844fd676aa2037f5a838ebc1a898c12b26691ac",
+  "after": "8871cfe6feed4e9772abfbea7c1798938b1e5d0b",
+  "createdAt": "2026-12-13T20:42:50.609482+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "view-menu",
+      "name": "View menu",
+      "note": "Grid and Generated walls can be hidden independently. Same 420\u00d7218 top-left crop. Lantern Abbey, map 1, elevation 0. 1366\u00d7768 at 1\u00d7, dark, camera (11.5, 6.5), zoom 28. Grid and generated walls on; no simulation or random seed. Vulkan, Iris Xe, Mesa 26.3.1.",
+      "before": "before/view-menu.png",
+      "after": "after/view-menu.png",
+      "beforeSHA256": "2f213cf0fe9b779963de43e1f5a2b6a5587ee15a98b4886d1d8ebdbbf60427ff",
+      "afterSHA256": "aed0e35d02146d59bd638ace373be85b0422fda19908ddef975c00d87d45d207",
+      "identical": false,
+      "changedPercent": 4.21,
+      "diff": "diff/view-menu.png"
+    },
+    {
+      "id": "unchanged-map",
+      "name": "Unchanged map",
+      "note": "Zero pixel changes expected: the original window versus the new capture command. Lantern Abbey, map 1, elevation 0. 1366\u00d7768 at 1\u00d7, dark, camera (11.5, 6.5), zoom 28. Grid and generated walls on; no simulation or random seed. Vulkan, Iris Xe, Mesa 26.3.1.",
+      "before": "before/unchanged-map.png",
+      "after": "after/unchanged-map.png",
+      "beforeSHA256": "fb82e1dd9c34a9c5b1c5629408a89d1fc84a5a948cf82b907e975a74b2bbbd63",
+      "afterSHA256": "777bc2299aaa919ddf3b902541cd644855e0bd11d06888628b900668b478b57b",
+      "identical": false,
+      "changedPercent": 0.0,
+      "diff": "diff/unchanged-map.png"
+    }
+  ]
+}
