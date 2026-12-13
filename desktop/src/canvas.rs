@@ -218,12 +218,41 @@ impl Canvas {
             Camera::Manual(view) => view,
         };
 
+        let (events, down) = ui.input(|i| {
+            let events: Vec<_> = i
+                .events
+                .iter()
+                .filter(|event| {
+                    matches!(
+                        event,
+                        egui::Event::PointerMoved(_)
+                            | egui::Event::PointerButton {
+                                button: egui::PointerButton::Primary,
+                                ..
+                            }
+                    )
+                })
+                .cloned()
+                .collect();
+            (events, i.pointer.primary_down())
+        });
+        // egui aggregates zoom for the whole frame. A press belongs to the view before it.
+        let editable = view.zoom >= MIN_ZOOM;
+        let on_map = |pos| {
+            response.interact_rect.contains(pos)
+                && ui.ctx().layer_id_at(pos) == Some(response.layer_id)
+        };
+        let pressing = editable && events.iter().any(|event| {
+            matches!(event, egui::Event::PointerButton { pos, pressed: true, .. } if on_map(*pos))
+        });
+
         self.drawing &= session.stroke().is_some();
-        if !self.drawing && response.dragged_by(egui::PointerButton::Middle) {
+        let drawing = self.drawing || pressing;
+        if !drawing && response.dragged_by(egui::PointerButton::Middle) {
             view.center -= response.drag_delta() / view.zoom;
             self.set_view(view);
         }
-        if let Some(hover) = response.hover_pos().filter(|_| !self.drawing) {
+        if let Some(hover) = response.hover_pos().filter(|_| !drawing) {
             let (scroll, pinch) = ui.input(|i| (i.smooth_scroll_delta.y, i.zoom_delta()));
             let factor = pinch * (scroll / 200.0).exp();
             if factor != 1.0 {
@@ -248,24 +277,6 @@ impl Canvas {
             let world = view.to_world(frame, pos);
             (world.x, world.y)
         };
-        let (events, down) = ui.input(|i| {
-            let events: Vec<_> = i
-                .events
-                .iter()
-                .filter(|event| {
-                    matches!(
-                        event,
-                        egui::Event::PointerMoved(_)
-                            | egui::Event::PointerButton {
-                                button: egui::PointerButton::Primary,
-                                ..
-                            }
-                    )
-                })
-                .cloned()
-                .collect();
-            (events, i.pointer.primary_down())
-        });
         for event in events {
             match event {
                 egui::Event::PointerButton {
@@ -273,9 +284,7 @@ impl Canvas {
                     button: egui::PointerButton::Primary,
                     pressed: true,
                     modifiers,
-                } if response.interact_rect.contains(pos)
-                    && ui.ctx().layer_id_at(pos) == Some(response.layer_id) =>
-                {
+                } if editable && on_map(pos) => {
                     if modifiers.shift {
                         *message = Some("Directional corridors arrive in P4".into());
                     } else if session.tool == Tool::Fill {
@@ -509,6 +518,90 @@ fn fit(frame: Rect, bounds: Option<Rect>) -> View {
         zoom: scale.min_elem().min(MAX_ZOOM),
         min_zoom: scale.min_elem().min(MIN_ZOOM),
     }
+}
+
+#[test]
+fn zoom_in_the_same_frame_cannot_enable_or_retarget_a_press() {
+    use bdrpg::spatial::{Cell, Side};
+    use egui::{Event, Modifiers, MouseWheelUnit, PointerButton, TouchPhase};
+
+    let dir = std::env::temp_dir().join(format!("bdrpg-overview-{}", std::process::id()));
+    std::fs::create_dir(&dir).unwrap();
+    let mut session = Session::create(&dir).unwrap();
+    for x in [0.5, 414.5] {
+        session.begin_stroke((x, 0.5));
+        assert!(session.finish_stroke().unwrap());
+    }
+    session.save().unwrap();
+    let mut session = Session::open(&dir, None).unwrap();
+    std::fs::remove_file(dir.join("project.json")).unwrap();
+    std::fs::remove_dir(dir).unwrap();
+    let revision = session.revision();
+    let mut canvas = Canvas::new(None);
+    canvas.frame_map();
+    let ctx = egui::Context::default();
+    let screen = Rect::from_min_size(Pos2::ZERO, vec2(840., 600.));
+    let mut frame = |session: &mut Session, events| {
+        let input = egui::RawInput {
+            screen_rect: Some(screen),
+            events,
+            ..Default::default()
+        };
+        ctx.run_ui(input, |ui| {
+            canvas.show(ui, session, &mut None);
+        })
+        .drop_without_applying_deltas();
+        let Camera::Manual(view) = canvas.camera else {
+            panic!("expected a framed map");
+        };
+        view
+    };
+    let button = |pos, pressed| Event::PointerButton {
+        pos,
+        pressed,
+        button: PointerButton::Primary,
+        modifiers: Modifiers::NONE,
+    };
+    let center = screen.center();
+    let before = frame(&mut session, vec![Event::PointerMoved(center)]);
+    assert!(before.zoom < MIN_ZOOM);
+    let wheel = Event::MouseWheel {
+        unit: MouseWheelUnit::Line,
+        delta: vec2(0., 1.),
+        phase: TouchPhase::Move,
+        modifiers: Modifiers::NONE,
+    };
+    let after = frame(
+        &mut session,
+        vec![button(center, true), button(center, false), wheel],
+    );
+    assert!(after.zoom >= MIN_ZOOM);
+    assert_eq!(session.revision(), revision);
+    assert!(!session.unsaved() && !session.can_undo() && !session.can_redo());
+    assert!(session.stroke().is_none());
+
+    let view = frame(
+        &mut session,
+        vec![button(center, true), button(center, false)],
+    );
+    let floor = Cell::new(207, 0, 0);
+    assert!(session.map().dungeon().at(floor).is_some());
+
+    session.tool = Tool::Door;
+    let west = view.to_screen(screen, pos2(207., 0.5));
+    let end = view.to_screen(screen, pos2(209., 0.5));
+    frame(
+        &mut session,
+        vec![
+            button(west, true),
+            Event::PointerMoved(end),
+            button(end, false),
+            Event::Zoom(2.),
+        ],
+    );
+    let doors = session.map().dungeon().boundaries();
+    assert_eq!(doors.len(), 1);
+    assert_eq!(doors[&floor.edge(Side::West)].kind, BoundaryKind::Door);
 }
 
 #[test]
