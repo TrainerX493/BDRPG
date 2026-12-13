@@ -1,0 +1,885 @@
+{
+  "fixture_sha256": "50f3aeb721a06b522d5df3f84f1bed1482f135dde9a6dac6afc87b77b8f9346b",
+  "shots": [
+    {
+      "scenario": "s1-base",
+      "exe_sha256": "d212c4c67b327cb819f1004e822f85b8667c9056df8a0f4a51070f147fb2c2ab",
+      "png_sha256": "e8f6a50bbfee44779dc444d45830cbb2b6e404ef758281d033730cb8870624d3",
+      "sidecar": {
+        "camera": {
+          "center": [
+            0.5,
+            0.5
+          ],
+          "viewport_points": [
+            210.0,
+            46.0,
+            926.0,
+            699.0
+          ],
+          "zoom": 44.0
+        },
+        "commit": "670c19118cf64c06dee70cc5e51c612862f3fd38",
+        "dirty": false,
+        "elevation": 0,
+        "map": 1,
+        "map_label": "Terrace Court",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "e1d560aa4d55660427061281bf7733e41dea1dccca92ee0d6a5296ab1bf93e5e",
+        "preset": "explicit",
+        "preview_3d": null,
+        "project": "terraces",
+        "project_label": "terraces",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.0,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1366,
+          768
+        ],
+        "theme": "dark",
+        "visible_input_blake3": "35c816385e435b92a5e573b15a43f65965111b54ae88b1306e06d1f5d6b73589"
+      }
+    },
+    {
+      "scenario": "s1-ordinary",
+      "exe_sha256": "bbcc1cfcd02f59b8f4e2fa560b68818c39ddf6f4836dfb19b0a7e41e48800043",
+      "png_sha256": "742626e94031fe01ecbe3b0cb88df7f3edbd89721ece0884a75f071b585c50a5",
+      "sidecar": {
+        "camera": {
+          "center": [
+            0.5,
+            0.5
+          ],
+          "viewport_points": [
+            210.0,
+            46.0,
+            926.0,
+            699.0
+          ],
+          "zoom": 44.0
+        },
+        "commit": "b1afd6c0ff79a4ec942a025694c68afef7eb2f1f",
+        "dirty": false,
+        "elevation": 0,
+        "map": 1,
+        "map_label": "Terrace Court",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": false,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "a70bc18050f53b74490fade47c504c7fd5cfa1abe312bf7cf5a299a54e7e9c96",
+        "preset": "explicit",
+        "preview_3d": null,
+        "project": "terraces",
+        "project_label": "terraces",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.0,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1366,
+          768
+        ],
+        "theme": "dark",
+        "visible_input_blake3": "35c816385e435b92a5e573b15a43f65965111b54ae88b1306e06d1f5d6b73589"
+      }
+    },
+    {
+      "scenario": "s1-off",
+      "exe_sha256": "bbcc1cfcd02f59b8f4e2fa560b68818c39ddf6f4836dfb19b0a7e41e48800043",
+      "png_sha256": "742626e94031fe01ecbe3b0cb88df7f3edbd89721ece0884a75f071b585c50a5",
+      "sidecar": {
+        "camera": {
+          "center": [
+            0.5,
+            0.5
+          ],
+          "viewport_points": [
+            210.0,
+            46.0,
+            926.0,
+            699.0
+          ],
+          "zoom": 44.0
+        },
+        "commit": "b1afd6c0ff79a4ec942a025694c68afef7eb2f1f",
+        "dirty": false,
+        "elevation": 0,
+        "map": 1,
+        "map_label": "Terrace Court",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": false,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "a70bc18050f53b74490fade47c504c7fd5cfa1abe312bf7cf5a299a54e7e9c96",
+        "preset": "explicit",
+        "preview_3d": null,
+        "project": "terraces",
+        "project_label": "terraces",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.0,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1366,
+          768
+        ],
+        "theme": "dark",
+        "visible_input_blake3": "35c816385e435b92a5e573b15a43f65965111b54ae88b1306e06d1f5d6b73589"
+      }
+    },
+    {
+      "scenario": "s1-color",
+      "exe_sha256": "bbcc1cfcd02f59b8f4e2fa560b68818c39ddf6f4836dfb19b0a7e41e48800043",
+      "png_sha256": "10790f20c975d40fd47a4e1f7ce8fad033f191844f6893f85e1b8415eed0e9f7",
+      "sidecar": {
+        "camera": {
+          "center": [
+            0.5,
+            0.5
+          ],
+          "viewport_points": [
+            210.0,
+            46.0,
+            926.0,
+            699.0
+          ],
+          "zoom": 44.0
+        },
+        "commit": "b1afd6c0ff79a4ec942a025694c68afef7eb2f1f",
+        "dirty": false,
+        "elevation": 0,
+        "map": 1,
+        "map_label": "Terrace Court",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": true,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "3f320159c770a1a56bab24a0da4fed0f37111606fd2dc284a7e9754fae68c15d",
+        "preset": "explicit",
+        "preview_3d": null,
+        "project": "terraces",
+        "project_label": "terraces",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.0,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1366,
+          768
+        ],
+        "theme": "dark",
+        "visible_input_blake3": "35c816385e435b92a5e573b15a43f65965111b54ae88b1306e06d1f5d6b73589"
+      }
+    },
+    {
+      "scenario": "s1-repeat",
+      "exe_sha256": "bbcc1cfcd02f59b8f4e2fa560b68818c39ddf6f4836dfb19b0a7e41e48800043",
+      "png_sha256": "10790f20c975d40fd47a4e1f7ce8fad033f191844f6893f85e1b8415eed0e9f7",
+      "sidecar": {
+        "camera": {
+          "center": [
+            0.5,
+            0.5
+          ],
+          "viewport_points": [
+            210.0,
+            46.0,
+            926.0,
+            699.0
+          ],
+          "zoom": 44.0
+        },
+        "commit": "b1afd6c0ff79a4ec942a025694c68afef7eb2f1f",
+        "dirty": false,
+        "elevation": 0,
+        "map": 1,
+        "map_label": "Terrace Court",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": true,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "3f320159c770a1a56bab24a0da4fed0f37111606fd2dc284a7e9754fae68c15d",
+        "preset": "explicit",
+        "preview_3d": null,
+        "project": "terraces",
+        "project_label": "terraces",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.0,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1366,
+          768
+        ],
+        "theme": "dark",
+        "visible_input_blake3": "35c816385e435b92a5e573b15a43f65965111b54ae88b1306e06d1f5d6b73589"
+      }
+    },
+    {
+      "scenario": "s15-base",
+      "exe_sha256": "d212c4c67b327cb819f1004e822f85b8667c9056df8a0f4a51070f147fb2c2ab",
+      "png_sha256": "8cf6c39f50e4ef113dda25cf099a73e66834d8e988472dd1c43d317f3a42b331",
+      "sidecar": {
+        "camera": {
+          "center": [
+            0.5,
+            0.5
+          ],
+          "viewport_points": [
+            210.34375,
+            67.0,
+            470.3125,
+            422.0
+          ],
+          "zoom": 24.0
+        },
+        "commit": "670c19118cf64c06dee70cc5e51c612862f3fd38",
+        "dirty": false,
+        "elevation": 0,
+        "map": 1,
+        "map_label": "Terrace Court",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "bc09d6027bd50c1b36d15860190e2a3ddf4b61fc6c434b310a9a9f69d2524eae",
+        "preset": "explicit",
+        "preview_3d": null,
+        "project": "terraces",
+        "project_label": "terraces",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.5,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1366,
+          768
+        ],
+        "theme": "dark",
+        "visible_input_blake3": "35c816385e435b92a5e573b15a43f65965111b54ae88b1306e06d1f5d6b73589"
+      }
+    },
+    {
+      "scenario": "s15-ordinary",
+      "exe_sha256": "bbcc1cfcd02f59b8f4e2fa560b68818c39ddf6f4836dfb19b0a7e41e48800043",
+      "png_sha256": "80a1f3012766c8ee0a52f5499aebec251f838dbb3f38dca2397c435619551501",
+      "sidecar": {
+        "camera": {
+          "center": [
+            0.5,
+            0.5
+          ],
+          "viewport_points": [
+            210.34375,
+            67.0,
+            470.3125,
+            422.0
+          ],
+          "zoom": 24.0
+        },
+        "commit": "b1afd6c0ff79a4ec942a025694c68afef7eb2f1f",
+        "dirty": false,
+        "elevation": 0,
+        "map": 1,
+        "map_label": "Terrace Court",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": false,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "8cdcf1052cdb4b069bf845fe91f0573ae423bb2310483bf6c0ef623c5e4e8d2f",
+        "preset": "explicit",
+        "preview_3d": null,
+        "project": "terraces",
+        "project_label": "terraces",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.5,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1366,
+          768
+        ],
+        "theme": "dark",
+        "visible_input_blake3": "35c816385e435b92a5e573b15a43f65965111b54ae88b1306e06d1f5d6b73589"
+      }
+    },
+    {
+      "scenario": "s15-off",
+      "exe_sha256": "bbcc1cfcd02f59b8f4e2fa560b68818c39ddf6f4836dfb19b0a7e41e48800043",
+      "png_sha256": "80a1f3012766c8ee0a52f5499aebec251f838dbb3f38dca2397c435619551501",
+      "sidecar": {
+        "camera": {
+          "center": [
+            0.5,
+            0.5
+          ],
+          "viewport_points": [
+            210.34375,
+            67.0,
+            470.3125,
+            422.0
+          ],
+          "zoom": 24.0
+        },
+        "commit": "b1afd6c0ff79a4ec942a025694c68afef7eb2f1f",
+        "dirty": false,
+        "elevation": 0,
+        "map": 1,
+        "map_label": "Terrace Court",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": false,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "8cdcf1052cdb4b069bf845fe91f0573ae423bb2310483bf6c0ef623c5e4e8d2f",
+        "preset": "explicit",
+        "preview_3d": null,
+        "project": "terraces",
+        "project_label": "terraces",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.5,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1366,
+          768
+        ],
+        "theme": "dark",
+        "visible_input_blake3": "35c816385e435b92a5e573b15a43f65965111b54ae88b1306e06d1f5d6b73589"
+      }
+    },
+    {
+      "scenario": "s15-color",
+      "exe_sha256": "bbcc1cfcd02f59b8f4e2fa560b68818c39ddf6f4836dfb19b0a7e41e48800043",
+      "png_sha256": "f4bf055cd190e0dd5ec05263d2f4aa9e34bf17039bf0a9953731c89233c62ec9",
+      "sidecar": {
+        "camera": {
+          "center": [
+            0.5,
+            0.5
+          ],
+          "viewport_points": [
+            210.34375,
+            67.0,
+            470.3125,
+            422.0
+          ],
+          "zoom": 24.0
+        },
+        "commit": "b1afd6c0ff79a4ec942a025694c68afef7eb2f1f",
+        "dirty": false,
+        "elevation": 0,
+        "map": 1,
+        "map_label": "Terrace Court",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": true,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "b2701ed9305e1911f9b517205266b91b85bab933c53cece8a431931c79e47a2a",
+        "preset": "explicit",
+        "preview_3d": null,
+        "project": "terraces",
+        "project_label": "terraces",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.5,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1366,
+          768
+        ],
+        "theme": "dark",
+        "visible_input_blake3": "35c816385e435b92a5e573b15a43f65965111b54ae88b1306e06d1f5d6b73589"
+      }
+    },
+    {
+      "scenario": "s15-repeat",
+      "exe_sha256": "bbcc1cfcd02f59b8f4e2fa560b68818c39ddf6f4836dfb19b0a7e41e48800043",
+      "png_sha256": "f4bf055cd190e0dd5ec05263d2f4aa9e34bf17039bf0a9953731c89233c62ec9",
+      "sidecar": {
+        "camera": {
+          "center": [
+            0.5,
+            0.5
+          ],
+          "viewport_points": [
+            210.34375,
+            67.0,
+            470.3125,
+            422.0
+          ],
+          "zoom": 24.0
+        },
+        "commit": "b1afd6c0ff79a4ec942a025694c68afef7eb2f1f",
+        "dirty": false,
+        "elevation": 0,
+        "map": 1,
+        "map_label": "Terrace Court",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": true,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "b2701ed9305e1911f9b517205266b91b85bab933c53cece8a431931c79e47a2a",
+        "preset": "explicit",
+        "preview_3d": null,
+        "project": "terraces",
+        "project_label": "terraces",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.5,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1366,
+          768
+        ],
+        "theme": "dark",
+        "visible_input_blake3": "35c816385e435b92a5e573b15a43f65965111b54ae88b1306e06d1f5d6b73589"
+      }
+    },
+    {
+      "scenario": "opening light",
+      "sidecar": {
+        "camera": {
+          "center": [
+            -3.5,
+            3.5
+          ],
+          "viewport_points": [
+            210.34375,
+            67.0,
+            413.0,
+            390.0
+          ],
+          "zoom": 12.90625
+        },
+        "commit": "670c19118cf64c06dee70cc5e51c612862f3fd38",
+        "dirty": false,
+        "elevation": -1,
+        "map": 1,
+        "map_label": "Terrace Court",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "562dac7c7db746bbf13668ea81e7d3671485f2df0b67c0871ef9ffd0c1f1712e",
+        "preset": "opening",
+        "preview_3d": null,
+        "project": "terraces",
+        "project_label": "terraces",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.5,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1280,
+          720
+        ],
+        "theme": "light",
+        "visible_input_blake3": "35c816385e435b92a5e573b15a43f65965111b54ae88b1306e06d1f5d6b73589"
+      }
+    },
+    {
+      "scenario": "opening light",
+      "sidecar": {
+        "camera": {
+          "center": [
+            -3.5,
+            3.5
+          ],
+          "viewport_points": [
+            210.34375,
+            67.0,
+            413.0,
+            390.0
+          ],
+          "zoom": 12.90625
+        },
+        "commit": "b1afd6c0ff79a4ec942a025694c68afef7eb2f1f",
+        "dirty": false,
+        "elevation": -1,
+        "map": 1,
+        "map_label": "Terrace Court",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": false,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "696ccc319a32e271572f6bb14b30ee5a40fed203eb58b0f38cfcd8ff6affa341",
+        "preset": "opening",
+        "preview_3d": null,
+        "project": "terraces",
+        "project_label": "terraces",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.5,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1280,
+          720
+        ],
+        "theme": "light",
+        "visible_input_blake3": "35c816385e435b92a5e573b15a43f65965111b54ae88b1306e06d1f5d6b73589"
+      }
+    },
+    {
+      "scenario": "opening light",
+      "sidecar": {
+        "camera": {
+          "center": [
+            -3.5,
+            3.5
+          ],
+          "viewport_points": [
+            210.34375,
+            67.0,
+            413.0,
+            390.0
+          ],
+          "zoom": 12.90625
+        },
+        "commit": "b1afd6c0ff79a4ec942a025694c68afef7eb2f1f",
+        "dirty": false,
+        "elevation": -1,
+        "map": 1,
+        "map_label": "Terrace Court",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": true,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "91a79d2850200d1c7d04f63bd5494dc786212031503101a56152eb925007f163",
+        "preset": "opening",
+        "preview_3d": null,
+        "project": "terraces",
+        "project_label": "terraces",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.5,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1280,
+          720
+        ],
+        "theme": "light",
+        "visible_input_blake3": "35c816385e435b92a5e573b15a43f65965111b54ae88b1306e06d1f5d6b73589"
+      }
+    },
+    {
+      "scenario": "opening light",
+      "sidecar": {
+        "camera": {
+          "center": [
+            4.5,
+            0.5
+          ],
+          "viewport_points": [
+            210.34375,
+            67.0,
+            413.0,
+            390.0
+          ],
+          "zoom": 12.90625
+        },
+        "commit": "670c19118cf64c06dee70cc5e51c612862f3fd38",
+        "dirty": false,
+        "elevation": 1,
+        "map": 1,
+        "map_label": "Terrace Court",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "66562f0f1a0fdb3d0ae2dd9b6b1f57061561eb562346ab66419780821ef55e97",
+        "preset": "opening",
+        "preview_3d": null,
+        "project": "terraces",
+        "project_label": "terraces",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.5,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1280,
+          720
+        ],
+        "theme": "light",
+        "visible_input_blake3": "35c816385e435b92a5e573b15a43f65965111b54ae88b1306e06d1f5d6b73589"
+      }
+    },
+    {
+      "scenario": "opening light",
+      "sidecar": {
+        "camera": {
+          "center": [
+            4.5,
+            0.5
+          ],
+          "viewport_points": [
+            210.34375,
+            67.0,
+            413.0,
+            390.0
+          ],
+          "zoom": 12.90625
+        },
+        "commit": "b1afd6c0ff79a4ec942a025694c68afef7eb2f1f",
+        "dirty": false,
+        "elevation": 1,
+        "map": 1,
+        "map_label": "Terrace Court",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": false,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "3e5efc0e5c260fe8aa85838c04df09a0af149eb23961b2568ddf5c83e4fd49b3",
+        "preset": "opening",
+        "preview_3d": null,
+        "project": "terraces",
+        "project_label": "terraces",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.5,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1280,
+          720
+        ],
+        "theme": "light",
+        "visible_input_blake3": "35c816385e435b92a5e573b15a43f65965111b54ae88b1306e06d1f5d6b73589"
+      }
+    },
+    {
+      "scenario": "opening light",
+      "sidecar": {
+        "camera": {
+          "center": [
+            4.5,
+            0.5
+          ],
+          "viewport_points": [
+            210.34375,
+            67.0,
+            413.0,
+            390.0
+          ],
+          "zoom": 12.90625
+        },
+        "commit": "b1afd6c0ff79a4ec942a025694c68afef7eb2f1f",
+        "dirty": false,
+        "elevation": 1,
+        "map": 1,
+        "map_label": "Terrace Court",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": true,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "547aa6d41c076337490fd3903ca52f4856c6ce6c46f667435125e38c400d1e5a",
+        "preset": "opening",
+        "preview_3d": null,
+        "project": "terraces",
+        "project_label": "terraces",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.5,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1280,
+          720
+        ],
+        "theme": "light",
+        "visible_input_blake3": "35c816385e435b92a5e573b15a43f65965111b54ae88b1306e06d1f5d6b73589"
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "title": "See nearby floor heights on the map",
+  "base": "670c19118cf64c06dee70cc5e51c612862f3fd38",
+  "after": "b1afd6c0ff79a4ec942a025694c68afef7eb2f1f",
+  "createdAt": "2026-12-13T21:43:52.022924+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "nearby-floors",
+      "name": "Nearby floors",
+      "note": "At 1\u00d7, zoom 44, the bottom row now shows the floor below in faint red and the one above in blue. The active floor stays unchanged. Terrace Court, map 1, elevation 0, dark 1366\u00d7768, camera (0.5, 0.5), grid and generated walls on. Vulkan, Iris Xe, Mesa 26.3.1. No simulation or seed.",
+      "before": "before/nearby-floors.png",
+      "after": "after/nearby-floors.png",
+      "beforeSHA256": "e8f6a50bbfee44779dc444d45830cbb2b6e404ef758281d033730cb8870624d3",
+      "afterSHA256": "742626e94031fe01ecbe3b0cb88df7f3edbd89721ece0884a75f071b585c50a5",
+      "identical": false,
+      "changedPercent": 3.7,
+      "diff": "diff/nearby-floors.png"
+    },
+    {
+      "id": "elevation-colors",
+      "name": "Elevation colors",
+      "note": "At 1.5\u00d7, zoom 24, the old map at left has no color toggle. Turn on Color by elevation to see all five levels at right. Terrace Court, map 1, elevation 0, dark 1366\u00d7768, camera (0.5, 0.5), grid and generated walls on. Vulkan, Iris Xe, Mesa 26.3.1. No simulation or seed.",
+      "before": "before/elevation-colors.png",
+      "after": "after/elevation-colors.png",
+      "beforeSHA256": "8cf6c39f50e4ef113dda25cf099a73e66834d8e988472dd1c43d317f3a42b331",
+      "afterSHA256": "f4bf055cd190e0dd5ec05263d2f4aa9e34bf17039bf0a9953731c89233c62ec9",
+      "identical": false,
+      "changedPercent": 9.42,
+      "diff": "diff/elevation-colors.png"
+    },
+    {
+      "id": "view-menu",
+      "name": "View menu",
+      "note": "The new switch is off by default. Top-left 548\u00d7292 of the ordinary window at 1.5\u00d7, zoom 24. Terrace Court, map 1, elevation 0, dark 1366\u00d7768, camera (0.5, 0.5), grid and generated walls on. Vulkan, Iris Xe, Mesa 26.3.1. No simulation or seed.",
+      "before": "before/view-menu.png",
+      "after": "after/view-menu.png",
+      "beforeSHA256": "1e0a346c03733ba06ff7790f1305b48c4c4c4cce168cb2a62cf6c6453d7a15d7",
+      "afterSHA256": "d8be63023188324588c9523c9d72d0511a4b1bbf5e9cd6b68cca76c1955fb1f3",
+      "identical": false,
+      "changedPercent": 3.87,
+      "diff": "diff/view-menu.png"
+    }
+  ]
+}
