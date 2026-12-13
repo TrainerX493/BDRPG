@@ -4,6 +4,7 @@ mod dialogs;
 mod folder_picker;
 mod input;
 mod palette;
+mod remote;
 mod shortcuts;
 mod workspace;
 
@@ -198,29 +199,34 @@ fn main() -> ExitCode {
         resolution = resolution.with_scale_factor_override(scale);
     }
     App::new()
-        .add_plugins((
-            DefaultPlugins.set(WindowPlugin {
-                primary_window: Some(Window {
-                    title: "BDRPG Editor".into(),
-                    resolution,
-                    // The bench measures frame cost, which vsync would hide.
-                    present_mode: if benching {
-                        PresentMode::AutoNoVsync
-                    } else {
-                        PresentMode::AutoVsync
-                    },
-                    ..default()
-                }),
-                close_when_requested: false,
-                ..default()
-            }),
-            EguiPlugin::default(),
-        ))
+        // Before the plugins: remote control caps these waits when it is added.
         .insert_resource(if benching {
             WinitSettings::continuous()
         } else {
             WinitSettings::desktop_app()
         })
+        .add_plugins((
+            DefaultPlugins
+                .set(WindowPlugin {
+                    primary_window: Some(Window {
+                        title: "BDRPG Editor".into(),
+                        resolution,
+                        // The bench measures frame cost, which vsync would hide.
+                        present_mode: if benching {
+                            PresentMode::AutoNoVsync
+                        } else {
+                            PresentMode::AutoVsync
+                        },
+                        ..default()
+                    }),
+                    close_when_requested: false,
+                    ..default()
+                })
+                // After the log, which it writes to, and before the renderer, so Bevy opens no
+                // second, render-world port.
+                .add_before::<bevy::render::RenderPlugin>(remote::plugin),
+            EguiPlugin::default(),
+        ))
         .insert_resource(ClearColor(canvas::BACKGROUND_BEVY))
         .insert_resource(Editor::new(
             session,

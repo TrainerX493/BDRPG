@@ -1,0 +1,8 @@
+H edge 0 281474976710655 0 0 connection_parity 31 -
+H edge 0 281474976710655 0 0 spec 31 -
+H edge 1 281474976710654 0 0 connection_parity 31 -
+H edge 1 281474976710654 0 0 spec 31 -
+H edge 1 281474976710655 0 0 connection_parity overflows
+H edge 1 281474976710655 0 0 spec 0 0
+H edge 1 -281474976710655 0 0 connection_parity 2 -
+H edge 1 -281474976710655 0 0 spec 2 -

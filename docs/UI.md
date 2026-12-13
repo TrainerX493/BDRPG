@@ -11,6 +11,8 @@ Painting and shortcuts follow Porymap, and the presentation is original.
 
 ## Editing workflow
 
+These steps describe the planned workflow. For a tour of the current native editor, [explore Lantern Abbey](../README.md#explore-lantern-abbey-in-the-native-editor).
+
 1. Open a map and select an elevation.
 2. Paint floors, walls, doors and erasures with cardinal defaults. In the existing workshop, Smart Draw previews a rectangular area in the active brush orientation and places floors and exposed walls together on release.
 3. Shift-drag a directional corridor along a permitted subgrid vector. Preview endpoints, physical slope and the nominal heading. Show residual offsets and offer alignment pieces before commit.

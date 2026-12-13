@@ -1,4 +1,4 @@
-# The editor takes minutes to build, so it builds weekly and when its inputs change.
+# The editor takes minutes to build, so it builds and tests weekly and when its inputs change.
 name: desktop editor
 
 on:
@@ -23,6 +23,11 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    env:
+      # Incremental files and debug info are most of desktop/target and are no use to a fresh CI build,
+      # so leaving them out keeps the cache small enough to save on the runner's disk.
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
     defaults:
       run:
         working-directory: desktop
@@ -36,6 +41,36 @@ jobs:
         run: |
           rustup toolchain install
           rustup show active-toolchain
+      # The editor is its own workspace, so its build output is in desktop/target.
+      # Pull request runs only restore (from master); pushes and scheduled runs save.
+      - name: Restore the Cargo cache
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: &cached |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            desktop/target
+          key: desktop-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-${{ hashFiles('desktop/Cargo.lock') }}
+          restore-keys: desktop-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
+      # Agent remote control (docs/agents/remote-control.md) is off by default; keep it compiling.
+      - run: cargo clippy --locked --all-targets --features remote -- -D warnings
       - run: cargo build --locked
+      # The editor's tests drive egui and Bevy in memory, so they need no display.
+      - run: cargo test --locked
+      # The remote-control gate's own tests (desktop/src/remote.rs) need the feature.
+      - run: cargo test --locked --features remote
+      - name: Save the Cargo cache
+        if: github.event_name != 'pull_request' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: *cached
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+      # Shows how much room the build and cache leave; with incremental files and debug info off,
+      # a cold build left 7.2G free by df (December 2026), so no toolchains need removing.
+      - name: Show free disk space
+        if: always()
+        working-directory: .
+        run: df -h /
