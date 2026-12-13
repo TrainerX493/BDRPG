@@ -27,7 +27,7 @@ use std::process::ExitCode;
 
 const USAGE: &str = "Usage: bdrpg-editor PROJECT_DIR [--map ID] [--elevation N] \
                      [--view X,Z,ZOOM] [--size WIDTHxHEIGHT] [--scale FACTOR] \
-                     [--grid on|off] [--generated-walls on|off] \
+                     [--grid on|off] [--generated-walls on|off] [--color-elevations on|off] \
                      [--capture OUT.png [--theme dark|light] | --bench pan|paint|walls|fill]";
 
 struct Args {
@@ -42,6 +42,7 @@ struct Args {
     theme: Option<egui::Theme>,
     grid: bool,
     generated_walls: bool,
+    color_elevations: bool,
 }
 
 fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
@@ -57,6 +58,7 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
         theme: None,
         grid: true,
         generated_walls: true,
+        color_elevations: false,
     };
     let mut project = None;
     while let Some(arg) = args.next() {
@@ -108,16 +110,16 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
                     _ => return Err(bad("--theme")),
                 });
             }
-            "--grid" | "--generated-walls" => {
+            "--grid" | "--generated-walls" | "--color-elevations" => {
                 let enabled = match value(&arg)?.as_str() {
                     "on" => true,
                     "off" => false,
                     _ => return Err(bad(&arg)),
                 };
-                if arg == "--grid" {
-                    parsed.grid = enabled;
-                } else {
-                    parsed.generated_walls = enabled;
+                match arg.as_str() {
+                    "--grid" => parsed.grid = enabled,
+                    "--generated-walls" => parsed.generated_walls = enabled,
+                    _ => parsed.color_elevations = enabled,
                 }
             }
             "--bench" => {
@@ -263,6 +265,7 @@ fn main() -> ExitCode {
     );
     editor.canvas.show_grid = args.grid;
     editor.canvas.show_generated = args.generated_walls;
+    editor.canvas.color_elevations = args.color_elevations;
     let mut app = App::new();
     app
         // Before the plugins: remote control caps these waits when it is added.
