@@ -199,6 +199,12 @@ fn main() -> ExitCode {
         resolution = resolution.with_scale_factor_override(scale);
     }
     App::new()
+        .insert_resource(if benching {
+            WinitSettings::continuous()
+        } else {
+            WinitSettings::desktop_app()
+        })
+        .add_plugins(remote::plugin)
         .add_plugins((
             DefaultPlugins.set(WindowPlugin {
                 primary_window: Some(Window {
@@ -217,11 +223,6 @@ fn main() -> ExitCode {
             }),
             EguiPlugin::default(),
         ))
-        .insert_resource(if benching {
-            WinitSettings::continuous()
-        } else {
-            WinitSettings::desktop_app()
-        })
         .insert_resource(ClearColor(canvas::BACKGROUND_BEVY))
         .insert_resource(Editor::new(
             session,
@@ -232,7 +233,7 @@ fn main() -> ExitCode {
         .add_systems(Startup, |mut commands: Commands| {
             commands.spawn(Camera2d);
         })
-        .add_plugins((input::plugin, remote::plugin))
+        .add_plugins(input::plugin)
         .add_systems(Update, (redraw_after_resize, guard_close))
         .add_systems(EguiPrimaryContextPass, ui)
         .run();

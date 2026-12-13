@@ -16,17 +16,17 @@ cargo build --locked --features remote
 BDRPG_REMOTE=1 target/debug/bdrpg-editor PROJECT_DIR
 ```
 
-Any value but empty or `0` turns it on. The log says "remote control is listening on localhost:PORT" when the port opens, or how to turn it on when it does not. If another program, such as a second editor, already holds the port, the log says so and remote control stays off, so requests would reach that other program instead: give each editor its own `BRP_EXTRAS_PORT`.
+Any value but empty or `0` turns it on. The log says "remote control is listening on localhost:PORT" when the port opens, or how to turn it on when it does not. If another program, such as a second editor, already holds the port, the log says so and remote control stays off, so requests would reach that other program instead: give each editor its own `BRP_EXTRAS_PORT`. A value that is not a port from 1 to 65535 also leaves remote control off.
 
 While remote control is on, the editor wakes at least every 50 ms, because it otherwise sleeps until a window event (up to a minute while unfocused) and remote requests are only answered between frames. That costs CPU even while idle: on a software-rendered virtual display it drew about 20 frames a second and used about two and a half cores.
 
 ## Send requests
 
-Every request is a JSON-RPC 2.0 POST:
+Every request is a JSON-RPC 2.0 POST. The helper below uses `BRP_EXTRAS_PORT` when it is set, so export the same value in the shell that sends requests as in the one that started the editor; otherwise requests reach whichever editor holds port 15702.
 
 ```sh
 brp() {
-  curl -s -X POST http://127.0.0.1:15702 -H 'content-type: application/json' \
+  curl -s -X POST "http://127.0.0.1:${BRP_EXTRAS_PORT:-15702}" -H 'content-type: application/json' \
     -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"$1\",\"params\":$2}"
 }
 brp rpc.discover '[]'                                     # list every method
@@ -40,7 +40,7 @@ brp brp_extras/shutdown '{}'                              # closes at once: unsa
 
 The first screenshot after start-up can be black; take another once the editor has drawn a frame.
 
-Mouse positions are in logical pixels, but screenshots are in physical pixels. On a display scaled by 1.5, a point at (300, 150) in a screenshot is `[200,100]` to `move_mouse`: divide by the window's scale factor. `world.query` on the `Window` component reports it under `resolution`: use `scale_factor_override` when it is set, as it is when the editor runs with `--scale`, and `scale_factor` otherwise. A screenshot's width divided by `resolution.width` gives the same number.
+Mouse positions are in logical pixels, but screenshots are in physical pixels. On a display scaled by 1.5, a point at (300, 150) in a screenshot is `[200,100]` to `move_mouse`: divide by the window's scale factor. `world.query` on the `Window` component reports it under `resolution`: use `scale_factor_override` when it is set, as it is when the editor runs with `--scale`, and `scale_factor` otherwise.
 
 `brp_extras/shutdown` quits without the editor's unsaved-changes prompt. Save first with the editor's save shortcut (`send_keys` with `ControlLeft` and `KeyS`) if the work should be kept.
 

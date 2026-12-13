@@ -8,21 +8,22 @@ use bevy::prelude::*;
 
 /// The environment variable that turns remote control on in a `remote` build.
 pub const ENABLE: &str = "BDRPG_REMOTE";
+/// The environment variable that moves remote control off its default port.
+#[cfg(feature = "remote")]
+const PORT: &str = "BRP_EXTRAS_PORT";
 
 /// Whether the variable asks for remote control: set to anything but empty or "0".
 fn requested(value: Option<std::ffi::OsString>) -> bool {
     value.is_some_and(|v| !v.is_empty() && v != "0")
 }
 
+/// Add before `DefaultPlugins`: once a render sub-app exists, Bevy also opens a render-world server
+/// on port 15703, which `BRP_EXTRAS_PORT` does not move.
 pub fn plugin(app: &mut App) {
-    let requested = requested(std::env::var_os(ENABLE));
     #[cfg(feature = "remote")]
-    {
-        let (port, _) = bevy_brp_extras::BrpExtrasPlugin::default().get_effective_port();
-        install(app, requested, port);
-    }
+    install(app, std::env::var_os(ENABLE), std::env::var_os(PORT));
     #[cfg(not(feature = "remote"))]
-    if requested {
+    if requested(std::env::var_os(ENABLE)) {
         warn!(
             "{ENABLE} is set, but this build has no remote control; rebuild with --features remote"
         );
@@ -30,17 +31,35 @@ pub fn plugin(app: &mut App) {
     let _ = app;
 }
 
-/// Opens remote control on `port` if it was requested and nothing else holds the port, and says
-/// whether it did.
+/// Opens remote control if `enable` asks for it, `port` is absent or a valid port, and nothing
+/// else holds that port, and says whether it did.
 ///
 /// The remote server binds in the background and fails without a word, so a port already held,
 /// for example by another editor, would leave this one deaf while an agent drove the other. The
 /// port is therefore tried here first, and remote control stays off if it is taken. Another
 /// program could still take the port between this check and the server's bind.
 #[cfg(feature = "remote")]
-fn install(app: &mut App, requested: bool, port: u16) -> bool {
-    if !requested {
+fn install(
+    app: &mut App,
+    enable: Option<std::ffi::OsString>,
+    port: Option<std::ffi::OsString>,
+) -> bool {
+    if !requested(enable) {
         info!("This build has remote control; set {ENABLE}=1 to turn it on");
+        return false;
+    }
+    let port = match port {
+        None => bevy_brp_extras::DEFAULT_REMOTE_PORT,
+        Some(value) => match value.to_str().and_then(|v| v.parse::<u16>().ok()) {
+            Some(port) if port != 0 => port,
+            _ => {
+                error!("{PORT} must be a port from 1 to 65535, not {value:?}; remote control stays off");
+                return false;
+            }
+        },
+    };
+    if app.get_sub_app(bevy::render::RenderApp).is_some() {
+        error!("Remote control was added after the renderer, which would open a second port; it stays off");
         return false;
     }
     if let Err(error) = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, port)) {
@@ -96,7 +115,7 @@ mod tests {
 
     #[cfg(feature = "remote")]
     mod remote {
-        use super::super::install;
+        use super::super::install as install_with;
         use bevy::prelude::*;
         use bevy::winit::{UpdateMode, WinitSettings};
         use bevy_brp_extras::{BrpExtrasPlugin, PortConfigured};
@@ -122,6 +141,37 @@ mod tests {
         fn free_port() -> u16 {
             let probe = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0)).unwrap();
             probe.local_addr().unwrap().port()
+        }
+
+        fn install(app: &mut App, enable: bool, port: u16) -> bool {
+            let enable = enable.then(|| "1".into());
+            install_with(app, enable, Some(port.to_string().into()))
+        }
+
+        #[test]
+        fn only_bdrpg_remote_and_a_valid_port_open_remote_control() {
+            for port in ["0", "65536", "port", ""] {
+                let mut app = app();
+                assert!(
+                    !install_with(&mut app, Some("1".into()), Some(port.into())),
+                    "{port}"
+                );
+                assert!(!app.is_plugin_added::<BrpExtrasPlugin<PortConfigured>>());
+            }
+            let mut app = app();
+            let port = Some(free_port().to_string().into());
+            assert!(!install_with(&mut app, None, port.clone()));
+            assert!(!install_with(&mut app, Some("0".into()), port));
+            assert!(!app.is_plugin_added::<BrpExtrasPlugin<PortConfigured>>());
+        }
+
+        #[test]
+        fn remote_control_refuses_an_app_that_already_renders() {
+            let mut app = app();
+            app.insert_sub_app(bevy::render::RenderApp, bevy::app::SubApp::new());
+
+            assert!(!install(&mut app, true, free_port()));
+            assert!(!app.is_plugin_added::<BrpExtrasPlugin<PortConfigured>>());
         }
 
         #[test]
@@ -153,12 +203,7 @@ mod tests {
 
             assert!(install(&mut app, true, free_port()));
             assert!(app.is_plugin_added::<BrpExtrasPlugin<PortConfigured>>());
-            let waits = waits(&app);
-            assert_eq!(waits.len(), 2);
-            assert!(
-                waits.iter().all(|wait| *wait <= Duration::from_millis(50)),
-                "{waits:?}"
-            );
+            assert_eq!(waits(&app), [Duration::from_millis(50); 2]);
         }
     }
 }
