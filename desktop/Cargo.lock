@@ -532,6 +532,7 @@ dependencies = [
  "bevy",
  "bevy_egui",
  "editor-model",
+ "tempfile",
  "url",
 ]
 

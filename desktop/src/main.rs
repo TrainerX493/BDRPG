@@ -3,6 +3,7 @@ mod canvas;
 mod dialogs;
 mod folder_picker;
 mod input;
+mod shortcuts;
 mod workspace;
 
 use bdrpg::project::MapId;
@@ -15,8 +16,9 @@ use bevy::window::{
 use bevy::winit::WinitSettings;
 use bevy_egui::{egui, EguiContexts, EguiPlugin, EguiPrimaryContextPass};
 use canvas::{Canvas, View};
-use dialogs::{After, Dialog, Purpose};
+use dialogs::{After, Dialog};
 use editor_model::Session;
+use shortcuts::Keymap;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -110,6 +112,7 @@ struct Editor {
     was_focused: bool,
     bench: Option<bench::Bench>,
     dialog: Option<Dialog>,
+    keymap: Keymap,
     /// The Map List row whose details the Inspector shows.
     selected: MapId,
     renaming: Option<Rename>,
@@ -125,6 +128,28 @@ struct Rename {
 }
 
 impl Editor {
+    fn new(
+        session: Session,
+        keymap: Keymap,
+        view: Option<View>,
+        bench: Option<bench::Bench>,
+    ) -> Self {
+        Self {
+            selected: session.map_id(),
+            keymap,
+            session,
+            canvas: Canvas::new(view),
+            message: None,
+            was_focused: true,
+            bench,
+            dialog: None,
+            renaming: None,
+            left_open: true,
+            right_open: true,
+            quit: false,
+        }
+    }
+
     fn replace_session(&mut self, session: Session) {
         self.selected = session.map_id();
         self.session = session;
@@ -165,6 +190,7 @@ fn main() -> ExitCode {
         },
         None => None,
     };
+    let keymap = Keymap::load(session.directory());
     let benching = bench.is_some();
     let mut resolution = WindowResolution::new(args.size.0, args.size.1);
     if let Some(scale) = args.scale {
@@ -195,19 +221,12 @@ fn main() -> ExitCode {
             WinitSettings::desktop_app()
         })
         .insert_resource(ClearColor(canvas::BACKGROUND_BEVY))
-        .insert_resource(Editor {
-            selected: session.map_id(),
+        .insert_resource(Editor::new(
             session,
-            canvas: Canvas::new(args.view.or_else(|| args.bench.map(bench::default_view))),
-            message: None,
-            was_focused: true,
+            keymap,
+            args.view.or_else(|| args.bench.map(bench::default_view)),
             bench,
-            dialog: None,
-            renaming: None,
-            left_open: true,
-            right_open: true,
-            quit: false,
-        })
+        ))
         .add_systems(Startup, |mut commands: Commands| {
             commands.spawn(Camera2d);
         })
@@ -266,10 +285,8 @@ fn ui(
     }
     editor.was_focused = window.focused;
 
+    shortcuts::route(&ctx, editor);
     dialogs::poll_folder(&ctx, editor);
-    if editor.dialog.is_none() && !ctx.egui_wants_keyboard_input() {
-        shortcuts(&ctx, editor);
-    }
 
     let mut root = egui::Ui::new(
         ctx.clone(),
@@ -290,47 +307,4 @@ fn ui(
         exit.write(AppExit::Success);
     }
     Ok(())
-}
-
-fn shortcuts(ctx: &egui::Context, editor: &mut Editor) {
-    use egui::{Key, KeyboardShortcut, Modifiers};
-    let command = |key| KeyboardShortcut::new(Modifiers::COMMAND, key);
-    let command_shift = |key| KeyboardShortcut::new(Modifiers::COMMAND | Modifiers::SHIFT, key);
-    let (escape, redo, undo, save_as, save, open, new, quit) = ctx.input_mut(|i| {
-        // Shift first: Ctrl+Z also matches while Shift is held.
-        let redo =
-            i.consume_shortcut(&command_shift(Key::Z)) || i.consume_shortcut(&command(Key::Y));
-        let save_as = i.consume_shortcut(&command_shift(Key::S));
-        (
-            i.key_pressed(Key::Escape),
-            redo,
-            i.consume_shortcut(&command(Key::Z)),
-            save_as,
-            i.consume_shortcut(&command(Key::S)),
-            i.consume_shortcut(&command(Key::O)),
-            i.consume_shortcut(&command(Key::N)),
-            i.consume_shortcut(&command(Key::Q)),
-        )
-    });
-    if escape {
-        editor.session.cancel_stroke();
-    }
-    if undo {
-        editor.session.undo();
-    }
-    if redo {
-        editor.session.redo();
-    }
-    if save {
-        let directory = editor.session.directory().to_path_buf();
-        dialogs::save(editor, directory, false, None, false);
-    } else if save_as {
-        dialogs::ask_folder(editor, Purpose::SaveAs);
-    } else if open {
-        dialogs::ask_folder(editor, Purpose::Open);
-    } else if new {
-        dialogs::ask_folder(editor, Purpose::New);
-    } else if quit {
-        dialogs::request(editor, After::Quit);
-    }
 }

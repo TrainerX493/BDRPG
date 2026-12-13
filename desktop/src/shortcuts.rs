@@ -1,0 +1,577 @@
+use crate::dialogs::{self, After, Purpose};
+use crate::{workspace::BRUSHES, Editor};
+use bevy_egui::egui::{self, Event, Key, KeyboardShortcut, ModifierNames, Modifiers};
+use editor_model::Tool;
+use std::env;
+use std::fs;
+use std::io::{self, Write};
+use std::path::{Path, PathBuf};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Action {
+    New,
+    Open,
+    Save,
+    SaveAs,
+    Quit,
+    Undo,
+    Redo,
+    AlternateRedo,
+    Brush(Tool),
+    Palette,
+}
+
+impl Action {
+    pub fn run(self, editor: &mut Editor) {
+        match self {
+            Self::New => dialogs::ask_folder(editor, Purpose::New),
+            Self::Open => dialogs::ask_folder(editor, Purpose::Open),
+            Self::Save => {
+                let directory = editor.session.directory().to_owned();
+                dialogs::save(editor, directory, false, None, false);
+            }
+            Self::SaveAs => dialogs::ask_folder(editor, Purpose::SaveAs),
+            Self::Quit => dialogs::request(editor, After::Quit),
+            Self::Undo => {
+                editor.session.undo();
+            }
+            Self::Redo | Self::AlternateRedo => {
+                editor.session.redo();
+            }
+            Self::Brush(tool) => {
+                editor.session.cancel_stroke();
+                editor.session.tool = tool;
+            }
+            Self::Palette => {
+                editor.message = Some("The Quick Tool Palette arrives in a later build".into());
+            }
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct Binding {
+    action: Action,
+    name: &'static str,
+    shortcut: KeyboardShortcut,
+}
+
+fn defaults() -> Vec<Binding> {
+    use Action::*;
+    let command = Modifiers::COMMAND;
+    let shifted = command | Modifiers::SHIFT;
+    let bind = |action, name, modifiers, key| Binding {
+        action,
+        name,
+        shortcut: KeyboardShortcut::new(modifiers, key),
+    };
+    let mut bindings = vec![
+        bind(New, "New project", command, Key::N),
+        bind(Open, "Open", command, Key::O),
+        bind(Save, "Save", command, Key::S),
+        bind(SaveAs, "Save As", shifted, Key::S),
+        bind(Quit, "Quit", command, Key::Q),
+        bind(Undo, "Undo", command, Key::Z),
+        bind(Redo, "Redo", shifted, Key::Z),
+        bind(AlternateRedo, "Alternate redo", command, Key::Y),
+    ];
+    for (tool, key, name, _) in BRUSHES {
+        bindings.push(bind(Brush(tool), name, Modifiers::NONE, key));
+    }
+    bindings.push(bind(Palette, "Quick Tool Palette", Modifiers::NONE, Key::P));
+    bindings
+}
+
+fn display(shortcut: KeyboardShortcut) -> String {
+    shortcut.format(&ModifierNames::NAMES, cfg!(target_os = "macos"))
+}
+
+fn press(event: &Event) -> Option<KeyboardShortcut> {
+    let Event::Key {
+        key,
+        pressed: true,
+        repeat: false,
+        modifiers,
+        ..
+    } = *event
+    else {
+        return None;
+    };
+    if cfg!(target_os = "macos") && modifiers.ctrl && !modifiers.command {
+        return None;
+    }
+    let modifiers = Modifiers {
+        command: modifiers.command || modifiers.ctrl,
+        shift: modifiers.shift,
+        alt: modifiers.alt,
+        ..Modifiers::NONE
+    };
+    Some(KeyboardShortcut::new(modifiers, key))
+}
+
+pub fn route(ctx: &egui::Context, editor: &mut Editor) {
+    if !editor.was_focused
+        || editor.dialog.is_some()
+        || editor.renaming.is_some()
+        || ctx.egui_wants_keyboard_input()
+    {
+        return;
+    }
+    let mut actions = Vec::new();
+    ctx.input_mut(|input| {
+        input.events.retain(|event| {
+            let Some(key) = press(event) else { return true };
+            if key.logical_key == Key::Escape {
+                editor.session.cancel_stroke();
+                return true;
+            }
+            if let Some(binding) = editor.keymap.bindings.iter().find(|b| b.shortcut == key) {
+                actions.push(binding.action);
+                return false;
+            }
+            true
+        });
+    });
+    for action in actions {
+        action.run(editor);
+        if editor.dialog.is_some() || editor.quit {
+            break;
+        }
+    }
+}
+
+fn validate(
+    bindings: &[Binding],
+    action: Action,
+    shortcut: KeyboardShortcut,
+) -> Result<(), String> {
+    let key = shortcut.logical_key;
+    if !(Key::Num0..=Key::Num9).contains(&key)
+        && !(Key::A..=Key::Z).contains(&key)
+        && !(Key::F1..=Key::F20).contains(&key)
+        && key != Key::Space
+    {
+        return Err("Use a letter, number, function key or Space.".into());
+    }
+    if shortcut.modifiers.command && key == Key::Num0 {
+        return Err("The editor uses that shortcut to reset the zoom.".into());
+    }
+    if let Some(other) = bindings
+        .iter()
+        .find(|b| b.action != action && b.shortcut == shortcut)
+    {
+        return Err(format!(
+            "{} already uses {}. Choose another shortcut.",
+            other.name,
+            display(shortcut)
+        ));
+    }
+    Ok(())
+}
+
+fn config_path() -> Result<PathBuf, String> {
+    let absolute = |name| {
+        env::var_os(name)
+            .map(PathBuf::from)
+            .filter(|p| p.is_absolute())
+    };
+    absolute("XDG_CONFIG_HOME")
+        .or_else(|| absolute("HOME").map(|home| home.join(".config")))
+        .map(|root| root.join("bdrpg/shortcuts.conf"))
+        .ok_or_else(|| "Set XDG_CONFIG_HOME or HOME to an absolute path.".to_owned())
+}
+
+fn check_directory(directory: &Path, project: &Path) -> io::Result<()> {
+    let existing = directory
+        .ancestors()
+        .find(|path| path.exists())
+        .ok_or_else(|| io::Error::other("Cannot locate the config folder"))?;
+    if existing
+        .canonicalize()?
+        .starts_with(project.canonicalize()?)
+    {
+        return Err(io::Error::other(
+            "Choose a config folder outside the project",
+        ));
+    }
+    Ok(())
+}
+
+fn parse_shortcut(value: &str) -> Option<KeyboardShortcut> {
+    let mut modifiers = Modifiers::NONE;
+    let mut parts = value.split('+');
+    let key = Key::from_name(parts.next_back()?)?;
+    for part in parts {
+        let modifier = match part {
+            "Ctrl" => Modifiers::COMMAND,
+            "Alt" => Modifiers::ALT,
+            "Shift" => Modifiers::SHIFT,
+            _ => return None,
+        };
+        if modifiers.contains(modifier) {
+            return None;
+        }
+        modifiers |= modifier;
+    }
+    Some(KeyboardShortcut::new(modifiers, key))
+}
+
+fn read(path: &Path, project: &Path) -> Result<Vec<Binding>, String> {
+    check_directory(path.parent().unwrap(), project).map_err(|e| e.to_string())?;
+    let mut bindings = defaults();
+    match fs::symlink_metadata(path) {
+        Ok(metadata) if !metadata.is_file() => return Err("Expected a regular file".into()),
+        Ok(_) => {}
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(bindings),
+        Err(e) => return Err(e.to_string()),
+    }
+    let text = fs::read_to_string(path).map_err(|e| e.to_string())?;
+    let mut seen = Vec::new();
+    for line in text.lines() {
+        let (name, value) = line.split_once('=').ok_or("Invalid shortcut entry")?;
+        let binding = bindings
+            .iter_mut()
+            .find(|b| b.name == name)
+            .ok_or_else(|| format!("Unknown action {name}"))?;
+        if seen.contains(&name) {
+            return Err(format!("Duplicate entry for {name}"));
+        }
+        seen.push(name);
+        binding.shortcut =
+            parse_shortcut(value).ok_or_else(|| format!("Invalid shortcut for {name}"))?;
+    }
+    for binding in &bindings {
+        validate(&bindings, binding.action, binding.shortcut)?;
+    }
+    Ok(bindings)
+}
+
+pub struct Keymap {
+    bindings: Vec<Binding>,
+    path: Result<PathBuf, String>,
+}
+
+impl Keymap {
+    pub fn load(project: &Path) -> Self {
+        Self::from_path(config_path(), project)
+    }
+
+    fn from_path(path: Result<PathBuf, String>, project: &Path) -> Self {
+        let mut bindings = defaults();
+        let path = path.and_then(|path| {
+            bindings = read(&path, project).map_err(|e| format!("{} — {e}", path.display()))?;
+            Ok(path)
+        });
+        if let Err(e) = &path {
+            eprintln!("Using default shortcuts. {e}");
+        }
+        Self { bindings, path }
+    }
+
+    pub fn hint(&self, action: Action) -> String {
+        display(
+            self.bindings
+                .iter()
+                .find(|b| b.action == action)
+                .expect("action has a binding")
+                .shortcut,
+        )
+    }
+
+    pub fn edit(&self) -> ShortcutDialog {
+        ShortcutDialog {
+            bindings: self.bindings.clone(),
+            recording: None,
+            error: None,
+        }
+    }
+
+    fn save(&mut self, bindings: &[Binding], project: &Path) -> Result<(), String> {
+        let path = self.path.as_ref().map_err(Clone::clone)?;
+        if read(path, project)? != self.bindings {
+            return Err("Shortcuts changed on disk. Restart the editor before saving.".into());
+        }
+        let write = || -> io::Result<()> {
+            let directory = path.parent().unwrap();
+            fs::create_dir_all(directory)?;
+            let mut file = tempfile::NamedTempFile::new_in(directory)?;
+            for binding in bindings {
+                writeln!(
+                    file,
+                    "{}={}",
+                    binding.name,
+                    binding.shortcut.format(&ModifierNames::NAMES, false)
+                )?;
+            }
+            file.as_file().sync_all()?;
+            file.persist(path)?;
+            Ok(())
+        };
+        write().map_err(|e| format!("Could not save {} — {e}", path.display()))?;
+        self.bindings.copy_from_slice(bindings);
+        Ok(())
+    }
+}
+
+pub struct ShortcutDialog {
+    bindings: Vec<Binding>,
+    recording: Option<usize>,
+    error: Option<String>,
+}
+
+impl ShortcutDialog {
+    fn capture(&mut self, ctx: &egui::Context) {
+        let Some(index) = self.recording else { return };
+        let Some(key) = ctx.input_mut(|input| {
+            if !input.focused {
+                return None;
+            }
+            let index = input
+                .events
+                .iter()
+                .position(|event| press(event).is_some())?;
+            press(&input.events.remove(index))
+        }) else {
+            return;
+        };
+        self.error = None;
+        if key.logical_key != Key::Escape {
+            if let Err(reason) = validate(&self.bindings, self.bindings[index].action, key) {
+                self.error = Some(reason);
+                return;
+            }
+            self.bindings[index].shortcut = key;
+        }
+        self.recording = None;
+    }
+
+    pub fn show(
+        &mut self,
+        ctx: &egui::Context,
+        modal: egui::Modal,
+        keymap: &mut Keymap,
+        project: &Path,
+    ) -> bool {
+        self.capture(ctx);
+        let response = modal.show(ctx, |ui| {
+            ui.set_width((ctx.content_rect().width() - 64.0).clamp(300.0, 540.0));
+            ui.heading("Shortcuts");
+            if let Err(reason) = &keymap.path {
+                ui.colored_label(
+                    ui.visuals().error_fg_color,
+                    format!("Using defaults. {reason}"),
+                );
+                ui.label("Fix the config and restart to edit shortcuts.");
+                return ui.button("Close").clicked();
+            }
+            ui.label("Choose an action, then press its new shortcut. Esc cancels recording.");
+            egui::ScrollArea::vertical()
+                .max_height((ctx.content_rect().height() - 200.0).max(100.0))
+                .show(ui, |ui| {
+                    ui.columns(2, |columns| {
+                        columns[0].strong("Project and history");
+                        columns[1].strong("Tools");
+                        for (index, binding) in self.bindings.iter().enumerate() {
+                            let tool = matches!(binding.action, Action::Brush(_) | Action::Palette);
+                            let ui = &mut columns[usize::from(tool)];
+                            let recording = self.recording == Some(index);
+                            let hint = if recording {
+                                "Press a key…".to_owned()
+                            } else {
+                                display(binding.shortcut)
+                            };
+                            let button = egui::Button::new(binding.name)
+                                .selected(recording)
+                                .shortcut_text(hint)
+                                .min_size(egui::vec2(ui.available_width(), 24.0));
+                            if ui.add(button).clicked() {
+                                self.recording = Some(index);
+                                self.error = None;
+                            }
+                        }
+                    });
+                });
+            ui.weak("The Quick Tool Palette arrives in a later build. You can set its key now.");
+            if let Some(error) = &self.error {
+                ui.colored_label(ui.visuals().error_fg_color, error);
+            }
+            ui.separator();
+            ui.horizontal(|ui| {
+                let ready = self.recording.is_none() && self.bindings != keymap.bindings;
+                if ui
+                    .add_enabled(ready, egui::Button::new("Save shortcuts"))
+                    .clicked()
+                {
+                    match keymap.save(&self.bindings, project) {
+                        Ok(()) => return true,
+                        Err(e) => self.error = Some(e),
+                    }
+                }
+                if ui.button("Restore defaults").clicked() {
+                    self.bindings = defaults();
+                    self.recording = None;
+                    self.error = None;
+                }
+                ui.button("Cancel").clicked()
+            })
+            .inner
+        });
+        !response.inner && !response.should_close()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{dialogs::Dialog, Rename};
+    use editor_model::Session;
+
+    fn editor(root: &Path) -> Editor {
+        let session = Session::create(&root.join("project")).unwrap();
+        let map = Keymap::from_path(
+            Ok(root.join("config/bdrpg/shortcuts.conf")),
+            session.directory(),
+        );
+        Editor::new(session, map, None, None)
+    }
+
+    fn input(modifiers: Modifiers, key: Key) -> egui::RawInput {
+        let mut input = egui::RawInput::default();
+        for pressed in [true, false] {
+            input.events.push(Event::Key {
+                key,
+                physical_key: None,
+                pressed,
+                repeat: false,
+                modifiers,
+            });
+        }
+        input
+    }
+
+    fn send(editor: &mut Editor, modifiers: Modifiers, key: Key) {
+        egui::Context::default()
+            .run_ui(input(modifiers, key), |ui| route(ui.ctx(), editor))
+            .drop_without_applying_deltas();
+    }
+
+    #[test]
+    fn capture_rejects_conflicts_and_the_rebound_brush_survives_restart() {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = editor(root.path());
+        let mut draft = editor.keymap.edit();
+        let wall = draft
+            .bindings
+            .iter()
+            .position(|b| b.action == Action::Brush(Tool::Wall))
+            .unwrap();
+        draft.recording = Some(wall);
+        let ctx = egui::Context::default();
+        let command = Modifiers::COMMAND | Modifiers::CTRL;
+        ctx.run_ui(input(command, Key::Y), |ui| draft.capture(ui.ctx()))
+            .drop_without_applying_deltas();
+        assert!(draft.error.as_deref().unwrap().contains("Alternate redo"));
+        assert_eq!(draft.bindings[wall].shortcut.logical_key, Key::W);
+        let shifted = command | Modifiers::SHIFT;
+        ctx.run_ui(input(shifted, Key::Y), |ui| draft.capture(ui.ctx()))
+            .drop_without_applying_deltas();
+        assert!(draft.recording.is_none());
+        let project = editor.session.directory();
+        let original = fs::read(project.join("project.json")).unwrap();
+        editor.keymap.save(&draft.bindings, project).unwrap();
+        assert_eq!(fs::read(project.join("project.json")).unwrap(), original);
+        let path = root.path().join("config/bdrpg/shortcuts.conf");
+        let map = Keymap::from_path(Ok(path), project);
+        let mut restarted = Editor::new(Session::open(project, None).unwrap(), map, None, None);
+        send(&mut restarted, Modifiers::NONE, Key::W);
+        assert_eq!(restarted.session.tool, Tool::Floor);
+        send(&mut restarted, shifted, Key::Y);
+        assert_eq!(restarted.session.tool, Tool::Wall);
+    }
+
+    #[test]
+    fn history_save_and_folder_shortcuts_use_exact_modifiers() {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = editor(root.path());
+        let command = Modifiers::COMMAND;
+        let shifted = command | Modifiers::SHIFT;
+        editor.session.begin_stroke((0.5, 0.5));
+        assert!(editor.session.finish_stroke().unwrap());
+        for (modifiers, key) in [(shifted, Key::Z), (command, Key::Y)] {
+            send(&mut editor, command, Key::Z);
+            assert_eq!(editor.session.revision(), 0);
+            send(&mut editor, modifiers, key);
+            assert!(editor.session.can_undo());
+        }
+        send(&mut editor, shifted, Key::S);
+        assert!(matches!(
+            editor.dialog,
+            Some(Dialog::ChooseFolder(Purpose::SaveAs))
+        ));
+        assert!(editor.session.unsaved());
+        editor.dialog = None;
+        send(&mut editor, command, Key::S);
+        assert!(!editor.session.unsaved());
+        send(&mut editor, command, Key::O);
+        assert!(matches!(
+            editor.dialog,
+            Some(Dialog::ChooseFolder(Purpose::Open))
+        ));
+    }
+
+    #[test]
+    fn fields_pending_rename_and_modals_keep_their_keys() {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = editor(root.path());
+        let ctx = egui::Context::default();
+        let mut text = String::new();
+        ctx.run_ui(Default::default(), |ui| {
+            ui.text_edit_singleline(&mut text).request_focus();
+        })
+        .drop_without_applying_deltas();
+        let mut typing = input(Modifiers::NONE, Key::D);
+        typing.events.push(Event::Text("d".into()));
+        ctx.run_ui(typing, |ui| {
+            route(ui.ctx(), &mut editor);
+            ui.text_edit_singleline(&mut text);
+        })
+        .drop_without_applying_deltas();
+        assert_eq!(text, "d");
+        assert_eq!(editor.session.tool, Tool::Floor);
+        editor.renaming = Some(Rename {
+            id: editor.selected,
+            text,
+            started: false,
+        });
+        send(&mut editor, Modifiers::NONE, Key::D);
+        assert_eq!(editor.session.tool, Tool::Floor);
+        editor.renaming = None;
+        editor.dialog = Some(Dialog::Shortcuts(editor.keymap.edit()));
+        send(&mut editor, Modifiers::COMMAND, Key::Q);
+        assert!(!editor.quit);
+        send(&mut editor, Modifiers::NONE, Key::D);
+        assert_eq!(editor.session.tool, Tool::Floor);
+        editor.dialog = None;
+        editor.session.begin_stroke((0.5, 0.5));
+        send(&mut editor, Modifiers::NONE, Key::D);
+        assert_eq!(editor.session.tool, Tool::Door);
+        assert!(editor.session.stroke().is_none());
+    }
+
+    #[test]
+    fn rejects_project_paths_and_preserves_invalid_preferences() {
+        let root = tempfile::tempdir().unwrap();
+        let project = root.path().join("project");
+        fs::create_dir(&project).unwrap();
+        let mut inside = Keymap::from_path(Ok(project.join("bdrpg/shortcuts.conf")), &project);
+        assert!(inside.save(&defaults(), &project).is_err());
+        assert!(!project.join("bdrpg").exists());
+        let path = root.path().join("shortcuts.conf");
+        let invalid = "Wall=E\n";
+        fs::write(&path, invalid).unwrap();
+        let mut map = Keymap::from_path(Ok(path.clone()), &project);
+        assert_eq!(map.hint(Action::Brush(Tool::Wall)), "W");
+        assert!(map.save(&defaults(), &project).is_err());
+        assert_eq!(fs::read_to_string(path).unwrap(), invalid);
+    }
+}

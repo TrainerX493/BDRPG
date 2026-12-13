@@ -122,6 +122,8 @@ T10 feasibility result (#3): `cargo run --example bend_parity` ran the 54 shared
 
 [Owner testing, December 12](https://github.com/TrainerX493/BDRPG/issues/28#issuecomment-7654200903) covers the interactions tried on the initial S1–S4 and folder picker build. The owner accepted floor painting and erasing, brush shapes, wall and door placement, fill modes, panel resizing and collapsing, project and map management, folder dialogs, saving and reopening, undo and redo. This does not cover later changes, every modifier sequence or failure path.
 
+For #45, rebind Wall to Ctrl+Shift+Y after verifying that Ctrl+Y conflicts with Alternate redo. Restart and check both the old and new keys. Type brush keys during rename and in a dialog. Check that a quick Ctrl+O opens the folder picker and that changing tools cancels a pending stroke. Keep the shortcut file outside the project.
+
 ## P2 tracer bullet · 2026-12-10
 
 #38: `crates/editor-model` tests cover one transaction per stroke, overlapping and revisited cells, a side-joined diagonal drag, erasing at one elevation, cancel and no-op strokes (including undo and redo during a drag), unsaved tracking across save, undo and redo, a refused stroke when floor IDs run out, and a byte-identical save, reopen and save. Each test failed under a mutation of the behaviour it protects. `bdrpg-editor --bench pan|paint` on a filled 128² map (release, Intel Iris Xe, Mesa 26.3.1, vsync off, 6 runs, load 1.5–2.6): pan frame p95 3.99 ms (3.79–4.20), paint frame p95 while dragging 3.70 ms (3.58–3.86), commit-to-view p95 51.59 ms (50.41–54.29), idle CPU 0.4–0.5 % of a core; the stroke-release frame took 45–70 ms. The independent review reproduced them at load 5.4–6.8. Touchpad zoom and monitor scale 1.5 remain separate checks.

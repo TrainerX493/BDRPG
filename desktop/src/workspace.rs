@@ -1,6 +1,7 @@
 //! The Grimrock 2-style workspace: Project and Brushes on the left, the Map View in the centre,
 //! and Preview, Inspector and Diagnostics on the right.
-use crate::dialogs::{self, After, Dialog, Purpose};
+use crate::dialogs::Dialog;
+use crate::shortcuts::Action;
 use crate::{Editor, Rename};
 use bdrpg::navigation::FollowError;
 use bdrpg::project::MapId;
@@ -15,23 +16,36 @@ const HEADER: Color32 = Color32::from_rgb(36, 39, 46);
 const OPEN_MAP: Color32 = Color32::from_rgb(255, 210, 140);
 const COLLAPSED: f32 = 22.0;
 
-const BRUSHES: [(Tool, &str, &str); 7] = [
-    (Tool::Floor, "Floor", "Paint floors at the active elevation"),
-    (Tool::Erase, "Erase", "Erase floors at the active elevation"),
-    (Tool::Wall, "Wall", "Paint walls on cell sides"),
-    (Tool::Door, "Door", "Click a side to place one door"),
+pub const BRUSHES: [(Tool, Key, &str, &str); 7] = [
+    (
+        Tool::Floor,
+        Key::F,
+        "Floor",
+        "Paint floors at the active elevation",
+    ),
+    (
+        Tool::Erase,
+        Key::E,
+        "Erase",
+        "Erase floors at the active elevation",
+    ),
+    (Tool::Wall, Key::W, "Wall", "Paint walls on cell sides"),
+    (Tool::Door, Key::D, "Door", "Click a side to place one door"),
     (
         Tool::Opening,
+        Key::O,
         "Opening",
         "Paint openings: a side with no wall, even on the map's outer edge",
     ),
     (
         Tool::Clear,
+        Key::C,
         "Clear",
         "Remove painted walls, doors and openings",
     ),
     (
         Tool::Fill,
+        Key::B,
         "Fill",
         "Click empty space to add floors, or a floor to erase",
     ),
@@ -117,59 +131,24 @@ fn header(ui: &mut egui::Ui, title: &str, right: impl FnOnce(&mut egui::Ui)) {
 fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
     egui::MenuBar::new().ui(ui, |ui| {
         ui.menu_button("File", |ui| {
-            if ui
-                .add(Button::new("New project\u{2026}").shortcut_text("Ctrl+N"))
-                .clicked()
-            {
-                dialogs::ask_folder(editor, Purpose::New);
-            }
-            if ui
-                .add(Button::new("Open\u{2026}").shortcut_text("Ctrl+O"))
-                .clicked()
-            {
-                dialogs::ask_folder(editor, Purpose::Open);
-            }
+            menu_action(ui, editor, Action::New, "New project…", true);
+            menu_action(ui, editor, Action::Open, "Open…", true);
             ui.separator();
-            if ui
-                .add(Button::new("Save").shortcut_text("Ctrl+S"))
-                .clicked()
-            {
-                let directory = editor.session.directory().to_path_buf();
-                dialogs::save(editor, directory, false, None, false);
-            }
-            if ui
-                .add(Button::new("Save As\u{2026}").shortcut_text("Ctrl+Shift+S"))
-                .clicked()
-            {
-                dialogs::ask_folder(editor, Purpose::SaveAs);
-            }
+            menu_action(ui, editor, Action::Save, "Save", true);
+            menu_action(ui, editor, Action::SaveAs, "Save As…", true);
             ui.separator();
-            if ui
-                .add(Button::new("Quit").shortcut_text("Ctrl+Q"))
-                .clicked()
-            {
-                dialogs::request(editor, After::Quit);
-            }
+            menu_action(ui, editor, Action::Quit, "Quit", true);
         });
         ui.menu_button("Edit", |ui| {
-            let session = &mut editor.session;
-            if ui
-                .add_enabled(
-                    session.can_undo(),
-                    Button::new("Undo").shortcut_text("Ctrl+Z"),
-                )
-                .clicked()
-            {
-                session.undo();
-            }
-            if ui
-                .add_enabled(
-                    session.can_redo(),
-                    Button::new("Redo").shortcut_text("Ctrl+Shift+Z"),
-                )
-                .clicked()
-            {
-                session.redo();
+            let undo = editor.session.can_undo();
+            let redo = editor.session.can_redo();
+            menu_action(ui, editor, Action::Undo, "Undo", undo);
+            menu_action(ui, editor, Action::Redo, "Redo", redo);
+            ui.separator();
+            if ui.button("Shortcuts…").clicked() {
+                editor.session.cancel_stroke();
+                editor.dialog = Some(Dialog::Shortcuts(editor.keymap.edit()));
+                ui.close();
             }
         });
         ui.menu_button("View", |ui| {
@@ -183,6 +162,20 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
             ui.checkbox(&mut editor.right_open, "Preview, Inspector and Diagnostics");
         });
     });
+}
+
+fn menu_action(ui: &mut egui::Ui, editor: &mut Editor, action: Action, label: &str, enabled: bool) {
+    let mut hint = editor.keymap.hint(action);
+    if action == Action::Redo {
+        hint += " / ";
+        hint += &editor.keymap.hint(Action::AlternateRedo);
+    }
+    if ui
+        .add_enabled(enabled, Button::new(label).shortcut_text(hint))
+        .clicked()
+    {
+        action.run(editor);
+    }
 }
 
 fn left_column(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
@@ -336,16 +329,18 @@ fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) {
     egui::ScrollArea::vertical()
         .auto_shrink(false)
         .show(ui, |ui| {
-            for (tool, name, hint) in BRUSHES {
+            for (tool, _, name, hint) in BRUSHES {
+                let action = Action::Brush(tool);
                 if ui
                     .add(
                         Button::selectable(editor.session.tool == tool, name)
+                            .shortcut_text(editor.keymap.hint(action))
                             .min_size(vec2(ui.available_width(), 0.0)),
                     )
                     .on_hover_text(hint)
                     .clicked()
                 {
-                    editor.session.tool = tool;
+                    action.run(editor);
                 }
             }
         });
