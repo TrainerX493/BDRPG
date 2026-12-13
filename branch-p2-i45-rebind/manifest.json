@@ -1,0 +1,46 @@
+{
+  "title": "Rebinding editor shortcuts",
+  "base": "b0d9b908baf073a2d569946c4d2db79f71e8385a",
+  "after": "50e013863b45888955a0e54b1ba32148bc4bbf7d",
+  "createdAt": "2026-12-13T06:00:08.907490+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "menu",
+      "name": "menu",
+      "note": "Give Edit a short click after a pause at 1\u00d7. In this run the earlier release did not open its menu. The new release opens Edit and offers Shortcuts.",
+      "before": "before/menu.png",
+      "after": "after/menu.png",
+      "beforeSHA256": "e029aff75eb614358737381015cd99489aaeb7845b2a04da0ad215aba1d776b8",
+      "afterSHA256": "51fbaa34cc2cfb4fcbdb9b1fb8ba9507c6f3d81e789531219465c09d29da0283",
+      "identical": false,
+      "changedPercent": 0.44,
+      "diff": "diff/menu.png"
+    },
+    {
+      "id": "conflict",
+      "name": "conflict",
+      "note": "The same click at 1.5\u00d7 left Edit closed on the earlier release, which has no shortcut editor. In the new dialog, Wall refuses Ctrl+Y and identifies Alternate redo as the current owner.",
+      "before": "before/conflict.png",
+      "after": "after/conflict.png",
+      "beforeSHA256": "ca54bdb9d3965c03003908884a3bd3f3932ec48b6666905f6290a952515710b1",
+      "afterSHA256": "2c0194707aaa43b81d6c23886e379db8faa24799dfc4b8a0c7edca418da134a6",
+      "identical": false,
+      "changedPercent": 19.14,
+      "diff": "diff/conflict.png"
+    },
+    {
+      "id": "restart",
+      "name": "restart",
+      "note": "Restart with the same user settings. Press W, then Ctrl+Shift+Y. The old release stays on Floor; the new release selects Wall and shows its new binding.",
+      "before": "before/restart.png",
+      "after": "after/restart.png",
+      "beforeSHA256": "3bb059a446eaea9a777be760ce3b8d29fc04362da288991054435bbda9a76078",
+      "afterSHA256": "319c9f1bbc953be9c1244f5215ad7c5f7c36419dfaa1b2766eab5101a5214a7e",
+      "identical": false,
+      "changedPercent": 1.56,
+      "diff": "diff/restart.png"
+    }
+  ]
+}
