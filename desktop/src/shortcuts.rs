@@ -23,6 +23,7 @@ pub enum Action {
 
 impl Action {
     pub fn run(self, editor: &mut Editor) {
+        editor.canvas.close_palette();
         match self {
             Self::New => dialogs::ask_folder(editor, Purpose::New),
             Self::Open => dialogs::ask_folder(editor, Purpose::Open),
@@ -42,9 +43,7 @@ impl Action {
                 editor.session.cancel_stroke();
                 editor.session.tool = tool;
             }
-            Self::Palette => {
-                editor.message = Some("The Quick Tool Palette arrives in a later build".into());
-            }
+            Self::Palette => editor.canvas.request_palette(),
         }
     }
 }
@@ -137,6 +136,7 @@ pub fn route(ctx: &egui::Context, editor: &mut Editor) {
     let mut actions = Vec::new();
     let pass = ctx.cumulative_pass_nr();
     let was_drawing = editor.session.stroke().is_some();
+    let was_open = editor.canvas.palette_open();
     ctx.input_mut(|input| {
         input.events.retain(|event| {
             let Some(key) = press(event) else { return true };
@@ -154,13 +154,16 @@ pub fn route(ctx: &egui::Context, editor: &mut Editor) {
     });
     for action in actions {
         let history = matches!(action, Action::Undo | Action::Redo | Action::AlternateRedo);
-        if history || matches!(action, Action::Brush(_)) {
+        if history || matches!(action, Action::Brush(_)) || editor.canvas.palette_open() {
             editor.canvas.blocked_map_press_pass = Some(pass);
         }
-        // A stroke can start and end before the canvas sees this batch.
+        let dismissing =
+            editor.canvas.palette_open() && (was_open || crate::palette::clicks_only(ctx));
         if history
-            && (was_drawing || (editor.session.editable() && editor.canvas.has_map_press(ctx)))
+            && (was_drawing
+                || (!dismissing && editor.session.editable() && editor.canvas.has_map_press(ctx)))
         {
+            editor.canvas.close_palette();
             editor.session.cancel_stroke();
             continue;
         }
@@ -293,7 +296,7 @@ impl Keymap {
         Self::from_path(config_path(), project)
     }
 
-    fn from_path(path: Result<PathBuf, String>, project: &Path) -> Self {
+    pub(crate) fn from_path(path: Result<PathBuf, String>, project: &Path) -> Self {
         let mut bindings = defaults();
         let path = path.and_then(|path| {
             bindings = read(&path, project).map_err(|e| format!("{} — {e}", path.display()))?;
@@ -429,7 +432,6 @@ impl ShortcutDialog {
                         }
                     });
                 });
-            ui.weak("The Quick Tool Palette arrives in a later build. You can set its key now.");
             if let Some(error) = &self.error {
                 ui.colored_label(ui.visuals().error_fg_color, error);
             }
@@ -560,7 +562,7 @@ mod tests {
                 route(ui.ctx(), editor);
                 editor
                     .canvas
-                    .show(ui, &mut editor.session, &mut editor.message);
+                    .show(ui, &mut editor.session, &mut editor.message, &editor.keymap);
             })
             .drop_without_applying_deltas();
         };
@@ -660,6 +662,7 @@ mod tests {
         frame(&mut e, vec![]);
         for keys in [
             undo(),
+            [input(Modifiers::NONE, Key::P).events, undo()].concat(),
             esc(),
             input(command, Key::Y).events,
             input(command | Modifiers::SHIFT, Key::Z).events,
@@ -667,6 +670,17 @@ mod tests {
             frame(&mut e, [drag(), keys, vec![primary(end, false)]].concat());
             unchanged(&e);
         }
+        frame(
+            &mut e,
+            [
+                drag(),
+                input(Modifiers::NONE, Key::P).events,
+                undo(),
+                vec![primary(end, false), primary(end, true), primary(end, false)],
+            ]
+            .concat(),
+        );
+        unchanged(&e);
         frame(&mut e, drag());
         assert!(e.session.stroke().is_some());
         frame(&mut e, [esc(), undo(), vec![primary(end, false)]].concat());
@@ -871,12 +885,200 @@ mod tests {
         frame(&mut app, &[focus(true), up()]);
         unchanged(&app);
 
+        let right = |state| {
+            WindowEvent::MouseButtonInput(MouseButtonInput {
+                button: MouseButton::Right,
+                state,
+                window,
+            })
+        };
+        frame(&mut app, &[right(ButtonState::Pressed)]);
+        frame(&mut app, &[focus(false), focus(true)]);
+        frame(&mut app, &[right(ButtonState::Released)]);
+        assert!(!app.world().resource::<Editor>().canvas.palette_open());
+        frame(&mut app, &[right(ButtonState::Pressed)]);
+        frame(&mut app, &[focus(false), focus(true)]);
+        frame(
+            &mut app,
+            &[right(ButtonState::Released), right(ButtonState::Pressed)],
+        );
+        assert!(!app.world().resource::<Editor>().canvas.palette_open());
+        frame(&mut app, &[right(ButtonState::Released)]);
+        assert!(app.world().resource::<Editor>().canvas.palette_open());
+        frame(&mut app, &[focus(false), focus(true)]);
+        unchanged(&app);
+
         frame(&mut app, &[moved(640.), down()]);
         frame(&mut app, &[up()]);
         let s = &app.world().resource::<Editor>().session;
         assert_eq!(s.revision(), 2);
         assert!(s.map().dungeon().floors().is_empty());
         assert!(s.can_undo() && s.unsaved());
+    }
+
+    #[test]
+    fn a_shortcut_dismissing_the_palette_cannot_paint_through_it() {
+        use crate::canvas::View;
+        use egui::{pos2, vec2, PointerButton, Rect};
+
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = editor(root.path());
+        editor.session.begin_stroke((0.5, 0.5));
+        editor.session.extend_stroke((1.5, 0.5));
+        assert!(editor.session.finish_stroke().unwrap());
+        let pair = editor.session.map().dungeon().clone();
+        editor.session.tool = Tool::Erase;
+        editor.session.begin_stroke((1.5, 0.5));
+        assert!(editor.session.finish_stroke().unwrap());
+        let single = editor.session.map().dungeon().clone();
+        editor.canvas.set_view(View::new(vec2(0.5, 0.5), 20.));
+
+        let ctx = egui::Context::default();
+        let screen = Rect::from_min_size(pos2(0., 0.), vec2(640., 400.));
+        let frame = |editor: &mut Editor, events| {
+            let raw = egui::RawInput {
+                screen_rect: Some(screen),
+                events,
+                ..Default::default()
+            };
+            ctx.run_ui(raw, |ui| {
+                route(ui.ctx(), editor);
+                editor
+                    .canvas
+                    .show(ui, &mut editor.session, &mut editor.message, &editor.keymap);
+            })
+            .drop_without_applying_deltas();
+        };
+        let palette = || input(Modifiers::NONE, Key::P).events;
+        let open = |editor: &mut Editor| {
+            let anchor = pos2(120., 200.);
+            frame(editor, vec![Event::PointerMoved(anchor)]);
+            frame(editor, palette());
+            let rect = ctx.memory(|m| m.area_rect("quick_tools")).unwrap();
+            assert!(rect.contains(anchor) && !rect.contains(screen.center()));
+        };
+        let click = [true, false].map(|pressed| Event::PointerButton {
+            pos: screen.center(),
+            button: PointerButton::Primary,
+            pressed,
+            modifiers: Modifiers::NONE,
+        });
+        let ctrl = |key| input(Modifiers::CTRL | Modifiers::COMMAND, key).events;
+
+        open(&mut editor);
+        frame(&mut editor, [click.to_vec(), ctrl(Key::S)].concat());
+        assert_eq!(editor.session.revision(), 2);
+        assert!(!editor.session.unsaved());
+        let disk = Session::open(editor.session.directory(), None).unwrap();
+        assert_eq!(disk.map().dungeon(), &single);
+
+        open(&mut editor);
+        frame(&mut editor, [ctrl(Key::Z), click.to_vec()].concat());
+        assert_eq!(editor.session.map().dungeon(), &pair);
+        assert!(editor.session.unsaved() && editor.session.can_redo());
+
+        frame(
+            &mut editor,
+            [click.to_vec(), palette(), ctrl(Key::Y)].concat(),
+        );
+        assert_eq!(editor.session.map().dungeon(), &single);
+        assert!(!editor.session.unsaved());
+
+        for key in [Key::S, Key::Z] {
+            frame(&mut editor, vec![click[0].clone()]);
+            assert!(editor.session.stroke().is_some());
+            frame(
+                &mut editor,
+                [vec![click[1].clone()], palette(), ctrl(key)].concat(),
+            );
+            assert!(editor.session.stroke().is_none());
+            assert_eq!(editor.session.map().dungeon(), &single);
+            assert!(!editor.session.unsaved() && !editor.session.can_redo());
+        }
+
+        frame(&mut editor, click.to_vec());
+        assert_eq!(editor.session.revision(), 3);
+        assert!(editor.session.map().dungeon().floors().is_empty());
+    }
+
+    fn open_palette(ctx: &egui::Context, e: &mut Editor) -> egui::Rect {
+        for events in [
+            vec![Event::PointerMoved(egui::pos2(670., 390.))],
+            input(Modifiers::NONE, Key::P).events,
+            vec![],
+        ] {
+            workspace_batch(ctx, e, events).drop_without_applying_deltas();
+        }
+        assert!(e.canvas.palette_open());
+        ctx.memory(|m| m.area_rect("quick_tools")).unwrap()
+    }
+
+    #[test]
+    fn a_palette_drag_or_hold_cannot_steal_a_later_click() {
+        for drag in [true, false] {
+            let root = tempfile::tempdir().unwrap();
+            let mut e = editor(root.path());
+            e.session.tool = Tool::Wall;
+            let ctx = egui::Context::default();
+            let erase = open_palette(&ctx, &mut e).center() - egui::vec2(0., 46.);
+            let floor = erase - egui::vec2(60., 0.);
+            let mut press = vec![primary(erase, true)];
+            if drag {
+                press.push(Event::PointerMoved(floor));
+            } else {
+                ctx.options_mut(|o| o.input_options.max_click_duration = 0.);
+            }
+            workspace_batch(&ctx, &mut e, press).drop_without_applying_deltas();
+            let release_then_click = vec![
+                Event::PointerMoved(erase),
+                primary(erase, false),
+                Event::PointerMoved(floor),
+                primary(floor, true),
+                primary(floor, false),
+            ];
+            workspace_batch(&ctx, &mut e, release_then_click).drop_without_applying_deltas();
+            assert_eq!(e.session.tool, Tool::Floor);
+        }
+    }
+
+    #[test]
+    fn palette_dismissals_cannot_pick_another_tool_or_edit_the_map() {
+        use egui::{pos2, vec2};
+        let root = tempfile::tempdir().unwrap();
+        let mut e = editor(root.path());
+        e.session.tool = Tool::Wall;
+        let ctx = egui::Context::default();
+        let frame = |e: &mut Editor, events| {
+            workspace_batch(&ctx, e, events).drop_without_applying_deltas()
+        };
+        let rect = open_palette(&ctx, &mut e);
+        let erase = rect.center() - vec2(0., 46.);
+        frame(&mut e, vec![primary(erase, true)]);
+        let esc = input(Modifiers::NONE, Key::Escape).events;
+        frame(&mut e, [esc, vec![primary(erase, false)]].concat());
+        assert!(!e.canvas.palette_open() && e.session.tool == Tool::Wall);
+
+        let outside = rect.center_top() - vec2(0., 2.);
+        let exterior = pos2(429., 38.);
+        let click = |p, trail| {
+            vec![
+                primary(p, true),
+                primary(p, false),
+                Event::PointerMoved(trail),
+            ]
+        };
+        for (p, trail) in [(outside, erase), (outside, exterior), (exterior, exterior)] {
+            open_palette(&ctx, &mut e);
+            frame(&mut e, click(p, trail));
+            assert!(!e.canvas.palette_open() && e.session.tool == Tool::Wall);
+            assert_eq!(e.session.revision(), 0);
+        }
+        frame(&mut e, click(exterior, exterior));
+        assert_eq!(e.session.revision(), 1);
+
+        open_palette(&ctx, &mut e);
+        frame(&mut e, click(erase - vec2(34., 0.), erase - vec2(26., 0.)));
+        assert!(!e.canvas.palette_open() && e.session.tool == Tool::Floor);
     }
 
     #[test]
@@ -1053,5 +1255,50 @@ mod tests {
         assert_eq!(e.session.tool, Tool::Floor);
         frame(&mut e, [click(cell), click(pos2(833., 400.))].concat());
         assert_eq!(e.session.map().dungeon().floors().len(), 2);
+    }
+
+    #[test]
+    fn a_menu_cannot_act_behind_the_palette() {
+        use egui::{pos2, Popup};
+        let root = tempfile::tempdir().unwrap();
+        let mut e = editor(root.path());
+        e.session.begin_stroke((0.5, 0.5));
+        assert!(e.session.finish_stroke().unwrap());
+        let ctx = egui::Context::default();
+        let frame = |e: &mut Editor, events| {
+            workspace_batch(&ctx, e, events).drop_without_applying_deltas()
+        };
+        let click = |pos| {
+            vec![
+                Event::PointerMoved(pos),
+                primary(pos, true),
+                primary(pos, false),
+            ]
+        };
+        let palette = || input(Modifiers::NONE, Key::P).events;
+        let edit = pos2(54., 11.);
+        let undo = pos2(75., 38.);
+        frame(&mut e, vec![]);
+        frame(&mut e, click(edit));
+        frame(&mut e, vec![]);
+        assert!(Popup::is_any_open(&ctx));
+        frame(&mut e, [click(undo), palette()].concat());
+        assert!(e.canvas.palette_open() && !Popup::is_any_open(&ctx));
+        frame(
+            &mut e,
+            [click(pos2(429., 100.)), vec![Event::PointerMoved(undo)]].concat(),
+        );
+        assert!(!e.canvas.palette_open() && e.session.revision() == 1);
+
+        frame(&mut e, [click(edit), palette()].concat());
+        assert!(e.canvas.palette_open() && !Popup::is_any_open(&ctx));
+        frame(&mut e, vec![Event::PointerMoved(undo), primary(undo, true)]);
+        frame(&mut e, vec![primary(undo, false)]);
+        assert!(!e.canvas.palette_open() && e.session.revision() == 1);
+
+        frame(&mut e, click(edit));
+        frame(&mut e, vec![]);
+        frame(&mut e, click(undo));
+        assert_eq!(e.session.revision(), 0);
     }
 }
