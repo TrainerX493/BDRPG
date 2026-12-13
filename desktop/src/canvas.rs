@@ -171,7 +171,14 @@ enum Camera {
     Manual(View),
 }
 
+enum Palette {
+    Closed,
+    Requested,
+    Open(Pos2),
+}
+
 pub struct Canvas {
+    palette: Palette,
     camera: Camera,
     plan: Plan,
     /// The pointer owns the session's stroke, so releasing the button commits it.
@@ -183,6 +190,7 @@ pub struct Canvas {
 impl Canvas {
     pub fn new(view: Option<View>) -> Self {
         Self {
+            palette: Palette::Closed,
             camera: view.map_or(Camera::Initial, Camera::Manual),
             plan: Plan::default(),
             drawing: false,
@@ -197,6 +205,18 @@ impl Canvas {
 
     pub fn frame_map(&mut self) {
         self.camera = Camera::FrameMap;
+    }
+
+    pub fn palette_open(&self) -> bool {
+        !matches!(self.palette, Palette::Closed)
+    }
+
+    pub fn request_palette(&mut self) {
+        self.palette = Palette::Requested;
+    }
+
+    pub fn close_palette(&mut self) {
+        self.palette = Palette::Closed;
     }
 
     // Shortcuts run before layout. Test each press against the map the user saw,
@@ -231,7 +251,13 @@ impl Canvas {
             })
     }
 
-    pub fn show(&mut self, ui: &mut egui::Ui, session: &mut Session, message: &mut Option<String>) {
+    pub fn show(
+        &mut self,
+        ui: &mut egui::Ui,
+        session: &mut Session,
+        message: &mut Option<String>,
+        keys: &crate::shortcuts::Keymap,
+    ) {
         let size = ui.available_size();
         let (_, rect) = ui.allocate_space(size);
         let response = ui.interact(rect, MAP_VIEW.into(), Sense::click_and_drag());
@@ -241,6 +267,7 @@ impl Canvas {
             .replace(session.map_id())
             .is_some_and(|map| map != session.map_id())
         {
+            self.close_palette();
             self.camera = Camera::Initial;
             self.drawing = false;
         }
@@ -254,6 +281,29 @@ impl Canvas {
             }
             Camera::Manual(view) => view,
         };
+
+        if !ui.is_enabled() {
+            self.paint(ui, frame, view, session, None);
+            return;
+        }
+        let opening = matches!(self.palette, Palette::Requested)
+            || (matches!(self.palette, Palette::Closed) && response.secondary_clicked());
+        // A shortcut may already have dismissed the palette before this drag's release.
+        let blocked = self.blocked_map_press_pass == Some(ui.ctx().cumulative_pass_nr());
+        if opening || blocked {
+            session.cancel_stroke();
+            self.drawing = false;
+        }
+        if opening {
+            self.palette = Palette::Open(response.hover_pos().unwrap_or(frame.center()));
+        }
+        if let Palette::Open(anchor) = self.palette {
+            self.paint(ui, frame, view, session, None);
+            if crate::palette::show(ui.ctx(), frame, anchor, &mut session.tool, keys) {
+                self.close_palette();
+            }
+            return;
+        }
 
         let (events, down) = ui.input(|i| {
             let events: Vec<_> = i
@@ -323,7 +373,7 @@ impl Canvas {
                     modifiers,
                 } if editable && on_map(pos) => {
                     // Pointer events can predate a shortcut or loss of focus in the same pass.
-                    if self.blocked_map_press_pass == Some(ui.ctx().cumulative_pass_nr()) {
+                    if blocked {
                         continue;
                     }
                     if modifiers.shift {
@@ -573,17 +623,16 @@ fn zoom_in_the_same_frame_cannot_enable_or_retarget_a_press() {
     use bdrpg::spatial::{Cell, Side};
     use egui::{Event, Modifiers, MouseWheelUnit, PointerButton, TouchPhase};
 
-    let dir = std::env::temp_dir().join(format!("bdrpg-overview-{}", std::process::id()));
-    std::fs::create_dir(&dir).unwrap();
-    let mut session = Session::create(&dir).unwrap();
+    let root = tempfile::tempdir().unwrap();
+    let mut session = Session::create(&root.path().join("map")).unwrap();
+    let keys =
+        crate::shortcuts::Keymap::from_path(Ok(root.path().join("keys.conf")), session.directory());
     for x in [0.5, 414.5] {
         session.begin_stroke((x, 0.5));
         assert!(session.finish_stroke().unwrap());
     }
     session.save().unwrap();
-    let mut session = Session::open(&dir, None).unwrap();
-    std::fs::remove_file(dir.join("project.json")).unwrap();
-    std::fs::remove_dir(dir).unwrap();
+    let mut session = Session::open(&root.path().join("map"), None).unwrap();
     let revision = session.revision();
     let mut canvas = Canvas::new(None);
     canvas.frame_map();
@@ -596,7 +645,7 @@ fn zoom_in_the_same_frame_cannot_enable_or_retarget_a_press() {
             ..Default::default()
         };
         ctx.run_ui(input, |ui| {
-            canvas.show(ui, session, &mut None);
+            canvas.show(ui, session, &mut None, &keys);
         })
         .drop_without_applying_deltas();
         let Camera::Manual(view) = canvas.camera else {

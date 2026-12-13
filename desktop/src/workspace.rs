@@ -77,6 +77,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     );
     editor.left_open = open != toggle;
 
+    let right_max = (root.available_width() - crate::palette::SIZE.x - 4.0).clamp(170.0, 480.0);
     let mut open = editor.right_open;
     let mut toggle = false;
     egui::Panel::show_switched(
@@ -88,7 +89,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
         egui::Panel::right("right")
             .resizable(true)
             .default_size(230.0)
-            .size_range(170.0..=480.0),
+            .size_range(170.0..=right_max),
         |ui, expanded| {
             if expanded {
                 right_column(ui, editor, &mut toggle);
@@ -104,7 +105,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
         egui::CentralPanel::no_frame().show(ui, |ui| {
             editor
                 .canvas
-                .show(ui, &mut editor.session, &mut editor.message)
+                .show(ui, &mut editor.session, &mut editor.message, &editor.keymap)
         });
     });
 }
