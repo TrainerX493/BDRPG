@@ -1,4 +1,5 @@
 {
+  "name": "bdrpg",
   "private": true,
   "description": "Browser tests for the Passage Workshop page; see tests/browser.",
   "scripts": {
