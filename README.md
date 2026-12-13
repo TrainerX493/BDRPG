@@ -21,14 +21,19 @@ The first command creates a directory containing `project.json`. The second sele
 
 ## Explore Lantern Abbey in the native editor
 
-Generate a fresh project in a new folder, then open it in the [native editor](docs/UI.md#native-editor).
+From the repository root, run these lines together. The [native editor](docs/UI.md#native-editor) opens only if the sample was created successfully. If `target/lantern-abbey` already exists, choose a new folder name in both Cargo commands.
 
 ```sh
-cargo run --example demo_project -- target/lantern-abbey
+mkdir -p target &&
+cargo run --example demo_project -- target/lantern-abbey &&
 cargo run --release --manifest-path desktop/Cargo.toml -- target/lantern-abbey
 ```
 
-The south gate leads through a door to the central stairs. Switch from elevation 0 to 4 to see the raised chamber. The outer corridors connect the two wings.
+Take a look around without editing the map:
+
+1. Choose **View → Frame map**. At elevation **0**, look for the passage at the bottom centre. It leads through a door to the square gap in the middle of the abbey.
+2. Right-click in **Map View** to open the **Quick Tool Palette** (default shortcut: **P**). Choose **Door**, then hover over the edge of a floor square to see where a door would go. Don’t left-click the map.
+3. Above the map, set **Elevation** to **4**. The raised 3×3 chamber sits over the gap. Set **Elevation** back to **0** to see the two wings again.
 
 ## Play the browser workshop
 
