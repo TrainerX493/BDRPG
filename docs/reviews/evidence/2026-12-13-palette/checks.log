@@ -1,0 +1,226 @@
+Quick Tool Palette #50 | corrected source 16917e04b5750c2e8012402026b53b612cc25d22
+Raw log SHA-256 (selected output below):
+d2a16547657221d14119d8a52415a46995b86893c6ce769bb03efff94f61779c  early
+5587c29baf6474995f2a17be3290b8e41671776fd4e73d7105b1d3e5ad43de21  exclusive
+a599f312762513dca98a39200793792e05e490d5ed54bcf9ffaa50f095177de3  before
+6b6258f785e1bc926dcef6322f189e9aa4568fdd09664b0f1726defed8e1b40b  old-releases
+6a6250edb8fd15a111f4148c56406771ae5fc9d70667b6731cf7b6d428ff2ce4  new-releases
+6cc29424e14e6d92318d3e0d96d50a196c5fed706124acda4db5d008ffbfc4c9  after
+7cab60d85dc1fb1a9f0147525e25703ca8d024e12666aa963f1a8f9866091a3f  observations
+5280d543326a5297b4c3c9df99c008bdfb61454756dbc622999039e685bd2e32  mutations
+155afc352480de2288ffe962fddec0c5d528c0dd28ce0d3f36e73ddcee030b12  input
+0d7fa1a0008eaedc3fcff1039f1154972b0e5f556d2ff7f6cd9accc9525a288e  paired
+9f6cc2e0f879068a39b8004edbd48644f01e5ae54312c936eb71530a70b0cbbd  checks
+e82ba0a6036501f5c6a02c3f0bd14b0595bd2d45dd9aec7ae67d71c529c82bf9  post
+6ad243f11784cc7bb2eb2bf80ca673d46b39cded7836c88dff3d1912fbd7d83b  native
+
+Before and after, showing the sixteen changed cases only. Twenty controls were unchanged.
+- case 1x R escape split=false (tool,rev,redo,walls_changed)=(Erase, 1, true, false) floors_after_fresh=0 ok=false
++ case 1x R escape split=false (tool,rev,redo,walls_changed)=(Floor, 1, true, false) floors_after_fresh=1 ok=true
+- case 1x R outside split=false (tool,rev,redo,walls_changed)=(Erase, 1, true, false) floors_after_fresh=0 ok=false
++ case 1x R outside split=false (tool,rev,redo,walls_changed)=(Floor, 1, true, false) floors_after_fresh=1 ok=true
+- case 1x R neighbor split=false (tool,rev,redo,walls_changed)=(Erase, 1, true, false) floors_after_fresh=0 ok=false
++ case 1x R neighbor split=false (tool,rev,redo,walls_changed)=(Floor, 1, true, false) floors_after_fresh=1 ok=true
+- case 1x R toolbar split=false (tool,rev,redo,walls_changed)=(Floor, 3, false, true) floors_after_fresh=1 ok=false
++ case 1x R toolbar split=false (tool,rev,redo,walls_changed)=(Floor, 1, true, false) floors_after_fresh=1 ok=true
+- case 1x J escape split=false (tool,rev,redo,walls_changed)=(Erase, 1, true, false) floors_after_fresh=0 ok=false
++ case 1x J escape split=false (tool,rev,redo,walls_changed)=(Floor, 1, true, false) floors_after_fresh=1 ok=true
+- case 1x J outside split=false (tool,rev,redo,walls_changed)=(Erase, 1, true, false) floors_after_fresh=0 ok=false
++ case 1x J outside split=false (tool,rev,redo,walls_changed)=(Floor, 1, true, false) floors_after_fresh=1 ok=true
+- case 1x J neighbor split=false (tool,rev,redo,walls_changed)=(Erase, 1, true, false) floors_after_fresh=0 ok=false
++ case 1x J neighbor split=false (tool,rev,redo,walls_changed)=(Floor, 1, true, false) floors_after_fresh=1 ok=true
+- case 1x J toolbar split=false (tool,rev,redo,walls_changed)=(Floor, 3, false, true) floors_after_fresh=1 ok=false
++ case 1x J toolbar split=false (tool,rev,redo,walls_changed)=(Floor, 1, true, false) floors_after_fresh=1 ok=true
+- case 1.5x R escape split=false (tool,rev,redo,walls_changed)=(Erase, 1, true, false) floors_after_fresh=0 ok=false
++ case 1.5x R escape split=false (tool,rev,redo,walls_changed)=(Floor, 1, true, false) floors_after_fresh=1 ok=true
+- case 1.5x R outside split=false (tool,rev,redo,walls_changed)=(Erase, 1, true, false) floors_after_fresh=0 ok=false
++ case 1.5x R outside split=false (tool,rev,redo,walls_changed)=(Floor, 1, true, false) floors_after_fresh=1 ok=true
+- case 1.5x R neighbor split=false (tool,rev,redo,walls_changed)=(Erase, 1, true, false) floors_after_fresh=0 ok=false
++ case 1.5x R neighbor split=false (tool,rev,redo,walls_changed)=(Floor, 1, true, false) floors_after_fresh=1 ok=true
+- case 1.5x R toolbar split=false (tool,rev,redo,walls_changed)=(Floor, 3, false, true) floors_after_fresh=1 ok=false
++ case 1.5x R toolbar split=false (tool,rev,redo,walls_changed)=(Floor, 1, true, false) floors_after_fresh=1 ok=true
+- case 1.5x J escape split=false (tool,rev,redo,walls_changed)=(Erase, 1, true, false) floors_after_fresh=0 ok=false
++ case 1.5x J escape split=false (tool,rev,redo,walls_changed)=(Floor, 1, true, false) floors_after_fresh=1 ok=true
+- case 1.5x J outside split=false (tool,rev,redo,walls_changed)=(Erase, 1, true, false) floors_after_fresh=0 ok=false
++ case 1.5x J outside split=false (tool,rev,redo,walls_changed)=(Floor, 1, true, false) floors_after_fresh=1 ok=true
+- case 1.5x J neighbor split=false (tool,rev,redo,walls_changed)=(Erase, 1, true, false) floors_after_fresh=0 ok=false
++ case 1.5x J neighbor split=false (tool,rev,redo,walls_changed)=(Floor, 1, true, false) floors_after_fresh=1 ok=true
+- case 1.5x J toolbar split=false (tool,rev,redo,walls_changed)=(Floor, 3, false, true) floors_after_fresh=1 ok=false
++ case 1.5x J toolbar split=false (tool,rev,redo,walls_changed)=(Floor, 1, true, false) floors_after_fresh=1 ok=true
+
+R1b: 13bd0a4 versus 16917e0; the 36 previously failing cases only.
+- case 1x R E[W E]W[]                          want=Wall?:2 got=Erase:2 open=false redo=true clicks=-c missing_after_click=true ok=false
++ case 1x R E[W E]W[]                          want=Wall?:2 got=Wall:2 open=false redo=true clicks=-c missing_after_click=false ok=true
+- case 1x R E[W E]0[]                          want=Floor?:2 got=Erase:2 open=false redo=true clicks=-c missing_after_click=true ok=false
++ case 1x R E[W E]0[]                          want=Floor?:2 got=Floor:2 open=false redo=true clicks=-c missing_after_click=false ok=true
+- case 1x R E[WE]F[]                           want=Floor?:2 got=Erase:2 open=false redo=true clicks=c missing_after_click=true ok=false
++ case 1x R E[WE]F[]                           want=Floor?:2 got=Floor:2 open=false redo=true clicks=c missing_after_click=false ok=true
+- case 1x R E[ . . . . . . . . . . . . . . . . . . . . ]W[] want=Wall?:2 got=Erase:2 open=false redo=true clicks=---------------------c missing_after_click=true ok=false
++ case 1x R E[ . . . . . . . . . . . . . . . . . . . . ]W[] want=Wall?:2 got=Wall:2 open=false redo=true clicks=---------------------c missing_after_click=false ok=true
+- case 1x R E[W E]t[]                          want=Floor?:2 got=Erase:2 open=false redo=true clicks=-c missing_after_click=true ok=false
++ case 1x R E[W E]t[]                          want=Floor?:2 got=Floor:2 open=false redo=true clicks=-c missing_after_click=false ok=true
+- case 1x J E[W E]W[]                          want=Wall?:2 got=Erase:2 open=false redo=true clicks=-c missing_after_click=true ok=false
++ case 1x J E[W E]W[]                          want=Wall?:2 got=Wall:2 open=false redo=true clicks=-c missing_after_click=false ok=true
+- case 1x J E[W E]0[]                          want=Floor?:2 got=Erase:2 open=false redo=true clicks=-c missing_after_click=true ok=false
++ case 1x J E[W E]0[]                          want=Floor?:2 got=Floor:2 open=false redo=true clicks=-c missing_after_click=false ok=true
+- case 1x J E[WE]F[]                           want=Floor?:2 got=Erase:2 open=false redo=true clicks=c missing_after_click=true ok=false
++ case 1x J E[WE]F[]                           want=Floor?:2 got=Floor:2 open=false redo=true clicks=c missing_after_click=false ok=true
+- case 1x J E[ . . . . . . . . . . . . . . . . . . . . ]W[] want=Wall?:2 got=Erase:2 open=false redo=true clicks=---------------------c missing_after_click=true ok=false
++ case 1x J E[ . . . . . . . . . . . . . . . . . . . . ]W[] want=Wall?:2 got=Wall:2 open=false redo=true clicks=---------------------c missing_after_click=false ok=true
+- case 1x J E[W E]t[]                          want=Floor?:2 got=Erase:2 open=false redo=true clicks=-c missing_after_click=true ok=false
++ case 1x J E[W E]t[]                          want=Floor?:2 got=Floor:2 open=false redo=true clicks=-c missing_after_click=false ok=true
+- case 1x - 0[1jk]0[]                          want=Floor:2 got=Floor:1 open=false redo=true clicks=c missing_after_click=false ok=false
++ case 1x - 0[1jk]0[]                          want=Floor:2 got=Floor:2 open=false redo=true clicks=c missing_after_click=false ok=true
+- case 1x - 0[1jl]0[]                          want=Floor:2 got=Floor:3 open=false redo=false clicks=c missing_after_click=false ok=false
++ case 1x - 0[1jl]0[]                          want=Floor:2 got=Floor:2 open=false redo=true clicks=c missing_after_click=false ok=true
+- case 1x - 0[]0[1jk]                          want=Floor:2 got=Floor:1 open=false redo=true clicks=c missing_after_click=false ok=false
++ case 1x - 0[]0[1jk]                          want=Floor:2 got=Floor:2 open=false redo=true clicks=c missing_after_click=false ok=true
+- case 1x - 0[]0[1jl ]                         want=Floor:2 got=Floor:3 open=false redo=false clicks=c- missing_after_click=false ok=false
++ case 1x - 0[]0[1jl ]                         want=Floor:2 got=Floor:2 open=false redo=true clicks=c- missing_after_click=false ok=true
+- case 1x - 0{ -+ }                            want=Floor:2 got=Floor:2 open=true redo=true clicks=--- missing_after_click=false ok=false
++ case 1x - 0{ -+ }                            want=Floor:2 got=Floor:2 open=false redo=true clicks=--- missing_after_click=false ok=true
+- case 1x - 0{ - +}                            want=Floor:2 got=Floor:2 open=true redo=true clicks=--- missing_after_click=false ok=false
++ case 1x - 0{ - +}                            want=Floor:2 got=Floor:2 open=false redo=true clicks=--- missing_after_click=false ok=true
+- case 1x - 0{ - + }                           want=Floor:2 got=Floor:2 open=true redo=true clicks=---- missing_after_click=false ok=false
++ case 1x - 0{ - + }                           want=Floor:2 got=Floor:2 open=false redo=true clicks=---- missing_after_click=false ok=true
+- case 1x - 0{ ~ }                             want=Floor:2 got=Floor:2 open=true redo=true clicks=--- missing_after_click=false ok=false
++ case 1x - 0{ ~ }                             want=Floor:2 got=Floor:2 open=false redo=true clicks=--- missing_after_click=false ok=true
+- case 1.5x R E[W E]W[]                          want=Wall?:2 got=Erase:2 open=false redo=true clicks=-c missing_after_click=true ok=false
++ case 1.5x R E[W E]W[]                          want=Wall?:2 got=Wall:2 open=false redo=true clicks=-c missing_after_click=false ok=true
+- case 1.5x R E[W E]0[]                          want=Floor?:2 got=Erase:2 open=false redo=true clicks=-c missing_after_click=true ok=false
++ case 1.5x R E[W E]0[]                          want=Floor?:2 got=Floor:2 open=false redo=true clicks=-c missing_after_click=false ok=true
+- case 1.5x R E[WE]F[]                           want=Floor?:2 got=Erase:2 open=false redo=true clicks=c missing_after_click=true ok=false
++ case 1.5x R E[WE]F[]                           want=Floor?:2 got=Floor:2 open=false redo=true clicks=c missing_after_click=false ok=true
+- case 1.5x R E[ . . . . . . . . . . . . . . . . . . . . ]W[] want=Wall?:2 got=Erase:2 open=false redo=true clicks=---------------------c missing_after_click=true ok=false
++ case 1.5x R E[ . . . . . . . . . . . . . . . . . . . . ]W[] want=Wall?:2 got=Wall:2 open=false redo=true clicks=---------------------c missing_after_click=false ok=true
+- case 1.5x R E[W E]t[]                          want=Floor?:2 got=Erase:2 open=false redo=true clicks=-c missing_after_click=true ok=false
++ case 1.5x R E[W E]t[]                          want=Floor?:2 got=Floor:2 open=false redo=true clicks=-c missing_after_click=false ok=true
+- case 1.5x J E[W E]W[]                          want=Wall?:2 got=Erase:2 open=false redo=true clicks=-c missing_after_click=true ok=false
++ case 1.5x J E[W E]W[]                          want=Wall?:2 got=Wall:2 open=false redo=true clicks=-c missing_after_click=false ok=true
+- case 1.5x J E[W E]0[]                          want=Floor?:2 got=Erase:2 open=false redo=true clicks=-c missing_after_click=true ok=false
++ case 1.5x J E[W E]0[]                          want=Floor?:2 got=Floor:2 open=false redo=true clicks=-c missing_after_click=false ok=true
+- case 1.5x J E[WE]F[]                           want=Floor?:2 got=Erase:2 open=false redo=true clicks=c missing_after_click=true ok=false
++ case 1.5x J E[WE]F[]                           want=Floor?:2 got=Floor:2 open=false redo=true clicks=c missing_after_click=false ok=true
+- case 1.5x J E[ . . . . . . . . . . . . . . . . . . . . ]W[] want=Wall?:2 got=Erase:2 open=false redo=true clicks=---------------------c missing_after_click=true ok=false
++ case 1.5x J E[ . . . . . . . . . . . . . . . . . . . . ]W[] want=Wall?:2 got=Wall:2 open=false redo=true clicks=---------------------c missing_after_click=false ok=true
+- case 1.5x J E[W E]t[]                          want=Floor?:2 got=Erase:2 open=false redo=true clicks=-c missing_after_click=true ok=false
++ case 1.5x J E[W E]t[]                          want=Floor?:2 got=Floor:2 open=false redo=true clicks=-c missing_after_click=false ok=true
+- case 1.5x - 0[1jk]0[]                          want=Floor:2 got=Floor:1 open=false redo=true clicks=c missing_after_click=false ok=false
++ case 1.5x - 0[1jk]0[]                          want=Floor:2 got=Floor:2 open=false redo=true clicks=c missing_after_click=false ok=true
+- case 1.5x - 0[1jl]0[]                          want=Floor:2 got=Floor:3 open=false redo=false clicks=c missing_after_click=false ok=false
++ case 1.5x - 0[1jl]0[]                          want=Floor:2 got=Floor:2 open=false redo=true clicks=c missing_after_click=false ok=true
+- case 1.5x - 0[]0[1jk]                          want=Floor:2 got=Floor:1 open=false redo=true clicks=c missing_after_click=false ok=false
++ case 1.5x - 0[]0[1jk]                          want=Floor:2 got=Floor:2 open=false redo=true clicks=c missing_after_click=false ok=true
+- case 1.5x - 0[]0[1jl ]                         want=Floor:2 got=Floor:3 open=false redo=false clicks=c- missing_after_click=false ok=false
++ case 1.5x - 0[]0[1jl ]                         want=Floor:2 got=Floor:2 open=false redo=true clicks=c- missing_after_click=false ok=true
+- case 1.5x - 0{ -+ }                            want=Floor:2 got=Floor:2 open=true redo=true clicks=--- missing_after_click=false ok=false
++ case 1.5x - 0{ -+ }                            want=Floor:2 got=Floor:2 open=false redo=true clicks=--- missing_after_click=false ok=true
+- case 1.5x - 0{ - +}                            want=Floor:2 got=Floor:2 open=true redo=true clicks=--- missing_after_click=false ok=false
++ case 1.5x - 0{ - +}                            want=Floor:2 got=Floor:2 open=false redo=true clicks=--- missing_after_click=false ok=true
+- case 1.5x - 0{ - + }                           want=Floor:2 got=Floor:2 open=true redo=true clicks=---- missing_after_click=false ok=false
++ case 1.5x - 0{ - + }                           want=Floor:2 got=Floor:2 open=false redo=true clicks=---- missing_after_click=false ok=true
+- case 1.5x - 0{ ~ }                             want=Floor:2 got=Floor:2 open=true redo=true clicks=--- missing_after_click=false ok=false
++ case 1.5x - 0{ ~ }                             want=Floor:2 got=Floor:2 open=false redo=true clicks=--- missing_after_click=false ok=true
+
+R1c: 7b2e51a versus 16917e0; the 16 previously failing cases only.
+- case 1x - A[] . 0 . j . m[]U                 want=Floor:2 got=Floor:4 open=false redo=false opens=----cc- menu=MMMMMM- revisions=[2, 2, 2, 2, 2, 2, 4] floors=[(1, 0, 0), (4, -4, -5)] dirty=true missing_after_click=false ok=false
++ case 1x - A[] . 0 . j . m[]U                 want=Floor:2 got=Floor:2 open=false redo=true opens=----cc- menu=MMMM--- revisions=[2, 2, 2, 2, 2, 2, 2] floors=[(1, 0, 0), (2, 1, 0)] dirty=false missing_after_click=false ok=true
+- case 1x - A[] . 0 . j . m[]V                 want=Floor:2 got=Floor:4 open=false redo=false opens=----cc- menu=MMMMMM- revisions=[2, 2, 2, 2, 2, 2, 4] floors=[(1, 0, 0), (2, 1, 0), (3, 2, 0), (4, -4, -5)] dirty=true missing_after_click=false ok=false
++ case 1x - A[] . 0 . j . m[]V                 want=Floor:2 got=Floor:2 open=false redo=true opens=----cc- menu=MMMM--- revisions=[2, 2, 2, 2, 2, 2, 2] floors=[(1, 0, 0), (2, 1, 0)] dirty=false missing_after_click=false ok=true
+- case 1x - A[] . 0 . j . t[]U                 want=Floor:2 got=Floor:1 open=false redo=true opens=----cc- menu=MMMMMM- revisions=[2, 2, 2, 2, 2, 2, 1] floors=[(1, 0, 0)] dirty=true missing_after_click=false ok=false
++ case 1x - A[] . 0 . j . t[]U                 want=Floor:2 got=Floor:2 open=false redo=true opens=----cc- menu=MMMM--- revisions=[2, 2, 2, 2, 2, 2, 2] floors=[(1, 0, 0), (2, 1, 0)] dirty=false missing_after_click=false ok=true
+- case 1x - A[] . 0 . j . t[]V                 want=Floor:2 got=Floor:3 open=false redo=false opens=----cc- menu=MMMMMM- revisions=[2, 2, 2, 2, 2, 2, 3] floors=[(1, 0, 0), (2, 1, 0), (3, 2, 0)] dirty=true missing_after_click=false ok=false
++ case 1x - A[] . 0 . j . t[]V                 want=Floor:2 got=Floor:2 open=false redo=true opens=----cc- menu=MMMM--- revisions=[2, 2, 2, 2, 2, 2, 2] floors=[(1, 0, 0), (2, 1, 0)] dirty=false missing_after_click=false ok=true
+- case 1x - A[] . 0 . j . U[ ]                 want=Floor:2 got=Floor:1 open=false redo=true opens=----cc-- menu=MMMMMMM- revisions=[2, 2, 2, 2, 2, 2, 2, 1] floors=[(1, 0, 0)] dirty=true missing_after_click=false ok=false
++ case 1x - A[] . 0 . j . U[ ]                 want=Floor:2 got=Floor:2 open=false redo=true opens=----cc-- menu=MMMM---- revisions=[2, 2, 2, 2, 2, 2, 2, 2] floors=[(1, 0, 0), (2, 1, 0)] dirty=false missing_after_click=false ok=true
+- case 1x - A[] . 0 . j . V[ ]                 want=Floor:2 got=Floor:3 open=false redo=false opens=----cc-- menu=MMMMMMM- revisions=[2, 2, 2, 2, 2, 2, 2, 3] floors=[(1, 0, 0), (2, 1, 0), (3, 2, 0)] dirty=true missing_after_click=false ok=false
++ case 1x - A[] . 0 . j . V[ ]                 want=Floor:2 got=Floor:2 open=false redo=true opens=----cc-- menu=MMMM---- revisions=[2, 2, 2, 2, 2, 2, 2, 2] floors=[(1, 0, 0), (2, 1, 0)] dirty=false missing_after_click=false ok=true
+- case 1x - 0{ ~ }{ 1 0}                       want=Floor:2 got=Floor:2 open=true redo=true opens=--ccc menu=----- revisions=[2, 2, 2, 2, 2] floors=[(1, 0, 0), (2, 1, 0)] dirty=false missing_after_click=false ok=false
++ case 1x - 0{ ~ }{ 1 0}                       want=Floor:2 got=Floor:2 open=false redo=true opens=----- menu=----- revisions=[2, 2, 2, 2, 2] floors=[(1, 0, 0), (2, 1, 0)] dirty=false missing_after_click=false ok=true
+- case 1x - 0{ -+ }{ 1 0}                      want=Floor:2 got=Floor:2 open=true redo=true opens=--ccc menu=----- revisions=[2, 2, 2, 2, 2] floors=[(1, 0, 0), (2, 1, 0)] dirty=false missing_after_click=false ok=false
++ case 1x - 0{ -+ }{ 1 0}                      want=Floor:2 got=Floor:2 open=false redo=true opens=----- menu=----- revisions=[2, 2, 2, 2, 2] floors=[(1, 0, 0), (2, 1, 0)] dirty=false missing_after_click=false ok=true
+- case 1.5x - A[] . 0 . j . m[]U                 want=Floor:2 got=Floor:4 open=false redo=false opens=----cc- menu=MMMMMM- revisions=[2, 2, 2, 2, 2, 2, 4] floors=[(1, 0, 0), (4, 0, -3)] dirty=true missing_after_click=false ok=false
++ case 1.5x - A[] . 0 . j . m[]U                 want=Floor:2 got=Floor:2 open=false redo=true opens=----cc- menu=MMMM--- revisions=[2, 2, 2, 2, 2, 2, 2] floors=[(1, 0, 0), (2, 1, 0)] dirty=false missing_after_click=false ok=true
+- case 1.5x - A[] . 0 . j . m[]V                 want=Floor:2 got=Floor:4 open=false redo=false opens=----cc- menu=MMMMMM- revisions=[2, 2, 2, 2, 2, 2, 4] floors=[(1, 0, 0), (2, 1, 0), (3, 2, 0), (4, 0, -3)] dirty=true missing_after_click=false ok=false
++ case 1.5x - A[] . 0 . j . m[]V                 want=Floor:2 got=Floor:2 open=false redo=true opens=----cc- menu=MMMM--- revisions=[2, 2, 2, 2, 2, 2, 2] floors=[(1, 0, 0), (2, 1, 0)] dirty=false missing_after_click=false ok=true
+- case 1.5x - A[] . 0 . j . t[]U                 want=Floor:2 got=Floor:1 open=false redo=true opens=----cc- menu=MMMMMM- revisions=[2, 2, 2, 2, 2, 2, 1] floors=[(1, 0, 0)] dirty=true missing_after_click=false ok=false
++ case 1.5x - A[] . 0 . j . t[]U                 want=Floor:2 got=Floor:2 open=false redo=true opens=----cc- menu=MMMM--- revisions=[2, 2, 2, 2, 2, 2, 2] floors=[(1, 0, 0), (2, 1, 0)] dirty=false missing_after_click=false ok=true
+- case 1.5x - A[] . 0 . j . t[]V                 want=Floor:2 got=Floor:3 open=false redo=false opens=----cc- menu=MMMMMM- revisions=[2, 2, 2, 2, 2, 2, 3] floors=[(1, 0, 0), (2, 1, 0), (3, 2, 0)] dirty=true missing_after_click=false ok=false
++ case 1.5x - A[] . 0 . j . t[]V                 want=Floor:2 got=Floor:2 open=false redo=true opens=----cc- menu=MMMM--- revisions=[2, 2, 2, 2, 2, 2, 2] floors=[(1, 0, 0), (2, 1, 0)] dirty=false missing_after_click=false ok=true
+- case 1.5x - A[] . 0 . j . U[ ]                 want=Floor:2 got=Floor:1 open=false redo=true opens=----cc-- menu=MMMMMMM- revisions=[2, 2, 2, 2, 2, 2, 2, 1] floors=[(1, 0, 0)] dirty=true missing_after_click=false ok=false
++ case 1.5x - A[] . 0 . j . U[ ]                 want=Floor:2 got=Floor:2 open=false redo=true opens=----cc-- menu=MMMM---- revisions=[2, 2, 2, 2, 2, 2, 2, 2] floors=[(1, 0, 0), (2, 1, 0)] dirty=false missing_after_click=false ok=true
+- case 1.5x - A[] . 0 . j . V[ ]                 want=Floor:2 got=Floor:3 open=false redo=false opens=----cc-- menu=MMMMMMM- revisions=[2, 2, 2, 2, 2, 2, 2, 3] floors=[(1, 0, 0), (2, 1, 0), (3, 2, 0)] dirty=true missing_after_click=false ok=false
++ case 1.5x - A[] . 0 . j . V[ ]                 want=Floor:2 got=Floor:2 open=false redo=true opens=----cc-- menu=MMMM---- revisions=[2, 2, 2, 2, 2, 2, 2, 2] floors=[(1, 0, 0), (2, 1, 0)] dirty=false missing_after_click=false ok=true
+- case 1.5x - 0{ ~ }{ 1 0}                       want=Floor:2 got=Floor:2 open=true redo=true opens=--ccc menu=----- revisions=[2, 2, 2, 2, 2] floors=[(1, 0, 0), (2, 1, 0)] dirty=false missing_after_click=false ok=false
++ case 1.5x - 0{ ~ }{ 1 0}                       want=Floor:2 got=Floor:2 open=false redo=true opens=----- menu=----- revisions=[2, 2, 2, 2, 2] floors=[(1, 0, 0), (2, 1, 0)] dirty=false missing_after_click=false ok=true
+- case 1.5x - 0{ -+ }{ 1 0}                      want=Floor:2 got=Floor:2 open=true redo=true opens=--ccc menu=----- revisions=[2, 2, 2, 2, 2] floors=[(1, 0, 0), (2, 1, 0)] dirty=false missing_after_click=false ok=false
++ case 1.5x - 0{ -+ }{ 1 0}                      want=Floor:2 got=Floor:2 open=false redo=true opens=----- menu=----- revisions=[2, 2, 2, 2, 2] floors=[(1, 0, 0), (2, 1, 0)] dirty=false missing_after_click=false ok=true
+
+124 Bevy sequences:
+desktop 45807ef788686904b069430a72bd23cf0d77fd25912800114ecc89347d0fa0d5 events 5985f4918596c90726db0302201065420732f35a2ff6350cea0a670c72aede10
+test shortcuts::tests::palette_batches ... palette 1x: 62 Bevy batches, saves/reopens and fresh clicks passed
+palette 1.5x: 62 Bevy batches, saves/reopens and fresh clicks passed
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 3.28s
+
+Combined mutation:
+src/palette.rs: *tool = brush; -> *tool = if brush == Tool::Wall { Tool::Floor } else { brush };
+  expect palette::palette_fits_at_each_corner_and_selects_the_same_brush at palette.rs:268
+src/palette.rs: .default_size(SIZE) -> .default_height(SIZE.y)
+  expect palette::first_right_click_stays_open_at_both_ui_scales at palette.rs:319
+src/canvas.rs: if opening || blocked { -> if opening {
+  expect shortcuts::tests::a_shortcut_dismissing_the_palette_cannot_paint_through_it at shortcuts.rs:995
+src/palette.rs: if input.key_pressed(egui::Key::Escape) { -> if false {
+  expect shortcuts::tests::palette_dismissals_cannot_pick_another_tool_or_edit_the_map at shortcuts.rs:1059
+src/palette.rs: moved_too_far(start, event, limits.max_click_dist) -> moved_too_far(start, event, f32::INFINITY)
+  expect shortcuts::tests::a_palette_drag_or_hold_cannot_steal_a_later_click at shortcuts.rs:1040
+src/shortcuts.rs: crate::palette::clicks_only(ctx) -> ctx.input(|i| i.pointer.primary_clicked()) || crate::palette::clicks_only(ctx)
+  expect shortcuts::tests::cancelling_a_batched_stroke_preserves_both_history_branches at shortcuts.rs:641
+src/canvas.rs: self.cancelled_secondary = cancel && i.pointer.secondary_down(); -> self.cancelled_secondary = false;
+  expect shortcuts::tests::losing_and_regaining_focus_in_one_batch_cancels_map_gestures at shortcuts.rs:898
+src/workspace.rs: egui::Popup::close_all(root.ctx()); -> ();
+  expect shortcuts::tests::a_menu_cannot_act_behind_the_palette at shortcuts.rs:1286
+source sha256: 45807ef788686904b069430a72bd23cf0d77fd25912800114ecc89347d0fa0d5
+mutant sha256: 44aa049fc8f4851febb648a4dd567bbbcf01e9747ec78ae1c2a8286f79356c96
+test result: FAILED. 14 passed; 8 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+PASS: all eight predicted assertions failed, fourteen controls passed, original source verified.
+
+Full checks:
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.05s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+all checks passed
+52afe71dfdbfdf4fb35724857343f5f5e339465e7924a407e19493ecbe91855a  desktop/target/release/bdrpg-editor
+mutation failure (exit 1): AssertionError: ('Ok(None)', 'Err(')
+mutation cancel (exit 1): AssertionError: ('Err("Injected cancellation error")', 'Ok(None)')
+52afe71dfdbfdf4fb35724857343f5f5e339465e7924a407e19493ecbe91855a  desktop/target/release/bdrpg-editor
+desktop post passed
+
+Native captures:
+matching Wall previews: strip, shortcut
+PASS before 1.0 saved unchanged 16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe
+matching Wall previews: strip, shortcut
+PASS before 1.5 saved unchanged 16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe
+matching Wall previews: strip, shortcut, palette
+PASS after 1.0 saved unchanged 16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe
+matching Wall previews: strip, shortcut, palette
+PASS after 1.5 saved unchanged 16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe

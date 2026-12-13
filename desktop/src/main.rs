@@ -3,6 +3,7 @@ mod canvas;
 mod dialogs;
 mod folder_picker;
 mod input;
+mod palette;
 mod shortcuts;
 mod workspace;
 
@@ -291,6 +292,9 @@ fn ui(
     if interrupted && editor.bench.is_none() {
         editor.session.cancel_stroke();
         editor.canvas.blocked_map_press_pass = Some(ctx.cumulative_pass_nr());
+    }
+    if interrupted || editor.dialog.is_some() {
+        editor.canvas.close_palette();
     }
     dialogs::poll_folder(&ctx, editor);
 

@@ -37,6 +37,10 @@ Choose Fill in Brushes, pick its mode above the Map View and click an empty cell
 
 Each drag previews the edit and commits one undo step when you release. Each fill is one undo step. Esc, switching windows or Ctrl+Z during a drag cancels it. Middle-drag pans and the wheel zooms about the cursor. Ctrl+Z undoes and Ctrl+Shift+Z or Ctrl+Y redoes on the open map.
 
+### Quick Tool Palette
+
+Right-click in the Map View or press P to open the Quick Tool Palette. The highlighted tool matches Brushes. Hover over a tool for its shortcut. Click to select it. Press Esc or click outside to cancel. The first outside click closes the palette without changing the map or another control. Opening the palette cancels an unfinished stroke.
+
 ### Shortcuts
 
 Choose **Edit → Shortcuts** to change a key. Choose an action and press the new combination. If another action uses it, try another key or press Esc to stop recording. Save shortcuts applies the changes to all projects for your user account. Cancel discards the draft, including a pending reset to defaults. The keys in this guide are the defaults.
