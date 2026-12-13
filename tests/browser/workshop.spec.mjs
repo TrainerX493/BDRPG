@@ -6,8 +6,9 @@ import { test, expect } from '@playwright/test';
 const page_url = '/Passage%20Workshop.html';
 const cols = 24, rows = 16; // editor/painter.js
 
-// Fail any test whose page throws or logs an error.
-let problems;
+// Fail any test whose page throws or logs an error. The list stays null when the page never
+// opened, such as when the browser failed to start, so that failure is reported alone.
+let problems = null;
 test.beforeEach(async ({ page }) => {
   problems = [];
   page.on('pageerror', error => problems.push(error.message));
@@ -24,7 +25,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.afterEach(() => {
-  expect(problems, 'page errors').toEqual([]);
+  const seen = problems;
+  problems = null;
+  if (seen) expect(seen, 'page errors').toEqual([]);
 });
 
 // The point at the centre of grid cell (x, y), in page coordinates. The painter fits the grid
@@ -48,7 +51,8 @@ async function cellColour(page, x, y) {
   }, [px, py]);
 }
 
-// Moving the pointer off the canvas clears the hover highlight, so only the map is drawn.
+// Moving the pointer off the canvas clears the hover highlight, so only the map is drawn. If a
+// colour check below fails with a slightly different colour, look at the hover first.
 async function leaveCanvas(page) {
   await page.mouse.move(0, 0);
 }
@@ -66,15 +70,15 @@ test('dragging the floor brush paints squares, and undo removes them', async ({ 
 
   await expect(page.locator('#state')).toHaveText('4 floor squares · 0 walls');
   await leaveCanvas(page);
-  for (let x = 4; x <= 7; x++) expect(await cellColour(page, x, 4), `cell ${x},4`).toBe(floor);
-  expect(await cellColour(page, 8, 4), 'cell 8,4').toBe(paper);
+  for (let x = 4; x <= 7; x++) expect(await cellColour(page, x, 4), `cell ${x},4 (hover cleared)`).toBe(floor);
+  expect(await cellColour(page, 8, 4), 'cell 8,4 (hover cleared)').toBe(paper);
 
   await expect(page.locator('#undo')).toBeEnabled();
   await page.locator('#undo').click();
   await expect(page.locator('#state')).toHaveText('0 floor squares · 0 walls');
   await expect(page.locator('#redo')).toBeEnabled();
   await leaveCanvas(page);
-  for (let x = 4; x <= 7; x++) expect(await cellColour(page, x, 4), `cell ${x},4`).toBe(paper);
+  for (let x = 4; x <= 7; x++) expect(await cellColour(page, x, 4), `cell ${x},4 (hover cleared)`).toBe(paper);
   expect(await canvas.screenshot()).toEqual(before);
 });
 
