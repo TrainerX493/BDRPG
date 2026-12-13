@@ -16,7 +16,7 @@ cargo build --locked --features remote
 BDRPG_REMOTE=1 target/debug/bdrpg-editor PROJECT_DIR
 ```
 
-Any value but empty or `0` turns it on. The log says "remote control is listening on localhost:PORT" when the port opens, or how to turn it on when it does not. If another program, such as a second editor, already holds the port, the log says so and remote control stays off, so requests would reach that other program instead: give each editor its own `BRP_EXTRAS_PORT`. An empty `BRP_EXTRAS_PORT` means 15702, and any other value that is not a port from 1 to 65535 leaves remote control off.
+Any value but empty or `0` turns it on. The log says "remote control will listen on localhost:PORT" when it is on, or how to turn it on when it is not. The port opens only once the editor has started, so wait until `brp rpc.discover '[]'` answers before sending other requests. If another program, such as a second editor, already holds the port, the log says so and remote control stays off, so requests would reach that other program instead: give each editor its own `BRP_EXTRAS_PORT`. An empty `BRP_EXTRAS_PORT` means 15702, and any other value that is not a port from 1 to 65535, in plain digits with no leading zero, leaves remote control off.
 
 While remote control is on, the editor wakes at least every 50 ms, because it otherwise sleeps until a window event (up to a minute while unfocused) and remote requests are only answered between frames. That costs CPU even while idle: on a software-rendered virtual display it drew about 20 frames a second and used about two and a half cores.
 
@@ -27,7 +27,10 @@ Every request is a JSON-RPC 2.0 POST. The helper below uses `BRP_EXTRAS_PORT` wh
 ```sh
 brp() {
   local port=${BRP_EXTRAS_PORT:-15702}
-  case $port in *[!0-9]*) echo "BRP_EXTRAS_PORT is not a port: '$port'" >&2; return 1;; esac
+  case $port in 0*|*[!0-9]*) port=bad;; esac
+  if [ "$port" = bad ] || [ ${#port} -gt 5 ] || [ "$port" -gt 65535 ]; then
+    echo "BRP_EXTRAS_PORT is not a port from 1 to 65535: '${BRP_EXTRAS_PORT}'" >&2; return 1
+  fi
   curl -s -X POST "http://127.0.0.1:$port" -H 'content-type: application/json' \
     -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"$1\",\"params\":$2}"
 }
