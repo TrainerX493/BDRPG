@@ -14,7 +14,10 @@ bevy_egui = "=0.43.1"
 # bevy_brp_extras pins image to =0.25.9. Cargo.lock is shared by every build, so normal builds use
 # that version too, and image can only move when this pin does.
 bevy_brp_extras = { version = "=0.24.0", optional = true }
+blake3 = "1"
 editor-model = { path = "../crates/editor-model" }
+image = { version = "0.25", default-features = false, features = ["png"] }
+serde_json = "1"
 tempfile = "3"
 
 [features]

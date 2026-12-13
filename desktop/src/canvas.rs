@@ -86,6 +86,7 @@ struct Plan {
     key: Option<(MapId, u64, Elevation)>,
     floors: Vec<Rect>,
     walls: Vec<Segment>,
+    generated: usize,
     bounds: Option<Rect>,
 }
 
@@ -134,6 +135,7 @@ impl Plan {
                 .filter(|edge| edge.level() == level)
                 .map(|&edge| segment(edge, GENERATED_WALL, Style::Solid)),
         );
+        self.generated = self.walls.len();
         self.walls.extend(
             compiled
                 .boundaries()
@@ -180,6 +182,9 @@ enum Palette {
 pub struct Canvas {
     palette: Palette,
     cancelled_secondary: bool,
+    pub show_grid: bool,
+    pub show_generated: bool,
+    pub drawn: Option<(Rect, View)>,
     camera: Camera,
     plan: Plan,
     /// The pointer owns the session's stroke, so releasing the button commits it.
@@ -193,6 +198,9 @@ impl Canvas {
         Self {
             palette: Palette::Closed,
             cancelled_secondary: false,
+            show_grid: true,
+            show_generated: true,
+            drawn: None,
             camera: view.map_or(Camera::Initial, Camera::Manual),
             plan: Plan::default(),
             drawing: false,
@@ -440,14 +448,19 @@ impl Canvas {
         self.paint(ui, frame, view, session, hover);
     }
 
+    pub fn grid_visible(&self, view: View) -> bool {
+        self.show_grid && view.zoom >= 8.
+    }
+
     fn paint(
-        &self,
+        &mut self,
         ui: &egui::Ui,
         frame: Rect,
         view: View,
         session: &Session,
         hover: Option<(f32, f32)>,
     ) {
+        self.drawn = Some((frame, view));
         let visible = Rect::from_min_max(
             view.to_world(frame, frame.min),
             view.to_world(frame, frame.max),
@@ -466,7 +479,7 @@ impl Canvas {
                 }
             }
         }
-        if view.zoom >= 8.0 {
+        if self.grid_visible(view) {
             let line = 1.0;
             for x in visible.min.x.floor() as i32..=visible.max.x.ceil() as i32 {
                 let sx = view.to_screen(frame, pos2(x as f32, 0.0)).x;
@@ -529,7 +542,12 @@ impl Canvas {
                 .iter()
                 .map(move |&edge| segment(edge, color, style))
         });
-        for wall in self.plan.walls.iter().copied().chain(preview) {
+        let first = if self.show_generated {
+            0
+        } else {
+            self.plan.generated
+        };
+        for wall in self.plan.walls[first..].iter().copied().chain(preview) {
             let extent = Rect::from_two_pos(wall.a, wall.b).expand(margin);
             if !extent.intersects(visible) {
                 continue;

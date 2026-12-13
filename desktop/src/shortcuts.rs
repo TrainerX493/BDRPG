@@ -292,6 +292,13 @@ pub struct Keymap {
 }
 
 impl Keymap {
+    pub fn for_capture() -> Self {
+        Self {
+            bindings: defaults(),
+            path: Err("Capture uses default shortcuts".into()),
+        }
+    }
+
     pub fn load(project: &Path) -> Self {
         Self::from_path(config_path(), project)
     }

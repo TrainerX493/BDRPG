@@ -132,7 +132,11 @@ fn collapsed_strip(ui: &mut egui::Ui, icon: &str, hint: &str) -> bool {
 /// A titled strip across the panel, with optional buttons on its right.
 fn header(ui: &mut egui::Ui, title: &str, right: impl FnOnce(&mut egui::Ui)) {
     egui::Frame::new()
-        .fill(HEADER)
+        .fill(if ui.visuals().dark_mode {
+            HEADER
+        } else {
+            Color32::from_gray(222)
+        })
         .inner_margin(egui::Margin::symmetric(6, 3))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
@@ -173,6 +177,11 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
                 ui.close();
             }
             ui.separator();
+            ui.checkbox(&mut editor.canvas.show_grid, "Grid")
+                .on_hover_text("The grid hides at overview zoom");
+            ui.checkbox(&mut editor.canvas.show_generated, "Generated walls")
+                .on_hover_text("Display only. Painted walls and the map’s exterior-wall setting are unchanged.");
+            ui.separator();
             ui.checkbox(&mut editor.left_open, "Project and Brushes");
             ui.checkbox(&mut editor.right_open, "Preview, Inspector and Diagnostics");
         });
@@ -211,12 +220,6 @@ fn project_panel(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
             .on_hover_text("Hide Project and Brushes")
             .clicked();
     });
-    let directory = editor.session.directory();
-    let full = std::path::absolute(directory).unwrap_or_else(|_| directory.into());
-    let folder = full.file_name().map_or_else(
-        || full.display().to_string(),
-        |n| n.to_string_lossy().into(),
-    );
     ui.horizontal(|ui| {
         let _ = ui.add(Button::selectable(true, "Map List"));
         ui.add_enabled(false, Button::selectable(false, "Outliner"))
@@ -227,11 +230,21 @@ fn project_panel(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
             }
         });
     });
-    ui.label(RichText::new(folder).weak())
-        .on_hover_text(full.display().to_string());
+    let (folder, path) = project_caption(editor.session.directory());
+    ui.label(RichText::new(folder).weak()).on_hover_text(path);
     egui::ScrollArea::vertical()
         .auto_shrink(false)
         .show(ui, |ui| map_list(ui, editor));
+}
+
+/// The folder name is visible even when the project argument is just `.`.
+pub(super) fn project_caption(directory: &std::path::Path) -> (String, String) {
+    let full = std::path::absolute(directory).unwrap_or_else(|_| directory.into());
+    let folder = full.file_name().map_or_else(
+        || full.display().to_string(),
+        |n| n.to_string_lossy().into(),
+    );
+    (folder, full.display().to_string())
 }
 
 fn add_map(editor: &mut Editor) {
@@ -265,7 +278,15 @@ fn map_list(ui: &mut egui::Ui, editor: &mut Editor) {
         }
         let open = id == editor.session.map_id();
         let label = RichText::new(format!("{}  {name}", id.0));
-        let label = if open { label.color(OPEN_MAP) } else { label };
+        let label = if open {
+            label.color(if ui.visuals().dark_mode {
+                OPEN_MAP
+            } else {
+                Color32::from_rgb(76, 42, 0)
+            })
+        } else {
+            label
+        };
         let row = ui
             .add(
                 Button::selectable(editor.selected == id, label)
