@@ -4,7 +4,7 @@ Built with the `remote` feature and started with `BDRPG_REMOTE=1`, the desktop e
 
 ## What the port exposes
 
-The port has no authentication. While it is open, any program on the machine can read and change the editor's world, send it input, write screenshots to any path the editor can write, and close it. That includes a web page open in a local browser: the protocol accepts a plain cross-origin POST, so a page can send requests even though it cannot read the answers. Turn remote control on only while an agent needs it, on a machine you trust, and close the editor afterwards.
+The port has no authentication. While it is open, any program on the machine can read and change the editor's world, send it input, write screenshots to any path the editor can write, and close it. That includes a web page open in a local browser: the protocol accepts a plain cross-origin POST and does not check the Host header, so a page can send requests, and a page that uses DNS rebinding may also read the answers. Turn remote control on only while an agent needs it, on a machine you trust, and close the editor afterwards.
 
 This complements the evidence rules in [z-stack.md](z-stack.md): input sent this way goes through Bevy's input messages, not the operating system, so it does not replace the real-input checks in [WORKFLOW.md](../development/WORKFLOW.md#full-verification-suite).
 
@@ -16,7 +16,7 @@ cargo build --locked --features remote
 BDRPG_REMOTE=1 target/debug/bdrpg-editor PROJECT_DIR
 ```
 
-Any value but empty or `0` turns it on. The log says "remote control is listening" when the port opens, or how to turn it on when it does not.
+Any value but empty or `0` turns it on. The log says "remote control is listening on localhost:PORT" when the port opens, or how to turn it on when it does not. If another program, such as a second editor, already holds the port, the log says so and remote control stays off, so requests would reach that other program instead: give each editor its own `BRP_EXTRAS_PORT`.
 
 While remote control is on, the editor wakes at least every 50 ms, because it otherwise sleeps until a window event (up to a minute while unfocused) and remote requests are only answered between frames. That costs CPU even while idle: on a software-rendered virtual display it drew about 20 frames a second and used about two and a half cores.
 
@@ -40,7 +40,7 @@ brp brp_extras/shutdown '{}'                              # closes at once: unsa
 
 The first screenshot after start-up can be black; take another once the editor has drawn a frame.
 
-Mouse positions are in logical pixels, but screenshots are in physical pixels. On a display scaled by 1.5, a point at (300, 150) in a screenshot is `[200,100]` to `move_mouse`: divide by the window's scale factor, which `world.query` on the `Window` component reports under `resolution`.
+Mouse positions are in logical pixels, but screenshots are in physical pixels. On a display scaled by 1.5, a point at (300, 150) in a screenshot is `[200,100]` to `move_mouse`: divide by the window's scale factor. `world.query` on the `Window` component reports it under `resolution`: use `scale_factor_override` when it is set, as it is when the editor runs with `--scale`, and `scale_factor` otherwise. A screenshot's width divided by `resolution.width` gives the same number.
 
 `brp_extras/shutdown` quits without the editor's unsaved-changes prompt. Save first with the editor's save shortcut (`send_keys` with `ControlLeft` and `KeyS`) if the work should be kept.
 

@@ -24,6 +24,8 @@ The five canonical labels are used verbatim: `needs-triage`, `needs-info`, `read
 
 Unresolved UI choices, before/after evidence, PR evidence and editor audits follow the [Z-Stack evidence policy](docs/agents/z-stack.md). It supplements the mandatory independent review and never replaces it.
 
+To check a change in the running desktop editor (screenshots, keys, mouse input), use its opt-in remote control: see [docs/agents/remote-control.md](docs/agents/remote-control.md).
+
 ### Domain docs
 
 Single-context: root `GLOSSARY.md` plus `docs/adr/`. See `docs/agents/domain.md`.
