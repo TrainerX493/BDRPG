@@ -356,6 +356,13 @@ impl Canvas {
                         *message = Some(format!("Stroke rejected: {err}"));
                     }
                 }
+                // egui can drop a panel click when a map click follows in this pass.
+                // Finish real strokes above, then require a fresh press after a panel release.
+                egui::Event::PointerButton {
+                    pos,
+                    pressed: false,
+                    ..
+                } if !on_map(pos) => break,
                 _ => {}
             }
         }

@@ -984,4 +984,74 @@ mod tests {
         assert!(map.save(&defaults(), &project).is_err());
         assert_eq!(fs::read_to_string(path).unwrap(), invalid);
     }
+
+    #[test]
+    fn a_map_click_cannot_use_a_stale_brush_after_a_panel_press() {
+        use egui::{pos2, vec2};
+        let root = tempfile::tempdir().unwrap();
+        let mut e = editor(root.path());
+        e.session.begin_stroke((0.5, 0.5));
+        assert!(e.session.finish_stroke().unwrap());
+        e.session.save().unwrap();
+        let saved = e.session.map().dungeon().clone();
+        e.session.tool = Tool::Erase;
+        e.canvas
+            .set_view(crate::canvas::View::new(vec2(0.5, 0.5), 160.));
+        let ctx = egui::Context::default();
+        let frame = |e: &mut Editor, events| {
+            workspace_batch(&ctx, e, events).drop_without_applying_deltas()
+        };
+        frame(&mut e, vec![]);
+        let output = workspace_batch(&ctx, &mut e, vec![]);
+        let floor = output
+            .shapes
+            .iter()
+            .find_map(|s| match &s.shape {
+                egui::Shape::Text(t) if t.galley.rows[0].text() == "Floor" => {
+                    Some(t.visual_bounding_rect().center())
+                }
+                _ => None,
+            })
+            .unwrap();
+        output.drop_without_applying_deltas();
+        let click = |p| vec![Event::PointerMoved(p), primary(p, true), primary(p, false)];
+        let cell = pos2(673., 400.);
+        frame(&mut e, [click(floor), click(cell)].concat());
+        assert_eq!(e.session.revision(), 1);
+        assert_eq!(e.session.map().dungeon(), &saved);
+        assert!(!e.session.unsaved() && e.session.stroke().is_none());
+
+        // A panel click can begin in the previous update and still lose its release.
+        e.session.tool = Tool::Erase;
+        frame(
+            &mut e,
+            vec![Event::PointerMoved(floor), primary(floor, true)],
+        );
+        frame(&mut e, [vec![primary(floor, false)], click(cell)].concat());
+        assert_eq!(e.session.revision(), 1);
+        assert_eq!(e.session.map().dungeon(), &saved);
+        assert!(!e.session.unsaved() && e.session.stroke().is_none());
+
+        // Moving over a panel is not a press. A later panel press cannot swallow a release.
+        e.session.tool = Tool::Erase;
+        frame(
+            &mut e,
+            vec![
+                Event::PointerMoved(floor),
+                Event::PointerMoved(cell),
+                primary(cell, true),
+            ],
+        );
+        assert!(e.session.stroke().is_some());
+        frame(
+            &mut e,
+            [vec![primary(cell, false)], click(pos2(30., 660.))].concat(),
+        );
+        assert!(e.session.map().dungeon().floors().is_empty());
+
+        frame(&mut e, click(floor));
+        assert_eq!(e.session.tool, Tool::Floor);
+        frame(&mut e, [click(cell), click(pos2(833., 400.))].concat());
+        assert_eq!(e.session.map().dungeon().floors().len(), 2);
+    }
 }
