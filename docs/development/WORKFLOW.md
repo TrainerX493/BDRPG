@@ -81,6 +81,8 @@ Run `tools/verify.sh` from any directory. It runs these steps in order, stops at
 
 When a change alters a route on purpose, update the expected output in the script and the README together. After a release desktop build, run `tools/verify-desktop.sh` on Linux to check batched pointer and modifier input and the folder picker against an isolated portal. It needs dbus-run-session and PyGObject. Desktop editor changes also need a real-input check of painting, panning and zoom. Bend claims follow the [feasibility gate](../FORMAL-VERIFICATION.md).
 
+[Mutation testing](../../.github/workflows/mutants.yml) runs weekly and on demand from the Actions tab. cargo-mutants makes small changes to the kernel and the editor model and lists, in the run's summary and its `mutants.out` artifact, each change that no test caught. A surviving mutant points at a test worth writing, not at a bug. To check one file locally, install cargo-mutants and run `cargo mutants --workspace -f <file>`, adding `-F <pattern>` to narrow it to matching functions.
+
 ## Checkpoints
 
 - Commit on a branch created from the integration branch, `master` (the default branch).

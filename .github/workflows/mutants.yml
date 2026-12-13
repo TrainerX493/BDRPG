@@ -1,0 +1,67 @@
+# Mutation testing: cargo-mutants makes small changes to the kernel and the editor model
+# (an operator flipped, a function returning a default) and reports each change the tests
+# still pass with. It takes far longer than the suite, so it runs weekly, on demand, and
+# when this file changes. Surviving mutants are a report, not a failure.
+name: mutation tests
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/mutants.yml
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mutants:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the pinned Rust toolchain
+        run: |
+          rustup toolchain install
+          rustup show active-toolchain
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: mutants-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: mutants-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
+        with:
+          tool: cargo-mutants@27.1.0
+      - run: cargo fetch --locked
+      # Exit 2 means some mutants survived and 3 means some timed out: both are results to read.
+      # Any other failure (a broken baseline build or test run) fails the job.
+      - name: Run cargo-mutants on the root workspace
+        run: |
+          status=0
+          cargo mutants --workspace --jobs 2 --cargo-arg=--locked -vV || status=$?
+          {
+            echo "## Mutation testing"
+            echo
+            for kind in caught missed timeout unviable; do
+              echo "- $kind: $(wc -l < "mutants.out/$kind.txt" 2>/dev/null || echo 0)"
+            done
+            if [ -s mutants.out/missed.txt ]; then
+              echo
+              echo "### Survived (no test failed)"
+              echo '```'
+              cat mutants.out/missed.txt
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          case $status in 0|2|3) ;; *) exit "$status" ;; esac
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutants.out
+          path: mutants.out/
+          retention-days: 30
