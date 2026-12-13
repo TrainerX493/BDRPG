@@ -179,6 +179,7 @@ enum Palette {
 
 pub struct Canvas {
     palette: Palette,
+    cancelled_secondary: bool,
     camera: Camera,
     plan: Plan,
     /// The pointer owns the session's stroke, so releasing the button commits it.
@@ -191,6 +192,7 @@ impl Canvas {
     pub fn new(view: Option<View>) -> Self {
         Self {
             palette: Palette::Closed,
+            cancelled_secondary: false,
             camera: view.map_or(Camera::Initial, Camera::Manual),
             plan: Plan::default(),
             drawing: false,
@@ -288,8 +290,14 @@ impl Canvas {
         }
         // A shortcut may already have dismissed the palette before this drag's release.
         let blocked = self.blocked_map_press_pass == Some(ui.ctx().cumulative_pass_nr());
+        // Escape or focus loss can precede the right-button release by several passes.
+        let cancelled = ui.input(|i| {
+            let cancel = blocked || (self.cancelled_secondary && !i.pointer.secondary_pressed());
+            self.cancelled_secondary = cancel && i.pointer.secondary_down();
+            cancel
+        });
         let opening = matches!(self.palette, Palette::Requested)
-            || (!blocked
+            || (!cancelled
                 && matches!(self.palette, Palette::Closed)
                 && response.secondary_clicked());
         if opening || blocked {

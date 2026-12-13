@@ -9,7 +9,36 @@ pub struct Popup {
     anchor: Pos2,
     bounds: Rect,
     slots: [Rect; BRUSHES.len()],
-    pressed: Option<Tool>,
+    pressed: Option<(Tool, Pos2, f64)>,
+}
+
+fn moved_too_far(origin: Pos2, event: &Event, limit: f32) -> bool {
+    matches!(*event, Event::PointerMoved(pos) | Event::PointerButton {
+        pos, button: PointerButton::Primary, pressed: false, ..
+    } if origin.distance(pos) > limit)
+}
+
+// A palette requested alongside Undo or Redo can dismiss clicks, not a drag in the same batch.
+pub fn clicks_only(ctx: &egui::Context) -> bool {
+    let limit = ctx.options(|o| o.input_options.max_click_dist);
+    ctx.input(|input| {
+        let mut origin = None;
+        for event in &input.events {
+            if origin.is_some_and(|start| moved_too_far(start, event, limit)) {
+                return false;
+            }
+            if let Event::PointerButton {
+                pos,
+                button: PointerButton::Primary,
+                pressed,
+                ..
+            } = *event
+            {
+                origin = pressed.then_some(pos);
+            }
+        }
+        origin.is_none()
+    })
 }
 
 impl Popup {
@@ -24,14 +53,26 @@ impl Popup {
 
     // egui hit-tests the last pointer position, even when it moved after release.
     // Resolve the click against the buttons the user saw, before drawing again.
-    fn dismiss(&mut self, input: &egui::InputState, tool: &mut Tool) -> bool {
+    fn dismiss(
+        &mut self,
+        input: &egui::InputState,
+        limits: egui::InputOptions,
+        tool: &mut Tool,
+    ) -> bool {
         if input.key_pressed(egui::Key::Escape) {
             return true;
         }
         if self.bounds == Rect::NOTHING {
             return false;
         }
+        // primary_clicked describes the entire pass, not this release.
         for event in &input.events {
+            if self
+                .pressed
+                .is_some_and(|(_, start, _)| moved_too_far(start, event, limits.max_click_dist))
+            {
+                self.pressed = None;
+            }
             let Event::PointerButton {
                 pos,
                 button,
@@ -53,9 +94,9 @@ impl Popup {
                 .position(|rect| rect.contains(pos))
                 .map(|i| BRUSHES[i].0);
             if pressed {
-                self.pressed = hit;
-            } else if let Some(brush) = self.pressed.take() {
-                if hit == Some(brush) && input.pointer.primary_clicked() {
+                self.pressed = hit.map(|brush| (brush, pos, input.time));
+            } else if let Some((brush, _, start)) = self.pressed.take() {
+                if hit == Some(brush) && input.time - start <= limits.max_click_duration {
                     *tool = brush;
                     return true;
                 }
@@ -72,7 +113,8 @@ pub fn show(
     tool: &mut Tool,
     keys: &Keymap,
 ) -> bool {
-    if ctx.input(|i| popup.dismiss(i, tool)) {
+    let limits = ctx.options(|o| o.input_options);
+    if ctx.input(|i| popup.dismiss(i, limits, tool)) {
         return true;
     }
     let mut picked = false;

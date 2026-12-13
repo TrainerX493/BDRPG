@@ -157,9 +157,8 @@ pub fn route(ctx: &egui::Context, editor: &mut Editor) {
         if history || matches!(action, Action::Brush(_)) || editor.canvas.palette_open() {
             editor.canvas.blocked_map_press_pass = Some(pass);
         }
-        // A visible palette owns the press. A request in this batch cannot take over a drag.
-        let dismissing = editor.canvas.palette_open()
-            && (was_open || ctx.input(|i| i.pointer.primary_clicked()));
+        let dismissing =
+            editor.canvas.palette_open() && (was_open || crate::palette::clicks_only(ctx));
         if history
             && (was_drawing
                 || (!dismissing && editor.session.editable() && editor.canvas.has_map_press(ctx)))
@@ -671,6 +670,17 @@ mod tests {
             frame(&mut e, [drag(), keys, vec![primary(end, false)]].concat());
             unchanged(&e);
         }
+        frame(
+            &mut e,
+            [
+                drag(),
+                input(Modifiers::NONE, Key::P).events,
+                undo(),
+                vec![primary(end, false), primary(end, true), primary(end, false)],
+            ]
+            .concat(),
+        );
+        unchanged(&e);
         frame(&mut e, drag());
         assert!(e.session.stroke().is_some());
         frame(&mut e, [esc(), undo(), vec![primary(end, false)]].concat());
@@ -875,6 +885,19 @@ mod tests {
         frame(&mut app, &[focus(true), up()]);
         unchanged(&app);
 
+        let right = |state| {
+            WindowEvent::MouseButtonInput(MouseButtonInput {
+                button: MouseButton::Right,
+                state,
+                window,
+            })
+        };
+        frame(&mut app, &[right(ButtonState::Pressed)]);
+        frame(&mut app, &[focus(false), focus(true)]);
+        frame(&mut app, &[right(ButtonState::Released)]);
+        assert!(!app.world().resource::<Editor>().canvas.palette_open());
+        unchanged(&app);
+
         frame(&mut app, &[moved(640.), down()]);
         frame(&mut app, &[up()]);
         let s = &app.world().resource::<Editor>().session;
@@ -968,6 +991,46 @@ mod tests {
         assert!(editor.session.map().dungeon().floors().is_empty());
     }
 
+    fn open_palette(ctx: &egui::Context, e: &mut Editor) -> egui::Rect {
+        for events in [
+            vec![Event::PointerMoved(egui::pos2(670., 390.))],
+            input(Modifiers::NONE, Key::P).events,
+            vec![],
+        ] {
+            workspace_batch(ctx, e, events).drop_without_applying_deltas();
+        }
+        assert!(e.canvas.palette_open());
+        ctx.memory(|m| m.area_rect("quick_tools")).unwrap()
+    }
+
+    #[test]
+    fn a_palette_drag_or_hold_cannot_steal_a_later_click() {
+        for drag in [true, false] {
+            let root = tempfile::tempdir().unwrap();
+            let mut e = editor(root.path());
+            e.session.tool = Tool::Wall;
+            let ctx = egui::Context::default();
+            let erase = open_palette(&ctx, &mut e).center() - egui::vec2(0., 46.);
+            let floor = erase - egui::vec2(60., 0.);
+            let mut press = vec![primary(erase, true)];
+            if drag {
+                press.push(Event::PointerMoved(floor));
+            } else {
+                ctx.options_mut(|o| o.input_options.max_click_duration = 0.);
+            }
+            workspace_batch(&ctx, &mut e, press).drop_without_applying_deltas();
+            let release_then_click = vec![
+                Event::PointerMoved(erase),
+                primary(erase, false),
+                Event::PointerMoved(floor),
+                primary(floor, true),
+                primary(floor, false),
+            ];
+            workspace_batch(&ctx, &mut e, release_then_click).drop_without_applying_deltas();
+            assert_eq!(e.session.tool, Tool::Floor);
+        }
+    }
+
     #[test]
     fn palette_dismissals_cannot_pick_another_tool_or_edit_the_map() {
         use egui::{pos2, vec2};
@@ -978,14 +1041,7 @@ mod tests {
         let frame = |e: &mut Editor, events| {
             workspace_batch(&ctx, e, events).drop_without_applying_deltas()
         };
-        let open = |e: &mut Editor| {
-            frame(e, vec![Event::PointerMoved(pos2(670., 390.))]);
-            frame(e, input(Modifiers::NONE, Key::P).events);
-            frame(e, vec![]);
-            assert!(e.canvas.palette_open());
-        };
-        open(&mut e);
-        let rect = ctx.memory(|m| m.area_rect("quick_tools")).unwrap();
+        let rect = open_palette(&ctx, &mut e);
         let erase = rect.center() - vec2(0., 46.);
         frame(&mut e, vec![primary(erase, true)]);
         let esc = input(Modifiers::NONE, Key::Escape).events;
@@ -1002,7 +1058,7 @@ mod tests {
             ]
         };
         for (p, trail) in [(outside, erase), (outside, exterior), (exterior, exterior)] {
-            open(&mut e);
+            open_palette(&ctx, &mut e);
             frame(&mut e, click(p, trail));
             assert!(!e.canvas.palette_open() && e.session.tool == Tool::Wall);
             assert_eq!(e.session.revision(), 0);
@@ -1010,7 +1066,7 @@ mod tests {
         frame(&mut e, click(exterior, exterior));
         assert_eq!(e.session.revision(), 1);
 
-        open(&mut e);
+        open_palette(&ctx, &mut e);
         frame(&mut e, click(erase - vec2(34., 0.), erase - vec2(26., 0.)));
         assert!(!e.canvas.palette_open() && e.session.tool == Tool::Floor);
     }
