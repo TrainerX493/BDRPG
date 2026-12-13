@@ -122,7 +122,7 @@ T10 feasibility result (#3): `cargo run --example bend_parity` ran the 54 shared
 
 [Owner testing, December 12](https://github.com/TrainerX493/BDRPG/issues/28#issuecomment-7654200903) covers the interactions tried on the initial S1–S4 and folder picker build. The owner accepted floor painting and erasing, brush shapes, wall and door placement, fill modes, panel resizing and collapsing, project and map management, folder dialogs, saving and reopening, undo and redo. This does not cover later changes, every modifier sequence or failure path.
 
-For #45, rebind Wall to Ctrl+Shift+Y after verifying that Ctrl+Y conflicts with Alternate redo. Restart and check both the old and new keys. Type brush keys during rename and in a dialog. Check that a quick Ctrl+O opens the folder picker and that changing tools cancels a pending stroke. Keep the shortcut file outside the project.
+For #45, rebind Wall to Ctrl+Shift+Y after verifying that Ctrl+Y conflicts with Alternate redo. Restart and check both the old and new keys. Type brush keys during rename and in a dialog. Check that a quick Ctrl+O opens the folder picker and that changing tools cancels a pending stroke. Keep the shortcut file outside the project. Check that typing an AltGr character and another letter does not select or delete the field. Send a map press, drag, Esc or Undo, and release in one update. Repeat with rebound Undo and Redo and with the release in a later update. Keep both history branches and the saved map intact. Pick Erase in Brushes immediately after a map click. Only a fresh press may erase.
 
 ## P2 tracer bullet · 2026-12-10
 

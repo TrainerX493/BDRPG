@@ -340,6 +340,7 @@ fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) {
                     .on_hover_text(hint)
                     .clicked()
                 {
+                    editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
                     action.run(editor);
                 }
             }

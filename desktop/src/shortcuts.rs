@@ -115,13 +115,33 @@ pub fn route(ctx: &egui::Context, editor: &mut Editor) {
         || editor.renaming.is_some()
         || ctx.egui_wants_keyboard_input()
     {
+        if ctx.text_edit_focused() && !matches!(editor.dialog, Some(dialogs::Dialog::Shortcuts(_)))
+        {
+            // keyboard_events sends AltGr text immediately before its key. TextEdit
+            // would also treat Ctrl+Alt+A as Select All, Ctrl+Alt+U as Delete, etc.
+            ctx.input_mut(|input| {
+                let mut typed = false;
+                input.events.retain(|event| {
+                    let paired = typed && matches!(
+                        event,
+                        Event::Key { key, pressed: true, modifiers, .. }
+                            if modifiers.ctrl && modifiers.alt && (Key::A..=Key::Z).contains(key)
+                    );
+                    typed = matches!(event, Event::Text(text) if !text.is_empty());
+                    !paired
+                });
+            });
+        }
         return;
     }
     let mut actions = Vec::new();
+    let pass = ctx.cumulative_pass_nr();
+    let was_drawing = editor.session.stroke().is_some();
     ctx.input_mut(|input| {
         input.events.retain(|event| {
             let Some(key) = press(event) else { return true };
             if key.logical_key == Key::Escape {
+                editor.canvas.blocked_map_press_pass = Some(pass);
                 editor.session.cancel_stroke();
                 return true;
             }
@@ -133,8 +153,16 @@ pub fn route(ctx: &egui::Context, editor: &mut Editor) {
         });
     });
     for action in actions {
-        if matches!(action, Action::Brush(_)) {
-            editor.canvas.blocked_map_press_pass = Some(ctx.cumulative_pass_nr());
+        let history = matches!(action, Action::Undo | Action::Redo | Action::AlternateRedo);
+        if history || matches!(action, Action::Brush(_)) {
+            editor.canvas.blocked_map_press_pass = Some(pass);
+        }
+        // A stroke can start and end before the canvas sees this batch.
+        if history
+            && (was_drawing || (editor.session.editable() && editor.canvas.has_map_press(ctx)))
+        {
+            editor.session.cancel_stroke();
+            continue;
         }
         action.run(editor);
         if editor.dialog.is_some() || editor.quit {
@@ -567,6 +595,154 @@ mod tests {
         assert!(editor.session.map().dungeon().floors().is_empty());
     }
 
+    fn workspace_batch(
+        ctx: &egui::Context,
+        editor: &mut Editor,
+        events: Vec<Event>,
+    ) -> egui::FullOutput {
+        let raw = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(1366., 768.),
+            )),
+            events,
+            ..Default::default()
+        };
+        ctx.run_ui(raw, |ui| {
+            route(ui.ctx(), editor);
+            crate::workspace::show(ui, editor);
+        })
+    }
+
+    fn primary(pos: egui::Pos2, pressed: bool) -> Event {
+        Event::PointerButton {
+            pos,
+            pressed,
+            button: egui::PointerButton::Primary,
+            modifiers: Modifiers::NONE,
+        }
+    }
+
+    #[test]
+    fn cancelling_a_batched_stroke_preserves_both_history_branches() {
+        use egui::pos2;
+        let dir = tempfile::tempdir().unwrap();
+        let mut e = editor(dir.path());
+        for x in [0.5, 1200.5] {
+            e.session.begin_stroke((x, 0.5));
+            assert!(e.session.finish_stroke().unwrap());
+        }
+        assert!(e.session.undo());
+        e.session.save().unwrap();
+        let saved = e.session.map().dungeon().clone();
+        let unchanged = |e: &Editor| {
+            assert_eq!(e.session.revision(), 1);
+            assert_eq!(e.session.map().dungeon(), &saved);
+            assert!(!e.session.unsaved() && e.session.can_undo() && e.session.can_redo());
+            assert!(e.session.stroke().is_none());
+        };
+        let ctx = egui::Context::default();
+        let frame = |e: &mut Editor, events| {
+            workspace_batch(&ctx, e, events).drop_without_applying_deltas()
+        };
+        let start = pos2(765., 360.);
+        let end = pos2(835., 360.);
+        let drag = || {
+            vec![
+                Event::PointerMoved(start),
+                primary(start, true),
+                Event::PointerMoved(end),
+            ]
+        };
+        let command = Modifiers::COMMAND;
+        let undo = || input(command, Key::Z).events;
+        let esc = || input(Modifiers::NONE, Key::Escape).events;
+        frame(&mut e, vec![]);
+        for keys in [
+            undo(),
+            esc(),
+            input(command, Key::Y).events,
+            input(command | Modifiers::SHIFT, Key::Z).events,
+        ] {
+            frame(&mut e, [drag(), keys, vec![primary(end, false)]].concat());
+            unchanged(&e);
+        }
+        frame(&mut e, drag());
+        assert!(e.session.stroke().is_some());
+        frame(&mut e, [esc(), undo(), vec![primary(end, false)]].concat());
+        unchanged(&e);
+
+        let path = dir.path().join("rebound.conf");
+        fs::write(&path, "Undo=J\n").unwrap();
+        e.keymap = Keymap::from_path(Ok(path), e.session.directory());
+        let rebound = || input(Modifiers::NONE, Key::J).events;
+        frame(&mut e, [drag(), rebound()].concat());
+        unchanged(&e);
+        frame(&mut e, vec![]);
+        frame(&mut e, vec![primary(end, false)]);
+        unchanged(&e);
+
+        // The Project panel and a zoomed-out overview cannot start a stroke.
+        let panel = pos2(30., 200.);
+        frame(
+            &mut e,
+            [
+                vec![primary(panel, true), primary(panel, false)],
+                input(command, Key::Y).events,
+            ]
+            .concat(),
+        );
+        assert_eq!(e.session.revision(), 2);
+        e.canvas.frame_map();
+        frame(&mut e, vec![]);
+        frame(
+            &mut e,
+            [drag(), rebound(), vec![primary(end, false)]].concat(),
+        );
+        unchanged(&e);
+        frame(&mut e, rebound());
+        assert_eq!(e.session.revision(), 0);
+    }
+
+    #[test]
+    fn a_brush_button_cannot_retarget_an_earlier_map_click() {
+        use egui::{pos2, vec2};
+        let root = tempfile::tempdir().unwrap();
+        let mut e = editor(root.path());
+        e.session.begin_stroke((0.5, 0.5));
+        assert!(e.session.finish_stroke().unwrap());
+        e.canvas
+            .set_view(crate::canvas::View::new(vec2(0.5, 0.5), 160.));
+        let ctx = egui::Context::default();
+        workspace_batch(&ctx, &mut e, vec![]).drop_without_applying_deltas();
+        let output = workspace_batch(&ctx, &mut e, vec![]);
+        let erase = output
+            .shapes
+            .iter()
+            .find_map(|s| match &s.shape {
+                egui::Shape::Text(t) if t.galley.rows[0].text() == "Erase" => {
+                    Some(t.visual_bounding_rect().center())
+                }
+                _ => None,
+            })
+            .unwrap();
+        output.drop_without_applying_deltas();
+        let click = |pos| {
+            vec![
+                Event::PointerMoved(pos),
+                primary(pos, true),
+                primary(pos, false),
+            ]
+        };
+        let floor = pos2(673., 400.);
+        workspace_batch(&ctx, &mut e, [click(floor), click(erase)].concat())
+            .drop_without_applying_deltas();
+        assert_eq!(e.session.tool, Tool::Erase);
+        assert_eq!(e.session.revision(), 1);
+        workspace_batch(&ctx, &mut e, click(floor)).drop_without_applying_deltas();
+        assert!(e.session.map().dungeon().floors().is_empty());
+    }
+
     #[test]
     fn losing_and_regaining_focus_in_one_batch_cancels_map_gestures() {
         use bevy::input::{
@@ -751,6 +927,18 @@ mod tests {
         })
         .drop_without_applying_deltas();
         assert_eq!(text, "d");
+        for (key, symbol) in [(Key::A, "ą"), (Key::U, "ü"), (Key::W, "ŵ"), (Key::H, "ħ")] {
+            let mut altgr = input(Modifiers::CTRL | Modifiers::COMMAND | Modifiers::ALT, key);
+            altgr.events.insert(0, Event::Text(symbol.into()));
+            altgr.events.push(Event::Text("e".into()));
+            let expected = format!("{text}{symbol}e");
+            ctx.run_ui(altgr, |ui| {
+                route(ui.ctx(), &mut editor);
+                ui.text_edit_singleline(&mut text);
+            })
+            .drop_without_applying_deltas();
+            assert_eq!(text, expected);
+        }
         assert_eq!(editor.session.tool, Tool::Floor);
         editor.renaming = Some(Rename {
             id: editor.selected,
