@@ -71,3 +71,8 @@ jobs:
         with:
           path: *cached
           key: ${{ steps.cache.outputs.cache-primary-key }}
+      # Shows how much room the build and cache left, in case the freeing step can go.
+      - name: Show free disk space
+        if: always()
+        working-directory: .
+        run: df -h /
