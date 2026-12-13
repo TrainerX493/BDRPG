@@ -35,8 +35,8 @@ fn port(value: Option<&OsStr>) -> Option<u16> {
     }
 }
 
-/// Adds remote control, read from `BDRPG_REMOTE` and `BRP_EXTRAS_PORT`. Add it before Bevy's
-/// `DefaultPlugins`: see [`install`].
+/// Adds remote control, read from `BDRPG_REMOTE` and `BRP_EXTRAS_PORT`. Add it after the
+/// editor's `WinitSettings` and before Bevy's `RenderPlugin`: see [`install`].
 pub fn plugin(app: &mut App) {
     app.add_plugins(RemoteControl::from_vars(|name| std::env::var_os(name)));
 }
@@ -62,63 +62,32 @@ impl Plugin for RemoteControl {
     fn build(&self, app: &mut App) {
         let requested = requested(self.enable.as_deref());
         #[cfg(feature = "remote")]
-        let outcome = install(app, requested, self.port.as_deref());
-        #[cfg(not(feature = "remote"))]
-        let outcome = if requested {
-            Outcome::NotBuilt
+        if !requested {
+            info!("This build has remote control; set {ENABLE}=1 to turn it on");
         } else {
-            Outcome::Off
-        };
-        app.insert_resource(outcome);
-    }
-
-    /// Runs once every plugin is built. This plugin is added before the log and the editor's
-    /// wait settings, so it says what happened and caps the waits here.
-    fn finish(&self, app: &mut App) {
-        let Some(outcome) = app.world_mut().remove_resource::<Outcome>() else {
-            return;
-        };
-        match outcome {
-            Outcome::Off => {
-                #[cfg(feature = "remote")]
-                info!("This build has remote control; set {ENABLE}=1 to turn it on");
-            }
-            Outcome::NotBuilt => warn!(
-                "{ENABLE} is set, but this build has no remote control; rebuild with --features remote"
-            ),
-            Outcome::Refused(reason) => {
-                error!("{ENABLE} is set, but {reason}; remote control stays off");
-            }
-            #[cfg(feature = "remote")]
-            Outcome::Listening(port) => {
-                cap_waits(app);
-                warn!(
-                    "{ENABLE} is set: remote control is listening on localhost:{port} with no \
+            match install(app, self.port.as_deref()) {
+                Ok(port) => {
+                    cap_waits(app);
+                    warn!(
+                        "{ENABLE} is set: remote control is listening on localhost:{port} with no \
                      authentication"
-                );
+                    );
+                }
+                Err(reason) => error!("{ENABLE} is set, but {reason}; remote control stays off"),
             }
         }
+        #[cfg(not(feature = "remote"))]
+        if requested {
+            warn!(
+                "{ENABLE} is set, but this build has no remote control; rebuild with --features remote"
+            );
+        }
+        let _ = app;
     }
 }
 
-/// What remote control did, kept until the log can say so.
-#[derive(Resource)]
-enum Outcome {
-    /// Not requested.
-    Off,
-    /// Requested, but this build has no remote control.
-    #[cfg_attr(feature = "remote", expect(dead_code))]
-    NotBuilt,
-    /// Requested, but not opened, for this reason.
-    #[cfg_attr(not(feature = "remote"), expect(dead_code))]
-    Refused(String),
-    /// Opened on this port.
-    #[cfg(feature = "remote")]
-    Listening(u16),
-}
-
-/// Opens remote control if it was requested, the port is valid and free, and Bevy's render app
-/// does not exist yet, and says what it did.
+/// Opens remote control if the port is valid and free, and Bevy's render app
+/// does not exist yet, and returns the port, or why it stayed off.
 ///
 /// The remote server binds in the background and fails without a word, so a port already held,
 /// for example by another editor, would leave this one deaf while an agent drove the other. The
@@ -126,35 +95,32 @@ enum Outcome {
 /// program could still take the port between this check and the server's bind.
 ///
 /// Bevy's remote server also opens a second, render-world server on port 15703, whatever port
-/// was asked for, if the render app exists when it is added. Adding remote control before
-/// `DefaultPlugins` keeps it to the one port; if the render app is already there, remote control
-/// stays off instead.
+/// was asked for, if the render app exists when it is added. The editor adds remote control
+/// inside `DefaultPlugins` just before `RenderPlugin`, after the log, to keep it to the one port;
+/// if the render app is already there, remote control stays off instead.
 #[cfg(feature = "remote")]
-fn install(app: &mut App, requested: bool, port_value: Option<&OsStr>) -> Outcome {
-    if !requested {
-        return Outcome::Off;
-    }
+fn install(app: &mut App, port_value: Option<&OsStr>) -> Result<u16, String> {
     let Some(port) = port(port_value) else {
-        return Outcome::Refused(format!(
+        return Err(format!(
             "{PORT} is \"{}\", not a port from 1 to 65535",
             port_value.unwrap_or_default().to_string_lossy()
         ));
     };
     if app.get_sub_app(bevy::render::RenderApp).is_some() {
-        return Outcome::Refused(
-            "remote control was added after Bevy's render app, which would open a second port. \
-             Add it before DefaultPlugins"
+        return Err(
+            "remote control was added after Bevy's render app, which would open a \
+                    second port. Add it before RenderPlugin"
                 .into(),
         );
     }
     if let Err(error) = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, port)) {
-        return Outcome::Refused(format!(
+        return Err(format!(
             "port {port} on localhost is not free ({error}). Close whatever holds it or set \
              {PORT} to another port"
         ));
     }
     app.add_plugins(bevy_brp_extras::BrpExtrasPlugin::with_port(port));
-    Outcome::Listening(port)
+    Ok(port)
 }
 
 /// The editor sleeps until a window event, and up to a minute while unfocused, but remote
@@ -205,11 +171,11 @@ mod tests {
         /// point from the two variables' values, then finished as `run` would.
         fn app_with(enable: Option<&str>, port: Option<&str>) -> App {
             let mut app = App::new();
+            app.insert_resource(WinitSettings::desktop_app());
             app.add_plugins(RemoteControl {
                 enable: enable.map(Into::into),
                 port: port.map(Into::into),
             });
-            app.insert_resource(WinitSettings::desktop_app());
             app.finish();
             app
         }
@@ -256,8 +222,8 @@ mod tests {
             };
             let read = |enable| {
                 let mut app = App::new();
-                app.add_plugins(RemoteControl::from_vars(vars(enable)));
                 app.insert_resource(WinitSettings::desktop_app());
+                app.add_plugins(RemoteControl::from_vars(vars(enable)));
                 app.finish();
                 app
             };
