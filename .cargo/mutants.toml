@@ -1,0 +1,15 @@
+# Settings for cargo-mutants, used by .github/workflows/mutants.yml and by local runs.
+
+# The wasm exports are tested almost only by the Node workshop tests (tools/verify.sh), which
+# cargo-mutants does not run, so its runs would list every mutant there as surviving, whether or
+# not those tests catch it. They do not catch them all: in December 2026 a no-op clear() and a
+# wrong-sign painted_continuation passed until tests were added for them. Leaving the file out
+# keeps the weekly list readable, so check a change to it by hand (see WORKFLOW.md).
+exclude_globs = ["src/workshop_abi.rs"]
+
+# src/passage.rs stays in, though the same Node tests reach much of it through those exports, so
+# some of its survivors are caught there: see docs/development/WORKFLOW.md before writing a test.
+
+# src/storage.rs pulls in the test helper tests/common/mod.rs for its own unit tests, so
+# cargo-mutants mutates the helper's TestDir cleanup too; nothing checks that, by design.
+exclude_re = ["impl Drop for TestDir"]
