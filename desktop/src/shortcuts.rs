@@ -461,12 +461,12 @@ impl ShortcutDialog {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::{dialogs::Dialog, Rename};
     use editor_model::Session;
 
-    fn editor(root: &Path) -> Editor {
+    pub(crate) fn editor(root: &Path) -> Editor {
         let session = Session::create(&root.join("project")).unwrap();
         let map = Keymap::from_path(
             Ok(root.join("config/bdrpg/shortcuts.conf")),

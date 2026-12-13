@@ -547,21 +547,14 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::shortcuts::Keymap;
-    use egui::accesskit::Role;
+    use egui::accesskit::{Role, Toggled};
     use egui_kittest::kittest::{NodeT, Queryable};
     use egui_kittest::Harness;
 
     fn harness(root: &std::path::Path) -> Harness<'static, Editor> {
-        let session = Session::create(&root.join("project")).unwrap();
-        let keymap = Keymap::from_path(
-            Ok(root.join("config/bdrpg/shortcuts.conf")),
-            session.directory(),
-        );
-        let editor = Editor::new(session, keymap, None, None);
         Harness::builder()
             .with_size(vec2(1280.0, 720.0))
-            .build_ui_state(show, editor)
+            .build_ui_state(show, crate::shortcuts::tests::editor(root))
     }
 
     /// A brush button's label is its name followed by its shortcut, such as "Wall W".
@@ -585,13 +578,20 @@ mod tests {
         harness.run();
         assert_eq!(harness.state().session.tool, Tool::Floor);
 
+        let selected = |harness: &Harness<'static, Editor>, name| {
+            brush(harness, name).accesskit_node().toggled() == Some(Toggled::True)
+        };
+        assert!(selected(&harness, "Floor"));
+
         brush(&harness, "Wall").click();
         harness.run();
         assert_eq!(harness.state().session.tool, Tool::Wall);
+        assert!(selected(&harness, "Wall") && !selected(&harness, "Floor"));
 
         brush(&harness, "Fill").click();
         harness.run();
         assert_eq!(harness.state().session.tool, Tool::Fill);
+        assert!(selected(&harness, "Fill") && !selected(&harness, "Wall"));
     }
 
     #[test]
@@ -621,6 +621,17 @@ mod tests {
         assert_eq!(editor.session.project().maps()[&added].name, "Cellars");
     }
 
+    /// Opens the context menu of the map row whose label starts with the map's id.
+    fn open_row_menu(harness: &mut Harness<'static, Editor>, id: u64) {
+        let row = format!("{id}  ");
+        harness
+            .get_by(move |node| {
+                node.role() == Role::Button && node.label().is_some_and(|l| l.starts_with(&row))
+            })
+            .click_secondary();
+        harness.run();
+    }
+
     #[test]
     fn the_last_map_cannot_be_deleted_from_its_menu() {
         let root = tempfile::tempdir().unwrap();
@@ -628,19 +639,37 @@ mod tests {
         harness.run();
         let editor = harness.state();
         assert_eq!(editor.session.project().maps().len(), 1);
-        let row = format!("{}  ", editor.session.map_id().0);
+        let id = editor.session.map_id().0;
 
-        harness
-            .get_by(move |node| {
-                node.role() == Role::Button && node.label().is_some_and(|l| l.starts_with(&row))
-            })
-            .click_secondary();
-        harness.run();
+        open_row_menu(&mut harness, id);
         let delete = harness.get_by_role_and_label(Role::Button, "Delete\u{2026}");
         assert!(delete.accesskit_node().is_disabled());
         assert!(!harness
             .get_by_role_and_label(Role::Button, "Rename")
             .accesskit_node()
             .is_disabled());
+    }
+
+    #[test]
+    fn delete_is_enabled_when_another_map_remains() {
+        let root = tempfile::tempdir().unwrap();
+        let mut harness = harness(root.path());
+        harness.run();
+        let first = harness.state().session.map_id();
+        harness.get_by_role_and_label(Role::Button, "+").click();
+        harness.run();
+        harness.key_press(Key::Enter);
+        harness.run();
+        assert_eq!(harness.state().session.project().maps().len(), 2);
+
+        open_row_menu(&mut harness, first.0);
+        let delete = harness.get_by_role_and_label(Role::Button, "Delete\u{2026}");
+        assert!(!delete.accesskit_node().is_disabled());
+        delete.click();
+        harness.run();
+        assert!(matches!(
+            harness.state().dialog,
+            Some(crate::dialogs::Dialog::Delete(id)) if id == first
+        ));
     }
 }
