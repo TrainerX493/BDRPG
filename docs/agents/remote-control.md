@@ -26,7 +26,9 @@ Every request is a JSON-RPC 2.0 POST. The helper below uses `BRP_EXTRAS_PORT` wh
 
 ```sh
 brp() {
-  curl -s -X POST "http://127.0.0.1:${BRP_EXTRAS_PORT:-15702}" -H 'content-type: application/json' \
+  local port=${BRP_EXTRAS_PORT:-15702}
+  case $port in *[!0-9]*) echo "BRP_EXTRAS_PORT is not a port: '$port'" >&2; return 1;; esac
+  curl -s -X POST "http://127.0.0.1:$port" -H 'content-type: application/json' \
     -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"$1\",\"params\":$2}"
 }
 brp rpc.discover '[]'                                     # list every method
