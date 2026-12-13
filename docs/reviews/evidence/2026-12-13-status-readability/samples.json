@@ -1,0 +1,108 @@
+{
+  "fixture_sha256": "f189476714f40e9d88676048c53965ead2bb0ce79e43bddc42fd5229f608b3d6",
+  "args": [
+    "density",
+    "--size",
+    "1366x768",
+    "--view",
+    "64,64,4"
+  ],
+  "comparison": [
+    "88f0efa8de44e312a120f01a093055c10f622329dc26a23b9350d95e505832ff",
+    "0df78e6d8f4b80b72ffd9cd8dd5001891d510b65d67e271acdc01d23f0a85a26"
+  ],
+  "results": [
+    {
+      "sample": "pan-1-base",
+      "percentiles": [
+        1.82
+      ],
+      "trace": [
+        "bench pan: 600 frames, frame time p50 1.52 ms, p95 1.82 ms, max 2.75 ms"
+      ]
+    },
+    {
+      "sample": "pan-2-new",
+      "percentiles": [
+        1.91
+      ],
+      "trace": [
+        "bench pan: 600 frames, frame time p50 1.52 ms, p95 1.91 ms, max 3.33 ms"
+      ]
+    },
+    {
+      "sample": "pan-3-new",
+      "percentiles": [
+        2.71
+      ],
+      "trace": [
+        "bench pan: 600 frames, frame time p50 1.99 ms, p95 2.71 ms, max 6.29 ms"
+      ]
+    },
+    {
+      "sample": "pan-4-base",
+      "percentiles": [
+        2.13
+      ],
+      "trace": [
+        "bench pan: 600 frames, frame time p50 1.61 ms, p95 2.13 ms, max 3.89 ms"
+      ]
+    },
+    {
+      "sample": "paint-1-base",
+      "percentiles": [
+        1.85,
+        41.66,
+        47.5
+      ],
+      "trace": [
+        "bench paint: 40 edits (0 rejected or incomplete), 57 cells each",
+        "frame time while dragging: 360 frames, p50 1.51 ms, p95 1.85 ms, max 3.86 ms",
+        "frame time, all frames: 440 frames, p50 1.53 ms, p95 41.66 ms, max 52.44 ms",
+        "commit-to-view: p50 43.45 ms, p95 47.50 ms, max 54.61 ms"
+      ]
+    },
+    {
+      "sample": "paint-2-new",
+      "percentiles": [
+        1.97,
+        41.32,
+        46.32
+      ],
+      "trace": [
+        "bench paint: 40 edits (0 rejected or incomplete), 57 cells each",
+        "frame time while dragging: 360 frames, p50 1.51 ms, p95 1.97 ms, max 3.71 ms",
+        "frame time, all frames: 440 frames, p50 1.53 ms, p95 41.32 ms, max 52.55 ms",
+        "commit-to-view: p50 43.05 ms, p95 46.32 ms, max 54.53 ms"
+      ]
+    },
+    {
+      "sample": "paint-3-new",
+      "percentiles": [
+        1.98,
+        41.27,
+        47.57
+      ],
+      "trace": [
+        "bench paint: 40 edits (0 rejected or incomplete), 57 cells each",
+        "frame time while dragging: 360 frames, p50 1.54 ms, p95 1.98 ms, max 4.45 ms",
+        "frame time, all frames: 440 frames, p50 1.56 ms, p95 41.27 ms, max 111.13 ms",
+        "commit-to-view: p50 43.29 ms, p95 47.57 ms, max 112.75 ms"
+      ]
+    },
+    {
+      "sample": "paint-4-base",
+      "percentiles": [
+        1.93,
+        41.13,
+        52.39
+      ],
+      "trace": [
+        "bench paint: 40 edits (0 rejected or incomplete), 57 cells each",
+        "frame time while dragging: 360 frames, p50 1.54 ms, p95 1.93 ms, max 3.40 ms",
+        "frame time, all frames: 440 frames, p50 1.56 ms, p95 41.13 ms, max 68.94 ms",
+        "commit-to-view: p50 43.47 ms, p95 52.39 ms, max 70.93 ms"
+      ]
+    }
+  ]
+}

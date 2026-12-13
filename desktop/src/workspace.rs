@@ -529,38 +529,78 @@ fn fill_options(ui: &mut egui::Ui, session: &mut Session) {
 fn status(ui: &mut egui::Ui, editor: &Editor) {
     let session = &editor.session;
     ui.horizontal(|ui| {
-        ui.label(format!(
-            "Map {}: {}",
-            session.map_id().0,
-            session.map().name
-        ));
-        ui.separator();
-        ui.label(format!("Revision {}", session.revision()));
-        ui.separator();
-        ui.label(if session.unsaved() {
+        if !session.editable() && editor.message.is_some() {
+            ui.spacing_mut().item_spacing.x = 2.0;
+        }
+        // Lay out each label once. egui keeps the full text for hover and accessibility.
+        let label = |text: String, width: f32| {
+            egui::WidgetText::from(text).into_galley(
+                ui,
+                Some(egui::TextWrapMode::Truncate),
+                width.max(0.0),
+                egui::FontSelection::Default,
+            )
+        };
+        let width = ui.available_width();
+        let revision = label(format!("Revision {}", session.revision()), width);
+        let state = if session.unsaved() {
             "\u{25cf} Unsaved"
         } else {
             "Saved"
-        });
-        ui.separator();
-        ui.label(match session.playable() {
-            Ok(()) => "Playable from the start".into(),
-            Err(FollowError::MissingStart) => "Not playable: no start floor".into(),
-            Err(FollowError::Blocked(cause)) => format!("Not playable: start blocked by {cause:?}"),
-            Err(err) => format!("Not playable: {err:?}"),
-        });
-        if !session.editable() {
-            ui.separator();
-            ui.label(format!(
+        };
+        let saved = label(state.into(), width);
+        let warning = (!session.editable()).then(|| {
+            let text = format!(
                 "Elevation {} is outside {} to {}, so it can't be edited",
                 session.elevation.0,
                 EDITABLE_ELEVATIONS.start(),
                 EDITABLE_ELEVATIONS.end()
-            ));
-        }
-        if let Some(message) = &editor.message {
+            );
+            label(text, width)
+        });
+
+        let separator = ui
+            .style()
+            .separator_style(&Default::default(), Default::default())
+            .spacing;
+        let gaps = 3 + usize::from(warning.is_some()) + usize::from(editor.message.is_some());
+        let remaining = width
+            - gaps as f32 * (separator + 2.0 * ui.spacing().item_spacing.x)
+            - revision.size().x
+            - saved.size().x
+            - warning.as_ref().map_or(0.0, |w| w.size().x);
+
+        // Reserve the map ID and a few letters. Share tight space with the notice,
+        // otherwise leave room for a full ordinary playability verdict.
+        let id = session.map_id().0;
+        let map_min = label(format!("Map {id}: …"), width).size().x.max(88.0);
+        let details = remaining - map_min;
+        let message = editor
+            .message
+            .as_ref()
+            .map(|msg| label(msg.clone(), (details - 160.0).max(details * 0.55)));
+        let available = remaining - message.as_ref().map_or(0.0, |m| m.size().x);
+        let verdict = match session.playable() {
+            Ok(()) => "Playable from the start".into(),
+            Err(FollowError::MissingStart) => "Not playable: no start floor".into(),
+            Err(FollowError::Blocked(cause)) => format!("Not playable: start blocked by {cause:?}"),
+            Err(err) => format!("Not playable: {err:?}"),
+        };
+        let playable = label(verdict, available - map_min);
+        let map = format!("Map {id}: {}", session.map().name);
+        ui.label(label(map, available - playable.size().x));
+        for field in [
+            Some(revision),
+            Some(saved),
+            Some(playable),
+            warning,
+            message,
+        ]
+        .into_iter()
+        .flatten()
+        {
             ui.separator();
-            ui.label(message);
+            ui.label(field);
         }
     });
 }
@@ -788,5 +828,65 @@ mod tests {
         let open = harness.state().session.map_id();
         assert_ne!(open, first, "adding a map should open it");
         (first, open)
+    }
+
+    #[test]
+    fn long_map_names_leave_status_and_warnings_visible() {
+        let name = "Gallery".repeat(40);
+        let message = format!(
+            "Could not save, so nothing changed: {}",
+            "folder/".repeat(40)
+        );
+        let warning = "Elevation -32768 is outside -12 to 12, so it can't be edited";
+        for (width, scale) in [(800.0, 1.0), (1200.0, 1.5), (1280.0, 1.5), (1366.0, 1.0)] {
+            let root = tempfile::tempdir().unwrap();
+            let mut editor = crate::shortcuts::tests::editor(root.path());
+            let id = editor.session.map_id();
+            assert!(editor.session.rename_map(id, &name));
+            editor.session.elevation = Elevation(i16::MIN);
+            editor.message = Some(message.clone());
+            let mut h = Harness::builder()
+                .with_size(vec2(width / scale, 450.0))
+                .with_pixels_per_point(scale)
+                .build_ui_state(show, editor);
+            h.run();
+
+            let visible = |h: &Harness<'_, Editor>, label: &str| {
+                let rect = h.get_by_label(label).rect();
+                assert!(rect.right() <= width / scale, "{label}: {rect:?}");
+                for shape in &h.output().shapes {
+                    let egui::Shape::Text(text) = &shape.shape else {
+                        continue;
+                    };
+                    if text.galley.text() == label {
+                        assert!(shape.clip_rect.contains_rect(rect), "{label}: {rect:?}");
+                        return text.galley.rows[0].text();
+                    }
+                }
+                panic!("Status label not painted: {label}");
+            };
+            assert_eq!(visible(&h, "● Unsaved"), "● Unsaved");
+            assert_eq!(visible(&h, warning), warning);
+            assert!(visible(&h, &message).starts_with("Could not save"));
+            assert!(visible(&h, &format!("Map {}: {name}", id.0)).starts_with("Map 1: Gal"));
+
+            h.get_by_label(&message).hover();
+            h.run_steps(4);
+            assert!(h.output().shapes.iter().any(|shape| matches!(
+                &shape.shape,
+                egui::Shape::Text(text)
+                    if text.galley.text() == message
+                        && !text.galley.elided
+                        && shape.clip_rect.contains_rect(text.visual_bounding_rect())
+            )));
+
+            h.state_mut().session.save().unwrap();
+            h.state_mut().session.elevation = Elevation(0);
+            h.state_mut().message = None;
+            h.run();
+            assert_eq!(visible(&h, "Saved"), "Saved");
+            let playable = "Not playable: no start floor";
+            assert_eq!(visible(&h, playable), playable);
+        }
     }
 }
