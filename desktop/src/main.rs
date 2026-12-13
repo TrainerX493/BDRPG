@@ -204,6 +204,7 @@ fn main() -> ExitCode {
         } else {
             WinitSettings::desktop_app()
         })
+        // Remote control goes before DefaultPlugins, so Bevy opens no second, render-world port.
         .add_plugins(remote::plugin)
         .add_plugins((
             DefaultPlugins.set(WindowPlugin {
