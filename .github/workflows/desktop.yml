@@ -1,4 +1,4 @@
-# The editor takes minutes to build, so it builds weekly and when its inputs change.
+# The editor takes minutes to build, so it builds and tests weekly and when its inputs change.
 name: desktop editor
 
 on:
@@ -36,6 +36,18 @@ jobs:
         run: |
           rustup toolchain install
           rustup show active-toolchain
+      # The editor is its own workspace, so its build output is in desktop/target.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            desktop/target
+          key: desktop-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-${{ hashFiles('desktop/Cargo.lock') }}
+          restore-keys: desktop-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo build --locked
+      # The editor's tests drive egui and Bevy in memory, so they need no display.
+      - run: cargo test --locked
