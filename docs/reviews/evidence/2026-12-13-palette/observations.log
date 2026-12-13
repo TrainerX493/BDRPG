@@ -1,0 +1,24 @@
+Bevy event observations: 0ceeec48. 1366x768; fresh temporary projects.
+Each space separates updates. . idle; 0 map center, 1 one tile east, [ or ] primary down/up, { or } right down/up, - or + focus loss/regain. J palette, K undo, L redo, ~ Esc.
+Initial Floor, saved rev 2, two floors, Undo and Redo available. Trace: tool:revision; P palette open, D stroke being drawn, - neither.
+Source deep.log sha256 b7999ace02644e7e014c56b5760cb50eb6b08848cc2e363aa0a6fe0bcd1e0042
+1 right + blur                       { -+} .        Floor:2-- Floor:2P- Floor:2P-  open=Some([[578.0 321.0] - [769.0 470.0]]) armed=false dirty=false redo=true len=2
+1 right while lost focus             { -} +         Floor:2-- Floor:2P- Floor:2P-  open=Some([[578.0 321.0] - [769.0 470.0]]) armed=false dirty=false redo=true len=2
+1 same-frame-stroke-key-undo         0[1jk]         Floor:1--  open=None armed=false dirty=true redo=true len=3
+1 same-frame-stroke-key-redo         0[1jl]         Floor:3--  open=None armed=false dirty=true redo=false len=1
+1 past-stroke-key-undo               0[ 1jk]        Floor:2-D Floor:2--  open=None armed=true dirty=false redo=true len=2
+1 past-stroke-key-redo               0[ 1jl]        Floor:2-D Floor:2--  open=None armed=true dirty=false redo=true len=2
+1.5 right + blur                       { -+} .        Floor:2-- Floor:2P- Floor:2P-  open=Some([[350.0 203.3] - [541.0 352.3]]) armed=false dirty=false redo=true len=2
+1.5 right while lost focus             { -} +         Floor:2-- Floor:2P- Floor:2P-  open=Some([[350.0 203.3] - [541.0 352.3]]) armed=false dirty=false redo=true len=2
+1.5 same-frame-stroke-key-undo         0[1jk]         Floor:1--  open=None armed=false dirty=true redo=true len=3
+1.5 same-frame-stroke-key-redo         0[1jl]         Floor:3--  open=None armed=false dirty=true redo=false len=1
+1.5 past-stroke-key-undo               0[ 1jk]        Floor:2-D Floor:2--  open=None armed=true dirty=false redo=true len=2
+1.5 past-stroke-key-redo               0[ 1jl]        Floor:2-D Floor:2--  open=None armed=true dirty=false redo=true len=2
+Source independent.log sha256 24c39c346a029eb96b590d361622f6d857114930cb636f907b13bbd5bef6f029
+test shortcuts::tests::palette_batches ... palette 1x: 31 Bevy batches, saves/reopens and fresh clicks passed
+palette 1.5x: 31 Bevy batches, saves/reopens and fresh clicks passed
+1 fresh click over dismissed         0j . ~ 0[]     Erase:2P- Erase:2P- Erase:2-- Erase:2--  open=None armed=false dirty=false redo=true len=2
+1 fresh click over dismissed + unit  0j . ~ . 0[]   Erase:2P- Erase:2P- Erase:2-- Erase:2-- Erase:4--  open=None armed=false dirty=true redo=false len=1
+1.5 fresh click over dismissed         0j . ~ 0[]     Erase:2P- Erase:2P- Erase:2-- Erase:2--  open=None armed=false dirty=false redo=true len=2
+1.5 fresh click over dismissed + unit  0j . ~ . 0[]   Erase:2P- Erase:2P- Erase:2-- Erase:2-- Erase:4--  open=None armed=false dirty=true redo=false len=1
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.49s
