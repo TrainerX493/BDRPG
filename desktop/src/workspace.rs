@@ -171,7 +171,7 @@ fn menu_action(ui: &mut egui::Ui, editor: &mut Editor, action: Action, label: &s
         hint += &editor.keymap.hint(Action::AlternateRedo);
     }
     if ui
-        .add_enabled(enabled, Button::new(label).shortcut_text(hint))
+        .add_enabled(enabled, Button::new(label).right_text(hint))
         .clicked()
     {
         action.run(editor);
@@ -334,7 +334,7 @@ fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) {
                 if ui
                     .add(
                         Button::selectable(editor.session.tool == tool, name)
-                            .shortcut_text(editor.keymap.hint(action))
+                            .right_text(editor.keymap.hint(action))
                             .min_size(vec2(ui.available_width(), 0.0)),
                     )
                     .on_hover_text(hint)

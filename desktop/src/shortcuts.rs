@@ -182,6 +182,12 @@ fn config_path() -> Result<PathBuf, String> {
 }
 
 fn check_directory(directory: &Path, project: &Path) -> io::Result<()> {
+    if directory
+        .components()
+        .any(|part| part == std::path::Component::ParentDir)
+    {
+        return Err(io::Error::other("Use a config path without .. components"));
+    }
     let existing = directory
         .ancestors()
         .find(|path| path.exists())
@@ -294,6 +300,7 @@ impl Keymap {
         let write = || -> io::Result<()> {
             let directory = path.parent().unwrap();
             fs::create_dir_all(directory)?;
+            check_directory(directory, project)?;
             let mut file = tempfile::NamedTempFile::new_in(directory)?;
             for binding in bindings {
                 writeln!(
@@ -382,7 +389,7 @@ impl ShortcutDialog {
                             };
                             let button = egui::Button::new(binding.name)
                                 .selected(recording)
-                                .shortcut_text(hint)
+                                .right_text(hint)
                                 .min_size(egui::vec2(ui.available_width(), 24.0));
                             if ui.add(button).clicked() {
                                 self.recording = Some(index);
@@ -566,6 +573,14 @@ mod tests {
         let mut inside = Keymap::from_path(Ok(project.join("bdrpg/shortcuts.conf")), &project);
         assert!(inside.save(&defaults(), &project).is_err());
         assert!(!project.join("bdrpg").exists());
+        let sentinel = project.join("bdrpg/shortcuts.conf");
+        fs::create_dir(project.join("bdrpg")).unwrap();
+        fs::write(&sentinel, "untouched").unwrap();
+        let traversal = root.path().join("missing/../project/bdrpg/shortcuts.conf");
+        let mut indirect = Keymap::from_path(Ok(traversal), &project);
+        assert!(indirect.save(&defaults(), &project).is_err());
+        assert_eq!(fs::read(&sentinel).unwrap(), b"untouched");
+        assert!(!root.path().join("missing").exists());
         let path = root.path().join("shortcuts.conf");
         let invalid = "Wall=E\n";
         fs::write(&path, invalid).unwrap();
