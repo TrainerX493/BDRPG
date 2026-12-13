@@ -133,6 +133,9 @@ pub fn route(ctx: &egui::Context, editor: &mut Editor) {
         });
     });
     for action in actions {
+        if matches!(action, Action::Brush(_)) {
+            editor.canvas.brush_shortcut_pass = Some(ctx.cumulative_pass_nr());
+        }
         action.run(editor);
         if editor.dialog.is_some() || editor.quit {
             break;
@@ -494,6 +497,74 @@ mod tests {
         assert_eq!(restarted.session.tool, Tool::Floor);
         send(&mut restarted, shifted, Key::Y);
         assert_eq!(restarted.session.tool, Tool::Wall);
+    }
+
+    #[test]
+    fn brush_shortcuts_need_a_fresh_map_press() {
+        use crate::canvas::View;
+        use egui::{pos2, vec2, PointerButton, Rect};
+
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = editor(root.path());
+        editor.session.begin_stroke((-0.5, 0.5));
+        editor.session.extend_stroke((1.5, 0.5));
+        assert!(editor.session.finish_stroke().unwrap());
+        editor.session.save().unwrap();
+        editor.canvas.set_view(View::new(vec2(0.5, 0.5), 20.));
+
+        let ctx = egui::Context::default();
+        let frame = |editor: &mut Editor, buttons: &[bool], key: Option<Key>| {
+            let mut raw = egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(pos2(0., 0.), vec2(400., 300.))),
+                ..Default::default()
+            };
+            raw.events
+                .extend(buttons.iter().map(|&pressed| Event::PointerButton {
+                    pos: pos2(200., 150.),
+                    button: PointerButton::Primary,
+                    pressed,
+                    modifiers: Modifiers::NONE,
+                }));
+            if let Some(key) = key {
+                raw.events.extend(input(Modifiers::NONE, key).events);
+            }
+            ctx.run_ui(raw, |ui| {
+                route(ui.ctx(), editor);
+                editor
+                    .canvas
+                    .show(ui, &mut editor.session, &mut editor.message);
+            })
+            .drop_without_applying_deltas();
+        };
+        let unchanged = |editor: &Editor, tool| {
+            assert_eq!(editor.session.tool, tool);
+            assert!(editor.session.stroke().is_none());
+            assert_eq!(editor.session.revision(), 1);
+            assert!(!editor.session.unsaved());
+            assert_eq!(editor.session.map().dungeon().floors().len(), 3);
+        };
+        frame(&mut editor, &[], None);
+        frame(&mut editor, &[true, false], Some(Key::E));
+        unchanged(&editor, Tool::Erase);
+        frame(&mut editor, &[true, false, true, false], Some(Key::B));
+        unchanged(&editor, Tool::Fill);
+
+        let config = root.path().join("rebound.conf");
+        fs::write(&config, "Erase=J\n").unwrap();
+        editor.keymap = Keymap::from_path(Ok(config), editor.session.directory());
+        frame(&mut editor, &[true], Some(Key::J));
+        unchanged(&editor, Tool::Erase);
+        frame(&mut editor, &[], None);
+        frame(&mut editor, &[false], None);
+        unchanged(&editor, Tool::Erase);
+
+        frame(&mut editor, &[true], None);
+        assert!(editor.session.stroke().is_some());
+        frame(&mut editor, &[false], Some(Key::B));
+        unchanged(&editor, Tool::Fill);
+        frame(&mut editor, &[true, false], None);
+        assert_eq!(editor.session.revision(), 2);
+        assert!(editor.session.map().dungeon().floors().is_empty());
     }
 
     #[test]

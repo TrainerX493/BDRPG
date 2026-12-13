@@ -41,6 +41,8 @@ Each drag previews the edit and commits one undo step when you release. Each fil
 
 Choose **Edit → Shortcuts** to change a key. Choose an action and press the new combination. If another action uses it, try another key or press Esc to stop recording. Save shortcuts applies the changes to all projects for your user account. Cancel discards the draft, including a pending reset to defaults. The keys in this guide are the defaults.
 
+If a brush shortcut and a map press arrive together, the shortcut selects the tool without drawing. Press again to start a stroke.
+
 ### Projects and maps
 
 Use New project (Ctrl+N), Open (Ctrl+O) or Save As (Ctrl+Shift+S) in the File menu to choose a project folder. If the system picker is unavailable, type the folder path instead. In the path dialog, `~` means your home folder. If the picker gets stuck, choose **Type a folder path** in the editor.
