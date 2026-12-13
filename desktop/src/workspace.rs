@@ -432,12 +432,12 @@ fn inspector(ui: &mut egui::Ui, editor: &Editor) {
         .num_columns(2)
         .show(ui, |ui| {
             ui.label("Map");
-            ui.label(editor.selected.0.to_string());
+            ui.add(egui::Label::new(editor.selected.0.to_string()).wrap());
             ui.end_row();
             ui.label("Name");
-            ui.label(&map.name);
+            ui.add(egui::Label::new(&map.name).truncate());
             ui.end_row();
-            ui.label("Floors");
+            ui.label("Tile Spaces");
             ui.label(dungeon.floors().len().to_string());
             ui.end_row();
             ui.label("Boundaries");
@@ -631,6 +631,59 @@ mod tests {
         harness.run();
         assert_eq!(harness.state().session.tool, Tool::Fill);
         assert!(selected(&harness, "Fill") && !selected(&harness, "Wall"));
+    }
+
+    #[test]
+    fn inspector_keeps_counts_visible_and_shows_long_names_on_hover() {
+        const NAME: &str = "Main hall: the lanterns of the western atrium and northern bell tower, lower crypt and the cloister beyond";
+        for scale in [1.0, 1.5] {
+            let root = tempfile::tempdir().unwrap();
+            let mut editor = crate::shortcuts::tests::editor(root.path());
+            let selected = editor.selected;
+            editor.session.begin_stroke((0.5, 0.5));
+            editor.session.extend_stroke((15.5, 0.5));
+            assert!(editor.session.finish_stroke().unwrap());
+            let other = editor.session.add_map("Courtyard").unwrap();
+            editor.session.open_map(other);
+            let size = vec2(1366., 768.) / scale;
+            let mut harness = Harness::builder()
+                .with_size(size)
+                .with_pixels_per_point(scale)
+                .build_ui_state(show, editor);
+            harness.run();
+            let short = harness.get_by_label("Map 1").rect();
+            assert!(harness.state_mut().session.rename_map(selected, NAME));
+            harness.run();
+
+            let name = harness.get_by_label(NAME);
+            assert_eq!(name.rect().left_top(), short.left_top());
+            assert_eq!(name.rect().height(), short.height());
+            for (key, value) in [("Map", "1"), ("Tile Spaces", "16"), ("Boundaries", "0")] {
+                let key = harness.get_by_label(key).rect();
+                let value = harness.get_by_role_and_label(Role::Label, value).rect();
+                assert!(key.right() < value.left() && value.right() <= size.x);
+                assert!(key.y_range().contains(value.center().y));
+            }
+
+            name.hover();
+            harness.run_steps(6);
+            let mut names = harness
+                .output()
+                .shapes
+                .iter()
+                .filter_map(|s| match &s.shape {
+                    egui::Shape::Text(t) if t.galley.text() == NAME => {
+                        assert!(s.clip_rect.contains_rect(t.visual_bounding_rect()));
+                        Some(&t.galley)
+                    }
+                    _ => None,
+                });
+            let line = names.next().unwrap();
+            assert_eq!(line.rows.len(), 1);
+            assert!(line.rows[0].text().ends_with('…'));
+            let tooltip = names.next().expect("full name on hover");
+            assert!(!tooltip.elided && tooltip.rows.len() > 1);
+        }
     }
 
     #[test]
