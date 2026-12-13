@@ -3,6 +3,7 @@ mod canvas;
 mod dialogs;
 mod folder_picker;
 mod input;
+mod remote;
 mod shortcuts;
 mod workspace;
 
@@ -230,7 +231,7 @@ fn main() -> ExitCode {
         .add_systems(Startup, |mut commands: Commands| {
             commands.spawn(Camera2d);
         })
-        .add_plugins(input::plugin)
+        .add_plugins((input::plugin, remote::plugin))
         .add_systems(Update, (redraw_after_resize, guard_close))
         .add_systems(EguiPrimaryContextPass, ui)
         .run();

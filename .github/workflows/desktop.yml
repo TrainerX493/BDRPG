@@ -38,4 +38,6 @@ jobs:
           rustup show active-toolchain
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
+      # Agent remote control (docs/agents/remote-control.md) is off by default; keep it compiling.
+      - run: cargo clippy --locked --all-targets --features remote -- -D warnings
       - run: cargo build --locked
