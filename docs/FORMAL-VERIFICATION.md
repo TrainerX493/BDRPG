@@ -2,7 +2,7 @@
 
 Status on 2026-12-07: Bend 2 and its proven kernel accept two deletion laws, reference integrity and exact effect, for every graph of the reference model in [LAWS.bend](../verification/LAWS.bend). On 10,000 seeded random graphs, the Rust kernel's `Erase` and the model's `erase` leave the same nodes and links ([Rust/Bend parity](#rustbend-parity)). That agreement is test evidence about those graphs, not a proof about the Rust kernel.
 
-Gate steps 2 and 3 for headings and connections cover 68 hand-written cases and 20,000 seeded cases (#51, #60). The independent Rust reference, the kernel and Bend agree on those cases, including which door each link uses. A separate bounded check compares the two Rust implementations on every exit list of up to two headings. The owner deferred connection laws to a separate sign-off. [Connection fixture](#connection-fixture)
+Gate steps 2 and 3 for headings and connections cover 68 hand-written cases and 20,000 seeded cases (#51, #60). The independent Rust reference, the kernel and Bend agree on those cases, including which door each link uses. A separate bounded check compares the two Rust implementations on every exit list of up to two headings. The [approved connection laws](#approved-connection-laws) now prove two equivalences inside Bend. The Rust comparison remains empirical. [Connection fixture](#connection-fixture)
 
 ## Checker verdict
 
@@ -115,11 +115,11 @@ The Rust test `erase_removes_exactly_the_node_and_its_links_on_random_graphs` ru
 
 | Integration alternative | Next experiment | Current evidence |
 |---|---|---|
-| Reference model and differential tests | Owner sign-off on two exact specifications | All 10,000 deletion graphs and all 20,068 heading and connection cases agree. |
+| Reference model and differential tests | Reapprove affected inputs if the model changes | All 10,000 deletion graphs and all 20,068 heading and connection cases agree. |
 | Bend subprocess | The same harness design for any later fixture | Deletion runs took 0.23–1.1 s. Both harnesses keep each batch below the JavaScript lane’s string processing limit. |
 | Native compiled integration | Compile the same pure model, inspect its supported calling convention, then call and compare the fixture through Rust | `bend -o` emits C, JavaScript or a native binary. None built or called from Rust yet. |
 
-Next, present two exact-specification laws and the hashes of their transitive definitions for the owner's approval.
+The [two approvals](#approved-connection-laws) cover the pinned statements and their inputs. They do not approve integrating Bend into the editor.
 
 ## Rust/Bend parity
 
@@ -216,7 +216,7 @@ Set `CARGO_BUILD_JOBS=2` and put the pinned Bend executable on PATH or set `BEND
 ### Model and kernel
 
 - **Rust reference.** [connection_cases.rs](../fixtures/connection_cases.rs) uses pairwise floor comparisons, its own edge representation, and a set of distinct nearby exits. The kernel adapter runs real `SetDimensions`, `Paint`, `SetBoundary` and `AddTransition` commands and reads `compile().links()`. It uses the kernel's `Heading` and `movement::continuation` for requests. It sets step allowance to REACH × elevation increment plus half an increment to exercise the kernel's rounding down.
-- **Bend.** [connections.bend](../verification/connections.bend) computes the connections and checks the strict heading bound for the start and every exit before choosing a heading. [connection_parity.bend](../verification/connection_parity.bend) parses and prints the exchange. [connection-definitions.sha256](../verification/connection-definitions.sha256) records the two evaluated definition files, and `tools/verify.sh` requires and checks both entries. The evidence log records the Bend executable and `Base` digests separately. The historical candidate laws project travel kind only. The two unsigned replacements in #55 must preserve door identities.
+- **Bend.** [connections.bend](../verification/connections.bend) computes the connections and checks the strict heading bound for the start and every exit before choosing a heading. [connection_parity.bend](../verification/connection_parity.bend) parses and prints the exchange. [connection-definitions.sha256](../verification/connection-definitions.sha256) records the two evaluated definition files, and `tools/verify.sh` requires and checks both entries. The evidence log records the Bend executable and `Base` digests separately. The historical candidate laws project travel kind only. The approved plan law in #55 preserves the ordered records, including door IDs.
 - **Scope.** The parser limits headings to Bend's input range (0 through 2⁴⁸ − 1), turns to safe `i32` arithmetic, coordinates to `i32`, levels to `i16`, MAX to `u8`, and REACH to 399. The comparison reads compiled link topology. Traversal geometry, runtime permissions, stairs, layout surfaces and exterior walls are outside its scope.
 
 ### Exchange and controls
@@ -230,9 +230,28 @@ Set `CARGO_BUILD_JOBS=2` and put the pinned Bend executable on PATH or set `BEND
 - **Evaluated cases.** The kernel, reference and Bend agree on the 68 fixture cases and 20,000 generated cases. This samples plans of up to five floors, portal multiplicity, longer exit lists and malformed inputs. Bend's answers come from its JavaScript runtime.
 - **Bounded checking.** The kernel and Rust reference agree on all 575,008 combinations of requested heading, exit lists of length zero to two, and MAX 0 to 16.
 - **Trust and scope.** The comparison depends on the parser, kernel adapter, reference, Bend front end and runtime, and equality check. The evidence covers the evaluated inputs and the stated short-list bound.
-- **Formal proof.** The connection laws remain unsigned. #60 completed the comparison. The owner must approve the two exact specifications for plan compilation and heading requests, including their transitive definitions, before proofs begin. [Issue #55](https://github.com/TrainerX493/BDRPG/issues/55)
+- **Formal proof.** #55 establishes [two equivalences in the Bend model](#approved-connection-laws), independently of the fixture counts.
 
 [Original #51 fixture evidence](reviews/evidence/2026-12-11-bend-connections/)
+
+### Approved connection laws
+
+The [two statements and manifests](https://github.com/TrainerX493/BDRPG/issues/55#issuecomment-7654407771) were [approved on 2026-12-13](https://github.com/TrainerX493/BDRPG/issues/55#issuecomment-7668696491). Each manifest pins the statement, readable specification, shared [implementation model](../verification/connections.bend), Base, BendTT source and Bend 2.0.40 executable. A change to those bytes needs new approval for the affected root. The proofs live in separate files.
+
+| Statement | Approved manifest SHA-256 |
+|---|---|
+| [Plan compilation](../verification/plan_law.bend) | [`5ff4591440d3014d613593ed7e9e1653dfd6bd8cf2d76f358e8f72029a531637`](../verification/plan.sha256) |
+| [Heading request](../verification/heading_law.bend) | [`362c3b9f3647d175601ced2e3557570d81ad54cf8e77533e0d05251d25c91bab`](../verification/heading.sha256) |
+
+**Plans.** For every `Plan`, `compile_plan(p) == plan_spec(p)`. The model returns no result when validation fails, otherwise the exact ordered list of connections. The [specification](../verification/plan_spec.bend) counts occurrences of floors, identifies edges by their doubled midpoints and visits floor pairs with the portal list as its tail. The [proof](../verification/plan_proof.bend) relates these checks to the model’s validators and side lookup. It proves each row with an arbitrary tail, so the result preserves order, door IDs, directions and repeated portals. Invalid plans are included.
+
+**Headings.** For every natural start and limit, signed turn and list of natural exits, `request_heading(h,t,limit,exits) == heading_spec(h,t,limit,exits)`. The [specification](../verification/heading_spec.bend) searches the 32 compass positions instead of traversing the exits to choose a continuation. The [proof](../verification/heading_proof.bend) covers invalid starts and exits, signed wraparound, the exact match and the unique distinct nearby exit. Neither the exit-list length nor the turn magnitude is bounded by the fixtures.
+
+**What passed.** Both missing-proof declarations report one TODO when checked alone. Both proof files return `ALL PROOFS CHECK` with the pinned checker and again with a kernel built from the pinned source using Lean 4.34.0. The replay checks both translated theorem types and the complete emitted bytes. Reversing a source and destination or shifting the 32-tick period broke the respective proof. Replacing either final body with reflexivity also failed. The [checker trust limits](#checker-verdict) still apply. These are two equivalences between Bend definitions, not a proof that the specifications express every design intention, that the runtime is correct or that Rust implements them for every input.
+
+**Runtime limit.** The existing Rust kernel, reference and Bend model agree on 20,068 cases. A separate replay compares the typed model and both specifications with the original Bend adapter’s ordered output, before Rust sorts the links. The model matches the ordered corpus throughout. The specifications match on 19,878 cases. On 95 invalid starts in each seed, the JavaScript evaluator computes `h + residue(t)` in [the heading specification](../verification/heading_spec.bend#L49) before rejecting the invalid start. At 2⁴⁸ this exceeds its largest immediate. The model still returns `invalid`. All 190 exceptions were reproduced individually. Do not use this evaluator as a total oracle for arbitrary input. The natural-number theorem, the signed sources and the observed overflow are separate facts.
+
+[Replay instructions, checker output and controls](reviews/evidence/2026-12-13-bend-connections/). Neither proof changes the editor, the signed deletion laws or the decision to defer native Bend integration.
 
 ## Gate
 
