@@ -126,6 +126,7 @@ enum Modifier {
     Shift,
     Alt,
     Super,
+    SystemKey,
 }
 
 // The logical key names the modifier, so Caps Lock remapped to Ctrl counts as Ctrl.
@@ -139,13 +140,24 @@ impl HeldModifiers {
         events.push(Event::WindowFocused(false));
     }
 
-    /// Returns whether the key was a modifier.
+    /// Returns whether a modifier or a system shortcut owns the event.
     fn update(&mut self, key: &KeyboardInput) -> bool {
+        let system = !cfg!(target_os = "macos") && self.holds(Modifier::Super);
+        if system && key.repeat && key.state.is_pressed() {
+            return true;
+        }
         let modifier = match key.logical_key {
             Key::Control => Some(Modifier::Ctrl),
             Key::Shift => Some(Modifier::Shift),
             Key::Alt | Key::AltGraph => Some(Modifier::Alt),
             Key::Super | Key::Meta => Some(Modifier::Super),
+            Key::Unidentified(_) => match key.key_code {
+                KeyCode::ControlLeft | KeyCode::ControlRight => Some(Modifier::Ctrl),
+                KeyCode::ShiftLeft | KeyCode::ShiftRight => Some(Modifier::Shift),
+                KeyCode::AltLeft | KeyCode::AltRight => Some(Modifier::Alt),
+                KeyCode::SuperLeft | KeyCode::SuperRight | KeyCode::Meta => Some(Modifier::Super),
+                _ => None,
+            },
             _ => None,
         };
         let held = self.0.iter().position(|(code, _)| *code == key.key_code);
@@ -154,6 +166,10 @@ impl HeldModifiers {
                 self.0.swap_remove(index);
             }
             (ButtonState::Pressed, None, Some(modifier)) => self.0.push((key.key_code, modifier)),
+            (ButtonState::Pressed, None, None) if system => {
+                // egui infers repeats from prior presses. Keep ignoring this key after Super goes up.
+                self.0.push((key.key_code, Modifier::SystemKey));
+            }
             (_, None, None) => return false,
             _ => {}
         }
@@ -304,4 +320,53 @@ fn batched_shortcuts_keep_their_modifiers_and_do_not_type_over_a_selection() {
         &mut pasted,
     );
     assert_eq!(pasted.last(), Some(&Event::Paste("Abbey".into())));
+}
+
+#[cfg(not(target_os = "macos"))]
+#[test]
+fn system_shortcuts_do_not_steal_releases_or_turn_repeats_into_presses() {
+    use bevy::input::keyboard::NativeKey;
+    use bevy_egui::egui::Key as EguiKey;
+    use ButtonState::{Pressed, Released};
+
+    let mut keys = HeldModifiers::default();
+    let mut events = Vec::new();
+    let unknown = Key::Unidentified(NativeKey::Unidentified);
+    let e = || Key::Character("e".into());
+    for (key_code, logical_key, state, repeat) in [
+        (KeyCode::ShiftLeft, unknown, Pressed, false),
+        (KeyCode::ArrowUp, Key::ArrowUp, Pressed, false),
+        (KeyCode::SuperLeft, Key::Super, Pressed, false),
+        (KeyCode::ArrowUp, Key::ArrowUp, Pressed, true),
+        (KeyCode::ArrowUp, Key::ArrowUp, Released, false),
+        (KeyCode::ShiftLeft, Key::Shift, Released, false),
+        (KeyCode::KeyE, e(), Pressed, false),
+        (KeyCode::SuperLeft, Key::Super, Released, false),
+        (KeyCode::KeyE, e(), Pressed, true),
+        (KeyCode::KeyE, e(), Released, false),
+        (KeyCode::ControlLeft, Key::CapsLock, Pressed, false),
+        (KeyCode::AltRight, Key::Shift, Pressed, false),
+        (KeyCode::KeyE, e(), Pressed, false),
+    ] {
+        let key = KeyboardInput {
+            key_code,
+            logical_key,
+            state,
+            window: Entity::PLACEHOLDER,
+            repeat,
+            text: None,
+        };
+        if !keys.update(&key) {
+            keyboard_events(&key, &keys, || None, &mut events);
+        }
+    }
+    assert!(matches!(
+        events.as_slice(),
+        [
+            Event::Key { key: EguiKey::ArrowUp, pressed: true, modifiers: start, .. },
+            Event::Key { key: EguiKey::ArrowUp, pressed: false, .. },
+            Event::Text(text),
+            Event::Key { key: EguiKey::E, pressed: true, modifiers: end, .. },
+        ] if *start == Modifiers::SHIFT && text == "e" && *end == Modifiers::SHIFT
+    ));
 }
