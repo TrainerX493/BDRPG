@@ -39,7 +39,8 @@ async function cellPoint(page, x, y) {
   return [left + (x + 0.5) * scale, top + (y + 0.5) * scale];
 }
 
-// The colour the canvas drew at the centre of grid cell (x, y), as '#rrggbb'.
+// The colour the canvas drew at the centre of grid cell (x, y), as '#rrggbb'. A half-cell x
+// gives the edge between two cells.
 async function cellColour(page, x, y) {
   const [px, py] = await cellPoint(page, x, y);
   return page.locator('#paintCanvas').evaluate((canvas, [px, py]) => {
@@ -57,7 +58,7 @@ async function leaveCanvas(page) {
   await page.mouse.move(0, 0);
 }
 
-const floor = '#afccac', paper = '#f5f3e7'; // painter.js render
+const floor = '#afccac', paper = '#f5f3e7', wall = '#31483d', player = '#9a4828'; // painter.js render
 
 test('dragging the floor brush paints squares, and undo removes them', async ({ page }) => {
   const canvas = page.locator('#paintCanvas');
@@ -90,6 +91,9 @@ test('the wall brush places a wall on a click', async ({ page }) => {
   const [right] = await cellPoint(page, 5, 4);
   await page.mouse.click((x + right) / 2, y);
   await expect(page.locator('#state')).toHaveText('0 floor squares · 1 walls');
+  // The wall sits on the edge between cells 4 and 5, not elsewhere.
+  await leaveCanvas(page);
+  expect(await cellColour(page, 4.5, 4), 'edge 4.5,4 (hover cleared)').toBe(wall);
 });
 
 test('playtest starts on a painted square and returns to editing', async ({ page }) => {
@@ -98,6 +102,8 @@ test('playtest starts on a painted square and returns to editing', async ({ page
   await page.locator('#play').click();
   await expect(page.locator('#play')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#paintWalk')).toBeVisible();
+  // The player starts on the painted square.
+  await expect.poll(() => cellColour(page, 4, 4), { message: 'player at cell 4,4' }).toBe(player);
   await page.locator('#edit').click();
   await expect(page.locator('#paintTools')).toBeVisible();
 });

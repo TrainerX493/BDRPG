@@ -14,6 +14,7 @@ export default defineConfig({
   webServer: {
     command: 'python3 -m http.server 4173 --bind 127.0.0.1 --directory target',
     url: 'http://127.0.0.1:4173/Passage%20Workshop.html',
-    reuseExistingServer: !process.env.CI,
+    // Never reuse a server already on the port: it could be serving another checkout's build.
+    reuseExistingServer: false,
   },
 });
