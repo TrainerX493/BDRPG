@@ -251,6 +251,8 @@ The [two statements and manifests](https://github.com/TrainerX493/BDRPG/issues/5
 
 **Runtime limit.** The existing Rust kernel, reference and Bend model agree on 20,068 cases. A separate replay compares the typed model and both specifications with the original Bend adapter’s ordered output, before Rust sorts the links. The model matches the ordered corpus throughout. The specifications match on 19,878 cases. On 95 invalid starts in each seed, the JavaScript evaluator computes `h + residue(t)` in [the heading specification](../verification/heading_spec.bend#L49) before rejecting the invalid start. At 2⁴⁸ this exceeds its largest immediate. The model still returns `invalid`. All 190 exceptions were reproduced individually. Do not use this evaluator as a total oracle for arbitrary input. The natural-number theorem, the signed sources and the observed overflow are separate facts.
 
+The reverse can occur outside the Rust fixture’s turn range. In [the independent review](reviews/I55.md), a valid start of 1 and a positive turn of 2⁴⁸−1 overflowed the JavaScript model’s addition before wrapping. The specification returned the expected heading and continuation. Neither evaluator is a total oracle for the theorem.
+
 [Replay instructions, checker output and controls](reviews/evidence/2026-12-13-bend-connections/). Neither proof changes the editor, the signed deletion laws or the decision to defer native Bend integration.
 
 ## Gate

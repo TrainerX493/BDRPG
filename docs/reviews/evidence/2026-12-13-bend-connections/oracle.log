@@ -1,0 +1,7 @@
+fixtures 68 match native Python oracle in order
+generated-60-10000 10000 match native Python oracle in order
+generated-7-10000 10000 match native Python oracle in order
+Counts by query kind, invalid: {('H', False): 6270, ('H', True): 3755, ('M', False): 8787, ('M', True): 1256}
+connection_parity 1910 fresh cases match in order, sha256 7761b5dcb5b0dde7eb76e233e6967cde3d76a85540b2c8c9b3f06341117645a2
+spec 1910 fresh cases match in order, sha256 7761b5dcb5b0dde7eb76e233e6967cde3d76a85540b2c8c9b3f06341117645a2
+8 signed turns: last safe and first overflowing immediate, model invalid on both

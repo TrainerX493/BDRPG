@@ -34,3 +34,23 @@ The proof replay starts with a new HOME and no cached checker. It verifies both 
 - [Offline and Rust results](checks.log): verifier phase and suite summaries, connection tests, fixture and generated comparisons. Local checkout paths are replaced by `<checkout>`. Run times are observations.
 - [Pin controls](pins.log): 24 individual corruptions rejected, including the two signed manifests. [Prior parity controls](baseline60.log): the expected disagreements and missing-hash errors are deliberate.
 - [Ordered comparison and eight mutations](runtime.log): the typed model matched all 20,068 adapter results before Rust's canonical sort. The specifications matched 19,878. The JavaScript evaluator overflowed for **190 invalid starts**, 95 per seed, before the heading specification could reject them. Each reproduced separately; two signed-turn directions were checked at the 48-bit boundary. The model returned invalid. No failing input was dropped or counted as a match. The unbounded natural-number theorem does not establish totality of this evaluator.
+
+## Independent R1 controls
+
+Run after the commands above with the same tools. The temporary directory must be new. Compare each transcript, including exceptions, rather than relying on the process exit status alone.
+
+```sh
+set -eu
+p=docs/reviews/evidence/2026-12-13-bend-connections
+d=$(mktemp -d)
+for probe in falsify oracle boundary; do
+  python3 -IBu "$p/$probe.py" > "$d/$probe.log"
+  cmp "$p/$probe.log" "$d/$probe.log"
+done
+```
+
+- [Falsification](falsify.log): check the translated dependency graph and deliberately change model logic, specification logic, proof bodies and one translated conclusion. The archived script gives the checker its own temporary HOME rather than relying on the caller to supply an empty one. The original reviewer script’s SHA-256 was `9b7a05f19a030e34983197515c8569813af8589c45ac552e4ea051cbd086f68d`.
+- [Independent oracle](oracle.log): compare 20,068 ordered outputs with a separate Python calculation and check 1,910 more cases against both Bend definitions. The extra inputs are not Rust test coverage.
+- [Evaluator boundary](boundary.log): for `H edge 1 281474976710655 0 0`, the JavaScript model overflows at [turn addition](../../../../verification/connections.bend#L57), while the specification returns `0 0`. Starting at zero, subtracting one from the turn or negating the turn restores agreement. These turns exceed the [Rust fixture range](../../../../fixtures/connection_cases.rs#L66). The script is unchanged except for a trailing blank line.
+
+All three archived scripts reproduced the reviewer’s transcripts byte-for-byte.
