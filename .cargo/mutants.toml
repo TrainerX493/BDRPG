@@ -3,3 +3,7 @@
 # The wasm exports are tested only by the Node workshop tests (tools/verify.sh), which
 # cargo-mutants does not run, so every mutant there would wrongly show as surviving.
 exclude_globs = ["src/workshop_abi.rs"]
+
+# src/storage.rs pulls in the test helper tests/common/mod.rs for its own unit tests, so
+# cargo-mutants mutates the helper's TestDir cleanup too; nothing checks that, by design.
+exclude_re = ["impl Drop for TestDir"]

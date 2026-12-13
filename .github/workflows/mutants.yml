@@ -15,7 +15,7 @@ on:
 permissions:
   contents: read
 
-# A full run takes over an hour, so a newer run on the same branch replaces an older one.
+# A full run takes about two hours, so a newer run on the same branch replaces an older one.
 concurrency:
   group: mutants-${{ github.ref }}
   cancel-in-progress: true
