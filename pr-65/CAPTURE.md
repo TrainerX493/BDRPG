@@ -5,7 +5,7 @@ Both releases were built offline with `cargo build --manifest-path desktop/Cargo
 | State | Commit | Release executable SHA-256 |
 |---|---|---|
 | Before | `b0d9b908baf073a2d569946c4d2db79f71e8385a` | `fa1933c04a7425b37956fe4327b39d1725cbe3a62e1843011b7e28a49cd05abd` |
-| After | `4e4c87709fa43a6c22292ffc52963a4e1c328309` | `1f1e91016bc2ba765207e30be49bab87a9b4c5daa9a5b0b05225b4353b5bd260` |
+| After | `d8960d6735440b0e76754ba3cf77bc9c91fcbc4a` | `3ac4ef2c92a4ee5d433bd78c209b636541aa358869e912e1875c6f5cdc9a8369` |
 
 Lantern Abbey (synthetic, project.json SHA-256 `16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe`), map 1, elevation 0, dark theme, default opening camera and overlays. Bevy Vulkan, Intel Iris Xe, Mesa 26.3.1. No simulation or random seed. Each condition and scale began with an empty per-user config and a fresh fixture; only the restart reused the corresponding settings. No owner maps or preferences were read or edited.
 
@@ -18,6 +18,6 @@ Lantern Abbey (synthetic, project.json SHA-256 `16759f844e40579b6bae4a74098b7147
 
 5. In a separate copy, choose Wall with the new chord and try W again. Select Floor with F. Paint and save three cells (16 through 18, row 13), pan, zoom and save. Navigation alone must not change any records. Undo restores the old floors and boundaries.
 
-Separately, the #65 independent reviewer’s event streams exercise batched cancellation and text entry. The screenshots alone do not establish those results.
+Separately, the #65 independent reviewer’s event streams exercise batched cancellation, key changes while Shift is held, rapid brush changes in both orders, and text entry. The screenshots alone do not establish those results.
 
 This evidence checks application behavior under scripted input, not physical mouse or touchpad latency. For a manual pass keep the active brush visible while recording a conflict, save a new chord, restart, and verify the old key is free in both the map and text entry.

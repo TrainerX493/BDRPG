@@ -1,8 +1,8 @@
 {
   "title": "Rebinding editor shortcuts",
   "base": "b0d9b908baf073a2d569946c4d2db79f71e8385a",
-  "after": "4e4c87709fa43a6c22292ffc52963a4e1c328309",
-  "createdAt": "2026-12-13T06:26:02.656866+00:00",
+  "after": "d8960d6735440b0e76754ba3cf77bc9c91fcbc4a",
+  "createdAt": "2026-12-13T07:02:49.992922+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
