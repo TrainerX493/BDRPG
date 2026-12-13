@@ -1,0 +1,15 @@
+heading manifest 362c3b9f3647d175601ced2e3557570d81ad54cf8e77533e0d05251d25c91bab
+plan manifest 5ff4591440d3014d613593ed7e9e1653dfd6bd8cf2d76f358e8f72029a531637
+Lean: exit 0 4.34.0
+fixture ordered model 68 spec 68 spec JS overflows reproduced individually 0
+generated-60-10000 ordered model 10000 spec 9905 spec JS overflows reproduced individually 95
+generated-7-10000 ordered model 10000 spec 9905 spec JS overflows reproduced individually 95
+JS ceiling: four invalid controls; both signs reproduced at 2^48.
+wrapper malformed/shared-cell invalid -> -
+plan_spec ordinary/doors-both-faces 1>2:door:2,2>1:door:2 -> 1>2:door:1,2>1:door:1
+plan_spec ordinary/step-up 1>2:walk,2>1:walk -> -
+plan_spec ordinary/repeated-portal 2>1:portal,2>1:portal -> 2>1:portal
+plan_spec malformed/shared-cell invalid -> -
+heading_spec malformed/interior-exit invalid -> 0 0
+heading_spec ordinary/turn-wraps-back 30 30 -> 31 -
+heading_spec ordinary/requested-beats-ambiguity 8 8 -> 8 -
