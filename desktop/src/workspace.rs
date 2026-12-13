@@ -181,6 +181,8 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
                 .on_hover_text("The grid hides at overview zoom");
             ui.checkbox(&mut editor.canvas.show_generated, "Generated walls")
                 .on_hover_text("Display only. Painted walls and the map’s exterior-wall setting are unchanged.");
+            ui.checkbox(&mut editor.canvas.color_elevations, "Color by elevation")
+                .on_hover_text("Show floors at every height. The active elevation stays brighter. This doesn’t change what your brush edits.");
             ui.separator();
             ui.checkbox(&mut editor.left_open, "Project and Brushes");
             ui.checkbox(&mut editor.right_open, "Preview, Inspector and Diagnostics");
@@ -590,6 +592,22 @@ mod tests {
                             .is_some_and(|hint| hint.starts_with(' '))
                 })
         })
+    }
+
+    #[test]
+    fn view_toggles_elevation_colors_without_editing_the_map() {
+        let root = tempfile::tempdir().unwrap();
+        let mut harness = harness(root.path());
+        harness.run();
+        assert!(!harness.state().canvas.color_elevations);
+        harness.get_by_label("View").click();
+        harness.run();
+        harness.get_by_label("Color by elevation").click();
+        harness.run();
+        let editor = harness.state();
+        assert!(editor.canvas.color_elevations);
+        assert!(editor.canvas.show_grid && editor.canvas.show_generated);
+        assert!(!editor.session.unsaved() && !editor.session.can_undo());
     }
 
     #[test]

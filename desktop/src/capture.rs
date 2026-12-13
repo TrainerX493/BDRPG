@@ -184,6 +184,7 @@ fn save_image(
     meta["overlays"] = json!({
         "grid": canvas.show_grid, "grid_visible": canvas.grid_visible(view),
         "generated_walls": canvas.show_generated,
+        "color_elevations": canvas.color_elevations,
         "navigation": null, "collision": null, "clearance": null,
     });
     meta["renderer"] = json!({
@@ -202,7 +203,13 @@ fn capture_has_explicit_defaults_and_never_runs_the_benchmark() {
     let args = parse("fixture --capture out.png").unwrap();
     assert_eq!(args.size, (1280, 720));
     assert_eq!(args.scale, Some(1.));
-    assert!(args.grid && args.generated_walls);
+    assert!(args.grid && args.generated_walls && !args.color_elevations);
+    let colors = parse("fixture --color-elevations on --capture out.png").unwrap();
+    assert!(colors.color_elevations && colors.grid && colors.generated_walls);
+    let plain = parse("fixture --generated-walls off --color-elevations off").unwrap();
+    assert!(!plain.color_elevations && plain.grid && !plain.generated_walls);
+    assert!(parse("fixture --color-elevations all").is_err());
+    assert!(parse("fixture --color-elevations").is_err());
     assert!(parse("fixture").unwrap().scale.is_none());
     assert!(parse("fixture --bench pan --capture out.png").is_err());
     assert!(parse("fixture --capture out.png --size 0x768").is_err());
