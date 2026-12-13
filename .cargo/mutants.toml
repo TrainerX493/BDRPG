@@ -4,6 +4,9 @@
 # cargo-mutants does not run, so every mutant there would wrongly show as surviving.
 exclude_globs = ["src/workshop_abi.rs"]
 
+# src/passage.rs stays in, though the same Node tests reach much of it through those exports, so
+# some of its survivors are caught there: see docs/development/WORKFLOW.md before writing a test.
+
 # src/storage.rs pulls in the test helper tests/common/mod.rs for its own unit tests, so
 # cargo-mutants mutates the helper's TestDir cleanup too; nothing checks that, by design.
 exclude_re = ["impl Drop for TestDir"]

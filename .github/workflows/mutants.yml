@@ -1,13 +1,14 @@
 # Mutation testing: cargo-mutants makes small changes to the kernel and the editor model
 # (an operator flipped, a function returning a default) and reports each change the tests
 # still pass with. It takes far longer than the suite, so it runs weekly, on demand, and
-# when this file changes. Surviving mutants are a report, not a failure.
+# when this file or .cargo/mutants.toml changes. Surviving mutants are a report, not a failure.
 name: mutation tests
 
 on:
   pull_request:
     paths:
       - .github/workflows/mutants.yml
+      - .cargo/mutants.toml
   schedule:
     - cron: "0 7 * * 1"
   workflow_dispatch:
@@ -44,7 +45,8 @@ jobs:
       - run: cargo fetch --locked
       # Exit 2 means some mutants survived and 3 means some timed out: both are results to read.
       # Any other failure (a broken baseline build or test run) fails the job.
-      # .cargo/mutants.toml lists the files left out. Survivors also show as warnings on their lines.
+      # .cargo/mutants.toml lists what is left out. The first ten survivors also show as warnings in
+      # the run's annotations; the summary and the artifact list them all.
       - name: Run cargo-mutants on the root workspace
         run: |
           status=0
