@@ -14,6 +14,10 @@ bevy_egui = "=0.43.1"
 editor-model = { path = "../crates/editor-model" }
 tempfile = "3"
 
+[dev-dependencies]
+# Panel tests find widgets by their accessible label; the version must match bevy_egui's egui.
+egui_kittest = "=0.36.2"
+
 [target.'cfg(target_os = "linux")'.dependencies]
 ashpd = { version = "=0.13.13", default-features = false, features = ["async-io", "file_chooser", "raw_handle", "wayland"] }
 url = "2"

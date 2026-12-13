@@ -293,7 +293,7 @@ impl Keymap {
         Self::from_path(config_path(), project)
     }
 
-    fn from_path(path: Result<PathBuf, String>, project: &Path) -> Self {
+    pub(crate) fn from_path(path: Result<PathBuf, String>, project: &Path) -> Self {
         let mut bindings = defaults();
         let path = path.and_then(|path| {
             bindings = read(&path, project).map_err(|e| format!("{} — {e}", path.display()))?;
