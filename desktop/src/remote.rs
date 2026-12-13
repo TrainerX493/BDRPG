@@ -24,14 +24,21 @@ fn requested(value: Option<&OsStr>) -> bool {
 }
 
 /// The port that `BRP_EXTRAS_PORT` names, or the default when it is unset or empty. `None` for
-/// anything but a whole number from 1 to 65535: port 0 would let the system pick one that the
-/// log could not name, and bevy_brp_extras would quietly fall back to 15702 for the rest.
+/// anything but a number from 1 to 65535 in plain digits with no leading zero, the same rule as
+/// the guide's helper: port 0 would let the system pick one that the log could not name, and
+/// bevy_brp_extras would quietly fall back to 15702 for the rest.
 #[cfg(feature = "remote")]
 fn port(value: Option<&OsStr>) -> Option<u16> {
     match value {
         None => Some(DEFAULT_PORT),
         Some(value) if value.is_empty() => Some(DEFAULT_PORT),
-        Some(value) => value.to_str()?.parse().ok().filter(|port| *port != 0),
+        Some(value) => {
+            let digits = value.to_str()?;
+            if digits.starts_with('0') || !digits.bytes().all(|b| b.is_ascii_digit()) {
+                return None;
+            }
+            digits.parse().ok()
+        }
     }
 }
 
@@ -69,8 +76,8 @@ impl Plugin for RemoteControl {
                 Ok(port) => {
                     cap_waits(app);
                     warn!(
-                        "{ENABLE} is set: remote control is listening on localhost:{port} with no \
-                     authentication"
+                        "{ENABLE} is set: remote control will listen on localhost:{port} once the \
+                     editor has started, with no authentication"
                     );
                 }
                 Err(reason) => error!("{ENABLE} is set, but {reason}; remote control stays off"),
@@ -257,12 +264,23 @@ mod tests {
 
         #[test]
         fn an_invalid_port_leaves_remote_control_off() {
-            for value in ["0", "65536", "-1", "port", " 15702"] {
+            for value in [
+                "0",
+                "000",
+                "015702",
+                "+15702",
+                "65536",
+                "99999999999999999999",
+                "-1",
+                "port",
+                " 15702",
+            ] {
                 assert_eq!(port(Some(value.as_ref())), None, "{value:?}");
                 assert_off(&app_with(Some("1"), Some(value)));
             }
             assert_eq!(port(None), Some(15702));
             assert_eq!(port(Some("".as_ref())), Some(15702));
+            assert_eq!(port(Some("1".as_ref())), Some(1));
             assert_eq!(port(Some("65535".as_ref())), Some(65535));
         }
 
