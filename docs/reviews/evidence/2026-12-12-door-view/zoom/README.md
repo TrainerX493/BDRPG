@@ -17,3 +17,7 @@ A click in an overview cannot become a paint because zoom arrived in the same ba
 - x = 0 and 414, click (420,300), then one line up: previously added (207,0).
 
 The new test also checks that a subsequent fresh click works and that a Door press cannot move to a different edge when the pointer and camera move together. Removing the initial-scale check increments the revision. Letting the camera move on an editable press instead loses the original Door edge. Both deliberate regressions failed the test.
+
+## Independent reinspection
+
+With the same builds as above, from a checkout with the PR history, run `python3 -IB "$probe/reinspect.py"`. This compiles the canvas twice, once from the reviewed checkout and once from the original `f54eedc` commit. The probe uses fresh demo copies, not your working maps. Its old-canvas assertions expect the two unintended paints and the shifted Door. On the correction it checks 24 overview inputs, 108 Door gestures and 18 cancellations, plus pan and subsequent wheel anchoring. The runner uses the build directory; the Rust probe was formatted without changing its checks.
