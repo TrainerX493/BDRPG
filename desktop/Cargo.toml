@@ -11,13 +11,16 @@ publish = false
 bdrpg = { path = ".." }
 bevy = "=0.20.1"
 bevy_egui = "=0.43.1"
+# bevy_brp_extras pins image to =0.25.9. Cargo.lock is shared by every build, so normal builds use
+# that version too, and image can only move when this pin does.
 bevy_brp_extras = { version = "=0.24.0", optional = true }
 editor-model = { path = "../crates/editor-model" }
 tempfile = "3"
 
 [features]
 # Lets an agent drive the running editor over the Bevy Remote Protocol on localhost
-# (docs/agents/remote-control.md). It opens a port, so normal builds leave it off.
+# (docs/agents/remote-control.md). Its port has no authentication, so normal builds leave it
+# off, and a remote build opens it only when BDRPG_REMOTE is set.
 remote = ["dep:bevy_brp_extras"]
 
 [target.'cfg(target_os = "linux")'.dependencies]

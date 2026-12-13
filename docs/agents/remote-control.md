@@ -1,6 +1,10 @@
 # Driving the running editor
 
-Built with the `remote` feature, the desktop editor listens for the [Bevy Remote Protocol](https://docs.rs/bevy_remote) on `127.0.0.1:15702` (set `BRP_EXTRAS_PORT` to change the port). [bevy_brp_extras](https://crates.io/crates/bevy_brp_extras) adds methods to take screenshots and send keys, text and mouse input, so an agent can check a change in the real app instead of only in tests. Normal builds leave the feature off and open no port.
+Built with the `remote` feature and started with `BDRPG_REMOTE=1`, the desktop editor listens for the [Bevy Remote Protocol](https://docs.rs/bevy_remote) on `127.0.0.1:15702` (set `BRP_EXTRAS_PORT` to change the port). [bevy_brp_extras](https://crates.io/crates/bevy_brp_extras) adds methods to take screenshots and send keys, text and mouse input, so an agent can check a change in the real app instead of only in tests. Normal builds leave the feature off and open no port, and a `remote` build opens none unless the variable is set.
+
+## What the port exposes
+
+The port has no authentication. While it is open, any program on the machine can read and change the editor's world, send it input, write screenshots to any path the editor can write, and close it. That includes a web page open in a local browser: the protocol accepts a plain cross-origin POST, so a page can send requests even though it cannot read the answers. Turn remote control on only while an agent needs it, on a machine you trust, and close the editor afterwards.
 
 This complements the evidence rules in [z-stack.md](z-stack.md): input sent this way goes through Bevy's input messages, not the operating system, so it does not replace the real-input checks in [WORKFLOW.md](../development/WORKFLOW.md#full-verification-suite).
 
@@ -9,10 +13,12 @@ This complements the evidence rules in [z-stack.md](z-stack.md): input sent this
 ```sh
 cd desktop
 cargo build --locked --features remote
-target/debug/bdrpg-editor PROJECT_DIR
+BDRPG_REMOTE=1 target/debug/bdrpg-editor PROJECT_DIR
 ```
 
-While the feature is on, the editor wakes at least every 50 ms, because it otherwise sleeps until a window event (up to a minute while unfocused) and remote requests are only answered between frames.
+Any value but empty or `0` turns it on. The log says "remote control is listening" when the port opens, or how to turn it on when it does not.
+
+While remote control is on, the editor wakes at least every 50 ms, because it otherwise sleeps until a window event (up to a minute while unfocused) and remote requests are only answered between frames. That costs CPU even while idle: on a software-rendered virtual display it drew about 20 frames a second and used about two and a half cores.
 
 ## Send requests
 
@@ -25,14 +31,18 @@ brp() {
 }
 brp rpc.discover '[]'                                     # list every method
 brp brp_extras/screenshot '{"path":"/tmp/editor.png"}'    # PNG of the window
-brp brp_extras/move_mouse '{"position":[40,303]}'         # window pixels from the top left
+brp brp_extras/move_mouse '{"position":[40,303]}'         # logical pixels from the top left
 brp brp_extras/click_mouse '{"button":"Left"}'
 brp brp_extras/send_keys '{"keys":["KeyF"]}'              # KeyCode names
 brp brp_extras/drag_mouse '{"button":"Left","start":[580,605],"end":[740,605],"frames":20}'
-brp brp_extras/shutdown '{}'
+brp brp_extras/shutdown '{}'                              # closes at once: unsaved changes are lost
 ```
 
 The first screenshot after start-up can be black; take another once the editor has drawn a frame.
+
+Mouse positions are in logical pixels, but screenshots are in physical pixels. On a display scaled by 1.5, a point at (300, 150) in a screenshot is `[200,100]` to `move_mouse`: divide by the window's scale factor, which `world.query` on the `Window` component reports under `resolution`.
+
+`brp_extras/shutdown` quits without the editor's unsaved-changes prompt. Save first with the editor's save shortcut (`send_keys` with `ControlLeft` and `KeyS`) if the work should be kept.
 
 The editor ignores shortcuts and canvas strokes while its window is unfocused. On a desktop, click the window once. On a virtual display with no window manager, mark it focused over the protocol, using the entity that `world.query` returns:
 
