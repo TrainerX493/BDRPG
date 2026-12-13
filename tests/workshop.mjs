@@ -35,6 +35,25 @@ test('a fresh instance starts facing forward before the first reset', async () =
   assert.equal(core.position(2), 1);
 });
 
+test('clear resets a populated world, including the player', async () => {
+  const { exports: core } = await WebAssembly.instantiate(wasm);
+  core.clear();
+  assert.equal(core.add(0, 0, 0, 3, 0, 0), 1);
+  assert.equal(core.walk(1), 1);
+  assert.equal(core.position(1), 1);
+  core.clear();
+  assert.equal(core.add(0, 0, 0, 3, 0, 0), 1);
+  assert.deepEqual([core.position(0), core.position(1)], [0, 0]);
+});
+
+test('painted_continuation rejects headings outside 0 to 15', async () => {
+  const { exports: core } = await WebAssembly.instantiate(wasm);
+  for (const wanted of [16, 17, 255, 256]) {
+    assert.equal(core.painted_continuation(wanted, 0), -1, `heading ${wanted}, no exits`);
+    assert.equal(core.painted_continuation(wanted, 0xffff), -1, `heading ${wanted}, every exit`);
+  }
+});
+
 test('a wall at the current level takes precedence over a height gap in either order', async () => {
   const wall = [1024, 0, 0, 1, 0, 1];
   const upper = [1024, 0, 2, 1, 3, 0];
