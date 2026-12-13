@@ -1,0 +1,18 @@
+heading reachable 170 / 250 unused (topic-prefixed) []
+heading__law_3a_heading__request__equivalence ∀x0 : Nat -> ∀x1 : connections_3a_Int -> ∀x2 : Nat -> ∀x3 : (List -.Q2 -Nat) -> {(connections_3a_request__heading +x0 x1 +x2 +x3) == (heading__spec_3a_heading__spec +x0 x1 x2 +x3) : (Maybe -.Q2 -connections_3a_HeadingRequest)} =
+  λx0 => λx1 => λx2 => λx3 => (request +x0 x1 x2 +x3)
+kernel rejected a swapped start/limit in the conclusion
+heading heading_proof.bend def L. rejected: SOME PROOFS FAIL
+heading heading_proof.bend request(h, t, limit, e rejected: 1 TODO found
+heading connections.bend Nat.is_lt(h, 32n) rejected: Location: validity
+heading heading_spec.bend Nat.sub(31n, Nat.mod(n rejected: Location: turn
+heading restored: passed; translation 8c201ca03c14c6c5ac1419d2a44161eaf89bfb05a4a4c71cc195a1dbef69aef6
+plan reachable 320 / 358 unused (topic-prefixed) []
+plan__law_3a_plan__compilation__equivalence ∀x0 : connections_3a_Plan -> {(plan__law_3a_compile__plan +x0) == (plan__spec_3a_plan__spec x0) : (Maybe -.Q2 -(List -.Q2 -connections_3a_Connection))} =
+  λ{(,): λ{.connections_3a_Plan: λ{(,): λx0 => λ{(,): λ+x1 => λ{(,): λx2 => λ{(,): λx3 => λ{(): %(plan__floors_3a_unique x1) : x4, x5 => {(plan__law_3a_compile__plan +(.connections_3a_Plan, (x0, (x1, (x2, (x3, ())))))) == (plan__spec_3a_checked x0 +x1 x2 x3 x4) : (Maybe -.Q2 -(List -.Q2 -connections_3a_Connection))}; (checked +x0 +x1 +x2 +x3 (connections_3a_floors__ok x1)); λ{}}}}}}; λ{}}}
+plan plan_proof.bend def L. rejected: SOME PROOFS FAIL
+plan plan_proof.bend match p:
+    case C.Pl rejected: 1 TODO found
+plan connections.bend Connection{s, d, ViaPo rejected: Location: portals
+plan plan_spec.bend Nat.is_le(distance(l,  rejected: Location: between
+plan restored: passed; translation 716f86a52441237f6420afdece2a18ce8afe15b9db028246d982c82eefc14459

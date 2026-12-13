@@ -1,0 +1,23 @@
+heading manifest 362c3b9f3647d175601ced2e3557570d81ad54cf8e77533e0d05251d25c91bab
+plan manifest 5ff4591440d3014d613593ed7e9e1653dfd6bd8cf2d76f358e8f72029a531637
+Lean: exit 0 4.34.0
+heading law alone: exit 1 1 TODO found
+heading verdict: exit 0 ALL PROOFS CHECK
+heading translation: exit 0
+translation sha256 8c201ca03c14c6c5ac1419d2a44161eaf89bfb05a4a4c71cc195a1dbef69aef6
+250 definitions with bodies; 170 explicitly reachable.
+heading__law_3a_heading__request__equivalence : ∀x0 : Nat -> ∀x1 : connections_3a_Int -> ∀x2 : Nat -> ∀x3 : (List -.Q2 -Nat) -> {(connections_3a_request__heading +x0 x1 +x2 +x3) == (heading__spec_3a_heading__spec +x0 x1 x2 +x3) : (Maybe -.Q2 -connections_3a_HeadingRequest)}
+heading direct kernel: exit 0 ALL PROOFS CHECK
+heading reflexivity rejected: exit 1 In heading__law_3a_heading__request__equivalence:
+heading corruption rejected: exit 1 Location: period
+heading restored verdict: exit 0 ALL PROOFS CHECK
+plan law alone: exit 1 1 TODO found
+plan verdict: exit 0 ALL PROOFS CHECK
+plan translation: exit 0
+translation sha256 716f86a52441237f6420afdece2a18ce8afe15b9db028246d982c82eefc14459
+358 definitions with bodies; 320 explicitly reachable.
+plan__law_3a_plan__compilation__equivalence : ∀x0 : connections_3a_Plan -> {(plan__law_3a_compile__plan +x0) == (plan__spec_3a_plan__spec x0) : (Maybe -.Q2 -(List -.Q2 -connections_3a_Connection))}
+plan direct kernel: exit 0 ALL PROOFS CHECK
+plan reflexivity rejected: exit 1 In plan__law_3a_plan__compilation__equivalence:
+plan corruption rejected: exit 1 Location: prepend
+plan restored verdict: exit 0 ALL PROOFS CHECK

@@ -1,0 +1,92 @@
+tools/verify.sh (phase and test summaries)
+==> toolchain
+rustc 1.100.1 (20ddd0171 2026-11-25)
+==> Bend connection definitions
+verification/connections.bend: OK
+verification/connection_parity.bend: OK
+==> Bend connection proof sources
+==> rustfmt
+==> clippy (host)
+==> clippy (wasm32)
+==> tests (debug)
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.23s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+==> tests (release)
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+==> workshop build
+==> workshop tests
+==> workshop UI tests
+==> walk routes
+==> scratch cleanup
+clean-scratch: fixture test passed
+verify: all steps passed
+
+test
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling libc v0.2.191
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling bdrpg v0.1.0 (<checkout>)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.23s
+     Running tests/connection_cases.rs (target/debug/build/bdrpg/57a986be30264ae1/out/connection_cases-57a986be30264ae1)
+
+running 3 tests
+test the_reference_and_the_kernel_answer_every_connection_case_as_the_fixture_expects ... ok
+test generated_connections_agree_with_the_kernel ... ok
+test kernel_continuation_matches_the_reference_on_every_short_exit_list ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+corpus
+   Compiling bdrpg v0.1.0 (<checkout>)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.54s
+     Running `target/debug/examples/bend_connections 2`
+Rust: 68/68 agree in 2 ms
+3299 bytes of queries in 1 batches
+Bend run 1: exit 0 in 334 ms
+Bend run 2: exit 0 in 325 ms
+68 cases: 68 agree, 0 disagree, 0 missing
+
+seed60
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `target/debug/examples/bend_connections --generated 10000 60`
+seed 60, 10000 generated cases
+Rust: 10000/10000 agree in 390 ms
+855136 bytes of queries in 86 batches
+Bend run 1: exit 0 in 852 ms
+10000 cases: 10000 agree, 0 disagree, 0 missing
+
+seed7
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `target/debug/examples/bend_connections --generated 10000 7`
+seed 7, 10000 generated cases
+Rust: 10000/10000 agree in 371 ms
+844100 bytes of queries in 85 batches
+Bend run 1: exit 0 in 899 ms
+10000 cases: 10000 agree, 0 disagree, 0 missing
