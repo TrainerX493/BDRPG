@@ -292,9 +292,12 @@ impl Canvas {
         let blocked = self.blocked_map_press_pass == Some(ui.ctx().cumulative_pass_nr());
         // Escape or focus loss can precede the right-button release by several passes.
         let cancelled = ui.input(|i| {
+            // A new press can share the cancelled release's click flag.
+            let stale = self.cancelled_secondary
+                && (i.pointer.secondary_down() || !i.pointer.could_any_button_be_click());
             let cancel = blocked || (self.cancelled_secondary && !i.pointer.secondary_pressed());
             self.cancelled_secondary = cancel && i.pointer.secondary_down();
-            cancel
+            cancel || stale
         });
         let opening = matches!(self.palette, Palette::Requested)
             || (!cancelled

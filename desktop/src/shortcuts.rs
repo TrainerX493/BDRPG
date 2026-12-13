@@ -896,6 +896,16 @@ mod tests {
         frame(&mut app, &[focus(false), focus(true)]);
         frame(&mut app, &[right(ButtonState::Released)]);
         assert!(!app.world().resource::<Editor>().canvas.palette_open());
+        frame(&mut app, &[right(ButtonState::Pressed)]);
+        frame(&mut app, &[focus(false), focus(true)]);
+        frame(
+            &mut app,
+            &[right(ButtonState::Released), right(ButtonState::Pressed)],
+        );
+        assert!(!app.world().resource::<Editor>().canvas.palette_open());
+        frame(&mut app, &[right(ButtonState::Released)]);
+        assert!(app.world().resource::<Editor>().canvas.palette_open());
+        frame(&mut app, &[focus(false), focus(true)]);
         unchanged(&app);
 
         frame(&mut app, &[moved(640.), down()]);
@@ -1245,5 +1255,50 @@ mod tests {
         assert_eq!(e.session.tool, Tool::Floor);
         frame(&mut e, [click(cell), click(pos2(833., 400.))].concat());
         assert_eq!(e.session.map().dungeon().floors().len(), 2);
+    }
+
+    #[test]
+    fn a_menu_cannot_act_behind_the_palette() {
+        use egui::{pos2, Popup};
+        let root = tempfile::tempdir().unwrap();
+        let mut e = editor(root.path());
+        e.session.begin_stroke((0.5, 0.5));
+        assert!(e.session.finish_stroke().unwrap());
+        let ctx = egui::Context::default();
+        let frame = |e: &mut Editor, events| {
+            workspace_batch(&ctx, e, events).drop_without_applying_deltas()
+        };
+        let click = |pos| {
+            vec![
+                Event::PointerMoved(pos),
+                primary(pos, true),
+                primary(pos, false),
+            ]
+        };
+        let palette = || input(Modifiers::NONE, Key::P).events;
+        let edit = pos2(54., 11.);
+        let undo = pos2(75., 38.);
+        frame(&mut e, vec![]);
+        frame(&mut e, click(edit));
+        frame(&mut e, vec![]);
+        assert!(Popup::is_any_open(&ctx));
+        frame(&mut e, [click(undo), palette()].concat());
+        assert!(e.canvas.palette_open() && !Popup::is_any_open(&ctx));
+        frame(
+            &mut e,
+            [click(pos2(429., 100.)), vec![Event::PointerMoved(undo)]].concat(),
+        );
+        assert!(!e.canvas.palette_open() && e.session.revision() == 1);
+
+        frame(&mut e, [click(edit), palette()].concat());
+        assert!(e.canvas.palette_open() && !Popup::is_any_open(&ctx));
+        frame(&mut e, vec![Event::PointerMoved(undo), primary(undo, true)]);
+        frame(&mut e, vec![primary(undo, false)]);
+        assert!(!e.canvas.palette_open() && e.session.revision() == 1);
+
+        frame(&mut e, click(edit));
+        frame(&mut e, vec![]);
+        frame(&mut e, click(undo));
+        assert_eq!(e.session.revision(), 0);
     }
 }

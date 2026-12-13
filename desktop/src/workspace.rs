@@ -52,6 +52,10 @@ pub const BRUSHES: [(Tool, Key, &str, &str); 7] = [
 ];
 
 pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
+    // A foreground menu would receive the palette's outside click before the canvas.
+    if editor.canvas.palette_open() {
+        egui::Popup::close_all(root.ctx());
+    }
     egui::Panel::top("menu").show(root, |ui| menu_bar(ui, editor));
     egui::Panel::bottom("status").show(root, |ui| status(ui, editor));
 
@@ -110,6 +114,8 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     });
     // Put the outside-click target above the workspace, below the foreground palette.
     if editor.canvas.palette_open() {
+        // A menu click and the palette shortcut can arrive in the same pass.
+        egui::Popup::close_all(root.ctx());
         root.interact(
             root.ctx().viewport_rect(),
             "dismiss_quick_tools".into(),
