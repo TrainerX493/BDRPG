@@ -52,6 +52,10 @@ pub const BRUSHES: [(Tool, Key, &str, &str); 7] = [
 ];
 
 pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
+    // A foreground menu would receive the palette's outside click before the canvas.
+    if editor.canvas.palette_open() {
+        egui::Popup::close_all(root.ctx());
+    }
     egui::Panel::top("menu").show(root, |ui| menu_bar(ui, editor));
     egui::Panel::bottom("status").show(root, |ui| status(ui, editor));
 
@@ -77,6 +81,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     );
     editor.left_open = open != toggle;
 
+    let right_max = (root.available_width() - crate::palette::SIZE.x - 4.0).clamp(170.0, 480.0);
     let mut open = editor.right_open;
     let mut toggle = false;
     egui::Panel::show_switched(
@@ -88,7 +93,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
         egui::Panel::right("right")
             .resizable(true)
             .default_size(230.0)
-            .size_range(170.0..=480.0),
+            .size_range(170.0..=right_max),
         |ui, expanded| {
             if expanded {
                 right_column(ui, editor, &mut toggle);
@@ -104,9 +109,19 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
         egui::CentralPanel::no_frame().show(ui, |ui| {
             editor
                 .canvas
-                .show(ui, &mut editor.session, &mut editor.message)
+                .show(ui, &mut editor.session, &mut editor.message, &editor.keymap)
         });
     });
+    // Put the outside-click target above the workspace, below the foreground palette.
+    if editor.canvas.palette_open() {
+        // A menu click and the palette shortcut can arrive in the same pass.
+        egui::Popup::close_all(root.ctx());
+        root.interact(
+            root.ctx().viewport_rect(),
+            "dismiss_quick_tools".into(),
+            egui::Sense::CLICK | egui::Sense::DRAG,
+        );
+    }
 }
 
 fn collapsed_strip(ui: &mut egui::Ui, icon: &str, hint: &str) -> bool {

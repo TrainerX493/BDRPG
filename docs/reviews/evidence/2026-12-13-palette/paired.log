@@ -1,0 +1,48 @@
+before 3ac4ef2c92a4ee5d433bd78c209b636541aa358869e912e1875c6f5cdc9a8369
+after 52afe71dfdbfdf4fb35724857343f5f5e339465e7924a407e19493ecbe91855a
+before pan 1 load 0.79 1.45 1.43
+bench pan: 600 frames, frame time p50 1.56 ms, p95 1.88 ms, max 2.82 ms
+history after 50 paint strokes: 4.1 MiB heap growth (undo log and edited map)
+after pan 1 load 0.98 1.46 1.44
+bench pan: 600 frames, frame time p50 1.51 ms, p95 1.78 ms, max 2.83 ms
+history after 50 paint strokes: 4.1 MiB heap growth (undo log and edited map)
+after pan 2 load 1.3 1.52 1.45
+bench pan: 600 frames, frame time p50 1.52 ms, p95 1.94 ms, max 3.61 ms
+history after 50 paint strokes: 4.1 MiB heap growth (undo log and edited map)
+before pan 2 load 1.44 1.55 1.46
+bench pan: 600 frames, frame time p50 1.54 ms, p95 1.82 ms, max 2.87 ms
+history after 50 paint strokes: 4.1 MiB heap growth (undo log and edited map)
+before paint 1 load 1.4 1.54 1.46
+bench paint: 40 edits (0 rejected or incomplete), 57 cells each
+  frame time while dragging: 360 frames, p50 1.52 ms, p95 2.07 ms, max 4.24 ms
+  frame time, all frames: 440 frames, p50 1.57 ms, p95 40.96 ms, max 56.92 ms
+  commit-to-view: p50 43.10 ms, p95 49.71 ms, max 59.12 ms
+history after 50 paint strokes: 4.1 MiB heap growth (undo log and edited map)
+after paint 1 load 1.45 1.55 1.46
+bench paint: 40 edits (0 rejected or incomplete), 57 cells each
+  frame time while dragging: 360 frames, p50 1.52 ms, p95 1.90 ms, max 4.24 ms
+  frame time, all frames: 440 frames, p50 1.54 ms, p95 40.84 ms, max 53.59 ms
+  commit-to-view: p50 42.73 ms, p95 48.27 ms, max 55.98 ms
+history after 50 paint strokes: 4.1 MiB heap growth (undo log and edited map)
+after paint 2 load 1.66 1.59 1.48
+bench paint: 40 edits (0 rejected or incomplete), 57 cells each
+  frame time while dragging: 360 frames, p50 1.62 ms, p95 2.30 ms, max 3.95 ms
+  frame time, all frames: 440 frames, p50 1.66 ms, p95 41.86 ms, max 62.39 ms
+  commit-to-view: p50 44.21 ms, p95 57.42 ms, max 64.78 ms
+history after 50 paint strokes: 4.1 MiB heap growth (undo log and edited map)
+before paint 2 load 1.64 1.59 1.48
+bench paint: 40 edits (0 rejected or incomplete), 57 cells each
+  frame time while dragging: 360 frames, p50 1.52 ms, p95 1.89 ms, max 3.21 ms
+  frame time, all frames: 440 frames, p50 1.55 ms, p95 41.15 ms, max 53.11 ms
+  commit-to-view: p50 43.28 ms, p95 47.90 ms, max 55.32 ms
+history after 50 paint strokes: 4.1 MiB heap growth (undo log and edited map)
+before idle 1 load 1.58 1.58 1.47
+0.05 s CPU in 5.00 s idle (1.00% of one core)
+after idle 1 load 1.57 1.57 1.47
+0.03 s CPU in 5.00 s idle (0.60% of one core)
+paint commit after p95 ms: median 52.845 range 48.27 57.42
+paint commit before p95 ms: median 48.805 range 47.9 49.71
+paint drag after p95 ms: median 2.0999999999999996 range 1.9 2.3
+paint drag before p95 ms: median 1.98 range 1.89 2.07
+pan drag after p95 ms: median 1.8599999999999999 range 1.78 1.94
+pan drag before p95 ms: median 1.85 range 1.82 1.88
