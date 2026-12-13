@@ -1,0 +1,46 @@
+{
+  "title": "Keep save status visible on maps with long names",
+  "base": "09fa80a8270b092600e9d6bb76c640b26625c430",
+  "after": "6a1bf58f4008f26904a373f4502451a2f6b1e394",
+  "createdAt": "2026-12-13T22:26:03.784254+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "at-minimum-width",
+      "name": "At minimum width",
+      "note": "At 800\u00d7450, 1\u00d7, elevation 13, zoom 11.25, only the map name used to fit. Now Saved, playability and the entire read-only warning fit in the same bar. Lantern Abbey, map 1, dark, grid and generated walls on, elevation colors off, center (0, 0). No seed or simulation. Vulkan, Iris Xe, Mesa 26.3.1.",
+      "before": "before/at-minimum-width.png",
+      "after": "after/at-minimum-width.png",
+      "beforeSHA256": "ae601488d4e812c64e83909344f9293fb88d33d4bd536589991b40cb19fbe4f9",
+      "afterSHA256": "8f471b97d1a8585a22718cabdc878d6879b0ee25ce76aeacca21b0044f3881ac",
+      "identical": false,
+      "changedPercent": 6.76,
+      "diff": "diff/at-minimum-width.png"
+    },
+    {
+      "id": "playability",
+      "name": "Playability",
+      "note": "At 1280\u00d7720, 1.5\u00d7, a long single word used to leave room for just the first letter of the playability message. Lantern Abbey, map 1, light, elevation 0, center (11.5, 6.5), zoom 12.90625, same overlays and renderer.",
+      "before": "before/playability.png",
+      "after": "after/playability.png",
+      "beforeSHA256": "463cdc79b18db6a6ab1e350477301f882519485a1486df93cd6344389445f6f6",
+      "afterSHA256": "5466d94e40d9ef8eadeb15395bf3dad8aab195313d32e7e3b2991135c082a08e",
+      "identical": false,
+      "changedPercent": 7.2,
+      "diff": "diff/playability.png"
+    },
+    {
+      "id": "whole-window",
+      "name": "Whole window",
+      "note": "At 1366\u00d7768, 1.5\u00d7, even the lowest stored elevation (\u221232768) fits. Only the status bar changed. Zoom 14.697265625. Lantern Abbey, map 1, dark, grid and generated walls on, elevation colors off, center (0, 0). No seed or simulation. Vulkan, Iris Xe, Mesa 26.3.1.",
+      "before": "before/whole-window.png",
+      "after": "after/whole-window.png",
+      "beforeSHA256": "903bd0cf20873f6b66d3f94c4d0b45a4e8fe4a16eaf7233bdcab546be720fc3f",
+      "afterSHA256": "21ed07af42a472a87f242ef957d81d3f5eb376ceacca0a13dfe381d179d779e8",
+      "identical": false,
+      "changedPercent": 0.58,
+      "diff": "diff/whole-window.png"
+    }
+  ]
+}
