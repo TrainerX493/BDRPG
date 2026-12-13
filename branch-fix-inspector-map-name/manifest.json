@@ -1,0 +1,46 @@
+{
+  "title": "Read the whole map name in the Inspector",
+  "base": "670c19118cf64c06dee70cc5e51c612862f3fd38",
+  "after": "5f8b3cb24a9cd93b3b1eb0c9f4b2c8a1c6a22d75",
+  "createdAt": "2026-12-13T21:59:39.964290+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "inspector",
+      "name": "Inspector",
+      "note": "At 1.5\u00d7, a 346\u00d7168 crop. A visible ellipsis replaces the cut-off name. Tile Spaces still counts the same 158 records. Lantern Abbey with a long sample name. Map 1, height 0, dark, 1366\u00d7768, center (11.5, 6.5), zoom 14.697265625, grid and generated walls on. No seed or simulation. Vulkan, Iris Xe, Mesa 26.3.1.",
+      "before": "before/inspector.png",
+      "after": "after/inspector.png",
+      "beforeSHA256": "baa359c57567fdef52ef4f1dd27ba7227fe8dc969e86bbc7a6997c22d3da20ee",
+      "afterSHA256": "011cc13446ff152dd1fdc1aefa3959eb0f18a7ab897e78c6a11ffb2458e5c67e",
+      "identical": false,
+      "changedPercent": 1.07,
+      "diff": "diff/inspector.png"
+    },
+    {
+      "id": "name-on-hover",
+      "name": "Name on hover",
+      "note": "At 1.5\u00d7, the same pointer position now shows the full name. Hover is the only input. Same 766\u00d7179 crop. Lantern Abbey with a long sample name. Map 1, height 0, dark, 1366\u00d7768, center (11.5, 6.5), zoom 14.697265625, grid and generated walls on. No seed or simulation. Vulkan, Iris Xe, Mesa 26.3.1.",
+      "before": "before/name-on-hover.png",
+      "after": "after/name-on-hover.png",
+      "beforeSHA256": "3188062241af6db0ef23df656b808509a25175ca77005e1ee00a53294367f725",
+      "afterSHA256": "c82027949cea9fd4eda4684671d9164af11135195e07459970ee0eb88c73c292",
+      "identical": false,
+      "changedPercent": 6.93,
+      "diff": "diff/name-on-hover.png"
+    },
+    {
+      "id": "full-window",
+      "name": "Full window",
+      "note": "At 1.5\u00d7, all pixels outside the Inspector stayed the same. Lantern Abbey with a long sample name. Map 1, height 0, dark, 1366\u00d7768, center (11.5, 6.5), zoom 14.697265625, grid and generated walls on. No seed or simulation. Vulkan, Iris Xe, Mesa 26.3.1.",
+      "before": "before/full-window.png",
+      "after": "after/full-window.png",
+      "beforeSHA256": "0717462e53e17fe0760decc7e249241c2f55fdbb4c90033471e32088e6d32aff",
+      "afterSHA256": "ffd737165ae3a26c7551d7d911ade5dde075e49792f2ffff6c73d99ea4262bf0",
+      "identical": false,
+      "changedPercent": 0.06,
+      "diff": "diff/full-window.png"
+    }
+  ]
+}

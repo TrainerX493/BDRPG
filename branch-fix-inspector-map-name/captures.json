@@ -1,0 +1,550 @@
+{
+  "sample_name": "Main hall: the lanterns of the western atrium and northern bell tower, lower crypt",
+  "fixture_sha256": "5e79fa63be01f8dbcd5d86de79b6e3aa45b552d4bbe35fbcaf4f8058aeffcb9c",
+  "release_sha256": [
+    "d212c4c67b327cb819f1004e822f85b8667c9056df8a0f4a51070f147fb2c2ab",
+    "e586abd3a0bbd693bc3afafaf4ddc376fec5e79ac58f4206a739b4a311ed92db"
+  ],
+  "captures": [
+    {
+      "name": "verified-s1-base-main",
+      "png_sha256": "b368d975ec2fb6cd89285bd6a1e12fb2bbc50a69c87265f8c8d94b5ccdbc5dbc",
+      "sidecar": {
+        "camera": {
+          "center": [
+            11.5,
+            6.5
+          ],
+          "viewport_points": [
+            210.0,
+            46.0,
+            926.0,
+            699.0
+          ],
+          "zoom": 28.9375
+        },
+        "commit": "670c19118cf64c06dee70cc5e51c612862f3fd38",
+        "dirty": false,
+        "elevation": 0,
+        "map": 1,
+        "map_label": "Main hall: the lanterns of the western atrium and northern bell tower, lower crypt",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "508feee5d24a03b891cb72954194bddc85d4ee7a6f7ef40ee909b810a3ebb596",
+        "preset": "opening",
+        "preview_3d": null,
+        "project": "lantern-abbey",
+        "project_label": "lantern-abbey",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.0,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1366,
+          768
+        ],
+        "theme": "dark",
+        "visible_input_blake3": "392f741111da0c698526daa30441e9b2345c4b40ffe9ea1a7e08420afcb4c850"
+      }
+    },
+    {
+      "name": "verified-s1-after-main",
+      "png_sha256": "64f1b5f0ceaec2b22030f2c7c18cf9864e2be4fc17ea3ce94521c981dfe2eaea",
+      "sidecar": {
+        "camera": {
+          "center": [
+            11.5,
+            6.5
+          ],
+          "viewport_points": [
+            210.0,
+            46.0,
+            926.0,
+            699.0
+          ],
+          "zoom": 28.9375
+        },
+        "commit": "5f8b3cb24a9cd93b3b1eb0c9f4b2c8a1c6a22d75",
+        "dirty": false,
+        "elevation": 0,
+        "map": 1,
+        "map_label": "Main hall: the lanterns of the western atrium and northern bell tower, lower crypt",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "990647c3cec446c3d3a4c19ae46f77a90054ed7f9985317b40582ebc507143b9",
+        "preset": "opening",
+        "preview_3d": null,
+        "project": "lantern-abbey",
+        "project_label": "lantern-abbey",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.0,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1366,
+          768
+        ],
+        "theme": "dark",
+        "visible_input_blake3": "392f741111da0c698526daa30441e9b2345c4b40ffe9ea1a7e08420afcb4c850"
+      }
+    },
+    {
+      "name": "verified-s15-base-main",
+      "png_sha256": "0717462e53e17fe0760decc7e249241c2f55fdbb4c90033471e32088e6d32aff",
+      "sidecar": {
+        "camera": {
+          "center": [
+            11.5,
+            6.5
+          ],
+          "viewport_points": [
+            210.34375,
+            67.0,
+            470.3125,
+            422.0
+          ],
+          "zoom": 14.697265625
+        },
+        "commit": "670c19118cf64c06dee70cc5e51c612862f3fd38",
+        "dirty": false,
+        "elevation": 0,
+        "map": 1,
+        "map_label": "Main hall: the lanterns of the western atrium and northern bell tower, lower crypt",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "3053472fae5bc60c891aa38874764108d07705c5eaf15d28c2c912a25b3f3bd1",
+        "preset": "opening",
+        "preview_3d": null,
+        "project": "lantern-abbey",
+        "project_label": "lantern-abbey",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.5,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1366,
+          768
+        ],
+        "theme": "dark",
+        "visible_input_blake3": "392f741111da0c698526daa30441e9b2345c4b40ffe9ea1a7e08420afcb4c850"
+      }
+    },
+    {
+      "name": "verified-s15-after-main",
+      "png_sha256": "ffd737165ae3a26c7551d7d911ade5dde075e49792f2ffff6c73d99ea4262bf0",
+      "sidecar": {
+        "camera": {
+          "center": [
+            11.5,
+            6.5
+          ],
+          "viewport_points": [
+            210.34375,
+            67.0,
+            470.3125,
+            422.0
+          ],
+          "zoom": 14.697265625
+        },
+        "commit": "5f8b3cb24a9cd93b3b1eb0c9f4b2c8a1c6a22d75",
+        "dirty": false,
+        "elevation": 0,
+        "map": 1,
+        "map_label": "Main hall: the lanterns of the western atrium and northern bell tower, lower crypt",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "eb34986651ebe47c13bffe9ea18fbff7509959ee5d2d4109b1ba580010e0f741",
+        "preset": "opening",
+        "preview_3d": null,
+        "project": "lantern-abbey",
+        "project_label": "lantern-abbey",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.5,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1366,
+          768
+        ],
+        "theme": "dark",
+        "visible_input_blake3": "392f741111da0c698526daa30441e9b2345c4b40ffe9ea1a7e08420afcb4c850"
+      }
+    },
+    {
+      "name": "light-short-name-base",
+      "png_sha256": "c8c8eb6331607de06851cf2525c3e56498b8519eff85c8f14ca67f8e04aa6591",
+      "sidecar": {
+        "camera": {
+          "center": [
+            11.5,
+            6.5
+          ],
+          "viewport_points": [
+            210.34375,
+            67.0,
+            413.0,
+            390.0
+          ],
+          "zoom": 12.90625
+        },
+        "commit": "670c19118cf64c06dee70cc5e51c612862f3fd38",
+        "dirty": false,
+        "elevation": 0,
+        "map": 1,
+        "map_label": "Lantern Abbey",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "b36cf9523e14116037c3752c20372975e40fd85feefd5a81f82123d0b6c9fac1",
+        "preset": "opening",
+        "preview_3d": null,
+        "project": "short-name",
+        "project_label": "short-name",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.5,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1280,
+          720
+        ],
+        "theme": "light",
+        "visible_input_blake3": "5d6f4f3c2e2e7c6ea3d24c91e9a9f2276d18fcc875a4ae9dd550a1473676ea2c"
+      }
+    },
+    {
+      "name": "light-short-name-after",
+      "png_sha256": "436ef6a575629e528f4e249c0cf603e902e5cf3fbb803fa060a94ec11f5b6757",
+      "sidecar": {
+        "camera": {
+          "center": [
+            11.5,
+            6.5
+          ],
+          "viewport_points": [
+            210.34375,
+            67.0,
+            413.0,
+            390.0
+          ],
+          "zoom": 12.90625
+        },
+        "commit": "5f8b3cb24a9cd93b3b1eb0c9f4b2c8a1c6a22d75",
+        "dirty": false,
+        "elevation": 0,
+        "map": 1,
+        "map_label": "Lantern Abbey",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "4661f4f3b6c74762c1f4d92f610706e212638a0ec06fa89ff4288acb9e0b4757",
+        "preset": "opening",
+        "preview_3d": null,
+        "project": "short-name",
+        "project_label": "short-name",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.5,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1280,
+          720
+        ],
+        "theme": "light",
+        "visible_input_blake3": "5d6f4f3c2e2e7c6ea3d24c91e9a9f2276d18fcc875a4ae9dd550a1473676ea2c"
+      }
+    },
+    {
+      "name": "light-mixed-name-base",
+      "png_sha256": "eeeab129549e942a306c93a13017f5157d5b6e9f855b39ba7d570e97ed89426d",
+      "sidecar": {
+        "camera": {
+          "center": [
+            11.5,
+            6.5
+          ],
+          "viewport_points": [
+            210.34375,
+            67.0,
+            413.0,
+            390.0
+          ],
+          "zoom": 12.90625
+        },
+        "commit": "670c19118cf64c06dee70cc5e51c612862f3fd38",
+        "dirty": false,
+        "elevation": 0,
+        "map": 1,
+        "map_label": "灯籠と螺旋階段 · North lobby · Ωδός Ωδός Ωδός Ωδός Ωδός Ωδός",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "cf7ba764ada790b2388b28940b98d63adc6f565f203c714a148501ac91d3b137",
+        "preset": "opening",
+        "preview_3d": null,
+        "project": "mixed-name",
+        "project_label": "mixed-name",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.5,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1280,
+          720
+        ],
+        "theme": "light",
+        "visible_input_blake3": "ac91aff0cb4d4ddcf887bca2d2d909bee0f4f77655cc1961fbe2a9d3d2ddc8d2"
+      }
+    },
+    {
+      "name": "light-mixed-name-after",
+      "png_sha256": "0c0577e536dbedc3ac2f1d4b6246ce14e8b84d318c8b3b57ce7f630848ffbde5",
+      "sidecar": {
+        "camera": {
+          "center": [
+            11.5,
+            6.5
+          ],
+          "viewport_points": [
+            210.34375,
+            67.0,
+            413.0,
+            390.0
+          ],
+          "zoom": 12.90625
+        },
+        "commit": "5f8b3cb24a9cd93b3b1eb0c9f4b2c8a1c6a22d75",
+        "dirty": false,
+        "elevation": 0,
+        "map": 1,
+        "map_label": "灯籠と螺旋階段 · North lobby · Ωδός Ωδός Ωδός Ωδός Ωδός Ωδός",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "fc1214089e37b3053b883074be6217bc76fd6e60082fe10f4aeb11afff22c91a",
+        "preset": "opening",
+        "preview_3d": null,
+        "project": "mixed-name",
+        "project_label": "mixed-name",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.5,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1280,
+          720
+        ],
+        "theme": "light",
+        "visible_input_blake3": "ac91aff0cb4d4ddcf887bca2d2d909bee0f4f77655cc1961fbe2a9d3d2ddc8d2"
+      }
+    },
+    {
+      "name": "light-single-word-base",
+      "png_sha256": "cfda9f47968ef29d5144aaea3aae42b3e37cfc0d77cf493d70d639931811118f",
+      "sidecar": {
+        "camera": {
+          "center": [
+            11.5,
+            6.5
+          ],
+          "viewport_points": [
+            210.34375,
+            67.0,
+            413.0,
+            390.0
+          ],
+          "zoom": 12.90625
+        },
+        "commit": "670c19118cf64c06dee70cc5e51c612862f3fd38",
+        "dirty": false,
+        "elevation": 0,
+        "map": 1,
+        "map_label": "UpperGalleryGalleryGalleryGalleryGalleryGalleryGalleryGalleryGalleryGalleryGalleryGalleryGalleryGalleryGallery",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "fb537b919438f421e6cbd4608f3d2ced3eb82ddc4c18b29743f88e68b92c1edb",
+        "preset": "opening",
+        "preview_3d": null,
+        "project": "single-word",
+        "project_label": "single-word",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.5,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1280,
+          720
+        ],
+        "theme": "light",
+        "visible_input_blake3": "c2836c0f985c32912cbe6e9ccaae805bd2e13fe9e6409f555e6d363315cf8e25"
+      }
+    },
+    {
+      "name": "light-single-word-after",
+      "png_sha256": "a7232f844e9ffd93e3f31770b22edc3cebef2a401cf4249c19c15e266418a5c2",
+      "sidecar": {
+        "camera": {
+          "center": [
+            11.5,
+            6.5
+          ],
+          "viewport_points": [
+            210.34375,
+            67.0,
+            413.0,
+            390.0
+          ],
+          "zoom": 12.90625
+        },
+        "commit": "5f8b3cb24a9cd93b3b1eb0c9f4b2c8a1c6a22d75",
+        "dirty": false,
+        "elevation": 0,
+        "map": 1,
+        "map_label": "UpperGalleryGalleryGalleryGalleryGalleryGalleryGalleryGalleryGalleryGalleryGalleryGalleryGalleryGalleryGallery",
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": null
+        },
+        "png_blake3": "63d47efd12eab48c1ce818f1162685fde4b862d3d5c8c3fd035071ef66ec4506",
+        "preset": "opening",
+        "preview_3d": null,
+        "project": "single-word",
+        "project_label": "single-word",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "scale": 1.5,
+        "seed": null,
+        "settle_frames": 12,
+        "shortcuts": "defaults",
+        "simulation_steps": null,
+        "size": [
+          1280,
+          720
+        ],
+        "theme": "light",
+        "visible_input_blake3": "c2836c0f985c32912cbe6e9ccaae805bd2e13fe9e6409f555e6d363315cf8e25"
+      }
+    }
+  ]
+}
