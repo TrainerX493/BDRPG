@@ -45,6 +45,14 @@ pub enum Mode {
     Fill,
 }
 
+pub fn default_view(mode: Mode) -> View {
+    let center = match mode {
+        Mode::Walls | Mode::Paint => vec2(48.0, 28.0),
+        Mode::Pan | Mode::Fill => vec2(64.0, 64.0),
+    };
+    View::new(center, 4.0)
+}
+
 const WARMUP_FRAMES: usize = 30;
 const PAN_FRAMES: usize = 600;
 const STROKES: usize = 40;
@@ -115,12 +123,10 @@ impl Bench {
                     return Some(self.report());
                 }
                 let t = step as f32 / PAN_FRAMES as f32 * std::f32::consts::TAU;
-                if let Some(view) = canvas.view_mut() {
-                    *view = View::new(
-                        vec2(64.0 + 40.0 * t.cos(), 64.0 + 40.0 * (2.0 * t).sin()),
-                        4.0 + 10.0 * (1.0 + (3.0 * t).sin()),
-                    );
-                }
+                canvas.set_view(View::new(
+                    vec2(64.0 + 40.0 * t.cos(), 64.0 + 40.0 * (2.0 * t).sin()),
+                    4.0 + 10.0 * (1.0 + (3.0 * t).sin()),
+                ));
             }
             Mode::Fill => {
                 let (fill, phase) = (step / 12, step % 12);
@@ -292,4 +298,19 @@ fn history_bytes(mode: Mode, mut probe: Session) -> usize {
         }
     }
     LIVE.load(Ordering::Relaxed).saturating_sub(before)
+}
+
+#[test]
+fn benchmark_strokes_stay_visible_at_the_smallest_supported_size() {
+    let half_viewport = vec2(200.0, 150.0);
+    for mode in [Mode::Paint, Mode::Walls] {
+        let view = default_view(mode);
+        for stroke in 0..STROKES {
+            for phase in 0..=STROKE_FRAMES {
+                let (_, (x, z)) = script(mode, stroke, phase);
+                let offset = (vec2(x, z) - view.center).abs() * view.zoom;
+                assert!(offset.x < half_viewport.x && offset.y < half_viewport.y);
+            }
+        }
+    }
 }

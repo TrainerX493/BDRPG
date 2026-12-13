@@ -1,0 +1,63 @@
+ 08:29:57 up  9:54,  1 user,  load average: 1.74, 1.66, 0.80
+bench pan: 600 frames, frame time p50 1.70 ms, p95 3.30 ms, max 19.47 ms
+history after 50 paint strokes: 4.1 MiB heap growth (undo log and edited map)
+ 08:30:01 up  9:54,  1 user,  load average: 2.08, 1.73, 0.82
+bench pan: 600 frames, frame time p50 1.87 ms, p95 3.76 ms, max 24.46 ms
+history after 50 paint strokes: 4.1 MiB heap growth (undo log and edited map)
+ 08:30:05 up  9:54,  1 user,  load average: 2.32, 1.78, 0.85
+bench pan: 600 frames, frame time p50 1.79 ms, p95 3.57 ms, max 21.01 ms
+history after 50 paint strokes: 4.1 MiB heap growth (undo log and edited map)
+ 08:30:10 up  9:54,  1 user,  load average: 2.32, 1.78, 0.85
+bench paint: 40 edits (0 rejected or incomplete), 57 cells each
+  frame time while dragging: 360 frames, p50 1.68 ms, p95 3.16 ms, max 10.36 ms
+  frame time, all frames: 440 frames, p50 1.70 ms, p95 42.90 ms, max 64.73 ms
+  commit-to-view: p50 44.92 ms, p95 61.82 ms, max 75.66 ms
+history after 50 paint strokes: 4.1 MiB heap growth (undo log and edited map)
+ 08:30:15 up  9:54,  1 user,  load average: 2.56, 1.86, 0.88
+bench paint: 40 edits (0 rejected or incomplete), 57 cells each
+  frame time while dragging: 360 frames, p50 3.24 ms, p95 7.04 ms, max 18.25 ms
+  frame time, all frames: 440 frames, p50 3.49 ms, p95 67.27 ms, max 150.47 ms
+  commit-to-view: p50 75.14 ms, p95 113.67 ms, max 162.20 ms
+history after 50 paint strokes: 4.1 MiB heap growth (undo log and edited map)
+ 08:30:23 up  9:54,  1 user,  load average: 2.92, 1.94, 0.91
+bench paint: 40 edits (0 rejected or incomplete), 57 cells each
+  frame time while dragging: 360 frames, p50 1.61 ms, p95 3.87 ms, max 7.82 ms
+  frame time, all frames: 440 frames, p50 1.68 ms, p95 50.46 ms, max 107.75 ms
+  commit-to-view: p50 52.97 ms, p95 80.70 ms, max 110.32 ms
+history after 50 paint strokes: 4.1 MiB heap growth (undo log and edited map)
+ 08:30:30 up  9:55,  1 user,  load average: 2.84, 1.94, 0.92
+bench walls: 40 edits (0 rejected or incomplete), 56 sides each
+  frame time while dragging: 360 frames, p50 1.55 ms, p95 3.72 ms, max 8.43 ms
+  frame time, all frames: 440 frames, p50 1.62 ms, p95 50.68 ms, max 97.68 ms
+  commit-to-view: p50 52.89 ms, p95 59.91 ms, max 101.01 ms
+history after 50 walls strokes: 2.6 MiB heap growth (undo log and edited map)
+ 08:30:36 up  9:55,  1 user,  load average: 2.79, 1.96, 0.94
+bench walls: 40 edits (0 rejected or incomplete), 56 sides each
+  frame time while dragging: 360 frames, p50 1.74 ms, p95 4.56 ms, max 11.30 ms
+  frame time, all frames: 440 frames, p50 1.78 ms, p95 47.81 ms, max 123.71 ms
+  commit-to-view: p50 51.67 ms, p95 83.87 ms, max 133.48 ms
+history after 50 walls strokes: 2.6 MiB heap growth (undo log and edited map)
+ 08:30:42 up  9:55,  1 user,  load average: 2.64, 1.94, 0.94
+bench walls: 40 edits (0 rejected or incomplete), 56 sides each
+  frame time while dragging: 360 frames, p50 1.65 ms, p95 3.08 ms, max 5.79 ms
+  frame time, all frames: 440 frames, p50 1.70 ms, p95 50.83 ms, max 79.44 ms
+  commit-to-view: p50 53.40 ms, p95 69.98 ms, max 82.15 ms
+history after 50 walls strokes: 2.6 MiB heap growth (undo log and edited map)
+ 08:30:49 up  9:55,  1 user,  load average: 2.67, 1.96, 0.95
+bench fill: 40 edits (0 rejected or incomplete), 16384 cells each
+  frame time between edits: 320 frames, p50 2.14 ms, p95 4.99 ms, max 8.12 ms
+  frame time, all frames: 480 frames, p50 2.44 ms, p95 52.97 ms, max 121.41 ms
+  commit-to-view: p50 19.45 ms, p95 31.95 ms, max 34.08 ms
+history after 50 paint strokes: 4.1 MiB heap growth (undo log and edited map)
+ 08:30:56 up  9:55,  1 user,  load average: 2.89, 2.03, 0.98
+bench fill: 40 edits (0 rejected or incomplete), 16384 cells each
+  frame time between edits: 320 frames, p50 1.61 ms, p95 4.37 ms, max 7.02 ms
+  frame time, all frames: 480 frames, p50 1.75 ms, p95 50.16 ms, max 149.84 ms
+  commit-to-view: p50 15.92 ms, p95 38.49 ms, max 50.51 ms
+history after 50 paint strokes: 4.1 MiB heap growth (undo log and edited map)
+ 08:31:06 up  9:55,  1 user,  load average: 2.67, 2.01, 0.99
+bench fill: 40 edits (0 rejected or incomplete), 16384 cells each
+  frame time between edits: 320 frames, p50 1.63 ms, p95 2.74 ms, max 4.32 ms
+  frame time, all frames: 480 frames, p50 1.74 ms, p95 47.02 ms, max 71.38 ms
+  commit-to-view: p50 15.40 ms, p95 19.72 ms, max 21.83 ms
+history after 50 paint strokes: 4.1 MiB heap growth (undo log and edited map)

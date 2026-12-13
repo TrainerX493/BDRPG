@@ -162,7 +162,10 @@ impl Stroke {
 
     fn press(&mut self, map: &Dungeon) {
         let here = grid_cell(self.origin);
-        if self.shape == BrushShape::Rectangle {
+        if self.tool == Tool::Door {
+            let ((x, z), side) = nearest_side(self.origin);
+            self.visit_boundary(map, Cell::new(x, z, self.level.0), side);
+        } else if self.shape == BrushShape::Rectangle {
             if self.tool.paints_boundaries() {
                 self.boundary_rectangle(map, here, here);
             }
@@ -216,6 +219,9 @@ impl Stroke {
     }
 
     pub(crate) fn extend(&mut self, map: &Dungeon, mut to: Point) {
+        if self.tool == Tool::Door {
+            return;
+        }
         if matches!(self.axis, AxisLock::Pending) {
             let dx = (to.0 - self.origin.0).abs();
             let dz = (to.1 - self.origin.1).abs();

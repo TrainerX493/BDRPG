@@ -79,7 +79,7 @@ Run `tools/verify.sh` from any directory. It runs these steps in order, stops at
 
 [CI](../../.github/workflows/verify.yml) runs the suite on every push and pull request, and [checks and builds the desktop editor](../../.github/workflows/desktop.yml) weekly and when the editor, the kernel or the toolchain pin changes.
 
-When a change alters a route on purpose, update the expected output in the script and the README together. Desktop editor changes also need a real-input check of painting, panning and zoom. Bend claims follow the [feasibility gate](../FORMAL-VERIFICATION.md).
+When a change alters a route on purpose, update the expected output in the script and the README together. After a release desktop build, run `tools/verify-desktop.sh` on Linux to check batched pointer and modifier input and the folder picker against an isolated portal. It needs dbus-run-session and PyGObject. Desktop editor changes also need a real-input check of painting, panning and zoom. Bend claims follow the [feasibility gate](../FORMAL-VERIFICATION.md).
 
 ## Checkpoints
 

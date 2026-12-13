@@ -27,6 +27,7 @@ const MAX_ZOOM: f32 = 160.0;
 pub struct View {
     pub center: Vec2,
     pub zoom: f32,
+    min_zoom: f32,
 }
 
 impl View {
@@ -34,6 +35,7 @@ impl View {
         Self {
             center,
             zoom: zoom.clamp(MIN_ZOOM, MAX_ZOOM),
+            min_zoom: MIN_ZOOM,
         }
     }
 
@@ -55,7 +57,7 @@ impl View {
     /// Scale by `factor` while the world point under `anchor` stays put.
     pub fn zoom_about(&mut self, frame: Rect, anchor: Pos2, factor: f32) {
         let before = self.to_world(frame, anchor);
-        self.zoom = (self.zoom * factor).clamp(MIN_ZOOM, MAX_ZOOM);
+        self.zoom = (self.zoom * factor).clamp(self.min_zoom, MAX_ZOOM);
         let after = self.to_world(frame, anchor);
         self.center += before - after;
     }
@@ -162,31 +164,36 @@ fn boundary_look(kind: BoundaryKind) -> (Color32, Style) {
     }
 }
 
+enum Camera {
+    Initial,
+    FrameMap,
+    Manual(View),
+}
+
 pub struct Canvas {
-    view: Option<View>,
-    /// Keep fitting the map to the canvas until the user moves the view or paints.
-    fitting: bool,
+    camera: Camera,
     plan: Plan,
     /// The pointer owns the session's stroke, so releasing the button commits it.
     drawing: bool,
-    /// Opening another map fits it to the canvas.
     map: Option<MapId>,
 }
 
 impl Canvas {
     pub fn new(view: Option<View>) -> Self {
         Self {
-            fitting: view.is_none(),
-            view,
+            camera: view.map_or(Camera::Initial, Camera::Manual),
             plan: Plan::default(),
             drawing: false,
             map: None,
         }
     }
 
-    pub fn view_mut(&mut self) -> Option<&mut View> {
-        self.fitting = false;
-        self.view.as_mut()
+    pub fn set_view(&mut self, view: View) {
+        self.camera = Camera::Manual(view);
+    }
+
+    pub fn frame_map(&mut self) {
+        self.camera = Camera::FrameMap;
     }
 
     pub fn show(&mut self, ui: &mut egui::Ui, session: &mut Session, message: &mut Option<String>) {
@@ -197,36 +204,20 @@ impl Canvas {
             .replace(session.map_id())
             .is_some_and(|map| map != session.map_id())
         {
-            self.fitting = true;
+            self.camera = Camera::Initial;
             self.drawing = false;
         }
         self.plan.rebuild(session);
-        if self.fitting {
-            self.view = Some(fit(frame, self.plan.bounds));
-        }
-        let view = self
-            .view
-            .get_or_insert_with(|| fit(frame, self.plan.bounds));
-
-        self.drawing &= session.stroke().is_some();
-        if !self.drawing && response.dragged_by(egui::PointerButton::Middle) {
-            view.center -= response.drag_delta() / view.zoom;
-            self.fitting = false;
-        }
-        if let Some(hover) = response.hover_pos().filter(|_| !self.drawing) {
-            let (scroll, pinch) = ui.input(|i| (i.smooth_scroll_delta.y, i.zoom_delta()));
-            let factor = pinch * (scroll / 200.0).exp();
-            if factor != 1.0 {
-                view.zoom_about(frame, hover, factor);
-                self.fitting = false;
+        let mut view = match self.camera {
+            Camera::Initial => initial_view(frame, self.plan.bounds),
+            Camera::FrameMap => {
+                let view = fit(frame, self.plan.bounds);
+                self.set_view(view);
+                view
             }
-        }
-
-        let view = *view;
-        let pointer = |pos: Pos2| {
-            let world = view.to_world(frame, pos);
-            (world.x, world.y)
+            Camera::Manual(view) => view,
         };
+
         let (events, down) = ui.input(|i| {
             let events: Vec<_> = i
                 .events
@@ -245,6 +236,47 @@ impl Canvas {
                 .collect();
             (events, i.pointer.primary_down())
         });
+        // egui aggregates zoom for the whole frame. A press belongs to the view before it.
+        let editable = view.zoom >= MIN_ZOOM;
+        let on_map = |pos| {
+            response.interact_rect.contains(pos)
+                && ui.ctx().layer_id_at(pos) == Some(response.layer_id)
+        };
+        let pressing = editable && events.iter().any(|event| {
+            matches!(event, egui::Event::PointerButton { pos, pressed: true, .. } if on_map(*pos))
+        });
+
+        self.drawing &= session.stroke().is_some();
+        let drawing = self.drawing || pressing;
+        if !drawing && response.dragged_by(egui::PointerButton::Middle) {
+            view.center -= response.drag_delta() / view.zoom;
+            self.set_view(view);
+        }
+        if let Some(hover) = response.hover_pos().filter(|_| !drawing) {
+            let (scroll, pinch) = ui.input(|i| (i.smooth_scroll_delta.y, i.zoom_delta()));
+            let factor = pinch * (scroll / 200.0).exp();
+            if factor != 1.0 {
+                view.zoom_about(frame, hover, factor);
+                self.set_view(view);
+            }
+        }
+
+        // A drag across a sparse overview could otherwise expand to billions of cells.
+        if view.zoom < MIN_ZOOM {
+            self.paint(ui, frame, view, session, None);
+            ui.painter_at(frame).text(
+                frame.center_top() + vec2(0.0, 8.0),
+                egui::Align2::CENTER_TOP,
+                "Zoom in to edit",
+                egui::FontId::proportional(14.0),
+                HOVER_SIDE,
+            );
+            return;
+        }
+        let pointer = |pos: Pos2| {
+            let world = view.to_world(frame, pos);
+            (world.x, world.y)
+        };
         for event in events {
             match event {
                 egui::Event::PointerButton {
@@ -252,9 +284,7 @@ impl Canvas {
                     button: egui::PointerButton::Primary,
                     pressed: true,
                     modifiers,
-                } if response.interact_rect.contains(pos)
-                    && ui.ctx().layer_id_at(pos) == Some(response.layer_id) =>
-                {
+                } if editable && on_map(pos) => {
                     if modifiers.shift {
                         *message = Some("Directional corridors arrive in P4".into());
                     } else if session.tool == Tool::Fill {
@@ -262,12 +292,12 @@ impl Canvas {
                             .fill(pointer(pos))
                             .err()
                             .map(|err| format!("Could not fill because {err}"));
-                        self.fitting = false;
+                        self.set_view(view);
                     } else {
                         session.begin_stroke_with_axis(pointer(pos), modifiers.ctrl);
                         *message = None;
                         self.drawing = session.stroke().is_some();
-                        self.fitting = false;
+                        self.set_view(view);
                     }
                 }
                 egui::Event::PointerMoved(pos) if self.drawing => {
@@ -314,7 +344,14 @@ impl Canvas {
         mesh.add_colored_rect(frame, BACKGROUND);
         for &floor in &self.plan.floors {
             if floor.intersects(visible) {
-                mesh.add_colored_rect(view.rect_to_screen(frame, floor), FLOOR);
+                let rect = view.rect_to_screen(frame, floor);
+                if view.zoom < MIN_ZOOM {
+                    let marker =
+                        Rect::from_center_size(rect.center(), rect.size().max(Vec2::splat(4.0)));
+                    mesh.add_colored_rect(marker, HOVER);
+                } else {
+                    mesh.add_colored_rect(rect, FLOOR);
+                }
             }
         }
         if view.zoom >= 8.0 {
@@ -408,28 +445,37 @@ impl Canvas {
         }
         let painter = ui.painter_at(frame);
         painter.add(egui::Shape::mesh(mesh));
+        let outline = |edge: Edge, color| {
+            let [[ax, az], [bx, bz]] = edge.endpoints();
+            painter.rect_stroke(
+                Rect::from_two_pos(
+                    view.to_screen(frame, pos2(ax as f32, az as f32)),
+                    view.to_screen(frame, pos2(bx as f32, bz as f32)),
+                )
+                .expand(thickness / 2.0 + 2.0),
+                0.0,
+                egui::Stroke::new(1.5, color),
+                egui::StrokeKind::Outside,
+            );
+        };
+        if let Some(stroke) = session.stroke().filter(|s| s.tool() == Tool::Door) {
+            for &edge in stroke.edges() {
+                outline(edge, HOVER_SIDE);
+            }
+            return;
+        }
         match hover {
             Some(point) if session.tool.paints_boundaries() && session.stroke().is_none() => {
                 let preview = session.preview_stroke(point);
                 let edges = preview.as_ref().map_or(&[][..], |stroke| stroke.edges());
-                let fallback = [nearest_edge(point, session.elevation)];
-                let (edges, color) = if edges.is_empty() {
-                    (&fallback[..], HOVER_SIDE.gamma_multiply(0.3))
-                } else {
-                    (edges, HOVER_SIDE)
-                };
-                for edge in edges {
-                    let [[ax, az], [bx, bz]] = edge.endpoints();
-                    painter.rect_stroke(
-                        Rect::from_two_pos(
-                            view.to_screen(frame, pos2(ax as f32, az as f32)),
-                            view.to_screen(frame, pos2(bx as f32, bz as f32)),
-                        )
-                        .expand(thickness / 2.0 + 2.0),
-                        0.0,
-                        egui::Stroke::new(1.5, color),
-                        egui::StrokeKind::Outside,
+                if edges.is_empty() {
+                    outline(
+                        nearest_edge(point, session.elevation),
+                        HOVER_SIDE.gamma_multiply(0.3),
                     );
+                }
+                for &edge in edges {
+                    outline(edge, HOVER_SIDE);
                 }
             }
             Some((x, z)) if !session.tool.paints_boundaries() => {
@@ -456,11 +502,143 @@ impl Canvas {
     }
 }
 
+fn initial_view(frame: Rect, bounds: Option<Rect>) -> View {
+    let center = bounds.map_or(Vec2::ZERO, |area| area.center().to_vec2());
+    View::new(center, frame.width() / 32.0)
+}
+
 fn fit(frame: Rect, bounds: Option<Rect>) -> View {
     let Some(bounds) = bounds else {
-        return View::new(Vec2::ZERO, 32.0);
+        return initial_view(frame, None);
     };
-    let bounds = bounds.expand(1.0);
-    let zoom = (frame.width() / bounds.width()).min(frame.height() / bounds.height());
-    View::new(bounds.center().to_vec2(), zoom)
+    let space = (frame.size() - Vec2::splat(8.0)).max(Vec2::splat(1.0));
+    let scale = space / (bounds.size() + Vec2::splat(2.0));
+    View {
+        center: bounds.center().to_vec2(),
+        zoom: scale.min_elem().min(MAX_ZOOM),
+        min_zoom: scale.min_elem().min(MIN_ZOOM),
+    }
+}
+
+#[test]
+fn zoom_in_the_same_frame_cannot_enable_or_retarget_a_press() {
+    use bdrpg::spatial::{Cell, Side};
+    use egui::{Event, Modifiers, MouseWheelUnit, PointerButton, TouchPhase};
+
+    let dir = std::env::temp_dir().join(format!("bdrpg-overview-{}", std::process::id()));
+    std::fs::create_dir(&dir).unwrap();
+    let mut session = Session::create(&dir).unwrap();
+    for x in [0.5, 414.5] {
+        session.begin_stroke((x, 0.5));
+        assert!(session.finish_stroke().unwrap());
+    }
+    session.save().unwrap();
+    let mut session = Session::open(&dir, None).unwrap();
+    std::fs::remove_file(dir.join("project.json")).unwrap();
+    std::fs::remove_dir(dir).unwrap();
+    let revision = session.revision();
+    let mut canvas = Canvas::new(None);
+    canvas.frame_map();
+    let ctx = egui::Context::default();
+    let screen = Rect::from_min_size(Pos2::ZERO, vec2(840., 600.));
+    let mut frame = |session: &mut Session, events| {
+        let input = egui::RawInput {
+            screen_rect: Some(screen),
+            events,
+            ..Default::default()
+        };
+        ctx.run_ui(input, |ui| {
+            canvas.show(ui, session, &mut None);
+        })
+        .drop_without_applying_deltas();
+        let Camera::Manual(view) = canvas.camera else {
+            panic!("expected a framed map");
+        };
+        view
+    };
+    let button = |pos, pressed| Event::PointerButton {
+        pos,
+        pressed,
+        button: PointerButton::Primary,
+        modifiers: Modifiers::NONE,
+    };
+    let center = screen.center();
+    let before = frame(&mut session, vec![Event::PointerMoved(center)]);
+    assert!(before.zoom < MIN_ZOOM);
+    let wheel = Event::MouseWheel {
+        unit: MouseWheelUnit::Line,
+        delta: vec2(0., 1.),
+        phase: TouchPhase::Move,
+        modifiers: Modifiers::NONE,
+    };
+    let after = frame(
+        &mut session,
+        vec![button(center, true), button(center, false), wheel],
+    );
+    assert!(after.zoom >= MIN_ZOOM);
+    assert_eq!(session.revision(), revision);
+    assert!(!session.unsaved() && !session.can_undo() && !session.can_redo());
+    assert!(session.stroke().is_none());
+
+    let view = frame(
+        &mut session,
+        vec![button(center, true), button(center, false)],
+    );
+    let floor = Cell::new(207, 0, 0);
+    assert!(session.map().dungeon().at(floor).is_some());
+
+    session.tool = Tool::Door;
+    let west = view.to_screen(screen, pos2(207., 0.5));
+    let end = view.to_screen(screen, pos2(209., 0.5));
+    frame(
+        &mut session,
+        vec![
+            button(west, true),
+            Event::PointerMoved(end),
+            button(end, false),
+            Event::Zoom(2.),
+        ],
+    );
+    let doors = session.map().dungeon().boundaries();
+    assert_eq!(doors.len(), 1);
+    assert_eq!(doors[&floor.edge(Side::West)].kind, BoundaryKind::Door);
+}
+
+#[test]
+fn opening_scale_depends_only_on_the_viewport_and_zoom_keeps_the_cursor_anchored() {
+    let room = Rect::from_min_size(pos2(70.0, -13.0), vec2(4.0, 2.0));
+    let dungeon = Rect::from_min_size(Pos2::ZERO, Vec2::splat(128.0));
+    for width in [416.0, 840.0, 1480.0] {
+        let frame = Rect::from_min_size(pos2(210.0, 46.0), vec2(width, 600.0));
+        for bounds in [None, Some(room), Some(dungeon)] {
+            let mut view = initial_view(frame, bounds);
+            let span = view.to_world(frame, frame.right_center())
+                - view.to_world(frame, frame.left_center());
+            assert_eq!(span, vec2(32.0, 0.0));
+            let anchor = frame.min + vec2(135.0, 87.0);
+            let cell = view.to_world(frame, anchor);
+            view.zoom_about(frame, anchor, 1.5);
+            assert!(view.to_screen(frame, cell).distance(anchor) < 0.001);
+        }
+        assert_eq!(initial_view(frame, Some(room)).center, vec2(72.0, -12.0));
+        assert!(fit(frame, Some(dungeon)).zoom < initial_view(frame, Some(dungeon)).zoom);
+    }
+}
+
+#[test]
+fn framing_sparse_maps_includes_both_extremes_and_zooms_in_gradually() {
+    let frame = Rect::from_min_size(pos2(210.0, 46.0), vec2(840.0, 652.0));
+    for span in [vec2(601.0, 1.0), vec2(1.0, 10001.0)] {
+        let bounds = Rect::from_min_size(pos2(-50.0, -25.0), span);
+        let mut view = fit(frame, Some(bounds));
+        assert!(frame.contains_rect(view.rect_to_screen(frame, bounds)));
+        let zoom = view.zoom;
+        let anchor = frame.center() + vec2(120.0, 95.0);
+        let world = view.to_world(frame, anchor);
+        view.zoom_about(frame, anchor, 1.1);
+        assert!((view.zoom / zoom - 1.1).abs() < 0.001);
+        view.zoom_about(frame, anchor, 1.0 / 1.1);
+        assert!((view.zoom / zoom - 1.0).abs() < 0.001);
+        assert!(view.to_screen(frame, world).distance(anchor) < 0.001);
+    }
 }

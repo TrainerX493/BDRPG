@@ -872,12 +872,48 @@ fn floor_and_erase_rectangles_cover_the_inclusive_area_at_one_elevation() {
 }
 
 #[test]
+fn doors_stay_on_the_pressed_side_until_release_for_every_shape() {
+    let dir = TestDir::new();
+    let cells: Vec<_> = (0..4).map(|x| Cell::new(x, 0, 0)).collect();
+    let mut editor = session(&dir, &cells);
+    editor.tool = Tool::Door;
+    editor.brush_size = BrushSize::Three;
+    for (i, shape) in [
+        BrushShape::Freehand,
+        BrushShape::Line,
+        BrushShape::Rectangle,
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        editor.brush_shape = shape;
+        let press = (i as f32 + 0.4, 0.1);
+        let edge = cells[i].edge(Side::North);
+        assert_eq!(editor.preview_stroke(press).unwrap().edges(), &[edge]);
+        editor.begin_stroke_with_axis(press, i == 1);
+        editor.extend_stroke((3.9, 0.1));
+        assert_eq!(editor.stroke().unwrap().edges(), &[edge]);
+        assert!(editor.finish_stroke().unwrap());
+        assert_eq!(editor.map().dungeon().boundaries().len(), i + 1);
+        let door = editor.map().dungeon().boundaries()[&edge];
+        assert_eq!(door.kind, BoundaryKind::Door);
+        assert!(editor.undo());
+        assert_eq!(editor.map().dungeon().boundaries().len(), i);
+        assert!(editor.redo());
+        assert_eq!(editor.map().dungeon().boundaries()[&edge], door);
+    }
+    editor.begin_stroke((3.5, -2.0));
+    editor.extend_stroke((3.5, 0.1));
+    assert!(!editor.finish_stroke().unwrap());
+}
+
+#[test]
 fn boundary_rectangle_paints_only_the_perimeter_and_keeps_edge_ids() {
     let dir = TestDir::new();
     let origin = Cell::new(0, 0, 0);
     let original = Boundary {
         id: BoundaryId(50),
-        kind: BoundaryKind::Wall,
+        kind: BoundaryKind::Opening,
     };
     let mut editor = session_with(
         &dir,
@@ -889,7 +925,7 @@ fn boundary_rectangle_paints_only_the_perimeter_and_keeps_edge_ids() {
         ],
         &[Edit::SetBoundary(NodeId(1), Side::North, original)],
     );
-    editor.tool = Tool::Door;
+    editor.tool = Tool::Wall;
     editor.brush_shape = BrushShape::Rectangle;
     editor.begin_stroke(at(1, 1));
     editor.extend_stroke(at(0, 0));
@@ -923,7 +959,7 @@ fn boundary_rectangle_paints_only_the_perimeter_and_keeps_edge_ids() {
     );
     assert!(boundaries
         .values()
-        .all(|boundary| boundary.kind == BoundaryKind::Door));
+        .all(|boundary| boundary.kind == BoundaryKind::Wall));
     assert_eq!(boundaries[&origin.edge(Side::North)].id, original.id);
     assert!(editor.undo());
     assert_eq!(editor.map().dungeon().boundaries().len(), 1);
