@@ -65,7 +65,7 @@ jobs:
           path: *cached
           key: ${{ steps.cache.outputs.cache-primary-key }}
       # Shows how much room the build and cache leave; with incremental files and debug info off,
-      # a cold build left about 8 GB free (December 2026), so no toolchains need removing.
+      # a cold build left about 7 GB free (df: 7.2G) (December 2026), so no toolchains need removing.
       - name: Show free disk space
         if: always()
         working-directory: .
