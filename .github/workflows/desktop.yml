@@ -23,11 +23,23 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    env:
+      # Incremental files and debug info are most of desktop/target and are no use to a fresh CI build,
+      # so leaving them out keeps the cache small enough to save on the runner's disk.
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
     defaults:
       run:
         working-directory: desktop
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The build and the cache archive together nearly fill the runner's disk, so remove toolchains this job never uses.
+      - name: Free disk space
+        working-directory: .
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
       - name: Install Bevy's Linux packages
         run: |
           sudo apt-get update
@@ -37,12 +49,14 @@ jobs:
           rustup toolchain install
           rustup show active-toolchain
       # The editor is its own workspace, so its build output is in desktop/target.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      # Pull request runs only restore (from master); pushes and scheduled runs save.
+      - name: Restore the Cargo cache
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: |
+          path: &cached |
             ~/.cargo/registry/index
             ~/.cargo/registry/cache
-            ~/.cargo/git/db
             desktop/target
           key: desktop-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-${{ hashFiles('desktop/Cargo.lock') }}
           restore-keys: desktop-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-
@@ -51,3 +65,9 @@ jobs:
       - run: cargo build --locked
       # The editor's tests drive egui and Bevy in memory, so they need no display.
       - run: cargo test --locked
+      - name: Save the Cargo cache
+        if: github.event_name != 'pull_request' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: *cached
+          key: ${{ steps.cache.outputs.cache-primary-key }}
