@@ -15,6 +15,11 @@ on:
 permissions:
   contents: read
 
+# A full run takes over an hour, so a newer run on the same branch replaces an older one.
+concurrency:
+  group: mutants-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   mutants:
     runs-on: ubuntu-24.04
@@ -25,13 +30,12 @@ jobs:
         run: |
           rustup toolchain install
           rustup show active-toolchain
+      # cargo-mutants builds in its own copies of the tree, so only downloaded crates are worth caching.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cargo/registry/index
             ~/.cargo/registry/cache
-            ~/.cargo/git/db
-            target
           key: mutants-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: mutants-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-
       - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
@@ -40,15 +44,22 @@ jobs:
       - run: cargo fetch --locked
       # Exit 2 means some mutants survived and 3 means some timed out: both are results to read.
       # Any other failure (a broken baseline build or test run) fails the job.
+      # .cargo/mutants.toml lists the files left out. Survivors also show as warnings on their lines.
       - name: Run cargo-mutants on the root workspace
         run: |
           status=0
-          cargo mutants --workspace --jobs 2 --cargo-arg=--locked -vV || status=$?
+          cargo mutants --workspace --jobs 2 --cargo-arg=--locked || status=$?
           {
             echo "## Mutation testing"
             echo
+            echo "cargo-mutants exit status: $status"
+            echo
             for kind in caught missed timeout unviable; do
-              echo "- $kind: $(wc -l < "mutants.out/$kind.txt" 2>/dev/null || echo 0)"
+              if [ -f "mutants.out/$kind.txt" ]; then
+                echo "- $kind: $(wc -l < "mutants.out/$kind.txt")"
+              else
+                echo "- $kind: not produced"
+              fi
             done
             if [ -s mutants.out/missed.txt ]; then
               echo

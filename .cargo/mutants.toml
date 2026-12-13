@@ -1,0 +1,5 @@
+# Settings for cargo-mutants, used by .github/workflows/mutants.yml and by local runs.
+
+# The wasm exports are tested only by the Node workshop tests (tools/verify.sh), which
+# cargo-mutants does not run, so every mutant there would wrongly show as surviving.
+exclude_globs = ["src/workshop_abi.rs"]
