@@ -1,0 +1,14 @@
+f54eedc before
+wheel=false, zoom 1.3797678 -> 2.7595356, revision 1, floors [Cell { x: 0, z: 0, level: Elevation(0) }, Cell { x: 600, z: 0, level: Elevation(0) }, Cell { x: 296, z: 13, level: Elevation(0) }]
+wheel=true, zoom 1.9952039 -> 2.1265218, revision 1, floors [Cell { x: 0, z: 0, level: Elevation(0) }, Cell { x: 414, z: 0, level: Elevation(0) }, Cell { x: 207, z: 0, level: Elevation(0) }]
+8d8f107b0cfca7f91c9d35265a349ef9efc472cc after
+test canvas::zoom_in_the_same_frame_cannot_enable_or_retarget_a_press ... ok
+wheel=false, zoom 1.3797678 -> 2.7595356, revision 0, floors [Cell { x: 0, z: 0, level: Elevation(0) }, Cell { x: 600, z: 0, level: Elevation(0) }]
+wheel=true, zoom 1.9952039 -> 2.1265218, revision 0, floors [Cell { x: 0, z: 0, level: Elevation(0) }, Cell { x: 414, z: 0, level: Elevation(0) }]
+Abbey nodes: 158, links: 440, physical stair directions: 2; denied and return checked for each
+canvas press / drag / cancel / release and same-frame door cases 9
+fitted bounds, reciprocal zoom and anchoring: 168 checks
+mixed click while read-only + zoom event: revision=0, floors=[Cell { x: 0, z: 0, level: Elevation(0) }, Cell { x: 600, z: 0, level: Elevation(0) }]
+door matrix: 864 passed (48 round trips)
+wall / opening / clear multi-edge controls passed
+test canvas::zoom_in_the_same_frame_cannot_enable_or_retarget_a_press ... ok
