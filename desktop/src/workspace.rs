@@ -654,13 +654,7 @@ mod tests {
     fn delete_is_enabled_when_another_map_remains() {
         let root = tempfile::tempdir().unwrap();
         let mut harness = harness(root.path());
-        harness.run();
-        let first = harness.state().session.map_id();
-        harness.get_by_role_and_label(Role::Button, "+").click();
-        harness.run();
-        harness.key_press(Key::Enter);
-        harness.run();
-        assert_eq!(harness.state().session.project().maps().len(), 2);
+        let (first, _) = add_second_map(&mut harness);
 
         open_row_menu(&mut harness, first.0);
         let delete = harness.get_by_role_and_label(Role::Button, "Delete\u{2026}");
@@ -671,5 +665,36 @@ mod tests {
             harness.state().dialog,
             Some(crate::dialogs::Dialog::Delete(id)) if id == first
         ));
+    }
+
+    #[test]
+    fn the_open_map_can_be_deleted_when_another_remains() {
+        let root = tempfile::tempdir().unwrap();
+        let mut harness = harness(root.path());
+        let (_, open) = add_second_map(&mut harness);
+
+        open_row_menu(&mut harness, open.0);
+        let delete = harness.get_by_role_and_label(Role::Button, "Delete\u{2026}");
+        assert!(!delete.accesskit_node().is_disabled());
+        delete.click();
+        harness.run();
+        assert!(matches!(
+            harness.state().dialog,
+            Some(crate::dialogs::Dialog::Delete(id)) if id == open
+        ));
+    }
+
+    /// Adds a second map with the + button and returns the first map and the open one.
+    fn add_second_map(harness: &mut Harness<'static, Editor>) -> (MapId, MapId) {
+        harness.run();
+        let first = harness.state().session.map_id();
+        harness.get_by_role_and_label(Role::Button, "+").click();
+        harness.run();
+        harness.key_press(Key::Enter);
+        harness.run();
+        assert_eq!(harness.state().session.project().maps().len(), 2);
+        let open = harness.state().session.map_id();
+        assert_ne!(open, first, "adding a map should open it");
+        (first, open)
     }
 }
