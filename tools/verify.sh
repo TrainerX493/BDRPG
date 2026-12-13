@@ -94,7 +94,24 @@ check_connection_definitions() {
     sha256sum --strict --check "$manifest"
 }
 
+# No Bend install in CI. Check the two exact roots approved in #55 before trusting
+# any filenames. Rows 1–3 live here. The optional kernel replay checks all six.
+check_connection_proofs() (
+    cd verification || exit 1
+    sha256sum --strict --check - <<'ROOTS' || exit 1
+5ff4591440d3014d613593ed7e9e1653dfd6bd8cf2d76f358e8f72029a531637  plan.sha256
+362c3b9f3647d175601ced2e3557570d81ad54cf8e77533e0d05251d25c91bab  heading.sha256
+ROOTS
+    for law in plan heading; do
+        head -n 3 "$law.sha256" | sha256sum --strict --check - || exit 1
+    done
+    # This separate list pins the reviewed proof sources, not the signed inputs.
+    echo '1692c8c811f82485168db355661037d483ad80de6648e7ac10730b4947e79c2a  connection-proofs.sha256' | sha256sum --strict --check - || exit 1
+    sha256sum --strict --check connection-proofs.sha256
+)
+
 step "Bend connection definitions" check_connection_definitions
+step "Bend connection proof sources" check_connection_proofs
 step "rustfmt" cargo fmt --all -- --check
 step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings
