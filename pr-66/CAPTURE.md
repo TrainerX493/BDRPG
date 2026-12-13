@@ -5,7 +5,7 @@ Private Sway session, 1366×768, dark theme, full-window real native editor on t
 | State | Commit | Release executable SHA-256 |
 |---|---|---|
 | Before | `0593f076724808cab088e6ff6a3745dd1c423e1f` | `3ac4ef2c92a4ee5d433bd78c209b636541aa358869e912e1875c6f5cdc9a8369` |
-| After | `13bd0a459f321528a59dac89ef5b89f2e996bf50` | `58387e2d474bd1df1fd3f3114c35f0976dd2526ca95990e1da35f68419e90d36` |
+| After | `7b2e51a8f90330d93f09581284323b90f9c0df8d` | `4a4bb9356f905eb0bb1091ac8dcf9e984bbc383b82371f3fd1b713ac1dc1fda6` |
 
 Both checkouts were clean. Both releases built with `cargo build --manifest-path desktop/Cargo.toml --release --locked --offline`. The detached baseline uses #65’s verified binary; its source is unchanged in the documentation-only follow-up and merge. Intel Iris Xe, Mesa 26.3.1, Bevy Vulkan. Each condition starts with the synthetic Lantern Abbey fixture (`project.json` SHA-256 `16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe`), map 1, elevation 0, default opening camera and overlays. No randomness or simulation. A fresh XDG_CONFIG_HOME for each run has a bdrpg/shortcuts.conf with exactly these bindings:
 
