@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "description": "Browser tests for the Passage Workshop page; see tests/browser.",
+  "scripts": {
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}

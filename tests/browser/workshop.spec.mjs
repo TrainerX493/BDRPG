@@ -1,0 +1,67 @@
+// Real-browser checks for the built Passage Workshop page. tests/workshop-ui.mjs covers the same
+// logic in a fake DOM; these catch what only a browser shows: wasm loading, layout, pointer
+// events and what the canvas actually draws.
+import { test, expect } from '@playwright/test';
+
+const page_url = '/Passage%20Workshop.html';
+const cols = 24, rows = 16; // editor/painter.js
+
+// Fail any test whose page throws or logs an error.
+let problems;
+test.beforeEach(async ({ page }) => {
+  problems = [];
+  page.on('pageerror', error => problems.push(error.message));
+  page.on('console', message => message.type() === 'error' && problems.push(message.text()));
+  await page.goto(page_url);
+  await expect(page.locator('#state')).toHaveText('0 floor squares · 0 walls');
+});
+
+test.afterEach(() => {
+  expect(problems, 'page errors').toEqual([]);
+});
+
+// The point at the centre of grid cell (x, y), in page coordinates. The painter fits the grid
+// inside the canvas with a 6px margin and centres it (painter.js render).
+async function cellPoint(page, x, y) {
+  const box = await page.locator('#paintCanvas').boundingBox();
+  const scale = Math.min((box.width - 12) / cols, (box.height - 12) / rows);
+  const left = box.x + (box.width - cols * scale) / 2, top = box.y + (box.height - rows * scale) / 2;
+  return [left + (x + 0.5) * scale, top + (y + 0.5) * scale];
+}
+
+test('dragging the floor brush paints squares, and undo removes them', async ({ page }) => {
+  const canvas = page.locator('#paintCanvas');
+  const before = await canvas.screenshot();
+  await page.mouse.move(...await cellPoint(page, 4, 4));
+  await page.mouse.down();
+  for (let x = 5; x <= 7; x++) await page.mouse.move(...await cellPoint(page, x, 4), { steps: 4 });
+  await page.mouse.up();
+
+  await expect(page.locator('#state')).toHaveText(/^4 floor squares · \d+ walls$/);
+  expect(await canvas.screenshot()).not.toEqual(before);
+
+  await expect(page.locator('#undo')).toBeEnabled();
+  await page.locator('#undo').click();
+  await expect(page.locator('#state')).toHaveText('0 floor squares · 0 walls');
+  await expect(page.locator('#redo')).toBeEnabled();
+});
+
+test('the wall brush places a wall on a click', async ({ page }) => {
+  await page.locator('#paintTools [data-tool="wall"]').click();
+  await expect(page.locator('#paintTools [data-tool="wall"]')).toHaveAttribute('aria-pressed', 'true');
+  // Click between two cells so the nearest edge is unambiguous.
+  const [x, y] = await cellPoint(page, 4, 4);
+  const [right] = await cellPoint(page, 5, 4);
+  await page.mouse.click((x + right) / 2, y);
+  await expect(page.locator('#state')).toHaveText('0 floor squares · 1 walls');
+});
+
+test('playtest starts on a painted square and returns to editing', async ({ page }) => {
+  await page.mouse.click(...await cellPoint(page, 4, 4));
+  await expect(page.locator('#state')).toHaveText(/^1 floor squares/);
+  await page.locator('#play').click();
+  await expect(page.locator('#play')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#paintWalk')).toBeVisible();
+  await page.locator('#edit').click();
+  await expect(page.locator('#paintTools')).toBeVisible();
+});
