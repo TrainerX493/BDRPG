@@ -38,10 +38,7 @@ fn port(value: Option<&OsStr>) -> Option<u16> {
 /// Adds remote control, read from `BDRPG_REMOTE` and `BRP_EXTRAS_PORT`. Add it before Bevy's
 /// `DefaultPlugins`: see [`install`].
 pub fn plugin(app: &mut App) {
-    app.add_plugins(RemoteControl {
-        enable: std::env::var_os(ENABLE),
-        port: std::env::var_os(PORT),
-    });
+    app.add_plugins(RemoteControl::from_vars(|name| std::env::var_os(name)));
 }
 
 /// Remote control, with the two variables' values passed in so tests need not set them.
@@ -49,6 +46,16 @@ struct RemoteControl {
     enable: Option<OsString>,
     #[cfg_attr(not(feature = "remote"), expect(dead_code))]
     port: Option<OsString>,
+}
+
+impl RemoteControl {
+    /// Reads `BDRPG_REMOTE` and `BRP_EXTRAS_PORT` through `var`.
+    fn from_vars(var: impl Fn(&str) -> Option<OsString>) -> Self {
+        Self {
+            enable: var(ENABLE),
+            port: var(PORT),
+        }
+    }
 }
 
 impl Plugin for RemoteControl {
@@ -129,7 +136,8 @@ fn install(app: &mut App, requested: bool, port_value: Option<&OsStr>) -> Outcom
     }
     let Some(port) = port(port_value) else {
         return Outcome::Refused(format!(
-            "{PORT} is {port_value:?}, not a port from 1 to 65535"
+            "{PORT} is \"{}\", not a port from 1 to 65535",
+            port_value.unwrap_or_default().to_string_lossy()
         ));
     };
     if app.get_sub_app(bevy::render::RenderApp).is_some() {
@@ -233,6 +241,29 @@ mod tests {
         fn free_port() -> String {
             let probe = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0)).unwrap();
             probe.local_addr().unwrap().port().to_string()
+        }
+
+        #[test]
+        fn remote_control_reads_each_variable_by_its_own_name() {
+            let port = free_port();
+            let vars = |enable: Option<&'static str>| {
+                let port = port.clone();
+                move |name: &str| match name {
+                    "BDRPG_REMOTE" => enable.map(Into::into),
+                    "BRP_EXTRAS_PORT" => Some(port.clone().into()),
+                    _ => None,
+                }
+            };
+            let read = |enable| {
+                let mut app = App::new();
+                app.add_plugins(RemoteControl::from_vars(vars(enable)));
+                app.insert_resource(WinitSettings::desktop_app());
+                app.finish();
+                app
+            };
+
+            assert_off(&read(None));
+            assert!(is_on(&read(Some("1"))));
         }
 
         #[test]

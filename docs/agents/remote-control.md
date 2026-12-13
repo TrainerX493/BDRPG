@@ -16,7 +16,7 @@ cargo build --locked --features remote
 BDRPG_REMOTE=1 target/debug/bdrpg-editor PROJECT_DIR
 ```
 
-Any value but empty or `0` turns it on. The log says "remote control is listening on localhost:PORT" when the port opens, or how to turn it on when it does not. If another program, such as a second editor, already holds the port, the log says so and remote control stays off, so requests would reach that other program instead: give each editor its own `BRP_EXTRAS_PORT`. A value that is not a port from 1 to 65535 also leaves remote control off.
+Any value but empty or `0` turns it on. The log says "remote control is listening on localhost:PORT" when the port opens, or how to turn it on when it does not. If another program, such as a second editor, already holds the port, the log says so and remote control stays off, so requests would reach that other program instead: give each editor its own `BRP_EXTRAS_PORT`. An empty `BRP_EXTRAS_PORT` means 15702, and any other value that is not a port from 1 to 65535 leaves remote control off.
 
 While remote control is on, the editor wakes at least every 50 ms, because it otherwise sleeps until a window event (up to a minute while unfocused) and remote requests are only answered between frames. That costs CPU even while idle: on a software-rendered virtual display it drew about 20 frames a second and used about two and a half cores.
 
