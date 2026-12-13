@@ -541,3 +541,160 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
         }
     });
 }
+
+/// Panel tests drive the real workspace through egui_kittest, which finds widgets by their
+/// accessible label the way a screen reader would, and clicks or types into them.
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use egui::accesskit::{Role, Toggled};
+    use egui_kittest::kittest::{NodeT, Queryable};
+    use egui_kittest::Harness;
+
+    fn harness(root: &std::path::Path) -> Harness<'static, Editor> {
+        Harness::builder()
+            .with_size(vec2(1280.0, 720.0))
+            .build_ui_state(show, crate::shortcuts::tests::editor(root))
+    }
+
+    /// A brush button's label is its name followed by its shortcut, such as "Wall W".
+    fn brush<'t>(harness: &'t Harness<'static, Editor>, name: &str) -> egui_kittest::Node<'t> {
+        let name = name.to_owned();
+        harness.get_by(move |node| {
+            node.role() == Role::Button
+                && node.label().is_some_and(|label| {
+                    label == name
+                        || label
+                            .strip_prefix(&name)
+                            .is_some_and(|hint| hint.starts_with(' '))
+                })
+        })
+    }
+
+    #[test]
+    fn clicking_a_brush_selects_its_tool() {
+        let root = tempfile::tempdir().unwrap();
+        let mut harness = harness(root.path());
+        harness.run();
+        assert_eq!(harness.state().session.tool, Tool::Floor);
+
+        let selected = |harness: &Harness<'static, Editor>, name| {
+            brush(harness, name).accesskit_node().toggled() == Some(Toggled::True)
+        };
+        assert!(selected(&harness, "Floor"));
+
+        brush(&harness, "Wall").click();
+        harness.run();
+        assert_eq!(harness.state().session.tool, Tool::Wall);
+        assert!(selected(&harness, "Wall") && !selected(&harness, "Floor"));
+
+        brush(&harness, "Fill").click();
+        harness.run();
+        assert_eq!(harness.state().session.tool, Tool::Fill);
+        assert!(selected(&harness, "Fill") && !selected(&harness, "Wall"));
+    }
+
+    #[test]
+    fn a_new_map_starts_renaming_and_enter_keeps_the_typed_name() {
+        let root = tempfile::tempdir().unwrap();
+        let mut harness = harness(root.path());
+        harness.run();
+        let before = harness.state().session.project().maps().len();
+
+        harness.get_by_role_and_label(Role::Button, "+").click();
+        harness.run();
+        let editor = harness.state();
+        assert_eq!(editor.session.project().maps().len(), before + 1);
+        let added = editor
+            .renaming
+            .as_ref()
+            .expect("the new map is being renamed")
+            .id;
+        assert_eq!(editor.session.map_id(), added);
+
+        // The field starts with "New map" selected, so typing replaces it.
+        harness.get_by_role(Role::TextInput).type_text("Cellars");
+        harness.key_press(Key::Enter);
+        harness.run();
+        let editor = harness.state();
+        assert!(editor.renaming.is_none());
+        assert_eq!(editor.session.project().maps()[&added].name, "Cellars");
+    }
+
+    /// Opens the context menu of the map row whose label starts with the map's id.
+    fn open_row_menu(harness: &mut Harness<'static, Editor>, id: u64) {
+        let row = format!("{id}  ");
+        harness
+            .get_by(move |node| {
+                node.role() == Role::Button && node.label().is_some_and(|l| l.starts_with(&row))
+            })
+            .click_secondary();
+        harness.run();
+    }
+
+    #[test]
+    fn the_last_map_cannot_be_deleted_from_its_menu() {
+        let root = tempfile::tempdir().unwrap();
+        let mut harness = harness(root.path());
+        harness.run();
+        let editor = harness.state();
+        assert_eq!(editor.session.project().maps().len(), 1);
+        let id = editor.session.map_id().0;
+
+        open_row_menu(&mut harness, id);
+        let delete = harness.get_by_role_and_label(Role::Button, "Delete\u{2026}");
+        assert!(delete.accesskit_node().is_disabled());
+        assert!(!harness
+            .get_by_role_and_label(Role::Button, "Rename")
+            .accesskit_node()
+            .is_disabled());
+    }
+
+    #[test]
+    fn delete_is_enabled_when_another_map_remains() {
+        let root = tempfile::tempdir().unwrap();
+        let mut harness = harness(root.path());
+        let (first, _) = add_second_map(&mut harness);
+
+        open_row_menu(&mut harness, first.0);
+        let delete = harness.get_by_role_and_label(Role::Button, "Delete\u{2026}");
+        assert!(!delete.accesskit_node().is_disabled());
+        delete.click();
+        harness.run();
+        assert!(matches!(
+            harness.state().dialog,
+            Some(crate::dialogs::Dialog::Delete(id)) if id == first
+        ));
+    }
+
+    #[test]
+    fn the_open_map_can_be_deleted_when_another_remains() {
+        let root = tempfile::tempdir().unwrap();
+        let mut harness = harness(root.path());
+        let (_, open) = add_second_map(&mut harness);
+
+        open_row_menu(&mut harness, open.0);
+        let delete = harness.get_by_role_and_label(Role::Button, "Delete\u{2026}");
+        assert!(!delete.accesskit_node().is_disabled());
+        delete.click();
+        harness.run();
+        assert!(matches!(
+            harness.state().dialog,
+            Some(crate::dialogs::Dialog::Delete(id)) if id == open
+        ));
+    }
+
+    /// Adds a second map with the + button and returns the first map and the open one.
+    fn add_second_map(harness: &mut Harness<'static, Editor>) -> (MapId, MapId) {
+        harness.run();
+        let first = harness.state().session.map_id();
+        harness.get_by_role_and_label(Role::Button, "+").click();
+        harness.run();
+        harness.key_press(Key::Enter);
+        harness.run();
+        assert_eq!(harness.state().session.project().maps().len(), 2);
+        let open = harness.state().session.map_id();
+        assert_ne!(open, first, "adding a map should open it");
+        (first, open)
+    }
+}
