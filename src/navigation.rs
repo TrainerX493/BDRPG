@@ -141,6 +141,7 @@ pub struct CompiledMap {
     dimensions: Dimensions,
     subdivisions: u16,
     ramps: BTreeMap<NodeId, Ramp>,
+    step_risers: Vec<Block>,
     smooth_statuses: BTreeMap<NodeId, SmoothUphillStatus>,
     boundaries: Vec<PlanBoundary>,
     generated_walls: BTreeMap<Edge, Block>,
@@ -303,6 +304,7 @@ impl Dungeon {
         let mut links = BTreeMap::new();
         let mut boundaries = Vec::new();
         let mut generated_walls = BTreeMap::new();
+        let mut stepped_faces = Vec::new();
         let mut solids = Solids::new(dimensions);
         for (&edge, &boundary) in self.boundaries().iter() {
             let blocks = boundary_blocks(edge, boundary.kind, dimensions);
@@ -348,6 +350,15 @@ impl Dungeon {
                         .find(|b| b.kind == BoundaryKind::Door)
                         .map_or(Travel::Walk, |door| Travel::Door(door.id));
                     links.insert(LinkId::Neighbor(from, to), Link { from, to, travel });
+                    if next.level > cell.level
+                        && travel == Travel::Walk
+                        && [boundary, other]
+                            .into_iter()
+                            .flatten()
+                            .all(|b| b.kind != BoundaryKind::Opening)
+                    {
+                        stepped_faces.push((from, to, side));
+                    }
                 }
             }
         }
@@ -375,7 +386,12 @@ impl Dungeon {
                 },
             );
         }
-        let grades = grade::infer(self, &links, &mut solids);
+        let legacy = if stepped_faces.is_empty() && self.smooth_uphill_tiles().next().is_none() {
+            Default::default()
+        } else {
+            grade::legacy_faces(self)
+        };
+        let grades = grade::infer(self, &links, &legacy, &mut solids);
         let mut stair_flights = BTreeMap::new();
         let mut refused_runs = BTreeMap::new();
         for t in self.transitions().values() {
@@ -447,6 +463,14 @@ impl Dungeon {
                 (id, result)
             })
             .collect();
+        let step_risers = grade::step_risers(
+            self,
+            &links,
+            &traversal,
+            &grades.ramps,
+            &legacy,
+            stepped_faces,
+        );
         for flight in stair_flights.values_mut() {
             for point in &mut flight.route {
                 *point = point.map(|n| n / 1000.0);
@@ -460,6 +484,7 @@ impl Dungeon {
             dimensions,
             subdivisions: layout.subdivisions(),
             ramps: grades.ramps,
+            step_risers,
             smooth_statuses: grades.statuses,
             boundaries,
             generated_walls,
@@ -496,6 +521,11 @@ impl CompiledMap {
 
     pub fn ramps(&self) -> &BTreeMap<NodeId, Ramp> {
         &self.ramps
+    }
+
+    /// Faces for displaying clear ordinary steps, in meters. Not extra collision solids.
+    pub fn step_risers(&self) -> &[Block] {
+        &self.step_risers
     }
 
     pub fn smooth_uphill_status(&self, id: NodeId) -> Option<SmoothUphillStatus> {
