@@ -171,7 +171,8 @@ fn readback_waits_for_the_pose_that_will_be_published() {
             screen_rect: Some(Rect::from_min_size(pos2(0., 0.), vec2(320., 240.))),
             ..Default::default()
         };
-        let _ = ctx.run_ui(input, |ui| tour.show(ui, session.compiled()));
+        ctx.run_ui(input, |ui| tour.show(ui, session.compiled()))
+            .drop_without_applying_deltas();
         tour.stamp(&mut meta).unwrap();
         let take = &meta["preview_3d"];
         assert_eq!(take["sample"]["frame"], i);
@@ -204,7 +205,8 @@ fn the_dock_stays_stable_between_frame_readbacks() {
                 screen_rect: Some(Rect::from_min_size(pos2(0., 0.), vec2(1366., 768.) / scale)),
                 ..Default::default()
             };
-            let _ = ctx.run_ui(input, |ui| crate::workspace::show(ui, &mut editor));
+            ctx.run_ui(input, |ui| crate::workspace::show(ui, &mut editor))
+                .drop_without_applying_deltas();
             if tick % 12 == 0 {
                 let tour = editor.tour.as_mut().unwrap();
                 let rect = tour.drawn.unwrap();
