@@ -1,0 +1,100 @@
+Review head: c4551650c1dbe2f0c1dd40add3f17ac8ece88a70
+Clean detached checkout: tools/verify.sh
+==> toolchain
+rustc 1.100.1 (20ddd0171 2026-11-25)
+==> Bend connection definitions
+==> Bend connection proof sources
+==> rustfmt
+==> clippy (host)
+==> clippy (wasm32)
+==> tests (debug)
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.10s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+==> tests (release)
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+==> workshop build
+==> workshop tests
+# pass 24
+==> workshop UI tests
+# pass 15
+==> walk routes
+==> scratch cleanup
+clean-scratch: fixture test passed
+verify: all steps passed
+
+Public-API fixtures, in disposable archives of c66d7e71f19a80fd151ac28a070a5700e202758f (before) and 80fafbec08e880b4f72f9715ee6da8ad763b8e5b (after)
+cargo test -p bdrpg --test crossing_stairs --locked --offline -- --nocapture
+assertion `left == right` failed: base 0, body 1800 mm
+  left: Some(Blocked(StairTread(TransitionId(2))))
+ right: Some(Stair)
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test crossing_stairs_clear_exactly_the_gap_between_their_first_treads ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo test --quiet -p bdrpg --test crossing_verdicts --locked --offline -- --nocapture
+5974e5cd762bece47d8f62c4ed94adcf7c1a31186f1478ffabc2bf3bccb4fbe0  before.csv
+c45ec27882c1d18bb8f459195a2d8dd5ac8e2fd11ae7688a41268f94a8c7f371  after.csv
+before.csv 1799 mm: 0 wrong of 80
+before.csv 1800 mm: 12 wrong of 80
+before.csv 1801 mm: 0 wrong of 80
+after.csv 1799 mm: 0 wrong of 80
+after.csv 1800 mm: 0 wrong of 80
+after.csv 1801 mm: 0 wrong of 80
+
+Arithmetic mutations in separate disposable 80fafbec08e880b4f72f9715ee6da8ad763b8e5b archives (mutations.json)
+cargo test -p bdrpg --test traversal --locked --offline -- crossing_stairs_clear_exactly --nocapture
+subtract
+assertion `left == right` failed: base 0, rise 7, overhead NodeId(3) -> NodeId(4), body 1800 mm, Transition(TransitionId(1))
+  left: Some(Blocked(StairTread(TransitionId(2))))
+ right: Some(Stair)
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+lift
+assertion `left == right` failed: base 1, rise 7, overhead NodeId(3) -> NodeId(4), body 1800 mm, Transition(TransitionId(1))
+  left: Some(Blocked(StairTread(TransitionId(2))))
+ right: Some(Stair)
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+round
+assertion `left == right` failed: base 1, rise 17, overhead NodeId(3) -> NodeId(4), body 1800 mm, Transition(TransitionId(1))
+  left: Some(Blocked(StairTread(TransitionId(2))))
+ right: Some(Stair)
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+Independent probe: copy r1_crossings.rs to tests/ in the unmutated 80fafbec08e880b4f72f9715ee6da8ad763b8e5b archive.
+7cce8f31bd7a0708e03e5aaa302ac3b9c394bc4de19ce00dd41fd9c3e2f019f4  r1_crossings.rs
+cargo test --locked --offline -p bdrpg --test r1_crossings -- --nocapture --test-threads=1
+running 2 tests
+test rational_oracle ... elevation_mm,step_mm,lower_risers,upper_risers,tread,shortfall_numerator_at_nominal_height,denominator,cases
+101,250,3,6,1,0,18,24
+251,211,6,12,3,0,72,24
+99991,85000,6,12,4,0,72,24
+99991,99900,1023,1023,511,0,1046529,24
+99991,99900,1024,1024,511,0,1048576,24
+1,2,1023,1024,1,-1,1047552,24
+1,2,1024,1023,1,1,1047552,24
+below,exact,above = [64, 40, 64]
+ok
+test surface_precedes_tied_tread ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.86s

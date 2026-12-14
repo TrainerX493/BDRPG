@@ -991,7 +991,8 @@ fn crossing_stairs_clear_exactly_the_gap_between_their_first_treads() {
     let overhead = TransitionId(2);
     let down = TransitionId(3);
     let blocked = Traversal::Blocked(Obstruction::StairTread(overhead));
-    // Only the first treads cross, 1800 mm apart after a rise of 700/3 or 1700/7 mm.
+    // The body passes under only the first upper tread, 1800 mm above the lower one.
+    // Both flights rise 700/3 or 1700/7 mm per step.
     for (base, rise) in [(0, 7), (1, 7), (1, 17)] {
         for (from, to) in [(c, d), (d, c)] {
             let stairs = stair_run(Cell::new(0, 0, base), Cell::new(11, 0, base + rise))
