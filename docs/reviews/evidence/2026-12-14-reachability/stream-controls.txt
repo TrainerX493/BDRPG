@@ -1,4 +1,4 @@
-# Negative controls for the exact-stream checks in tools/verify.sh (stream-controls.sh), at b8054c7.
+# Negative controls for the exact-stream checks in tools/verify.sh (stream-controls.sh), at b8054c7; re-run with the same results after rebasing onto master ff718d0 (d8298bc).
 # Each break changes how examples/reachability.rs writes its output; only the
 # "reachability reports" step runs. C0 changes nothing, so it must pass ("NOT CAUGHT").
 #
