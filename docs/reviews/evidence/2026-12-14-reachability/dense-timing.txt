@@ -1,9 +1,21 @@
-# Wall time of `target/release/examples/reachability project DIR 1` on maps from
-# `cargo run --release --example dense_project -- DIR SIZE` (filled square, exterior walls).
-# Includes opening the project and compiling the map. Release build of deab1f1, rustc 1.100.1,
-# 4-core x86_64 cloud VM, nothing else building. Each route is replayed from Start, so cost
-# grows faster than the space count.
+# Cost of the reachability report. Each candidate move replays a route from Start, because a
+# Preview can only begin at Start, so the cost grows with links times route length.
+#
+# 1. Whole example (open project, compile, analyze), release build of deab1f1, rustc 1.100.1,
+#    4-core x86_64 cloud VM, nothing else building. Maps from
+#    `cargo run --release --example dense_project -- DIR SIZE` (filled square, exterior walls).
 size 32   (1,024 spaces):  0.015s 0.014s 0.013s
 size 64   (4,096 spaces):  0.092s 0.094s 0.093s
 size 128 (16,384 spaces):  0.898s 0.790s 0.772s
-Every space was reachable with a way back in all nine runs.
+#
+# 2. `analyze` only, from the R1 reviewer's probe (r1-probe_review88.rs, `probe_timing`),
+#    rerun by the implementer on the same VM and build. A one-wide winding corridor is the
+#    worst case: its routes are as long as the map.
+square 64²       (4,096 spaces):   0.074s  0.068s  0.067s
+square 128²     (16,384 spaces):   0.782s  0.753s  0.722s
+corridor         (4,127 spaces):   1.436s  1.471s  1.466s
+corridor         (8,255 spaces):   6.787s  6.527s  6.474s
+corridor        (16,511 spaces):  28.890s 28.667s 28.358s
+#
+# Every space was reachable with a way back in every run. Removing the replay needs a way to
+# start a Preview at a chosen space, which is a navigation change outside this task.

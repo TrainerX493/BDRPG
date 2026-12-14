@@ -10,7 +10,11 @@ reachability report, so there is no before side.
 | `fixture-reports.txt` | The example's output and exit status on the Cardinal and Archive fixtures, a fresh Lantern Abbey (`demo_project`), an unknown map and bad arguments. |
 | `mutations.txt` | Seven deliberate breaks of the analysis and which new tests fail under each. Every break is caught. |
 | `mutate.py` | The script that applied them: `python3 mutate.py WORKTREE` in a disposable worktree. |
-| `dense-timing.txt` | Release wall times on filled 32², 64² and 128² maps. |
+| `dense-timing.txt` | Release times on filled maps and on the worst case, a one-wide winding corridor. |
+| `r1-probe_review88.rs` | The R1 reviewer's probe: 3,000 random maps against an oracle that reads compiled traversal verdicts directly, and the timing maps. Copy it into `tests/` and run `cargo test --release --test probe_review88 -- --nocapture --include-ignored`. |
+| `r1-mutate_review.py` | The R1 reviewer's mutation runner, with six more breaks (N1–N6). |
 
 Reproduce the tests with `cargo test --locked --offline --test reachability`, and the full suite
-with `tools/verify.sh`.
+with `tools/verify.sh`. Its "reachability reports" step runs the example on both fixtures and on
+an edited project whose lists aren't empty, and checks the usage, unknown map, obstructed start
+and missing start errors with their exit status.
