@@ -372,11 +372,7 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
         inventory.filter = filter;
     }
     if let Some(note) = note(inventory, map, current) {
-        ui.add(
-            Label::new(RichText::new(note).weak())
-                .wrap()
-                .selectable(false),
-        );
+        ui.add(Label::new(note).wrap().selectable(false));
     }
     if inventory.rows.is_empty() {
         ui.take_available_height();
