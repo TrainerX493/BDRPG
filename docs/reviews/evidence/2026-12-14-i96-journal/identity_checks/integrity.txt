@@ -1,0 +1,6 @@
+Reflexive declaration rejected, with both original and regenerated lists.
+omit destination ledger=False ranking=False: pins match entry 8 p:4/2:t2:b:t2:n2/4 | p:4/2:t2:b:t2:n2/4
+omit destination ledger=True ranking=False: pins reject entry 8 p:4/2:t2:b:t2:n2/3 | p:4/2:t2:b:t2:n2/4
+omit destination ledger=False ranking=True: pins reject entry 8 p:4/2:t2:b:t2:n2/4 | p:4/2:t2:b:t2:n2/3
+omit destination ledger=True ranking=True: pins reject entry 8 p:4/2:t2:b:t2:n2/3 | p:4/2:t2:b:t2:n2/3
+Two wrong lists agree. Both differ from the hand expectation; entry 10 agrees throughout.

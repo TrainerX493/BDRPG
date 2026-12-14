@@ -1,0 +1,2 @@
+68 distinct paired labels across three archived subsets: {'wall': 4, 'wrong tool': 12, 'erase': 20, 'history': 8, 'still open': 8, 'same count': 2, 'open only on recorded fields': 4}
+1,230 synthetic cases at domain edges on the middle of three maps: {'Refused': 435, 'Changed': 660, 'Same': 135}

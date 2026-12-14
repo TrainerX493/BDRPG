@@ -50,3 +50,15 @@ In the corrected wrong-map variant, both reads and writes in settlement go to sl
 ## Feasibility on one development machine
 
 Finite-state comparison is cheap here, not an estimate of proof cost. Serial Python controls plus campaign took 0.17 s, bad planners 0.05 s. Bounded identity comparisons and their separate five bad definitions took 5.44 s and 1.81 s, with maximum child RSS 152,248 KiB for the latter pair of runs (not the sum across processes). Startup and evaluation included. The journal re-reads prefixes and retains full states for comparison: at least quadratic work for long histories even without large maps. A planner with snapshots is faster on typical inputs; neither Python implementation is a proposed storage system. The [catalogue costs](identity/README.md#boundary-and-cost) separate structural operations from arithmetic and runtime overhead.
+
+## Contract checks
+
+With `kit`, `run` and `BEND_HOME` as above:
+
+```bash
+run python3 -IB "$kit/independent/fields.py" "$kit" | cmp - "$kit/independent/fields.txt"
+run python3 -IB "$kit/identity_checks/integrity.py" "$kit/identity" --pins-only
+run python3 -IB "$kit/identity_checks/integrity.py" "$kit/identity" | cmp - "$kit/identity_checks/integrity.txt"
+```
+
+[Additional independent checks](independent/fields.py) match 68 pairs of archived outcome labels and 1,230 synthetic Floor cases. [Integrity checks](CHECK.md) require the fixed digest and the complete ordered eight-entry list. The command without `--pins-only` also checks altered copies in a temporary directory. Those comparisons never modify the real declaration, installed files or signed sources. A successful run means the designated negative controls were **rejected**, not that a proof passed.
