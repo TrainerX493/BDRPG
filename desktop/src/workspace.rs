@@ -605,7 +605,9 @@ fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) {
 }
 
 fn right_column(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
-    let max = (ui.available_height() - 140.0).max(80.0);
+    // A recording has to fit all four Inspector rows without a manual resize.
+    let reserve = if editor.tour.is_some() { 184.0 } else { 140.0 };
+    let max = (ui.available_height() - reserve).max(80.0);
     let dock = egui::Panel::top("preview").frame(egui::Frame::new());
     // A capture has no resize input. Don't feed the image's rounded height back into the next frame.
     let dock = if editor.tour.is_some() {

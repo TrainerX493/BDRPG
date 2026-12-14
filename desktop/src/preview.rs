@@ -196,18 +196,38 @@ fn the_dock_stays_stable_between_frame_readbacks() {
     s.finish_stroke().unwrap();
     let start = *s.compiled().floors().keys().next().unwrap();
     s.set_start(start).unwrap();
-    for scale in [1., 1.5] {
+    for (size, scale) in [
+        (vec2(1366., 768.), 1.),
+        (vec2(1366., 768.), 1.5),
+        (vec2(1280., 720.), 1.),
+        (vec2(1280., 720.), 1.5),
+    ] {
         let ctx = egui::Context::default();
         editor.tour = Some(Tour::load(&script, &editor.session).unwrap());
         let mut first = None;
         for tick in 1..=36 {
-            let input = egui::RawInput {
-                screen_rect: Some(Rect::from_min_size(pos2(0., 0.), vec2(1366., 768.) / scale)),
+            let mut input = egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(pos2(0., 0.), size / scale)),
                 ..Default::default()
             };
-            ctx.run_ui(input, |ui| crate::workspace::show(ui, &mut editor))
-                .drop_without_applying_deltas();
+            input
+                .viewports
+                .get_mut(&egui::ViewportId::ROOT)
+                .unwrap()
+                .native_pixels_per_point = Some(scale);
+            let output = ctx.run_ui(input, |ui| crate::workspace::show(ui, &mut editor));
+            let inspector_fits = output.shapes.iter().any(|shape| {
+                matches!(&shape.shape, egui::Shape::Text(text)
+                    if text.galley.text() == "Boundaries"
+                        && !text.galley.elided
+                        && shape.clip_rect.contains_rect(text.visual_bounding_rect()))
+            });
+            output.drop_without_applying_deltas();
             if tick % 12 == 0 {
+                assert!(
+                    inspector_fits,
+                    "Inspector clipped at {size:?}, scale {scale}"
+                );
                 let tour = editor.tour.as_mut().unwrap();
                 let rect = tour.drawn.unwrap();
                 assert!(rect.width() > 330.);

@@ -218,6 +218,7 @@ fn save_image(
     });
     meta["png_blake3"] = json!(blake3::hash(&png).to_string());
     if let Some(tour) = &editor.tour {
+        meta["png_crc32"] = json!(crc32fast::hash(&png));
         tour.stamp(&mut meta)?;
     }
     let metadata = serde_json::to_vec_pretty(&meta).map_err(|e| e.to_string())?;

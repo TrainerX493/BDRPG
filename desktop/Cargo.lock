@@ -551,6 +551,7 @@ dependencies = [
  "bevy_brp_extras",
  "bevy_egui",
  "blake3",
+ "crc32fast",
  "editor-model",
  "egui_kittest",
  "image",

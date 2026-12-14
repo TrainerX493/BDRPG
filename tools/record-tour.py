@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import struct
 import sys
+import zlib
 
 
 EDITOR = Path(__file__).resolve().parents[1] / "desktop/target/release/bdrpg-editor"
@@ -25,6 +26,11 @@ def read_take(folder):
         view = meta["preview_3d"]
         with stem.with_suffix(".png").open("rb") as image:
             header = image.read(24)
+            checksum = zlib.crc32(header)
+            for chunk in iter(lambda: image.read(65536), b""):
+                checksum = zlib.crc32(chunk, checksum)
+        if checksum != meta.get("png_crc32"):
+            raise ValueError(f"{folder}: missing or mismatched PNG checksum at frame {i}; record again")
         if (len(header) != 24 or not header.startswith(b"\x89PNG\r\n\x1a\n") or
                 list(struct.unpack(">II", header[16:])) != meta["size"] or
                 pose["frame"] != i or view["sample"] != pose or
@@ -32,7 +38,8 @@ def read_take(folder):
                 view["frames"] != len(poses)):
             raise ValueError(f"{folder}: frame {i} does not match the trace")
         key = (meta["visible_input_blake3"], view["script_blake3"], meta["size"], view["fps"],
-               view["viewport_points"], meta["scale"], meta["theme"], meta["camera"], meta["overlays"])
+               view["viewport_points"], meta["scale"], meta["theme"], meta["camera"], meta["overlays"],
+               meta["elevation"], meta["seed"])
         if i == 0:
             first = key
         elif first != key:
