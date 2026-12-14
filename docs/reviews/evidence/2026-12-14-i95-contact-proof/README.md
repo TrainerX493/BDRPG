@@ -36,3 +36,33 @@ The offline suite checks source bytes, not proofs. The [separate replay manifest
 Run the [bounded model checks and real kernel checks](../2026-12-14-i95-contact/REPLAY.md) from this checkout. Include the extra `independent/adversary.py` comparison, not the historical pre-fix parser experiment. Compare outputs byte for byte. The Bend evaluator agreed with [422 finite answers](../2026-12-14-i95-contact/tests/parity.txt) and [1,233 further queries](../2026-12-14-i95-contact/independent/adversary.txt). [Ten incorrect definitions](../2026-12-14-i95-contact/tests/variants.txt) each produced the expected wrong answer. Those IO runs use the JavaScript evaluator, not the kernel.
 
 `src`, `Cargo.toml` and `Cargo.lock` match `66f379f`. Both Rust examples intentionally exited **3** with their original output. [Observations](../2026-12-14-i95-contact/kernel/observations.txt) still reports two geometry discrepancies in seven targeted custom maps, including the 44/66 case where the forward step succeeds but standing and returning fail. [First](../2026-12-14-i95-contact/kernel/first.txt) found no disagreement in 364 strictly ordered cases, but eight of 56 exact ties reported the slab rather than the earlier wall. The theorem does not repair or explain the Rust results.
+
+## Independent field checks
+
+[The 15 witnesses](witnesses.bend) compare **each** definition with a literal expected answer, separately from the general proof. For example, a height-one body is clear at both integer poses but meets a flat slab between them. With three stationary legs before a rise, the first obstruction is on leg 4. Standing in an obstacle differs from supplying no legs at all.
+
+After the replay above, run the following in Bash. [The field check](fields.py) compares the 59 selected geometry and Base definitions in both translations, then changes one expected field at a time in a temporary translation. [The direct kernel](fields.txt) rejected the wrong leg, distance, rank and tag at `pauses`, `up`, `ascent` and `inward`, respectively. Neither the witnesses nor the controls are inputs to the general proof.
+
+```bash
+set -euo pipefail
+export ELAN_HOME="$HOME/.cache/bdrpg/elan"
+export PATH="$ELAN_HOME/toolchains/leanprover--lean4---v4.34.0/bin:$PATH"
+bend="$HOME/.cache/bdrpg/bend-home"
+d=$(mktemp -d "$HOME/.cache/bdrpg/probe-fields.XXXXXXXX")
+e="$PWD/docs/reviews/evidence/2026-12-14-i95-contact-proof"
+src=docs/reviews/evidence/2026-12-14-i95-contact/unsigned
+mkdir -p "$d/.bend"/{bin,bend2} "$d/witness" "$d/proof"
+cp "$bend/bin/bend" "$d/.bend/bin/"
+cp "$bend/bend2/"{base.bend,bendtt.lean} "$d/.bend/bend2/"
+cp "$src/"{contact,contact_spec}.bend "$e/witnesses.bend" "$d/witness/"
+cp "$src/"contact*.bend verification/first-contact/*.bend "$d/proof/"
+(
+  cd "$d"
+  export HOME="$d" BEND_HOME="$d/.bend" BEND_NO_TELEMETRY=1
+  run() { systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -- "$@"; }
+  run .bend/bin/bend witness/witnesses.bend --verdict | grep -Fx 'ALL PROOFS CHECK'
+  run .bend/bin/bend witness/witnesses.bend -o witnesses.bendtt
+  run .bend/bin/bend proof/proof.bend -o proof.bendtt
+  run python3 -IB "$e/fields.py" .bend/bendtt/*/bendtt witnesses.bendtt proof.bendtt | cmp - "$e/fields.txt"
+)
+```

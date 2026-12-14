@@ -1,0 +1,7 @@
+59 common geometry and Base definitions identical
+Accepted proof.bendtt
+Accepted witnesses.bendtt
+Rejected at pauses
+Rejected at up
+Rejected at ascent
+Rejected at inward
