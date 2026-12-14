@@ -1,0 +1,5 @@
+prefer matching subject over choice: #4 p:1/0:t22:b:t22:n22/21 instead of p:1/0:t22:b:t21:n21/22
+forget inactive tab: #4 p:1/0:t22:b:t22:n22/21 instead of p:1/0:t22:b:t21:n21/22
+forget hidden choice: #4 p:2/0:t11:f:t11:. instead of p:2/0:t11:s:s11:.
+ignore destination: #3 p:1/0:t2:b:t2:n2/3 instead of p:1/0:t2:b:t2:n2/4
+reuse choice on new revision: #3 p:1/1:t2:b:t2:n2/4 instead of p:1/1:t2:b:t2:n2/3

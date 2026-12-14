@@ -1,0 +1,11 @@
+#63 adapter: nonzero exits 8/22 -> 0/22; no inferred edit identity
+#64 span 600: read-only projection failed -> passed
+#64 span 414: read-only projection failed -> passed
+#65 exact cancellation state 3/6; subsequent Undo projection 2/3
+#65 exact cancellation state 6/6; subsequent Undo projection 3/3
+#65 positive: three reported cells; one undo reported, marks not recorded
+#66 retained tile tuples 4/16; same count but different tuples 2; revision changed 12; Redo lost 8; full projection 0/16
+#66 retained tile tuples 16/16; same count but different tuples 0; revision changed 0; Redo lost 0; full projection 16/16
+#66 positive: preview equality and same saved digest at two scales, not authorization
+#82 scale 1: direction failed -> passed; restored visible choice failed -> passed
+#82 scale 1.5: direction failed -> passed; restored visible choice failed -> passed

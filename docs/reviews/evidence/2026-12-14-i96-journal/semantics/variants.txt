@@ -1,0 +1,9 @@
+ignore every fact: #1 missing receipt
+always paint the first map: #3 last command ('Paint', 71, 1, ((2, 2, 0, 0),)) instead of ('Paint', 9, 1, ((5, 2, 0, 0),))
+borrow another proposal owner: #3 outcome ('Changed',) instead of ('Refused', 'Foreign')
+forget the proposal ordinal: #3 outcome ('Changed',) instead of ('Refused', 'Foreign')
+destroy Redo on cancel: #7 lost one Redo
+read-only accepts a stamp: #2 outcome ('Staged',) instead of ('Refused', 'ReadOnly')
+restore the allocation mark on Undo: #4 mark 0 instead of 1
+discard a pending batch at the seam: #3 outcome ('Refused', 'Missing') instead of ('Changed',)
+issue a second command: #3 3 commands instead of 2
