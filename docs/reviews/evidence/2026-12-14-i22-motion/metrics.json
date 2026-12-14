@@ -1,0 +1,13 @@
+{
+  "title": "Scripted camera travel",
+  "metrics": [
+    {
+      "name": "Peak camera travel per frame",
+      "better": "lower",
+      "unit": "m",
+      "before": 0.4732510288065832,
+      "after": 0.4732510288065832,
+      "command": "python3 tools/record-tour.py .evidence/abbey fixtures/abbey-tour.json .evidence/take-b --compare .evidence/take-a"
+    }
+  ]
+}

@@ -22,6 +22,10 @@ The first playable slice has Rust tests for passage joins and forward/backward t
 
 Run legacy brush, auto-step and bend-follow cases against the workshop. For native P1 exercise T2, T5 and T6 on cardinal records. Before P3 movement, test an obstructed upper walkway, a clear bridge, supported and unsupported steps and a geometrically clear but runtime-locked passage. For P4 test exact vector multiples, reflection, reversal, quarter-turns, endpoint snapping and residual loop offsets, including cases requiring multiple alignment pieces. T8–T9 follow applicable UI slices. Record T10 independently as a feasibility outcome.
 
+## Scripted preview evidence · #22
+
+Run the [scripted motion check](agents/z-stack.md#scripted-motion) on an unedited Lantern Abbey fixture. The two runs have identical 82-line traces and a stable dock. Frame 27 shows access denied with the actor still on #242, frame 36 reaches #219 through the door, frame 54 reaches the upper landing #173 by stairs, and frame 81 reports no connection from #127. Inspect the video against the trace. Check a low doorway independently: it reports obstruction before runtime permission. Confirm the project bytes remain unchanged, existing output is refused and ordinary stills look the same without a tour. The capture does not establish interactive input, real-time performance or support for arbitrary geometry.
+
 ## 2026-12-02 session evidence
 
 The workspace provided no usable Git revision. Git 2.56.0 found no repository metadata in the read-only .git directory. The host was Omarchy Linux x86_64. Rust 1.100.1 and Cargo 1.100.1 were installed in a temporary rustup toolchain with native and wasm32-unknown-unknown targets. Node 26.14.0 and Python 3 were available. pkg-config found X11, Wayland client, Vulkan, ALSA, libudev and XCB render/shape/xfixes. These package checks do not establish renderer operation.

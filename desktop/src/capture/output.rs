@@ -46,6 +46,15 @@ impl Output {
     }
 }
 
+/// A complete trace is the last file published, never a promise about unsaved frames.
+pub(super) fn complete_trace(dir: &Path, data: &[u8]) -> Result<(), String> {
+    let path = dir.join("trace.jsonl");
+    stage(&path, data)?
+        .persist_noclobber(path)
+        .map_err(|e| format!("Could not save the tour trace: {e}"))?;
+    Ok(())
+}
+
 fn check_unused(path: &Path) -> Result<(), String> {
     match path.symlink_metadata() {
         Ok(_) => Err(format!("Refusing to overwrite {}", path.display())),
@@ -99,6 +108,14 @@ mod tests {
             std::os::unix::fs::symlink("missing", dir.join("link.json")).unwrap();
             assert!(Output::new(dir.join("link.png")).is_err());
         }
+    }
+
+    #[test]
+    fn completed_trace_is_never_replaced() {
+        let root = tempfile::tempdir().unwrap();
+        complete_trace(root.path(), b"first").unwrap();
+        assert!(complete_trace(root.path(), b"second").is_err());
+        assert_eq!(fs::read(root.path().join("trace.jsonl")).unwrap(), b"first");
     }
 
     #[test]

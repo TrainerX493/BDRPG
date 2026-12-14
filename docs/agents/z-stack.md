@@ -60,14 +60,30 @@ Record for every capture: the before and after commit SHAs and whether the tree 
   cmp a.png b.png && cmp a.json b.json
   ```
 
-  Omit `--view` for the opening camera. Defaults: 1280×720 physical pixels, scale 1, dark theme, grid and generated walls on, elevation colors off. Floors one elevation above and below appear faintly. Use `--color-elevations on` to show all heights. The sidecar records the switch under `overlays.color_elevations`. Also check scale 1.5 and `--theme light`. Capture needs a real window on a working display (including headless Sway), but no compositor-specific screenshot tool. Allow at least 800×450 logical points (physical pixels divided by scale), at most 8192 pixels per side and 16,777,216 pixels total. A forced resize is an error. The static workspace uses embedded fonts, default shortcuts, no user input and synchronous pipelines. After 12 frames Bevy captures the window and the app exits. The sidecar records Links under `overlays.navigation` (off at startup) and diagnostic markers under `overlays.diagnostic_markers` (on). No 3D view, simulation, seed, clearance or collision overlay yet. Null values mean unavailable, not a simulated result.
+  Omit `--view` for the opening camera. Defaults: 1280×720 physical pixels, scale 1, dark theme, grid and generated walls on, elevation colors off. Floors one elevation above and below appear faintly. Use `--color-elevations on` to show all heights. The sidecar records the switch under `overlays.color_elevations`. Also check scale 1.5 and `--theme light`. Capture needs a real window on a working display (including headless Sway), but no compositor-specific screenshot tool. Allow at least 800×450 logical points (physical pixels divided by scale), at most 8192 pixels per side and 16,777,216 pixels total. A forced resize is an error. The static workspace uses embedded fonts, default shortcuts, no user input and synchronous pipelines. After 12 frames Bevy captures the window and the app exits. The sidecar records Links under `overlays.navigation` (off at startup) and diagnostic markers under `overlays.diagnostic_markers` (on). A still has no 3D view, simulation, seed, clearance or collision overlay. Null values mean unavailable, not a simulated result.
 
   Use new names in a stable, existing directory. Neither file is overwritten. A failure publishing the second file can leave a PNG: discard the incomplete pair. The JSON records the build commit and dirty state (unknown without Git), project argument, displayed folder and map labels, a fingerprint of the loaded visible data, resolved camera, display settings, GPU, driver and PNG hash. Record the working directory, fixture provenance and executable hash separately. Compare exact bytes on the same host, not across drivers. Build the before side in a detached worktree. For builds without `--capture`, document the capture method and record these settings separately.
 - **Browser Workshop:** build `target/Passage Workshop.html` on each side and capture it with headless Chromium at a fixed window size.
-- **Motion:** `gpu-screen-recorder` for the window, and `ffmpeg` to extract frames. Keep the input trace beside it.
+- **Motion:** use the [scripted run](#scripted-motion) for repeatable camera and traversal evidence. For other window interactions, use `gpu-screen-recorder` and extract frames with `ffmpeg`. Keep the input trace beside the recording.
 - A headless or offscreen render shows the frame. Pointer handling needs a real window and real input (#4).
 
 Keep bulky captures in `.evidence/` (ignored by git) until reviewed. Durable evidence that a review or claim relies on goes in `docs/reviews/evidence/<date>-<topic>/`. Use synthetic fixtures only.
+
+## Scripted motion
+
+[Create the sample and first take](../../README.md#record-a-first-person-walk). Use the same folder name for both sides: the folder label is visible in the workspace. To check repeatability, run again with a new output path:
+
+```sh
+python3 tools/record-tour.py .evidence/abbey fixtures/abbey-tour.json .evidence/take-b --compare .evidence/take-a
+cmp .evidence/take-a/trace.jsonl .evidence/take-b/trace.jsonl
+```
+
+The helper launches `desktop/target/release/bdrpg-editor PROJECT --size 1366x768 --scale 1 --color-elevations on --tour SCRIPT NEW_DIR`. The editor renders the actual dock and Map View with inputs frozen. It writes numbered PNG/JSON pairs, then publishes `trace.jsonl` only if every pair succeeded. The helper adds `command.txt` and encodes the PNGs as `tour.mp4` at 12 fps. Don't reuse a partial take. Inspect paths and fixture details before sharing anything.
+
+- **Input.** A regular JSON file of at most 4096 bytes. Use an unsigned integer `seed` and 1–32 `steps`. The seed labels the deterministic scenario. Nothing samples randomness. A number requests that destination Tile Space ID. `{"deny":219}` rejects one otherwise legal traversal. `"right"` and `"left"` turn the camera 90° without moving the actor. Use a cardinal map with a clear start and no custom surfaces.
+- **Trace.** Frame 0 is the start, facing north. Each command produces nine more frames. Each JSON line records the input, step and sample, chosen edge or null, physical verdict, obstruction, runtime permission and outcome. The logical actor is at the committed endpoint; the eye eases along the route. Positions use metres, yaw uses radians. A portal cuts to the destination. A missing or ambiguous link is not a collision. The same sample, script fingerprint and viewport appear in the frame's sidecar. The capture uses compiled geometry, shows door frames even when access is denied and fades into the background at 24 cells.
+- **Frame checks.** The helper checks each PNG against `png_crc32` in its own sidecar, including takes recorded directly with `--tour`. This catches accidental swaps and damage, not deliberate tampering. Re-record older takes without checksums.
+- **Comparison.** With `--compare FIRST_DIR`, match the fixture, script, seed and capture settings, including the active elevation. Pixels may differ between builds. The output includes `metrics.json`. Run `python3 PATH_TO_PR_EVIDENCE/scripts/chart.py .evidence/take-b/metrics.json --out .evidence/motion-chart` using the installed Z-Stack skill. The peak distance between consecutive eye samples measures the largest visual step, not render speed. Comparing two runs of one build checks repeatability, not improvement over an older build. To compare revisions, record one take per build and retain both traces.
 
 ## Publishing PR evidence
 

@@ -1,0 +1,6 @@
+Before (570e3c3): Accepted: ['comparison across elevations', 'swapped frames', 'changed payload beyond first 64 KiB', 'missing checksum', 'elevation changes within take']
+After (4e6a5d1): Rejected swaps, damage, missing checksums and both elevation mismatches.
+Matched capture settings permit a changed image with its own checksums.
+Two actual elevation settings: different Map View, equal trace. --compare exited 1 and wrote no metrics.
+The Abbey route, low-door control, four dock sizes, active elevations 0 and 4 and the mixed route matched their frame checksums and trace samples.
+Against 5afadab, all 82 Abbey PNGs, the trace and MP4 remained byte-identical. Sidecars add png_crc32 and report the corrected build ID.

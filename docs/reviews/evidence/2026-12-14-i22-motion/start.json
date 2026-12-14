@@ -1,0 +1,91 @@
+{
+  "camera": {
+    "center": [
+      11.5,
+      6.5
+    ],
+    "viewport_points": [
+      210.0,
+      46.0,
+      746.0,
+      699.0
+    ],
+    "zoom": 23.3125
+  },
+  "commit": "4e6a5d105f97c89209c2528822ce11503fcb352b",
+  "dirty": false,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+    "clearance": null,
+    "collision": null,
+    "color_elevations": true,
+    "diagnostic_markers": true,
+    "generated_walls": true,
+    "grid": true,
+    "grid_visible": true,
+    "navigation": false
+  },
+  "png_blake3": "1326f2b2f550db73b5db37773b15533b2f423705bdc66c2b80a4aa5121d5a7f7",
+  "png_crc32": 404564863,
+  "preset": "opening",
+  "preview_3d": {
+    "fps": 12,
+    "frames": 82,
+    "sample": {
+      "actor": {
+        "center_m": [
+          23.0,
+          0.0,
+          25.0
+        ],
+        "node": 288
+      },
+      "camera": {
+        "eye_m": [
+          23.0,
+          1.65,
+          25.0
+        ],
+        "yaw_rad": 0.0
+      },
+      "cause": null,
+      "collision": null,
+      "edge": null,
+      "frame": 0,
+      "input": null,
+      "permission": null,
+      "sample": 0,
+      "seed": 493,
+      "step": 0,
+      "verdict": "start"
+    },
+    "script_blake3": "1cc4effefd529bdc511842f11f4a2d07943cac7dce1626287e2a9a81e09cadfe",
+    "viewport_points": [
+      965.0,
+      52.0,
+      393.0,
+      221.0625
+    ]
+  },
+  "project": ".evidence/abbey",
+  "project_label": "abbey",
+  "renderer": {
+    "backend": "Vulkan",
+    "driver": "Intel open-source Mesa driver",
+    "driver_info": "Mesa 26.3.1-arch1.3",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+  },
+  "scale": 1.0,
+  "seed": 493,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": 0,
+  "size": [
+    1366,
+    768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "268314cf9dd3b186c2f81eeef8d00948d4622ae53e7db916678aadc7acc1fe4a"
+}

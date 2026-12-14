@@ -31,7 +31,7 @@ Floors one elevation above appear faint blue and those one below appear faint re
 
 In **View**, turn **Grid** or **Generated walls** off to see the layout without those lines. Neither option edits the map. The grid also hides when you zoom far out. Hiding generated walls leaves painted walls, doors and openings visible. **Exterior walls** above the Map View changes the map itself.
 
-The workspace has the columns described under [Layout](#layout). The Inspector shows the map you highlight in Map List or the object you select in the Outliner. Preview is reserved for a later build. Drag a column's edge to resize it, and drag the line between two panels to share the height. The arrow in a panel's title, a double-click on a column's edge or the View menu hides a column, and the arrow on its thin strip brings it back.
+The workspace has the columns described under [Layout](#layout). The Inspector shows the map you highlight in Map List or the object you select in the Outliner. Preview shows a first-person view during a [scripted recording](agents/z-stack.md#scripted-motion). Interactive Play is not available yet. Drag a column's edge to resize it, and drag the line between two panels to share the height. The arrow in a panel's title, a double-click on a column's edge or the View menu hides a column, and the arrow on its thin strip brings it back.
 
 Choose a tool in Brushes and edit at the active elevation. You can edit elevations −12 to 12. The status bar marks other elevations as read-only. Pick Freehand, Line or Rectangle above the Map View. Freehand and Line use a square brush one, two or three cells wide. A two-cell brush extends east and south from the cursor. Hold Ctrl when you start dragging to lock the stroke to the first axis you move along.
 

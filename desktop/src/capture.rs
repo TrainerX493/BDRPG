@@ -1,4 +1,4 @@
-//! A read-only, reproducible first frame of the real editor, not a second renderer.
+//! Read-only stills and scripted tours of the real editor.
 mod output;
 
 use super::{Args, Editor};
@@ -7,7 +7,6 @@ use bevy::render::renderer::RenderAdapterInfo;
 use bevy::render::view::screenshot::{Screenshot, ScreenshotCaptured};
 use bevy::window::{PrimaryWindow, WindowCloseRequested};
 use bevy_egui::{egui, EguiContext, EguiInput, EguiPreUpdateSet, PrimaryEguiContext};
-use editor_model::Session;
 use output::Output;
 use serde_json::{json, Value};
 use std::io::Cursor;
@@ -16,10 +15,16 @@ const SETTLE: usize = 12;
 
 #[derive(Resource)]
 pub(super) struct Job {
-    output: Output,
+    output: Destination,
+    frames: usize,
     size: (u32, u32),
     theme: egui::Theme,
     metadata: Value,
+}
+
+enum Destination {
+    Still(Output),
+    Frames(std::path::PathBuf),
 }
 
 pub(super) fn check_size((width, height): (u32, u32), scale: f32) -> Result<(), String> {
@@ -37,11 +42,18 @@ pub(super) fn check_size((width, height): (u32, u32), scale: f32) -> Result<(), 
     Ok(())
 }
 
-pub(super) fn prepare(args: &Args, session: &Session) -> Result<Option<Job>, String> {
-    let Some(path) = &args.capture else {
+pub(super) fn prepare(args: &Args, editor: &mut Editor) -> Result<Option<Job>, String> {
+    let session = &editor.session;
+    let output = if let Some((script, dir)) = &args.tour {
+        let tour = super::preview::Tour::load(script, session)?;
+        std::fs::create_dir(dir).map_err(|e| format!("need a new tour directory: {e}"))?;
+        editor.tour = Some(tour);
+        Destination::Frames(dir.clone())
+    } else if let Some(path) = &args.capture {
+        Destination::Still(Output::new(path.clone())?)
+    } else {
         return Ok(None);
     };
-    let output = Output::new(path.clone())?;
     let theme = args.theme.unwrap_or(egui::Theme::Dark);
     // Fingerprint what was loaded, never a second read of a possibly replaced manifest.
     let names: Vec<_> = session
@@ -80,6 +92,7 @@ pub(super) fn prepare(args: &Args, session: &Session) -> Result<Option<Job>, Str
     });
     Ok(Some(Job {
         output,
+        frames: 0,
         size: args.size,
         theme,
         metadata,
@@ -112,37 +125,47 @@ fn freeze_input(
 
 fn settle(
     mut commands: Commands,
-    mut frames: Local<usize>,
+    mut job: ResMut<Job>,
     mut close: MessageReader<WindowCloseRequested>,
     mut exit: MessageWriter<AppExit>,
 ) {
     // The P2 workspace uses embedded fonts and no external assets. Pipeline compilation
     // is synchronous for capture; let egui finish sizing the window and its panels.
-    *frames += 1;
-    if close.read().next().is_some() || *frames > 240 {
+    job.frames += 1;
+    if close.read().next().is_some() || job.frames > 240 {
         eprintln!("Capture interrupted or timed out before readback");
         exit.write(AppExit::error());
-    } else if *frames == SETTLE {
+    } else if job.frames == SETTLE {
         commands.spawn(Screenshot::primary_window()).observe(save);
     }
 }
 
 fn save(
     event: On<ScreenshotCaptured>,
-    job: Res<Job>,
-    editor: Res<Editor>,
+    mut job: ResMut<Job>,
+    mut editor: ResMut<Editor>,
     gpu: Res<RenderAdapterInfo>,
     window: Single<&Window, With<PrimaryWindow>>,
     mut exit: MessageWriter<AppExit>,
 ) {
     let result = save_image(&event.image, &job, &editor, &gpu, window.scale_factor());
-    exit.write(match result {
-        Ok(()) => AppExit::Success,
+    match result {
+        Ok(())
+            if editor
+                .tour
+                .as_mut()
+                .is_some_and(super::preview::Tour::advance) =>
+        {
+            job.frames = 0;
+        }
+        Ok(()) => {
+            exit.write(AppExit::Success);
+        }
         Err(error) => {
             eprintln!("Capture: {error}");
-            AppExit::error()
+            exit.write(AppExit::error());
         }
-    });
+    }
 }
 
 fn save_image(
@@ -194,8 +217,25 @@ fn save_image(
         "gpu": gpu.name, "driver": gpu.driver, "driver_info": gpu.driver_info,
     });
     meta["png_blake3"] = json!(blake3::hash(&png).to_string());
+    if let Some(tour) = &editor.tour {
+        meta["png_crc32"] = json!(crc32fast::hash(&png));
+        tour.stamp(&mut meta)?;
+    }
     let metadata = serde_json::to_vec_pretty(&meta).map_err(|e| e.to_string())?;
-    job.output.save(&png, &metadata)
+    match (&job.output, &editor.tour) {
+        (Destination::Still(output), None) => output.save(&png, &metadata),
+        (Destination::Frames(dir), Some(tour)) => {
+            let path = dir.join(format!("{:04}.png", tour.index()));
+            Output::new(path)?.save(&png, &metadata)?;
+            if tour.is_last() {
+                let mut data = Vec::new();
+                tour.write_trace(&mut data).map_err(|e| e.to_string())?;
+                output::complete_trace(dir, &data)?;
+            }
+            Ok(())
+        }
+        _ => Err("capture mode changed during readback".into()),
+    }
 }
 
 #[test]
@@ -214,6 +254,16 @@ fn capture_has_explicit_defaults_and_never_runs_the_benchmark() {
     assert!(parse("fixture --color-elevations").is_err());
     assert!(parse("fixture").unwrap().scale.is_none());
     assert!(parse("fixture --bench pan --capture out.png").is_err());
+    assert!(parse("fixture --tour route.json").is_err());
+    assert!(parse("fixture --tour route.json output --capture out.png").is_err());
+    assert!(parse("fixture --tour route.json output --bench pan").is_err());
+    assert!(parse("fixture --tour route.json output --size 2560x1440").is_err());
+    assert_eq!(
+        parse("fixture --tour route.json output --theme light")
+            .unwrap()
+            .scale,
+        Some(1.)
+    );
     assert!(parse("fixture --capture out.png --size 0x768").is_err());
     assert!(parse("fixture --capture out.png --size 1x1").is_err());
     assert!(parse("fixture --capture out.png --scale 4").is_err());
