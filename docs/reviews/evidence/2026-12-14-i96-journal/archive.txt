@@ -1,0 +1,25 @@
+#63 adapter: nonzero exits 8/22 -> 0/22; no inferred edit identity
+#64 span 600: read-only projection failed -> passed
+#64 span 414: read-only projection failed -> passed
+#65 exact cancellation state 3/6; subsequent Undo projection 2/3
+#65 exact cancellation state 6/6; subsequent Undo projection 3/3
+#65 changed-key outcome matches grouped control 0/2
+#65 changed-key outcome matches grouped control 2/2
+#65 stale-brush projection mismatches 2/6; 12 controls match
+#65 stale-brush projection mismatches 0/6; 12 controls match
+#65 stale-brush projection mismatches 6/6; 12 controls match
+#65 stale-brush projection mismatches 0/6; 12 controls match
+#65 positive: three reported cells; one undo reported, marks not recorded
+#66 dismissals: tool changed 12; walls changed and Redo lost 4; preserved 0/16
+#66 dismissals: tool changed 0; walls changed and Redo lost 0; preserved 16/16
+#66 second subset: Erase 20; revision/Redo drift 8; open 8; valid projection 0/36
+#66 second subset: Erase 0; revision/Redo drift 0; open 0; valid projection 36/36
+#66 retained tile tuples 4/16; same count but different tuples 2; revision changed 12; Redo lost 8; full projection 0/16
+#66 retained tile tuples 16/16; same count but different tuples 0; revision changed 0; Redo lost 0; full projection 16/16
+#66 positive: preview equality and same saved digest at two scales, not authorization
+#82 combined map/inspection differences 2/4; split controls match
+#82 combined map/inspection differences 0/4; split controls match
+#82 active map and next edit: 2/12 mismatches
+#82 active map and next edit: 0/12 mismatches
+#82 scale 1: direction failed -> passed; restored visible choice failed -> passed
+#82 scale 1.5: direction failed -> passed; restored visible choice failed -> passed

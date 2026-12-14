@@ -1,0 +1,3 @@
+22 labels paired; 8 -> 0 nonzero. Reject all 88 duplicates; unaffected peer, reversed order and prefix labels OK.
+No archive argument, original defect restored: 1 AssertionError: duplicate outcome accepted
+p:3/7:t2:b:t1:n1/2;a:3/7:s2:b:t1:n1/2;p:3/7:s2:b:t1:n1/2;z:3/7:s2:b:t1:n1/2;p:8/7:s2:s:s2:.;p:3/7:s2:s:s2:.;p:3/7:s2:b:t1:n1/2;p:3/7:t2:f:t2:.;p:3/7:s2:s:s2:.; | p:3/7:t2:b:t1:n1/2;a:3/7:s2:b:t1:n1/2;p:3/7:s2:b:t1:n1/2;z:3/7:s2:b:t1:n1/2;p:8/7:s2:s:s2:.;p:3/7:s2:s:s2:.;p:3/7:s2:b:t1:n1/2;p:3/7:t2:f:t2:.;p:3/7:s2:s:s2:.;

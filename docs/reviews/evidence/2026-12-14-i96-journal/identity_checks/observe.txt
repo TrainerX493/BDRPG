@@ -1,0 +1,4 @@
+seed 96, SHA-256 208e2611a2839dd8ac0aaaa420741480426c49279046733a5c0647b6405cd318
+projection 1: p:1/0:.:-;a:1/0:t22:b:t21:n21/22;p:2/0:.:-;p:1/0:t22:b:t21:n21/22;
+projection 2: p:2/0:.:-;a:2/0:t11:s:s11:.;p:2/0:t11:f:t11:.;p:2/0:t11:s:s11:.;p:1/0:.:-;p:2/0:t11:s:s11:.;
+All 159 sequences agreed. Status counts: {'a': 142, 'p': 544, 'x': 2, 'y': 191, 'z': 42}
