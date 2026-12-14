@@ -1,6 +1,7 @@
 //! The Grimrock 2-style workspace: Project and Brushes on the left, the Map View in the centre,
 //! and Preview, Inspector and Diagnostics on the right.
 mod inventory;
+mod tabs;
 
 use crate::dialogs::Dialog;
 use crate::shortcuts::Action;
@@ -13,6 +14,7 @@ use bevy_egui::egui::{
 };
 use editor_model::{BrushShape, BrushSize, FillMode, Session, Tool, EDITABLE_ELEVATIONS};
 pub(super) use inventory::Inventory;
+pub(super) use tabs::MapTabs;
 
 const HEADER: Color32 = Color32::from_rgb(36, 39, 46);
 /// 5.2:1 on the selection colour.
@@ -55,6 +57,7 @@ pub const BRUSHES: [(Tool, Key, &str, &str); 7] = [
 ];
 
 pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
+    editor.sync_tabs();
     // A foreground menu would receive the palette's outside click before the canvas.
     if editor.canvas.palette_open() {
         egui::Popup::close_all(root.ctx());
@@ -108,7 +111,10 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     editor.right_open = open != toggle;
 
     egui::CentralPanel::no_frame().show(root, |ui| {
-        egui::Panel::top("tool_options").show(ui, |ui| tool_options(ui, editor));
+        egui::Panel::top("tool_options").show(ui, |ui| {
+            tabs::show(ui, editor);
+            tool_options(ui, editor);
+        });
         egui::CentralPanel::no_frame().show(ui, |ui| {
             editor.canvas.show(
                 ui,
@@ -288,8 +294,7 @@ pub(super) fn project_caption(directory: &std::path::Path) -> (String, String) {
 fn add_map(editor: &mut Editor) {
     match editor.session.add_map("New map") {
         Ok(id) => {
-            editor.session.open_map(id);
-            editor.selected = id;
+            editor.open_from_list(id);
             editor.renaming = Some(Rename {
                 id,
                 text: "New map".into(),
@@ -301,6 +306,11 @@ fn add_map(editor: &mut Editor) {
 }
 
 fn map_list(ui: &mut egui::Ui, editor: &mut Editor) {
+    let before_click = if ui.input(|i| i.pointer.any_click()) {
+        editor.tabs.inspected_before_click.take()
+    } else {
+        None
+    };
     let maps: Vec<(MapId, String)> = editor
         .session
         .project()
@@ -335,17 +345,28 @@ fn map_list(ui: &mut egui::Ui, editor: &mut Editor) {
             } else {
                 "Double-click or press Enter to open"
             });
-        if row.clicked() {
-            editor.selected = id;
-        }
-        if row.double_clicked() || (row.has_focus() && ui.input(|i| i.key_pressed(Key::Enter))) {
-            editor.selected = id;
-            editor.session.open_map(id);
+        if inventory::clicked(&row) && inventory::allowed(ui.ctx(), editor) {
+            let prior = before_click.filter(|&(clicked, _)| clicked == id);
+            // egui can count the end of two quick double-clicks on different rows as a triple.
+            let double = row.double_clicked() || (row.triple_clicked() && prior.is_some());
+            if double || (row.has_focus() && ui.input(|i| i.key_pressed(Key::Enter))) {
+                // A single click inspects immediately; an opening pair must not change the old tab.
+                if let Some((_, inspected)) = prior.filter(|_| double) {
+                    editor.selected = inspected;
+                }
+                editor.open_from_list(id);
+            } else {
+                if row.clicked_by(egui::PointerButton::Primary) {
+                    editor.tabs.inspected_before_click = Some((id, editor.selected));
+                }
+                editor.selected = id;
+            }
         }
         row.context_menu(|ui| {
-            if ui.add_enabled(!open, Button::new("Open")).clicked() {
-                editor.selected = id;
-                editor.session.open_map(id);
+            if inventory::clicked(&ui.add_enabled(!open, Button::new("Open")))
+                && inventory::allowed(ui.ctx(), editor)
+            {
+                editor.open_from_list(id);
             }
             if ui.button("Rename").clicked() {
                 editor.renaming = Some(Rename {
@@ -604,7 +625,7 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
         let width = ui.available_width();
         let revision = label(format!("Revision {}", session.revision()), width);
         let state = if session.unsaved() {
-            "\u{25cf} Unsaved"
+            "\u{2022} Unsaved"
         } else {
             "Saved"
         };
@@ -813,6 +834,197 @@ mod tests {
         assert_eq!(editor.session.project().maps()[&added].name, "Cellars");
     }
 
+    #[test]
+    fn map_tabs_restore_the_view_elevation_and_inspected_row_without_editing() {
+        use crate::canvas::View;
+
+        let root = tempfile::tempdir().unwrap();
+        let mut harness = harness(root.path());
+        let editor = harness.state_mut();
+        let first = editor.session.map_id();
+        let quay = editor.session.add_map("Quay").unwrap();
+        let keep = editor.session.add_map("Keep").unwrap();
+        editor.session.begin_stroke((0.5, 0.5));
+        assert!(editor.session.finish_stroke().unwrap());
+        editor.session.save().unwrap();
+        let view = View::new(vec2(5.0, 6.0), 24.);
+        editor.canvas.set_view(view);
+        editor.session.elevation = Elevation(3);
+        harness.run();
+        let single = harness.state().canvas.drawn.unwrap().0;
+
+        harness
+            .get_by_role_and_label(Role::Button, "2  Quay")
+            .focus();
+        harness.run();
+        harness.key_press(Key::Enter);
+        harness.run();
+        let editor = harness.state_mut();
+        assert_eq!(editor.session.map_id(), quay);
+        assert_eq!(editor.session.elevation, Elevation(0));
+        assert!(!editor.session.can_undo());
+        assert!(editor.session.compiled().floors().is_empty());
+        let other = View::new(vec2(-10., 30.), 55.);
+        editor.canvas.set_view(other);
+        editor.session.elevation = Elevation(-4);
+        harness
+            .get_by_role_and_label(Role::Button, "3  Keep")
+            .click();
+        harness.run();
+        assert_eq!(harness.state().selected, keep);
+        assert_eq!(harness.state().session.map_id(), quay);
+
+        harness.state_mut().session.begin_stroke((1.5, 1.5));
+        harness
+            .get_by_role_and_label(Role::Button, "1 · Map 1")
+            .click();
+        harness.run();
+        let editor = harness.state();
+        assert_eq!((editor.session.map_id(), editor.selected), (first, first));
+        assert_eq!(editor.session.elevation, Elevation(3));
+        let (rect, restored) = editor.canvas.drawn.unwrap();
+        assert!(rect.top() > single.top());
+        assert_eq!((restored.center, restored.zoom), (view.center, view.zoom));
+        assert!(editor.session.stroke().is_none());
+        assert!(editor.session.can_undo());
+        assert_eq!(editor.session.revision(), 1);
+        assert_eq!(editor.session.compiled().floors().len(), 1);
+
+        harness
+            .get_by_role_and_label(Role::Button, "2 · Quay")
+            .click();
+        harness.run();
+        let editor = harness.state();
+        assert_eq!((editor.session.map_id(), editor.selected), (quay, keep));
+        assert_eq!(editor.session.elevation, Elevation(-4));
+        let (_, restored) = editor.canvas.drawn.unwrap();
+        assert_eq!((restored.center, restored.zoom), (other.center, other.zoom));
+        harness.get_by_role_and_label(Role::Button, "×").click();
+        harness.run();
+        let editor = harness.state();
+        assert_eq!(editor.canvas.drawn.unwrap().0, single);
+        assert_eq!((editor.session.map_id(), editor.selected), (quay, keep));
+        assert_eq!(editor.session.project().maps().len(), 3);
+        assert!(!editor.session.unsaved());
+    }
+
+    #[test]
+    fn map_tabs_double_click_keeps_the_outgoing_inspection() {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = crate::shortcuts::tests::editor(root.path());
+        for name in ["Court", "Walk", "Pier"] {
+            editor.session.add_map(name).unwrap();
+        }
+        let mut harness = Harness::builder()
+            .with_size(vec2(1280., 720.))
+            .with_step_dt(1. / 30.)
+            .with_max_steps(12)
+            .build_ui_state(show, editor);
+        harness.run();
+        let mut check = |label: &str, clicks, active, inspected| {
+            let button = harness.get_by_role_and_label(Role::Button, label);
+            for _ in 0..clicks {
+                button.click();
+            }
+            harness.run_steps(4);
+            assert_eq!(harness.state().session.map_id(), MapId(active), "{label}");
+            assert_eq!(harness.state().selected, MapId(inspected), "{label}");
+        };
+        check("2  Court", 2, 2, 2);
+        check("3  Walk", 2, 3, 3);
+        check("2 · Court", 1, 2, 2);
+        check("1 · Map 1", 1, 1, 1);
+        check("4  Pier", 1, 1, 4);
+        check("3  Walk", 2, 3, 3);
+        check("1 · Map 1", 1, 1, 4);
+    }
+
+    #[test]
+    fn map_tabs_reveal_the_active_map_and_reset_with_the_project() {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = crate::shortcuts::tests::editor(root.path());
+        for _ in 2..=8 {
+            editor.session.add_map("Hall").unwrap();
+        }
+        let mut harness = Harness::builder()
+            .with_size(vec2(1366., 768.) / 1.5)
+            .with_pixels_per_point(1.5)
+            .with_step_dt(1. / 30.)
+            .with_max_steps(32)
+            .build_ui_state(show, editor);
+        harness.run();
+        let single = harness.state().canvas.drawn.unwrap().0;
+        let row = harness.get_by_role_and_label(Role::Button, "2  Hall");
+        row.click();
+        row.click();
+        harness.run();
+        assert_eq!(harness.state().session.map_id(), MapId(2));
+        for id in 3..=8 {
+            let row = format!("{id}  Hall");
+            harness.get_by_role_and_label(Role::Button, &row).focus();
+            harness.run();
+            harness.key_press(Key::Enter);
+            harness.run();
+        }
+        let canvas = harness.state().canvas.drawn.unwrap().0;
+        let active = "8 · Hall";
+        harness.get_by_role_and_label(Role::Button, active).hover();
+        harness.event(egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Point,
+            delta: vec2(0., 500.),
+            phase: egui::TouchPhase::Move,
+            modifiers: egui::Modifiers::NONE,
+        });
+        harness.run();
+        assert!(harness
+            .query_by_role_and_label(Role::Button, active)
+            .is_none_or(|tab| tab.rect().left() >= canvas.right()));
+        harness
+            .get_by_role_and_label(Role::Button, "8  Hall")
+            .focus();
+        harness.run();
+        harness.key_press(Key::Enter);
+        harness.run();
+        let revealed = harness.get_by_role_and_label(Role::Button, active).rect();
+        assert!(canvas.left() <= revealed.left() && revealed.right() <= canvas.right());
+
+        let name = "Lantern hall ".repeat(12);
+        assert!(harness.state_mut().session.rename_map(MapId(8), &name));
+        harness.run();
+        let title = format!("8 · {}", name.trim());
+        let tab = harness.get_by_role_and_label(Role::Button, &title);
+        assert_eq!(tab.accesskit_node().toggled(), Some(Toggled::True));
+        let canvas = harness.state().canvas.drawn.unwrap().0;
+        assert!(canvas.left() <= tab.rect().left() && tab.rect().right() <= canvas.right());
+        assert!(tab.rect().bottom() <= harness.get_by_label("Map View").rect().top());
+        assert!(canvas.height() >= crate::palette::SIZE.y);
+        let printed = harness
+            .output()
+            .shapes
+            .iter()
+            .find_map(|shape| match &shape.shape {
+                egui::Shape::Text(t) if t.galley.text() == title => {
+                    assert!(shape.clip_rect.contains_rect(t.visual_bounding_rect()));
+                    Some(t.galley.rows[0].text())
+                }
+                _ => None,
+            })
+            .expect("active tab label");
+        assert!(
+            printed.starts_with("8 · Lantern") && printed.ends_with('…'),
+            "{printed}"
+        );
+
+        let fresh = Session::create(&root.path().join("fresh")).unwrap();
+        harness.state_mut().replace_session(fresh);
+        harness.run();
+        assert!(harness
+            .query_by_role_and_label(Role::Button, &title)
+            .is_none());
+        assert_eq!(harness.state().canvas.drawn.unwrap().0, single);
+        assert_eq!(harness.state().selected, MapId(1));
+    }
+
     /// Opens the context menu of the map row whose label starts with the map's id.
     fn open_row_menu(harness: &mut Harness<'static, Editor>, id: u64) {
         let row = format!("{id}  ");
@@ -920,12 +1132,18 @@ mod tests {
                     };
                     if text.galley.text() == label {
                         assert!(shape.clip_rect.contains_rect(rect), "{label}: {rect:?}");
-                        return text.galley.rows[0].text();
+                        let row = text.galley.rows[0].text();
+                        let font = &text.galley.job.sections[0].format.font_id;
+                        assert!(
+                            h.ctx.fonts_mut(|fonts| fonts.has_glyphs(font, &row)),
+                            "Missing glyph in {row:?} for {font:?}"
+                        );
+                        return row;
                     }
                 }
                 panic!("Status label not painted: {label}");
             };
-            assert_eq!(visible(&h, "● Unsaved"), "● Unsaved");
+            assert_eq!(visible(&h, "• Unsaved"), "• Unsaved");
             assert_eq!(visible(&h, warning), warning);
             assert!(visible(&h, &message).starts_with("Could not save"));
             assert!(visible(&h, &format!("Map {}: {name}", id.0)).starts_with("Map 1: Gal"));
