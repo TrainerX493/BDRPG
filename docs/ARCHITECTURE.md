@@ -45,4 +45,6 @@ Stairs are abstract (`AbstractStair`) until `SetStairRun` enables a derived stra
 
 `Preview::try_follow` checks, in order: link existence, origin, physical traversal, then a caller-supplied runtime permission closure. A rejection leaves the player in place. Runtime permission (locks, flags) therefore never substitutes for, or is masked by, the physical check.
 
+The live dock keeps a map ID, revision, node and cardinal facing outside the document. `CompiledMap::try_preview_at` checks the requested standing volume without changing Start. The player considers directed neighbors and straight stair flights, rejects ambiguity before testing a route and delegates one step to `Preview::try_follow`. The live sandbox grants runtime permission after physical checks. The scripted tour can also deny it. Both paths interpolate only the camera and marker. A new project, map or revision discards the live player.
+
 Legacy passage files also admit exact endpoint joins at sharp turns. The painted workshop has its own shallow-bend and deliberate-turn rules. The movement fixtures include a 90° corner and a 135° near-reversing join so a future importer can diagnose conflicting geometry.

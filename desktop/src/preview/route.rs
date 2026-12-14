@@ -1,16 +1,15 @@
 //! One logical attempt per input. Only the camera interpolates between commits.
+use super::Pose;
 use bdrpg::dungeon::NodeId;
 use bdrpg::navigation::{
     CompiledMap, FollowError, LinkId, Obstruction, Preview, Travel, Traversal,
 };
 use serde_json::{json, Value};
-use std::f64::consts::FRAC_PI_2;
 
 const SAMPLES: usize = 9;
 
 pub(super) struct Step {
-    pub(super) eye: [f64; 3],
-    pub(super) yaw: f64,
+    pub(super) pose: Pose,
     pub(super) data: Value,
 }
 
@@ -116,29 +115,6 @@ fn obstruction(cause: Obstruction) -> Value {
     }
 }
 
-// The compiled flight includes its vertical segments. Cutting across their corners
-// could put the camera inside a tread or on the wrong side of a low ceiling.
-fn along(route: &[[f64; 3]], fraction: f64) -> [f64; 3] {
-    let length = |pair: &[[f64; 3]]| {
-        (0..3)
-            .map(|axis| (pair[1][axis] - pair[0][axis]).abs())
-            .sum::<f64>()
-    };
-    let mut left = route.windows(2).map(length).sum::<f64>() * fraction;
-    for pair in route.windows(2) {
-        let distance = length(pair);
-        if left < distance {
-            return std::array::from_fn(|i| {
-                pair[0][i] + (pair[1][i] - pair[0][i]) * (left / distance)
-            });
-        }
-        left -= distance;
-    }
-    *route
-        .last()
-        .expect("the foot route contains both endpoints")
-}
-
 pub(super) fn run(map: &CompiledMap, script: &str) -> Result<Vec<Step>, String> {
     if script.len() > 4096 {
         return Err("route exceeds 4096 bytes".into());
@@ -159,20 +135,18 @@ pub(super) fn run(map: &CompiledMap, script: &str) -> Result<Vec<Step>, String> 
     let mut player = map
         .try_preview()
         .map_err(|e| format!("cannot start route: {e:?}"))?;
-    let dimensions = map.dimensions();
-    let center = |node| dimensions.center(map.floors()[&node]);
     let mut turns = 0;
     let mut frames = Vec::with_capacity(1 + inputs.len() * SAMPLES);
     for (step, input) in std::iter::once(None)
         .chain(inputs.iter().map(Some))
         .enumerate()
     {
-        let from = center(player.current());
+        let from = player.current();
         let old_turns = turns;
         let outcome = attempt(map, &mut player, input).map_err(|e| format!("step {step}: {e}"))?;
         turns += outcome.turn;
         let node = player.current();
-        let to = center(node);
+        let to = map.dimensions().center(map.floors()[&node]);
         let edge = outcome.selected.map(|id| edge(map, id));
         let traversal = outcome.selected.map(|id| map.traversals()[&id]);
         let (collision, cause) = match traversal {
@@ -187,40 +161,23 @@ pub(super) fn run(map: &CompiledMap, script: &str) -> Result<Vec<Step>, String> 
         let samples = if step == 0 { 0..=0 } else { 1..=SAMPLES };
         for sample in samples {
             let t = sample as f64 / SAMPLES as f64;
-            let smooth = t * t * (3.0 - 2.0 * t);
-            // A portal clears only its endpoints. A refusal must not animate any part of the route.
-            let mut eye = match (outcome.selected, traversal) {
-                _ if from == to || sample == SAMPLES => to,
-                (Some(LinkId::Transition(id)), Some(Traversal::Stair)) => {
-                    let flight = map.stair_flight(id).ok_or("missing compiled stair")?;
-                    along(&flight.route, smooth)
-                }
-                (_, Some(Traversal::Walk)) if from[1] != to[1] => {
-                    // Automatic Steps lift half a body width short of the upper floor.
-                    let axis = if from[0] == to[0] { 2 } else { 0 };
-                    let offset = f64::from(dimensions.body_width_mm) / 2000.0;
-                    let uphill = (to[axis] - from[axis]).signum() * (to[1] - from[1]).signum();
-                    let mut lift = from;
-                    lift[axis] = (from[axis] + to[axis]) * 0.5 - uphill * offset;
-                    let mut drop = lift;
-                    drop[1] = to[1];
-                    along(&[from, lift, drop, to], smooth)
-                }
-                (_, Some(Traversal::Walk)) => {
-                    std::array::from_fn(|i| from[i] + (to[i] - from[i]) * smooth)
-                }
-                _ => to,
-            };
-            eye[1] += f64::from(dimensions.eye_mm) / 1000.0;
-            let yaw = (f64::from(old_turns) + f64::from(outcome.turn) * smooth) * FRAC_PI_2;
+            let pose = Pose::between(
+                map,
+                from,
+                node,
+                outcome.selected,
+                old_turns,
+                outcome.turn,
+                t,
+            )?;
             let data = json!({
                 "frame": frames.len(), "step": step, "sample": sample, "seed": seed, "input": input,
                 "edge": edge, "collision": collision, "cause": cause,
                 "permission": outcome.permission, "verdict": outcome.verdict,
                 "actor": {"node": node, "center_m": to},
-                "camera": {"eye_m": eye, "yaw_rad": yaw},
+                "camera": {"eye_m": pose.eye, "yaw_rad": pose.yaw},
             });
-            frames.push(Step { eye, yaw, data });
+            frames.push(Step { pose, data });
         }
     }
     Ok(frames)
@@ -236,6 +193,7 @@ mod tests {
     use bdrpg::dungeon::{Dungeon, Edit, Transition, TransitionId, TransitionKind};
     use bdrpg::metrics::Dimensions;
     use bdrpg::spatial::Cell;
+    use std::f64::consts::FRAC_PI_2;
 
     #[test]
     fn archive_replays_the_committed_actor_and_the_presented_camera() {
@@ -247,9 +205,12 @@ mod tests {
             assert_eq!(a.data.to_string(), b.data.to_string());
             assert_eq!(a.data["frame"], i);
             assert_eq!(a.data["seed"], 493);
-            assert_eq!(a.data["camera"], json!({"eye_m": a.eye, "yaw_rad": a.yaw}));
+            assert_eq!(
+                a.data["camera"],
+                json!({"eye_m": a.pose.eye, "yaw_rad": a.pose.yaw})
+            );
         }
-        assert_eq!(frames[0].eye, [1.0, 1.65, 3.0]);
+        assert_eq!(frames[0].pose.eye, [1.0, 1.65, 3.0]);
         assert_eq!(frames[1].data["verdict"], "missing");
         assert!(frames[1].data["collision"].is_null());
         let denied = &frames[10].data;
@@ -262,7 +223,7 @@ mod tests {
         assert_eq!(denied["permission"], false);
         for frame in &frames[1..=18] {
             assert_eq!(frame.data["actor"]["node"], 1);
-            assert_eq!(frame.eye, frames[0].eye);
+            assert_eq!(frame.pose.eye, frames[0].pose.eye);
         }
         let moving = &frames[19];
         assert_eq!(
@@ -270,14 +231,14 @@ mod tests {
             json!({"node":2, "center_m":[3.0,0.0,3.0]})
         );
         assert_eq!(moving.data["permission"], true);
-        assert!(moving.eye[0] > 1.0 && moving.eye[0] < 3.0);
-        assert_eq!(frames[27].eye, [3.0, 1.65, 3.0]);
-        assert_eq!(frames[36].yaw, FRAC_PI_2);
-        assert_eq!(frames[45].yaw, 0.0);
+        assert!(moving.pose.eye[0] > 1.0 && moving.pose.eye[0] < 3.0);
+        assert_eq!(frames[27].pose.eye, [3.0, 1.65, 3.0]);
+        assert_eq!(frames[36].pose.yaw, FRAC_PI_2);
+        assert_eq!(frames[45].pose.yaw, 0.0);
         assert_eq!(frames[63].data["actor"]["node"], 5);
         for frame in &frames[64..] {
             assert_eq!(frame.data["collision"], "portal_endpoints");
-            assert_eq!(frame.eye, frames[0].eye);
+            assert_eq!(frame.pose.eye, frames[0].pose.eye);
         }
     }
 
@@ -330,8 +291,9 @@ mod tests {
             .unwrap()
             .compile();
         let frames = run(&map, r#"{"seed":1,"steps":[2,1]}"#).unwrap();
-        assert_eq!(frames[9].eye, [1., 0.30, -1.]);
+        assert_eq!(frames[9].pose.eye, [1., 0.30, -1.]);
         for (up, down) in frames[..=9].iter().zip(frames[9..].iter().rev()) {
+            let (up, down) = (up.pose, down.pose);
             assert!(up
                 .eye
                 .iter()
@@ -374,18 +336,20 @@ mod tests {
             .unwrap()
             .compile();
         let frames = run(&built, script).unwrap();
-        assert_eq!(frames[0].eye, [1.5, 1.5, 4.5]);
+        assert_eq!(frames[0].pose.eye, [1.5, 1.5, 4.5]);
         assert_eq!(frames[1].data["edge"]["transition_id"], 7);
         assert_eq!(frames[1].data["collision"], "stair");
         assert!(frames
             .windows(2)
-            .all(|pair| pair[0].eye[1] <= pair[1].eye[1]));
-        assert!(frames[1].eye[1] > 1.5 && frames[1].eye[1] < 1.75);
-        assert_eq!(frames[1].eye[0], 1.5);
-        assert_eq!(frames[8].eye[1], 2.);
+            .all(|pair| pair[0].pose.eye[1] <= pair[1].pose.eye[1]));
+        assert!(frames[1].pose.eye[1] > 1.5 && frames[1].pose.eye[1] < 1.75);
+        assert_eq!(frames[1].pose.eye[0], 1.5);
+        assert_eq!(frames[8].pose.eye[1], 2.);
         let denied = run(&built, r#"{"seed":7,"steps":[{"deny":6}]}"#).unwrap();
-        assert!(denied.iter().all(|sample| sample.eye == frames[0].eye));
-        assert_eq!(frames[9].eye, [-1.5, 2.0, 4.5]);
+        assert!(denied
+            .iter()
+            .all(|sample| sample.pose.eye == frames[0].pose.eye));
+        assert_eq!(frames[9].pose.eye, [-1.5, 2.0, 4.5]);
     }
 
     #[test]

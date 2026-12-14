@@ -1,0 +1,279 @@
+use crate::inspect::Target;
+use crate::Editor;
+use bdrpg::dungeon::{Dungeon, Edit, NodeId};
+use bdrpg::project::Project;
+use bdrpg::spatial::Cell;
+use bevy_egui::egui::{self, Key};
+use editor_model::Session;
+use egui_kittest::kittest::{NodeT, Queryable};
+use egui_kittest::Harness;
+use std::path::Path;
+
+fn corridor(root: &Path, start: Option<NodeId>) -> Editor {
+    let dungeon = Dungeon::default()
+        .edited(&[
+            Edit::Paint(NodeId(8), Cell::new(3, 2, 0)),
+            Edit::Paint(NodeId(10), Cell::new(3, 1, 0)),
+            Edit::SetStart(start),
+        ])
+        .unwrap();
+    let mut project = Project::default();
+    project.add_map("Abbey".into(), dungeon.clone()).unwrap();
+    project.add_map("Annex".into(), dungeon).unwrap();
+    project.save(root).unwrap();
+    Editor::new(
+        Session::open(root, None).unwrap(),
+        crate::shortcuts::Keymap::for_capture(),
+        None,
+        None,
+    )
+}
+
+fn harness(editor: Editor) -> Harness<'static, Editor> {
+    let mut h = Harness::builder()
+        .with_size(egui::vec2(1366., 768.) / 1.5)
+        .with_pixels_per_point(1.5)
+        .with_step_dt(1. / 30.)
+        .with_max_steps(50)
+        .build_ui_state(
+            |ui, editor| {
+                crate::shortcuts::route(ui.ctx(), editor);
+                crate::workspace::show(ui, editor);
+            },
+            editor,
+        );
+    h.run();
+    h
+}
+
+#[test]
+fn play_walk_pause_resume_and_stop_leave_the_map_alone() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(corridor(root.path(), Some(NodeId(8))));
+    let manifest = root.path().join("project.json");
+    let before = std::fs::read(&manifest).unwrap();
+    h.get_by_label("Play").click();
+    h.run();
+    assert!(h.query_by_label("Pause").is_some());
+    h.key_press(Key::ArrowUp);
+    h.run();
+    assert!(h.query_by_label("Tile Space #10 · North · r0").is_some());
+    h.get_by_label("Pause").click();
+    h.run();
+    h.key_press(Key::ArrowLeft);
+    h.run();
+    assert!(h.query_by_label("Tile Space #10 · North · r0").is_some());
+    h.get_by_label("Resume").click();
+    h.run();
+    h.key_press(Key::ArrowDown);
+    h.run();
+    h.key_press(Key::ArrowRight);
+    h.run();
+    assert!(h.query_by_label("Tile Space #8 · East · r0").is_some());
+    h.key_press(Key::ArrowUp);
+    h.run();
+    assert!(h.query_by_label("Tile Space #8 · East · r0").is_some());
+    h.get_by_label("Stop").click();
+    h.run();
+    assert!(h.query_by_label("Play").is_some());
+    let s = &mut h.state_mut().session;
+    assert!(!s.unsaved() && !s.can_undo() && !s.can_redo());
+    assert_eq!(s.map().dungeon().start(), Some(NodeId(8)));
+    s.save().unwrap();
+    assert_eq!(std::fs::read(&manifest).unwrap(), before);
+}
+
+#[test]
+fn only_the_inspected_tile_can_launch_without_a_start() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(corridor(root.path(), None));
+    assert!(h.get_by_label("Play").accesskit_node().is_disabled());
+    assert!(h.get_by_label("Play here").accesskit_node().is_disabled());
+    h.get_by_label("Outliner").click();
+    h.run();
+    h.get_by_label("Tile Space #10   (3, 1)").click();
+    h.run();
+    h.get_by_label("Play here").click();
+    h.run();
+    assert!(h.query_by_label("Tile Space #10 · North · r0").is_some());
+    h.get_by_label("Stop").click();
+    h.run();
+    let e = h.state();
+    assert_eq!(
+        e.canvas.inspection.current(&e.session),
+        Some(Target::Tile(NodeId(10)))
+    );
+    assert_eq!(e.session.map().dungeon().start(), None);
+    assert!(!e.session.unsaved() && !e.session.can_undo());
+    h.get_by_label("Map List").click();
+    h.run();
+    assert!(h.get_by_label("Play here").accesskit_node().is_disabled());
+}
+
+#[test]
+fn only_a_different_map_project_or_revision_ends_play() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(corridor(root.path(), Some(NodeId(8))));
+    let launch = |h: &mut Harness<'_, Editor>| {
+        h.get_by_label("Play").click();
+        h.run();
+        assert!(h.state().play.running(&h.state().session));
+    };
+    launch(&mut h);
+    let s = &mut h.state_mut().session;
+    assert!(!s.set_start(NodeId(8)).unwrap());
+    assert!(s.set_start(NodeId(300)).is_err());
+    h.run();
+    assert!(h.state().play.running(&h.state().session));
+
+    assert!(h.state_mut().session.set_start(NodeId(10)).unwrap());
+    assert!(!h.state().play.running(&h.state().session));
+    h.run();
+    assert!(!h.state().play.active());
+    launch(&mut h);
+    assert!(h.state_mut().session.undo());
+    h.run();
+    assert!(!h.state().play.active());
+    launch(&mut h);
+    assert!(h.state_mut().session.redo());
+    h.run();
+    assert!(!h.state().play.active());
+
+    assert!(h.state_mut().session.undo());
+    h.run();
+    launch(&mut h);
+    assert!(h.state_mut().session.open_map(bdrpg::project::MapId(2)));
+    assert!(!h.state().play.running(&h.state().session));
+    h.run();
+    assert!(!h.state().play.active());
+    launch(&mut h);
+    let second = tempfile::tempdir().unwrap();
+    let mut fresh = corridor(second.path(), Some(NodeId(10))).session;
+    assert!(fresh.open_map(h.state().session.map_id()));
+    assert_eq!(fresh.revision(), h.state().session.revision());
+    h.state_mut().replace_session(fresh);
+    assert!(!h.state().play.active());
+}
+
+#[test]
+fn pause_freezes_the_in_flight_camera_without_queueing_a_step() {
+    use super::{Control, Playback, Player, Walk};
+    let root = tempfile::tempdir().unwrap();
+    let s = corridor(root.path(), Some(NodeId(8))).session;
+    let map = s.compiled();
+    let mut play = Playback(Some(Walk::start(&s, Player::launch(map, None).unwrap())));
+    play.command(&s, Control::Forward);
+    let walk = play.0.as_mut().unwrap();
+    walk.advance(map, 0.);
+    walk.advance(map, 0.12);
+    let half = walk.pose;
+    assert_eq!(walk.player.node, NodeId(10));
+    assert!(walk.motion.is_some());
+    play.pause();
+    play.command(&s, Control::Back);
+    let walk = play.0.as_mut().unwrap();
+    walk.advance(map, 2.);
+    assert_eq!(walk.pose, half);
+    walk.set_paused(false);
+    walk.advance(map, 5.);
+    assert_eq!(walk.pose, half);
+    walk.advance(map, 6.);
+    assert_ne!(walk.pose, half);
+    assert_eq!(walk.player.node, NodeId(10));
+    assert!(walk.motion.is_none());
+}
+
+#[test]
+fn collapsing_the_dock_pauses_instead_of_moving_offscreen() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(corridor(root.path(), Some(NodeId(8))));
+    h.get_by_label("Play").click();
+    h.run();
+    h.state_mut().right_open = false;
+    h.run();
+    h.key_press(Key::ArrowUp);
+    h.run();
+    h.state_mut().right_open = true;
+    h.run();
+    assert!(h.query_by_label("Resume").is_some());
+    assert!(h.query_by_label("Tile Space #8 · North · r0").is_some());
+}
+
+#[test]
+fn play_here_uses_the_clear_upper_tile_when_start_is_blocked() {
+    let root = tempfile::tempdir().unwrap();
+    let mut e = corridor(root.path(), Some(NodeId(8)));
+    e.session.elevation = bdrpg::spatial::Elevation(4);
+    e.session.begin_stroke((3.5, 2.5));
+    assert!(e.session.finish_stroke().unwrap());
+    let map = e.session.map().dungeon();
+    let upper = map.at(Cell::new(3, 2, 4)).unwrap();
+    assert!(e.session.playable().is_err());
+    e.inventory = Some(Default::default());
+    e.canvas
+        .inspection
+        .select(e.session.map_id(), Target::Tile(upper));
+    let mut h = harness(e);
+    assert!(h.get_by_label("Play").accesskit_node().is_disabled());
+    h.get_by_label("Play here").click();
+    h.run();
+    let e = h.state();
+    assert_eq!(e.play.0.as_ref().unwrap().player.node, upper);
+    assert_eq!(e.session.map().dungeon().start(), Some(NodeId(8)));
+    assert!(e.session.can_undo() && e.session.unsaved());
+    assert_eq!(e.session.revision(), 1);
+}
+
+#[test]
+fn remapped_movement_uses_only_fresh_keys_during_play() {
+    let root = tempfile::tempdir().unwrap();
+    let mut e = corridor(root.path(), Some(NodeId(8)));
+    let config = tempfile::tempdir().unwrap();
+    let path = config.path().join("bindings.conf");
+    std::fs::write(&path, "Preview forward=Shift+J\n").unwrap();
+    e.keymap = crate::shortcuts::Keymap::from_path(Ok(path), e.session.directory());
+    let mut h = harness(e);
+    h.get_by_label("Play").click();
+    h.run();
+    h.key_press(Key::ArrowUp);
+    h.run();
+    let actor = |h: &Harness<'_, Editor>| h.state().play.0.as_ref().unwrap().player.node;
+    assert_eq!(actor(&h), NodeId(8));
+    h.key_press_modifiers(egui::Modifiers::SHIFT, Key::J);
+    h.run();
+    assert_eq!(actor(&h), NodeId(10));
+    for (pressed, repeat) in [(true, false), (true, true), (false, false)] {
+        h.event(egui::Event::Key {
+            key: Key::ArrowRight,
+            physical_key: Some(Key::ArrowRight),
+            pressed,
+            repeat,
+            modifiers: egui::Modifiers::NONE,
+        });
+        h.run();
+        assert_eq!(
+            h.state().play.0.as_ref().unwrap().player.facing,
+            bdrpg::spatial::Side::East
+        );
+    }
+}
+
+#[test]
+fn live_dock_does_not_shrink_each_time_the_camera_moves() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(corridor(root.path(), Some(NodeId(8))));
+    h.get_by_label("Play").click();
+    h.run();
+    let dock = |h: &Harness<'_, Editor>| {
+        egui::containers::panel::PanelState::load(&h.ctx, "preview_playing".into())
+            .unwrap()
+            .outer_rect
+    };
+    let first = dock(&h);
+    assert!(first.height() > 190., "{first:?}");
+    for _ in 0..4 {
+        h.key_press(Key::ArrowRight);
+        h.run();
+        assert_eq!(dock(&h), first);
+    }
+}
