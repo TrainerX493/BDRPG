@@ -4,7 +4,9 @@ use crate::Editor;
 use bdrpg::dungeon::{Dungeon, NodeId};
 use bdrpg::project::MapId;
 use bdrpg::spatial::Elevation;
-use bevy_egui::egui::{self, Button, Label, Response, RichText, ScrollArea, Ui, UiBuilder};
+use bevy_egui::egui::{
+    self, Button, Label, Response, RichText, ScrollArea, TextEdit, Ui, UiBuilder,
+};
 use editor_model::{Session, EDITABLE_ELEVATIONS};
 use std::collections::BTreeMap;
 
@@ -12,6 +14,35 @@ use std::collections::BTreeMap;
 pub(crate) struct Inventory {
     source: Option<(MapId, u64)>,
     rows: Vec<Row>,
+    /// "Find by ID" text. It filters the rows and never touches the selection.
+    query: String,
+    filter: Filter,
+}
+
+/// IDs are unique within a kind, so one number can name a Tile Space, its Start
+/// row, a boundary and a link at once. The group headings keep them apart.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Filter {
+    #[default]
+    All,
+    Id(u64),
+    /// Digits too long for any ID.
+    Unmatched,
+    NotANumber,
+}
+
+impl Filter {
+    fn parse(query: &str) -> Self {
+        let query = query.trim();
+        let digits = query.strip_prefix('#').unwrap_or(query).trim_start();
+        if digits.is_empty() {
+            Self::All
+        } else if !digits.bytes().all(|b| b.is_ascii_digit()) {
+            Self::NotANumber
+        } else {
+            digits.parse().map_or(Self::Unmatched, Self::Id)
+        }
+    }
 }
 
 enum Row {
@@ -19,7 +50,17 @@ enum Row {
     Item(Target),
 }
 
-fn rows(map: &Dungeon) -> Vec<Row> {
+fn rows(map: &Dungeon, filter: Filter) -> Vec<Row> {
+    let only = match filter {
+        Filter::All => None,
+        Filter::Id(id) => Some(id),
+        Filter::Unmatched | Filter::NotANumber => return Vec::new(),
+    };
+    let keep = |id: u64| only.is_none_or(|only| only == id);
+    let count = |shown: usize, total: usize| match only {
+        Some(_) => format!("{shown} of {total}"),
+        None => total.to_string(),
+    };
     let mut levels = BTreeMap::<_, Vec<_>>::new();
     for (&id, cell) in map.floors().iter() {
         levels.entry(cell.level).or_default().push(id);
@@ -28,40 +69,77 @@ fn rows(map: &Dungeon) -> Vec<Row> {
         levels.len() + map.floors().len() + map.boundaries().len() + map.transitions().len() + 3,
     );
     for (level, tiles) in levels {
-        let count = tiles.len();
-        let suffix = if count == 1 { "" } else { "s" };
+        let total = tiles.len();
+        let shown: Vec<_> = tiles.into_iter().filter(|id| keep(id.0)).collect();
+        if shown.is_empty() {
+            continue;
+        }
+        let suffix = if total == 1 { "" } else { "s" };
         rows.push(Row::Heading(format!(
-            "Elev. {} · {count} Tile Space{suffix}",
-            level.0
+            "Elev. {} · {} Tile Space{suffix}",
+            level.0,
+            count(shown.len(), total)
         )));
-        rows.extend(tiles.into_iter().map(|id| Row::Item(Target::Tile(id))));
+        rows.extend(shown.into_iter().map(|id| Row::Item(Target::Tile(id))));
     }
-    if !map.boundaries().is_empty() {
-        rows.push(Row::Heading(format!(
-            "Boundaries ({})",
-            map.boundaries().len()
-        )));
-        rows.extend(
-            map.boundaries()
-                .iter()
-                .map(|(&edge, b)| Row::Item(Target::Boundary(edge, b.id))),
-        );
+    let boundaries: Vec<_> = map
+        .boundaries()
+        .iter()
+        .filter(|(_, b)| keep(b.id.0))
+        .map(|(&edge, b)| Row::Item(Target::Boundary(edge, b.id)))
+        .collect();
+    if !boundaries.is_empty() {
+        let total = map.boundaries().len();
+        let count = count(boundaries.len(), total);
+        rows.push(Row::Heading(format!("Boundaries ({count})")));
+        rows.extend(boundaries);
     }
-    if !map.transitions().is_empty() {
-        rows.push(Row::Heading(format!(
-            "Stairs and portals ({})",
-            map.transitions().len()
-        )));
-        rows.extend(
-            map.transitions()
-                .keys()
-                .map(|&id| Row::Item(Target::Link(id))),
-        );
+    let links: Vec<_> = map
+        .transitions()
+        .keys()
+        .filter(|id| keep(id.0))
+        .map(|&id| Row::Item(Target::Link(id)))
+        .collect();
+    if !links.is_empty() {
+        let count = count(links.len(), map.transitions().len());
+        rows.push(Row::Heading(format!("Stairs and portals ({count})")));
+        rows.extend(links);
     }
-    if let Some(id) = map.start() {
+    if let Some(id) = map.start().filter(|id| keep(id.0)) {
         rows.push(Row::Item(Target::Start(id)));
     }
     rows
+}
+
+/// What the filter found, in the words the panel shows under the field. One wrapped
+/// label leaves the short project panel as many rows as it can.
+fn note(inventory: &Inventory, map: &Dungeon, current: Option<Target>) -> Option<String> {
+    let found = inventory
+        .rows
+        .iter()
+        .filter(|row| matches!(row, Row::Item(_)))
+        .count();
+    let mut note = match inventory.filter {
+        Filter::All => return None,
+        Filter::NotANumber => "IDs are numbers. Type one, such as 12.".into(),
+        Filter::Unmatched => {
+            let digits = inventory.query.trim().trim_start_matches('#').trim();
+            format!("No object on this map has ID {digits}.")
+        }
+        Filter::Id(id) if found == 0 => format!("No object on this map has ID {id}."),
+        Filter::Id(id) if found == 1 => format!("1 row has ID {id}."),
+        Filter::Id(id) => format!("{found} rows have ID {id}."),
+    };
+    if let Some(target) = current {
+        let shown = (inventory.rows.iter()).any(|row| matches!(row, Row::Item(t) if *t == target));
+        if !shown {
+            note.push_str(&format!(
+                " {} stays selected but is hidden.",
+                target.name(map)
+            ));
+        }
+    }
+    Some(note)
 }
 
 impl Target {
@@ -253,17 +331,55 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
         .id_salt("inventory")
         .auto_shrink(false)
         .min_scrolled_height(0.);
-    let changed = inventory.source != Some(source);
+    if map.floors().is_empty() {
+        ui.take_available_height();
+        ui.add(Label::new("No Tile Spaces.").selectable(false));
+        return;
+    }
+    ui.horizontal(|ui| {
+        let clear = 21.;
+        let width = ui.available_width() - clear - ui.spacing().item_spacing.x;
+        ui.add(
+            TextEdit::singleline(&mut inventory.query)
+                .id_salt("inventory_find")
+                .hint_text("Find by ID")
+                .char_limit(24)
+                .desired_width(width.max(0.)),
+        )
+        .on_hover_text("Show the objects with this ID. The selection stays as it is.");
+        let button = ui
+            .add_enabled_ui(!inventory.query.is_empty(), |ui| {
+                ui.add_sized(
+                    [clear, ui.spacing().interact_size.y],
+                    Button::new("×").frame(false),
+                )
+            })
+            .inner
+            .on_hover_text("Clear the ID search");
+        if clicked(&button) {
+            inventory.query.clear();
+            button.surrender_focus();
+        }
+    });
+    let filter = Filter::parse(&inventory.query);
+    let changed = inventory.source != Some(source) || inventory.filter != filter;
     if changed {
-        if inventory.source.is_none_or(|(id, _)| id != owner) {
+        if inventory.source.is_none_or(|(id, _)| id != owner) || inventory.filter != filter {
             list = list.vertical_scroll_offset(0.);
         }
-        inventory.rows = rows(map);
+        inventory.rows = rows(map, filter);
         inventory.source = Some(source);
+        inventory.filter = filter;
+    }
+    if let Some(note) = note(inventory, map, current) {
+        ui.add(
+            Label::new(RichText::new(note).weak())
+                .wrap()
+                .selectable(false),
+        );
     }
     if inventory.rows.is_empty() {
         ui.take_available_height();
-        ui.add(Label::new("No Tile Spaces.").selectable(false));
         return;
     }
     let height = ui.spacing().interact_size.y;
@@ -426,7 +542,7 @@ mod tests {
     #[test]
     fn groups_by_elevation_and_shows_each_authored_side_and_directed_link_once() {
         let map = stacked();
-        let items = rows(&map);
+        let items = rows(&map, Filter::All);
         let titles: Vec<_> = items
             .iter()
             .map(|row| match row {
@@ -463,6 +579,192 @@ mod tests {
             "Cell (6, -4) · West\nGrid edge (6, -4) to (6, -3)\nElevation -2 · -1 m"
         );
         assert_eq!(details(9), "From Tile Space #2 · Cell (6, -4)\nElevation -2 · -1 m\nTo Tile Space #8 · Cell (5, -4)\nElevation 4 · 2 m");
+    }
+
+    #[test]
+    fn find_by_id_matches_whole_ids_and_keeps_shared_numbers_apart() {
+        for (query, filter) in [
+            ("", Filter::All),
+            (" # ", Filter::All),
+            ("8", Filter::Id(8)),
+            (" #8 ", Filter::Id(8)),
+            ("# 08", Filter::Id(8)),
+            ("8f", Filter::NotANumber),
+            ("-8", Filter::NotANumber),
+            ("+8", Filter::NotANumber),
+            ("8 9", Filter::NotANumber),
+            ("99999999999999999999", Filter::Unmatched),
+        ] {
+            assert_eq!(Filter::parse(query), filter, "{query:?}");
+        }
+        let map = stacked();
+        let titles = |filter| {
+            rows(&map, filter)
+                .iter()
+                .map(|row| match row {
+                    Row::Heading(title) => title.clone(),
+                    Row::Item(target) => target.title(&map),
+                })
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            titles(Filter::Id(8)),
+            [
+                "Elev. 4 · 1 of 1 Tile Space",
+                "Tile Space #8   (5, -4)",
+                "Boundaries (1 of 2)",
+                "Opening #8 · Elev. -2",
+            ]
+        );
+        assert_eq!(
+            titles(Filter::Id(91)),
+            [
+                "Elev. -2 · 1 of 2 Tile Spaces",
+                "Tile Space #91   (5, -4)",
+                "Start · Tile Space #91",
+            ]
+        );
+        // A link matches its own ID, not the Tile Spaces it joins or a cell coordinate.
+        assert_eq!(
+            titles(Filter::Id(5)),
+            ["Stairs and portals (1 of 2)", "Portal #5   #8 to #2"]
+        );
+        assert_eq!(
+            titles(Filter::Id(2)),
+            ["Elev. -2 · 1 of 2 Tile Spaces", "Tile Space #2   (6, -4)"]
+        );
+        for filter in [Filter::Id(4), Filter::NotANumber, Filter::Unmatched] {
+            assert!(titles(filter).is_empty(), "{filter:?}");
+        }
+    }
+
+    /// Sends each character the way a keyboard does: a key press, its text, then the release.
+    fn type_keys(h: &mut Harness<'_, Editor>, text: &str) {
+        for c in text.chars() {
+            let key = egui::Key::from_name(&c.to_ascii_uppercase().to_string());
+            let event = |pressed| {
+                key.map(|key| egui::Event::Key {
+                    key,
+                    physical_key: None,
+                    pressed,
+                    repeat: false,
+                    modifiers: egui::Modifiers::NONE,
+                })
+            };
+            h.event(event(true).unwrap_or(egui::Event::Text(String::new())));
+            h.event(egui::Event::Text(c.to_string()));
+            if let Some(release) = event(false) {
+                h.event(release);
+            }
+            h.run();
+        }
+    }
+
+    fn find(h: &Harness<'_, Editor>) -> String {
+        h.get_by_role(Role::TextInput).value().unwrap_or_default()
+    }
+
+    fn shown(h: &Harness<'_, Editor>, label: &str) -> bool {
+        h.query_by_label(label).is_some()
+    }
+
+    #[test]
+    fn typing_an_id_filters_the_rows_and_never_moves_the_selection_or_runs_a_shortcut() {
+        let root = tempfile::tempdir().unwrap();
+        let mut project = Project::default();
+        project.add_map("Abbey".into(), stacked()).unwrap();
+        project.save(root.path()).unwrap();
+        let tile = Target::Tile(NodeId(2));
+        let opening = "Opening #8 · Elev. -2";
+        let hidden = "Tile Space #2 stays selected but is hidden.";
+        for scale in [1., 1.5] {
+            let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+            h.get_by_label("Tile Space #2   (6, -4)").click();
+            h.run();
+            assert_eq!(current(&h), Some(tile));
+            let tool = h.state().session.tool;
+            let panel = inspector_rect(&h);
+            h.get_by_role(Role::TextInput).click();
+            h.run();
+            let unchanged = |h: &Harness<'_, Editor>| {
+                assert_eq!(current(h), Some(tile), "{}×", h.ctx.pixels_per_point());
+                assert_details_visible(h, tile, panel);
+                let state = h.state();
+                assert!(state.canvas.inspection.picking && !state.canvas.palette_open());
+                assert_eq!(state.session.tool, tool);
+                assert_eq!(state.session.elevation, Elevation(-2));
+                assert_eq!(state.session.revision(), 0);
+            };
+
+            type_keys(&mut h, "#8");
+            assert_eq!(find(&h), "#8");
+            let found = "2 rows have ID 8. Tile Space #2 stays selected but is hidden.";
+            for label in ["Tile Space #8   (5, -4)", opening, found] {
+                assert!(shown(&h, label), "{label} at {scale}×");
+            }
+            assert!(!shown(&h, "Tile Space #2   (6, -4)"));
+            assert!(!shown(&h, "Stair #3   #2 to #8"));
+            unchanged(&h);
+
+            // F, W and P are shortcuts on the canvas. In the field they are text.
+            type_keys(&mut h, "fwp");
+            assert_eq!(find(&h), "#8fwp");
+            assert!(shown(
+                &h,
+                &format!("IDs are numbers. Type one, such as 12. {hidden}")
+            ));
+            assert!(!shown(&h, opening));
+            unchanged(&h);
+
+            for _ in 0..3 {
+                h.key_press(egui::Key::Backspace);
+                h.run();
+            }
+            type_keys(&mut h, "4");
+            assert!(shown(
+                &h,
+                &format!("No object on this map has ID 84. {hidden}")
+            ));
+            unchanged(&h);
+
+            h.get_by_role_and_label(Role::Button, "×").click();
+            h.run();
+            assert_eq!(find(&h), "");
+            let row = h.get_by_role_and_label(Role::Button, "Tile Space #2   (6, -4)");
+            assert_eq!(
+                row.accesskit_node().toggled(),
+                Some(egui::accesskit::Toggled::True)
+            );
+            assert!(shown(&h, "Elev. -2 · 2 Tile Spaces") && shown(&h, opening));
+            assert!(h.query_by_label_contains("ID").is_none());
+            unchanged(&h);
+
+            // A filtered row still selects like any other, and edits keep the filter.
+            h.get_by_role(Role::TextInput).click();
+            h.run();
+            type_keys(&mut h, "8");
+            // The short panel can need a scroll to reach the last match.
+            h.get_by_label(opening).scroll_to_me();
+            h.run();
+            h.get_by_label(opening).click();
+            h.run();
+            let edge = Cell::new(5, -4, -2).edge(Side::North);
+            assert_eq!(current(&h), Some(Target::Boundary(edge, BoundaryId(8))));
+            assert!(h.state_mut().session.set_start(NodeId(8)).unwrap());
+            h.run();
+            assert!(shown(&h, "Start · Tile Space #8") && shown(&h, "3 rows have ID 8."));
+            assert!(!shown(&h, "Start · Tile Space #91"));
+            assert_eq!(find(&h), "8");
+
+            h.get_by_label("Map List").click();
+            h.run();
+            h.get_by_label("Outliner").click();
+            h.run();
+            // The Outliner opens unfiltered again, on the selected row.
+            assert_eq!(find(&h), "");
+            assert!(shown(&h, "Boundaries (2)") && shown(&h, opening));
+            assert!(h.query_by_label_contains("ID").is_none());
+        }
     }
 
     fn panel(session: Session) -> Harness<'static, Editor> {

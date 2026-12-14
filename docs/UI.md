@@ -47,7 +47,7 @@ Each drag previews the edit and commits one undo step when you release. Each fil
 
 Choose **Outliner** in Project. Click an item in the list or the Map View to see its ID, cell and height in the Inspector. Click the same point again to cycle through objects at that spot, including Tile Spaces on other elevations. A click near a painted edge picks that side before the Tile Space at the same elevation. Inspecting never changes the elevation you paint on.
 
-To find an item off screen, right-click its row and choose **Frame selection**. To move the player's starting point, select a Tile Space and choose **Set start here**. Both the active and selected elevations must be editable. Undo moves the start back in one step.
+To find an item by its number, type the ID in **Find by ID** above the list. The list keeps only items with that ID, under their usual headings, so a Tile Space, a door and a portal that share a number stay apart. Typing never changes the selection or runs a shortcut. If the selected item is filtered out, it stays selected and a note says so. Choose **×** to clear the search. To find an item off screen, right-click its row and choose **Frame selection**. To move the player's starting point, select a Tile Space and choose **Set start here**. Both the active and selected elevations must be editable. Undo moves the start back in one step.
 
 Choose a brush to paint again. Switch to **Map List** to open another map. Each map remembers its own selection while the project is open. If an edit or undo removes the selected item, the selection clears.
 
