@@ -9,8 +9,19 @@ use bdrpg::spatial::Side;
 use bevy_egui::egui::{self, Button, Label, Ui};
 use editor_model::Session;
 
-#[derive(Default)]
-pub(crate) struct Playback(Option<Walk>);
+pub(crate) struct Playback {
+    walk: Option<Walk>,
+    speed: f64,
+}
+
+impl Default for Playback {
+    fn default() -> Self {
+        Self {
+            walk: None,
+            speed: 1.,
+        }
+    }
+}
 
 struct Walk {
     map: MapId,
@@ -33,6 +44,7 @@ struct Motion {
     from: Player,
     link: Option<LinkId>,
     turn: i32,
+    duration: f64,
     elapsed: f64,
     last_time: Option<f64>,
 }
@@ -77,12 +89,7 @@ impl Walk {
         if let Some(last) = motion.last_time.replace(now) {
             motion.elapsed += (now - last).max(0.);
         }
-        let seconds = match motion.link {
-            None => 0.16,
-            Some(LinkId::Neighbor(..)) => 0.24,
-            Some(LinkId::Transition(_)) => 0.44,
-        };
-        let t = (motion.elapsed / seconds).min(1.);
+        let t = (motion.elapsed / motion.duration).min(1.);
         self.pose = Pose::between(
             map,
             motion.from.node,
@@ -169,30 +176,51 @@ impl Walk {
 }
 
 impl Playback {
+    pub(crate) fn speed_menu(&mut self, ui: &mut Ui) {
+        let title = format!("Preview movement speed · {}×", self.speed);
+        ui.menu_button(title, |ui| {
+            for speed in [0.5, 1., 1.5] {
+                let choice = ui.radio_value(&mut self.speed, speed, format!("{speed}×"));
+                if choice.clicked() {
+                    choice.surrender_focus();
+                    ui.close();
+                }
+            }
+        });
+    }
+
     pub(crate) fn sync(&mut self, session: &Session) {
-        if self.0.as_ref().is_some_and(|walk| !walk.current(session)) {
-            self.0 = None;
+        if self
+            .walk
+            .as_ref()
+            .is_some_and(|walk| !walk.current(session))
+        {
+            self.walk = None;
         }
     }
 
     pub(crate) fn active(&self) -> bool {
-        self.0.is_some()
+        self.walk.is_some()
     }
 
     pub(crate) fn running(&self, session: &Session) -> bool {
-        self.0
+        self.walk
             .as_ref()
             .is_some_and(|walk| walk.current(session) && !walk.paused)
     }
 
     pub(crate) fn pause(&mut self) {
-        if let Some(walk) = &mut self.0 {
+        if let Some(walk) = &mut self.walk {
             walk.set_paused(true);
         }
     }
 
     pub(crate) fn command(&mut self, session: &Session, control: Control) {
-        let Some(walk) = self.0.as_mut().filter(|s| !s.paused && s.current(session)) else {
+        let Some(walk) = self
+            .walk
+            .as_mut()
+            .filter(|s| !s.paused && s.current(session))
+        else {
             return;
         };
         let from = walk.player;
@@ -209,6 +237,11 @@ impl Playback {
                         Control::Right => 1,
                         _ => 0,
                     },
+                    duration: match link {
+                        None => 0.16,
+                        Some(LinkId::Neighbor(..)) => 0.24 / self.speed,
+                        Some(LinkId::Transition(_)) => 0.44 / self.speed,
+                    },
                     elapsed: 0.,
                     last_time: None,
                 });
@@ -224,7 +257,7 @@ impl Playback {
     }
 
     pub(crate) fn marker(&self, ui: &Ui, canvas: &crate::Canvas, session: &Session) {
-        if let Some(walk) = self.0.as_ref().filter(|w| w.current(session)) {
+        if let Some(walk) = self.walk.as_ref().filter(|w| w.current(session)) {
             walk.pose.marker(ui, canvas, session.compiled());
         }
     }
@@ -236,9 +269,9 @@ impl Playback {
         selection: Option<Target>,
         keys: &Keymap,
     ) {
-        let Some(walk) = &mut self.0 else {
+        let Some(walk) = &mut self.walk else {
             if let Some(player) = launch(ui, session, selection) {
-                self.0 = Some(Walk::start(session, player));
+                self.walk = Some(Walk::start(session, player));
                 ui.ctx().request_repaint();
             }
             return;
@@ -252,7 +285,7 @@ impl Playback {
             })
             .inner;
         if stop {
-            self.0 = None;
+            self.walk = None;
             ui.ctx().request_repaint();
             return;
         }

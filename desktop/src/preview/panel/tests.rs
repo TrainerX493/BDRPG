@@ -1,3 +1,4 @@
+use super::{Control, Playback, Player, Walk};
 use crate::inspect::Target;
 use crate::Editor;
 use bdrpg::dungeon::{Dungeon, Edit, NodeId};
@@ -160,15 +161,118 @@ fn only_a_different_map_project_or_revision_ends_play() {
     assert!(!h.state().play.active());
 }
 
+fn playing(session: &Session, player: Player) -> Playback {
+    Playback {
+        walk: Some(Walk::start(session, player)),
+        ..Playback::default()
+    }
+}
+
+#[test]
+fn view_selects_one_preview_speed_without_stealing_movement_keys() {
+    use egui::accesskit::{Role, Toggled};
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(corridor(root.path(), Some(NodeId(8))));
+    h.get_by_label("Play").click();
+    h.run();
+    for (current, next, key, at) in [
+        (1., 0.5, Key::ArrowUp, 10),
+        (0.5, 1.5, Key::ArrowDown, 8),
+        (1.5, 1., Key::ArrowUp, 10),
+    ] {
+        h.get_by_label("View").click();
+        h.run();
+        h.get_by_label_contains(&format!("Preview movement speed · {current}×"))
+            .hover();
+        h.run();
+        for speed in [0.5, 1., 1.5] {
+            let label = format!("{speed}×");
+            let choice = h.get_by_role_and_label(Role::RadioButton, &label);
+            let checked = Toggled::from(speed == current);
+            assert_eq!(choice.accesskit_node().toggled(), Some(checked));
+        }
+        h.get_by_label(&format!("{next}×")).click();
+        h.run();
+        assert_eq!(h.state().play.speed, next);
+        h.key_press(key);
+        h.run();
+        h.get_by_label(&format!("Tile Space #{at} · North · r0"));
+    }
+    let s = &h.state().session;
+    assert!(!s.unsaved() && !s.can_undo() && !s.can_redo());
+}
+
+#[test]
+fn preview_speed_scales_steps_and_stairs_but_not_turns_or_motion_in_progress() {
+    use super::{LinkId, Pose};
+    use bdrpg::dungeon::{Transition, TransitionId, TransitionKind};
+    let root = tempfile::tempdir().unwrap();
+    let (start, foot, landing) = (NodeId(1), NodeId(2), NodeId(3));
+    let stair = TransitionId(7);
+    let dungeon = Dungeon::default()
+        .edited(&[
+            Edit::Paint(start, Cell::new(0, 1, 0)),
+            Edit::Paint(foot, Cell::new(0, 0, 0)),
+            Edit::Paint(landing, Cell::new(0, -2, 4)),
+            Edit::AddTransition(Transition {
+                id: stair,
+                from: foot,
+                to: landing,
+                kind: TransitionKind::Stair,
+            }),
+            Edit::SetStairRun(stair, true),
+            Edit::SetStart(Some(start)),
+        ])
+        .unwrap();
+    let s = editor(root.path(), dungeon).session;
+    let map = s.compiled();
+    for (speed, step, climb) in [(0.5, 0.48, 0.88), (1., 0.24, 0.44), (1.5, 0.16, 0.44 / 1.5)] {
+        let mut play = playing(&s, Player::launch(map, None).unwrap());
+        for (control, to, link, turn, seconds) in [
+            (
+                Control::Forward,
+                foot,
+                Some(LinkId::Neighbor(start, foot)),
+                0,
+                step,
+            ),
+            (
+                Control::Forward,
+                landing,
+                Some(LinkId::Transition(stair)),
+                0,
+                climb,
+            ),
+            (Control::Right, landing, None, 1, 0.16),
+        ] {
+            let from = play.walk.as_ref().unwrap().player.node;
+            play.speed = speed;
+            play.command(&s, control);
+            let walk = play.walk.as_mut().unwrap();
+            assert_eq!(walk.player.node, to);
+            walk.advance(map, 0.);
+            walk.advance(map, seconds / 2.);
+            assert_eq!(
+                walk.pose,
+                Pose::between(map, from, to, link, 0, turn, 0.5).unwrap()
+            );
+            play.speed = 1.;
+            walk.advance(map, seconds - 0.001);
+            assert!(walk.motion.is_some());
+            walk.advance(map, seconds + 0.001);
+            assert!(walk.motion.is_none());
+        }
+    }
+}
+
 #[test]
 fn pause_freezes_the_in_flight_camera_without_queueing_a_step() {
-    use super::{Control, Playback, Player, Walk};
     let root = tempfile::tempdir().unwrap();
     let s = corridor(root.path(), Some(NodeId(8))).session;
     let map = s.compiled();
-    let mut play = Playback(Some(Walk::start(&s, Player::launch(map, None).unwrap())));
+    let mut play = playing(&s, Player::launch(map, None).unwrap());
     play.command(&s, Control::Forward);
-    let walk = play.0.as_mut().unwrap();
+    let walk = play.walk.as_mut().unwrap();
     walk.advance(map, 0.);
     walk.advance(map, 0.12);
     let half = walk.pose;
@@ -176,7 +280,7 @@ fn pause_freezes_the_in_flight_camera_without_queueing_a_step() {
     assert!(walk.motion.is_some());
     play.pause();
     play.command(&s, Control::Back);
-    let walk = play.0.as_mut().unwrap();
+    let walk = play.walk.as_mut().unwrap();
     walk.advance(map, 2.);
     assert_eq!(walk.pose, half);
     walk.set_paused(false);
@@ -224,7 +328,7 @@ fn play_here_uses_the_clear_upper_tile_when_start_is_blocked() {
     h.run();
     h.get_by_label(&format!("Start blocked by Tile Space #{}", upper.0));
     let e = h.state();
-    assert_eq!(e.play.0.as_ref().unwrap().player.node, upper);
+    assert_eq!(e.play.walk.as_ref().unwrap().player.node, upper);
     assert_eq!(e.session.map().dungeon().start(), Some(NodeId(8)));
     assert!(e.session.can_undo() && e.session.unsaved());
     assert_eq!(e.session.revision(), 1);
@@ -243,7 +347,7 @@ fn remapped_movement_uses_only_fresh_keys_during_play() {
     h.run();
     h.key_press(Key::ArrowUp);
     h.run();
-    let actor = |h: &Harness<'_, Editor>| h.state().play.0.as_ref().unwrap().player.node;
+    let actor = |h: &Harness<'_, Editor>| h.state().play.walk.as_ref().unwrap().player.node;
     assert_eq!(actor(&h), NodeId(8));
     h.key_press_modifiers(egui::Modifiers::SHIFT, Key::J);
     h.run();
@@ -258,7 +362,7 @@ fn remapped_movement_uses_only_fresh_keys_during_play() {
         });
         h.run();
         assert_eq!(
-            h.state().play.0.as_ref().unwrap().player.facing,
+            h.state().play.walk.as_ref().unwrap().player.facing,
             bdrpg::spatial::Side::East
         );
     }
@@ -331,19 +435,19 @@ fn a_long_wall_id_and_the_controls_are_readable_on_hover() {
 
 #[test]
 fn wall_contact_nudges_only_the_camera_then_returns_exactly() {
-    use super::{Control, Playback, Player, Walk};
     let root = tempfile::tempdir().unwrap();
     let mut s = corridor(root.path(), Some(NodeId(8))).session;
     s.set_exterior_walls(true).unwrap();
     let map = s.compiled();
-    for (at, control, sign, reason) in [
-        (10, Control::Forward, -1., "North: exterior wall"),
-        (8, Control::Back, 1., "South: exterior wall"),
+    for (at, control, speed, sign, reason) in [
+        (10, Control::Forward, 0.5, -1., "North: exterior wall"),
+        (8, Control::Back, 1.5, 1., "South: exterior wall"),
     ] {
         let player = Player::launch(map, Some(NodeId(at))).unwrap();
-        let mut play = Playback(Some(Walk::start(&s, player)));
+        let mut play = playing(&s, player);
+        play.speed = speed;
         play.command(&s, control);
-        let walk = play.0.as_mut().unwrap();
+        let walk = play.walk.as_mut().unwrap();
         let anchor = walk.pose;
         assert_eq!(walk.camera(map, 0.), anchor);
         let peak = walk.camera(map, 0.06);
@@ -364,16 +468,15 @@ fn wall_contact_nudges_only_the_camera_then_returns_exactly() {
 
 #[test]
 fn wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step() {
-    use super::{Control, Playback, Player, Walk};
     let root = tempfile::tempdir().unwrap();
     let mut s = corridor(root.path(), Some(NodeId(8))).session;
     s.set_exterior_walls(true).unwrap();
     let map = s.compiled();
-    let mut play = Playback(Some(Walk::start(&s, Player::launch(map, None).unwrap())));
+    let mut play = playing(&s, Player::launch(map, None).unwrap());
     play.command(&s, Control::Forward);
-    play.0.as_mut().unwrap().advance(map, 0.);
+    play.walk.as_mut().unwrap().advance(map, 0.);
     play.command(&s, Control::Forward);
-    let walk = play.0.as_mut().unwrap();
+    let walk = play.walk.as_mut().unwrap();
     walk.advance(map, 0.12);
     assert_eq!(walk.camera(map, 0.12), walk.pose);
     walk.advance(map, 0.24);
@@ -382,15 +485,15 @@ fn wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step() {
     assert!(walk.camera(map, 0.30).eye[2] < landed.eye[2]);
     play.pause();
     play.command(&s, Control::Back);
-    let walk = play.0.as_mut().unwrap();
+    let walk = play.walk.as_mut().unwrap();
     assert_eq!(walk.blocked.as_deref(), Some("North: exterior wall"));
     assert_eq!(walk.camera(map, 0.31), landed);
     walk.set_paused(false);
     assert_eq!(walk.camera(map, 0.32), landed);
     play.command(&s, Control::Forward);
-    assert!(play.0.as_ref().unwrap().bump.is_some());
+    assert!(play.walk.as_ref().unwrap().bump.is_some());
     play.command(&s, Control::Back);
-    let walk = play.0.as_mut().unwrap();
+    let walk = play.walk.as_mut().unwrap();
     assert_eq!(walk.player.node, NodeId(8));
     assert!(walk.bump.is_none() && walk.blocked.is_none());
 }

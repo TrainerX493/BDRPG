@@ -221,6 +221,8 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
             ui.separator();
             ui.checkbox(&mut editor.left_open, "Project and Brushes");
             ui.checkbox(&mut editor.right_open, "Preview, Inspector and Diagnostics");
+            ui.separator();
+            editor.play.speed_menu(ui);
         });
     });
 }
