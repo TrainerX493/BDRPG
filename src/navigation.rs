@@ -245,17 +245,15 @@ impl StairPlan {
         let mut route = vec![low];
         let mut treads = Vec::with_capacity(count);
         let mut current_y = low[1];
+        let denominator = count as f64;
+        let base_y = low[1] * denominator;
         for step in 0..count {
             let distance = stride * step as f64;
             // Lift at front-edge contact with the next tread, before its higher
             // surface would enter the body. During that step the body stays
             // alongside the previous support surface.
             let before = point(distance, current_y);
-            current_y = if step + 1 == count {
-                high[1]
-            } else {
-                low[1] + rise * (step + 1) as f64 / count as f64
-            };
+            current_y = (base_y + rise * (step + 1) as f64) / denominator;
             let after = point(distance, current_y);
             let edge = point(distance + body_half, current_y);
             let end = point(
@@ -421,8 +419,9 @@ impl Dungeon {
                         refused_runs.insert(t.id, cause);
                     }
                     Ok(flight) => {
+                        let risers = flight.treads.len();
                         for &block in &flight.treads {
-                            solids.insert(Obstruction::StairTread(t.id), block);
+                            solids.insert_tread(Obstruction::StairTread(t.id), block, risers);
                         }
                         stair_flights.insert(t.id, flight);
                     }
