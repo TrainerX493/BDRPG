@@ -1,0 +1,23 @@
+{
+  "title": "Repeatability of the camera trace",
+  "machine": "Intel Core i7-1185G7, Iris Xe, Linux, Vulkan, Mesa 26.3.1. Two takes from the same release 4e6a5d1",
+  "metrics": [
+    {
+      "name": "Peak camera travel per frame",
+      "unit": "m",
+      "better": "lower",
+      "command": "python3 tools/record-tour.py .evidence/abbey fixtures/abbey-tour.json .evidence/take-b --compare .evidence/take-a",
+      "before": [
+        0.4732510288065832
+      ],
+      "after": [
+        0.4732510288065832
+      ],
+      "beforeMedian": 0.4732510288065832,
+      "afterMedian": 0.4732510288065832,
+      "changePercent": 0.0,
+      "verdict": "within noise",
+      "chart": "charts/peak-camera-travel-per-frame.svg"
+    }
+  ]
+}

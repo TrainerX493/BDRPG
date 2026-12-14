@@ -1,0 +1,34 @@
+{
+  "title": "A scripted walk through Lantern Abbey",
+  "base": "183b8a052ed45702c867da7bdb1413f3dee923d5",
+  "after": "4e6a5d105f97c89209c2528822ce11503fcb352b",
+  "createdAt": "2026-12-14T05:23:20.457836+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "first-person-dock",
+      "name": "First-person dock",
+      "note": "The same project at Start, facing north. Master has no tour mode. The first frame of the read-only recording shows the live map geometry and the actor marker, not interactive Play.",
+      "before": "before/first-person-dock.png",
+      "after": "after/first-person-dock.png",
+      "beforeSHA256": "f7905c96499f709584185234eaec1f1d2511979319162c9dd68a9632f7898108",
+      "afterSHA256": "c8895521f1f70598f87ff91fc036711bc1d268abd65ac744773330ca24407e38",
+      "identical": false,
+      "changedPercent": 20.6,
+      "diff": "diff/first-person-dock.png"
+    },
+    {
+      "id": "ordinary-editor",
+      "name": "Ordinary editor",
+      "note": "Without a recording, the ordinary editor is unchanged. Light theme at 1.5\u00d7, same 1366\u00d7768 window.",
+      "before": "before/ordinary-editor.png",
+      "after": "after/ordinary-editor.png",
+      "beforeSHA256": "ea8b8aa6f6f6c1dad441c160aa5748bb6164613e79e14a4485cc48340e9658a7",
+      "afterSHA256": "ea8b8aa6f6f6c1dad441c160aa5748bb6164613e79e14a4485cc48340e9658a7",
+      "identical": true,
+      "changedPercent": 0.0,
+      "diff": "diff/ordinary-editor.png"
+    }
+  ]
+}
