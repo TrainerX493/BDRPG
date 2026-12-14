@@ -1,0 +1,40 @@
+[
+  [
+    "owner",
+    [
+      [
+        "desktop/src/workspace.rs",
+        " && (0.0..options.max_double_click_delay).contains(&(release.time - last.time))",
+        ""
+      ],
+      [
+        "desktop/src/workspace.rs",
+        "if press.id != release.id\n                || !",
+        "if !"
+      ],
+      [
+        "desktop/src/workspace/diagnostics.rs",
+        "if self.choice.is_some()\n            || !",
+        "if !"
+      ]
+    ],
+    [
+      "map_tabs_time_the_two_clicks_on_that_row",
+      "map_tabs_do_not_pair_a_release_with_the_next_click",
+      "map_tabs_restore_the_explicit_diagnostic_when_widening_a_filter"
+    ]
+  ],
+  [
+    "unfocus",
+    [
+      [
+        "desktop/src/workspace.rs",
+        "            || input.events.contains(&Event::WindowFocused(false))\n",
+        ""
+      ]
+    ],
+    [
+      "map_tabs_time_the_two_clicks_on_that_row"
+    ]
+  ]
+]

@@ -1,0 +1,46 @@
+[
+  [
+    "cross-row",
+    [
+      [
+        "desktop/src/workspace.rs",
+        "(row.double_clicked() || row.triple_clicked()) && (batched || prior.is_some())",
+        "row.double_clicked() || (row.triple_clicked() && (batched || prior.is_some()))"
+      ],
+      [
+        "desktop/src/workspace.rs",
+        "row.surrender_focus();",
+        "// removed focus release"
+      ],
+      [
+        "desktop/src/workspace/tabs.rs",
+        "diagnostic: self.canvas.diagnostics.choice.take(),",
+        "diagnostic: None,"
+      ]
+    ],
+    [
+      "map_tabs_open_only_on_a_pair_of_clicks_on_the_same_row",
+      "map_tabs_and_rows_release_keyboard_focus_for_save_and_undo",
+      "map_tabs_keep_the_directed_problem_when_inspecting_its_destination"
+    ]
+  ],
+  [
+    "batch",
+    [
+      [
+        "desktop/src/workspace.rs",
+        "(batched || prior.is_some())",
+        "prior.is_some()"
+      ],
+      [
+        "desktop/src/workspace/tabs.rs",
+        "response.surrender_focus();",
+        "// removed focus release"
+      ]
+    ],
+    [
+      "map_tabs_open_only_on_a_pair_of_clicks_on_the_same_row",
+      "map_tabs_and_rows_release_keyboard_focus_for_save_and_undo"
+    ]
+  ]
+]

@@ -1,0 +1,22 @@
+{
+  "release_sha256": {
+    "6555baa5cf9fd1c1c266dcf3a1bd18e641cabbda": "34d3b72ed669733bd9effc3985a1877d908feff558c4891574d8ff294e4466d4",
+    "92b0098ebb6eced1d74ea1f36ab1c22016c5782f": "220fa899a966ed594fc7d94deb7a6386aee92ad8b53f39dd619bf7bd9f5e7a9f"
+  },
+  "matches": {
+    "tour-open": "3d0f245d395805bc16611d6a91f1ae685ddbcc2df314e2d708dd14a23d89a5bc",
+    "tour-picked-1": "def953b2178b94df46ced1999a4680abed8557918549e17bb08a9ae366467b25",
+    "tour-picked-2": "1daa929857ec07f4ab1f5ae94fd8cc6008e838aeddd9500e574c017f69a4ca8c",
+    "tour-picked-3": "164ad2dd64de262e0a3d2d8eba53d0ff7e396c63ee92a42550e83974949e76d9",
+    "tour-final": "3e582f408dd09a3545ae8b9453a8351652c1168cb84603f754cba8e7a289fdb4",
+    "tour-tab-2": "29adf682568547d8cda962f62294e7ae10cc4169392308f29bd903fface9c422",
+    "tour-tab-3": "164ad2dd64de262e0a3d2d8eba53d0ff7e396c63ee92a42550e83974949e76d9",
+    "tour-tab-1": "3e582f408dd09a3545ae8b9453a8351652c1168cb84603f754cba8e7a289fdb4",
+    "many-open": "54eab4e87162cbb99ab62e0efd4ede25a248003ee379fc50d5c2fc05df3b8b17",
+    "many-last": "38090b3003a943348c1da97d809d8589ef14746ece8f73058116c3c8c4b47716"
+  },
+  "published_after": {
+    "return-to-lantern-abbey.png": "tour-final",
+    "eight-open-maps.png": "many-last"
+  }
+}
