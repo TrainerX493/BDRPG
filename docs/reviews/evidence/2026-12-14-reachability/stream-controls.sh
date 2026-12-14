@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Negative controls for the exact-stream checks in tools/verify.sh. The script copies WORKTREE
-# (without .git and target) into a private temporary directory and changes files only there,
+# Negative controls for the exact-stream checks in tools/verify.sh. The script copies only the
+# required sources from WORKTREE and builds in a private temporary directory,
 # so WORKTREE is never written. For each control it applies one break to the copy's
 # examples/reachability.rs, builds the example, and runs only the "reachability reports" step.
 #   bash stream-controls.sh WORKTREE
@@ -9,17 +9,21 @@
 # step passed). The script exits 2 without a verdict when a break can't be applied, the
 # example doesn't build, the baseline C0 fails, or the step fails for another reason.
 set -u
-src=$(cd "$1" && pwd) || exit 2
+unset CDPATH
+src=$(cd -- "$1" && pwd -P) || exit 2
 tmp=$(mktemp -d) || exit 2
-trap 'rm -rf "$tmp"' EXIT
+tmp=$(cd -- "$tmp" && pwd -P) || exit 2
+trap 'rm -rf -- "$tmp"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-tar -C "$src" --exclude=./.git --exclude=./target -cf - . | tar -C "$tmp" -xf - || exit 2
-export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$tmp/target}
+cp -R -- "$src"/{Cargo.toml,Cargo.lock,rust-toolchain.toml,crates,src,fixtures} "$tmp/" || exit 2
+mkdir "$tmp/examples" || exit 2
+cp -- "$src/examples/walk.rs" "$tmp/examples/" || exit 2
+export CARGO_TARGET_DIR="$tmp/target"
 f=examples/reachability.rs
-before=$(sha256sum "$src/$f")
+before=$(sha256sum "$src/$f") || exit 2
 cd "$tmp" || exit 2
-source <(python3 -I - tools/verify.sh <<'PY'
+python3 -I - "$src/tools/verify.sh" >functions <<'PY' || exit 2
 import sys
 s = open(sys.argv[1]).read()
 for name in ["run_example", "walk", "reachability", "reachability_exact",
@@ -28,11 +32,26 @@ for name in ["run_example", "walk", "reachability", "reachability_exact",
     line = s[i:s.index("\n", i)]
     print(line if line.rstrip().endswith("}") else s[i:s.index("\n}\n", i) + 3])
 PY
-)
-[[ ${WITHOUT_EXACT:-} ]] && reachability_exact() { return 0; }
+source ./functions || exit 2
+without=${WITHOUT_EXACT:-0}
+[[ $without == 0 || $without == 1 ]] || exit 2
+[[ $without == 1 ]] && reachability_exact() { return 0; }
 fail() { echo "$1: ERROR: $2" >&2; exit 2; }
 mutate() { python3 -I -c '
 import sys; p,o,n=sys.argv[1:4]; s=open(p).read(); assert s.count(o)==1,o; open(p,"w").write(s.replace(o,n))' "$f" "$1" "$2"; }
+# The exact check prints the command and status, then runs diff expected actual.
+# A Cargo failure (even exit 1 for bogus) is not the changed program's output.
+expected_mismatch() {
+    local header actual
+    case $1 in
+        S1-*|S2-*) header="reachability cardinal: exit 0 (expected 0)"
+                   actual="> No way back: none" ;;
+        S3-*|S4-*) header="reachability bogus: exit 1 (expected 1)"
+                   actual="> Usage: reachability project DIR MAP_ID | reachability <cardinal|archive>" ;;
+        *) return 1 ;;
+    esac
+    [[ $without == 0 ]] && grep -Fxq "$header" "$2" && grep -Fxq "$actual" "$2"
+}
 check() {
     local name=$1 log=$tmp/log status=0
     shift
@@ -44,10 +63,10 @@ check() {
         [[ $name == C0-* ]] && echo "$name: NOT CAUGHT (expected)" || echo "$name: NOT CAUGHT"
     elif [[ $name == C0-* ]]; then
         fail "$name" "the baseline failed: $(head -c 400 "$log")"
-    elif grep -q '^reachability .*: exit [0-9]* (expected [0-9]*)$' "$log"; then
+    elif expected_mismatch "$name" "$log"; then
         echo "$name: caught"
     else
-        fail "$name" "the step failed without an output mismatch: $(head -c 400 "$log")"
+        fail "$name" "the step failed for another reason: $(head -c 400 "$log")"
     fi
 }
 check C0-baseline 'fn main() -> ExitCode {' 'fn main() -> ExitCode {'

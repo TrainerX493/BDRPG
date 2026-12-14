@@ -38,3 +38,23 @@ WORKTREE unchanged
 #   file or directory") and exited 1.
 # - This version: 13 commands, 0 differ, exit 0, and the Abbey project.json unchanged.
 # - With a walk-created project given as ABBEY: 1 differs (the Abbey report), exit 1.
+#
+# Follow-up on 4bf8f2b (R1-02). Only the verification helper and these notes changed.
+# For these probes, the inputs were always a disposable source copy including a synthetic
+# examples/reachability.rs.orig. All 44 input files matched their initial hashes afterwards,
+# including on termination (timeout at S1, exit 124). Both normal runs above reproduced the
+# recorded five verdicts and left no temporary checkout. Only build inputs are copied; the
+# desktop target, unrelated documents and the caller's build directory aren't needed.
+#
+# Run-failure probe: put a temporary Cargo wrapper first on PATH. Forward normal calls
+# unchanged, including cargo build. When S1 has moved the report to stderr, make only
+# cargo run ... --example reachability -- cardinal exit 101.
+# - WITHOUT_EXACT=1 at 4bf8f2b: S1-report-on-stderr: caught, exit 0 (false positive).
+# - With this change: S1-report-on-stderr: ERROR, exit 2, no verdict for S1.
+# Also make only the S3 bogus run return an unrelated diagnostic and exit 1. Although
+# the status is the expected one, it is not the usage error: ERROR, exit 2. The helper
+# checks the command, expected status and the changed program's line in the byte diff.
+# Failed C0, failed S1 (exact on or off) and an unmatched mutation also gave exit 2.
+# The shared-prefix fixture paths and wrong-project control above still returned 0 and 1.
+# tools/verify.sh passed offline (171 Rust tests per profile, 24 + 15 Workshop tests).
+# stream-controls.sh SHA-256: 017c0374768c8ba9e2af07cfb2eadb413af0ed708122b51b16182b17b46cb55e
