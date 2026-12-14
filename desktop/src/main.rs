@@ -1,6 +1,7 @@
 mod bench;
 mod canvas;
 mod capture;
+mod diagnoses;
 mod dialogs;
 mod folder_picker;
 mod input;

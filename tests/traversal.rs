@@ -42,6 +42,10 @@ fn upper_walk_crosses_lower_wall_only_when_clear() {
             .compile();
         assert_eq!(map.links()[&EDGE].travel, Travel::Walk);
         assert_eq!(map.traversal(EDGE), Some(&expected));
+        assert_eq!(map.traversals().len(), map.links().len());
+        for &id in map.links().keys() {
+            assert_eq!(map.traversals().get(&id), map.traversal(id));
+        }
         let mut player = map.try_preview().unwrap();
         match expected {
             Traversal::Blocked(cause) => {
@@ -54,6 +58,26 @@ fn upper_walk_crosses_lower_wall_only_when_clear() {
             _ => assert!(player.follow(EDGE)),
         }
     }
+}
+
+#[test]
+fn a_floor_can_be_obstructed_without_a_start_or_link_on_it() {
+    let roof = NodeId(3);
+    let map = pair(Cell::new(0, 0, 0), Cell::new(3, -1, 0))
+        .edited(&[Edit::Paint(roof, Cell::new(3, -1, 7))])
+        .unwrap();
+    let blocked = map.compile();
+    assert!(blocked.links().is_empty());
+    assert_eq!(blocked.try_preview().unwrap().current(), A);
+    assert_eq!(blocked.obstructed_floors().len(), 1);
+    assert_eq!(
+        blocked.obstructed_floors()[&B],
+        Obstruction::Surface(SurfaceRef::Floor(roof))
+    );
+    let clear = map
+        .edited(&[Edit::Move(roof, Cell::new(3, -1, 8))])
+        .unwrap();
+    assert!(clear.compile().obstructed_floors().is_empty());
 }
 
 #[test]

@@ -1,0 +1,299 @@
+{
+  "series": [
+    {
+      "commit": "2c6d23cca67926e9ebb7975fbc12730cc27c0a4f",
+      "cases": [
+        {
+          "name": "omit-standing",
+          "substitutions": [
+            [
+              "src/navigation.rs",
+              "        &self.occupancy\n",
+              "        static EMPTY: BTreeMap<NodeId, Obstruction> = BTreeMap::new();\n        &EMPTY\n"
+            ]
+          ],
+          "failures": [
+            "a_floor_can_be_obstructed_without_a_start_or_link_on_it at traversal.rs:72: left: 0"
+          ]
+        },
+        {
+          "name": "omit-verdicts",
+          "substitutions": [
+            [
+              "src/navigation.rs",
+              "        &self.traversal\n",
+              "        static EMPTY: BTreeMap<LinkId, Traversal> = BTreeMap::new();\n        &EMPTY\n"
+            ]
+          ],
+          "failures": [
+            "upper_walk_crosses_lower_wall_only_when_clear at traversal.rs:45: left: 0"
+          ]
+        },
+        {
+          "name": "wrong-kernel-side",
+          "substitutions": [
+            [
+              "crates/editor-model/src/lib.rs",
+              "Self::Side(*id, *side)",
+              "Self::Side(*id, side.opposite())"
+            ]
+          ],
+          "failures": [
+            "a_stroke_the_kernel_rejects_names_the_error_and_changes_nothing at session.rs:579: Side(NodeId(1), North)"
+          ]
+        },
+        {
+          "name": "invent-missing-floor",
+          "substitutions": [
+            [
+              "crates/editor-model/src/lib.rs",
+              "[Edit::Erase(id) | Edit::SetStart(Some(id))] if map.floors().contains_key(id)",
+              "[Edit::Erase(id) | Edit::SetStart(Some(id))]"
+            ]
+          ],
+          "failures": [
+            "moving_the_start_is_one_step_and_unchanged_or_missing_floors_keep_redo at session.rs:389: target: Floor(NodeId(3))"
+          ]
+        },
+        {
+          "name": "last-instead-of-first",
+          "substitutions": [
+            [
+              "crates/editor-model/src/stroke.rs",
+              "self.exhausted_at.get_or_insert(RejectionTarget::Cell(cell));",
+              "self.exhausted_at = Some(RejectionTarget::Cell(cell));"
+            ]
+          ],
+          "failures": [
+            "a_stroke_on_a_map_without_free_floor_ids_is_refused at session.rs:236: x: 3, z: 0"
+          ]
+        },
+        {
+          "name": "wrong-opposite-face",
+          "substitutions": [
+            [
+              "crates/editor-model/src/stroke.rs",
+              ".get_or_insert(RejectionTarget::Side(node, side));",
+              ".get_or_insert(RejectionTarget::Side(node, side.opposite()));"
+            ]
+          ],
+          "failures": [
+            "a_stroke_the_kernel_rejects_names_the_error_and_changes_nothing at session.rs:599: Side(NodeId(1), West)"
+          ]
+        },
+        {
+          "name": "guess-first-open",
+          "substitutions": [
+            [
+              "crates/editor-model/src/lib.rs",
+              "            _ => Self::Map,",
+              "            [Edit::Open(id, side), ..] => Self::Side(*id, *side),\n            _ => Self::Map,"
+            ]
+          ],
+          "failures": [
+            "a_stroke_the_kernel_rejects_names_the_error_and_changes_nothing at session.rs:612: Side(NodeId(1), North)"
+          ]
+        },
+        {
+          "name": "drop-fill-seed",
+          "substitutions": [
+            [
+              "crates/editor-model/src/lib.rs",
+              "target: RejectionTarget::Cell(seed),",
+              "target: RejectionTarget::Map,"
+            ]
+          ],
+          "failures": [
+            "an_exhausted_fill_reports_the_seed_and_keeps_the_uncommitted_ids_free at session.rs:1252: target: Map"
+          ]
+        },
+        {
+          "name": "sticky-after-refresh",
+          "substitutions": [
+            [
+              "crates/editor-model/src/lib.rs",
+              "        self.rejection = None;\n",
+              ""
+            ]
+          ],
+          "failures": [
+            "a_stroke_on_a_map_without_free_floor_ids_is_refused at session.rs:246: IdExhausted",
+            "moving_the_start_is_one_step_and_unchanged_or_missing_floors_keep_redo at session.rs:401: MissingNode(NodeId(3))",
+            "a_stroke_the_kernel_rejects_names_the_error_and_changes_nothing at session.rs:616: IdExhausted",
+            "an_exhausted_fill_reports_the_seed_and_keeps_the_uncommitted_ids_free at session.rs:1265: IdExhausted"
+          ]
+        },
+        {
+          "name": "forget-on-no-op",
+          "substitutions": [
+            [
+              "crates/editor-model/src/lib.rs",
+              "if edits.is_empty() {",
+              "if edits.is_empty() {\n            self.rejection = None;"
+            ]
+          ],
+          "failures": [
+            "a_stroke_the_kernel_rejects_names_the_error_and_changes_nothing at session.rs:604: session.rejection().is_some()"
+          ]
+        },
+        {
+          "name": "reject-disables-preview",
+          "substitutions": [
+            [
+              "crates/editor-model/src/lib.rs",
+              "if let Err(error) = self.project.edit_map(self.map, edits) {",
+              "if let Err(error) = self.project.edit_map(self.map, edits) {\n            self.playable = Err(FollowError::MissingStart);"
+            ]
+          ],
+          "failures": [
+            "a_stroke_the_kernel_rejects_names_the_error_and_changes_nothing at session.rs:588: Err(MissingStart)"
+          ]
+        },
+        {
+          "name": "preflight-is-not-a-transaction",
+          "substitutions": [
+            [
+              "crates/editor-model/src/lib.rs",
+              "if let FillError::Edit(error) = err {",
+              "if let FillError::Unenclosed = err {\n                self.rejection = Some(Rejection { error: MapEditError::Edit(EditError::IdExhausted), target: RejectionTarget::Cell(seed) });\n            } else if let FillError::Edit(error) = err {"
+            ]
+          ],
+          "failures": [
+            "empty_fill_refuses_a_leak_inside_sparse_map_bounds_and_preserves_redo at session.rs:1232: IdExhausted"
+          ]
+        }
+      ]
+    },
+    {
+      "commit": "77fbe495c259ddc257e45d3b8cffc9423ed96845",
+      "cases": [
+        {
+          "name": "v8-door",
+          "substitutions": [
+            [
+              "crates/editor-model/src/lib.rs",
+              "via: self.other_gate(id, cause),",
+              "via: None,"
+            ]
+          ],
+          "failures": [
+            "diagnostics_keep_link_order_and_report_a_blocked_floor_even_after_moving_the_start at crates/editor-model/tests/session.rs:1361"
+          ]
+        },
+        {
+          "name": "v8-stair",
+          "substitutions": [
+            [
+              "crates/editor-model/src/lib.rs",
+              "Some(InvalidStairRun(id)),",
+              "Some(AbstractStair(id)),"
+            ]
+          ],
+          "failures": [
+            "diagnostics_keep_link_order_and_report_a_blocked_floor_even_after_moving_the_start at crates/editor-model/tests/session.rs:1361"
+          ]
+        },
+        {
+          "name": "v8-id",
+          "substitutions": [
+            [
+              "crates/editor-model/src/lib.rs",
+              "                Traversal::Blocked(cause) => Some(BlockedLink {\n                    id,",
+              "                Traversal::Blocked(cause) => Some(BlockedLink {\n                    id: match id {\n                        LinkId::Transition(_) => LinkId::Transition(bdrpg::dungeon::TransitionId(self.compiled.links()[&id].from.0)),\n                        _ => id,\n                    },"
+            ]
+          ],
+          "failures": [
+            "diagnostics_distinguish_parallel_portals_from_their_blocker_across_rejections_and_undo at crates/editor-model/tests/session.rs:1416"
+          ]
+        },
+        {
+          "name": "v8-link",
+          "substitutions": [
+            [
+              "desktop/src/workspace/diagnostics/overlays.rs",
+              "painter.line_segment([screen(a), screen(b)], (1.3, GENERATED));",
+              "let _ = GENERATED;"
+            ]
+          ],
+          "failures": [
+            "workspace::diagnostics::tests::filters_and_independent_overlay_switches_change_the_drawing_not_the_map at src/workspace/diagnostics/tests.rs:176"
+          ]
+        },
+        {
+          "name": "v8-source",
+          "substitutions": [
+            [
+              "desktop/src/workspace/diagnostics.rs",
+              "            self.selected = None;\n",
+              ""
+            ]
+          ],
+          "failures": [
+            "workspace::diagnostics::tests::filtering_keeps_the_diagnosis_and_a_map_switch_never_reuses_its_row_number at src/workspace/diagnostics/tests.rs:278"
+          ]
+        },
+        {
+          "name": "v8-all",
+          "substitutions": [
+            [
+              "desktop/src/diagnoses.rs",
+              "Some(Target::Start(id)),",
+              "Some(Target::Tile(id)),"
+            ],
+            [
+              "desktop/src/diagnoses.rs",
+              "                Kind::InvalidStairRun,\n                \"Invalid\",",
+              "                Kind::BlockedLink,\n                \"Invalid\","
+            ],
+            [
+              "desktop/src/diagnoses.rs",
+              "row.cell = Some(cell);",
+              "row.cell = None;"
+            ],
+            [
+              "desktop/src/diagnoses.rs",
+              "row.relate(Target::Boundary(edge, gate));",
+              "let _ = edge;"
+            ],
+            [
+              "desktop/src/diagnoses.rs",
+              "self.relate(Target::Link(id));",
+              "self.relate(Target::Tile(NodeId(id.0)));"
+            ],
+            [
+              "desktop/src/workspace/diagnostics/overlays.rs",
+              "Some(group[next])",
+              "Some(group[next.min(0)])"
+            ],
+            [
+              "desktop/src/workspace/diagnostics/overlays.rs",
+              "painter.line_segment([screen(a), screen(b)], (1.3, GENERATED));",
+              "let _ = GENERATED;"
+            ],
+            [
+              "desktop/src/workspace/diagnostics.rs",
+              "session.rejection());",
+              "None);"
+            ],
+            [
+              "desktop/src/workspace/diagnostics.rs",
+              "        if !self\n            .selected\n            .is_some_and(|i| self.visible.binary_search(&i).is_ok())\n        {\n            self.follow_inspector();\n        }\n        self.reveal = true;",
+              "        self.follow_inspector();\n        self.reveal = true;"
+            ]
+          ],
+          "failures": [
+            "diagnoses::tests::a_narrow_door_and_two_different_stair_problems_clear_without_removing_links at src/diagnoses.rs:388",
+            "diagnoses::tests::the_gate_is_not_the_lower_wall_and_permission_is_not_an_obstruction at src/diagnoses.rs:489",
+            "diagnoses::tests::isolated_standing_floor_and_start_have_separate_diagnostics at src/diagnoses.rs:341",
+            "diagnoses::tests::missing_start_and_failed_edits_never_point_to_nonexistent_objects at src/diagnoses.rs:444",
+            "diagnoses::tests::surfaces_treads_and_parallel_portals_never_alias_matching_floor_ids at src/diagnoses.rs:587",
+            "workspace::diagnostics::tests::a_rejection_refreshes_without_a_revision_and_a_missing_start_inspects_the_open_map at src/workspace/diagnostics/tests.rs:218",
+            "workspace::diagnostics::tests::filters_and_independent_overlay_switches_change_the_drawing_not_the_map at src/workspace/diagnostics/tests.rs:172",
+            "workspace::diagnostics::tests::filtering_keeps_the_diagnosis_and_a_map_switch_never_reuses_its_row_number at src/workspace/diagnostics/tests.rs:56",
+            "workspace::diagnostics::tests::rows_reveal_the_inspector_and_shared_markers_cycle_without_stealing_brush_strokes at src/workspace/diagnostics/tests.rs:55"
+          ]
+        }
+      ]
+    }
+  ]
+}

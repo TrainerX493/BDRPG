@@ -7,10 +7,10 @@ mod stroke;
 pub use fill::{FillError, FillMode};
 pub use stroke::{nearest_edge, BrushShape, BrushSize, Point, Stroke, Tool};
 
-use bdrpg::dungeon::{Dungeon, Edit, EditError, NodeId};
-use bdrpg::navigation::{CompiledMap, FollowError};
+use bdrpg::dungeon::{BoundaryId, Dungeon, Edit, EditError, NodeId};
+use bdrpg::navigation::{CompiledMap, FollowError, LinkId, Obstruction, Travel, Traversal};
 use bdrpg::project::{MapEditError, MapId, Project, ProjectMap};
-use bdrpg::spatial::{Cell, Elevation};
+use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use bdrpg::storage::SaveError;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -23,6 +23,56 @@ use std::path::{Path, PathBuf};
 pub const EDITABLE_ELEVATIONS: RangeInclusive<i16> = -12..=12;
 
 const MIGRATION_BACKUP: &str = "project.pre-v2.json";
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Rejection {
+    pub error: MapEditError,
+    pub target: RejectionTarget,
+}
+
+/// Only refer to IDs that exist on the displayed revision.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum RejectionTarget {
+    Map,
+    Cell(Cell),
+    Floor(NodeId),
+    Side(NodeId, Side),
+}
+
+impl RejectionTarget {
+    fn for_batch(map: &Dungeon, edits: &[Edit]) -> Self {
+        match edits {
+            [Edit::Paint(_, cell)] => map.at(*cell).map_or(Self::Cell(*cell), Self::Floor),
+            [Edit::Erase(id) | Edit::SetStart(Some(id))] if map.floors().contains_key(id) => {
+                Self::Floor(*id)
+            }
+            [Edit::SetBoundary(id, side, _)
+            | Edit::Open(id, side)
+            | Edit::ClearBoundary(id, side)]
+                if map.floors().contains_key(id) =>
+            {
+                Self::Side(*id, *side)
+            }
+            // A batch error doesn't say which command failed.
+            _ => Self::Map,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Diagnostic {
+    Rejected(Rejection),
+    MissingStart,
+    BlockedStart(NodeId, Obstruction),
+    BlockedLink {
+        id: LinkId,
+        cause: Obstruction,
+        via: Option<(Edge, BoundaryId)>,
+    },
+    InvalidStairRun(LinkId),
+    AbstractStair(LinkId),
+    ObstructedFloor(NodeId, Obstruction),
+}
 
 /// One open project, edited one map at a time.
 pub struct Session {
@@ -40,6 +90,7 @@ pub struct Session {
     maps_changed: bool,
     compiled: CompiledMap,
     playable: Result<(), FollowError>,
+    rejection: Option<Rejection>,
     revisions: BTreeMap<MapId, Revisions>,
     last_revision: u64,
     stroke: Option<Stroke>,
@@ -121,6 +172,7 @@ impl Session {
             maps_changed: false,
             playable: Ok(()),
             compiled,
+            rejection: None,
             revisions: BTreeMap::new(),
             last_revision: 0,
             stroke: None,
@@ -152,6 +204,64 @@ impl Session {
     /// Whether a preview can start from the map's start floor.
     pub fn playable(&self) -> Result<(), FollowError> {
         self.playable
+    }
+
+    /// The latest rejected edit since the active map or revision changed.
+    pub fn rejection(&self) -> Option<Rejection> {
+        self.rejection
+    }
+
+    /// Problems on the displayed revision: rejected edit, start, then links and floors by ID.
+    pub fn diagnostics(&self) -> impl Iterator<Item = Diagnostic> + '_ {
+        use Diagnostic::*;
+
+        let obstructed = self.compiled.obstructed_floors();
+        let start = match self.map().dungeon().start() {
+            None => Some(MissingStart),
+            Some(id) => obstructed.get(&id).map(|&cause| BlockedStart(id, cause)),
+        };
+        let links = self
+            .compiled
+            .traversals()
+            .iter()
+            .filter_map(move |(&id, &verdict)| match verdict {
+                Traversal::Walk | Traversal::Stair | Traversal::Portal => None,
+                Traversal::AbstractStair => Some(AbstractStair(id)),
+                Traversal::Blocked(Obstruction::InvalidStairRun) => Some(InvalidStairRun(id)),
+                Traversal::Blocked(cause) => Some(BlockedLink {
+                    id,
+                    cause,
+                    via: self.other_gate(id, cause),
+                }),
+            });
+        let floors = obstructed
+            .iter()
+            .map(|(&id, &cause)| ObstructedFloor(id, cause));
+        self.rejection
+            .map(Rejected)
+            .into_iter()
+            .chain(start)
+            .chain(links)
+            .chain(floors)
+    }
+
+    // A connection can go through one door but be blocked by a different object.
+    fn other_gate(&self, id: LinkId, cause: Obstruction) -> Option<(Edge, BoundaryId)> {
+        let link = self.compiled.links()[&id];
+        let Travel::Door(gate) = link.travel else {
+            return None;
+        };
+        if matches!(cause, Obstruction::AuthoredBoundary(_, id) if id == gate) {
+            return None;
+        }
+        let map = self.map().dungeon();
+        let edge = [link.from, link.to]
+            .into_iter()
+            .map(|id| map.floors()[&id])
+            .flat_map(|cell| Side::ALL.map(|side| cell.edge(side)))
+            .find(|edge| map.boundaries().get(edge).is_some_and(|b| b.id == gate))
+            .expect("a door link names a gate on one of its endpoint floors");
+        Some((edge, gate))
     }
 
     /// Identifies the displayed revision of the active map. Undo and redo return to earlier
@@ -277,7 +387,14 @@ impl Session {
             z,
             level: self.elevation,
         };
-        let edits = fill::edits(self.map().dungeon(), seed, self.fill_mode)?;
+        let edits = fill::edits(self.map().dungeon(), seed, self.fill_mode).inspect_err(|err| {
+            if let FillError::Edit(error) = err {
+                self.rejection = Some(Rejection {
+                    error: *error,
+                    target: RejectionTarget::Cell(seed),
+                });
+            }
+        })?;
         self.commit(&edits).map_err(FillError::Edit)
     }
 
@@ -297,8 +414,10 @@ impl Session {
             return Ok(false);
         };
         stroke.prepare_commit(self.map().dungeon());
-        if stroke.out_of_ids() {
-            return Err(MapEditError::Edit(EditError::IdExhausted));
+        if let Some(target) = stroke.exhausted_at {
+            let error = MapEditError::Edit(EditError::IdExhausted);
+            self.rejection = Some(Rejection { error, target });
+            return Err(error);
         }
         self.commit(stroke.edits())
     }
@@ -324,7 +443,13 @@ impl Session {
         if edits.is_empty() {
             return Ok(false);
         }
-        self.project.edit_map(self.map, edits)?;
+        if let Err(error) = self.project.edit_map(self.map, edits) {
+            self.rejection = Some(Rejection {
+                error,
+                target: RejectionTarget::for_batch(self.map().dungeon(), edits),
+            });
+            return Err(error);
+        }
         self.last_revision += 1;
         let revisions = self.revisions.entry(self.map).or_default();
         revisions.redone.clear();
@@ -432,6 +557,7 @@ impl Session {
     }
 
     fn refresh(&mut self) {
+        self.rejection = None;
         let dungeon = self.project.maps()[&self.map].dungeon();
         if self.saved.get(&self.map) == Some(dungeon) {
             self.unsaved.remove(&self.map);

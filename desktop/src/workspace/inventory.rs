@@ -75,7 +75,7 @@ impl Target {
         UiBuilder::new().id(ui.make_persistent_id((map.0, key)))
     }
 
-    fn name(self, map: &Dungeon) -> String {
+    pub(super) fn name(self, map: &Dungeon) -> String {
         match self {
             Self::Tile(id) => format!("Tile Space #{}", id.0),
             Self::Boundary(edge, id) => format!("{:?} #{}", map.boundaries()[&edge].kind, id.0),
@@ -348,8 +348,21 @@ pub(super) fn inspector(ui: &mut Ui, editor: &mut Editor, target: Target) {
             .show(ui, |ui| {
                 ui.strong(target.name(map));
                 ui.label(target.details(map));
+                // Keep the selected object's details in view, then name the cause
+                // before coordinates for other objects can push it off screen.
+                let problem = editor.canvas.diagnostics.selected();
+                if let Some(row) = problem {
+                    ui.strong(&row.detail);
+                }
                 if start_button(ui, session, target) {
                     action = Some(Action::SetStart);
+                }
+                if let Some(row) = problem {
+                    ui.separator();
+                    ui.strong(&row.label);
+                    if !row.context.is_empty() {
+                        ui.label(&row.context);
+                    }
                 }
             });
     });
