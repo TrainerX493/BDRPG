@@ -255,32 +255,6 @@ fn unsupported_cardinal_destination(
     Ok(unsupported)
 }
 
-#[cfg(test)]
-mod destination_version_tests {
-    use super::unsupported_cardinal_destination;
-
-    #[test]
-    fn graded_versions_require_a_separate_new_folder() {
-        for versions in [&[3][..], &[2, 3], &[3, 2], &[1, 3], &[4, 3]] {
-            let error = unsupported_cardinal_destination(versions.iter().copied()).unwrap_err();
-            assert_eq!(error.kind(), std::io::ErrorKind::Other);
-            assert!(
-                error.to_string().contains("choose a separate new folder"),
-                "{versions:?}: {error}"
-            );
-        }
-    }
-
-    #[test]
-    fn known_older_and_unknown_versions_keep_their_classification() {
-        assert_eq!(unsupported_cardinal_destination([1, 2]).unwrap(), None);
-        assert_eq!(
-            unsupported_cardinal_destination([2, 4, 5]).unwrap(),
-            Some(4)
-        );
-    }
-}
-
 /// Inspect the destination on save so Save As also protects an existing project.
 fn inspect_destination(path: &Path) -> io::Result<Destination> {
     // Mirror the field order of Manifest and CardinalMap so named and positional
@@ -603,5 +577,31 @@ impl Project {
             writer.flush()
         })?;
         Ok(sidecar)
+    }
+}
+
+#[cfg(test)]
+mod destination_version_tests {
+    use super::unsupported_cardinal_destination;
+
+    #[test]
+    fn graded_versions_require_a_separate_new_folder() {
+        for versions in [&[3][..], &[2, 3], &[3, 2], &[1, 3], &[4, 3]] {
+            let error = unsupported_cardinal_destination(versions.iter().copied()).unwrap_err();
+            assert_eq!(error.kind(), std::io::ErrorKind::Other);
+            assert!(
+                error.to_string().contains("choose a separate new folder"),
+                "{versions:?}: {error}"
+            );
+        }
+    }
+
+    #[test]
+    fn known_older_and_unknown_versions_keep_their_classification() {
+        assert_eq!(unsupported_cardinal_destination([1, 2]).unwrap(), None);
+        assert_eq!(
+            unsupported_cardinal_destination([2, 4, 5]).unwrap(),
+            Some(4)
+        );
     }
 }
