@@ -1,0 +1,10 @@
+allow everything: variant ., specified 0:2:0:41
+block everything: variant 0:0:0:0, specified .
+ignore wall 41: variant 0:3:1:58, specified 0:2:0:41
+round odd low x up: variant ., specified 0:2:0:41
+graze counts as hit: variant 0:2:0:41, specified .
+last rank on tie: variant 0:2:1:58, specified 0:2:0:41
+list rank before time: variant 0:3:0:41, specified 0:2:1:58
+standing always clear: variant ., specified 0:0:0:41
+lose obstruction tag: variant 0:2:0:0, specified 0:2:0:41
+reset leg index: variant 0:2:0:41, specified 1:2:0:41
