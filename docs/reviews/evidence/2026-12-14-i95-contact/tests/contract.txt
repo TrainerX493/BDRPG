@@ -1,0 +1,5 @@
+Verified seven entries, manifest f01e7e2220ac8d3710d14bf34af44730086f37f4ca7a805229887ed61f7363e2
+Rejected seven modified inputs and a recomputed manifest
+Literal adapter: two in range evaluated; three out of range rejected before emission
+Horizontal scales 1, 2, 5: distances 2, 4, 10; same winner and entry fraction 2/3
+Ordinary comparison rejected a typed last-wins helper: 0:2:1:58 vs 0:2:0:41

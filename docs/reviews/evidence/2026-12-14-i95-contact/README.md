@@ -2,7 +2,7 @@
 
 **Proposed guarantee:** Given the same ordered solids, body and path, the fast mathematical search must return exactly the same first contact as an independent geometric search. This includes *why* a path is blocked. Returning the wrong wall is an error even when both searches refuse the same move.
 
-[Read the unsigned law](unsigned/contact_law.bend) · [Meaning and examples](unsigned/README.md) · [Production boundaries](bridge.md) · [Replay](REPLAY.md)
+[Read the unsigned law](unsigned/contact_law.bend) · [Meaning and examples](unsigned/README.md) · [Production boundaries](bridge.md) · [Replay](REPLAY.md) · [What the type covers and what rejects changes](CHECK.md)
 
 ## What would be approved
 

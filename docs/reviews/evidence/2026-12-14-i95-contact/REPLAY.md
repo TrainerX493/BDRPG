@@ -18,7 +18,7 @@ run() { systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- "$@"; }
    echo '2ec354c0cdb2fde2d397999aa3753d80777737e3f917b4bc4d788698db0789c9  bend2/effs/write.js' | sha256sum -c -)
 )
 run python3 -IB "$kit/tests/compare.py" | cmp - "$kit/tests/compare.txt"
-for name in parity variants; do
+for name in contract parity variants; do
   run python3 -IB "$kit/tests/$name.py" "$kit/unsigned" | cmp - "$kit/tests/$name.txt"
 done
 ```
@@ -26,8 +26,24 @@ done
 See [the front-end transcript](unsigned/REPLAY.txt) for the open declaration and 15 additional hand-checked examples. The IO tests depend on the host, front end, JavaScript evaluator and printing. None is a BendTT verdict.
 
 - [compare.py](tests/compare.py) independently splits each leg at all rational face coincidences, then looks for a point in both the solid and open body between adjacent cuts. It checks a second rational interval algorithm, every waypoint, reversal of the clearance bit, and translated/rescaled scenes. The [ten rational controls](tests/compare.txt) include the specific binary64 rounding seen at 44/66. The 192 original scenes use seed 95; 48 have no legs. The rest include 504 legs, 22 stationary. There are 602 boxes, 297 flat.
-- [parity.py](tests/parity.py) encodes those 192 queries, 168 destination poses and 62 additional observations. The latter include the #99 approach and return, wall/slab ties in both list orders, #34 uphill and downhill, and the rise and crossing window from #84. The centre strip of the overhead tread covers the entire transverse body and the window ends at x=4250, the last face graze. This is a geometry projection, not a replay of map compilation. For Bend compare the **complete** answer, not text such as “blocked”. Translate per axis, scale X/Z together and Y separately, keep duplicate tags, and encode distance in units of the changing axis. The bound on encoded inputs (<2⁴⁴, fewer than 2³⁶ ranks and legs) leaves room for sums, increments and doubled centres below 2⁴⁸ in this small evaluator lane. Never treat a host limit as a theorem hypothesis. The timed run included 36 batches of up to 12 queries and driver startup. Peak RSS is Linux `RUSAGE_CHILDREN`, not the combined footprint.
+- [parity.py](tests/parity.py) encodes those 192 queries, 168 destination poses and 62 additional observations. The latter include the #99 approach and return, wall/slab ties in both list orders, #34 uphill and downhill, and the rise and crossing window from #84. The centre strip of the overhead tread covers the entire transverse body and the window ends at x=4250, the last face graze. This is a geometry projection, not a replay of map compilation. For Bend compare the **complete** answer, not text such as “blocked”. Translate per axis, scale X/Z together and Y separately, keep duplicate tags, and encode distance in units of the changing axis. The pinned parser accepts decimal natural literals through 2³²−1 only. Require that for every emitted literal, with fewer than 2³⁶ ranks and legs. Sums, increments and doubled centres then have ample room below the separate 2⁴⁸ JavaScript immediate bound in this small evaluator lane. Never treat a host limit as a theorem hypothesis. The timed run included 36 batches of up to 12 queries and driver startup. Peak RSS is Linux `RUSAGE_CHILDREN`, not the combined footprint.
 - [variants.py](tests/variants.py) runs the original rows first. For each bad definition it edits only a temporary copy of the candidate and requires the **specific** divergent pair of answers. Example: a body of half-width 1 moves from x=0 to 3 toward a wall beginning at x=3. The exact entry is distance 2; rounding odd lower faces up to the next even coordinate changes this to endpoint-only contact and incorrectly returns Clear. A second source behind a skipped wall exposes the wrong rank and distance, not just a changed Boolean. The output is `leg:distance:rank:tag`, or `.` for Clear.
+
+The [contract self-check](CHECK.md) includes a changing helper under a frozen declaration, attempted repinning, and the exact wrong winner that the ordinary comparison rejects. These are controls on an unsigned proposal, not failed proof terms. Check the manifest identity externally before relying on this checkout. The [independent rational oracle](independent/adversary.py) reuses the output driver, not the candidate geometry or scale conversion.
+
+```bash
+run python3 -IB "$kit/independent/adversary.py" "$kit" | cmp - "$kit/independent/adversary.txt"
+
+# Historical R1 parser observation, not a pass requirement on the new encoder.
+# Use the exact pre-fix harness in an empty directory, preserving the corrected one.
+old=$(mktemp -d)
+rev=eb675eb88fec9df332d69538ea72cf2c1eb9cc5a
+sub=docs/reviews/evidence/2026-12-14-i95-contact
+git archive "$rev" "$sub/tests" "$sub/unsigned" | tar -x -C "$old"
+run python3 -IB "$kit/independent/literals.py" "$old/$sub" | cmp - "$kit/independent/literals.txt"
+```
+
+The two independent scripts omit one trailing blank line from the review copies. Their outputs are unmodified. The historical literal observation intentionally records three parse failures; the current encoder instead rejects those inputs before emission and executes the neighboring valid ones. No front-end error counts as a counterexample.
 
 ## Real kernel checks
 

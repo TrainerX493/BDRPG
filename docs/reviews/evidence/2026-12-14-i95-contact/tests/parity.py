@@ -37,7 +37,9 @@ def scaled(xs):
     return Q(d, gcd(*(int(Q(x) * d) for x in xs)))
 
 def nat(x):
-    assert Q(x).denominator == 1 and 0 <= x < 2**44  # Headroom for sums and doubling.
+    # The pinned front end parses literal naturals only through 2**32 - 1.
+    if Q(x).denominator != 1 or not 0 <= x < 2**32:
+        raise ValueError("unsupported natural literal", x)
     return str(int(x)) + "n"
 
 def listing(items):
