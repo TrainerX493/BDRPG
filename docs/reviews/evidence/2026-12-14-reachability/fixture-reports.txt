@@ -1,0 +1,35 @@
+# Commit deab1f192ebfee92edeb59a921c1b0fc0b1eb4e4, rustc 1.100.1. ABBEY is a fresh 'cargo run --example demo_project -- ABBEY'.
+
+$ cargo run -q --example reachability -- cardinal
+Start at 10 at (-1, 0) elevation 0
+Reachable: 4 of 4 Tile Spaces
+Unreachable: none
+No way back: none
+exit 0
+
+$ cargo run -q --example reachability -- archive
+Start at 1 at (0, 1) elevation 0
+Reachable: 5 of 5 Tile Spaces
+Unreachable: none
+No way back: none
+exit 0
+
+$ cargo run -q --example reachability -- project ABBEY 1
+Start at 288 at (11, 12) elevation 0
+Reachable: 158 of 158 Tile Spaces
+Unreachable: none
+No way back: none
+exit 0
+
+$ cargo run -q --example reachability -- project ABBEY 9
+Unknown map ID 9
+exit 1
+
+$ cargo run -q --example reachability -- 
+Usage: reachability project DIR MAP_ID | reachability <cardinal|archive>
+exit 1
+
+$ cargo run -q --example reachability -- cardinal extra
+Usage: reachability project DIR MAP_ID | reachability <cardinal|archive>
+exit 1
+

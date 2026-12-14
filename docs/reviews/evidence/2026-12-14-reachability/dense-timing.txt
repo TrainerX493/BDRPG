@@ -1,0 +1,9 @@
+# Wall time of `target/release/examples/reachability project DIR 1` on maps from
+# `cargo run --release --example dense_project -- DIR SIZE` (filled square, exterior walls).
+# Includes opening the project and compiling the map. Release build of deab1f1, rustc 1.100.1,
+# 4-core x86_64 cloud VM, nothing else building. Each route is replayed from Start, so cost
+# grows faster than the space count.
+size 32   (1,024 spaces):  0.015s 0.014s 0.013s
+size 64   (4,096 spaces):  0.092s 0.094s 0.093s
+size 128 (16,384 spaces):  0.898s 0.790s 0.772s
+Every space was reachable with a way back in all nine runs.
