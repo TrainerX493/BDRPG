@@ -1,6 +1,7 @@
 #![cfg(not(target_family = "wasm"))]
 
 use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, NodeId};
+use bdrpg::navigation::FollowError;
 use bdrpg::project::{ManifestProblem, MapEditError, MapId, Project};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use bdrpg::storage::SaveError;
@@ -329,6 +330,53 @@ fn toggling_exterior_walls_is_one_undo_step() {
     assert!(session.undo());
     assert_eq!(session.compiled().generated_walls().len(), 4);
     assert!(!session.can_undo());
+}
+
+#[test]
+fn setting_the_first_start_refreshes_playability_and_survives_reopen() {
+    let dir = TestDir::new();
+    let mut session = session(&dir, &[Cell::new(0, 0, 4)]);
+    let start = NodeId(1);
+    assert_eq!(session.playable(), Err(FollowError::MissingStart));
+    assert!(session.set_start(start).unwrap());
+    assert!(session.playable().is_ok());
+    assert_eq!(session.compiled().try_preview().unwrap().current(), start);
+    assert!(session.undo());
+    assert_eq!(session.playable(), Err(FollowError::MissingStart));
+    assert!(session.redo());
+    session.save().unwrap();
+
+    let reopened = Session::open(&dir.0, None).unwrap();
+    assert_eq!(reopened.map().dungeon().start(), Some(start));
+    assert_eq!(reopened.compiled().try_preview().unwrap().current(), start);
+}
+
+#[test]
+fn moving_the_start_is_one_step_and_unchanged_or_missing_floors_keep_redo() {
+    let dir = TestDir::new();
+    let (old, new) = (NodeId(1), NodeId(2));
+    let mut session = session_with(
+        &dir,
+        &[Cell::new(0, 0, 0), Cell::new(0, 0, 10)],
+        &[Edit::SetStart(Some(old))],
+    );
+    assert!(session.set_start(new).unwrap());
+    assert_eq!(session.revision(), 1);
+    assert!(session.unsaved());
+    assert_eq!(session.compiled().try_preview().unwrap().current(), new);
+    assert!(session.undo());
+    assert_eq!(session.map().dungeon().start(), Some(old));
+    assert!(!session.set_start(old).unwrap());
+    assert_eq!(
+        session.set_start(NodeId(3)),
+        Err(MapEditError::Edit(EditError::MissingNode(NodeId(3))))
+    );
+    assert_eq!(session.compiled().try_preview().unwrap().current(), old);
+    assert_eq!(session.revision(), 0);
+    assert!(!session.can_undo());
+    assert!(!session.unsaved());
+    assert!(session.redo());
+    assert_eq!(session.map().dungeon().start(), Some(new));
 }
 
 #[test]

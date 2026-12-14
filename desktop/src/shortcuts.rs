@@ -35,12 +35,15 @@ impl Action {
             Self::Quit => dialogs::request(editor, After::Quit),
             Self::Undo => {
                 editor.session.undo();
+                editor.canvas.inspection.refresh(&editor.session);
             }
             Self::Redo | Self::AlternateRedo => {
                 editor.session.redo();
+                editor.canvas.inspection.refresh(&editor.session);
             }
             Self::Brush(tool) => {
                 editor.session.cancel_stroke();
+                editor.canvas.inspection.set_picking(false);
                 editor.session.tool = tool;
             }
             Self::Palette => editor.canvas.request_palette(),
@@ -567,9 +570,13 @@ pub(crate) mod tests {
             }
             ctx.run_ui(raw, |ui| {
                 route(ui.ctx(), editor);
-                editor
-                    .canvas
-                    .show(ui, &mut editor.session, &mut editor.message, &editor.keymap);
+                editor.canvas.show(
+                    ui,
+                    &mut editor.session,
+                    &mut editor.message,
+                    &editor.keymap,
+                    editor.inventory.is_some(),
+                );
             })
             .drop_without_applying_deltas();
         };
@@ -950,9 +957,13 @@ pub(crate) mod tests {
             };
             ctx.run_ui(raw, |ui| {
                 route(ui.ctx(), editor);
-                editor
-                    .canvas
-                    .show(ui, &mut editor.session, &mut editor.message, &editor.keymap);
+                editor.canvas.show(
+                    ui,
+                    &mut editor.session,
+                    &mut editor.message,
+                    &editor.keymap,
+                    editor.inventory.is_some(),
+                );
             })
             .drop_without_applying_deltas();
         };

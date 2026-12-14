@@ -4,6 +4,7 @@ mod capture;
 mod dialogs;
 mod folder_picker;
 mod input;
+mod inspect;
 mod palette;
 mod remote;
 mod shortcuts;
@@ -162,8 +163,9 @@ struct Editor {
     bench: Option<bench::Bench>,
     dialog: Option<Dialog>,
     keymap: Keymap,
-    /// The Map List row whose details the Inspector shows.
+    /// Highlighted in Map List, independently of the open map or its inspected object.
     selected: MapId,
+    inventory: Option<workspace::Inventory>,
     renaming: Option<Rename>,
     left_open: bool,
     right_open: bool,
@@ -185,6 +187,7 @@ impl Editor {
     ) -> Self {
         Self {
             selected: session.map_id(),
+            inventory: None,
             keymap,
             session,
             canvas: Canvas::new(view),
@@ -201,6 +204,7 @@ impl Editor {
 
     fn replace_session(&mut self, session: Session) {
         self.selected = session.map_id();
+        self.inventory = None;
         self.session = session;
         self.canvas = Canvas::new(None);
         self.renaming = None;

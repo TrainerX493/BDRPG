@@ -7,7 +7,7 @@ mod stroke;
 pub use fill::{FillError, FillMode};
 pub use stroke::{nearest_edge, BrushShape, BrushSize, Point, Stroke, Tool};
 
-use bdrpg::dungeon::{Dungeon, Edit, EditError};
+use bdrpg::dungeon::{Dungeon, Edit, EditError, NodeId};
 use bdrpg::navigation::{CompiledMap, FollowError};
 use bdrpg::project::{MapEditError, MapId, Project, ProjectMap};
 use bdrpg::spatial::{Cell, Elevation};
@@ -309,6 +309,14 @@ impl Session {
             return Ok(false);
         }
         self.commit(&[Edit::SetExteriorWalls(enabled)])
+    }
+
+    /// Set the active map's start floor. Returns whether it made a new revision.
+    pub fn set_start(&mut self, id: NodeId) -> Result<bool, MapEditError> {
+        if self.map().dungeon().start() == Some(id) {
+            return Ok(false);
+        }
+        self.commit(&[Edit::SetStart(Some(id))])
     }
 
     /// Every edit must change the map, so that a commit always adds one undo step.

@@ -1,0 +1,876 @@
+//! Only the open Outliner indexes a map. Closed maps keep at most one inspected ID.
+use crate::inspect::{representative, Target};
+use crate::Editor;
+use bdrpg::dungeon::{Dungeon, NodeId};
+use bdrpg::project::MapId;
+use bdrpg::spatial::Elevation;
+use bevy_egui::egui::{self, Button, Label, Response, RichText, ScrollArea, Ui, UiBuilder};
+use editor_model::{Session, EDITABLE_ELEVATIONS};
+use std::collections::BTreeMap;
+
+#[derive(Default)]
+pub(crate) struct Inventory {
+    source: Option<(MapId, u64)>,
+    rows: Vec<Row>,
+}
+
+enum Row {
+    Heading(String),
+    Item(Target),
+}
+
+fn rows(map: &Dungeon) -> Vec<Row> {
+    let mut levels = BTreeMap::<_, Vec<_>>::new();
+    for (&id, cell) in map.floors().iter() {
+        levels.entry(cell.level).or_default().push(id);
+    }
+    let mut rows = Vec::with_capacity(
+        levels.len() + map.floors().len() + map.boundaries().len() + map.transitions().len() + 3,
+    );
+    for (level, tiles) in levels {
+        let count = tiles.len();
+        let suffix = if count == 1 { "" } else { "s" };
+        rows.push(Row::Heading(format!(
+            "Elev. {} · {count} Tile Space{suffix}",
+            level.0
+        )));
+        rows.extend(tiles.into_iter().map(|id| Row::Item(Target::Tile(id))));
+    }
+    if !map.boundaries().is_empty() {
+        rows.push(Row::Heading(format!(
+            "Boundaries ({})",
+            map.boundaries().len()
+        )));
+        rows.extend(
+            map.boundaries()
+                .iter()
+                .map(|(&edge, b)| Row::Item(Target::Boundary(edge, b.id))),
+        );
+    }
+    if !map.transitions().is_empty() {
+        rows.push(Row::Heading(format!(
+            "Stairs and portals ({})",
+            map.transitions().len()
+        )));
+        rows.extend(
+            map.transitions()
+                .keys()
+                .map(|&id| Row::Item(Target::Link(id))),
+        );
+    }
+    if let Some(id) = map.start() {
+        rows.push(Row::Item(Target::Start(id)));
+    }
+    rows
+}
+
+impl Target {
+    fn widget(self, ui: &Ui, map: MapId) -> UiBuilder {
+        let key = match self {
+            Self::Tile(id) => ("tile", id.0),
+            Self::Boundary(_, id) => ("boundary", id.0),
+            Self::Link(id) => ("link", id.0),
+            Self::Start(id) => ("start", id.0),
+        };
+        UiBuilder::new().id(ui.make_persistent_id((map.0, key)))
+    }
+
+    fn name(self, map: &Dungeon) -> String {
+        match self {
+            Self::Tile(id) => format!("Tile Space #{}", id.0),
+            Self::Boundary(edge, id) => format!("{:?} #{}", map.boundaries()[&edge].kind, id.0),
+            Self::Link(id) => format!("{:?} #{}", map.transitions()[&id].kind, id.0),
+            Self::Start(id) => format!("Start · Tile Space #{}", id.0),
+        }
+    }
+
+    fn title(self, map: &Dungeon) -> String {
+        let name = self.name(map);
+        match self {
+            Self::Tile(id) => {
+                let cell = map.floors()[&id];
+                format!("{name}   ({}, {})", cell.x, cell.z)
+            }
+            Self::Boundary(edge, _) => format!("{name} · Elev. {}", edge.level().0),
+            Self::Link(id) => {
+                let link = map.transitions()[&id];
+                format!("{name}   #{} to #{}", link.from.0, link.to.0)
+            }
+            Self::Start(_) => name,
+        }
+    }
+
+    fn details(self, map: &Dungeon) -> String {
+        let elevation = |level: Elevation| {
+            format!(
+                "Elevation {} · {} m",
+                level.0,
+                map.dimensions().height(level)
+            )
+        };
+        match self {
+            Self::Tile(id) | Self::Start(id) => {
+                let cell = map.floors()[&id];
+                format!("Cell ({}, {})\n{}", cell.x, cell.z, elevation(cell.level))
+            }
+            Self::Boundary(edge, _) => {
+                let [[x, z], [end_x, end_z]] = edge.endpoints();
+                let face = representative(map, edge).map_or_else(String::new, |(cell, side)| {
+                    format!("Cell ({}, {}) · {side:?}\n", cell.x, cell.z)
+                });
+                format!(
+                    "{face}Grid edge ({x}, {z}) to ({end_x}, {end_z})\n{}",
+                    elevation(edge.level())
+                )
+            }
+            Self::Link(id) => {
+                let link = map.transitions()[&id];
+                let endpoint = |id: NodeId| {
+                    let cell = map.floors()[&id];
+                    format!(
+                        "Tile Space #{} · Cell ({}, {})\n{}",
+                        id.0,
+                        cell.x,
+                        cell.z,
+                        elevation(cell.level)
+                    )
+                };
+                format!("From {}\nTo {}", endpoint(link.from), endpoint(link.to))
+            }
+        }
+    }
+}
+
+enum Action {
+    Inspect,
+    Frame,
+    SetStart,
+}
+
+fn start_blocker(session: &Session, target: Target) -> Option<&'static str> {
+    let Target::Tile(id) = target else {
+        return Some("Choose a Tile Space");
+    };
+    let map = session.map().dungeon();
+    if !session.editable()
+        || target
+            .level(map)
+            .is_none_or(|e| !EDITABLE_ELEVATIONS.contains(&e.0))
+    {
+        Some("The active and selected elevations must both be editable")
+    } else if map.start() == Some(id) {
+        Some("This is already the start")
+    } else {
+        None
+    }
+}
+
+// A click belongs to its actual press and release, not a later pointer position.
+pub(super) fn clicked(response: &Response) -> bool {
+    response.clicked()
+        && response.ctx.input(|input| {
+            input.focused
+                && !input.key_pressed(egui::Key::Escape)
+                && input.events.iter().all(|event| match event {
+                    egui::Event::PointerButton {
+                        pos,
+                        button: egui::PointerButton::Primary,
+                        ..
+                    } => response.interact_rect.contains(*pos),
+                    egui::Event::WindowFocused(false) => false,
+                    _ => true,
+                })
+        })
+}
+
+pub(super) fn allowed(ctx: &egui::Context, editor: &Editor) -> bool {
+    editor.was_focused
+        && editor.dialog.is_none()
+        && editor.renaming.is_none()
+        && !editor.canvas.palette_open()
+        && editor.canvas.blocked_map_press_pass != Some(ctx.cumulative_pass_nr())
+}
+
+fn start_button(ui: &mut Ui, session: &Session, target: Target) -> bool {
+    if !matches!(target, Target::Tile(_)) {
+        return false;
+    }
+    let reason = start_blocker(session, target);
+    let button = ui.add_enabled(reason.is_none(), Button::new("Set start here"));
+    if let Some(reason) = reason {
+        button.on_disabled_hover_text(reason);
+        false
+    } else {
+        clicked(&button)
+    }
+}
+
+fn apply(ctx: &egui::Context, editor: &mut Editor, owner: MapId, target: Target, action: Action) {
+    if !allowed(ctx, editor) || editor.inventory.is_none() || editor.session.map_id() != owner {
+        return;
+    }
+    let Some(bounds) = target.bounds(editor.session.map().dungeon()) else {
+        return;
+    };
+    if matches!(action, Action::SetStart)
+        && (editor.canvas.inspection.current(&editor.session) != Some(target)
+            || start_blocker(&editor.session, target).is_some())
+    {
+        return;
+    }
+    editor.canvas.blocked_map_press_pass = Some(ctx.cumulative_pass_nr());
+    editor.session.cancel_stroke();
+    editor.canvas.inspection.select(owner, target);
+    match action {
+        Action::Inspect => {}
+        Action::Frame => editor.canvas.frame_selection(bounds),
+        Action::SetStart => {
+            if let Target::Tile(id) = target {
+                editor.message = editor
+                    .session
+                    .set_start(id)
+                    .err()
+                    .map(|err| format!("Could not set the start: {err}"));
+            }
+        }
+    }
+    ctx.request_repaint();
+}
+
+pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
+    let session = &editor.session;
+    let owner = session.map_id();
+    let current = editor.canvas.inspection.current(session);
+    let reveal = std::mem::take(&mut editor.canvas.inspection.reveal);
+    let inventory = editor.inventory.as_mut().expect("Outliner is open");
+    let name = session.map().name.replace(['\n', '\r'], " ");
+    let caption = format!("Open map {} · {name}", owner.0);
+    ui.add(Label::new(caption).truncate().selectable(false));
+
+    let map = session.map().dungeon();
+    let source = (owner, session.revision());
+    let mut list = ScrollArea::vertical()
+        .id_salt("inventory")
+        .auto_shrink(false)
+        .min_scrolled_height(0.);
+    let changed = inventory.source != Some(source);
+    if changed {
+        if inventory.source.is_none_or(|(id, _)| id != owner) {
+            list = list.vertical_scroll_offset(0.);
+        }
+        inventory.rows = rows(map);
+        inventory.source = Some(source);
+    }
+    if inventory.rows.is_empty() {
+        ui.take_available_height();
+        ui.add(Label::new("No Tile Spaces.").selectable(false));
+        return;
+    }
+    let height = ui.spacing().interact_size.y;
+    if (reveal || changed) && current.is_some() {
+        if let Some(i) = inventory
+            .rows
+            .iter()
+            .position(|row| matches!(row, Row::Item(t) if Some(*t) == current))
+        {
+            let step = height + ui.spacing().item_spacing.y;
+            let offset = i as f32 * step + (height - ui.available_height()) * 0.5;
+            let end = inventory.rows.len() as f32 * step
+                - ui.spacing().item_spacing.y
+                - ui.available_height();
+            list = list.vertical_scroll_offset(offset.clamp(0., end.max(0.)));
+        }
+    }
+    let mut command = None;
+    list.show_rows(ui, height, inventory.rows.len(), |ui, range| {
+        for row in &inventory.rows[range] {
+            let size = egui::vec2(ui.available_width(), height);
+            match row {
+                Row::Heading(title) => {
+                    ui.add_sized(
+                        size,
+                        Label::new(RichText::new(title).strong())
+                            .truncate()
+                            .selectable(false),
+                    );
+                }
+                Row::Item(target) => {
+                    let target = *target;
+                    ui.scope_builder(target.widget(ui, owner), |ui| {
+                        let button = Button::selectable(current == Some(target), target.title(map))
+                            .min_size(size)
+                            .truncate();
+                        let row = ui.add(button).on_hover_ui(|ui| {
+                            ui.strong(target.name(map));
+                            ui.label(target.details(map));
+                        });
+                        if clicked(&row) || row.secondary_clicked() {
+                            command = Some((target, Action::Inspect));
+                        }
+                        row.context_menu(|ui| {
+                            if clicked(&ui.button("Frame selection")) {
+                                command = Some((target, Action::Frame));
+                                ui.close();
+                            }
+                            if start_button(ui, session, target) {
+                                command = Some((target, Action::SetStart));
+                                ui.close();
+                            }
+                        });
+                    });
+                }
+            }
+        }
+    });
+    if let Some((target, action)) = command {
+        apply(ui.ctx(), editor, owner, target, action);
+    }
+}
+
+pub(super) fn inspector(ui: &mut Ui, editor: &mut Editor, target: Target) {
+    let session = &editor.session;
+    let owner = session.map_id();
+    let map = session.map().dungeon();
+    let mut action = None;
+    ui.scope_builder(target.widget(ui, owner), |ui| {
+        super::header(ui, "Inspector", |ui| {
+            let text = if ui.available_width() >= 100. {
+                "Frame selection"
+            } else {
+                "Frame"
+            };
+            if clicked(&ui.small_button(text).on_hover_text("Frame selection")) {
+                action = Some(Action::Frame);
+            }
+        });
+        ScrollArea::vertical()
+            .min_scrolled_height(0.)
+            .show(ui, |ui| {
+                ui.strong(target.name(map));
+                ui.label(target.details(map));
+                if start_button(ui, session, target) {
+                    action = Some(Action::SetStart);
+                }
+            });
+    });
+    if let Some(action) = action {
+        apply(ui.ctx(), editor, owner, target, action);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Editor, Keymap};
+    use bdrpg::dungeon::{
+        Boundary, BoundaryId, BoundaryKind, Edit, Transition, TransitionId, TransitionKind,
+    };
+    use bdrpg::metrics::Dimensions;
+    use bdrpg::project::Project;
+    use bdrpg::spatial::{Cell, Elevation, Side};
+    use editor_model::Tool;
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::{NodeT, Queryable};
+    use egui_kittest::Harness;
+
+    fn stacked() -> Dungeon {
+        Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(Dimensions {
+                    elevation_mm: 500,
+                    ..Dimensions::default()
+                }),
+                Edit::SetExteriorWalls(true),
+                Edit::Paint(NodeId(91), Cell::new(5, -4, -2)),
+                Edit::Paint(NodeId(8), Cell::new(5, -4, 4)),
+                Edit::Paint(NodeId(2), Cell::new(6, -4, -2)),
+                Edit::SetBoundary(
+                    NodeId(2),
+                    Side::West,
+                    Boundary {
+                        id: BoundaryId(7),
+                        kind: BoundaryKind::Door,
+                    },
+                ),
+                Edit::Open(NodeId(91), Side::North),
+                Edit::AddTransition(Transition {
+                    id: TransitionId(5),
+                    from: NodeId(8),
+                    to: NodeId(2),
+                    kind: TransitionKind::Portal,
+                }),
+                Edit::AddTransition(Transition {
+                    id: TransitionId(3),
+                    from: NodeId(2),
+                    to: NodeId(8),
+                    kind: TransitionKind::Stair,
+                }),
+                Edit::SetStart(Some(NodeId(91))),
+            ])
+            .unwrap()
+    }
+
+    #[test]
+    fn groups_by_elevation_and_shows_each_authored_side_and_directed_link_once() {
+        let map = stacked();
+        let items = rows(&map);
+        let titles: Vec<_> = items
+            .iter()
+            .map(|row| match row {
+                Row::Heading(title) => title.clone(),
+                Row::Item(target) => target.title(&map),
+            })
+            .collect();
+        assert_eq!(
+            titles,
+            [
+                "Elev. -2 · 2 Tile Spaces",
+                "Tile Space #2   (6, -4)",
+                "Tile Space #91   (5, -4)",
+                "Elev. 4 · 1 Tile Space",
+                "Tile Space #8   (5, -4)",
+                "Boundaries (2)",
+                "Opening #8 · Elev. -2",
+                "Door #7 · Elev. -2",
+                "Stairs and portals (2)",
+                "Stair #3   #2 to #8",
+                "Portal #5   #8 to #2",
+                "Start · Tile Space #91",
+            ]
+        );
+        let details = |i: usize| {
+            let Row::Item(target) = items[i] else {
+                panic!("expected an object")
+            };
+            target.details(&map)
+        };
+        assert_eq!(details(11), "Cell (5, -4)\nElevation -2 · -1 m");
+        assert_eq!(
+            details(7),
+            "Cell (6, -4) · West\nGrid edge (6, -4) to (6, -3)\nElevation -2 · -1 m"
+        );
+        assert_eq!(details(9), "From Tile Space #2 · Cell (6, -4)\nElevation -2 · -1 m\nTo Tile Space #8 · Cell (5, -4)\nElevation 4 · 2 m");
+    }
+
+    fn panel(session: Session) -> Harness<'static, Editor> {
+        let editor = Editor::new(session, Keymap::for_capture(), None, None);
+        let mut panel = Harness::builder()
+            .with_size(egui::vec2(230., 200.))
+            .build_ui_state(
+                |ui, editor| super::super::project_panel(ui, editor, &mut false),
+                editor,
+            );
+        panel.run();
+        panel
+    }
+
+    #[test]
+    fn browsing_the_open_map_preserves_the_map_list_brush_and_project() {
+        let root = tempfile::tempdir().unwrap();
+        let mut project = Project::default();
+        let first = project.add_map("Abbey".into(), stacked()).unwrap();
+        let second = project.add_map("Cellars".into(), stacked()).unwrap();
+        project.save(root.path()).unwrap();
+        let mut panel = panel(Session::open(root.path(), None).unwrap());
+        panel.get_by_label("2  Cellars").click();
+        panel.run();
+        panel.state_mut().session.tool = Tool::Door;
+        panel.state_mut().session.elevation = Elevation(-3);
+        panel.get_by_label("Outliner").click();
+        panel.run();
+        assert!(panel.query_by_value("Open map 1 · Abbey").is_some());
+        assert!(panel.query_by_label("Tile Space #91   (5, -4)").is_some());
+        assert!(panel
+            .get_by_role_and_label(Role::Button, "+")
+            .accesskit_node()
+            .is_disabled());
+        panel.get_by_label("Tile Space #2   (6, -4)").click();
+        panel.run();
+        assert_eq!(current(&panel), Some(Target::Tile(NodeId(2))));
+        panel.get_by_label("Map List").click();
+        panel.run();
+        let editor = panel.state();
+        assert_eq!(editor.selected, second);
+        assert_eq!(editor.session.map_id(), first);
+        assert_eq!(editor.session.tool, Tool::Door);
+        assert_eq!(editor.session.elevation, Elevation(-3));
+        assert_eq!(editor.session.map().dungeon(), &stacked());
+        assert_eq!(editor.session.revision(), 0);
+        assert!(
+            !editor.session.unsaved() && !editor.session.can_undo() && !editor.session.can_redo()
+        );
+        assert!(panel.state_mut().session.open_map(second));
+        panel.get_by_label("Outliner").click();
+        panel.run();
+        assert_eq!(current(&panel), None);
+        panel.get_by_label("Tile Space #91   (5, -4)").click();
+        panel.run();
+        assert_eq!(current(&panel), Some(Target::Tile(NodeId(91))));
+        panel.get_by_label("Map List").click();
+        panel.run();
+        assert!(panel.state_mut().session.open_map(first));
+        panel.get_by_label("Outliner").click();
+        panel.run();
+        assert_eq!(current(&panel), Some(Target::Tile(NodeId(2))));
+        panel.get_by_label("Map List").click();
+        panel.run();
+        panel.get_by_label("+").click();
+        panel.run();
+        assert!(panel.state().renaming.is_some());
+        assert!(panel
+            .get_by_label("Outliner")
+            .accesskit_node()
+            .is_disabled());
+    }
+
+    #[test]
+    fn refreshes_on_edits_undo_redo_and_same_numbered_maps_in_a_new_project() {
+        let root = tempfile::tempdir().unwrap();
+        let mut panel = panel(Session::create(root.path()).unwrap());
+        panel.get_by_label("Outliner").click();
+        panel.run();
+        assert!(panel.query_by_value("No Tile Spaces.").is_some());
+        let session = &mut panel.state_mut().session;
+        session.begin_stroke((3.5, 2.5));
+        assert!(session.finish_stroke().unwrap());
+        panel.run();
+        let tile = "Tile Space #1   (3, 2)";
+        panel.get_by_label(tile).click();
+        panel.run();
+        assert_eq!(current(&panel), Some(Target::Tile(NodeId(1))));
+        crate::shortcuts::Action::Undo.run(panel.state_mut());
+        panel.run();
+        assert!(panel.query_by_label(tile).is_none());
+        assert!(panel.state_mut().session.redo());
+        panel.run();
+        assert!(panel.query_by_label(tile).is_some());
+        assert_eq!(current(&panel), None);
+        panel.get_by_label(tile).click();
+        panel.run();
+        assert!(current(&panel).is_some());
+        panel.run();
+        let replacement = tempfile::tempdir().unwrap();
+        let mut project = Project::default();
+        project.add_map("New".into(), stacked()).unwrap();
+        project.save(replacement.path()).unwrap();
+        panel
+            .state_mut()
+            .replace_session(Session::open(replacement.path(), None).unwrap());
+        panel.run();
+        assert!(panel.state().inventory.is_none());
+        assert_eq!(current(&panel), None);
+        panel.get_by_label("Outliner").click();
+        panel.run();
+        assert!(panel.query_by_label("Tile Space #2   (6, -4)").is_some());
+    }
+
+    fn workspace(session: Session, scale: f32) -> Harness<'static, Editor> {
+        let editor = Editor::new(session, Keymap::for_capture(), None, None);
+        let mut h = Harness::builder()
+            .with_size(egui::vec2(1366., 768.) / scale)
+            .with_pixels_per_point(scale)
+            .build_ui_state(
+                |ui, editor| {
+                    crate::shortcuts::route(ui.ctx(), editor);
+                    super::super::show(ui, editor);
+                },
+                editor,
+            );
+        h.run();
+        h.get_by_label("Outliner").click();
+        h.run();
+        assert!(h.state().canvas.inspection.picking);
+        h
+    }
+
+    fn click_at(h: &mut Harness<'_, Editor>, pos: egui::Pos2) {
+        h.hover_at(pos);
+        for pressed in [true, false] {
+            h.event(egui::Event::PointerButton {
+                pos,
+                pressed,
+                button: egui::PointerButton::Primary,
+                modifiers: egui::Modifiers::NONE,
+            });
+        }
+        h.run();
+    }
+
+    fn current(h: &Harness<'_, Editor>) -> Option<Target> {
+        h.state().canvas.inspection.current(&h.state().session)
+    }
+
+    fn inspector_rect(h: &Harness<'_, Editor>) -> egui::Rect {
+        egui::containers::panel::PanelState::load(&h.ctx, "inspector".into())
+            .unwrap()
+            .outer_rect
+    }
+
+    fn assert_details_visible(h: &Harness<'_, Editor>, target: Target, panel: egui::Rect) {
+        assert_eq!(inspector_rect(h).bottom(), panel.bottom());
+        let details = target.details(h.state().session.map().dungeon());
+        let (text, clip) = h
+            .output()
+            .shapes
+            .iter()
+            .find_map(|shape| match &shape.shape {
+                egui::Shape::Text(t) if t.galley.text() == details => Some((t, shape.clip_rect)),
+                _ => None,
+            })
+            .expect("Inspector details");
+        let bounds = text.visual_bounding_rect();
+        // Glyphs can snap left by a fraction of a pixel at 1.5×. Keep the vertical clip exact.
+        let snap = egui::vec2(1. / h.ctx.pixels_per_point(), 0.);
+        assert!(
+            !text.galley.elided && clip.expand2(snap).contains_rect(bounds),
+            "{target:?} panel {panel:?}, text {bounds:?}, clip {clip:?}, elided {}, {}×",
+            text.galley.elided,
+            h.ctx.pixels_per_point()
+        );
+        if matches!(target, Target::Tile(_)) {
+            let button = h.get_by_label("Set start here").rect();
+            assert!(
+                panel.top() <= button.top() && button.bottom() <= panel.bottom(),
+                "{target:?} in {panel:?}, button {button:?} at {}",
+                h.ctx.pixels_per_point()
+            );
+        }
+    }
+
+    #[test]
+    fn map_picks_walk_the_stack_reveal_the_row_and_never_change_the_paint_level() {
+        use Target::{Link, Start, Tile};
+        let root = tempfile::tempdir().unwrap();
+        let mut project = Project::default();
+        project.add_map("Abbey".into(), stacked()).unwrap();
+        project.save(root.path()).unwrap();
+        for (scale, resize) in [(1., false), (1.5, false), (1., true), (1.5, true)] {
+            let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+            if resize {
+                h.set_size(egui::vec2(1280., 720.) / scale);
+                h.run();
+                let divider = inspector_rect(&h).center_bottom();
+                let end = divider + egui::vec2(0., 65.);
+                h.hover_at(divider);
+                h.drag_at(divider);
+                h.hover_at(end);
+                h.drop_at(end);
+                h.run();
+            }
+            let panel = inspector_rect(&h);
+            let expected = if resize { 215. } else { 150. };
+            assert!((panel.height() - expected).abs() <= 1., "{panel:?}");
+            let (frame, view) = h.state().canvas.drawn.unwrap();
+            let at = frame.center() + (egui::vec2(5.5, -3.5) - view.center) * view.zoom;
+            for target in [
+                Tile(NodeId(91)),
+                Start(NodeId(91)),
+                Tile(NodeId(8)),
+                Link(TransitionId(3)),
+                Link(TransitionId(5)),
+                Tile(NodeId(91)),
+            ] {
+                click_at(&mut h, at);
+                assert_eq!(current(&h), Some(target));
+                let map = h.state().session.map().dungeon();
+                let title = target.title(map);
+                let row = h.get_by_role_and_label(Role::Button, &title);
+                assert_eq!(
+                    row.accesskit_node().toggled(),
+                    Some(egui::accesskit::Toggled::True)
+                );
+                assert_details_visible(&h, target, panel);
+            }
+            click_at(&mut h, frame.center());
+            let edge = Cell::new(6, -4, -2).edge(Side::West);
+            let door = Target::Boundary(edge, BoundaryId(7));
+            assert_eq!(current(&h), Some(door));
+            assert_details_visible(&h, door, panel);
+            assert!(h.query_by_label("Set start here").is_none());
+            assert_eq!(h.state().session.elevation, Elevation(-2));
+            assert_eq!(h.state().session.revision(), 0);
+            assert!(!h.state().session.unsaved());
+            h.get_by_label("Map List").click();
+            h.run();
+            assert_eq!(inspector_rect(&h).bottom(), panel.bottom());
+            let label = h.get_by_label("Tile Spaces").rect();
+            assert!(
+                panel.top() <= label.top() && label.bottom() <= panel.bottom(),
+                "{panel:?}, label {label:?}"
+            );
+            h.get_by_label("Outliner").click();
+            h.run();
+            assert_details_visible(&h, door, panel);
+            h.key_press(egui::Key::F);
+            h.run();
+            assert!(!h.state().canvas.inspection.picking);
+            let (frame, view) = h.state().canvas.drawn.unwrap();
+            click_at(
+                &mut h,
+                frame.center() + (egui::vec2(7.5, -3.5) - view.center) * view.zoom,
+            );
+            assert!(h
+                .state()
+                .session
+                .map()
+                .dungeon()
+                .at(Cell::new(7, -4, -2))
+                .is_some());
+        }
+    }
+
+    #[test]
+    fn moving_the_start_clears_its_selection_even_after_undo() {
+        let root = tempfile::tempdir().unwrap();
+        let mut project = Project::default();
+        let owner = project.add_map("Abbey".into(), stacked()).unwrap();
+        project.save(root.path()).unwrap();
+        let mut h = workspace(Session::open(root.path(), None).unwrap(), 1.);
+        let old = Target::Start(NodeId(91));
+        h.state_mut().canvas.inspection.select(owner, old);
+        h.run();
+        assert_eq!(current(&h), Some(old));
+        assert!(h.state_mut().session.set_start(NodeId(2)).unwrap());
+        h.run();
+        assert_eq!(current(&h), None);
+        assert!(h.state_mut().session.undo());
+        h.run();
+        assert_eq!(h.state().session.map().dungeon().start(), Some(NodeId(91)));
+        assert_eq!(current(&h), None);
+    }
+
+    #[test]
+    fn the_inspector_frames_a_tile_and_only_an_explicit_edit_moves_the_start() {
+        let root = tempfile::tempdir().unwrap();
+        let mut project = Project::default();
+        let owner = project.add_map("Abbey".into(), stacked()).unwrap();
+        let other = project.add_map("Cellars".into(), stacked()).unwrap();
+        project.save(root.path()).unwrap();
+        let mut h = workspace(Session::open(root.path(), None).unwrap(), 1.5);
+        h.get_by_label("Tile Space #2   (6, -4)").click();
+        h.run();
+        let tile = Target::Tile(NodeId(2));
+        assert_eq!(current(&h), Some(tile));
+        h.get_by_label("Frame selection").click();
+        h.run();
+        assert_eq!(
+            h.state().canvas.drawn.unwrap().1.center,
+            egui::vec2(6.5, -3.5)
+        );
+        let ctx = h.ctx.clone();
+        apply(&ctx, h.state_mut(), other, tile, Action::SetStart);
+        apply(
+            &ctx,
+            h.state_mut(),
+            owner,
+            Target::Tile(NodeId(8)),
+            Action::SetStart,
+        );
+        h.state_mut().session.elevation = Elevation(13);
+        h.run();
+        assert!(h
+            .get_by_label("Set start here")
+            .accesskit_node()
+            .is_disabled());
+        assert_eq!(h.state().session.revision(), 0);
+        h.state_mut().session.elevation = Elevation(-2);
+        h.run();
+        h.get_by_label("Set start here").click();
+        h.run();
+        assert_eq!(h.state().session.map().dungeon().start(), Some(NodeId(2)));
+        assert_eq!(
+            h.state().session.project().maps()[&other].dungeon(),
+            &stacked()
+        );
+        assert!(h
+            .get_by_label("Set start here")
+            .accesskit_node()
+            .is_disabled());
+        crate::shortcuts::Action::Undo.run(h.state_mut());
+        h.run();
+        assert_eq!(h.state().session.map().dungeon(), &stacked());
+        assert!(!h.state().session.can_undo() && h.state().session.can_redo());
+
+        h.get_by_label("Tile Space #91   (5, -4)").click_secondary();
+        h.run();
+        let center = h.state().canvas.drawn.unwrap().0.center();
+        h.get_all_by_label("Frame selection")
+            .find(|button| button.rect().center().x < center.x)
+            .expect("row context menu")
+            .click();
+        h.run();
+        assert_eq!(
+            h.state().canvas.drawn.unwrap().1.center,
+            egui::vec2(5.5, -3.5)
+        );
+        assert!(h.state().session.can_redo());
+    }
+
+    #[test]
+    fn dense_map_reveals_the_last_row_and_choosing_the_same_palette_tool_resumes_painting() {
+        let root = tempfile::tempdir().unwrap();
+        let mut project = Project::default();
+        let edits: Vec<_> = (0..512)
+            .map(|i| Edit::Paint(NodeId(i as u64 + 1), Cell::new(i % 32, i / 32, 0)))
+            .collect();
+        project
+            .add_map("Hall".into(), Dungeon::default().edited(&edits).unwrap())
+            .unwrap();
+        project.save(root.path()).unwrap();
+        let mut h = workspace(Session::open(root.path(), None).unwrap(), 1.5);
+        let row = "Tile Space #512   (31, 15)";
+        assert!(h.query_by_label(row).is_none());
+        h.state_mut()
+            .canvas
+            .set_view(crate::canvas::View::new(egui::vec2(31.5, 15.5), 32.));
+        h.run();
+        let center = h.state().canvas.drawn.unwrap().0.center();
+        click_at(&mut h, center);
+        let selected = h.get_by_label(row);
+        assert_eq!(
+            selected.accesskit_node().toggled(),
+            Some(egui::accesskit::Toggled::True)
+        );
+        assert!(selected.rect().bottom() < h.get_by_label("Brushes").rect().top());
+        assert!(h.query_by_label("Tile Space #1   (0, 0)").is_none());
+        h.key_press(egui::Key::P);
+        h.run();
+        h.key_press(egui::Key::Escape);
+        h.run();
+        assert!(h.state().canvas.inspection.picking && !h.state().canvas.palette_open());
+        h.key_press(egui::Key::P);
+        h.run();
+        let palette = h.ctx.memory(|m| m.area_rect("quick_tools").unwrap());
+        click_at(&mut h, palette.center() - egui::vec2(60., 46.));
+        assert!(!h.state().canvas.inspection.picking && !h.state().canvas.palette_open());
+        assert_eq!(h.state().session.tool, Tool::Floor);
+        assert!(!h.state().session.unsaved());
+    }
+
+    #[test]
+    fn a_tile_menu_targets_its_own_row_and_refuses_a_read_only_or_missing_tile() {
+        let root = tempfile::tempdir().unwrap();
+        let mut project = Project::default();
+        let map = stacked()
+            .edited(&[Edit::Paint(NodeId(100), Cell::new(6, -4, 13))])
+            .unwrap();
+        project.add_map("Abbey".into(), map).unwrap();
+        project.save(root.path()).unwrap();
+        let mut h = panel(Session::open(root.path(), None).unwrap());
+        let session = &h.state().session;
+        assert!(session.editable());
+        for id in [100, 777] {
+            assert!(start_blocker(session, Target::Tile(NodeId(id))).is_some());
+        }
+        h.get_by_label("Outliner").click();
+        h.run();
+        h.get_by_label("Tile Space #2   (6, -4)").click_secondary();
+        h.run();
+        assert_eq!(current(&h), Some(Target::Tile(NodeId(2))));
+        assert!(!h.state().session.unsaved());
+        h.get_by_label("Set start here").click();
+        h.run();
+        assert_eq!(h.state().session.map().dungeon().start(), Some(NodeId(2)));
+        assert_eq!(h.state().session.revision(), 1);
+    }
+}

@@ -5,6 +5,13 @@ use editor_model::Tool;
 
 pub const SIZE: egui::Vec2 = vec2(191., 149.);
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Outcome {
+    Open,
+    Dismissed,
+    Chosen(Tool),
+}
+
 pub struct Popup {
     anchor: Pos2,
     bounds: Rect,
@@ -53,17 +60,12 @@ impl Popup {
 
     // egui hit-tests the last pointer position, even when it moved after release.
     // Resolve the click against the buttons the user saw, before drawing again.
-    fn dismiss(
-        &mut self,
-        input: &egui::InputState,
-        limits: egui::InputOptions,
-        tool: &mut Tool,
-    ) -> bool {
+    fn dismiss(&mut self, input: &egui::InputState, limits: egui::InputOptions) -> Outcome {
         if input.key_pressed(egui::Key::Escape) {
-            return true;
+            return Outcome::Dismissed;
         }
         if self.bounds == Rect::NOTHING {
-            return false;
+            return Outcome::Open;
         }
         // primary_clicked describes the entire pass, not this release.
         for event in &input.events {
@@ -83,7 +85,7 @@ impl Popup {
                 continue;
             };
             if (button == PointerButton::Primary || !pressed) && !self.bounds.contains(pos) {
-                return true;
+                return Outcome::Dismissed;
             }
             if button != PointerButton::Primary {
                 continue;
@@ -97,12 +99,11 @@ impl Popup {
                 self.pressed = hit.map(|brush| (brush, pos, input.time));
             } else if let Some((brush, _, start)) = self.pressed.take() {
                 if hit == Some(brush) && input.time - start <= limits.max_click_duration {
-                    *tool = brush;
-                    return true;
+                    return Outcome::Chosen(brush);
                 }
             }
         }
-        false
+        Outcome::Open
     }
 }
 
@@ -110,14 +111,14 @@ pub fn show(
     ctx: &egui::Context,
     frame: Rect,
     popup: &mut Popup,
-    tool: &mut Tool,
+    tool: Tool,
     keys: &Keymap,
-) -> bool {
+) -> Outcome {
     let limits = ctx.options(|o| o.input_options);
-    if ctx.input(|i| popup.dismiss(i, limits, tool)) {
-        return true;
+    let mut outcome = ctx.input(|i| popup.dismiss(i, limits));
+    if outcome != Outcome::Open {
+        return outcome;
     }
-    let mut picked = false;
     let area = egui::Area::new("quick_tools".into())
         .order(egui::Order::Foreground)
         .movable(false)
@@ -134,12 +135,12 @@ pub fn show(
                     ui.horizontal(|ui| {
                         for (column, &(brush, _, name, _)) in row.iter().enumerate() {
                             let response =
-                                ui.add_sized(cell, egui::Button::new("").selected(*tool == brush));
+                                ui.add_sized(cell, egui::Button::new("").selected(tool == brush));
                             popup.slots[row_index * 3 + column] = response.interact_rect;
                             let center = response.rect.center();
                             let color = ui
                                 .style()
-                                .interact_selectable(&response, *tool == brush)
+                                .interact_selectable(&response, tool == brush)
                                 .text_color();
                             icon(ui.painter(), center - vec2(0., 7.), brush, color);
                             ui.painter().text(
@@ -154,8 +155,7 @@ pub fn show(
                                 keys.hint(Action::Brush(brush))
                             ));
                             if response.clicked() && !response.clicked_by(PointerButton::Primary) {
-                                *tool = brush;
-                                picked = true;
+                                outcome = Outcome::Chosen(brush);
                             }
                         }
                     });
@@ -163,7 +163,7 @@ pub fn show(
             });
         });
     popup.bounds = area.response.rect;
-    picked
+    outcome
 }
 
 fn icon(p: &egui::Painter, center: Pos2, tool: Tool, color: Color32) {
@@ -232,10 +232,9 @@ fn palette_fits_at_each_corner_and_selects_the_same_brush() {
     let frame = Rect::from_min_size(pos2(210., 48.), vec2(413., 396.));
     let root = tempfile::tempdir().unwrap();
     let keys = Keymap::from_path(Ok(root.path().join("keys")), std::path::Path::new("."));
-    let mut tool = Tool::Floor;
     let mut popup = Popup::new(frame.center());
     let mut draw = |anchor, events| {
-        let mut closed = false;
+        let mut outcome = Outcome::Open;
         ctx.run_ui(
             egui::RawInput {
                 events,
@@ -243,14 +242,14 @@ fn palette_fits_at_each_corner_and_selects_the_same_brush() {
             },
             |ui| {
                 popup.anchor = anchor;
-                closed = show(ui.ctx(), frame, &mut popup, &mut tool, &keys);
+                outcome = show(ui.ctx(), frame, &mut popup, Tool::Floor, &keys);
             },
         )
         .drop_without_applying_deltas();
-        closed
+        outcome
     };
     for anchor in [frame.min, frame.right_top(), frame.left_bottom(), frame.max] {
-        assert!(!draw(anchor, vec![]));
+        assert_eq!(draw(anchor, vec![]), Outcome::Open);
         let rect = ctx.memory(|m| m.area_rect("quick_tools").unwrap());
         assert!(frame.contains_rect(rect), "{rect:?}");
     }
@@ -263,9 +262,11 @@ fn palette_fits_at_each_corner_and_selects_the_same_brush() {
         modifiers: Modifiers::NONE,
     };
     draw(anchor, vec![Event::PointerMoved(pos)]);
-    assert!(!draw(anchor, vec![button(true)]));
-    assert!(draw(anchor, vec![button(false)]));
-    assert_eq!(tool, Tool::Wall);
+    assert_eq!(draw(anchor, vec![button(true)]), Outcome::Open);
+    assert_eq!(
+        draw(anchor, vec![button(false)]),
+        Outcome::Chosen(Tool::Wall)
+    );
 }
 
 #[test]
@@ -287,7 +288,7 @@ fn first_right_click_stays_open_at_both_ui_scales() {
             inset.center(),
         ] {
             let ctx = egui::Context::default();
-            let mut closed = false;
+            let mut outcome = Outcome::Open;
             for pressed in [true, false] {
                 let mut input = egui::RawInput::default();
                 input
@@ -304,20 +305,16 @@ fn first_right_click_stays_open_at_both_ui_scales() {
                 });
                 ctx.run_ui(input, |ui| {
                     if ui.input(|i| i.pointer.secondary_released()) {
-                        closed = show(
-                            ui.ctx(),
-                            frame,
-                            &mut Popup::new(pos),
-                            &mut Tool::Floor,
-                            &keys,
-                        );
+                        outcome = show(ui.ctx(), frame, &mut Popup::new(pos), Tool::Floor, &keys);
                     }
                 })
                 .drop_without_applying_deltas();
             }
             let rect = ctx.memory(|m| m.area_rect("quick_tools").unwrap());
             assert!(
-                !closed && rect.contains(pos) && frame.expand(0.5).contains_rect(rect),
+                outcome == Outcome::Open
+                    && rect.contains(pos)
+                    && frame.expand(0.5).contains_rect(rect),
                 "{scale}x {pos:?}: {rect:?}"
             );
         }
