@@ -75,7 +75,8 @@ Run `tools/verify.sh` from any directory. It runs these steps in order, stops at
 4. `cargo test --workspace --locked --offline` with `RUSTFLAGS="-D warnings"`, in debug and in `--release`
 5. `python3 editor/build.py`, then `node tests/workshop.mjs` and `node tests/workshop-ui.mjs`
 6. The `walk` routes in the README, compared line for line with their expected output
-7. `tests/clean-scratch.sh`, the [scratch cleanup](#scratch-cleanup) fixture test, which must leave git's global config untouched
+7. The `reachability` reports on both fixtures and on an edited project, and its error messages, compared line for line with their expected output
+8. `tests/clean-scratch.sh`, the [scratch cleanup](#scratch-cleanup) fixture test, which must leave git's global config untouched
 
 [CI](../../.github/workflows/verify.yml) runs the suite on every push and pull request, then opens the built workshop page in real Chromium with the Playwright tests in `tests/browser`. To run those yourself after the suite: `npm ci`, `npx playwright install chromium` once (add `--with-deps` on a Linux machine without the browser's system libraries), then `npm run test:browser`. CI also [checks, builds and tests the desktop editor](../../.github/workflows/desktop.yml) weekly and when the editor, the kernel or the toolchain pin changes.
 

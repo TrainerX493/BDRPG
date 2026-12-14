@@ -1,19 +1,49 @@
-//! One finite, read-only take. The dock and its trace use the same pose until readback.
+//! The first-person dock and Map View marker share the same camera pose.
+mod live;
+mod panel;
+mod pose;
 mod route;
 mod scene;
 
 use bdrpg::navigation::CompiledMap;
 use bevy_egui::egui::{self, pos2, vec2, Color32, Rect, Stroke, TextureHandle};
 use editor_model::Session;
+pub(crate) use live::Control;
+pub(crate) use panel::Playback;
+use pose::Pose;
 use serde_json::{json, Value};
 use std::io::{Read, Write};
 use std::path::Path;
+
+// Each View belongs to one compiled revision.
+#[derive(Default)]
+struct View {
+    image: Option<(Pose, TextureHandle)>,
+}
+
+impl View {
+    fn show(&mut self, ui: &mut egui::Ui, map: &CompiledMap, pose: Pose, size: egui::Vec2) -> Rect {
+        let w = (2. * size.x * ui.pixels_per_point())
+            .ceil()
+            .clamp(16., 768.) as usize;
+        let render = || scene::render(map, pose.eye, pose.yaw, [w, w * 9 / 16]);
+        let opts = egui::TextureOptions::LINEAR;
+        let (previous, texture) = self
+            .image
+            .get_or_insert_with(|| (pose, ui.ctx().load_texture("preview", render(), opts)));
+        if *previous != pose || texture.size()[0] != w {
+            texture.set(render(), opts);
+            *previous = pose;
+        }
+        ui.image((texture.id(), size)).rect
+    }
+}
 
 pub(super) struct Tour {
     steps: Vec<route::Step>,
     index: usize,
     script_hash: String,
-    image: Option<TextureHandle>,
+    view: View,
     drawn: Option<Rect>,
 }
 
@@ -41,7 +71,7 @@ impl Tour {
             steps,
             index: 0,
             script_hash: blake3::hash(script.as_bytes()).to_string(),
-            image: None,
+            view: View::default(),
             drawn: None,
         })
     }
@@ -94,17 +124,7 @@ impl Tour {
             return;
         }
         let size = vec2(width, width * 9. / 16.);
-        let w = (2. * width * ui.pixels_per_point()).ceil().clamp(16., 768.) as usize;
-        if self.drawn.is_none() || self.image.as_ref().is_none_or(|image| image.size()[0] != w) {
-            let image = scene::render(map, step.eye, step.yaw, [w, w * 9 / 16]);
-            let opts = egui::TextureOptions::LINEAR;
-            match &mut self.image {
-                Some(t) => t.set(image, opts),
-                None => self.image = Some(ui.ctx().load_texture("tour", image, opts)),
-            }
-        }
-        let texture = self.image.as_ref().expect("rendered tour frame");
-        self.drawn = Some(ui.image((texture.id(), size)).rect);
+        self.drawn = Some(self.view.show(ui, map, step.pose, size));
         let state = match step.data["verdict"].as_str() {
             Some("start") => "Start",
             Some("turned") => "Turn",
@@ -125,21 +145,55 @@ impl Tour {
     }
 
     pub(super) fn marker(&self, ui: &egui::Ui, canvas: &super::Canvas, map: &CompiledMap) {
+        self.steps[self.index].pose.marker(ui, canvas, map);
+    }
+}
+
+impl Pose {
+    fn marker(self, ui: &egui::Ui, canvas: &crate::Canvas, map: &CompiledMap) {
         let Some((frame, view)) = canvas.drawn else {
             return;
         };
-        let pose = &self.steps[self.index];
         let unit = map.dimensions().cell_meters();
-        let world = pos2((pose.eye[0] / unit) as f32, (pose.eye[2] / unit) as f32);
+        let world = pos2((self.eye[0] / unit) as f32, (self.eye[2] / unit) as f32);
         let p = view.to_screen(frame, world);
         if !frame.expand(18.).contains(p) {
             return;
         }
-        let ray = vec2(pose.yaw.sin() as f32, -pose.yaw.cos() as f32);
+        let ray = vec2(self.yaw.sin() as f32, -self.yaw.cos() as f32);
         let paint = ui.painter_at(frame);
         let gold = Color32::from_rgb(255, 212, 116);
         paint.circle(p, 6., gold, Stroke::new(2., Color32::BLACK));
         paint.line_segment([p + ray * 6., p + ray * 14.], Stroke::new(3., gold));
+    }
+}
+
+#[test]
+fn the_dock_updates_one_texture_only_when_the_pose_or_pixel_width_changes() {
+    let map = bdrpg::dungeon::Dungeon::default().compile();
+    let ctx = egui::Context::default();
+    let mut view = View::default();
+    let mut first = None;
+    for (width, x, yaw, upload) in [
+        (64., 1., 0., true),
+        (63.75, 1., 0., false),
+        (80., 1., 0., true),
+        (80., 1., 1., true),
+        (80., 2., 1., true),
+        (80., 2., 1., false),
+    ] {
+        let pose = Pose {
+            eye: [x, 1.65, 1.],
+            yaw,
+        };
+        let output = ctx.run_ui(Default::default(), |ui| {
+            view.show(ui, &map, pose, vec2(width, width * 9. / 16.));
+        });
+        let (_, texture) = view.image.as_ref().unwrap();
+        let changed = output.textures_delta.set.contains_key(&texture.id());
+        output.drop_without_applying_deltas();
+        assert_eq!(*first.get_or_insert(texture.id()), texture.id());
+        assert_eq!(changed, upload);
     }
 }
 

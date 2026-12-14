@@ -31,7 +31,7 @@ Floors one elevation above appear faint blue and those one below appear faint re
 
 In **View**, turn **Grid** or **Generated walls** off to see the layout without those lines. Neither option edits the map. The grid also hides when you zoom far out. Hiding generated walls leaves painted walls, doors and openings visible. **Exterior walls** above the Map View changes the map itself.
 
-The workspace has the columns described under [Layout](#layout). The Inspector shows the map you highlight in Map List or the object you select in the Outliner. Preview shows a first-person view during a [scripted recording](agents/z-stack.md#scripted-motion). Interactive Play is not available yet. Drag a column's edge to resize it, and drag the line between two panels to share the height. The arrow in a panel's title, a double-click on a column's edge or the View menu hides a column, and the arrow on its thin strip brings it back.
+The workspace has the columns described under [Layout](#layout). The Inspector shows the map you highlight in Map List or the object you select in the Outliner. Preview lets you [walk the map](#walk-the-map) or watch a [scripted recording](agents/z-stack.md#scripted-motion). Drag a column's edge to resize it, and drag the line between two panels to share the height. The arrow in a panel's title, a double-click on a column's edge or the View menu hides a column, and the arrow on its thin strip brings it back.
 
 Choose a tool in Brushes and edit at the active elevation. You can edit elevations −12 to 12. The status bar marks other elevations as read-only. Pick Freehand, Line or Rectangle above the Map View. Freehand and Line use a square brush one, two or three cells wide. A two-cell brush extends east and south from the cursor. Hold Ctrl when you start dragging to lock the stroke to the first axis you move along.
 
@@ -64,6 +64,16 @@ A rejected edit leaves the map unchanged. Its entry lasts until another rejectio
 ### Quick Tool Palette
 
 Right-click in the Map View or press P to open the Quick Tool Palette. The highlighted tool matches Brushes. Hover over a tool for its shortcut. Click to select it. Press Esc or click outside to cancel. The first outside click closes the palette without changing the map or another control. Opening the palette cancels an unfinished stroke.
+
+### Walk the map
+
+In **Preview**, choose **Play** to face north at the map’s Start. To try another location, open **Outliner**, select a Tile Space and check its number in the Inspector. Choose **Play here** to start there, even on a map with no Start. The button won’t move Start or switch to another tile if there isn’t room to stand.
+
+- Press **Up** to step forward or **Down** to back up. **Left** and **Right** turn a quarter turn. Each press takes one action. Change the keys in **Edit → Shortcuts**.
+- The gold marker follows the camera. Preview shows the destination Tile Space, facing and revision. If a step is refused, the hint changes to the reason. Walk only along a single straight connection in that direction, including stairs. Preview won’t guess between routes or follow portals, and it can’t show maps with custom surfaces.
+- **Pause** freezes the view, even mid-step. **Resume** continues from there. Switching windows or hiding the right column pauses the walk. **Stop** clears the player, not the selection. A map edit that changes the revision, switching maps or opening a different project also ends the walk.
+
+Walking never edits the project or adds an undo step. The status bar describes the map’s Start, not whether you can play from a different tile.
 
 ### Shortcuts
 

@@ -1,0 +1,123 @@
+[
+  {
+    "file": "src/navigation.rs",
+    "old": "if !self.floors.contains_key(&current) {",
+    "new": "if false {",
+    "failed": [
+      "a_floor_can_be_obstructed_without_a_start_or_link_on_it"
+    ]
+  },
+  {
+    "file": "desktop/src/shortcuts.rs",
+    "old": "Control::Forward, Key::ArrowUp, \"Preview forward\"",
+    "new": "Control::Forward, Key::F16, \"Preview forward\"",
+    "failed": [
+      "shortcuts::tests::old_shortcuts_gain_preview_arrows_without_stealing_existing_keys"
+    ]
+  },
+  {
+    "file": "desktop/src/preview/panel.rs",
+    "old": "allowed && here.is_ok()",
+    "new": "allowed && here.is_ok() && start.is_ok()",
+    "failed": [
+      "preview::panel::tests::only_the_inspected_tile_can_launch_without_a_start",
+      "preview::panel::tests::play_here_uses_the_clear_upper_tile_when_start_is_blocked"
+    ]
+  },
+  {
+    "file": "desktop/src/preview/live.rs",
+    "old": "preview.try_follow(id, permit)",
+    "new": "preview.try_follow(id, |_| true)",
+    "failed": [
+      "preview::live::tests::a_door_needs_clearance_before_permission_and_neither_refusal_moves_the_player"
+    ]
+  },
+  {
+    "file": "desktop/src/preview/live.rs",
+    "old": "if choices.next().is_some() {",
+    "new": "if false {",
+    "failed": [
+      "preview::live::tests::stacked_routes_are_ambiguous_even_if_only_the_upper_one_is_clear"
+    ]
+  },
+  {
+    "file": "desktop/src/workspace.rs",
+    "old": "if live {\n            ui.take_available_height();",
+    "new": "if live {\n            let _ = ui.available_height();",
+    "failed": [
+      "preview::panel::tests::live_dock_does_not_shrink_each_time_the_camera_moves"
+    ]
+  },
+  {
+    "file": "desktop/src/workspace.rs",
+    "old": "editor.play.pause();",
+    "new": "let _ = editor.play.active();",
+    "failed": [
+      "preview::panel::tests::collapsing_the_dock_pauses_instead_of_moving_offscreen"
+    ]
+  },
+  {
+    "file": "desktop/src/shortcuts.rs",
+    "old": "if !preview && matches!(binding.action, Action::Preview(_)) {",
+    "new": "if false && matches!(binding.action, Action::Preview(_)) {",
+    "failed": [
+      "shortcuts::tests::inactive_preview_leaves_arrow_keys_for_widgets"
+    ]
+  },
+  {
+    "file": "desktop/src/preview/panel.rs",
+    "old": "motion.last_time = None;",
+    "new": "let _ = motion.last_time;",
+    "failed": [
+      "preview::panel::tests::pause_freezes_the_in_flight_camera_without_queueing_a_step"
+    ]
+  },
+  {
+    "file": "desktop/src/shortcuts.rs",
+    "old": "repeat: false,\n        modifiers,\n        ..\n    } = *event",
+    "new": "repeat: _,\n        modifiers,\n        ..\n    } = *event",
+    "failed": [
+      "preview::panel::tests::remapped_movement_uses_only_fresh_keys_during_play"
+    ]
+  },
+  {
+    "file": "desktop/src/preview/panel.rs",
+    "old": "self.map == session.map_id() && self.revision == session.revision()",
+    "new": "self.map == session.map_id()",
+    "failed": [
+      "preview::panel::tests::only_a_different_map_project_or_revision_ends_play"
+    ]
+  },
+  {
+    "file": "desktop/src/preview/live.rs",
+    "old": "map.stair_flight(stair)?;",
+    "new": "return None;",
+    "failed": [
+      "preview::live::tests::only_a_directed_physical_flight_crosses_the_gap_even_at_extreme_coordinates"
+    ]
+  },
+  {
+    "file": "desktop/src/preview/panel.rs",
+    "old": "if stop {",
+    "new": "if false {",
+    "failed": [
+      "preview::panel::tests::play_walk_pause_resume_and_stop_leave_the_map_alone"
+    ]
+  },
+  {
+    "file": "desktop/src/preview.rs",
+    "old": "if *previous != pose || texture.size()[0] != w {",
+    "new": "if true {",
+    "failed": [
+      "preview::the_dock_updates_one_texture_only_when_the_pose_or_pixel_width_changes"
+    ]
+  },
+  {
+    "file": "desktop/src/preview/live.rs",
+    "old": "right.opposite()",
+    "new": "right",
+    "failed": [
+      "preview::live::tests::turn_and_step_from_an_inspected_tile_space_without_a_start"
+    ]
+  }
+]

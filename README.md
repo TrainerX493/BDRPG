@@ -17,7 +17,7 @@ mkdir -p target && cargo run --example walk -- create target/sample-dungeon
 cargo run --example walk -- project target/sample-dungeon 2 2 4 5 1
 ```
 
-The first command creates a directory containing `project.json`. The second selects map 2 and walks nodes 2, 4, 5 and 1. An existing directory is preserved. The native editor supports cardinal authoring. The docked playable preview is planned for P3. See the [implementation sequence and status](docs/ROADMAP.md).
+The first command creates a directory containing `project.json`. The second selects map 2 and walks nodes 2, 4, 5 and 1. An existing directory is preserved. The native editor lets you build a cardinal map and [walk it in Preview](docs/UI.md#walk-the-map). See the [implementation sequence and status](docs/ROADMAP.md).
 
 ## Explore Lantern Abbey in the native editor
 
@@ -34,6 +34,7 @@ Take a look around without editing the map:
 1. Choose **View → Frame map**. At elevation **0**, look for the passage at the bottom centre. It leads through a door to the square gap in the middle of the abbey.
 2. Right-click in **Map View** to open the **Quick Tool Palette** (default shortcut: **P**). Choose **Door**, then hover over a floor edge without a door. A yellow outline shows where the door would go. Don’t left-click the map.
 3. Above the map, set **Elevation** to **4**. The raised 3×3 chamber sits over the gap. Set **Elevation** back to **0** to see the two wings again.
+4. In **Preview**, choose **Play**. Press **Up** five times, one step at a time. Watch the gold marker pass through the door and climb the stairs to Tile Space #173. Turn **Left**, **Pause**, then **Resume**. Choose **Stop** to clear the marker.
 
 ## Record a first-person walk
 

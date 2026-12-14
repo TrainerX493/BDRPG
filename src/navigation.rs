@@ -530,7 +530,14 @@ impl CompiledMap {
     }
 
     pub fn try_preview(&self) -> Result<Preview<'_>, FollowError> {
-        let current = self.start.ok_or(FollowError::MissingStart)?;
+        self.try_preview_at(self.start.ok_or(FollowError::MissingStart)?)
+    }
+
+    /// Start on a chosen floor without requiring or changing the map's start.
+    pub fn try_preview_at(&self, current: NodeId) -> Result<Preview<'_>, FollowError> {
+        if !self.floors.contains_key(&current) {
+            return Err(FollowError::MissingStart);
+        }
         if let Some(&cause) = self.occupancy.get(&current) {
             return Err(FollowError::Blocked(cause));
         }
