@@ -1,6 +1,6 @@
 //! The compiled solids are axis aligned. With yaw only, each column is one plan ray.
 use bdrpg::dungeon::{BoundaryKind, TransitionId};
-use bdrpg::navigation::{Block, CompiledMap, LinkId};
+use bdrpg::navigation::{Block, CompiledMap, LinkId, StairFlight};
 use bevy_egui::egui::{Color32, ColorImage};
 use std::ops::Range;
 
@@ -9,6 +9,7 @@ const WALL: Color32 = Color32::from_rgb(197, 170, 139);
 const EXTERIOR: Color32 = Color32::from_rgb(165, 153, 139);
 const DOOR: Color32 = Color32::from_rgb(239, 162, 72);
 const TREAD: Color32 = Color32::from_rgb(228, 204, 158);
+const RISER: Color32 = Color32::from_rgb(172, 145, 108);
 const FLOOR: [Color32; 2] = [
     Color32::from_rgb(120, 109, 94),
     Color32::from_rgb(138, 125, 106),
@@ -60,9 +61,7 @@ pub(super) fn render(map: &CompiledMap, eye: [f64; 3], yaw: f64, size: [usize; 2
             continue;
         };
         if let Some(flight) = map.stair_flight(id) {
-            for &tread in &flight.treads {
-                frame.draw(tread, TREAD);
-            }
+            frame.flight(flight);
         }
     }
     // Divide after multiplying, as for walls, so adjacent blocks share exact edges.
@@ -95,6 +94,28 @@ struct Frame {
 }
 
 impl Frame {
+    fn flight(&mut self, flight: &StairFlight) {
+        // Compiled treads follow the link. Draw from the lower landing either way.
+        let start = flight.route[0];
+        let end = *flight.route.last().unwrap();
+        let uphill = start[1] < end[1];
+        let (low, high) = if uphill { (start, end) } else { (end, start) };
+        let axis = if low[0] == high[0] { 2 } else { 0 };
+        let mut bottom = low[1];
+        let count = flight.treads.len();
+        for i in 0..count {
+            let tread = flight.treads[if uphill { i } else { count - 1 - i }];
+            self.draw(tread, TREAD);
+            let mut riser = tread;
+            let front = low[axis].clamp(tread.min[axis], tread.max[axis]);
+            riser.min[axis] = front;
+            riser.max[axis] = front;
+            riser.min[1] = bottom;
+            self.draw(riser, RISER);
+            bottom = tread.min[1];
+        }
+    }
+
     fn draw(&mut self, block: Block, color: Color32) {
         let [x, y, z] = self.eye;
         let [x0, low, z0] = [block.min[0] - x, block.min[1] - y, block.min[2] - z];
@@ -108,9 +129,10 @@ impl Frame {
         let extent = self.sin.abs() * rx + self.cos.abs() * rz;
         let near = (center - extent).max(0.0);
         let far = (center + extent).min(self.far);
-        if near >= far || span(-high, -low, near, far, height, self.focal).is_empty() {
+        if near > far || far <= 0.0 || span(-high, -low, near, far, height, self.focal).is_empty() {
             return;
         }
+        let riser = x0 == x1 || z0 == z1;
         let side = self.cos * cx + self.sin * cz;
         let radius = self.cos.abs() * rx + self.sin.abs() * rz;
         let (plane, cap) = if low >= 0.0 {
@@ -124,7 +146,13 @@ impl Frame {
             let (nz, fz) = slab(z0, z1, dz);
             let enter = nx.max(nz).max(0.0);
             let exit = fx.min(fz).min(self.far);
-            if enter >= exit {
+            // A ray crosses a riser at one depth; a ray along its edge sees no face.
+            let visible = if riser {
+                enter == exit && enter > 0.0
+            } else {
+                enter < exit
+            };
+            if !visible {
                 continue;
             }
             let face = if nx > nz {
@@ -139,7 +167,7 @@ impl Frame {
                 }
                 let slope = (height as f64 * 0.5 - row as f64 - 0.5) / self.focal;
                 let hit = slope * enter;
-                let vertical = low < hit && hit < high;
+                let vertical = riser || (low < hit && hit < high);
                 let distance = if vertical { enter } else { plane / slope };
                 if distance >= 0.0 && distance < self.depth[i] {
                     self.depth[i] = distance;
@@ -305,5 +333,46 @@ mod tests {
         assert_ne!(image[(50, 60)], VOID);
         assert_eq!(view(&base)[(50, 75)], VOID);
         assert_ne!(image[(50, 75)], VOID);
+    }
+
+    #[test]
+    fn stair_fronts_join_the_treads_without_closing_the_sides() {
+        let eye = [1.0, 1.65, 1.0];
+        for (x, z, yaw) in [
+            (0, -2, 0.0),
+            (2, 0, FRAC_PI_2),
+            (0, 2, std::f64::consts::PI),
+            (-2, 0, -FRAC_PI_2),
+        ] {
+            for (from, to) in [(1, 2), (2, 1)] {
+                let id = TransitionId(1);
+                let base = Dungeon::default()
+                    .edited(&[
+                        Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+                        Edit::Paint(NodeId(2), Cell::new(x, z, 12)),
+                        Edit::AddTransition(Transition {
+                            id,
+                            from: NodeId(from),
+                            to: NodeId(to),
+                            kind: TransitionKind::Stair,
+                        }),
+                    ])
+                    .unwrap();
+                let view = |map: &CompiledMap| render(map, eye, yaw, [161, 91]);
+                assert_eq!(view(&base.compile())[(80, 45)], VOID);
+                let map = base
+                    .edited(&[Edit::SetStairRun(id, true)])
+                    .unwrap()
+                    .compile();
+                let image = view(&map);
+                assert!((0..91).all(|y| image[(80, y)] != VOID));
+                assert!(image[(80, 54)].r() > image[(80, 50)].r());
+                assert_eq!(image[(0, 0)], VOID);
+                if z == -2 {
+                    let side = render(&map, [-1., 0.125, 0.65], FRAC_PI_2, [101, 81]);
+                    assert_eq!(side[(50, 40)], VOID);
+                }
+            }
+        }
     }
 }

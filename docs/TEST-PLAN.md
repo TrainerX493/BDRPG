@@ -7,7 +7,7 @@ The first playable slice has Rust tests for passage joins and forward/backward t
 | T1 | Apply successive default rotations and wrap | G alternates two four-direction sets offset by 45°. Two presses restore the original set. This check covers the legacy workshop brushes. Exercise native lattice directions separately. |
 | T2 | Compile open neighbors then insert a wall or door | Open neighbors connect. A wall blocks. A door follows its gate rule. |
 | T3 (legacy passage) | Meet two open ends at a 45° change in direction. Try equal heights, the chosen step limit, and one elevation increment above it. | Equal heights auto-join level. At the limit, steps appear and allow travel both ways. Above the limit, the ends stay separate unless explicitly connected. |
-| T4 | Walk underneath an upper surface and take the stair | Stacked surfaces stay distinct. Stair leads to the authored upper anchor. |
+| T4 | Walk underneath an upper surface and take the stair | Stacked surfaces stay distinct. The stair leads to the authored upper anchor. In Preview, check that the [treads meet](reviews/evidence/2026-12-14-i28-stair-risers/) and the sides remain open. |
 | T5 | Draw then erase an element | Map overlay, geometry and graph reflect the same revision. |
 | T6 | Save, reload and compile fixture | IDs, heading and elevation survive. Derived behavior matches. Invalid references produce diagnostics. |
 | T7 (workshop movement reference) | Press forward through the angled join, attempt a blocked route, then inspect the sign | Forward follows the passage without a turn input. With a wall ahead and a side exit open, position and facing stay fixed. No turn prompt appears. Text displays on interaction. Camera smoothing does not change the committed anchor. |
