@@ -3,7 +3,8 @@
 # ABBEY is a fresh `cargo run --example demo_project -- ABBEY`. EDITED is a fresh
 # `cargo run --example walk -- create EDITED`; this script applies edit_reachability_project
 # from REPO's tools/verify.sh to it, as the file's header describes. MISSING must not exist.
-import os, subprocess, sys
+# Paths may hold spaces. It exits 1 if any command's output or exit status differs.
+import os, shlex, subprocess, sys
 repo, abbey, edited, missing = sys.argv[1:5]
 verify = open(os.path.join(repo, "tools/verify.sh")).read()
 start = verify.index("edit_reachability_project() {")
@@ -29,8 +30,9 @@ for block in blocks:
     lines = block.splitlines()
     cmd = lines[0][2:]
     expected = "\n".join(lines[1:])
-    real = cmd.replace("ABBEY", abbey).replace("EDITED", edited).replace("MISSING", missing)
-    r = subprocess.run(real, shell=True, cwd=repo, env=env, capture_output=True, text=True)
+    paths = {"ABBEY": abbey, "EDITED": edited, "MISSING": missing}
+    argv = [paths.get(word, word) for word in shlex.split(cmd)]
+    r = subprocess.run(argv, cwd=repo, env=env, capture_output=True, text=True)
     out = (r.stdout + r.stderr).rstrip("\n").replace(abbey, "ABBEY").replace(edited, "EDITED").replace(missing, "MISSING")
     got = (out + "\n" if out else "") + f"exit {r.returncode}"
     ok = got == expected
@@ -39,3 +41,4 @@ for block in blocks:
     if not ok:
         print("--- expected\n" + expected + "\n--- got\n" + got)
 print(f"{sum(b.startswith(chr(36)) for b in blocks)} commands, {bad} differ")
+sys.exit(1 if bad else 0)
