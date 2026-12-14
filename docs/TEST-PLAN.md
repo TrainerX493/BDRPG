@@ -28,6 +28,8 @@ On a disposable Lantern Abbey, compare the same editor size, scale, map and over
 
 Test missing and blocked starts, standing clearance at the requested tile, ambiguous routes, permission after physical checks, mid-motion pause, remapped keys, switching projects or maps and accepted versus rejected edits. A different revision ends play. An invalid launch must not silently try a different tile.
 
+For [#92](reviews/evidence/2026-12-14-i92-contact/README.md), back into the exterior at #288 and try to advance into Wall 7 at #171. Only the camera should lean toward the wall and return. Check the marker, heading, Tile Space and revision, then walk away. A low door, denied access or missing route without a wall must not trigger the cue. Pause, focus loss, Stop and the next legal action must clear it.
+
 ## Scripted preview evidence · #22
 
 Run the [scripted motion check](agents/z-stack.md#scripted-motion) on an unedited Lantern Abbey fixture. The two runs have identical 82-line traces and a stable dock. Frame 27 shows access denied with the actor still on #242, frame 36 reaches #219 through the door, frame 54 reaches the upper landing #173 by stairs, and frame 81 reports no connection from #127. Inspect the video against the trace. Check a low doorway independently: it reports obstruction before runtime permission. Confirm the project bytes remain unchanged, existing output is refused and ordinary stills look the same without a tour. The capture does not establish interactive input, real-time performance or support for arbitrary geometry.
