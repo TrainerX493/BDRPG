@@ -51,3 +51,9 @@ done
 The two Bend definitions and Python observer agreed on [159 histories](../2026-12-14-i96-journal/identity_checks/observe.txt), 921 observations, plus [six hand-calculated histories](../2026-12-14-i96-journal/independent/independent-catalogues.txt), 42 observations. All [five wrong variants](../2026-12-14-i96-journal/identity_checks/variants.txt) changed the expected fields. This bounded execution uses the JavaScript evaluator, not the kernel.
 
 Both [Rust tests](../../../../desktop/src/workspace/diagnostics/tests.rs#L196) check the same visible choices as the first two projections: 21→22 with Tile Space #22 inspected, and Start → Floor → Start at #11 while changing filters. Require **two** passes per profile at scales 1 and 1.5. The [archive comparison](../2026-12-14-i96-journal/history.md) joins only previously recorded fields. These are panel tests and label comparisons, not native input replay, general Rust equivalence or a proof about transactions.
+
+## Independent negative control
+
+[The reviewer’s counterexample](refute.bend) picks the **second** of two rows with the same subject and different destinations. When the page is published again, a ledger that ignores the destination selects 0→1 instead of 0→2. Both displays end on the same empty page one entry later.
+
+[Run the control](refute.sh) with `bash docs/reviews/evidence/2026-12-14-i96-diagnostic-proof/refute.sh` from the repository root after the replay above. It uses the same tools in a new directory. Against the approved pair the attempted contradiction fails at `refute`: the third observation has the right destination on both sides. Against a **disposable** destination-blind ledger the contradiction checks, including a direct replay with a fresh kernel. That refutes the full list equality for the altered model rather than merely breaking its proof. Neither control enters the approved statement or its proof.
