@@ -1,0 +1,10 @@
+# Each line breaks examples/reachability.rs at deab1f1 in one way, then runs
+# `cargo test --test reachability` (debug). Script: mutate.py beside this file.
+
+M1 links followed both ways (direction ignored): caught by a_one_way_portal_reaches_a_wing_with_no_way_back, a_stair_without_a_run_is_abstract_and_not_followed, every_reported_route_replays_in_a_preview, the_report_lists_each_problem_space_with_its_cell
+M2 traversal verdict ignored (any link with the right origin counts): caught by a_link_with_a_blocked_traversal_is_not_followed, a_stair_without_a_run_is_abstract_and_not_followed
+M3 return search walks forward moves instead of backward: caught by a_one_way_portal_reaches_a_wing_with_no_way_back, a_stair_without_a_run_is_abstract_and_not_followed, every_reported_route_replays_in_a_preview, the_report_lists_each_problem_space_with_its_cell
+M4 unreachable left empty: caught by a_link_with_a_blocked_traversal_is_not_followed, a_one_way_portal_reaches_a_wing_with_no_way_back, a_return_portal_makes_the_wing_two_way, a_stair_without_a_run_is_abstract_and_not_followed, a_walk_between_neighbors_is_two_way_and_islands_are_unreachable, an_obstructed_space_says_what_blocks_it, the_report_lists_each_problem_space_with_its_cell
+M5 every reachable space counted as returning: caught by a_one_way_portal_reaches_a_wing_with_no_way_back, a_stair_without_a_run_is_abstract_and_not_followed, every_reported_route_replays_in_a_preview, the_report_lists_each_problem_space_with_its_cell
+M6 obstruction note dropped: caught by an_obstructed_space_says_what_blocks_it
+M7 only direct exits from Start explored: caught by a_return_portal_makes_the_wing_two_way, the_fixtures_report_every_space_reachable_and_returning

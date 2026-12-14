@@ -1,0 +1,75 @@
+# Memory and time of the reachability search before and after the R1c-01 fix.
+#
+# Before: 6f087da, which kept the whole route to every reached space.
+# After:  4f7622e, which keeps the one link that first reached each space and rebuilds a
+#         route only while that space is explored.
+#
+# Probe: memory-probe.rs, copied to tests/probe_memory.rs and run once per map and process:
+#   PROBE_MAP=line:4096 cargo test --release --offline --test probe_memory -- --ignored --nocapture
+# Release build, rustc 1.100.1, 4-core x86_64 cloud VM, one cargo at a time, three runs each.
+# Times are `analyze` alone. Peak KiB is the process's VmHWM after `analyze`, so it includes
+# building and compiling the map; the "after compile" peak was within 0.2 MiB of it in every
+# after run, so the search itself no longer raises the peak. Values are median (min–max).
+# line:N is a straight one-wide line with Start at one end; snake:N folds N cells into rows
+# 128 long; square:SIDE is filled. Every map was fully reachable with a way back, and the
+# rendered report hashed the same before and after for every map. On fully reachable maps the
+# text holds only Start and the counts, so that hash is a weak check; the R1d reviewer compared
+# full reports before and after on these shapes, a map with non-empty lists and 20,000 random
+# maps, and found them identical. VmHWM also can't see a search peak below the compile peak;
+# R1d's counting allocator measured 424-453 bytes per space after the fix.
+#
+map          spaces  before: s              before: peak KiB             after: s               after: peak KiB
+square:128    16384  0.825 (0.821–0.889)    118880 (118868–118964)       0.833 (0.828–0.913)    27616 (27492–27648)
+line:1024      1024  0.066 (0.065–0.068)    32072 (32068–32140)          0.108 (0.093–0.111)    4392 (4392–4408)
+line:2048      2048  0.328 (0.326–0.34)     83064 (82992–104912)         0.374 (0.368–0.385)    5692 (5596–5740)
+line:4096      4096  1.523 (1.45–1.529)     270260 (270212–283600)       1.694 (1.672–1.695)    8304 (8304–8336)
+line:8192      8192  6.503 (6.339–7.063)    892632 (892540–910524)       7.544 (7.467–7.714)    13716 (13700–13824)
+line:16384    16384  not run                not run                      34.726 (32.552–35.953) 24756 (24716–24776)
+snake:4096     4127  1.576 (1.516–1.576)    302516 (302460–302580)       1.749 (1.723–1.809)    7172 (7172–7288)
+#
+# Before, peak memory grows about fourfold each time the line doubles, as the n(n-1)/2
+# retained links predict. After, it grows with the map: line 8,192 drops from about 870 MiB
+# to about 13 MiB. Time is unchanged in kind (links times route length, from replaying each
+# route from Start). Rebuilding each route costs 11–16% on lines of 2,048 cells or more and
+# 0.04 s on line 1,024; the square is unchanged. line:16384 was not run before the fix.
+#
+# Raw probe lines:
+before PROBE square:128 spaces=16384 analyze_s=0.889 hwm_before_kib=27480 hwm_after_kib=118868 analyze_peak_growth_kib=91388 reachable=16384 unreachable=0 no_way_back=0 render_hash=b569842897fa1d7e
+before PROBE square:128 spaces=16384 analyze_s=0.825 hwm_before_kib=27504 hwm_after_kib=118964 analyze_peak_growth_kib=91460 reachable=16384 unreachable=0 no_way_back=0 render_hash=b569842897fa1d7e
+before PROBE square:128 spaces=16384 analyze_s=0.821 hwm_before_kib=27472 hwm_after_kib=118880 analyze_peak_growth_kib=91408 reachable=16384 unreachable=0 no_way_back=0 render_hash=b569842897fa1d7e
+before PROBE line:1024 spaces=1024 analyze_s=0.068 hwm_before_kib=4232 hwm_after_kib=32140 analyze_peak_growth_kib=27908 reachable=1024 unreachable=0 no_way_back=0 render_hash=2e5a4375f192334e
+before PROBE line:1024 spaces=1024 analyze_s=0.066 hwm_before_kib=4164 hwm_after_kib=32072 analyze_peak_growth_kib=27908 reachable=1024 unreachable=0 no_way_back=0 render_hash=2e5a4375f192334e
+before PROBE line:1024 spaces=1024 analyze_s=0.065 hwm_before_kib=4160 hwm_after_kib=32068 analyze_peak_growth_kib=27908 reachable=1024 unreachable=0 no_way_back=0 render_hash=2e5a4375f192334e
+before PROBE line:2048 spaces=2048 analyze_s=0.326 hwm_before_kib=5568 hwm_after_kib=82992 analyze_peak_growth_kib=77424 reachable=2048 unreachable=0 no_way_back=0 render_hash=dea86bde9ca8f43e
+before PROBE line:2048 spaces=2048 analyze_s=0.340 hwm_before_kib=5728 hwm_after_kib=104912 analyze_peak_growth_kib=99184 reachable=2048 unreachable=0 no_way_back=0 render_hash=dea86bde9ca8f43e
+before PROBE line:2048 spaces=2048 analyze_s=0.328 hwm_before_kib=5640 hwm_after_kib=83064 analyze_peak_growth_kib=77424 reachable=2048 unreachable=0 no_way_back=0 render_hash=dea86bde9ca8f43e
+before PROBE line:4096 spaces=4096 analyze_s=1.450 hwm_before_kib=8360 hwm_after_kib=283600 analyze_peak_growth_kib=275240 reachable=4096 unreachable=0 no_way_back=0 render_hash=5db28a3613e529b4
+before PROBE line:4096 spaces=4096 analyze_s=1.529 hwm_before_kib=8284 hwm_after_kib=270212 analyze_peak_growth_kib=261928 reachable=4096 unreachable=0 no_way_back=0 render_hash=5db28a3613e529b4
+before PROBE line:4096 spaces=4096 analyze_s=1.523 hwm_before_kib=8284 hwm_after_kib=270260 analyze_peak_growth_kib=261976 reachable=4096 unreachable=0 no_way_back=0 render_hash=5db28a3613e529b4
+before PROBE line:8192 spaces=8192 analyze_s=6.503 hwm_before_kib=13684 hwm_after_kib=910524 analyze_peak_growth_kib=896840 reachable=8192 unreachable=0 no_way_back=0 render_hash=1e263d5c9c02063f
+before PROBE line:8192 spaces=8192 analyze_s=7.063 hwm_before_kib=13840 hwm_after_kib=892632 analyze_peak_growth_kib=878792 reachable=8192 unreachable=0 no_way_back=0 render_hash=1e263d5c9c02063f
+before PROBE line:8192 spaces=8192 analyze_s=6.339 hwm_before_kib=13748 hwm_after_kib=892540 analyze_peak_growth_kib=878792 reachable=8192 unreachable=0 no_way_back=0 render_hash=1e263d5c9c02063f
+before PROBE snake:4096 spaces=4127 analyze_s=1.516 hwm_before_kib=7212 hwm_after_kib=302516 analyze_peak_growth_kib=295304 reachable=4127 unreachable=0 no_way_back=0 render_hash=92f82fd6c7981f56
+before PROBE snake:4096 spaces=4127 analyze_s=1.576 hwm_before_kib=7276 hwm_after_kib=302580 analyze_peak_growth_kib=295304 reachable=4127 unreachable=0 no_way_back=0 render_hash=92f82fd6c7981f56
+before PROBE snake:4096 spaces=4127 analyze_s=1.576 hwm_before_kib=7156 hwm_after_kib=302460 analyze_peak_growth_kib=295304 reachable=4127 unreachable=0 no_way_back=0 render_hash=92f82fd6c7981f56
+after  PROBE square:128 spaces=16384 analyze_s=0.833 hwm_before_kib=27492 hwm_after_kib=27492 analyze_peak_growth_kib=0 reachable=16384 unreachable=0 no_way_back=0 render_hash=b569842897fa1d7e
+after  PROBE square:128 spaces=16384 analyze_s=0.828 hwm_before_kib=27648 hwm_after_kib=27648 analyze_peak_growth_kib=0 reachable=16384 unreachable=0 no_way_back=0 render_hash=b569842897fa1d7e
+after  PROBE square:128 spaces=16384 analyze_s=0.913 hwm_before_kib=27616 hwm_after_kib=27616 analyze_peak_growth_kib=0 reachable=16384 unreachable=0 no_way_back=0 render_hash=b569842897fa1d7e
+after  PROBE line:1024 spaces=1024 analyze_s=0.093 hwm_before_kib=4300 hwm_after_kib=4392 analyze_peak_growth_kib=92 reachable=1024 unreachable=0 no_way_back=0 render_hash=2e5a4375f192334e
+after  PROBE line:1024 spaces=1024 analyze_s=0.111 hwm_before_kib=4192 hwm_after_kib=4392 analyze_peak_growth_kib=200 reachable=1024 unreachable=0 no_way_back=0 render_hash=2e5a4375f192334e
+after  PROBE line:1024 spaces=1024 analyze_s=0.108 hwm_before_kib=4208 hwm_after_kib=4408 analyze_peak_growth_kib=200 reachable=1024 unreachable=0 no_way_back=0 render_hash=2e5a4375f192334e
+after  PROBE line:2048 spaces=2048 analyze_s=0.385 hwm_before_kib=5692 hwm_after_kib=5692 analyze_peak_growth_kib=0 reachable=2048 unreachable=0 no_way_back=0 render_hash=dea86bde9ca8f43e
+after  PROBE line:2048 spaces=2048 analyze_s=0.368 hwm_before_kib=5740 hwm_after_kib=5740 analyze_peak_growth_kib=0 reachable=2048 unreachable=0 no_way_back=0 render_hash=dea86bde9ca8f43e
+after  PROBE line:2048 spaces=2048 analyze_s=0.374 hwm_before_kib=5584 hwm_after_kib=5596 analyze_peak_growth_kib=12 reachable=2048 unreachable=0 no_way_back=0 render_hash=dea86bde9ca8f43e
+after  PROBE line:4096 spaces=4096 analyze_s=1.672 hwm_before_kib=8304 hwm_after_kib=8304 analyze_peak_growth_kib=0 reachable=4096 unreachable=0 no_way_back=0 render_hash=5db28a3613e529b4
+after  PROBE line:4096 spaces=4096 analyze_s=1.695 hwm_before_kib=8304 hwm_after_kib=8304 analyze_peak_growth_kib=0 reachable=4096 unreachable=0 no_way_back=0 render_hash=5db28a3613e529b4
+after  PROBE line:4096 spaces=4096 analyze_s=1.694 hwm_before_kib=8336 hwm_after_kib=8336 analyze_peak_growth_kib=0 reachable=4096 unreachable=0 no_way_back=0 render_hash=5db28a3613e529b4
+after  PROBE line:8192 spaces=8192 analyze_s=7.467 hwm_before_kib=13824 hwm_after_kib=13824 analyze_peak_growth_kib=0 reachable=8192 unreachable=0 no_way_back=0 render_hash=1e263d5c9c02063f
+after  PROBE line:8192 spaces=8192 analyze_s=7.714 hwm_before_kib=13700 hwm_after_kib=13700 analyze_peak_growth_kib=0 reachable=8192 unreachable=0 no_way_back=0 render_hash=1e263d5c9c02063f
+after  PROBE line:8192 spaces=8192 analyze_s=7.544 hwm_before_kib=13716 hwm_after_kib=13716 analyze_peak_growth_kib=0 reachable=8192 unreachable=0 no_way_back=0 render_hash=1e263d5c9c02063f
+after  PROBE line:16384 spaces=16384 analyze_s=35.953 hwm_before_kib=24756 hwm_after_kib=24756 analyze_peak_growth_kib=0 reachable=16384 unreachable=0 no_way_back=0 render_hash=b569842897fa1d7e
+after  PROBE line:16384 spaces=16384 analyze_s=34.726 hwm_before_kib=24716 hwm_after_kib=24716 analyze_peak_growth_kib=0 reachable=16384 unreachable=0 no_way_back=0 render_hash=b569842897fa1d7e
+after  PROBE line:16384 spaces=16384 analyze_s=32.552 hwm_before_kib=24776 hwm_after_kib=24776 analyze_peak_growth_kib=0 reachable=16384 unreachable=0 no_way_back=0 render_hash=b569842897fa1d7e
+after  PROBE snake:4096 spaces=4127 analyze_s=1.723 hwm_before_kib=7172 hwm_after_kib=7172 analyze_peak_growth_kib=0 reachable=4127 unreachable=0 no_way_back=0 render_hash=92f82fd6c7981f56
+after  PROBE snake:4096 spaces=4127 analyze_s=1.749 hwm_before_kib=7288 hwm_after_kib=7288 analyze_peak_growth_kib=0 reachable=4127 unreachable=0 no_way_back=0 render_hash=92f82fd6c7981f56
+after  PROBE snake:4096 spaces=4127 analyze_s=1.809 hwm_before_kib=7172 hwm_after_kib=7172 analyze_peak_growth_kib=0 reachable=4127 unreachable=0 no_way_back=0 render_hash=92f82fd6c7981f56
