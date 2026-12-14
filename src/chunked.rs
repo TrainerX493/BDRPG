@@ -11,41 +11,41 @@ pub trait Bucketed: Ord {
     fn bucket(&self) -> i64;
 }
 
+// A vertical erase can touch one ID from each row of a wide, row-major map.
 impl Bucketed for NodeId {
     fn bucket(&self) -> i64 {
-        (self.0 >> 7) as i64
+        (self.0 >> 5) as i64
     }
 }
 
 impl Bucketed for BoundaryId {
     fn bucket(&self) -> i64 {
-        (self.0 >> 7) as i64
+        (self.0 >> 5) as i64
     }
 }
 
-/// Orders by x, then by 16-row band of z. For any cell or edge corner the band lies
-/// within ±2^27, so one step of x outweighs it.
-fn band(x: i64, z: i64) -> i64 {
-    (x << 29) + (z >> 4)
+// One column must outweigh the full z range, including the outermost edge corner.
+fn band(x: i64, z: i64, shift: u32) -> i64 {
+    (x << (33 - shift)) + (z >> shift)
 }
 
 impl Bucketed for Cell {
     fn bucket(&self) -> i64 {
-        band(self.x.into(), self.z.into())
+        band(self.x.into(), self.z.into(), 4)
     }
 }
 
 impl Bucketed for Edge {
     fn bucket(&self) -> i64 {
         let [x, z] = self.endpoints()[0];
-        band(x, z)
+        band(x, z, 2)
     }
 }
 
 /// A `BTreeMap` split into shared buckets: a clone copies only the bucket index, and a
 /// write copies the whole bucket it touches, so one revision costs at most one copy of the
-/// map. IDs group 128 consecutive values. Cells and edges order by x first, so they group
-/// 16 rows of one column: a filled 128² map has 16 cells and up to 32 edges per bucket.
+/// map. IDs group 32 consecutive values. Within a column, cells group 16 rows and
+/// edges group four: eight sides on a dense single level fit in one tree leaf.
 #[derive(Clone)]
 pub struct Chunked<K, V> {
     // No bucket is empty, so equal maps have equal bucket keys.
@@ -218,6 +218,50 @@ mod tests {
         ];
         for range in bounds {
             assert!(map.range(range).eq(all.range(range)), "{range:?}");
+        }
+    }
+
+    #[test]
+    fn an_edge_write_preserves_three_quarters_of_a_dense_column() {
+        let mut edges: Chunked<_, _> = (0..16)
+            .flat_map(|z| {
+                [Side::North, Side::West].map(move |side| (Cell::new(-1, z, 0).edge(side), 0))
+            })
+            .collect();
+        let saved = edges.clone();
+        let changed = Cell::new(-1, 7, 0).edge(Side::North);
+        edges.insert(changed, 1);
+        let shared: usize = saved
+            .buckets
+            .iter()
+            .filter(|(key, bucket)| Arc::ptr_eq(bucket, &edges.buckets[key]))
+            .map(|(_, bucket)| bucket.len())
+            .sum();
+        assert!(shared >= 24);
+        assert_eq!(saved[&changed], 0);
+        assert_eq!(edges[&changed], 1);
+    }
+
+    #[test]
+    fn erasing_one_id_still_shares_most_of_a_row() {
+        let mut tiles = ids(0..128);
+        let mut sides: Chunked<_, _> = (0..128).map(|id| (BoundaryId(id), ())).collect();
+        let (old_tiles, old_sides) = (tiles.clone(), sides.clone());
+        tiles.remove(&NodeId(17)).unwrap();
+        sides.remove(&BoundaryId(17)).unwrap();
+        assert!(old_tiles.contains_key(&NodeId(17)));
+        assert!(old_sides.contains_key(&BoundaryId(17)));
+        for id in 32..128 {
+            let tile = NodeId(id).bucket();
+            let side = BoundaryId(id).bucket();
+            assert!(Arc::ptr_eq(
+                &tiles.buckets[&tile],
+                &old_tiles.buckets[&tile]
+            ));
+            assert!(Arc::ptr_eq(
+                &sides.buckets[&side],
+                &old_sides.buckets[&side]
+            ));
         }
     }
 
