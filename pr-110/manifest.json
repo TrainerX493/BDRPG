@@ -1,0 +1,58 @@
+{
+  "title": "The steps in Preview now meet",
+  "base": "07e6a46d9d0c6d56dd527c3b0ef460c3d2566660",
+  "after": "5aaeec25fba95a8db9ec14eec496e1492fb428c7",
+  "createdAt": "2026-12-14T21:38:03.459027+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "culvert-crossing-at-the-foot-of-the-stairs",
+      "name": "Culvert Crossing at the foot of the stairs",
+      "note": "At 7.50 s (frame 90), both views face north from Tile Space #39. The treads meet instead of floating above one another. The sides stay open.",
+      "before": "before/culvert-crossing-at-the-foot-of-the-stairs.png",
+      "after": "after/culvert-crossing-at-the-foot-of-the-stairs.png",
+      "beforeSHA256": "177bf31045c38e9f540d609b76f3c7781e11db485f7040bcf262ca896cf6e1b9",
+      "afterSHA256": "8ebfae63298536e975f747f89070c0e4e0b1a3897354a6b55408e2cd180a7904",
+      "identical": false,
+      "changedPercent": 5.47,
+      "diff": "diff/culvert-crossing-at-the-foot-of-the-stairs.png"
+    },
+    {
+      "id": "close-up-of-the-same-stairs",
+      "name": "Close-up of the same stairs",
+      "note": "Identical 393 by 221 crop at (965, 52) from the full-window captures.",
+      "before": "before/close-up-of-the-same-stairs.png",
+      "after": "after/close-up-of-the-same-stairs.png",
+      "beforeSHA256": "f696c42f69b57e93717339a6feb2d151d49eee44dcb7498ec84995aaa9cd5e49",
+      "afterSHA256": "80a2cd6a7ccb9e1ae90cfef3858457b41ea51082448b2ca6aa55abe32abf409b",
+      "identical": false,
+      "changedPercent": 66.1,
+      "diff": "diff/close-up-of-the-same-stairs.png"
+    },
+    {
+      "id": "lantern-abbey-beyond-the-door",
+      "name": "Lantern Abbey beyond the door",
+      "note": "At 3.00 s (frame 36), both views are settled north at Tile Space #219 after crossing Door #1. The steps are visible ahead.",
+      "before": "before/lantern-abbey-beyond-the-door.png",
+      "after": "after/lantern-abbey-beyond-the-door.png",
+      "beforeSHA256": "debd9ec9f0397b23960dc1f7fb2b08d1a454632ad3377075e71f6c926be3db49",
+      "afterSHA256": "995a13cb04db930a751133e1e74814b23fe2ee8703926469d42ee3df125e2342",
+      "identical": false,
+      "changedPercent": 0.64,
+      "diff": "diff/lantern-abbey-beyond-the-door.png"
+    },
+    {
+      "id": "culvert-crossing-above-the-same-cell",
+      "name": "Culvert Crossing above the same cell",
+      "note": "At 14.25 s (frame 171), both views are settled south on Tile Space #135, three metres above Tile Space #35. The images are identical.",
+      "before": "before/culvert-crossing-above-the-same-cell.png",
+      "after": "after/culvert-crossing-above-the-same-cell.png",
+      "beforeSHA256": "2b94803a832b4dfd3facc0ebc017ecf8fb20a48629c7c5ea946c76d35cccd8d4",
+      "afterSHA256": "2b94803a832b4dfd3facc0ebc017ecf8fb20a48629c7c5ea946c76d35cccd8d4",
+      "identical": true,
+      "changedPercent": 0.0,
+      "diff": "diff/culvert-crossing-above-the-same-cell.png"
+    }
+  ]
+}
