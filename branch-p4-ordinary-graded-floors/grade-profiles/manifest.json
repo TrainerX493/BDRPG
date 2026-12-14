@@ -1,0 +1,34 @@
+{
+  "title": "Three ordinary tiles: steps or smooth grade",
+  "base": "8927b57b695cff70c757e132d9d7af97ec0837b5, Smooth uphill off",
+  "after": "8927b57b695cff70c757e132d9d7af97ec0837b5, Smooth uphill on for #1 and #2",
+  "createdAt": "2026-12-14T22:21:18.931813+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "step-and-ramp-at-1280-by-720",
+      "name": "Step and ramp at 1280 by 720",
+      "note": "Exact release, 1\u00d7 scale, settled normal-eye #5 North on both sides. The authored grade is 0.0 to 0.6 to 1.2 on #1, #2 and #3.",
+      "before": "before/step-and-ramp-at-1280-by-720.png",
+      "after": "after/step-and-ramp-at-1280-by-720.png",
+      "beforeSHA256": "b25a927f3574dc75b53c2499293d8b8723437e34aae879eeaf71cf31961aaaae",
+      "afterSHA256": "6453b84f1168babca64d6b0f167bb3e1e0b5b62738c3adf6b3cc7681859797c6",
+      "identical": false,
+      "changedPercent": 1.16,
+      "diff": "diff/step-and-ramp-at-1280-by-720.png"
+    },
+    {
+      "id": "step-and-ramp-at-1366-by-768",
+      "name": "Step and ramp at 1366 by 768",
+      "note": "Exact release, 1.5\u00d7 scale, settled normal-eye #5 North on both sides. Only #1 and #2 own Smooth Uphill, not the viewed approach tile.",
+      "before": "before/step-and-ramp-at-1366-by-768.png",
+      "after": "after/step-and-ramp-at-1366-by-768.png",
+      "beforeSHA256": "42214f49771f790f701cc28e705e99c089a5267141dcbc9154578498cf11c2f8",
+      "afterSHA256": "05051fa89c8dd0c5d7f6e4873ad649c6cf40392063ca2cddf57d73b075907830",
+      "identical": false,
+      "changedPercent": 2.2,
+      "diff": "diff/step-and-ramp-at-1366-by-768.png"
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "base": {
+    "commit": "a553bb85db7043ac52cc24bfbee22d78d5fda7a0",
+    "tree": "c3a66e57b2a34220d853b26975ef335cda1614f4",
+    "exe_sha": "50aaa142a2b9a2a54bb0d9a1b414398516cd94f5f1ac35e1ea4578745e1fc2c5",
+    "projects": {
+      "projects/bridge/project.json": "20bf4fe01fb92397918d6dbea0297416223ddf93610e5afa4c527547170784e4",
+      "projects/abbey/project.json": "16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe",
+      "projects/low-bridge/project.json": "9d32566c23dc92af09bd7fbf3bb7fb2f460f1261e96371d519878eb820f1e9a7",
+      "projects/legacy-lane/project.json": "d91242710abd5c4b0ab2d09b094a93f21cdca2623c9bc8212ced52df26f7336f"
+    }
+  },
+  "trial": {
+    "commit": "8927b57b695cff70c757e132d9d7af97ec0837b5",
+    "tree": "6d8a5aa042e55fd5ed1c91bdaaa71c7055a3e00b",
+    "exe_sha": "d2b92b1061df696d514e574448036df9b2b1a9f6f13f075a804899e072e02ab3",
+    "projects": {
+      "projects/abbey/project.json": "16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe",
+      "projects/bridge/project.json": "20bf4fe01fb92397918d6dbea0297416223ddf93610e5afa4c527547170784e4",
+      "projects/legacy-lane/project.json": "d91242710abd5c4b0ab2d09b094a93f21cdca2623c9bc8212ced52df26f7336f",
+      "projects/low-bridge/project.json": "9d32566c23dc92af09bd7fbf3bb7fb2f460f1261e96371d519878eb820f1e9a7"
+    }
+  },
+  "legacy": {
+    "culvert": {
+      "frames": 190,
+      "trace_sha": "859ce10d076b3e169cdc9d522e3a6eb263c4d2161d3b56bc5959c683269ef0e7",
+      "shown_frames": [
+        90,
+        171
+      ]
+    },
+    "abbey": {
+      "frames": 82,
+      "trace_sha": "12664fcd7860a6f62f4e830864f1b787c0abfc03337cabcd53ee8f7ac274e94c",
+      "shown_frames": [
+        36,
+        54
+      ]
+    }
+  },
+  "contents_sha256": {
+    "README.md": "8bb0133ced68510fec37c5206c2fd88ddef6c57f419309dc35b6b63768c41423",
+    "copy/reopened-height-and-ramp.png": "4d0e84b98b247233f2875436f6c3b9fe7db437d68c785e318b8f2040cdf1e4d1",
+    "copy/save-a-new-copy.png": "c007263dd3e4d7532d314308b52e5b394db4537e425c4dc78c6cb95eb8708669",
+    "grade-profiles/after/step-and-ramp-at-1280-by-720.png": "6453b84f1168babca64d6b0f167bb3e1e0b5b62738c3adf6b3cc7681859797c6",
+    "grade-profiles/after/step-and-ramp-at-1366-by-768.png": "05051fa89c8dd0c5d7f6e4873ad649c6cf40392063ca2cddf57d73b075907830",
+    "grade-profiles/before/step-and-ramp-at-1280-by-720.png": "b25a927f3574dc75b53c2499293d8b8723437e34aae879eeaf71cf31961aaaae",
+    "grade-profiles/before/step-and-ramp-at-1366-by-768.png": "42214f49771f790f701cc28e705e99c089a5267141dcbc9154578498cf11c2f8",
+    "grade-profiles/diff/step-and-ramp-at-1280-by-720.png": "c2373c0b22b9a1dd69481d34659e544c3754f287dbf3901557d6947b614b07a6",
+    "grade-profiles/diff/step-and-ramp-at-1366-by-768.png": "7ce9492be33a4d12b82d5a9bf7d9557d614a55fa7247fa79bfdf316e0334af3f",
+    "grade-profiles/manifest.json": "b4c34c22ae12a039726af19829dcde04bd093904c3a7d57661f4397107215d5a",
+    "grade-profiles/report.html": "0fcc9be93ca1df20e084b4a815dcd382c78d12afb350e8ff12c40d83e57d4aa0",
+    "legacy-controls/after/culvert-crossing-at-the-original-stair.png": "f49b86ee8ff286532f6c605b3ce3bd1f8a581f72f3e750b33624b88f22b0198a",
+    "legacy-controls/after/dark-opening-at-1x.png": "ef0315026e0b2f0e1d1e17418ce8416678954b3100b45d1c8a21a506579d5b1c",
+    "legacy-controls/after/lantern-abbey-at-the-original-upper-landing.png": "028c751e14d21dee17ea127d637be24fb7152ef46f34a9350328f7333f5f607d",
+    "legacy-controls/after/light-opening-at-1-5x.png": "12da7bd7a0bcad2c428e2efd1773f44d5d8d0a81ad12fdcad4bc0244d2ec2b68",
+    "legacy-controls/before/culvert-crossing-at-the-original-stair.png": "8ebfae63298536e975f747f89070c0e4e0b1a3897354a6b55408e2cd180a7904",
+    "legacy-controls/before/dark-opening-at-1x.png": "247759d798a9f5d1116eaba80c0331bca544a63a4355f52db57b1e487e4ccdef",
+    "legacy-controls/before/lantern-abbey-at-the-original-upper-landing.png": "3e47c0314e7779c23c801da3067953d24a61f68c1d0a2349ae10786f01e238ac",
+    "legacy-controls/before/light-opening-at-1-5x.png": "def49f843be7363a5107c3ec299800aaaf7bd0acd6b81eb1a80ed7835c0c293c",
+    "legacy-controls/diff/culvert-crossing-at-the-original-stair.png": "870073aa73bc1164859459ff7c464991d7c9a1429b4618e011036bc2001b4aac",
+    "legacy-controls/diff/dark-opening-at-1x.png": "4097338cd9d3360ac22e50c1acfb4492bdc8cc7510b9797f025934225ca08756",
+    "legacy-controls/diff/lantern-abbey-at-the-original-upper-landing.png": "13a3c9d38cc2d65fa2dcd3eb0149d8215c3cb2a51789dbd742e816e97099a700",
+    "legacy-controls/diff/light-opening-at-1-5x.png": "88e012f5196b351f13bf22bcb34aa3249999fca9ebe7c5aa8d3e5110d4541604",
+    "legacy-controls/manifest.json": "d92728791199ff98ac3c4458c6dbae72ef2c7eedad8fbf501bda074c5c064945",
+    "legacy-controls/report.html": "5c201ad2f2c501f55825facd077736be7f4b4e59ce741aab84783530637c23ac",
+    "live/back-at-middle.png": "d44f5fcf20d8136eb270659a5c396d011aba9f8329d60055e9937b43b550a285",
+    "live/middle-height-and-ramp.png": "d92581616165292eb20d13ed9218ca0f50060ea388a0f1b2c60201ce6bfdee41",
+    "live/play-start-one.png": "36bd353ae9c5462d8e386f4a4b9b3344f489bb8719f764a50161a33e40328af8",
+    "live/stop-at-middle.png": "d44f5fcf20d8136eb270659a5c396d011aba9f8329d60055e9937b43b550a285",
+    "live/turn-on-middle.png": "0d80a8e933cb955bd40167b6c5babacfd87a41375cc35751fb82977af9951b53",
+    "live/upper-tile.png": "537739bacff7301940c29a2165a387f24ecf2b58f6fd3dcb3e8cbd875cda40fe",
+    "replay-fixture/copy-tour-trace.json": "9b23c212a89a775df96a2cf8e02d8f564dc5501e8c26ef029dca65b5bd64d5fc",
+    "replay-fixture/copy-tour.json": "91532eebc1668d1691257be8b27ba411167c194a80f82c83c9a9e82620ca5e5a",
+    "replay-fixture/legacy-lane/project.json": "d91242710abd5c4b0ab2d09b094a93f21cdca2623c9bc8212ced52df26f7336f"
+  },
+  "approach_preview_delta": {
+    "1366x768-1.5": {
+      "box": [
+        1034,
+        110,
+        1354,
+        290
+      ],
+      "delta": {
+        "bounds": [
+          119,
+          127,
+          201,
+          164
+        ],
+        "pixels": 1754
+      }
+    },
+    "1280x720-1": {
+      "box": [
+        1059,
+        73,
+        1272,
+        193
+      ],
+      "delta": {
+        "bounds": [
+          79,
+          84,
+          134,
+          110
+        ],
+        "pixels": 851
+      }
+    }
+  },
+  "new_copy": {
+    "ms": 26779,
+    "copy": "./copy-fifteen",
+    "sha": "4de423c1fb093b23ae8238ad8904f978b5f9fc326513b1560b7bff1e6e85126c",
+    "source_sha": "d91242710abd5c4b0ab2d09b094a93f21cdca2623c9bc8212ced52df26f7336f",
+    "record_version": 3,
+    "floors": [
+      [
+        1,
+        {
+          "x": 0,
+          "z": 0,
+          "level_tenths": 0
+        }
+      ],
+      [
+        2,
+        {
+          "x": 0,
+          "z": -1,
+          "level_tenths": 6
+        }
+      ],
+      [
+        3,
+        {
+          "x": 0,
+          "z": -2,
+          "level_tenths": 12
+        }
+      ],
+      [
+        4,
+        {
+          "x": 0,
+          "z": 1,
+          "level_tenths": 0
+        }
+      ],
+      [
+        5,
+        {
+          "x": 0,
+          "z": 2,
+          "level_tenths": 0
+        }
+      ]
+    ],
+    "smooth_uphill": [
+      1,
+      2
+    ],
+    "start": 1,
+    "tour_sha256": "902e7c8e85d85f16f4f4538c3cd9712eadfffa91f670e0f03b34c4fb9a8f8023",
+    "raw_trace_wrapped_as": "replay-fixture/copy-tour-trace.json"
+  }
+}
