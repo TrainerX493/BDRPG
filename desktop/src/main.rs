@@ -7,6 +7,7 @@ mod folder_picker;
 mod input;
 mod inspect;
 mod palette;
+mod preview;
 mod remote;
 mod shortcuts;
 mod workspace;
@@ -30,7 +31,8 @@ use std::process::ExitCode;
 const USAGE: &str = "Usage: bdrpg-editor PROJECT_DIR [--map ID] [--elevation N] \
                      [--view X,Z,ZOOM] [--size WIDTHxHEIGHT] [--scale FACTOR] \
                      [--grid on|off] [--generated-walls on|off] [--color-elevations on|off] \
-                     [--capture OUT.png [--theme dark|light] | --bench pan|paint|walls|fill]";
+                     [--capture OUT.png | --tour SCRIPT.json NEW_DIR | --bench pan|paint|walls|fill] \
+                     [--theme dark|light]";
 
 struct Args {
     project: PathBuf,
@@ -41,6 +43,7 @@ struct Args {
     scale: Option<f32>,
     bench: Option<bench::Mode>,
     capture: Option<PathBuf>,
+    tour: Option<(PathBuf, PathBuf)>,
     theme: Option<egui::Theme>,
     grid: bool,
     generated_walls: bool,
@@ -57,6 +60,7 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
         scale: None,
         bench: None,
         capture: None,
+        tour: None,
         theme: None,
         grid: true,
         generated_walls: true,
@@ -105,6 +109,9 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
                 parsed.scale = Some(scale);
             }
             "--capture" => parsed.capture = Some(value("--capture")?.into()),
+            "--tour" => {
+                parsed.tour = Some((value("--tour")?.into(), value("--tour")?.into()));
+            }
             "--theme" => {
                 parsed.theme = Some(match value("--theme")?.as_str() {
                     "dark" => egui::Theme::Dark,
@@ -143,14 +150,17 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
     if parsed.size.0 == 0 || parsed.size.1 == 0 {
         return Err("window dimensions must be positive".into());
     }
-    if parsed.capture.is_some() {
-        if parsed.bench.is_some() {
-            return Err("choose either --capture or --bench".into());
+    if parsed.capture.is_some() || parsed.tour.is_some() {
+        if parsed.bench.is_some() || (parsed.capture.is_some() && parsed.tour.is_some()) {
+            return Err("choose only one of --capture, --tour or --bench".into());
         }
         let scale = *parsed.scale.get_or_insert(1.);
         capture::check_size(parsed.size, scale)?;
+        if parsed.tour.is_some() && parsed.size.0 * parsed.size.1 > 2_097_152 {
+            return Err("tour window exceeds 2 megapixels".into());
+        }
     } else if parsed.theme.is_some() {
-        return Err("--theme requires --capture".into());
+        return Err("--theme requires --capture or --tour".into());
     }
     Ok(parsed)
 }
@@ -163,6 +173,7 @@ struct Editor {
     message: Option<String>,
     was_focused: bool,
     bench: Option<bench::Bench>,
+    tour: Option<preview::Tour>,
     dialog: Option<Dialog>,
     keymap: Keymap,
     /// Highlighted in Map List, independently of the open map or its inspected object.
@@ -197,6 +208,7 @@ impl Editor {
             message: None,
             was_focused: true,
             bench,
+            tour: None,
             dialog: None,
             renaming: None,
             left_open: true,
@@ -247,14 +259,7 @@ fn main() -> ExitCode {
         },
         None => None,
     };
-    let capture = match capture::prepare(&args, &session) {
-        Ok(capture) => capture,
-        Err(error) => {
-            eprintln!("Capture: {error}");
-            return ExitCode::FAILURE;
-        }
-    };
-    let capturing = capture.is_some();
+    let capturing = args.capture.is_some() || args.tour.is_some();
     let keymap = if capturing {
         Keymap::for_capture()
     } else {
@@ -274,6 +279,13 @@ fn main() -> ExitCode {
     editor.canvas.show_grid = args.grid;
     editor.canvas.show_generated = args.generated_walls;
     editor.canvas.color_elevations = args.color_elevations;
+    let capture = match capture::prepare(&args, &mut editor) {
+        Ok(capture) => capture,
+        Err(error) => {
+            eprintln!("Capture: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
     let mut app = App::new();
     app
         // Before the plugins: remote control caps these waits when it is added.

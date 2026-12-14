@@ -35,6 +35,19 @@ Take a look around without editing the map:
 2. Right-click in **Map View** to open the **Quick Tool Palette** (default shortcut: **P**). Choose **Door**, then hover over a floor edge without a door. A yellow outline shows where the door would go. Don’t left-click the map.
 3. Above the map, set **Elevation** to **4**. The raised 3×3 chamber sits over the gap. Set **Elevation** back to **0** to see the two wings again.
 
+## Record a first-person walk
+
+From a clean checkout, use Python 3.9+, FFmpeg with libx264 and a graphical session. From the repository root:
+
+```sh
+mkdir -p .evidence &&
+cargo run --release --locked --example demo_project -- .evidence/abbey &&
+cargo build --release --locked --manifest-path desktop/Cargo.toml &&
+python3 tools/record-tour.py .evidence/abbey fixtures/abbey-tour.json .evidence/take-a
+```
+
+Open `.evidence/take-a/tour.mp4`. Watch the gold marker pause at a locked door, pass through on the second attempt, climb the stairs and stop where there is no link. The editor records the actual compiled map and its first-person dock without changing the project. This is a scripted run, not interactive Play. The [capture guide](docs/agents/z-stack.md#scripted-motion) explains the script, per-frame trace and repeatability check. Use fresh output and sample directories, not an existing map.
+
 ## Play the browser workshop
 
 Open **target/Passage Workshop.html** in your browser. On the painted sheet, drag the floor brush to make a passage. Paint adjacent rows for a room. Choose **Wall** to draw boundaries and **Marker** to leave a note. Undo removes one stroke. Export the active map to keep it after closing the page.

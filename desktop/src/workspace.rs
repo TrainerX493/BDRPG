@@ -103,7 +103,11 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             .exact_size(COLLAPSED),
         egui::Panel::right("right")
             .resizable(true)
-            .default_size(230.0)
+            .default_size(if editor.tour.is_some() {
+                410.0_f32.min(right_max)
+            } else {
+                230.0
+            })
             .size_range(170.0..=right_max),
         |ui, expanded| {
             if expanded {
@@ -128,6 +132,9 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
                 &editor.keymap,
                 editor.inventory.is_some(),
             );
+            if let Some(tour) = &editor.tour {
+                tour.marker(ui, &editor.canvas, editor.session.compiled());
+            }
             if picked_marker {
                 editor.right_open = true;
             }
@@ -599,30 +606,39 @@ fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) {
 
 fn right_column(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
     let max = (ui.available_height() - 140.0).max(80.0);
-    egui::Panel::top("preview")
-        .frame(egui::Frame::new())
-        .resizable(true)
-        .default_size(130.0_f32.min(max))
-        .size_range(60.0..=max)
-        .show(ui, |ui| {
-            header(ui, "Preview", |ui| {
-                *collapse = ui
-                    .small_button("\u{25b6}")
-                    .on_hover_text("Hide Preview, Inspector and Diagnostics")
-                    .clicked();
-            });
-            ui.add_enabled_ui(false, |ui| {
-                ui.horizontal(|ui| {
-                    let _ = ui.button("Play");
-                    let _ = ui.button("Pause");
-                    let _ = ui.button("Stop");
-                });
-            });
-            ui.add_space(12.0);
-            ui.vertical_centered(|ui| {
-                ui.label(RichText::new("The 3D preview arrives in a later build").weak());
+    let dock = egui::Panel::top("preview").frame(egui::Frame::new());
+    // A capture has no resize input. Don't feed the image's rounded height back into the next frame.
+    let dock = if editor.tour.is_some() {
+        dock.resizable(false)
+            .exact_size((ui.available_width() * 9. / 16. + 58.).min(max))
+    } else {
+        dock.resizable(true)
+            .default_size(130.0_f32.min(max))
+            .size_range(60.0..=max)
+    };
+    dock.show(ui, |ui| {
+        header(ui, "Preview", |ui| {
+            *collapse = ui
+                .small_button("\u{25b6}")
+                .on_hover_text("Hide Preview, Inspector and Diagnostics")
+                .clicked();
+        });
+        if let Some(tour) = &mut editor.tour {
+            tour.show(ui, editor.session.compiled());
+            return;
+        }
+        ui.add_enabled_ui(false, |ui| {
+            ui.horizontal(|ui| {
+                let _ = ui.button("Play");
+                let _ = ui.button("Pause");
+                let _ = ui.button("Stop");
             });
         });
+        ui.add_space(12.0);
+        ui.vertical_centered(|ui| {
+            ui.label(RichText::new("The 3D preview arrives in a later build").weak());
+        });
+    });
     let max = (ui.available_height() - 70.0).max(60.0);
     diagnostics::refresh(editor);
     egui::Panel::top("inspector")
