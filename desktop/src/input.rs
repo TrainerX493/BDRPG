@@ -27,6 +27,7 @@ pub fn plugin(app: &mut App) {
         .run_write_keyboard_input_messages_system = false;
     app.init_resource::<FrameStart>()
         .init_resource::<HeldKeys>()
+        .add_systems(PreUpdate, recenter_preview_on_leave)
         .add_systems(
             PreUpdate,
             (
@@ -43,6 +44,19 @@ pub fn plugin(app: &mut App) {
                 .after(bevy_egui::input::write_egui_input_system)
                 .in_set(EguiInputSet::WriteEguiEvents),
         );
+}
+
+// bevy_egui doesn't forward mouse CursorLeft as PointerGone.
+fn recenter_preview_on_leave(
+    mut events: MessageReader<WindowEvent>,
+    window: Single<Entity, With<PrimaryWindow>>,
+    mut editor: ResMut<crate::Editor>,
+) {
+    for event in events.read() {
+        if matches!(event, WindowEvent::CursorLeft(left) if left.window == *window) {
+            editor.play.recenter();
+        }
+    }
 }
 
 // After idle, Bevy's previous render timestamp can make a short click look like a long press.

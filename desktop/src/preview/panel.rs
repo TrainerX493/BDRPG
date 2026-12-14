@@ -32,8 +32,68 @@ struct Walk {
     blocked: Option<String>,
     motion: Option<Motion>,
     bump: Option<Bump>,
+    look: Look,
     pose: Pose,
     view: View,
+}
+
+#[derive(Default)]
+struct Look {
+    image: Option<egui::Rect>,
+    held: bool,
+}
+
+impl Look {
+    fn yaw(&mut self, ui: &Ui) -> f64 {
+        // A batch may end far from the press. Start only on the image the user saw.
+        let Some(image) = self.image else { return 0. };
+        let drag = ui.input(|i| {
+            use egui::PointerButton::{Extra1, Extra2, Middle, Secondary};
+            let p = &i.pointer;
+            if !p.primary_down()
+                || !i.focused
+                || i.events.contains(&egui::Event::PointerGone)
+                || i.key_pressed(egui::Key::Escape)
+                || i.key_pressed(egui::Key::Tab)
+                || [Secondary, Middle, Extra1, Extra2]
+                    .into_iter()
+                    .any(|b| p.button_down(b))
+            {
+                return None;
+            }
+            let dx = if p.could_any_button_be_click() {
+                0.
+            } else {
+                p.total_drag_delta()?.x
+            };
+            Some((p.primary_pressed(), p.press_origin()?, dx))
+        });
+        let Some((pressed, start, dx)) = drag else {
+            self.held = false;
+            return 0.;
+        };
+        if pressed {
+            self.held = image.contains(start) && ui.ctx().layer_id_at(start) == Some(ui.layer_id());
+        }
+        if self.held {
+            f64::from((2. * dx / image.width()).clamp(-1., 1.)) * std::f64::consts::FRAC_PI_3
+        } else {
+            0.
+        }
+    }
+
+    fn show(&mut self, ui: &Ui, rect: egui::Rect) {
+        let response = ui.interact(rect, ui.make_persistent_id("look"), egui::Sense::hover());
+        self.image = Some(response.interact_rect);
+        if self.held {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
+        } else {
+            let response = response.on_hover_cursor(egui::CursorIcon::Grab);
+            let mut hint = egui::Tooltip::for_enabled(&response);
+            hint.popup = hint.popup.align(egui::RectAlign::LEFT);
+            hint.show(|ui| ui.label("Drag left or right to look.\nRelease to face forward."));
+        }
+    }
 }
 
 struct Bump {
@@ -64,6 +124,7 @@ impl Walk {
             blocked: None,
             motion: None,
             bump: None,
+            look: Look::default(),
             pose,
             view: View::default(),
         }
@@ -71,6 +132,7 @@ impl Walk {
 
     fn set_paused(&mut self, paused: bool) {
         self.paused = paused;
+        self.look = Look::default();
         self.run_held = false;
         self.bump = None;
         if let Some(motion) = &mut self.motion {
@@ -136,20 +198,29 @@ impl Walk {
         camera
     }
 
-    fn draw(&mut self, ui: &mut Ui, session: &Session, keys: &Keymap) {
+    fn draw(&mut self, ui: &mut Ui, session: &Session, keys: &Keymap, allow_look: bool) {
         let now = ui.input(|i| i.time);
         self.advance(session.compiled(), now);
-        let camera = self.camera(session.compiled(), now);
+        let mut camera = self.camera(session.compiled(), now);
         if !self.paused && (self.motion.is_some() || self.bump.is_some() || self.run_held) {
             ui.ctx().request_repaint();
         }
         let w = ui
             .available_width()
             .min((ui.available_height() - 44.) * 16. / 9.);
+        let allow_look = allow_look && !self.paused && ui.is_enabled() && w >= 1.;
+        if !allow_look {
+            self.look = Look::default();
+        }
         if w >= 1. {
             ui.vertical_centered(|ui| {
-                self.view
-                    .show(ui, session.compiled(), camera, egui::vec2(w, w * 9. / 16.));
+                camera.yaw += self.look.yaw(ui);
+                let rect =
+                    self.view
+                        .show(ui, session.compiled(), camera, egui::vec2(w, w * 9. / 16.));
+                if allow_look {
+                    self.look.show(ui, rect);
+                }
             });
         }
         let status = format!(
@@ -210,6 +281,12 @@ impl Playback {
         self.walk
             .as_ref()
             .is_some_and(|walk| walk.current(session) && !walk.paused)
+    }
+
+    pub(crate) fn recenter(&mut self) {
+        if let Some(walk) = &mut self.walk {
+            walk.look = Look::default();
+        }
     }
 
     pub(crate) fn pause(&mut self) {
@@ -288,6 +365,7 @@ impl Playback {
         session: &Session,
         selection: Option<Target>,
         keys: &Keymap,
+        allow_look: bool,
     ) {
         let Some(walk) = &mut self.walk else {
             if let Some(player) = launch(ui, session, selection) {
@@ -317,7 +395,7 @@ impl Playback {
         if toggle {
             walk.set_paused(!paused);
         }
-        walk.draw(ui, session, keys);
+        walk.draw(ui, session, keys, allow_look);
     }
 }
 
