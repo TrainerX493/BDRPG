@@ -1,0 +1,46 @@
+{
+  "title": "Find problems on the map",
+  "base": "4113d55d22b678cce79e9b80cc8481711ae172d4",
+  "after": "2c6d23cca67926e9ebb7975fbc12730cc27c0a4f",
+  "createdAt": "2026-12-14T01:20:31.030116+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "lantern-abbey",
+      "name": "lantern-abbey",
+      "note": "Blocked #35 to #58 points through Door #2. Links on. Low-door Abbey, 1\u00d7 at (11.5, 6.5), zoom 28.9375. 1366\u00d7768, dark, elevation colors, grid and generated walls on. Synthetic; no seed or simulation. Iris Xe, Vulkan, Mesa 26.3.1. Clean 4113d55 to 2c6d23c.",
+      "before": "before/lantern-abbey.png",
+      "after": "after/lantern-abbey.png",
+      "beforeSHA256": "35f8b6560ab7ac0c34355a78f23b96ca6dc3a78da5295b178302cf1f8d901ce1",
+      "afterSHA256": "d20993c5025f09897b9145f5a5bfd5abed11c57c905781dd9ab0a402646a3ea2",
+      "identical": false,
+      "changedPercent": 4.32,
+      "diff": "diff/lantern-abbey.png"
+    },
+    {
+      "id": "low-catwalk",
+      "name": "low-catwalk",
+      "note": "The same Start #101 now identifies Tile Space #201 overhead. Badge 2 includes the standing obstruction. Low catwalk, 1.5\u00d7 at (2, 0.5), zoom 90. 1366\u00d7768, dark, elevation colors, grid and generated walls on. Synthetic; no seed or simulation. Iris Xe, Vulkan, Mesa 26.3.1. Clean 4113d55 to 2c6d23c.",
+      "before": "before/low-catwalk.png",
+      "after": "after/low-catwalk.png",
+      "beforeSHA256": "fdaa7646c333595c5923f019b0aa6148271ffd9ef9f72aefdc0195fe11cb5328",
+      "afterSHA256": "61c4f5b16503fc5109e814c514696ce4b38992b07222b78021c00125678929ce",
+      "identical": false,
+      "changedPercent": 2.24,
+      "diff": "diff/low-catwalk.png"
+    },
+    {
+      "id": "stair-study",
+      "name": "stair-study",
+      "note": "Select the amber marker for stair #23. A straight flight cannot fit there. The violet marker is abstract stair #17. Stair study, 1\u00d7 at (3, 1), zoom 64. 1366\u00d7768, dark, elevation colors, grid and generated walls on. Synthetic; no seed or simulation. Iris Xe, Vulkan, Mesa 26.3.1. Clean 4113d55 to 2c6d23c.",
+      "before": "before/stair-study.png",
+      "after": "after/stair-study.png",
+      "beforeSHA256": "2bdf5e7e248209f545801326ce9eda1b1a58c4cd4bde6402aad030e189f91b63",
+      "afterSHA256": "f519a13fffbee2d93240283269bf5ac39c8ce8a000c7cd7b336f4d4f783f15eb",
+      "identical": false,
+      "changedPercent": 3.37,
+      "diff": "diff/stair-study.png"
+    }
+  ]
+}

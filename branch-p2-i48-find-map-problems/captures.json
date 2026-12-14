@@ -1,0 +1,351 @@
+{
+  "base_commit": "4113d55d22b678cce79e9b80cc8481711ae172d4",
+  "candidate_commit": "2c6d23cca67926e9ebb7975fbc12730cc27c0a4f",
+  "base_release_sha256": "a4b80934b6745f12aad04c73f13f9fdc689c8eb543efd4f3c6841146e1e1217d",
+  "candidate_release_sha256": "c99545ac2b9bff760ebbb832917d4cbce3607201466c7d4c51b82a1852025bb4",
+  "both_clean": true,
+  "fixture_sha256": {
+    "checks": "dbfd1dc91d45361096e41cdb845ee06d4d9d600ecd561e4dfb0cf21908147c69",
+    "repaired": "6e19f926bd13f05754277eccec1624def407507e785d6ae70d2068ed591bb876",
+    "abbey": "16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe",
+    "empty": "1c4e0f477f3df20db6f8353c9b45d7cc4882b03281882669e4f023a8acb3702c",
+    "dense": "f189476714f40e9d88676048c53965ead2bb0ce79e43bddc42fd5229f608b3d6"
+  },
+  "fixture_generator_sha256": "277b2cbecfc03ccf289c5d6daf87f1944e76953bfa8f036a0714759961ac4392",
+  "note": "Disposable projects. Native compositor frames on isolated headless Sway. Window opens with the recorded camera for both sides. Different toolbar wrapping can change the viewport in Inspect. No saved edits. The app capture switch freezes input; the companion sidecars below describe the corresponding opening frames, not the interactive images. Links on only in the first after image. Test display: 1366 \u00d7 768, scale as noted. No animation, seed, 3D or simulation.",
+  "pairs": [
+    {
+      "name": "lantern-abbey",
+      "before_sha256": "35f8b6560ab7ac0c34355a78f23b96ca6dc3a78da5295b178302cf1f8d901ce1",
+      "after_sha256": "d20993c5025f09897b9145f5a5bfd5abed11c57c905781dd9ab0a402646a3ea2",
+      "opening_sidecars": {
+        "before": {
+          "camera": {
+            "center": [
+              11.5,
+              6.5
+            ],
+            "viewport_points": [
+              210.0,
+              46.0,
+              926.0,
+              699.0
+            ],
+            "zoom": 28.9375
+          },
+          "commit": "4113d55d22b678cce79e9b80cc8481711ae172d4",
+          "dirty": false,
+          "elevation": 0,
+          "map": 1,
+          "map_label": "Lantern Abbey",
+          "overlays": {
+            "clearance": null,
+            "collision": null,
+            "color_elevations": true,
+            "generated_walls": true,
+            "grid": true,
+            "grid_visible": true,
+            "navigation": null
+          },
+          "png_blake3": "ecca023b7b0df2106f7d207e320203bcf456e6228aa4f247fddffbaf7ed95e67",
+          "preset": "opening",
+          "preview_3d": null,
+          "project": "checks",
+          "project_label": "checks",
+          "renderer": {
+            "backend": "Vulkan",
+            "driver": "Intel open-source Mesa driver",
+            "driver_info": "Mesa 26.3.1-arch1.3",
+            "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+          },
+          "scale": 1.0,
+          "seed": null,
+          "settle_frames": 12,
+          "shortcuts": "defaults",
+          "simulation_steps": null,
+          "size": [
+            1366,
+            768
+          ],
+          "theme": "dark",
+          "visible_input_blake3": "b1a2a91f0be950dcdf76c1b758a4aa8ed7626e9072e3d2062f7b0735a8dbf1d7"
+        },
+        "after": {
+          "camera": {
+            "center": [
+              11.5,
+              6.5
+            ],
+            "viewport_points": [
+              210.0,
+              46.0,
+              926.0,
+              699.0
+            ],
+            "zoom": 28.9375
+          },
+          "commit": "2c6d23cca67926e9ebb7975fbc12730cc27c0a4f",
+          "dirty": false,
+          "elevation": 0,
+          "map": 1,
+          "map_label": "Lantern Abbey",
+          "overlays": {
+            "clearance": null,
+            "collision": null,
+            "color_elevations": true,
+            "diagnostic_markers": true,
+            "generated_walls": true,
+            "grid": true,
+            "grid_visible": true,
+            "navigation": false
+          },
+          "png_blake3": "6b0257ebc4673cf20500cddbed7b7050da79aef61d0c9d79a0e04612c659e022",
+          "preset": "opening",
+          "preview_3d": null,
+          "project": "checks",
+          "project_label": "checks",
+          "renderer": {
+            "backend": "Vulkan",
+            "driver": "Intel open-source Mesa driver",
+            "driver_info": "Mesa 26.3.1-arch1.3",
+            "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+          },
+          "scale": 1.0,
+          "seed": null,
+          "settle_frames": 12,
+          "shortcuts": "defaults",
+          "simulation_steps": null,
+          "size": [
+            1366,
+            768
+          ],
+          "theme": "dark",
+          "visible_input_blake3": "b1a2a91f0be950dcdf76c1b758a4aa8ed7626e9072e3d2062f7b0735a8dbf1d7"
+        }
+      },
+      "detail": "Blocked #35 to #58 points through Door #2. Links on. Low-door Abbey, 1\u00d7 at (11.5, 6.5), zoom 28.9375. 1366\u00d7768, dark, elevation colors, grid and generated walls on. Synthetic; no seed or simulation. Iris Xe, Vulkan, Mesa 26.3.1. Clean 4113d55 to 2c6d23c."
+    },
+    {
+      "name": "low-catwalk",
+      "before_sha256": "fdaa7646c333595c5923f019b0aa6148271ffd9ef9f72aefdc0195fe11cb5328",
+      "after_sha256": "61c4f5b16503fc5109e814c514696ce4b38992b07222b78021c00125678929ce",
+      "opening_sidecars": {
+        "before": {
+          "camera": {
+            "center": [
+              2.0,
+              0.5
+            ],
+            "viewport_points": [
+              210.34375,
+              67.0,
+              470.3125,
+              422.0
+            ],
+            "zoom": 90.0
+          },
+          "commit": "4113d55d22b678cce79e9b80cc8481711ae172d4",
+          "dirty": false,
+          "elevation": 0,
+          "map": 2,
+          "map_label": "Low catwalk",
+          "overlays": {
+            "clearance": null,
+            "collision": null,
+            "color_elevations": true,
+            "generated_walls": true,
+            "grid": true,
+            "grid_visible": true,
+            "navigation": null
+          },
+          "png_blake3": "9094f07673bba08048bb33e72e183f92a863b0fbd0505dd893fc95645b7bc24b",
+          "preset": "explicit",
+          "preview_3d": null,
+          "project": "checks",
+          "project_label": "checks",
+          "renderer": {
+            "backend": "Vulkan",
+            "driver": "Intel open-source Mesa driver",
+            "driver_info": "Mesa 26.3.1-arch1.3",
+            "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+          },
+          "scale": 1.5,
+          "seed": null,
+          "settle_frames": 12,
+          "shortcuts": "defaults",
+          "simulation_steps": null,
+          "size": [
+            1366,
+            768
+          ],
+          "theme": "dark",
+          "visible_input_blake3": "2e67e8d8a1a1d9626277a17b4519a937802720aba09bfc510ee1d46941ff9aba"
+        },
+        "after": {
+          "camera": {
+            "center": [
+              2.0,
+              0.5
+            ],
+            "viewport_points": [
+              210.34375,
+              67.0,
+              470.0,
+              422.0
+            ],
+            "zoom": 90.0
+          },
+          "commit": "2c6d23cca67926e9ebb7975fbc12730cc27c0a4f",
+          "dirty": false,
+          "elevation": 0,
+          "map": 2,
+          "map_label": "Low catwalk",
+          "overlays": {
+            "clearance": null,
+            "collision": null,
+            "color_elevations": true,
+            "diagnostic_markers": true,
+            "generated_walls": true,
+            "grid": true,
+            "grid_visible": true,
+            "navigation": false
+          },
+          "png_blake3": "fc183b44707cea987cd46779c5d49f028fb1c2c9a7f2f0f079ecce58b78cd994",
+          "preset": "explicit",
+          "preview_3d": null,
+          "project": "checks",
+          "project_label": "checks",
+          "renderer": {
+            "backend": "Vulkan",
+            "driver": "Intel open-source Mesa driver",
+            "driver_info": "Mesa 26.3.1-arch1.3",
+            "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+          },
+          "scale": 1.5,
+          "seed": null,
+          "settle_frames": 12,
+          "shortcuts": "defaults",
+          "simulation_steps": null,
+          "size": [
+            1366,
+            768
+          ],
+          "theme": "dark",
+          "visible_input_blake3": "2e67e8d8a1a1d9626277a17b4519a937802720aba09bfc510ee1d46941ff9aba"
+        }
+      },
+      "detail": "The same Start #101 now identifies Tile Space #201 overhead. Badge 2 includes the standing obstruction. Low catwalk, 1.5\u00d7 at (2, 0.5), zoom 90. 1366\u00d7768, dark, elevation colors, grid and generated walls on. Synthetic; no seed or simulation. Iris Xe, Vulkan, Mesa 26.3.1. Clean 4113d55 to 2c6d23c."
+    },
+    {
+      "name": "stair-study",
+      "before_sha256": "2bdf5e7e248209f545801326ce9eda1b1a58c4cd4bde6402aad030e189f91b63",
+      "after_sha256": "f519a13fffbee2d93240283269bf5ac39c8ce8a000c7cd7b336f4d4f783f15eb",
+      "opening_sidecars": {
+        "before": {
+          "camera": {
+            "center": [
+              3.0,
+              1.0
+            ],
+            "viewport_points": [
+              210.0,
+              46.0,
+              926.0,
+              699.0
+            ],
+            "zoom": 64.0
+          },
+          "commit": "4113d55d22b678cce79e9b80cc8481711ae172d4",
+          "dirty": false,
+          "elevation": 0,
+          "map": 3,
+          "map_label": "Stair study",
+          "overlays": {
+            "clearance": null,
+            "collision": null,
+            "color_elevations": true,
+            "generated_walls": true,
+            "grid": true,
+            "grid_visible": true,
+            "navigation": null
+          },
+          "png_blake3": "25ad6b1c9a384d494e7a79a5b326af4f1baba4b8812fd5f8328921dcfa25875a",
+          "preset": "explicit",
+          "preview_3d": null,
+          "project": "checks",
+          "project_label": "checks",
+          "renderer": {
+            "backend": "Vulkan",
+            "driver": "Intel open-source Mesa driver",
+            "driver_info": "Mesa 26.3.1-arch1.3",
+            "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+          },
+          "scale": 1.0,
+          "seed": null,
+          "settle_frames": 12,
+          "shortcuts": "defaults",
+          "simulation_steps": null,
+          "size": [
+            1366,
+            768
+          ],
+          "theme": "dark",
+          "visible_input_blake3": "fb923ea475e1cc641495e1fede38f71a5ceaf85804715cc9c86bafecfce44f3b"
+        },
+        "after": {
+          "camera": {
+            "center": [
+              3.0,
+              1.0
+            ],
+            "viewport_points": [
+              210.0,
+              46.0,
+              926.0,
+              699.0
+            ],
+            "zoom": 64.0
+          },
+          "commit": "2c6d23cca67926e9ebb7975fbc12730cc27c0a4f",
+          "dirty": false,
+          "elevation": 0,
+          "map": 3,
+          "map_label": "Stair study",
+          "overlays": {
+            "clearance": null,
+            "collision": null,
+            "color_elevations": true,
+            "diagnostic_markers": true,
+            "generated_walls": true,
+            "grid": true,
+            "grid_visible": true,
+            "navigation": false
+          },
+          "png_blake3": "773d8e687a4a89e7b652a111d10b4485d46a5ede00aad47d124a8146cdf4daf2",
+          "preset": "explicit",
+          "preview_3d": null,
+          "project": "checks",
+          "project_label": "checks",
+          "renderer": {
+            "backend": "Vulkan",
+            "driver": "Intel open-source Mesa driver",
+            "driver_info": "Mesa 26.3.1-arch1.3",
+            "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+          },
+          "scale": 1.0,
+          "seed": null,
+          "settle_frames": 12,
+          "shortcuts": "defaults",
+          "simulation_steps": null,
+          "size": [
+            1366,
+            768
+          ],
+          "theme": "dark",
+          "visible_input_blake3": "fb923ea475e1cc641495e1fede38f71a5ceaf85804715cc9c86bafecfce44f3b"
+        }
+      },
+      "detail": "Select the amber marker for stair #23. A straight flight cannot fit there. The violet marker is abstract stair #17. Stair study, 1\u00d7 at (3, 1), zoom 64. 1366\u00d7768, dark, elevation colors, grid and generated walls on. Synthetic; no seed or simulation. Iris Xe, Vulkan, Mesa 26.3.1. Clean 4113d55 to 2c6d23c."
+    }
+  ]
+}
