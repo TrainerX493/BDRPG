@@ -63,6 +63,20 @@ fn edge_location(edge: Edge) -> String {
     format!("({x}, {z}) to ({u}, {v}), elev. {}", edge.level().0)
 }
 
+/// The status bar needs a short name even when the Inspector is collapsed.
+pub(crate) fn obstacle(map: &Dungeon, cause: Obstruction) -> String {
+    match cause {
+        Obstruction::AuthoredBoundary(edge, id) => {
+            format!("{:?} #{}", map.boundaries()[&edge].kind, id.0)
+        }
+        Obstruction::GeneratedWall(_) => "Generated wall".into(),
+        Obstruction::Surface(SurfaceRef::Floor(id)) => format!("Tile Space #{}", id.0),
+        Obstruction::Surface(SurfaceRef::Custom(id)) => format!("Custom surface #{}", id.0),
+        Obstruction::StairTread(id) => format!("Tread of stair #{}", id.0),
+        Obstruction::InvalidStairRun => "an invalid stair".into(),
+    }
+}
+
 impl Row {
     fn new(kind: Kind, label: impl Into<String>, detail: String, target: Option<Target>) -> Self {
         Self {
@@ -106,47 +120,47 @@ impl Row {
     }
 
     fn blocked_by(&mut self, map: &Dungeon, cause: Obstruction) {
-        let what = match cause {
+        let what = obstacle(map, cause);
+        let where_at = match cause {
             Obstruction::AuthoredBoundary(edge, id) => {
                 self.relate(Target::Boundary(edge, id));
-                let kind = map.boundaries()[&edge].kind;
-                format!("{kind:?} #{} · {}", id.0, edge_location(edge))
+                edge_location(edge)
             }
             Obstruction::GeneratedWall(edge) => {
                 let (cell, side) =
                     representative(map, edge).expect("a generated wall borders a floor");
                 let id = map.at(cell).expect("representative floor exists");
                 self.relate(Target::Tile(id));
-                format!("Generated wall · {side:?} side of {}", tile(map, id))
+                format!("{side:?} side of {}", tile(map, id))
             }
             Obstruction::Surface(SurfaceRef::Floor(id)) => {
                 self.relate(Target::Tile(id));
-                tile(map, id)
+                location(map.floors()[&id])
             }
             Obstruction::Surface(SurfaceRef::Custom(id)) => {
                 let surface = map.layout().custom_surfaces()[&id];
                 let [x, z] = surface.min;
                 let [u, v] = surface.max;
                 format!(
-                    "Custom surface #{} · subgrid ({x}, {z}) to ({u}, {v}), elev. {}",
-                    id.0, surface.level.0
+                    "subgrid ({x}, {z}) to ({u}, {v}), elev. {}",
+                    surface.level.0
                 )
             }
             Obstruction::StairTread(id) => {
                 self.relate(Target::Link(id));
                 let stair = map.transitions()[&id];
-                format!(
-                    "Tread of stair #{} · #{} → #{}",
-                    id.0, stair.from.0, stair.to.0
-                )
+                format!("#{} to #{}", stair.from.0, stair.to.0)
             }
             Obstruction::InvalidStairRun => {
-                self.detail
-                    .push_str("\nA straight flight won't fit. Check alignment, length and rise.");
+                self.detail.insert_str(
+                    0,
+                    "A straight flight won't fit. Check alignment, length and rise.\n",
+                );
                 return;
             }
         };
-        write!(self.detail, "\nBlocked by {what}").unwrap();
+        self.detail
+            .insert_str(0, &format!("Blocked by {what} · {where_at}\n"));
     }
 }
 
@@ -232,7 +246,7 @@ pub(crate) fn rows(session: &Session) -> Vec<Row> {
         };
         let link = compiled.links()[&id];
         let (name, target) = match id {
-            LinkId::Neighbor(from, to) => (format!("#{} → #{}", from.0, to.0), Target::Tile(from)),
+            LinkId::Neighbor(from, to) => (format!("#{} to #{}", from.0, to.0), Target::Tile(from)),
             LinkId::Transition(id) => {
                 let name = match map.transitions()[&id].kind {
                     TransitionKind::Stair => "stair",
@@ -253,8 +267,10 @@ pub(crate) fn rows(session: &Session) -> Vec<Row> {
             row.blocked_by(map, cause);
             row.via_door(map, link, cause);
         } else {
-            row.detail
-                .push_str("\nNo physical flight is enabled. Preview cannot use this stair.");
+            row.detail.insert_str(
+                0,
+                "No physical flight is enabled. Preview cannot use this stair.\n",
+            );
         }
         rows.push(row);
     }
@@ -377,7 +393,7 @@ mod tests {
                 (row.kind, row.target),
                 (Kind::BlockedLink, Some(Tile(NodeId(from))))
             );
-            assert_eq!(row.label, format!("Blocked #{from} → #{to}"));
+            assert_eq!(row.label, format!("Blocked #{from} to #{to}"));
             assert_eq!(row.related, [Tile(NodeId(to)), door]);
             assert!(row
                 .detail

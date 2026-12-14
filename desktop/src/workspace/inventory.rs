@@ -347,13 +347,20 @@ pub(super) fn inspector(ui: &mut Ui, editor: &mut Editor, target: Target) {
             .min_scrolled_height(0.)
             .show(ui, |ui| {
                 ui.strong(target.name(map));
+                // Put the cause above the fold, ahead of coordinates and related objects.
+                let context = editor.canvas.diagnostics.selected().map(|row| {
+                    ui.strong(&row.label);
+                    let (cause, rest) = row.detail.split_once('\n').unwrap_or((&row.detail, ""));
+                    ui.label(cause);
+                    rest
+                });
                 ui.label(target.details(map));
                 if start_button(ui, session, target) {
                     action = Some(Action::SetStart);
                 }
-                if let Some(row) = editor.canvas.diagnostics.selected() {
+                if let Some(rest) = context.filter(|s| !s.is_empty()) {
                     ui.separator();
-                    super::diagnostics::describe(ui, row);
+                    ui.label(rest);
                 }
             });
     });

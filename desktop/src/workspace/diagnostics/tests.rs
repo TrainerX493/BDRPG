@@ -67,10 +67,14 @@ fn rows_reveal_the_inspector_and_shared_markers_cycle_without_stealing_brush_str
     for size in [vec2(1280., 720.), vec2(1366., 768.)] {
         for scale in [1., 1.5] {
             let mut h = app(&root, fixture(), size, scale);
-            let blocked = "Blocked #21 → #22";
+            h.get_by_label("Not playable: start blocked by Tile Space #44");
+            let blocked = "Blocked #21 to #22";
             h.get_by_label(blocked).click();
             h.run();
             assert_selected(&h, blocked, Some(Target::Tile(NodeId(21))));
+            let reason = h.get_by_label("Blocked by Door #57 · (1, 1) to (1, 2), elev. 0");
+            let panel = h.get_by_label("Diagnostics").rect();
+            assert!(reason.rect().bottom() <= panel.top());
             let details = By::new()
                 .role(Role::Label)
                 .value("Cell (0, 1)\nElevation 0 · 0 m");
@@ -184,7 +188,7 @@ fn filters_and_independent_overlay_switches_change_the_drawing_not_the_map() {
     assert_eq!(drawn(&h), (2, true, true));
     toggle(&mut h, "Markers");
     assert_eq!(drawn(&h), (0, true, true));
-    h.get_by_label("Blocked #22 → #21").click_secondary();
+    h.get_by_label("Blocked #22 to #21").click_secondary();
     h.run();
     h.get_by_label("Frame problem").click();
     h.run();

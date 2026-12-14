@@ -657,7 +657,10 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
         let verdict = match session.playable() {
             Ok(()) => "Playable from the start".into(),
             Err(FollowError::MissingStart) => "Not playable: no start floor".into(),
-            Err(FollowError::Blocked(cause)) => format!("Not playable: start blocked by {cause:?}"),
+            Err(FollowError::Blocked(cause)) => format!(
+                "Not playable: start blocked by {}",
+                crate::diagnoses::obstacle(session.map().dungeon(), cause)
+            ),
             Err(err) => format!("Not playable: {err:?}"),
         };
         let playable = label(verdict, available - map_min);
