@@ -1,0 +1,46 @@
+{
+  "title": "Drag left and right to look around the doorway",
+  "base": "f7ee5ece9308881df050aed9e6536fd154cffe0e",
+  "after": "57738f24cd918890a2762a5def38c0e698625d74",
+  "createdAt": "2026-12-14T12:30:21.703586+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "look-hint",
+      "name": "look-hint",
+      "note": "Hover over the live image. The hint stays to the left of the doorway.",
+      "before": "before/look-hint.png",
+      "after": "after/look-hint.png",
+      "beforeSHA256": "6b6824e2956dab5874f95f73c253326046ac072e1eda8aff0de140795e3a54e5",
+      "afterSHA256": "ae3f80dc4afe0d6bed39f07d34de1ce079ef92bf503cc8d41ab087e4d2ba4f62",
+      "identical": false,
+      "changedPercent": 0.23,
+      "diff": "diff/look-hint.png"
+    },
+    {
+      "id": "look-left",
+      "name": "look-left",
+      "note": "Drag left. The gold marker and Tile Space #242 still face north.",
+      "before": "before/look-left.png",
+      "after": "after/look-left.png",
+      "beforeSHA256": "6b6824e2956dab5874f95f73c253326046ac072e1eda8aff0de140795e3a54e5",
+      "afterSHA256": "febbd93795c9213a5d2f2ea67077cb8b1e2ebac8266aab955a840ec80c99f849",
+      "identical": false,
+      "changedPercent": 3.22,
+      "diff": "diff/look-left.png"
+    },
+    {
+      "id": "look-right",
+      "name": "look-right",
+      "note": "Drag right. Release below the image to face forward again.",
+      "before": "before/look-right.png",
+      "after": "after/look-right.png",
+      "beforeSHA256": "6b6824e2956dab5874f95f73c253326046ac072e1eda8aff0de140795e3a54e5",
+      "afterSHA256": "ca3dfe6ee3b0f5acad7b4f612c38bc8335ee11c2ae5f678afbf462c32aea633d",
+      "identical": false,
+      "changedPercent": 3.22,
+      "diff": "diff/look-right.png"
+    }
+  ]
+}
