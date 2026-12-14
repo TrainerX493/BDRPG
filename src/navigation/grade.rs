@@ -1,5 +1,5 @@
 //! Physical finishes for ordinary neighbors. A ramp never adds a link.
-use super::{collision::Solids, Block, Link, LinkId, Obstruction, Point, Traversal};
+use super::{exact, Block, Link, LinkId, Obstruction, Point, Traversal};
 use crate::dungeon::{Dungeon, NodeId};
 use crate::layout::SurfaceRef;
 use crate::metrics::Dimensions;
@@ -87,30 +87,30 @@ struct Rise {
     low: Point,
     high: Point,
     crest: Point,
-    face: f64,
-    axis: usize,
-    sign: f64,
 }
 
 impl Rise {
-    fn new(lower: Cell, upper: Cell, dimensions: Dimensions, subdivisions: u16) -> Self {
+    fn new(
+        lower: Cell,
+        upper: Cell,
+        dimensions: Dimensions,
+        subdivisions: u16,
+        smooth: bool,
+    ) -> Self {
         let side = direction(lower, upper).expect("a grade joins cardinal neighbors");
         let (axis, sign) = axis_and_sign(side);
         let low = dimensions.center_mm(lower);
         let high = dimensions.center_mm(upper);
         let faces = floor_extent(upper, axis, dimensions, subdivisions);
-        let face = faces[usize::from(sign < 0.0)];
+        let face = if smooth {
+            low[axis] + sign * f64::from(dimensions.cell_mm) / 2.0
+        } else {
+            faces[usize::from(sign < 0.0)]
+        };
         let mut crest = low;
         crest[axis] = face - sign * f64::from(dimensions.body_width_mm) / 2.0;
         crest[1] = high[1];
-        Self {
-            low,
-            high,
-            crest,
-            face,
-            axis,
-            sign,
-        }
+        Self { low, high, crest }
     }
 }
 
@@ -128,7 +128,7 @@ pub(super) fn walk_route(
     let (lower, upper) = if descending { (to, from) } else { (from, to) };
     let Rise {
         low, high, crest, ..
-    } = Rise::new(lower, upper, dimensions, subdivisions);
+    } = Rise::new(lower, upper, dimensions, subdivisions, smooth);
     let mut route = if smooth {
         WalkRoute {
             points: [low, crest, high, high],
@@ -146,47 +146,6 @@ pub(super) fn walk_route(
         route.points[..route.len].reverse();
     }
     route
-}
-
-/// The extra open plane in the body's expanded ramp solid.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub(super) struct Incline {
-    axis: usize,
-    start: f64,
-    crest: f64,
-    low10: i64,
-    high10: i64,
-}
-
-impl Incline {
-    pub(super) fn bits(self) -> [u64; 5] {
-        [
-            self.axis as u64,
-            self.start.to_bits(),
-            self.crest.to_bits(),
-            self.low10 as u64,
-            self.high10 as u64,
-        ]
-    }
-
-    /// Positive only below the highest ramp point inside the body footprint.
-    pub(super) fn margin(self, p: Point) -> f64 {
-        let delta = self.crest - self.start;
-        let run2 = delta.abs() * 2.0;
-        let u2 = (p[self.axis] - self.start) * delta.signum() * 2.0;
-        let rise10 = self.high10 - self.low10;
-        let y10 = (p[1] * 10.0).round() as i64;
-        if y10 as f64 / 10.0 == p[1] {
-            let above10 = y10 - self.low10;
-            if u2.fract() == 0.0 && run2.fract() == 0.0 {
-                return (u2 as i128 * i128::from(rise10) - run2 as i128 * i128::from(above10))
-                    as f64;
-            }
-            return u2 * rise10 as f64 - run2 * above10 as f64;
-        }
-        // Legacy flights may have rational tread heights, not tenth-millimeter coordinates.
-        u2 * rise10 as f64 - run2 * (p[1] * 10.0 - self.low10 as f64)
-    }
 }
 
 #[derive(Default)]
@@ -225,8 +184,12 @@ pub(super) fn legacy_faces(dungeon: &Dungeon) -> LegacyFaces {
         .filter_map(|id| {
             let link = dungeon.transitions()[id];
             let side = direction(floors[&link.from], floors[&link.to])?;
-            Some((link.from, side.heading().index()))
+            Some([
+                (link.from, side.heading().index()),
+                (link.to, side.opposite().heading().index()),
+            ])
         })
+        .flatten()
         .collect()
 }
 
@@ -234,7 +197,7 @@ pub(super) fn infer(
     dungeon: &Dungeon,
     links: &BTreeMap<LinkId, Link>,
     legacy_faces: &LegacyFaces,
-    solids: &mut Solids,
+    solids: &mut Vec<(Obstruction, exact::Shape)>,
 ) -> FloorGrades {
     use SmoothUphillStatus::*;
     let mut result = FloorGrades::default();
@@ -243,7 +206,7 @@ pub(super) fn infer(
         return result;
     }
     let dimensions = dungeon.dimensions();
-    let subdivisions = dungeon.layout().subdivisions();
+    let grid = exact::Grid::new(dimensions, dungeon.layout().subdivisions());
     let floors = dungeon.floors();
 
     for from in enabled {
@@ -272,37 +235,8 @@ pub(super) fn infer(
         } else if (upper10 - lower10) * 2 > max_run2 * 10 {
             TooSteep
         } else {
-            let span = Rise::new(lower, upper, dimensions, subdivisions);
-            let axis = span.axis;
-            let toe = span.low[axis] + span.sign * f64::from(dimensions.body_width_mm) / 2.0;
-            if (span.face - toe) * span.sign <= 0.0 {
-                result.statuses.insert(from, TooSteep);
-                continue;
-            }
-            let transverse = 2 - axis;
-            let cross = floor_extent(lower, transverse, dimensions, subdivisions);
-            let mut bounds = Block {
-                min: span.low,
-                max: span.high,
-            };
-            bounds.min[axis] = toe.min(span.face);
-            bounds.max[axis] = toe.max(span.face);
-            bounds.min[transverse] = cross[0];
-            bounds.max[transverse] = cross[1];
-            solids.insert_ramp(
-                Obstruction::Surface(SurfaceRef::Floor(from)),
-                bounds,
-                Incline {
-                    axis,
-                    start: span.low[axis],
-                    crest: span.crest[axis],
-                    low10: lower10,
-                    high10: upper10,
-                },
-            );
-            bounds = bounds.meters();
-            bounds.min[1] = dimensions.height(lower.level);
-            bounds.max[1] = dimensions.height(upper.level);
+            let (shape, bounds) = grid.ramp(lower, upper, ascent);
+            solids.push((Obstruction::Surface(SurfaceRef::Floor(from)), shape));
             result.ramps.insert(
                 from,
                 Ramp {
