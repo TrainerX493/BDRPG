@@ -64,7 +64,7 @@ fn headings_cover_full_domain_and_preserve_workshop_orientations() {
 #[test]
 fn exact_elevation_and_canonical_edges_including_numeric_limits() {
     for e in i16::MIN..=i16::MAX {
-        assert_eq!(Elevation(e).meters() * 4.0, f64::from(e));
+        assert_eq!(Elevation::from_level(e).meters() * 4.0, f64::from(e));
     }
     for x in [i32::MIN, -1, 0, i32::MAX] {
         for z in [i32::MIN, -1, 0, i32::MAX] {
