@@ -1,0 +1,22 @@
+{
+  "title": "Hold a shortcut to run forward in Preview",
+  "base": "48111bc2253250ad10c72e1f6318e2edc524977f",
+  "after": "bd2e18dd259a1265b352db6f3fe90ae1d446a6be",
+  "createdAt": "2026-12-14T11:39:40.634228+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "preview-run",
+      "name": "preview-run",
+      "note": "Press Play. The Run hint next to Pause and Stop shows your current shortcut.",
+      "before": "before/preview-run.png",
+      "after": "after/preview-run.png",
+      "beforeSHA256": "059385ec0c73d0a6bfb4edb5adafbfa7e6e4adbf1db705ebf21f6892ef2c4de7",
+      "afterSHA256": "607eb180e8021f78a73260496d4cbc56a87e8bdaea74a4a6207951f3cf9d9e46",
+      "identical": false,
+      "changedPercent": 0.07,
+      "diff": "diff/preview-run.png"
+    }
+  ]
+}
