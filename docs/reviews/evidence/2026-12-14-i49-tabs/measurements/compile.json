@@ -1,0 +1,182 @@
+[
+  {
+    "index": 0,
+    "release": "base",
+    "head": "730abe1a1a8ff09b553595e3ad5c47d4a5a4f5c8",
+    "binary_sha256": "7d4150686c719ab83f7936cacebdab9bb2a0fb7257a52436158c6ccf85528b42",
+    "kind": "sparse",
+    "trace": [
+      "size=128 walls=every8 fill50_us=1169 evict50_us=2259 evict_p95_us=54 undo50_ns=4344 redo50_ns=1922 branch10_us=957 plain100_us=4019 map_start_kib=2256 map_end_kib=2276 log_fill_kib=3293 log_evict_kib=3389 log_branch_kib=2061 log_row_kib=5242 log_column_kib=3273 log_full_row_kib=7342 log_band_line_kib=7342 fill_rss_delta_kib=68 evict_rss_delta_kib=3412"
+    ]
+  },
+  {
+    "index": 0,
+    "release": "base",
+    "head": "730abe1a1a8ff09b553595e3ad5c47d4a5a4f5c8",
+    "binary_sha256": "7d4150686c719ab83f7936cacebdab9bb2a0fb7257a52436158c6ccf85528b42",
+    "kind": "dense",
+    "trace": [
+      "size=128 walls=dense fill50_us=1220 evict50_us=2384 evict_p95_us=76 undo50_ns=5463 redo50_ns=2982 branch10_us=1010 plain100_us=4120 map_start_kib=5476 map_end_kib=5496 log_fill_kib=3692 log_evict_kib=3787 log_branch_kib=2300 log_row_kib=13840 log_column_kib=4184 log_full_row_kib=24140 log_band_line_kib=44740 fill_rss_delta_kib=132 evict_rss_delta_kib=4140"
+    ]
+  },
+  {
+    "index": 0,
+    "release": "base",
+    "head": "730abe1a1a8ff09b553595e3ad5c47d4a5a4f5c8",
+    "binary_sha256": "c428e31d8b7b098ff5fb781c45058b84178ca8a8e3997e5814641712db5e2bb5",
+    "kind": "compile",
+    "trace": [
+      "128x128: median 38.84 ms, min 38.44 ms, max 42.10 ms over 11 compiles; 0 clear flights"
+    ]
+  },
+  {
+    "index": 1,
+    "release": "tabs",
+    "head": "ff0954c5185c82d6681c07d223eb52311b4f64bc",
+    "binary_sha256": "bf09ef283a27365d1832abbe583f5689d1650b47010f59d7230145114f8ac88a",
+    "kind": "sparse",
+    "trace": [
+      "size=128 walls=every8 fill50_us=1870 evict50_us=3424 evict_p95_us=86 undo50_ns=5014 redo50_ns=1893 branch10_us=1415 plain100_us=6259 map_start_kib=2971 map_end_kib=3003 log_fill_kib=5445 log_evict_kib=5528 log_branch_kib=3339 log_row_kib=7403 log_column_kib=5565 log_full_row_kib=9503 log_band_line_kib=9503 fill_rss_delta_kib=876 evict_rss_delta_kib=5608"
+    ]
+  },
+  {
+    "index": 1,
+    "release": "tabs",
+    "head": "ff0954c5185c82d6681c07d223eb52311b4f64bc",
+    "binary_sha256": "bf09ef283a27365d1832abbe583f5689d1650b47010f59d7230145114f8ac88a",
+    "kind": "dense",
+    "trace": [
+      "size=128 walls=dense fill50_us=3485 evict50_us=6429 evict_p95_us=187 undo50_ns=5823 redo50_ns=2775 branch10_us=2685 plain100_us=12060 map_start_kib=5127 map_end_kib=5159 log_fill_kib=10142 log_evict_kib=10231 log_branch_kib=6160 log_row_kib=12100 log_column_kib=10525 log_full_row_kib=14200 log_band_line_kib=18400 fill_rss_delta_kib=960 evict_rss_delta_kib=10688"
+    ]
+  },
+  {
+    "index": 1,
+    "release": "tabs",
+    "head": "ff0954c5185c82d6681c07d223eb52311b4f64bc",
+    "binary_sha256": "2958c71b4da5d3ae30ba4931719ae83ae526312b9bfec6f7491e629bbcc7c8d5",
+    "kind": "compile",
+    "trace": [
+      "128x128: median 38.68 ms, min 38.46 ms, max 41.98 ms over 11 compiles; 0 clear flights"
+    ]
+  },
+  {
+    "index": 2,
+    "release": "tabs",
+    "head": "ff0954c5185c82d6681c07d223eb52311b4f64bc",
+    "binary_sha256": "bf09ef283a27365d1832abbe583f5689d1650b47010f59d7230145114f8ac88a",
+    "kind": "sparse",
+    "trace": [
+      "size=128 walls=every8 fill50_us=1808 evict50_us=3417 evict_p95_us=79 undo50_ns=4696 redo50_ns=2017 branch10_us=1438 plain100_us=6229 map_start_kib=2971 map_end_kib=3003 log_fill_kib=5445 log_evict_kib=5528 log_branch_kib=3339 log_row_kib=7403 log_column_kib=5565 log_full_row_kib=9503 log_band_line_kib=9503 fill_rss_delta_kib=876 evict_rss_delta_kib=5608"
+    ]
+  },
+  {
+    "index": 2,
+    "release": "tabs",
+    "head": "ff0954c5185c82d6681c07d223eb52311b4f64bc",
+    "binary_sha256": "bf09ef283a27365d1832abbe583f5689d1650b47010f59d7230145114f8ac88a",
+    "kind": "dense",
+    "trace": [
+      "size=128 walls=dense fill50_us=3318 evict50_us=6473 evict_p95_us=183 undo50_ns=4900 redo50_ns=2266 branch10_us=2621 plain100_us=12221 map_start_kib=5127 map_end_kib=5159 log_fill_kib=10142 log_evict_kib=10231 log_branch_kib=6160 log_row_kib=12100 log_column_kib=10525 log_full_row_kib=14200 log_band_line_kib=18400 fill_rss_delta_kib=960 evict_rss_delta_kib=10688"
+    ]
+  },
+  {
+    "index": 2,
+    "release": "tabs",
+    "head": "ff0954c5185c82d6681c07d223eb52311b4f64bc",
+    "binary_sha256": "2958c71b4da5d3ae30ba4931719ae83ae526312b9bfec6f7491e629bbcc7c8d5",
+    "kind": "compile",
+    "trace": [
+      "128x128: median 40.81 ms, min 38.66 ms, max 42.32 ms over 11 compiles; 0 clear flights"
+    ]
+  },
+  {
+    "index": 3,
+    "release": "base",
+    "head": "730abe1a1a8ff09b553595e3ad5c47d4a5a4f5c8",
+    "binary_sha256": "7d4150686c719ab83f7936cacebdab9bb2a0fb7257a52436158c6ccf85528b42",
+    "kind": "sparse",
+    "trace": [
+      "size=128 walls=every8 fill50_us=1052 evict50_us=2085 evict_p95_us=51 undo50_ns=4241 redo50_ns=1852 branch10_us=892 plain100_us=3847 map_start_kib=2256 map_end_kib=2276 log_fill_kib=3293 log_evict_kib=3389 log_branch_kib=2061 log_row_kib=5242 log_column_kib=3273 log_full_row_kib=7342 log_band_line_kib=7342 fill_rss_delta_kib=68 evict_rss_delta_kib=3412"
+    ]
+  },
+  {
+    "index": 3,
+    "release": "base",
+    "head": "730abe1a1a8ff09b553595e3ad5c47d4a5a4f5c8",
+    "binary_sha256": "7d4150686c719ab83f7936cacebdab9bb2a0fb7257a52436158c6ccf85528b42",
+    "kind": "dense",
+    "trace": [
+      "size=128 walls=dense fill50_us=1231 evict50_us=2439 evict_p95_us=83 undo50_ns=5323 redo50_ns=2047 branch10_us=1021 plain100_us=4192 map_start_kib=5476 map_end_kib=5496 log_fill_kib=3692 log_evict_kib=3787 log_branch_kib=2300 log_row_kib=13840 log_column_kib=4184 log_full_row_kib=24140 log_band_line_kib=44740 fill_rss_delta_kib=68 evict_rss_delta_kib=4076"
+    ]
+  },
+  {
+    "index": 3,
+    "release": "base",
+    "head": "730abe1a1a8ff09b553595e3ad5c47d4a5a4f5c8",
+    "binary_sha256": "c428e31d8b7b098ff5fb781c45058b84178ca8a8e3997e5814641712db5e2bb5",
+    "kind": "compile",
+    "trace": [
+      "128x128: median 38.69 ms, min 38.55 ms, max 40.93 ms over 11 compiles; 0 clear flights"
+    ]
+  },
+  {
+    "index": 4,
+    "release": "base",
+    "head": "730abe1a1a8ff09b553595e3ad5c47d4a5a4f5c8",
+    "binary_sha256": "7d4150686c719ab83f7936cacebdab9bb2a0fb7257a52436158c6ccf85528b42",
+    "kind": "sparse",
+    "trace": [
+      "size=128 walls=every8 fill50_us=1013 evict50_us=2046 evict_p95_us=50 undo50_ns=4657 redo50_ns=2343 branch10_us=895 plain100_us=3737 map_start_kib=2256 map_end_kib=2276 log_fill_kib=3293 log_evict_kib=3389 log_branch_kib=2061 log_row_kib=5242 log_column_kib=3273 log_full_row_kib=7342 log_band_line_kib=7342 fill_rss_delta_kib=68 evict_rss_delta_kib=3412"
+    ]
+  },
+  {
+    "index": 4,
+    "release": "base",
+    "head": "730abe1a1a8ff09b553595e3ad5c47d4a5a4f5c8",
+    "binary_sha256": "7d4150686c719ab83f7936cacebdab9bb2a0fb7257a52436158c6ccf85528b42",
+    "kind": "dense",
+    "trace": [
+      "size=128 walls=dense fill50_us=1176 evict50_us=2450 evict_p95_us=81 undo50_ns=5115 redo50_ns=3238 branch10_us=1003 plain100_us=4207 map_start_kib=5476 map_end_kib=5496 log_fill_kib=3692 log_evict_kib=3787 log_branch_kib=2300 log_row_kib=13840 log_column_kib=4184 log_full_row_kib=24140 log_band_line_kib=44740 fill_rss_delta_kib=68 evict_rss_delta_kib=4076"
+    ]
+  },
+  {
+    "index": 4,
+    "release": "base",
+    "head": "730abe1a1a8ff09b553595e3ad5c47d4a5a4f5c8",
+    "binary_sha256": "c428e31d8b7b098ff5fb781c45058b84178ca8a8e3997e5814641712db5e2bb5",
+    "kind": "compile",
+    "trace": [
+      "128x128: median 38.76 ms, min 38.53 ms, max 41.63 ms over 11 compiles; 0 clear flights"
+    ]
+  },
+  {
+    "index": 5,
+    "release": "tabs",
+    "head": "ff0954c5185c82d6681c07d223eb52311b4f64bc",
+    "binary_sha256": "bf09ef283a27365d1832abbe583f5689d1650b47010f59d7230145114f8ac88a",
+    "kind": "sparse",
+    "trace": [
+      "size=128 walls=every8 fill50_us=1882 evict50_us=3456 evict_p95_us=85 undo50_ns=5145 redo50_ns=2103 branch10_us=1476 plain100_us=6246 map_start_kib=2971 map_end_kib=3003 log_fill_kib=5445 log_evict_kib=5528 log_branch_kib=3339 log_row_kib=7403 log_column_kib=5565 log_full_row_kib=9503 log_band_line_kib=9503 fill_rss_delta_kib=876 evict_rss_delta_kib=5608"
+    ]
+  },
+  {
+    "index": 5,
+    "release": "tabs",
+    "head": "ff0954c5185c82d6681c07d223eb52311b4f64bc",
+    "binary_sha256": "bf09ef283a27365d1832abbe583f5689d1650b47010f59d7230145114f8ac88a",
+    "kind": "dense",
+    "trace": [
+      "size=128 walls=dense fill50_us=3396 evict50_us=6667 evict_p95_us=209 undo50_ns=6016 redo50_ns=2351 branch10_us=2655 plain100_us=12092 map_start_kib=5127 map_end_kib=5159 log_fill_kib=10142 log_evict_kib=10231 log_branch_kib=6160 log_row_kib=12100 log_column_kib=10525 log_full_row_kib=14200 log_band_line_kib=18400 fill_rss_delta_kib=960 evict_rss_delta_kib=10688"
+    ]
+  },
+  {
+    "index": 5,
+    "release": "tabs",
+    "head": "ff0954c5185c82d6681c07d223eb52311b4f64bc",
+    "binary_sha256": "2958c71b4da5d3ae30ba4931719ae83ae526312b9bfec6f7491e629bbcc7c8d5",
+    "kind": "compile",
+    "trace": [
+      "128x128: median 38.65 ms, min 38.21 ms, max 40.35 ms over 11 compiles; 0 clear flights"
+    ]
+  }
+]

@@ -45,7 +45,9 @@ The example installs a counting global allocator that tracks live requested heap
 
 ## Map tabs and aggregate history · 2026-12-14
 
-The [owner's budget](https://github.com/TrainerX493/BDRPG/issues/28#issuecomment-7654200903) is **256 MiB of history across maps**. It includes inactive and closed tabs. It does not cap the editor process. Save state, the current maps, the active compiled map, rendering and allocator retention are separate costs.
+The [owner’s budget](https://github.com/TrainerX493/BDRPG/issues/28#issuecomment-7654200903) is **256 MiB of retained undo history across edited maps**. On 2026-12-14 UTC the owner clarified that this replaces the process RSS criterion in [#49](https://github.com/TrainerX493/BDRPG/issues/49). Count active maps, inactive maps and maps whose tabs were closed. Keep up to 50 revisions per map.
+
+Report native process RSS separately. It also includes current and saved maps, the active compiled map, graphics and memory held by the allocator. After eight clean tours of eight maps, master used 383.6 MiB and the candidate used 396.0 MiB. The 12.4 MiB difference matters even though it is outside the undo budget. The last three candidate returns held at 396.0 MiB, and live Rust allocations stayed between 106.09 and 106.40 MiB through all 64 switches. This does not establish a leak or prove there are none. See the [replay, samples and limitations](reviews/evidence/2026-12-14-i49-tabs/) and [pinned comparisons](https://github.com/TrainerX493/BDRPG/tree/f7c0d2b504da945d4e33574163292039b7b40ff5/branch-p2-i49-switch-map-tabs).
 
 At #49, the eight-map test exposed a problem with the original 16-row bands: 50 wide strokes across two bands per map retained 349.7 MiB. Boundaries now share four rows per column, cell occupancy keeps 16, and floor and boundary IDs group 32 consecutive values instead of 128. Key order, persisted IDs and the 50-step undo limit are unchanged.
 

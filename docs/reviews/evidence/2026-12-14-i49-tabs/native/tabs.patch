@@ -1,0 +1,26 @@
+--- a/desktop/src/bench.rs
++++ b/desktop/src/bench.rs
+@@ -9,7 +9,7 @@
+ /// Counts requested heap bytes, excluding allocator headers and fragmentation.
+ struct Counting;
+
+-static LIVE: AtomicUsize = AtomicUsize::new(0);
++pub(crate) static LIVE: AtomicUsize = AtomicUsize::new(0);
+
+ unsafe impl GlobalAlloc for Counting {
+     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+--- a/desktop/src/main.rs
++++ b/desktop/src/main.rs
+@@ -402,6 +402,12 @@
+         root.disable();
+     }
+     workspace::show(&mut root, editor);
++    eprintln!(
++        "TABS49_REVISIT id={} links={} live_B={}",
++        editor.session.map_id().0,
++        editor.session.compiled().links().len(),
++        bench::LIVE.load(std::sync::atomic::Ordering::Relaxed)
++    );
+     dialogs::show(&ctx, editor, parent);
+     if editor.quit {
+         exit.write(AppExit::Success);

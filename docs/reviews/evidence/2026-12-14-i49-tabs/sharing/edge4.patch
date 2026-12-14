@@ -1,0 +1,32 @@
+diff --git a/src/chunked.rs b/src/chunked.rs
+index c8a866dc985110bf482f6ec35b9d892d0d9733c5..9942aa3c24bde3da069a596b43df26abf2f792ec 100644
+--- a/src/chunked.rs
++++ b/src/chunked.rs
+@@ -38,5 +38,5 @@ impl Bucketed for Edge {
+     fn bucket(&self) -> i64 {
+         let [x, z] = self.endpoints()[0];
+-        band(x, z, 3)
++        band(x, z, 2)
+     }
+ }
+@@ -45,5 +45,5 @@ impl Bucketed for Edge {
+ /// write copies the whole bucket it touches, so one revision costs at most one copy of the
+ /// map. IDs group 128 consecutive values. Within a column, cells group 16 rows and
+-/// edges group eight: a dense single level has two sides per cell.
++/// edges group four: eight sides on a dense single level fit in one tree leaf.
+ #[derive(Clone)]
+ pub struct Chunked<K, V> {
+@@ -222,5 +222,5 @@ mod tests {
+
+     #[test]
+-    fn an_edge_write_preserves_half_a_dense_column() {
++    fn an_edge_write_preserves_three_quarters_of_a_dense_column() {
+         let mut edges: Chunked<_, _> = (0..16)
+             .flat_map(|z| {
+@@ -237,5 +237,5 @@ mod tests {
+             .map(|(_, bucket)| bucket.len())
+             .sum();
+-        assert!(shared >= 16);
++        assert!(shared >= 24);
+         assert_eq!(saved[&changed], 0);
+         assert_eq!(edges[&changed], 1);
