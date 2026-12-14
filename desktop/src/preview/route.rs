@@ -481,6 +481,19 @@ mod tests {
             .all(|f| f.pose.eye == frames[9].pose.eye));
     }
 
+    fn legacy_trace_hash(rows: &[Value]) -> blake3::Hash {
+        let mut trace = Vec::new();
+        for row in rows {
+            let mut row = row.clone();
+            // Dependency feature unification can change object insertion order.
+            // Normalize only object keys, never sample order, arrays or values.
+            row.sort_all_objects();
+            serde_json::to_writer(&mut trace, &row).unwrap();
+            trace.push(b'\n');
+        }
+        blake3::hash(&trace)
+    }
+
     #[test]
     fn plane_camera_leaves_ordinary_step_door_and_stair_tape_bytes_unchanged() {
         use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind};
@@ -523,20 +536,30 @@ mod tests {
             r#"{"seed":493,"steps":[2,{"deny":3},3,"left","right",4,1]}"#,
         )
         .unwrap();
+        assert_eq!(frames.len(), 64);
         assert_eq!(frames[9].data["verdict"], "moved");
         assert_eq!(frames[18].data["verdict"], "denied");
         assert_eq!(frames[27].data["edge"]["kind"], "door");
         assert_eq!(frames[54].data["collision"], "stair");
         assert_eq!(frames[63].data["collision"], "portal_endpoints");
-        let mut trace = Vec::new();
-        for frame in frames {
-            serde_json::to_writer(&mut trace, &frame.data).unwrap();
-            trace.push(b'\n');
-        }
+        let mut rows: Vec<_> = frames.into_iter().map(|frame| frame.data).collect();
+        let baseline = legacy_trace_hash(&rows);
         assert_eq!(
-            blake3::hash(&trace).to_hex().as_str(),
+            baseline.to_hex().as_str(),
             "8b5496b09c90c2335dd3ded26dd4116b9e1c2a89871a719f747fd7adc157ce85"
         );
+
+        rows.swap(1, 2);
+        assert_ne!(legacy_trace_hash(&rows), baseline, "sample order");
+        rows.swap(1, 2);
+        let eye = rows[4]["camera"]["eye_m"].as_array_mut().unwrap();
+        eye.swap(1, 2);
+        assert_ne!(legacy_trace_hash(&rows), baseline, "coordinate order");
+        let eye = rows[4]["camera"]["eye_m"].as_array_mut().unwrap();
+        eye.swap(1, 2);
+        let y = eye[1].as_f64().unwrap();
+        eye[1] = json!(y + 0.001);
+        assert_ne!(legacy_trace_hash(&rows), baseline, "motion number");
     }
 
     #[test]
