@@ -1,0 +1,23 @@
+[
+  [
+    "subtract",
+    "src/navigation/collision.rs",
+    "((block.min[1] * denominator).round() - height * denominator) / denominator",
+    "block.min[1] - height",
+    "base 0, rise 7"
+  ],
+  [
+    "lift",
+    "src/navigation.rs",
+    "(base_y + rise * (step + 1) as f64) / denominator",
+    "low[1] + rise * (step + 1) as f64 / denominator",
+    "base 1, rise 7"
+  ],
+  [
+    "round",
+    "src/navigation/collision.rs",
+    "((block.min[1] * denominator).round() - height * denominator) / denominator",
+    "(block.min[1] * denominator - height * denominator) / denominator",
+    "base 1, rise 17"
+  ]
+]

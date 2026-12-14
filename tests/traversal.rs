@@ -984,3 +984,52 @@ fn a_step_beside_an_enabled_stair_is_blocked_by_its_treads() {
         assert_eq!(map.traversal(link), Some(&tread), "{link:?}");
     }
 }
+
+#[test]
+fn crossing_stairs_clear_exactly_the_gap_between_their_first_treads() {
+    let (c, d) = (NodeId(3), NodeId(4));
+    let overhead = TransitionId(2);
+    let down = TransitionId(3);
+    let blocked = Traversal::Blocked(Obstruction::StairTread(overhead));
+    // The body passes under only the first upper tread, 1800 mm above the lower one.
+    // Both flights rise 700/3 or 1700/7 mm per step.
+    for (base, rise) in [(0, 7), (1, 7), (1, 17)] {
+        for (from, to) in [(c, d), (d, c)] {
+            let stairs = stair_run(Cell::new(0, 0, base), Cell::new(11, 0, base + rise))
+                .edited(&[
+                    Edit::Paint(c, Cell::new(1, -1, base + 18)),
+                    Edit::Paint(d, Cell::new(1, 6, base + 18 + rise)),
+                    transition(overhead.0, from, to, TransitionKind::Stair),
+                    transition(down.0, B, A, TransitionKind::Stair),
+                    Edit::SetStairRun(overhead, true),
+                    Edit::SetStairRun(down, true),
+                ])
+                .unwrap();
+            for (body_height_mm, expected) in [
+                (1799, Traversal::Stair),
+                (1800, Traversal::Stair),
+                (1801, blocked),
+            ] {
+                let map = stairs
+                    .edited(&[Edit::SetDimensions(Dimensions {
+                        elevation_mm: 100,
+                        body_height_mm,
+                        ..Dimensions::default()
+                    })])
+                    .unwrap()
+                    .compile();
+                assert_eq!(
+                    map.traversal(LinkId::Transition(overhead)),
+                    Some(&Traversal::Stair)
+                );
+                for link in [STAIR, LinkId::Transition(down)] {
+                    assert_eq!(
+                        map.traversal(link),
+                        Some(&expected),
+                        "base {base}, rise {rise}, overhead {from:?} -> {to:?}, body {body_height_mm} mm, {link:?}"
+                    );
+                }
+            }
+        }
+    }
+}

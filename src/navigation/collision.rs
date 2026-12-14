@@ -54,13 +54,22 @@ impl Solids {
 
     /// Add a solid in millimeters, attributed to `source`.
     pub(super) fn insert(&mut self, source: Obstruction, block: Block) {
-        let half = f64::from(self.dimensions.body_width_mm) / 2.0;
         let height = f64::from(self.dimensions.body_height_mm);
-        let low = [
-            block.min[0] - half,
-            block.min[1] - height,
-            block.min[2] - half,
-        ];
+        self.insert_with_low_y(source, block, block.min[1] - height);
+    }
+
+    pub(super) fn insert_tread(&mut self, source: Obstruction, block: Block, risers: usize) {
+        // With |y| < 2^32 mm and at most 1024 risers, the scaled height rounds
+        // back to its integer numerator. Subtract before dividing to preserve grazing contact.
+        let denominator = risers as f64;
+        let height = f64::from(self.dimensions.body_height_mm);
+        let low_y = ((block.min[1] * denominator).round() - height * denominator) / denominator;
+        self.insert_with_low_y(source, block, low_y);
+    }
+
+    fn insert_with_low_y(&mut self, source: Obstruction, block: Block, low_y: f64) {
+        let half = f64::from(self.dimensions.body_width_mm) / 2.0;
+        let low = [block.min[0] - half, low_y, block.min[2] - half];
         let high = [block.max[0] + half, block.max[1], block.max[2] + half];
         self.solids.push((source, Expanded { low, high }));
     }
@@ -578,8 +587,10 @@ mod tests {
                         continue;
                     }
                     if let Ok(flight) = stair_flight(from, to, dimensions) {
+                        let risers = flight.treads.len();
                         for &tread in &flight.treads {
-                            insert(&mut world, tread);
+                            let source = wall(world.solids.len() as u64 + 1);
+                            world.insert_tread(source, tread, risers);
                         }
                         routes.push(flight.route);
                     }
