@@ -347,20 +347,23 @@ pub(super) fn inspector(ui: &mut Ui, editor: &mut Editor, target: Target) {
             .min_scrolled_height(0.)
             .show(ui, |ui| {
                 ui.strong(target.name(map));
-                // Put the cause above the fold, ahead of coordinates and related objects.
-                let context = editor.canvas.diagnostics.selected().map(|row| {
-                    ui.strong(&row.label);
-                    let (cause, rest) = row.detail.split_once('\n').unwrap_or((&row.detail, ""));
-                    ui.label(cause);
-                    rest
-                });
                 ui.label(target.details(map));
+                // Keep the selected object's details in view, then name the cause
+                // before coordinates for other objects can push it off screen.
+                let context = editor.canvas.diagnostics.selected().map(|row| {
+                    let (cause, rest) = row.detail.split_once('\n').unwrap_or((&row.detail, ""));
+                    ui.strong(cause);
+                    (&row.label, rest)
+                });
                 if start_button(ui, session, target) {
                     action = Some(Action::SetStart);
                 }
-                if let Some(rest) = context.filter(|s| !s.is_empty()) {
+                if let Some((label, rest)) = context {
                     ui.separator();
-                    ui.label(rest);
+                    ui.strong(label);
+                    if !rest.is_empty() {
+                        ui.label(rest);
+                    }
                 }
             });
     });
