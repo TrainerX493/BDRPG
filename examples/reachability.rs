@@ -11,12 +11,13 @@
 //! (keys, flags, facing), reachability needs explicit state assumptions
 //! (docs/FORMAL-VERIFICATION.md) and this report no longer applies.
 //!
-//! A `Preview` can only start at Start, so each candidate move replays a route from Start.
-//! The search keeps one link back per space and rebuilds a route only while its space is
-//! being explored, so memory grows with the number of spaces and links, like the compiled
-//! map's own. Time still grows with links
-//! times route length: a filled 128² map takes under a second, but a one-wide winding
-//! corridor with about as many spaces takes about half a minute.
+//! Each candidate move replays a route from Start, so every verdict is the one a walk from
+//! Start reaches. The example chooses this over starting a preview at each origin, which
+//! `try_preview_at` (#89) allows but which is not shown to give the same verdicts. The search
+//! keeps one link back per space and rebuilds a route only while its space is explored, so
+//! its own storage is O(spaces + links). Time grows with links times route length: a filled
+//! 128² map takes under a second, but a one-wide winding corridor with about as many spaces
+//! takes about half a minute.
 #[path = "../fixtures/cardinal.rs"]
 pub mod cardinal;
 #[path = "../fixtures/door_and_shortcut.rs"]
