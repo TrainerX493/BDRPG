@@ -10,7 +10,7 @@ pub use stroke::{nearest_edge, BrushShape, BrushSize, Point, Stroke, Tool};
 use bdrpg::dungeon::{Dungeon, Edit, EditError, NodeId};
 use bdrpg::navigation::{CompiledMap, FollowError};
 use bdrpg::project::{MapEditError, MapId, Project, ProjectMap};
-use bdrpg::spatial::{Cell, Elevation};
+use bdrpg::spatial::{Cell, Elevation, Side};
 use bdrpg::storage::SaveError;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -23,6 +23,41 @@ use std::path::{Path, PathBuf};
 pub const EDITABLE_ELEVATIONS: RangeInclusive<i16> = -12..=12;
 
 const MIGRATION_BACKUP: &str = "project.pre-v2.json";
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Rejection {
+    pub error: MapEditError,
+    pub target: RejectionTarget,
+}
+
+/// Only refer to IDs that exist on the displayed revision.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum RejectionTarget {
+    Map,
+    Cell(Cell),
+    Floor(NodeId),
+    Side(NodeId, Side),
+}
+
+impl RejectionTarget {
+    fn for_batch(map: &Dungeon, edits: &[Edit]) -> Self {
+        match edits {
+            [Edit::Paint(_, cell)] => map.at(*cell).map_or(Self::Cell(*cell), Self::Floor),
+            [Edit::Erase(id) | Edit::SetStart(Some(id))] if map.floors().contains_key(id) => {
+                Self::Floor(*id)
+            }
+            [Edit::SetBoundary(id, side, _)
+            | Edit::Open(id, side)
+            | Edit::ClearBoundary(id, side)]
+                if map.floors().contains_key(id) =>
+            {
+                Self::Side(*id, *side)
+            }
+            // A batch error doesn't say which command failed.
+            _ => Self::Map,
+        }
+    }
+}
 
 /// One open project, edited one map at a time.
 pub struct Session {
@@ -40,6 +75,7 @@ pub struct Session {
     maps_changed: bool,
     compiled: CompiledMap,
     playable: Result<(), FollowError>,
+    rejection: Option<Rejection>,
     revisions: BTreeMap<MapId, Revisions>,
     last_revision: u64,
     stroke: Option<Stroke>,
@@ -121,6 +157,7 @@ impl Session {
             maps_changed: false,
             playable: Ok(()),
             compiled,
+            rejection: None,
             revisions: BTreeMap::new(),
             last_revision: 0,
             stroke: None,
@@ -152,6 +189,11 @@ impl Session {
     /// Whether a preview can start from the map's start floor.
     pub fn playable(&self) -> Result<(), FollowError> {
         self.playable
+    }
+
+    /// The latest rejected edit since the active map or revision changed.
+    pub fn rejection(&self) -> Option<Rejection> {
+        self.rejection
     }
 
     /// Identifies the displayed revision of the active map. Undo and redo return to earlier
@@ -277,7 +319,14 @@ impl Session {
             z,
             level: self.elevation,
         };
-        let edits = fill::edits(self.map().dungeon(), seed, self.fill_mode)?;
+        let edits = fill::edits(self.map().dungeon(), seed, self.fill_mode).inspect_err(|err| {
+            if let FillError::Edit(error) = err {
+                self.rejection = Some(Rejection {
+                    error: *error,
+                    target: RejectionTarget::Cell(seed),
+                });
+            }
+        })?;
         self.commit(&edits).map_err(FillError::Edit)
     }
 
@@ -297,8 +346,10 @@ impl Session {
             return Ok(false);
         };
         stroke.prepare_commit(self.map().dungeon());
-        if stroke.out_of_ids() {
-            return Err(MapEditError::Edit(EditError::IdExhausted));
+        if let Some(target) = stroke.exhausted_at {
+            let error = MapEditError::Edit(EditError::IdExhausted);
+            self.rejection = Some(Rejection { error, target });
+            return Err(error);
         }
         self.commit(stroke.edits())
     }
@@ -324,7 +375,13 @@ impl Session {
         if edits.is_empty() {
             return Ok(false);
         }
-        self.project.edit_map(self.map, edits)?;
+        if let Err(error) = self.project.edit_map(self.map, edits) {
+            self.rejection = Some(Rejection {
+                error,
+                target: RejectionTarget::for_batch(self.map().dungeon(), edits),
+            });
+            return Err(error);
+        }
         self.last_revision += 1;
         let revisions = self.revisions.entry(self.map).or_default();
         revisions.redone.clear();
@@ -432,6 +489,7 @@ impl Session {
     }
 
     fn refresh(&mut self) {
+        self.rejection = None;
         let dungeon = self.project.maps()[&self.map].dungeon();
         if self.saved.get(&self.map) == Some(dungeon) {
             self.unsaved.remove(&self.map);

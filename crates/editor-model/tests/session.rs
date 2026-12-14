@@ -6,7 +6,8 @@ use bdrpg::project::{ManifestProblem, MapEditError, MapId, Project};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use bdrpg::storage::SaveError;
 use editor_model::{
-    BrushShape, BrushSize, FillError, FillMode, Point, Session, Tool, EDITABLE_ELEVATIONS,
+    BrushShape, BrushSize, FillError, FillMode, Point, Rejection, RejectionTarget, Session, Tool,
+    EDITABLE_ELEVATIONS,
 };
 use std::collections::BTreeSet;
 use std::fs;
@@ -223,14 +224,28 @@ fn a_stroke_on_a_map_without_free_floor_ids_is_refused() {
     let full = Dungeon::default()
         .edited(&[Edit::Paint(NodeId(u64::MAX), Cell::new(0, 0, 0))])
         .unwrap();
-    project.add_map("Full".into(), full).unwrap();
+    let first = project.add_map("Full".into(), full).unwrap();
+    let other = project.add_map("Other".into(), Dungeon::default()).unwrap();
     project.save(&dir.0).unwrap();
     let mut session = Session::open(&dir.0, None).unwrap();
     session.begin_stroke(at(1, 0));
     session.extend_stroke(at(3, 0));
-    assert!(session.finish_stroke().is_err());
+    assert!(session.stroke().unwrap().out_of_ids());
+    let error = session.finish_stroke().unwrap_err();
+    assert_eq!(error, MapEditError::Edit(EditError::IdExhausted));
+    assert_eq!(
+        session.rejection(),
+        Some(Rejection {
+            error,
+            target: RejectionTarget::Cell(Cell::new(1, 0, 0)),
+        })
+    );
     assert_eq!(row(&session, 0), [0]);
     assert!(!session.can_undo());
+    assert!(session.open_map(other));
+    assert_eq!(session.rejection(), None);
+    assert!(session.open_map(first));
+    assert_eq!(session.rejection(), None);
 }
 
 fn boundary(session: &Session, cell: Cell, side: Side) -> Option<Boundary> {
@@ -371,11 +386,19 @@ fn moving_the_start_is_one_step_and_unchanged_or_missing_floors_keep_redo() {
         session.set_start(NodeId(3)),
         Err(MapEditError::Edit(EditError::MissingNode(NodeId(3))))
     );
+    assert_eq!(
+        session.rejection(),
+        Some(Rejection {
+            error: MapEditError::Edit(EditError::MissingNode(NodeId(3))),
+            target: RejectionTarget::Map,
+        })
+    );
     assert_eq!(session.compiled().try_preview().unwrap().current(), old);
     assert_eq!(session.revision(), 0);
     assert!(!session.can_undo());
     assert!(!session.unsaved());
     assert!(session.redo());
+    assert_eq!(session.rejection(), None);
     assert_eq!(session.map().dungeon().start(), Some(new));
 }
 
@@ -536,8 +559,14 @@ fn a_stroke_the_kernel_rejects_names_the_error_and_changes_nothing() {
     let mut session = session_with(
         &dir,
         &[floor],
-        &[Edit::SetBoundary(NodeId(1), Side::North, last)],
+        &[
+            Edit::SetBoundary(NodeId(1), Side::North, last),
+            Edit::SetStart(Some(NodeId(1))),
+        ],
     );
+    assert!(session.set_exterior_walls(true).unwrap());
+    assert!(session.undo());
+    let compiled = session.compiled().clone();
     session.tool = Tool::Opening;
     session.begin_stroke((0.5, 0.9));
     let err = session.finish_stroke().unwrap_err();
@@ -547,15 +576,49 @@ fn a_stroke_the_kernel_rejects_names_the_error_and_changes_nothing() {
         "the map has no free IDs left (IdExhausted)"
     );
     assert!(boundary(&session, floor, Side::South).is_none());
+    assert_eq!(
+        session.rejection(),
+        Some(Rejection {
+            error: err,
+            target: RejectionTarget::Side(NodeId(1), Side::South),
+        })
+    );
+    assert_eq!(session.revision(), 0);
+    assert_eq!(session.compiled(), &compiled);
+    assert_eq!(session.playable(), Ok(()));
+    assert!(!session.unsaved());
+    assert!(session.can_redo());
     assert!(!session.can_undo());
 
     session.tool = Tool::Wall;
-    session.begin_stroke((0.5, 0.9));
+    session.begin_stroke((1.1, 0.5));
     assert_eq!(
         session.finish_stroke(),
         Err(MapEditError::Edit(EditError::IdExhausted))
     );
+    assert_eq!(
+        session.rejection().unwrap().target,
+        RejectionTarget::Side(NodeId(1), Side::East)
+    );
+    assert!(!click(&mut session, Tool::Wall, (0.5, 0.1)));
+    assert!(session.rejection().is_some());
     assert!(!session.can_undo());
+    assert!(session.can_redo());
+
+    session.brush_shape = BrushShape::Rectangle;
+    session.tool = Tool::Opening;
+    session.begin_stroke(at(0, 0));
+    assert_eq!(session.finish_stroke(), Err(err));
+    assert_eq!(session.rejection().unwrap().target, RejectionTarget::Map);
+    assert_eq!(boundary(&session, floor, Side::North), Some(last));
+    session.brush_shape = BrushShape::Freehand;
+    assert!(click(&mut session, Tool::Opening, (0.5, 0.1)));
+    assert_eq!(session.rejection(), None);
+    assert_eq!(boundary(&session, floor, Side::North).unwrap().id, last.id);
+    session.begin_stroke((0.5, 0.9));
+    assert_eq!(session.finish_stroke(), Err(err));
+    assert!(session.undo());
+    assert_eq!(session.rejection(), None);
 }
 
 fn names(session: &Session) -> Vec<(u64, &str)> {
@@ -1166,10 +1229,40 @@ fn empty_fill_refuses_a_leak_inside_sparse_map_bounds_and_preserves_redo() {
     ] {
         editor.fill_mode = mode;
         assert!(matches!(editor.fill(at(0, 0)), Err(FillError::Unenclosed)));
+        assert_eq!(editor.rejection(), None);
         assert_eq!(floors(&editor), cells.iter().copied().collect());
         assert_eq!(editor.revision(), 0);
         assert!(editor.can_redo());
     }
+}
+
+#[test]
+fn an_exhausted_fill_reports_the_seed_and_keeps_the_uncommitted_ids_free() {
+    let dir = TestDir::new();
+    let rim: Vec<_> = ring(2, 4, 2, 1, -3).collect();
+    let mut editor = session_with(
+        &dir,
+        &rim,
+        &[Edit::Paint(NodeId(u64::MAX - 1), Cell::new(-8, -8, -3))],
+    );
+    let Err(FillError::Edit(error)) = editor.fill(at(3, 4)) else {
+        panic!("two floors need two IDs");
+    };
+    assert_eq!(error, MapEditError::Edit(EditError::IdExhausted));
+    assert_eq!(
+        editor.rejection(),
+        Some(Rejection {
+            error,
+            target: RejectionTarget::Cell(Cell::new(3, 4, -3)),
+        })
+    );
+    assert_eq!(
+        editor.map().dungeon().next_node_id(),
+        Some(NodeId(u64::MAX))
+    );
+    assert!(!editor.unsaved());
+    assert!(click(&mut editor, Tool::Floor, at(2, 4)));
+    assert_eq!(editor.rejection(), None);
 }
 
 #[test]

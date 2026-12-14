@@ -75,7 +75,7 @@ impl Target {
         UiBuilder::new().id(ui.make_persistent_id((map.0, key)))
     }
 
-    fn name(self, map: &Dungeon) -> String {
+    pub(super) fn name(self, map: &Dungeon) -> String {
         match self {
             Self::Tile(id) => format!("Tile Space #{}", id.0),
             Self::Boundary(edge, id) => format!("{:?} #{}", map.boundaries()[&edge].kind, id.0),
@@ -350,6 +350,10 @@ pub(super) fn inspector(ui: &mut Ui, editor: &mut Editor, target: Target) {
                 ui.label(target.details(map));
                 if start_button(ui, session, target) {
                     action = Some(Action::SetStart);
+                }
+                if let Some(row) = editor.canvas.diagnostics.selected() {
+                    ui.separator();
+                    super::diagnostics::describe(ui, row);
                 }
             });
     });

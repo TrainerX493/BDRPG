@@ -1,5 +1,6 @@
 //! The Grimrock 2-style workspace: Project and Brushes on the left, the Map View in the centre,
 //! and Preview, Inspector and Diagnostics on the right.
+mod diagnostics;
 mod inventory;
 
 use crate::dialogs::Dialog;
@@ -11,6 +12,7 @@ use bdrpg::spatial::Elevation;
 use bevy_egui::egui::{
     self, text::CCursorRange, vec2, Align, Button, Color32, Key, Layout, RichText, TextEdit,
 };
+pub(super) use diagnostics::Diagnostics;
 use editor_model::{BrushShape, BrushSize, FillMode, Session, Tool, EDITABLE_ELEVATIONS};
 pub(super) use inventory::Inventory;
 
@@ -110,13 +112,16 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     egui::CentralPanel::no_frame().show(root, |ui| {
         egui::Panel::top("tool_options").show(ui, |ui| tool_options(ui, editor));
         egui::CentralPanel::no_frame().show(ui, |ui| {
-            editor.canvas.show(
+            let picked_marker = editor.canvas.show(
                 ui,
                 &mut editor.session,
                 &mut editor.message,
                 &editor.keymap,
                 editor.inventory.is_some(),
-            )
+            );
+            if picked_marker {
+                editor.right_open = true;
+            }
         });
     });
     // Put the outside-click target above the workspace, below the foreground palette.
@@ -453,14 +458,14 @@ fn right_column(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
             });
         });
     let max = (ui.available_height() - 70.0).max(60.0);
+    diagnostics::refresh(editor);
     egui::Panel::top("inspector")
         .frame(egui::Frame::new())
         .resizable(true)
         .default_size(150.0_f32.min(max))
         .size_range(60.0..=max)
         .show(ui, |ui| inspector(ui, editor));
-    header(ui, "Diagnostics", |_| {});
-    ui.label(RichText::new("Diagnostics arrive in a later build").weak());
+    diagnostics::show(ui, editor);
 }
 
 fn inspector(ui: &mut egui::Ui, editor: &mut Editor) {
@@ -479,6 +484,15 @@ fn inspector(ui: &mut egui::Ui, editor: &mut Editor) {
         return;
     };
     let dungeon = map.dungeon();
+    if let Some(row) = editor.canvas.diagnostics.selected() {
+        egui::ScrollArea::vertical()
+            .min_scrolled_height(0.)
+            .show(ui, |ui| {
+                ui.strong(format!("Map {} · {}", selected.0, map.name));
+                diagnostics::describe(ui, row);
+            });
+        return;
+    }
     egui::Grid::new("map_details")
         .num_columns(2)
         .show(ui, |ui| {

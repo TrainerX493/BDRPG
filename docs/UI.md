@@ -31,7 +31,7 @@ Floors one elevation above appear faint blue and those one below appear faint re
 
 In **View**, turn **Grid** or **Generated walls** off to see the layout without those lines. Neither option edits the map. The grid also hides when you zoom far out. Hiding generated walls leaves painted walls, doors and openings visible. **Exterior walls** above the Map View changes the map itself.
 
-The workspace has the columns described under [Layout](#layout). The Inspector shows the map you highlight in Map List or the object you select in the Outliner. The Preview and Diagnostics are placeholders until later builds. Drag a column's edge to resize it, and drag the line between two panels to share the height. The arrow in a panel's title, a double-click on a column's edge or the View menu hides a column, and the arrow on its thin strip brings it back.
+The workspace has the columns described under [Layout](#layout). The Inspector shows the map you highlight in Map List or the object you select in the Outliner. Preview is reserved for a later build. Drag a column's edge to resize it, and drag the line between two panels to share the height. The arrow in a panel's title, a double-click on a column's edge or the View menu hides a column, and the arrow on its thin strip brings it back.
 
 Choose a tool in Brushes and edit at the active elevation. You can edit elevations −12 to 12. The status bar marks other elevations as read-only. Pick Freehand, Line or Rectangle above the Map View. Freehand and Line use a square brush one, two or three cells wide. A two-cell brush extends east and south from the cursor. Hold Ctrl when you start dragging to lock the stroke to the first axis you move along.
 
@@ -50,6 +50,14 @@ Choose **Outliner** in Project. Click an item in the list or the Map View to see
 To find an item off screen, right-click its row and choose **Frame selection**. To move the player's starting point, select a Tile Space and choose **Set start here**. Both the active and selected elevations must be editable. Undo moves the start back in one step.
 
 Choose a brush to paint again. Switch to **Map List** to open another map. Each map remembers its own selection while the project is open. If an edit or undo removes the selected item, the selection clears.
+
+### Find a map problem
+
+**Diagnostics** lists problems on the open map. Select a row to inspect it. Right-click to frame the problem or look at a related object, such as the door blocking a path. Choose **Inspect** to pick a marker directly on the map. If several problems share a marker, click it again to cycle through them. A missing start has no location, so its marker appears in the corner. With a brush active, a click still paints.
+
+Use **All kinds** to filter both the list and its markers. **Overlays** controls which kinds get markers without removing their rows. Turn on **Links** to see connections touching the paint elevation. Cyan lines join neighbouring Tile Spaces. Violet arrows follow authored stairs and portals. A connection can still be blocked.
+
+A rejected edit leaves the map unchanged. Its entry lasts until another rejection, a revision change or a map switch. A blocked start and an obstructed Tile Space can share a location: moving the start fixes only the first problem.
 
 ### Quick Tool Palette
 

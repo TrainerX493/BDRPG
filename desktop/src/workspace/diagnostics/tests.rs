@@ -1,0 +1,242 @@
+use super::*;
+use crate::diagnoses::fixture;
+use crate::Keymap;
+use bdrpg::dungeon::{BoundaryId, Edit, NodeId, TransitionId};
+use bdrpg::project::Project;
+use bdrpg::spatial::{Cell, Elevation, Side};
+use egui::accesskit::{Role, Toggled};
+use egui::{Pos2, Vec2};
+use egui_kittest::kittest::{By, NodeT, Queryable};
+use egui_kittest::Harness;
+
+type App = Harness<'static, Editor>;
+
+fn app(root: &tempfile::TempDir, map: Dungeon, size: Vec2, scale: f32) -> App {
+    let mut project = Project::default();
+    project.add_map("Abbey".into(), map).unwrap();
+    project.add_map("Empty".into(), Dungeon::default()).unwrap();
+    project.save(root.path()).unwrap();
+    let session = Session::open(root.path(), None).unwrap();
+    let mut h = Harness::builder()
+        .with_size(size / scale)
+        .with_pixels_per_point(scale)
+        .build_ui_state(
+            |ui, editor| {
+                crate::shortcuts::route(ui.ctx(), editor);
+                super::super::show(ui, editor);
+            },
+            Editor::new(session, Keymap::for_capture(), None, None),
+        );
+    h.run();
+    h
+}
+
+fn click(h: &mut App, pos: Pos2) {
+    h.hover_at(pos);
+    for pressed in [true, false] {
+        h.event(egui::Event::PointerButton {
+            pos,
+            pressed,
+            button: egui::PointerButton::Primary,
+            modifiers: egui::Modifiers::NONE,
+        });
+    }
+    h.run();
+}
+
+fn point(h: &App, x: f32, z: f32) -> Pos2 {
+    let (frame, view) = h.state().canvas.drawn.unwrap();
+    view.to_screen(frame, pos2(x, z))
+}
+
+fn assert_selected(h: &App, label: &str, target: Option<Target>) {
+    let editor = h.state();
+    assert!(editor.inventory.is_some() && editor.canvas.inspection.picking);
+    assert_eq!(editor.canvas.inspection.current(&editor.session), target);
+    assert_eq!(editor.canvas.diagnostics.selected().unwrap().label, label);
+    let row = h.get_by_role_and_label(Role::Button, label);
+    assert_eq!(row.accesskit_node().toggled(), Some(Toggled::True));
+    assert!(row.rect().top() > h.get_by_role(Role::ComboBox).rect().bottom());
+    let revision = h.get(By::new().role(Role::Label).value("Revision 0"));
+    assert!(row.rect().bottom() < revision.rect().top());
+}
+
+#[test]
+fn rows_reveal_the_inspector_and_shared_markers_cycle_without_stealing_brush_strokes() {
+    let root = tempfile::tempdir().unwrap();
+    for size in [vec2(1280., 720.), vec2(1366., 768.)] {
+        for scale in [1., 1.5] {
+            let mut h = app(&root, fixture(), size, scale);
+            let blocked = "Blocked #21 → #22";
+            h.get_by_label(blocked).click();
+            h.run();
+            assert_selected(&h, blocked, Some(Target::Tile(NodeId(21))));
+            let details = By::new()
+                .role(Role::Label)
+                .value("Cell (0, 1)\nElevation 0 · 0 m");
+            assert!(h.query(details).is_some());
+            assert!(h
+                .state()
+                .canvas
+                .diagnostics
+                .selected()
+                .unwrap()
+                .detail
+                .contains("Door #57"));
+            h.get_by_role_and_label(Role::Button, blocked)
+                .click_secondary();
+            h.run();
+            h.get_by_label("Inspect Door #57").click();
+            h.run();
+            let edge = Cell::new(0, 1, 0).edge(Side::East);
+            assert_selected(&h, blocked, Some(Target::Boundary(edge, BoundaryId(57))));
+            let badge = point(&h, 3.73, 1.27);
+            for (id, label) in [
+                (61, "Invalid stair #61"),
+                (62, "Abstract stair #62"),
+                (61, "Invalid stair #61"),
+            ] {
+                click(&mut h, badge);
+                assert_selected(&h, label, Some(Target::Link(TransitionId(id))));
+            }
+            let tile = point(&h, -2.5, 1.5);
+            click(&mut h, tile);
+            assert_selected(&h, "No room to stand · #11", Some(Target::Tile(NodeId(11))));
+            assert!(!h.state().session.unsaved());
+            h.key_press(egui::Key::E);
+            h.run();
+            click(&mut h, badge);
+            assert_eq!(h.state().session.revision(), 1);
+            assert!(h.state().session.map().dungeon().transitions().is_empty());
+            assert!(h
+                .state()
+                .canvas
+                .diagnostics
+                .rows
+                .iter()
+                .all(|r| !r.label.contains("stair")));
+            assert!(h.state_mut().session.undo());
+            h.run();
+            assert_eq!(h.state().canvas.diagnostics.rows.len(), 6);
+        }
+    }
+}
+
+fn toggle(h: &mut App, label: &str) {
+    h.get_by_label("Overlays").click();
+    h.run();
+    h.get_by_role_and_label(Role::CheckBox, label).click();
+    h.run();
+    if h.query_by_role_and_label(Role::CheckBox, "Markers")
+        .is_some()
+    {
+        h.key_press(egui::Key::Escape);
+        h.run();
+    }
+}
+
+fn drawn(h: &App) -> (usize, bool, bool) {
+    let mut markers = 0;
+    let mut generated = false;
+    let mut authored = false;
+    for shape in &h.output().shapes {
+        match &shape.shape {
+            egui::Shape::Circle(c) if c.fill == overlays::AMBER || c.fill == overlays::AUTHORED => {
+                markers += 1
+            }
+            egui::Shape::LineSegment { stroke, .. } => {
+                generated |= stroke.color == overlays::GENERATED;
+                authored |= stroke.color == overlays::AUTHORED;
+            }
+            _ => {}
+        }
+    }
+    (markers, generated, authored)
+}
+
+#[test]
+fn filters_and_independent_overlay_switches_change_the_drawing_not_the_map() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = app(&root, fixture(), vec2(1366., 768.), 1.5);
+    assert_eq!(drawn(&h), (4, false, false));
+    h.get_by_label("Start blocked · #11").click();
+    h.run();
+    h.get_by_role(Role::ComboBox).click();
+    h.run();
+    h.get_by_label("Blocked link").click();
+    h.run();
+    assert_eq!(h.state().canvas.diagnostics.visible.len(), 2);
+    assert!(h.state().canvas.diagnostics.selected().is_none());
+    assert_eq!(drawn(&h), (2, false, false));
+    toggle(&mut h, "Links");
+    assert_eq!(drawn(&h), (2, true, true));
+    toggle(&mut h, "Blocked link");
+    assert_eq!(drawn(&h), (0, true, true));
+    let (frame, view) = h.state().canvas.drawn.unwrap();
+    assert_eq!(
+        h.state()
+            .canvas
+            .diagnostics
+            .marker_at(frame, view, point(&h, 0.73, 1.27)),
+        None
+    );
+    toggle(&mut h, "Blocked link");
+    assert_eq!(drawn(&h), (2, true, true));
+    toggle(&mut h, "Markers");
+    assert_eq!(drawn(&h), (0, true, true));
+    h.get_by_label("Blocked #22 → #21").click_secondary();
+    h.run();
+    h.get_by_label("Frame problem").click();
+    h.run();
+    assert_eq!(h.state().canvas.drawn.unwrap().1.center, vec2(1., 1.5));
+    h.state_mut().session.elevation = Elevation(8);
+    h.run();
+    assert_eq!(drawn(&h), (0, false, false));
+    assert!(!h.state().session.unsaved());
+    assert_eq!(h.state().session.map().dungeon(), &fixture());
+}
+
+#[test]
+fn a_rejection_refreshes_without_a_revision_and_a_missing_start_inspects_the_open_map() {
+    let root = tempfile::tempdir().unwrap();
+    let tile = NodeId(u64::MAX);
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::Paint(tile, Cell::new(0, 0, 0)),
+            Edit::SetStart(Some(tile)),
+        ])
+        .unwrap();
+    let mut h = app(&root, map, vec2(1280., 720.), 1.5);
+    assert!(h.state().canvas.diagnostics.rows.is_empty());
+    let at = point(&h, -1.5, 3.5);
+    click(&mut h, at);
+    assert_eq!(h.state().session.revision(), 0);
+    h.get_by_label("Edit rejected").click();
+    h.run();
+    assert_selected(&h, "Edit rejected", None);
+    assert!(h
+        .state()
+        .canvas
+        .diagnostics
+        .selected()
+        .unwrap()
+        .detail
+        .contains("Cell (-2, 3)"));
+    h.get_by_label("Map List").click();
+    h.run();
+    assert!(h.state_mut().session.open_map(MapId(2)));
+    h.run();
+    h.get_by_role_and_label(Role::Button, "Inspect").click();
+    h.run();
+    let corner = h.state().canvas.drawn.unwrap().0.right_top() + vec2(-62., 18.);
+    click(&mut h, corner);
+    assert_selected(&h, "Missing start", None);
+    let advice = &h.state().canvas.diagnostics.selected().unwrap().detail;
+    assert!(advice.contains("Map #2"));
+    assert!(h.query(By::new().role(Role::Label).value(advice)).is_some());
+    assert!(h.state_mut().session.open_map(MapId(1)));
+    h.run();
+    assert!(h.state().canvas.diagnostics.rows.is_empty());
+    assert!(h.state().canvas.diagnostics.selected().is_none());
+    assert!(!h.state().session.unsaved());
+}

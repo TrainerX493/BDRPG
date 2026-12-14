@@ -45,11 +45,11 @@ impl View {
         }
     }
 
-    fn to_screen(self, frame: Rect, world: Pos2) -> Pos2 {
+    pub(crate) fn to_screen(self, frame: Rect, world: Pos2) -> Pos2 {
         frame.center() + (world.to_vec2() - self.center) * self.zoom
     }
 
-    fn to_world(self, frame: Rect, screen: Pos2) -> Pos2 {
+    pub(crate) fn to_world(self, frame: Rect, screen: Pos2) -> Pos2 {
         ((screen - frame.center()) / self.zoom + self.center).to_pos2()
     }
 
@@ -246,6 +246,11 @@ impl Inspection {
         self.targets.insert(map, target);
     }
 
+    pub fn select_map(&mut self, map: MapId) {
+        self.set_picking(true);
+        self.targets.remove(&map);
+    }
+
     fn pick(&mut self, session: &Session, at: Pos2, zoom: f32) {
         let id = session.map_id();
         let key = (id, session.revision(), session.elevation, at, zoom);
@@ -267,6 +272,7 @@ impl Inspection {
 
 pub struct Canvas {
     pub inspection: Inspection,
+    pub diagnostics: crate::workspace::Diagnostics,
     palette: Palette,
     cancelled_secondary: bool,
     pub show_grid: bool,
@@ -285,6 +291,7 @@ impl Canvas {
     pub fn new(view: Option<View>) -> Self {
         Self {
             inspection: Inspection::default(),
+            diagnostics: crate::workspace::Diagnostics::default(),
             palette: Palette::Closed,
             cancelled_secondary: false,
             show_grid: true,
@@ -355,6 +362,7 @@ impl Canvas {
             })
     }
 
+    /// A marker click also reopens the right column.
     pub fn show(
         &mut self,
         ui: &mut egui::Ui,
@@ -362,7 +370,7 @@ impl Canvas {
         message: &mut Option<String>,
         keys: &crate::shortcuts::Keymap,
         outliner_open: bool,
-    ) {
+    ) -> bool {
         let size = ui.available_size();
         let (_, rect) = ui.allocate_space(size);
         let response = ui.interact(rect, MAP_VIEW.into(), Sense::click_and_drag());
@@ -389,7 +397,7 @@ impl Canvas {
 
         if !ui.is_enabled() {
             self.paint(ui, frame, view, session, None, outliner_open);
-            return;
+            return false;
         }
         // A shortcut may already have dismissed the palette before this drag's release.
         let blocked = self.blocked_map_press_pass == Some(ui.ctx().cumulative_pass_nr());
@@ -425,7 +433,7 @@ impl Canvas {
                 Outcome::Open => {}
             }
             self.paint(ui, frame, view, session, None, outliner_open);
-            return;
+            return false;
         }
 
         let (events, down) = ui.input(|i| {
@@ -471,7 +479,14 @@ impl Canvas {
             }
         }
 
+        self.diagnostics
+            .refresh(session, outliner_open.then_some(&self.inspection));
+        if !blocked && !drawing {
+            self.diagnostics
+                .hover(&response, frame, view, self.inspection.picking);
+        }
         if self.inspection.picking {
+            let mut picked_marker = false;
             if !blocked && response.clicked_by(egui::PointerButton::Primary) {
                 if let Some(pos) = events.iter().find_map(|event| match *event {
                     egui::Event::PointerButton {
@@ -482,13 +497,19 @@ impl Canvas {
                     } if on_map(pos) => Some(pos),
                     _ => None,
                 }) {
-                    self.inspection
-                        .pick(session, view.to_world(frame, pos), view.zoom);
+                    if let Some(index) = self.diagnostics.marker_at(frame, view, pos) {
+                        self.diagnostics
+                            .select(index, None, session, &mut self.inspection);
+                        picked_marker = true;
+                    } else {
+                        self.inspection
+                            .pick(session, view.to_world(frame, pos), view.zoom);
+                    }
                     ui.ctx().request_repaint();
                 }
             }
             self.paint(ui, frame, view, session, None, outliner_open);
-            return;
+            return picked_marker;
         }
 
         // A drag across a sparse overview could otherwise expand to billions of cells.
@@ -501,7 +522,7 @@ impl Canvas {
                 egui::FontId::proportional(14.0),
                 HOVER_SIDE,
             );
-            return;
+            return false;
         }
         let pointer = |pos: Pos2| {
             let world = view.to_world(frame, pos);
@@ -567,6 +588,7 @@ impl Canvas {
 
         let hover = response.hover_pos().map(pointer);
         self.paint(ui, frame, view, session, hover, outliner_open);
+        false
     }
 
     pub fn grid_visible(&self, view: View) -> bool {
@@ -705,6 +727,10 @@ impl Canvas {
         }
         let painter = ui.painter_at(frame);
         painter.add(egui::Shape::mesh(mesh));
+        self.diagnostics
+            .refresh(session, outliner_open.then_some(&self.inspection));
+        self.diagnostics
+            .paint(&painter, frame, view, visible, session);
         let outline = |edge: Edge, color| {
             let [[ax, az], [bx, bz]] = edge.endpoints();
             painter.rect_stroke(

@@ -185,7 +185,9 @@ fn save_image(
         "grid": canvas.show_grid, "grid_visible": canvas.grid_visible(view),
         "generated_walls": canvas.show_generated,
         "color_elevations": canvas.color_elevations,
-        "navigation": null, "collision": null, "clearance": null,
+        "navigation": canvas.diagnostics.show_links,
+        "diagnostic_markers": canvas.diagnostics.show_markers,
+        "collision": null, "clearance": null,
     });
     meta["renderer"] = json!({
         "backend": format!("{:?}", gpu.backend),
