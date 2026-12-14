@@ -42,19 +42,9 @@ impl Pose {
                 let flight = map.stair_flight(id).ok_or("missing compiled stair")?;
                 along(&flight.route, smooth)
             }
-            (_, Some(Traversal::Walk)) if from[1] != to[1] => {
-                // Automatic Steps lift half a body width short of the upper floor.
-                let axis = if from[0] == to[0] { 2 } else { 0 };
-                let offset = f64::from(dimensions.body_width_mm) / 2000.0;
-                let uphill = (to[axis] - from[axis]).signum() * (to[1] - from[1]).signum();
-                let mut lift = from;
-                lift[axis] = (from[axis] + to[axis]) * 0.5 - uphill * offset;
-                let mut drop = lift;
-                drop[1] = to[1];
-                along(&[from, lift, drop, to], smooth)
-            }
-            (_, Some(Traversal::Walk)) => {
-                std::array::from_fn(|i| from[i] + (to[i] - from[i]) * smooth)
+            (Some(id), Some(Traversal::Walk)) => {
+                let path = map.walk_route(id).ok_or("missing compiled walk")?;
+                along(path.points(), smooth)
             }
             _ => return Err("missing traversable preview route"),
         };
@@ -68,9 +58,8 @@ impl Pose {
 // could put the camera inside a tread or on the wrong side of a low ceiling.
 fn along(route: &[[f64; 3]], fraction: f64) -> [f64; 3] {
     let length = |pair: &[[f64; 3]]| {
-        (0..3)
-            .map(|axis| (pair[1][axis] - pair[0][axis]).abs())
-            .sum::<f64>()
+        let [x, y, z] = std::array::from_fn(|i| pair[1][i] - pair[0][i]);
+        x.hypot(z).hypot(y)
     };
     let mut left = route.windows(2).map(length).sum::<f64>() * fraction;
     for pair in route.windows(2) {

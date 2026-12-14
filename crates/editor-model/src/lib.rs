@@ -49,7 +49,9 @@ impl RejectionTarget {
     fn for_batch(map: &Dungeon, edits: &[Edit]) -> Self {
         match edits {
             [Edit::Paint(_, cell)] => map.at(*cell).map_or(Self::Cell(*cell), Self::Floor),
-            [Edit::Erase(id) | Edit::SetStart(Some(id))] if map.floors().contains_key(id) => {
+            [Edit::Erase(id) | Edit::SetStart(Some(id)) | Edit::SetSmoothUphill(id, _)]
+                if map.floors().contains_key(id) =>
+            {
                 Self::Floor(*id)
             }
             [Edit::SetBoundary(id, side, _)
@@ -434,6 +436,18 @@ impl Session {
             return Ok(false);
         }
         self.commit(&[Edit::SetExteriorWalls(enabled)])
+    }
+
+    pub fn set_smooth_uphill(&mut self, id: NodeId, enabled: bool) -> Result<bool, MapEditError> {
+        let map = self.map().dungeon();
+        if !self.editable()
+            || map.floors().get(&id).is_some_and(|cell| {
+                !editable_elevation(cell.level) || map.smooth_uphill(id) == enabled
+            })
+        {
+            return Ok(false);
+        }
+        self.commit(&[Edit::SetSmoothUphill(id, enabled)])
     }
 
     /// Set the active map's start floor. Returns whether it made a new revision.

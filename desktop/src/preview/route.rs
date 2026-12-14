@@ -308,6 +308,51 @@ mod tests {
     }
 
     #[test]
+    fn smooth_uphill_stops_on_the_middle_floor_and_descends_along_the_same_profile() {
+        let middle = Cell {
+            x: 0,
+            z: -1,
+            level: "0.6".parse().unwrap(),
+        };
+        let top = Cell {
+            x: 0,
+            z: -2,
+            level: "1.2".parse().unwrap(),
+        };
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+                Edit::Paint(NodeId(2), middle),
+                Edit::Paint(NodeId(3), top),
+                Edit::SetStart(Some(NodeId(1))),
+                Edit::SetSmoothUphill(NodeId(2), true),
+            ])
+            .unwrap()
+            .compile();
+        let frames = run(&map, r#"{"seed":0,"steps":[2,"left","right",3,2,1]}"#).unwrap();
+        assert_eq!(frames.len(), 55);
+        let middle_eye = [1., 1.65 + 0.15, -1.];
+        assert_eq!(frames[1].pose.eye[1], 1.65);
+        for frame in &frames[9..=27] {
+            assert_eq!(frame.data["actor"]["node"], 2);
+            assert_eq!(frame.pose.eye, middle_eye);
+        }
+        let first = frames[28].pose.eye;
+        assert!(first[1] > middle_eye[1] && first[1] < middle_eye[1] + 0.15);
+        assert!((first[1] - middle_eye[1] - (middle_eye[2] - first[2]) * 0.2).abs() < 1e-12);
+        assert_eq!(frames[36].pose.eye, [1., 1.65 + 0.3, -3.]);
+        for (up, down) in frames[27..=36].iter().zip(frames[36..=45].iter().rev()) {
+            assert!(up
+                .pose
+                .eye
+                .iter()
+                .zip(down.pose.eye)
+                .all(|(a, b)| (a - b).abs() < 1e-12));
+        }
+        assert_eq!(frames[54].pose.eye, frames[0].pose.eye);
+    }
+
+    #[test]
     fn stair_needs_a_flight_and_uses_the_maps_dimensions() {
         let stair = TransitionId(7);
         let map = archive::map()
