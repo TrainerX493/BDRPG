@@ -1,8 +1,8 @@
 {
   "base_commit": "4113d55d22b678cce79e9b80cc8481711ae172d4",
-  "candidate_commit": "2c6d23cca67926e9ebb7975fbc12730cc27c0a4f",
+  "candidate_commit": "77fbe495c259ddc257e45d3b8cffc9423ed96845",
   "base_release_sha256": "a4b80934b6745f12aad04c73f13f9fdc689c8eb543efd4f3c6841146e1e1217d",
-  "candidate_release_sha256": "c99545ac2b9bff760ebbb832917d4cbce3607201466c7d4c51b82a1852025bb4",
+  "candidate_release_sha256": "7bb6026a4d8ff8dc01b81cecd58755560cd090448b08431428ca77b8c01ca4ea",
   "both_clean": true,
   "fixture_sha256": {
     "checks": "dbfd1dc91d45361096e41cdb845ee06d4d9d600ecd561e4dfb0cf21908147c69",
@@ -84,7 +84,7 @@
             ],
             "zoom": 28.9375
           },
-          "commit": "2c6d23cca67926e9ebb7975fbc12730cc27c0a4f",
+          "commit": "77fbe495c259ddc257e45d3b8cffc9423ed96845",
           "dirty": false,
           "elevation": 0,
           "map": 1,
@@ -123,7 +123,7 @@
           "visible_input_blake3": "b1a2a91f0be950dcdf76c1b758a4aa8ed7626e9072e3d2062f7b0735a8dbf1d7"
         }
       },
-      "detail": "Blocked #35 to #58 points through Door #2. Links on. Low-door Abbey, 1\u00d7 at (11.5, 6.5), zoom 28.9375. 1366\u00d7768, dark, elevation colors, grid and generated walls on. Synthetic; no seed or simulation. Iris Xe, Vulkan, Mesa 26.3.1. Clean 4113d55 to 2c6d23c."
+      "detail": "Blocked #35 to #58 points through Door #2. Links on. Low-door Abbey, 1\u00d7 at (11.5, 6.5), zoom 28.9375. 1366\u00d7768, dark, elevation colors, grid and generated walls on. Synthetic; no seed or simulation. Iris Xe, Vulkan, Mesa 26.3.1. Clean 4113d55 to 77fbe49."
     },
     {
       "name": "low-catwalk",
@@ -195,7 +195,7 @@
             ],
             "zoom": 90.0
           },
-          "commit": "2c6d23cca67926e9ebb7975fbc12730cc27c0a4f",
+          "commit": "77fbe495c259ddc257e45d3b8cffc9423ed96845",
           "dirty": false,
           "elevation": 0,
           "map": 2,
@@ -234,7 +234,7 @@
           "visible_input_blake3": "2e67e8d8a1a1d9626277a17b4519a937802720aba09bfc510ee1d46941ff9aba"
         }
       },
-      "detail": "The same Start #101 now identifies Tile Space #201 overhead. Badge 2 includes the standing obstruction. Low catwalk, 1.5\u00d7 at (2, 0.5), zoom 90. 1366\u00d7768, dark, elevation colors, grid and generated walls on. Synthetic; no seed or simulation. Iris Xe, Vulkan, Mesa 26.3.1. Clean 4113d55 to 2c6d23c."
+      "detail": "The same Start #101 now identifies Tile Space #201 overhead. Badge 2 includes the standing obstruction. Low catwalk, 1.5\u00d7 at (2, 0.5), zoom 90. 1366\u00d7768, dark, elevation colors, grid and generated walls on. Synthetic; no seed or simulation. Iris Xe, Vulkan, Mesa 26.3.1. Clean 4113d55 to 77fbe49."
     },
     {
       "name": "stair-study",
@@ -306,7 +306,7 @@
             ],
             "zoom": 64.0
           },
-          "commit": "2c6d23cca67926e9ebb7975fbc12730cc27c0a4f",
+          "commit": "77fbe495c259ddc257e45d3b8cffc9423ed96845",
           "dirty": false,
           "elevation": 0,
           "map": 3,
@@ -345,7 +345,7 @@
           "visible_input_blake3": "fb923ea475e1cc641495e1fede38f71a5ceaf85804715cc9c86bafecfce44f3b"
         }
       },
-      "detail": "Select the amber marker for stair #23. A straight flight cannot fit there. The violet marker is abstract stair #17. Stair study, 1\u00d7 at (3, 1), zoom 64. 1366\u00d7768, dark, elevation colors, grid and generated walls on. Synthetic; no seed or simulation. Iris Xe, Vulkan, Mesa 26.3.1. Clean 4113d55 to 2c6d23c."
+      "detail": "Select the amber marker for stair #23. A straight flight cannot fit there. The violet marker is abstract stair #17. Stair study, 1\u00d7 at (3, 1), zoom 64. 1366\u00d7768, dark, elevation colors, grid and generated walls on. Synthetic; no seed or simulation. Iris Xe, Vulkan, Mesa 26.3.1. Clean 4113d55 to 77fbe49."
     }
   ]
 }
