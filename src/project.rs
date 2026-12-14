@@ -1,7 +1,9 @@
 //! V1 directory projects publish their cardinal maps together in project.json.
+mod graded;
+
 use crate::dungeon::{Dungeon, Edit, EditError, UndoLog};
 use crate::records::MapRecords;
-use crate::storage::{create_snapshot, save_atomic, SaveError};
+use crate::storage::{create_project, create_snapshot, save_atomic, CreateError, SaveError};
 use serde::de::IgnoredAny;
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
@@ -15,6 +17,7 @@ const MANIFEST: &str = "project.json";
 const FORMAT: &str = "bendy-dungeon-project";
 const PROJECT_VERSION: u32 = 1;
 const CARDINAL_VERSION: u32 = 2;
+const GRADED_VERSION: u32 = 3;
 
 // An optional payload is opaque to the editor. Preserve even numbers outside Rust's numeric range.
 type Metadata = Box<RawValue>;
@@ -62,24 +65,53 @@ pub struct Project {
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Manifest {
+struct Manifest<R> {
     format: String,
     project_version: u32,
     last_map_id: u64,
-    maps: Vec<CardinalMap>,
+    maps: Vec<CardinalMap<R>>,
     #[serde(default)]
     metadata: Metadata,
 }
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct CardinalMap {
+struct CardinalMap<R> {
     id: MapId,
     name: String,
     cardinal_version: u32,
-    records: MapRecords,
+    records: R,
     #[serde(default)]
     metadata: Metadata,
+}
+
+#[derive(Serialize)]
+#[serde(untagged)]
+enum Canonical {
+    Whole(MapRecords),
+    Graded(graded::Records),
+}
+
+impl Canonical {
+    fn new(dungeon: &Dungeon) -> Self {
+        if dungeon.requires_v3() {
+            Self::Graded(graded::Records(dungeon.records()))
+        } else {
+            Self::Whole(dungeon.records())
+        }
+    }
+
+    fn version(&self) -> u32 {
+        match self {
+            Self::Whole(_) => CARDINAL_VERSION,
+            Self::Graded(_) => GRADED_VERSION,
+        }
+    }
+}
+
+/// The same authored records the project writer emits, for stable fingerprints.
+pub fn canonical_records(dungeon: &Dungeon) -> impl Serialize {
+    Canonical::new(dungeon)
 }
 
 fn invalid(message: impl Into<String>) -> io::Error {
@@ -311,6 +343,41 @@ fn preserve_unreadable(directory: &Path, original: &[u8]) -> io::Result<PathBuf>
 }
 
 impl Project {
+    /// Describes the current maps, not the version of a file on disk.
+    pub fn requires_v3(&self) -> bool {
+        self.maps.values().any(|map| map.dungeon.requires_v3())
+    }
+
+    /// Publish a complete project in a new directory without touching any existing project.
+    pub fn create_new(&self, directory: &Path) -> Result<(), CreateError> {
+        create_project(directory, |out| {
+            let file = Manifest {
+                format: FORMAT.into(),
+                project_version: PROJECT_VERSION,
+                last_map_id: self.last_map_id,
+                metadata: self.metadata.clone(),
+                maps: self
+                    .maps
+                    .iter()
+                    .map(|(&id, map)| {
+                        let records = Canonical::new(&map.dungeon);
+                        CardinalMap {
+                            id,
+                            name: map.name.clone(),
+                            cardinal_version: records.version(),
+                            records,
+                            metadata: map.metadata.clone(),
+                        }
+                    })
+                    .collect(),
+            };
+            let mut writer = BufWriter::new(out);
+            serde_json::to_writer_pretty(&mut writer, &file)?;
+            writer.write_all(b"\n")?;
+            writer.flush()
+        })
+    }
+
     pub fn maps(&self) -> &BTreeMap<MapId, ProjectMap> {
         &self.maps
     }
@@ -364,13 +431,18 @@ impl Project {
 
     /// Validate all maps before publishing a project to the caller.
     pub fn open(directory: &Path) -> io::Result<Self> {
+        Self::open_with_source(directory).map(|(project, _)| project)
+    }
+
+    /// Also report whether this manifest contained a cardinal v3 map.
+    pub fn open_with_source(directory: &Path) -> io::Result<(Self, bool)> {
         let mut bytes = Vec::new();
         open_manifest(&directory.join(MANIFEST))?.read_to_end(&mut bytes)?;
         Self::decode(&bytes)
     }
 
-    fn decode(bytes: &[u8]) -> io::Result<Self> {
-        let file: Manifest = serde_json::from_slice(bytes)?;
+    fn decode(bytes: &[u8]) -> io::Result<(Self, bool)> {
+        let file: Manifest<&RawValue> = serde_json::from_slice(bytes)?;
         if file.format != FORMAT || file.project_version != PROJECT_VERSION {
             return Err(invalid(format!(
                 "unsupported project format {:?} version {}",
@@ -382,14 +454,27 @@ impl Project {
             last_map_id: file.last_map_id,
             metadata: file.metadata,
         };
+        let mut source_has_v3 = false;
         for map in file.maps {
-            let problem = match (map.cardinal_version, map.records.spatial.is_some()) {
-                (1, false) | (CARDINAL_VERSION, true) => None,
+            let records = match map.cardinal_version {
+                GRADED_VERSION => {
+                    source_has_v3 = true;
+                    serde_json::from_str::<graded::Records>(map.records.get())?.0
+                }
+                1 | CARDINAL_VERSION => serde_json::from_str::<MapRecords>(map.records.get())?,
+                version => {
+                    return Err(invalid(format!(
+                        "map {}: unsupported cardinal version {version}",
+                        map.id.0
+                    )))
+                }
+            };
+            let problem = match (map.cardinal_version, records.spatial.is_some()) {
                 (CARDINAL_VERSION, false) => Some(format!(
                     "cardinal version {CARDINAL_VERSION} is missing its `spatial` records"
                 )),
                 (1, true) => Some("cardinal version 1 does not allow `spatial` records".into()),
-                (version, _) => Some(format!("unsupported cardinal version {version}")),
+                _ => None,
             };
             if let Some(problem) = problem {
                 return Err(invalid(format!("map {}: {problem}", map.id.0)));
@@ -403,7 +488,7 @@ impl Project {
             let Entry::Vacant(slot) = project.maps.entry(map.id) else {
                 return Err(invalid(format!("duplicate map ID {}", map.id.0)));
             };
-            let dungeon = Dungeon::from_records(&map.records)
+            let dungeon = Dungeon::from_records(&records)
                 .map_err(|err| invalid(format!("map {}: {err:?}", map.id.0)))?;
             slot.insert(ProjectMap {
                 name: map.name,
@@ -412,7 +497,7 @@ impl Project {
                 metadata: map.metadata,
             });
         }
-        Ok(project)
+        Ok((project, source_has_v3))
     }
 
     /// Atomically replace the manifest inside an existing project directory.
