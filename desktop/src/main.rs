@@ -16,7 +16,7 @@ use bdrpg::project::MapId;
 use bdrpg::spatial::Elevation;
 use bevy::prelude::*;
 use bevy::window::{
-    PresentMode, PrimaryWindow, RawHandleWrapper, RequestRedraw, WindowCloseRequested,
+    PresentMode, PrimaryWindow, RawHandleWrapper, RequestRedraw, WindowCloseRequested, WindowEvent,
     WindowResized, WindowResolution,
 };
 use bevy::winit::WinitSettings;
@@ -373,13 +373,30 @@ fn guard_close(
 fn ui(
     mut contexts: EguiContexts,
     mut editor: ResMut<Editor>,
-    window: Single<(&Window, Option<&RawHandleWrapper>), With<PrimaryWindow>>,
+    window: Single<(Entity, &Window, Option<&RawHandleWrapper>), With<PrimaryWindow>>,
     keys: Option<Res<input::HeldKeys>>,
+    mut window_events: MessageReader<WindowEvent>,
     mut exit: MessageWriter<AppExit>,
 ) -> Result {
     let ctx = contexts.ctx_mut()?.clone();
     let editor = &mut *editor;
-    let (window, parent) = *window;
+    let (window_id, window, parent) = *window;
+
+    // A captured pointer can report an outside position without a CursorLeft event.
+    for event in window_events.read() {
+        let outside = match event {
+            WindowEvent::CursorLeft(left) => left.window == window_id,
+            WindowEvent::CursorMoved(moved) => {
+                moved.window == window_id
+                    && (!(0.0..window.width()).contains(&moved.position.x)
+                        || !(0.0..window.height()).contains(&moved.position.y))
+            }
+            _ => false,
+        };
+        if outside {
+            editor.play.recenter();
+        }
+    }
 
     if let Some(bench) = &mut editor.bench {
         if let Some(report) = bench.step(&mut editor.session, &mut editor.canvas) {
