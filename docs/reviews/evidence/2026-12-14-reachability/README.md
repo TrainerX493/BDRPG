@@ -13,6 +13,8 @@ reachability report, so there is no before side.
 | `dense-timing.txt` | Release times on filled maps and on the worst case, a one-wide winding corridor. |
 | `r1-probe_review88.rs` | The R1 reviewer's probe: 3,000 random maps against an oracle that reads compiled traversal verdicts directly, and the timing maps. Copy it to `tests/probe_review88.rs` and run `cargo test --release --test probe_review88 -- --nocapture --include-ignored`. |
 | `r1-mutate_review.py` | The R1 reviewer's mutation runner, with six more breaks (N1–N6): `python3 -I r1-mutate_review.py WORKTREE`, with the probe copied into that worktree's `tests/`. The only change from the reviewer's copy is that it builds in `$CARGO_TARGET_DIR` when that is set. |
+| `cli-mutations.txt` | The R1b reviewer's eight breaks of the example's argument handling and messages, each caught by the verify step. |
+| `r1b-cli-mutate.sh` | The R1b reviewer's script that applied them: `bash r1b-cli-mutate.sh WORKTREE FUNCTIONS`, where FUNCTIONS is a file holding the `run_example`, `walk`, `reachability`, `edit_reachability_project` and `reachability_reports` functions from `tools/verify.sh`. |
 
 Reproduce the tests with `cargo test --locked --offline --test reachability`, and the full suite
 with `tools/verify.sh`. Its "reachability reports" step runs the example on both fixtures and on

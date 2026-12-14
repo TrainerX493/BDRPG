@@ -1,0 +1,14 @@
+# The R1b reviewer's CLI mutations (r1b-cli-mutate.sh), rerun against the
+# "reachability reports" verify step at 56c0d62. Each line changes one thing in
+# examples/reachability.rs, runs only that step, and restores the file.
+# "caught" means the step failed. C0 changes nothing, so it must pass ("NOT CAUGHT").
+# At 9160540 the step caught only C2, C6 and C7.
+C0-baseline: NOT CAUGHT
+C1-extra-args-accepted: caught
+C2-error-exits-0: caught
+C3-missing-dir-message: caught
+C4-nonnumeric-id-message: caught
+C5-unknown-command-to-cardinal: caught
+C6-no-start-message: caught
+C7-blocked-start-id: caught
+C8-missing-dir-arg-message: caught
