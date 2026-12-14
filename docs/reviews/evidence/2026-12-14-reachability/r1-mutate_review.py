@@ -43,7 +43,7 @@ M = [
   "report.reachable.len(),",
   "report.reachable.len() - 1,"),
 ]
-env = dict(os.environ, CARGO_BUILD_JOBS="2", CARGO_TARGET_DIR=os.path.expanduser("~/.cache/bdrpg/review-88/target"))
+env = dict(os.environ, CARGO_BUILD_JOBS="2", CARGO_TARGET_DIR=os.environ.get("CARGO_TARGET_DIR", os.path.expanduser("~/.cache/bdrpg/review-88/target")))
 import sys as _s
 sel = _s.argv[2:]
 for name, old, new in M:

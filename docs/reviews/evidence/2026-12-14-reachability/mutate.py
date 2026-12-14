@@ -25,7 +25,7 @@ M = [
   "queue.push_back(to);\n            }\n        }\n    }",
   "if origin == start { queue.push_back(to); }\n            }\n        }\n    }"),
 ]
-env = dict(os.environ, CARGO_BUILD_JOBS="2", CARGO_TARGET_DIR=os.path.expanduser("~/.cache/bdrpg/probe-reach-target"))
+env = dict(os.environ, CARGO_BUILD_JOBS="2", CARGO_TARGET_DIR=os.environ.get("CARGO_TARGET_DIR", os.path.expanduser("~/.cache/bdrpg/probe-reach-target")))
 for name, old, new in M:
     assert orig.count(old) == 1, name
     open(path, "w").write(orig.replace(old, new))

@@ -13,7 +13,7 @@
 //!
 //! A `Preview` can only start at Start, so each candidate move replays a route from Start.
 //! The cost grows with links times route length: a filled 128² map takes under a second, but
-//! a one-wide winding corridor of the same size takes about half a minute.
+//! a one-wide winding corridor with about as many spaces takes about half a minute.
 #[path = "../fixtures/cardinal.rs"]
 pub mod cardinal;
 #[path = "../fixtures/door_and_shortcut.rs"]
