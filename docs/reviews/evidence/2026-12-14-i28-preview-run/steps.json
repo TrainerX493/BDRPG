@@ -4,8 +4,8 @@
     "binary_sha256": "0421eb75e87e9e920650df5ac0f774cc37579c5e4c9f4b5f527979a7d2b20886"
   },
   "after": {
-    "clean_commit": "bd2e18dd259a1265b352db6f3fe90ae1d446a6be",
-    "binary_sha256": "7525437ed933cae31c8aa705de757e496ab36a01df680dba8fb46958e18e6c7e"
+    "clean_commit": "f7ee5ece9308881df050aed9e6536fd154cffe0e",
+    "binary_sha256": "09b8605a6ed934ef8bf315fd6d2c5d2f86f420b263c8e041f239233419b4ec8d"
   },
   "base": "03db5dec8727e178f76d0f5bb9b21010c73587ca",
   "opening": {
@@ -61,8 +61,8 @@
   "scripted_frames": 82,
   "trace_sha256": "12664fcd7860a6f62f4e830864f1b787c0abfc03337cabcd53ee8f7ac274e94c",
   "tour_video_sha256": "9cfef58a7241bd91a3125b6c0e27665e156204c42441493eca2d5fc256f3b156",
-  "evidence_commit": "36db9d0cabca237e1d5f3e2d6cbcd18f579b42ff",
-  "manifest_sha256": "d5402f272deb8552028746db6b27b3902a2f3b620f85f8ec21583784738d5896",
-  "gif_sha256": "b619ef8d415cbc66ffef6ba398f8327b810cd2b701115b1abf8d383d501140d2",
-  "route_sha256": "bb3cc846c9a51a9d507c43c66f6323a4fcf0b2d7e6f13b5ab815ba67de7d2db4"
+  "evidence_commit": "4eda9ffd7351db23062ae37f131be447d48ba3f9",
+  "manifest_sha256": "9db598dc63ddef086248e502658da280fba68e7530da137f9b74bb15c9b222f3",
+  "gif_sha256": "82f39f55ea0a5fc46d6f865e8f14a88b99c16bf3ab410918676955b6407d8ce9",
+  "route_sha256": "f4f71b65b27d2f727275f72ff6a4f25950c3b825a388d28b54a4d4293ecd21ce"
 }
