@@ -668,6 +668,11 @@ mod tests {
         h.query_by_label(label).is_some()
     }
 
+    /// An Outliner row. The Preview can show the same words as a plain label.
+    fn listed(h: &Harness<'_, Editor>, title: &str) -> bool {
+        h.query_by_role_and_label(Role::Button, title).is_some()
+    }
+
     #[test]
     fn typing_an_id_filters_the_rows_and_never_moves_the_selection_or_runs_a_shortcut() {
         let root = tempfile::tempdir().unwrap();
@@ -700,9 +705,9 @@ mod tests {
             assert_eq!(find(&h), "#8");
             let found = "2 rows have ID 8. Tile Space #2 stays selected but is hidden.";
             for label in ["Tile Space #8   (5, -4)", opening, found] {
-                assert!(shown(&h, label), "{label} at {scale}×");
+                assert!(shown(&h, label) || listed(&h, label), "{label} at {scale}×");
             }
-            assert!(!shown(&h, "Tile Space #2   (6, -4)"));
+            assert!(!listed(&h, "Tile Space #2   (6, -4)"));
             assert!(!shown(&h, "Stair #3   #2 to #8"));
             unchanged(&h);
 
@@ -713,7 +718,7 @@ mod tests {
                 &h,
                 &format!("IDs are numbers. Type one, such as 12. {hidden}")
             ));
-            assert!(!shown(&h, opening));
+            assert!(!listed(&h, opening));
             unchanged(&h);
 
             for _ in 0..3 {
@@ -735,7 +740,7 @@ mod tests {
                 row.accesskit_node().toggled(),
                 Some(egui::accesskit::Toggled::True)
             );
-            assert!(shown(&h, "Elev. -2 · 2 Tile Spaces") && shown(&h, opening));
+            assert!(shown(&h, "Elev. -2 · 2 Tile Spaces") && listed(&h, opening));
             assert!(h.query_by_label_contains("ID").is_none());
             unchanged(&h);
 
@@ -752,8 +757,8 @@ mod tests {
             assert_eq!(current(&h), Some(Target::Boundary(edge, BoundaryId(8))));
             assert!(h.state_mut().session.set_start(NodeId(8)).unwrap());
             h.run();
-            assert!(shown(&h, "Start · Tile Space #8") && shown(&h, "3 rows have ID 8."));
-            assert!(!shown(&h, "Start · Tile Space #91"));
+            assert!(listed(&h, "Start · Tile Space #8") && shown(&h, "3 rows have ID 8."));
+            assert!(!listed(&h, "Start · Tile Space #91"));
             assert_eq!(find(&h), "8");
 
             h.get_by_label("Map List").click();
@@ -762,7 +767,7 @@ mod tests {
             h.run();
             // The Outliner opens unfiltered again, on the selected row.
             assert_eq!(find(&h), "");
-            assert!(shown(&h, "Boundaries (2)") && shown(&h, opening));
+            assert!(shown(&h, "Boundaries (2)") && listed(&h, opening));
             assert!(h.query_by_label_contains("ID").is_none());
         }
     }
@@ -785,15 +790,15 @@ mod tests {
             inspection.select(owner, Target::Tile(NodeId(400)));
             inspection.reveal = true;
             h.run();
-            assert!(shown(&h, row), "{scale}×");
+            assert!(listed(&h, row), "{scale}×");
             h.get_by_role(Role::TextInput).click();
             h.run();
             type_keys(&mut h, "7");
-            assert!(shown(&h, "Tile Space #7   (6, 0)") && !shown(&h, row));
+            assert!(listed(&h, "Tile Space #7   (6, 0)") && !listed(&h, row));
             h.get_by_role_and_label(Role::Button, "×").click();
             h.run();
             assert_eq!(find(&h), "");
-            assert!(!shown(&h, "Tile Space #7   (6, 0)"), "{scale}×");
+            assert!(!listed(&h, "Tile Space #7   (6, 0)"), "{scale}×");
             let selected = h.get_by_role_and_label(Role::Button, row);
             assert_eq!(
                 selected.accesskit_node().toggled(),
