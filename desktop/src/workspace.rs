@@ -60,6 +60,9 @@ pub const BRUSHES: [(Tool, Key, &str, &str); 7] = [
 
 pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     editor.sync_tabs();
+    if !editor.left_open {
+        editor.tabs.list_clicks = MapListClicks::default();
+    }
     // A foreground menu would receive the palette's outside click before the canvas.
     if editor.canvas.palette_open() {
         egui::Popup::close_all(root.ctx());
@@ -276,6 +279,7 @@ fn project_panel(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
         });
     });
     if editor.inventory.is_some() {
+        editor.tabs.list_clicks = MapListClicks::default();
         inventory::show(ui, editor);
         return;
     }
@@ -310,31 +314,124 @@ fn add_map(editor: &mut Editor) {
     }
 }
 
-// inventory::clicked has already checked every primary press and release against this row.
-fn batched_pair(input: &egui::InputState) -> bool {
-    input
-        .events
-        .iter()
-        .filter(|event| {
-            matches!(
-                event,
-                egui::Event::PointerButton {
-                    button: egui::PointerButton::Primary,
-                    pressed: false,
+struct RowPoint {
+    id: MapId,
+    pos: egui::Pos2,
+    time: f64,
+}
+
+#[derive(Default)]
+struct MapListClicks {
+    held: Option<RowPoint>,
+    last: Option<(RowPoint, MapId)>,
+}
+
+enum ListAction {
+    Inspect(MapId),
+    Open(MapId, MapId),
+}
+
+impl MapListClicks {
+    // Keep egui's hit-tested row, but pair its own presses and releases.
+    fn update(
+        &mut self,
+        input: &egui::InputState,
+        options: egui::InputOptions,
+        row: Option<(MapId, &egui::Response)>,
+        mut inspected: MapId,
+    ) -> Option<ListAction> {
+        use egui::{Event, PointerButton::Primary};
+
+        if !input.focused
+            || input.key_pressed(Key::Escape)
+            || input.events.contains(&Event::WindowFocused(false))
+        {
+            *self = Self::default();
+            return None;
+        }
+
+        let range = options.max_click_dist * options.max_click_dist;
+        let mut action = None;
+        for event in &input.events {
+            let (pos, pressed) = match *event {
+                Event::PointerButton {
+                    pos,
+                    button: Primary,
+                    pressed,
                     ..
+                } => (pos, pressed),
+                Event::PointerMoved(pos)
+                    if self
+                        .held
+                        .as_ref()
+                        .is_some_and(|p| p.pos.distance_sq(pos) > range) =>
+                {
+                    *self = Self::default();
+                    continue;
                 }
-            )
-        })
-        .nth(1)
-        .is_some()
+                Event::PointerGone if self.held.is_some() => {
+                    *self = Self::default();
+                    continue;
+                }
+                Event::PointerButton { .. } => {
+                    *self = Self::default();
+                    continue;
+                }
+                _ => continue,
+            };
+            let point = row
+                .filter(|(_, r)| r.interact_rect.contains(pos))
+                .map(|(id, _)| RowPoint {
+                    id,
+                    pos,
+                    time: input.time,
+                });
+            if pressed {
+                if self.held.is_some()
+                    || self.last.as_ref().is_some_and(|(last, _)| {
+                        Some(last.id) != point.as_ref().map(|here| here.id)
+                    })
+                {
+                    self.last = None;
+                }
+                self.held = point;
+                continue;
+            }
+            let previous = self.last.take();
+            let (Some(press), Some(release)) = (self.held.take(), point) else {
+                continue;
+            };
+            if press.id != release.id
+                || !(0.0..=options.max_click_duration).contains(&(release.time - press.time))
+                || press.pos.distance_sq(pos) > range
+            {
+                continue;
+            }
+            if let Some((_, before)) = previous.filter(|(last, _)| {
+                last.id == release.id
+                    && (0.0..options.max_double_click_delay).contains(&(release.time - last.time))
+                    && last.pos.distance_sq(pos) < range
+            }) {
+                return Some(ListAction::Open(release.id, before));
+            }
+            let id = release.id;
+            self.last = Some((release, inspected));
+            inspected = id;
+            action = Some(ListAction::Inspect(id));
+        }
+        action
+    }
 }
 
 fn map_list(ui: &mut egui::Ui, editor: &mut Editor) {
-    let before_click = if ui.input(|i| i.pointer.any_click()) {
-        editor.tabs.inspected_before_click.take()
-    } else {
-        None
+    let ctx = ui.ctx().clone();
+    let enabled = ui.is_enabled();
+    let can_select = |editor: &Editor| {
+        enabled && inventory::allowed(&ctx, editor) && !egui::Popup::is_any_open(&ctx)
     };
+    let allowed = can_select(editor);
+    let mut pointer = None;
+    let mut keyboard = None;
     let maps: Vec<(MapId, String)> = editor
         .session
         .project()
@@ -369,24 +466,13 @@ fn map_list(ui: &mut egui::Ui, editor: &mut Editor) {
             } else {
                 "Double-click or press Enter to open"
             });
-        if inventory::clicked(&row) && inventory::allowed(ui.ctx(), editor) {
-            // egui counts clicks across nearby rows, and rapid pairs can end in a triple.
-            let batched = ui.input(batched_pair);
-            let prior = before_click.filter(|&(clicked, _)| clicked == id && !batched);
-            let double =
-                (row.double_clicked() || row.triple_clicked()) && (batched || prior.is_some());
-            if double || (row.has_focus() && ui.input(|i| i.key_pressed(Key::Enter))) {
-                // A single click inspects immediately; an opening pair must not change the old tab.
-                if let Some((_, inspected)) = prior.filter(|_| double) {
-                    editor.selected = inspected;
-                }
-                editor.open_from_list(id);
-                row.surrender_focus();
-            } else {
-                if row.clicked_by(egui::PointerButton::Primary) {
-                    editor.tabs.inspected_before_click = Some((id, editor.selected));
-                }
-                editor.selected = id;
+        if allowed {
+            let clicked = row.clicked_by(egui::PointerButton::Primary);
+            if clicked || row.is_pointer_button_down_on() {
+                pointer = Some((id, row.clone()));
+            } else if inventory::clicked(&row) {
+                let enter = row.has_focus() && ui.input(|i| i.key_pressed(Key::Enter));
+                keyboard = Some((id, row.clone(), enter));
             }
         }
         row.context_menu(|ui| {
@@ -415,6 +501,43 @@ fn map_list(ui: &mut egui::Ui, editor: &mut Editor) {
             }
         });
     }
+    if !allowed || !can_select(editor) {
+        editor.tabs.list_clicks = MapListClicks::default();
+        return;
+    }
+    if let Some((id, response, enter)) = keyboard {
+        editor.tabs.list_clicks = MapListClicks::default();
+        if enter {
+            editor.open_from_list(id);
+            response.surrender_focus();
+        } else {
+            editor.selected = id;
+        }
+        ctx.request_repaint();
+        return;
+    }
+    let options = ui.ctx().options(|options| options.input_options);
+    let action = ui.input(|input| {
+        editor.tabs.list_clicks.update(
+            input,
+            options,
+            pointer.as_ref().map(|(id, row)| (*id, row)),
+            editor.selected,
+        )
+    });
+    match action {
+        Some(ListAction::Inspect(id)) => editor.selected = id,
+        Some(ListAction::Open(id, before)) => {
+            // The first click was shown immediately; the opening pair must not change the old tab.
+            editor.selected = before;
+            editor.open_from_list(id);
+            if let Some((_, row)) = pointer {
+                row.surrender_focus();
+            }
+        }
+        None => return,
+    }
+    ui.ctx().request_repaint();
 }
 
 fn rename_field(ui: &mut egui::Ui, editor: &mut Editor) {
@@ -999,6 +1122,21 @@ mod tests {
         h
     }
 
+    fn queue_map_list_button(h: &mut Harness<'_, Editor>, pos: egui::Pos2, pressed: bool) {
+        h.input_mut().events.push(egui::Event::PointerButton {
+            pos,
+            pressed,
+            button: egui::PointerButton::Primary,
+            modifiers: egui::Modifiers::NONE,
+        });
+    }
+
+    fn queue_map_list_click(h: &mut Harness<'_, Editor>, pos: egui::Pos2) {
+        h.input_mut().events.push(egui::Event::PointerMoved(pos));
+        queue_map_list_button(h, pos, true);
+        queue_map_list_button(h, pos, false);
+    }
+
     #[test]
     fn map_tabs_open_only_on_a_pair_of_clicks_on_the_same_row() {
         for scale in [1., 1.5] {
@@ -1014,17 +1152,8 @@ mod tests {
                 (court, 1, 2, 2),
                 (walk, 2, 3, 3),
             ] {
-                h.hover_at(pos);
-                h.step();
                 for _ in 0..count {
-                    for pressed in [true, false] {
-                        h.input_mut().events.push(egui::Event::PointerButton {
-                            pos,
-                            button: egui::PointerButton::Primary,
-                            pressed,
-                            modifiers: egui::Modifiers::NONE,
-                        });
-                    }
+                    queue_map_list_click(&mut h, pos);
                 }
                 h.run_steps(3);
                 assert_eq!(h.state().session.map_id(), MapId(open));
@@ -1036,6 +1165,75 @@ mod tests {
             h.get_by_label("2 · Court").click();
             h.run();
             assert_eq!(h.state().selected, MapId(2));
+        }
+    }
+
+    #[test]
+    fn map_tabs_time_the_two_clicks_on_that_row() {
+        for scale in [1., 1.5] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = tab_workspace(root.path(), scale);
+            let court = h.get_by_label("2  Court").rect().center();
+            let walk = h.get_by_label("3  Walk").rect().center();
+            queue_map_list_click(&mut h, walk);
+            h.run_steps(5);
+            queue_map_list_click(&mut h, court);
+            h.run_steps(24);
+            queue_map_list_click(&mut h, court);
+            h.step();
+            assert_eq!(
+                h.state().session.map_id(),
+                MapId(1),
+                "the pair was 400 ms apart"
+            );
+            assert_eq!(h.state().selected, MapId(2));
+
+            h.input_mut().events.extend([
+                egui::Event::WindowFocused(false),
+                egui::Event::WindowFocused(true),
+            ]);
+            h.step();
+            queue_map_list_click(&mut h, court);
+            h.step();
+            assert_eq!(
+                h.state().session.map_id(),
+                MapId(1),
+                "focus loss broke the pair"
+            );
+
+            queue_map_list_click(&mut h, court);
+            h.run();
+            assert_eq!(
+                h.state().session.map_id(),
+                MapId(2),
+                "a fresh quick pair opens"
+            );
+        }
+    }
+
+    #[test]
+    fn map_tabs_do_not_pair_a_release_with_the_next_click() {
+        for scale in [1., 1.5] {
+            for same_row in [false, true] {
+                let root = tempfile::tempdir().unwrap();
+                let mut h = tab_workspace(root.path(), scale);
+                let court = h.get_by_label("2  Court").rect().center_bottom() - vec2(0., 0.5);
+                let walk = h.get_by_label("3  Walk").rect().center_top() + vec2(0., 0.5);
+                let start = if same_row { walk } else { court };
+                h.hover_at(start);
+                h.step();
+                queue_map_list_button(&mut h, start, true);
+                h.step();
+                h.input_mut().events.push(egui::Event::PointerMoved(walk));
+                queue_map_list_button(&mut h, walk, false);
+                queue_map_list_click(&mut h, walk);
+                h.run();
+                assert_eq!(
+                    h.state().session.map_id(),
+                    MapId(if same_row { 3 } else { 1 })
+                );
+                assert_eq!(h.state().selected, MapId(3));
+            }
         }
     }
 

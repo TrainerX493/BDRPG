@@ -264,6 +264,40 @@ fn map_tabs_keep_the_directed_problem_when_inspecting_its_destination() {
 }
 
 #[test]
+fn map_tabs_restore_the_explicit_diagnostic_when_widening_a_filter() {
+    for scale in [1., 1.5] {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = app(&root, fixture(), vec2(1366., 768.), scale);
+        h.state_mut().open_from_list(MapId(2));
+        h.run();
+        h.get_by_label("1 · Abbey").click();
+        h.run();
+        let start = "Start blocked · #11";
+        let floor = "No room to stand · #11";
+        let target = Some(Target::Tile(NodeId(11)));
+        h.get_by_role_and_label(Role::Button, start)
+            .click_secondary();
+        h.run();
+        h.get_by_label("Inspect Tile Space #11").click();
+        h.run();
+        assert_selected(&h, start, target);
+        for (filter, expected) in [("No room to stand", floor), ("All kinds", start)] {
+            h.get_by_role(Role::ComboBox).click();
+            h.run();
+            h.get_by_label(filter).click();
+            h.run();
+            assert_selected(&h, expected, target);
+        }
+        h.get_by_label("2 · Empty").click();
+        h.run();
+        h.get_by_label("1 · Abbey").click();
+        h.run();
+        assert_selected(&h, start, target);
+        assert!(!h.state().session.unsaved());
+    }
+}
+
+#[test]
 fn filters_and_independent_overlay_switches_change_the_drawing_not_the_map() {
     let root = tempfile::tempdir().unwrap();
     let mut h = app(&root, fixture(), vec2(1366., 768.), 1.5);

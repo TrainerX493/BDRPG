@@ -1,5 +1,5 @@
 //! Only the active map owns a compiled revision, a draw plan and an Outliner index.
-use super::{diagnostics, inventory};
+use super::{diagnostics, inventory, MapListClicks};
 use crate::canvas::View;
 use crate::Editor;
 use bdrpg::project::MapId;
@@ -9,7 +9,7 @@ use bevy_egui::egui::{self, Button, Ui};
 pub(crate) struct MapTabs {
     open: Vec<MapTab>,
     revealed: Option<(MapId, usize, f32)>,
-    pub(super) inspected_before_click: Option<(MapId, MapId)>,
+    pub(super) list_clicks: MapListClicks,
 }
 
 impl MapTabs {
@@ -17,7 +17,7 @@ impl MapTabs {
         Self {
             open: vec![MapTab { id, saved: None }],
             revealed: None,
-            inspected_before_click: None,
+            list_clicks: MapListClicks::default(),
         }
     }
 }
@@ -64,7 +64,7 @@ impl Editor {
             };
         self.canvas.switch_map(view);
         self.canvas.diagnostics.choice = diagnostic;
-        self.tabs.inspected_before_click = None;
+        self.tabs.list_clicks = MapListClicks::default();
         if let Some(index) = &mut self.inventory {
             *index = inventory::Inventory::default();
         }
@@ -93,7 +93,7 @@ impl Editor {
         self.switch_tab(id);
         self.selected = self.session.map_id();
         self.tabs.revealed = None;
-        self.tabs.inspected_before_click = None;
+        self.tabs.list_clicks = MapListClicks::default();
     }
 }
 
