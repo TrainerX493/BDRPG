@@ -1,0 +1,11 @@
+running 4 tests
+test preview::panel::tests::independent::independent_abbey ... Abbey: independent 12-command live sequence, exact 82-line scripted trace, identical saved bytes
+ok
+test preview::panel::tests::independent::independent_camera_matrix ... camera matrix: 160 contacts, 32160 pose samples; exact settle, bounds, legal interruption, project isolation
+ok
+test preview::panel::tests::independent::independent_held_and_interrupts ... 30 repeats, Pause/Resume, hiding dock, map switch and revision change passed
+ok
+test preview::panel::tests::independent::independent_route_matrix ... route matrix: attempts=1008, wall=336, denied=24, traversed=24, two wall records/one opposite tile conservative omissions=48
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 101 filtered out; finished in 0.55s

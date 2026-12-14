@@ -221,6 +221,8 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
             ui.separator();
             ui.checkbox(&mut editor.left_open, "Project and Brushes");
             ui.checkbox(&mut editor.right_open, "Preview, Inspector and Diagnostics");
+            ui.separator();
+            editor.play.speed_menu(ui);
         });
     });
 }
@@ -653,9 +655,12 @@ fn right_column(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
             .inventory
             .as_ref()
             .and_then(|_| editor.canvas.inspection.current(&editor.session));
+        let allow_look = inventory::allowed(ui.ctx(), editor)
+            && editor.session.stroke().is_none()
+            && !egui::Popup::is_any_open(ui.ctx());
         editor
             .play
-            .show(ui, &editor.session, selection, &editor.keymap);
+            .show(ui, &editor.session, selection, &editor.keymap, allow_look);
     });
     let max = (ui.available_height() - 70.0).max(60.0);
     diagnostics::refresh(editor);

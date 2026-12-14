@@ -1,0 +1,100 @@
+[
+  {
+    "id": "W01",
+    "source": "desktop/src/preview/live.rs",
+    "test": "a_missing_link_needs_a_wall_on_the_attempted_face",
+    "original": "wall_on_face(map, from, direction).then_some(direction)",
+    "mutated": "wall_on_face(map, from, direction).then_some(self.facing)",
+    "note": "A refused back step nudges backward, not along the gaze.",
+    "failed": [
+      "an_opposite_wall_needs_a_floor_across_the_step",
+      "a_missing_link_needs_a_wall_on_the_attempted_face",
+      "wall_contact_nudges_only_the_camera_then_returns_exactly"
+    ],
+    "result_sha256": "3c183f767e572a5a941ed14e45e3f1cc291d78aced0078884c9ec7967c5c2363"
+  },
+  {
+    "id": "W02",
+    "source": "desktop/src/preview/live.rs",
+    "test": "an_opposite_wall_needs_a_floor_across_the_step",
+    "original": "from.level.0)) <= reach",
+    "mutated": "from.level.0)) < reach",
+    "note": "A wall on the opposite face still counts at the exact step limit.",
+    "failed": [
+      "an_opposite_wall_needs_a_floor_across_the_step"
+    ],
+    "result_sha256": "35af5ac05be313fd0b4efa4d6270331df82133eb1ace5e9f0aae57d083940d6a"
+  },
+  {
+    "id": "W03",
+    "source": "desktop/src/preview/live.rs",
+    "test": "a_lower_wall_can_obstruct_an_existing_link",
+    "original": "(\"Exterior wall\", true)",
+    "mutated": "(\"Exterior wall\", false)",
+    "note": "A confirmed generated wall obstruction counts even on an existing route.",
+    "failed": [
+      "a_lower_wall_can_obstruct_an_existing_link"
+    ],
+    "result_sha256": "da825bcaaddbbc66b1334ecb075fd0d5759c54c1554d23516d05a45f90ef1aa3"
+  },
+  {
+    "id": "W04",
+    "source": "desktop/src/preview/live.rs",
+    "test": "a_door_needs_clearance_before_permission_and_neither_refusal_moves_the_player",
+    "original": "(\"Wall or door blocks the way\", authored_wall(map, edge))",
+    "mutated": "(\"Wall or door blocks the way\", authored_wall(map, edge) || !map.boundaries().is_empty())",
+    "note": "A low door is not a wall.",
+    "failed": [
+      "a_door_needs_clearance_before_permission_and_neither_refusal_moves_the_player"
+    ],
+    "result_sha256": "d8e5a13b181da9e04d19b279349596df51a0dcc3b5e7fc57dd673da8a6fa7e93"
+  },
+  {
+    "id": "W05",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "wall_contact_nudges_only_the_camera_then_returns_exactly",
+    "original": "Side::South => camera.eye[2] += shift,",
+    "mutated": "Side::South => camera.eye[2] -= shift,",
+    "note": "Changing the camera axis sign gives the wrong contact motion.",
+    "failed": [
+      "wall_contact_nudges_only_the_camera_then_returns_exactly"
+    ],
+    "result_sha256": "f756ef4144ac1a1b9ff9d36b9879a9d55e808e7f5b2b92ecf67e28ba29d46466"
+  },
+  {
+    "id": "W06",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step",
+    "original": "        self.bump = None;\n        if let Some(motion)",
+    "mutated": "        if let Some(motion)",
+    "note": "Pause clears the remaining camera displacement.",
+    "failed": [
+      "wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step"
+    ],
+    "result_sha256": "5ea2ba7cc0cbda8f4cdeba236fb36d19989647e50cb6c13bb7330ccd780d3338"
+  },
+  {
+    "id": "W07",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step",
+    "original": "                walk.bump = None;\n",
+    "mutated": "",
+    "note": "A successful next movement clears pending feedback.",
+    "failed": [
+      "wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step"
+    ],
+    "result_sha256": "301a6f3790334458d140bf703abee9042080c958467f1a7dd19e9631fd97c608"
+  },
+  {
+    "id": "W08",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step",
+    "original": "self.bump.as_mut().filter(|_| self.motion.is_none())",
+    "mutated": "self.bump.as_mut()",
+    "note": "A refusal while the preceding step is in flight cannot move the camera off that route.",
+    "failed": [
+      "wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step"
+    ],
+    "result_sha256": "a7c5f50fab7f9b553be5e1717290983a495e049d75ac58745cb21501f4402ebc"
+  }
+]

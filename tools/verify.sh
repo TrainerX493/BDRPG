@@ -53,6 +53,9 @@ archive_route='Start at 1
 5 -> 1 via Transition(Portal)
 Exits from 1: [2]'
 
+# Under the bridge at 35, up the stairs and back over it at 135 (fixtures/bridge-tour.json).
+bridge_steps=(32 33 34 35 36 37 38 39 119 118 117 116 115 125 135 145 155)
+
 walk_routes() {
     walk 0 "$archive_route" archive 2 4 5 1 &&
         walk 0 'Start at 10
@@ -78,7 +81,27 @@ No connection from 1 to 5' archive 5 || return 1
 219 -> 242 via Door(BoundaryId(1))
 242 -> 265 via Walk
 265 -> 288 via Walk
-Exits from 288: [265, 287, 289]' project "$dir/abbey" 1 265 242 219 196 173 196 219 242 265 288
+Exits from 288: [265, 287, 289]' project "$dir/abbey" 1 265 242 219 196 173 196 219 242 265 288 &&
+        RUSTFLAGS="-D warnings" cargo run -q --locked --offline --example bridge_project -- "$dir/bridge" &&
+        walk 0 'Start at 31
+31 -> 32 via Walk
+32 -> 33 via Walk
+33 -> 34 via Walk
+34 -> 35 via Walk
+35 -> 36 via Walk
+36 -> 37 via Walk
+37 -> 38 via Walk
+38 -> 39 via Walk
+39 -> 119 via Transition(Stair)
+119 -> 118 via Walk
+118 -> 117 via Walk
+117 -> 116 via Walk
+116 -> 115 via Walk
+115 -> 125 via Walk
+125 -> 135 via Walk
+135 -> 145 via Walk
+145 -> 155 via Walk
+Exits from 155: [145, 154, 156]' project "$dir/bridge" 1 "${bridge_steps[@]}"
     local status=$?
     rm -rf "$dir"
     return $status
@@ -86,6 +109,29 @@ Exits from 288: [265, 287, 289]' project "$dir/abbey" 1 265 242 219 196 173 196 
 
 # reachability STATUS EXPECTED ARGS...: as walk, for the reachability report example.
 reachability() { run_example reachability "$@"; }
+
+# Run the reachability example and compare stdout and stderr separately, byte for byte, so a
+# swapped stream or a lost final newline fails too.
+reachability_exact() {
+    local expected_status=$1 expected_out=$2 expected_err=$3 dir status=0 same=1
+    shift 3
+    dir=$(mktemp -d) || return 1
+    RUSTFLAGS="-D warnings" cargo run -q --locked --offline --example reachability -- "$@" \
+        >"$dir/out" 2>"$dir/err" || status=$?
+    printf '%s' "$expected_out" >"$dir/want-out"
+    printf '%s' "$expected_err" >"$dir/want-err"
+    cmp -s "$dir/out" "$dir/want-out" && cmp -s "$dir/err" "$dir/want-err" || same=0
+    if [[ $status != "$expected_status" || $same == 0 ]]; then
+        printf 'reachability %s: exit %s (expected %s)\n--- stdout diff\n' \
+            "$*" "$status" "$expected_status" >&2
+        diff "$dir/want-out" "$dir/out" >&2
+        printf -- '--- stderr diff\n' >&2
+        diff "$dir/want-err" "$dir/err" >&2
+        rm -rf "$dir"
+        return 1
+    fi
+    rm -rf "$dir"
+}
 
 # Map 2 is the Archive with a wall for its door, Start on room 5 and an island room 6:
 # the portal to room 1 can't be undone, and nothing reaches room 6.
@@ -130,6 +176,8 @@ No way back: none' cardinal &&
 Reachable: 5 of 5 Tile Spaces
 Unreachable: none
 No way back: none' archive &&
+        reachability_exact 0 $'Start at 10 at (-1, 0) elevation 0\nReachable: 4 of 4 Tile Spaces\nUnreachable: none\nNo way back: none\n' '' cardinal &&
+        reachability_exact 1 '' "$usage"$'\n' bogus &&
         reachability 1 "$usage" &&
         reachability 1 "$usage" bogus &&
         reachability 1 "$usage" cardinal extra &&
@@ -186,6 +234,10 @@ ROOTS
 
 step "Bend connection definitions" check_connection_definitions
 step "Bend connection proof sources" check_connection_proofs
+step "Bend diagnostic identity proof sources" python3 -IB tools/check-bend-law.py \
+    verification/diagnostic-identity/proof.json 9fab7a9e62421c01812f4064cf89f756adb7149df781c33b4a147fd1b3de3904
+step "Bend first contact proof sources" python3 -IB tools/check-bend-law.py \
+    verification/first-contact/proof.json a4cf18b9f86c6f350ca326b2663a3108f0c9efe831b58578e8609f2e8bd28e8e
 step "rustfmt" cargo fmt --all -- --check
 step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings

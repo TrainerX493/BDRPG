@@ -176,6 +176,39 @@ fn a_link_with_a_blocked_traversal_is_not_followed() {
 }
 
 #[test]
+fn a_usable_portal_beside_a_blocked_walk_to_the_same_space_is_followed() {
+    // The walk A -> B is blocked and comes first among A's exits; a portal A -> B beside it
+    // works. Every candidate is tried, so B is reached, and the walk back is blocked too.
+    let lower = NodeId(9);
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::Paint(A, Cell::new(0, 0, 4)),
+            Edit::Paint(B, Cell::new(1, 0, 4)),
+            Edit::Paint(lower, Cell::new(0, 0, 0)),
+            Edit::SetBoundary(
+                lower,
+                Side::East,
+                Boundary {
+                    id: BoundaryId(1),
+                    kind: BoundaryKind::Wall,
+                },
+            ),
+            portal(1, A, B),
+            Edit::SetStart(Some(A)),
+        ])
+        .unwrap()
+        .compile();
+    assert!(matches!(
+        map.traversal(LinkId::Neighbor(A, B)),
+        Some(Traversal::Blocked(_))
+    ));
+    let found = analyze(&map).unwrap();
+    assert_eq!(found.reachable, ids(&[A, B]));
+    assert_eq!(found.unreachable, ids(&[lower]));
+    assert_eq!(found.no_way_back, ids(&[B]));
+}
+
+#[test]
 fn a_stair_without_a_run_is_abstract_and_not_followed() {
     let stair = |run| {
         let mut edits = vec![

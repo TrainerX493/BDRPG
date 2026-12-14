@@ -1,0 +1,69 @@
+[
+  {
+    "id": "S01",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "view_selects_one_preview_speed_without_stealing_movement_keys",
+    "original": "            speed: 1.,",
+    "mutated": "            speed: 0.5,",
+    "note": "The first walk must start at the existing 1\u00d7 rate.",
+    "failed": [
+      "wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step",
+      "view_selects_one_preview_speed_without_stealing_movement_keys"
+    ]
+  },
+  {
+    "id": "S02",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "view_selects_one_preview_speed_without_stealing_movement_keys",
+    "original": "[0.5, 1., 1.5]",
+    "mutated": "[0.5, 1.]",
+    "note": "Check the complete radio menu, including the faster option.",
+    "failed": [
+      "view_selects_one_preview_speed_without_stealing_movement_keys"
+    ]
+  },
+  {
+    "id": "S03",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "preview_speed_scales_steps_and_stairs_but_not_turns_or_motion_in_progress",
+    "original": "0.24 / self.speed",
+    "mutated": "0.24 * self.speed",
+    "note": "A faster setting must shorten a flat step.",
+    "failed": [
+      "preview_speed_scales_steps_and_stairs_but_not_turns_or_motion_in_progress"
+    ]
+  },
+  {
+    "id": "S04",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "preview_speed_scales_steps_and_stairs_but_not_turns_or_motion_in_progress",
+    "original": "0.44 / self.speed",
+    "mutated": "0.44",
+    "note": "Do not leave stairs at the old duration.",
+    "failed": [
+      "preview_speed_scales_steps_and_stairs_but_not_turns_or_motion_in_progress"
+    ]
+  },
+  {
+    "id": "S05",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "preview_speed_scales_steps_and_stairs_but_not_turns_or_motion_in_progress",
+    "original": "None => 0.16,",
+    "mutated": "None => 0.16 / self.speed,",
+    "note": "A quarter-turn is still 160 ms.",
+    "failed": [
+      "preview_speed_scales_steps_and_stairs_but_not_turns_or_motion_in_progress"
+    ]
+  },
+  {
+    "id": "S06",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "wall_contact_nudges_only_the_camera_then_returns_exactly",
+    "original": "if elapsed >= 0.18 {",
+    "mutated": "if elapsed >= 0.36 {",
+    "note": "The camera must finish the wall nudge after 180 ms at a nondefault speed.",
+    "failed": [
+      "wall_contact_nudges_only_the_camera_then_returns_exactly"
+    ]
+  }
+]

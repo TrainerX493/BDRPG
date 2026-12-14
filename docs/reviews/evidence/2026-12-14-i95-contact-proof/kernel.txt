@@ -1,0 +1,12 @@
+contact approved inputs and proof sources match f01e7e2220ac8d3710d14bf34af44730086f37f4ca7a805229887ed61f7363e2
+Lean: 0 Lean (version 4.34.0,
+Declaration alone: 1 1 TODO found
+Proof: 0 ALL PROOFS CHECK
+Translation: 0
+242 definitions; translation SHA-256 0ecbf614639afa4873fcfb353f24d15184c7d5c25620acfc6c2c03fe53c1b969
+contact__law_3a_first__contact__equivalence : ∀x0 : contact_3a_Body -> ∀x1 : (List -.Q2 -contact_3a_Solid) -> ∀x2 : contact_3a_Query -> {(contact_3a_first x0 x1 x2) == (contact__spec_3a_exact x0 x1 x2) : contact_3a_Answer}
+Direct kernel: 0 ALL PROOFS CHECK
+Reflexivity rejected: 1 In contact__law_3a_first__contact__equivalence:
+proof_control rejected: 1 SOME PROOFS FAIL Location: shift
+model_control rejected: 1 SOME PROOFS FAIL Location: level_pair
+Restored: 0 ALL PROOFS CHECK

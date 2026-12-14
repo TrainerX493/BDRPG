@@ -1,0 +1,70 @@
+#95 · Unsigned declaration and bounded evaluation; no proof
+Omarchy Linux 7.3.6-17-omarchy x86_64, 2026-12-14 UTC.
+Reference context 66f379f6cf5a18bea5c85a75b9cf9055b4daf4fe, src/ tree
+cbb9e313c07cd1b9d31ac9ddab2912eb05079c5f, also at read-only 884a164a.
+Bend 2.0.40 pin by digest, not a new install. No network, Lean, --verdict,
+translation inspection, proof implementation, Rust or editor run here.
+
+UNSIGNED.sha256 lists the open declaration, its transitive Bend sources,
+the intended reading in README.md, Base, historical BendTT source and the
+executable. The latter three match the existing plan.sha256 tool pins;
+the BendTT source is recorded for identity only and was not executed.
+examples.bend is a separate IO harness, not imported by the declaration.
+SHA-256 fe08ba57046008672df1c6d4e01e3b4d8777fc54094c7a8cca7bdaa616ecb10e.
+
+Replay from this folder (Bash, same host tools, one command at a time):
+  set -euo pipefail
+  home="$HOME/.cache/bdrpg/bend-home"
+  (sha256sum contact_law.bend contact_spec.bend contact.bend README.md;
+   cd "$home"; sha256sum bend2/base.bend bend2/bendtt.lean bin/bend) | cmp - UNSIGNED.sha256
+  sha256sum examples.bend
+  run() {
+    systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- \
+      env BEND_NO_TELEMETRY=1 timeout -k 1s 12s "$home/bin/bend" "$1"
+  }
+  rc=0; run contact_law.bend || rc=$?
+  test "$rc" = 1
+  run examples.bend
+
+Inspect the exact diagnostic, not just exit 1. Observed output below
+excludes the variable systemd unit banner. Initial draft attempts failed
+on destructuring after local expressions, parameter order, matching a
+computed term, then inference for 1n+w (including parenthesized syntax).
+The final version uses binder-order matches and brace type annotations.
+One pre-execution timeout produced no result and is excluded.
+
+contact_law.bend, exit 1, deliberately missing the proof:
+SOME PROOFS FAIL
+Error: 1 TODO found.
+The code is incomplete, and not a valid proof yet.
+
+examples.bend, exit 0. label, model, specification. All 15 pairs matched
+the precomputed expected rows below. Blocked = leg/distance/rank/tag.
+The test body has half-width 1 and height 2. The first two boxes in
+the tie case are an inward touch and an overlap respectively. The turn
+case assigns both boxes tag 7; leg and rank distinguish the winner.
+empty-scene clear clear
+empty-route clear clear
+one-point clear clear
+stand 0/0/1/5 0/0/1/5
+stationary 0/0/1/5 0/0/1/5
+inward-tie 0/0/0/7 0/0/0/7
+outward clear clear
+end-graze clear clear
+reverse-x 0/1/0/7 0/1/0/7
+earlier-leg 1/1/1/7 1/1/1/7
+reverse-z 0/3/0/7 0/3/0/7
+flush-floor clear clear
+flush-ceiling clear clear
+vertical-up 0/3/0/4 0/3/0/4
+vertical-down 0/3/0/4 0/3/0/4
+
+These are handpicked runtime examples only, not exhaustive testing.
+Trust includes the handwritten expected rows, source interpretation,
+Bend front end, Base, IO/JavaScript evaluator, printing and host.
+An open-law diagnostic is not evidence of proof or translation fidelity.
+Nat in the claim does not imply a total evaluator: the existing heading
+study documents a 2^48 immediate boundary in the JavaScript lane, below
+some valid source IDs and scaled inputs. Intermediates (doubled centres,
+sums and increments) matter too. Stack, time and memory may fail sooner.
+Never count an error, timeout, truncated result or absent row as agreement.

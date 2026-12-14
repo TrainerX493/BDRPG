@@ -1,0 +1,12 @@
+cell width S axis B min gap_mm expected go here start reverse return permit_calls final
+2880 960 66 x 0 43 -5760/132 roof roof roof roof roof - 0 1
+2880 960 66 x 0 44 0/132 clear clear roof roof roof roof 1 2
+2880 960 66 x 0 45 5760/132 clear clear clear clear clear clear 2 1
+2880 960 66 z 0 44 0/132 clear clear roof roof roof roof 1 2
+2880 960 66 x 2 44 0/132 clear roof roof roof roof - 0 1
+2880 960 66 z 2 44 0/132 clear roof roof roof roof - 0 1
+2880 960 132 x 0 88 0/264 clear clear roof roof roof roof 1 2
+2880 960 132 z 0 88 0/264 clear clear roof roof roof roof 1 2
+2880 960 132 x 2 88 0/264 clear roof roof roof roof - 0 1
+2880 960 132 z 2 88 0/264 clear roof roof roof roof - 0 1
+8/504 maps disagree

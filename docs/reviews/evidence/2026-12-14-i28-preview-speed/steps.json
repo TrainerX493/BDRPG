@@ -1,0 +1,177 @@
+{
+  "before": {
+    "clean_commit": "ea27e6b555dfc98eab8dcd3e6f6826f6351a6b61",
+    "binary_sha256": "819b1ba5c4f61ffc6575be9d61071e5749b5b117f565f64dc645f142d303698a"
+  },
+  "after": {
+    "clean_commit": "48111bc2253250ad10c72e1f6318e2edc524977f",
+    "binary_sha256": "0421eb75e87e9e920650df5ac0f774cc37579c5e4c9f4b5f527979a7d2b20886"
+  },
+  "base": "5de69f25f1add24fb6815b32fb94e421b81c3f5a",
+  "opening": {
+    "renderer": {
+      "backend": "Vulkan",
+      "driver": "Intel open-source Mesa driver",
+      "driver_info": "Mesa 26.3.1-arch1.3",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+    },
+    "camera": {
+      "center": [
+        11.5,
+        6.5
+      ],
+      "viewport_points": [
+        210.34375,
+        67.0,
+        470.3125,
+        422.0
+      ],
+      "zoom": 14.697265625
+    },
+    "map": 1,
+    "elevation": 0,
+    "size": [
+      1366,
+      768
+    ],
+    "scale": 1.5,
+    "theme": "dark",
+    "overlays": {
+      "clearance": null,
+      "collision": null,
+      "color_elevations": true,
+      "diagnostic_markers": true,
+      "generated_walls": true,
+      "grid": true,
+      "grid_visible": true,
+      "navigation": false
+    }
+  },
+  "project_sha256": "16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe",
+  "view_menu_before": "c558c9dd68437261775e7be7fb00cba4de4aca3b3a6172b89a3e7bc163267ec4",
+  "view_menu_after": "88ae90f81af216a805dcb02b0c67eb5a3ae9b3f252a6e54d768867affbc865fd",
+  "live_steps": {
+    "prior-walk": [
+      19,
+      "Return",
+      "start",
+      [
+        "Up",
+        23
+      ],
+      "landed1",
+      [
+        "Up",
+        23
+      ],
+      "landed2",
+      [
+        "Up",
+        23
+      ],
+      "landed3"
+    ],
+    "slow": [
+      3,
+      "Return",
+      "view",
+      8,
+      "Return",
+      2,
+      "choice",
+      "Return",
+      "selected",
+      19,
+      "playfocus",
+      "Return",
+      "start",
+      [
+        "Up",
+        23
+      ],
+      "landed1",
+      [
+        "Up",
+        23
+      ],
+      "landed2",
+      [
+        "Up",
+        23
+      ],
+      "landed3"
+    ],
+    "normal": [
+      19,
+      "Return",
+      "start",
+      [
+        "Up",
+        23
+      ],
+      "landed1",
+      [
+        "Up",
+        23
+      ],
+      "landed2",
+      [
+        "Up",
+        23
+      ],
+      "landed3"
+    ],
+    "fast": [
+      3,
+      "Return",
+      "view",
+      8,
+      "Return",
+      4,
+      "choice",
+      "Return",
+      "selected",
+      19,
+      "playfocus",
+      "Return",
+      "start",
+      [
+        "Up",
+        23
+      ],
+      "landed1",
+      [
+        "Up",
+        23
+      ],
+      "landed2",
+      [
+        "Up",
+        23
+      ],
+      "landed3"
+    ]
+  },
+  "settled_frames": {
+    "start": "059385ec0c73d0a6bfb4edb5adafbfa7e6e4adbf1db705ebf21f6892ef2c4de7",
+    "landed1": "ee19e52b052775ab0e9096f5f4f4c7635d58203af851fc9ca1b1f151d1d5b572",
+    "landed2": "b83f81295f5c963a04efed8eb149f683183ac620a805ad60e386af9df8f2f126",
+    "landed3": "aee000361e6d8b542cc2310e97c5e1adcef8553c5abc65f2c413af827dbc0304"
+  },
+  "opening_comparisons": {
+    "same-start-1280x720/after-dark-1-a.png": "3e58100cf0e9a1a7a6c8a390f4dc73a12596b73e182168152d5b28943ccc6fe2",
+    "same-start-1280x720/after-dark-15-a.png": "6203174eaef1853c483765dd4c1d25a32c852b30e77388b035e75a67ac45a3de",
+    "same-start-1280x720/after-light-1-a.png": "9c96e7c000686cd7d4327eb8a0f10f258df5d82bdffed5acc3ec6a729ba91e17",
+    "same-start-1280x720/after-light-15-a.png": "67e377c54b51acad9194ed6fa70e7718f8aef23ba33ba671da86daff7a64a00d",
+    "same-start-1366x768/after-dark-1-a.png": "85b4a8452a6c1daf91bb0518493858a4d918f2507ecfa06ed6f6fdae53783474",
+    "same-start-1366x768/after-dark-15-a.png": "9e07629ad4eb88acf542dce90f311bdf1703c178cd9b4fad1132bc5ec92fb67d",
+    "same-start-1366x768/after-light-1-a.png": "68c99bf0149838df71ea350b132397e3957141c30012d699cfef33aebe7033ea",
+    "same-start-1366x768/after-light-15-a.png": "a1ba902e6f726b02c6eed9a47b86178652419ee23a608726ffa495835f120a44"
+  },
+  "scripted_frames": 82,
+  "trace_sha256": "12664fcd7860a6f62f4e830864f1b787c0abfc03337cabcd53ee8f7ac274e94c",
+  "tour_video_sha256": "9cfef58a7241bd91a3125b6c0e27665e156204c42441493eca2d5fc256f3b156",
+  "evidence_commit": "8f9dee90f0369c72ea928c0d7dde4c6c06bd7b49",
+  "manifest_sha256": "e5826a235dfb294ae0f45b94c3f76af6bb19288a93d7f9644fb695256cb3036d",
+  "gif_sha256": "27d733a1cd4bcaaa6dd9849fd05ff53f5e97c58d7d0961d70ce3a1eacd9bcfc9"
+}

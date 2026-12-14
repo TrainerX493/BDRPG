@@ -1,0 +1,4 @@
+1233 [('blocked', 834), ('clear', 399), ('nonfirst box', 355), ('nonfirst leg', 33), ('positive entry', 139), ('zero tag', 321)]
+input and expected digest: 7e4cacc2305a409e14d081465e0eae029576b51cb19198fbe1ab98c7131ef11c
+both full answers match
+adapter rejected 9 malformed / out-of-lane representations

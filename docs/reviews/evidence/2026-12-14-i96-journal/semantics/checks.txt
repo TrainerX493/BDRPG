@@ -1,0 +1,5 @@
+manual: bad seeds, owner, displayed cells, overflow, history branch, maps, depth passed
+seed 96, 384 streams, three partitions each, facts 8399
+inputs SHA-256 10152bb008f81464c543122671c89bb8dc592978ee95dd1dda43d1cecf14c71c
+commands {'Attempt': 610, 'Cancel': 206, 'Paint': 397, 'Resize': 269, 'Stage': 832, 'Switch': 184, 'Travel': 117}
+outcomes {('Cancelled',): 146, ('Changed',): 967, ('Refused', 'Busy'): 118, ('Refused', 'Empty'): 451, ('Refused', 'Exhausted'): 205, ('Refused', 'Foreign'): 319, ('Refused', 'Missing'): 1018, ('Refused', 'Outside'): 200, ('Refused', 'ReadOnly'): 643, ('Refused', 'Stale'): 393, ('Same',): 428, ('Shown',): 2679, ('Staged',): 832}

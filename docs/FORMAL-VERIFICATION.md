@@ -4,6 +4,8 @@ Status on 2026-12-07: Bend 2 and its proven kernel accept two deletion laws, ref
 
 Gate steps 2 and 3 for headings and connections cover 68 hand-written cases and 20,000 seeded cases (#51, #60). The independent Rust reference, the kernel and Bend agree on those cases, including which door each link uses. A separate bounded check compares the two Rust implementations on every exit list of up to two headings. The [approved connection laws](#approved-connection-laws) now prove two equivalences inside Bend. The Rust comparison remains empirical. [Connection fixture](#connection-fixture)
 
+[Which real failures do these laws rule out?](reviews/evidence/2026-12-14-i94-deep-law-assessment/coverage.md) The historical study compares the signed scope with physical traversal and editor execution. It proposes research, not new proof claims.
+
 ## Checker verdict
 
 The tool is the dependently typed Bend 2 from [bendlang/bend](https://github.com/bendlang/bend), release 2.0.40, tag `v2.0.40` at commit `624dd9f4607cd29b0871a9b96d413bfb11e92f52`. The original parallel Bend is a different toolchain. The installed kernel source `bend2/bendtt.lean` and library `bend2/base.bend` match that commit byte for byte. [Language and verifier guide](https://github.com/bendlang/bend/blob/main/guide/GUIDE.md)
@@ -254,6 +256,22 @@ The [two statements and manifests](https://github.com/TrainerX493/BDRPG/issues/5
 The reverse can occur outside the Rust fixture’s turn range. In [the independent review](reviews/I55.md), a valid start of 1 and a positive turn of 2⁴⁸−1 overflowed the JavaScript model’s addition before wrapping. The specification returned the expected heading and continuation. Neither evaluator is a total oracle for the theorem.
 
 [Replay instructions, checker output and controls](reviews/evidence/2026-12-13-bend-connections/). Neither proof changes the editor, the signed deletion laws or the decision to defer native Bend integration.
+
+## Diagnostic identity
+
+Choosing “Blocked #21 to #22” and inspecting Tile Space #22 must not silently select the opposite direction on return. [The approved statement](https://github.com/TrainerX493/BDRPG/issues/96#issuecomment-7711510531) compares **every** status and display, not just the final Inspector target. For every finite list of published catalogues and visible choices, `M.run(entries) == S.exact(entries)`. The [eight approved inputs](reviews/evidence/2026-12-14-i96-journal/identity/UNSIGNED.sha256) retain their historical filenames and bytes.
+
+The [proof](../verification/diagnostic-identity/proof.bend) relates filtered indexing to counting visible predecessors, and typed identities to codes that preserve both endpoints. Three ordered searches (exact, subject, related) give the earliest positive maximum in the specification. Reconstructing the per-map choices from earlier facts gives the same recall even after a filter hides a choice, a revision changes and changes back, or a refusal leaves the display untouched. Induction on the remaining entries gives the whole list of observations, including empty histories and duplicate keys. A key need not distinguish identical occurrences.
+
+[Replay and controls](reviews/evidence/2026-12-14-i96-diagnostic-proof/) checked the exact declaration with Bend 2.0.40 and a fresh BendTT kernel. A [finite control](reviews/evidence/2026-12-14-i96-journal/CHECK.md) also shows why both definitions matter: if both forget the destination, they agree on the wrong row at entry 8. The proof equates two Bend definitions. It assumes the supplied catalogues and choices; it does not certify their production, Rust's filter-only shortcut, desktop input, edits or the separate transaction study. The [checker trust limits](#trust) still apply.
+
+## First contact
+
+When a wall and a slab stop the same step, “blocked” alone does not identify the obstruction. [The #95 approval](https://github.com/TrainerX493/BDRPG/issues/95#issuecomment-7711508809) binds the whole [seven-input package](reviews/evidence/2026-12-14-i95-contact/unsigned/UNSIGNED.sha256). For every Bend body, ordered list of solids and query, `M.first(body, scene, q) == S.exact(body, scene, q)`. This compares Clear or all four fields: leg, entry distance on that leg, original list rank and source tag.
+
+The [proof](../verification/first-contact/proof.bend) relates strict overlap on each expanded axis to clamping the doubled body centre to the solid. A moving leg changes just one natural coordinate. Splitting at the first unit interval yields either an immediate hit or a shifted answer on the shorter leg. Induction relates scanning the solids to testing midpoints in travel order. Lifting this to routes preserves the first leg and breaks exact ties by original list order. A stationary leg tests occupancy once; a route with no legs tests nothing. Solids may be flat vertically and tags may repeat.
+
+[Replays and negative controls](reviews/evidence/2026-12-14-i95-contact-proof/) checked the unchanged declaration with Bend 2.0.40 and a fresh BendTT kernel. This proves agreement inside the integer model, not continuous geometry or Rust. The [translation and scaling argument](reviews/evidence/2026-12-14-i95-contact/unsigned/README.md), [production assumptions](reviews/evidence/2026-12-14-i95-contact/bridge.md) and [checker assumptions](#trust) remain separate. The Rust probes still reproduce [#99](https://github.com/TrainerX493/BDRPG/issues/99) and a distinct wall/slab tie discrepancy. This proof repairs neither.
 
 ## Gate
 

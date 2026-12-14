@@ -1,0 +1,60 @@
+# Negative controls for the exact-stream checks in tools/verify.sh (stream-controls.sh), re-run
+# after the #93 R1 review (R1-01, R1-02) on master ff718d0 plus this branch's changes.
+# The script now works in a private temporary copy and never writes WORKTREE. Each break
+# changes how examples/reachability.rs writes its output; only the "reachability reports" step
+# runs. "caught" needs the step to fail with an output mismatch; C0 changes nothing and must pass.
+#
+# With the exact checks (exit 0):
+C0-baseline: NOT CAUGHT (expected)
+S1-report-on-stderr: caught
+S2-report-loses-final-newline: caught
+S3-error-on-stdout: caught
+S4-error-loses-final-newline: caught
+WORKTREE unchanged
+#
+# With WITHOUT_EXACT=1, only the older checks, which merge the streams and drop final newlines (exit 0):
+C0-baseline: NOT CAUGHT (expected)
+S1-report-on-stderr: NOT CAUGHT
+S2-report-loses-final-newline: NOT CAUGHT
+S3-error-on-stdout: NOT CAUGHT
+S4-error-loses-final-newline: NOT CAUGHT
+WORKTREE unchanged
+#
+# Both runs used the repository itself as WORKTREE, with a sentinel file
+# examples/reachability.rs.orig in place. The sentinel and examples/reachability.rs had the same
+# SHA-256 before and after. Interrupting the script with SIGINT after 3, 6 and 9 seconds (exit 124
+# from timeout) left both unchanged and left no temporary directory behind.
+#
+# Harness errors exit 2 with no verdict instead of counting as "caught" (R1-02):
+# - A break that doesn't compile (S1 replaced with invalid Rust): "S1-report-on-stderr: ERROR:
+#   the example did not build", exit 2.
+# - A break whose text isn't in the file: the assertion fails, exit 2.
+# - A baseline that fails (C0 replaced with S1's break): "C0-baseline: ERROR: the baseline
+#   failed", exit 2.
+#
+# check-fixture-reports.py (R1-03), with ABBEY ".../with space/Lantern Abbey", EDITED
+# ".../with space/Lantern Abbey edited" and MISSING ".../with space/Lantern Abbey missing":
+# - The previous version reported the MISSING case as a difference ("ABBEY missing: No such
+#   file or directory") and exited 1.
+# - This version: 13 commands, 0 differ, exit 0, and the Abbey project.json unchanged.
+# - With a walk-created project given as ABBEY: 1 differs (the Abbey report), exit 1.
+#
+# Follow-up on 4bf8f2b (R1-02). Only the verification helper and these notes changed.
+# For these probes, the inputs were always a disposable source copy including a synthetic
+# examples/reachability.rs.orig. All 44 input files matched their initial hashes afterwards,
+# including on termination (timeout at S1, exit 124). Both normal runs above reproduced the
+# recorded five verdicts and left no temporary checkout. Only build inputs are copied; the
+# desktop target, unrelated documents and the caller's build directory aren't needed.
+#
+# Run-failure probe: put a temporary Cargo wrapper first on PATH. Forward normal calls
+# unchanged, including cargo build. When S1 has moved the report to stderr, make only
+# cargo run ... --example reachability -- cardinal exit 101.
+# - WITHOUT_EXACT=1 at 4bf8f2b: S1-report-on-stderr: caught, exit 0 (false positive).
+# - With this change: S1-report-on-stderr: ERROR, exit 2, no verdict for S1.
+# Also make only the S3 bogus run return an unrelated diagnostic and exit 1. Although
+# the status is the expected one, it is not the usage error: ERROR, exit 2. The helper
+# checks the command, expected status and the changed program's line in the byte diff.
+# Failed C0, failed S1 (exact on or off) and an unmatched mutation also gave exit 2.
+# The shared-prefix fixture paths and wrong-project control above still returned 0 and 1.
+# tools/verify.sh passed offline (171 Rust tests per profile, 24 + 15 Workshop tests).
+# stream-controls.sh SHA-256: 017c0374768c8ba9e2af07cfb2eadb413af0ed708122b51b16182b17b46cb55e

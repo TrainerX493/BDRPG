@@ -49,6 +49,25 @@ python3 tools/record-tour.py .evidence/abbey fixtures/abbey-tour.json .evidence/
 
 Open `.evidence/take-a/tour.mp4`. Watch the gold marker pause at a locked door, pass through on the second attempt, climb the stairs and stop where there is no link. The editor records the actual compiled map and its first-person dock without changing the project. This is a scripted run, not interactive Play. The [capture guide](docs/agents/z-stack.md#scripted-motion) explains the script, per-frame trace and repeatability check. Use fresh output and sample directories, not an existing map.
 
+## Walk under a bridge and back over it
+
+Culvert Crossing is a small walled culvert with a footbridge across it. The culvert floor under the bridge (#35) and the deck above it (#135) are separate Tile Spaces in the same cell. From the repository root, with a new folder name:
+
+```sh
+mkdir -p target && cargo run --example bridge_project -- target/culvert-crossing
+cargo run --example walk -- project target/culvert-crossing 1 32 33 34 35 36 37 38 39 119 118 117 116 115 125 135 145 155
+```
+
+The walk passes under the bridge at #35, climbs the stairs from #39 to #119 and crosses back over the same cell at #135. To [record the walk](#record-a-first-person-walk), use the **Culvert Crossing project** you just made, not Lantern Abbey:
+
+```sh
+mkdir -p .evidence &&
+cargo build --release --locked --manifest-path desktop/Cargo.toml &&
+python3 tools/record-tour.py target/culvert-crossing fixtures/bridge-tour.json .evidence/bridge-take
+```
+
+Open `.evidence/bridge-take/tour.mp4`. The walk starts at #31 and ends at #155. `tests/bridge_route.rs` checks the route, a save and reload, and a deck too low to walk under.
+
 ## Play the browser workshop
 
 Open **target/Passage Workshop.html** in your browser. On the painted sheet, drag the floor brush to make a passage. Paint adjacent rows for a room. Choose **Wall** to draw boundaries and **Marker** to leave a note. Undo removes one stroke. Export the active map to keep it after closing the page.

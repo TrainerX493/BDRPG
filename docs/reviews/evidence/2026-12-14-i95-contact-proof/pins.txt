@@ -1,0 +1,23 @@
+Rejected proof.json
+Rejected arithmetic.bend
+Rejected arms.bend
+Rejected axis.bend
+Rejected clamp.bend
+Rejected entry.bend
+Rejected events.bend
+Rejected legs.bend
+Rejected midpoint.bend
+Rejected motion.bend
+Rejected proof.bend
+Rejected ranking.bend
+Rejected route.bend
+Rejected sample.bend
+Rejected segment.bend
+Rejected sweep.bend
+Rejected UNSIGNED.sha256
+Rejected README.md
+Rejected contact.bend
+Rejected contact_law.bend
+Rejected contact_spec.bend
+Outside manifest (not staged): examples.bend
+Rejected unlisted module

@@ -1,0 +1,114 @@
+{
+  "before": "57738f24cd918890a2762a5def38c0e698625d74",
+  "after": "c1786582fee105aaa16419c7eaf9210101330d8a",
+  "fixture_sha256": "16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe",
+  "binary_sha256": [
+    "c7391c5d4da07f964ae7235ed577286500d64b9fcb61f8acc8c00531926dd420",
+    "6fbfee66cb64bbdd36d50adcbf249578423e4a529e8b05a852b8467660800a8c"
+  ],
+  "size_px": [
+    1280,
+    720
+  ],
+  "surface_origin_px": [
+    43,
+    24
+  ],
+  "output_px": [
+    1366,
+    768
+  ],
+  "ui_scale": 1.5,
+  "crop_xywh": [
+    991,
+    134,
+    320,
+    180
+  ],
+  "forward_sha256": "0326858d5170ff9a1ed3977f1bc5ecffe20ccc1a4b18b7a077c4d824db160238",
+  "frames": [
+    {
+      "step": "right22",
+      "different_rgb_pixels_from_forward": [
+        55403,
+        55403
+      ],
+      "before_png_sha256": "67a3977e36bfba2671521848fb9f2aa04c5d437244d90febd494754f36b3bd44",
+      "after_png_sha256": "67a3977e36bfba2671521848fb9f2aa04c5d437244d90febd494754f36b3bd44"
+    },
+    {
+      "step": "right23",
+      "different_rgb_pixels_from_forward": [
+        55879,
+        0
+      ],
+      "before_png_sha256": "a8312170b49d55bcfc9edfafef7b956308823d532b80e9416ef07bca72ffbc81",
+      "after_png_sha256": "0326858d5170ff9a1ed3977f1bc5ecffe20ccc1a4b18b7a077c4d824db160238"
+    },
+    {
+      "step": "right24",
+      "different_rgb_pixels_from_forward": [
+        56286,
+        0
+      ],
+      "before_png_sha256": "c79218c3018283736bd4bab6133898ed5f6ff254acdf5f6b71d97bd1ae3dbb0c",
+      "after_png_sha256": "0326858d5170ff9a1ed3977f1bc5ecffe20ccc1a4b18b7a077c4d824db160238"
+    },
+    {
+      "step": "outside",
+      "different_rgb_pixels_from_forward": [
+        56286,
+        0
+      ],
+      "before_png_sha256": "c79218c3018283736bd4bab6133898ed5f6ff254acdf5f6b71d97bd1ae3dbb0c",
+      "after_png_sha256": "0326858d5170ff9a1ed3977f1bc5ecffe20ccc1a4b18b7a077c4d824db160238"
+    },
+    {
+      "step": "released",
+      "different_rgb_pixels_from_forward": [
+        0,
+        0
+      ],
+      "before_png_sha256": "0326858d5170ff9a1ed3977f1bc5ecffe20ccc1a4b18b7a077c4d824db160238",
+      "after_png_sha256": "0326858d5170ff9a1ed3977f1bc5ecffe20ccc1a4b18b7a077c4d824db160238"
+    },
+    {
+      "step": "done",
+      "different_rgb_pixels_from_forward": [
+        0,
+        0
+      ],
+      "before_png_sha256": "0326858d5170ff9a1ed3977f1bc5ecffe20ccc1a4b18b7a077c4d824db160238",
+      "after_png_sha256": "0326858d5170ff9a1ed3977f1bc5ecffe20ccc1a4b18b7a077c4d824db160238"
+    }
+  ],
+  "trace_sha256": "12664fcd7860a6f62f4e830864f1b787c0abfc03337cabcd53ee8f7ac274e94c",
+  "film_sha256": "9cfef58a7241bd91a3125b6c0e27665e156204c42441493eca2d5fc256f3b156",
+  "position_relative_to_window_px": {
+    "right22": [
+      1271,
+      176
+    ],
+    "right23": [
+      1283,
+      176
+    ],
+    "right24": [
+      1295,
+      176
+    ],
+    "outside": [
+      1295,
+      283
+    ],
+    "released": [
+      1295,
+      283
+    ],
+    "done": [
+      1151,
+      36
+    ]
+  },
+  "hash_format": "Full 1366x768 native frame with blank borders. All unlisted steps matched between binaries."
+}

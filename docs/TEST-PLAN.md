@@ -28,6 +28,16 @@ On a disposable Lantern Abbey, compare the same editor size, scale, map and over
 
 Test missing and blocked starts, standing clearance at the requested tile, ambiguous routes, permission after physical checks, mid-motion pause, remapped keys, switching projects or maps and accepted versus rejected edits. A different revision ends play. An invalid launch must not silently try a different tile.
 
+For [#92](reviews/evidence/2026-12-14-i92-contact/README.md), back into the exterior at #288 and try to advance into Wall 7 at #171. Only the camera should lean toward the wall and return. Check the marker, heading, Tile Space and revision, then walk away. A low door, denied access or missing route without a wall must not trigger the cue. Pause, focus loss, Stop and the next legal action must clear it.
+
+For [blocked-step hints](reviews/evidence/2026-12-14-i28-step-reasons/README.md), compare Back at #288 (south, not north), Wall #7 at #171 and low Door #1 at #242. A permission refusal or ambiguous route must not blame a wall. Hover a long ID to read both the full reason and the controls. Walk away and check that the warning clears.
+
+For [Preview movement speed](reviews/evidence/2026-12-14-i28-preview-speed/README.md), walk from #288 to #219 at 0.5×, 1× and 1.5×. Compare settled views against the original 1× walk. Check flat steps and stair timing separately from turns, wall nudges and the scripted tour. A speed change must not retime a step in progress.
+
+For [Run in Preview](reviews/evidence/2026-12-14-i28-preview-run/README.md), compare holding Shift+Up from #288 with seven ordinary steps and one refusal at #127. Check every destination, stair timing, the final wall nudge and a remapped shortcut. Release, Pause, a turn, a menu, loss of focus or a map switch must not leave another step pending.
+
+For [looking left and right](reviews/evidence/2026-12-14-i28-preview-look/README.md), drag across the live view at Lantern Abbey #242 and release outside the image. The view should turn by up to 60° each way and return to the same frame. Check that a click and a vertical drag have no effect and that leaving the window, losing focus, Esc and Pause cancel the look. Verify the next northward step, heading, marker, revision and saved bytes.
+
 ## Scripted preview evidence · #22
 
 Run the [scripted motion check](agents/z-stack.md#scripted-motion) on an unedited Lantern Abbey fixture. The two runs have identical 82-line traces and a stable dock. Frame 27 shows access denied with the actor still on #242, frame 36 reaches #219 through the door, frame 54 reaches the upper landing #173 by stairs, and frame 81 reports no connection from #127. Inspect the video against the trace. Check a low doorway independently: it reports obstruction before runtime permission. Confirm the project bytes remain unchanged, existing output is refused and ordinary stills look the same without a tour. The capture does not establish interactive input, real-time performance or support for arbitrary geometry.
@@ -51,7 +61,7 @@ export PATH="$CARGO_HOME/bin:$PATH"
 | Cardinal graph property test | Enumerated 16 occupancy masks × 81 edge assignments on a 2 × 2 grid, checked expected directed links, valid endpoints and independence of floor insertion order. Assignments on absent cells can describe equivalent maps. |
 | Heading and elevation tests | All 256 byte values for strict heading parsing, both brush sets, workshop vectors, signed normalization including i32 extrema, canonical edges near coordinate limits and every i16 elevation round-trip through meters. |
 | Same revision, T2/T5 | Changed the archive's door from its opposite face to a wall, then opened it. Checked the plan edge, solid blocks, both graph directions, permitted/blocked playtest, prior preview isolation and undo/redo. Measured geometry was tested in memory. |
-| T4, T6 subsets | Stacked cells stayed separate. An explicit directed stair granted access. Canonical authored records rebuilt the same maps and links. Invalid references and duplicate IDs were rejected. Disk persistence and a rendered bridge remain pending. |
+| T4, T6 subsets | Stacked cells stayed separate. An explicit directed stair granted access. Canonical authored records rebuilt the same maps and links. Invalid references and duplicate IDs were rejected. Later, [Culvert Crossing](reviews/evidence/2026-12-14-bridge-route/README.md) kept both IDs and elevations through save and reload. The recorded walk passed under the bridge at #35, climbed from #39 to #119 and crossed above at #135. A low deck stopped the walker at #34 before permission. |
 | Rust deletion and transactions | Compared erase on 1,000 seeded random graphs, including absent IDs, self-links and repeated links, with `erase` restated as an exact multiset (#26; this replaced a test of 54 hand-picked cases). Tested preservation of unrelated data, cleanup of incident links, rejected batch rollback and redo branching. |
 | `cargo run --example walk -- archive 2 4 5 1` | Crossed door 1→2, walked through 4 and 5 and returned by portal 5→1. Requesting `archive 5` from the start returned exit 1 with a missing-connection diagnostic. The cardinal fixture walked 10→20→30→40. |
 | `cargo build --workspace --locked --offline --release`, `python3 editor/build.py`, `node tests/workshop.mjs` | Native release build and Wasm packaging succeeded. All six JSON cases exercised the payload in the rebuilt HTML. Browser UI inspection was blocked by the local-file URL policy. |
@@ -160,6 +170,14 @@ For #48, compare a 1,799 mm door with a 1,800 mm body, then raise the door to 1,
 #55, T10. Verify both approved manifest roots and all six entries in each. Rebuild the BendTT kernel with Lean 4.34.0. Require both unrestricted theorem types and the same translations, then check the two files directly with the rebuilt kernel. Each standalone law, a false helper and a substituted final body must fail at the intended obligation. The offline suite checks the model, adapter, approved repository inputs and proof source hashes without requiring Bend. [The replay](reviews/evidence/2026-12-13-bend-connections/) rejected 24 individual changes to sources and pins.
 
 Check the typed model and specifications against the original Bend adapter’s ordered output for the 68 fixtures and both 10,000-case seeds. Retain duplicate portals, exact door IDs and invalid inputs. All 20,068 model answers matched. The JavaScript evaluator matched 19,878 specification answers and failed on each of 190 invalid starts at the [48-bit boundary](FORMAL-VERIFICATION.md#approved-connection-laws). Eight targeted model and specification mutations changed the expected named cases. The proof does not extend from Bend to Rust or JavaScript.
+
+## Diagnostic identity · 2026-12-14
+
+#96, T10. [Replay the approved proof](reviews/evidence/2026-12-14-i96-diagnostic-proof/) on a fresh kernel. Check the full observation-list type, every approved input and the complete translation. Reject reflexivity, a tied subject and related score, and a missing destination. Compare the two Bend definitions to the finite observer at every step. Separately check that the Rust panels retain 21→22 when inspecting #22 and restore the chosen Start diagnostic when a filter widens. These tests do not prove the editor implements the model.
+
+## First contact · 2026-12-14
+
+#95, T10. [Replay the approved proof](reviews/evidence/2026-12-14-i95-contact-proof/) with a fresh kernel. Check the full Answer type, all seven approved inputs and the complete translation. Reject reflexivity, a lost distance increment and a reversed tie rule. Compare exact answers on standing, stationary, empty, reversing and multi-leg routes. Separately reproduce the Rust grazing and tie discrepancies: require the documented output as well as the intentional nonzero status. Do not count them as Rust agreement.
 
 ## P2 history sharing · 2026-12-11
 

@@ -1,0 +1,7 @@
+2147483647 ok
+2147483648 ok
+4294967294 ok
+4294967295 ok
+4294967296 SOME PROOFS FAIL | Error: | - expected : a nat literal up to 4294967295n (got 4294967296n)
+4294967297 SOME PROOFS FAIL | Error: | - expected : a nat literal up to 4294967295n (got 4294967297n)
+17592186044415 SOME PROOFS FAIL | Error: | - expected : a nat literal up to 4294967295n (got 17592186044415n)
