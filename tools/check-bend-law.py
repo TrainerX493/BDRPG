@@ -78,14 +78,18 @@ def replay(work, home, contract):
     env = dict(os.environ, HOME=str(work), TMPDIR=str(work), BEND_HOME=str(home),
                BEND_NO_TELEMETRY="1", PATH=str(home / "bin") + os.pathsep + os.environ["PATH"])
 
-    def run(label, command, message, status=0):
+    def run(label, command, message, status=0, *, failed_at=None):
         proc = subprocess.run(command, cwd=work, env=env, stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, text=True, timeout=420)
         if proc.returncode != status or message not in proc.stdout:
             raise SystemExit(f"FAIL: {label}: {proc.returncode}\n{proc.stdout}")
+        if failed_at is not None:
+            location = "Location: " + failed_at
+            require(location in proc.stdout.splitlines(), f"{label}: expected {location}\n{proc.stdout}")
+            message += " " + location
         print(f"{label}: {status} {message}".rstrip())
 
-    run("Lean", ["lean", "--version"], "4.34.0")
+    run("Lean", ["lean", "--version"], "Lean (version 4.34.0,")
     run("Declaration alone", [bend, contract["model"] + "_law.bend", "--verdict"], "1 TODO found", 1)
     verdict = [bend, "proof.bend", "--verdict"]
     run("Proof", verdict, "ALL PROOFS CHECK")
@@ -120,7 +124,7 @@ def replay(work, home, contract):
         helper = work / module
         good = helper.read_text()
         helper.write_text(replace(good, before, after))
-        run(key + " rejected", verdict, "Location: " + site, 1)
+        run(key + " rejected", verdict, "SOME PROOFS FAIL", 1, failed_at=site)
         helper.write_text(good)
     run("Restored", verdict, "ALL PROOFS CHECK")
 
