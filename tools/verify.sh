@@ -32,16 +32,19 @@ pinned_rustc() {
 step "toolchain" pinned_rustc
 
 # walk STATUS EXPECTED ARGS...: the example must exit with STATUS and print exactly EXPECTED.
-walk() {
-    local expected_status=$1 expected=$2 output status=0
-    shift 2
-    output=$(RUSTFLAGS="-D warnings" cargo run -q --locked --offline --example walk -- "$@" 2>&1) || status=$?
+# Run an example and compare its exit status and combined output with the expected ones.
+run_example() {
+    local name=$1 expected_status=$2 expected=$3 output status=0
+    shift 3
+    output=$(RUSTFLAGS="-D warnings" cargo run -q --locked --offline --example "$name" -- "$@" 2>&1) || status=$?
     if [[ $status != "$expected_status" || $output != "$expected" ]]; then
-        printf 'walk %s: exit %s (expected %s)\n--- output\n%s\n--- expected\n%s\n' \
-            "$*" "$status" "$expected_status" "$output" "$expected" >&2
+        printf '%s %s: exit %s (expected %s)\n--- output\n%s\n--- expected\n%s\n' \
+            "$name" "$*" "$status" "$expected_status" "$output" "$expected" >&2
         return 1
     fi
 }
+
+walk() { run_example walk "$@"; }
 
 archive_route='Start at 1
 1 -> 2 via Door(BoundaryId(1))
@@ -76,6 +79,77 @@ No connection from 1 to 5' archive 5 || return 1
 242 -> 265 via Walk
 265 -> 288 via Walk
 Exits from 288: [265, 287, 289]' project "$dir/abbey" 1 265 242 219 196 173 196 219 242 265 288
+    local status=$?
+    rm -rf "$dir"
+    return $status
+}
+
+# reachability STATUS EXPECTED ARGS...: as walk, for the reachability report example.
+reachability() { run_example reachability "$@"; }
+
+# Map 2 is the Archive with a wall for its door, Start on room 5 and an island room 6:
+# the portal to room 1 can't be undone, and nothing reaches room 6.
+# Map 1 is the Cardinal corridor with a floor at elevation 7 over its Start.
+edit_reachability_project() {
+    python3 -I - "$1" "$2" <<'PY'
+import json, sys
+path, start_one = sys.argv[1], sys.argv[2]
+with open(path) as f:
+    project = json.load(f)
+maps = {entry["name"]: entry["records"] for entry in project["maps"]}
+
+
+def add_floor(records, node, cell):
+    if all(existing != node for existing, _ in records["floors"]):
+        records["floors"].append([node, cell])
+        allocations = records["spatial"]["allocations"]
+        allocations["nodes"] = max(allocations["nodes"], node)
+
+
+records = maps["Cardinal"]
+add_floor(records, 99, {"x": -1, "z": 0, "level": 7})
+records["start"] = None if start_one == "none" else 10
+records = maps["Archive"]
+for entry in records["boundaries"]:
+    if entry["boundary"]["kind"] == "door":
+        entry["boundary"]["kind"] = "wall"
+add_floor(records, 6, {"x": 9, "z": 9, "level": 0})
+records["start"] = 5
+with open(path, "w") as f:
+    json.dump(project, f)
+PY
+}
+
+reachability_reports() {
+    local usage='Usage: reachability project DIR MAP_ID | reachability <cardinal|archive>'
+    reachability 0 'Start at 10 at (-1, 0) elevation 0
+Reachable: 4 of 4 Tile Spaces
+Unreachable: none
+No way back: none' cardinal &&
+        reachability 0 'Start at 1 at (0, 1) elevation 0
+Reachable: 5 of 5 Tile Spaces
+Unreachable: none
+No way back: none' archive &&
+        reachability 1 "$usage" &&
+        reachability 1 "$usage" bogus &&
+        reachability 1 "$usage" cardinal extra &&
+        reachability 1 'Expected a project directory' project || return 1
+    local dir
+    dir=$(mktemp -d) || return 1
+    walk 0 "Created $dir/edited with maps 1 (Cardinal) and 2 (Archive)" create "$dir/edited" &&
+        edit_reachability_project "$dir/edited/project.json" 10 &&
+        reachability 0 'Start at 5 at (2, 0) elevation 0
+Reachable: 5 of 6 Tile Spaces
+Unreachable (1):
+  6 at (9, 9) elevation 0
+No way back (1):
+  1 at (0, 1) elevation 0' project "$dir/edited" 2 &&
+        reachability 1 'Start 10 is obstructed by Surface(Floor(NodeId(99)))' project "$dir/edited" 1 &&
+        reachability 1 'Unknown map ID 3' project "$dir/edited" 3 &&
+        reachability 1 'Expected a numeric map ID' project "$dir/edited" x &&
+        reachability 1 "$dir/missing: No such file or directory (os error 2)" project "$dir/missing" 1 &&
+        edit_reachability_project "$dir/edited/project.json" none &&
+        reachability 1 'Map has no start' project "$dir/edited" 1
     local status=$?
     rm -rf "$dir"
     return $status
@@ -121,6 +195,7 @@ step "workshop build" python3 editor/build.py
 step "workshop tests" node tests/workshop.mjs
 step "workshop UI tests" node tests/workshop-ui.mjs
 step "walk routes" walk_routes
+step "reachability reports" reachability_reports
 # The fixture test must not write git config outside its temp directory (XDG_CONFIG_HOME is common).
 scratch_cleanup() {
     local dir before status=0

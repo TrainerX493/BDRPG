@@ -1,0 +1,31 @@
+# Mutations rerun on the R1c fix (4f7622e), in a disposable worktree with both reviewer probes
+# in tests/. "caught" lists the failing tests. The examples/reachability.rs file was restored
+# and the worktree was clean after every run.
+#
+# 1. The implementer's M1-M7 (mutate.py) and the R1 reviewer's N1, N2, N4-N6
+#    (r1-mutate_review.py): every one caught, by the same tests as in mutations.txt.
+#    The R1 runner's N3 no longer applies as written, because it names the removed route
+#    table; mutate-r1c.py rewrites it for the new code.
+#
+# 2. mutate-r1c.py: N3 rewritten, and three breaks of the rebuilt route.
+   N3 only first-arrival (tree) moves kept for the return search: caught by a_link_with_a_blocked_traversal_is_not_followed, a_one_way_portal_reaches_a_wing_with_no_way_back, a_return_portal_makes_the_wing_two_way, a_walk_between_neighbors_is_two_way_and_islands_are_unreachable, an_obstructed_space_says_what_blocks_it, every_reported_route_replays_in_a_preview, probe_random_maps_match_oracle, r1b_random_maps_match_closure_oracle, the_fixtures_report_every_space_reachable_and_returning, the_report_lists_each_problem_space_with_its_cell, walls_split_neighbors_and_doors_join_them
+   Q1 rebuilt route not reversed: caught by a_one_way_portal_reaches_a_wing_with_no_way_back, a_return_portal_makes_the_wing_two_way, every_reported_route_replays_in_a_preview, probe_random_maps_match_oracle, r1b_random_maps_match_closure_oracle, the_fixtures_report_every_space_reachable_and_returning, the_report_lists_each_problem_space_with_its_cell
+   Q2 rebuilt route drops its last link: caught by a_link_with_a_blocked_traversal_is_not_followed, a_one_way_portal_reaches_a_wing_with_no_way_back, a_return_portal_makes_the_wing_two_way, a_walk_between_neighbors_is_two_way_and_islands_are_unreachable, an_obstructed_space_says_what_blocks_it, every_reported_route_replays_in_a_preview, probe_random_maps_match_oracle, r1b_random_maps_match_closure_oracle, the_fixtures_report_every_space_reachable_and_returning, the_report_lists_each_problem_space_with_its_cell, walls_split_neighbors_and_doors_join_them
+   Q3 every space recorded as reached straight from Start: caught by a_one_way_portal_reaches_a_wing_with_no_way_back, a_return_portal_makes_the_wing_two_way, every_reported_route_replays_in_a_preview, probe_random_maps_match_oracle, r1b_random_maps_match_closure_oracle, the_fixtures_report_every_space_reachable_and_returning, the_report_lists_each_problem_space_with_its_cell
+#
+# 3. The R1b reviewer's K1-K6 (r1b-mutate_r1b.py): K1-K5 caught by tests/reachability.rs and
+#    by the R1b probe. K6 (depth-first search) survives, as at R1b: it changes only the order
+#    spaces are found in and the length of replayed routes, never the report, so it is an
+#    equivalent mutant.
+   K1 return search seeded empty (Start not counted as returning) | reachability: a_stair_without_a_run_is_abstract_and_not_followed | review88b_probe: r1b_random_maps_match_closure_oracle
+   K2 Unreachable computed against the returning set | reachability: a_one_way_portal_reaches_a_wing_with_no_way_back, the_report_lists_each_problem_space_with_its_cell | review88b_probe: r1b_random_maps_match_closure_oracle
+   K3 No way back rendered from the Unreachable list | reachability: an_obstructed_space_says_what_blocks_it, the_report_lists_each_problem_space_with_its_cell | review88b_probe: r1b_random_maps_match_closure_oracle
+   K4 arrivals keyed by origin (edge reversed) | reachability: a_one_way_portal_reaches_a_wing_with_no_way_back, a_stair_without_a_run_is_abstract_and_not_followed, every_reported_route_replays_in_a_preview, the_report_lists_each_problem_space_with_its_cell | review88b_probe: r1b_random_maps_match_closure_oracle
+   K5 exits keyed by destination | reachability: a_link_with_a_blocked_traversal_is_not_followed, a_one_way_portal_reaches_a_wing_with_no_way_back, a_return_portal_makes_the_wing_two_way, a_stair_without_a_run_is_abstract_and_not_followed, a_walk_between_neighbors_is_two_way_and_islands_are_unreachable, an_obstructed_space_says_what_blocks_it, every_reported_route_replays_in_a_preview, the_fixtures_report_every_space_reachable_and_returning, the_report_lists_each_problem_space_with_its_cell, walls_split_neighbors_and_doors_join_them | review88b_probe: r1b_random_maps_match_closure_oracle
+   K6 depth-first instead of breadth-first exploration | reachability: NOT CAUGHT | review88b_probe: NOT CAUGHT
+#
+# 4. Unmutated, at 4f7622e: the R1 probe agreed with its oracle on all 3,000 maps
+#    (nontrivial=920, with_no_way_back=395, with_unreachable=2601, start_errors=266), and the
+#    R1b probe on all 10,000 (grid 5: 692 with no way back, 3,948 with unreachable spaces,
+#    234 missing and 387 obstructed starts; grid 3: 719, 3,532, 265 and 356). Both match the
+#    counts recorded before the fix.
