@@ -1,3 +1,4 @@
+use crate::RejectionTarget;
 use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, NodeId};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use std::collections::{BTreeSet, HashSet};
@@ -117,7 +118,7 @@ pub struct Stroke {
     edits: Vec<Edit>,
     next_node: Option<u64>,
     next_boundary: Option<u64>,
-    out_of_ids: bool,
+    pub(crate) exhausted_at: Option<RejectionTarget>,
 }
 
 impl Stroke {
@@ -154,7 +155,7 @@ impl Stroke {
             edits: Vec::new(),
             next_node: map.next_node_id().map(|id| id.0),
             next_boundary: map.next_boundary_id().map(|id| id.0),
-            out_of_ids: false,
+            exhausted_at: None,
         };
         stroke.press(map);
         stroke
@@ -183,7 +184,7 @@ impl Stroke {
 
     /// Whether a cell or side went unpainted because the map has no fresh IDs.
     pub fn out_of_ids(&self) -> bool {
-        self.out_of_ids
+        self.exhausted_at.is_some()
     }
 
     pub fn cells(&self) -> &[(i32, i32)] {
@@ -360,7 +361,7 @@ impl Stroke {
         self.edits.clear();
         self.next_node = map.next_node_id().map(|id| id.0);
         self.next_boundary = map.next_boundary_id().map(|id| id.0);
-        self.out_of_ids = false;
+        self.exhausted_at = None;
     }
 
     fn stamp_cells(&mut self, map: &Dungeon, (x, z): GridPoint) {
@@ -410,7 +411,7 @@ impl Stroke {
             (Tool::Floor, None) => match paint(&mut self.next_node, cell) {
                 Ok(edit) => edit,
                 Err(_) => {
-                    self.out_of_ids = true;
+                    self.exhausted_at.get_or_insert(RejectionTarget::Cell(cell));
                     return;
                 }
             },
@@ -453,7 +454,8 @@ impl Stroke {
             Some(boundary) => Edit::SetBoundary(node, side, Boundary { kind, ..*boundary }),
             None => {
                 let Some(id) = self.next_boundary else {
-                    self.out_of_ids = true;
+                    self.exhausted_at
+                        .get_or_insert(RejectionTarget::Side(node, side));
                     return;
                 };
                 self.next_boundary = id.checked_add(1);

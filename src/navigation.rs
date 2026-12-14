@@ -509,8 +509,17 @@ impl CompiledMap {
         &self.links
     }
 
+    pub fn traversals(&self) -> &BTreeMap<LinkId, Traversal> {
+        &self.traversal
+    }
+
     pub fn traversal(&self, id: LinkId) -> Option<&Traversal> {
         self.traversal.get(&id)
+    }
+
+    /// What blocks a standing body on each obstructed floor, even one with no links.
+    pub fn obstructed_floors(&self) -> &BTreeMap<NodeId, Obstruction> {
+        &self.occupancy
     }
 
     pub fn stair_flight(&self, id: TransitionId) -> Option<&StairFlight> {

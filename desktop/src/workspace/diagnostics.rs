@@ -1,0 +1,314 @@
+//! Only the active map owns projected rows, badges and an optional graph.
+mod overlays;
+#[cfg(test)]
+mod tests;
+
+use super::inventory::{allowed, clicked};
+use crate::canvas::Inspection;
+use crate::diagnoses::{self, Kind, Row};
+use crate::inspect::Target;
+use crate::Editor;
+use bdrpg::dungeon::Dungeon;
+use bdrpg::project::MapId;
+use bevy_egui::egui::{self, pos2, vec2, Button, Rect, ScrollArea, Ui};
+use editor_model::{Rejection, Session};
+use std::collections::BTreeSet;
+
+pub(crate) struct Diagnostics {
+    source: Option<(MapId, u64, Option<Rejection>)>,
+    rows: Vec<Row>,
+    filter: Option<Kind>,
+    visible: Vec<usize>,
+    selected: Option<usize>,
+    inspected: Option<Target>,
+    reveal: bool,
+    pub(crate) show_markers: bool,
+    hidden: BTreeSet<Kind>,
+    markers: overlays::Markers,
+    pub(crate) show_links: bool,
+    links: Option<overlays::Links>,
+}
+
+impl Default for Diagnostics {
+    fn default() -> Self {
+        Self {
+            source: None,
+            rows: Vec::new(),
+            filter: None,
+            visible: Vec::new(),
+            selected: None,
+            inspected: None,
+            reveal: false,
+            show_markers: true,
+            hidden: BTreeSet::new(),
+            markers: overlays::Markers::default(),
+            show_links: false,
+            links: None,
+        }
+    }
+}
+
+impl Diagnostics {
+    pub(crate) fn refresh(&mut self, session: &Session, inspection: Option<&Inspection>) {
+        let source = (session.map_id(), session.revision(), session.rejection());
+        let current = inspection.and_then(|i| i.current(session));
+        if self.source != Some(source) {
+            self.source = Some(source);
+            self.rows = diagnoses::rows(session);
+            self.selected = None;
+            self.links = None;
+            self.inspected = current;
+            self.refilter(session.map().dungeon());
+        } else if self.inspected != current || (inspection.is_none() && self.selected.is_some()) {
+            self.inspected = current;
+            self.follow_inspector();
+        }
+    }
+
+    fn refilter(&mut self, map: &Dungeon) {
+        self.visible = (0..self.rows.len())
+            .filter(|&i| self.filter.is_none_or(|kind| self.rows[i].kind == kind))
+            .collect();
+        self.markers = overlays::Markers::build(self, map);
+        if !self
+            .selected
+            .is_some_and(|i| self.visible.binary_search(&i).is_ok())
+        {
+            self.follow_inspector();
+        }
+        self.reveal = true;
+    }
+
+    fn follow_inspector(&mut self) {
+        self.selected = self.inspected.and_then(|target| {
+            let find = |predicate: &dyn Fn(&Row) -> bool| {
+                self.visible
+                    .iter()
+                    .copied()
+                    .find(|&i| predicate(&self.rows[i]))
+            };
+            find(&|row| row.target == Some(target))
+                .or_else(|| find(&|row| row.related.contains(&target)))
+        });
+        self.reveal = self.selected.is_some();
+    }
+
+    pub(super) fn selected(&self) -> Option<&Row> {
+        self.selected.map(|i| &self.rows[i])
+    }
+
+    pub(crate) fn select(
+        &mut self,
+        index: usize,
+        related: Option<Target>,
+        session: &Session,
+        inspection: &mut Inspection,
+    ) {
+        self.selected = Some(index);
+        self.inspected = related.or(self.rows[index].target);
+        match self.inspected {
+            Some(target) => inspection.select(session.map_id(), target),
+            None => inspection.select_map(session.map_id()),
+        }
+        inspection.reveal = true;
+        self.reveal = true;
+    }
+
+    fn controls(&mut self, ui: &mut Ui, map: &Dungeon, picking: bool) -> bool {
+        super::header(ui, "Diagnostics", |ui| {
+            ui.menu_button("Overlays", |ui| {
+                ui.checkbox(&mut self.show_links, "Links")
+                    .on_hover_text("Links touching this elevation. Cyan lines connect neighbours. Violet arrows show stairs and portals. A link need not be passable.");
+                ui.separator();
+                ui.checkbox(&mut self.show_markers, "Markers")
+                    .on_hover_text("Show problems from the filtered list on the map.");
+                ui.add_enabled_ui(self.show_markers, |ui| {
+                    for kind in Kind::ALL {
+                        let mut show = !self.hidden.contains(&kind);
+                        if ui.checkbox(&mut show, kind.label()).changed() {
+                            if show {
+                                self.hidden.remove(&kind);
+                            } else {
+                                self.hidden.insert(kind);
+                            }
+                            self.markers = overlays::Markers::build(self, map);
+                        }
+                    }
+                });
+            });
+        });
+        ui.horizontal(|ui| {
+            let mut filter = self.filter;
+            let text = format!("{} ({})", filter.map_or("All kinds", Kind::label), self.visible.len());
+            egui::ComboBox::from_id_salt("diagnostic_kind")
+                .selected_text(&text)
+                .width(ui.available_width() - 58.)
+                .truncate()
+                .show_ui(ui, |ui| {
+                    ui.selectable_value(&mut filter, None, "All kinds");
+                    for kind in Kind::ALL {
+                        ui.selectable_value(&mut filter, Some(kind), kind.label());
+                    }
+                })
+                .response.on_hover_text(format!("Filter by kind · {text}"));
+            if filter != self.filter {
+                self.filter = filter;
+                self.refilter(map);
+                ui.ctx().request_repaint();
+            }
+            clicked(&ui.selectable_label(picking, "Inspect")
+                .on_hover_text("Click a map marker to inspect a problem. Click again to cycle. Choose a brush to paint."))
+        }).inner
+    }
+}
+
+pub(super) fn refresh(editor: &mut Editor) {
+    editor.canvas.diagnostics.refresh(
+        &editor.session,
+        editor.inventory.as_ref().map(|_| &editor.canvas.inspection),
+    );
+}
+
+pub(super) fn describe(ui: &mut Ui, row: &Row) {
+    ui.strong(&row.label);
+    ui.label(&row.detail);
+    if !row.context.is_empty() {
+        ui.label(&row.context);
+    }
+}
+
+enum Action {
+    Inspect,
+    Related(Target),
+    Frame,
+}
+
+pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
+    refresh(editor);
+    let map = editor.session.map().dungeon();
+    let d = &mut editor.canvas.diagnostics;
+    let inspect = d.controls(ui, map, editor.canvas.inspection.picking);
+    let mut action = None;
+    if d.visible.is_empty() {
+        ui.weak(if d.rows.is_empty() {
+            "No problems found."
+        } else {
+            "No problems of this kind."
+        });
+    } else {
+        let mut list = ScrollArea::vertical()
+            .id_salt("diagnostics")
+            .auto_shrink(false)
+            .min_scrolled_height(0.);
+        let height = ui.spacing().interact_size.y;
+        if std::mem::take(&mut d.reveal) {
+            let at = d
+                .selected
+                .and_then(|index| d.visible.binary_search(&index).ok())
+                .unwrap_or(0);
+            let step = height + ui.spacing().item_spacing.y;
+            let offset = at as f32 * step + (height - ui.available_height()) / 2.;
+            let end =
+                d.visible.len() as f32 * step - ui.spacing().item_spacing.y - ui.available_height();
+            list = list.vertical_scroll_offset(offset.clamp(0., end.max(0.)));
+        }
+        let owner = editor.session.map_id();
+        list.show_rows(ui, height, d.visible.len(), |ui, range| {
+            for &i in &d.visible[range] {
+                let row = &d.rows[i];
+                let key = (
+                    owner.0,
+                    editor.session.revision(),
+                    i,
+                    &row.label,
+                    &row.detail,
+                    &row.context,
+                );
+                ui.push_id(key, |ui| {
+                    let button = Button::selectable(d.selected == Some(i), &row.label)
+                        .min_size(vec2(ui.available_width(), height))
+                        .truncate();
+                    let response = ui.add(button).on_hover_ui(|ui| describe(ui, row));
+                    if clicked(&response) || response.secondary_clicked() {
+                        action = Some((i, Action::Inspect));
+                    }
+                    response.context_menu(|ui| {
+                        let frame = if row.target.is_some() || row.cell.is_some() {
+                            "Frame problem"
+                        } else {
+                            "Frame map"
+                        };
+                        if clicked(&ui.button(frame)) {
+                            action = Some((i, Action::Frame));
+                            ui.close();
+                        }
+                        for &target in row.target.iter().chain(&row.related) {
+                            if clicked(&ui.button(format!("Inspect {}", target.name(map)))) {
+                                action = Some((i, Action::Related(target)));
+                                ui.close();
+                            }
+                        }
+                    });
+                });
+            }
+        });
+    }
+    if (inspect || action.is_some()) && allowed(ui.ctx(), editor) {
+        editor.session.cancel_stroke();
+        editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
+        editor.inventory.get_or_insert_default();
+        let canvas = &mut editor.canvas;
+        if let Some((index, action)) = action {
+            let related = if let Action::Related(target) = action {
+                Some(target)
+            } else {
+                None
+            };
+            let d = &mut canvas.diagnostics;
+            d.select(index, related, &editor.session, &mut canvas.inspection);
+            let row = &d.rows[index];
+            let map = editor.session.map().dungeon();
+            let bounds = related
+                .and_then(|t| t.bounds(map))
+                .or_else(|| bounds(row, map));
+            if let Some(bounds) = bounds {
+                let offscreen = canvas.drawn.is_some_and(|(frame, view)| {
+                    !frame.contains(view.to_screen(frame, bounds.min))
+                        || !frame.contains(view.to_screen(frame, bounds.max))
+                });
+                if offscreen || matches!(action, Action::Frame) {
+                    canvas.frame_selection(bounds);
+                }
+            } else if matches!(action, Action::Frame) {
+                canvas.frame_map();
+            }
+        } else {
+            canvas.inspection.set_picking(true);
+            canvas.inspection.reveal = true;
+        }
+        ui.ctx().request_repaint();
+    }
+}
+
+fn bounds(row: &Row, map: &Dungeon) -> Option<Rect> {
+    if let Some(cell) = row.cell {
+        return Some(Rect::from_min_size(
+            pos2(cell.x as f32, cell.z as f32),
+            vec2(1., 1.),
+        ));
+    }
+    let first = row.target?.bounds(map)?;
+    if let Some((from, to)) = neighbour(row) {
+        return Some(from.bounds(map)?.union(to.bounds(map)?));
+    }
+    Some(first)
+}
+
+fn neighbour(row: &Row) -> Option<(Target, Target)> {
+    match row.link? {
+        bdrpg::navigation::LinkId::Neighbor(from, to) => {
+            Some((Target::Tile(from), Target::Tile(to)))
+        }
+        bdrpg::navigation::LinkId::Transition(_) => None,
+    }
+}
