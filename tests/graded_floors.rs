@@ -1,10 +1,14 @@
 //! Public kernel behavior for precise heights and ordinary graded Tile Spaces.
 #![cfg(not(target_family = "wasm"))]
 
-use bdrpg::dungeon::{Dungeon, Edit, NodeId};
+use bdrpg::dungeon::{
+    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, History, NodeId, Transition,
+    TransitionId, TransitionKind,
+};
+use bdrpg::layout::{LayoutEdit, Surface, SurfaceId, SurfaceRef};
 use bdrpg::metrics::Dimensions;
-use bdrpg::navigation::{FollowError, LinkId, Obstruction, Traversal};
-use bdrpg::spatial::{Cell, Elevation};
+use bdrpg::navigation::{FollowError, LinkId, Obstruction, SmoothUphillStatus, Travel, Traversal};
+use bdrpg::spatial::{Cell, Elevation, Side};
 
 const A: NodeId = NodeId(8);
 const B: NodeId = NodeId(10);
@@ -132,4 +136,328 @@ fn odd_increment_uses_exact_reach_and_clearance_before_permission() {
         .unwrap()
         .compile();
     assert_eq!(low.try_preview().err(), Some(FollowError::Blocked(cause)),);
+}
+
+#[test]
+fn smooth_uses_a_shared_wedge_and_stops_on_the_next_tile_in_either_direction() {
+    let side_exit = NodeId(17);
+    let map = three_floors()
+        .edited(&[
+            Edit::SetSmoothUphill(A, true),
+            Edit::Paint(side_exit, cell(1, 2, 0)),
+        ])
+        .unwrap()
+        .compile();
+    assert_eq!(
+        map.smooth_uphill_status(A),
+        Some(SmoothUphillStatus::Inferred)
+    );
+    assert_eq!(map.smooth_uphill_status(B), Some(SmoothUphillStatus::Off));
+    let ramp = &map.ramps()[&A];
+    assert_eq!((ramp.from, ramp.to, ramp.ascent), (A, B, Side::North));
+    assert_eq!(ramp.bounds.min, [0., 0., 4.]);
+    assert_eq!(ramp.bounds.max, [2., 0.15, 4.75]);
+
+    let uphill = LinkId::Neighbor(A, B);
+    let expected = [[1., 0., 5.], [1., 0.15, 4.25], [1., 0.15, 3.]];
+    assert_eq!(map.walk_route(uphill).unwrap().points(), &expected);
+    let mut reverse = expected;
+    reverse.reverse();
+    assert_eq!(
+        map.walk_route(LinkId::Neighbor(B, A)).unwrap().points(),
+        &reverse
+    );
+    assert_eq!(
+        map.walk_route(LinkId::Neighbor(B, C)).unwrap().points(),
+        &[
+            [1., 0.15, 3.],
+            [1., 0.15, 2.25],
+            [1., 0.3, 2.25],
+            [1., 0.3, 1.]
+        ],
+    );
+    assert_eq!(
+        map.traversal(LinkId::Neighbor(A, side_exit)),
+        Some(&Traversal::Walk)
+    );
+    let mut player = map.try_preview().unwrap();
+    assert_eq!(
+        player.try_follow(uphill, |_| false),
+        Err(FollowError::Denied)
+    );
+    assert_eq!(player.current(), A);
+    for (from, to) in [(A, B), (B, C), (C, B), (B, A)] {
+        assert!(player.follow(LinkId::Neighbor(from, to)));
+        assert_eq!(player.current(), to);
+    }
+}
+
+#[test]
+fn a_wall_or_ambiguous_stack_never_selects_a_ramp_or_opens_a_route() {
+    let floor = three_floors()
+        .edited(&[Edit::SetSmoothUphill(A, true)])
+        .unwrap();
+    for (at, side) in [(A, Side::North), (B, Side::South)] {
+        let blocked = floor
+            .edited(&[Edit::SetBoundary(at, side, boundary(BoundaryKind::Wall))])
+            .unwrap()
+            .compile();
+        assert!(blocked.ramps().is_empty());
+        assert!(!blocked.links().contains_key(&LinkId::Neighbor(A, B)));
+        assert!(!blocked.links().contains_key(&LinkId::Neighbor(B, A)));
+        assert_eq!(
+            blocked.smooth_uphill_status(A),
+            Some(SmoothUphillStatus::NoRise)
+        );
+    }
+
+    let extra = NodeId(14);
+    for (stack, reason) in [
+        (cell(0, 1, 8), SmoothUphillStatus::MultipleRises),
+        (cell(1, 2, 6), SmoothUphillStatus::MultipleRises),
+        (cell(0, 2, -1), SmoothUphillStatus::Ambiguous),
+    ] {
+        let layered = floor.edited(&[Edit::Paint(extra, stack)]).unwrap();
+        let flagged = layered.compile();
+        let stepped = layered
+            .edited(&[Edit::SetSmoothUphill(A, false)])
+            .unwrap()
+            .compile();
+        assert!(flagged.ramps().is_empty(), "{stack:?}");
+        assert_eq!(flagged.smooth_uphill_status(A), Some(reason));
+        assert_eq!(flagged.links(), stepped.links());
+        assert_eq!(flagged.traversals(), stepped.traversals());
+    }
+    let removed = floor.edited(&[Edit::Erase(B)]).unwrap();
+    assert!(removed.smooth_uphill(A));
+    assert_eq!(
+        removed.compile().smooth_uphill_status(A),
+        Some(SmoothUphillStatus::NoRise)
+    );
+}
+
+#[test]
+fn a_low_roof_on_only_the_ramp_never_falls_back_to_the_clear_step() {
+    let roof = SurfaceId(4);
+    let map = three_floors()
+        .edited(&[
+            Edit::Layout(LayoutEdit::SetSubdivisions(20)),
+            Edit::Layout(LayoutEdit::AddSurface(
+                roof,
+                Surface {
+                    min: [0, 46],
+                    max: [20, 47],
+                    level: Elevation::from_tenths(73).unwrap(),
+                },
+            )),
+        ])
+        .unwrap();
+    let stepped = map.compile();
+    let up = LinkId::Neighbor(A, B);
+    let down = LinkId::Neighbor(B, A);
+    assert_eq!(stepped.traversal(up), Some(&Traversal::Walk));
+    assert_eq!(stepped.traversal(down), Some(&Traversal::Walk));
+
+    let ramp = map
+        .edited(&[Edit::SetSmoothUphill(A, true)])
+        .unwrap()
+        .compile();
+    assert!(ramp.ramps().contains_key(&A));
+    let blocked = Obstruction::Surface(SurfaceRef::Custom(roof));
+    for (node, link) in [(A, up), (B, down)] {
+        let mut player = ramp.try_preview_at(node).unwrap();
+        assert_eq!(
+            player.try_follow(link, |_| panic!("physical obstruction precedes permission")),
+            Err(FollowError::Blocked(blocked)),
+        );
+        assert_eq!(player.current(), node);
+    }
+}
+
+#[test]
+fn the_upper_lintel_grazes_a_ramp_at_full_height_and_blocks_one_mm_short() {
+    let start = three_floors()
+        .edited(&[
+            Edit::SetSmoothUphill(A, true),
+            Edit::SetBoundary(B, Side::South, boundary(BoundaryKind::Door)),
+        ])
+        .unwrap();
+    let b = start.floors()[&B].edge(Side::South);
+    let lintel = Obstruction::AuthoredBoundary(b, BoundaryId(1));
+    for door_height_mm in [1799, 1800] {
+        let map = start
+            .edited(&[Edit::SetDimensions(Dimensions {
+                door_height_mm,
+                ..Dimensions::default()
+            })])
+            .unwrap()
+            .compile();
+        for (from, to) in [(A, B), (B, A)] {
+            let edge = LinkId::Neighbor(from, to);
+            assert_eq!(map.links()[&edge].travel, Travel::Door(BoundaryId(1)));
+            let mut player = map.try_preview_at(from).unwrap();
+            assert_eq!(
+                player.try_follow(edge, |_| {
+                    assert_eq!(door_height_mm, 1800);
+                    true
+                }),
+                if door_height_mm == 1800 {
+                    Ok(())
+                } else {
+                    Err(FollowError::Blocked(lintel))
+                }
+            );
+        }
+    }
+}
+
+#[test]
+fn a_steep_request_and_an_existing_flight_keep_their_old_behavior() {
+    let base = three_floors()
+        .edited(&[Edit::SetSmoothUphill(A, true)])
+        .unwrap();
+    let steep = base
+        .edited(&[Edit::SetDimensions(Dimensions {
+            cell_mm: 1000,
+            body_width_mm: 800,
+            door_width_mm: 600,
+            ..Dimensions::default()
+        })])
+        .unwrap()
+        .compile();
+    assert_eq!(
+        steep.smooth_uphill_status(A),
+        Some(SmoothUphillStatus::TooSteep)
+    );
+    assert_eq!(
+        steep.traversal(LinkId::Neighbor(A, B)),
+        Some(&Traversal::Walk)
+    );
+    assert!(steep.ramps().is_empty());
+
+    let id = TransitionId(1);
+    let legacy = base
+        .edited(&[
+            Edit::AddTransition(Transition {
+                id,
+                from: B,
+                to: A,
+                kind: TransitionKind::Stair,
+            }),
+            Edit::SetStairRun(id, true),
+        ])
+        .unwrap()
+        .compile();
+    assert_eq!(
+        legacy.smooth_uphill_status(A),
+        Some(SmoothUphillStatus::LegacyFlight)
+    );
+    assert_eq!(
+        legacy.traversal(LinkId::Transition(id)),
+        Some(&Traversal::Stair)
+    );
+    assert!(legacy.ramps().is_empty());
+    assert!(legacy.walk_route(LinkId::Transition(id)).is_none());
+}
+
+#[test]
+fn odd_dimensions_and_signed_map_limits_keep_the_ramp_clear_both_ways() {
+    let dims = Dimensions {
+        cell_mm: 1999,
+        body_width_mm: 501,
+        body_height_mm: 2008,
+        elevation_mm: 251,
+        ..Dimensions::default()
+    };
+    let min = i32::MIN;
+    let max = i32::MAX;
+    for (x, z, side) in [
+        (min, min, Side::East),
+        (max, min, Side::South),
+        (max, max, Side::West),
+        (min, max, Side::North),
+    ] {
+        let low = cell(x, z, -39);
+        let mut high = low.neighbor(side).unwrap();
+        high.level = Elevation::from_tenths(-33).unwrap();
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(dims),
+                Edit::Layout(LayoutEdit::SetSubdivisions(66)),
+                Edit::Paint(A, low),
+                Edit::Paint(B, high),
+                Edit::SetSmoothUphill(A, true),
+            ])
+            .unwrap()
+            .compile();
+        assert_eq!(map.ramps()[&A].ascent, side);
+        assert_eq!(
+            map.walk_route(LinkId::Neighbor(A, B)).unwrap().points()[0],
+            dims.center(low)
+        );
+        assert_eq!(
+            map.walk_route(LinkId::Neighbor(B, A)).unwrap().points()[0],
+            dims.center(high)
+        );
+        assert!(
+            map.try_preview_at(A)
+                .unwrap()
+                .follow(LinkId::Neighbor(A, B)),
+            "{side:?}"
+        );
+        assert!(
+            map.try_preview_at(B)
+                .unwrap()
+                .follow(LinkId::Neighbor(B, A)),
+            "{side:?}"
+        );
+    }
+}
+
+#[test]
+fn smooth_is_an_undoable_floor_preference_not_a_second_identity() {
+    let mut history = History::new(
+        Dungeon::default()
+            .edited(&[
+                Edit::Paint(A, Cell::new(0, 0, 0)),
+                Edit::Paint(B, Cell::new(0, -1, 1)),
+            ])
+            .unwrap(),
+    );
+    assert!(!history.map().requires_v3());
+    history.commit(&[Edit::SetSmoothUphill(A, true)]).unwrap();
+    assert!(history.map().requires_v3());
+    let record = history.map().records();
+    assert_eq!(record.spatial.as_ref().unwrap().smooth_uphill, [A]);
+    assert_eq!(Dungeon::from_records(&record).unwrap(), *history.map());
+    assert!(
+        serde_json::to_vec(&record).is_err(),
+        "legacy serialization cannot discard the checkbox"
+    );
+    let mut bad = record;
+    bad.spatial.as_mut().unwrap().smooth_uphill.push(A);
+    assert_eq!(
+        Dungeon::from_records(&bad),
+        Err(EditError::DuplicateSmoothUphill(A))
+    );
+    bad.spatial.as_mut().unwrap().smooth_uphill = vec![C];
+    assert_eq!(Dungeon::from_records(&bad), Err(EditError::MissingNode(C)));
+    history
+        .commit(&[Edit::Move(A, Cell::new(1, 0, 0))])
+        .unwrap();
+    assert!(history.map().smooth_uphill(A));
+    history.commit(&[Edit::Erase(A)]).unwrap();
+    assert!(!history.map().smooth_uphill(A));
+    assert!(!history.map().requires_v3());
+    assert!(history.undo());
+    assert!(history.map().smooth_uphill(A));
+    assert!(history.redo());
+    assert!(!history.map().smooth_uphill(A));
+}
+
+fn boundary(kind: BoundaryKind) -> Boundary {
+    Boundary {
+        id: BoundaryId(1),
+        kind,
+    }
 }

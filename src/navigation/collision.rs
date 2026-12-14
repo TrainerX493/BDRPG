@@ -10,7 +10,7 @@
 //! segment, the earliest entry fraction wins.
 //!
 //! Insertion order is part of this interface. `compile` inserts authored
-//! boundaries, then generated walls, then surfaces, then stair treads, and that
+//! boundaries, then generated walls, then surfaces, ramps, and stair treads, and that
 //! order breaks ties among equally early contacts. Ties are the norm for `at` and
 //! for segments that start inside or against a solid, where contacts are at 0.
 //!
@@ -21,7 +21,7 @@
 //! the solids in buckets that box overlaps. It applies the same `contact` to the
 //! same values as a full scan and keeps the least (fraction, insertion index),
 //! so it reports what a full scan would.
-use super::{Block, Obstruction, Point};
+use super::{grade::Incline, Block, Obstruction, Point};
 use crate::metrics::Dimensions;
 use std::collections::{HashMap, HashSet};
 
@@ -37,6 +37,7 @@ type Buckets = HashMap<(i64, i64, i64), Vec<usize>>;
 struct Expanded {
     low: Point,
     high: Point,
+    incline: Option<Incline>,
 }
 
 pub(super) struct Solids {
@@ -55,30 +56,46 @@ impl Solids {
     #[cfg(test)]
     fn insert(&mut self, source: Obstruction, block: Block) {
         let height = f64::from(self.dimensions.body_height_mm);
-        self.insert_with_low_y(source, block, block.min[1] - height);
+        self.insert_with_low_y(source, block, block.min[1] - height, None);
     }
 
     pub(super) fn insert_flat(&mut self, source: Obstruction, block: Block) {
-        self.insert_height(source, block, 10.0);
+        self.insert_height(source, block, 10.0, None);
+    }
+
+    pub(super) fn insert_ramp(&mut self, source: Obstruction, block: Block, incline: Incline) {
+        self.insert_height(source, block, 10.0, Some(incline));
     }
 
     pub(super) fn insert_tread(&mut self, source: Obstruction, block: Block, risers: usize) {
-        self.insert_height(source, block, (10 * risers) as f64);
+        self.insert_height(source, block, (10 * risers) as f64, None);
     }
 
-    fn insert_height(&mut self, source: Obstruction, block: Block, denominator: f64) {
+    fn insert_height(
+        &mut self,
+        source: Obstruction,
+        block: Block,
+        denominator: f64,
+        incline: Option<Incline>,
+    ) {
         // Recover the exact height numerator and subtract before dividing, so grazing stays equal.
         // |y| < 2^32 mm and denominator ≤ 10,240. The numerator fits below 2^46.
         let height = f64::from(self.dimensions.body_height_mm);
         let low_y = ((block.min[1] * denominator).round() - height * denominator) / denominator;
-        self.insert_with_low_y(source, block, low_y);
+        self.insert_with_low_y(source, block, low_y, incline);
     }
 
-    fn insert_with_low_y(&mut self, source: Obstruction, block: Block, low_y: f64) {
+    fn insert_with_low_y(
+        &mut self,
+        source: Obstruction,
+        block: Block,
+        low_y: f64,
+        incline: Option<Incline>,
+    ) {
         let half = f64::from(self.dimensions.body_width_mm) / 2.0;
         let low = [block.min[0] - half, low_y, block.min[2] - half];
         let high = [block.max[0] + half, block.max[1], block.max[2] + half];
-        self.solids.push((source, Expanded { low, high }));
+        self.solids.push((source, Expanded { low, high, incline }));
     }
 
     /// Every insertion precedes every query.
@@ -90,7 +107,7 @@ impl Solids {
             ..
         } = self.dimensions;
         let cell = f64::from(cell_mm);
-        // No block is taller than a wall, so every expanded solid spans at most two bands.
+        // A ramp can exceed the wall height on a map with custom dimensions.
         let band = f64::from(wall_height_mm) + f64::from(body_height_mm);
         let grid = Grid([cell, band, cell]);
         // `contact` gives a solid identical to an earlier one the same fraction, and the
@@ -105,7 +122,10 @@ impl Solids {
         let mut wide = Vec::new();
         for (i, (_, solid)) in solids.iter().enumerate() {
             let [[x0, x1], [y0, y1], [z0, z1]] = grid.span(solid.low, solid.high);
-            if Grid::count(&[[x0, x1], [z0, z1]]) > MAX_SQUARES_PER_SOLID {
+            if Grid::count(&[[x0, x1], [z0, z1]]) > MAX_SQUARES_PER_SOLID
+                || (solid.incline.is_some()
+                    && Grid::count(&[[x0, x1], [y0, y1], [z0, z1]]) > 2 * MAX_SQUARES_PER_SOLID)
+            {
                 wide.push(i);
                 continue;
             }
@@ -127,10 +147,10 @@ impl Solids {
 }
 
 impl Expanded {
-    fn bits(self) -> [u64; 6] {
+    fn bits(self) -> ([u64; 6], Option<[u64; 5]>) {
         let [a, b, c] = self.low.map(f64::to_bits);
         let [d, e, f] = self.high.map(f64::to_bits);
-        [a, b, c, d, e, f]
+        ([a, b, c, d, e, f], self.incline.map(Incline::bits))
     }
 }
 
@@ -218,7 +238,7 @@ impl Collision {
 /// obstruction. Rounding is monotone, so equal quotients tie exactly and a
 /// larger one never sorts first; quotients within an ulp may tie.
 fn contact(solid: Expanded, from: Point, to: Point) -> Option<f64> {
-    let Expanded { low, high } = solid;
+    let Expanded { low, high, incline } = solid;
     let mut enter: f64 = 0.0;
     let mut exit: f64 = 1.0;
     for axis in 0..3 {
@@ -235,6 +255,19 @@ fn contact(solid: Expanded, from: Point, to: Point) -> Option<f64> {
             if enter >= exit {
                 return None;
             }
+        }
+    }
+    if let Some(incline) = incline {
+        let a = incline.margin(from);
+        let b = incline.margin(to);
+        match (a > 0.0, b > 0.0) {
+            (false, false) => return None,
+            (false, true) => enter = enter.max(-a / (b - a)),
+            (true, false) => exit = exit.min(-a / (b - a)),
+            (true, true) => {}
+        }
+        if enter >= exit {
+            return None;
         }
     }
     Some(enter)
