@@ -12,8 +12,10 @@
 //! (docs/FORMAL-VERIFICATION.md) and this report no longer applies.
 //!
 //! A `Preview` can only start at Start, so each candidate move replays a route from Start.
-//! The cost grows with links times route length: a filled 128² map takes under a second, but
-//! a one-wide winding corridor with about as many spaces takes about half a minute.
+//! The search keeps one link back per space and rebuilds a route only while its space is
+//! being explored, so memory grows with the number of spaces. Time still grows with links
+//! times route length: a filled 128² map takes under a second, but a one-wide winding
+//! corridor with about as many spaces takes about half a minute.
 #[path = "../fixtures/cardinal.rs"]
 pub mod cardinal;
 #[path = "../fixtures/door_and_shortcut.rs"]
@@ -39,19 +41,20 @@ pub struct Report {
     pub no_way_back: BTreeSet<NodeId>,
 }
 
-/// Explore from Start. Each candidate move replays the recorded route to its origin first,
-/// then asks the preview whether the move succeeds.
+/// Explore from Start. Each candidate move replays a route to its origin first, then asks
+/// the preview whether the move succeeds.
 pub fn analyze(map: &CompiledMap) -> Result<Report, FollowError> {
     let start = map.try_preview()?.current();
     let mut exits: BTreeMap<NodeId, Vec<LinkId>> = BTreeMap::new();
     for (&id, link) in map.links() {
         exits.entry(link.from).or_default().push(id);
     }
-    let mut routes = BTreeMap::from([(start, Vec::new())]);
+    // The move that first reached each space, so a route to it can be rebuilt on demand.
+    let mut parents: BTreeMap<NodeId, Option<(NodeId, LinkId)>> = BTreeMap::from([(start, None)]);
     let mut arrivals: BTreeMap<NodeId, BTreeSet<NodeId>> = BTreeMap::new();
     let mut queue = VecDeque::from([start]);
     while let Some(origin) = queue.pop_front() {
-        let route: Vec<LinkId> = routes[&origin].clone();
+        let route = route_to(&parents, origin);
         for &id in exits.get(&origin).into_iter().flatten() {
             let mut player = map.try_preview()?;
             for &step in &route {
@@ -62,10 +65,8 @@ pub fn analyze(map: &CompiledMap) -> Result<Report, FollowError> {
             }
             let to = player.current();
             arrivals.entry(to).or_default().insert(origin);
-            if let Entry::Vacant(slot) = routes.entry(to) {
-                let mut extended = route.clone();
-                extended.push(id);
-                slot.insert(extended);
+            if let Entry::Vacant(slot) = parents.entry(to) {
+                slot.insert(Some((origin, id)));
                 queue.push_back(to);
             }
         }
@@ -81,7 +82,7 @@ pub fn analyze(map: &CompiledMap) -> Result<Report, FollowError> {
             }
         }
     }
-    let reachable: BTreeSet<NodeId> = routes.into_keys().collect();
+    let reachable: BTreeSet<NodeId> = parents.into_keys().collect();
     Ok(Report {
         start,
         unreachable: map
@@ -93,6 +94,17 @@ pub fn analyze(map: &CompiledMap) -> Result<Report, FollowError> {
         no_way_back: reachable.difference(&returning).copied().collect(),
         reachable,
     })
+}
+
+/// The links from Start to `node`, following the move that first reached each space.
+fn route_to(parents: &BTreeMap<NodeId, Option<(NodeId, LinkId)>>, mut node: NodeId) -> Vec<LinkId> {
+    let mut route = Vec::new();
+    while let Some((previous, link)) = parents[&node] {
+        route.push(link);
+        node = previous;
+    }
+    route.reverse();
+    route
 }
 
 fn describe(map: &CompiledMap, id: NodeId) -> String {
