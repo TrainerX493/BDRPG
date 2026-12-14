@@ -1,0 +1,298 @@
+// The example's main is unused here; its analysis, text and fixtures are tested.
+#[allow(dead_code)]
+#[path = "../examples/reachability.rs"]
+mod reachability;
+
+use bdrpg::dungeon::{
+    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId, Transition, TransitionId,
+    TransitionKind,
+};
+use bdrpg::layout::SurfaceRef;
+use bdrpg::navigation::{FollowError, LinkId, Obstruction, Traversal};
+use bdrpg::spatial::{Cell, Side};
+use reachability::{analyze, cardinal, door_and_shortcut, render, Report};
+use std::collections::BTreeSet;
+
+const A: NodeId = NodeId(1);
+const B: NodeId = NodeId(2);
+const C: NodeId = NodeId(3);
+const D: NodeId = NodeId(4);
+const E: NodeId = NodeId(5);
+
+fn ids(list: &[NodeId]) -> BTreeSet<NodeId> {
+    list.iter().copied().collect()
+}
+
+fn portal(id: u64, from: NodeId, to: NodeId) -> Edit {
+    Edit::AddTransition(Transition {
+        id: TransitionId(id),
+        from,
+        to,
+        kind: TransitionKind::Portal,
+    })
+}
+
+/// A and B share an open edge; C, D and E stand apart. Start is A.
+fn rooms(extra: &[Edit]) -> Dungeon {
+    let mut edits = vec![
+        Edit::Paint(A, Cell::new(0, 0, 0)),
+        Edit::Paint(B, Cell::new(1, 0, 0)),
+        Edit::Paint(C, Cell::new(5, 5, 0)),
+        Edit::Paint(D, Cell::new(6, 5, 0)),
+        Edit::Paint(E, Cell::new(-5, -5, 0)),
+        Edit::SetStart(Some(A)),
+    ];
+    edits.extend_from_slice(extra);
+    Dungeon::default().edited(&edits).unwrap()
+}
+
+fn report(map: &Dungeon) -> Report {
+    analyze(&map.compile()).unwrap()
+}
+
+#[test]
+fn a_one_way_portal_reaches_a_wing_with_no_way_back() {
+    // A -> C, and C opens onto D. E -> A points into Start but nothing reaches E.
+    let map = rooms(&[portal(1, A, C), portal(2, E, A)]);
+    assert_eq!(
+        report(&map),
+        Report {
+            start: A,
+            reachable: ids(&[A, B, C, D]),
+            unreachable: ids(&[E]),
+            no_way_back: ids(&[C, D]),
+        }
+    );
+}
+
+#[test]
+fn a_return_portal_makes_the_wing_two_way() {
+    // D -> A closes the loop, so every space in the wing can get back to Start.
+    let map = rooms(&[portal(1, A, C), portal(2, D, A)]);
+    assert_eq!(
+        report(&map),
+        Report {
+            start: A,
+            reachable: ids(&[A, B, C, D]),
+            unreachable: ids(&[E]),
+            no_way_back: BTreeSet::new(),
+        }
+    );
+}
+
+#[test]
+fn a_walk_between_neighbors_is_two_way_and_islands_are_unreachable() {
+    // C-D form a second connected island; E stands alone. No transitions at all.
+    let map = rooms(&[]);
+    assert_eq!(
+        report(&map),
+        Report {
+            start: A,
+            reachable: ids(&[A, B]),
+            unreachable: ids(&[C, D, E]),
+            no_way_back: BTreeSet::new(),
+        }
+    );
+}
+
+#[test]
+fn walls_split_neighbors_and_doors_join_them() {
+    let side = |kind| {
+        rooms(&[Edit::SetBoundary(
+            A,
+            Side::East,
+            Boundary {
+                id: BoundaryId(1),
+                kind,
+            },
+        )])
+    };
+    assert_eq!(report(&side(BoundaryKind::Wall)).reachable, ids(&[A]));
+    for kind in [BoundaryKind::Door, BoundaryKind::Opening] {
+        let found = report(&side(kind));
+        assert_eq!(found.reachable, ids(&[A, B]), "{kind:?}");
+        assert!(found.no_way_back.is_empty(), "{kind:?}");
+    }
+}
+
+#[test]
+fn a_link_with_a_blocked_traversal_is_not_followed() {
+    // A and B stand at elevation 4 over a walled lower floor; the walk between them
+    // clips the wall, so the link exists but its traversal is blocked both ways.
+    let lower = NodeId(9);
+    let build = |level| {
+        Dungeon::default()
+            .edited(&[
+                Edit::Paint(A, Cell::new(0, 0, level)),
+                Edit::Paint(B, Cell::new(1, 0, level)),
+                Edit::Paint(lower, Cell::new(0, 0, 0)),
+                Edit::SetBoundary(
+                    lower,
+                    Side::East,
+                    Boundary {
+                        id: BoundaryId(1),
+                        kind: BoundaryKind::Wall,
+                    },
+                ),
+                Edit::SetStart(Some(A)),
+            ])
+            .unwrap()
+    };
+    let blocked = build(4).compile();
+    assert!(matches!(
+        blocked.traversal(LinkId::Neighbor(A, B)),
+        Some(Traversal::Blocked(_))
+    ));
+    let found = analyze(&blocked).unwrap();
+    assert_eq!(found.reachable, ids(&[A]));
+    assert_eq!(found.unreachable, ids(&[B, lower]));
+    // Raised clear of the wall, the same link is walkable both ways.
+    let clear = report(&build(12));
+    assert_eq!(clear.reachable, ids(&[A, B]));
+    assert!(clear.no_way_back.is_empty());
+}
+
+#[test]
+fn a_stair_without_a_run_is_abstract_and_not_followed() {
+    let stair = |run| {
+        let mut edits = vec![
+            Edit::Paint(A, Cell::new(0, 0, 0)),
+            Edit::Paint(B, Cell::new(0, -4, 4)),
+            Edit::AddTransition(Transition {
+                id: TransitionId(1),
+                from: A,
+                to: B,
+                kind: TransitionKind::Stair,
+            }),
+            Edit::SetStart(Some(A)),
+        ];
+        if run {
+            edits.push(Edit::SetStairRun(TransitionId(1), true));
+        }
+        Dungeon::default().edited(&edits).unwrap().compile()
+    };
+    let link = LinkId::Transition(TransitionId(1));
+    let abstract_map = stair(false);
+    assert_eq!(
+        abstract_map.traversal(link),
+        Some(&Traversal::AbstractStair)
+    );
+    assert_eq!(analyze(&abstract_map).unwrap().unreachable, ids(&[B]));
+    // With a physical run the same stair climbs, but only one way.
+    let built = stair(true);
+    assert_eq!(built.traversal(link), Some(&Traversal::Stair));
+    let found = analyze(&built).unwrap();
+    assert_eq!(found.reachable, ids(&[A, B]));
+    assert_eq!(found.no_way_back, ids(&[B]));
+}
+
+#[test]
+fn every_reported_route_replays_in_a_preview() {
+    // The report's verdicts must agree with walking: each reachable space is reached by
+    // following some sequence of links, and each no-way-back space has no link sequence
+    // home. Check both against a brute-force search over `Preview::try_follow`.
+    let map = rooms(&[portal(1, A, C), portal(2, E, A)]).compile();
+    let found = analyze(&map).unwrap();
+    let links: Vec<LinkId> = map.links().keys().copied().collect();
+    // Every route of up to four links from Start, as the sequence of spaces visited.
+    let mut frontier = vec![vec![]];
+    let mut visits: BTreeSet<Vec<NodeId>> = BTreeSet::new();
+    for _ in 0..4 {
+        let mut next = Vec::new();
+        for route in &frontier {
+            for &id in &links {
+                let mut player = map.try_preview().unwrap();
+                let mut walked: Vec<NodeId> = vec![player.current()];
+                for &step in route {
+                    assert!(player.follow(step));
+                    walked.push(player.current());
+                }
+                if player.follow(id) {
+                    walked.push(player.current());
+                    visits.insert(walked);
+                    let mut longer: Vec<LinkId> = route.clone();
+                    longer.push(id);
+                    next.push(longer);
+                }
+            }
+        }
+        frontier = next;
+    }
+    let reached: BTreeSet<NodeId> = visits.iter().flatten().copied().collect();
+    assert_eq!(reached, found.reachable);
+    for &space in &found.reachable {
+        let returns = visits.iter().any(|walk| {
+            let at = walk.iter().position(|&n| n == space);
+            at.is_some_and(|i| walk[i + 1..].contains(&A))
+        });
+        assert_eq!(returns, !found.no_way_back.contains(&space), "{space:?}");
+    }
+}
+
+#[test]
+fn a_missing_or_obstructed_start_is_an_error() {
+    let missing = rooms(&[Edit::SetStart(None)]);
+    assert_eq!(analyze(&missing.compile()), Err(FollowError::MissingStart));
+    // A floor one step above Start's cell leaves no headroom on it.
+    let roof = NodeId(9);
+    let covered = rooms(&[Edit::Paint(roof, Cell::new(0, 0, 7))]);
+    assert_eq!(
+        analyze(&covered.compile()),
+        Err(FollowError::Blocked(Obstruction::Surface(
+            SurfaceRef::Floor(roof)
+        )))
+    );
+}
+
+#[test]
+fn the_fixtures_report_every_space_reachable_and_returning() {
+    let cardinal = cardinal::map().compile();
+    assert_eq!(
+        render(&cardinal, &analyze(&cardinal).unwrap()),
+        "Start at 10 at (-1, 0) elevation 0\n\
+         Reachable: 4 of 4 Tile Spaces\n\
+         Unreachable: none\n\
+         No way back: none\n"
+    );
+    // The archive's shortcut portal is one-way, but the door route walks back to Start.
+    let archive = door_and_shortcut::map().compile();
+    assert_eq!(
+        render(&archive, &analyze(&archive).unwrap()),
+        "Start at 1 at (0, 1) elevation 0\n\
+         Reachable: 5 of 5 Tile Spaces\n\
+         Unreachable: none\n\
+         No way back: none\n"
+    );
+}
+
+#[test]
+fn the_report_lists_each_problem_space_with_its_cell() {
+    let map = rooms(&[portal(1, A, C)]).compile();
+    assert_eq!(
+        render(&map, &analyze(&map).unwrap()),
+        "Start at 1 at (0, 0) elevation 0\n\
+         Reachable: 4 of 5 Tile Spaces\n\
+         Unreachable (1):\n  \
+         5 at (-5, -5) elevation 0\n\
+         No way back (2):\n  \
+         3 at (5, 5) elevation 0\n  \
+         4 at (6, 5) elevation 0\n"
+    );
+}
+
+#[test]
+fn an_obstructed_space_says_what_blocks_it() {
+    let roof = NodeId(9);
+    let map = rooms(&[Edit::Paint(roof, Cell::new(-5, -5, 7))]).compile();
+    assert_eq!(
+        render(&map, &analyze(&map).unwrap()),
+        "Start at 1 at (0, 0) elevation 0\n\
+         Reachable: 2 of 6 Tile Spaces\n\
+         Unreachable (4):\n  \
+         3 at (5, 5) elevation 0\n  \
+         4 at (6, 5) elevation 0\n  \
+         5 at (-5, -5) elevation 0, obstructed by Surface(Floor(NodeId(9)))\n  \
+         9 at (-5, -5) elevation 7\n\
+         No way back: none\n"
+    );
+}

@@ -1,0 +1,174 @@
+//! Report which Tile Spaces can't be reached from Start, and which can be reached but have
+//! no way back to Start. Arguments select a map as in `walk`.
+//!
+//! Every move is decided by `Preview::try_follow`, the rule `walk` uses, with runtime
+//! permission granted: a link counts only if it starts where the player stands and its
+//! traversal is neither blocked nor an abstract stair. Links are directed, so a portal or
+//! a one-way stair adds a way out without a way back.
+#[path = "../fixtures/cardinal.rs"]
+pub mod cardinal;
+#[path = "../fixtures/door_and_shortcut.rs"]
+pub mod door_and_shortcut;
+
+use bdrpg::dungeon::NodeId;
+use bdrpg::navigation::{CompiledMap, FollowError, LinkId};
+use std::collections::btree_map::Entry;
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::fmt::Write;
+use std::process::ExitCode;
+
+const USAGE: &str = "Usage: reachability project DIR MAP_ID | reachability <cardinal|archive>";
+
+#[derive(Debug, Eq, PartialEq)]
+pub struct Report {
+    pub start: NodeId,
+    /// Every Tile Space the player can reach from Start, including Start.
+    pub reachable: BTreeSet<NodeId>,
+    /// Tile Spaces the player can never reach from Start.
+    pub unreachable: BTreeSet<NodeId>,
+    /// Reachable Tile Spaces from which no route leads back to Start.
+    pub no_way_back: BTreeSet<NodeId>,
+}
+
+/// Explore from Start. A `Preview` can only begin at Start, so each candidate move replays
+/// the recorded route to its origin first, then asks the preview whether the move succeeds.
+pub fn analyze(map: &CompiledMap) -> Result<Report, FollowError> {
+    let start = map.try_preview()?.current();
+    let mut exits: BTreeMap<NodeId, Vec<LinkId>> = BTreeMap::new();
+    for (&id, link) in map.links() {
+        exits.entry(link.from).or_default().push(id);
+    }
+    let mut routes = BTreeMap::from([(start, Vec::new())]);
+    let mut arrivals: BTreeMap<NodeId, BTreeSet<NodeId>> = BTreeMap::new();
+    let mut queue = VecDeque::from([start]);
+    while let Some(origin) = queue.pop_front() {
+        let route: Vec<LinkId> = routes[&origin].clone();
+        for &id in exits.get(&origin).into_iter().flatten() {
+            let mut player = map.try_preview()?;
+            for &step in &route {
+                assert!(player.follow(step), "a recorded route replays");
+            }
+            if player.try_follow(id, |_| true).is_err() {
+                continue;
+            }
+            let to = player.current();
+            arrivals.entry(to).or_default().insert(origin);
+            if let Entry::Vacant(slot) = routes.entry(to) {
+                let mut extended = route.clone();
+                extended.push(id);
+                slot.insert(extended);
+                queue.push_back(to);
+            }
+        }
+    }
+    // Every move out of a reachable space was tried above, so walking those moves
+    // backwards from Start finds exactly the reachable spaces with a route back.
+    let mut returning = BTreeSet::from([start]);
+    let mut queue = VecDeque::from([start]);
+    while let Some(to) = queue.pop_front() {
+        for &from in arrivals.get(&to).into_iter().flatten() {
+            if returning.insert(from) {
+                queue.push_back(from);
+            }
+        }
+    }
+    let reachable: BTreeSet<NodeId> = routes.into_keys().collect();
+    Ok(Report {
+        start,
+        unreachable: map
+            .floors()
+            .keys()
+            .copied()
+            .filter(|id| !reachable.contains(id))
+            .collect(),
+        no_way_back: reachable.difference(&returning).copied().collect(),
+        reachable,
+    })
+}
+
+fn describe(map: &CompiledMap, id: NodeId) -> String {
+    let cell = map.floors()[&id];
+    let mut line = format!(
+        "{} at ({}, {}) elevation {}",
+        id.0, cell.x, cell.z, cell.level.0
+    );
+    if let Some(cause) = map.obstructed_floors().get(&id) {
+        write!(line, ", obstructed by {cause:?}").unwrap();
+    }
+    line
+}
+
+/// The text the example prints for a map with a usable Start.
+pub fn render(map: &CompiledMap, report: &Report) -> String {
+    let mut out = format!(
+        "Start at {}\nReachable: {} of {} Tile Spaces\n",
+        describe(map, report.start),
+        report.reachable.len(),
+        map.floors().len()
+    );
+    for (title, ids) in [
+        ("Unreachable", &report.unreachable),
+        ("No way back", &report.no_way_back),
+    ] {
+        if ids.is_empty() {
+            writeln!(out, "{title}: none").unwrap();
+        } else {
+            writeln!(out, "{title} ({}):", ids.len()).unwrap();
+            for &id in ids {
+                writeln!(out, "  {}", describe(map, id)).unwrap();
+            }
+        }
+    }
+    out
+}
+
+fn run() -> Result<String, String> {
+    let mut args = std::env::args_os().skip(1);
+    let map = match args.next().as_deref().and_then(|arg| arg.to_str()) {
+        Some("cardinal") => cardinal::map(),
+        Some("archive") => door_and_shortcut::map(),
+        #[cfg(not(target_family = "wasm"))]
+        Some("project") => {
+            use bdrpg::project::{MapId, Project};
+            let directory = args.next().ok_or("Expected a project directory")?;
+            let directory = std::path::PathBuf::from(directory);
+            let id = args
+                .next()
+                .and_then(|arg| arg.to_str()?.parse().ok())
+                .ok_or("Expected a numeric map ID")?;
+            let project =
+                Project::open(&directory).map_err(|e| format!("{}: {e}", directory.display()))?;
+            let map = project.maps().get(&MapId(id));
+            map.ok_or_else(|| format!("Unknown map ID {id}"))?
+                .dungeon()
+                .clone()
+        }
+        _ => return Err(USAGE.into()),
+    };
+    if args.next().is_some() {
+        return Err(USAGE.into());
+    }
+    let revision = map.compile();
+    match analyze(&revision) {
+        Ok(report) => Ok(render(&revision, &report)),
+        Err(FollowError::MissingStart) => Err("Map has no start".into()),
+        Err(FollowError::Blocked(cause)) => Err(format!(
+            "Start {} is obstructed by {cause:?}",
+            map.start().map_or(0, |id| id.0)
+        )),
+        Err(error) => Err(format!("Cannot preview from start: {error:?}")),
+    }
+}
+
+fn main() -> ExitCode {
+    match run() {
+        Ok(report) => {
+            print!("{report}");
+            ExitCode::SUCCESS
+        }
+        Err(message) => {
+            eprintln!("{message}");
+            ExitCode::FAILURE
+        }
+    }
+}
