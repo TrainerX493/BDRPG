@@ -43,10 +43,10 @@ Copy the fresh `.evidence/bridge/project.json` to a **new** `.evidence/low-bridg
 
 In [low-deck.jsonl](low-deck.jsonl) (sha256 `f0127fca7fd401f6909260a5550820f942cc0411f9723f6921cc2c8c072241f2`), frame 37 is step 34 → 35 `blocked` by the deck's generated west wall at level 7, with permission `null` (never asked). The actor stays on 34 and every later destination is `missing`. Frame 40 shows "Blocked #34 to #35 … No room to stand · #35" in Diagnostics.
 
-`tests/bridge_route.rs` covers the same boundary in the kernel: level 7 blocks before permission and marks floor 35 obstructed by slab 135; level 8 clears; a 3000 mm body clears the level-12 deck and a 3001 mm body is blocked.
+`tests/bridge_route.rs` covers the same boundary in the kernel: level 7 blocks before permission and marks floor 35 obstructed by slab 135; level 8 clears; a 3000 mm body clears the level-12 deck and a 3001 mm body is blocked. With generated walls turned off, the same boundaries hold and the verdict names slab 135 itself, so the check does not depend on the deck's side walls.
 
 ## Checks
 
-`tools/verify.sh` passed: 161 Rust tests per workspace profile (158 before plus 3 new), 39 Workshop checks, the walk routes including the new bridge walk, and the scratch-cleanup fixture. `cargo clippy --all-targets -D warnings` passed for the host and `wasm32-unknown-unknown`, and `cargo fmt --check` passed.
+`tools/verify.sh` passed: 162 Rust tests per workspace profile (158 before plus 4 new), 39 Workshop checks, the walk routes including the new bridge walk, and the scratch-cleanup fixture. `cargo clippy --all-targets -D warnings` passed for the host and `wasm32-unknown-unknown`, and `cargo fmt --check` passed.
 
-In a disposable checkout, apply one row of [mutation-controls.json](mutation-controls.json) at a time to unmodified sources (file, unique original text, replacement) and run `cargo test --locked --test bridge_route`. Each failed exactly the tests listed in `caught_by`, and all three tests passed before each change. These are targeted controls, not a mutation score.
+In a disposable checkout, apply one row of [mutation-controls.json](mutation-controls.json) at a time to unmodified sources (file, unique original text, replacement) and run `cargo test --locked --test bridge_route`. Each failed exactly the tests listed in `caught_by`, and all four tests passed before each change. These are targeted controls, not a mutation score.

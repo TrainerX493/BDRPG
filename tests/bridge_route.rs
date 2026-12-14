@@ -246,3 +246,34 @@ fn a_bridge_lower_than_the_walker_blocks_the_culvert_before_permission() {
     );
     assert_eq!(compiled.obstructed_floors().get(&under()), Some(&slab));
 }
+
+#[test]
+fn without_side_walls_the_deck_slab_alone_blocks_a_walker_too_tall_for_it() {
+    // With generated walls off, nothing but the slab is overhead, so the verdict names it.
+    let open = |edit| {
+        bridge::map()
+            .edited(&[Edit::SetExteriorWalls(false), edit])
+            .unwrap()
+    };
+    let lowered = |level| Edit::Move(over(), Cell::new(4, 3, level));
+    let slab = Obstruction::Surface(SurfaceRef::Floor(over()));
+    let (compiled, result) = step_under(&open(lowered(7)));
+    assert_eq!(result, Err(FollowError::Blocked(slab)));
+    assert_eq!(compiled.obstructed_floors().get(&under()), Some(&slab));
+    let (compiled, result) = step_under(&open(lowered(8)));
+    assert_eq!(result, Ok(()));
+    assert!(compiled.obstructed_floors().is_empty());
+
+    let tall = |body_height_mm| {
+        Edit::SetDimensions(Dimensions {
+            body_height_mm,
+            ..Dimensions::default()
+        })
+    };
+    let (compiled, result) = step_under(&open(tall(3000)));
+    assert_eq!(result, Ok(()));
+    assert!(compiled.obstructed_floors().is_empty());
+    let (compiled, result) = step_under(&open(tall(3001)));
+    assert_eq!(result, Err(FollowError::Blocked(slab)));
+    assert_eq!(compiled.obstructed_floors().get(&under()), Some(&slab));
+}
