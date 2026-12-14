@@ -322,6 +322,15 @@ impl Canvas {
         self.inspection.reveal = true;
     }
 
+    // A height committed by a press can reveal a different auto-frame target.
+    // Keep the clicked grid position, even if the height field now wraps.
+    pub(crate) fn keep_initial_view(&mut self, viewport: Rect) {
+        if let (Camera::Initial, Some((previous, mut view))) = (&self.camera, self.drawn) {
+            view.center += (viewport.center() - previous.center()) / view.zoom;
+            self.set_view(view);
+        }
+    }
+
     pub fn frame_map(&mut self) {
         self.camera = Camera::FrameMap;
     }

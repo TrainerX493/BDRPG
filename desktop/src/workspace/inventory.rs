@@ -376,7 +376,19 @@ fn tile_actions(ui: &mut Ui, session: &Session, id: NodeId) -> Option<Action> {
     action
 }
 
-pub(super) fn inspector(ui: &mut Ui, editor: &mut Editor, target: Target) {
+pub(super) struct TileEdit {
+    owner: MapId,
+    target: Target,
+    action: Action,
+}
+
+impl TileEdit {
+    pub(super) fn apply(self, ctx: &egui::Context, editor: &mut Editor) {
+        apply(ctx, editor, self.owner, self.target, self.action);
+    }
+}
+
+pub(super) fn inspector(ui: &mut Ui, editor: &mut Editor, target: Target) -> Option<TileEdit> {
     let session = &editor.session;
     let owner = session.map_id();
     let map = session.map().dungeon();
@@ -417,8 +429,17 @@ pub(super) fn inspector(ui: &mut Ui, editor: &mut Editor, target: Target) {
                 }
             });
     });
-    if let Some(action) = action {
-        apply(ui.ctx(), editor, owner, target, action);
+    match action {
+        Some(action @ (Action::SetStart | Action::SmoothUphill(_))) => Some(TileEdit {
+            owner,
+            target,
+            action,
+        }),
+        Some(Action::Frame) => {
+            apply(ui.ctx(), editor, owner, target, Action::Frame);
+            None
+        }
+        _ => None,
     }
 }
 

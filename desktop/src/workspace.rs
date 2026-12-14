@@ -95,7 +95,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     let right_max = (root.available_width() - crate::palette::SIZE.x - 4.0).clamp(170.0, 480.0);
     let mut open = editor.right_open;
     let mut toggle = false;
-    egui::Panel::show_switched(
+    let tile_edit = egui::Panel::show_switched(
         root,
         &mut open,
         egui::Panel::right("right_collapsed")
@@ -111,23 +111,36 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             .size_range(170.0..=right_max),
         |ui, expanded| {
             if expanded {
-                right_column(ui, editor, &mut toggle);
+                right_column(ui, editor, &mut toggle)
             } else {
                 toggle = collapsed_strip(ui, "\u{25c0}", "Show Preview, Inspector and Diagnostics");
+                None
             }
         },
-    );
+    )
+    .inner;
     editor.right_open = open != toggle;
     if !editor.right_open {
         editor.play.pause();
     }
 
     egui::CentralPanel::no_frame().show(root, |ui| {
+        let before = editor.session.elevation;
         egui::Panel::top("tool_options").show(ui, |ui| {
             tabs::show(ui, editor);
             tool_options(ui, editor);
         });
+        // The Inspector is drawn earlier, but these two edits depend on the
+        // elevation input in this pass. Recheck their owning IDs and permissions.
+        if let Some(edit) = tile_edit {
+            edit.apply(ui.ctx(), editor);
+        }
         egui::CentralPanel::no_frame().show(ui, |ui| {
+            if before != editor.session.elevation && editor.canvas.has_map_press(ui.ctx()) {
+                editor
+                    .canvas
+                    .keep_initial_view(ui.available_rect_before_wrap());
+            }
             let picked_marker = editor.canvas.show(
                 ui,
                 &mut editor.session,
@@ -613,7 +626,11 @@ fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) {
         });
 }
 
-fn right_column(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
+fn right_column(
+    ui: &mut egui::Ui,
+    editor: &mut Editor,
+    collapse: &mut bool,
+) -> Option<inventory::TileEdit> {
     editor.play.sync(&editor.session);
     let live = editor.play.active();
     let reserve = if editor.tour.is_some() || live {
@@ -664,30 +681,29 @@ fn right_column(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
     });
     let max = (ui.available_height() - 70.0).max(60.0);
     diagnostics::refresh(editor);
-    egui::Panel::top("inspector")
+    let tile_edit = egui::Panel::top("inspector")
         .frame(egui::Frame::new())
         .resizable(true)
         .default_size(150.0_f32.min(max))
         .size_range(60.0..=max)
-        .show(ui, |ui| inspector(ui, editor));
+        .show(ui, |ui| inspector(ui, editor))
+        .inner;
     diagnostics::show(ui, editor);
+    tile_edit
 }
 
-fn inspector(ui: &mut egui::Ui, editor: &mut Editor) {
+fn inspector(ui: &mut egui::Ui, editor: &mut Editor) -> Option<inventory::TileEdit> {
     ui.take_available_height();
     let selected = if editor.inventory.is_some() {
         if let Some(target) = editor.canvas.inspection.current(&editor.session) {
-            inventory::inspector(ui, editor, target);
-            return;
+            return inventory::inspector(ui, editor, target);
         }
         editor.session.map_id()
     } else {
         editor.selected
     };
     header(ui, "Inspector", |_| {});
-    let Some(map) = editor.session.project().maps().get(&selected) else {
-        return;
-    };
+    let map = editor.session.project().maps().get(&selected)?;
     let dungeon = map.dungeon();
     if let Some(row) = editor.canvas.diagnostics.selected() {
         egui::ScrollArea::vertical()
@@ -696,7 +712,7 @@ fn inspector(ui: &mut egui::Ui, editor: &mut Editor) {
                 ui.strong(format!("Map {} · {}", selected.0, map.name));
                 diagnostics::describe(ui, row);
             });
-        return;
+        return None;
     }
     egui::Grid::new("map_details")
         .num_columns(2)
@@ -714,9 +730,15 @@ fn inspector(ui: &mut egui::Ui, editor: &mut Editor) {
             ui.label(dungeon.boundaries().len().to_string());
             ui.end_row();
         });
+    None
 }
 
-fn elevation_field(ui: &mut egui::Ui, height: &mut Elevation, message: &mut Option<String>) {
+fn elevation_field(
+    ui: &mut egui::Ui,
+    height: &mut Elevation,
+    message: &mut Option<String>,
+    map_press: bool,
+) -> bool {
     const HINT: &str = "Enter an elevation from −12.0 to 12.0 in steps of 0.1.";
     let number = |v: Elevation| f64::from(v.tenths()) / 10.;
     let parse = |s: &str| {
@@ -725,23 +747,54 @@ fn elevation_field(ui: &mut egui::Ui, height: &mut Elevation, message: &mut Opti
             .filter(|&v| editor_model::editable_elevation(v))
     };
     let invalid = std::cell::Cell::new(false);
+    let id = ui.next_auto_id();
+    let rejected = ui.make_persistent_id("rejected_elevation");
+    let escape = ui.input(|i| i.key_pressed(Key::Escape));
+    // egui may report lost_focus again on the next pass. Do not let a rejected
+    // buffer (including one cancelled by Escape) be parsed a second time.
+    let stale = ui
+        .data_mut(|data| data.remove_temp::<bool>(rejected))
+        .is_some()
+        && !ui.memory(|mem| mem.has_focus(id));
     let mut value = number(*height);
-    ui.add(
-        egui::DragValue::new(&mut value)
-            .speed(0.1)
-            .fixed_decimals(1)
-            .range(EDITABLE_ELEVATIONS)
-            .clamp_existing_to_range(false)
-            .update_while_editing(false)
-            .custom_parser(|s| {
-                let input = parse(&s.trim().replace('−', "-"));
-                invalid.set(input.is_none());
-                input.map(number)
-            }),
-    )
-    .on_hover_text("Drag or type an elevation. Up and Down adjust it by 0.1.");
+    // The map starts strokes and fills on press. Resolve this text edit on the
+    // same press (not the later click/release) while egui still has its text buffer.
+    let previous = map_press.then(|| {
+        ui.ctx().options_mut(|options| {
+            std::mem::replace(
+                &mut options.input_options.surrender_focus_on,
+                egui::SurrenderFocusOn::Presses,
+            )
+        })
+    });
+    let field = ui
+        .add(
+            egui::DragValue::new(&mut value)
+                .speed(0.1)
+                .fixed_decimals(1)
+                .range(EDITABLE_ELEVATIONS)
+                .clamp_existing_to_range(false)
+                .update_while_editing(false)
+                .custom_parser(|s| {
+                    if escape || stale {
+                        return None;
+                    }
+                    let input = parse(&s.trim().replace('−', "-"));
+                    invalid.set(input.is_none());
+                    input.map(number)
+                }),
+        )
+        .on_hover_text("Drag or type an elevation. Up and Down adjust it by 0.1.");
+    if let Some(previous) = previous {
+        ui.ctx()
+            .options_mut(|options| options.input_options.surrender_focus_on = previous);
+    }
+    let cancelled = field.lost_focus() && escape;
+    if invalid.get() || cancelled {
+        ui.data_mut(|data| data.insert_temp(rejected, true));
+    }
     // Arrow keys bypass egui's clamp when a loaded height can be outside the edit range.
-    if invalid.get() {
+    if invalid.get() || cancelled {
         *message = Some(HINT.into());
     } else if value != number(*height) {
         if let Some(level) = parse(&value.to_string()) {
@@ -751,6 +804,7 @@ fn elevation_field(ui: &mut egui::Ui, height: &mut Elevation, message: &mut Opti
             }
         }
     }
+    !(invalid.get() || cancelled || map_press && field.has_focus())
 }
 
 fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) {
@@ -763,9 +817,16 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) {
         } else {
             "Elevation"
         });
-        ui.push_id(("paint_height", session.map_id().0), |ui| {
-            elevation_field(ui, &mut session.elevation, &mut editor.message);
-        });
+        let map_press = editor.canvas.has_map_press(ui.ctx());
+        let ready = ui
+            .push_id(("paint_height", session.map_id().0), |ui| {
+                elevation_field(ui, &mut session.elevation, &mut editor.message, map_press)
+            })
+            .inner;
+        if !ready {
+            // Do not perform an elevation-dependent edit at the previous level.
+            editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
+        }
         ui.separator();
         if editor.canvas.inspection.picking {
             ui.strong("Inspect");
@@ -943,6 +1004,382 @@ mod tests {
                             .is_some_and(|hint| hint.starts_with(' '))
                 })
         })
+    }
+
+    fn elevation_harness(root: &std::path::Path, scale: f32) -> Harness<'static, Editor> {
+        let mut editor = crate::shortcuts::tests::editor(root);
+        editor
+            .canvas
+            .set_view(crate::canvas::View::new(vec2(0.5, 0.5), 40.0));
+        let mut h = Harness::builder()
+            .with_size(vec2(1366., 768.) / scale)
+            .with_pixels_per_point(scale)
+            .build_ui_state(
+                |ui, editor| {
+                    crate::shortcuts::route(ui.ctx(), editor);
+                    show(ui, editor);
+                },
+                editor,
+            );
+        h.run();
+        h
+    }
+
+    fn begin_elevation_input(h: &mut Harness<'_, Editor>, text: &str) {
+        h.get_by_role(Role::SpinButton).click();
+        h.run();
+        h.input_mut().events.push(egui::Event::Text(text.into()));
+    }
+
+    fn tile_center(h: &Harness<'_, Editor>, x: i32, z: i32) -> egui::Pos2 {
+        let (rect, view) = h.state().canvas.drawn.unwrap();
+        view.to_screen(rect, egui::pos2(x as f32 + 0.5, z as f32 + 0.5))
+    }
+
+    fn elevation_button(h: &mut Harness<'_, Editor>, pos: egui::Pos2, pressed: bool) {
+        h.input_mut().events.extend([
+            egui::Event::PointerMoved(pos),
+            egui::Event::PointerButton {
+                pos,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            },
+        ]);
+    }
+
+    #[test]
+    fn paint_elevation_blur_commits_to_the_same_press_without_enter() {
+        use bdrpg::spatial::Cell;
+        for (scale, split, input, exact) in [
+            (1., true, "−0.6", "-0.6"),
+            (1.5, true, "0.6", "0.6"),
+            (1., false, "2", "2"),
+            (1.5, false, "−0.6", "-0.6"),
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = elevation_harness(root.path(), scale);
+            begin_elevation_input(&mut h, input);
+            if split {
+                h.run(); // The native key and initial press normally arrive in separate updates.
+            }
+            let pos = tile_center(&h, 0, 0);
+            elevation_button(&mut h, pos, true);
+            if split {
+                h.run(); // Resolve the focused number before taking ownership of this stroke.
+            }
+            elevation_button(&mut h, pos, false);
+            h.run();
+            let session = &h.state().session;
+            let target = Cell {
+                x: 0,
+                z: 0,
+                level: exact.parse().unwrap(),
+            };
+            assert_eq!(session.elevation, target.level, "{scale}x / split {split}");
+            assert!(
+                session.map().dungeon().at(target).is_some(),
+                "{scale}x / split {split}"
+            );
+            assert!(session.map().dungeon().at(Cell::new(0, 0, 0)).is_none());
+            assert!(h.state_mut().session.undo());
+            assert!(h.state().session.map().dungeon().floors().is_empty());
+        }
+    }
+
+    #[test]
+    fn paint_elevation_blur_rejects_invalid_paint_instead_of_using_old_height() {
+        for (scale, text) in [(1., "1.29"), (1.5, "1.29"), (1., "-12.1"), (1.5, "oops")] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = elevation_harness(root.path(), scale);
+            let level = "0.6".parse().unwrap();
+            h.state_mut().session.elevation = level;
+            h.run();
+            begin_elevation_input(&mut h, text);
+            h.run();
+            let pos = tile_center(&h, 0, 0);
+            elevation_button(&mut h, pos, true);
+            h.run();
+            elevation_button(&mut h, pos, false);
+            h.run();
+            let editor = h.state();
+            assert_eq!(editor.session.elevation, level);
+            assert!(
+                editor.session.map().dungeon().floors().is_empty(),
+                "{scale}x / {text}"
+            );
+            assert!(!editor.session.can_undo());
+            assert!(!editor.session.unsaved());
+            assert!(editor
+                .message
+                .as_deref()
+                .unwrap()
+                .contains("Enter an elevation"));
+            elevation_button(&mut h, pos, true);
+            elevation_button(&mut h, pos, false);
+            h.run();
+            assert_eq!(
+                h.state()
+                    .session
+                    .map()
+                    .dungeon()
+                    .floors()
+                    .values()
+                    .next()
+                    .unwrap()
+                    .level,
+                level
+            );
+        }
+    }
+
+    #[test]
+    fn paint_elevation_blur_fills_only_at_the_new_height() {
+        use bdrpg::spatial::Cell;
+        for scale in [1., 1.5] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = elevation_harness(root.path(), scale);
+            let lower = "-0.6".parse().unwrap();
+            let session = &mut h.state_mut().session;
+            session.elevation = lower;
+            for z in -1..=1 {
+                for x in -1..=1 {
+                    if (x, z) != (0, 0) {
+                        session.begin_stroke((x as f32 + 0.5, z as f32 + 0.5));
+                        assert!(session.finish_stroke().unwrap());
+                    }
+                }
+            }
+            let revision = session.revision();
+            session.elevation = Elevation::from_level(0);
+            session.tool = Tool::Fill;
+            h.run();
+            begin_elevation_input(&mut h, "-0.6");
+            let pos = tile_center(&h, 0, 0);
+            elevation_button(&mut h, pos, true);
+            h.run(); // Fill is dispatched on press, even before any click or release.
+            let session = &h.state().session;
+            let dungeon = session.map().dungeon();
+            assert!(
+                dungeon
+                    .at(Cell {
+                        x: 0,
+                        z: 0,
+                        level: lower
+                    })
+                    .is_some(),
+                "{scale}x"
+            );
+            assert!(dungeon.at(Cell::new(0, 0, 0)).is_none());
+            assert_eq!(session.tool, Tool::Fill);
+            assert_eq!(session.revision(), revision + 1);
+            elevation_button(&mut h, pos, false);
+            h.run();
+            assert_eq!(h.state().session.revision(), revision + 1);
+
+            // Were parsing to fall back to the current height, the same fill would
+            // erase the entire pocket. Never turn an invalid draft into that edit.
+            begin_elevation_input(&mut h, "1.29");
+            elevation_button(&mut h, pos, true);
+            elevation_button(&mut h, pos, false);
+            h.run();
+            assert_eq!(h.state().session.revision(), revision + 1);
+            assert_eq!(h.state().session.map().dungeon().floors().len(), 9);
+        }
+    }
+
+    #[test]
+    fn paint_elevation_blur_preserves_the_visible_canvas_cell_when_auto_framed() {
+        use bdrpg::spatial::Cell;
+        let root = tempfile::tempdir().unwrap();
+        let mut h = elevation_harness(root.path(), 1.5);
+        let upper = "0.6".parse().unwrap();
+        let session = &mut h.state_mut().session;
+        session.begin_stroke((0.5, 0.5));
+        assert!(session.finish_stroke().unwrap());
+        session.elevation = upper;
+        session.begin_stroke((20.5, 0.5));
+        assert!(session.finish_stroke().unwrap());
+        session.elevation = Elevation::from_level(0);
+        h.state_mut().canvas.switch_map(None);
+        h.run();
+        begin_elevation_input(&mut h, "0.6");
+        let same_cell = tile_center(&h, 0, 0);
+        elevation_button(&mut h, same_cell, true);
+        elevation_button(&mut h, same_cell, false);
+        h.run();
+        let dungeon = h.state().session.map().dungeon();
+        assert!(dungeon
+            .at(Cell {
+                x: 0,
+                z: 0,
+                level: upper
+            })
+            .is_some());
+        assert!(dungeon
+            .at(Cell {
+                x: 20,
+                z: 0,
+                level: upper
+            })
+            .is_some());
+        assert_eq!(dungeon.floors().len(), 3);
+    }
+
+    #[test]
+    fn paint_elevation_blur_validates_an_inspector_edit_before_applying_it() {
+        use bdrpg::dungeon::NodeId;
+        for (scale, split) in [(1., false), (1., true), (1.5, false), (1.5, true)] {
+            for label in ["Set start here", "Smooth uphill"] {
+                let root = tempfile::tempdir().unwrap();
+                let mut h = elevation_harness(root.path(), scale);
+                let session = &mut h.state_mut().session;
+                session.begin_stroke((0.5, 0.5));
+                assert!(session.finish_stroke().unwrap());
+                let revision = session.revision();
+                h.run();
+                h.get_by_label("Outliner").click();
+                h.run();
+                h.get_by_label("Tile Space #1   (0, 0)").click();
+                h.run();
+                let button = h.get_by_label(label).rect().center();
+                begin_elevation_input(&mut h, "1.29");
+                elevation_button(&mut h, button, true);
+                if split {
+                    h.step();
+                }
+                elevation_button(&mut h, button, false);
+                h.run();
+                assert_eq!(h.state().session.revision(), revision, "{scale}x / {label}");
+                assert!(h
+                    .state()
+                    .message
+                    .as_deref()
+                    .unwrap()
+                    .contains("Enter an elevation"));
+                let selected = |editor: &Editor| editor.canvas.inspection.current(&editor.session);
+                assert_eq!(
+                    selected(h.state()),
+                    Some(crate::inspect::Target::Tile(NodeId(1)))
+                );
+
+                begin_elevation_input(&mut h, "-0.6");
+                let button = h.get_by_label(label).rect().center();
+                elevation_button(&mut h, button, true);
+                if split {
+                    h.step();
+                }
+                elevation_button(&mut h, button, false);
+                h.run();
+                assert_eq!(
+                    h.state().session.revision(),
+                    revision + 1,
+                    "{scale}x / {label}"
+                );
+                assert_eq!(h.state().session.elevation.tenths(), -6);
+                assert_eq!(
+                    selected(h.state()),
+                    Some(crate::inspect::Target::Tile(NodeId(1)))
+                );
+                assert!(h.state_mut().session.undo());
+            }
+        }
+    }
+
+    #[test]
+    fn paint_elevation_blur_keeps_exact_boundary_and_erase_targets() {
+        use bdrpg::dungeon::BoundaryKind;
+        use bdrpg::spatial::{Cell, Side};
+        let root = tempfile::tempdir().unwrap();
+        let mut h = elevation_harness(root.path(), 1.5);
+        let old = Elevation::from_level(0);
+        let upper = "0.6".parse().unwrap();
+        let ordinary = Cell::new(0, 0, 0);
+        let raised = Cell {
+            level: upper,
+            ..ordinary
+        };
+        let session = &mut h.state_mut().session;
+        for level in [old, upper] {
+            session.elevation = level;
+            session.begin_stroke((0.5, 0.5));
+            assert!(session.finish_stroke().unwrap());
+        }
+        session.elevation = old;
+        session.tool = Tool::Wall;
+        session.begin_stroke((0.9, 0.5));
+        assert!(session.finish_stroke().unwrap());
+        h.run();
+
+        for (tool, expected) in [
+            (Tool::Wall, Some(BoundaryKind::Wall)),
+            (Tool::Door, Some(BoundaryKind::Door)),
+            (Tool::Opening, Some(BoundaryKind::Opening)),
+            (Tool::Clear, None),
+            (Tool::Erase, None),
+        ] {
+            h.state_mut().session.elevation = old;
+            h.state_mut().session.tool = tool;
+            h.run();
+            begin_elevation_input(&mut h, "0.6");
+            let pos = tile_center(&h, 0, 0) + vec2(16., 0.);
+            elevation_button(&mut h, pos, true);
+            h.run();
+            elevation_button(&mut h, pos, false);
+            h.run();
+            let session = &h.state().session;
+            let dungeon = session.map().dungeon();
+            assert_eq!(session.tool, tool);
+            assert_eq!(session.elevation, upper);
+            assert!(dungeon.at(ordinary).is_some());
+            assert_eq!(dungeon.at(raised).is_some(), tool != Tool::Erase);
+            assert_eq!(
+                dungeon.boundaries()[&ordinary.edge(Side::East)].kind,
+                BoundaryKind::Wall
+            );
+            assert_eq!(
+                dungeon
+                    .boundaries()
+                    .get(&raised.edge(Side::East))
+                    .map(|b| b.kind),
+                expected,
+                "{tool:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn paint_elevation_escape_discards_draft_without_forwarding_a_batched_press() {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = elevation_harness(root.path(), 1.5);
+        begin_elevation_input(&mut h, "0.6");
+        h.run();
+        for pressed in [true, false] {
+            h.input_mut().events.push(egui::Event::Key {
+                key: Key::Escape,
+                physical_key: None,
+                pressed,
+                repeat: false,
+                modifiers: egui::Modifiers::NONE,
+            });
+        }
+        let pos = tile_center(&h, 0, 0);
+        elevation_button(&mut h, pos, true);
+        elevation_button(&mut h, pos, false);
+        h.run();
+        assert_eq!(h.state().session.elevation, Elevation::from_level(0));
+        assert!(!h.state().session.unsaved());
+        assert!(!h.state().session.can_undo());
+        elevation_button(&mut h, pos, true);
+        elevation_button(&mut h, pos, false);
+        h.run();
+        assert!(h
+            .state()
+            .session
+            .map()
+            .dungeon()
+            .at(bdrpg::spatial::Cell::new(0, 0, 0))
+            .is_some());
     }
 
     #[test]
