@@ -226,23 +226,18 @@ fn preview_speed_scales_steps_and_stairs_but_not_turns_or_motion_in_progress() {
         .unwrap();
     let s = editor(root.path(), dungeon).session;
     let map = s.compiled();
-    for (speed, step, climb) in [(0.5, 0.48, 0.88), (1., 0.24, 0.44), (1.5, 0.16, 0.44 / 1.5)] {
+    for (move_key, speed, step, climb) in [
+        (Control::Forward, 0.5, 0.48, 0.88),
+        (Control::Forward, 1., 0.24, 0.44),
+        (Control::Forward, 1.5, 0.16, 0.44 / 1.5),
+        (Control::Run, 0.5, 0.24, 0.44),
+        (Control::Run, 1., 0.12, 0.22),
+        (Control::Run, 1.5, 0.08, 0.22 / 1.5),
+    ] {
         let mut play = playing(&s, Player::launch(map, None).unwrap());
         for (control, to, link, turn, seconds) in [
-            (
-                Control::Forward,
-                foot,
-                Some(LinkId::Neighbor(start, foot)),
-                0,
-                step,
-            ),
-            (
-                Control::Forward,
-                landing,
-                Some(LinkId::Transition(stair)),
-                0,
-                climb,
-            ),
+            (move_key, foot, Some(LinkId::Neighbor(start, foot)), 0, step),
+            (move_key, landing, Some(LinkId::Transition(stair)), 0, climb),
             (Control::Right, landing, None, 1, 0.16),
         ] {
             let from = play.walk.as_ref().unwrap().player.node;
@@ -334,6 +329,152 @@ fn play_here_uses_the_clear_upper_tile_when_start_is_blocked() {
     assert_eq!(e.session.revision(), 1);
 }
 
+fn run_hall(root: &Path) -> Editor {
+    let dungeon = Dungeon::default()
+        .edited(&[
+            Edit::Paint(NodeId(1), Cell::new(0, 3, 0)),
+            Edit::Paint(NodeId(2), Cell::new(0, 2, 0)),
+            Edit::Paint(NodeId(3), Cell::new(0, 1, 0)),
+            Edit::Paint(NodeId(4), Cell::new(0, 0, 0)),
+            Edit::SetExteriorWalls(true),
+            Edit::SetStart(Some(NodeId(1))),
+        ])
+        .unwrap();
+    editor(root, dungeon)
+}
+
+fn run_press() -> egui::Event {
+    egui::Event::Key {
+        key: Key::ArrowUp,
+        physical_key: None,
+        modifiers: egui::Modifiers::SHIFT,
+        pressed: true,
+        repeat: false,
+    }
+}
+
+#[test]
+fn dropping_a_modifier_or_focus_even_within_one_frame_disarms_run() {
+    use egui::Event::{ModifiersChanged, WindowFocused};
+    use egui::Modifiers;
+    let shift = ModifiersChanged(Modifiers::SHIFT);
+    for interruption in [
+        vec![ModifiersChanged(Modifiers::NONE), shift.clone()],
+        vec![
+            ModifiersChanged(Modifiers::SHIFT | Modifiers::ALT),
+            shift.clone(),
+        ],
+        vec![WindowFocused(false), WindowFocused(true)],
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = harness(run_hall(root.path()));
+        h.get_by_label("Play").click();
+        h.run();
+        h.input_mut().events = vec![shift.clone(), run_press()];
+        h.step();
+        h.input_mut().time = Some(10.);
+        h.step();
+        h.get_by_label("Tile Space #2 · North · r0");
+        h.input_mut().time = None;
+        h.input_mut().events = interruption;
+        h.run();
+        h.get_by_label("Tile Space #2 · North · r0");
+    }
+}
+
+#[test]
+fn tapping_run_moves_once_and_a_hold_reaches_each_tile_then_stops_at_the_wall() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(run_hall(root.path()));
+    h.get_by_label("Play").click();
+    h.run();
+    h.key_press_modifiers(egui::Modifiers::SHIFT, Key::ArrowUp);
+    h.run();
+    h.get_by_label("Tile Space #2 · North · r0");
+    h.key_press(Key::ArrowDown);
+    h.run();
+
+    h.event(egui::Event::ModifiersChanged(egui::Modifiers::SHIFT));
+    h.event(run_press());
+    h.step();
+    let mut visited = Vec::new();
+    let mut bumps = 0;
+    let mut nudging = false;
+    for _ in 0..32 {
+        let walk = h.state().play.walk.as_ref().unwrap();
+        if visited.last() != Some(&walk.player.node) {
+            visited.push(walk.player.node);
+        }
+        bumps += usize::from(walk.bump.is_some() && !nudging);
+        nudging = walk.bump.is_some();
+        h.event(run_press());
+        h.step();
+    }
+    assert_eq!(visited, [NodeId(2), NodeId(3), NodeId(4)]);
+    assert_eq!(bumps, 1);
+    assert!(!nudging);
+    h.get_by_label("North: exterior wall");
+    let s = &h.state().session;
+    assert!(!s.unsaved() && !s.can_undo() && !s.can_redo());
+}
+
+#[test]
+fn a_remapped_run_needs_a_fresh_press_after_an_interruption() {
+    for interruption in ["release", "pause", "stop", "menu", "turn"] {
+        let root = tempfile::tempdir().unwrap();
+        let mut e = run_hall(root.path());
+        let config = tempfile::tempdir().unwrap();
+        let path = config.path().join("shortcuts.conf");
+        std::fs::write(&path, "Preview run=J\n").unwrap();
+        e.keymap = crate::shortcuts::Keymap::from_path(Ok(path), e.session.directory());
+        let mut h = harness(e);
+        h.get_by_label("Play").click();
+        h.run();
+        h.get_by_label("Hold J to run");
+        h.key_down(Key::J);
+        h.step();
+        h.get_by_label("Tile Space #2 · North · r0");
+        match interruption {
+            "release" => h.key_up(Key::J),
+            "pause" | "stop" => {
+                let (stop, start) = if interruption == "stop" {
+                    ("Stop", "Play")
+                } else {
+                    ("Pause", "Resume")
+                };
+                h.get_by_label(stop).click();
+                h.run();
+                h.get_by_label(start).click();
+            }
+            "menu" => {
+                h.get_by_label("View").click();
+                h.run();
+                h.key_press(Key::Escape);
+            }
+            _ => h.key_press(Key::ArrowRight),
+        }
+        h.run();
+        if interruption != "release" {
+            h.key_down(Key::J);
+            h.run();
+            h.key_up(Key::J);
+            h.run();
+        }
+        let walk = h.state().play.walk.as_ref().unwrap();
+        assert!(walk.blocked.is_none(), "{interruption}");
+        let expected = if interruption == "stop" { 1 } else { 2 };
+        assert_eq!(walk.player.node, NodeId(expected), "{interruption}");
+        if interruption == "turn" {
+            h.get_by_label("Tile Space #2 · East · r0");
+            h.key_press(Key::ArrowLeft);
+            h.run();
+        }
+        h.key_down(Key::J);
+        h.run();
+        h.get_by_label("Tile Space #4 · North · r0");
+    }
+}
+
 #[test]
 fn remapped_movement_uses_only_fresh_keys_during_play() {
     let root = tempfile::tempdir().unwrap();
@@ -417,6 +558,7 @@ fn a_long_wall_id_and_the_controls_are_readable_on_hover() {
     };
     h.get_by_label("Play").click();
     h.run();
+    assert!(visible(&h, "Hold Shift+Up to run"));
     h.key_press(Key::ArrowUp);
     h.run();
     let short = "North: blocked by Wall #12345";

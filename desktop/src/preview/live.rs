@@ -5,6 +5,7 @@ use bdrpg::spatial::{Cell, Edge, Side};
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum Control {
     Forward,
+    Run,
     Back,
     Left,
     Right,
@@ -106,7 +107,7 @@ impl Player {
             wall: None,
         })?;
         let direction = match control {
-            Control::Forward => self.facing,
+            Control::Forward | Control::Run => self.facing,
             Control::Back => self.facing.opposite(),
             Control::Left | Control::Right => {
                 let right = match self.facing {
@@ -392,14 +393,16 @@ mod tests {
             assert_eq!(player, start);
             player.act(&map, Right, unexpected_permission).unwrap();
             let east = player;
-            let mut asked = None;
-            let result = player.act(&map, Forward, |link| {
-                asked = Some(link.travel);
-                false
-            });
-            assert_eq!(asked, expected);
-            assert_eq!(result, refused(reason, None));
-            assert_eq!(player, east);
+            for control in [Forward, Control::Run] {
+                let mut asked = None;
+                let result = player.act(&map, control, |link| {
+                    asked = Some(link.travel);
+                    false
+                });
+                assert_eq!(asked, expected);
+                assert_eq!(result, refused(reason, None));
+                assert_eq!(player, east);
+            }
             if expected.is_some() {
                 assert_eq!(
                     player.act(&map, Forward, |_| true),

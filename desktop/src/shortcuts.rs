@@ -63,6 +63,8 @@ struct Binding {
     shortcut: KeyboardShortcut,
 }
 
+const RUN: &str = "Preview run";
+
 fn defaults() -> Vec<Binding> {
     use Action::*;
     let command = Modifiers::COMMAND;
@@ -94,6 +96,12 @@ fn defaults() -> Vec<Binding> {
     ] {
         bindings.push(bind(Preview(control), name, Modifiers::NONE, key));
     }
+    bindings.push(bind(
+        Preview(Control::Run),
+        RUN,
+        Modifiers::SHIFT,
+        Key::ArrowUp,
+    ));
     bindings
 }
 
@@ -112,6 +120,10 @@ fn press(event: &Event) -> Option<KeyboardShortcut> {
     else {
         return None;
     };
+    shortcut(key, modifiers)
+}
+
+fn shortcut(key: Key, modifiers: Modifiers) -> Option<KeyboardShortcut> {
     if cfg!(target_os = "macos") && modifiers.ctrl && !modifiers.command {
         return None;
     }
@@ -150,6 +162,7 @@ pub fn route(ctx: &egui::Context, editor: &mut Editor) {
         || editor.renaming.is_some()
         || ctx.egui_wants_keyboard_input()
     {
+        editor.play.hold_run(&editor.session, false);
         if ctx.text_edit_focused() && !matches!(editor.dialog, Some(dialogs::Dialog::Shortcuts(_)))
         {
             // keyboard_events sends AltGr text immediately before its key. TextEdit
@@ -180,6 +193,7 @@ pub fn route(ctx: &egui::Context, editor: &mut Editor) {
         && editor.canvas.blocked_map_press_pass != Some(pass)
         && !egui::Popup::is_any_open(ctx)
         && ctx.input(preview_input);
+    let mut run_held = preview && ctx.input(|input| editor.keymap.run_held(input));
     ctx.input_mut(|input| {
         input.events.retain(|event| {
             let Some(key) = press(event) else { return true };
@@ -200,6 +214,7 @@ pub fn route(ctx: &egui::Context, editor: &mut Editor) {
     });
     // A shortcut opening a dialog or changing the map takes priority over movement.
     if actions.iter().any(|a| !matches!(a, Action::Preview(_))) {
+        run_held = false;
         actions.retain(|a| !matches!(a, Action::Preview(_)));
     }
     for action in actions {
@@ -222,6 +237,7 @@ pub fn route(ctx: &egui::Context, editor: &mut Editor) {
             break;
         }
     }
+    editor.play.hold_run(&editor.session, run_held);
 }
 
 fn validate(
@@ -338,6 +354,26 @@ fn read(path: &Path, project: &Path) -> Result<Vec<Binding>, String> {
         binding.shortcut =
             parse_shortcut(value).ok_or_else(|| format!("Invalid shortcut for {name}"))?;
     }
+    if !seen.contains(&RUN) {
+        // Only the four older Preview bindings can occupy an arrow combination.
+        let action = Action::Preview(Control::Run);
+        let run = [
+            Modifiers::SHIFT,
+            Modifiers::COMMAND,
+            Modifiers::ALT,
+            Modifiers::COMMAND | Modifiers::SHIFT,
+            Modifiers::ALT | Modifiers::SHIFT,
+        ]
+        .into_iter()
+        .map(|mods| KeyboardShortcut::new(mods, Key::ArrowUp))
+        .find(|&key| validate(&bindings, action, key).is_ok())
+        .ok_or("No free Up shortcut for Preview run")?;
+        bindings
+            .iter_mut()
+            .find(|b| b.action == action)
+            .unwrap()
+            .shortcut = run;
+    }
     for binding in &bindings {
         validate(&bindings, binding.action, binding.shortcut)?;
     }
@@ -373,14 +409,33 @@ impl Keymap {
         Self { bindings, path }
     }
 
+    fn binding(&self, action: Action) -> KeyboardShortcut {
+        self.bindings
+            .iter()
+            .find(|b| b.action == action)
+            .expect("action has a binding")
+            .shortcut
+    }
+
     pub fn hint(&self, action: Action) -> String {
-        display(
-            self.bindings
-                .iter()
-                .find(|b| b.action == action)
-                .expect("action has a binding")
-                .shortcut,
-        )
+        display(self.binding(action))
+    }
+
+    fn run_held(&self, input: &egui::InputState) -> bool {
+        let run = self.binding(Action::Preview(Control::Run));
+        let matches = |mods| shortcut(run.logical_key, mods) == Some(run);
+        if !input.key_down(run.logical_key) || !matches(input.modifiers) {
+            return false;
+        }
+        for event in input.events.iter().rev() {
+            if let Some(key) = press(event) {
+                return key == run;
+            }
+            if matches!(event, Event::ModifiersChanged(mods) if !matches(*mods)) {
+                return false;
+            }
+        }
+        true
     }
 
     pub fn edit(&self) -> ShortcutDialog {
@@ -607,6 +662,44 @@ pub(crate) mod tests {
         assert!(validate(&reopened.bindings, Action::Palette, up).is_err());
         let delete = KeyboardShortcut::new(Modifiers::NONE, Key::Delete);
         assert!(validate(&reopened.bindings, forward, delete).is_err());
+    }
+
+    #[test]
+    fn old_preview_bindings_keep_their_keys_when_shift_up_is_taken() {
+        let root = tempfile::tempdir().unwrap();
+        let project = root.path().join("project");
+        fs::create_dir(&project).unwrap();
+        let path = root.path().join("shortcuts.conf");
+        let previous = "Wall=J\nPreview forward=Shift+Up\nPreview back=Ctrl+Up\n\
+                        Preview turn left=Alt+Up\nPreview turn right=Ctrl+Shift+Up\n";
+        fs::write(&path, previous).unwrap();
+        let mut keys = Keymap::from_path(Ok(path.clone()), &project);
+        assert_eq!(keys.hint(Action::Brush(Tool::Wall)), "J");
+        let run = Action::Preview(Control::Run);
+        assert_eq!(keys.binding(run), parse_shortcut("Alt+Shift+Up").unwrap());
+        assert_eq!(fs::read_to_string(&path).unwrap(), previous);
+        let mut draft = keys.edit();
+        let index = draft.bindings.iter().position(|b| b.action == run).unwrap();
+        draft.recording = Some(index);
+        let ctx = egui::Context::default();
+        ctx.run_ui(input(Modifiers::SHIFT, Key::ArrowUp), |ui| {
+            draft.capture(ui.ctx())
+        })
+        .drop_without_applying_deltas();
+        assert!(draft.error.as_deref().unwrap().contains("Preview forward"));
+        ctx.run_ui(input(Modifiers::NONE, Key::K), |ui| draft.capture(ui.ctx()))
+            .drop_without_applying_deltas();
+        keys.save(&draft.bindings, &project).unwrap();
+        let saved = fs::read_to_string(&path).unwrap();
+        for entry in previous.lines() {
+            assert!(saved.lines().any(|line| line == entry), "{entry}");
+        }
+        assert_eq!(Keymap::from_path(Ok(path.clone()), &project).hint(run), "K");
+
+        for invalid in ["Open=Alt+Shift+Up", "Preview run=Shift+Up"] {
+            fs::write(&path, format!("{previous}{invalid}\n")).unwrap();
+            assert!(read(&path, &project).is_err());
+        }
     }
 
     #[test]

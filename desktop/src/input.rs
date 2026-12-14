@@ -95,7 +95,14 @@ fn preserve_press_modifiers(
     for event in events.read() {
         match event {
             WindowEvent::KeyboardInput(key) if key.window == *window => {
-                if !keys.update(key) {
+                let before = keys.modifiers();
+                if keys.update(key) {
+                    // A release and re-press can leave the frame's final modifiers unchanged.
+                    let after = keys.modifiers();
+                    if after != before {
+                        keyboard.push(Event::ModifiersChanged(after));
+                    }
+                } else {
                     keyboard_events(
                         key,
                         &mut keys,
@@ -307,6 +314,10 @@ fn batched_shortcuts_keep_their_modifiers_and_do_not_type_over_a_selection() {
         (KeyCode::KeyC, Key::Character("c".into()), Pressed),
         (KeyCode::CapsLock, Key::Control, Released),
         (KeyCode::KeyE, Key::Character("e".into()), Pressed),
+        (KeyCode::ShiftLeft, Key::Shift, Pressed),
+        (KeyCode::ArrowUp, Key::ArrowUp, Pressed),
+        (KeyCode::ShiftLeft, Key::Shift, Released),
+        (KeyCode::ShiftLeft, Key::Shift, Pressed),
     ] {
         world.write_message(WindowEvent::KeyboardInput(KeyboardInput {
             key_code,
@@ -324,12 +335,17 @@ fn batched_shortcuts_keep_their_modifiers_and_do_not_type_over_a_selection() {
         .drain()
         .map(|msg| msg.event)
         .collect();
-    assert!(
-        matches!(events.first(), Some(Event::Key { key:egui::Key::O, modifiers, .. }) if modifiers.ctrl)
-    );
+    assert!(matches!(events.as_slice(), [
+        Event::ModifiersChanged(_),
+        Event::Key { key:egui::Key::O, modifiers, .. },
+        ..,
+        Event::Key { key:egui::Key::ArrowUp, .. },
+        Event::ModifiersChanged(released),
+        Event::ModifiersChanged(held),
+    ] if modifiers.ctrl && *released == Modifiers::NONE && *held == Modifiers::SHIFT));
     let edits: Vec<_> = events
         .into_iter()
-        .filter(|e| !matches!(e, Event::Key { .. }))
+        .filter(|e| !matches!(e, Event::Key { .. } | Event::ModifiersChanged(_)))
         .collect();
     assert_eq!(
         edits,
