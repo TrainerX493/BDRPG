@@ -87,6 +87,29 @@ Exits from 288: [265, 287, 289]' project "$dir/abbey" 1 265 242 219 196 173 196 
 # reachability STATUS EXPECTED ARGS...: as walk, for the reachability report example.
 reachability() { run_example reachability "$@"; }
 
+# Run the reachability example and compare stdout and stderr separately, byte for byte, so a
+# swapped stream or a lost final newline fails too.
+reachability_exact() {
+    local expected_status=$1 expected_out=$2 expected_err=$3 dir status=0 same=1
+    shift 3
+    dir=$(mktemp -d) || return 1
+    RUSTFLAGS="-D warnings" cargo run -q --locked --offline --example reachability -- "$@" \
+        >"$dir/out" 2>"$dir/err" || status=$?
+    printf '%s' "$expected_out" >"$dir/want-out"
+    printf '%s' "$expected_err" >"$dir/want-err"
+    cmp -s "$dir/out" "$dir/want-out" && cmp -s "$dir/err" "$dir/want-err" || same=0
+    if [[ $status != "$expected_status" || $same == 0 ]]; then
+        printf 'reachability %s: exit %s (expected %s)\n--- stdout diff\n' \
+            "$*" "$status" "$expected_status" >&2
+        diff "$dir/want-out" "$dir/out" >&2
+        printf -- '--- stderr diff\n' >&2
+        diff "$dir/want-err" "$dir/err" >&2
+        rm -rf "$dir"
+        return 1
+    fi
+    rm -rf "$dir"
+}
+
 # Map 2 is the Archive with a wall for its door, Start on room 5 and an island room 6:
 # the portal to room 1 can't be undone, and nothing reaches room 6.
 # Map 1 is the Cardinal corridor with a floor at elevation 7 over its Start.
@@ -130,6 +153,8 @@ No way back: none' cardinal &&
 Reachable: 5 of 5 Tile Spaces
 Unreachable: none
 No way back: none' archive &&
+        reachability_exact 0 $'Start at 10 at (-1, 0) elevation 0\nReachable: 4 of 4 Tile Spaces\nUnreachable: none\nNo way back: none\n' '' cardinal &&
+        reachability_exact 1 '' "$usage"$'\n' bogus &&
         reachability 1 "$usage" &&
         reachability 1 "$usage" bogus &&
         reachability 1 "$usage" cardinal extra &&
