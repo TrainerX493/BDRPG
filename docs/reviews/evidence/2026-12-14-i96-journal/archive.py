@@ -217,19 +217,38 @@ def projections():
     return links, labels
 
 
+def exits(rows, stage):
+    values = {}
+    prefix = stage + " "
+    for line in rows:
+        key, sep, status = line.partition(" exit=")
+        if sep and key.startswith(prefix):
+            label = key.removeprefix(prefix)
+            if label in values:
+                raise ValueError(f"duplicate {stage} outcome: {label}")
+            values[label] = int(status.split()[0])
+    return values
+
+
+def check_labels():
+    sample = ["before same exit=0", "after same exit=101"]
+    assert exits(sample, "before") == {"same": 0}
+    assert exits(sample, "after") == {"same": 101}
+    for stage in ("before", "after"):
+        for code in (0, 101):
+            try:
+                exits(sample + [f"{stage} same exit={code}"], stage)
+            except ValueError as exc:
+                assert str(exc) == f"duplicate {stage} outcome: same"
+            else:
+                raise AssertionError("duplicate outcome accepted")
+
+
 def archive(root):
     # #63 gives adapter outcomes, not the command trace or a target.
     rows = read(root, "2026-12-12-i44-input/results.log",
                 "09d67aa2718a9c6bcef07cedb3b9c02fdba33a9d609993476b9d3a42d15e346d")
-    def exits(stage):
-        values = {}
-        for line in rows:
-            key, sep, status = line.partition(" exit=")
-            if sep and key.startswith(stage + " "):
-                assert key not in values
-                values[key.removeprefix(stage + " ")] = int(status.split()[0])
-        return values
-    before, after = exits("before"), exits("after")
+    before, after = exits(rows, "before"), exits(rows, "after")
     assert len(before) == 22 and before.keys() == after.keys()
     assert all(code in (0, 101) for code in before.values()) and not any(after.values())
     assert len([c for c in before.values() if c]) == 8
@@ -312,4 +331,5 @@ def archive(root):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Assertions required")
+    check_labels()
     archive(Path(sys.argv[1]))

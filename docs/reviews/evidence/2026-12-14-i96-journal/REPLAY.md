@@ -62,3 +62,7 @@ run python3 -IB "$kit/identity_checks/integrity.py" "$kit/identity" | cmp - "$ki
 ```
 
 [Additional independent checks](independent/fields.py) match 68 pairs of archived outcome labels and 1,230 synthetic Floor cases. [Integrity checks](CHECK.md) require the fixed digest and the complete ordered eight-entry list. The command without `--pins-only` also checks altered copies in a temporary directory. Those comparisons never modify the real declaration, installed files or signed sources. A successful run means the designated negative controls were **rejected**, not that a proof passed.
+
+[Independent contract check](independent/contract_r1c.py): `run python3 -IB "$kit/independent/contract_r1c.py" "$kit" | cmp - "$kit/independent/contract_r1c.txt"`. This calls the public pin check on eight altered inputs, with both stale and regenerated manifests. Only the original is accepted.
+
+The archive check accepts a shared label across two phases and rejects duplicates within either phase, even with identical exit codes. As a negative control, replacing `if label in values:` with `if key in values:` in a disposable copy of `archive.py` must give `duplicate outcome accepted` before any historical files are read.

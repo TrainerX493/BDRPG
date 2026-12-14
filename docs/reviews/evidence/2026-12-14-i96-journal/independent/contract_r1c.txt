@@ -1,0 +1,7 @@
+original entry 8: p:4/2:t2:b:t2:n2/4 p:4/2:t2:b:t2:n2/4
+left entry 8: p:4/2:t2:b:t2:n2/3 p:4/2:t2:b:t2:n2/4
+right entry 8: p:4/2:t2:b:t2:n2/4 p:4/2:t2:b:t2:n2/3
+both entry 8: p:4/2:t2:b:t2:n2/3 p:4/2:t2:b:t2:n2/3
+CLI: original accepted; 8 altered inputs rejected with stale and regenerated manifests.
+Both lists matched all 7 hand-derived duplicate, related, refusal and preference-clear observations.
+Journal: 21 facts, two pending Redos restored separately; final map marks M and 1.
