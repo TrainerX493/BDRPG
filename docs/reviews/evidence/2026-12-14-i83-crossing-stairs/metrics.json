@@ -1,0 +1,14 @@
+{
+  "title": "Clearance at crossing stairs",
+  "machine": "Intel Core i7-1185G7, x86-64 Linux, Rust 1.100.1, debug tests",
+  "metrics": [
+    {
+      "name": "False blocks at exactly 1800 mm",
+      "unit": "of 80",
+      "better": "lower",
+      "before": 12,
+      "after": 0,
+      "command": "cargo test --quiet -p bdrpg --test crossing_verdicts --locked --offline -- --nocapture"
+    }
+  ]
+}
