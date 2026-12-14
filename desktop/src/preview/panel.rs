@@ -17,7 +17,7 @@ struct Walk {
     revision: u64,
     player: Player,
     paused: bool,
-    blocked: Option<&'static str>,
+    blocked: Option<String>,
     motion: Option<Motion>,
     bump: Option<Bump>,
     pose: Pose,
@@ -155,8 +155,9 @@ impl Walk {
             hint(Control::Left),
             hint(Control::Right)
         );
-        if let Some(reason) = self.blocked {
-            ui.colored_label(ui.visuals().warn_fg_color, reason)
+        if let Some(reason) = &self.blocked {
+            let warning = egui::RichText::new(reason).color(ui.visuals().warn_fg_color);
+            ui.add(Label::new(warning).truncate())
                 .on_hover_text(controls);
         } else if self.paused {
             ui.weak("Paused");

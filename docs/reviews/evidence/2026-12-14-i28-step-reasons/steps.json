@@ -1,0 +1,239 @@
+{
+  "before": {
+    "clean_commit": "dc76547702f2476ba3d05d72674c0efcc6f34eec",
+    "binary_sha256": "e83863ae10cc40545c98b6bc2cf09b252f41d92711b9874be41f419bfaa172f7"
+  },
+  "after": {
+    "clean_commit": "ea27e6b555dfc98eab8dcd3e6f6826f6351a6b61",
+    "binary_sha256": "819b1ba5c4f61ffc6575be9d61071e5749b5b117f565f64dc645f142d303698a"
+  },
+  "base": "a665e946774684e1d5b511b4a2aa7f052e43d8d2",
+  "renderer": {
+    "backend": "Vulkan",
+    "driver": "Intel open-source Mesa driver",
+    "driver_info": "Mesa 26.3.1-arch1.3",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+  },
+  "live_scenarios": {
+    "abbey": {
+      "project_sha256": "16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe",
+      "step_sequence": [
+        19,
+        "Return",
+        "start",
+        "Down",
+        "exterior",
+        "Up",
+        "Up",
+        "Up",
+        "through",
+        "Left",
+        "Up",
+        "Up",
+        "Right",
+        "Up",
+        "Up",
+        "anchor",
+        "Up",
+        "authored",
+        "Down",
+        "back"
+      ]
+    },
+    "low-door": {
+      "project_sha256": "f10767edfefc7a419a67ac608938c9a3065e5a7623eed108fc4c6e941d278f57",
+      "step_sequence": [
+        19,
+        "Return",
+        "Up",
+        "Up",
+        "low-anchor",
+        "Up",
+        "low-door"
+      ]
+    }
+  },
+  "opening_comparisons": [
+    {
+      "size": [
+        1366,
+        768
+      ],
+      "scale": 1.0,
+      "theme": "dark",
+      "camera": {
+        "center": [
+          11.5,
+          6.5
+        ],
+        "viewport_points": [
+          210.0,
+          46.0,
+          926.0,
+          699.0
+        ],
+        "zoom": 28.9375
+      },
+      "sha256": "85b4a8452a6c1daf91bb0518493858a4d918f2507ecfa06ed6f6fdae53783474"
+    },
+    {
+      "size": [
+        1366,
+        768
+      ],
+      "scale": 1.5,
+      "theme": "dark",
+      "camera": {
+        "center": [
+          11.5,
+          6.5
+        ],
+        "viewport_points": [
+          210.34375,
+          67.0,
+          470.3125,
+          422.0
+        ],
+        "zoom": 14.697265625
+      },
+      "sha256": "9e07629ad4eb88acf542dce90f311bdf1703c178cd9b4fad1132bc5ec92fb67d"
+    },
+    {
+      "size": [
+        1366,
+        768
+      ],
+      "scale": 1.0,
+      "theme": "light",
+      "camera": {
+        "center": [
+          11.5,
+          6.5
+        ],
+        "viewport_points": [
+          210.0,
+          46.0,
+          926.0,
+          699.0
+        ],
+        "zoom": 28.9375
+      },
+      "sha256": "68c99bf0149838df71ea350b132397e3957141c30012d699cfef33aebe7033ea"
+    },
+    {
+      "size": [
+        1366,
+        768
+      ],
+      "scale": 1.5,
+      "theme": "light",
+      "camera": {
+        "center": [
+          11.5,
+          6.5
+        ],
+        "viewport_points": [
+          210.34375,
+          67.0,
+          470.3125,
+          422.0
+        ],
+        "zoom": 14.697265625
+      },
+      "sha256": "a1ba902e6f726b02c6eed9a47b86178652419ee23a608726ffa495835f120a44"
+    },
+    {
+      "size": [
+        1280,
+        720
+      ],
+      "scale": 1.0,
+      "theme": "dark",
+      "camera": {
+        "center": [
+          11.5,
+          6.5
+        ],
+        "viewport_points": [
+          210.0,
+          46.0,
+          840.0,
+          651.0
+        ],
+        "zoom": 26.25
+      },
+      "sha256": "3e58100cf0e9a1a7a6c8a390f4dc73a12596b73e182168152d5b28943ccc6fe2"
+    },
+    {
+      "size": [
+        1280,
+        720
+      ],
+      "scale": 1.5,
+      "theme": "dark",
+      "camera": {
+        "center": [
+          11.5,
+          6.5
+        ],
+        "viewport_points": [
+          210.34375,
+          67.0,
+          413.0,
+          390.0
+        ],
+        "zoom": 12.90625
+      },
+      "sha256": "6203174eaef1853c483765dd4c1d25a32c852b30e77388b035e75a67ac45a3de"
+    },
+    {
+      "size": [
+        1280,
+        720
+      ],
+      "scale": 1.0,
+      "theme": "light",
+      "camera": {
+        "center": [
+          11.5,
+          6.5
+        ],
+        "viewport_points": [
+          210.0,
+          46.0,
+          840.0,
+          651.0
+        ],
+        "zoom": 26.25
+      },
+      "sha256": "9c96e7c000686cd7d4327eb8a0f10f258df5d82bdffed5acc3ec6a729ba91e17"
+    },
+    {
+      "size": [
+        1280,
+        720
+      ],
+      "scale": 1.5,
+      "theme": "light",
+      "camera": {
+        "center": [
+          11.5,
+          6.5
+        ],
+        "viewport_points": [
+          210.34375,
+          67.0,
+          413.0,
+          390.0
+        ],
+        "zoom": 12.90625
+      },
+      "sha256": "67e377c54b51acad9194ed6fa70e7718f8aef23ba33ba671da86daff7a64a00d"
+    }
+  ],
+  "scripted_frames": 82,
+  "trace_sha256": "12664fcd7860a6f62f4e830864f1b787c0abfc03337cabcd53ee8f7ac274e94c",
+  "tour_video_sha256": "9cfef58a7241bd91a3125b6c0e27665e156204c42441493eca2d5fc256f3b156",
+  "evidence_commit": "94d4769f1c237bcd6eecb4fb0ba3614065fcae68",
+  "manifest_sha256": "4b505809c3a1129d9aacc270dd177c873a741af9f75306929d82d457cef48873"
+}

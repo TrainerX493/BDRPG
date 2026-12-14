@@ -17,6 +17,10 @@ fn corridor(root: &Path, start: Option<NodeId>) -> Editor {
             Edit::SetStart(start),
         ])
         .unwrap();
+    editor(root, dungeon)
+}
+
+fn editor(root: &Path, dungeon: Dungeon) -> Editor {
     let mut project = Project::default();
     project.add_map("Abbey".into(), dungeon.clone()).unwrap();
     project.add_map("Annex".into(), dungeon).unwrap();
@@ -281,13 +285,61 @@ fn live_dock_does_not_shrink_each_time_the_camera_moves() {
 }
 
 #[test]
+fn a_long_wall_id_and_the_controls_are_readable_on_hover() {
+    use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind};
+    use bdrpg::spatial::Side;
+    let root = tempfile::tempdir().unwrap();
+    let wall = |id| Boundary {
+        id: BoundaryId(id),
+        kind: BoundaryKind::Wall,
+    };
+    let dungeon = Dungeon::default()
+        .edited(&[
+            Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+            Edit::SetBoundary(NodeId(1), Side::North, wall(12345)),
+            Edit::SetBoundary(NodeId(1), Side::South, wall(u64::MAX)),
+            Edit::SetStart(Some(NodeId(1))),
+        ])
+        .unwrap();
+    let mut h = harness(editor(root.path(), dungeon));
+    let visible = |h: &Harness<'_, Editor>, label: &str| {
+        h.output().shapes.iter().any(|s| {
+            matches!(
+                &s.shape,
+                egui::Shape::Text(t) if t.galley.text() == label
+                    && !t.galley.elided && s.clip_rect.contains_rect(t.visual_bounding_rect())
+            )
+        })
+    };
+    h.get_by_label("Play").click();
+    h.run();
+    h.key_press(Key::ArrowUp);
+    h.run();
+    let short = "North: blocked by Wall #12345";
+    assert!(visible(&h, short));
+    let height = h.get_by_label(short).rect().height();
+    h.key_press(Key::ArrowDown);
+    h.run();
+    let long = "South: blocked by Wall #18446744073709551615";
+    assert_eq!(h.get_by_label(long).rect().height(), height);
+    assert!(!visible(&h, long));
+    h.get_by_label(long).hover();
+    h.run_steps(20);
+    assert!(visible(&h, long));
+    assert!(visible(&h, "Up/Down move · Left/Right turn"));
+}
+
+#[test]
 fn wall_contact_nudges_only_the_camera_then_returns_exactly() {
     use super::{Control, Playback, Player, Walk};
     let root = tempfile::tempdir().unwrap();
     let mut s = corridor(root.path(), Some(NodeId(8))).session;
     s.set_exterior_walls(true).unwrap();
     let map = s.compiled();
-    for (at, control, sign) in [(10, Control::Forward, -1.), (8, Control::Back, 1.)] {
+    for (at, control, sign, reason) in [
+        (10, Control::Forward, -1., "North: exterior wall"),
+        (8, Control::Back, 1., "South: exterior wall"),
+    ] {
         let player = Player::launch(map, Some(NodeId(at))).unwrap();
         let mut play = Playback(Some(Walk::start(&s, player)));
         play.command(&s, control);
@@ -305,7 +357,7 @@ fn wall_contact_nudges_only_the_camera_then_returns_exactly() {
         assert!((returning.eye[2] - anchor.eye[2] - sign * 0.03).abs() < 1e-9);
         assert_eq!(walk.camera(map, 0.18), anchor);
         assert!(walk.bump.is_none());
-        assert_eq!(walk.blocked, Some("No path this way"));
+        assert_eq!(walk.blocked.as_deref(), Some(reason));
         assert_eq!(walk.player, player);
     }
 }
@@ -329,7 +381,9 @@ fn wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step() {
     assert_eq!(walk.camera(map, 0.24), landed);
     assert!(walk.camera(map, 0.30).eye[2] < landed.eye[2]);
     play.pause();
+    play.command(&s, Control::Back);
     let walk = play.0.as_mut().unwrap();
+    assert_eq!(walk.blocked.as_deref(), Some("North: exterior wall"));
     assert_eq!(walk.camera(map, 0.31), landed);
     walk.set_paused(false);
     assert_eq!(walk.camera(map, 0.32), landed);
