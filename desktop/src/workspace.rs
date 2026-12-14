@@ -464,6 +464,7 @@ fn right_column(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
 }
 
 fn inspector(ui: &mut egui::Ui, editor: &mut Editor) {
+    ui.take_available_height();
     let selected = if editor.inventory.is_some() {
         if let Some(target) = editor.canvas.inspection.current(&editor.session) {
             inventory::inspector(ui, editor, target);

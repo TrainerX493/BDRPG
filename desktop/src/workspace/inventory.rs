@@ -600,6 +600,43 @@ mod tests {
         h.state().canvas.inspection.current(&h.state().session)
     }
 
+    fn inspector_rect(h: &Harness<'_, Editor>) -> egui::Rect {
+        egui::containers::panel::PanelState::load(&h.ctx, "inspector".into())
+            .unwrap()
+            .outer_rect
+    }
+
+    fn assert_details_visible(h: &Harness<'_, Editor>, target: Target, panel: egui::Rect) {
+        assert_eq!(inspector_rect(h).bottom(), panel.bottom());
+        let details = target.details(h.state().session.map().dungeon());
+        let (text, clip) = h
+            .output()
+            .shapes
+            .iter()
+            .find_map(|shape| match &shape.shape {
+                egui::Shape::Text(t) if t.galley.text() == details => Some((t, shape.clip_rect)),
+                _ => None,
+            })
+            .expect("Inspector details");
+        let bounds = text.visual_bounding_rect();
+        // Glyphs can snap left by a fraction of a pixel at 1.5×. Keep the vertical clip exact.
+        let snap = egui::vec2(1. / h.ctx.pixels_per_point(), 0.);
+        assert!(
+            !text.galley.elided && clip.expand2(snap).contains_rect(bounds),
+            "{target:?} panel {panel:?}, text {bounds:?}, clip {clip:?}, elided {}, {}×",
+            text.galley.elided,
+            h.ctx.pixels_per_point()
+        );
+        if matches!(target, Target::Tile(_)) {
+            let button = h.get_by_label("Set start here").rect();
+            assert!(
+                panel.top() <= button.top() && button.bottom() <= panel.bottom(),
+                "{target:?} in {panel:?}, button {button:?} at {}",
+                h.ctx.pixels_per_point()
+            );
+        }
+    }
+
     #[test]
     fn map_picks_walk_the_stack_reveal_the_row_and_never_change_the_paint_level() {
         use Target::{Link, Start, Tile};
@@ -607,8 +644,22 @@ mod tests {
         let mut project = Project::default();
         project.add_map("Abbey".into(), stacked()).unwrap();
         project.save(root.path()).unwrap();
-        for scale in [1., 1.5] {
+        for (scale, resize) in [(1., false), (1.5, false), (1., true), (1.5, true)] {
             let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+            if resize {
+                h.set_size(egui::vec2(1280., 720.) / scale);
+                h.run();
+                let divider = inspector_rect(&h).center_bottom();
+                let end = divider + egui::vec2(0., 65.);
+                h.hover_at(divider);
+                h.drag_at(divider);
+                h.hover_at(end);
+                h.drop_at(end);
+                h.run();
+            }
+            let panel = inspector_rect(&h);
+            let expected = if resize { 215. } else { 150. };
+            assert!((panel.height() - expected).abs() <= 1., "{panel:?}");
             let (frame, view) = h.state().canvas.drawn.unwrap();
             let at = frame.center() + (egui::vec2(5.5, -3.5) - view.center) * view.zoom;
             for target in [
@@ -628,15 +679,28 @@ mod tests {
                     row.accesskit_node().toggled(),
                     Some(egui::accesskit::Toggled::True)
                 );
-                assert!(h.query_by_value(&target.details(map)).is_some());
+                assert_details_visible(&h, target, panel);
             }
             click_at(&mut h, frame.center());
             let edge = Cell::new(6, -4, -2).edge(Side::West);
-            assert_eq!(current(&h), Some(Target::Boundary(edge, BoundaryId(7))));
+            let door = Target::Boundary(edge, BoundaryId(7));
+            assert_eq!(current(&h), Some(door));
+            assert_details_visible(&h, door, panel);
             assert!(h.query_by_label("Set start here").is_none());
             assert_eq!(h.state().session.elevation, Elevation(-2));
             assert_eq!(h.state().session.revision(), 0);
             assert!(!h.state().session.unsaved());
+            h.get_by_label("Map List").click();
+            h.run();
+            assert_eq!(inspector_rect(&h).bottom(), panel.bottom());
+            let label = h.get_by_label("Tile Spaces").rect();
+            assert!(
+                panel.top() <= label.top() && label.bottom() <= panel.bottom(),
+                "{panel:?}, label {label:?}"
+            );
+            h.get_by_label("Outliner").click();
+            h.run();
+            assert_details_visible(&h, door, panel);
             h.key_press(egui::Key::F);
             h.run();
             assert!(!h.state().canvas.inspection.picking);
@@ -653,6 +717,26 @@ mod tests {
                 .at(Cell::new(7, -4, -2))
                 .is_some());
         }
+    }
+
+    #[test]
+    fn moving_the_start_clears_its_selection_even_after_undo() {
+        let root = tempfile::tempdir().unwrap();
+        let mut project = Project::default();
+        let owner = project.add_map("Abbey".into(), stacked()).unwrap();
+        project.save(root.path()).unwrap();
+        let mut h = workspace(Session::open(root.path(), None).unwrap(), 1.);
+        let old = Target::Start(NodeId(91));
+        h.state_mut().canvas.inspection.select(owner, old);
+        h.run();
+        assert_eq!(current(&h), Some(old));
+        assert!(h.state_mut().session.set_start(NodeId(2)).unwrap());
+        h.run();
+        assert_eq!(current(&h), None);
+        assert!(h.state_mut().session.undo());
+        h.run();
+        assert_eq!(h.state().session.map().dungeon().start(), Some(NodeId(91)));
+        assert_eq!(current(&h), None);
     }
 
     #[test]
