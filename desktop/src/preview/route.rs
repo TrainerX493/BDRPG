@@ -243,6 +243,47 @@ mod tests {
     }
 
     #[test]
+    fn graded_door_reports_the_upper_lintel_before_permission_and_stays_put() {
+        use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind};
+        let high = Cell {
+            x: 0,
+            z: -1,
+            level: "0.6".parse().unwrap(),
+        };
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(Dimensions {
+                    door_height_mm: 1799,
+                    ..Dimensions::default()
+                }),
+                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+                Edit::Paint(NodeId(2), high),
+                Edit::SetStart(Some(NodeId(1))),
+                Edit::SetSmoothUphill(NodeId(1), true),
+                Edit::SetBoundary(
+                    NodeId(2),
+                    bdrpg::spatial::Side::South,
+                    Boundary {
+                        id: BoundaryId(1),
+                        kind: BoundaryKind::Door,
+                    },
+                ),
+            ])
+            .unwrap()
+            .compile();
+        assert_eq!(map.ramps().len(), 1);
+        let frames = run(&map, r#"{"seed":493,"steps":[{"deny":2},2]}"#).unwrap();
+        for step in &frames[1..] {
+            assert_eq!(step.data["verdict"], "blocked");
+            assert_eq!(step.data["actor"]["node"], 1);
+            assert!(step.data["permission"].is_null());
+            assert_eq!(step.data["cause"]["id"], 1);
+            assert_eq!(step.data["cause"]["level"], 0.6);
+            assert_eq!(step.pose, frames[0].pose);
+        }
+    }
+
+    #[test]
     fn obstruction_precedes_permission_and_parallel_links_have_no_winner() {
         let archive = archive::map();
         let low = archive
