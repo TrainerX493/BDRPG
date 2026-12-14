@@ -767,6 +767,43 @@ mod tests {
         }
     }
 
+    #[test]
+    fn clearing_the_search_brings_a_selection_far_down_the_list_back_into_view() {
+        let root = tempfile::tempdir().unwrap();
+        let mut project = Project::default();
+        let edits: Vec<_> = (0..512)
+            .map(|i| Edit::Paint(NodeId(i as u64 + 1), Cell::new(i % 32, i / 32, 0)))
+            .collect();
+        let owner = project
+            .add_map("Hall".into(), Dungeon::default().edited(&edits).unwrap())
+            .unwrap();
+        project.save(root.path()).unwrap();
+        let row = "Tile Space #400   (15, 12)";
+        for scale in [1., 1.5] {
+            let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+            let inspection = &mut h.state_mut().canvas.inspection;
+            inspection.select(owner, Target::Tile(NodeId(400)));
+            inspection.reveal = true;
+            h.run();
+            assert!(shown(&h, row), "{scale}×");
+            h.get_by_role(Role::TextInput).click();
+            h.run();
+            type_keys(&mut h, "7");
+            assert!(shown(&h, "Tile Space #7   (6, 0)") && !shown(&h, row));
+            h.get_by_role_and_label(Role::Button, "×").click();
+            h.run();
+            assert_eq!(find(&h), "");
+            assert!(!shown(&h, "Tile Space #7   (6, 0)"), "{scale}×");
+            let selected = h.get_by_role_and_label(Role::Button, row);
+            assert_eq!(
+                selected.accesskit_node().toggled(),
+                Some(egui::accesskit::Toggled::True)
+            );
+            assert!(selected.rect().bottom() < h.get_by_label("Brushes").rect().top());
+            assert_eq!(current(&h), Some(Target::Tile(NodeId(400))));
+        }
+    }
+
     fn panel(session: Session) -> Harness<'static, Editor> {
         let editor = Editor::new(session, Keymap::for_capture(), None, None);
         let mut panel = Harness::builder()
@@ -1067,12 +1104,21 @@ mod tests {
         click_at(&mut h, center);
         assert_eq!(current(&h), Some(first));
         assert_details_visible(&h, first, inspector_rect(&h));
+        // A search belongs to the map it was typed on.
+        h.get_by_role(Role::TextInput).click();
+        h.run();
+        type_keys(&mut h, "2");
+        assert!(shown(&h, "Elev. 2 · 1 of 1 Tile Space"));
         h.get_by_label("1 · Abbey").click();
         h.run();
+        assert_eq!(find(&h), "");
+        assert!(shown(&h, "Elev. 0 · 1 Tile Space") && shown(&h, "Elev. 2 · 1 Tile Space"));
         assert_eq!(current(&h), Some(first));
         assert_details_visible(&h, first, inspector_rect(&h));
         h.get_by_label("2 · Garden").click();
         h.run();
+        assert_eq!(find(&h), "");
+        assert!(shown(&h, "Elev. 0 · 1 Tile Space"));
         assert_eq!(current(&h), Some(first));
         click_at(&mut h, center);
         assert_eq!(current(&h), Some(first));
