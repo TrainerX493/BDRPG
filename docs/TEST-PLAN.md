@@ -36,6 +36,8 @@ For [Preview movement speed](reviews/evidence/2026-12-14-i28-preview-speed/READM
 
 For [Run in Preview](reviews/evidence/2026-12-14-i28-preview-run/README.md), compare holding Shift+Up from #288 with seven ordinary steps and one refusal at #127. Check every destination, stair timing, the final wall nudge and a remapped shortcut. Release, Pause, a turn, a menu, loss of focus or a map switch must not leave another step pending.
 
+For [looking left and right](reviews/evidence/2026-12-14-i28-preview-look/README.md), drag across the live view at Lantern Abbey #242 and release outside the image. The view should turn by up to 60° each way and return to the same frame. Check that a click and a vertical drag have no effect and that leaving the window, losing focus, Esc and Pause cancel the look. Verify the next northward step, heading, marker, revision and saved bytes.
+
 ## Scripted preview evidence · #22
 
 Run the [scripted motion check](agents/z-stack.md#scripted-motion) on an unedited Lantern Abbey fixture. The two runs have identical 82-line traces and a stable dock. Frame 27 shows access denied with the actor still on #242, frame 36 reaches #219 through the door, frame 54 reaches the upper landing #173 by stairs, and frame 81 reports no connection from #127. Inspect the video against the trace. Check a low doorway independently: it reports obstruction before runtime permission. Confirm the project bytes remain unchanged, existing output is refused and ordinary stills look the same without a tour. The capture does not establish interactive input, real-time performance or support for arbitrary geometry.
