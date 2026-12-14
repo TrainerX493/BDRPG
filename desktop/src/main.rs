@@ -382,9 +382,18 @@ fn ui(
     let editor = &mut *editor;
     let (window_id, window, parent) = *window;
 
-    // bevy_egui doesn't forward mouse CursorLeft as PointerGone.
+    // A captured pointer can report an outside position without a CursorLeft event.
     for event in window_events.read() {
-        if matches!(event, WindowEvent::CursorLeft(left) if left.window == window_id) {
+        let outside = match event {
+            WindowEvent::CursorLeft(left) => left.window == window_id,
+            WindowEvent::CursorMoved(moved) => {
+                moved.window == window_id
+                    && (!(0.0..window.width()).contains(&moved.position.x)
+                        || !(0.0..window.height()).contains(&moved.position.y))
+            }
+            _ => false,
+        };
+        if outside {
             editor.play.recenter();
         }
     }

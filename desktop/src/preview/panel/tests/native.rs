@@ -491,3 +491,89 @@ fn looking_needs_a_fresh_press_inside_preview_after_each_interruption() {
     assert_eq!(p.rendered(), p.walk().pose);
     assert_eq!(p.node(), 2);
 }
+
+#[test]
+fn captured_preview_look_ends_at_the_window_edge_not_the_image_edge() {
+    use bevy::input::mouse::{MouseButton, MouseButtonInput};
+    use bevy::prelude::Vec2;
+    use bevy::window::{CursorMoved, WindowResolution};
+    use bevy_egui::input::write_pointer_moved_and_button_messages_system;
+    use egui::pos2;
+
+    let (_root, mut p) = launched();
+    let window = p.window;
+    p.app.add_systems(
+        PreUpdate,
+        write_pointer_moved_and_button_messages_system.in_set(EguiInputSet::FocusContext),
+    );
+    let world = p.app.world_mut();
+    world
+        .resource_mut::<WindowToEguiContextMap>()
+        .window_to_contexts
+        .entry(window)
+        .or_default()
+        .insert(p.camera);
+    world.get_mut::<Window>(window).unwrap().resolution =
+        WindowResolution::new(1920, 1080).with_scale_factor_override(1.5);
+    let cursor = |pos: egui::Pos2| {
+        WindowEvent::CursorMoved(CursorMoved {
+            window,
+            position: Vec2::new(pos.x, pos.y),
+            delta: None,
+        })
+    };
+    let left_button = |state| {
+        WindowEvent::MouseButtonInput(MouseButtonInput {
+            window,
+            button: MouseButton::Left,
+            state,
+        })
+    };
+    let image = p.image();
+    let status = p
+        .shapes
+        .iter()
+        .find_map(|s| match &s.shape {
+            egui::Shape::Text(text) if text.galley.text() == "Tile Space #1 · North · r0" => {
+                Some(text.visual_bounding_rect().center())
+            }
+            _ => None,
+        })
+        .expect("visible Preview status");
+    let at = pos2(image.right() - 12., image.center().y);
+    let side = pos2(status.x, at.y);
+    let front = p.rendered();
+
+    p.step([cursor(at), left_button(Pressed), cursor(side)]);
+    let looking = p.rendered();
+    assert!(looking.yaw < front.yaw);
+    assert!(!image.contains(status));
+    p.step([cursor(status)]);
+    assert_eq!(p.rendered(), looking);
+    p.step([cursor(pos2(0., 0.))]);
+    assert!(p.rendered().yaw < front.yaw);
+    p.step([left_button(Released)]);
+    assert_eq!(p.rendered(), front);
+
+    for (outside, returns_in_batch) in [
+        (pos2(1290., side.y), false),
+        (pos2(1280., side.y), true),
+        (pos2(-1., side.y), false),
+        (pos2(side.x, 720.), true),
+        (pos2(side.x, -1.), false),
+        (pos2(side.x, f32::NAN), true),
+        (pos2(f32::INFINITY, side.y), true),
+    ] {
+        p.step([cursor(at), left_button(Pressed), cursor(side)]);
+        assert_eq!(p.rendered(), looking, "{outside:?}: fresh drag");
+        if returns_in_batch {
+            p.step([cursor(outside), cursor(side)]);
+        } else {
+            p.step([cursor(outside)]);
+        }
+        assert_eq!(p.rendered(), front, "{outside:?}: leave");
+        p.step([cursor(side)]);
+        assert_eq!(p.rendered(), front, "{outside:?}: re-entry");
+        p.step([left_button(Released)]);
+    }
+}
