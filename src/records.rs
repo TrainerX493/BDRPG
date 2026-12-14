@@ -32,6 +32,28 @@ pub struct SpatialRecords {
     pub exterior_walls: bool,
     pub stair_runs: Vec<TransitionId>,
     pub layout: LayoutRecords,
+    #[cfg_attr(
+        not(target_family = "wasm"),
+        serde(
+            default,
+            skip_serializing_if = "Vec::is_empty",
+            serialize_with = "legacy_smooth_serialize",
+            deserialize_with = "legacy_smooth_deserialize"
+        )
+    )]
+    pub smooth_uphill: Vec<NodeId>,
+}
+
+#[cfg(not(target_family = "wasm"))]
+fn legacy_smooth_serialize<S: serde::Serializer>(_: &[NodeId], _: S) -> Result<S::Ok, S::Error> {
+    Err(serde::ser::Error::custom("Smooth uphill needs cardinal v3"))
+}
+
+#[cfg(not(target_family = "wasm"))]
+fn legacy_smooth_deserialize<'de, D: serde::Deserializer<'de>>(
+    _: D,
+) -> Result<Vec<NodeId>, D::Error> {
+    Err(serde::de::Error::custom("Smooth uphill needs cardinal v3"))
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -51,6 +73,19 @@ pub struct MapRecords {
 }
 
 impl Dungeon {
+    pub fn requires_v3(&self) -> bool {
+        self.smooth_uphill_tiles().next().is_some()
+            || self
+                .floors()
+                .values()
+                .any(|c| c.level.whole_level().is_none())
+            || self
+                .layout()
+                .custom_surfaces()
+                .values()
+                .any(|s| s.level.whole_level().is_none())
+    }
+
     /// Choose the lowest adjacent floor ID as the representative for each shared boundary.
     pub fn records(&self) -> MapRecords {
         let mut seen = BTreeSet::new();
@@ -83,6 +118,7 @@ impl Dungeon {
                 exterior_walls: self.exterior_walls,
                 stair_runs: self.stair_runs.iter().copied().collect(),
                 layout: self.layout.records(),
+                smooth_uphill: self.smooth_uphill_tiles().collect(),
             }),
         }
     }
@@ -103,6 +139,15 @@ impl Dungeon {
                 record.side,
                 record.boundary,
             ));
+        }
+        if let Some(spatial) = &records.spatial {
+            let mut seen = BTreeSet::new();
+            for &id in &spatial.smooth_uphill {
+                if !seen.insert(id) {
+                    return Err(EditError::DuplicateSmoothUphill(id));
+                }
+                edits.push(Edit::SetSmoothUphill(id, true));
+            }
         }
         edits.extend(records.transitions.iter().copied().map(Edit::AddTransition));
         edits.push(Edit::SetStart(records.start));

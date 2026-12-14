@@ -122,7 +122,7 @@ impl fmt::Display for MapEditError {
             Self::Edit(EditError::Occupied(cell)) => write!(
                 f,
                 "cell ({}, {}) at elevation {} already has a floor (Occupied)",
-                cell.x, cell.z, cell.level.0
+                cell.x, cell.z, cell.level
             ),
             Self::Edit(EditError::EdgeOccupied(edge)) => {
                 let [[ax, az], [bx, bz]] = edge.endpoints();
@@ -130,7 +130,7 @@ impl fmt::Display for MapEditError {
                     f,
                     "the side from ({ax}, {az}) to ({bx}, {bz}) at elevation {} already has a \
                      boundary (EdgeOccupied)",
-                    edge.level().0
+                    edge.level()
                 )
             }
             Self::Edit(err) => write!(f, "{err:?}"),
