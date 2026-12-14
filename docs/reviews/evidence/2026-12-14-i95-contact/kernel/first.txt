@@ -1,0 +1,13 @@
+axis A S m thickness wall_minus_slab_sign want got
+x 0 6 4 1920 0 wall wall
+x 0 66 43 1920 1 slab slab
+x 0 66 44 1920 0 wall slab
+z 0 66 44 1920 0 wall slab
+x 2 66 44 1920 0 wall slab
+z 2 66 44 1920 0 wall slab
+x 0 66 45 1920 -1 wall wall
+x 0 132 88 1920 0 wall slab
+z 0 132 88 1920 0 wall slab
+x 2 132 88 1920 0 wall slab
+z 2 132 88 1920 0 wall slab
+wrong ordered: 0/364; ties: 8/56

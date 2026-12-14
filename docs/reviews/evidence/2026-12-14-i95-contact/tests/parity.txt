@@ -1,0 +1,4 @@
+seed 95, 192 originals: {'no legs': 48, 'boxes': 602, 'flat': 297, 'blocked': 47, 'later leg': 10, 'positive entry': 18, 'legs': 504, 'stationary': 22, 'clear': 97}
+queries 422 Counter({'clear': 326, 'blocked': 96})
+corpus SHA-256 fa0af93deaad759e65267106361e027488f4afd4ab53e64ddf9f990db16f987e
+model and specification both match every exact observation

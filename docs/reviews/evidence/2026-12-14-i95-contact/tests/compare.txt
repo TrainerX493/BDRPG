@@ -1,0 +1,12 @@
+Mutation                  Exact              Mutant
+always blocked            Clear              Blocked(wall)
+always clear              Blocked(wall)      Clear
+ignore wall               Blocked(wall)      Clear
+insertion before time     Blocked(slab)      Blocked(wall)
+last wins tie             Blocked(wall)      Blocked(roof)
+rounded graze             Clear              Blocked(roof)
+rounded tie               Blocked(wall)      Blocked(roof)
+closed standing only      Clear              Blocked(roof)
+shrink by 10^-6 mm        Blocked(tread)     Clear
+time before leg           Blocked(early)     Blocked(touch)
+seed 95, 192 originals: {'no legs': 48, 'boxes': 602, 'flat': 297, 'blocked': 47, 'later leg': 10, 'positive entry': 18, 'legs': 504, 'stationary': 22, 'clear': 97}
