@@ -21,7 +21,7 @@ These steps describe the planned workflow. For a tour of the current native edit
 
 Proposed map layers include footprints, boundaries, elevation coloring, connectors, entities, annotations and an optional graph overlay. Use the inspector to distinguish overlapping surfaces by elevation and ID. A text component may hold literal or localized content, an anchor, display mode and trigger. Start with interaction-triggered text. Proximity, facing, styling and timed dismissal are proposals.
 
-For native controls, use left-drag to paint, right-click for the Quick Tool Palette, middle-drag to pan and cursor-centered zoom. Reserve Map View right-click for the palette. Single-cell and rectangular sampling wait for P5 ([owner clarification](https://github.com/TrainerX493/BDRPG/issues/28#issuecomment-7654200903)). Provide map tabs, lightweight inactive documents, aligned read-only comparison overlays and Front/Side/Top cycling. See [Master §7](MASTER-DEVELOPMENT-DIRECTIVE.md#7-editor-workflow).
+For native controls, use left-drag to paint, right-click for the Quick Tool Palette, middle-drag to pan and cursor-centered zoom. Reserve Map View right-click for the palette. Single-cell and rectangular sampling wait for P5 ([owner clarification](https://github.com/TrainerX493/BDRPG/issues/28#issuecomment-7654200903)). Aligned read-only comparison overlays and Front/Side/Top cycling are still planned. See [Master §7](MASTER-DEVELOPMENT-DIRECTIVE.md#7-editor-workflow).
 
 ## Native editor
 
@@ -79,7 +79,13 @@ A new project starts with one empty map in a folder that doesn't already hold a 
 
 If the project file a save would replace can't be read, the editor names the problem and replaces nothing. Keep a copy and save copies the unreadable file to `project.unreadable-1.json` (or the next free number) and then saves. The first save of a project from an older version keeps the original as `project.pre-v2.json`, and the status bar says so.
 
-The Map List shows each map's ID and name, with the open map in amber. Click a map to show it in the Inspector, and double-click it or press Enter to open it in the Map View. The + button adds a map. Right-click a map to open, rename or delete it, or to add one. Adding, renaming and deleting maps are not undo steps: they reach the project file when you save. A project keeps at least one map, and a deleted map's ID is never reused.
+The Map List shows each map's ID and name, with the active map in amber. Click a map once to see its details without leaving your current map. Double-click it or press Enter on its row to open it.
+
+When two or more maps are open, their tabs appear above the Map View. Click a tab to return to the same view, paint elevation and selection. Scroll over the tabs to see more. Hover over a shortened name to read it in full.
+
+Click **×** on an inactive tab to close the tab without deleting the map. Closing a tab does not discard edits or undo history. Saving still saves the whole project. Open tabs and camera positions are not written to disk.
+
+The + button adds a map. Right-click a map to open, rename or delete it, or to add one. Adding, renaming and deleting maps are not undo steps: they reach the project file when you save. A project keeps at least one map, and a deleted map's ID is never reused.
 
 The status bar shows the open map, its revision, whether the project has unsaved changes and whether a preview could start from the map's start floor. Undoing a paint made since the last save still shows unsaved changes, because the painted floor's ID stays used and saving would record that.
 
