@@ -26,6 +26,7 @@ pub fn plugin(app: &mut App) {
         .input_system_settings
         .run_write_keyboard_input_messages_system = false;
     app.init_resource::<FrameStart>()
+        .init_resource::<HeldKeys>()
         .add_systems(
             PreUpdate,
             (
@@ -74,7 +75,7 @@ fn preserve_press_modifiers(
     mut start: ResMut<FrameStart>,
     window: Single<Entity, With<PrimaryWindow>>,
     context: Single<Entity, With<PrimaryEguiContext>>,
-    mut keys: Local<HeldKeys>,
+    mut keys: ResMut<HeldKeys>,
     mut clipboard: Option<ResMut<EguiClipboard>>,
 ) {
     let mut keyboard = Vec::new();
@@ -95,14 +96,7 @@ fn preserve_press_modifiers(
     for event in events.read() {
         match event {
             WindowEvent::KeyboardInput(key) if key.window == *window => {
-                let before = keys.modifiers();
-                if keys.update(key) {
-                    // A release and re-press can leave the frame's final modifiers unchanged.
-                    let after = keys.modifiers();
-                    if after != before {
-                        keyboard.push(Event::ModifiersChanged(after));
-                    }
-                } else {
+                if !keys.update(key) {
                     keyboard_events(
                         key,
                         &mut keys,
@@ -144,16 +138,18 @@ enum Modifier {
 
 // The logical key names the modifier, so Caps Lock remapped to Ctrl counts as Ctrl.
 // Each physical key keeps its own entry, so releasing one side leaves the other held.
-#[derive(Default)]
-struct HeldKeys {
+#[derive(Default, Resource)]
+pub(crate) struct HeldKeys {
     modifiers: Vec<(KeyCode, Modifier)>,
     pressed: HashMap<KeyCode, egui::Key>,
+    uninterrupted: Option<egui::Key>,
 }
 
 impl HeldKeys {
     fn blur(&mut self, events: &mut Vec<Event>) {
         self.modifiers.clear();
         self.pressed.clear();
+        self.uninterrupted = None;
         events.push(Event::WindowFocused(false));
     }
 
@@ -168,19 +164,25 @@ impl HeldKeys {
             let logical = self.pressed.remove(&key.key_code)?;
             // Up and keypad Up share one egui key. Neither may repeat after it goes up.
             self.pressed.retain(|_, other| *other != logical);
+            if self.uninterrupted == Some(logical) {
+                self.uninterrupted = None;
+            }
             return Some(logical);
         }
         if key.repeat {
             return self.pressed.get(&key.key_code).copied();
         }
         let logical = bevy_to_egui_key(&key.logical_key).or(physical)?;
+        if !self.pressed.values().any(|&held| held == logical) {
+            self.uninterrupted = Some(logical);
+        }
         self.pressed.insert(key.key_code, logical);
         Some(logical)
     }
 
     /// Returns whether a modifier or a system shortcut owns the event.
     fn update(&mut self, key: &KeyboardInput) -> bool {
-        let system = !cfg!(target_os = "macos") && self.holds(Modifier::Super);
+        let system = self.system_owns_keyboard();
         if system && key.repeat && key.state.is_pressed() {
             return true;
         }
@@ -205,6 +207,8 @@ impl HeldKeys {
             .modifiers
             .iter()
             .position(|(code, _)| *code == key.key_code);
+        // Check the whole chord, including Super on platforms where egui omits it.
+        let before = (self.modifiers(), system);
         match (key.state, held, modifier) {
             (ButtonState::Released, Some(index), _) => {
                 self.modifiers.swap_remove(index);
@@ -219,7 +223,18 @@ impl HeldKeys {
             (_, None, None) => return false,
             _ => {}
         }
+        if before != (self.modifiers(), self.system_owns_keyboard()) {
+            self.uninterrupted = None;
+        }
         true
+    }
+
+    pub(crate) fn uninterrupted_modifiers(&self, key: egui::Key) -> Option<Modifiers> {
+        (self.uninterrupted == Some(key)).then(|| self.modifiers())
+    }
+
+    fn system_owns_keyboard(&self) -> bool {
+        !cfg!(target_os = "macos") && self.holds(Modifier::Super)
     }
 
     fn holds(&self, modifier: Modifier) -> bool {
@@ -295,6 +310,7 @@ fn batched_shortcuts_keep_their_modifiers_and_do_not_type_over_a_selection() {
     world.init_resource::<Messages<WindowEvent>>();
     world.init_resource::<Messages<EguiInputEvent>>();
     world.init_resource::<FrameStart>();
+    world.init_resource::<HeldKeys>();
     let window = world.spawn(PrimaryWindow).id();
     world.spawn(PrimaryEguiContext);
     for (key_code, logical_key, state) in [
@@ -314,10 +330,6 @@ fn batched_shortcuts_keep_their_modifiers_and_do_not_type_over_a_selection() {
         (KeyCode::KeyC, Key::Character("c".into()), Pressed),
         (KeyCode::CapsLock, Key::Control, Released),
         (KeyCode::KeyE, Key::Character("e".into()), Pressed),
-        (KeyCode::ShiftLeft, Key::Shift, Pressed),
-        (KeyCode::ArrowUp, Key::ArrowUp, Pressed),
-        (KeyCode::ShiftLeft, Key::Shift, Released),
-        (KeyCode::ShiftLeft, Key::Shift, Pressed),
     ] {
         world.write_message(WindowEvent::KeyboardInput(KeyboardInput {
             key_code,
@@ -335,17 +347,12 @@ fn batched_shortcuts_keep_their_modifiers_and_do_not_type_over_a_selection() {
         .drain()
         .map(|msg| msg.event)
         .collect();
-    assert!(matches!(events.as_slice(), [
-        Event::ModifiersChanged(_),
-        Event::Key { key:egui::Key::O, modifiers, .. },
-        ..,
-        Event::Key { key:egui::Key::ArrowUp, .. },
-        Event::ModifiersChanged(released),
-        Event::ModifiersChanged(held),
-    ] if modifiers.ctrl && *released == Modifiers::NONE && *held == Modifiers::SHIFT));
+    assert!(
+        matches!(events.first(), Some(Event::Key { key:egui::Key::O, modifiers, .. }) if modifiers.ctrl)
+    );
     let edits: Vec<_> = events
         .into_iter()
-        .filter(|e| !matches!(e, Event::Key { .. } | Event::ModifiersChanged(_)))
+        .filter(|e| !matches!(e, Event::Key { .. }))
         .collect();
     assert_eq!(
         edits,

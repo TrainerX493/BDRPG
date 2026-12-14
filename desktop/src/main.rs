@@ -374,6 +374,7 @@ fn ui(
     mut contexts: EguiContexts,
     mut editor: ResMut<Editor>,
     window: Single<(&Window, Option<&RawHandleWrapper>), With<PrimaryWindow>>,
+    keys: Option<Res<input::HeldKeys>>,
     mut exit: MessageWriter<AppExit>,
 ) -> Result {
     let ctx = contexts.ctx_mut()?.clone();
@@ -393,7 +394,7 @@ fn ui(
     let interrupted =
         !window.focused || ctx.input(|i| i.events.contains(&egui::Event::WindowFocused(false)));
     // Let Undo cancel the active gesture instead of undoing an earlier edit.
-    shortcuts::route(&ctx, editor);
+    shortcuts::route_native(&ctx, editor, keys.as_deref());
     if interrupted && editor.bench.is_none() {
         editor.session.cancel_stroke();
         editor.canvas.blocked_map_press_pass = Some(ctx.cumulative_pass_nr());

@@ -1,4 +1,5 @@
 use crate::dialogs::{self, After, Purpose};
+use crate::input::HeldKeys;
 use crate::preview::Control;
 use crate::{workspace::BRUSHES, Editor};
 use bevy_egui::egui::{self, Event, Key, KeyboardShortcut, ModifierNames, Modifiers};
@@ -156,7 +157,12 @@ fn preview_input(input: &egui::InputState) -> bool {
         })
 }
 
+#[cfg(test)]
 pub fn route(ctx: &egui::Context, editor: &mut Editor) {
+    route_native(ctx, editor, None);
+}
+
+pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&HeldKeys>) {
     if !editor.was_focused
         || editor.dialog.is_some()
         || editor.renaming.is_some()
@@ -193,7 +199,7 @@ pub fn route(ctx: &egui::Context, editor: &mut Editor) {
         && editor.canvas.blocked_map_press_pass != Some(pass)
         && !egui::Popup::is_any_open(ctx)
         && ctx.input(preview_input);
-    let mut run_held = preview && ctx.input(|input| editor.keymap.run_held(input));
+    let mut run_held = preview && keys.is_some_and(|keys| editor.keymap.run_held(keys));
     ctx.input_mut(|input| {
         input.events.retain(|event| {
             let Some(key) = press(event) else { return true };
@@ -421,21 +427,11 @@ impl Keymap {
         display(self.binding(action))
     }
 
-    fn run_held(&self, input: &egui::InputState) -> bool {
+    fn run_held(&self, keys: &HeldKeys) -> bool {
         let run = self.binding(Action::Preview(Control::Run));
-        let matches = |mods| shortcut(run.logical_key, mods) == Some(run);
-        if !input.key_down(run.logical_key) || !matches(input.modifiers) {
-            return false;
-        }
-        for event in input.events.iter().rev() {
-            if let Some(key) = press(event) {
-                return key == run;
-            }
-            if matches!(event, Event::ModifiersChanged(mods) if !matches(*mods)) {
-                return false;
-            }
-        }
-        true
+        keys.uninterrupted_modifiers(run.logical_key)
+            .and_then(|mods| shortcut(run.logical_key, mods))
+            == Some(run)
     }
 
     pub fn edit(&self) -> ShortcutDialog {
