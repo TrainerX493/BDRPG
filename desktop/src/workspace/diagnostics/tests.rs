@@ -159,6 +159,40 @@ fn drawn(h: &App) -> (usize, bool, bool) {
 }
 
 #[test]
+fn map_tabs_replace_the_graph_even_with_both_sidebars_closed() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = app(&root, fixture(), vec2(1366., 768.), 1.5);
+    toggle(&mut h, "Links");
+    let blocked = "Blocked #21 to #22";
+    let target = Some(Target::Tile(NodeId(21)));
+    h.get_by_label(blocked).click();
+    h.run();
+    assert_selected(&h, blocked, target);
+    assert_eq!(drawn(&h), (4, true, true));
+
+    let editor = h.state_mut();
+    editor.left_open = false;
+    editor.right_open = false;
+    editor.open_from_list(MapId(2));
+    h.run();
+    let editor = h.state();
+    assert!(editor.session.compiled().links().is_empty());
+    assert_eq!(drawn(&h), (0, false, false));
+    let problems = &editor.canvas.diagnostics;
+    assert!(problems.show_links && problems.selected().is_none());
+    assert_eq!(problems.rows.len(), 1);
+    assert_eq!(problems.rows[0].label, "Missing start");
+
+    h.get_by_label("1 · Abbey").click();
+    h.run();
+    assert_eq!(drawn(&h), (4, true, true));
+    h.state_mut().right_open = true;
+    h.run();
+    assert_selected(&h, blocked, target);
+    assert!(!h.state().session.unsaved());
+}
+
+#[test]
 fn filters_and_independent_overlay_switches_change_the_drawing_not_the_map() {
     let root = tempfile::tempdir().unwrap();
     let mut h = app(&root, fixture(), vec2(1366., 768.), 1.5);
