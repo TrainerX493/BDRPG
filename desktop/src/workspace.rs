@@ -310,6 +310,25 @@ fn add_map(editor: &mut Editor) {
     }
 }
 
+// inventory::clicked has already checked every primary press and release against this row.
+fn batched_pair(input: &egui::InputState) -> bool {
+    input
+        .events
+        .iter()
+        .filter(|event| {
+            matches!(
+                event,
+                egui::Event::PointerButton {
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    ..
+                }
+            )
+        })
+        .nth(1)
+        .is_some()
+}
+
 fn map_list(ui: &mut egui::Ui, editor: &mut Editor) {
     let before_click = if ui.input(|i| i.pointer.any_click()) {
         editor.tabs.inspected_before_click.take()
@@ -351,15 +370,18 @@ fn map_list(ui: &mut egui::Ui, editor: &mut Editor) {
                 "Double-click or press Enter to open"
             });
         if inventory::clicked(&row) && inventory::allowed(ui.ctx(), editor) {
-            let prior = before_click.filter(|&(clicked, _)| clicked == id);
-            // egui can count the end of two quick double-clicks on different rows as a triple.
-            let double = row.double_clicked() || (row.triple_clicked() && prior.is_some());
+            // egui counts clicks across nearby rows, and rapid pairs can end in a triple.
+            let batched = ui.input(batched_pair);
+            let prior = before_click.filter(|&(clicked, _)| clicked == id && !batched);
+            let double =
+                (row.double_clicked() || row.triple_clicked()) && (batched || prior.is_some());
             if double || (row.has_focus() && ui.input(|i| i.key_pressed(Key::Enter))) {
                 // A single click inspects immediately; an opening pair must not change the old tab.
                 if let Some((_, inspected)) = prior.filter(|_| double) {
                     editor.selected = inspected;
                 }
                 editor.open_from_list(id);
+                row.surrender_focus();
             } else {
                 if row.clicked_by(egui::PointerButton::Primary) {
                     editor.tabs.inspected_before_click = Some((id, editor.selected));
@@ -954,6 +976,100 @@ mod tests {
         check("4  Pier", 1, 1, 4);
         check("3  Walk", 2, 3, 3);
         check("1 · Map 1", 1, 1, 4);
+    }
+
+    fn tab_workspace(root: &std::path::Path, scale: f32) -> Harness<'static, Editor> {
+        let mut editor = crate::shortcuts::tests::editor(root);
+        editor.session.add_map("Court").unwrap();
+        editor.session.add_map("Walk").unwrap();
+        editor.session.save().unwrap();
+        let mut h = Harness::builder()
+            .with_size(vec2(1366., 768.) / scale)
+            .with_pixels_per_point(scale)
+            .with_step_dt(1. / 60.)
+            .with_max_steps(64)
+            .build_ui_state(
+                |ui, editor| {
+                    crate::shortcuts::route(ui.ctx(), editor);
+                    show(ui, editor);
+                },
+                editor,
+            );
+        h.run();
+        h
+    }
+
+    #[test]
+    fn map_tabs_open_only_on_a_pair_of_clicks_on_the_same_row() {
+        for scale in [1., 1.5] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = tab_workspace(root.path(), scale);
+            let court = h.get_by_label("2  Court").rect().center_bottom() - vec2(0., 0.5);
+            let walk = h.get_by_label("3  Walk").rect().center_top() + vec2(0., 0.5);
+            assert!(court.distance(walk) < 6.);
+            for (pos, count, open, selected) in [
+                (court, 1, 1, 2),
+                (walk, 1, 1, 3),
+                (court, 1, 1, 2),
+                (court, 1, 2, 2),
+                (walk, 2, 3, 3),
+            ] {
+                h.hover_at(pos);
+                h.step();
+                for _ in 0..count {
+                    for pressed in [true, false] {
+                        h.input_mut().events.push(egui::Event::PointerButton {
+                            pos,
+                            button: egui::PointerButton::Primary,
+                            pressed,
+                            modifiers: egui::Modifiers::NONE,
+                        });
+                    }
+                }
+                h.run_steps(3);
+                assert_eq!(h.state().session.map_id(), MapId(open));
+                assert_eq!(h.state().selected, MapId(selected));
+            }
+            h.get_by_label("1 · Map 1").click();
+            h.run();
+            assert_eq!(h.state().selected, MapId(3));
+            h.get_by_label("2 · Court").click();
+            h.run();
+            assert_eq!(h.state().selected, MapId(2));
+        }
+    }
+
+    #[test]
+    fn map_tabs_and_rows_release_keyboard_focus_for_save_and_undo() {
+        for scale in [1., 1.5] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = tab_workspace(root.path(), scale);
+            for (label, id) in [("2  Court", 2), ("1 · Map 1", 1), ("1 · Map 1", 1)] {
+                for _ in 0..80 {
+                    if h.get_by_label(label).is_focused() {
+                        break;
+                    }
+                    h.key_press(Key::Tab);
+                    h.run();
+                }
+                assert!(h.get_by_label(label).is_focused());
+                h.key_press(Key::Enter);
+                h.run();
+                let session = &mut h.state_mut().session;
+                assert_eq!(session.map_id(), MapId(id));
+                session.begin_stroke((0.5, 0.5));
+                assert!(session.finish_stroke().unwrap());
+                assert!(session.unsaved());
+                let ctrl = egui::Modifiers::COMMAND | egui::Modifiers::CTRL;
+                h.key_press_modifiers(ctrl, Key::S);
+                h.run();
+                assert!(!h.state().session.unsaved(), "{label}");
+                h.key_press_modifiers(ctrl, Key::Z);
+                h.run();
+                assert!(h.state().session.can_redo(), "{label}");
+                assert_eq!(h.state().session.revision(), 0);
+            }
+        }
     }
 
     #[test]

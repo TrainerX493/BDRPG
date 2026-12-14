@@ -1,5 +1,5 @@
 //! Only the active map owns a compiled revision, a draw plan and an Outliner index.
-use super::inventory;
+use super::{diagnostics, inventory};
 use crate::canvas::View;
 use crate::Editor;
 use bdrpg::project::MapId;
@@ -32,6 +32,7 @@ struct TabState {
     view: Option<View>,
     elevation: Elevation,
     inspected_row: MapId,
+    diagnostic: Option<diagnostics::Choice>,
 }
 
 impl Editor {
@@ -45,22 +46,24 @@ impl Editor {
         if !maps.contains_key(&self.selected) {
             self.selected = id;
         }
-        let view = if let Some(tab) = self.tabs.open.iter_mut().find(|tab| tab.id == id) {
-            let Some(saved) = tab.saved.take() else {
-                return;
-            };
-            self.selected = if maps.contains_key(&saved.inspected_row) {
-                saved.inspected_row
+        let (view, diagnostic) =
+            if let Some(tab) = self.tabs.open.iter_mut().find(|tab| tab.id == id) {
+                let Some(saved) = tab.saved.take() else {
+                    return;
+                };
+                self.selected = if maps.contains_key(&saved.inspected_row) {
+                    saved.inspected_row
+                } else {
+                    id
+                };
+                self.session.elevation = saved.elevation;
+                (saved.view, saved.diagnostic)
             } else {
-                id
+                self.tabs.open.push(MapTab { id, saved: None });
+                (None, None)
             };
-            self.session.elevation = saved.elevation;
-            saved.view
-        } else {
-            self.tabs.open.push(MapTab { id, saved: None });
-            None
-        };
         self.canvas.switch_map(view);
+        self.canvas.diagnostics.choice = diagnostic;
         self.tabs.inspected_before_click = None;
         if let Some(index) = &mut self.inventory {
             *index = inventory::Inventory::default();
@@ -80,6 +83,7 @@ impl Editor {
             view: self.canvas.drawn.map(|(_, view)| view),
             elevation,
             inspected_row: self.selected,
+            diagnostic: self.canvas.diagnostics.choice.take(),
         });
         self.selected = id;
         self.sync_tabs();
@@ -103,6 +107,7 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
     let reveal = editor.tabs.revealed.replace(layout) != Some(layout);
     let mut switch = None;
     let mut close = None;
+    let allowed = inventory::allowed(ui.ctx(), editor);
     ui.style_mut().always_scroll_the_only_direction = true;
     ui.spacing_mut().scroll = egui::style::ScrollStyle {
         foreground_color: true,
@@ -131,6 +136,12 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
                                 Button::selectable(id == active, &title).truncate(),
                             )
                             .on_hover_text(&title);
+                        if allowed && inventory::clicked(&response) {
+                            response.surrender_focus();
+                            if id != active {
+                                switch = Some(id);
+                            }
+                        }
                         if id == active {
                             if reveal {
                                 response.scroll_to_me_animation(
@@ -140,22 +151,17 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
                             }
                             return;
                         }
-                        if inventory::clicked(&response) {
-                            switch = Some(id);
-                        }
                         let button = ui
                             .add_sized([21., 22.], Button::new("×").frame(false))
                             .on_hover_text(format!("Close tab {title} without deleting the map"));
-                        if inventory::clicked(&button) {
+                        if allowed && inventory::clicked(&button) {
+                            button.surrender_focus();
                             close = Some(id);
                         }
                     });
                 }
             });
         });
-    if !inventory::allowed(ui.ctx(), editor) {
-        return;
-    }
     if let Some(id) = switch {
         editor.switch_tab(id);
         ui.ctx().request_repaint();
