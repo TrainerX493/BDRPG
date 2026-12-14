@@ -22,6 +22,12 @@ use std::path::{Path, PathBuf};
 /// them, which the editor still shows.
 pub const EDITABLE_ELEVATIONS: RangeInclusive<i16> = -12..=12;
 
+pub fn editable_elevation(level: Elevation) -> bool {
+    (Elevation::from_level(*EDITABLE_ELEVATIONS.start())
+        ..=Elevation::from_level(*EDITABLE_ELEVATIONS.end()))
+        .contains(&level)
+}
+
 const MIGRATION_BACKUP: &str = "project.pre-v2.json";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -335,7 +341,7 @@ impl Session {
 
     /// Whether brushes may edit the active elevation.
     pub fn editable(&self) -> bool {
-        EDITABLE_ELEVATIONS.contains(&self.elevation.0)
+        editable_elevation(self.elevation)
     }
 
     /// Whether a click at `at` would produce a stroke that changes the map.
@@ -573,7 +579,7 @@ fn start_elevation(dungeon: &Dungeon) -> Elevation {
     dungeon
         .start()
         .or_else(|| dungeon.floors().keys().next().copied())
-        .map_or(Elevation(0), |id| dungeon.floors()[&id].level)
+        .map_or(Elevation::from_level(0), |id| dungeon.floors()[&id].level)
 }
 
 fn playability(compiled: &CompiledMap) -> Result<(), FollowError> {

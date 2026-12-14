@@ -165,7 +165,7 @@ impl Stroke {
         let here = grid_cell(self.origin);
         if self.tool == Tool::Door {
             let ((x, z), side) = nearest_side(self.origin);
-            self.visit_boundary(map, Cell::new(x, z, self.level.0), side);
+            self.visit_boundary(map, x, z, side);
         } else if self.shape == BrushShape::Rectangle {
             if self.tool.paints_boundaries() {
                 self.boundary_rectangle(map, here, here);
@@ -312,12 +312,12 @@ impl Stroke {
         let (left, right) = (ax.min(bx) as i32, ax.max(bx) as i32);
         let (top, bottom) = (az.min(bz) as i32, az.max(bz) as i32);
         for x in left..=right {
-            self.visit_boundary(map, Cell::new(x, top, self.level.0), Side::North);
-            self.visit_boundary(map, Cell::new(x, bottom, self.level.0), Side::South);
+            self.visit_boundary(map, x, top, Side::North);
+            self.visit_boundary(map, x, bottom, Side::South);
         }
         for z in top..=bottom {
-            self.visit_boundary(map, Cell::new(left, z, self.level.0), Side::West);
-            self.visit_boundary(map, Cell::new(right, z, self.level.0), Side::East);
+            self.visit_boundary(map, left, z, Side::West);
+            self.visit_boundary(map, right, z, Side::East);
         }
     }
 
@@ -389,7 +389,7 @@ impl Stroke {
                     (false, x, z) => (x, z, Side::North),
                 };
                 if let (Ok(x), Ok(z)) = (i32::try_from(x), i32::try_from(z)) {
-                    self.visit_boundary(map, Cell::new(x, z, self.level.0), side);
+                    self.visit_boundary(map, x, z, side);
                 }
             }
         }
@@ -422,7 +422,12 @@ impl Stroke {
         self.cells.push((x, z));
     }
 
-    fn visit_boundary(&mut self, map: &Dungeon, cell: Cell, side: Side) {
+    fn visit_boundary(&mut self, map: &Dungeon, x: i32, z: i32, side: Side) {
+        let cell = Cell {
+            x,
+            z,
+            level: self.level,
+        };
         let edge = cell.edge(side);
         if !self.visited_edges.insert(edge) {
             return;

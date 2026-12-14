@@ -65,11 +65,51 @@ fn row(session: &Session, level: i16) -> Vec<i32> {
         .dungeon()
         .floors()
         .values()
-        .filter(|cell| cell.z == 0 && cell.level == Elevation(level))
+        .filter(|cell| cell.z == 0 && cell.level == Elevation::from_level(level))
         .map(|cell| cell.x)
         .collect();
     xs.sort();
     xs
+}
+
+#[test]
+fn fractional_strokes_and_fill_edit_only_the_exact_level_in_the_edit_band() {
+    let dir = TestDir::new();
+    let mut session = session(&dir, &[Cell::new(0, 0, -1)]);
+    let tenth = Elevation::from_tenths(-6).unwrap();
+    let start = Cell {
+        x: 0,
+        z: 0,
+        level: tenth,
+    };
+    session.elevation = tenth;
+    session.begin_stroke(at(0, 0));
+    session.extend_stroke(at(1, 0));
+    assert!(session.finish_stroke().unwrap());
+    assert_eq!(session.map().dungeon().at(start), Some(NodeId(2)));
+    session.tool = Tool::Door;
+    session.begin_stroke((0.98, 0.5));
+    assert!(session.finish_stroke().unwrap());
+    let edge = start.edge(Side::East);
+    assert_eq!(
+        session.map().dungeon().boundaries()[&edge].kind,
+        BoundaryKind::Door
+    );
+    session.tool = Tool::Fill;
+    assert!(session.fill(at(0, 0)).unwrap());
+    assert_eq!(session.map().dungeon().floors().len(), 1);
+    assert_eq!(row(&session, -1), [0]);
+    assert!(session.undo());
+    assert_eq!(session.map().dungeon().at(start), Some(NodeId(2)));
+    assert!(session.map().dungeon().boundaries().contains_key(&edge));
+
+    for tick in [-121, 121] {
+        session.elevation = Elevation::from_tenths(tick).unwrap();
+        assert!(matches!(session.fill(at(0, 0)), Err(FillError::Elevation)));
+        session.tool = Tool::Floor;
+        assert!(!session.would_change(at(0, 0)));
+    }
+    assert!(session.can_redo());
 }
 
 #[test]
@@ -125,7 +165,7 @@ fn erasing_removes_floors_at_the_active_elevation_only() {
         &[Cell::new(0, 0, 0), Cell::new(1, 0, 0), Cell::new(0, 0, 4)],
     );
     session.tool = Tool::Erase;
-    session.elevation = Elevation(4);
+    session.elevation = Elevation::from_level(4);
     session.begin_stroke(at(-1, 0));
     session.extend_stroke(at(1, 0));
     assert!(session.finish_stroke().unwrap());
@@ -506,7 +546,7 @@ fn faces_at_different_elevations_keep_their_own_records() {
     let (low, high) = (Cell::new(0, 0, 0), Cell::new(1, 0, 1));
     let mut session = session(&dir, &[low, high]);
     assert!(click(&mut session, Tool::Wall, (0.9, 0.5)));
-    session.elevation = Elevation(1);
+    session.elevation = Elevation::from_level(1);
     assert!(click(&mut session, Tool::Door, (1.1, 0.5)));
     let wall = boundary(&session, low, Side::East).unwrap();
     let door = boundary(&session, high, Side::West).unwrap();
@@ -798,14 +838,14 @@ fn strokes_stay_within_the_editable_elevations_and_other_levels_still_open() {
     let dir = TestDir::new();
     let mut session = session(&dir, &[Cell::new(0, 0, 13), Cell::new(0, 0, -13)]);
     assert_eq!(EDITABLE_ELEVATIONS, -12..=12);
-    assert_eq!(session.elevation, Elevation(13));
+    assert_eq!(session.elevation, Elevation::from_level(13));
     assert_eq!(row(&session, 13), [0]);
     for (level, tool, point) in [
         (13, Tool::Floor, at(1, 0)),
         (-13, Tool::Erase, at(0, 0)),
         (13, Tool::Wall, (0.5, 0.1)),
     ] {
-        session.elevation = Elevation(level);
+        session.elevation = Elevation::from_level(level);
         session.tool = tool;
         assert!(!session.editable());
         assert!(!session.would_change(point));
@@ -815,7 +855,7 @@ fn strokes_stay_within_the_editable_elevations_and_other_levels_still_open() {
     }
     assert!(!session.can_undo());
 
-    session.elevation = Elevation(12);
+    session.elevation = Elevation::from_level(12);
     session.tool = Tool::Floor;
     assert!(session.editable());
     session.begin_stroke(at(0, 0));
@@ -867,10 +907,10 @@ fn save_as_asks_before_replacing_only_another_readable_project() {
 fn opening_the_open_map_keeps_the_elevation_and_stroke() {
     let dir = TestDir::new();
     let mut session = session(&dir, &[Cell::new(0, 0, 0)]);
-    session.elevation = Elevation(3);
+    session.elevation = Elevation::from_level(3);
     session.begin_stroke(at(1, 0));
     assert!(session.open_map(MapId(1)));
-    assert_eq!(session.elevation, Elevation(3));
+    assert_eq!(session.elevation, Elevation::from_level(3));
     assert!(session.stroke().is_some());
 }
 
@@ -944,7 +984,7 @@ fn floor_and_erase_rectangles_cover_the_inclusive_area_at_one_elevation() {
     let stacked = Cell::new(0, 0, 1);
     let existing = Cell::new(0, 0, 0);
     let mut editor = session(&dir, &[stacked, existing]);
-    editor.elevation = Elevation(0);
+    editor.elevation = Elevation::from_level(0);
     editor.brush_shape = BrushShape::Rectangle;
     editor.brush_size = BrushSize::Three;
     editor.begin_stroke(at(1, 1));
@@ -1291,7 +1331,7 @@ fn fill_refuses_elevations_outside_the_editor_range() {
     let cells = [Cell::new(0, 0, -13), Cell::new(0, 0, 13)];
     let mut editor = session(&dir, &cells);
     for level in [-13, 13] {
-        editor.elevation = Elevation(level);
+        editor.elevation = Elevation::from_level(level);
         assert!(matches!(editor.fill(at(0, 0)), Err(FillError::Elevation)));
     }
     assert_eq!(floors(&editor), cells.into_iter().collect());
@@ -1382,7 +1422,7 @@ fn diagnostics_distinguish_parallel_portals_from_their_blocker_across_rejections
     let ceiling = Surface {
         min: [8, 0],
         max: [12, 4],
-        level: Elevation(4),
+        level: Elevation::from_level(4),
     };
     let mut editor = session_with(
         &dir,

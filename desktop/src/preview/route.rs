@@ -104,10 +104,10 @@ fn edge(map: &CompiledMap, id: LinkId) -> Value {
 fn obstruction(cause: Obstruction) -> Value {
     match cause {
         Obstruction::AuthoredBoundary(edge, id) => json!({
-            "kind": "boundary", "id": id, "endpoints": edge.endpoints(), "level": edge.level()
+            "kind": "boundary", "id": id, "endpoints": edge.endpoints(), "level": crate::capture::elevation(edge.level())
         }),
         Obstruction::GeneratedWall(edge) => json!({
-            "kind": "generated_wall", "endpoints": edge.endpoints(), "level": edge.level()
+            "kind": "generated_wall", "endpoints": edge.endpoints(), "level": crate::capture::elevation(edge.level())
         }),
         Obstruction::Surface(owner) => json!({"kind": "surface", "owner": owner}),
         Obstruction::StairTread(id) => json!({"kind": "stair_tread", "transition_id": id}),

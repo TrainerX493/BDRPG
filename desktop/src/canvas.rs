@@ -114,11 +114,13 @@ impl Plan {
             .dungeon()
             .floors()
             .values()
-            .filter(|cell| color_elevations || cell.level.0.abs_diff(level.0) <= 1)
+            .filter(|cell| color_elevations || cell.level.tenths().abs_diff(level.tenths()) <= 10)
             .copied()
             .collect();
         // Keep one floor per column: active first, otherwise nearest, then lower.
-        cells.sort_unstable_by_key(|c| (c.z, c.x, c.level.0.abs_diff(level.0), c.level));
+        cells.sort_unstable_by_key(|c| {
+            (c.z, c.x, c.level.tenths().abs_diff(level.tenths()), c.level)
+        });
         cells.dedup_by_key(|c| (c.x, c.z));
         self.floors.clear();
         self.ghosts.clear();
@@ -181,7 +183,7 @@ fn segment(edge: Edge, color: Color32, style: Style) -> Segment {
 
 fn elevation_color(level: Elevation) -> Color32 {
     // The golden angle gives consecutive heights distinct hues without a short repeating palette.
-    let hue = (0.1 + f32::from(level.0) * 0.381_966).rem_euclid(1.);
+    let hue = (0.1 + f32::from(level.rounded_level()) * 0.381_966).rem_euclid(1.);
     egui::ecolor::Hsva::new(hue, 0.72, 0.16, 1.).into()
 }
 
@@ -766,7 +768,7 @@ impl Canvas {
                     painter.text(
                         frame.left_top() + vec2(8., 8.),
                         egui::Align2::LEFT_TOP,
-                        format!("Selected elevation {}", level.0),
+                        format!("Selected elevation {level}"),
                         egui::FontId::proportional(14.),
                         HOVER_SIDE,
                     );
@@ -999,12 +1001,12 @@ fn stacked_row(path: &std::path::Path) -> Session {
     let columns: [&[i16]; 6] = [&[-1], &[1], &[1, -1], &[1, 0], &[-2, 0], &[3, -2]];
     for (x, levels) in columns.into_iter().enumerate() {
         for &level in levels {
-            session.elevation = Elevation(level);
+            session.elevation = Elevation::from_level(level);
             session.begin_stroke((x as f32 + 0.5, 0.5));
             assert!(session.finish_stroke().unwrap());
         }
     }
-    session.elevation = Elevation(0);
+    session.elevation = Elevation::from_level(0);
     session
 }
 
@@ -1069,11 +1071,35 @@ fn adjacent_elevations_are_faint_and_do_not_extend_framing_or_erase() {
     let mut remaining = before.clone();
     remaining
         .floors
-        .retain(|(_, cell)| cell.level != Elevation(0));
+        .retain(|(_, cell)| cell.level != Elevation::from_level(0));
     assert_eq!(session.map().dungeon().records(), remaining);
     assert!(session.undo());
     assert_eq!(session.map().dungeon().records(), before);
     assert_eq!(floor_row(&mut canvas, &mut session), row);
+}
+
+#[test]
+fn fractional_elevations_round_only_for_color() {
+    let root = tempfile::tempdir().unwrap();
+    let mut session = Session::create(root.path()).unwrap();
+    let mut canvas = Canvas::new(None);
+    for (x, ticks) in [(0, -5), (1, 5), (2, 5), (2, -5), (3, -4), (4, 10), (5, -11)] {
+        session.elevation = Elevation::from_tenths(ticks).unwrap();
+        session.begin_stroke((x as f32 + 0.5, 0.5));
+        assert!(session.finish_stroke().unwrap());
+    }
+    session.elevation = Elevation::from_level(0);
+    assert_eq!(
+        floor_row(&mut canvas, &mut session),
+        [BELOW, ABOVE, BELOW, BELOW, ABOVE, BACKGROUND]
+    );
+    canvas.color_elevations = true;
+    let [negative, positive, tie, zero, one, minus_one] = floor_row(&mut canvas, &mut session);
+    assert_eq!([negative, positive, tie], [minus_one, one, minus_one]);
+    assert_ne!(negative, positive);
+    assert_ne!(negative, zero);
+    session.elevation = Elevation::from_tenths(1).unwrap();
+    assert_eq!(floor_row(&mut canvas, &mut session)[2], positive);
 }
 
 #[test]
@@ -1093,18 +1119,18 @@ fn elevation_colors_use_absolute_heights_without_changing_framing() {
         assert!(color.intensity() > BACKGROUND.intensity());
         assert!(color.intensity() < active.intensity());
     }
-    session.elevation = Elevation(i16::MAX);
+    session.elevation = Elevation::from_level(i16::MAX);
     let top = floor_row(&mut canvas, &mut session);
     assert_eq!(top[..4], [below, above, above, above]);
     assert_ne!(top[5], near);
-    session.elevation = Elevation(i16::MIN);
+    session.elevation = Elevation::from_level(i16::MIN);
     assert_eq!(
         floor_row(&mut canvas, &mut session),
         [below, above, below, top[4], near, near]
     );
     assert_eq!(canvas.drawn.unwrap().1.center, Vec2::ZERO);
 
-    session.elevation = Elevation(0);
+    session.elevation = Elevation::from_level(0);
     canvas.color_elevations = false;
     assert_eq!(floor_row(&mut canvas, &mut session), ordinary);
     canvas.frame_map();
@@ -1129,7 +1155,7 @@ fn elevation_colors_keep_paint_and_erase_previews_legible() {
         0.2126 * c.r() + 0.7152 * c.g() + 0.0722 * c.b()
     };
     for level in editor_model::EDITABLE_ELEVATIONS {
-        session.elevation = Elevation(level);
+        session.elevation = Elevation::from_level(level);
         session.tool = Tool::Floor;
         session.brush_shape = BrushShape::Freehand;
         let under = floor_row(&mut canvas, &mut session)[0];

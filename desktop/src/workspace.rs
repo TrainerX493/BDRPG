@@ -716,6 +716,43 @@ fn inspector(ui: &mut egui::Ui, editor: &mut Editor) {
         });
 }
 
+fn elevation_field(ui: &mut egui::Ui, height: &mut Elevation, message: &mut Option<String>) {
+    const HINT: &str = "Enter an elevation from −12.0 to 12.0 in steps of 0.1.";
+    let number = |v: Elevation| f64::from(v.tenths()) / 10.;
+    let parse = |s: &str| {
+        s.parse::<Elevation>()
+            .ok()
+            .filter(|&v| editor_model::editable_elevation(v))
+    };
+    let invalid = std::cell::Cell::new(false);
+    let mut value = number(*height);
+    ui.add(
+        egui::DragValue::new(&mut value)
+            .speed(0.1)
+            .fixed_decimals(1)
+            .range(EDITABLE_ELEVATIONS)
+            .clamp_existing_to_range(false)
+            .update_while_editing(false)
+            .custom_parser(|s| {
+                let input = parse(&s.trim().replace('−', "-"));
+                invalid.set(input.is_none());
+                input.map(number)
+            }),
+    )
+    .on_hover_text("Drag or type an elevation. Up and Down adjust it by 0.1.");
+    // Arrow keys bypass egui's clamp when a loaded height can be outside the edit range.
+    if invalid.get() {
+        *message = Some(HINT.into());
+    } else if value != number(*height) {
+        if let Some(level) = parse(&value.to_string()) {
+            *height = level;
+            if message.as_deref() == Some(HINT) {
+                *message = None;
+            }
+        }
+    }
+}
+
 fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) {
     ui.horizontal_wrapped(|ui| {
         let session = &mut editor.session;
@@ -726,17 +763,9 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) {
         } else {
             "Elevation"
         });
-        let mut level = session.elevation.0;
-        let field = ui.add(
-            egui::DragValue::new(&mut level)
-                .range(EDITABLE_ELEVATIONS)
-                .clamp_existing_to_range(false),
-        );
-        // Arrow keys skip egui's clamp when existing values are left unclamped.
-        if field.changed() {
-            level = level.clamp(*EDITABLE_ELEVATIONS.start(), *EDITABLE_ELEVATIONS.end());
-        }
-        session.elevation = Elevation(level);
+        ui.push_id(("paint_height", session.map_id().0), |ui| {
+            elevation_field(ui, &mut session.elevation, &mut editor.message);
+        });
         ui.separator();
         if editor.canvas.inspection.picking {
             ui.strong("Inspect");
@@ -831,7 +860,7 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
         let warning = (!session.editable()).then(|| {
             let text = format!(
                 "Elevation {} is outside {} to {}, so it can't be edited",
-                session.elevation.0,
+                session.elevation,
                 EDITABLE_ELEVATIONS.start(),
                 EDITABLE_ELEVATIONS.end()
             );
@@ -914,6 +943,45 @@ mod tests {
                             .is_some_and(|hint| hint.starts_with(' '))
                 })
         })
+    }
+
+    #[test]
+    fn paint_elevation_takes_exact_tenths_and_one_tick_per_arrow() {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = harness(root.path());
+        h.run();
+        let enter = |h: &mut Harness<'_, Editor>, text| {
+            h.get_by_role(Role::SpinButton).click();
+            h.run();
+            h.event(egui::Event::Text(String::from(text)));
+            h.run();
+            h.key_press(Key::Enter);
+            h.run();
+        };
+        for (input, ticks) in [
+            ("1", 10),
+            ("0.6", 6),
+            ("−0.1", -1),
+            ("-12.0", -120),
+            ("12.0", 120),
+        ] {
+            enter(&mut h, input);
+            assert_eq!(h.state().session.elevation.tenths(), ticks, "{input}");
+        }
+        h.get_by_role(Role::SpinButton).click();
+        h.run();
+        for (key, ticks) in [(Key::ArrowUp, 120), (Key::ArrowDown, 119)] {
+            h.key_press(key);
+            h.run();
+            assert_eq!(h.state().session.elevation.tenths(), ticks);
+        }
+        h.key_press(Key::Enter);
+        h.run();
+        for input in ["0.67", "NaN", "1e0", "-12.1", "12.1"] {
+            enter(&mut h, input);
+            assert_eq!(h.state().session.elevation.tenths(), 119, "{input}");
+        }
+        assert!(!h.state().session.unsaved());
     }
 
     #[test]
@@ -1050,7 +1118,7 @@ mod tests {
         editor.session.save().unwrap();
         let view = View::new(vec2(5.0, 6.0), 24.);
         editor.canvas.set_view(view);
-        editor.session.elevation = Elevation(3);
+        editor.session.elevation = Elevation::from_level(3);
         harness.run();
         let single = harness.state().canvas.drawn.unwrap().0;
 
@@ -1062,12 +1130,12 @@ mod tests {
         harness.run();
         let editor = harness.state_mut();
         assert_eq!(editor.session.map_id(), quay);
-        assert_eq!(editor.session.elevation, Elevation(0));
+        assert_eq!(editor.session.elevation, Elevation::from_level(0));
         assert!(!editor.session.can_undo());
         assert!(editor.session.compiled().floors().is_empty());
         let other = View::new(vec2(-10., 30.), 55.);
         editor.canvas.set_view(other);
-        editor.session.elevation = Elevation(-4);
+        editor.session.elevation = Elevation::from_level(-4);
         harness
             .get_by_role_and_label(Role::Button, "3  Keep")
             .click();
@@ -1082,7 +1150,7 @@ mod tests {
         harness.run();
         let editor = harness.state();
         assert_eq!((editor.session.map_id(), editor.selected), (first, first));
-        assert_eq!(editor.session.elevation, Elevation(3));
+        assert_eq!(editor.session.elevation, Elevation::from_level(3));
         let (rect, restored) = editor.canvas.drawn.unwrap();
         assert!(rect.top() > single.top());
         assert_eq!((restored.center, restored.zoom), (view.center, view.zoom));
@@ -1097,7 +1165,7 @@ mod tests {
         harness.run();
         let editor = harness.state();
         assert_eq!((editor.session.map_id(), editor.selected), (quay, keep));
-        assert_eq!(editor.session.elevation, Elevation(-4));
+        assert_eq!(editor.session.elevation, Elevation::from_level(-4));
         let (_, restored) = editor.canvas.drawn.unwrap();
         assert_eq!((restored.center, restored.zoom), (other.center, other.zoom));
         harness.get_by_role_and_label(Role::Button, "×").click();
@@ -1485,7 +1553,7 @@ mod tests {
             let mut editor = crate::shortcuts::tests::editor(root.path());
             let id = editor.session.map_id();
             assert!(editor.session.rename_map(id, &name));
-            editor.session.elevation = Elevation(i16::MIN);
+            editor.session.elevation = Elevation::from_level(i16::MIN);
             editor.message = Some(message.clone());
             let mut h = Harness::builder()
                 .with_size(vec2(width / scale, 450.0))
@@ -1529,7 +1597,7 @@ mod tests {
             )));
 
             h.state_mut().session.save().unwrap();
-            h.state_mut().session.elevation = Elevation(0);
+            h.state_mut().session.elevation = Elevation::from_level(0);
             h.state_mut().message = None;
             h.run();
             assert_eq!(visible(&h, "Saved"), "Saved");

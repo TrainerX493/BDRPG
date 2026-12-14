@@ -5,7 +5,7 @@ use bdrpg::dungeon::{Dungeon, NodeId};
 use bdrpg::project::MapId;
 use bdrpg::spatial::Elevation;
 use bevy_egui::egui::{self, Button, Label, Response, RichText, ScrollArea, Ui, UiBuilder};
-use editor_model::{Session, EDITABLE_ELEVATIONS};
+use editor_model::{editable_elevation, Session};
 use std::collections::BTreeMap;
 
 #[derive(Default)]
@@ -31,8 +31,7 @@ fn rows(map: &Dungeon) -> Vec<Row> {
         let count = tiles.len();
         let suffix = if count == 1 { "" } else { "s" };
         rows.push(Row::Heading(format!(
-            "Elev. {} · {count} Tile Space{suffix}",
-            level.0
+            "Elev. {level} · {count} Tile Space{suffix}"
         )));
         rows.extend(tiles.into_iter().map(|id| Row::Item(Target::Tile(id))));
     }
@@ -91,7 +90,7 @@ impl Target {
                 let cell = map.floors()[&id];
                 format!("{name}   ({}, {})", cell.x, cell.z)
             }
-            Self::Boundary(edge, _) => format!("{name} · Elev. {}", edge.level().0),
+            Self::Boundary(edge, _) => format!("{name} · Elev. {}", edge.level()),
             Self::Link(id) => {
                 let link = map.transitions()[&id];
                 format!("{name}   #{} to #{}", link.from.0, link.to.0)
@@ -101,13 +100,8 @@ impl Target {
     }
 
     fn details(self, map: &Dungeon) -> String {
-        let elevation = |level: Elevation| {
-            format!(
-                "Elevation {} · {} m",
-                level.0,
-                map.dimensions().height(level)
-            )
-        };
+        let elevation =
+            |level: Elevation| format!("Elevation {level} · {} m", map.dimensions().height(level));
         match self {
             Self::Tile(id) | Self::Start(id) => {
                 let cell = map.floors()[&id];
@@ -152,11 +146,7 @@ fn start_blocker(session: &Session, target: Target) -> Option<&'static str> {
         return Some("Choose a Tile Space");
     };
     let map = session.map().dungeon();
-    if !session.editable()
-        || target
-            .level(map)
-            .is_none_or(|e| !EDITABLE_ELEVATIONS.contains(&e.0))
-    {
+    if !session.editable() || target.level(map).is_none_or(|e| !editable_elevation(e)) {
         Some("The active and selected elevations must both be editable")
     } else if map.start() == Some(id) {
         Some("This is already the start")
@@ -488,7 +478,7 @@ mod tests {
         panel.get_by_label("2  Cellars").click();
         panel.run();
         panel.state_mut().session.tool = Tool::Door;
-        panel.state_mut().session.elevation = Elevation(-3);
+        panel.state_mut().session.elevation = Elevation::from_level(-3);
         panel.get_by_label("Outliner").click();
         panel.run();
         assert!(panel.query_by_value("Open map 1 · Abbey").is_some());
@@ -506,7 +496,7 @@ mod tests {
         assert_eq!(editor.selected, second);
         assert_eq!(editor.session.map_id(), first);
         assert_eq!(editor.session.tool, Tool::Door);
-        assert_eq!(editor.session.elevation, Elevation(-3));
+        assert_eq!(editor.session.elevation, Elevation::from_level(-3));
         assert_eq!(editor.session.map().dungeon(), &stacked());
         assert_eq!(editor.session.revision(), 0);
         assert!(
@@ -700,7 +690,7 @@ mod tests {
             assert_eq!(current(&h), Some(door));
             assert_details_visible(&h, door, panel);
             assert!(h.query_by_label("Set start here").is_none());
-            assert_eq!(h.state().session.elevation, Elevation(-2));
+            assert_eq!(h.state().session.elevation, Elevation::from_level(-2));
             assert_eq!(h.state().session.revision(), 0);
             assert!(!h.state().session.unsaved());
             h.get_by_label("Map List").click();
@@ -791,7 +781,7 @@ mod tests {
         h.run();
         assert_eq!(current(&h), Some(second));
         assert_details_visible(&h, second, inspector_rect(&h));
-        assert_eq!(h.state().session.elevation, Elevation(0));
+        assert_eq!(h.state().session.elevation, Elevation::from_level(0));
         assert!(!h.state().session.unsaved());
     }
 
@@ -842,14 +832,14 @@ mod tests {
             Target::Tile(NodeId(8)),
             Action::SetStart,
         );
-        h.state_mut().session.elevation = Elevation(13);
+        h.state_mut().session.elevation = Elevation::from_level(13);
         h.run();
         assert!(h
             .get_by_label("Set start here")
             .accesskit_node()
             .is_disabled());
         assert_eq!(h.state().session.revision(), 0);
-        h.state_mut().session.elevation = Elevation(-2);
+        h.state_mut().session.elevation = Elevation::from_level(-2);
         h.run();
         h.get_by_label("Set start here").click();
         h.run();
