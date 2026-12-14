@@ -1,0 +1,82 @@
+{
+  "title": "The first click uses the elevation you typed",
+  "base": "8927b57b695cff70c757e132d9d7af97ec0837b5",
+  "after": "b8a474cdf9f19573587e54a246f96527f400d4f3",
+  "createdAt": "2026-12-14T23:09:40.667422+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "first-floor-click-at-1x",
+      "name": "First Floor click at 1x",
+      "note": "Typed \u22120.6 with no Enter. R1 painted at 0.0 while showing \u22120.6. R1b paints the same square at \u22120.6.",
+      "before": "before/first-floor-click-at-1x.png",
+      "after": "after/first-floor-click-at-1x.png",
+      "beforeSHA256": "dd853295cf8818cbd1a2ae64066bf69b90d24ab878dd0537fcd46f6c58e2ffdf",
+      "afterSHA256": "719303d9ca124372f91d4b6fefffdeff5e445ebb907df28b3fe95bff10c724c8",
+      "identical": false,
+      "changedPercent": 0.16,
+      "diff": "diff/first-floor-click-at-1x.png"
+    },
+    {
+      "id": "first-floor-click-at-1-5x",
+      "name": "First Floor click at 1.5x",
+      "note": "Same press at 1366\u00d7768 and 1.5\u00d7 scale. Inspector confirms the new Tile Space #1 is at \u22120.6.",
+      "before": "before/first-floor-click-at-1-5x.png",
+      "after": "after/first-floor-click-at-1-5x.png",
+      "beforeSHA256": "bacfbe01e1c7270dbfd9f7e6383a142a32092e89d72952dee4e6f42f50199953",
+      "afterSHA256": "807374be9a6172831191cfdf34ace9c4947d5638fc1ae4538729cccff0d14edb",
+      "identical": false,
+      "changedPercent": 0.28,
+      "diff": "diff/first-floor-click-at-1-5x.png"
+    },
+    {
+      "id": "invalid-draft-at-1x",
+      "name": "Invalid draft at 1x",
+      "note": "After typing 1.29 and clicking the next empty square, R1 warned but added a third tile. R1b warns and leaves two tiles at revision 2.",
+      "before": "before/invalid-draft-at-1x.png",
+      "after": "after/invalid-draft-at-1x.png",
+      "beforeSHA256": "0dc3700ff300972457c2afce25c15e8148bb97c6f79e7a2d111dc0cfb66d93f6",
+      "afterSHA256": "1c5a19b1a763389d22744d2049775d48667176389557bbe2e3566008c857ecc0",
+      "identical": false,
+      "changedPercent": 0.43,
+      "diff": "diff/invalid-draft-at-1x.png"
+    },
+    {
+      "id": "invalid-draft-at-1-5x",
+      "name": "Invalid draft at 1.5x",
+      "note": "The invalid press and its release both leave the two tiles unchanged at 1.5\u00d7.",
+      "before": "before/invalid-draft-at-1-5x.png",
+      "after": "after/invalid-draft-at-1-5x.png",
+      "beforeSHA256": "9f374d5e597830865a1ab8ee200c93ccb96a133c3b1ddd330c5b2f9eca8d6dd2",
+      "afterSHA256": "827395ac3b77674ad48405caf2c91bf3fc8383368a3e98d99f997aefca85f58b",
+      "identical": false,
+      "changedPercent": 0.81,
+      "diff": "diff/invalid-draft-at-1-5x.png"
+    },
+    {
+      "id": "first-contiguous-fill-click-at-1x",
+      "name": "First Contiguous Fill click at 1x",
+      "note": "After typing \u22120.6 without Enter, R1 did not fill the center of the ring. R1b fills it at \u22120.6 on the first click.",
+      "before": "before/first-contiguous-fill-click-at-1x.png",
+      "after": "after/first-contiguous-fill-click-at-1x.png",
+      "beforeSHA256": "a3f48a4a23c46aee69211957de21d25d4909e42f53bb4691b0afa2f7f74bea90",
+      "afterSHA256": "abcbccce78ef4fef2bbdb6fa5f904c2f65d4b1e31ab1057ea8ae9941963a2c06",
+      "identical": false,
+      "changedPercent": 0.7,
+      "diff": "diff/first-contiguous-fill-click-at-1x.png"
+    },
+    {
+      "id": "first-contiguous-fill-click-at-1-5x",
+      "name": "First Contiguous Fill click at 1.5x",
+      "note": "Supplemental exact R1 baseline at 1.5\u00d7; same synthetic ring and unconfirmed \u22120.6 text. R1b agrees with the explicit Enter control: nine tiles, center #9 at \u22120.6.",
+      "before": "before/first-contiguous-fill-click-at-1-5x.png",
+      "after": "after/first-contiguous-fill-click-at-1-5x.png",
+      "beforeSHA256": "0d1790f79ac5f02df311849bb23555ee34da1e1cb275cbdd46aad30958b672ad",
+      "afterSHA256": "9518c47ef504fb6e0dc309f3edc1e88022bae8eda78b8b5c871d4ae3b07d50fb",
+      "identical": false,
+      "changedPercent": 1.27,
+      "diff": "diff/first-contiguous-fill-click-at-1-5x.png"
+    }
+  ]
+}

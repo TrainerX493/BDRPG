@@ -1,0 +1,34 @@
+{
+  "title": "Three ordinary tiles: steps or smooth grade",
+  "base": "b8a474cdf9f19573587e54a246f96527f400d4f3, Smooth uphill off",
+  "after": "b8a474cdf9f19573587e54a246f96527f400d4f3, Smooth uphill on for #1 and #2",
+  "createdAt": "2026-12-14T23:09:40.020316+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "grade-profiles-at-1x",
+      "name": "Grade profiles at 1x",
+      "note": "1280\u00d7720. Matched #5 North normal-eye views. The ordinary grade is 0.0, 0.6, 1.2 on #1, #2 and #3.",
+      "before": "before/grade-profiles-at-1x.png",
+      "after": "after/grade-profiles-at-1x.png",
+      "beforeSHA256": "f9c5f8d83c24a4cb5a643ac66fd3146e20c79d1819c9a268316555b220d128e4",
+      "afterSHA256": "7af94759d5f2bc89b30c3275ead34feb6e649664240ecdf1d94c4b48a8cb45ea",
+      "identical": false,
+      "changedPercent": 1.28,
+      "diff": "diff/grade-profiles-at-1x.png"
+    },
+    {
+      "id": "grade-profiles-at-1-5x",
+      "name": "Grade profiles at 1.5x",
+      "note": "1366\u00d7768. Matched #5 North normal-eye views. The preference belongs to #1 and #2, not the flat approach tile #5.",
+      "before": "before/grade-profiles-at-1-5x.png",
+      "after": "after/grade-profiles-at-1-5x.png",
+      "beforeSHA256": "9c4d893fa830e4572c8f66648f67da5746cedbacc9323ecfc0a7a2ef43f87898",
+      "afterSHA256": "4c8b011078a72e74afc6fee63e51ebb39808b2c9920d47ad22db2a7647dfa22e",
+      "identical": false,
+      "changedPercent": 2.43,
+      "diff": "diff/grade-profiles-at-1-5x.png"
+    }
+  ]
+}
