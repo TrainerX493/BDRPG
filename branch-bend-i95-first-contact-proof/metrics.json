@@ -1,0 +1,14 @@
+{
+  "title": "First contact",
+  "machine": "Omarchy Linux x86-64, Bend 2.0.40, Lean 4.34.0",
+  "metrics": [
+    {
+      "name": "Open proof obligations",
+      "unit": "TODOs",
+      "better": "lower",
+      "command": "bend contact_law.bend --verdict → bend proof.bend --verdict",
+      "before": 1,
+      "after": 0
+    }
+  ]
+}
