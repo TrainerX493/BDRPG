@@ -12,7 +12,7 @@
     ],
     "zoom": 23.3125
   },
-  "commit": "5afadabcf5a8bf8d915d2cd3a3c263512da6c6ad",
+  "commit": "4e6a5d105f97c89209c2528822ce11503fcb352b",
   "dirty": false,
   "elevation": 0,
   "map": 1,
@@ -28,6 +28,7 @@
     "navigation": false
   },
   "png_blake3": "1326f2b2f550db73b5db37773b15533b2f423705bdc66c2b80a4aa5121d5a7f7",
+  "png_crc32": 404564863,
   "preset": "opening",
   "preview_3d": {
     "fps": 12,
