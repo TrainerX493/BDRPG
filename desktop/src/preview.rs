@@ -1,4 +1,4 @@
-//! The first-person dock and Map View marker share the same camera pose.
+//! The first-person dock and Map View marker share a movement pose. Only the camera reacts to wall contact.
 mod live;
 mod panel;
 mod pose;

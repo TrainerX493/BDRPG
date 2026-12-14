@@ -279,3 +279,64 @@ fn live_dock_does_not_shrink_each_time_the_camera_moves() {
         assert_eq!(dock(&h), first);
     }
 }
+
+#[test]
+fn wall_contact_nudges_only_the_camera_then_returns_exactly() {
+    use super::{Control, Playback, Player, Walk};
+    let root = tempfile::tempdir().unwrap();
+    let mut s = corridor(root.path(), Some(NodeId(8))).session;
+    s.set_exterior_walls(true).unwrap();
+    let map = s.compiled();
+    for (at, control, sign) in [(10, Control::Forward, -1.), (8, Control::Back, 1.)] {
+        let player = Player::launch(map, Some(NodeId(at))).unwrap();
+        let mut play = Playback(Some(Walk::start(&s, player)));
+        play.command(&s, control);
+        let walk = play.0.as_mut().unwrap();
+        let anchor = walk.pose;
+        assert_eq!(walk.camera(map, 0.), anchor);
+        let peak = walk.camera(map, 0.06);
+        assert_eq!(
+            (peak.yaw, peak.eye[0], peak.eye[1]),
+            (anchor.yaw, anchor.eye[0], anchor.eye[1])
+        );
+        assert!((peak.eye[2] - anchor.eye[2] - sign * 0.06).abs() < 1e-9);
+        assert_eq!(walk.pose, anchor);
+        let returning = walk.camera(map, 0.12);
+        assert!((returning.eye[2] - anchor.eye[2] - sign * 0.03).abs() < 1e-9);
+        assert_eq!(walk.camera(map, 0.18), anchor);
+        assert!(walk.bump.is_none());
+        assert_eq!(walk.blocked, Some("No path this way"));
+        assert_eq!(walk.player, player);
+    }
+}
+
+#[test]
+fn wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step() {
+    use super::{Control, Playback, Player, Walk};
+    let root = tempfile::tempdir().unwrap();
+    let mut s = corridor(root.path(), Some(NodeId(8))).session;
+    s.set_exterior_walls(true).unwrap();
+    let map = s.compiled();
+    let mut play = Playback(Some(Walk::start(&s, Player::launch(map, None).unwrap())));
+    play.command(&s, Control::Forward);
+    play.0.as_mut().unwrap().advance(map, 0.);
+    play.command(&s, Control::Forward);
+    let walk = play.0.as_mut().unwrap();
+    walk.advance(map, 0.12);
+    assert_eq!(walk.camera(map, 0.12), walk.pose);
+    walk.advance(map, 0.24);
+    let landed = walk.pose;
+    assert_eq!(walk.camera(map, 0.24), landed);
+    assert!(walk.camera(map, 0.30).eye[2] < landed.eye[2]);
+    play.pause();
+    let walk = play.0.as_mut().unwrap();
+    assert_eq!(walk.camera(map, 0.31), landed);
+    walk.set_paused(false);
+    assert_eq!(walk.camera(map, 0.32), landed);
+    play.command(&s, Control::Forward);
+    assert!(play.0.as_ref().unwrap().bump.is_some());
+    play.command(&s, Control::Back);
+    let walk = play.0.as_mut().unwrap();
+    assert_eq!(walk.player.node, NodeId(8));
+    assert!(walk.bump.is_none() && walk.blocked.is_none());
+}

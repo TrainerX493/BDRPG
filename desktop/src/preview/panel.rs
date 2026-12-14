@@ -5,6 +5,7 @@ use crate::inspect::Target;
 use crate::shortcuts::{Action, Keymap};
 use bdrpg::navigation::{CompiledMap, LinkId};
 use bdrpg::project::MapId;
+use bdrpg::spatial::Side;
 use bevy_egui::egui::{self, Button, Label, Ui};
 use editor_model::Session;
 
@@ -18,8 +19,14 @@ struct Walk {
     paused: bool,
     blocked: Option<&'static str>,
     motion: Option<Motion>,
+    bump: Option<Bump>,
     pose: Pose,
     view: View,
+}
+
+struct Bump {
+    toward: Side,
+    started: Option<f64>,
 }
 
 struct Motion {
@@ -42,6 +49,7 @@ impl Walk {
             paused: false,
             blocked: None,
             motion: None,
+            bump: None,
             pose,
             view: View::default(),
         }
@@ -49,6 +57,7 @@ impl Walk {
 
     fn set_paused(&mut self, paused: bool) {
         self.paused = paused;
+        self.bump = None;
         if let Some(motion) = &mut self.motion {
             motion.last_time = None;
         }
@@ -89,9 +98,39 @@ impl Walk {
         }
     }
 
+    // The marker follows the walk, never the nudge. Finish a step or turn before
+    // leaning toward the wall at its destination: its path may be a narrow stair.
+    fn camera(&mut self, map: &CompiledMap, now: f64) -> Pose {
+        let Some(bump) = self.bump.as_mut().filter(|_| self.motion.is_none()) else {
+            return self.pose;
+        };
+        let elapsed = now - *bump.started.get_or_insert(now);
+        if elapsed >= 0.18 {
+            self.bump = None;
+            return self.pose;
+        }
+        let t = (elapsed / 0.06).min((0.18 - elapsed) / 0.12).clamp(0., 1.);
+        // Stay inside the already cleared standing footprint, even in tiny cells.
+        let dims = map.dimensions();
+        let reach = 0.06_f64
+            .min(dims.cell_meters() * 0.03)
+            .min(f64::from(dims.body_width_mm) / 4000.);
+        let shift = reach * t * t * (3. - 2. * t);
+        let mut camera = self.pose;
+        match bump.toward {
+            Side::North => camera.eye[2] -= shift,
+            Side::East => camera.eye[0] += shift,
+            Side::South => camera.eye[2] += shift,
+            Side::West => camera.eye[0] -= shift,
+        }
+        camera
+    }
+
     fn draw(&mut self, ui: &mut Ui, session: &Session, keys: &Keymap) {
-        self.advance(session.compiled(), ui.input(|i| i.time));
-        if !self.paused && self.motion.is_some() {
+        let now = ui.input(|i| i.time);
+        self.advance(session.compiled(), now);
+        let camera = self.camera(session.compiled(), now);
+        if !self.paused && (self.motion.is_some() || self.bump.is_some()) {
             ui.ctx().request_repaint();
         }
         let w = ui
@@ -99,12 +138,8 @@ impl Walk {
             .min((ui.available_height() - 44.) * 16. / 9.);
         if w >= 1. {
             ui.vertical_centered(|ui| {
-                self.view.show(
-                    ui,
-                    session.compiled(),
-                    self.pose,
-                    egui::vec2(w, w * 9. / 16.),
-                );
+                self.view
+                    .show(ui, session.compiled(), camera, egui::vec2(w, w * 9. / 16.));
             });
         }
         let status = format!(
@@ -164,6 +199,7 @@ impl Playback {
         match walk.player.act(session.compiled(), control, |_| true) {
             Ok(link) => {
                 walk.blocked = None;
+                walk.bump = None;
                 walk.motion = Some(Motion {
                     from,
                     link,
@@ -176,7 +212,13 @@ impl Playback {
                     last_time: None,
                 });
             }
-            Err(reason) => walk.blocked = Some(reason),
+            Err(refusal) => {
+                walk.blocked = Some(refusal.reason);
+                walk.bump = refusal.wall.map(|toward| Bump {
+                    toward,
+                    started: None,
+                });
+            }
         }
     }
 
