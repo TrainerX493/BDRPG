@@ -1,4 +1,6 @@
-# Commit 5ab4050d2c9e22b16400e6f6f7d5cd1c1cc3e628, rustc 1.100.1.
+# Recorded at 5ab4050d2c9e22b16400e6f6f7d5cd1c1cc3e628, rustc 1.100.1. All 13 commands re-run with
+# check-fixture-reports.py at 4436b95 (after the R1c fix): identical output and exit status, and
+# ABBEY's project.json unchanged by the run.
 # ABBEY is a fresh 'cargo run --example demo_project -- ABBEY'.
 # EDITED is 'cargo run --example walk -- create EDITED' changed by edit_reachability_project in tools/verify.sh:
 #   map 2 (Archive): wall for the door, Start on 5, island room 6; map 1 (Cardinal): floor 99 at elevation 7 over Start.

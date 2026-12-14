@@ -12,7 +12,11 @@
 # after run, so the search itself no longer raises the peak. Values are median (min–max).
 # line:N is a straight one-wide line with Start at one end; snake:N folds N cells into rows
 # 128 long; square:SIDE is filled. Every map was fully reachable with a way back, and the
-# rendered report hashed the same before and after for every map.
+# rendered report hashed the same before and after for every map. On fully reachable maps the
+# text holds only Start and the counts, so that hash is a weak check; the R1d reviewer compared
+# full reports before and after on these shapes, a map with non-empty lists and 20,000 random
+# maps, and found them identical. VmHWM also can't see a search peak below the compile peak;
+# R1d's counting allocator measured 424-453 bytes per space after the fix.
 #
 map          spaces  before: s              before: peak KiB             after: s               after: peak KiB
 square:128    16384  0.825 (0.821–0.889)    118880 (118868–118964)       0.833 (0.828–0.913)    27616 (27492–27648)

@@ -8,6 +8,7 @@ reachability report, so there is no before side.
 | File | What it holds |
 |---|---|
 | `fixture-reports.txt` | The example's output and exit status on the Cardinal and Archive fixtures, a fresh Lantern Abbey (`demo_project`), an unknown map and bad arguments. |
+| `check-fixture-reports.py` | Re-runs every command in `fixture-reports.txt` and compares output and exit status: `python3 -I check-fixture-reports.py REPO ABBEY EDITED MISSING`. |
 | `mutations.txt` | Seven deliberate breaks of the analysis and which new tests fail under each, at deab1f1. Every break is caught. |
 | `mutate.py` | The script that applied them: `python3 -I mutate.py WORKTREE` in a disposable worktree. It builds in `$CARGO_TARGET_DIR` when that is set. |
 | `dense-timing.txt` | Release times on filled maps and on the worst case, a one-wide winding corridor. |
