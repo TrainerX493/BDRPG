@@ -226,23 +226,18 @@ fn preview_speed_scales_steps_and_stairs_but_not_turns_or_motion_in_progress() {
         .unwrap();
     let s = editor(root.path(), dungeon).session;
     let map = s.compiled();
-    for (speed, step, climb) in [(0.5, 0.48, 0.88), (1., 0.24, 0.44), (1.5, 0.16, 0.44 / 1.5)] {
+    for (move_key, speed, step, climb) in [
+        (Control::Forward, 0.5, 0.48, 0.88),
+        (Control::Forward, 1., 0.24, 0.44),
+        (Control::Forward, 1.5, 0.16, 0.44 / 1.5),
+        (Control::Run, 0.5, 0.24, 0.44),
+        (Control::Run, 1., 0.12, 0.22),
+        (Control::Run, 1.5, 0.08, 0.22 / 1.5),
+    ] {
         let mut play = playing(&s, Player::launch(map, None).unwrap());
         for (control, to, link, turn, seconds) in [
-            (
-                Control::Forward,
-                foot,
-                Some(LinkId::Neighbor(start, foot)),
-                0,
-                step,
-            ),
-            (
-                Control::Forward,
-                landing,
-                Some(LinkId::Transition(stair)),
-                0,
-                climb,
-            ),
+            (move_key, foot, Some(LinkId::Neighbor(start, foot)), 0, step),
+            (move_key, landing, Some(LinkId::Transition(stair)), 0, climb),
             (Control::Right, landing, None, 1, 0.16),
         ] {
             let from = play.walk.as_ref().unwrap().player.node;
@@ -334,6 +329,20 @@ fn play_here_uses_the_clear_upper_tile_when_start_is_blocked() {
     assert_eq!(e.session.revision(), 1);
 }
 
+fn run_hall(root: &Path) -> Editor {
+    let dungeon = Dungeon::default()
+        .edited(&[
+            Edit::Paint(NodeId(1), Cell::new(0, 3, 0)),
+            Edit::Paint(NodeId(2), Cell::new(0, 2, 0)),
+            Edit::Paint(NodeId(3), Cell::new(0, 1, 0)),
+            Edit::Paint(NodeId(4), Cell::new(0, 0, 0)),
+            Edit::SetExteriorWalls(true),
+            Edit::SetStart(Some(NodeId(1))),
+        ])
+        .unwrap();
+    editor(root, dungeon)
+}
+
 #[test]
 fn remapped_movement_uses_only_fresh_keys_during_play() {
     let root = tempfile::tempdir().unwrap();
@@ -417,6 +426,7 @@ fn a_long_wall_id_and_the_controls_are_readable_on_hover() {
     };
     h.get_by_label("Play").click();
     h.run();
+    assert!(visible(&h, "Hold Shift+Up to run"));
     h.key_press(Key::ArrowUp);
     h.run();
     let short = "North: blocked by Wall #12345";
@@ -497,3 +507,5 @@ fn wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step() {
     assert_eq!(walk.player.node, NodeId(8));
     assert!(walk.bump.is_none() && walk.blocked.is_none());
 }
+
+mod native;

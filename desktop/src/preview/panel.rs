@@ -28,6 +28,7 @@ struct Walk {
     revision: u64,
     player: Player,
     paused: bool,
+    run_held: bool,
     blocked: Option<String>,
     motion: Option<Motion>,
     bump: Option<Bump>,
@@ -59,6 +60,7 @@ impl Walk {
             revision: session.revision(),
             player,
             paused: false,
+            run_held: false,
             blocked: None,
             motion: None,
             bump: None,
@@ -69,6 +71,7 @@ impl Walk {
 
     fn set_paused(&mut self, paused: bool) {
         self.paused = paused;
+        self.run_held = false;
         self.bump = None;
         if let Some(motion) = &mut self.motion {
             motion.last_time = None;
@@ -137,7 +140,7 @@ impl Walk {
         let now = ui.input(|i| i.time);
         self.advance(session.compiled(), now);
         let camera = self.camera(session.compiled(), now);
-        if !self.paused && (self.motion.is_some() || self.bump.is_some()) {
+        if !self.paused && (self.motion.is_some() || self.bump.is_some() || self.run_held) {
             ui.ctx().request_repaint();
         }
         let w = ui
@@ -215,6 +218,16 @@ impl Playback {
         }
     }
 
+    // Only a successful Run press arms a repeat. Draw each arrival before the next step.
+    pub(crate) fn hold_run(&mut self, session: &Session, held: bool) {
+        if let Some(walk) = &mut self.walk {
+            walk.run_held &= held;
+            if walk.run_held && walk.motion.is_none() {
+                self.command(session, Control::Run);
+            }
+        }
+    }
+
     pub(crate) fn command(&mut self, session: &Session, control: Control) {
         let Some(walk) = self
             .walk
@@ -224,9 +237,16 @@ impl Playback {
             return;
         };
         let from = walk.player;
+        walk.run_held = false;
         // A new press starts at the last committed anchor; no pending action survives Pause.
         match walk.player.act(session.compiled(), control, |_| true) {
             Ok(link) => {
+                walk.run_held = control == Control::Run;
+                let speed = if walk.run_held {
+                    2. * self.speed
+                } else {
+                    self.speed
+                };
                 walk.blocked = None;
                 walk.bump = None;
                 walk.motion = Some(Motion {
@@ -239,8 +259,8 @@ impl Playback {
                     },
                     duration: match link {
                         None => 0.16,
-                        Some(LinkId::Neighbor(..)) => 0.24 / self.speed,
-                        Some(LinkId::Transition(_)) => 0.44 / self.speed,
+                        Some(LinkId::Neighbor(..)) => 0.24 / speed,
+                        Some(LinkId::Transition(_)) => 0.44 / speed,
                     },
                     elapsed: 0.,
                     last_time: None,
@@ -281,6 +301,11 @@ impl Playback {
             .horizontal(|ui| {
                 let toggle = press(ui, if paused { "Resume" } else { "Pause" }, true);
                 let stop = press(ui, "Stop", true);
+                if !paused {
+                    let key = keys.hint(Action::Preview(Control::Run));
+                    let hint = format!("Hold {key} to run");
+                    ui.add(Label::new(&hint).truncate()).on_hover_text(hint);
+                }
                 (toggle, stop)
             })
             .inner;

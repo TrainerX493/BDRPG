@@ -1,0 +1,96 @@
+[
+  {
+    "id": "R01",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "preview_speed_scales_steps_and_stairs_but_not_turns_or_motion_in_progress",
+    "original": "2. * self.speed",
+    "mutated": "self.speed",
+    "note": "Running should halve step and stair durations while following the speed menu.",
+    "failed": [
+      "native_run_distinguishes_shift_overlap_from_a_gap",
+      "native_super_interrupts_run_without_a_focus_change",
+      "preview_speed_scales_steps_and_stairs_but_not_turns_or_motion_in_progress"
+    ]
+  },
+  {
+    "id": "R02",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "native_super_interrupts_run_without_a_focus_change",
+    "original": "if walk.run_held && walk.motion.is_none() {",
+    "mutated": "if walk.run_held {",
+    "note": "Complete each step before taking another.",
+    "failed": [
+      "native_run_distinguishes_shift_overlap_from_a_gap",
+      "native_hold_reaches_each_tile_then_stops_at_the_wall",
+      "native_super_interrupts_run_without_a_focus_change",
+      "native_tap_and_alias_release_take_only_one_step",
+      "remapped_native_run_needs_a_fresh_press_after_an_interruption"
+    ]
+  },
+  {
+    "id": "R03",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "native_hold_reaches_each_tile_then_stops_at_the_wall",
+    "original": "walk.run_held = false;",
+    "mutated": "walk.run_held &= control == Control::Run;",
+    "note": "A wall must cancel further attempts instead of restarting the nudge.",
+    "failed": [
+      "native_hold_reaches_each_tile_then_stops_at_the_wall"
+    ]
+  },
+  {
+    "id": "R04",
+    "source": "desktop/src/input.rs",
+    "test": "native_super_interrupts_run_without_a_focus_change",
+    "original": "if before != (self.modifiers(), self.system_owns_keyboard()) {",
+    "mutated": "if before.0 != self.modifiers() {",
+    "note": "Do not keep running when Super takes the keyboard, even for a single update.",
+    "failed": [
+      "native_super_interrupts_run_without_a_focus_change"
+    ]
+  },
+  {
+    "id": "R05",
+    "source": "desktop/src/input.rs",
+    "test": "native_run_distinguishes_shift_overlap_from_a_gap",
+    "original": "if before != (self.modifiers(), self.system_owns_keyboard()) {",
+    "mutated": "if before != (self.modifiers(), self.system_owns_keyboard()) || !key.state.is_pressed() {",
+    "note": "Overlapping Shift keys count as one uninterrupted modifier.",
+    "failed": [
+      "native_run_distinguishes_shift_overlap_from_a_gap"
+    ]
+  },
+  {
+    "id": "R06",
+    "source": "desktop/src/input.rs",
+    "test": "native_tap_and_alias_release_take_only_one_step",
+    "original": "if self.uninterrupted == Some(logical) {",
+    "mutated": "if self.uninterrupted == physical {",
+    "note": "Releasing an alias for Up must cancel repeats too.",
+    "failed": [
+      "native_tap_and_alias_release_take_only_one_step"
+    ]
+  },
+  {
+    "id": "R07",
+    "source": "desktop/src/input.rs",
+    "test": "remapped_native_run_needs_a_fresh_press_after_an_interruption",
+    "original": "if self.uninterrupted == Some(logical) {",
+    "mutated": "if self.uninterrupted == Some(logical) && self.modifiers() != Modifiers::NONE {",
+    "note": "A remapped Run must stop when its key is released.",
+    "failed": [
+      "remapped_native_run_needs_a_fresh_press_after_an_interruption"
+    ]
+  },
+  {
+    "id": "R08",
+    "source": "desktop/src/shortcuts.rs",
+    "test": "old_preview_bindings_keep_their_keys_when_shift_up_is_taken",
+    "original": "if !seen.contains(&RUN) {",
+    "mutated": "if false {",
+    "note": "Keep a user\u2019s old Shift+Up binding available.",
+    "failed": [
+      "old_preview_bindings_keep_their_keys_when_shift_up_is_taken"
+    ]
+  }
+]

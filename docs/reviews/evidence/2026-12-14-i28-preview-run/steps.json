@@ -1,0 +1,68 @@
+{
+  "before": {
+    "clean_commit": "48111bc2253250ad10c72e1f6318e2edc524977f",
+    "binary_sha256": "0421eb75e87e9e920650df5ac0f774cc37579c5e4c9f4b5f527979a7d2b20886"
+  },
+  "after": {
+    "clean_commit": "f7ee5ece9308881df050aed9e6536fd154cffe0e",
+    "binary_sha256": "09b8605a6ed934ef8bf315fd6d2c5d2f86f420b263c8e041f239233419b4ec8d"
+  },
+  "base": "03db5dec8727e178f76d0f5bb9b21010c73587ca",
+  "opening": {
+    "renderer": {
+      "backend": "Vulkan",
+      "driver": "Intel open-source Mesa driver",
+      "driver_info": "Mesa 26.3.1-arch1.3",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+    },
+    "camera": {
+      "center": [
+        11.5,
+        6.5
+      ],
+      "viewport_points": [
+        210.34375,
+        67.0,
+        470.3125,
+        422.0
+      ],
+      "zoom": 14.697265625
+    },
+    "map": 1,
+    "elevation": 0,
+    "size": [
+      1366,
+      768
+    ],
+    "scale": 1.5,
+    "theme": "dark",
+    "overlays": {
+      "clearance": null,
+      "collision": null,
+      "color_elevations": true,
+      "diagnostic_markers": true,
+      "generated_walls": true,
+      "grid": true,
+      "grid_visible": true,
+      "navigation": false
+    }
+  },
+  "project_sha256": "16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe",
+  "opening_comparisons": {
+    "same-start-1280x720/after-dark-1-a.png": "3e58100cf0e9a1a7a6c8a390f4dc73a12596b73e182168152d5b28943ccc6fe2",
+    "same-start-1280x720/after-dark-15-a.png": "6203174eaef1853c483765dd4c1d25a32c852b30e77388b035e75a67ac45a3de",
+    "same-start-1280x720/after-light-1-a.png": "9c96e7c000686cd7d4327eb8a0f10f258df5d82bdffed5acc3ec6a729ba91e17",
+    "same-start-1280x720/after-light-15-a.png": "67e377c54b51acad9194ed6fa70e7718f8aef23ba33ba671da86daff7a64a00d",
+    "same-start-1366x768/after-dark-1-a.png": "85b4a8452a6c1daf91bb0518493858a4d918f2507ecfa06ed6f6fdae53783474",
+    "same-start-1366x768/after-dark-15-a.png": "9e07629ad4eb88acf542dce90f311bdf1703c178cd9b4fad1132bc5ec92fb67d",
+    "same-start-1366x768/after-light-1-a.png": "68c99bf0149838df71ea350b132397e3957141c30012d699cfef33aebe7033ea",
+    "same-start-1366x768/after-light-15-a.png": "a1ba902e6f726b02c6eed9a47b86178652419ee23a608726ffa495835f120a44"
+  },
+  "scripted_frames": 82,
+  "trace_sha256": "12664fcd7860a6f62f4e830864f1b787c0abfc03337cabcd53ee8f7ac274e94c",
+  "tour_video_sha256": "9cfef58a7241bd91a3125b6c0e27665e156204c42441493eca2d5fc256f3b156",
+  "evidence_commit": "4eda9ffd7351db23062ae37f131be447d48ba3f9",
+  "manifest_sha256": "9db598dc63ddef086248e502658da280fba68e7530da137f9b74bb15c9b222f3",
+  "gif_sha256": "82f39f55ea0a5fc46d6f865e8f14a88b99c16bf3ab410918676955b6407d8ce9",
+  "route_sha256": "f4f71b65b27d2f727275f72ff6a4f25950c3b825a388d28b54a4d4293ecd21ce"
+}
