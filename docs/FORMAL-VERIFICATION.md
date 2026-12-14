@@ -4,6 +4,8 @@ Status on 2026-12-07: Bend 2 and its proven kernel accept two deletion laws, ref
 
 Gate steps 2 and 3 for headings and connections cover 68 hand-written cases and 20,000 seeded cases (#51, #60). The independent Rust reference, the kernel and Bend agree on those cases, including which door each link uses. A separate bounded check compares the two Rust implementations on every exit list of up to two headings. The [approved connection laws](#approved-connection-laws) now prove two equivalences inside Bend. The Rust comparison remains empirical. [Connection fixture](#connection-fixture)
 
+[Which real failures do these laws rule out?](reviews/evidence/2026-12-14-i94-deep-law-assessment/coverage.md) The historical study compares the signed scope with physical traversal and editor execution. It proposes research, not new proof claims.
+
 ## Checker verdict
 
 The tool is the dependently typed Bend 2 from [bendlang/bend](https://github.com/bendlang/bend), release 2.0.40, tag `v2.0.40` at commit `624dd9f4607cd29b0871a9b96d413bfb11e92f52`. The original parallel Bend is a different toolchain. The installed kernel source `bend2/bendtt.lean` and library `bend2/base.bend` match that commit byte for byte. [Language and verifier guide](https://github.com/bendlang/bend/blob/main/guide/GUIDE.md)
