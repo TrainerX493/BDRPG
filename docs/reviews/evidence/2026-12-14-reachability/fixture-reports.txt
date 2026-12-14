@@ -53,7 +53,7 @@ $ cargo run -q --example reachability -- project
 Expected a project directory
 exit 1
 
-$ cargo run -q --example reachability -- 
+$ cargo run -q --example reachability --
 Usage: reachability project DIR MAP_ID | reachability <cardinal|archive>
 exit 1
 
@@ -70,4 +70,3 @@ exit 1
 $ cargo run -q --example reachability -- project EDITED 1
 Map has no start
 exit 1
-

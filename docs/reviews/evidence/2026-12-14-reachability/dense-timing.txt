@@ -19,3 +19,6 @@ corridor        (16,511 spaces):  28.890s 28.667s 28.358s
 #
 # Every space was reachable with a way back in every run. Removing the replay needs a way to
 # start a Preview at a chosen space, which is a navigation change outside this task.
+#
+# These times are from before the R1c fix. memory.txt measures the same kinds of map before
+# and after it: the search now keeps one link back per space, and time stays of the same kind.
