@@ -1,0 +1,46 @@
+{
+  "title": "See which wall or door stopped a Preview step",
+  "base": "dc76547702f2476ba3d05d72674c0efcc6f34eec",
+  "after": "ea27e6b555dfc98eab8dcd3e6f6826f6351a6b61",
+  "createdAt": "2026-12-14T10:47:55.446405+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "backing-into-an-exterior-wall",
+      "name": "Backing into an exterior wall",
+      "note": "The player still faces north on Tile Space #288. Back tried to go south.",
+      "before": "before/backing-into-an-exterior-wall.png",
+      "after": "after/backing-into-an-exterior-wall.png",
+      "beforeSHA256": "05d7ac477ff8018836de5125316790abda31b256c285d1791f51ef868f3c4186",
+      "afterSHA256": "0e6c6a511709d685bb590b392ff0886ce335add485cbcd79c327444fbb2e0056",
+      "identical": false,
+      "changedPercent": 0.1,
+      "diff": "diff/backing-into-an-exterior-wall.png"
+    },
+    {
+      "id": "walking-into-wall-7",
+      "name": "Walking into Wall 7",
+      "note": "While facing north at #171, the hint now identifies Wall #7 rather than just saying there is no path.",
+      "before": "before/walking-into-wall-7.png",
+      "after": "after/walking-into-wall-7.png",
+      "beforeSHA256": "f45c47b95dbe0e6eec8580dd138d716b795e8d7c2008c19b17e0308eb41f993e",
+      "afterSHA256": "fefe3910a6de417ce42b0a6d9b8f5b6eb8f446b2e370b7fea55e60bdee267483",
+      "identical": false,
+      "changedPercent": 0.12,
+      "diff": "diff/walking-into-wall-7.png"
+    },
+    {
+      "id": "walking-into-a-low-doorway",
+      "name": "Walking into a low doorway",
+      "note": "On a copy of the same map with 1,799 mm of doorway clearance, the player stops on #242 at Door #1. This is a physical obstruction, not a permissions message.",
+      "before": "before/walking-into-a-low-doorway.png",
+      "after": "after/walking-into-a-low-doorway.png",
+      "beforeSHA256": "0ef9503337cef1b83afa6b39246ed9c905b9f8608f866d3ffd32f8e8b06487f1",
+      "afterSHA256": "452cdeb87d77cac6f142f3264b2316470f05e3d4e90a166edab401ea56bb6812",
+      "identical": false,
+      "changedPercent": 0.15,
+      "diff": "diff/walking-into-a-low-doorway.png"
+    }
+  ]
+}
