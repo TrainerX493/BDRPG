@@ -6,7 +6,7 @@ Recorded at `5c3fac4` plus the tour-turn change in this branch, with a release e
 
 ## Replay
 
-Use fresh output paths and a newly generated project. From the root, run [command.txt](command.txt) line by line (drop the `xvfb-run … env VK_ICD_FILENAMES=…` prefix on a machine with a display), then:
+Use fresh output paths and a newly generated project. From the root, run [command.txt](command.txt) through the two normal takes, stopping before the low-deck section (drop the `xvfb-run … env VK_ICD_FILENAMES=…` prefix on a machine with a display), then:
 
 ```sh
 for file in trace.jsonl tour.mp4; do cmp ".evidence/take-1/$file" ".evidence/take-2/$file"; done
@@ -39,7 +39,7 @@ Driver and encoder differences may change image or video bytes on another host. 
 
 ## Too-low clearance
 
-Copy the fresh `.evidence/bridge/project.json` to a **new** `.evidence/low-bridge/project.json` and change only Tile Space 135's `"level": 12` to `"level": 7` (sha256 `9d32566c23dc92af09bd7fbf3bb7fb2f460f1261e96371d519878eb820f1e9a7`). The deck then sits 1750 mm above the culvert floor, below the 1800 mm body. Record it with the last line of [command.txt](command.txt).
+In a **new** `.evidence/low-bridge` directory, copy `.evidence/bridge/project.json` as `project.json` and change only Tile Space 135's `"level": 12` to `"level": 7` (sha256 `9d32566c23dc92af09bd7fbf3bb7fb2f460f1261e96371d519878eb820f1e9a7`). The deck then sits 1750 mm above the culvert floor, below the 1800 mm body. Record it with the last line of [command.txt](command.txt).
 
 In [low-deck.jsonl](low-deck.jsonl) (sha256 `f0127fca7fd401f6909260a5550820f942cc0411f9723f6921cc2c8c072241f2`), frame 37 is step 34 → 35 `blocked` by the deck's generated west wall at level 7, with permission `null` (never asked). The actor stays on 34 and every later destination is `missing`. Frame 40 shows "Blocked #34 to #35 … No room to stand · #35" in Diagnostics.
 

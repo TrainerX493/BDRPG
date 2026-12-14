@@ -57,7 +57,15 @@ mkdir -p target && cargo run --example bridge_project -- target/culvert-crossing
 cargo run --example walk -- project target/culvert-crossing 1 32 33 34 35 36 37 38 39 119 118 117 116 115 125 135 145 155
 ```
 
-The walk passes under the bridge at #35, climbs the stairs from #39 to #119 and crosses back over the same cell at #135. To record it, use `fixtures/bridge-tour.json` in place of the Abbey script in [Record a first-person walk](#record-a-first-person-walk). `tests/bridge_route.rs` checks the route, a save and reload, and a deck too low to walk under.
+The walk passes under the bridge at #35, climbs the stairs from #39 to #119 and crosses back over the same cell at #135. To [record the walk](#record-a-first-person-walk), use the **Culvert Crossing project** you just made, not Lantern Abbey:
+
+```sh
+mkdir -p .evidence &&
+cargo build --release --locked --manifest-path desktop/Cargo.toml &&
+python3 tools/record-tour.py target/culvert-crossing fixtures/bridge-tour.json .evidence/bridge-take
+```
+
+Open `.evidence/bridge-take/tour.mp4`. The walk starts at #31 and ends at #155. `tests/bridge_route.rs` checks the route, a save and reload, and a deck too low to walk under.
 
 ## Play the browser workshop
 
