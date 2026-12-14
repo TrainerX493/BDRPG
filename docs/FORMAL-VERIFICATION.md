@@ -265,6 +265,14 @@ The [proof](../verification/diagnostic-identity/proof.bend) relates filtered ind
 
 [Replay and controls](reviews/evidence/2026-12-14-i96-diagnostic-proof/) checked the exact declaration with Bend 2.0.40 and a fresh BendTT kernel. A [finite control](reviews/evidence/2026-12-14-i96-journal/CHECK.md) also shows why both definitions matter: if both forget the destination, they agree on the wrong row at entry 8. The proof equates two Bend definitions. It assumes the supplied catalogues and choices; it does not certify their production, Rust's filter-only shortcut, desktop input, edits or the separate transaction study. The [checker trust limits](#trust) still apply.
 
+## First contact
+
+When a wall and a slab stop the same step, “blocked” alone does not identify the obstruction. [The #95 approval](https://github.com/TrainerX493/BDRPG/issues/95#issuecomment-7711508809) binds the whole [seven-input package](reviews/evidence/2026-12-14-i95-contact/unsigned/UNSIGNED.sha256). For every Bend body, ordered list of solids and query, `M.first(body, scene, q) == S.exact(body, scene, q)`. This compares Clear or all four fields: leg, entry distance on that leg, original list rank and source tag.
+
+The [proof](../verification/first-contact/proof.bend) relates strict overlap on each expanded axis to clamping the doubled body centre to the solid. A moving leg changes just one natural coordinate. Splitting at the first unit interval yields either an immediate hit or a shifted answer on the shorter leg. Induction relates scanning the solids to testing midpoints in travel order. Lifting this to routes preserves the first leg and breaks exact ties by original list order. A stationary leg tests occupancy once; a route with no legs tests nothing. Solids may be flat vertically and tags may repeat.
+
+[Replays and negative controls](reviews/evidence/2026-12-14-i95-contact-proof/) checked the unchanged declaration with Bend 2.0.40 and a fresh BendTT kernel. This proves agreement inside the integer model, not continuous geometry or Rust. The [translation and scaling argument](reviews/evidence/2026-12-14-i95-contact/unsigned/README.md), [production assumptions](reviews/evidence/2026-12-14-i95-contact/bridge.md) and [checker assumptions](#trust) remain separate. The Rust probes still reproduce [#99](https://github.com/TrainerX493/BDRPG/issues/99) and a distinct wall/slab tie discrepancy. This proof repairs neither.
+
 ## Gate
 
 1. Record Rust, Bend and backend versions and the host used. Confirm repeatable builds and execution on the development machine.
