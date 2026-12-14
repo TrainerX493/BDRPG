@@ -307,7 +307,7 @@ fn collapsing_the_dock_pauses_instead_of_moving_offscreen() {
 fn play_here_uses_the_clear_upper_tile_when_start_is_blocked() {
     let root = tempfile::tempdir().unwrap();
     let mut e = corridor(root.path(), Some(NodeId(8)));
-    e.session.elevation = bdrpg::spatial::Elevation(4);
+    e.session.elevation = bdrpg::spatial::Elevation::from_level(4);
     e.session.begin_stroke((3.5, 2.5));
     assert!(e.session.finish_stroke().unwrap());
     let map = e.session.map().dungeon();

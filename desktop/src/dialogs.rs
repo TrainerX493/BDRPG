@@ -1,3 +1,5 @@
+mod copy;
+
 use crate::shortcuts::ShortcutDialog;
 use crate::Editor;
 use bdrpg::project::MapId;
@@ -15,6 +17,8 @@ use std::task::{Context, Poll, Wake, Waker};
 type FolderResult = Result<Option<PathBuf>, String>;
 
 pub enum Dialog {
+    CreateCopy(copy::NewCopy),
+    CopySyncWarning(String),
     Shortcuts(ShortcutDialog),
     ChooseFolder(Purpose),
     Picking {
@@ -77,6 +81,9 @@ fn project_directory(editor: &Editor) -> PathBuf {
 
 pub fn ask_folder(editor: &mut Editor, purpose: Purpose) {
     editor.session.cancel_stroke();
+    if matches!(purpose, Purpose::SaveAs) && editor.session.needs_copy() {
+        return copy::ask(editor, None);
+    }
     editor.dialog = Some(Dialog::ChooseFolder(purpose));
 }
 
@@ -185,6 +192,9 @@ pub fn save(
     then: Option<After>,
     save_as: bool,
 ) {
+    if editor.session.needs_copy() {
+        return copy::ask(editor, then);
+    }
     let result = if preserve {
         editor.session.save_preserving_unreadable(&directory)
     } else {
@@ -325,6 +335,18 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
     let modal = egui::Modal::new(egui::Id::new("dialog"));
     let width = (ctx.content_rect().width() - 64.0).clamp(240.0, 460.0);
     match dialog {
+        Dialog::CreateCopy(copy) => copy.show(ctx, editor, width),
+        Dialog::CopySyncWarning(note) => {
+            let response = egui::Modal::new("copy_sync".into()).show(ctx, |ui| {
+                ui.set_width(width);
+                ui.heading("Copy created");
+                ui.label(&note);
+                ui.button("OK").clicked()
+            });
+            if !response.inner && !response.should_close() {
+                editor.dialog = Some(Dialog::CopySyncWarning(note));
+            }
+        }
         Dialog::Shortcuts(mut draft) => {
             if draft.show(ctx, modal, &mut editor.keymap, editor.session.directory()) {
                 editor.dialog = Some(Dialog::Shortcuts(draft));

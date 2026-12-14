@@ -97,7 +97,7 @@ fn custom_and_cardinal_overhead_surfaces_are_physical() {
             Surface {
                 min: [3, 1],
                 max: [5, 3],
-                level: Elevation(level),
+                level: Elevation::from_level(level),
             },
         ))
     };
@@ -218,7 +218,7 @@ fn a_blocked_walk_reports_the_obstruction_it_meets_first() {
             Surface {
                 min: [3, 0],
                 max: [5, 4],
-                level: Elevation(9),
+                level: Elevation::from_level(9),
             },
         ))])
         .unwrap()
@@ -526,7 +526,7 @@ fn descending_and_negative_direction_flights_are_valid_in_every_cardinal_directi
     let foot = Cell::new(0, 0, 0);
     for side in Side::ALL {
         let mut head = foot.neighbor(side).unwrap();
-        head.level = Elevation(4);
+        head.level = Elevation::from_level(4);
         assert_valid_flight(Dimensions::default(), foot, head);
         assert_valid_flight(Dimensions::default(), head, foot);
     }
@@ -642,7 +642,7 @@ fn a_slab_beside_a_walk_grazes_at_exactly_half_the_body_width() {
                     Surface {
                         min: [0, near_z],
                         max: [4000, 2000],
-                        level: Elevation(4),
+                        level: Elevation::from_level(4),
                     },
                 )),
             ])
@@ -667,7 +667,7 @@ fn floors_within_the_step_allowance_link_both_ways_and_walk() {
     for side in Side::ALL {
         for rise in [1, -1] {
             let mut next = foot.neighbor(side).unwrap();
-            next.level = Elevation(rise);
+            next.level = Elevation::from_level(rise);
             let map = pair(foot, next).compile();
             for link in [EDGE, LinkId::Neighbor(B, A)] {
                 assert_eq!(map.links()[&link].travel, Travel::Walk, "{side:?} {rise}");
@@ -679,7 +679,7 @@ fn floors_within_the_step_allowance_link_both_ways_and_walk() {
             }
             let mut player = map.try_preview().unwrap();
             assert!(player.follow(EDGE) && player.follow(LinkId::Neighbor(B, A)));
-            next.level = Elevation(2 * rise);
+            next.level = Elevation::from_level(2 * rise);
             assert!(
                 pair(foot, next).compile().links().is_empty(),
                 "{side:?} {rise}"
@@ -781,7 +781,7 @@ fn a_step_needs_headroom_where_it_rises() {
                 Surface {
                     min: [3, 0],
                     max: [4, 4],
-                    level: Elevation(level),
+                    level: Elevation::from_level(level),
                 },
             ))])
             .unwrap()
@@ -900,7 +900,7 @@ fn a_step_rises_half_a_body_width_short_of_the_upper_floor() {
     let both = [EDGE, LinkId::Neighbor(B, A)];
     for side in Side::ALL {
         let mut head = foot.neighbor(side).unwrap();
-        head.level = Elevation(1);
+        head.level = Elevation::from_level(1);
         let (min, max) = match side {
             Side::East => ([0, 0], [3, 4]),
             Side::West => ([1, 0], [4, 4]),
@@ -910,7 +910,7 @@ fn a_step_rises_half_a_body_width_short_of_the_upper_floor() {
         let beam = Surface {
             min,
             max,
-            level: Elevation(8),
+            level: Elevation::from_level(8),
         };
         let map = pair(foot, head)
             .edited(&[Edit::Layout(LayoutEdit::AddSurface(SurfaceId(1), beam))])
@@ -963,7 +963,7 @@ fn a_step_down_reports_the_obstruction_it_meets_first() {
             Surface {
                 min,
                 max,
-                level: Elevation(8),
+                level: Elevation::from_level(8),
             },
         ))
     };

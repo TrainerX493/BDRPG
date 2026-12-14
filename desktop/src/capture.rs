@@ -42,6 +42,13 @@ pub(super) fn check_size((width, height): (u32, u32), scale: f32) -> Result<(), 
     Ok(())
 }
 
+pub(super) fn elevation(level: bdrpg::spatial::Elevation) -> Value {
+    match level.whole_level() {
+        Some(n) => json!(n),
+        None => json!(f64::from(level.tenths()) / 10.0),
+    }
+}
+
 pub(super) fn prepare(args: &Args, editor: &mut Editor) -> Result<Option<Job>, String> {
     let session = &editor.session;
     let output = if let Some((script, dir)) = &args.tour {
@@ -67,7 +74,7 @@ pub(super) fn prepare(args: &Args, editor: &mut Editor) -> Result<Option<Job>, S
         &folder,
         session.map_id(),
         names,
-        session.map().dungeon().records(),
+        bdrpg::project::canonical_records(session.map().dungeon()),
     ))
     .map_err(|e| e.to_string())?;
     let dirty = env!("BDRPG_DIRTY").parse::<bool>().ok();
@@ -78,7 +85,7 @@ pub(super) fn prepare(args: &Args, editor: &mut Editor) -> Result<Option<Job>, S
         "project_label": folder,
         "map": session.map_id(),
         "map_label": session.map().name,
-        "elevation": session.elevation.0,
+        "elevation": elevation(session.elevation),
         "visible_input_blake3": blake3::hash(&input).to_string(),
         "size": args.size,
         "scale": args.scale,
@@ -235,6 +242,66 @@ fn save_image(
             Ok(())
         }
         _ => Err("capture mode changed during readback".into()),
+    }
+}
+
+#[test]
+fn graded_capture_fingerprints_the_loaded_profile_and_keeps_display_units() {
+    let root = tempfile::tempdir().unwrap();
+    let mut editor = crate::shortcuts::tests::editor(root.path());
+    let args = super::parse_args(
+        [
+            "fixture".into(),
+            "--capture".into(),
+            root.path().join("still.png").display().to_string(),
+        ]
+        .into_iter(),
+    )
+    .unwrap();
+    let capture = |editor: &mut Editor| prepare(&args, editor).unwrap().unwrap().metadata;
+    for (z, ticks) in [(0, 0), (-1, 6)] {
+        editor.session.elevation = bdrpg::spatial::Elevation::from_tenths(ticks).unwrap();
+        editor.session.begin_stroke((0.5, z as f32 + 0.5));
+        editor.session.finish_stroke().unwrap();
+    }
+    let stepped = capture(&mut editor);
+    assert_eq!(stepped["elevation"], 0.6);
+    editor
+        .session
+        .set_smooth_uphill(bdrpg::dungeon::NodeId(1), true)
+        .unwrap();
+    let ramp = capture(&mut editor);
+    assert_ne!(
+        stepped["visible_input_blake3"],
+        ramp["visible_input_blake3"]
+    );
+    assert!(editor.session.undo());
+    assert_eq!(capture(&mut editor), stepped);
+}
+
+#[test]
+fn capture_elevation_accepts_whole_levels_and_exact_tenths() {
+    let parse = |level: &str| {
+        super::parse_args(
+            ["fixture", "--elevation", level]
+                .into_iter()
+                .map(str::to_owned),
+        )
+    };
+    for (input, ticks) in [
+        ("-32768", -327680),
+        ("32767", 327670),
+        ("-0.6", -6),
+        ("1.2", 12),
+    ] {
+        assert_eq!(
+            parse(input).unwrap().elevation.unwrap().tenths(),
+            ticks,
+            "{input}"
+        );
+    }
+    for input in ["0.01", "32767.1", "-32768.1", "1e0", "NaN"] {
+        assert!(parse(input).is_err(), "{input}");
     }
 }
 

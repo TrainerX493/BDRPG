@@ -1,6 +1,7 @@
-//! The compiled solids are axis aligned. With yaw only, each column is one plan ray.
+//! With yaw only, each column is one plan ray through the compiled geometry.
 use bdrpg::dungeon::{BoundaryKind, TransitionId};
 use bdrpg::navigation::{Block, CompiledMap, LinkId, StairFlight};
+use bdrpg::spatial::Side;
 use bevy_egui::egui::{Color32, ColorImage};
 use std::ops::Range;
 
@@ -8,6 +9,7 @@ const VOID: Color32 = Color32::from_rgb(28, 33, 43);
 const WALL: Color32 = Color32::from_rgb(197, 170, 139);
 const EXTERIOR: Color32 = Color32::from_rgb(165, 153, 139);
 const DOOR: Color32 = Color32::from_rgb(239, 162, 72);
+const RAMP: Color32 = Color32::from_rgb(195, 173, 135);
 const TREAD: Color32 = Color32::from_rgb(228, 204, 158);
 const RISER: Color32 = Color32::from_rgb(172, 145, 108);
 const FLOOR: [Color32; 2] = [
@@ -78,6 +80,12 @@ pub(super) fn render(map: &CompiledMap, eye: [f64; 3], yaw: f64, size: [usize; 2
         };
         frame.draw(slab, FLOOR[((cell.x ^ cell.z) & 1) as usize]);
     }
+    for &front in map.step_risers() {
+        frame.draw(front, RISER);
+    }
+    for ramp in map.ramps().values() {
+        frame.project(ramp.bounds, RAMP, Some(ramp.ascent));
+    }
     frame.image
 }
 
@@ -117,6 +125,10 @@ impl Frame {
     }
 
     fn draw(&mut self, block: Block, color: Color32) {
+        self.project(block, color, None);
+    }
+
+    fn project(&mut self, block: Block, color: Color32, ascent: Option<Side>) {
         let [x, y, z] = self.eye;
         let [x0, low, z0] = [block.min[0] - x, block.min[1] - y, block.min[2] - z];
         let [x1, high, z1] = [block.max[0] - x, block.max[1] - y, block.max[2] - z];
@@ -155,6 +167,17 @@ impl Frame {
             if !visible {
                 continue;
             }
+            let incline = ascent.map(|side| {
+                let (toe, crest, direction) = match side {
+                    Side::North => (z1, z0, dz),
+                    Side::East => (x0, x1, dx),
+                    Side::South => (z0, z1, dz),
+                    Side::West => (x1, x0, dx),
+                };
+                let grade = (high - low) / (crest - toe);
+                let top = (low + (direction * enter - toe) * grade).clamp(low, high);
+                (top, direction * grade)
+            });
             let face = if nx > nz {
                 color.lerp_to_gamma(VOID, 0.2)
             } else {
@@ -167,8 +190,26 @@ impl Frame {
                 }
                 let slope = (height as f64 * 0.5 - row as f64 - 0.5) / self.focal;
                 let hit = slope * enter;
-                let vertical = riser || (low < hit && hit < high);
-                let distance = if vertical { enter } else { plane / slope };
+                let (distance, vertical) = if let Some((top, grade)) = incline {
+                    // At the near face a ray either hits the side, climbs to the base,
+                    // or converges with the inclined top before leaving the footprint.
+                    let d = if hit < low && slope > 0. {
+                        low / slope
+                    } else if hit > top && slope < grade {
+                        enter + (hit - top) / (grade - slope)
+                    } else if enter > 0. && (low..=top).contains(&hit) {
+                        enter
+                    } else {
+                        continue;
+                    };
+                    if d > exit {
+                        continue;
+                    }
+                    (d, d == enter)
+                } else {
+                    let vertical = riser || (low < hit && hit < high);
+                    (if vertical { enter } else { plane / slope }, vertical)
+                };
                 if distance >= 0.0 && distance < self.depth[i] {
                     self.depth[i] = distance;
                     let shade = if vertical {
@@ -266,6 +307,65 @@ mod tests {
             assert_ne!(frame[trim], VOID);
             assert_ne!(east[trim], wall[trim]);
             assert_eq!(east[trim], frame[trim]);
+        }
+    }
+
+    #[test]
+    fn step_fronts_join_only_the_two_levels_in_all_four_directions() {
+        use Side::*;
+        let lower = Cell::new(0, 0, 0);
+        for (i, side) in [North, East, South, West].into_iter().enumerate() {
+            let mut upper = lower.neighbor(side).unwrap();
+            upper.level = "0.6".parse().unwrap();
+            let floors = Dungeon::default()
+                .edited(&[Edit::Paint(NodeId(1), lower), Edit::Paint(NodeId(2), upper)])
+                .unwrap();
+            let view = |d: &Dungeon, y: f64, reverse: bool| {
+                let cell = if reverse { upper } else { lower };
+                let [x, _, z] = cell.center_meters();
+                let yaw = (i + if reverse { 2 } else { 0 }) as f64 * FRAC_PI_2;
+                render(&d.compile(), [x, y, z], yaw, [31, 31])[(15, 15)]
+            };
+            let open = floors.edited(&[Edit::Open(NodeId(1), side)]).unwrap();
+            for reverse in [false, true] {
+                assert_ne!(view(&floors, 0.075, reverse), VOID);
+                assert_eq!(view(&floors, -0.01, reverse), VOID);
+                assert_eq!(view(&open, 0.075, reverse), VOID);
+            }
+        }
+    }
+
+    #[test]
+    fn smooth_uphill_projects_the_top_and_side_without_filling_the_space_below() {
+        use Side::*;
+        let floor = Cell::new(0, 0, 0);
+        for (i, side) in [East, South, West, North].into_iter().enumerate() {
+            let mut upper = floor.neighbor(side).unwrap();
+            upper.level = "0.6".parse().unwrap();
+            let map = Dungeon::default()
+                .edited(&[
+                    Edit::Paint(NodeId(1), floor),
+                    Edit::Paint(NodeId(2), upper),
+                    Edit::SetSmoothUphill(NodeId(1), true),
+                ])
+                .unwrap()
+                .compile();
+            let yaw = i as f64 * FRAC_PI_2;
+            let view = |height| {
+                let (sin, cos) = yaw.sin_cos();
+                let eye = [1. + 0.5 * cos - 2. * sin, height, 1. + 0.5 * sin + 2. * cos];
+                render(&map, eye, yaw, [121, 121])
+            };
+            // At one third of the run the top is 0.05 m high. The centre ray
+            // crosses the two-metre width at depths 1..3 m, with focal length 72.1 px.
+            let across = view(0.42);
+            assert_eq!(across[(60, 68)], VOID, "above the incline {side:?}");
+            assert_ne!(across[(60, 69)], VOID, "grazing the incline {side:?}");
+            assert!(
+                across[(60, 89)].r() > FLOOR[0].r(),
+                "vertical side {side:?}"
+            );
+            assert_eq!(view(-0.1)[(60, 60)], VOID, "underneath {side:?}");
         }
     }
 

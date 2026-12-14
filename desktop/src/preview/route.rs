@@ -104,10 +104,10 @@ fn edge(map: &CompiledMap, id: LinkId) -> Value {
 fn obstruction(cause: Obstruction) -> Value {
     match cause {
         Obstruction::AuthoredBoundary(edge, id) => json!({
-            "kind": "boundary", "id": id, "endpoints": edge.endpoints(), "level": edge.level()
+            "kind": "boundary", "id": id, "endpoints": edge.endpoints(), "level": crate::capture::elevation(edge.level())
         }),
         Obstruction::GeneratedWall(edge) => json!({
-            "kind": "generated_wall", "endpoints": edge.endpoints(), "level": edge.level()
+            "kind": "generated_wall", "endpoints": edge.endpoints(), "level": crate::capture::elevation(edge.level())
         }),
         Obstruction::Surface(owner) => json!({"kind": "surface", "owner": owner}),
         Obstruction::StairTread(id) => json!({"kind": "stair_tread", "transition_id": id}),
@@ -243,6 +243,47 @@ mod tests {
     }
 
     #[test]
+    fn graded_door_reports_the_upper_lintel_before_permission_and_stays_put() {
+        use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind};
+        let high = Cell {
+            x: 0,
+            z: -1,
+            level: "0.6".parse().unwrap(),
+        };
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(Dimensions {
+                    door_height_mm: 1799,
+                    ..Dimensions::default()
+                }),
+                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+                Edit::Paint(NodeId(2), high),
+                Edit::SetStart(Some(NodeId(1))),
+                Edit::SetSmoothUphill(NodeId(1), true),
+                Edit::SetBoundary(
+                    NodeId(2),
+                    bdrpg::spatial::Side::South,
+                    Boundary {
+                        id: BoundaryId(1),
+                        kind: BoundaryKind::Door,
+                    },
+                ),
+            ])
+            .unwrap()
+            .compile();
+        assert_eq!(map.ramps().len(), 1);
+        let frames = run(&map, r#"{"seed":493,"steps":[{"deny":2},2]}"#).unwrap();
+        for step in &frames[1..] {
+            assert_eq!(step.data["verdict"], "blocked");
+            assert_eq!(step.data["actor"]["node"], 1);
+            assert!(step.data["permission"].is_null());
+            assert_eq!(step.data["cause"]["id"], 1);
+            assert_eq!(step.data["cause"]["level"], 0.6);
+            assert_eq!(step.pose, frames[0].pose);
+        }
+    }
+
+    #[test]
     fn obstruction_precedes_permission_and_parallel_links_have_no_winner() {
         let archive = archive::map();
         let low = archive
@@ -305,6 +346,51 @@ mod tests {
                 assert_eq!(up.eye[1], 0.30);
             }
         }
+    }
+
+    #[test]
+    fn smooth_uphill_stops_on_the_middle_floor_and_descends_along_the_same_profile() {
+        let middle = Cell {
+            x: 0,
+            z: -1,
+            level: "0.6".parse().unwrap(),
+        };
+        let top = Cell {
+            x: 0,
+            z: -2,
+            level: "1.2".parse().unwrap(),
+        };
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+                Edit::Paint(NodeId(2), middle),
+                Edit::Paint(NodeId(3), top),
+                Edit::SetStart(Some(NodeId(1))),
+                Edit::SetSmoothUphill(NodeId(2), true),
+            ])
+            .unwrap()
+            .compile();
+        let frames = run(&map, r#"{"seed":0,"steps":[2,"left","right",3,2,1]}"#).unwrap();
+        assert_eq!(frames.len(), 55);
+        let middle_eye = [1., 1.65 + 0.15, -1.];
+        assert_eq!(frames[1].pose.eye[1], 1.65);
+        for frame in &frames[9..=27] {
+            assert_eq!(frame.data["actor"]["node"], 2);
+            assert_eq!(frame.pose.eye, middle_eye);
+        }
+        let first = frames[28].pose.eye;
+        assert!(first[1] > middle_eye[1] && first[1] < middle_eye[1] + 0.15);
+        assert!((first[1] - middle_eye[1] - (middle_eye[2] - first[2]) * 0.2).abs() < 1e-12);
+        assert_eq!(frames[36].pose.eye, [1., 1.65 + 0.3, -3.]);
+        for (up, down) in frames[27..=36].iter().zip(frames[36..=45].iter().rev()) {
+            assert!(up
+                .pose
+                .eye
+                .iter()
+                .zip(down.pose.eye)
+                .all(|(a, b)| (a - b).abs() < 1e-12));
+        }
+        assert_eq!(frames[54].pose.eye, frames[0].pose.eye);
     }
 
     #[test]

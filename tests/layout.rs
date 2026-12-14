@@ -10,7 +10,7 @@ fn rectangle(min: [i64; 2], max: [i64; 2], level: i16) -> Surface {
     Surface {
         min,
         max,
-        level: Elevation(level),
+        level: Elevation::from_level(level),
     }
 }
 
@@ -38,12 +38,15 @@ fn coincident_owners_and_anchors_keep_separate_identities() {
     }
     assert_eq!(map.subgrid_meters(Dimensions::default()), 0.5);
     assert_eq!(
-        map.surfaces_at([2, 2], Elevation(0), &floors),
+        map.surfaces_at([2, 2], Elevation::from_level(0), &floors),
         [floor, custom]
     );
-    assert_eq!(map.surfaces_at([2, 2], Elevation(4), &floors), [upper]);
     assert_eq!(
-        map.anchors_at([2, 2], Elevation(0), &floors),
+        map.surfaces_at([2, 2], Elevation::from_level(4), &floors),
+        [upper]
+    );
+    assert_eq!(
+        map.anchors_at([2, 2], Elevation::from_level(0), &floors),
         [
             AnchorRef::Floor(id),
             AnchorRef::Custom(AnchorId(1)),
@@ -51,7 +54,7 @@ fn coincident_owners_and_anchors_keep_separate_identities() {
         ]
     );
     assert_eq!(
-        map.anchors_at([2, 2], Elevation(4), &floors),
+        map.anchors_at([2, 2], Elevation::from_level(4), &floors),
         [AnchorRef::Custom(AnchorId(3))]
     );
 
@@ -60,7 +63,7 @@ fn coincident_owners_and_anchors_keep_separate_identities() {
     assert_eq!(map.next_surface_id(), Some(SurfaceId(3)));
     assert_eq!(map.next_anchor_id(), Some(AnchorId(4)));
     assert_eq!(
-        map.anchors_at([2, 2], Elevation(0), &floors),
+        map.anchors_at([2, 2], Elevation::from_level(0), &floors),
         [AnchorRef::Floor(id), AnchorRef::Custom(AnchorId(1))]
     );
     assert_eq!(Layout::from_records(&map.records(), &floors).unwrap(), map);
@@ -105,7 +108,7 @@ fn cardinal_extremes_center_exactly_and_anchors_ride_their_owner() {
     floors.insert(id, Cell::new(-1, 1, i16::MIN));
     let moved = map.anchor(AnchorRef::Custom(AnchorId(1)), &floors).unwrap();
     assert_eq!(moved.position, [0, w]);
-    assert_eq!(moved.level, Elevation(i16::MIN));
+    assert_eq!(moved.level, Elevation::from_level(i16::MIN));
 }
 
 #[test]

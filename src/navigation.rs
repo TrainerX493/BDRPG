@@ -10,6 +10,8 @@ use collision::Solids;
 use std::collections::BTreeMap;
 
 mod collision;
+mod grade;
+pub use grade::{Ramp, SmoothUphillStatus, WalkRoute};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub enum LinkId {
@@ -60,35 +62,37 @@ fn boundary_blocks(edge: Edge, kind: BoundaryKind, dimensions: Dimensions) -> Ve
     let [[x, z], [end_x, _]] = edge.endpoints();
     let along_x = x != end_x;
     let cell = f64::from(dimensions.cell_mm);
-    let height = f64::from(dimensions.wall_height_mm);
+    let height = i64::from(dimensions.wall_height_mm) * 10;
     let half = f64::from(dimensions.wall_thickness_mm) / 2.0;
     let (x, y, z) = (
         x as f64 * cell,
-        f64::from(edge.level().0) * f64::from(dimensions.elevation_mm),
+        dimensions.height_mm10(edge.level()),
         z as f64 * cell,
     );
-    let section = |from: f64, to: f64, low: f64| {
+    let section = |from: f64, to: f64, low: i64| {
+        let low = (y + low) as f64 / 10.0;
+        let high = (y + height) as f64 / 10.0;
         if along_x {
             Block {
-                min: [x + from, y + low, z - half],
-                max: [x + to, y + height, z + half],
+                min: [x + from, low, z - half],
+                max: [x + to, high, z + half],
             }
         } else {
             Block {
-                min: [x - half, y + low, z + from],
-                max: [x + half, y + height, z + to],
+                min: [x - half, low, z + from],
+                max: [x + half, high, z + to],
             }
         }
     };
     match kind {
         BoundaryKind::Opening => Vec::new(),
-        BoundaryKind::Wall => vec![section(0.0, cell, 0.0)],
+        BoundaryKind::Wall => vec![section(0.0, cell, 0)],
         BoundaryKind::Door => {
             let jamb = (cell - f64::from(dimensions.door_width_mm)) / 2.0;
             vec![
-                section(0.0, jamb, 0.0),
-                section(cell - jamb, cell, 0.0),
-                section(jamb, cell - jamb, f64::from(dimensions.door_height_mm)),
+                section(0.0, jamb, 0),
+                section(cell - jamb, cell, 0),
+                section(jamb, cell - jamb, i64::from(dimensions.door_height_mm) * 10),
             ]
         }
     }
@@ -135,6 +139,10 @@ pub struct StairFlight {
 pub struct CompiledMap {
     floors: Chunked<NodeId, Cell>,
     dimensions: Dimensions,
+    subdivisions: u16,
+    ramps: BTreeMap<NodeId, Ramp>,
+    step_risers: Vec<Block>,
+    smooth_statuses: BTreeMap<NodeId, SmoothUphillStatus>,
     boundaries: Vec<PlanBoundary>,
     generated_walls: BTreeMap<Edge, Block>,
     links: BTreeMap<LinkId, Link>,
@@ -160,7 +168,8 @@ struct StairPlan {
     descending: bool,
     low: Point,
     high: Point,
-    rise: f64,
+    low_y10: i64,
+    rise10: i64,
     count: usize,
     stride: f64,
     landing: f64,
@@ -182,13 +191,14 @@ fn stair_plan(from: Cell, to: Cell, dimensions: Dimensions) -> Result<StairPlan,
     let high = dimensions.center_mm(upper);
     let run = (high[axis] - low[axis]).abs();
     let sign = (high[axis] - low[axis]).signum();
-    let rise = high[1] - low[1];
-    let allowance = f64::from(dimensions.step_mm);
-    if rise <= 0.0 || allowance == 0.0 {
+    let low_y10 = dimensions.height_mm10(lower.level);
+    let rise10 = dimensions.height_mm10(upper.level) - low_y10;
+    let allowance = dimensions.step_mm10();
+    if rise10 <= 0 || allowance == 0 {
         return Err(invalid);
     }
-    let count = (rise / allowance).ceil();
-    if count > MAX_STAIR_RISERS as f64 {
+    let count = (rise10 + allowance - 1) / allowance;
+    if count > MAX_STAIR_RISERS as i64 {
         return Err(invalid);
     }
     let count = count as usize;
@@ -212,7 +222,8 @@ fn stair_plan(from: Cell, to: Cell, dimensions: Dimensions) -> Result<StairPlan,
         descending,
         low,
         high,
-        rise,
+        low_y10,
+        rise10,
         count,
         stride,
         landing,
@@ -229,7 +240,8 @@ impl StairPlan {
             descending,
             low,
             high,
-            rise,
+            low_y10,
+            rise10,
             count,
             stride,
             landing,
@@ -245,15 +257,15 @@ impl StairPlan {
         let mut route = vec![low];
         let mut treads = Vec::with_capacity(count);
         let mut current_y = low[1];
-        let denominator = count as f64;
-        let base_y = low[1] * denominator;
+        let denominator = (10 * count) as f64;
+        let base_y = low_y10 * count as i64;
         for step in 0..count {
             let distance = stride * step as f64;
             // Lift at front-edge contact with the next tread, before its higher
             // surface would enter the body. During that step the body stays
             // alongside the previous support surface.
             let before = point(distance, current_y);
-            current_y = (base_y + rise * (step + 1) as f64) / denominator;
+            current_y = (base_y + rise10 * (step + 1) as i64) as f64 / denominator;
             let after = point(distance, current_y);
             let edge = point(distance + body_half, current_y);
             let end = point(
@@ -287,54 +299,17 @@ impl StairPlan {
 }
 
 impl Dungeon {
-    /// The foot route checked for a neighbor link; a clearance check, not the presented motion.
-    /// An Automatic Step walks level to half a body width short of the upper floor, rises or
-    /// falls there, then walks level. Down is the reverse of up.
-    fn walk_route(&self, from: NodeId, to: NodeId) -> Vec<Point> {
-        let dimensions = self.dimensions();
-        let (a, b) = (self.floors()[&from], self.floors()[&to]);
-        let (start, end) = (dimensions.center_mm(a), dimensions.center_mm(b));
-        if a.level == b.level {
-            return vec![start, end];
-        }
-        let ((low, high), upper) = if a.level < b.level {
-            ((start, end), to)
-        } else {
-            ((end, start), from)
-        };
-        let axis = if a.x == b.x { 2 } else { 0 };
-        let slab = self
-            .layout()
-            .surface(SurfaceRef::Floor(upper), self.floors())
-            .expect("linked floor has a surface");
-        let scale = f64::from(dimensions.cell_mm) / f64::from(self.layout().subdivisions());
-        let half = f64::from(dimensions.body_width_mm) / 2.0;
-        // Computed as the slab and its body expansion are, so the rise grazes that face exactly.
-        let mut lift = low;
-        lift[axis] = if high[axis] > low[axis] {
-            slab.min[axis / 2] as f64 * scale - half
-        } else {
-            slab.max[axis / 2] as f64 * scale + half
-        };
-        let mut top = lift;
-        top[1] = high[1];
-        let mut route = vec![low, lift, top, high];
-        if a.level > b.level {
-            route.reverse();
-        }
-        route
-    }
-
     pub fn compile(&self) -> CompiledMap {
         let dimensions = self.dimensions();
         let mut links = BTreeMap::new();
         let mut boundaries = Vec::new();
         let mut generated_walls = BTreeMap::new();
+        let mut stepped_faces = Vec::new();
         let mut solids = Solids::new(dimensions);
         for (&edge, &boundary) in self.boundaries().iter() {
             let blocks = boundary_blocks(edge, boundary.kind, dimensions);
             for &block in &blocks {
-                solids.insert(Obstruction::AuthoredBoundary(edge, boundary.id), block);
+                solids.insert_flat(Obstruction::AuthoredBoundary(edge, boundary.id), block);
             }
             boundaries.push(PlanBoundary {
                 edge,
@@ -355,7 +330,7 @@ impl Dungeon {
                     if self.exterior_walls() && boundary.is_none() {
                         let block = boundary_blocks(edge, BoundaryKind::Wall, dimensions)[0];
                         generated_walls.insert(edge, block.meters());
-                        solids.insert(Obstruction::GeneratedWall(edge), block);
+                        solids.insert_flat(Obstruction::GeneratedWall(edge), block);
                     }
                     continue;
                 }
@@ -375,6 +350,15 @@ impl Dungeon {
                         .find(|b| b.kind == BoundaryKind::Door)
                         .map_or(Travel::Walk, |door| Travel::Door(door.id));
                     links.insert(LinkId::Neighbor(from, to), Link { from, to, travel });
+                    if next.level > cell.level
+                        && travel == Travel::Walk
+                        && [boundary, other]
+                            .into_iter()
+                            .flatten()
+                            .all(|b| b.kind != BoundaryKind::Opening)
+                    {
+                        stepped_faces.push((from, to, side));
+                    }
                 }
             }
         }
@@ -391,10 +375,10 @@ impl Dungeon {
             let surface = layout
                 .surface(owner, self.floors())
                 .expect("enumerated surface exists");
-            let y = f64::from(surface.level.0) * f64::from(dimensions.elevation_mm);
+            let y = dimensions.height_mm10(surface.level) as f64 / 10.0;
             let [x0, z0] = surface.min.map(|n| n as f64 * scale);
             let [x1, z1] = surface.max.map(|n| n as f64 * scale);
-            solids.insert(
+            solids.insert_flat(
                 Obstruction::Surface(owner),
                 Block {
                     min: [x0, y, z0],
@@ -402,6 +386,12 @@ impl Dungeon {
                 },
             );
         }
+        let legacy = if stepped_faces.is_empty() && self.smooth_uphill_tiles().next().is_none() {
+            Default::default()
+        } else {
+            grade::legacy_faces(self)
+        };
+        let grades = grade::infer(self, &links, &legacy, &mut solids);
         let mut stair_flights = BTreeMap::new();
         let mut refused_runs = BTreeMap::new();
         for t in self.transitions().values() {
@@ -441,9 +431,18 @@ impl Dungeon {
             .iter()
             .map(|(&id, link)| {
                 let result = match (id, link.travel) {
-                    (_, Travel::Walk | Travel::Door(_)) => collision
-                        .sweep(&self.walk_route(link.from, link.to))
-                        .map_or(Traversal::Walk, Traversal::Blocked),
+                    (_, Travel::Walk | Travel::Door(_)) => {
+                        let route = grade::walk_route(
+                            self.floors()[&link.from],
+                            self.floors()[&link.to],
+                            dimensions,
+                            layout.subdivisions(),
+                            grade::smooth(&grades.ramps, *link),
+                        );
+                        collision
+                            .sweep(route.points())
+                            .map_or(Traversal::Walk, Traversal::Blocked)
+                    }
                     (_, Travel::Transition(TransitionKind::Portal)) => occupancy
                         .get(&link.from)
                         .or_else(|| occupancy.get(&link.to))
@@ -464,6 +463,14 @@ impl Dungeon {
                 (id, result)
             })
             .collect();
+        let step_risers = grade::step_risers(
+            self,
+            &links,
+            &traversal,
+            &grades.ramps,
+            &legacy,
+            stepped_faces,
+        );
         for flight in stair_flights.values_mut() {
             for point in &mut flight.route {
                 *point = point.map(|n| n / 1000.0);
@@ -475,6 +482,10 @@ impl Dungeon {
         CompiledMap {
             floors: self.floors().clone(),
             dimensions,
+            subdivisions: layout.subdivisions(),
+            ramps: grades.ramps,
+            step_risers,
+            smooth_statuses: grades.statuses,
             boundaries,
             generated_walls,
             links,
@@ -506,6 +517,42 @@ impl CompiledMap {
 
     pub fn links(&self) -> &BTreeMap<LinkId, Link> {
         &self.links
+    }
+
+    pub fn ramps(&self) -> &BTreeMap<NodeId, Ramp> {
+        &self.ramps
+    }
+
+    /// Faces for displaying clear ordinary steps, in meters. Not extra collision solids.
+    pub fn step_risers(&self) -> &[Block] {
+        &self.step_risers
+    }
+
+    pub fn smooth_uphill_status(&self, id: NodeId) -> Option<SmoothUphillStatus> {
+        self.floors.contains_key(&id).then(|| {
+            self.smooth_statuses
+                .get(&id)
+                .copied()
+                .unwrap_or(SmoothUphillStatus::Off)
+        })
+    }
+
+    /// The physical path for a walk or doorway. The traversal verdict still decides clearance.
+    pub fn walk_route(&self, id: LinkId) -> Option<WalkRoute> {
+        let &link = self.links.get(&id)?;
+        if !matches!(link.travel, Travel::Walk | Travel::Door(_)) {
+            return None;
+        }
+        Some(
+            grade::walk_route(
+                self.floors[&link.from],
+                self.floors[&link.to],
+                self.dimensions,
+                self.subdivisions,
+                grade::smooth(&self.ramps, link),
+            )
+            .meters(),
+        )
     }
 
     pub fn traversals(&self) -> &BTreeMap<LinkId, Traversal> {

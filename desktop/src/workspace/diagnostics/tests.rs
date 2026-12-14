@@ -332,7 +332,7 @@ fn filters_and_independent_overlay_switches_change_the_drawing_not_the_map() {
     h.get_by_label("Frame problem").click();
     h.run();
     assert_eq!(h.state().canvas.drawn.unwrap().1.center, vec2(1., 1.5));
-    h.state_mut().session.elevation = Elevation(8);
+    h.state_mut().session.elevation = Elevation::from_level(8);
     h.run();
     assert_eq!(drawn(&h), (0, false, false));
     assert!(!h.state().session.unsaved());
