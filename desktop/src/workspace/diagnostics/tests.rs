@@ -224,7 +224,7 @@ fn a_rejection_refreshes_without_a_revision_and_a_missing_start_inspects_the_ope
         .diagnostics
         .selected()
         .unwrap()
-        .detail
+        .context
         .contains("Cell (-2, 3)"));
     h.get_by_label("Map List").click();
     h.run();
@@ -243,4 +243,37 @@ fn a_rejection_refreshes_without_a_revision_and_a_missing_start_inspects_the_ope
     assert!(h.state().canvas.diagnostics.rows.is_empty());
     assert!(h.state().canvas.diagnostics.selected().is_none());
     assert!(!h.state().session.unsaved());
+}
+
+#[test]
+fn filtering_keeps_the_diagnosis_and_a_map_switch_never_reuses_its_row_number() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = app(&root, fixture(), vec2(1366., 768.), 1.5);
+    let filter = |h: &mut App, label: &str| {
+        h.get_by_role(Role::ComboBox).click();
+        h.run();
+        h.get_by_label(label).click();
+        h.run();
+    };
+
+    let forward = "Blocked #21 to #22";
+    h.get_by_label(forward).click_secondary();
+    h.run();
+    h.get_by_label("Inspect Tile Space #22").click();
+    h.run();
+    assert_selected(&h, forward, Some(Target::Tile(NodeId(22))));
+    filter(&mut h, "Blocked link");
+    assert_selected(&h, forward, Some(Target::Tile(NodeId(22))));
+
+    filter(&mut h, "All kinds");
+    assert!(h.state_mut().session.open_map(MapId(2)));
+    h.run();
+    h.get_by_label("Missing start").click();
+    h.run();
+    filter(&mut h, "Start");
+    assert_selected(&h, "Missing start", None);
+
+    assert!(h.state_mut().session.open_map(MapId(1)));
+    h.run();
+    assert!(h.state().canvas.diagnostics.selected().is_none());
 }

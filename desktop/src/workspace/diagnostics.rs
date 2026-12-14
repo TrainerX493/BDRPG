@@ -55,6 +55,7 @@ impl Diagnostics {
         if self.source != Some(source) {
             self.source = Some(source);
             self.rows = diagnoses::rows(session);
+            self.selected = None;
             self.links = None;
             self.inspected = current;
             self.refilter(session.map().dungeon());
@@ -69,7 +70,12 @@ impl Diagnostics {
             .filter(|&i| self.filter.is_none_or(|kind| self.rows[i].kind == kind))
             .collect();
         self.markers = overlays::Markers::build(self, map);
-        self.follow_inspector();
+        if !self
+            .selected
+            .is_some_and(|i| self.visible.binary_search(&i).is_ok())
+        {
+            self.follow_inspector();
+        }
         self.reveal = true;
     }
 
@@ -166,6 +172,9 @@ pub(super) fn refresh(editor: &mut Editor) {
 pub(super) fn describe(ui: &mut Ui, row: &Row) {
     ui.strong(&row.label);
     ui.label(&row.detail);
+    if !row.context.is_empty() {
+        ui.label(&row.context);
+    }
 }
 
 enum Action {
@@ -213,6 +222,7 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
                     i,
                     &row.label,
                     &row.detail,
+                    &row.context,
                 );
                 ui.push_id(key, |ui| {
                     let button = Button::selectable(d.selected == Some(i), &row.label)
@@ -295,10 +305,10 @@ fn bounds(row: &Row, map: &Dungeon) -> Option<Rect> {
 }
 
 fn neighbour(row: &Row) -> Option<(Target, Target)> {
-    match (row.kind, row.target, row.related.first()) {
-        (Kind::BlockedLink, Some(from @ Target::Tile(_)), Some(&to @ Target::Tile(_))) => {
-            Some((from, to))
+    match row.link? {
+        bdrpg::navigation::LinkId::Neighbor(from, to) => {
+            Some((Target::Tile(from), Target::Tile(to)))
         }
-        _ => None,
+        bdrpg::navigation::LinkId::Transition(_) => None,
     }
 }

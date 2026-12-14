@@ -7,10 +7,10 @@ mod stroke;
 pub use fill::{FillError, FillMode};
 pub use stroke::{nearest_edge, BrushShape, BrushSize, Point, Stroke, Tool};
 
-use bdrpg::dungeon::{Dungeon, Edit, EditError, NodeId};
-use bdrpg::navigation::{CompiledMap, FollowError};
+use bdrpg::dungeon::{BoundaryId, Dungeon, Edit, EditError, NodeId};
+use bdrpg::navigation::{CompiledMap, FollowError, LinkId, Obstruction, Travel, Traversal};
 use bdrpg::project::{MapEditError, MapId, Project, ProjectMap};
-use bdrpg::spatial::{Cell, Elevation, Side};
+use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use bdrpg::storage::SaveError;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -57,6 +57,21 @@ impl RejectionTarget {
             _ => Self::Map,
         }
     }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Diagnostic {
+    Rejected(Rejection),
+    MissingStart,
+    BlockedStart(NodeId, Obstruction),
+    BlockedLink {
+        id: LinkId,
+        cause: Obstruction,
+        via: Option<(Edge, BoundaryId)>,
+    },
+    InvalidStairRun(LinkId),
+    AbstractStair(LinkId),
+    ObstructedFloor(NodeId, Obstruction),
 }
 
 /// One open project, edited one map at a time.
@@ -194,6 +209,59 @@ impl Session {
     /// The latest rejected edit since the active map or revision changed.
     pub fn rejection(&self) -> Option<Rejection> {
         self.rejection
+    }
+
+    /// Problems on the displayed revision: rejected edit, start, then links and floors by ID.
+    pub fn diagnostics(&self) -> impl Iterator<Item = Diagnostic> + '_ {
+        use Diagnostic::*;
+
+        let obstructed = self.compiled.obstructed_floors();
+        let start = match self.map().dungeon().start() {
+            None => Some(MissingStart),
+            Some(id) => obstructed.get(&id).map(|&cause| BlockedStart(id, cause)),
+        };
+        let links = self
+            .compiled
+            .traversals()
+            .iter()
+            .filter_map(move |(&id, &verdict)| match verdict {
+                Traversal::Walk | Traversal::Stair | Traversal::Portal => None,
+                Traversal::AbstractStair => Some(AbstractStair(id)),
+                Traversal::Blocked(Obstruction::InvalidStairRun) => Some(InvalidStairRun(id)),
+                Traversal::Blocked(cause) => Some(BlockedLink {
+                    id,
+                    cause,
+                    via: self.other_gate(id, cause),
+                }),
+            });
+        let floors = obstructed
+            .iter()
+            .map(|(&id, &cause)| ObstructedFloor(id, cause));
+        self.rejection
+            .map(Rejected)
+            .into_iter()
+            .chain(start)
+            .chain(links)
+            .chain(floors)
+    }
+
+    // A connection can go through one door but be blocked by a different object.
+    fn other_gate(&self, id: LinkId, cause: Obstruction) -> Option<(Edge, BoundaryId)> {
+        let link = self.compiled.links()[&id];
+        let Travel::Door(gate) = link.travel else {
+            return None;
+        };
+        if matches!(cause, Obstruction::AuthoredBoundary(_, id) if id == gate) {
+            return None;
+        }
+        let map = self.map().dungeon();
+        let edge = [link.from, link.to]
+            .into_iter()
+            .map(|id| map.floors()[&id])
+            .flat_map(|cell| Side::ALL.map(|side| cell.edge(side)))
+            .find(|edge| map.boundaries().get(edge).is_some_and(|b| b.id == gate))
+            .expect("a door link names a gate on one of its endpoint floors");
+        Some((edge, gate))
     }
 
     /// Identifies the displayed revision of the active map. Undo and redo return to earlier

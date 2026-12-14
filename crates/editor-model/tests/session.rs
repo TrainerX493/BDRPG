@@ -1297,3 +1297,128 @@ fn fill_refuses_elevations_outside_the_editor_range() {
     assert_eq!(floors(&editor), cells.into_iter().collect());
     assert!(!editor.can_undo());
 }
+
+#[test]
+fn diagnostics_keep_link_order_and_report_a_blocked_floor_even_after_moving_the_start() {
+    use bdrpg::dungeon::{Transition, TransitionId, TransitionKind};
+    use bdrpg::layout::SurfaceRef;
+    use bdrpg::navigation::{LinkId, Obstruction};
+    use editor_model::Diagnostic::*;
+
+    let dir = TestDir::new();
+    let stair = |id, from| {
+        Edit::AddTransition(Transition {
+            id: TransitionId(id),
+            from: NodeId(from),
+            to: NodeId(3),
+            kind: TransitionKind::Stair,
+        })
+    };
+    let gate = Boundary {
+        id: BoundaryId(9),
+        kind: BoundaryKind::Door,
+    };
+    let via = Some((Cell::new(0, 0, 0).edge(Side::East), gate.id));
+    let mut editor = session_with(
+        &dir,
+        &[
+            Cell::new(0, 0, 0),
+            Cell::new(1, 0, 0),
+            Cell::new(0, 0, 4),
+            Cell::new(2, 0, 0),
+        ],
+        &[
+            Edit::SetBoundary(NodeId(1), Side::East, gate),
+            stair(7, 2),
+            stair(8, 1),
+            Edit::SetStairRun(TransitionId(8), true),
+        ],
+    );
+    assert_eq!(editor.diagnostics().next(), Some(MissingStart));
+    assert!(editor.set_start(NodeId(1)).unwrap());
+    let error = editor.set_start(NodeId(99)).unwrap_err();
+    let ceiling = Obstruction::Surface(SurfaceRef::Floor(NodeId(3)));
+    let expected = [
+        Rejected(Rejection {
+            error,
+            target: RejectionTarget::Map,
+        }),
+        BlockedStart(NodeId(1), ceiling),
+        BlockedLink {
+            id: LinkId::Neighbor(NodeId(1), NodeId(2)),
+            cause: ceiling,
+            via,
+        },
+        BlockedLink {
+            id: LinkId::Neighbor(NodeId(2), NodeId(1)),
+            cause: ceiling,
+            via,
+        },
+        AbstractStair(LinkId::Transition(TransitionId(7))),
+        InvalidStairRun(LinkId::Transition(TransitionId(8))),
+        ObstructedFloor(NodeId(1), ceiling),
+    ];
+    assert_eq!(editor.diagnostics().collect::<Vec<_>>(), expected);
+    assert!(editor.set_start(NodeId(2)).unwrap());
+    assert_eq!(editor.diagnostics().collect::<Vec<_>>(), expected[2..]);
+}
+
+#[test]
+fn diagnostics_distinguish_parallel_portals_from_their_blocker_across_rejections_and_undo() {
+    use bdrpg::dungeon::{Transition, TransitionId, TransitionKind};
+    use bdrpg::layout::{LayoutEdit, Surface, SurfaceId, SurfaceRef};
+    use bdrpg::navigation::{LinkId, Obstruction};
+    use editor_model::Diagnostic::*;
+
+    let dir = TestDir::new();
+    let portal = |id| {
+        Edit::AddTransition(Transition {
+            id: TransitionId(id),
+            from: NodeId(1),
+            to: NodeId(2),
+            kind: TransitionKind::Portal,
+        })
+    };
+    let ceiling = Surface {
+        min: [8, 0],
+        max: [12, 4],
+        level: Elevation(4),
+    };
+    let mut editor = session_with(
+        &dir,
+        &[Cell::new(0, 0, 0), Cell::new(2, 0, 0)],
+        &[
+            Edit::SetStart(Some(NodeId(1))),
+            Edit::Layout(LayoutEdit::AddSurface(SurfaceId(1), ceiling)),
+            portal(2),
+            portal(1),
+        ],
+    );
+    let cause = Obstruction::Surface(SurfaceRef::Custom(SurfaceId(1)));
+    let blocked = |id| BlockedLink {
+        id: LinkId::Transition(TransitionId(id)),
+        cause,
+        via: None,
+    };
+    let expected = [blocked(1), blocked(2), ObstructedFloor(NodeId(2), cause)];
+    for missing in [NodeId(3), NodeId(4)] {
+        let error = MapEditError::Edit(EditError::MissingNode(missing));
+        assert_eq!(editor.set_start(missing), Err(error));
+        assert_eq!(editor.revision(), 0);
+        let mut problems = editor.diagnostics();
+        assert_eq!(
+            problems.next(),
+            Some(Rejected(Rejection {
+                error,
+                target: RejectionTarget::Map,
+            }))
+        );
+        assert_eq!(problems.collect::<Vec<_>>(), expected);
+    }
+    assert!(click(&mut editor, Tool::Erase, at(2, 0)));
+    assert_eq!(editor.revision(), 1);
+    assert_eq!(editor.diagnostics().next(), None);
+    assert!(editor.undo());
+    assert_eq!(editor.revision(), 0);
+    assert_eq!(editor.diagnostics().collect::<Vec<_>>(), expected);
+}

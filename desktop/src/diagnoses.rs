@@ -1,10 +1,12 @@
 use crate::inspect::{representative, Target};
 use bdrpg::dungeon::{Dungeon, EditError, NodeId, TransitionKind};
 use bdrpg::layout::SurfaceRef;
-use bdrpg::navigation::{Link, LinkId, Obstruction, Travel, Traversal};
+use bdrpg::navigation::{LinkId, Obstruction};
 use bdrpg::project::MapEditError;
-use bdrpg::spatial::{Cell, Edge, Side};
-use editor_model::{Rejection, RejectionTarget, Session};
+#[cfg(test)]
+use bdrpg::spatial::Side;
+use bdrpg::spatial::{Cell, Edge};
+use editor_model::{Diagnostic, Rejection, RejectionTarget, Session};
 use std::fmt::Write;
 
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -44,8 +46,9 @@ pub(crate) struct Row {
     pub kind: Kind,
     pub label: String,
     pub detail: String,
+    pub context: String,
     pub target: Option<Target>,
-    // A generated link has no authored ID: target is its origin, related[0] its destination.
+    pub link: Option<LinkId>,
     pub related: Vec<Target>,
     pub cell: Option<Cell>,
 }
@@ -78,12 +81,14 @@ pub(crate) fn obstacle(map: &Dungeon, cause: Obstruction) -> String {
 }
 
 impl Row {
-    fn new(kind: Kind, label: impl Into<String>, detail: String, target: Option<Target>) -> Self {
+    fn new(kind: Kind, label: impl Into<String>, target: Option<Target>) -> Self {
         Self {
             kind,
             label: label.into(),
-            detail,
+            detail: String::new(),
+            context: String::new(),
             target,
+            link: None,
             related: Vec::new(),
             cell: None,
         }
@@ -93,30 +98,6 @@ impl Row {
         if self.target != Some(target) && !self.related.contains(&target) {
             self.related.push(target);
         }
-    }
-
-    fn via_door(&mut self, map: &Dungeon, link: Link, cause: Obstruction) {
-        let Travel::Door(gate) = link.travel else {
-            return;
-        };
-        // The gate and the first obstruction can be different, even on the same grid edge.
-        if matches!(cause, Obstruction::AuthoredBoundary(_, id) if id == gate) {
-            return;
-        }
-        let edge = [link.from, link.to]
-            .into_iter()
-            .map(|id| map.floors()[&id])
-            .flat_map(|cell| Side::ALL.map(|side| cell.edge(side)))
-            .find(|edge| map.boundaries().get(edge).is_some_and(|b| b.id == gate))
-            .expect("a door link names a gate on one of its endpoint floors");
-        self.relate(Target::Boundary(edge, gate));
-        write!(
-            self.detail,
-            "\nVia Door #{} · {}",
-            gate.0,
-            edge_location(edge)
-        )
-        .unwrap();
     }
 
     fn blocked_by(&mut self, map: &Dungeon, cause: Obstruction) {
@@ -152,15 +133,12 @@ impl Row {
                 format!("#{} to #{}", stair.from.0, stair.to.0)
             }
             Obstruction::InvalidStairRun => {
-                self.detail.insert_str(
-                    0,
-                    "A straight flight won't fit. Check alignment, length and rise.\n",
-                );
+                self.detail =
+                    "A straight flight won't fit. Check alignment, length and rise.".into();
                 return;
             }
         };
-        self.detail
-            .insert_str(0, &format!("Blocked by {what} · {where_at}\n"));
+        self.detail = format!("Blocked by {what} · {where_at}");
     }
 }
 
@@ -179,24 +157,24 @@ fn rejected(session: &Session, rejection: Rejection) -> Row {
         (MapEditError::Edit(EditError::IdExhausted), _) => "Not enough IDs for this edit.".into(),
         (error, _) => error.to_string(),
     };
-    let detail = format!("Map #{} · {reason}", session.map_id().0);
-    let mut row = Row::new(Kind::Rejected, "Edit rejected", detail, None);
+    let mut row = Row::new(Kind::Rejected, "Edit rejected", None);
+    row.detail = format!("Map #{} · {reason}", session.map_id().0);
     match rejection.target {
         RejectionTarget::Map => {}
         RejectionTarget::Cell(cell) => {
             row.cell = Some(cell);
-            write!(row.detail, "\nCell {}", location(cell)).unwrap();
+            row.context = format!("Cell {}", location(cell));
         }
         RejectionTarget::Floor(id) | RejectionTarget::Side(id, _) => {
             row.target = Some(Target::Tile(id));
             write!(row.label, " · #{}", id.0).unwrap();
-            write!(row.detail, "\n{}", tile(map, id)).unwrap();
+            row.context = tile(map, id);
             if let RejectionTarget::Side(_, side) = rejection.target {
-                write!(row.detail, " · {side:?} side").unwrap();
+                write!(row.context, " · {side:?} side").unwrap();
                 let edge = map.floors()[&id].edge(side);
                 if let Some(boundary) = map.boundaries().get(&edge) {
                     row.relate(Target::Boundary(edge, boundary.id));
-                    write!(row.detail, " · {:?} #{}", boundary.kind, boundary.id.0).unwrap();
+                    write!(row.context, " · {:?} #{}", boundary.kind, boundary.id.0).unwrap();
                 }
             }
         }
@@ -206,45 +184,8 @@ fn rejected(session: &Session, rejection: Rejection) -> Row {
 
 pub(crate) fn rows(session: &Session) -> Vec<Row> {
     let map = session.map().dungeon();
-    let compiled = session.compiled();
-    let mut rows = Vec::new();
-    if let Some(rejection) = session.rejection() {
-        rows.push(rejected(session, rejection));
-    }
-    if let Some(id) = map.start() {
-        if let Some(&cause) = compiled.obstructed_floors().get(&id) {
-            let mut row = Row::new(
-                Kind::Start,
-                format!("Start blocked · #{}", id.0),
-                format!("Start on {}", tile(map, id)),
-                Some(Target::Start(id)),
-            );
-            row.relate(Target::Tile(id));
-            row.blocked_by(map, cause);
-            rows.push(row);
-        }
-    } else {
-        let advice = if map.floors().is_empty() {
-            "Paint a Tile Space, select it in the Outliner and choose Set start here."
-        } else {
-            "Select a clear Tile Space in the Outliner and choose Set start here."
-        };
-        rows.push(Row::new(
-            Kind::Start,
-            "Missing start",
-            format!("Map #{} · {advice}", session.map_id().0),
-            None,
-        ));
-    }
-
-    for (&id, &verdict) in compiled.traversals() {
-        let (kind, status) = match verdict {
-            Traversal::Walk | Traversal::Stair | Traversal::Portal => continue,
-            Traversal::AbstractStair => (Kind::AbstractStair, "Abstract"),
-            Traversal::Blocked(Obstruction::InvalidStairRun) => (Kind::InvalidStairRun, "Invalid"),
-            Traversal::Blocked(_) => (Kind::BlockedLink, "Blocked"),
-        };
-        let link = compiled.links()[&id];
+    let link_row = |id: LinkId, kind, status: &str, cause| {
+        let link = session.compiled().links()[&id];
         let (name, target) = match id {
             LinkId::Neighbor(from, to) => (format!("#{} to #{}", from.0, to.0), Target::Tile(from)),
             LinkId::Transition(id) => {
@@ -255,37 +196,77 @@ pub(crate) fn rows(session: &Session) -> Vec<Row> {
                 (format!("{name} #{}", id.0), Target::Link(id))
             }
         };
-        let mut row = Row::new(
-            kind,
-            format!("{status} {name}"),
-            format!("From {}\nTo {}", tile(map, link.from), tile(map, link.to)),
-            Some(target),
-        );
+        let mut row = Row::new(kind, format!("{status} {name}"), Some(target));
+        row.link = Some(id);
+        row.context = format!("From {}\nTo {}", tile(map, link.from), tile(map, link.to));
         row.relate(Target::Tile(link.from));
         row.relate(Target::Tile(link.to));
-        if let Traversal::Blocked(cause) = verdict {
+        if let Some(cause) = cause {
             row.blocked_by(map, cause);
-            row.via_door(map, link, cause);
         } else {
-            row.detail.insert_str(
-                0,
-                "No physical flight is enabled. Preview cannot use this stair.\n",
-            );
+            row.detail = "No physical flight is enabled. Preview cannot use this stair.".into();
         }
-        rows.push(row);
-    }
+        row
+    };
 
-    for (&id, &cause) in compiled.obstructed_floors() {
-        let mut row = Row::new(
-            Kind::ObstructedFloor,
-            format!("No room to stand · #{}", id.0),
-            tile(map, id),
-            Some(Target::Tile(id)),
-        );
-        row.blocked_by(map, cause);
-        rows.push(row);
-    }
-    rows
+    session
+        .diagnostics()
+        .map(|problem| match problem {
+            Diagnostic::Rejected(rejection) => rejected(session, rejection),
+            Diagnostic::MissingStart => {
+                let advice = if map.floors().is_empty() {
+                    "Paint a Tile Space, select it in the Outliner and choose Set start here."
+                } else {
+                    "Select a clear Tile Space in the Outliner and choose Set start here."
+                };
+                let mut row = Row::new(Kind::Start, "Missing start", None);
+                row.detail = format!("Map #{} · {advice}", session.map_id().0);
+                row
+            }
+            Diagnostic::BlockedStart(id, cause) => {
+                let mut row = Row::new(
+                    Kind::Start,
+                    format!("Start blocked · #{}", id.0),
+                    Some(Target::Start(id)),
+                );
+                row.context = format!("Start on {}", tile(map, id));
+                row.relate(Target::Tile(id));
+                row.blocked_by(map, cause);
+                row
+            }
+            Diagnostic::BlockedLink { id, cause, via } => {
+                let mut row = link_row(id, Kind::BlockedLink, "Blocked", Some(cause));
+                if let Some((edge, gate)) = via {
+                    row.relate(Target::Boundary(edge, gate));
+                    write!(
+                        row.context,
+                        "\nVia Door #{} · {}",
+                        gate.0,
+                        edge_location(edge)
+                    )
+                    .unwrap();
+                }
+                row
+            }
+            Diagnostic::AbstractStair(id) => link_row(id, Kind::AbstractStair, "Abstract", None),
+            Diagnostic::InvalidStairRun(id) => link_row(
+                id,
+                Kind::InvalidStairRun,
+                "Invalid",
+                Some(Obstruction::InvalidStairRun),
+            ),
+            Diagnostic::ObstructedFloor(id, cause) => {
+                let mut row = Row::new(
+                    Kind::ObstructedFloor,
+                    format!("No room to stand · #{}", id.0),
+                    Some(Target::Tile(id)),
+                );
+                row.context = tile(map, id);
+                row.blocked_by(map, cause);
+                row
+            }
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -368,7 +349,7 @@ mod tests {
         );
         assert_eq!(floor.related, [Tile(NodeId(44))]);
         for row in [start, floor] {
-            assert!(row.detail.contains("Tile Space #11 · (-3, 1), elev. 0"));
+            assert!(row.context.contains("Tile Space #11 · (-3, 1), elev. 0"));
             assert!(row
                 .detail
                 .contains("Blocked by Tile Space #44 · (-3, 1), elev. 4"));
@@ -394,6 +375,7 @@ mod tests {
                 (Kind::BlockedLink, Some(Tile(NodeId(from))))
             );
             assert_eq!(row.label, format!("Blocked #{from} to #{to}"));
+            assert_eq!(row.link, Some(LinkId::Neighbor(NodeId(from), NodeId(to))));
             assert_eq!(row.related, [Tile(NodeId(to)), door]);
             assert!(row
                 .detail
@@ -406,8 +388,8 @@ mod tests {
             assert_eq!((row.kind, row.target), (kind, Some(Link(TransitionId(id)))));
             assert_eq!(row.label, format!("{} #{id}", kind.label()));
             assert_eq!(row.related, [Tile(NodeId(31)), Tile(NodeId(to))]);
-            assert!(row.detail.contains("From Tile Space #31"));
-            assert!(row.detail.contains(&format!("To Tile Space #{to}")));
+            assert!(row.context.contains("From Tile Space #31"));
+            assert!(row.context.contains(&format!("To Tile Space #{to}")));
         }
         let fixed = fixture()
             .edited(&[
@@ -463,7 +445,7 @@ mod tests {
             (failed.target, failed.cell),
             (None, Some(Cell::new(-1, 2, 0)))
         );
-        assert!(failed.detail.contains("Cell (-1, 2), elev. 0"));
+        assert!(failed.context.contains("Cell (-1, 2), elev. 0"));
 
         session.tool = Tool::Opening;
         session.begin_stroke((0.5, 0.9));
@@ -471,8 +453,8 @@ mod tests {
         let failed = &rows(&session)[0];
         assert_eq!((failed.target, failed.cell), (Some(Tile(id)), None));
         assert!(failed.related.is_empty());
-        assert!(failed.detail.contains(&format!("Tile Space #{}", id.0)));
-        assert!(failed.detail.contains("South side"));
+        assert!(failed.context.contains(&format!("Tile Space #{}", id.0)));
+        assert!(failed.context.contains("South side"));
         assert!(failed.detail.contains("boundary IDs"));
         session.begin_stroke((0.5, 0.1));
         assert!(session.finish_stroke().unwrap());
@@ -511,7 +493,7 @@ mod tests {
         assert!(generated[0]
             .detail
             .contains("Generated wall · East side of Tile Space #3"));
-        assert!(generated[0].detail.contains("Via Door #71"));
+        assert!(generated[0].context.contains("Via Door #71"));
         let wall = Boundary {
             id: BoundaryId(86),
             kind: BoundaryKind::Wall,

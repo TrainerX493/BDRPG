@@ -57,6 +57,8 @@ Choose a brush to paint again. Switch to **Map List** to open another map. Each 
 
 Use **All kinds** to filter both the list and its markers. **Overlays** controls which kinds get markers without removing their rows. Turn on **Links** to see connections touching the paint elevation. Cyan lines join neighbouring Tile Spaces. Violet arrows follow authored stairs and portals. A connection can still be blocked.
 
+If a custom surface blocks a path, the Inspector shows its ID, bounds and elevation. You can inspect the affected Tile Spaces but cannot yet select the surface itself.
+
 A rejected edit leaves the map unchanged. Its entry lasts until another rejection, a revision change or a map switch. A blocked start and an obstructed Tile Space can share a location: moving the start fixes only the first problem.
 
 ### Quick Tool Palette

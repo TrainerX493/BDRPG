@@ -350,19 +350,18 @@ pub(super) fn inspector(ui: &mut Ui, editor: &mut Editor, target: Target) {
                 ui.label(target.details(map));
                 // Keep the selected object's details in view, then name the cause
                 // before coordinates for other objects can push it off screen.
-                let context = editor.canvas.diagnostics.selected().map(|row| {
-                    let (cause, rest) = row.detail.split_once('\n').unwrap_or((&row.detail, ""));
-                    ui.strong(cause);
-                    (&row.label, rest)
-                });
+                let problem = editor.canvas.diagnostics.selected();
+                if let Some(row) = problem {
+                    ui.strong(&row.detail);
+                }
                 if start_button(ui, session, target) {
                     action = Some(Action::SetStart);
                 }
-                if let Some((label, rest)) = context {
+                if let Some(row) = problem {
                     ui.separator();
-                    ui.strong(label);
-                    if !rest.is_empty() {
-                        ui.label(rest);
+                    ui.strong(&row.label);
+                    if !row.context.is_empty() {
+                        ui.label(&row.context);
                     }
                 }
             });
