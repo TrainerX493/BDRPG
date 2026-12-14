@@ -53,6 +53,9 @@ archive_route='Start at 1
 5 -> 1 via Transition(Portal)
 Exits from 1: [2]'
 
+# Under the bridge at 35, up the stairs and back over it at 135 (fixtures/bridge-tour.json).
+bridge_steps=(32 33 34 35 36 37 38 39 119 118 117 116 115 125 135 145 155)
+
 walk_routes() {
     walk 0 "$archive_route" archive 2 4 5 1 &&
         walk 0 'Start at 10
@@ -78,7 +81,27 @@ No connection from 1 to 5' archive 5 || return 1
 219 -> 242 via Door(BoundaryId(1))
 242 -> 265 via Walk
 265 -> 288 via Walk
-Exits from 288: [265, 287, 289]' project "$dir/abbey" 1 265 242 219 196 173 196 219 242 265 288
+Exits from 288: [265, 287, 289]' project "$dir/abbey" 1 265 242 219 196 173 196 219 242 265 288 &&
+        RUSTFLAGS="-D warnings" cargo run -q --locked --offline --example bridge_project -- "$dir/bridge" &&
+        walk 0 'Start at 31
+31 -> 32 via Walk
+32 -> 33 via Walk
+33 -> 34 via Walk
+34 -> 35 via Walk
+35 -> 36 via Walk
+36 -> 37 via Walk
+37 -> 38 via Walk
+38 -> 39 via Walk
+39 -> 119 via Transition(Stair)
+119 -> 118 via Walk
+118 -> 117 via Walk
+117 -> 116 via Walk
+116 -> 115 via Walk
+115 -> 125 via Walk
+125 -> 135 via Walk
+135 -> 145 via Walk
+145 -> 155 via Walk
+Exits from 155: [145, 154, 156]' project "$dir/bridge" 1 "${bridge_steps[@]}"
     local status=$?
     rm -rf "$dir"
     return $status

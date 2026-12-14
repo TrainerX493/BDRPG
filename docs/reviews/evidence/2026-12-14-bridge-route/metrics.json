@@ -1,0 +1,13 @@
+{
+  "title": "Scripted camera travel",
+  "metrics": [
+    {
+      "name": "Peak camera travel per frame",
+      "better": "lower",
+      "unit": "m",
+      "before": 0.8366921778832462,
+      "after": 0.8366921778832462,
+      "command": "python3 tools/record-tour.py .evidence/bridge fixtures/bridge-tour.json .evidence/take-2 --compare .evidence/take-1"
+    }
+  ]
+}

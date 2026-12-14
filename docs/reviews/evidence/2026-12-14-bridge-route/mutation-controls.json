@@ -1,0 +1,53 @@
+[
+  {
+    "name": "floors-not-solid",
+    "file": "src/navigation.rs",
+    "original": "self.floors().keys().copied().map(SurfaceRef::Floor).chain(",
+    "replacement": "std::iter::empty().chain(",
+    "caught_by": [
+      "a_bridge_lower_than_the_walker_blocks_the_culvert_before_permission",
+      "without_side_walls_the_deck_slab_alone_blocks_a_walker_too_tall_for_it"
+    ]
+  },
+  {
+    "name": "touch-obstructs",
+    "file": "src/navigation/collision.rs",
+    "original": "if from[axis] <= low[axis] || from[axis] >= high[axis] {",
+    "replacement": "if from[axis] < low[axis] || from[axis] >= high[axis] {",
+    "caught_by": [
+      "a_bridge_lower_than_the_walker_blocks_the_culvert_before_permission",
+      "without_side_walls_the_deck_slab_alone_blocks_a_walker_too_tall_for_it"
+    ]
+  },
+  {
+    "name": "reload-clamps-level",
+    "file": "src/records.rs",
+    "original": "edits.push(Edit::Paint(id, cell));",
+    "replacement": "edits.push(Edit::Paint(id, Cell { level: crate::spatial::Elevation(cell.level.0.min(11)), ..cell }));",
+    "caught_by": [
+      "both_tile_spaces_keep_their_ids_through_save_and_reload"
+    ]
+  },
+  {
+    "name": "deck-below-wall-top",
+    "file": "fixtures/bridge.rs",
+    "original": "pub const DECK_LEVEL: i16 = 12;",
+    "replacement": "pub const DECK_LEVEL: i16 = 11;",
+    "caught_by": [
+      "a_bridge_lower_than_the_walker_blocks_the_culvert_before_permission",
+      "both_tile_spaces_keep_their_ids_through_save_and_reload",
+      "the_tour_walks_under_the_bridge_climbs_and_crosses_over_the_same_cell",
+      "without_side_walls_the_deck_slab_alone_blocks_a_walker_too_tall_for_it"
+    ]
+  },
+  {
+    "name": "no-stair-openings",
+    "file": "fixtures/bridge.rs",
+    "original": "let kind = BoundaryKind::Opening;",
+    "replacement": "let kind = BoundaryKind::Wall;",
+    "caught_by": [
+      "both_tile_spaces_keep_their_ids_through_save_and_reload",
+      "the_tour_walks_under_the_bridge_climbs_and_crosses_over_the_same_cell"
+    ]
+  }
+]
