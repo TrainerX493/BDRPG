@@ -1,0 +1,34 @@
+{
+  "approved": "d310f980e24142da2e935eec9b15026c2883a0c890784c7ea833e29ac59d37ee",
+  "declaration": "c30acc5400327bd9aaa3c52118f519e5d29abe2e85c6665281061408cec9f5a8",
+  "model": "identity",
+  "inputs": "docs/reviews/evidence/2026-12-14-i96-journal/identity",
+  "extra": [
+    "smoke.bend"
+  ],
+  "proof": {
+    "codes.bend": "b09ec798faabeae2927fc600276d679add45f09a5f6b46608417ac304bf1113f",
+    "frames.bend": "6ba731f816b90f3d54cae6b0c74d9abbf8f2f6755916e2392a2cab3498b73023",
+    "history.bend": "0e6b36bb95602cb0597cbbe0410f48d33c6c703f73214476b31af34f2dcbdb23",
+    "lookup.bend": "21ba299290bec6408e7674d7b5d7cfe388370c96a160b17a62689a58bbf93352",
+    "memory.bend": "83d44e93294ee1a2408bbbf8e359726fb2b199a5c43dac67d880174034352303",
+    "proof.bend": "dc5165cf53f5f41da3e836278a54d681601a53369a5c68a214854df4c13c1af1",
+    "rank.bend": "ef20f825d2365adb47c576f00135c5c1910a43c96bc430a71d4d3ae6006d649f"
+  },
+  "theorem": "identity__law_3a_diagnostic__identity",
+  "type": "∀x0 : (List -.Q2 -identity_3a_Entry) -> {(identity_3a_run x0) == (identity__spec_3a_exact x0) : (List -.Q2 -identity_3a_Observation)}",
+  "translation": "c8494f7875becd4da398838e1d0438920dc0cc479fdaba311f541d584bda4e96",
+  "reflexivity": "λx0 => {==}",
+  "proof_control": [
+    "rank.bend",
+    "Bool.pick(Nat, b, 2n, Bool.pick(Nat, c, 1n, 0n))",
+    "Bool.pick(Nat, b, 1n, Bool.pick(Nat, c, 1n, 0n))",
+    "order"
+  ],
+  "model_control": [
+    "identity.bend",
+    "Nat.is_eq(x, u) && Nat.is_eq(y, v)",
+    "Nat.is_eq(x, u)",
+    "direction"
+  ]
+}

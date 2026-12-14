@@ -1,0 +1,138 @@
+[
+  {
+    "id": "R01",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "dragging_the_live_image_looks_either_way_without_turning_or_stepping",
+    "original": "camera.yaw += self.look.yaw(ui);",
+    "mutated": "camera.yaw -= self.look.yaw(ui);",
+    "note": "Reverse the sweep.",
+    "failed": [
+      "captured_preview_look_ends_at_the_window_edge_not_the_image_edge",
+      "dragging_the_live_image_looks_either_way_without_turning_or_stepping",
+      "looking_needs_a_fresh_press_inside_preview_after_each_interruption"
+    ]
+  },
+  {
+    "id": "R02",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "dragging_the_live_image_looks_either_way_without_turning_or_stepping",
+    "original": ".clamp(-1., 1.)",
+    "mutated": ".clamp(-2., 2.)",
+    "note": "Allow a turn past the limits.",
+    "failed": [
+      "dragging_the_live_image_looks_either_way_without_turning_or_stepping"
+    ]
+  },
+  {
+    "id": "R03",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "dragging_the_live_image_looks_either_way_without_turning_or_stepping",
+    "original": "p.total_drag_delta()?.x",
+    "mutated": "p.total_drag_delta()?.x + p.total_drag_delta()?.y",
+    "note": "Count vertical motion as horizontal.",
+    "failed": [
+      "captured_preview_look_ends_at_the_window_edge_not_the_image_edge",
+      "dragging_the_live_image_looks_either_way_without_turning_or_stepping"
+    ]
+  },
+  {
+    "id": "R04",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "dragging_the_live_image_looks_either_way_without_turning_or_stepping",
+    "original": "camera.yaw += self.look.yaw(ui);",
+    "mutated": "camera.yaw += self.look.yaw(ui); if self.look.held { camera.eye[2] += 0.1; }",
+    "note": "Move the eye while looking.",
+    "failed": [
+      "dragging_the_live_image_looks_either_way_without_turning_or_stepping"
+    ]
+  },
+  {
+    "id": "R05",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "looking_needs_a_fresh_press_inside_preview_after_each_interruption",
+    "original": "image.contains(start) && ui.ctx().layer_id_at(start) == Some(ui.layer_id())",
+    "mutated": "image.is_positive() && ui.ctx().layer_id_at(start) == Some(ui.layer_id())",
+    "note": "Accept a drag that started below the image.",
+    "failed": [
+      "looking_needs_a_fresh_press_inside_preview_after_each_interruption"
+    ]
+  },
+  {
+    "id": "R06",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "looking_needs_a_fresh_press_inside_preview_after_each_interruption",
+    "original": ".any(|b| p.button_down(b))",
+    "mutated": ".any(|b| b != Extra1 && p.button_down(b))",
+    "note": "Let an extra button redirect a primary press.",
+    "failed": [
+      "looking_needs_a_fresh_press_inside_preview_after_each_interruption"
+    ]
+  },
+  {
+    "id": "R07",
+    "source": "desktop/src/main.rs",
+    "test": "looking_needs_a_fresh_press_inside_preview_after_each_interruption",
+    "original": "editor.play.recenter();",
+    "mutated": "if false { editor.play.recenter(); }",
+    "note": "Ignore a window cursor exit.",
+    "failed": [
+      "captured_preview_look_ends_at_the_window_edge_not_the_image_edge",
+      "looking_needs_a_fresh_press_inside_preview_after_each_interruption"
+    ]
+  },
+  {
+    "id": "R09",
+    "source": "desktop/src/main.rs",
+    "test": "captured_preview_look_ends_at_the_window_edge_not_the_image_edge",
+    "original": "(0.0..window.width())",
+    "mutated": "(0.0..window.physical_width() as f32)",
+    "note": "Compare logical x with physical width at a higher scale.",
+    "failed": [
+      "captured_preview_look_ends_at_the_window_edge_not_the_image_edge"
+    ]
+  },
+  {
+    "id": "R10",
+    "source": "desktop/src/main.rs",
+    "test": "captured_preview_look_ends_at_the_window_edge_not_the_image_edge",
+    "original": "(0.0..window.width())",
+    "mutated": "(0.0..=window.width())",
+    "note": "Treat the right boundary as inside.",
+    "failed": [
+      "captured_preview_look_ends_at_the_window_edge_not_the_image_edge"
+    ]
+  },
+  {
+    "id": "R11",
+    "source": "desktop/src/main.rs",
+    "test": "captured_preview_look_ends_at_the_window_edge_not_the_image_edge",
+    "original": "(0.0..window.height())",
+    "mutated": "(0.0..=window.height())",
+    "note": "Treat the bottom boundary as inside.",
+    "failed": [
+      "captured_preview_look_ends_at_the_window_edge_not_the_image_edge"
+    ]
+  },
+  {
+    "id": "R12",
+    "source": "desktop/src/main.rs",
+    "test": "captured_preview_look_ends_at_the_window_edge_not_the_image_edge",
+    "original": "for event in window_events.read() {",
+    "mutated": "for event in window_events.read().last().into_iter() {",
+    "note": "Ignore an excursion followed by a return in the same batch.",
+    "failed": [
+      "captured_preview_look_ends_at_the_window_edge_not_the_image_edge"
+    ]
+  },
+  {
+    "id": "R13",
+    "source": "desktop/src/main.rs",
+    "test": "captured_preview_look_ends_at_the_window_edge_not_the_image_edge",
+    "original": "(0.0..window.width())",
+    "mutated": "(0.1..window.width())",
+    "note": "Treat x = 0 as outside.",
+    "failed": [
+      "captured_preview_look_ends_at_the_window_edge_not_the_image_edge"
+    ]
+  }
+]

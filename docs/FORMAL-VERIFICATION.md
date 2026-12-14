@@ -257,6 +257,14 @@ The reverse can occur outside the Rust fixture’s turn range. In [the independe
 
 [Replay instructions, checker output and controls](reviews/evidence/2026-12-13-bend-connections/). Neither proof changes the editor, the signed deletion laws or the decision to defer native Bend integration.
 
+## Diagnostic identity
+
+Choosing “Blocked #21 to #22” and inspecting Tile Space #22 must not silently select the opposite direction on return. [The approved statement](https://github.com/TrainerX493/BDRPG/issues/96#issuecomment-7711510531) compares **every** status and display, not just the final Inspector target. For every finite list of published catalogues and visible choices, `M.run(entries) == S.exact(entries)`. The [eight approved inputs](reviews/evidence/2026-12-14-i96-journal/identity/UNSIGNED.sha256) retain their historical filenames and bytes.
+
+The [proof](../verification/diagnostic-identity/proof.bend) relates filtered indexing to counting visible predecessors, and typed identities to codes that preserve both endpoints. Three ordered searches (exact, subject, related) give the earliest positive maximum in the specification. Reconstructing the per-map choices from earlier facts gives the same recall even after a filter hides a choice, a revision changes and changes back, or a refusal leaves the display untouched. Induction on the remaining entries gives the whole list of observations, including empty histories and duplicate keys. A key need not distinguish identical occurrences.
+
+[Replay and controls](reviews/evidence/2026-12-14-i96-diagnostic-proof/) checked the exact declaration with Bend 2.0.40 and a fresh BendTT kernel. A [finite control](reviews/evidence/2026-12-14-i96-journal/CHECK.md) also shows why both definitions matter: if both forget the destination, they agree on the wrong row at entry 8. The proof equates two Bend definitions. It assumes the supplied catalogues and choices; it does not certify their production, Rust's filter-only shortcut, desktop input, edits or the separate transaction study. The [checker trust limits](#trust) still apply.
+
 ## Gate
 
 1. Record Rust, Bend and backend versions and the host used. Confirm repeatable builds and execution on the development machine.

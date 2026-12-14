@@ -146,23 +146,36 @@ impl Preview {
                 _ => None,
             })
             .unwrap_or_else(|| panic!("missing {label}"));
+        self.pointer([
+            egui::Event::PointerMoved(pos),
+            primary(pos, true),
+            primary(pos, false),
+        ]);
+        self.step([]);
+    }
+
+    fn pointer(&mut self, events: impl IntoIterator<Item = egui::Event>) {
         self.app
             .world_mut()
             .get_mut::<EguiInput>(self.camera)
             .unwrap()
             .events
-            .extend(
-                [egui::Event::PointerMoved(pos)]
-                    .into_iter()
-                    .chain([true, false].map(|pressed| egui::Event::PointerButton {
-                        pos,
-                        button: egui::PointerButton::Primary,
-                        pressed,
-                        modifiers: egui::Modifiers::NONE,
-                    })),
-            );
+            .extend(events);
         self.step([]);
-        self.step([]);
+    }
+
+    fn rendered(&self) -> crate::preview::Pose {
+        self.walk().view.image.as_ref().unwrap().0
+    }
+
+    fn image(&self) -> egui::Rect {
+        let texture = self.walk().view.image.as_ref().unwrap().1.id();
+        self.shapes
+            .iter()
+            .find(|s| s.shape.texture_id() == texture)
+            .unwrap()
+            .shape
+            .visual_bounding_rect()
     }
 
     fn editor(&self) -> &Editor {
@@ -175,6 +188,15 @@ impl Preview {
 
     fn node(&self) -> u64 {
         self.walk().player.node.0
+    }
+}
+
+fn primary(pos: egui::Pos2, pressed: bool) -> egui::Event {
+    egui::Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
     }
 }
 
@@ -358,5 +380,200 @@ fn remapped_native_run_needs_a_fresh_press_after_an_interruption() {
             p.key(KeyCode::KeyJ, j(), Pressed),
         ]);
         assert_eq!(p.node(), expected + 1, "{interruption}");
+    }
+}
+
+#[test]
+fn dragging_the_live_image_looks_either_way_without_turning_or_stepping() {
+    use egui::{vec2, Event::PointerMoved};
+    let (root, mut p) = launched();
+    let manifest = root.path().join("project.json");
+    let before = std::fs::read(&manifest).unwrap();
+    p.step([p.key(KeyCode::ArrowRight, Key::ArrowRight, Pressed)]);
+    p.step([]);
+    let image = p.image();
+    let press = image.center() - vec2(image.width() * 0.15, 0.);
+    let front = p.walk().pose;
+    let player = p.walk().player;
+
+    p.pointer([PointerMoved(press)]);
+    for _ in 0..5 {
+        p.step([]);
+    }
+    assert!(p.shapes.iter().any(|s| {
+        matches!(&s.shape, egui::Shape::Text(text)
+            if text.galley.text().contains("Drag left or right")
+                && !text.galley.elided
+                && text.visual_bounding_rect().right() < image.left()
+                && s.clip_rect.contains_rect(text.visual_bounding_rect()))
+    }));
+    assert_eq!(p.rendered(), front);
+    p.pointer([primary(press, true)]);
+    p.pointer([primary(press, false)]);
+    p.pointer([PointerMoved(press + vec2(40., 0.))]);
+    assert_eq!(p.rendered(), front);
+    p.pointer([PointerMoved(press), primary(press, true)]);
+    p.pointer([PointerMoved(press + vec2(0., 25.))]);
+    assert_eq!(p.rendered(), front);
+    for (widths, degrees) in [(0.25, 120.), (0.6, 150.), (-0.7, 30.)] {
+        p.pointer([PointerMoved(press + vec2(widths * image.width(), 0.))]);
+        assert!((p.rendered().yaw.to_degrees() - degrees).abs() < 0.01);
+        assert_eq!(p.rendered().eye, front.eye);
+        assert_eq!(p.walk().pose, front);
+        assert_eq!(p.walk().player, player);
+        assert_eq!(p.image(), image);
+    }
+    let outside = image.left_center() - vec2(25., 0.);
+    p.pointer([primary(outside, false)]);
+    assert_eq!(p.rendered(), front);
+    p.step([p.key(KeyCode::ArrowLeft, Key::ArrowLeft, Pressed)]);
+    p.step([]);
+    p.step([p.up(Pressed)]);
+    assert_eq!(p.node(), 2);
+    let s = &p.editor().session;
+    assert!(!s.unsaved() && !s.can_undo() && !s.can_redo());
+    assert_eq!(std::fs::read(manifest).unwrap(), before);
+}
+
+#[test]
+fn looking_needs_a_fresh_press_inside_preview_after_each_interruption() {
+    use bevy::window::CursorLeft;
+    use egui::{vec2, Event::PointerMoved};
+    let (_root, mut p) = launched();
+    let image = p.image();
+    let at = image.center();
+    let side = at + vec2(55., 0.);
+    let outside = image.center_bottom() + vec2(0., 7.);
+    p.pointer([primary(outside, true), PointerMoved(side)]);
+    assert_eq!(p.rendered(), p.walk().pose);
+    p.pointer([primary(side, false)]);
+    let extra = |pressed| egui::Event::PointerButton {
+        pos: at,
+        button: egui::PointerButton::Extra1,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    };
+    p.pointer([primary(outside, true), extra(true), PointerMoved(side)]);
+    assert_eq!(p.rendered(), p.walk().pose);
+    p.pointer([extra(false), primary(side, false)]);
+
+    p.step([p.shift(Pressed), p.up(Pressed)]);
+    assert!(p.walk().run_held);
+    for interruption in ["leave", "pointer gone", "escape", "pause", "focus"] {
+        p.pointer([primary(at, true), PointerMoved(side)]);
+        assert!(p.rendered().yaw > 0., "{interruption}");
+        assert!(!p.walk().run_held);
+        match interruption {
+            "leave" => p.step([WindowEvent::CursorLeft(CursorLeft { window: p.window })]),
+            "pointer gone" => p.pointer([egui::Event::PointerGone, PointerMoved(at)]),
+            "escape" => p.step([p.key(KeyCode::Escape, Key::Escape, Pressed)]),
+            "pause" => {
+                p.app.world_mut().resource_mut::<Editor>().play.pause();
+                p.step([]);
+            }
+            _ => p.step([false, true].map(|focused| {
+                WindowEvent::WindowFocused(WindowFocused {
+                    window: p.window,
+                    focused,
+                })
+            })),
+        }
+        assert_eq!(p.rendered(), p.walk().pose, "{interruption}");
+        p.pointer([PointerMoved(side)]);
+        assert_eq!(p.rendered(), p.walk().pose, "{interruption}");
+        p.pointer([primary(side, false)]);
+        if matches!(interruption, "pause" | "focus") {
+            assert!(p.walk().paused);
+            p.click("Resume");
+        }
+    }
+    p.step([p.repeat(KeyCode::ArrowUp, Key::ArrowUp)]);
+    assert_eq!(p.rendered(), p.walk().pose);
+    assert_eq!(p.node(), 2);
+}
+
+#[test]
+fn captured_preview_look_ends_at_the_window_edge_not_the_image_edge() {
+    use bevy::input::mouse::{MouseButton, MouseButtonInput};
+    use bevy::prelude::Vec2;
+    use bevy::window::{CursorMoved, WindowResolution};
+    use bevy_egui::input::write_pointer_moved_and_button_messages_system;
+    use egui::pos2;
+
+    let (_root, mut p) = launched();
+    let window = p.window;
+    p.app.add_systems(
+        PreUpdate,
+        write_pointer_moved_and_button_messages_system.in_set(EguiInputSet::FocusContext),
+    );
+    let world = p.app.world_mut();
+    world
+        .resource_mut::<WindowToEguiContextMap>()
+        .window_to_contexts
+        .entry(window)
+        .or_default()
+        .insert(p.camera);
+    world.get_mut::<Window>(window).unwrap().resolution =
+        WindowResolution::new(1920, 1080).with_scale_factor_override(1.5);
+    let cursor = |pos: egui::Pos2| {
+        WindowEvent::CursorMoved(CursorMoved {
+            window,
+            position: Vec2::new(pos.x, pos.y),
+            delta: None,
+        })
+    };
+    let left_button = |state| {
+        WindowEvent::MouseButtonInput(MouseButtonInput {
+            window,
+            button: MouseButton::Left,
+            state,
+        })
+    };
+    let image = p.image();
+    let status = p
+        .shapes
+        .iter()
+        .find_map(|s| match &s.shape {
+            egui::Shape::Text(text) if text.galley.text() == "Tile Space #1 · North · r0" => {
+                Some(text.visual_bounding_rect().center())
+            }
+            _ => None,
+        })
+        .expect("visible Preview status");
+    let at = pos2(image.right() - 12., image.center().y);
+    let side = pos2(status.x, at.y);
+    let front = p.rendered();
+
+    p.step([cursor(at), left_button(Pressed), cursor(side)]);
+    let looking = p.rendered();
+    assert!(looking.yaw < front.yaw);
+    assert!(!image.contains(status));
+    p.step([cursor(status)]);
+    assert_eq!(p.rendered(), looking);
+    p.step([cursor(pos2(0., 0.))]);
+    assert!(p.rendered().yaw < front.yaw);
+    p.step([left_button(Released)]);
+    assert_eq!(p.rendered(), front);
+
+    for (outside, returns_in_batch) in [
+        (pos2(1290., side.y), false),
+        (pos2(1280., side.y), true),
+        (pos2(-1., side.y), false),
+        (pos2(side.x, 720.), true),
+        (pos2(side.x, -1.), false),
+        (pos2(side.x, f32::NAN), true),
+        (pos2(f32::INFINITY, side.y), true),
+    ] {
+        p.step([cursor(at), left_button(Pressed), cursor(side)]);
+        assert_eq!(p.rendered(), looking, "{outside:?}: fresh drag");
+        if returns_in_batch {
+            p.step([cursor(outside), cursor(side)]);
+        } else {
+            p.step([cursor(outside)]);
+        }
+        assert_eq!(p.rendered(), front, "{outside:?}: leave");
+        p.step([cursor(side)]);
+        assert_eq!(p.rendered(), front, "{outside:?}: re-entry");
+        p.step([left_button(Released)]);
     }
 }
