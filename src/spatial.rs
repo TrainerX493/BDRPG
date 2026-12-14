@@ -34,13 +34,102 @@ impl Heading {
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(
     not(target_family = "wasm"),
-    derive(serde::Serialize, serde::Deserialize)
+    derive(serde::Deserialize),
+    serde(from = "i16")
 )]
-pub struct Elevation(pub i16);
+pub struct Elevation(i32);
 
 impl Elevation {
+    pub const MIN_TENTHS: i32 = i16::MIN as i32 * 10;
+    pub const MAX_TENTHS: i32 = i16::MAX as i32 * 10;
+
+    pub const fn from_level(level: i16) -> Self {
+        Self(level as i32 * 10)
+    }
+
+    pub const fn from_tenths(tenths: i32) -> Option<Self> {
+        if tenths < Self::MIN_TENTHS || tenths > Self::MAX_TENTHS {
+            None
+        } else {
+            Some(Self(tenths))
+        }
+    }
+
+    pub const fn tenths(self) -> i32 {
+        self.0
+    }
+
+    pub const fn whole_level(self) -> Option<i16> {
+        if self.0 % 10 == 0 {
+            Some((self.0 / 10) as i16)
+        } else {
+            None
+        }
+    }
+
+    /// Color band only. Halfway between levels, round away from zero.
+    pub const fn rounded_level(self) -> i16 {
+        (self.0.signum() * ((self.0.abs() + 5) / 10)) as i16
+    }
+
     pub fn meters(self) -> f64 {
         crate::metrics::Dimensions::default().height(self)
+    }
+}
+
+impl From<i16> for Elevation {
+    fn from(level: i16) -> Self {
+        Self::from_level(level)
+    }
+}
+
+#[cfg(not(target_family = "wasm"))]
+impl serde::Serialize for Elevation {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let level = self
+            .whole_level()
+            .ok_or_else(|| serde::ser::Error::custom("fractional elevation needs cardinal v3"))?;
+        serializer.serialize_i16(level)
+    }
+}
+
+impl std::fmt::Display for Elevation {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        if let Some(level) = self.whole_level() {
+            return write!(f, "{level}");
+        }
+        let magnitude = self.0.abs();
+        let sign = if self.0 < 0 { "-" } else { "" };
+        write!(f, "{sign}{}.{}", magnitude / 10, magnitude % 10)
+    }
+}
+
+impl std::str::FromStr for Elevation {
+    type Err = &'static str;
+
+    fn from_str(input: &str) -> Result<Self, Self::Err> {
+        const INVALID: &str = "expected an elevation with at most one decimal place";
+        let (sign, digits) = if let Some(rest) = input.strip_prefix('-') {
+            (-1, rest)
+        } else {
+            (1, input.strip_prefix('+').unwrap_or(input))
+        };
+        let (whole, tenth) = match digits.split_once('.') {
+            None => (digits, 0),
+            Some((whole, tenth)) => match tenth.as_bytes() {
+                [digit @ b'0'..=b'9'] => (whole, i32::from(*digit - b'0')),
+                _ => return Err(INVALID),
+            },
+        };
+        if whole.is_empty() || !whole.bytes().all(|b| b.is_ascii_digit()) {
+            return Err(INVALID);
+        }
+        let whole = whole.parse::<i32>().map_err(|_| INVALID)?;
+        let magnitude = whole
+            .checked_mul(10)
+            .and_then(|n| n.checked_add(tenth))
+            .ok_or(INVALID)?;
+        Self::from_tenths(sign * magnitude).ok_or(INVALID)
     }
 }
 
@@ -96,7 +185,7 @@ impl Cell {
         Self {
             x,
             z,
-            level: Elevation(level),
+            level: Elevation::from_level(level),
         }
     }
 

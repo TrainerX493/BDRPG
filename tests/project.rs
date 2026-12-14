@@ -355,7 +355,7 @@ fn spatial_sample() -> Project {
                 Surface {
                     min: [0, 0],
                     max: [8, 8],
-                    level: Elevation(0),
+                    level: Elevation::from_level(0),
                 },
             )),
             Edit::Layout(LayoutEdit::AddAnchor(

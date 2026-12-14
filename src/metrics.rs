@@ -99,19 +99,33 @@ impl Dimensions {
         f64::from(self.cell_mm) / 1000.0
     }
 
+    /// Physical height in tenths of a millimeter. Combine offsets before dividing.
+    pub(crate) fn height_mm10(self, level: Elevation) -> i64 {
+        i64::from(level.tenths()) * i64::from(self.elevation_mm)
+    }
+
+    pub(crate) fn step_mm10(self) -> i64 {
+        i64::from(self.step_mm) * 10
+    }
+
+    pub fn allows_step(self, a: Elevation, b: Elevation) -> bool {
+        self.height_mm10(a).abs_diff(self.height_mm10(b)) <= self.step_mm10() as u64
+    }
+
     pub fn height(self, level: Elevation) -> f64 {
-        f64::from(level.0) * f64::from(self.elevation_mm) / 1000.0
+        self.height_mm10(level) as f64 / 10_000.0
     }
 
     pub(crate) fn center_mm(self, cell: Cell) -> [f64; 3] {
         [
             (f64::from(cell.x) + 0.5) * f64::from(self.cell_mm),
-            f64::from(cell.level.0) * f64::from(self.elevation_mm),
+            self.height_mm10(cell.level) as f64 / 10.0,
             (f64::from(cell.z) + 0.5) * f64::from(self.cell_mm),
         ]
     }
 
     pub fn center(self, cell: Cell) -> [f64; 3] {
-        self.center_mm(cell).map(|n| n / 1000.0)
+        let [x, _, z] = self.center_mm(cell);
+        [x / 1000.0, self.height(cell.level), z / 1000.0]
     }
 }
