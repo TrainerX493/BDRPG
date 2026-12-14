@@ -1,0 +1,24 @@
+{
+  "route": {
+    "exit": 101,
+    "matched_failures": [
+      "a_low_eye_rises_before_the_upper_floor_and_descends_in_reverse",
+      "archive_replays_the_committed_actor_and_the_presented_camera",
+      "capture_has_explicit_defaults_and_never_runs_the_benchmark",
+      "clockwise_turn_reveals_the_east_door_in_front_of_the_far_wall",
+      "completed_trace_is_never_replaced",
+      "obstruction_precedes_permission_and_parallel_links_have_no_winner",
+      "rejects_unbounded_or_invalid_scripts_and_missing_start",
+      "stair_needs_a_flight_and_uses_the_maps_dimensions",
+      "the_flight_adds_treads_below_two_overlapping_floors"
+    ]
+  },
+  "dock": {
+    "exit": 101,
+    "matched_failures": [
+      "courses_follow_world_elevation_across_a_corner_at_the_grid_limit",
+      "readback_waits_for_the_pose_that_will_be_published",
+      "the_dock_stays_stable_between_frame_readbacks"
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+[
+  [
+    "route",
+    [
+      [
+        "desktop/src/preview/route.rs",
+        "        permit\n    }) {",
+        "        true\n    }) {",
+        "archive_replays_the_committed_actor_and_the_presented_camera"
+      ],
+      [
+        "desktop/src/preview/route.rs",
+        "if choices.next().is_some() {",
+        "if choices.next().is_some() && false {",
+        "obstruction_precedes_permission_and_parallel_links_have_no_winner"
+      ],
+      [
+        "desktop/src/preview/route.rs",
+        "(1..=32).contains(&s.len())",
+        "(1..=33).contains(&s.len())",
+        "rejects_unbounded_or_invalid_scripts_and_missing_start"
+      ],
+      [
+        "desktop/src/preview/route.rs",
+        " - uphill * offset;",
+        " + uphill * offset;",
+        "a_low_eye_rises_before_the_upper_floor_and_descends_in_reverse"
+      ],
+      [
+        "desktop/src/preview/route.rs",
+        "along(&flight.route, smooth)",
+        "along(&[flight.route[0], *flight.route.last().unwrap()], smooth)",
+        "stair_needs_a_flight_and_uses_the_maps_dimensions"
+      ],
+      [
+        "desktop/src/preview/scene.rs",
+        "let (sin, cos) = yaw.sin_cos();",
+        "let (sin, cos) = (-yaw).sin_cos();",
+        "clockwise_turn_reveals_the_east_door_in_front_of_the_far_wall"
+      ],
+      [
+        "desktop/src/preview/scene.rs",
+        "for &tread in &flight.treads {",
+        "for &tread in flight.treads.iter().take(2) {",
+        "the_flight_adds_treads_below_two_overlapping_floors"
+      ],
+      [
+        "desktop/src/main.rs",
+        "> 2_097_152 {",
+        "> 4_194_304 {",
+        "capture_has_explicit_defaults_and_never_runs_the_benchmark"
+      ],
+      [
+        "desktop/src/capture/output.rs",
+        "    let path = dir.join(\"trace.jsonl\");",
+        "    let path = dir.join(\"trace.jsonl\"); if path.exists() { return Ok(()); }",
+        "completed_trace_is_never_replaced"
+      ]
+    ]
+  ],
+  [
+    "dock",
+    [
+      [
+        "desktop/src/preview.rs",
+        "self.index += 1;\n        self.drawn = None;",
+        "self.index += 1;",
+        "readback_waits_for_the_pose_that_will_be_published"
+      ],
+      [
+        "desktop/src/preview/scene.rs",
+        "{ 0.42 } else { 0.24 }",
+        "{ 0.24 } else { 0.24 }",
+        "courses_follow_world_elevation_across_a_corner_at_the_grid_limit"
+      ],
+      [
+        "desktop/src/workspace.rs",
+        "    let dock = egui::Panel::top(\"preview\").frame(egui::Frame::new());\n    // A capture has no resize input. Don't feed the image's rounded height back into the next frame.\n    let dock = if editor.tour.is_some() {\n        dock.resizable(false)\n            .exact_size((ui.available_width() * 9. / 16. + 58.).min(max))\n    } else {\n        dock.resizable(true)\n            .default_size(130.0_f32.min(max))\n            .size_range(60.0..=max)\n    };\n    dock.show(ui, |ui| {",
+        "    egui::Panel::top(\"preview\")\n        .frame(egui::Frame::new())\n        .resizable(true)\n        .default_size(if editor.tour.is_some() {\n            288.0_f32.min(max)\n        } else {\n            130.0_f32.min(max)\n        })\n        .size_range(60.0..=max)\n        .show(ui, |ui| {",
+        "the_dock_stays_stable_between_frame_readbacks"
+      ]
+    ]
+  ]
+]
