@@ -146,7 +146,10 @@ pub(super) struct FloorGrades {
     pub(super) statuses: BTreeMap<NodeId, SmoothUphillStatus>,
 }
 
-fn outgoing(links: &BTreeMap<LinkId, Link>, id: NodeId) -> impl Iterator<Item = NodeId> + '_ {
+pub(super) fn outgoing(
+    links: &BTreeMap<LinkId, Link>,
+    id: NodeId,
+) -> impl Iterator<Item = NodeId> + '_ {
     links
         .range(LinkId::Neighbor(id, NodeId(0))..=LinkId::Neighbor(id, NodeId(u64::MAX)))
         .map(|(_, link)| link.to)

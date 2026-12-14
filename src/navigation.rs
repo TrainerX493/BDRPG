@@ -13,6 +13,7 @@ mod collision;
 mod exact;
 mod grade;
 mod profile;
+mod seam;
 pub use grade::{Ramp, SmoothUphillStatus, WalkRoute};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
@@ -532,7 +533,7 @@ impl Dungeon {
             let changes = exact::Scene::new(grid, profile::changed_surfaces(self, &grades, grid));
             (grid, exact::Scene::new(grid, exact_solids), changes)
         });
-        let occupancy = self
+        let mut occupancy = self
             .floors()
             .iter()
             .filter_map(|(&id, &cell)| {
@@ -554,6 +555,9 @@ impl Dungeon {
                 obstruction.map(|cause| (id, cause))
             })
             .collect::<BTreeMap<_, _>>();
+        let seam = precise.as_ref().map_or_else(seam::Seam::default, |exact| {
+            seam::Seam::close(self, &links, &profiles, exact, &mut occupancy)
+        });
         let traversal = links
             .iter()
             .map(|(&id, link)| {
@@ -567,18 +571,16 @@ impl Dungeon {
                                     .points(),
                             )
                         };
-                        let obstruction = if let Some((grid, scene, changes)) = &precise {
+                        let obstruction = if let Some((grid, scene, _)) = &precise {
                             if let Some(route) =
                                 profiles.walk(*grid, dimensions, [(link.from, from), (link.to, to)])
                             {
                                 route.obstruction(scene)
-                            } else {
+                            } else if seam.walk(link.from, link.to) {
                                 let route = grid.walk(from, to);
-                                if changes.sweep(route.points(), 1).is_some() {
-                                    scene.sweep(route.points(), 1)
-                                } else {
-                                    ordinary()
-                                }
+                                scene.sweep(route.points(), 1)
+                            } else {
+                                ordinary()
                             }
                         } else {
                             ordinary()
@@ -591,8 +593,12 @@ impl Dungeon {
                         .map_or(Traversal::Portal, |&cause| Traversal::Blocked(cause)),
                     (LinkId::Transition(id), Travel::Transition(TransitionKind::Stair)) => {
                         if let Some(flight) = stair_flights.get(&id) {
+                            // Keep the old flight sweep and its first hit. Only a newly
+                            // obstructed exact landing can refuse a formerly clear flight.
                             collision
                                 .sweep(&flight.route)
+                                .or_else(|| seam.blocked_landing(link.from))
+                                .or_else(|| seam.blocked_landing(link.to))
                                 .map_or(Traversal::Stair, Traversal::Blocked)
                         } else if let Some(&cause) = refused_runs.get(&id) {
                             Traversal::Blocked(cause)
