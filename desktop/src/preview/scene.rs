@@ -80,6 +80,9 @@ pub(super) fn render(map: &CompiledMap, eye: [f64; 3], yaw: f64, size: [usize; 2
         };
         frame.draw(slab, FLOOR[((cell.x ^ cell.z) & 1) as usize]);
     }
+    for &front in map.step_risers() {
+        frame.draw(front, RISER);
+    }
     for ramp in map.ramps().values() {
         frame.project(ramp.bounds, RAMP, Some(ramp.ascent));
     }
@@ -304,6 +307,31 @@ mod tests {
             assert_ne!(frame[trim], VOID);
             assert_ne!(east[trim], wall[trim]);
             assert_eq!(east[trim], frame[trim]);
+        }
+    }
+
+    #[test]
+    fn step_fronts_join_only_the_two_levels_in_all_four_directions() {
+        use Side::*;
+        let lower = Cell::new(0, 0, 0);
+        for (i, side) in [North, East, South, West].into_iter().enumerate() {
+            let mut upper = lower.neighbor(side).unwrap();
+            upper.level = "0.6".parse().unwrap();
+            let floors = Dungeon::default()
+                .edited(&[Edit::Paint(NodeId(1), lower), Edit::Paint(NodeId(2), upper)])
+                .unwrap();
+            let view = |d: &Dungeon, y: f64, reverse: bool| {
+                let cell = if reverse { upper } else { lower };
+                let [x, _, z] = cell.center_meters();
+                let yaw = (i + if reverse { 2 } else { 0 }) as f64 * FRAC_PI_2;
+                render(&d.compile(), [x, y, z], yaw, [31, 31])[(15, 15)]
+            };
+            let open = floors.edited(&[Edit::Open(NodeId(1), side)]).unwrap();
+            for reverse in [false, true] {
+                assert_ne!(view(&floors, 0.075, reverse), VOID);
+                assert_eq!(view(&floors, -0.01, reverse), VOID);
+                assert_eq!(view(&open, 0.075, reverse), VOID);
+            }
         }
     }
 

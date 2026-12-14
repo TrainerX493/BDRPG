@@ -74,7 +74,7 @@ pub(super) fn prepare(args: &Args, editor: &mut Editor) -> Result<Option<Job>, S
         &folder,
         session.map_id(),
         names,
-        session.map().dungeon().records(),
+        bdrpg::project::canonical_records(session.map().dungeon()),
     ))
     .map_err(|e| e.to_string())?;
     let dirty = env!("BDRPG_DIRTY").parse::<bool>().ok();
@@ -243,6 +243,40 @@ fn save_image(
         }
         _ => Err("capture mode changed during readback".into()),
     }
+}
+
+#[test]
+fn graded_capture_fingerprints_the_loaded_profile_and_keeps_display_units() {
+    let root = tempfile::tempdir().unwrap();
+    let mut editor = crate::shortcuts::tests::editor(root.path());
+    let args = super::parse_args(
+        [
+            "fixture".into(),
+            "--capture".into(),
+            root.path().join("still.png").display().to_string(),
+        ]
+        .into_iter(),
+    )
+    .unwrap();
+    let capture = |editor: &mut Editor| prepare(&args, editor).unwrap().unwrap().metadata;
+    for (z, ticks) in [(0, 0), (-1, 6)] {
+        editor.session.elevation = bdrpg::spatial::Elevation::from_tenths(ticks).unwrap();
+        editor.session.begin_stroke((0.5, z as f32 + 0.5));
+        editor.session.finish_stroke().unwrap();
+    }
+    let stepped = capture(&mut editor);
+    assert_eq!(stepped["elevation"], 0.6);
+    editor
+        .session
+        .set_smooth_uphill(bdrpg::dungeon::NodeId(1), true)
+        .unwrap();
+    let ramp = capture(&mut editor);
+    assert_ne!(
+        stepped["visible_input_blake3"],
+        ramp["visible_input_blake3"]
+    );
+    assert!(editor.session.undo());
+    assert_eq!(capture(&mut editor), stepped);
 }
 
 #[test]
