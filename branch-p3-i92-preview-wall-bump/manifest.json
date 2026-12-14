@@ -1,0 +1,34 @@
+{
+  "title": "Feel wall contact without moving the player",
+  "base": "d5fc899187f3094d85ac3abb3224e12b2d7b2d67",
+  "after": "dc76547702f2476ba3d05d72674c0efcc6f34eec",
+  "createdAt": "2026-12-14T07:51:21.302794+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "backing-into-an-exterior-wall",
+      "name": "Backing into an exterior wall",
+      "note": "The camera leans back briefly. Watch the doorway get smaller. The player stays at #288 facing north.",
+      "before": "before/backing-into-an-exterior-wall.png",
+      "after": "after/backing-into-an-exterior-wall.png",
+      "beforeSHA256": "5f16c316c1ef6d86df8ad9ffb903483424025d65884229ecbd3cfea9f69e72cd",
+      "afterSHA256": "624e044626043048f1a97cd1d4eb01a059ba72c811854f203e97bdbc131173f1",
+      "identical": false,
+      "changedPercent": 0.09,
+      "diff": "diff/backing-into-an-exterior-wall.png"
+    },
+    {
+      "id": "walking-into-wall-7",
+      "name": "Walking into Wall 7",
+      "note": "The lines on the near wall spread apart for a moment. The player stays at #171 facing north.",
+      "before": "before/walking-into-wall-7.png",
+      "after": "after/walking-into-wall-7.png",
+      "beforeSHA256": "6ba9e2290d227e77c88715444ac7797e381fba2edda8e337073ad035fb3f5f60",
+      "afterSHA256": "cc1de9088467777d79e65dcc7a927d6ee1ec7fd42927fae1b7e3aebad32f144e",
+      "identical": false,
+      "changedPercent": 0.15,
+      "diff": "diff/walking-into-wall-7.png"
+    }
+  ]
+}
