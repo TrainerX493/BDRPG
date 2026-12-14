@@ -1,0 +1,22 @@
+{
+  "title": "Choose how fast to walk in Preview",
+  "base": "ea27e6b555dfc98eab8dcd3e6f6826f6351a6b61",
+  "after": "48111bc2253250ad10c72e1f6318e2edc524977f",
+  "createdAt": "2026-12-14T11:12:37.013256+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "preview-speed",
+      "name": "preview-speed",
+      "note": "Open View \u2192 Preview movement speed. Normal is selected by default; choose 0.5\u00d7 for a closer look or 1.5\u00d7 to move faster.",
+      "before": "before/preview-speed.png",
+      "after": "after/preview-speed.png",
+      "beforeSHA256": "c558c9dd68437261775e7be7fb00cba4de4aca3b3a6172b89a3e7bc163267ec4",
+      "afterSHA256": "88ae90f81af216a805dcb02b0c67eb5a3ae9b3f252a6e54d768867affbc865fd",
+      "identical": false,
+      "changedPercent": 1.5,
+      "diff": "diff/preview-speed.png"
+    }
+  ]
+}
