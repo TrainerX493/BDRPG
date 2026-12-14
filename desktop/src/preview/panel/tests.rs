@@ -96,6 +96,7 @@ fn only_the_inspected_tile_can_launch_without_a_start() {
     h.get_by_label("Play here").click();
     h.run();
     assert!(h.query_by_label("Tile Space #10 · North · r0").is_some());
+    h.get_by_label("Start not set");
     h.get_by_label("Stop").click();
     h.run();
     let e = h.state();
@@ -217,6 +218,7 @@ fn play_here_uses_the_clear_upper_tile_when_start_is_blocked() {
     assert!(h.get_by_label("Play").accesskit_node().is_disabled());
     h.get_by_label("Play here").click();
     h.run();
+    h.get_by_label(&format!("Start blocked by Tile Space #{}", upper.0));
     let e = h.state();
     assert_eq!(e.play.0.as_ref().unwrap().player.node, upper);
     assert_eq!(e.session.map().dungeon().start(), Some(NodeId(8)));

@@ -260,7 +260,7 @@ fn launch(ui: &mut Ui, session: &Session, selection: Option<Target>) -> Option<P
         .inner;
     match start {
         Ok(player) => ui.label(format!("Start · Tile Space #{}", player.node.0)),
-        Err(_) if session.map().dungeon().start().is_none() => ui.label("Start not set"),
+        Err(_) if session.map().dungeon().start().is_none() => ui.label("Start · Not set"),
         Err(reason) => ui.label(format!("Start: {reason}")),
     };
     match here {

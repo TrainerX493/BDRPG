@@ -67,7 +67,7 @@ fn rows_reveal_the_inspector_and_shared_markers_cycle_without_stealing_brush_str
     for size in [vec2(1280., 720.), vec2(1366., 768.)] {
         for scale in [1., 1.5] {
             let mut h = app(&root, fixture(), size, scale);
-            h.get_by_label("Not playable: start blocked by Tile Space #44");
+            h.get_by_label("Start blocked by Tile Space #44");
             let blocked = "Blocked #21 to #22";
             h.get_by_label(blocked).click();
             h.run();

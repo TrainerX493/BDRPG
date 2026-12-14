@@ -856,12 +856,12 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
         let available = remaining - message.as_ref().map_or(0.0, |m| m.size().x);
         let verdict = match session.playable() {
             Ok(()) => "Playable from the start".into(),
-            Err(FollowError::MissingStart) => "Not playable: no start floor".into(),
+            Err(FollowError::MissingStart) => "Start not set".into(),
             Err(FollowError::Blocked(cause)) => format!(
-                "Not playable: start blocked by {}",
+                "Start blocked by {}",
                 crate::diagnoses::obstacle(session.map().dungeon(), cause)
             ),
-            Err(err) => format!("Not playable: {err:?}"),
+            Err(err) => format!("Start unavailable: {err:?}"),
         };
         let playable = label(verdict, available - map_min);
         let map = format!("Map {id}: {}", session.map().name);
@@ -1528,8 +1528,11 @@ mod tests {
             h.state_mut().message = None;
             h.run();
             assert_eq!(visible(&h, "Saved"), "Saved");
-            let playable = "Not playable: no start floor";
+            let playable = "Start not set";
             assert_eq!(visible(&h, playable), playable);
+            let saved = h.get_by_label("Saved").rect();
+            let verdict = h.get_by_label(playable).rect();
+            assert!(verdict.y_range().intersects(saved.y_range()));
         }
     }
 }
