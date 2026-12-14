@@ -13,7 +13,8 @@
 //!
 //! A `Preview` can only start at Start, so each candidate move replays a route from Start.
 //! The search keeps one link back per space and rebuilds a route only while its space is
-//! being explored, so memory grows with the number of spaces. Time still grows with links
+//! being explored, so memory grows with the number of spaces and links, like the compiled
+//! map's own. Time still grows with links
 //! times route length: a filled 128² map takes under a second, but a one-wide winding
 //! corridor with about as many spaces takes about half a minute.
 #[path = "../fixtures/cardinal.rs"]

@@ -66,6 +66,29 @@ fn a_one_way_portal_reaches_a_wing_with_no_way_back() {
 }
 
 #[test]
+fn parallel_links_a_self_loop_and_a_return_through_a_later_arrival() {
+    // Two portals A -> C and a portal C -> C change nothing. B is first reached by walking
+    // from A, so the way back from the wing, D -> B, is a later arrival at B, not the move
+    // that first reached it. E -> B arrives at B too, but nothing reaches E.
+    let map = rooms(&[
+        portal(1, A, C),
+        portal(2, A, C),
+        portal(3, C, C),
+        portal(4, D, B),
+        portal(5, E, B),
+    ]);
+    assert_eq!(
+        report(&map),
+        Report {
+            start: A,
+            reachable: ids(&[A, B, C, D]),
+            unreachable: ids(&[E]),
+            no_way_back: ids(&[]),
+        }
+    );
+}
+
+#[test]
 fn a_return_portal_makes_the_wing_two_way() {
     // D -> A closes the loop, so every space in the wing can get back to Start.
     let map = rooms(&[portal(1, A, C), portal(2, D, A)]);
