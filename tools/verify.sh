@@ -213,6 +213,8 @@ step "Bend connection definitions" check_connection_definitions
 step "Bend connection proof sources" check_connection_proofs
 step "Bend diagnostic identity proof sources" python3 -IB tools/check-bend-law.py \
     verification/diagnostic-identity/proof.json 9fab7a9e62421c01812f4064cf89f756adb7149df781c33b4a147fd1b3de3904
+step "Bend first contact proof sources" python3 -IB tools/check-bend-law.py \
+    verification/first-contact/proof.json a4cf18b9f86c6f350ca326b2663a3108f0c9efe831b58578e8609f2e8bd28e8e
 step "rustfmt" cargo fmt --all -- --check
 step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings
