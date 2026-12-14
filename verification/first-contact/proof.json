@@ -1,0 +1,40 @@
+{
+  "approved": "f01e7e2220ac8d3710d14bf34af44730086f37f4ca7a805229887ed61f7363e2",
+  "declaration": "c930d5fea7d4b32c93cb3064566b346156c1a1720ad9ad5a1c050807e5ff766d",
+  "model": "contact",
+  "inputs": "docs/reviews/evidence/2026-12-14-i95-contact/unsigned",
+  "extra": [],
+  "proof": {
+    "arithmetic.bend": "fa12b0e20f551c80bef181c667adfaad152a1408470ed5b0e362b0312b6ae814",
+    "arms.bend": "0f5464927c6a4c9cb43477740923bfe40093dd4a92f14ba24a11f773903a07db",
+    "axis.bend": "dcdb18bfae6221ff5ef8e023977c41c38e11272055c7aa926a32851546b36162",
+    "clamp.bend": "1500569191173bb8cee6fdc0c8873e6148a0b2a0bde6e5061826ea778b92572a",
+    "entry.bend": "1dec72d1497ff46fa33b6631d771eaca0e693853b15aca5956eb78ae696678fa",
+    "events.bend": "a5e463a74008dacc3fc81c112c52da5f1d144acdf2f0d19ca132c42375f1c4f9",
+    "legs.bend": "4658aac952311c7b8afdaec47e3dcb8e9f38e895d9c3cef8b14b1fce773278a0",
+    "midpoint.bend": "e0b98c17ac45231f3cfc422c27c1d6e804b4c4923f7535c7438492278da4ab32",
+    "motion.bend": "60ee8dab5d512d8952d8b6e84047efc7ed198df018d265ad2f91cc547084e027",
+    "proof.bend": "f9d9e762f812bf447b713e59b88a3bf81747ecd808b1f5b27318a697c21b2ac2",
+    "ranking.bend": "ba6bcedac7f293bfadbad862b3c33a89d23646db306ff04f3df41351ab60a461",
+    "route.bend": "504451f58dbbc542f96ffa1de7c41b1482b0233e98fa3edb6bdd2cea8d634049",
+    "sample.bend": "b2e56fdb501f5585b640d272c462cabeaced53dc08f81b3d8a4fa24f85631ed9",
+    "segment.bend": "acc81893ffa27580195316f7f747d22d334b79989223a7c472aff983f3de5faf",
+    "sweep.bend": "9147d7f47535644fd006b05eea3ab9e4408231a99a9598302ca1c5195d3d9b21"
+  },
+  "theorem": "contact__law_3a_first__contact__equivalence",
+  "type": "∀x0 : contact_3a_Body -> ∀x1 : (List -.Q2 -contact_3a_Solid) -> ∀x2 : contact_3a_Query -> {(contact_3a_first x0 x1 x2) == (contact__spec_3a_exact x0 x1 x2) : contact_3a_Answer}",
+  "translation": "0ecbf614639afa4873fcfb353f24d15184c7d5c25620acfc6c2c03fe53c1b969",
+  "reflexivity": "λx0 => λx1 => λx2 => {==}",
+  "proof_control": [
+    "entry.bend",
+    "Some{1n+d}",
+    "Some{d}",
+    "shift"
+  ],
+  "model_control": [
+    "contact.bend",
+    "Nat.is_le(d, e)",
+    "Nat.is_lt(d, e)",
+    "level_pair"
+  ]
+}
