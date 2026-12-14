@@ -1,0 +1,58 @@
+{
+  "title": "The steps in Preview now meet",
+  "base": "07e6a46d9d0c6d56dd527c3b0ef460c3d2566660",
+  "after": "5aaeec25fba95a8db9ec14eec496e1492fb428c7",
+  "createdAt": "2026-12-14T21:34:19.374313+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "culvert-crossing-at-the-foot-of-the-stairs",
+      "name": "Culvert Crossing at the foot of the stairs",
+      "note": "At 7.50 s, Tile Space #39 faces north. The treads no longer float; the sides stay open.",
+      "before": "before/culvert-crossing-at-the-foot-of-the-stairs.png",
+      "after": "after/culvert-crossing-at-the-foot-of-the-stairs.png",
+      "beforeSHA256": "177bf31045c38e9f540d609b76f3c7781e11db485f7040bcf262ca896cf6e1b9",
+      "afterSHA256": "8ebfae63298536e975f747f89070c0e4e0b1a3897354a6b55408e2cd180a7904",
+      "identical": false,
+      "changedPercent": 5.47,
+      "diff": "diff/culvert-crossing-at-the-foot-of-the-stairs.png"
+    },
+    {
+      "id": "close-up-of-the-same-stairs",
+      "name": "Close-up of the same stairs",
+      "note": "Identical rectangle (965,52)-(1358,273) from the full-window captures.",
+      "before": "before/close-up-of-the-same-stairs.png",
+      "after": "after/close-up-of-the-same-stairs.png",
+      "beforeSHA256": "f696c42f69b57e93717339a6feb2d151d49eee44dcb7498ec84995aaa9cd5e49",
+      "afterSHA256": "80a2cd6a7ccb9e1ae90cfef3858457b41ea51082448b2ca6aa55abe32abf409b",
+      "identical": false,
+      "changedPercent": 66.1,
+      "diff": "diff/close-up-of-the-same-stairs.png"
+    },
+    {
+      "id": "lantern-abbey-on-the-approach",
+      "name": "Lantern Abbey on the approach",
+      "note": "At 3.00 s, the actor is approaching the raised landing from Tile Space #219.",
+      "before": "before/lantern-abbey-on-the-approach.png",
+      "after": "after/lantern-abbey-on-the-approach.png",
+      "beforeSHA256": "debd9ec9f0397b23960dc1f7fb2b08d1a454632ad3377075e71f6c926be3db49",
+      "afterSHA256": "995a13cb04db930a751133e1e74814b23fe2ee8703926469d42ee3df125e2342",
+      "identical": false,
+      "changedPercent": 0.64,
+      "diff": "diff/lantern-abbey-on-the-approach.png"
+    },
+    {
+      "id": "culvert-crossing-above-the-same-cell",
+      "name": "Culvert Crossing above the same cell",
+      "note": "No visual change when standing over the culvert at Tile Space #135.",
+      "before": "before/culvert-crossing-above-the-same-cell.png",
+      "after": "after/culvert-crossing-above-the-same-cell.png",
+      "beforeSHA256": "d1825ae47d3253b4bf0b4ca92f687393ef94a6ef14c988c26082c2bde72a3235",
+      "afterSHA256": "d1825ae47d3253b4bf0b4ca92f687393ef94a6ef14c988c26082c2bde72a3235",
+      "identical": true,
+      "changedPercent": 0.0,
+      "diff": "diff/culvert-crossing-above-the-same-cell.png"
+    }
+  ]
+}
