@@ -1,0 +1,90 @@
+[
+  {
+    "id": "R01",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "dragging_the_live_image_looks_either_way_without_turning_or_stepping",
+    "original": "camera.yaw += self.look.yaw(ui);",
+    "mutated": "camera.yaw -= self.look.yaw(ui);",
+    "note": "Reverse the sweep.",
+    "failed": [
+      "looking_needs_a_fresh_press_inside_preview_after_each_interruption",
+      "dragging_the_live_image_looks_either_way_without_turning_or_stepping"
+    ]
+  },
+  {
+    "id": "R02",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "dragging_the_live_image_looks_either_way_without_turning_or_stepping",
+    "original": ".clamp(-1., 1.)",
+    "mutated": ".clamp(-2., 2.)",
+    "note": "Allow a turn past the limits.",
+    "failed": [
+      "dragging_the_live_image_looks_either_way_without_turning_or_stepping"
+    ]
+  },
+  {
+    "id": "R03",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "dragging_the_live_image_looks_either_way_without_turning_or_stepping",
+    "original": "p.total_drag_delta()?.x",
+    "mutated": "p.total_drag_delta()?.x + p.total_drag_delta()?.y",
+    "note": "Count vertical motion as horizontal.",
+    "failed": [
+      "dragging_the_live_image_looks_either_way_without_turning_or_stepping"
+    ]
+  },
+  {
+    "id": "R04",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "dragging_the_live_image_looks_either_way_without_turning_or_stepping",
+    "original": "camera.yaw += self.look.yaw(ui);",
+    "mutated": "camera.yaw += self.look.yaw(ui); if self.look.held { camera.eye[2] += 0.1; }",
+    "note": "Move the eye while looking.",
+    "failed": [
+      "dragging_the_live_image_looks_either_way_without_turning_or_stepping"
+    ]
+  },
+  {
+    "id": "R05",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "looking_needs_a_fresh_press_inside_preview_after_each_interruption",
+    "original": "image.contains(start) && ui.ctx().layer_id_at(start) == Some(ui.layer_id())",
+    "mutated": "image.is_positive() && ui.ctx().layer_id_at(start) == Some(ui.layer_id())",
+    "note": "Accept a drag that started below the image.",
+    "failed": [
+      "looking_needs_a_fresh_press_inside_preview_after_each_interruption"
+    ]
+  },
+  {
+    "id": "R06",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "looking_needs_a_fresh_press_inside_preview_after_each_interruption",
+    "original": ".any(|b| p.button_down(b))",
+    "mutated": ".any(|b| b != Extra1 && p.button_down(b))",
+    "note": "Let an extra button redirect a primary press.",
+    "failed": [
+      "looking_needs_a_fresh_press_inside_preview_after_each_interruption"
+    ]
+  },
+  {
+    "id": "R07",
+    "source": "desktop/src/main.rs",
+    "test": "looking_needs_a_fresh_press_inside_preview_after_each_interruption",
+    "original": "editor.play.recenter();",
+    "mutated": "if false { editor.play.recenter(); }",
+    "note": "Ignore a window cursor exit.",
+    "failed": [
+      "looking_needs_a_fresh_press_inside_preview_after_each_interruption"
+    ]
+  },
+  {
+    "id": "R08",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "looking_needs_a_fresh_press_inside_preview_after_each_interruption",
+    "original": "|| i.key_pressed(egui::Key::Escape)",
+    "mutated": "|| false",
+    "note": "Ignore Escape while looking.",
+    "outcome": "Survived. The desktop shortcut router also blocks this pass on Escape, so the independent inventory guard still cancels the look. This does not demonstrate a missing cancellation.",
+    "failed": []
+  }
+]
