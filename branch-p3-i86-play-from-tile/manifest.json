@@ -1,0 +1,34 @@
+{
+  "title": "Walk from Start or an inspected Tile Space",
+  "base": "c0a871456d28dfef801cbc612305ef9dc8b0f910",
+  "after": "45b161a1539a7671fca4b3af0e41ab8c9d2e4e66",
+  "createdAt": "2026-12-14T06:15:51.381667+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "choose-where-to-play",
+      "name": "Choose where to play",
+      "note": "Same Lantern Abbey opening camera, 1366\u00d7768 at 1.5\u00d7. Start is #288. Play here needs an inspected Tile Space.",
+      "before": "before/choose-where-to-play.png",
+      "after": "after/choose-where-to-play.png",
+      "beforeSHA256": "447227482143d9608205586335df86fabc47ef6bcfa0c452bbef8b55ed98581a",
+      "afterSHA256": "9e07629ad4eb88acf542dce90f311bdf1703c178cd9b4fad1132bc5ec92fb67d",
+      "identical": false,
+      "changedPercent": 1.74,
+      "diff": "diff/choose-where-to-play.png"
+    },
+    {
+      "id": "inspect-a-tile-space",
+      "name": "Inspect a Tile Space",
+      "note": "Same project, camera and Tile Space #11 inspected. Play here targets #11 and Play still points to Start #288.",
+      "before": "before/inspect-a-tile-space.png",
+      "after": "after/inspect-a-tile-space.png",
+      "beforeSHA256": "e4fb5cb79591a464b744dfd78d058dc38a8648b0074b998bbc75cea915c82c15",
+      "afterSHA256": "3b45ef1efb8427b81454e06fe289a3f245fa6d392b9def92408ea4ebab07db9b",
+      "identical": false,
+      "changedPercent": 2.41,
+      "diff": "diff/inspect-a-tile-space.png"
+    }
+  ]
+}
