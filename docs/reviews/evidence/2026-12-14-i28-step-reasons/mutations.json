@@ -1,0 +1,86 @@
+[
+  {
+    "id": "B01",
+    "source": "desktop/src/preview/live.rs",
+    "test": "a_missing_link_needs_a_wall_on_the_attempted_face",
+    "original": "\"{direction:?}: exterior wall\"",
+    "mutated": "\"{:?}: exterior wall\", direction.opposite()",
+    "note": "On Back the hint must report the attempted direction, not its opposite.",
+    "failed": [
+      "a_lower_wall_can_obstruct_an_existing_link",
+      "a_missing_link_needs_a_wall_on_the_attempted_face",
+      "wall_contact_nudges_only_the_camera_then_returns_exactly",
+      "wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step"
+    ]
+  },
+  {
+    "id": "B02",
+    "source": "desktop/src/preview/live.rs",
+    "test": "a_lower_wall_can_obstruct_an_existing_link",
+    "original": "boundary.id.0",
+    "mutated": "boundary.id.0.wrapping_add(1)",
+    "note": "An authored contact names the actual ID from this edge.",
+    "failed": [
+      "a_door_needs_clearance_before_permission_and_neither_refusal_moves_the_player",
+      "a_lower_wall_can_obstruct_an_existing_link",
+      "an_opposite_wall_needs_a_floor_across_the_step",
+      "a_missing_link_needs_a_wall_on_the_attempted_face",
+      "a_long_wall_id_and_the_controls_are_readable_on_hover"
+    ]
+  },
+  {
+    "id": "B03",
+    "source": "desktop/src/preview/live.rs",
+    "test": "a_door_needs_clearance_before_permission_and_neither_refusal_moves_the_player",
+    "original": "b.kind != BoundaryKind::Opening",
+    "mutated": "b.kind == BoundaryKind::Wall",
+    "note": "A low door must retain its own identity, not just the generic boundary label.",
+    "failed": [
+      "a_door_needs_clearance_before_permission_and_neither_refusal_moves_the_player"
+    ]
+  },
+  {
+    "id": "B04",
+    "source": "desktop/src/preview/live.rs",
+    "test": "stacked_opposite_walls_do_not_name_a_guess",
+    "original": "walls.next().is_none() && map.floors()",
+    "mutated": "map.floors()",
+    "note": "Do not pick the first opposite wall when several qualify.",
+    "failed": [
+      "stacked_opposite_walls_do_not_name_a_guess"
+    ]
+  },
+  {
+    "id": "B05",
+    "source": "desktop/src/preview/live.rs",
+    "test": "an_opposite_wall_needs_a_floor_across_the_step",
+    "original": "from.level.0)) <= reach",
+    "mutated": "from.level.0)) < reach",
+    "note": "The existing opposite-face rule includes the exact step limit.",
+    "failed": [
+      "an_opposite_wall_needs_a_floor_across_the_step"
+    ]
+  },
+  {
+    "id": "B06",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step",
+    "original": "                walk.blocked = None;\n",
+    "mutated": "",
+    "note": "Do not leave stale blocking feedback after an accepted step.",
+    "failed": [
+      "wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step"
+    ]
+  },
+  {
+    "id": "B07",
+    "source": "desktop/src/preview/panel.rs",
+    "test": "a_long_wall_id_and_the_controls_are_readable_on_hover",
+    "original": "Label::new(warning).truncate()",
+    "mutated": "Label::new(warning).wrap()",
+    "note": "A long number must not consume an extra line or move the dock.",
+    "failed": [
+      "a_long_wall_id_and_the_controls_are_readable_on_hover"
+    ]
+  }
+]

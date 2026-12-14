@@ -30,6 +30,8 @@ Test missing and blocked starts, standing clearance at the requested tile, ambig
 
 For [#92](reviews/evidence/2026-12-14-i92-contact/README.md), back into the exterior at #288 and try to advance into Wall 7 at #171. Only the camera should lean toward the wall and return. Check the marker, heading, Tile Space and revision, then walk away. A low door, denied access or missing route without a wall must not trigger the cue. Pause, focus loss, Stop and the next legal action must clear it.
 
+For [blocked-step hints](reviews/evidence/2026-12-14-i28-step-reasons/README.md), compare Back at #288 (south, not north), Wall #7 at #171 and low Door #1 at #242. A permission refusal or ambiguous route must not blame a wall. Hover a long ID to read both the full reason and the controls. Walk away and check that the warning clears.
+
 ## Scripted preview evidence · #22
 
 Run the [scripted motion check](agents/z-stack.md#scripted-motion) on an unedited Lantern Abbey fixture. The two runs have identical 82-line traces and a stable dock. Frame 27 shows access denied with the actor still on #242, frame 36 reaches #219 through the door, frame 54 reaches the upper landing #173 by stairs, and frame 81 reports no connection from #127. Inspect the video against the trace. Check a low doorway independently: it reports obstruction before runtime permission. Confirm the project bytes remain unchanged, existing output is refused and ordinary stills look the same without a tour. The capture does not establish interactive input, real-time performance or support for arbitrary geometry.
