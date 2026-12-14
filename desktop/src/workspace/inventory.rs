@@ -10,6 +10,8 @@ use bevy_egui::egui::{
 use editor_model::{Session, EDITABLE_ELEVATIONS};
 use std::collections::BTreeMap;
 
+const QUERY_LIMIT: usize = 24;
+
 #[derive(Default)]
 pub(crate) struct Inventory {
     source: Option<(MapId, u64)>,
@@ -17,6 +19,8 @@ pub(crate) struct Inventory {
     /// "Find by ID" text. It filters the rows and never touches the selection.
     query: String,
     filter: Filter,
+    after_find_press: Option<FindTyping>,
+    replay_typing: Vec<egui::Event>,
 }
 
 /// IDs are unique within a kind, so one number can name a Tile Space, its Start
@@ -29,10 +33,16 @@ enum Filter {
     /// Digits too long for any ID.
     Unmatched,
     NotANumber,
+    TooLong,
 }
 
 impl Filter {
     fn parse(query: &str) -> Self {
+        // Keep one extra character as a sentinel: a paste that exceeds the
+        // field capacity must not find a different ID from its prefix.
+        if query.chars().nth(QUERY_LIMIT).is_some() {
+            return Self::TooLong;
+        }
         let query = query.trim();
         let digits = query.strip_prefix('#').unwrap_or(query).trim_start();
         if digits.is_empty() {
@@ -54,7 +64,7 @@ fn rows(map: &Dungeon, filter: Filter) -> Vec<Row> {
     let only = match filter {
         Filter::All => None,
         Filter::Id(id) => Some(id),
-        Filter::Unmatched | Filter::NotANumber => return Vec::new(),
+        Filter::Unmatched | Filter::NotANumber | Filter::TooLong => return Vec::new(),
     };
     let keep = |id: u64| only.is_none_or(|only| only == id);
     let count = |shown: usize, total: usize| match only {
@@ -122,6 +132,7 @@ fn note(inventory: &Inventory, map: &Dungeon, current: Option<Target>) -> Option
     let mut note = match inventory.filter {
         Filter::All => return None,
         Filter::NotANumber => "IDs are numbers. Type one, such as 12.".into(),
+        Filter::TooLong => format!("Enter an ID in {QUERY_LIMIT} characters or fewer."),
         Filter::Unmatched => {
             let digits = inventory.query.trim().trim_start_matches('#').trim();
             format!("No object on this map has ID {digits}.")
@@ -273,73 +284,165 @@ fn find_id() -> egui::Id {
     egui::Id::new("outliner_find")
 }
 
-impl Editor {
-    /// The keyboard adapter appends text and keys after pointer messages. If
-    /// Find was pressed in that same pass, focus it before shortcuts or
-    /// TextEdit process those keys. TextEdit ordinarily focuses after editing.
-    pub(crate) fn focus_pressed_find(&self, ctx: &egui::Context) {
-        let id = find_id();
-        if !self.left_open
-            || self.inventory.is_none()
-            || self.session.map().dungeon().floors().is_empty()
-            || !allowed(ctx, self)
-            || egui::Popup::is_any_open(ctx)
-            || ctx.memory(|memory| memory.has_focus(id))
-        {
-            return;
+struct FindTyping {
+    pass: u64,
+    owner: MapId,
+    events: Vec<egui::Event>,
+}
+
+fn is_keyboard_event(event: &egui::Event) -> bool {
+    matches!(
+        event,
+        egui::Event::Key { .. }
+            | egui::Event::Text(_)
+            | egui::Event::Copy
+            | egui::Event::Cut
+            | egui::Event::Paste(_)
+            | egui::Event::Ime(_)
+    )
+}
+
+struct FindPress {
+    typing_at: Option<usize>,
+}
+
+/// The pointer adapter writes its batch before the keyboard adapter. Only
+/// claim the keyboard suffix of an unambiguous press on this actual widget.
+fn find_press(ctx: &egui::Context) -> Option<FindPress> {
+    use egui::{Event, PointerButton::Primary};
+
+    let id = find_id();
+    // Reading the response of a focused widget can surrender its focus on an
+    // outside click. Don't even read it unless egui hit-tests this field.
+    if !ctx.input(|input| input.pointer.primary_pressed())
+        || !ctx.interaction_snapshot(|hit| hit.hovered.contains(&id))
+    {
+        return None;
+    }
+    let field = ctx.read_response(id)?;
+    if !field.enabled() || !(field.clicked_by(Primary) || field.is_pointer_button_down_on()) {
+        return None;
+    }
+    let rect = field.interact_rect.intersect(ctx.viewport_rect());
+    ctx.input(|input| {
+        let mut saw_press = false;
+        let mut down = false;
+        let mut typing = None;
+        for (index, event) in input.events.iter().enumerate() {
+            match event {
+                Event::PointerButton {
+                    pos,
+                    button: Primary,
+                    pressed,
+                    ..
+                } if typing.is_none() && *pressed != down && rect.contains(*pos) => {
+                    down = *pressed;
+                    saw_press |= down;
+                }
+                Event::PointerButton { .. }
+                | Event::PointerGone
+                | Event::WindowFocused(false)
+                | Event::AccessKitActionRequest(_) => return None,
+                Event::Key { pressed: false, .. } if !saw_press => {}
+                event if is_keyboard_event(event) => {
+                    // A key before the press still belongs to the old focus.
+                    if !saw_press {
+                        return None;
+                    }
+                    typing.get_or_insert(index);
+                }
+                _ => {}
+            }
         }
-        // Use egui's hit-tested widget, not merely the final pointer position.
-        let Some(field) = ctx.read_response(id) else {
+        saw_press.then_some(FindPress { typing_at: typing })
+    })
+}
+
+impl Editor {
+    pub(crate) fn focus_pressed_find(&mut self, ctx: &egui::Context) {
+        let pass = ctx.cumulative_pass_nr();
+        let owner = self.session.map_id();
+        let visible = self.left_open
+            && self.inventory.is_some()
+            && !self.session.map().dungeon().floors().is_empty()
+            && allowed(ctx, self)
+            && ctx.input(|input| {
+                input.focused
+                    && !input.key_pressed(egui::Key::Escape)
+                    && !input.key_pressed(egui::Key::Tab)
+                    && !input.events.iter().any(|event| {
+                        matches!(
+                            event,
+                            egui::Event::WindowFocused(false)
+                                | egui::Event::AccessKitActionRequest(_)
+                        )
+                    })
+            });
+        let press = visible.then(|| find_press(ctx)).flatten();
+        let stay_in_find = visible && (press.is_some() || !ctx.input(|i| i.pointer.any_pressed()));
+        let Some(inventory) = &mut self.inventory else {
             return;
         };
-        use egui::{Event, Key, PointerButton::Primary};
-        if !field.enabled() || !(field.clicked_by(Primary) || field.is_pointer_button_down_on()) {
-            return;
-        }
-        let rect = field.interact_rect.intersect(ctx.viewport_rect());
-        if ctx.input(|input| {
-            if !input.focused || input.key_pressed(Key::Escape) || input.key_pressed(Key::Tab) {
-                return false;
-            }
-            let mut pressed = false;
-            let mut released = false;
-            let mut typing = false;
-            for event in &input.events {
-                match event {
-                    Event::PointerButton {
-                        pos,
-                        button: Primary,
-                        pressed: true,
-                        ..
-                    } if !pressed && rect.contains(*pos) => pressed = true,
-                    Event::PointerButton {
-                        pos,
-                        button: Primary,
-                        pressed: false,
-                        ..
-                    } if pressed && !released && rect.contains(*pos) => released = true,
-                    Event::PointerButton { .. }
-                    | Event::PointerGone
-                    | Event::WindowFocused(false) => return false,
-                    Event::Key { pressed: true, .. }
-                    | Event::Text(_)
-                    | Event::Copy
-                    | Event::Cut
-                    | Event::Paste(_)
-                    | Event::Ime(_) => {
-                        // A key before the press still belongs to the old focus.
-                        if !pressed {
-                            return false;
-                        }
-                        typing = true;
+        inventory.replay_typing = inventory
+            .after_find_press
+            .take()
+            .filter(|input| stay_in_find && input.owner == owner && input.pass + 1 == pass)
+            .map_or_else(Vec::new, |input| input.events);
+
+        if let Some(start) = press.and_then(|press| press.typing_at) {
+            let events = ctx.input_mut(|input| {
+                let mut keys = Vec::new();
+                let mut index = 0;
+                input.events.retain(|event| {
+                    let capture = index >= start && is_keyboard_event(event);
+                    index += 1;
+                    if capture {
+                        keys.push(event.clone());
                     }
-                    _ => {}
-                }
-            }
-            typing
-        }) {
-            field.request_focus();
+                    !capture
+                });
+                keys
+            });
+            // TextEdit places the caret from the click after processing keys.
+            // Let its ordinary pointer path finish, then give the same field
+            // these keys before any new ones on the next pass.
+            inventory.after_find_press = Some(FindTyping {
+                pass,
+                owner,
+                events,
+            });
+            ctx.request_repaint();
         }
+    }
+}
+
+fn show_find_field(ui: &mut Ui, inventory: &mut Inventory, width: f32) {
+    let id = find_id();
+    let mut replay = std::mem::take(&mut inventory.replay_typing);
+    let original =
+        if !replay.is_empty() && ui.is_enabled() && ui.memory(|memory| memory.has_focus(id)) {
+            crate::shortcuts::normalize_text_keys(&mut replay);
+            Some(ui.input_mut(|input| {
+                replay.extend(input.events.iter().cloned());
+                std::mem::replace(&mut input.events, replay)
+            }))
+        } else {
+            None
+        };
+    // The hint is this field's only visible label. Keep normal text contrast.
+    let weak = ui.visuals().weak_text_color;
+    ui.visuals_mut().weak_text_color = Some(ui.visuals().text_color());
+    ui.add(
+        TextEdit::singleline(&mut inventory.query)
+            .id(id)
+            .hint_text("Find by ID")
+            .char_limit(QUERY_LIMIT + 1)
+            .desired_width(width),
+    )
+    .on_hover_text("Show the objects with this ID. The selection stays as it is.");
+    ui.visuals_mut().weak_text_color = weak;
+    if let Some(original) = original {
+        ui.input_mut(|input| input.events = original);
     }
 }
 
@@ -413,18 +516,7 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
     ui.horizontal(|ui| {
         let clear = 21.;
         let width = ui.available_width() - clear - ui.spacing().item_spacing.x;
-        // The hint is this field's only visible label. Keep normal text contrast.
-        let weak = ui.visuals().weak_text_color;
-        ui.visuals_mut().weak_text_color = Some(ui.visuals().text_color());
-        ui.add(
-            TextEdit::singleline(&mut inventory.query)
-                .id(find_id())
-                .hint_text("Find by ID")
-                .char_limit(24)
-                .desired_width(width.max(0.)),
-        )
-        .on_hover_text("Show the objects with this ID. The selection stays as it is.");
-        ui.visuals_mut().weak_text_color = weak;
+        show_find_field(ui, inventory, width.max(0.));
         let button = ui
             .add_enabled_ui(!inventory.query.is_empty(), |ui| {
                 ui.add_sized(
@@ -781,11 +873,15 @@ mod tests {
             .edited(&[
                 Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
                 Edit::Paint(NodeId(2), Cell::new(1, 0, 0)),
+                Edit::Paint(NodeId(8), Cell::new(2, 0, 0)),
+                Edit::Paint(NodeId(12), Cell::new(3, 0, 0)),
+                Edit::Paint(NodeId(21), Cell::new(4, 0, 0)),
                 Edit::SetStart(Some(NodeId(1))),
             ])
             .unwrap();
         let mut project = Project::default();
-        project.add_map("Archive".into(), map).unwrap();
+        project.add_map("Archive".into(), map.clone()).unwrap();
+        project.add_map("Garden".into(), map).unwrap();
         project.save(root.path()).unwrap();
         root
     }
@@ -805,6 +901,8 @@ mod tests {
                 (Key::W, "w", false, true),
                 (Key::Num1, "1", true, true),
                 (Key::W, "w", false, false),
+                (Key::Num1, "1", false, false),
+                (Key::Num1, "1", true, false),
             ] {
                 let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
                 if rebind {
@@ -824,12 +922,22 @@ mod tests {
                 let [moved, down, up] = click_events(field, Primary);
                 let mut events = vec![moved, down];
                 if release {
-                    events.push(up);
+                    events.push(up.clone());
                 }
-                batch(&mut h, events.into_iter().chain(key_events(key, text)));
+                let events = events.into_iter().chain(key_events(key, text));
+                let expected = if key == Key::Num1 {
+                    h.input_mut().events.extend(events);
+                    h.step();
+                    let later = (!release).then_some(up).into_iter();
+                    batch(&mut h, later.chain(key_events(Key::Num2, "2")));
+                    "12"
+                } else {
+                    batch(&mut h, events);
+                    text
+                };
                 assert_eq!(
                     find(&h),
-                    text,
+                    expected,
                     "{scale}×, {key:?}, rebound: {rebind}, released: {release}"
                 );
                 assert!(h.ctx.text_edit_focused());
@@ -841,7 +949,9 @@ mod tests {
                 assert!(!state.session.unsaved());
                 assert_eq!(state.session.map().dungeon().start(), Some(NodeId(1)));
                 let expected = if key == Key::Num1 {
-                    Filter::Id(1)
+                    assert!(listed(&h, "Tile Space #12   (3, 0)"));
+                    assert!(!listed(&h, "Tile Space #21   (4, 0)"));
+                    Filter::Id(12)
                 } else {
                     Filter::NotANumber
                 };
@@ -849,6 +959,118 @@ mod tests {
             }
         }
         assert_eq!(std::fs::read(path).unwrap(), saved);
+    }
+
+    #[test]
+    fn find_refocus_places_the_caret_before_replaying_ordered_text() {
+        use egui::{Event, Key, Modifiers, PointerButton::Primary};
+        let root = find_fixture();
+        for scale in [1., 1.5] {
+            let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+            let field = h.get_by_role(Role::TextInput).rect();
+            let caption = h.get_by_label("Open map 1 · Archive").rect().center();
+            click_at(&mut h, field.center());
+            type_keys(&mut h, "12");
+            click_at(&mut h, caption);
+            assert!(!h.ctx.egui_wants_keyboard_input());
+            let before_text = egui::pos2(field.left() + 2., field.center().y);
+            let mut altgr = key_events(Key::A, "ą");
+            for event in &mut altgr {
+                if let Event::Key { modifiers, .. } = event {
+                    *modifiers = Modifiers::CTRL | Modifiers::ALT | Modifiers::COMMAND;
+                }
+            }
+            h.input_mut()
+                .events
+                .extend(click_events(before_text, Primary).into_iter().chain(altgr));
+            h.step();
+            // This is the replay pass itself, not a later idle frame.
+            batch(&mut h, key_events(Key::W, "w"));
+            assert_eq!(find(&h), "ąw12", "{scale}×");
+            assert_eq!(h.state().session.tool, Tool::Floor);
+            assert!(h.state().canvas.inspection.picking);
+        }
+    }
+
+    #[test]
+    fn find_owns_quick_clicks_and_exposed_clicks_that_close_a_context_menu() {
+        use egui::{Key, PointerButton::Primary, Popup};
+        let root = find_fixture();
+        for scale in [1., 1.5] {
+            for menu in [false, true] {
+                let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+                if menu {
+                    h.get_by_label("Tile Space #2   (1, 0)").click_secondary();
+                    h.run();
+                    assert!(Popup::is_any_open(&h.ctx));
+                }
+                let field = h.get_by_role(Role::TextInput).rect().center();
+                let mut events = click_events(field, Primary).to_vec();
+                if !menu {
+                    events.extend(click_events(field, Primary));
+                }
+                batch(&mut h, events.into_iter().chain(key_events(Key::W, "w")));
+                assert_eq!(find(&h), "w", "{scale}×, menu: {menu}");
+                assert_eq!(h.state().session.tool, Tool::Floor);
+                assert!(h.state().canvas.inspection.picking);
+                assert_eq!(h.state().session.revision(), 0);
+            }
+        }
+    }
+
+    #[test]
+    fn find_never_replays_into_another_control_or_map() {
+        use egui::{Key, PointerButton::Primary};
+        let root = find_fixture();
+        for scale in [1., 1.5] {
+            for tab in [false, true] {
+                let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+                h.state_mut().open_from_list(MapId(2));
+                h.state_mut().open_from_list(MapId(1));
+                h.run();
+                let field = h.get_by_role(Role::TextInput).rect().center();
+                let other = h
+                    .get_by_label(if tab { "2 · Garden" } else { "Map List" })
+                    .rect()
+                    .center();
+                h.input_mut().events.extend(
+                    click_events(field, Primary)
+                        .into_iter()
+                        .chain(key_events(Key::W, "w")),
+                );
+                h.step();
+                // Change control in the very next raw input, before the replay.
+                batch(&mut h, click_events(other, Primary));
+                if tab {
+                    assert_eq!(h.state().session.map_id(), MapId(2));
+                    assert_eq!(find(&h), "");
+                } else {
+                    assert!(h.state().inventory.is_none());
+                    h.get_by_label("Outliner").click();
+                    h.run();
+                    assert_eq!(find(&h), "");
+                }
+                assert_eq!(h.state().session.tool, Tool::Floor);
+                assert_eq!(h.state().session.revision(), 0);
+            }
+        }
+    }
+
+    #[test]
+    fn find_refuses_a_paste_that_would_search_a_different_id_after_truncation() {
+        let root = find_fixture();
+        for scale in [1., 1.5] {
+            let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+            h.get_by_role(Role::TextInput).click();
+            h.run();
+            batch(
+                &mut h,
+                [egui::Event::Paste("0000000000000000000000089".into())],
+            );
+            assert!(shown(&h, "Enter an ID in 24 characters or fewer."));
+            assert!(!listed(&h, "Tile Space #8   (2, 0)"));
+            assert_eq!(h.state().session.revision(), 0);
+        }
     }
 
     #[test]
