@@ -5,6 +5,15 @@
 //! permission granted: a link counts only if it starts where the player stands and its
 //! traversal is neither blocked nor an abstract stair. Links are directed, so a portal or
 //! a one-way stair adds a way out without a way back.
+//!
+//! The search keys on the Tile Space alone. That is exact only while a move's verdict depends
+//! on where the player stands and nothing else, as it does today. Once links depend on state
+//! (keys, flags, facing), reachability needs explicit state assumptions
+//! (docs/FORMAL-VERIFICATION.md) and this report no longer applies.
+//!
+//! A `Preview` can only start at Start, so each candidate move replays a route from Start.
+//! The cost grows with links times route length: a filled 128² map takes under a second, but
+//! a one-wide winding corridor of the same size takes about half a minute.
 #[path = "../fixtures/cardinal.rs"]
 pub mod cardinal;
 #[path = "../fixtures/door_and_shortcut.rs"]
@@ -30,8 +39,8 @@ pub struct Report {
     pub no_way_back: BTreeSet<NodeId>,
 }
 
-/// Explore from Start. A `Preview` can only begin at Start, so each candidate move replays
-/// the recorded route to its origin first, then asks the preview whether the move succeeds.
+/// Explore from Start. Each candidate move replays the recorded route to its origin first,
+/// then asks the preview whether the move succeeds.
 pub fn analyze(map: &CompiledMap) -> Result<Report, FollowError> {
     let start = map.try_preview()?.current();
     let mut exits: BTreeMap<NodeId, Vec<LinkId>> = BTreeMap::new();
