@@ -1,0 +1,34 @@
+{
+  "title": "Return to any map without losing your place",
+  "base": "730abe1a1a8ff09b553595e3ad5c47d4a5a4f5c8",
+  "after": "df75ba7b7536b907322d1594bed17b97801ca966",
+  "createdAt": "2026-12-14T02:34:09.309982+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "return-to-lantern-abbey",
+      "name": "return-to-lantern-abbey",
+      "note": "Return to Lantern Abbey after visiting two other maps. Both show Tile Space #127. Only the after view restores paint elevation 4 and the close-up at (11.5, 5.5), zoom 48. Scale 1.5\u00d7. 1366\u00d7768, dark, grid and generated walls on, elevation colors and diagnostic markers on, Links off. Synthetic maps, no seed or simulation. Iris Xe, Vulkan, Mesa 26.3.1. Clean 730abe1 to df75ba7.",
+      "before": "before/return-to-lantern-abbey.png",
+      "after": "after/return-to-lantern-abbey.png",
+      "beforeSHA256": "f8890fd8b9dbdf2cc3a10ea9de4894932b43e55065077509d86a17dae49077bb",
+      "afterSHA256": "3e582f408dd09a3545ae8b9453a8351652c1168cb84603f754cba8e7a289fdb4",
+      "identical": false,
+      "changedPercent": 28.62,
+      "diff": "diff/return-to-lantern-abbey.png"
+    },
+    {
+      "id": "eight-open-maps",
+      "name": "eight-open-maps",
+      "note": "Double-click through all eight maps. The new tab strip scrolls to reveal map 8 without widening the editor. Scale 1\u00d7. Default camera. 1366\u00d7768, dark, grid and generated walls on, elevation colors and diagnostic markers on, Links off. Synthetic maps, no seed or simulation. Iris Xe, Vulkan, Mesa 26.3.1. Clean 730abe1 to df75ba7.",
+      "before": "before/eight-open-maps.png",
+      "after": "after/eight-open-maps.png",
+      "beforeSHA256": "850ac0e21fde1f68076a47480681c60f51bbc6a6512c4eaf27333d4a05fe9e01",
+      "afterSHA256": "38090b3003a943348c1da97d809d8589ef14746ece8f73058116c3c8c4b47716",
+      "identical": false,
+      "changedPercent": 6.52,
+      "diff": "diff/eight-open-maps.png"
+    }
+  ]
+}

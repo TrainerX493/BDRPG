@@ -1,0 +1,71 @@
+{
+  "title": "Eight 128\u00d7128 maps: edited history vs clean process RSS",
+  "machine": "Linux x86-64, Intel Iris Xe, Vulkan, Mesa 26.3.1, Rust 1.100.1 release",
+  "metrics": [
+    {
+      "name": "Retained undo after wide strokes",
+      "unit": "MiB",
+      "better": "lower",
+      "command": "bash history/run.sh (8 maps, two bands, redone)",
+      "before": [
+        349.69775390625
+      ],
+      "after": [
+        143.91162109375
+      ],
+      "beforeMedian": 349.69775390625,
+      "afterMedian": 143.91162109375,
+      "changePercent": -58.8,
+      "verdict": "better",
+      "chart": "charts/retained-undo-after-wide-strokes.svg"
+    },
+    {
+      "name": "Retained undo after 64-side strokes",
+      "unit": "MiB",
+      "better": "lower",
+      "command": "bash history/run.sh (8 maps, ordinary, redone)",
+      "before": [
+        108.29150390625
+      ],
+      "after": [
+        94.69287109375
+      ],
+      "beforeMedian": 108.29150390625,
+      "afterMedian": 94.69287109375,
+      "changePercent": -12.6,
+      "verdict": "better",
+      "chart": "charts/retained-undo-after-64-side-strokes.svg"
+    },
+    {
+      "name": "Whole app RSS, 8 clean tours",
+      "unit": "MiB",
+      "better": "lower",
+      "command": "bdrpg-editor native-8 --size 1366x768 --scale 1 --map 1 --elevation 0 --color-elevations on (live-byte probe, eight tours)",
+      "before": [
+        365.74609375,
+        370.390625,
+        371.37890625,
+        373.3046875,
+        381.015625,
+        381.015625,
+        381.0234375,
+        383.64453125
+      ],
+      "after": [
+        366.0546875,
+        382.83203125,
+        386.4453125,
+        386.453125,
+        395.64453125,
+        396.015625,
+        396.015625,
+        396.015625
+      ],
+      "beforeMedian": 377.16015625,
+      "afterMedian": 391.048828125,
+      "changePercent": 3.7,
+      "verdict": "within noise",
+      "chart": "charts/whole-app-rss-8-clean-tours.svg"
+    }
+  ]
+}

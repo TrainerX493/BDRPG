@@ -1,0 +1,244 @@
+{
+  "base_commit": "730abe1a1a8ff09b553595e3ad5c47d4a5a4f5c8",
+  "candidate_commit": "df75ba7b7536b907322d1594bed17b97801ca966",
+  "base_release_sha256": "07e8acba73d0f57cdda899ab3bfbce07faf5e516037a2055b8009b3b24e0379d",
+  "candidate_release_sha256": "48a07444ddb33c6d432b5e1298e17884532f3fe3e7bea4c0610cdde7e3aaae2b",
+  "both_clean": true,
+  "fixture_sha256": {
+    "tour": "6580e6112a730d44b554605bfa26dad758f98ba928ee17bb115e376da301168f",
+    "many": "8716d2bb54cee7a4b3aeb8bd76316db19d22f77fa1abd2b43f735eb4e4c4fd75",
+    "abbey": "16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe",
+    "terraces": "50f3aeb721a06b522d5df3f84f1bed1482f135dde9a6dac6afc87b77b8f9346b",
+    "dense": "f189476714f40e9d88676048c53965ead2bb0ce79e43bddc42fd5229f608b3d6"
+  },
+  "fixture_generator_sha256": "068d4a1ef2f88cca50e7cdcfb7f8eb7880cc286b61ab40a7967ed69aa5a3ef01",
+  "note": "Real editor, synthetic maps. Native interactive frames from isolated headless Sway using Wayland input. Dark theme, default shortcuts, grid, generated walls, color elevations and diagnostic markers on, Links off. No simulation or seed. Opening sidecars below reproduce the camera and elevation of each pictured map at launch with --capture, which freezes input. Their hashes refer to the opening images, not to the interactive frames. Inspect and the tab strip can change viewport height. Floor IDs and project files did not change.",
+  "pairs": [
+    {
+      "name": "return-to-lantern-abbey",
+      "before_sha256": "f8890fd8b9dbdf2cc3a10ea9de4894932b43e55065077509d86a17dae49077bb",
+      "after_sha256": "3e582f408dd09a3545ae8b9453a8351652c1168cb84603f754cba8e7a289fdb4",
+      "opening_sidecars": {
+        "before": {
+          "camera": {
+            "center": [
+              11.5,
+              6.5
+            ],
+            "viewport_points": [
+              210.34375,
+              67.0,
+              470.3125,
+              422.0
+            ],
+            "zoom": 14.697265625
+          },
+          "commit": "730abe1a1a8ff09b553595e3ad5c47d4a5a4f5c8",
+          "dirty": false,
+          "elevation": 0,
+          "map": 1,
+          "map_label": "Lantern Abbey",
+          "overlays": {
+            "clearance": null,
+            "collision": null,
+            "color_elevations": true,
+            "diagnostic_markers": true,
+            "generated_walls": true,
+            "grid": true,
+            "grid_visible": true,
+            "navigation": false
+          },
+          "png_blake3": "1bb6e8d50230f12557bec9efafbdfc9e6151e010e9a4964d9797a3d7ff06cf8d",
+          "preset": "opening",
+          "preview_3d": null,
+          "project": "tour",
+          "project_label": "tour",
+          "renderer": {
+            "backend": "Vulkan",
+            "driver": "Intel open-source Mesa driver",
+            "driver_info": "Mesa 26.3.1-arch1.3",
+            "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+          },
+          "scale": 1.5,
+          "seed": null,
+          "settle_frames": 12,
+          "shortcuts": "defaults",
+          "simulation_steps": null,
+          "size": [
+            1366,
+            768
+          ],
+          "theme": "dark",
+          "visible_input_blake3": "6326f1fb5ed751286f7f2f1036c64f047c09297d0b4cd1cabdc2148c5a157054"
+        },
+        "after": {
+          "camera": {
+            "center": [
+              11.5,
+              5.5
+            ],
+            "viewport_points": [
+              210.34375,
+              67.0,
+              470.3125,
+              422.0
+            ],
+            "zoom": 48.0
+          },
+          "commit": "df75ba7b7536b907322d1594bed17b97801ca966",
+          "dirty": false,
+          "elevation": 4,
+          "map": 1,
+          "map_label": "Lantern Abbey",
+          "overlays": {
+            "clearance": null,
+            "collision": null,
+            "color_elevations": true,
+            "diagnostic_markers": true,
+            "generated_walls": true,
+            "grid": true,
+            "grid_visible": true,
+            "navigation": false
+          },
+          "png_blake3": "671f7063f7a14bfc7508cea662072f48e4236cc7ea1b023fd8da1327fda3b66b",
+          "preset": "explicit",
+          "preview_3d": null,
+          "project": "tour",
+          "project_label": "tour",
+          "renderer": {
+            "backend": "Vulkan",
+            "driver": "Intel open-source Mesa driver",
+            "driver_info": "Mesa 26.3.1-arch1.3",
+            "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+          },
+          "scale": 1.5,
+          "seed": null,
+          "settle_frames": 12,
+          "shortcuts": "defaults",
+          "simulation_steps": null,
+          "size": [
+            1366,
+            768
+          ],
+          "theme": "dark",
+          "visible_input_blake3": "6326f1fb5ed751286f7f2f1036c64f047c09297d0b4cd1cabdc2148c5a157054"
+        }
+      },
+      "detail": "Return to Lantern Abbey after visiting two other maps. Both show Tile Space #127. Only the after view restores paint elevation 4 and the close-up at (11.5, 5.5), zoom 48. Scale 1.5\u00d7. 1366\u00d7768, dark, grid and generated walls on, elevation colors and diagnostic markers on, Links off. Synthetic maps, no seed or simulation. Iris Xe, Vulkan, Mesa 26.3.1. Clean 730abe1 to df75ba7.",
+      "input": "Launch tour --size 1366x768 --scale 1.5 --map 1 --elevation 4 --view 11.5,5.5,48 --color-elevations on. Use Outliner to select Tile Space #127 at (11,5). In Map List double-click map 2; use Outliner to select #118 at (0,0). Double-click map 3 and inspect #100 at (6,3). Reopen map 1 via Map List on both sides. Return to Outliner. The same final pixels are also obtained by clicking through tabs 1, 2, 3 and 1 after the three selections."
+    },
+    {
+      "name": "eight-open-maps",
+      "before_sha256": "850ac0e21fde1f68076a47480681c60f51bbc6a6512c4eaf27333d4a05fe9e01",
+      "after_sha256": "38090b3003a943348c1da97d809d8589ef14746ece8f73058116c3c8c4b47716",
+      "opening_sidecars": {
+        "before": {
+          "camera": {
+            "center": [
+              11.5,
+              6.5
+            ],
+            "viewport_points": [
+              210.0,
+              46.0,
+              926.0,
+              699.0
+            ],
+            "zoom": 28.9375
+          },
+          "commit": "730abe1a1a8ff09b553595e3ad5c47d4a5a4f5c8",
+          "dirty": false,
+          "elevation": 0,
+          "map": 8,
+          "map_label": "Gallery beyond the restored western colonnade",
+          "overlays": {
+            "clearance": null,
+            "collision": null,
+            "color_elevations": true,
+            "diagnostic_markers": true,
+            "generated_walls": true,
+            "grid": true,
+            "grid_visible": true,
+            "navigation": false
+          },
+          "png_blake3": "992e643c445d9e015a4f5f54b4aa68c8919d458311f06c2bd054854b3fa82073",
+          "preset": "opening",
+          "preview_3d": null,
+          "project": "many",
+          "project_label": "many",
+          "renderer": {
+            "backend": "Vulkan",
+            "driver": "Intel open-source Mesa driver",
+            "driver_info": "Mesa 26.3.1-arch1.3",
+            "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+          },
+          "scale": 1.0,
+          "seed": null,
+          "settle_frames": 12,
+          "shortcuts": "defaults",
+          "simulation_steps": null,
+          "size": [
+            1366,
+            768
+          ],
+          "theme": "dark",
+          "visible_input_blake3": "e9baa0a6bc4fa77ade30f3251e9bc11d1c4463cb86d4ce0d04d56ddfa3076d36"
+        },
+        "after": {
+          "camera": {
+            "center": [
+              11.5,
+              6.5
+            ],
+            "viewport_points": [
+              210.0,
+              46.0,
+              926.0,
+              699.0
+            ],
+            "zoom": 28.9375
+          },
+          "commit": "df75ba7b7536b907322d1594bed17b97801ca966",
+          "dirty": false,
+          "elevation": 0,
+          "map": 8,
+          "map_label": "Gallery beyond the restored western colonnade",
+          "overlays": {
+            "clearance": null,
+            "collision": null,
+            "color_elevations": true,
+            "diagnostic_markers": true,
+            "generated_walls": true,
+            "grid": true,
+            "grid_visible": true,
+            "navigation": false
+          },
+          "png_blake3": "992e643c445d9e015a4f5f54b4aa68c8919d458311f06c2bd054854b3fa82073",
+          "preset": "opening",
+          "preview_3d": null,
+          "project": "many",
+          "project_label": "many",
+          "renderer": {
+            "backend": "Vulkan",
+            "driver": "Intel open-source Mesa driver",
+            "driver_info": "Mesa 26.3.1-arch1.3",
+            "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+          },
+          "scale": 1.0,
+          "seed": null,
+          "settle_frames": 12,
+          "shortcuts": "defaults",
+          "simulation_steps": null,
+          "size": [
+            1366,
+            768
+          ],
+          "theme": "dark",
+          "visible_input_blake3": "e9baa0a6bc4fa77ade30f3251e9bc11d1c4463cb86d4ce0d04d56ddfa3076d36"
+        }
+      },
+      "detail": "Double-click through all eight maps. The new tab strip scrolls to reveal map 8 without widening the editor. Scale 1\u00d7. Default camera. 1366\u00d7768, dark, grid and generated walls on, elevation colors and diagnostic markers on, Links off. Synthetic maps, no seed or simulation. Iris Xe, Vulkan, Mesa 26.3.1. Clean 730abe1 to df75ba7.",
+      "input": "Launch many --size 1366x768 --scale 1 --map 1 --elevation 0 --color-elevations on. Drag the Project bottom divider down 112 pixels to see all the maps. Double-click each map row in order from 2 to 8. Leave Floor active."
+    }
+  ]
+}
