@@ -431,12 +431,17 @@ impl Project {
 
     /// Validate all maps before publishing a project to the caller.
     pub fn open(directory: &Path) -> io::Result<Self> {
+        Self::open_with_source(directory).map(|(project, _)| project)
+    }
+
+    /// Also report whether this manifest contained a cardinal v3 map.
+    pub fn open_with_source(directory: &Path) -> io::Result<(Self, bool)> {
         let mut bytes = Vec::new();
         open_manifest(&directory.join(MANIFEST))?.read_to_end(&mut bytes)?;
         Self::decode(&bytes)
     }
 
-    fn decode(bytes: &[u8]) -> io::Result<Self> {
+    fn decode(bytes: &[u8]) -> io::Result<(Self, bool)> {
         let file: Manifest<&RawValue> = serde_json::from_slice(bytes)?;
         if file.format != FORMAT || file.project_version != PROJECT_VERSION {
             return Err(invalid(format!(
@@ -449,9 +454,13 @@ impl Project {
             last_map_id: file.last_map_id,
             metadata: file.metadata,
         };
+        let mut source_has_v3 = false;
         for map in file.maps {
             let records = match map.cardinal_version {
-                GRADED_VERSION => serde_json::from_str::<graded::Records>(map.records.get())?.0,
+                GRADED_VERSION => {
+                    source_has_v3 = true;
+                    serde_json::from_str::<graded::Records>(map.records.get())?.0
+                }
                 1 | CARDINAL_VERSION => serde_json::from_str::<MapRecords>(map.records.get())?,
                 version => {
                     return Err(invalid(format!(
@@ -488,7 +497,7 @@ impl Project {
                 metadata: map.metadata,
             });
         }
-        Ok(project)
+        Ok((project, source_has_v3))
     }
 
     /// Atomically replace the manifest inside an existing project directory.

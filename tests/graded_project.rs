@@ -39,12 +39,43 @@ const FIXED: &str = r#"{
   }]
 }"#;
 
-fn open_input(input: &str) -> io::Result<Project> {
+fn input_directory(input: &str) -> TestDir {
     let parent = TestDir::new();
     let mut file = fs::File::create_new(parent.0.join("project.json")).unwrap();
     file.write_all(input.as_bytes()).unwrap();
-    drop(file);
+    parent
+}
+
+fn open_input(input: &str) -> io::Result<Project> {
+    let parent = input_directory(input);
     Project::open(&parent.0)
+}
+
+#[test]
+fn a_whole_only_source_can_still_be_v3() {
+    let input = FIXED
+        .replace(r#""level_tenths":-6"#, r#""level_tenths":-10"#)
+        .replace(r#""level_tenths":15"#, r#""level_tenths":20"#)
+        .replace(r#""smooth_uphill":[8]"#, r#""smooth_uphill":[]"#);
+    let parent = input_directory(&input);
+    let (project, source_has_v3) = Project::open_with_source(&parent.0).unwrap();
+    assert!(source_has_v3);
+    assert!(!project.requires_v3());
+    assert_eq!(
+        project.maps()[&MapId(7)].dungeon().floors()[&NodeId(8)]
+            .level
+            .whole_level(),
+        Some(-1)
+    );
+
+    let ordinary = parent.0.join("Ordinary");
+    project.create_new(&ordinary).unwrap();
+    let (reopened, source_has_v3) = Project::open_with_source(&ordinary).unwrap();
+    assert!(!source_has_v3);
+    assert_eq!(
+        project.maps()[&MapId(7)].dungeon().records(),
+        reopened.maps()[&MapId(7)].dungeon().records()
+    );
 }
 
 #[test]
