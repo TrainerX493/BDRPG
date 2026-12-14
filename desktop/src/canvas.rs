@@ -1,9 +1,12 @@
-use bdrpg::dungeon::BoundaryKind;
+use crate::inspect::{self, Target};
+use crate::palette::Outcome;
+use bdrpg::dungeon::{BoundaryKind, Dungeon};
 use bdrpg::project::MapId;
 use bdrpg::spatial::{Edge, Elevation};
 use bevy::color::Color as BevyColor;
 use bevy_egui::egui::{self, pos2, vec2, Color32, Mesh, Pos2, Rect, Sense, Vec2};
 use editor_model::{nearest_edge, BrushShape, BrushSize, Session, Tool};
+use std::collections::BTreeMap;
 
 pub const BACKGROUND_BEVY: BevyColor = BevyColor::srgb_u8(24, 26, 31);
 const BACKGROUND: Color32 = Color32::from_rgb(24, 26, 31);
@@ -193,6 +196,7 @@ fn boundary_look(kind: BoundaryKind) -> (Color32, Style) {
 enum Camera {
     Initial,
     FrameMap,
+    FrameSelection(Rect),
     Manual(View),
 }
 
@@ -202,7 +206,67 @@ enum Palette {
     Open(crate::palette::Popup),
 }
 
+#[derive(Default)]
+pub struct Inspection {
+    pub picking: bool,
+    pub reveal: bool,
+    targets: BTreeMap<MapId, Target>,
+    previous: Option<(MapId, u64, Elevation, Pos2, f32)>,
+}
+
+impl Inspection {
+    pub fn current(&self, session: &Session) -> Option<Target> {
+        let target = *self.targets.get(&session.map_id())?;
+        target.level(session.map().dungeon())?;
+        Some(target)
+    }
+
+    pub fn refresh(&mut self, session: &Session) {
+        if self.previous.is_some_and(|(id, revision, level, ..)| {
+            id != session.map_id() || revision != session.revision() || level != session.elevation
+        }) {
+            self.previous = None;
+        }
+        self.targets.retain(|id, target| {
+            session
+                .project()
+                .maps()
+                .get(id)
+                .is_some_and(|map| target.level(map.dungeon()).is_some())
+        });
+    }
+
+    pub fn set_picking(&mut self, picking: bool) {
+        self.picking = picking;
+        self.previous = None;
+    }
+
+    pub fn select(&mut self, map: MapId, target: Target) {
+        self.set_picking(true);
+        self.targets.insert(map, target);
+    }
+
+    fn pick(&mut self, session: &Session, at: Pos2, zoom: f32) {
+        let id = session.map_id();
+        let key = (id, session.revision(), session.elevation, at, zoom);
+        let hits = inspect::hits(session.map().dungeon(), at, session.elevation, zoom);
+        let mut index = 0;
+        if self.previous.replace(key) == Some(key) {
+            if let Some(i) = hits.iter().position(|t| Some(t) == self.targets.get(&id)) {
+                index = i + 1;
+            }
+        }
+        if let Some(&target) = hits.get(index).or_else(|| hits.first()) {
+            self.targets.insert(id, target);
+            self.reveal = true;
+        } else {
+            self.targets.remove(&id);
+        }
+    }
+}
+
 pub struct Canvas {
+    pub inspection: Inspection,
     palette: Palette,
     cancelled_secondary: bool,
     pub show_grid: bool,
@@ -220,6 +284,7 @@ pub struct Canvas {
 impl Canvas {
     pub fn new(view: Option<View>) -> Self {
         Self {
+            inspection: Inspection::default(),
             palette: Palette::Closed,
             cancelled_secondary: false,
             show_grid: true,
@@ -240,6 +305,10 @@ impl Canvas {
 
     pub fn frame_map(&mut self) {
         self.camera = Camera::FrameMap;
+    }
+
+    pub fn frame_selection(&mut self, bounds: Rect) {
+        self.camera = Camera::FrameSelection(bounds);
     }
 
     pub fn palette_open(&self) -> bool {
@@ -292,6 +361,7 @@ impl Canvas {
         session: &mut Session,
         message: &mut Option<String>,
         keys: &crate::shortcuts::Keymap,
+        outliner_open: bool,
     ) {
         let size = ui.available_size();
         let (_, rect) = ui.allocate_space(size);
@@ -309,16 +379,16 @@ impl Canvas {
         self.plan.rebuild(session, self.color_elevations);
         let mut view = match self.camera {
             Camera::Initial => initial_view(frame, self.plan.bounds),
-            Camera::FrameMap => {
-                let view = fit(frame, self.plan.bounds);
-                self.set_view(view);
-                view
-            }
+            Camera::FrameMap => fit(frame, self.plan.bounds),
+            Camera::FrameSelection(bounds) => fit(frame, Some(bounds)),
             Camera::Manual(view) => view,
         };
+        if matches!(self.camera, Camera::FrameMap | Camera::FrameSelection(_)) {
+            self.set_view(view);
+        }
 
         if !ui.is_enabled() {
-            self.paint(ui, frame, view, session, None);
+            self.paint(ui, frame, view, session, None, outliner_open);
             return;
         }
         // A shortcut may already have dismissed the palette before this drag's release.
@@ -345,10 +415,16 @@ impl Canvas {
             self.palette = Palette::Open(crate::palette::Popup::new(anchor));
         }
         if let Palette::Open(popup) = &mut self.palette {
-            if crate::palette::show(ui.ctx(), frame, popup, &mut session.tool, keys) {
-                self.close_palette();
+            match crate::palette::show(ui.ctx(), frame, popup, session.tool, keys) {
+                Outcome::Chosen(tool) => {
+                    session.tool = tool;
+                    self.inspection.set_picking(false);
+                    self.close_palette();
+                }
+                Outcome::Dismissed => self.close_palette(),
+                Outcome::Open => {}
             }
-            self.paint(ui, frame, view, session, None);
+            self.paint(ui, frame, view, session, None, outliner_open);
             return;
         }
 
@@ -395,9 +471,29 @@ impl Canvas {
             }
         }
 
+        if self.inspection.picking {
+            if !blocked && response.clicked_by(egui::PointerButton::Primary) {
+                if let Some(pos) = events.iter().find_map(|event| match *event {
+                    egui::Event::PointerButton {
+                        pos,
+                        button: egui::PointerButton::Primary,
+                        pressed: false,
+                        ..
+                    } if on_map(pos) => Some(pos),
+                    _ => None,
+                }) {
+                    self.inspection
+                        .pick(session, view.to_world(frame, pos), view.zoom);
+                    ui.ctx().request_repaint();
+                }
+            }
+            self.paint(ui, frame, view, session, None, outliner_open);
+            return;
+        }
+
         // A drag across a sparse overview could otherwise expand to billions of cells.
         if view.zoom < MIN_ZOOM {
-            self.paint(ui, frame, view, session, None);
+            self.paint(ui, frame, view, session, None, outliner_open);
             ui.painter_at(frame).text(
                 frame.center_top() + vec2(0.0, 8.0),
                 egui::Align2::CENTER_TOP,
@@ -470,7 +566,7 @@ impl Canvas {
         self.plan.rebuild(session, self.color_elevations);
 
         let hover = response.hover_pos().map(pointer);
-        self.paint(ui, frame, view, session, hover);
+        self.paint(ui, frame, view, session, hover, outliner_open);
     }
 
     pub fn grid_visible(&self, view: View) -> bool {
@@ -484,8 +580,10 @@ impl Canvas {
         view: View,
         session: &Session,
         hover: Option<(f32, f32)>,
+        outliner_open: bool,
     ) {
         self.drawn = Some((frame, view));
+        self.inspection.refresh(session);
         let visible = Rect::from_min_max(
             view.to_world(frame, frame.min),
             view.to_world(frame, frame.max),
@@ -620,6 +718,32 @@ impl Canvas {
                 egui::StrokeKind::Outside,
             );
         };
+        if outliner_open {
+            if let Some(target) = self.inspection.current(session) {
+                let map = session.map().dungeon();
+                let color = if self.inspection.picking {
+                    HOVER_SIDE
+                } else {
+                    HOVER_SIDE.gamma_multiply(0.55)
+                };
+                draw_target(&painter, frame, view, map, target, color, outline);
+                if let Some(level) = target
+                    .level(map)
+                    .filter(|&level| level != session.elevation)
+                {
+                    painter.text(
+                        frame.left_top() + vec2(8., 8.),
+                        egui::Align2::LEFT_TOP,
+                        format!("Selected elevation {}", level.0),
+                        egui::FontId::proportional(14.),
+                        HOVER_SIDE,
+                    );
+                }
+            }
+        }
+        if self.inspection.picking {
+            return;
+        }
         if let Some(stroke) = session.stroke().filter(|s| s.tool() == Tool::Door) {
             for &edge in stroke.edges() {
                 outline(edge, HOVER_SIDE);
@@ -661,6 +785,39 @@ impl Canvas {
             }
             _ => {}
         }
+    }
+}
+
+fn draw_target(
+    painter: &egui::Painter,
+    frame: Rect,
+    view: View,
+    map: &Dungeon,
+    target: Target,
+    color: Color32,
+    outline: impl FnOnce(Edge, Color32),
+) {
+    let mark = |id| {
+        let cell = map.floors()[&id];
+        let center = view.to_screen(frame, pos2(cell.x as f32 + 0.5, cell.z as f32 + 0.5));
+        let rect = Rect::from_center_size(center, Vec2::splat(view.zoom.max(5.)));
+        painter.rect_stroke(rect, 0., (2., color), egui::StrokeKind::Outside);
+        center
+    };
+    match target {
+        Target::Tile(id) => {
+            mark(id);
+        }
+        Target::Start(id) => {
+            painter.circle_filled(mark(id), 4., color);
+        }
+        Target::Link(id) => {
+            let link = map.transitions()[&id];
+            let (from, to) = (mark(link.from), mark(link.to));
+            painter.line_segment([from, to], (1.5, color));
+            painter.circle_stroke(to, 4., (2., color));
+        }
+        Target::Boundary(edge, _) => outline(edge, color),
     }
 }
 
@@ -709,7 +866,7 @@ fn zoom_in_the_same_frame_cannot_enable_or_retarget_a_press() {
             ..Default::default()
         };
         ctx.run_ui(input, |ui| {
-            canvas.show(ui, session, &mut None, &keys);
+            canvas.show(ui, session, &mut None, &keys, false);
         })
         .drop_without_applying_deltas();
         let Camera::Manual(view) = canvas.camera else {
@@ -829,7 +986,7 @@ fn floor_row(canvas: &mut Canvas, session: &mut Session) -> [Color32; 6] {
     };
     let keys = crate::shortcuts::Keymap::for_capture();
     let output = egui::Context::default().run_ui(input, |ui| {
-        canvas.show(ui, session, &mut None, &keys);
+        canvas.show(ui, session, &mut None, &keys, false);
     });
     let (frame, view) = canvas.drawn.unwrap();
     let mut row = [BACKGROUND; 6];

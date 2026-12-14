@@ -1,5 +1,7 @@
 //! The Grimrock 2-style workspace: Project and Brushes on the left, the Map View in the centre,
 //! and Preview, Inspector and Diagnostics on the right.
+mod inventory;
+
 use crate::dialogs::Dialog;
 use crate::shortcuts::Action;
 use crate::{Editor, Rename};
@@ -10,6 +12,7 @@ use bevy_egui::egui::{
     self, text::CCursorRange, vec2, Align, Button, Color32, Key, Layout, RichText, TextEdit,
 };
 use editor_model::{BrushShape, BrushSize, FillMode, Session, Tool, EDITABLE_ELEVATIONS};
+pub(super) use inventory::Inventory;
 
 const HEADER: Color32 = Color32::from_rgb(36, 39, 46);
 /// 5.2:1 on the selection colour.
@@ -107,9 +110,13 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     egui::CentralPanel::no_frame().show(root, |ui| {
         egui::Panel::top("tool_options").show(ui, |ui| tool_options(ui, editor));
         egui::CentralPanel::no_frame().show(ui, |ui| {
-            editor
-                .canvas
-                .show(ui, &mut editor.session, &mut editor.message, &editor.keymap)
+            editor.canvas.show(
+                ui,
+                &mut editor.session,
+                &mut editor.message,
+                &editor.keymap,
+                editor.inventory.is_some(),
+            )
         });
     });
     // Put the outside-click target above the workspace, below the foreground palette.
@@ -223,15 +230,44 @@ fn project_panel(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
             .clicked();
     });
     ui.horizontal(|ui| {
-        let _ = ui.add(Button::selectable(true, "Map List"));
-        ui.add_enabled(false, Button::selectable(false, "Outliner"))
-            .on_disabled_hover_text("The Outliner arrives in a later build");
+        let maps = ui.selectable_label(editor.inventory.is_none(), "Map List");
+        if editor.inventory.is_some()
+            && inventory::clicked(&maps)
+            && inventory::allowed(ui.ctx(), editor)
+        {
+            editor.inventory = None;
+            editor.canvas.inspection.set_picking(false);
+            editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
+        }
+        let outliner = ui
+            .add_enabled(
+                editor.renaming.is_none(),
+                Button::selectable(editor.inventory.is_some(), "Outliner"),
+            )
+            .on_disabled_hover_text("Finish renaming the map first")
+            .on_hover_text("Inspect the open map. Choose a brush to paint again.");
+        if inventory::clicked(&outliner) && inventory::allowed(ui.ctx(), editor) {
+            editor.session.cancel_stroke();
+            editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
+            editor.canvas.inspection.set_picking(true);
+            editor.canvas.inspection.reveal = true;
+            editor.inventory.get_or_insert_default();
+        }
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            if ui.small_button("+").on_hover_text("Add map").clicked() {
+            if ui
+                .add_enabled(editor.inventory.is_none(), Button::new("+").small())
+                .on_hover_text("Add map")
+                .on_disabled_hover_text("Switch to Map List to add a map")
+                .clicked()
+            {
                 add_map(editor);
             }
         });
     });
+    if editor.inventory.is_some() {
+        inventory::show(ui, editor);
+        return;
+    }
     let (folder, path) = project_caption(editor.session.directory());
     ui.label(RichText::new(folder).weak()).on_hover_text(path);
     egui::ScrollArea::vertical()
@@ -369,14 +405,19 @@ fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) {
         .show(ui, |ui| {
             for (tool, _, name, hint) in BRUSHES {
                 let action = Action::Brush(tool);
-                if ui
+                let brush = ui
                     .add(
-                        Button::selectable(editor.session.tool == tool, name)
-                            .right_text(editor.keymap.hint(action))
-                            .min_size(vec2(ui.available_width(), 0.0)),
+                        Button::selectable(
+                            !editor.canvas.inspection.picking && editor.session.tool == tool,
+                            name,
+                        )
+                        .right_text(editor.keymap.hint(action))
+                        .min_size(vec2(ui.available_width(), 0.0)),
                     )
-                    .on_hover_text(hint)
-                    .clicked()
+                    .on_hover_text(hint);
+                if brush.clicked()
+                    && (editor.inventory.is_none()
+                        || (inventory::clicked(&brush) && inventory::allowed(ui.ctx(), editor)))
                 {
                     editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
                     action.run(editor);
@@ -422,9 +463,18 @@ fn right_column(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
     ui.label(RichText::new("Diagnostics arrive in a later build").weak());
 }
 
-fn inspector(ui: &mut egui::Ui, editor: &Editor) {
+fn inspector(ui: &mut egui::Ui, editor: &mut Editor) {
+    let selected = if editor.inventory.is_some() {
+        if let Some(target) = editor.canvas.inspection.current(&editor.session) {
+            inventory::inspector(ui, editor, target);
+            return;
+        }
+        editor.session.map_id()
+    } else {
+        editor.selected
+    };
     header(ui, "Inspector", |_| {});
-    let Some(map) = editor.session.project().maps().get(&editor.selected) else {
+    let Some(map) = editor.session.project().maps().get(&selected) else {
         return;
     };
     let dungeon = map.dungeon();
@@ -432,7 +482,7 @@ fn inspector(ui: &mut egui::Ui, editor: &Editor) {
         .num_columns(2)
         .show(ui, |ui| {
             ui.label("Map");
-            ui.add(egui::Label::new(editor.selected.0.to_string()).wrap());
+            ui.add(egui::Label::new(selected.0.to_string()).wrap());
             ui.end_row();
             ui.label("Name");
             ui.add(egui::Label::new(&map.name).truncate());
@@ -451,7 +501,11 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) {
         let session = &mut editor.session;
         ui.strong("Map View");
         ui.separator();
-        ui.label("Elevation");
+        ui.label(if editor.canvas.inspection.picking {
+            "Paint elevation"
+        } else {
+            "Elevation"
+        });
         let mut level = session.elevation.0;
         let field = ui.add(
             egui::DragValue::new(&mut level)
@@ -464,6 +518,11 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) {
         }
         session.elevation = Elevation(level);
         ui.separator();
+        if editor.canvas.inspection.picking {
+            ui.strong("Inspect");
+            ui.label("Click again to cycle. Choose a brush to paint.");
+            return;
+        }
         let mut exterior = session.map().dungeon().exterior_walls();
         if ui
             .checkbox(&mut exterior, "Exterior walls")
