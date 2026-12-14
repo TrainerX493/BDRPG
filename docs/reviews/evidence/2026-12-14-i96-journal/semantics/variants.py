@@ -52,7 +52,12 @@ def run():
         init, expected = journal(seed, facts)
         with TemporaryDirectory(prefix="journal-variant-") as temp:
             path = Path(temp) / "variant.py"
-            path.write_text(text.replace(old, new))
+            changed = text.replace(old, new)
+            if label == "always paint the first map":
+                store = "self.maps[self.active] = key, hi, updated,"
+                assert changed.count(store) == 1
+                changed = changed.replace(store, "self.maps[0] = key, hi, updated,")
+            path.write_text(changed)
             spec = importlib.util.spec_from_file_location("variant", path)
             variant = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(variant)
@@ -61,6 +66,15 @@ def run():
         assert init == start and expected[:first-1] == got[:first-1]
         assert len(got) < first or expected[first-1] != got[first-1]
         want = expected[first-1]
+        if label == "always paint the first map":
+            documents = got[first-1][-1][-1]
+            assert got[first-1][2][-1] == ("Paint", 71, 1, ((2, 2, 0, 0),))
+            assert want[2][-1] == ("Paint", 9, 1, ((5, 2, 0, 0),))
+            assert tuple(m[0] for m in documents) == (71, 9)
+            assert documents[0][2] == (1, ((1, 0, 0, 0), (2, 2, 0, 0)))
+            assert documents[1] == init[-1][1]
+            assert want[-1][-1][0] == init[-1][0]
+            assert want[-1][-1][1] != init[-1][1]
         if len(got) < first:
             defect = "missing receipt"
         else:
@@ -81,6 +95,8 @@ def run():
                 else:
                     assert bad_map[1] == 0 and good_map[1] == 1
                     defect = "mark 0 instead of 1"
+        if label == "always paint the first map":
+            defect += "; only map 71 changed, map 9 intact"
         print(f"{label}: #{first} {defect}")
 
 

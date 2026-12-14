@@ -14,6 +14,129 @@ def read(root, path, digest):
     return raw.decode().splitlines()
 
 
+def key_and_brush(rows):
+    # An unrelated changed key must leave the same post-state as its control.
+    # Compare the entire printed tuple without inventing missing allocator data.
+    for start, count in [(284, 0), (294, 2)]:
+        state = {}
+        for line in rows[start:start+4]:
+            changed, split, active, result = re.search(
+                r"changed=(\w+) split=(\w+) stroke_still_active=(\w+) after_release=(.+)$",
+                line).groups()
+            state[changed, split] = active, result
+        assert len(state) == 4
+        matches = 0
+        for split in ("true", "false"):
+            control = state["false", split]
+            assert control == ("false", "(1, false, false, true, true, [1])")
+            matches += state["true", split] == control
+        assert matches == count
+        print(f"#65 changed-key outcome matches grouped control {matches}/2")
+
+    # Each nine-row group contains ordinary map use, valid tool changes
+    # without an edit, and three unowned map outcomes. Read the labels, not ok.
+    for start, count in [(347, 2), (375, 0), (396, 6), (417, 0)]:
+        bad = 0
+        classes = set()
+        for line in rows[start:start+18]:
+            old, other, case, tool, rev, dirty, floors, armed = re.search(
+                r"(Erase|Floor)->(Floor|Erase) ([^:]+): tool=(\w+) rev=(\d+) "
+                r"dirty=(\w+) floors=(\d+) armed=(\w+) ", line).groups()
+            assert old != other
+            classes.add((old, case))
+            actual = tool, int(rev), dirty, int(floors), armed
+            if case in ("map", "hover/map", "hover-map"):
+                # Edited once with the displayed brush, from one existing tile.
+                assert actual == (old, 2, "true", 2 if old == "Floor" else 0, "false")
+            elif case in ("panel/map", "map-panel", "split-release-held"):
+                assert actual == (other, 1, "false", 1, "false")
+            else:
+                assert case in ("panel-map", "panel-map-held", "split-release")
+                if actual != (old, 1, "false", 1, "false"):
+                    assert actual[:4] == (old, 2, "true", 2 if old == "Floor" else 0)
+                    bad += 1
+        assert len(classes) == 18 and bad == count
+        print(f"#65 stale-brush projection mismatches {bad}/6; 12 controls match")
+
+
+def palette_controls(rows):
+    # First subset: preserve tool, revision, Redo and exterior-wall setting.
+    for begin, expected in [(17, (12, 4, 0)), (18, (0, 0, 16))]:
+        wrong = walls = clean = 0
+        for line in rows[begin:49:2]:
+            tool, rev, redo, changed = re.search(
+                r"\(tool,rev,redo,walls_changed\)=\((\w+), (\d+), (\w+), (\w+)\)",
+                line).groups()
+            wrong += tool != "Floor"
+            walls += changed == "true" and redo == "false"
+            clean += (tool, rev, redo, changed) == ("Floor", "1", "true", "false")
+        assert (wrong, walls, clean) == expected
+        print(f"#66 dismissals: tool changed {wrong}; walls changed and Redo lost {walls}; "
+              f"preserved {clean}/16")
+
+    # Second subset: a menu must not select Erase or advance history on another
+    # action's authority. Both Floor and Wall can be legitimate in this subset.
+    for begin, expected in [(51, (20, 8, 8, 0)), (52, (0, 0, 0, 36))]:
+        erase = history = opened = valid = 0
+        for line in rows[begin:123:2]:
+            tool, rev, show, redo = re.search(
+                r" got=(\w+):(\d+) open=(\w+) redo=(\w+) ", line).groups()
+            assert tool in ("Floor", "Wall", "Erase")
+            changed = (rev, redo) != ("2", "true")
+            erase += tool == "Erase"
+            history += changed
+            opened += show == "true"
+            valid += tool != "Erase" and not changed and show == "false"
+        assert (erase, history, opened, valid) == expected
+        print(f"#66 second subset: Erase {erase}; revision/Redo drift {history}; "
+              f"open {opened}; valid projection {valid}/36")
+
+
+def map_outcomes(mid, new):
+    # For these records the other-row case inspects 3 without activating it.
+    # The same-row control opens 3. Grouping cannot change these outcomes.
+    for data, start, count in [(mid, 60, 2), (new, 95, 0)]:
+        results = {}
+        for line in data[start:start+8]:
+            scale, distance, grouped, active, inspected = re.search(
+                r"split scale=(\S+) distance=(0|4) batch=(true|false) "
+                r"active=(\d+) inspected=(\d+)$", line).groups()
+            results[scale, distance, grouped] = int(active), int(inspected)
+        bad = 0
+        for scale in ("1", "1.5"):
+            for distance, target in (("0", 3), ("4", 1)):
+                assert results[scale, distance, "false"] == (target, 3)
+                combined = results[scale, distance, "true"]
+                if combined != (target, 3):
+                    assert distance == "4" and combined == (3, 3)
+                    bad += 1
+        assert bad == count
+        print(f"#82 combined map/inspection differences {bad}/4; split controls match")
+
+    # Independently select the destination from the actual elapsed pair.
+    # Do not use the printed expected field or a previous unrelated interval.
+    for data, start, count in [(mid, 68, 2), (new, 104, 0)]:
+        cases = {}
+        for line in data[start:start+12]:
+            fields = dict(re.findall(r"(\w+)=(\S+)", line))
+            delay, limit = Decimal(fields["pair_ms"]), Decimal(fields["threshold_ms"])
+            assert limit == 300 and delay != limit
+            target = 2 if delay < limit else 1
+            observed = int(fields["active"]), fields["next_edit"]
+            matched = observed == (target, f"[{target}]")
+            if not matched:
+                assert delay == 400 and target == 1 and observed == (2, "[2]")
+            cases[fields["scale"], fields["unrelated"], delay] = matched
+        bad = 0
+        for scale in ("1", "1.5"):
+            for delay in map(Decimal, ("166.7", "400", "700")):
+                assert cases[scale, "false", delay]
+                if not cases[scale, "true", delay]:
+                    assert delay == 400
+                    bad += 1
+        assert bad == count
+        print(f"#82 active map and next edit: {bad}/12 mismatches")
+
 def shortcuts(rows):
     # Compare projections of retained receipts only. The reference is identity
     # at cancellation and the previous reachable revision on later travel,
@@ -134,12 +257,14 @@ def archive(root):
     rows = read(root, "2026-12-12-shortcuts/checks.log",
                 "a29d05c823adea6ef23e223d795fb52c38a0b48fc22e014284847036ecf55666")
     shortcuts(rows)
+    key_and_brush(rows)
     assert rows[42].startswith("git d8960d6")
     assert rows[56] == "painted [(16, 13), (17, 13), (18, 13)]"
     assert rows[68].endswith("no navigation edit, one undo")
     print("#65 positive: three reported cells; one undo reported, marks not recorded")
     rows = read(root, "2026-12-13-palette/checks.log",
                 "e997ca2db1074f910e749c97dc9e71822ab976e56171563325b5211ec9dc26cd")
+    palette_controls(rows)
     palette(rows)
     digest = "16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe"
     for i, (phase, scale) in enumerate((("before", "1.0"), ("before", "1.5"),
@@ -149,8 +274,8 @@ def archive(root):
         assert rows[219 + 2*i] == f"PASS {phase} {scale} saved unchanged {digest}"
     print("#66 positive: preview equality and same saved digest at two scales, not authorization")
 
-    # Two #82 projections. The original target can still be in the Inspector
-    # even when the diagnostic points the wrong way. Compare direction too.
+    # Two #82 projections. The related rows log one terminal target, not a
+    # continuous Inspector history. The filter rows log labels only.
     expected_links, expected_labels = projections()
     where = root / "2026-12-14-i49-tabs/reinspection"
     old = read(where, "r1/whole49-results.txt",
@@ -161,6 +286,7 @@ def archive(root):
                "2302678b478c8db29afba2ff043d88264259c1ceca2aefa071d41ddcd2491963")
     assert old[36].startswith("7da9a15") and mid[2].startswith("head=6555baa")
     assert new[3].startswith("Candidate: 92b0098")
+    map_outcomes(mid, new)
     for index, scale in enumerate(("1", "1.5")):
         for rows, start, corrected in [(old, 48, False), (new, 54, True)]:
             row = rows[start + index].split("related scale=")[1]

@@ -1,5 +1,5 @@
 ignore every fact: #1 missing receipt
-always paint the first map: #3 last command ('Paint', 71, 1, ((2, 2, 0, 0),)) instead of ('Paint', 9, 1, ((5, 2, 0, 0),))
+always paint the first map: #3 last command ('Paint', 71, 1, ((2, 2, 0, 0),)) instead of ('Paint', 9, 1, ((5, 2, 0, 0),)); only map 71 changed, map 9 intact
 borrow another proposal owner: #3 outcome ('Changed',) instead of ('Refused', 'Foreign')
 forget the proposal ordinal: #3 outcome ('Changed',) instead of ('Refused', 'Foreign')
 destroy Redo on cancel: #7 lost one Redo
