@@ -16,20 +16,47 @@ use std::fs;
 
 const TOUR: &str = include_str!("../fixtures/bridge-tour.json");
 
-/// The editor's `--tour` script: a label seed and destination Tile Space IDs.
+/// The editor's `--tour` script: a label seed, destination Tile Space IDs and camera turns.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Tour {
     #[allow(dead_code)]
     seed: u64,
-    steps: Vec<u64>,
+    steps: Vec<Step>,
 }
 
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum Step {
+    Destination(u64),
+    Turn(Turn),
+}
+
+/// Turns face the camera along each leg and never move the walker.
+#[derive(Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum Turn {
+    Left,
+    Right,
+}
+
+/// The tour's destinations, in order.
 fn steps() -> Vec<NodeId> {
     assert!(TOUR.len() <= 4096, "the editor reads at most 4096 bytes");
     let tour: Tour = serde_json::from_str(TOUR).unwrap();
     assert!((1..=32).contains(&tour.steps.len()));
-    tour.steps.into_iter().map(NodeId).collect()
+    let mut heading = 0;
+    let mut destinations = Vec::new();
+    for step in tour.steps {
+        match step {
+            Step::Destination(id) => destinations.push(NodeId(id)),
+            Step::Turn(Turn::Right) => heading += 1,
+            Step::Turn(Turn::Left) => heading -= 1,
+        }
+    }
+    // East, north, west, then south across the bridge.
+    assert_eq!(heading, -2);
+    destinations
 }
 
 fn under() -> NodeId {

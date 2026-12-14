@@ -1,0 +1,5 @@
+cargo run --release --locked --example bridge_project -- .evidence/bridge
+cargo build --release --locked --manifest-path desktop/Cargo.toml
+xvfb-run -a -s "-screen 0 1920x1080x24" env VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json python3 tools/record-tour.py .evidence/bridge fixtures/bridge-tour.json .evidence/take-1
+xvfb-run -a -s "-screen 0 1920x1080x24" env VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json python3 tools/record-tour.py .evidence/bridge fixtures/bridge-tour.json .evidence/take-2 --compare .evidence/take-1
+xvfb-run -a -s "-screen 0 1920x1080x24" env VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json python3 tools/record-tour.py .evidence/low-bridge fixtures/bridge-tour.json .evidence/take-low
