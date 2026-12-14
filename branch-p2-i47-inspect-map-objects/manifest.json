@@ -1,0 +1,46 @@
+{
+  "title": "Inspect objects in the Outliner",
+  "base": "2be5c5193b8684795cdbf9f12b19fa7c8b350691",
+  "after": "557d24ffeddc772e6e5f51d477d23ab17acca469",
+  "createdAt": "2026-12-14T00:27:49.902649+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "lantern-abbey",
+      "name": "lantern-abbey",
+      "note": "At 1.5\u00d7 the old Outliner was disabled. The new one scrolled to Tile Space #265 after a click on its gold square. The Inspector shows cell (11, 11).",
+      "before": "before/lantern-abbey.png",
+      "after": "after/lantern-abbey.png",
+      "beforeSHA256": "42a567f8a8aefbe13ec056eea81f29edcf9c5ac278634f9ffb41a505f5121727",
+      "afterSHA256": "3f72ea5ca70b29389dbf7d64c9dc2631e406b63d4d99cdf6bda9e2e321499d7b",
+      "identical": false,
+      "changedPercent": 6.82,
+      "diff": "diff/lantern-abbey.png"
+    },
+    {
+      "id": "gallery-door",
+      "name": "gallery-door",
+      "note": "At 1\u00d7, pick the shared edge. The Outliner and Inspector now identify Door #7, on the west of (6, \u22124), elevation \u22122 (\u22121 m).",
+      "before": "before/gallery-door.png",
+      "after": "after/gallery-door.png",
+      "beforeSHA256": "572d726080109588ee45afa7885b965c4c7c6e3f4a17e988d9ca560de7a3d887",
+      "afterSHA256": "70b6021c9946eb34d992470890abfd02d46cf95cd94818f3c3fac792c956fbda",
+      "identical": false,
+      "changedPercent": 2.25,
+      "diff": "diff/gallery-door.png"
+    },
+    {
+      "id": "stacked-tiles",
+      "name": "stacked-tiles",
+      "note": "At 1.5\u00d7, three clicks at the same point reach Tile Space #8 at elevation 4 (2 m). Paint elevation stays at \u22122. No edit.",
+      "before": "before/stacked-tiles.png",
+      "after": "after/stacked-tiles.png",
+      "beforeSHA256": "bcd0c19f85669c8833e7063def673acfcf5f75276ac45142140279eb89039425",
+      "afterSHA256": "085c04ef68cf6bff9fddbee36130ca359ae3baf33e581485f35a8f899d2e25c0",
+      "identical": false,
+      "changedPercent": 5.36,
+      "diff": "diff/stacked-tiles.png"
+    }
+  ]
+}
