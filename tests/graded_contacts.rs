@@ -92,8 +92,8 @@ fn check_roof(
 
 #[test]
 fn exact_roof_tangency_on_a_ramp_is_clear_after_translation_and_in_reverse() {
-    // The body still overlaps the roof until the trailing edge reaches its end.
-    // The ramp has climbed 4 of 6 elevation ticks at that point.
+    // As the trailing edge clears the roof, the leading edge is on the center of
+    // the incline: 3 ticks of support plus 2008 mm exactly fit the roof at 83.
     for side in Side::ALL {
         for (&position, base) in [i32::MIN + 1, -1, 0, i32::MAX - 1]
             .iter()
@@ -108,8 +108,8 @@ fn exact_roof_tangency_on_a_ramp_is_clear_after_translation_and_in_reverse() {
                         ..Dimensions::default()
                     },
                     8,
-                    5,
-                    base + 84,
+                    6,
+                    base + 83,
                     height <= 2008,
                 );
             }
@@ -125,15 +125,15 @@ fn tiny_positive_overlap_does_not_disappear_at_large_signed_coordinates() {
             check_roof(
                 (cell(x, x, 0), side, 9),
                 Dimensions::default(),
-                12,
-                5,
-                73,
+                36,
+                17,
+                74,
                 true,
             );
-            // The roof edge shifts by just one subgrid unit. At 45,639 its
-            // exact overlap is 160/917,308 mm, not a near-equality to round away.
-            for (end, clears) in [(45_638_i64, true), (45_639, false)] {
-                let gap = 2 * end * 2001 * 7 - 65522_i64 * 1501 * 13;
+            // One subgrid unit changes the clearance. At 25,749 the penetration
+            // is only 4,925/65,554,761 mm, even at the signed map limits.
+            for (end, clears) in [(25_748_i64, true), (25_749, false)] {
+                let gap = 7 * (2 * 2001 * end + 65522_i64 * (1000 - 2001)) - 2 * 65522 * 2001;
                 assert_eq!(gap <= 0, clears);
                 check_roof(
                     (cell(x, x, 0), side, 7),
@@ -143,7 +143,7 @@ fn tiny_positive_overlap_does_not_disappear_at_large_signed_coordinates() {
                     },
                     65522,
                     end,
-                    78,
+                    73,
                     clears,
                 );
             }
@@ -154,7 +154,7 @@ fn tiny_positive_overlap_does_not_disappear_at_large_signed_coordinates() {
 #[test]
 fn exact_first_ramp_contact_orders_distinct_entries_then_breaks_a_tie_by_rank() {
     for x in [-1, i32::MAX - 2] {
-        for (later, expected) in [(176_i64, 2), (175, 1)] {
+        for (later, expected) in [(234_i64, 2), (233, 1)] {
             let origin = i64::from(x) * 200;
             let map = Dungeon::default()
                 .edited(&[
@@ -162,8 +162,8 @@ fn exact_first_ramp_contact_orders_distinct_entries_then_breaks_a_tie_by_rank() 
                     Edit::Paint(A, cell(x, 0, 0)),
                     Edit::Paint(B, cell(x + 1, 0, 6)),
                     Edit::SetSmoothUphill(A, true),
-                    roof(1, [origin + later, 0], [origin + 195, 200], 76),
-                    roof(2, [origin + 175, 0], [origin + 195, 200], 76),
+                    roof(1, [origin + later, 0], [origin + 260, 200], 76),
+                    roof(2, [origin + 233, 0], [origin + 260, 200], 76),
                 ])
                 .unwrap()
                 .compile();
@@ -179,24 +179,26 @@ fn exact_first_ramp_contact_orders_distinct_entries_then_breaks_a_tie_by_rank() 
 
 #[test]
 fn blocker_first_contact_does_not_round_distinct_early_entries_into_a_tie() {
-    // Roof #1's near face is only 2/(2 * 65,434 * 10) mm later than
+    // Roof #1's near face is just 2,003/139,775,490 mm later than
     // the height crossing for #2. Its smaller ID must not win that contact.
-    let d = 65_434_i64;
+    let d = 65_530_i64;
     let x = i32::MAX - 2;
     let origin = i64::from(x) * d;
-    for (j, expected) in [(62_979, 2), (62_978, 1)] {
+    for (j, expected) in [(69_232, 2), (69_231, 1)] {
         let map = Dungeon::default()
             .edited(&[
                 Edit::SetDimensions(Dimensions {
                     cell_mm: 2003,
+                    body_height_mm: 1801,
+                    elevation_mm: 237,
                     ..Dimensions::default()
                 }),
                 Edit::Layout(LayoutEdit::SetSubdivisions(d as u16)),
                 Edit::Paint(A, cell(x, 0, 0)),
-                Edit::Paint(B, cell(x + 1, 0, 10)),
+                Edit::Paint(B, cell(x + 1, 0, 9)),
                 Edit::SetSmoothUphill(A, true),
-                roof(1, [origin + j, 0], [origin + d, d], 81),
-                roof(2, [origin + 62_978, 0], [origin + d, d], 81),
+                roof(1, [origin + j, 0], [origin + 85_000, d], 81),
+                roof(2, [origin + 69_231, 0], [origin + 85_000, d], 81),
             ])
             .unwrap()
             .compile();
@@ -256,8 +258,50 @@ fn a_ramp_does_not_intrude_into_an_old_flights_arrival_or_interior() {
 }
 
 #[test]
+fn removing_a_flat_half_does_not_change_a_preexisting_flight_verdict() {
+    for (from, to) in [(C, D), (D, C)] {
+        let dungeon = Dungeon::default()
+            .edited(&[
+                Edit::Paint(C, cell(-1, 0, -4)),
+                Edit::Paint(A, cell(0, 0, 0)),
+                Edit::Paint(B, cell(1, 0, 6)),
+                Edit::Paint(D, cell(3, 0, 23)),
+                Edit::AddTransition(Transition {
+                    id: FLIGHT,
+                    from,
+                    to,
+                    kind: TransitionKind::Stair,
+                }),
+                Edit::SetStairRun(FLIGHT, true),
+            ])
+            .unwrap();
+        let original = dungeon.compile();
+        let attempted = dungeon
+            .edited(&[Edit::SetSmoothUphill(A, true)])
+            .unwrap()
+            .compile();
+        let link = LinkId::Transition(FLIGHT);
+        // The flight's first tread is at 125 mm. It traverses above the new plane
+        // until its second lift, but intersects the 150 mm slab that plane would replace.
+        let refusal = Traversal::Blocked(Obstruction::Surface(SurfaceRef::Floor(B)));
+        assert_eq!(original.traversal(link), Some(&refusal));
+        assert_eq!(
+            attempted.smooth_uphill_status(A),
+            Some(SmoothUphillStatus::LegacyFlight)
+        );
+        assert_eq!(attempted.traversal(link), Some(&refusal));
+        assert_eq!(
+            attempted.stair_flight(FLIGHT),
+            original.stair_flight(FLIGHT)
+        );
+    }
+}
+
+#[test]
 fn an_overhead_flight_can_block_the_ramp_without_being_changed_or_suppressing_its_shape() {
-    for lift in [8, 9] {
+    // This center-to-center plane meets the first tread at +7, not at +8:
+    // before the second stair lift the body base is at most 62.5 mm.
+    for lift in [7, 8, 9] {
         for backwards in [false, true] {
             let base = with_flight(D, lift, backwards);
             let original = base.compile();
@@ -275,7 +319,7 @@ fn an_overhead_flight_can_block_the_ramp_without_being_changed_or_suppressing_it
                 Some(&Traversal::Stair)
             );
             for (a, b) in [(A, B), (B, A)] {
-                let expected = if lift == 8 {
+                let expected = if lift == 7 {
                     Traversal::Blocked(Obstruction::StairTread(FLIGHT))
                 } else {
                     Traversal::Walk

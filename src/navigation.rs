@@ -12,6 +12,7 @@ use std::collections::{BTreeMap, BTreeSet};
 mod collision;
 mod exact;
 mod grade;
+mod profile;
 pub use grade::{Ramp, SmoothUphillStatus, WalkRoute};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
@@ -142,6 +143,7 @@ pub struct CompiledMap {
     dimensions: Dimensions,
     subdivisions: u16,
     ramps: BTreeMap<NodeId, Ramp>,
+    profiles: profile::Profiles,
     step_risers: Vec<Block>,
     smooth_statuses: BTreeMap<NodeId, SmoothUphillStatus>,
     boundaries: Vec<PlanBoundary>,
@@ -414,26 +416,24 @@ impl Dungeon {
         }
         let layout = self.layout();
         let scale = f64::from(dimensions.cell_mm) / f64::from(layout.subdivisions());
-        let surfaces = self.floors().keys().copied().map(SurfaceRef::Floor).chain(
-            layout
-                .custom_surfaces()
-                .keys()
-                .copied()
-                .map(SurfaceRef::Custom),
-        );
-        for owner in surfaces {
+        let surface_owners = || {
+            self.floors().keys().copied().map(SurfaceRef::Floor).chain(
+                layout
+                    .custom_surfaces()
+                    .keys()
+                    .copied()
+                    .map(SurfaceRef::Custom),
+            )
+        };
+        for owner in surface_owners() {
             let surface = layout
                 .surface(owner, self.floors())
                 .expect("enumerated surface exists");
             let y = dimensions.height_mm10(surface.level) as f64 / 10.0;
             let [x0, z0] = surface.min.map(|n| n as f64 * scale);
             let [x1, z1] = surface.max.map(|n| n as f64 * scale);
-            let source = Obstruction::Surface(owner);
-            if let Some(grid) = exact_grid {
-                exact_solids.push((source, grid.surface(surface)));
-            }
             solids.insert_flat(
-                source,
+                Obstruction::Surface(owner),
                 Block {
                     min: [x0, y, z0],
                     max: [x1, y, z1],
@@ -445,11 +445,11 @@ impl Dungeon {
         } else {
             grade::legacy_faces(self)
         };
-        let first_ramp = exact_solids.len();
-        let mut grades = grade::infer(self, &links, &legacy, &mut exact_solids);
+        let mut grades = grade::infer(self, &links, &legacy);
         let candidate_ramps = exact_grid
             .filter(|_| !grades.ramps.is_empty() && !self.stair_runs().is_empty())
-            .map(|grid| exact::Scene::new(grid, exact_solids[first_ramp..].to_vec()));
+            .map(|grid| exact::Scene::new(grid, profile::changed_surfaces(self, &grades, grid)));
+        let mut exact_treads = Vec::new();
         let mut conflicted_ramps = BTreeSet::new();
         let mut stair_flights = BTreeMap::new();
         let mut refused_runs = BTreeMap::new();
@@ -472,8 +472,8 @@ impl Dungeon {
                             (plan.count, plan.descending, plan.low_y10, plan.rise10);
                         let (flight, route) = plan.build(candidate_ramps.as_ref().and(exact_grid));
                         if let Some(ramps) = &candidate_ramps {
-                            // Only protect legacy sweeps a wedge would physically enter. A tread
-                            // above a ramp can still block the ramp without hiding its shape.
+                            // An old flight must not gain or lose an intersecting floor.
+                            // A truly separated floor below the flight can still be profiled.
                             ramps.all_contacts(&route, risers, |cause| {
                                 if let Obstruction::Surface(SurfaceRef::Floor(owner)) = cause {
                                     conflicted_ramps.insert(owner);
@@ -486,7 +486,7 @@ impl Dungeon {
                             if let Some(grid) = exact_grid {
                                 let step = if descending { risers - i } else { i + 1 };
                                 let y = base * risers as i64 + rise * step as i64;
-                                exact_solids.push((source, grid.block(block, y, y, risers)));
+                                exact_treads.push((source, grid.block(block, y, y, risers)));
                             }
                         }
                         stair_flights.insert(t.id, flight);
@@ -501,28 +501,56 @@ impl Dungeon {
                 .statuses
                 .insert(*owner, SmoothUphillStatus::LegacyFlight);
         }
-        exact_solids.retain(|(source, shape)| {
-            !shape.is_ramp()
-                || !matches!(source, Obstruction::Surface(SurfaceRef::Floor(id))
-                if conflicted_ramps.contains(id))
-        });
+        profile::remove_junctions(&mut grades);
         let collision = solids.index();
-        let precise = exact_grid
-            .filter(|_| !grades.ramps.is_empty())
-            .map(|grid| (grid, exact::Scene::new(grid, exact_solids)));
+        let profiles = exact_grid.map_or_else(profile::Profiles::default, |grid| {
+            profile::Profiles::new(self, &grades, grid)
+        });
+        let precise = exact_grid.filter(|_| !grades.ramps.is_empty()).map(|grid| {
+            let mut inclines = Vec::new();
+            for owner in surface_owners() {
+                let source = Obstruction::Surface(owner);
+                if let SurfaceRef::Floor(id) = owner {
+                    if let Some(halves) = profiles.solids(grid, id, self.floors()[&id]) {
+                        for shape in halves {
+                            if shape.is_inclined() {
+                                inclines.push((source, shape));
+                            } else {
+                                exact_solids.push((source, shape));
+                            }
+                        }
+                        continue;
+                    }
+                }
+                let surface = layout
+                    .surface(owner, self.floors())
+                    .expect("enumerated surface exists");
+                exact_solids.push((source, grid.surface(surface)));
+            }
+            exact_solids.extend(inclines);
+            exact_solids.extend(exact_treads);
+            let changes = exact::Scene::new(grid, profile::changed_surfaces(self, &grades, grid));
+            (grid, exact::Scene::new(grid, exact_solids), changes)
+        });
         let occupancy = self
             .floors()
             .iter()
             .filter_map(|(&id, &cell)| {
-                let obstruction = precise
-                    .as_ref()
-                    .and_then(|(grid, scene)| {
+                let at = || collision.at(dimensions.center_mm(cell));
+                let obstruction = if let Some((grid, scene, changes)) = &precise {
+                    if let Some(point) = profiles.standing(*grid, dimensions, id, cell) {
+                        scene.segment(point, point, profile::Profiles::den(dimensions))
+                    } else {
                         let point = grid.center(cell);
-                        scene
-                            .segment(point, point, 1, true)
-                            .and_then(|_| scene.segment(point, point, 1, false))
-                    })
-                    .or_else(|| collision.at(dimensions.center_mm(cell)));
+                        if changes.segment(point, point, 1).is_some() {
+                            scene.segment(point, point, 1)
+                        } else {
+                            at()
+                        }
+                    }
+                } else {
+                    at()
+                };
                 obstruction.map(|cause| (id, cause))
             })
             .collect::<BTreeMap<_, _>>();
@@ -533,35 +561,27 @@ impl Dungeon {
                     (_, Travel::Walk | Travel::Door(_)) => {
                         let from = self.floors()[&link.from];
                         let to = self.floors()[&link.to];
-                        let smooth = grade::smooth(&grades.ramps, *link);
-                        let obstruction = match &precise {
-                            Some((grid, scene)) => {
-                                let route = grid.walk(from, to, smooth);
-                                if smooth || scene.sweep(route.points(), 1, true).is_some() {
-                                    scene.sweep(route.points(), 1, false)
+                        let ordinary = || {
+                            collision.sweep(
+                                grade::walk_route(from, to, dimensions, layout.subdivisions())
+                                    .points(),
+                            )
+                        };
+                        let obstruction = if let Some((grid, scene, changes)) = &precise {
+                            if let Some(route) =
+                                profiles.walk(*grid, dimensions, [(link.from, from), (link.to, to)])
+                            {
+                                route.obstruction(scene)
+                            } else {
+                                let route = grid.walk(from, to);
+                                if changes.sweep(route.points(), 1).is_some() {
+                                    scene.sweep(route.points(), 1)
                                 } else {
-                                    collision.sweep(
-                                        grade::walk_route(
-                                            from,
-                                            to,
-                                            dimensions,
-                                            layout.subdivisions(),
-                                            false,
-                                        )
-                                        .points(),
-                                    )
+                                    ordinary()
                                 }
                             }
-                            None => collision.sweep(
-                                grade::walk_route(
-                                    from,
-                                    to,
-                                    dimensions,
-                                    layout.subdivisions(),
-                                    false,
-                                )
-                                .points(),
-                            ),
+                        } else {
+                            ordinary()
                         };
                         obstruction.map_or(Traversal::Walk, Traversal::Blocked)
                     }
@@ -591,6 +611,7 @@ impl Dungeon {
             &traversal,
             &grades.ramps,
             &legacy,
+            &profiles,
             stepped_faces,
         );
         for flight in stair_flights.values_mut() {
@@ -606,6 +627,7 @@ impl Dungeon {
             dimensions,
             subdivisions: layout.subdivisions(),
             ramps: grades.ramps,
+            profiles,
             step_risers,
             smooth_statuses: grades.statuses,
             boundaries,
@@ -645,6 +667,30 @@ impl CompiledMap {
         &self.ramps
     }
 
+    /// Maximal equal-pitch runs for drawing a single continuous plane.
+    pub fn smooth_runs(&self) -> &[Ramp] {
+        self.profiles.runs()
+    }
+
+    /// Horizontal pieces left on a profiled floor, or None for an unchanged slab.
+    pub fn graded_floor_flats(&self, id: NodeId) -> Option<&[Block]> {
+        self.profiles.flats(id)
+    }
+
+    /// Body base in meters at this authored center; clearance is checked separately.
+    pub fn standing_center(&self, id: NodeId) -> Option<[f64; 3]> {
+        let cell = *self.floors.get(&id)?;
+        let grid = exact::Grid::new(self.dimensions, self.subdivisions);
+        Some(
+            self.profiles
+                .standing(grid, self.dimensions, id, cell)
+                .map_or_else(
+                    || self.dimensions.center(cell),
+                    |point| grid.meters(point, profile::Profiles::den(self.dimensions)),
+                ),
+        )
+    }
+
     /// Faces for displaying clear ordinary steps, in meters. Not extra collision solids.
     pub fn step_risers(&self) -> &[Block] {
         &self.step_risers
@@ -665,15 +711,16 @@ impl CompiledMap {
         if !matches!(link.travel, Travel::Walk | Travel::Door(_)) {
             return None;
         }
+        let from = self.floors[&link.from];
+        let to = self.floors[&link.to];
+        let grid = exact::Grid::new(self.dimensions, self.subdivisions);
         Some(
-            grade::walk_route(
-                self.floors[&link.from],
-                self.floors[&link.to],
-                self.dimensions,
-                self.subdivisions,
-                grade::smooth(&self.ramps, link),
-            )
-            .meters(),
+            self.profiles
+                .walk(grid, self.dimensions, [(link.from, from), (link.to, to)])
+                .map_or_else(
+                    || grade::walk_route(from, to, self.dimensions, self.subdivisions).meters(),
+                    |route| route.route(),
+                ),
         )
     }
 

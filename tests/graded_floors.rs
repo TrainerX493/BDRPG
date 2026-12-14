@@ -139,7 +139,7 @@ fn odd_increment_uses_exact_reach_and_clearance_before_permission() {
 }
 
 #[test]
-fn smooth_uses_a_shared_wedge_and_stops_on_the_next_tile_in_either_direction() {
+fn a_single_smooth_link_joins_the_two_authored_centers_and_keeps_the_next_step() {
     let side_exit = NodeId(17);
     let map = three_floors()
         .edited(&[
@@ -155,11 +155,11 @@ fn smooth_uses_a_shared_wedge_and_stops_on_the_next_tile_in_either_direction() {
     assert_eq!(map.smooth_uphill_status(B), Some(SmoothUphillStatus::Off));
     let ramp = &map.ramps()[&A];
     assert_eq!((ramp.from, ramp.to, ramp.ascent), (A, B, Side::North));
-    assert_eq!(ramp.bounds.min, [0., 0., 4.]);
-    assert_eq!(ramp.bounds.max, [2., 0.15, 4.75]);
+    assert_eq!(ramp.bounds.min, [0., 0., 3.]);
+    assert_eq!(ramp.bounds.max, [2., 0.15, 5.]);
 
     let uphill = LinkId::Neighbor(A, B);
-    let expected = [[1., 0., 5.], [1., 0.15, 4.25], [1., 0.15, 3.]];
+    let expected = [[1., 0.01875, 5.], [1., 0.15, 3.25], [1., 0.15, 3.]];
     assert_eq!(map.walk_route(uphill).unwrap().points(), &expected);
     let mut reverse = expected;
     reverse.reverse();
@@ -284,7 +284,7 @@ fn the_upper_lintel_grazes_a_ramp_at_full_height_and_blocks_one_mm_short() {
         .unwrap();
     let b = start.floors()[&B].edge(Side::South);
     let lintel = Obstruction::AuthoredBoundary(b, BoundaryId(1));
-    for door_height_mm in [1799, 1800] {
+    for door_height_mm in [1769, 1770] {
         let map = start
             .edited(&[Edit::SetDimensions(Dimensions {
                 door_height_mm,
@@ -298,10 +298,10 @@ fn the_upper_lintel_grazes_a_ramp_at_full_height_and_blocks_one_mm_short() {
             let mut player = map.try_preview_at(from).unwrap();
             assert_eq!(
                 player.try_follow(edge, |_| {
-                    assert_eq!(door_height_mm, 1800);
+                    assert_eq!(door_height_mm, 1770);
                     true
                 }),
-                if door_height_mm == 1800 {
+                if door_height_mm == 1770 {
                     Ok(())
                 } else {
                     Err(FollowError::Blocked(lintel))
@@ -316,12 +316,29 @@ fn a_steep_request_and_an_existing_flight_keep_their_old_behavior() {
     let base = three_floors()
         .edited(&[Edit::SetSmoothUphill(A, true)])
         .unwrap();
+    let matching_run = Dimensions {
+        cell_mm: 150,
+        body_width_mm: 60,
+        door_width_mm: 60,
+        wall_thickness_mm: 20,
+        ..Dimensions::default()
+    };
+    let exact = base
+        .edited(&[Edit::SetDimensions(matching_run)])
+        .unwrap()
+        .compile();
+    assert_eq!(
+        exact.smooth_uphill_status(A),
+        Some(SmoothUphillStatus::Inferred)
+    );
+    assert_eq!(
+        exact.traversal(LinkId::Neighbor(A, B)),
+        Some(&Traversal::Walk)
+    );
     let steep = base
         .edited(&[Edit::SetDimensions(Dimensions {
-            cell_mm: 1000,
-            body_width_mm: 800,
-            door_width_mm: 600,
-            ..Dimensions::default()
+            cell_mm: 149,
+            ..matching_run
         })])
         .unwrap()
         .compile();
@@ -393,8 +410,13 @@ fn odd_dimensions_and_signed_map_limits_keep_the_ramp_clear_both_ways() {
         assert_eq!(map.ramps()[&A].ascent, side);
         assert_eq!(
             map.walk_route(LinkId::Neighbor(A, B)).unwrap().points()[0],
-            dims.center(low)
+            map.standing_center(A).unwrap()
         );
+        let rise = dims.height(high.level) - dims.height(low.level);
+        let surface = dims.center(low)[1];
+        let expected =
+            surface + rise * f64::from(dims.body_width_mm) / (2.0 * f64::from(dims.cell_mm));
+        assert!((map.standing_center(A).unwrap()[1] - expected).abs() < 1e-15);
         assert_eq!(
             map.walk_route(LinkId::Neighbor(B, A)).unwrap().points()[0],
             dims.center(high)

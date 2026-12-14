@@ -1,11 +1,11 @@
 //! Exact contact for graded routes and wedges. X/Z use millimeters times the even
 //! subgrid density. Y is in tenths of a millimeter, divided by the riser count
-//! where needed. Only export these coordinates as floats after choosing the path.
+//! where needed. Profile legs can also use the cell width to divide Y.
 
 use super::{Block, Obstruction};
 use crate::layout::Surface;
 use crate::metrics::Dimensions;
-use crate::spatial::{Cell, Side};
+use crate::spatial::Cell;
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 
@@ -93,7 +93,7 @@ impl Grid {
         point
     }
 
-    pub(super) fn walk(self, from: Cell, to: Cell, smooth: bool) -> Walk {
+    pub(super) fn walk(self, from: Cell, to: Cell) -> Walk {
         if from.level == to.level {
             let a = self.center(from);
             let b = self.center(to);
@@ -112,16 +112,9 @@ impl Grid {
         let top = self.crest(low, high, axis, (high[axis] - low[axis]).signum());
         let mut lift = top;
         lift[1] = low[1];
-        let mut route = if smooth {
-            Walk {
-                points: [low, top, high, high],
-                len: 3,
-            }
-        } else {
-            Walk {
-                points: [low, lift, top, high],
-                len: 4,
-            }
+        let mut route = Walk {
+            points: [low, lift, top, high],
+            len: 4,
         };
         if descending {
             route.points[..route.len].reverse();
@@ -129,50 +122,66 @@ impl Grid {
         route
     }
 
-    pub(super) fn ramp(self, from: Cell, to: Cell, side: Side) -> (Shape, Block) {
-        let (axis, sign) = match side {
-            Side::North => (2, -1),
-            Side::East => (0, 1),
-            Side::South => (2, 1),
-            Side::West => (0, -1),
-        };
-        let low = self.center(from);
-        let high = self.center(to);
-        let crest = self.crest(low, high, axis, sign);
-        let cell_half = i128::from(self.dimensions.cell_mm) * self.density / 2;
-        let toe = low[axis] + sign * self.half_width();
-        let join = low[axis] + sign * cell_half;
-        let mut min = low;
-        let mut max = high;
-        min[axis] = toe.min(join);
-        max[axis] = toe.max(join);
-        min[2 - axis] -= cell_half;
-        max[2 - axis] += cell_half;
-        let plane = Plane {
-            axis,
-            sign,
-            start: low[axis],
-            length: (crest[axis] - low[axis]).abs(),
-            low_y: low[1],
-            rise: high[1] - low[1],
-        };
-        let meters = |v: Point| {
-            [
-                v[0] as f64 / (self.density * 1000) as f64,
-                v[1] as f64 / 10_000.0,
-                v[2] as f64 / (self.density * 1000) as f64,
-            ]
-        };
+    pub(super) fn half_mm_units(self, doubled: i128) -> i128 {
+        doubled * (self.density / 2)
+    }
+
+    pub(super) fn meters(self, point: Point, den: i128) -> [f64; 3] {
+        let horizontal = |v| (v / (self.density / 2)) as f64 / 2000.0;
+        [
+            horizontal(point[0]),
+            point[1] as f64 / (den * 10_000) as f64,
+            horizontal(point[2]),
+        ]
+    }
+
+    pub(super) fn half_floor(
+        self,
+        cell: Cell,
+        axis: usize,
+        side: i128,
+        rise: i128,
+    ) -> (Shape, Block) {
+        let at = self.center(cell);
+        let half = i128::from(self.dimensions.cell_mm) * self.density / 2;
+        let edge = at[axis] + side * half;
+        let y = at[1] * 2;
+        let mut low = at;
+        let mut high = at;
+        low[axis] = at[axis].min(edge);
+        high[axis] = at[axis].max(edge);
+        low[2 - axis] -= half;
+        high[2 - axis] += half;
+        low[1] = y.min(y + rise);
+        high[1] = y.max(y + rise);
+        let incline = (rise != 0).then_some(Incline {
+            plane: Plane {
+                axis,
+                sign: side * rise.signum(),
+                start: at[axis],
+                length: half * 2,
+                low_y: at[1],
+                rise: rise.abs(),
+            },
+            half_width: self.half_width(),
+            body_height: i128::from(self.dimensions.body_height_mm) * 10,
+        });
         (
-            self.expand(min, max, 1, Some(plane)),
+            self.expand(low, high, 2, incline),
             Block {
-                min: meters(min),
-                max: meters(max),
+                min: self.meters(low, 2),
+                max: self.meters(high, 2),
             },
         )
     }
 
-    fn expand(self, mut low: Point, mut high: Point, den: usize, plane: Option<Plane>) -> Shape {
+    fn expand(
+        self,
+        mut low: Point,
+        mut high: Point,
+        den: usize,
+        incline: Option<Incline>,
+    ) -> Shape {
         let half = self.half_width();
         for axis in [0, 2] {
             low[axis] -= half;
@@ -183,7 +192,7 @@ impl Grid {
             low,
             high,
             den: den as i128,
-            plane,
+            incline,
         }
     }
 
@@ -212,10 +221,31 @@ struct Plane {
 
 impl Plane {
     fn margin(self, p: Point, den: i128) -> i128 {
-        // Coordinate deltas are below 2^65, rise below 2^20, and at most 1024 risers
-        // divide Y. Even a full-range leg stays below 2^96 before clipping.
+        // Signed world deltas < 2^65, rise < 2^20, route denominator <= 200,000.
+        // The widest product stays below 2^103, including remote legacy sweeps.
         (p[self.axis] - self.start) * self.sign * self.rise * den
             - self.length * (p[1] - self.low_y * den)
+    }
+}
+
+#[derive(Clone, Copy, Eq, Hash, PartialEq)]
+struct Incline {
+    plane: Plane,
+    half_width: i128,
+    body_height: i128,
+}
+
+impl Incline {
+    fn margin(self, mut p: Point, den: i128, head: bool) -> i128 {
+        // End-height bounds clip the footprint to this finite patch.
+        let d = self.plane.sign * self.half_width;
+        p[self.plane.axis] += if head { -d } else { d };
+        if head {
+            p[1] += self.body_height * den;
+            -self.plane.margin(p, den)
+        } else {
+            self.plane.margin(p, den)
+        }
     }
 }
 
@@ -224,11 +254,19 @@ pub(super) struct Shape {
     low: Point,
     high: Point,
     den: i128,
-    plane: Option<Plane>,
+    incline: Option<Incline>,
 }
 
 #[derive(Clone, Copy, Eq)]
-struct Fraction(u128, u128);
+pub(super) struct Fraction(pub(super) u128, pub(super) u128);
+
+impl Fraction {
+    pub(super) const ZERO: Self = Self(0, 1);
+    pub(super) const ONE: Self = Self(1, 1);
+    pub(super) fn as_f64(self) -> f64 {
+        self.0 as f64 / self.1 as f64
+    }
+}
 
 impl PartialEq for Fraction {
     fn eq(&self, other: &Self) -> bool {
@@ -268,13 +306,17 @@ impl PartialOrd for Fraction {
 }
 
 impl Shape {
-    pub(super) fn is_ramp(self) -> bool {
-        self.plane.is_some()
+    pub(super) fn is_inclined(self) -> bool {
+        self.incline.is_some()
     }
 
-    fn contact(self, a: Point, b: Point, den: i128) -> Option<Fraction> {
-        let mut first = Fraction(0, 1);
-        let mut last = Fraction(1, 1);
+    fn contact(
+        self,
+        a: Point,
+        b: Point,
+        den: i128,
+        [mut first, mut last]: [Fraction; 2],
+    ) -> Option<Fraction> {
         let mut clip = |s: i128, t: i128| -> bool {
             match (s > 0, t > 0) {
                 (false, false) => return false,
@@ -299,9 +341,11 @@ impl Shape {
                 return None;
             }
         }
-        if let Some(plane) = self.plane {
-            if !clip(plane.margin(a, den), plane.margin(b, den)) {
-                return None;
+        if let Some(incline) = self.incline {
+            for head in [false, true] {
+                if !clip(incline.margin(a, den, head), incline.margin(b, den, head)) {
+                    return None;
+                }
             }
         }
         Some(first)
@@ -369,20 +413,20 @@ impl Scene {
         }
     }
 
-    pub(super) fn segment(
+    pub(super) fn segment(&self, a: Point, b: Point, den: i128) -> Option<Obstruction> {
+        self.clipped_segment(a, b, den, [Fraction::ZERO, Fraction::ONE])
+    }
+
+    pub(super) fn clipped_segment(
         &self,
         a: Point,
         b: Point,
         den: i128,
-        ramps_only: bool,
+        range: [Fraction; 2],
     ) -> Option<Obstruction> {
         let mut first = None;
         self.for_each_near(a, b, den, |i| {
-            let solid = self.solids[i].1;
-            if ramps_only && solid.plane.is_none() {
-                return;
-            }
-            let Some(time) = solid.contact(a, b, den) else {
+            let Some(time) = self.solids[i].1.contact(a, b, den, range) else {
                 return;
             };
             if first.is_none_or(|best| (time, i) < best) {
@@ -392,15 +436,8 @@ impl Scene {
         first.map(|(_, i)| self.solids[i].0)
     }
 
-    pub(super) fn sweep(
-        &self,
-        route: &[Point],
-        den: i128,
-        ramps_only: bool,
-    ) -> Option<Obstruction> {
-        route
-            .windows(2)
-            .find_map(|p| self.segment(p[0], p[1], den, ramps_only))
+    pub(super) fn sweep(&self, route: &[Point], den: i128) -> Option<Obstruction> {
+        route.windows(2).find_map(|p| self.segment(p[0], p[1], den))
     }
 
     pub(super) fn all_contacts(
@@ -413,7 +450,10 @@ impl Scene {
         for leg in route.windows(2) {
             self.for_each_near(leg[0], leg[1], den, |i| {
                 let (source, shape) = self.solids[i];
-                if shape.contact(leg[0], leg[1], den).is_some() {
+                if shape
+                    .contact(leg[0], leg[1], den, [Fraction::ZERO, Fraction::ONE])
+                    .is_some()
+                {
                     visit(source);
                 }
             });

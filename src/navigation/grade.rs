@@ -1,7 +1,6 @@
 //! Physical finishes for ordinary neighbors. A ramp never adds a link.
-use super::{exact, Block, Link, LinkId, Obstruction, Point, Traversal};
+use super::{Block, Link, LinkId, Point, Traversal};
 use crate::dungeon::{Dungeon, NodeId};
-use crate::layout::SurfaceRef;
 use crate::metrics::Dimensions;
 use crate::spatial::{Cell, Side};
 use std::cmp::Ordering::{Equal, Greater, Less};
@@ -14,12 +13,13 @@ pub enum SmoothUphillStatus {
     MultipleRises,
     Ambiguous,
     LegacyFlight,
+    Junction,
     TooSteep,
     /// A shape exists, independently of its physical traversal verdict.
     Inferred,
 }
 
-/// A wedge in meters. It rises along ascent from the lower face of bounds to the higher one.
+/// A planar surface in meters, rising along ascent between authored centers.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Ramp {
     pub from: NodeId,
@@ -28,20 +28,23 @@ pub struct Ramp {
     pub bounds: Block,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct WalkRoute {
-    points: [Point; 4],
-    len: usize,
+    ordinary: ([Point; 4], usize),
+    profiled: Option<Box<[Point]>>,
 }
 
 impl WalkRoute {
-    /// Foot positions in meters when returned by CompiledMap::walk_route.
+    /// Body-base positions in meters when returned by CompiledMap::walk_route.
     pub fn points(&self) -> &[[f64; 3]] {
-        &self.points[..self.len]
+        self.profiled
+            .as_deref()
+            .unwrap_or(&self.ordinary.0[..self.ordinary.1])
     }
 
     pub(super) fn meters(mut self) -> Self {
-        for point in &mut self.points[..self.len] {
+        let (points, len) = &mut self.ordinary;
+        for point in &mut points[..*len] {
             point[0] /= 1000.0;
             point[1] = (point[1] * 10.0).round() / 10_000.0;
             point[2] /= 1000.0;
@@ -51,8 +54,15 @@ impl WalkRoute {
 
     fn flat(from: Point, to: Point) -> Self {
         Self {
-            points: [from, to, to, to],
-            len: 2,
+            ordinary: ([from, to, to, to], 2),
+            profiled: None,
+        }
+    }
+
+    pub(super) fn profiled(points: Vec<Point>) -> Self {
+        Self {
+            ordinary: ([[0.; 3]; 4], 0),
+            profiled: Some(points.into_boxed_slice()),
         }
     }
 }
@@ -67,7 +77,7 @@ fn direction(from: Cell, to: Cell) -> Option<Side> {
     }
 }
 
-fn axis_and_sign(side: Side) -> (usize, f64) {
+pub(super) fn axis_and_sign(side: Side) -> (usize, f64) {
     match side {
         Side::North => (2, -1.0),
         Side::East => (0, 1.0),
@@ -90,23 +100,13 @@ struct Rise {
 }
 
 impl Rise {
-    fn new(
-        lower: Cell,
-        upper: Cell,
-        dimensions: Dimensions,
-        subdivisions: u16,
-        smooth: bool,
-    ) -> Self {
+    fn new(lower: Cell, upper: Cell, dimensions: Dimensions, subdivisions: u16) -> Self {
         let side = direction(lower, upper).expect("a grade joins cardinal neighbors");
         let (axis, sign) = axis_and_sign(side);
         let low = dimensions.center_mm(lower);
         let high = dimensions.center_mm(upper);
         let faces = floor_extent(upper, axis, dimensions, subdivisions);
-        let face = if smooth {
-            low[axis] + sign * f64::from(dimensions.cell_mm) / 2.0
-        } else {
-            faces[usize::from(sign < 0.0)]
-        };
+        let face = faces[usize::from(sign < 0.0)];
         let mut crest = low;
         crest[axis] = face - sign * f64::from(dimensions.body_width_mm) / 2.0;
         crest[1] = high[1];
@@ -119,7 +119,6 @@ pub(super) fn walk_route(
     to: Cell,
     dimensions: Dimensions,
     subdivisions: u16,
-    smooth: bool,
 ) -> WalkRoute {
     if from.level == to.level {
         return WalkRoute::flat(dimensions.center_mm(from), dimensions.center_mm(to));
@@ -128,22 +127,15 @@ pub(super) fn walk_route(
     let (lower, upper) = if descending { (to, from) } else { (from, to) };
     let Rise {
         low, high, crest, ..
-    } = Rise::new(lower, upper, dimensions, subdivisions, smooth);
-    let mut route = if smooth {
-        WalkRoute {
-            points: [low, crest, high, high],
-            len: 3,
-        }
-    } else {
-        let mut lift = crest;
-        lift[1] = low[1];
-        WalkRoute {
-            points: [low, lift, crest, high],
-            len: 4,
-        }
+    } = Rise::new(lower, upper, dimensions, subdivisions);
+    let mut lift = crest;
+    lift[1] = low[1];
+    let mut route = WalkRoute {
+        ordinary: ([low, lift, crest, high], 4),
+        profiled: None,
     };
     if descending {
-        route.points[..route.len].reverse();
+        route.ordinary.0.reverse();
     }
     route
 }
@@ -197,7 +189,6 @@ pub(super) fn infer(
     dungeon: &Dungeon,
     links: &BTreeMap<LinkId, Link>,
     legacy_faces: &LegacyFaces,
-    solids: &mut Vec<(Obstruction, exact::Shape)>,
 ) -> FloorGrades {
     use SmoothUphillStatus::*;
     let mut result = FloorGrades::default();
@@ -206,8 +197,15 @@ pub(super) fn infer(
         return result;
     }
     let dimensions = dungeon.dimensions();
-    let grid = exact::Grid::new(dimensions, dungeon.layout().subdivisions());
     let floors = dungeon.floors();
+    let legacy_landings: BTreeSet<_> = dungeon
+        .stair_runs()
+        .iter()
+        .flat_map(|id| {
+            let t = dungeon.transitions()[id];
+            [t.from, t.to]
+        })
+        .collect();
 
     for from in enabled {
         let lower = floors[&from];
@@ -221,7 +219,6 @@ pub(super) fn infer(
         let back = ascent.opposite();
         let lower10 = dimensions.height_mm10(lower.level);
         let upper10 = dimensions.height_mm10(upper.level);
-        let max_run2 = i64::from(dimensions.cell_mm - dimensions.body_width_mm);
         let status = if rising.next().is_some() {
             MultipleRises
         } else if !unique_on_face(dungeon, links, from, ascent)
@@ -230,13 +227,24 @@ pub(super) fn infer(
             Ambiguous
         } else if legacy_faces.contains(&(from, ascent.heading().index()))
             || legacy_faces.contains(&(to, back.heading().index()))
+            || legacy_landings.contains(&from)
+            || legacy_landings.contains(&to)
         {
             LegacyFlight
-        } else if (upper10 - lower10) * 2 > max_run2 * 10 {
+        } else if upper10 - lower10 > i64::from(dimensions.cell_mm) * 10 {
             TooSteep
         } else {
-            let (shape, bounds) = grid.ramp(lower, upper, ascent);
-            solids.push((Obstruction::Surface(SurfaceRef::Floor(from)), shape));
+            let low = dimensions.center(lower);
+            let high = dimensions.center(upper);
+            let (axis, _) = axis_and_sign(ascent);
+            let cross = 2 - axis;
+            let mut min = std::array::from_fn(|i| low[i].min(high[i]));
+            let mut max = std::array::from_fn(|i| low[i].max(high[i]));
+            let cross_cell = i64::from(if cross == 0 { lower.x } else { lower.z });
+            let width = i64::from(dimensions.cell_mm);
+            min[cross] = (cross_cell * width) as f64 / 1000.0;
+            max[cross] = ((cross_cell + 1) * width) as f64 / 1000.0;
+            let bounds = Block { min, max };
             result.ramps.insert(
                 from,
                 Ramp {
@@ -259,6 +267,7 @@ pub(super) fn step_risers(
     traversal: &BTreeMap<LinkId, Traversal>,
     ramps: &BTreeMap<NodeId, Ramp>,
     legacy_faces: &LegacyFaces,
+    profiles: &super::profile::Profiles,
     candidates: Vec<(NodeId, NodeId, Side)>,
 ) -> Vec<Block> {
     let dimensions = dungeon.dimensions();
@@ -269,9 +278,12 @@ pub(super) fn step_risers(
         .filter_map(|(from, to, ascent)| {
             let key = LinkId::Neighbor(from, to);
             let back = ascent.opposite();
+            let (axis, sign) = axis_and_sign(ascent);
             if traversal[&key] != Traversal::Walk
                 || traversal[&LinkId::Neighbor(to, from)] != Traversal::Walk
                 || smooth(ramps, links[&key])
+                || profiles.varies_on_face(from, axis)
+                || profiles.varies_on_face(to, axis)
                 || !unique_on_face(dungeon, links, from, ascent)
                 || !unique_on_face(dungeon, links, to, back)
                 || legacy_faces.contains(&(from, ascent.heading().index()))
@@ -279,7 +291,6 @@ pub(super) fn step_risers(
             {
                 return None;
             }
-            let (axis, sign) = axis_and_sign(ascent);
             let lower = floors[&from];
             let upper = floors[&to];
             let cross = 2 - axis;
