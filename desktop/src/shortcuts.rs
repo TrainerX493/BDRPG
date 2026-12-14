@@ -163,6 +163,7 @@ pub fn route(ctx: &egui::Context, editor: &mut Editor) {
 }
 
 pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&HeldKeys>) {
+    editor.focus_pressed_find(ctx);
     if !editor.was_focused
         || editor.dialog.is_some()
         || editor.renaming.is_some()
