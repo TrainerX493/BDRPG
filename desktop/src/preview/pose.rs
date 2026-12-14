@@ -23,21 +23,17 @@ impl Pose {
             return Err("preview time outside the move");
         }
         let dimensions = map.dimensions();
-        let center = |node| {
-            map.floors()
-                .get(&node)
-                .map(|&cell| dimensions.center(cell))
-                .ok_or("missing preview floor")
-        };
+        let center = |node| map.standing_center(node).ok_or("missing preview floor");
         let from = center(from)?;
         let to = center(to)?;
         let smooth = t * t * (3.0 - 2.0 * t);
         let traversal = link.and_then(|id| map.traversal(id)).copied();
         let mut eye = match (link, traversal) {
             _ if from == to => to,
-            // Portals clear only their endpoints. Always land exactly on the final sample.
+            // Portals clear only their endpoints; do not interpolate them.
             (_, Some(Traversal::Portal)) => to,
-            (_, Some(Traversal::Walk | Traversal::Stair)) if t == 1.0 => to,
+            // Keep the explicit flight's existing exact landing.
+            (_, Some(Traversal::Stair)) if t == 1.0 => to,
             (Some(LinkId::Transition(id)), Some(Traversal::Stair)) => {
                 let flight = map.stair_flight(id).ok_or("missing compiled stair")?;
                 along(&flight.route, smooth)
@@ -54,9 +50,15 @@ impl Pose {
     }
 }
 
-// The compiled flight includes its vertical segments. Cutting across their corners
-// could put the camera inside a tread or on the wrong side of a low ceiling.
+// Traverse the checked foot segments, including steps and changes of grade.
+// Do not cut a corner or snap to the tile's authored height on arrival.
 fn along(route: &[[f64; 3]], fraction: f64) -> [f64; 3] {
+    let arrival = *route
+        .last()
+        .expect("the foot route contains both endpoints");
+    if fraction == 1.0 {
+        return arrival;
+    }
     let length = |pair: &[[f64; 3]]| {
         let [x, y, z] = std::array::from_fn(|i| pair[1][i] - pair[0][i]);
         x.hypot(z).hypot(y)
@@ -71,7 +73,5 @@ fn along(route: &[[f64; 3]], fraction: f64) -> [f64; 3] {
         }
         left -= distance;
     }
-    *route
-        .last()
-        .expect("the foot route contains both endpoints")
+    arrival
 }

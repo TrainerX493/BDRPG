@@ -359,7 +359,8 @@ fn tile_actions(ui: &mut Ui, session: &Session, id: NodeId) -> Option<Action> {
         NoRise => "No ramp: no uphill link.".into(),
         MultipleRises => "No ramp: several rises.".into(),
         Ambiguous => "No ramp: stacked routes.".into(),
-        LegacyFlight => "No ramp: stairs use this side.".into(),
+        LegacyFlight => "No ramp: conflicts with stairs.".into(),
+        Junction => "No ramp: intersecting slopes.".into(),
         TooSteep => "No ramp: too steep.".into(),
         Inferred => {
             let ramp = &compiled.ramps()[&id];
@@ -885,6 +886,59 @@ mod tests {
         h.run();
         assert_eq!(h.state().session.map().dungeon().start(), Some(NodeId(91)));
         assert_eq!(current(&h), None);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn plane_camera_shows_the_full_reason_for_a_crossing_flight() {
+        let (lower, higher, from, to) = (NodeId(1), NodeId(2), NodeId(3), NodeId(4));
+        let flight = TransitionId(1);
+        let dungeon = Dungeon::default()
+            .edited(&[
+                Edit::Paint(lower, Cell::new(0, 0, 0)),
+                Edit::Paint(higher, Cell::new(1, 0, 1)),
+                Edit::Paint(from, Cell::new(-1, 0, -1)),
+                Edit::Paint(to, Cell::new(2, 0, 2)),
+                Edit::AddTransition(Transition {
+                    id: flight,
+                    from,
+                    to,
+                    kind: TransitionKind::Stair,
+                }),
+                Edit::SetStairRun(flight, true),
+                Edit::SetSmoothUphill(lower, true),
+            ])
+            .unwrap();
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().join("crossing");
+        let mut project = Project::default();
+        project.add_map("Crossing".into(), dungeon).unwrap();
+        project.create_new(&path).unwrap();
+        for scale in [1., 1.5] {
+            let session = Session::open(&path, None).unwrap();
+            assert_eq!(
+                session.compiled().smooth_uphill_status(lower),
+                Some(SmoothUphillStatus::LegacyFlight)
+            );
+            let mut h = workspace(session, scale);
+            h.get_by_label("Tile Space #1   (0, 0)").click();
+            h.run();
+            let snap = egui::vec2(1. / scale, 0.);
+            let panel = inspector_rect(&h);
+            assert!(panel.contains_rect(h.get_by_label("Smooth uphill").rect()));
+            assert!(
+                h.output().shapes.iter().any(|shape| {
+                    matches!(&shape.shape, egui::Shape::Text(text)
+                    if text.galley.text() == "No ramp: conflicts with stairs."
+                        && !text.galley.elided
+                        && shape.clip_rect.expand2(snap).contains_rect(text.visual_bounding_rect())
+                        && panel.expand2(snap).contains_rect(text.visual_bounding_rect()))
+                }),
+                "the stairs-conflict reason must fit at {scale}×"
+            );
+            assert_eq!(current(&h), Some(Target::Tile(lower)));
+            assert!(!h.state().session.unsaved());
+        }
     }
 
     #[test]

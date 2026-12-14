@@ -261,6 +261,153 @@ fn preview_speed_scales_steps_and_stairs_but_not_turns_or_motion_in_progress() {
 }
 
 #[test]
+fn plane_camera_cannot_launch_or_follow_at_old_center_headroom() {
+    use bdrpg::navigation::LinkId;
+    use bdrpg::spatial::Elevation;
+    let middle = Cell {
+        x: 0,
+        z: -1,
+        level: Elevation::from_tenths(6).unwrap(),
+    };
+    let roof = Cell {
+        level: Elevation::from_tenths(78).unwrap(),
+        ..middle
+    };
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+            Edit::Paint(NodeId(2), middle),
+            Edit::Paint(
+                NodeId(3),
+                Cell {
+                    z: -2,
+                    level: Elevation::from_tenths(12).unwrap(),
+                    ..middle
+                },
+            ),
+            Edit::Paint(NodeId(4), roof),
+            Edit::SetStart(Some(NodeId(1))),
+            Edit::SetSmoothUphill(NodeId(1), true),
+            Edit::SetSmoothUphill(NodeId(2), true),
+        ])
+        .unwrap();
+    let old = map
+        .edited(&[
+            Edit::SetSmoothUphill(NodeId(1), false),
+            Edit::SetSmoothUphill(NodeId(2), false),
+        ])
+        .unwrap()
+        .compile();
+    assert!(Player::launch(&old, Some(NodeId(2))).is_ok());
+    let mut stepped = Player::launch(&old, None).unwrap();
+    assert_eq!(
+        stepped.act(&old, Control::Forward, |_| true),
+        Ok(Some(LinkId::Neighbor(NodeId(1), NodeId(2))))
+    );
+
+    let graded = map.compile();
+    assert_eq!(
+        Player::launch(&graded, Some(NodeId(2))),
+        Err("No room to stand")
+    );
+    let mut player = Player::launch(&graded, None).unwrap();
+    let original = player;
+    let refusal = player
+        .act(&graded, Control::Forward, |_| {
+            panic!("blocked before permission")
+        })
+        .unwrap_err();
+    assert_eq!(refusal.reason, "North: no clearance");
+    assert_eq!(player, original);
+}
+
+#[test]
+fn plane_camera_launches_stops_turns_and_resumes_on_the_shared_profile() {
+    let root = tempfile::tempdir().unwrap();
+    let mut editor = crate::shortcuts::tests::editor(root.path());
+    let session = &mut editor.session;
+    for (z, ticks) in [(0, 0), (-1, 6), (-2, 12)] {
+        session.elevation = bdrpg::spatial::Elevation::from_tenths(ticks).unwrap();
+        session.begin_stroke((0.5, z as f32 + 0.5));
+        assert!(session.finish_stroke().unwrap());
+    }
+    session.set_smooth_uphill(NodeId(1), true).unwrap();
+    session.set_smooth_uphill(NodeId(2), true).unwrap();
+    session.set_start(NodeId(1)).unwrap();
+    let before = session.map().dungeon().clone();
+    let revision = session.revision();
+    let map = session.compiled();
+    let check = |walk: &Walk| {
+        let [x, y, z] = walk.pose.eye;
+        assert_eq!(x, 1.);
+        assert!(
+            (y - (1.65 + (0.075 * (1.25 - z)).clamp(0., 0.30))).abs() < 1e-12,
+            "eye {:?}",
+            walk.pose.eye
+        );
+    };
+    check(&Walk::start(
+        session,
+        Player::launch(map, Some(NodeId(2))).unwrap(),
+    ));
+    let mut play = playing(session, Player::launch(map, None).unwrap());
+    check(play.walk.as_ref().unwrap());
+    play.command(session, Control::Forward);
+    let w = play.walk.as_mut().unwrap();
+    assert_eq!(w.player.node, NodeId(2));
+    w.advance(map, 0.);
+    w.advance(map, 0.08);
+    check(w);
+    let hold = w.pose;
+    assert!(hold.eye[2] > -1. && hold.eye[2] < 1.);
+    play.pause();
+    play.command(session, Control::Forward);
+    let w = play.walk.as_mut().unwrap();
+    w.advance(map, 4.);
+    assert_eq!(w.player.node, NodeId(2));
+    assert_eq!(w.pose, hold);
+    w.set_paused(false);
+    w.advance(map, 6.);
+    assert_eq!(w.pose, hold);
+    w.advance(map, 6.3);
+    check(w);
+    assert!(w.motion.is_none());
+    let middle = w.pose.eye;
+    assert_eq!(middle[2], -1.);
+    for (control, facing) in [
+        (Control::Left, bdrpg::spatial::Side::West),
+        (Control::Right, bdrpg::spatial::Side::North),
+    ] {
+        play.command(session, control);
+        let w = play.walk.as_mut().unwrap();
+        assert_eq!(w.player.node, NodeId(2));
+        assert_eq!(w.player.facing, facing);
+        for time in [0., 0.08, 0.2] {
+            w.advance(map, time);
+            assert_eq!(w.pose.eye, middle);
+        }
+        assert!(w.motion.is_none());
+    }
+    for (control, node, z) in [
+        (Control::Forward, NodeId(3), -3.),
+        (Control::Back, NodeId(2), -1.),
+        (Control::Back, NodeId(1), 1.),
+    ] {
+        play.command(session, control);
+        let w = play.walk.as_mut().unwrap();
+        assert_eq!(w.player.node, node);
+        for time in [0., 0.12, 0.24, 0.4] {
+            w.advance(map, time);
+            check(w);
+        }
+        assert_eq!(w.pose.eye[2], z);
+        assert!(w.motion.is_none());
+    }
+    assert_eq!(session.map().dungeon(), &before);
+    assert_eq!(session.revision(), revision);
+}
+
+#[test]
 fn pause_freezes_the_in_flight_camera_without_queueing_a_step() {
     let root = tempfile::tempdir().unwrap();
     let s = corridor(root.path(), Some(NodeId(8))).session;
