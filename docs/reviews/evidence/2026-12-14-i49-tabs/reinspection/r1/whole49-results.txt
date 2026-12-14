@@ -1,0 +1,61 @@
+730abe1a1a8ff09b553595e3ad5c47d4a5a4f5c8 whole49-controls.rs
+classification scale=1 case=same distance=0 active=2 inspected=2
+classification scale=1 case=different-centres distance=21 active=1 inspected=3
+classification scale=1 case=different-edges distance=4 active=3 inspected=3
+classification scale=1 case=different-edges-slow distance=4 active=1 inspected=3
+classification scale=1.5 case=same distance=0 active=2 inspected=2
+classification scale=1.5 case=different-centres distance=21 active=1 inspected=3
+classification scale=1.5 case=different-edges distance=4 active=3 inspected=3
+classification scale=1.5 case=different-edges-slow distance=4 active=1 inspected=3
+keyboard scale=1 action=mouse-list focused=false text=false saved=true undone=true after_esc=0
+keyboard scale=1 action=key-list focused=true text=false saved=false undone=false after_esc=0
+keyboard scale=1.5 action=mouse-list focused=false text=false saved=true undone=true after_esc=0
+keyboard scale=1.5 action=key-list focused=true text=false saved=false undone=false after_esc=0
+panel-only scale=1 before="Blocked #21 to #22" after=Some("Blocked #22 to #21") target=Some(Tile(NodeId(22)))
+panel-only scale=1.5 before="Blocked #21 to #22" after=Some("Blocked #22 to #21") target=Some(Tile(NodeId(22)))
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 59 filtered out; finished in 0.57s
+
+7da9a15d98e95869a28af8b5a2bb11642ff6d7f8 whole49-controls.rs
+classification scale=1 case=same distance=0 active=2 inspected=2
+classification scale=1 case=different-centres distance=21 active=1 inspected=3
+classification scale=1 case=different-edges distance=4 active=3 inspected=3
+classification scale=1 case=different-edges-slow distance=4 active=1 inspected=3
+classification scale=1.5 case=same distance=0 active=2 inspected=2
+classification scale=1.5 case=different-centres distance=21 active=1 inspected=3
+classification scale=1.5 case=different-edges distance=4 active=3 inspected=3
+classification scale=1.5 case=different-edges-slow distance=4 active=1 inspected=3
+keyboard scale=1 action=mouse-list focused=false text=false saved=true undone=true after_esc=0
+keyboard scale=1 action=key-list focused=true text=false saved=false undone=false after_esc=0
+keyboard scale=1 action=key-tab focused=true text=false saved=false undone=false after_esc=0
+keyboard scale=1.5 action=mouse-list focused=false text=false saved=true undone=true after_esc=0
+keyboard scale=1.5 action=key-list focused=true text=false saved=false undone=false after_esc=0
+keyboard scale=1.5 action=key-tab focused=true text=false saved=false undone=false after_esc=0
+panel-only scale=1 before="Blocked #21 to #22" after=Some("Blocked #22 to #21") target=Some(Tile(NodeId(22)))
+panel-only scale=1.5 before="Blocked #21 to #22" after=Some("Blocked #22 to #21") target=Some(Tile(NodeId(22)))
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 69 filtered out; finished in 0.63s
+
+7da9a15d98e95869a28af8b5a2bb11642ff6d7f8 whole49-ui.rs
+adjacent scale=1 first=[112.5 137.5] second=[112.5 141.5] active=MapId(3) inspected=MapId(3)
+adjacent scale=1.5 first=[112.7 137.2] second=[112.7 141.2] active=MapId(3) inspected=MapId(3)
+assertion `left == right` failed: two single clicks on distinct rows must not open a map
+round_trip=1280 scale=1 repeated_id=1 undo_closed=true
+round_trip=1280 scale=1.5 repeated_id=1 undo_closed=true
+round_trip=1366 scale=1 repeated_id=1 undo_closed=true
+round_trip=1366 scale=1.5 repeated_id=1 undo_closed=true
+overflow width=1280 scale=1 palette_outside_click_dismissed=true
+overflow width=1280 scale=1.5 palette_outside_click_dismissed=true
+overflow width=1366 scale=1 palette_outside_click_dismissed=true
+overflow width=1366 scale=1.5 palette_outside_click_dismissed=true
+related scale=1 before="Blocked #21 to #22" after=Some("Blocked #22 to #21") target=Some(Tile(NodeId(22)))
+related scale=1.5 before="Blocked #21 to #22" after=Some("Blocked #22 to #21") target=Some(Tile(NodeId(22)))
+assertion `left == right` failed: same target may be related to distinct directed diagnostics
+workspace::tabs::whole49::whole49_remove_active_and_inspected ... ok
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 67 filtered out; finished in 0.59s
+
+7da9a15d98e95869a28af8b5a2bb11642ff6d7f8 whole49-erase.rs
+abed30c2da9f0945039c8cfa03d5aa4f110f1b014cfb4c43e1eee5f64f182d27  combined.rs
+case=straight column=true n=8 committed=50 undo=50 redo=50 total_cells=6400 range=128..128 raw_before_B=51913334 raw_after_B=321281318 history_B=246122240 MiB=234.720 within=true
+case=diag column=false n=8 committed=50 undo=50 redo=50 total_cells=10250 range=157..253 raw_before_B=51682931 raw_after_B=227009739 history_B=183004608 MiB=174.527 within=true
+case=diag column=true n=8 committed=50 undo=50 redo=50 total_cells=10250 range=157..253 raw_before_B=51913330 raw_after_B=228249866 history_B=184133440 MiB=175.603 within=true
+case=shallow column=false n=8 committed=50 undo=50 redo=50 total_cells=7600 range=152..152 raw_before_B=51682934 raw_after_B=236710190 history_B=172085952 MiB=164.114 within=true
+case=shallow column=true n=8 committed=50 undo=50 redo=50 total_cells=7600 range=152..152 raw_before_B=51913333 raw_after_B=315983413 history_B=242973184 MiB=231.717 within=true

@@ -9,10 +9,20 @@ use crate::diagnoses::{self, Kind, Row};
 use crate::inspect::Target;
 use crate::Editor;
 use bdrpg::dungeon::Dungeon;
+use bdrpg::navigation::LinkId;
 use bdrpg::project::MapId;
 use bevy_egui::egui::{self, pos2, vec2, Button, Rect, ScrollArea, Ui};
 use editor_model::{Rejection, Session};
 use std::collections::BTreeSet;
+
+// The inspected object can be related to several problems, including both directions of a link.
+pub(super) struct Choice {
+    source: (MapId, u64),
+    inspected: Option<Target>,
+    kind: Kind,
+    subject: Option<Target>,
+    link: Option<LinkId>,
+}
 
 pub(crate) struct Diagnostics {
     source: Option<(MapId, u64, Option<Rejection>)>,
@@ -20,7 +30,9 @@ pub(crate) struct Diagnostics {
     filter: Option<Kind>,
     visible: Vec<usize>,
     selected: Option<usize>,
-    inspected: Option<Target>,
+    pub(super) choice: Option<Choice>,
+    // None for Map List; Some(None) for the Outliner inspecting the map itself.
+    inspected: Option<Option<Target>>,
     reveal: bool,
     pub(crate) show_markers: bool,
     hidden: BTreeSet<Kind>,
@@ -37,6 +49,7 @@ impl Default for Diagnostics {
             filter: None,
             visible: Vec::new(),
             selected: None,
+            choice: None,
             inspected: None,
             reveal: false,
             show_markers: true,
@@ -51,15 +64,19 @@ impl Default for Diagnostics {
 impl Diagnostics {
     pub(crate) fn refresh(&mut self, session: &Session, inspection: Option<&Inspection>) {
         let source = (session.map_id(), session.revision(), session.rejection());
-        let current = inspection.and_then(|i| i.current(session));
+        let current = inspection.map(|i| i.current(session));
         if self.source != Some(source) {
+            self.choice = self
+                .choice
+                .take()
+                .filter(|c| c.source == (source.0, source.1));
             self.source = Some(source);
             self.rows = diagnoses::rows(session);
             self.selected = None;
             self.links = None;
             self.inspected = current;
             self.refilter(session.map().dungeon());
-        } else if self.inspected != current || (inspection.is_none() && self.selected.is_some()) {
+        } else if self.inspected != current {
             self.inspected = current;
             self.follow_inspector();
         }
@@ -70,9 +87,10 @@ impl Diagnostics {
             .filter(|&i| self.filter.is_none_or(|kind| self.rows[i].kind == kind))
             .collect();
         self.markers = overlays::Markers::build(self, map);
-        if !self
-            .selected
-            .is_some_and(|i| self.visible.binary_search(&i).is_ok())
+        if self.choice.is_some()
+            || !self
+                .selected
+                .is_some_and(|i| self.visible.binary_search(&i).is_ok())
         {
             self.follow_inspector();
         }
@@ -81,12 +99,23 @@ impl Diagnostics {
 
     fn follow_inspector(&mut self) {
         self.selected = self.inspected.and_then(|target| {
+            self.choice = self.choice.take().filter(|c| c.inspected == target);
             let find = |predicate: &dyn Fn(&Row) -> bool| {
                 self.visible
                     .iter()
                     .copied()
                     .find(|&i| predicate(&self.rows[i]))
             };
+            if let Some(choice) = &self.choice {
+                if let Some(index) = find(&|row| {
+                    row.kind == choice.kind
+                        && row.target == choice.subject
+                        && row.link == choice.link
+                }) {
+                    return Some(index);
+                }
+            }
+            let target = target?;
             find(&|row| row.target == Some(target))
                 .or_else(|| find(&|row| row.related.contains(&target)))
         });
@@ -105,8 +134,17 @@ impl Diagnostics {
         inspection: &mut Inspection,
     ) {
         self.selected = Some(index);
-        self.inspected = related.or(self.rows[index].target);
-        match self.inspected {
+        let row = &self.rows[index];
+        let inspected = related.or(row.target);
+        self.inspected = Some(inspected);
+        self.choice = (row.kind != Kind::Rejected).then_some(Choice {
+            source: (session.map_id(), session.revision()),
+            inspected,
+            kind: row.kind,
+            subject: row.target,
+            link: row.link,
+        });
+        match inspected {
             Some(target) => inspection.select(session.map_id(), target),
             None => inspection.select_map(session.map_id()),
         }

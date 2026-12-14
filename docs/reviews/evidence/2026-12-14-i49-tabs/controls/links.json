@@ -1,0 +1,28 @@
+{
+  "commit": "ff0954c5185c82d6681c07d223eb52311b4f64bc",
+  "args": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "desktop/Cargo.toml",
+    "--release",
+    "--locked",
+    "--offline",
+    "--",
+    "map_tabs_replace_"
+  ],
+  "substitutions": [
+    [
+      "desktop/src/workspace/diagnostics.rs",
+      "            self.links = None;",
+      "            // Leave the previous graph cached."
+    ]
+  ],
+  "failures": [
+    [
+      "workspace::diagnostics::tests::map_tabs_replace_the_graph_even_with_both_sidebars_closed",
+      "src/workspace/diagnostics/tests.rs:180"
+    ]
+  ],
+  "log_sha256": "66e6cfd717bcd59ba0c8bd75d59e9745fc67401ac4999deaed648a3b5a39e003"
+}

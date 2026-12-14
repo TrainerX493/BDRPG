@@ -733,6 +733,69 @@ mod tests {
     }
 
     #[test]
+    fn map_tabs_restore_local_targets_restart_picking_and_drop_the_hidden_index() {
+        let root = tempfile::tempdir().unwrap();
+        let mut project = Project::default();
+        for (name, x) in [("Abbey", 5), ("Garden", -4)] {
+            let map = Dungeon::default()
+                .edited(&[
+                    Edit::Paint(NodeId(1), Cell::new(x, 0, 0)),
+                    Edit::Paint(NodeId(2), Cell::new(x, 0, 2)),
+                ])
+                .unwrap();
+            project.add_map(name.into(), map).unwrap();
+        }
+        project.save(root.path()).unwrap();
+        let mut h = workspace(Session::open(root.path(), None).unwrap(), 1.5);
+        let first = Target::Tile(NodeId(1));
+        let second = Target::Tile(NodeId(2));
+        h.get_by_label("Tile Space #1   (5, 0)").click();
+        h.run();
+        assert_eq!(current(&h), Some(first));
+        h.get_by_label("Map List").click();
+        h.run();
+        h.get_by_label("2  Garden").focus();
+        h.run();
+        h.key_press(egui::Key::Enter);
+        h.run();
+        h.get_by_label("Outliner").click();
+        h.run();
+        assert_eq!(current(&h), None);
+        let center = h.state().canvas.drawn.unwrap().0.center();
+        click_at(&mut h, center);
+        assert_eq!(current(&h), Some(first));
+        assert_details_visible(&h, first, inspector_rect(&h));
+        h.get_by_label("1 · Abbey").click();
+        h.run();
+        assert_eq!(current(&h), Some(first));
+        assert_details_visible(&h, first, inspector_rect(&h));
+        h.get_by_label("2 · Garden").click();
+        h.run();
+        assert_eq!(current(&h), Some(first));
+        click_at(&mut h, center);
+        assert_eq!(current(&h), Some(first));
+        click_at(&mut h, center);
+        assert_eq!(current(&h), Some(second));
+
+        h.state_mut().left_open = false;
+        h.run();
+        assert!(!h.state().inventory.as_ref().unwrap().rows.is_empty());
+        h.get_by_label("1 · Abbey").click();
+        h.run();
+        let index = h.state().inventory.as_ref().unwrap();
+        assert!(index.source.is_none() && index.rows.capacity() == 0);
+        assert_eq!(current(&h), Some(first));
+        h.state_mut().left_open = true;
+        h.run();
+        h.get_by_label("2 · Garden").click();
+        h.run();
+        assert_eq!(current(&h), Some(second));
+        assert_details_visible(&h, second, inspector_rect(&h));
+        assert_eq!(h.state().session.elevation, Elevation(0));
+        assert!(!h.state().session.unsaved());
+    }
+
+    #[test]
     fn moving_the_start_clears_its_selection_even_after_undo() {
         let root = tempfile::tempdir().unwrap();
         let mut project = Project::default();

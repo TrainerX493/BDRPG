@@ -1,0 +1,39 @@
+running 8 tests
+test workspace::tabs::whole49::whole49_adjacent_rows_are_not_a_double_click ... adjacent scale=1 first=[112.5 137.5] second=[112.5 141.5] active=MapId(1) inspected=MapId(3)
+adjacent scale=1.5 first=[112.7 137.2] second=[112.7 141.2] active=MapId(1) inspected=MapId(3)
+ok
+test workspace::tabs::whole49::whole49_close_edit_save_and_reopen ... round_trip=1280 scale=1 repeated_id=1 undo_closed=true
+round_trip=1280 scale=1.5 repeated_id=1 undo_closed=true
+round_trip=1366 scale=1 repeated_id=1 undo_closed=true
+round_trip=1366 scale=1.5 repeated_id=1 undo_closed=true
+ok
+test workspace::tabs::whole49::whole49_overflow_scroll_and_palette ... overflow width=1280 scale=1 palette_outside_click_dismissed=true
+overflow width=1280 scale=1.5 palette_outside_click_dismissed=true
+overflow width=1366 scale=1 palette_outside_click_dismissed=true
+overflow width=1366 scale=1.5 palette_outside_click_dismissed=true
+ok
+test workspace::tabs::whole49::whole49_related_diagnostic_keeps_direction ... related scale=1 before="Blocked #21 to #22" after=Some("Blocked #21 to #22") target=Some(Tile(NodeId(22)))
+related scale=1.5 before="Blocked #21 to #22" after=Some("Blocked #21 to #22") target=Some(Tile(NodeId(22)))
+ok
+test workspace::tabs::whole49::whole49_remove_active_and_inspected ... ok
+test workspace::whole49_controls::classify_clicks ... classification scale=1 case=same distance=0 active=2 inspected=2
+classification scale=1 case=different-centres distance=21 active=1 inspected=3
+classification scale=1 case=different-edges distance=4 active=1 inspected=3
+classification scale=1 case=different-edges-slow distance=4 active=1 inspected=3
+classification scale=1.5 case=same distance=0 active=2 inspected=2
+classification scale=1.5 case=different-centres distance=21 active=1 inspected=3
+classification scale=1.5 case=different-edges distance=4 active=1 inspected=3
+classification scale=1.5 case=different-edges-slow distance=4 active=1 inspected=3
+ok
+test workspace::whole49_controls::keyboard ... keyboard scale=1 action=mouse-list focused=false text=false saved=true undone=true after_esc=0
+keyboard scale=1 action=key-list focused=false text=false saved=true undone=true after_esc=0
+keyboard scale=1 action=key-tab focused=false text=false saved=true undone=true after_esc=0
+keyboard scale=1.5 action=mouse-list focused=false text=false saved=true undone=true after_esc=0
+keyboard scale=1.5 action=key-list focused=false text=false saved=true undone=true after_esc=0
+keyboard scale=1.5 action=key-tab focused=false text=false saved=true undone=true after_esc=0
+ok
+test workspace::whole49_controls::related ... panel-only scale=1 before="Blocked #21 to #22" after=Some("Blocked #21 to #22") target=Some(Tile(NodeId(22)))
+panel-only scale=1.5 before="Blocked #21 to #22" after=Some("Blocked #21 to #22") target=Some(Tile(NodeId(22)))
+ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 67 filtered out; finished in 0.53s

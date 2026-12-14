@@ -1,0 +1,140 @@
+--- a/desktop/src/main.rs
++++ b/desktop/src/main.rs
+@@ -223,6 +223,7 @@
+             return ExitCode::FAILURE;
+         }
+     };
++    let n = tabs49_fixture(&args);
+     let mut session = match Session::open(&args.project, args.map) {
+         Ok(session) => session,
+         Err(err) => {
+@@ -233,6 +234,7 @@
+     if let Some(level) = args.elevation {
+         session.elevation = Elevation(level);
+     }
++    prime_tabs49(&mut session, n);
+     let bench = match args.bench {
+         Some(mode) => match Session::open(&args.project, args.map) {
+             Ok(mut probe) => {
+@@ -327,6 +329,121 @@
+     }
+ }
+
++fn tabs49_fixture(args: &Args) -> u64 {
++    let (n, digest) = match std::env::var("BDRPG_TABS49_PRIME").as_deref() {
++        Ok("1") => (
++            1,
++            "ec1ebea0a3fab0543d50a8b546455b712924f955cc1e88e6259eb05c1d785cf9",
++        ),
++        Ok("4") => (
++            4,
++            "b2b1bb4347c9f18bdc5f86ced06660fff7be5e36d6e136e9f24bcd3dedadf22c",
++        ),
++        Ok("8") => (
++            8,
++            "cbe6d9bf422d4716bb4d240df58a45dc3820322028c6be35b2c9c0d51cbdfab5",
++        ),
++        _ => panic!("measurement build requires BDRPG_TABS49_PRIME=1, 4 or 8"),
++    };
++    assert!(args.project.as_os_str() == std::ffi::OsStr::new(&format!("native-{n}")));
++    assert_eq!((args.map, args.elevation), (Some(MapId(1)), Some(0)));
++    assert!(args.bench.is_none() && args.capture.is_none());
++    assert!(args.project.symlink_metadata().unwrap().is_dir());
++    let manifest = args.project.join("project.json");
++    assert!(manifest.symlink_metadata().unwrap().is_file());
++    let mut hash = blake3::Hasher::new();
++    hash.update_reader(std::fs::File::open(manifest).unwrap())
++        .unwrap();
++    assert!(
++        hash.finalize().to_string() == digest,
++        "unexpected synthetic fixture"
++    );
++    n
++}
++
++fn prime_tabs49(s: &mut Session, n: u64) {
++    use bdrpg::dungeon::{BoundaryId, BoundaryKind, NodeId};
++    use bdrpg::spatial::{Cell, Side};
++    use editor_model::{BrushShape, BrushSize, Tool};
++
++    let check = |s: &Session, edited: bool| {
++        assert_eq!(s.project().maps().len(), n as usize);
++        assert_eq!(
++            (s.map_id(), s.elevation, s.unsaved()),
++            (MapId(1), Elevation(0), edited)
++        );
++        assert_eq!(s.revision(), if edited { 50 } else { 0 });
++        assert_eq!(
++            (s.tool, s.brush_shape, s.brush_size),
++            (Tool::Floor, BrushShape::Freehand, BrushSize::One)
++        );
++        assert!(s.stroke().is_none());
++        assert_eq!(s.compiled().links().len(), if edited { 6400 } else { 0 });
++        for i in 1..=n {
++            let map = &s.project().maps()[&MapId(i)];
++            assert_eq!(map.name, format!("Dense {i}"));
++            assert_eq!((map.can_undo(), map.can_redo()), (edited, false));
++            let d = map.dungeon();
++            assert_eq!(d.start(), Some(NodeId(i)));
++            assert_eq!((d.floors().len(), d.boundaries().len()), (16384, 32768));
++            assert_eq!(d.next_node_id(), Some(NodeId(16385)));
++            assert_eq!(d.next_boundary_id(), Some(BoundaryId(32769)));
++            assert!(d.transitions().is_empty() && d.stair_runs().is_empty() && !d.exterior_walls());
++            assert_eq!(d.dimensions(), bdrpg::metrics::Dimensions::default());
++            assert_eq!(d.layout(), &bdrpg::layout::Layout::default());
++            let row = 8 * i as i32;
++            for z in 0..128 {
++                for x in 0..128 {
++                    let cell = Cell::new(x, z, 0);
++                    let k = (128 * z + x) as u64;
++                    assert_eq!(d.at(cell), Some(NodeId(k + 1)));
++                    for (offset, side) in [(1, Side::North), (2, Side::West)] {
++                        let wall = d.boundaries()[&cell.edge(side)];
++                        let open = edited
++                            && side == Side::North
++                            && (32..96).contains(&x)
++                            && (row..row + 50).contains(&z);
++                        assert_eq!(wall.id, BoundaryId(2 * k + offset));
++                        assert_eq!(
++                            wall.kind,
++                            if open {
++                                BoundaryKind::Opening
++                            } else {
++                                BoundaryKind::Wall
++                            }
++                        );
++                    }
++                }
++            }
++        }
++    };
++
++    check(s, false);
++    eprintln!("TABS49_CHECKED maps={n} size=128x128 history=empty");
++    let initial = (s.tool, s.brush_shape);
++    (s.tool, s.brush_shape) = (Tool::Opening, BrushShape::Line);
++    for i in 1..=n {
++        assert!(s.open_map(MapId(i)));
++        assert_eq!(
++            (s.map_id(), s.revision(), s.elevation),
++            (MapId(i), 0, Elevation(0))
++        );
++        for step in 0..50 {
++            let z = (8 * i + step) as f32 + 0.1;
++            s.begin_stroke((32.2, z));
++            s.extend_stroke((95.8, z));
++            assert_eq!(s.stroke().unwrap().edges().len(), 64);
++            assert!(s.finish_stroke().unwrap());
++            assert_eq!(s.revision(), (i - 1) * 50 + step + 1);
++            assert_eq!(s.compiled().links().len(), (step as usize + 1) * 128);
++        }
++    }
++    assert!(s.open_map(MapId(1)));
++    (s.tool, s.brush_shape) = initial;
++    check(s, true);
++    eprintln!("TABS49_PRIMED maps={n} edits={} sides_per_edit=64 active=1 revision=50 dirty=true tool=Floor brush=Freehand/One", n * 50);
++}
++
+ /// A reactive app draws one frame per event, but egui lays out a new window size a frame late.
+ fn redraw_after_resize(
+     mut resized: MessageReader<WindowResized>,

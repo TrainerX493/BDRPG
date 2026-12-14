@@ -310,6 +310,16 @@ impl Canvas {
         self.camera = Camera::Manual(view);
     }
 
+    pub fn switch_map(&mut self, view: Option<View>) {
+        self.close_palette();
+        self.camera = view.map_or(Camera::Initial, Camera::Manual);
+        self.drawing = false;
+        self.drawn = None;
+        self.plan = Plan::default();
+        self.inspection.previous = None;
+        self.inspection.reveal = true;
+    }
+
     pub fn frame_map(&mut self) {
         self.camera = Camera::FrameMap;
     }
@@ -375,15 +385,10 @@ impl Canvas {
         let (_, rect) = ui.allocate_space(size);
         let response = ui.interact(rect, MAP_VIEW.into(), Sense::click_and_drag());
         let frame = ui.layout().align_size_within_rect(size, rect);
-        if self
+        let switched = self
             .map
             .replace(session.map_id())
-            .is_some_and(|map| map != session.map_id())
-        {
-            self.close_palette();
-            self.camera = Camera::Initial;
-            self.drawing = false;
-        }
+            .is_some_and(|map| map != session.map_id());
         self.plan.rebuild(session, self.color_elevations);
         let mut view = match self.camera {
             Camera::Initial => initial_view(frame, self.plan.bounds),
@@ -395,7 +400,8 @@ impl Canvas {
             self.set_view(view);
         }
 
-        if !ui.is_enabled() {
+        // Input in this pass still belongs to the map the user saw.
+        if switched || !ui.is_enabled() {
             self.paint(ui, frame, view, session, None, outliner_open);
             return false;
         }

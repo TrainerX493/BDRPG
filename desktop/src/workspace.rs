@@ -2,6 +2,7 @@
 //! and Preview, Inspector and Diagnostics on the right.
 mod diagnostics;
 mod inventory;
+mod tabs;
 
 use crate::dialogs::Dialog;
 use crate::shortcuts::Action;
@@ -15,6 +16,7 @@ use bevy_egui::egui::{
 pub(super) use diagnostics::Diagnostics;
 use editor_model::{BrushShape, BrushSize, FillMode, Session, Tool, EDITABLE_ELEVATIONS};
 pub(super) use inventory::Inventory;
+pub(super) use tabs::MapTabs;
 
 const HEADER: Color32 = Color32::from_rgb(36, 39, 46);
 /// 5.2:1 on the selection colour.
@@ -57,6 +59,10 @@ pub const BRUSHES: [(Tool, Key, &str, &str); 7] = [
 ];
 
 pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
+    editor.sync_tabs();
+    if !editor.left_open {
+        editor.tabs.list_clicks = MapListClicks::default();
+    }
     // A foreground menu would receive the palette's outside click before the canvas.
     if editor.canvas.palette_open() {
         egui::Popup::close_all(root.ctx());
@@ -110,7 +116,10 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     editor.right_open = open != toggle;
 
     egui::CentralPanel::no_frame().show(root, |ui| {
-        egui::Panel::top("tool_options").show(ui, |ui| tool_options(ui, editor));
+        egui::Panel::top("tool_options").show(ui, |ui| {
+            tabs::show(ui, editor);
+            tool_options(ui, editor);
+        });
         egui::CentralPanel::no_frame().show(ui, |ui| {
             let picked_marker = editor.canvas.show(
                 ui,
@@ -270,6 +279,7 @@ fn project_panel(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
         });
     });
     if editor.inventory.is_some() {
+        editor.tabs.list_clicks = MapListClicks::default();
         inventory::show(ui, editor);
         return;
     }
@@ -293,8 +303,7 @@ pub(super) fn project_caption(directory: &std::path::Path) -> (String, String) {
 fn add_map(editor: &mut Editor) {
     match editor.session.add_map("New map") {
         Ok(id) => {
-            editor.session.open_map(id);
-            editor.selected = id;
+            editor.open_from_list(id);
             editor.renaming = Some(Rename {
                 id,
                 text: "New map".into(),
@@ -305,7 +314,124 @@ fn add_map(editor: &mut Editor) {
     }
 }
 
+struct RowPoint {
+    id: MapId,
+    pos: egui::Pos2,
+    time: f64,
+}
+
+#[derive(Default)]
+struct MapListClicks {
+    held: Option<RowPoint>,
+    last: Option<(RowPoint, MapId)>,
+}
+
+enum ListAction {
+    Inspect(MapId),
+    Open(MapId, MapId),
+}
+
+impl MapListClicks {
+    // Keep egui's hit-tested row, but pair its own presses and releases.
+    fn update(
+        &mut self,
+        input: &egui::InputState,
+        options: egui::InputOptions,
+        row: Option<(MapId, &egui::Response)>,
+        mut inspected: MapId,
+    ) -> Option<ListAction> {
+        use egui::{Event, PointerButton::Primary};
+
+        if !input.focused
+            || input.key_pressed(Key::Escape)
+            || input.events.contains(&Event::WindowFocused(false))
+        {
+            *self = Self::default();
+            return None;
+        }
+
+        let range = options.max_click_dist * options.max_click_dist;
+        let mut action = None;
+        for event in &input.events {
+            let (pos, pressed) = match *event {
+                Event::PointerButton {
+                    pos,
+                    button: Primary,
+                    pressed,
+                    ..
+                } => (pos, pressed),
+                Event::PointerMoved(pos)
+                    if self
+                        .held
+                        .as_ref()
+                        .is_some_and(|p| p.pos.distance_sq(pos) > range) =>
+                {
+                    *self = Self::default();
+                    continue;
+                }
+                Event::PointerGone if self.held.is_some() => {
+                    *self = Self::default();
+                    continue;
+                }
+                Event::PointerButton { .. } => {
+                    *self = Self::default();
+                    continue;
+                }
+                _ => continue,
+            };
+            let point = row
+                .filter(|(_, r)| r.interact_rect.contains(pos))
+                .map(|(id, _)| RowPoint {
+                    id,
+                    pos,
+                    time: input.time,
+                });
+            if pressed {
+                if self.held.is_some()
+                    || self.last.as_ref().is_some_and(|(last, _)| {
+                        Some(last.id) != point.as_ref().map(|here| here.id)
+                    })
+                {
+                    self.last = None;
+                }
+                self.held = point;
+                continue;
+            }
+            let previous = self.last.take();
+            let (Some(press), Some(release)) = (self.held.take(), point) else {
+                continue;
+            };
+            if press.id != release.id
+                || !(0.0..=options.max_click_duration).contains(&(release.time - press.time))
+                || press.pos.distance_sq(pos) > range
+            {
+                continue;
+            }
+            if let Some((_, before)) = previous.filter(|(last, _)| {
+                last.id == release.id
+                    && (0.0..options.max_double_click_delay).contains(&(release.time - last.time))
+                    && last.pos.distance_sq(pos) < range
+            }) {
+                return Some(ListAction::Open(release.id, before));
+            }
+            let id = release.id;
+            self.last = Some((release, inspected));
+            inspected = id;
+            action = Some(ListAction::Inspect(id));
+        }
+        action
+    }
+}
+
 fn map_list(ui: &mut egui::Ui, editor: &mut Editor) {
+    let ctx = ui.ctx().clone();
+    let enabled = ui.is_enabled();
+    let can_select = |editor: &Editor| {
+        enabled && inventory::allowed(&ctx, editor) && !egui::Popup::is_any_open(&ctx)
+    };
+    let allowed = can_select(editor);
+    let mut pointer = None;
+    let mut keyboard = None;
     let maps: Vec<(MapId, String)> = editor
         .session
         .project()
@@ -340,17 +466,20 @@ fn map_list(ui: &mut egui::Ui, editor: &mut Editor) {
             } else {
                 "Double-click or press Enter to open"
             });
-        if row.clicked() {
-            editor.selected = id;
-        }
-        if row.double_clicked() || (row.has_focus() && ui.input(|i| i.key_pressed(Key::Enter))) {
-            editor.selected = id;
-            editor.session.open_map(id);
+        if allowed {
+            let clicked = row.clicked_by(egui::PointerButton::Primary);
+            if clicked || row.is_pointer_button_down_on() {
+                pointer = Some((id, row.clone()));
+            } else if inventory::clicked(&row) {
+                let enter = row.has_focus() && ui.input(|i| i.key_pressed(Key::Enter));
+                keyboard = Some((id, row.clone(), enter));
+            }
         }
         row.context_menu(|ui| {
-            if ui.add_enabled(!open, Button::new("Open")).clicked() {
-                editor.selected = id;
-                editor.session.open_map(id);
+            if inventory::clicked(&ui.add_enabled(!open, Button::new("Open")))
+                && inventory::allowed(ui.ctx(), editor)
+            {
+                editor.open_from_list(id);
             }
             if ui.button("Rename").clicked() {
                 editor.renaming = Some(Rename {
@@ -372,6 +501,43 @@ fn map_list(ui: &mut egui::Ui, editor: &mut Editor) {
             }
         });
     }
+    if !allowed || !can_select(editor) {
+        editor.tabs.list_clicks = MapListClicks::default();
+        return;
+    }
+    if let Some((id, response, enter)) = keyboard {
+        editor.tabs.list_clicks = MapListClicks::default();
+        if enter {
+            editor.open_from_list(id);
+            response.surrender_focus();
+        } else {
+            editor.selected = id;
+        }
+        ctx.request_repaint();
+        return;
+    }
+    let options = ui.ctx().options(|options| options.input_options);
+    let action = ui.input(|input| {
+        editor.tabs.list_clicks.update(
+            input,
+            options,
+            pointer.as_ref().map(|(id, row)| (*id, row)),
+            editor.selected,
+        )
+    });
+    match action {
+        Some(ListAction::Inspect(id)) => editor.selected = id,
+        Some(ListAction::Open(id, before)) => {
+            // The first click was shown immediately; the opening pair must not change the old tab.
+            editor.selected = before;
+            editor.open_from_list(id);
+            if let Some((_, row)) = pointer {
+                row.surrender_focus();
+            }
+        }
+        None => return,
+    }
+    ui.ctx().request_repaint();
 }
 
 fn rename_field(ui: &mut egui::Ui, editor: &mut Editor) {
@@ -618,7 +784,7 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
         let width = ui.available_width();
         let revision = label(format!("Revision {}", session.revision()), width);
         let state = if session.unsaved() {
-            "\u{25cf} Unsaved"
+            "\u{2022} Unsaved"
         } else {
             "Saved"
         };
@@ -830,6 +996,366 @@ mod tests {
         assert_eq!(editor.session.project().maps()[&added].name, "Cellars");
     }
 
+    #[test]
+    fn map_tabs_restore_the_view_elevation_and_inspected_row_without_editing() {
+        use crate::canvas::View;
+
+        let root = tempfile::tempdir().unwrap();
+        let mut harness = harness(root.path());
+        let editor = harness.state_mut();
+        let first = editor.session.map_id();
+        let quay = editor.session.add_map("Quay").unwrap();
+        let keep = editor.session.add_map("Keep").unwrap();
+        editor.session.begin_stroke((0.5, 0.5));
+        assert!(editor.session.finish_stroke().unwrap());
+        editor.session.save().unwrap();
+        let view = View::new(vec2(5.0, 6.0), 24.);
+        editor.canvas.set_view(view);
+        editor.session.elevation = Elevation(3);
+        harness.run();
+        let single = harness.state().canvas.drawn.unwrap().0;
+
+        harness
+            .get_by_role_and_label(Role::Button, "2  Quay")
+            .focus();
+        harness.run();
+        harness.key_press(Key::Enter);
+        harness.run();
+        let editor = harness.state_mut();
+        assert_eq!(editor.session.map_id(), quay);
+        assert_eq!(editor.session.elevation, Elevation(0));
+        assert!(!editor.session.can_undo());
+        assert!(editor.session.compiled().floors().is_empty());
+        let other = View::new(vec2(-10., 30.), 55.);
+        editor.canvas.set_view(other);
+        editor.session.elevation = Elevation(-4);
+        harness
+            .get_by_role_and_label(Role::Button, "3  Keep")
+            .click();
+        harness.run();
+        assert_eq!(harness.state().selected, keep);
+        assert_eq!(harness.state().session.map_id(), quay);
+
+        harness.state_mut().session.begin_stroke((1.5, 1.5));
+        harness
+            .get_by_role_and_label(Role::Button, "1 · Map 1")
+            .click();
+        harness.run();
+        let editor = harness.state();
+        assert_eq!((editor.session.map_id(), editor.selected), (first, first));
+        assert_eq!(editor.session.elevation, Elevation(3));
+        let (rect, restored) = editor.canvas.drawn.unwrap();
+        assert!(rect.top() > single.top());
+        assert_eq!((restored.center, restored.zoom), (view.center, view.zoom));
+        assert!(editor.session.stroke().is_none());
+        assert!(editor.session.can_undo());
+        assert_eq!(editor.session.revision(), 1);
+        assert_eq!(editor.session.compiled().floors().len(), 1);
+
+        harness
+            .get_by_role_and_label(Role::Button, "2 · Quay")
+            .click();
+        harness.run();
+        let editor = harness.state();
+        assert_eq!((editor.session.map_id(), editor.selected), (quay, keep));
+        assert_eq!(editor.session.elevation, Elevation(-4));
+        let (_, restored) = editor.canvas.drawn.unwrap();
+        assert_eq!((restored.center, restored.zoom), (other.center, other.zoom));
+        harness.get_by_role_and_label(Role::Button, "×").click();
+        harness.run();
+        let editor = harness.state();
+        assert_eq!(editor.canvas.drawn.unwrap().0, single);
+        assert_eq!((editor.session.map_id(), editor.selected), (quay, keep));
+        assert_eq!(editor.session.project().maps().len(), 3);
+        assert!(!editor.session.unsaved());
+    }
+
+    #[test]
+    fn map_tabs_double_click_keeps_the_outgoing_inspection() {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = crate::shortcuts::tests::editor(root.path());
+        for name in ["Court", "Walk", "Pier"] {
+            editor.session.add_map(name).unwrap();
+        }
+        let mut harness = Harness::builder()
+            .with_size(vec2(1280., 720.))
+            .with_step_dt(1. / 30.)
+            .with_max_steps(12)
+            .build_ui_state(show, editor);
+        harness.run();
+        let mut check = |label: &str, clicks, active, inspected| {
+            let button = harness.get_by_role_and_label(Role::Button, label);
+            for _ in 0..clicks {
+                button.click();
+            }
+            harness.run_steps(4);
+            assert_eq!(harness.state().session.map_id(), MapId(active), "{label}");
+            assert_eq!(harness.state().selected, MapId(inspected), "{label}");
+        };
+        check("2  Court", 2, 2, 2);
+        check("3  Walk", 2, 3, 3);
+        check("2 · Court", 1, 2, 2);
+        check("1 · Map 1", 1, 1, 1);
+        check("4  Pier", 1, 1, 4);
+        check("3  Walk", 2, 3, 3);
+        check("1 · Map 1", 1, 1, 4);
+    }
+
+    fn tab_workspace(root: &std::path::Path, scale: f32) -> Harness<'static, Editor> {
+        let mut editor = crate::shortcuts::tests::editor(root);
+        editor.session.add_map("Court").unwrap();
+        editor.session.add_map("Walk").unwrap();
+        editor.session.save().unwrap();
+        let mut h = Harness::builder()
+            .with_size(vec2(1366., 768.) / scale)
+            .with_pixels_per_point(scale)
+            .with_step_dt(1. / 60.)
+            .with_max_steps(64)
+            .build_ui_state(
+                |ui, editor| {
+                    crate::shortcuts::route(ui.ctx(), editor);
+                    show(ui, editor);
+                },
+                editor,
+            );
+        h.run();
+        h
+    }
+
+    fn queue_map_list_button(h: &mut Harness<'_, Editor>, pos: egui::Pos2, pressed: bool) {
+        h.input_mut().events.push(egui::Event::PointerButton {
+            pos,
+            pressed,
+            button: egui::PointerButton::Primary,
+            modifiers: egui::Modifiers::NONE,
+        });
+    }
+
+    fn queue_map_list_click(h: &mut Harness<'_, Editor>, pos: egui::Pos2) {
+        h.input_mut().events.push(egui::Event::PointerMoved(pos));
+        queue_map_list_button(h, pos, true);
+        queue_map_list_button(h, pos, false);
+    }
+
+    #[test]
+    fn map_tabs_open_only_on_a_pair_of_clicks_on_the_same_row() {
+        for scale in [1., 1.5] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = tab_workspace(root.path(), scale);
+            let court = h.get_by_label("2  Court").rect().center_bottom() - vec2(0., 0.5);
+            let walk = h.get_by_label("3  Walk").rect().center_top() + vec2(0., 0.5);
+            assert!(court.distance(walk) < 6.);
+            for (pos, count, open, selected) in [
+                (court, 1, 1, 2),
+                (walk, 1, 1, 3),
+                (court, 1, 1, 2),
+                (court, 1, 2, 2),
+                (walk, 2, 3, 3),
+            ] {
+                for _ in 0..count {
+                    queue_map_list_click(&mut h, pos);
+                }
+                h.run_steps(3);
+                assert_eq!(h.state().session.map_id(), MapId(open));
+                assert_eq!(h.state().selected, MapId(selected));
+            }
+            h.get_by_label("1 · Map 1").click();
+            h.run();
+            assert_eq!(h.state().selected, MapId(3));
+            h.get_by_label("2 · Court").click();
+            h.run();
+            assert_eq!(h.state().selected, MapId(2));
+        }
+    }
+
+    #[test]
+    fn map_tabs_time_the_two_clicks_on_that_row() {
+        for scale in [1., 1.5] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = tab_workspace(root.path(), scale);
+            let court = h.get_by_label("2  Court").rect().center();
+            let walk = h.get_by_label("3  Walk").rect().center();
+            queue_map_list_click(&mut h, walk);
+            h.run_steps(5);
+            queue_map_list_click(&mut h, court);
+            h.run_steps(24);
+            queue_map_list_click(&mut h, court);
+            h.step();
+            assert_eq!(
+                h.state().session.map_id(),
+                MapId(1),
+                "the pair was 400 ms apart"
+            );
+            assert_eq!(h.state().selected, MapId(2));
+
+            h.input_mut().events.extend([
+                egui::Event::WindowFocused(false),
+                egui::Event::WindowFocused(true),
+            ]);
+            h.step();
+            queue_map_list_click(&mut h, court);
+            h.step();
+            assert_eq!(
+                h.state().session.map_id(),
+                MapId(1),
+                "focus loss broke the pair"
+            );
+
+            queue_map_list_click(&mut h, court);
+            h.run();
+            assert_eq!(
+                h.state().session.map_id(),
+                MapId(2),
+                "a fresh quick pair opens"
+            );
+        }
+    }
+
+    #[test]
+    fn map_tabs_do_not_pair_a_release_with_the_next_click() {
+        for scale in [1., 1.5] {
+            for same_row in [false, true] {
+                let root = tempfile::tempdir().unwrap();
+                let mut h = tab_workspace(root.path(), scale);
+                let court = h.get_by_label("2  Court").rect().center_bottom() - vec2(0., 0.5);
+                let walk = h.get_by_label("3  Walk").rect().center_top() + vec2(0., 0.5);
+                let start = if same_row { walk } else { court };
+                h.hover_at(start);
+                h.step();
+                queue_map_list_button(&mut h, start, true);
+                h.step();
+                h.input_mut().events.push(egui::Event::PointerMoved(walk));
+                queue_map_list_button(&mut h, walk, false);
+                queue_map_list_click(&mut h, walk);
+                h.run();
+                assert_eq!(
+                    h.state().session.map_id(),
+                    MapId(if same_row { 3 } else { 1 })
+                );
+                assert_eq!(h.state().selected, MapId(3));
+            }
+        }
+    }
+
+    #[test]
+    fn map_tabs_and_rows_release_keyboard_focus_for_save_and_undo() {
+        for scale in [1., 1.5] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = tab_workspace(root.path(), scale);
+            for (label, id) in [("2  Court", 2), ("1 · Map 1", 1), ("1 · Map 1", 1)] {
+                for _ in 0..80 {
+                    if h.get_by_label(label).is_focused() {
+                        break;
+                    }
+                    h.key_press(Key::Tab);
+                    h.run();
+                }
+                assert!(h.get_by_label(label).is_focused());
+                h.key_press(Key::Enter);
+                h.run();
+                let session = &mut h.state_mut().session;
+                assert_eq!(session.map_id(), MapId(id));
+                session.begin_stroke((0.5, 0.5));
+                assert!(session.finish_stroke().unwrap());
+                assert!(session.unsaved());
+                let ctrl = egui::Modifiers::COMMAND | egui::Modifiers::CTRL;
+                h.key_press_modifiers(ctrl, Key::S);
+                h.run();
+                assert!(!h.state().session.unsaved(), "{label}");
+                h.key_press_modifiers(ctrl, Key::Z);
+                h.run();
+                assert!(h.state().session.can_redo(), "{label}");
+                assert_eq!(h.state().session.revision(), 0);
+            }
+        }
+    }
+
+    #[test]
+    fn map_tabs_reveal_the_active_map_and_reset_with_the_project() {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = crate::shortcuts::tests::editor(root.path());
+        for _ in 2..=8 {
+            editor.session.add_map("Hall").unwrap();
+        }
+        let mut harness = Harness::builder()
+            .with_size(vec2(1366., 768.) / 1.5)
+            .with_pixels_per_point(1.5)
+            .with_step_dt(1. / 30.)
+            .with_max_steps(32)
+            .build_ui_state(show, editor);
+        harness.run();
+        let single = harness.state().canvas.drawn.unwrap().0;
+        let row = harness.get_by_role_and_label(Role::Button, "2  Hall");
+        row.click();
+        row.click();
+        harness.run();
+        assert_eq!(harness.state().session.map_id(), MapId(2));
+        for id in 3..=8 {
+            let row = format!("{id}  Hall");
+            harness.get_by_role_and_label(Role::Button, &row).focus();
+            harness.run();
+            harness.key_press(Key::Enter);
+            harness.run();
+        }
+        let canvas = harness.state().canvas.drawn.unwrap().0;
+        let active = "8 · Hall";
+        harness.get_by_role_and_label(Role::Button, active).hover();
+        harness.event(egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Point,
+            delta: vec2(0., 500.),
+            phase: egui::TouchPhase::Move,
+            modifiers: egui::Modifiers::NONE,
+        });
+        harness.run();
+        assert!(harness
+            .query_by_role_and_label(Role::Button, active)
+            .is_none_or(|tab| tab.rect().left() >= canvas.right()));
+        harness
+            .get_by_role_and_label(Role::Button, "8  Hall")
+            .focus();
+        harness.run();
+        harness.key_press(Key::Enter);
+        harness.run();
+        let revealed = harness.get_by_role_and_label(Role::Button, active).rect();
+        assert!(canvas.left() <= revealed.left() && revealed.right() <= canvas.right());
+
+        let name = "Lantern hall ".repeat(12);
+        assert!(harness.state_mut().session.rename_map(MapId(8), &name));
+        harness.run();
+        let title = format!("8 · {}", name.trim());
+        let tab = harness.get_by_role_and_label(Role::Button, &title);
+        assert_eq!(tab.accesskit_node().toggled(), Some(Toggled::True));
+        let canvas = harness.state().canvas.drawn.unwrap().0;
+        assert!(canvas.left() <= tab.rect().left() && tab.rect().right() <= canvas.right());
+        assert!(tab.rect().bottom() <= harness.get_by_label("Map View").rect().top());
+        assert!(canvas.height() >= crate::palette::SIZE.y);
+        let printed = harness
+            .output()
+            .shapes
+            .iter()
+            .find_map(|shape| match &shape.shape {
+                egui::Shape::Text(t) if t.galley.text() == title => {
+                    assert!(shape.clip_rect.contains_rect(t.visual_bounding_rect()));
+                    Some(t.galley.rows[0].text())
+                }
+                _ => None,
+            })
+            .expect("active tab label");
+        assert!(
+            printed.starts_with("8 · Lantern") && printed.ends_with('…'),
+            "{printed}"
+        );
+
+        let fresh = Session::create(&root.path().join("fresh")).unwrap();
+        harness.state_mut().replace_session(fresh);
+        harness.run();
+        assert!(harness
+            .query_by_role_and_label(Role::Button, &title)
+            .is_none());
+        assert_eq!(harness.state().canvas.drawn.unwrap().0, single);
+        assert_eq!(harness.state().selected, MapId(1));
+    }
+
     /// Opens the context menu of the map row whose label starts with the map's id.
     fn open_row_menu(harness: &mut Harness<'static, Editor>, id: u64) {
         let row = format!("{id}  ");
@@ -937,12 +1463,18 @@ mod tests {
                     };
                     if text.galley.text() == label {
                         assert!(shape.clip_rect.contains_rect(rect), "{label}: {rect:?}");
-                        return text.galley.rows[0].text();
+                        let row = text.galley.rows[0].text();
+                        let font = &text.galley.job.sections[0].format.font_id;
+                        assert!(
+                            h.ctx.fonts_mut(|fonts| fonts.has_glyphs(font, &row)),
+                            "Missing glyph in {row:?} for {font:?}"
+                        );
+                        return row;
                     }
                 }
                 panic!("Status label not painted: {label}");
             };
-            assert_eq!(visible(&h, "● Unsaved"), "● Unsaved");
+            assert_eq!(visible(&h, "• Unsaved"), "• Unsaved");
             assert_eq!(visible(&h, warning), warning);
             assert!(visible(&h, &message).starts_with("Could not save"));
             assert!(visible(&h, &format!("Map {}: {name}", id.0)).starts_with("Map 1: Gal"));

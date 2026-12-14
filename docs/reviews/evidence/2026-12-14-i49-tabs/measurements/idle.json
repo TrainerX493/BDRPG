@@ -1,0 +1,26 @@
+[
+  {
+    "release": "base",
+    "seconds": 3.0014,
+    "ticks": 3,
+    "clock_hz": 100
+  },
+  {
+    "release": "candidate",
+    "seconds": 3.0014,
+    "ticks": 4,
+    "clock_hz": 100
+  },
+  {
+    "release": "candidate",
+    "seconds": 3.0016,
+    "ticks": 4,
+    "clock_hz": 100
+  },
+  {
+    "release": "base",
+    "seconds": 3.0014,
+    "ticks": 3,
+    "clock_hz": 100
+  }
+]

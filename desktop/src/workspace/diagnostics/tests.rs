@@ -159,6 +159,145 @@ fn drawn(h: &App) -> (usize, bool, bool) {
 }
 
 #[test]
+fn map_tabs_replace_the_graph_even_with_both_sidebars_closed() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = app(&root, fixture(), vec2(1366., 768.), 1.5);
+    toggle(&mut h, "Links");
+    let blocked = "Blocked #21 to #22";
+    let target = Some(Target::Tile(NodeId(21)));
+    h.get_by_label(blocked).click();
+    h.run();
+    assert_selected(&h, blocked, target);
+    assert_eq!(drawn(&h), (4, true, true));
+
+    let editor = h.state_mut();
+    editor.left_open = false;
+    editor.right_open = false;
+    editor.open_from_list(MapId(2));
+    h.run();
+    let editor = h.state();
+    assert!(editor.session.compiled().links().is_empty());
+    assert_eq!(drawn(&h), (0, false, false));
+    let problems = &editor.canvas.diagnostics;
+    assert!(problems.show_links && problems.selected().is_none());
+    assert_eq!(problems.rows.len(), 1);
+    assert_eq!(problems.rows[0].label, "Missing start");
+
+    h.get_by_label("1 · Abbey").click();
+    h.run();
+    assert_eq!(drawn(&h), (4, true, true));
+    h.state_mut().right_open = true;
+    h.run();
+    assert_selected(&h, blocked, target);
+    assert!(!h.state().session.unsaved());
+}
+
+#[test]
+fn map_tabs_keep_the_directed_problem_when_inspecting_its_destination() {
+    for scale in [1., 1.5] {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = app(&root, fixture(), vec2(1366., 768.), scale);
+        h.get_by_label("2  Empty").focus();
+        h.run();
+        h.key_press(egui::Key::Enter);
+        h.run();
+        h.get_by_label("1 · Abbey").click();
+        h.run();
+        let forward = "Blocked #21 to #22";
+        let target = Some(Target::Tile(NodeId(22)));
+        h.get_by_label(forward).click_secondary();
+        h.run();
+        h.get_by_label("Inspect Tile Space #22").click();
+        h.run();
+        assert_selected(&h, forward, target);
+
+        // This transient first row disappears on switching maps.
+        h.state_mut().session.set_start(NodeId(999)).unwrap_err();
+        h.run();
+        h.get_by_label("2 · Empty").click();
+        h.run();
+        h.get_by_label("Missing start").click();
+        h.run();
+        assert_selected(&h, "Missing start", None);
+        h.get_by_label("1 · Abbey").click();
+        h.run();
+        assert_selected(&h, forward, target);
+        h.get_by_label("Map List").click();
+        h.run();
+        assert!(h.state().canvas.diagnostics.selected().is_none());
+        h.get_by_label("Outliner").click();
+        h.run();
+        assert_selected(&h, forward, target);
+
+        h.get_by_label("2 · Empty").click();
+        h.run();
+        assert_selected(&h, "Missing start", None);
+        h.get_by_role(Role::ComboBox).click();
+        h.run();
+        h.get_by_label("Start").click();
+        h.run();
+        h.get_by_label("1 · Abbey").click();
+        h.run();
+        assert!(h.state().canvas.diagnostics.selected().is_none());
+        h.get_by_role(Role::ComboBox).click();
+        h.run();
+        h.get_by_label("All kinds").click();
+        h.run();
+        assert_selected(&h, forward, target);
+        assert!(!h.state().session.unsaved());
+
+        let session = &mut h.state_mut().session;
+        session.tool = editor_model::Tool::Clear;
+        session.begin_stroke((0.99, 1.5));
+        assert!(session.finish_stroke().unwrap());
+        h.run();
+        let editor = h.state();
+        assert_eq!(editor.canvas.inspection.current(&editor.session), target);
+        assert!(editor.canvas.diagnostics.selected().is_none());
+        assert!(editor
+            .canvas
+            .diagnostics
+            .rows
+            .iter()
+            .all(|r| r.kind != Kind::BlockedLink));
+    }
+}
+
+#[test]
+fn map_tabs_restore_the_explicit_diagnostic_when_widening_a_filter() {
+    for scale in [1., 1.5] {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = app(&root, fixture(), vec2(1366., 768.), scale);
+        h.state_mut().open_from_list(MapId(2));
+        h.run();
+        h.get_by_label("1 · Abbey").click();
+        h.run();
+        let start = "Start blocked · #11";
+        let floor = "No room to stand · #11";
+        let target = Some(Target::Tile(NodeId(11)));
+        h.get_by_role_and_label(Role::Button, start)
+            .click_secondary();
+        h.run();
+        h.get_by_label("Inspect Tile Space #11").click();
+        h.run();
+        assert_selected(&h, start, target);
+        for (filter, expected) in [("No room to stand", floor), ("All kinds", start)] {
+            h.get_by_role(Role::ComboBox).click();
+            h.run();
+            h.get_by_label(filter).click();
+            h.run();
+            assert_selected(&h, expected, target);
+        }
+        h.get_by_label("2 · Empty").click();
+        h.run();
+        h.get_by_label("1 · Abbey").click();
+        h.run();
+        assert_selected(&h, start, target);
+        assert!(!h.state().session.unsaved());
+    }
+}
+
+#[test]
 fn filters_and_independent_overlay_switches_change_the_drawing_not_the_map() {
     let root = tempfile::tempdir().unwrap();
     let mut h = app(&root, fixture(), vec2(1366., 768.), 1.5);

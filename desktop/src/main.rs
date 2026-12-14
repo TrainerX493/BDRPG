@@ -159,6 +159,7 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
 struct Editor {
     session: Session,
     canvas: Canvas,
+    tabs: workspace::MapTabs,
     message: Option<String>,
     was_focused: bool,
     bench: Option<bench::Bench>,
@@ -188,6 +189,7 @@ impl Editor {
     ) -> Self {
         Self {
             selected: session.map_id(),
+            tabs: workspace::MapTabs::new(session.map_id()),
             inventory: None,
             keymap,
             session,
@@ -205,6 +207,7 @@ impl Editor {
 
     fn replace_session(&mut self, session: Session) {
         self.selected = session.map_id();
+        self.tabs = workspace::MapTabs::new(session.map_id());
         self.inventory = None;
         self.session = session;
         self.canvas = Canvas::new(None);

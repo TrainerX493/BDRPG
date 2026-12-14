@@ -43,7 +43,32 @@ The example installs a counting global allocator that tracks live requested heap
 
 `*_rss_delta_kib` is the growth of `VmRSS` from `/proc/self/status` since just before the first edit. It includes allocator retention and other process memory, and prints `unavailable` off Linux. The load column is the one-minute average from `/proc/loadavg`, so it lags short runs. Measurements cover the kernel's editing and history calls only; window input, compilation, rendering and disk access are separate.
 
-## Results
+## Map tabs and aggregate history · 2026-12-14
+
+The [owner’s budget](https://github.com/TrainerX493/BDRPG/issues/28#issuecomment-7654200903) is **256 MiB of retained undo history across edited maps**. On 2026-12-14 UTC the owner clarified that this replaces the process RSS criterion in [#49](https://github.com/TrainerX493/BDRPG/issues/49). Count active maps, inactive maps and maps whose tabs were closed. Keep up to 50 revisions per map.
+
+Report native process RSS separately. It also includes current and saved maps, the active compiled map, graphics and memory held by the allocator. After eight clean tours of eight maps, master used 383.6 MiB and the candidate used 396.0 MiB. The 12.4 MiB difference matters even though it is outside the undo budget. The last three candidate returns held at 396.0 MiB, and live Rust allocations stayed between 106.09 and 106.40 MiB through all 64 switches. This does not establish a leak or prove there are none. See the [replay, samples and limitations](reviews/evidence/2026-12-14-i49-tabs/) and [pinned comparisons](https://github.com/TrainerX493/BDRPG/tree/f7c0d2b504da945d4e33574163292039b7b40ff5/branch-p2-i49-switch-map-tabs).
+
+At #49, the eight-map test exposed a problem with the original 16-row bands: 50 wide strokes across two bands per map retained 349.7 MiB. Boundaries now share four rows per column, cell occupancy keeps 16, and floor and boundary IDs group 32 consecutive values instead of 128. Key order, persisted IDs and the 50-step undo limit are unchanged.
+
+The following runs measure retained history after 50 edits and a full undo and redo on each of eight dense 128² maps. They exclude the current maps and fixed project overhead:
+
+| Workload | Original H1 | Map tabs |
+|---|---:|---:|
+| Opening, 64 north sides per row | 108.3 MiB | 94.7 MiB |
+| Full-width line across two bands | 349.7 MiB | 143.9 MiB |
+| Perimeter | 364.8 MiB | 159.3 MiB |
+| U / L | 234.0 / 215.2 MiB | 163.1 / 166.2 MiB |
+| Erase a column of 96, row-major IDs | 243.8 MiB | 125.2 MiB |
+| Erase alternate rows, column-major IDs | 539.7 MiB | 234.7 MiB |
+
+A row-major map puts the IDs of a vertical stroke far apart. Smaller ID groups keep an erase from copying 128 records just to drop one. The tradeoff is a larger bucket index on every revision. Dense saved-map indices grow from 72,096 to 204,384 bytes per map. The sparse fixture's current heap grows from 2,256 to 2,971 KiB. A dense 64-wall column log grows from 4,184 to 10,525 KiB.
+
+Three alternating release comparisons on the development host used `history_cost 128`, `history_cost 128 dense` and `compile_cost 128`. Median dense fill time for 50 transactions rose from 1.22 to 3.40 ms. Median p95 eviction rose from 81 to 187 µs. Compile medians were 38.76 and 38.68 ms. These kernel timings do not measure editor frame time.
+
+This is not an enforced maximum. One broad zigzag workload still retained 43.1 MiB **per map**. Six such histories could exceed the budget. Never drop undo steps to hide a cost. Recheck when new tools touch more of a map.
+
+## Original H1 results · 2026-12-11
 
 Release build on the development host, an Intel Core i7-1185G7 (8 threads, `powersave` governor), 2026-12-11. Before is master at `56c1a40`, with whole-map snapshots, measured with the current `history_cost` built against that commit's kernel, because the example there lacked the in-map workloads; after is H1 (#43) with 16-row bands. Five runs alternated before and after for the sparse fixture, the dense fixture and `compile_cost 128`, at load 2.0–2.3. Each cell gives the median and the range. Heap sizes were identical in every run.
 
@@ -80,7 +105,7 @@ Cells and edges order by x first, so a bucket can only hold part of one column, 
 
 Sixteen rows give the smallest sum for in-map row and column strokes on the dense map. Eight rows save 1 MiB on the row stroke and lower the full-width and band-line cases (19.2 and 31.1 MiB against 23.6 and 43.7 MiB), but cost 3 MiB more on the column stroke and the outside workload, and more map heap. `compile_cost 128` was flat across heights (39.5–41.5 ms).
 
-## Reading the results
+### Reading the original results
 
 - **Memory.** A revision keeps the buckets its transaction touched plus its own bucket index, and never more than one copy of the map. On a filled 128² map, 50 strokes of 64 walls inside the map keep 3.2–5.1 MiB with sparse walls and 4.1–13.5 MiB with dense walls, and full-width strokes keep 7.2 and 23.6 MiB, against 73.1 and 261.8 MiB with whole snapshots. Logs share nothing across maps, so four sparse maps edited with 64-wall rows keep 20.5 MiB, down from 295 MiB.
 - **Cost of the buckets.** The sparse map takes 51 % more heap than before (2,256 against 1,497 KiB) and the dense one 4 % more, because each short bucket carries its own tree and `Arc` header.

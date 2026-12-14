@@ -1,0 +1,93 @@
+head=ff0954c5185c82d6681c07d223eb52311b4f64bc utc=2026-12-14T02:06:47Z
+rustc 1.100.1 (20ddd0171 2026-11-25)
+fb1d9e0b37fe75cdee1aad457665c2554fa13f3bf255406552a31962737b01b2  examples/history_cost.rs
+ca6caa9a48a46a5e47fae38cf809ee08d2c017bf723ebc6205f76ee909ea3313  Cargo.lock
+3e0958ce9f8848c0435512d287a052c12cff0dcdbea0129f6b3a444a59114ce2  run.sh
+b881c0b350e540fdf8a3f0b2a06205e95ccfdca7328a8de94b9b5735726807c4  probe.rs
+6f73220d632be9c341ef6765871a3ccf8cdc4345c1b2c8921e2f57dda0cce08c  combined.rs
+8fedbc0b040b1e2b752d5ae8445912e65a55abd848b2c2ed52c83c67feec480a  probe
+maps=1 5cf7e9d2093b4f2cebfdd7aef8734269be4c68c4aa796c4a5fb2e8883c49cf31  project.json
+maps=1 size=128x128 dense=true steps=50 sides=64 two_bands=false
+stage=shell rss_kib=3080 hwm_kib=3080 live_B=1685 session_B=0
+stage=opened rss_kib=33760 hwm_kib=33760 live_B=9676293 session_B=9674608
+stage=visited rss_kib=33760 hwm_kib=33760 live_B=9676293 session_B=9674608
+visited_growth_B=0
+stage=edited rss_kib=60188 hwm_kib=60188 live_B=23130261 session_B=23128576
+phase=Edit operations=50 elapsed_ms=2461
+stage=undone rss_kib=60188 hwm_kib=60188 live_B=22089725 session_B=22088040
+phase=Undo operations=50 elapsed_ms=4733
+stage=redone rss_kib=60188 hwm_kib=60188 live_B=23151765 session_B=23150080
+phase=Redo operations=50 elapsed_ms=6853
+stage=released rss_kib=42440 hwm_kib=60064 live_B=1685 session_B=0
+account=visited maps_B=5250240 project_metadata_B=4783 saved_indices_B=204384 active_compile_B=4211488 history_B=0 session_other_B=3713
+budget_B=268435456 history_with_other_B=3713 history_headroom_B=268435456 within=true
+account=edited maps_B=5250240 project_metadata_B=4783 saved_indices_B=204384 active_compile_B=5273528 history_B=12390592 session_other_B=5049
+budget_B=268435456 history_with_other_B=12395641 history_headroom_B=256044864 within=true
+account=undone maps_B=5250240 project_metadata_B=4783 saved_indices_B=204384 active_compile_B=4211488 history_B=12411584 session_other_B=5561
+budget_B=268435456 history_with_other_B=12417145 history_headroom_B=256023872 within=true
+account=redone maps_B=5250240 project_metadata_B=4783 saved_indices_B=204384 active_compile_B=5273528 history_B=12411584 session_other_B=5561
+budget_B=268435456 history_with_other_B=12417145 history_headroom_B=256023872 within=true
+maps=4 da5673a7babb0ccb43a0e16ad1fcf1eef6ea08cfbf448d44b4276839cb131d70  project.json
+maps=4 size=128x128 dense=true steps=50 sides=64 two_bands=false
+stage=shell rss_kib=3084 hwm_kib=3084 live_B=1685 session_B=0
+stage=opened rss_kib=50176 hwm_kib=62324 live_B=26040198 session_B=26038513
+stage=visited rss_kib=61088 hwm_kib=62324 live_B=26040198 session_B=26038513
+visited_growth_B=0
+stage=edited rss_kib=115564 hwm_kib=115564 live_B=76667478 session_B=76665793
+phase=Edit operations=200 elapsed_ms=9289
+stage=undone rss_kib=115564 hwm_kib=115564 live_B=75691454 session_B=75689769
+phase=Undo operations=200 elapsed_ms=18196
+stage=redone rss_kib=115564 hwm_kib=115564 live_B=76753494 session_B=76751809
+phase=Redo operations=200 elapsed_ms=27008
+stage=released rss_kib=115564 hwm_kib=115564 live_B=1685 session_B=0
+account=visited maps_B=21000960 project_metadata_B=4816 saved_indices_B=817536 active_compile_B=4211488 history_B=0 session_other_B=3713
+budget_B=268435456 history_with_other_B=3713 history_headroom_B=268435456 within=true
+account=edited maps_B=21000960 project_metadata_B=4816 saved_indices_B=817536 active_compile_B=5273528 history_B=49562368 session_other_B=6585
+budget_B=268435456 history_with_other_B=49568953 history_headroom_B=218873088 within=true
+account=undone maps_B=21000960 project_metadata_B=4816 saved_indices_B=817536 active_compile_B=4211488 history_B=49646336 session_other_B=8633
+budget_B=268435456 history_with_other_B=49654969 history_headroom_B=218789120 within=true
+account=redone maps_B=21000960 project_metadata_B=4816 saved_indices_B=817536 active_compile_B=5273528 history_B=49646336 session_other_B=8633
+budget_B=268435456 history_with_other_B=49654969 history_headroom_B=218789120 within=true
+maps=8 d4cc2e177385f722c87cb014ce0370bbe12ef9f6cd7eeb96ae1ee07ab58b265b  project.json
+maps=8 size=128x128 dense=true steps=50 sides=64 two_bands=false
+stage=shell rss_kib=3112 hwm_kib=3112 live_B=1685 session_B=0
+stage=opened rss_kib=66532 hwm_kib=115368 live_B=47858738 session_B=47857053
+stage=visited rss_kib=77876 hwm_kib=115368 live_B=47858738 session_B=47857053
+visited_growth_B=0
+stage=edited rss_kib=172220 hwm_kib=187488 live_B=148050434 session_B=148048749
+phase=Edit operations=400 elapsed_ms=19046
+stage=undone rss_kib=172220 hwm_kib=189832 live_B=147160426 session_B=147158741
+phase=Undo operations=400 elapsed_ms=38340
+stage=redone rss_kib=190140 hwm_kib=190140 live_B=148222466 session_B=148220781
+phase=Redo operations=400 elapsed_ms=57027
+stage=released rss_kib=172124 hwm_kib=189832 live_B=1685 session_B=0
+account=visited maps_B=42001920 project_metadata_B=4860 saved_indices_B=1635072 active_compile_B=4211488 history_B=0 session_other_B=3713
+budget_B=268435456 history_with_other_B=3713 history_headroom_B=268435456 within=true
+account=edited maps_B=42001920 project_metadata_B=4860 saved_indices_B=1635072 active_compile_B=5273528 history_B=99124736 session_other_B=8633
+budget_B=268435456 history_with_other_B=99133369 history_headroom_B=169310720 within=true
+account=undone maps_B=42001920 project_metadata_B=4860 saved_indices_B=1635072 active_compile_B=4211488 history_B=99292672 session_other_B=12729
+budget_B=268435456 history_with_other_B=99305401 history_headroom_B=169142784 within=true
+account=redone maps_B=42001920 project_metadata_B=4860 saved_indices_B=1635072 active_compile_B=5273528 history_B=99292672 session_other_B=12729
+budget_B=268435456 history_with_other_B=99305401 history_headroom_B=169142784 within=true
+maps=8 size=128x128 dense=true steps=50 sides=256 two_bands=true
+stage=shell rss_kib=3012 hwm_kib=3012 live_B=1682 session_B=0
+stage=opened rss_kib=66436 hwm_kib=115336 live_B=47858735 session_B=47857053
+stage=visited rss_kib=82564 hwm_kib=115336 live_B=47858735 session_B=47857053
+visited_growth_B=0
+stage=edited rss_kib=236032 hwm_kib=236032 live_B=198597991 session_B=198596309
+phase=Edit operations=400 elapsed_ms=18658
+stage=undone rss_kib=239248 hwm_kib=239248 live_B=198770023 session_B=198768341
+phase=Undo operations=400 elapsed_ms=37215
+stage=redone rss_kib=239248 hwm_kib=239248 live_B=198770023 session_B=198768341
+phase=Redo operations=400 elapsed_ms=55348
+stage=released rss_kib=239248 hwm_kib=239248 live_B=1682 session_B=0
+account=visited maps_B=42001920 project_metadata_B=4860 saved_indices_B=1635072 active_compile_B=4211488 history_B=0 session_other_B=3713
+budget_B=268435456 history_with_other_B=3713 history_headroom_B=268435456 within=true
+maps_edited=6 project_growth_B=113050752
+account=edited maps_B=42001920 project_metadata_B=4860 saved_indices_B=1635072 active_compile_B=4211488 history_B=150734336 session_other_B=8633
+budget_B=268435456 history_with_other_B=150742969 history_headroom_B=117701120 within=true
+account=undone maps_B=42001920 project_metadata_B=4860 saved_indices_B=1635072 active_compile_B=4211488 history_B=150902272 session_other_B=12729
+budget_B=268435456 history_with_other_B=150915001 history_headroom_B=117533184 within=true
+account=redone maps_B=42001920 project_metadata_B=4860 saved_indices_B=1635072 active_compile_B=4211488 history_B=150902272 session_other_B=12729
+budget_B=268435456 history_with_other_B=150915001 history_headroom_B=117533184 within=true
+checked=all manifests=unchanged
