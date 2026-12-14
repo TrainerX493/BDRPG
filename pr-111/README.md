@@ -1,14 +1,22 @@
-# BDRPG #111: R1b native evidence
+# BDRPG #111: R1c native evidence
 
-**Exact builds.** Existing-map base: `a553bb85db7043ac52cc24bfbee22d78d5fda7a0`, default editor SHA-256 `50aaa142a2b9a2a54bb0d9a1b414398516cd94f5f1ac35e1ea4578745e1fc2c5`. First-click before: `8927b57b695cff70c757e132d9d7af97ec0837b5`, tree `6d8a5aa042e55fd5ed1c91bdaaa71c7055a3e00b`, default editor SHA-256 `d2b92b1061df696d514e574448036df9b2b1a9f6f13f075a804899e072e02ab3`. After: `b8a474cdf9f19573587e54a246f96527f400d4f3`, tree `19919823a18860db8ceb5cfa33133cda61848115`, default editor SHA-256 `d66651fb5453248b6ca894f76de59dfbab778c63a2e3db9b9fa443d2d70d9b24`.
+**Exact builds.** Existing-map base: `a553bb85db7043ac52cc24bfbee22d78d5fda7a0`, default editor SHA-256 `50aaa142a2b9a2a54bb0d9a1b414398516cd94f5f1ac35e1ea4578745e1fc2c5`. First-click before: `8927b57b695cff70c757e132d9d7af97ec0837b5`, tree `6d8a5aa042e55fd5ed1c91bdaaa71c7055a3e00b`, default editor SHA-256 `d2b92b1061df696d514e574448036df9b2b1a9f6f13f075a804899e072e02ab3`. After: `5679293a65d02e9c6f0bb827dcc42a39bdfb783e`, tree `5fe0985a7bd86c188aa1aeeb49bfe994092ed749`, default editor SHA-256 `8b5c820b109b168ac2a3b9997e9ec4b604f518c182e123b341c88af058784311`.
 
 Use the pinned Rust toolchain with `cargo build --manifest-path desktop/Cargo.toml --release --locked --offline`. All native captures use default build features in a real editor window on isolated Sway headless Wayland (GLES compositor, system input disabled), Intel Iris Xe TGL GT2 / Vulkan, Mesa 26.3.1-arch1.3. No physical desktop input, editor network transport, or external renderer was used. Only synthetic fixtures were used. Raw captures show the exact editor pixels with no annotations.
 
 - [Grade profiles](grade-profiles/report.html) compares Smooth off/on **in the same corrected build**.
 - [Legacy controls](legacy-controls/report.html) compares the corrected build to the existing-map base.
-- [First click](first-click/report.html) compares R1 with the corrected build. The R1b Enter controls are in `first-click/controls/`, not mislabelled as R1.
-- [Plane and wall crests](plane-fix/report.html) compares exact R1 with R1b at the same normal-eye approach in both finishes.
+- [First click](first-click/report.html) compares R1 with the corrected build. The R1c Enter controls are in `first-click/controls/`, not mislabelled as R1.
+- [Plane and wall crests](plane-fix/report.html) compares exact R1 with R1c at the same normal-eye approach in both finishes.
 - [Hashes and checks](proof-hashes.json) pins the exact assets, cases and observed results.
+
+## Typed Up and Down: no Enter
+
+[Typed nudge](typed-nudge/report.html) compares the independent R1b (b8a474cdf9f19573587e54a246f96527f400d4f3) capture with R1c. The 18 original PNGs are byte copies under `r1b-ui-original/`; none show a personal project. The original independent manifest SHA-256 is `46217002965493bc1627307b77901c0bc40b97ed49de5f64815c3ccbe9132212`. Its default Linux release executable used by the independent reviewer had SHA-256 `62fb9bf262a5112861eb49fdcf3cc28897ebe6addb4bf2d193b4ab1809f466c5`. Use fresh copies of `replay-fixture/ui2-lane` (project SHA-256 `2c197c9feb85f0d890c7ba0e3df7964d4f5397e70dbc6b6572bca2c70b76f670`). Use the same elevation and canvas coordinates below. No Enter and no saves. Early test captures identified only two narrow-field OCR limitations: the I-beam could cover digits, and at 1× the reader sometimes missed the decimal in 12.0. Those initial takes were preserved. The complete comparison uses a fresh run with the pointer parked without changing keyboard focus, and reads the endpoint heights independently from authored Tile Spaces in Inspector. A separate luminance-crop OCR check and the raw screenshots confirm the two narrow fields that needed extra readback; it does not alter the shared PNGs.
+
+- Type `5.6`, tap Up once, then paint (0,0). Type `-1.3`, tap Down once, then paint (0,−1). The visible values should be 5.7 and −1.4 **before** the clicks. Inspect #1 and #2 to verify their **authored** values. In a two-tile unsaved session Undo and Redo take revision/number of tiles from 2 to 1 to 2.
+- In a fresh lane, type invalid `1.29` and tap Up. The draft remains visible with the exact warning. The next map press rejects it without painting; check both the press and release, zero tiles and revision 0. Type `12.0` then Up and `-12.0` then Down: each arrow leaves its revision unchanged. In this separate disposable session, an actual Floor click at each clamp then authors exactly 12 and −12; Inspector and the raw fields confirm the endpoints.
+- In the disposable eight-floor ring, use Contiguous Fill and type `-0.5`, tap Down, and click its center with no Enter. The center should become #9 at −0.6. Confirm it in Inspector.
 
 ## First click
 
@@ -45,6 +53,12 @@ In a separate disposable run after creating the same staged grade, set the sourc
 The three authored centers have world `(z,y)` coordinate pairs (1,0), (−1,0.15), and (−3,0.30) metres. The compiled/rendered Smooth top between them is `y = 0.075 × (1 − z)`, with upward normal proportional to (0,1,0.075). The normal-eye test `one_planar_floor_replaces_both_wedges_and_the_middle_landing` samples the actual renderer throughout the interior of this plane; the four-direction test verifies it is thin and does not fill genuine air beneath it. The first-person images are real native screenshots, not a drawing of this profile.
 
 Across the same span both displayed generated crests obey `y = 3.075 − 0.075 × z`. The tested left/right inner faces are at `x = 0.1` and `x = 1.9` m rather than the wall centerlines. The 0.2 m thickness, physical original wall blocks, original bottom faces, and flat outer end halves do not change. The crest tolerance is a rendering difference only, not a wall a player may cross. Unit tests check the two actual inner offsets in both finishes and the old base from both viewing directions, with no cosmetic under-wall fill. The native #3 South view shows the actual low toe joining the flat approach, not an interior landing.
+
+## Matched wall and floor contacts
+
+[Wall contact](wall-contact/report.html) compares R1b and R1c from the same centered, oblique left/right, near-approach, downhill and separately perched views. Use the synthetic `replay-fixture/diagnostic-lane` and `replay-fixture/diagnostic-perch` open-only with `lane-tour.json` and `perch-tour.json` respectively, at 1366×768, scale 1.5. The lane's five ordinary floors and two Smooth flags are identical. The perched fixture adds an unconnected camera floor three cells to the right and only its own viewing opening; it keeps all five grade nodes, all heights, and all participating wall and ramp shapes. The 100 and 10 sample pose traces are exact within each matched build configuration. The outer perch views stay pixel-identical in Preview.
+
+The old rounded joints were not cracks in the floor. The unchanged original wall base rises in 0.15 m steps while the continuous plane reaches the two shared grid faces at 0.075 and 0.225 m; the original physical overlap revealed a tiny floor-color kink from above. R1c uses a zero-thickness inside finish between each old lower wall edge and the exact plane, only in an isolated uniform Smooth lane with two intact generated flanks. The renderer culls it from outside both inner face limits and from below the real floor profile. No solid, gap under the plane, physical collision, exterior crest, or authored opening is changed. The side/profile tests cover both flanks, stacked and authored exceptions, and approach/descending and near-cutoff visibility. Stepped is visually unchanged relative to R1b. Restored alternating floor color samples the existing authored tile parity on the same plane, so the two colors do not create two surfaces or fake risers.
 
 ## Scripted checks
 

@@ -1,8 +1,8 @@
 {
   "title": "Three ordinary tiles: steps or smooth grade",
-  "base": "b8a474cdf9f19573587e54a246f96527f400d4f3, Smooth uphill off",
-  "after": "b8a474cdf9f19573587e54a246f96527f400d4f3, Smooth uphill on for #1 and #2",
-  "createdAt": "2026-12-14T23:09:40.020316+00:00",
+  "base": "5679293a65d02e9c6f0bb827dcc42a39bdfb783e, Smooth uphill off",
+  "after": "5679293a65d02e9c6f0bb827dcc42a39bdfb783e, Smooth uphill on for #1 and #2",
+  "createdAt": "2026-12-14T23:47:15.308351+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
@@ -13,9 +13,9 @@
       "before": "before/grade-profiles-at-1x.png",
       "after": "after/grade-profiles-at-1x.png",
       "beforeSHA256": "f9c5f8d83c24a4cb5a643ac66fd3146e20c79d1819c9a268316555b220d128e4",
-      "afterSHA256": "7af94759d5f2bc89b30c3275ead34feb6e649664240ecdf1d94c4b48a8cb45ea",
+      "afterSHA256": "1b8241b692859613ae6d7231e7e8d36c6e2494832224a59cf5316e0fa42826ff",
       "identical": false,
-      "changedPercent": 1.28,
+      "changedPercent": 1.1,
       "diff": "diff/grade-profiles-at-1x.png"
     },
     {
@@ -25,9 +25,9 @@
       "before": "before/grade-profiles-at-1-5x.png",
       "after": "after/grade-profiles-at-1-5x.png",
       "beforeSHA256": "9c4d893fa830e4572c8f66648f67da5746cedbacc9323ecfc0a7a2ef43f87898",
-      "afterSHA256": "4c8b011078a72e74afc6fee63e51ebb39808b2c9920d47ad22db2a7647dfa22e",
+      "afterSHA256": "61a47ed62ea79e55188c791fcef9802c7c8c42e6ea1a78221e97516bdcb9740e",
       "identical": false,
-      "changedPercent": 2.43,
+      "changedPercent": 2.1,
       "diff": "diff/grade-profiles-at-1-5x.png"
     }
   ]

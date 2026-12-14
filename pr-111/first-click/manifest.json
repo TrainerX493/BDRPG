@@ -1,15 +1,15 @@
 {
   "title": "The first click uses the elevation you typed",
   "base": "8927b57b695cff70c757e132d9d7af97ec0837b5",
-  "after": "b8a474cdf9f19573587e54a246f96527f400d4f3",
-  "createdAt": "2026-12-14T23:09:40.667422+00:00",
+  "after": "5679293a65d02e9c6f0bb827dcc42a39bdfb783e",
+  "createdAt": "2026-12-14T23:47:15.957496+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
     {
       "id": "first-floor-click-at-1x",
       "name": "First Floor click at 1x",
-      "note": "Typed \u22120.6 with no Enter. R1 painted at 0.0 while showing \u22120.6. R1b paints the same square at \u22120.6.",
+      "note": "Typed \u22120.6 with no Enter. R1 painted at 0.0 while showing \u22120.6. R1c paints the same square at \u22120.6.",
       "before": "before/first-floor-click-at-1x.png",
       "after": "after/first-floor-click-at-1x.png",
       "beforeSHA256": "dd853295cf8818cbd1a2ae64066bf69b90d24ab878dd0537fcd46f6c58e2ffdf",
@@ -33,7 +33,7 @@
     {
       "id": "invalid-draft-at-1x",
       "name": "Invalid draft at 1x",
-      "note": "After typing 1.29 and clicking the next empty square, R1 warned but added a third tile. R1b warns and leaves two tiles at revision 2.",
+      "note": "After typing 1.29 and clicking the next empty square, R1 warned but added a third tile. R1c warns and leaves two tiles at revision 2.",
       "before": "before/invalid-draft-at-1x.png",
       "after": "after/invalid-draft-at-1x.png",
       "beforeSHA256": "0dc3700ff300972457c2afce25c15e8148bb97c6f79e7a2d111dc0cfb66d93f6",
@@ -57,7 +57,7 @@
     {
       "id": "first-contiguous-fill-click-at-1x",
       "name": "First Contiguous Fill click at 1x",
-      "note": "After typing \u22120.6 without Enter, R1 did not fill the center of the ring. R1b fills it at \u22120.6 on the first click.",
+      "note": "After typing \u22120.6 without Enter, R1 did not fill the center of the ring. R1c fills it at \u22120.6 on the first click.",
       "before": "before/first-contiguous-fill-click-at-1x.png",
       "after": "after/first-contiguous-fill-click-at-1x.png",
       "beforeSHA256": "a3f48a4a23c46aee69211957de21d25d4909e42f53bb4691b0afa2f7f74bea90",
@@ -69,7 +69,7 @@
     {
       "id": "first-contiguous-fill-click-at-1-5x",
       "name": "First Contiguous Fill click at 1.5x",
-      "note": "Supplemental exact R1 baseline at 1.5\u00d7; same synthetic ring and unconfirmed \u22120.6 text. R1b agrees with the explicit Enter control: nine tiles, center #9 at \u22120.6.",
+      "note": "Supplemental exact R1 baseline at 1.5\u00d7; same synthetic ring and unconfirmed \u22120.6 text. R1c agrees with the explicit Enter control: nine tiles, center #9 at \u22120.6.",
       "before": "before/first-contiguous-fill-click-at-1-5x.png",
       "after": "after/first-contiguous-fill-click-at-1-5x.png",
       "beforeSHA256": "0d1790f79ac5f02df311849bb23555ee34da1e1cb275cbdd46aad30958b672ad",
