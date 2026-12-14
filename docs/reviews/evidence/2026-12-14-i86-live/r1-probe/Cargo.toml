@@ -1,0 +1,10 @@
+[workspace]
+[package]
+name = "r1-probe"
+version = "0.1.0"
+edition = "2021"
+[[bin]]
+name = "r1-probe"
+path = "probe.rs"
+[dependencies]
+bdrpg = {path="../../.."}

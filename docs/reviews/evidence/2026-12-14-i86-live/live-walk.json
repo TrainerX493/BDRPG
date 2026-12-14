@@ -1,0 +1,166 @@
+{
+  "source": "45b161a1539a7671fca4b3af0e41ab8c9d2e4e66",
+  "project_sha256": "16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe",
+  "map": 1,
+  "revision": 0,
+  "presentation_hz": 12,
+  "clip_sha256": "028d3ce9230bb36a7e4ccbc4037ee524b5fa454b57e1efbb714437b8c563fd3f",
+  "events": [
+    {
+      "frames": [
+        0,
+        13
+      ],
+      "tab_count": 0,
+      "key": "Return",
+      "requested_ms": 2350.45,
+      "state": "Play",
+      "tile": 288,
+      "facing": "North",
+      "settled_png_sha256": "059385ec0c73d0a6bfb4edb5adafbfa7e6e4adbf1db705ebf21f6892ef2c4de7"
+    },
+    {
+      "frames": [
+        14,
+        25
+      ],
+      "tab_count": 0,
+      "key": "Down",
+      "requested_ms": 3503.35,
+      "state": "No path this way",
+      "tile": 288,
+      "facing": "North",
+      "settled_png_sha256": "05d7ac477ff8018836de5125316790abda31b256c285d1791f51ef868f3c4186"
+    },
+    {
+      "frames": [
+        26,
+        35
+      ],
+      "tab_count": 0,
+      "key": "Up",
+      "requested_ms": 4483.38,
+      "state": "Walk",
+      "tile": 265,
+      "facing": "North",
+      "settled_png_sha256": "ee19e52b052775ab0e9096f5f4f4c7635d58203af851fc9ca1b1f151d1d5b572"
+    },
+    {
+      "frames": [
+        36,
+        45
+      ],
+      "tab_count": 0,
+      "key": "Up",
+      "requested_ms": 5296.79,
+      "state": "Walk",
+      "tile": 242,
+      "facing": "North",
+      "settled_png_sha256": "b83f81295f5c963a04efed8eb149f683183ac620a805ad60e386af9df8f2f126"
+    },
+    {
+      "frames": [
+        46,
+        55
+      ],
+      "tab_count": 0,
+      "key": "Up",
+      "requested_ms": 6116.86,
+      "state": "Door",
+      "tile": 219,
+      "facing": "North",
+      "settled_png_sha256": "aee000361e6d8b542cc2310e97c5e1adcef8553c5abc65f2c413af827dbc0304"
+    },
+    {
+      "frames": [
+        56,
+        65
+      ],
+      "tab_count": 0,
+      "key": "Up",
+      "requested_ms": 6929.01,
+      "state": "Walk",
+      "tile": 196,
+      "facing": "North",
+      "settled_png_sha256": "bbbb7b310cc42088c7175d2f8cbc3c7497f3ce41940926e8048488f7d5573350"
+    },
+    {
+      "frames": [
+        66,
+        78
+      ],
+      "tab_count": 0,
+      "key": "Up",
+      "requested_ms": 7741.16,
+      "state": "Stairs",
+      "tile": 173,
+      "facing": "North",
+      "settled_png_sha256": "f72a80f210f6a57e851b345bdd587493cd772b6e4e9de050ad7585e36e13f9ec"
+    },
+    {
+      "frames": [
+        79,
+        89
+      ],
+      "tab_count": 0,
+      "key": "Left",
+      "requested_ms": 8812.92,
+      "state": "Turn left",
+      "tile": 173,
+      "facing": "West",
+      "settled_png_sha256": "10c87c5aa80d1df86ff137fb06ecb26bbddde9ac37431ffd20ccbc85eec4f466"
+    },
+    {
+      "frames": [
+        90,
+        99
+      ],
+      "tab_count": 19,
+      "key": "Return",
+      "requested_ms": 11991.32,
+      "state": "Pause",
+      "tile": 173,
+      "facing": "West",
+      "settled_png_sha256": "96ebb66d39f121d8c99420d263ef5b35a6a27942deb0a103ce0e5b00489293e4"
+    },
+    {
+      "frames": [
+        100,
+        109
+      ],
+      "tab_count": 0,
+      "key": "Up",
+      "requested_ms": 12810.38,
+      "state": "Paused",
+      "tile": 173,
+      "facing": "West",
+      "settled_png_sha256": "96ebb66d39f121d8c99420d263ef5b35a6a27942deb0a103ce0e5b00489293e4"
+    },
+    {
+      "frames": [
+        110,
+        119
+      ],
+      "tab_count": 19,
+      "key": "Return",
+      "requested_ms": 15909.06,
+      "state": "Resume",
+      "tile": 173,
+      "facing": "West",
+      "settled_png_sha256": "10c87c5aa80d1df86ff137fb06ecb26bbddde9ac37431ffd20ccbc85eec4f466"
+    },
+    {
+      "frames": [
+        120,
+        131
+      ],
+      "tab_count": 20,
+      "key": "Return",
+      "requested_ms": 19113.24,
+      "state": "Stop",
+      "tile": null,
+      "facing": null,
+      "settled_png_sha256": "b1ff64275c10a95f4198746626668914623e52c1948bac042a68b3639769ba80"
+    }
+  ]
+}

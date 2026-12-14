@@ -118,6 +118,9 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
         },
     );
     editor.right_open = open != toggle;
+    if !editor.right_open {
+        editor.play.pause();
+    }
 
     egui::CentralPanel::no_frame().show(root, |ui| {
         egui::Panel::top("tool_options").show(ui, |ui| {
@@ -134,12 +137,16 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             );
             if let Some(tour) = &editor.tour {
                 tour.marker(ui, &editor.canvas, editor.session.compiled());
+            } else if editor.right_open {
+                editor.play.marker(ui, &editor.canvas, &editor.session);
             }
             if picked_marker {
                 editor.right_open = true;
             }
         });
     });
+    // Tab switches and canvas edits happen after the dock.
+    editor.play.sync(&editor.session);
     // Put the outside-click target above the workspace, below the foreground palette.
     if editor.canvas.palette_open() {
         // A menu click and the palette shortcut can arrive in the same pass.
@@ -605,20 +612,33 @@ fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) {
 }
 
 fn right_column(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
-    // A recording has to fit all four Inspector rows without a manual resize.
-    let reserve = if editor.tour.is_some() { 184.0 } else { 140.0 };
+    editor.play.sync(&editor.session);
+    let live = editor.play.active();
+    let reserve = if editor.tour.is_some() || live {
+        184.0
+    } else {
+        140.0
+    };
     let max = (ui.available_height() - reserve).max(80.0);
-    let dock = egui::Panel::top("preview").frame(egui::Frame::new());
+    let dock = egui::Panel::top(if live { "preview_playing" } else { "preview" })
+        .frame(egui::Frame::new());
     // A capture has no resize input. Don't feed the image's rounded height back into the next frame.
     let dock = if editor.tour.is_some() {
         dock.resizable(false)
             .exact_size((ui.available_width() * 9. / 16. + 58.).min(max))
+    } else if live {
+        dock.resizable(true)
+            .default_size((ui.available_width() * 9. / 16. + 98.).min(max))
+            .size_range(150.0_f32.min(max)..=max)
     } else {
         dock.resizable(true)
             .default_size(130.0_f32.min(max))
-            .size_range(60.0..=max)
+            .size_range(100.0_f32.min(max)..=max)
     };
     dock.show(ui, |ui| {
+        if live {
+            ui.take_available_height();
+        }
         header(ui, "Preview", |ui| {
             *collapse = ui
                 .small_button("\u{25b6}")
@@ -629,17 +649,13 @@ fn right_column(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
             tour.show(ui, editor.session.compiled());
             return;
         }
-        ui.add_enabled_ui(false, |ui| {
-            ui.horizontal(|ui| {
-                let _ = ui.button("Play");
-                let _ = ui.button("Pause");
-                let _ = ui.button("Stop");
-            });
-        });
-        ui.add_space(12.0);
-        ui.vertical_centered(|ui| {
-            ui.label(RichText::new("The 3D preview arrives in a later build").weak());
-        });
+        let selection = editor
+            .inventory
+            .as_ref()
+            .and_then(|_| editor.canvas.inspection.current(&editor.session));
+        editor
+            .play
+            .show(ui, &editor.session, selection, &editor.keymap);
     });
     let max = (ui.available_height() - 70.0).max(60.0);
     diagnostics::refresh(editor);
@@ -840,12 +856,12 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
         let available = remaining - message.as_ref().map_or(0.0, |m| m.size().x);
         let verdict = match session.playable() {
             Ok(()) => "Playable from the start".into(),
-            Err(FollowError::MissingStart) => "Not playable: no start floor".into(),
+            Err(FollowError::MissingStart) => "Start not set".into(),
             Err(FollowError::Blocked(cause)) => format!(
-                "Not playable: start blocked by {}",
+                "Start blocked by {}",
                 crate::diagnoses::obstacle(session.map().dungeon(), cause)
             ),
-            Err(err) => format!("Not playable: {err:?}"),
+            Err(err) => format!("Start unavailable: {err:?}"),
         };
         let playable = label(verdict, available - map_min);
         let map = format!("Map {id}: {}", session.map().name);
@@ -1512,8 +1528,11 @@ mod tests {
             h.state_mut().message = None;
             h.run();
             assert_eq!(visible(&h, "Saved"), "Saved");
-            let playable = "Not playable: no start floor";
+            let playable = "Start not set";
             assert_eq!(visible(&h, playable), playable);
+            let saved = h.get_by_label("Saved").rect();
+            let verdict = h.get_by_label(playable).rect();
+            assert!(verdict.y_range().intersects(saved.y_range()));
         }
     }
 }

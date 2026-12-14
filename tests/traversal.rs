@@ -68,12 +68,19 @@ fn a_floor_can_be_obstructed_without_a_start_or_link_on_it() {
         .unwrap();
     let blocked = map.compile();
     assert!(blocked.links().is_empty());
-    assert_eq!(blocked.try_preview().unwrap().current(), A);
+    let cause = Obstruction::Surface(SurfaceRef::Floor(roof));
     assert_eq!(blocked.obstructed_floors().len(), 1);
+    assert_eq!(blocked.obstructed_floors()[&B], cause);
     assert_eq!(
-        blocked.obstructed_floors()[&B],
-        Obstruction::Surface(SurfaceRef::Floor(roof))
+        blocked.try_preview_at(B).err(),
+        Some(FollowError::Blocked(cause))
     );
+    assert_eq!(
+        blocked.try_preview_at(NodeId(4)).err(),
+        Some(FollowError::MissingStart)
+    );
+    assert_eq!(blocked.try_preview_at(roof).unwrap().current(), roof);
+    assert_eq!(blocked.try_preview().unwrap().current(), A);
     let clear = map
         .edited(&[Edit::Move(roof, Cell::new(3, -1, 8))])
         .unwrap();

@@ -22,6 +22,12 @@ The first playable slice has Rust tests for passage joins and forward/backward t
 
 Run legacy brush, auto-step and bend-follow cases against the workshop. For native P1 exercise T2, T5 and T6 on cardinal records. Before P3 movement, test an obstructed upper walkway, a clear bridge, supported and unsupported steps and a geometrically clear but runtime-locked passage. For P4 test exact vector multiples, reflection, reversal, quarter-turns, endpoint snapping and residual loop offsets, including cases requiring multiple alignment pieces. T8–T9 follow applicable UI slices. Record T10 independently as a feasibility outcome.
 
+## Live preview · #86
+
+On a disposable Lantern Abbey, compare the same editor size, scale, map and overlays before and after. Play from Start #288. Back up into a refusal. Five forward steps pass through the door to #219 and climb to #173. Turn left, pause, try a step, resume and stop. Check the first-person view, gold marker, heading, revision and unchanged Inspector. Repeat from an inspected Tile Space with Play here. Confirm that neither the authored Start, project bytes nor undo history changed. Keep a short native recording and trace separate from the scripted tour below.
+
+Test missing and blocked starts, standing clearance at the requested tile, ambiguous routes, permission after physical checks, mid-motion pause, remapped keys, switching projects or maps and accepted versus rejected edits. A different revision ends play. An invalid launch must not silently try a different tile.
+
 ## Scripted preview evidence · #22
 
 Run the [scripted motion check](agents/z-stack.md#scripted-motion) on an unedited Lantern Abbey fixture. The two runs have identical 82-line traces and a stable dock. Frame 27 shows access denied with the actor still on #242, frame 36 reaches #219 through the door, frame 54 reaches the upper landing #173 by stairs, and frame 81 reports no connection from #127. Inspect the video against the trace. Check a low doorway independently: it reports obstruction before runtime permission. Confirm the project bytes remain unchanged, existing output is refused and ordinary stills look the same without a tour. The capture does not establish interactive input, real-time performance or support for arbitrary geometry.

@@ -174,6 +174,7 @@ struct Editor {
     was_focused: bool,
     bench: Option<bench::Bench>,
     tour: Option<preview::Tour>,
+    play: preview::Playback,
     dialog: Option<Dialog>,
     keymap: Keymap,
     /// Highlighted in Map List, independently of the open map or its inspected object.
@@ -209,6 +210,7 @@ impl Editor {
             was_focused: true,
             bench,
             tour: None,
+            play: preview::Playback::default(),
             dialog: None,
             renaming: None,
             left_open: true,
@@ -221,6 +223,7 @@ impl Editor {
         self.selected = session.map_id();
         self.tabs = workspace::MapTabs::new(session.map_id());
         self.inventory = None;
+        self.play = preview::Playback::default();
         self.session = session;
         self.canvas = Canvas::new(None);
         self.renaming = None;
@@ -394,6 +397,9 @@ fn ui(
     if interrupted && editor.bench.is_none() {
         editor.session.cancel_stroke();
         editor.canvas.blocked_map_press_pass = Some(ctx.cumulative_pass_nr());
+    }
+    if interrupted {
+        editor.play.pause();
     }
     if interrupted || editor.dialog.is_some() {
         editor.canvas.close_palette();

@@ -1,4 +1,5 @@
 use crate::dialogs::{self, After, Purpose};
+use crate::preview::Control;
 use crate::{workspace::BRUSHES, Editor};
 use bevy_egui::egui::{self, Event, Key, KeyboardShortcut, ModifierNames, Modifiers};
 use editor_model::Tool;
@@ -19,11 +20,14 @@ pub enum Action {
     AlternateRedo,
     Brush(Tool),
     Palette,
+    Preview(Control),
 }
 
 impl Action {
     pub fn run(self, editor: &mut Editor) {
-        editor.canvas.close_palette();
+        if !matches!(self, Self::Preview(_)) {
+            editor.canvas.close_palette();
+        }
         match self {
             Self::New => dialogs::ask_folder(editor, Purpose::New),
             Self::Open => dialogs::ask_folder(editor, Purpose::Open),
@@ -47,6 +51,7 @@ impl Action {
                 editor.session.tool = tool;
             }
             Self::Palette => editor.canvas.request_palette(),
+            Self::Preview(control) => editor.play.command(&editor.session, control),
         }
     }
 }
@@ -81,6 +86,14 @@ fn defaults() -> Vec<Binding> {
         bindings.push(bind(Brush(tool), name, Modifiers::NONE, key));
     }
     bindings.push(bind(Palette, "Quick Tool Palette", Modifiers::NONE, Key::P));
+    for (control, key, name) in [
+        (Control::Forward, Key::ArrowUp, "Preview forward"),
+        (Control::Back, Key::ArrowDown, "Preview back"),
+        (Control::Left, Key::ArrowLeft, "Preview turn left"),
+        (Control::Right, Key::ArrowRight, "Preview turn right"),
+    ] {
+        bindings.push(bind(Preview(control), name, Modifiers::NONE, key));
+    }
     bindings
 }
 
@@ -109,6 +122,26 @@ fn press(event: &Event) -> Option<KeyboardShortcut> {
         ..Modifiers::NONE
     };
     Some(KeyboardShortcut::new(modifiers, key))
+}
+
+// Pointer and keyboard events arrive in separate batches, before widgets claim focus.
+fn preview_input(input: &egui::InputState) -> bool {
+    input.focused
+        && !input.pointer.any_down()
+        && !input.events.iter().any(|event| {
+            matches!(
+                event,
+                Event::PointerButton { .. }
+                    | Event::WindowFocused(false)
+                    | Event::AccessKitActionRequest(_)
+                    | Event::Ime(_)
+                    | Event::Key {
+                        key: Key::Escape | Key::Tab | Key::Enter,
+                        pressed: true,
+                        ..
+                    }
+            )
+        })
 }
 
 pub fn route(ctx: &egui::Context, editor: &mut Editor) {
@@ -140,6 +173,13 @@ pub fn route(ctx: &egui::Context, editor: &mut Editor) {
     let pass = ctx.cumulative_pass_nr();
     let was_drawing = editor.session.stroke().is_some();
     let was_open = editor.canvas.palette_open();
+    let preview = editor.right_open
+        && editor.play.running(&editor.session)
+        && !was_drawing
+        && !was_open
+        && editor.canvas.blocked_map_press_pass != Some(pass)
+        && !egui::Popup::is_any_open(ctx)
+        && ctx.input(preview_input);
     ctx.input_mut(|input| {
         input.events.retain(|event| {
             let Some(key) = press(event) else { return true };
@@ -149,12 +189,19 @@ pub fn route(ctx: &egui::Context, editor: &mut Editor) {
                 return true;
             }
             if let Some(binding) = editor.keymap.bindings.iter().find(|b| b.shortcut == key) {
+                if !preview && matches!(binding.action, Action::Preview(_)) {
+                    return true;
+                }
                 actions.push(binding.action);
                 return false;
             }
             true
         });
     });
+    // A shortcut opening a dialog or changing the map takes priority over movement.
+    if actions.iter().any(|a| !matches!(a, Action::Preview(_))) {
+        actions.retain(|a| !matches!(a, Action::Preview(_)));
+    }
     for action in actions {
         let history = matches!(action, Action::Undo | Action::Redo | Action::AlternateRedo);
         if history || matches!(action, Action::Brush(_)) || editor.canvas.palette_open() {
@@ -188,7 +235,15 @@ fn validate(
         && !(Key::F1..=Key::F20).contains(&key)
         && key != Key::Space
     {
-        return Err("Use a letter, number, function key or Space.".into());
+        if !matches!(action, Action::Preview(_)) {
+            return Err("Use a letter, number, function key or Space.".into());
+        }
+        if !matches!(
+            key,
+            Key::ArrowUp | Key::ArrowDown | Key::ArrowLeft | Key::ArrowRight
+        ) {
+            return Err("Use an arrow, letter, number, function key or Space.".into());
+        }
     }
     if shortcut.modifiers.command && key == Key::Num0 {
         return Err("The editor uses that shortcut to reset the zoom.".into());
@@ -421,9 +476,12 @@ impl ShortcutDialog {
                 .show(ui, |ui| {
                     ui.columns(2, |columns| {
                         columns[0].strong("Project and history");
-                        columns[1].strong("Tools");
+                        columns[1].strong("Tools and Preview");
                         for (index, binding) in self.bindings.iter().enumerate() {
-                            let tool = matches!(binding.action, Action::Brush(_) | Action::Palette);
+                            let tool = matches!(
+                                binding.action,
+                                Action::Brush(_) | Action::Palette | Action::Preview(_)
+                            );
                             let ui = &mut columns[usize::from(tool)];
                             let recording = self.recording == Some(index);
                             let hint = if recording {
@@ -502,6 +560,64 @@ pub(crate) mod tests {
     fn send(editor: &mut Editor, modifiers: Modifiers, key: Key) {
         egui::Context::default()
             .run_ui(input(modifiers, key), |ui| route(ui.ctx(), editor))
+            .drop_without_applying_deltas();
+    }
+
+    #[test]
+    fn old_shortcuts_gain_preview_arrows_without_stealing_existing_keys() {
+        let root = tempfile::tempdir().unwrap();
+        let project = root.path().join("project");
+        fs::create_dir(&project).unwrap();
+        let path = root.path().join("shortcuts.conf");
+        fs::write(&path, "Wall=J\n").unwrap();
+        let mut map = Keymap::from_path(Ok(path.clone()), &project);
+        for (control, key, hint) in [
+            (Control::Forward, Key::ArrowUp, "Up"),
+            (Control::Back, Key::ArrowDown, "Down"),
+            (Control::Left, Key::ArrowLeft, "Left"),
+            (Control::Right, Key::ArrowRight, "Right"),
+        ] {
+            let action = Action::Preview(control);
+            assert_eq!(map.hint(action), hint);
+            let binding = map.bindings.iter().find(|b| b.action == action).unwrap();
+            assert_eq!(
+                binding.shortcut,
+                KeyboardShortcut::new(Modifiers::NONE, key)
+            );
+        }
+        let mut draft = map.edit();
+        let forward = Action::Preview(Control::Forward);
+        draft.recording = draft.bindings.iter().position(|b| b.action == forward);
+        let ctx = egui::Context::default();
+        for (key, conflict) in [(Key::J, "Wall"), (Key::ArrowLeft, "Preview turn left")] {
+            ctx.run_ui(input(Modifiers::NONE, key), |ui| draft.capture(ui.ctx()))
+                .drop_without_applying_deltas();
+            assert!(draft.error.as_deref().unwrap().contains(conflict));
+        }
+        ctx.run_ui(input(Modifiers::SHIFT, Key::J), |ui| {
+            draft.capture(ui.ctx())
+        })
+        .drop_without_applying_deltas();
+        map.save(&draft.bindings, &project).unwrap();
+        let reopened = Keymap::from_path(Ok(path), &project);
+        assert_eq!(reopened.hint(forward), "Shift+J");
+        assert_eq!(reopened.hint(Action::Brush(Tool::Wall)), "J");
+        let up = KeyboardShortcut::new(Modifiers::NONE, Key::ArrowUp);
+        assert!(validate(&reopened.bindings, forward, up).is_ok());
+        assert!(validate(&reopened.bindings, Action::Palette, up).is_err());
+        let delete = KeyboardShortcut::new(Modifiers::NONE, Key::Delete);
+        assert!(validate(&reopened.bindings, forward, delete).is_err());
+    }
+
+    #[test]
+    fn inactive_preview_leaves_arrow_keys_for_widgets() {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = editor(root.path());
+        egui::Context::default()
+            .run_ui(input(Modifiers::NONE, Key::ArrowUp), |ui| {
+                route(ui.ctx(), &mut editor);
+                assert!(ui.input(|i| i.key_pressed(Key::ArrowUp)));
+            })
             .drop_without_applying_deltas();
     }
 
