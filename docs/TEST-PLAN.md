@@ -22,6 +22,12 @@ The first playable slice has Rust tests for passage joins and forward/backward t
 
 Run legacy brush, auto-step and bend-follow cases against the workshop. For native P1 exercise T2, T5 and T6 on cardinal records. Before P3 movement, test an obstructed upper walkway, a clear bridge, supported and unsupported steps and a geometrically clear but runtime-locked passage. For P4 test exact vector multiples, reflection, reversal, quarter-turns, endpoint snapping and residual loop offsets, including cases requiring multiple alignment pieces. T8–T9 follow applicable UI slices. Record T10 independently as a feasibility outcome.
 
+## Ordinary graded floors
+
+- Paint adjacent 0, 0.6 and 1.2. Select and frame the middle Tile Space and test Start. Check undo and redo, exact occupancy on a stack, negative heights, both edit bounds and color-only rounding.
+- Compare step and Smooth uphill profiles from the same approach. Stop, wait and turn on the middle tile, then step again and reverse. Check roofs, walls, doors, ambiguous stacks, malformed inputs and odd physical dimensions. Do not substitute another link or force a permission check after a physical refusal.
+- From a synthetic whole-level source, create a separate new-format project, reopen it, check IDs, heights, metadata and preferences and compare the original bytes. Refuse an occupied target without replacement. Compare the original Culvert Crossing and Lantern Abbey routes, and inspect real editor interactions at 1× and 1.5×.
+
 ## Live preview · #86
 
 On a disposable Lantern Abbey, compare the same editor size, scale, map and overlays before and after. Play from Start #288. Back up into a refusal. Five forward steps pass through the door to #219 and climb to #173. Turn left, pause, try a step, resume and stop. Check the first-person view, gold marker, heading, revision and unchanged Inspector. Repeat from an inspected Tile Space with Play here. Confirm that neither the authored Start, project bytes nor undo history changed. Keep a short native recording and trace separate from the scripted tour below.

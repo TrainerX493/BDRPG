@@ -68,7 +68,7 @@ The vertical position of a spatial element relative to the applicable map refere
 _Avoid_: Layer, floor grouping.
 
 **Elevation Increment**:
-The configurable physical distance represented by one discrete elevation index.
+The configurable physical distance represented by one whole level. The native editor accepts tenths of this distance.
 
 **Surface**:
 An independently identified physical area that may provide support for traversal. Multiple Surfaces may share horizontal coordinates while differing in elevation or identity.
@@ -251,6 +251,9 @@ _Avoid_: Exit.
 
 **Automatic Step**:
 A generated step between compatible **Surfaces** whose elevation difference falls within the configured step allowance.
+
+**Inferred Ramp**:
+A slope from an ordinary lower **Tile Space** toward a unique higher neighbor. It changes the support and clearance profile, not the number of destinations or the direction of a **Navigation Link**.
 
 ### Movement
 

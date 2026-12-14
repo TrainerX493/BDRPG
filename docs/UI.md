@@ -25,15 +25,15 @@ For native controls, use left-drag to paint, right-click for the Quick Tool Pale
 
 ## Native editor
 
-`bdrpg-editor PROJECT_DIR` opens the first map with about 32 cells across the Map View. The view centres on the floors at the active elevation or on the origin if there are none. Choose **View → Frame map** to fit those floors in the window. If the map is too wide or tall to edit at that scale, zoom in over the area you want to change. The option `--map ID` opens another and `--elevation N` picks the starting elevation.
+`bdrpg-editor PROJECT_DIR` opens the first map with about 32 cells across the Map View. The view centres on the floors at the active elevation or on the origin if there are none. Choose **View → Frame map** to fit those floors in the window. If the map is too wide or tall to edit at that scale, zoom in over the area you want to change. The option `--map ID` opens another and `--elevation N` picks the starting elevation, for example `--elevation -0.6`.
 
-Floors one elevation above appear faint blue and those one below appear faint red. **View → Color by elevation** shows floors at all heights, with the active elevation brighter. Where floors overlap, the active floor takes priority, then the nearest one, lower on a tie. Only the active elevation counts for brushes and **Frame map**.
+Floors up to one whole level above appear faint blue and those up to one level below appear faint red. **View → Color by elevation** shows floors at all heights, with the active elevation brighter. Where floors overlap, the active floor takes priority, then the nearest one, lower on a tie. Only the active elevation counts for brushes and **Frame map**.
 
 In **View**, turn **Grid** or **Generated walls** off to see the layout without those lines. Neither option edits the map. The grid also hides when you zoom far out. Hiding generated walls leaves painted walls, doors and openings visible. **Exterior walls** above the Map View changes the map itself.
 
 The workspace has the columns described under [Layout](#layout). The Inspector shows the map you highlight in Map List or the object you select in the Outliner. Preview lets you [walk the map](#walk-the-map) or watch a [scripted recording](agents/z-stack.md#scripted-motion). Drag a column's edge to resize it, and drag the line between two panels to share the height. The arrow in a panel's title, a double-click on a column's edge or the View menu hides a column, and the arrow on its thin strip brings it back.
 
-Choose a tool in Brushes and edit at the active elevation. You can edit elevations −12 to 12. The status bar marks other elevations as read-only. Pick Freehand, Line or Rectangle above the Map View. Freehand and Line use a square brush one, two or three cells wide. A two-cell brush extends east and south from the cursor. Hold Ctrl when you start dragging to lock the stroke to the first axis you move along.
+Choose a tool in Brushes and edit at the active elevation. You can edit elevations −12 to 12 in 0.1 increments. Color bands round to the nearest whole level, halfway away from zero. Painting, picking and movement use the exact value. The status bar marks other elevations as read-only. Pick Freehand, Line or Rectangle above the Map View. Freehand and Line use a square brush one, two or three cells wide. A two-cell brush extends east and south from the cursor. Hold Ctrl when you start dragging to lock the stroke to the first axis you move along.
 
 A Floor or Erase rectangle covers the area between the start and end cells. Wall, Opening and Clear paint cell sides. Freehand follows the grid from the corner nearest the press. A line joins its two nearest corners and a rectangle traces the perimeter of the selected cells. A wider boundary brush paints parallel sides. At least one adjoining cell needs a floor at the active elevation. An opening removes a generated exterior wall, and Clear removes a painted side so the generated wall can return. The Exterior walls box toggles generated walls for the map in one undo step. When the map refuses an edit, the status bar names the reason.
 
@@ -46,6 +46,8 @@ Each drag previews the edit and commits one undo step when you release. Each fil
 ### Inspect a map
 
 Choose **Outliner** in Project. Click an item in the list or the Map View to see its ID, cell and height in the Inspector. Click the same point again to cycle through objects at that spot, including Tile Spaces on other elevations. A click near a painted edge picks that side before the Tile Space at the same elevation. Inspecting never changes the elevation you paint on.
+
+To make a grade, paint three neighboring Tile Spaces in a straight row at **0**, **0.6** and **1.2**. Ordinary steps need no special tool. To make a rise smooth, inspect the lower Tile Space and check **Smooth uphill**. Repeat on the middle tile for the second rise. The Inspector explains when no unique ramp can be inferred. The checkbox does not bypass walls, headroom or direction rules. In Preview, face along the row and tap **Up** once to stop on the middle tile. Tap again to reach the top. **Down** takes you back one tile.
 
 To find an item off screen, right-click its row and choose **Frame selection**. To move the player's starting point, select a Tile Space and choose **Set start here**. Both the active and selected elevations must be editable. Undo moves the start back in one step.
 
@@ -88,7 +90,9 @@ If you click a brush and the map in quick succession, a click may be skipped. An
 
 Use New project (Ctrl+N), Open (Ctrl+O) or Save As (Ctrl+Shift+S) in the File menu to choose a project folder. If the system picker is unavailable, type the folder path instead. In the path dialog, `~` means your home folder. If the picker gets stuck, choose **Type a folder path** in the editor.
 
-A new project starts with one empty map in a folder that doesn't already hold a `project.json`. In the path dialog, you can enter a folder that doesn't exist yet if its parent exists. Save (Ctrl+S) writes to the current folder. Save As moves the editor to the chosen folder and asks before replacing another project there. Creating, opening or quitting (Ctrl+Q, or closing the window) with unsaved changes asks whether to save them first.
+A new project starts with one empty map in a folder that doesn't already hold a `project.json`. In the path dialog, you can enter a folder that doesn't exist yet if its parent exists. For whole-level projects in the older format with no Smooth preference, Save (Ctrl+S) writes to the current folder. Save As moves the editor to the chosen folder and asks before replacing another project there. Creating, opening or quitting (Ctrl+Q, or closing the window) with unsaved changes asks whether to save them first.
+
+**Save a new copy:** On a project with a fractional height or a Smooth uphill setting, press **Ctrl+S** or **Ctrl+Shift+S**. Older versions cannot open this copy. Enter a new folder name inside an existing folder. Choose **Create copy** to switch to it and keep your selection and undo history. The original stays unchanged. Choose **Cancel** to keep editing without saving. If the project you opened was in the new format but now contains only whole levels and no Smooth setting, the new copy uses the earlier format.
 
 If the project file a save would replace can't be read, the editor names the problem and replaces nothing. Keep a copy and save copies the unreadable file to `project.unreadable-1.json` (or the next free number) and then saves. The first save of a project from an older version keeps the original as `project.pre-v2.json`, and the status bar says so.
 
