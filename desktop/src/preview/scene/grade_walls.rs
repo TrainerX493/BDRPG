@@ -1,12 +1,60 @@
 //! Presentation only: pitch the paired full generated crests of an isolated grade.
 use super::{ascent_axis, Plane};
 use bdrpg::dungeon::NodeId;
-use bdrpg::navigation::{Block, CompiledMap, LinkId, StairFlight, Travel, Traversal};
+use bdrpg::navigation::{Block, CompiledMap, LinkId, Ramp, StairFlight, Travel, Traversal};
 use bdrpg::spatial::{Cell, Edge, Side};
 use std::collections::{BTreeMap, HashMap};
 
 type Columns = HashMap<(i32, i32), Option<NodeId>>;
-type Trims = BTreeMap<Edge, Vec<(Block, Option<Plane>)>>;
+type Trims = BTreeMap<Edge, Trim>;
+
+pub(super) struct Trim {
+    pub(super) parts: Vec<(Block, Option<Plane>)>,
+    pub(super) contact: Option<Contact>,
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct Contact {
+    pub(super) bounds: Block,
+    pub(super) floor: Plane,
+    inside: [f64; 2],
+    heights: [f64; 2],
+}
+
+impl Contact {
+    fn new(mut bounds: Block, ramp: &Ramp, inner: f64, inside: [f64; 2]) -> Option<Self> {
+        let floor = Plane::ramp(ramp);
+        let axis = floor.axis;
+        bounds.min[axis] = bounds.min[axis].max(ramp.bounds.min[axis]);
+        bounds.max[axis] = bounds.max[axis].min(ramp.bounds.max[axis]);
+        bounds.min[2 - axis] = inner;
+        bounds.max[2 - axis] = inner;
+        bounds.max[1] = bounds.min[1]; // Preserve the true wall base above this finish.
+        bounds.min[1] = floor
+            .height_at(bounds.min[axis])
+            .min(floor.height_at(bounds.max[axis]));
+        (bounds.min[axis] < bounds.max[axis] && bounds.min[1] < bounds.max[1]).then_some(Self {
+            bounds,
+            floor,
+            inside,
+            heights: [ramp.bounds.min[1], ramp.bounds.max[1]],
+        })
+    }
+
+    pub(super) fn visible_from(self, eye: [f64; 3]) -> bool {
+        let along = self.floor.axis;
+        let across = eye[2 - along];
+        let ground = self
+            .floor
+            .height_at(eye[along])
+            .clamp(self.heights[0], self.heights[1]);
+        // The exact inner wall limits and supported surface form the visibility
+        // cutoff. Cull both faces from outside, even through a near wall's air.
+        // A legal standing eye in this isolated lane stays above that surface
+        // and between the side walls throughout approach, travel and turns.
+        self.inside[0] < across && across < self.inside[1] && eye[1] > ground
+    }
+}
 
 pub(super) fn trims(map: &CompiledMap, flights: &[&StairFlight]) -> Trims {
     let mut trims = Trims::new();
@@ -23,6 +71,11 @@ pub(super) fn trims(map: &CompiledMap, flights: &[&StairFlight]) -> Trims {
             .and_modify(|found| *found = None)
             .or_insert(Some(node));
     }
+    let smooth_runs: BTreeMap<_, _> = map
+        .smooth_runs()
+        .iter()
+        .map(|run| (run.from, run))
+        .collect();
     for (&start, &cell) in map.floors().iter() {
         if columns[&(cell.x, cell.z)] != Some(start) {
             continue;
@@ -109,7 +162,18 @@ pub(super) fn trims(map: &CompiledMap, flights: &[&StairFlight]) -> Trims {
             {
                 continue;
             }
-            for flank in flanks {
+            let cross = 2 - axis;
+            let inside = [
+                map.generated_walls()[&cell.edge(flanks[0])].max[cross],
+                map.generated_walls()[&cell.edge(flanks[1])].min[cross],
+            ];
+            // A whole Smooth contour has one actual profile under all the
+            // contact pieces, so visibility cannot change at an interior tile.
+            let smooth = smooth_runs
+                .get(&start)
+                .copied()
+                .filter(|run| run.to == end && run.ascent == side);
+            for (flank, inner) in flanks.into_iter().zip(inside) {
                 let a = map.generated_walls()[&cell.edge(flank)];
                 let b = map.generated_walls()[&end_cell.edge(flank)];
                 let mut p = low;
@@ -141,7 +205,19 @@ pub(super) fn trims(map: &CompiledMap, flights: &[&StairFlight]) -> Trims {
                         pitched.min[axis]
                     });
                     parts.push((pitched, Some(crest)));
-                    trims.insert(edge, parts);
+                    // Only the downhill half can be above the real surface.
+                    // This display face never extends beneath that surface.
+                    let contact = smooth.and_then(|run| {
+                        let center = dims.center(map.floors()[&node])[axis];
+                        let mut downhill = block;
+                        if positive {
+                            downhill.max[axis] = center;
+                        } else {
+                            downhill.min[axis] = center;
+                        }
+                        Contact::new(downhill, run, inner, inside)
+                    });
+                    trims.insert(edge, Trim { parts, contact });
                 }
             }
         }
