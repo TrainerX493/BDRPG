@@ -109,6 +109,14 @@ mod linux {
         })
     }
 
+    fn require_unused(path: &Path) -> io::Result<()> {
+        match fs::symlink_metadata(path) {
+            Ok(_) => Err(io::ErrorKind::AlreadyExists.into()),
+            Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(()),
+            Err(err) => Err(err),
+        }
+    }
+
     pub(super) fn publish(
         directory: &Path,
         encode: impl FnOnce(&mut dyn Write) -> io::Result<()>,
@@ -125,17 +133,15 @@ mod linux {
             .unwrap_or(Path::new("."))
             .canonicalize()?;
         let destination = parent.join(name);
-        match fs::symlink_metadata(&destination) {
-            Ok(_) => return Err(io::ErrorKind::AlreadyExists.into()),
-            Err(err) if err.kind() == io::ErrorKind::NotFound => {}
-            Err(err) => return Err(err),
-        }
+        require_unused(&destination)?;
+        let manifest = OsStr::new("project.json");
+        // The caller uses the original spelling to reopen this project.
+        require_unused(&directory.join(manifest))?;
         let parent_handle = File::options()
             .read(true)
             .custom_flags(libc::O_DIRECTORY)
             .open(&parent)?;
         let mut staging = stage(&parent, name)?;
-        let manifest = OsStr::new("project.json");
         let (mut pending, mut out) = create_pending(&staging.path, manifest)?;
         encode(&mut out)?;
         out.sync_all()?;

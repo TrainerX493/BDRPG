@@ -235,6 +235,52 @@ enum Destination {
     Unreadable(Vec<u8>, ManifestProblem),
 }
 
+fn unsupported_cardinal_destination(
+    versions: impl IntoIterator<Item = u32>,
+) -> io::Result<Option<u32>> {
+    let mut unsupported = None;
+    for version in versions {
+        match version {
+            1 | CARDINAL_VERSION => {}
+            GRADED_VERSION => {
+                return Err(io::Error::other(
+                    "this project uses the graded format; choose a separate new folder",
+                ))
+            }
+            _ => {
+                unsupported.get_or_insert(version);
+            }
+        }
+    }
+    Ok(unsupported)
+}
+
+#[cfg(test)]
+mod destination_version_tests {
+    use super::unsupported_cardinal_destination;
+
+    #[test]
+    fn graded_versions_require_a_separate_new_folder() {
+        for versions in [&[3][..], &[2, 3], &[3, 2], &[1, 3], &[4, 3]] {
+            let error = unsupported_cardinal_destination(versions.iter().copied()).unwrap_err();
+            assert_eq!(error.kind(), std::io::ErrorKind::Other);
+            assert!(
+                error.to_string().contains("choose a separate new folder"),
+                "{versions:?}: {error}"
+            );
+        }
+    }
+
+    #[test]
+    fn known_older_and_unknown_versions_keep_their_classification() {
+        assert_eq!(unsupported_cardinal_destination([1, 2]).unwrap(), None);
+        assert_eq!(
+            unsupported_cardinal_destination([2, 4, 5]).unwrap(),
+            Some(4)
+        );
+    }
+}
+
 /// Inspect the destination on save so Save As also protects an existing project.
 fn inspect_destination(path: &Path) -> io::Result<Destination> {
     // Mirror the field order of Manifest and CardinalMap so named and positional
@@ -292,11 +338,10 @@ fn inspect_destination(path: &Path) -> io::Result<Destination> {
         ManifestProblem::UnsupportedFormat(format)
     } else if project_version != PROJECT_VERSION {
         ManifestProblem::UnsupportedProjectVersion(project_version)
-    } else if let Some(map) = maps
-        .iter()
-        .find(|m| !matches!(m.cardinal_version, 1 | CARDINAL_VERSION))
+    } else if let Some(version) =
+        unsupported_cardinal_destination(maps.iter().map(|map| map.cardinal_version))?
     {
-        ManifestProblem::UnsupportedCardinalVersion(map.cardinal_version)
+        ManifestProblem::UnsupportedCardinalVersion(version)
     } else if let Err(err) = Project::decode(&bytes) {
         ManifestProblem::InvalidProject(err)
     } else if maps.iter().all(|m| m.cardinal_version == CARDINAL_VERSION) {

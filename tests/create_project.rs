@@ -28,6 +28,33 @@ fn only_a_complete_project_appears_at_the_new_name() {
 
 #[cfg(target_os = "linux")]
 #[test]
+fn refuses_paths_that_fit_the_folder_but_not_its_manifest() {
+    let parent = TestDir::new();
+    let name = "Garden";
+    let short_len = parent.0.as_os_str().len() + name.len() + 1;
+    let padding = "./".repeat((libc::PATH_MAX as usize - short_len - 2) / 2);
+    let directory = parent.0.join(format!("{padding}{name}"));
+    assert_eq!(
+        fs::symlink_metadata(&directory).unwrap_err().kind(),
+        io::ErrorKind::NotFound
+    );
+    assert_eq!(
+        fs::symlink_metadata(directory.join("project.json"))
+            .unwrap_err()
+            .raw_os_error(),
+        Some(libc::ENAMETOOLONG)
+    );
+
+    let result = create_project(&directory, |out| out.write_all(b"{}"));
+    assert!(matches!(
+        result,
+        Err(CreateError::NotCreated(err)) if err.raw_os_error() == Some(libc::ENAMETOOLONG)
+    ));
+    assert_eq!(fs::read_dir(&parent.0).unwrap().count(), 0);
+}
+
+#[cfg(target_os = "linux")]
+#[test]
 fn refuses_occupied_names_before_encoding_even_for_dangling_links() {
     let parent = TestDir::new();
     let empty = parent.0.join("empty");
