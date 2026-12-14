@@ -8,7 +8,9 @@ reachability report, so there is no before side.
 | File | What it holds |
 |---|---|
 | `fixture-reports.txt` | The example's output and exit status on the Cardinal and Archive fixtures, a fresh Lantern Abbey (`demo_project`), an unknown map and bad arguments. |
-| `check-fixture-reports.py` | Re-runs every command in `fixture-reports.txt` and compares output and exit status: `python3 -I check-fixture-reports.py REPO ABBEY EDITED MISSING`. |
+| `check-fixture-reports.py` | Re-runs every command in `fixture-reports.txt` and compares output and exit status: `python3 -I check-fixture-reports.py REPO ABBEY EDITED MISSING`. It runs each command without a shell, so paths with spaces work, and exits 1 when any output differs. |
+| `stream-controls.sh` | Negative controls for the exact stdout and stderr checks in `tools/verify.sh` (R1d-02): moves the report to stderr, the error to stdout, or drops a final newline, then runs the reachability step. |
+| `stream-controls.txt` | Its results: every break is caught with the exact checks and none without them; also the controls for `check-fixture-reports.py`. |
 | `mutations.txt` | Seven deliberate breaks of the analysis and which new tests fail under each, at deab1f1. Every break is caught. |
 | `mutate.py` | The script that applied them: `python3 -I mutate.py WORKTREE` in a disposable worktree. It builds in `$CARGO_TARGET_DIR` when that is set. |
 | `dense-timing.txt` | Release times on filled maps and on the worst case, a one-wide winding corridor. |

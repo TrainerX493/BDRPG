@@ -9,7 +9,8 @@
 # Release build, rustc 1.100.1, 4-core x86_64 cloud VM, one cargo at a time, three runs each.
 # Times are `analyze` alone. Peak KiB is the process's VmHWM after `analyze`, so it includes
 # building and compiling the map; the "after compile" peak was within 0.2 MiB of it in every
-# after run, so the search itself no longer raises the peak. Values are median (min–max).
+# after run, so the search adds a negligible amount to the peak (up to about 0.2 MiB), not none.
+# Values are median (min–max).
 # line:N is a straight one-wide line with Start at one end; snake:N folds N cells into rows
 # 128 long; square:SIDE is filled. Every map was fully reachable with a way back, and the
 # rendered report hashed the same before and after for every map. On fully reachable maps the

@@ -1,0 +1,22 @@
+# Negative controls for the exact-stream checks in tools/verify.sh (stream-controls.sh), at b8054c7.
+# Each break changes how examples/reachability.rs writes its output; only the
+# "reachability reports" step runs. C0 changes nothing, so it must pass ("NOT CAUGHT").
+#
+# With the exact checks:
+C0-baseline: NOT CAUGHT
+S1-report-on-stderr: caught
+S2-report-loses-final-newline: caught
+S3-error-on-stdout: caught
+S4-error-loses-final-newline: caught
+#
+# With WITHOUT_EXACT=1 (only the older checks, which merge the streams and drop final newlines):
+C0-baseline: NOT CAUGHT
+S1-report-on-stderr: NOT CAUGHT
+S2-report-loses-final-newline: NOT CAUGHT
+S3-error-on-stdout: NOT CAUGHT
+S4-error-loses-final-newline: NOT CAUGHT
+#
+# check-fixture-reports.py at b8054c7, with paths that hold spaces ("with space/Lantern Abbey",
+# "with space/edited project", "with space/missing dir"): 13 commands, 0 differ, exit 0, and the
+# Abbey project.json unchanged. With a walk-created project given as ABBEY: 1 differs (the Abbey
+# report), exit 1.
