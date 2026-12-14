@@ -11,7 +11,7 @@ use bdrpg::dungeon::{BoundaryId, Dungeon, Edit, EditError, NodeId};
 use bdrpg::navigation::{CompiledMap, FollowError, LinkId, Obstruction, Travel, Traversal};
 use bdrpg::project::{MapEditError, MapId, Project, ProjectMap};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
-use bdrpg::storage::SaveError;
+use bdrpg::storage::{CreateError, SaveError};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io;
@@ -86,6 +86,7 @@ pub enum Diagnostic {
 pub struct Session {
     project: Project,
     directory: PathBuf,
+    source_has_v3: bool,
     map: MapId,
     pub tool: Tool,
     pub brush_shape: BrushShape,
@@ -114,9 +115,9 @@ struct Revisions {
 
 impl Session {
     pub fn open(directory: &Path, map: Option<MapId>) -> io::Result<Self> {
-        let project = Project::open(directory)
+        let (project, source_has_v3) = Project::open_with_source(directory)
             .map_err(|err| io::Error::new(err.kind(), format!("{}: {err}", directory.display())))?;
-        Self::new(project, directory.into(), map)
+        Self::new(project, directory.into(), map, source_has_v3)
     }
 
     /// Make a project with one empty map in `directory`, which must not hold a project yet.
@@ -141,11 +142,16 @@ impl Session {
         project
             .save(directory)
             .map_err(|err| named(io::Error::other(err)))?;
-        Self::new(project, directory.into(), None)
+        Self::new(project, directory.into(), None, false)
     }
 
     /// Start on `map`, or on the first map. The elevation starts at the map's start floor.
-    fn new(project: Project, directory: PathBuf, map: Option<MapId>) -> io::Result<Self> {
+    fn new(
+        project: Project,
+        directory: PathBuf,
+        map: Option<MapId>,
+        source_has_v3: bool,
+    ) -> io::Result<Self> {
         let map = match map {
             Some(id) if project.maps().contains_key(&id) => id,
             Some(id) => {
@@ -169,6 +175,7 @@ impl Session {
         let mut session = Self {
             project,
             directory,
+            source_has_v3,
             map,
             tool: Tool::Floor,
             brush_shape: BrushShape::default(),
@@ -510,6 +517,21 @@ impl Session {
         true
     }
 
+    /// A map can stop needing the new format before the open copy does.
+    pub fn needs_copy(&self) -> bool {
+        self.source_has_v3 || self.project.requires_v3()
+    }
+
+    /// Publish under a new folder name. A sync warning still means the copy exists.
+    pub fn create_copy(&mut self, directory: &Path) -> Result<(), CreateError> {
+        let result = self.project.create_new(directory);
+        if matches!(result, Ok(()) | Err(CreateError::CreatedButUnsynced(_))) {
+            self.source_has_v3 = self.project.requires_v3();
+            self.mark_saved(directory);
+        }
+        result
+    }
+
     /// Whether Save As to `directory` would replace a different project that opens. An unreadable
     /// manifest is not one: the save refuses it and offers recovery instead.
     pub fn holds_other_project(&self, directory: &Path) -> bool {
@@ -545,6 +567,11 @@ impl Session {
     }
 
     fn save_to(&mut self, directory: &Path, preserve: bool) -> Result<Option<PathBuf>, SaveError> {
+        if self.needs_copy() {
+            return Err(SaveError::BeforeReplace(io::Error::other(
+                "Create a new project copy in an unused folder.",
+            )));
+        }
         if let Err(err) = fs::create_dir(directory) {
             if err.kind() != io::ErrorKind::AlreadyExists {
                 let message = format!("{}: {err}", directory.display());
@@ -562,18 +589,22 @@ impl Session {
             self.project.save(directory).map(|()| None)
         };
         if matches!(result, Ok(_) | Err(SaveError::AfterReplace(_))) {
-            self.directory = directory.into();
-            self.saved = self
-                .project
-                .maps()
-                .iter()
-                .map(|(&id, map)| (id, map.dungeon().clone()))
-                .collect();
-            self.unsaved.clear();
-            self.maps_changed = false;
+            self.mark_saved(directory);
         }
         let made_backup = !had_backup && fs::symlink_metadata(&backup).is_ok();
         result.map(|kept| kept.or(made_backup.then_some(backup)))
+    }
+
+    fn mark_saved(&mut self, directory: &Path) {
+        self.directory = directory.into();
+        self.saved = self
+            .project
+            .maps()
+            .iter()
+            .map(|(&id, map)| (id, map.dungeon().clone()))
+            .collect();
+        self.unsaved.clear();
+        self.maps_changed = false;
     }
 
     fn refresh(&mut self) {

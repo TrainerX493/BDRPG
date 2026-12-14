@@ -72,6 +72,61 @@ fn row(session: &Session, level: i16) -> Vec<i32> {
     xs
 }
 
+#[cfg(target_os = "linux")]
+#[test]
+fn graded_copy_switches_only_after_publication_and_keeps_the_map_and_history() {
+    use bdrpg::storage::CreateError;
+    let root = TestDir::new();
+    let source = root.0.join("source");
+    let mut session = Session::create(&source).unwrap();
+    let original = fs::read(source.join("project.json")).unwrap();
+    let active = session.map_id();
+    session.begin_stroke(at(0, 0));
+    session.finish_stroke().unwrap();
+    session.set_start(NodeId(1)).unwrap();
+    session.elevation = "0.6".parse().unwrap();
+    session.begin_stroke(at(0, -1));
+    session.finish_stroke().unwrap();
+    session.set_smooth_uphill(NodeId(1), true).unwrap();
+    let revision = session.revision();
+    let expected = session.map().dungeon().clone();
+    assert!(session.needs_copy());
+
+    let missing_parent = root.0.join("missing").join("copy");
+    assert!(matches!(
+        session.create_copy(&missing_parent),
+        Err(CreateError::NotCreated(_))
+    ));
+    assert!(!missing_parent.exists());
+    assert_eq!(session.directory(), source);
+    assert!(session.unsaved());
+    assert_eq!(session.revision(), revision);
+    assert_eq!(session.map_id(), active);
+    assert_eq!(session.map().dungeon(), &expected);
+
+    let copy = root.0.join("copy");
+    session.create_copy(&copy).unwrap();
+    assert_eq!(session.directory(), copy);
+    assert!(!session.unsaved());
+    assert_eq!(session.revision(), revision);
+    assert_eq!(session.map_id(), active);
+    let loaded = Session::open(&copy, Some(active)).unwrap();
+    assert_eq!(loaded.map().dungeon(), &expected);
+    assert_eq!(loaded.compiled().ramps()[&NodeId(1)].to, NodeId(2));
+    assert!(session.undo());
+    assert!(session.undo());
+    assert!(!session.project().requires_v3());
+    assert!(
+        session.needs_copy(),
+        "the open source is still a graded project"
+    );
+    assert!(session.redo());
+    assert!(session.redo());
+    assert_eq!(session.map().dungeon(), &expected);
+    assert!(!session.unsaved());
+    assert_eq!(fs::read(source.join("project.json")).unwrap(), original);
+}
+
 #[test]
 fn fractional_strokes_and_fill_edit_only_the_exact_level_in_the_edit_band() {
     let dir = TestDir::new();
