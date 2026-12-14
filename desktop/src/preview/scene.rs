@@ -1,6 +1,8 @@
 //! With yaw only, each column is one plan ray through the compiled geometry.
 use bdrpg::dungeon::{BoundaryKind, TransitionId};
 use bdrpg::navigation::{Block, CompiledMap, LinkId, StairFlight};
+
+mod grade_walls;
 use bdrpg::spatial::Side;
 use bevy_egui::egui::{Color32, ColorImage};
 use std::ops::Range;
@@ -55,20 +57,36 @@ pub(super) fn render(map: &CompiledMap, eye: [f64; 3], yaw: f64, size: [usize; 2
             frame.draw(block, color);
         }
     }
-    for &block in map.generated_walls().values() {
-        frame.draw(block, EXTERIOR);
-    }
-    for (&link, _) in map.links().range(LinkId::Transition(TransitionId(0))..) {
-        let LinkId::Transition(id) = link else {
-            continue;
-        };
-        if let Some(flight) = map.stair_flight(id) {
-            frame.flight(flight);
+    let flights: Vec<_> = map
+        .links()
+        .range(LinkId::Transition(TransitionId(0))..)
+        .filter_map(|(&link, _)| match link {
+            LinkId::Transition(id) => map.stair_flight(id),
+            LinkId::Neighbor(..) => None,
+        })
+        .collect();
+    let trims = grade_walls::trims(map, &flights);
+    for (edge, &block) in map.generated_walls() {
+        if let Some(parts) = trims.get(edge) {
+            for &(block, plane) in parts {
+                frame.project(block, EXTERIOR, plane.map(Profile::Crest));
+            }
+        } else {
+            frame.draw(block, EXTERIOR);
         }
+    }
+    for flight in flights {
+        frame.flight(flight);
     }
     // Divide after multiplying, as for walls, so adjacent blocks share exact edges.
     let edge = |n: f64| n * f64::from(dims.cell_mm) / 1000.0;
-    for cell in map.floors().values() {
+    for (&id, cell) in map.floors().iter() {
+        if let Some(flats) = map.graded_floor_flats(id) {
+            for &flat in flats {
+                frame.draw(flat, RAMP);
+            }
+            continue;
+        }
         let (x, y, z) = (
             f64::from(cell.x),
             dims.height(cell.level),
@@ -83,10 +101,70 @@ pub(super) fn render(map: &CompiledMap, eye: [f64; 3], yaw: f64, size: [usize; 2
     for &front in map.step_risers() {
         frame.draw(front, RISER);
     }
-    for ramp in map.ramps().values() {
-        frame.project(ramp.bounds, RAMP, Some(ramp.ascent));
+    for run in map.smooth_runs() {
+        let (axis, uphill_positive) = ascent_axis(run.ascent);
+        let (low, high) = if uphill_positive {
+            (run.bounds.min, run.bounds.max)
+        } else {
+            let mut low = run.bounds.min;
+            let mut high = run.bounds.max;
+            std::mem::swap(&mut low[axis], &mut high[axis]);
+            (low, high)
+        };
+        frame.project(
+            run.bounds,
+            RAMP,
+            Some(Profile::Surface(Plane::through(axis, low, high))),
+        );
     }
     frame.image
+}
+
+fn ascent_axis(side: Side) -> (usize, bool) {
+    match side {
+        Side::North => (2, false),
+        Side::East => (0, true),
+        Side::South => (2, true),
+        Side::West => (0, false),
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Plane {
+    axis: usize,
+    start: f64,
+    height: f64,
+    grade: f64,
+}
+
+impl Plane {
+    fn through(axis: usize, low: [f64; 3], high: [f64; 3]) -> Self {
+        Self {
+            axis,
+            start: low[axis],
+            height: low[1],
+            grade: (high[1] - low[1]) / (high[axis] - low[axis]),
+        }
+    }
+
+    fn height_at(self, axis_position: f64) -> f64 {
+        self.height + self.grade * (axis_position - self.start)
+    }
+}
+
+#[derive(Clone, Copy)]
+enum Profile {
+    /// A real, two-sided floor with no vertical faces.
+    Surface(Plane),
+    /// Render-only cap on a generated rectangular wall.
+    Crest(Plane),
+}
+
+#[derive(Clone, Copy)]
+enum Face {
+    Top,
+    Bottom,
+    Vertical,
 }
 
 struct Frame {
@@ -128,7 +206,7 @@ impl Frame {
         self.project(block, color, None);
     }
 
-    fn project(&mut self, block: Block, color: Color32, ascent: Option<Side>) {
+    fn project(&mut self, block: Block, color: Color32, profile: Option<Profile>) {
         let [x, y, z] = self.eye;
         let [x0, low, z0] = [block.min[0] - x, block.min[1] - y, block.min[2] - z];
         let [x1, high, z1] = [block.max[0] - x, block.max[1] - y, block.max[2] - z];
@@ -147,10 +225,11 @@ impl Frame {
         let riser = x0 == x1 || z0 == z1;
         let side = self.cos * cx + self.sin * cz;
         let radius = self.cos.abs() * rx + self.sin.abs() * rz;
+        let underside = color.lerp_to_gamma(VOID, 0.55);
         let (plane, cap) = if low >= 0.0 {
-            (low, color.lerp_to_gamma(VOID, 0.55))
+            (low, Face::Bottom)
         } else {
-            (high, color)
+            (high, Face::Top)
         };
         for col in span(side - radius, side + radius, near, far, width, self.focal) {
             let [dx, dz] = self.rays[col];
@@ -167,16 +246,16 @@ impl Frame {
             if !visible {
                 continue;
             }
-            let incline = ascent.map(|side| {
-                let (toe, crest, direction) = match side {
-                    Side::North => (z1, z0, dz),
-                    Side::East => (x0, x1, dx),
-                    Side::South => (z0, z1, dz),
-                    Side::West => (x1, x0, dx),
+            let incline = profile.map(|profile| {
+                let plane = match profile {
+                    Profile::Surface(plane) | Profile::Crest(plane) => plane,
                 };
-                let grade = (high - low) / (crest - toe);
-                let top = (low + (direction * enter - toe) * grade).clamp(low, high);
-                (top, direction * grade)
+                let direction = if plane.axis == 0 { dx } else { dz };
+                (
+                    profile,
+                    plane.height_at(self.eye[plane.axis]) - y,
+                    direction * plane.grade,
+                )
             });
             let face = if nx > nz {
                 color.lerp_to_gamma(VOID, 0.2)
@@ -190,36 +269,47 @@ impl Frame {
                 }
                 let slope = (height as f64 * 0.5 - row as f64 - 0.5) / self.focal;
                 let hit = slope * enter;
-                let (distance, vertical) = if let Some((top, grade)) = incline {
-                    // At the near face a ray either hits the side, climbs to the base,
-                    // or converges with the inclined top before leaving the footprint.
-                    let d = if hit < low && slope > 0. {
-                        low / slope
-                    } else if hit > top && slope < grade {
-                        enter + (hit - top) / (grade - slope)
-                    } else if enter > 0. && (low..=top).contains(&hit) {
-                        enter
+                let (distance, surface) = if let Some((profile, at_eye, grade)) = incline {
+                    let crest = matches!(profile, Profile::Crest(_));
+                    let top = at_eye + grade * enter;
+                    let (d, surface) = if crest && hit < low && slope > 0.0 {
+                        (low / slope, Face::Bottom)
+                    } else if crest && enter > 0.0 && low < hit && hit < top {
+                        (enter, Face::Vertical)
+                    } else if slope != grade && (!crest || hit >= top) {
+                        // Solve against the same world plane along the entire run.
+                        // A coplanar ray doesn't hit an identifiable surface.
+                        let d = at_eye / (slope - grade);
+                        (
+                            d,
+                            if slope < grade {
+                                Face::Top
+                            } else {
+                                Face::Bottom
+                            },
+                        )
                     } else {
                         continue;
                     };
-                    if d > exit {
+                    if d <= 0.0 || !(enter..=exit).contains(&d) {
                         continue;
                     }
-                    (d, d == enter)
+                    (d, surface)
+                } else if riser || (low < hit && hit < high) {
+                    (enter, Face::Vertical)
                 } else {
-                    let vertical = riser || (low < hit && hit < high);
-                    (if vertical { enter } else { plane / slope }, vertical)
+                    (plane / slope, cap)
                 };
                 if distance >= 0.0 && distance < self.depth[i] {
                     self.depth[i] = distance;
-                    let shade = if vertical {
-                        courses(
+                    let shade = match surface {
+                        Face::Top => color,
+                        Face::Bottom => underside,
+                        Face::Vertical => courses(
                             face,
                             (y + hit) / self.elevation,
                             enter / (self.focal * self.elevation),
-                        )
-                    } else {
-                        cap
+                        ),
                     };
                     let fog = distance / self.far;
                     self.image.pixels[i] = shade.lerp_to_gamma(VOID, (fog * (2.0 - fog)) as f32);
@@ -310,6 +400,210 @@ mod tests {
         }
     }
 
+    fn equal_rises(smooth: bool, walls: bool) -> Dungeon {
+        let mut middle = Cell::new(0, -1, 0);
+        middle.level = "0.6".parse().unwrap();
+        let mut high = Cell::new(0, -2, 0);
+        high.level = "1.2".parse().unwrap();
+        let mut edits = vec![
+            Edit::SetExteriorWalls(walls),
+            Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+            Edit::Paint(NodeId(2), middle),
+            Edit::Paint(NodeId(3), high),
+            Edit::Paint(NodeId(4), Cell::new(0, 1, 0)),
+            Edit::Paint(NodeId(5), Cell::new(0, 2, 0)),
+        ];
+        if smooth {
+            edits.extend([
+                Edit::SetSmoothUphill(NodeId(1), true),
+                Edit::SetSmoothUphill(NodeId(2), true),
+            ]);
+        }
+        Dungeon::default().edited(&edits).unwrap()
+    }
+
+    #[test]
+    fn one_planar_floor_replaces_both_wedges_and_the_middle_landing() {
+        let eye = [1.0, 1.65, 5.0];
+        let map = equal_rises(true, false).compile();
+        let image = render(&map, eye, 0., [321, 181]);
+        let focal = 160.5 / 40_f64.to_radians().tan();
+        for x in [146, 160, 174] {
+            for row in 130..=160 {
+                // The plane through (z,y)=(1,0),(-1,.15),(-3,.30) has
+                // y=.075(d-4) at depth d from this eye.
+                let rise = (90. - row as f64) / focal;
+                let distance = 1.95 / (0.075 - rise);
+                assert!((4.0..8.0).contains(&distance));
+                let fog = distance / 48.0;
+                let expected = RAMP.lerp_to_gamma(VOID, (fog * (2.0 - fog)) as f32);
+                assert_eq!(image[(x, row)], expected, "plane sample at ({x},{row})");
+            }
+        }
+    }
+
+    #[test]
+    fn both_flank_silhouettes_follow_the_same_line_in_both_finishes() {
+        let eye = [1.0, 1.65, 5.0];
+        let [width, height] = [801, 451];
+        let focal = 400.5 / 40_f64.to_radians().tan();
+        for smooth in [false, true] {
+            let map = equal_rises(smooth, true).compile();
+            let image = render(&map, eye, 0., [width, height]);
+            for x in [0.1_f64, 1.9] {
+                // The two inner faces (not their centerlines) are at x=.1 and x=1.9.
+                // At z=.5 the crest is 3.0375 m; at z=-.5 it is 3.1125 m.
+                for (z, y, hits) in [
+                    (0.5, 3.020, true),
+                    (0.5, 3.065, false),
+                    (-0.5, 3.090, true),
+                    (-0.5, 3.130, false),
+                ] {
+                    let depth = eye[2] - z;
+                    let col = (400. + focal * (x - eye[0]) / depth).round() as usize;
+                    let row = (225. - focal * (y - eye[1]) / depth).round() as usize;
+                    assert_eq!(
+                        image[(col, row)] != VOID,
+                        hits,
+                        "at ({x}, {y}, {z}), smooth={smooth}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn crest_trim_keeps_both_original_wall_widths_bases_and_flat_ends() {
+        for smooth in [false, true] {
+            let map = equal_rises(smooth, true).compile();
+            let trim = grade_walls::trims(&map, &[]);
+            assert_eq!(trim.len(), 6);
+            for (side, x_span) in [(Side::West, [-0.1, 0.1]), (Side::East, [1.9, 2.1])] {
+                for node in [NodeId(1), NodeId(2), NodeId(3)] {
+                    let edge = map.floors()[&node].edge(side);
+                    let physical = map.generated_walls()[&edge];
+                    let parts = &trim[&edge];
+                    let (part, plane) = parts.last().unwrap();
+                    let plane = plane.unwrap();
+                    assert_eq!([part.min[0], part.max[0]], x_span);
+                    assert_eq!(part.min[1], physical.min[1]);
+                    assert_eq!(plane.axis, 2);
+                    assert!((plane.grade + 0.075).abs() < 1e-12);
+                    for station in [part.min[2], part.max[2]] {
+                        let top = plane.height_at(station);
+                        assert!((top - (3.075 - 0.075 * station)).abs() < 1e-12);
+                        assert!((top - physical.max[1]).abs() < 0.075 + 1e-12);
+                    }
+                    if node == NodeId(2) {
+                        assert_eq!(parts.len(), 1);
+                    } else {
+                        let (flat, cap) = parts[0];
+                        assert!(cap.is_none());
+                        assert_eq!(flat.max[1], physical.max[1]);
+                        let bounds = if node == NodeId(1) {
+                            [1.0, 2.0]
+                        } else {
+                            [-4.0, -3.0]
+                        };
+                        assert_eq!([flat.min[2], flat.max[2]], bounds);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn no_daylight_at_the_wall_base_from_either_normal_eye_approach() {
+        use std::f64::consts::PI;
+        let mut high_apron = Cell::new(0, -3, 0);
+        high_apron.level = "1.2".parse().unwrap();
+        let map = equal_rises(true, true)
+            .edited(&[Edit::Paint(NodeId(6), high_apron)])
+            .unwrap()
+            .compile();
+        let focal = 400.5 / 40_f64.to_radians().tan();
+        for (eye, yaw, direction) in [([1., 1.65, 5.], 0., 1.), ([1., 1.95, -5.], PI, -1.)] {
+            let image = render(&map, eye, yaw, [801, 451]);
+            for x in [0.1_f64, 1.9] {
+                // At z=-0.05 the raised wall begins at 0.15 m and the plane is
+                // at 0.07875 m. Aim into the old base clearance at y=0.12.
+                let depth = (eye[2] + 0.05_f64).abs();
+                let col = (400. + direction * focal * (x - eye[0]) / depth).round() as usize;
+                let row = (225. - focal * (0.12 - eye[1]) / depth).round() as usize;
+                assert_ne!(image[(col, row)], VOID, "wall base at {x}, yaw {yaw}");
+            }
+        }
+        // Where physically accessible views from below could exist, the trim
+        // leaves the real base intact, not a new opaque strip down to y=0.
+        assert_eq!(
+            render(&map, [1., 0.05, -0.05], FRAC_PI_2, [81, 61])[(40, 30)],
+            VOID
+        );
+    }
+
+    #[test]
+    fn authored_flanks_and_local_stacks_keep_the_original_blocks() {
+        let base = equal_rises(false, true);
+        assert!(!grade_walls::trims(&base.compile(), &[]).is_empty());
+        for edit in [
+            Edit::Open(NodeId(2), Side::East),
+            Edit::SetBoundary(
+                NodeId(2),
+                Side::East,
+                Boundary {
+                    id: BoundaryId(1),
+                    kind: BoundaryKind::Door,
+                },
+            ),
+            Edit::Paint(NodeId(6), Cell::new(0, -1, 12)),
+            Edit::Paint(NodeId(6), Cell::new(0, 1, -12)),
+            Edit::Paint(NodeId(6), Cell::new(1, -1, -12)),
+        ] {
+            let map = base.edited(&[edit]).unwrap().compile();
+            assert!(grade_walls::trims(&map, &[]).is_empty());
+        }
+        let far = base
+            .edited(&[Edit::Paint(NodeId(6), Cell::new(10, 10, -12))])
+            .unwrap();
+        assert_eq!(grade_walls::trims(&far.compile(), &[]).len(), 6);
+    }
+
+    #[test]
+    fn a_local_legacy_flight_protects_the_grade_but_a_distant_one_does_not() {
+        let base = equal_rises(false, true);
+        let id = TransitionId(1);
+        for (offset, trims) in [(0, 0), (20, 6)] {
+            let map = base
+                .edited(&[
+                    Edit::Paint(NodeId(6), Cell::new(-2 + offset, -1, 12)),
+                    Edit::Paint(NodeId(7), Cell::new(2 + offset, -1, 24)),
+                    Edit::AddTransition(Transition {
+                        id,
+                        from: NodeId(6),
+                        to: NodeId(7),
+                        kind: TransitionKind::Stair,
+                    }),
+                    Edit::SetStairRun(id, true),
+                ])
+                .unwrap()
+                .compile();
+            assert_eq!(
+                grade_walls::trims(&map, &[map.stair_flight(id).unwrap()]).len(),
+                trims
+            );
+        }
+        let whole = Dungeon::default()
+            .edited(&[
+                Edit::SetExteriorWalls(true),
+                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+                Edit::Paint(NodeId(2), Cell::new(0, -1, 1)),
+                Edit::Paint(NodeId(3), Cell::new(0, -2, 2)),
+            ])
+            .unwrap()
+            .compile();
+        assert!(grade_walls::trims(&whole, &[]).is_empty());
+    }
+
     #[test]
     fn step_fronts_join_only_the_two_levels_in_all_four_directions() {
         use Side::*;
@@ -336,7 +630,7 @@ mod tests {
     }
 
     #[test]
-    fn smooth_uphill_projects_the_top_and_side_without_filling_the_space_below() {
+    fn smooth_uphill_projects_a_thin_plane_with_real_open_space_below() {
         use Side::*;
         let floor = Cell::new(0, 0, 0);
         for (i, side) in [East, South, West, North].into_iter().enumerate() {
@@ -356,16 +650,22 @@ mod tests {
                 let eye = [1. + 0.5 * cos - 2. * sin, height, 1. + 0.5 * sin + 2. * cos];
                 render(&map, eye, yaw, [121, 121])
             };
-            // At one third of the run the top is 0.05 m high. The centre ray
-            // crosses the two-metre width at depths 1..3 m, with focal length 72.1 px.
+            // 0.5 m into the two-metre profile, the plane is 0.0375 m.
+            // The cross-ray sees its two-metre width at depths 1..3 m.
             let across = view(0.42);
-            assert_eq!(across[(60, 68)], VOID, "above the incline {side:?}");
-            assert_ne!(across[(60, 69)], VOID, "grazing the incline {side:?}");
-            assert!(
-                across[(60, 89)].r() > FLOOR[0].r(),
-                "vertical side {side:?}"
+            assert_eq!(across[(60, 69)], VOID, "above the incline {side:?}");
+            assert_ne!(across[(60, 70)], VOID, "grazing the incline {side:?}");
+            assert_ne!(across[(60, 87)], VOID, "near the edge {side:?}");
+            assert_eq!(across[(60, 88)], VOID, "no vertical face {side:?}");
+            assert_eq!(
+                view(0.01)[(60, 60)],
+                VOID,
+                "open air under the incline {side:?}"
             );
-            assert_eq!(view(-0.1)[(60, 60)], VOID, "underneath {side:?}");
+            let underside = view(-0.1);
+            assert_eq!(underside[(60, 60)], VOID, "underneath {side:?}");
+            assert_ne!(underside[(60, 56)], VOID, "real underside {side:?}");
+            assert!(underside[(60, 56)].r() < across[(60, 70)].r());
         }
     }
 
