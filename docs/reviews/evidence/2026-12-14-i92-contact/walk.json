@@ -1,0 +1,134 @@
+{
+  "before": {
+    "binary": "bd231cd0bf962779bf8ef6fd1c8350bdf06e754331949c1d8596ff3addcb1403",
+    "size": "1366x768",
+    "scale": "1.5",
+    "project": "abbey",
+    "steps": [
+      19,
+      "Return",
+      "start",
+      [
+        "Down",
+        18
+      ],
+      "exterior",
+      "Up",
+      "Up",
+      "Up",
+      "through",
+      "Left",
+      "Up",
+      "Up",
+      "Right",
+      "Up",
+      "Up",
+      "anchor",
+      [
+        "Up",
+        20
+      ],
+      "authored",
+      "Down",
+      "back"
+    ],
+    "settled_png_sha256": {
+      "anchor": "6c8bb010c0981c75f8b1900a49db4ba52506d0717f41f11acc767772933348fa",
+      "authored": "f45c47b95dbe0e6eec8580dd138d716b795e8d7c2008c19b17e0308eb41f993e",
+      "back": "98869a7fc27908acbed5b3ebd565b15fdd16d8b950daf07fef904402162a91a2",
+      "exterior": "05d7ac477ff8018836de5125316790abda31b256c285d1791f51ef868f3c4186",
+      "start": "059385ec0c73d0a6bfb4edb5adafbfa7e6e4adbf1db705ebf21f6892ef2c4de7",
+      "through": "aee000361e6d8b542cc2310e97c5e1adcef8553c5abc65f2c413af827dbc0304"
+    },
+    "project_sha256": "16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe"
+  },
+  "after": {
+    "binary": "e83863ae10cc40545c98b6bc2cf09b252f41d92711b9874be41f419bfaa172f7",
+    "size": "1366x768",
+    "scale": "1.5",
+    "project": "abbey",
+    "steps": [
+      19,
+      "Return",
+      "start",
+      [
+        "Down",
+        18
+      ],
+      "exterior",
+      "Up",
+      "Up",
+      "Up",
+      "through",
+      "Left",
+      "Up",
+      "Up",
+      "Right",
+      "Up",
+      "Up",
+      "anchor",
+      [
+        "Up",
+        20
+      ],
+      "authored",
+      "Down",
+      "back"
+    ],
+    "settled_png_sha256": {
+      "anchor": "6c8bb010c0981c75f8b1900a49db4ba52506d0717f41f11acc767772933348fa",
+      "authored": "f45c47b95dbe0e6eec8580dd138d716b795e8d7c2008c19b17e0308eb41f993e",
+      "back": "98869a7fc27908acbed5b3ebd565b15fdd16d8b950daf07fef904402162a91a2",
+      "exterior": "05d7ac477ff8018836de5125316790abda31b256c285d1791f51ef868f3c4186",
+      "start": "059385ec0c73d0a6bfb4edb5adafbfa7e6e4adbf1db705ebf21f6892ef2c4de7",
+      "through": "aee000361e6d8b542cc2310e97c5e1adcef8553c5abc65f2c413af827dbc0304"
+    },
+    "project_sha256": "16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe"
+  },
+  "before-door": {
+    "binary": "bd231cd0bf962779bf8ef6fd1c8350bdf06e754331949c1d8596ff3addcb1403",
+    "size": "1366x768",
+    "scale": "1.5",
+    "project": "low-door",
+    "steps": [
+      19,
+      "Return",
+      "Up",
+      "Up",
+      "low-anchor",
+      [
+        "Up",
+        18
+      ],
+      "low-door"
+    ],
+    "settled_png_sha256": {
+      "low-anchor": "63732d07d00279ead17caab9214748f6bf2574ffb0c168637f109023b4009df8",
+      "low-door": "0ef9503337cef1b83afa6b39246ed9c905b9f8608f866d3ffd32f8e8b06487f1"
+    },
+    "project_sha256": "f10767edfefc7a419a67ac608938c9a3065e5a7623eed108fc4c6e941d278f57"
+  },
+  "after-door": {
+    "binary": "e83863ae10cc40545c98b6bc2cf09b252f41d92711b9874be41f419bfaa172f7",
+    "size": "1366x768",
+    "scale": "1.5",
+    "project": "low-door",
+    "steps": [
+      19,
+      "Return",
+      "Up",
+      "Up",
+      "low-anchor",
+      [
+        "Up",
+        18
+      ],
+      "low-door"
+    ],
+    "settled_png_sha256": {
+      "low-anchor": "63732d07d00279ead17caab9214748f6bf2574ffb0c168637f109023b4009df8",
+      "low-door": "0ef9503337cef1b83afa6b39246ed9c905b9f8608f866d3ffd32f8e8b06487f1"
+    },
+    "project_sha256": "f10767edfefc7a419a67ac608938c9a3065e5a7623eed108fc4c6e941d278f57"
+  }
+}
