@@ -116,7 +116,7 @@ fn invalid_second_map_future_schema_and_malformed_files_are_rejected() {
     for (pointer, value) in [
         ("/format", json!("workshop")),
         ("/project_version", json!(2)),
-        ("/maps/1/cardinal_version", json!(3)),
+        ("/maps/1/cardinal_version", json!(4)),
         ("/last_map_id", json!(1)),
         ("/maps/1/id", json!(1)),
         ("/maps/1/id", json!(0)),
@@ -719,10 +719,10 @@ fn save_over_an_unreadable_manifest_names_the_file_and_the_problem() {
         "{message}"
     );
     let mut data: Value = serde_json::from_slice(&valid_manifest()).unwrap();
-    data["maps"][0]["cardinal_version"] = json!(3);
+    data["maps"][0]["cardinal_version"] = json!(4);
     let (problem, message) = refusal(&serde_json::to_vec(&data).unwrap());
     assert!(
-        matches!(problem, ManifestProblem::UnsupportedCardinalVersion(3)),
+        matches!(problem, ManifestProblem::UnsupportedCardinalVersion(4)),
         "{message}"
     );
     let mut data: Value = serde_json::from_slice(&valid_manifest()).unwrap();
