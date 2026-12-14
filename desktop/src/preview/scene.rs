@@ -1,6 +1,6 @@
 //! With yaw only, each column is one plan ray through the compiled geometry.
 use bdrpg::dungeon::{BoundaryKind, TransitionId};
-use bdrpg::navigation::{Block, CompiledMap, LinkId, StairFlight};
+use bdrpg::navigation::{Block, CompiledMap, LinkId, Ramp, StairFlight};
 
 mod grade_walls;
 use bdrpg::spatial::Side;
@@ -11,7 +11,6 @@ const VOID: Color32 = Color32::from_rgb(28, 33, 43);
 const WALL: Color32 = Color32::from_rgb(197, 170, 139);
 const EXTERIOR: Color32 = Color32::from_rgb(165, 153, 139);
 const DOOR: Color32 = Color32::from_rgb(239, 162, 72);
-const RAMP: Color32 = Color32::from_rgb(195, 173, 135);
 const TREAD: Color32 = Color32::from_rgb(228, 204, 158);
 const RISER: Color32 = Color32::from_rgb(172, 145, 108);
 const FLOOR: [Color32; 2] = [
@@ -67,9 +66,16 @@ pub(super) fn render(map: &CompiledMap, eye: [f64; 3], yaw: f64, size: [usize; 2
         .collect();
     let trims = grade_walls::trims(map, &flights);
     for (edge, &block) in map.generated_walls() {
-        if let Some(parts) = trims.get(edge) {
-            for &(block, plane) in parts {
+        if let Some(trim) = trims.get(edge) {
+            for &(block, plane) in &trim.parts {
                 frame.project(block, EXTERIOR, plane.map(Profile::Crest));
+            }
+            if let Some(contact) = trim.contact.filter(|face| face.visible_from(eye)) {
+                frame.project(
+                    contact.bounds,
+                    EXTERIOR,
+                    Some(Profile::Contact(contact.floor)),
+                );
             }
         } else {
             frame.draw(block, EXTERIOR);
@@ -81,9 +87,10 @@ pub(super) fn render(map: &CompiledMap, eye: [f64; 3], yaw: f64, size: [usize; 2
     // Divide after multiplying, as for walls, so adjacent blocks share exact edges.
     let edge = |n: f64| n * f64::from(dims.cell_mm) / 1000.0;
     for (&id, cell) in map.floors().iter() {
+        let color = floor_color(i64::from(cell.x), i64::from(cell.z));
         if let Some(flats) = map.graded_floor_flats(id) {
             for &flat in flats {
-                frame.draw(flat, RAMP);
+                frame.draw(flat, color);
             }
             continue;
         }
@@ -96,28 +103,40 @@ pub(super) fn render(map: &CompiledMap, eye: [f64; 3], yaw: f64, size: [usize; 2
             min: [edge(x), y, edge(z)],
             max: [edge(x + 1.0), y, edge(z + 1.0)],
         };
-        frame.draw(slab, FLOOR[((cell.x ^ cell.z) & 1) as usize]);
+        frame.draw(slab, color);
     }
     for &front in map.step_risers() {
         frame.draw(front, RISER);
     }
     for run in map.smooth_runs() {
-        let (axis, uphill_positive) = ascent_axis(run.ascent);
-        let (low, high) = if uphill_positive {
-            (run.bounds.min, run.bounds.max)
-        } else {
-            let mut low = run.bounds.min;
-            let mut high = run.bounds.max;
-            std::mem::swap(&mut low[axis], &mut high[axis]);
-            (low, high)
+        let plane = Plane::ramp(run);
+        let cell = map.floors()[&run.from];
+        let transverse = i64::from(if plane.axis == 0 { cell.z } else { cell.x });
+        let checker = FloorColors {
+            transverse,
+            cell_m: dims.cell_meters(),
         };
-        frame.project(
-            run.bounds,
-            RAMP,
-            Some(Profile::Surface(Plane::through(axis, low, high))),
-        );
+        frame.project(run.bounds, FLOOR[0], Some(Profile::Surface(plane, checker)));
     }
     frame.image
+}
+
+fn floor_color(x: i64, z: i64) -> Color32 {
+    FLOOR[((x ^ z) & 1) as usize]
+}
+
+#[derive(Clone, Copy)]
+struct FloorColors {
+    transverse: i64,
+    cell_m: f64,
+}
+
+impl FloorColors {
+    fn at(self, along_run: f64) -> Color32 {
+        // The ramp is one cell wide. Resolve its original checker by world
+        // position at the single real plane hit, not with extra surface pieces.
+        floor_color((along_run / self.cell_m).floor() as i64, self.transverse)
+    }
 }
 
 fn ascent_axis(side: Side) -> (usize, bool) {
@@ -147,6 +166,15 @@ impl Plane {
         }
     }
 
+    fn ramp(run: &Ramp) -> Self {
+        let (axis, positive) = ascent_axis(run.ascent);
+        let (mut low, mut high) = (run.bounds.min, run.bounds.max);
+        if !positive {
+            std::mem::swap(&mut low[axis], &mut high[axis]);
+        }
+        Self::through(axis, low, high)
+    }
+
     fn height_at(self, axis_position: f64) -> f64 {
         self.height + self.grade * (axis_position - self.start)
     }
@@ -155,9 +183,11 @@ impl Plane {
 #[derive(Clone, Copy)]
 enum Profile {
     /// A real, two-sided floor with no vertical faces.
-    Surface(Plane),
+    Surface(Plane, FloorColors),
     /// Render-only cap on a generated rectangular wall.
     Crest(Plane),
+    /// Zero-thickness inside finish, clipped at the actual floor.
+    Contact(Plane),
 }
 
 #[derive(Clone, Copy)]
@@ -248,7 +278,9 @@ impl Frame {
             }
             let incline = profile.map(|profile| {
                 let plane = match profile {
-                    Profile::Surface(plane) | Profile::Crest(plane) => plane,
+                    Profile::Surface(plane, _)
+                    | Profile::Crest(plane)
+                    | Profile::Contact(plane) => plane,
                 };
                 let direction = if plane.axis == 0 { dx } else { dz };
                 (
@@ -257,7 +289,11 @@ impl Frame {
                     direction * plane.grade,
                 )
             });
-            let face = if nx > nz {
+            let x_face = match profile {
+                Some(Profile::Contact(floor)) => floor.axis == 2,
+                _ => nx > nz,
+            };
+            let face = if x_face {
                 color.lerp_to_gamma(VOID, 0.2)
             } else {
                 color
@@ -272,7 +308,12 @@ impl Frame {
                 let (distance, surface) = if let Some((profile, at_eye, grade)) = incline {
                     let crest = matches!(profile, Profile::Crest(_));
                     let top = at_eye + grade * enter;
-                    let (d, surface) = if crest && hit < low && slope > 0.0 {
+                    let (d, surface) = if matches!(profile, Profile::Contact(_)) {
+                        if hit < top || hit > high {
+                            continue;
+                        }
+                        (enter, Face::Vertical)
+                    } else if crest && hit < low && slope > 0.0 {
                         (low / slope, Face::Bottom)
                     } else if crest && enter > 0.0 && low < hit && hit < top {
                         (enter, Face::Vertical)
@@ -302,8 +343,18 @@ impl Frame {
                 };
                 if distance >= 0.0 && distance < self.depth[i] {
                     self.depth[i] = distance;
+                    let surface_color = match profile {
+                        Some(Profile::Surface(plane, checker)) => {
+                            let step = if plane.axis == 0 { dx } else { dz };
+                            checker.at(self.eye[plane.axis] + step * distance)
+                        }
+                        _ => color,
+                    };
                     let shade = match surface {
-                        Face::Top => color,
+                        Face::Top => surface_color,
+                        Face::Bottom if matches!(profile, Some(Profile::Surface(..))) => {
+                            surface_color.lerp_to_gamma(VOID, 0.55)
+                        }
                         Face::Bottom => underside,
                         Face::Vertical => courses(
                             face,
@@ -436,7 +487,11 @@ mod tests {
                 let distance = 1.95 / (0.075 - rise);
                 assert!((4.0..8.0).contains(&distance));
                 let fog = distance / 48.0;
-                let expected = RAMP.lerp_to_gamma(VOID, (fog * (2.0 - fog)) as f32);
+                // Ordinary tile colors change at their plan boundaries, not via
+                // a separate horizontal surface or a bevel at each color change.
+                let z = ((eye[2] - distance) / 2.0).floor() as i32;
+                let expected =
+                    FLOOR[(z & 1) as usize].lerp_to_gamma(VOID, (fog * (2.0 - fog)) as f32);
                 assert_eq!(image[(x, row)], expected, "plane sample at ({x},{row})");
             }
         }
@@ -482,7 +537,7 @@ mod tests {
                 for node in [NodeId(1), NodeId(2), NodeId(3)] {
                     let edge = map.floors()[&node].edge(side);
                     let physical = map.generated_walls()[&edge];
-                    let parts = &trim[&edge];
+                    let parts = &trim[&edge].parts;
                     let (part, plane) = parts.last().unwrap();
                     let plane = plane.unwrap();
                     assert_eq!([part.min[0], part.max[0]], x_span);
@@ -539,6 +594,80 @@ mod tests {
             render(&map, [1., 0.05, -0.05], FRAC_PI_2, [81, 61])[(40, 30)],
             VOID
         );
+    }
+
+    #[test]
+    fn inside_faces_meet_the_true_plane_without_closing_exterior_or_underpass_air() {
+        let base = equal_rises(true, true);
+        let map = base.compile();
+        let prefix =
+            |map: &CompiledMap, x, y, z, yaw| render(map, [x, y, z], yaw, [81, 61])[(40, 30)];
+        // Horizontal rays across both contact triangles. The plane at these
+        // stations is .07875/.22875 m, below the .15/.30 m physical wall bases.
+        for (station, floor, base_y) in [(-0.05, 0.07875, 0.15), (-2.05, 0.22875, 0.30)] {
+            let gap = (floor + base_y) * 0.5;
+            for yaw in [-FRAC_PI_2, FRAC_PI_2] {
+                assert_ne!(prefix(&map, 1., gap, station, yaw), VOID);
+                assert_eq!(prefix(&map, 1., floor - 0.01, station, yaw), VOID);
+            }
+            // Even the far interior face must not hide the original air from outside.
+            assert_eq!(prefix(&map, -1., gap, station, FRAC_PI_2), VOID);
+            assert_eq!(prefix(&map, 3., gap, station, -FRAC_PI_2), VOID);
+        }
+        for unchanged in [
+            equal_rises(false, true),
+            base.edited(&[Edit::SetSmoothUphill(NodeId(2), false)])
+                .unwrap(),
+            base.edited(&[Edit::Open(NodeId(2), Side::East)]).unwrap(),
+            base.edited(&[Edit::Paint(NodeId(6), Cell::new(0, 1, -12))])
+                .unwrap(),
+        ] {
+            let map = unchanged.compile();
+            for yaw in [-FRAC_PI_2, FRAC_PI_2] {
+                assert_eq!(prefix(&map, 1., 0.12, -0.05, yaw), VOID);
+            }
+        }
+    }
+
+    #[test]
+    fn contact_visibility_is_geometric_and_stable_while_walking_the_lane() {
+        let map = equal_rises(true, true).compile();
+        let trims = grade_walls::trims(&map, &[]);
+        let contacts: Vec<_> = trims.values().filter_map(|trim| trim.contact).collect();
+        assert_eq!(contacts.len(), 4);
+        let path = [5, 4, 1, 2, 3, 2, 1, 4, 5].map(NodeId);
+        for pair in path.windows(2) {
+            let route = map.walk_route(LinkId::Neighbor(pair[0], pair[1])).unwrap();
+            for segment in route.points().windows(2) {
+                for i in 0..=16 {
+                    let t = f64::from(i) / 16.0;
+                    let eye: [f64; 3] = std::array::from_fn(|axis| {
+                        segment[0][axis] + t * (segment[1][axis] - segment[0][axis])
+                    });
+                    // An eye 1 mm above support (and the ordinary eye) sees
+                    // matching faces throughout the approach and both joins.
+                    for height in [0.001, 1.65] {
+                        let mut raised = eye;
+                        raised[1] += height;
+                        // Turning has no effect on this position-only test.
+                        assert!(contacts.iter().all(|face| face.visible_from(raised)));
+                    }
+                }
+            }
+        }
+        for face in contacts {
+            let station = (face.bounds.min[2] + face.bounds.max[2]) / 2.0;
+            let ground = face.floor.height_at(station);
+            for (x, expected) in [
+                (0.09999, false),
+                (0.10001, true),
+                (1.89999, true),
+                (1.90001, false),
+            ] {
+                assert_eq!(face.visible_from([x, ground + 0.00001, station]), expected);
+            }
+            assert!(!face.visible_from([1., ground - 0.00001, station]));
+        }
     }
 
     #[test]
