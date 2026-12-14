@@ -461,3 +461,56 @@ fn boundary(kind: BoundaryKind) -> Boundary {
         kind,
     }
 }
+
+#[test]
+fn stepped_fronts_belong_only_to_clear_unambiguous_ordinary_rises() {
+    let front = |z, low, high| bdrpg::navigation::Block {
+        min: [0., low, z],
+        max: [2., high, z],
+    };
+    let first = front(4., 0., 0.15);
+    let second = front(2., 0.15, 0.3);
+    let base = three_floors();
+    assert_eq!(base.compile().step_risers(), &[first, second]);
+    for edit in [
+        Edit::SetBoundary(A, Side::North, boundary(BoundaryKind::Opening)),
+        Edit::SetBoundary(B, Side::South, boundary(BoundaryKind::Opening)),
+        Edit::SetBoundary(B, Side::South, boundary(BoundaryKind::Door)),
+        Edit::SetSmoothUphill(A, true),
+    ] {
+        assert_eq!(
+            base.edited(std::slice::from_ref(&edit))
+                .unwrap()
+                .compile()
+                .step_risers(),
+            &[second],
+            "{edit:?}"
+        );
+    }
+    let extra = NodeId(14);
+    let stack = base.edited(&[Edit::Paint(extra, cell(0, 1, 8))]).unwrap();
+    assert!(stack.compile().step_risers().is_empty());
+    let id = TransitionId(11);
+    let legacy = base
+        .edited(&[
+            Edit::AddTransition(Transition {
+                id,
+                from: B,
+                to: A,
+                kind: TransitionKind::Stair,
+            }),
+            Edit::SetStairRun(id, true),
+        ])
+        .unwrap()
+        .compile();
+    assert_eq!(legacy.step_risers(), &[second]);
+    let obstructed = base
+        .edited(&[Edit::Paint(extra, cell(0, 2, 72))])
+        .unwrap()
+        .compile();
+    assert!(matches!(
+        obstructed.traversal(LinkId::Neighbor(A, B)),
+        Some(Traversal::Blocked(_))
+    ));
+    assert_eq!(obstructed.step_risers(), &[second]);
+}

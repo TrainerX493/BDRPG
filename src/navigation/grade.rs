@@ -1,5 +1,5 @@
 //! Physical finishes for ordinary neighbors. A ramp never adds a link.
-use super::{collision::Solids, Block, Link, LinkId, Obstruction, Point};
+use super::{collision::Solids, Block, Link, LinkId, Obstruction, Point, Traversal};
 use crate::dungeon::{Dungeon, NodeId};
 use crate::layout::SurfaceRef;
 use crate::metrics::Dimensions;
@@ -215,9 +215,25 @@ fn unique_on_face(
         == 1
 }
 
+type LegacyFaces = BTreeSet<(NodeId, u8)>;
+
+pub(super) fn legacy_faces(dungeon: &Dungeon) -> LegacyFaces {
+    let floors = dungeon.floors();
+    dungeon
+        .stair_runs()
+        .iter()
+        .filter_map(|id| {
+            let link = dungeon.transitions()[id];
+            let side = direction(floors[&link.from], floors[&link.to])?;
+            Some((link.from, side.heading().index()))
+        })
+        .collect()
+}
+
 pub(super) fn infer(
     dungeon: &Dungeon,
     links: &BTreeMap<LinkId, Link>,
+    legacy_faces: &LegacyFaces,
     solids: &mut Solids,
 ) -> FloorGrades {
     use SmoothUphillStatus::*;
@@ -229,15 +245,6 @@ pub(super) fn infer(
     let dimensions = dungeon.dimensions();
     let subdivisions = dungeon.layout().subdivisions();
     let floors = dungeon.floors();
-    let legacy_faces: BTreeSet<_> = dungeon
-        .stair_runs()
-        .iter()
-        .filter_map(|id| {
-            let link = dungeon.transitions()[id];
-            let side = direction(floors[&link.from], floors[&link.to])?;
-            Some((link.from, side.heading().index()))
-        })
-        .collect();
 
     for from in enabled {
         let lower = floors[&from];
@@ -310,6 +317,51 @@ pub(super) fn infer(
         result.statuses.insert(from, status);
     }
     result
+}
+
+pub(super) fn step_risers(
+    dungeon: &Dungeon,
+    links: &BTreeMap<LinkId, Link>,
+    traversal: &BTreeMap<LinkId, Traversal>,
+    ramps: &BTreeMap<NodeId, Ramp>,
+    legacy_faces: &LegacyFaces,
+    candidates: Vec<(NodeId, NodeId, Side)>,
+) -> Vec<Block> {
+    let dimensions = dungeon.dimensions();
+    let subdivisions = dungeon.layout().subdivisions();
+    let floors = dungeon.floors();
+    candidates
+        .into_iter()
+        .filter_map(|(from, to, ascent)| {
+            let key = LinkId::Neighbor(from, to);
+            let back = ascent.opposite();
+            if traversal[&key] != Traversal::Walk
+                || traversal[&LinkId::Neighbor(to, from)] != Traversal::Walk
+                || smooth(ramps, links[&key])
+                || !unique_on_face(dungeon, links, from, ascent)
+                || !unique_on_face(dungeon, links, to, back)
+                || legacy_faces.contains(&(from, ascent.heading().index()))
+                || legacy_faces.contains(&(to, back.heading().index()))
+            {
+                return None;
+            }
+            let (axis, sign) = axis_and_sign(ascent);
+            let lower = floors[&from];
+            let upper = floors[&to];
+            let cross = 2 - axis;
+            let faces = floor_extent(upper, axis, dimensions, subdivisions);
+            let face = faces[usize::from(sign < 0.0)] / 1000.0;
+            let [low, high] =
+                floor_extent(lower, cross, dimensions, subdivisions).map(|n| n / 1000.0);
+            let mut min = [0.0, dimensions.height(lower.level), 0.0];
+            let mut max = [0.0, dimensions.height(upper.level), 0.0];
+            min[axis] = face;
+            max[axis] = face;
+            min[cross] = low;
+            max[cross] = high;
+            Some(Block { min, max })
+        })
+        .collect()
 }
 
 pub(super) fn smooth(ramps: &BTreeMap<NodeId, Ramp>, link: Link) -> bool {
