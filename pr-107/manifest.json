@@ -1,0 +1,22 @@
+{
+  "title": "Face forward when the camera drag leaves the window",
+  "base": "57738f24cd918890a2762a5def38c0e698625d74",
+  "after": "c1786582fee105aaa16419c7eaf9210101330d8a",
+  "createdAt": "2026-12-14T19:32:48.405304+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "captured-exit",
+      "name": "captured-exit",
+      "note": "At the first position outside the window, the corrected Preview faces forward. The pointer is still held.",
+      "before": "before/captured-exit.png",
+      "after": "after/captured-exit.png",
+      "beforeSHA256": "a8312170b49d55bcfc9edfafef7b956308823d532b80e9416ef07bca72ffbc81",
+      "afterSHA256": "0326858d5170ff9a1ed3977f1bc5ecffe20ccc1a4b18b7a077c4d824db160238",
+      "identical": false,
+      "changedPercent": 3.03,
+      "diff": "diff/captured-exit.png"
+    }
+  ]
+}
