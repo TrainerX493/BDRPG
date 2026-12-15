@@ -371,9 +371,15 @@ impl Selecting {
         }
         painter.add(egui::Shape::mesh(sides));
         // Keep each label inside the Map View, clear of what it labels and of other labels.
+        let inner = frame.shrink(4.);
         let mut taken: Vec<Rect> = Vec::new();
         for (around, align, text, color) in labels {
-            let galley = painter.layout_no_wrap(text, FontId::proportional(13.), color);
+            let galley = painter.layout(
+                text,
+                FontId::proportional(13.),
+                color,
+                inner.width().max(1.),
+            );
             let x = match align {
                 Align::Min => around.left(),
                 _ => around.center().x,
@@ -382,7 +388,7 @@ impl Selecting {
             let below =
                 Align2([align, Align::Min]).anchor_size(pos2(x, around.bottom() + 6.), size);
             let above = Align2([align, Align::Max]).anchor_size(pos2(x, around.top() - 6.), size);
-            let placed = place_label(frame.shrink(4.), below, above, &taken);
+            let placed = place_label(inner, below, above, &taken);
             taken.push(placed.expand(3.));
             painter.rect_filled(placed.expand(3.), 2., LABEL_BACK.gamma_multiply(0.85));
             painter.galley(placed.min, galley, color);

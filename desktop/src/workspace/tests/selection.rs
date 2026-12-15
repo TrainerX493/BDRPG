@@ -680,3 +680,43 @@ fn undo_and_redo_cancel_a_marquee_or_held_paste_without_moving_history() {
         }
     }
 }
+
+#[test]
+fn selection_and_clash_readouts_fit_the_narrow_map_view() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = pasting_hall(root.path());
+    h.set_size(vec2(1280., 720.) / 1.5);
+    key(&mut h, Modifiers::NONE, egui::Key::R);
+    key(&mut h, Modifiers::NONE, egui::Key::H);
+    let spot = tile_center(&h, 1, 0);
+    h.hover_at(spot);
+    h.run();
+
+    let (frame, _) = h.state().canvas.drawn.unwrap();
+    for label in [
+        "3 × 2 · 6 floors · 1 side",
+        "mirrored · elevation 0 · can't paste",
+    ] {
+        let (text, clip) = h
+            .output()
+            .shapes
+            .iter()
+            .find_map(|s| match &s.shape {
+                egui::Shape::Text(t)
+                    if t.galley.text().contains(label)
+                        && frame.intersects(t.visual_bounding_rect()) =>
+                {
+                    Some((t, s.clip_rect))
+                }
+                _ => None,
+            })
+            .unwrap_or_else(|| panic!("missing {label}"));
+        assert!(!text.galley.elided);
+        assert!(
+            frame
+                .intersect(clip)
+                .contains_rect(text.visual_bounding_rect()),
+            "{label}"
+        );
+    }
+}
