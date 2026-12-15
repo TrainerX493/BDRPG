@@ -374,8 +374,16 @@ fn deleting_a_wall_that_a_kept_floor_shares_asks_first() {
         Some(Dialog::RemoveSelection { cut: false, .. })
     ));
     assert!(h
-        .query_by_label_contains("1 wall, door or opening of a floor you keep")
+        .query_by_label(
+            "Deleting the selection removes 1 wall, door or opening of a floor you keep. \
+             Undo brings it all back."
+        )
         .is_some());
+    // The side is the selection itself, so nothing is "also" removed.
+    assert!(h
+        .query_by_label("Delete part of a floor you keep?")
+        .is_some());
+    assert!(h.query_by_label_contains("also").is_none());
     h.get_by_role_and_label(Role::Button, "Cancel").click();
     h.run();
     assert_eq!(h.state().session.revision(), revision);
@@ -446,8 +454,16 @@ fn deleting_a_kept_floors_wall_on_the_selections_edge_asks_first() {
         Some(Dialog::RemoveSelection { cut: false, .. })
     ));
     assert!(h
-        .query_by_label_contains("1 wall, door or opening of a floor you keep")
+        .query_by_label(
+            "Deleting the selection removes 1 wall, door or opening of a floor you keep. \
+             Undo brings it all back."
+        )
         .is_some());
+    // The side is the selection itself, so nothing is "also" removed.
+    assert!(h
+        .query_by_label("Delete part of a floor you keep?")
+        .is_some());
+    assert!(h.query_by_label_contains("also").is_none());
     h.get_by_role_and_label(Role::Button, "Cancel").click();
     h.run();
     assert_eq!(h.state().session.revision(), revision);

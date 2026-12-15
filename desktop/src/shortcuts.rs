@@ -403,6 +403,12 @@ fn read(path: &Path, project: &Path) -> Result<(Vec<Binding>, Vec<String>), Stri
     let mut seen = Vec::new();
     for line in text.lines() {
         let (name, value) = line.split_once('=').ok_or("Invalid shortcut entry")?;
+        // Names used by test builds of #46 before the Select area rename.
+        let name = match name {
+            "Delete selection" => "Delete Select area",
+            "Clear selection" => "Clear Select area",
+            other => other,
+        };
         let binding = bindings
             .iter_mut()
             .find(|b| b.name == name)
@@ -786,6 +792,19 @@ pub(crate) mod tests {
             .unwrap()
             .contains("Select Shift+M"));
         assert!(editor.keymap.notice.is_none());
+        // Files saved by test builds before the Select area rename still load.
+        fs::write(
+            &path,
+            "Delete selection=Shift+K\nClear selection=Ctrl+Shift+D\n",
+        )
+        .unwrap();
+        let renamed = Keymap::from_path(Ok(path.clone()), &project);
+        assert!(renamed.path.is_ok());
+        assert_eq!(renamed.hint(Action::Delete), "Shift+K");
+        assert_eq!(
+            renamed.binding(Action::ClearSelection),
+            parse_shortcut("Ctrl+Shift+D").unwrap()
+        );
         // A Ctrl shortcut keeps its Ctrl and gains Shift.
         fs::write(&path, "Floor=Ctrl+C\n").unwrap();
         let copy = Keymap::from_path(Ok(path.clone()), &project);

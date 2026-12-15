@@ -609,11 +609,41 @@ pub fn frame(editor: &mut Editor) {
     }
 }
 
-pub fn dependents_text(removal: &Removal) -> String {
-    removal
-        .dependents
-        .describe()
-        .unwrap_or_else(|| "nothing else".into())
+/// The heading and body of the question before a Cut or Delete that reaches past what the
+/// person picked. A kept floor's own side is part of the selection, so it isn't "also" removed.
+pub fn removal_question(removal: &Removal, cut: bool) -> (String, String) {
+    let (verb, doing) = if cut {
+        ("Cut", "Cutting")
+    } else {
+        ("Delete", "Deleting")
+    };
+    let kept = removal.dependents.kept_floor_sides;
+    let kept = (kept > 0).then(|| {
+        plural(
+            kept,
+            "wall, door or opening of a floor you keep",
+            "walls, doors or openings of floors you keep",
+        )
+    });
+    let extra = editor_model::Dependents {
+        kept_floor_sides: 0,
+        ..removal.dependents
+    }
+    .describe();
+    let heading = if extra.is_some() {
+        format!("{verb} more than the selection?")
+    } else {
+        format!("{verb} part of a floor you keep?")
+    };
+    let body = match (kept, extra) {
+        (Some(kept), Some(extra)) => {
+            format!("{doing} the selection removes {kept}, and also removes {extra}.")
+        }
+        (Some(kept), None) => format!("{doing} the selection removes {kept}."),
+        (None, Some(extra)) => format!("{doing} the selection also removes {extra}."),
+        (None, None) => format!("{doing} the selection removes nothing else."),
+    };
+    (heading, format!("{body} Undo brings it all back."))
 }
 
 #[cfg(test)]

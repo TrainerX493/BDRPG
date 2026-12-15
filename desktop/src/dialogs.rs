@@ -539,14 +539,11 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
         } => {
             let verb = if cut { "Cut" } else { "Delete" };
             let mut choice = None;
+            let (heading, body) = crate::selection::removal_question(&removal, cut);
             let response = modal.show(ctx, |ui| {
                 ui.set_width(width);
-                ui.heading(format!("{verb} more than the selection?"));
-                let doing = if cut { "Cutting" } else { "Deleting" };
-                ui.label(format!(
-                    "{doing} the selection also removes {}. Undo brings it all back.",
-                    crate::selection::dependents_text(&removal)
-                ));
+                ui.heading(heading);
+                ui.label(body);
                 choice = buttons(ui, verb, None);
             });
             match choice {
