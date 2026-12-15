@@ -1,0 +1,65 @@
+{
+  "conditions": {
+    "build": {
+      "head": "63e97078aa9e416ff2c55d67b838dc15b0f68547",
+      "tree": "6c1b11bd09704832d984e34ae30336d56ba5ff06",
+      "binary_sha256": "3b7e6fcde0f3403cf96d50fdefa81e43c9a4a9002c51adbbe407b90e36a31ec4"
+    },
+    "paired_base": {
+      "head": "73e5bbe0662d4e1e230820d14bc85f2b4829ea5b",
+      "tree": "429d4f3b4c75095334ea305d7c14238c8e2be8ab",
+      "binary_sha256": "4bbfd41564ec7b3232a58670bf3e0b0934a10bfe4b9fc1dd7b7b29864d6e51b5"
+    },
+    "synthetic_fixture_sha256": "78446004ebda1c408e8fa9cdd99e134af75ebc0b8754dc64dd9af857c71de481",
+    "group": "startup",
+    "actual_size": [
+      1280,
+      720
+    ],
+    "ui_scale": 1.0,
+    "argv": [
+      "bdrpg-editor",
+      "fixtures/archive",
+      "--map",
+      "2",
+      "--size",
+      "1280x720",
+      "--scale",
+      "1.0",
+      "--elevation",
+      "0"
+    ],
+    "session_scope": "separate-input-free-theme-captures",
+    "renderer": {
+      "backend": "Vulkan",
+      "driver": "Intel open-source Mesa driver",
+      "driver_info": "Mesa 26.3.1-arch1.3",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+    }
+  },
+  "verified": {
+    "outcome": {
+      "dark": {
+        "png": "dark.png",
+        "sha256": "edf848eb7622de36aea4123108f4cbcc10421c36b62f46b69ae30ee6595754de",
+        "sidecar_sha256": "d781917baae1e410cc4c71df775f00f3bec8da9f302ecf19da1dbd58facc4aa0",
+        "verified_png_blake3": "689b5e070c435add85737e300bcc7c05730744b991f467ce7cf2199f155f3b46"
+      },
+      "light": {
+        "png": "light.png",
+        "sha256": "cad0a43f070cbca4b77e7383605b6dd2c7d4fd6f95f42d1f687627d7ef4bb874",
+        "sidecar_sha256": "9a9eb4dca03ba4c08f6823cc360dcddc347455261542f1738ce5e62d2ce5e79d",
+        "verified_png_blake3": "a9405ea7dd5285bc84a6f50795f5f140853215bc03ecbd7a9f5e1f6956a4d0ba"
+      }
+    },
+    "trace_sha256": null
+  },
+  "captures": {
+    "dark.json": "d781917baae1e410cc4c71df775f00f3bec8da9f302ecf19da1dbd58facc4aa0",
+    "dark.png": "edf848eb7622de36aea4123108f4cbcc10421c36b62f46b69ae30ee6595754de",
+    "light.json": "9a9eb4dca03ba4c08f6823cc360dcddc347455261542f1738ce5e62d2ce5e79d",
+    "light.png": "cad0a43f070cbca4b77e7383605b6dd2c7d4fd6f95f42d1f687627d7ef4bb874"
+  },
+  "portable_synthetic_inputs": [],
+  "actual_egui_batch_membership_recorded": false
+}

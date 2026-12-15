@@ -1,0 +1,87 @@
+{
+  "before": {
+    "head": "73e5bbe0662d4e1e230820d14bc85f2b4829ea5b",
+    "tree": "429d4f3b4c75095334ea305d7c14238c8e2be8ab",
+    "binary_sha256": "4bbfd41564ec7b3232a58670bf3e0b0934a10bfe4b9fc1dd7b7b29864d6e51b5"
+  },
+  "after": {
+    "head": "63e97078aa9e416ff2c55d67b838dc15b0f68547",
+    "tree": "6c1b11bd09704832d984e34ae30336d56ba5ff06",
+    "binary_sha256": "3b7e6fcde0f3403cf96d50fdefa81e43c9a4a9002c51adbbe407b90e36a31ec4"
+  },
+  "plan_sha256": "f1d14265cb41d7b031e08969dc8b8585fe7e34a3e06aa8ffa5883c12e70f6720",
+  "groups": {
+    "base-startup": {
+      "role": "before",
+      "group": "startup",
+      "path": "replay/base-startup",
+      "complete_receipt_sha256": "841758e5406457092c1c5755e3606e6662ac33d83d0d55bb2233abf2cdbc2c74"
+    },
+    "base-archive": {
+      "role": "before",
+      "group": "archive",
+      "path": "replay/base-archive",
+      "complete_receipt_sha256": "53bd9ce8cce52cc4a80b5580845fa4fd58a26e89b3ab0bd575871f5a2f2bfbcd"
+    },
+    "candidate-startup": {
+      "role": "after",
+      "group": "startup",
+      "path": "replay/candidate-startup",
+      "complete_receipt_sha256": "2d07e983ea55424416f8d213a57e4c23d55b54fab81edd1c8fbdde09f4aa5667"
+    },
+    "candidate-archive": {
+      "role": "after",
+      "group": "archive",
+      "path": "replay/candidate-archive",
+      "complete_receipt_sha256": "5da24f3058524e1e71cdef19081bab696f547ce7ffd53156332f7f847c761b9a"
+    },
+    "candidate-triad": {
+      "role": "after",
+      "group": "triad",
+      "path": "replay/candidate-triad",
+      "complete_receipt_sha256": "204de3e69332060f5ab065db915578dcaf75b23908d7f070865f905cf966eae6"
+    },
+    "candidate-timed-native": {
+      "role": "after",
+      "group": "triad-quick",
+      "path": "replay/candidate-timed-native",
+      "complete_receipt_sha256": "b1fdbde215f4607719e273952223b7f2bc1e73c623570842b3cd6b43b98670af"
+    },
+    "ordinary-smoke": {
+      "role": "after",
+      "group": "smoke",
+      "path": "replay/ordinary-smoke",
+      "complete_receipt_sha256": "6e54141446a9228830dd6b0a3c32bca52938854d17ac48635c57a47e173950c1"
+    }
+  },
+  "fixtures": {
+    "archive": {
+      "path": "fixtures/archive",
+      "map": 2,
+      "title": "Archive",
+      "sha256": "78446004ebda1c408e8fa9cdd99e134af75ebc0b8754dc64dd9af857c71de481"
+    },
+    "triad": {
+      "path": "fixtures/triad",
+      "map": 1,
+      "title": "ID Check",
+      "sha256": "2ca34f7e012e775df6212e6b879e83ab255fba729cac4ccba3e1139b0a084cba"
+    },
+    "empty": {
+      "path": "fixtures/empty",
+      "map": 1,
+      "title": "Empty Grid",
+      "sha256": "1fb086271f37605c553c33c10fb8eec0aafbe561eda0fbb6b36e7137b2fc0393"
+    }
+  },
+  "one_archive_session_per_scale": true,
+  "native_egui_batch_membership": false,
+  "native_literal": "01",
+  "native_hash_prefix_tested": false,
+  "interactive_light_find": false,
+  "deterministic_nonempty_order_is_separate": true,
+  "scope_limits": {
+    "memory_max_bytes": 6442450944,
+    "memory_swap_max_bytes": 0
+  }
+}

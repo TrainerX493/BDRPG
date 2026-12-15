@@ -1,0 +1,184 @@
+{
+  "conditions": {
+    "build": {
+      "head": "63e97078aa9e416ff2c55d67b838dc15b0f68547",
+      "tree": "6c1b11bd09704832d984e34ae30336d56ba5ff06",
+      "binary_sha256": "3b7e6fcde0f3403cf96d50fdefa81e43c9a4a9002c51adbbe407b90e36a31ec4"
+    },
+    "paired_base": {
+      "head": "73e5bbe0662d4e1e230820d14bc85f2b4829ea5b",
+      "tree": "429d4f3b4c75095334ea305d7c14238c8e2be8ab",
+      "binary_sha256": "4bbfd41564ec7b3232a58670bf3e0b0934a10bfe4b9fc1dd7b7b29864d6e51b5"
+    },
+    "synthetic_fixture_sha256": "1fb086271f37605c553c33c10fb8eec0aafbe561eda0fbb6b36e7137b2fc0393",
+    "group": "smoke",
+    "actual_size": [
+      1280,
+      720
+    ],
+    "ui_scale": 1.0,
+    "argv": [
+      "bdrpg-editor",
+      "fixtures/empty",
+      "--map",
+      "1",
+      "--size",
+      "1280x720",
+      "--scale",
+      "1.0",
+      "--elevation",
+      "0",
+      "--view",
+      "0.5,0.5,36"
+    ],
+    "session_scope": "single-editor-per-scale",
+    "renderer": {
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)",
+      "driver": "Intel open-source Mesa driver",
+      "driver_info": "Mesa 26.3.1-arch1.3",
+      "backend": "Vulkan"
+    }
+  },
+  "verified": {
+    "outcome": {
+      "revision_after_paint_pan_zoom": 1,
+      "no_save": true,
+      "physically_emitted_scope": [
+        "left Floor paint",
+        "middle pan",
+        "cursor wheel zoom"
+      ],
+      "canvas_difference_bounds": [
+        [
+          219,
+          73,
+          308,
+          109
+        ],
+        [
+          0,
+          0,
+          308,
+          403
+        ],
+        [
+          0,
+          0,
+          308,
+          403
+        ]
+      ],
+      "focus_guard_remained": true
+    },
+    "trace_sha256": "4eab1263e0ada71731cb1311e67533623c754d72715537cb99ffd917bddc3e6b"
+  },
+  "captures": {
+    "empty-before.png": "8b496c5ef9017a93b0748dea74a8e2892252b738614cd714fe310a56bc1cf9d8",
+    "empty-painted.png": "7aa9a110cb2ceb660d2b3bafae4bef6abb7f8817b7835ab417d51bba4136cedb",
+    "empty-panned.png": "1a1cf6689b21600bb59bba9190be1fe4311a64569b4c3859afbe4416545c30ab",
+    "empty-zoomed.png": "f12f8af6e0e963b9f68c1fc0ac62113d260acd30b548cbdb92a1647dfe7ed782"
+  },
+  "portable_synthetic_inputs": [
+    {
+      "ms": 1826.95,
+      "shot": "empty-before.png",
+      "sha256": "8b496c5ef9017a93b0748dea74a8e2892252b738614cd714fe310a56bc1cf9d8",
+      "physical_size": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ms": 2246.42,
+      "workspace": "empty disposable map only",
+      "drag": "Floor paint",
+      "from_px": [
+        589,
+        252
+      ],
+      "to_px": [
+        678,
+        252
+      ]
+    },
+    {
+      "ms": 2339.52,
+      "op": "b",
+      "value": 0,
+      "state": 1
+    },
+    {
+      "ms": 2883.4,
+      "op": "b",
+      "value": 0,
+      "state": 0
+    },
+    {
+      "ms": 3142.47,
+      "shot": "empty-painted.png",
+      "sha256": "7aa9a110cb2ceb660d2b3bafae4bef6abb7f8817b7835ab417d51bba4136cedb",
+      "physical_size": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ms": 3453.95,
+      "drag": "middle pan",
+      "from_px": [
+        627,
+        374
+      ],
+      "to_px": [
+        691,
+        406
+      ]
+    },
+    {
+      "ms": 3546.9,
+      "op": "b",
+      "value": 2,
+      "state": 1
+    },
+    {
+      "ms": 4060.15,
+      "op": "b",
+      "value": 2,
+      "state": 0
+    },
+    {
+      "ms": 4353.72,
+      "shot": "empty-panned.png",
+      "sha256": "1a1cf6689b21600bb59bba9190be1fe4311a64569b4c3859afbe4416545c30ab",
+      "physical_size": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ms": 4658.73,
+      "wheel": "cursor-centered zoom",
+      "cursor_px": [
+        691,
+        406
+      ],
+      "steps": -3
+    },
+    {
+      "ms": 4751.63,
+      "op": "w",
+      "value": -3,
+      "state": 0
+    },
+    {
+      "ms": 5302.18,
+      "shot": "empty-zoomed.png",
+      "sha256": "f12f8af6e0e963b9f68c1fc0ac62113d260acd30b548cbdb92a1647dfe7ed782",
+      "physical_size": [
+        1280,
+        720
+      ]
+    }
+  ],
+  "actual_egui_batch_membership_recorded": false
+}
