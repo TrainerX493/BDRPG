@@ -517,7 +517,7 @@ impl Comparisons {
         if shown.unsupported.is_none() && settings.visible {
             rows.push((Color32::TRANSPARENT, heights(shown, settings)));
         }
-        let width = (frame.width() * 0.5).clamp(120., 340.);
+        let width = (frame.width() * 0.5).clamp(120., 440.);
         let galleys: Vec<_> = rows
             .into_iter()
             .map(|(swatch, text)| {
