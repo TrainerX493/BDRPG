@@ -1,0 +1,9 @@
+full-pending-off-1.5x 9 0 0 9 0
+full-pending-off-1x 9 0 0 9 0
+full-settled-off-1.5x 9 0 0 9 0
+full-settled-off-1x 9 0 0 9 0
+hole-pending-off-1.5x 8 9 9 8 9
+hole-pending-off-1x 8 9 9 8 9
+hole-settled-off-1.5x 8 9 9 8 9
+hole-settled-off-1x 8 9 9 8 9
+40 verified PNGs; hover, pressed, released, undo, redo. Matched draft/Enter readouts.

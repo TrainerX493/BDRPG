@@ -1,0 +1,142 @@
+[view-red-render.log] source SHA256 15c5a481667b4af625e50551b5ca39e1d7f392baab104b2043abf7965130a853
+    Finished `test` profile [unoptimized] target(s) in 9.22s
+running 4 tests
+test canvas::view_band_walls_project_one_side_and_hiding_generated_reveals_painted_sides ... FAILED
+test canvas::view_band_frames_whole_groups_but_erase_only_previews_the_exact_height ... FAILED
+test canvas::view_band_extreme_neighbors_do_not_wrap_or_round_into_editability ... FAILED
+test canvas::view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors ... FAILED
+  left: #3D_2C_2A_FF
+ right: #5C_86_7E_FF
+  left: [#29_3D_4E_FF, #4A_46_3E_FF, #29_3D_4E_FF, #3D_2C_2A_FF, #18_1A_1F_FF, #18_1A_1F_FF]
+ right: [#29_3D_4E_FF, #4A_46_3E_FF, #4A_46_3E_FF, #3D_2C_2A_FF, #3D_2C_2A_FF, #18_1A_1F_FF]
+  left: [#4A_46_3E_FF, #29_3D_4E_FF, #18_1A_1F_FF, #18_1A_1F_FF, #18_1A_1F_FF, #18_1A_1F_FF]
+ right: [#4A_46_3E_FF, #4A_46_3E_FF, #29_3D_4E_FF, #18_1A_1F_FF, #18_1A_1F_FF, #18_1A_1F_FF]
+  left: [#3D_2C_2A_FF, #29_3D_4E_FF, #3D_2C_2A_FF, #3D_2C_2A_FF, #29_3D_4E_FF, #18_1A_1F_FF]
+ right: [#3D_2C_2A_FF, #29_3D_4E_FF, #3D_2C_2A_FF, #4A_46_3E_FF, #29_3D_4E_FF, #3D_2C_2A_FF]
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 162 filtered out; finished in 0.01s
+
+[view-red-all.log] source SHA256 ced6b249e4f1725614ea6a44a5af9267975801a2daac32f53e8ac47ca67ca6af
+    Finished `test` profile [unoptimized] target(s) in 3.19s
+running 9 tests
+test inspect::tests::view_band_prefers_its_own_floors_then_neighbours_with_exact_lower_ties ... FAILED
+test canvas::view_band_walls_project_one_side_and_hiding_generated_reveals_painted_sides ... FAILED
+test canvas::view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors ... FAILED
+test canvas::view_band_extreme_neighbors_do_not_wrap_or_round_into_editability ... FAILED
+test canvas::view_band_frames_whole_groups_but_erase_only_previews_the_exact_height ... FAILED
+test workspace::tests::view_band_picks_and_cycles_the_drawn_stack_without_moving_the_brush ... FAILED
+test workspace::tests::map_tabs_restore_the_view_elevation_and_inspected_row_without_editing ... FAILED
+test workspace::tests::paint_elevation_blur_preserves_the_visible_canvas_cell_when_auto_framed ... FAILED
+test workspace::tests::paint_elevation_blur_fills_only_at_the_new_height ... ok
+  left: [Tile(NodeId(2)), Tile(NodeId(1)), Tile(NodeId(3)), Tile(NodeId(4)), Tile(NodeId(5)), Tile(NodeId(7)), Tile(NodeId(6)), Tile(NodeId(8))]
+ right: [Tile(NodeId(2)), Tile(NodeId(3)), Tile(NodeId(4)), Tile(NodeId(5)), Tile(NodeId(1)), Tile(NodeId(7)), Tile(NodeId(6)), Tile(NodeId(8))]
+  left: #3D_2C_2A_FF
+ right: #5C_86_7E_FF
+  left: [#3D_2C_2A_FF, #29_3D_4E_FF, #3D_2C_2A_FF, #3D_2C_2A_FF, #29_3D_4E_FF, #18_1A_1F_FF]
+ right: [#3D_2C_2A_FF, #29_3D_4E_FF, #3D_2C_2A_FF, #4A_46_3E_FF, #29_3D_4E_FF, #3D_2C_2A_FF]
+  left: [#4A_46_3E_FF, #29_3D_4E_FF, #18_1A_1F_FF, #18_1A_1F_FF, #18_1A_1F_FF, #18_1A_1F_FF]
+ right: [#4A_46_3E_FF, #4A_46_3E_FF, #29_3D_4E_FF, #18_1A_1F_FF, #18_1A_1F_FF, #18_1A_1F_FF]
+  left: [#29_3D_4E_FF, #4A_46_3E_FF, #29_3D_4E_FF, #3D_2C_2A_FF, #18_1A_1F_FF, #18_1A_1F_FF]
+ right: [#29_3D_4E_FF, #4A_46_3E_FF, #4A_46_3E_FF, #3D_2C_2A_FF, #3D_2C_2A_FF, #18_1A_1F_FF]
+No nodes found matching the query:
+    label: "Band 3",
+  left: [0.5 0.5]
+ right: [10.5 0.5]
+test result: FAILED. 1 passed; 8 failed; 0 ignored; 0 measured; 159 filtered out; finished in 0.62s
+
+[view-green-1.log] source SHA256 b4c901e47981dbe30791ae834f2af97635e74d6d2df36fc3afd3ccc2f8349882
+    Finished `test` profile [unoptimized] target(s) in 4.92s
+running 25 tests
+test workspace::tests::view_band_picks_and_cycles_the_drawn_stack_without_moving_the_brush ... FAILED
+Found two or more nodes matching the query:
+    label: "Frame selection",
+    label: "Frame selection",
+    label: "Frame selection",
+test result: FAILED. 24 passed; 1 failed; 0 ignored; 0 measured; 143 filtered out; finished in 1.97s
+
+[view-green-2.log] source SHA256 d5c2d9940f40c6849975b977843c8a436984cba173ce484f9795a52a15f3190d
+    Finished `test` profile [unoptimized] target(s) in 2.81s
+running 25 tests
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 143 filtered out; finished in 2.20s
+
+[brush-red.log] source SHA256 0099b150bc7ce058b2d6bf895993c6c6d7da439db385363002c44537cc6e1267
+    Finished `test` profile [unoptimized] target(s) in 6.43s
+running 2 tests
+test workspace::tests::smooth_brush_is_shared_by_floor_fill_bands_and_tabs_without_editing ...
+No nodes found matching the query:
+    label: "Smooth for new floors",
+test workspace::tests::smooth_brush_tab_and_first_typed_press_create_one_undoable_floor_or_fill ...
+No nodes found matching the query:
+    label: "Smooth for new floors",
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 175 filtered out; finished in 0.19s
+
+[brush-green-1.log] source SHA256 e1dad2a82f3ed644666f7e37134efeca894e5c197ff6d76bbfe4cc1bc114e765
+    Finished `test` profile [unoptimized] target(s) in 3.46s
+running 2 tests
+test workspace::tests::smooth_brush_is_shared_by_floor_fill_bands_and_tabs_without_editing ... MEASURE [1366.0 768.0] scale 1 smooth=[[552.7 33.0] - [700.8 51.0]] exterior=[[452.5 33.0] - [548.7 51.0]] elevation=[[354.4 33.0] - [394.4 51.0]] canvas=[[218.0 54.0] - [1128.0 737.0]]
+MEASURE [1280.0 720.0] scale 1 smooth=[[552.7 33.0] - [700.8 51.0]] exterior=[[452.5 33.0] - [548.7 51.0]] elevation=[[354.4 33.0] - [394.4 51.0]] canvas=[[218.0 54.0] - [1042.0 689.0]]
+MEASURE [1366.0 768.0] scale 1.5 smooth=[[226.3 54.0] - [374.4 72.0]] exterior=[[452.8 33.0] - [549.0 51.0]] elevation=[[354.8 33.0] - [394.8 51.0]] canvas=[[218.3 75.0] - [672.3 481.0]]
+MEASURE [1280.0 720.0] scale 1.5 smooth=[[226.3 54.0] - [374.4 72.0]] exterior=[[452.8 33.0] - [549.0 51.0]] elevation=[[354.8 33.0] - [394.8 51.0]] canvas=[[218.3 96.0] - [615.0 449.0]]
+test workspace::tests::smooth_brush_tab_and_first_typed_press_create_one_undoable_floor_or_fill ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 175 filtered out; finished in 1.15s
+
+[brush-controls.log] source SHA256 77d31ab0737e735ee1001ba1550197c742975c7238e72675c93a1abe27d44faf
+    Finished `test` profile [unoptimized] target(s) in 2.65s
+running 54 tests
+test canvas::opening_scale_depends_only_on_the_viewport_and_zoom_keeps_the_cursor_anchored ... ok
+test canvas::framing_sparse_maps_includes_both_extremes_and_zooms_in_gradually ... ok
+test canvas::view_band_extreme_neighbors_do_not_wrap_or_round_into_editability ... ok
+test inspect::tests::a_link_hits_at_either_endpoint_but_only_once_on_stacked_floors ... ok
+test inspect::tests::only_nearby_authored_sides_precede_the_floor ... ok
+test inspect::tests::outer_faces_keep_their_support_at_the_grid_limits ... ok
+test inspect::tests::stacked_floors_put_the_active_elevation_first_then_the_nearest_lower_on_a_tie ... ok
+test inspect::tests::view_band_prefers_its_own_floors_then_neighbours_with_exact_lower_ties ... ok
+test canvas::zoom_in_the_same_frame_cannot_enable_or_retarget_a_press ... ok
+test canvas::view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors ... ok
+test workspace::elevation::tests::paint_elevation_nudge_preserves_selection_edges_for_every_tick ... ok
+test canvas::adjacent_elevations_are_faint_and_do_not_extend_framing_or_erase ... ok
+test canvas::view_band_walls_project_one_side_and_hiding_generated_reveals_painted_sides ... ok
+test canvas::elevation_colors_use_absolute_heights_without_changing_framing ... ok
+test shortcuts::tests::brush_shortcuts_need_a_fresh_map_press ... ok
+test canvas::view_band_frames_whole_groups_but_erase_only_previews_the_exact_height ... ok
+test shortcuts::tests::a_map_click_cannot_use_a_stale_brush_after_a_panel_press ... ok
+test workspace::elevation::tests::paint_elevation_tab_keeps_native_focus_and_passes_the_suffix_on ... ok
+test workspace::tests::clicking_a_brush_selects_its_tool ... ok
+test workspace::tests::map_tabs_restore_the_view_elevation_and_inspected_row_without_editing ... ok
+test workspace::inventory::tests::smooth_uphill_belongs_to_the_inspected_tile_and_undo_keeps_the_selection ... ok
+test workspace::tests::long_map_names_leave_status_and_warnings_visible ... ok
+test workspace::tests::paint_elevation_blur_keeps_exact_boundary_and_erase_targets ... ok
+test workspace::tests::map_tabs_reveal_the_active_map_and_reset_with_the_project ... ok
+test workspace::tests::paint_elevation_blur_preserves_the_visible_canvas_cell_when_auto_framed ... ok
+test workspace::tests::paint_elevation_blur_commits_to_the_same_press_without_enter ... ok
+test workspace::tests::paint_elevation_escape_discards_draft_without_forwarding_a_batched_press ... ok
+test workspace::tests::paint_elevation_blur_fills_only_at_the_new_height ... ok
+test workspace::tests::paint_elevation_blur_rejects_invalid_paint_instead_of_using_old_height ... ok
+test canvas::elevation_colors_keep_paint_and_erase_previews_legible ... ok
+test workspace::inventory::tests::map_picks_walk_the_stack_reveal_the_row_and_never_change_the_paint_level ... ok
+test workspace::tests::paint_elevation_nudges_leave_map_wheel_and_other_focus_alone ... ok
+test workspace::tests::paint_elevation_nudge_preserves_initial_selection_when_sign_appears ... ok
+test workspace::tests::paint_elevation_ordered_edit_preserves_horizontal_drag_and_click_to_type ... ok
+test workspace::tests::paint_elevation_nudges_never_fall_back_to_an_old_height_for_invalid_text ... ok
+test workspace::tests::paint_elevation_nudge_keeps_directed_selection_for_first_fill ... ok
+test workspace::tests::paint_elevation_ordered_partial_edit_observes_the_nudged_digits ... ok
+test workspace::tests::paint_elevation_ordered_selection_and_key_repeat_stay_with_the_field ... ok
+test workspace::tests::paint_elevation_blur_validates_an_inspector_edit_before_applying_it ... ok
+test workspace::tests::paint_elevation_ordered_replacement_uses_the_following_text_for_floor_and_fill ... ok
+test workspace::tests::paint_elevation_tab_refuses_an_invalid_draft_without_authoring_at_the_previous_level ... ok
+test workspace::tests::paint_elevation_nudges_the_typed_number_before_the_first_stroke ... ok
+test workspace::tests::paint_elevation_takes_exact_tenths_and_one_tick_per_arrow ... ok
+test workspace::tests::paint_elevation_tab_activates_exterior_walls_only_after_navigation ... ok
+test workspace::tests::paint_elevation_tab_repeats_preserve_the_edit_before_the_first_tab ... ok
+test workspace::tests::smooth_brush_is_shared_by_floor_fill_bands_and_tabs_without_editing ... ok
+test workspace::tests::paint_elevation_nudge_preserves_start_and_place_value_carets ... ok
+test workspace::tests::view_toggles_elevation_colors_without_editing_the_map ... ok
+test workspace::tests::paint_elevation_nudge_keeps_end_caret_through_carry_and_sign_changes ... ok
+test workspace::tests::smooth_brush_tab_and_first_typed_press_create_one_undoable_floor_or_fill ... ok
+test workspace::tests::view_band_picks_and_cycles_the_drawn_stack_without_moving_the_brush ... ok
+test workspace::tests::paint_elevation_tab_uses_the_submitted_edits_for_floor_and_fill ... ok
+test workspace::tests::paint_elevation_tab_commits_only_the_preceding_edits ... ok
+test workspace::tests::paint_elevation_nudge_resizes_whole_selection_in_both_directions ... ok
+test result: ok. 54 passed; 0 failed; 0 ignored; 0 measured; 123 filtered out; finished in 16.23s
+
+[brush-clippy.log] source SHA256 93d98383c7f4b32c5cc0566495130545c9cef77356fb31df22ae0900f9a104b4
+    Finished `dev` profile [unoptimized] target(s) in 3.25s

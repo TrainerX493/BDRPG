@@ -1,3 +1,5 @@
+mod copy;
+
 use crate::shortcuts::ShortcutDialog;
 use crate::Editor;
 use bdrpg::project::MapId;
@@ -15,6 +17,11 @@ use std::task::{Context, Poll, Wake, Waker};
 type FolderResult = Result<Option<PathBuf>, String>;
 
 pub enum Dialog {
+    CreateCopy(copy::NewCopy),
+    CopySyncWarning {
+        heading: &'static str,
+        note: String,
+    },
     Shortcuts(ShortcutDialog),
     ChooseFolder(Purpose),
     Picking {
@@ -77,6 +84,9 @@ fn project_directory(editor: &Editor) -> PathBuf {
 
 pub fn ask_folder(editor: &mut Editor, purpose: Purpose) {
     editor.session.cancel_stroke();
+    if matches!(purpose, Purpose::SaveAs) && editor.session.needs_copy() {
+        return copy::ask(editor, None);
+    }
     editor.dialog = Some(Dialog::ChooseFolder(purpose));
 }
 
@@ -177,6 +187,14 @@ fn perform(editor: &mut Editor, after: After) {
     }
 }
 
+pub fn save_current(editor: &mut Editor) {
+    if editor.session.has_bound_copy() {
+        return copy::save_inside(editor);
+    }
+    let directory = editor.session.directory().to_owned();
+    save(editor, directory, false, None, false);
+}
+
 /// `save_as` reopens the Save As dialog with the error when the save changed nothing.
 pub fn save(
     editor: &mut Editor,
@@ -185,6 +203,9 @@ pub fn save(
     then: Option<After>,
     save_as: bool,
 ) {
+    if editor.session.needs_copy() {
+        return copy::ask(editor, then);
+    }
     let result = if preserve {
         editor.session.save_preserving_unreadable(&directory)
     } else {
@@ -325,6 +346,18 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
     let modal = egui::Modal::new(egui::Id::new("dialog"));
     let width = (ctx.content_rect().width() - 64.0).clamp(240.0, 460.0);
     match dialog {
+        Dialog::CreateCopy(copy) => copy.show(ctx, editor, width),
+        Dialog::CopySyncWarning { heading, note } => {
+            let response = egui::Modal::new("copy_sync".into()).show(ctx, |ui| {
+                ui.set_width(width);
+                ui.heading(heading);
+                ui.label(&note);
+                ui.button("OK").clicked()
+            });
+            if !response.inner && !response.should_close() {
+                editor.dialog = Some(Dialog::CopySyncWarning { heading, note });
+            }
+        }
         Dialog::Shortcuts(mut draft) => {
             if draft.show(ctx, modal, &mut editor.keymap, editor.session.directory()) {
                 editor.dialog = Some(Dialog::Shortcuts(draft));

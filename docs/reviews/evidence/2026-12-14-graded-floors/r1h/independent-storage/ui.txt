@@ -1,0 +1,19 @@
+93214a759533bf41c9a6a41634b189c5d354b4a8
+94fadb1f4444e45d3e0fad0a976aa14d4ef9d8ac
+
+running 1 test
+test workspace::tests::r1h_saving::settled_draft_to_file ... scale=1 case=full split=false: pending clean; click, undo, redo, both Saves before and after reopen, collision and stale refusal verified
+scale=1 case=full split=true: pending clean; click, undo, redo, both Saves before and after reopen, collision and stale refusal verified
+scale=1 case=hole split=false: pending clean; click, undo, redo, both Saves before and after reopen, collision and stale refusal verified
+scale=1 case=hole split=true: pending clean; click, undo, redo, both Saves before and after reopen, collision and stale refusal verified
+scale=1 case=floor split=false: pending clean; click, undo, redo, both Saves before and after reopen, collision and stale refusal verified
+scale=1 case=floor split=true: pending clean; click, undo, redo, both Saves before and after reopen, collision and stale refusal verified
+scale=1.5 case=full split=false: pending clean; click, undo, redo, both Saves before and after reopen, collision and stale refusal verified
+scale=1.5 case=full split=true: pending clean; click, undo, redo, both Saves before and after reopen, collision and stale refusal verified
+scale=1.5 case=hole split=false: pending clean; click, undo, redo, both Saves before and after reopen, collision and stale refusal verified
+scale=1.5 case=hole split=true: pending clean; click, undo, redo, both Saves before and after reopen, collision and stale refusal verified
+scale=1.5 case=floor split=false: pending clean; click, undo, redo, both Saves before and after reopen, collision and stale refusal verified
+scale=1.5 case=floor split=true: pending clean; click, undo, redo, both Saves before and after reopen, collision and stale refusal verified
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 187 filtered out

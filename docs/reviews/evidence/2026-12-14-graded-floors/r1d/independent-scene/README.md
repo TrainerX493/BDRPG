@@ -1,0 +1,23 @@
+# R1d independent scene replay
+
+Use a clean, detached checkout at 73958d1ac9c7d2cc64c04b100cf22e28165a8de9, tree a9f3835f00066bd7c50b2553aaae4805c2b273a4, base a553bb85db7043ac52cc24bfbee22d78d5fda7a0. The evidence directory is pr-111 at f79e6db28991926675b06968ef21c87769b61904. These scripts use synthetic inputs only.
+
+Place this folder at P in a new, private, disposable parent. Set C to the absolute path of r1c/independent-scene in the same evidence archive. Set A to the absolute path of the native pr-111 directory at the pin above. Set P to an absolute path, too. Work from the checkout root, with the project's pinned local Rust toolchain in PATH, locked dependency cache, CARGO_BUILD_JOBS=2, CARGO_NET_OFFLINE=true and CARGO_PROFILE_DEV_DEBUG=0. Run one command at a time in a Linux user scope, prefixing each with systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 --. No optional build features.
+
+    tools/verify.sh
+    cargo fmt --manifest-path desktop/Cargo.toml -- --check
+    cargo clippy --manifest-path desktop/Cargo.toml --all-targets --locked --offline -- -D warnings
+    cargo test --manifest-path desktop/Cargo.toml --locked --offline
+    cargo build --manifest-path desktop/Cargo.toml --release --locked --offline
+    tools/verify-desktop.sh
+    bash "$P/replay.sh" "$C"
+    bash "$P/native.sh"
+    python3 -I "$P/check.py" "$A" "$P/../native"
+
+The replay imports the unmodified renderer into a uniquely named scratch package using the existing kernel, dependency versions and desktop target directory. Warnings about four unused manifest dependencies refer to that standalone package. The first part reruns the R1c 552-view comparison. The second tests SC-1 on the original five-tile northbound lane and adds 380 other views across all rotations, 1/2/4/7/9 rises with 26 flat tiles on each end, negative heights, close and low approaches, and the 48 m range boundary. Some diagnostic eyes are deliberately outside player poses. The expected floor and wall intersections use local continuous coordinates. Exclude ambiguous floor checker boundaries, equal depths and silhouette edges from the interior sample counts. The exact center-view wall joins are tested separately and strictly. Additional rays test the inside limit to either side of the cutoff, the bare underside and exterior air. The kernel comparisons cover same links, generated blocks, real stepped fronts, half-tile end flats, supported routes and a mixed finish.
+
+The first run of the new comparison, initial.rs.txt and initial.txt, ended with a failed equality assertion after reporting 162 differences exceeding one channel unit and 139 smaller ones. To replay that comparison, substitute initial.rs.txt for probe.rs.txt in a disposable copy of this package. The previous 552-view oracle itself passed in both runs. For the second comparison, probe.rs.txt and replay.txt, the only classification added was the existing wall mortar spacing switch at projected size 0.1 m per pixel. The local and world ray coordinates can straddle this exact threshold after a quarter-turn. The 297 classified samples had to be wall hits within 1e-12 of the switch and reproduce the actual wall color exactly using the world ray at the same depth to within 1e-10 m. Four other pixels differed by at most one channel unit. No other discrepancy remained. No implementation changed. These are finite raster observations, not a change to the collision rules or proof of general equivalence.
+
+Native: the script uses a private headless Wayland compositor (Sway GLES with system input disabled), Intel Iris Xe TGL GT2, Vulkan, Mesa 26.3.1-arch1.3. It requires the Intel ICD, Sway, a writable private cache and the local Linux dependencies. Use only its isolated environment, never an active desktop. The checker uses Pillow. The clean local executable digest differs from the packaged worker binary; the checked commit and tree match. Compare binary and image hashes only on the same build setup.
+
+The southbound run uses seed 348 at 1366 by 768, scale 1.5, dark, default opening camera and elevation colors on. Four 1.0-level rises start at −0.9. Travel through all nine real floors and back. Compare slope-run frames 0015, 0018 and 0021 (both obliques and center), 0123, 0126 and 0129 (downhill), steps-run 0018 and 0045 (true fronts), and side-run 0009 (the raised camera is a separate diagnostic floor with one explicit viewing opening). These scripted views test the application renderer and support throughout motion, not delivery timing of interactive input. The checker also verifies the archived copy trace and shared-edge crops. The first line of native.txt identifies the independent release binary.

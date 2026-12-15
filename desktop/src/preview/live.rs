@@ -67,11 +67,10 @@ fn wall_on_face(map: &CompiledMap, from: Cell, side: Side) -> Option<Refusal> {
     }
     let mut across = from.neighbor(side)?;
     let dims = map.dimensions();
-    let reach = dims.step_mm / dims.elevation_mm;
     let mut walls = map.boundaries().iter().filter(|p| {
         p.boundary.kind == BoundaryKind::Wall
             && p.edge.endpoints() == edge.endpoints()
-            && u32::from(p.edge.level().0.abs_diff(from.level.0)) <= reach
+            && dims.allows_step(p.edge.level(), from.level)
     });
     let wall = walls.next()?;
     across.level = wall.edge.level();

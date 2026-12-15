@@ -1,0 +1,11 @@
+keep_legacy_standing: expected RED (rear_and_side_landings_share_exact_grazing_with_every_incident_walk)
+convert_one_direction: expected RED (rear_and_side_landings_share_exact_grazing_with_every_incident_walk)
+stop_after_one_landing: expected RED (promotion_follows_disagreeing_landings_but_not_beyond_an_agreeing_endpoint)
+flood_beyond_agreement: expected RED (promotion_follows_disagreeing_landings_but_not_beyond_an_agreeing_endpoint)
+use_stale_first_contact: expected RED (promoted_walk_orders_real_contacts_by_direction_before_permission)
+ignore_newly_blocked_flight_landing: expected RED (a_promoted_landing_cannot_bypass_clearance_by_taking_a_flight_or_portal)
+replace_old_flight_blocker: expected RED (a_promoted_landing_cannot_bypass_clearance_by_taking_a_flight_or_portal)
+ignore_real_replacement_geometry: expected RED (a_thin_profile_preserves_an_underpass_and_still_checks_actual_headroom)
+restored graded_seams: test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+restored graded_planes: test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+restored graded_contacts: test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

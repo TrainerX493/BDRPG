@@ -119,14 +119,11 @@ impl Diagnostics {
         view: View,
         visible: Rect,
         session: &Session,
+        level: Elevation,
     ) {
         if self.show_links {
-            if self
-                .links
-                .as_ref()
-                .is_none_or(|links| links.level != session.elevation)
-            {
-                self.links = Some(Links::build(session));
+            if self.links.as_ref().is_none_or(|links| links.level != level) {
+                self.links = Some(Links::build(session, level));
             }
             if let Some(links) = &self.links {
                 links.paint(painter, frame, view, visible);
@@ -241,8 +238,7 @@ pub(super) struct Links {
 }
 
 impl Links {
-    fn build(session: &Session) -> Self {
-        let level = session.elevation;
+    fn build(session: &Session, level: Elevation) -> Self {
         let compiled = session.compiled();
         let mut generated = Vec::new();
         let mut authored = Vec::new();

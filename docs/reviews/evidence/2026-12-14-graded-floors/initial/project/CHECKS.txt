@@ -1,0 +1,134 @@
+red-1
+error[E0432]: unresolved import `bdrpg::storage::create_project`
+
+red-2
+Finished `test` profile [unoptimized] target(s) in 0.15s
+running 2 tests
+test refuses_occupied_names_before_encoding_even_for_dangling_links ... FAILED
+test only_a_complete_project_appears_at_the_new_name ... ok
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+grade-red-1
+error[E0432]: unresolved import `bdrpg::project::canonical_records`
+error[E0599]: no method named `requires_v3` found for struct `Project` in the current scope
+error[E0599]: no method named `requires_v3` found for struct `Project` in the current scope
+error[E0599]: no method named `create_new` found for struct `Project` in the current scope
+
+grade-red-positional
+Finished `test` profile [unoptimized] target(s) in 0.12s
+running 3 tests
+test v3_rejects_ambiguous_or_invalid_heights_and_smooth_owners ... FAILED
+test a_new_project_uses_tenths_only_for_maps_that_need_them ... ok
+test a_fixed_graded_project_keeps_signed_tenths_metadata_and_retired_ids ... ok
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+grade-red-spatial
+Finished `test` profile [unoptimized] target(s) in 0.18s
+running 6 tests
+test one_fractional_custom_surface_keeps_v3_even_with_no_smooth_tiles ... ok
+test v3_requires_an_explicit_smooth_uphill_field ... FAILED
+test v3_rejects_ambiguous_or_invalid_heights_and_smooth_owners ... ok
+test a_dormant_smooth_override_alone_selects_v3_through_undo_redo_and_reopen ... ok
+test a_new_project_uses_tenths_only_for_maps_that_need_them ... ok
+test a_fixed_graded_project_keeps_signed_tenths_metadata_and_retired_ids ... ok
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+mutations
+CONTROL: unexpected byte
+Finished `test` profile [unoptimized] target(s) in 0.33s
+running 5 tests
+test failed_encoding_leaves_no_project_or_staging_files ... ok
+test refuses_occupied_names_before_encoding_even_for_dangling_links ... ok
+test only_a_complete_project_appears_at_the_new_name ... FAILED
+test refuses_an_empty_folder_created_during_encoding ... ok
+test the_first_published_project_wins ... FAILED
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+CONTROL: skip aborted cleanup
+Finished `test` profile [unoptimized] target(s) in 0.32s
+running 5 tests
+test failed_encoding_leaves_no_project_or_staging_files ... FAILED
+test refuses_occupied_names_before_encoding_even_for_dangling_links ... ok
+test refuses_an_empty_folder_created_during_encoding ... ok
+test only_a_complete_project_appears_at_the_new_name ... ok
+test the_first_published_project_wins ... ok
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+CONTROL: misreport lost publication as success
+Finished `test` profile [unoptimized] target(s) in 0.35s
+running 5 tests
+test failed_encoding_leaves_no_project_or_staging_files ... ok
+test refuses_occupied_names_before_encoding_even_for_dangling_links ... ok
+test refuses_an_empty_folder_created_during_encoding ... FAILED
+test only_a_complete_project_appears_at_the_new_name ... ok
+test the_first_published_project_wins ... FAILED
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+3 mutations caught; source restored
+
+grade-mutants
+CONTROL: change elevation by a tenth
+test one_fractional_custom_surface_keeps_v3_even_with_no_smooth_tiles ... ok
+test v3_requires_an_explicit_smooth_uphill_field ... ok
+test v3_rejects_ambiguous_or_invalid_heights_and_smooth_owners ... ok
+test a_dormant_smooth_override_alone_selects_v3_through_undo_redo_and_reopen ... FAILED
+test a_new_project_uses_tenths_only_for_maps_that_need_them ... FAILED
+test a_fixed_graded_project_keeps_signed_tenths_metadata_and_retired_ids ... FAILED
+test result: FAILED. 3 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+CONTROL: shift custom surface
+test one_fractional_custom_surface_keeps_v3_even_with_no_smooth_tiles ... FAILED
+test v3_requires_an_explicit_smooth_uphill_field ... ok
+test v3_rejects_ambiguous_or_invalid_heights_and_smooth_owners ... ok
+test a_dormant_smooth_override_alone_selects_v3_through_undo_redo_and_reopen ... ok
+test a_new_project_uses_tenths_only_for_maps_that_need_them ... ok
+test a_fixed_graded_project_keeps_signed_tenths_metadata_and_retired_ids ... FAILED
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+CONTROL: ignore dormant Smooth
+test a_dormant_smooth_override_alone_selects_v3_through_undo_redo_and_reopen ... FAILED
+test one_fractional_custom_surface_keeps_v3_even_with_no_smooth_tiles ... FAILED
+test v3_requires_an_explicit_smooth_uphill_field ... ok
+test v3_rejects_ambiguous_or_invalid_heights_and_smooth_owners ... ok
+test a_new_project_uses_tenths_only_for_maps_that_need_them ... ok
+test a_fixed_graded_project_keeps_signed_tenths_metadata_and_retired_ids ... ok
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+CONTROL: lose project metadata in new folder
+test one_fractional_custom_surface_keeps_v3_even_with_no_smooth_tiles ... ok
+test v3_requires_an_explicit_smooth_uphill_field ... ok
+test v3_rejects_ambiguous_or_invalid_heights_and_smooth_owners ... ok
+test a_dormant_smooth_override_alone_selects_v3_through_undo_redo_and_reopen ... ok
+test a_new_project_uses_tenths_only_for_maps_that_need_them ... ok
+test a_fixed_graded_project_keeps_signed_tenths_metadata_and_retired_ids ... FAILED
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+4 mutations caught; source restored
+
+grade-final
+Finished `test` profile [unoptimized] target(s) in 1.01s
+running 5 tests
+test failed_encoding_leaves_no_project_or_staging_files ... ok
+test refuses_occupied_names_before_encoding_even_for_dangling_links ... ok
+test only_a_complete_project_appears_at_the_new_name ... ok
+test refuses_an_empty_folder_created_during_encoding ... ok
+test the_first_published_project_wins ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+running 6 tests
+test one_fractional_custom_surface_keeps_v3_even_with_no_smooth_tiles ... ok
+test v3_requires_an_explicit_smooth_uphill_field ... ok
+test v3_rejects_ambiguous_or_invalid_heights_and_smooth_owners ... ok
+test a_dormant_smooth_override_alone_selects_v3_through_undo_redo_and_reopen ... ok
+test a_new_project_uses_tenths_only_for_maps_that_need_them ... ok
+test a_fixed_graded_project_keeps_signed_tenths_metadata_and_retired_ids ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+Finished `dev` profile [unoptimized] target(s) in 0.75s
+Finished `release` profile [optimized] target(s) in 7.33s
+running 5 tests
+test failed_encoding_leaves_no_project_or_staging_files ... ok
+test refuses_occupied_names_before_encoding_even_for_dangling_links ... ok
+test refuses_an_empty_folder_created_during_encoding ... ok
+test only_a_complete_project_appears_at_the_new_name ... ok
+test the_first_published_project_wins ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+running 6 tests
+test one_fractional_custom_surface_keeps_v3_even_with_no_smooth_tiles ... ok
+test v3_requires_an_explicit_smooth_uphill_field ... ok
+test v3_rejects_ambiguous_or_invalid_heights_and_smooth_owners ... ok
+test a_new_project_uses_tenths_only_for_maps_that_need_them ... ok
+test a_dormant_smooth_override_alone_selects_v3_through_undo_redo_and_reopen ... ok
+test a_fixed_graded_project_keeps_signed_tenths_metadata_and_retired_ids ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s

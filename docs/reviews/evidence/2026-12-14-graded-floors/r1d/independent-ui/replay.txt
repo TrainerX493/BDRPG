@@ -1,0 +1,19 @@
+legacy order: 64 equal after ignoring object key order; numeric tokens, frames, arrays exact
+SHA256 source tapes: b172b4eee6b47d87b0277ac40ea5bcc5848dc1e019188c11a7063f63b35bf738 b6f6c2d294b18e72eba16a04efd6d3af5c8556601a82ae331ca65fbbb061997c
+negative tests: transposed frames, reversed eye, changed number token detected
+legacy 64 sidecars and CRC match b172b4eee6b47d87b0277ac40ea5bcc5848dc1e019188c11a7063f63b35bf738 [1, 2, 2, 3, 3, 3, 4, 1] max support error n/a
+bridge-tour 190 sidecars and CRC match 859ce10d076b3e169cdc9d522e3a6eb263c4d2161d3b56bc5959c683269ef0e7 [31, 31, 32, 33, 34, 35, 36, 37, 38, 39, 39, 119, 119, 118, 117, 116, 115, 115, 125, 135, 145, 155] max support error n/a
+abbey-tour 82 sidecars and CRC match 12664fcd7860a6f62f4e830864f1b787c0abfc03337cabcd53ee8f7ac274e94c [288, 265, 242, 242, 219, 196, 173, 150, 127, 127] max support error n/a
+lane 100 sidecars and CRC match d3b5081750e1a492521042be2a80b2c5bb66cad5f1ada00bb2f21d4a3822cf78 [5, 5, 5, 5, 5, 4, 1, 2, 3, 3, 3, 3] max support error 1.1102230246251565e-16
+perch 10 sidecars and CRC match 612f80dd45fcbf461951169ebbc8fbbb1ff36cc73b3aae068a150ce55d73292b [6, 6] max support error n/a
+copy 55 sidecars and CRC match 795c9342ab02818f9f3d61aa25ec2f22eb81cb43a3ac033818177b54f49cd16b [1, 2, 2, 2, 3, 2, 1] max support error 1.1102230246251565e-16
+first v2 d91242710abd5c4b0ab2d09b094a93f21cdca2623c9bc8212ced52df26f7336f
+v3 4de423c1fb093b23ae8238ad8904f978b5f9fc326513b1560b7bff1e6e85126c
+stepped 243ff7dbb17e56de69208c81abf707bbd26cdb235315cc8336aae68c47f791ae RGB diff bounds: None
+incline f21f90add0d4124125949e680cf353a960e54147a5a06a803d0d4997e1e1ffb0 RGB diff bounds: None
+play cc11a9d1454175c2689e97743b1c68a57d8aca094e23ee7d31b0d4cb250f81dc RGB diff bounds: None
+middle fbdebdd61c4e7ebd3563729a107d6b2474b429c68cf2dc196b6375cc58618740 RGB diff bounds: None
+top 09693dfbf21f41ef7ce09178571075a78ef4b48e293ae43d847008d2e68d301e RGB diff bounds: None
+left a84d84dcd23c78ca005c8d8e570ae36b56c00b8d6b04589291ca1f74e30dcb17 RGB diff bounds: None
+return fbdebdd61c4e7ebd3563729a107d6b2474b429c68cf2dc196b6375cc58618740 RGB diff bounds: None
+bottom cc11a9d1454175c2689e97743b1c68a57d8aca094e23ee7d31b0d4cb250f81dc RGB diff bounds: None

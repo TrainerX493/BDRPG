@@ -1,0 +1,8 @@
+control 1d9af35982b7c1768e8fca9127d10f0f0b113c32b7cdbc733704dbb251570641 12 unmodified captures matched
+route 55 [1, 2, 2, 2, 3, 2, 1] max vertical residual in metres 1.1102230246251565e-16
+sequence ca3d127a959b8955f5047fb455d356b7e70e135353eb973ebc356e8ed5f7db1c 28 unmodified captures matched
+create fb9fbaaf601a7d352e8585364ac3bd28f450ff12cc59294a29e2d8aa9e56cb9d matched 5 IDs; Smooth remains 1,2
+same-instance-1 7d7985683e38bcda901c6a19f1cd5e2e7d565cc1d9d74d17a02c2a88d3aa292a matched 6 IDs; Smooth remains 1,2
+same-instance-2 0d0deff219b2c112ac10c91cfc64af29b20a1c1d6a29e1a4e2339aab9c837c70 matched 7 IDs; Smooth remains 1,2
+after-reopen 7f3aaee1c27bda9caf301a7c09be11a44b2c3560a3eb9bec949cb9038e30a285 matched 8 IDs; Smooth remains 1,2
+external change refused: 8 on disk, local 9 dirty

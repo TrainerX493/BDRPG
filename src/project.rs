@@ -1,7 +1,10 @@
 //! V1 directory projects publish their cardinal maps together in project.json.
+mod graded;
+
 use crate::dungeon::{Dungeon, Edit, EditError, UndoLog};
 use crate::records::MapRecords;
-use crate::storage::{create_snapshot, save_atomic, SaveError};
+pub use crate::storage::copy::{CopySaveError, SavedCopy};
+use crate::storage::{create_project, create_snapshot, save_atomic, CreateError, SaveError};
 use serde::de::IgnoredAny;
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
@@ -10,11 +13,14 @@ use std::fmt;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 const MANIFEST: &str = "project.json";
 const FORMAT: &str = "bendy-dungeon-project";
 const PROJECT_VERSION: u32 = 1;
 const CARDINAL_VERSION: u32 = 2;
+const GRADED_VERSION: u32 = 3;
+const COPY_MARKER_V1: &str = "1";
 
 // An optional payload is opaque to the editor. Preserve even numbers outside Rust's numeric range.
 type Metadata = Box<RawValue>;
@@ -58,28 +64,75 @@ pub struct Project {
     maps: BTreeMap<MapId, ProjectMap>,
     last_map_id: u64,
     metadata: Metadata,
+    copy_owner: Arc<()>,
 }
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Manifest {
+struct Manifest<R> {
     format: String,
     project_version: u32,
     last_map_id: u64,
-    maps: Vec<CardinalMap>,
+    maps: Vec<CardinalMap<R>>,
     #[serde(default)]
     metadata: Metadata,
 }
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct CardinalMap {
+struct CardinalMap<R> {
     id: MapId,
     name: String,
     cardinal_version: u32,
-    records: MapRecords,
+    records: R,
     #[serde(default)]
     metadata: Metadata,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CopyManifest<R> {
+    format: String,
+    project_version: u32,
+    last_map_id: u64,
+    maps: Vec<CardinalMap<R>>,
+    #[serde(default)]
+    metadata: Metadata,
+    #[serde(default, deserialize_with = "present_marker")]
+    created_copy: Option<Metadata>,
+}
+
+fn present_marker<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<Metadata>, D::Error> {
+    Metadata::deserialize(d).map(Some)
+}
+
+#[derive(Serialize)]
+#[serde(untagged)]
+enum Canonical {
+    Whole(MapRecords),
+    Graded(graded::Records),
+}
+
+impl Canonical {
+    fn new(dungeon: &Dungeon) -> Self {
+        if dungeon.requires_v3() {
+            Self::Graded(graded::Records(dungeon.records()))
+        } else {
+            Self::Whole(dungeon.records())
+        }
+    }
+
+    fn version(&self) -> u32 {
+        match self {
+            Self::Whole(_) => CARDINAL_VERSION,
+            Self::Graded(_) => GRADED_VERSION,
+        }
+    }
+}
+
+/// Canonical authored records for stable fingerprints, independent of the project envelope.
+pub fn canonical_records(dungeon: &Dungeon) -> impl Serialize {
+    Canonical::new(dungeon)
 }
 
 fn invalid(message: impl Into<String>) -> io::Error {
@@ -122,7 +175,7 @@ impl fmt::Display for MapEditError {
             Self::Edit(EditError::Occupied(cell)) => write!(
                 f,
                 "cell ({}, {}) at elevation {} already has a floor (Occupied)",
-                cell.x, cell.z, cell.level.0
+                cell.x, cell.z, cell.level
             ),
             Self::Edit(EditError::EdgeOccupied(edge)) => {
                 let [[ax, az], [bx, bz]] = edge.endpoints();
@@ -130,7 +183,7 @@ impl fmt::Display for MapEditError {
                     f,
                     "the side from ({ax}, {az}) to ({bx}, {bz}) at elevation {} already has a \
                      boundary (EdgeOccupied)",
-                    edge.level().0
+                    edge.level()
                 )
             }
             Self::Edit(err) => write!(f, "{err:?}"),
@@ -203,6 +256,26 @@ enum Destination {
     Unreadable(Vec<u8>, ManifestProblem),
 }
 
+fn unsupported_cardinal_destination(
+    versions: impl IntoIterator<Item = u32>,
+) -> io::Result<Option<u32>> {
+    let mut unsupported = None;
+    for version in versions {
+        match version {
+            1 | CARDINAL_VERSION => {}
+            GRADED_VERSION => {
+                return Err(io::Error::other(
+                    "this project uses the graded format; choose a separate new folder",
+                ))
+            }
+            _ => {
+                unsupported.get_or_insert(version);
+            }
+        }
+    }
+    Ok(unsupported)
+}
+
 /// Inspect the destination on save so Save As also protects an existing project.
 fn inspect_destination(path: &Path) -> io::Result<Destination> {
     // Mirror the field order of Manifest and CardinalMap so named and positional
@@ -260,11 +333,10 @@ fn inspect_destination(path: &Path) -> io::Result<Destination> {
         ManifestProblem::UnsupportedFormat(format)
     } else if project_version != PROJECT_VERSION {
         ManifestProblem::UnsupportedProjectVersion(project_version)
-    } else if let Some(map) = maps
-        .iter()
-        .find(|m| !matches!(m.cardinal_version, 1 | CARDINAL_VERSION))
+    } else if let Some(version) =
+        unsupported_cardinal_destination(maps.iter().map(|map| map.cardinal_version))?
     {
-        ManifestProblem::UnsupportedCardinalVersion(map.cardinal_version)
+        ManifestProblem::UnsupportedCardinalVersion(version)
     } else if let Err(err) = Project::decode(&bytes) {
         ManifestProblem::InvalidProject(err)
     } else if maps.iter().all(|m| m.cardinal_version == CARDINAL_VERSION) {
@@ -311,6 +383,84 @@ fn preserve_unreadable(directory: &Path, original: &[u8]) -> io::Result<PathBuf>
 }
 
 impl Project {
+    /// Describes the current maps, not the version of a file on disk.
+    pub fn requires_v3(&self) -> bool {
+        self.maps.values().any(|map| map.dungeon.requires_v3())
+    }
+
+    /// Publish a complete project in a new directory without touching any existing project.
+    pub fn create_new(&self, directory: &Path) -> Result<(), CreateError> {
+        create_project(directory, |out| {
+            let file = Manifest {
+                format: FORMAT.into(),
+                project_version: PROJECT_VERSION,
+                last_map_id: self.last_map_id,
+                metadata: self.metadata.clone(),
+                maps: self
+                    .maps
+                    .iter()
+                    .map(|(&id, map)| {
+                        let records = Canonical::new(&map.dungeon);
+                        CardinalMap {
+                            id,
+                            name: map.name.clone(),
+                            cardinal_version: records.version(),
+                            records,
+                            metadata: map.metadata.clone(),
+                        }
+                    })
+                    .collect(),
+            };
+            let mut writer = BufWriter::new(out);
+            serde_json::to_writer_pretty(&mut writer, &file)?;
+            writer.write_all(b"\n")?;
+            writer.flush()
+        })
+    }
+
+    /// Publish an editable v3 copy only at a fresh directory. A warning means it exists.
+    pub fn create_graded_copy(
+        &self,
+        directory: &Path,
+    ) -> io::Result<(SavedCopy, Option<io::Error>)> {
+        SavedCopy::create(directory, self.marked_bytes()?, &self.copy_owner)
+    }
+
+    /// Save only to the marked copy the caller opened or created. A warning means it was saved.
+    pub fn save_inside_copy(
+        &self,
+        copy: &mut SavedCopy,
+    ) -> Result<Option<io::Error>, CopySaveError> {
+        copy.save(&self.copy_owner, || self.marked_bytes())
+    }
+
+    fn marked_bytes(&self) -> io::Result<Vec<u8>> {
+        if self.maps.is_empty() {
+            return Err(invalid("a graded copy must contain at least one map"));
+        }
+        let manifest = CopyManifest {
+            format: FORMAT.into(),
+            project_version: PROJECT_VERSION,
+            last_map_id: self.last_map_id,
+            maps: self
+                .maps
+                .iter()
+                .map(|(&id, map)| CardinalMap {
+                    id,
+                    name: map.name.clone(),
+                    cardinal_version: GRADED_VERSION,
+                    records: graded::Records(map.dungeon.records()),
+                    metadata: map.metadata.clone(),
+                })
+                .collect(),
+            metadata: self.metadata.clone(),
+            created_copy: Some(RawValue::from_string(COPY_MARKER_V1.into())?),
+        };
+        let mut bytes = serde_json::to_vec_pretty(&manifest)?;
+        bytes.push(b'\n');
+        Ok(bytes)
+    }
+
     pub fn maps(&self) -> &BTreeMap<MapId, ProjectMap> {
         &self.maps
     }
@@ -364,32 +514,88 @@ impl Project {
 
     /// Validate all maps before publishing a project to the caller.
     pub fn open(directory: &Path) -> io::Result<Self> {
+        Self::open_with_source(directory).map(|(project, _)| project)
+    }
+
+    /// Also report whether this manifest contained a cardinal v3 map.
+    pub fn open_with_source(directory: &Path) -> io::Result<(Self, bool)> {
         let mut bytes = Vec::new();
         open_manifest(&directory.join(MANIFEST))?.read_to_end(&mut bytes)?;
         Self::decode(&bytes)
     }
 
-    fn decode(bytes: &[u8]) -> io::Result<Self> {
-        let file: Manifest = serde_json::from_slice(bytes)?;
+    /// Open a validated project and bind saving only if its manifest is a marked v3 copy.
+    pub fn open_with_copy(directory: &Path) -> io::Result<(Self, bool, Option<SavedCopy>)> {
+        let directory_fd = SavedCopy::read_directory(directory);
+        let mut file = open_manifest(&directory.join(MANIFEST))?;
+        let mut bytes = Vec::new();
+        file.read_to_end(&mut bytes)?;
+        let (project, has_v3, marked) = Self::decode_with_marker(&bytes)?;
+        let copy = if marked {
+            directory_fd
+                .and_then(|d| SavedCopy::bind(directory, d, file, bytes, &project.copy_owner))
+        } else {
+            None
+        };
+        Ok((project, has_v3, copy))
+    }
+
+    fn decode(bytes: &[u8]) -> io::Result<(Self, bool)> {
+        Self::decode_with_marker(bytes).map(|(project, has_v3, _)| (project, has_v3))
+    }
+
+    fn decode_with_marker(bytes: &[u8]) -> io::Result<(Self, bool, bool)> {
+        let file: CopyManifest<&RawValue> = serde_json::from_slice(bytes)?;
         if file.format != FORMAT || file.project_version != PROJECT_VERSION {
             return Err(invalid(format!(
                 "unsupported project format {:?} version {}",
                 file.format, file.project_version
             )));
         }
+        let source_has_v3 = file
+            .maps
+            .iter()
+            .any(|m| m.cardinal_version == GRADED_VERSION);
+        if file.created_copy.is_some() {
+            if !source_has_v3 {
+                return Err(invalid("created_copy requires cardinal v3 maps"));
+            }
+            if bytes.iter().find(|byte| !byte.is_ascii_whitespace()) != Some(&b'{') {
+                return Err(invalid("created_copy must be a named project field"));
+            }
+        }
+        let marked = source_has_v3
+            && file
+                .maps
+                .iter()
+                .all(|m| m.cardinal_version == GRADED_VERSION)
+            && file
+                .created_copy
+                .as_ref()
+                .is_some_and(|m| m.get() == COPY_MARKER_V1);
         let mut project = Self {
             maps: BTreeMap::new(),
             last_map_id: file.last_map_id,
             metadata: file.metadata,
+            copy_owner: Arc::new(()),
         };
         for map in file.maps {
-            let problem = match (map.cardinal_version, map.records.spatial.is_some()) {
-                (1, false) | (CARDINAL_VERSION, true) => None,
+            let records = match map.cardinal_version {
+                GRADED_VERSION => serde_json::from_str::<graded::Records>(map.records.get())?.0,
+                1 | CARDINAL_VERSION => serde_json::from_str::<MapRecords>(map.records.get())?,
+                version => {
+                    return Err(invalid(format!(
+                        "map {}: unsupported cardinal version {version}",
+                        map.id.0
+                    )))
+                }
+            };
+            let problem = match (map.cardinal_version, records.spatial.is_some()) {
                 (CARDINAL_VERSION, false) => Some(format!(
                     "cardinal version {CARDINAL_VERSION} is missing its `spatial` records"
                 )),
                 (1, true) => Some("cardinal version 1 does not allow `spatial` records".into()),
-                (version, _) => Some(format!("unsupported cardinal version {version}")),
+                _ => None,
             };
             if let Some(problem) = problem {
                 return Err(invalid(format!("map {}: {problem}", map.id.0)));
@@ -403,7 +609,7 @@ impl Project {
             let Entry::Vacant(slot) = project.maps.entry(map.id) else {
                 return Err(invalid(format!("duplicate map ID {}", map.id.0)));
             };
-            let dungeon = Dungeon::from_records(&map.records)
+            let dungeon = Dungeon::from_records(&records)
                 .map_err(|err| invalid(format!("map {}: {err:?}", map.id.0)))?;
             slot.insert(ProjectMap {
                 name: map.name,
@@ -412,7 +618,7 @@ impl Project {
                 metadata: map.metadata,
             });
         }
-        Ok(project)
+        Ok((project, source_has_v3, marked))
     }
 
     /// Atomically replace the manifest inside an existing project directory.
@@ -473,5 +679,31 @@ impl Project {
             writer.flush()
         })?;
         Ok(sidecar)
+    }
+}
+
+#[cfg(test)]
+mod destination_version_tests {
+    use super::unsupported_cardinal_destination;
+
+    #[test]
+    fn graded_versions_require_a_separate_new_folder() {
+        for versions in [&[3][..], &[2, 3], &[3, 2], &[1, 3], &[4, 3]] {
+            let error = unsupported_cardinal_destination(versions.iter().copied()).unwrap_err();
+            assert_eq!(error.kind(), std::io::ErrorKind::Other);
+            assert!(
+                error.to_string().contains("choose a separate new folder"),
+                "{versions:?}: {error}"
+            );
+        }
+    }
+
+    #[test]
+    fn known_older_and_unknown_versions_keep_their_classification() {
+        assert_eq!(unsupported_cardinal_destination([1, 2]).unwrap(), None);
+        assert_eq!(
+            unsupported_cardinal_destination([2, 4, 5]).unwrap(),
+            Some(4)
+        );
     }
 }

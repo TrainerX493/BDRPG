@@ -1,0 +1,143 @@
+diff --git a/desktop/src/workspace.rs b/desktop/src/workspace.rs
+index 08b4a8b..b48e68f 100644
+--- a/desktop/src/workspace.rs
++++ b/desktop/src/workspace.rs
+@@ -1680,0 +1681,58 @@ mod tests {
++    #[test]
++    fn paint_elevation_tab_commits_only_the_preceding_edits() {
++        for mods in [egui::Modifiers::NONE, egui::Modifiers::SHIFT] {
++            for (up, replacement, after, ticks) in [
++                (true, None, false, 32),
++                (true, Some("6.0"), false, 60),
++                (false, Some("6"), false, 60),
++                (false, None, true, 31),
++            ] {
++                expect_resized_elevation(Some("3.1"), ticks, false, |h, split| {
++                    if up {
++                        ordered_draft(h, split, |h| elevation_keys(h, &[Key::ArrowUp]));
++                    }
++                    if let Some(text) = replacement {
++                        ordered_draft(h, split, elevation_select_all);
++                        ordered_draft(h, split, |h| {
++                            h.input_mut().events.push(egui::Event::Text(text.into()))
++                        });
++                    }
++                    ordered_draft(h, split, |h| elevation_modified_key(h, Key::Tab, mods));
++                    if after {
++                        elevation_keys(h, &[Key::ArrowUp]);
++                    }
++                });
++            }
++        }
++    }
++
++    #[test]
++    fn paint_elevation_tab_refuses_an_invalid_draft_without_authoring_at_the_previous_level() {
++        for scale in [1., 1.5] {
++            for mods in [egui::Modifiers::NONE, egui::Modifiers::SHIFT] {
++                let root = tempfile::tempdir().unwrap();
++                let mut h = elevation_harness(root.path(), scale);
++                begin_elevation_input(&mut h, "3.1");
++                h.run();
++
++                elevation_select_all(&mut h);
++                h.input_mut().events.push(egui::Event::Text("1.29".into()));
++                elevation_modified_key(&mut h, Key::Tab, mods);
++                let pos = tile_center(&h, 0, 0);
++                elevation_button(&mut h, pos, true);
++                elevation_button(&mut h, pos, false);
++                h.run();
++
++                assert_eq!(h.state().session.elevation.tenths(), 0);
++                assert_eq!(h.state().session.revision(), 0);
++                assert!(h.state().session.map().dungeon().floors().is_empty());
++                assert!(h
++                    .state()
++                    .message
++                    .as_deref()
++                    .is_some_and(|hint| hint.contains("Enter an elevation")));
++                assert!(!h.get_by_role(Role::SpinButton).is_focused());
++            }
++        }
++    }
++
+--- a/desktop/src/workspace/elevation.rs
++++ b/desktop/src/workspace/elevation.rs
+@@ -454,0 +455,77 @@
++    fn paint_elevation_tab_keeps_native_focus_and_passes_the_suffix_on() {
++        use egui::accesskit::Role;
++        use egui_kittest::{kittest::Queryable, Harness};
++
++        for scale in [1., 1.5] {
++            for reverse in [false, true] {
++                let mut h = Harness::builder()
++                    .with_pixels_per_point(scale)
++                    .build_ui_state(
++                        |ui, (left, amount, message, right, after)| {
++                            ui.text_edit_singleline(left);
++                            field(ui, amount, message, false);
++                            *after = ui.input(|input| input.events.clone());
++                            // Like a DragValue, become focus-aware before laying out text.
++                            let next = ui.next_auto_id();
++                            ui.memory_mut(|mem| mem.interested_in_focus(next, ui.layer_id()));
++                            ui.add(egui::TextEdit::singleline(right).id(next));
++                        },
++                        (
++                            "left".to_owned(),
++                            Elevation::from_tenths(31).unwrap(),
++                            None,
++                            "right".to_owned(),
++                            Vec::new(),
++                        ),
++                    );
++                h.get_by_role(Role::SpinButton).click();
++                h.run();
++                assert!(h.get_by_role(Role::SpinButton).is_focused());
++
++                let key = |key, modifiers| Event::Key {
++                    key,
++                    modifiers,
++                    physical_key: None,
++                    pressed: true,
++                    repeat: false,
++                };
++                let suffix = Event::Text("!".into());
++                h.input_mut().events.extend([
++                    key(Key::ArrowUp, Modifiers::NONE),
++                    key(Key::A, Modifiers::COMMAND),
++                    Event::Text("6".into()),
++                    key(
++                        Key::Tab,
++                        if reverse {
++                            Modifiers::SHIFT
++                        } else {
++                            Modifiers::NONE
++                        },
++                    ),
++                    suffix.clone(),
++                ]);
++                h.step();
++                assert_eq!(h.state().1.tenths(), 60);
++                assert!(h.state().4.contains(&suffix));
++                assert!(!h.state().4.contains(&Event::Text("6".into())));
++                assert_eq!(h.state().3, if reverse { "right" } else { "right!" });
++                h.run();
++                assert!(!h.get_by_role(Role::SpinButton).is_focused());
++                let destination = if reverse { "left" } else { "right!" };
++                assert!(h
++                    .get_by(|node| {
++                        node.role() == Role::TextInput
++                            && node.value().as_deref() == Some(destination)
++                    })
++                    .is_focused());
++                if reverse {
++                    // egui moves to the previous widget at the next update.
++                    h.input_mut().events.push(suffix);
++                    h.step();
++                    assert_eq!(h.state().0, "left!");
++                }
++            }
++        }
++    }
++
++    #[test]

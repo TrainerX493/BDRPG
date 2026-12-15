@@ -1,4 +1,9 @@
-//! Atomic replacement for native project files.
+//! Atomic publication of native projects and project files.
+pub(crate) mod copy;
+mod create;
+
+pub use create::{create_project, CreateError};
+
 use crate::project::UnreadableManifest;
 use std::ffi::OsStr;
 use std::fmt;

@@ -1,0 +1,19 @@
+93214a759533bf41c9a6a41634b189c5d354b4a8
+94fadb1f4444e45d3e0fad0a976aa14d4ef9d8ac
+API: 80 foreign pairs plus busy and stale-model controls refused before publication; separate documents, exact duplicates and same names, moved owners, sibling copies and reopen checked.
+Wire: read-only v1/v2, 243 exact preview cases, 12 malformed, 22 marker inputs, mixed metadata, retired IDs, shared preference, saved 3-stop lane, brush reset, whole-only Save and fresh export checked.
+Publishing: 6 invalid destinations, collision after encoding, partial encoder, 5 simulated sync errors, real in-place late drift at staging sync, preserved dirty state and reusable warning baselines.
+Identity: 7 refusal classes twice, including same inode/length/time drift, same-bytes file, changed folder with same file, permission failures, missing and symlink. Stale staging untouched; exactly one cooperating winner.
+Open: real replacement after reading original bytes withheld binding; deliberate reopen read and updated the new baseline.
+26bb85e885d7e4c957fffca6fea365c0ec8651b9c59190b0bdd44da1f4da0dd4  left/project.json
+6d154b5faa2ca9d6711dbf5ccc839c6fb1eee6971f49940a5f18984a9e650956  right/project.json
+b8097ed88960c704beaad8bc8bdf14bf3eec2c6c2611daf993bbaf3793ba2ac8  clone/project.json
+77529d003d1572d1653f7d8d213b6f053ddd2411edbf760a12eb0b7753f86001  duplicate/project.json
+7e08a3b446203f50514eeb819eef7cf72f70f5a61520bbc8d5aeca062134dbb4  sibling/project.json
+6cf584ea3b5649b2d460d1b6de99fd150f9c1d648fd48dfafa289085e8ffb300  v1/project.json
+a844cd6ad87610a2eb1decbab44ca5277e789c69fb19d89996aef776a805d353  v2/project.json
+7a5f8abf9592f2313d456da446169b0e1213bb38e95e845bafc6e9ae157dd01c  lane/project.json
+d764e412323de3ac9eea865e1d9e4144983080244a16cca90307624d6233b9f2  mixed/project.json
+8a630a10a756fc73df07e5bc62a7395c45379ebcd9a24e0bd77d2c540271b82f  whole/project.json
+13ba02c79f4b8bd72e0f679a15b3f1aa5de30da7a3b8d7e85509bb42719cf5d5  whole-as/project.json
+5fe91edd8489cc16775a115469884c891f31d1bd85d0e8d15338d88cddff2d85  create-3/project.json

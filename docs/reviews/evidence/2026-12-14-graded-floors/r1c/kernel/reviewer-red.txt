@@ -1,0 +1,17 @@
+control cell=1990 width=1592 sub=30 z=0 j=26 smooth=true overlap=3980/60mm enter=Err(Blocked(Surface(Custom(SurfaceId(3))))) calls=0 at=1 start=Some(Blocked(Surface(Custom(SurfaceId(3))))) back=Blocked(Surface(Custom(SurfaceId(3)))) next=Blocked(Surface(Custom(SurfaceId(3))))
+MISMATCH cell=1990 width=1592 sub=30 z=0 j=27 smooth=true overlap=0/60mm enter=Ok(()) calls=1 at=4 start=Some(Blocked(Surface(Custom(SurfaceId(3))))) back=Walk next=Blocked(Surface(Custom(SurfaceId(3))))
+control cell=1990 width=1592 sub=30 z=0 j=28 smooth=true overlap=-3980/60mm enter=Ok(()) calls=1 at=4 start=None back=Walk next=Walk
+MISMATCH cell=1990 width=1592 sub=30 z=0 j=27 smooth=false overlap=0/60mm enter=Err(Blocked(Surface(Custom(SurfaceId(3))))) calls=0 at=1 start=Some(Blocked(Surface(Custom(SurfaceId(3))))) back=Blocked(Surface(Custom(SurfaceId(3)))) next=Blocked(Surface(Custom(SurfaceId(3))))
+control cell=1999 width=891 sub=65534 z=0 j=47372 smooth=true overlap=4/131068mm enter=Err(Blocked(Surface(Custom(SurfaceId(3))))) calls=0 at=1 start=Some(Blocked(Surface(Custom(SurfaceId(3))))) back=Blocked(Surface(Custom(SurfaceId(3)))) next=Blocked(Surface(Custom(SurfaceId(3))))
+MISMATCH cell=1999 width=891 sub=65534 z=2147483646 j=47372 smooth=true overlap=4/131068mm enter=Err(Blocked(Surface(Custom(SurfaceId(3))))) calls=0 at=1 start=None back=Blocked(Surface(Custom(SurfaceId(3)))) next=Walk
+control cell=1999 width=891 sub=65534 z=2147483646 j=47373 smooth=true overlap=-3994/131068mm enter=Ok(()) calls=1 at=4 start=None back=Walk next=Walk
+655351 ticks: parse/display, whole mapping, bands, out-of-range controls OK
+288 translated and reversed roof contacts incl exact tie and small penetration OK
+144 flight combinations: directional, added/removed surfaces and underpasses OK
+240 mixed four-way chains: 23120 independent footprint samples, stops, reversal, stacks, walls and doors OK
+size=64 ramps=0 compile_us=[15861, 14144, 14158] cumulative_process_VmHWM:	   10504 kB
+size=64 ramps=1 compile_us=[25609, 23082, 23437] cumulative_process_VmHWM:	   14948 kB
+size=64 ramps=4032 compile_us=[91636, 83944, 86325] cumulative_process_VmHWM:	   36052 kB
+size=128 ramps=0 compile_us=[56776, 57157, 57701] cumulative_process_VmHWM:	   36076 kB
+size=128 ramps=4 compile_us=[96120, 113067, 89748] cumulative_process_VmHWM:	   53936 kB
+size=128 ramps=16256 compile_us=[352530, 340902, 346660] cumulative_process_VmHWM:	  131704 kB

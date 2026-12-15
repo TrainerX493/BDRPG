@@ -1,0 +1,14 @@
+655351 elevation round-trips + color bands OK
+16 graded rows, doors, walls, forward/reverse, permission OK
+base=-39 body=2007 up=Walk down=Walk expected=walk ok
+base=-39 body=2008 up=Blocked(Surface(Custom(SurfaceId(3)))) down=Blocked(Surface(Custom(SurfaceId(3)))) expected=walk MISMATCH
+base=-39 body=2009 up=Blocked(Surface(Custom(SurfaceId(3)))) down=Blocked(Surface(Custom(SurfaceId(3)))) expected=blocked ok
+base=-6 body=2007 up=Walk down=Walk expected=walk ok
+base=-6 body=2008 up=Walk down=Blocked(Surface(Custom(SurfaceId(3)))) expected=walk MISMATCH
+base=-6 body=2009 up=Blocked(Surface(Custom(SurfaceId(3)))) down=Blocked(Surface(Custom(SurfaceId(3)))) expected=blocked ok
+base=-1 body=2007 up=Walk down=Walk expected=walk ok
+base=-1 body=2008 up=Walk down=Blocked(Surface(Custom(SurfaceId(3)))) expected=walk MISMATCH
+base=-1 body=2009 up=Blocked(Surface(Custom(SurfaceId(3)))) down=Blocked(Surface(Custom(SurfaceId(3)))) expected=blocked ok
+base=0 body=2007 up=Walk down=Walk expected=walk ok
+base=0 body=2008 up=Walk down=Walk expected=walk ok
+base=0 body=2009 up=Blocked(Surface(Custom(SurfaceId(3)))) down=Blocked(Surface(Custom(SurfaceId(3)))) expected=blocked ok

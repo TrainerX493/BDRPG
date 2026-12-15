@@ -104,10 +104,10 @@ fn edge(map: &CompiledMap, id: LinkId) -> Value {
 fn obstruction(cause: Obstruction) -> Value {
     match cause {
         Obstruction::AuthoredBoundary(edge, id) => json!({
-            "kind": "boundary", "id": id, "endpoints": edge.endpoints(), "level": edge.level()
+            "kind": "boundary", "id": id, "endpoints": edge.endpoints(), "level": crate::capture::elevation(edge.level())
         }),
         Obstruction::GeneratedWall(edge) => json!({
-            "kind": "generated_wall", "endpoints": edge.endpoints(), "level": edge.level()
+            "kind": "generated_wall", "endpoints": edge.endpoints(), "level": crate::capture::elevation(edge.level())
         }),
         Obstruction::Surface(owner) => json!({"kind": "surface", "owner": owner}),
         Obstruction::StairTread(id) => json!({"kind": "stair_tread", "transition_id": id}),
@@ -146,7 +146,9 @@ pub(super) fn run(map: &CompiledMap, script: &str) -> Result<Vec<Step>, String> 
         let outcome = attempt(map, &mut player, input).map_err(|e| format!("step {step}: {e}"))?;
         turns += outcome.turn;
         let node = player.current();
-        let to = map.dimensions().center(map.floors()[&node]);
+        // The actor records the committed tile's checked standing anchor; the
+        // camera interpolates. Authored levels are still in the dungeon.
+        let to = map.standing_center(node).ok_or("missing preview floor")?;
         let edge = outcome.selected.map(|id| edge(map, id));
         let traversal = outcome.selected.map(|id| map.traversals()[&id]);
         let (collision, cause) = match traversal {
@@ -243,6 +245,49 @@ mod tests {
     }
 
     #[test]
+    fn plane_camera_reports_the_upper_lintel_before_permission_and_stays_put() {
+        use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind};
+        let high = Cell {
+            x: 0,
+            z: -1,
+            level: "0.6".parse().unwrap(),
+        };
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(Dimensions {
+                    // The plane is below the high Tile Space on the shared face.
+                    // Use a lintel that blocks that actual approach, not just a step.
+                    door_height_mm: 1650,
+                    ..Dimensions::default()
+                }),
+                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+                Edit::Paint(NodeId(2), high),
+                Edit::SetStart(Some(NodeId(1))),
+                Edit::SetSmoothUphill(NodeId(1), true),
+                Edit::SetBoundary(
+                    NodeId(2),
+                    bdrpg::spatial::Side::South,
+                    Boundary {
+                        id: BoundaryId(1),
+                        kind: BoundaryKind::Door,
+                    },
+                ),
+            ])
+            .unwrap()
+            .compile();
+        assert_eq!(map.ramps().len(), 1);
+        let frames = run(&map, r#"{"seed":493,"steps":[{"deny":2},2]}"#).unwrap();
+        for step in &frames[1..] {
+            assert_eq!(step.data["verdict"], "blocked");
+            assert_eq!(step.data["actor"]["node"], 1);
+            assert!(step.data["permission"].is_null());
+            assert_eq!(step.data["cause"]["id"], 1);
+            assert_eq!(step.data["cause"]["level"], 0.6);
+            assert_eq!(step.pose, frames[0].pose);
+        }
+    }
+
+    #[test]
     fn obstruction_precedes_permission_and_parallel_links_have_no_winner() {
         let archive = archive::map();
         let low = archive
@@ -305,6 +350,274 @@ mod tests {
                 assert_eq!(up.eye[1], 0.30);
             }
         }
+    }
+
+    #[test]
+    fn plane_camera_matches_the_supported_position_even_when_stopped_or_turning() {
+        let mut middle = Cell::new(0, -1, 0);
+        middle.level = "0.6".parse().unwrap();
+        let mut top = Cell::new(0, -2, 0);
+        top.level = "1.2".parse().unwrap();
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+                Edit::Paint(NodeId(2), middle),
+                Edit::Paint(NodeId(3), top),
+                Edit::SetStart(Some(NodeId(1))),
+                Edit::SetSmoothUphill(NodeId(1), true),
+                Edit::SetSmoothUphill(NodeId(2), true),
+            ])
+            .unwrap()
+            .compile();
+        let frames = run(&map, r#"{"seed":493,"steps":[2,"left","right",3,2,1]}"#).unwrap();
+        let close = |a: f64, b: f64| assert!((a - b).abs() < 1e-12, "{a} != {b}");
+        // A 0.5 m wide body is supported by the highest point beneath it, 0.25 m
+        // north of its base center until that leading edge reaches the crest.
+        let support = |z: f64| (0.075 * (1.25 - z)).clamp(0., 0.30);
+        assert_eq!(frames.len(), 55);
+        for (step, (node, z)) in [
+            (1, 1.),
+            (2, -1.),
+            (2, -1.),
+            (2, -1.),
+            (3, -3.),
+            (2, -1.),
+            (1, 1.),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let first = if step == 0 {
+                0
+            } else {
+                (step - 1) * SAMPLES + 1
+            };
+            let end = step * SAMPLES;
+            for sample in &frames[first..=end] {
+                assert_eq!(sample.data["step"], step);
+                assert_eq!(sample.data["actor"]["node"], node);
+                assert_eq!(sample.data["actor"]["center_m"][0], 1.);
+                assert_eq!(sample.data["actor"]["center_m"][2], z);
+                close(
+                    sample.data["actor"]["center_m"][1].as_f64().unwrap(),
+                    support(z),
+                );
+                assert_eq!(sample.pose.eye[0], 1.);
+                close(sample.pose.eye[1], support(sample.pose.eye[2]) + 1.65);
+            }
+            close(frames[end].pose.eye[2], z);
+            close(frames[end].pose.eye[1], support(z) + 1.65);
+        }
+        assert_eq!(frames[18].pose.yaw, -FRAC_PI_2);
+        assert_eq!(frames[27].pose.yaw, 0.);
+        assert!(frames[9..=27]
+            .iter()
+            .all(|frame| frame.pose.eye == frames[9].pose.eye));
+        for (up, down) in [
+            (&frames[..=9], &frames[45..=54]),
+            (&frames[27..=36], &frames[36..=45]),
+        ] {
+            for (a, b) in up.iter().zip(down.iter().rev()) {
+                for (a, b) in a.pose.eye.into_iter().zip(b.pose.eye) {
+                    close(a, b);
+                }
+            }
+        }
+        assert_eq!(map.floors()[&NodeId(2)], middle);
+        assert_eq!(map.floors()[&NodeId(3)], top);
+    }
+
+    #[test]
+    fn plane_camera_reaches_a_raised_side_anchor_without_a_snap() {
+        use bdrpg::spatial::Elevation;
+        let middle = Cell {
+            x: 0,
+            z: -1,
+            level: Elevation::from_tenths(6).unwrap(),
+        };
+        let top = Cell {
+            z: -2,
+            level: Elevation::from_tenths(12).unwrap(),
+            ..middle
+        };
+        let side = Cell { x: 1, ..middle };
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+                Edit::Paint(NodeId(2), middle),
+                Edit::Paint(NodeId(3), top),
+                Edit::Paint(NodeId(4), side),
+                Edit::SetStart(Some(NodeId(4))),
+                Edit::SetSmoothUphill(NodeId(1), true),
+                Edit::SetSmoothUphill(NodeId(2), true),
+            ])
+            .unwrap()
+            .compile();
+        let frames = run(&map, r#"{"seed":493,"steps":[2,"left",4]}"#).unwrap();
+        let close = |a: f64, b: f64| assert!((a - b).abs() < 1e-12, "{a} != {b}");
+        let [flat, raised] = [1.65 + 0.15, 1.65 + 0.16875];
+        for (approach, depart) in frames[..=9].iter().zip(frames[18..=27].iter().rev()) {
+            let [x, y, z] = approach.pose.eye;
+            assert_eq!(z, -1.);
+            // The side entrance is still a step. Only the centerline is one plane.
+            if x > 2.25 {
+                close(y, flat);
+            } else if x < 2.25 {
+                close(y, raised);
+            } else {
+                assert!((flat..=raised).contains(&y));
+            }
+            for (a, b) in approach.pose.eye.into_iter().zip(depart.pose.eye) {
+                close(a, b);
+            }
+        }
+        assert_eq!(frames[9].data["actor"]["node"], 2);
+        close(
+            frames[9].data["actor"]["center_m"][1].as_f64().unwrap(),
+            0.16875,
+        );
+        assert!(frames[9..=18]
+            .iter()
+            .all(|f| f.pose.eye == frames[9].pose.eye));
+    }
+
+    fn legacy_trace_hash(rows: &[Value]) -> blake3::Hash {
+        let mut trace = Vec::new();
+        for row in rows {
+            let mut row = row.clone();
+            // Dependency feature unification can change object insertion order.
+            // Normalize only object keys, never sample order, arrays or values.
+            row.sort_all_objects();
+            serde_json::to_writer(&mut trace, &row).unwrap();
+            trace.push(b'\n');
+        }
+        blake3::hash(&trace)
+    }
+
+    #[test]
+    fn plane_camera_leaves_ordinary_step_door_and_stair_tape_bytes_unchanged() {
+        use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind};
+        use bdrpg::spatial::Side;
+        let (start, step, door, landing) = (NodeId(1), NodeId(2), NodeId(3), NodeId(4));
+        let flight = TransitionId(1);
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(start, Cell::new(0, 1, 0)),
+                Edit::Paint(step, Cell::new(0, 0, 1)),
+                Edit::Paint(door, Cell::new(1, 0, 1)),
+                Edit::Paint(landing, Cell::new(1, -2, 5)),
+                Edit::SetStart(Some(start)),
+                Edit::SetBoundary(
+                    step,
+                    Side::East,
+                    Boundary {
+                        id: BoundaryId(1),
+                        kind: BoundaryKind::Door,
+                    },
+                ),
+                Edit::AddTransition(Transition {
+                    id: flight,
+                    from: door,
+                    to: landing,
+                    kind: TransitionKind::Stair,
+                }),
+                Edit::SetStairRun(flight, true),
+                Edit::AddTransition(Transition {
+                    id: TransitionId(2),
+                    from: landing,
+                    to: start,
+                    kind: TransitionKind::Portal,
+                }),
+            ])
+            .unwrap()
+            .compile();
+        let frames = run(
+            &map,
+            r#"{"seed":493,"steps":[2,{"deny":3},3,"left","right",4,1]}"#,
+        )
+        .unwrap();
+        assert_eq!(frames.len(), 64);
+        assert_eq!(frames[9].data["verdict"], "moved");
+        assert_eq!(frames[18].data["verdict"], "denied");
+        assert_eq!(frames[27].data["edge"]["kind"], "door");
+        assert_eq!(frames[54].data["collision"], "stair");
+        assert_eq!(frames[63].data["collision"], "portal_endpoints");
+        let mut rows: Vec<_> = frames.into_iter().map(|frame| frame.data).collect();
+        let baseline = legacy_trace_hash(&rows);
+        assert_eq!(
+            baseline.to_hex().as_str(),
+            "8b5496b09c90c2335dd3ded26dd4116b9e1c2a89871a719f747fd7adc157ce85"
+        );
+
+        rows.swap(1, 2);
+        assert_ne!(legacy_trace_hash(&rows), baseline, "sample order");
+        rows.swap(1, 2);
+        let eye = rows[4]["camera"]["eye_m"].as_array_mut().unwrap();
+        eye.swap(1, 2);
+        assert_ne!(legacy_trace_hash(&rows), baseline, "coordinate order");
+        let eye = rows[4]["camera"]["eye_m"].as_array_mut().unwrap();
+        eye.swap(1, 2);
+        let y = eye[1].as_f64().unwrap();
+        eye[1] = json!(y + 0.001);
+        assert_ne!(legacy_trace_hash(&rows), baseline, "motion number");
+    }
+
+    #[test]
+    fn plane_camera_preserves_a_step_before_a_marked_run() {
+        let middle = Cell {
+            x: 0,
+            z: -1,
+            level: "0.6".parse().unwrap(),
+        };
+        let top = Cell {
+            x: 0,
+            z: -2,
+            level: "1.2".parse().unwrap(),
+        };
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+                Edit::Paint(NodeId(2), middle),
+                Edit::Paint(NodeId(3), top),
+                Edit::SetStart(Some(NodeId(1))),
+                Edit::SetSmoothUphill(NodeId(2), true),
+            ])
+            .unwrap()
+            .compile();
+        let frames = run(&map, r#"{"seed":0,"steps":[2,"left","right",3,2,1]}"#).unwrap();
+        assert_eq!(frames.len(), 55);
+        let middle_eye = [1., 1.65 + 0.16875, -1.];
+        // Keep the step over the shared face. Only the trailing approach into
+        // its destination rises again, when the body reaches the ramp toe.
+        for frame in &frames[1..=9] {
+            let [_, eye, z] = frame.pose.eye;
+            let expected = if z > 0.25 {
+                1.65
+            } else if z < 0.25 {
+                1.65 + 0.15 + (0.075 * (-0.75 - z)).max(0.)
+            } else {
+                assert!((1.65..=1.80).contains(&eye));
+                continue;
+            };
+            assert!((eye - expected).abs() < 1e-12, "{eye} != {expected} at {z}");
+        }
+        for frame in &frames[9..=27] {
+            assert_eq!(frame.data["actor"]["node"], 2);
+            assert_eq!(frame.pose.eye, middle_eye);
+        }
+        let first = frames[28].pose.eye;
+        assert!(first[1] > middle_eye[1] && first[1] < middle_eye[1] + 0.15);
+        assert!((first[1] - middle_eye[1] - (middle_eye[2] - first[2]) * 0.075).abs() < 1e-12);
+        assert_eq!(frames[36].pose.eye, [1., 1.65 + 0.3, -3.]);
+        for (up, down) in frames[27..=36].iter().zip(frames[36..=45].iter().rev()) {
+            assert!(up
+                .pose
+                .eye
+                .iter()
+                .zip(down.pose.eye)
+                .all(|(a, b)| (a - b).abs() < 1e-12));
+        }
+        assert_eq!(frames[54].pose.eye, frames[0].pose.eye);
     }
 
     #[test]

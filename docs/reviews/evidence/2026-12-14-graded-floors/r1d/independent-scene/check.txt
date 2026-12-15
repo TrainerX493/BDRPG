@@ -1,0 +1,12 @@
+asset hashes 346
+slope clean, matched samples and CRCs 217
+steps clean, matched samples and CRCs 55
+side clean, matched samples and CRCs 10
+supplied copy: support matches all 55 settled [1, 2, 2, 2, 3, 2, 1]
+standard 0000 changed 10 bbox (997, 341, 1121, 347)
+standard 0003 changed 0 bbox None
+standard 0021 changed 0 bbox None
+diagnostic 0000 changed 3 bbox (1280, 445, 1440, 451)
+diagnostic 0003 changed 0 bbox None
+diagnostic 0021 changed 0 bbox None
+native crops verified 36

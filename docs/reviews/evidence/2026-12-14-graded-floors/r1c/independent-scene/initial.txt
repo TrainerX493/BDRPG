@@ -1,0 +1,10 @@
+Mismatch rot=0 tick=0 delta=6 t=-4 u=0 eye=1.65 angle=0 px=(154,173) expected=#73_6D_68_FF got=#72_69_5C_FF tw=1.32163815769953 yw=0.15000000000000013 d_wall=5.32163815769953 first=5.464203825932802
+Mismatch rot=0 tick=0 delta=6 t=-4 u=0 eye=1.65 angle=0 px=(232,173) expected=#73_6D_68_FF got=#72_69_5C_FF tw=1.32163815769953 yw=0.15000000000000013 d_wall=5.32163815769953 first=5.464203825932802
+Mismatch rot=0 tick=0 delta=6 t=-1.7 u=0 eye=1.65 angle=0 px=(250,203) expected=#7A_73_6D_FF got=#7A_70_61_FF tw=1.941120844741784 yw=0.1499999999999999 d_wall=3.641120844741784 first=3.6501892015654476
+Mismatch rot=0 tick=0 delta=6 t=-1.7 u=0 eye=1.65 angle=0 px=(253,208) expected=#7B_74_6D_FF got=#7B_70_61_FF tw=1.7590648025046949 yw=0.1499999999999999 d_wall=3.459064802504695 first=3.4945909612990356
+Mismatch rot=0 tick=0 delta=6 t=-1.7 u=0 eye=1.65 angle=0 px=(256,213) expected=#7B_74_6E_FF got=#7B_71_62_FF tw=1.5943474309568522 yw=0.1499999999999999 d_wall=3.294347430956852 first=3.3517158763554296
+Mismatch rot=0 tick=0 delta=6 t=-1 u=0.55 eye=0.58 angle=0 px=(213,124) expected=#78_72_6C_FF got=#67_5F_55_FF tw=3.035575602922144 yw=0.29999999999999993 d_wall=4.035575602922144 first=4.536547824329876
+Mismatch rot=0 tick=0 delta=6 t=-1 u=0.55 eye=0.58 angle=0 px=(228,151) expected=#80_78_71_FF got=#7F_74_64_FF tw=1.3060432016697963 yw=0.15000000000000002 d_wall=2.3060432016697963 first=2.505100224322521
+Mismatch rot=0 tick=-43 delta=9 t=5 u=0.55 eye=-0.04500000000000004 angle=3.141592653589793 px=(363,176) expected=#81_79_72_FF got=#9A_8F_83_FF tw=3.033080798575761 yw=-0.6250000000000001 d_wall=1.9669192014242387 first=2.563365999455319
+oracle=Counts { frames: 552, wall: 31507820, former_notch: [5552, 5328, 6932, 6364], floor: [1216064, 1403876], flat: 1150192, errors: 322 }; low-angle cutoffs=720
+authored opening/door/wall=6; transverse underpass walks=12

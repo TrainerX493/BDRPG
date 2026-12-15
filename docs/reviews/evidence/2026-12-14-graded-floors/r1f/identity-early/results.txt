@@ -1,0 +1,8 @@
+868401fe66aa1dd36eb02c039448ac53f95ab6cd
+1f07cedb8bb23f3eafed0b5c8b5f247806b251e1
+foreign creation binding: accepted=true changed=true name=Alpha-1
+foreign reopened binding: accepted=true changed=true name=Alpha-2
+same document with stale binding: refused; unchanged Alpha-2
+old model plus fresh same-path binding: accepted=true changed=true name=Stale
+698fce4ad7fa91350e8f5b214d4b4e090452537107d43760fc2ec167ac596d3e  A/project.json
+bb73b80178a7e6610c32eb0d83f08d929479e204c834ddbf5168131cfd4638ff  B/project.json

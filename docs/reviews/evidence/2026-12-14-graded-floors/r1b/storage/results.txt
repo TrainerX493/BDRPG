@@ -1,0 +1,56 @@
+
+running 2 tests
+test project::destination_version_tests::graded_versions_require_a_separate_new_folder ... ok
+test project::destination_version_tests::known_older_and_unknown_versions_keep_their_classification ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.00s
+
+
+running 6 tests
+test failed_encoding_leaves_no_project_or_staging_files ... ok
+test refuses_paths_that_fit_the_folder_but_not_its_manifest ... ok
+test refuses_occupied_names_before_encoding_even_for_dangling_links ... ok
+test refuses_an_empty_folder_created_during_encoding ... ok
+test only_a_complete_project_appears_at_the_new_name ... ok
+test the_first_published_project_wins ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 7 tests
+test one_fractional_custom_surface_keeps_v3_even_with_no_smooth_tiles ... ok
+test v3_requires_an_explicit_smooth_uphill_field ... ok
+test v3_rejects_ambiguous_or_invalid_heights_and_smooth_owners ... ok
+test a_whole_only_source_can_still_be_v3 ... ok
+test a_new_project_uses_tenths_only_for_maps_that_need_them ... ok
+test a_dormant_smooth_override_alone_selects_v3_through_undo_redo_and_reopen ... ok
+test a_fixed_graded_project_keeps_signed_tenths_metadata_and_retired_ids ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 1 test
+test graded_copy_switches_only_after_publication_and_keeps_the_map_and_history ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 49 filtered out; finished in 0.03s
+
+PASS signed tick, display, rounding and exact edit domain x655351; positional v1 and v2 x65536 whole heights; mixed copy preserves opaque lexical metadata, dormant preference, move, erase/undo and retired IDs
+PASS synthetic read-only source 0400/0500; manifest lengths 4102 and 4096 refused before encoder; 4095 accepted, verbatim session path and reopen; real five-tile copy, exact supports, one continuous plane, no added link, four ordinary stops
+PASS whole-only v3 source protection independent of dirty and current data, adoption of first named v2 copy; 13 malformed controls including actual unsupported v4 decode
+PASS all 655351 signed ticks (parse, display, whole, color) and malformed controls
+PASS exact max/zero IDs, opaque numbers and escapes, floor and custom anchors, explicit stair, boundary, provenance, dormant flags, capture records, undo
+PASS 24 malformed or ambiguous inputs rejected
+PASS positional v1/v2 extrema and units, mixed writer, selected map, retired ID, undo/redo, exact reopen, occupied target refusal, extra v2 column rejected
+PASS encoding abort and late dangling-link collision: no partial target, no fallback, no stage left behind
+PASS five-tile evidence replay through Session, unchanged synthetic source, two ramps reopened
+PASS simulated fault (sync 1, publish 0) observed syncs=1 publishes=0, target=false dirty=true
+PASS simulated fault (sync 2, publish 0) observed syncs=2 publishes=1, target=false dirty=true
+PASS simulated fault (sync 3, publish 0) observed syncs=3 publishes=2, target=true dirty=false
+PASS simulated fault (sync 0, publish 1) observed syncs=1 publishes=1, target=false dirty=true
+PASS simulated fault (sync 0, publish 2) observed syncs=2 publishes=2, target=false dirty=true
+long copy dir len=4090 published=false dirty=true reopen=None canonical reopen=false
+d91242710abd5c4b0ab2d09b094a93f21cdca2623c9bc8212ced52df26f7336f  -
+4de423c1fb093b23ae8238ad8904f978b5f9fc326513b1560b7bff1e6e85126c  -
+4de423c1fb093b23ae8238ad8904f978b5f9fc326513b1560b7bff1e6e85126c  -
+PASS all 110 recorded digests, index sha256 998343befc43ac897b4fb1a96589c60932bb011c5b0d53f75d0f835ab5c99951
+PASS all 55 original trace lines; actor stops, supported poses and eye offset; JSONL sha256 795c9342ab02818f9f3d61aa25ec2f22eb81cb43a3ac033818177b54f49cd16b

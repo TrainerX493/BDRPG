@@ -1,0 +1,14 @@
+Verified copy-tour frame count, trace digest, logical centers and supported eye: 55
+lane-tour 100 valid PNG CRCs and sidecars; trace SHA256 d3b5081750e1a492521042be2a80b2c5bb66cad5f1ada00bb2f21d4a3822cf78
+settled node IDs: [5, 5, 5, 5, 5, 4, 1, 2, 3, 3, 3, 3]
+perch-tour 10 valid PNG CRCs and sidecars; trace SHA256 612f80dd45fcbf461951169ebbc8fbbb1ff36cc73b3aae068a150ce55d73292b
+settled node IDs: [6, 6]
+cross 100 valid PNG CRCs and sidecars; trace SHA256 7e7ae84107945cba5c3be0c4af14b8de2f348992cc436dd1576b5982b0d15a46
+settled node IDs: [5, 5, 4, 1, 2, 3, 3, 3, 2, 1, 4, 5]
+centered-normal-eye 0 RGB identical
+oblique-left-normal-eye 3 RGB identical
+oblique-right-normal-eye 21 RGB identical
+closer-normal-height-approach 42 RGB identical
+downhill-oblique-from-the-top 87 RGB identical
+downhill-from-the-top-tile-space 90 RGB identical
+outer-crest-from-a-separate-viewing-perch 9 RGB identical

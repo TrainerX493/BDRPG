@@ -1,0 +1,289 @@
+PACKET [U T] [Key { key: ArrowUp, physical_key: Some(ArrowUp), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: ArrowUp, physical_key: Some(ArrowUp), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: false, repeat: false, modifiers: Modifiers::NONE }]
+PACKET [T U] [Key { key: Tab, physical_key: Some(Tab), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Key { key: ArrowUp, physical_key: Some(ArrowUp), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: ArrowUp, physical_key: Some(ArrowUp), pressed: false, repeat: false, modifiers: Modifiers::NONE }]
+PACKET [U Enter] [Key { key: ArrowUp, physical_key: Some(ArrowUp), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: ArrowUp, physical_key: Some(ArrowUp), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Key { key: Enter, physical_key: Some(Enter), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Enter, physical_key: Some(Enter), pressed: false, repeat: false, modifiers: Modifiers::NONE }]
+PACKET [Enter T] [Key { key: Enter, physical_key: Some(Enter), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Enter, physical_key: Some(Enter), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: false, repeat: false, modifiers: Modifiers::NONE }]
+PACKET [U Enter T] [Key { key: ArrowUp, physical_key: Some(ArrowUp), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: ArrowUp, physical_key: Some(ArrowUp), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Key { key: Enter, physical_key: Some(Enter), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Enter, physical_key: Some(Enter), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: false, repeat: false, modifiers: Modifiers::NONE }]
+PACKET [A 6 Enter T] [Key { key: A, physical_key: Some(A), pressed: true, repeat: false, modifiers: Modifiers { ctrl: true, command: true } }, Key { key: A, physical_key: Some(A), pressed: false, repeat: false, modifiers: Modifiers { ctrl: true, command: true } }, Text("6"), Key { key: Num6, physical_key: Some(Num6), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Num6, physical_key: Some(Num6), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Key { key: Enter, physical_key: Some(Enter), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Enter, physical_key: Some(Enter), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: false, repeat: false, modifiers: Modifiers::NONE }]
+PACKET [U T Enter] [Key { key: ArrowUp, physical_key: Some(ArrowUp), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: ArrowUp, physical_key: Some(ArrowUp), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Key { key: Enter, physical_key: Some(Enter), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Enter, physical_key: Some(Enter), pressed: false, repeat: false, modifiers: Modifiers::NONE }]
+PACKET [U T T] [Key { key: ArrowUp, physical_key: Some(ArrowUp), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: ArrowUp, physical_key: Some(ArrowUp), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: false, repeat: false, modifiers: Modifiers::NONE }]
+PACKET [A 6 T T] [Key { key: A, physical_key: Some(A), pressed: true, repeat: false, modifiers: Modifiers { ctrl: true, command: true } }, Key { key: A, physical_key: Some(A), pressed: false, repeat: false, modifiers: Modifiers { ctrl: true, command: true } }, Text("6"), Key { key: Num6, physical_key: Some(Num6), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Num6, physical_key: Some(Num6), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: false, repeat: false, modifiers: Modifiers::NONE }]
+PACKET [A x T T] [Key { key: A, physical_key: Some(A), pressed: true, repeat: false, modifiers: Modifiers { ctrl: true, command: true } }, Key { key: A, physical_key: Some(A), pressed: false, repeat: false, modifiers: Modifiers { ctrl: true, command: true } }, Text("x"), Key { key: X, physical_key: Some(X), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: X, physical_key: Some(X), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: false, repeat: false, modifiers: Modifiers::NONE }]
+PACKET [Sp T] [Text(" "), Key { key: Space, physical_key: Some(Space), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Space, physical_key: Some(Space), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: false, repeat: false, modifiers: Modifiers::NONE }]
+PACKET [T Sp] [Key { key: Tab, physical_key: Some(Tab), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Text(" "), Key { key: Space, physical_key: Some(Space), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Space, physical_key: Some(Space), pressed: false, repeat: false, modifiers: Modifiers::NONE }]
+PACKET [U Sp T] [Key { key: ArrowUp, physical_key: Some(ArrowUp), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: ArrowUp, physical_key: Some(ArrowUp), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Text(" "), Key { key: Space, physical_key: Some(Space), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Space, physical_key: Some(Space), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: false, repeat: false, modifiers: Modifiers::NONE }]
+PACKET [A 6 Sp T] [Key { key: A, physical_key: Some(A), pressed: true, repeat: false, modifiers: Modifiers { ctrl: true, command: true } }, Key { key: A, physical_key: Some(A), pressed: false, repeat: false, modifiers: Modifiers { ctrl: true, command: true } }, Text("6"), Key { key: Num6, physical_key: Some(Num6), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Num6, physical_key: Some(Num6), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Text(" "), Key { key: Space, physical_key: Some(Space), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Space, physical_key: Some(Space), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: false, repeat: false, modifiers: Modifiers::NONE }]
+PACKET [A Sp T] [Key { key: A, physical_key: Some(A), pressed: true, repeat: false, modifiers: Modifiers { ctrl: true, command: true } }, Key { key: A, physical_key: Some(A), pressed: false, repeat: false, modifiers: Modifiers { ctrl: true, command: true } }, Text(" "), Key { key: Space, physical_key: Some(Space), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Space, physical_key: Some(Space), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: false, repeat: false, modifiers: Modifiers::NONE }]
+PACKET [A Sp ST] [Key { key: A, physical_key: Some(A), pressed: true, repeat: false, modifiers: Modifiers { ctrl: true, command: true } }, Key { key: A, physical_key: Some(A), pressed: false, repeat: false, modifiers: Modifiers { ctrl: true, command: true } }, Text(" "), Key { key: Space, physical_key: Some(Space), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Space, physical_key: Some(Space), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: true, repeat: false, modifiers: Modifiers { shift: true } }, Key { key: Tab, physical_key: Some(Tab), pressed: false, repeat: false, modifiers: Modifiers { shift: true } }]
+PACKET [A Sp U T] [Key { key: A, physical_key: Some(A), pressed: true, repeat: false, modifiers: Modifiers { ctrl: true, command: true } }, Key { key: A, physical_key: Some(A), pressed: false, repeat: false, modifiers: Modifiers { ctrl: true, command: true } }, Text(" "), Key { key: Space, physical_key: Some(Space), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Space, physical_key: Some(Space), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Key { key: ArrowUp, physical_key: Some(ArrowUp), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: ArrowUp, physical_key: Some(ArrowUp), pressed: false, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: Some(Tab), pressed: false, repeat: false, modifiers: Modifiers::NONE }]
+ADAPTER 1 workspace split=false [U T] height=31 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 e split=false [U T] height=31 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 d split=false [U T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 base split=false [U T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 workspace split=false [T U] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 e split=false [T U] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 d split=false [T U] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 base split=false [T U] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 workspace split=false [U Enter] height=31 edit=false checkbox=false changed=false rev=0
+ADAPTER 1 e split=false [U Enter] height=31 edit=false checkbox=false changed=false rev=0
+ADAPTER 1 d split=false [U Enter] height=31 edit=false checkbox=false changed=false rev=0
+ADAPTER 1 base split=false [U Enter] height=30 edit=false checkbox=false changed=false rev=0
+ADAPTER 1 workspace split=false [Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 e split=false [Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 d split=false [Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 base split=false [Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 workspace split=false [U Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 e split=false [U Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 d split=false [U Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 base split=false [U Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 workspace split=false [A 6 Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 e split=false [A 6 Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 d split=false [A 6 Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 base split=false [A 6 Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 workspace split=false [U T Enter] height=31 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 e split=false [U T Enter] height=31 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 d split=false [U T Enter] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 base split=false [U T Enter] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 workspace split=false [U T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 e split=false [U T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 d split=false [U T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 base split=false [U T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 workspace split=false [A 6 T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 e split=false [A 6 T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 d split=false [A 6 T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 base split=false [A 6 T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 workspace split=false [A x T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 e split=false [A x T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 d split=false [A x T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 base split=false [A x T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 workspace split=false [Sp T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 e split=false [Sp T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 d split=false [Sp T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 base split=false [Sp T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 workspace split=false [T Sp] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 e split=false [T Sp] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 d split=false [T Sp] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 base split=false [T Sp] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 workspace split=false [U Sp T] height=31 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 e split=false [U Sp T] height=31 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 d split=false [U Sp T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 base split=false [U Sp T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 workspace split=false [A 6 Sp T] height=60 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 e split=false [A 6 Sp T] height=60 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 d split=false [A 6 Sp T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 base split=false [A 6 Sp T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 workspace split=false [A Sp T] height=0 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 e split=false [A Sp T] height=0 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 d split=false [A Sp T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 base split=false [A Sp T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 workspace split=false [A Sp ST] height=0 edit=false checkbox=false changed=false rev=0
+ADAPTER 1 e split=false [A Sp ST] height=0 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 d split=false [A Sp ST] height=0 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 base split=false [A Sp ST] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 workspace split=false [A Sp U T] height=0 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 e split=false [A Sp U T] height=0 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 d split=false [A Sp U T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 base split=false [A Sp U T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 workspace split=true [U T] height=31 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 e split=true [U T] height=31 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 d split=true [U T] height=31 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 base split=true [U T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 workspace split=true [T U] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 e split=true [T U] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 d split=true [T U] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 base split=true [T U] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 workspace split=true [U Enter] height=31 edit=false checkbox=false changed=false rev=0
+ADAPTER 1 e split=true [U Enter] height=31 edit=false checkbox=false changed=false rev=0
+ADAPTER 1 d split=true [U Enter] height=31 edit=false checkbox=false changed=false rev=0
+ADAPTER 1 base split=true [U Enter] height=30 edit=false checkbox=false changed=false rev=0
+ADAPTER 1 workspace split=true [Enter T] height=30 edit=false checkbox=false changed=false rev=0
+ADAPTER 1 e split=true [Enter T] height=30 edit=true checkbox=false changed=false rev=0
+ADAPTER 1 d split=true [Enter T] height=30 edit=true checkbox=false changed=false rev=0
+ADAPTER 1 base split=true [Enter T] height=30 edit=true checkbox=false changed=false rev=0
+ADAPTER 1 workspace split=true [U Enter T] height=31 edit=false checkbox=false changed=false rev=0
+ADAPTER 1 e split=true [U Enter T] height=31 edit=true checkbox=false changed=false rev=0
+ADAPTER 1 d split=true [U Enter T] height=31 edit=true checkbox=false changed=false rev=0
+ADAPTER 1 base split=true [U Enter T] height=30 edit=true checkbox=false changed=false rev=0
+ADAPTER 1 workspace split=true [A 6 Enter T] height=60 edit=false checkbox=false changed=false rev=0
+ADAPTER 1 e split=true [A 6 Enter T] height=60 edit=true checkbox=false changed=false rev=0
+ADAPTER 1 d split=true [A 6 Enter T] height=60 edit=true checkbox=false changed=false rev=0
+ADAPTER 1 base split=true [A 6 Enter T] height=60 edit=true checkbox=false changed=false rev=0
+ADAPTER 1 workspace split=true [U T Enter] height=31 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 e split=true [U T Enter] height=31 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 d split=true [U T Enter] height=31 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 base split=true [U T Enter] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 workspace split=true [U T T] height=31 edit=false checkbox=false changed=false rev=0
+ADAPTER 1 e split=true [U T T] height=31 edit=true checkbox=false changed=false rev=0
+ADAPTER 1 d split=true [U T T] height=31 edit=true checkbox=false changed=false rev=0
+ADAPTER 1 base split=true [U T T] height=30 edit=true checkbox=false changed=false rev=0
+ADAPTER 1 workspace split=true [A 6 T T] height=60 edit=false checkbox=false changed=false rev=0
+ADAPTER 1 e split=true [A 6 T T] height=60 edit=true checkbox=false changed=false rev=0
+ADAPTER 1 d split=true [A 6 T T] height=60 edit=true checkbox=false changed=false rev=0
+ADAPTER 1 base split=true [A 6 T T] height=60 edit=true checkbox=false changed=false rev=0
+ADAPTER 1 workspace split=true [A x T T] height=0 edit=false checkbox=false changed=false rev=0
+ADAPTER 1 e split=true [A x T T] height=0 edit=true checkbox=false changed=false rev=0
+ADAPTER 1 d split=true [A x T T] height=0 edit=true checkbox=false changed=false rev=0
+ADAPTER 1 base split=true [A x T T] height=30 edit=true checkbox=false changed=false rev=0
+ADAPTER 1 workspace split=true [Sp T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 e split=true [Sp T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 d split=true [Sp T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 base split=true [Sp T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 workspace split=true [T Sp] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 e split=true [T Sp] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 d split=true [T Sp] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 base split=true [T Sp] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1 workspace split=true [U Sp T] height=31 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 e split=true [U Sp T] height=31 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 d split=true [U Sp T] height=31 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 base split=true [U Sp T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 workspace split=true [A 6 Sp T] height=60 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 e split=true [A 6 Sp T] height=60 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 d split=true [A 6 Sp T] height=60 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 base split=true [A 6 Sp T] height=60 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 workspace split=true [A Sp T] height=0 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 e split=true [A Sp T] height=0 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 d split=true [A Sp T] height=0 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 base split=true [A Sp T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 workspace split=true [A Sp ST] height=0 edit=false checkbox=false changed=false rev=0
+ADAPTER 1 e split=true [A Sp ST] height=0 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 d split=true [A Sp ST] height=0 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 base split=true [A Sp ST] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 workspace split=true [A Sp U T] height=0 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 e split=true [A Sp U T] height=0 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 d split=true [A Sp U T] height=0 edit=false checkbox=true changed=false rev=0
+ADAPTER 1 base split=true [A Sp U T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 workspace split=false [U T] height=31 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 e split=false [U T] height=31 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 d split=false [U T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 base split=false [U T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 workspace split=false [T U] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 e split=false [T U] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 d split=false [T U] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 base split=false [T U] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 workspace split=false [U Enter] height=31 edit=false checkbox=false changed=false rev=0
+ADAPTER 1.5 e split=false [U Enter] height=31 edit=false checkbox=false changed=false rev=0
+ADAPTER 1.5 d split=false [U Enter] height=31 edit=false checkbox=false changed=false rev=0
+ADAPTER 1.5 base split=false [U Enter] height=30 edit=false checkbox=false changed=false rev=0
+ADAPTER 1.5 workspace split=false [Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 e split=false [Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 d split=false [Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 base split=false [Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 workspace split=false [U Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 e split=false [U Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 d split=false [U Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 base split=false [U Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 workspace split=false [A 6 Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 e split=false [A 6 Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 d split=false [A 6 Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 base split=false [A 6 Enter T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 workspace split=false [U T Enter] height=31 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 e split=false [U T Enter] height=31 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 d split=false [U T Enter] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 base split=false [U T Enter] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 workspace split=false [U T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 e split=false [U T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 d split=false [U T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 base split=false [U T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 workspace split=false [A 6 T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 e split=false [A 6 T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 d split=false [A 6 T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 base split=false [A 6 T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 workspace split=false [A x T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 e split=false [A x T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 d split=false [A x T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 base split=false [A x T T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 workspace split=false [Sp T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 e split=false [Sp T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 d split=false [Sp T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 base split=false [Sp T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 workspace split=false [T Sp] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 e split=false [T Sp] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 d split=false [T Sp] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 base split=false [T Sp] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 workspace split=false [U Sp T] height=31 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 e split=false [U Sp T] height=31 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 d split=false [U Sp T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 base split=false [U Sp T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 workspace split=false [A 6 Sp T] height=60 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 e split=false [A 6 Sp T] height=60 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 d split=false [A 6 Sp T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 base split=false [A 6 Sp T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 workspace split=false [A Sp T] height=0 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 e split=false [A Sp T] height=0 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 d split=false [A Sp T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 base split=false [A Sp T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 workspace split=false [A Sp ST] height=0 edit=false checkbox=false changed=false rev=0
+ADAPTER 1.5 e split=false [A Sp ST] height=0 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 d split=false [A Sp ST] height=0 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 base split=false [A Sp ST] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 workspace split=false [A Sp U T] height=0 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 e split=false [A Sp U T] height=0 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 d split=false [A Sp U T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 base split=false [A Sp U T] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 workspace split=true [U T] height=31 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 e split=true [U T] height=31 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 d split=true [U T] height=31 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 base split=true [U T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 workspace split=true [T U] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 e split=true [T U] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 d split=true [T U] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 base split=true [T U] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 workspace split=true [U Enter] height=31 edit=false checkbox=false changed=false rev=0
+ADAPTER 1.5 e split=true [U Enter] height=31 edit=false checkbox=false changed=false rev=0
+ADAPTER 1.5 d split=true [U Enter] height=31 edit=false checkbox=false changed=false rev=0
+ADAPTER 1.5 base split=true [U Enter] height=30 edit=false checkbox=false changed=false rev=0
+ADAPTER 1.5 workspace split=true [Enter T] height=30 edit=false checkbox=false changed=false rev=0
+ADAPTER 1.5 e split=true [Enter T] height=30 edit=true checkbox=false changed=false rev=0
+ADAPTER 1.5 d split=true [Enter T] height=30 edit=true checkbox=false changed=false rev=0
+ADAPTER 1.5 base split=true [Enter T] height=30 edit=true checkbox=false changed=false rev=0
+ADAPTER 1.5 workspace split=true [U Enter T] height=31 edit=false checkbox=false changed=false rev=0
+ADAPTER 1.5 e split=true [U Enter T] height=31 edit=true checkbox=false changed=false rev=0
+ADAPTER 1.5 d split=true [U Enter T] height=31 edit=true checkbox=false changed=false rev=0
+ADAPTER 1.5 base split=true [U Enter T] height=30 edit=true checkbox=false changed=false rev=0
+ADAPTER 1.5 workspace split=true [A 6 Enter T] height=60 edit=false checkbox=false changed=false rev=0
+ADAPTER 1.5 e split=true [A 6 Enter T] height=60 edit=true checkbox=false changed=false rev=0
+ADAPTER 1.5 d split=true [A 6 Enter T] height=60 edit=true checkbox=false changed=false rev=0
+ADAPTER 1.5 base split=true [A 6 Enter T] height=60 edit=true checkbox=false changed=false rev=0
+ADAPTER 1.5 workspace split=true [U T Enter] height=31 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 e split=true [U T Enter] height=31 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 d split=true [U T Enter] height=31 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 base split=true [U T Enter] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 workspace split=true [U T T] height=31 edit=false checkbox=false changed=false rev=0
+ADAPTER 1.5 e split=true [U T T] height=31 edit=true checkbox=false changed=false rev=0
+ADAPTER 1.5 d split=true [U T T] height=31 edit=true checkbox=false changed=false rev=0
+ADAPTER 1.5 base split=true [U T T] height=30 edit=true checkbox=false changed=false rev=0
+ADAPTER 1.5 workspace split=true [A 6 T T] height=60 edit=false checkbox=false changed=false rev=0
+ADAPTER 1.5 e split=true [A 6 T T] height=60 edit=true checkbox=false changed=false rev=0
+ADAPTER 1.5 d split=true [A 6 T T] height=60 edit=true checkbox=false changed=false rev=0
+ADAPTER 1.5 base split=true [A 6 T T] height=60 edit=true checkbox=false changed=false rev=0
+ADAPTER 1.5 workspace split=true [A x T T] height=0 edit=false checkbox=false changed=false rev=0
+ADAPTER 1.5 e split=true [A x T T] height=0 edit=true checkbox=false changed=false rev=0
+ADAPTER 1.5 d split=true [A x T T] height=0 edit=true checkbox=false changed=false rev=0
+ADAPTER 1.5 base split=true [A x T T] height=30 edit=true checkbox=false changed=false rev=0
+ADAPTER 1.5 workspace split=true [Sp T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 e split=true [Sp T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 d split=true [Sp T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 base split=true [Sp T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 workspace split=true [T Sp] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 e split=true [T Sp] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 d split=true [T Sp] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 base split=true [T Sp] height=30 edit=false checkbox=true changed=true rev=1
+ADAPTER 1.5 workspace split=true [U Sp T] height=31 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 e split=true [U Sp T] height=31 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 d split=true [U Sp T] height=31 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 base split=true [U Sp T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 workspace split=true [A 6 Sp T] height=60 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 e split=true [A 6 Sp T] height=60 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 d split=true [A 6 Sp T] height=60 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 base split=true [A 6 Sp T] height=60 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 workspace split=true [A Sp T] height=0 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 e split=true [A Sp T] height=0 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 d split=true [A Sp T] height=0 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 base split=true [A Sp T] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 workspace split=true [A Sp ST] height=0 edit=false checkbox=false changed=false rev=0
+ADAPTER 1.5 e split=true [A Sp ST] height=0 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 d split=true [A Sp ST] height=0 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 base split=true [A Sp ST] height=30 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 workspace split=true [A Sp U T] height=0 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 e split=true [A Sp U T] height=0 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 d split=true [A Sp U T] height=0 edit=false checkbox=true changed=false rev=0
+ADAPTER 1.5 base split=true [A Sp U T] height=30 edit=false checkbox=true changed=false rev=0

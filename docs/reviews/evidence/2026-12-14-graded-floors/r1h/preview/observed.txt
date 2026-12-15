@@ -1,0 +1,166 @@
+Sanitized excerpts in execution order. SHA-256 values below identify the original private logs.
+For MEASURE, each array is left top right bottom zoom centerX centerY worldX worldY.
+
+red-ui 2a542fa4e0ef349a1a5308205206aea3e289c2d51b4266020bfdab37ceb1e140
+Finished `test` profile [unoptimized] target(s) in 3.73s
+running 2 tests
+test workspace::tests::pending::fill_previews_the_same_occupied_or_empty_seed_as_enter ...
+assertion `left != right` failed: scale 1, colored false, enter false
+left: #18_1A_1F_FF
+right: #18_1A_1F_FF
+FAILED
+test workspace::tests::pending::same_band_hover_uses_the_exact_draft_without_an_edit ...
+assertion failed: !caption(&h, "Empty at 0.5")
+FAILED
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 181 filtered out; finished in 0.21s
+
+red-api 4f934d92d7915f7f1b7a41a0612c9e81e8ca85e471e4f8b50f67823923994c89
+error[E0599]: no method named `would_change_at` found for struct `Session` in the current scope
+error[E0599]: no method named `preview_stroke_at` found for struct `Session` in the current scope
+error[E0599]: no method named `preview_stroke_at` found for struct `Session` in the current scope
+
+green-api 5a8d04cab4fae3f6aeb62c71802ad58dcd0c0a26788d46f158f2644b0c401625
+Finished `test` profile [unoptimized] target(s) in 0.69s
+running 1 test
+test preview_at_an_exact_height_matches_the_stroke_without_changing_the_brush ...
+assertion `left == right` failed
+left: Dungeon { allocations: Allocations { nodes: Some(1), boundaries: Some(1), transitions: None } ...
+right: Dungeon { allocations: Allocations { nodes: Some(1), boundaries: None, transitions: None } ...
+FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 54 filtered out; finished in 0.02s
+
+green-g1 411fa0413690fadead6074026d2956bc1f8b17a6b5cd2d695678b5123e611a35
+Finished `test` profile [unoptimized] target(s) in 0.39s
+running 1 test
+test preview_at_an_exact_height_matches_the_stroke_without_changing_the_brush ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 54 filtered out; finished in 0.01s
+Finished `test` profile [unoptimized] target(s) in 6.28s
+running 2 tests
+test workspace::tests::pending::fill_previews_the_same_occupied_or_empty_seed_as_enter ... ok
+test workspace::tests::pending::same_band_hover_uses_the_exact_draft_without_an_edit ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 181 filtered out; finished in 2.60s
+
+clippy-preflight 2923e35426859f7eccefc3103977ae0917b43e0f1485414b68201ced1ab24883
+Finished `dev` profile [unoptimized] target(s) in 1.98s
+Finished `dev` profile [unoptimized] target(s) in 1.08s
+
+green-expanded b97e5a86a7b40427a0b6ce79ecaaf1eba143755fec3df76d93deb4eb6f901108
+Finished `test` profile [unoptimized] target(s) in 3.31s
+running 6 tests
+test workspace::tests::pending::fill_previews_the_same_occupied_or_empty_seed_as_enter ... ok
+test workspace::tests::pending::first_stack_pick_uses_the_visible_draft_and_tabs_only_restore_committed_heights ... ok
+test workspace::tests::pending::invalid_drafts_cannot_advertise_or_apply_an_old_fill ... ok
+test workspace::tests::pending::pending_band_colors_the_grid_but_only_committed_floors_frame_it ...
+assertion `left == right` failed
+left: [0.5 0.5]
+right: [0.5 0.5]
+FAILED
+test workspace::tests::pending::same_band_hover_uses_the_exact_draft_without_an_edit ... ok
+test workspace::tests::pending::side_preview_and_links_use_the_draft_and_revert_on_escape ... ok
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 181 filtered out; finished in 4.06s
+
+initial-diagnostic 0b8574ca1da6d60fc7fde8496846cdd9d182b6aecdf0c1c4b113b1de9c0b9c3c
+Finished `test` profile [unoptimized] target(s) in 2.75s
+running 1 test
+MEASURE scale=1 old=[218.0, 54.0, 1042.0, 689.0, 25.75, 0.5, 0.5, 0.5, 0.5] new=[218.0, 54.0, 1042.0, 689.0, 25.75, 0.5, 0.5, 0.5, 0.5]
+MEASURE scale=1.5 old=[218.34375, 96.0, 615.03125, 449.0, 12.396484, 0.5, 0.5, 0.5, 0.5] new=[218.34375, 96.0, 615.0, 449.0, 12.396484, 0.49873957, 0.5, 0.5, 0.5]
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 186 filtered out; finished in 0.44s
+
+checks 9c2cd2b03666d7162adecfc2278ef6cc854569bc7e76af03166f8166af3c8452
+Finished `test` profile [unoptimized] target(s) in 0.42s
+running 11 tests
+test all_matching_empty_fill_paints_only_enclosed_pockets ... ok
+test an_exhausted_fill_reports_the_seed_and_keeps_the_uncommitted_ids_free ... ok
+test doors_stay_on_the_pressed_side_until_release_for_every_shape ... ok
+test empty_fill_crosses_rows_inside_a_floor_enclosure ... ok
+test empty_fill_refuses_a_leak_inside_sparse_map_bounds_and_preserves_redo ... ok
+test fill_refuses_elevations_outside_the_editor_range ... ok
+test floor_and_erase_rectangles_cover_the_inclusive_area_at_one_elevation ... ok
+test floor_fill_modes_distinguish_connectivity_boundaries_and_elevation ... ok
+test fractional_strokes_and_fill_edit_only_the_exact_level_in_the_edit_band ... ok
+test preview_at_an_exact_height_matches_the_stroke_without_changing_the_brush ... ok
+test smooth_paint_default_adds_fill_preferences_in_one_revision ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.17s
+Finished `test` profile [unoptimized] target(s) in 3.33s
+running 78 tests
+test canvas::framing_sparse_maps_includes_both_extremes_and_zooms_in_gradually ... ok
+test canvas::opening_scale_depends_only_on_the_viewport_and_zoom_keeps_the_cursor_anchored ... ok
+test canvas::view_band_extreme_neighbors_do_not_wrap_or_round_into_editability ... ok
+test inspect::tests::a_link_hits_at_either_endpoint_but_only_once_on_stacked_floors ... ok
+test inspect::tests::only_nearby_authored_sides_precede_the_floor ... ok
+test inspect::tests::outer_faces_keep_their_support_at_the_grid_limits ... ok
+test inspect::tests::stacked_floors_put_the_active_elevation_first_then_the_nearest_lower_on_a_tie ... ok
+test inspect::tests::view_band_prefers_its_own_floors_then_neighbours_with_exact_lower_ties ... ok
+test canvas::zoom_in_the_same_frame_cannot_enable_or_retarget_a_press ... ok
+test palette::palette_fits_at_each_corner_and_selects_the_same_brush ... ok
+test canvas::view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors ... ok
+test canvas::adjacent_elevations_are_faint_and_do_not_extend_framing_or_erase ... ok
+test canvas::view_band_walls_project_one_side_and_hiding_generated_reveals_painted_sides ... ok
+test canvas::elevation_colors_use_absolute_heights_without_changing_framing ... ok
+test shortcuts::tests::a_shortcut_dismissing_the_palette_cannot_paint_through_it ... ok
+test canvas::view_band_frames_whole_groups_but_erase_only_previews_the_exact_height ... ok
+test palette::first_right_click_stays_open_at_both_ui_scales ... ok
+test shortcuts::tests::brush_shortcuts_need_a_fresh_map_press ... ok
+test shortcuts::tests::a_menu_cannot_act_behind_the_palette ... ok
+test shortcuts::tests::a_map_click_cannot_use_a_stale_brush_after_a_panel_press ... ok
+test shortcuts::tests::a_palette_drag_or_hold_cannot_steal_a_later_click ... ok
+test shortcuts::tests::palette_dismissals_cannot_pick_another_tool_or_edit_the_map ... ok
+test workspace::diagnostics::tests::map_tabs_replace_the_graph_even_with_both_sidebars_closed ... ok
+test workspace::elevation::tests::paint_elevation_nudge_preserves_selection_edges_for_every_tick ... ok
+test workspace::elevation::tests::paint_elevation_tab_keeps_native_focus_and_passes_the_suffix_on ... ok
+test workspace::diagnostics::tests::a_rejection_refreshes_without_a_revision_and_a_missing_start_inspects_the_open_map ... ok
+test workspace::diagnostics::tests::filters_and_independent_overlay_switches_change_the_drawing_not_the_map ... ok
+test workspace::inventory::tests::dense_map_reveals_the_last_row_and_choosing_the_same_palette_tool_resumes_painting ... ok
+test workspace::diagnostics::tests::filtering_keeps_the_diagnosis_and_a_map_switch_never_reuses_its_row_number ... ok
+test workspace::tests::clicking_a_brush_selects_its_tool ... ok
+test workspace::tests::map_tabs_restore_the_view_elevation_and_inspected_row_without_editing ... ok
+test workspace::diagnostics::tests::map_tabs_keep_the_directed_problem_when_inspecting_its_destination ... ok
+test workspace::inventory::tests::smooth_uphill_belongs_to_the_inspected_tile_and_undo_keeps_the_selection ... ok
+test workspace::tests::long_map_names_leave_status_and_warnings_visible ... ok
+test workspace::tests::map_tabs_reveal_the_active_map_and_reset_with_the_project ... ok
+test workspace::tests::paint_elevation_blur_commits_to_the_same_press_without_enter ... ok
+test workspace::diagnostics::tests::rows_reveal_the_inspector_and_shared_markers_cycle_without_stealing_brush_strokes ... ok
+test workspace::tests::paint_elevation_blur_keeps_exact_boundary_and_erase_targets ... ok
+test workspace::tests::paint_elevation_blur_preserves_the_visible_canvas_cell_when_auto_framed ... ok
+test workspace::diagnostics::tests::map_tabs_restore_the_explicit_diagnostic_when_widening_a_filter ... ok
+test workspace::inventory::tests::map_picks_walk_the_stack_reveal_the_row_and_never_change_the_paint_level ... ok
+test workspace::tests::paint_elevation_escape_discards_draft_without_forwarding_a_batched_press ... ok
+test workspace::tests::paint_elevation_blur_fills_only_at_the_new_height ... ok
+test canvas::elevation_colors_keep_paint_and_erase_previews_legible ... ok
+test workspace::tests::paint_elevation_nudges_leave_map_wheel_and_other_focus_alone ... ok
+test workspace::tests::paint_elevation_blur_rejects_invalid_paint_instead_of_using_old_height ... ok
+test workspace::tests::paint_elevation_nudge_preserves_initial_selection_when_sign_appears ... ok
+test workspace::tests::paint_elevation_nudges_never_fall_back_to_an_old_height_for_invalid_text ... ok
+test workspace::tests::paint_elevation_ordered_edit_preserves_horizontal_drag_and_click_to_type ... ok
+test workspace::tests::paint_elevation_blur_validates_an_inspector_edit_before_applying_it ... ok
+test workspace::tests::paint_elevation_ordered_partial_edit_observes_the_nudged_digits ... ok
+test workspace::tests::paint_elevation_ordered_selection_and_key_repeat_stay_with_the_field ... ok
+test workspace::tests::paint_elevation_nudge_keeps_directed_selection_for_first_fill ... ok
+test workspace::tests::paint_elevation_nudges_the_typed_number_before_the_first_stroke ... ok
+test workspace::tests::paint_elevation_tab_refuses_an_invalid_draft_without_authoring_at_the_previous_level ... ok
+test workspace::tests::paint_elevation_ordered_replacement_uses_the_following_text_for_floor_and_fill ... ok
+test workspace::tests::paint_elevation_takes_exact_tenths_and_one_tick_per_arrow ... ok
+test workspace::tests::paint_elevation_nudge_preserves_start_and_place_value_carets ... ok
+test workspace::tests::paint_elevation_tab_activates_exterior_walls_only_after_navigation ... ok
+test workspace::tests::paint_elevation_tab_repeats_preserve_the_edit_before_the_first_tab ... ok
+test workspace::tests::pending::invalid_drafts_cannot_advertise_or_apply_an_old_fill ... ok
+test workspace::tests::pending::first_stack_pick_uses_the_visible_draft_and_tabs_only_restore_committed_heights ... ok
+test workspace::tests::pending::pending_band_colors_the_grid_but_only_committed_floors_frame_it ... ok
+test workspace::tests::paint_elevation_nudge_keeps_end_caret_through_carry_and_sign_changes ... ok
+test workspace::tests::pending::side_preview_and_links_use_the_draft_and_revert_on_escape ... ok
+test workspace::tests::pending::same_band_hover_uses_the_exact_draft_without_an_edit ... ok
+test workspace::tests::smooth_brush_is_shared_by_floor_fill_bands_and_tabs_without_editing ... ok
+test workspace::tests::toolbar_alignment_keeps_a_long_draft_from_extending_a_stroke_after_pan_and_zoom ... ok
+test workspace::tests::pending::fill_previews_the_same_occupied_or_empty_seed_as_enter ... ok
+test workspace::tests::toolbar_alignment_keeps_erase_and_side_ties_on_the_displayed_grid ... ok
+test workspace::tests::smooth_brush_tab_and_first_typed_press_create_one_undoable_floor_or_fill ... ok
+test workspace::tests::view_toggles_elevation_colors_without_editing_the_map ... ok
+test workspace::tests::toolbar_alignment_keeps_the_clicked_cell_when_the_band_changes_width ... ok
+test workspace::tests::view_band_picks_and_cycles_the_drawn_stack_without_moving_the_brush ... ok
+test workspace::tests::paint_elevation_tab_uses_the_submitted_edits_for_floor_and_fill ... ok
+test workspace::tests::toolbar_alignment_after_a_sidebar_resize_never_turns_a_fill_into_an_erase ... ok
+test workspace::tests::paint_elevation_tab_commits_only_the_preceding_edits ... ok
+test workspace::tests::paint_elevation_nudge_resizes_whole_selection_in_both_directions ... ok
+test result: ok. 78 passed; 0 failed; 0 ignored; 0 measured; 109 filtered out; finished in 19.94s
+Finished `dev` profile [unoptimized] target(s) in 0.23s
+Finished `dev` profile [unoptimized] target(s) in 1.23s

@@ -1,0 +1,27 @@
+Earlier API harness controls (before the corrected replay)
+
+For each earlier attempt replace api.rs lines 597 through 599 (inclusive) with the single indicated indented line. LF line endings. Restore the current api.rs for normal replay.
+
+initial caller SHA-256: 7c2ea69460760e7f095d2d325e741cfb60b4591657f4d671a23a916a3b286acc
+        assert!(s.undo() && !s.unsaved());
+
+Standard output before failure:
+93214a759533bf41c9a6a41634b189c5d354b4a8
+94fadb1f4444e45d3e0fad0a976aa14d4ef9d8ac
+API: 80 foreign pairs plus busy and stale-model controls refused before publication; separate documents, exact duplicates and same names, moved owners, sibling copies and reopen checked.
+Wire: read-only v1/v2, 243 exact preview cases, 12 malformed, 22 marker inputs, mixed metadata, retired IDs, shared preference, saved 3-stop lane, brush reset, whole-only Save and fresh export checked.
+Publishing: 6 invalid destinations, collision after encoding, partial encoder, 5 simulated sync errors, real in-place late drift at staging sync, preserved dirty state and reusable warning baselines.
+
+Diagnostic excerpt:
+assertion failed: s.undo() && !s.unsaved()
+
+second caller SHA-256: 9271e718303c467c5994ed72ef17bd4e2e6e7a4e98648d4a04bef34b66de8bf5
+        assert!(s.undo() && s.unsaved());;         assert_eq!(s.map().dungeon().next_node_id(), Some(NodeId(5)));;         assert_eq!(s.map().dungeon().floors().len(), 1);
+
+Standard output before failure:
+93214a759533bf41c9a6a41634b189c5d354b4a8
+94fadb1f4444e45d3e0fad0a976aa14d4ef9d8ac
+
+Diagnostic excerpt:
+api.rs:597:42 and 597:114: error: unnecessary trailing semicolon (-Dwarnings)
+error: aborting due to 2 previous errors

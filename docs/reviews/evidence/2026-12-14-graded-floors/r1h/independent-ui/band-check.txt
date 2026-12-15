@@ -1,0 +1,8 @@
+bands 700411ce39a3e6648f2b987643576065796e8a14825f16fa26a980b709c4c9cd 18 recorded shots
+brush 4c124cbbad73e6fdfd1c140279ccb2911c8dcf0bfa6772eeaa17c4ce2e148829 28 recorded shots
+brush-verified a4824c9664832331a3651fb2e6ca6aba5756228c50b2e09b506a630b8a72e1ed 72 recorded shots
+Partial and verified 1x ring-first-fill.png identical.
+1280x720-1- band selections [11, 10, 12, 2, 11, 16, 13]
+1280x720-1- 17 checked widget interiors. Revision sequence: [1, 0, 1, 2, 0, 3, 3, 0, 3, 2, 2, 0]
+1366x768-1.5- band selections [11, 10, 12, 2, 11, 16, 13]
+1366x768-1.5- 17 checked widget interiors. Revision sequence: [1, 0, 1, 2, 0, 3, 3, 0, 3, 2, 2, 0]

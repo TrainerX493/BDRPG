@@ -1,0 +1,72 @@
+BDRPG #111 R1c independent kernel checks
+HEAD
+5679293a65d02e9c6f0bb827dcc42a39bdfb783e
+TREE
+5fe0985a7bd86c188aa1aeeb49bfe994092ed749
+MERGE_BASE
+a553bb85db7043ac52cc24bfbee22d78d5fda7a0
+git diff --check vs this base and verification/ tools/ identity: PASS
+Linux: one command per scope, MemoryMax=6G MemorySwapMax=0 CARGO_BUILD_JOBS=2 CARGO_NET_OFFLINE=true CARGO_PROFILE_DEV_DEBUG=0 RUSTFLAGS="-D warnings"
+cargo test --workspace --locked --offline (and repeat with --release)
+workspace 224 passed
+release 224 passed
+Place this package as .evidence/ directly within a disposable checkout root. The R1b replay uses original source with final LF restored; lock uses preserved pinned dependencies with the probe package renamed.
+cargo run --release --locked --offline --target-dir target --manifest-path .evidence/Cargo.toml --bin r1b-replay
+The single MISMATCH is the intentional Smooth=false control for the old tangent result, not an R1c profiled failure. Timings and cumulative VmHWM are illustrative.
+control cell=1990 width=1592 sub=30 z=0 j=26 smooth=true overlap=3980/60mm enter=Err(Blocked(Surface(Custom(SurfaceId(3))))) calls=0 at=1 start=Some(Blocked(Surface(Custom(SurfaceId(3))))) back=Blocked(Surface(Custom(SurfaceId(3)))) next=Blocked(Surface(Custom(SurfaceId(3))))
+control cell=1990 width=1592 sub=30 z=0 j=27 smooth=true overlap=0/60mm enter=Ok(()) calls=1 at=4 start=None back=Walk next=Walk
+control cell=1990 width=1592 sub=30 z=0 j=28 smooth=true overlap=-3980/60mm enter=Ok(()) calls=1 at=4 start=None back=Walk next=Walk
+MISMATCH cell=1990 width=1592 sub=30 z=0 j=27 smooth=false overlap=0/60mm enter=Err(Blocked(Surface(Custom(SurfaceId(3))))) calls=0 at=1 start=Some(Blocked(Surface(Custom(SurfaceId(3))))) back=Blocked(Surface(Custom(SurfaceId(3)))) next=Blocked(Surface(Custom(SurfaceId(3))))
+control cell=1999 width=891 sub=65534 z=0 j=47372 smooth=true overlap=4/131068mm enter=Err(Blocked(Surface(Custom(SurfaceId(3))))) calls=0 at=1 start=Some(Blocked(Surface(Custom(SurfaceId(3))))) back=Blocked(Surface(Custom(SurfaceId(3)))) next=Blocked(Surface(Custom(SurfaceId(3))))
+control cell=1999 width=891 sub=65534 z=2147483646 j=47372 smooth=true overlap=4/131068mm enter=Err(Blocked(Surface(Custom(SurfaceId(3))))) calls=0 at=1 start=Some(Blocked(Surface(Custom(SurfaceId(3))))) back=Blocked(Surface(Custom(SurfaceId(3)))) next=Blocked(Surface(Custom(SurfaceId(3))))
+control cell=1999 width=891 sub=65534 z=2147483646 j=47373 smooth=true overlap=-3994/131068mm enter=Ok(()) calls=1 at=4 start=None back=Walk next=Walk
+655351 ticks: parse/display, whole mapping, bands, out-of-range controls OK
+288 translated and reversed roof contacts incl exact tie and small penetration OK
+144 flight combinations: directional, added/removed surfaces and underpasses OK
+240 mixed four-way chains: 23120 independent footprint samples, stops, reversal, stacks, walls and doors OK
+size=64 ramps=0 compile_us=[16250, 14348, 14613] cumulative_process_VmHWM:	   10484 kB
+size=64 ramps=1 compile_us=[23049, 21835, 21826] cumulative_process_VmHWM:	   16160 kB
+size=64 ramps=4032 compile_us=[90286, 88149, 89741] cumulative_process_VmHWM:	   36600 kB
+size=128 ramps=0 compile_us=[61335, 58631, 58339] cumulative_process_VmHWM:	   36600 kB
+size=128 ramps=4 compile_us=[89714, 89287, 87191] cumulative_process_VmHWM:	   50324 kB
+size=128 ramps=16256 compile_us=[367964, 353274, 361826] cumulative_process_VmHWM:	  131020 kB
+cargo run --release --locked --offline --target-dir target --manifest-path .evidence/Cargo.toml --bin r1c-kernel-public-probes
+seam 216 maps: 6 flat stops, 72 genuine legacy disagreements, 1448 refusal/permission probes, both axes, both flight directions, portal, tie and disconnected controls passed
+underpasses 288 maps: odd widths, two approaches, integer-mm threshold either side, toe/crest plane and upper support passed
+With both evidence commits available locally, extract their pr-111/ subtrees in separate disposable folders. python3 -B .evidence/pins.py <R1c-subtree> <R1b-subtree>
+9cd3ec06b4815c4616c8fa468f91f7f4886279ab pr-111 216 blobs matched
+215 listed SHA256 entries matched
+copy trace 795c9342ab02818f9f3d61aa25ec2f22eb81cb43a3ac033818177b54f49cd16b actor stops (1, 2, 2, 2, 3, 2, 1) max support error (m) 1.1102230246251565e-16
+7f0ab37d5ad5e443a1184f64739165073f565b09 pr-111 111 blobs matched
+110 listed SHA256 entries matched
+Verification input/source hash checks only, not Bend execution:
+verification/connections.bend: OK
+verification/connection_parity.bend: OK
+plan.sha256: OK
+heading.sha256: OK
+plan_law.bend: OK
+plan_spec.bend: OK
+connections.bend: OK
+heading_law.bend: OK
+heading_spec.bend: OK
+connections.bend: OK
+connection-proofs.sha256: OK
+heading_arc.bend: OK
+heading_inputs.bend: OK
+heading_only.bend: OK
+heading_proof.bend: OK
+heading_sets.bend: OK
+heading_turns.bend: OK
+plan_adjacency.bend: OK
+plan_alignment.bend: OK
+plan_arithmetic.bend: OK
+plan_coordinates.bend: OK
+plan_crossing.bend: OK
+plan_edges.bend: OK
+plan_floors.bend: OK
+plan_marks.bend: OK
+plan_passage.bend: OK
+plan_portals.bend: OK
+plan_proof.bend: OK
+identity approved inputs and proof sources match d310f980e24142da2e935eec9b15026c2883a0c890784c7ea833e29ac59d37ee
+contact approved inputs and proof sources match f01e7e2220ac8d3710d14bf34af44730086f37f4ca7a805229887ed61f7363e2

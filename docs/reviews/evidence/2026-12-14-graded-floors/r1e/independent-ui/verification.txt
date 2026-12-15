@@ -1,0 +1,54 @@
+R1e independent review
+HEAD 25d7969a9f6edc0cfc75e5de2aaf2cff41c80c6d
+tree d815a8d34cc42edcd510ea37ba3a256c17e18e36
+base a553bb85db7043ac52cc24bfbee22d78d5fda7a0
+evidence 1f85bb138a3dc1066eb10262e133642300a46e57:pr-111
+release SHA-256 9325e364f4d29823d075c750031dc2ecacf83478984f392d633f094950c5f487
+response SHA-256 604ccb74dd9905197f0e17080e390a282960fa6a570c0b1cbd542815fbc2ab24
+r5 verified 448 blobs 447 manifest entries 9502a7afac5d57e1d77f2278fb6243c51b0f63ab5f930f0f8f9f174d4c113eac 9 reports 61 pairs 197 pin occurrences
+body 3e8bc58dd5d318942f0327ef3f4bebcf060a067fbddf52962857ce0c19176d37
+R1d native preserved
+asset files 447 manifest 9502a7afac5d57e1d77f2278fb6243c51b0f63ab5f930f0f8f9f174d4c113eac
+archived, numeric token/frame/array sensitivity: b172b4eee6b47d87b0277ac40ea5bcc5848dc1e019188c11a7063f63b35bf738 b6f6c2d294b18e72eba16a04efd6d3af5c8556601a82ae331ca65fbbb061997c
+legacy 64 b172b4eee6b47d87b0277ac40ea5bcc5848dc1e019188c11a7063f63b35bf738 [1, 2, 2, 3, 3, 3, 4, 1] max supported-eye error: n/a
+bridge 190 859ce10d076b3e169cdc9d522e3a6eb263c4d2161d3b56bc5959c683269ef0e7 [31, 31, 32, 33, 34, 35, 36, 37, 38, 39, 39, 119, 119, 118, 117, 116, 115, 115, 125, 135, 145, 155] max supported-eye error: n/a
+abbey 82 12664fcd7860a6f62f4e830864f1b787c0abfc03337cabcd53ee8f7ac274e94c [288, 265, 242, 242, 219, 196, 173, 150, 127, 127] max supported-eye error: n/a
+lane 100 d3b5081750e1a492521042be2a80b2c5bb66cad5f1ada00bb2f21d4a3822cf78 [5, 5, 5, 5, 5, 4, 1, 2, 3, 3, 3, 3] max supported-eye error: 2.220446049250313e-16
+perch 10 612f80dd45fcbf461951169ebbc8fbbb1ff36cc73b3aae068a150ce55d73292b [6, 6] max supported-eye error: n/a
+v2 d91242710abd5c4b0ab2d09b094a93f21cdca2623c9bc8212ced52df26f7336f v3 4de423c1fb093b23ae8238ad8904f978b5f9fc326513b1560b7bff1e6e85126c
+copy 55 795c9342ab02818f9f3d61aa25ec2f22eb81cb43a3ac033818177b54f49cd16b [1, 2, 2, 2, 3, 2, 1] max supported-eye error: 2.220446049250313e-16
+dock play True
+dock middle True
+dock left True
+dock top True
+dock return True
+dock bottom True
+dock stepped True
+dock incline True
+dock equal: 8
+verified filtered readbacks and crops 36
+Native interactive PNGs: 108
+Adapting keyboard input: 272; direct: 272; unequal state rows: 0
+SWEEP 4820 focused shown, directed edges, revision
+R1c order matrix: 96 matched, 0 mismatched
+R1c: 160 exact floor cases
+R1D controls: 238/246
+MORE controls: 162/162
+==> toolchain
+rustc 1.100.1 (20ddd0171 2026-11-25)
+==> Bend connection definitions
+==> Bend connection proof sources
+==> Bend diagnostic identity proof sources
+==> Bend first contact proof sources
+==> rustfmt
+==> clippy (host)
+==> clippy (wasm32)
+==> tests (debug)
+==> tests (release)
+==> workshop build
+==> workshop tests
+==> workshop UI tests
+==> walk routes
+==> reachability reports
+==> scratch cleanup
+verify: all steps passed

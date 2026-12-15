@@ -52,16 +52,23 @@ impl Solids {
         }
     }
 
-    /// Add a solid in millimeters, attributed to `source`.
-    pub(super) fn insert(&mut self, source: Obstruction, block: Block) {
+    #[cfg(test)]
+    fn insert(&mut self, source: Obstruction, block: Block) {
         let height = f64::from(self.dimensions.body_height_mm);
         self.insert_with_low_y(source, block, block.min[1] - height);
     }
 
+    pub(super) fn insert_flat(&mut self, source: Obstruction, block: Block) {
+        self.insert_height(source, block, 10.0);
+    }
+
     pub(super) fn insert_tread(&mut self, source: Obstruction, block: Block, risers: usize) {
-        // With |y| < 2^32 mm and at most 1024 risers, the scaled height rounds
-        // back to its integer numerator. Subtract before dividing to preserve grazing contact.
-        let denominator = risers as f64;
+        self.insert_height(source, block, (10 * risers) as f64);
+    }
+
+    fn insert_height(&mut self, source: Obstruction, block: Block, denominator: f64) {
+        // Recover the exact height numerator and subtract before dividing, so grazing stays equal.
+        // |y| < 2^32 mm and denominator ≤ 10,240. The numerator fits below 2^46.
         let height = f64::from(self.dimensions.body_height_mm);
         let low_y = ((block.min[1] * denominator).round() - height * denominator) / denominator;
         self.insert_with_low_y(source, block, low_y);
@@ -83,7 +90,6 @@ impl Solids {
             ..
         } = self.dimensions;
         let cell = f64::from(cell_mm);
-        // No block is taller than a wall, so every expanded solid spans at most two bands.
         let band = f64::from(wall_height_mm) + f64::from(body_height_mm);
         let grid = Grid([cell, band, cell]);
         // `contact` gives a solid identical to an earlier one the same fraction, and the
@@ -536,7 +542,7 @@ mod tests {
                 }
             }
             let floor = |c: Cell| {
-                let y = f64::from(c.level.0) * f64::from(dimensions.elevation_mm);
+                let y = dimensions.center_mm(c)[1];
                 let (x, z) = (f64::from(c.x) * cell, f64::from(c.z) * cell);
                 slab([x, y, z], [x + cell, y, z + cell])
             };
@@ -567,7 +573,9 @@ mod tests {
             for _ in 0..r.below(4) {
                 let from = cells[r.below(cells.len() as u64) as usize];
                 let mut to = from;
-                to.level.0 += 1 + r.below(24) as i16;
+                to.level = crate::spatial::Elevation::from_level(
+                    to.level.whole_level().unwrap() + 1 + r.below(24) as i16,
+                );
                 if r.below(2) == 0 {
                     to.x = r.range(0, size as u32 * 3) as i32 - size;
                 } else {
@@ -579,7 +587,7 @@ mod tests {
                     (to, from)
                 };
                 // The flight, sometimes again in either direction, sometimes stacked higher.
-                let up = |c: Cell, k: i16| Cell::new(c.x, c.z, c.level.0 + k);
+                let up = |c: Cell, k: i16| Cell::new(c.x, c.z, c.level.whole_level().unwrap() + k);
                 let k = 1 + r.below(24) as i16;
                 let copies = [(from, to), (from, to), (to, from), (up(from, k), up(to, k))];
                 for (i, &(from, to)) in copies.iter().enumerate() {

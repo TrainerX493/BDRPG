@@ -1,0 +1,85 @@
+[red.log, exit=101]
+   Compiling bdrpg v0.1.0 (<checkout>)
+   Compiling bdrpg-editor v0.1.0 (<checkout>/desktop)
+   Compiling editor-model v0.1.0 (<checkout>/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 9.29s
+     Running unittests src/main.rs (desktop/target/debug/build/bdrpg-editor/e8007c87824279b6/out/bdrpg_editor-e8007c87824279b6)
+
+running 3 tests
+test workspace::tests::paint_elevation_tab_activates_exterior_walls_only_after_navigation ...
+thread 'workspace::tests::paint_elevation_tab_activates_exterior_walls_only_after_navigation' (3562179) panicked at src/workspace.rs:1743:25:
+assertion `left == right` failed: 1× Space after Tab=false split=false
+  left: true
+ right: false
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test workspace::tests::paint_elevation_tab_repeats_preserve_the_edit_before_the_first_tab ...
+thread 'workspace::tests::paint_elevation_tab_repeats_preserve_the_edit_before_the_first_tab' (3562180) panicked at src/workspace.rs:1543:17:
+assertion `left == right` failed: 1× Some("3.1") → 32 ticks, split=false, delayed=false, fill=false
+  left: Elevation(31)
+ right: Elevation(32)
+FAILED
+test workspace::tests::paint_elevation_tab_uses_the_submitted_edits_for_floor_and_fill ...
+thread 'workspace::tests::paint_elevation_tab_uses_the_submitted_edits_for_floor_and_fill' (3562181) panicked at src/workspace.rs:1543:17:
+assertion `left == right` failed: 1× Some("3.1") → 32 ticks, split=false, delayed=false, fill=false
+  left: Elevation(31)
+ right: Elevation(32)
+FAILED
+
+failures:
+
+failures:
+    workspace::tests::paint_elevation_tab_activates_exterior_walls_only_after_navigation
+    workspace::tests::paint_elevation_tab_repeats_preserve_the_edit_before_the_first_tab
+    workspace::tests::paint_elevation_tab_uses_the_submitted_edits_for_floor_and_fill
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 163 filtered out; finished in 0.60s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`
+
+[green.log, exit=0]
+   Compiling bdrpg-editor v0.1.0 (<checkout>/desktop)
+    Finished `test` profile [unoptimized] target(s) in 3.01s
+     Running unittests src/main.rs (desktop/target/debug/build/bdrpg-editor/e8007c87824279b6/out/bdrpg_editor-e8007c87824279b6)
+
+running 29 tests
+test canvas::zoom_in_the_same_frame_cannot_enable_or_retarget_a_press ... ok
+test preview::route::tests::plane_camera_leaves_ordinary_step_door_and_stair_tape_bytes_unchanged ... ok
+test workspace::elevation::tests::paint_elevation_nudge_preserves_selection_edges_for_every_tick ... ok
+test workspace::elevation::tests::paint_elevation_tab_keeps_native_focus_and_passes_the_suffix_on ... ok
+test workspace::tests::paint_elevation_blur_commits_to_the_same_press_without_enter ... ok
+test workspace::tests::paint_elevation_blur_fills_only_at_the_new_height ... ok
+test workspace::tests::paint_elevation_blur_keeps_exact_boundary_and_erase_targets ... ok
+test workspace::tests::paint_elevation_blur_preserves_the_visible_canvas_cell_when_auto_framed ... ok
+test workspace::tests::paint_elevation_blur_rejects_invalid_paint_instead_of_using_old_height ... ok
+test workspace::tests::paint_elevation_blur_validates_an_inspector_edit_before_applying_it ... ok
+test workspace::tests::paint_elevation_escape_discards_draft_without_forwarding_a_batched_press ... ok
+test workspace::tests::paint_elevation_nudge_keeps_directed_selection_for_first_fill ... ok
+test workspace::tests::paint_elevation_nudge_keeps_end_caret_through_carry_and_sign_changes ... ok
+test workspace::tests::paint_elevation_nudge_preserves_initial_selection_when_sign_appears ... ok
+test workspace::tests::paint_elevation_nudge_preserves_start_and_place_value_carets ... ok
+test workspace::tests::paint_elevation_nudge_resizes_whole_selection_in_both_directions ... ok
+test workspace::tests::paint_elevation_nudges_leave_map_wheel_and_other_focus_alone ... ok
+test workspace::tests::paint_elevation_nudges_never_fall_back_to_an_old_height_for_invalid_text ... ok
+test workspace::tests::paint_elevation_nudges_the_typed_number_before_the_first_stroke ... ok
+test workspace::tests::paint_elevation_ordered_edit_preserves_horizontal_drag_and_click_to_type ... ok
+test workspace::tests::paint_elevation_ordered_partial_edit_observes_the_nudged_digits ... ok
+test workspace::tests::paint_elevation_ordered_replacement_uses_the_following_text_for_floor_and_fill ... ok
+test workspace::tests::paint_elevation_ordered_selection_and_key_repeat_stay_with_the_field ... ok
+test workspace::tests::paint_elevation_tab_activates_exterior_walls_only_after_navigation ... ok
+test workspace::tests::paint_elevation_tab_commits_only_the_preceding_edits ... ok
+test workspace::tests::paint_elevation_tab_refuses_an_invalid_draft_without_authoring_at_the_previous_level ... ok
+test workspace::tests::paint_elevation_tab_repeats_preserve_the_edit_before_the_first_tab ... ok
+test workspace::tests::paint_elevation_tab_uses_the_submitted_edits_for_floor_and_fill ... ok
+test workspace::tests::paint_elevation_takes_exact_tenths_and_one_tick_per_arrow ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 137 filtered out; finished in 30.80s
+
+[fmt.log, exit=0]
+
+
+[clippy.log, exit=0]
+    Checking bdrpg v0.1.0 (<checkout>)
+   Compiling bdrpg-editor v0.1.0 (<checkout>/desktop)
+    Checking editor-model v0.1.0 (<checkout>/crates/editor-model)
+    Finished `dev` profile [unoptimized] target(s) in 3.35s

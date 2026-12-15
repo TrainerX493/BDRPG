@@ -1,0 +1,7 @@
+tools/verify.sh: 240 debug and 240 release; Workshop 24 + 15; all steps passed.
+Desktop: format, strict Clippy, debug 187, release build and verify-desktop.sh release 187.
+12 desktop input cases, 12 synthetic picker cases; both deliberate picker mutations failed as expected.
+Preserved native executable: ef600767ee586d192a50c6aa5579ce8f97c3ceb1d77820b3e4205bba50a2d16a
+Independent release build: 66af5c318fb75ff9a7da1b84f45ee445fca7b4d74560ec5bbdfd6d5df11ad255
+Both embed the full commit. ELF build identifiers, sizes and embedded checkout paths differ.
+No reproducible-build claim.

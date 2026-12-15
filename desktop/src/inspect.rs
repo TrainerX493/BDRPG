@@ -57,11 +57,24 @@ pub(crate) fn representative(map: &Dungeon, edge: Edge) -> Option<(Cell, Side)> 
     faces
         .into_iter()
         .filter_map(|(x, z, side)| {
-            let cell = Cell::new(x.try_into().ok()?, z.try_into().ok()?, edge.level().0);
+            let cell = Cell {
+                x: x.try_into().ok()?,
+                z: z.try_into().ok()?,
+                level: edge.level(),
+            };
             Some((map.at(cell)?, cell, side))
         })
         .min_by_key(|face| face.0)
         .map(|(_, cell, side)| (cell, side))
+}
+
+// The drawn surface and the first hit must agree, even across a rounding boundary.
+pub(crate) fn view_rank(brush: Elevation, level: Elevation) -> (u16, u32, Elevation) {
+    (
+        brush.rounded_level().abs_diff(level.rounded_level()),
+        brush.tenths().abs_diff(level.tenths()),
+        level,
+    )
 }
 
 pub(crate) fn hits(map: &Dungeon, at: Pos2, level: Elevation, zoom: f32) -> Vec<Target> {
@@ -70,7 +83,7 @@ pub(crate) fn hits(map: &Dungeon, at: Pos2, level: Elevation, zoom: f32) -> Vec<
     }
     let (x, z) = (f64::from(at.x), f64::from(at.y));
     let in_column = |cell: &Cell| f64::from(cell.x) == x.floor() && f64::from(cell.z) == z.floor();
-    let rank = |e: Elevation| (e.0.abs_diff(level.0), e);
+    let rank = |e| view_rank(level, e);
     let mut picks = Vec::new();
 
     // Four points, at least half a wall wide but never more than a fifth of a cell.
@@ -129,9 +142,42 @@ mod tests {
                 Edit::Paint(NodeId(4), Cell::new(-1, 3, 0)),
             ])
             .unwrap();
-        let pick = |level| hits(&map, pos2(-1.25, 3.5), Elevation(level), 24.);
+        let pick = |level| hits(&map, pos2(-1.25, 3.5), Elevation::from_level(level), 24.);
         assert_eq!(pick(0), [Tile(NodeId(2)), Tile(NodeId(1)), Tile(NodeId(3))]);
         assert_eq!(pick(1), [Tile(NodeId(1)), Tile(NodeId(2)), Tile(NodeId(3))]);
+    }
+
+    #[test]
+    fn view_band_prefers_its_own_floors_then_neighbours_with_exact_lower_ties() {
+        let edits: Vec<_> = [4, 5, 7, 9, 13, 15, -4, 25]
+            .into_iter()
+            .enumerate()
+            .map(|(i, ticks)| {
+                Edit::Paint(
+                    NodeId(i as u64 + 1),
+                    Cell {
+                        x: 0,
+                        z: 0,
+                        level: Elevation::from_tenths(ticks).unwrap(),
+                    },
+                )
+            })
+            .collect();
+        let map = Dungeon::default().edited(&edits).unwrap();
+        let pick = |ticks| {
+            hits(
+                &map,
+                pos2(0.5, 0.5),
+                Elevation::from_tenths(ticks).unwrap(),
+                32.,
+            )
+        };
+        assert_eq!(pick(5), [2, 3, 4, 5, 1, 7, 6, 8].map(|id| Tile(NodeId(id))));
+        assert_eq!(pick(8), [3, 4, 2, 5, 1, 6, 7, 8].map(|id| Tile(NodeId(id))));
+        assert_eq!(
+            pick(14),
+            [5, 4, 3, 2, 6, 1, 7, 8].map(|id| Tile(NodeId(id)))
+        );
     }
 
     #[test]
@@ -209,14 +255,14 @@ mod tests {
             .unwrap();
         let (vertical, across) = (Link(TransitionId(3)), Link(TransitionId(9)));
         assert_eq!(
-            hits(&map, pos2(1.5, 2.5), Elevation(0), 20.),
+            hits(&map, pos2(1.5, 2.5), Elevation::from_level(0), 20.),
             [Tile(a), Start(a), vertical, across, Tile(c)]
         );
         assert_eq!(
-            hits(&map, pos2(-1.5, 3.5), Elevation(4), 20.),
+            hits(&map, pos2(-1.5, 3.5), Elevation::from_level(4), 20.),
             [Tile(b), across]
         );
-        assert_eq!(vertical.level(&map), Some(Elevation(4)));
+        assert_eq!(vertical.level(&map), Some(Elevation::from_level(4)));
         assert_eq!(
             across.bounds(&map),
             Some(Rect::from_min_max(pos2(-2., 2.), pos2(2., 4.)))

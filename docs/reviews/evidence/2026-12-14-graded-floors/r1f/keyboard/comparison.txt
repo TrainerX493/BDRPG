@@ -1,0 +1,106 @@
+17 original packets; 272 direct and Bevy adapter observations agree.
+44 changed observations per delivery method: only grouped candidate field and workspace.
+Earlier field and integer comparison rows unchanged.
+68/68 workspace observations matched the expected height, setting and revision per delivery method.
+R1D: 246 unchanged rows
+MORE: 162 unchanged rows
+OPEN: 24 unchanged rows
+HOVER: 24 unchanged rows
+case: 96 unchanged rows
+R1c: 1 unchanged rows
+R1c: 1 unchanged rows
+SWEEP: 1 unchanged rows
+R1D still 238/246; the 8 pointer-first mixes are not passes. MORE 162/162.
+ROW: 282 observations, 24 exploratory changes; no change in asserted rows.
+old ADAPTER 1 workspace split=false [Enter T] height=30 edit=false checkbox=true changed=true rev=1
+new ADAPTER 1 workspace split=false [Enter T] height=30 edit=false checkbox=true changed=false rev=0
+old ADAPTER 1 workspace split=false [U Enter T] height=30 edit=false checkbox=true changed=true rev=1
+new ADAPTER 1 workspace split=false [U Enter T] height=31 edit=false checkbox=true changed=false rev=0
+old ADAPTER 1 workspace split=false [A 6 Enter T] height=30 edit=false checkbox=true changed=true rev=1
+new ADAPTER 1 workspace split=false [A 6 Enter T] height=60 edit=false checkbox=true changed=false rev=0
+old ADAPTER 1 workspace split=false [U T T] height=30 edit=false checkbox=true changed=false rev=0
+new ADAPTER 1 workspace split=false [U T T] height=31 edit=false checkbox=true changed=false rev=0
+old ADAPTER 1 workspace split=false [A 6 T T] height=30 edit=false checkbox=true changed=false rev=0
+new ADAPTER 1 workspace split=false [A 6 T T] height=60 edit=false checkbox=true changed=false rev=0
+old ADAPTER 1 workspace split=false [A x T T] height=30 edit=false checkbox=true changed=false rev=0
+new ADAPTER 1 workspace split=false [A x T T] height=0 edit=false checkbox=true changed=false rev=0
+old ADAPTER 1 workspace split=false [Sp T] height=30 edit=false checkbox=true changed=true rev=1
+new ADAPTER 1 workspace split=false [Sp T] height=30 edit=false checkbox=true changed=false rev=0
+old ADAPTER 1 workspace split=false [U Sp T] height=31 edit=false checkbox=true changed=true rev=1
+new ADAPTER 1 workspace split=false [U Sp T] height=31 edit=false checkbox=true changed=false rev=0
+old ADAPTER 1 workspace split=false [A 6 Sp T] height=60 edit=false checkbox=true changed=true rev=1
+new ADAPTER 1 workspace split=false [A 6 Sp T] height=60 edit=false checkbox=true changed=false rev=0
+old ADAPTER 1 workspace split=false [A Sp T] height=0 edit=false checkbox=true changed=true rev=1
+new ADAPTER 1 workspace split=false [A Sp T] height=0 edit=false checkbox=true changed=false rev=0
+old ADAPTER 1 workspace split=false [A Sp U T] height=0 edit=false checkbox=true changed=true rev=1
+new ADAPTER 1 workspace split=false [A Sp U T] height=0 edit=false checkbox=true changed=false rev=0
+old ADAPTER 1.5 workspace split=false [Enter T] height=30 edit=false checkbox=true changed=true rev=1
+new ADAPTER 1.5 workspace split=false [Enter T] height=30 edit=false checkbox=true changed=false rev=0
+old ADAPTER 1.5 workspace split=false [U Enter T] height=30 edit=false checkbox=true changed=true rev=1
+new ADAPTER 1.5 workspace split=false [U Enter T] height=31 edit=false checkbox=true changed=false rev=0
+old ADAPTER 1.5 workspace split=false [A 6 Enter T] height=30 edit=false checkbox=true changed=true rev=1
+new ADAPTER 1.5 workspace split=false [A 6 Enter T] height=60 edit=false checkbox=true changed=false rev=0
+old ADAPTER 1.5 workspace split=false [U T T] height=30 edit=false checkbox=true changed=false rev=0
+new ADAPTER 1.5 workspace split=false [U T T] height=31 edit=false checkbox=true changed=false rev=0
+old ADAPTER 1.5 workspace split=false [A 6 T T] height=30 edit=false checkbox=true changed=false rev=0
+new ADAPTER 1.5 workspace split=false [A 6 T T] height=60 edit=false checkbox=true changed=false rev=0
+old ADAPTER 1.5 workspace split=false [A x T T] height=30 edit=false checkbox=true changed=false rev=0
+new ADAPTER 1.5 workspace split=false [A x T T] height=0 edit=false checkbox=true changed=false rev=0
+old ADAPTER 1.5 workspace split=false [Sp T] height=30 edit=false checkbox=true changed=true rev=1
+new ADAPTER 1.5 workspace split=false [Sp T] height=30 edit=false checkbox=true changed=false rev=0
+old ADAPTER 1.5 workspace split=false [U Sp T] height=31 edit=false checkbox=true changed=true rev=1
+new ADAPTER 1.5 workspace split=false [U Sp T] height=31 edit=false checkbox=true changed=false rev=0
+old ADAPTER 1.5 workspace split=false [A 6 Sp T] height=60 edit=false checkbox=true changed=true rev=1
+new ADAPTER 1.5 workspace split=false [A 6 Sp T] height=60 edit=false checkbox=true changed=false rev=0
+old ADAPTER 1.5 workspace split=false [A Sp T] height=0 edit=false checkbox=true changed=true rev=1
+new ADAPTER 1.5 workspace split=false [A Sp T] height=0 edit=false checkbox=true changed=false rev=0
+old ADAPTER 1.5 workspace split=false [A Sp U T] height=0 edit=false checkbox=true changed=true rev=1
+new ADAPTER 1.5 workspace split=false [A Sp U T] height=0 edit=false checkbox=true changed=false rev=0
+old ROW 1 m0 3.1 [U T T] want=997 shown=batched focus=false dest=false walls_changed=false height=31 actual=Some((1, 31)) delta=1
+new ROW 1 m0 3.1 [U T T] want=997 shown=batched focus=false dest=false walls_changed=false height=32 actual=Some((1, 32)) delta=1
+old ROW 1 m0 3.1 [U Enter T] want=997 shown=batched focus=false dest=false walls_changed=true height=31 actual=Some((1, 31)) delta=2
+new ROW 1 m0 3.1 [U Enter T] want=997 shown=batched focus=false dest=false walls_changed=false height=32 actual=Some((1, 32)) delta=1
+old ROW 1 m0 3.1 [A 6 Enter T] want=997 shown=batched focus=false dest=false walls_changed=true height=31 actual=Some((1, 31)) delta=2
+new ROW 1 m0 3.1 [A 6 Enter T] want=997 shown=batched focus=false dest=false walls_changed=false height=60 actual=Some((1, 60)) delta=1
+old ROW 1 m0 3.1 [A x Enter T] want=997 shown=batched focus=false dest=false walls_changed=true height=31 actual=Some((1, 31)) delta=2
+new ROW 1 m0 3.1 [A x Enter T] want=997 shown=batched focus=false dest=false walls_changed=false height=0 actual=None delta=0
+old ROW 1 m0 3.1 [U Enter ST] want=997 shown=batched focus=false dest=false walls_changed=false height=31 actual=Some((1, 31)) delta=1
+new ROW 1 m0 3.1 [U Enter ST] want=997 shown=batched focus=false dest=false walls_changed=false height=32 actual=Some((1, 32)) delta=1
+old ROW 1 m0 3.1 [A x T T] want=997 shown=batched focus=false dest=false walls_changed=false height=31 actual=Some((1, 31)) delta=1
+new ROW 1 m0 3.1 [A x T T] want=997 shown=batched focus=false dest=false walls_changed=false height=0 actual=None delta=0
+old ROW 1 m1 3.1 [U T T] want=997 shown=3.1 focus=false dest=true walls_changed=false height=31 actual=Some((1, 31)) delta=1
+new ROW 1 m1 3.1 [U T T] want=997 shown=3.2 focus=false dest=true walls_changed=false height=32 actual=Some((1, 32)) delta=1
+old ROW 1 m1 3.1 [U Enter T] want=997 shown=3.1 focus=false dest=true walls_changed=true height=31 actual=Some((1, 31)) delta=2
+new ROW 1 m1 3.1 [U Enter T] want=997 shown=3.2 focus=false dest=true walls_changed=false height=32 actual=Some((1, 32)) delta=1
+old ROW 1 m1 3.1 [A 6 Enter T] want=997 shown=3.1 focus=false dest=true walls_changed=true height=31 actual=Some((1, 31)) delta=2
+new ROW 1 m1 3.1 [A 6 Enter T] want=997 shown=6.0 focus=false dest=true walls_changed=false height=60 actual=Some((1, 60)) delta=1
+old ROW 1 m1 3.1 [A x Enter T] want=997 shown=3.1 focus=false dest=true walls_changed=true height=31 actual=Some((1, 31)) delta=2
+new ROW 1 m1 3.1 [A x Enter T] want=997 shown=0.0 focus=false dest=true walls_changed=false height=0 actual=Some((1, 0)) delta=1
+old ROW 1 m1 3.1 [U Enter ST] want=997 shown=3.1 focus=false dest=false walls_changed=false height=31 actual=Some((1, 31)) delta=1
+new ROW 1 m1 3.1 [U Enter ST] want=997 shown=3.2 focus=false dest=false walls_changed=false height=32 actual=Some((1, 32)) delta=1
+old ROW 1 m1 3.1 [A x T T] want=997 shown=3.1 focus=false dest=true walls_changed=false height=31 actual=Some((1, 31)) delta=1
+new ROW 1 m1 3.1 [A x T T] want=997 shown=0.0 focus=false dest=true walls_changed=false height=0 actual=Some((1, 0)) delta=1
+old ROW 1.5 m0 3.1 [U T T] want=997 shown=batched focus=false dest=false walls_changed=false height=31 actual=Some((1, 31)) delta=1
+new ROW 1.5 m0 3.1 [U T T] want=997 shown=batched focus=false dest=false walls_changed=false height=32 actual=Some((1, 32)) delta=1
+old ROW 1.5 m0 3.1 [U Enter T] want=997 shown=batched focus=false dest=false walls_changed=true height=31 actual=Some((1, 31)) delta=2
+new ROW 1.5 m0 3.1 [U Enter T] want=997 shown=batched focus=false dest=false walls_changed=false height=32 actual=Some((1, 32)) delta=1
+old ROW 1.5 m0 3.1 [A 6 Enter T] want=997 shown=batched focus=false dest=false walls_changed=true height=31 actual=Some((1, 31)) delta=2
+new ROW 1.5 m0 3.1 [A 6 Enter T] want=997 shown=batched focus=false dest=false walls_changed=false height=60 actual=Some((1, 60)) delta=1
+old ROW 1.5 m0 3.1 [A x Enter T] want=997 shown=batched focus=false dest=false walls_changed=true height=31 actual=Some((1, 31)) delta=2
+new ROW 1.5 m0 3.1 [A x Enter T] want=997 shown=batched focus=false dest=false walls_changed=false height=0 actual=None delta=0
+old ROW 1.5 m0 3.1 [U Enter ST] want=997 shown=batched focus=false dest=false walls_changed=false height=31 actual=Some((1, 31)) delta=1
+new ROW 1.5 m0 3.1 [U Enter ST] want=997 shown=batched focus=false dest=false walls_changed=false height=32 actual=Some((1, 32)) delta=1
+old ROW 1.5 m0 3.1 [A x T T] want=997 shown=batched focus=false dest=false walls_changed=false height=31 actual=Some((1, 31)) delta=1
+new ROW 1.5 m0 3.1 [A x T T] want=997 shown=batched focus=false dest=false walls_changed=false height=0 actual=None delta=0
+old ROW 1.5 m1 3.1 [U T T] want=997 shown=3.1 focus=false dest=true walls_changed=false height=31 actual=Some((1, 31)) delta=1
+new ROW 1.5 m1 3.1 [U T T] want=997 shown=3.2 focus=false dest=true walls_changed=false height=32 actual=Some((1, 32)) delta=1
+old ROW 1.5 m1 3.1 [U Enter T] want=997 shown=3.1 focus=false dest=true walls_changed=true height=31 actual=Some((1, 31)) delta=2
+new ROW 1.5 m1 3.1 [U Enter T] want=997 shown=3.2 focus=false dest=true walls_changed=false height=32 actual=Some((1, 32)) delta=1
+old ROW 1.5 m1 3.1 [A 6 Enter T] want=997 shown=3.1 focus=false dest=true walls_changed=true height=31 actual=Some((1, 31)) delta=2
+new ROW 1.5 m1 3.1 [A 6 Enter T] want=997 shown=6.0 focus=false dest=true walls_changed=false height=60 actual=Some((1, 60)) delta=1
+old ROW 1.5 m1 3.1 [A x Enter T] want=997 shown=3.1 focus=false dest=true walls_changed=true height=31 actual=Some((1, 31)) delta=2
+new ROW 1.5 m1 3.1 [A x Enter T] want=997 shown=0.0 focus=false dest=true walls_changed=false height=0 actual=Some((1, 0)) delta=1
+old ROW 1.5 m1 3.1 [U Enter ST] want=997 shown=3.1 focus=false dest=false walls_changed=false height=31 actual=Some((1, 31)) delta=1
+new ROW 1.5 m1 3.1 [U Enter ST] want=997 shown=3.2 focus=false dest=false walls_changed=false height=32 actual=Some((1, 32)) delta=1
+old ROW 1.5 m1 3.1 [A x T T] want=997 shown=3.1 focus=false dest=true walls_changed=false height=31 actual=Some((1, 31)) delta=1
+new ROW 1.5 m1 3.1 [A x T T] want=997 shown=0.0 focus=false dest=true walls_changed=false height=0 actual=Some((1, 0)) delta=1

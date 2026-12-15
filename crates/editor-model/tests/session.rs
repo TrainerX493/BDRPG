@@ -65,11 +65,295 @@ fn row(session: &Session, level: i16) -> Vec<i32> {
         .dungeon()
         .floors()
         .values()
-        .filter(|cell| cell.z == 0 && cell.level == Elevation(level))
+        .filter(|cell| cell.z == 0 && cell.level == Elevation::from_level(level))
         .map(|cell| cell.x)
         .collect();
     xs.sort();
     xs
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn graded_copy_switches_only_after_publication_and_keeps_the_map_and_history() {
+    use bdrpg::storage::CreateError;
+    let root = TestDir::new();
+    let source = root.0.join("source");
+    let mut session = Session::create(&source).unwrap();
+    let original = fs::read(source.join("project.json")).unwrap();
+    let active = session.map_id();
+    session.begin_stroke(at(0, 0));
+    session.finish_stroke().unwrap();
+    session.set_start(NodeId(1)).unwrap();
+    session.elevation = "0.6".parse().unwrap();
+    session.begin_stroke(at(0, -1));
+    session.finish_stroke().unwrap();
+    session.set_smooth_uphill(NodeId(1), true).unwrap();
+    let revision = session.revision();
+    let expected = session.map().dungeon().clone();
+    assert!(session.needs_copy());
+
+    let missing_parent = root.0.join("missing").join("copy");
+    assert!(matches!(
+        session.create_copy(&missing_parent),
+        Err(CreateError::NotCreated(_))
+    ));
+    assert!(!missing_parent.exists());
+    assert_eq!(session.directory(), source);
+    assert!(session.unsaved());
+    assert_eq!(session.revision(), revision);
+    assert_eq!(session.map_id(), active);
+    assert_eq!(session.map().dungeon(), &expected);
+
+    let copy = root.0.join("copy");
+    session.create_copy(&copy).unwrap();
+    assert_eq!(session.directory(), copy);
+    assert!(!session.unsaved());
+    assert_eq!(session.revision(), revision);
+    assert_eq!(session.map_id(), active);
+    let loaded = Session::open(&copy, Some(active)).unwrap();
+    assert_eq!(loaded.map().dungeon(), &expected);
+    assert_eq!(loaded.compiled().ramps()[&NodeId(1)].to, NodeId(2));
+    let (_, v3, binding) = Project::open_with_copy(&copy).unwrap();
+    assert!(
+        v3 && binding.is_some(),
+        "explicit creation binds the same on-disk copy for later saves"
+    );
+    assert!(session.undo());
+    assert!(session.undo());
+    assert!(!session.project().requires_v3());
+    assert!(
+        session.needs_copy(),
+        "the open source is still a graded project"
+    );
+    assert!(session.redo());
+    assert!(session.redo());
+    assert_eq!(session.map().dungeon(), &expected);
+    assert!(!session.unsaved());
+    assert_eq!(fs::read(source.join("project.json")).unwrap(), original);
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn smooth_paint_default_is_shared_without_persisting_or_changing_dirty_state() {
+    let root = TestDir::new();
+    let source = root.0.join("base");
+    let mut project = Project::default();
+    let a = project.add_map("A".into(), Dungeon::default()).unwrap();
+    let b = project.add_map("B".into(), Dungeon::default()).unwrap();
+    project.create_new(&source).unwrap();
+    let bytes = fs::read(source.join("project.json")).unwrap();
+    let mut editor = Session::open(&source, Some(a)).unwrap();
+    assert!(!editor.smooth_paint_default());
+    editor.set_smooth_paint_default(true);
+    assert_eq!(editor.revision(), 0);
+    assert!(!editor.unsaved() && !editor.can_undo());
+    assert!(!editor.project().requires_v3());
+
+    let mut authored = Vec::new();
+    for (map, ticks, x) in [(a, 6, 0), (b, 31, 1), (a, -6, 2)] {
+        assert!(editor.open_map(map));
+        editor.elevation = Elevation::from_tenths(ticks).unwrap();
+        assert!(editor.smooth_paint_default(), "map {map:?}, ticks {ticks}");
+        assert!(click(&mut editor, Tool::Floor, at(x, 0)));
+        let cell = Cell {
+            x,
+            z: 0,
+            level: editor.elevation,
+        };
+        let id = editor.map().dungeon().at(cell).unwrap();
+        assert!(editor.map().dungeon().smooth_uphill(id));
+        authored.push((map, id, cell));
+    }
+
+    let copy = root.0.join("copy");
+    editor.create_copy(&copy).unwrap();
+    assert!(editor.smooth_paint_default());
+    editor.set_smooth_paint_default(false);
+    editor.set_smooth_paint_default(true);
+    assert!(!editor.unsaved());
+    let opened = Session::open(&copy, None).unwrap();
+    assert!(!opened.smooth_paint_default());
+    for (map, id, cell) in authored {
+        let dungeon = opened.project().maps()[&map].dungeon();
+        assert_eq!(dungeon.at(cell), Some(id));
+        assert!(dungeon.smooth_uphill(id));
+    }
+    assert_eq!(fs::read(source.join("project.json")).unwrap(), bytes);
+}
+
+#[test]
+fn smooth_paint_default_latches_for_wide_strokes_and_only_changes_new_ids() {
+    for shape in [
+        BrushShape::Freehand,
+        BrushShape::Line,
+        BrushShape::Rectangle,
+    ] {
+        let dir = TestDir::new();
+        let mut editor = session(
+            &dir,
+            &[Cell::new(0, 0, 0), Cell::new(1, 0, 0), Cell::new(1, 0, 1)],
+        );
+        assert!(editor.set_smooth_uphill(NodeId(2), true).unwrap());
+        let original = editor.map().dungeon().floors().clone();
+        let revision = editor.revision();
+        editor.brush_shape = shape;
+        editor.brush_size = BrushSize::Two;
+        editor.set_smooth_paint_default(true);
+        editor.begin_stroke(at(0, 0));
+        editor.set_smooth_paint_default(false);
+        editor.extend_stroke(at(3, 1));
+        assert!(editor.finish_stroke().unwrap());
+        assert_eq!(editor.revision(), revision + 1);
+
+        let map = editor.map().dungeon();
+        let all = map.floors().clone();
+        let added: Vec<_> = all
+            .keys()
+            .copied()
+            .filter(|id| !original.contains_key(id))
+            .collect();
+        assert!(!added.is_empty(), "{shape:?}");
+        assert!(added.iter().all(|&id| map.smooth_uphill(id)), "{shape:?}");
+        assert!(!map.smooth_uphill(NodeId(1)));
+        assert!(map.smooth_uphill(NodeId(2)));
+        assert!(!map.smooth_uphill(NodeId(3)), "other exact elevation");
+        assert!(editor.undo());
+        assert_eq!(editor.revision(), revision);
+        assert_eq!(editor.map().dungeon().floors(), &original);
+        assert!(editor.redo());
+        assert_eq!(editor.map().dungeon().floors(), &all);
+        assert!(added
+            .iter()
+            .all(|&id| editor.map().dungeon().smooth_uphill(id)));
+
+        editor.brush_shape = BrushShape::Freehand;
+        editor.brush_size = BrushSize::One;
+        editor.begin_stroke(at(8, 0));
+        editor.set_smooth_paint_default(true);
+        assert!(editor.finish_stroke().unwrap());
+        let posted = editor.map().dungeon().at(Cell::new(8, 0, 0)).unwrap();
+        assert!(!editor.map().dungeon().smooth_uphill(posted), "{shape:?}");
+        let revision = editor.revision();
+        assert!(!click(&mut editor, Tool::Floor, at(0, 0)));
+        assert_eq!(editor.revision(), revision);
+        assert!(!editor.map().dungeon().smooth_uphill(NodeId(1)));
+        assert!(click(&mut editor, Tool::Erase, at(1, 0)));
+        assert!(!editor.map().dungeon().smooth_uphill(NodeId(2)));
+        assert!(editor.undo());
+        assert!(editor.map().dungeon().smooth_uphill(NodeId(2)));
+    }
+}
+
+#[test]
+fn smooth_paint_default_adds_fill_preferences_in_one_revision() {
+    for mode in [
+        FillMode::Contiguous,
+        FillMode::BoundaryAware,
+        FillMode::AllMatching,
+    ] {
+        let dir = TestDir::new();
+        let border: Vec<_> = ring(-2, -1, 2, 2, -1).collect();
+        let mut editor = session(&dir, &border);
+        editor.elevation = Elevation::from_level(-1);
+        editor.fill_mode = mode;
+        assert!(editor.set_smooth_uphill(NodeId(2), true).unwrap());
+        let revision = editor.revision();
+        let map = editor.map().dungeon();
+        let before = map.floors().clone();
+        editor.set_smooth_paint_default(true);
+        assert!(editor.fill(at(-2, -1)).unwrap());
+        assert_eq!(editor.revision(), revision + 1);
+        let after = editor.map().dungeon().floors().clone();
+        let new: Vec<_> = after
+            .keys()
+            .copied()
+            .filter(|id| !before.contains_key(id))
+            .collect();
+        assert_eq!(new.len(), 4);
+        let preferences = |editor: &Session| {
+            editor
+                .map()
+                .dungeon()
+                .smooth_uphill_tiles()
+                .collect::<BTreeSet<_>>()
+        };
+        let expected: BTreeSet<_> = new.into_iter().chain([NodeId(2)]).collect();
+        assert_eq!(preferences(&editor), expected, "{mode:?}");
+        editor.set_smooth_paint_default(false);
+        assert!(editor.undo());
+        assert_eq!(editor.revision(), revision);
+        assert_eq!(editor.map().dungeon().floors(), &before);
+        assert_eq!(preferences(&editor), BTreeSet::from([NodeId(2)]));
+        assert!(editor.redo());
+        assert_eq!(editor.map().dungeon().floors(), &after);
+        assert_eq!(preferences(&editor), expected);
+    }
+}
+
+#[test]
+fn smooth_paint_default_leaves_no_partial_preference_after_rejection() {
+    let dir = TestDir::new();
+    let rim: Vec<_> = ring(2, 4, 2, 1, 0).collect();
+    let mut editor = session_with(
+        &dir,
+        &rim,
+        &[Edit::Paint(NodeId(u64::MAX - 1), Cell::new(-8, -8, 0))],
+    );
+    editor.set_smooth_paint_default(true);
+    let before = editor.map().dungeon().clone();
+    let expected = MapEditError::Edit(EditError::IdExhausted);
+    assert!(matches!(editor.fill(at(2, 4)), Err(FillError::Edit(err)) if err == expected));
+    editor.begin_stroke(at(10, 0));
+    editor.extend_stroke(at(11, 0));
+    assert_eq!(editor.finish_stroke(), Err(expected));
+    assert_eq!(editor.map().dungeon(), &before);
+    assert_eq!(
+        editor.map().dungeon().next_node_id(),
+        Some(NodeId(u64::MAX))
+    );
+    assert_eq!(editor.revision(), 0);
+    assert!(!editor.unsaved() && !editor.can_undo());
+    assert!(editor.smooth_paint_default());
+}
+
+#[test]
+fn fractional_strokes_and_fill_edit_only_the_exact_level_in_the_edit_band() {
+    let dir = TestDir::new();
+    let mut session = session(&dir, &[Cell::new(0, 0, -1)]);
+    let tenth = Elevation::from_tenths(-6).unwrap();
+    let start = Cell {
+        x: 0,
+        z: 0,
+        level: tenth,
+    };
+    session.elevation = tenth;
+    session.begin_stroke(at(0, 0));
+    session.extend_stroke(at(1, 0));
+    assert!(session.finish_stroke().unwrap());
+    assert_eq!(session.map().dungeon().at(start), Some(NodeId(2)));
+    session.tool = Tool::Door;
+    session.begin_stroke((0.98, 0.5));
+    assert!(session.finish_stroke().unwrap());
+    let edge = start.edge(Side::East);
+    assert_eq!(
+        session.map().dungeon().boundaries()[&edge].kind,
+        BoundaryKind::Door
+    );
+    session.tool = Tool::Fill;
+    assert!(session.fill(at(0, 0)).unwrap());
+    assert_eq!(session.map().dungeon().floors().len(), 1);
+    assert_eq!(row(&session, -1), [0]);
+    assert!(session.undo());
+    assert_eq!(session.map().dungeon().at(start), Some(NodeId(2)));
+    assert!(session.map().dungeon().boundaries().contains_key(&edge));
+
+    for tick in [-121, 121] {
+        session.elevation = Elevation::from_tenths(tick).unwrap();
+        assert!(matches!(session.fill(at(0, 0)), Err(FillError::Elevation)));
+        session.tool = Tool::Floor;
+        assert!(!session.would_change(at(0, 0)));
+    }
+    assert!(session.can_redo());
 }
 
 #[test]
@@ -125,7 +409,7 @@ fn erasing_removes_floors_at_the_active_elevation_only() {
         &[Cell::new(0, 0, 0), Cell::new(1, 0, 0), Cell::new(0, 0, 4)],
     );
     session.tool = Tool::Erase;
-    session.elevation = Elevation(4);
+    session.elevation = Elevation::from_level(4);
     session.begin_stroke(at(-1, 0));
     session.extend_stroke(at(1, 0));
     assert!(session.finish_stroke().unwrap());
@@ -506,7 +790,7 @@ fn faces_at_different_elevations_keep_their_own_records() {
     let (low, high) = (Cell::new(0, 0, 0), Cell::new(1, 0, 1));
     let mut session = session(&dir, &[low, high]);
     assert!(click(&mut session, Tool::Wall, (0.9, 0.5)));
-    session.elevation = Elevation(1);
+    session.elevation = Elevation::from_level(1);
     assert!(click(&mut session, Tool::Door, (1.1, 0.5)));
     let wall = boundary(&session, low, Side::East).unwrap();
     let door = boundary(&session, high, Side::West).unwrap();
@@ -798,14 +1082,14 @@ fn strokes_stay_within_the_editable_elevations_and_other_levels_still_open() {
     let dir = TestDir::new();
     let mut session = session(&dir, &[Cell::new(0, 0, 13), Cell::new(0, 0, -13)]);
     assert_eq!(EDITABLE_ELEVATIONS, -12..=12);
-    assert_eq!(session.elevation, Elevation(13));
+    assert_eq!(session.elevation, Elevation::from_level(13));
     assert_eq!(row(&session, 13), [0]);
     for (level, tool, point) in [
         (13, Tool::Floor, at(1, 0)),
         (-13, Tool::Erase, at(0, 0)),
         (13, Tool::Wall, (0.5, 0.1)),
     ] {
-        session.elevation = Elevation(level);
+        session.elevation = Elevation::from_level(level);
         session.tool = tool;
         assert!(!session.editable());
         assert!(!session.would_change(point));
@@ -815,7 +1099,7 @@ fn strokes_stay_within_the_editable_elevations_and_other_levels_still_open() {
     }
     assert!(!session.can_undo());
 
-    session.elevation = Elevation(12);
+    session.elevation = Elevation::from_level(12);
     session.tool = Tool::Floor;
     assert!(session.editable());
     session.begin_stroke(at(0, 0));
@@ -867,10 +1151,10 @@ fn save_as_asks_before_replacing_only_another_readable_project() {
 fn opening_the_open_map_keeps_the_elevation_and_stroke() {
     let dir = TestDir::new();
     let mut session = session(&dir, &[Cell::new(0, 0, 0)]);
-    session.elevation = Elevation(3);
+    session.elevation = Elevation::from_level(3);
     session.begin_stroke(at(1, 0));
     assert!(session.open_map(MapId(1)));
-    assert_eq!(session.elevation, Elevation(3));
+    assert_eq!(session.elevation, Elevation::from_level(3));
     assert!(session.stroke().is_some());
 }
 
@@ -944,7 +1228,7 @@ fn floor_and_erase_rectangles_cover_the_inclusive_area_at_one_elevation() {
     let stacked = Cell::new(0, 0, 1);
     let existing = Cell::new(0, 0, 0);
     let mut editor = session(&dir, &[stacked, existing]);
-    editor.elevation = Elevation(0);
+    editor.elevation = Elevation::from_level(0);
     editor.brush_shape = BrushShape::Rectangle;
     editor.brush_size = BrushSize::Three;
     editor.begin_stroke(at(1, 1));
@@ -980,6 +1264,43 @@ fn floor_and_erase_rectangles_cover_the_inclusive_area_at_one_elevation() {
     assert_eq!(floors(&editor), [stacked].into_iter().collect());
     assert!(editor.undo());
     assert_eq!(floors(&editor), room);
+}
+
+#[test]
+fn preview_at_an_exact_height_matches_the_stroke_without_changing_the_brush() {
+    let dir = TestDir::new();
+    let mut s = session(&dir, &[]);
+    let level = "1.4".parse().unwrap();
+    let brush = "0.5".parse().unwrap();
+    let at = (0.5, 0.1);
+    s.elevation = level;
+    s.begin_stroke(at);
+    assert!(s.finish_stroke().unwrap());
+    s.elevation = brush;
+    for tool in [Tool::Wall, Tool::Erase] {
+        let before = s.map().dungeon().clone();
+        s.tool = tool;
+        assert!(!s.would_change(at));
+        assert!(s.would_change_at(at, level));
+        let preview = s.preview_stroke_at(at, level).unwrap();
+        assert!(s.preview_stroke_at(at, Elevation::from_level(13)).is_none());
+        assert_eq!(s.elevation, brush);
+        assert!(s.stroke().is_none());
+        assert_eq!(s.revision(), 1);
+        assert_eq!(s.map().dungeon(), &before);
+        s.elevation = level;
+        s.begin_stroke(at);
+        let stroke = s.stroke().unwrap();
+        assert_eq!(preview.edges(), stroke.edges());
+        assert_eq!(preview.cells(), stroke.cells());
+        assert!(s.finish_stroke().unwrap());
+        let next = s.map().dungeon().next_boundary_id();
+        assert!(s.undo());
+        assert_eq!(s.map().dungeon().next_boundary_id(), next);
+        assert_eq!(s.map().dungeon().floors(), before.floors());
+        assert_eq!(s.map().dungeon().boundaries(), before.boundaries());
+        s.elevation = brush;
+    }
 }
 
 #[test]
@@ -1291,7 +1612,7 @@ fn fill_refuses_elevations_outside_the_editor_range() {
     let cells = [Cell::new(0, 0, -13), Cell::new(0, 0, 13)];
     let mut editor = session(&dir, &cells);
     for level in [-13, 13] {
-        editor.elevation = Elevation(level);
+        editor.elevation = Elevation::from_level(level);
         assert!(matches!(editor.fill(at(0, 0)), Err(FillError::Elevation)));
     }
     assert_eq!(floors(&editor), cells.into_iter().collect());
@@ -1382,7 +1703,7 @@ fn diagnostics_distinguish_parallel_portals_from_their_blocker_across_rejections
     let ceiling = Surface {
         min: [8, 0],
         max: [12, 4],
-        level: Elevation(4),
+        level: Elevation::from_level(4),
     };
     let mut editor = session_with(
         &dir,

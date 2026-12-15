@@ -1,0 +1,6 @@
+REJECTED closed-contact-interval: exact_roof_tangency_on_a_ramp_is_clear_after_translation_and_in_reverse
+REJECTED snap-away-subgrid: tiny_positive_overlap_does_not_disappear_at_large_signed_coordinates
+REJECTED distant-solver-switch: toggling_a_distant_ramp_keeps_the_existing_ordinary_clearance_result
+REJECTED forget-interior-legacy-sweep: a_ramp_does_not_intrude_into_an_old_flights_arrival_or_interior
+REJECTED coarse-legacy-overlap: an_overhead_flight_can_block_the_ramp_without_being_changed_or_suppressing_its_shape
+Restored clean correction: test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

@@ -1,0 +1,7 @@
+[package]
+name = "r1b-kernel-check"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+bdrpg = { path = "../review-grade-r1b-kernel" }

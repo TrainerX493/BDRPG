@@ -1,0 +1,87 @@
+binding-red
+    Finished `test` profile [unoptimized] target(s) in 0.19s
+running 11 tests
+test an_overlapping_cooperative_save_never_enters_the_write_phase ... ok
+test different_bytes_on_the_same_inode_and_timestamp_are_refused ... ok
+test a_stale_cooperative_editor_cannot_save_over_a_newer_revision ... ok
+test moving_the_identical_manifest_into_a_different_directory_does_not_preserve_binding ... ok
+test a_stale_model_cannot_borrow_a_fresh_binding_for_the_same_path ... FAILED
+test an_independently_reopened_binding_stays_with_its_own_document ... FAILED
+test independently_created_identical_documents_cannot_swap_bindings ... FAILED
+test readable_unmarked_unknown_and_mixed_copies_do_not_authorize_save ... ok
+test a_fresh_graded_copy_can_be_saved_again_after_reopening_with_whole_levels ... ok
+test deliberately_created_copies_of_one_document_keep_separate_valid_bindings ... ok
+test removed_replaced_or_unreadable_manifests_are_never_recreated ... ok
+test result: FAILED. 8 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+binding-green
+    Finished `test` profile [unoptimized] target(s) in 1.00s
+running 6 tests
+test failed_encoding_leaves_no_project_or_staging_files ... ok
+test refuses_paths_that_fit_the_folder_but_not_its_manifest ... ok
+test refuses_occupied_names_before_encoding_even_for_dangling_links ... ok
+test refuses_an_empty_folder_created_during_encoding ... ok
+test only_a_complete_project_appears_at_the_new_name ... ok
+test the_first_published_project_wins ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+running 7 tests
+test one_fractional_custom_surface_keeps_v3_even_with_no_smooth_tiles ... ok
+test v3_requires_an_explicit_smooth_uphill_field ... ok
+test v3_rejects_ambiguous_or_invalid_heights_and_smooth_owners ... ok
+test a_dormant_smooth_override_alone_selects_v3_through_undo_redo_and_reopen ... ok
+test a_whole_only_source_can_still_be_v3 ... ok
+test a_new_project_uses_tenths_only_for_maps_that_need_them ... ok
+test a_fixed_graded_project_keeps_signed_tenths_metadata_and_retired_ids ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+running 11 tests
+test an_overlapping_cooperative_save_never_enters_the_write_phase ... ok
+test different_bytes_on_the_same_inode_and_timestamp_are_refused ... ok
+test a_stale_cooperative_editor_cannot_save_over_a_newer_revision ... ok
+test moving_the_identical_manifest_into_a_different_directory_does_not_preserve_binding ... ok
+test a_stale_model_cannot_borrow_a_fresh_binding_for_the_same_path ... ok
+test an_independently_reopened_binding_stays_with_its_own_document ... ok
+test readable_unmarked_unknown_and_mixed_copies_do_not_authorize_save ... ok
+test a_fresh_graded_copy_can_be_saved_again_after_reopening_with_whole_levels ... ok
+test independently_created_identical_documents_cannot_swap_bindings ... ok
+test deliberately_created_copies_of_one_document_keep_separate_valid_bindings ... ok
+test removed_replaced_or_unreadable_manifests_are_never_recreated ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+    Finished `dev` profile [unoptimized] target(s) in 0.48s
+    Finished `test` profile [unoptimized] target(s) in 0.02s
+initial parent sync failure: complete copy reported with usable binding
+write: expected status, bytes and staging cleanup
+file-sync: expected status, bytes and staging cleanup
+publish: expected status, bytes and staging cleanup
+late-writer: expected status, bytes and staging cleanup
+directory-sync: expected status, bytes and staging cleanup
+    Finished `release` profile [optimized] target(s) in 9.86s
+running 6 tests
+test refuses_paths_that_fit_the_folder_but_not_its_manifest ... ok
+test failed_encoding_leaves_no_project_or_staging_files ... ok
+test refuses_occupied_names_before_encoding_even_for_dangling_links ... ok
+test refuses_an_empty_folder_created_during_encoding ... ok
+test only_a_complete_project_appears_at_the_new_name ... ok
+test the_first_published_project_wins ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+running 7 tests
+test one_fractional_custom_surface_keeps_v3_even_with_no_smooth_tiles ... ok
+test v3_requires_an_explicit_smooth_uphill_field ... ok
+test v3_rejects_ambiguous_or_invalid_heights_and_smooth_owners ... ok
+test a_dormant_smooth_override_alone_selects_v3_through_undo_redo_and_reopen ... ok
+test a_new_project_uses_tenths_only_for_maps_that_need_them ... ok
+test a_whole_only_source_can_still_be_v3 ... ok
+test a_fixed_graded_project_keeps_signed_tenths_metadata_and_retired_ids ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+running 11 tests
+test different_bytes_on_the_same_inode_and_timestamp_are_refused ... ok
+test an_overlapping_cooperative_save_never_enters_the_write_phase ... ok
+test a_stale_cooperative_editor_cannot_save_over_a_newer_revision ... ok
+test a_stale_model_cannot_borrow_a_fresh_binding_for_the_same_path ... ok
+test moving_the_identical_manifest_into_a_different_directory_does_not_preserve_binding ... ok
+test an_independently_reopened_binding_stays_with_its_own_document ... ok
+test deliberately_created_copies_of_one_document_keep_separate_valid_bindings ... ok
+test readable_unmarked_unknown_and_mixed_copies_do_not_authorize_save ... ok
+test a_fresh_graded_copy_can_be_saved_again_after_reopening_with_whole_levels ... ok
+test independently_created_identical_documents_cannot_swap_bindings ... ok
+test removed_replaced_or_unreadable_manifests_are_never_recreated ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s

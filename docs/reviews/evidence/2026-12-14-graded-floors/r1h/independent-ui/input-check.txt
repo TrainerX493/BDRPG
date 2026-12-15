@@ -1,0 +1,9 @@
+first-click 42 shot records; SHA-256 and CRC match; crop flags 0
+nudge 62 shot records; SHA-256 and CRC match; crop flags 3
+ordered 76 shot records; SHA-256 and CRC match; crop flags 12
+caret 102 shot records; SHA-256 and CRC match; crop flags 18
+  1 Floor tenths [10, 60, 10, 10, 104, -4, 24, -6] Fill #9 at -0.6 1
+  1.5 Floor tenths [10, 60, 10, 10, 104, -4, 24, -6] Fill #9 at -0.6 1
+caret-controls 62 shot records; SHA-256 and CRC match; crop flags 10
+  1 Floor tenths [-14, 94, 6] Fill #9 at -0.6 3
+  1.5 Floor tenths [-14, 94, 6] Fill #9 at -0.6 3

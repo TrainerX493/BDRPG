@@ -1,0 +1,316 @@
+   Compiling grade-keyboard-f1 v0.1.0 (<scratch>/supplement/desktop)
+    Finished `test` profile [unoptimized] target(s) in 5.89s
+     Running unittests src/main.rs (desktop/target/debug/build/grade-keyboard-f1/f11ea7746cf9b0be/out/grade_keyboard_f1-f11ea7746cf9b0be)
+
+running 3 tests
+test workspace::tests::r1f_elevation_keyboard_boundaries ... F1 1 adapter=false split=false fill=false [Sp T] dest=true walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=false fill=false [Enter T] dest=true walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=false fill=false [U Enter T] dest=true walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=false fill=true [U Enter T] dest=true walls_changed=false height=32 id=9 rev=8>8>9>8>9
+F1 1 adapter=false split=false fill=false [A 6 Enter T] dest=true walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=false fill=true [A - 0 . 6 Enter T] dest=true walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1 adapter=false split=false fill=false [U T T] dest=true walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=false fill=false [A 6 T T] dest=true walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=false fill=true [A - 0 . 6 T T] dest=true walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1 adapter=false split=false fill=false [U Enter ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=false fill=true [U Enter ST] dest=false walls_changed=false height=32 id=9 rev=8>8>9>8>9
+F1 1 adapter=false split=false fill=false [A 6 Enter ST] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=false fill=true [A - 0 . 6 Enter ST] dest=false walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1 adapter=false split=false fill=false [U ST ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=false fill=false [A 6 ST ST] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=false fill=false [Sp ST] dest=false walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=false fill=false [U Sp ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=false fill=false [U Sp T] dest=true walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=false fill=false [A 6 Sp T] dest=true walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=false fill=false [A Sp T] dest=true unchanged; no later press
+F1 1 adapter=false split=false fill=false [A - Enter T] dest=true unchanged; no later press
+F1 1 adapter=false split=false fill=false [A - Enter ST] dest=false unchanged; no later press
+F1 1 adapter=false split=false fill=false [A - T T] dest=true unchanged; no later press
+F1 1 adapter=false split=false fill=false [A x Enter T] dest=true unchanged; no later press
+F1 1 adapter=false split=false fill=false [T Sp] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1 adapter=false split=false fill=false [T Enter] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1 adapter=false split=false fill=false [U T Enter] dest=true walls_changed=true height=32 id=1 rev=0>1>2>1>2
+F1 1 adapter=false split=false fill=false [U T Sp] dest=true walls_changed=true height=32 id=1 rev=0>1>2>1>2
+F1 1 adapter=false split=false fill=false [Sp T Enter] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1 adapter=false split=false fill=false [Sp T Sp] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1 adapter=false split=false fill=false [T U] dest=true walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=false fill=false [U Enter 6 T] dest=true walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=false fill=false [U Enter 6 ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=false fill=false [A 6 Enter U T] dest=true walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=false fill=false [A 6 Esc] dest=false unchanged; no later press
+F1 1 adapter=false split=false fill=false [A - Esc] dest=false unchanged; no later press
+F1 1 adapter=false split=true fill=false [Sp T] dest=true walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=true fill=false [Enter T] dest=false walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=true fill=false [U Enter T] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=true fill=true [U Enter T] dest=false walls_changed=false height=32 id=9 rev=8>8>9>8>9
+F1 1 adapter=false split=true fill=false [A 6 Enter T] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=true fill=true [A - 0 . 6 Enter T] dest=false walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1 adapter=false split=true fill=false [U T T] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=true fill=false [A 6 T T] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=true fill=true [A - 0 . 6 T T] dest=false walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1 adapter=false split=true fill=false [U Enter ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=true fill=true [U Enter ST] dest=false walls_changed=false height=32 id=9 rev=8>8>9>8>9
+F1 1 adapter=false split=true fill=false [A 6 Enter ST] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=true fill=true [A - 0 . 6 Enter ST] dest=false walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1 adapter=false split=true fill=false [U ST ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=true fill=false [A 6 ST ST] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=true fill=false [Sp ST] dest=false walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=true fill=false [U Sp ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=true fill=false [U Sp T] dest=true walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=true fill=false [A 6 Sp T] dest=true walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=true fill=false [A Sp T] dest=true unchanged; no later press
+F1 1 adapter=false split=true fill=false [A - Enter T] dest=false unchanged; no later press
+F1 1 adapter=false split=true fill=false [A - Enter ST] dest=false unchanged; no later press
+F1 1 adapter=false split=true fill=false [A - T T] dest=false unchanged; no later press
+F1 1 adapter=false split=true fill=false [A x Enter T] dest=false unchanged; no later press
+F1 1 adapter=false split=true fill=false [T Sp] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1 adapter=false split=true fill=false [T Enter] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1 adapter=false split=true fill=false [U T Enter] dest=true walls_changed=true height=32 id=1 rev=0>1>2>1>2
+F1 1 adapter=false split=true fill=false [U T Sp] dest=true walls_changed=true height=32 id=1 rev=0>1>2>1>2
+F1 1 adapter=false split=true fill=false [Sp T Enter] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1 adapter=false split=true fill=false [Sp T Sp] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1 adapter=false split=true fill=false [T U] dest=true walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=true fill=false [U Enter 6 T] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=true fill=false [U Enter 6 ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=true fill=false [A 6 Enter U T] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=false split=true fill=false [A 6 Esc] dest=false unchanged; no later press
+F1 1 adapter=false split=true fill=false [A - Esc] dest=false unchanged; no later press
+F1 1 adapter=true split=false fill=false [Sp T] dest=true walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=false fill=false [Enter T] dest=true walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=false fill=false [U Enter T] dest=true walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=false fill=true [U Enter T] dest=true walls_changed=false height=32 id=9 rev=8>8>9>8>9
+F1 1 adapter=true split=false fill=false [A 6 Enter T] dest=true walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=false fill=true [A - 0 . 6 Enter T] dest=true walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1 adapter=true split=false fill=false [U T T] dest=true walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=false fill=false [A 6 T T] dest=true walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=false fill=true [A - 0 . 6 T T] dest=true walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1 adapter=true split=false fill=false [U Enter ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=false fill=true [U Enter ST] dest=false walls_changed=false height=32 id=9 rev=8>8>9>8>9
+F1 1 adapter=true split=false fill=false [A 6 Enter ST] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=false fill=true [A - 0 . 6 Enter ST] dest=false walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1 adapter=true split=false fill=false [U ST ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=false fill=false [A 6 ST ST] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=false fill=false [Sp ST] dest=false walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=false fill=false [U Sp ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=false fill=false [U Sp T] dest=true walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=false fill=false [A 6 Sp T] dest=true walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=false fill=false [A Sp T] dest=true unchanged; no later press
+F1 1 adapter=true split=false fill=false [A - Enter T] dest=true unchanged; no later press
+F1 1 adapter=true split=false fill=false [A - Enter ST] dest=false unchanged; no later press
+F1 1 adapter=true split=false fill=false [A - T T] dest=true unchanged; no later press
+F1 1 adapter=true split=false fill=false [A x Enter T] dest=true unchanged; no later press
+F1 1 adapter=true split=false fill=false [T Sp] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1 adapter=true split=false fill=false [T Enter] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1 adapter=true split=false fill=false [U T Enter] dest=true walls_changed=true height=32 id=1 rev=0>1>2>1>2
+F1 1 adapter=true split=false fill=false [U T Sp] dest=true walls_changed=true height=32 id=1 rev=0>1>2>1>2
+F1 1 adapter=true split=false fill=false [Sp T Enter] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1 adapter=true split=false fill=false [Sp T Sp] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1 adapter=true split=false fill=false [T U] dest=true walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=false fill=false [U Enter 6 T] dest=true walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=false fill=false [U Enter 6 ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=false fill=false [A 6 Enter U T] dest=true walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=false fill=false [A 6 Esc] dest=false unchanged; no later press
+F1 1 adapter=true split=false fill=false [A - Esc] dest=false unchanged; no later press
+F1 1 adapter=true split=true fill=false [Sp T] dest=true walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=true fill=false [Enter T] dest=false walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=true fill=false [U Enter T] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=true fill=true [U Enter T] dest=false walls_changed=false height=32 id=9 rev=8>8>9>8>9
+F1 1 adapter=true split=true fill=false [A 6 Enter T] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=true fill=true [A - 0 . 6 Enter T] dest=false walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1 adapter=true split=true fill=false [U T T] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=true fill=false [A 6 T T] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=true fill=true [A - 0 . 6 T T] dest=false walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1 adapter=true split=true fill=false [U Enter ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=true fill=true [U Enter ST] dest=false walls_changed=false height=32 id=9 rev=8>8>9>8>9
+F1 1 adapter=true split=true fill=false [A 6 Enter ST] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=true fill=true [A - 0 . 6 Enter ST] dest=false walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1 adapter=true split=true fill=false [U ST ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=true fill=false [A 6 ST ST] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=true fill=false [Sp ST] dest=false walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=true fill=false [U Sp ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=true fill=false [U Sp T] dest=true walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=true fill=false [A 6 Sp T] dest=true walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=true fill=false [A Sp T] dest=true unchanged; no later press
+F1 1 adapter=true split=true fill=false [A - Enter T] dest=false unchanged; no later press
+F1 1 adapter=true split=true fill=false [A - Enter ST] dest=false unchanged; no later press
+F1 1 adapter=true split=true fill=false [A - T T] dest=false unchanged; no later press
+F1 1 adapter=true split=true fill=false [A x Enter T] dest=false unchanged; no later press
+F1 1 adapter=true split=true fill=false [T Sp] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1 adapter=true split=true fill=false [T Enter] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1 adapter=true split=true fill=false [U T Enter] dest=true walls_changed=true height=32 id=1 rev=0>1>2>1>2
+F1 1 adapter=true split=true fill=false [U T Sp] dest=true walls_changed=true height=32 id=1 rev=0>1>2>1>2
+F1 1 adapter=true split=true fill=false [Sp T Enter] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1 adapter=true split=true fill=false [Sp T Sp] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1 adapter=true split=true fill=false [T U] dest=true walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=true fill=false [U Enter 6 T] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=true fill=false [U Enter 6 ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=true fill=false [A 6 Enter U T] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1 adapter=true split=true fill=false [A 6 Esc] dest=false unchanged; no later press
+F1 1 adapter=true split=true fill=false [A - Esc] dest=false unchanged; no later press
+F1 1.5 adapter=false split=false fill=false [Sp T] dest=true walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=false fill=false [Enter T] dest=true walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=false fill=false [U Enter T] dest=true walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=false fill=true [U Enter T] dest=true walls_changed=false height=32 id=9 rev=8>8>9>8>9
+F1 1.5 adapter=false split=false fill=false [A 6 Enter T] dest=true walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=false fill=true [A - 0 . 6 Enter T] dest=true walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1.5 adapter=false split=false fill=false [U T T] dest=true walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=false fill=false [A 6 T T] dest=true walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=false fill=true [A - 0 . 6 T T] dest=true walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1.5 adapter=false split=false fill=false [U Enter ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=false fill=true [U Enter ST] dest=false walls_changed=false height=32 id=9 rev=8>8>9>8>9
+F1 1.5 adapter=false split=false fill=false [A 6 Enter ST] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=false fill=true [A - 0 . 6 Enter ST] dest=false walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1.5 adapter=false split=false fill=false [U ST ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=false fill=false [A 6 ST ST] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=false fill=false [Sp ST] dest=false walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=false fill=false [U Sp ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=false fill=false [U Sp T] dest=true walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=false fill=false [A 6 Sp T] dest=true walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=false fill=false [A Sp T] dest=true unchanged; no later press
+F1 1.5 adapter=false split=false fill=false [A - Enter T] dest=true unchanged; no later press
+F1 1.5 adapter=false split=false fill=false [A - Enter ST] dest=false unchanged; no later press
+F1 1.5 adapter=false split=false fill=false [A - T T] dest=true unchanged; no later press
+F1 1.5 adapter=false split=false fill=false [A x Enter T] dest=true unchanged; no later press
+F1 1.5 adapter=false split=false fill=false [T Sp] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=false split=false fill=false [T Enter] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=false split=false fill=false [U T Enter] dest=true walls_changed=true height=32 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=false split=false fill=false [U T Sp] dest=true walls_changed=true height=32 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=false split=false fill=false [Sp T Enter] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=false split=false fill=false [Sp T Sp] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=false split=false fill=false [T U] dest=true walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=false fill=false [U Enter 6 T] dest=true walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=false fill=false [U Enter 6 ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=false fill=false [A 6 Enter U T] dest=true walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=false fill=false [A 6 Esc] dest=false unchanged; no later press
+F1 1.5 adapter=false split=false fill=false [A - Esc] dest=false unchanged; no later press
+F1 1.5 adapter=false split=true fill=false [Sp T] dest=true walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=true fill=false [Enter T] dest=false walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=true fill=false [U Enter T] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=true fill=true [U Enter T] dest=false walls_changed=false height=32 id=9 rev=8>8>9>8>9
+F1 1.5 adapter=false split=true fill=false [A 6 Enter T] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=true fill=true [A - 0 . 6 Enter T] dest=false walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1.5 adapter=false split=true fill=false [U T T] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=true fill=false [A 6 T T] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=true fill=true [A - 0 . 6 T T] dest=false walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1.5 adapter=false split=true fill=false [U Enter ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=true fill=true [U Enter ST] dest=false walls_changed=false height=32 id=9 rev=8>8>9>8>9
+F1 1.5 adapter=false split=true fill=false [A 6 Enter ST] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=true fill=true [A - 0 . 6 Enter ST] dest=false walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1.5 adapter=false split=true fill=false [U ST ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=true fill=false [A 6 ST ST] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=true fill=false [Sp ST] dest=false walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=true fill=false [U Sp ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=true fill=false [U Sp T] dest=true walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=true fill=false [A 6 Sp T] dest=true walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=true fill=false [A Sp T] dest=true unchanged; no later press
+F1 1.5 adapter=false split=true fill=false [A - Enter T] dest=false unchanged; no later press
+F1 1.5 adapter=false split=true fill=false [A - Enter ST] dest=false unchanged; no later press
+F1 1.5 adapter=false split=true fill=false [A - T T] dest=false unchanged; no later press
+F1 1.5 adapter=false split=true fill=false [A x Enter T] dest=false unchanged; no later press
+F1 1.5 adapter=false split=true fill=false [T Sp] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=false split=true fill=false [T Enter] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=false split=true fill=false [U T Enter] dest=true walls_changed=true height=32 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=false split=true fill=false [U T Sp] dest=true walls_changed=true height=32 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=false split=true fill=false [Sp T Enter] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=false split=true fill=false [Sp T Sp] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=false split=true fill=false [T U] dest=true walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=true fill=false [U Enter 6 T] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=true fill=false [U Enter 6 ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=true fill=false [A 6 Enter U T] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=false split=true fill=false [A 6 Esc] dest=false unchanged; no later press
+F1 1.5 adapter=false split=true fill=false [A - Esc] dest=false unchanged; no later press
+F1 1.5 adapter=true split=false fill=false [Sp T] dest=true walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=false fill=false [Enter T] dest=true walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=false fill=false [U Enter T] dest=true walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=false fill=true [U Enter T] dest=true walls_changed=false height=32 id=9 rev=8>8>9>8>9
+F1 1.5 adapter=true split=false fill=false [A 6 Enter T] dest=true walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=false fill=true [A - 0 . 6 Enter T] dest=true walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1.5 adapter=true split=false fill=false [U T T] dest=true walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=false fill=false [A 6 T T] dest=true walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=false fill=true [A - 0 . 6 T T] dest=true walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1.5 adapter=true split=false fill=false [U Enter ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=false fill=true [U Enter ST] dest=false walls_changed=false height=32 id=9 rev=8>8>9>8>9
+F1 1.5 adapter=true split=false fill=false [A 6 Enter ST] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=false fill=true [A - 0 . 6 Enter ST] dest=false walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1.5 adapter=true split=false fill=false [U ST ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=false fill=false [A 6 ST ST] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=false fill=false [Sp ST] dest=false walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=false fill=false [U Sp ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=false fill=false [U Sp T] dest=true walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=false fill=false [A 6 Sp T] dest=true walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=false fill=false [A Sp T] dest=true unchanged; no later press
+F1 1.5 adapter=true split=false fill=false [A - Enter T] dest=true unchanged; no later press
+F1 1.5 adapter=true split=false fill=false [A - Enter ST] dest=false unchanged; no later press
+F1 1.5 adapter=true split=false fill=false [A - T T] dest=true unchanged; no later press
+F1 1.5 adapter=true split=false fill=false [A x Enter T] dest=true unchanged; no later press
+F1 1.5 adapter=true split=false fill=false [T Sp] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=true split=false fill=false [T Enter] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=true split=false fill=false [U T Enter] dest=true walls_changed=true height=32 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=true split=false fill=false [U T Sp] dest=true walls_changed=true height=32 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=true split=false fill=false [Sp T Enter] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=true split=false fill=false [Sp T Sp] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=true split=false fill=false [T U] dest=true walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=false fill=false [U Enter 6 T] dest=true walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=false fill=false [U Enter 6 ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=false fill=false [A 6 Enter U T] dest=true walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=false fill=false [A 6 Esc] dest=false unchanged; no later press
+F1 1.5 adapter=true split=false fill=false [A - Esc] dest=false unchanged; no later press
+F1 1.5 adapter=true split=true fill=false [Sp T] dest=true walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=true fill=false [Enter T] dest=false walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=true fill=false [U Enter T] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=true fill=true [U Enter T] dest=false walls_changed=false height=32 id=9 rev=8>8>9>8>9
+F1 1.5 adapter=true split=true fill=false [A 6 Enter T] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=true fill=true [A - 0 . 6 Enter T] dest=false walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1.5 adapter=true split=true fill=false [U T T] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=true fill=false [A 6 T T] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=true fill=true [A - 0 . 6 T T] dest=false walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1.5 adapter=true split=true fill=false [U Enter ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=true fill=true [U Enter ST] dest=false walls_changed=false height=32 id=9 rev=8>8>9>8>9
+F1 1.5 adapter=true split=true fill=false [A 6 Enter ST] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=true fill=true [A - 0 . 6 Enter ST] dest=false walls_changed=false height=-6 id=9 rev=8>8>9>8>9
+F1 1.5 adapter=true split=true fill=false [U ST ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=true fill=false [A 6 ST ST] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=true fill=false [Sp ST] dest=false walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=true fill=false [U Sp ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=true fill=false [U Sp T] dest=true walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=true fill=false [A 6 Sp T] dest=true walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=true fill=false [A Sp T] dest=true unchanged; no later press
+F1 1.5 adapter=true split=true fill=false [A - Enter T] dest=false unchanged; no later press
+F1 1.5 adapter=true split=true fill=false [A - Enter ST] dest=false unchanged; no later press
+F1 1.5 adapter=true split=true fill=false [A - T T] dest=false unchanged; no later press
+F1 1.5 adapter=true split=true fill=false [A x Enter T] dest=false unchanged; no later press
+F1 1.5 adapter=true split=true fill=false [T Sp] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=true split=true fill=false [T Enter] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=true split=true fill=false [U T Enter] dest=true walls_changed=true height=32 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=true split=true fill=false [U T Sp] dest=true walls_changed=true height=32 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=true split=true fill=false [Sp T Enter] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=true split=true fill=false [Sp T Sp] dest=true walls_changed=true height=31 id=1 rev=0>1>2>1>2
+F1 1.5 adapter=true split=true fill=false [T U] dest=true walls_changed=false height=31 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=true fill=false [U Enter 6 T] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=true fill=false [U Enter 6 ST] dest=false walls_changed=false height=32 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=true fill=false [A 6 Enter U T] dest=false walls_changed=false height=60 id=1 rev=0>0>1>0>1
+F1 1.5 adapter=true split=true fill=false [A 6 Esc] dest=false unchanged; no later press
+F1 1.5 adapter=true split=true fill=false [A - Esc] dest=false unchanged; no later press
+ok
+test workspace::tests::r1f_invalid_submit_and_first_press ... INVALID 1 [A - Enter T] key packet then map press/release in same synthetic update; no edit
+INVALID 1 [A - Enter ST] key packet then map press/release in same synthetic update; no edit
+INVALID 1 [A x T T] key packet then map press/release in same synthetic update; no edit
+INVALID 1 [A x ST ST] key packet then map press/release in same synthetic update; no edit
+INVALID 1 [A - Esc] key packet then map press/release in same synthetic update; no edit
+INVALID 1.5 [A - Enter T] key packet then map press/release in same synthetic update; no edit
+INVALID 1.5 [A - Enter ST] key packet then map press/release in same synthetic update; no edit
+INVALID 1.5 [A x T T] key packet then map press/release in same synthetic update; no edit
+INVALID 1.5 [A x ST ST] key packet then map press/release in same synthetic update; no edit
+INVALID 1.5 [A - Esc] key packet then map press/release in same synthetic update; no edit
+ok
+test workspace::tests::r1f_outgoing_text_stops_at_submit ... SUFFIX 1 [A 6 Enter 1 T 3] height=60 suffix=3 destination=right
+SUFFIX 1 [A 6 Enter 1 ST 3] height=60 suffix=3 destination=left (next update)
+SUFFIX 1 [A 6 Enter 1 T T 3] height=60 suffix=3 destination=right
+SUFFIX 1 [A 6 Enter 1 ST ST 3] height=60 suffix=3 destination=left (next update)
+SUFFIX 1.5 [A 6 Enter 1 T 3] height=60 suffix=3 destination=right
+SUFFIX 1.5 [A 6 Enter 1 ST 3] height=60 suffix=3 destination=left (next update)
+SUFFIX 1.5 [A 6 Enter 1 T T 3] height=60 suffix=3 destination=right
+SUFFIX 1.5 [A 6 Enter 1 ST ST 3] height=60 suffix=3 destination=left (next update)
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 176 filtered out; finished in 29.54s
