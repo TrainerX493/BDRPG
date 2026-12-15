@@ -778,6 +778,7 @@ pub(crate) mod tests {
                     &mut editor.message,
                     &editor.keymap,
                     editor.inventory.is_some(),
+                    None,
                 );
             })
             .drop_without_applying_deltas();
@@ -1165,6 +1166,7 @@ pub(crate) mod tests {
                     &mut editor.message,
                     &editor.keymap,
                     editor.inventory.is_some(),
+                    None,
                 );
             })
             .drop_without_applying_deltas();

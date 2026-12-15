@@ -10,6 +10,7 @@ use crate::shortcuts::Action;
 use crate::{Editor, Rename};
 use bdrpg::navigation::FollowError;
 use bdrpg::project::MapId;
+use bdrpg::spatial::Elevation;
 use bevy_egui::egui::{
     self, text::CCursorRange, vec2, Align, Button, Color32, Key, Layout, RichText, TextEdit,
 };
@@ -126,10 +127,12 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
 
     egui::CentralPanel::no_frame().show(root, |ui| {
         let before = editor.session.elevation;
-        egui::Panel::top("tool_options").show(ui, |ui| {
-            tabs::show(ui, editor);
-            tool_options(ui, editor);
-        });
+        let level = egui::Panel::top("tool_options")
+            .show(ui, |ui| {
+                tabs::show(ui, editor);
+                tool_options(ui, editor)
+            })
+            .inner;
         // The Inspector is drawn earlier, but these two edits depend on the
         // elevation input in this pass. Recheck their owning IDs and permissions.
         if let Some(edit) = tile_edit {
@@ -147,6 +150,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
                 &mut editor.message,
                 &editor.keymap,
                 editor.inventory.is_some(),
+                level,
             );
             if let Some(tour) = &editor.tour {
                 tour.marker(ui, &editor.canvas, editor.session.compiled());
@@ -733,7 +737,7 @@ fn inspector(ui: &mut egui::Ui, editor: &mut Editor) -> Option<inventory::TileEd
     None
 }
 
-fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) {
+fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> Option<Elevation> {
     ui.horizontal_wrapped(|ui| {
         let session = &mut editor.session;
         ui.spacing_mut().item_spacing.x = 4.;
@@ -746,19 +750,27 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) {
         });
         let map_press = editor.canvas.has_map_press(ui.ctx());
         let (field, band) = elevation::widths(ui);
-        let ready = ui
+        let preview = ui
             .push_id(("paint_height", session.map_id().0), |ui| {
                 ui.spacing_mut().interact_size.x = field.max(ui.spacing().interact_size.x);
                 elevation::field(ui, &mut session.elevation, &mut editor.message, map_press)
             })
             .inner;
-        if !ready {
+        // An in-progress stroke owns its height until release.
+        let level = preview.map(|height| {
+            if session.stroke().is_some() {
+                session.elevation
+            } else {
+                height
+            }
+        });
+        if level.is_none() {
             // Do not perform an elevation-dependent edit at the previous level.
             editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
         }
         ui.add_sized(
             [band, ui.spacing().interact_size.y],
-            egui::Label::new(format!("Band {}", session.elevation.rounded_level()))
+            egui::Label::new(format!("Band {}", level.unwrap_or(session.elevation).rounded_level()))
                 .extend()
                 .sense(egui::Sense::hover()),
         )
@@ -767,7 +779,7 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) {
         if editor.canvas.inspection.picking {
             ui.strong("Inspect");
             ui.label("Click again to cycle. Choose a brush to paint.");
-            return;
+            return level;
         }
         let mut exterior = session.map().dungeon().exterior_walls();
         if ui
@@ -783,7 +795,7 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) {
         if matches!(session.tool, Tool::Floor | Tool::Fill) {
             let mut smooth = session.smooth_paint_default();
             let choice = ui.add_enabled(
-                ready && session.editable(),
+                level.is_some_and(editor_model::editable_elevation),
                 egui::Checkbox::new(&mut smooth, "Smooth for new floors"),
             )
             .on_hover_text("Off: stepped. On: request Smooth uphill for new floors on any map. Existing floors keep their settings.")
@@ -800,7 +812,8 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) {
             Tool::Fill => fill_options(ui, session),
             _ => brush_options(ui, session),
         }
-    });
+        level
+    }).inner
 }
 
 fn brush_options(ui: &mut egui::Ui, session: &mut Session) {
@@ -929,6 +942,8 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
 /// accessible label the way a screen reader would, and clicks or types into them.
 #[cfg(test)]
 mod tests {
+    mod pending;
+
     use super::*;
     use bdrpg::spatial::Elevation;
     use egui::accesskit::{Role, Toggled};

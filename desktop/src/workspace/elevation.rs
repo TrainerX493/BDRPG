@@ -423,7 +423,7 @@ pub(super) fn field(
     height: &mut Elevation,
     message: &mut Option<String>,
     map_press: bool,
-) -> bool {
+) -> Option<Elevation> {
     let id = ui.next_auto_id();
     let draft_id = id.with("elevation_draft");
     let pass = ui.ctx().cumulative_pass_nr();
@@ -555,12 +555,21 @@ pub(super) fn field(
         }
         ui.ctx().request_repaint();
     }
+    // Report this pass's parsed text for display only. A map press still
+    // resolves the draft above before any command can use the session.
+    let mut preview = Some(*height);
     if !cancelled && !leaving_by_tab && ui.memory(|mem| mem.has_focus(id)) {
+        if editing && draft.edited {
+            preview = parse(&draft.text);
+        }
         draft.base = *height;
         draft.pass = pass;
         ui.data_mut(|data| data.insert_temp(draft_id, draft));
     }
-    !(cancelled || rejected || interrupted || map_press && widget.has_focus() && !leaving_by_tab)
+    if cancelled || rejected || interrupted || map_press && widget.has_focus() && !leaving_by_tab {
+        return None;
+    }
+    preview
 }
 
 #[cfg(test)]

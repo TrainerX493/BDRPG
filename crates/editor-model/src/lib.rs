@@ -370,12 +370,22 @@ impl Session {
 
     /// Whether a click at `at` would produce a stroke that changes the map.
     pub fn would_change(&self, at: Point) -> bool {
-        self.preview_stroke(at)
+        self.would_change_at(at, self.elevation)
+    }
+
+    /// Test the stroke at a proposed height without changing the active brush.
+    pub fn would_change_at(&self, at: Point, level: Elevation) -> bool {
+        self.preview_stroke_at(at, level)
             .is_some_and(|stroke| !stroke.edits().is_empty())
     }
 
     pub fn preview_stroke(&self, at: Point) -> Option<Stroke> {
-        let mut stroke = self.make_stroke(at, false)?;
+        self.preview_stroke_at(at, self.elevation)
+    }
+
+    /// Preview a typed height without moving the brush or starting a stroke.
+    pub fn preview_stroke_at(&self, at: Point, level: Elevation) -> Option<Stroke> {
+        let mut stroke = self.make_stroke(at, level, false)?;
         stroke.prepare_commit(self.map().dungeon());
         Some(stroke)
     }
@@ -389,14 +399,14 @@ impl Session {
     }
 
     pub fn begin_stroke_with_axis(&mut self, at: Point, lock_axis: bool) {
-        self.stroke = self.make_stroke(at, lock_axis);
+        self.stroke = self.make_stroke(at, self.elevation, lock_axis);
     }
 
-    fn make_stroke(&self, at: Point, lock_axis: bool) -> Option<Stroke> {
-        (self.editable() && self.tool != Tool::Fill).then(|| {
+    fn make_stroke(&self, at: Point, level: Elevation, lock_axis: bool) -> Option<Stroke> {
+        (editable_elevation(level) && self.tool != Tool::Fill).then(|| {
             let mut stroke = Stroke::new(
                 self.tool,
-                self.elevation,
+                level,
                 self.brush_shape,
                 self.brush_size,
                 lock_axis,

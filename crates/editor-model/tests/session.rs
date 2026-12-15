@@ -1267,6 +1267,43 @@ fn floor_and_erase_rectangles_cover_the_inclusive_area_at_one_elevation() {
 }
 
 #[test]
+fn preview_at_an_exact_height_matches_the_stroke_without_changing_the_brush() {
+    let dir = TestDir::new();
+    let mut s = session(&dir, &[]);
+    let level = "1.4".parse().unwrap();
+    let brush = "0.5".parse().unwrap();
+    let at = (0.5, 0.1);
+    s.elevation = level;
+    s.begin_stroke(at);
+    assert!(s.finish_stroke().unwrap());
+    s.elevation = brush;
+    for tool in [Tool::Wall, Tool::Erase] {
+        let before = s.map().dungeon().clone();
+        s.tool = tool;
+        assert!(!s.would_change(at));
+        assert!(s.would_change_at(at, level));
+        let preview = s.preview_stroke_at(at, level).unwrap();
+        assert!(s.preview_stroke_at(at, Elevation::from_level(13)).is_none());
+        assert_eq!(s.elevation, brush);
+        assert!(s.stroke().is_none());
+        assert_eq!(s.revision(), 1);
+        assert_eq!(s.map().dungeon(), &before);
+        s.elevation = level;
+        s.begin_stroke(at);
+        let stroke = s.stroke().unwrap();
+        assert_eq!(preview.edges(), stroke.edges());
+        assert_eq!(preview.cells(), stroke.cells());
+        assert!(s.finish_stroke().unwrap());
+        let next = s.map().dungeon().next_boundary_id();
+        assert!(s.undo());
+        assert_eq!(s.map().dungeon().next_boundary_id(), next);
+        assert_eq!(s.map().dungeon().floors(), before.floors());
+        assert_eq!(s.map().dungeon().boundaries(), before.boundaries());
+        s.elevation = brush;
+    }
+}
+
+#[test]
 fn doors_stay_on_the_pressed_side_until_release_for_every_shape() {
     let dir = TestDir::new();
     let cells: Vec<_> = (0..4).map(|x| Cell::new(x, 0, 0)).collect();
