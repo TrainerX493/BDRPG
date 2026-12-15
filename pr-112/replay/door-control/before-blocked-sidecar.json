@@ -1,0 +1,110 @@
+{
+  "camera": {
+    "center": [
+      0.5,
+      0.5
+    ],
+    "viewport_points": [
+      210.0,
+      67.0,
+      660.0,
+      630.0
+    ],
+    "zoom": 35.0
+  },
+  "commit": "91d12a0217898f2710446dbd1b4d843e280fb570",
+  "dirty": false,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Low Door and Side Walls",
+  "overlays": {
+    "clearance": null,
+    "collision": null,
+    "color_elevations": true,
+    "diagnostic_markers": true,
+    "generated_walls": true,
+    "grid": true,
+    "grid_visible": true,
+    "navigation": false
+  },
+  "png_blake3": "a6c23ca454e74b64cfe44317740132d04fcded1c28d1d9371b7f27ec2db345a2",
+  "png_crc32": 956930748,
+  "preset": "explicit",
+  "preview_3d": {
+    "fps": 12,
+    "frames": 19,
+    "sample": {
+      "actor": {
+        "center_m": [
+          1.0,
+          0.01875,
+          1.0
+        ],
+        "node": 1
+      },
+      "camera": {
+        "eye_m": [
+          1.0,
+          1.66875,
+          1.0
+        ],
+        "yaw_rad": 0.0
+      },
+      "cause": {
+        "endpoints": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "id": 1,
+        "kind": "boundary",
+        "level": 0.6
+      },
+      "collision": "blocked",
+      "edge": {
+        "door_id": 1,
+        "from": 1,
+        "kind": "door",
+        "to": 2
+      },
+      "frame": 18,
+      "input": 2,
+      "permission": null,
+      "sample": 9,
+      "seed": 1650,
+      "step": 2,
+      "verdict": "blocked"
+    },
+    "script_blake3": "e03cfa6e1721f62b25224e741aaa62796d67294b3c5f844754d98c6293991540",
+    "viewport_points": [
+      879.0,
+      52.0,
+      393.0,
+      221.0625
+    ]
+  },
+  "project": "fixtures/door-control",
+  "project_label": "door-control",
+  "renderer": {
+    "backend": "Vulkan",
+    "driver": "Intel open-source Mesa driver",
+    "driver_info": "Mesa 26.3.1-arch1.3",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+  },
+  "scale": 1.0,
+  "seed": 1650,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": 2,
+  "size": [
+    1280,
+    720
+  ],
+  "theme": "light",
+  "visible_input_blake3": "073e7b2fb578984947f79fb953bbe8485dadd621d4115018d6f5f0264b8ae1d9"
+}

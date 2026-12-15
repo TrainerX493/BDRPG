@@ -1,0 +1,91 @@
+{
+  "camera": {
+    "center": [
+      1.5,
+      1.75
+    ],
+    "viewport_points": [
+      210.0,
+      109.0,
+      280.625,
+      379.71875
+    ],
+    "zoom": 33.0
+  },
+  "commit": "91d12a0217898f2710446dbd1b4d843e280fb570",
+  "dirty": false,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Attached Wall and Ordinary Grade",
+  "overlays": {
+    "clearance": null,
+    "collision": null,
+    "color_elevations": true,
+    "diagnostic_markers": true,
+    "generated_walls": true,
+    "grid": true,
+    "grid_visible": true,
+    "navigation": false
+  },
+  "png_blake3": "ba78fd4e2f87f7e3f170c5a4275c801769f04cc7bb09ee7dd1e991a773df94c4",
+  "png_crc32": 735424027,
+  "preset": "explicit",
+  "preview_3d": {
+    "fps": 12,
+    "frames": 10,
+    "sample": {
+      "actor": {
+        "center_m": [
+          0.375,
+          0.0,
+          0.375
+        ],
+        "node": 1
+      },
+      "camera": {
+        "eye_m": [
+          0.375,
+          1.65,
+          0.375
+        ],
+        "yaw_rad": 0.4072434921320102
+      },
+      "cause": null,
+      "collision": null,
+      "edge": null,
+      "frame": 3,
+      "input": "right",
+      "permission": null,
+      "sample": 3,
+      "seed": 750250,
+      "step": 1,
+      "verdict": "turned"
+    },
+    "script_blake3": "782676008b5bf9989e277d38a82740e439f193fa012f10090bde2e06ef0bda2d",
+    "viewport_points": [
+      499.625,
+      52.0,
+      393.0,
+      221.0625
+    ]
+  },
+  "project": "flank/mid",
+  "project_label": "mid",
+  "renderer": {
+    "backend": "Vulkan",
+    "driver": "Intel open-source Mesa driver",
+    "driver_info": "Mesa 26.3.1-arch1.3",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+  },
+  "scale": 1.9541984796524048,
+  "seed": 750250,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": 1,
+  "size": [
+    1760,
+    1000
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "e0f28460e92901517d4df51d64c0dc5078d693bada5827239c244548713e10a7"
+}

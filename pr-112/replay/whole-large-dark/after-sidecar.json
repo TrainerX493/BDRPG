@@ -1,0 +1,91 @@
+{
+  "camera": {
+    "center": [
+      1.5,
+      1.75
+    ],
+    "viewport_points": [
+      210.0,
+      109.0,
+      280.625,
+      379.71875
+    ],
+    "zoom": 33.0
+  },
+  "commit": "e012ab0703530190d90fae89764b317cae8a0956",
+  "dirty": false,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Attached Wall and Ordinary Grade",
+  "overlays": {
+    "clearance": null,
+    "collision": null,
+    "color_elevations": true,
+    "diagnostic_markers": true,
+    "generated_walls": true,
+    "grid": true,
+    "grid_visible": true,
+    "navigation": false
+  },
+  "png_blake3": "a99cebecb619978b320e097d8531fc244b37f6c8869820ad412a705df1f1c403",
+  "png_crc32": 478675864,
+  "preset": "explicit",
+  "preview_3d": {
+    "fps": 12,
+    "frames": 10,
+    "sample": {
+      "actor": {
+        "center_m": [
+          2.4,
+          -0.9,
+          4.0
+        ],
+        "node": 21
+      },
+      "camera": {
+        "eye_m": [
+          2.4,
+          0.7499999999999999,
+          4.0
+        ],
+        "yaw_rad": 0.0
+      },
+      "cause": null,
+      "collision": null,
+      "edge": null,
+      "frame": 0,
+      "input": null,
+      "permission": null,
+      "sample": 0,
+      "seed": 750250,
+      "step": 0,
+      "verdict": "start"
+    },
+    "script_blake3": "782676008b5bf9989e277d38a82740e439f193fa012f10090bde2e06ef0bda2d",
+    "viewport_points": [
+      499.625,
+      52.0,
+      393.0,
+      221.0625
+    ]
+  },
+  "project": "whole/mid",
+  "project_label": "mid",
+  "renderer": {
+    "backend": "Vulkan",
+    "driver": "Intel open-source Mesa driver",
+    "driver_info": "Mesa 26.3.1-arch1.3",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+  },
+  "scale": 1.9541984796524048,
+  "seed": 750250,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": 0,
+  "size": [
+    1760,
+    1000
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "9f243952d37ba052064ee7eebcead2f6b28cb45799536843bff42abff40b722a"
+}

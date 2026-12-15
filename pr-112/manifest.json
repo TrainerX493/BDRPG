@@ -1,0 +1,82 @@
+{
+  "title": "Preview wall guides every 0.1 elevation",
+  "base": "91d12a0217898f2710446dbd1b4d843e280fb570",
+  "after": "e012ab0703530190d90fae89764b317cae8a0956",
+  "createdAt": "2026-12-15T05:05:49.038322+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "stepped-250-mm-per-level",
+      "name": "Stepped, 250 mm per level",
+      "note": "Same-depth backing wall, real north-facing side view. 0.0 to 0.5 to 1.0; 125 mm per rise, 25 mm per new guide interval. Count at the wall, not at the foreground lip.",
+      "before": "before/stepped-250-mm-per-level.png",
+      "after": "after/stepped-250-mm-per-level.png",
+      "beforeSHA256": "8270b0578808a9855decc942bcb44bf1500684d519e6e90cddfdc6c7662d52c6",
+      "afterSHA256": "56d890f7e606b3ddebad91e7ef991a88200fcddaaec91022a47e71579886c67a",
+      "identical": false,
+      "changedPercent": 1.78,
+      "diff": "diff/stepped-250-mm-per-level.png"
+    },
+    {
+      "id": "smooth-250-mm-per-level",
+      "name": "Smooth, 250 mm per level",
+      "note": "Same-depth backing wall, real north-facing side view. 0.0 to 0.5 to 1.0; 125 mm per rise, 25 mm per new guide interval. Count at the wall, not at the foreground lip.",
+      "before": "before/smooth-250-mm-per-level.png",
+      "after": "after/smooth-250-mm-per-level.png",
+      "beforeSHA256": "c7f34e520dc12788cfc85efe4566826d5742ce1f08ff1f66767c168ccc917686",
+      "afterSHA256": "b6ba84a060fbba184e46c9aad90ed207054d72a0f186bd249e66b2bb00b82b76",
+      "identical": false,
+      "changedPercent": 1.79,
+      "diff": "diff/smooth-250-mm-per-level.png"
+    },
+    {
+      "id": "stepped-300-mm-per-level",
+      "name": "Stepped, 300 mm per level",
+      "note": "Same-depth backing wall, real north-facing side view. 0.0 to 0.5 to 1.0; 150 mm per rise, 30 mm per new guide interval. Count at the wall, not at the foreground lip.",
+      "before": "before/stepped-300-mm-per-level.png",
+      "after": "after/stepped-300-mm-per-level.png",
+      "beforeSHA256": "d50d69178ea2392187ada1bf2d04d8f46f730e64a1d0e9e7a0d8cd7b5ce807e7",
+      "afterSHA256": "ad772b3fa1be118cd26c8aa6545314877d1ded5d20959cc92330b95b9e5311fa",
+      "identical": false,
+      "changedPercent": 1.53,
+      "diff": "diff/stepped-300-mm-per-level.png"
+    },
+    {
+      "id": "smooth-300-mm-per-level",
+      "name": "Smooth, 300 mm per level",
+      "note": "Same-depth backing wall, real north-facing side view. 0.0 to 0.5 to 1.0; 150 mm per rise, 30 mm per new guide interval. Count at the wall, not at the foreground lip.",
+      "before": "before/smooth-300-mm-per-level.png",
+      "after": "after/smooth-300-mm-per-level.png",
+      "beforeSHA256": "4baeeb3ac8b30185978ef73c593e5c008291937c0fa26dbab4f5744cfe00929a",
+      "afterSHA256": "8a1696700e0f8a44a924f6947fd7ae9220dc4e0160eaeb68c605a9a8ef037938",
+      "identical": false,
+      "changedPercent": 1.53,
+      "diff": "diff/smooth-300-mm-per-level.png"
+    },
+    {
+      "id": "dock-sampling-393-physical-pixels",
+      "name": "Dock sampling, 393 physical pixels",
+      "note": "Here 25 mm lands just 1.50 physical pixels apart. Both paired builds show whole-level lines without false intermediate bands; the rejected historical d064a18 frame is separate.",
+      "before": "before/dock-sampling-393-physical-pixels.png",
+      "after": "after/dock-sampling-393-physical-pixels.png",
+      "beforeSHA256": "5c5bc71c949a071405fd48bb3b6c6852eb28ba827f284e7745b9e44ca32c1d65",
+      "afterSHA256": "e6b3da616f4633cf553addcbee39cb4ddbbb25c8c913fee23fb43f51a130425c",
+      "identical": false,
+      "changedPercent": 0.36,
+      "diff": "diff/dock-sampling-393-physical-pixels.png"
+    },
+    {
+      "id": "dock-sampling-768-physical-pixels",
+      "name": "Dock sampling, 768 physical pixels",
+      "note": "Same camera, fixture and depth. At 2.93 physical pixels per tenth, the corrected build can show aligned fine guides. Use the four close attached views for the five-plus-five count.",
+      "before": "before/dock-sampling-768-physical-pixels.png",
+      "after": "after/dock-sampling-768-physical-pixels.png",
+      "beforeSHA256": "19bcdc613ccb46f8cbdf7d9bcebc00bd35a366b760890e0d38485ff8492d0b80",
+      "afterSHA256": "899f50308324d29509fd80b5e03193e2309b47652631f4d94bfcb2abe262abc0",
+      "identical": false,
+      "changedPercent": 0.49,
+      "diff": "diff/dock-sampling-768-physical-pixels.png"
+    }
+  ]
+}

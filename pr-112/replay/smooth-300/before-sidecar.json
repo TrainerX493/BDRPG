@@ -1,0 +1,91 @@
+{
+  "camera": {
+    "center": [
+      1.5,
+      1.75
+    ],
+    "viewport_points": [
+      210.0,
+      109.0,
+      280.625,
+      379.71875
+    ],
+    "zoom": 33.0
+  },
+  "commit": "91d12a0217898f2710446dbd1b4d843e280fb570",
+  "dirty": false,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Attached Wall and Ordinary Grade",
+  "overlays": {
+    "clearance": null,
+    "collision": null,
+    "color_elevations": true,
+    "diagnostic_markers": true,
+    "generated_walls": true,
+    "grid": true,
+    "grid_visible": true,
+    "navigation": false
+  },
+  "png_blake3": "0416c0cf91aacc51a5d5ee08b1d26fdb4df40f7ce4db6a8fa7b44b5847fabd5f",
+  "png_crc32": 2196731294,
+  "preset": "explicit",
+  "preview_3d": {
+    "fps": 12,
+    "frames": 10,
+    "sample": {
+      "actor": {
+        "center_m": [
+          1.125,
+          -0.9,
+          2.625
+        ],
+        "node": 21
+      },
+      "camera": {
+        "eye_m": [
+          1.125,
+          0.7499999999999999,
+          2.625
+        ],
+        "yaw_rad": 0.0
+      },
+      "cause": null,
+      "collision": null,
+      "edge": null,
+      "frame": 0,
+      "input": null,
+      "permission": null,
+      "sample": 0,
+      "seed": 750300,
+      "step": 0,
+      "verdict": "start"
+    },
+    "script_blake3": "5de14a01fd3d5adb4e67819ac5e649f957e4752afaa3590aaed95536dddb904d",
+    "viewport_points": [
+      499.625,
+      52.0,
+      393.0,
+      221.0625
+    ]
+  },
+  "project": "fixtures/smooth-300",
+  "project_label": "smooth-300",
+  "renderer": {
+    "backend": "Vulkan",
+    "driver": "Intel open-source Mesa driver",
+    "driver_info": "Mesa 26.3.1-arch1.3",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+  },
+  "scale": 1.9541984796524048,
+  "seed": 750300,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": 0,
+  "size": [
+    1760,
+    1000
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "7ba321312ac41f5e1c1b8ec9eb478835a2cb2d09ae373f2b991db338d7344311"
+}

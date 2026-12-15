@@ -1,0 +1,142 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 1,
+  "last_map_id": 1,
+  "maps": [
+    {
+      "id": 1,
+      "name": "Attached Wall and Ordinary Grade",
+      "cardinal_version": 3,
+      "records": {
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            2,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            3,
+            {
+              "x": 0,
+              "z": -2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            4,
+            {
+              "x": 0,
+              "z": -3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            5,
+            {
+              "x": 0,
+              "z": -4,
+              "level_tenths": 5
+            }
+          ],
+          [
+            6,
+            {
+              "x": 0,
+              "z": -5,
+              "level_tenths": 10
+            }
+          ],
+          [
+            7,
+            {
+              "x": 0,
+              "z": -6,
+              "level_tenths": 10
+            }
+          ],
+          [
+            8,
+            {
+              "x": 0,
+              "z": -7,
+              "level_tenths": 10
+            }
+          ],
+          [
+            9,
+            {
+              "x": 0,
+              "z": -8,
+              "level_tenths": 10
+            }
+          ],
+          [
+            10,
+            {
+              "x": 0,
+              "z": -9,
+              "level_tenths": 10
+            }
+          ],
+          [
+            11,
+            {
+              "x": 0,
+              "z": -10,
+              "level_tenths": 10
+            }
+          ]
+        ],
+        "boundaries": [],
+        "start": 1,
+        "transitions": [],
+        "spatial": {
+          "allocations": {
+            "nodes": 11,
+            "boundaries": 0,
+            "transitions": 0
+          },
+          "dimensions": {
+            "cell_mm": 750,
+            "wall_height_mm": 3000,
+            "wall_thickness_mm": 200,
+            "elevation_mm": 250,
+            "door_width_mm": 600,
+            "door_height_mm": 2200,
+            "step_mm": 250,
+            "eye_mm": 1650,
+            "body_height_mm": 1800,
+            "body_width_mm": 500,
+            "tread_min_mm": 150
+          },
+          "exterior_walls": true,
+          "stair_runs": [],
+          "layout": {
+            "subdivisions": 4,
+            "last_surface_id": 0,
+            "last_anchor_id": 0,
+            "surfaces": [],
+            "anchors": []
+          },
+          "smooth_uphill": [
+            4,
+            5
+          ]
+        }
+      },
+      "metadata": null
+    }
+  ],
+  "metadata": null
+}
