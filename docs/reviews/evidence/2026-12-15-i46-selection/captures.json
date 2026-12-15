@@ -1,0 +1,1559 @@
+{
+ "a-selection-s1-dark": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.0,
+    46.0,
+    926.0,
+    699.0
+   ],
+   "zoom": 24.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": true,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "paste": null,
+  "png_blake3": "7a0555f11c05868b031a824bc1cba1166cb7f1eefe74260d73d0ceb48436506e",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/fx/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.0,
+  "seed": null,
+  "selection": {
+   "cells": [
+    1,
+    1,
+    4,
+    5
+   ],
+   "floors": 15,
+   "sides": 1
+  },
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "794690f1ac78171c92e88e2cbc4e08990df9cc46c3738226aa2d9f3f09105d4f",
+  "png_sha256": "791ae05bd3fd0ec2dc0ac83aa65f59a0f8e20b48bab4e800928c2373ecf8f340"
+ },
+ "a-selection-s1-light": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.0,
+    46.0,
+    926.0,
+    699.0
+   ],
+   "zoom": 24.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": true,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "paste": null,
+  "png_blake3": "9af71497cb7fb60cb496683e352f5f94d4387da43f5157c1e0c24fd4f85e1d7d",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/fx/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.0,
+  "seed": null,
+  "selection": {
+   "cells": [
+    1,
+    1,
+    4,
+    5
+   ],
+   "floors": 15,
+   "sides": 1
+  },
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "light",
+  "visible_input_blake3": "794690f1ac78171c92e88e2cbc4e08990df9cc46c3738226aa2d9f3f09105d4f",
+  "png_sha256": "bde5f830ae377e9e5615b21fbb0de2a3ffa1f5eb8cbbb67df6ea8c73ebea4312"
+ },
+ "a-selection-s15-dark": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.34375,
+    67.0,
+    470.3125,
+    422.0
+   ],
+   "zoom": 16.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": true,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "paste": null,
+  "png_blake3": "c661108416dc5c018e9cc7703cf594a5444605b8dcbd76073fc753ec6d3aa352",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/fx/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.5,
+  "seed": null,
+  "selection": {
+   "cells": [
+    1,
+    1,
+    4,
+    5
+   ],
+   "floors": 15,
+   "sides": 1
+  },
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "794690f1ac78171c92e88e2cbc4e08990df9cc46c3738226aa2d9f3f09105d4f",
+  "png_sha256": "c21a5079049ce757a5901d02afabf29a6341cba4dfee962ae7ffbdf5d63beb63"
+ },
+ "after-plain-s1-dark": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.0,
+    46.0,
+    926.0,
+    699.0
+   ],
+   "zoom": 24.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": true,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "paste": null,
+  "png_blake3": "169783f17f481909b46b3669aa5f2350cca9b9f105046e9319b523e2e76bccba",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/fx/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.0,
+  "seed": null,
+  "selection": null,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "794690f1ac78171c92e88e2cbc4e08990df9cc46c3738226aa2d9f3f09105d4f",
+  "png_sha256": "25f002262b591a875865d419f11918bab6e748beecc75fbfcc22834dd6b49f89"
+ },
+ "after-plain-s1-light": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.0,
+    46.0,
+    926.0,
+    699.0
+   ],
+   "zoom": 24.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": true,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "paste": null,
+  "png_blake3": "98a4a657c64b243b87ccced0bc661239abc23a5c24cb25a8d827dfa872636750",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/fx/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.0,
+  "seed": null,
+  "selection": null,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "light",
+  "visible_input_blake3": "794690f1ac78171c92e88e2cbc4e08990df9cc46c3738226aa2d9f3f09105d4f",
+  "png_sha256": "8aaaa1f8c7a26d42528a7eef6c9e055420af6784da87d7b06490cc8003ed51ba"
+ },
+ "after-plain-s15-dark": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.34375,
+    67.0,
+    470.3125,
+    422.0
+   ],
+   "zoom": 16.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": true,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "paste": null,
+  "png_blake3": "cd3630acd1797790ebd5b415ffce6b95533a018cff212e45f3e519bcee37480d",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/fx/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.5,
+  "seed": null,
+  "selection": null,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "794690f1ac78171c92e88e2cbc4e08990df9cc46c3738226aa2d9f3f09105d4f",
+  "png_sha256": "92e218546cef682655637740e26528bf7d44321ad89e890592e50ca9f38b9f37"
+ },
+ "b-preview-s1-dark": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.0,
+    46.0,
+    926.0,
+    699.0
+   ],
+   "zoom": 24.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": true,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "paste": {
+   "degrees": 0,
+   "mirrored": false,
+   "pointer": [
+    24.0,
+    15.0
+   ],
+   "problems": 0,
+   "valid": true
+  },
+  "png_blake3": "810b34835657afbb70a083e0249c318a9d94a3a6bcba81e75de806fc0c5f4137",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/fx/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.0,
+  "seed": null,
+  "selection": {
+   "cells": [
+    1,
+    1,
+    4,
+    5
+   ],
+   "floors": 15,
+   "sides": 1
+  },
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "794690f1ac78171c92e88e2cbc4e08990df9cc46c3738226aa2d9f3f09105d4f",
+  "png_sha256": "46e03754319a2e095af18c7bcf8e42c91f23e211ee82d10b980a7c40479082f4"
+ },
+ "b-preview-s1-light": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.0,
+    46.0,
+    926.0,
+    699.0
+   ],
+   "zoom": 24.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": true,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "paste": {
+   "degrees": 0,
+   "mirrored": false,
+   "pointer": [
+    24.0,
+    15.0
+   ],
+   "problems": 0,
+   "valid": true
+  },
+  "png_blake3": "e4997b5ea225f3ed2620434ca11ca52cfaaf2cbcdfda15c115f4b9d4eac7896e",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/fx/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.0,
+  "seed": null,
+  "selection": {
+   "cells": [
+    1,
+    1,
+    4,
+    5
+   ],
+   "floors": 15,
+   "sides": 1
+  },
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "light",
+  "visible_input_blake3": "794690f1ac78171c92e88e2cbc4e08990df9cc46c3738226aa2d9f3f09105d4f",
+  "png_sha256": "283d64ad4aa4602d750968c4cba4bcb8c3b7c3367369bbbfd090375ce4f2134b"
+ },
+ "b-preview-s15-dark": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.34375,
+    46.0,
+    470.3125,
+    443.0
+   ],
+   "zoom": 16.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": true,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "paste": {
+   "degrees": 0,
+   "mirrored": false,
+   "pointer": [
+    24.0,
+    15.0
+   ],
+   "problems": 0,
+   "valid": true
+  },
+  "png_blake3": "92114e3b66fa21f5b674711e8d5707d1dc919476c598900d3cb5ea18187f1f2e",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/fx/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.5,
+  "seed": null,
+  "selection": {
+   "cells": [
+    1,
+    1,
+    4,
+    5
+   ],
+   "floors": 15,
+   "sides": 1
+  },
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "794690f1ac78171c92e88e2cbc4e08990df9cc46c3738226aa2d9f3f09105d4f",
+  "png_sha256": "cb63383236b11790cfc706e79c190e65d912b7abf746d5f80c7bade3720cacd0"
+ },
+ "before-s1-dark": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.0,
+    46.0,
+    926.0,
+    699.0
+   ],
+   "zoom": 24.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": false,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "png_blake3": "e637cb203b426877876164563971a0bf462f3db370958d5dacf251a9a58856e9",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/fx/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.0,
+  "seed": null,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "794690f1ac78171c92e88e2cbc4e08990df9cc46c3738226aa2d9f3f09105d4f",
+  "png_sha256": "ca0cd965e2a9f4e7255e6dab14375079da96d67cd8ae969029e0565e6eac6e64"
+ },
+ "before-s1-light": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.0,
+    46.0,
+    926.0,
+    699.0
+   ],
+   "zoom": 24.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": false,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "png_blake3": "957a5bc361150498efc267714eb363e411bb972d5d4b4ea173db89b3fd36cda2",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/fx/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.0,
+  "seed": null,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "light",
+  "visible_input_blake3": "794690f1ac78171c92e88e2cbc4e08990df9cc46c3738226aa2d9f3f09105d4f",
+  "png_sha256": "3babfd902ea38db3c0120adc4d8018ebfe16252dc5ff2ed68a4b74aea0735f10"
+ },
+ "before-s15-dark": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.34375,
+    67.0,
+    470.3125,
+    422.0
+   ],
+   "zoom": 16.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": false,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "png_blake3": "60759dd3187e8e4751fc91ed39797fc7e9024317e65fedacbcf30d63974d788c",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/fx/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.5,
+  "seed": null,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "794690f1ac78171c92e88e2cbc4e08990df9cc46c3738226aa2d9f3f09105d4f",
+  "png_sha256": "175b9771359b22f8725d0a26256babd8df953a5618feab45c977d326834ed41a"
+ },
+ "c-turned-s1-dark": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.0,
+    46.0,
+    926.0,
+    699.0
+   ],
+   "zoom": 24.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": true,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "paste": {
+   "degrees": 90,
+   "mirrored": false,
+   "pointer": [
+    24.0,
+    15.0
+   ],
+   "problems": 0,
+   "valid": true
+  },
+  "png_blake3": "f2ff7ef0f4493812f5a1deda1bd126dfa2c5a8ec9552790bad88654228c76bcc",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/fx/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.0,
+  "seed": null,
+  "selection": {
+   "cells": [
+    1,
+    1,
+    4,
+    5
+   ],
+   "floors": 15,
+   "sides": 1
+  },
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "794690f1ac78171c92e88e2cbc4e08990df9cc46c3738226aa2d9f3f09105d4f",
+  "png_sha256": "1ce7a1728a31495e56b1cb5a74ec3cd22cd2f045c893633f7cc85bb48d6fb694"
+ },
+ "c-turned-s1-light": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.0,
+    46.0,
+    926.0,
+    699.0
+   ],
+   "zoom": 24.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": true,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "paste": {
+   "degrees": 90,
+   "mirrored": false,
+   "pointer": [
+    24.0,
+    15.0
+   ],
+   "problems": 0,
+   "valid": true
+  },
+  "png_blake3": "0f13b6c406eb9612aa62038e864504b7b357321070c623d98db0e3a1f89afcae",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/fx/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.0,
+  "seed": null,
+  "selection": {
+   "cells": [
+    1,
+    1,
+    4,
+    5
+   ],
+   "floors": 15,
+   "sides": 1
+  },
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "light",
+  "visible_input_blake3": "794690f1ac78171c92e88e2cbc4e08990df9cc46c3738226aa2d9f3f09105d4f",
+  "png_sha256": "8c0a014bb76410b880c1dc40585f907d81140332ecd57d2e21e107fea72d7f5a"
+ },
+ "c-turned-s15-dark": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.34375,
+    46.0,
+    470.3125,
+    443.0
+   ],
+   "zoom": 16.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": true,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "paste": {
+   "degrees": 90,
+   "mirrored": false,
+   "pointer": [
+    24.0,
+    15.0
+   ],
+   "problems": 0,
+   "valid": true
+  },
+  "png_blake3": "518d70166e60eec91db7ae202208c89eb32eb56926ff44488b25dd585e49fd75",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/fx/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.5,
+  "seed": null,
+  "selection": {
+   "cells": [
+    1,
+    1,
+    4,
+    5
+   ],
+   "floors": 15,
+   "sides": 1
+  },
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "794690f1ac78171c92e88e2cbc4e08990df9cc46c3738226aa2d9f3f09105d4f",
+  "png_sha256": "524fc17d1743034a94f7361e989873d443000936bdcce9ac029518c60cb19e48"
+ },
+ "d-mirrored-s1-dark": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.0,
+    46.0,
+    926.0,
+    699.0
+   ],
+   "zoom": 24.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": true,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "paste": {
+   "degrees": 0,
+   "mirrored": true,
+   "pointer": [
+    24.0,
+    15.0
+   ],
+   "problems": 0,
+   "valid": true
+  },
+  "png_blake3": "fdec2c4312c11690c213caed6b9f0247f4c8a563b79b74847c927d2492547b3e",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/fx/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.0,
+  "seed": null,
+  "selection": {
+   "cells": [
+    1,
+    1,
+    4,
+    5
+   ],
+   "floors": 15,
+   "sides": 1
+  },
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "794690f1ac78171c92e88e2cbc4e08990df9cc46c3738226aa2d9f3f09105d4f",
+  "png_sha256": "01e7bd5f0582593dfaf55dea36e80d29c6c05950058491422a64b1d785b2711b"
+ },
+ "d-mirrored-s1-light": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.0,
+    46.0,
+    926.0,
+    699.0
+   ],
+   "zoom": 24.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": true,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "paste": {
+   "degrees": 0,
+   "mirrored": true,
+   "pointer": [
+    24.0,
+    15.0
+   ],
+   "problems": 0,
+   "valid": true
+  },
+  "png_blake3": "e2b7ec113e1f743a4cbb80c3d946c46092581d81b55e37ce5bbfd4ea57db6bc1",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/fx/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.0,
+  "seed": null,
+  "selection": {
+   "cells": [
+    1,
+    1,
+    4,
+    5
+   ],
+   "floors": 15,
+   "sides": 1
+  },
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "light",
+  "visible_input_blake3": "794690f1ac78171c92e88e2cbc4e08990df9cc46c3738226aa2d9f3f09105d4f",
+  "png_sha256": "59baa80aec855035c693f9da49b7206426190e68007fbd3b42f0a25b15655638"
+ },
+ "d-mirrored-s15-dark": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.34375,
+    46.0,
+    470.3125,
+    443.0
+   ],
+   "zoom": 16.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": true,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "paste": {
+   "degrees": 0,
+   "mirrored": true,
+   "pointer": [
+    24.0,
+    15.0
+   ],
+   "problems": 0,
+   "valid": true
+  },
+  "png_blake3": "a44319815c0f16dd63897f6162c28bba5ee5fc756e5c0473a2fc48ba923046d6",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/fx/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.5,
+  "seed": null,
+  "selection": {
+   "cells": [
+    1,
+    1,
+    4,
+    5
+   ],
+   "floors": 15,
+   "sides": 1
+  },
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "794690f1ac78171c92e88e2cbc4e08990df9cc46c3738226aa2d9f3f09105d4f",
+  "png_sha256": "f7bd5daf349e8e47edb0b458c897300a5b23141ded088e60e7123a6dca4313b7"
+ },
+ "e-blocked-s1-dark": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.0,
+    46.0,
+    926.0,
+    699.0
+   ],
+   "zoom": 24.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": true,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "paste": {
+   "degrees": 0,
+   "mirrored": false,
+   "pointer": [
+    2.5,
+    3.0
+   ],
+   "problems": 15,
+   "valid": false
+  },
+  "png_blake3": "da279bf67a56af48aece713ae5a413bdd95874979e0d5370056f84479f72c95b",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/fx/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.0,
+  "seed": null,
+  "selection": {
+   "cells": [
+    1,
+    1,
+    4,
+    5
+   ],
+   "floors": 15,
+   "sides": 1
+  },
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "794690f1ac78171c92e88e2cbc4e08990df9cc46c3738226aa2d9f3f09105d4f",
+  "png_sha256": "9e78737ca563a79ca7a38b74446f8826e1e0235952d0b867ce8ef0a8f29d495e"
+ },
+ "e-blocked-s1-light": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.0,
+    46.0,
+    926.0,
+    699.0
+   ],
+   "zoom": 24.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": true,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "paste": {
+   "degrees": 0,
+   "mirrored": false,
+   "pointer": [
+    2.5,
+    3.0
+   ],
+   "problems": 15,
+   "valid": false
+  },
+  "png_blake3": "05b263f7592a82380809ced9e51f41a1b84305f71cca747e3afe783f00dd0e66",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/fx/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.0,
+  "seed": null,
+  "selection": {
+   "cells": [
+    1,
+    1,
+    4,
+    5
+   ],
+   "floors": 15,
+   "sides": 1
+  },
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "light",
+  "visible_input_blake3": "794690f1ac78171c92e88e2cbc4e08990df9cc46c3738226aa2d9f3f09105d4f",
+  "png_sha256": "09c5295e5ae6b73576d23992bb8b6a9b531f2611dd9afca24df70cd5d84aafec"
+ },
+ "e-blocked-s15-dark": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.34375,
+    46.0,
+    470.3125,
+    443.0
+   ],
+   "zoom": 16.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": true,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "paste": {
+   "degrees": 0,
+   "mirrored": false,
+   "pointer": [
+    2.5,
+    3.0
+   ],
+   "problems": 15,
+   "valid": false
+  },
+  "png_blake3": "66683346f7e586f4d3523baa3d59563968d7969e9b8e8e946e9acd928df1bb0c",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/fx/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.5,
+  "seed": null,
+  "selection": {
+   "cells": [
+    1,
+    1,
+    4,
+    5
+   ],
+   "floors": 15,
+   "sides": 1
+  },
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "794690f1ac78171c92e88e2cbc4e08990df9cc46c3738226aa2d9f3f09105d4f",
+  "png_sha256": "04e1aee53c2b2b299b4232fa09057e12bcffe2229960e97a97d2f4db2452c5e5"
+ },
+ "f-committed-s1-dark": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.0,
+    46.0,
+    926.0,
+    699.0
+   ],
+   "zoom": 24.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": true,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "paste": null,
+  "png_blake3": "387a328362fde0a15e72f44dede643f8e47abfad05f6685fe5e8f0e902566905",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/ev/committed/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.0,
+  "seed": null,
+  "selection": null,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "dfb1f83215b62cf7a0836465292cd0daff800d58b002697ba2bc8d0688c9b633",
+  "png_sha256": "211f1b6a9dd6a2a0e2787deafb3ae4447abd59a2323fe80156a7cd0f091a994c"
+ },
+ "f-committed-s1-light": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.0,
+    46.0,
+    926.0,
+    699.0
+   ],
+   "zoom": 24.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": true,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "paste": null,
+  "png_blake3": "3e48889abdae25c7179eb79c0d5fa6b59b9b2e4078c063bfae6d67511d286592",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/ev/committed/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.0,
+  "seed": null,
+  "selection": null,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "light",
+  "visible_input_blake3": "dfb1f83215b62cf7a0836465292cd0daff800d58b002697ba2bc8d0688c9b633",
+  "png_sha256": "f13e0233391fa383c7833f9fe9bfe23fa07fa5324d5ffd7ad00403fe23638025"
+ },
+ "f-committed-s15-dark": {
+  "camera": {
+   "center": [
+    13.0,
+    9.0
+   ],
+   "viewport_points": [
+    210.34375,
+    67.0,
+    470.3125,
+    422.0
+   ],
+   "zoom": 16.0
+  },
+  "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+  "dirty": true,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+   "clearance": null,
+   "collision": null,
+   "color_elevations": false,
+   "diagnostic_markers": true,
+   "generated_walls": true,
+   "grid": true,
+   "grid_visible": true,
+   "navigation": false
+  },
+  "paste": null,
+  "png_blake3": "fca6f17284beb5d74a9678df7fd6269e8c425603f9825676bd011258989394f3",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/ev/committed/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+   "backend": "Vulkan",
+   "driver": "llvmpipe",
+   "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+   "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.5,
+  "seed": null,
+  "selection": null,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "dfb1f83215b62cf7a0836465292cd0daff800d58b002697ba2bc8d0688c9b633",
+  "png_sha256": "9a2ef12a5eb4622a7994dfaaef89a5f973763d027f7fddb17a3c73c0644eda63"
+ }
+}

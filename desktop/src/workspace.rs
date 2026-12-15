@@ -24,7 +24,7 @@ const HEADER: Color32 = Color32::from_rgb(36, 39, 46);
 const OPEN_MAP: Color32 = Color32::from_rgb(255, 210, 140);
 const COLLAPSED: f32 = 22.0;
 
-pub const BRUSHES: [(Tool, Key, &str, &str); 7] = [
+pub const BRUSHES: [(Tool, Key, &str, &str); 8] = [
     (
         Tool::Floor,
         Key::F,
@@ -56,6 +56,12 @@ pub const BRUSHES: [(Tool, Key, &str, &str); 7] = [
         Key::B,
         "Fill",
         "Click empty space to add floors, or a floor to erase",
+    ),
+    (
+        Tool::Select,
+        Key::M,
+        "Select",
+        "Drag a rectangle to select floors and painted sides to copy, cut or delete",
     ),
 ];
 
@@ -216,6 +222,21 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
             menu_action(ui, editor, Action::Undo, "Undo", undo);
             menu_action(ui, editor, Action::Redo, "Redo", redo);
             ui.separator();
+            let selected = editor
+                .canvas
+                .selecting
+                .selection(editor.session.map_id())
+                .is_some();
+            let copied = editor.session.clipboard().is_some();
+            menu_action(ui, editor, Action::Copy, "Copy", selected);
+            menu_action(ui, editor, Action::Cut, "Cut", selected);
+            menu_action(ui, editor, Action::Paste, "Paste", copied);
+            menu_action(ui, editor, Action::Delete, "Delete selection", selected);
+            menu_action(ui, editor, Action::ClearSelection, "Clear selection", selected);
+            ui.separator();
+            menu_action(ui, editor, Action::Rotate, "Turn copy right", copied);
+            menu_action(ui, editor, Action::Mirror, "Mirror copy", copied);
+            ui.separator();
             if ui.button("Shortcuts…").clicked() {
                 editor.session.cancel_stroke();
                 editor.dialog = Some(Dialog::Shortcuts(editor.keymap.edit()));
@@ -226,6 +247,19 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
             if ui.button("Frame map").clicked() {
                 editor.session.cancel_stroke();
                 editor.canvas.frame_map();
+                ui.close();
+            }
+            let selected = editor
+                .canvas
+                .selecting
+                .selection(editor.session.map_id())
+                .is_some();
+            if ui
+                .add_enabled(selected, Button::new("Frame selection"))
+                .clicked()
+            {
+                editor.session.cancel_stroke();
+                crate::selection::frame(editor);
                 ui.close();
             }
             ui.separator();
@@ -734,6 +768,41 @@ fn inspector(ui: &mut egui::Ui, editor: &mut Editor) -> Option<inventory::TileEd
             ui.label(dungeon.boundaries().len().to_string());
             ui.end_row();
         });
+    if selected == editor.session.map_id() {
+        if let Some(summary) = editor.canvas.selecting.summary(&editor.session) {
+            ui.separator();
+            ui.strong("Selection");
+            ui.label(crate::selection::describe(
+                summary.selection.area,
+                &summary.contents,
+            ));
+            ui.horizontal_wrapped(|ui| {
+                for (action, label) in [
+                    (Action::Copy, "Copy"),
+                    (Action::Cut, "Cut"),
+                    (Action::Delete, "Delete"),
+                ] {
+                    if ui
+                        .button(label)
+                        .on_hover_text(editor.keymap.hint(action))
+                        .clicked()
+                    {
+                        action.run(editor);
+                    }
+                }
+                if ui.button("Frame").clicked() {
+                    crate::selection::frame(editor);
+                }
+                if ui
+                    .button("Clear")
+                    .on_hover_text(editor.keymap.hint(Action::ClearSelection))
+                    .clicked()
+                {
+                    crate::selection::clear(editor);
+                }
+            });
+        }
+    }
     None
 }
 
@@ -781,6 +850,10 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> Option<Elevation> {
             ui.label("Click again to cycle. Choose a brush to paint.");
             return level;
         }
+        if editor.canvas.selecting.pasting() {
+            paste_options(ui, session, &editor.keymap);
+            return level;
+        }
         let mut exterior = session.map().dungeon().exterior_walls();
         if ui
             .checkbox(&mut exterior, "Exterior walls")
@@ -810,6 +883,7 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> Option<Elevation> {
                 ui.label("Click a side to place one door");
             }
             Tool::Fill => fill_options(ui, session),
+            Tool::Select => select_options(ui, session, &mut editor.canvas.selecting),
             _ => brush_options(ui, session),
         }
         level
@@ -831,6 +905,74 @@ fn brush_options(ui: &mut egui::Ui, session: &mut Session) {
             ui.selectable_value(&mut session.brush_size, size, size.width().to_string());
         }
     }
+}
+
+fn paste_options(ui: &mut egui::Ui, session: &mut Session, keys: &crate::shortcuts::Keymap) {
+    // The turn, mirror and landing elevation sit beside the preview, and the status bar says how
+    // to place it, so this bar stays short and doesn't wrap mid-readout at 1.5x.
+    ui.strong("Paste").on_hover_text(
+        "The copy's lowest floor or side lands at the active elevation. Heights inside the copy keep their differences.",
+    );
+    if ui
+        .button("Turn right")
+        .on_hover_text(format!("{} or right-click", keys.hint(Action::Rotate)))
+        .clicked()
+    {
+        session.rotate_clipboard();
+    }
+    if ui
+        .button("Mirror")
+        .on_hover_text(keys.hint(Action::Mirror))
+        .clicked()
+    {
+        session.mirror_clipboard();
+    }
+}
+
+fn select_options(
+    ui: &mut egui::Ui,
+    session: &Session,
+    selecting: &mut crate::selection::Selecting,
+) {
+    ui.checkbox(&mut selecting.filter.floors, "Floors");
+    ui.checkbox(&mut selecting.filter.boundaries, "Walls, doors, openings")
+        .on_hover_text("Painted sides only. Generated exterior walls are never selected.");
+    ui.separator();
+    let mut range = selecting.range.is_some();
+    ui.selectable_value(&mut range, false, "Active elevation")
+        .on_hover_text("Select only the exact elevation you edit");
+    ui.selectable_value(&mut range, true, "Range")
+        .on_hover_text("Select every exact elevation from the first to the second");
+    if !range {
+        selecting.range = None;
+    } else {
+        let (mut lo, mut hi) = selecting
+            .range
+            .unwrap_or((session.elevation, session.elevation));
+        let tenths = |ui: &mut egui::Ui, level: &mut Elevation, label: &str| {
+            let mut value = level.tenths();
+            let limit = i32::from(*EDITABLE_ELEVATIONS.end()) * 10;
+            ui.add(
+                egui::DragValue::new(&mut value)
+                    .range(-limit..=limit)
+                    .speed(0.5)
+                    .custom_formatter(|v, _| format!("{:.1}", v / 10.))
+                    .custom_parser(|text| {
+                        text.trim().parse::<f64>().ok().map(|v| (v * 10.).round())
+                    }),
+            )
+            .on_hover_text(label);
+            if let Some(new) = Elevation::from_tenths(value) {
+                *level = new;
+            }
+        };
+        tenths(ui, &mut lo, "Lowest elevation");
+        ui.label("to");
+        tenths(ui, &mut hi, "Highest elevation");
+        selecting.range = Some((lo, hi));
+    }
+    // The size and counts sit beside the frame and in the Inspector. Keeping them out of this
+    // bar keeps it on one line at 100%, so choosing Select doesn't move the Map View.
 }
 
 fn fill_options(ui: &mut egui::Ui, session: &mut Session) {
@@ -943,6 +1085,7 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
 #[cfg(test)]
 mod tests {
     mod pending;
+    mod selection;
 
     use super::*;
     use bdrpg::spatial::Elevation;

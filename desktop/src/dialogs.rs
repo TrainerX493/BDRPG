@@ -43,6 +43,12 @@ pub enum Dialog {
         save_as: bool,
     },
     Delete(MapId),
+    /// Cutting or deleting a selection would remove records beyond it.
+    RemoveSelection {
+        selection: editor_model::Selection,
+        removal: editor_model::Removal,
+        cut: bool,
+    },
 }
 
 #[derive(Clone, Copy)]
@@ -524,6 +530,37 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                 }
                 None if !response.should_close() => editor.dialog = Some(Dialog::Delete(id)),
                 _ => {}
+            }
+        }
+        Dialog::RemoveSelection {
+            selection,
+            removal,
+            cut,
+        } => {
+            let verb = if cut { "Cut" } else { "Delete" };
+            let mut choice = None;
+            let response = modal.show(ctx, |ui| {
+                ui.set_width(width);
+                ui.heading(format!("{verb} more than the selection?"));
+                let doing = if cut { "Cutting" } else { "Deleting" };
+                ui.label(format!(
+                    "{doing} the selection also removes {}. Undo brings it all back.",
+                    crate::selection::dependents_text(&removal)
+                ));
+                choice = buttons(ui, verb, None);
+            });
+            match choice {
+                Some(Choice::Accept) => {
+                    crate::selection::finish_removal(editor, selection, &removal, cut)
+                }
+                None if !response.should_close() => {
+                    editor.dialog = Some(Dialog::RemoveSelection {
+                        selection,
+                        removal,
+                        cut,
+                    })
+                }
+                _ => editor.message = Some(format!("{verb} cancelled. Nothing changed")),
             }
         }
     }

@@ -21,7 +21,7 @@ These steps describe the planned workflow. For a tour of the current native edit
 
 Proposed map layers include footprints, boundaries, elevation coloring, connectors, entities, annotations and an optional graph overlay. Use the inspector to distinguish overlapping surfaces by elevation and ID. A text component may hold literal or localized content, an anchor, display mode and trigger. Start with interaction-triggered text. Proximity, facing, styling and timed dismissal are proposals.
 
-For native controls, use left-drag to paint, right-click for the Quick Tool Palette, middle-drag to pan and cursor-centered zoom. Reserve Map View right-click for the palette. Single-cell and rectangular sampling wait for P5 ([owner clarification](https://github.com/TrainerX493/BDRPG/issues/28#issuecomment-7654200903)). Aligned read-only comparison overlays and Front/Side/Top cycling are still planned. See [Master §7](MASTER-DEVELOPMENT-DIRECTIVE.md#7-editor-workflow).
+For native controls, use left-drag to paint, right-click for the Quick Tool Palette, middle-drag to pan and cursor-centered zoom. Reserve Map View right-click for the palette, except while placing a copy, when it turns the copy a quarter turn right ([owner, #46](https://github.com/TrainerX493/BDRPG/issues/46)). Single-cell and rectangular sampling wait for P5 ([owner clarification](https://github.com/TrainerX493/BDRPG/issues/28#issuecomment-7654200903)). Aligned read-only comparison overlays and Front/Side/Top cycling are still planned. See [Master §7](MASTER-DEVELOPMENT-DIRECTIVE.md#7-editor-workflow).
 
 ## Native editor
 
@@ -71,7 +71,19 @@ A rejected edit leaves the map unchanged. Its entry lasts until another rejectio
 
 ### Quick Tool Palette
 
-Right-click in the Map View or press P to open the Quick Tool Palette. The highlighted tool matches Brushes. Hover over a tool for its shortcut. Click to select it. Press Esc or click outside to cancel. The first outside click closes the palette without changing the map or another control. Opening the palette cancels an unfinished stroke.
+Right-click in the Map View or press P to open the Quick Tool Palette. The highlighted tool matches Brushes. Hover over a tool for its shortcut. Click to select it. Press Esc or click outside to cancel. The first outside click closes the palette without changing the map or another control. Opening the palette cancels an unfinished stroke. While you place a copy, right-click turns it instead; press P for the palette.
+
+### Select, copy and paste
+
+Choose **Select** (M) in Brushes and drag a rectangle in any direction. It takes the floors whose cells lie inside and the painted walls, doors and openings inside it or on its edge, at the active elevation. To take several heights, choose **Range** instead of **Active elevation** above the Map View and set the lowest and highest elevation; every exact height in between counts. **Floors** and **Walls, doors, openings** limit what the rectangle takes. Dragging never edits the map. The selection shows a dashed cyan frame with its size, selected floors in light blue and selected sides in orange. The Inspector gives the size and counts too. At 100% scale the options bar stays on one line, as it does for the painting brushes, so choosing Select doesn't move the Map View. A selection keeps the heights it was made at, even if you change the active elevation afterwards. A new drag replaces the selection, an empty drag clears it, Esc during a drag keeps the old one, and Ctrl+D clears it. Each map keeps its own selection. **View → Frame selection** fits it in the window.
+
+Copy (Ctrl+C), Cut (Ctrl+X) and Delete are in the Edit menu, the Inspector and the shortcuts. A copy keeps each floor's position, height relative to the lowest copied floor or side (tenths included) and smooth rise, and each side's kind and orientation. Empty cells inside the frame stay empty. Generated exterior walls are not copied. Stairs, portals, custom surfaces, anchors and the Start stay behind, and the status line says what was left out. A copy can go to another map in the same project.
+
+Cut and Delete remove the selection in one undo step. If that would also remove something you didn't select, such as a wall on a deleted floor, the Start or a stair, the editor names it and asks first. Cancel changes nothing.
+
+Paste (Ctrl+V) shows the copy under the cursor, snapped to the grid and centred on it, with green dashed floors and its sides. The readout under it gives the turn, whether it is mirrored (mirroring applies before the turn) and the height its lowest part will land at, which is the active elevation. A red cell or side marks a clash with existing architecture or a height outside −12 to 12, and the status line says why. Right-click or R turns the copy a quarter turn right about its centre and H mirrors it east to west. Four turns or two mirrors bring it back. Click to place it: each placement is one undo step with new IDs, and you can keep clicking to place more. A placement that would clash is refused and changes nothing; a matching side already in place is kept rather than doubled. Esc, choosing a brush or the palette stops pasting. While pasting, the bar above the Map View holds **Turn right** and **Mirror**, and the readout beside the copy gives its turn and landing height. Switching windows, opening a dialog or switching maps while the button is down places nothing.
+
+Pasting doesn't use the system clipboard, and text fields keep Ctrl+C, Ctrl+X, Ctrl+V and Delete. Adding to or subtracting from a selection with a modifier key waits: Shift is reserved for P4 corridors and Ctrl locks a stroke's axis.
 
 ### Walk the map
 

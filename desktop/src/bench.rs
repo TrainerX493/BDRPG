@@ -43,12 +43,15 @@ pub enum Mode {
     /// Paint walls along grid lines, then clear them.
     Walls,
     Fill,
+    /// Copy a 64 by 64 block, move its preview across empty ground, paste it, then undo.
+    Paste,
 }
 
 pub fn default_view(mode: Mode) -> View {
     let center = match mode {
         Mode::Walls | Mode::Paint => vec2(48.0, 28.0),
         Mode::Pan | Mode::Fill => vec2(64.0, 64.0),
+        Mode::Paste => vec2(128.0, 64.0),
     };
     View::new(center, 4.0)
 }
@@ -59,6 +62,9 @@ const STROKES: usize = 40;
 const STROKE_FRAMES: usize = 8;
 const CELLS_PER_FRAME: i32 = 8;
 const HISTORY_STROKES: usize = 50;
+/// The copied block's far corner. The dense fixture fills 0..SIZE on both axes.
+const BLOCK: i32 = 63;
+const PASTE_FRAMES: usize = 12;
 
 pub struct Bench {
     mode: Mode,
@@ -74,6 +80,7 @@ pub struct Bench {
     /// Cells or sides changed by the last edit.
     stroke_size: usize,
     history_bytes: usize,
+    copy_ms: f64,
 }
 
 impl Bench {
@@ -91,6 +98,7 @@ impl Bench {
             undo_frame: None,
             rejected: 0,
             stroke_size: 0,
+            copy_ms: f64::NAN,
         }
     }
 
@@ -150,6 +158,41 @@ impl Bench {
                     _ => {}
                 }
             }
+            Mode::Paste => {
+                if step == 0 {
+                    let started = Instant::now();
+                    let block = block();
+                    if !canvas.selecting.choose(session, block) || !session.copy(&block) {
+                        self.rejected += 1;
+                    }
+                    self.copy_ms = ms(started.elapsed());
+                    canvas.selecting.copied();
+                    canvas.selecting.start_pasting();
+                }
+                let (paste, phase) = (step / PASTE_FRAMES, step % PASTE_FRAMES);
+                if paste == STROKES {
+                    canvas.scripted_pointer = None;
+                    return Some(self.report());
+                }
+                // The preview follows the pointer for eight frames, one cell a frame.
+                let at = (160.5 + phase.min(8) as f32, 32.5 + (paste % 4) as f32);
+                canvas.scripted_pointer = Some(at);
+                match phase {
+                    8 => {
+                        let before = session.map().dungeon().floors().len();
+                        self.pending = Some((Instant::now(), frame));
+                        if crate::selection::place(session, &mut canvas.selecting, at).is_some() {
+                            self.rejected += 1;
+                        }
+                        self.stroke_size = before.abs_diff(session.map().dungeon().floors().len());
+                    }
+                    10 => {
+                        self.undo_frame = Some(frame);
+                        session.undo();
+                    }
+                    _ => {}
+                }
+            }
             Mode::Paint | Mode::Walls => {
                 let cycle = STROKE_FRAMES + 3;
                 let (stroke, phase) = (step / cycle, step % cycle);
@@ -189,7 +232,7 @@ impl Bench {
                 percentile(&all, 95.0),
                 percentile(&all, 100.0),
             )),
-            Mode::Paint | Mode::Walls | Mode::Fill => {
+            Mode::Paint | Mode::Walls | Mode::Fill | Mode::Paste => {
                 let drag: Vec<f64> = self
                     .frames
                     .iter()
@@ -201,6 +244,7 @@ impl Bench {
                     match self.mode {
                         Mode::Walls => "walls",
                         Mode::Fill => "fill",
+                        Mode::Paste => "paste",
                         _ => "paint",
                     },
                     self.commits.len(),
@@ -216,6 +260,8 @@ impl Bench {
                     "  frame time {}: {} frames, p50 {:.2} ms, p95 {:.2} ms, max {:.2} ms",
                     if matches!(self.mode, Mode::Fill) {
                         "between edits"
+                    } else if matches!(self.mode, Mode::Paste) {
+                        "while the preview moves"
                     } else {
                         "while dragging"
                     },
@@ -238,6 +284,14 @@ impl Bench {
                     percentile(&self.commits, 100.0),
                 ));
             }
+        }
+        if matches!(self.mode, Mode::Paste) {
+            lines.push(format!("  copy of the block: {:.2} ms", self.copy_ms));
+            lines.push(format!(
+                "history after {HISTORY_STROKES} pastes: {:.1} MiB heap growth (undo log and edited map)",
+                self.history_bytes as f64 / (1024.0 * 1024.0),
+            ));
+            return lines.join("\n");
         }
         lines.push(format!(
             "history after {HISTORY_STROKES} {} strokes: {:.1} MiB heap growth (undo log and edited map)",
@@ -266,6 +320,15 @@ fn percentile(samples: &[f64], p: f64) -> f64 {
     sorted[rank]
 }
 
+/// The block the paste bench copies, at the active elevation.
+fn block() -> editor_model::Selection {
+    editor_model::Selection {
+        area: editor_model::CellRect::spanning((0, 0), (BLOCK, BLOCK)),
+        levels: editor_model::Levels::Active,
+        filter: editor_model::Filter::default(),
+    }
+}
+
 /// Each stroke is followed by one that undoes its effect on the same cells or lines.
 fn script(mode: Mode, stroke: usize, phase: usize) -> (Tool, Point) {
     let row = 8 + (stroke / 2) as i32 * 2;
@@ -284,6 +347,15 @@ fn script(mode: Mode, stroke: usize, phase: usize) -> (Tool, Point) {
 /// gain is the undo log plus the map buckets the last strokes copied.
 fn history_bytes(mode: Mode, mut probe: Session) -> usize {
     let before = LIVE.load(Ordering::Relaxed);
+    if matches!(mode, Mode::Paste) {
+        // Fifty pastes that stay on the map, each beside the last, east of the fixture.
+        probe.copy(&block());
+        for paste in 0..HISTORY_STROKES as i64 {
+            let origin = (140 + (paste % 5) * 70, (paste / 5) * 70);
+            let _ = probe.paste(origin);
+        }
+        return LIVE.load(Ordering::Relaxed).saturating_sub(before);
+    }
     for stroke in 0..HISTORY_STROKES {
         for phase in 0..=STROKE_FRAMES {
             let (tool, at) = script(mode, stroke, phase);

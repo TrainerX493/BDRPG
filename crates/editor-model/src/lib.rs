@@ -1,9 +1,14 @@
 //! Editing decisions for the native editor, kept free of rendering and windowing.
 #![cfg(not(target_family = "wasm"))]
 
+mod clipboard;
 mod fill;
 mod stroke;
 
+pub use clipboard::{
+    CellRect, ClipBoundary, ClipFloor, Clipboard, Contents, Dependents, Filter, LeftOut, Levels,
+    Orientation, Placement, Problem, Removal, Selection, SideState,
+};
 pub use fill::{FillError, FillMode};
 pub use stroke::{nearest_edge, BrushShape, BrushSize, Point, Stroke, Tool};
 
@@ -68,6 +73,21 @@ impl RejectionTarget {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PasteError {
+    Empty,
+    Blocked(Problem),
+    Edit(MapEditError),
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum RemoveError {
+    /// The map changed since the removal was planned.
+    Stale,
+    NotEditable,
+    Edit(MapEditError),
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Diagnostic {
     Rejected(Rejection),
     MissingStart,
@@ -105,6 +125,8 @@ pub struct Session {
     revisions: BTreeMap<MapId, Revisions>,
     last_revision: u64,
     stroke: Option<Stroke>,
+    /// Shared by every map in the project. Not saved, and not part of undo.
+    clipboard: Option<(Clipboard, Orientation)>,
 }
 
 /// Revision numbers follow each map's own undo history.
@@ -196,6 +218,7 @@ impl Session {
             revisions: BTreeMap::new(),
             last_revision: 0,
             stroke: None,
+            clipboard: None,
         };
         session.playable = playability(&session.compiled);
         Ok(session)
@@ -403,7 +426,7 @@ impl Session {
     }
 
     fn make_stroke(&self, at: Point, level: Elevation, lock_axis: bool) -> Option<Stroke> {
-        (editable_elevation(level) && self.tool != Tool::Fill).then(|| {
+        (editable_elevation(level) && !matches!(self.tool, Tool::Fill | Tool::Select)).then(|| {
             let mut stroke = Stroke::new(
                 self.tool,
                 level,
@@ -510,6 +533,123 @@ impl Session {
             return Ok(false);
         }
         self.commit(&[Edit::SetStart(Some(id))])
+    }
+
+    /// The architecture `selection` covers on the displayed revision.
+    pub fn selected(&self, selection: &Selection) -> Contents {
+        selection.contents(self.map().dungeon(), self.elevation)
+    }
+
+    /// Copy what `selection` covers. Returns false, and keeps the old clipboard, when it covers
+    /// nothing. Copying never changes a map.
+    pub fn copy(&mut self, selection: &Selection) -> bool {
+        let copy = Clipboard::copy(self.map().dungeon(), selection, self.elevation);
+        let copied = copy.is_some();
+        if let Some(copy) = copy {
+            self.clipboard = Some((copy, Orientation::default()));
+        }
+        copied
+    }
+
+    pub fn clipboard(&self) -> Option<&Clipboard> {
+        self.clipboard.as_ref().map(|(copy, _)| copy)
+    }
+
+    /// How the clipboard was turned and reflected since it was copied.
+    pub fn orientation(&self) -> Orientation {
+        self.clipboard
+            .as_ref()
+            .map_or_else(Orientation::default, |&(_, o)| o)
+    }
+
+    /// Turn the clipboard a quarter clockwise. Returns false when it is empty.
+    pub fn rotate_clipboard(&mut self) -> bool {
+        self.clipboard.as_mut().is_some_and(|(copy, orientation)| {
+            *copy = copy.rotated_clockwise();
+            *orientation = orientation.rotated_clockwise();
+            true
+        })
+    }
+
+    /// Reflect the clipboard east to west. Returns false when it is empty.
+    pub fn mirror_clipboard(&mut self) -> bool {
+        self.clipboard.as_mut().is_some_and(|(copy, orientation)| {
+            *copy = copy.mirrored();
+            *orientation = orientation.mirrored();
+            true
+        })
+    }
+
+    /// Where the clipboard would land with its frame's north-west corner at `origin` and its
+    /// lowest floor or side at the active elevation. Changes nothing.
+    pub fn placement(&self, origin: (i64, i64)) -> Option<Placement> {
+        let (copy, _) = self.clipboard.as_ref()?;
+        Some(copy.place(self.map().dungeon(), origin, self.elevation))
+    }
+
+    /// Paste the clipboard as one transaction with fresh IDs. A placement with any problem
+    /// changes nothing. Returns whether it made a new revision.
+    pub fn paste(&mut self, origin: (i64, i64)) -> Result<bool, PasteError> {
+        self.cancel_stroke();
+        let placement = self.placement(origin).ok_or(PasteError::Empty)?;
+        if let Some(&problem) = placement.problems.first() {
+            return Err(PasteError::Blocked(problem));
+        }
+        self.commit(placement.edits()).map_err(PasteError::Edit)
+    }
+
+    /// Plan removing what `selection` covers on the displayed revision. None when it covers
+    /// nothing.
+    pub fn removal(&self, selection: &Selection) -> Option<Removal> {
+        let map = self.map().dungeon();
+        let contents = self.selected(selection);
+        let editable = contents
+            .floors
+            .iter()
+            .map(|id| map.floors()[id].level)
+            .chain(contents.boundaries.iter().map(|edge| edge.level()))
+            .all(editable_elevation);
+        let mut removal = Removal::plan(map, &contents)?;
+        removal.at = Some((self.map, self.revision()));
+        removal.editable = editable;
+        Some(removal)
+    }
+
+    /// Remove a planned selection as one transaction. The plan must be for the displayed
+    /// revision, so a confirmation can't remove something the person didn't see.
+    pub fn remove(&mut self, removal: &Removal) -> Result<bool, RemoveError> {
+        self.check_removal(removal)?;
+        self.cancel_stroke();
+        self.commit(removal.edits()).map_err(RemoveError::Edit)
+    }
+
+    /// Copy the selection, then remove it as one transaction. Nothing is copied when the
+    /// removal is refused.
+    pub fn cut(&mut self, selection: &Selection, removal: &Removal) -> Result<bool, RemoveError> {
+        self.check_removal(removal)?;
+        if self
+            .removal(selection)
+            .is_none_or(|plan| plan.edits != removal.edits)
+        {
+            return Err(RemoveError::Stale);
+        }
+        // Copy before the floors go, but keep the old clipboard unless the removal commits.
+        let copy = Clipboard::copy(self.map().dungeon(), selection, self.elevation);
+        let removed = self.remove(removal)?;
+        if let Some(copy) = copy {
+            self.clipboard = Some((copy, Orientation::default()));
+        }
+        Ok(removed)
+    }
+
+    fn check_removal(&self, removal: &Removal) -> Result<(), RemoveError> {
+        if removal.at != Some((self.map, self.revision())) {
+            return Err(RemoveError::Stale);
+        }
+        if !removal.editable {
+            return Err(RemoveError::NotEditable);
+        }
+        Ok(())
     }
 
     /// Every edit must change the map, so that a commit always adds one undo step.

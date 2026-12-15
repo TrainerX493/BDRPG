@@ -21,6 +21,13 @@ pub enum Action {
     AlternateRedo,
     Brush(Tool),
     Palette,
+    Copy,
+    Cut,
+    Paste,
+    Delete,
+    Rotate,
+    Mirror,
+    ClearSelection,
     Preview(Control),
 }
 
@@ -46,9 +53,19 @@ impl Action {
             Self::Brush(tool) => {
                 editor.session.cancel_stroke();
                 editor.canvas.inspection.set_picking(false);
+                // A new brush ends paste mode and drops a drag that a different brush started.
+                editor.canvas.selecting.stop_pasting();
+                editor.canvas.selecting.interrupt();
                 editor.session.tool = tool;
             }
             Self::Palette => editor.canvas.request_palette(),
+            Self::Copy => crate::selection::copy(editor),
+            Self::Cut => crate::selection::remove(editor, true),
+            Self::Paste => crate::selection::paste(editor),
+            Self::Delete => crate::selection::remove(editor, false),
+            Self::Rotate => crate::selection::rotate(editor),
+            Self::Mirror => crate::selection::mirror(editor),
+            Self::ClearSelection => crate::selection::clear(editor),
             Self::Preview(control) => editor.play.command(&editor.session, control),
         }
     }
@@ -86,6 +103,15 @@ fn defaults() -> Vec<Binding> {
         bindings.push(bind(Brush(tool), name, Modifiers::NONE, key));
     }
     bindings.push(bind(Palette, "Quick Tool Palette", Modifiers::NONE, Key::P));
+    bindings.extend([
+        bind(Copy, "Copy", command, Key::C),
+        bind(Cut, "Cut", command, Key::X),
+        bind(Paste, "Paste", command, Key::V),
+        bind(Delete, "Delete selection", Modifiers::NONE, Key::Delete),
+        bind(Rotate, "Turn copy right", Modifiers::NONE, Key::R),
+        bind(Mirror, "Mirror copy", Modifiers::NONE, Key::H),
+        bind(ClearSelection, "Clear selection", command, Key::D),
+    ]);
     for (control, key, name) in [
         (Control::Forward, Key::ArrowUp, "Preview forward"),
         (Control::Back, Key::ArrowDown, "Preview back"),
@@ -203,6 +229,7 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
             if key.logical_key == Key::Escape {
                 editor.canvas.blocked_map_press_pass = Some(pass);
                 editor.session.cancel_stroke();
+                editor.canvas.selecting.escape();
                 return true;
             }
             if let Some(binding) = editor.keymap.bindings.iter().find(|b| b.shortcut == key) {
@@ -222,7 +249,22 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
     }
     for action in actions {
         let history = matches!(action, Action::Undo | Action::Redo | Action::AlternateRedo);
-        if history || matches!(action, Action::Brush(_)) || editor.canvas.palette_open() {
+        // A press batched with a selection command belongs to the state before it.
+        let selecting = matches!(
+            action,
+            Action::Copy
+                | Action::Cut
+                | Action::Paste
+                | Action::Delete
+                | Action::Rotate
+                | Action::Mirror
+                | Action::ClearSelection
+        );
+        if history
+            || selecting
+            || matches!(action, Action::Brush(_))
+            || editor.canvas.palette_open()
+        {
             editor.canvas.blocked_map_press_pass = Some(pass);
         }
         let dismissing =
@@ -252,10 +294,10 @@ fn validate(
     if !(Key::Num0..=Key::Num9).contains(&key)
         && !(Key::A..=Key::Z).contains(&key)
         && !(Key::F1..=Key::F20).contains(&key)
-        && key != Key::Space
+        && !matches!(key, Key::Space | Key::Delete)
     {
         if !matches!(action, Action::Preview(_)) {
-            return Err("Use a letter, number, function key or Space.".into());
+            return Err("Use a letter, number, function key, Space or Delete.".into());
         }
         if !matches!(
             key,
@@ -523,7 +565,7 @@ impl ShortcutDialog {
                 .max_height((ctx.content_rect().height() - 200.0).max(100.0))
                 .show(ui, |ui| {
                     ui.columns(2, |columns| {
-                        columns[0].strong("Project and history");
+                        columns[0].strong("Project and editing");
                         columns[1].strong("Tools and Preview");
                         for (index, binding) in self.bindings.iter().enumerate() {
                             let tool = matches!(

@@ -1,0 +1,328 @@
+//! Selection, copy, cut, delete and paste through the real workspace and shortcuts.
+
+use super::*;
+use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
+use bdrpg::project::Project;
+use bdrpg::spatial::{Cell, Side};
+use egui::{Event, Modifiers, PointerButton};
+
+/// "Hall" has floors at x 0..3, z 0..2 with a wall on the east side of (2, 0).
+/// "Yard" is empty.
+fn workspace(root: &std::path::Path) -> (Harness<'static, Editor>, MapId, MapId) {
+    let cells: Vec<_> = (0..2)
+        .flat_map(|z| (0..3).map(move |x| Cell::new(x, z, 0)))
+        .collect();
+    let mut edits: Vec<_> = (1..)
+        .zip(&cells)
+        .map(|(id, &cell)| Edit::Paint(NodeId(id), cell))
+        .collect();
+    let wall = Boundary {
+        id: BoundaryId(1),
+        kind: BoundaryKind::Wall,
+    };
+    edits.push(Edit::SetBoundary(NodeId(3), Side::East, wall));
+    let mut project = Project::default();
+    let hall = project
+        .add_map("Hall".into(), Dungeon::default().edited(&edits).unwrap())
+        .unwrap();
+    let yard = project.add_map("Yard".into(), Dungeon::default()).unwrap();
+    let dir = root.join("project");
+    std::fs::create_dir(&dir).unwrap();
+    project.save(&dir).unwrap();
+    let session = Session::open(&dir, None).unwrap();
+    let keymap = crate::shortcuts::Keymap::from_path(
+        Ok(root.join("config/bdrpg/shortcuts.conf")),
+        session.directory(),
+    );
+    let mut editor = Editor::new(session, keymap, None, None);
+    editor
+        .canvas
+        .set_view(crate::canvas::View::new(vec2(4.0, 1.0), 40.0));
+    let mut h = Harness::builder()
+        .with_size(vec2(1366., 768.))
+        .build_ui_state(
+            |ui, editor| {
+                // The same order as the native frame: shortcuts, then interruptions, then UI.
+                let lost = ui.input(|i| i.events.contains(&Event::WindowFocused(false)));
+                crate::shortcuts::route(ui.ctx(), editor);
+                crate::settle(ui.ctx(), editor, lost);
+                show(ui, editor);
+                crate::dialogs::show(ui.ctx(), editor, None);
+            },
+            editor,
+        );
+    h.run();
+    assert_eq!(h.state().session.map_id(), hall);
+    (h, hall, yard)
+}
+
+fn key(h: &mut Harness<'_, Editor>, modifiers: Modifiers, key: egui::Key) {
+    for pressed in [true, false] {
+        h.input_mut().events.push(Event::Key {
+            key,
+            physical_key: None,
+            pressed,
+            repeat: false,
+            modifiers,
+        });
+    }
+    h.run();
+}
+
+fn button(h: &mut Harness<'_, Editor>, pos: egui::Pos2, button: PointerButton, pressed: bool) {
+    h.input_mut().events.extend([
+        Event::PointerMoved(pos),
+        Event::PointerButton {
+            pos,
+            button,
+            pressed,
+            modifiers: Modifiers::NONE,
+        },
+    ]);
+    h.run();
+}
+
+fn click(h: &mut Harness<'_, Editor>, pos: egui::Pos2, which: PointerButton) {
+    button(h, pos, which, true);
+    button(h, pos, which, false);
+}
+
+fn drag(h: &mut Harness<'_, Editor>, from: egui::Pos2, to: egui::Pos2) {
+    button(h, from, PointerButton::Primary, true);
+    h.input_mut().events.push(Event::PointerMoved(to));
+    h.run();
+    button(h, to, PointerButton::Primary, false);
+}
+
+fn floors(h: &Harness<'_, Editor>) -> usize {
+    h.state().session.map().dungeon().floors().len()
+}
+
+fn selected(h: &Harness<'_, Editor>) -> Option<editor_model::Contents> {
+    let editor = h.state();
+    let selection = editor.canvas.selecting.selection(editor.session.map_id())?;
+    Some(editor.session.selected(&selection))
+}
+
+/// Selects the whole hall with the Select brush and copies it.
+fn select_hall(h: &mut Harness<'_, Editor>) {
+    key(h, Modifiers::NONE, egui::Key::M);
+    assert_eq!(h.state().session.tool, Tool::Select);
+    let (from, to) = (tile_center(h, 0, 0), tile_center(h, 2, 1));
+    drag(h, from, to);
+}
+
+#[test]
+fn a_selection_drag_never_paints_and_escape_drops_only_the_drag() {
+    let root = tempfile::tempdir().unwrap();
+    let (mut h, _, _) = workspace(root.path());
+    let revision = h.state().session.revision();
+    select_hall(&mut h);
+    let contents = selected(&h).expect("a selection");
+    assert_eq!((contents.floors.len(), contents.boundaries.len()), (6, 1));
+    assert_eq!(h.state().session.revision(), revision);
+    assert!(!h.state().session.can_undo() && !h.state().session.unsaved());
+
+    // A second drag cancelled with Escape keeps the first selection and edits nothing.
+    let start = tile_center(&h, 5, 3);
+    button(&mut h, start, PointerButton::Primary, true);
+    let end = tile_center(&h, 7, 4);
+    h.input_mut().events.push(Event::PointerMoved(end));
+    h.run();
+    assert!(h.state().canvas.selecting.marquee_active());
+    key(&mut h, Modifiers::NONE, egui::Key::Escape);
+    assert!(!h.state().canvas.selecting.marquee_active());
+    button(&mut h, start, PointerButton::Primary, false);
+    assert_eq!(selected(&h).unwrap().floors.len(), 6);
+    assert_eq!(h.state().session.revision(), revision);
+
+    // An empty drag says so and clears the selection without editing.
+    let (a, b) = (tile_center(&h, 5, 3), tile_center(&h, 7, 4));
+    drag(&mut h, a, b);
+    assert!(selected(&h).is_none());
+    assert_eq!(h.state().session.revision(), revision);
+}
+
+#[test]
+fn right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step() {
+    let root = tempfile::tempdir().unwrap();
+    let (mut h, _, _) = workspace(root.path());
+    select_hall(&mut h);
+    key(&mut h, Modifiers::COMMAND, egui::Key::C);
+    assert!(h.state().session.clipboard().is_some());
+    let revision = h.state().session.revision();
+    key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    assert!(h.state().canvas.selecting.pasting());
+
+    let spot = tile_center(&h, 6, 0);
+    click(&mut h, spot, PointerButton::Secondary);
+    assert_eq!(h.state().session.orientation().turns, 1);
+    assert!(!h.state().canvas.palette_open());
+    assert_eq!(h.state().session.revision(), revision);
+    key(&mut h, Modifiers::NONE, egui::Key::H);
+    assert!(h.state().session.orientation().mirrored);
+    assert_eq!(h.state().session.revision(), revision);
+
+    click(&mut h, spot, PointerButton::Primary);
+    assert_eq!(h.state().session.revision(), revision + 1);
+    assert_eq!(floors(&h), 12);
+    assert!(h.state().canvas.selecting.pasting(), "pasting stays on");
+
+    // The same spot is taken now, so the second click is refused and changes nothing.
+    click(&mut h, spot, PointerButton::Primary);
+    assert_eq!(h.state().session.revision(), revision + 1);
+    assert!(h
+        .state()
+        .message
+        .as_deref()
+        .is_some_and(|m| m.starts_with("Can't paste there")));
+
+    let other = tile_center(&h, 10, 0);
+    click(&mut h, other, PointerButton::Primary);
+    assert_eq!(h.state().session.revision(), revision + 2);
+    assert_eq!(floors(&h), 18);
+    key(&mut h, Modifiers::COMMAND, egui::Key::Z);
+    assert_eq!(floors(&h), 12, "one undo takes back one paste");
+
+    key(&mut h, Modifiers::NONE, egui::Key::Escape);
+    assert!(!h.state().canvas.selecting.pasting());
+    let orientation = h.state().session.orientation();
+    click(&mut h, spot, PointerButton::Secondary);
+    assert!(
+        h.state().canvas.palette_open(),
+        "right-click opens the palette again"
+    );
+    assert_eq!(h.state().session.orientation(), orientation);
+}
+
+#[test]
+fn focus_loss_a_dialog_a_brush_or_a_map_switch_cannot_place_a_held_paste() {
+    let root = tempfile::tempdir().unwrap();
+    let (mut h, _, yard) = workspace(root.path());
+    select_hall(&mut h);
+    key(&mut h, Modifiers::COMMAND, egui::Key::C);
+    key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    let revision = h.state().session.revision();
+    let spot = tile_center(&h, 6, 0);
+
+    button(&mut h, spot, PointerButton::Primary, true);
+    assert!(h.state().canvas.selecting.paste_pressed());
+    h.input_mut().events.push(Event::WindowFocused(false));
+    h.run();
+    h.input_mut().events.push(Event::WindowFocused(true));
+    h.run();
+    button(&mut h, spot, PointerButton::Primary, false);
+    assert_eq!(h.state().session.revision(), revision, "focus loss");
+
+    button(&mut h, spot, PointerButton::Primary, true);
+    let keys = h.state().keymap.edit();
+    h.state_mut().dialog = Some(Dialog::Shortcuts(keys));
+    h.run();
+    h.state_mut().dialog = None;
+    // Let the dialog's layer go first, so the release really lands on the map.
+    h.run();
+    button(&mut h, spot, PointerButton::Primary, false);
+    assert_eq!(h.state().session.revision(), revision, "dialog");
+
+    button(&mut h, spot, PointerButton::Primary, true);
+    key(&mut h, Modifiers::NONE, egui::Key::W);
+    assert!(!h.state().canvas.selecting.pasting());
+    button(&mut h, spot, PointerButton::Primary, false);
+    assert_eq!(h.state().session.revision(), revision, "brush change");
+    assert_eq!(h.state().session.tool, Tool::Wall);
+
+    key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    button(&mut h, spot, PointerButton::Primary, true);
+    h.state_mut().open_from_list(yard);
+    h.run();
+    assert_eq!(h.state().session.map_id(), yard);
+    button(&mut h, spot, PointerButton::Primary, false);
+    assert_eq!(floors(&h), 0, "map switch");
+
+    // The copy and paste mode carry over, so a fresh click pastes into the other map.
+    assert!(h.state().canvas.selecting.pasting());
+    click(&mut h, spot, PointerButton::Primary);
+    assert_eq!(floors(&h), 6);
+    assert_eq!(
+        h.state().session.map().dungeon().boundaries().len(),
+        1,
+        "the wall came along"
+    );
+}
+
+#[test]
+fn text_fields_keep_copy_and_paste_and_a_dismissed_palette_selects_nothing() {
+    let root = tempfile::tempdir().unwrap();
+    let (mut h, _, _) = workspace(root.path());
+    select_hall(&mut h);
+    begin_elevation_input(&mut h, "1");
+    h.run();
+    key(&mut h, Modifiers::COMMAND, egui::Key::C);
+    key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    key(&mut h, Modifiers::NONE, egui::Key::Delete);
+    assert!(h.state().session.clipboard().is_none());
+    assert!(!h.state().canvas.selecting.pasting());
+    assert_eq!(floors(&h), 6);
+    key(&mut h, Modifiers::NONE, egui::Key::Escape);
+
+    // Dismissing the palette with a click on the map neither starts nor replaces a selection.
+    let before = h
+        .state()
+        .canvas
+        .selecting
+        .selection(h.state().session.map_id());
+    key(&mut h, Modifiers::NONE, egui::Key::P);
+    assert!(h.state().canvas.palette_open());
+    let away = tile_center(&h, 9, 4);
+    click(&mut h, away, PointerButton::Primary);
+    assert!(!h.state().canvas.palette_open());
+    assert!(!h.state().canvas.selecting.marquee_active());
+    assert_eq!(
+        h.state()
+            .canvas
+            .selecting
+            .selection(h.state().session.map_id()),
+        before
+    );
+}
+
+#[test]
+fn deleting_floors_without_their_wall_asks_first_and_cancel_changes_nothing() {
+    let root = tempfile::tempdir().unwrap();
+    let (mut h, _, _) = workspace(root.path());
+    h.state_mut().canvas.selecting.filter.boundaries = false;
+    select_hall(&mut h);
+    assert_eq!(selected(&h).unwrap().boundaries.len(), 0);
+    let revision = h.state().session.revision();
+
+    key(&mut h, Modifiers::NONE, egui::Key::Delete);
+    assert!(matches!(
+        h.state().dialog,
+        Some(Dialog::RemoveSelection { cut: false, .. })
+    ));
+    h.get_by_role_and_label(Role::Button, "Cancel").click();
+    h.run();
+    assert!(h.state().dialog.is_none());
+    assert_eq!(h.state().session.revision(), revision);
+    assert_eq!(floors(&h), 6);
+
+    key(&mut h, Modifiers::NONE, egui::Key::Delete);
+    // The Inspector has its own Delete button, so press the one under the dialog's heading.
+    let heading = h
+        .get_by_label("Delete more than the selection?")
+        .rect()
+        .center();
+    let accept = h
+        .get_all_by_role_and_label(Role::Button, "Delete")
+        .min_by_key(|b| (b.rect().center() - heading).length() as i64)
+        .unwrap()
+        .rect()
+        .center();
+    click(&mut h, accept, PointerButton::Primary);
+    assert_eq!(floors(&h), 0);
+    assert!(h.state().session.map().dungeon().boundaries().is_empty());
+    assert_eq!(h.state().session.revision(), revision + 1);
+    key(&mut h, Modifiers::COMMAND, egui::Key::Z);
+    assert_eq!(floors(&h), 6);
+    assert_eq!(h.state().session.map().dungeon().boundaries().len(), 1);
+}

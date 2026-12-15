@@ -367,6 +367,9 @@ pub struct Canvas {
     drawing: bool,
     pub blocked_map_press_pass: Option<u64>,
     map: Option<MapId>,
+    pub selecting: crate::selection::Selecting,
+    /// Where a capture or bench puts the pointer when no real pointer is over the map.
+    pub scripted_pointer: Option<(f32, f32)>,
 }
 
 impl Canvas {
@@ -385,6 +388,8 @@ impl Canvas {
             drawing: false,
             blocked_map_press_pass: None,
             map: None,
+            selecting: crate::selection::Selecting::default(),
+            scripted_pointer: None,
         }
     }
 
@@ -394,6 +399,7 @@ impl Canvas {
 
     pub fn switch_map(&mut self, view: Option<View>) {
         self.close_palette();
+        self.selecting.interrupt();
         self.camera = view.map_or(Camera::Initial, Camera::Manual);
         self.drawing = false;
         self.drawn = None;
@@ -514,13 +520,18 @@ impl Canvas {
             self.cancelled_secondary = cancel && i.pointer.secondary_down();
             cancel || stale
         });
-        let opening = matches!(self.palette, Palette::Requested)
-            || (!cancelled
-                && matches!(self.palette, Palette::Closed)
-                && response.secondary_clicked());
+        let secondary =
+            !cancelled && matches!(self.palette, Palette::Closed) && response.secondary_clicked();
+        // While pasting, a right-click turns the copy instead of opening the palette.
+        let rotating = secondary && self.selecting.pasting() && session.clipboard().is_some();
+        let opening = matches!(self.palette, Palette::Requested) || (secondary && !rotating);
         if opening || blocked {
             session.cancel_stroke();
             self.drawing = false;
+            self.selecting.interrupt();
+        }
+        if rotating && !self.selecting.paste_pressed() {
+            session.rotate_clipboard();
         }
         if opening {
             let anchor = response.hover_pos().unwrap_or(frame.center());
@@ -531,6 +542,7 @@ impl Canvas {
                 Outcome::Chosen(tool) => {
                     session.tool = tool;
                     self.inspection.set_picking(false);
+                    self.selecting.stop_pasting();
                     self.close_palette();
                 }
                 Outcome::Dismissed => self.close_palette(),
@@ -569,7 +581,10 @@ impl Canvas {
         });
 
         self.drawing &= session.stroke().is_some();
-        let drawing = self.drawing || pressing;
+        let drawing = self.drawing
+            || pressing
+            || self.selecting.marquee_active()
+            || self.selecting.paste_pressed();
         if !drawing && response.dragged_by(egui::PointerButton::Middle) {
             view.center -= response.drag_delta() / view.zoom;
             self.set_view(view);
@@ -644,7 +659,16 @@ impl Canvas {
                     if blocked {
                         continue;
                     }
-                    if modifiers.shift {
+                    if self.selecting.pasting() {
+                        self.selecting.press_paste();
+                        self.set_view(view);
+                    } else if session.tool == Tool::Select {
+                        let (x, z) = pointer(pos);
+                        let cell = (x.floor() as i32, z.floor() as i32);
+                        self.selecting.begin_marquee(session.map_id(), cell);
+                        *message = None;
+                        self.set_view(view);
+                    } else if modifiers.shift {
                         *message = Some("Directional corridors arrive in P4".into());
                     } else if session.tool == Tool::Fill {
                         *message = session
@@ -657,6 +681,34 @@ impl Canvas {
                         *message = None;
                         self.drawing = session.stroke().is_some();
                         self.set_view(view);
+                    }
+                }
+                egui::Event::PointerMoved(pos) if self.selecting.marquee_active() => {
+                    let (x, z) = pointer(pos.clamp(frame.min, frame.max));
+                    self.selecting
+                        .extend_marquee((x.floor() as i32, z.floor() as i32));
+                }
+                egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    ..
+                } if self.selecting.marquee_active() => {
+                    let (x, z) = pointer(pos.clamp(frame.min, frame.max));
+                    self.selecting
+                        .extend_marquee((x.floor() as i32, z.floor() as i32));
+                    *message = self.selecting.finish_marquee(session);
+                }
+                egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    ..
+                } if self.selecting.paste_pressed() => {
+                    self.selecting.release_paste();
+                    if on_map(pos) {
+                        *message =
+                            crate::selection::place(session, &mut self.selecting, pointer(pos));
                     }
                 }
                 egui::Event::PointerMoved(pos) if self.drawing => {
@@ -688,10 +740,18 @@ impl Canvas {
             self.drawing = false;
             session.cancel_stroke();
         }
+        if !down {
+            // A release this pass did not see, such as one lost with focus, places nothing.
+            self.selecting.interrupt();
+        }
         self.plan
             .rebuild(session, level, self.color_elevations, self.show_generated);
 
-        let hover = response.hover_pos().filter(|_| !blocked).map(pointer);
+        let hover = response
+            .hover_pos()
+            .filter(|_| !blocked)
+            .map(pointer)
+            .or(self.scripted_pointer);
         self.paint(ui, frame, view, session, hover, layers);
         false
     }
@@ -881,7 +941,8 @@ impl Canvas {
                 }
             }
         }
-        if self.inspection.picking {
+        self.selecting.paint(&painter, frame, view, session, hover);
+        if self.inspection.picking || self.selecting.pasting() {
             return;
         }
         if let Some(stroke) = session.stroke().filter(|s| s.tool() == Tool::Door) {
