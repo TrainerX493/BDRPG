@@ -21,7 +21,7 @@
     {
       "id": "opacity-20",
       "name": "opacity-20",
-      "note": "B1F Gallery under B2F Cistern's landing at 20%: hatched fill, dashed edges. The comparison bar adds a row, so the whole Map View sits one row lower; that is the shift the diff marks on the landing",
+      "note": "B1F Gallery under B2F Cistern's landing at 20%: hatched fill, dashed edges. The comparison bar takes one row from the Map View, so its contents sit about half a row lower; that is the shift the diff marks on the landing",
       "before": "before/opacity-20.png",
       "after": "after/opacity-20.png",
       "beforeSHA256": "77a4c2a344c099603cf5b523ec2100f517cd7703a22f070499302cb32d6a69ed",
