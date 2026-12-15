@@ -2,7 +2,7 @@
 
 [Compare the original native captures](report.html) · [Replay data and file receipts](replay.json) · [Replay commands and exact trace reconstruction](commands.md) · [File checksums](checksums.json)
 
-Before: `b80ad6d1ebe1f6b412776f7f234a4d7dbf2b180e`. After: `555b4f08702daa04cc64f09493e2ca348c986448`. Both were clean stock release builds. The report embeds the six matched PNG pairs.
+Before: `b80ad6d1ebe1f6b412776f7f234a4d7dbf2b180e`. After: `1fc4fc0c81da3c5b5c359b495a9655043a1a9e1b`. Both were clean stock release builds. The report embeds the six matched PNG pairs.
 The originals are unannotated full window PNGs with unchanged dimensions. The slider and optional red diff
 are derived HTML views, not source images. There are no remote fonts or assets.
 
