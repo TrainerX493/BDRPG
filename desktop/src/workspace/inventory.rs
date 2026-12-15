@@ -614,19 +614,30 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
     let inventory = editor.inventory.as_mut().expect("Outliner is open");
     let name = session.map().name.replace(['\n', '\r'], " ");
     let caption = format!("Open map {} · {name}", owner.0);
-    ui.add(Label::new(caption).truncate().selectable(false));
-
     let map = session.map().dungeon();
+    if map.floors().is_empty() {
+        ui.add(Label::new(caption).truncate().selectable(false));
+        ui.take_available_height();
+        ui.add(Label::new("No Tile Spaces.").selectable(false));
+        return;
+    }
+
+    let height = ui.spacing().interact_size.y;
+    let gap = ui.spacing().item_spacing.y;
+    let step = height + gap;
+    let caption_height = ui.text_style_height(&egui::TextStyle::Body) + gap;
+    // Reserve room for Find and at least one full list row. On a short pane
+    // the caption can scroll instead of pinning the list below the divider.
+    let scroll_caption = ui.available_height() < caption_height + step + height;
+    if !scroll_caption {
+        ui.add(Label::new(caption.as_str()).truncate().selectable(false));
+    }
+
     let source = (owner, session.revision());
     let mut list = ScrollArea::vertical()
         .id_salt("inventory")
         .auto_shrink(false)
         .min_scrolled_height(0.);
-    if map.floors().is_empty() {
-        ui.take_available_height();
-        ui.add(Label::new("No Tile Spaces.").selectable(false));
-        return;
-    }
     ui.horizontal(|ui| {
         let clear = 21.;
         let width = ui.available_width() - clear - ui.spacing().item_spacing.x;
@@ -655,30 +666,43 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
         inventory.source = Some(source);
         inventory.filter = filter;
     }
+    let mut scroll_note = None;
     if let Some(note) = note(inventory, map, current) {
-        ui.add(Label::new(note).wrap().selectable(false));
+        let galley = egui::WidgetText::from(note.as_str()).into_galley(
+            ui,
+            Some(egui::TextWrapMode::Wrap),
+            ui.available_width(),
+            egui::FontSelection::Default,
+        );
+        let note_height = galley.size().y + gap;
+        if ui.available_height() >= note_height + height {
+            ui.add(Label::new(note).wrap().selectable(false));
+        } else {
+            // A wrapped match/miss message must not take the entire row
+            // viewport or push the Project pane into the Brushes panel.
+            scroll_note = Some((note, note_height));
+        }
     }
-    if inventory.rows.is_empty() {
+    let prefix = if scroll_caption { caption_height } else { 0. }
+        + scroll_note.as_ref().map_or(0., |(_, height)| *height);
+    let row_count = inventory.rows.len();
+    if row_count == 0 && prefix == 0. {
         ui.take_available_height();
         return;
     }
-    let height = ui.spacing().interact_size.y;
     if (reveal || changed) && current.is_some() {
         if let Some(i) = inventory
             .rows
             .iter()
             .position(|row| matches!(row, Row::Item(t) if Some(*t) == current))
         {
-            let step = height + ui.spacing().item_spacing.y;
-            let offset = i as f32 * step + (height - ui.available_height()) * 0.5;
-            let end = inventory.rows.len() as f32 * step
-                - ui.spacing().item_spacing.y
-                - ui.available_height();
+            let offset = prefix + i as f32 * step + (height - ui.available_height()) * 0.5;
+            let end = prefix + row_count as f32 * step - gap - ui.available_height();
             list = list.vertical_scroll_offset(offset.clamp(0., end.max(0.)));
         }
     }
     let mut command = None;
-    list.show_rows(ui, height, inventory.rows.len(), |ui, range| {
+    let mut add_rows = |ui: &mut Ui, range: std::ops::Range<usize>| {
         for row in &inventory.rows[range] {
             let size = egui::vec2(ui.available_width(), height);
             match row {
@@ -717,7 +741,37 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
                 }
             }
         }
-    });
+    };
+    if prefix == 0. {
+        list.show_rows(ui, height, row_count, add_rows);
+    } else {
+        list.show_viewport(ui, |ui, _| {
+            if scroll_caption {
+                ui.add(Label::new(caption).truncate().selectable(false));
+            }
+            if let Some((note, _)) = scroll_note {
+                ui.add(Label::new(note).wrap().selectable(false));
+            }
+            if row_count == 0 {
+                return;
+            }
+            // The prefix has variable height. Virtualize regular rows below
+            // its actual layout, so compact panes stay cheap on dense maps.
+            let rows_top = ui.next_widget_position().y;
+            ui.expand_to_include_y(rows_top + row_count as f32 * step - gap);
+            let clip = ui.clip_rect();
+            let first = (((clip.top() - rows_top) / step).floor() as usize).min(row_count);
+            let end = (((clip.bottom() - rows_top) / step).ceil() as usize + 1).min(row_count);
+            let rect = egui::Rect::from_x_y_ranges(
+                ui.max_rect().x_range(),
+                rows_top + first as f32 * step..=rows_top + end as f32 * step,
+            );
+            ui.scope_builder(UiBuilder::new().max_rect(rect), |viewport| {
+                viewport.skip_ahead_auto_ids(first);
+                add_rows(viewport, first..end);
+            });
+        });
+    }
     if let Some((target, action)) = command {
         apply(ui.ctx(), editor, owner, target, action);
     }
@@ -2419,5 +2473,136 @@ mod tests {
             assert_eq!(h.state().session.tool, Tool::Floor);
             assert_eq!(current(&h), Some(Target::Tile(NodeId(2))));
         }
+    }
+    #[test]
+    fn find_compact_reaches_heading_and_result_without_expanding_project() {
+        use egui::{Event, PointerButton::Primary};
+        let root = find_fixture();
+        let file = root.path().join("project.json");
+        let before = std::fs::read(&file).unwrap();
+        let rect = |h: &FindHarness, name: &str| {
+            egui::containers::panel::PanelState::load(&h.ctx, egui::Id::new(name))
+                .unwrap()
+                .outer_rect
+        };
+        let shape = |h: &FindHarness, label: &str| {
+            let panel = rect(h, "project");
+            h.output().shapes.iter().any(|shape| match &shape.shape {
+                egui::Shape::Text(t) if t.galley.text() == label => {
+                    panel.contains_rect(t.visual_bounding_rect())
+                        && shape
+                            .clip_rect
+                            .expand(0.8)
+                            .contains_rect(t.visual_bounding_rect())
+                }
+                _ => false,
+            })
+        };
+        let wheel = |h: &mut FindHarness, amount: f32| {
+            let pos = rect(h, "project").center_bottom() - egui::vec2(0., 8.);
+            h.input_mut().events.extend([
+                Event::PointerMoved(pos),
+                Event::MouseWheel {
+                    phase: egui::TouchPhase::Move,
+                    unit: egui::MouseWheelUnit::Point,
+                    delta: egui::vec2(0., amount),
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ]);
+            h.run_steps(10);
+        };
+        let mut failures = Vec::new();
+        for scale in [1., 1.5] {
+            for (dy, narrow) in [(-120., false), (-85., false), (-120., true)] {
+                let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+                h.get_by_label("Tile Space #2   (1, 0)").click();
+                h.run();
+                if narrow {
+                    let mut left = rect(&h, "left");
+                    left.max.x = left.min.x + 155.;
+                    h.ctx.data_mut(|data| {
+                        data.insert_persisted(
+                            egui::Id::new("left"),
+                            egui::containers::panel::PanelState { outer_rect: left },
+                        );
+                    });
+                    h.run();
+                    assert!(rect(&h, "left").width() <= 156.);
+                }
+                let p = rect(&h, "project").center_bottom();
+                let q = p + egui::vec2(0., dy);
+                h.hover_at(p);
+                h.drag_at(p);
+                h.hover_at(q);
+                h.drop_at(q);
+                h.run();
+                let compact = rect(&h, "project");
+                assert!(compact.height() <= (200. + dy).max(90.) + 2.);
+                let brush = h.get_by_label("Brushes").rect();
+                // The unfiltered list and the query input must both be reachable.
+                let any_before = (0..21).any(|_| {
+                    let found = [
+                        "Tile Space #1   (0, 0)",
+                        "Tile Space #2   (1, 0)",
+                        "Tile Space #8   (2, 0)",
+                        "Tile Space #12   (3, 0)",
+                        "Tile Space #21   (4, 0)",
+                    ]
+                    .iter()
+                    .any(|row| shape(&h, row));
+                    if !found {
+                        wheel(&mut h, -12.);
+                    }
+                    found
+                });
+                wheel(&mut h, 300.);
+                let c = h.get_by_role(Role::TextInput).rect().center();
+                assert!(rect(&h, "project").contains(c));
+                batch(
+                    &mut h,
+                    click_events(c, Primary)
+                        .into_iter()
+                        .chain([Event::Paste("#0012".into())]),
+                );
+                assert_eq!(find(&h), "#0012");
+                assert_eq!(current(&h), Some(Target::Tile(NodeId(2))));
+                // A coarse wheel step must settle on the result, not
+                // blank space past the final row. One row back gets the heading.
+                wheel(&mut h, -200.);
+                let can_see_result = shape(&h, "Tile Space #12   (3, 0)");
+                let row_step = h.ctx.global_style().spacing.interact_size.y
+                    + h.ctx.global_style().spacing.item_spacing.y;
+                wheel(&mut h, row_step);
+                let can_see_heading = shape(&h, "Elev. 0 · 1 of 5 Tile Spaces");
+                wheel(&mut h, -200.);
+                let query_panel = rect(&h, "project");
+                println!(
+                    "compact {scale}× narrow={narrow} {dy}: unfiltered={any_before}, heading={can_see_heading}, row={can_see_result}, height={}/{}",
+                    compact.height(), query_panel.height()
+                );
+                if !any_before || !can_see_heading || !can_see_result || query_panel != compact {
+                    failures.push((
+                        scale,
+                        dy,
+                        narrow,
+                        any_before,
+                        can_see_heading,
+                        can_see_result,
+                    ));
+                    continue;
+                }
+                let row = h
+                    .get_by_role_and_label(Role::Button, "Tile Space #12   (3, 0)")
+                    .rect();
+                assert!(query_panel.contains_rect(row) && row.bottom() <= brush.top());
+                assert_eq!(h.get_by_label("Brushes").rect(), brush);
+                batch(&mut h, click_events(row.center(), Primary));
+                assert_eq!(current(&h), Some(Target::Tile(NodeId(12))));
+                assert_eq!(h.state().session.tool, Tool::Floor);
+                assert_eq!(h.state().session.revision(), 0);
+            }
+        }
+        assert_eq!(std::fs::read(file).unwrap(), before);
+        assert!(failures.is_empty(), "{failures:?}");
     }
 }
