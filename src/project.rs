@@ -73,7 +73,6 @@ struct Manifest<R> {
     project_version: u32,
     last_map_id: u64,
     maps: Vec<CardinalMap<R>>,
-    #[serde(default)]
     metadata: Metadata,
 }
 
