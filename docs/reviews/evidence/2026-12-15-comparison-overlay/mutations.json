@@ -1,0 +1,89 @@
+{
+ "base": "9310136",
+ "branch_head": "5104505",
+ "note": "Each mutation was applied alone, its tests run, and the file restored. exit 101 means the listed tests failed.",
+ "mutations": [
+  {
+   "mutation": "M1",
+   "file": "desktop/src/compare.rs",
+   "command": "(cd desktop && cargo test --bin bdrpg-editor compare::tests)",
+   "exit": 101,
+   "failed_tests": [
+    "compare::tests::following_draws_the_exact_heights_that_land_on_the_active_band",
+    "compare::tests::only_floors_and_boundaries_at_the_filtered_heights_are_drawn"
+   ],
+   "what": "Follow mode compares the reference's band plus the offset's band instead of the band of the shifted exact height"
+  },
+  {
+   "mutation": "M2",
+   "file": "desktop/src/compare.rs",
+   "command": "(cd desktop && cargo test --bin bdrpg-editor workspace::tests::compare)",
+   "exit": 101,
+   "failed_tests": [
+    "workspace::tests::compare::unsaved_edits_undo_and_renames_on_the_reference_show_at_once"
+   ],
+   "what": "The drawing cache keys on the open map's revision instead of the reference's"
+  },
+  {
+   "mutation": "M3",
+   "file": "desktop/src/workspace.rs",
+   "command": "(cd desktop && cargo test --bin bdrpg-editor workspace::tests::compare)",
+   "exit": 101,
+   "failed_tests": [
+    "workspace::tests::compare::closing_the_reference_tab_keeps_the_comparison_and_deleting_the_map_ends_it"
+   ],
+   "what": "The workspace no longer drops a comparison whose reference was deleted"
+  },
+  {
+   "mutation": "M4",
+   "file": "desktop/src/compare.rs",
+   "command": "(cd desktop && cargo test --bin bdrpg-editor compare::tests)",
+   "exit": 101,
+   "failed_tests": [
+    "compare::tests::choosing_a_new_reference_resets_alignment_but_keeps_display_choices"
+   ],
+   "what": "Choosing a new reference keeps the old offset and band"
+  },
+  {
+   "mutation": "M5",
+   "file": "src/navigation.rs",
+   "command": "(cd . && cargo test --test traversal)",
+   "exit": 101,
+   "failed_tests": [
+    "generated_exterior_walls_block_a_stair_until_both_edges_are_opened",
+    "generated_lower_exterior_wall_can_be_overridden"
+   ],
+   "what": "A generated exterior wall ignores an authored boundary on the same edge"
+  },
+  {
+   "mutation": "M6",
+   "file": "desktop/src/capture.rs",
+   "command": "(cd desktop && cargo test --bin bdrpg-editor capture::)",
+   "exit": 101,
+   "failed_tests": [
+    "capture::a_comparison_capture_fingerprints_the_reference_and_records_its_settings"
+   ],
+   "what": "The capture fingerprint hashes the active map twice instead of the reference"
+  },
+  {
+   "mutation": "M7",
+   "file": "crates/editor-model/src/lib.rs",
+   "command": "(cd . && cargo test -p editor-model --test session)",
+   "exit": 101,
+   "failed_tests": [
+    "map_revision_follows_each_map_through_edits_undo_and_redo_while_another_is_open"
+   ],
+   "what": "Session::map_revision returns the open map's revision for any map"
+  },
+  {
+   "mutation": "M8",
+   "file": "desktop/src/compare.rs",
+   "command": "(cd desktop && cargo test --bin bdrpg-editor compare::tests)",
+   "exit": 101,
+   "failed_tests": [
+    "compare::tests::offsets_parse_whole_cells_and_heights_with_one_decimal_place"
+   ],
+   "what": "Height offsets accept two decimal places"
+  }
+ ]
+}

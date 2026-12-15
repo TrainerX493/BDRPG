@@ -1,0 +1,418 @@
+{
+ "fixture": "cargo run --release --example strata_project -- .evidence/cmp/strata",
+ "before_binary_sha256": "3131de65a49a4a4d1a47eddf3668515e3bee9019d5bb925fcc5f343e59929051",
+ "after_binary_sha256": "66f982c59ccbfda6eb5b922291705cef844f25c80e18effb7d92d762065665cb",
+ "renderer": "Vulkan llvmpipe (LLVM 20.1.2), Mesa 25.2.8, Xvfb",
+ "captures": [
+  {
+   "capture": "after/annex",
+   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
+   "dirty": false,
+   "png_blake3": "2d1d356dbecc9d9d85a2955fe185cc732a0abdaa586cb611d8de4163a637d2c4",
+   "comparison": {
+    "reference": 3,
+    "visible": true,
+    "opacity_percent": 45,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 0.0,
+    "band": "follow",
+    "reference_label": "Survey Annex",
+    "drawn_heights": [],
+    "drawn_floor_runs": 0,
+    "drawn_boundaries": 0,
+    "unsupported": "its cells are 3000 mm wide and this map's are 2000 mm"
+   }
+  },
+  {
+   "capture": "after/base-band0",
+   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
+   "dirty": false,
+   "png_blake3": "2b8ba4488d44199a1ed9b9adc32c906a71cc562921fd0c8d19e9f6b1458c2fa8",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 45,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 0.0,
+    "band": 0,
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [
+     0.0
+    ],
+    "drawn_floor_runs": 14,
+    "drawn_boundaries": 67,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "after/base-follow",
+   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
+   "dirty": false,
+   "png_blake3": "9a50482f1b330a58b657852bb12b20912d2b1dd5d8445a1c77e27046293d6d2a",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 45,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 0.0,
+    "band": "follow",
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [],
+    "drawn_floor_runs": 0,
+    "drawn_boundaries": 0,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "after/landing-100",
+   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
+   "dirty": false,
+   "png_blake3": "28d3dc7cd0a4029b7d8921a634de46a62a98389b18497645d67d627a5e13b8e2",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 100,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 4.0,
+    "band": "follow",
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [
+     0.0
+    ],
+    "drawn_floor_runs": 14,
+    "drawn_boundaries": 67,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "after/landing-20",
+   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
+   "dirty": false,
+   "png_blake3": "ea5189971491c8eb51b209691c188d1f799c5fdaec6351312229e757ca763448",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 20,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 4.0,
+    "band": "follow",
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [
+     0.0
+    ],
+    "drawn_floor_runs": 14,
+    "drawn_boundaries": 67,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "after/landing-45",
+   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
+   "dirty": false,
+   "png_blake3": "857cc875c7f507896a5e6f4b887a40a7a720c00b1c362de3ff55a9e06cd6532c",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 45,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 4.0,
+    "band": "follow",
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [
+     0.0
+    ],
+    "drawn_floor_runs": 14,
+    "drawn_boundaries": 67,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "after/landing-70",
+   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
+   "dirty": false,
+   "png_blake3": "80a0b6c4638d6ebf2261caffbaa6b2aa784075d86146aefd01f897a459bd00e8",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 70,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 4.0,
+    "band": "follow",
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [
+     0.0
+    ],
+    "drawn_floor_runs": 14,
+    "drawn_boundaries": 67,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "after/landing-off",
+   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
+   "dirty": false,
+   "png_blake3": "25c947143869f374842b5a9e0eb2137fe19010bca1f2d8a17c41a558c36ae0e1",
+   "comparison": null
+  },
+  {
+   "capture": "after/landing-outline",
+   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
+   "dirty": false,
+   "png_blake3": "ce0bba9e88226808ddf2dbac39aa32fbe4f30af0d779aedc18304abcc42360c8",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 45,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": true,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 4.0,
+    "band": "follow",
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [
+     0.0
+    ],
+    "drawn_floor_runs": 14,
+    "drawn_boundaries": 67,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "after/light",
+   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
+   "dirty": false,
+   "png_blake3": "7c5eb88825d633e8cf49bb494359b2075aea9f0a71374fae9ed75378a7c64f84",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 45,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 0.0,
+    "band": 0,
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [
+     0.0
+    ],
+    "drawn_floor_runs": 14,
+    "drawn_boundaries": 67,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "after/min15-repeat",
+   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
+   "dirty": false,
+   "png_blake3": "da67d9a2b2f3cc2fba7c30d79ef922c1b04b060f9d3d970531905db14ed7b425",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 45,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 0.0,
+    "band": 0,
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [
+     0.0
+    ],
+    "drawn_floor_runs": 14,
+    "drawn_boundaries": 67,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "after/min15",
+   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
+   "dirty": false,
+   "png_blake3": "da67d9a2b2f3cc2fba7c30d79ef922c1b04b060f9d3d970531905db14ed7b425",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 45,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 0.0,
+    "band": 0,
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [
+     0.0
+    ],
+    "drawn_floor_runs": 14,
+    "drawn_boundaries": 67,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "after/scale15",
+   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
+   "dirty": false,
+   "png_blake3": "a82bff5bf2146125c2216a48edba18cc9b62cd1ca346fc5c8654c922bf9066a1",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 45,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 0.0,
+    "band": 0,
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [
+     0.0
+    ],
+    "drawn_floor_runs": 14,
+    "drawn_boundaries": 67,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "after/small",
+   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
+   "dirty": false,
+   "png_blake3": "8b04a875bb027a9122e507bce31b3787d160b2a6d758fce28d34551c1569934f",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 45,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 0.0,
+    "band": 0,
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [
+     0.0
+    ],
+    "drawn_floor_runs": 14,
+    "drawn_boundaries": 67,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "before/base",
+   "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+   "dirty": false,
+   "png_blake3": "0af7ce5077fd9ce53db9a185057c6f3702acfbd817693323abd7a395430e398f",
+   "comparison": null
+  },
+  {
+   "capture": "before/landing",
+   "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+   "dirty": false,
+   "png_blake3": "25c947143869f374842b5a9e0eb2137fe19010bca1f2d8a17c41a558c36ae0e1",
+   "comparison": null
+  },
+  {
+   "capture": "before/light",
+   "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+   "dirty": false,
+   "png_blake3": "a14d0b99f60590caa5341736aa541252f5b4f425b536d982b1fe7a73bfaa4c71",
+   "comparison": null
+  },
+  {
+   "capture": "before/min15",
+   "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+   "dirty": false,
+   "png_blake3": "3eea7a94336b80e15e960ffe62cabd11545e283ddcf04e9b9b9930562981cf1a",
+   "comparison": null
+  },
+  {
+   "capture": "before/scale15",
+   "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+   "dirty": false,
+   "png_blake3": "8e3a1d190cdbe0171edc982913c6da9645f33b9b7f1ef6da1276b39edd29e6ee",
+   "comparison": null
+  },
+  {
+   "capture": "before/small",
+   "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
+   "dirty": false,
+   "png_blake3": "caad9bc56fc914ee69518cb5d5e12e1d7c1fd83a03293a6544c76b57d7117ee6",
+   "comparison": null
+  },
+  {
+   "capture": "dense-solo/project",
+   "commit": null,
+   "dirty": null,
+   "png_blake3": null,
+   "comparison": null
+  },
+  {
+   "capture": "dense/project",
+   "commit": null,
+   "dirty": null,
+   "png_blake3": null,
+   "comparison": null
+  }
+ ]
+}
