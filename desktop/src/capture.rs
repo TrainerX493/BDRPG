@@ -86,6 +86,7 @@ pub(super) fn prepare(args: &Args, editor: &mut Editor) -> Result<Option<Job>, S
         "map": session.map_id(),
         "map_label": session.map().name,
         "elevation": elevation(session.elevation),
+        "display_elevation": crate::elevation::display_elevation(session.elevation),
         "visible_input_blake3": blake3::hash(&input).to_string(),
         "size": args.size,
         "scale": args.scale,
@@ -246,7 +247,7 @@ fn save_image(
 }
 
 #[test]
-fn graded_capture_fingerprints_the_loaded_profile_and_keeps_display_units() {
+fn graded_capture_keeps_script_units_and_records_the_display_separately() {
     let root = tempfile::tempdir().unwrap();
     let mut editor = crate::shortcuts::tests::editor(root.path());
     let args = super::parse_args(
@@ -266,6 +267,7 @@ fn graded_capture_fingerprints_the_loaded_profile_and_keeps_display_units() {
     }
     let stepped = capture(&mut editor);
     assert_eq!(stepped["elevation"], 0.6);
+    assert_eq!(stepped["display_elevation"], 0.06);
     editor
         .session
         .set_smooth_uphill(bdrpg::dungeon::NodeId(1), true)
@@ -277,6 +279,29 @@ fn graded_capture_fingerprints_the_loaded_profile_and_keeps_display_units() {
     );
     assert!(editor.session.undo());
     assert_eq!(capture(&mut editor), stepped);
+    for (input, raw, displayed) in [
+        ("12", json!(12), 1.2),
+        ("+12.0", json!(12), 1.2),
+        ("4", json!(4), 0.4),
+        ("1.2", json!(1.2), 0.12),
+        ("-0.1", json!(-0.1), -0.01),
+        ("-0.0", json!(0), 0.0),
+    ] {
+        let args = super::parse_args(
+            ["fixture", "--elevation", input]
+                .into_iter()
+                .map(str::to_owned),
+        )
+        .unwrap();
+        editor.session.elevation = args.elevation.unwrap();
+        let meta = capture(&mut editor);
+        assert_eq!(meta["elevation"], raw);
+        assert_eq!(meta["display_elevation"], displayed);
+        assert_eq!(
+            meta["visible_input_blake3"],
+            stepped["visible_input_blake3"]
+        );
+    }
 }
 
 #[test]

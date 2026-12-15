@@ -1,5 +1,6 @@
 //! The paint elevation spinner. DragValue owns dragging; the focused field owns
 //! its draft so a numeric nudge can occur between two real text edits.
+use crate::elevation::{display_elevation as number, editable_display_range, TICKS_PER_UNIT};
 use bdrpg::spatial::Elevation;
 use bevy_egui::egui::{
     self, accesskit,
@@ -9,8 +10,9 @@ use bevy_egui::egui::{
 };
 use editor_model::{editable_elevation, EDITABLE_ELEVATIONS};
 
-const HINT: &str = "Enter an elevation from −12.0 to 12.0 in steps of 0.1.";
+const HINT: &str = "Enter an elevation from −1.2 to 1.2 with up to two decimal places.";
 const HELP: &str = "Drag or type an elevation. Up and Down adjust it by 0.1.";
+const NUDGE_TICKS: i32 = 10;
 
 #[derive(Clone)]
 struct Draft {
@@ -21,7 +23,7 @@ struct Draft {
 }
 
 enum Adjustment {
-    Tick(i32),
+    Nudge(i32),
     Value(f64),
 }
 
@@ -34,7 +36,7 @@ fn adjustment(event: &Event, id: Id) -> Option<Adjustment> {
             modifiers,
             ..
         } if modifiers.matches_logically(Modifiers::NONE) => {
-            Some(Adjustment::Tick(if *key == Key::ArrowUp { 1 } else { -1 }))
+            Some(Adjustment::Nudge(if *key == Key::ArrowUp { 1 } else { -1 }))
         }
         Event::AccessKitActionRequest(ActionRequest {
             action,
@@ -42,8 +44,8 @@ fn adjustment(event: &Event, id: Id) -> Option<Adjustment> {
             target_tree: TreeId::ROOT,
             data,
         }) if *target_node == id.accesskit_id() => match (action, data) {
-            (Action::Increment, _) => Some(Adjustment::Tick(1)),
-            (Action::Decrement, _) => Some(Adjustment::Tick(-1)),
+            (Action::Increment, _) => Some(Adjustment::Nudge(1)),
+            (Action::Decrement, _) => Some(Adjustment::Nudge(-1)),
             (Action::SetValue, Some(ActionData::NumericValue(value))) => {
                 Some(Adjustment::Value(*value))
             }
@@ -54,20 +56,41 @@ fn adjustment(event: &Event, id: Id) -> Option<Adjustment> {
 }
 
 fn parse(value: &str) -> Option<Elevation> {
-    value
-        .trim()
-        .replace('−', "-")
-        .parse()
-        .ok()
-        .filter(|&level| editable_elevation(level))
-}
-
-fn number(level: Elevation) -> f64 {
-    f64::from(level.tenths()) / 10.
+    let value = value.trim();
+    let (sign, digits) = if let Some(rest) = value.strip_prefix(['−', '-']) {
+        (-1, rest)
+    } else {
+        (1, value.strip_prefix('+').unwrap_or(value))
+    };
+    let digit = |n: u8| i32::from(n - b'0');
+    let (whole, fraction) = match digits.split_once('.') {
+        None => (digits, 0),
+        Some((whole, fraction)) => match fraction.as_bytes() {
+            [a @ b'0'..=b'9'] => (whole, 10 * digit(*a)),
+            [a @ b'0'..=b'9', b @ b'0'..=b'9'] => (whole, 10 * digit(*a) + digit(*b)),
+            _ => return None,
+        },
+    };
+    if whole.is_empty() || !whole.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let ticks = whole
+        .parse::<i32>()
+        .ok()?
+        .checked_mul(TICKS_PER_UNIT)?
+        .checked_add(fraction)?;
+    Elevation::from_tenths(sign * ticks).filter(|&level| editable_elevation(level))
 }
 
 fn formatted(ui: &Ui, level: Elevation) -> String {
-    ui.style().number_formatter.format(number(level), 1..=1)
+    ui.style().number_formatter.format(number(level), 1..=2)
+}
+
+pub(super) fn band_label(level: Elevation) -> String {
+    format!(
+        "Band {}",
+        number(Elevation::from_level(level.rounded_level()))
+    )
 }
 
 // A wrapped toolbar moves the grid under a press that commits a height.
@@ -92,11 +115,13 @@ pub(super) fn widths(ui: &Ui) -> (f32, f32) {
     };
     let field = width(
         ui.style().drag_value_text_style.resolve(ui.style()),
-        formatted(ui, Elevation::from_level(i16::MIN)),
+        ui.style()
+            .number_formatter
+            .format(number(Elevation::from_level(i16::MIN)), 2..=2),
     );
     let band = width(
         egui::FontSelection::Default.resolve(ui.style()),
-        format!("Band {}", i16::MIN),
+        band_label(Elevation::from_level(i16::MIN)),
     );
     (field + 2. * ui.spacing().button_padding.x, band)
 }
@@ -141,13 +166,38 @@ fn write_adjusted_text(text: &mut String, cursor: &mut CCursorRange, adjusted: S
 }
 
 fn step(level: Elevation, delta: i32) -> Option<Elevation> {
-    let min = 10 * i32::from(*EDITABLE_ELEVATIONS.start());
-    let max = 10 * i32::from(*EDITABLE_ELEVATIONS.end());
-    let mut ticks = level.tenths() + delta;
+    let min = Elevation::from_level(*EDITABLE_ELEVATIONS.start()).tenths();
+    let max = Elevation::from_level(*EDITABLE_ELEVATIONS.end()).tenths();
+    let mut ticks = level.tenths() + NUDGE_TICKS * delta;
     if editable_elevation(level) {
         ticks = ticks.clamp(min, max);
     }
     Elevation::from_tenths(ticks).filter(|&level| editable_elevation(level))
+}
+
+// AccessKit nudges use the keyboard step, not DragValue's finer pointer speed.
+fn adjust_unfocused(ui: &Ui, id: Id, height: &mut Elevation) -> bool {
+    let mut resolved = false;
+    ui.input_mut(|input| {
+        input.events.retain(|event| {
+            if !matches!(event, Event::AccessKitActionRequest(_)) {
+                return true;
+            }
+            let Some(adjustment) = adjustment(event, id) else {
+                return true;
+            };
+            let level = match adjustment {
+                Adjustment::Nudge(delta) => step(*height, delta),
+                Adjustment::Value(value) => parse(&value.to_string()),
+            };
+            if let Some(level) = level {
+                *height = level;
+                resolved = true;
+            }
+            false
+        });
+    });
+    resolved
 }
 
 fn submit(event: &Event) -> bool {
@@ -369,7 +419,7 @@ fn ordered_prefix(
         let before = draft.text.clone();
         if let Some(adjust) = adjustment(event, id) {
             let value = match adjust {
-                Adjustment::Tick(delta) => {
+                Adjustment::Nudge(delta) => {
                     let shown = if draft.edited {
                         parse(&draft.text)
                     } else {
@@ -500,9 +550,6 @@ pub(super) fn field(
         draft.edited |= widget.changed();
         widget.widget_info(|| egui::WidgetInfo::drag_value(ui.is_enabled(), number(*height)));
         ui.ctx().accesskit_node_builder(id, |node| {
-            node.set_min_numeric_value(f64::from(*EDITABLE_ELEVATIONS.start()));
-            node.set_max_numeric_value(f64::from(*EDITABLE_ELEVATIONS.end()));
-            node.set_numeric_value_step(0.1);
             node.add_action(accesskit::Action::SetValue);
             node.add_action(accesskit::Action::Increment);
             node.add_action(accesskit::Action::Decrement);
@@ -510,12 +557,21 @@ pub(super) fn field(
         });
         widget
     } else {
+        if !interrupted
+            && ui.is_enabled()
+            && ui.memory(|mem| mem.is_above_modal_layer(ui.layer_id()))
+            && adjust_unfocused(ui, id, height)
+        {
+            resolved = Some(true);
+        }
         let mut value = number(*height);
+        let formatter = ui.style().number_formatter.clone();
         let widget = ui.add(
             egui::DragValue::new(&mut value)
-                .speed(0.1)
-                .fixed_decimals(1)
-                .range(EDITABLE_ELEVATIONS)
+                .speed(0.01)
+                .fixed_decimals(2)
+                .custom_formatter(move |value, _| formatter.format(value, 1..=2))
+                .range(editable_display_range())
                 .clamp_existing_to_range(false),
         );
         if !interrupted && value != number(*height) {
@@ -527,6 +583,12 @@ pub(super) fn field(
         widget
     }
     .on_hover_text(HELP);
+    ui.ctx().accesskit_node_builder(id, |node| {
+        let range = editable_display_range();
+        node.set_min_numeric_value(*range.start());
+        node.set_max_numeric_value(*range.end());
+        node.set_numeric_value_step(f64::from(NUDGE_TICKS) / f64::from(TICKS_PER_UNIT));
+    });
     if let Some(previous) = previous_focus {
         ui.ctx()
             .options_mut(|options| options.input_options.surrender_focus_on = previous);
@@ -577,6 +639,93 @@ mod tests {
     use super::*;
 
     #[test]
+    fn paint_elevation_display_round_trips_every_editable_tick_but_not_script_units() {
+        for ticks in -120..=120 {
+            let height = Elevation::from_tenths(ticks).unwrap();
+            let shown = number(height).to_string();
+            assert_eq!(parse(&shown), Some(height), "{ticks} ticks: {shown}");
+        }
+        for (raw, text, ticks) in [
+            ("12", "1.2", 120),
+            ("4", "0.4", 40),
+            ("1", "0.1", 10),
+            ("0.1", "0.01", 1),
+            ("-0.6", "-0.06", -6),
+            ("-32768", "-3276.8", -327680),
+            ("32766.9", "3276.69", 327669),
+            ("32767", "3276.7", 327670),
+        ] {
+            let height: Elevation = raw.parse().unwrap();
+            assert_eq!(height.tenths(), ticks);
+            assert_eq!(height.to_string(), raw);
+            assert_eq!(number(height).to_string(), text);
+            assert_eq!(parse(text), editable_elevation(height).then_some(height));
+        }
+        for invalid in [
+            "0.",
+            ".2",
+            "0.001",
+            "-1.21",
+            "1.21",
+            "1e0",
+            "+-0.1",
+            "2147483647.09",
+        ] {
+            assert_eq!(parse(invalid), None, "{invalid}");
+        }
+    }
+
+    #[test]
+    fn paint_elevation_accessibility_actions_use_the_same_display_units() {
+        use accesskit::{Action, ActionData, ActionRequest, Role, TreeId};
+        use egui_kittest::{
+            kittest::{NodeT, Queryable},
+            Harness,
+        };
+
+        for focused in [false, true] {
+            let mut h = Harness::builder().build_ui_state(
+                |ui, (id, level, message)| {
+                    *id = ui.next_auto_id();
+                    field(ui, level, message, false);
+                },
+                (Id::NULL, Elevation::from_level(4), None),
+            );
+            h.run();
+            if focused {
+                h.get_by_role(Role::SpinButton).click();
+                h.run();
+            }
+            let spinner = h.get_by_role(Role::SpinButton);
+            let node = spinner.accesskit_node();
+            assert_eq!(spinner.is_focused(), focused);
+            assert_eq!(node.min_numeric_value(), Some(-1.2));
+            assert_eq!(node.max_numeric_value(), Some(1.2));
+            assert_eq!(node.numeric_value_step(), Some(0.1));
+            let target_node = h.state().0.accesskit_id();
+            for (action, value, ticks) in [
+                (Action::SetValue, Some(-0.01), -1),
+                (Action::Increment, None, 9),
+                (Action::Decrement, None, -1),
+                (Action::SetValue, Some(1.19), 119),
+                (Action::Increment, None, 120),
+                (Action::SetValue, Some(0.001), 120),
+            ] {
+                h.input_mut()
+                    .events
+                    .push(Event::AccessKitActionRequest(ActionRequest {
+                        action,
+                        target_node,
+                        target_tree: TreeId::ROOT,
+                        data: value.map(ActionData::NumericValue),
+                    }));
+                h.run();
+                assert_eq!(h.state().1.tenths(), ticks, "{focused}: {action:?}");
+            }
+        }
+    }
+
+    #[test]
     fn paint_elevation_tab_keeps_native_focus_and_passes_the_suffix_on() {
         use egui::accesskit::Role;
         use egui_kittest::{kittest::Queryable, Harness};
@@ -618,7 +767,7 @@ mod tests {
                 h.input_mut().events.extend([
                     key(Key::ArrowUp, Modifiers::NONE),
                     key(Key::A, Modifiers::COMMAND),
-                    Event::Text("6".into()),
+                    Event::Text("0.6".into()),
                     key(
                         Key::Tab,
                         if reverse {
@@ -632,7 +781,7 @@ mod tests {
                 h.step();
                 assert_eq!(h.state().1.tenths(), 60);
                 assert!(h.state().4.contains(&suffix));
-                assert!(!h.state().4.contains(&Event::Text("6".into())));
+                assert!(!h.state().4.contains(&Event::Text("0.6".into())));
                 assert_eq!(h.state().3, if reverse { "right" } else { "right!" });
                 h.run();
                 assert!(!h.get_by_role(Role::SpinButton).is_focused());
@@ -656,7 +805,7 @@ mod tests {
     #[test]
     fn paint_elevation_nudge_preserves_selection_edges_for_every_tick() {
         let style = egui::Style::default();
-        let formatted = |value| style.number_formatter.format(number(value), 1..=1);
+        let formatted = |value| style.number_formatter.format(number(value), 1..=2);
         for ticks in -120..=120 {
             let before = Elevation::from_tenths(ticks).unwrap();
             let original = formatted(before);
@@ -664,7 +813,7 @@ mod tests {
             let dot = original.chars().position(|c| c == '.').unwrap();
             for delta in [-1, 1] {
                 let level = step(before, delta).unwrap();
-                assert_eq!(level.tenths(), (ticks + delta).clamp(-120, 120));
+                assert_eq!(level.tenths(), (ticks + 10 * delta).clamp(-120, 120));
                 let adjusted = formatted(level);
                 let new_len = adjusted.chars().count();
                 let new_dot = adjusted.chars().position(|c| c == '.').unwrap();

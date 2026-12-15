@@ -1,10 +1,10 @@
 //! Only the open Outliner indexes a map. Closed maps keep at most one inspected ID.
+use crate::elevation::display_elevation;
 use crate::inspect::{representative, Target};
 use crate::Editor;
 use bdrpg::dungeon::{Dungeon, NodeId};
 use bdrpg::navigation::{LinkId, SmoothUphillStatus, Traversal};
 use bdrpg::project::MapId;
-use bdrpg::spatial::Elevation;
 use bevy_egui::egui::{self, Button, Label, Response, RichText, ScrollArea, Ui, UiBuilder};
 use editor_model::{editable_elevation, Session};
 use std::collections::BTreeMap;
@@ -32,7 +32,8 @@ fn rows(map: &Dungeon) -> Vec<Row> {
         let count = tiles.len();
         let suffix = if count == 1 { "" } else { "s" };
         rows.push(Row::Heading(format!(
-            "Elev. {level} · {count} Tile Space{suffix}"
+            "Elev. {} · {count} Tile Space{suffix}",
+            display_elevation(level)
         )));
         rows.extend(tiles.into_iter().map(|id| Row::Item(Target::Tile(id))));
     }
@@ -91,7 +92,9 @@ impl Target {
                 let cell = map.floors()[&id];
                 format!("{name}   ({}, {})", cell.x, cell.z)
             }
-            Self::Boundary(edge, _) => format!("{name} · Elev. {}", edge.level()),
+            Self::Boundary(edge, _) => {
+                format!("{name} · Elev. {}", display_elevation(edge.level()))
+            }
             Self::Link(id) => {
                 let link = map.transitions()[&id];
                 format!("{name}   #{} to #{}", link.from.0, link.to.0)
@@ -101,8 +104,13 @@ impl Target {
     }
 
     fn details(self, map: &Dungeon) -> String {
-        let elevation =
-            |level: Elevation| format!("Elevation {level} · {} m", map.dimensions().height(level));
+        let elevation = |level| {
+            format!(
+                "Elevation {} · {} m",
+                display_elevation(level),
+                map.dimensions().height(level)
+            )
+        };
         match self {
             Self::Tile(id) | Self::Start(id) => {
                 let cell = map.floors()[&id];
@@ -497,6 +505,28 @@ mod tests {
     }
 
     #[test]
+    fn a_negative_inspected_height_keeps_its_exact_custom_dimensions() {
+        let cell = Cell {
+            x: 5,
+            z: -4,
+            level: Elevation::from_tenths(-6).unwrap(),
+        };
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(Dimensions {
+                    elevation_mm: 251,
+                    ..Dimensions::default()
+                }),
+                Edit::Paint(NodeId(1), cell),
+            ])
+            .unwrap();
+        assert_eq!(
+            Target::Tile(NodeId(1)).details(&map),
+            "Cell (5, -4)\nElevation -0.06 · -0.1506 m"
+        );
+    }
+
+    #[test]
     fn groups_by_elevation_and_shows_each_authored_side_and_directed_link_once() {
         let map = stacked();
         let items = rows(&map);
@@ -510,14 +540,14 @@ mod tests {
         assert_eq!(
             titles,
             [
-                "Elev. -2 · 2 Tile Spaces",
+                "Elev. -0.2 · 2 Tile Spaces",
                 "Tile Space #2   (6, -4)",
                 "Tile Space #91   (5, -4)",
-                "Elev. 4 · 1 Tile Space",
+                "Elev. 0.4 · 1 Tile Space",
                 "Tile Space #8   (5, -4)",
                 "Boundaries (2)",
-                "Opening #8 · Elev. -2",
-                "Door #7 · Elev. -2",
+                "Opening #8 · Elev. -0.2",
+                "Door #7 · Elev. -0.2",
                 "Stairs and portals (2)",
                 "Stair #3   #2 to #8",
                 "Portal #5   #8 to #2",
@@ -530,12 +560,12 @@ mod tests {
             };
             target.details(&map)
         };
-        assert_eq!(details(11), "Cell (5, -4)\nElevation -2 · -1 m");
+        assert_eq!(details(11), "Cell (5, -4)\nElevation -0.2 · -1 m");
         assert_eq!(
             details(7),
-            "Cell (6, -4) · West\nGrid edge (6, -4) to (6, -3)\nElevation -2 · -1 m"
+            "Cell (6, -4) · West\nGrid edge (6, -4) to (6, -3)\nElevation -0.2 · -1 m"
         );
-        assert_eq!(details(9), "From Tile Space #2 · Cell (6, -4)\nElevation -2 · -1 m\nTo Tile Space #8 · Cell (5, -4)\nElevation 4 · 2 m");
+        assert_eq!(details(9), "From Tile Space #2 · Cell (6, -4)\nElevation -0.2 · -1 m\nTo Tile Space #8 · Cell (5, -4)\nElevation 0.4 · 2 m");
     }
 
     fn panel(session: Session) -> Harness<'static, Editor> {
@@ -956,7 +986,7 @@ mod tests {
             let mut h = workspace(session, scale);
             h.get_by_label("Tile Space #2   (0, -1)").click();
             h.run();
-            h.get_by_value("Cell (0, -1)\nElevation 0.6 · 0.15 m");
+            h.get_by_value("Cell (0, -1)\nElevation 0.06 · 0.15 m");
             let checkbox = h.get_by_label("Smooth uphill");
             assert!(
                 inspector_rect(&h).contains_rect(checkbox.rect()),

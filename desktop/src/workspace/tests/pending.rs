@@ -56,7 +56,7 @@ fn fill_previews_the_same_occupied_or_empty_seed_as_enter() {
                     h.run();
                     let at = tile_center(&h, 0, 0);
                     let empty = map_pixel(&h, tile_center(&h, 2, 0));
-                    begin_elevation_input(&mut h, "−11.7");
+                    begin_elevation_input(&mut h, "−1.17");
                     h.run();
                     if enter {
                         h.key_press(Key::Enter);
@@ -76,13 +76,13 @@ fn fill_previews_the_same_occupied_or_empty_seed_as_enter() {
                     );
                     assert_eq!(seed, if hole { empty } else { floor });
                     assert_eq!(*sample.get_or_insert((floor, seed)), (floor, seed));
-                    h.get_by_label("Band -12");
+                    h.get_by_label("Band -1.2");
                     assert!(caption(
                         &h,
                         if hole {
-                            "Empty at -11.7"
+                            "Empty at -1.17"
                         } else {
-                            "Tile Space #5 at -11.7 · Fill erases"
+                            "Tile Space #5 at -1.17 · Fill erases"
                         }
                     ));
                     elevation_button(&mut h, at, true);
@@ -128,16 +128,16 @@ fn same_band_hover_uses_the_exact_draft_without_an_edit() {
             let at = tile_center(&h, 0, 0);
             h.hover_at(at);
             h.run();
-            assert!(caption(&h, "Empty at 0.5"));
-            begin_elevation_input(&mut h, "1.4");
+            assert!(caption(&h, "Empty at 0.05"));
+            begin_elevation_input(&mut h, "0.14");
             h.run();
             h.hover_at(at);
             h.run();
             assert_eq!(h.state().session.elevation.tenths(), 5);
             assert_eq!(h.state().session.revision(), 1);
-            assert!(!caption(&h, "Empty at 0.5"));
+            assert!(!caption(&h, "Empty at 0.05"));
             if tool == Tool::Fill {
-                assert!(caption(&h, "Tile Space #1 at 1.4 · Fill erases"));
+                assert!(caption(&h, "Tile Space #1 at 0.14 · Fill erases"));
             }
             elevation_button(&mut h, at, true);
             elevation_button(&mut h, at, false);
@@ -171,11 +171,11 @@ fn pending_band_colors_the_grid_but_only_committed_floors_frame_it() {
             h.state_mut().canvas.switch_map(None);
             h.run();
             let active = map_pixel(&h, tile_center(&h, 0, 0));
-            begin_elevation_input(&mut h, "0.6");
+            begin_elevation_input(&mut h, "0.06");
             h.run();
             h.set_size(vec2(1280., 720.) / scale);
             h.run();
-            h.get_by_label("Band 1");
+            h.get_by_label("Band 0.1");
             let (frame, view) = h.state().canvas.drawn.unwrap();
             assert_eq!(view.center, vec2(0.5, 0.5));
             assert_eq!(map_pixel(&h, tile_center(&h, 1, 0)), active);
@@ -257,26 +257,26 @@ fn side_preview_and_links_use_the_draft_and_revert_on_escape() {
         h.run();
         let faint = edge_color(&h);
         assert!(!linked(&h));
-        begin_elevation_input(&mut h, "1.4");
+        begin_elevation_input(&mut h, "0.14");
         h.run();
         h.hover_at(at);
         h.run();
         assert!(linked(&h));
         assert!(edge_color(&h).a() > faint.a());
-        assert!(!caption(&h, "Brush 0.5"));
+        assert!(!caption(&h, "Brush 0.05"));
         h.key_press(Key::Escape);
         h.run();
         assert_eq!(h.state().session.elevation.tenths(), 5);
         assert_eq!(h.state().session.revision(), 2);
         assert_eq!(edge_color(&h), faint);
         assert!(!linked(&h));
-        assert!(caption(&h, "Wall #1 at 1.4 · Brush 0.5"));
+        assert!(caption(&h, "Wall #1 at 0.14 · Brush 0.05"));
     }
 }
 
 #[test]
 fn invalid_drafts_cannot_advertise_or_apply_an_old_fill() {
-    for text in ["−11.", "−11.77", "−12.1"] {
+    for text in ["−1.", "−1.177", "−1.21"] {
         let root = tempfile::tempdir().unwrap();
         let mut h = elevation_harness(root.path(), 1.5);
         let s = &mut h.state_mut().session;
@@ -325,20 +325,20 @@ fn first_stack_pick_uses_the_visible_draft_and_tabs_only_restore_committed_heigh
         h.run();
         h.get_by_label("1 · Map 1").click();
         h.run();
-        begin_elevation_input(&mut h, "−11.7");
+        begin_elevation_input(&mut h, "−1.17");
         h.run();
-        h.get_by_label("Band -12");
+        h.get_by_label("Band -1.2");
         h.get_by_label("2 · Loft").click();
         h.run();
         assert_eq!(h.state().session.map_id(), second);
         h.get_by_label("Band 0");
         h.get_by_label("1 · Map 1").click();
         h.run();
-        h.get_by_label("Band 1");
+        h.get_by_label("Band 0.1");
         assert_eq!(h.state().session.elevation.tenths(), 5);
         h.get_by_label("Outliner").click();
         h.run();
-        begin_elevation_input(&mut h, "1.4");
+        begin_elevation_input(&mut h, "0.14");
         h.run();
         let at = tile_center(&h, 0, 0);
         for id in [2, 1] {
