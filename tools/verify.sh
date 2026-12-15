@@ -55,6 +55,8 @@ Exits from 1: [2]'
 
 # Under the bridge at 35, up the stairs and back over it at 135 (fixtures/bridge-tour.json).
 bridge_steps=(32 33 34 35 36 37 38 39 119 118 117 116 115 125 135 145 155)
+# Strata's B2F (fixtures/strata.rs): through both doors and up the stairs to the landing.
+strata_steps=(85 86 87 88 89 90 91 92 93 94 114 134 154 174 214)
 
 walk_routes() {
     walk 0 "$archive_route" archive 2 4 5 1 &&
@@ -101,7 +103,25 @@ Exits from 288: [265, 287, 289]' project "$dir/abbey" 1 265 242 219 196 173 196 
 125 -> 135 via Walk
 135 -> 145 via Walk
 145 -> 155 via Walk
-Exits from 155: [145, 154, 156]' project "$dir/bridge" 1 "${bridge_steps[@]}"
+Exits from 155: [145, 154, 156]' project "$dir/bridge" 1 "${bridge_steps[@]}" &&
+        RUSTFLAGS="-D warnings" cargo run -q --locked --offline --example strata_project -- "$dir/strata" &&
+        walk 0 "Start at 84
+84 -> 85 via Walk
+85 -> 86 via Walk
+86 -> 87 via Walk
+87 -> 88 via Door(BoundaryId(1))
+88 -> 89 via Walk
+89 -> 90 via Walk
+90 -> 91 via Door(BoundaryId(2))
+91 -> 92 via Walk
+92 -> 93 via Walk
+93 -> 94 via Walk
+94 -> 114 via Walk
+114 -> 134 via Walk
+134 -> 154 via Walk
+154 -> 174 via Walk
+174 -> 214 via Transition(Stair)
+Exits from 214: [213, 215, 234, 174]" project "$dir/strata" 1 "${strata_steps[@]}"
     local status=$?
     rm -rf "$dir"
     return $status
