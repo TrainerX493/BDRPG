@@ -454,8 +454,10 @@ impl Comparisons {
         let seen = visible.translate(-shift);
         let to_screen = |p: Pos2| view.to_screen(frame, p + shift);
         let fill = FILL.gamma_multiply(alpha * 0.6);
-        // One diagonal per cell, so reference floors read apart from any elevation colour.
-        let hatch = (view.zoom >= 10.).then(|| INK.gamma_multiply(alpha * 0.7));
+        // A diagonal through every other cell, so reference floors read apart from any
+        // elevation colour. The stripes run on across rows; below 12 points a cell they would
+        // only blur the fill and cost a quad per cell.
+        let hatch = (view.zoom >= 12.).then(|| INK.gamma_multiply(alpha * 0.7));
         for &rect in &self.plan.floors {
             if !rect.intersects(seen) {
                 continue;
@@ -470,7 +472,8 @@ impl Comparisons {
             let part = rect.intersect(seen);
             let (from, to) = (part.min.x.floor() as i32, part.max.x.ceil() as i32);
             let z = rect.min.y;
-            for x in from..to {
+            let skip = (from + z as i32).rem_euclid(2);
+            for x in (from + skip..to).step_by(2) {
                 let x = x as f32;
                 segment(
                     mesh,

@@ -658,8 +658,8 @@ fn compared(opacity: u8) -> crate::compare::Settings {
 fn the_reference_never_tints_the_open_maps_floors() {
     // Inside an active floor the reference also covers: off its hatch line, and on it.
     let active = [(5.3, 0.3), (5.5, 0.5)];
-    // A cell only the reference has: off its hatch line, and on it.
-    let lone = [(-2.8, -1.8), (-2.5, -1.5)];
+    // A cell only the reference has, with a hatch line: off the line, and on it.
+    let lone = [(-2.8, -0.8), (-2.5, -0.5)];
     for color_elevations in [false, true] {
         let plain = pixels(None, color_elevations, (0.5, 0.5), &active);
         assert_eq!(plain[0], plain[1]);
