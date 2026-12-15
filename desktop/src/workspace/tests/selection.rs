@@ -469,3 +469,31 @@ fn deleting_a_kept_floors_wall_on_the_selections_edge_asks_first() {
     assert_eq!(h.state().session.revision(), revision);
     assert_eq!(h.state().session.map().dungeon().boundaries().len(), 1);
 }
+
+#[test]
+fn paste_again_stops_placing_and_right_click_opens_the_palette_again() {
+    let root = tempfile::tempdir().unwrap();
+    let (mut h, _, _) = workspace(root.path());
+    select_hall(&mut h);
+    key(&mut h, Modifiers::COMMAND, egui::Key::C);
+    key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    assert!(h.state().canvas.selecting.pasting());
+    key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    assert!(!h.state().canvas.selecting.pasting());
+    assert_eq!(h.state().message.as_deref(), Some("Stopped pasting"));
+    // The copy stays on the clipboard, a right-click opens the palette without turning it,
+    // and a click on the map places nothing.
+    let revision = h.state().session.revision();
+    let before = h.state().session.orientation();
+    let spot = tile_center(&h, 6, 0);
+    click(&mut h, spot, PointerButton::Secondary);
+    assert!(h.state().canvas.palette_open());
+    assert_eq!(h.state().session.orientation(), before);
+    assert!(h.state().session.clipboard().is_some());
+    key(&mut h, Modifiers::NONE, egui::Key::Escape);
+    click(&mut h, spot, PointerButton::Primary);
+    assert_eq!(h.state().session.revision(), revision);
+    // A third Ctrl+V places again.
+    key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    assert!(h.state().canvas.selecting.pasting());
+}

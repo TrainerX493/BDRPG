@@ -4,7 +4,7 @@ use crate::dialogs::Dialog;
 use crate::Editor;
 use bdrpg::project::MapId;
 use bdrpg::spatial::{Edge, Elevation};
-use bevy_egui::egui::{self, pos2, vec2, Align2, Color32, FontId, Mesh, Rect, Stroke};
+use bevy_egui::egui::{self, pos2, vec2, Align, Align2, Color32, FontId, Mesh, Rect, Stroke};
 use editor_model::{
     CellRect, Contents, Filter, Levels, PasteError, Placement, Removal, RemoveError, Selection,
     Session, SideState,
@@ -271,8 +271,8 @@ impl Selecting {
             let area = area_rect(summary.selection.area);
             dashes.push((rect(area), MARQUEE));
             labels.push((
-                rect(area).left_bottom() + vec2(0., 4.),
-                Align2::LEFT_TOP,
+                rect(area),
+                Align::Min,
                 describe(summary.selection.area, &summary.contents),
                 MARQUEE,
             ));
@@ -286,8 +286,8 @@ impl Selecting {
             mesh.add_colored_rect(screen, MARQUEE.gamma_multiply(0.12));
             dashes.push((screen, MARQUEE));
             labels.push((
-                screen.left_bottom() + vec2(0., 4.),
-                Align2::LEFT_TOP,
+                screen,
+                Align::Min,
                 format!("{} × {}", area.width(), area.depth()),
                 MARQUEE,
             ));
@@ -330,8 +330,8 @@ impl Selecting {
                     let (x, z) = copy.anchor(placement.origin);
                     let center = view.to_screen(frame, pos2(x as f32, z as f32));
                     labels.push((
-                        rect(bounds).center_bottom() + vec2(0., 6.),
-                        Align2::CENTER_TOP,
+                        rect(bounds),
+                        Align::Center,
                         readout(orientation, level, placement),
                         if placement.valid() { PASTE } else { BLOCKED },
                     ));
@@ -364,15 +364,19 @@ impl Selecting {
             ));
         }
         painter.add(egui::Shape::mesh(sides));
-        // Keep each label inside the Map View and below any label it would cover.
+        // Keep each label inside the Map View, clear of what it labels and of other labels.
         let mut taken: Vec<Rect> = Vec::new();
-        for (at, align, text, color) in labels {
+        for (around, align, text, color) in labels {
             let galley = painter.layout_no_wrap(text, FontId::proportional(13.), color);
-            let placed = place_label(
-                frame.shrink(4.),
-                align.anchor_size(at, galley.size()),
-                &taken,
-            );
+            let x = match align {
+                Align::Min => around.left(),
+                _ => around.center().x,
+            };
+            let size = galley.size();
+            let below =
+                Align2([align, Align::Min]).anchor_size(pos2(x, around.bottom() + 6.), size);
+            let above = Align2([align, Align::Max]).anchor_size(pos2(x, around.top() - 6.), size);
+            let placed = place_label(frame.shrink(4.), below, above, &taken);
             taken.push(placed.expand(3.));
             painter.rect_filled(placed.expand(3.), 2., LABEL_BACK.gamma_multiply(0.85));
             painter.galley(placed.min, galley, color);
@@ -380,25 +384,40 @@ impl Selecting {
     }
 }
 
-/// Where a label goes: inside `inner`, below any label it would cover, or above them when
-/// there is no room below.
-fn place_label(inner: Rect, wanted: Rect, taken: &[Rect]) -> Rect {
+/// Where a label goes: inside `inner`, under what it labels (`below`), or over it (`above`)
+/// when there is no room underneath, and clear of the labels already `taken`.
+fn place_label(inner: Rect, below: Rect, above: Rect, taken: &[Rect]) -> Rect {
     let clamp = |lo: f32, hi: f32, from: f32, to: f32| (lo - from).max(0.) + (hi - to).min(0.);
-    let mut placed = wanted.translate(vec2(
-        clamp(inner.left(), inner.right(), wanted.left(), wanted.right()),
-        clamp(inner.top(), inner.bottom(), wanted.top(), wanted.bottom()),
-    ));
-    let start = placed;
-    while let Some(other) = taken.iter().find(|r| r.intersects(placed.expand(3.))) {
-        placed = placed.translate(vec2(0., other.bottom() + 4. - placed.top()));
-    }
-    if placed.bottom() > inner.bottom() {
-        placed = start;
+    let fit = |wanted: Rect| {
+        wanted.translate(vec2(
+            clamp(inner.left(), inner.right(), wanted.left(), wanted.right()),
+            clamp(inner.top(), inner.bottom(), wanted.top(), wanted.bottom()),
+        ))
+    };
+    let stack = |mut placed: Rect, up: bool| {
         while let Some(other) = taken.iter().find(|r| r.intersects(placed.expand(3.))) {
-            placed = placed.translate(vec2(0., other.top() - 4. - placed.bottom()));
+            let by = if up {
+                other.top() - 4. - placed.bottom()
+            } else {
+                other.bottom() + 4. - placed.top()
+            };
+            placed = placed.translate(vec2(0., by));
         }
+        placed
+    };
+    let up = below.bottom() > inner.bottom() && above.top() >= inner.top();
+    let start = fit(if up { above } else { below });
+    let placed = stack(start, up);
+    let outside = if up {
+        placed.top() < inner.top()
+    } else {
+        placed.bottom() > inner.bottom()
+    };
+    if outside {
+        stack(start, !up)
+    } else {
+        placed
     }
-    placed
 }
 
 fn area_rect(area: CellRect) -> Rect {
@@ -543,11 +562,19 @@ pub fn paste(editor: &mut Editor) {
         editor.message = Some("Copy or cut a selection first".into());
         return;
     }
+    // Paste again while placing stops, as Esc does.
+    if editor.canvas.selecting.pasting() {
+        editor.canvas.selecting.stop_pasting();
+        editor.message = Some("Stopped pasting".into());
+        return;
+    }
     editor.session.cancel_stroke();
     editor.canvas.inspection.set_picking(false);
     editor.canvas.selecting.start_pasting();
-    editor.message =
-        Some("Click to place. Right-click or R turns it, H mirrors it, Esc stops pasting".into());
+    editor.message = Some(
+        "Click to place. Right-click or R turns it, H mirrors it, Ctrl+V or Esc stops pasting"
+            .into(),
+    );
 }
 
 /// Commit a paste where the preview shows it.
@@ -655,19 +682,40 @@ mod tests {
     fn a_label_below_the_map_view_moves_up_into_it_and_clear_of_others() {
         let inner = Rect::from_min_max(pos2(0., 0.), pos2(400., 300.));
         let size = vec2(120., 16.);
-        // Asked for just under the bottom edge and past the right edge.
+        // Asked for just under the bottom edge and past the right edge, with no room above.
         let wanted = Rect::from_min_size(pos2(330., 296.), size);
-        let alone = place_label(inner, wanted, &[]);
+        let nowhere = Rect::from_min_size(pos2(330., -40.), size);
+        let alone = place_label(inner, wanted, nowhere, &[]);
         assert!(inner.contains_rect(alone), "{alone:?}");
         // Another label already sits at the bottom: this one goes above it, not under the edge.
         let other = alone.expand(3.);
-        let stacked = place_label(inner, wanted, &[other]);
+        let stacked = place_label(inner, wanted, nowhere, &[other]);
         assert!(inner.contains_rect(stacked), "{stacked:?}");
         assert!(!stacked.intersects(other), "{stacked:?}");
         assert!(stacked.bottom() < other.top());
         // With room below, labels still stack downwards.
         let high = Rect::from_min_size(pos2(10., 10.), size);
-        let below = place_label(inner, high, &[high.expand(3.)]);
+        let below = place_label(inner, high, nowhere, &[high.expand(3.)]);
         assert!(below.top() > high.bottom());
+    }
+
+    #[test]
+    fn a_label_with_no_room_under_the_copy_goes_over_it() {
+        let inner = Rect::from_min_max(pos2(0., 0.), pos2(400., 300.));
+        let size = vec2(120., 16.);
+        // A copy whose bottom row reaches the bottom of the Map View.
+        let copy = Rect::from_min_max(pos2(100., 220.), pos2(220., 298.));
+        let below = Rect::from_min_size(pos2(100., copy.bottom() + 6.), size);
+        let above = Rect::from_min_size(pos2(100., copy.top() - 6. - size.y), size);
+        let placed = place_label(inner, below, above, &[]);
+        assert!(inner.contains_rect(placed), "{placed:?}");
+        assert!(!placed.intersects(copy), "{placed:?}");
+        // A second label over the same copy stacks upwards, still clear of the copy.
+        let second = place_label(inner, below, above, &[placed.expand(3.)]);
+        assert!(
+            !second.intersects(copy) && !second.intersects(placed),
+            "{second:?}"
+        );
+        assert!(second.bottom() < placed.top());
     }
 }
