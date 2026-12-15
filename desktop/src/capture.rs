@@ -70,12 +70,25 @@ pub(super) fn prepare(args: &Args, editor: &mut Editor) -> Result<Option<Job>, S
         .map(|(id, map)| (id, &map.name))
         .collect();
     let (folder, _) = super::workspace::project_caption(session.directory());
-    let input = serde_json::to_vec(&(
-        &folder,
-        session.map_id(),
-        names,
-        bdrpg::project::canonical_records(session.map().dungeon()),
-    ))
+    let records = bdrpg::project::canonical_records(session.map().dungeon());
+    let comparing = editor
+        .canvas
+        .comparisons
+        .get(session.map_id())
+        .and_then(|settings| {
+            let reference = session.project().maps().get(&settings.reference)?;
+            Some((
+                comparison_settings(settings),
+                bdrpg::project::canonical_records(reference.dungeon()),
+            ))
+        });
+    // Without a comparison, the same bytes as before comparisons existed.
+    let input = match &comparing {
+        None => serde_json::to_vec(&(&folder, session.map_id(), names, records)),
+        Some(compared) => {
+            serde_json::to_vec(&(&folder, session.map_id(), names, records, compared))
+        }
+    }
     .map_err(|e| e.to_string())?;
     let dirty = env!("BDRPG_DIRTY").parse::<bool>().ok();
     let metadata = json!({
@@ -104,6 +117,25 @@ pub(super) fn prepare(args: &Args, editor: &mut Editor) -> Result<Option<Job>, S
         theme,
         metadata,
     }))
+}
+
+/// A comparison's settings as the sidecar records them. Heights are in elevation levels.
+fn comparison_settings(settings: &crate::compare::Settings) -> Value {
+    let offset = settings.offset;
+    json!({
+        "reference": settings.reference,
+        "visible": settings.visible,
+        "opacity_percent": settings.opacity,
+        "floors": settings.floors,
+        "boundaries": settings.boundaries,
+        "outline_only": settings.outline_only,
+        "offset_cells": [offset.x, offset.z],
+        "height_offset": f64::from(offset.height_tenths) / 10.,
+        "band": match settings.band {
+            crate::compare::Band::Follow => json!("follow"),
+            crate::compare::Band::Fixed(band) => json!(band),
+        },
+    })
 }
 
 pub(super) fn install(app: &mut App, job: Job) {
@@ -218,6 +250,18 @@ fn save_image(
         "navigation": canvas.diagnostics.show_links,
         "diagnostic_markers": canvas.diagnostics.show_markers,
         "collision": null, "clearance": null,
+        "comparison": canvas.comparisons.get(editor.session.map_id()).map(|settings| {
+            let shown = canvas.comparisons.shown.as_ref();
+            let mut value = comparison_settings(settings);
+            value["reference_label"] = json!(shown.map(|s| &s.name));
+            value["drawn_heights"] = json!(shown.map(|s| {
+                s.heights.iter().map(|&t| f64::from(t) / 10.).collect::<Vec<_>>()
+            }));
+            value["drawn_floor_runs"] = json!(shown.map(|s| s.floors));
+            value["drawn_boundaries"] = json!(shown.map(|s| s.boundaries));
+            value["unsupported"] = json!(shown.and_then(|s| s.unsupported).map(|u| u.to_string()));
+            value
+        }),
     });
     meta["renderer"] = json!({
         "backend": format!("{:?}", gpu.backend),
@@ -347,4 +391,135 @@ fn capture_has_explicit_defaults_and_never_runs_the_benchmark() {
     assert_eq!(args.scale, Some(1.5));
     assert!(!args.grid && args.generated_walls);
     assert_eq!(args.map.unwrap().0, 3);
+}
+
+#[test]
+fn comparison_flags_need_a_reference_and_keep_exact_heights() {
+    use crate::compare::{Band, Offset};
+    let parse = |s: &str| super::parse_args(s.split_whitespace().map(str::to_owned));
+    assert!(parse("fixture").unwrap().compare.is_none());
+    let plain = parse("fixture --compare 2").unwrap().compare.unwrap();
+    assert_eq!(
+        plain,
+        crate::compare::Settings::new(bdrpg::project::MapId(2))
+    );
+    let tuned = parse(
+        "fixture --compare-offset 3,-2,-1.5 --compare-opacity 80 --compare-band -3 \
+         --compare-outline on --compare 4",
+    )
+    .unwrap()
+    .compare
+    .unwrap();
+    assert_eq!(tuned.reference, bdrpg::project::MapId(4));
+    assert_eq!(
+        tuned.offset,
+        Offset {
+            x: 3,
+            z: -2,
+            height_tenths: -15
+        }
+    );
+    assert_eq!(
+        (tuned.opacity, tuned.band, tuned.outline_only),
+        (80, Band::Fixed(-3), true)
+    );
+    assert_eq!(
+        parse("fixture --compare 2 --compare-band follow")
+            .unwrap()
+            .compare
+            .unwrap()
+            .band,
+        Band::Follow
+    );
+    for bad in [
+        "fixture --compare-opacity 50",
+        "fixture --compare x",
+        "fixture --compare 2 --compare-opacity 101",
+        "fixture --compare 2 --compare-offset 1,2",
+        "fixture --compare 2 --compare-offset 0,0,0.25",
+        "fixture --compare 2 --compare-band 1.5",
+        "fixture --compare 2 --compare-outline yes",
+    ] {
+        assert!(parse(bad).is_err(), "{bad}");
+    }
+}
+
+#[test]
+fn a_comparison_capture_fingerprints_the_reference_and_records_its_settings() {
+    let root = tempfile::tempdir().unwrap();
+    let mut editor = crate::shortcuts::tests::editor(root.path());
+    let args = super::parse_args(
+        [
+            "fixture".into(),
+            "--capture".into(),
+            root.path().join("still.png").display().to_string(),
+        ]
+        .into_iter(),
+    )
+    .unwrap();
+    let capture = |editor: &mut Editor| prepare(&args, editor).unwrap().unwrap().metadata;
+    let alone = capture(&mut editor);
+    // Without a comparison the input is the one earlier captures fingerprinted.
+    let session = &editor.session;
+    let names: Vec<_> = session
+        .project()
+        .maps()
+        .iter()
+        .map(|(id, map)| (id, &map.name))
+        .collect();
+    let (folder, _) = super::workspace::project_caption(session.directory());
+    let input = serde_json::to_vec(&(
+        &folder,
+        session.map_id(),
+        names,
+        bdrpg::project::canonical_records(session.map().dungeon()),
+    ))
+    .unwrap();
+    assert_eq!(
+        alone["visible_input_blake3"],
+        json!(blake3::hash(&input).to_string())
+    );
+    let reference = editor.session.add_map("Upper").unwrap();
+    let added = capture(&mut editor);
+    let mut settings = crate::compare::Settings::new(reference);
+    editor
+        .canvas
+        .comparisons
+        .start(&editor.session, settings)
+        .unwrap();
+    let compared = capture(&mut editor);
+    assert_ne!(
+        compared["visible_input_blake3"],
+        added["visible_input_blake3"]
+    );
+    // Painting the reference or moving it changes the fingerprint.
+    let s = &mut editor.session;
+    assert!(s.open_map(reference));
+    s.begin_stroke((0.5, 0.5));
+    assert!(s.finish_stroke().unwrap());
+    assert!(s.open_map(bdrpg::project::MapId(1)));
+    let painted = capture(&mut editor);
+    assert_ne!(
+        painted["visible_input_blake3"],
+        compared["visible_input_blake3"]
+    );
+    settings.offset.height_tenths = 5;
+    editor
+        .canvas
+        .comparisons
+        .start(&editor.session, settings)
+        .unwrap();
+    let moved = capture(&mut editor);
+    assert_ne!(
+        moved["visible_input_blake3"],
+        painted["visible_input_blake3"]
+    );
+    assert_eq!(
+        comparison_settings(&settings),
+        json!({
+            "reference": 2, "visible": true, "opacity_percent": 45, "floors": true,
+            "boundaries": true, "outline_only": false, "offset_cells": [0, 0],
+            "height_offset": 0.5, "band": "follow",
+        })
+    );
 }

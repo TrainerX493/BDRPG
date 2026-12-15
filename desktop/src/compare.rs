@@ -1,0 +1,681 @@
+//! Read-only comparison overlays: another map of the project drawn on the active map's grid, so
+//! floors can be lined up. Each active map keeps its own settings for the editor session.
+//!
+//! Nothing here edits a map. The overlay reads the reference map's authored records and draws
+//! them; it never reaches the session's strokes, fills, inspection, compiled revision, history or
+//! saved files, so painting, picking and Preview behave as if it were absent.
+use bdrpg::dungeon::{BoundaryKind, Dungeon};
+use bdrpg::metrics::Dimensions;
+use bdrpg::project::{MapId, Project};
+use bdrpg::spatial::{Cell, Edge, Elevation, Side};
+use bevy_egui::egui::{self, pos2, vec2, Color32, Mesh, Painter, Pos2, Rect, Vec2};
+use editor_model::Session;
+use std::collections::{BTreeMap, BTreeSet};
+
+/// Reference ink: an azure kept apart from the cyan and violet navigation links, the amber
+/// diagnostics and the brown-grey active floors.
+pub const INK: Color32 = Color32::from_rgb(96, 168, 226);
+const FILL: Color32 = Color32::from_rgb(58, 128, 186);
+pub const DEFAULT_OPACITY: u8 = 45;
+/// Whole cells either way. Far beyond any authored map, and small enough for exact f32 drawing.
+pub const MAX_OFFSET_CELLS: i32 = 100_000;
+/// Tenths either way: from the lowest to the highest elevation and back.
+pub const MAX_HEIGHT_TENTHS: i32 = Elevation::MAX_TENTHS - Elevation::MIN_TENTHS;
+
+/// Which of the reference's own elevation bands to draw.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Band {
+    /// The band that lands on the active map's displayed band after the height offset.
+    Follow,
+    /// One band of the reference, in its own levels. The height offset still moves it.
+    Fixed(i16),
+}
+
+/// Where the reference sits on the active map's grid. Whole cells across, tenths up.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Offset {
+    pub x: i32,
+    pub z: i32,
+    pub height_tenths: i32,
+}
+
+impl Offset {
+    pub fn clamped(self) -> Self {
+        Self {
+            x: self.x.clamp(-MAX_OFFSET_CELLS, MAX_OFFSET_CELLS),
+            z: self.z.clamp(-MAX_OFFSET_CELLS, MAX_OFFSET_CELLS),
+            height_tenths: self
+                .height_tenths
+                .clamp(-MAX_HEIGHT_TENTHS, MAX_HEIGHT_TENTHS),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Settings {
+    pub reference: MapId,
+    pub visible: bool,
+    /// Percent, 0 to 100.
+    pub opacity: u8,
+    pub floors: bool,
+    pub boundaries: bool,
+    pub outline_only: bool,
+    pub offset: Offset,
+    pub band: Band,
+}
+
+impl Settings {
+    pub fn new(reference: MapId) -> Self {
+        Self {
+            reference,
+            visible: true,
+            opacity: DEFAULT_OPACITY,
+            floors: true,
+            boundaries: true,
+            outline_only: false,
+            offset: Offset::default(),
+            band: Band::Follow,
+        }
+    }
+
+    /// Which reference floors and boundaries to draw while the active map shows `active_band`.
+    pub fn filter(&self, active_band: i16) -> Filter {
+        match self.band {
+            Band::Fixed(band) => Filter::Fixed(band),
+            Band::Follow => Filter::Lands {
+                active_band,
+                height_tenths: self.offset.height_tenths,
+            },
+        }
+    }
+}
+
+/// The reference heights an overlay draws.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Filter {
+    /// Heights whose band, after the height offset, is the active band: exact heights, so a
+    /// fractional offset can split one of the reference's own bands.
+    Lands {
+        active_band: i16,
+        height_tenths: i32,
+    },
+    /// One of the reference's own bands, before the offset.
+    Fixed(i16),
+}
+
+impl Filter {
+    pub fn shows(self, level: Elevation) -> bool {
+        match self {
+            Self::Lands {
+                active_band,
+                height_tenths,
+            } => band(level.tenths() + height_tenths) == i32::from(active_band),
+            Self::Fixed(fixed) => level.rounded_level() == fixed,
+        }
+    }
+}
+
+/// [`Elevation::rounded_level`] for any tenths, including heights an offset moves out of range.
+pub fn band(tenths: i32) -> i32 {
+    tenths.signum() * ((tenths.abs() + 5) / 10)
+}
+
+/// Why a reference can't be drawn on the active map.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Unsupported {
+    /// Different cell widths in mm: active, then reference.
+    CellWidth(u32, u32),
+    /// Different elevation steps in mm: active, then reference.
+    ElevationStep(u32, u32),
+}
+
+impl std::fmt::Display for Unsupported {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match *self {
+            Self::CellWidth(active, reference) => write!(
+                f,
+                "its cells are {reference} mm wide and this map's are {active} mm"
+            ),
+            Self::ElevationStep(active, reference) => write!(
+                f,
+                "its elevation step is {reference} mm and this map's is {active} mm"
+            ),
+        }
+    }
+}
+
+/// The first unit difference that would make the reference draw at the wrong physical size.
+/// Only cell width and elevation step place geometry on a top-down grid.
+pub fn units(active: Dimensions, reference: Dimensions) -> Result<(), Unsupported> {
+    if active.cell_mm != reference.cell_mm {
+        return Err(Unsupported::CellWidth(active.cell_mm, reference.cell_mm));
+    }
+    if active.elevation_mm != reference.elevation_mm {
+        return Err(Unsupported::ElevationStep(
+            active.elevation_mm,
+            reference.elevation_mm,
+        ));
+    }
+    Ok(())
+}
+
+/// What the legend and the capture sidecar say about the overlay this frame.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Shown {
+    pub reference: MapId,
+    pub name: String,
+    pub filter: Filter,
+    /// Distinct reference heights drawn, in tenths, lowest first.
+    pub heights: Vec<i32>,
+    pub floors: usize,
+    pub boundaries: usize,
+    pub unsupported: Option<Unsupported>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Line {
+    Wall,
+    Door,
+    Opening,
+    Generated,
+}
+
+/// Draw data for one reference revision and band, in the reference's own cell units. Offsets
+/// are applied while drawing, so dragging the alignment never rebuilds it.
+#[derive(Default)]
+struct Plan {
+    key: Option<(MapId, u64, Option<Filter>, bool)>,
+    floors: Vec<Rect>,
+    /// Footprint sides with no drawn floor across them, merged into straight runs.
+    outline: Vec<(Pos2, Pos2)>,
+    lines: Vec<(Edge, Line)>,
+    exact: BTreeSet<i32>,
+}
+
+impl Plan {
+    fn rebuild(&mut self, key: (MapId, u64, Option<Filter>, bool), map: &Dungeon) {
+        if self.key == Some(key) {
+            return;
+        }
+        self.key = Some(key);
+        self.floors.clear();
+        self.outline.clear();
+        self.lines.clear();
+        self.exact.clear();
+        let (_, _, filter, show_generated) = key;
+        let Some(filter) = filter else {
+            return;
+        };
+        // Highest floor first in each column, the way the active map shows a band.
+        let mut cells: Vec<Cell> = map
+            .floors()
+            .values()
+            .filter(|c| filter.shows(c.level))
+            .copied()
+            .collect();
+        cells.sort_unstable_by_key(|c| (c.z, c.x, std::cmp::Reverse(c.level)));
+        cells.dedup_by_key(|c| (c.x, c.z));
+        self.exact.extend(cells.iter().map(|c| c.level.tenths()));
+        for run in cells.chunk_by(|a, b| a.z == b.z && a.x.checked_add(1) == Some(b.x)) {
+            let (first, last) = (run[0], run[run.len() - 1]);
+            self.floors.push(Rect::from_min_max(
+                pos2(first.x as f32, first.z as f32),
+                pos2(last.x as f32 + 1., first.z as f32 + 1.),
+            ));
+        }
+        let columns: BTreeSet<(i32, i32)> = cells.iter().map(|c| (c.x, c.z)).collect();
+        let open = |x: i32, z: i32, side: Side| {
+            let (dx, dz) = match side {
+                Side::North => (0, -1),
+                Side::East => (1, 0),
+                Side::South => (0, 1),
+                Side::West => (-1, 0),
+            };
+            match (x.checked_add(dx), z.checked_add(dz)) {
+                (Some(nx), Some(nz)) => !columns.contains(&(nx, nz)),
+                _ => true,
+            }
+        };
+        // Horizontal runs from north and south sides, vertical runs from east and west sides.
+        for side in [Side::North, Side::South] {
+            let mut sides: Vec<(i32, i32)> = cells
+                .iter()
+                .filter(|c| open(c.x, c.z, side))
+                .map(|c| (c.z + i32::from(side == Side::South), c.x))
+                .collect();
+            sides.sort_unstable();
+            for run in sides.chunk_by(|a, b| a.0 == b.0 && a.1.checked_add(1) == Some(b.1)) {
+                let (z, from, to) = (run[0].0, run[0].1, run[run.len() - 1].1);
+                self.outline
+                    .push((pos2(from as f32, z as f32), pos2(to as f32 + 1., z as f32)));
+            }
+        }
+        for side in [Side::West, Side::East] {
+            let mut sides: Vec<(i32, i32)> = cells
+                .iter()
+                .filter(|c| open(c.x, c.z, side))
+                .map(|c| (c.x + i32::from(side == Side::East), c.z))
+                .collect();
+            sides.sort_unstable();
+            for run in sides.chunk_by(|a, b| a.0 == b.0 && a.1.checked_add(1) == Some(b.1)) {
+                let (x, from, to) = (run[0].0, run[0].1, run[run.len() - 1].1);
+                self.outline
+                    .push((pos2(x as f32, from as f32), pos2(x as f32, to as f32 + 1.)));
+            }
+        }
+        self.lines.extend(
+            map.boundaries()
+                .iter()
+                .filter(|(edge, _)| filter.shows(edge.level()))
+                .map(|(&edge, boundary)| {
+                    let line = match boundary.kind {
+                        BoundaryKind::Wall => Line::Wall,
+                        BoundaryKind::Door => Line::Door,
+                        BoundaryKind::Opening => Line::Opening,
+                    };
+                    (edge, line)
+                }),
+        );
+        if show_generated && map.exterior_walls() {
+            let mut generated: Vec<Edge> = map
+                .floors()
+                .values()
+                .filter(|c| filter.shows(c.level))
+                .flat_map(|&cell| Side::ALL.map(|side| (cell, side)))
+                .filter(|&(cell, side)| map.generates_exterior_wall(cell, side))
+                .map(|(cell, side)| cell.edge(side))
+                .collect();
+            generated.sort_unstable();
+            generated.dedup();
+            self.lines
+                .extend(generated.into_iter().map(|edge| (edge, Line::Generated)));
+        }
+        // One line per drawn side: an authored boundary wins over a generated wall.
+        self.lines
+            .sort_by_key(|&(edge, line)| (edge.endpoints(), line == Line::Generated));
+        self.lines.dedup_by_key(|(edge, _)| edge.endpoints());
+    }
+}
+
+/// Comparison settings for each active map, and the reference's draw cache.
+#[derive(Default)]
+pub struct Comparisons {
+    by_map: BTreeMap<MapId, Settings>,
+    plan: Plan,
+    pub shown: Option<Shown>,
+}
+
+impl Comparisons {
+    pub fn get(&self, active: MapId) -> Option<&Settings> {
+        self.by_map.get(&active)
+    }
+
+    pub fn get_mut(&mut self, active: MapId) -> Option<&mut Settings> {
+        self.by_map.get_mut(&active)
+    }
+
+    /// Compare `active` with `reference`. A new reference starts at the maps' shared origin and
+    /// follows the active band; display choices carry over from the one it replaces.
+    pub fn set_reference(&mut self, active: MapId, reference: MapId) -> bool {
+        if active == reference {
+            return false;
+        }
+        let settings = self
+            .by_map
+            .entry(active)
+            .or_insert(Settings::new(reference));
+        if settings.reference != reference {
+            *settings = Settings {
+                reference,
+                visible: true,
+                offset: Offset::default(),
+                band: Band::Follow,
+                ..*settings
+            };
+        }
+        true
+    }
+
+    /// Compare the session's open map with `settings.reference`, as `--compare` asks.
+    pub fn start(&mut self, session: &Session, settings: Settings) -> Result<(), String> {
+        let active = session.map_id();
+        let reference = settings.reference;
+        if !session.project().maps().contains_key(&reference) {
+            return Err(format!("--compare: no map {} in this project", reference.0));
+        }
+        if !self.set_reference(active, reference) {
+            return Err(format!(
+                "--compare: map {} is the open map; choose another",
+                reference.0
+            ));
+        }
+        self.by_map.insert(
+            active,
+            Settings {
+                offset: settings.offset.clamped(),
+                ..settings
+            },
+        );
+        Ok(())
+    }
+
+    pub fn remove(&mut self, active: MapId) -> Option<Settings> {
+        self.by_map.remove(&active)
+    }
+
+    /// Forget comparisons whose active or reference map left the project. Returns the deleted
+    /// reference of `active`, if its comparison was one of them.
+    pub fn prune(&mut self, project: &Project, active: MapId) -> Option<MapId> {
+        let maps = project.maps();
+        let mut lost = None;
+        self.by_map.retain(|&id, settings| {
+            let keep = maps.contains_key(&id) && maps.contains_key(&settings.reference);
+            if !keep && id == active {
+                lost = Some(settings.reference);
+            }
+            keep
+        });
+        lost
+    }
+
+    /// Draw the active map's reference into `mesh`, under the active walls and previews.
+    /// `level` is the elevation the Map View shows. Returns nothing: the legend reads `shown`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn paint(
+        &mut self,
+        mesh: &mut Mesh,
+        session: &Session,
+        level: Elevation,
+        show_generated: bool,
+        frame: Rect,
+        view: crate::canvas::View,
+        visible: Rect,
+    ) {
+        self.shown = None;
+        let active = session.map_id();
+        let Some(&settings) = self.by_map.get(&active) else {
+            return;
+        };
+        let project = session.project();
+        let Some(reference) = project.maps().get(&settings.reference) else {
+            return;
+        };
+        let map = reference.dungeon();
+        let unsupported = units(session.map().dungeon().dimensions(), map.dimensions()).err();
+        let filter = settings.filter(level.rounded_level());
+        let key = (
+            settings.reference,
+            session.map_revision(settings.reference),
+            unsupported.is_none().then_some(filter),
+            show_generated,
+        );
+        self.plan.rebuild(key, map);
+        self.shown = Some(Shown {
+            reference: settings.reference,
+            name: reference.name.clone(),
+            filter,
+            heights: self.plan.exact.iter().copied().collect(),
+            floors: self.plan.floors.len(),
+            boundaries: self.plan.lines.len(),
+            unsupported,
+        });
+        if !settings.visible || unsupported.is_some() || settings.opacity == 0 {
+            return;
+        }
+        let alpha = f32::from(settings.opacity.min(100)) / 100.;
+        let shift = vec2(settings.offset.x as f32, settings.offset.z as f32);
+        // The reference's own space, so culling needs no shifted copies.
+        let seen = visible.translate(-shift);
+        let to_screen = |p: Pos2| view.to_screen(frame, p + shift);
+        if settings.floors && !settings.outline_only {
+            // Never opaque: the active floors stay visible through the fill.
+            let fill = FILL.gamma_multiply(alpha * 0.6);
+            for &rect in &self.plan.floors {
+                if rect.intersects(seen) {
+                    mesh.add_colored_rect(
+                        Rect::from_min_max(to_screen(rect.min), to_screen(rect.max)),
+                        fill,
+                    );
+                }
+            }
+        }
+        let ink = INK.gamma_multiply((alpha * 1.5).min(1.));
+        let width = (0.06 * view.zoom).clamp(1.5, 3.);
+        if settings.floors {
+            for &(a, b) in &self.plan.outline {
+                if Rect::from_two_pos(a, b).intersects(seen) {
+                    dashed(mesh, to_screen(a), to_screen(b), width, ink, view.zoom);
+                }
+            }
+        }
+        if !settings.boundaries {
+            return;
+        }
+        for &(edge, line) in &self.plan.lines {
+            let [[ax, az], [bx, bz]] = edge.endpoints();
+            let (a, b) = (pos2(ax as f32, az as f32), pos2(bx as f32, bz as f32));
+            if !Rect::from_two_pos(a, b).expand(0.1).intersects(seen) {
+                continue;
+            }
+            let (a, b) = (to_screen(a), to_screen(b));
+            match line {
+                Line::Wall => solid(mesh, a, b, width * 1.6, ink),
+                Line::Generated => dashed(mesh, a, b, width * 1.3, ink, view.zoom),
+                Line::Opening => dashed(mesh, a, b, width * 0.8, ink.gamma_multiply(0.8), 0.),
+                Line::Door => {
+                    solid(mesh, a, a.lerp(b, 0.2), width * 2.2, ink);
+                    solid(mesh, a.lerp(b, 0.8), b, width * 2.2, ink);
+                    solid(mesh, a.lerp(b, 0.2), a.lerp(b, 0.8), width * 0.7, ink);
+                }
+            }
+        }
+    }
+
+    /// The legend in the Map View's lower right, like the active map's hover hints.
+    pub fn legend(&self, painter: &Painter, frame: Rect, session: &Session) {
+        let Some(shown) = &self.shown else {
+            return;
+        };
+        let Some(settings) = self.by_map.get(&session.map_id()) else {
+            return;
+        };
+        let font = egui::FontId::proportional(12.);
+        let clean = |name: &str| name.replace(['\n', '\r'], " ");
+        let mut rows = vec![
+            (
+                crate::canvas::ACTIVE_SWATCH,
+                format!(
+                    "Active · {} {}",
+                    session.map_id().0,
+                    clean(&session.map().name)
+                ),
+            ),
+            (
+                INK,
+                format!("Reference · {} {}", shown.reference.0, clean(&shown.name)),
+            ),
+        ];
+        let detail = if let Some(problem) = shown.unsupported {
+            format!("Not drawn: {problem}")
+        } else if !settings.visible {
+            "Hidden".to_owned()
+        } else {
+            let Offset {
+                x,
+                z,
+                height_tenths,
+            } = settings.offset;
+            format!(
+                "Offset {}, {} · height {} · {}%",
+                signed(x),
+                signed(z),
+                tenths(height_tenths),
+                settings.opacity
+            )
+        };
+        rows.push((Color32::TRANSPARENT, detail));
+        if shown.unsupported.is_none() && settings.visible {
+            rows.push((Color32::TRANSPARENT, heights(shown, settings)));
+        }
+        let width = (frame.width() * 0.5).clamp(120., 340.);
+        let galleys: Vec<_> = rows
+            .into_iter()
+            .map(|(swatch, text)| {
+                let galley = painter.layout(text, font.clone(), HINT, width);
+                (swatch, galley)
+            })
+            .collect();
+        let inner = vec2(
+            galleys.iter().map(|(_, g)| g.size().x).fold(0., f32::max) + 16.,
+            galleys.iter().map(|(_, g)| g.size().y + 2.).sum::<f32>(),
+        );
+        let min = frame.right_bottom() - inner - vec2(12., 12.);
+        if min.x < frame.left() || min.y < frame.top() {
+            return;
+        }
+        painter.rect_filled(
+            Rect::from_min_size(min, inner).expand(4.),
+            2.,
+            crate::canvas::BACKGROUND.gamma_multiply(0.92),
+        );
+        let mut y = min.y;
+        for (swatch, galley) in galleys {
+            if swatch != Color32::TRANSPARENT {
+                painter.rect_filled(
+                    Rect::from_min_size(
+                        pos2(min.x, y + galley.size().y / 2. - 4.),
+                        Vec2::splat(9.),
+                    ),
+                    2.,
+                    swatch,
+                );
+            }
+            let height = galley.size().y;
+            painter.galley(pos2(min.x + 16., y), galley, HINT);
+            y += height + 2.;
+        }
+    }
+}
+
+/// Which reference heights are drawn and where they land, such as "Reference 0, 0.5 at 4, 4.5".
+pub fn heights(shown: &Shown, settings: &Settings) -> String {
+    let source = match shown.filter {
+        Filter::Lands { active_band, .. } => format!("landing in band {active_band}"),
+        Filter::Fixed(band) => format!("its band {band}"),
+    };
+    if shown.heights.is_empty() {
+        return format!("No reference floors {source}");
+    }
+    let list = |values: &mut dyn Iterator<Item = i32>| {
+        let mut text: Vec<String> = values.take(4).map(plain).collect();
+        if shown.heights.len() > 4 {
+            text.push("…".into());
+        }
+        text.join(", ")
+    };
+    format!(
+        "Reference {} at {} ({source})",
+        list(&mut shown.heights.iter().copied()),
+        list(
+            &mut shown
+                .heights
+                .iter()
+                .map(|&t| t + settings.offset.height_tenths)
+        )
+    )
+}
+
+/// `X,Z,HEIGHT`: whole cells across, and a height with at most one decimal place.
+pub fn parse_offset(text: &str) -> Option<Offset> {
+    let mut parts = text.split(',');
+    let (Some(x), Some(z), Some(height), None) =
+        (parts.next(), parts.next(), parts.next(), parts.next())
+    else {
+        return None;
+    };
+    let offset = Offset {
+        x: x.trim().parse().ok()?,
+        z: z.trim().parse().ok()?,
+        height_tenths: parse_tenths(height.trim())?,
+    };
+    (offset.clamped() == offset).then_some(offset)
+}
+
+/// A decimal with at most one place, such as `-2.5`, in tenths.
+pub fn parse_tenths(text: &str) -> Option<i32> {
+    let (negative, digits) = match text.strip_prefix('-') {
+        Some(rest) => (true, rest),
+        None => (false, text.strip_prefix('+').unwrap_or(text)),
+    };
+    let (whole, fraction) = digits.split_once('.').unwrap_or((digits, "0"));
+    let ok = |s: &str, max: usize| {
+        !s.is_empty() && s.len() <= max && s.bytes().all(|b| b.is_ascii_digit())
+    };
+    if !ok(whole, 7) || !ok(fraction, 1) {
+        return None;
+    }
+    let magnitude = whole.parse::<i32>().ok()? * 10 + fraction.parse::<i32>().ok()?;
+    Some(if negative { -magnitude } else { magnitude })
+}
+
+fn plain(t: i32) -> String {
+    tenths(t).trim_start_matches('+').to_owned()
+}
+
+const HINT: Color32 = Color32::from_rgb(214, 220, 228);
+
+pub fn signed(n: i32) -> String {
+    if n > 0 {
+        format!("+{n}")
+    } else {
+        n.to_string()
+    }
+}
+
+/// Tenths as a signed decimal with at most one place, the way elevations are typed.
+pub fn tenths(t: i32) -> String {
+    let sign = match t.signum() {
+        1 => "+",
+        -1 => "-",
+        _ => "",
+    };
+    let m = t.unsigned_abs();
+    if m.is_multiple_of(10) {
+        format!("{sign}{}", m / 10)
+    } else {
+        format!("{sign}{}.{}", m / 10, m % 10)
+    }
+}
+
+fn bar(a: Pos2, b: Pos2, width: f32) -> Rect {
+    let half = if a.x == b.x {
+        vec2(width / 2., 0.)
+    } else {
+        vec2(0., width / 2.)
+    };
+    Rect::from_two_pos(a, b).expand2(half)
+}
+
+fn solid(mesh: &mut Mesh, a: Pos2, b: Pos2, width: f32, color: Color32) {
+    mesh.add_colored_rect(bar(a, b, width), color);
+}
+
+/// Dashes of a quarter cell, so they line up with the grid. Below 8 points per cell they would
+/// blur into noise, so the line is drawn thin and solid. `zoom` 0 means fine dots at any zoom.
+fn dashed(mesh: &mut Mesh, a: Pos2, b: Pos2, width: f32, color: Color32, zoom: f32) {
+    let length = a.distance(b);
+    let dash = if zoom == 0. { 3. } else { zoom * 0.25 };
+    if (zoom != 0. && zoom < 8.) || length <= dash {
+        solid(mesh, a, b, (width * 0.6).max(1.), color);
+        return;
+    }
+    let steps = (length / dash).ceil() as usize;
+    for i in (0..steps).step_by(2) {
+        let from = i as f32 * dash / length;
+        let to = ((i + 1) as f32 * dash / length).min(1.);
+        solid(mesh, a.lerp(b, from), a.lerp(b, to), width, color);
+    }
+}
+
+#[cfg(test)]
+mod tests;

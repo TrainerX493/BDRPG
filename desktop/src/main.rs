@@ -1,6 +1,7 @@
 mod bench;
 mod canvas;
 mod capture;
+mod compare;
 mod diagnoses;
 mod dialogs;
 mod folder_picker;
@@ -31,6 +32,8 @@ use std::process::ExitCode;
 const USAGE: &str = "Usage: bdrpg-editor PROJECT_DIR [--map ID] [--elevation N] \
                      [--view X,Z,ZOOM] [--size WIDTHxHEIGHT] [--scale FACTOR] \
                      [--grid on|off] [--generated-walls on|off] [--color-elevations on|off] \
+                     [--compare ID [--compare-offset X,Z,HEIGHT] [--compare-opacity PERCENT] \
+                     [--compare-band follow|N] [--compare-outline on|off]] \
                      [--capture OUT.png | --tour SCRIPT.json NEW_DIR | --bench pan|paint|walls|fill] \
                      [--theme dark|light]";
 
@@ -48,6 +51,8 @@ struct Args {
     grid: bool,
     generated_walls: bool,
     color_elevations: bool,
+    /// The reference map and its display settings; `reference` is the `--compare` map.
+    compare: Option<compare::Settings>,
 }
 
 fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
@@ -65,8 +70,13 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
         grid: true,
         generated_walls: true,
         color_elevations: false,
+        compare: None,
     };
     let mut project = None;
+    // Comparison options may come in any order, so the reference is checked at the end.
+    let mut comparing = compare::Settings::new(MapId(0));
+    let mut reference = None;
+    let mut tuned = false;
     while let Some(arg) = args.next() {
         let mut value = |name: &str| args.next().ok_or(format!("{name} needs a value"));
         let bad = |name: &str| format!("invalid {name} value");
@@ -131,6 +141,39 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
                     _ => parsed.color_elevations = enabled,
                 }
             }
+            "--compare" => {
+                reference = Some(MapId(
+                    value("--compare")?.parse().map_err(|_| bad("--compare"))?,
+                ))
+            }
+            "--compare-offset" => {
+                tuned = true;
+                comparing.offset =
+                    compare::parse_offset(&value(&arg)?).ok_or(bad("--compare-offset"))?;
+            }
+            "--compare-opacity" => {
+                tuned = true;
+                comparing.opacity = value(&arg)?
+                    .parse()
+                    .ok()
+                    .filter(|&p| p <= 100)
+                    .ok_or(bad("--compare-opacity"))?;
+            }
+            "--compare-band" => {
+                tuned = true;
+                comparing.band = match value(&arg)?.as_str() {
+                    "follow" => compare::Band::Follow,
+                    n => compare::Band::Fixed(n.parse().map_err(|_| bad("--compare-band"))?),
+                };
+            }
+            "--compare-outline" => {
+                tuned = true;
+                comparing.outline_only = match value(&arg)?.as_str() {
+                    "on" => true,
+                    "off" => false,
+                    _ => return Err(bad(&arg)),
+                };
+            }
             "--bench" => {
                 parsed.bench = Some(match value("--bench")?.as_str() {
                     "pan" => bench::Mode::Pan,
@@ -147,6 +190,14 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
         }
     }
     parsed.project = project.ok_or("expected a project directory")?;
+    match reference {
+        Some(reference) => {
+            comparing.reference = reference;
+            parsed.compare = Some(comparing);
+        }
+        None if tuned => return Err("the --compare-* options need --compare ID".into()),
+        None => {}
+    }
     if parsed.size.0 == 0 || parsed.size.1 == 0 {
         return Err("window dimensions must be positive".into());
     }
@@ -282,6 +333,12 @@ fn main() -> ExitCode {
     editor.canvas.show_grid = args.grid;
     editor.canvas.show_generated = args.generated_walls;
     editor.canvas.color_elevations = args.color_elevations;
+    if let Some(settings) = args.compare {
+        if let Err(error) = editor.canvas.comparisons.start(&editor.session, settings) {
+            eprintln!("{error}");
+            return ExitCode::FAILURE;
+        }
+    }
     let capture = match capture::prepare(&args, &mut editor) {
         Ok(capture) => capture,
         Err(error) => {

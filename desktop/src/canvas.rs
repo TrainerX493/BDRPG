@@ -9,9 +9,11 @@ use editor_model::{nearest_edge, BrushShape, BrushSize, Session, Tool};
 use std::collections::BTreeMap;
 
 pub const BACKGROUND_BEVY: BevyColor = BevyColor::srgb_u8(24, 26, 31);
-const BACKGROUND: Color32 = Color32::from_rgb(24, 26, 31);
+pub(crate) const BACKGROUND: Color32 = Color32::from_rgb(24, 26, 31);
 const GRID: Color32 = Color32::from_rgb(38, 41, 48);
 const FLOOR: Color32 = Color32::from_rgb(74, 70, 62);
+/// The active map's floor in the comparison legend.
+pub(crate) const ACTIVE_SWATCH: Color32 = Color32::from_rgb(150, 142, 126);
 const ABOVE: Color32 = Color32::from_rgb(41, 61, 78);
 const BELOW: Color32 = Color32::from_rgb(61, 44, 42);
 const GENERATED_WALL: Color32 = Color32::from_rgb(92, 106, 132);
@@ -367,6 +369,8 @@ pub struct Canvas {
     drawing: bool,
     pub blocked_map_press_pass: Option<u64>,
     map: Option<MapId>,
+    /// Read-only reference maps, drawn under the active walls. Never part of an edit.
+    pub comparisons: crate::compare::Comparisons,
 }
 
 impl Canvas {
@@ -385,6 +389,7 @@ impl Canvas {
             drawing: false,
             blocked_map_press_pass: None,
             map: None,
+            comparisons: Default::default(),
         }
     }
 
@@ -755,6 +760,16 @@ impl Canvas {
                 );
             }
         }
+        // Above the grid and the active floors, below every active wall, preview and marker.
+        self.comparisons.paint(
+            &mut mesh,
+            session,
+            brush,
+            self.show_generated,
+            frame,
+            view,
+            visible,
+        );
         if let Some(stroke) = session.stroke() {
             let color = match stroke.tool() {
                 Tool::Floor if self.color_elevations => Color32::from_rgb(192, 252, 160),
@@ -848,6 +863,7 @@ impl Canvas {
             .refresh(session, outliner_open.then_some(&self.inspection));
         self.diagnostics
             .paint(&painter, frame, view, visible, session, brush);
+        self.comparisons.legend(&painter, frame, session);
         let outline = |edge: Edge, color| {
             let [[ax, az], [bx, bz]] = edge.endpoints();
             painter.rect_stroke(
