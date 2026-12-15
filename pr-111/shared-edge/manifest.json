@@ -1,0 +1,82 @@
+{
+  "title": "Shared inside-wall edge at matched camera positions",
+  "base": "R1c \u00b7 5679293a65d02e9c6f0bb827dcc42a39bdfb783e",
+  "after": "R1d \u00b7 73958d1ac9c7d2cc64c04b100cf22e28165a8de9",
+  "createdAt": "2026-12-15T00:36:03.192961+00:00",
+  "diffThreshold": 24,
+  "embedded": false,
+  "pairs": [
+    {
+      "id": "standard-centered-normal-eye",
+      "name": "Standard centered normal eye",
+      "note": "Normal 1366\u00d7768, 1.5\u00d7. Same #5 pose, genuine native display. A single corrected texture pixel may be invisible at this scale.",
+      "before": "before/standard-centered-normal-eye.png",
+      "after": "after/standard-centered-normal-eye.png",
+      "beforeSHA256": "81794c9964f02f3062ae35660481475b9943ca023b06b5c1a270ed0eedd92a10",
+      "afterSHA256": "7d40cf4925bb37bab2c6b816e9ff48b7505e033d09306ef4996765dfc9073870",
+      "identical": false,
+      "changedPercent": 0.0,
+      "diff": "diff/standard-centered-normal-eye.png"
+    },
+    {
+      "id": "standard-left-oblique",
+      "name": "Standard left oblique",
+      "note": "Same 23.33\u00b0 left turn sample. Reproject the three SC-1 world targets; do not reuse their centered screen pixels.",
+      "before": "before/standard-left-oblique.png",
+      "after": "after/standard-left-oblique.png",
+      "beforeSHA256": "08d37d802f2594498f6bb94abaf6b43e097e852fbf4dd9ee277f075ace2b7050",
+      "afterSHA256": "08d37d802f2594498f6bb94abaf6b43e097e852fbf4dd9ee277f075ace2b7050",
+      "identical": true,
+      "changedPercent": 0.0,
+      "diff": "diff/standard-left-oblique.png"
+    },
+    {
+      "id": "standard-right-oblique",
+      "name": "Standard right oblique",
+      "note": "Same 23.33\u00b0 right turn sample. Actual geometry and both painted floor colors are retained.",
+      "before": "before/standard-right-oblique.png",
+      "after": "after/standard-right-oblique.png",
+      "beforeSHA256": "7d0a5158e30646138db45d7f23ae85f835a1eca734b04c2d4ab781e513cd44ce",
+      "afterSHA256": "7d0a5158e30646138db45d7f23ae85f835a1eca734b04c2d4ab781e513cd44ce",
+      "identical": true,
+      "changedPercent": 0.0,
+      "diff": "diff/standard-right-oblique.png"
+    },
+    {
+      "id": "diagnostic-centered-normal-eye",
+      "name": "Diagnostic centered normal eye",
+      "note": "Separate near-one-to-one stock native layout, still the same camera. Preview applies linear sampling. This is not a raw texture dump.",
+      "before": "before/diagnostic-centered-normal-eye.png",
+      "after": "after/diagnostic-centered-normal-eye.png",
+      "beforeSHA256": "f4217c69b33e03010b1ae44aa945410b4cbaff5f91604ec787b432a418d0acce",
+      "afterSHA256": "ee45617ee3eb90cc3aff9da2bce01876439698906158ed8dde6c54c882d901b5",
+      "identical": false,
+      "changedPercent": 0.0,
+      "diff": "diff/diagnostic-centered-normal-eye.png"
+    },
+    {
+      "id": "diagnostic-left-oblique",
+      "name": "Diagnostic left oblique",
+      "note": "Matched large native view, same camera left turn; exact source-to-window mapping and crops in samples.json.",
+      "before": "before/diagnostic-left-oblique.png",
+      "after": "after/diagnostic-left-oblique.png",
+      "beforeSHA256": "c4c477650965df2ad4348340b845f9ed705325878d1989b2201c80ebd661e419",
+      "afterSHA256": "c4c477650965df2ad4348340b845f9ed705325878d1989b2201c80ebd661e419",
+      "identical": true,
+      "changedPercent": 0.0,
+      "diff": "diff/diagnostic-left-oblique.png"
+    },
+    {
+      "id": "diagnostic-right-oblique",
+      "name": "Diagnostic right oblique",
+      "note": "Matched large native view, same camera right turn; do not expect the single-pixel correction to stand out in a phone-sized image.",
+      "before": "before/diagnostic-right-oblique.png",
+      "after": "after/diagnostic-right-oblique.png",
+      "beforeSHA256": "37917e92de5af56cc7b433bdb13ca49242050b31b5c650881868c2a2df00e352",
+      "afterSHA256": "37917e92de5af56cc7b433bdb13ca49242050b31b5c650881868c2a2df00e352",
+      "identical": true,
+      "changedPercent": 0.0,
+      "diff": "diff/diagnostic-right-oblique.png"
+    }
+  ]
+}

@@ -1,0 +1,786 @@
+{
+  "regular": {
+    "0000": {
+      "physical_viewport": [
+        764.484375,
+        78.0,
+        589.5,
+        331.59375
+      ],
+      "mapped_samples": [
+        {
+          "centered_texture_sample": [
+            304,
+            348
+          ],
+          "same_world_point_m": [
+            0.1,
+            0.15,
+            -0.18075524025860368
+          ],
+          "projected_device_pixel": [
+            998,
+            345
+          ],
+          "projected_device_center": [
+            998.2119140625,
+            345.5009765625
+          ],
+          "crop": [
+            992,
+            339,
+            1005,
+            352
+          ],
+          "changed_bbox": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "before_rgb": [
+            115,
+            108,
+            102
+          ],
+          "after_rgb": [
+            115,
+            109,
+            104
+          ],
+          "before_nearest_8x_png": "samples/regular/0000-304-348-before.png",
+          "after_nearest_8x_png": "samples/regular/0000-304-348-after.png"
+        },
+        {
+          "centered_texture_sample": [
+            460,
+            343
+          ],
+          "same_world_point_m": [
+            1.9,
+            0.15,
+            -0.3839221124256076
+          ],
+          "projected_device_pixel": [
+            1117,
+            341
+          ],
+          "projected_device_center": [
+            1117.9541015625,
+            341.6630859375
+          ],
+          "crop": [
+            1111,
+            335,
+            1124,
+            348
+          ],
+          "changed_bbox": [
+            6,
+            6,
+            10,
+            12
+          ],
+          "before_rgb": [
+            114,
+            108,
+            101
+          ],
+          "after_rgb": [
+            115,
+            109,
+            103
+          ],
+          "before_nearest_8x_png": "samples/regular/0000-460-343-before.png",
+          "after_nearest_8x_png": "samples/regular/0000-460-343-after.png"
+        },
+        {
+          "centered_texture_sample": [
+            463,
+            348
+          ],
+          "same_world_point_m": [
+            1.9,
+            0.15,
+            -0.18075524025860368
+          ],
+          "projected_device_pixel": [
+            1120,
+            345
+          ],
+          "projected_device_center": [
+            1120.2568359375,
+            345.5009765625
+          ],
+          "crop": [
+            1114,
+            339,
+            1127,
+            352
+          ],
+          "changed_bbox": [
+            3,
+            2,
+            7,
+            8
+          ],
+          "before_rgb": [
+            116,
+            109,
+            101
+          ],
+          "after_rgb": [
+            116,
+            109,
+            104
+          ],
+          "before_nearest_8x_png": "samples/regular/0000-463-348-before.png",
+          "after_nearest_8x_png": "samples/regular/0000-463-348-after.png"
+        }
+      ],
+      "note": "Native PNG after editor linear sampling; direct texture regression checks SC-1."
+    },
+    "0003": {
+      "physical_viewport": [
+        764.484375,
+        78.0,
+        589.5,
+        331.59375
+      ],
+      "mapped_samples": [
+        {
+          "centered_texture_sample": [
+            304,
+            348
+          ],
+          "same_world_point_m": [
+            0.1,
+            0.15,
+            -0.18075524025860368
+          ],
+          "projected_device_pixel": [
+            1143,
+            346
+          ],
+          "projected_device_center": [
+            1143.4258092689897,
+            346.83814073414277
+          ],
+          "crop": [
+            1137,
+            340,
+            1150,
+            353
+          ],
+          "changed_bbox": null,
+          "before_rgb": [
+            116,
+            109,
+            104
+          ],
+          "after_rgb": [
+            116,
+            109,
+            104
+          ],
+          "before_nearest_8x_png": "samples/regular/0003-304-348-before.png",
+          "after_nearest_8x_png": "samples/regular/0003-304-348-after.png"
+        },
+        {
+          "centered_texture_sample": [
+            460,
+            343
+          ],
+          "same_world_point_m": [
+            1.9,
+            0.15,
+            -0.3839221124256076
+          ],
+          "projected_device_pixel": [
+            1285,
+            358
+          ],
+          "projected_device_center": [
+            1285.8151291435872,
+            358.6625541934957
+          ],
+          "crop": [
+            1279,
+            352,
+            1292,
+            365
+          ],
+          "changed_bbox": null,
+          "before_rgb": [
+            118,
+            111,
+            106
+          ],
+          "after_rgb": [
+            118,
+            111,
+            106
+          ],
+          "before_nearest_8x_png": "samples/regular/0003-460-343-before.png",
+          "after_nearest_8x_png": "samples/regular/0003-460-343-after.png"
+        },
+        {
+          "centered_texture_sample": [
+            463,
+            348
+          ],
+          "same_world_point_m": [
+            1.9,
+            0.15,
+            -0.18075524025860368
+          ],
+          "projected_device_pixel": [
+            1288,
+            363
+          ],
+          "projected_device_center": [
+            1288.9970135541384,
+            363.5319833868277
+          ],
+          "crop": [
+            1282,
+            357,
+            1295,
+            370
+          ],
+          "changed_bbox": null,
+          "before_rgb": [
+            119,
+            112,
+            106
+          ],
+          "after_rgb": [
+            119,
+            112,
+            106
+          ],
+          "before_nearest_8x_png": "samples/regular/0003-463-348-before.png",
+          "after_nearest_8x_png": "samples/regular/0003-463-348-after.png"
+        }
+      ],
+      "note": "Native PNG after editor linear sampling; direct texture regression checks SC-1."
+    },
+    "0021": {
+      "physical_viewport": [
+        764.484375,
+        78.0,
+        589.5,
+        331.59375
+      ],
+      "mapped_samples": [
+        {
+          "centered_texture_sample": [
+            304,
+            348
+          ],
+          "same_world_point_m": [
+            0.1,
+            0.15,
+            -0.18075524025860368
+          ],
+          "projected_device_pixel": [
+            829,
+            363
+          ],
+          "projected_device_center": [
+            829.4717364458617,
+            363.5319833868277
+          ],
+          "crop": [
+            823,
+            357,
+            836,
+            370
+          ],
+          "changed_bbox": null,
+          "before_rgb": [
+            119,
+            112,
+            106
+          ],
+          "after_rgb": [
+            119,
+            112,
+            106
+          ],
+          "before_nearest_8x_png": "samples/regular/0021-304-348-before.png",
+          "after_nearest_8x_png": "samples/regular/0021-304-348-after.png"
+        },
+        {
+          "centered_texture_sample": [
+            460,
+            343
+          ],
+          "same_world_point_m": [
+            1.9,
+            0.15,
+            -0.3839221124256076
+          ],
+          "projected_device_pixel": [
+            972,
+            343
+          ],
+          "projected_device_center": [
+            972.6730231123358,
+            343.21131318506576
+          ],
+          "crop": [
+            966,
+            337,
+            979,
+            350
+          ],
+          "changed_bbox": null,
+          "before_rgb": [
+            115,
+            109,
+            104
+          ],
+          "after_rgb": [
+            115,
+            109,
+            104
+          ],
+          "before_nearest_8x_png": "samples/regular/0021-460-343-before.png",
+          "after_nearest_8x_png": "samples/regular/0021-460-343-after.png"
+        },
+        {
+          "centered_texture_sample": [
+            463,
+            348
+          ],
+          "same_world_point_m": [
+            1.9,
+            0.15,
+            -0.18075524025860368
+          ],
+          "projected_device_pixel": [
+            975,
+            346
+          ],
+          "projected_device_center": [
+            975.0429407310103,
+            346.83814073414277
+          ],
+          "crop": [
+            969,
+            340,
+            982,
+            353
+          ],
+          "changed_bbox": null,
+          "before_rgb": [
+            116,
+            110,
+            105
+          ],
+          "after_rgb": [
+            116,
+            110,
+            105
+          ],
+          "before_nearest_8x_png": "samples/regular/0021-463-348-before.png",
+          "after_nearest_8x_png": "samples/regular/0021-463-348-after.png"
+        }
+      ],
+      "note": "Native PNG after editor linear sampling; direct texture regression checks SC-1."
+    }
+  },
+  "near_one_to_one": {
+    "0000": {
+      "physical_viewport": [
+        976.3664153963327,
+        101.61832094192505,
+        768.0000025033951,
+        432.00000140815973
+      ],
+      "mapped_samples": [
+        {
+          "centered_texture_sample": [
+            304,
+            348
+          ],
+          "same_world_point_m": [
+            0.1,
+            0.15,
+            -0.18075524025860368
+          ],
+          "projected_device_pixel": [
+            1280,
+            450
+          ],
+          "projected_device_center": [
+            1280.8664163888898,
+            450.11832207790576
+          ],
+          "crop": [
+            1274,
+            444,
+            1287,
+            457
+          ],
+          "changed_bbox": [
+            6,
+            6,
+            7,
+            7
+          ],
+          "before_rgb": [
+            115,
+            106,
+            93
+          ],
+          "after_rgb": [
+            116,
+            109,
+            104
+          ],
+          "before_nearest_8x_png": "samples/near_one_to_one/0000-304-348-before.png",
+          "after_nearest_8x_png": "samples/near_one_to_one/0000-304-348-after.png"
+        },
+        {
+          "centered_texture_sample": [
+            460,
+            343
+          ],
+          "same_world_point_m": [
+            1.9,
+            0.15,
+            -0.3839221124256076
+          ],
+          "projected_device_pixel": [
+            1436,
+            445
+          ],
+          "projected_device_center": [
+            1436.866416897392,
+            445.1183220616076
+          ],
+          "crop": [
+            1430,
+            439,
+            1443,
+            452
+          ],
+          "changed_bbox": [
+            6,
+            6,
+            10,
+            12
+          ],
+          "before_rgb": [
+            114,
+            105,
+            92
+          ],
+          "after_rgb": [
+            115,
+            109,
+            104
+          ],
+          "before_nearest_8x_png": "samples/near_one_to_one/0000-460-343-before.png",
+          "after_nearest_8x_png": "samples/near_one_to_one/0000-460-343-after.png"
+        },
+        {
+          "centered_texture_sample": [
+            463,
+            348
+          ],
+          "same_world_point_m": [
+            1.9,
+            0.15,
+            -0.18075524025860368
+          ],
+          "projected_device_pixel": [
+            1439,
+            450
+          ],
+          "projected_device_center": [
+            1439.8664169071708,
+            450.11832207790576
+          ],
+          "crop": [
+            1433,
+            444,
+            1446,
+            457
+          ],
+          "changed_bbox": [
+            3,
+            1,
+            7,
+            7
+          ],
+          "before_rgb": [
+            115,
+            106,
+            93
+          ],
+          "after_rgb": [
+            116,
+            109,
+            104
+          ],
+          "before_nearest_8x_png": "samples/near_one_to_one/0000-463-348-before.png",
+          "after_nearest_8x_png": "samples/near_one_to_one/0000-463-348-after.png"
+        }
+      ],
+      "note": "Native PNG after editor linear sampling; direct texture regression checks SC-1."
+    },
+    "0003": {
+      "physical_viewport": [
+        976.3664153963327,
+        101.61832094192505,
+        768.0000025033951,
+        432.00000140815973
+      ],
+      "mapped_samples": [
+        {
+          "centered_texture_sample": [
+            304,
+            348
+          ],
+          "same_world_point_m": [
+            0.1,
+            0.15,
+            -0.18075524025860368
+          ],
+          "projected_device_pixel": [
+            1470,
+            451
+          ],
+          "projected_device_center": [
+            1470.0509318801737,
+            451.8603782054191
+          ],
+          "crop": [
+            1464,
+            445,
+            1477,
+            458
+          ],
+          "changed_bbox": null,
+          "before_rgb": [
+            116,
+            109,
+            104
+          ],
+          "after_rgb": [
+            116,
+            109,
+            104
+          ],
+          "before_nearest_8x_png": "samples/near_one_to_one/0003-304-348-before.png",
+          "after_nearest_8x_png": "samples/near_one_to_one/0003-304-348-after.png"
+        },
+        {
+          "centered_texture_sample": [
+            460,
+            343
+          ],
+          "same_world_point_m": [
+            1.9,
+            0.15,
+            -0.3839221124256076
+          ],
+          "projected_device_pixel": [
+            1655,
+            467
+          ],
+          "projected_device_center": [
+            1655.5555934919594,
+            467.26521207545164
+          ],
+          "crop": [
+            1649,
+            461,
+            1662,
+            474
+          ],
+          "changed_bbox": null,
+          "before_rgb": [
+            118,
+            112,
+            106
+          ],
+          "after_rgb": [
+            118,
+            112,
+            106
+          ],
+          "before_nearest_8x_png": "samples/near_one_to_one/0003-460-343-before.png",
+          "after_nearest_8x_png": "samples/near_one_to_one/0003-460-343-after.png"
+        },
+        {
+          "centered_texture_sample": [
+            463,
+            348
+          ],
+          "same_world_point_m": [
+            1.9,
+            0.15,
+            -0.18075524025860368
+          ],
+          "projected_device_pixel": [
+            1659,
+            473
+          ],
+          "projected_device_center": [
+            1659.7009492769785,
+            473.6090994930413
+          ],
+          "crop": [
+            1653,
+            467,
+            1666,
+            480
+          ],
+          "changed_bbox": null,
+          "before_rgb": [
+            119,
+            112,
+            107
+          ],
+          "after_rgb": [
+            119,
+            112,
+            107
+          ],
+          "before_nearest_8x_png": "samples/near_one_to_one/0003-463-348-before.png",
+          "after_nearest_8x_png": "samples/near_one_to_one/0003-463-348-after.png"
+        }
+      ],
+      "note": "Native PNG after editor linear sampling; direct texture regression checks SC-1."
+    },
+    "0021": {
+      "physical_viewport": [
+        976.3664153963327,
+        101.61832094192505,
+        768.0000025033951,
+        432.00000140815973
+      ],
+      "mapped_samples": [
+        {
+          "centered_texture_sample": [
+            304,
+            348
+          ],
+          "same_world_point_m": [
+            0.1,
+            0.15,
+            -0.18075524025860368
+          ],
+          "projected_device_pixel": [
+            1061,
+            473
+          ],
+          "projected_device_center": [
+            1061.0318840190823,
+            473.6090994930413
+          ],
+          "crop": [
+            1055,
+            467,
+            1068,
+            480
+          ],
+          "changed_bbox": null,
+          "before_rgb": [
+            119,
+            112,
+            106
+          ],
+          "after_rgb": [
+            119,
+            112,
+            106
+          ],
+          "before_nearest_8x_png": "samples/near_one_to_one/0021-304-348-before.png",
+          "after_nearest_8x_png": "samples/near_one_to_one/0021-304-348-after.png"
+        },
+        {
+          "centered_texture_sample": [
+            460,
+            343
+          ],
+          "same_world_point_m": [
+            1.9,
+            0.15,
+            -0.3839221124256076
+          ],
+          "projected_device_pixel": [
+            1247,
+            447
+          ],
+          "projected_device_center": [
+            1247.5943751443438,
+            447.13535095050725
+          ],
+          "crop": [
+            1241,
+            441,
+            1254,
+            454
+          ],
+          "changed_bbox": null,
+          "before_rgb": [
+            115,
+            109,
+            104
+          ],
+          "after_rgb": [
+            115,
+            109,
+            104
+          ],
+          "before_nearest_8x_png": "samples/near_one_to_one/0021-460-343-before.png",
+          "after_nearest_8x_png": "samples/near_one_to_one/0021-460-343-after.png"
+        },
+        {
+          "centered_texture_sample": [
+            463,
+            348
+          ],
+          "same_world_point_m": [
+            1.9,
+            0.15,
+            -0.18075524025860368
+          ],
+          "projected_device_pixel": [
+            1250,
+            451
+          ],
+          "projected_device_center": [
+            1250.6819014158868,
+            451.8603782054191
+          ],
+          "crop": [
+            1244,
+            445,
+            1257,
+            458
+          ],
+          "changed_bbox": null,
+          "before_rgb": [
+            116,
+            110,
+            104
+          ],
+          "after_rgb": [
+            116,
+            110,
+            104
+          ],
+          "before_nearest_8x_png": "samples/near_one_to_one/0021-463-348-before.png",
+          "after_nearest_8x_png": "samples/near_one_to_one/0021-463-348-after.png"
+        }
+      ],
+      "note": "Native PNG after editor linear sampling; direct texture regression checks SC-1."
+    }
+  }
+}

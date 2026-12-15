@@ -1,15 +1,15 @@
 {
   "title": "Up and Down use the elevation you just typed",
   "base": "R1b \u00b7 b8a474cdf9f19573587e54a246f96527f400d4f3 (independent replay)",
-  "after": "R1c \u00b7 5679293a65d02e9c6f0bb827dcc42a39bdfb783e",
-  "createdAt": "2026-12-14T23:47:16.877924+00:00",
+  "after": "R1d \u00b7 73958d1ac9c7d2cc64c04b100cf22e28165a8de9",
+  "createdAt": "2026-12-15T00:36:00.733323+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
     {
       "id": "up-without-enter-at-1x",
       "name": "Up without Enter at 1x",
-      "note": "Type 5.6 and tap Up once, no Enter. R1b discarded the draft and showed 0.1. R1c shows 5.7.",
+      "note": "Type 5.6 and tap Up once, no Enter. R1b discarded the draft and showed 0.1. R1d shows 5.7.",
       "before": "before/up-without-enter-at-1x.png",
       "after": "after/up-without-enter-at-1x.png",
       "beforeSHA256": "ee491cf5a808dff9825293c67e91984290679760f74dfe266aa1d965e8e4c04d",
@@ -33,7 +33,7 @@
     {
       "id": "down-without-enter-at-1x",
       "name": "Down without Enter at 1x",
-      "note": "Type \u22121.3 and tap Down once, no Enter. Old 0.0 came from the stale value; R1c shows \u22121.4.",
+      "note": "Type \u22121.3 and tap Down once, no Enter. Old 0.0 came from the stale value; R1d shows \u22121.4.",
       "before": "before/down-without-enter-at-1x.png",
       "after": "after/down-without-enter-at-1x.png",
       "beforeSHA256": "d790ba4f7cf72b5d7f6ca24764e867fe38ecc8f3032382186fa5e0d022379465",
@@ -69,7 +69,7 @@
     {
       "id": "up-without-enter-at-1-5x",
       "name": "Up without Enter at 1.5x",
-      "note": "Type 5.6 and tap Up once, no Enter. R1b discarded the draft and showed 0.1. R1c shows 5.7.",
+      "note": "Type 5.6 and tap Up once, no Enter. R1b discarded the draft and showed 0.1. R1d shows 5.7.",
       "before": "before/up-without-enter-at-1-5x.png",
       "after": "after/up-without-enter-at-1-5x.png",
       "beforeSHA256": "d96394769bdca31e8e99463d0167573448b77bcaf3a45d5f1e9be87dcb05ab5e",
@@ -93,7 +93,7 @@
     {
       "id": "down-without-enter-at-1-5x",
       "name": "Down without Enter at 1.5x",
-      "note": "Type \u22121.3 and tap Down once, no Enter. Old 0.0 came from the stale value; R1c shows \u22121.4.",
+      "note": "Type \u22121.3 and tap Down once, no Enter. Old 0.0 came from the stale value; R1d shows \u22121.4.",
       "before": "before/down-without-enter-at-1-5x.png",
       "after": "after/down-without-enter-at-1-5x.png",
       "beforeSHA256": "1d594061d93577419f918eeee733199193911e3d9d933563a6626e6e0fb4efb2",

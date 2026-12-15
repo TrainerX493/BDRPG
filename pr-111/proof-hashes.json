@@ -40,9 +40,9 @@
     }
   },
   "trial": {
-    "commit": "5679293a65d02e9c6f0bb827dcc42a39bdfb783e",
-    "tree": "5fe0985a7bd86c188aa1aeeb49bfe994092ed749",
-    "exe_sha": "8b5c820b109b168ac2a3b9997e9ec4b604f518c182e123b341c88af058784311",
+    "commit": "73958d1ac9c7d2cc64c04b100cf22e28165a8de9",
+    "tree": "a9f3835f00066bd7c50b2553aaae4805c2b273a4",
+    "exe_sha": "74b5b96ecb7aa09de1594738d68ed63057321d4ff12e27c46d9e3a568e77668d",
     "projects": {
       "projects/abbey/project.json": "16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe",
       "projects/bridge/project.json": "20bf4fe01fb92397918d6dbea0297416223ddf93610e5afa4c527547170784e4",
@@ -74,10 +74,10 @@
       "pixels": 2150
     }
   },
-  "r1c_plane_pairs": {
+  "r1d_plane_pairs": {
     "1280x720-1-stepped": {
       "r1_png_sha256": "b25a927f3574dc75b53c2499293d8b8723437e34aae879eeaf71cf31961aaaae",
-      "r1c_png_sha256": "f9c5f8d83c24a4cb5a643ac66fd3146e20c79d1819c9a268316555b220d128e4",
+      "r1d_png_sha256": "f9c5f8d83c24a4cb5a643ac66fd3146e20c79d1819c9a268316555b220d128e4",
       "exact_raw_viewport_crop": [
         1059,
         73,
@@ -103,7 +103,7 @@
     },
     "1280x720-1-smooth": {
       "r1_png_sha256": "6453b84f1168babca64d6b0f167bb3e1e0b5b62738c3adf6b3cc7681859797c6",
-      "r1c_png_sha256": "1b8241b692859613ae6d7231e7e8d36c6e2494832224a59cf5316e0fa42826ff",
+      "r1d_png_sha256": "1b8241b692859613ae6d7231e7e8d36c6e2494832224a59cf5316e0fa42826ff",
       "exact_raw_viewport_crop": [
         1059,
         73,
@@ -129,7 +129,7 @@
     },
     "1366x768-1.5-stepped": {
       "r1_png_sha256": "42214f49771f790f701cc28e705e99c089a5267141dcbc9154578498cf11c2f8",
-      "r1c_png_sha256": "9c4d893fa830e4572c8f66648f67da5746cedbacc9323ecfc0a7a2ef43f87898",
+      "r1d_png_sha256": "9c4d893fa830e4572c8f66648f67da5746cedbacc9323ecfc0a7a2ef43f87898",
       "exact_raw_viewport_crop": [
         1034,
         110,
@@ -155,7 +155,7 @@
     },
     "1366x768-1.5-smooth": {
       "r1_png_sha256": "05051fa89c8dd0c5d7f6e4873ad649c6cf40392063ca2cddf57d73b075907830",
-      "r1c_png_sha256": "61a47ed62ea79e55188c791fcef9802c7c8c42e6ea1a78221e97516bdcb9740e",
+      "r1d_png_sha256": "0873dd92bbf57267eabcf15cc5acdb1f6e0fd37ee7096d275798b772ba063494",
       "exact_raw_viewport_crop": [
         1034,
         110,
@@ -180,7 +180,7 @@
       ]
     }
   },
-  "r1_r1c_grade_crop_diff": {
+  "r1_r1d_grade_crop_diff": {
     "1280x720-1-stepped-approach.png": {
       "bounds": [
         79,
@@ -298,7 +298,7 @@
       "pixels": 7996
     }
   },
-  "same_profile_r1b_to_r1c": {
+  "same_profile_r1b_to_r1d": {
     "1280x720-1-stepped": {
       "bounds": null,
       "pixels": 0
@@ -1062,6 +1062,1269 @@
     "typed2-paintlower-pressed.png": "54076be1b56589104dd8ea0b1dd575a35b8f1122a3ee41ac8d21b9272ff20d9e",
     "typed2-paintlower.png": "126ddf5a675f0336c8e1651e9352244aba032f81bb67c63cc6607e068442f464"
   },
+  "r1c_ui_original": {
+    "1-5x/burst.png": "fd05f86375340ab957d6075a85f7db64e13d603fb8dc3a1cbbc221e14ee6d8aa",
+    "1-5x/comparison.png": "8c6f21e3150fa1718b43452480c9d9af97b7bbb60e8d4a0747650b79980bcc77",
+    "1-5x/fill-burst.png": "d2841531997b5ef93445000037e6f77dc1be67cf21e4579b3e0ef8a30b37824e",
+    "1-5x/fill-ordinary.png": "473aad85f1422732cc46d353036b97cfd143018349525b75715b6dcfbf3b1403",
+    "1-5x/ordering.png": "d762cd7a4d94f0bd5c970dc902258243d242fe46b3cad436e80a7f3874ae46dc",
+    "1-5x/spaced.png": "decc472d0275bcaf4d148e3b2ee876385f214db015342b1376c508d3e9134fd2",
+    "1x/burst.png": "e4aaa895fa71f0fa5c60e4c59a569c8daf1f826375fba6059305239d3794221a",
+    "1x/comparison.png": "8176bee6dc64d691676d0da9e5c9cd0e5ffa35c887cc59edbeea6ea71931000f",
+    "1x/fill-burst.png": "a1cf1637ee9f76fff46559cd6c7f65f66036950438b287e92351bcda089054d5",
+    "1x/fill-ordinary.png": "06d4f01809ba9b501b916a9e332ee27967c9450032cfe5157643ee7d39b1b4e2",
+    "1x/ordering.png": "aa817ffe40022f5b11a86cf85940d863f0e5562948501ac02ef800fadf0e3baf",
+    "1x/spaced.png": "80b4dba33a34e5c4413a7a31b695ab39bb31aa9b51e4b9379af4199e0578d05c"
+  },
+  "sc_1_native": {
+    "regular": {
+      "0000": {
+        "physical_viewport": [
+          764.484375,
+          78.0,
+          589.5,
+          331.59375
+        ],
+        "mapped_samples": [
+          {
+            "centered_texture_sample": [
+              304,
+              348
+            ],
+            "same_world_point_m": [
+              0.1,
+              0.15,
+              -0.18075524025860368
+            ],
+            "projected_device_pixel": [
+              998,
+              345
+            ],
+            "projected_device_center": [
+              998.2119140625,
+              345.5009765625
+            ],
+            "crop": [
+              992,
+              339,
+              1005,
+              352
+            ],
+            "changed_bbox": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "before_rgb": [
+              115,
+              108,
+              102
+            ],
+            "after_rgb": [
+              115,
+              109,
+              104
+            ],
+            "before_nearest_8x_png": "samples/regular/0000-304-348-before.png",
+            "after_nearest_8x_png": "samples/regular/0000-304-348-after.png"
+          },
+          {
+            "centered_texture_sample": [
+              460,
+              343
+            ],
+            "same_world_point_m": [
+              1.9,
+              0.15,
+              -0.3839221124256076
+            ],
+            "projected_device_pixel": [
+              1117,
+              341
+            ],
+            "projected_device_center": [
+              1117.9541015625,
+              341.6630859375
+            ],
+            "crop": [
+              1111,
+              335,
+              1124,
+              348
+            ],
+            "changed_bbox": [
+              6,
+              6,
+              10,
+              12
+            ],
+            "before_rgb": [
+              114,
+              108,
+              101
+            ],
+            "after_rgb": [
+              115,
+              109,
+              103
+            ],
+            "before_nearest_8x_png": "samples/regular/0000-460-343-before.png",
+            "after_nearest_8x_png": "samples/regular/0000-460-343-after.png"
+          },
+          {
+            "centered_texture_sample": [
+              463,
+              348
+            ],
+            "same_world_point_m": [
+              1.9,
+              0.15,
+              -0.18075524025860368
+            ],
+            "projected_device_pixel": [
+              1120,
+              345
+            ],
+            "projected_device_center": [
+              1120.2568359375,
+              345.5009765625
+            ],
+            "crop": [
+              1114,
+              339,
+              1127,
+              352
+            ],
+            "changed_bbox": [
+              3,
+              2,
+              7,
+              8
+            ],
+            "before_rgb": [
+              116,
+              109,
+              101
+            ],
+            "after_rgb": [
+              116,
+              109,
+              104
+            ],
+            "before_nearest_8x_png": "samples/regular/0000-463-348-before.png",
+            "after_nearest_8x_png": "samples/regular/0000-463-348-after.png"
+          }
+        ],
+        "note": "Native PNG after editor linear sampling; direct texture regression checks SC-1."
+      },
+      "0003": {
+        "physical_viewport": [
+          764.484375,
+          78.0,
+          589.5,
+          331.59375
+        ],
+        "mapped_samples": [
+          {
+            "centered_texture_sample": [
+              304,
+              348
+            ],
+            "same_world_point_m": [
+              0.1,
+              0.15,
+              -0.18075524025860368
+            ],
+            "projected_device_pixel": [
+              1143,
+              346
+            ],
+            "projected_device_center": [
+              1143.4258092689897,
+              346.83814073414277
+            ],
+            "crop": [
+              1137,
+              340,
+              1150,
+              353
+            ],
+            "changed_bbox": null,
+            "before_rgb": [
+              116,
+              109,
+              104
+            ],
+            "after_rgb": [
+              116,
+              109,
+              104
+            ],
+            "before_nearest_8x_png": "samples/regular/0003-304-348-before.png",
+            "after_nearest_8x_png": "samples/regular/0003-304-348-after.png"
+          },
+          {
+            "centered_texture_sample": [
+              460,
+              343
+            ],
+            "same_world_point_m": [
+              1.9,
+              0.15,
+              -0.3839221124256076
+            ],
+            "projected_device_pixel": [
+              1285,
+              358
+            ],
+            "projected_device_center": [
+              1285.8151291435872,
+              358.6625541934957
+            ],
+            "crop": [
+              1279,
+              352,
+              1292,
+              365
+            ],
+            "changed_bbox": null,
+            "before_rgb": [
+              118,
+              111,
+              106
+            ],
+            "after_rgb": [
+              118,
+              111,
+              106
+            ],
+            "before_nearest_8x_png": "samples/regular/0003-460-343-before.png",
+            "after_nearest_8x_png": "samples/regular/0003-460-343-after.png"
+          },
+          {
+            "centered_texture_sample": [
+              463,
+              348
+            ],
+            "same_world_point_m": [
+              1.9,
+              0.15,
+              -0.18075524025860368
+            ],
+            "projected_device_pixel": [
+              1288,
+              363
+            ],
+            "projected_device_center": [
+              1288.9970135541384,
+              363.5319833868277
+            ],
+            "crop": [
+              1282,
+              357,
+              1295,
+              370
+            ],
+            "changed_bbox": null,
+            "before_rgb": [
+              119,
+              112,
+              106
+            ],
+            "after_rgb": [
+              119,
+              112,
+              106
+            ],
+            "before_nearest_8x_png": "samples/regular/0003-463-348-before.png",
+            "after_nearest_8x_png": "samples/regular/0003-463-348-after.png"
+          }
+        ],
+        "note": "Native PNG after editor linear sampling; direct texture regression checks SC-1."
+      },
+      "0021": {
+        "physical_viewport": [
+          764.484375,
+          78.0,
+          589.5,
+          331.59375
+        ],
+        "mapped_samples": [
+          {
+            "centered_texture_sample": [
+              304,
+              348
+            ],
+            "same_world_point_m": [
+              0.1,
+              0.15,
+              -0.18075524025860368
+            ],
+            "projected_device_pixel": [
+              829,
+              363
+            ],
+            "projected_device_center": [
+              829.4717364458617,
+              363.5319833868277
+            ],
+            "crop": [
+              823,
+              357,
+              836,
+              370
+            ],
+            "changed_bbox": null,
+            "before_rgb": [
+              119,
+              112,
+              106
+            ],
+            "after_rgb": [
+              119,
+              112,
+              106
+            ],
+            "before_nearest_8x_png": "samples/regular/0021-304-348-before.png",
+            "after_nearest_8x_png": "samples/regular/0021-304-348-after.png"
+          },
+          {
+            "centered_texture_sample": [
+              460,
+              343
+            ],
+            "same_world_point_m": [
+              1.9,
+              0.15,
+              -0.3839221124256076
+            ],
+            "projected_device_pixel": [
+              972,
+              343
+            ],
+            "projected_device_center": [
+              972.6730231123358,
+              343.21131318506576
+            ],
+            "crop": [
+              966,
+              337,
+              979,
+              350
+            ],
+            "changed_bbox": null,
+            "before_rgb": [
+              115,
+              109,
+              104
+            ],
+            "after_rgb": [
+              115,
+              109,
+              104
+            ],
+            "before_nearest_8x_png": "samples/regular/0021-460-343-before.png",
+            "after_nearest_8x_png": "samples/regular/0021-460-343-after.png"
+          },
+          {
+            "centered_texture_sample": [
+              463,
+              348
+            ],
+            "same_world_point_m": [
+              1.9,
+              0.15,
+              -0.18075524025860368
+            ],
+            "projected_device_pixel": [
+              975,
+              346
+            ],
+            "projected_device_center": [
+              975.0429407310103,
+              346.83814073414277
+            ],
+            "crop": [
+              969,
+              340,
+              982,
+              353
+            ],
+            "changed_bbox": null,
+            "before_rgb": [
+              116,
+              110,
+              105
+            ],
+            "after_rgb": [
+              116,
+              110,
+              105
+            ],
+            "before_nearest_8x_png": "samples/regular/0021-463-348-before.png",
+            "after_nearest_8x_png": "samples/regular/0021-463-348-after.png"
+          }
+        ],
+        "note": "Native PNG after editor linear sampling; direct texture regression checks SC-1."
+      }
+    },
+    "near_one_to_one": {
+      "0000": {
+        "physical_viewport": [
+          976.3664153963327,
+          101.61832094192505,
+          768.0000025033951,
+          432.00000140815973
+        ],
+        "mapped_samples": [
+          {
+            "centered_texture_sample": [
+              304,
+              348
+            ],
+            "same_world_point_m": [
+              0.1,
+              0.15,
+              -0.18075524025860368
+            ],
+            "projected_device_pixel": [
+              1280,
+              450
+            ],
+            "projected_device_center": [
+              1280.8664163888898,
+              450.11832207790576
+            ],
+            "crop": [
+              1274,
+              444,
+              1287,
+              457
+            ],
+            "changed_bbox": [
+              6,
+              6,
+              7,
+              7
+            ],
+            "before_rgb": [
+              115,
+              106,
+              93
+            ],
+            "after_rgb": [
+              116,
+              109,
+              104
+            ],
+            "before_nearest_8x_png": "samples/near_one_to_one/0000-304-348-before.png",
+            "after_nearest_8x_png": "samples/near_one_to_one/0000-304-348-after.png"
+          },
+          {
+            "centered_texture_sample": [
+              460,
+              343
+            ],
+            "same_world_point_m": [
+              1.9,
+              0.15,
+              -0.3839221124256076
+            ],
+            "projected_device_pixel": [
+              1436,
+              445
+            ],
+            "projected_device_center": [
+              1436.866416897392,
+              445.1183220616076
+            ],
+            "crop": [
+              1430,
+              439,
+              1443,
+              452
+            ],
+            "changed_bbox": [
+              6,
+              6,
+              10,
+              12
+            ],
+            "before_rgb": [
+              114,
+              105,
+              92
+            ],
+            "after_rgb": [
+              115,
+              109,
+              104
+            ],
+            "before_nearest_8x_png": "samples/near_one_to_one/0000-460-343-before.png",
+            "after_nearest_8x_png": "samples/near_one_to_one/0000-460-343-after.png"
+          },
+          {
+            "centered_texture_sample": [
+              463,
+              348
+            ],
+            "same_world_point_m": [
+              1.9,
+              0.15,
+              -0.18075524025860368
+            ],
+            "projected_device_pixel": [
+              1439,
+              450
+            ],
+            "projected_device_center": [
+              1439.8664169071708,
+              450.11832207790576
+            ],
+            "crop": [
+              1433,
+              444,
+              1446,
+              457
+            ],
+            "changed_bbox": [
+              3,
+              1,
+              7,
+              7
+            ],
+            "before_rgb": [
+              115,
+              106,
+              93
+            ],
+            "after_rgb": [
+              116,
+              109,
+              104
+            ],
+            "before_nearest_8x_png": "samples/near_one_to_one/0000-463-348-before.png",
+            "after_nearest_8x_png": "samples/near_one_to_one/0000-463-348-after.png"
+          }
+        ],
+        "note": "Native PNG after editor linear sampling; direct texture regression checks SC-1."
+      },
+      "0003": {
+        "physical_viewport": [
+          976.3664153963327,
+          101.61832094192505,
+          768.0000025033951,
+          432.00000140815973
+        ],
+        "mapped_samples": [
+          {
+            "centered_texture_sample": [
+              304,
+              348
+            ],
+            "same_world_point_m": [
+              0.1,
+              0.15,
+              -0.18075524025860368
+            ],
+            "projected_device_pixel": [
+              1470,
+              451
+            ],
+            "projected_device_center": [
+              1470.0509318801737,
+              451.8603782054191
+            ],
+            "crop": [
+              1464,
+              445,
+              1477,
+              458
+            ],
+            "changed_bbox": null,
+            "before_rgb": [
+              116,
+              109,
+              104
+            ],
+            "after_rgb": [
+              116,
+              109,
+              104
+            ],
+            "before_nearest_8x_png": "samples/near_one_to_one/0003-304-348-before.png",
+            "after_nearest_8x_png": "samples/near_one_to_one/0003-304-348-after.png"
+          },
+          {
+            "centered_texture_sample": [
+              460,
+              343
+            ],
+            "same_world_point_m": [
+              1.9,
+              0.15,
+              -0.3839221124256076
+            ],
+            "projected_device_pixel": [
+              1655,
+              467
+            ],
+            "projected_device_center": [
+              1655.5555934919594,
+              467.26521207545164
+            ],
+            "crop": [
+              1649,
+              461,
+              1662,
+              474
+            ],
+            "changed_bbox": null,
+            "before_rgb": [
+              118,
+              112,
+              106
+            ],
+            "after_rgb": [
+              118,
+              112,
+              106
+            ],
+            "before_nearest_8x_png": "samples/near_one_to_one/0003-460-343-before.png",
+            "after_nearest_8x_png": "samples/near_one_to_one/0003-460-343-after.png"
+          },
+          {
+            "centered_texture_sample": [
+              463,
+              348
+            ],
+            "same_world_point_m": [
+              1.9,
+              0.15,
+              -0.18075524025860368
+            ],
+            "projected_device_pixel": [
+              1659,
+              473
+            ],
+            "projected_device_center": [
+              1659.7009492769785,
+              473.6090994930413
+            ],
+            "crop": [
+              1653,
+              467,
+              1666,
+              480
+            ],
+            "changed_bbox": null,
+            "before_rgb": [
+              119,
+              112,
+              107
+            ],
+            "after_rgb": [
+              119,
+              112,
+              107
+            ],
+            "before_nearest_8x_png": "samples/near_one_to_one/0003-463-348-before.png",
+            "after_nearest_8x_png": "samples/near_one_to_one/0003-463-348-after.png"
+          }
+        ],
+        "note": "Native PNG after editor linear sampling; direct texture regression checks SC-1."
+      },
+      "0021": {
+        "physical_viewport": [
+          976.3664153963327,
+          101.61832094192505,
+          768.0000025033951,
+          432.00000140815973
+        ],
+        "mapped_samples": [
+          {
+            "centered_texture_sample": [
+              304,
+              348
+            ],
+            "same_world_point_m": [
+              0.1,
+              0.15,
+              -0.18075524025860368
+            ],
+            "projected_device_pixel": [
+              1061,
+              473
+            ],
+            "projected_device_center": [
+              1061.0318840190823,
+              473.6090994930413
+            ],
+            "crop": [
+              1055,
+              467,
+              1068,
+              480
+            ],
+            "changed_bbox": null,
+            "before_rgb": [
+              119,
+              112,
+              106
+            ],
+            "after_rgb": [
+              119,
+              112,
+              106
+            ],
+            "before_nearest_8x_png": "samples/near_one_to_one/0021-304-348-before.png",
+            "after_nearest_8x_png": "samples/near_one_to_one/0021-304-348-after.png"
+          },
+          {
+            "centered_texture_sample": [
+              460,
+              343
+            ],
+            "same_world_point_m": [
+              1.9,
+              0.15,
+              -0.3839221124256076
+            ],
+            "projected_device_pixel": [
+              1247,
+              447
+            ],
+            "projected_device_center": [
+              1247.5943751443438,
+              447.13535095050725
+            ],
+            "crop": [
+              1241,
+              441,
+              1254,
+              454
+            ],
+            "changed_bbox": null,
+            "before_rgb": [
+              115,
+              109,
+              104
+            ],
+            "after_rgb": [
+              115,
+              109,
+              104
+            ],
+            "before_nearest_8x_png": "samples/near_one_to_one/0021-460-343-before.png",
+            "after_nearest_8x_png": "samples/near_one_to_one/0021-460-343-after.png"
+          },
+          {
+            "centered_texture_sample": [
+              463,
+              348
+            ],
+            "same_world_point_m": [
+              1.9,
+              0.15,
+              -0.18075524025860368
+            ],
+            "projected_device_pixel": [
+              1250,
+              451
+            ],
+            "projected_device_center": [
+              1250.6819014158868,
+              451.8603782054191
+            ],
+            "crop": [
+              1244,
+              445,
+              1257,
+              458
+            ],
+            "changed_bbox": null,
+            "before_rgb": [
+              116,
+              110,
+              104
+            ],
+            "after_rgb": [
+              116,
+              110,
+              104
+            ],
+            "before_nearest_8x_png": "samples/near_one_to_one/0021-463-348-before.png",
+            "after_nearest_8x_png": "samples/near_one_to_one/0021-463-348-after.png"
+          }
+        ],
+        "note": "Native PNG after editor linear sampling; direct texture regression checks SC-1."
+      }
+    }
+  },
+  "sc_1_matched_full_native": {
+    "lane": {
+      "frames": 100,
+      "trace_sha256": "d3b5081750e1a492521042be2a80b2c5bb66cad5f1ada00bb2f21d4a3822cf78",
+      "changed_frames": 15,
+      "total_changed_rgb_pixels": 126,
+      "max_changed_rgb_pixels": 17,
+      "changed": {
+        "0000": {
+          "bounds": [
+            233,
+            263,
+            357,
+            269
+          ],
+          "pixels": 10
+        },
+        "0018": {
+          "bounds": [
+            233,
+            263,
+            357,
+            269
+          ],
+          "pixels": 10
+        },
+        "0036": {
+          "bounds": [
+            233,
+            263,
+            357,
+            269
+          ],
+          "pixels": 10
+        },
+        "0037": {
+          "bounds": [
+            231,
+            263,
+            359,
+            272
+          ],
+          "pixels": 12
+        },
+        "0038": {
+          "bounds": [
+            229,
+            263,
+            359,
+            276
+          ],
+          "pixels": 13
+        },
+        "0039": {
+          "bounds": [
+            229,
+            263,
+            366,
+            284
+          ],
+          "pixels": 17
+        },
+        "0040": {
+          "bounds": [
+            229,
+            271,
+            366,
+            284
+          ],
+          "pixels": 7
+        },
+        "0041": {
+          "bounds": [
+            229,
+            275,
+            373,
+            295
+          ],
+          "pixels": 7
+        },
+        "0042": {
+          "bounds": [
+            365,
+            282,
+            382,
+            311
+          ],
+          "pixels": 6
+        },
+        "0043": {
+          "bounds": [
+            199,
+            294,
+            389,
+            326
+          ],
+          "pixels": 6
+        },
+        "0044": {
+          "bounds": [
+            199,
+            309,
+            394,
+            330
+          ],
+          "pixels": 6
+        },
+        "0045": {
+          "bounds": [
+            199,
+            309,
+            394,
+            330
+          ],
+          "pixels": 6
+        },
+        "0046": {
+          "bounds": [
+            199,
+            309,
+            394,
+            330
+          ],
+          "pixels": 6
+        },
+        "0047": {
+          "bounds": [
+            199,
+            309,
+            394,
+            330
+          ],
+          "pixels": 6
+        },
+        "0048": {
+          "bounds": [
+            199,
+            321,
+            394,
+            330
+          ],
+          "pixels": 4
+        }
+      }
+    },
+    "perch": {
+      "frames": 10,
+      "trace_sha256": "612f80dd45fcbf461951169ebbc8fbbb1ff36cc73b3aae068a150ce55d73292b",
+      "changed_frames": 0,
+      "total_changed_rgb_pixels": 0,
+      "max_changed_rgb_pixels": 0,
+      "changed": {}
+    }
+  },
+  "same_profile_r1c_to_r1d": {
+    "1280x720-1-stepped": {
+      "bounds": null,
+      "pixels": 0
+    },
+    "1280x720-1-smooth": {
+      "bounds": null,
+      "pixels": 0
+    },
+    "1366x768-1.5-stepped": {
+      "bounds": null,
+      "pixels": 0
+    },
+    "1366x768-1.5-smooth": {
+      "bounds": [
+        190,
+        141,
+        191,
+        142
+      ],
+      "pixels": 1
+    }
+  },
+  "ordered_elevation": {
+    "pair": [
+      {
+        "scale": 1,
+        "spaced": 60,
+        "burst": 60,
+        "revision": 2,
+        "enter": false
+      },
+      {
+        "scale": 1.5,
+        "spaced": 60,
+        "burst": 60,
+        "revision": 2,
+        "enter": false
+      }
+    ],
+    "neighbors": [
+      {
+        "scale": 1.0,
+        "up_after": 61,
+        "down_before": 60,
+        "up_before": 60,
+        "revision": 3
+      },
+      {
+        "scale": 1.5,
+        "up_after": 61,
+        "down_before": 60,
+        "up_before": 60,
+        "revision": 3
+      }
+    ],
+    "fill": [
+      {
+        "scale": 1.0,
+        "sequence": "fill-burst",
+        "center": 9,
+        "tenths": -6,
+        "revision": 1
+      },
+      {
+        "scale": 1.0,
+        "sequence": "fill-ordinary",
+        "center": 9,
+        "tenths": -6,
+        "revision": 1
+      },
+      {
+        "scale": 1.5,
+        "sequence": "fill-burst",
+        "center": 9,
+        "tenths": -6,
+        "revision": 1
+      },
+      {
+        "scale": 1.5,
+        "sequence": "fill-ordinary",
+        "center": 9,
+        "tenths": -6,
+        "revision": 1
+      }
+    ],
+    "appearance": [
+      {
+        "scale": 1.0,
+        "idle_numeric": true,
+        "drag_changed_display": true,
+        "after_click_draft_tenths": 26,
+        "first_press_authored": 26
+      },
+      {
+        "scale": 1.5,
+        "idle_numeric": true,
+        "drag_changed_display": true,
+        "after_click_draft_tenths": 26,
+        "first_press_authored": 26
+      }
+    ],
+    "independent_receipt": {
+      "sha256sums": "f80309342e4e0a5475033e54a6acf7274f6ae623c1a6f502c05d8fa0ad44b5f4",
+      "png_sha256": {
+        "1-5x/burst.png": "fd05f86375340ab957d6075a85f7db64e13d603fb8dc3a1cbbc221e14ee6d8aa",
+        "1-5x/comparison.png": "8c6f21e3150fa1718b43452480c9d9af97b7bbb60e8d4a0747650b79980bcc77",
+        "1-5x/fill-burst.png": "d2841531997b5ef93445000037e6f77dc1be67cf21e4579b3e0ef8a30b37824e",
+        "1-5x/fill-ordinary.png": "473aad85f1422732cc46d353036b97cfd143018349525b75715b6dcfbf3b1403",
+        "1-5x/ordering.png": "d762cd7a4d94f0bd5c970dc902258243d242fe46b3cad436e80a7f3874ae46dc",
+        "1-5x/spaced.png": "decc472d0275bcaf4d148e3b2ee876385f214db015342b1376c508d3e9134fd2",
+        "1x/burst.png": "e4aaa895fa71f0fa5c60e4c59a569c8daf1f826375fba6059305239d3794221a",
+        "1x/comparison.png": "8176bee6dc64d691676d0da9e5c9cd0e5ffa35c887cc59edbeea6ea71931000f",
+        "1x/fill-burst.png": "a1cf1637ee9f76fff46559cd6c7f65f66036950438b287e92351bcda089054d5",
+        "1x/fill-ordinary.png": "06d4f01809ba9b501b916a9e332ee27967c9450032cfe5157643ee7d39b1b4e2",
+        "1x/ordering.png": "aa817ffe40022f5b11a86cf85940d863f0e5562948501ac02ef800fadf0e3baf",
+        "1x/spaced.png": "80b4dba33a34e5c4413a7a31b695ab39bb31aa9b51e4b9379af4199e0578d05c"
+      },
+      "independent_build": "fa4b7e18a9a4944bf5229410759b7eb18f234eb89e586a278692f94e274531b9"
+    },
+    "native_keys": [
+      {
+        "ms": 3478,
+        "native_ordered_key_groups": [
+          "up",
+          "ctrl-down",
+          "a",
+          "ctrl-up",
+          "6",
+          ".",
+          "0"
+        ],
+        "spaced": true,
+        "elapsed_ms": 341.288
+      },
+      {
+        "ms": 7184,
+        "native_ordered_key_groups": [
+          "up",
+          "ctrl-down",
+          "a",
+          "ctrl-up",
+          "6",
+          ".",
+          "0"
+        ],
+        "spaced": false,
+        "elapsed_ms": 0.751
+      },
+      {
+        "ms": 14676,
+        "native_ordered_key_groups": [
+          "ctrl-down",
+          "a",
+          "ctrl-up",
+          "6",
+          ".",
+          "0",
+          "up"
+        ],
+        "spaced": false,
+        "elapsed_ms": 0.839
+      },
+      {
+        "ms": 18016,
+        "native_ordered_key_groups": [
+          "down",
+          "ctrl-down",
+          "a",
+          "ctrl-up",
+          "6",
+          ".",
+          "0"
+        ],
+        "spaced": false,
+        "elapsed_ms": 0.836
+      },
+      {
+        "ms": 21351,
+        "native_ordered_key_groups": [
+          "up",
+          "ctrl-down",
+          "a",
+          "ctrl-up",
+          "6",
+          ".",
+          "0"
+        ],
+        "spaced": false,
+        "elapsed_ms": 0.618
+      },
+      {
+        "ms": 31368,
+        "native_ordered_key_groups": [
+          "up",
+          "ctrl-down",
+          "a",
+          "ctrl-up",
+          "-",
+          "0",
+          ".",
+          "6"
+        ],
+        "spaced": false,
+        "elapsed_ms": 1.16
+      },
+      {
+        "ms": 38086,
+        "native_ordered_key_groups": [
+          "down"
+        ],
+        "spaced": false,
+        "elapsed_ms": 0.189
+      },
+      {
+        "ms": 51430,
+        "native_ordered_key_groups": [
+          "up",
+          "ctrl-down",
+          "a",
+          "ctrl-up",
+          "6",
+          ".",
+          "0"
+        ],
+        "spaced": true,
+        "elapsed_ms": 340.963
+      },
+      {
+        "ms": 54739,
+        "native_ordered_key_groups": [
+          "up",
+          "ctrl-down",
+          "a",
+          "ctrl-up",
+          "6",
+          ".",
+          "0"
+        ],
+        "spaced": false,
+        "elapsed_ms": 1.425
+      },
+      {
+        "ms": 62092,
+        "native_ordered_key_groups": [
+          "ctrl-down",
+          "a",
+          "ctrl-up",
+          "6",
+          ".",
+          "0",
+          "up"
+        ],
+        "spaced": false,
+        "elapsed_ms": 0.805
+      },
+      {
+        "ms": 65018,
+        "native_ordered_key_groups": [
+          "down",
+          "ctrl-down",
+          "a",
+          "ctrl-up",
+          "6",
+          ".",
+          "0"
+        ],
+        "spaced": false,
+        "elapsed_ms": 1.398
+      },
+      {
+        "ms": 67941,
+        "native_ordered_key_groups": [
+          "up",
+          "ctrl-down",
+          "a",
+          "ctrl-up",
+          "6",
+          ".",
+          "0"
+        ],
+        "spaced": false,
+        "elapsed_ms": 1.457
+      },
+      {
+        "ms": 77850,
+        "native_ordered_key_groups": [
+          "up",
+          "ctrl-down",
+          "a",
+          "ctrl-up",
+          "-",
+          "0",
+          ".",
+          "6"
+        ],
+        "spaced": false,
+        "elapsed_ms": 0.76
+      },
+      {
+        "ms": 84410,
+        "native_ordered_key_groups": [
+          "down"
+        ],
+        "spaced": false,
+        "elapsed_ms": 0.306
+      }
+    ]
+  },
   "typed_nudge": {
     "floor": [
       {
@@ -1364,8 +2627,8 @@
     }
   },
   "copy": {
-    "ms": 26899,
-    "copy": "./copy-sixteen",
+    "ms": 27204,
+    "copy": "./copy-seventeen",
     "sha": "4de423c1fb093b23ae8238ad8904f978b5f9fc326513b1560b7bff1e6e85126c",
     "source_sha": "d91242710abd5c4b0ab2d09b094a93f21cdca2623c9bc8212ced52df26f7336f",
     "record_version": 3,
@@ -1599,9 +2862,9 @@
     ]
   },
   "contents_sha256": {
-    "README.md": "99ced3c5665f8b2b7ee40709191c5d5733bfaf20c83416d5cc5d95ac8ffd7e39",
-    "copy/copy-warning.png": "c007263dd3e4d7532d314308b52e5b394db4537e425c4dc78c6cb95eb8708669",
-    "copy/reopened-height-and-ramp.png": "4da595c662c9ffc25ca1d237cd2faf17d5d5b4ea4e932620598ae2869afb2681",
+    "README.md": "e2107060e5f768d0e48583afef5cc1a917507e231e9cfa6dae3e6e8214254a6d",
+    "copy/copy-warning.png": "2d5329a790509aaa370be3e15b066cb98f77b189b13547ac6daf5c0f4daeb166",
+    "copy/reopened-height-and-ramp.png": "4d0e84b98b247233f2875436f6c3b9fe7db437d68c785e318b8f2040cdf1e4d1",
     "first-click/after/first-contiguous-fill-click-at-1-5x.png": "9518c47ef504fb6e0dc309f3edc1e88022bae8eda78b8b5c871d4ae3b07d50fb",
     "first-click/after/first-contiguous-fill-click-at-1x.png": "abcbccce78ef4fef2bbdb6fa5f904c2f65d4b1e31ab1057ea8ae9941963a2c06",
     "first-click/after/first-floor-click-at-1-5x.png": "807374be9a6172831191cfdf34ace9c4947d5638fc1ae4538729cccff0d14edb",
@@ -1634,16 +2897,16 @@
     "first-click/diff/first-floor-click-at-1x.png": "36e76fcfb38f2f12c6379e9fc2d05117d8271a4574bd787f1bb4d86c1b9de5ab",
     "first-click/diff/invalid-draft-at-1-5x.png": "3271f0bcb69dce22e6b3182365a3ad2adeedd2ff14e44e90a6175679c57d72e5",
     "first-click/diff/invalid-draft-at-1x.png": "5da7a5c8d6909b058d8aceef012b9a4f86ce0a6c382aea82e720793f8a94ee45",
-    "first-click/manifest.json": "e88ed93385cb4e50475ff33a2a14425a8294cb887776d5cd70340a02853ccef8",
-    "first-click/report.html": "73fc8e6596e14417265c17c6333ff4f86640877da101c84fec8289d75e24adef",
-    "grade-profiles/after/grade-profiles-at-1-5x.png": "61a47ed62ea79e55188c791fcef9802c7c8c42e6ea1a78221e97516bdcb9740e",
+    "first-click/manifest.json": "5544d3685c579ae5621367d4069d59d9a3f564ae042e34d36fdeeeb1ff249e18",
+    "first-click/report.html": "3c40700c0562e1356b16b5188fa1d120a48aea9b6c9d580795860d358420dd8d",
+    "grade-profiles/after/grade-profiles-at-1-5x.png": "0873dd92bbf57267eabcf15cc5acdb1f6e0fd37ee7096d275798b772ba063494",
     "grade-profiles/after/grade-profiles-at-1x.png": "1b8241b692859613ae6d7231e7e8d36c6e2494832224a59cf5316e0fa42826ff",
     "grade-profiles/before/grade-profiles-at-1-5x.png": "9c4d893fa830e4572c8f66648f67da5746cedbacc9323ecfc0a7a2ef43f87898",
     "grade-profiles/before/grade-profiles-at-1x.png": "f9c5f8d83c24a4cb5a643ac66fd3146e20c79d1819c9a268316555b220d128e4",
-    "grade-profiles/diff/grade-profiles-at-1-5x.png": "8fcf8ac3836d83f0df2a314dabafa0d19cf15c00f0207a42bb4a6dc4a0f31cb2",
+    "grade-profiles/diff/grade-profiles-at-1-5x.png": "d3ad902197c8dd153c32b68687894dd981260d05c601cc5242f0da98b560bbff",
     "grade-profiles/diff/grade-profiles-at-1x.png": "7f0e07a197eff2a2fa1f2244c3f14b83b8b21b954c146bfa2681d71a9bc87ca5",
-    "grade-profiles/manifest.json": "30f53968f6585f1239950073bfe8c190f424a01fa34eb6dbab7c6a240ec4db24",
-    "grade-profiles/report.html": "a10ecf53471926ebdd99f3fff1765da844733f8c824828532d39ce3a84b0347b",
+    "grade-profiles/manifest.json": "24d122cb6b551b812404e7ee9be8f4d178d1b0538d3382185957d9e7018ceeff",
+    "grade-profiles/report.html": "63bcd3c322a51f0d0a0353cb9cfe263ff06d24d677997b190ce9b2ea257a6c9f",
     "legacy-controls/after/culvert-crossing-below-the-original-stair.png": "f49b86ee8ff286532f6c605b3ce3bd1f8a581f72f3e750b33624b88f22b0198a",
     "legacy-controls/after/dark-opening-at-1x.png": "ef0315026e0b2f0e1d1e17418ce8416678954b3100b45d1c8a21a506579d5b1c",
     "legacy-controls/after/lantern-abbey-at-the-original-upper-landing.png": "028c751e14d21dee17ea127d637be24fb7152ef46f34a9350328f7333f5f607d",
@@ -1656,9 +2919,9 @@
     "legacy-controls/diff/dark-opening-at-1x.png": "4097338cd9d3360ac22e50c1acfb4492bdc8cc7510b9797f025934225ca08756",
     "legacy-controls/diff/lantern-abbey-at-the-original-upper-landing.png": "13a3c9d38cc2d65fa2dcd3eb0149d8215c3cb2a51789dbd742e816e97099a700",
     "legacy-controls/diff/light-opening-at-1-5x.png": "88e012f5196b351f13bf22bcb34aa3249999fca9ebe7c5aa8d3e5110d4541604",
-    "legacy-controls/manifest.json": "035c9043bed88955a46e1ed7b3eb2fecda3513f035d6c46002d85129e5b6c411",
-    "legacy-controls/report.html": "a6d637a2550ab4341c6ce9528905dd5ed9f8b7666f9abd7ea6942f07e3bba6a7",
-    "live/middle-inspector.png": "d92581616165292eb20d13ed9218ca0f50060ea388a0f1b2c60201ce6bfdee41",
+    "legacy-controls/manifest.json": "1eef7c27e98e9f1794e68212623f04faf076f22513e8685a81b0bf40ce182bd2",
+    "legacy-controls/report.html": "6eb4e74e0269999d78794f9fcd65bf6ad2cc1c71655a2cf40cfa1e694412763f",
+    "live/middle-inspector.png": "efeeeeb2cf05df552fd5241d48999268291b0a29a7e3bb8591c474619176f95a",
     "live/smooth-reverse-to-middle-still.png": "68b8e7ba4e7f16c08a2d4dc5b23fcc321bac052cdf49c4a24d274d793163250f",
     "live/smooth-reverse-to-start-still.png": "e5873cbee309468060b1337bf11d19b63cdaa7bf0c9e273ca6d001593d42d966",
     "live/smooth-start.png": "e5873cbee309468060b1337bf11d19b63cdaa7bf0c9e273ca6d001593d42d966",
@@ -1666,23 +2929,83 @@
     "live/smooth-step-to-top-still.png": "537739bacff7301940c29a2165a387f24ecf2b58f6fd3dcb3e8cbd875cda40fe",
     "live/smooth-turn-at-middle-still.png": "ab16640755ba0f1ca3b12c9ac7bc2ed39e8031aa864a4f2a95f116a0b90ac916",
     "live/smooth-upper-south.png": "9b397bb5b1862cd18d1dd258d5eb042d5ea5916cd8f00063704006ed67d78e6b",
-    "plane-fix/after/r1c-smooth-normal-eye-1.5x.png": "61a47ed62ea79e55188c791fcef9802c7c8c42e6ea1a78221e97516bdcb9740e",
-    "plane-fix/after/r1c-smooth-normal-eye-1x.png": "1b8241b692859613ae6d7231e7e8d36c6e2494832224a59cf5316e0fa42826ff",
-    "plane-fix/after/r1c-stepped-normal-eye-1.5x.png": "9c4d893fa830e4572c8f66648f67da5746cedbacc9323ecfc0a7a2ef43f87898",
-    "plane-fix/after/r1c-stepped-normal-eye-1x.png": "f9c5f8d83c24a4cb5a643ac66fd3146e20c79d1819c9a268316555b220d128e4",
+    "ordered-elevation/after/arrow-before-and-after-replacement-at-1-5x.png": "900fedea3c31e8b981d278f84744c3d66097e87f805c20f97e999d96400e42df",
+    "ordered-elevation/after/arrow-before-and-after-replacement-at-1x.png": "e8eeadab2385e629d3fd2a22c419fe689ceeefe380fb2152b4775a50d755dba1",
+    "ordered-elevation/after/authored-floor-results-at-1-5x.png": "c64ff283593b1f029e15bf2d5ab1e7607d5dde502e055566ce9ff5cff61f5610",
+    "ordered-elevation/after/authored-floor-results-at-1x.png": "1a963f0a5e4a2962b247833d970027630135a8f57df7a152adec27073ddbf11a",
+    "ordered-elevation/after/burst-contiguous-fill-at-1-5x.png": "9518c47ef504fb6e0dc309f3edc1e88022bae8eda78b8b5c871d4ae3b07d50fb",
+    "ordered-elevation/after/burst-contiguous-fill-at-1x.png": "abcbccce78ef4fef2bbdb6fa5f904c2f65d4b1e31ab1057ea8ae9941963a2c06",
+    "ordered-elevation/after/burst-floor-at-1-5x.png": "e068206b0da909def64fd15eb53b77dec5b856caa3f9c5cdb0fd5ca3a111d87e",
+    "ordered-elevation/after/burst-floor-at-1x.png": "d54a0d64780e7ba7ea1ede464fe584958cb4144a425daa707bfe62a8282fd444",
+    "ordered-elevation/after/ordinary-contiguous-fill-at-1-5x.png": "9518c47ef504fb6e0dc309f3edc1e88022bae8eda78b8b5c871d4ae3b07d50fb",
+    "ordered-elevation/after/ordinary-contiguous-fill-at-1x.png": "abcbccce78ef4fef2bbdb6fa5f904c2f65d4b1e31ab1057ea8ae9941963a2c06",
+    "ordered-elevation/after/spaced-floor-at-1-5x.png": "c6aeb4ea1ba91963c523cc2bcbe8d37bcde73e161ddda517fa4dff9b4bd66ec9",
+    "ordered-elevation/after/spaced-floor-at-1x.png": "1318baf38818feacc311d00ed2ba105a6c387bb4e2c65f0bfbba2765bbcc8073",
+    "ordered-elevation/before/arrow-before-and-after-replacement-at-1-5x.png": "d762cd7a4d94f0bd5c970dc902258243d242fe46b3cad436e80a7f3874ae46dc",
+    "ordered-elevation/before/arrow-before-and-after-replacement-at-1x.png": "aa817ffe40022f5b11a86cf85940d863f0e5562948501ac02ef800fadf0e3baf",
+    "ordered-elevation/before/authored-floor-results-at-1-5x.png": "8c6f21e3150fa1718b43452480c9d9af97b7bbb60e8d4a0747650b79980bcc77",
+    "ordered-elevation/before/authored-floor-results-at-1x.png": "8176bee6dc64d691676d0da9e5c9cd0e5ffa35c887cc59edbeea6ea71931000f",
+    "ordered-elevation/before/burst-contiguous-fill-at-1-5x.png": "d2841531997b5ef93445000037e6f77dc1be67cf21e4579b3e0ef8a30b37824e",
+    "ordered-elevation/before/burst-contiguous-fill-at-1x.png": "a1cf1637ee9f76fff46559cd6c7f65f66036950438b287e92351bcda089054d5",
+    "ordered-elevation/before/burst-floor-at-1-5x.png": "fd05f86375340ab957d6075a85f7db64e13d603fb8dc3a1cbbc221e14ee6d8aa",
+    "ordered-elevation/before/burst-floor-at-1x.png": "e4aaa895fa71f0fa5c60e4c59a569c8daf1f826375fba6059305239d3794221a",
+    "ordered-elevation/before/ordinary-contiguous-fill-at-1-5x.png": "473aad85f1422732cc46d353036b97cfd143018349525b75715b6dcfbf3b1403",
+    "ordered-elevation/before/ordinary-contiguous-fill-at-1x.png": "06d4f01809ba9b501b916a9e332ee27967c9450032cfe5157643ee7d39b1b4e2",
+    "ordered-elevation/before/spaced-floor-at-1-5x.png": "decc472d0275bcaf4d148e3b2ee876385f214db015342b1376c508d3e9134fd2",
+    "ordered-elevation/before/spaced-floor-at-1x.png": "80b4dba33a34e5c4413a7a31b695ab39bb31aa9b51e4b9379af4199e0578d05c",
+    "ordered-elevation/controls/1-5x-appearance-first-pressed.png": "8f14282a2eef11d3f8b1b1842fe9c466ec426bdefebadad01b017d9504dd4dc0",
+    "ordered-elevation/controls/1-5x-appearance-inspect.png": "d72ddb8a2ef4061076269288cbf3739c9f8b9fb2744af39b6919fcbccf1a262b",
+    "ordered-elevation/controls/1-5x-clicked-draft.png": "6ebb63990852c16a80a0c933ab1a7ba27ef82b6fa67f046ab14c5663e8265114",
+    "ordered-elevation/controls/1-5x-drag-field.png": "091d2de0d3f0ebce577bb72893b33675b39b7df2584261684e9bc9ff652c8af2",
+    "ordered-elevation/controls/1-5x-fill-burst-inspect.png": "e43aa5cc0ce7802018f6905f9e6e6f1b4a8a0c583423175543b8abcbcb0706e0",
+    "ordered-elevation/controls/1-5x-fill-ordinary-inspect.png": "e43aa5cc0ce7802018f6905f9e6e6f1b4a8a0c583423175543b8abcbcb0706e0",
+    "ordered-elevation/controls/1-5x-idle-field.png": "bbbf52c6681c365587d8166453dcebcbfd335c10879144d8a5bd8d26ca18dcfe",
+    "ordered-elevation/controls/1-5x-order1-inspect.png": "1b07b18594b160ddb6afb24ac2fd620665f0b9a5449f50c7a036cbc63425edc6",
+    "ordered-elevation/controls/1-5x-order2-inspect.png": "b5cc57fe33844e4f5600b0de0760efda2419568c18b94648d6b5a1ffa42f8db2",
+    "ordered-elevation/controls/1-5x-order3-inspect.png": "900fedea3c31e8b981d278f84744c3d66097e87f805c20f97e999d96400e42df",
+    "ordered-elevation/controls/1-5x-spaced-inspect.png": "ced8b4835781ac7f31f0e414180b08bd804c121a8fd62a9af45bc8f62fba4dab",
+    "ordered-elevation/controls/1x-appearance-first-pressed.png": "fd4392c5de2f7b4324047c59addf3c7acf26232b1dc26a049a7c811801dc7dbc",
+    "ordered-elevation/controls/1x-appearance-inspect.png": "e4db365dd82cc6618fca90c9154be9f76695934ac0440ed9554172ceedbc3780",
+    "ordered-elevation/controls/1x-clicked-draft.png": "20c2669aad0b91e191aa0856af7ccb2f4fa30272e1d42b35b8f82ca648b54a0a",
+    "ordered-elevation/controls/1x-drag-field.png": "6382c383821444e9d9040467bd59d65a7bb07828dd9a4636e5998939c43fbe74",
+    "ordered-elevation/controls/1x-fill-burst-inspect.png": "078b34fe1f8002fa59c18ec37cff3393628ca5d7c368d224dc9ba8445be200d3",
+    "ordered-elevation/controls/1x-fill-ordinary-inspect.png": "078b34fe1f8002fa59c18ec37cff3393628ca5d7c368d224dc9ba8445be200d3",
+    "ordered-elevation/controls/1x-idle-field.png": "9046251dc36a2093e8f94f1c7ff9065e25885b8273f4c41a5275b5b1495f7a8c",
+    "ordered-elevation/controls/1x-order1-inspect.png": "efed282a65891500f5e56782883359b05b60cc9619401986eb586bc841e3d345",
+    "ordered-elevation/controls/1x-order2-inspect.png": "5de0857111adb908438479b2d4b5607e5d93e4cf85b87b79ff1cce6c14ab1383",
+    "ordered-elevation/controls/1x-order3-inspect.png": "e8eeadab2385e629d3fd2a22c419fe689ceeefe380fb2152b4775a50d755dba1",
+    "ordered-elevation/controls/1x-spaced-inspect.png": "db1fff2a45745c648cab820d55eb216bf83afe3e23ad40c668a4e7cc157d98e3",
+    "ordered-elevation/diff/arrow-before-and-after-replacement-at-1-5x.png": "f9a9d02ee52688493cc1d8e4e6f22c9733da332be184c69c8f6a6eacc8a19c8c",
+    "ordered-elevation/diff/arrow-before-and-after-replacement-at-1x.png": "f06821aab518f12b1af1377151171fe7fc038acf1b9dcaab418e78b6c5116ef7",
+    "ordered-elevation/diff/authored-floor-results-at-1-5x.png": "7efb9f4d5a97a8ede4d62575189f89bb26b93fe576dd26fa7f4015914d507aee",
+    "ordered-elevation/diff/authored-floor-results-at-1x.png": "53ac0a3730a6047642816ee26b9de41c86af2f8177decb2b702dce542bd6c8d8",
+    "ordered-elevation/diff/burst-contiguous-fill-at-1-5x.png": "3c0265602847d44eafa775671252bd28c831520d255a46adcbefa7d04a97b271",
+    "ordered-elevation/diff/burst-contiguous-fill-at-1x.png": "cee32c68df2543d4a7e07ed329846bb415007ef25751d676c9400ca086e2f2b4",
+    "ordered-elevation/diff/burst-floor-at-1-5x.png": "d9a217b12eee1502d80571f73f79bcaad91988b239e1a95e1672143fb2cd62c0",
+    "ordered-elevation/diff/burst-floor-at-1x.png": "35126acdcd5de4178b1ac5a82d8f02c32721d72abdb8aa6787bf838dbcd18c14",
+    "ordered-elevation/diff/ordinary-contiguous-fill-at-1-5x.png": "0943f27e80a7aee65ef18cfbabc115f0fe225ac8b670b78f030de064513057e5",
+    "ordered-elevation/diff/ordinary-contiguous-fill-at-1x.png": "76c4424664a91da8cf9db5c8beae54f6ef194e05571be2e710471c4f30b0598a",
+    "ordered-elevation/diff/spaced-floor-at-1-5x.png": "786843b58ede7f73d80dd98ae334bf2af5ada6af31dfc853df8cc92dc4be1ae9",
+    "ordered-elevation/diff/spaced-floor-at-1x.png": "9e847512042e3267dc269557c2fd1db20733f3681075cd35a643fff9295ccf7c",
+    "ordered-elevation/manifest.json": "9b40b7f34d711b8f5fa692701b61e00487305ec9baa901bf4fbec37b231d1745",
+    "ordered-elevation/report.html": "64ef039afb0075f10726d7204f80784f87c2897fd8563eb90b8f3e717f7893df",
+    "plane-fix/after/r1d-smooth-normal-eye-1.5x.png": "0873dd92bbf57267eabcf15cc5acdb1f6e0fd37ee7096d275798b772ba063494",
+    "plane-fix/after/r1d-smooth-normal-eye-1x.png": "1b8241b692859613ae6d7231e7e8d36c6e2494832224a59cf5316e0fa42826ff",
+    "plane-fix/after/r1d-stepped-normal-eye-1.5x.png": "9c4d893fa830e4572c8f66648f67da5746cedbacc9323ecfc0a7a2ef43f87898",
+    "plane-fix/after/r1d-stepped-normal-eye-1x.png": "f9c5f8d83c24a4cb5a643ac66fd3146e20c79d1819c9a268316555b220d128e4",
     "plane-fix/after/stepped-control-with-a-stacked-approach.png": "b257e76f0365ddacef89d47c4bdb064e44596d092cfcd9dcf733c360cf73ff49",
     "plane-fix/before/r1-smooth-normal-eye-1.5x.png": "05051fa89c8dd0c5d7f6e4873ad649c6cf40392063ca2cddf57d73b075907830",
     "plane-fix/before/r1-smooth-normal-eye-1x.png": "6453b84f1168babca64d6b0f167bb3e1e0b5b62738c3adf6b3cc7681859797c6",
     "plane-fix/before/r1-stepped-normal-eye-1.5x.png": "42214f49771f790f701cc28e705e99c089a5267141dcbc9154578498cf11c2f8",
     "plane-fix/before/r1-stepped-normal-eye-1x.png": "b25a927f3574dc75b53c2499293d8b8723437e34aae879eeaf71cf31961aaaae",
     "plane-fix/before/stepped-control-with-a-stacked-approach.png": "b257e76f0365ddacef89d47c4bdb064e44596d092cfcd9dcf733c360cf73ff49",
-    "plane-fix/diff/smooth-normal-eye-1-5x.png": "261f3bc0da336970e57ba0c9c7209175914d5cdfc803a5f45701eef8714bf157",
+    "plane-fix/diff/smooth-normal-eye-1-5x.png": "c572e5fcf2c24ad88e0eae6d7d6cdd9e63c243955a41cfcd37ad737147697970",
     "plane-fix/diff/smooth-normal-eye-1x.png": "eac072e6c4657ec3f3bd327421ae22c96fcdb734595d0fe408f6a3ba36ceee6d",
     "plane-fix/diff/stepped-control-with-a-stacked-approach.png": "fe4c411dc9ededec93b4714facb9a71b815e1bcfe31013867d8813b64c471247",
     "plane-fix/diff/stepped-normal-eye-1-5x.png": "6c707a4a35948bd43bc6422b4fb0d901d8b618040319929a12cc1d7d659c3e21",
     "plane-fix/diff/stepped-normal-eye-1x.png": "0ba5e92acd4ea588f76408d057d0dd05d7ab605e7454433a200729a848ec8898",
-    "plane-fix/manifest.json": "00759f55dd7a6ba22974d3558f849c0d562be7dac324a4c313fdb1277e21abbe",
-    "plane-fix/report.html": "49a68940510df84a5271d4360147730efef23d205071a8d601d2b95fcc939ec3",
+    "plane-fix/manifest.json": "f0bff0312e0c41692431fb6dd0d5bf496ff301e5013658ecd7d8b06e4e4ef493",
+    "plane-fix/report.html": "15d804c2b8c9839995a9c9ad7c8a7f0600e984ff1d71bd7e3aed16b3f45e2e88",
     "r1-ui-original/blur1-after-invalid.png": "0dc3700ff300972457c2afce25c15e8148bb97c6f79e7a2d111dc0cfb66d93f6",
     "r1-ui-original/blur1-direct.png": "dd853295cf8818cbd1a2ae64066bf69b90d24ab878dd0537fcd46f6c58e2ffdf",
     "r1-ui-original/blur1-draft.png": "2f8bdeb6dbaa5e145b893c753eb76edea32100cefe783faffefac319335533df",
@@ -1721,6 +3044,18 @@
     "r1b-ui-original/typed2-paint.png": "b18a5be3285eb5086631c8451241739cea6e5d0b87f276bcd57d0a21e2b91223",
     "r1b-ui-original/typed2-paintlower-pressed.png": "54076be1b56589104dd8ea0b1dd575a35b8f1122a3ee41ac8d21b9272ff20d9e",
     "r1b-ui-original/typed2-paintlower.png": "126ddf5a675f0336c8e1651e9352244aba032f81bb67c63cc6607e068442f464",
+    "r1c-ui-original/1-5x/burst.png": "fd05f86375340ab957d6075a85f7db64e13d603fb8dc3a1cbbc221e14ee6d8aa",
+    "r1c-ui-original/1-5x/comparison.png": "8c6f21e3150fa1718b43452480c9d9af97b7bbb60e8d4a0747650b79980bcc77",
+    "r1c-ui-original/1-5x/fill-burst.png": "d2841531997b5ef93445000037e6f77dc1be67cf21e4579b3e0ef8a30b37824e",
+    "r1c-ui-original/1-5x/fill-ordinary.png": "473aad85f1422732cc46d353036b97cfd143018349525b75715b6dcfbf3b1403",
+    "r1c-ui-original/1-5x/ordering.png": "d762cd7a4d94f0bd5c970dc902258243d242fe46b3cad436e80a7f3874ae46dc",
+    "r1c-ui-original/1-5x/spaced.png": "decc472d0275bcaf4d148e3b2ee876385f214db015342b1376c508d3e9134fd2",
+    "r1c-ui-original/1x/burst.png": "e4aaa895fa71f0fa5c60e4c59a569c8daf1f826375fba6059305239d3794221a",
+    "r1c-ui-original/1x/comparison.png": "8176bee6dc64d691676d0da9e5c9cd0e5ffa35c887cc59edbeea6ea71931000f",
+    "r1c-ui-original/1x/fill-burst.png": "a1cf1637ee9f76fff46559cd6c7f65f66036950438b287e92351bcda089054d5",
+    "r1c-ui-original/1x/fill-ordinary.png": "06d4f01809ba9b501b916a9e332ee27967c9450032cfe5157643ee7d39b1b4e2",
+    "r1c-ui-original/1x/ordering.png": "aa817ffe40022f5b11a86cf85940d863f0e5562948501ac02ef800fadf0e3baf",
+    "r1c-ui-original/1x/spaced.png": "80b4dba33a34e5c4413a7a31b695ab39bb31aa9b51e4b9379af4199e0578d05c",
     "replay-fixture/copy-tour-trace.json": "f3574bd2ea8dca7b3756537eaa4e4089d70ee506ef074583a9eaae9c50df271c",
     "replay-fixture/copy-tour.json": "91532eebc1668d1691257be8b27ba411167c194a80f82c83c9a9e82620ca5e5a",
     "replay-fixture/diagnostic-lane/project.json": "4a4b4b9431637bbb63034f01e16a8c0efb24f1cb2cbafeeaa7261e00ce332835",
@@ -1728,10 +3063,69 @@
     "replay-fixture/lane-tour.json": "84639c2d8497333e5c32a2b31978890c727e6a879409045cde2c0df6538b08cc",
     "replay-fixture/legacy-lane/project.json": "d91242710abd5c4b0ab2d09b094a93f21cdca2623c9bc8212ced52df26f7336f",
     "replay-fixture/perch-tour.json": "b7562813c8de70028c5d8112db6e2f85441fb284bfa0fec70a8eac96004c52dc",
+    "replay-fixture/raster-tour.json": "397b0f69ef60f8eae35e05ef3fe2fb4c588a61bde7058e79ff6ebb64aad63ab9",
     "replay-fixture/ring/project.json": "7afacd1b393c51593e0c49bc25b44483e1a137c8829fea31abb9e59c1281563c",
     "replay-fixture/stacked-grade-control/project.json": "579b2c69ec845e3f3e8e5f576b403fbac6346fa783df9a9ec59a13471d90f91c",
     "replay-fixture/stacked-grade-tour.json": "0b9614e438b246a9ea9623527fafb79c519af1ad9ce3f008e7ce0a13cc9e1b5d",
     "replay-fixture/ui2-lane/project.json": "2c197c9feb85f0d890c7ba0e3df7964d4f5397e70dbc6b6572bca2c70b76f670",
+    "shared-edge/after/diagnostic-centered-normal-eye.png": "ee45617ee3eb90cc3aff9da2bce01876439698906158ed8dde6c54c882d901b5",
+    "shared-edge/after/diagnostic-left-oblique.png": "c4c477650965df2ad4348340b845f9ed705325878d1989b2201c80ebd661e419",
+    "shared-edge/after/diagnostic-right-oblique.png": "37917e92de5af56cc7b433bdb13ca49242050b31b5c650881868c2a2df00e352",
+    "shared-edge/after/standard-centered-normal-eye.png": "7d40cf4925bb37bab2c6b816e9ff48b7505e033d09306ef4996765dfc9073870",
+    "shared-edge/after/standard-left-oblique.png": "08d37d802f2594498f6bb94abaf6b43e097e852fbf4dd9ee277f075ace2b7050",
+    "shared-edge/after/standard-right-oblique.png": "7d0a5158e30646138db45d7f23ae85f835a1eca734b04c2d4ab781e513cd44ce",
+    "shared-edge/before/diagnostic-centered-normal-eye.png": "f4217c69b33e03010b1ae44aa945410b4cbaff5f91604ec787b432a418d0acce",
+    "shared-edge/before/diagnostic-left-oblique.png": "c4c477650965df2ad4348340b845f9ed705325878d1989b2201c80ebd661e419",
+    "shared-edge/before/diagnostic-right-oblique.png": "37917e92de5af56cc7b433bdb13ca49242050b31b5c650881868c2a2df00e352",
+    "shared-edge/before/standard-centered-normal-eye.png": "81794c9964f02f3062ae35660481475b9943ca023b06b5c1a270ed0eedd92a10",
+    "shared-edge/before/standard-left-oblique.png": "08d37d802f2594498f6bb94abaf6b43e097e852fbf4dd9ee277f075ace2b7050",
+    "shared-edge/before/standard-right-oblique.png": "7d0a5158e30646138db45d7f23ae85f835a1eca734b04c2d4ab781e513cd44ce",
+    "shared-edge/diff/diagnostic-centered-normal-eye.png": "3ba1ad63dc0c66a49853887bec581725d9b583775515186a37e229af0025347b",
+    "shared-edge/diff/diagnostic-left-oblique.png": "96481c3c32cdb15dcbf1c5df8d3780b6198a0328ba69d213fcc88eeb690e999e",
+    "shared-edge/diff/diagnostic-right-oblique.png": "07512efeca5b763684f500abec6fb8571485b9bf62b9a9a0449313ae9eb2f042",
+    "shared-edge/diff/standard-centered-normal-eye.png": "8911bceee374a751ffb91ce4f27280b5e46b84e6b9b87bbf1a72c7646f1372a7",
+    "shared-edge/diff/standard-left-oblique.png": "a85f8ad0de07701c7cf5931df0f03f0821860914a1a539f9d52c00288e5e3158",
+    "shared-edge/diff/standard-right-oblique.png": "923925fec89c10ef694de0b3797d8b03fcf8986b3118719ecc82b6bc9ca45cdb",
+    "shared-edge/manifest.json": "e93ee7b6052355463481f66b5c8f57bfc0bfda71a36bac212f0c854b0fe4d093",
+    "shared-edge/report.html": "5ae72fd67c658b76aad49290ebd3a96ba908a9d0383615abf4d0daa794d7410d",
+    "shared-edge/samples/near_one_to_one/0000-304-348-after.png": "dbb2c2d2aa809069bc505d9f0b1be6974d6ed1ceb63bfcc07e9e7af928e13606",
+    "shared-edge/samples/near_one_to_one/0000-304-348-before.png": "02c93fc55ae7f3ef313b80f2faeb56fe85ba2b3858d5eb2f2ce50cfb83c14c57",
+    "shared-edge/samples/near_one_to_one/0000-460-343-after.png": "a552ebb902c8b2b7a8b737336c274ba64b5c27bde6d2e339f807ac76c8522108",
+    "shared-edge/samples/near_one_to_one/0000-460-343-before.png": "0d56a16737a33c4f9bcec2bf6631f7e5c531266ecc8f4a514da8d66bf27c375a",
+    "shared-edge/samples/near_one_to_one/0000-463-348-after.png": "354680d6900d323ff1d195610bfdc3f63f8654cf3b8051dfab02185d0a52efb4",
+    "shared-edge/samples/near_one_to_one/0000-463-348-before.png": "1e8e8232690bf9f98d3882e4d10717ae5792f89ae12150e97fe03047db51e3f3",
+    "shared-edge/samples/near_one_to_one/0003-304-348-after.png": "00dce83662affc4f903af7d7075dfd5c2654078840a226cd2ae9cf85cd65ef8e",
+    "shared-edge/samples/near_one_to_one/0003-304-348-before.png": "00dce83662affc4f903af7d7075dfd5c2654078840a226cd2ae9cf85cd65ef8e",
+    "shared-edge/samples/near_one_to_one/0003-460-343-after.png": "21c44b795a72260b737121976547f357efed272460507a2c25d06276089dcadc",
+    "shared-edge/samples/near_one_to_one/0003-460-343-before.png": "21c44b795a72260b737121976547f357efed272460507a2c25d06276089dcadc",
+    "shared-edge/samples/near_one_to_one/0003-463-348-after.png": "bb6b26d28661341d26b9831256b89907eb2c032b57bb2e6fe86cf6d84680c7f7",
+    "shared-edge/samples/near_one_to_one/0003-463-348-before.png": "bb6b26d28661341d26b9831256b89907eb2c032b57bb2e6fe86cf6d84680c7f7",
+    "shared-edge/samples/near_one_to_one/0021-304-348-after.png": "12a64639e1f4367f46b5b40be796f2ae0197988ee41488740b0b6ea9939dc432",
+    "shared-edge/samples/near_one_to_one/0021-304-348-before.png": "12a64639e1f4367f46b5b40be796f2ae0197988ee41488740b0b6ea9939dc432",
+    "shared-edge/samples/near_one_to_one/0021-460-343-after.png": "94b3f505b851b842c08010429bd74b3388a01c8437f62a86c1baddac116d956f",
+    "shared-edge/samples/near_one_to_one/0021-460-343-before.png": "94b3f505b851b842c08010429bd74b3388a01c8437f62a86c1baddac116d956f",
+    "shared-edge/samples/near_one_to_one/0021-463-348-after.png": "b0400e037bd5ed55efeb92a380b783a7cf3508eb6f3ed8bf4438eee67bc66c7f",
+    "shared-edge/samples/near_one_to_one/0021-463-348-before.png": "b0400e037bd5ed55efeb92a380b783a7cf3508eb6f3ed8bf4438eee67bc66c7f",
+    "shared-edge/samples/regular/0000-304-348-after.png": "3de8af5d5250ccc0fe81c02ae1e6e3d004b35b39d0a4383f03990e71d841fb40",
+    "shared-edge/samples/regular/0000-304-348-before.png": "2c6e87aad7f7b07c225dacf264286ec61ee7c1c2f647f274588282c760d9d05c",
+    "shared-edge/samples/regular/0000-460-343-after.png": "6710120a3b47eabea4dbd1d4cf89b8ad92baa9f5bf8fff396a26e3cda83a89c2",
+    "shared-edge/samples/regular/0000-460-343-before.png": "785a9e56b36d7c4636181f0691bdc2a329dcb2cd5c3ca5f616ea44b0c351311f",
+    "shared-edge/samples/regular/0000-463-348-after.png": "5a1c0c1e9744016fd3a2b0d74dbf5c5f03d43293eb2957ad47a18a5d82c3f0d9",
+    "shared-edge/samples/regular/0000-463-348-before.png": "28ff17bfcf7dc7809402bc4e89d06945c48421b93385601e9c1a91519ddd6da8",
+    "shared-edge/samples/regular/0003-304-348-after.png": "5074fa7097178a90d859b9f1249107c6cd07f53e0d06d5efd5917a0ae24c488d",
+    "shared-edge/samples/regular/0003-304-348-before.png": "5074fa7097178a90d859b9f1249107c6cd07f53e0d06d5efd5917a0ae24c488d",
+    "shared-edge/samples/regular/0003-460-343-after.png": "1ffe00b94004a3591acd40d0618e0267b758528580c7473bd5219ed738a0309b",
+    "shared-edge/samples/regular/0003-460-343-before.png": "1ffe00b94004a3591acd40d0618e0267b758528580c7473bd5219ed738a0309b",
+    "shared-edge/samples/regular/0003-463-348-after.png": "15450a47f92715270001bd58372df839e762bd1fc57f582bebc415f32bff9074",
+    "shared-edge/samples/regular/0003-463-348-before.png": "15450a47f92715270001bd58372df839e762bd1fc57f582bebc415f32bff9074",
+    "shared-edge/samples/regular/0021-304-348-after.png": "44dcd4bd720051460cda5c774334c21fc85ee922d45bb8ffec378d9f100699ea",
+    "shared-edge/samples/regular/0021-304-348-before.png": "44dcd4bd720051460cda5c774334c21fc85ee922d45bb8ffec378d9f100699ea",
+    "shared-edge/samples/regular/0021-460-343-after.png": "23eeff97cea81fff48e1b982d97b9586b33f069f401333377c26ebe3d66e57c3",
+    "shared-edge/samples/regular/0021-460-343-before.png": "23eeff97cea81fff48e1b982d97b9586b33f069f401333377c26ebe3d66e57c3",
+    "shared-edge/samples/regular/0021-463-348-after.png": "3f9f96d7216efad81cfaf739326dfed10f04d2f6367c08c9fb3d7dc56bf7ad4f",
+    "shared-edge/samples/regular/0021-463-348-before.png": "3f9f96d7216efad81cfaf739326dfed10f04d2f6367c08c9fb3d7dc56bf7ad4f",
+    "shared-edge/samples.json": "d91414365c6ab11fb01b1f3e6d1e547450fe8ee2165c4d0dfa204a7e88b2c022",
+    "shared-edge/samples.md": "9d59435067feb6cd53514653c98f00d7418c942bc8ce4763a88bd10ac671a314",
     "typed-nudge/after/down-without-enter-at-1-5x.png": "cc4c46ae3e1eddb33dc08cb55bd3eba6c6d82f2df5594143dc86329ab2f3a019",
     "typed-nudge/after/down-without-enter-at-1x.png": "ecf23cfbdcd9c937a9d17f61ea05ba338576c27c012a067eeba719c52be1352c",
     "typed-nudge/after/floor-after-down-at-1-5x.png": "1a3847e79a22dd2e91c2d51785b4a6ac6e6c582c809df7d2ddd78f6345f92532",
@@ -1786,10 +3180,10 @@
     "typed-nudge/diff/inspect-both-authored-floors-at-1x.png": "0b385dc192b5ea69431ded98462c99262636ff9b33bd34d7349629eab7c53ec4",
     "typed-nudge/diff/up-without-enter-at-1-5x.png": "a07f2c5703adf655799dd7681271311d5daadb72e6a8d9eb83042eec14d8cac3",
     "typed-nudge/diff/up-without-enter-at-1x.png": "a5d8c89a2bbb1c3a665eddb40881555af66bb76b07b9de7e9776cf5607538c5f",
-    "typed-nudge/manifest.json": "2eee92c441bb3742fc3300732604664fb3f9f0570076fb3a9c9348cb5fb16a73",
-    "typed-nudge/report.html": "bae5d9bf8435458fbbbc68ecd26f251a8462d31ed408f0bffc4ce8fc6ff3898c",
-    "wall-contact/after/centered-normal-eye.png": "81794c9964f02f3062ae35660481475b9943ca023b06b5c1a270ed0eedd92a10",
-    "wall-contact/after/closer-normal-height-approach.png": "a115494372e15edd29152ae4cf1364700460b8567af4e0fc7dce87f5c6520f40",
+    "typed-nudge/manifest.json": "245ad1980548fc464b505cdcb2e3ca8cf3c67d6d6419ea13ea8e7d95d56fe6f0",
+    "typed-nudge/report.html": "c376d27f7a877ccb414145f8aea0b4e6b14fa4cf87dec0ad39800fc686bc0575",
+    "wall-contact/after/centered-normal-eye.png": "7d40cf4925bb37bab2c6b816e9ff48b7505e033d09306ef4996765dfc9073870",
+    "wall-contact/after/closer-normal-height-approach.png": "d78e010a69df1668a9daa1b8322019d9aefc0865cf6a1edf3f082b7c24f25b59",
     "wall-contact/after/downhill-from-the-top-tile-space.png": "82bc1c17c2c6e3e2db3b68129ed60b2cdc113c583c188111aa1d6bcd5dace266",
     "wall-contact/after/downhill-oblique-from-the-top.png": "869aab6761af4dad0b2cfd743cf9aee9a52eb7d0299bde627447a37cb1074d5a",
     "wall-contact/after/native-held-look-right.png": "61e39217f9f181e5080930e9af361905cabbc10bab1e7d63c5e00eaec7067958",
@@ -1804,15 +3198,15 @@
     "wall-contact/before/oblique-left-normal-eye.png": "f196ca6eca7a37254e8555f2ddfdc4f657229a713099f4730000b891007967e4",
     "wall-contact/before/oblique-right-normal-eye.png": "f046697ecd48ff23c3edf9ab0aa6837c9f5f928ec5ea4112d7447824f07f1190",
     "wall-contact/before/outer-crest-from-a-separate-viewing-perch.png": "79dcc58c0b8f98059259680d972a6d395398ac795417ae7a0a9fcffc12dbf2ad",
-    "wall-contact/diff/centered-normal-eye.png": "fbe00f66d6dbeeaeff25945c518e813cd52d532226398bfc7108f31e566ad8a8",
-    "wall-contact/diff/closer-normal-height-approach.png": "0d9bf0b2546f77f7266934c886291549337ea0672bbc10aa580aad5a54f4d472",
+    "wall-contact/diff/centered-normal-eye.png": "de18337a7baf497d343574cd6c189db35476a267f8c0fc096b429e352150b7c6",
+    "wall-contact/diff/closer-normal-height-approach.png": "d628f114953f885d642ee167197335d5bae37bc056a14707bafb27486c666e0c",
     "wall-contact/diff/downhill-from-the-top-tile-space.png": "41a0494de97fe2735382bfe1d2e955049b433478420d0b5e6465d65e9ba35a8f",
     "wall-contact/diff/downhill-oblique-from-the-top.png": "40bcab1813a35d165d02ba1fddd6d466f7fd38695d2b0008379de225a256dbb1",
     "wall-contact/diff/native-held-look-right.png": "73d31d059359aba7fd009f0facfa2e1e6f99c31e592474b9e5d6bc4b391ca643",
     "wall-contact/diff/oblique-left-normal-eye.png": "353b5886277191a9c3a53cb487502bf99abe2e0dcc7ae02d81c9349073dc73ac",
     "wall-contact/diff/oblique-right-normal-eye.png": "1e1b311d329af4d5176c7e9531fb8e609f48e0a2a2bf5398158d865fc293b30c",
     "wall-contact/diff/outer-crest-from-a-separate-viewing-perch.png": "60d622c8c1cfa90ad645424a82bb8721603d15ae397e01628ec921fe66663fcd",
-    "wall-contact/manifest.json": "046dc250452d9338212f2db7c1fb451de1b2906346244624425e7985f4c4f5e2",
-    "wall-contact/report.html": "6d9533390943103487df4a9114e8ccdc2c296762862118a90f42ee89965d51b7"
+    "wall-contact/manifest.json": "87dc4a4cebf30e42a3117d810c1ed548fdc67cf39c342b616fdeb475d250ab49",
+    "wall-contact/report.html": "0e2554df818ab508bdbdcb8ac6c52450b6d1470d8c1554f2d44c6516f201844a"
   }
 }

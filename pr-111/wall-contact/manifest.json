@@ -1,8 +1,8 @@
 {
   "title": "Wall contact and ordinary floor colors from real camera angles",
   "base": "R1b \u00b7 b8a474cdf9f19573587e54a246f96527f400d4f3",
-  "after": "R1c \u00b7 5679293a65d02e9c6f0bb827dcc42a39bdfb783e",
-  "createdAt": "2026-12-14T23:47:17.470664+00:00",
+  "after": "R1d \u00b7 73958d1ac9c7d2cc64c04b100cf22e28165a8de9",
+  "createdAt": "2026-12-15T00:36:01.507958+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
@@ -13,7 +13,7 @@
       "before": "before/centered-normal-eye.png",
       "after": "after/centered-normal-eye.png",
       "beforeSHA256": "a4f27b06371016b2ec8131776a1a977f3d2cbd4198c49d9ab852d16b34f65644",
-      "afterSHA256": "81794c9964f02f3062ae35660481475b9943ca023b06b5c1a270ed0eedd92a10",
+      "afterSHA256": "7d40cf4925bb37bab2c6b816e9ff48b7505e033d09306ef4996765dfc9073870",
       "identical": false,
       "changedPercent": 1.36,
       "diff": "diff/centered-normal-eye.png"
@@ -49,7 +49,7 @@
       "before": "before/closer-normal-height-approach.png",
       "after": "after/closer-normal-height-approach.png",
       "beforeSHA256": "f4ec98e4e372d953e8bc3a837c8e51a65771b9348ab75f42d789fd2b50d5825b",
-      "afterSHA256": "a115494372e15edd29152ae4cf1364700460b8567af4e0fc7dce87f5c6520f40",
+      "afterSHA256": "d78e010a69df1668a9daa1b8322019d9aefc0865cf6a1edf3f082b7c24f25b59",
       "identical": false,
       "changedPercent": 1.36,
       "diff": "diff/closer-normal-height-approach.png"

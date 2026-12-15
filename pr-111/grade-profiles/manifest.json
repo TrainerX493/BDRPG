@@ -1,8 +1,8 @@
 {
   "title": "Three ordinary tiles: steps or smooth grade",
-  "base": "5679293a65d02e9c6f0bb827dcc42a39bdfb783e, Smooth uphill off",
-  "after": "5679293a65d02e9c6f0bb827dcc42a39bdfb783e, Smooth uphill on for #1 and #2",
-  "createdAt": "2026-12-14T23:47:15.308351+00:00",
+  "base": "73958d1ac9c7d2cc64c04b100cf22e28165a8de9, Smooth uphill off",
+  "after": "73958d1ac9c7d2cc64c04b100cf22e28165a8de9, Smooth uphill on for #1 and #2",
+  "createdAt": "2026-12-15T00:35:58.643416+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
@@ -25,7 +25,7 @@
       "before": "before/grade-profiles-at-1-5x.png",
       "after": "after/grade-profiles-at-1-5x.png",
       "beforeSHA256": "9c4d893fa830e4572c8f66648f67da5746cedbacc9323ecfc0a7a2ef43f87898",
-      "afterSHA256": "61a47ed62ea79e55188c791fcef9802c7c8c42e6ea1a78221e97516bdcb9740e",
+      "afterSHA256": "0873dd92bbf57267eabcf15cc5acdb1f6e0fd37ee7096d275798b772ba063494",
       "identical": false,
       "changedPercent": 2.1,
       "diff": "diff/grade-profiles-at-1-5x.png"
