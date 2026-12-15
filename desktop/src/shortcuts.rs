@@ -154,12 +154,29 @@ fn preview_input(input: &egui::InputState) -> bool {
         })
 }
 
+pub(crate) fn normalize_text_keys(events: &mut Vec<Event>) {
+    // keyboard_events sends AltGr text immediately before its key. TextEdit
+    // would also treat Ctrl+Alt+A as Select All, Ctrl+Alt+U as Delete, etc.
+    let mut typed = false;
+    events.retain(|event| {
+        let paired = typed
+            && matches!(
+                event,
+                Event::Key { key, pressed: true, modifiers, .. }
+                    if modifiers.ctrl && modifiers.alt && (Key::A..=Key::Z).contains(key)
+            );
+        typed = matches!(event, Event::Text(text) if !text.is_empty());
+        !paired
+    });
+}
+
 #[cfg(test)]
 pub fn route(ctx: &egui::Context, editor: &mut Editor) {
     route_native(ctx, editor, None);
 }
 
 pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&HeldKeys>) {
+    editor.focus_pressed_find(ctx);
     if !editor.was_focused
         || editor.dialog.is_some()
         || editor.renaming.is_some()
@@ -168,20 +185,7 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
         editor.play.hold_run(&editor.session, false);
         if ctx.text_edit_focused() && !matches!(editor.dialog, Some(dialogs::Dialog::Shortcuts(_)))
         {
-            // keyboard_events sends AltGr text immediately before its key. TextEdit
-            // would also treat Ctrl+Alt+A as Select All, Ctrl+Alt+U as Delete, etc.
-            ctx.input_mut(|input| {
-                let mut typed = false;
-                input.events.retain(|event| {
-                    let paired = typed && matches!(
-                        event,
-                        Event::Key { key, pressed: true, modifiers, .. }
-                            if modifiers.ctrl && modifiers.alt && (Key::A..=Key::Z).contains(key)
-                    );
-                    typed = matches!(event, Event::Text(text) if !text.is_empty());
-                    !paired
-                });
-            });
+            ctx.input_mut(|input| normalize_text_keys(&mut input.events));
         }
         return;
     }

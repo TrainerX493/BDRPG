@@ -1,0 +1,18 @@
+04afbf5800e8213d22d9a7275468501c2b81dc61
+result scale=1 first_on_press=true idle=false 1 -> 12 items=[12]
+result scale=1 first_on_press=false idle=false 1 -> 12 items=[12]
+result scale=1 first_on_press=true idle=true 12 -> 122 items=[122]
+result scale=1 first_on_press=false idle=true 1 -> 12 items=[12]
+result scale=1.5 first_on_press=true idle=false 1 -> 12 items=[12]
+result scale=1.5 first_on_press=false idle=false 1 -> 12 items=[12]
+result scale=1.5 first_on_press=true idle=true 12 -> 122 items=[122]
+result scale=1.5 first_on_press=false idle=true 1 -> 12 items=[12]
+63e97078aa9e416ff2c55d67b838dc15b0f68547
+result scale=1 first_on_press=true idle=false 1 -> 12 items=[12]
+result scale=1 first_on_press=false idle=false 1 -> 12 items=[12]
+result scale=1 first_on_press=true idle=true 1 -> 12 items=[12]
+result scale=1 first_on_press=false idle=true 1 -> 12 items=[12]
+result scale=1.5 first_on_press=true idle=false 1 -> 12 items=[12]
+result scale=1.5 first_on_press=false idle=false 1 -> 12 items=[12]
+result scale=1.5 first_on_press=true idle=true 1 -> 12 items=[12]
+result scale=1.5 first_on_press=false idle=true 1 -> 12 items=[12]
