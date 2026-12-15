@@ -2,9 +2,11 @@ use std::fmt;
 use std::fs::File;
 use std::io;
 use std::path::Path;
+use std::sync::Arc;
 
-/// Authority to save only to the marked copy whose exact bytes were opened or published.
+/// Authority for the document that opened or published this marked copy.
 pub struct SavedCopy {
+    owner: Arc<()>,
     #[cfg(target_os = "linux")]
     inner: linux::Binding,
     #[cfg(not(target_os = "linux"))]
@@ -44,7 +46,11 @@ impl std::error::Error for CopySaveError {
 }
 
 impl SavedCopy {
-    pub(crate) fn create(path: &Path, bytes: Vec<u8>) -> io::Result<(Self, Option<io::Error>)> {
+    pub(crate) fn create(
+        path: &Path,
+        bytes: Vec<u8>,
+        owner: &Arc<()>,
+    ) -> io::Result<(Self, Option<io::Error>)> {
         #[cfg(target_os = "linux")]
         {
             use super::create::linux::publish;
@@ -52,6 +58,7 @@ impl SavedCopy {
             let warning = new.parent.sync_all().err();
             Ok((
                 Self {
+                    owner: owner.clone(),
                     inner: linux::Binding::new(path, new.directory, new.manifest, bytes),
                 },
                 warning,
@@ -59,7 +66,7 @@ impl SavedCopy {
         }
         #[cfg(not(target_os = "linux"))]
         {
-            let _ = (path, bytes);
+            let _ = (path, bytes, owner);
             Err(unsupported())
         }
     }
@@ -81,24 +88,35 @@ impl SavedCopy {
         directory: File,
         manifest: File,
         bytes: Vec<u8>,
+        owner: &Arc<()>,
     ) -> Option<Self> {
         #[cfg(target_os = "linux")]
         {
             let inner = linux::Binding::new(path, directory, manifest, bytes);
             inner.check_open_identity().ok()?;
-            Some(Self { inner })
+            Some(Self {
+                owner: owner.clone(),
+                inner,
+            })
         }
         #[cfg(not(target_os = "linux"))]
         {
-            let _ = (path, directory, manifest, bytes);
+            let _ = (path, directory, manifest, bytes, owner);
             None
         }
     }
 
     pub(crate) fn save(
         &mut self,
+        owner: &Arc<()>,
         encode: impl FnOnce() -> io::Result<Vec<u8>>,
     ) -> Result<Option<io::Error>, CopySaveError> {
+        if !Arc::ptr_eq(&self.owner, owner) {
+            return Err(CopySaveError::NotSaved(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "this copy belongs to a different open project",
+            )));
+        }
         #[cfg(target_os = "linux")]
         {
             self.inner.save(encode)

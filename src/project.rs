@@ -13,6 +13,7 @@ use std::fmt;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 const MANIFEST: &str = "project.json";
 const FORMAT: &str = "bendy-dungeon-project";
@@ -63,6 +64,7 @@ pub struct Project {
     maps: BTreeMap<MapId, ProjectMap>,
     last_map_id: u64,
     metadata: Metadata,
+    copy_owner: Arc<()>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -421,7 +423,7 @@ impl Project {
         &self,
         directory: &Path,
     ) -> io::Result<(SavedCopy, Option<io::Error>)> {
-        SavedCopy::create(directory, self.marked_bytes()?)
+        SavedCopy::create(directory, self.marked_bytes()?, &self.copy_owner)
     }
 
     /// Save only to the marked copy the caller opened or created. A warning means it was saved.
@@ -429,7 +431,7 @@ impl Project {
         &self,
         copy: &mut SavedCopy,
     ) -> Result<Option<io::Error>, CopySaveError> {
-        copy.save(|| self.marked_bytes())
+        copy.save(&self.copy_owner, || self.marked_bytes())
     }
 
     fn marked_bytes(&self) -> io::Result<Vec<u8>> {
@@ -530,7 +532,8 @@ impl Project {
         file.read_to_end(&mut bytes)?;
         let (project, has_v3, marked) = Self::decode_with_marker(&bytes)?;
         let copy = if marked {
-            directory_fd.and_then(|d| SavedCopy::bind(directory, d, file, bytes))
+            directory_fd
+                .and_then(|d| SavedCopy::bind(directory, d, file, bytes, &project.copy_owner))
         } else {
             None
         };
@@ -574,6 +577,7 @@ impl Project {
             maps: BTreeMap::new(),
             last_map_id: file.last_map_id,
             metadata: file.metadata,
+            copy_owner: Arc::new(()),
         };
         for map in file.maps {
             let records = match map.cardinal_version {
