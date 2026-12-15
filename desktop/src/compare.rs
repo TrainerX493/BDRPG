@@ -27,7 +27,8 @@ pub const MAX_HEIGHT_TENTHS: i32 = Elevation::MAX_TENTHS - Elevation::MIN_TENTHS
 pub enum Band {
     /// The band that lands on the active map's displayed band after the height offset.
     Follow,
-    /// One band of the reference, in its own levels. The height offset still moves it.
+    /// One band of the reference, in its own levels, whatever band the Map View shows. The
+    /// height offset changes only the heights the legend says it lands at.
     Fixed(i16),
 }
 
@@ -60,6 +61,8 @@ pub struct Settings {
     pub floors: bool,
     pub boundaries: bool,
     pub outline_only: bool,
+    /// The legend in the Map View's corner.
+    pub legend: bool,
     pub offset: Offset,
     pub band: Band,
 }
@@ -73,6 +76,7 @@ impl Settings {
             floors: true,
             boundaries: true,
             outline_only: false,
+            legend: true,
             offset: Offset::default(),
             band: Band::Follow,
         }
@@ -180,8 +184,10 @@ enum Line {
     Generated,
 }
 
-/// Draw data for one reference revision and band, in the reference's own cell units. Offsets
-/// are applied while drawing, so dragging the alignment never rebuilds it.
+/// Draw data for one reference revision and filter, in the reference's own cell units. The X and
+/// Z offsets are applied while drawing, so moving the reference across never rebuilds it. A
+/// height change does when the filter follows the active band, because it changes which
+/// reference heights land there; so does a new reference revision or Generated walls setting.
 #[derive(Default)]
 struct Plan {
     key: Option<(MapId, u64, Option<Filter>, bool)>,
@@ -378,10 +384,20 @@ impl Comparisons {
         lost
     }
 
-    /// Draw the active map's reference into `mesh`, under the active walls and previews.
-    /// `level` is the elevation the Map View shows. Returns nothing: the legend reads `shown`.
+    /// The settings to draw with this frame: the open map's comparison when it is shown, its
+    /// units match and its opacity is above zero.
+    fn drawing(&self, session: &Session) -> Option<Settings> {
+        let shown = self.shown.as_ref()?;
+        let settings = *self.by_map.get(&session.map_id())?;
+        (shown.unsupported.is_none() && settings.visible && settings.opacity > 0)
+            .then_some(settings)
+    }
+
+    /// Prepare this frame's overlay and draw the reference floors' fill and hatching into
+    /// `mesh`. Call it after the neighbor bands and before the active floors, so the active
+    /// map's floors cover it. `level` is the elevation the Map View shows.
     #[allow(clippy::too_many_arguments)]
-    pub fn paint(
+    pub fn paint_under(
         &mut self,
         mesh: &mut Mesh,
         session: &Session,
@@ -403,42 +419,87 @@ impl Comparisons {
         let map = reference.dungeon();
         let unsupported = units(session.map().dungeon().dimensions(), map.dimensions()).err();
         let filter = settings.filter(level.rounded_level());
-        let key = (
-            settings.reference,
-            session.map_revision(settings.reference),
-            unsupported.is_none().then_some(filter),
-            show_generated,
-        );
-        self.plan.rebuild(key, map);
+        // A hidden reference keeps its plan from the last time it was shown.
+        let fresh = settings.visible && unsupported.is_none();
+        if fresh {
+            let key = (
+                settings.reference,
+                session.map_revision(settings.reference),
+                Some(filter),
+                show_generated,
+            );
+            self.plan.rebuild(key, map);
+        }
         self.shown = Some(Shown {
             reference: settings.reference,
             name: reference.name.clone(),
             filter,
-            heights: self.plan.exact.iter().copied().collect(),
-            floors: self.plan.floors.len(),
-            boundaries: self.plan.lines.len(),
+            heights: if fresh {
+                self.plan.exact.iter().copied().collect()
+            } else {
+                Vec::new()
+            },
+            floors: if fresh { self.plan.floors.len() } else { 0 },
+            boundaries: if fresh { self.plan.lines.len() } else { 0 },
             unsupported,
         });
-        if !settings.visible || unsupported.is_some() || settings.opacity == 0 {
+        let Some(settings) = self.drawing(session) else {
+            return;
+        };
+        if !settings.floors || settings.outline_only {
             return;
         }
-        let alpha = f32::from(settings.opacity.min(100)) / 100.;
-        let shift = vec2(settings.offset.x as f32, settings.offset.z as f32);
+        let (alpha, shift) = placement(&settings);
         // The reference's own space, so culling needs no shifted copies.
         let seen = visible.translate(-shift);
         let to_screen = |p: Pos2| view.to_screen(frame, p + shift);
-        if settings.floors && !settings.outline_only {
-            // Never opaque: the active floors stay visible through the fill.
-            let fill = FILL.gamma_multiply(alpha * 0.6);
-            for &rect in &self.plan.floors {
-                if rect.intersects(seen) {
-                    mesh.add_colored_rect(
-                        Rect::from_min_max(to_screen(rect.min), to_screen(rect.max)),
-                        fill,
-                    );
-                }
+        let fill = FILL.gamma_multiply(alpha * 0.6);
+        // One diagonal per cell, so reference floors read apart from any elevation colour.
+        let hatch = (view.zoom >= 10.).then(|| INK.gamma_multiply(alpha * 0.7));
+        for &rect in &self.plan.floors {
+            if !rect.intersects(seen) {
+                continue;
+            }
+            mesh.add_colored_rect(
+                Rect::from_min_max(to_screen(rect.min), to_screen(rect.max)),
+                fill,
+            );
+            let Some(hatch) = hatch else {
+                continue;
+            };
+            let part = rect.intersect(seen);
+            let (from, to) = (part.min.x.floor() as i32, part.max.x.ceil() as i32);
+            let z = rect.min.y;
+            for x in from..to {
+                let x = x as f32;
+                segment(
+                    mesh,
+                    to_screen(pos2(x, z + 1.)),
+                    to_screen(pos2(x + 1., z)),
+                    1.25,
+                    hatch,
+                );
             }
         }
+    }
+
+    /// Draw the reference's floor outline, walls, doors and openings into `mesh`, above the
+    /// active floors and grid and below every active wall, preview and marker. Draws nothing
+    /// unless [`Self::paint_under`] ran first this frame.
+    pub fn paint_over(
+        &self,
+        mesh: &mut Mesh,
+        session: &Session,
+        frame: Rect,
+        view: crate::canvas::View,
+        visible: Rect,
+    ) {
+        let Some(settings) = self.drawing(session) else {
+            return;
+        };
+        let (alpha, shift) = placement(&settings);
+        let seen = visible.translate(-shift);
+        let to_screen = |p: Pos2| view.to_screen(frame, p + shift);
         let ink = INK.gamma_multiply((alpha * 1.5).min(1.));
         let width = (0.06 * view.zoom).clamp(1.5, 3.);
         if settings.floors {
@@ -471,19 +532,24 @@ impl Comparisons {
         }
     }
 
-    /// The legend in the Map View's lower right, like the active map's hover hints.
-    pub fn legend(&self, painter: &Painter, frame: Rect, session: &Session) {
+    /// The legend in the Map View's lower right, like the active map's hover hints: which map
+    /// is which and the heights drawn. The bar above the Map View shows the offset and opacity.
+    /// `active` is the colour the active map's floors are drawn in.
+    pub fn legend(&self, painter: &Painter, frame: Rect, session: &Session, active: Color32) {
         let Some(shown) = &self.shown else {
             return;
         };
         let Some(settings) = self.by_map.get(&session.map_id()) else {
             return;
         };
+        if !settings.legend {
+            return;
+        }
         let font = egui::FontId::proportional(12.);
         let clean = |name: &str| name.replace(['\n', '\r'], " ");
         let mut rows = vec![
             (
-                crate::canvas::ACTIVE_SWATCH,
+                active,
                 format!(
                     "Active · {} {}",
                     session.map_id().0,
@@ -500,23 +566,9 @@ impl Comparisons {
         } else if !settings.visible {
             "Hidden".to_owned()
         } else {
-            let Offset {
-                x,
-                z,
-                height_tenths,
-            } = settings.offset;
-            format!(
-                "Offset {}, {} · height {} · {}%",
-                signed(x),
-                signed(z),
-                tenths(height_tenths),
-                settings.opacity
-            )
+            heights(shown, settings)
         };
         rows.push((Color32::TRANSPARENT, detail));
-        if shown.unsupported.is_none() && settings.visible {
-            rows.push((Color32::TRANSPARENT, heights(shown, settings)));
-        }
         let width = (frame.width() * 0.5).clamp(120., 440.);
         let galleys: Vec<_> = rows
             .into_iter()
@@ -624,14 +676,6 @@ fn plain(t: i32) -> String {
 
 const HINT: Color32 = Color32::from_rgb(214, 220, 228);
 
-pub fn signed(n: i32) -> String {
-    if n > 0 {
-        format!("+{n}")
-    } else {
-        n.to_string()
-    }
-}
-
 /// Tenths as a signed decimal with at most one place, the way elevations are typed.
 pub fn tenths(t: i32) -> String {
     let sign = match t.signum() {
@@ -654,6 +698,30 @@ fn bar(a: Pos2, b: Pos2, width: f32) -> Rect {
         vec2(0., width / 2.)
     };
     Rect::from_two_pos(a, b).expand2(half)
+}
+
+/// Fill opacity as a fraction, and the offset across in cells.
+fn placement(settings: &Settings) -> (f32, Vec2) {
+    let alpha = f32::from(settings.opacity.min(100)) / 100.;
+    (
+        alpha,
+        vec2(settings.offset.x as f32, settings.offset.z as f32),
+    )
+}
+
+/// A straight line of `width` points at any angle.
+fn segment(mesh: &mut Mesh, a: Pos2, b: Pos2, width: f32, color: Color32) {
+    let along = b - a;
+    if along.length_sq() == 0. {
+        return;
+    }
+    let across = along.normalized().rot90() * (width / 2.);
+    let base = mesh.vertices.len() as u32;
+    for p in [a - across, a + across, b + across, b - across] {
+        mesh.colored_vertex(p, color);
+    }
+    mesh.add_triangle(base, base + 1, base + 2);
+    mesh.add_triangle(base, base + 2, base + 3);
 }
 
 fn solid(mesh: &mut Mesh, a: Pos2, b: Pos2, width: f32, color: Color32) {

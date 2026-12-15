@@ -363,9 +363,6 @@ fn the_plan_rebuilds_only_when_its_key_changes() {
 
 #[test]
 fn heights_and_numbers_print_the_way_the_controls_show_them() {
-    assert_eq!(signed(0), "0");
-    assert_eq!(signed(3), "+3");
-    assert_eq!(signed(-2), "-2");
     assert_eq!(tenths(0), "0");
     assert_eq!(tenths(25), "+2.5");
     assert_eq!(tenths(-40), "-4");

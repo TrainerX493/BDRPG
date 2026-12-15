@@ -129,6 +129,7 @@ fn comparison_settings(settings: &crate::compare::Settings) -> Value {
         "floors": settings.floors,
         "boundaries": settings.boundaries,
         "outline_only": settings.outline_only,
+        "legend": settings.legend,
         "offset_cells": [offset.x, offset.z],
         "height_offset": f64::from(offset.height_tenths) / 10.,
         "band": match settings.band {
@@ -518,7 +519,7 @@ fn a_comparison_capture_fingerprints_the_reference_and_records_its_settings() {
         comparison_settings(&settings),
         json!({
             "reference": 2, "visible": true, "opacity_percent": 45, "floors": true,
-            "boundaries": true, "outline_only": false, "offset_cells": [0, 0],
+            "boundaries": true, "outline_only": false, "legend": true, "offset_cells": [0, 0],
             "height_offset": 0.5, "band": "follow",
         })
     );

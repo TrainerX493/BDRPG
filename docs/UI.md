@@ -120,20 +120,20 @@ The status bar shows the open map, its revision, whether the project has unsaved
 
 Show another map of the project under the one you're editing, for example the floor above, to line up stairs and rooms. Choose **View → Compare with map** and pick a map by its ID and name, or right-click a row in Map List and choose **Compare with this map**. The reference doesn't need its own tab.
 
-The reference appears in blue with dashed floor edges, under your walls and brush. Its walls are solid, generated walls dashed, openings dotted and doors marked at each end. A legend in the Map View's lower right names the active map and the reference, the offset and opacity, and which reference heights are shown and where they land.
+The reference appears in blue, with a diagonal hatch on its floors when you're zoomed in and dashed edges around them. Its fill sits under your own floors, so it shows only where your map has none and never tints them. Its edges and walls sit above your floors and under your walls and brush. Its walls are solid, generated walls dashed, openings dotted and doors marked at each end. A legend in the Map View's lower right names the active map and the reference, in the colours they're drawn in, and which reference heights are shown and where they land.
 
 The **Reference** bar under the tool options controls it:
 
 - **Reference:** swap in another map. The offset resets and the display choices stay.
 - **Show** and **Opacity:** hide the reference or fade it, without losing its alignment.
 - **X**, **Z** and **Height:** move the reference in whole cells and in elevations to 0.1. **Reset** returns it to the maps' shared origin. Your brush keeps its own elevation.
-- **Layers:** turn reference floors or walls, doors and openings off, or show floors as outlines only. Generated walls follow **View → Generated walls**.
+- **Layers:** turn reference floors or walls, doors and openings off, show floors as outlines only, or hide the legend. Generated walls follow **View → Generated walls**.
 - **Heights that land on this band** shows the reference heights that the height offset moves into the band you're viewing. **Reference band** shows one of the reference's own bands instead.
 - **×** or **View → Stop comparing** ends the comparison.
 
 The reference is only drawn. Painting, erasing, fills, walls, inspection, Preview and navigation behave as if it weren't there, and changing its settings never marks the project unsaved or adds an undo step. Each map keeps its own comparison while the editor is open, and a tab switch brings it back. Unsaved edits, undo and renames on the reference show at once. Deleting the reference ends the comparison, and opening another project clears all of them. Comparisons are not saved.
 
-If the two maps have different cell widths or elevation steps, the legend names the difference and draws nothing, rather than show the reference at the wrong size.
+If the two maps have different cell widths or elevation steps, the legend names the difference and draws nothing, rather than show the reference at the wrong size. The bar's display controls are greyed out until you choose another reference.
 
 To try it, make the Strata project with `cargo run --example strata_project -- NEW_DIR`. Its B2F Cistern starts at level −8, and its stairs climb to a landing at level 4. B1F Gallery starts at level 0, so raising it 4 levels puts its floor on that landing. Its east room is drawn one cell east of the hall it should sit over. Survey Annex uses 3 m cells, so it can't be drawn over either. For a still, add `--compare ID`, and optionally `--compare-offset X,Z,HEIGHT`, `--compare-opacity PERCENT`, `--compare-band follow|N` and `--compare-outline on|off`.
 

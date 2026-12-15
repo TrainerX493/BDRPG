@@ -72,8 +72,11 @@ fn press(h: &mut Harness<'_, Editor>, at: egui::Pos2, to: egui::Pos2) {
     h.run();
 }
 
-/// The colour on top of the map mesh at `at`.
+/// The colour of the topmost triangle of the map mesh that covers `at`.
 fn map_pixel(h: &Harness<'_, Editor>, at: egui::Pos2) -> Color32 {
+    let cross = |o: egui::Pos2, a: egui::Pos2, b: egui::Pos2| {
+        (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x)
+    };
     h.output()
         .shapes
         .iter()
@@ -81,13 +84,28 @@ fn map_pixel(h: &Harness<'_, Editor>, at: egui::Pos2) -> Color32 {
             let egui::Shape::Mesh(mesh) = &s.shape else {
                 return None;
             };
-            mesh.vertices.as_chunks::<4>().0.iter().rev().find_map(|q| {
-                egui::Rect::from_two_pos(q[0].pos, q[3].pos)
-                    .contains(at)
-                    .then_some(q[0].color)
+            mesh.indices.chunks(3).rev().find_map(|t| {
+                let [a, b, c] = [0, 1, 2].map(|i| mesh.vertices[t[i] as usize]);
+                let sides = [
+                    cross(a.pos, b.pos, at),
+                    cross(b.pos, c.pos, at),
+                    cross(c.pos, a.pos, at),
+                ];
+                let inside = sides.iter().all(|&d| d >= 0.) || sides.iter().all(|&d| d <= 0.);
+                inside.then_some(a.color)
             })
         })
         .expect("map mesh")
+}
+
+/// The screen point of world position (`x`, `z`) in the Map View.
+fn world(h: &Harness<'_, Editor>, x: f32, z: f32) -> egui::Pos2 {
+    let (rect, view) = h.state().canvas.drawn.unwrap();
+    assert!(
+        rect.contains(view.to_screen(rect, egui::pos2(x, z))),
+        "({x}, {z}) is off screen"
+    );
+    view.to_screen(rect, egui::pos2(x, z))
 }
 
 /// Text drawn over the Map View, without the comparison legend.
@@ -122,12 +140,21 @@ fn legend_row(text: &str) -> bool {
     .any(|p| text.starts_with(p))
 }
 
+/// The legend's rows, in the Map View's lower right quarter.
 fn legend(h: &Harness<'_, Editor>) -> Vec<String> {
+    let corner = h
+        .state()
+        .canvas
+        .drawn
+        .map(|(frame, _)| egui::Rect::from_min_max(frame.center(), frame.max));
     h.output()
         .shapes
         .iter()
         .filter_map(|s| match &s.shape {
-            egui::Shape::Text(text) if legend_row(text.galley.text()) => {
+            egui::Shape::Text(text)
+                if legend_row(text.galley.text())
+                    && corner.is_some_and(|c| c.contains(text.pos)) =>
+            {
                 Some(text.galley.text().to_owned())
             }
             _ => None,
@@ -334,7 +361,13 @@ fn comparison_settings_never_touch_revisions_history_or_saved_files() {
             height_tenths: 15
         }
     );
-    assert!(legend(&h).contains(&"Offset +3, -2 · height +1.5 · 50%".to_owned()));
+    // The legend names the maps and heights; the bar already shows the offset and opacity.
+    assert!(
+        legend(&h).contains(&"No reference floors landing in band 0".to_owned()),
+        "{:?}",
+        legend(&h)
+    );
+    assert!(!legend(&h).iter().any(|row| row.starts_with("Offset")));
     // The brush keeps its own elevation.
     assert_eq!(h.state().session.elevation, Elevation::from_level(0));
     h.get_by_label("Reset").click();
@@ -351,6 +384,15 @@ fn comparison_settings_never_touch_revisions_history_or_saved_files() {
     h.run();
     assert!(settings(&h).unwrap().outline_only);
     unchanged(&h, "outline");
+    if h.query_by_label("Legend").is_none() {
+        h.get_by_label("Layers").click();
+        h.run();
+    }
+    h.get_by_label("Legend").click();
+    h.run();
+    assert!(!settings(&h).unwrap().legend);
+    assert!(legend(&h).is_empty());
+    unchanged(&h, "legend");
 
     h.get_by_label("View").click();
     h.run();
@@ -390,7 +432,7 @@ fn each_map_keeps_its_own_comparison_across_tab_switches() {
     h.state_mut().open_from_list(ACTIVE);
     h.run();
     assert_eq!(h.state().canvas.comparisons.get(ACTIVE), Some(&first));
-    assert!(legend(&h).contains(&"Offset +2, 0 · height 0 · 70%".to_owned()));
+    assert!(legend(&h).contains(&"Reference 0 at 0 (landing in band 0)".to_owned()));
     assert_eq!(
         h.state()
             .canvas
@@ -565,4 +607,170 @@ fn strata_lines_up_on_the_landing_and_refuses_the_annex_units() {
     assert!(legend(&h)
         .contains(&"Not drawn: its cells are 3000 mm wide and this map's are 2000 mm".to_owned()));
     assert!(!h.state().session.unsaved());
+}
+
+/// The Map View of the test project, centred on (`x`, `z`), compared as `compare` says.
+fn drawn_with(
+    root: &Path,
+    compare: Option<crate::compare::Settings>,
+    color_elevations: bool,
+    center: (f32, f32),
+) -> Harness<'static, Editor> {
+    let mut editor = editor(root);
+    editor.canvas.color_elevations = color_elevations;
+    if let Some(settings) = compare {
+        editor
+            .canvas
+            .comparisons
+            .start(&editor.session, settings)
+            .unwrap();
+    }
+    let mut h = harness_for(editor);
+    h.state_mut()
+        .canvas
+        .set_view(crate::canvas::View::new(vec2(center.0, center.1), 40.0));
+    h.run();
+    h
+}
+
+/// The map pixel at each world point, drawn as `compare` says.
+fn pixels(
+    compare: Option<crate::compare::Settings>,
+    color_elevations: bool,
+    center: (f32, f32),
+    points: &[(f32, f32)],
+) -> Vec<Color32> {
+    let root = tempfile::tempdir().unwrap();
+    let h = drawn_with(root.path(), compare, color_elevations, center);
+    points
+        .iter()
+        .map(|&(x, z)| map_pixel(&h, world(&h, x, z)))
+        .collect()
+}
+
+fn compared(opacity: u8) -> crate::compare::Settings {
+    let mut settings = crate::compare::Settings::new(REFERENCE);
+    settings.opacity = opacity;
+    settings
+}
+
+#[test]
+fn the_reference_never_tints_the_open_maps_floors() {
+    // Inside an active floor the reference also covers: off its hatch line, and on it.
+    let active = [(5.3, 0.3), (5.5, 0.5)];
+    // A cell only the reference has: off its hatch line, and on it.
+    let lone = [(-2.8, -1.8), (-2.5, -1.5)];
+    for color_elevations in [false, true] {
+        let plain = pixels(None, color_elevations, (0.5, 0.5), &active);
+        assert_eq!(plain[0], plain[1]);
+        for opacity in [20, 45, 100] {
+            let settings = Some(compared(opacity));
+            assert_eq!(
+                pixels(settings, color_elevations, (0.5, 0.5), &active),
+                plain,
+                "{opacity}% with Color by elevation {color_elevations}"
+            );
+            // Reference floors carry a hatch the open map's floors never have.
+            let [fill, hatch] = pixels(settings, color_elevations, (0.5, 0.5), &lone)[..] else {
+                unreachable!()
+            };
+            assert_ne!(fill, hatch, "{opacity}%");
+            assert_ne!(fill, plain[0]);
+            assert_ne!(hatch, plain[0]);
+        }
+    }
+}
+
+#[test]
+fn the_reference_draws_where_its_offset_puts_it() {
+    let fill = |settings: crate::compare::Settings, center, at| {
+        let drawn = pixels(Some(settings), false, center, &[at])[0];
+        let empty = pixels(None, false, center, &[at])[0];
+        (drawn, empty)
+    };
+    // The reference covers cells x -4 to 8 and z -3 to 3. Each offset moves its corner cell
+    // (-4, -3) and leaves that cell empty.
+    for (x, z) in [(2, -3), (-1, 1)] {
+        let mut settings = compared(45);
+        settings.offset.x = x;
+        settings.offset.z = z;
+        let corner = ((-4 + x) as f32 + 0.2, (-3 + z) as f32 + 0.2);
+        let (drawn, empty) = fill(settings, (0.5, -1.), corner);
+        assert_ne!(drawn, empty, "offset {x}, {z}: no fill at the moved corner");
+        let (drawn, empty) = fill(settings, (0.5, -1.), (-3.8, -2.8));
+        assert_eq!(drawn, empty, "offset {x}, {z}: fill left at the corner");
+        // The far corner, (8, 3), moves the same way.
+        let far = ((8 + x) as f32 + 0.8, (3 + z) as f32 + 0.8);
+        let (drawn, empty) = fill(settings, (4., 0.), far);
+        assert_ne!(
+            drawn, empty,
+            "offset {x}, {z}: no fill at the moved far corner"
+        );
+        let (drawn, empty) = fill(settings, (4., 0.), (8.8, 3.8));
+        assert_eq!(drawn, empty, "offset {x}, {z}: fill left at the far corner");
+    }
+    // Far across, with only the moved copy in view.
+    let mut settings = compared(45);
+    settings.offset.x = 40;
+    let (drawn, empty) = fill(settings, (40.5, 0.5), (36.2, -2.8));
+    assert_ne!(
+        drawn, empty,
+        "the moved copy should draw when only it is in view"
+    );
+}
+
+#[test]
+fn show_and_opacity_set_how_strongly_the_reference_draws() {
+    let at = [(-2.8, -1.8)];
+    let empty = pixels(None, false, (0.5, 0.5), &at)[0];
+    // Shown first, then hidden: nothing of the last frame stays.
+    let root = tempfile::tempdir().unwrap();
+    let mut h = drawn_with(root.path(), Some(compared(100)), false, (0.5, 0.5));
+    assert_ne!(map_pixel(&h, world(&h, at[0].0, at[0].1)), empty);
+    h.state_mut()
+        .canvas
+        .comparisons
+        .get_mut(ACTIVE)
+        .unwrap()
+        .visible = false;
+    h.run();
+    assert_eq!(map_pixel(&h, world(&h, at[0].0, at[0].1)), empty);
+    assert_eq!(pixels(Some(compared(0)), false, (0.5, 0.5), &at)[0], empty);
+    let alpha: Vec<u8> = [20, 45, 100]
+        .map(|opacity| pixels(Some(compared(opacity)), false, (0.5, 0.5), &at)[0].a())
+        .to_vec();
+    assert!(
+        alpha[0] < alpha[1] && alpha[1] < alpha[2],
+        "fill alpha by opacity: {alpha:?}"
+    );
+}
+
+#[test]
+fn the_layers_choose_fill_outline_and_walls() {
+    // Inside the reference, on its west edge's first dash, and on its authored wall.
+    let points = [(-2.8, -1.8), (-4., -2.9), (1.5, 0.)];
+    let empty = pixels(None, false, (0.5, 0.5), &points);
+    let alpha = 45f32 / 100.;
+    let ink = crate::compare::INK.gamma_multiply((alpha * 1.5).min(1.));
+    let drawn = |floors, outline_only, boundaries| {
+        let mut settings = compared(45);
+        settings.floors = floors;
+        settings.outline_only = outline_only;
+        settings.boundaries = boundaries;
+        pixels(Some(settings), false, (0.5, 0.5), &points)
+    };
+    let all = drawn(true, false, true);
+    assert_ne!(all[0], empty[0], "fill");
+    assert_eq!(all[2], ink, "wall");
+
+    let outline = drawn(true, true, false);
+    assert_eq!(outline[0], empty[0], "outline only still fills");
+    assert_eq!(outline[1], ink, "outline only should keep the edge dash");
+    assert_ne!(outline[2], ink, "walls layer off still draws the wall");
+
+    let none = drawn(false, false, false);
+    assert_eq!(none, empty, "floors and walls off should draw nothing");
+    let walls = drawn(false, false, true);
+    assert_eq!(walls[0], empty[0], "floors off still fills");
+    assert_eq!(walls[2], ink, "walls on without floors");
 }

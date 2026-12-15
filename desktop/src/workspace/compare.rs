@@ -5,6 +5,7 @@ use crate::Editor;
 use bdrpg::project::MapId;
 use bdrpg::spatial::Elevation;
 use bevy_egui::egui::{self, Button, RichText, Ui};
+use editor_model::EDITABLE_ELEVATIONS;
 
 fn label(editor: &Editor, id: MapId) -> String {
     let name = editor
@@ -85,6 +86,23 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) {
         return;
     };
     let band = level.unwrap_or(editor.session.elevation).rounded_level();
+    // Settings for a reference in other units would change nothing drawn, so they wait.
+    let unsupported = editor
+        .session
+        .project()
+        .maps()
+        .get(&settings.reference)
+        .and_then(|reference| {
+            compare::units(
+                editor.session.map().dungeon().dimensions(),
+                reference.dungeon().dimensions(),
+            )
+            .err()
+        });
+    let supported = unsupported.is_none();
+    let why = unsupported.map_or_else(String::new, |problem| {
+        format!("The reference isn't drawn: {problem}")
+    });
     let mut next = settings;
     let mut replace = None;
     let mut close = false;
@@ -113,43 +131,51 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) {
                 "Editing {}. Choose the map to show under it.",
                 label(editor, active)
             ));
-        ui.checkbox(&mut next.visible, "Show")
-            .on_hover_text("Hide the reference without forgetting its alignment");
+        ui.add_enabled(supported, egui::Checkbox::new(&mut next.visible, "Show"))
+            .on_hover_text("Hide the reference without forgetting its alignment")
+            .on_disabled_hover_text(&why);
         // The slider and its value lay out as one piece that the wrapping row can't split, so
         // start a new row when the label, slider and value won't fit together.
         if ui.available_size_before_wrap().x < ui.spacing().slider_width + 140. {
             ui.end_row();
         }
         let opacity_label = ui.label("Opacity").id;
-        ui.add(
+        ui.add_enabled(
+            supported,
             egui::Slider::new(&mut next.opacity, 0..=100)
                 .suffix("%")
                 .step_by(5.),
         )
-        .labelled_by(opacity_label);
+        .labelled_by(opacity_label)
+        .on_disabled_hover_text(&why);
         ui.separator();
         let cells = "Whole cells. The reference map itself never moves.";
         let x_label = ui.label("X").id;
-        ui.add(
+        ui.add_enabled(
+            supported,
             egui::DragValue::new(&mut next.offset.x)
                 .range(-MAX_OFFSET_CELLS..=MAX_OFFSET_CELLS)
                 .speed(0.1),
         )
         .labelled_by(x_label)
-        .on_hover_text(cells);
+        .on_hover_text(cells)
+        .on_disabled_hover_text(&why);
         let z_label = ui.label("Z").id;
-        ui.add(
+        ui.add_enabled(
+            supported,
             egui::DragValue::new(&mut next.offset.z)
                 .range(-MAX_OFFSET_CELLS..=MAX_OFFSET_CELLS)
                 .speed(0.1),
         )
         .labelled_by(z_label)
-        .on_hover_text(cells);
+        .on_hover_text(cells)
+        .on_disabled_hover_text(&why);
         let height_label = ui.label("Height").id;
         let mut height = f64::from(next.offset.height_tenths) / 10.;
         let limit = f64::from(MAX_HEIGHT_TENTHS) / 10.;
         if ui
-            .add(
+            .add_enabled(
+                supported,
                 egui::DragValue::new(&mut height)
                     .range(-limit..=limit)
                     .speed(0.05)
@@ -162,17 +188,22 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) {
             .on_hover_text(
                 "Elevations added to the reference's heights, in tenths. Your brush keeps its own elevation.",
             )
+            .on_disabled_hover_text(&why)
             .changed()
         {
             next.offset.height_tenths = (height * 10.).round() as i32;
         }
         if ui
-            .add_enabled(next.offset != Offset::default(), Button::new("Reset"))
+            .add_enabled(
+                supported && next.offset != Offset::default(),
+                Button::new("Reset"),
+            )
             .on_hover_text("Put the reference back on the maps' shared origin")
             .clicked()
         {
             next.offset = Offset::default();
         }
+        ui.add_enabled_ui(supported, |ui| {
         ui.menu_button("Layers", |ui| {
             ui.checkbox(&mut next.floors, "Floors");
             ui.add_enabled(
@@ -182,6 +213,8 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) {
             .on_hover_text("Draw floor edges without a fill, for crowded areas");
             ui.checkbox(&mut next.boundaries, "Walls, doors and openings")
                 .on_hover_text("Generated walls follow View › Generated walls");
+            ui.checkbox(&mut next.legend, "Legend")
+                .on_hover_text("Name both maps and the reference heights in the Map View's corner");
             ui.separator();
             let follow = settings.filter(band);
             if ui
@@ -210,13 +243,18 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) {
                 if ui
                     .add_enabled(
                         matches!(next.band, Band::Fixed(_)),
-                        egui::DragValue::new(&mut value).speed(0.1),
+                        egui::DragValue::new(&mut value)
+                            .range(EDITABLE_ELEVATIONS)
+                            .speed(0.1),
                     )
                     .changed()
                 {
                     next.band = Band::Fixed(value);
                 }
             });
+        })
+        .response
+        .on_disabled_hover_text(&why);
         });
         if ui
             .add(Button::new("×").frame(false))
