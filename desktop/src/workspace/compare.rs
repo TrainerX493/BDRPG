@@ -269,6 +269,7 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) {
         }
     });
     next.offset = next.offset.clamped();
+    next.band = next.band.clamped();
     if close {
         editor.canvas.comparisons.remove(active);
     } else if let Some(id) = replace {

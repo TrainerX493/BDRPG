@@ -163,7 +163,12 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
                 tuned = true;
                 comparing.band = match value(&arg)?.as_str() {
                     "follow" => compare::Band::Follow,
-                    n => compare::Band::Fixed(n.parse().map_err(|_| bad("--compare-band"))?),
+                    n => compare::Band::Fixed(
+                        n.parse()
+                            .ok()
+                            .filter(|n| editor_model::EDITABLE_ELEVATIONS.contains(n))
+                            .ok_or(bad("--compare-band"))?,
+                    ),
                 };
             }
             "--compare-outline" => {

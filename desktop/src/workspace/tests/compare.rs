@@ -596,9 +596,43 @@ fn strata_lines_up_on_the_landing_and_refuses_the_annex_units() {
         [0]
     );
 
+    // A cell only B1F fills (x 17, east of B2F's hall): drawn now, and bare once the reference
+    // is a map whose units differ.
+    h.state_mut()
+        .canvas
+        .set_view(crate::canvas::View::new(vec2(10., 6.5), 40.0));
+    h.run();
+    let east = (17.5, 4.5);
+    let compared = map_pixel(&h, world(&h, east.0, east.1));
+    let bare = {
+        let root = tempfile::tempdir().unwrap();
+        let mut bare = strata_harness(root.path());
+        bare.state_mut().session.elevation = Elevation::from_level(strata::B2F_BASE);
+        bare.state_mut()
+            .canvas
+            .set_view(crate::canvas::View::new(vec2(10., 6.5), 40.0));
+        bare.run();
+        map_pixel(&bare, world(&bare, east.0, east.1))
+    };
+    assert_ne!(
+        compared, bare,
+        "B1F should fill the cell east of B2F's east room"
+    );
+
     let e = h.state_mut();
     e.canvas.comparisons.set_reference(ACTIVE, MapId(3));
     h.run();
+    assert_eq!(
+        map_pixel(&h, world(&h, east.0, east.1)),
+        bare,
+        "nothing of B1F may draw under the annex's name"
+    );
+    for control in ["Show", "Opacity", "X", "Z", "Height"] {
+        assert!(
+            h.get_by_label(control).accesskit_node().is_disabled(),
+            "{control} should be greyed when units differ"
+        );
+    }
     let shown = h.state().canvas.comparisons.shown.clone().unwrap();
     assert_eq!(
         shown.unsupported,
@@ -655,6 +689,19 @@ fn compared(opacity: u8) -> crate::compare::Settings {
 }
 
 #[test]
+fn a_fixed_band_stays_within_the_editable_levels() {
+    let root = tempfile::tempdir().unwrap();
+    let mut settings = crate::compare::Settings::new(REFERENCE);
+    settings.band = crate::compare::Band::Fixed(99);
+    let mut h = drawn_with(root.path(), Some(settings), false, (0.5, 0.5));
+    h.run();
+    assert_eq!(
+        h.state().canvas.comparisons.get(ACTIVE).unwrap().band,
+        crate::compare::Band::Fixed(*editor_model::EDITABLE_ELEVATIONS.end())
+    );
+}
+
+#[test]
 fn the_reference_never_tints_the_open_maps_floors() {
     // Inside an active floor the reference also covers: off its hatch line, and on it.
     let active = [(5.3, 0.3), (5.5, 0.5)];
@@ -688,6 +735,15 @@ fn the_reference_draws_where_its_offset_puts_it() {
         let empty = pixels(None, false, center, &[at])[0];
         (drawn, empty)
     };
+    let ink = crate::compare::INK.gamma_multiply((0.45f32 * 1.5).min(1.));
+    // The authored wall at (1.5, 0) and the west edge's first dash at (-4, -2.9), as in
+    // the_layers_choose_fill_outline_and_walls, move with the floors.
+    let edges = |x: i32, z: i32| {
+        [
+            (1.5 + x as f32, z as f32),
+            (-4. + x as f32, -2.9 + z as f32),
+        ]
+    };
     // The reference covers cells x -4 to 8 and z -3 to 3. Each offset moves its corner cell
     // (-4, -3) and leaves that cell empty.
     for (x, z) in [(2, -3), (-1, 1)] {
@@ -708,6 +764,17 @@ fn the_reference_draws_where_its_offset_puts_it() {
         );
         let (drawn, empty) = fill(settings, (4., 0.), (8.8, 3.8));
         assert_eq!(drawn, empty, "offset {x}, {z}: fill left at the far corner");
+        let moved = pixels(Some(settings), false, (0.5, -1.), &edges(x, z));
+        assert_eq!(
+            moved,
+            [ink, ink],
+            "offset {x}, {z}: wall and edge at the moved place"
+        );
+        let left = pixels(Some(settings), false, (0.5, -1.), &edges(0, 0));
+        assert!(
+            left.iter().all(|&c| c != ink),
+            "offset {x}, {z}: wall or edge left behind: {left:?}"
+        );
     }
     // Far across, with only the moved copy in view.
     let mut settings = compared(45);
@@ -716,6 +783,11 @@ fn the_reference_draws_where_its_offset_puts_it() {
     assert_ne!(
         drawn, empty,
         "the moved copy should draw when only it is in view"
+    );
+    assert_eq!(
+        pixels(Some(settings), false, (40.5, 0.5), &edges(40, 0)),
+        [ink, ink],
+        "the moved copy's wall and edge should draw when only they are in view"
     );
 }
 

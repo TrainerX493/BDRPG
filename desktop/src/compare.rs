@@ -9,7 +9,7 @@ use bdrpg::metrics::Dimensions;
 use bdrpg::project::{MapId, Project};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use bevy_egui::egui::{self, pos2, vec2, Color32, Mesh, Painter, Pos2, Rect, Vec2};
-use editor_model::Session;
+use editor_model::{Session, EDITABLE_ELEVATIONS};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Reference ink: an azure kept apart from the cyan and violet navigation links, the amber
@@ -30,6 +30,18 @@ pub enum Band {
     /// One band of the reference, in its own levels, whatever band the Map View shows. The
     /// height offset changes only the heights the legend says it lands at.
     Fixed(i16),
+}
+
+impl Band {
+    /// A fixed band kept to the levels a map can be edited at.
+    pub fn clamped(self) -> Self {
+        match self {
+            Band::Fixed(band) => {
+                Band::Fixed(band.clamp(*EDITABLE_ELEVATIONS.start(), *EDITABLE_ELEVATIONS.end()))
+            }
+            Band::Follow => Band::Follow,
+        }
+    }
 }
 
 /// Where the reference sits on the active map's grid. Whole cells across, tenths up.
@@ -419,7 +431,11 @@ impl Comparisons {
         let map = reference.dungeon();
         let unsupported = units(session.map().dungeon().dimensions(), map.dimensions()).err();
         let filter = settings.filter(level.rounded_level());
-        // A hidden reference keeps its plan from the last time it was shown.
+        // A hidden reference keeps its plan from the last time it was shown. One whose units
+        // differ has none, so nothing of a reference shown before it can be drawn under its name.
+        if unsupported.is_some() {
+            self.plan = Plan::default();
+        }
         let fresh = settings.visible && unsupported.is_none();
         if fresh {
             let key = (
@@ -449,10 +465,8 @@ impl Comparisons {
         if !settings.floors || settings.outline_only {
             return;
         }
-        let (alpha, shift) = placement(&settings);
-        // The reference's own space, so culling needs no shifted copies.
-        let seen = visible.translate(-shift);
-        let to_screen = |p: Pos2| view.to_screen(frame, p + shift);
+        let place = Placement::new(&settings, frame, view, visible);
+        let (alpha, seen, to_screen) = (place.alpha, place.seen, |p: Pos2| place.to_screen(p));
         let fill = FILL.gamma_multiply(alpha * 0.6);
         // A diagonal through every other cell, so reference floors read apart from any
         // elevation colour. The stripes run on across rows; below 12 points a cell they would
@@ -500,9 +514,8 @@ impl Comparisons {
         let Some(settings) = self.drawing(session) else {
             return;
         };
-        let (alpha, shift) = placement(&settings);
-        let seen = visible.translate(-shift);
-        let to_screen = |p: Pos2| view.to_screen(frame, p + shift);
+        let place = Placement::new(&settings, frame, view, visible);
+        let (alpha, seen, to_screen) = (place.alpha, place.seen, |p: Pos2| place.to_screen(p));
         let ink = INK.gamma_multiply((alpha * 1.5).min(1.));
         let width = (0.06 * view.zoom).clamp(1.5, 3.);
         if settings.floors {
@@ -703,13 +716,35 @@ fn bar(a: Pos2, b: Pos2, width: f32) -> Rect {
     Rect::from_two_pos(a, b).expand2(half)
 }
 
-/// Fill opacity as a fraction, and the offset across in cells.
-fn placement(settings: &Settings) -> (f32, Vec2) {
-    let alpha = f32::from(settings.opacity.min(100)) / 100.;
-    (
-        alpha,
-        vec2(settings.offset.x as f32, settings.offset.z as f32),
-    )
+/// Where and how strongly the reference draws this frame, shared by both passes so its fill
+/// and its edges can't drift apart.
+struct Placement {
+    /// Opacity as a fraction.
+    alpha: f32,
+    /// The offset across, in cells.
+    shift: Vec2,
+    /// The part of the reference's own space in view, so culling needs no shifted copies.
+    seen: Rect,
+    frame: Rect,
+    view: crate::canvas::View,
+}
+
+impl Placement {
+    fn new(settings: &Settings, frame: Rect, view: crate::canvas::View, visible: Rect) -> Self {
+        let shift = vec2(settings.offset.x as f32, settings.offset.z as f32);
+        Self {
+            alpha: f32::from(settings.opacity.min(100)) / 100.,
+            shift,
+            seen: visible.translate(-shift),
+            frame,
+            view,
+        }
+    }
+
+    /// A point in the reference's own cell space, on screen.
+    fn to_screen(&self, p: Pos2) -> Pos2 {
+        self.view.to_screen(self.frame, p + self.shift)
+    }
 }
 
 /// A straight line of `width` points at any angle.

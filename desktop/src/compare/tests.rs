@@ -396,3 +396,11 @@ fn offsets_parse_whole_cells_and_heights_with_one_decimal_place() {
         assert_eq!(parse_offset(bad), None, "{bad}");
     }
 }
+
+#[test]
+fn a_fixed_band_is_kept_to_the_editable_levels() {
+    assert_eq!(Band::Fixed(99).clamped(), Band::Fixed(12));
+    assert_eq!(Band::Fixed(-40).clamped(), Band::Fixed(-12));
+    assert_eq!(Band::Fixed(3).clamped(), Band::Fixed(3));
+    assert_eq!(Band::Follow.clamped(), Band::Follow);
+}
