@@ -32,10 +32,7 @@ impl Action {
         match self {
             Self::New => dialogs::ask_folder(editor, Purpose::New),
             Self::Open => dialogs::ask_folder(editor, Purpose::Open),
-            Self::Save => {
-                let directory = editor.session.directory().to_owned();
-                dialogs::save(editor, directory, false, None, false);
-            }
+            Self::Save => dialogs::save_current(editor),
             Self::SaveAs => dialogs::ask_folder(editor, Purpose::SaveAs),
             Self::Quit => dialogs::request(editor, After::Quit),
             Self::Undo => {

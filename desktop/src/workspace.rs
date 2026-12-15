@@ -1725,6 +1725,83 @@ mod tests {
     }
 
     #[test]
+    fn paint_elevation_tab_activates_exterior_walls_only_after_navigation() {
+        for scale in [1., 1.5] {
+            for split in [true, false] {
+                for key in [Key::Space, Key::Enter] {
+                    for after in [true, false] {
+                        let root = tempfile::tempdir().unwrap();
+                        let mut h = elevation_harness(root.path(), scale);
+                        begin_elevation_input(&mut h, "3.1");
+                        h.run();
+                        let walls = h.state().session.map().dungeon().exterior_walls();
+                        let activate = |h: &mut Harness<'_, Editor>| {
+                            if key == Key::Space {
+                                h.input_mut().events.push(egui::Event::Text(" ".into()));
+                            }
+                            elevation_keys(h, &[key]);
+                        };
+                        if after {
+                            ordered_draft(&mut h, split, |h| elevation_keys(h, &[Key::Tab]));
+                            activate(&mut h);
+                        } else {
+                            ordered_draft(&mut h, split, activate);
+                            elevation_keys(&mut h, &[Key::Tab]);
+                        }
+                        h.run();
+
+                        let case = format!("{scale}× {key:?} after Tab={after} split={split}");
+                        assert!(!h.get_by_role(Role::SpinButton).is_focused(), "{case}");
+                        if after || !split || key == Key::Space {
+                            assert!(h.get_by_label("Exterior walls").is_focused(), "{case}");
+                        }
+                        let s = &mut h.state_mut().session;
+                        assert_eq!(s.elevation.tenths(), 31, "{case}");
+                        assert!(s.map().dungeon().floors().is_empty(), "{case}");
+                        assert_eq!(s.map().dungeon().exterior_walls(), walls ^ after, "{case}");
+                        assert_eq!(s.revision(), u64::from(after), "{case}");
+                        assert_eq!(s.undo(), after, "{case}");
+                        assert_eq!(s.map().dungeon().exterior_walls(), walls, "{case}");
+                        assert_eq!(s.redo(), after, "{case}");
+                        assert_eq!(s.map().dungeon().exterior_walls(), walls ^ after, "{case}");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn paint_elevation_tab_uses_the_submitted_edits_for_floor_and_fill() {
+        for mods in [egui::Modifiers::NONE, egui::Modifiers::SHIFT] {
+            for (replacement, ticks) in [(None, 32), (Some("6"), 60), (Some("-0.6"), -6)] {
+                expect_resized_elevation(Some("3.1"), ticks, ticks == -6, |h, split| {
+                    if let Some(text) = replacement {
+                        ordered_draft(h, split, elevation_select_all);
+                        ordered_draft(h, split, |h| {
+                            h.input_mut().events.push(egui::Event::Text(text.into()))
+                        });
+                    } else {
+                        ordered_draft(h, split, |h| elevation_keys(h, &[Key::ArrowUp]));
+                    }
+                    ordered_draft(h, split, |h| elevation_keys(h, &[Key::Enter]));
+                    elevation_modified_key(h, Key::Tab, mods);
+                });
+            }
+        }
+    }
+
+    #[test]
+    fn paint_elevation_tab_repeats_preserve_the_edit_before_the_first_tab() {
+        for mods in [egui::Modifiers::NONE, egui::Modifiers::SHIFT] {
+            expect_resized_elevation(Some("3.1"), 32, false, |h, split| {
+                ordered_draft(h, split, |h| elevation_keys(h, &[Key::ArrowUp]));
+                ordered_draft(h, split, |h| elevation_modified_key(h, Key::Tab, mods));
+                elevation_modified_key(h, Key::Tab, mods);
+            });
+        }
+    }
+
+    #[test]
     fn paint_elevation_tab_refuses_an_invalid_draft_without_authoring_at_the_previous_level() {
         for scale in [1., 1.5] {
             for mods in [egui::Modifiers::NONE, egui::Modifiers::SHIFT] {

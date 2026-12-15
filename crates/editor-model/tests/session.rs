@@ -113,6 +113,11 @@ fn graded_copy_switches_only_after_publication_and_keeps_the_map_and_history() {
     let loaded = Session::open(&copy, Some(active)).unwrap();
     assert_eq!(loaded.map().dungeon(), &expected);
     assert_eq!(loaded.compiled().ramps()[&NodeId(1)].to, NodeId(2));
+    let (_, v3, binding) = Project::open_with_copy(&copy).unwrap();
+    assert!(
+        v3 && binding.is_some(),
+        "explicit creation binds the same on-disk copy for later saves"
+    );
     assert!(session.undo());
     assert!(session.undo());
     assert!(!session.project().requires_v3());
@@ -125,6 +130,190 @@ fn graded_copy_switches_only_after_publication_and_keeps_the_map_and_history() {
     assert_eq!(session.map().dungeon(), &expected);
     assert!(!session.unsaved());
     assert_eq!(fs::read(source.join("project.json")).unwrap(), original);
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn smooth_paint_default_is_shared_without_persisting_or_changing_dirty_state() {
+    let root = TestDir::new();
+    let source = root.0.join("base");
+    let mut project = Project::default();
+    let a = project.add_map("A".into(), Dungeon::default()).unwrap();
+    let b = project.add_map("B".into(), Dungeon::default()).unwrap();
+    project.create_new(&source).unwrap();
+    let bytes = fs::read(source.join("project.json")).unwrap();
+    let mut editor = Session::open(&source, Some(a)).unwrap();
+    assert!(!editor.smooth_paint_default());
+    editor.set_smooth_paint_default(true);
+    assert_eq!(editor.revision(), 0);
+    assert!(!editor.unsaved() && !editor.can_undo());
+    assert!(!editor.project().requires_v3());
+
+    let mut authored = Vec::new();
+    for (map, ticks, x) in [(a, 6, 0), (b, 31, 1), (a, -6, 2)] {
+        assert!(editor.open_map(map));
+        editor.elevation = Elevation::from_tenths(ticks).unwrap();
+        assert!(editor.smooth_paint_default(), "map {map:?}, ticks {ticks}");
+        assert!(click(&mut editor, Tool::Floor, at(x, 0)));
+        let cell = Cell {
+            x,
+            z: 0,
+            level: editor.elevation,
+        };
+        let id = editor.map().dungeon().at(cell).unwrap();
+        assert!(editor.map().dungeon().smooth_uphill(id));
+        authored.push((map, id, cell));
+    }
+
+    let copy = root.0.join("copy");
+    editor.create_copy(&copy).unwrap();
+    assert!(editor.smooth_paint_default());
+    editor.set_smooth_paint_default(false);
+    editor.set_smooth_paint_default(true);
+    assert!(!editor.unsaved());
+    let opened = Session::open(&copy, None).unwrap();
+    assert!(!opened.smooth_paint_default());
+    for (map, id, cell) in authored {
+        let dungeon = opened.project().maps()[&map].dungeon();
+        assert_eq!(dungeon.at(cell), Some(id));
+        assert!(dungeon.smooth_uphill(id));
+    }
+    assert_eq!(fs::read(source.join("project.json")).unwrap(), bytes);
+}
+
+#[test]
+fn smooth_paint_default_latches_for_wide_strokes_and_only_changes_new_ids() {
+    for shape in [
+        BrushShape::Freehand,
+        BrushShape::Line,
+        BrushShape::Rectangle,
+    ] {
+        let dir = TestDir::new();
+        let mut editor = session(
+            &dir,
+            &[Cell::new(0, 0, 0), Cell::new(1, 0, 0), Cell::new(1, 0, 1)],
+        );
+        assert!(editor.set_smooth_uphill(NodeId(2), true).unwrap());
+        let original = editor.map().dungeon().floors().clone();
+        let revision = editor.revision();
+        editor.brush_shape = shape;
+        editor.brush_size = BrushSize::Two;
+        editor.set_smooth_paint_default(true);
+        editor.begin_stroke(at(0, 0));
+        editor.set_smooth_paint_default(false);
+        editor.extend_stroke(at(3, 1));
+        assert!(editor.finish_stroke().unwrap());
+        assert_eq!(editor.revision(), revision + 1);
+
+        let map = editor.map().dungeon();
+        let all = map.floors().clone();
+        let added: Vec<_> = all
+            .keys()
+            .copied()
+            .filter(|id| !original.contains_key(id))
+            .collect();
+        assert!(!added.is_empty(), "{shape:?}");
+        assert!(added.iter().all(|&id| map.smooth_uphill(id)), "{shape:?}");
+        assert!(!map.smooth_uphill(NodeId(1)));
+        assert!(map.smooth_uphill(NodeId(2)));
+        assert!(!map.smooth_uphill(NodeId(3)), "other exact elevation");
+        assert!(editor.undo());
+        assert_eq!(editor.revision(), revision);
+        assert_eq!(editor.map().dungeon().floors(), &original);
+        assert!(editor.redo());
+        assert_eq!(editor.map().dungeon().floors(), &all);
+        assert!(added
+            .iter()
+            .all(|&id| editor.map().dungeon().smooth_uphill(id)));
+
+        editor.brush_shape = BrushShape::Freehand;
+        editor.brush_size = BrushSize::One;
+        editor.begin_stroke(at(8, 0));
+        editor.set_smooth_paint_default(true);
+        assert!(editor.finish_stroke().unwrap());
+        let posted = editor.map().dungeon().at(Cell::new(8, 0, 0)).unwrap();
+        assert!(!editor.map().dungeon().smooth_uphill(posted), "{shape:?}");
+        let revision = editor.revision();
+        assert!(!click(&mut editor, Tool::Floor, at(0, 0)));
+        assert_eq!(editor.revision(), revision);
+        assert!(!editor.map().dungeon().smooth_uphill(NodeId(1)));
+        assert!(click(&mut editor, Tool::Erase, at(1, 0)));
+        assert!(!editor.map().dungeon().smooth_uphill(NodeId(2)));
+        assert!(editor.undo());
+        assert!(editor.map().dungeon().smooth_uphill(NodeId(2)));
+    }
+}
+
+#[test]
+fn smooth_paint_default_adds_fill_preferences_in_one_revision() {
+    for mode in [
+        FillMode::Contiguous,
+        FillMode::BoundaryAware,
+        FillMode::AllMatching,
+    ] {
+        let dir = TestDir::new();
+        let border: Vec<_> = ring(-2, -1, 2, 2, -1).collect();
+        let mut editor = session(&dir, &border);
+        editor.elevation = Elevation::from_level(-1);
+        editor.fill_mode = mode;
+        assert!(editor.set_smooth_uphill(NodeId(2), true).unwrap());
+        let revision = editor.revision();
+        let map = editor.map().dungeon();
+        let before = map.floors().clone();
+        editor.set_smooth_paint_default(true);
+        assert!(editor.fill(at(-2, -1)).unwrap());
+        assert_eq!(editor.revision(), revision + 1);
+        let after = editor.map().dungeon().floors().clone();
+        let new: Vec<_> = after
+            .keys()
+            .copied()
+            .filter(|id| !before.contains_key(id))
+            .collect();
+        assert_eq!(new.len(), 4);
+        let preferences = |editor: &Session| {
+            editor
+                .map()
+                .dungeon()
+                .smooth_uphill_tiles()
+                .collect::<BTreeSet<_>>()
+        };
+        let expected: BTreeSet<_> = new.into_iter().chain([NodeId(2)]).collect();
+        assert_eq!(preferences(&editor), expected, "{mode:?}");
+        editor.set_smooth_paint_default(false);
+        assert!(editor.undo());
+        assert_eq!(editor.revision(), revision);
+        assert_eq!(editor.map().dungeon().floors(), &before);
+        assert_eq!(preferences(&editor), BTreeSet::from([NodeId(2)]));
+        assert!(editor.redo());
+        assert_eq!(editor.map().dungeon().floors(), &after);
+        assert_eq!(preferences(&editor), expected);
+    }
+}
+
+#[test]
+fn smooth_paint_default_leaves_no_partial_preference_after_rejection() {
+    let dir = TestDir::new();
+    let rim: Vec<_> = ring(2, 4, 2, 1, 0).collect();
+    let mut editor = session_with(
+        &dir,
+        &rim,
+        &[Edit::Paint(NodeId(u64::MAX - 1), Cell::new(-8, -8, 0))],
+    );
+    editor.set_smooth_paint_default(true);
+    let before = editor.map().dungeon().clone();
+    let expected = MapEditError::Edit(EditError::IdExhausted);
+    assert!(matches!(editor.fill(at(2, 4)), Err(FillError::Edit(err)) if err == expected));
+    editor.begin_stroke(at(10, 0));
+    editor.extend_stroke(at(11, 0));
+    assert_eq!(editor.finish_stroke(), Err(expected));
+    assert_eq!(editor.map().dungeon(), &before);
+    assert_eq!(
+        editor.map().dungeon().next_node_id(),
+        Some(NodeId(u64::MAX))
+    );
+    assert_eq!(editor.revision(), 0);
+    assert!(!editor.unsaved() && !editor.can_undo());
+    assert!(editor.smooth_paint_default());
 }
 
 #[test]
