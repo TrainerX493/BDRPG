@@ -67,7 +67,7 @@ impl Elevation {
         }
     }
 
-    /// Color band only. Halfway between levels, round away from zero.
+    /// View and color bands only. Halfway between levels, round away from zero.
     pub const fn rounded_level(self) -> i16 {
         (self.0.signum() * ((self.0.abs() + 5) / 10)) as i16
     }

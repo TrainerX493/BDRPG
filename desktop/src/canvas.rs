@@ -2,7 +2,7 @@ use crate::inspect::{self, Target};
 use crate::palette::Outcome;
 use bdrpg::dungeon::{BoundaryKind, Dungeon};
 use bdrpg::project::MapId;
-use bdrpg::spatial::{Edge, Elevation};
+use bdrpg::spatial::{Cell, Edge, Elevation};
 use bevy::color::Color as BevyColor;
 use bevy_egui::egui::{self, pos2, vec2, Color32, Mesh, Pos2, Rect, Sense, Vec2};
 use editor_model::{nearest_edge, BrushShape, BrushSize, Session, Tool};
@@ -88,39 +88,41 @@ struct Segment {
 /// Draw data for one revision and active elevation, in cell units.
 #[derive(Default)]
 struct Plan {
-    key: Option<(MapId, u64, Elevation, bool)>,
-    floors: Vec<Rect>,
+    key: Option<(MapId, u64, Elevation, bool, bool)>,
+    columns: Vec<Cell>,
+    floors: Vec<(Rect, Elevation)>,
     ghosts: Vec<(Rect, Color32)>,
-    walls: Vec<Segment>,
-    generated: usize,
+    walls: Vec<(Edge, Option<BoundaryKind>)>,
     bounds: Option<Rect>,
 }
 
 impl Plan {
-    fn rebuild(&mut self, session: &Session, color_elevations: bool) {
+    fn rebuild(&mut self, session: &Session, color_elevations: bool, show_generated: bool) {
         let key = (
             session.map_id(),
             session.revision(),
             session.elevation,
             color_elevations,
+            show_generated,
         );
         if self.key == Some(key) {
             return;
         }
         self.key = Some(key);
         let level = session.elevation;
-        let mut cells: Vec<_> = session
-            .map()
-            .dungeon()
-            .floors()
-            .values()
-            .filter(|cell| color_elevations || cell.level.tenths().abs_diff(level.tenths()) <= 10)
-            .copied()
-            .collect();
-        // Keep one floor per column: active first, otherwise nearest, then lower.
-        cells.sort_unstable_by_key(|c| {
-            (c.z, c.x, c.level.tenths().abs_diff(level.tenths()), c.level)
-        });
+        let band = level.rounded_level();
+        let cells = &mut self.columns;
+        cells.clear();
+        cells.extend(
+            session
+                .map()
+                .dungeon()
+                .floors()
+                .values()
+                .filter(|cell| color_elevations || cell.level.rounded_level().abs_diff(band) <= 1)
+                .copied(),
+        );
+        cells.sort_unstable_by_key(|c| (c.z, c.x, inspect::view_rank(level, c.level)));
         cells.dedup_by_key(|c| (c.x, c.z));
         self.floors.clear();
         self.ghosts.clear();
@@ -133,8 +135,8 @@ impl Plan {
                 pos2(first.x as f32, first.z as f32),
                 pos2(last.x as f32 + 1.0, first.z as f32 + 1.0),
             );
-            if first.level == level {
-                self.floors.push(rect);
+            if first.level.rounded_level() == band {
+                self.floors.push((rect, first.level));
             } else {
                 let color = if color_elevations {
                     BACKGROUND.lerp_to_gamma(elevation_color(first.level), 0.4)
@@ -146,28 +148,69 @@ impl Plan {
                 self.ghosts.push((rect, color));
             }
         }
-        self.bounds = self.floors.iter().copied().reduce(|a, b| a.union(b));
+        self.bounds = self
+            .floors
+            .iter()
+            .map(|&(rect, _)| rect)
+            .reduce(Rect::union);
 
         let compiled = session.compiled();
         self.walls.clear();
-        self.walls.extend(
-            compiled
-                .generated_walls()
-                .keys()
-                .filter(|edge| edge.level() == level)
-                .map(|&edge| segment(edge, GENERATED_WALL, Style::Solid)),
-        );
-        self.generated = self.walls.len();
+        if show_generated {
+            self.walls.extend(
+                compiled
+                    .generated_walls()
+                    .keys()
+                    .filter(|edge| edge.level().rounded_level() == band)
+                    .map(|&edge| (edge, None)),
+            );
+        }
         self.walls.extend(
             compiled
                 .boundaries()
                 .iter()
-                .filter(|b| b.edge.level() == level)
-                .map(|b| {
-                    let (color, style) = boundary_look(b.boundary.kind);
-                    segment(b.edge, color, style)
-                }),
+                .filter(|b| b.edge.level().rounded_level() == band)
+                .map(|b| (b.edge, Some(b.boundary.kind))),
         );
+        self.walls.sort_unstable_by_key(|(edge, _)| {
+            (edge.endpoints(), inspect::view_rank(level, edge.level()))
+        });
+        self.walls.dedup_by_key(|(edge, _)| edge.endpoints());
+    }
+
+    fn other_height(&self, session: &Session, point: (f32, f32)) -> Option<String> {
+        let map = session.map().dungeon();
+        let brush = session.elevation;
+        if session.tool.paints_boundaries() {
+            let side = nearest_edge(point, brush).endpoints();
+            let i = self
+                .walls
+                .binary_search_by_key(&side, |(edge, _)| edge.endpoints())
+                .ok()?;
+            let (edge, kind) = self.walls[i];
+            if edge.level() == brush {
+                return None;
+            }
+            let name = match kind {
+                Some(kind) => format!("{kind:?} #{}", map.boundaries()[&edge].id.0),
+                None => "Generated wall".to_owned(),
+            };
+            return Some(format!("{name} at {} · Brush {brush}", edge.level()));
+        }
+        let column = (point.1.floor() as i32, point.0.floor() as i32);
+        let i = self
+            .columns
+            .binary_search_by_key(&column, |c| (c.z, c.x))
+            .ok()?;
+        let cell = self.columns[i];
+        if cell.level == brush || cell.level.rounded_level() != brush.rounded_level() {
+            return None;
+        }
+        Some(format!(
+            "Tile Space #{} at {} · Empty at {brush}",
+            map.at(cell)?.0,
+            cell.level
+        ))
     }
 }
 
@@ -400,7 +443,8 @@ impl Canvas {
             .map
             .replace(session.map_id())
             .is_some_and(|map| map != session.map_id());
-        self.plan.rebuild(session, self.color_elevations);
+        self.plan
+            .rebuild(session, self.color_elevations, self.show_generated);
         let mut view = match self.camera {
             Camera::Initial => initial_view(frame, self.plan.bounds),
             Camera::FrameMap => fit(frame, self.plan.bounds),
@@ -601,7 +645,8 @@ impl Canvas {
             self.drawing = false;
             session.cancel_stroke();
         }
-        self.plan.rebuild(session, self.color_elevations);
+        self.plan
+            .rebuild(session, self.color_elevations, self.show_generated);
 
         let hover = response.hover_pos().map(pointer);
         self.paint(ui, frame, view, session, hover, outliner_open);
@@ -636,7 +681,7 @@ impl Canvas {
         } else {
             FLOOR
         };
-        let floors = self.plan.floors.iter().map(|&rect| (rect, active));
+        let floors = self.plan.floors.iter().map(|&(rect, _)| (rect, active));
         for (floor, color) in self.plan.ghosts.iter().copied().chain(floors) {
             if floor.intersects(visible) {
                 let mut rect = view.rect_to_screen(frame, floor);
@@ -676,7 +721,10 @@ impl Canvas {
                     pos2(right as f32 + 1.0, bottom as f32 + 1.0),
                 );
                 if stroke.tool() == Tool::Erase {
-                    for &floor in &self.plan.floors {
+                    for &(floor, level) in &self.plan.floors {
+                        if level != session.elevation {
+                            continue;
+                        }
                         let overlap = floor.intersect(area).intersect(visible);
                         if overlap.is_positive() {
                             mesh.add_colored_rect(view.rect_to_screen(frame, overlap), color);
@@ -711,12 +759,17 @@ impl Canvas {
                 .iter()
                 .map(move |&edge| segment(edge, color, style))
         });
-        let first = if self.show_generated {
-            0
-        } else {
-            self.plan.generated
-        };
-        for wall in self.plan.walls[first..].iter().copied().chain(preview) {
+        let generated = self
+            .plan
+            .walls
+            .iter()
+            .filter(|(_, kind)| kind.is_none())
+            .map(|&(edge, _)| segment(edge, GENERATED_WALL, Style::Solid));
+        let painted = self.plan.walls.iter().filter_map(|&(edge, kind)| {
+            let (color, style) = boundary_look(kind?);
+            Some(segment(edge, color, style))
+        });
+        for wall in generated.chain(painted).chain(preview) {
             let extent = Rect::from_two_pos(wall.a, wall.b).expand(margin);
             if !extent.intersects(visible) {
                 continue;
@@ -793,6 +846,30 @@ impl Canvas {
             }
             return;
         }
+        if let Some(point) = hover.filter(|_| session.stroke().is_none()) {
+            if let Some(hint) = self.plan.other_height(session, point) {
+                let text = painter.layout(
+                    hint,
+                    egui::FontId::proportional(13.),
+                    HOVER_SIDE,
+                    (frame.width() - 16.).max(1.),
+                );
+                let mut pos = frame.left_bottom() + vec2(8., -text.size().y - 8.);
+                let cursor = view.to_screen(frame, pos2(point.0, point.1));
+                if Rect::from_min_size(pos, text.size())
+                    .expand(8.)
+                    .contains(cursor)
+                {
+                    pos.y = cursor.y - text.size().y - 12.;
+                }
+                painter.rect_filled(
+                    Rect::from_min_size(pos, text.size()).expand(4.),
+                    2.,
+                    BACKGROUND,
+                );
+                painter.galley(pos, text, HOVER_SIDE);
+            }
+        }
         match hover {
             Some(point) if session.tool.paints_boundaries() && session.stroke().is_none() => {
                 let preview = session.preview_stroke(point);
@@ -819,10 +896,19 @@ impl Canvas {
                     pos2(x.floor() + offset, z.floor() + offset),
                     Vec2::splat(size.width() as f32),
                 );
+                let color = if !session.editable()
+                    || (session.tool == Tool::Erase
+                        && session.stroke().is_none()
+                        && !session.would_change((x, z)))
+                {
+                    HOVER.gamma_multiply(0.3)
+                } else {
+                    HOVER
+                };
                 painter.rect_stroke(
                     view.rect_to_screen(frame, cell),
                     0.0,
-                    egui::Stroke::new(1.0, HOVER),
+                    egui::Stroke::new(1.0, color),
                     egui::StrokeKind::Inside,
                 );
             }
@@ -1023,6 +1109,11 @@ fn stacked_row(path: &std::path::Path) -> Session {
 fn floor_row(canvas: &mut Canvas, session: &mut Session) -> [Color32; 6] {
     canvas.show_grid = false;
     canvas.show_generated = false;
+    sample_row(canvas, session, 0.5)
+}
+
+#[cfg(test)]
+fn sample_row(canvas: &mut Canvas, session: &mut Session, z: f32) -> [Color32; 6] {
     let input = egui::RawInput {
         screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(640., 320.))),
         ..Default::default()
@@ -1038,7 +1129,7 @@ fn floor_row(canvas: &mut Canvas, session: &mut Session) -> [Color32; 6] {
             for quad in mesh.vertices.as_chunks::<4>().0 {
                 let rect = Rect::from_two_pos(quad[0].pos, quad[3].pos);
                 for (x, color) in row.iter_mut().enumerate() {
-                    if rect.contains(view.to_screen(frame, pos2(x as f32 + 0.5, 0.5))) {
+                    if rect.contains(view.to_screen(frame, pos2(x as f32 + 0.5, z))) {
                         *color = quad[0].color;
                     }
                 }
@@ -1088,7 +1179,7 @@ fn adjacent_elevations_are_faint_and_do_not_extend_framing_or_erase() {
 }
 
 #[test]
-fn fractional_elevations_round_only_for_color() {
+fn view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors() {
     let root = tempfile::tempdir().unwrap();
     let mut session = Session::create(root.path()).unwrap();
     let mut canvas = Canvas::new(None);
@@ -1100,7 +1191,7 @@ fn fractional_elevations_round_only_for_color() {
     session.elevation = Elevation::from_level(0);
     assert_eq!(
         floor_row(&mut canvas, &mut session),
-        [BELOW, ABOVE, BELOW, BELOW, ABOVE, BACKGROUND]
+        [BELOW, ABOVE, BELOW, FLOOR, ABOVE, BELOW]
     );
     canvas.color_elevations = true;
     let [negative, positive, tie, zero, one, minus_one] = floor_row(&mut canvas, &mut session);
@@ -1109,6 +1200,148 @@ fn fractional_elevations_round_only_for_color() {
     assert_ne!(negative, zero);
     session.elevation = Elevation::from_tenths(1).unwrap();
     assert_eq!(floor_row(&mut canvas, &mut session)[2], positive);
+}
+
+#[test]
+fn view_band_frames_whole_groups_but_erase_only_previews_the_exact_height() {
+    for sign in [-1, 1] {
+        let root = tempfile::tempdir().unwrap();
+        let mut session = Session::create(root.path()).unwrap();
+        let mut canvas = Canvas::new(None);
+        let height = |n: i32| Elevation::from_tenths(sign * n).unwrap();
+        for (x, n) in [(0, 4), (1, 5), (2, 14), (2, 4), (3, 15), (4, 24), (5, 25)] {
+            session.elevation = height(n);
+            session.begin_stroke((x as f32 + 0.5, 0.5));
+            assert!(session.finish_stroke().unwrap());
+        }
+        let (low, high) = if sign == 1 {
+            (BELOW, ABOVE)
+        } else {
+            (ABOVE, BELOW)
+        };
+        session.elevation = height(5);
+        let row = floor_row(&mut canvas, &mut session);
+        assert_eq!(row, [low, FLOOR, FLOOR, high, high, BACKGROUND]);
+        assert_eq!(canvas.drawn.unwrap().1.center, vec2(2., 0.5));
+
+        session.tool = Tool::Erase;
+        session.brush_shape = BrushShape::Rectangle;
+        session.begin_stroke((0.5, 0.5));
+        session.extend_stroke((5.5, 0.5));
+        assert_eq!(
+            floor_row(&mut canvas, &mut session),
+            [low, STROKE_ERASE, FLOOR, high, high, BACKGROUND]
+        );
+        assert!(session.finish_stroke().unwrap());
+        assert_eq!(session.map().dungeon().floors().len(), 6);
+        assert!(session.undo());
+        canvas.color_elevations = true;
+        canvas.frame_map();
+        let colored = floor_row(&mut canvas, &mut session);
+        assert_eq!(colored[1], elevation_color(height(5)));
+        assert_eq!(colored[2], colored[1]);
+        assert_ne!(colored[5], BACKGROUND);
+        assert_eq!(canvas.drawn.unwrap().1.center, vec2(2., 0.5));
+
+        session.elevation = height(15);
+        canvas.frame_map();
+        canvas.color_elevations = false;
+        assert_eq!(
+            floor_row(&mut canvas, &mut session),
+            [BACKGROUND, low, low, FLOOR, FLOOR, high]
+        );
+        assert_eq!(canvas.drawn.unwrap().1.center, vec2(4., 0.5));
+    }
+}
+
+#[test]
+fn view_band_walls_project_one_side_and_hiding_generated_reveals_painted_sides() {
+    let root = tempfile::tempdir().unwrap();
+    let mut session = Session::create(root.path()).unwrap();
+    let mut canvas = Canvas::new(None);
+    canvas.show_grid = false;
+    session.set_exterior_walls(true).unwrap();
+    for (ticks, tool) in [
+        (4, Tool::Door),
+        (5, Tool::Opening),
+        (14, Tool::Wall),
+        (10, Tool::Floor),
+    ] {
+        session.elevation = Elevation::from_tenths(ticks).unwrap();
+        session.tool = Tool::Floor;
+        session.begin_stroke((0.5, 0.5));
+        assert!(session.finish_stroke().unwrap());
+        if tool != Tool::Floor {
+            session.tool = tool;
+            session.begin_stroke((0.5, 0.01));
+            assert!(session.finish_stroke().unwrap());
+        }
+    }
+    let revision = session.revision();
+    for (ticks, show_generated, expected) in [
+        (6, true, OPENING),
+        (10, true, GENERATED_WALL),
+        (10, false, WALL),
+        (10, true, GENERATED_WALL),
+        (4, true, DOOR),
+        (15, true, BELOW),
+    ] {
+        session.elevation = Elevation::from_tenths(ticks).unwrap();
+        canvas.show_generated = show_generated;
+        assert_eq!(
+            sample_row(&mut canvas, &mut session, 0.01)[0],
+            expected,
+            "{ticks}, {show_generated}"
+        );
+    }
+    assert_eq!(session.revision(), revision);
+}
+
+#[test]
+fn view_band_extreme_neighbors_do_not_wrap_or_round_into_editability() {
+    use bdrpg::dungeon::{Edit, NodeId};
+    use bdrpg::project::Project;
+    use bdrpg::spatial::Cell;
+    let root = tempfile::tempdir().unwrap();
+    let min = Elevation::MIN_TENTHS;
+    let max = Elevation::MAX_TENTHS;
+    let edits: Vec<_> = [min, min + 5, min + 15, max - 15, max - 5, max]
+        .into_iter()
+        .enumerate()
+        .map(|(x, ticks)| {
+            Edit::Paint(
+                NodeId(x as u64 + 1),
+                Cell {
+                    x: x as i32,
+                    z: 0,
+                    level: Elevation::from_tenths(ticks).unwrap(),
+                },
+            )
+        })
+        .collect();
+    let mut project = Project::default();
+    project
+        .add_map(
+            "Extremes".into(),
+            Dungeon::default().edited(&edits).unwrap(),
+        )
+        .unwrap();
+    let path = root.path().join("copy");
+    project.create_new(&path).unwrap();
+    let mut session = Session::open(&path, None).unwrap();
+    let mut canvas = Canvas::new(None);
+    session.elevation = Elevation::from_level(i16::MIN);
+    assert_eq!(
+        floor_row(&mut canvas, &mut session),
+        [FLOOR, FLOOR, ABOVE, BACKGROUND, BACKGROUND, BACKGROUND]
+    );
+    assert!(!session.editable());
+    session.elevation = Elevation::from_level(i16::MAX);
+    assert_eq!(
+        floor_row(&mut canvas, &mut session),
+        [BACKGROUND, BACKGROUND, BACKGROUND, BELOW, FLOOR, FLOOR]
+    );
+    assert!(!session.editable());
 }
 
 #[test]

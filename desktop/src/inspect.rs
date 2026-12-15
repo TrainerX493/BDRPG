@@ -68,13 +68,22 @@ pub(crate) fn representative(map: &Dungeon, edge: Edge) -> Option<(Cell, Side)> 
         .map(|(_, cell, side)| (cell, side))
 }
 
+// The drawn surface and the first hit must agree, even across a rounding boundary.
+pub(crate) fn view_rank(brush: Elevation, level: Elevation) -> (u16, u32, Elevation) {
+    (
+        brush.rounded_level().abs_diff(level.rounded_level()),
+        brush.tenths().abs_diff(level.tenths()),
+        level,
+    )
+}
+
 pub(crate) fn hits(map: &Dungeon, at: Pos2, level: Elevation, zoom: f32) -> Vec<Target> {
     if !at.is_finite() || !zoom.is_finite() || zoom <= 0. {
         return Vec::new();
     }
     let (x, z) = (f64::from(at.x), f64::from(at.y));
     let in_column = |cell: &Cell| f64::from(cell.x) == x.floor() && f64::from(cell.z) == z.floor();
-    let rank = |e: Elevation| (e.tenths().abs_diff(level.tenths()), e);
+    let rank = |e| view_rank(level, e);
     let mut picks = Vec::new();
 
     // Four points, at least half a wall wide but never more than a fifth of a cell.
@@ -136,6 +145,39 @@ mod tests {
         let pick = |level| hits(&map, pos2(-1.25, 3.5), Elevation::from_level(level), 24.);
         assert_eq!(pick(0), [Tile(NodeId(2)), Tile(NodeId(1)), Tile(NodeId(3))]);
         assert_eq!(pick(1), [Tile(NodeId(1)), Tile(NodeId(2)), Tile(NodeId(3))]);
+    }
+
+    #[test]
+    fn view_band_prefers_its_own_floors_then_neighbours_with_exact_lower_ties() {
+        let edits: Vec<_> = [4, 5, 7, 9, 13, 15, -4, 25]
+            .into_iter()
+            .enumerate()
+            .map(|(i, ticks)| {
+                Edit::Paint(
+                    NodeId(i as u64 + 1),
+                    Cell {
+                        x: 0,
+                        z: 0,
+                        level: Elevation::from_tenths(ticks).unwrap(),
+                    },
+                )
+            })
+            .collect();
+        let map = Dungeon::default().edited(&edits).unwrap();
+        let pick = |ticks| {
+            hits(
+                &map,
+                pos2(0.5, 0.5),
+                Elevation::from_tenths(ticks).unwrap(),
+                32.,
+            )
+        };
+        assert_eq!(pick(5), [2, 3, 4, 5, 1, 7, 6, 8].map(|id| Tile(NodeId(id))));
+        assert_eq!(pick(8), [3, 4, 2, 5, 1, 6, 7, 8].map(|id| Tile(NodeId(id))));
+        assert_eq!(
+            pick(14),
+            [5, 4, 3, 2, 6, 1, 7, 8].map(|id| Tile(NodeId(id)))
+        );
     }
 
     #[test]
