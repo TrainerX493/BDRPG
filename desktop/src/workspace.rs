@@ -777,6 +777,18 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) {
                 .err()
                 .map(|err| format!("Exterior walls rejected: {err}"));
         }
+        if matches!(session.tool, Tool::Floor | Tool::Fill) {
+            let mut smooth = session.smooth_paint_default();
+            let choice = ui.add_enabled(
+                ready && session.editable(),
+                egui::Checkbox::new(&mut smooth, "Smooth for new floors"),
+            )
+            .on_hover_text("Off: stepped. On: request Smooth uphill for new floors on any map. Existing floors keep their settings.")
+            .on_disabled_hover_text("Choose an editable elevation first.");
+            if choice.changed() {
+                session.set_smooth_paint_default(smooth);
+            }
+        }
         ui.separator();
         match session.tool {
             Tool::Door => {
@@ -2028,6 +2040,152 @@ mod tests {
             assert_eq!(h.state().session.elevation.tenths(), 119, "{input}");
         }
         assert!(!h.state().session.unsaved());
+    }
+
+    const NEW_FLOORS: &str = "Smooth for new floors";
+
+    #[test]
+    fn smooth_brush_is_shared_by_floor_fill_bands_and_tabs_without_editing() {
+        for scale in [1., 1.5] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = elevation_harness(root.path(), scale);
+            let session = &mut h.state_mut().session;
+            let second = session.add_map("Loft").unwrap();
+            session.save().unwrap();
+            h.run();
+            let checked = |h: &Harness<'_, Editor>| {
+                h.get_by_label(NEW_FLOORS).accesskit_node().toggled() == Some(Toggled::True)
+            };
+            assert!(!checked(&h));
+            assert!(!h.get_by_label(NEW_FLOORS).is_focused());
+            for size in [vec2(1366., 768.), vec2(1280., 720.)] {
+                h.set_size(size / scale);
+                h.run();
+                let frame = h.state().canvas.drawn.unwrap().0;
+                let box_rect = h.get_by_label(NEW_FLOORS).rect();
+                let exterior = h.get_by_label("Exterior walls").rect();
+                assert!(box_rect.left() >= frame.left() && box_rect.right() <= frame.right());
+                assert!(box_rect.bottom() <= frame.top() && !box_rect.intersects(exterior));
+                assert!(frame.height() >= crate::palette::SIZE.y);
+                assert!(h.output().shapes.iter().any(|shape| matches!(&shape.shape,
+                    egui::Shape::Text(text) if text.galley.text() == NEW_FLOORS
+                    && !text.galley.elided && shape.clip_rect.expand(1.).contains_rect(text.visual_bounding_rect())
+                )));
+            }
+
+            begin_elevation_input(&mut h, "1.4");
+            h.run();
+            h.get_by_label(NEW_FLOORS).click();
+            h.run();
+            assert!(checked(&h));
+            h.get_by_label("Band 1");
+            assert_eq!(h.state().session.elevation.tenths(), 14);
+            brush(&h, "Erase").click();
+            h.run();
+            assert!(h.query_by_label(NEW_FLOORS).is_none());
+            brush(&h, "Fill").click();
+            h.run();
+            assert!(checked(&h));
+            h.get_by_role_and_label(Role::Button, "2  Loft").focus();
+            h.run();
+            h.key_press(Key::Enter);
+            h.run();
+            assert_eq!(h.state().session.map_id(), second);
+            for ticks in [0, 31, -5, -121] {
+                h.state_mut().session.elevation = Elevation::from_tenths(ticks).unwrap();
+                h.run();
+                assert!(checked(&h));
+                assert_eq!(
+                    h.get_by_label(NEW_FLOORS).accesskit_node().is_disabled(),
+                    ticks == -121
+                );
+            }
+            h.state_mut().session.elevation = "3.1".parse().unwrap();
+            h.run();
+            h.get_by_label(NEW_FLOORS).click();
+            h.run();
+            h.get_by_role_and_label(Role::Button, "1 · Map 1").click();
+            h.run();
+            assert_eq!(h.state().session.elevation.tenths(), 14);
+            assert!(!checked(&h));
+            let s = &h.state().session;
+            assert!(!s.unsaved() && !s.can_undo() && !s.needs_copy());
+            assert_eq!(s.revision(), 0);
+        }
+    }
+
+    #[test]
+    fn smooth_brush_tab_and_first_typed_press_create_one_undoable_floor_or_fill() {
+        use bdrpg::spatial::Cell;
+        for (tool, input) in [(Tool::Floor, "0.5"), (Tool::Fill, "-0.6")] {
+            for scale in [1., 1.5] {
+                let root = tempfile::tempdir().unwrap();
+                let mut h = elevation_harness(root.path(), scale);
+                let session = &mut h.state_mut().session;
+                let level = input.parse().unwrap();
+                if tool == Tool::Fill {
+                    session.elevation = level;
+                    for point in [(-0.5, 0.5), (1.5, 0.5), (0.5, -0.5), (0.5, 1.5)] {
+                        session.begin_stroke(point);
+                        assert!(session.finish_stroke().unwrap());
+                    }
+                }
+                session.tool = tool;
+                let before = session.revision();
+                h.run();
+                begin_elevation_input(&mut h, "3.1");
+                h.run();
+                h.key_press(Key::Tab);
+                h.run();
+                assert!(h.get_by_label("Exterior walls").is_focused());
+                h.key_press(Key::Tab);
+                h.run();
+                assert!(h.get_by_label(NEW_FLOORS).is_focused());
+                h.key_press(Key::Space);
+                h.run();
+                assert!(h.state().session.smooth_paint_default());
+                assert_eq!(h.state().session.revision(), before);
+                begin_elevation_input(&mut h, input);
+                let at = tile_center(&h, 0, 0) - vec2(0., 18.);
+                elevation_button(&mut h, at, true);
+                h.run();
+                assert_eq!(h.state().session.elevation, level);
+                assert_eq!(
+                    h.state().session.revision(),
+                    before + u64::from(tool == Tool::Fill)
+                );
+                elevation_button(&mut h, at, false);
+                h.run();
+                let s = &mut h.state_mut().session;
+                let cell = Cell { x: 0, z: 0, level };
+                let id = s.map().dungeon().at(cell).unwrap();
+                assert_eq!(s.revision(), before + 1);
+                assert_eq!(
+                    s.map().dungeon().smooth_uphill_tiles().collect::<Vec<_>>(),
+                    [id]
+                );
+                assert!(s.undo());
+                assert_eq!(s.revision(), before);
+                assert!(s.map().dungeon().at(cell).is_none());
+                assert!(s.redo());
+                assert_eq!(s.map().dungeon().at(cell), Some(id));
+                assert!(s.map().dungeon().smooth_uphill(id));
+                #[cfg(target_os = "linux")]
+                {
+                    let copy = root.path().join("copy");
+                    s.create_copy(&copy).unwrap();
+                    assert!(s.smooth_paint_default());
+                    h.state_mut()
+                        .replace_session(Session::open(&copy, None).unwrap());
+                    h.run();
+                    assert_eq!(
+                        h.get_by_label(NEW_FLOORS).accesskit_node().toggled(),
+                        Some(Toggled::False)
+                    );
+                    assert!(h.state().session.map().dungeon().smooth_uphill(id));
+                }
+            }
+        }
     }
 
     #[test]

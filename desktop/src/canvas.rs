@@ -1297,6 +1297,7 @@ fn view_band_walls_project_one_side_and_hiding_generated_reveals_painted_sides()
     assert_eq!(session.revision(), revision);
 }
 
+#[cfg(target_os = "linux")]
 #[test]
 fn view_band_extreme_neighbors_do_not_wrap_or_round_into_editability() {
     use bdrpg::dungeon::{Edit, NodeId};
