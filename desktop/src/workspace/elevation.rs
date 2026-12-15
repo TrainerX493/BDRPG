@@ -70,6 +70,45 @@ fn formatted(ui: &Ui, level: Elevation) -> String {
     ui.style().number_formatter.format(number(level), 1..=1)
 }
 
+// A nudge replaces the displayed number, not the user's selection. Keep
+// both directed ends at the same field edge or decimal-relative position.
+fn write_adjusted_text(text: &mut String, cursor: &mut CCursorRange, adjusted: String) {
+    if *text == adjusted {
+        return;
+    }
+    let first_digit = |s: &str| s.chars().position(|c| c.is_ascii_digit()).unwrap_or(0);
+    let decimal = |s: &str| {
+        s.split_once('.')
+            .map_or(s, |(whole, _)| whole)
+            .chars()
+            .count()
+    };
+    let old_body = text.trim_end();
+    let old_decimal = decimal(old_body);
+    let new_decimal = decimal(&adjusted);
+    let old_start = first_digit(text);
+    let new_start = first_digit(&adjusted);
+    let old_len = text.chars().count();
+    let old_body_len = old_body.chars().count();
+    let new_len = adjusted.chars().count();
+
+    for edge in [&mut cursor.primary, &mut cursor.secondary] {
+        let at = edge.index.0;
+        let mapped = if at == 0 || at < old_start {
+            0
+        } else if at >= old_len || at > old_body_len {
+            new_len
+        } else if at <= old_decimal {
+            new_decimal.saturating_sub(old_decimal - at).max(new_start)
+        } else {
+            (new_decimal + (at - old_decimal)).min(new_len)
+        };
+        edge.index = CCursor::new(mapped).index;
+    }
+    cursor.h_pos = None;
+    *text = adjusted;
+}
+
 fn step(level: Elevation, delta: i32) -> Option<Elevation> {
     let min = 10 * i32::from(*EDITABLE_ELEVATIONS.start());
     let max = 10 * i32::from(*EDITABLE_ELEVATIONS.end());
@@ -244,7 +283,7 @@ fn ordered_prefix(ui: &Ui, id: Id, draft: &mut Draft, height: &mut Elevation) ->
             };
             if let Some(level) = value {
                 *height = level;
-                draft.text = formatted(ui, level);
+                write_adjusted_text(&mut draft.text, &mut cursor, formatted(ui, level));
                 draft.edited = false;
                 resolved = Some(true);
             }
@@ -406,4 +445,47 @@ pub(super) fn field(
         ui.data_mut(|data| data.insert_temp(draft_id, draft));
     }
     !(cancelled || rejected || interrupted || map_press && widget.has_focus())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn paint_elevation_nudge_preserves_selection_edges_for_every_tick() {
+        let style = egui::Style::default();
+        let formatted = |value| style.number_formatter.format(number(value), 1..=1);
+        for ticks in -120..=120 {
+            let before = Elevation::from_tenths(ticks).unwrap();
+            let original = formatted(before);
+            let len = original.chars().count();
+            let dot = original.chars().position(|c| c == '.').unwrap();
+            for delta in [-1, 1] {
+                let level = step(before, delta).unwrap();
+                assert_eq!(level.tenths(), (ticks + delta).clamp(-120, 120));
+                let adjusted = formatted(level);
+                let new_len = adjusted.chars().count();
+                let new_dot = adjusted.chars().position(|c| c == '.').unwrap();
+                for (from, to) in [
+                    ([len, 0], [new_len, 0]),
+                    ([0, len], [0, new_len]),
+                    ([len, len], [new_len, new_len]),
+                    ([0, 0], [0, 0]),
+                    ([dot, dot + 1], [new_dot, new_dot + 1]),
+                ] {
+                    let mut text = original.clone();
+                    let mut cursor =
+                        CCursorRange::two(CCursor::new(from[1]), CCursor::new(from[0]));
+                    write_adjusted_text(&mut text, &mut cursor, adjusted.clone());
+                    assert_eq!(parse(&text), Some(level));
+                    assert_eq!(
+                        [cursor.primary.index.0, cursor.secondary.index.0],
+                        to,
+                        "{ticks} → {}, selection {from:?}",
+                        level.tenths()
+                    );
+                }
+            }
+        }
+    }
 }
