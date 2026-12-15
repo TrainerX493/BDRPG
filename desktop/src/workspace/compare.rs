@@ -115,6 +115,11 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) {
             ));
         ui.checkbox(&mut next.visible, "Show")
             .on_hover_text("Hide the reference without forgetting its alignment");
+        // The slider and its value lay out as one piece that the wrapping row can't split, so
+        // start a new row when the label, slider and value won't fit together.
+        if ui.available_size_before_wrap().x < ui.spacing().slider_width + 140. {
+            ui.end_row();
+        }
         let opacity_label = ui.label("Opacity").id;
         ui.add(
             egui::Slider::new(&mut next.opacity, 0..=100)
