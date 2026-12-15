@@ -548,3 +548,57 @@ fn number_fields_keep_delete_and_cut_from_the_first_click() {
         }
     }
 }
+
+fn pasting_hall(root: &std::path::Path) -> Harness<'static, Editor> {
+    let (mut h, _, _) = workspace(root);
+    select_hall(&mut h);
+    key(&mut h, Modifiers::COMMAND, egui::Key::C);
+    key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    assert!(h.state().canvas.selecting.pasting());
+    h
+}
+
+#[test]
+fn paste_previews_the_draft_elevation_before_the_first_click() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = pasting_hall(root.path());
+    let spot = tile_center(&h, 1, 0);
+    let caption = |h: &mut Harness<'_, Editor>| {
+        h.hover_at(spot);
+        h.run();
+        h.output()
+            .shapes
+            .iter()
+            .find_map(|s| match &s.shape {
+                egui::Shape::Text(t) if t.galley.text().contains("°") => {
+                    Some(t.galley.text().to_owned())
+                }
+                _ => None,
+            })
+            .expect("paste readout")
+    };
+    let clash = caption(&mut h);
+    assert!(clash.starts_with("0° · elevation 0 · can't paste"));
+    begin_elevation_input(&mut h, "1");
+    assert_eq!(caption(&mut h), "0° · elevation 1");
+    assert_eq!(h.state().session.elevation, Elevation::from_level(0));
+    key(&mut h, Modifiers::COMMAND, egui::Key::A);
+    h.input_mut().events.push(Event::Text("0".into()));
+    assert_eq!(caption(&mut h), clash);
+    key(&mut h, Modifiers::COMMAND, egui::Key::A);
+    h.input_mut().events.push(Event::Text("1".into()));
+    assert_eq!(caption(&mut h), "0° · elevation 1");
+    key(&mut h, Modifiers::NONE, egui::Key::Escape);
+    assert_eq!(h.state().session.elevation, Elevation::from_level(0));
+    assert_eq!(h.state().session.revision(), 0);
+    assert!(!h.state().canvas.selecting.pasting());
+
+    key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    begin_elevation_input(&mut h, "1");
+    assert_eq!(caption(&mut h), "0° · elevation 1");
+    click(&mut h, spot, PointerButton::Primary);
+    assert_eq!(h.state().session.elevation, Elevation::from_level(1));
+    assert_eq!(floors(&h), 12);
+    assert_eq!(h.state().session.revision(), 1);
+    assert!(caption(&mut h).starts_with("0° · elevation 1 · can't paste"));
+}

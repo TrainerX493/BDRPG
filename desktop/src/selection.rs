@@ -203,18 +203,24 @@ impl Selecting {
     }
 
     /// Where the clipboard would land under `point`, in cell units.
-    pub fn placement(&mut self, session: &Session, point: (f32, f32)) -> Option<&Placement> {
-        let origin = session.clipboard()?.origin_for(point);
+    fn placement(
+        &mut self,
+        session: &Session,
+        point: (f32, f32),
+        level: Elevation,
+    ) -> Option<&Placement> {
+        let copy = session.clipboard()?;
+        let origin = copy.origin_for(point);
         let key = (
             session.map_id(),
             session.revision(),
-            session.elevation,
+            level,
             origin,
             session.orientation(),
             self.copies,
         );
         if self.placement.as_ref().is_none_or(|(k, _)| *k != key) {
-            self.placement = Some((key, session.placement(origin)?));
+            self.placement = Some((key, copy.place(session.map().dungeon(), origin, level)));
         }
         self.placement.as_ref().map(|(_, placement)| placement)
     }
@@ -227,6 +233,7 @@ impl Selecting {
         view: View,
         session: &Session,
         hover: Option<(f32, f32)>,
+        level: Elevation,
     ) {
         let rect = |world: Rect| {
             Rect::from_min_max(
@@ -293,9 +300,8 @@ impl Selecting {
             ));
         }
         let orientation = session.orientation();
-        let level = session.elevation;
         if let Some(point) = hover.filter(|_| self.pasting) {
-            if let Some(placement) = self.placement(session, point) {
+            if let Some(placement) = self.placement(session, point, level) {
                 let dashed = placement.floors.len() <= DASHED_CELLS;
                 let mut bounds = Rect::NOTHING;
                 for &(cell, ok) in &placement.floors {
@@ -332,7 +338,7 @@ impl Selecting {
                     labels.push((
                         rect(bounds),
                         Align::Center,
-                        readout(orientation, level, placement),
+                        readout(orientation, placement),
                         if placement.valid() { PASTE } else { BLOCKED },
                     ));
                     painter.add(egui::Shape::mesh(std::mem::take(&mut mesh)));
@@ -442,16 +448,12 @@ pub fn describe(area: CellRect, contents: &Contents) -> String {
     )
 }
 
-fn readout(
-    orientation: editor_model::Orientation,
-    level: Elevation,
-    placement: &Placement,
-) -> String {
+fn readout(orientation: editor_model::Orientation, placement: &Placement) -> String {
     let mut text = format!("{}°", orientation.degrees());
     if orientation.mirrored {
         text += " mirrored";
     }
-    text += &format!(" · elevation {level}");
+    text += &format!(" · elevation {}", placement.level);
     if let Some(problem) = placement.problems.first() {
         text += &format!(" · can't paste: {problem}");
     }

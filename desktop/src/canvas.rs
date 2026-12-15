@@ -941,7 +941,8 @@ impl Canvas {
                 }
             }
         }
-        self.selecting.paint(&painter, frame, view, session, hover);
+        self.selecting
+            .paint(&painter, frame, view, session, hover, brush);
         if self.inspection.picking || self.selecting.pasting() {
             return;
         }
