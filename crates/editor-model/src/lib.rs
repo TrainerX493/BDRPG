@@ -9,7 +9,7 @@ pub use stroke::{nearest_edge, BrushShape, BrushSize, Point, Stroke, Tool};
 
 use bdrpg::dungeon::{BoundaryId, Dungeon, Edit, EditError, NodeId};
 use bdrpg::navigation::{CompiledMap, FollowError, LinkId, Obstruction, Travel, Traversal};
-use bdrpg::project::{MapEditError, MapId, Project, ProjectMap};
+use bdrpg::project::{CopySaveError, MapEditError, MapId, Project, ProjectMap, SavedCopy};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use bdrpg::storage::{CreateError, SaveError};
 use std::collections::{BTreeMap, BTreeSet};
@@ -87,6 +87,7 @@ pub struct Session {
     project: Project,
     directory: PathBuf,
     source_has_v3: bool,
+    saved_copy: Option<SavedCopy>,
     map: MapId,
     pub tool: Tool,
     pub brush_shape: BrushShape,
@@ -115,9 +116,9 @@ struct Revisions {
 
 impl Session {
     pub fn open(directory: &Path, map: Option<MapId>) -> io::Result<Self> {
-        let (project, source_has_v3) = Project::open_with_source(directory)
+        let (project, source_has_v3, saved_copy) = Project::open_with_copy(directory)
             .map_err(|err| io::Error::new(err.kind(), format!("{}: {err}", directory.display())))?;
-        Self::new(project, directory.into(), map, source_has_v3)
+        Self::new(project, directory.into(), map, source_has_v3, saved_copy)
     }
 
     /// Make a project with one empty map in `directory`, which must not hold a project yet.
@@ -142,7 +143,7 @@ impl Session {
         project
             .save(directory)
             .map_err(|err| named(io::Error::other(err)))?;
-        Self::new(project, directory.into(), None, false)
+        Self::new(project, directory.into(), None, false, None)
     }
 
     /// Start on `map`, or on the first map. The elevation starts at the map's start floor.
@@ -151,6 +152,7 @@ impl Session {
         directory: PathBuf,
         map: Option<MapId>,
         source_has_v3: bool,
+        saved_copy: Option<SavedCopy>,
     ) -> io::Result<Self> {
         let map = match map {
             Some(id) if project.maps().contains_key(&id) => id,
@@ -176,6 +178,7 @@ impl Session {
             project,
             directory,
             source_has_v3,
+            saved_copy,
             map,
             tool: Tool::Floor,
             brush_shape: BrushShape::default(),
@@ -517,19 +520,51 @@ impl Session {
         true
     }
 
-    /// A map can stop needing the new format before the open copy does.
+    /// Save As and the legacy writer need a new folder for graded projects. Normal
+    /// Save has a separate guarded path, even if the open copy now has whole data.
     pub fn needs_copy(&self) -> bool {
         self.source_has_v3 || self.project.requires_v3()
     }
 
+    /// Only this binding can authorize an in-place Save. The disk may still have changed.
+    pub fn has_bound_copy(&self) -> bool {
+        self.saved_copy.is_some()
+    }
+
     /// Publish under a new folder name. A sync warning still means the copy exists.
     pub fn create_copy(&mut self, directory: &Path) -> Result<(), CreateError> {
-        let result = self.project.create_new(directory);
-        if matches!(result, Ok(()) | Err(CreateError::CreatedButUnsynced(_))) {
-            self.source_has_v3 = self.project.requires_v3();
-            self.mark_saved(directory);
-        }
-        result
+        let (copy, warning) = if self.project.requires_v3() {
+            let (copy, warning) = self
+                .project
+                .create_graded_copy(directory)
+                .map_err(CreateError::NotCreated)?;
+            (Some(copy), warning)
+        } else {
+            let warning = match self.project.create_new(directory) {
+                Ok(()) => None,
+                Err(CreateError::CreatedButUnsynced(err)) => Some(err),
+                Err(err @ CreateError::NotCreated(_)) => return Err(err),
+            };
+            (None, warning)
+        };
+        self.source_has_v3 = copy.is_some();
+        self.saved_copy = copy;
+        self.mark_saved(directory);
+        warning.map_or(Ok(()), |err| Err(CreateError::CreatedButUnsynced(err)))
+    }
+
+    /// Save only into the bound copy. A visible replacement is saved even if its
+    /// final directory sync failed. A refusal keeps the edits and original baseline.
+    pub fn save_inside_copy(&mut self) -> Result<Option<io::Error>, CopySaveError> {
+        let copy = self.saved_copy.as_mut().ok_or_else(|| {
+            CopySaveError::NotSaved(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                "this is not a recognized project copy",
+            ))
+        })?;
+        let warning = self.project.save_inside_copy(copy)?;
+        self.mark_saved(&self.directory.clone());
+        Ok(warning)
     }
 
     /// Whether Save As to `directory` would replace a different project that opens. An unreadable

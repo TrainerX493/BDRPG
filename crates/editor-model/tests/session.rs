@@ -113,6 +113,11 @@ fn graded_copy_switches_only_after_publication_and_keeps_the_map_and_history() {
     let loaded = Session::open(&copy, Some(active)).unwrap();
     assert_eq!(loaded.map().dungeon(), &expected);
     assert_eq!(loaded.compiled().ramps()[&NodeId(1)].to, NodeId(2));
+    let (_, v3, binding) = Project::open_with_copy(&copy).unwrap();
+    assert!(
+        v3 && binding.is_some(),
+        "explicit creation binds the same on-disk copy for later saves"
+    );
     assert!(session.undo());
     assert!(session.undo());
     assert!(!session.project().requires_v3());
