@@ -248,7 +248,9 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
     }
     let mut actions = Vec::new();
     let pass = ctx.cumulative_pass_nr();
-    let was_drawing = editor.session.stroke().is_some();
+    let was_drawing = editor.session.stroke().is_some()
+        || editor.canvas.selecting.marquee_active()
+        || editor.canvas.selecting.paste_pressed();
     let was_open = editor.canvas.palette_open();
     let preview = editor.right_open
         && editor.play.running(&editor.session)
@@ -310,6 +312,7 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
         {
             editor.canvas.close_palette();
             editor.session.cancel_stroke();
+            editor.canvas.selecting.interrupt();
             continue;
         }
         action.run(editor);

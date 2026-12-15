@@ -641,3 +641,42 @@ fn the_palette_and_inspection_stop_placing_but_keep_the_copy() {
         assert_eq!(floors(&h), 12);
     }
 }
+
+#[test]
+fn undo_and_redo_cancel_a_marquee_or_held_paste_without_moving_history() {
+    for paste in [true, false] {
+        for (modifiers, shortcut) in [
+            (Modifiers::COMMAND, egui::Key::Z),
+            (Modifiers::COMMAND | Modifiers::SHIFT, egui::Key::Z),
+            (Modifiers::COMMAND, egui::Key::Y),
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = pasting_hall(root.path());
+            let first = tile_center(&h, 6, 0);
+            let second = tile_center(&h, 10, 0);
+            click(&mut h, first, PointerButton::Primary);
+            click(&mut h, second, PointerButton::Primary);
+            key(&mut h, Modifiers::COMMAND, egui::Key::Z);
+            assert_eq!(floors(&h), 12);
+            let before = h.state().session.map().dungeon().clone();
+            if !paste {
+                key(&mut h, Modifiers::NONE, egui::Key::Escape);
+            }
+            button(&mut h, second, PointerButton::Primary, true);
+            let end = tile_center(&h, 10, 1);
+            h.hover_at(end);
+            h.run();
+            assert_eq!(h.state().canvas.selecting.paste_pressed(), paste);
+            assert_eq!(h.state().canvas.selecting.marquee_active(), !paste);
+            key(&mut h, modifiers, shortcut);
+            assert!(!h.state().canvas.selecting.paste_pressed());
+            assert!(!h.state().canvas.selecting.marquee_active());
+            button(&mut h, end, PointerButton::Primary, false);
+            let session = &h.state().session;
+            assert_eq!(session.revision(), 1);
+            assert_eq!(session.map().dungeon(), &before);
+            assert!(session.can_undo() && session.can_redo());
+            assert_eq!(selected(&h).unwrap().floors.len(), 6);
+        }
+    }
+}
