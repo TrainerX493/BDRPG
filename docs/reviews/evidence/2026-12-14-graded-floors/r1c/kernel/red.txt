@@ -1,0 +1,6 @@
+test promoted_walk_orders_real_contacts_by_direction_before_permission ... FAILED
+test promotion_follows_disagreeing_landings_but_not_beyond_an_agreeing_endpoint ... FAILED
+test a_promoted_landing_cannot_bypass_clearance_by_taking_a_flight_or_portal ... FAILED
+test a_tiny_positive_subdivision_overlap_cannot_become_a_clear_flat_landing ... FAILED
+test rear_and_side_landings_share_exact_grazing_with_every_incident_walk ... FAILED
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

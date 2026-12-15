@@ -1,0 +1,27 @@
+test preview::scene::tests::a_local_legacy_flight_protects_the_grade_but_a_distant_one_does_not ... ok
+test preview::scene::tests::authored_flanks_and_local_stacks_keep_the_original_blocks ... ok
+test preview::scene::tests::clockwise_turn_reveals_the_east_door_in_front_of_the_far_wall ... ok
+test preview::scene::tests::contact_visibility_is_geometric_and_stable_while_walking_the_lane ... ok
+test preview::scene::tests::courses_follow_world_elevation_across_a_corner_at_the_grid_limit ... ok
+test preview::scene::tests::crest_trim_keeps_both_original_wall_widths_bases_and_flat_ends ... ok
+test preview::scene::tests::both_flank_silhouettes_follow_the_same_line_in_both_finishes ... ok
+test preview::scene::tests::inside_faces_meet_the_true_plane_without_closing_exterior_or_underpass_air ... ok
+test preview::scene::tests::one_planar_floor_replaces_both_wedges_and_the_middle_landing ... ok
+test preview::scene::tests::smooth_uphill_projects_a_thin_plane_with_real_open_space_below ... ok
+test preview::scene::tests::stair_fronts_join_the_treads_without_closing_the_sides ... ok
+test preview::scene::tests::no_daylight_at_the_wall_base_from_either_normal_eye_approach ... ok
+test preview::scene::tests::step_fronts_join_only_the_two_levels_in_all_four_directions ... ok
+test preview::scene::tests::the_flight_adds_treads_below_two_overlapping_floors ... ok
+test result: ok. 149 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.21s
+tests/bridge_route.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+tests/graded_contacts.rs
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+tests/graded_floors.rs
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+tests/graded_planes.rs
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+tests/graded_project.rs
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+tests/graded_seams.rs
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

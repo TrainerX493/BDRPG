@@ -1,0 +1,16 @@
+All 88 blobs match pinned git objects; 87 payload SHA-256 checks plus index OK.
+stepped-250 dark trace 10 changed rectangle (976, 104, 1744, 532)
+  screen pitch 4.531, troughs [408, 413, 417, 422, 426, 431, 435, 440, 444, 449, 453] first floor rows [454, 431, 409] max trough center error 0.431 px
+smooth-250 dark trace 10 changed rectangle (976, 104, 1744, 532)
+  screen pitch 4.531, troughs [408, 413, 417, 422, 426, 431, 435, 440, 444, 449, 453] first floor rows [454, 431, 409] max trough center error 0.431 px
+stepped-300 dark trace 10 changed rectangle (976, 105, 1744, 531)
+  screen pitch 5.437, troughs [399, 404, 410, 415, 421, 426, 432, 437, 443, 448, 453] first floor rows [454, 427, 400] max trough center error 0.496 px
+smooth-300 dark trace 10 changed rectangle (976, 105, 1744, 531)
+  screen pitch 5.437, troughs [399, 404, 410, 415, 421, 426, 432, 437, 443, 448, 453] first floor rows [454, 427, 400] max trough center error 0.496 px
+stepped-oblique dark trace 10 changed rectangle (764, 78, 1354, 410)
+smooth-far light trace 10 changed rectangle (927, 156, 1191, 307)
+door-control light trace 19 changed rectangle (879, 52, 1272, 273)
+walk-stepped dark trace 37 changed rectangle (764, 83, 1354, 405)
+walk-smooth dark trace 37 changed rectangle (764, 83, 1354, 405)
+stepped-250-ordinary-1x dark trace 10 changed rectangle (879, 53, 1272, 272)
+smooth-250-ordinary-1-5x dark trace 10 changed rectangle (764, 79, 1354, 409)

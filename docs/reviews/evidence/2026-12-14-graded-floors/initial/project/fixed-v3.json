@@ -1,0 +1,26 @@
+{
+  "format":"bendy-dungeon-project", "project_version":1, "last_map_id":30,
+  "metadata":{"rating":1.234567890123456789012345678901e+9000},
+  "maps":[{"id":7, "name":"Slope", "cardinal_version":3,
+    "metadata":{"future":184467440737095516160000},
+    "records":{
+      "floors":[[8,{"x":0,"z":1,"level_tenths":-6}]],
+      "boundaries":[], "transitions":[], "start":8,
+      "spatial":{
+        "allocations":{"nodes":9007199254740993,"boundaries":null,"transitions":null},
+        "dimensions":{
+          "cell_mm":2000,"wall_height_mm":3000,"wall_thickness_mm":200,
+          "elevation_mm":251,"door_width_mm":1200,"door_height_mm":2200,
+          "step_mm":250,"eye_mm":1650,"body_height_mm":1800,
+          "body_width_mm":500,"tread_min_mm":150
+        },
+        "exterior_walls":false, "stair_runs":[],
+        "layout":{
+          "subdivisions":4, "last_surface_id":9, "last_anchor_id":4,
+          "surfaces":[[3,{"min":[0,0],"max":[2,2],"level_tenths":15}]], "anchors":[]
+        },
+        "smooth_uphill":[8]
+      }
+    }
+  }]
+}

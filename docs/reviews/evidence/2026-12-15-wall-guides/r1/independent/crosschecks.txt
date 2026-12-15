@@ -1,0 +1,11 @@
+before binary SHA matches 49e99a6937bc2f1364bead90cc2c4a7a73581db54bb39ef4dc55e5986f25cada
+before 173 raw PNG CRCs, sidecar samples, traces and selected full PNG hashes matched
+after binary SHA matches 6c3d2d128198f2f206a95b3cfd317957f715e3179fe0aec6ea792ac9193bc226
+after 173 raw PNG CRCs, sidecar samples, traces and selected full PNG hashes matched
+10 phone crops match exact source rectangles
+Smoke log and 8 shot hashes match
+Benchmark source copies match; raw pooled samples:
+after close 63 9106 9444 10212
+after distant 63 2008 2096 2202
+before close 63 8928 9121 10475
+before distant 63 2172 2226 2334

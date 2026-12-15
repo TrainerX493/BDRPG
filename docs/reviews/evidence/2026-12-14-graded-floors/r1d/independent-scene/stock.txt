@@ -1,0 +1,47 @@
+73958d1ac9c7d2cc64c04b100cf22e28165a8de9
+a9f3835f00066bd7c50b2553aaae4805c2b273a4
+a553bb85db7043ac52cc24bfbee22d78d5fda7a0
+rustc 1.100.1 (20ddd0171 2026-11-25)
+ℹ tests 24
+ℹ pass 24
+ℹ fail 0
+ℹ tests 15
+ℹ pass 15
+ℹ fail 0
+verify: all steps passed
+==> tests (debug) 224
+==> tests (release) 224
+test result: ok. 154 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.38s
+test preview::scene::tests::a_local_legacy_flight_protects_the_grade_but_a_distant_one_does_not ... ok
+test preview::scene::tests::authored_flanks_and_local_stacks_keep_the_original_blocks ... ok
+test preview::scene::tests::contact_visibility_is_geometric_and_stable_while_walking_the_lane ... ok
+test preview::scene::tests::crest_trim_keeps_both_original_wall_widths_bases_and_flat_ends ... ok
+test preview::scene::tests::one_planar_floor_replaces_both_wedges_and_the_middle_landing ... ok
+test preview::scene::tests::courses_follow_world_elevation_across_a_corner_at_the_grid_limit ... ok
+test preview::scene::tests::clockwise_turn_reveals_the_east_door_in_front_of_the_far_wall ... ok
+test preview::scene::tests::smooth_uphill_projects_a_thin_plane_with_real_open_space_below ... ok
+test preview::scene::tests::the_flight_adds_treads_below_two_overlapping_floors ... ok
+test preview::scene::tests::step_fronts_join_only_the_two_levels_in_all_four_directions ... ok
+test preview::scene::tests::stair_fronts_join_the_treads_without_closing_the_sides ... ok
+test preview::scene::tests::inside_faces_meet_the_true_plane_without_closing_exterior_or_underpass_air ... ok
+test preview::scene::tests::both_inside_walls_cover_the_join_with_the_smooth_finish ... ok
+test preview::scene::tests::no_daylight_at_the_wall_base_from_either_normal_eye_approach ... ok
+test preview::scene::tests::both_flank_silhouettes_follow_the_same_line_in_both_finishes ... ok
+test result: ok. 154 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s
+input: multiple always
+input: multiple waiting
+input: focus always
+input: focus waiting
+input: mixed always
+input: mixed waiting
+input: interleaved always
+input: interleaved waiting
+input: frames always
+input: frames waiting
+input: frames-touch always
+input: frames-touch waiting
+mutation failure (exit 1): AssertionError: ('Ok(None)', 'Err(')
+mutation cancel (exit 1): AssertionError: ('Err("Injected cancellation error")', 'Ok(None)')
+46419d0ac9f4ad6a823b7a73d6dbb7eeafd4f4099ed09088bdc783cd26da897f  desktop/src/preview/scene.rs
+6f8bfbb37387b4f758a45b10ddac5fecfe2e4494009b40ea6fd6ab9834657b75  desktop/src/preview/scene/grade_walls.rs
+6d53585dd5cf746c9f244e4a90717b7237afc0b464fea83d6e9eaa1079d22187  desktop/target/release/bdrpg-editor

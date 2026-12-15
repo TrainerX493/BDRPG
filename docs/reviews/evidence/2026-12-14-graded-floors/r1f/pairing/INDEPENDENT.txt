@@ -1,0 +1,9 @@
+ad27ace169b5c1cd783410e63c7aa69e066f32dd
+b74b650cd429e8fba6375a361d9c4d29be7ec8cc
+    Finished `dev` profile [unoptimized] target(s) in 0.06s
+foreign creation binding: accepted=false changed=false name=Beta
+foreign reopened binding: accepted=false changed=false name=Beta
+same document with stale binding: refused; unchanged Alpha-2
+old model plus fresh same-path binding: accepted=false changed=false name=Alpha-2
+bb73b80178a7e6610c32eb0d83f08d929479e204c834ddbf5168131cfd4638ff  A/project.json
+b331a80d3add40f3359c790b462f52c9835fad57b62c6d7bceea0aa151b616fc  B/project.json

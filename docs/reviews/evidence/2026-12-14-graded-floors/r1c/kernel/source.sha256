@@ -1,0 +1,4 @@
+fbff9fdcc87c45f88f33e19c3942e393d6f0bfd077afdc6106bb1968099ed3ee  src/navigation.rs
+d3cbeca35c90018c135056c39e56cf221eee936b9f409680f012c975d7f9ce45  src/navigation/grade.rs
+ef3e7e28517e9fa2434fb788fea1859e45b21e67cc0356a627fbeb87e6f77936  src/navigation/seam.rs
+831c9cdd0ecbd55bf82aacc2a26b8a3e6212f9b386cce818c57d87d28eed73da  tests/graded_seams.rs

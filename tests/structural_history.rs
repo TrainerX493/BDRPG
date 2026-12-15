@@ -21,7 +21,7 @@ const SECOND: NodeId = NodeId(2);
 const ORIGIN: Cell = Cell {
     x: 0,
     z: 0,
-    level: Elevation(0),
+    level: Elevation::from_level(0),
 };
 const EAST: Cell = Cell { x: 1, ..ORIGIN };
 
@@ -56,7 +56,7 @@ fn branch_and_failed_edit_preserve_the_correct_allocation_state_on_reopen() {
     let surface = Surface {
         min: [0, 0],
         max: [4, 4],
-        level: Elevation(0),
+        level: Elevation::from_level(0),
     };
     let anchor = Anchor {
         owner: SurfaceRef::Floor(FIRST),
@@ -169,7 +169,7 @@ fn moving_a_floor_carries_its_anchor_and_deleting_it_preserves_independent_layou
                     Surface {
                         min: [0, 0],
                         max: [8, 8],
-                        level: Elevation(0),
+                        level: Elevation::from_level(0),
                     },
                 )),
                 Edit::Layout(LayoutEdit::AddAnchor(
@@ -193,7 +193,7 @@ fn moving_a_floor_carries_its_anchor_and_deleting_it_preserves_independent_layou
     assert_eq!(
         original
             .layout()
-            .anchors_at([4, 4], Elevation(0), original.floors()),
+            .anchors_at([4, 4], Elevation::from_level(0), original.floors()),
         [AnchorRef::Floor(FIRST), floor_anchor, independent_anchor]
     );
     project
@@ -203,13 +203,13 @@ fn moving_a_floor_carries_its_anchor_and_deleting_it_preserves_independent_layou
     let location = moved.layout().anchor(floor_anchor, moved.floors()).unwrap();
     assert_eq!(location.owner, SurfaceRef::Floor(FIRST));
     assert_eq!(location.position, [-12, 28]);
-    assert_eq!(location.level, Elevation(4));
+    assert_eq!(location.level, Elevation::from_level(4));
     let location = moved
         .layout()
         .anchor(independent_anchor, moved.floors())
         .unwrap();
     assert_eq!(location.position, [4, 4]);
-    assert_eq!(location.level, Elevation(0));
+    assert_eq!(location.level, Elevation::from_level(0));
 
     project.save(&dir.0).unwrap();
     let mut reopened = Project::open(&dir.0).unwrap();
@@ -250,7 +250,7 @@ fn layout_ids_may_arrive_in_any_order_and_stay_retired_after_undo_and_reopen() {
     let surface = Surface {
         min: [0, 0],
         max: [4, 4],
-        level: Elevation(0),
+        level: Elevation::from_level(0),
     };
     let anchor = Anchor {
         owner: SurfaceRef::Floor(FIRST),
@@ -403,7 +403,7 @@ fn migrating_cardinal_v1_keeps_existing_ids_and_creates_implicit_layout() {
             .unwrap();
         assert_eq!(anchor.owner, SurfaceRef::Floor(node));
         assert_eq!(anchor.position, [6, -2]);
-        assert_eq!(anchor.level, Elevation(level));
+        assert_eq!(anchor.level, Elevation::from_level(level));
     }
     project.save(&dir.0).unwrap();
     let reopened = Project::open(&dir.0).unwrap();

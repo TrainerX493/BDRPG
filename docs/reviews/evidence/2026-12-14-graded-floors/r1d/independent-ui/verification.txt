@@ -1,0 +1,28 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+ℹ tests 24
+ℹ pass 24
+ℹ fail 0
+ℹ tests 15
+ℹ pass 15
+ℹ fail 0
+verify: all steps passed
+input: multiple always
+input: multiple waiting
+input: focus always
+input: focus waiting
+input: mixed always
+input: mixed waiting
+input: interleaved always
+input: interleaved waiting
+input: frames always
+input: frames waiting
+input: frames-touch always
+input: frames-touch waiting
+mutation failure (exit 1): AssertionError: ('Ok(None)', 'Err(')
+mutation cancel (exit 1): AssertionError: ('Err("Injected cancellation error")', 'Ok(None)')
+c75bd7d26cde43a4a875ec1db6f340ebca123f42f1c63131e0462dc5cbede600  desktop/target/release/bdrpg-editor
+R1d: stock checks passed
+(debug) 224 passed 0 failed 0 ignored
+(release) 224 passed 0 failed 0 ignored
+desktop-debug 154 passed 0 failed 0 ignored
+desktop-release 154 passed 0 failed 0 ignored

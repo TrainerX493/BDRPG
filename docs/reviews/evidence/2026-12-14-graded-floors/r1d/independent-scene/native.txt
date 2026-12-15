@@ -1,0 +1,21 @@
+6d53585dd5cf746c9f244e4a90717b7237afc0b464fea83d6e9eaa1079d22187
+side/project.json: OK
+slope/project.json: OK
+steps/project.json: OK
+side.json: OK
+slope.json: OK
+steps.json: OK
+6e58992edcaa01ff43688e2d35275baff8d303a77d9f7070a7d27f98aea90218  side-run/trace.jsonl
+90b4f33d36e4a2b0d791b197b29cd679d613a45ea666cb14b6672d43f4f5132a  slope-run/trace.jsonl
+29bed8de7e2794111a0d53f79daf520185559af97c15be14cc84912d33ea3fbe  steps-run/trace.jsonl
+45935920ec3385720287fc6169a3349e87735508d592bcf71cc916a78e5d6496  side-run/0009.png
+644ef3e47b7300d585fcee7cf3a5e9274adce0a6bf095216a3211100c22a3865  steps-run/0018.png
+f8794f566ad9d5e555fb264fa9221c85bf0a834ae599c7fc46a86a434cf0df82  slope-run/0015.png
+2766aec1586977dbc5268a87a7c7991ec23c5aeb57dbdd618b4a35731392526c  slope-run/0018.png
+f4790dd54410f70d41ae7d10fb161a19207b13d13731dea0a5152c4eb30fb548  slope-run/0021.png
+810c7c907cfea23a1574d2162f2e3413dae9e67e53fc1e26ce1b92c57c29cef1  slope-run/0108.png
+f8d9061ee4fca3c4fb9d59c31bd67fac1c27571dd9cbb6eab193294ae73f3e67  slope-run/0126.png
+f8d9061ee4fca3c4fb9d59c31bd67fac1c27571dd9cbb6eab193294ae73f3e67  slope-run/0144.png
+slope 217 frames verified, 16 walks
+steps 55 frames verified, 4 walks
+side 10 frames verified, 0 walks

@@ -184,7 +184,7 @@ fn strokes(size: usize, map: &Dungeon) -> Vec<Vec<Edit>> {
                 Surface {
                     min: [size as i64 * units, row * units],
                     max: [(size + WIDTH) as i64 * units, (row + 1) * units],
-                    level: Elevation(0),
+                    level: Elevation::from_level(0),
                 },
             ))],
             vec![

@@ -2,12 +2,13 @@
 use crate::inspect::{representative, Target};
 use crate::Editor;
 use bdrpg::dungeon::{Dungeon, NodeId};
+use bdrpg::navigation::{LinkId, SmoothUphillStatus, Traversal};
 use bdrpg::project::MapId;
 use bdrpg::spatial::Elevation;
 use bevy_egui::egui::{
     self, Button, Label, Response, RichText, ScrollArea, TextEdit, Ui, UiBuilder,
 };
-use editor_model::{Session, EDITABLE_ELEVATIONS};
+use editor_model::{editable_elevation, Session};
 use std::collections::BTreeMap;
 
 const QUERY_LIMIT: usize = 24;
@@ -86,8 +87,7 @@ fn rows(map: &Dungeon, filter: Filter) -> Vec<Row> {
         }
         let suffix = if total == 1 { "" } else { "s" };
         rows.push(Row::Heading(format!(
-            "Elev. {} · {} Tile Space{suffix}",
-            level.0,
+            "Elev. {level} · {} Tile Space{suffix}",
             count(shown.len(), total)
         )));
         rows.extend(shown.into_iter().map(|id| Row::Item(Target::Tile(id))));
@@ -180,7 +180,7 @@ impl Target {
                 let cell = map.floors()[&id];
                 format!("{name}   ({}, {})", cell.x, cell.z)
             }
-            Self::Boundary(edge, _) => format!("{name} · Elev. {}", edge.level().0),
+            Self::Boundary(edge, _) => format!("{name} · Elev. {}", edge.level()),
             Self::Link(id) => {
                 let link = map.transitions()[&id];
                 format!("{name}   #{} to #{}", link.from.0, link.to.0)
@@ -190,13 +190,8 @@ impl Target {
     }
 
     fn details(self, map: &Dungeon) -> String {
-        let elevation = |level: Elevation| {
-            format!(
-                "Elevation {} · {} m",
-                level.0,
-                map.dimensions().height(level)
-            )
-        };
+        let elevation =
+            |level: Elevation| format!("Elevation {level} · {} m", map.dimensions().height(level));
         match self {
             Self::Tile(id) | Self::Start(id) => {
                 let cell = map.floors()[&id];
@@ -234,24 +229,26 @@ enum Action {
     Inspect,
     Frame,
     SetStart,
+    SmoothUphill(bool),
 }
 
-fn start_blocker(session: &Session, target: Target) -> Option<&'static str> {
-    let Target::Tile(id) = target else {
+fn tile_blocker(session: &Session, target: Target) -> Option<&'static str> {
+    let Target::Tile(_) = target else {
         return Some("Choose a Tile Space");
     };
     let map = session.map().dungeon();
-    if !session.editable()
-        || target
-            .level(map)
-            .is_none_or(|e| !EDITABLE_ELEVATIONS.contains(&e.0))
-    {
+    if !session.editable() || target.level(map).is_none_or(|e| !editable_elevation(e)) {
         Some("The active and selected elevations must both be editable")
-    } else if map.start() == Some(id) {
-        Some("This is already the start")
     } else {
         None
     }
+}
+
+fn start_blocker(session: &Session, target: Target) -> Option<&'static str> {
+    tile_blocker(session, target).or_else(|| {
+        (session.map().dungeon().start().map(Target::Tile) == Some(target))
+            .then_some("This is already the start")
+    })
 }
 
 // A click belongs to its actual press and release, not a later pointer position.
@@ -467,9 +464,9 @@ fn apply(ctx: &egui::Context, editor: &mut Editor, owner: MapId, target: Target,
     let Some(bounds) = target.bounds(editor.session.map().dungeon()) else {
         return;
     };
-    if matches!(action, Action::SetStart)
+    if matches!(action, Action::SetStart | Action::SmoothUphill(_))
         && (editor.canvas.inspection.current(&editor.session) != Some(target)
-            || start_blocker(&editor.session, target).is_some())
+            || tile_blocker(&editor.session, target).is_some())
     {
         return;
     }
@@ -486,6 +483,15 @@ fn apply(ctx: &egui::Context, editor: &mut Editor, owner: MapId, target: Target,
                     .set_start(id)
                     .err()
                     .map(|err| format!("Could not set the start: {err}"));
+            }
+        }
+        Action::SmoothUphill(enabled) => {
+            if let Target::Tile(id) = target {
+                editor.message = editor
+                    .session
+                    .set_smooth_uphill(id, enabled)
+                    .err()
+                    .map(|err| format!("Could not edit Tile Space #{}: {err}", id.0));
             }
         }
     }
@@ -609,7 +615,63 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
     }
 }
 
-pub(super) fn inspector(ui: &mut Ui, editor: &mut Editor, target: Target) {
+fn tile_actions(ui: &mut Ui, session: &Session, id: NodeId) -> Option<Action> {
+    use SmoothUphillStatus::*;
+    let compiled = session.compiled();
+    let status = compiled.smooth_uphill_status(id)?;
+    let target = Target::Tile(id);
+    let mut action = None;
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 4.;
+        if start_button(ui, session, target) {
+            action = Some(Action::SetStart);
+        }
+        let mut checked = status != Off;
+        let reason = tile_blocker(session, target);
+        let field = ui.add_enabled(reason.is_none(), egui::Checkbox::new(&mut checked, "Smooth uphill"))
+            .on_hover_text("Off: step up. On: slope toward a single higher neighbor within step height. Clearance still applies.");
+        if let Some(reason) = reason {
+            field.on_disabled_hover_text(reason);
+        } else if clicked(&field) {
+            action = Some(Action::SmoothUphill(checked));
+        }
+    });
+    let note = match status {
+        Off => return action,
+        NoRise => "No ramp: no uphill link.".into(),
+        MultipleRises => "No ramp: several rises.".into(),
+        Ambiguous => "No ramp: stacked routes.".into(),
+        LegacyFlight => "No ramp: conflicts with stairs.".into(),
+        Junction => "No ramp: intersecting slopes.".into(),
+        TooSteep => "No ramp: too steep.".into(),
+        Inferred => {
+            let ramp = &compiled.ramps()[&id];
+            match compiled.traversal(LinkId::Neighbor(id, ramp.to)) {
+                Some(Traversal::Blocked(cause)) => format!(
+                    "Ramp blocked by {}",
+                    crate::diagnoses::obstacle(session.map().dungeon(), *cause)
+                ),
+                _ => format!("Ramp {:?} to #{}", ramp.ascent, ramp.to.0),
+            }
+        }
+    };
+    ui.label(note);
+    action
+}
+
+pub(super) struct TileEdit {
+    owner: MapId,
+    target: Target,
+    action: Action,
+}
+
+impl TileEdit {
+    pub(super) fn apply(self, ctx: &egui::Context, editor: &mut Editor) {
+        apply(ctx, editor, self.owner, self.target, self.action);
+    }
+}
+
+pub(super) fn inspector(ui: &mut Ui, editor: &mut Editor, target: Target) -> Option<TileEdit> {
     let session = &editor.session;
     let owner = session.map_id();
     let map = session.map().dungeon();
@@ -636,8 +698,10 @@ pub(super) fn inspector(ui: &mut Ui, editor: &mut Editor, target: Target) {
                 if let Some(row) = problem {
                     ui.strong(&row.detail);
                 }
-                if start_button(ui, session, target) {
-                    action = Some(Action::SetStart);
+                if let Target::Tile(id) = target {
+                    if let Some(change) = tile_actions(ui, session, id) {
+                        action = Some(change);
+                    }
                 }
                 if let Some(row) = problem {
                     ui.separator();
@@ -648,8 +712,17 @@ pub(super) fn inspector(ui: &mut Ui, editor: &mut Editor, target: Target) {
                 }
             });
     });
-    if let Some(action) = action {
-        apply(ui.ctx(), editor, owner, target, action);
+    match action {
+        Some(action @ (Action::SetStart | Action::SmoothUphill(_))) => Some(TileEdit {
+            owner,
+            target,
+            action,
+        }),
+        Some(Action::Frame) => {
+            apply(ui.ctx(), editor, owner, target, Action::Frame);
+            None
+        }
+        _ => None,
     }
 }
 
@@ -1156,7 +1229,7 @@ mod tests {
                 let state = h.state();
                 assert!(state.canvas.inspection.picking && !state.canvas.palette_open());
                 assert_eq!(state.session.tool, tool);
-                assert_eq!(state.session.elevation, Elevation(-2));
+                assert_eq!(state.session.elevation, Elevation::from_level(-2));
                 assert_eq!(state.session.revision(), 0);
             };
 
@@ -1291,7 +1364,7 @@ mod tests {
         panel.get_by_label("2  Cellars").click();
         panel.run();
         panel.state_mut().session.tool = Tool::Door;
-        panel.state_mut().session.elevation = Elevation(-3);
+        panel.state_mut().session.elevation = Elevation::from_level(-3);
         panel.get_by_label("Outliner").click();
         panel.run();
         assert!(panel.query_by_value("Open map 1 · Abbey").is_some());
@@ -1309,7 +1382,7 @@ mod tests {
         assert_eq!(editor.selected, second);
         assert_eq!(editor.session.map_id(), first);
         assert_eq!(editor.session.tool, Tool::Door);
-        assert_eq!(editor.session.elevation, Elevation(-3));
+        assert_eq!(editor.session.elevation, Elevation::from_level(-3));
         assert_eq!(editor.session.map().dungeon(), &stacked());
         assert_eq!(editor.session.revision(), 0);
         assert!(
@@ -1503,7 +1576,7 @@ mod tests {
             assert_eq!(current(&h), Some(door));
             assert_details_visible(&h, door, panel);
             assert!(h.query_by_label("Set start here").is_none());
-            assert_eq!(h.state().session.elevation, Elevation(-2));
+            assert_eq!(h.state().session.elevation, Elevation::from_level(-2));
             assert_eq!(h.state().session.revision(), 0);
             assert!(!h.state().session.unsaved());
             h.get_by_label("Map List").click();
@@ -1603,7 +1676,7 @@ mod tests {
         h.run();
         assert_eq!(current(&h), Some(second));
         assert_details_visible(&h, second, inspector_rect(&h));
-        assert_eq!(h.state().session.elevation, Elevation(0));
+        assert_eq!(h.state().session.elevation, Elevation::from_level(0));
         assert!(!h.state().session.unsaved());
     }
 
@@ -1625,6 +1698,120 @@ mod tests {
         h.run();
         assert_eq!(h.state().session.map().dungeon().start(), Some(NodeId(91)));
         assert_eq!(current(&h), None);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn plane_camera_shows_the_full_reason_for_a_crossing_flight() {
+        let (lower, higher, from, to) = (NodeId(1), NodeId(2), NodeId(3), NodeId(4));
+        let flight = TransitionId(1);
+        let dungeon = Dungeon::default()
+            .edited(&[
+                Edit::Paint(lower, Cell::new(0, 0, 0)),
+                Edit::Paint(higher, Cell::new(1, 0, 1)),
+                Edit::Paint(from, Cell::new(-1, 0, -1)),
+                Edit::Paint(to, Cell::new(2, 0, 2)),
+                Edit::AddTransition(Transition {
+                    id: flight,
+                    from,
+                    to,
+                    kind: TransitionKind::Stair,
+                }),
+                Edit::SetStairRun(flight, true),
+                Edit::SetSmoothUphill(lower, true),
+            ])
+            .unwrap();
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().join("crossing");
+        let mut project = Project::default();
+        project.add_map("Crossing".into(), dungeon).unwrap();
+        project.create_new(&path).unwrap();
+        for scale in [1., 1.5] {
+            let session = Session::open(&path, None).unwrap();
+            assert_eq!(
+                session.compiled().smooth_uphill_status(lower),
+                Some(SmoothUphillStatus::LegacyFlight)
+            );
+            let mut h = workspace(session, scale);
+            h.get_by_label("Tile Space #1   (0, 0)").click();
+            h.run();
+            let snap = egui::vec2(1. / scale, 0.);
+            let panel = inspector_rect(&h);
+            assert!(panel.contains_rect(h.get_by_label("Smooth uphill").rect()));
+            assert!(
+                h.output().shapes.iter().any(|shape| {
+                    matches!(&shape.shape, egui::Shape::Text(text)
+                    if text.galley.text() == "No ramp: conflicts with stairs."
+                        && !text.galley.elided
+                        && shape.clip_rect.expand2(snap).contains_rect(text.visual_bounding_rect())
+                        && panel.expand2(snap).contains_rect(text.visual_bounding_rect()))
+                }),
+                "the stairs-conflict reason must fit at {scale}×"
+            );
+            assert_eq!(current(&h), Some(Target::Tile(lower)));
+            assert!(!h.state().session.unsaved());
+        }
+    }
+
+    #[test]
+    fn smooth_uphill_belongs_to_the_inspected_tile_and_undo_keeps_the_selection() {
+        for scale in [1., 1.5] {
+            let root = tempfile::tempdir().unwrap();
+            let mut session = Session::create(root.path()).unwrap();
+            for (z, ticks) in [(0, 0), (-1, 6), (-2, 12)] {
+                session.elevation = Elevation::from_tenths(ticks).unwrap();
+                session.begin_stroke((0.5, z as f32 + 0.5));
+                assert!(session.finish_stroke().unwrap());
+            }
+            session.set_start(NodeId(1)).unwrap();
+            let before = session.revision();
+            let mut h = workspace(session, scale);
+            h.get_by_label("Tile Space #2   (0, -1)").click();
+            h.run();
+            h.get_by_value("Cell (0, -1)\nElevation 0.6 · 0.15 m");
+            let checkbox = h.get_by_label("Smooth uphill");
+            assert!(
+                inspector_rect(&h).contains_rect(checkbox.rect()),
+                "scale {scale}: panel {:?}, button {:?}, checkbox {:?}",
+                inspector_rect(&h),
+                h.get_by_label("Set start here").rect(),
+                checkbox.rect()
+            );
+            checkbox.click();
+            h.run();
+            let text_bounds = inspector_rect(&h).expand2(egui::vec2(1. / scale, 0.));
+            assert!(text_bounds.contains_rect(h.get_by_label("Ramp North to #3").rect()));
+            let session = &h.state().session;
+            assert_eq!(session.revision(), before + 1);
+            assert_eq!(
+                session
+                    .map()
+                    .dungeon()
+                    .smooth_uphill_tiles()
+                    .collect::<Vec<_>>(),
+                [NodeId(2)]
+            );
+            assert_eq!(session.elevation.tenths(), 12);
+            assert_eq!(session.map().dungeon().start(), Some(NodeId(1)));
+            crate::shortcuts::Action::Undo.run(h.state_mut());
+            h.run();
+            assert_eq!(current(&h), Some(Target::Tile(NodeId(2))));
+            assert_eq!(h.state().session.revision(), before);
+            assert!(h.state().session.compiled().ramps().is_empty());
+
+            h.get_by_label("Tile Space #3   (0, -2)").click();
+            h.run();
+            h.get_by_label("Smooth uphill").click();
+            h.run();
+            assert!(text_bounds.contains_rect(h.get_by_label("No ramp: no uphill link.").rect()));
+            assert!(h.state().session.compiled().ramps().is_empty());
+            h.state_mut().session.elevation = Elevation::from_tenths(121).unwrap();
+            h.run();
+            assert!(h
+                .get_by_label("Smooth uphill")
+                .accesskit_node()
+                .is_disabled());
+        }
     }
 
     #[test]
@@ -1654,14 +1841,14 @@ mod tests {
             Target::Tile(NodeId(8)),
             Action::SetStart,
         );
-        h.state_mut().session.elevation = Elevation(13);
+        h.state_mut().session.elevation = Elevation::from_level(13);
         h.run();
         assert!(h
             .get_by_label("Set start here")
             .accesskit_node()
             .is_disabled());
         assert_eq!(h.state().session.revision(), 0);
-        h.state_mut().session.elevation = Elevation(-2);
+        h.state_mut().session.elevation = Elevation::from_level(-2);
         h.run();
         h.get_by_label("Set start here").click();
         h.run();

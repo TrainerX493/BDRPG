@@ -1,0 +1,7 @@
+# Reproduce the first review
+
+Use a clean detached checkout at `8927b57b695cff70c757e132d9d7af97ec0837b5` with the repository's pinned tools, default features, cached locked dependencies and disposable synthetic directories. Keep Cargo runs serial. See [the original review and controls](../../../GradedFloors.md) for the exact scope and limitations. Do not use an existing working project.
+
+- **kernel:** copy `kernel/main.rs` to `examples/grade_probe.rs` and `kernel/examples/secondary.rs` to `examples/secondary.rs` in that disposable checkout. Run `cargo run --locked --offline --example grade_probe` and then `cargo run --locked --offline --example secondary`. Compare stdout to the two recorded outputs. A printed `MISMATCH` is a failing case even if the process exits normally.
+- **storage:** see [the focused procedure](storage/README.md). It uses a new temporary process and a synthetic source. The embedded fault observations model selected failing calls, not power loss. The path case reports whether a published project can reopen by its reported spelling. It is not a durability test.
+- **ui:** follow [the no-Enter steps](ui/UI-1.txt) with a copy of the two fixtures in that directory. To reconstruct all 23 original items, place the 20 unedited before-screenshots from [the image pin](https://github.com/TrainerX493/BDRPG/tree/7f0ab37d5ad5e443a1184f64739165073f565b09/pr-111/r1-ui-original) alongside the verification list and the original text, and run `sha256sum -c SHA256SUMS` there. These are the **failing first review**, not the corrected behavior.

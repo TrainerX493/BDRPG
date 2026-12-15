@@ -1,0 +1,35 @@
+README.md: OK
+check.py: OK
+check.txt: OK
+oracle.sh: OK
+scene.rs.txt: OK
+oracle.txt: OK
+initial.rs.txt: OK
+initial.txt: OK
+stock.txt: OK
+tours.sh: OK
+cross-inputs.sha256: OK
+cross-shots.sha256: OK
+10856e803672497ebd007dc6521e232e5a6658d9459679d22faf6800c50df1dc
+oracle=Counts { frames: 552, wall: 39256212, former_notch: [7048, 6814, 8829, 8159], floor: [1610215, 1656364], flat: 1434565, base_edge: 0, rounding: 290, errors: 0 }; low-angle cutoffs=720
+authored opening/door/wall=6; transverse underpass walks=12
+f9a75c13646f718d83c4f19307737bf98737f5d52cdf6e6d563e412cb09277d6
+center x=304 expected seam y=348 wall distance=5.180755240 projected incline row=353.427496533 347=#74_6D_68_FF 348=#74_6D_68_FF 349=#74_6D_68_FF 350=#74_6D_68_FF 351=#74_6D_68_FF 352=#74_6D_68_FF 353=#74_6D_68_FF 354=#74_6A_5D_FF 355=#74_6A_5D_FF 356=#74_6A_5D_FF
+center x=307 expected seam y=343 wall distance=5.383922112 projected incline row=346.927496533 342=#73_6D_68_FF 343=#73_6D_68_FF 344=#73_6D_68_FF 345=#73_6D_68_FF 346=#73_6D_68_FF 347=#73_6A_5D_FF 348=#73_6A_5D_FF 349=#73_6A_5D_FF
+center x=460 expected seam y=343 wall distance=5.383922112 projected incline row=346.927496533 342=#73_6D_68_FF 343=#73_6D_68_FF 344=#73_6D_68_FF 345=#73_6D_68_FF 346=#73_6D_68_FF 347=#73_6A_5D_FF 348=#73_6A_5D_FF 349=#73_6A_5D_FF
+center x=463 expected seam y=348 wall distance=5.180755240 projected incline row=353.427496533 347=#74_6D_68_FF 348=#74_6D_68_FF 349=#74_6D_68_FF 350=#74_6D_68_FF 351=#74_6D_68_FF 352=#74_6D_68_FF 353=#74_6D_68_FF 354=#74_6A_5D_FF 355=#74_6A_5D_FF 356=#74_6A_5D_FF
+diff r=1 n=1 t=-46 u=0 off=1.65 a=0 px=298,101 z_wall=34.501266505602 base=-0.150000000000 height=2.800000000000 floor=-0.150000000000 expected=#25_29_31_FF got=#27_2A_33_FF
+diff r=1 n=1 t=-46 u=0 off=1.65 a=0 px=298,102 z_wall=34.501266505602 base=-0.150000000000 height=2.700000000000 floor=-0.150000000000 expected=#25_29_31_FF got=#27_2A_33_FF
+diff r=1 n=1 t=-46 u=0 off=1.65 a=0 px=298,104 z_wall=34.501266505602 base=-0.150000000000 height=2.500000000000 floor=-0.150000000000 expected=#24_28_31_FF got=#27_2A_33_FF
+diff r=1 n=1 t=-46 u=0 off=1.65 a=0 px=298,106 z_wall=34.501266505602 base=-0.150000000000 height=2.300000000000 floor=-0.150000000000 expected=#25_29_31_FF got=#27_2A_33_FF
+diff r=1 n=1 t=-46 u=0 off=1.65 a=0 px=298,107 z_wall=34.501266505602 base=-0.150000000000 height=2.200000000000 floor=-0.150000000000 expected=#25_29_31_FF got=#27_2A_33_FF
+diff r=1 n=1 t=-46 u=0 off=1.65 a=0 px=298,111 z_wall=34.501266505602 base=-0.150000000000 height=1.800000000000 floor=-0.150000000000 expected=#25_29_31_FF got=#27_2A_33_FF
+diff r=1 n=1 t=-46 u=0 off=1.65 a=0 px=298,112 z_wall=34.501266505602 base=-0.150000000000 height=1.700000000000 floor=-0.150000000000 expected=#25_29_31_FF got=#27_2A_33_FF
+diff r=1 n=1 t=-46 u=0 off=1.65 a=0 px=298,114 z_wall=34.501266505602 base=-0.150000000000 height=1.500000000000 floor=-0.150000000000 expected=#24_28_31_FF got=#27_2A_33_FF
+diff r=1 n=1 t=-46 u=0 off=1.65 a=0 px=298,116 z_wall=34.501266505602 base=-0.150000000000 height=1.300000000000 floor=-0.150000000000 expected=#25_29_31_FF got=#27_2A_33_FF
+diff r=1 n=1 t=-46 u=0 off=1.65 a=0 px=298,117 z_wall=34.501266505602 base=-0.150000000000 height=1.200000000000 floor=-0.150000000000 expected=#25_29_31_FF got=#27_2A_33_FF
+diff r=1 n=1 t=-46 u=0 off=1.65 a=0 px=298,121 z_wall=34.501266505602 base=-0.150000000000 height=0.800000000000 floor=-0.150000000000 expected=#25_29_31_FF got=#27_2A_33_FF
+diff r=1 n=1 t=-46 u=0 off=1.65 a=0 px=298,122 z_wall=34.501266505602 base=-0.150000000000 height=0.700000000000 floor=-0.150000000000 expected=#25_29_31_FF got=#27_2A_33_FF
+diff r=1 n=1 t=-46 u=0 off=1.65 a=0 px=298,124 z_wall=34.501266505602 base=-0.150000000000 height=0.500000000000 floor=-0.150000000000 expected=#24_28_31_FF got=#27_2A_33_FF
+diff r=1 n=1 t=-46 u=0 off=1.65 a=0 px=298,126 z_wall=34.501266505602 base=-0.150000000000 height=0.300000000000 floor=-0.150000000000 expected=#25_29_31_FF got=#27_2A_33_FF
+Stats { images: 380, wall: 24524348, former_gap: 131388, boundary: 136, floor: [1715912, 3065268], toe: 565368, crest: 1110872, far: 125500, small: 139, other: 162, controls: 3680 }

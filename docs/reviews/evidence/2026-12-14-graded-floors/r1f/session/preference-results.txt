@@ -1,0 +1,34 @@
+[smooth-red]
+running 4 tests
+test smooth_paint_default_adds_fill_preferences_in_one_revision ...
+test smooth_paint_default_is_shared_without_persisting_or_changing_dirty_state ...
+test smooth_paint_default_latches_for_wide_strokes_and_only_changes_new_ids ...
+test smooth_paint_default_leaves_no_partial_preference_after_rejection ... ok
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 50 filtered out; finished in 0.00s
+
+[smooth-green]
+running 4 tests
+test smooth_paint_default_adds_fill_preferences_in_one_revision ... ok
+test smooth_paint_default_is_shared_without_persisting_or_changing_dirty_state ... ok
+test smooth_paint_default_latches_for_wide_strokes_and_only_changes_new_ids ... ok
+test smooth_paint_default_leaves_no_partial_preference_after_rejection ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 50 filtered out; finished in 0.01s
+
+[smooth-related]
+running 12 tests
+test a_stroke_on_a_map_without_free_floor_ids_is_refused ... ok
+test all_matching_empty_fill_paints_only_enclosed_pockets ... ok
+test empty_fill_crosses_rows_inside_a_floor_enclosure ... ok
+test empty_fill_refuses_a_leak_inside_sparse_map_bounds_and_preserves_redo ... ok
+test floor_fill_modes_distinguish_connectivity_boundaries_and_elevation ... ok
+test fractional_strokes_and_fill_edit_only_the_exact_level_in_the_edit_band ... ok
+test graded_copy_switches_only_after_publication_and_keeps_the_map_and_history ... ok
+test smooth_paint_default_adds_fill_preferences_in_one_revision ... ok
+test smooth_paint_default_is_shared_without_persisting_or_changing_dirty_state ... ok
+test smooth_paint_default_latches_for_wide_strokes_and_only_changes_new_ids ... ok
+test smooth_paint_default_leaves_no_partial_preference_after_rejection ... ok
+test square_brushes_cover_their_selected_width_without_gaps ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 42 filtered out; finished in 0.02s
+
+[smooth-clippy]
+Finished `dev` profile [unoptimized] target(s) in 0.31s

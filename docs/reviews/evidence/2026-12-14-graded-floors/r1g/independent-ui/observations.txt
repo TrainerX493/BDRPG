@@ -1,0 +1,14 @@
+DRAFT 1 Fill brush=.5 pending=1.4 hover=["1.4", "Tile Space #1 at 1.4 · Empty at 0.5"] actual=1.4 count=1->0
+DRAFT 1 Floor brush=.5 pending=1.4 hover=["1.4", "Tile Space #1 at 1.4 · Empty at 0.5"] actual=1.4 count=1->1
+DRAFT 1.5 Fill brush=.5 pending=1.4 hover=["1.4", "Tile Space #1 at 1.4 · Empty at 0.5"] actual=1.4 count=1->0
+DRAFT 1.5 Floor brush=.5 pending=1.4 hover=["1.4", "Tile Space #1 at 1.4 · Empty at 0.5"] actual=1.4 count=1->1
+PENDING 1 settled at=[630.0 371.5] world=[0.5 0.5] old=[[24, 26, 31, 255]] hover=[[24, 26, 31, 255], [74, 70, 62, 255]] labels=["-11.7", "Band -12"] actual=-11.7 count=9->0 center=None
+PENDING 1 pending at=[630.0 371.5] world=[0.5 0.5] old=[[24, 26, 31, 255]] hover=[[24, 26, 31, 255]] labels=["-11.7", "Band 0"] actual=-11.7 count=9->0 center=None
+PENDING 1 invalid at=[630.0 371.5] world=[0.5 0.5] old=[[24, 26, 31, 255]] hover=[[24, 26, 31, 255]] labels=["-11.77", "Band 0"] actual=0 count=9->9 center=Some(NodeId(5))
+PENDING 1 pending-empty at=[630.0 371.5] world=[0.5 0.5] old=[[24, 26, 31, 255]] hover=[[24, 26, 31, 255]] labels=["-11.7", "Band 0"] actual=-11.7 count=8->9 center=Some(NodeId(9))
+PENDING 1 pending-active at=[630.0 371.5] world=[0.5 0.5] old=[[24, 26, 31, 255], [74, 70, 62, 255]] hover=[[24, 26, 31, 255], [74, 70, 62, 255]] labels=["-11.7", "Band -12"] actual=-11.7 count=9->0 center=None
+PENDING 1.5 settled at=[416.8 272.5] world=[0.5 0.5] old=[[24, 26, 31, 255]] hover=[[24, 26, 31, 255], [74, 70, 62, 255]] labels=["-11.7", "Band -12"] actual=-11.7 count=9->0 center=None
+PENDING 1.5 pending at=[416.8 272.5] world=[0.5 0.5] old=[[24, 26, 31, 255]] hover=[[24, 26, 31, 255]] labels=["-11.7", "Band 0"] actual=-11.7 count=9->0 center=None
+PENDING 1.5 invalid at=[416.8 272.5] world=[0.5 0.5] old=[[24, 26, 31, 255]] hover=[[24, 26, 31, 255]] labels=["-11.77", "Band 0"] actual=0 count=9->9 center=Some(NodeId(5))
+PENDING 1.5 pending-empty at=[416.8 272.5] world=[0.5 0.5] old=[[24, 26, 31, 255]] hover=[[24, 26, 31, 255]] labels=["-11.7", "Band 0"] actual=-11.7 count=8->9 center=Some(NodeId(9))
+PENDING 1.5 pending-active at=[416.8 272.5] world=[0.5 0.5] old=[[24, 26, 31, 255], [74, 70, 62, 255]] hover=[[24, 26, 31, 255], [74, 70, 62, 255]] labels=["-11.7", "Band -12"] actual=-11.7 count=9->0 center=None

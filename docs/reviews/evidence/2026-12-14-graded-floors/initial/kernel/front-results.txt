@@ -1,0 +1,2 @@
+REJECTED draw-through-opening: stepped_fronts_belong_only_to_clear_unambiguous_ordinary_rises
+Restored clean befc973de8872fa473dd886bb851732b9d3e213f: stepped_fronts_belong_only_to_clear_unambiguous_ordinary_rises passed

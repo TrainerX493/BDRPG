@@ -1,0 +1,4 @@
+running 1 test
+column, row, actual, wall: [(304, 348, #73_6A_5D_FF, #74_6D_68_FF), (463, 348, #73_6A_5D_FF, #74_6D_68_FF), (460, 343, #72_69_5C_FF, #73_6D_68_FF)]
+test preview::scene::tests::both_inside_walls_cover_the_join_with_the_smooth_finish ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 149 filtered out; finished in 0.01s

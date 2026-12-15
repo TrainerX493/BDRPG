@@ -82,6 +82,7 @@ pub enum Edit {
     SetExteriorWalls(bool),
     SetDimensions(Dimensions),
     SetStairRun(TransitionId, bool),
+    SetSmoothUphill(NodeId, bool),
     Layout(LayoutEdit),
     AddTransition(Transition),
     RemoveTransition(TransitionId),
@@ -96,6 +97,7 @@ pub enum EditError {
     DuplicateBoundary(BoundaryId),
     EdgeOccupied(Edge),
     DuplicateTransition(TransitionId),
+    DuplicateSmoothUphill(NodeId),
     MissingTransition(TransitionId),
     InvalidStair(TransitionId),
     RetiredNode(NodeId),
@@ -165,6 +167,7 @@ pub struct Dungeon {
     pub(crate) exterior_walls: bool,
     pub(crate) stair_runs: BTreeSet<TransitionId>,
     floors: Chunked<NodeId, Cell>,
+    smooth_uphill: Chunked<NodeId, ()>,
     occupants: Chunked<Cell, NodeId>,
     boundaries: Chunked<Edge, Boundary>,
     boundary_ids: Chunked<BoundaryId, ()>,
@@ -181,6 +184,12 @@ impl Dungeon {
     }
     pub fn stair_runs(&self) -> &BTreeSet<TransitionId> {
         &self.stair_runs
+    }
+    pub fn smooth_uphill(&self, id: NodeId) -> bool {
+        self.smooth_uphill.contains_key(&id)
+    }
+    pub fn smooth_uphill_tiles(&self) -> impl Iterator<Item = NodeId> + '_ {
+        self.smooth_uphill.keys().copied()
     }
     pub fn exterior_walls(&self) -> bool {
         self.exterior_walls
@@ -216,12 +225,14 @@ impl Dungeon {
 
     /// Floors in `around`'s column whose height differs from it by at most the step allowance.
     pub(crate) fn within_step(&self, around: Cell) -> impl Iterator<Item = (Cell, NodeId)> + '_ {
-        // `Dimensions::validate` caps `step_mm` at 100 000, so the reach fits in i32.
-        let reach = (self.dimensions.step_mm / self.dimensions.elevation_mm) as i32;
+        // Valid dimensions cap the reach at 1,000,000 tenths.
+        let reach = (self.dimensions.step_mm10() / i64::from(self.dimensions.elevation_mm)) as i32;
         let bound = |offset: i32| Cell {
-            level: Elevation(
-                (i32::from(around.level.0) + offset).clamp(i16::MIN.into(), i16::MAX.into()) as i16,
-            ),
+            level: Elevation::from_tenths(
+                (around.level.tenths() + offset)
+                    .clamp(Elevation::MIN_TENTHS, Elevation::MAX_TENTHS),
+            )
+            .expect("clamped elevation"),
             ..around
         };
         self.occupants
@@ -275,6 +286,7 @@ impl Dungeon {
             Edit::Erase(id) => {
                 let cell = self.cell(id)?;
                 self.floors.remove(&id);
+                self.smooth_uphill.remove(&id);
                 self.vacate(cell);
                 self.layout.remove_floor_anchors(id);
                 self.transitions.retain(|key, t| {
@@ -345,6 +357,14 @@ impl Dungeon {
                 self.dimensions = dims;
             }
             Edit::SetExteriorWalls(enabled) => self.exterior_walls = enabled,
+            Edit::SetSmoothUphill(id, enabled) => {
+                self.cell(id)?;
+                if enabled {
+                    self.smooth_uphill.insert(id, ());
+                } else {
+                    self.smooth_uphill.remove(&id);
+                }
+            }
             Edit::SetStairRun(id, enabled) => {
                 let t = self
                     .transitions

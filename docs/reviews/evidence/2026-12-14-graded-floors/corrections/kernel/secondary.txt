@@ -1,0 +1,16 @@
+stair 3->2 smooth(A)=false status=Off traversal=Stair ok
+stair 3->2 smooth(A)=true status=LegacyFlight traversal=Stair ok
+stair 2->3 smooth(A)=false status=Off traversal=Stair ok
+stair 2->3 smooth(A)=true status=LegacyFlight traversal=Stair ok
+interior 3->4 lift=0 smooth(A)=false status=Off stair=Stair grade=Blocked(StairTread(TransitionId(1))) ok
+interior 3->4 lift=0 smooth(A)=true status=LegacyFlight stair=Stair grade=Blocked(StairTread(TransitionId(1))) ok
+interior 4->3 lift=0 smooth(A)=false status=Off stair=Stair grade=Blocked(StairTread(TransitionId(1))) ok
+interior 4->3 lift=0 smooth(A)=true status=LegacyFlight stair=Stair grade=Blocked(StairTread(TransitionId(1))) ok
+interior 3->4 lift=8 smooth(A)=false status=Off stair=Stair grade=Walk ok
+interior 3->4 lift=8 smooth(A)=true status=Inferred stair=Stair grade=Blocked(StairTread(TransitionId(1))) ok
+interior 4->3 lift=8 smooth(A)=false status=Off stair=Stair grade=Walk ok
+interior 4->3 lift=8 smooth(A)=true status=Inferred stair=Stair grade=Blocked(StairTread(TransitionId(1))) ok
+x=-1 cell=2000 overlap_mm=0/216 up=Walk down=Walk expected=walk ok
+x=0 cell=2000 overlap_mm=0/216 up=Walk down=Walk expected=walk ok
+x=0 cell=2001 overlap_mm=160/917308 up=Blocked(Surface(Custom(SurfaceId(3)))) down=Blocked(Surface(Custom(SurfaceId(3)))) expected=blocked ok
+x=2147483645 cell=2001 overlap_mm=160/917308 up=Blocked(Surface(Custom(SurfaceId(3)))) down=Blocked(Surface(Custom(SurfaceId(3)))) expected=blocked ok

@@ -37,7 +37,7 @@ const USAGE: &str = "Usage: bdrpg-editor PROJECT_DIR [--map ID] [--elevation N] 
 struct Args {
     project: PathBuf,
     map: Option<MapId>,
-    elevation: Option<i16>,
+    elevation: Option<Elevation>,
     view: Option<View>,
     size: (u32, u32),
     scale: Option<f32>,
@@ -247,7 +247,7 @@ fn main() -> ExitCode {
         }
     };
     if let Some(level) = args.elevation {
-        session.elevation = Elevation(level);
+        session.elevation = level;
     }
     let bench = match args.bench {
         Some(mode) => match Session::open(&args.project, args.map) {

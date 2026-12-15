@@ -1,0 +1,19 @@
+abbey 82 12664fcd7860a6f62f4e830864f1b787c0abfc03337cabcd53ee8f7ac274e94c [288, 265, 242, 242, 219, 196, 173, 150, 127, 127]
+culvert 190 859ce10d076b3e169cdc9d522e3a6eb263c4d2161d3b56bc5959c683269ef0e7 [31, 31, 32, 33, 34, 35, 36, 37, 38, 39, 39, 119, 119, 118, 117, 116, 115, 115, 125, 135, 145, 155]
+protected 10 55aa0e2c60d18cd50b715582833015aa8cef873f63fd936f89a251317b473e29 [5, 5]
+lane 100 d3b5081750e1a492521042be2a80b2c5bb66cad5f1ada00bb2f21d4a3822cf78 [5, 5, 5, 5, 5, 4, 1, 2, 3, 3, 3, 3]
+Support residual (m) 1.1102230246251565e-16
+perch 10 612f80dd45fcbf461951169ebbc8fbbb1ff36cc73b3aae068a150ce55d73292b [6, 6]
+raster 28 acc379ec7ce0a1505e29047d1443a66fd22ee425c9e3adb37d7017578cda9457 [5, 5, 5, 5]
+centered-normal-eye lane 0 matched RGB rectangle [779,1345) x [100,399)
+oblique-left-normal-eye lane 3 matched RGB rectangle [779,1345) x [100,399)
+oblique-right-normal-eye lane 21 matched RGB rectangle [779,1345) x [100,399)
+closer-normal-height-approach lane 42 matched RGB rectangle [779,1345) x [100,399)
+downhill-from-the-top-tile-space lane 90 matched RGB rectangle [779,1345) x [100,399)
+downhill-oblique-from-the-top lane 87 matched RGB rectangle [779,1345) x [100,399)
+outer-crest-from-a-separate-viewing-perch perch 9 matched RGB rectangle [779,1345) x [100,399)
+grade-1x 26 shots; matched actor, eye, canvas, size and scale pairs: not a tour
+grade-1-5x 36 shots; matched actor, eye, canvas, size and scale pairs: not a tour
+side-primary 0 shots; matched actor, eye, canvas, size and scale pairs: 64
+side-1x 0 shots; matched actor, eye, canvas, size and scale pairs: 64
+short-wall 14 shots; matched actor, eye, canvas, size and scale pairs: 46

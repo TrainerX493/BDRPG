@@ -1,0 +1,186 @@
+MORE scale=1 run=0 draft=3.1 keys=[A 6 T] shown="batched" height=31 tile=Some((1, 31)) rev=0>1 ticks=60 agree=false
+MORE scale=1 run=1 draft=3.1 keys=[A 6 T] shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=60 agree=false
+MORE scale=1 run=2 draft=3.1 keys=[A 6 T] shown="6.0" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+MORE scale=1 run=0 draft=3.1 keys=[U T] shown="batched" height=31 tile=Some((1, 31)) rev=0>1 ticks=32 agree=false
+MORE scale=1 run=1 draft=3.1 keys=[U T] shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=32 agree=false
+MORE scale=1 run=2 draft=3.1 keys=[U T] shown="3.2" height=32 tile=Some((1, 32)) rev=0>1 ticks=32 agree=true
+MORE scale=1 run=0 draft=3.1 keys=[T U] shown="batched" height=31 tile=Some((1, 31)) rev=0>1 ticks=31 agree=true
+MORE scale=1 run=1 draft=3.1 keys=[T U] shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=31 agree=true
+MORE scale=1 run=2 draft=3.1 keys=[T U] shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=31 agree=true
+MORE scale=1 run=0 draft=3.1 keys=[U Enter] shown="batched" height=32 tile=Some((1, 32)) rev=0>1 ticks=32 agree=true
+MORE scale=1 run=1 draft=3.1 keys=[U Enter] shown="3.2" height=32 tile=Some((1, 32)) rev=0>1 ticks=32 agree=true
+MORE scale=1 run=2 draft=3.1 keys=[U Enter] shown="3.2" height=32 tile=Some((1, 32)) rev=0>1 ticks=32 agree=true
+MORE scale=1 run=0 draft=3.1 keys=[U A 6.0 T] shown="batched" height=31 tile=Some((1, 31)) rev=0>1 ticks=60 agree=false
+MORE scale=1 run=1 draft=3.1 keys=[U A 6.0 T] shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=60 agree=false
+MORE scale=1 run=2 draft=3.1 keys=[U A 6.0 T] shown="6.0" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+MORE scale=1 run=0 draft=3.1 keys=[A 6.0 U T] shown="batched" height=31 tile=Some((1, 31)) rev=0>1 ticks=61 agree=false
+MORE scale=1 run=1 draft=3.1 keys=[A 6.0 U T] shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=61 agree=false
+MORE scale=1 run=2 draft=3.1 keys=[A 6.0 U T] shown="6.1" height=61 tile=Some((1, 61)) rev=0>1 ticks=61 agree=true
+MORE scale=1 run=0 draft=3.1 keys=[H U 6] shown="batched" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+MORE scale=1 run=1 draft=3.1 keys=[H U 6] shown="6" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+MORE scale=1 run=2 draft=3.1 keys=[H U 6] shown="6" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+MORE scale=1 run=0 draft=3 keys=[H U 6] shown="batched" height=61 tile=Some((1, 61)) rev=0>1 ticks=60 agree=false
+MORE scale=1 run=1 draft=3 keys=[H U 6] shown="6.1" height=61 tile=Some((1, 61)) rev=0>1 ticks=60 agree=false
+MORE scale=1 run=2 draft=3 keys=[H U 6] shown="6.1" height=61 tile=Some((1, 61)) rev=0>1 ticks=60 agree=false
+MORE scale=1 run=0 draft=0.0 keys=[H D 1] shown="batched" height=110 tile=Some((1, 110)) rev=0>1 ticks=10 agree=false
+MORE scale=1 run=1 draft=0.0 keys=[H D 1] shown="11" height=110 tile=Some((1, 110)) rev=0>1 ticks=10 agree=false
+MORE scale=1 run=2 draft=0.0 keys=[H D 1] shown="11" height=110 tile=Some((1, 110)) rev=0>1 ticks=10 agree=false
+MORE scale=1 run=0 draft=9.9 keys=[H U 1] shown="batched" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+MORE scale=1 run=1 draft=9.9 keys=[H U 1] shown="10" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+MORE scale=1 run=2 draft=9.9 keys=[H U 1] shown="10" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+MORE scale=1 run=0 draft=10.0 keys=[H D 6] shown="batched" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+MORE scale=1 run=1 draft=10.0 keys=[H D 6] shown="6" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+MORE scale=1 run=2 draft=10.0 keys=[H D 6] shown="6" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+MORE scale=1 run=0 draft=10.0 keys=[A D 6] shown="batched" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+MORE scale=1 run=1 draft=10.0 keys=[A D 6] shown="6" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+MORE scale=1 run=2 draft=10.0 keys=[A D 6] shown="6" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+MORE scale=1 run=0 draft=10.0 keys=[D B 6] shown="batched" height=96 tile=Some((1, 96)) rev=0>1 ticks=96 agree=true
+MORE scale=1 run=1 draft=10.0 keys=[D B 6] shown="9.6" height=96 tile=Some((1, 96)) rev=0>1 ticks=96 agree=true
+MORE scale=1 run=2 draft=10.0 keys=[D B 6] shown="9.6" height=96 tile=Some((1, 96)) rev=0>1 ticks=96 agree=true
+MORE scale=1 run=0 draft=-0.1 keys=[H U 1] shown="batched" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1 run=1 draft=-0.1 keys=[H U 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1 run=2 draft=-0.1 keys=[H U 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1 run=0 draft=-0.1 keys=[A U 1] shown="batched" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1 run=1 draft=-0.1 keys=[A U 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1 run=2 draft=-0.1 keys=[A U 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1 run=0 draft=-0.1 keys=[U B 4] shown="batched" height=4 tile=Some((1, 4)) rev=0>1 ticks=4 agree=true
+MORE scale=1 run=1 draft=-0.1 keys=[U B 4] shown="0.4" height=4 tile=Some((1, 4)) rev=0>1 ticks=4 agree=true
+MORE scale=1 run=2 draft=-0.1 keys=[U B 4] shown="0.4" height=4 tile=Some((1, 4)) rev=0>1 ticks=4 agree=true
+MORE scale=1 run=0 draft=-9.9 keys=[H D 1] shown="batched" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+MORE scale=1 run=1 draft=-9.9 keys=[H D 1] shown="10" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+MORE scale=1 run=2 draft=-9.9 keys=[H D 1] shown="10" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+MORE scale=1 run=0 draft=-10.0 keys=[H U 1] shown="batched" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1 run=1 draft=-10.0 keys=[H U 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1 run=2 draft=-10.0 keys=[H U 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1 run=0 draft=-10.0 keys=[A U 1] shown="batched" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1 run=1 draft=-10.0 keys=[A U 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1 run=2 draft=-10.0 keys=[A U 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1 run=0 draft=-10.0 keys=[U B 4] shown="batched" height=-94 tile=Some((1, -94)) rev=0>1 ticks=-94 agree=true
+MORE scale=1 run=1 draft=-10.0 keys=[U B 4] shown="-9.4" height=-94 tile=Some((1, -94)) rev=0>1 ticks=-94 agree=true
+MORE scale=1 run=2 draft=-10.0 keys=[U B 4] shown="-9.4" height=-94 tile=Some((1, -94)) rev=0>1 ticks=-94 agree=true
+MORE scale=1 run=0 draft=9.9 keys=[U A 1] shown="batched" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1 run=1 draft=9.9 keys=[U A 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1 run=2 draft=9.9 keys=[U A 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1 run=0 draft=0.0 keys=[D A 1] shown="batched" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1 run=1 draft=0.0 keys=[D A 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1 run=2 draft=0.0 keys=[D A 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1 run=0 draft=9.9 keys=[U B 4 U] shown="batched" height=100 tile=None rev=0>0 ticks=105 agree=false
+MORE scale=1 run=1 draft=9.9 keys=[U B 4 U] shown="1040" height=100 tile=None rev=0>0 ticks=105 agree=false
+MORE scale=1 run=2 draft=9.9 keys=[U B 4 U] shown="1040" height=100 tile=None rev=0>0 ticks=105 agree=false
+MORE scale=1 run=0 draft=0.0 keys=[D B 4 D] shown="batched" height=-1 tile=None rev=0>0 ticks=-5 agree=false
+MORE scale=1 run=1 draft=0.0 keys=[D B 4 D] shown="-041" height=-1 tile=None rev=0>0 ticks=-5 agree=false
+MORE scale=1 run=2 draft=0.0 keys=[D B 4 D] shown="-041" height=-1 tile=None rev=0>0 ticks=-5 agree=false
+MORE scale=1 run=0 draft=9.9 keys=[A U D 1] shown="batched" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1 run=1 draft=9.9 keys=[A U D 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1 run=2 draft=9.9 keys=[A U D 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1 run=0 draft=10.0 keys=[A D U 1] shown="batched" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+MORE scale=1 run=1 draft=10.0 keys=[A D U 1] shown="10" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+MORE scale=1 run=2 draft=10.0 keys=[A D U 1] shown="10" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+MORE scale=1 run=0 draft=1.9 keys=[U B 4] shown="batched" height=24 tile=Some((1, 24)) rev=0>1 ticks=24 agree=true
+MORE scale=1 run=1 draft=1.9 keys=[U B 4] shown="2.4" height=24 tile=Some((1, 24)) rev=0>1 ticks=24 agree=true
+MORE scale=1 run=2 draft=1.9 keys=[U B 4] shown="2.4" height=24 tile=Some((1, 24)) rev=0>1 ticks=24 agree=true
+MORE scale=1.5 run=0 draft=3.1 keys=[A 6 T] shown="batched" height=31 tile=Some((1, 31)) rev=0>1 ticks=60 agree=false
+MORE scale=1.5 run=1 draft=3.1 keys=[A 6 T] shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=60 agree=false
+MORE scale=1.5 run=2 draft=3.1 keys=[A 6 T] shown="6.0" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+MORE scale=1.5 run=0 draft=3.1 keys=[U T] shown="batched" height=31 tile=Some((1, 31)) rev=0>1 ticks=32 agree=false
+MORE scale=1.5 run=1 draft=3.1 keys=[U T] shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=32 agree=false
+MORE scale=1.5 run=2 draft=3.1 keys=[U T] shown="3.2" height=32 tile=Some((1, 32)) rev=0>1 ticks=32 agree=true
+MORE scale=1.5 run=0 draft=3.1 keys=[T U] shown="batched" height=31 tile=Some((1, 31)) rev=0>1 ticks=31 agree=true
+MORE scale=1.5 run=1 draft=3.1 keys=[T U] shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=31 agree=true
+MORE scale=1.5 run=2 draft=3.1 keys=[T U] shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=31 agree=true
+MORE scale=1.5 run=0 draft=3.1 keys=[U Enter] shown="batched" height=32 tile=Some((1, 32)) rev=0>1 ticks=32 agree=true
+MORE scale=1.5 run=1 draft=3.1 keys=[U Enter] shown="3.2" height=32 tile=Some((1, 32)) rev=0>1 ticks=32 agree=true
+MORE scale=1.5 run=2 draft=3.1 keys=[U Enter] shown="3.2" height=32 tile=Some((1, 32)) rev=0>1 ticks=32 agree=true
+MORE scale=1.5 run=0 draft=3.1 keys=[U A 6.0 T] shown="batched" height=31 tile=Some((1, 31)) rev=0>1 ticks=60 agree=false
+MORE scale=1.5 run=1 draft=3.1 keys=[U A 6.0 T] shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=60 agree=false
+MORE scale=1.5 run=2 draft=3.1 keys=[U A 6.0 T] shown="6.0" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+MORE scale=1.5 run=0 draft=3.1 keys=[A 6.0 U T] shown="batched" height=31 tile=Some((1, 31)) rev=0>1 ticks=61 agree=false
+MORE scale=1.5 run=1 draft=3.1 keys=[A 6.0 U T] shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=61 agree=false
+MORE scale=1.5 run=2 draft=3.1 keys=[A 6.0 U T] shown="6.1" height=61 tile=Some((1, 61)) rev=0>1 ticks=61 agree=true
+MORE scale=1.5 run=0 draft=3.1 keys=[H U 6] shown="batched" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+MORE scale=1.5 run=1 draft=3.1 keys=[H U 6] shown="6" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+MORE scale=1.5 run=2 draft=3.1 keys=[H U 6] shown="6" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+MORE scale=1.5 run=0 draft=3 keys=[H U 6] shown="batched" height=61 tile=Some((1, 61)) rev=0>1 ticks=60 agree=false
+MORE scale=1.5 run=1 draft=3 keys=[H U 6] shown="6.1" height=61 tile=Some((1, 61)) rev=0>1 ticks=60 agree=false
+MORE scale=1.5 run=2 draft=3 keys=[H U 6] shown="6.1" height=61 tile=Some((1, 61)) rev=0>1 ticks=60 agree=false
+MORE scale=1.5 run=0 draft=0.0 keys=[H D 1] shown="batched" height=110 tile=Some((1, 110)) rev=0>1 ticks=10 agree=false
+MORE scale=1.5 run=1 draft=0.0 keys=[H D 1] shown="11" height=110 tile=Some((1, 110)) rev=0>1 ticks=10 agree=false
+MORE scale=1.5 run=2 draft=0.0 keys=[H D 1] shown="11" height=110 tile=Some((1, 110)) rev=0>1 ticks=10 agree=false
+MORE scale=1.5 run=0 draft=9.9 keys=[H U 1] shown="batched" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+MORE scale=1.5 run=1 draft=9.9 keys=[H U 1] shown="10" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+MORE scale=1.5 run=2 draft=9.9 keys=[H U 1] shown="10" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+MORE scale=1.5 run=0 draft=10.0 keys=[H D 6] shown="batched" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+MORE scale=1.5 run=1 draft=10.0 keys=[H D 6] shown="6" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+MORE scale=1.5 run=2 draft=10.0 keys=[H D 6] shown="6" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+MORE scale=1.5 run=0 draft=10.0 keys=[A D 6] shown="batched" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+MORE scale=1.5 run=1 draft=10.0 keys=[A D 6] shown="6" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+MORE scale=1.5 run=2 draft=10.0 keys=[A D 6] shown="6" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+MORE scale=1.5 run=0 draft=10.0 keys=[D B 6] shown="batched" height=96 tile=Some((1, 96)) rev=0>1 ticks=96 agree=true
+MORE scale=1.5 run=1 draft=10.0 keys=[D B 6] shown="9.6" height=96 tile=Some((1, 96)) rev=0>1 ticks=96 agree=true
+MORE scale=1.5 run=2 draft=10.0 keys=[D B 6] shown="9.6" height=96 tile=Some((1, 96)) rev=0>1 ticks=96 agree=true
+MORE scale=1.5 run=0 draft=-0.1 keys=[H U 1] shown="batched" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1.5 run=1 draft=-0.1 keys=[H U 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1.5 run=2 draft=-0.1 keys=[H U 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1.5 run=0 draft=-0.1 keys=[A U 1] shown="batched" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1.5 run=1 draft=-0.1 keys=[A U 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1.5 run=2 draft=-0.1 keys=[A U 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1.5 run=0 draft=-0.1 keys=[U B 4] shown="batched" height=4 tile=Some((1, 4)) rev=0>1 ticks=4 agree=true
+MORE scale=1.5 run=1 draft=-0.1 keys=[U B 4] shown="0.4" height=4 tile=Some((1, 4)) rev=0>1 ticks=4 agree=true
+MORE scale=1.5 run=2 draft=-0.1 keys=[U B 4] shown="0.4" height=4 tile=Some((1, 4)) rev=0>1 ticks=4 agree=true
+MORE scale=1.5 run=0 draft=-9.9 keys=[H D 1] shown="batched" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+MORE scale=1.5 run=1 draft=-9.9 keys=[H D 1] shown="10" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+MORE scale=1.5 run=2 draft=-9.9 keys=[H D 1] shown="10" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+MORE scale=1.5 run=0 draft=-10.0 keys=[H U 1] shown="batched" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1.5 run=1 draft=-10.0 keys=[H U 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1.5 run=2 draft=-10.0 keys=[H U 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1.5 run=0 draft=-10.0 keys=[A U 1] shown="batched" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1.5 run=1 draft=-10.0 keys=[A U 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1.5 run=2 draft=-10.0 keys=[A U 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1.5 run=0 draft=-10.0 keys=[U B 4] shown="batched" height=-94 tile=Some((1, -94)) rev=0>1 ticks=-94 agree=true
+MORE scale=1.5 run=1 draft=-10.0 keys=[U B 4] shown="-9.4" height=-94 tile=Some((1, -94)) rev=0>1 ticks=-94 agree=true
+MORE scale=1.5 run=2 draft=-10.0 keys=[U B 4] shown="-9.4" height=-94 tile=Some((1, -94)) rev=0>1 ticks=-94 agree=true
+MORE scale=1.5 run=0 draft=9.9 keys=[U A 1] shown="batched" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1.5 run=1 draft=9.9 keys=[U A 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1.5 run=2 draft=9.9 keys=[U A 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1.5 run=0 draft=0.0 keys=[D A 1] shown="batched" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1.5 run=1 draft=0.0 keys=[D A 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1.5 run=2 draft=0.0 keys=[D A 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1.5 run=0 draft=9.9 keys=[U B 4 U] shown="batched" height=100 tile=None rev=0>0 ticks=105 agree=false
+MORE scale=1.5 run=1 draft=9.9 keys=[U B 4 U] shown="1040" height=100 tile=None rev=0>0 ticks=105 agree=false
+MORE scale=1.5 run=2 draft=9.9 keys=[U B 4 U] shown="1040" height=100 tile=None rev=0>0 ticks=105 agree=false
+MORE scale=1.5 run=0 draft=0.0 keys=[D B 4 D] shown="batched" height=-1 tile=None rev=0>0 ticks=-5 agree=false
+MORE scale=1.5 run=1 draft=0.0 keys=[D B 4 D] shown="-041" height=-1 tile=None rev=0>0 ticks=-5 agree=false
+MORE scale=1.5 run=2 draft=0.0 keys=[D B 4 D] shown="-041" height=-1 tile=None rev=0>0 ticks=-5 agree=false
+MORE scale=1.5 run=0 draft=9.9 keys=[A U D 1] shown="batched" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1.5 run=1 draft=9.9 keys=[A U D 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1.5 run=2 draft=9.9 keys=[A U D 1] shown="1" height=10 tile=Some((1, 10)) rev=0>1 ticks=10 agree=true
+MORE scale=1.5 run=0 draft=10.0 keys=[A D U 1] shown="batched" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+MORE scale=1.5 run=1 draft=10.0 keys=[A D U 1] shown="10" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+MORE scale=1.5 run=2 draft=10.0 keys=[A D U 1] shown="10" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+MORE scale=1.5 run=0 draft=1.9 keys=[U B 4] shown="batched" height=24 tile=Some((1, 24)) rev=0>1 ticks=24 agree=true
+MORE scale=1.5 run=1 draft=1.9 keys=[U B 4] shown="2.4" height=24 tile=Some((1, 24)) rev=0>1 ticks=24 agree=true
+MORE scale=1.5 run=2 draft=1.9 keys=[U B 4] shown="2.4" height=24 tile=Some((1, 24)) rev=0>1 ticks=24 agree=true
+HOVER scale=1 run=0 keys=Down shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+HOVER scale=1 run=0 keys=Up shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+HOVER scale=1 run=0 keys=type shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+HOVER scale=1 run=0 keys=type-up shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+HOVER scale=1 run=1 keys=Down shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+HOVER scale=1 run=1 keys=Up shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+HOVER scale=1 run=1 keys=type shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+HOVER scale=1 run=1 keys=type-up shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+HOVER scale=1 run=2 keys=Down shown="11" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(110) }}
+HOVER scale=1 run=2 keys=Up shown="1" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(10) }}
+HOVER scale=1 run=2 keys=type shown="1" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(10) }}
+HOVER scale=1 run=2 keys=type-up shown="1.1" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(11) }}
+HOVER scale=1.5 run=0 keys=Down shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+HOVER scale=1.5 run=0 keys=Up shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+HOVER scale=1.5 run=0 keys=type shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+HOVER scale=1.5 run=0 keys=type-up shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+HOVER scale=1.5 run=1 keys=Down shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+HOVER scale=1.5 run=1 keys=Up shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+HOVER scale=1.5 run=1 keys=type shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+HOVER scale=1.5 run=1 keys=type-up shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+HOVER scale=1.5 run=2 keys=Down shown="11" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(110) }}
+HOVER scale=1.5 run=2 keys=Up shown="1" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(10) }}
+HOVER scale=1.5 run=2 keys=type shown="1" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(10) }}
+HOVER scale=1.5 run=2 keys=type-up shown="1.1" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(11) }}

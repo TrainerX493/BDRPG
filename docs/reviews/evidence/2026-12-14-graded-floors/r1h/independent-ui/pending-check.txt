@@ -1,0 +1,9 @@
+target-validated b17fa90f42eea65724997318d57c70dfca6281bbaecba3b97d2064a85a9778c1 108 screens
+28 exact-cell records at -11.7
+pending-colors-on 34a29a43cd2a7142960e78820e2fbea02c17d804588a9901419c121b8d59e3b1 26 screens
+1 full [9, 0, 0, 9, 0]
+1 hole [8, 9, 9, 8, 9]
+1.5 full [9, 0, 0, 9, 0]
+1.5 hole [8, 9, 9, 8, 9]
+pending-invalid 2e4ddfc073cd1e4e8316bb7bea7210c9a9de067b6105fcca927556935a00b607 8 screens
+pending-same-band 8feb07c4f66dcf09592060804be686f23de413d6b245c090c576c1911dbde23c 22 screens

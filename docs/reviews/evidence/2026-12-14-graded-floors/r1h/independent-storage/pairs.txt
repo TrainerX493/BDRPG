@@ -1,0 +1,90 @@
+Pair inventory · api.rs::mismatches, nested loop iteration order
+A = Rill/x0, B = Ash/x9, C = Rill/x0 (separate document, identical bytes), D = Rill/x1 (same name, different bytes); all have one node 3 at z7 and -117 ticks, smooth. R-* are independently reopened instances of the listed path, before any update. The clone and duplicate path labels are fixture names, not Clone calls. Project A published both left and sibling. A matched owner is skipped in the refusal loop; the positives below were executed separately.
+Every numbered row asserted NotSaved(InvalidInput) and exact equality of all five before/after snapshots. Reconstruct from the enumeration, owner vector [0,1,2,3,0,4,5,6,7,8] and count assertion; api.txt records completion, not an instrumented trace.
+
+row  i  document     j  token-origin  token-path  owner
+001  0  A            1  create        right       B
+002  0  A            2  create        clone       C
+003  0  A            3  create        duplicate   D
+004  0  A            5  open          left        R-left
+005  0  A            6  open          right       R-right
+006  0  A            7  open          clone       R-clone
+007  0  A            8  open          duplicate   R-duplicate
+008  0  A            9  open          sibling     R-sibling
+009  1  B            0  create        left        A
+010  1  B            2  create        clone       C
+011  1  B            3  create        duplicate   D
+012  1  B            4  create        sibling     A
+013  1  B            5  open          left        R-left
+014  1  B            6  open          right       R-right
+015  1  B            7  open          clone       R-clone
+016  1  B            8  open          duplicate   R-duplicate
+017  1  B            9  open          sibling     R-sibling
+018  2  C            0  create        left        A
+019  2  C            1  create        right       B
+020  2  C            3  create        duplicate   D
+021  2  C            4  create        sibling     A
+022  2  C            5  open          left        R-left
+023  2  C            6  open          right       R-right
+024  2  C            7  open          clone       R-clone
+025  2  C            8  open          duplicate   R-duplicate
+026  2  C            9  open          sibling     R-sibling
+027  3  D            0  create        left        A
+028  3  D            1  create        right       B
+029  3  D            2  create        clone       C
+030  3  D            4  create        sibling     A
+031  3  D            5  open          left        R-left
+032  3  D            6  open          right       R-right
+033  3  D            7  open          clone       R-clone
+034  3  D            8  open          duplicate   R-duplicate
+035  3  D            9  open          sibling     R-sibling
+036  4  R-left       0  create        left        A
+037  4  R-left       1  create        right       B
+038  4  R-left       2  create        clone       C
+039  4  R-left       3  create        duplicate   D
+040  4  R-left       4  create        sibling     A
+041  4  R-left       6  open          right       R-right
+042  4  R-left       7  open          clone       R-clone
+043  4  R-left       8  open          duplicate   R-duplicate
+044  4  R-left       9  open          sibling     R-sibling
+045  5  R-right      0  create        left        A
+046  5  R-right      1  create        right       B
+047  5  R-right      2  create        clone       C
+048  5  R-right      3  create        duplicate   D
+049  5  R-right      4  create        sibling     A
+050  5  R-right      5  open          left        R-left
+051  5  R-right      7  open          clone       R-clone
+052  5  R-right      8  open          duplicate   R-duplicate
+053  5  R-right      9  open          sibling     R-sibling
+054  6  R-clone      0  create        left        A
+055  6  R-clone      1  create        right       B
+056  6  R-clone      2  create        clone       C
+057  6  R-clone      3  create        duplicate   D
+058  6  R-clone      4  create        sibling     A
+059  6  R-clone      5  open          left        R-left
+060  6  R-clone      6  open          right       R-right
+061  6  R-clone      8  open          duplicate   R-duplicate
+062  6  R-clone      9  open          sibling     R-sibling
+063  7  R-duplicate  0  create        left        A
+064  7  R-duplicate  1  create        right       B
+065  7  R-duplicate  2  create        clone       C
+066  7  R-duplicate  3  create        duplicate   D
+067  7  R-duplicate  4  create        sibling     A
+068  7  R-duplicate  5  open          left        R-left
+069  7  R-duplicate  6  open          right       R-right
+070  7  R-duplicate  7  open          clone       R-clone
+071  7  R-duplicate  9  open          sibling     R-sibling
+072  8  R-sibling    0  create        left        A
+073  8  R-sibling    1  create        right       B
+074  8  R-sibling    2  create        clone       C
+075  8  R-sibling    3  create        duplicate   D
+076  8  R-sibling    4  create        sibling     A
+077  8  R-sibling    5  open          left        R-left
+078  8  R-sibling    6  open          right       R-right
+079  8  R-sibling    7  open          clone       R-clone
+080  8  R-sibling    8  open          duplicate   R-duplicate
+
+Separate controls, not included in the 80 above:
+- With a lock on left, B with A’s token 0 failed InvalidInput, while A with 0 correctly failed WouldBlock; snapshots unchanged.
+- After moving A and B in the vector, A with 0 and 4, B with 1, R-clone with 7 and R-duplicate with 8 successfully published to their own destinations.
+- Freshly reopened newer left: R-left’s own stale token 5 failed Changed twice. R-left borrowing that newer token failed InvalidInput twice, with all snapshots intact. Its proper newer document then updated left successfully.

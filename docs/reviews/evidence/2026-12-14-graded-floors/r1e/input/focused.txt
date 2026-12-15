@@ -1,0 +1,114 @@
+[ui4-red.txt]
+test workspace::tests::paint_elevation_nudge_keeps_directed_selection_for_first_fill ...
+assertion `left == right` failed: 1× Some("0.1") → -6 ticks, split=false, delayed=false, fill=true
+left: Elevation(-1)
+right: Elevation(-6)
+test workspace::tests::paint_elevation_nudge_keeps_end_caret_through_carry_and_sign_changes ...
+assertion `left == right` failed: 1× Some("9.9") → 104 ticks, split=false, delayed=false, fill=false
+left: Elevation(100)
+right: Elevation(104)
+test workspace::tests::paint_elevation_nudge_preserves_initial_selection_when_sign_appears ...
+assertion `left == right` failed: 1× None → 10 ticks, split=false, delayed=false, fill=false
+left: Elevation(110)
+right: Elevation(10)
+test workspace::tests::paint_elevation_nudge_preserves_start_and_place_value_carets ...
+assertion `left == right` failed: 1× Some("0.0") → -4 ticks, split=false, delayed=false, fill=false
+left: Elevation(-1)
+right: Elevation(-4)
+test workspace::tests::paint_elevation_nudge_resizes_whole_selection_in_both_directions ...
+assertion `left == right` failed: 1× Some("3") → 60 ticks, split=false, delayed=false, fill=false
+left: Elevation(61)
+right: Elevation(60)
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 154 filtered out; finished in 0.92s
+
+[ui5-red.txt]
+test workspace::elevation::tests::paint_elevation_tab_keeps_native_focus_and_passes_the_suffix_on ...
+assertion `left == right` failed
+left: 31
+right: 60
+test workspace::tests::paint_elevation_tab_commits_only_the_preceding_edits ...
+assertion `left == right` failed: 1× Some("3.1") → 32 ticks, split=false, delayed=false, fill=false
+left: Elevation(31)
+right: Elevation(32)
+test workspace::tests::paint_elevation_tab_refuses_an_invalid_draft_without_authoring_at_the_previous_level ...
+assertion `left == right` failed
+left: 31
+right: 0
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 160 filtered out; finished in 0.16s
+
+[ui4-green.txt]
+    Finished `test` profile [unoptimized] target(s) in 2.81s
+running 21 tests
+test workspace::elevation::tests::paint_elevation_nudge_preserves_selection_edges_for_every_tick ... ok
+test workspace::tests::paint_elevation_blur_commits_to_the_same_press_without_enter ... ok
+test workspace::tests::paint_elevation_blur_fills_only_at_the_new_height ... ok
+test workspace::tests::paint_elevation_blur_keeps_exact_boundary_and_erase_targets ... ok
+test workspace::tests::paint_elevation_blur_preserves_the_visible_canvas_cell_when_auto_framed ... ok
+test workspace::tests::paint_elevation_blur_rejects_invalid_paint_instead_of_using_old_height ... ok
+test workspace::tests::paint_elevation_blur_validates_an_inspector_edit_before_applying_it ... ok
+test workspace::tests::paint_elevation_escape_discards_draft_without_forwarding_a_batched_press ... ok
+test workspace::tests::paint_elevation_nudge_keeps_directed_selection_for_first_fill ... ok
+test workspace::tests::paint_elevation_nudge_keeps_end_caret_through_carry_and_sign_changes ... ok
+test workspace::tests::paint_elevation_nudge_preserves_initial_selection_when_sign_appears ... ok
+test workspace::tests::paint_elevation_nudge_preserves_start_and_place_value_carets ... ok
+test workspace::tests::paint_elevation_nudge_resizes_whole_selection_in_both_directions ... ok
+test workspace::tests::paint_elevation_nudges_leave_map_wheel_and_other_focus_alone ... ok
+test workspace::tests::paint_elevation_nudges_never_fall_back_to_an_old_height_for_invalid_text ... ok
+test workspace::tests::paint_elevation_nudges_the_typed_number_before_the_first_stroke ... ok
+test workspace::tests::paint_elevation_ordered_edit_preserves_horizontal_drag_and_click_to_type ... ok
+test workspace::tests::paint_elevation_ordered_partial_edit_observes_the_nudged_digits ... ok
+test workspace::tests::paint_elevation_ordered_replacement_uses_the_following_text_for_floor_and_fill ... ok
+test workspace::tests::paint_elevation_ordered_selection_and_key_repeat_stay_with_the_field ... ok
+test workspace::tests::paint_elevation_takes_exact_tenths_and_one_tick_per_arrow ... ok
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 139 filtered out; finished in 20.19s
+
+[ui4-clippy.txt]
+    Finished `dev` profile [unoptimized] target(s) in 3.06s
+
+[ui5-tab-final.txt]
+    Finished `test` profile [unoptimized] target(s) in 2.71s
+running 3 tests
+test workspace::elevation::tests::paint_elevation_tab_keeps_native_focus_and_passes_the_suffix_on ... ok
+test workspace::tests::paint_elevation_tab_commits_only_the_preceding_edits ... ok
+test workspace::tests::paint_elevation_tab_refuses_an_invalid_draft_without_authoring_at_the_previous_level ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 160 filtered out; finished in 4.57s
+
+[green.txt]
+    Finished `test` profile [unoptimized] target(s) in 0.18s
+running 26 tests
+test canvas::zoom_in_the_same_frame_cannot_enable_or_retarget_a_press ... ok
+test preview::route::tests::plane_camera_leaves_ordinary_step_door_and_stair_tape_bytes_unchanged ... ok
+test workspace::elevation::tests::paint_elevation_nudge_preserves_selection_edges_for_every_tick ... ok
+test workspace::elevation::tests::paint_elevation_tab_keeps_native_focus_and_passes_the_suffix_on ... ok
+test workspace::tests::paint_elevation_blur_commits_to_the_same_press_without_enter ... ok
+test workspace::tests::paint_elevation_blur_fills_only_at_the_new_height ... ok
+test workspace::tests::paint_elevation_blur_keeps_exact_boundary_and_erase_targets ... ok
+test workspace::tests::paint_elevation_blur_preserves_the_visible_canvas_cell_when_auto_framed ... ok
+test workspace::tests::paint_elevation_blur_rejects_invalid_paint_instead_of_using_old_height ... ok
+test workspace::tests::paint_elevation_blur_validates_an_inspector_edit_before_applying_it ... ok
+test workspace::tests::paint_elevation_escape_discards_draft_without_forwarding_a_batched_press ... ok
+test workspace::tests::paint_elevation_nudge_keeps_directed_selection_for_first_fill ... ok
+test workspace::tests::paint_elevation_nudge_keeps_end_caret_through_carry_and_sign_changes ... ok
+test workspace::tests::paint_elevation_nudge_preserves_initial_selection_when_sign_appears ... ok
+test workspace::tests::paint_elevation_nudge_preserves_start_and_place_value_carets ... ok
+test workspace::tests::paint_elevation_nudge_resizes_whole_selection_in_both_directions ... ok
+test workspace::tests::paint_elevation_nudges_leave_map_wheel_and_other_focus_alone ... ok
+test workspace::tests::paint_elevation_nudges_never_fall_back_to_an_old_height_for_invalid_text ... ok
+test workspace::tests::paint_elevation_nudges_the_typed_number_before_the_first_stroke ... ok
+test workspace::tests::paint_elevation_ordered_edit_preserves_horizontal_drag_and_click_to_type ... ok
+test workspace::tests::paint_elevation_ordered_partial_edit_observes_the_nudged_digits ... ok
+test workspace::tests::paint_elevation_ordered_replacement_uses_the_following_text_for_floor_and_fill ... ok
+test workspace::tests::paint_elevation_ordered_selection_and_key_repeat_stay_with_the_field ... ok
+test workspace::tests::paint_elevation_tab_commits_only_the_preceding_edits ... ok
+test workspace::tests::paint_elevation_tab_refuses_an_invalid_draft_without_authoring_at_the_previous_level ... ok
+test workspace::tests::paint_elevation_takes_exact_tenths_and_one_tick_per_arrow ... ok
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 137 filtered out; finished in 24.57s
+
+[clippy.txt]
+    Finished `dev` profile [unoptimized] target(s) in 0.87s
+
+[frozen-160.txt]
+    Finished `test` profile [unoptimized] target(s) in 2.33s
+running 1 test
+test workspace::tests::review_r1c_pressed_together ... R1c: 160 exact floor cases
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 12.82s

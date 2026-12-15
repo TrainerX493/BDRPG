@@ -1,0 +1,21 @@
+README.md: OK
+check.py: OK
+check.txt: OK
+oracle.sh: OK
+scene.rs.txt: OK
+oracle.txt: OK
+initial.rs.txt: OK
+initial.txt: OK
+stock.txt: OK
+tours.sh: OK
+cross-inputs.sha256: OK
+cross-shots.sha256: OK
+10856e803672497ebd007dc6521e232e5a6658d9459679d22faf6800c50df1dc
+oracle=Counts { frames: 552, wall: 39256212, former_notch: [7048, 6814, 8829, 8159], floor: [1610215, 1656364], flat: 1434565, base_edge: 0, rounding: 290, errors: 0 }; low-angle cutoffs=720
+authored opening/door/wall=6; transverse underpass walks=12
+c34c83fcf8e7229631a47aa0926aa1f5d6cb8fc56a35f8b1a0364e2ed66720be
+center x=304 expected seam y=348 wall distance=5.180755240 projected incline row=353.427496533 347=#74_6D_68_FF 348=#74_6D_68_FF 349=#74_6D_68_FF 350=#74_6D_68_FF 351=#74_6D_68_FF 352=#74_6D_68_FF 353=#74_6D_68_FF 354=#74_6A_5D_FF 355=#74_6A_5D_FF 356=#74_6A_5D_FF
+center x=307 expected seam y=343 wall distance=5.383922112 projected incline row=346.927496533 342=#73_6D_68_FF 343=#73_6D_68_FF 344=#73_6D_68_FF 345=#73_6D_68_FF 346=#73_6D_68_FF 347=#73_6A_5D_FF 348=#73_6A_5D_FF 349=#73_6A_5D_FF
+center x=460 expected seam y=343 wall distance=5.383922112 projected incline row=346.927496533 342=#73_6D_68_FF 343=#73_6D_68_FF 344=#73_6D_68_FF 345=#73_6D_68_FF 346=#73_6D_68_FF 347=#73_6A_5D_FF 348=#73_6A_5D_FF 349=#73_6A_5D_FF
+center x=463 expected seam y=348 wall distance=5.180755240 projected incline row=353.427496533 347=#74_6D_68_FF 348=#74_6D_68_FF 349=#74_6D_68_FF 350=#74_6D_68_FF 351=#74_6D_68_FF 352=#74_6D_68_FF 353=#74_6D_68_FF 354=#74_6A_5D_FF 355=#74_6A_5D_FF 356=#74_6A_5D_FF
+Stats { images: 380, wall: 24524348, former_gap: 131388, boundary: 136, floor: [1715912, 3065268], toe: 565368, crest: 1110872, far: 125500, small: 4, stride: 297, other: 0, controls: 3680 }

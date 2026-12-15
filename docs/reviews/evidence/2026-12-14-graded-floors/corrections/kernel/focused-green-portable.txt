@@ -1,0 +1,27 @@
+Running as unit: run-p3295406-i3302238.scope; invocation ID: 0f2df09ae38a45d89f5f2e7b960f861e
+   Compiling bdrpg v0.1.0 (<CHECKOUT>)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.58s
+     Running tests/graded_contacts.rs (target/debug/build/bdrpg/13823917dd1ac007/out/graded_contacts-13823917dd1ac007)
+
+running 7 tests
+test blocker_first_contact_does_not_round_distinct_early_entries_into_a_tie ... ok
+test toggling_a_distant_ramp_keeps_the_existing_ordinary_clearance_result ... ok
+test exact_first_ramp_contact_orders_distinct_entries_then_breaks_a_tie_by_rank ... ok
+test an_overhead_flight_can_block_the_ramp_without_being_changed_or_suppressing_its_shape ... ok
+test a_ramp_does_not_intrude_into_an_old_flights_arrival_or_interior ... ok
+test exact_roof_tangency_on_a_ramp_is_clear_after_translation_and_in_reverse ... ok
+test tiny_positive_overlap_does_not_disappear_at_large_signed_coordinates ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Compiling bdrpg v0.1.0 (<CHECKOUT>)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s
+     Running unittests src/lib.rs (target/debug/build/bdrpg/37900118bb389e20/out/bdrpg-37900118bb389e20)
+
+running 1 test
+test navigation::exact::tests::even_unrepresentable_cross_products_keep_order_and_equal_ratios ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 26 filtered out; finished in 0.00s
+
+    Checking bdrpg v0.1.0 (<CHECKOUT>)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.71s

@@ -54,7 +54,7 @@ pub(crate) struct Row {
 }
 
 fn location(cell: Cell) -> String {
-    format!("({}, {}), elev. {}", cell.x, cell.z, cell.level.0)
+    format!("({}, {}), elev. {}", cell.x, cell.z, cell.level)
 }
 
 fn tile(map: &Dungeon, id: NodeId) -> String {
@@ -63,7 +63,7 @@ fn tile(map: &Dungeon, id: NodeId) -> String {
 
 fn edge_location(edge: Edge) -> String {
     let [[x, z], [u, v]] = edge.endpoints();
-    format!("({x}, {z}) to ({u}, {v}), elev. {}", edge.level().0)
+    format!("({x}, {z}) to ({u}, {v}), elev. {}", edge.level())
 }
 
 /// The status bar needs a short name even when the Inspector is collapsed.
@@ -122,10 +122,7 @@ impl Row {
                 let surface = map.layout().custom_surfaces()[&id];
                 let [x, z] = surface.min;
                 let [u, v] = surface.max;
-                format!(
-                    "subgrid ({x}, {z}) to ({u}, {v}), elev. {}",
-                    surface.level.0
-                )
+                format!("subgrid ({x}, {z}) to ({u}, {v}), elev. {}", surface.level)
             }
             Obstruction::StairTread(id) => {
                 self.relate(Target::Link(id));
@@ -537,7 +534,7 @@ mod tests {
                 Surface {
                     min: [3, 1],
                     max: [5, 3],
-                    level: Elevation(7),
+                    level: Elevation::from_level(7),
                 },
             ))])
             .unwrap();

@@ -113,7 +113,7 @@ fn describe(map: &CompiledMap, id: NodeId) -> String {
     let cell = map.floors()[&id];
     let mut line = format!(
         "{} at ({}, {}) elevation {}",
-        id.0, cell.x, cell.z, cell.level.0
+        id.0, cell.x, cell.z, cell.level
     );
     if let Some(cause) = map.obstructed_floors().get(&id) {
         write!(line, ", obstructed by {cause:?}").unwrap();

@@ -1,0 +1,18 @@
+72f560a8baf9d688a2df46c9c8addd174a708290db271934b0e695b9c7c2390d 692 files; 41647588 bytes; exact inventory.
+caret-elevation 8 pairs
+first-click 6 pairs
+grade-profiles 2 pairs
+legacy-controls 4 pairs
+ordered-elevation 12 pairs
+pending-height 5 pairs
+plane-fix 5 pairs
+save-inside 3 pairs
+shared-edge 6 pairs
+side-profiles 6 pairs
+stable-target 4 pairs
+typed-nudge 10 pairs
+view-bands 6 pairs
+wall-contact 8 pairs
+407 HTML and 79 Markdown targets resolved; 73 control mappings verified.
+9 unique traces; 585 frames reconstructed byte for byte.
+85 after panels matched to run shots or tour images; 0 not found: []
