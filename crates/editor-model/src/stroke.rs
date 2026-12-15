@@ -119,6 +119,7 @@ pub struct Stroke {
     next_node: Option<u64>,
     next_boundary: Option<u64>,
     pub(crate) exhausted_at: Option<RejectionTarget>,
+    pub(crate) smooth_new_floors: bool,
 }
 
 impl Stroke {
@@ -156,6 +157,7 @@ impl Stroke {
             next_node: map.next_node_id().map(|id| id.0),
             next_boundary: map.next_boundary_id().map(|id| id.0),
             exhausted_at: None,
+            smooth_new_floors: false,
         };
         stroke.press(map);
         stroke
@@ -217,6 +219,10 @@ impl Stroke {
 
     pub(crate) fn edits(&self) -> &[Edit] {
         &self.edits
+    }
+
+    pub(crate) fn into_edits(self) -> Vec<Edit> {
+        self.edits
     }
 
     pub(crate) fn extend(&mut self, map: &Dungeon, mut to: Point) {

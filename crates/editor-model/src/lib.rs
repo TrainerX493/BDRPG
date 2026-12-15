@@ -94,6 +94,7 @@ pub struct Session {
     pub brush_size: BrushSize,
     pub fill_mode: FillMode,
     pub elevation: Elevation,
+    smooth_paint_default: bool,
     saved: BTreeMap<MapId, Dungeon>,
     unsaved: BTreeSet<MapId>,
     /// A map was added, renamed or deleted since the last save.
@@ -185,6 +186,7 @@ impl Session {
             brush_size: BrushSize::default(),
             fill_mode: FillMode::default(),
             elevation,
+            smooth_paint_default: false,
             saved,
             unsaved: BTreeSet::new(),
             maps_changed: false,
@@ -351,6 +353,16 @@ impl Session {
         true
     }
 
+    /// The session's shared preference for new floors, across every map and level.
+    pub fn smooth_paint_default(&self) -> bool {
+        self.smooth_paint_default
+    }
+
+    /// Affect only future gestures. The preference itself is not an authored edit.
+    pub fn set_smooth_paint_default(&mut self, enabled: bool) {
+        self.smooth_paint_default = enabled;
+    }
+
     /// Whether brushes may edit the active elevation.
     pub fn editable(&self) -> bool {
         editable_elevation(self.elevation)
@@ -382,7 +394,7 @@ impl Session {
 
     fn make_stroke(&self, at: Point, lock_axis: bool) -> Option<Stroke> {
         (self.editable() && self.tool != Tool::Fill).then(|| {
-            Stroke::new(
+            let mut stroke = Stroke::new(
                 self.tool,
                 self.elevation,
                 self.brush_shape,
@@ -390,12 +402,15 @@ impl Session {
                 lock_axis,
                 self.map().dungeon(),
                 at,
-            )
+            );
+            stroke.smooth_new_floors = self.smooth_paint_default && self.tool == Tool::Floor;
+            stroke
         })
     }
 
     pub fn fill(&mut self, at: Point) -> Result<bool, FillError> {
         self.cancel_stroke();
+        let smooth_new_floors = self.smooth_paint_default;
         if !self.editable() {
             return Err(FillError::Elevation);
         }
@@ -413,7 +428,8 @@ impl Session {
                 });
             }
         })?;
-        self.commit(&edits).map_err(FillError::Edit)
+        self.commit_brush_batch(edits, smooth_new_floors)
+            .map_err(FillError::Edit)
     }
 
     pub fn extend_stroke(&mut self, to: Point) {
@@ -437,7 +453,25 @@ impl Session {
             self.rejection = Some(Rejection { error, target });
             return Err(error);
         }
-        self.commit(stroke.edits())
+        let smooth_new_floors = stroke.smooth_new_floors;
+        self.commit_brush_batch(stroke.into_edits(), smooth_new_floors)
+    }
+
+    fn commit_brush_batch(
+        &mut self,
+        mut edits: Vec<Edit>,
+        smooth_new_floors: bool,
+    ) -> Result<bool, MapEditError> {
+        if smooth_new_floors {
+            // A Paint allocates a fresh Tile Space. Commit its preference with the
+            // same batch, never for an occupied cell or a different brush edit.
+            for index in 0..edits.len() {
+                if let Edit::Paint(id, _) = edits[index] {
+                    edits.push(Edit::SetSmoothUphill(id, true));
+                }
+            }
+        }
+        self.commit(&edits)
     }
 
     /// Turn the map's generated exterior walls on or off. Returns whether it made a new revision.
