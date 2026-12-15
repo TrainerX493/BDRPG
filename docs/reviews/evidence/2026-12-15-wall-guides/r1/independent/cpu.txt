@@ -1,0 +1,2 @@
+253 mm/level (25.3 mm/tenth), 9 camera phases; signed right-angle + both generated contacts: 1728 line/gap checks, minimum red contrast 16
+45 frames with door/opening, ordinary step, smooth or flight and no wall: 6648480 pixels identical

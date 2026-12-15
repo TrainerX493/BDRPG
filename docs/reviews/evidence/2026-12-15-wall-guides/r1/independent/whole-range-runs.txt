@@ -1,0 +1,4 @@
+bdrpg-editor mid --size 1280x720 --scale 1 --theme light --map 1 --view 1.5,1.75,33 --elevation 0 --color-elevations on --tour tour.json normal
+c03cc46fac7e6c4b6cade1abc6ba5f01d4db4ac1567d53319d1f075c714de434 [1280, 720] light [879.0, 52.0, 393.0, 221.0625] {'eye_m': [2.4, 1.5599999999999998, 4.0], 'yaw_rad': 0.0}
+bdrpg-editor mid --size 1760x1000 --scale 1.9541985 --theme dark --map 1 --view 1.5,1.75,33 --elevation 0 --color-elevations on --tour tour.json large
+60981fe4c5c8787eaa08d0e2ff6f487c94e390373df0f5d3ce4ce08a4806df4f [1760, 1000] dark [499.625, 52.0, 393.0, 221.0625] {'eye_m': [2.4, 1.5599999999999998, 4.0], 'yaw_rad': 0.0}

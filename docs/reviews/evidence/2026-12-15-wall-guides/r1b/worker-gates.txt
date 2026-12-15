@@ -1,0 +1,154 @@
+# R1b Preview wall guides: integrated checks (2026-12-15 UTC)
+
+Master base: 91d12a0217898f2710446dbd1b4d843e280fb570
+Master base tree: c9a87e0380bdc17ca0a7b3766581b9066b4ddcb4
+Master base release SHA-256: 49e99a6937bc2f1364bead90cc2c4a7a73581db54bb39ef4dc55e5986f25cada
+R1 rejected candidate: d064a1825090c1b3eb5cd86c23d63fb81681e126
+R1 rejected release SHA-256 (separately preserved): 6c3d2d128198f2f206a95b3cfd317957f715e3179fe0aec6ea792ac9193bc226
+R1b corrected head: e012ab0703530190d90fae89764b317cae8a0956
+R1b tree: 8834f944eb74616defc281602ee62c6ab0668ace
+R1b release SHA-256: 5f8f642e223c5d4f222650c1b58828ecc7744c6ecb77d4913a658f678b38c631
+Runner SHA-256: 25134fdc51e7628933466a4b8a0d75ca91f4518cb8524e0da4de4a1cdd792ade
+Report script SHA-256: 9b6624eb6647f62f518b151c1036bca0bdf1e1a8faa81058d135f9c02f04fb1c
+RAW.sha256 digest: c9010564c8c895254bbf7333da1c4207aa759a6676aa79a37d30e112450732b6
+SANITIZED.sha256 digest: 590e76ee38fa13547b05e4602a9e909a12b1419251da920b10d409a4761007d6
+
+The master and R1b release artifacts embed their stated clean source revisions (dirty=false). Both were built separately using normal locked offline release settings. R1b stock gates ran 05:00:21–05:02:11 UTC. Linux x86_64, Rust 1.100.1, Node 26.14.0, Python 3.14.10; default features, CARGO_BUILD_JOBS=2, CARGO_NET_OFFLINE=true, CARGO_PROFILE_DEV_DEBUG=0, 6 GiB with no swap. The stock scripts were not edited. The local wrapper gives the isolated desktop script a fresh short TMPDIR. Its "missing session bus" case reached an absent socket and correctly returned "No such file or directory (os error 2)". It did not hit the earlier R1 receipt's path-length limit.
+
+Workspace: 240 tests per profile. Desktop: 197 per profile. Workshop: 24 model and 15 UI checks. Host and Wasm checks, 12 batched-input checks, 12 isolated picker assertions, and both expected picker negatives passed. Both worktrees remained clean. No owner data, optional features, unrelated workflows, formal claims or other-platform checks were exercised.
+
+## Focused behavior
+
+At tests-only d064a182, 64 Preview tests passed and all five intended controls failed at named assertions: ordinary-dock false tenths, false whole marks at 25 mm/elevation, a stale capped texture at a resized physical viewport, mirrored angle filtering, and an oblique wall where the near and far parts require different filtering. At e012ab07, 69/69 Preview and strict desktop Clippy passed. Intentional substitutions (source pitch only, stale cap key, no horizontal footprint, whole guides fading as minors, and uncapped enlarged sampling) produced all eight expected named assertion failures. Restored sources matched SHA-256s and the 69 checks passed again. Close 5+5, signed wall and contact alignment, unrelated material, geometry and travel tests stayed green. See README.md for replay.
+
+## Paired CPU scene timing
+
+05:02:32–05:02:42 UTC. The clean master and R1b scene sources and unchanged wall-geometry module were copied byte-for-byte, compiled separately against their own release dependencies, and run in serial order. Each mode uses 768×432 CPU textures, six warmups, 21 samples, three pairs (middle order reversed), with the same authored map, eyes, and small frame-to-frame height shifts before/after. 63 samples per build and case. The ordinary-dock sample is rendered for a 393×221 physical viewport; the old scene has no destination budget and the corrected one receives it. The oblique corridor has varying depths, paired generated flanks and a real smooth run. No window, GPU interpolation, frame upload, map compile, or input was timed. Sample-local speedups or slowdowns do not establish overall application latency. The standalone after probe emitted one unused-helper warning because it calls only the sampled entry point; strict all-target application Clippy passed.
+
+case	depth_m	before_median_us	before_range_us	after_median_us	after_range_us	delta
+close	2.525	8898	8757–10359	9172	9018–9885	+3.08%
+distant	16	2279	2185–2968	2068	1981–2129	-9.26%
+dock	3.900	7826	7674–8532	7084	6993–7642	-9.48%
+oblique	varies	20381	19895–24179	21535	21233–22684	+5.66%
+
+Raw timing SHA-256: 3d3f27a9859960e91d6a432cf09730994ffb154f18f9e52ee18f3bbd58d22aa2
+
+## Stock commands
+
+    tools/verify.sh
+    cargo fmt --manifest-path desktop/Cargo.toml -- --check
+    cargo clippy --manifest-path desktop/Cargo.toml --all-targets --locked --offline -- -D warnings
+    cargo test --manifest-path desktop/Cargo.toml --locked --offline
+    cargo build --manifest-path desktop/Cargo.toml --release --locked --offline
+    env TMPDIR=<fresh short directory> tools/verify-desktop.sh
+
+Exact Rust/Linux requirements: docs/development/WORKFLOW.md. Release hashes identify the local artifacts, not expected binary bytes from another toolchain or checkout. Native acceptance and independent reinspection are separate.
+
+## timings.tsv
+
+stage	start_utc	elapsed_ms	exit
+environment	2026-12-15T05:00:21Z	119	0
+core	2026-12-15T05:00:21Z	6818	0
+desktop-format	2026-12-15T05:00:27Z	216	0
+desktop-clippy	2026-12-15T05:00:28Z	1848	0
+desktop-debug	2026-12-15T05:00:30Z	29770	0
+desktop-release-build	2026-12-15T05:00:59Z	18551	0
+desktop-stock	2026-12-15T05:01:18Z	53142	0
+
+## rust-profile-totals.tsv
+
+stage	phase	passed	failed	ignored	measured	filtered
+core	tests (debug)	240	0	0	0	0
+core	tests (release)	240	0	0	0	0
+desktop-debug	desktop-debug	197	0	0	0	0
+desktop-stock	desktop-stock	197	0	0	0	0
+
+## observations.tsv
+
+stage	phase	observation
+core	workshop tests	ℹ tests 24
+core	workshop tests	ℹ pass 24
+core	workshop tests	ℹ fail 0
+core	workshop tests	ℹ skipped 0
+core	workshop UI tests	ℹ tests 15
+core	workshop UI tests	ℹ pass 15
+core	workshop UI tests	ℹ fail 0
+core	workshop UI tests	ℹ skipped 0
+core	scratch cleanup	verify: all steps passed
+desktop-stock	desktop-stock	input: multiple always
+desktop-stock	desktop-stock	input: multiple waiting
+desktop-stock	desktop-stock	input: focus always
+desktop-stock	desktop-stock	input: focus waiting
+desktop-stock	desktop-stock	input: mixed always
+desktop-stock	desktop-stock	input: mixed waiting
+desktop-stock	desktop-stock	input: interleaved always
+desktop-stock	desktop-stock	input: interleaved waiting
+desktop-stock	desktop-stock	input: frames always
+desktop-stock	desktop-stock	input: frames waiting
+desktop-stock	desktop-stock	input: frames-touch always
+desktop-stock	desktop-stock	input: frames-touch waiting
+
+## rust-suite-counts.tsv
+
+stage	phase	suite	verdict	passed	failed	ignored	measured	filtered
+core	tests (debug)	unittests src/lib.rs	ok	29	0	0	0	0
+core	tests (debug)	tests/bridge_route.rs	ok	4	0	0	0	0
+core	tests (debug)	tests/connection_cases.rs	ok	3	0	0	0	0
+core	tests (debug)	tests/create_project.rs	ok	6	0	0	0	0
+core	tests (debug)	tests/graded_contacts.rs	ok	8	0	0	0	0
+core	tests (debug)	tests/graded_floors.rs	ok	11	0	0	0	0
+core	tests (debug)	tests/graded_planes.rs	ok	7	0	0	0	0
+core	tests (debug)	tests/graded_project.rs	ok	7	0	0	0	0
+core	tests (debug)	tests/graded_seams.rs	ok	5	0	0	0	0
+core	tests (debug)	tests/kernel.rs	ok	11	0	0	0	0
+core	tests (debug)	tests/layout.rs	ok	4	0	0	0	0
+core	tests (debug)	tests/marked_copy.rs	ok	11	0	0	0	0
+core	tests (debug)	tests/movement_routes.rs	ok	1	0	0	0	0
+core	tests (debug)	tests/project.rs	ok	21	0	0	0	0
+core	tests (debug)	tests/reachability.rs	ok	13	0	0	0	0
+core	tests (debug)	tests/storage.rs	ok	4	0	0	0	0
+core	tests (debug)	tests/structural_history.rs	ok	9	0	0	0	0
+core	tests (debug)	tests/traversal.rs	ok	30	0	0	0	0
+core	tests (debug)	unittests src/lib.rs	ok	0	0	0	0	0
+core	tests (debug)	tests/session.rs	ok	55	0	0	0	0
+core	tests (debug)	bdrpg	ok	1	0	0	0	0
+core	tests (debug)	editor_model	ok	0	0	0	0	0
+core	tests (release)	unittests src/lib.rs	ok	29	0	0	0	0
+core	tests (release)	tests/bridge_route.rs	ok	4	0	0	0	0
+core	tests (release)	tests/connection_cases.rs	ok	3	0	0	0	0
+core	tests (release)	tests/create_project.rs	ok	6	0	0	0	0
+core	tests (release)	tests/graded_contacts.rs	ok	8	0	0	0	0
+core	tests (release)	tests/graded_floors.rs	ok	11	0	0	0	0
+core	tests (release)	tests/graded_planes.rs	ok	7	0	0	0	0
+core	tests (release)	tests/graded_project.rs	ok	7	0	0	0	0
+core	tests (release)	tests/graded_seams.rs	ok	5	0	0	0	0
+core	tests (release)	tests/kernel.rs	ok	11	0	0	0	0
+core	tests (release)	tests/layout.rs	ok	4	0	0	0	0
+core	tests (release)	tests/marked_copy.rs	ok	11	0	0	0	0
+core	tests (release)	tests/movement_routes.rs	ok	1	0	0	0	0
+core	tests (release)	tests/project.rs	ok	21	0	0	0	0
+core	tests (release)	tests/reachability.rs	ok	13	0	0	0	0
+core	tests (release)	tests/storage.rs	ok	4	0	0	0	0
+core	tests (release)	tests/structural_history.rs	ok	9	0	0	0	0
+core	tests (release)	tests/traversal.rs	ok	30	0	0	0	0
+core	tests (release)	unittests src/lib.rs	ok	0	0	0	0	0
+core	tests (release)	tests/session.rs	ok	55	0	0	0	0
+core	tests (release)	bdrpg	ok	1	0	0	0	0
+core	tests (release)	editor_model	ok	0	0	0	0	0
+desktop-debug	desktop-debug	unittests src/main.rs	ok	197	0	0	0	0
+desktop-stock	desktop-stock	unittests src/main.rs	ok	197	0	0	0	0
+
+## inputs.sha256
+
+db8335fca5832a865b5ab55f7f429aa29db7ad2e8b3c77f2f0184cf294677b1b  Cargo.toml
+ca6caa9a48a46a5e47fae38cf809ee08d2c017bf723ebc6205f76ee909ea3313  Cargo.lock
+632fdb7220fecaf88be9488df9e2add61090835f05d474b31386365a6c26f171  desktop/Cargo.toml
+f9fce6d72fec55eeea8586edb90814495fd4ef4c6324bb07a0e8d3bbe68e2eae  desktop/Cargo.lock
+5d40072e294b70643d388b14745ef3738e11d43ec78c2c63c99c1aca7deb3ee3  rust-toolchain.toml
+06928d9a83db8b86f4e55cd502adbfbf7469d7f125ccf94bd4603228cd05a31c  tools/verify.sh
+2af04af35d4c38d892c62eea4551091eec8f8007bc7ac0aeab2db5721e431199  tools/verify-desktop.sh
+
+## present-artifacts.sha256
+
+fc2b5d4a0477eb33c36de86546b5618c73ecb9dc9135c31c7ae462bb1521025a  target/Passage Workshop.html
+5f8f642e223c5d4f222650c1b58828ecc7744c6ecb77d4913a658f678b38c631  desktop/target/release/bdrpg-editor

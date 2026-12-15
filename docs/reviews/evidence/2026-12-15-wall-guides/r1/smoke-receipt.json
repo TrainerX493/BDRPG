@@ -1,0 +1,177 @@
+{
+  "build": {
+    "head": "d064a1825090c1b3eb5cd86c23d63fb81681e126",
+    "tree": "9cce3105e67e0cc5b9e71b9c8c76976f453b2980",
+    "binary_sha256": "6c3d2d128198f2f206a95b3cfd317957f715e3179fe0aec6ea792ac9193bc226"
+  },
+  "read_only_synthetic_fixture_sha256": "20bf4fe01fb92397918d6dbea0297416223ddf93610e5afa4c527547170784e4",
+  "same_fixture_bytes_before_and_after": true,
+  "no_save_attempted": true,
+  "isolated_headless_session": true,
+  "stock_default_features": true,
+  "unchanged_guarded_runner_sha256": "7d743384befb7d63bc1a2fea01e2975c4ae457959f87f21f6bbc024545fc81ca",
+  "unchanged_seat_sha256": "244f95a3f45175fa925ca831d7ca6837a94e6ebf3aa0ce687501ab14fe9fffa3",
+  "private_input_log_sha256": "2f49e0c9a2330ad34d754dc331d6bb2dff69cc2c99ce3be6daa00bca9ac1674f",
+  "observed": {
+    "1280x720": {
+      "window_px": [
+        1280,
+        720
+      ],
+      "ui_scale": 1.0,
+      "paint_button": "left",
+      "paint_start_px": [
+        589,
+        252
+      ],
+      "paint_end_px": [
+        678,
+        252
+      ],
+      "pan_button": "middle",
+      "pan_start_px": [
+        627,
+        374
+      ],
+      "pan_end_px": [
+        691,
+        406
+      ],
+      "wheel_amount": -3,
+      "wheel_cursor_px": [
+        691,
+        406
+      ],
+      "states": [
+        "visible Revision 0, Saved",
+        "visible Revision 1, Unsaved",
+        "visible Revision 1 after pan",
+        "visible Revision 1, Unsaved after zoom"
+      ],
+      "shots": {
+        "ordinary-1280x720-1.0-opening.png": "9867b7a26ad6631fb94398c227b0aed3475e44e1116bb1636ba275c3ee7ee0b8",
+        "ordinary-1280x720-1.0-painted.png": "b5d7591b3d23789593b8b2b98f9fb028994b3f26f1fc424e5369efd4d42e48ef",
+        "ordinary-1280x720-1.0-panned.png": "fc8741b4bbd908f895c21dd58ab54bb2723ba3650c061784222c78d0fed74d52",
+        "ordinary-1280x720-1.0-zoomed.png": "c13e0e33b2ee4e306eeadb482bff11fd820ec8554bc43866fede00bb17041920"
+      },
+      "measurements": {
+        "map_view_crop": [
+          358,
+          172,
+          665,
+          576
+        ],
+        "newly_painted_floor_color_pixels": 2304,
+        "map_grid_unchanged_during_paint": true,
+        "pan": [
+          {
+            "points": 9,
+            "max_error_px": 0.0,
+            "physical_pointer_delta_px": 64,
+            "visible_grid_delta_px": 64.0
+          },
+          {
+            "points": 15,
+            "max_error_px": 0.0,
+            "physical_pointer_delta_px": 32,
+            "visible_grid_delta_px": 32.0
+          }
+        ],
+        "zoom_factor_xy": [
+          1.81938,
+          1.82265
+        ],
+        "centered_at_cursor": [
+          {
+            "points": 6,
+            "max_error_px": 1.4678
+          },
+          {
+            "points": 9,
+            "max_error_px": 1.1624
+          }
+        ]
+      }
+    },
+    "1366x768": {
+      "window_px": [
+        1366,
+        768
+      ],
+      "ui_scale": 1.5,
+      "paint_button": "left",
+      "paint_start_px": [
+        628,
+        269
+      ],
+      "paint_end_px": [
+        724,
+        269
+      ],
+      "pan_button": "middle",
+      "pan_start_px": [
+        669,
+        399
+      ],
+      "pan_end_px": [
+        733,
+        431
+      ],
+      "wheel_amount": -3,
+      "wheel_cursor_px": [
+        733,
+        431
+      ],
+      "states": [
+        "visible Revision 0, Saved",
+        "visible Revision 1, Unsaved",
+        "visible Revision 1 after pan",
+        "visible Revision 1, Unsaved after zoom"
+      ],
+      "shots": {
+        "ordinary-1366x768-1.5-opening.png": "0b2314c53301001d24d2c9b051b4502d73be5da4bb8c765578aa9cc302f56db2",
+        "ordinary-1366x768-1.5-painted.png": "ff95d30717347d6c39d868fa3e1b98dffdd46600d211b8ea07b0bbde09a763fc",
+        "ordinary-1366x768-1.5-panned.png": "92500d848bd235462f746f283ea4d598b1bb66e6c03276ddf5b6f56ab31b5b13",
+        "ordinary-1366x768-1.5-zoomed.png": "c12b4098d05aeb34e928711734e74125b7b9eb94d19bd8e9a12df4b176ec9b2a"
+      },
+      "measurements": {
+        "map_view_crop": [
+          382,
+          184,
+          710,
+          614
+        ],
+        "newly_painted_floor_color_pixels": 1653,
+        "map_grid_unchanged_during_paint": true,
+        "pan": [
+          {
+            "points": 12,
+            "max_error_px": 0.0,
+            "physical_pointer_delta_px": 64,
+            "visible_grid_delta_px": 58.0
+          },
+          {
+            "points": 19,
+            "max_error_px": 0.0,
+            "physical_pointer_delta_px": 32,
+            "visible_grid_delta_px": 29.0
+          }
+        ],
+        "zoom_factor_xy": [
+          1.82496,
+          1.82064
+        ],
+        "centered_at_cursor": [
+          {
+            "points": 7,
+            "max_error_px": 0.7439
+          },
+          {
+            "points": 11,
+            "max_error_px": 0.7471
+          }
+        ]
+      }
+    }
+  }
+}

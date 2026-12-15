@@ -1,0 +1,7 @@
+2026-12-15T04:47:16Z core 0 tools/verify.sh
+2026-12-15T04:47:17Z fmt 0 cargo fmt --manifest-path desktop/Cargo.toml -- --check
+2026-12-15T04:47:20Z clippy 0 cargo clippy --manifest-path desktop/Cargo.toml --all-targets --locked --offline -- -D warnings
+2026-12-15T04:47:57Z debug 0 cargo test --manifest-path desktop/Cargo.toml --locked --offline
+2026-12-15T04:48:27Z release 0 cargo build --manifest-path desktop/Cargo.toml --release --locked --offline
+2026-12-15T04:49:18Z stock 0 tools/verify-desktop.sh
+2026-12-15T04:52:58Z debug-build 0 cargo build --manifest-path desktop/Cargo.toml --locked --offline

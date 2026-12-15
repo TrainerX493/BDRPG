@@ -1,0 +1,25 @@
+227 objects; 30 embedded images; all 6 original pairs + diff views match
+stepped-250 10 frames; selected diff px (976, 104, 1744, 532) view (976, 101, 1745, 534)
+smooth-250 10 frames; selected diff px (976, 104, 1744, 532) view (976, 101, 1745, 534)
+stepped-300 10 frames; selected diff px (976, 105, 1744, 531) view (976, 101, 1745, 534)
+smooth-300 10 frames; selected diff px (976, 105, 1744, 531) view (976, 101, 1745, 534)
+stepped-oblique 10 frames; selected diff px (764, 78, 1354, 410) view (764, 78, 1354, 410)
+smooth-far 10 frames; selected diff px (927, 156, 1191, 307) view (764, 78, 1354, 410)
+door-control 19 frames; selected diff px (879, 52, 1272, 273) view (879, 52, 1272, 274)
+[(3, 'start', None), (1, 'moved', 'walk'), (1, 'blocked', 'blocked')]
+walk-stepped 37 frames; selected diff px (764, 83, 1354, 405) view (764, 78, 1354, 410)
+[(1, 'start', None), (2, 'moved', 'walk'), (3, 'moved', 'walk'), (2, 'moved', 'walk'), (1, 'moved', 'walk')]
+walk-smooth 37 frames; selected diff px (764, 83, 1354, 405) view (764, 78, 1354, 410)
+[(1, 'start', None), (2, 'moved', 'walk'), (3, 'moved', 'walk'), (2, 'moved', 'walk'), (1, 'moved', 'walk')]
+stepped-250-ordinary-1x 10 frames; selected diff px (879, 52, 1272, 273) view (879, 52, 1272, 274)
+smooth-250-ordinary-1-5x 10 frames; selected diff px (764, 79, 1354, 409) view (764, 78, 1354, 410)
+mid-393-1x-dark 10 frames; selected diff px (879, 57, 1272, 238) view (879, 52, 1272, 274)
+mid-589-5-1-5x-dark 10 frames; selected diff px (764, 86, 1354, 357) view (764, 78, 1354, 410)
+mid-768-close-dark 10 frames; selected diff px (976, 113, 1744, 465) view (976, 101, 1745, 534)
+whole-normal-light 10 frames; selected diff px (879, 52, 1272, 211) view (879, 52, 1272, 274)
+whole-large-dark 10 frames; selected diff px (976, 103, 1744, 412) view (976, 101, 1745, 534)
+flank-normal-light 10 frames; selected diff px (879, 52, 1272, 273) view (879, 52, 1272, 274)
+flank-large-dark 10 frames; selected diff px (976, 102, 1744, 534) view (976, 101, 1745, 534)
+whole-range-normal-light 10 frames; selected diff px (879, 79, 1272, 259) view (879, 52, 1272, 274)
+whole-range-large-dark 10 frames; selected diff px (976, 155, 1744, 507) view (976, 101, 1745, 534)
+paired trace rows 263 packet only

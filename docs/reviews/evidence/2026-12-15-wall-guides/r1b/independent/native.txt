@@ -1,0 +1,47 @@
+release 6200161b9f467121797c37d9fc13dd648f05ca67027dd907145178a46c1a4eb3
+mid/project.json 7006152ee7e95865f0089ac532f82fbdd74133468e933ad3034d47b5c53c6181
+flank/mid/project.json f44f257942b955756a647d03d16bfa34afa257218b70ba8c36c0d1dc9c0dd2bd
+whole-range/mid/project.json 6ccff1c8cda486b784ac923138a07a993690f12c92cf6ce7ad0dc43e455dec53
+whole/mid/project.json 1ac7d93ed58029120645a8e2c32094e784d504d8e5a97f3c5832f38f474c045a
+fixtures/smooth-250/project.json dba145628ed1c6577fd7cb9b6e9295476056f6bd62a482003499a96d32168f98
+fixtures/smooth-300/project.json 3515d1983e850d03f5adde695f4bc44118723eceb71fcc81ed7ad7c0b3565832
+fixtures/stepped-250/project.json 22d31c771b1512c6e7b59bee54ce870605af228544cbdf787575197bf75925ca
+fixtures/stepped-300/project.json 369821b6a93e8a8b8ff090124b8fbc6eb67b9fd394ae13ba9ca5e14b26beb9e4
+odd/project.json fa1924611efaa246ea908c639e08eb53972abeaefb3dbbd4407a337d1fa71cbd
+thin/project.json 369ecace6889d58f86f092d90fd2ba7d74579678de6d226c974a9408d364611b
+bdrpg-editor mid --size 1280x720 --scale 1 --theme dark --map 1 --view 1.5,1.75,33 --elevation 0 --color-elevations on --tour right.json mid-s-dark
+png0,trace,all-png+sidecars e6b3da616f4633cf553addcbee39cb4ddbbb25c8c913fee23fb43f51a130425c 82f323877f2be164fec21cbdbb1d638eec059663ecbc20a83fae0637a198d275 2029656eb168b1729e8b9cee6c877386d963a75415bf494b1229b1b76b353fab [879.0, 52.0, 393.0, 221.0625] Mesa 26.3.1-arch1.3
+bdrpg-editor mid --size 1280x720 --scale 1 --theme light --map 1 --view 1.5,1.75,33 --elevation 0 --color-elevations on --tour right.json mid-s-light
+png0,trace,all-png+sidecars a3b14c596c39d98b6ceb0177730965db388f603de484341dea66b754fc1de823 82f323877f2be164fec21cbdbb1d638eec059663ecbc20a83fae0637a198d275 ad41a0baf2b4ed25db00a505d0a01bbea97cefd644853d379c667048c0da7719 [879.0, 52.0, 393.0, 221.0625] Mesa 26.3.1-arch1.3
+bdrpg-editor flank/mid --size 1280x720 --scale 1 --theme light --map 1 --view 1.5,1.75,33 --elevation 0 --color-elevations on --tour right.json flank-mid-s-light
+png0,trace,all-png+sidecars 3490cc87f8efdbca2257fbb54cc9a32b603df8f76e415453bde8d3debd03c621 ac109eaf3e9be2e716e075c2e1cde309239970c3b36734ef79c42b549d5be2f4 156e7266bbe928048a0abd899c0675e28d82bc9b165e709696be622233b7ec1b [879.0, 52.0, 393.0, 221.0625] Mesa 26.3.1-arch1.3
+bdrpg-editor whole-range/mid --size 1280x720 --scale 1 --theme light --map 1 --view 1.5,1.75,33 --elevation 0 --color-elevations on --tour right.json whole-range-mid-s-light
+png0,trace,all-png+sidecars fdac866fb522557eb3578f941a82126ba6bf7085e0eed99a0774f3316aebfea0 1345ad77bf58d80b43d2acc81ee2e7f04ea2c742ee047fa46582682285d899b5 6bac68bf88480a4397d6e3bccdbf7cad097f74b1e95844dc9349a1c7d90ac35e [879.0, 52.0, 393.0, 221.0625] Mesa 26.3.1-arch1.3
+bdrpg-editor whole/mid --size 1280x720 --scale 1 --theme light --map 1 --view 1.5,1.75,33 --elevation 0 --color-elevations on --tour right.json whole-mid-s-light
+png0,trace,all-png+sidecars bff7ea7ffd422d1b29e7c9baf2a683e3f346c4935362b7cfdc6d66247fd2d421 82f323877f2be164fec21cbdbb1d638eec059663ecbc20a83fae0637a198d275 c7decc3e435c9b96c5e8d65c69f5ce8a4dec0a611e6a8603cfe63015437d59ea [879.0, 52.0, 393.0, 221.0625] Mesa 26.3.1-arch1.3
+bdrpg-editor mid --size 1760x1000 --scale 1.9541985 --theme dark --map 1 --view 1.5,1.75,33 --elevation 0 --color-elevations on --tour right.json mid-l-dark
+png0,trace,all-png+sidecars 899f50308324d29509fd80b5e03193e2309b47652631f4d94bfcb2abe262abc0 82f323877f2be164fec21cbdbb1d638eec059663ecbc20a83fae0637a198d275 b4789b18f5987579413e6a90ac2276d60a8a6806c256363749a8f6226c36b941 [499.625, 52.0, 393.0, 221.0625] Mesa 26.3.1-arch1.3
+bdrpg-editor mid --size 1760x1000 --scale 1.9541985 --theme light --map 1 --view 1.5,1.75,33 --elevation 0 --color-elevations on --tour right.json mid-l-light
+png0,trace,all-png+sidecars b35eb345664c2f91194c738f5c5c048f2282a6732b9397b39b356b05938301d5 82f323877f2be164fec21cbdbb1d638eec059663ecbc20a83fae0637a198d275 aae31611183fc7bba891226f6a2120ced8a4ce44a9eedd93d68586d089f925e1 [499.625, 52.0, 393.0, 221.0625] Mesa 26.3.1-arch1.3
+bdrpg-editor flank/mid --size 1760x1000 --scale 1.9541985 --theme dark --map 1 --view 1.5,1.75,33 --elevation 0 --color-elevations on --tour right.json flank-mid-l-dark
+png0,trace,all-png+sidecars 5f4f2237d07d35120acdbe344e4c2b267d7657d18c73e13d12d529ab07945cc4 ac109eaf3e9be2e716e075c2e1cde309239970c3b36734ef79c42b549d5be2f4 4d72df7a1b6a2e8f459111f859b9c1c6bb3c472144dcd9174f305374c90702f3 [499.625, 52.0, 393.0, 221.0625] Mesa 26.3.1-arch1.3
+bdrpg-editor whole-range/mid --size 1760x1000 --scale 1.9541985 --theme dark --map 1 --view 1.5,1.75,33 --elevation 0 --color-elevations on --tour right.json whole-range-mid-l-dark
+png0,trace,all-png+sidecars 60981fe4c5c8787eaa08d0e2ff6f487c94e390373df0f5d3ce4ce08a4806df4f 1345ad77bf58d80b43d2acc81ee2e7f04ea2c742ee047fa46582682285d899b5 7ce06f5fc9f7810c1910b813a9b733cedee483b91eacd170ab444b4fe9b6425d [499.625, 52.0, 393.0, 221.0625] Mesa 26.3.1-arch1.3
+bdrpg-editor whole/mid --size 1760x1000 --scale 1.9541985 --theme dark --map 1 --view 1.5,1.75,33 --elevation 0 --color-elevations on --tour right.json whole-mid-l-dark
+png0,trace,all-png+sidecars 489a82c199440376f52f42900fd1157cb02c12f6d00de3a63bdd0bfaa23fd015 82f323877f2be164fec21cbdbb1d638eec059663ecbc20a83fae0637a198d275 709ddb29f02f5e25f755b7c0bc70bdac4baf9d0bd89271142e4caed343bfa344 [499.625, 52.0, 393.0, 221.0625] Mesa 26.3.1-arch1.3
+bdrpg-editor fixtures/stepped-250 --size 1760x1000 --scale 1.9541985 --theme dark --map 1 --view 1.5,1.75,33 --elevation 0 --color-elevations on --tour right.json fixtures-stepped-250-l-dark
+png0,trace,all-png+sidecars 56d890f7e606b3ddebad91e7ef991a88200fcddaaec91022a47e71579886c67a 16f4fbf3440698904d6c27e8caae3b4e4b9bb0ea093600ac82ee45ae2d01b118 d5a4bb8c2b0c41e2628574383bd49438123cc1c1aa90f2acb84e5599e93c1f9b [499.625, 52.0, 393.0, 221.0625] Mesa 26.3.1-arch1.3
+bdrpg-editor fixtures/stepped-300 --size 1760x1000 --scale 1.9541985 --theme dark --map 1 --view 1.5,1.75,33 --elevation 0 --color-elevations on --tour r300.json fixtures-stepped-300-l-dark
+png0,trace,all-png+sidecars ad772b3fa1be118cd26c8aa6545314877d1ded5d20959cc92330b95b9e5311fa 690c7fa0db6f78f7241ddb6e25eff7badbc01b69b8680c45548c99909f70bdb5 1251284991d5b4d4f4220cf6cf3d1f18848b903ab3cd78220eec7b48fb55f64f [499.625, 52.0, 393.0, 221.0625] Mesa 26.3.1-arch1.3
+bdrpg-editor fixtures/smooth-250 --size 1760x1000 --scale 1.9541985 --theme dark --map 1 --view 1.5,1.75,33 --elevation 0 --color-elevations on --tour right.json fixtures-smooth-250-l-dark
+png0,trace,all-png+sidecars b6ba84a060fbba184e46c9aad90ed207054d72a0f186bd249e66b2bb00b82b76 16f4fbf3440698904d6c27e8caae3b4e4b9bb0ea093600ac82ee45ae2d01b118 1b7c4fa86ff9b36fb85d83edc3b12c4c81b4f4e0c991c48b568aa33d64fe0414 [499.625, 52.0, 393.0, 221.0625] Mesa 26.3.1-arch1.3
+bdrpg-editor fixtures/smooth-300 --size 1760x1000 --scale 1.9541985 --theme dark --map 1 --view 1.5,1.75,33 --elevation 0 --color-elevations on --tour r300.json fixtures-smooth-300-l-dark
+png0,trace,all-png+sidecars 8a1696700e0f8a44a924f6947fd7ae9220dc4e0160eaeb68c605a9a8ef037938 690c7fa0db6f78f7241ddb6e25eff7badbc01b69b8680c45548c99909f70bdb5 b9e0784189504973545db6cee6c7487ef247f04093089879d33a3ba9a4959412 [499.625, 52.0, 393.0, 221.0625] Mesa 26.3.1-arch1.3
+bdrpg-editor odd --size 1366x768 --scale 1.25 --theme light --map 1 --view 1.5,1.75,33 --elevation 0 --color-elevations on --tour left.json odd-m-light
+png0,trace,all-png+sidecars 45d92ab480da7c0f56fbf7c7fc2c6e22381e53d996c476d8498fac317f8b9c68 b9f09f0cf8a49f8e8fb6e21f472315088483e4ee7663a79016feb9b6eee56499 3d7ffb7d5df38931532b17a58d24974c7f668a7a821456a0dc55d5619ecd6a45 [691.8125, 52.0, 393.0, 221.0625] Mesa 26.3.1-arch1.3
+bdrpg-editor odd --size 1760x1000 --scale 1.9541985 --theme light --map 1 --view 1.5,1.75,33 --elevation 0 --color-elevations on --tour left.json odd-l-light
+png0,trace,all-png+sidecars 886a80cb602f0aebf2d4288436039d9d296cb6408faa6e5ba35cd191e3860e3f b9f09f0cf8a49f8e8fb6e21f472315088483e4ee7663a79016feb9b6eee56499 be4320efa8436e673c184cd9b7ff1ec63a9e0af8013f3b323c6b9a1c73c8ef38 [499.625, 52.0, 393.0, 221.0625] Mesa 26.3.1-arch1.3
+bdrpg-editor thin --size 1366x768 --scale 1.25 --theme light --map 1 --view 1.5,1.75,33 --elevation 0 --color-elevations on --tour left.json thin-m-light
+png0,trace,all-png+sidecars 03294dd2272e8fb00605a526c4d8d548f8901bf44f5620739d5add66da35b18b bf4c417771973dd0597a494c897b2d68b894b7ebe6d1b8deecee434b64c1d9ca b7cb7a63a390d5538352d31cefd1961f9c4f76519ec7ae6021ea4c9517de90ae [691.8125, 52.0, 393.0, 221.0625] Mesa 26.3.1-arch1.3
+bdrpg-editor thin --size 1760x1000 --scale 1.9541985 --theme light --map 1 --view 1.5,1.75,33 --elevation 0 --color-elevations on --tour left.json thin-l-light
+png0,trace,all-png+sidecars 23722ac51a265eaa48ef558672b9620c239f780b031f4fbbc421e38091e8c30e bf4c417771973dd0597a494c897b2d68b894b7ebe6d1b8deecee434b64c1d9ca 13a57e58822c2b075829a5ea23f7ee12e0f9ef5aad219e2db31e650db8e9f8ac [499.625, 52.0, 393.0, 221.0625] Mesa 26.3.1-arch1.3

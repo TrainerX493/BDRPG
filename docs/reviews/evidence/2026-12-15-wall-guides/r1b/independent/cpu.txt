@@ -1,0 +1,48 @@
+91d12a0217898f2710446dbd1b4d843e280fb570 old.rs 46419d0ac9f4ad6a823b7a73d6dbb7eeafd4f4099ed09088bdc783cd26da897f
+91d12a0217898f2710446dbd1b4d843e280fb570 old/grade_walls.rs 6f8bfbb37387b4f758a45b10ddac5fecfe2e4494009b40ea6fd6ab9834657b75
+e012ab0703530190d90fae89764b317cae8a0956 scene.rs fe1789d63352bb7e1553a2de75f8a9743c7543359b1d684b2f5eb30f3064232a
+e012ab0703530190d90fae89764b317cae8a0956 scene/grade_walls.rs 6f8bfbb37387b4f758a45b10ddac5fecfe2e4494009b40ea6fd6ab9834657b75
+271 mm, 13 phases, signed corner and both graded contacts: 4108 marks, minimum red contrast 21
+65 views of door, opening, step, smooth and flight: 9674275 non-wall pixels unchanged
+static cap 250 mm/level 1x: raw minima [273, 303]
+static cap 250 mm/level 1.25x: raw minima [273, 303]
+static cap 250 mm/level 1.9541985x: raw minima [273, 276, 279, 282, 285, 288, 291, 294, 297, 300, 303]
+static cap 250 mm/level 1x: raw minima [273, 303]
+250 mm/level suppressed tier, tall/narrow, enlarged and oblique: 132 phase checks
+static cap 25 mm/level 1x: raw minima []
+static cap 25 mm/level 1.25x: raw minima []
+static cap 25 mm/level 1.9541985x: raw minima [273, 276, 279, 282, 285, 288, 291, 294, 297, 300, 303]
+static cap 25 mm/level 1x: raw minima []
+25 mm/level suppressed tier, tall/narrow, enlarged and oblique: 132 phase checks
+old 0 close depth_m=2.525 yaw_rad=0 planned_display_px=768x432 raw_us=[8766, 8791, 8919, 8823, 9138, 8899, 8887, 8919, 8901, 9579, 8948, 8907, 8889, 8951, 8933, 8892, 8932, 8904, 8915, 8879, 9220] median_us=8907 range_us=8766..9579
+old 0 dock depth_m=3.9 yaw_rad=0 planned_display_px=393x221 raw_us=[7761, 7836, 7852, 7803, 7973, 7848, 7877, 7863, 7917, 7905, 7895, 7942, 7960, 7922, 7866, 7933, 7865, 7848, 7892, 7934, 7905] median_us=7892 range_us=7761..7973
+old 0 distant depth_m=16 yaw_rad=0 planned_display_px=768x432 raw_us=[2279, 2208, 2200, 2213, 2227, 2195, 2178, 2179, 2178, 2193, 2177, 2177, 2181, 2218, 2227, 2221, 2222, 2222, 2243, 2244, 2230] median_us=2213 range_us=2177..2279
+old 0 oblique depth_m=0 yaw_rad=0.16 planned_display_px=768x432 raw_us=[21350, 20526, 20541, 20407, 20418, 20424, 20456, 20456, 20456, 20475, 20497, 20435, 20413, 20416, 20454, 20480, 20541, 20416, 20524, 20503, 20469] median_us=20456 range_us=20407..21350
+scene 0 close depth_m=2.525 yaw_rad=0 planned_display_px=768x432 raw_us=[9478, 9520, 9447, 9450, 9514, 9453, 9426, 9410, 9422, 9601, 9485, 9399, 9428, 9501, 9429, 9453, 9440, 9423, 9436, 9345, 9509] median_us=9447 range_us=9345..9601
+scene 0 dock depth_m=3.9 yaw_rad=0 planned_display_px=393x221 raw_us=[7097, 7091, 6926, 7245, 7046, 7031, 7097, 7071, 7083, 7064, 7077, 7101, 7102, 7096, 7115, 7178, 7089, 7109, 7115, 7104, 7069] median_us=7096 range_us=6926..7245
+scene 0 distant depth_m=16 yaw_rad=0 planned_display_px=768x432 raw_us=[1986, 2021, 1997, 2043, 2027, 2012, 2033, 2047, 2082, 2120, 2081, 2093, 2121, 2122, 2130, 2118, 2145, 2155, 2138, 2143, 2144] median_us=2093 range_us=1986..2155
+scene 0 oblique depth_m=0 yaw_rad=0.16 planned_display_px=768x432 raw_us=[21038, 21444, 21311, 21368, 21283, 21294, 21278, 21328, 21267, 21287, 21272, 21282, 21314, 21325, 21295, 21273, 21459, 21961, 21406, 21279, 21383] median_us=21295 range_us=21038..21961
+scene 1 close depth_m=2.525 yaw_rad=0 planned_display_px=768x432 raw_us=[9279, 9331, 9385, 9389, 9371, 9371, 9439, 9382, 9399, 9435, 9427, 9405, 9448, 9450, 9476, 9444, 9510, 9468, 9387, 9497, 9517] median_us=9427 range_us=9279..9517
+scene 1 dock depth_m=3.9 yaw_rad=0 planned_display_px=393x221 raw_us=[7044, 7036, 7166, 7043, 7006, 7110, 7074, 7081, 7122, 7073, 7093, 7077, 7155, 7067, 7099, 7175, 7123, 7111, 7105, 7086, 7101] median_us=7093 range_us=7006..7175
+scene 1 distant depth_m=16 yaw_rad=0 planned_display_px=768x432 raw_us=[2542, 2341, 2606, 2286, 2145, 2115, 2116, 2117, 2058, 2077, 2086, 2073, 2099, 2125, 2118, 2135, 2135, 2167, 2159, 2127, 2130] median_us=2127 range_us=2058..2606
+scene 1 oblique depth_m=0 yaw_rad=0.16 planned_display_px=768x432 raw_us=[21661, 21667, 21665, 21736, 21729, 21699, 21738, 21771, 21735, 21730, 21736, 21775, 21787, 21768, 21759, 21725, 21766, 21858, 22255, 21732, 21848] median_us=21736 range_us=21661..22255
+old 1 close depth_m=2.525 yaw_rad=0 planned_display_px=768x432 raw_us=[8854, 8905, 8917, 8918, 8916, 8974, 8979, 9172, 8796, 8914, 9010, 8924, 9014, 8955, 8942, 8996, 8998, 8911, 9022, 8978, 8928] median_us=8942 range_us=8796..9172
+old 1 dock depth_m=3.9 yaw_rad=0 planned_display_px=393x221 raw_us=[7798, 7849, 7844, 7835, 7801, 7810, 7784, 7852, 8568, 7905, 7916, 7829, 7738, 7865, 7814, 7846, 7783, 7791, 7800, 7770, 7846] median_us=7829 range_us=7738..8568
+old 1 distant depth_m=16 yaw_rad=0 planned_display_px=768x432 raw_us=[2184, 2188, 2261, 2202, 2180, 2180, 2181, 2253, 2219, 2219, 2267, 2381, 2356, 2374, 2226, 2253, 2287, 2284, 2288, 2286, 2281] median_us=2253 range_us=2180..2381
+old 1 oblique depth_m=0 yaw_rad=0.16 planned_display_px=768x432 raw_us=[20422, 20583, 20432, 20568, 20524, 20569, 20577, 20665, 20536, 20727, 23031, 23034, 20556, 20748, 20612, 20548, 20619, 20617, 20551, 20627, 20537] median_us=20577 range_us=20422..23034
+old 2 close depth_m=2.525 yaw_rad=0 planned_display_px=768x432 raw_us=[8771, 9050, 8935, 8951, 8952, 8940, 8939, 8909, 8992, 8966, 8937, 8991, 8938, 8973, 8956, 9184, 8981, 8889, 8959, 8927, 8961] median_us=8952 range_us=8771..9184
+old 2 dock depth_m=3.9 yaw_rad=0 planned_display_px=393x221 raw_us=[7759, 7824, 7923, 7869, 8074, 7890, 7938, 7876, 7905, 7880, 7929, 7950, 7926, 7980, 8122, 7943, 7946, 7944, 7915, 7915, 7919] median_us=7923 range_us=7759..8122
+old 2 distant depth_m=16 yaw_rad=0 planned_display_px=768x432 raw_us=[2171, 2178, 2179, 2206, 2178, 2181, 2179, 2178, 2190, 2178, 2216, 2222, 2232, 2222, 2221, 2224, 2222, 2223, 2265, 2283, 2279] median_us=2216 range_us=2171..2283
+old 2 oblique depth_m=0 yaw_rad=0.16 planned_display_px=768x432 raw_us=[20440, 20386, 20451, 20619, 20682, 20424, 20480, 20512, 20813, 20490, 20515, 20603, 20530, 20569, 20651, 20491, 20460, 20584, 20579, 20582, 20666] median_us=20530 range_us=20386..20813
+scene 2 close depth_m=2.525 yaw_rad=0 planned_display_px=768x432 raw_us=[9186, 9167, 9156, 9202, 9215, 9198, 9166, 9232, 9184, 9269, 9298, 9281, 9529, 10630, 9572, 9374, 9269, 9353, 9288, 9270, 9242] median_us=9269 range_us=9156..10630
+scene 2 dock depth_m=3.9 yaw_rad=0 planned_display_px=393x221 raw_us=[7195, 7185, 7194, 7189, 7183, 7274, 7309, 7251, 7286, 7307, 7276, 7296, 7269, 7250, 7306, 7299, 7281, 7289, 7293, 7269, 7301] median_us=7276 range_us=7183..7309
+scene 2 distant depth_m=16 yaw_rad=0 planned_display_px=768x432 raw_us=[2002, 2043, 2073, 2104, 2086, 2120, 2133, 2142, 2150, 2133, 2164, 2166, 2181, 2179, 2177, 2166, 2167, 2158, 2148, 2175, 2176] median_us=2150 range_us=2002..2181
+scene 2 oblique depth_m=0 yaw_rad=0.16 planned_display_px=768x432 raw_us=[21847, 21337, 21380, 21386, 21697, 21444, 21438, 21644, 21499, 21514, 21480, 21394, 21422, 21367, 21649, 21597, 21444, 21539, 21503, 21557, 21408] median_us=21480 range_us=21337..21847
+close old n,min,median,max us: 63 8766 8937 9579
+close scene n,min,median,max us: 63 9156 9422 10630
+distant old n,min,median,max us: 63 2171 2221 2381
+distant scene n,min,median,max us: 63 1986 2127 2606
+dock old n,min,median,max us: 63 7738 7877 8568
+dock scene n,min,median,max us: 63 6926 7110 7309
+oblique old n,min,median,max us: 63 20386 20530 23034
+oblique scene n,min,median,max us: 63 21038 21499 22255
