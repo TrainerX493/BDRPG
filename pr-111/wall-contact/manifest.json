@@ -1,10 +1,10 @@
 {
   "title": "Wall contact and ordinary floor colors from real camera angles",
   "base": "R1b \u00b7 b8a474cdf9f19573587e54a246f96527f400d4f3",
-  "after": "R1d \u00b7 73958d1ac9c7d2cc64c04b100cf22e28165a8de9",
-  "createdAt": "2026-12-15T00:36:01.507958+00:00",
+  "after": "R1e \u00b7 25d7969a9f6edc0cfc75e5de2aaf2cff41c80c6d",
+  "createdAt": "2026-12-15T01:19:29.433976+00:00",
   "diffThreshold": 24,
-  "embedded": true,
+  "embedded": false,
   "pairs": [
     {
       "id": "centered-normal-eye",

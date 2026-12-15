@@ -1,8 +1,8 @@
 {
   "title": "Three ordinary tiles: steps or smooth grade",
-  "base": "73958d1ac9c7d2cc64c04b100cf22e28165a8de9, Smooth uphill off",
-  "after": "73958d1ac9c7d2cc64c04b100cf22e28165a8de9, Smooth uphill on for #1 and #2",
-  "createdAt": "2026-12-15T00:35:58.643416+00:00",
+  "base": "25d7969a9f6edc0cfc75e5de2aaf2cff41c80c6d, Smooth uphill off",
+  "after": "25d7969a9f6edc0cfc75e5de2aaf2cff41c80c6d, Smooth uphill on for #1 and #2",
+  "createdAt": "2026-12-15T01:19:25.960622+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [

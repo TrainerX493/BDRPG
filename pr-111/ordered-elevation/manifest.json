@@ -1,8 +1,8 @@
 {
   "title": "Replacement respects the order of typing and arrows",
   "base": "R1c \u00b7 5679293a65d02e9c6f0bb827dcc42a39bdfb783e (independent raw captures)",
-  "after": "R1d \u00b7 73958d1ac9c7d2cc64c04b100cf22e28165a8de9",
-  "createdAt": "2026-12-15T00:36:02.428175+00:00",
+  "after": "R1e \u00b7 25d7969a9f6edc0cfc75e5de2aaf2cff41c80c6d",
+  "createdAt": "2026-12-15T01:19:31.021712+00:00",
   "diffThreshold": 24,
   "embedded": false,
   "pairs": [
@@ -21,7 +21,7 @@
     {
       "id": "burst-floor-at-1x",
       "name": "Burst Floor at 1x",
-      "note": "Same keys, sent without inter-key delays and with no Enter. R1c kept the earlier nudge, showing 6.1; R1d shows 6.0.",
+      "note": "Same keys, sent without inter-key delays and with no Enter. R1c kept the earlier nudge, showing 6.1; R1e shows 6.0.",
       "before": "before/burst-floor-at-1x.png",
       "after": "after/burst-floor-at-1x.png",
       "beforeSHA256": "e4aaa895fa71f0fa5c60e4c59a569c8daf1f826375fba6059305239d3794221a",
@@ -93,7 +93,7 @@
     {
       "id": "burst-floor-at-1-5x",
       "name": "Burst Floor at 1.5x",
-      "note": "Same keys, sent without inter-key delays and with no Enter. R1c kept the earlier nudge, showing 6.1; R1d shows 6.0.",
+      "note": "Same keys, sent without inter-key delays and with no Enter. R1c kept the earlier nudge, showing 6.1; R1e shows 6.0.",
       "before": "before/burst-floor-at-1-5x.png",
       "after": "after/burst-floor-at-1-5x.png",
       "beforeSHA256": "fd05f86375340ab957d6075a85f7db64e13d603fb8dc3a1cbbc221e14ee6d8aa",

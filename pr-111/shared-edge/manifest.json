@@ -1,8 +1,8 @@
 {
   "title": "Shared inside-wall edge at matched camera positions",
   "base": "R1c \u00b7 5679293a65d02e9c6f0bb827dcc42a39bdfb783e",
-  "after": "R1d \u00b7 73958d1ac9c7d2cc64c04b100cf22e28165a8de9",
-  "createdAt": "2026-12-15T00:36:03.192961+00:00",
+  "after": "R1e \u00b7 25d7969a9f6edc0cfc75e5de2aaf2cff41c80c6d",
+  "createdAt": "2026-12-15T01:19:31.791818+00:00",
   "diffThreshold": 24,
   "embedded": false,
   "pairs": [
