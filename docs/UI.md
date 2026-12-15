@@ -84,6 +84,8 @@ In **Preview**, choose **Play** to face north at the map’s Start. To try anoth
 - The gold marker tracks your steps and turns. Preview shows the destination Tile Space, facing and revision. When a step is blocked, the hint shows the direction you tried, not necessarily the way you face. It names the wall or door when known. Hover for the full message and controls. Against a wall the camera nudges toward it and settles back, but the marker stays put. Walk only along a single straight connection in that direction, including stairs. Preview won’t guess between routes or follow portals, and it can’t show maps with custom surfaces.
 - **Pause** recenters the view and freezes the walk, even mid-step. **Resume** continues from there. Switching windows or hiding the right column pauses the walk. **Stop** clears the player, not the selection. A map edit that changes the revision, switching maps or opening a different project also ends the walk.
 
+When comparing floor heights, count at the wall contact rather than the nearer floor edge: each small interval is a tenth of an elevation unit, stronger marks are whole levels, and fine marks fade with distance.
+
 Walking never edits the project or adds an undo step. The status bar describes the map’s Start, not whether you can play from a different tile.
 
 ### Shortcuts

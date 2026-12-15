@@ -47,13 +47,13 @@ pub(super) fn render(map: &CompiledMap, eye: [f64; 3], yaw: f64, size: [usize; 2
     };
 
     for plan in map.boundaries() {
-        let color = if plan.boundary.kind == BoundaryKind::Door {
-            DOOR
-        } else {
-            WALL
+        let material = match plan.boundary.kind {
+            BoundaryKind::Wall => Material::Wall(WALL),
+            BoundaryKind::Door => Material::Other(DOOR),
+            BoundaryKind::Opening => continue,
         };
         for &block in &plan.blocks {
-            frame.draw(block, color);
+            frame.project(block, material, None);
         }
     }
     let flights: Vec<_> = map
@@ -68,17 +68,17 @@ pub(super) fn render(map: &CompiledMap, eye: [f64; 3], yaw: f64, size: [usize; 2
     for (edge, &block) in map.generated_walls() {
         if let Some(trim) = trims.get(edge) {
             for &(block, plane) in &trim.parts {
-                frame.project(block, EXTERIOR, plane.map(Profile::Crest));
+                frame.project(block, Material::Wall(EXTERIOR), plane.map(Profile::Crest));
             }
             if let Some(contact) = trim.contact.filter(|face| face.visible_from(eye)) {
                 frame.project(
                     contact.bounds,
-                    EXTERIOR,
+                    Material::Wall(EXTERIOR),
                     Some(Profile::Contact(contact.floor)),
                 );
             }
         } else {
-            frame.draw(block, EXTERIOR);
+            frame.project(block, Material::Wall(EXTERIOR), None);
         }
     }
     for flight in flights {
@@ -116,7 +116,11 @@ pub(super) fn render(map: &CompiledMap, eye: [f64; 3], yaw: f64, size: [usize; 2
             transverse,
             cell_m: dims.cell_meters(),
         };
-        frame.project(run.bounds, FLOOR[0], Some(Profile::Surface(plane, checker)));
+        frame.project(
+            run.bounds,
+            Material::Other(FLOOR[0]),
+            Some(Profile::Surface(plane, checker)),
+        );
     }
     frame.image
 }
@@ -197,6 +201,12 @@ enum Face {
     Vertical,
 }
 
+#[derive(Clone, Copy)]
+enum Material {
+    Wall(Color32),
+    Other(Color32),
+}
+
 struct Frame {
     image: ColorImage,
     depth: Vec<f64>,
@@ -233,10 +243,14 @@ impl Frame {
     }
 
     fn draw(&mut self, block: Block, color: Color32) {
-        self.project(block, color, None);
+        self.project(block, Material::Other(color), None);
     }
 
-    fn project(&mut self, block: Block, color: Color32, profile: Option<Profile>) {
+    fn project(&mut self, block: Block, material: Material, profile: Option<Profile>) {
+        let (color, wall) = match material {
+            Material::Wall(color) => (color, true),
+            Material::Other(color) => (color, false),
+        };
         let [x, y, z] = self.eye;
         let [x0, low, z0] = [block.min[0] - x, block.min[1] - y, block.min[2] - z];
         let [x1, high, z1] = [block.max[0] - x, block.max[1] - y, block.max[2] - z];
@@ -298,6 +312,7 @@ impl Frame {
             } else {
                 color
             };
+            let guides = wall.then(|| WallGuides::new(self.elevation, self.focal, enter));
             for row in span(-high, -low, enter, exit, height, self.focal) {
                 let i = row * width + col;
                 if self.depth[i] <= enter {
@@ -358,11 +373,18 @@ impl Frame {
                             surface_color.lerp_to_gamma(VOID, 0.55)
                         }
                         Face::Bottom => underside,
-                        Face::Vertical => courses(
-                            face,
-                            (y + hit) / self.elevation,
-                            enter / (self.focal * self.elevation),
-                        ),
+                        Face::Vertical => {
+                            let world_y = y + hit;
+                            if let Some(guides) = &guides {
+                                guides.shade(face, world_y)
+                            } else {
+                                courses(
+                                    face,
+                                    world_y / self.elevation,
+                                    enter / (self.focal * self.elevation),
+                                )
+                            }
+                        }
                     };
                     let fog = distance / self.far;
                     self.image.pixels[i] = shade.lerp_to_gamma(VOID, (fog * (2.0 - fog)) as f32);
@@ -393,6 +415,56 @@ fn slab(min: f64, max: f64, direction: f64) -> (f64, f64) {
     }
 }
 
+const TENTHS_PER_LEVEL: f64 = 10.0;
+
+struct WallGuides {
+    tenths_per_meter: f64,
+    pixels_per_tenth: f64,
+    minor: f64,
+    major: f64,
+}
+
+impl WallGuides {
+    fn new(elevation: f64, focal: f64, depth: f64) -> Self {
+        let tenths_per_meter = TENTHS_PER_LEVEL / elevation;
+        let pixels_per_tenth = if depth > 0.0 {
+            focal / (depth * tenths_per_meter)
+        } else {
+            0.0
+        };
+        // Fade each fixed pitch separately instead of switching to a coarser grid.
+        let fade = |pitch: f64| {
+            let t = ((pitch - 2.0_f64) * 0.5).clamp(0.0, 1.0);
+            t * t * (3.0 - 2.0 * t)
+        };
+        Self {
+            tenths_per_meter,
+            pixels_per_tenth,
+            minor: 0.25 * fade(pixels_per_tenth),
+            major: 0.48 * fade(pixels_per_tenth * TENTHS_PER_LEVEL),
+        }
+    }
+
+    fn shade(&self, face: Color32, world_y: f64) -> Color32 {
+        if self.major == 0.0 {
+            return face;
+        }
+        let height = world_y * self.tenths_per_meter;
+        let coverage = |line: f64, edge: f64| {
+            (edge - (height - line).abs() * self.pixels_per_tenth).clamp(0.0, 1.0)
+        };
+        let whole = (height / TENTHS_PER_LEVEL).round() * TENTHS_PER_LEVEL;
+        let mut shade = self.major * coverage(whole, 1.3);
+        if self.minor > 0.0 {
+            let tenth = height.round();
+            if tenth != whole {
+                shade = shade.max(self.minor * coverage(tenth, 1.1));
+            }
+        }
+        face.lerp_to_gamma(VOID, shade as f32)
+    }
+}
+
 fn courses(face: Color32, level: f64, levels_per_pixel: f64) -> Color32 {
     if levels_per_pixel == 0.0 || levels_per_pixel >= 2.0 {
         return face;
@@ -409,8 +481,237 @@ mod tests {
     use super::*;
     use bdrpg::dungeon::{Boundary, BoundaryId, Dungeon, Edit, NodeId, Transition, TransitionKind};
     use bdrpg::metrics::Dimensions;
-    use bdrpg::spatial::{Cell, Side};
+    use bdrpg::spatial::{Cell, Elevation, Side};
     use std::f64::consts::{FRAC_PI_2, FRAC_PI_4};
+
+    fn at(x: i32, z: i32, tenths: i32) -> Cell {
+        Cell {
+            x,
+            z,
+            level: Elevation::from_tenths(tenths).unwrap(),
+        }
+    }
+
+    fn wall(at: NodeId, side: Side, id: u64) -> Edit {
+        Edit::SetBoundary(
+            at,
+            side,
+            Boundary {
+                id: BoundaryId(id),
+                kind: BoundaryKind::Wall,
+            },
+        )
+    }
+
+    fn wall_sample(image: &ColorImage, eye: [f64; 3], depth: f64, x: f64, y: f64) -> u8 {
+        let [w, h] = image.size;
+        let focal = w as f64 * 0.5 / 40_f64.to_radians().tan();
+        let col = ((w - 1) as f64 * 0.5 + focal * (x - eye[0]) / depth).round() as usize;
+        let row = ((h - 1) as f64 * 0.5 + focal * (eye[1] - y) / depth).round() as usize;
+        let color = image[(col, row)];
+        assert_ne!(color, VOID, "visible wall at height {y}");
+        color.r()
+    }
+
+    #[test]
+    fn close_wall_guides_count_five_intervals_per_half_level() {
+        for elevation_mm in [250, 300] {
+            let dims = Dimensions {
+                cell_mm: 750,
+                door_width_mm: 600,
+                elevation_mm,
+                ..Dimensions::default()
+            };
+            let observer = NodeId(4);
+            let mut edits = vec![
+                Edit::SetDimensions(dims),
+                Edit::Paint(NodeId(1), at(0, 0, 0)),
+                Edit::Paint(NodeId(2), at(1, 0, 5)),
+                Edit::Paint(NodeId(3), at(2, 0, 10)),
+                Edit::Paint(
+                    observer,
+                    at(1, 3, if elevation_mm == 250 { -36 } else { -30 }),
+                ),
+            ];
+            for x in -1..=2 {
+                let id = (x + 6) as u64;
+                edits.push(Edit::Paint(NodeId(id), at(x, -1, -17)));
+                edits.push(wall(NodeId(id), Side::South, id));
+            }
+            let dungeon = Dungeon::default().edited(&edits).unwrap();
+            let mut stepped_shades = None;
+            for smooth in [false, true] {
+                let map = dungeon
+                    .edited(&[
+                        Edit::SetSmoothUphill(NodeId(1), smooth),
+                        Edit::SetSmoothUphill(NodeId(2), smooth),
+                    ])
+                    .unwrap()
+                    .compile();
+                assert_eq!(map.smooth_runs().len(), usize::from(smooth));
+                assert!(map.try_preview_at(observer).is_ok());
+                let mut eye = map.standing_center(observer).unwrap();
+                eye[1] += f64::from(dims.eye_mm) / 1000.;
+                let image = render(&map, eye, 0., [769, 433]);
+                let pitch = f64::from(elevation_mm) / 10_000.;
+                let sample = |n: f64| wall_sample(&image, eye, 2.525, -0.25, n * pitch);
+                let marks: Vec<_> = (0..=10)
+                    .map(|i| {
+                        let mark = sample(f64::from(i));
+                        let gap = sample(f64::from(i) + 0.5);
+                        assert!(
+                            mark + 6 < gap,
+                            "{elevation_mm} mm/unit, tick {i}: line {mark}, gap {gap}"
+                        );
+                        mark
+                    })
+                    .collect();
+                let minor = *marks[1..10].iter().min().unwrap();
+                assert!(
+                    marks[0] + 10 < minor && marks[10] + 10 < minor,
+                    "stronger whole levels: {marks:?}"
+                );
+                if let Some(before) = &stepped_shades {
+                    assert_eq!(before, &marks, "identical guides behind both finishes");
+                } else {
+                    stepped_shades = Some(marks);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn adjacent_authored_and_generated_walls_share_signed_guide_phase() {
+        let dims = Dimensions {
+            elevation_mm: 300,
+            ..Dimensions::default()
+        };
+        let x = i32::MAX - 1;
+        let z = i32::MIN + 1;
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(dims),
+                Edit::SetExteriorWalls(true),
+                Edit::Paint(NodeId(1), at(x, z, -47)),
+                Edit::Paint(NodeId(2), at(x + 1, z, -43)),
+                wall(NodeId(1), Side::South, 1),
+            ])
+            .unwrap()
+            .compile();
+        let seam = f64::from(x + 1) * 2.;
+        let depth = 1.4;
+        let eye = [seam, -0.75, f64::from(z + 1) * 2. + 0.1 + depth];
+        let image = render(&map, eye, 0., [769, 433]);
+        for across in [seam - 0.45, seam + 0.45] {
+            let sample = |tick: f64| wall_sample(&image, eye, depth, across, tick * 0.030);
+            for tick in [-30., -29., -26., -25., -24., -21., -20.] {
+                assert!(
+                    sample(tick) + 6 < sample(tick + 0.5),
+                    "x={across} tick={tick}"
+                );
+            }
+            assert!(sample(-30.) + 10 < sample(-29.));
+            assert!(sample(-20.) + 10 < sample(-21.));
+        }
+    }
+
+    fn horizon(map: &CompiledMap, eye: [f64; 3], yaw: f64) -> Color32 {
+        render(map, eye, yaw, [321, 181])[(160, 90)]
+    }
+
+    #[test]
+    fn wall_guide_fade_loses_minors_before_majors_without_adding_lines() {
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), Cell::new(0, 0, -2)),
+                wall(NodeId(1), Side::North, 1),
+            ])
+            .unwrap()
+            .compile();
+        let focal = 160.5 / 40_f64.to_radians().tan();
+        let at = |depth, y| horizon(&map, [1., y, depth + 0.1], 0.).r();
+        let contrast = |spacing| {
+            let depth = 0.025 * focal / spacing;
+            i16::from(at(depth, 0.1375)) - i16::from(at(depth, 0.125))
+        };
+        let close = contrast(5.);
+        let transition = contrast(3.);
+        assert!(
+            close > transition && transition > 2,
+            "close={close} transition={transition}"
+        );
+        assert_eq!(contrast(1.8), 0);
+        let depth = 6.;
+        assert_eq!(at(depth, 0.125), at(depth, 0.1375), "unresolved minor");
+        assert!(
+            at(depth, 0.25) + 10 < at(depth, 0.1375),
+            "whole-level guide still resolved"
+        );
+        let far = 35.;
+        assert_eq!(at(far, 0.25), at(far, 0.1375), "unresolved major too");
+    }
+
+    #[test]
+    fn generated_wall_contact_and_wall_above_use_the_same_guides() {
+        let map = equal_rises(true, true).compile();
+        for yaw in [-FRAC_PI_2, FRAC_PI_2] {
+            let at = |y| horizon(&map, [1., y, -0.05], yaw);
+            // At z=-.05 the floor is .07875 m and the physical wall starts at .15 m.
+            for (mark, gap) in [(0.10, 0.1125), (0.175, 0.1875)] {
+                assert_ne!(at(mark), VOID);
+                assert!(at(mark).r() + 6 < at(gap).r(), "yaw={yaw} mark={mark}");
+            }
+        }
+    }
+
+    #[test]
+    fn wall_guides_do_not_shade_door_jambs_or_either_kind_of_riser() {
+        let door = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+                Edit::SetBoundary(
+                    NodeId(1),
+                    Side::North,
+                    Boundary {
+                        id: BoundaryId(1),
+                        kind: BoundaryKind::Door,
+                    },
+                ),
+            ])
+            .unwrap()
+            .compile();
+        let stepped = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+                Edit::Paint(NodeId(2), Cell::new(0, -1, 1)),
+            ])
+            .unwrap()
+            .compile();
+        let flight = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+                Edit::Paint(NodeId(2), Cell::new(0, -2, 4)),
+                Edit::AddTransition(Transition {
+                    id: TransitionId(1),
+                    from: NodeId(1),
+                    to: NodeId(2),
+                    kind: TransitionKind::Stair,
+                }),
+                Edit::SetStairRun(TransitionId(1), true),
+            ])
+            .unwrap()
+            .compile();
+        for (map, x, z, mark) in [
+            (&door, 0.2, 1., 1.625),
+            (&stepped, 1., 1., 0.125),
+            (&flight, 1., 1.5, 0.125),
+        ] {
+            let line = horizon(map, [x, mark, z], 0.);
+            let between = horizon(map, [x, mark + 0.0125, z], 0.);
+            assert_ne!(line, VOID);
+            assert_eq!(line, between, "legacy vertical material at {mark}");
+        }
+    }
 
     #[test]
     fn clockwise_turn_reveals_the_east_door_in_front_of_the_far_wall() {
@@ -607,13 +908,18 @@ mod tests {
         let focal = 384. / 40_f64.to_radians().tan();
         let face = EXTERIOR.lerp_to_gamma(VOID, 0.2);
         let mut leaks = Vec::new();
-        // The 0.15 m join lands on pixel centers. All three rows miss the
-        // mortar lines. The first floor pixel follows the actual incline.
+        // The 0.15 m join lands on pixel centers. The finish and wall must
+        // show one guide pattern without losing the adjacent floor pixel.
         for (left, join, first_floor) in [(304, 348, 354), (307, 343, 347)] {
-            let fog = 0.9 * focal / (383.5 - left as f64) / 48.;
-            let wall = face.lerp_to_gamma(VOID, (fog * (2. - fog)) as f32);
+            let depth = 0.9 * focal / (383.5 - left as f64);
+            let fog = depth / 48.;
+            let guides = WallGuides::new(0.25, focal, depth);
             for col in [left, 767 - left] {
                 for row in join - 1..=join + 1 {
+                    let y = eye[1] + (215.5 - row as f64) / focal * depth;
+                    let wall = guides
+                        .shade(face, y)
+                        .lerp_to_gamma(VOID, (fog * (2. - fog)) as f32);
                     if image[(col, row)] != wall {
                         leaks.push((col, row, image[(col, row)], wall));
                     }
@@ -853,8 +1159,9 @@ mod tests {
         let mut eye = dims.center(cell);
         eye[1] += 0.6;
         let front = render(&map, eye, 0.0, [101, 81]);
-        // The horizon cuts level -3, and the stronger line at -4 is 20 pixels below.
-        assert!(front[(50, 60)].r() < front[(50, 40)].r());
+        // Whole levels -3 and -4 both get stronger guides, 20 pixels apart.
+        assert!(front[(50, 40)].r() < front[(50, 43)].r());
+        assert!(front[(50, 60)].r() < front[(50, 63)].r());
         let corner = render(&map, eye, -FRAC_PI_4, [101, 81]);
         for x in [25, 75] {
             assert!(corner[(x, 40)].r() < corner[(x, 43)].r());
