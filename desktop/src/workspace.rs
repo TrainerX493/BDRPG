@@ -1,6 +1,7 @@
 //! The Grimrock 2-style workspace: Project and Brushes on the left, the Map View in the centre,
 //! and Preview, Inspector and Diagnostics on the right.
 mod diagnostics;
+mod elevation;
 mod inventory;
 mod tabs;
 
@@ -9,7 +10,6 @@ use crate::shortcuts::Action;
 use crate::{Editor, Rename};
 use bdrpg::navigation::FollowError;
 use bdrpg::project::MapId;
-use bdrpg::spatial::Elevation;
 use bevy_egui::egui::{
     self, text::CCursorRange, vec2, Align, Button, Color32, Key, Layout, RichText, TextEdit,
 };
@@ -733,197 +733,6 @@ fn inspector(ui: &mut egui::Ui, editor: &mut Editor) -> Option<inventory::TileEd
     None
 }
 
-// Keep the number used by egui's text buffer distinct from the active paint level.
-#[derive(Clone, Copy)]
-struct ElevationDraft {
-    pass: u64,
-    base: Elevation,
-    widget_value: f64,
-    exact: Option<Elevation>,
-}
-
-fn elevation_nudges(ui: &egui::Ui, id: egui::Id) -> (Vec<i32>, bool) {
-    use egui::accesskit::{Action, ActionRequest, TreeId};
-    let keyboard = ui.memory(|mem| mem.has_focus(id));
-    let enabled = ui.is_enabled() && ui.memory(|mem| mem.is_above_modal_layer(ui.layer_id()));
-    ui.input_mut(|input| {
-        let interrupted =
-            !input.focused || input.events.contains(&egui::Event::WindowFocused(false));
-        let accept =
-            !interrupted && !input.key_pressed(Key::Escape) && !input.key_pressed(Key::Tab);
-        let mut ticks = Vec::new();
-        if enabled {
-            input.events.retain(|event| {
-                let step = match event {
-                    egui::Event::Key {
-                        key: key @ (Key::ArrowUp | Key::ArrowDown),
-                        pressed: true,
-                        modifiers,
-                        ..
-                    } if keyboard && modifiers.matches_logically(egui::Modifiers::NONE) => {
-                        if *key == Key::ArrowUp {
-                            1
-                        } else {
-                            -1
-                        }
-                    }
-                    egui::Event::AccessKitActionRequest(ActionRequest {
-                        action: action @ (Action::Increment | Action::Decrement),
-                        target_node,
-                        target_tree: TreeId::ROOT,
-                        ..
-                    }) if *target_node == id.accesskit_id() => {
-                        if *action == Action::Increment {
-                            1
-                        } else {
-                            -1
-                        }
-                    }
-                    _ => return true,
-                };
-                if accept {
-                    ticks.push(step);
-                }
-                false
-            });
-        }
-        (ticks, interrupted)
-    })
-}
-
-fn elevation_field(
-    ui: &mut egui::Ui,
-    height: &mut Elevation,
-    message: &mut Option<String>,
-    map_press: bool,
-) -> bool {
-    const HINT: &str = "Enter an elevation from −12.0 to 12.0 in steps of 0.1.";
-    let number = |v: Elevation| f64::from(v.tenths()) / 10.;
-    let parse = |s: &str| {
-        s.parse::<Elevation>()
-            .ok()
-            .filter(|&v| editor_model::editable_elevation(v))
-    };
-    let input = std::cell::Cell::new(None);
-    let id = ui.next_auto_id();
-    let draft_id = id.with("elevation_draft");
-    let pass = ui.ctx().cumulative_pass_nr();
-    let draft = ui
-        .data_mut(|data| {
-            let draft = data.get_temp::<ElevationDraft>(draft_id);
-            data.remove::<ElevationDraft>(draft_id);
-            draft
-        })
-        .filter(|draft| draft.base == *height && draft.pass.saturating_add(1) >= pass);
-    let dismissed = ui.make_persistent_id("rejected_elevation");
-    let escape = ui.input(|i| i.key_pressed(Key::Escape));
-    // egui can report the same focus loss again on the following pass.
-    let stale = ui
-        .data_mut(|data| data.remove_temp::<bool>(dismissed))
-        .is_some()
-        && !ui.memory(|mem| mem.has_focus(id));
-    let initial = draft.map_or_else(|| number(*height), |draft| draft.widget_value);
-    let mut value = initial;
-    // DragValue normally uses Up/Down before reading text. Hold those inputs
-    // until this pass's visible draft is parsed, including batched text and keys.
-    let (nudges, interrupted) = elevation_nudges(ui, id);
-    // Paint and Fill start on press, not the later click/release.
-    let previous = map_press.then(|| {
-        ui.ctx().options_mut(|options| {
-            std::mem::replace(
-                &mut options.input_options.surrender_focus_on,
-                egui::SurrenderFocusOn::Presses,
-            )
-        })
-    });
-    let field = ui
-        .add(
-            egui::DragValue::new(&mut value)
-                .speed(0.1)
-                .fixed_decimals(1)
-                .range(EDITABLE_ELEVATIONS)
-                .clamp_existing_to_range(false)
-                .custom_parser(|s| {
-                    if escape || stale {
-                        return None;
-                    }
-                    let exact = parse(&s.trim().replace('−', "-"));
-                    input.set(Some(exact));
-                    exact.map(number)
-                }),
-        )
-        .on_hover_text("Drag or type an elevation. Up and Down adjust it by 0.1.");
-    if let Some(previous) = previous {
-        ui.ctx()
-            .options_mut(|options| options.input_options.surrender_focus_on = previous);
-    }
-
-    let lost = field.lost_focus();
-    let cancelled = lost && escape;
-    let typed = input.get();
-    let pending = typed.or(draft.map(|draft| draft.exact));
-    let numeric_change = typed.is_none() && value != initial;
-    let resolved = if interrupted || cancelled {
-        None
-    } else if !nudges.is_empty() {
-        Some(pending.unwrap_or(Some(*height)).map(|level| {
-            let min = 10 * i32::from(*EDITABLE_ELEVATIONS.start());
-            let max = 10 * i32::from(*EDITABLE_ELEVATIONS.end());
-            let ticks = nudges.into_iter().fold(level.tenths(), |ticks, step| {
-                if (min..=max).contains(&ticks) {
-                    (ticks + step).clamp(min, max)
-                } else {
-                    // A loaded outside-band level is read-only, not silently clamped.
-                    ticks + step
-                }
-            });
-            if (min..=max).contains(&ticks) {
-                Elevation::from_tenths(ticks).expect("the edit band fits Elevation")
-            } else {
-                *height
-            }
-        }))
-    } else if numeric_change {
-        // Mouse drag and direct numeric accessibility input still use DragValue.
-        parse(&value.to_string()).map(Some)
-    } else if lost {
-        pending
-    } else {
-        None
-    };
-
-    let invalid = resolved == Some(None);
-    if cancelled || (lost && invalid) {
-        ui.data_mut(|data| data.insert_temp(dismissed, true));
-    }
-    if cancelled || invalid {
-        *message = Some(HINT.into());
-        ui.ctx().request_repaint();
-    } else if let Some(Some(level)) = resolved {
-        *height = level;
-        if message.as_deref() == Some(HINT) {
-            *message = None;
-        }
-        ui.ctx().request_repaint();
-    }
-    if resolved.flatten().is_none() && ui.memory(|mem| mem.has_focus(id)) {
-        if let Some(exact) = pending {
-            ui.data_mut(|data| {
-                data.insert_temp(
-                    draft_id,
-                    ElevationDraft {
-                        pass,
-                        base: *height,
-                        widget_value: value,
-                        exact,
-                    },
-                )
-            });
-        }
-    }
-    !(cancelled || invalid || interrupted || map_press && field.has_focus())
-}
-
 fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) {
     ui.horizontal_wrapped(|ui| {
         let session = &mut editor.session;
@@ -937,7 +746,7 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) {
         let map_press = editor.canvas.has_map_press(ui.ctx());
         let ready = ui
             .push_id(("paint_height", session.map_id().0), |ui| {
-                elevation_field(ui, &mut session.elevation, &mut editor.message, map_press)
+                elevation::field(ui, &mut session.elevation, &mut editor.message, map_press)
             })
             .inner;
         if !ready {
@@ -1099,6 +908,7 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bdrpg::spatial::Elevation;
     use egui::accesskit::{Role, Toggled};
     use egui_kittest::kittest::{NodeT, Queryable};
     use egui_kittest::Harness;
@@ -1512,6 +1322,195 @@ mod tests {
                 modifiers: egui::Modifiers::NONE,
             })
         }));
+    }
+
+    fn elevation_select_all(h: &mut Harness<'_, Editor>) {
+        h.input_mut()
+            .events
+            .extend([true, false].map(|pressed| egui::Event::Key {
+                key: Key::A,
+                physical_key: None,
+                pressed,
+                repeat: false,
+                modifiers: egui::Modifiers::CTRL | egui::Modifiers::COMMAND,
+            }));
+    }
+
+    fn ordered_draft(
+        h: &mut Harness<'_, Editor>,
+        split: bool,
+        actions: impl FnOnce(&mut Harness<'_, Editor>),
+    ) {
+        actions(h);
+        if split {
+            h.step();
+        }
+    }
+
+    #[test]
+    fn paint_elevation_ordered_replacement_uses_the_following_text_for_floor_and_fill() {
+        use bdrpg::spatial::Cell;
+        for (scale, split, fill, paste, after) in [
+            (1., false, false, false, false),
+            (1.5, false, false, true, true),
+            (1., true, false, true, false),
+            (1.5, true, false, false, true),
+            (1., false, true, true, false),
+            (1.5, false, true, false, false),
+            (1.5, true, true, false, false),
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = elevation_harness(root.path(), scale);
+            let (replacement, ticks) = if fill {
+                ("-0.6", -6)
+            } else {
+                ("6.0", 60 + i32::from(after))
+            };
+            let target = Elevation::from_tenths(ticks).unwrap();
+            let revision = if fill {
+                let s = &mut h.state_mut().session;
+                s.elevation = target;
+                for z in -1..=1 {
+                    for x in -1..=1 {
+                        if (x, z) != (0, 0) {
+                            s.begin_stroke((x as f32 + 0.5, z as f32 + 0.5));
+                            assert!(s.finish_stroke().unwrap());
+                        }
+                    }
+                }
+                s.elevation = Elevation::from_level(0);
+                s.tool = Tool::Fill;
+                s.revision()
+            } else {
+                0
+            };
+            h.run();
+            begin_elevation_input(&mut h, "3.1");
+            h.run();
+            ordered_draft(&mut h, split, |h| elevation_keys(h, &[Key::ArrowUp]));
+            ordered_draft(&mut h, split, elevation_select_all);
+            ordered_draft(&mut h, split, |h| {
+                h.input_mut().events.push(if paste {
+                    egui::Event::Paste(replacement.into())
+                } else {
+                    egui::Event::Text(replacement.into())
+                });
+            });
+            if after {
+                elevation_keys(&mut h, &[Key::ArrowUp]);
+            }
+            let pos = tile_center(&h, 0, 0);
+            elevation_button(&mut h, pos, true);
+            elevation_button(&mut h, pos, false);
+            h.run();
+
+            let cell = Cell {
+                x: 0,
+                z: 0,
+                level: target,
+            };
+            let s = &mut h.state_mut().session;
+            assert_eq!(
+                s.elevation, target,
+                "{scale}× split={split} fill={fill} paste={paste} after={after}"
+            );
+            assert!(s.map().dungeon().at(cell).is_some());
+            assert_eq!(s.revision(), revision + 1);
+            assert!(s.undo());
+            assert!(s.map().dungeon().at(cell).is_none());
+            assert!(s.redo());
+            assert!(s.map().dungeon().at(cell).is_some());
+        }
+    }
+
+    #[test]
+    fn paint_elevation_ordered_partial_edit_observes_the_nudged_digits() {
+        use bdrpg::spatial::Cell;
+        for scale in [1., 1.5] {
+            for (split, initial_settled) in [(true, true), (false, true), (false, false)] {
+                let root = tempfile::tempdir().unwrap();
+                let mut h = elevation_harness(root.path(), scale);
+                begin_elevation_input(&mut h, "1.9");
+                if initial_settled {
+                    h.run();
+                }
+                ordered_draft(&mut h, split, |h| elevation_keys(h, &[Key::ArrowUp]));
+                ordered_draft(&mut h, split, |h| elevation_keys(h, &[Key::Backspace]));
+                ordered_draft(&mut h, split, |h| {
+                    h.input_mut().events.push(egui::Event::Text("4".into()));
+                });
+                let pos = tile_center(&h, 0, 0);
+                elevation_button(&mut h, pos, true);
+                elevation_button(&mut h, pos, false);
+                h.run();
+                let s = &h.state().session;
+                assert_eq!(
+                    s.elevation.tenths(),
+                    24,
+                    "{scale}× split={split}, initial settled={initial_settled}"
+                );
+                assert_eq!(s.revision(), 1);
+                assert!(s
+                    .map()
+                    .dungeon()
+                    .at(Cell {
+                        x: 0,
+                        z: 0,
+                        level: s.elevation
+                    })
+                    .is_some());
+            }
+        }
+    }
+
+    #[test]
+    fn paint_elevation_ordered_selection_and_key_repeat_stay_with_the_field() {
+        for scale in [1., 1.5] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = elevation_harness(root.path(), scale);
+            begin_elevation_input(&mut h, "5.6");
+            elevation_select_all(&mut h);
+            elevation_keys(&mut h, &[Key::ArrowUp]);
+            // The nudge does not discard the existing whole-field selection.
+            h.input_mut().events.push(egui::Event::Text("11.8".into()));
+            for (pressed, repeat) in [(true, false), (true, true), (true, true), (false, false)] {
+                h.input_mut().events.push(egui::Event::Key {
+                    key: Key::ArrowUp,
+                    physical_key: None,
+                    pressed,
+                    repeat,
+                    modifiers: egui::Modifiers::NONE,
+                });
+            }
+            elevation_keys(&mut h, &[Key::ArrowDown]);
+            h.run();
+            assert_eq!(h.state().session.elevation.tenths(), 119);
+            assert!(!h.state().session.unsaved());
+            let spinner = h.get_by_role(Role::SpinButton);
+            assert_eq!(spinner.accesskit_node().value().as_deref(), Some("11.9"));
+        }
+    }
+
+    #[test]
+    fn paint_elevation_ordered_edit_preserves_horizontal_drag_and_click_to_type() {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = elevation_harness(root.path(), 1.5);
+        let from = h.get_by_role(Role::SpinButton).rect().center();
+        elevation_button(&mut h, from, true);
+        h.step();
+        let to = from + vec2(32., 0.);
+        h.input_mut().events.push(egui::Event::PointerMoved(to));
+        h.step();
+        elevation_button(&mut h, to, false);
+        h.run();
+        let dragged = h.state().session.elevation.tenths();
+        assert!((1..=120).contains(&dragged), "dragged to {dragged}");
+        assert!(!h.state().session.unsaved());
+        begin_elevation_input(&mut h, "−1.3");
+        elevation_keys(&mut h, &[Key::ArrowDown]);
+        h.run();
+        assert_eq!(h.state().session.elevation.tenths(), -14);
+        assert!(!h.state().session.unsaved());
     }
 
     #[test]

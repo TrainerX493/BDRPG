@@ -1,0 +1,409 @@
+//! The paint elevation spinner. DragValue owns dragging; the focused field owns
+//! its draft so a numeric nudge can occur between two real text edits.
+use bdrpg::spatial::Elevation;
+use bevy_egui::egui::{
+    self, accesskit,
+    text::{CCursor, CCursorRange},
+    text_edit::TextEditState,
+    Event, Id, Key, Modifiers, TextBuffer, Ui,
+};
+use editor_model::{editable_elevation, EDITABLE_ELEVATIONS};
+
+const HINT: &str = "Enter an elevation from −12.0 to 12.0 in steps of 0.1.";
+const HELP: &str = "Drag or type an elevation. Up and Down adjust it by 0.1.";
+
+#[derive(Clone)]
+struct Draft {
+    pass: u64,
+    base: Elevation,
+    text: String,
+    edited: bool,
+}
+
+enum Adjustment {
+    Tick(i32),
+    Value(f64),
+}
+
+fn adjustment(event: &Event, id: Id) -> Option<Adjustment> {
+    use accesskit::{Action, ActionData, ActionRequest, TreeId};
+    match event {
+        Event::Key {
+            key: key @ (Key::ArrowUp | Key::ArrowDown),
+            pressed: true,
+            modifiers,
+            ..
+        } if modifiers.matches_logically(Modifiers::NONE) => {
+            Some(Adjustment::Tick(if *key == Key::ArrowUp { 1 } else { -1 }))
+        }
+        Event::AccessKitActionRequest(ActionRequest {
+            action,
+            target_node,
+            target_tree: TreeId::ROOT,
+            data,
+        }) if *target_node == id.accesskit_id() => match (action, data) {
+            (Action::Increment, _) => Some(Adjustment::Tick(1)),
+            (Action::Decrement, _) => Some(Adjustment::Tick(-1)),
+            (Action::SetValue, Some(ActionData::NumericValue(value))) => {
+                Some(Adjustment::Value(*value))
+            }
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+fn parse(value: &str) -> Option<Elevation> {
+    value
+        .trim()
+        .replace('−', "-")
+        .parse()
+        .ok()
+        .filter(|&level| editable_elevation(level))
+}
+
+fn number(level: Elevation) -> f64 {
+    f64::from(level.tenths()) / 10.
+}
+
+fn formatted(ui: &Ui, level: Elevation) -> String {
+    ui.style().number_formatter.format(number(level), 1..=1)
+}
+
+fn step(level: Elevation, delta: i32) -> Option<Elevation> {
+    let min = 10 * i32::from(*EDITABLE_ELEVATIONS.start());
+    let max = 10 * i32::from(*EDITABLE_ELEVATIONS.end());
+    let mut ticks = level.tenths() + delta;
+    if editable_elevation(level) {
+        ticks = ticks.clamp(min, max);
+    }
+    Elevation::from_tenths(ticks).filter(|&level| editable_elevation(level))
+}
+
+fn submit(event: &Event) -> bool {
+    matches!(event, Event::Key { key: Key::Enter, pressed: true, modifiers, .. }
+        if modifiers.matches_logically(Modifiers::NONE))
+}
+
+// Text operations before a nudge use the same egui cursor and character-index
+// operations as TextEdit. Everything not handled here stays with the widget.
+fn edit_before_adjustment(
+    ui: &Ui,
+    id: Id,
+    font_run: &egui::Galley,
+    text: &mut String,
+    cursor: &mut CCursorRange,
+    undoer: &mut egui::util::undoer::Undoer<(CCursorRange, String)>,
+    event: &Event,
+) -> bool {
+    if cursor.on_event(ui.os(), event, font_run, id) {
+        return true;
+    }
+    let insert = match event {
+        Event::Text(text) if !matches!(text.as_str(), "\n" | "\r") => {
+            std::borrow::Cow::Borrowed(text.as_str())
+        }
+        Event::Paste(text) => std::borrow::Cow::Owned(text.replace(['\r', '\n'], " ")),
+        Event::Copy | Event::Cut => {
+            if !cursor.is_empty() {
+                ui.copy_text(cursor.slice_str(text).into());
+                if matches!(event, Event::Cut) {
+                    *cursor = CCursorRange::one(text.delete_selected(cursor));
+                }
+            }
+            return true;
+        }
+        Event::Key {
+            key,
+            modifiers,
+            pressed: true,
+            ..
+        } => {
+            if matches!(key, Key::Z | Key::Y) && modifiers.matches_logically(Modifiers::COMMAND) {
+                let state = (*cursor, text.clone());
+                let next = if *key == Key::Y || modifiers.shift {
+                    undoer.redo(&state)
+                } else {
+                    undoer.undo(&state)
+                };
+                if let Some((at, next)) = next {
+                    *cursor = *at;
+                    text.clone_from(next);
+                }
+            } else if let Some(at) = delete_text(ui, font_run, text, *cursor, *key, *modifiers) {
+                *cursor = CCursorRange::one(at);
+            } else {
+                return false;
+            }
+            return true;
+        }
+        _ => return false,
+    };
+    if !insert.is_empty() {
+        let mut at = text.delete_selected(cursor);
+        text.insert_text_at(&mut at, &insert, usize::MAX);
+        *cursor = CCursorRange::one(at);
+    }
+    true
+}
+
+fn delete_text(
+    ui: &Ui,
+    run: &egui::Galley,
+    text: &mut String,
+    cursor: CCursorRange,
+    key: Key,
+    mods: Modifiers,
+) -> Option<CCursor> {
+    let at = match key {
+        Key::H if mods.ctrl => text.delete_previous_char(cursor.primary),
+        Key::K if mods.ctrl => text.delete_paragraph_after_cursor(run, &cursor),
+        Key::U if mods.ctrl => text.delete_paragraph_before_cursor(run, &cursor),
+        Key::W if mods.ctrl => match cursor.single() {
+            Some(at) => text.delete_previous_word(at),
+            None => text.delete_selected(&cursor),
+        },
+        Key::Backspace | Key::Delete => {
+            let back = key == Key::Backspace;
+            if !back && mods.shift && ui.os() == egui::os::OperatingSystem::Windows {
+                return None;
+            }
+            match (back, mods.mac_cmd, cursor.single(), mods.alt || mods.ctrl) {
+                (true, true, _, _) => text.delete_paragraph_before_cursor(run, &cursor),
+                (false, true, _, _) => text.delete_paragraph_after_cursor(run, &cursor),
+                (_, false, None, _) => text.delete_selected(&cursor),
+                (true, false, Some(at), true) => text.delete_previous_word(at),
+                (true, false, Some(at), false) => text.delete_previous_char(at),
+                (false, false, Some(at), true) => text.delete_next_word(at),
+                (false, false, Some(at), false) => text.delete_next_char(at),
+            }
+        }
+        _ => return None,
+    };
+    Some(at)
+}
+
+// Only handle the prefix ending at the last adjustment. The one visible TextEdit
+// takes every suffix and all ordinary editing, including IME and pointer input.
+fn ordered_prefix(ui: &Ui, id: Id, draft: &mut Draft, height: &mut Elevation) -> Option<bool> {
+    let prefix = ui.input(|input| {
+        if !input.focused
+            || input.key_pressed(Key::Escape)
+            || input.key_pressed(Key::Tab)
+            || input
+                .events
+                .iter()
+                .any(|e| matches!(e, Event::Ime(_) | Event::WindowFocused(false)))
+        {
+            return None;
+        }
+        let first_submit = input
+            .events
+            .iter()
+            .position(submit)
+            .unwrap_or(input.events.len());
+        let last = input.events[..first_submit]
+            .iter()
+            .rposition(|event| adjustment(event, id).is_some())?;
+        Some(input.events[..=last].to_vec())
+    })?;
+
+    let font = ui.style().drag_value_text_style.resolve(ui.style());
+    let layout = |text: &str| {
+        ui.fonts_mut(|f| f.layout_no_wrap(text.into(), font.clone(), ui.visuals().text_color()))
+    };
+    let mut state = TextEditState::load(ui.ctx(), id).unwrap_or_default();
+    let mut galley = layout(&draft.text);
+    let mut cursor = state
+        .cursor
+        .range(&galley)
+        .unwrap_or_else(|| CCursorRange::select_all(&galley));
+    let mut consumed = vec![false; prefix.len()];
+    let mut resolved = None;
+    let now = ui.input(|i| i.time);
+    let mut undoer = state.undoer();
+    undoer.feed_state(now, &(cursor, draft.text.clone()));
+
+    for (idx, event) in prefix.iter().enumerate() {
+        consumed[idx] = true;
+        let before = draft.text.clone();
+        if let Some(adjust) = adjustment(event, id) {
+            let value = match adjust {
+                Adjustment::Tick(delta) => {
+                    let shown = if draft.edited {
+                        parse(&draft.text)
+                    } else {
+                        Some(*height)
+                    };
+                    if shown.is_none() {
+                        resolved = Some(false);
+                    }
+                    shown.and_then(|level| step(level, delta))
+                }
+                Adjustment::Value(value) => parse(&value.to_string()),
+            };
+            if let Some(level) = value {
+                *height = level;
+                draft.text = formatted(ui, level);
+                draft.edited = false;
+                resolved = Some(true);
+            }
+        } else {
+            consumed[idx] = edit_before_adjustment(
+                ui,
+                id,
+                &galley,
+                &mut draft.text,
+                &mut cursor,
+                &mut undoer,
+                event,
+            );
+            draft.edited |= draft.text != before;
+        }
+        if draft.text != before {
+            galley = layout(&draft.text);
+            state.cursor.set_char_range(Some(cursor));
+            cursor = state.cursor.range(&galley).unwrap_or(cursor);
+        }
+    }
+
+    undoer.feed_state(now, &(cursor, draft.text.clone()));
+    state.set_undoer(undoer);
+    state.cursor.set_char_range(Some(cursor));
+    state.store(ui.ctx(), id);
+    ui.input_mut(|i| {
+        let mut controls = consumed.into_iter();
+        i.events.retain(|_| !controls.next().unwrap_or(false));
+    });
+    resolved
+}
+
+pub(super) fn field(
+    ui: &mut Ui,
+    height: &mut Elevation,
+    message: &mut Option<String>,
+    map_press: bool,
+) -> bool {
+    let id = ui.next_auto_id();
+    let draft_id = id.with("elevation_draft");
+    let pass = ui.ctx().cumulative_pass_nr();
+    let (escape, interrupted) = ui.input(|i| {
+        (
+            i.key_pressed(Key::Escape),
+            !i.focused || i.events.contains(&Event::WindowFocused(false)),
+        )
+    });
+    let previous = ui
+        .data_mut(|data| {
+            let prior = data.get_temp::<Draft>(draft_id);
+            data.remove::<Draft>(draft_id);
+            prior
+        })
+        .filter(|draft| draft.base == *height && draft.pass.saturating_add(1) >= pass);
+    let fresh = previous.is_none();
+    let mut draft = previous.unwrap_or_else(|| Draft {
+        pass,
+        base: *height,
+        text: formatted(ui, *height),
+        edited: false,
+    });
+
+    let editing = ui.is_enabled()
+        && ui.memory_mut(|mem| {
+            mem.interested_in_focus(id, ui.layer_id());
+            mem.has_focus(id) && mem.is_above_modal_layer(ui.layer_id())
+        });
+    if editing && fresh {
+        let mut state = TextEditState::load(ui.ctx(), id).unwrap_or_default();
+        state.cursor.set_char_range(Some(CCursorRange::two(
+            CCursor::new(0),
+            CCursor::new(draft.text.chars().count()),
+        )));
+        state.store(ui.ctx(), id);
+    }
+    let before = *height;
+    // Paint and Fill start on press, so resolve the same field before dispatch.
+    let previous_focus = map_press.then(|| {
+        ui.ctx().options_mut(|options| {
+            std::mem::replace(
+                &mut options.input_options.surrender_focus_on,
+                egui::SurrenderFocusOn::Presses,
+            )
+        })
+    });
+    let mut resolved = None;
+    let widget = if editing {
+        resolved = ordered_prefix(ui, id, &mut draft, height);
+        let widget = ui.add(
+            egui::TextEdit::singleline(&mut draft.text)
+                .clip_text(false)
+                .horizontal_align(ui.layout().horizontal_align())
+                .vertical_align(ui.layout().vertical_align())
+                .margin(ui.spacing().button_padding)
+                .min_size(ui.spacing().interact_size)
+                .id(id)
+                .desired_width(ui.spacing().interact_size.x - 2.0 * ui.spacing().button_padding.x)
+                .font(ui.style().drag_value_text_style.clone()),
+        );
+        draft.edited |= widget.changed();
+        widget.widget_info(|| egui::WidgetInfo::drag_value(ui.is_enabled(), number(*height)));
+        ui.ctx().accesskit_node_builder(id, |node| {
+            node.set_min_numeric_value(f64::from(*EDITABLE_ELEVATIONS.start()));
+            node.set_max_numeric_value(f64::from(*EDITABLE_ELEVATIONS.end()));
+            node.set_numeric_value_step(0.1);
+            node.add_action(accesskit::Action::SetValue);
+            node.add_action(accesskit::Action::Increment);
+            node.add_action(accesskit::Action::Decrement);
+            node.clear_label();
+        });
+        widget
+    } else {
+        let mut value = number(*height);
+        let widget = ui.add(
+            egui::DragValue::new(&mut value)
+                .speed(0.1)
+                .fixed_decimals(1)
+                .range(EDITABLE_ELEVATIONS)
+                .clamp_existing_to_range(false),
+        );
+        if !interrupted && value != number(*height) {
+            if let Some(level) = parse(&value.to_string()) {
+                *height = level;
+                resolved = Some(true);
+            }
+        }
+        widget
+    }
+    .on_hover_text(HELP);
+    if let Some(previous) = previous_focus {
+        ui.ctx()
+            .options_mut(|options| options.input_options.surrender_focus_on = previous);
+    }
+
+    let lost = widget.lost_focus();
+    let cancelled = lost && escape;
+    if !cancelled && !interrupted && lost && draft.edited {
+        if let Some(level) = parse(&draft.text) {
+            *height = level;
+            resolved = Some(true);
+        } else {
+            resolved = Some(false);
+        }
+    }
+    let rejected = resolved == Some(false);
+    if cancelled || rejected {
+        *message = Some(HINT.into());
+        ui.ctx().request_repaint();
+    } else if resolved == Some(true) || *height != before {
+        if message.as_deref() == Some(HINT) {
+            *message = None;
+        }
+        ui.ctx().request_repaint();
+    }
+    if !cancelled && ui.memory(|mem| mem.has_focus(id)) {
+        draft.base = *height;
+        draft.pass = pass;
+        ui.data_mut(|data| data.insert_temp(draft_id, draft));
+    }
+    !(cancelled || rejected || interrupted || map_press && widget.has_focus())
+}
