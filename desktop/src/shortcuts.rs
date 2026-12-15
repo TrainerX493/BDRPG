@@ -461,13 +461,15 @@ fn read(path: &Path, project: &Path) -> Result<(Vec<Binding>, Vec<String>), Stri
             continue;
         }
         let free = [
-            shortcut.modifiers,
             shortcut.modifiers | Modifiers::SHIFT,
             Modifiers::SHIFT,
             Modifiers::COMMAND,
             Modifiers::ALT,
             Modifiers::COMMAND | Modifiers::SHIFT,
             Modifiers::ALT | Modifiers::SHIFT,
+            Modifiers::COMMAND | Modifiers::ALT,
+            Modifiers::COMMAND | Modifiers::ALT | Modifiers::SHIFT,
+            Modifiers::NONE,
         ]
         .into_iter()
         .map(|mods| KeyboardShortcut::new(mods, shortcut.logical_key))
@@ -839,6 +841,32 @@ pub(crate) mod tests {
         // A file whose keys clash with nothing new moves nothing and says nothing.
         fs::write(&path, "Wall=J\n").unwrap();
         assert!(Keymap::from_path(Ok(path), &project).notice.is_none());
+    }
+
+    #[test]
+    fn select_uses_ctrl_alt_when_six_older_bindings_use_m() {
+        let root = tempfile::tempdir().unwrap();
+        let project = root.path().join("project");
+        fs::create_dir(&project).unwrap();
+        let path = root.path().join("shortcuts.conf");
+        let previous = "Wall=M\nDoor=Shift+M\nErase=Ctrl+M\nFloor=Alt+M\n\
+                        Fill=Ctrl+Shift+M\nClear=Alt+Shift+M\n";
+        fs::write(&path, previous).unwrap();
+        let keys = Keymap::from_path(Ok(path), &project);
+        for (tool, binding) in [
+            (Tool::Wall, "M"),
+            (Tool::Door, "Shift+M"),
+            (Tool::Erase, "Ctrl+M"),
+            (Tool::Floor, "Alt+M"),
+            (Tool::Fill, "Ctrl+Shift+M"),
+            (Tool::Clear, "Alt+Shift+M"),
+            (Tool::Select, "Ctrl+Alt+M"),
+        ] {
+            assert_eq!(
+                keys.binding(Action::Brush(tool)),
+                parse_shortcut(binding).unwrap()
+            );
+        }
     }
 
     #[test]
