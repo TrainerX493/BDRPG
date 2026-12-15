@@ -114,7 +114,7 @@ tools/verify.sh
 | [Manager handoff](docs/development/MANAGER-HANDOFF.md) | State and backlog on 2026-12-06 (historical) |
 | [Design decisions](docs/DESIGN-DECISIONS.md) | Accepted direction, proposals and open questions |
 | [UI](docs/UI.md) | Authoring and playtest workflow |
-| [Research](docs/RESEARCH.md) | Reference games and deferred ideas |
+| [Research](docs/RESEARCH.md) | Games, visual references and deferred ideas |
 | [Changelog](CHANGELOG.md) | Documentation and development history |
 
 Source: [DRPG Systems Editor Planning](chatgpt-conversation://6b0f63b6-0be0-83e8-aa83-315920126940). The available history contained five turns, with several long assistant replies truncated. The initial numbered specification was visible through the user's revisions and the assistant's recap. Treat unrecovered details as open. The prototype fixture and acceptance checks are new planning proposals.
