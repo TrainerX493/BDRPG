@@ -1,0 +1,367 @@
+R1D scale=1 run=0 draft=3.1 keys=[U A 6.0] tool=Floor shown="batched" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+R1D scale=1 run=1 draft=3.1 keys=[U A 6.0] tool=Floor shown="6.0" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+R1D scale=1 run=2 draft=3.1 keys=[U A 6.0] tool=Floor shown="6.0" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+R1D scale=1 run=0 draft=3.1 keys=[A 6.0 U] tool=Floor shown="batched" height=61 tile=Some((1, 61)) rev=0>1 ticks=61 agree=true
+R1D scale=1 run=1 draft=3.1 keys=[A 6.0 U] tool=Floor shown="6.1" height=61 tile=Some((1, 61)) rev=0>1 ticks=61 agree=true
+R1D scale=1 run=2 draft=3.1 keys=[A 6.0 U] tool=Floor shown="6.1" height=61 tile=Some((1, 61)) rev=0>1 ticks=61 agree=true
+R1D scale=1 run=0 draft=3.1 keys=[D A 6.0] tool=Floor shown="batched" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+R1D scale=1 run=1 draft=3.1 keys=[D A 6.0] tool=Floor shown="6.0" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+R1D scale=1 run=2 draft=3.1 keys=[D A 6.0] tool=Floor shown="6.0" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+R1D scale=1 run=0 draft=3.1 keys=[A 6.0 D] tool=Floor shown="batched" height=59 tile=Some((1, 59)) rev=0>1 ticks=59 agree=true
+R1D scale=1 run=1 draft=3.1 keys=[A 6.0 D] tool=Floor shown="5.9" height=59 tile=Some((1, 59)) rev=0>1 ticks=59 agree=true
+R1D scale=1 run=2 draft=3.1 keys=[A 6.0 D] tool=Floor shown="5.9" height=59 tile=Some((1, 59)) rev=0>1 ticks=59 agree=true
+R1D scale=1 run=0 draft=3.1 keys=[U A p-0.6] tool=Fill shown="batched" height=-6 tile=Some((9, -6)) rev=8>9 ticks=-6 agree=true
+R1D scale=1 run=1 draft=3.1 keys=[U A p-0.6] tool=Fill shown="-0.6" height=-6 tile=Some((9, -6)) rev=8>9 ticks=-6 agree=true
+R1D scale=1 run=2 draft=3.1 keys=[U A p-0.6] tool=Fill shown="-0.6" height=-6 tile=Some((9, -6)) rev=8>9 ticks=-6 agree=true
+R1D scale=1 run=0 draft=3.1 keys=[U A -0.5 D] tool=Fill shown="batched" height=-6 tile=Some((9, -6)) rev=8>9 ticks=-6 agree=true
+R1D scale=1 run=1 draft=3.1 keys=[U A -0.5 D] tool=Fill shown="-0.6" height=-6 tile=Some((9, -6)) rev=8>9 ticks=-6 agree=true
+R1D scale=1 run=2 draft=3.1 keys=[U A -0.5 D] tool=Fill shown="-0.6" height=-6 tile=Some((9, -6)) rev=8>9 ticks=-6 agree=true
+R1D scale=1 run=0 draft=5.6 keys=[U] tool=Floor shown="batched" height=57 tile=Some((1, 57)) rev=0>1 ticks=57 agree=true
+R1D scale=1 run=1 draft=5.6 keys=[U] tool=Floor shown="5.7" height=57 tile=Some((1, 57)) rev=0>1 ticks=57 agree=true
+R1D scale=1 run=2 draft=5.6 keys=[U] tool=Floor shown="5.7" height=57 tile=Some((1, 57)) rev=0>1 ticks=57 agree=true
+R1D scale=1 run=0 draft=-1.3 keys=[D] tool=Floor shown="batched" height=-14 tile=Some((1, -14)) rev=0>1 ticks=-14 agree=true
+R1D scale=1 run=1 draft=-1.3 keys=[D] tool=Floor shown="-1.4" height=-14 tile=Some((1, -14)) rev=0>1 ticks=-14 agree=true
+R1D scale=1 run=2 draft=-1.3 keys=[D] tool=Floor shown="-1.4" height=-14 tile=Some((1, -14)) rev=0>1 ticks=-14 agree=true
+R1D scale=1 run=0 draft=11.9 keys=[R D] tool=Floor shown="batched" height=119 tile=Some((1, 119)) rev=0>1 ticks=119 agree=true
+R1D scale=1 run=1 draft=11.9 keys=[R D] tool=Floor shown="11.9" height=119 tile=Some((1, 119)) rev=0>1 ticks=119 agree=true
+R1D scale=1 run=2 draft=11.9 keys=[R D] tool=Floor shown="11.9" height=119 tile=Some((1, 119)) rev=0>1 ticks=119 agree=true
+R1D scale=1 run=0 draft=-11.9 keys=[D D D U] tool=Floor shown="batched" height=-119 tile=Some((1, -119)) rev=0>1 ticks=-119 agree=true
+R1D scale=1 run=1 draft=-11.9 keys=[D D D U] tool=Floor shown="-11.9" height=-119 tile=Some((1, -119)) rev=0>1 ticks=-119 agree=true
+R1D scale=1 run=2 draft=-11.9 keys=[D D D U] tool=Floor shown="-11.9" height=-119 tile=Some((1, -119)) rev=0>1 ticks=-119 agree=true
+R1D scale=1 run=0 draft=12.0 keys=[U] tool=Floor shown="batched" height=120 tile=Some((1, 120)) rev=0>1 ticks=120 agree=true
+R1D scale=1 run=1 draft=12.0 keys=[U] tool=Floor shown="12.0" height=120 tile=Some((1, 120)) rev=0>1 ticks=120 agree=true
+R1D scale=1 run=2 draft=12.0 keys=[U] tool=Floor shown="12.0" height=120 tile=Some((1, 120)) rev=0>1 ticks=120 agree=true
+R1D scale=1 run=0 draft=-12.0 keys=[D] tool=Floor shown="batched" height=-120 tile=Some((1, -120)) rev=0>1 ticks=-120 agree=true
+R1D scale=1 run=1 draft=-12.0 keys=[D] tool=Floor shown="-12.0" height=-120 tile=Some((1, -120)) rev=0>1 ticks=-120 agree=true
+R1D scale=1 run=2 draft=-12.0 keys=[D] tool=Floor shown="-12.0" height=-120 tile=Some((1, -120)) rev=0>1 ticks=-120 agree=true
+R1D scale=1 run=0 draft=1.9 keys=[U B 4] tool=Floor shown="batched" height=24 tile=Some((1, 24)) rev=0>1 ticks=24 agree=true
+R1D scale=1 run=1 draft=1.9 keys=[U B 4] tool=Floor shown="2.4" height=24 tile=Some((1, 24)) rev=0>1 ticks=24 agree=true
+R1D scale=1 run=2 draft=1.9 keys=[U B 4] tool=Floor shown="2.4" height=24 tile=Some((1, 24)) rev=0>1 ticks=24 agree=true
+R1D scale=1 run=0 draft=-1.9 keys=[D B 4] tool=Floor shown="batched" height=-24 tile=Some((1, -24)) rev=0>1 ticks=-24 agree=true
+R1D scale=1 run=1 draft=-1.9 keys=[D B 4] tool=Floor shown="-2.4" height=-24 tile=Some((1, -24)) rev=0>1 ticks=-24 agree=true
+R1D scale=1 run=2 draft=-1.9 keys=[D B 4] tool=Floor shown="-2.4" height=-24 tile=Some((1, -24)) rev=0>1 ticks=-24 agree=true
+R1D scale=1 run=0 draft=1.9 keys=[U B 4 D] tool=Floor shown="batched" height=23 tile=Some((1, 23)) rev=0>1 ticks=23 agree=true
+R1D scale=1 run=1 draft=1.9 keys=[U B 4 D] tool=Floor shown="2.3" height=23 tile=Some((1, 23)) rev=0>1 ticks=23 agree=true
+R1D scale=1 run=2 draft=1.9 keys=[U B 4 D] tool=Floor shown="2.3" height=23 tile=Some((1, 23)) rev=0>1 ticks=23 agree=true
+R1D scale=1 run=0 draft=1.9 keys=[U S 4 D] tool=Floor shown="batched" height=23 tile=Some((1, 23)) rev=0>1 ticks=23 agree=true
+R1D scale=1 run=1 draft=1.9 keys=[U S 4 D] tool=Floor shown="2.3" height=23 tile=Some((1, 23)) rev=0>1 ticks=23 agree=true
+R1D scale=1 run=2 draft=1.9 keys=[U S 4 D] tool=Floor shown="2.3" height=23 tile=Some((1, 23)) rev=0>1 ticks=23 agree=true
+R1D scale=1 run=0 draft=1.29 keys=[U] tool=Floor shown="batched" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1 run=1 draft=1.29 keys=[U] tool=Floor shown="1.29" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1 run=2 draft=1.29 keys=[U] tool=Floor shown="1.29" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1 run=0 draft=12.1 keys=[D] tool=Floor shown="batched" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1 run=1 draft=12.1 keys=[D] tool=Floor shown="12.1" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1 run=2 draft=12.1 keys=[D] tool=Floor shown="12.1" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1 run=0 draft=-12.1 keys=[U] tool=Floor shown="batched" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1 run=1 draft=-12.1 keys=[U] tool=Floor shown="-12.1" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1 run=2 draft=-12.1 keys=[U] tool=Floor shown="-12.1" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1 run=0 draft=x keys=[U A p5.6 D] tool=Floor shown="batched" height=55 tile=Some((1, 55)) rev=0>1 ticks=55 agree=true
+R1D scale=1 run=1 draft=x keys=[U A p5.6 D] tool=Floor shown="5.5" height=55 tile=Some((1, 55)) rev=0>1 ticks=55 agree=true
+R1D scale=1 run=2 draft=x keys=[U A p5.6 D] tool=Floor shown="5.5" height=55 tile=Some((1, 55)) rev=0>1 ticks=55 agree=true
+R1D scale=1 run=0 draft=3.1 keys=[U A x] tool=Floor shown="batched" height=32 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1 run=1 draft=3.1 keys=[U A x] tool=Floor shown="x" height=32 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1 run=2 draft=3.1 keys=[U A x] tool=Floor shown="x" height=32 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1 run=0 draft=3.1 keys=[U A 12.1 D] tool=Floor shown="batched" height=32 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1 run=1 draft=3.1 keys=[U A 12.1 D] tool=Floor shown="12.1" height=32 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1 run=2 draft=3.1 keys=[U A 12.1 D] tool=Floor shown="12.1" height=32 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1 run=0 draft=3.1 keys=[U A 6.0 T] tool=Floor shown="batched" height=31 tile=Some((1, 31)) rev=0>1 ticks=60 agree=false
+R1D scale=1 run=1 draft=3.1 keys=[U A 6.0 T] tool=Floor shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=60 agree=false
+R1D scale=1 run=2 draft=3.1 keys=[U A 6.0 T] tool=Floor shown="6.0" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+R1D scale=1 run=0 draft=3.1 keys=[U T] tool=Floor shown="batched" height=31 tile=Some((1, 31)) rev=0>1 ticks=32 agree=false
+R1D scale=1 run=1 draft=3.1 keys=[U T] tool=Floor shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=32 agree=false
+R1D scale=1 run=2 draft=3.1 keys=[U T] tool=Floor shown="3.2" height=32 tile=Some((1, 32)) rev=0>1 ticks=32 agree=true
+R1D scale=1 run=0 draft=3.1 keys=[U Enter] tool=Floor shown="batched" height=32 tile=Some((1, 32)) rev=0>1 ticks=32 agree=true
+R1D scale=1 run=1 draft=3.1 keys=[U Enter] tool=Floor shown="3.2" height=32 tile=Some((1, 32)) rev=0>1 ticks=32 agree=true
+R1D scale=1 run=2 draft=3.1 keys=[U Enter] tool=Floor shown="3.2" height=32 tile=Some((1, 32)) rev=0>1 ticks=32 agree=true
+R1D scale=1 run=0 draft=1.3 keys=[W U] tool=Floor shown="batched" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1 run=1 draft=1.3 keys=[W U] tool=Floor shown="1.3w" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1 run=2 draft=1.3 keys=[W U] tool=Floor shown="1.3w" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1 run=0 draft=1.3 keys=[U Esc] tool=Floor shown="batched" height=0 tile=None rev=0>0 ticks=998 agree=true
+R1D scale=1 run=1 draft=1.3 keys=[U Esc] tool=Floor shown="0.0" height=0 tile=Some((1, 0)) rev=0>1 ticks=998 agree=true
+R1D scale=1 run=2 draft=1.3 keys=[U Esc] tool=Floor shown="1.4" height=14 tile=Some((1, 14)) rev=0>1 ticks=998 agree=true
+R1D scale=1 run=0 draft=1.3 keys=[U !] tool=Floor shown="batched" height=0 tile=None rev=0>0 ticks=998 agree=true
+R1D scale=1 run=1 draft=1.3 keys=[U !] tool=Floor shown="1.3" height=13 tile=Some((1, 13)) rev=0>1 ticks=998 agree=true
+R1D scale=1 run=2 draft=1.3 keys=[U !] tool=Floor shown="1.4" height=14 tile=Some((1, 14)) rev=0>1 ticks=998 agree=true
+R1D scale=1 run=0 draft=3.1 keys=[A U 6] tool=Floor shown="batched" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+R1D scale=1 run=1 draft=3.1 keys=[A U 6] tool=Floor shown="6" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+R1D scale=1 run=2 draft=3.1 keys=[A U 6] tool=Floor shown="6" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+R1D scale=1 run=0 draft=3 keys=[A U 6] tool=Floor shown="batched" height=61 tile=Some((1, 61)) rev=0>1 ticks=60 agree=false
+R1D scale=1 run=1 draft=3 keys=[A U 6] tool=Floor shown="6.1" height=61 tile=Some((1, 61)) rev=0>1 ticks=60 agree=false
+R1D scale=1 run=2 draft=3 keys=[A U 6] tool=Floor shown="6.1" height=61 tile=Some((1, 61)) rev=0>1 ticks=60 agree=false
+R1D scale=1 run=0 draft=0.0 keys=[A D 1] tool=Floor shown="batched" height=110 tile=Some((1, 110)) rev=0>1 ticks=10 agree=false
+R1D scale=1 run=1 draft=0.0 keys=[A D 1] tool=Floor shown="11" height=110 tile=Some((1, 110)) rev=0>1 ticks=10 agree=false
+R1D scale=1 run=2 draft=0.0 keys=[A D 1] tool=Floor shown="11" height=110 tile=Some((1, 110)) rev=0>1 ticks=10 agree=false
+R1D scale=1 run=0 draft=9.9 keys=[A U 1] tool=Floor shown="batched" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+R1D scale=1 run=1 draft=9.9 keys=[A U 1] tool=Floor shown="10" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+R1D scale=1 run=2 draft=9.9 keys=[A U 1] tool=Floor shown="10" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+R1D scale=1 run=0 draft=0.1 keys=[A D D 1] tool=Floor shown="batched" height=110 tile=Some((1, 110)) rev=0>1 ticks=10 agree=false
+R1D scale=1 run=1 draft=0.1 keys=[A D D 1] tool=Floor shown="11" height=110 tile=Some((1, 110)) rev=0>1 ticks=10 agree=false
+R1D scale=1 run=2 draft=0.1 keys=[A D D 1] tool=Floor shown="11" height=110 tile=Some((1, 110)) rev=0>1 ticks=10 agree=false
+R1D scale=1 run=0 draft=9.9 keys=[A U p1.2] tool=Floor shown="batched" height=100 tile=None rev=0>0 ticks=12 agree=false
+R1D scale=1 run=1 draft=9.9 keys=[A U p1.2] tool=Floor shown="1.20" height=100 tile=None rev=0>0 ticks=12 agree=false
+R1D scale=1 run=2 draft=9.9 keys=[A U p1.2] tool=Floor shown="1.20" height=100 tile=None rev=0>0 ticks=12 agree=false
+R1D scale=1 run=0 draft=0.0 keys=[A D -0.6] tool=Fill shown="batched" height=-1 tile=None rev=8>8 ticks=-6 agree=false
+R1D scale=1 run=1 draft=0.0 keys=[A D -0.6] tool=Fill shown="-0.61" height=-1 tile=None rev=8>8 ticks=-6 agree=false
+R1D scale=1 run=2 draft=0.0 keys=[A D -0.6] tool=Fill shown="-0.61" height=-1 tile=None rev=8>8 ticks=-6 agree=false
+R1D scale=1 run=0 draft=9.9 keys=[U B 4] tool=Floor shown="batched" height=100 tile=None rev=0>0 ticks=104 agree=false
+R1D scale=1 run=1 draft=9.9 keys=[U B 4] tool=Floor shown="1040" height=100 tile=None rev=0>0 ticks=104 agree=false
+R1D scale=1 run=2 draft=9.9 keys=[U B 4] tool=Floor shown="1040" height=100 tile=None rev=0>0 ticks=104 agree=false
+R1D scale=1 run=0 draft=0.0 keys=[D B 4] tool=Floor shown="batched" height=-1 tile=None rev=0>0 ticks=-4 agree=false
+R1D scale=1 run=1 draft=0.0 keys=[D B 4] tool=Floor shown="-041" height=-1 tile=None rev=0>0 ticks=-4 agree=false
+R1D scale=1 run=2 draft=0.0 keys=[D B 4] tool=Floor shown="-041" height=-1 tile=None rev=0>0 ticks=-4 agree=false
+R1D scale=1 run=0 draft=3.1 keys=[U A 6.0 A D 2] tool=Floor shown="batched" height=20 tile=Some((1, 20)) rev=0>1 ticks=20 agree=true
+R1D scale=1 run=1 draft=3.1 keys=[U A 6.0 A D 2] tool=Floor shown="2" height=20 tile=Some((1, 20)) rev=0>1 ticks=20 agree=true
+R1D scale=1 run=2 draft=3.1 keys=[U A 6.0 A D 2] tool=Floor shown="2" height=20 tile=Some((1, 20)) rev=0>1 ticks=20 agree=true
+R1D scale=1 run=0 draft=3.1 keys=[U A 6.0 U D U] tool=Floor shown="batched" height=61 tile=Some((1, 61)) rev=0>1 ticks=61 agree=true
+R1D scale=1 run=1 draft=3.1 keys=[U A 6.0 U D U] tool=Floor shown="6.1" height=61 tile=Some((1, 61)) rev=0>1 ticks=61 agree=true
+R1D scale=1 run=2 draft=3.1 keys=[U A 6.0 U D U] tool=Floor shown="6.1" height=61 tile=Some((1, 61)) rev=0>1 ticks=61 agree=true
+R1D scale=1 run=0 draft=3.1 keys=[< U] tool=Floor shown="batched" height=32 tile=Some((1, 32)) rev=0>1 ticks=31 agree=false
+R1D scale=1 run=1 draft=3.1 keys=[< U] tool=Floor shown="3.2" height=32 tile=Some((1, 32)) rev=0>1 ticks=31 agree=false
+R1D scale=1 run=2 draft=3.1 keys=[< U] tool=Floor shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=31 agree=true
+R1D scale=1 run=0 draft=3.1 keys=[< A 6.0] tool=Floor shown="batched" height=60 tile=Some((1, 60)) rev=0>1 ticks=31 agree=false
+R1D scale=1 run=1 draft=3.1 keys=[< A 6.0] tool=Floor shown="6.0" height=60 tile=Some((1, 60)) rev=0>1 ticks=31 agree=false
+R1D scale=1 run=2 draft=3.1 keys=[< A 6.0] tool=Floor shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=31 agree=true
+R1D scale=1.5 run=0 draft=3.1 keys=[U A 6.0] tool=Floor shown="batched" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+R1D scale=1.5 run=1 draft=3.1 keys=[U A 6.0] tool=Floor shown="6.0" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+R1D scale=1.5 run=2 draft=3.1 keys=[U A 6.0] tool=Floor shown="6.0" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+R1D scale=1.5 run=0 draft=3.1 keys=[A 6.0 U] tool=Floor shown="batched" height=61 tile=Some((1, 61)) rev=0>1 ticks=61 agree=true
+R1D scale=1.5 run=1 draft=3.1 keys=[A 6.0 U] tool=Floor shown="6.1" height=61 tile=Some((1, 61)) rev=0>1 ticks=61 agree=true
+R1D scale=1.5 run=2 draft=3.1 keys=[A 6.0 U] tool=Floor shown="6.1" height=61 tile=Some((1, 61)) rev=0>1 ticks=61 agree=true
+R1D scale=1.5 run=0 draft=3.1 keys=[D A 6.0] tool=Floor shown="batched" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+R1D scale=1.5 run=1 draft=3.1 keys=[D A 6.0] tool=Floor shown="6.0" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+R1D scale=1.5 run=2 draft=3.1 keys=[D A 6.0] tool=Floor shown="6.0" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+R1D scale=1.5 run=0 draft=3.1 keys=[A 6.0 D] tool=Floor shown="batched" height=59 tile=Some((1, 59)) rev=0>1 ticks=59 agree=true
+R1D scale=1.5 run=1 draft=3.1 keys=[A 6.0 D] tool=Floor shown="5.9" height=59 tile=Some((1, 59)) rev=0>1 ticks=59 agree=true
+R1D scale=1.5 run=2 draft=3.1 keys=[A 6.0 D] tool=Floor shown="5.9" height=59 tile=Some((1, 59)) rev=0>1 ticks=59 agree=true
+R1D scale=1.5 run=0 draft=3.1 keys=[U A p-0.6] tool=Fill shown="batched" height=-6 tile=Some((9, -6)) rev=8>9 ticks=-6 agree=true
+R1D scale=1.5 run=1 draft=3.1 keys=[U A p-0.6] tool=Fill shown="-0.6" height=-6 tile=Some((9, -6)) rev=8>9 ticks=-6 agree=true
+R1D scale=1.5 run=2 draft=3.1 keys=[U A p-0.6] tool=Fill shown="-0.6" height=-6 tile=Some((9, -6)) rev=8>9 ticks=-6 agree=true
+R1D scale=1.5 run=0 draft=3.1 keys=[U A -0.5 D] tool=Fill shown="batched" height=-6 tile=Some((9, -6)) rev=8>9 ticks=-6 agree=true
+R1D scale=1.5 run=1 draft=3.1 keys=[U A -0.5 D] tool=Fill shown="-0.6" height=-6 tile=Some((9, -6)) rev=8>9 ticks=-6 agree=true
+R1D scale=1.5 run=2 draft=3.1 keys=[U A -0.5 D] tool=Fill shown="-0.6" height=-6 tile=Some((9, -6)) rev=8>9 ticks=-6 agree=true
+R1D scale=1.5 run=0 draft=5.6 keys=[U] tool=Floor shown="batched" height=57 tile=Some((1, 57)) rev=0>1 ticks=57 agree=true
+R1D scale=1.5 run=1 draft=5.6 keys=[U] tool=Floor shown="5.7" height=57 tile=Some((1, 57)) rev=0>1 ticks=57 agree=true
+R1D scale=1.5 run=2 draft=5.6 keys=[U] tool=Floor shown="5.7" height=57 tile=Some((1, 57)) rev=0>1 ticks=57 agree=true
+R1D scale=1.5 run=0 draft=-1.3 keys=[D] tool=Floor shown="batched" height=-14 tile=Some((1, -14)) rev=0>1 ticks=-14 agree=true
+R1D scale=1.5 run=1 draft=-1.3 keys=[D] tool=Floor shown="-1.4" height=-14 tile=Some((1, -14)) rev=0>1 ticks=-14 agree=true
+R1D scale=1.5 run=2 draft=-1.3 keys=[D] tool=Floor shown="-1.4" height=-14 tile=Some((1, -14)) rev=0>1 ticks=-14 agree=true
+R1D scale=1.5 run=0 draft=11.9 keys=[R D] tool=Floor shown="batched" height=119 tile=Some((1, 119)) rev=0>1 ticks=119 agree=true
+R1D scale=1.5 run=1 draft=11.9 keys=[R D] tool=Floor shown="11.9" height=119 tile=Some((1, 119)) rev=0>1 ticks=119 agree=true
+R1D scale=1.5 run=2 draft=11.9 keys=[R D] tool=Floor shown="11.9" height=119 tile=Some((1, 119)) rev=0>1 ticks=119 agree=true
+R1D scale=1.5 run=0 draft=-11.9 keys=[D D D U] tool=Floor shown="batched" height=-119 tile=Some((1, -119)) rev=0>1 ticks=-119 agree=true
+R1D scale=1.5 run=1 draft=-11.9 keys=[D D D U] tool=Floor shown="-11.9" height=-119 tile=Some((1, -119)) rev=0>1 ticks=-119 agree=true
+R1D scale=1.5 run=2 draft=-11.9 keys=[D D D U] tool=Floor shown="-11.9" height=-119 tile=Some((1, -119)) rev=0>1 ticks=-119 agree=true
+R1D scale=1.5 run=0 draft=12.0 keys=[U] tool=Floor shown="batched" height=120 tile=Some((1, 120)) rev=0>1 ticks=120 agree=true
+R1D scale=1.5 run=1 draft=12.0 keys=[U] tool=Floor shown="12.0" height=120 tile=Some((1, 120)) rev=0>1 ticks=120 agree=true
+R1D scale=1.5 run=2 draft=12.0 keys=[U] tool=Floor shown="12.0" height=120 tile=Some((1, 120)) rev=0>1 ticks=120 agree=true
+R1D scale=1.5 run=0 draft=-12.0 keys=[D] tool=Floor shown="batched" height=-120 tile=Some((1, -120)) rev=0>1 ticks=-120 agree=true
+R1D scale=1.5 run=1 draft=-12.0 keys=[D] tool=Floor shown="-12.0" height=-120 tile=Some((1, -120)) rev=0>1 ticks=-120 agree=true
+R1D scale=1.5 run=2 draft=-12.0 keys=[D] tool=Floor shown="-12.0" height=-120 tile=Some((1, -120)) rev=0>1 ticks=-120 agree=true
+R1D scale=1.5 run=0 draft=1.9 keys=[U B 4] tool=Floor shown="batched" height=24 tile=Some((1, 24)) rev=0>1 ticks=24 agree=true
+R1D scale=1.5 run=1 draft=1.9 keys=[U B 4] tool=Floor shown="2.4" height=24 tile=Some((1, 24)) rev=0>1 ticks=24 agree=true
+R1D scale=1.5 run=2 draft=1.9 keys=[U B 4] tool=Floor shown="2.4" height=24 tile=Some((1, 24)) rev=0>1 ticks=24 agree=true
+R1D scale=1.5 run=0 draft=-1.9 keys=[D B 4] tool=Floor shown="batched" height=-24 tile=Some((1, -24)) rev=0>1 ticks=-24 agree=true
+R1D scale=1.5 run=1 draft=-1.9 keys=[D B 4] tool=Floor shown="-2.4" height=-24 tile=Some((1, -24)) rev=0>1 ticks=-24 agree=true
+R1D scale=1.5 run=2 draft=-1.9 keys=[D B 4] tool=Floor shown="-2.4" height=-24 tile=Some((1, -24)) rev=0>1 ticks=-24 agree=true
+R1D scale=1.5 run=0 draft=1.9 keys=[U B 4 D] tool=Floor shown="batched" height=23 tile=Some((1, 23)) rev=0>1 ticks=23 agree=true
+R1D scale=1.5 run=1 draft=1.9 keys=[U B 4 D] tool=Floor shown="2.3" height=23 tile=Some((1, 23)) rev=0>1 ticks=23 agree=true
+R1D scale=1.5 run=2 draft=1.9 keys=[U B 4 D] tool=Floor shown="2.3" height=23 tile=Some((1, 23)) rev=0>1 ticks=23 agree=true
+R1D scale=1.5 run=0 draft=1.9 keys=[U S 4 D] tool=Floor shown="batched" height=23 tile=Some((1, 23)) rev=0>1 ticks=23 agree=true
+R1D scale=1.5 run=1 draft=1.9 keys=[U S 4 D] tool=Floor shown="2.3" height=23 tile=Some((1, 23)) rev=0>1 ticks=23 agree=true
+R1D scale=1.5 run=2 draft=1.9 keys=[U S 4 D] tool=Floor shown="2.3" height=23 tile=Some((1, 23)) rev=0>1 ticks=23 agree=true
+R1D scale=1.5 run=0 draft=1.29 keys=[U] tool=Floor shown="batched" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1.5 run=1 draft=1.29 keys=[U] tool=Floor shown="1.29" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1.5 run=2 draft=1.29 keys=[U] tool=Floor shown="1.29" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1.5 run=0 draft=12.1 keys=[D] tool=Floor shown="batched" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1.5 run=1 draft=12.1 keys=[D] tool=Floor shown="12.1" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1.5 run=2 draft=12.1 keys=[D] tool=Floor shown="12.1" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1.5 run=0 draft=-12.1 keys=[U] tool=Floor shown="batched" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1.5 run=1 draft=-12.1 keys=[U] tool=Floor shown="-12.1" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1.5 run=2 draft=-12.1 keys=[U] tool=Floor shown="-12.1" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1.5 run=0 draft=x keys=[U A p5.6 D] tool=Floor shown="batched" height=55 tile=Some((1, 55)) rev=0>1 ticks=55 agree=true
+R1D scale=1.5 run=1 draft=x keys=[U A p5.6 D] tool=Floor shown="5.5" height=55 tile=Some((1, 55)) rev=0>1 ticks=55 agree=true
+R1D scale=1.5 run=2 draft=x keys=[U A p5.6 D] tool=Floor shown="5.5" height=55 tile=Some((1, 55)) rev=0>1 ticks=55 agree=true
+R1D scale=1.5 run=0 draft=3.1 keys=[U A x] tool=Floor shown="batched" height=32 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1.5 run=1 draft=3.1 keys=[U A x] tool=Floor shown="x" height=32 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1.5 run=2 draft=3.1 keys=[U A x] tool=Floor shown="x" height=32 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1.5 run=0 draft=3.1 keys=[U A 12.1 D] tool=Floor shown="batched" height=32 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1.5 run=1 draft=3.1 keys=[U A 12.1 D] tool=Floor shown="12.1" height=32 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1.5 run=2 draft=3.1 keys=[U A 12.1 D] tool=Floor shown="12.1" height=32 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1.5 run=0 draft=3.1 keys=[U A 6.0 T] tool=Floor shown="batched" height=31 tile=Some((1, 31)) rev=0>1 ticks=60 agree=false
+R1D scale=1.5 run=1 draft=3.1 keys=[U A 6.0 T] tool=Floor shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=60 agree=false
+R1D scale=1.5 run=2 draft=3.1 keys=[U A 6.0 T] tool=Floor shown="6.0" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+R1D scale=1.5 run=0 draft=3.1 keys=[U T] tool=Floor shown="batched" height=31 tile=Some((1, 31)) rev=0>1 ticks=32 agree=false
+R1D scale=1.5 run=1 draft=3.1 keys=[U T] tool=Floor shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=32 agree=false
+R1D scale=1.5 run=2 draft=3.1 keys=[U T] tool=Floor shown="3.2" height=32 tile=Some((1, 32)) rev=0>1 ticks=32 agree=true
+R1D scale=1.5 run=0 draft=3.1 keys=[U Enter] tool=Floor shown="batched" height=32 tile=Some((1, 32)) rev=0>1 ticks=32 agree=true
+R1D scale=1.5 run=1 draft=3.1 keys=[U Enter] tool=Floor shown="3.2" height=32 tile=Some((1, 32)) rev=0>1 ticks=32 agree=true
+R1D scale=1.5 run=2 draft=3.1 keys=[U Enter] tool=Floor shown="3.2" height=32 tile=Some((1, 32)) rev=0>1 ticks=32 agree=true
+R1D scale=1.5 run=0 draft=1.3 keys=[W U] tool=Floor shown="batched" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1.5 run=1 draft=1.3 keys=[W U] tool=Floor shown="1.3w" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1.5 run=2 draft=1.3 keys=[W U] tool=Floor shown="1.3w" height=0 tile=None rev=0>0 ticks=999 agree=true
+R1D scale=1.5 run=0 draft=1.3 keys=[U Esc] tool=Floor shown="batched" height=0 tile=None rev=0>0 ticks=998 agree=true
+R1D scale=1.5 run=1 draft=1.3 keys=[U Esc] tool=Floor shown="0.0" height=0 tile=Some((1, 0)) rev=0>1 ticks=998 agree=true
+R1D scale=1.5 run=2 draft=1.3 keys=[U Esc] tool=Floor shown="1.4" height=14 tile=Some((1, 14)) rev=0>1 ticks=998 agree=true
+R1D scale=1.5 run=0 draft=1.3 keys=[U !] tool=Floor shown="batched" height=0 tile=None rev=0>0 ticks=998 agree=true
+R1D scale=1.5 run=1 draft=1.3 keys=[U !] tool=Floor shown="1.3" height=13 tile=Some((1, 13)) rev=0>1 ticks=998 agree=true
+R1D scale=1.5 run=2 draft=1.3 keys=[U !] tool=Floor shown="1.4" height=14 tile=Some((1, 14)) rev=0>1 ticks=998 agree=true
+R1D scale=1.5 run=0 draft=3.1 keys=[A U 6] tool=Floor shown="batched" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+R1D scale=1.5 run=1 draft=3.1 keys=[A U 6] tool=Floor shown="6" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+R1D scale=1.5 run=2 draft=3.1 keys=[A U 6] tool=Floor shown="6" height=60 tile=Some((1, 60)) rev=0>1 ticks=60 agree=true
+R1D scale=1.5 run=0 draft=3 keys=[A U 6] tool=Floor shown="batched" height=61 tile=Some((1, 61)) rev=0>1 ticks=60 agree=false
+R1D scale=1.5 run=1 draft=3 keys=[A U 6] tool=Floor shown="6.1" height=61 tile=Some((1, 61)) rev=0>1 ticks=60 agree=false
+R1D scale=1.5 run=2 draft=3 keys=[A U 6] tool=Floor shown="6.1" height=61 tile=Some((1, 61)) rev=0>1 ticks=60 agree=false
+R1D scale=1.5 run=0 draft=0.0 keys=[A D 1] tool=Floor shown="batched" height=110 tile=Some((1, 110)) rev=0>1 ticks=10 agree=false
+R1D scale=1.5 run=1 draft=0.0 keys=[A D 1] tool=Floor shown="11" height=110 tile=Some((1, 110)) rev=0>1 ticks=10 agree=false
+R1D scale=1.5 run=2 draft=0.0 keys=[A D 1] tool=Floor shown="11" height=110 tile=Some((1, 110)) rev=0>1 ticks=10 agree=false
+R1D scale=1.5 run=0 draft=9.9 keys=[A U 1] tool=Floor shown="batched" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+R1D scale=1.5 run=1 draft=9.9 keys=[A U 1] tool=Floor shown="10" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+R1D scale=1.5 run=2 draft=9.9 keys=[A U 1] tool=Floor shown="10" height=100 tile=Some((1, 100)) rev=0>1 ticks=10 agree=false
+R1D scale=1.5 run=0 draft=0.1 keys=[A D D 1] tool=Floor shown="batched" height=110 tile=Some((1, 110)) rev=0>1 ticks=10 agree=false
+R1D scale=1.5 run=1 draft=0.1 keys=[A D D 1] tool=Floor shown="11" height=110 tile=Some((1, 110)) rev=0>1 ticks=10 agree=false
+R1D scale=1.5 run=2 draft=0.1 keys=[A D D 1] tool=Floor shown="11" height=110 tile=Some((1, 110)) rev=0>1 ticks=10 agree=false
+R1D scale=1.5 run=0 draft=9.9 keys=[A U p1.2] tool=Floor shown="batched" height=100 tile=None rev=0>0 ticks=12 agree=false
+R1D scale=1.5 run=1 draft=9.9 keys=[A U p1.2] tool=Floor shown="1.20" height=100 tile=None rev=0>0 ticks=12 agree=false
+R1D scale=1.5 run=2 draft=9.9 keys=[A U p1.2] tool=Floor shown="1.20" height=100 tile=None rev=0>0 ticks=12 agree=false
+R1D scale=1.5 run=0 draft=0.0 keys=[A D -0.6] tool=Fill shown="batched" height=-1 tile=None rev=8>8 ticks=-6 agree=false
+R1D scale=1.5 run=1 draft=0.0 keys=[A D -0.6] tool=Fill shown="-0.61" height=-1 tile=None rev=8>8 ticks=-6 agree=false
+R1D scale=1.5 run=2 draft=0.0 keys=[A D -0.6] tool=Fill shown="-0.61" height=-1 tile=None rev=8>8 ticks=-6 agree=false
+R1D scale=1.5 run=0 draft=9.9 keys=[U B 4] tool=Floor shown="batched" height=100 tile=None rev=0>0 ticks=104 agree=false
+R1D scale=1.5 run=1 draft=9.9 keys=[U B 4] tool=Floor shown="1040" height=100 tile=None rev=0>0 ticks=104 agree=false
+R1D scale=1.5 run=2 draft=9.9 keys=[U B 4] tool=Floor shown="1040" height=100 tile=None rev=0>0 ticks=104 agree=false
+R1D scale=1.5 run=0 draft=0.0 keys=[D B 4] tool=Floor shown="batched" height=-1 tile=None rev=0>0 ticks=-4 agree=false
+R1D scale=1.5 run=1 draft=0.0 keys=[D B 4] tool=Floor shown="-041" height=-1 tile=None rev=0>0 ticks=-4 agree=false
+R1D scale=1.5 run=2 draft=0.0 keys=[D B 4] tool=Floor shown="-041" height=-1 tile=None rev=0>0 ticks=-4 agree=false
+R1D scale=1.5 run=0 draft=3.1 keys=[U A 6.0 A D 2] tool=Floor shown="batched" height=20 tile=Some((1, 20)) rev=0>1 ticks=20 agree=true
+R1D scale=1.5 run=1 draft=3.1 keys=[U A 6.0 A D 2] tool=Floor shown="2" height=20 tile=Some((1, 20)) rev=0>1 ticks=20 agree=true
+R1D scale=1.5 run=2 draft=3.1 keys=[U A 6.0 A D 2] tool=Floor shown="2" height=20 tile=Some((1, 20)) rev=0>1 ticks=20 agree=true
+R1D scale=1.5 run=0 draft=3.1 keys=[U A 6.0 U D U] tool=Floor shown="batched" height=61 tile=Some((1, 61)) rev=0>1 ticks=61 agree=true
+R1D scale=1.5 run=1 draft=3.1 keys=[U A 6.0 U D U] tool=Floor shown="6.1" height=61 tile=Some((1, 61)) rev=0>1 ticks=61 agree=true
+R1D scale=1.5 run=2 draft=3.1 keys=[U A 6.0 U D U] tool=Floor shown="6.1" height=61 tile=Some((1, 61)) rev=0>1 ticks=61 agree=true
+R1D scale=1.5 run=0 draft=3.1 keys=[< U] tool=Floor shown="batched" height=32 tile=Some((1, 32)) rev=0>1 ticks=31 agree=false
+R1D scale=1.5 run=1 draft=3.1 keys=[< U] tool=Floor shown="3.2" height=32 tile=Some((1, 32)) rev=0>1 ticks=31 agree=false
+R1D scale=1.5 run=2 draft=3.1 keys=[< U] tool=Floor shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=31 agree=true
+R1D scale=1.5 run=0 draft=3.1 keys=[< A 6.0] tool=Floor shown="batched" height=60 tile=Some((1, 60)) rev=0>1 ticks=31 agree=false
+R1D scale=1.5 run=1 draft=3.1 keys=[< A 6.0] tool=Floor shown="6.0" height=60 tile=Some((1, 60)) rev=0>1 ticks=31 agree=false
+R1D scale=1.5 run=2 draft=3.1 keys=[< A 6.0] tool=Floor shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=31 agree=true
+OPEN scale=1 run=0 keys=Down shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+OPEN scale=1 run=0 keys=Up shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+OPEN scale=1 run=0 keys=type shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+OPEN scale=1 run=0 keys=type-up shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+OPEN scale=1 run=1 keys=Down shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+OPEN scale=1 run=1 keys=Up shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+OPEN scale=1 run=1 keys=type shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+OPEN scale=1 run=1 keys=type-up shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+OPEN scale=1 run=2 keys=Down shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+OPEN scale=1 run=2 keys=Up shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+OPEN scale=1 run=2 keys=type shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+OPEN scale=1 run=2 keys=type-up shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+OPEN scale=1.5 run=0 keys=Down shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+OPEN scale=1.5 run=0 keys=Up shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+OPEN scale=1.5 run=0 keys=type shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+OPEN scale=1.5 run=0 keys=type-up shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+OPEN scale=1.5 run=1 keys=Down shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+OPEN scale=1.5 run=1 keys=Up shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+OPEN scale=1.5 run=1 keys=type shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+OPEN scale=1.5 run=1 keys=type-up shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+OPEN scale=1.5 run=2 keys=Down shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+OPEN scale=1.5 run=2 keys=Up shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+OPEN scale=1.5 run=2 keys=type shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+OPEN scale=1.5 run=2 keys=type-up shown="0.0" floors={NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }}
+case scale=1 paste=false arrow=ArrowUp order=first split=true delayed=false shown=None painted=60 expected=60 matches=true
+case scale=1 paste=false arrow=ArrowUp order=first split=true delayed=true shown=Some(60) painted=60 expected=60 matches=true
+case scale=1 paste=false arrow=ArrowUp order=first split=false delayed=false shown=None painted=60 expected=60 matches=true
+case scale=1 paste=false arrow=ArrowUp order=first split=false delayed=true shown=Some(60) painted=60 expected=60 matches=true
+case scale=1 paste=false arrow=ArrowUp order=last split=true delayed=false shown=None painted=61 expected=61 matches=true
+case scale=1 paste=false arrow=ArrowUp order=last split=true delayed=true shown=Some(61) painted=61 expected=61 matches=true
+case scale=1 paste=false arrow=ArrowUp order=last split=false delayed=false shown=None painted=61 expected=61 matches=true
+case scale=1 paste=false arrow=ArrowUp order=last split=false delayed=true shown=Some(61) painted=61 expected=61 matches=true
+case scale=1 paste=false arrow=ArrowUp order=both split=true delayed=false shown=None painted=61 expected=61 matches=true
+case scale=1 paste=false arrow=ArrowUp order=both split=true delayed=true shown=Some(61) painted=61 expected=61 matches=true
+case scale=1 paste=false arrow=ArrowUp order=both split=false delayed=false shown=None painted=61 expected=61 matches=true
+case scale=1 paste=false arrow=ArrowUp order=both split=false delayed=true shown=Some(61) painted=61 expected=61 matches=true
+case scale=1 paste=false arrow=ArrowDown order=first split=true delayed=false shown=None painted=60 expected=60 matches=true
+case scale=1 paste=false arrow=ArrowDown order=first split=true delayed=true shown=Some(60) painted=60 expected=60 matches=true
+case scale=1 paste=false arrow=ArrowDown order=first split=false delayed=false shown=None painted=60 expected=60 matches=true
+case scale=1 paste=false arrow=ArrowDown order=first split=false delayed=true shown=Some(60) painted=60 expected=60 matches=true
+case scale=1 paste=false arrow=ArrowDown order=last split=true delayed=false shown=None painted=59 expected=59 matches=true
+case scale=1 paste=false arrow=ArrowDown order=last split=true delayed=true shown=Some(59) painted=59 expected=59 matches=true
+case scale=1 paste=false arrow=ArrowDown order=last split=false delayed=false shown=None painted=59 expected=59 matches=true
+case scale=1 paste=false arrow=ArrowDown order=last split=false delayed=true shown=Some(59) painted=59 expected=59 matches=true
+case scale=1 paste=false arrow=ArrowDown order=both split=true delayed=false shown=None painted=59 expected=59 matches=true
+case scale=1 paste=false arrow=ArrowDown order=both split=true delayed=true shown=Some(59) painted=59 expected=59 matches=true
+case scale=1 paste=false arrow=ArrowDown order=both split=false delayed=false shown=None painted=59 expected=59 matches=true
+case scale=1 paste=false arrow=ArrowDown order=both split=false delayed=true shown=Some(59) painted=59 expected=59 matches=true
+case scale=1 paste=true arrow=ArrowUp order=first split=true delayed=false shown=None painted=60 expected=60 matches=true
+case scale=1 paste=true arrow=ArrowUp order=first split=true delayed=true shown=Some(60) painted=60 expected=60 matches=true
+case scale=1 paste=true arrow=ArrowUp order=first split=false delayed=false shown=None painted=60 expected=60 matches=true
+case scale=1 paste=true arrow=ArrowUp order=first split=false delayed=true shown=Some(60) painted=60 expected=60 matches=true
+case scale=1 paste=true arrow=ArrowUp order=last split=true delayed=false shown=None painted=61 expected=61 matches=true
+case scale=1 paste=true arrow=ArrowUp order=last split=true delayed=true shown=Some(61) painted=61 expected=61 matches=true
+case scale=1 paste=true arrow=ArrowUp order=last split=false delayed=false shown=None painted=61 expected=61 matches=true
+case scale=1 paste=true arrow=ArrowUp order=last split=false delayed=true shown=Some(61) painted=61 expected=61 matches=true
+case scale=1 paste=true arrow=ArrowUp order=both split=true delayed=false shown=None painted=61 expected=61 matches=true
+case scale=1 paste=true arrow=ArrowUp order=both split=true delayed=true shown=Some(61) painted=61 expected=61 matches=true
+case scale=1 paste=true arrow=ArrowUp order=both split=false delayed=false shown=None painted=61 expected=61 matches=true
+case scale=1 paste=true arrow=ArrowUp order=both split=false delayed=true shown=Some(61) painted=61 expected=61 matches=true
+case scale=1 paste=true arrow=ArrowDown order=first split=true delayed=false shown=None painted=60 expected=60 matches=true
+case scale=1 paste=true arrow=ArrowDown order=first split=true delayed=true shown=Some(60) painted=60 expected=60 matches=true
+case scale=1 paste=true arrow=ArrowDown order=first split=false delayed=false shown=None painted=60 expected=60 matches=true
+case scale=1 paste=true arrow=ArrowDown order=first split=false delayed=true shown=Some(60) painted=60 expected=60 matches=true
+case scale=1 paste=true arrow=ArrowDown order=last split=true delayed=false shown=None painted=59 expected=59 matches=true
+case scale=1 paste=true arrow=ArrowDown order=last split=true delayed=true shown=Some(59) painted=59 expected=59 matches=true
+case scale=1 paste=true arrow=ArrowDown order=last split=false delayed=false shown=None painted=59 expected=59 matches=true
+case scale=1 paste=true arrow=ArrowDown order=last split=false delayed=true shown=Some(59) painted=59 expected=59 matches=true
+case scale=1 paste=true arrow=ArrowDown order=both split=true delayed=false shown=None painted=59 expected=59 matches=true
+case scale=1 paste=true arrow=ArrowDown order=both split=true delayed=true shown=Some(59) painted=59 expected=59 matches=true
+case scale=1 paste=true arrow=ArrowDown order=both split=false delayed=false shown=None painted=59 expected=59 matches=true
+case scale=1 paste=true arrow=ArrowDown order=both split=false delayed=true shown=Some(59) painted=59 expected=59 matches=true
+case scale=1.5 paste=false arrow=ArrowUp order=first split=true delayed=false shown=None painted=60 expected=60 matches=true
+case scale=1.5 paste=false arrow=ArrowUp order=first split=true delayed=true shown=Some(60) painted=60 expected=60 matches=true
+case scale=1.5 paste=false arrow=ArrowUp order=first split=false delayed=false shown=None painted=60 expected=60 matches=true
+case scale=1.5 paste=false arrow=ArrowUp order=first split=false delayed=true shown=Some(60) painted=60 expected=60 matches=true
+case scale=1.5 paste=false arrow=ArrowUp order=last split=true delayed=false shown=None painted=61 expected=61 matches=true
+case scale=1.5 paste=false arrow=ArrowUp order=last split=true delayed=true shown=Some(61) painted=61 expected=61 matches=true
+case scale=1.5 paste=false arrow=ArrowUp order=last split=false delayed=false shown=None painted=61 expected=61 matches=true
+case scale=1.5 paste=false arrow=ArrowUp order=last split=false delayed=true shown=Some(61) painted=61 expected=61 matches=true
+case scale=1.5 paste=false arrow=ArrowUp order=both split=true delayed=false shown=None painted=61 expected=61 matches=true
+case scale=1.5 paste=false arrow=ArrowUp order=both split=true delayed=true shown=Some(61) painted=61 expected=61 matches=true
+case scale=1.5 paste=false arrow=ArrowUp order=both split=false delayed=false shown=None painted=61 expected=61 matches=true
+case scale=1.5 paste=false arrow=ArrowUp order=both split=false delayed=true shown=Some(61) painted=61 expected=61 matches=true
+case scale=1.5 paste=false arrow=ArrowDown order=first split=true delayed=false shown=None painted=60 expected=60 matches=true
+case scale=1.5 paste=false arrow=ArrowDown order=first split=true delayed=true shown=Some(60) painted=60 expected=60 matches=true
+case scale=1.5 paste=false arrow=ArrowDown order=first split=false delayed=false shown=None painted=60 expected=60 matches=true
+case scale=1.5 paste=false arrow=ArrowDown order=first split=false delayed=true shown=Some(60) painted=60 expected=60 matches=true
+case scale=1.5 paste=false arrow=ArrowDown order=last split=true delayed=false shown=None painted=59 expected=59 matches=true
+case scale=1.5 paste=false arrow=ArrowDown order=last split=true delayed=true shown=Some(59) painted=59 expected=59 matches=true
+case scale=1.5 paste=false arrow=ArrowDown order=last split=false delayed=false shown=None painted=59 expected=59 matches=true
+case scale=1.5 paste=false arrow=ArrowDown order=last split=false delayed=true shown=Some(59) painted=59 expected=59 matches=true
+case scale=1.5 paste=false arrow=ArrowDown order=both split=true delayed=false shown=None painted=59 expected=59 matches=true
+case scale=1.5 paste=false arrow=ArrowDown order=both split=true delayed=true shown=Some(59) painted=59 expected=59 matches=true
+case scale=1.5 paste=false arrow=ArrowDown order=both split=false delayed=false shown=None painted=59 expected=59 matches=true
+case scale=1.5 paste=false arrow=ArrowDown order=both split=false delayed=true shown=Some(59) painted=59 expected=59 matches=true
+case scale=1.5 paste=true arrow=ArrowUp order=first split=true delayed=false shown=None painted=60 expected=60 matches=true
+case scale=1.5 paste=true arrow=ArrowUp order=first split=true delayed=true shown=Some(60) painted=60 expected=60 matches=true
+case scale=1.5 paste=true arrow=ArrowUp order=first split=false delayed=false shown=None painted=60 expected=60 matches=true
+case scale=1.5 paste=true arrow=ArrowUp order=first split=false delayed=true shown=Some(60) painted=60 expected=60 matches=true
+case scale=1.5 paste=true arrow=ArrowUp order=last split=true delayed=false shown=None painted=61 expected=61 matches=true
+case scale=1.5 paste=true arrow=ArrowUp order=last split=true delayed=true shown=Some(61) painted=61 expected=61 matches=true
+case scale=1.5 paste=true arrow=ArrowUp order=last split=false delayed=false shown=None painted=61 expected=61 matches=true
+case scale=1.5 paste=true arrow=ArrowUp order=last split=false delayed=true shown=Some(61) painted=61 expected=61 matches=true
+case scale=1.5 paste=true arrow=ArrowUp order=both split=true delayed=false shown=None painted=61 expected=61 matches=true
+case scale=1.5 paste=true arrow=ArrowUp order=both split=true delayed=true shown=Some(61) painted=61 expected=61 matches=true
+case scale=1.5 paste=true arrow=ArrowUp order=both split=false delayed=false shown=None painted=61 expected=61 matches=true
+case scale=1.5 paste=true arrow=ArrowUp order=both split=false delayed=true shown=Some(61) painted=61 expected=61 matches=true
+case scale=1.5 paste=true arrow=ArrowDown order=first split=true delayed=false shown=None painted=60 expected=60 matches=true
+case scale=1.5 paste=true arrow=ArrowDown order=first split=true delayed=true shown=Some(60) painted=60 expected=60 matches=true
+case scale=1.5 paste=true arrow=ArrowDown order=first split=false delayed=false shown=None painted=60 expected=60 matches=true
+case scale=1.5 paste=true arrow=ArrowDown order=first split=false delayed=true shown=Some(60) painted=60 expected=60 matches=true
+case scale=1.5 paste=true arrow=ArrowDown order=last split=true delayed=false shown=None painted=59 expected=59 matches=true
+case scale=1.5 paste=true arrow=ArrowDown order=last split=true delayed=true shown=Some(59) painted=59 expected=59 matches=true
+case scale=1.5 paste=true arrow=ArrowDown order=last split=false delayed=false shown=None painted=59 expected=59 matches=true
+case scale=1.5 paste=true arrow=ArrowDown order=last split=false delayed=true shown=Some(59) painted=59 expected=59 matches=true
+case scale=1.5 paste=true arrow=ArrowDown order=both split=true delayed=false shown=None painted=59 expected=59 matches=true
+case scale=1.5 paste=true arrow=ArrowDown order=both split=true delayed=true shown=Some(59) painted=59 expected=59 matches=true
+case scale=1.5 paste=true arrow=ArrowDown order=both split=false delayed=false shown=None painted=59 expected=59 matches=true
+case scale=1.5 paste=true arrow=ArrowDown order=both split=false delayed=true shown=Some(59) painted=59 expected=59 matches=true
+R1c order matrix: 96 matched, 0 mismatched

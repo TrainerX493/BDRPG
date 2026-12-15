@@ -1,0 +1,6 @@
+boundary 768x432 rot=0 h=0.15 t=-4 u=0 ang=0 at 304,348 wall=#74_6D_68_FF actual=#73_6A_5D_FF
+boundary 768x432 rot=0 h=0.15 t=-4 u=0 ang=0 at 460,343 wall=#73_6D_68_FF actual=#72_69_5C_FF
+boundary 768x432 rot=0 h=0.15 t=-4 u=0 ang=0 at 463,348 wall=#74_6D_68_FF actual=#73_6A_5D_FF
+boundary 768x432 rot=0 h=0.15 t=-1.7 u=0 ang=0 at 259,423 wall=#7B_74_6E_FF actual=#7B_71_61_FF
+oracle=Counts { frames: 552, wall: 39256212, former_notch: [7048, 6814, 8829, 8159], floor: [1610215, 1656364], flat: 1434565, base_edge: 32, rounding: 290, errors: 0 }; low-angle cutoffs=720
+authored opening/door/wall=6; transverse underpass walks=12

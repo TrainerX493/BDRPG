@@ -1,0 +1,1 @@
+Exact roof fit, tiny actual overlap, ordinal-vs-near-tie, and 250/251 mm side thresholds match.

@@ -1,0 +1,2 @@
+oracle=Counts { frames: 552, wall: 39256212, former_notch: [7048, 6814, 8829, 8159], floor: [1610215, 1656364], flat: 1434565, base_edge: 0, rounding: 290, errors: 0 }; low-angle cutoffs=720
+authored opening/door/wall=6; transverse underpass walks=12

@@ -1,0 +1,16 @@
+PASS all 655351 signed ticks (parse, display, whole, color) and malformed controls
+PASS exact max/zero IDs, opaque numbers and escapes, floor and custom anchors, explicit stair, boundary, provenance, dormant flags, capture records, undo
+PASS 24 malformed or ambiguous inputs rejected
+PASS positional v1/v2 extrema and units, mixed writer, selected map, retired ID, undo/redo, exact reopen, occupied target refusal, extra v2 column rejected
+PASS encoding abort and late dangling-link collision: no partial target, no fallback, no stage left behind
+PASS five-tile evidence replay through Session, unchanged synthetic source, two ramps reopened
+PASS simulated fault (sync 1, publish 0) observed syncs=1 publishes=0, target=false dirty=true
+PASS simulated fault (sync 2, publish 0) observed syncs=2 publishes=1, target=false dirty=true
+PASS simulated fault (sync 3, publish 0) observed syncs=3 publishes=2, target=true dirty=false
+PASS simulated fault (sync 0, publish 1) observed syncs=1 publishes=1, target=false dirty=true
+PASS simulated fault (sync 0, publish 2) observed syncs=2 publishes=2, target=false dirty=true
+long copy dir len=4089 published=true dirty=false reopen=Some(InvalidFilename) canonical reopen=true
+4de423c1fb093b23ae8238ad8904f978b5f9fc326513b1560b7bff1e6e85126c  fresh-lane/project.json
+d91242710abd5c4b0ab2d09b094a93f21cdca2623c9bc8212ced52df26f7336f  legacy-lane/project.json
+7bcd09693576d1508f523b600c133ebfc07b5be9329bdf37c8f860cbf67c7ebb  probe.rs
+17f039b6bc60c1ff2dd0f691f875ca8c3387cc2dd57b84eabf15cd93919ce595  run.sh

@@ -1,0 +1,72 @@
+PIXEL 1 Floor split=false x=600 y=355.5 world=[0.5 -0.2]->[0.5 -0.2] before=None after=Some(NodeId(1))
+PIXEL 1 Floor split=false x=667.5 y=371.5 world=[0.5 -0.4]->[0.5 -0.4] before=None after=Some(NodeId(1))
+PIXEL 1 Floor split=true x=600 y=355.5 world=[0.5 -0.2]->[0.5 -0.2] before=None after=Some(NodeId(1))
+PIXEL 1 Floor split=true x=667.5 y=371.5 world=[0.5 -0.4]->[0.5 -0.4] before=None after=Some(NodeId(1))
+PIXEL 1 Fill split=false x=600 y=355.5 world=[0.5 -0.2]->[0.5 -0.2] before=Some(NodeId(1)) after=None
+PIXEL 1 Fill split=false x=661.5 y=371.5 world=[0.5 -0.4]->[0.5 -0.4] before=Some(NodeId(1)) after=None
+PIXEL 1 Fill split=true x=600 y=355.5 world=[0.5 -0.2]->[0.5 -0.2] before=Some(NodeId(1)) after=None
+PIXEL 1 Fill split=true x=661.5 y=371.5 world=[0.5 -0.4]->[0.5 -0.4] before=Some(NodeId(1)) after=None
+PIXEL 1.5 Floor split=false x=600 y=355.5 world=[0.5 -0.2]->[0.5 -0.2] before=None after=Some(NodeId(1))
+PIXEL 1.5 Floor split=false x=667.5 y=371.5 world=[0.5 -0.4]->[0.5 -0.4] before=None after=Some(NodeId(1))
+PIXEL 1.5 Floor split=true x=600 y=355.5 world=[0.5 -0.2]->[0.5 -0.2] before=None after=Some(NodeId(1))
+PIXEL 1.5 Floor split=true x=667.5 y=371.5 world=[0.5 -0.4]->[0.5 -0.4] before=None after=Some(NodeId(1))
+PIXEL 1.5 Fill split=false x=600 y=355.5 world=[0.5 -0.2]->[0.5 -0.2] before=Some(NodeId(1)) after=None
+PIXEL 1.5 Fill split=false x=661.5 y=371.5 world=[0.5 -0.4]->[0.5 -0.4] before=Some(NodeId(1)) after=None
+PIXEL 1.5 Fill split=true x=600 y=355.5 world=[0.5 -0.2]->[0.5 -0.2] before=Some(NodeId(1)) after=None
+PIXEL 1.5 Fill split=true x=661.5 y=371.5 world=[0.5 -0.4]->[0.5 -0.4] before=Some(NodeId(1)) after=None
+DRAFT 1 Fill brush=.5 pending=1.4 hover=["1.4"] actual=1.4 count=1->0
+DRAFT 1 Floor brush=.5 pending=1.4 hover=["1.4"] actual=1.4 count=1->1
+DRAFT 1.5 Fill brush=.5 pending=1.4 hover=["1.4"] actual=1.4 count=1->0
+DRAFT 1.5 Floor brush=.5 pending=1.4 hover=["1.4"] actual=1.4 count=1->1
+PENDING 1 settled at=[630.0 371.5] world=[0.5 0.5] old=[[24, 26, 31, 255]] hover=[[24, 26, 31, 255], [74, 70, 62, 255]] labels=["-11.7", "Band -12", "Tile Space #5 at -11.7 · Fill erases"] actual=-11.7 count=9->0 center=None
+PENDING 1 pending at=[630.0 371.5] world=[0.5 0.5] old=[[24, 26, 31, 255]] hover=[[24, 26, 31, 255], [74, 70, 62, 255]] labels=["-11.7", "Band -12", "Tile Space #5 at -11.7 · Fill erases"] actual=-11.7 count=9->0 center=None
+PENDING 1 invalid at=[630.0 371.5] world=[0.5 0.5] old=[[24, 26, 31, 255]] hover=[[24, 26, 31, 255]] labels=["-11.77", "Band 0"] actual=0 count=9->9 center=Some(NodeId(5))
+PENDING 1 pending-empty at=[630.0 371.5] world=[0.5 0.5] old=[[24, 26, 31, 255]] hover=[[24, 26, 31, 255]] labels=["-11.7", "Band -12", "Empty at -11.7"] actual=-11.7 count=8->9 center=Some(NodeId(9))
+PENDING 1 pending-active at=[630.0 371.5] world=[0.5 0.5] old=[[24, 26, 31, 255], [74, 70, 62, 255]] hover=[[24, 26, 31, 255], [74, 70, 62, 255]] labels=["-11.7", "Band -12", "Tile Space #5 at -11.7 · Fill erases"] actual=-11.7 count=9->0 center=None
+PENDING 1.5 settled at=[416.8 272.5] world=[0.5 0.5] old=[[24, 26, 31, 255]] hover=[[24, 26, 31, 255], [74, 70, 62, 255]] labels=["-11.7", "Band -12", "Tile Space #5 at -11.7 · Fill erases"] actual=-11.7 count=9->0 center=None
+PENDING 1.5 pending at=[416.8 272.5] world=[0.5 0.5] old=[[24, 26, 31, 255]] hover=[[24, 26, 31, 255], [74, 70, 62, 255]] labels=["-11.7", "Band -12", "Tile Space #5 at -11.7 · Fill erases"] actual=-11.7 count=9->0 center=None
+PENDING 1.5 invalid at=[416.8 272.5] world=[0.5 0.5] old=[[24, 26, 31, 255]] hover=[[24, 26, 31, 255]] labels=["-11.77", "Band 0"] actual=0 count=9->9 center=Some(NodeId(5))
+PENDING 1.5 pending-empty at=[416.8 272.5] world=[0.5 0.5] old=[[24, 26, 31, 255]] hover=[[24, 26, 31, 255]] labels=["-11.7", "Band -12", "Empty at -11.7"] actual=-11.7 count=8->9 center=Some(NodeId(9))
+PENDING 1.5 pending-active at=[416.8 272.5] world=[0.5 0.5] old=[[24, 26, 31, 255], [74, 70, 62, 255]] hover=[[24, 26, 31, 255], [74, 70, 62, 255]] labels=["-11.7", "Band -12", "Tile Space #5 at -11.7 · Fill erases"] actual=-11.7 count=9->0 center=None
+PREVIEW 1 square ["Band -12", "Tile Space #5 at -11.7 · Fill erases"] seed=[74, 70, 62, 255] edge=[74, 70, 62, 255] rev=9 at=[630.0 371.5]
+COMMIT 1 square height=-11.7 world=[0.5 0.5] seed=Some(NodeId(5))->None n=9->0 rev=9->10
+PREVIEW 1 hole ["Band -12", "Empty at -11.7"] seed=[24, 26, 31, 255] edge=[74, 70, 62, 255] rev=8 at=[630.0 371.5]
+COMMIT 1 hole height=-11.7 world=[0.5 0.5] seed=None->Some(NodeId(9)) n=8->9 rev=8->9
+PREVIEW 1 stack ["Band -12", "Tile Space #11 at -11.7 · Fill erases"] seed=[60, 108, 111, 255] edge=[60, 108, 111, 255] rev=15 at=[661.5 382.0]
+COMMIT 1 stack height=-11.7 world=[0.5 0.5] seed=Some(NodeId(11))->None n=15->6 rev=15->16
+PREVIEW 1 stack-hole ["Band -12", "Tile Space #3 at -11.8 · Empty at -11.7"] seed=[60, 108, 111, 255] edge=[60, 108, 111, 255] rev=14 at=[661.5 382.0]
+COMMIT 1 stack-hole height=-11.7 world=[0.5 0.5] seed=None->Some(NodeId(15)) n=14->15 rev=14->15
+PREVIEW 1 initial ["Band -12", "Tile Space #7 at -11.7 · Fill erases"] seed=[74, 70, 62, 255] edge=[74, 70, 62, 255] rev=11 at=[642.7 371.5]
+COMMIT 1 initial height=-11.7 world=[1.0 0.5] seed=Some(NodeId(7))->None n=11->2 rev=11->12
+PREVIEW 1 cancel ["Band -12", "Tile Space #5 at -11.7 · Fill erases"] seed=[74, 70, 62, 255] edge=[74, 70, 62, 255] rev=9 at=[630.0 371.5]
+PREVIEW 1 invalid ["Band 0"] seed=[24, 26, 31, 255] edge=[24, 26, 31, 255] rev=9 at=[630.0 371.5]
+COMMIT 1 invalid height=0 world=[0.5 0.5] seed=Some(NodeId(5))->Some(NodeId(5)) n=9->9 rev=9->9
+PREVIEW 1 enter ["Band -12", "Tile Space #5 at -11.7 · Fill erases"] seed=[74, 70, 62, 255] edge=[74, 70, 62, 255] rev=9 at=[630.0 371.5]
+COMMIT 1 enter height=-11.7 world=[0.5 0.5] seed=Some(NodeId(5))->None n=9->0 rev=9->10
+PREVIEW 1 tab ["Band -12", "Tile Space #5 at -11.7 · Fill erases"] seed=[74, 70, 62, 255] edge=[74, 70, 62, 255] rev=9 at=[630.0 371.5]
+COMMIT 1 tab height=-11.7 world=[0.5 0.5] seed=Some(NodeId(5))->None n=9->0 rev=9->10
+COMMIT 1 group height=-11.7 world=[0.5 0.5] seed=Some(NodeId(5))->None n=9->0 rev=9->10
+PREVIEW 1 long ["Band -12", "Tile Space #5 at -11.7 · Fill erases"] seed=[74, 70, 62, 255] edge=[74, 70, 62, 255] rev=9 at=[661.5 382.0]
+COMMIT 1 long height=-11.7 world=[0.5 0.5] seed=Some(NodeId(5))->None n=9->0 rev=9->10
+PREVIEW 1 focus ["Band -12", "Tile Space #5 at -11.7 · Fill erases"] seed=[74, 70, 62, 255] edge=[74, 70, 62, 255] rev=9 at=[630.0 371.5]
+PREVIEW 1.5 square ["Band -12", "Tile Space #5 at -11.7 · Fill erases"] seed=[74, 70, 62, 255] edge=[74, 70, 62, 255] rev=9 at=[416.8 272.5]
+COMMIT 1.5 square height=-11.7 world=[0.5 0.5] seed=Some(NodeId(5))->None n=9->0 rev=9->10
+PREVIEW 1.5 hole ["Band -12", "Empty at -11.7"] seed=[24, 26, 31, 255] edge=[74, 70, 62, 255] rev=8 at=[416.8 272.5]
+COMMIT 1.5 hole height=-11.7 world=[0.5 0.5] seed=None->Some(NodeId(9)) n=8->9 rev=8->9
+PREVIEW 1.5 stack ["Band -12", "Tile Space #11 at -11.7 · Fill erases"] seed=[60, 108, 111, 255] edge=[60, 108, 111, 255] rev=15 at=[438.2 272.5]
+COMMIT 1.5 stack height=-11.7 world=[0.5 0.5] seed=Some(NodeId(11))->None n=15->6 rev=15->16
+PREVIEW 1.5 stack-hole ["Band -12", "Tile Space #3 at -11.8 · Empty at -11.7"] seed=[60, 108, 111, 255] edge=[60, 108, 111, 255] rev=14 at=[438.2 272.5]
+COMMIT 1.5 stack-hole height=-11.7 world=[0.5 0.5] seed=None->Some(NodeId(15)) n=14->15 rev=14->15
+PREVIEW 1.5 initial ["Band -12", "Tile Space #7 at -11.7 · Fill erases"] seed=[74, 70, 62, 255] edge=[74, 70, 62, 255] rev=11 at=[423.1 272.5]
+COMMIT 1.5 initial height=-11.7 world=[1.0 0.5] seed=Some(NodeId(7))->None n=11->2 rev=11->12
+PREVIEW 1.5 cancel ["Band -12", "Tile Space #5 at -11.7 · Fill erases"] seed=[74, 70, 62, 255] edge=[74, 70, 62, 255] rev=9 at=[416.8 272.5]
+PREVIEW 1.5 invalid ["Band 0"] seed=[24, 26, 31, 255] edge=[24, 26, 31, 255] rev=9 at=[416.8 272.5]
+COMMIT 1.5 invalid height=0 world=[0.5 0.5] seed=Some(NodeId(5))->Some(NodeId(5)) n=9->9 rev=9->9
+PREVIEW 1.5 enter ["Band -12", "Tile Space #5 at -11.7 · Fill erases"] seed=[74, 70, 62, 255] edge=[74, 70, 62, 255] rev=9 at=[416.8 272.5]
+COMMIT 1.5 enter height=-11.7 world=[0.5 0.5] seed=Some(NodeId(5))->None n=9->0 rev=9->10
+PREVIEW 1.5 tab ["Band -12", "Tile Space #5 at -11.7 · Fill erases"] seed=[74, 70, 62, 255] edge=[74, 70, 62, 255] rev=9 at=[416.8 272.5]
+COMMIT 1.5 tab height=-11.7 world=[0.5 0.5] seed=Some(NodeId(5))->None n=9->0 rev=9->10
+COMMIT 1.5 group height=-11.7 world=[0.5 0.5] seed=Some(NodeId(5))->None n=9->0 rev=9->10
+PREVIEW 1.5 long ["Band -12", "Tile Space #5 at -11.7 · Fill erases"] seed=[74, 70, 62, 255] edge=[74, 70, 62, 255] rev=9 at=[438.2 272.5]
+COMMIT 1.5 long height=-11.7 world=[0.5 0.5] seed=Some(NodeId(5))->None n=9->0 rev=9->10
+PREVIEW 1.5 focus ["Band -12", "Tile Space #5 at -11.7 · Fill erases"] seed=[74, 70, 62, 255] edge=[74, 70, 62, 255] rev=9 at=[416.8 272.5]

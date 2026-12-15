@@ -1,0 +1,4 @@
+8x8 stepped (32 step/ramp sites) median_compile_ms=0.16 peak_compile_heap_delta_KiB=93.4 retained_compiled_heap_delta_KiB=44.5 undo_only_after_50_edits_KiB=60.7 VmHWM: 3044 kB
+8x8 smooth (32 step/ramp sites) median_compile_ms=0.20 peak_compile_heap_delta_KiB=111.3 retained_compiled_heap_delta_KiB=48.1 undo_only_after_50_edits_KiB=60.4 VmHWM: 3064 kB
+128x128 stepped (8192 step/ramp sites) median_compile_ms=58.47 peak_compile_heap_delta_KiB=25699.0 retained_compiled_heap_delta_KiB=12455.5 undo_only_after_50_edits_KiB=2325.5 VmHWM: 31328 kB
+128x128 smooth (8192 step/ramp sites) median_compile_ms=73.14 peak_compile_heap_delta_KiB=30287.1 retained_compiled_heap_delta_KiB=13451.8 undo_only_after_50_edits_KiB=2803.8 VmHWM: 38276 kB

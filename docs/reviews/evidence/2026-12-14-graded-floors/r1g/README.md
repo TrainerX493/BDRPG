@@ -1,0 +1,17 @@
+# R1g: keep the first stroke under the pointer
+
+[Candidate](https://github.com/TrainerX493/BDRPG/commit/9e7f3722451ccbfc3f72e5eb8f9d34ac12c020cb), tree `4b882d4e738e1ba2cf66a022c0668148fc07af5c`. [Review results](../../../GradedFloors.md). [Prior failure](../r1f/independent-ui/README.md) · [Worker controls](targeting/README.md) · [Stock checks](worker-gates.txt) · [Later paired editor captures](https://github.com/TrainerX493/BDRPG/tree/ad3e40c3d17dd06ffde44da46675f47f3cd12561/pr-111/stable-target).
+
+With a manually positioned view, open a 1280 × 720 window at scale 1. Drag the left divider from x=208 to 285 for Floor or 273 for Fill. Type −11.7 in Elevation without pressing Enter, then click the highlighted square. The earlier Band label could wrap to a new row during the press and move the map center 10.5 points down. A 12-point square under the pointer was then almost one row away. The error was not a rounding mistake in the authored height. For Fill the four neighbors at −11.7 made the error especially visible: instead of creating the fifth floor in the hole, the old editor removed the northern one.
+
+Additional checks and first-gesture acceptance: [source and layout controls](targeting/README.md) show the original width change added a 21-point row and emptied the wrong neighbor. At both display scales, 32 different first gestures initially hit the wrong square. The correction reserves the signed field and band widths at the measured font size. On the corrected build those 32 gestures retained their targets. A separate pan and zoom example used a long, valid zero-padded input. The first press and release now create a single floor. The checks also cover near-edge Erase and a corner tie, plus the initial camera and Frame action.
+
+The same dimensions do not imply identical old and new click coordinates. In the native 1280 × 720 comparison the repaired toolbar was already wrapped, so the intended square appeared at y394 rather than y384. It stayed there while the elevation committed. The original and corrected captures use the actual highlighted square in each editor, not the same absolute desktop pixel. Floor created #1 at (0,0) and Fill preserved #1–4 and created #5 there. Both used −11.7. These are ordinary synthetic clicks through the editor, not evidence of same-frame keyboard ordering.
+
+## UI-G1: the square was correct, the displayed contents were not
+
+[Review](https://github.com/TrainerX493/BDRPG/pull/111#issuecomment-7723142622) · [Independent replay](independent-ui/README.md) · [Eight original editor captures](https://github.com/TrainerX493/BDRPG/tree/ad3e40c3d17dd06ffde44da46675f47f3cd12561/pr-111/pending-height/r1g-original) · [Correction](../r1h/README.md).
+
+With the camera at (0.5, 0.5), zoom 40 and elevation colors off, a focused −11.7 draft could leave the old Band 0 grid visible. A centered 3×3 square looked empty. The first Fill removed the nine unseen floors. Undo restored them. In an otherwise matching eight-floor control, the same blank hover led to an addition instead. The one-press toggle had not changed. The preview showed the wrong height. The stock checks passed, but the independent run stopped here. This intermediate revision did not have a separate hosted check.
+
+The changes do not broaden either signed model statement or establish a proof about the Rust implementation. The synthetic wall references show the existing full-level courses, not tenth-level guides.

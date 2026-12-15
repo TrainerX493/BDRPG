@@ -1,0 +1,163 @@
+use bevy_egui::egui::{Color32,ColorImage};
+use bdrpg::dungeon::{Boundary,BoundaryKind,BoundaryId,Dungeon,NodeId,Edit};
+use bdrpg::navigation::{CompiledMap,Traversal,LinkId};
+use bdrpg::spatial::{Side,Cell,Elevation};
+use std::f64::consts::{PI,FRAC_PI_2};
+mod scene;
+const VOID:Color32=Color32::from_rgb(28,33,43);
+const FLOOR:[Color32;2]=[Color32::from_rgb(120,109,94),Color32::from_rgb(138,125,106)];
+const EXTERIOR:Color32=Color32::from_rgb(165,153,139);
+
+// Axis "t" in meters from the low center; "u" is rightward facing uphill.
+#[derive(Copy,Clone)]
+struct Lane {rot:i32, x:i32,z:i32, lo:i32, delta:i32}
+impl Lane {
+ fn tick(&self,i:i32)->i32 { self.lo+self.delta*i.clamp(0,2) }
+ fn cell(&self,i:i32)->Cell {
+   let (x,z)=match self.rot{0=>(0,-i),1=>(i,0),2=>(0,i),_=>(-i,0)};
+   let mut c=Cell::new(self.x+x,self.z+z,0); c.level=Elevation::from_tenths(self.tick(i)).unwrap(); c
+ }
+ fn fixture(&self,smooth:bool)->Dungeon {
+   let mut edits=vec![Edit::SetExteriorWalls(true)];
+   for (n,i) in [0,1,2,-1,-2,3,4].into_iter().enumerate() {
+     edits.push(Edit::Paint(NodeId(1+n as u64),self.cell(i)));
+   }
+   if smooth {for n in [1,2]{edits.push(Edit::SetSmoothUphill(NodeId(n),true));}}
+   Dungeon::default().edited(&edits).unwrap()
+ }
+ fn p(&self,t:f64,u:f64,y:f64)->[f64;3] {
+   let (x,z)=match self.rot{0=>(u,-t),1=>(t,u),2=>(-u,t),_=>(-t,-u)};
+   [self.x as f64*2.+1.+x,y,self.z as f64*2.+1.+z]
+ }
+ fn h(&self,t:f64)->f64 { self.lo as f64/40.+t.clamp(0.,4.)*self.delta as f64/80. }
+ fn yaw(&self,ang:f64)->f64 {self.rot as f64*FRAC_PI_2+ang}
+ fn shade(&self,y:f64,d:f64,f:f64)->Color32 {
+   let side=if self.rot%2==0 {EXTERIOR.lerp_to_gamma(VOID,0.2)} else {EXTERIOR};
+   let scale=4.*d/f;
+   if scale>=2.{return side}
+   let step=if scale>0.4{4.}else{1.};
+   let line=(y*4./step).round()*step;
+   let weight=if line as i64 %4==0 {0.42} else {0.24};
+   let coverage=(1.1-(4.*y-line).abs()/scale).clamp(0.,1.);
+   side.lerp_to_gamma(VOID,weight*coverage as f32)
+ }
+}
+fn fog(c:Color32,d:f64)->Color32{let q=d/48.; c.lerp_to_gamma(VOID,(q*(2.-q))as f32)}
+#[derive(Default,Debug)]
+struct Counts{ frames:u64, wall:u64, former_notch:[u64;4],floor:[u64;2],flat:u64,errors:u64 }
+fn check_image(l:Lane,map:&CompiledMap,t:f64,u:f64,eye:f64,ang:f64,c:&mut Counts){
+ let (w,h)=(387,217);
+ let f=w as f64/2./40_f64.to_radians().tan();
+ let img=scene::render(map,l.p(t,u,eye),l.yaw(ang),[w,h]); c.frames+=1;
+ for col in 0..w {
+   let x=(col as f64-193.)/f;
+   let dt=ang.cos()-x*ang.sin();
+   let du=ang.sin()+x*ang.cos();
+   let d_wall=if du.abs()<1e-10 {f64::INFINITY} else {(0.9*du.signum()-u)/du};
+   let tw=t+d_wall*dt;
+   for row in 0..h {
+     let dy=(108.-row as f64)/f;
+     let yw=eye+d_wall*dy;
+     // Solve analytically against the entire ramp and its two true flat continuations.
+     let mut first:f64=f64::INFINITY;
+     for (a,b,g,h0) in [(-4.9,0.,0.,l.h(0.)),(0.,4.,l.delta as f64/80.,l.h(0.)),(4.,8.9,0.,l.h(4.))] {
+       if (dy-dt*g).abs()<1e-12 {continue}
+       let d=(h0+t*g-eye)/(dy-dt*g);
+       if d>0. && (a..=b).contains(&(t+dt*d)){first=first.min(d)}
+     }
+     let got=img[(col,row)];
+     let expected=if first+1e-7 < d_wall {
+       let tp=t+first*dt;
+       let which=((tp+1.)/2.).floor() as i32;
+       if (tp-(2*which-1)as f64).abs()<1e-6 || (tp-(2*which+1)as f64).abs()<1e-6{continue}
+       let tile=l.cell(which);
+       let parity=((tile.x^tile.z)&1) as usize;
+       c.floor[parity]+=1;
+       if !(0.0..=4.).contains(&tp){c.flat+=1;}
+       fog(FLOOR[parity],first)
+     } else if d_wall+1e-7 < first && (-4.89..8.89).contains(&tw) && yw>l.h(tw)+1e-7 && yw<l.h(tw)+3.-1e-7 {
+       c.wall+=1;
+       for (idx,join) in [1.,3.].into_iter().enumerate(){
+         if (join..join+1.).contains(&tw) && yw<l.h(join+1.) {c.former_notch[idx*2+usize::from(du>0.)]+=1;}
+       }
+       fog(l.shade(yw,d_wall,f),d_wall)
+     } else {continue};
+     if got!=expected{
+       c.errors+=1;
+       if c.errors<=8 {println!("Mismatch rot={} tick={} delta={} t={t} u={u} eye={eye} angle={ang} px=({col},{row}) expected={expected:?} got={got:?} tw={tw} yw={yw} d_wall={d_wall} first={first}",l.rot,l.lo,l.delta);}
+     }
+   }
+ }
+}
+fn middle(i:&ColorImage)->Color32{i[(i.size[0]/2,i.size[1]/2)]}
+fn main(){
+ let mut cnt=Counts::default();
+ let mut through=0;
+ for rot in 0..4{
+   for (x,z,lo,delta) in [(0,0,0,6),(-12,-7,-43,9),(i32::MAX-7,i32::MIN+9,5,1)]{
+     let lane=Lane{rot,x,z,lo,delta};let d=lane.fixture(true);let m=d.compile();
+     let plain=lane.fixture(false).compile();
+     assert_eq!((m.smooth_runs().len(),m.ramps().len(),m.step_risers().len(),plain.step_risers().len()),(1,2,0,2));
+     assert_eq!(m.generated_walls(),plain.generated_walls());
+     assert_eq!(m.links(),plain.links());
+     assert_eq!(m.graded_floor_flats(NodeId(1)).unwrap().len(),1);
+     assert_eq!(m.graded_floor_flats(NodeId(2)).unwrap().len(),0);
+     assert_eq!(m.graded_floor_flats(NodeId(3)).unwrap().len(),1);
+     for (n,st) in [(1,0.),(2,2.),(3,4.)]{
+       let p=m.standing_center(NodeId(n)).unwrap();assert!((p[1]-lane.h(st+0.25)).abs()<1e-10);
+     }
+     for t in [-4.,-1.7,0.,2.,4.,5.9,8.]{
+       for deg in [-33.,0.,23.33333333333,151.,180.,206.]{
+         check_image(lane,&m,t,0.,lane.h(t+0.25)+1.65,deg*PI/180.,&mut cnt);
+       }
+     }
+     for t in [-1.,5.]{
+        for u in [-0.55,0.55]{
+         check_image(lane,&m,t,u,lane.h(t)+0.58,if t<0.{0.}else{PI},&mut cnt)
+        }
+     }
+     for join in [1.,3.]{
+       for dist in [0.002,0.025,0.15,0.5,0.91]{
+         let t=join+dist;let y=(lane.h(t)+lane.h(join+1.))*0.5;
+         for side in [-1.,1.]{
+           let yaw=lane.yaw(side*FRAC_PI_2);
+           let cross=|map:&CompiledMap, u:f64,y:f64| middle(&scene::render(map,lane.p(t,u,y),yaw,[31,17]));
+           assert_ne!(cross(&m,0.,y),VOID);
+           assert_eq!(cross(&m,0.,lane.h(t)-0.0001),VOID);
+           assert_eq!(cross(&m,-2.*side,y),VOID);
+           through+=3;
+         }
+       }
+     }
+   }
+ }
+ println!("oracle={cnt:?}; low-angle cutoffs={through}");
+ let lane=Lane{rot:0,x:0,z:0,lo:0,delta:6};
+ let d=lane.fixture(true);
+ let mut passages=0;
+ for side in [Side::East,Side::West]{
+    let yaw=if side==Side::East{FRAC_PI_2}else{-FRAC_PI_2};
+    for edit in [Edit::Open(NodeId(2),side), Edit::SetBoundary(NodeId(2),side,Boundary{id:BoundaryId(1),kind:BoundaryKind::Door}),Edit::SetBoundary(NodeId(2),side,Boundary{id:BoundaryId(1),kind:BoundaryKind::Wall})] {
+       let map=d.edited(&[edit]).unwrap().compile();
+       let at=|y|middle(&scene::render(&map,[1.,y,-1.],yaw,[31,17]));
+       match map.boundaries()[0].boundary.kind {
+          BoundaryKind::Opening=>assert_eq!(at(1.8),VOID),
+          BoundaryKind::Door=>{assert_eq!(at(1.8),VOID);assert_ne!(at(2.6),VOID)},
+          BoundaryKind::Wall=>assert_ne!(at(1.8),VOID),
+       }
+       passages+=1;
+    }
+ }
+ let mut under=0;
+ for z in [0,-1,-2] {
+    let stack=d.edited(&[Edit::Paint(NodeId(8),Cell::new(-1,z,-12)),Edit::Paint(NodeId(9),Cell::new(0,z,-12)),Edit::Paint(NodeId(10),Cell::new(1,z,-12))]).unwrap().compile();
+    for (a,b) in [(8,9),(9,10),(10,9),(9,8)]{
+      assert_eq!(stack.traversal(LinkId::Neighbor(NodeId(a),NodeId(b))),Some(&Traversal::Walk));
+      let yaw=if b>a{FRAC_PI_2}else{-FRAC_PI_2};let mut p=stack.standing_center(NodeId(a)).unwrap();p[1]+=1.65;
+      let image=scene::render(&stack,p,yaw,[129,89]);assert_ne!(middle(&image),VOID);
+      under+=1;
+    }
+ }
+ println!("authored opening/door/wall={passages}; transverse underpass walks={under}");
+ assert!(cnt.former_notch.iter().all(|&n|n>10)); assert_eq!(cnt.errors,0);
+}

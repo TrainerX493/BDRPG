@@ -1,0 +1,10 @@
+[package]
+name="r1c-kernel-public-probes"
+version="0.1.0"
+edition="2021"
+[workspace]
+[dependencies]
+bdrpg={path=".."}
+[[bin]]
+name="r1b-replay"
+path="src/r1b.rs"

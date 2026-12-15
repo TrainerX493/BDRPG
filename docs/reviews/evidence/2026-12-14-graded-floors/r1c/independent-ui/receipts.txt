@@ -1,0 +1,33 @@
+R1c 5679293a65d02e9c6f0bb827dcc42a39bdfb783e tree 5fe0985a7bd86c188aa1aeeb49bfe994092ed749
+Base a553bb85db7043ac52cc24bfbee22d78d5fda7a0
+Evidence 9cd3ec06b4815c4616c8fa468f91f7f4886279ab/pr-111
+SHA256 unless noted.
+Release fa4b7e18a9a4944bf5229410759b7eb18f234eb89e586a278692f94e274531b9
+Default locked offline desktop 149 release + 149 debug passed, stock verify-desktop including 12 input cases and isolated picker checks.
+Additional 160 direct entry / paste / Up or Down / first-press controls passed.
+Additional ordered widget regression: 32 of 96 incorrect. See ordered.txt.
+Source original and after first copy d91242710abd5c4b0ab2d09b094a93f21cdca2623c9bc8212ced52df26f7336f
+Copy opened, start #1, smooth [1,2], no transitions; #1..5 ticks 0,6,12,0,0 4de423c1fb093b23ae8238ad8904f978b5f9fc326513b1560b7bff1e6e85126c
+
+RGB, x=1034 y=110 width=320 height=180 (1.5x) equal to pinned controls:
+play cc11a9d1454175c2689e97743b1c68a57d8aca094e23ee7d31b0d4cb250f81dc live/smooth-start.png
+middle fbdebdd61c4e7ebd3563729a107d6b2474b429c68cf2dc196b6375cc58618740 live/smooth-step-to-middle-still.png
+left a84d84dcd23c78ca005c8d8e570ae36b56c00b8d6b04589291ca1f74e30dcb17 live/smooth-turn-at-middle-still.png
+top 09693dfbf21f41ef7ce09178571075a78ef4b48e293ae43d847008d2e68d301e live/smooth-step-to-top-still.png
+revmid fbdebdd61c4e7ebd3563729a107d6b2474b429c68cf2dc196b6375cc58618740 live/smooth-reverse-to-middle-still.png
+bottom cc11a9d1454175c2689e97743b1c68a57d8aca094e23ee7d31b0d4cb250f81dc live/smooth-reverse-to-start-still.png
+stepped 243ff7dbb17e56de69208c81abf707bbd26cdb235315cc8336aae68c47f791ae grade-profiles/before/grade-profiles-at-1-5x.png
+smooth 948d06fefeca5fa664282e8c761b44940c57dfdbeb11956bc76f256e7bb69d54 grade-profiles/after/grade-profiles-at-1-5x.png
+
+First two rows: 64-frame archives agree byte for byte after only recursive JSON object key sorting with number tokens preserved. Next eight: released native frame counts and raw trace hashes. Capture PNG CRC, clean commit, indices and samples checked for each frame.
+insertion b6f6c2d294b18e72eba16a04efd6d3af5c8556601a82ae331ca65fbbb061997c ordered exact
+standard b172b4eee6b47d87b0277ac40ea5bcc5848dc1e019188c11a7063f63b35bf738 ordered exact
+abbey 82 12664fcd7860a6f62f4e830864f1b787c0abfc03337cabcd53ee8f7ac274e94c
+bridge 190 859ce10d076b3e169cdc9d522e3a6eb263c4d2161d3b56bc5959c683269ef0e7
+copy 55 795c9342ab02818f9f3d61aa25ec2f22eb81cb43a3ac033818177b54f49cd16b
+lane 100 d3b5081750e1a492521042be2a80b2c5bb66cad5f1ada00bb2f21d4a3822cf78
+perch 10 612f80dd45fcbf461951169ebbc8fbbb1ff36cc73b3aae068a150ce55d73292b
+side 28 3547d7cb003676aaf32cb851751568e25dc459139593c796c8b33b665fe514dd
+sideclear 28 f8b877bf1325f85e0b71fd297f0940517ce5a76fb1046379eff6d1649052e6ad
+standard 64 b172b4eee6b47d87b0277ac40ea5bcc5848dc1e019188c11a7063f63b35bf738
+Total 557 frames.

@@ -1,0 +1,10 @@
+split_equal_plane -> expected RED: continuous_smooth_run_uses_center_anchors_and_actual_support_through_each_stop
+wrong_standing_base -> expected RED: exact_standing_clearance_uses_supported_foot_at_toe_middle_and_crest
+retain_phantom_flat -> expected RED: continuous_smooth_run_uses_center_anchors_and_actual_support_through_each_stop
+wrong_actual_step_limit -> expected RED: a_side_step_checks_its_actual_rise_without_creating_or_redirecting_a_link
+fill_air_beneath_the_plane -> expected RED: a_thin_profile_preserves_an_underpass_and_still_checks_actual_headroom
+snip_custom_subgrid -> expected RED: tiny_positive_overlap_does_not_disappear_at_large_signed_coordinates
+drop_removed_half_flight_guard -> expected RED: removing_a_flat_half_does_not_change_a_preexisting_flight_verdict
+change_the_unrelated_solver -> expected RED: toggling_a_distant_ramp_keeps_the_existing_ordinary_clearance_result
+restored graded_planes: test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+restored graded_contacts: test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

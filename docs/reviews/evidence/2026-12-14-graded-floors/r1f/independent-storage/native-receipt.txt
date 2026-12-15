@@ -1,0 +1,6 @@
+Native subset: 84509057d4471a7d136002e748dcb11bff45b040d8151229da804aee97def38a
+All 63 listed digests verified; 8 pairs
+Menu Save prediction (#6 at 0.2): 7d7985683e38bcda901c6a19f1cd5e2e7d565cc1d9d74d17a02c2a88d3aa292a
+Outside edit prediction (one extra LF): df461785667760aa5a193ca4f716eb00caa73e58b521ccf9bd6ec90c0773dc49
+55 rows; stops, support and eye agree: 795c9342ab02818f9f3d61aa25ec2f22eb81cb43a3ac033818177b54f49cd16b
+Matched profile records and poses; travel receipts: #13 to #14 to #15 to #14 to #13

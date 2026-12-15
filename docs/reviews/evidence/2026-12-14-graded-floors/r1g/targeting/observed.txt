@@ -1,0 +1,241 @@
+red-with-measurement.log
+Private source SHA-256: 7b2eb097ef73ab4ff385107818bf955b89ca41c9e98d9dc79b842849b01aa904
+    Finished `test` profile [unoptimized] target(s) in 3.48s
+running 4 tests
+test workspace::tests::toolbar_alignment_keeps_erase_and_side_ties_on_the_displayed_grid ... ok
+thread 'workspace::tests::toolbar_alignment_keeps_the_clicked_cell_when_the_band_changes_width' panicked at src/workspace.rs:1090:9:
+assertion `left == right` failed
+  left: 32
+ right: 0
+test workspace::tests::toolbar_alignment_preserves_a_real_pan_and_zoom_into_a_wrapped_workspace ... ok
+MEASURE 1 Floor 0 spin [[354.4 33.0] - [394.4 51.0]] band [[398.4 34.5] - [438.5 49.5]]
+MEASURE 1 Floor -11.7 spin [[354.4 33.0] - [394.4 51.0]] band [[398.4 34.5] - [449.5 49.5]]
+MEASURE 1 Floor 1280 draft-spin=[[354.4 33.0] - [394.8 51.0]] top=54 draft=54 after=54
+MEASURE 1 Floor 1366 draft-spin=[[354.4 33.0] - [394.8 51.0]] top=54 draft=54 after=54
+MEASURE 1 Floor 1220 draft-spin=[[354.4 33.0] - [394.8 51.0]] top=54 draft=54 after=75
+MEASURE 1 Fill 1280 draft-spin=[[354.4 33.0] - [394.8 51.0]] top=54 draft=54 after=54
+MEASURE 1 Fill 1366 draft-spin=[[354.4 33.0] - [394.8 51.0]] top=54 draft=54 after=54
+MEASURE 1 Fill 1220 draft-spin=[[354.4 33.0] - [394.8 51.0]] top=75 draft=75 after=75
+MEASURE 1 Door 1280 draft-spin=[[354.4 33.0] - [394.8 51.0]] top=54 draft=54 after=54
+MEASURE 1 Door 1366 draft-spin=[[354.4 33.0] - [394.8 51.0]] top=54 draft=54 after=54
+MEASURE 1 Door 1220 draft-spin=[[354.4 33.0] - [394.8 51.0]] top=54 draft=54 after=54
+MEASURE 1.5 Floor 0 spin [[354.8 33.0] - [394.8 51.0]] band [[398.8 34.7] - [438.8 49.3]]
+MEASURE 1.5 Floor -11.7 spin [[354.8 33.0] - [394.8 51.0]] band [[398.8 34.7] - [449.8 49.3]]
+MEASURE 1.5 Floor 853.3333 draft-spin=[[354.8 33.0] - [394.8 51.0]] top=96 draft=96 after=96
+MEASURE 1.5 Floor 910.6667 draft-spin=[[354.8 33.0] - [394.8 51.0]] top=75 draft=75 after=75
+MEASURE 1.5 Floor 1220 draft-spin=[[354.8 33.0] - [394.8 51.0]] top=54 draft=54 after=75
+MEASURE 1.5 Fill 853.3333 draft-spin=[[354.8 33.0] - [394.8 51.0]] top=96 draft=96 after=96
+MEASURE 1.5 Fill 910.6667 draft-spin=[[354.8 33.0] - [394.8 51.0]] top=75 draft=75 after=75
+MEASURE 1.5 Fill 1220 draft-spin=[[354.8 33.0] - [394.8 51.0]] top=75 draft=75 after=75
+MEASURE 1.5 Door 853.3333 draft-spin=[[354.8 33.0] - [394.8 51.0]] top=68.65625 draft=68.65625 after=68.65625
+MEASURE 1.5 Door 910.6667 draft-spin=[[354.8 33.0] - [394.8 51.0]] top=68.65625 draft=68.65625 after=68.65625
+MEASURE 1.5 Door 1220 draft-spin=[[354.8 33.0] - [394.8 51.0]] top=54 draft=54 after=54
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 177 filtered out; finished in 5.34s
+error: test failed, to rerun pass `--bin bdrpg-editor`
+
+red-tie-long.log
+Private source SHA-256: cf06c8812c8f6a62edc6e8154afa774d061540d7f5b1e5741f8fe95f36c9e3ed
+    Finished `test` profile [unoptimized] target(s) in 2.66s
+running 2 tests
+thread 'workspace::tests::toolbar_alignment_keeps_erase_and_side_ties_on_the_displayed_grid' panicked at src/workspace.rs:1128:17:
+assertion `left == right` failed
+  left: true
+ right: false
+thread 'workspace::tests::toolbar_alignment_preserves_a_real_pan_and_zoom_into_a_wrapped_workspace' panicked at src/workspace.rs:1176:13:
+assertion `left == right` failed
+  left: 2
+ right: 1
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 179 filtered out; finished in 0.24s
+error: test failed, to rerun pass `--bin bdrpg-editor`
+
+green-probe-storage.log
+Private source SHA-256: 68972c1cd4cf00145c648402b4bb18864cdb297a97eba9ab612cc61c603fea8c
+    Finished `test` profile [unoptimized] target(s) in 3.55s
+running 4 tests
+test workspace::tests::toolbar_alignment_keeps_erase_and_side_ties_on_the_displayed_grid ... ok
+thread 'workspace::tests::toolbar_alignment_preserves_a_real_pan_and_zoom_into_a_wrapped_workspace' panicked at src/workspace.rs:1181:13:
+assertion `left == right` failed
+  left: [[218.3 75.0] - [1011.7 689.0]]
+ right: [[218.3 75.0] - [1011.7 689.0]]
+MEASURE 1 Floor 0 spin [[354.4 33.0] - [413.4 51.0]] band [[417.4 33.0] - [491.4 51.0]]
+MEASURE 1 Floor -11.7 spin [[354.4 33.0] - [413.4 51.0]] band [[417.4 33.0] - [491.4 51.0]]
+MEASURE 1 Floor 1280 draft-spin=[[354.4 33.0] - [413.4 51.0]] top=54 draft=54 after=54
+MEASURE 1 Floor 1366 draft-spin=[[354.4 33.0] - [413.4 51.0]] top=54 draft=54 after=54
+MEASURE 1 Floor 1220 draft-spin=[[354.4 33.0] - [413.4 51.0]] top=75 draft=75 after=75
+MEASURE 1 Fill 1280 draft-spin=[[354.4 33.0] - [413.4 51.0]] top=54 draft=54 after=54
+MEASURE 1 Fill 1366 draft-spin=[[354.4 33.0] - [413.4 51.0]] top=54 draft=54 after=54
+MEASURE 1 Fill 1220 draft-spin=[[354.4 33.0] - [413.4 51.0]] top=75 draft=75 after=75
+MEASURE 1 Door 1280 draft-spin=[[354.4 33.0] - [413.4 51.0]] top=54 draft=54 after=54
+MEASURE 1 Door 1366 draft-spin=[[354.4 33.0] - [413.4 51.0]] top=54 draft=54 after=54
+MEASURE 1 Door 1220 draft-spin=[[354.4 33.0] - [413.4 51.0]] top=54 draft=54 after=54
+MEASURE 1.5 Floor 0 spin [[354.8 33.0] - [413.8 51.0]] band [[417.8 33.0] - [491.8 51.0]]
+MEASURE 1.5 Floor -11.7 spin [[354.8 33.0] - [413.8 51.0]] band [[417.8 33.0] - [491.8 51.0]]
+MEASURE 1.5 Floor 853.3333 draft-spin=[[354.8 33.0] - [413.8 51.0]] top=96 draft=96 after=96
+MEASURE 1.5 Floor 910.6667 draft-spin=[[354.8 33.0] - [413.8 51.0]] top=75 draft=75 after=75
+MEASURE 1.5 Floor 1220 draft-spin=[[354.8 33.0] - [413.8 51.0]] top=75 draft=75 after=75
+MEASURE 1.5 Fill 853.3333 draft-spin=[[354.8 33.0] - [413.8 51.0]] top=96 draft=96 after=96
+MEASURE 1.5 Fill 910.6667 draft-spin=[[354.8 33.0] - [413.8 51.0]] top=75 draft=75 after=75
+MEASURE 1.5 Fill 1220 draft-spin=[[354.8 33.0] - [413.8 51.0]] top=75 draft=75 after=75
+MEASURE 1.5 Door 853.3333 draft-spin=[[354.8 33.0] - [413.8 51.0]] top=75 draft=75 after=75
+MEASURE 1.5 Door 910.6667 draft-spin=[[354.8 33.0] - [413.8 51.0]] top=68.65625 draft=68.65625 after=68.65625
+MEASURE 1.5 Door 1220 draft-spin=[[354.8 33.0] - [413.8 51.0]] top=54 draft=54 after=54
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 177 filtered out; finished in 5.49s
+error: test failed, to rerun pass `--bin bdrpg-editor`
+
+signed-widths.log
+Private source SHA-256: 2f7a91f832a6ff31066809d3931c0345aba5c1c7764ac26244f40a1c93603a25
+    Finished `test` profile [unoptimized] target(s) in 3.35s
+running 2 tests
+MEASURE edge width=1280 scale=1 tool=Floor inspect=false n=0 regular=(54.0, 59.0, 74.0) editing=(54.0, 59.0, 74.0) draft=(54.0, 59.0, 74.0) final=(54.0, 59.0, 74.0)
+MEASURE edge width=1280 scale=1 tool=Fill inspect=false n=0 regular=(54.0, 59.0, 74.0) editing=(54.0, 59.0, 74.0) draft=(54.0, 59.0, 74.0) final=(54.0, 59.0, 74.0)
+MEASURE edge width=1280 scale=1 tool=Door inspect=false n=0 regular=(54.0, 59.0, 74.0) editing=(54.0, 59.0, 74.0) draft=(54.0, 59.0, 74.0) final=(54.0, 59.0, 74.0)
+MEASURE edge width=1280 scale=1 tool=Floor inspect=true n=0 regular=(54.0, 59.0, 74.0) editing=(54.0, 59.0, 74.0) draft=(54.0, 59.0, 74.0) final=(54.0, 59.0, 74.0)
+MEASURE edge width=1366 scale=1 tool=Floor inspect=false n=0 regular=(54.0, 59.0, 74.0) editing=(54.0, 59.0, 74.0) draft=(54.0, 59.0, 74.0) final=(54.0, 59.0, 74.0)
+MEASURE edge width=1366 scale=1 tool=Fill inspect=false n=0 regular=(54.0, 59.0, 74.0) editing=(54.0, 59.0, 74.0) draft=(54.0, 59.0, 74.0) final=(54.0, 59.0, 74.0)
+MEASURE edge width=1366 scale=1 tool=Door inspect=false n=0 regular=(54.0, 59.0, 74.0) editing=(54.0, 59.0, 74.0) draft=(54.0, 59.0, 74.0) final=(54.0, 59.0, 74.0)
+MEASURE edge width=1366 scale=1 tool=Floor inspect=true n=0 regular=(54.0, 59.0, 74.0) editing=(54.0, 59.0, 74.0) draft=(54.0, 59.0, 74.0) final=(54.0, 59.0, 74.0)
+MEASURE edge width=1920 scale=1 tool=Floor inspect=false n=0 regular=(54.0, 59.0, 74.0) editing=(54.0, 59.0, 74.0) draft=(54.0, 59.0, 74.0) final=(54.0, 59.0, 74.0)
+MEASURE edge width=1920 scale=1 tool=Fill inspect=false n=0 regular=(54.0, 59.0, 74.0) editing=(54.0, 59.0, 74.0) draft=(54.0, 59.0, 74.0) final=(54.0, 59.0, 74.0)
+MEASURE edge width=1920 scale=1 tool=Door inspect=false n=0 regular=(54.0, 59.0, 74.0) editing=(54.0, 59.0, 74.0) draft=(54.0, 59.0, 74.0) final=(54.0, 59.0, 74.0)
+MEASURE edge width=1920 scale=1 tool=Floor inspect=true n=0 regular=(54.0, 59.0, 74.0) editing=(54.0, 59.0, 74.0) draft=(54.0, 59.0, 74.0) final=(54.0, 59.0, 74.0)
+MEASURE edge width=1280 scale=1.5 tool=Floor inspect=false n=0 regular=(96.0, 59.0, 74.0) editing=(96.0, 59.0, 74.0) draft=(96.0, 59.0, 74.0) final=(96.0, 59.0, 74.0)
+MEASURE edge width=1280 scale=1.5 tool=Fill inspect=false n=0 regular=(96.0, 59.0, 74.0) editing=(96.0, 59.0, 74.0) draft=(96.0, 59.0, 74.0) final=(96.0, 59.0, 74.0)
+MEASURE edge width=1280 scale=1.5 tool=Door inspect=false n=0 regular=(75.0, 59.0, 74.0) editing=(75.0, 59.0, 74.0) draft=(75.0, 59.0, 74.0) final=(75.0, 59.0, 74.0)
+MEASURE edge width=1280 scale=1.5 tool=Floor inspect=true n=0 regular=(68.65625, 59.0, 74.0) editing=(68.65625, 59.0, 74.0) draft=(68.65625, 59.0, 74.0) final=(68.65625, 59.0, 74.0)
+MEASURE edge width=1366 scale=1.5 tool=Floor inspect=false n=0 regular=(75.0, 59.0, 74.0) editing=(75.0, 59.0, 74.0) draft=(75.0, 59.0, 74.0) final=(75.0, 59.0, 74.0)
+MEASURE edge width=1366 scale=1.5 tool=Fill inspect=false n=0 regular=(75.0, 59.0, 74.0) editing=(75.0, 59.0, 74.0) draft=(75.0, 59.0, 74.0) final=(75.0, 59.0, 74.0)
+MEASURE edge width=1366 scale=1.5 tool=Door inspect=false n=0 regular=(68.65625, 59.0, 74.0) editing=(68.65625, 59.0, 74.0) draft=(68.65625, 59.0, 74.0) final=(68.65625, 59.0, 74.0)
+MEASURE edge width=1366 scale=1.5 tool=Floor inspect=true n=0 regular=(68.65625, 59.0, 74.0) editing=(68.65625, 59.0, 74.0) draft=(68.65625, 59.0, 74.0) final=(68.65625, 59.0, 74.0)
+MEASURE edge width=1920 scale=1.5 tool=Floor inspect=false n=0 regular=(54.0, 59.0, 74.0) editing=(54.0, 59.0, 74.0) draft=(54.0, 59.0, 74.0) final=(54.0, 59.0, 74.0)
+MEASURE edge width=1920 scale=1.5 tool=Fill inspect=false n=0 regular=(54.0, 59.0, 74.0) editing=(54.0, 59.0, 74.0) draft=(54.0, 59.0, 74.0) final=(54.0, 59.0, 74.0)
+MEASURE edge width=1920 scale=1.5 tool=Door inspect=false n=0 regular=(54.0, 59.0, 74.0) editing=(54.0, 59.0, 74.0) draft=(54.0, 59.0, 74.0) final=(54.0, 59.0, 74.0)
+MEASURE edge width=1920 scale=1.5 tool=Floor inspect=true n=0 regular=(54.0, 59.0, 74.0) editing=(54.0, 59.0, 74.0) draft=(54.0, 59.0, 74.0) final=(54.0, 59.0, 74.0)
+MEASURE pan initial=[218.0, 75.0, 1012.0, 689.0] panned=[218.0, 75.0, 1012.0, 689.0] after=[218.0, 75.0, 1012.0, 689.0]
+MEASURE pan initial=[218.34375, 75.0, 1011.6875, 689.0] panned=[218.34375, 75.0, 1011.65625, 689.0] after=[218.34375, 75.0, 1011.65625, 689.0]
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 180 filtered out; finished in 3.68s
+
+thresholds-exact.log
+Private source SHA-256: 2bf7fb721917bfe89e54956e0ea6d2c5fb9dd3afb7c770d359238f55648edaef
+    Finished `test` profile [unoptimized] target(s) in 3.71s
+running 1 test
+MEASURE limit width=1280 scale=1 tool=Floor layout=(54.0, 59.0, 74.0) spinner=[383.9 42.0] exterior=[553.5 42.0] smooth=[679.6 42.0]
+MEASURE visibility n=-120 scale=1 text=-12.0 spinner=[[354.4 33.0] - [413.4 51.0]] rect=[[369.7 37.5] - [398.7 46.5]] clip=[[368.7 33.5] - [399.1 50.5]]
+MEASURE visibility n=-327680 scale=1 text=-32768.0 spinner=[[354.4 33.0] - [413.4 51.0]] rect=[[358.7 37.5] - [409.7 46.5]] clip=[[357.7 33.5] - [410.1 50.5]]
+MEASURE limit width=1280 scale=1 tool=Fill layout=(54.0, 59.0, 74.0) spinner=[383.9 42.0] exterior=[553.5 42.0] smooth=[679.6 42.0]
+MEASURE limit width=1366 scale=1 tool=Floor layout=(54.0, 59.0, 74.0) spinner=[383.9 42.0] exterior=[553.5 42.0] smooth=[679.6 42.0]
+MEASURE limit width=1366 scale=1 tool=Fill layout=(54.0, 59.0, 74.0) spinner=[383.9 42.0] exterior=[553.5 42.0] smooth=[679.6 42.0]
+MEASURE limit width=1267 scale=1 tool=Floor layout=(75.0, 59.0, 74.0) spinner=[383.9 42.0] exterior=[553.5 42.0] smooth=[679.6 42.0]
+MEASURE limit width=1267 scale=1 tool=Fill layout=(75.0, 59.0, 74.0) spinner=[383.9 42.0] exterior=[553.5 42.0] smooth=[679.6 42.0]
+MEASURE limit width=1268 scale=1 tool=Floor layout=(54.0, 59.0, 74.0) spinner=[383.9 42.0] exterior=[553.5 42.0] smooth=[679.6 42.0]
+MEASURE limit width=1268 scale=1 tool=Fill layout=(75.0, 59.0, 74.0) spinner=[383.9 42.0] exterior=[553.5 42.0] smooth=[679.6 42.0]
+MEASURE limit width=1269 scale=1 tool=Floor layout=(54.0, 59.0, 74.0) spinner=[383.9 42.0] exterior=[553.5 42.0] smooth=[679.6 42.0]
+MEASURE limit width=1269 scale=1 tool=Fill layout=(75.0, 59.0, 74.0) spinner=[383.9 42.0] exterior=[553.5 42.0] smooth=[679.6 42.0]
+MEASURE limit width=1279 scale=1 tool=Floor layout=(54.0, 59.0, 74.0) spinner=[383.9 42.0] exterior=[553.5 42.0] smooth=[679.6 42.0]
+MEASURE limit width=1279 scale=1 tool=Fill layout=(75.0, 59.0, 74.0) spinner=[383.9 42.0] exterior=[553.5 42.0] smooth=[679.6 42.0]
+MEASURE limit width=1280 scale=1 tool=Floor layout=(54.0, 59.0, 74.0) spinner=[383.9 42.0] exterior=[553.5 42.0] smooth=[679.6 42.0]
+MEASURE visibility n=-120 scale=1 text=-12.0 spinner=[[354.4 33.0] - [413.4 51.0]] rect=[[369.7 37.5] - [398.7 46.5]] clip=[[368.7 33.5] - [399.1 50.5]]
+MEASURE visibility n=-327680 scale=1 text=-32768.0 spinner=[[354.4 33.0] - [413.4 51.0]] rect=[[358.7 37.5] - [409.7 46.5]] clip=[[357.7 33.5] - [410.1 50.5]]
+MEASURE limit width=1280 scale=1 tool=Fill layout=(54.0, 59.0, 74.0) spinner=[383.9 42.0] exterior=[553.5 42.0] smooth=[679.6 42.0]
+MEASURE limit width=1281 scale=1 tool=Floor layout=(54.0, 59.0, 74.0) spinner=[383.9 42.0] exterior=[553.5 42.0] smooth=[679.6 42.0]
+MEASURE limit width=1281 scale=1 tool=Fill layout=(54.0, 59.0, 74.0) spinner=[383.9 42.0] exterior=[553.5 42.0] smooth=[679.6 42.0]
+MEASURE limit width=853.3333 scale=1.5 tool=Floor layout=(96.0, 59.0, 74.0) spinner=[384.2 42.0] exterior=[553.8 42.0] smooth=[300.4 63.0]
+MEASURE visibility n=-120 scale=1.5 text=-12.0 spinner=[[354.8 33.0] - [413.8 51.0]] rect=[[369.9 37.3] - [398.6 46.7]] clip=[[368.9 33.5] - [399.6 50.5]]
+MEASURE visibility n=-327680 scale=1.5 text=-32768.0 spinner=[[354.8 33.0] - [413.8 51.0]] rect=[[358.9 37.3] - [409.6 46.7]] clip=[[357.9 33.5] - [410.6 50.5]]
+MEASURE limit width=853.3333 scale=1.5 tool=Fill layout=(96.0, 59.0, 74.0) spinner=[384.2 42.0] exterior=[553.8 42.0] smooth=[300.4 63.0]
+MEASURE limit width=910.6667 scale=1.5 tool=Floor layout=(75.0, 59.0, 74.0) spinner=[384.2 42.0] exterior=[553.8 42.0] smooth=[300.4 63.0]
+MEASURE limit width=910.6667 scale=1.5 tool=Fill layout=(75.0, 59.0, 74.0) spinner=[384.2 42.0] exterior=[553.8 42.0] smooth=[300.4 63.0]
+MEASURE limit width=1267 scale=1.5 tool=Floor layout=(75.0, 59.0, 74.0) spinner=[384.2 42.0] exterior=[553.8 42.0] smooth=[680.0 42.0]
+MEASURE limit width=1267 scale=1.5 tool=Fill layout=(75.0, 59.0, 74.0) spinner=[384.2 42.0] exterior=[553.8 42.0] smooth=[680.0 42.0]
+MEASURE limit width=1268 scale=1.5 tool=Floor layout=(75.0, 59.0, 74.0) spinner=[384.2 42.0] exterior=[553.8 42.0] smooth=[680.0 42.0]
+MEASURE limit width=1268 scale=1.5 tool=Fill layout=(75.0, 59.0, 74.0) spinner=[384.2 42.0] exterior=[553.8 42.0] smooth=[680.0 42.0]
+MEASURE limit width=1269 scale=1.5 tool=Floor layout=(54.0, 59.0, 74.0) spinner=[384.2 42.0] exterior=[553.8 42.0] smooth=[680.0 42.0]
+MEASURE limit width=1269 scale=1.5 tool=Fill layout=(75.0, 59.0, 74.0) spinner=[384.2 42.0] exterior=[553.8 42.0] smooth=[680.0 42.0]
+MEASURE limit width=1279 scale=1.5 tool=Floor layout=(54.0, 59.0, 74.0) spinner=[384.2 42.0] exterior=[553.8 42.0] smooth=[680.0 42.0]
+MEASURE limit width=1279 scale=1.5 tool=Fill layout=(75.0, 59.0, 74.0) spinner=[384.2 42.0] exterior=[553.8 42.0] smooth=[680.0 42.0]
+MEASURE limit width=1280 scale=1.5 tool=Floor layout=(54.0, 59.0, 74.0) spinner=[384.2 42.0] exterior=[553.8 42.0] smooth=[680.0 42.0]
+MEASURE limit width=1280 scale=1.5 tool=Fill layout=(75.0, 59.0, 74.0) spinner=[384.2 42.0] exterior=[553.8 42.0] smooth=[680.0 42.0]
+MEASURE limit width=1281 scale=1.5 tool=Floor layout=(54.0, 59.0, 74.0) spinner=[384.2 42.0] exterior=[553.8 42.0] smooth=[680.0 42.0]
+MEASURE limit width=1281 scale=1.5 tool=Fill layout=(54.0, 59.0, 74.0) spinner=[384.2 42.0] exterior=[553.8 42.0] smooth=[680.0 42.0]
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 180 filtered out; finished in 8.54s
+
+aligned-focused.log
+Private source SHA-256: f0e48b02533c18e168a66b0318f9095f6157381670c3f7210bb9d26aeec607a1
+    Finished `test` profile [unoptimized] target(s) in 3.15s
+running 4 tests
+test workspace::tests::toolbar_alignment_after_a_sidebar_resize_never_turns_a_fill_into_an_erase ... ok
+test workspace::tests::toolbar_alignment_keeps_a_long_draft_from_extending_a_stroke_after_pan_and_zoom ... ok
+test workspace::tests::toolbar_alignment_keeps_erase_and_side_ties_on_the_displayed_grid ... ok
+test workspace::tests::toolbar_alignment_keeps_the_clicked_cell_when_the_band_changes_width ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 177 filtered out; finished in 4.19s
+
+stock-related-final.log
+Private source SHA-256: 11410d6b56a04792ebe5eca57d188d750c5b5da81429779edf8831c96a0fe91f
+    Finished `test` profile [unoptimized] target(s) in 0.23s
+running 65 tests
+test canvas::opening_scale_depends_only_on_the_viewport_and_zoom_keeps_the_cursor_anchored ... ok
+test canvas::framing_sparse_maps_includes_both_extremes_and_zooms_in_gradually ... ok
+test canvas::zoom_in_the_same_frame_cannot_enable_or_retarget_a_press ... ok
+test inspect::tests::a_link_hits_at_either_endpoint_but_only_once_on_stacked_floors ... ok
+test inspect::tests::only_nearby_authored_sides_precede_the_floor ... ok
+test inspect::tests::outer_faces_keep_their_support_at_the_grid_limits ... ok
+test inspect::tests::stacked_floors_put_the_active_elevation_first_then_the_nearest_lower_on_a_tie ... ok
+test inspect::tests::view_band_prefers_its_own_floors_then_neighbours_with_exact_lower_ties ... ok
+test canvas::view_band_extreme_neighbors_do_not_wrap_or_round_into_editability ... ok
+test canvas::view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors ... ok
+test canvas::adjacent_elevations_are_faint_and_do_not_extend_framing_or_erase ... ok
+test palette::palette_fits_at_each_corner_and_selects_the_same_brush ... ok
+test canvas::view_band_walls_project_one_side_and_hiding_generated_reveals_painted_sides ... ok
+test canvas::view_band_frames_whole_groups_but_erase_only_previews_the_exact_height ... ok
+test canvas::elevation_colors_use_absolute_heights_without_changing_framing ... ok
+test shortcuts::tests::a_map_click_cannot_use_a_stale_brush_after_a_panel_press ... ok
+test workspace::elevation::tests::paint_elevation_nudge_preserves_selection_edges_for_every_tick ... ok
+test palette::first_right_click_stays_open_at_both_ui_scales ... ok
+test shortcuts::tests::brush_shortcuts_need_a_fresh_map_press ... ok
+test shortcuts::tests::a_shortcut_dismissing_the_palette_cannot_paint_through_it ... ok
+test shortcuts::tests::a_menu_cannot_act_behind_the_palette ... ok
+test workspace::elevation::tests::paint_elevation_tab_keeps_native_focus_and_passes_the_suffix_on ... ok
+test shortcuts::tests::a_palette_drag_or_hold_cannot_steal_a_later_click ... ok
+test workspace::tests::clicking_a_brush_selects_its_tool ... ok
+test shortcuts::tests::palette_dismissals_cannot_pick_another_tool_or_edit_the_map ... ok
+test workspace::tests::map_tabs_restore_the_view_elevation_and_inspected_row_without_editing ... ok
+test workspace::inventory::tests::dense_map_reveals_the_last_row_and_choosing_the_same_palette_tool_resumes_painting ... ok
+test workspace::tests::map_tabs_reveal_the_active_map_and_reset_with_the_project ... ok
+test workspace::tests::long_map_names_leave_status_and_warnings_visible ... ok
+test workspace::tests::paint_elevation_blur_preserves_the_visible_canvas_cell_when_auto_framed ... ok
+test workspace::inventory::tests::smooth_uphill_belongs_to_the_inspected_tile_and_undo_keeps_the_selection ... ok
+test workspace::tests::paint_elevation_blur_fills_only_at_the_new_height ... ok
+test workspace::tests::paint_elevation_blur_commits_to_the_same_press_without_enter ... ok
+test workspace::tests::paint_elevation_escape_discards_draft_without_forwarding_a_batched_press ... ok
+test workspace::tests::paint_elevation_blur_rejects_invalid_paint_instead_of_using_old_height ... ok
+test workspace::tests::paint_elevation_blur_keeps_exact_boundary_and_erase_targets ... ok
+test workspace::inventory::tests::map_picks_walk_the_stack_reveal_the_row_and_never_change_the_paint_level ... ok
+test canvas::elevation_colors_keep_paint_and_erase_previews_legible ... ok
+test workspace::tests::paint_elevation_nudges_leave_map_wheel_and_other_focus_alone ... ok
+test workspace::tests::paint_elevation_nudges_never_fall_back_to_an_old_height_for_invalid_text ... ok
+test workspace::tests::paint_elevation_nudge_preserves_initial_selection_when_sign_appears ... ok
+test workspace::tests::paint_elevation_ordered_edit_preserves_horizontal_drag_and_click_to_type ... ok
+test workspace::tests::paint_elevation_blur_validates_an_inspector_edit_before_applying_it ... ok
+test workspace::tests::paint_elevation_ordered_partial_edit_observes_the_nudged_digits ... ok
+test workspace::tests::paint_elevation_ordered_selection_and_key_repeat_stay_with_the_field ... ok
+test workspace::tests::paint_elevation_ordered_replacement_uses_the_following_text_for_floor_and_fill ... ok
+test workspace::tests::paint_elevation_nudge_keeps_directed_selection_for_first_fill ... ok
+test workspace::tests::paint_elevation_nudges_the_typed_number_before_the_first_stroke ... ok
+test workspace::tests::paint_elevation_tab_refuses_an_invalid_draft_without_authoring_at_the_previous_level ... ok
+test workspace::tests::paint_elevation_takes_exact_tenths_and_one_tick_per_arrow ... ok
+test workspace::tests::paint_elevation_tab_repeats_preserve_the_edit_before_the_first_tab ... ok
+test workspace::tests::paint_elevation_nudge_keeps_end_caret_through_carry_and_sign_changes ... ok
+test workspace::tests::paint_elevation_nudge_preserves_start_and_place_value_carets ... ok
+test workspace::tests::paint_elevation_tab_activates_exterior_walls_only_after_navigation ... ok
+test workspace::tests::smooth_brush_is_shared_by_floor_fill_bands_and_tabs_without_editing ... ok
+test workspace::tests::toolbar_alignment_keeps_a_long_draft_from_extending_a_stroke_after_pan_and_zoom ... ok
+test workspace::tests::toolbar_alignment_keeps_erase_and_side_ties_on_the_displayed_grid ... ok
+test workspace::tests::view_toggles_elevation_colors_without_editing_the_map ... ok
+test workspace::tests::toolbar_alignment_keeps_the_clicked_cell_when_the_band_changes_width ... ok
+test workspace::tests::smooth_brush_tab_and_first_typed_press_create_one_undoable_floor_or_fill ... ok
+test workspace::tests::view_band_picks_and_cycles_the_drawn_stack_without_moving_the_brush ... ok
+test workspace::tests::paint_elevation_tab_uses_the_submitted_edits_for_floor_and_fill ... ok
+test workspace::tests::paint_elevation_tab_commits_only_the_preceding_edits ... ok
+test workspace::tests::toolbar_alignment_after_a_sidebar_resize_never_turns_a_fill_into_an_erase ... ok
+test workspace::tests::paint_elevation_nudge_resizes_whole_selection_in_both_directions ... ok
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 116 filtered out; finished in 17.97s
+    Finished `dev` profile [unoptimized] target(s) in 1.04s

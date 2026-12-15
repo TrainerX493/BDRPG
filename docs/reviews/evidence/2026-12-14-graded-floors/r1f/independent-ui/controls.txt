@@ -1,0 +1,241 @@
+UXKEY 1 [Sp T] mask=0 want=31 got=31 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 31, true))
+UXKEY 1 [Sp T] mask=1 want=31 got=31 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 31, true))
+UXKEY 1 [Enter T] mask=0 want=31 got=31 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 31, true))
+UXKEY 1 [Enter T] mask=1 want=31 got=31 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 31, true))
+UXKEY 1 [U Enter T] mask=0 want=32 got=32 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 32, true))
+UXKEY 1 [U Enter T] mask=1 want=32 got=32 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 32, true))
+UXKEY 1 [U Enter T] mask=2 want=32 got=32 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 32, true))
+UXKEY 1 [U Enter T] mask=3 want=32 got=32 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 32, true))
+UXKEY 1 [A 6 Enter T] mask=0 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [A 6 Enter T] mask=1 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [A 6 Enter T] mask=2 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [A 6 Enter T] mask=4 want=60 got=60 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [A 6 Enter T] mask=7 want=60 got=60 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [U Enter ST] mask=0 want=32 got=32 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 32, true))
+UXKEY 1 [U Enter ST] mask=1 want=32 got=32 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 32, true))
+UXKEY 1 [U Enter ST] mask=2 want=32 got=32 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 32, true))
+UXKEY 1 [U Enter ST] mask=3 want=32 got=32 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 32, true))
+UXKEY 1 [U A - 0 . 6 Enter ST] mask=0 want=-6 got=-6 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, -6, true))
+UXKEY 1 [U A - 0 . 6 Enter ST] mask=1 want=-6 got=-6 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, -6, true))
+UXKEY 1 [U A - 0 . 6 Enter ST] mask=2 want=-6 got=-6 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, -6, true))
+UXKEY 1 [U A - 0 . 6 Enter ST] mask=4 want=-6 got=-6 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, -6, true))
+UXKEY 1 [U A - 0 . 6 Enter ST] mask=8 want=-6 got=-6 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, -6, true))
+UXKEY 1 [U A - 0 . 6 Enter ST] mask=16 want=-6 got=-6 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, -6, true))
+UXKEY 1 [U A - 0 . 6 Enter ST] mask=32 want=-6 got=-6 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, -6, true))
+UXKEY 1 [U A - 0 . 6 Enter ST] mask=64 want=-6 got=-6 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, -6, true))
+UXKEY 1 [U A - 0 . 6 Enter ST] mask=127 want=-6 got=-6 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, -6, true))
+UXKEY 1 [A 6 U Enter T] mask=0 want=61 got=61 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 61, true))
+UXKEY 1 [A 6 U Enter T] mask=1 want=61 got=61 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 61, true))
+UXKEY 1 [A 6 U Enter T] mask=2 want=61 got=61 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 61, true))
+UXKEY 1 [A 6 U Enter T] mask=4 want=61 got=61 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 61, true))
+UXKEY 1 [A 6 U Enter T] mask=8 want=61 got=61 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 61, true))
+UXKEY 1 [A 6 U Enter T] mask=15 want=61 got=61 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 61, true))
+UXKEY 1 [A - 0 . 6 U Enter T] mask=0 want=-5 got=-5 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, -5, true))
+UXKEY 1 [A - 0 . 6 U Enter T] mask=1 want=-5 got=-5 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, -5, true))
+UXKEY 1 [A - 0 . 6 U Enter T] mask=2 want=-5 got=-5 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, -5, true))
+UXKEY 1 [A - 0 . 6 U Enter T] mask=4 want=-5 got=-5 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, -5, true))
+UXKEY 1 [A - 0 . 6 U Enter T] mask=8 want=-5 got=-5 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, -5, true))
+UXKEY 1 [A - 0 . 6 U Enter T] mask=16 want=-5 got=-5 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, -5, true))
+UXKEY 1 [A - 0 . 6 U Enter T] mask=32 want=-5 got=-5 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, -5, true))
+UXKEY 1 [A - 0 . 6 U Enter T] mask=64 want=-5 got=-5 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, -5, true))
+UXKEY 1 [A - 0 . 6 U Enter T] mask=127 want=-5 got=-5 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, -5, true))
+UXKEY 1 [U U Enter T] mask=0 want=33 got=33 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 33, true))
+UXKEY 1 [U U Enter T] mask=1 want=33 got=33 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 33, true))
+UXKEY 1 [U U Enter T] mask=2 want=33 got=33 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 33, true))
+UXKEY 1 [U U Enter T] mask=4 want=33 got=33 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 33, true))
+UXKEY 1 [U U Enter T] mask=7 want=33 got=33 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 33, true))
+UXKEY 1 [U A 6 T T] mask=0 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [U A 6 T T] mask=1 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [U A 6 T T] mask=2 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [U A 6 T T] mask=4 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [U A 6 T T] mask=8 want=60 got=60 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [U A 6 T T] mask=15 want=60 got=60 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [T Sp] mask=0 want=31 got=31 exterior_focus=true changed=true smooth=true rev=1 cell=Some((1, 0, 0, 31, true))
+UXKEY 1 [T Sp] mask=1 want=31 got=31 exterior_focus=true changed=true smooth=true rev=1 cell=Some((1, 0, 0, 31, true))
+UXKEY 1 [U Enter T Sp] mask=0 want=32 got=32 exterior_focus=true changed=true smooth=true rev=1 cell=Some((1, 0, 0, 32, true))
+UXKEY 1 [U Enter T Sp] mask=1 want=32 got=32 exterior_focus=true changed=true smooth=true rev=1 cell=Some((1, 0, 0, 32, true))
+UXKEY 1 [U Enter T Sp] mask=2 want=32 got=32 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 32, true))
+UXKEY 1 [U Enter T Sp] mask=4 want=32 got=32 exterior_focus=true changed=true smooth=true rev=1 cell=Some((1, 0, 0, 32, true))
+UXKEY 1 [U Enter T Sp] mask=7 want=32 got=32 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 32, true))
+UXKEY 1 [A 6 ST] mask=0 want=60 got=60 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [A 6 ST] mask=1 want=60 got=60 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [A 6 ST] mask=2 want=60 got=60 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [A 6 ST] mask=3 want=60 got=60 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [A 6 T] mask=0 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [A 6 T] mask=1 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [A 6 T] mask=2 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [A 6 T] mask=3 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [A 6 T U] mask=0 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [A 6 T U] mask=1 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [A 6 T U] mask=2 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [A 6 T U] mask=4 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [A 6 T U] mask=7 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [A x T] mask=0 want=0 got=0 exterior_focus=true changed=false smooth=true rev=0 cell=None
+UXKEY 1 [A x T] mask=1 want=0 got=0 exterior_focus=true changed=false smooth=true rev=0 cell=None
+UXKEY 1 [A x T] mask=2 want=0 got=0 exterior_focus=true changed=false smooth=true rev=0 cell=None
+UXKEY 1 [A x T] mask=3 want=0 got=0 exterior_focus=true changed=false smooth=true rev=0 cell=None
+UXKEY 1 [A - Enter T] mask=0 want=0 got=0 exterior_focus=true changed=false smooth=true rev=0 cell=None
+UXKEY 1 [A - Enter T] mask=1 want=0 got=0 exterior_focus=true changed=false smooth=true rev=0 cell=None
+UXKEY 1 [A - Enter T] mask=2 want=0 got=0 exterior_focus=true changed=false smooth=true rev=0 cell=None
+UXKEY 1 [A - Enter T] mask=4 want=0 got=0 exterior_focus=false changed=false smooth=true rev=0 cell=None
+UXKEY 1 [A - Enter T] mask=7 want=0 got=0 exterior_focus=false changed=false smooth=true rev=0 cell=None
+UXKEY 1 [A - Esc] mask=0 want=0 got=0 exterior_focus=false changed=false smooth=true rev=0 cell=None
+UXKEY 1 [A - Esc] mask=1 want=0 got=0 exterior_focus=false changed=false smooth=true rev=0 cell=None
+UXKEY 1 [A - Esc] mask=2 want=0 got=0 exterior_focus=false changed=false smooth=true rev=0 cell=None
+UXKEY 1 [A - Esc] mask=3 want=0 got=0 exterior_focus=false changed=false smooth=true rev=0 cell=None
+UXKEY 1 [A 6 Esc] mask=0 want=0 got=0 exterior_focus=false changed=false smooth=true rev=0 cell=None
+UXKEY 1 [A 6 Esc] mask=1 want=0 got=0 exterior_focus=false changed=false smooth=true rev=0 cell=None
+UXKEY 1 [A 6 Esc] mask=2 want=0 got=0 exterior_focus=false changed=false smooth=true rev=0 cell=None
+UXKEY 1 [A 6 Esc] mask=3 want=0 got=0 exterior_focus=false changed=false smooth=true rev=0 cell=None
+UXKEY 1 [U A 6 Enter T Enter] mask=0 want=60 got=60 exterior_focus=true changed=true smooth=true rev=1 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [U A 6 Enter T Enter] mask=1 want=60 got=60 exterior_focus=true changed=true smooth=true rev=1 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [U A 6 Enter T Enter] mask=2 want=60 got=60 exterior_focus=true changed=true smooth=true rev=1 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [U A 6 Enter T Enter] mask=4 want=60 got=60 exterior_focus=true changed=true smooth=true rev=1 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [U A 6 Enter T Enter] mask=8 want=60 got=60 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [U A 6 Enter T Enter] mask=16 want=60 got=60 exterior_focus=true changed=true smooth=true rev=1 cell=Some((1, 0, 0, 60, true))
+UXKEY 1 [U A 6 Enter T Enter] mask=31 want=60 got=60 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [Sp T] mask=0 want=31 got=31 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 31, true))
+UXKEY 1.5 [Sp T] mask=1 want=31 got=31 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 31, true))
+UXKEY 1.5 [Enter T] mask=0 want=31 got=31 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 31, true))
+UXKEY 1.5 [Enter T] mask=1 want=31 got=31 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 31, true))
+UXKEY 1.5 [U Enter T] mask=0 want=32 got=32 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 32, true))
+UXKEY 1.5 [U Enter T] mask=1 want=32 got=32 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 32, true))
+UXKEY 1.5 [U Enter T] mask=2 want=32 got=32 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 32, true))
+UXKEY 1.5 [U Enter T] mask=3 want=32 got=32 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 32, true))
+UXKEY 1.5 [A 6 Enter T] mask=0 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [A 6 Enter T] mask=1 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [A 6 Enter T] mask=2 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [A 6 Enter T] mask=4 want=60 got=60 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [A 6 Enter T] mask=7 want=60 got=60 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [U Enter ST] mask=0 want=32 got=32 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 32, true))
+UXKEY 1.5 [U Enter ST] mask=1 want=32 got=32 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 32, true))
+UXKEY 1.5 [U Enter ST] mask=2 want=32 got=32 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 32, true))
+UXKEY 1.5 [U Enter ST] mask=3 want=32 got=32 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 32, true))
+UXKEY 1.5 [U A - 0 . 6 Enter ST] mask=0 want=-6 got=-6 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, -6, true))
+UXKEY 1.5 [U A - 0 . 6 Enter ST] mask=1 want=-6 got=-6 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, -6, true))
+UXKEY 1.5 [U A - 0 . 6 Enter ST] mask=2 want=-6 got=-6 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, -6, true))
+UXKEY 1.5 [U A - 0 . 6 Enter ST] mask=4 want=-6 got=-6 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, -6, true))
+UXKEY 1.5 [U A - 0 . 6 Enter ST] mask=8 want=-6 got=-6 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, -6, true))
+UXKEY 1.5 [U A - 0 . 6 Enter ST] mask=16 want=-6 got=-6 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, -6, true))
+UXKEY 1.5 [U A - 0 . 6 Enter ST] mask=32 want=-6 got=-6 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, -6, true))
+UXKEY 1.5 [U A - 0 . 6 Enter ST] mask=64 want=-6 got=-6 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, -6, true))
+UXKEY 1.5 [U A - 0 . 6 Enter ST] mask=127 want=-6 got=-6 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, -6, true))
+UXKEY 1.5 [A 6 U Enter T] mask=0 want=61 got=61 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 61, true))
+UXKEY 1.5 [A 6 U Enter T] mask=1 want=61 got=61 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 61, true))
+UXKEY 1.5 [A 6 U Enter T] mask=2 want=61 got=61 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 61, true))
+UXKEY 1.5 [A 6 U Enter T] mask=4 want=61 got=61 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 61, true))
+UXKEY 1.5 [A 6 U Enter T] mask=8 want=61 got=61 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 61, true))
+UXKEY 1.5 [A 6 U Enter T] mask=15 want=61 got=61 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 61, true))
+UXKEY 1.5 [A - 0 . 6 U Enter T] mask=0 want=-5 got=-5 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, -5, true))
+UXKEY 1.5 [A - 0 . 6 U Enter T] mask=1 want=-5 got=-5 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, -5, true))
+UXKEY 1.5 [A - 0 . 6 U Enter T] mask=2 want=-5 got=-5 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, -5, true))
+UXKEY 1.5 [A - 0 . 6 U Enter T] mask=4 want=-5 got=-5 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, -5, true))
+UXKEY 1.5 [A - 0 . 6 U Enter T] mask=8 want=-5 got=-5 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, -5, true))
+UXKEY 1.5 [A - 0 . 6 U Enter T] mask=16 want=-5 got=-5 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, -5, true))
+UXKEY 1.5 [A - 0 . 6 U Enter T] mask=32 want=-5 got=-5 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, -5, true))
+UXKEY 1.5 [A - 0 . 6 U Enter T] mask=64 want=-5 got=-5 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, -5, true))
+UXKEY 1.5 [A - 0 . 6 U Enter T] mask=127 want=-5 got=-5 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, -5, true))
+UXKEY 1.5 [U U Enter T] mask=0 want=33 got=33 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 33, true))
+UXKEY 1.5 [U U Enter T] mask=1 want=33 got=33 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 33, true))
+UXKEY 1.5 [U U Enter T] mask=2 want=33 got=33 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 33, true))
+UXKEY 1.5 [U U Enter T] mask=4 want=33 got=33 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 33, true))
+UXKEY 1.5 [U U Enter T] mask=7 want=33 got=33 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 33, true))
+UXKEY 1.5 [U A 6 T T] mask=0 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [U A 6 T T] mask=1 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [U A 6 T T] mask=2 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [U A 6 T T] mask=4 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [U A 6 T T] mask=8 want=60 got=60 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [U A 6 T T] mask=15 want=60 got=60 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [T Sp] mask=0 want=31 got=31 exterior_focus=true changed=true smooth=true rev=1 cell=Some((1, 0, 0, 31, true))
+UXKEY 1.5 [T Sp] mask=1 want=31 got=31 exterior_focus=true changed=true smooth=true rev=1 cell=Some((1, 0, 0, 31, true))
+UXKEY 1.5 [U Enter T Sp] mask=0 want=32 got=32 exterior_focus=true changed=true smooth=true rev=1 cell=Some((1, 0, 0, 32, true))
+UXKEY 1.5 [U Enter T Sp] mask=1 want=32 got=32 exterior_focus=true changed=true smooth=true rev=1 cell=Some((1, 0, 0, 32, true))
+UXKEY 1.5 [U Enter T Sp] mask=2 want=32 got=32 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 32, true))
+UXKEY 1.5 [U Enter T Sp] mask=4 want=32 got=32 exterior_focus=true changed=true smooth=true rev=1 cell=Some((1, 0, 0, 32, true))
+UXKEY 1.5 [U Enter T Sp] mask=7 want=32 got=32 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 32, true))
+UXKEY 1.5 [A 6 ST] mask=0 want=60 got=60 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [A 6 ST] mask=1 want=60 got=60 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [A 6 ST] mask=2 want=60 got=60 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [A 6 ST] mask=3 want=60 got=60 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [A 6 T] mask=0 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [A 6 T] mask=1 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [A 6 T] mask=2 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [A 6 T] mask=3 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [A 6 T U] mask=0 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [A 6 T U] mask=1 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [A 6 T U] mask=2 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [A 6 T U] mask=4 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [A 6 T U] mask=7 want=60 got=60 exterior_focus=true changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [A x T] mask=0 want=0 got=0 exterior_focus=true changed=false smooth=true rev=0 cell=None
+UXKEY 1.5 [A x T] mask=1 want=0 got=0 exterior_focus=true changed=false smooth=true rev=0 cell=None
+UXKEY 1.5 [A x T] mask=2 want=0 got=0 exterior_focus=true changed=false smooth=true rev=0 cell=None
+UXKEY 1.5 [A x T] mask=3 want=0 got=0 exterior_focus=true changed=false smooth=true rev=0 cell=None
+UXKEY 1.5 [A - Enter T] mask=0 want=0 got=0 exterior_focus=true changed=false smooth=true rev=0 cell=None
+UXKEY 1.5 [A - Enter T] mask=1 want=0 got=0 exterior_focus=true changed=false smooth=true rev=0 cell=None
+UXKEY 1.5 [A - Enter T] mask=2 want=0 got=0 exterior_focus=true changed=false smooth=true rev=0 cell=None
+UXKEY 1.5 [A - Enter T] mask=4 want=0 got=0 exterior_focus=false changed=false smooth=true rev=0 cell=None
+UXKEY 1.5 [A - Enter T] mask=7 want=0 got=0 exterior_focus=false changed=false smooth=true rev=0 cell=None
+UXKEY 1.5 [A - Esc] mask=0 want=0 got=0 exterior_focus=false changed=false smooth=true rev=0 cell=None
+UXKEY 1.5 [A - Esc] mask=1 want=0 got=0 exterior_focus=false changed=false smooth=true rev=0 cell=None
+UXKEY 1.5 [A - Esc] mask=2 want=0 got=0 exterior_focus=false changed=false smooth=true rev=0 cell=None
+UXKEY 1.5 [A - Esc] mask=3 want=0 got=0 exterior_focus=false changed=false smooth=true rev=0 cell=None
+UXKEY 1.5 [A 6 Esc] mask=0 want=0 got=0 exterior_focus=false changed=false smooth=true rev=0 cell=None
+UXKEY 1.5 [A 6 Esc] mask=1 want=0 got=0 exterior_focus=false changed=false smooth=true rev=0 cell=None
+UXKEY 1.5 [A 6 Esc] mask=2 want=0 got=0 exterior_focus=false changed=false smooth=true rev=0 cell=None
+UXKEY 1.5 [A 6 Esc] mask=3 want=0 got=0 exterior_focus=false changed=false smooth=true rev=0 cell=None
+UXKEY 1.5 [U A 6 Enter T Enter] mask=0 want=60 got=60 exterior_focus=true changed=true smooth=true rev=1 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [U A 6 Enter T Enter] mask=1 want=60 got=60 exterior_focus=true changed=true smooth=true rev=1 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [U A 6 Enter T Enter] mask=2 want=60 got=60 exterior_focus=true changed=true smooth=true rev=1 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [U A 6 Enter T Enter] mask=4 want=60 got=60 exterior_focus=true changed=true smooth=true rev=1 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [U A 6 Enter T Enter] mask=8 want=60 got=60 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [U A 6 Enter T Enter] mask=16 want=60 got=60 exterior_focus=true changed=true smooth=true rev=1 cell=Some((1, 0, 0, 60, true))
+UXKEY 1.5 [U A 6 Enter T Enter] mask=31 want=60 got=60 exterior_focus=false changed=false smooth=true rev=0 cell=Some((1, 0, 0, 60, true))
+UXSIZE 1280x720 1 Floor initial map=[[218.0 54.0] - [1042.0 689.0]] field=[[354.4 33.0] - [394.4 51.0]] exterior=[[452.5 33.0] - [548.7 51.0]] smooth=[[552.7 33.0] - [700.8 51.0]] visible=[("Map View", [[226.0 38.0] - [283.0 49.0]], true), ("Elevation", [[297.0 37.0] - [350.0 47.0]], true), ("Band 0", [[399.4 36.5] - [438.4 46.5]], true), ("Exterior walls", [[471.5 36.5] - [548.5 46.5]], true), ("Smooth for new floors", [[570.7 36.5] - [700.7 46.5]], true), ("Freehand", [[719.8 36.5] - [772.8 46.5]], true), ("Line", [[786.4 37.5] - [809.4 46.5]], true), ("Rectangle", [[822.5 36.5] - [879.5 48.5]], true), ("Size", [[887.0 38.0] - [910.0 47.0]], true), ("1", [[919.3 37.5] - [923.3 46.5]], true), ("2", [[937.7 37.5] - [944.7 46.5]], true), ("3", [[957.0 37.5] - [964.0 46.5]], true)]
+UXSIZE 1280x720 1 Floor focused map=[[218.0 54.0] - [1042.0 689.0]] field=[[354.4 33.0] - [394.4 51.0]] exterior=[[452.5 33.0] - [548.7 51.0]] smooth=[[552.7 33.0] - [700.8 51.0]] visible=[("Map View", [[226.0 38.0] - [283.0 49.0]], true), ("Elevation", [[297.0 37.0] - [350.0 47.0]], true), ("Band 0", [[399.4 36.5] - [438.4 46.5]], true), ("Exterior walls", [[471.5 36.5] - [548.5 46.5]], true), ("Smooth for new floors", [[570.7 36.5] - [700.7 46.5]], true), ("Freehand", [[719.8 36.5] - [772.8 46.5]], true), ("Line", [[786.4 37.5] - [809.4 46.5]], true), ("Rectangle", [[822.5 36.5] - [879.5 48.5]], true), ("Size", [[887.0 38.0] - [910.0 47.0]], true), ("1", [[919.3 37.5] - [923.3 46.5]], true), ("2", [[937.7 37.5] - [944.7 46.5]], true), ("3", [[957.0 37.5] - [964.0 46.5]], true)]
+UXFIRST 1280x720 1 Floor rev=0 -> 1 actual=[(1, 0, 0, -117)] expected=(0,0,-117) agree=true
+UXSIZE 1280x720 1 Floor settled map=[[218.0 54.0] - [1042.0 689.0]] field=[[354.4 33.0] - [394.4 51.0]] exterior=[[463.5 33.0] - [559.7 51.0]] smooth=[[563.7 33.0] - [711.7 51.0]] visible=[("Map View", [[226.0 38.0] - [283.0 49.0]], true), ("Elevation", [[297.0 37.0] - [350.0 47.0]], true), ("Band -12", [[399.4 36.5] - [448.4 46.5]], true), ("Exterior walls", [[482.5 36.5] - [559.5 46.5]], true), ("Smooth for new floors", [[581.7 36.5] - [711.7 46.5]], true), ("Freehand", [[730.7 36.5] - [783.7 46.5]], true), ("Line", [[797.3 37.5] - [820.3 46.5]], true), ("Rectangle", [[833.5 36.5] - [890.5 48.5]], true), ("Size", [[898.0 38.0] - [921.0 47.0]], true), ("1", [[930.3 37.5] - [934.3 46.5]], true), ("2", [[948.6 37.5] - [955.6 46.5]], true), ("3", [[968.0 37.5] - [975.0 46.5]], true)]
+UXSIZE 1280x720 1 Fill initial map=[[218.0 54.0] - [1042.0 689.0]] field=[[354.4 33.0] - [394.4 51.0]] exterior=[[452.5 33.0] - [548.7 51.0]] smooth=[[552.7 33.0] - [700.8 51.0]] visible=[("Map View", [[226.0 38.0] - [283.0 49.0]], true), ("Elevation", [[297.0 37.0] - [350.0 47.0]], true), ("Band 0", [[399.4 36.5] - [438.4 46.5]], true), ("Exterior walls", [[471.5 36.5] - [548.5 46.5]], true), ("Smooth for new floors", [[570.7 36.5] - [700.7 46.5]], true), ("Contiguous", [[718.8 37.5] - [784.8 48.5]], true), ("Boundary-aware", [[798.1 36.5] - [892.1 48.5]], true), ("All matching", [[904.1 36.5] - [976.1 48.5]], true)]
+UXSIZE 1280x720 1 Fill focused map=[[218.0 54.0] - [1042.0 689.0]] field=[[354.4 33.0] - [394.4 51.0]] exterior=[[452.5 33.0] - [548.7 51.0]] smooth=[[552.7 33.0] - [700.8 51.0]] visible=[("Map View", [[226.0 38.0] - [283.0 49.0]], true), ("Elevation", [[297.0 37.0] - [350.0 47.0]], true), ("Band 0", [[399.4 36.5] - [438.4 46.5]], true), ("Exterior walls", [[471.5 36.5] - [548.5 46.5]], true), ("Smooth for new floors", [[570.7 36.5] - [700.7 46.5]], true), ("Contiguous", [[718.8 37.5] - [784.8 48.5]], true), ("Boundary-aware", [[798.1 36.5] - [892.1 48.5]], true), ("All matching", [[904.1 36.5] - [976.1 48.5]], true)]
+UXFIRST 1280x720 1 Fill rev=4 -> 5 actual=[(5, 0, 0, -117)] expected=(0,0,-117) agree=true
+UXSIZE 1280x720 1 Fill settled map=[[218.0 54.0] - [1042.0 689.0]] field=[[354.4 33.0] - [394.4 51.0]] exterior=[[463.5 33.0] - [559.7 51.0]] smooth=[[563.7 33.0] - [711.7 51.0]] visible=[("Map View", [[226.0 38.0] - [283.0 49.0]], true), ("Elevation", [[297.0 37.0] - [350.0 47.0]], true), ("Band -12", [[399.4 36.5] - [448.4 46.5]], true), ("Exterior walls", [[482.5 36.5] - [559.5 46.5]], true), ("Smooth for new floors", [[581.7 36.5] - [711.7 46.5]], true), ("Contiguous", [[729.7 37.5] - [795.7 48.5]], true), ("Boundary-aware", [[809.1 36.5] - [903.1 48.5]], true), ("All matching", [[915.1 36.5] - [987.1 48.5]], true)]
+UXSIZE 1280x720 1.5 Floor initial map=[[218.3 96.0] - [615.0 449.0]] field=[[354.8 33.0] - [394.8 51.0]] exterior=[[452.8 33.0] - [549.0 51.0]] smooth=[[226.3 54.0] - [374.4 72.0]] visible=[("Map View", [[227.0 37.0] - [283.7 49.0]], true), ("Elevation", [[298.3 35.7] - [350.3 46.3]], true), ("Band 0", [[399.4 36.0] - [438.8 46.7]], true), ("Exterior walls", [[471.5 36.0] - [548.8 46.7]], true), ("Smooth for new floors", [[244.3 57.0] - [374.3 67.7]], true), ("Freehand", [[393.1 57.0] - [446.4 67.7]], true), ("Line", [[459.7 58.3] - [483.0 67.7]], true), ("Rectangle", [[495.8 57.0] - [553.2 70.3]], true), ("Size", [[561.0 58.0] - [583.7 67.3]], true), ("1", [[593.3 58.3] - [597.3 67.7]], true), ("2", [[231.0 79.3] - [237.0 88.7]], false), ("3", [[250.4 79.3] - [256.4 88.7]], false)]
+UXSIZE 1280x720 1.5 Floor focused map=[[218.3 96.0] - [615.0 449.0]] field=[[354.8 33.0] - [394.8 51.0]] exterior=[[452.8 33.0] - [549.0 51.0]] smooth=[[226.3 54.0] - [374.4 72.0]] visible=[("Map View", [[227.0 37.0] - [283.7 49.0]], true), ("Elevation", [[298.3 35.7] - [350.3 46.3]], true), ("Band 0", [[399.4 36.0] - [438.8 46.7]], true), ("Exterior walls", [[471.5 36.0] - [548.8 46.7]], true), ("Smooth for new floors", [[244.3 57.0] - [374.3 67.7]], true), ("Freehand", [[393.1 57.0] - [446.4 67.7]], true), ("Line", [[459.7 58.3] - [483.0 67.7]], true), ("Rectangle", [[495.8 57.0] - [553.2 70.3]], true), ("Size", [[561.0 58.0] - [583.7 67.3]], true), ("1", [[593.3 58.3] - [597.3 67.7]], true), ("2", [[231.0 79.3] - [237.0 88.7]], true), ("3", [[250.4 79.3] - [256.4 88.7]], true)]
+UXFIRST 1280x720 1.5 Floor rev=0 -> 1 actual=[(1, 0, 0, -117)] expected=(0,0,-117) agree=true
+UXSIZE 1280x720 1.5 Floor settled map=[[218.3 96.0] - [615.0 449.0]] field=[[354.8 33.0] - [394.8 51.0]] exterior=[[463.8 33.0] - [560.0 51.0]] smooth=[[226.3 54.0] - [374.4 72.0]] visible=[("Map View", [[227.0 37.0] - [283.7 49.0]], true), ("Elevation", [[298.3 35.7] - [350.3 46.3]], true), ("Band -12", [[399.4 36.0] - [449.4 46.7]], true), ("Exterior walls", [[482.5 36.0] - [559.8 46.7]], true), ("Smooth for new floors", [[244.3 57.0] - [374.3 67.7]], true), ("Freehand", [[393.1 57.0] - [446.4 67.7]], true), ("Line", [[459.7 58.3] - [483.0 67.7]], true), ("Rectangle", [[495.8 57.0] - [553.2 70.3]], true), ("Size", [[561.0 58.0] - [583.7 67.3]], true), ("1", [[593.3 58.3] - [597.3 67.7]], true), ("2", [[231.0 79.3] - [237.0 88.7]], true), ("3", [[250.4 79.3] - [256.4 88.7]], true)]
+UXSIZE 1280x720 1.5 Fill initial map=[[218.3 96.0] - [615.0 449.0]] field=[[354.8 33.0] - [394.8 51.0]] exterior=[[452.8 33.0] - [549.0 51.0]] smooth=[[226.3 54.0] - [374.4 72.0]] visible=[("Map View", [[227.0 37.0] - [283.7 49.0]], true), ("Elevation", [[298.3 35.7] - [350.3 46.3]], true), ("Band 0", [[399.4 36.0] - [438.8 46.7]], true), ("Exterior walls", [[471.5 36.0] - [548.8 46.7]], true), ("Smooth for new floors", [[244.3 57.0] - [374.3 67.7]], true), ("Contiguous", [[393.1 58.3] - [459.1 70.3]], true), ("Boundary-aware", [[471.4 57.0] - [565.4 70.3]], true), ("All matching", [[230.3 78.0] - [301.7 91.3]], false)]
+UXSIZE 1280x720 1.5 Fill focused map=[[218.3 96.0] - [615.0 449.0]] field=[[354.8 33.0] - [394.8 51.0]] exterior=[[452.8 33.0] - [549.0 51.0]] smooth=[[226.3 54.0] - [374.4 72.0]] visible=[("Map View", [[227.0 37.0] - [283.7 49.0]], true), ("Elevation", [[298.3 35.7] - [350.3 46.3]], true), ("Band 0", [[399.4 36.0] - [438.8 46.7]], true), ("Exterior walls", [[471.5 36.0] - [548.8 46.7]], true), ("Smooth for new floors", [[244.3 57.0] - [374.3 67.7]], true), ("Contiguous", [[393.1 58.3] - [459.1 70.3]], true), ("Boundary-aware", [[471.4 57.0] - [565.4 70.3]], true), ("All matching", [[230.3 78.0] - [301.7 91.3]], true)]
+UXFIRST 1280x720 1.5 Fill rev=4 -> 5 actual=[(5, 0, 0, -117)] expected=(0,0,-117) agree=true
+UXSIZE 1280x720 1.5 Fill settled map=[[218.3 96.0] - [615.0 449.0]] field=[[354.8 33.0] - [394.8 51.0]] exterior=[[463.8 33.0] - [560.0 51.0]] smooth=[[226.3 54.0] - [374.4 72.0]] visible=[("Map View", [[227.0 37.0] - [283.7 49.0]], true), ("Elevation", [[298.3 35.7] - [350.3 46.3]], true), ("Band -12", [[399.4 36.0] - [449.4 46.7]], true), ("Exterior walls", [[482.5 36.0] - [559.8 46.7]], true), ("Smooth for new floors", [[244.3 57.0] - [374.3 67.7]], true), ("Contiguous", [[393.1 58.3] - [459.1 70.3]], true), ("Boundary-aware", [[471.4 57.0] - [565.4 70.3]], true), ("All matching", [[230.3 78.0] - [301.7 91.3]], true)]
+UXSIZE 1366x768 1 Floor initial map=[[218.0 54.0] - [1128.0 737.0]] field=[[354.4 33.0] - [394.4 51.0]] exterior=[[452.5 33.0] - [548.7 51.0]] smooth=[[552.7 33.0] - [700.8 51.0]] visible=[("Map View", [[226.0 38.0] - [283.0 49.0]], true), ("Elevation", [[297.0 37.0] - [350.0 47.0]], true), ("Band 0", [[399.4 36.5] - [438.4 46.5]], true), ("Exterior walls", [[471.5 36.5] - [548.5 46.5]], true), ("Smooth for new floors", [[570.7 36.5] - [700.7 46.5]], true), ("Freehand", [[719.8 36.5] - [772.8 46.5]], true), ("Line", [[786.4 37.5] - [809.4 46.5]], true), ("Rectangle", [[822.5 36.5] - [879.5 48.5]], true), ("Size", [[887.0 38.0] - [910.0 47.0]], true), ("1", [[919.3 37.5] - [923.3 46.5]], true), ("2", [[937.7 37.5] - [944.7 46.5]], true), ("3", [[957.0 37.5] - [964.0 46.5]], true)]
+UXSIZE 1366x768 1 Floor focused map=[[218.0 54.0] - [1128.0 737.0]] field=[[354.4 33.0] - [394.4 51.0]] exterior=[[452.5 33.0] - [548.7 51.0]] smooth=[[552.7 33.0] - [700.8 51.0]] visible=[("Map View", [[226.0 38.0] - [283.0 49.0]], true), ("Elevation", [[297.0 37.0] - [350.0 47.0]], true), ("Band 0", [[399.4 36.5] - [438.4 46.5]], true), ("Exterior walls", [[471.5 36.5] - [548.5 46.5]], true), ("Smooth for new floors", [[570.7 36.5] - [700.7 46.5]], true), ("Freehand", [[719.8 36.5] - [772.8 46.5]], true), ("Line", [[786.4 37.5] - [809.4 46.5]], true), ("Rectangle", [[822.5 36.5] - [879.5 48.5]], true), ("Size", [[887.0 38.0] - [910.0 47.0]], true), ("1", [[919.3 37.5] - [923.3 46.5]], true), ("2", [[937.7 37.5] - [944.7 46.5]], true), ("3", [[957.0 37.5] - [964.0 46.5]], true)]
+UXFIRST 1366x768 1 Floor rev=0 -> 1 actual=[(1, 0, 0, -117)] expected=(0,0,-117) agree=true
+UXSIZE 1366x768 1 Floor settled map=[[218.0 54.0] - [1128.0 737.0]] field=[[354.4 33.0] - [394.4 51.0]] exterior=[[463.5 33.0] - [559.7 51.0]] smooth=[[563.7 33.0] - [711.7 51.0]] visible=[("Map View", [[226.0 38.0] - [283.0 49.0]], true), ("Elevation", [[297.0 37.0] - [350.0 47.0]], true), ("Band -12", [[399.4 36.5] - [448.4 46.5]], true), ("Exterior walls", [[482.5 36.5] - [559.5 46.5]], true), ("Smooth for new floors", [[581.7 36.5] - [711.7 46.5]], true), ("Freehand", [[730.7 36.5] - [783.7 46.5]], true), ("Line", [[797.3 37.5] - [820.3 46.5]], true), ("Rectangle", [[833.5 36.5] - [890.5 48.5]], true), ("Size", [[898.0 38.0] - [921.0 47.0]], true), ("1", [[930.3 37.5] - [934.3 46.5]], true), ("2", [[948.6 37.5] - [955.6 46.5]], true), ("3", [[968.0 37.5] - [975.0 46.5]], true)]
+UXSIZE 1366x768 1 Fill initial map=[[218.0 54.0] - [1128.0 737.0]] field=[[354.4 33.0] - [394.4 51.0]] exterior=[[452.5 33.0] - [548.7 51.0]] smooth=[[552.7 33.0] - [700.8 51.0]] visible=[("Map View", [[226.0 38.0] - [283.0 49.0]], true), ("Elevation", [[297.0 37.0] - [350.0 47.0]], true), ("Band 0", [[399.4 36.5] - [438.4 46.5]], true), ("Exterior walls", [[471.5 36.5] - [548.5 46.5]], true), ("Smooth for new floors", [[570.7 36.5] - [700.7 46.5]], true), ("Contiguous", [[718.8 37.5] - [784.8 48.5]], true), ("Boundary-aware", [[798.1 36.5] - [892.1 48.5]], true), ("All matching", [[904.1 36.5] - [976.1 48.5]], true)]
+UXSIZE 1366x768 1 Fill focused map=[[218.0 54.0] - [1128.0 737.0]] field=[[354.4 33.0] - [394.4 51.0]] exterior=[[452.5 33.0] - [548.7 51.0]] smooth=[[552.7 33.0] - [700.8 51.0]] visible=[("Map View", [[226.0 38.0] - [283.0 49.0]], true), ("Elevation", [[297.0 37.0] - [350.0 47.0]], true), ("Band 0", [[399.4 36.5] - [438.4 46.5]], true), ("Exterior walls", [[471.5 36.5] - [548.5 46.5]], true), ("Smooth for new floors", [[570.7 36.5] - [700.7 46.5]], true), ("Contiguous", [[718.8 37.5] - [784.8 48.5]], true), ("Boundary-aware", [[798.1 36.5] - [892.1 48.5]], true), ("All matching", [[904.1 36.5] - [976.1 48.5]], true)]
+UXFIRST 1366x768 1 Fill rev=4 -> 5 actual=[(5, 0, 0, -117)] expected=(0,0,-117) agree=true
+UXSIZE 1366x768 1 Fill settled map=[[218.0 54.0] - [1128.0 737.0]] field=[[354.4 33.0] - [394.4 51.0]] exterior=[[463.5 33.0] - [559.7 51.0]] smooth=[[563.7 33.0] - [711.7 51.0]] visible=[("Map View", [[226.0 38.0] - [283.0 49.0]], true), ("Elevation", [[297.0 37.0] - [350.0 47.0]], true), ("Band -12", [[399.4 36.5] - [448.4 46.5]], true), ("Exterior walls", [[482.5 36.5] - [559.5 46.5]], true), ("Smooth for new floors", [[581.7 36.5] - [711.7 46.5]], true), ("Contiguous", [[729.7 37.5] - [795.7 48.5]], true), ("Boundary-aware", [[809.1 36.5] - [903.1 48.5]], true), ("All matching", [[915.1 36.5] - [987.1 48.5]], true)]
+UXSIZE 1366x768 1.5 Floor initial map=[[218.3 75.0] - [672.3 481.0]] field=[[354.8 33.0] - [394.8 51.0]] exterior=[[452.8 33.0] - [549.0 51.0]] smooth=[[226.3 54.0] - [374.4 72.0]] visible=[("Map View", [[227.0 37.0] - [283.7 49.0]], true), ("Elevation", [[298.3 35.7] - [350.3 46.3]], true), ("Band 0", [[399.4 36.0] - [438.8 46.7]], true), ("Exterior walls", [[471.5 36.0] - [548.8 46.7]], true), ("Smooth for new floors", [[244.3 57.0] - [374.3 67.7]], true), ("Freehand", [[393.1 57.0] - [446.4 67.7]], true), ("Line", [[459.7 58.3] - [483.0 67.7]], true), ("Rectangle", [[495.8 57.0] - [553.2 70.3]], true), ("Size", [[561.0 58.0] - [583.7 67.3]], true), ("1", [[593.3 58.3] - [597.3 67.7]], true), ("2", [[612.0 58.3] - [618.0 67.7]], true), ("3", [[631.3 58.3] - [637.3 67.7]], true)]
+UXSIZE 1366x768 1.5 Floor focused map=[[218.3 75.0] - [672.3 481.0]] field=[[354.8 33.0] - [394.8 51.0]] exterior=[[452.8 33.0] - [549.0 51.0]] smooth=[[226.3 54.0] - [374.4 72.0]] visible=[("Map View", [[227.0 37.0] - [283.7 49.0]], true), ("Elevation", [[298.3 35.7] - [350.3 46.3]], true), ("Band 0", [[399.4 36.0] - [438.8 46.7]], true), ("Exterior walls", [[471.5 36.0] - [548.8 46.7]], true), ("Smooth for new floors", [[244.3 57.0] - [374.3 67.7]], true), ("Freehand", [[393.1 57.0] - [446.4 67.7]], true), ("Line", [[459.7 58.3] - [483.0 67.7]], true), ("Rectangle", [[495.8 57.0] - [553.2 70.3]], true), ("Size", [[561.0 58.0] - [583.7 67.3]], true), ("1", [[593.3 58.3] - [597.3 67.7]], true), ("2", [[612.0 58.3] - [618.0 67.7]], true), ("3", [[631.3 58.3] - [637.3 67.7]], true)]
+UXFIRST 1366x768 1.5 Floor rev=0 -> 1 actual=[(1, 0, 0, -117)] expected=(0,0,-117) agree=true
+UXSIZE 1366x768 1.5 Floor settled map=[[218.3 75.0] - [672.3 481.0]] field=[[354.8 33.0] - [394.8 51.0]] exterior=[[463.8 33.0] - [560.0 51.0]] smooth=[[226.3 54.0] - [374.4 72.0]] visible=[("Map View", [[227.0 37.0] - [283.7 49.0]], true), ("Elevation", [[298.3 35.7] - [350.3 46.3]], true), ("Band -12", [[399.4 36.0] - [449.4 46.7]], true), ("Exterior walls", [[482.5 36.0] - [559.8 46.7]], true), ("Smooth for new floors", [[244.3 57.0] - [374.3 67.7]], true), ("Freehand", [[393.1 57.0] - [446.4 67.7]], true), ("Line", [[459.7 58.3] - [483.0 67.7]], true), ("Rectangle", [[495.8 57.0] - [553.2 70.3]], true), ("Size", [[561.0 58.0] - [583.7 67.3]], true), ("1", [[593.3 58.3] - [597.3 67.7]], true), ("2", [[612.0 58.3] - [618.0 67.7]], true), ("3", [[631.3 58.3] - [637.3 67.7]], true)]
+UXSIZE 1366x768 1.5 Fill initial map=[[218.3 75.0] - [672.3 481.0]] field=[[354.8 33.0] - [394.8 51.0]] exterior=[[452.8 33.0] - [549.0 51.0]] smooth=[[226.3 54.0] - [374.4 72.0]] visible=[("Map View", [[227.0 37.0] - [283.7 49.0]], true), ("Elevation", [[298.3 35.7] - [350.3 46.3]], true), ("Band 0", [[399.4 36.0] - [438.8 46.7]], true), ("Exterior walls", [[471.5 36.0] - [548.8 46.7]], true), ("Smooth for new floors", [[244.3 57.0] - [374.3 67.7]], true), ("Contiguous", [[393.1 58.3] - [459.1 70.3]], true), ("Boundary-aware", [[471.4 57.0] - [565.4 70.3]], true), ("All matching", [[577.8 57.0] - [649.1 70.3]], true)]
+UXSIZE 1366x768 1.5 Fill focused map=[[218.3 75.0] - [672.3 481.0]] field=[[354.8 33.0] - [394.8 51.0]] exterior=[[452.8 33.0] - [549.0 51.0]] smooth=[[226.3 54.0] - [374.4 72.0]] visible=[("Map View", [[227.0 37.0] - [283.7 49.0]], true), ("Elevation", [[298.3 35.7] - [350.3 46.3]], true), ("Band 0", [[399.4 36.0] - [438.8 46.7]], true), ("Exterior walls", [[471.5 36.0] - [548.8 46.7]], true), ("Smooth for new floors", [[244.3 57.0] - [374.3 67.7]], true), ("Contiguous", [[393.1 58.3] - [459.1 70.3]], true), ("Boundary-aware", [[471.4 57.0] - [565.4 70.3]], true), ("All matching", [[577.8 57.0] - [649.1 70.3]], true)]
+UXFIRST 1366x768 1.5 Fill rev=4 -> 5 actual=[(5, 0, 0, -117)] expected=(0,0,-117) agree=true
+UXSIZE 1366x768 1.5 Fill settled map=[[218.3 75.0] - [672.3 481.0]] field=[[354.8 33.0] - [394.8 51.0]] exterior=[[463.8 33.0] - [560.0 51.0]] smooth=[[226.3 54.0] - [374.4 72.0]] visible=[("Map View", [[227.0 37.0] - [283.7 49.0]], true), ("Elevation", [[298.3 35.7] - [350.3 46.3]], true), ("Band -12", [[399.4 36.0] - [449.4 46.7]], true), ("Exterior walls", [[482.5 36.0] - [559.8 46.7]], true), ("Smooth for new floors", [[244.3 57.0] - [374.3 67.7]], true), ("Contiguous", [[393.1 58.3] - [459.1 70.3]], true), ("Boundary-aware", [[471.4 57.0] - [565.4 70.3]], true), ("All matching", [[577.8 57.0] - [649.1 70.3]], true)]
+UXSTACK 1 43 heights x 4 zooms x 11 ordered IDs and 43 exact erase checks
+UXSTACK 1.5 43 heights x 4 zooms x 11 ordered IDs and 43 exact erase checks
+UXWRAP 1 width=1215 0=54 -12=75
+UXBLUR 1 width=1215 split=false before=[[218.0 54.0] - [977.0 689.0]] mid=[[218.0 54.0] - [977.0 689.0]] after=[[218.0 75.0] - [977.0 689.0]] pos=[597.5 355.5] actual=[(0, -1, -117)] agree=false
+UXBLUR 1 width=1215 split=true before=[[218.0 54.0] - [977.0 689.0]] mid=[[218.0 75.0] - [977.0 689.0]] after=[[218.0 75.0] - [977.0 689.0]] pos=[597.5 355.5] actual=[(0, -1, -117)] agree=false
+UXWRAP 1 width=1220 0=54 -12=75
+UXBLUR 1 width=1220 split=false before=[[218.0 54.0] - [982.0 689.0]] mid=[[218.0 54.0] - [982.0 689.0]] after=[[218.0 75.0] - [982.0 689.0]] pos=[600.0 355.5] actual=[(0, -1, -117)] agree=false
+UXBLUR 1 width=1220 split=true before=[[218.0 54.0] - [982.0 689.0]] mid=[[218.0 75.0] - [982.0 689.0]] after=[[218.0 75.0] - [982.0 689.0]] pos=[600.0 355.5] actual=[(0, -1, -117)] agree=false
+UXWRAP 1 width=1225 0=54 -12=75
+UXBLUR 1 width=1225 split=false before=[[218.0 54.0] - [987.0 689.0]] mid=[[218.0 54.0] - [987.0 689.0]] after=[[218.0 75.0] - [987.0 689.0]] pos=[602.5 355.5] actual=[(0, -1, -117)] agree=false
+UXBLUR 1 width=1225 split=true before=[[218.0 54.0] - [987.0 689.0]] mid=[[218.0 75.0] - [987.0 689.0]] after=[[218.0 75.0] - [987.0 689.0]] pos=[602.5 355.5] actual=[(0, -1, -117)] agree=false
+UXWRAP 1.5 width=1220 0=54 -12=75
+UXBLUR 1.5 width=1220 split=false before=[[218.3 54.0] - [981.7 449.0]] mid=[[218.3 54.0] - [981.7 449.0]] after=[[218.3 75.0] - [981.7 449.0]] pos=[600.0 235.5] actual=[(0, -1, -117)] agree=false
+UXBLUR 1.5 width=1220 split=true before=[[218.3 54.0] - [981.7 449.0]] mid=[[218.3 75.0] - [981.7 449.0]] after=[[218.3 75.0] - [981.7 449.0]] pos=[600.0 235.5] actual=[(0, -1, -117)] agree=false
+UXWRAP 1.5 width=1225 0=54 -12=75
+UXBLUR 1.5 width=1225 split=false before=[[218.3 54.0] - [986.0 449.0]] mid=[[218.3 54.0] - [986.0 449.0]] after=[[218.3 75.0] - [986.0 449.0]] pos=[602.2 235.5] actual=[(0, -1, -117)] agree=false
+UXBLUR 1.5 width=1225 split=true before=[[218.3 54.0] - [986.0 449.0]] mid=[[218.3 75.0] - [986.0 449.0]] after=[[218.3 75.0] - [986.0 449.0]] pos=[602.2 235.5] actual=[(0, -1, -117)] agree=false

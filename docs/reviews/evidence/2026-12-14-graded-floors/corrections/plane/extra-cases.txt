@@ -1,0 +1,7 @@
+
+running 3 tests
+test a_long_uniform_run_merges_until_its_first_real_change_in_pitch ... ok
+test a_one_way_portal_checks_the_real_support_and_does_not_create_a_reverse_arc ... ok
+test the_actual_side_rise_exactly_fits_or_misses_by_one_mm_in_both_directions ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

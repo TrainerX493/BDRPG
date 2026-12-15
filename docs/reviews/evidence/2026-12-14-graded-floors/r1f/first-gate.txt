@@ -1,0 +1,69 @@
+R1f initial gate: stopped on desktop debug, not a release
+
+The release phase and desktop stock probes were not reached. Any previous binary is not an output of this run. This is a concise extract of the sanitized Linux default-feature receipt; trailing whitespace on command lines is omitted.
+
+context.log
+checkout $CHECKOUT
+commit 0f17ff5171bf6a3debc68aa097b34768b4cfdc42
+tree 52cea537c90b95c5143fffaed17d81351c905d50
+started 2026-12-15T01:54:27Z
+memory_max_bytes 6442450944
+memory_swap_max_bytes 0
+040000 tree a2505a27ab0f2ff9978f221e6cc7c283777802a6	verification
+finished 2026-12-15T01:56:10Z
+exit 101
+
+timings.tsv
+stage	start_utc	elapsed_ms	exit
+environment	2026-12-15T01:54:27Z	131	0
+core	2026-12-15T01:54:27Z	62578	0
+desktop-format	2026-12-15T01:55:30Z	234	0
+desktop-clippy	2026-12-15T01:55:30Z	3024	0
+desktop-debug	2026-12-15T01:55:33Z	36495	101
+
+rust-profile-totals.tsv
+stage	phase	passed	failed	ignored	measured	filtered
+core	tests (debug)	239	0	0	0	0
+core	tests (release)	239	0	0	0	0
+desktop-debug	desktop-debug	176	1	0	0	0
+
+observations.tsv
+stage	phase	observation
+core	workshop tests	ℹ tests 24
+core	workshop tests	ℹ pass 24
+core	workshop tests	ℹ fail 0
+core	workshop tests	ℹ skipped 0
+core	workshop UI tests	ℹ tests 15
+core	workshop UI tests	ℹ pass 15
+core	workshop UI tests	ℹ fail 0
+core	workshop UI tests	ℹ skipped 0
+core	scratch cleanup	verify: all steps passed
+
+core.command.txt
+tools/verify.sh
+
+desktop-debug.command.txt
+cargo test --manifest-path desktop/Cargo.toml --locked --offline
+
+End of desktop-debug.log
+failures:
+
+---- shortcuts::tests::palette_dismissals_cannot_pick_another_tool_or_edit_the_map stdout ----
+
+thread 'shortcuts::tests::palette_dismissals_cannot_pick_another_tool_or_edit_the_map' (3596341) panicked at src/shortcuts.rs:1297:9:
+assertion `left == right` failed
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    shortcuts::tests::palette_dismissals_cannot_pick_another_tool_or_edit_the_map
+
+test result: FAILED. 176 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.83s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`
+
+desktop-debug.log SHA-256 0d90e89f812ff69b1a028420f0271637a4f02928969ff26e444a5e83f3eb2911
+SANITIZED.sha256 SHA-256 d61be6186b96cb4aa573c53a9d1863b79719469b487d3ea0626d39bf524041df
+RAW.sha256 SHA-256 1bbb890b80dbb9e063a872f8226ff53a6e5fd1095abdcefb7cc5444246b78175

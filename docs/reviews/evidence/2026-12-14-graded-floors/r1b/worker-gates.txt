@@ -1,0 +1,124 @@
+# Graded floors: integrated reinspection checks (2026-12-14 UTC)
+
+Base: a553bb85db7043ac52cc24bfbee22d78d5fda7a0
+Integrated commit: b8a474cdf9f19573587e54a246f96527f400d4f3
+Integrated tree: 19919823a18860db8ceb5cfa33133cda61848115
+Desktop release binary SHA-256: d66651fb5453248b6ca894f76de59dfbab778c63a2e3db9b9fa443d2d70d9b24
+
+Full offline default checks passed from 23:01:05 through 23:03:30 UTC. Rust 1.100.1, Linux x86_64, Node 26.14.0, Python 3.14.10. Locked dependency cache, CARGO_BUILD_JOBS=2, CARGO_NET_OFFLINE=true, CARGO_PROFILE_DEV_DEBUG=0, one Linux scope with 6 GiB and no swap. The worker used the unmodified core and desktop verification scripts. Both workspace profiles passed 219 tests each; both desktop profiles passed 144 tests each. Workshop passed 24 model and 15 UI tests. Host and Wasm checks and the ordinary desktop input and isolated picker probes passed.
+
+Run in this order on a clean checkout with the toolchain and Linux dependencies in docs/development/WORKFLOW.md. All tests use synthetic fixtures. The executable and Workshop checksums identify the local artifacts; a different build environment may produce different bytes. The ordinary checks do not validate unrelated held workflows, the optional remote feature, crash recovery, actual power loss, other platforms or any new formal claim. The independent review and real desktop evidence are separate.
+
+## Commands
+
+    tools/verify.sh
+    cargo fmt --manifest-path desktop/Cargo.toml -- --check
+    cargo clippy --manifest-path desktop/Cargo.toml --all-targets --locked --offline -- -D warnings
+    cargo test --manifest-path desktop/Cargo.toml --locked --offline
+    cargo build --manifest-path desktop/Cargo.toml --release --locked --offline
+    tools/verify-desktop.sh
+
+## timings.tsv
+
+stage	start_utc	elapsed_ms	exit
+environment	2026-12-14T23:01:05Z	113	0
+core	2026-12-14T23:01:06Z	45464	0
+desktop-format	2026-12-14T23:01:51Z	194	0
+desktop-clippy	2026-12-14T23:01:51Z	2917	0
+desktop-debug	2026-12-14T23:01:54Z	17113	0
+desktop-release-build	2026-12-14T23:02:11Z	29011	0
+desktop-stock	2026-12-14T23:02:40Z	49650	0
+
+## rust-profile-totals.tsv
+
+stage	phase	passed	failed	ignored	measured	filtered
+core	tests (debug)	219	0	0	0	0
+core	tests (release)	219	0	0	0	0
+desktop-debug	desktop-debug	144	0	0	0	0
+desktop-stock	desktop-stock	144	0	0	0	0
+
+## observations.tsv
+
+stage	phase	observation
+core	workshop tests	ℹ tests 24
+core	workshop tests	ℹ pass 24
+core	workshop tests	ℹ fail 0
+core	workshop tests	ℹ skipped 0
+core	workshop UI tests	ℹ tests 15
+core	workshop UI tests	ℹ pass 15
+core	workshop UI tests	ℹ fail 0
+core	workshop UI tests	ℹ skipped 0
+core	scratch cleanup	verify: all steps passed
+desktop-stock	desktop-stock	input: multiple always
+desktop-stock	desktop-stock	input: multiple waiting
+desktop-stock	desktop-stock	input: focus always
+desktop-stock	desktop-stock	input: focus waiting
+desktop-stock	desktop-stock	input: mixed always
+desktop-stock	desktop-stock	input: mixed waiting
+desktop-stock	desktop-stock	input: interleaved always
+desktop-stock	desktop-stock	input: interleaved waiting
+desktop-stock	desktop-stock	input: frames always
+desktop-stock	desktop-stock	input: frames waiting
+desktop-stock	desktop-stock	input: frames-touch always
+desktop-stock	desktop-stock	input: frames-touch waiting
+
+## rust-suite-counts.tsv
+
+stage	phase	suite	verdict	passed	failed	ignored	measured	filtered
+core	tests (debug)	unittests src/lib.rs	ok	29	0	0	0	0
+core	tests (debug)	tests/bridge_route.rs	ok	4	0	0	0	0
+core	tests (debug)	tests/connection_cases.rs	ok	3	0	0	0	0
+core	tests (debug)	tests/create_project.rs	ok	6	0	0	0	0
+core	tests (debug)	tests/graded_contacts.rs	ok	8	0	0	0	0
+core	tests (debug)	tests/graded_floors.rs	ok	11	0	0	0	0
+core	tests (debug)	tests/graded_planes.rs	ok	7	0	0	0	0
+core	tests (debug)	tests/graded_project.rs	ok	7	0	0	0	0
+core	tests (debug)	tests/kernel.rs	ok	11	0	0	0	0
+core	tests (debug)	tests/layout.rs	ok	4	0	0	0	0
+core	tests (debug)	tests/movement_routes.rs	ok	1	0	0	0	0
+core	tests (debug)	tests/project.rs	ok	21	0	0	0	0
+core	tests (debug)	tests/reachability.rs	ok	13	0	0	0	0
+core	tests (debug)	tests/storage.rs	ok	4	0	0	0	0
+core	tests (debug)	tests/structural_history.rs	ok	9	0	0	0	0
+core	tests (debug)	tests/traversal.rs	ok	30	0	0	0	0
+core	tests (debug)	unittests src/lib.rs	ok	0	0	0	0	0
+core	tests (debug)	tests/session.rs	ok	50	0	0	0	0
+core	tests (debug)	bdrpg	ok	1	0	0	0	0
+core	tests (debug)	editor_model	ok	0	0	0	0	0
+core	tests (release)	unittests src/lib.rs	ok	29	0	0	0	0
+core	tests (release)	tests/bridge_route.rs	ok	4	0	0	0	0
+core	tests (release)	tests/connection_cases.rs	ok	3	0	0	0	0
+core	tests (release)	tests/create_project.rs	ok	6	0	0	0	0
+core	tests (release)	tests/graded_contacts.rs	ok	8	0	0	0	0
+core	tests (release)	tests/graded_floors.rs	ok	11	0	0	0	0
+core	tests (release)	tests/graded_planes.rs	ok	7	0	0	0	0
+core	tests (release)	tests/graded_project.rs	ok	7	0	0	0	0
+core	tests (release)	tests/kernel.rs	ok	11	0	0	0	0
+core	tests (release)	tests/layout.rs	ok	4	0	0	0	0
+core	tests (release)	tests/movement_routes.rs	ok	1	0	0	0	0
+core	tests (release)	tests/project.rs	ok	21	0	0	0	0
+core	tests (release)	tests/reachability.rs	ok	13	0	0	0	0
+core	tests (release)	tests/storage.rs	ok	4	0	0	0	0
+core	tests (release)	tests/structural_history.rs	ok	9	0	0	0	0
+core	tests (release)	tests/traversal.rs	ok	30	0	0	0	0
+core	tests (release)	unittests src/lib.rs	ok	0	0	0	0	0
+core	tests (release)	tests/session.rs	ok	50	0	0	0	0
+core	tests (release)	bdrpg	ok	1	0	0	0	0
+core	tests (release)	editor_model	ok	0	0	0	0	0
+desktop-debug	desktop-debug	unittests src/main.rs	ok	144	0	0	0	0
+desktop-stock	desktop-stock	unittests src/main.rs	ok	144	0	0	0	0
+
+## inputs.sha256
+
+db8335fca5832a865b5ab55f7f429aa29db7ad2e8b3c77f2f0184cf294677b1b  Cargo.toml
+ca6caa9a48a46a5e47fae38cf809ee08d2c017bf723ebc6205f76ee909ea3313  Cargo.lock
+632fdb7220fecaf88be9488df9e2add61090835f05d474b31386365a6c26f171  desktop/Cargo.toml
+f9fce6d72fec55eeea8586edb90814495fd4ef4c6324bb07a0e8d3bbe68e2eae  desktop/Cargo.lock
+5d40072e294b70643d388b14745ef3738e11d43ec78c2c63c99c1aca7deb3ee3  rust-toolchain.toml
+06928d9a83db8b86f4e55cd502adbfbf7469d7f125ccf94bd4603228cd05a31c  tools/verify.sh
+2af04af35d4c38d892c62eea4551091eec8f8007bc7ac0aeab2db5721e431199  tools/verify-desktop.sh
+
+## present-artifacts.sha256
+
+25f9dc8e6bcbe62c53c95c7753ed91f4b162bf39263823ce75f1472cf66c4164  target/Passage Workshop.html
+d66651fb5453248b6ca894f76de59dfbab778c63a2e3db9b9fa443d2d70d9b24  desktop/target/release/bdrpg-editor

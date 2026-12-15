@@ -1,0 +1,158 @@
+eaf915fa10726845b3618fd4fa2c44d41ef95265
+3ab067945d45f73870fbe3d44df8ae885071b6c2
+rustc 1.100.1 (20ddd0171 2026-11-25)
+
+running 2 tests
+test project::destination_version_tests::known_older_and_unknown_versions_keep_their_classification ... ok
+test project::destination_version_tests::graded_versions_require_a_separate_new_folder ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out
+
+
+running 6 tests
+test failed_encoding_leaves_no_project_or_staging_files ... ok
+test only_a_complete_project_appears_at_the_new_name ... ok
+test refuses_an_empty_folder_created_during_encoding ... ok
+test refuses_occupied_names_before_encoding_even_for_dangling_links ... ok
+test refuses_paths_that_fit_the_folder_but_not_its_manifest ... ok
+test the_first_published_project_wins ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 8 tests
+test a_ramp_does_not_intrude_into_an_old_flights_arrival_or_interior ... ok
+test an_overhead_flight_can_block_the_ramp_without_being_changed_or_suppressing_its_shape ... ok
+test blocker_first_contact_does_not_round_distinct_early_entries_into_a_tie ... ok
+test exact_first_ramp_contact_orders_distinct_entries_then_breaks_a_tie_by_rank ... ok
+test exact_roof_tangency_on_a_ramp_is_clear_after_translation_and_in_reverse ... ok
+test removing_a_flat_half_does_not_change_a_preexisting_flight_verdict ... ok
+test tiny_positive_overlap_does_not_disappear_at_large_signed_coordinates ... ok
+test toggling_a_distant_ramp_keeps_the_existing_ordinary_clearance_result ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 11 tests
+test a_low_roof_on_only_the_ramp_never_falls_back_to_the_clear_step ... ok
+test a_single_smooth_link_joins_the_two_authored_centers_and_keeps_the_next_step ... ok
+test a_steep_request_and_an_existing_flight_keep_their_old_behavior ... ok
+test a_wall_or_ambiguous_stack_never_selects_a_ramp_or_opens_a_route ... ok
+test entered_tenths_do_not_round_to_the_canvas_band_or_change_old_wire_values ... ok
+test odd_dimensions_and_signed_map_limits_keep_the_ramp_clear_both_ways ... ok
+test odd_increment_uses_exact_reach_and_clearance_before_permission ... ok
+test one_move_per_real_tile_space_with_exact_tenths ... ok
+test smooth_is_an_undoable_floor_preference_not_a_second_identity ... ok
+test stepped_fronts_belong_only_to_clear_unambiguous_ordinary_rises ... ok
+test the_upper_lintel_grazes_a_ramp_at_full_height_and_blocks_one_mm_short ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 7 tests
+test a_side_step_checks_its_actual_rise_without_creating_or_redirecting_a_link ... ok
+test a_thin_profile_preserves_an_underpass_and_still_checks_actual_headroom ... ok
+test continuous_smooth_run_uses_center_anchors_and_actual_support_through_each_stop ... ok
+test entering_the_toe_and_a_side_joins_the_same_supported_standing_pose ... ok
+test exact_standing_clearance_uses_supported_foot_at_toe_middle_and_crest ... ok
+test intersecting_profiles_are_dormant_but_opposite_halves_can_share_a_real_center ... ok
+test roof_exact_fit_and_one_mm_overlap_follow_the_highest_support ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 7 tests
+test a_dormant_smooth_override_alone_selects_v3_through_undo_redo_and_reopen ... ok
+test a_fixed_graded_project_keeps_signed_tenths_metadata_and_retired_ids ... ok
+test a_new_project_uses_tenths_only_for_maps_that_need_them ... ok
+test a_whole_only_source_can_still_be_v3 ... ok
+test one_fractional_custom_surface_keeps_v3_even_with_no_smooth_tiles ... ok
+test v3_rejects_ambiguous_or_invalid_heights_and_smooth_owners ... ok
+test v3_requires_an_explicit_smooth_uphill_field ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 5 tests
+test a_promoted_landing_cannot_bypass_clearance_by_taking_a_flight_or_portal ... ok
+test a_tiny_positive_subdivision_overlap_cannot_become_a_clear_flat_landing ... ok
+test promoted_walk_orders_real_contacts_by_direction_before_permission ... ok
+test promotion_follows_disagreeing_landings_but_not_beyond_an_agreeing_endpoint ... ok
+test rear_and_side_landings_share_exact_grazing_with_every_incident_walk ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 11 tests
+test a_fresh_graded_copy_can_be_saved_again_after_reopening_with_whole_levels ... ok
+test a_stale_cooperative_editor_cannot_save_over_a_newer_revision ... ok
+test a_stale_model_cannot_borrow_a_fresh_binding_for_the_same_path ... ok
+test an_independently_reopened_binding_stays_with_its_own_document ... ok
+test an_overlapping_cooperative_save_never_enters_the_write_phase ... ok
+test deliberately_created_copies_of_one_document_keep_separate_valid_bindings ... ok
+test different_bytes_on_the_same_inode_and_timestamp_are_refused ... ok
+test independently_created_identical_documents_cannot_swap_bindings ... ok
+test moving_the_identical_manifest_into_a_different_directory_does_not_preserve_binding ... ok
+test readable_unmarked_unknown_and_mixed_copies_do_not_authorize_save ... ok
+test removed_replaced_or_unreadable_manifests_are_never_recreated ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 6 tests
+test fractional_strokes_and_fill_edit_only_the_exact_level_in_the_edit_band ... ok
+test graded_copy_switches_only_after_publication_and_keeps_the_map_and_history ... ok
+test smooth_paint_default_adds_fill_preferences_in_one_revision ... ok
+test smooth_paint_default_is_shared_without_persisting_or_changing_dirty_state ... ok
+test smooth_paint_default_latches_for_wide_strokes_and_only_changes_new_ids ... ok
+test smooth_paint_default_leaves_no_partial_preference_after_rejection ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 48 filtered out
+
+
+running 43 tests
+test canvas::view_band_extreme_neighbors_do_not_wrap_or_round_into_editability ... ok
+test canvas::view_band_frames_whole_groups_but_erase_only_previews_the_exact_height ... ok
+test canvas::view_band_walls_project_one_side_and_hiding_generated_reveals_painted_sides ... ok
+test canvas::view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors ... ok
+test dialogs::copy::tests::graded_copy_requires_an_explicit_click_and_preserves_the_source_and_selection ... ok
+test dialogs::copy::tests::marked_graded_copy_keeps_pending_edits_while_the_copy_is_busy ... ok
+test dialogs::copy::tests::marked_graded_copy_refuses_an_outside_save_until_deliberate_reopen ... ok
+test dialogs::copy::tests::marked_graded_copy_uses_normal_save_repeatedly_and_after_reopen ... ok
+test dialogs::copy::tests::unmarked_graded_source_keeps_save_and_save_as_create_only ... ok
+test inspect::tests::view_band_prefers_its_own_floors_then_neighbours_with_exact_lower_ties ... ok
+test preview::panel::tests::plane_camera_cannot_launch_or_follow_at_old_center_headroom ... ok
+test preview::panel::tests::plane_camera_launches_stops_turns_and_resumes_on_the_shared_profile ... ok
+test preview::route::tests::plane_camera_leaves_ordinary_step_door_and_stair_tape_bytes_unchanged ... ok
+test preview::route::tests::plane_camera_matches_the_supported_position_even_when_stopped_or_turning ... ok
+test preview::route::tests::plane_camera_preserves_a_step_before_a_marked_run ... ok
+test preview::route::tests::plane_camera_reaches_a_raised_side_anchor_without_a_snap ... ok
+test preview::route::tests::plane_camera_reports_the_upper_lintel_before_permission_and_stays_put ... ok
+test preview::scene::tests::a_local_legacy_flight_protects_the_grade_but_a_distant_one_does_not ... ok
+test preview::scene::tests::authored_flanks_and_local_stacks_keep_the_original_blocks ... ok
+test preview::scene::tests::both_flank_silhouettes_follow_the_same_line_in_both_finishes ... ok
+test preview::scene::tests::both_inside_walls_cover_the_join_with_the_smooth_finish ... ok
+test preview::scene::tests::clockwise_turn_reveals_the_east_door_in_front_of_the_far_wall ... ok
+test preview::scene::tests::contact_visibility_is_geometric_and_stable_while_walking_the_lane ... ok
+test preview::scene::tests::courses_follow_world_elevation_across_a_corner_at_the_grid_limit ... ok
+test preview::scene::tests::crest_trim_keeps_both_original_wall_widths_bases_and_flat_ends ... ok
+test preview::scene::tests::inside_faces_meet_the_true_plane_without_closing_exterior_or_underpass_air ... ok
+test preview::scene::tests::no_daylight_at_the_wall_base_from_either_normal_eye_approach ... ok
+test preview::scene::tests::one_planar_floor_replaces_both_wedges_and_the_middle_landing ... ok
+test preview::scene::tests::smooth_uphill_projects_a_thin_plane_with_real_open_space_below ... ok
+test preview::scene::tests::stair_fronts_join_the_treads_without_closing_the_sides ... ok
+test preview::scene::tests::step_fronts_join_only_the_two_levels_in_all_four_directions ... ok
+test preview::scene::tests::the_flight_adds_treads_below_two_overlapping_floors ... ok
+test shortcuts::tests::palette_dismissals_cannot_pick_another_tool_or_edit_the_map ... ok
+test workspace::elevation::tests::paint_elevation_tab_keeps_native_focus_and_passes_the_suffix_on ... ok
+test workspace::inventory::tests::plane_camera_shows_the_full_reason_for_a_crossing_flight ... ok
+test workspace::tests::paint_elevation_tab_activates_exterior_walls_only_after_navigation ... ok
+test workspace::tests::paint_elevation_tab_commits_only_the_preceding_edits ... ok
+test workspace::tests::paint_elevation_tab_refuses_an_invalid_draft_without_authoring_at_the_previous_level ... ok
+test workspace::tests::paint_elevation_tab_repeats_preserve_the_edit_before_the_first_tab ... ok
+test workspace::tests::paint_elevation_tab_uses_the_submitted_edits_for_floor_and_fill ... ok
+test workspace::tests::smooth_brush_is_shared_by_floor_fill_bands_and_tabs_without_editing ... ok
+test workspace::tests::smooth_brush_tab_and_first_typed_press_create_one_undoable_floor_or_fill ... ok
+test workspace::tests::view_band_picks_and_cycles_the_drawn_stack_without_moving_the_brush ... ok
+
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 134 filtered out

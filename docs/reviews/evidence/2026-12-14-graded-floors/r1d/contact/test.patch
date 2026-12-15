@@ -1,0 +1,37 @@
+diff --git i/desktop/src/preview/scene.rs w/desktop/src/preview/scene.rs
+index e594dbc..d5b1693 100644
+--- i/desktop/src/preview/scene.rs
++++ w/desktop/src/preview/scene.rs
+@@ -596,6 +596,32 @@ mod tests {
+         );
+     }
+
++    #[test]
++    fn both_inside_walls_cover_the_join_with_the_smooth_finish() {
++        let eye = [1., 1.65, 5.];
++        let view = |walls| render(&equal_rises(true, walls).compile(), eye, 0., [768, 432]);
++        let image = view(true);
++        let floor = view(false);
++        let focal = 384. / 40_f64.to_radians().tan();
++        let face = EXTERIOR.lerp_to_gamma(VOID, 0.2);
++        let mut leaks = Vec::new();
++        // The 0.15 m join lands on pixel centers. All three rows miss the
++        // mortar lines. The first floor pixel follows the actual incline.
++        for (left, join, first_floor) in [(304, 348, 354), (307, 343, 347)] {
++            let fog = 0.9 * focal / (383.5 - left as f64) / 48.;
++            let wall = face.lerp_to_gamma(VOID, (fog * (2. - fog)) as f32);
++            for col in [left, 767 - left] {
++                for row in join - 1..=join + 1 {
++                    if image[(col, row)] != wall {
++                        leaks.push((col, row, image[(col, row)], wall));
++                    }
++                }
++                assert_eq!(image[(col, first_floor)], floor[(col, first_floor)]);
++            }
++        }
++        assert!(leaks.is_empty(), "column, row, actual, wall: {leaks:?}");
++    }
++
+     #[test]
+     fn inside_faces_meet_the_true_plane_without_closing_exterior_or_underpass_air() {
+         let base = equal_rises(true, true);

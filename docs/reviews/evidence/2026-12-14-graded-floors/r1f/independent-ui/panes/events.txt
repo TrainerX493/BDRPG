@@ -1,0 +1,310 @@
+launch lane --size 1280x720 --scale 1 --view 0.5,-0.5,12 --elevation 0 --color-elevations on
+m 165 15 0.25
+shot Floor-first-start 85ebe7d2589a4b7808feef9d3eb6bf2c4e63ef90dca74b7a30f91a6b387b2d0f
+m 208 310 0.2
+b 0 1 0.12
+m 215 310 0.1
+m 285 310 0.3
+b 0 0 0.3
+m 165 15 0.25
+shot Floor-first-resized 875a90904951d1e042795cd8f26d865dee59f1403a705b2475e63375f3f7f08f
+m 441 34 0.06
+b 0 1 0.06
+b 0 0 0.2
+k 29 1 0.06
+k 30 1 0.025
+k 30 0 0.01
+k 29 0 0.19
+k 12 1 0.025
+k 12 0 0.045
+k 2 1 0.025
+k 2 0 0.045
+k 2 1 0.025
+k 2 0 0.045
+k 52 1 0.025
+k 52 0 0.045
+k 8 1 0.025
+k 8 0 0.045
+m 667 384 0.22
+shot Floor-first-before c0f6a2a68dadbcde8bd1f1e09537844d8ecd9bc6f266418e6e08c183ac9af69e
+m 667 384 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot Floor-first-after bfd4cc6210b4e09987dee7440124f2e75bc953afbf9fc5bbaa8b72a8366346c1
+m 103 61 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot Floor-first-outliner 11811bd1e9f6e8e61be37045a02baed32f13c1439575ef380d070262c5c98920
+launch lane --size 1280x720 --scale 1 --view 0.5,-0.5,12 --elevation 0 --color-elevations on
+m 165 15 0.25
+shot Floor-settled-start 85ebe7d2589a4b7808feef9d3eb6bf2c4e63ef90dca74b7a30f91a6b387b2d0f
+m 208 310 0.2
+b 0 1 0.12
+m 215 310 0.1
+m 285 310 0.3
+b 0 0 0.3
+m 165 15 0.25
+shot Floor-settled-resized 875a90904951d1e042795cd8f26d865dee59f1403a705b2475e63375f3f7f08f
+m 441 34 0.06
+b 0 1 0.06
+b 0 0 0.2
+k 29 1 0.06
+k 30 1 0.025
+k 30 0 0.01
+k 29 0 0.19
+k 12 1 0.025
+k 12 0 0.045
+k 2 1 0.025
+k 2 0 0.045
+k 2 1 0.025
+k 2 0 0.045
+k 52 1 0.025
+k 52 0 0.045
+k 8 1 0.025
+k 8 0 0.045
+k 28 1 0.025
+k 28 0 0.26
+m 667 394 0.22
+shot Floor-settled-before d79d332c069c22d5e1efb3dff2c345a6247c9296cbae74c8905bec6109f9e2ce
+m 667 394 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot Floor-settled-after 7a38804d2a74cef8c8048c312278068b0b0a1313bf191988122ff07d83d716c9
+m 103 61 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot Floor-settled-outliner 4a4cbd51ff21f43d8e10eba3bc197a63649b462cb4460e961035cd0650c8e1c3
+launch lane --size 1280x720 --scale 1 --view 0.5,-0.5,12 --elevation 0 --color-elevations on
+m 165 15 0.25
+shot Fill-first-start 85ebe7d2589a4b7808feef9d3eb6bf2c4e63ef90dca74b7a30f91a6b387b2d0f
+m 366 34 0.06
+b 0 1 0.06
+b 0 0 0.2
+k 29 1 0.06
+k 30 1 0.025
+k 30 0 0.01
+k 29 0 0.19
+k 12 1 0.025
+k 12 0 0.045
+k 2 1 0.025
+k 2 0 0.045
+k 2 1 0.025
+k 2 0 0.045
+k 52 1 0.025
+k 52 0 0.045
+k 8 1 0.025
+k 8 0 0.045
+k 28 1 0.025
+k 28 0 0.26
+m 630 372 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 642 384 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 630 396 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 618 384 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 366 34 0.06
+b 0 1 0.06
+b 0 0 0.2
+k 29 1 0.06
+k 30 1 0.025
+k 30 0 0.01
+k 29 0 0.19
+k 11 1 0.025
+k 11 0 0.045
+k 52 1 0.025
+k 52 0 0.045
+k 11 1 0.025
+k 11 0 0.045
+k 28 1 0.025
+k 28 0 0.26
+m 21 388 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 208 310 0.2
+b 0 1 0.12
+m 215 310 0.1
+m 273 310 0.3
+b 0 0 0.3
+m 165 15 0.25
+shot Fill-first-resized c4f6121d8ff4bcfdc56efae87e2682804b57fb7c64772038cc56861e806b6860
+m 429 34 0.06
+b 0 1 0.06
+b 0 0 0.2
+k 29 1 0.06
+k 30 1 0.025
+k 30 0 0.01
+k 29 0 0.19
+k 12 1 0.025
+k 12 0 0.045
+k 2 1 0.025
+k 2 0 0.045
+k 2 1 0.025
+k 2 0 0.045
+k 52 1 0.025
+k 52 0 0.045
+k 8 1 0.025
+k 8 0 0.045
+m 661 384 0.22
+shot Fill-first-before 28da79a9c6bbabb27177349dccb4e90c78619fbfe97bb2a56b58905e532734aa
+m 661 384 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot Fill-first-after 84c8a0407a2159fe4f63699a46f597a89da1f2c75d1c312557c2003c650213a0
+m 103 61 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot Fill-first-outliner cc6ba1dbc7a150ae18916775e7824d6132f43e136416d1a8defc2969d402aeb3
+launch lane --size 1280x720 --scale 1 --view 0.5,-0.5,12 --elevation 0 --color-elevations on
+m 165 15 0.25
+shot Fill-settled-start 85ebe7d2589a4b7808feef9d3eb6bf2c4e63ef90dca74b7a30f91a6b387b2d0f
+m 366 34 0.06
+b 0 1 0.06
+b 0 0 0.2
+k 29 1 0.06
+k 30 1 0.025
+k 30 0 0.01
+k 29 0 0.19
+k 12 1 0.025
+k 12 0 0.045
+k 2 1 0.025
+k 2 0 0.045
+k 2 1 0.025
+k 2 0 0.045
+k 52 1 0.025
+k 52 0 0.045
+k 8 1 0.025
+k 8 0 0.045
+k 28 1 0.025
+k 28 0 0.26
+m 630 372 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 642 384 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 630 396 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 618 384 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 366 34 0.06
+b 0 1 0.06
+b 0 0 0.2
+k 29 1 0.06
+k 30 1 0.025
+k 30 0 0.01
+k 29 0 0.19
+k 11 1 0.025
+k 11 0 0.045
+k 52 1 0.025
+k 52 0 0.045
+k 11 1 0.025
+k 11 0 0.045
+k 28 1 0.025
+k 28 0 0.26
+m 21 388 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 208 310 0.2
+b 0 1 0.12
+m 215 310 0.1
+m 273 310 0.3
+b 0 0 0.3
+m 165 15 0.25
+shot Fill-settled-resized c4f6121d8ff4bcfdc56efae87e2682804b57fb7c64772038cc56861e806b6860
+m 429 34 0.06
+b 0 1 0.06
+b 0 0 0.2
+k 29 1 0.06
+k 30 1 0.025
+k 30 0 0.01
+k 29 0 0.19
+k 12 1 0.025
+k 12 0 0.045
+k 2 1 0.025
+k 2 0 0.045
+k 2 1 0.025
+k 2 0 0.045
+k 52 1 0.025
+k 52 0 0.045
+k 8 1 0.025
+k 8 0 0.045
+k 28 1 0.025
+k 28 0 0.26
+m 661 394 0.22
+shot Fill-settled-before 66e9222f9c892fdba02d8d92999262ba6a7db35f7a40f2a3a4f70e43bc3924f2
+m 661 394 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot Fill-settled-after 8d89f8cc4586445bde07f317cdb99a579c09b1898f099292dfe70388090f8da1
+m 103 61 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot Fill-settled-outliner 3bb13fd813d6f081b0c2a1b5d9f7bb50bb45d7d2adcf6752e01513a8a1cca4c5
+launch lane --size 1280x720 --scale 1.5 --view 0.5,-0.5,40 --elevation 0 --color-elevations on
+m 165 15 0.25
+shot cross-1280x720-floor 3abc826136b98516291bf9d8bb1c5e2e6ff3da8381df5153adf3a8c91bb946da
+m 549 51 0.06
+b 0 1 0.06
+b 0 0 0.2
+k 29 1 0.06
+k 30 1 0.025
+k 30 0 0.01
+k 29 0 0.19
+k 12 1 0.025
+k 12 0 0.045
+k 2 1 0.025
+k 2 0 0.045
+k 3 1 0.025
+k 3 0 0.045
+m 625 423 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot cross-1280x720-first-press 5600489f6cf3434a6c570ffb69e5a8382dd5aa381dad0cc5c2383b165dceff02
+m 31 580 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot cross-1280x720-fill baf0b3be5eb9c636cc3391a81c5ab28057fec2b95489f8573c493ffaeb9c5139
+launch lane --size 1366x768 --scale 1 --view 0.5,-0.5,40 --elevation 0 --color-elevations on
+m 165 15 0.25
+shot cross-1366x768-floor f99eea94892d7ac61115735fec76034b677b01e2b4bf5b6e241d0051c813ab11
+m 366 34 0.06
+b 0 1 0.06
+b 0 0 0.2
+k 29 1 0.06
+k 30 1 0.025
+k 30 0 0.01
+k 29 0 0.19
+k 12 1 0.025
+k 12 0 0.045
+k 2 1 0.025
+k 2 0 0.045
+k 3 1 0.025
+k 3 0 0.045
+m 673 423 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot cross-1366x768-first-press 33c7ddfd9ef3466c1a53305f22c60e4ba394d95f549eac11cff6b4825bf0154e
+m 21 387 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot cross-1366x768-fill 28145151343d9567499958b79bfb94e5acb9c19b843a70888409981f42ca5fa2

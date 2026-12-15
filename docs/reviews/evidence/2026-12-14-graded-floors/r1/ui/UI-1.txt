@@ -1,0 +1,19 @@
+BDRPG #111, R1 UI-1: first canvas press while editing Elevation
+Head 8927b57b695cff70c757e132d9d7af97ec0837b5, tree 6d8a5aa042e55fd5ed1c91bdaaa71c7055a3e00b
+Base a553bb85db7043ac52cc24bfbee22d78d5fda7a0
+Release executable SHA-256 d2b92b1061df696d514e574448036df9b2b1a9f6f13f075a804899e072e02ab3 (default features)
+Disposable synthetic examples only, no save required. Private headless Wayland seat, window-local physical pixels, dark style, US keys. Click = press ~50 ms, release, wait ~190 ms. The field stays focused until the first canvas press. Move the pointer away for screenshots without clicking.
+
+Floor (blur1, blur15): launch each size independently.
+bdrpg-editor legacy-lane --size 1280x720 --scale 1 --elevation 0 --view 0.5,-0.5,56 --color-elevations on
+bdrpg-editor legacy-lane --size 1366x768 --scale 1.5 --elevation 0 --view 0.5,-0.5,56 --color-elevations on
+Coordinates given as 1x / 1.5x:
+1. Click Elevation (378,34) / (567,51), Ctrl+A, type -0.6, wait ~250 ms. Do not press Enter. Click (630,428) / (668,497) once. Revision 1, #1 at (0,0) is actually 0.0 although the field now shows -0.6.
+2. Click Elevation, Ctrl+A, type 0.6, press Enter. Click (630,372) / (668,413). Control: revision 2, #2 at (0,-1) is 0.6 as requested.
+3. Click Elevation, Ctrl+A, type 1.29, wait ~250 ms, no Enter. Click (630,316) / (668,329). Warning but revision 3, #3 at (0,-2) is 0.6.
+4. Inspect via (96,61) / (144,92), see *-outliner.png. Order of other frames: open, draft, direct, enter, invalid, after-invalid.
+Expected: valid text must be resolved before dispatch or the press must be consumed; invalid text must not change the map.
+
+Contiguous Fill (fill, fillenter): use a fresh instance for each condition.
+bdrpg-editor ring --size 1280x720 --scale 1 --elevation 0 --view 0.5,-0.5,56 --color-elevations on
+Eight surrounding Tile Spaces are at -0.6, center empty. Select Fill (22,388), click Elevation (378,34), Ctrl+A, type -0.6. Click center (630,428) once without Enter. This claims no closed ring: revision 0, still eight floors. Control: repeat from the unchanged source with Enter after typing and before clicking. Revision 1, nine floors. Ctrl+Z then Ctrl+Y restore eight then nine. See *-fill, *-direct, *-undo and *-redo. No file operations in either probe.

@@ -1,0 +1,320 @@
+use bdrpg::{
+    dungeon::{Dungeon, Edit, NodeId},
+    navigation::{LinkId, Traversal},
+    spatial::{Cell, Elevation, Side},
+};
+use bevy_egui::egui::Color32 as C;
+use std::f64::consts::FRAC_PI_2;
+mod scene;
+const BLACK: C = C::from_rgb(28, 33, 43);
+const WALL: C = C::from_rgb(165, 153, 139);
+const F: [C; 2] = [C::from_rgb(120, 109, 94), C::from_rgb(138, 125, 106)];
+fn fog(c: C, z: f64) -> C {
+    c.lerp_to_gamma(BLACK, (1. - (1. - z / 48.).powi(2)) as f32)
+}
+fn shade(x_normal: bool, y: f64, z: f64, f: f64) -> C {
+    let mut wall = if x_normal {
+        WALL.lerp_to_gamma(BLACK, 0.2)
+    } else {
+        WALL
+    };
+    let size = z / f;
+    if size < 0.5 {
+        let pitch = if size > 0.1 { 1. } else { 0.25 };
+        let joint = (y / pitch).round() * pitch;
+        let power = if joint == joint.round() { 0.42 } else { 0.24 };
+        wall = wall.lerp_to_gamma(
+            BLACK,
+            power * (1.1 - (joint - y).abs() / size).clamp(0., 1.) as f32,
+        );
+    }
+    fog(wall, z)
+}
+#[derive(Default, Debug)]
+struct Stats {
+    images: u32,
+    wall: usize,
+    former_gap: usize,
+    boundary: usize,
+    floor: [usize; 2],
+    toe: usize,
+    crest: usize,
+    far: usize,
+    small: usize,
+    stride: usize,
+    other: usize,
+    controls: usize,
+}
+fn id(i: i32) -> NodeId {
+    NodeId((i + 40) as u64)
+}
+fn lane(rot: i32, n: i32, base: i32, step: i32, smooth: bool, walls: bool) -> Dungeon {
+    let mut a = vec![Edit::SetExteriorWalls(walls)];
+    for i in -26..=n + 26 {
+        let (x, z) = match rot {
+            0 => (0, -i),
+            1 => (i, 0),
+            2 => (0, i),
+            _ => (-i, 0),
+        };
+        let mut cell = Cell::new(x, z, 0);
+        cell.level = Elevation::from_tenths(base + step * i.clamp(0, n)).unwrap();
+        a.push(Edit::Paint(id(i), cell));
+    }
+    if smooth {
+        for i in 0..n {
+            a.push(Edit::SetSmoothUphill(id(i), true));
+        }
+    }
+    Dungeon::default().edited(&a).unwrap()
+}
+fn main() {
+    let original = Dungeon::default()
+        .edited(&[
+            Edit::SetExteriorWalls(true),
+            Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+            Edit::Paint(
+                NodeId(2),
+                Cell {
+                    x: 0,
+                    z: -1,
+                    level: Elevation::from_tenths(6).unwrap(),
+                },
+            ),
+            Edit::Paint(
+                NodeId(3),
+                Cell {
+                    x: 0,
+                    z: -2,
+                    level: Elevation::from_tenths(12).unwrap(),
+                },
+            ),
+            Edit::Paint(NodeId(4), Cell::new(0, 1, 0)),
+            Edit::Paint(NodeId(5), Cell::new(0, 2, 0)),
+            Edit::SetSmoothUphill(NodeId(1), true),
+            Edit::SetSmoothUphill(NodeId(2), true),
+        ])
+        .unwrap()
+        .compile();
+    let img = scene::render(&original, [1., 1.65, 5.], 0., [768, 432]);
+    let f = 384. / 40f64.to_radians().tan();
+    for x in [304, 307, 460, 463] {
+        let d = 0.9 * f / (383.5 - x as f64).abs();
+        let k = (215.5 + 1.5 * f / d).round() as usize;
+        let cutoff = 215.5 + f * (1.65 - 0.075 * (d - 4.)) / d;
+        print!("center x={x} expected seam y={k} wall distance={d:.9} projected incline row={cutoff:.9}");
+        for y in k - 1..=cutoff.ceil() as usize + 2 {
+            let slope = (y as f64 - 215.5) / f;
+            let expect = if (y as f64) < cutoff {
+                shade(true, 1.65 - d * slope, d, f)
+            } else {
+                fog(F[1], 1.95 / (slope + 0.075))
+            };
+            print!(" {y}={:?}", img[(x, y)]);
+            assert_eq!(img[(x, y)], expect);
+        }
+        println!();
+    }
+    let mut counts = Stats::default();
+    for rot in 0..4 {
+        let yaw = rot as f64 * FRAC_PI_2;
+        let world = |t: f64, u: f64, y: f64| match rot {
+            0 => [1. + u, y, 1. - t],
+            1 => [1. + t, y, 1. + u],
+            2 => [1. - u, y, 1. + t],
+            _ => [1. - t, y, 1. - u],
+        };
+        for (n, lo, step) in [(1, -6, 6), (2, 0, 6), (4, -9, 10), (7, -91, 3), (9, -5, 1)] {
+            let d = lane(rot, n, lo, step, true, true);
+            let map = d.compile();
+            let steps = lane(rot, n, lo, step, false, true).compile();
+            let end = 2. * n as f64;
+            let h0 = lo as f64 / 40.;
+            let slope = step as f64 / 80.;
+            let h = |t: f64| h0 + slope * t.clamp(0., end);
+            assert_eq!(map.smooth_runs().len(), 1);
+            assert_eq!(map.step_risers().len(), 0);
+            assert_eq!(steps.step_risers().len(), n as usize);
+            assert_eq!(map.generated_walls(), steps.generated_walls());
+            assert_eq!(map.links(), steps.links());
+            for i in 0..=n {
+                let flats = map.graded_floor_flats(id(i)).unwrap();
+                assert_eq!(flats.len(), usize::from(i == 0 || i == n));
+                let t = 2. * i as f64;
+                assert!((map.standing_center(id(i)).unwrap()[1] - h(t + 0.25)).abs() < 1e-12);
+                for next in [i - 1, i + 1] {
+                    let link = LinkId::Neighbor(id(i), id(next));
+                    assert_eq!(map.traversal(link), Some(&Traversal::Walk));
+                    for &p in map.walk_route(link).unwrap().points() {
+                        let t = match rot {
+                            0 => 1. - p[2],
+                            1 => p[0] - 1.,
+                            2 => p[2] - 1.,
+                            _ => 1. - p[0],
+                        };
+                        assert!((p[1] - h(t + 0.25)).abs() < 1e-12);
+                    }
+                }
+            }
+            for i in 1..=n {
+                for dist in [0.0001, 0.15, 0.89, 0.999] {
+                    let t = 2. * i as f64 - dist;
+                    for side in [-1., 1.] {
+                        let middle = (h(t) + h(t + dist)) * 0.5;
+                        let cross = |u, y| {
+                            scene::render(&map, world(t, u, y), yaw + side * FRAC_PI_2, [37, 21])
+                                [(18, 10)]
+                        };
+                        assert_ne!(cross(0., middle), BLACK);
+                        assert_eq!(cross(0., h(t) - 1e-6), BLACK);
+                        assert_eq!(cross(-side * 0.900001, middle), BLACK);
+                        assert_ne!(cross(-side * 0.899999, middle), BLACK);
+                        assert_eq!(cross(-side * 1.11, middle), BLACK);
+                        counts.controls += 5;
+                    }
+                }
+            }
+            let facing = [Side::North, Side::East, Side::South, Side::West][rot as usize];
+            let subset = d
+                .edited(&[Edit::SetSmoothUphill(id(0), false)])
+                .unwrap()
+                .compile();
+            assert_eq!(subset.step_risers().len(), 1, "{facing:?}");
+            for (t, u, angle, off) in [
+                (-4., 0., 0., 1.65),
+                (-2.3, 0.33, -11., 1.65),
+                (end + 3.1, -0.31, 171., 1.65),
+                (0.2, -0.7, 19., 0.41),
+                (end - 0.3, 0.71, 161., 0.55),
+                (end + 1., 0., 180., 1.65),
+                (1.3, 0., -55., 0.18),
+                (1.2, 0., 53., 0.08),
+                (end - 0.01, 0., 41., 0.17),
+                (-0.02, -0.89999, -50., 0.0003),
+                (end + 0.01, 0.89999, 115., 0.00002),
+                (1.9, 0., 7., 2.91),
+                (end / 2., 0., -37., 2.992),
+                (-46., 0., 0., 1.65),
+                (end + 44., 0., 180., 1.65),
+                (-41., 0.6, -1., 0.88),
+                (end + 45.5, -0.6, 180.7, 0.91),
+                (end / 2., 0., 96., 0.125),
+                (end / 2., 0., -94., 0.135),
+            ] {
+                let eye = h(t + 0.25) + off;
+                let a = angle * std::f64::consts::PI / 180.;
+                let (sa, ca) = a.sin_cos();
+                let [w, ht] = if t.abs() > 35. {
+                    [579, 229]
+                } else {
+                    [338, 211]
+                };
+                let f = 0.5 * w as f64 / 40f64.to_radians().tan();
+                let image = scene::render(&map, world(t, u, eye), yaw + a, [w, ht]);
+                counts.images += 1;
+                for x in 0..w {
+                    let sx = ((x as f64 + 0.5) - 0.5 * w as f64) / f;
+                    let (dt, du) = (ca - sa * sx, sa + ca * sx);
+                    let wall_depth = if du.abs() < 1e-12 {
+                        1e9
+                    } else {
+                        (0.9 * du.signum() - u) / du
+                    };
+                    let v = t + wall_depth * dt;
+                    let floor = h(v);
+                    let base = h(2. * ((v + 1.) / 2.).floor());
+                    for y in 0..ht {
+                        let dy = (0.5 * ht as f64 - 0.5 - y as f64) / f;
+                        let yw = eye + wall_depth * dy;
+                        let mut d = 1e9_f64;
+                        for (intercept, g, left, right) in [
+                            (h0, 0., -53., 0.),
+                            (h0, slope, 0., end),
+                            (h(end), 0., end, 53. + end),
+                        ] {
+                            let depth = (intercept - eye + g * t) / (dy - dt * g);
+                            let at = t + depth * dt;
+                            if depth > 0. && left <= at && at <= right {
+                                d = d.min(depth)
+                            }
+                        }
+                        let b = t + d * dt;
+                        let expected = if d < wall_depth - 1e-9 && d < 48. {
+                            if ((b + 1.).rem_euclid(2.) - 1.).abs() > 1. - 1e-10 {
+                                continue;
+                            }
+                            let parity = (((b + 1.) / 2.).floor() as i64 & 1) as usize;
+                            counts.floor[parity] += 1;
+                            if b < 0. {
+                                counts.toe += 1;
+                            }
+                            if b > end {
+                                counts.crest += 1;
+                            }
+                            fog(F[parity], d)
+                        } else if wall_depth < d - 1e-9
+                            && wall_depth < 48.
+                            && yw > floor + 1e-9
+                            && yw < floor + 3. - 1e-9
+                            && v > -52.89
+                            && v < end + 52.89
+                        {
+                            counts.wall += 1;
+                            if yw < base - 1e-9 {
+                                counts.former_gap += 1;
+                            }
+                            if (yw - base).abs() < 1e-9 {
+                                counts.boundary += 1;
+                            }
+                            shade(rot % 2 == 0, yw, wall_depth, f)
+                        } else if d > 48.
+                            && wall_depth > 48.
+                            && t.abs() > 35.
+                            && dt * (t - end / 2.) < 0.
+                        {
+                            counts.far += 1;
+                            BLACK
+                        } else {
+                            continue;
+                        };
+                        let got = image[(x, y)];
+                        if got != expected {
+                            let diff = got
+                                .to_array()
+                                .into_iter()
+                                .zip(expected.to_array())
+                                .map(|(x, y)| x.abs_diff(y))
+                                .max()
+                                .unwrap();
+                            // Classify exact mortar LOD ties only if the world-space ray
+                            // reproduces that pixel. Depth and material are still required.
+                            let (sy, cy) = (yaw + a).sin_cos();
+                            let delta = [sy + cy * sx, -cy + sy * sx];
+                            let cross = if rot % 2 == 0 { 0 } else { 1 };
+                            let dv = delta[cross];
+                            let at = world(t, u, eye)[cross * 2];
+                            let hit = ((if dv > 0. { 1.9 } else { 0.1 }) - at) / dv;
+                            let alternate = shade(rot % 2 == 0, eye + hit * dy, hit, f);
+                            if wall_depth < d
+                                && ((wall_depth / f) - 0.1).abs() < 1e-12
+                                && (hit - wall_depth).abs() < 1e-10
+                                && alternate == got
+                            {
+                                counts.stride += 1;
+                            } else if diff <= 1 {
+                                counts.small += 1;
+                            } else {
+                                if counts.other < 14 {
+                                    println!("diff r={rot} n={n} t={t} u={u} off={off} a={angle} px={x},{y} z_wall={wall_depth:.12} base={base:.12} height={yw:.12} floor={floor:.12} expected={expected:?} got={got:?}");
+                                }
+                                counts.other += 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    println!("{counts:?}");
+    assert_eq!(counts.other, 0);
+}

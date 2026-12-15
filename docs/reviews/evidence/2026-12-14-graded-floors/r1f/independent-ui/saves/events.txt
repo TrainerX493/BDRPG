@@ -1,0 +1,302 @@
+source (id1, id2, 'd91242710abd5c4b0ab2d09b094a93f21cdca2623c9bc8212ced52df26f7336f')
+launch lane --size 1366x768 --scale 1.5 --view 0.5,-0.5,56 --elevation 0 --color-elevations on
+m 165 15 0.25
+shot initial afbfd8d9f942751241e65c279ff41f6b151ad13aff19a8352a3bac81fdfa5a6a
+inspect initial
+m 340 82 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot brush-enabled e02ca6dda284ac5cfb40b4a2ae0aab86361a3cc271d59e925a160d49eaab7755
+m 550 51 0.06
+b 0 1 0.06
+b 0 0 0.2
+k 29 1 0.06
+k 30 1 0.025
+k 30 0 0.01
+k 29 0 0.19
+k 11 1 0.025
+k 11 0 0.045
+k 52 1 0.025
+k 52 0 0.045
+k 7 1 0.025
+k 7 0 0.045
+m 668 478 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot typed-first-press fda167b5d1a0d6afc8b5f5d0f031092caa8e926ced1e293673e8d22985aed37e
+k 29 1 0.06
+k 31 1 0.025
+k 31 0 0.01
+k 29 0 0.19
+m 165 15 0.25
+shot copy-warning a437a6d0dd4e6427e2c854aa573e38665dee85fb96ca7c6767015bf6a1d5205d
+inspect copy-warning
+k 52 1 0.025
+k 52 0 0.12
+k 53 1 0.025
+k 53 0 0.12
+k 22 1 0.025
+k 22 0 0.045
+k 45 1 0.025
+k 45 0 0.045
+m 165 15 0.25
+shot unused-name ae42e7a17667bb25ece34e654aa0c15e2222a12f3ffb8a521c2f3fdfa0ffa15f
+inspect unused-name
+m 394 463 0.06
+b 0 1 0.06
+b 0 0 0.6
+m 165 15 0.25
+shot created 0cbecb3d01a77d249bc9287f3dc304b47f9a491d47602de80385149547577ed5
+created (id3, id4, 'ad84720a4b0988bb94147171290ddd639a81e3ad6a9de7ea3894f6d74c15f8f2') floors [(1, 0, 0, 6)] smooth [1] copy 1 version 3
+m 550 51 0.06
+b 0 1 0.06
+b 0 0 0.2
+k 29 1 0.06
+k 30 1 0.025
+k 30 0 0.01
+k 29 0 0.19
+k 2 1 0.025
+k 2 0 0.045
+k 52 1 0.025
+k 52 0 0.045
+k 3 1 0.025
+k 3 0 0.045
+m 668 411 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot same-1-dirty 85f6664e55d99165593f6ac2e88b6ab333460651606a10e5356ec7ccb59d324f
+k 29 1 0.06
+k 31 1 0.025
+k 31 0 0.01
+k 29 0 0.19
+m 165 15 0.25
+shot same-1-result e516ca255534b1657d8e5b294bc307e43cf27543411d991d7e933758b43e49ed
+same-1 (id3, id5, 'c1af7a62b114e48c450ee16d45571add0d79fd6d6846ead54413430e3f5b6c82') floors [(1, 0, 0, 6), (2, 0, -1, 12)] smooth [1, 2] copy 1 version 3
+m 550 51 0.06
+b 0 1 0.06
+b 0 0 0.2
+k 29 1 0.06
+k 30 1 0.025
+k 30 0 0.01
+k 29 0 0.19
+k 2 1 0.025
+k 2 0 0.045
+k 52 1 0.025
+k 52 0 0.045
+k 9 1 0.025
+k 9 0 0.045
+m 668 327 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot same-2-dirty 385a95fce10f420aa5eb19b33ef58c02fddc38d3cc404b6fee8fba4d75b2198d
+k 29 1 0.06
+k 31 1 0.025
+k 31 0 0.01
+k 29 0 0.19
+m 165 15 0.25
+shot same-2-result 42f0f9c1fe80bcb02fded1eecb1f4e2edcd4556f841f6ea13152e8570de85080
+same-2 (id3, id6, '358fa7f9ebbd8ab15c7b17015bcaeeb464bed79d6b6621167b8da550a4fc43e4') floors [(1, 0, 0, 6), (2, 0, -1, 12), (3, 0, -2, 18)] smooth [1, 2, 3] copy 1 version 3
+k 29 1 0.06
+k 44 1 0.025
+k 44 0 0.01
+k 29 0 0.19
+m 165 15 0.25
+shot saved-undo 5fb4126b752a1c77f6eaa440391aab5295a990eabe25aeafda0d24cac1071e49
+k 29 1 0.06
+k 21 1 0.025
+k 21 0 0.01
+k 29 0 0.19
+m 165 15 0.25
+shot saved-redo 42f0f9c1fe80bcb02fded1eecb1f4e2edcd4556f841f6ea13152e8570de85080
+launch ux --size 1366x768 --scale 1.5 --view 0.5,-0.5,56 --elevation 0 --color-elevations on
+m 165 15 0.25
+shot reopened 4de72474aba4506a51698f274b949d7af4f6dafb683f07ff48ada182ccff35bd
+m 550 51 0.06
+b 0 1 0.06
+b 0 0 0.2
+k 29 1 0.06
+k 30 1 0.025
+k 30 0 0.01
+k 29 0 0.19
+k 12 1 0.025
+k 12 0 0.045
+k 11 1 0.025
+k 11 0 0.045
+k 52 1 0.025
+k 52 0 0.045
+k 6 1 0.025
+k 6 0 0.045
+m 668 583 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot reopened-1-dirty d504efd78fdb75a9c5794a88af0760442249d12bb68e733f5a2e557b6fc2833a
+k 29 1 0.06
+k 31 1 0.025
+k 31 0 0.01
+k 29 0 0.19
+m 165 15 0.25
+shot reopened-1-result 06b6b5df4c4139d3003217e04c4d7381bf358a64d890edc154187f83949a54bf
+reopened-1 (id3, id7, '5895ef23a49757865d8bcc8f0c40c96b4a166e794882f833050cc0540d603388') floors [(1, 0, 0, 6), (2, 0, -1, 12), (3, 0, -2, 18), (4, 0, 1, -5)] smooth [1, 2, 3] copy 1 version 3
+m 550 51 0.06
+b 0 1 0.06
+b 0 0 0.2
+k 29 1 0.06
+k 30 1 0.025
+k 30 0 0.01
+k 29 0 0.19
+k 12 1 0.025
+k 12 0 0.045
+k 2 1 0.025
+k 2 0 0.045
+k 52 1 0.025
+k 52 0 0.045
+k 11 1 0.025
+k 11 0 0.045
+m 668 667 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot reopened-2-dirty 3471e0bd1b13e3b35e6664f57b0edb477597bf43779c40e7736fa400fade64ea
+k 29 1 0.06
+k 31 1 0.025
+k 31 0 0.01
+k 29 0 0.19
+m 165 15 0.25
+shot reopened-2-result 81a40195de8d7803aa6970842d33ba9027f5b7639c17934a6fe3243d5e464533
+reopened-2 (id3, id8, '26ceee44d2a0da05c00783bbc4d6eb1ac52d518f4c1cdd8399db9fb0515cceb5') floors [(1, 0, 0, 6), (2, 0, -1, 12), (3, 0, -2, 18), (4, 0, 1, -5), (5, 0, 2, -10)] smooth [1, 2, 3] copy 1 version 3
+m 550 51 0.06
+b 0 1 0.06
+b 0 0 0.2
+k 29 1 0.06
+k 30 1 0.025
+k 30 0 0.01
+k 29 0 0.19
+k 12 1 0.025
+k 12 0 0.045
+k 11 1 0.025
+k 11 0 0.045
+k 52 1 0.025
+k 52 0 0.045
+k 5 1 0.025
+k 5 0 0.045
+m 752 583 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot menu-3-dirty 106e043f5826abe3ea10fa90fbc792e4155b1aedf2d16efd5183c38a158db18a
+m 28 17 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot menu-3-menu af500c596d65666688737e7fd39f4e34a5029006b3cfc9b13baf8eec712955d4
+inspect menu-3-menu
+m 54 129 0.06
+b 0 1 0.06
+b 0 0 0.5
+m 165 15 0.25
+shot menu-3-result 621a3298b66e34af8cccf3aa2d0c96ca8073d02ba29588f85dd6032b9d475481
+menu-3 (id3, id9, '7dd7b2a423d6a10722ae430300711879a1320c48bc1f99810576d5a2e7de841c') floors [(1, 0, 0, 6), (2, 0, -1, 12), (3, 0, -2, 18), (4, 0, 1, -5), (5, 0, 2, -10), (6, 1, 1, -4)] smooth [1, 2, 3] copy 1 version 3
+m 28 17 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 56 161 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot save-as-form c432add09219bb93d9a8894b95fb636bec857934b6b8ef5a00bcd0156c2c47b9
+inspect save-as-form
+m 500 461 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 836 583 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot outside-local-draft 3b3fcc0f894f12b8a19d0857856febc13f80db71b6213d33d64d40d713094ea1
+k 29 1 0.06
+k 31 1 0.025
+k 31 0 0.01
+k 29 0 0.19
+m 165 15 0.25
+shot outside-refused 1ec9ab57d108f70aa83bc889303eaceeed7689d46547f9aabc325bf2b018b81c
+outside-bytes-protected (id3, id9, 'ab5c3313b5ee94c0c2858b9f54cfeed94193f99b86463a77c69d1d016b4b4927')
+launch lane --size 1280x720 --scale 1 --view 0.5,-0.5,56 --elevation 0 --color-elevations on
+m 165 15 0.25
+shot initial-1x f78bcefd78d3a98c677772738bbeac41a5e3469839b4fff4a326fad6a660c3e4
+inspect initial-1x
+m 367 34 0.06
+b 0 1 0.06
+b 0 0 0.2
+k 29 1 0.06
+k 30 1 0.025
+k 30 0 0.01
+k 29 0 0.19
+k 12 1 0.025
+k 12 0 0.045
+k 11 1 0.025
+k 11 0 0.045
+k 52 1 0.025
+k 52 0 0.045
+k 7 1 0.025
+k 7 0 0.045
+m 574 426 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 686 426 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 630 370 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 630 482 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot early-floor e89bbb2fe5d5fb27c2190b0c22fb8788a6c0d9d920a4c5bbe32c09d728cb3cb2
+m 21 388 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot fill-before ae28c0f5fb175341981727adc3bdfadf2db1c10f6909ddb8d4acf183d472171b
+inspect fill-before
+m 552 34 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 367 34 0.06
+b 0 1 0.06
+b 0 0 0.2
+k 29 1 0.06
+k 30 1 0.025
+k 30 0 0.01
+k 29 0 0.19
+k 12 1 0.025
+k 12 0 0.045
+k 11 1 0.025
+k 11 0 0.045
+k 52 1 0.025
+k 52 0 0.045
+k 7 1 0.025
+k 7 0 0.045
+m 630 426 0.06
+b 0 1 0.06
+b 0 0 0.2
+m 165 15 0.25
+shot fill-after 49854be30722f5857c59a1c5549b8652f622c78aae674897f4b4248f81123e14
+k 29 1 0.06
+k 44 1 0.025
+k 44 0 0.01
+k 29 0 0.19
+m 165 15 0.25
+shot fill-undo 7cb6d2427a7224828cf7a961b2815dff5fdfeb65b63b063996d2eaabd4f3f69b
+k 29 1 0.06
+k 21 1 0.025
+k 21 0 0.01
+k 29 0 0.19
+m 165 15 0.25
+shot fill-redo 49854be30722f5857c59a1c5549b8652f622c78aae674897f4b4248f81123e14
+source-unchanged (id1, id2, 'd91242710abd5c4b0ab2d09b094a93f21cdca2623c9bc8212ced52df26f7336f')

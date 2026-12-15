@@ -1,0 +1,220 @@
+diff --git a/desktop/src/workspace.rs b/desktop/src/workspace.rs
+index 493bba9..08b4a8b 100644
+--- a/desktop/src/workspace.rs
++++ b/desktop/src/workspace.rs
+@@ -1465,0 +1466,215 @@ mod tests {
++    fn elevation_modified_key(h: &mut Harness<'_, Editor>, key: Key, mods: egui::Modifiers) {
++        h.input_mut()
++            .events
++            .extend([true, false].map(|pressed| egui::Event::Key {
++                key,
++                physical_key: None,
++                pressed,
++                repeat: false,
++                modifiers: mods,
++            }));
++    }
++
++    fn expect_resized_elevation(
++        initial: Option<&str>,
++        ticks: i32,
++        fill: bool,
++        edits: impl Fn(&mut Harness<'_, Editor>, bool),
++    ) {
++        for scale in [1., 1.5] {
++            for (split, delayed) in [(false, false), (false, true), (true, true)] {
++                let root = tempfile::tempdir().unwrap();
++                let mut h = elevation_harness(root.path(), scale);
++                let target = Elevation::from_tenths(ticks).unwrap();
++                let start = if fill {
++                    let session = &mut h.state_mut().session;
++                    session.elevation = target;
++                    for z in -1..=1 {
++                        for x in -1..=1 {
++                            if (x, z) != (0, 0) {
++                                session.begin_stroke((x as f32 + 0.5, z as f32 + 0.5));
++                                assert!(session.finish_stroke().unwrap());
++                            }
++                        }
++                    }
++                    session.elevation = Elevation::from_level(0);
++                    session.tool = Tool::Fill;
++                    session.revision()
++                } else {
++                    0
++                };
++                h.run();
++                if let Some(text) = initial {
++                    begin_elevation_input(&mut h, text);
++                } else {
++                    h.get_by_role(Role::SpinButton).click();
++                }
++                h.run();
++
++                let case = format!(
++                    "{scale}× {initial:?} → {ticks} ticks, split={split}, delayed={delayed}, fill={fill}"
++                );
++                edits(&mut h, split);
++                if delayed {
++                    h.run();
++                    let spinner = h.get_by_role(Role::SpinButton);
++                    let displayed = spinner.accesskit_node().value().unwrap().replace('−', "-");
++                    assert_eq!(
++                        displayed.parse::<Elevation>(),
++                        Ok(target),
++                        "{case}: {displayed}"
++                    );
++                }
++                assert_eq!(h.state().session.revision(), start, "{case}");
++                let pos = tile_center(&h, 0, 0);
++                elevation_button(&mut h, pos, true);
++                if split {
++                    h.step();
++                }
++                elevation_button(&mut h, pos, false);
++                h.run();
++
++                let cell = bdrpg::spatial::Cell {
++                    x: 0,
++                    z: 0,
++                    level: target,
++                };
++                let s = &mut h.state_mut().session;
++                assert_eq!(s.elevation, target, "{case}");
++                let id = s.map().dungeon().at(cell).expect(&case);
++                assert_eq!(id.0, if fill { 9 } else { 1 }, "{case}");
++                assert_eq!(s.revision(), start + 1, "{case}");
++                assert!(s.undo());
++                assert!(s.map().dungeon().at(cell).is_none(), "{case}");
++                assert!(s.redo());
++                assert_eq!(s.map().dungeon().at(cell), Some(id), "{case}");
++            }
++        }
++    }
++
++    #[test]
++    fn paint_elevation_nudge_preserves_initial_selection_when_sign_appears() {
++        expect_resized_elevation(None, 10, false, |h, split| {
++            ordered_draft(h, split, |h| elevation_keys(h, &[Key::ArrowDown]));
++            h.input_mut().events.push(egui::Event::Text("1".into()));
++        });
++    }
++
++    #[test]
++    fn paint_elevation_nudge_resizes_whole_selection_in_both_directions() {
++        for (initial, arrows, replacement, expected) in [
++            ("3", &[Key::ArrowUp][..], "6", 60),
++            ("0.0", &[Key::ArrowDown][..], "1", 10),
++            ("9.9", &[Key::ArrowUp][..], "1.2", 12),
++            ("−9.9", &[Key::ArrowDown][..], "1", 10),
++            ("10.0", &[Key::ArrowDown][..], "8.1", 81),
++            ("−0.1", &[Key::ArrowUp][..], "2", 20),
++            ("10.0", &[Key::ArrowDown, Key::ArrowUp][..], "1", 10),
++        ] {
++            for reverse in [false, true] {
++                expect_resized_elevation(Some(initial), expected, false, |h, split| {
++                    ordered_draft(h, split, |h| {
++                        if reverse {
++                            elevation_keys(h, &[Key::End]);
++                            elevation_modified_key(h, Key::Home, egui::Modifiers::SHIFT);
++                        } else {
++                            elevation_select_all(h);
++                        }
++                    });
++                    for &key in arrows {
++                        ordered_draft(h, split, |h| elevation_keys(h, &[key]));
++                    }
++                    h.input_mut().events.push(if reverse {
++                        egui::Event::Paste(replacement.into())
++                    } else {
++                        egui::Event::Text(replacement.into())
++                    });
++                });
++            }
++        }
++    }
++
++    #[test]
++    fn paint_elevation_nudge_keeps_end_caret_through_carry_and_sign_changes() {
++        for (initial, key, expected) in [
++            ("9.9", Key::ArrowUp, 104),
++            ("0.0", Key::ArrowDown, -4),
++            ("−9.9", Key::ArrowDown, -104),
++            ("10.0", Key::ArrowDown, 94),
++            ("−0.1", Key::ArrowUp, 4),
++        ] {
++            expect_resized_elevation(Some(initial), expected, false, |h, split| {
++                ordered_draft(h, split, |h| elevation_keys(h, &[key]));
++                ordered_draft(h, split, |h| elevation_keys(h, &[Key::Backspace]));
++                h.input_mut().events.push(egui::Event::Text("4".into()));
++            });
++        }
++    }
++
++    #[test]
++    fn paint_elevation_nudge_preserves_start_and_place_value_carets() {
++        for (initial, arrow, movement, delete, text, expected) in [
++            ("0.0", Key::ArrowDown, &[Key::Home][..], Key::Delete, "", 1),
++            (
++                "0.0",
++                Key::ArrowDown,
++                &[Key::ArrowLeft][..],
++                Key::Delete,
++                "4",
++                -4,
++            ),
++            (
++                "9.9",
++                Key::ArrowUp,
++                &[Key::ArrowLeft][..],
++                Key::Delete,
++                "4",
++                104,
++            ),
++            (
++                "10.0",
++                Key::ArrowDown,
++                &[Key::ArrowLeft; 2][..],
++                Key::Backspace,
++                "4",
++                49,
++            ),
++        ] {
++            expect_resized_elevation(Some(initial), expected, false, |h, split| {
++                ordered_draft(h, split, |h| elevation_keys(h, movement));
++                ordered_draft(h, split, |h| elevation_keys(h, &[arrow]));
++                ordered_draft(h, split, |h| elevation_keys(h, &[delete]));
++                if !text.is_empty() {
++                    h.input_mut().events.push(egui::Event::Text(text.into()));
++                }
++            });
++        }
++    }
++
++    #[test]
++    fn paint_elevation_nudge_keeps_directed_selection_for_first_fill() {
++        for reverse in [false, true] {
++            expect_resized_elevation(Some("0.1"), -6, true, |h, split| {
++                ordered_draft(h, split, |h| {
++                    if reverse {
++                        elevation_modified_key(h, Key::Home, egui::Modifiers::SHIFT);
++                    } else {
++                        elevation_select_all(h);
++                    }
++                });
++                for _ in 0..2 {
++                    ordered_draft(h, split, |h| elevation_keys(h, &[Key::ArrowDown]));
++                }
++                if reverse {
++                    // Move the active (left) edge right by one; keep the new minus sign.
++                    ordered_draft(h, split, |h| {
++                        elevation_modified_key(h, Key::ArrowRight, egui::Modifiers::SHIFT)
++                    });
++                }
++                h.input_mut().events.push(egui::Event::Text(
++                    if reverse { "0.6" } else { "−0.6" }.into(),
++                ));
++            });
++        }
++    }
++

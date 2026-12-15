@@ -1,0 +1,12 @@
+Baseline 4e086fcdaf5db8daab5d50e5c378ea239950c43e:
+  Three expected behavior failures: continuous support (old wedge/plateau);
+  approach/side support (lower camera anchor); exact-fit new grade roof.
+Corrected d597d387a9a68be8dcf57e33a3f47bd49a32d461:
+  Default, locked, offline, Rust 1.100.1, 6 GiB memory cap, no swap.
+  Focused tests: library 29, graded_planes 7, graded_contacts 8,
+  graded_floors 11, stock traversal 30, bridge_route 4; all 89 passed.
+  Focused Clippy -D warnings: passed.
+  Clean separately linked synthetic controls: 3 passed.
+  Disposable negative controls: 8 expected named behavior failures;
+  restored suites 7+8 passed. Pinned source and both trees unchanged.
+  No desktop scene, controls, screenshot or compiler benchmark in this receipt.

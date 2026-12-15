@@ -1,0 +1,72 @@
+CAPACITY wide={proposed:[(0, 0)],exhausted:true,would_change_at:true,result:Err(Edit(IdExhausted)),revision:0}
+CAPACITY one=accepted last id, Smooth=true
+EXACT 1 Erase preview/pressed/released at 0.961999,0.514000 zoom 59.624 rev 5->6
+EXACT 1 Door preview/pressed/released at 0.961999,0.514000 zoom 59.624 rev 5->6
+EXACT 1 Wall preview/pressed/released at 0.961999,0.514000 zoom 59.624 rev 5->6
+EXACT 1 Opening preview/pressed/released at 0.961999,0.514000 zoom 59.624 rev 5->6
+EXACT 1 Clear preview/pressed/released at 0.961999,0.514000 zoom 59.624 rev 6->7
+EXACT 1.5 Erase preview/pressed/released at 0.962000,0.514000 zoom 59.624 rev 5->6
+EXACT 1.5 Door preview/pressed/released at 0.962000,0.514000 zoom 59.624 rev 5->6
+EXACT 1.5 Wall preview/pressed/released at 0.962000,0.514000 zoom 59.624 rev 5->6
+EXACT 1.5 Opening preview/pressed/released at 0.962000,0.514000 zoom 59.624 rev 5->6
+EXACT 1.5 Clear preview/pressed/released at 0.962000,0.514000 zoom 59.624 rev 6->7
+PICK 1 initial typed=0.5 zoom=28.93750 before=[0.5 0.5] after=[0.5 0.5] expected=3 actual=Some(Tile(NodeId(3))) height=0.5 rev=5
+PICK 1 initial typed=0.5 zoom=28.93750 before=[0.5 0.5] after=[0.5 0.5] expected=2 actual=Some(Tile(NodeId(2))) height=0.5 rev=5
+PICK 1 manual typed=1.4 zoom=24.00000 before=[0.5 0.5] after=[0.5 0.5] expected=3 actual=Some(Tile(NodeId(3))) height=1.4 rev=5
+PICK 1 manual typed=1.4 zoom=24.00000 before=[0.5 0.5] after=[0.5 0.5] expected=4 actual=Some(Tile(NodeId(4))) height=1.4 rev=5
+PICK 1 fit typed=0.5 zoom=48.31579 before=[0.5 0.5] after=[0.5 0.5] expected=3 actual=Some(Tile(NodeId(3))) height=0.5 rev=5
+PICK 1 fit typed=0.5 zoom=48.31579 before=[0.5 0.5] after=[0.5 0.5] expected=2 actual=Some(Tile(NodeId(2))) height=0.5 rev=5
+PICK 1 overview typed=1.4 zoom=1.52239 before=[0.5 0.5] after=[0.5 0.5] expected=3 actual=Some(Tile(NodeId(3))) height=1.4 rev=5
+PICK 1 overview typed=1.4 zoom=1.52239 before=[0.5 0.5] after=[0.5 0.5] expected=4 actual=Some(Tile(NodeId(4))) height=1.4 rev=5
+PICK 1.5 initial typed=0.5 zoom=14.68750 before=[0.5 0.5] after=[0.5 0.5] expected=3 actual=Some(Tile(NodeId(3))) height=0.5 rev=5
+PICK 1.5 initial typed=0.5 zoom=14.68750 before=[0.5 0.5] after=[0.5 0.5] expected=2 actual=Some(Tile(NodeId(2))) height=0.5 rev=5
+PICK 1.5 manual typed=1.4 zoom=24.00000 before=[0.5 0.5] after=[0.5 0.5] expected=3 actual=Some(Tile(NodeId(3))) height=1.4 rev=5
+PICK 1.5 manual typed=1.4 zoom=24.00000 before=[0.5 0.5] after=[0.5 0.5] expected=4 actual=Some(Tile(NodeId(4))) height=1.4 rev=5
+PICK 1.5 fit typed=0.5 zoom=24.31579 before=[0.5 0.5] after=[0.5 0.5] expected=3 actual=Some(Tile(NodeId(3))) height=0.5 rev=5
+PICK 1.5 fit typed=0.5 zoom=24.31579 before=[0.5 0.5] after=[0.5 0.5] expected=2 actual=Some(Tile(NodeId(2))) height=0.5 rev=5
+PICK 1.5 overview typed=1.4 zoom=0.76617 before=[0.5 0.5] after=[0.5 0.5] expected=3 actual=Some(Tile(NodeId(3))) height=1.4 rev=5
+PICK 1.5 overview typed=1.4 zoom=0.76617 before=[0.5 0.5] after=[0.5 0.5] expected=4 actual=Some(Tile(NodeId(4))) height=1.4 rev=5
+NAV 1 workspace [T T Sp] dest=["walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1 workspace [T T Enter] dest=["walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1 workspace [T T|Sp] dest=["walls", "walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1 workspace [T T|Enter] dest=["walls", "walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1 workspace [T|T|Sp] dest=["walls", "brush", "brush"] walls_changed=false brush=true level=3 rev=0
+NAV 1 workspace [T|T|Enter] dest=["walls", "brush", "brush"] walls_changed=false brush=true level=3 rev=0
+NAV 1 workspace [T|T Sp] dest=["walls", "brush"] walls_changed=false brush=true level=3 rev=0
+NAV 1 workspace [T Sp] dest=["walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1 workspace [Sp T] dest=["walls"] walls_changed=false brush=false level=3 rev=0
+NAV 1 workspace [Enter T] dest=["walls"] walls_changed=false brush=false level=3 rev=0
+NAV 1 workspace [T|ST|Sp] dest=["walls", "height", "height"] walls_changed=false brush=false level=3 rev=0
+NAV 1 integer [T T Sp] dest=["walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1 integer [T T Enter] dest=["walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1 integer [T T|Sp] dest=["walls", "walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1 integer [T T|Enter] dest=["walls", "walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1 integer [T|T|Sp] dest=["walls", "brush", "brush"] walls_changed=false brush=true level=3 rev=0
+NAV 1 integer [T|T|Enter] dest=["walls", "brush", "brush"] walls_changed=false brush=true level=3 rev=0
+NAV 1 integer [T|T Sp] dest=["walls", "brush"] walls_changed=false brush=true level=3 rev=0
+NAV 1 integer [T Sp] dest=["walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1 integer [Sp T] dest=["walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1 integer [Enter T] dest=["walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1 integer [T|ST|Sp] dest=["walls", "height", "height"] walls_changed=false brush=false level=3 rev=0
+NAV 1.5 workspace [T T Sp] dest=["walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1.5 workspace [T T Enter] dest=["walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1.5 workspace [T T|Sp] dest=["walls", "walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1.5 workspace [T T|Enter] dest=["walls", "walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1.5 workspace [T|T|Sp] dest=["walls", "brush", "brush"] walls_changed=false brush=true level=3 rev=0
+NAV 1.5 workspace [T|T|Enter] dest=["walls", "brush", "brush"] walls_changed=false brush=true level=3 rev=0
+NAV 1.5 workspace [T|T Sp] dest=["walls", "brush"] walls_changed=false brush=true level=3 rev=0
+NAV 1.5 workspace [T Sp] dest=["walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1.5 workspace [Sp T] dest=["walls"] walls_changed=false brush=false level=3 rev=0
+NAV 1.5 workspace [Enter T] dest=["walls"] walls_changed=false brush=false level=3 rev=0
+NAV 1.5 workspace [T|ST|Sp] dest=["walls", "height", "height"] walls_changed=false brush=false level=3 rev=0
+NAV 1.5 integer [T T Sp] dest=["walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1.5 integer [T T Enter] dest=["walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1.5 integer [T T|Sp] dest=["walls", "walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1.5 integer [T T|Enter] dest=["walls", "walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1.5 integer [T|T|Sp] dest=["walls", "brush", "brush"] walls_changed=false brush=true level=3 rev=0
+NAV 1.5 integer [T|T|Enter] dest=["walls", "brush", "brush"] walls_changed=false brush=true level=3 rev=0
+NAV 1.5 integer [T|T Sp] dest=["walls", "brush"] walls_changed=false brush=true level=3 rev=0
+NAV 1.5 integer [T Sp] dest=["walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1.5 integer [Sp T] dest=["walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1.5 integer [Enter T] dest=["walls"] walls_changed=true brush=false level=3 rev=1
+NAV 1.5 integer [T|ST|Sp] dest=["walls", "height", "height"] walls_changed=false brush=false level=3 rev=0

@@ -1,0 +1,20 @@
+eaf915fa10726845b3618fd4fa2c44d41ef95265
+3ab067945d45f73870fbe3d44df8ae885071b6c2
+legacy: read-only v1 fixture, door, wall, explicit links preserved; display/parse, editable range and band checked at 655351 ticks
+pairing: 3 document pairs x 7 wrong bindings rejected, including identical contents, busy, stale/fresh, dropped owner; both files intact; paired saves after moves, reopen, multiple destinations passed
+codec: 24 marker/version controls, 12 malformed rejections, mixed to marked v3; exact opaque project/map payloads, surface, levels, IDs, high-water and original preserved
+creation: dangling link during encode retained; failing encoder left no visible folder or residue; full UTF-8 manifest path 4095 bytes reopened and 4096 refused
+editor: read-only v2 extrema, shared Smooth, first copy, same-copy Saves, reopen, per-ID override, 4 route stops and sampled support, Fill at 1.4 above 0.5, undo/redo, fresh destination and whole-only return passed
+conflicts: equal-size edit beyond 16 KiB at original mtime, truncate, append, same bytes/file or directory swap, missing, symlink and actual access failures; repeated refusals preserve state, undo/redo and unrelated bytes; fresh reopen succeeds; busy and two-writer race yield one winner
+faults: injected EIO at 3 creation + 2 in-copy sync points, verified failed/visible state, undo and next Save; genuine ordinary external edit at staging sync refused without losing either revision
+6cf584ea3b5649b2d460d1b6de99fd150f9c1d648fd48dfafa289085e8ffb300  v1/project.json
+182be5de02f68249cb8324c2b2f4ec4856b84b24d6283d12b7e969502213f45c  plain/project.json
+b3fbf6ba2716b851f630f9c5cd047f832247cdcd18e0d48d264d2b794a4f3217  mixed-in/project.json
+b9f307d46234a0995f500edf8647ed8251a30cd288c6c0066363679867d62132  mixed-out/project.json
+46b04577d12675aa79be7353db7442090cc80fb440d6f48f402733e8e91a253a  lane/project.json
+eb6a4a125e63c6bed05ddd85598ebdf7b5e634df8ed646cdb3da7b0810bb2f55  whole/project.json
+b19a92f1984a08e4e1bdaa5f71815fb48266b93da0d48683b7a3fb55006eac1c  other/project.json
+3d9c36b88bac6e058a3c926bf977149a830e94cf102d728550093d1206c132b8  a0/project.json
+914789b5d40144e0f8551af3436ddf24e1e48471593500f25c852a313ea2987b  z0/project.json
+856a5f59671db93de8074416d28a9ba8041538a2d6181151336bc34373fc56cf  during/project.json
+a82de88c1ee3a49a00b9909829339feba4cc461ef7d9220681474374fa6c9c74  sync-3/project.json

@@ -1,0 +1,43 @@
+BINARY ef600767ee586d192a50c6aa5579ce8f97c3ceb1d77820b3e4205bba50a2d16a
+START ring --size 1280x720 --scale 1 --view 0.5,0.5,12 --elevation 0 --color-elevations off
+m 21 388 0.075
+b 0 1 0.075
+b 0 0 0.17
+m 208 280 0.075
+b 0 1 0.075
+m 240 280 0.075
+m 273 280 0.075
+b 0 0 0.55
+m 438 34 0.075
+b 0 1 0.075
+b 0 0 0.17
+k 29 1 0.075
+k 30 1 0.04
+k 30 0 0.05
+k 29 0 0.2
+k 12 1 0.04
+k 12 0 0.05
+k 2 1 0.04
+k 2 0 0.05
+k 2 1 0.04
+k 2 0 0.05
+k 52 1 0.04
+k 52 0 0.05
+k 8 1 0.04
+k 8 0 0.05
+m 661 382 0.075
+SHOT ring-before.png 74f3582658bb248c01f6205806f2301a1ef168b57d653c28f0ba1d416021ff0a
+m 661 382 0.075
+b 0 1 0.075
+b 0 0 0.17
+SHOT ring-after.png 10dbdbe1793f5f0502ef8d764669f53a870919588cfcb08d6f0af1838eb1e4fe
+k 29 1 0.075
+k 44 1 0.04
+k 44 0 0.05
+k 29 0 0.2
+SHOT ring-undo.png 7a11eff632bdc88d7f6970e5a78fc1eb7a183a786894337481ead8de2f4e83c2
+k 29 1 0.075
+k 21 1 0.04
+k 21 0 0.05
+k 29 0 0.2
+SHOT ring-redo.png 10dbdbe1793f5f0502ef8d764669f53a870919588cfcb08d6f0af1838eb1e4fe

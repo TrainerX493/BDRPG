@@ -1,0 +1,85 @@
+17 original packets; 272 direct and Bevy adapter observations agree.
+44 changed observations per delivery method: only grouped candidate field and workspace.
+Earlier field and integer comparison rows unchanged.
+68/68 workspace observations matched the expected height, setting and revision per delivery method.
+R1D: 246 unchanged rows
+MORE: 162 unchanged rows
+OPEN: 24 unchanged rows
+HOVER: 24 unchanged rows
+case: 96 unchanged rows
+R1c: 1 unchanged rows
+R1c: 1 unchanged rows
+SWEEP: 1 unchanged rows
+SWEEP 4820 focused shown, directed edges, revision
+R1c order matrix: 96 matched, 0 mismatched
+R1c: 160 exact floor cases
+Additional: F1 288; INVALID 10; SUFFIX 8; KEY 176; TAB 12.
+Mixed press before nudge or replacement, and split controls:
+R1D scale=1 run=0 draft=3.1 keys=[< U] tool=Floor shown="batched" height=32 tile=Some((1, 32)) rev=0>1 ticks=31 agree=false
+R1D scale=1 run=1 draft=3.1 keys=[< U] tool=Floor shown="3.2" height=32 tile=Some((1, 32)) rev=0>1 ticks=31 agree=false
+R1D scale=1 run=2 draft=3.1 keys=[< U] tool=Floor shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=31 agree=true
+R1D scale=1 run=0 draft=3.1 keys=[< A 6.0] tool=Floor shown="batched" height=60 tile=Some((1, 60)) rev=0>1 ticks=31 agree=false
+R1D scale=1 run=1 draft=3.1 keys=[< A 6.0] tool=Floor shown="6.0" height=60 tile=Some((1, 60)) rev=0>1 ticks=31 agree=false
+R1D scale=1 run=2 draft=3.1 keys=[< A 6.0] tool=Floor shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=31 agree=true
+R1D scale=1.5 run=0 draft=3.1 keys=[< U] tool=Floor shown="batched" height=32 tile=Some((1, 32)) rev=0>1 ticks=31 agree=false
+R1D scale=1.5 run=1 draft=3.1 keys=[< U] tool=Floor shown="3.2" height=32 tile=Some((1, 32)) rev=0>1 ticks=31 agree=false
+R1D scale=1.5 run=2 draft=3.1 keys=[< U] tool=Floor shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=31 agree=true
+R1D scale=1.5 run=0 draft=3.1 keys=[< A 6.0] tool=Floor shown="batched" height=60 tile=Some((1, 60)) rev=0>1 ticks=31 agree=false
+R1D scale=1.5 run=1 draft=3.1 keys=[< A 6.0] tool=Floor shown="6.0" height=60 tile=Some((1, 60)) rev=0>1 ticks=31 agree=false
+R1D scale=1.5 run=2 draft=3.1 keys=[< A 6.0] tool=Floor shown="3.1" height=31 tile=Some((1, 31)) rev=0>1 ticks=31 agree=true
+KEY 1 Floor split=true [Sp T] expected=31 got=31 rev=0->0 flip=false exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=true [Enter T] expected=31 got=31 rev=0->0 flip=false exteriorFocus=false brushFocus=false ok=true
+KEY 1 Floor split=true [U Enter T] expected=32 got=32 rev=0->0 flip=false exteriorFocus=false brushFocus=false ok=true
+KEY 1 Floor split=true [A 6 Enter T] expected=60 got=60 rev=0->0 flip=false exteriorFocus=false brushFocus=false ok=true
+KEY 1 Floor split=true [T Sp] expected=31 got=31 rev=0->1 flip=true exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=true [U ST] expected=32 got=32 rev=0->0 flip=false exteriorFocus=false brushFocus=false ok=true
+KEY 1 Floor split=true [U T T] expected=32 got=32 rev=0->0 flip=false exteriorFocus=false brushFocus=true ok=true
+KEY 1 Floor split=true [T Enter] expected=31 got=31 rev=0->1 flip=true exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=true [A - 0 . 6 U Enter ST] expected=-5 got=-5 rev=0->0 flip=false exteriorFocus=false brushFocus=false ok=true
+KEY 1 Floor split=true [A 1 . 1 Sp T] expected=11 got=11 rev=0->0 flip=false exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=true [A - 1 . 6 Sp T] expected=-16 got=-16 rev=0->0 flip=false exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=true [A 6 U A - 1 . 1 T] expected=-11 got=-11 rev=0->0 flip=false exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=true [A 6 U A - 1 . 1 U T] expected=-10 got=-10 rev=0->0 flip=false exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=true [Sp T Enter] expected=31 got=31 rev=0->1 flip=true exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=true [Sp ST] expected=31 got=31 rev=0->0 flip=false exteriorFocus=false brushFocus=false ok=true
+KEY 1 Floor split=true [A 6 Esc] expected=0 got=0 rev=0->0 flip=false exteriorFocus=false brushFocus=false ok=true
+KEY 1 Floor split=true [A - Esc] expected=0 got=0 rev=0->0 flip=false exteriorFocus=false brushFocus=false ok=true
+KEY 1 Floor split=true [A x T] expected=0 got=0 rev=0->0 flip=false exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=true [A 1 6 Enter T] expected=0 got=0 rev=0->0 flip=false exteriorFocus=false brushFocus=false ok=true
+KEY 1 Floor split=true [A 1 1 . 1 1 T] expected=0 got=0 rev=0->0 flip=false exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=true [A 1 . 6 U U Enter ST] expected=18 got=18 rev=0->0 flip=false exteriorFocus=false brushFocus=false ok=true
+KEY 1 Floor split=true [A 6 Enter 1 T] expected=60 got=60 rev=0->0 flip=false exteriorFocus=false brushFocus=false ok=true
+KEY 1 Floor split=false [Sp T] expected=31 got=31 rev=0->0 flip=false exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=false [Enter T] expected=31 got=31 rev=0->0 flip=false exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=false [U Enter T] expected=32 got=32 rev=0->0 flip=false exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=false [A 6 Enter T] expected=60 got=60 rev=0->0 flip=false exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=false [T Sp] expected=31 got=31 rev=0->1 flip=true exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=false [U ST] expected=32 got=32 rev=0->0 flip=false exteriorFocus=false brushFocus=false ok=true
+KEY 1 Floor split=false [U T T] expected=32 got=32 rev=0->0 flip=false exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=false [T Enter] expected=31 got=31 rev=0->1 flip=true exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=false [A - 0 . 6 U Enter ST] expected=-5 got=-5 rev=0->0 flip=false exteriorFocus=false brushFocus=false ok=true
+KEY 1 Floor split=false [A 1 . 1 Sp T] expected=11 got=11 rev=0->0 flip=false exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=false [A - 1 . 6 Sp T] expected=-16 got=-16 rev=0->0 flip=false exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=false [A 6 U A - 1 . 1 T] expected=-11 got=-11 rev=0->0 flip=false exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=false [A 6 U A - 1 . 1 U T] expected=-10 got=-10 rev=0->0 flip=false exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=false [Sp T Enter] expected=31 got=31 rev=0->1 flip=true exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=false [Sp ST] expected=31 got=31 rev=0->0 flip=false exteriorFocus=false brushFocus=false ok=true
+KEY 1 Floor split=false [A 6 Esc] expected=0 got=0 rev=0->0 flip=false exteriorFocus=false brushFocus=false ok=true
+KEY 1 Floor split=false [A - Esc] expected=0 got=0 rev=0->0 flip=false exteriorFocus=false brushFocus=false ok=true
+KEY 1 Floor split=false [A x T] expected=0 got=0 rev=0->0 flip=false exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=false [A 1 6 Enter T] expected=0 got=0 rev=0->0 flip=false exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=false [A 1 1 . 1 1 T] expected=0 got=0 rev=0->0 flip=false exteriorFocus=true brushFocus=false ok=true
+KEY 1 Floor split=false [A 1 . 6 U U Enter ST] expected=18 got=18 rev=0->0 flip=false exteriorFocus=false brushFocus=false ok=true
+KEY 1 Floor split=false [A 6 Enter 1 T] expected=60 got=60 rev=0->0 flip=false exteriorFocus=true brushFocus=false ok=true
+TAB 1 800 Floor sequential exterior -> Smooth activated without revision
+TAB 1 1280 Floor sequential exterior -> Smooth activated without revision
+TAB 1 1366 Floor sequential exterior -> Smooth activated without revision
+TAB 1 800 Fill sequential exterior -> Smooth activated without revision
+TAB 1 1280 Fill sequential exterior -> Smooth activated without revision
+TAB 1 1366 Fill sequential exterior -> Smooth activated without revision
+TAB 1.5 800 Floor sequential exterior -> Smooth activated without revision
+TAB 1.5 853.3333 Floor sequential exterior -> Smooth activated without revision
+TAB 1.5 910.6667 Floor sequential exterior -> Smooth activated without revision
+TAB 1.5 800 Fill sequential exterior -> Smooth activated without revision
+TAB 1.5 853.3333 Fill sequential exterior -> Smooth activated without revision
+TAB 1.5 910.6667 Fill sequential exterior -> Smooth activated without revision
