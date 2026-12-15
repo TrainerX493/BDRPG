@@ -222,18 +222,63 @@ fn delete_text(
     Some(at)
 }
 
-// Only handle the prefix ending at the last adjustment. The one visible TextEdit
-// takes every suffix and all ordinary editing, including IME and pointer input.
-fn ordered_prefix(ui: &Ui, id: Id, draft: &mut Draft, height: &mut Elevation) -> Option<bool> {
-    let prefix = ui.input(|input| {
-        if !input.focused
-            || input.key_pressed(Key::Escape)
-            || input.key_pressed(Key::Tab)
-            || input
-                .events
-                .iter()
-                .any(|e| matches!(e, Event::Ime(_) | Event::WindowFocused(false)))
+fn stable_keyboard_batch(input: &egui::InputState) -> bool {
+    input.focused
+        && !input.key_pressed(Key::Escape)
+        && !input
+            .events
+            .iter()
+            .any(|e| matches!(e, Event::Ime(_) | Event::WindowFocused(false)))
+}
+
+// Egui has already seen Tab for focus navigation. Keep it and the following
+// events out of this field only, so neither the old nor the deferred focus can
+// read that suffix as edits. Leave ambiguous focus/pointer batches to egui.
+fn take_tab_suffix(ui: &Ui, map_press: bool) -> Option<Vec<Event>> {
+    let tab = |e: &Event| {
+        matches!(e, Event::Key { key: Key::Tab, pressed: true, modifiers, .. }
+            if modifiers.is_none() || modifiers.shift_only())
+    };
+    ui.input_mut(|input| {
+        if !stable_keyboard_batch(input) {
+            return None;
+        }
+        let at = input.events.iter().position(tab)?;
+        let (before, suffix) = input.events.split_at(at);
+        if before
+            .iter()
+            .any(|e| submit(e) || matches!(e, Event::PointerButton { .. }))
+            || suffix[1..].iter().any(tab)
+            || input.events.iter().any(|e| {
+                matches!(e, Event::AccessKitActionRequest(request)
+                    if request.action == accesskit::Action::Focus)
+            })
         {
+            return None;
+        }
+        let buttons = suffix
+            .iter()
+            .filter(|e| matches!(e, Event::PointerButton { pressed: true, .. }))
+            .count();
+        if buttons != 0 && !(map_press && buttons == 1) {
+            return None;
+        }
+        Some(input.events.split_off(at))
+    })
+}
+
+// The one TextEdit takes ordinary editing, IME and pointer input. Interpret only
+// through the last adjustment, or through the outgoing field's pre-Tab prefix
+// before egui registers the focus transfer.
+fn ordered_prefix(
+    ui: &Ui,
+    id: Id,
+    draft: &mut Draft,
+    height: &mut Elevation,
+    leaving_by_tab: bool,
+) -> Option<bool> {
+    let prefix = ui.input(|input| {
+        if !stable_keyboard_batch(input) || input.key_pressed(Key::Tab) {
             return None;
         }
         let first_submit = input
@@ -241,10 +286,16 @@ fn ordered_prefix(ui: &Ui, id: Id, draft: &mut Draft, height: &mut Elevation) ->
             .iter()
             .position(submit)
             .unwrap_or(input.events.len());
-        let last = input.events[..first_submit]
-            .iter()
-            .rposition(|event| adjustment(event, id).is_some())?;
-        Some(input.events[..=last].to_vec())
+        let events = &input.events[..first_submit];
+        let count = if leaving_by_tab {
+            events.len()
+        } else {
+            events
+                .iter()
+                .rposition(|event| adjustment(event, id).is_some())?
+                + 1
+        };
+        (count != 0).then(|| events[..count].to_vec())
     })?;
 
     let font = ui.style().drag_value_text_style.resolve(ui.style());
@@ -347,6 +398,19 @@ pub(super) fn field(
         edited: false,
     });
 
+    let before = *height;
+    let tab_suffix = (!fresh
+        && ui.is_enabled()
+        && ui.memory(|mem| mem.has_focus(id) && mem.allows_interaction(ui.layer_id())))
+    .then(|| take_tab_suffix(ui, map_press))
+    .flatten();
+    let leaving_by_tab = tab_suffix.is_some();
+    let mut resolved = if leaving_by_tab {
+        ordered_prefix(ui, id, &mut draft, height, true)
+    } else {
+        None
+    };
+
     let editing = ui.is_enabled()
         && ui.memory_mut(|mem| {
             mem.interested_in_focus(id, ui.layer_id());
@@ -360,7 +424,6 @@ pub(super) fn field(
         )));
         state.store(ui.ctx(), id);
     }
-    let before = *height;
     // Paint and Fill start on press, so resolve the same field before dispatch.
     let previous_focus = map_press.then(|| {
         ui.ctx().options_mut(|options| {
@@ -370,9 +433,10 @@ pub(super) fn field(
             )
         })
     });
-    let mut resolved = None;
     let widget = if editing {
-        resolved = ordered_prefix(ui, id, &mut draft, height);
+        if !leaving_by_tab {
+            resolved = ordered_prefix(ui, id, &mut draft, height, false);
+        }
         let widget = ui.add(
             egui::TextEdit::singleline(&mut draft.text)
                 .clip_text(false)
@@ -419,7 +483,10 @@ pub(super) fn field(
             .options_mut(|options| options.input_options.surrender_focus_on = previous);
     }
 
-    let lost = widget.lost_focus();
+    if let Some(events) = tab_suffix {
+        ui.input_mut(|input| input.events.extend(events));
+    }
+    let lost = widget.lost_focus() || leaving_by_tab;
     let cancelled = lost && escape;
     if !cancelled && !interrupted && lost && draft.edited {
         if let Some(level) = parse(&draft.text) {
@@ -439,17 +506,94 @@ pub(super) fn field(
         }
         ui.ctx().request_repaint();
     }
-    if !cancelled && ui.memory(|mem| mem.has_focus(id)) {
+    if !cancelled && !leaving_by_tab && ui.memory(|mem| mem.has_focus(id)) {
         draft.base = *height;
         draft.pass = pass;
         ui.data_mut(|data| data.insert_temp(draft_id, draft));
     }
-    !(cancelled || rejected || interrupted || map_press && widget.has_focus())
+    !(cancelled || rejected || interrupted || map_press && widget.has_focus() && !leaving_by_tab)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn paint_elevation_tab_keeps_native_focus_and_passes_the_suffix_on() {
+        use egui::accesskit::Role;
+        use egui_kittest::{kittest::Queryable, Harness};
+
+        for scale in [1., 1.5] {
+            for reverse in [false, true] {
+                let mut h = Harness::builder()
+                    .with_pixels_per_point(scale)
+                    .build_ui_state(
+                        |ui, (left, amount, message, right, after)| {
+                            ui.text_edit_singleline(left);
+                            field(ui, amount, message, false);
+                            *after = ui.input(|input| input.events.clone());
+                            // Like a DragValue, become focus-aware before laying out text.
+                            let next = ui.next_auto_id();
+                            ui.memory_mut(|mem| mem.interested_in_focus(next, ui.layer_id()));
+                            ui.add(egui::TextEdit::singleline(right).id(next));
+                        },
+                        (
+                            "left".to_owned(),
+                            Elevation::from_tenths(31).unwrap(),
+                            None,
+                            "right".to_owned(),
+                            Vec::new(),
+                        ),
+                    );
+                h.get_by_role(Role::SpinButton).click();
+                h.run();
+                assert!(h.get_by_role(Role::SpinButton).is_focused());
+
+                let key = |key, modifiers| Event::Key {
+                    key,
+                    modifiers,
+                    physical_key: None,
+                    pressed: true,
+                    repeat: false,
+                };
+                let suffix = Event::Text("!".into());
+                h.input_mut().events.extend([
+                    key(Key::ArrowUp, Modifiers::NONE),
+                    key(Key::A, Modifiers::COMMAND),
+                    Event::Text("6".into()),
+                    key(
+                        Key::Tab,
+                        if reverse {
+                            Modifiers::SHIFT
+                        } else {
+                            Modifiers::NONE
+                        },
+                    ),
+                    suffix.clone(),
+                ]);
+                h.step();
+                assert_eq!(h.state().1.tenths(), 60);
+                assert!(h.state().4.contains(&suffix));
+                assert!(!h.state().4.contains(&Event::Text("6".into())));
+                assert_eq!(h.state().3, if reverse { "right" } else { "right!" });
+                h.run();
+                assert!(!h.get_by_role(Role::SpinButton).is_focused());
+                let destination = if reverse { "left" } else { "right!" };
+                assert!(h
+                    .get_by(|node| {
+                        node.role() == Role::TextInput
+                            && node.value().as_deref() == Some(destination)
+                    })
+                    .is_focused());
+                if reverse {
+                    // egui moves to the previous widget at the next update.
+                    h.input_mut().events.push(suffix);
+                    h.step();
+                    assert_eq!(h.state().0, "left!");
+                }
+            }
+        }
+    }
 
     #[test]
     fn paint_elevation_nudge_preserves_selection_edges_for_every_tick() {

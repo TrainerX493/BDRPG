@@ -1679,6 +1679,64 @@ mod tests {
     }
 
     #[test]
+    fn paint_elevation_tab_commits_only_the_preceding_edits() {
+        for mods in [egui::Modifiers::NONE, egui::Modifiers::SHIFT] {
+            for (up, replacement, after, ticks) in [
+                (true, None, false, 32),
+                (true, Some("6.0"), false, 60),
+                (false, Some("6"), false, 60),
+                (false, None, true, 31),
+            ] {
+                expect_resized_elevation(Some("3.1"), ticks, false, |h, split| {
+                    if up {
+                        ordered_draft(h, split, |h| elevation_keys(h, &[Key::ArrowUp]));
+                    }
+                    if let Some(text) = replacement {
+                        ordered_draft(h, split, elevation_select_all);
+                        ordered_draft(h, split, |h| {
+                            h.input_mut().events.push(egui::Event::Text(text.into()))
+                        });
+                    }
+                    ordered_draft(h, split, |h| elevation_modified_key(h, Key::Tab, mods));
+                    if after {
+                        elevation_keys(h, &[Key::ArrowUp]);
+                    }
+                });
+            }
+        }
+    }
+
+    #[test]
+    fn paint_elevation_tab_refuses_an_invalid_draft_without_authoring_at_the_previous_level() {
+        for scale in [1., 1.5] {
+            for mods in [egui::Modifiers::NONE, egui::Modifiers::SHIFT] {
+                let root = tempfile::tempdir().unwrap();
+                let mut h = elevation_harness(root.path(), scale);
+                begin_elevation_input(&mut h, "3.1");
+                h.run();
+
+                elevation_select_all(&mut h);
+                h.input_mut().events.push(egui::Event::Text("1.29".into()));
+                elevation_modified_key(&mut h, Key::Tab, mods);
+                let pos = tile_center(&h, 0, 0);
+                elevation_button(&mut h, pos, true);
+                elevation_button(&mut h, pos, false);
+                h.run();
+
+                assert_eq!(h.state().session.elevation.tenths(), 0);
+                assert_eq!(h.state().session.revision(), 0);
+                assert!(h.state().session.map().dungeon().floors().is_empty());
+                assert!(h
+                    .state()
+                    .message
+                    .as_deref()
+                    .is_some_and(|hint| hint.contains("Enter an elevation")));
+                assert!(!h.get_by_role(Role::SpinButton).is_focused());
+            }
+        }
+    }
+
+    #[test]
     fn paint_elevation_ordered_selection_and_key_repeat_stay_with_the_field() {
         for scale in [1., 1.5] {
             let root = tempfile::tempdir().unwrap();
