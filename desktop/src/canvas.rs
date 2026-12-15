@@ -479,6 +479,10 @@ impl Canvas {
         outliner_open: bool,
         preview: Option<Elevation>,
     ) -> bool {
+        if self.selecting.pasting() && (self.palette_open() || self.inspection.picking) {
+            self.selecting.stop_pasting();
+            *message = Some("Stopped pasting".into());
+        }
         let level = preview.unwrap_or(session.elevation);
         let layers = Layers {
             level,
@@ -542,7 +546,6 @@ impl Canvas {
                 Outcome::Chosen(tool) => {
                     session.tool = tool;
                     self.inspection.set_picking(false);
-                    self.selecting.stop_pasting();
                     self.close_palette();
                 }
                 Outcome::Dismissed => self.close_palette(),

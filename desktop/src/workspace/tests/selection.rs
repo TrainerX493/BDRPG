@@ -602,3 +602,42 @@ fn paste_previews_the_draft_elevation_before_the_first_click() {
     assert_eq!(h.state().session.revision(), 1);
     assert!(caption(&mut h).starts_with("0° · elevation 1 · can't paste"));
 }
+
+#[test]
+fn the_palette_and_inspection_stop_placing_but_keep_the_copy() {
+    for target in ["Palette", "Outliner", "Inspect"] {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = pasting_hall(root.path());
+        let spot = tile_center(&h, 6, 0);
+        let copy = h.state().session.clipboard().unwrap().clone();
+        let orientation = h.state().session.orientation();
+
+        if target == "Palette" {
+            button(&mut h, spot, PointerButton::Primary, true);
+            assert!(h.state().canvas.selecting.paste_pressed());
+            key(&mut h, Modifiers::NONE, egui::Key::P);
+            assert!(h.state().canvas.palette_open());
+            button(&mut h, spot, PointerButton::Primary, false);
+            let away = tile_center(&h, 10, 4);
+            click(&mut h, away, PointerButton::Primary);
+            assert!(!h.state().canvas.palette_open());
+        } else {
+            h.get_by_label(target).click();
+            h.run();
+            assert!(h.state().canvas.inspection.picking);
+        }
+        click(&mut h, spot, PointerButton::Primary);
+        assert_eq!(h.state().session.revision(), 0, "{target}");
+        assert!(!h.state().canvas.selecting.pasting(), "{target}");
+        click(&mut h, spot, PointerButton::Secondary);
+        assert!(h.state().canvas.palette_open());
+        assert_eq!(h.state().session.orientation(), orientation);
+        assert_eq!(h.state().session.clipboard(), Some(&copy));
+        key(&mut h, Modifiers::NONE, egui::Key::Escape);
+        key(&mut h, Modifiers::COMMAND, egui::Key::V);
+        assert!(h.state().canvas.selecting.pasting());
+        assert!(!h.state().canvas.inspection.picking);
+        click(&mut h, spot, PointerButton::Primary);
+        assert_eq!(floors(&h), 12);
+    }
+}
