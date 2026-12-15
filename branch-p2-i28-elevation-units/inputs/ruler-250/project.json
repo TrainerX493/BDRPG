@@ -1,0 +1,196 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 1,
+  "last_map_id": 1,
+  "maps": [
+    {
+      "id": 1,
+      "name": "Attached Wall and Ordinary Grade",
+      "cardinal_version": 3,
+      "records": {
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            2,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 5
+            }
+          ],
+          [
+            3,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": 10
+            }
+          ],
+          [
+            10,
+            {
+              "x": -2,
+              "z": -1,
+              "level_tenths": -20
+            }
+          ],
+          [
+            11,
+            {
+              "x": -1,
+              "z": -1,
+              "level_tenths": -20
+            }
+          ],
+          [
+            12,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": -20
+            }
+          ],
+          [
+            13,
+            {
+              "x": 1,
+              "z": -1,
+              "level_tenths": -20
+            }
+          ],
+          [
+            14,
+            {
+              "x": 2,
+              "z": -1,
+              "level_tenths": -20
+            }
+          ],
+          [
+            15,
+            {
+              "x": 3,
+              "z": -1,
+              "level_tenths": -20
+            }
+          ],
+          [
+            16,
+            {
+              "x": 4,
+              "z": -1,
+              "level_tenths": -20
+            }
+          ],
+          [
+            21,
+            {
+              "x": 1,
+              "z": 5,
+              "level_tenths": -12
+            }
+          ]
+        ],
+        "boundaries": [
+          {
+            "floor": 10,
+            "side": "south",
+            "boundary": {
+              "id": 1,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 11,
+            "side": "south",
+            "boundary": {
+              "id": 2,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 12,
+            "side": "south",
+            "boundary": {
+              "id": 3,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 13,
+            "side": "south",
+            "boundary": {
+              "id": 4,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 14,
+            "side": "south",
+            "boundary": {
+              "id": 5,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 15,
+            "side": "south",
+            "boundary": {
+              "id": 6,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 16,
+            "side": "south",
+            "boundary": {
+              "id": 7,
+              "kind": "wall"
+            }
+          }
+        ],
+        "start": 21,
+        "transitions": [],
+        "spatial": {
+          "allocations": {
+            "nodes": 21,
+            "boundaries": 7,
+            "transitions": 0
+          },
+          "dimensions": {
+            "cell_mm": 750,
+            "wall_height_mm": 4000,
+            "wall_thickness_mm": 200,
+            "elevation_mm": 250,
+            "door_width_mm": 600,
+            "door_height_mm": 2200,
+            "step_mm": 250,
+            "eye_mm": 1650,
+            "body_height_mm": 1800,
+            "body_width_mm": 500,
+            "tread_min_mm": 150
+          },
+          "exterior_walls": false,
+          "stair_runs": [],
+          "layout": {
+            "subdivisions": 4,
+            "last_surface_id": 0,
+            "last_anchor_id": 0,
+            "surfaces": [],
+            "anchors": []
+          },
+          "smooth_uphill": []
+        }
+      },
+      "metadata": null
+    }
+  ],
+  "metadata": null
+}

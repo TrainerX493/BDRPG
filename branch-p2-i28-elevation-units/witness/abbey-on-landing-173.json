@@ -1,0 +1,97 @@
+{
+  "camera": {
+    "center": [
+      11.5,
+      6.5
+    ],
+    "viewport_points": [
+      210.0,
+      64.0,
+      746.0,
+      681.0
+    ],
+    "zoom": 28.0
+  },
+  "commit": "555b4f08702daa04cc64f09493e2ca348c986448",
+  "dirty": false,
+  "display_elevation": 0.4,
+  "elevation": 4,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+    "clearance": null,
+    "collision": null,
+    "color_elevations": true,
+    "diagnostic_markers": true,
+    "generated_walls": true,
+    "grid": true,
+    "grid_visible": true,
+    "navigation": false
+  },
+  "png_blake3": "2ee9448bb7e24fbbec480a2760a1197187b614aa0b730746bc77f8fc01bce680",
+  "png_crc32": 567816049,
+  "preset": "explicit",
+  "preview_3d": {
+    "fps": 12,
+    "frames": 82,
+    "sample": {
+      "actor": {
+        "center_m": [
+          23.0,
+          1.0,
+          15.0
+        ],
+        "node": 173
+      },
+      "camera": {
+        "eye_m": [
+          23.0,
+          2.65,
+          15.0
+        ],
+        "yaw_rad": 0.0
+      },
+      "cause": null,
+      "collision": "stair",
+      "edge": {
+        "from": 196,
+        "kind": "stair",
+        "to": 173,
+        "transition_id": 1
+      },
+      "frame": 54,
+      "input": 173,
+      "permission": true,
+      "sample": 9,
+      "seed": 493,
+      "step": 6,
+      "verdict": "moved"
+    },
+    "script_blake3": "1cc4effefd529bdc511842f11f4a2d07943cac7dce1626287e2a9a81e09cadfe",
+    "viewport_points": [
+      965.0,
+      52.0,
+      393.0,
+      221.0625
+    ]
+  },
+  "project": "inputs/abbey",
+  "project_label": "abbey",
+  "renderer": {
+    "backend": "Vulkan",
+    "driver": "Intel open-source Mesa driver",
+    "driver_info": "Mesa 26.3.1-arch1.3",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+  },
+  "scale": 1.0,
+  "seed": 493,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": 6,
+  "size": [
+    1366,
+    768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "268314cf9dd3b186c2f81eeef8d00948d4622ae53e7db916678aadc7acc1fe4a"
+}

@@ -1,0 +1,53 @@
+{
+  "camera": {
+    "center": [
+      4.5,
+      3.5
+    ],
+    "viewport_points": [
+      210.34375,
+      67.0,
+      470.3125,
+      422.0
+    ],
+    "zoom": 32.0
+  },
+  "commit": "555b4f08702daa04cc64f09493e2ca348c986448",
+  "dirty": false,
+  "display_elevation": 1.2,
+  "elevation": 12,
+  "map": 1,
+  "map_label": "Culvert Crossing",
+  "overlays": {
+    "clearance": null,
+    "collision": null,
+    "color_elevations": true,
+    "diagnostic_markers": true,
+    "generated_walls": true,
+    "grid": true,
+    "grid_visible": true,
+    "navigation": false
+  },
+  "png_blake3": "9364d3df3b40a9a3d2d5de655f4eaa470933db02c03549bfb1d4e645bd802104",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "inputs/culvert",
+  "project_label": "culvert",
+  "renderer": {
+    "backend": "Vulkan",
+    "driver": "Intel open-source Mesa driver",
+    "driver_info": "Mesa 26.3.1-arch1.3",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+  },
+  "scale": 1.5,
+  "seed": null,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+    1366,
+    768
+  ],
+  "theme": "light",
+  "visible_input_blake3": "feb512822f466977611f51c4ce82be189889c5e1d60d0265a3fc3f437cf6edf6"
+}

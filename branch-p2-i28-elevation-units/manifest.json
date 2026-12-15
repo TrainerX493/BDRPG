@@ -1,0 +1,82 @@
+{
+  "title": "Read elevation in the native editor",
+  "base": "b80ad6d1ebe1f6b412776f7f234a4d7dbf2b180e",
+  "after": "555b4f08702daa04cc64f09493e2ca348c986448",
+  "createdAt": "2026-12-15T22:57:41.163028+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "culvert-deck-at-3-m",
+      "name": "Culvert deck at 3 m",
+      "note": "The toolbar and Band read 1.2 instead of 12. The bridge deck is still 3 m high. Culvert Crossing; 1366\u00d7768 px at 1.5\u00d7, light; Map View [4.5, 3.5] at zoom 32; grid on, elevation colors on, generated walls on, Links off; raw startup elevation 12; no simulated frame; Vulkan, Intel(R) Iris(R) Xe Graphics (TGL GT2), Intel open-source Mesa driver Mesa 26.3.1-arch1.3.",
+      "before": "before/culvert-deck-at-3-m.png",
+      "after": "after/culvert-deck-at-3-m.png",
+      "beforeSHA256": "4a09ba65c5fdd92cdcc2251337da3034a159df80c249a81b9d9db70138f7c8d8",
+      "afterSHA256": "3a07b7ffb2a199a994681985ebb44de2af4a0407dfa6a5af07fdc36d44f59351",
+      "identical": false,
+      "changedPercent": 0.15,
+      "diff": "diff/culvert-deck-at-3-m.png"
+    },
+    {
+      "id": "lantern-abbey-rise-at-1-m",
+      "name": "Lantern Abbey rise at 1 m",
+      "note": "The toolbar and Band read 0.4 instead of 4. The raised floor is still 1 m high. Lantern Abbey; 1366\u00d7768 px at 1.5\u00d7, light; Map View [11.5, 6.5] at zoom 14; grid on, elevation colors on, generated walls on, Links off; raw startup elevation 4; no simulated frame; Vulkan, Intel(R) Iris(R) Xe Graphics (TGL GT2), Intel open-source Mesa driver Mesa 26.3.1-arch1.3.",
+      "before": "before/lantern-abbey-rise-at-1-m.png",
+      "after": "after/lantern-abbey-rise-at-1-m.png",
+      "beforeSHA256": "614bd29254e19c9e38eca113a53f2cc8412d69415f1b948544e46ee0b6349cf2",
+      "afterSHA256": "572134146cb495ba33613ba49256ff79950f4677420a67e1357c2d40435362c5",
+      "identical": false,
+      "changedPercent": 0.16,
+      "diff": "diff/lantern-abbey-rise-at-1-m.png"
+    },
+    {
+      "id": "short-stepped-grade",
+      "name": "Short stepped grade",
+      "note": "The landings are still at 0, 125 and 250 mm. The new heights 0, 0.05 and 0.10 span one guide interval at the wall. Attached Wall and Ordinary Grade; 1760\u00d71000 px at 1.954198\u00d7, dark; Map View [1.5, 1.75] at zoom 33; grid on, elevation colors on, generated walls on, Links off; seed 750250, frame 0 step 0, eye [1.125, 0.75, 2.625] m; Vulkan, Intel(R) Iris(R) Xe Graphics (TGL GT2), Intel open-source Mesa driver Mesa 26.3.1-arch1.3.",
+      "before": "before/short-stepped-grade.png",
+      "after": "after/short-stepped-grade.png",
+      "beforeSHA256": "56d890f7e606b3ddebad91e7ef991a88200fcddaaec91022a47e71579886c67a",
+      "afterSHA256": "098d4cdba46405d1b8a2fffe871d12300fffc4e6c06a49c4fb8d52d9a6ccb6da",
+      "identical": false,
+      "changedPercent": 1.91,
+      "diff": "diff/short-stepped-grade.png"
+    },
+    {
+      "id": "short-smooth-grade",
+      "name": "Short smooth grade",
+      "note": "The same 750 mm cells keep the continuous two-color profile. Its rise matches the steps, with one guide interval at the wall. Attached Wall and Ordinary Grade; 1760\u00d71000 px at 1.954198\u00d7, dark; Map View [1.5, 1.75] at zoom 33; grid on, elevation colors on, generated walls on, Links off; seed 750250, frame 0 step 0, eye [1.125, 0.75, 2.625] m; Vulkan, Intel(R) Iris(R) Xe Graphics (TGL GT2), Intel open-source Mesa driver Mesa 26.3.1-arch1.3.",
+      "before": "before/short-smooth-grade.png",
+      "after": "after/short-smooth-grade.png",
+      "beforeSHA256": "b6ba84a060fbba184e46c9aad90ed207054d72a0f186bd249e66b2bb00b82b76",
+      "afterSHA256": "c589852647b75282f13f1418eac64f71e0f1a7710d9ade037bc5e65f71bace12",
+      "identical": false,
+      "changedPercent": 1.91,
+      "diff": "diff/short-smooth-grade.png"
+    },
+    {
+      "id": "default-ruler",
+      "name": "Default ruler",
+      "note": "Read from the zero accent to the 1.0 accent: ten 250 mm intervals across 2.5 m. The \u22120.1 line sits below zero. Attached Wall and Ordinary Grade; 1760\u00d71000 px at 1.954198\u00d7, dark; Map View [1.5, 1.75] at zoom 33; grid on, elevation colors on, generated walls on, Links off; seed 750250, frame 0 step 0, eye [1.125, 1.35, 4.125] m; Vulkan, Intel(R) Iris(R) Xe Graphics (TGL GT2), Intel open-source Mesa driver Mesa 26.3.1-arch1.3.",
+      "before": "before/default-ruler.png",
+      "after": "after/default-ruler.png",
+      "beforeSHA256": "a5eb5eb97fac7c7dd2a3deca0b5847bc038780168435b1ca25f772da69e44159",
+      "afterSHA256": "7cadccc6da7af7c1a0b355aa094bd8ccb949f84b3a3c3bf295ffab8883ce60f3",
+      "identical": false,
+      "changedPercent": 0.19,
+      "diff": "diff/default-ruler.png"
+    },
+    {
+      "id": "custom-ruler",
+      "name": "Custom ruler",
+      "note": "The same ten scale intervals are 300 mm apart, across 3.0 m. Full-height calibration and the signed line use a separate synthetic view. Attached Wall and Ordinary Grade; 1760\u00d71000 px at 1.954198\u00d7, dark; Map View [1.5, 1.75] at zoom 33; grid on, elevation colors on, generated walls on, Links off; seed 750300, frame 0 step 0, eye [1.125, 1.35, 4.125] m; Vulkan, Intel(R) Iris(R) Xe Graphics (TGL GT2), Intel open-source Mesa driver Mesa 26.3.1-arch1.3.",
+      "before": "before/custom-ruler.png",
+      "after": "after/custom-ruler.png",
+      "beforeSHA256": "fad7a5f0e771c2b4bff4fd2a11782ddfbe93fd5f9b42fffde83f5868ad380198",
+      "afterSHA256": "da5e2cd04831f2301f29abab9212bc04f939cbea3d9e2e7ed24f13607c80dbce",
+      "identical": false,
+      "changedPercent": 0.13,
+      "diff": "diff/custom-ruler.png"
+    }
+  ]
+}

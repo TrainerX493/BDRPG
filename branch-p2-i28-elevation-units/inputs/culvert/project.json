@@ -1,0 +1,291 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 1,
+  "last_map_id": 1,
+  "maps": [
+    {
+      "id": 1,
+      "name": "Culvert Crossing",
+      "cardinal_version": 2,
+      "records": {
+        "floors": [
+          [
+            21,
+            {
+              "x": 0,
+              "z": 2,
+              "level": 0
+            }
+          ],
+          [
+            22,
+            {
+              "x": 1,
+              "z": 2,
+              "level": 0
+            }
+          ],
+          [
+            31,
+            {
+              "x": 0,
+              "z": 3,
+              "level": 0
+            }
+          ],
+          [
+            32,
+            {
+              "x": 1,
+              "z": 3,
+              "level": 0
+            }
+          ],
+          [
+            33,
+            {
+              "x": 2,
+              "z": 3,
+              "level": 0
+            }
+          ],
+          [
+            34,
+            {
+              "x": 3,
+              "z": 3,
+              "level": 0
+            }
+          ],
+          [
+            35,
+            {
+              "x": 4,
+              "z": 3,
+              "level": 0
+            }
+          ],
+          [
+            36,
+            {
+              "x": 5,
+              "z": 3,
+              "level": 0
+            }
+          ],
+          [
+            37,
+            {
+              "x": 6,
+              "z": 3,
+              "level": 0
+            }
+          ],
+          [
+            38,
+            {
+              "x": 7,
+              "z": 3,
+              "level": 0
+            }
+          ],
+          [
+            39,
+            {
+              "x": 8,
+              "z": 3,
+              "level": 0
+            }
+          ],
+          [
+            41,
+            {
+              "x": 0,
+              "z": 4,
+              "level": 0
+            }
+          ],
+          [
+            42,
+            {
+              "x": 1,
+              "z": 4,
+              "level": 0
+            }
+          ],
+          [
+            115,
+            {
+              "x": 4,
+              "z": 1,
+              "level": 12
+            }
+          ],
+          [
+            116,
+            {
+              "x": 5,
+              "z": 1,
+              "level": 12
+            }
+          ],
+          [
+            117,
+            {
+              "x": 6,
+              "z": 1,
+              "level": 12
+            }
+          ],
+          [
+            118,
+            {
+              "x": 7,
+              "z": 1,
+              "level": 12
+            }
+          ],
+          [
+            119,
+            {
+              "x": 8,
+              "z": 1,
+              "level": 12
+            }
+          ],
+          [
+            125,
+            {
+              "x": 4,
+              "z": 2,
+              "level": 12
+            }
+          ],
+          [
+            135,
+            {
+              "x": 4,
+              "z": 3,
+              "level": 12
+            }
+          ],
+          [
+            144,
+            {
+              "x": 3,
+              "z": 4,
+              "level": 12
+            }
+          ],
+          [
+            145,
+            {
+              "x": 4,
+              "z": 4,
+              "level": 12
+            }
+          ],
+          [
+            146,
+            {
+              "x": 5,
+              "z": 4,
+              "level": 12
+            }
+          ],
+          [
+            154,
+            {
+              "x": 3,
+              "z": 5,
+              "level": 12
+            }
+          ],
+          [
+            155,
+            {
+              "x": 4,
+              "z": 5,
+              "level": 12
+            }
+          ],
+          [
+            156,
+            {
+              "x": 5,
+              "z": 5,
+              "level": 12
+            }
+          ]
+        ],
+        "boundaries": [
+          {
+            "floor": 39,
+            "side": "north",
+            "boundary": {
+              "id": 1,
+              "kind": "opening"
+            }
+          },
+          {
+            "floor": 119,
+            "side": "south",
+            "boundary": {
+              "id": 2,
+              "kind": "opening"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "id": 1,
+            "from": 39,
+            "to": 119,
+            "kind": "stair"
+          },
+          {
+            "id": 2,
+            "from": 119,
+            "to": 39,
+            "kind": "stair"
+          }
+        ],
+        "start": 31,
+        "spatial": {
+          "allocations": {
+            "nodes": 156,
+            "boundaries": 2,
+            "transitions": 2
+          },
+          "dimensions": {
+            "cell_mm": 2000,
+            "wall_height_mm": 3000,
+            "wall_thickness_mm": 200,
+            "elevation_mm": 250,
+            "door_width_mm": 1200,
+            "door_height_mm": 2200,
+            "step_mm": 250,
+            "eye_mm": 1650,
+            "body_height_mm": 1800,
+            "body_width_mm": 500,
+            "tread_min_mm": 150
+          },
+          "exterior_walls": true,
+          "stair_runs": [
+            1,
+            2
+          ],
+          "layout": {
+            "subdivisions": 4,
+            "last_surface_id": 0,
+            "last_anchor_id": 0,
+            "surfaces": [],
+            "anchors": []
+          }
+        }
+      },
+      "metadata": null
+    }
+  ],
+  "metadata": null
+}

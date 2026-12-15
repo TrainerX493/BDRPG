@@ -1,0 +1,96 @@
+{
+  "camera": {
+    "center": [
+      4.5,
+      3.5
+    ],
+    "viewport_points": [
+      210.0,
+      64.0,
+      746.0,
+      681.0
+    ],
+    "zoom": 52.0
+  },
+  "commit": "555b4f08702daa04cc64f09493e2ca348c986448",
+  "dirty": false,
+  "display_elevation": 1.2,
+  "elevation": 12,
+  "map": 1,
+  "map_label": "Culvert Crossing",
+  "overlays": {
+    "clearance": null,
+    "collision": null,
+    "color_elevations": true,
+    "diagnostic_markers": true,
+    "generated_walls": true,
+    "grid": true,
+    "grid_visible": true,
+    "navigation": false
+  },
+  "png_blake3": "7d81b17c43e93094d7546bab17292318d3d686afd0c9e1972dd6736a5498a241",
+  "png_crc32": 1361559286,
+  "preset": "explicit",
+  "preview_3d": {
+    "fps": 12,
+    "frames": 190,
+    "sample": {
+      "actor": {
+        "center_m": [
+          9.0,
+          0.0,
+          7.0
+        ],
+        "node": 35
+      },
+      "camera": {
+        "eye_m": [
+          9.0,
+          1.65,
+          7.0
+        ],
+        "yaw_rad": 1.5707963267948966
+      },
+      "cause": null,
+      "collision": "walk",
+      "edge": {
+        "from": 34,
+        "kind": "walk",
+        "to": 35
+      },
+      "frame": 45,
+      "input": 35,
+      "permission": true,
+      "sample": 9,
+      "seed": 1213,
+      "step": 5,
+      "verdict": "moved"
+    },
+    "script_blake3": "0dce70ca1649797288cf580b56b3fe5decc079b4fdc338001f455dc5ba834693",
+    "viewport_points": [
+      965.0,
+      52.0,
+      393.0,
+      221.0625
+    ]
+  },
+  "project": "inputs/culvert",
+  "project_label": "culvert",
+  "renderer": {
+    "backend": "Vulkan",
+    "driver": "Intel open-source Mesa driver",
+    "driver_info": "Mesa 26.3.1-arch1.3",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+  },
+  "scale": 1.0,
+  "seed": 1213,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": 5,
+  "size": [
+    1366,
+    768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "feb512822f466977611f51c4ce82be189889c5e1d60d0265a3fc3f437cf6edf6"
+}

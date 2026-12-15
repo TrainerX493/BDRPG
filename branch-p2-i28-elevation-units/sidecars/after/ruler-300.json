@@ -1,0 +1,92 @@
+{
+  "camera": {
+    "center": [
+      1.5,
+      1.75
+    ],
+    "viewport_points": [
+      210.0,
+      109.0,
+      280.625,
+      379.71875
+    ],
+    "zoom": 33.0
+  },
+  "commit": "555b4f08702daa04cc64f09493e2ca348c986448",
+  "dirty": false,
+  "display_elevation": 0.0,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Attached Wall and Ordinary Grade",
+  "overlays": {
+    "clearance": null,
+    "collision": null,
+    "color_elevations": true,
+    "diagnostic_markers": true,
+    "generated_walls": true,
+    "grid": true,
+    "grid_visible": true,
+    "navigation": false
+  },
+  "png_blake3": "fbea87c5a44bce55b49d8fa751f2f0272d89815f1cc7e3b1ecdef34eda40806a",
+  "png_crc32": 3425395800,
+  "preset": "explicit",
+  "preview_3d": {
+    "fps": 12,
+    "frames": 10,
+    "sample": {
+      "actor": {
+        "center_m": [
+          1.125,
+          -0.3,
+          4.125
+        ],
+        "node": 21
+      },
+      "camera": {
+        "eye_m": [
+          1.125,
+          1.3499999999999999,
+          4.125
+        ],
+        "yaw_rad": 0.0
+      },
+      "cause": null,
+      "collision": null,
+      "edge": null,
+      "frame": 0,
+      "input": null,
+      "permission": null,
+      "sample": 0,
+      "seed": 750300,
+      "step": 0,
+      "verdict": "start"
+    },
+    "script_blake3": "5de14a01fd3d5adb4e67819ac5e649f957e4752afaa3590aaed95536dddb904d",
+    "viewport_points": [
+      499.625,
+      52.0,
+      393.0,
+      221.0625
+    ]
+  },
+  "project": "inputs/ruler-300",
+  "project_label": "ruler-300",
+  "renderer": {
+    "backend": "Vulkan",
+    "driver": "Intel open-source Mesa driver",
+    "driver_info": "Mesa 26.3.1-arch1.3",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+  },
+  "scale": 1.9541984796524048,
+  "seed": 750300,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": 0,
+  "size": [
+    1760,
+    1000
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "a4d034cfafc5c1cf92c768241b902df96379a9282d84efc10804697e0f74f03e"
+}
