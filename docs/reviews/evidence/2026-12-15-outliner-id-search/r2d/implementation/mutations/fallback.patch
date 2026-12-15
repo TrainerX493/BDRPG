@@ -1,0 +1,11 @@
+--- a/desktop/src/workspace/inventory.rs
++++ b/desktop/src/workspace/inventory.rs
+@@ -401,7 +401,7 @@
+         inventory.replay_typing = inventory
+             .after_find_press
+             .take()
+-            .filter(|input| input.owner == owner && input.pass + 1 == pass)
++            .filter(|input| input.owner == owner && input.pass + 1 == pass && !ctx.input(|i|i.pointer.any_pressed()))
+             .map_or_else(Vec::new, |input| input.events);
+
+         // The release of a held click can still place the caret or select a

@@ -1,0 +1,11 @@
+--- a/desktop/src/workspace/inventory.rs
++++ b/desktop/src/workspace/inventory.rs
+@@ -406,7 +406,7 @@
+
+         // The release of a held click can still place the caret or select a
+         // word. Keep that burst ahead of later keys, but after this release.
+-        let mut captured = if finish_hold {
++        let mut captured = if finish_hold && !held {
+             std::mem::take(&mut inventory.replay_typing)
+         } else {
+             Vec::new()
