@@ -1,363 +1,9 @@
 {
  "fixture": "cargo run --release --example strata_project -- .evidence/cmp/strata",
  "before_binary_sha256": "3131de65a49a4a4d1a47eddf3668515e3bee9019d5bb925fcc5f343e59929051",
- "after_binary_sha256": "66f982c59ccbfda6eb5b922291705cef844f25c80e18effb7d92d762065665cb",
+ "after_binary_sha256": "3904b7bc63a7a0c5159e50597682617a7abbfd0031f4115a9bd051b7d50b5f59",
  "renderer": "Vulkan llvmpipe (LLVM 20.1.2), Mesa 25.2.8, Xvfb",
  "captures": [
-  {
-   "capture": "after/annex",
-   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
-   "dirty": false,
-   "png_blake3": "2d1d356dbecc9d9d85a2955fe185cc732a0abdaa586cb611d8de4163a637d2c4",
-   "comparison": {
-    "reference": 3,
-    "visible": true,
-    "opacity_percent": 45,
-    "floors": true,
-    "boundaries": true,
-    "outline_only": false,
-    "offset_cells": [
-     0,
-     0
-    ],
-    "height_offset": 0.0,
-    "band": "follow",
-    "reference_label": "Survey Annex",
-    "drawn_heights": [],
-    "drawn_floor_runs": 0,
-    "drawn_boundaries": 0,
-    "unsupported": "its cells are 3000 mm wide and this map's are 2000 mm"
-   }
-  },
-  {
-   "capture": "after/base-band0",
-   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
-   "dirty": false,
-   "png_blake3": "2b8ba4488d44199a1ed9b9adc32c906a71cc562921fd0c8d19e9f6b1458c2fa8",
-   "comparison": {
-    "reference": 2,
-    "visible": true,
-    "opacity_percent": 45,
-    "floors": true,
-    "boundaries": true,
-    "outline_only": false,
-    "offset_cells": [
-     0,
-     0
-    ],
-    "height_offset": 0.0,
-    "band": 0,
-    "reference_label": "B1F Gallery",
-    "drawn_heights": [
-     0.0
-    ],
-    "drawn_floor_runs": 14,
-    "drawn_boundaries": 67,
-    "unsupported": null
-   }
-  },
-  {
-   "capture": "after/base-follow",
-   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
-   "dirty": false,
-   "png_blake3": "9a50482f1b330a58b657852bb12b20912d2b1dd5d8445a1c77e27046293d6d2a",
-   "comparison": {
-    "reference": 2,
-    "visible": true,
-    "opacity_percent": 45,
-    "floors": true,
-    "boundaries": true,
-    "outline_only": false,
-    "offset_cells": [
-     0,
-     0
-    ],
-    "height_offset": 0.0,
-    "band": "follow",
-    "reference_label": "B1F Gallery",
-    "drawn_heights": [],
-    "drawn_floor_runs": 0,
-    "drawn_boundaries": 0,
-    "unsupported": null
-   }
-  },
-  {
-   "capture": "after/landing-100",
-   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
-   "dirty": false,
-   "png_blake3": "28d3dc7cd0a4029b7d8921a634de46a62a98389b18497645d67d627a5e13b8e2",
-   "comparison": {
-    "reference": 2,
-    "visible": true,
-    "opacity_percent": 100,
-    "floors": true,
-    "boundaries": true,
-    "outline_only": false,
-    "offset_cells": [
-     0,
-     0
-    ],
-    "height_offset": 4.0,
-    "band": "follow",
-    "reference_label": "B1F Gallery",
-    "drawn_heights": [
-     0.0
-    ],
-    "drawn_floor_runs": 14,
-    "drawn_boundaries": 67,
-    "unsupported": null
-   }
-  },
-  {
-   "capture": "after/landing-20",
-   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
-   "dirty": false,
-   "png_blake3": "ea5189971491c8eb51b209691c188d1f799c5fdaec6351312229e757ca763448",
-   "comparison": {
-    "reference": 2,
-    "visible": true,
-    "opacity_percent": 20,
-    "floors": true,
-    "boundaries": true,
-    "outline_only": false,
-    "offset_cells": [
-     0,
-     0
-    ],
-    "height_offset": 4.0,
-    "band": "follow",
-    "reference_label": "B1F Gallery",
-    "drawn_heights": [
-     0.0
-    ],
-    "drawn_floor_runs": 14,
-    "drawn_boundaries": 67,
-    "unsupported": null
-   }
-  },
-  {
-   "capture": "after/landing-45",
-   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
-   "dirty": false,
-   "png_blake3": "857cc875c7f507896a5e6f4b887a40a7a720c00b1c362de3ff55a9e06cd6532c",
-   "comparison": {
-    "reference": 2,
-    "visible": true,
-    "opacity_percent": 45,
-    "floors": true,
-    "boundaries": true,
-    "outline_only": false,
-    "offset_cells": [
-     0,
-     0
-    ],
-    "height_offset": 4.0,
-    "band": "follow",
-    "reference_label": "B1F Gallery",
-    "drawn_heights": [
-     0.0
-    ],
-    "drawn_floor_runs": 14,
-    "drawn_boundaries": 67,
-    "unsupported": null
-   }
-  },
-  {
-   "capture": "after/landing-70",
-   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
-   "dirty": false,
-   "png_blake3": "80a0b6c4638d6ebf2261caffbaa6b2aa784075d86146aefd01f897a459bd00e8",
-   "comparison": {
-    "reference": 2,
-    "visible": true,
-    "opacity_percent": 70,
-    "floors": true,
-    "boundaries": true,
-    "outline_only": false,
-    "offset_cells": [
-     0,
-     0
-    ],
-    "height_offset": 4.0,
-    "band": "follow",
-    "reference_label": "B1F Gallery",
-    "drawn_heights": [
-     0.0
-    ],
-    "drawn_floor_runs": 14,
-    "drawn_boundaries": 67,
-    "unsupported": null
-   }
-  },
-  {
-   "capture": "after/landing-off",
-   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
-   "dirty": false,
-   "png_blake3": "25c947143869f374842b5a9e0eb2137fe19010bca1f2d8a17c41a558c36ae0e1",
-   "comparison": null
-  },
-  {
-   "capture": "after/landing-outline",
-   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
-   "dirty": false,
-   "png_blake3": "ce0bba9e88226808ddf2dbac39aa32fbe4f30af0d779aedc18304abcc42360c8",
-   "comparison": {
-    "reference": 2,
-    "visible": true,
-    "opacity_percent": 45,
-    "floors": true,
-    "boundaries": true,
-    "outline_only": true,
-    "offset_cells": [
-     0,
-     0
-    ],
-    "height_offset": 4.0,
-    "band": "follow",
-    "reference_label": "B1F Gallery",
-    "drawn_heights": [
-     0.0
-    ],
-    "drawn_floor_runs": 14,
-    "drawn_boundaries": 67,
-    "unsupported": null
-   }
-  },
-  {
-   "capture": "after/light",
-   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
-   "dirty": false,
-   "png_blake3": "7c5eb88825d633e8cf49bb494359b2075aea9f0a71374fae9ed75378a7c64f84",
-   "comparison": {
-    "reference": 2,
-    "visible": true,
-    "opacity_percent": 45,
-    "floors": true,
-    "boundaries": true,
-    "outline_only": false,
-    "offset_cells": [
-     0,
-     0
-    ],
-    "height_offset": 0.0,
-    "band": 0,
-    "reference_label": "B1F Gallery",
-    "drawn_heights": [
-     0.0
-    ],
-    "drawn_floor_runs": 14,
-    "drawn_boundaries": 67,
-    "unsupported": null
-   }
-  },
-  {
-   "capture": "after/min15-repeat",
-   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
-   "dirty": false,
-   "png_blake3": "da67d9a2b2f3cc2fba7c30d79ef922c1b04b060f9d3d970531905db14ed7b425",
-   "comparison": {
-    "reference": 2,
-    "visible": true,
-    "opacity_percent": 45,
-    "floors": true,
-    "boundaries": true,
-    "outline_only": false,
-    "offset_cells": [
-     0,
-     0
-    ],
-    "height_offset": 0.0,
-    "band": 0,
-    "reference_label": "B1F Gallery",
-    "drawn_heights": [
-     0.0
-    ],
-    "drawn_floor_runs": 14,
-    "drawn_boundaries": 67,
-    "unsupported": null
-   }
-  },
-  {
-   "capture": "after/min15",
-   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
-   "dirty": false,
-   "png_blake3": "da67d9a2b2f3cc2fba7c30d79ef922c1b04b060f9d3d970531905db14ed7b425",
-   "comparison": {
-    "reference": 2,
-    "visible": true,
-    "opacity_percent": 45,
-    "floors": true,
-    "boundaries": true,
-    "outline_only": false,
-    "offset_cells": [
-     0,
-     0
-    ],
-    "height_offset": 0.0,
-    "band": 0,
-    "reference_label": "B1F Gallery",
-    "drawn_heights": [
-     0.0
-    ],
-    "drawn_floor_runs": 14,
-    "drawn_boundaries": 67,
-    "unsupported": null
-   }
-  },
-  {
-   "capture": "after/scale15",
-   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
-   "dirty": false,
-   "png_blake3": "a82bff5bf2146125c2216a48edba18cc9b62cd1ca346fc5c8654c922bf9066a1",
-   "comparison": {
-    "reference": 2,
-    "visible": true,
-    "opacity_percent": 45,
-    "floors": true,
-    "boundaries": true,
-    "outline_only": false,
-    "offset_cells": [
-     0,
-     0
-    ],
-    "height_offset": 0.0,
-    "band": 0,
-    "reference_label": "B1F Gallery",
-    "drawn_heights": [
-     0.0
-    ],
-    "drawn_floor_runs": 14,
-    "drawn_boundaries": 67,
-    "unsupported": null
-   }
-  },
-  {
-   "capture": "after/small",
-   "commit": "51045054d6fb761225b27942c349c568a519dc4a",
-   "dirty": false,
-   "png_blake3": "8b04a875bb027a9122e507bce31b3787d160b2a6d758fce28d34551c1569934f",
-   "comparison": {
-    "reference": 2,
-    "visible": true,
-    "opacity_percent": 45,
-    "floors": true,
-    "boundaries": true,
-    "outline_only": false,
-    "offset_cells": [
-     0,
-     0
-    ],
-    "height_offset": 0.0,
-    "band": 0,
-    "reference_label": "B1F Gallery",
-    "drawn_heights": [
-     0.0
-    ],
-    "drawn_floor_runs": 14,
-    "drawn_boundaries": 67,
-    "unsupported": null
-   }
-  },
   {
    "capture": "before/base",
    "commit": "9310136392a10f4066a1243a4a06427d05e69c14",
@@ -401,18 +47,399 @@
    "comparison": null
   },
   {
-   "capture": "dense-solo/project",
-   "commit": null,
-   "dirty": null,
-   "png_blake3": null,
+   "capture": "after/annex",
+   "commit": "00f3c36c68cd41bbc6e62c6e378931d1150e9257",
+   "dirty": false,
+   "png_blake3": "4390c3342f60d1d59dfc2874aecaf4629587532b91e029ac58b9b588439f2ed0",
+   "comparison": {
+    "reference": 3,
+    "visible": true,
+    "opacity_percent": 45,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "legend": true,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 0.0,
+    "band": "follow",
+    "reference_label": "Survey Annex",
+    "drawn_heights": [],
+    "drawn_floor_runs": 0,
+    "drawn_boundaries": 0,
+    "unsupported": "its cells are 3000 mm wide and this map's are 2000 mm"
+   }
+  },
+  {
+   "capture": "after/base-band0",
+   "commit": "00f3c36c68cd41bbc6e62c6e378931d1150e9257",
+   "dirty": false,
+   "png_blake3": "75ccada480d6ce00120de83462bcbedb4dacabf7159a739384a3f3dacca5f1f2",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 45,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "legend": true,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 0.0,
+    "band": 0,
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [
+     0.0
+    ],
+    "drawn_floor_runs": 14,
+    "drawn_boundaries": 67,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "after/base-follow",
+   "commit": "00f3c36c68cd41bbc6e62c6e378931d1150e9257",
+   "dirty": false,
+   "png_blake3": "28d726f44cd0bdd15123d179b2a9dd1b898f1f412548e16464f990ab8af88d80",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 45,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "legend": true,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 0.0,
+    "band": "follow",
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [],
+    "drawn_floor_runs": 0,
+    "drawn_boundaries": 0,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "after/base-x-1",
+   "commit": "00f3c36c68cd41bbc6e62c6e378931d1150e9257",
+   "dirty": false,
+   "png_blake3": "48e0dbb833dfa5813b632b8c9ab398312b83800afc1889a6b140adbe23d19ebe",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 45,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "legend": true,
+    "offset_cells": [
+     -1,
+     0
+    ],
+    "height_offset": 0.0,
+    "band": 0,
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [
+     0.0
+    ],
+    "drawn_floor_runs": 14,
+    "drawn_boundaries": 67,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "after/landing-100",
+   "commit": "00f3c36c68cd41bbc6e62c6e378931d1150e9257",
+   "dirty": false,
+   "png_blake3": "83c16de18ca519ac731255a6b51ba6f5baa3535eff9512253972c5a6cd9c098e",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 100,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "legend": true,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 4.0,
+    "band": "follow",
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [
+     0.0
+    ],
+    "drawn_floor_runs": 14,
+    "drawn_boundaries": 67,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "after/landing-20",
+   "commit": "00f3c36c68cd41bbc6e62c6e378931d1150e9257",
+   "dirty": false,
+   "png_blake3": "00d629651ead2208d791c3e70a2515648c6ed769e0cb185825be3dcee984496d",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 20,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "legend": true,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 4.0,
+    "band": "follow",
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [
+     0.0
+    ],
+    "drawn_floor_runs": 14,
+    "drawn_boundaries": 67,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "after/landing-45",
+   "commit": "00f3c36c68cd41bbc6e62c6e378931d1150e9257",
+   "dirty": false,
+   "png_blake3": "63c2be49089d32a14469c899404984ba40999ec6bae0281a6ebd8a42a6eb83ee",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 45,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "legend": true,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 4.0,
+    "band": "follow",
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [
+     0.0
+    ],
+    "drawn_floor_runs": 14,
+    "drawn_boundaries": 67,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "after/landing-70",
+   "commit": "00f3c36c68cd41bbc6e62c6e378931d1150e9257",
+   "dirty": false,
+   "png_blake3": "86b78fc0c49d9395f959d5f2cef4ad78e55690cc1540841dd6269709e3184134",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 70,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "legend": true,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 4.0,
+    "band": "follow",
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [
+     0.0
+    ],
+    "drawn_floor_runs": 14,
+    "drawn_boundaries": 67,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "after/landing-off",
+   "commit": "00f3c36c68cd41bbc6e62c6e378931d1150e9257",
+   "dirty": false,
+   "png_blake3": "25c947143869f374842b5a9e0eb2137fe19010bca1f2d8a17c41a558c36ae0e1",
    "comparison": null
   },
   {
-   "capture": "dense/project",
-   "commit": null,
-   "dirty": null,
-   "png_blake3": null,
-   "comparison": null
+   "capture": "after/landing-outline",
+   "commit": "00f3c36c68cd41bbc6e62c6e378931d1150e9257",
+   "dirty": false,
+   "png_blake3": "ea137f6b3da310abb8a88039ffe385f3e58dfe01f62dd985bd139829c11da9fa",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 45,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": true,
+    "legend": true,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 4.0,
+    "band": "follow",
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [
+     0.0
+    ],
+    "drawn_floor_runs": 14,
+    "drawn_boundaries": 67,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "after/light",
+   "commit": "00f3c36c68cd41bbc6e62c6e378931d1150e9257",
+   "dirty": false,
+   "png_blake3": "97268a5c9ecd3df64dae0235eb06e688889e0f2ded4138b090f895947338519f",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 45,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "legend": true,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 0.0,
+    "band": 0,
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [
+     0.0
+    ],
+    "drawn_floor_runs": 14,
+    "drawn_boundaries": 67,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "after/min15-repeat",
+   "commit": "00f3c36c68cd41bbc6e62c6e378931d1150e9257",
+   "dirty": false,
+   "png_blake3": "083207b54f929c120921296e74271e0953eea6177301a806486651e963fc6003",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 45,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "legend": true,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 0.0,
+    "band": 0,
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [
+     0.0
+    ],
+    "drawn_floor_runs": 14,
+    "drawn_boundaries": 67,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "after/min15",
+   "commit": "00f3c36c68cd41bbc6e62c6e378931d1150e9257",
+   "dirty": false,
+   "png_blake3": "083207b54f929c120921296e74271e0953eea6177301a806486651e963fc6003",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 45,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "legend": true,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 0.0,
+    "band": 0,
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [
+     0.0
+    ],
+    "drawn_floor_runs": 14,
+    "drawn_boundaries": 67,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "after/scale15",
+   "commit": "00f3c36c68cd41bbc6e62c6e378931d1150e9257",
+   "dirty": false,
+   "png_blake3": "96512c4bb52f3cddeee2ed707e455f5113830c1d720cf64d66d76ad17b8f1966",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 45,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "legend": true,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 0.0,
+    "band": 0,
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [
+     0.0
+    ],
+    "drawn_floor_runs": 14,
+    "drawn_boundaries": 67,
+    "unsupported": null
+   }
+  },
+  {
+   "capture": "after/small",
+   "commit": "00f3c36c68cd41bbc6e62c6e378931d1150e9257",
+   "dirty": false,
+   "png_blake3": "112196732df7f7b47b777abe5bbfa5019c98872b67a2c1237d89868bde765fa4",
+   "comparison": {
+    "reference": 2,
+    "visible": true,
+    "opacity_percent": 45,
+    "floors": true,
+    "boundaries": true,
+    "outline_only": false,
+    "legend": true,
+    "offset_cells": [
+     0,
+     0
+    ],
+    "height_offset": 0.0,
+    "band": 0,
+    "reference_label": "B1F Gallery",
+    "drawn_heights": [
+     0.0
+    ],
+    "drawn_floor_runs": 14,
+    "drawn_boundaries": 67,
+    "unsupported": null
+   }
   }
  ]
 }

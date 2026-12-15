@@ -1,7 +1,7 @@
 {
  "base": "9310136",
  "branch_head": "944d946",
- "note": "Each mutation was applied alone, its tests run, and the file restored. exit 101 means the listed tests failed.",
+ "note": "Each mutation was applied alone, its tests run, and the file restored. exit 101 means the listed tests failed. M1-M18 were run at 944d946. At 00f3c36 every pattern still applies once, and M18 was run again because its test's probe moved: still caught (the_reference_never_tints_the_open_maps_floors).",
  "mutations": [
   {
    "mutation": "M1",

@@ -4,6 +4,7 @@ The PR adds a read-only reference map under the active map in the 2D Map View, w
 
 | Review | Candidate | Result |
 |---|---|---|
-| R1 | `5104505` | Pending |
+| R1 | `5104505` | Changes required: 2 Medium, 6 Low, all addressed in `944d946`..`00f3c36` |
+| R2 | `00f3c36` | Pending |
 
 [Captures, timings and mutations](evidence/2026-12-15-comparison-overlay/).
