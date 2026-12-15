@@ -70,6 +70,37 @@ fn formatted(ui: &Ui, level: Elevation) -> String {
     ui.style().number_formatter.format(number(level), 1..=1)
 }
 
+// A wrapped toolbar moves the grid under a press that commits a height.
+// Keep both labels wide enough for a signed value, even on a read-only band.
+pub(super) fn widths(ui: &Ui) -> (f32, f32) {
+    let width = |font: egui::FontId, text: String| {
+        ui.fonts_mut(|fonts| {
+            let digit = ('0'..='9')
+                .map(|c| fonts.glyph_width(&font, c))
+                .fold(0., f32::max);
+            text.chars()
+                .map(|c| {
+                    if c.is_ascii_digit() {
+                        digit
+                    } else {
+                        fonts.glyph_width(&font, c)
+                    }
+                })
+                .sum::<f32>()
+                .ceil()
+        })
+    };
+    let field = width(
+        ui.style().drag_value_text_style.resolve(ui.style()),
+        formatted(ui, Elevation::from_level(i16::MIN)),
+    );
+    let band = width(
+        egui::FontSelection::Default.resolve(ui.style()),
+        format!("Band {}", i16::MIN),
+    );
+    (field + 2. * ui.spacing().button_padding.x, band)
+}
+
 // A nudge replaces the displayed number, not the user's selection. Keep
 // both directed ends at the same field edge or decimal-relative position.
 fn write_adjusted_text(text: &mut String, cursor: &mut CCursorRange, adjusted: String) {
@@ -458,7 +489,6 @@ pub(super) fn field(
         }
         let widget = ui.add(
             egui::TextEdit::singleline(&mut draft.text)
-                .clip_text(false)
                 .horizontal_align(ui.layout().horizontal_align())
                 .vertical_align(ui.layout().vertical_align())
                 .margin(ui.spacing().button_padding)

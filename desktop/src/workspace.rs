@@ -745,8 +745,10 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) {
             "Elevation"
         });
         let map_press = editor.canvas.has_map_press(ui.ctx());
+        let (field, band) = elevation::widths(ui);
         let ready = ui
             .push_id(("paint_height", session.map_id().0), |ui| {
+                ui.spacing_mut().interact_size.x = field.max(ui.spacing().interact_size.x);
                 elevation::field(ui, &mut session.elevation, &mut editor.message, map_press)
             })
             .inner;
@@ -754,7 +756,8 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) {
             // Do not perform an elevation-dependent edit at the previous level.
             editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
         }
-        ui.add(
+        ui.add_sized(
+            [band, ui.spacing().interact_size.y],
             egui::Label::new(format!("Band {}", session.elevation.rounded_level()))
                 .extend()
                 .sense(egui::Sense::hover()),
@@ -992,6 +995,233 @@ mod tests {
                 modifiers: egui::Modifiers::NONE,
             },
         ]);
+    }
+
+    fn click_through_elevation(
+        h: &mut Harness<'_, Editor>,
+        input: &str,
+        offset: egui::Vec2,
+        split: bool,
+    ) {
+        begin_elevation_input(h, input);
+        if split {
+            h.run();
+        }
+        let (frame, view) = h.state().canvas.drawn.unwrap();
+        let at = tile_center(h, 0, 0) + offset;
+        let point = view.to_world(frame, at);
+        assert_eq!(point.floor(), egui::Pos2::ZERO);
+        for pressed in [true, false] {
+            elevation_button(h, at, pressed);
+            if split || !pressed {
+                h.run();
+                let (next, drawn) = h.state().canvas.drawn.unwrap();
+                assert_eq!(
+                    drawn.to_world(next, at),
+                    point,
+                    "press {at:?}, {frame:?} -> {next:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn toolbar_alignment_keeps_the_clicked_cell_when_the_band_changes_width() {
+        use bdrpg::spatial::Cell;
+
+        for scale in [1., 1.5] {
+            for split in [false, true] {
+                let root = tempfile::tempdir().unwrap();
+                let mut h = elevation_harness(root.path(), scale);
+                h.set_size(vec2(1220., 720.));
+                h.run();
+                click_through_elevation(&mut h, "−11.7", vec2(0., -16.), split);
+                let target = Cell {
+                    x: 0,
+                    z: 0,
+                    level: "-11.7".parse().unwrap(),
+                };
+                assert!(h.state().session.map().dungeon().at(target).is_some());
+                assert_eq!(h.state().session.revision(), 1);
+                assert!(h.state_mut().session.undo());
+                assert!(h.state().session.map().dungeon().floors().is_empty());
+            }
+        }
+    }
+
+    #[test]
+    fn toolbar_alignment_after_a_sidebar_resize_never_turns_a_fill_into_an_erase() {
+        use bdrpg::spatial::Cell;
+
+        for scale in [1., 1.5] {
+            for split in [false, true] {
+                for (tool, width, divider, old) in [
+                    (Tool::Floor, 1205., None, 0),
+                    (Tool::Floor, 1205., None, -12),
+                    (Tool::Fill, 1217., None, 0),
+                    (Tool::Floor, 1280., Some(285.), 0),
+                    (Tool::Fill, 1280., Some(273.), 0),
+                    (Tool::Floor, 1366., Some(371.), 0),
+                    (Tool::Fill, 1366., Some(359.), 0),
+                ] {
+                    let root = tempfile::tempdir().unwrap();
+                    let mut editor = crate::shortcuts::tests::editor(root.path());
+                    editor
+                        .canvas
+                        .set_view(crate::canvas::View::new(vec2(0.5, 0.5), 12.));
+                    let s = &mut editor.session;
+                    let mut target = Cell::new(0, 0, 0);
+                    let text = if old == 0 {
+                        target.level = "-11.7".parse().unwrap();
+                        "−11.7"
+                    } else {
+                        "−0.0"
+                    };
+                    if tool == Tool::Fill {
+                        s.elevation = target.level;
+                        for at in [(0.5, -0.5), (1.5, 0.5), (0.5, 1.5), (-0.5, 0.5)] {
+                            s.begin_stroke(at);
+                            assert!(s.finish_stroke().unwrap());
+                        }
+                    }
+                    s.elevation = Elevation::from_level(old);
+                    s.tool = tool;
+                    let before = s.revision();
+                    let original = s.map().dungeon().floors().clone();
+                    // Use the app's full viewport, not the harness's extra 8-point margins.
+                    let mut h = Harness::builder()
+                        .with_size(vec2(width, if width == 1366. { 768. } else { 720. }))
+                        .with_pixels_per_point(scale)
+                        .build_ui_state(
+                            |ui, editor| {
+                                let ctx = ui.ctx();
+                                crate::shortcuts::route(ctx, editor);
+                                let mut root = egui::Ui::new(
+                                    ctx.clone(),
+                                    "root".into(),
+                                    egui::UiBuilder::new()
+                                        .layer_id(egui::LayerId::background())
+                                        .max_rect(ctx.viewport_rect()),
+                                );
+                                show(&mut root, editor);
+                            },
+                            editor,
+                        );
+                    h.run();
+                    if let Some(x) = divider {
+                        let start = egui::pos2(208., 380.);
+                        let end = egui::pos2(x, 380.);
+                        h.hover_at(start);
+                        h.drag_at(start);
+                        h.run();
+                        h.hover_at(end);
+                        h.run();
+                        h.drop_at(end);
+                        h.run();
+                        assert_eq!(h.state().canvas.drawn.unwrap().0.left(), x);
+                    }
+
+                    click_through_elevation(&mut h, text, egui::Vec2::ZERO, split);
+                    let s = &mut h.state_mut().session;
+                    let actual = s.map().dungeon().floors();
+                    assert_eq!(s.elevation, target.level);
+                    assert_eq!(s.revision(), before + 1);
+                    assert!(
+                        s.map().dungeon().at(target).is_some(),
+                        "{tool:?} {width} {actual:?}"
+                    );
+                    assert_eq!(actual.len(), original.len() + 1);
+                    assert!(original
+                        .iter()
+                        .all(|(id, cell)| actual.get(id) == Some(cell)));
+                    assert!(s.undo());
+                    assert_eq!(s.map().dungeon().floors(), &original);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn toolbar_alignment_keeps_erase_and_side_ties_on_the_displayed_grid() {
+        use bdrpg::spatial::{Cell, Side};
+        for scale in [1., 1.5] {
+            for (tool, offset) in [(Tool::Erase, vec2(0., 16.)), (Tool::Wall, vec2(5., -5.))] {
+                let root = tempfile::tempdir().unwrap();
+                let mut h = elevation_harness(root.path(), scale);
+                h.set_size(vec2(1068., 720.));
+                let s = &mut h.state_mut().session;
+                s.begin_stroke((0.5, 0.5));
+                s.extend_stroke((0.5, 1.5));
+                assert!(s.finish_stroke().unwrap());
+                s.elevation = "-11.7".parse().unwrap();
+                s.tool = tool;
+                h.run();
+
+                click_through_elevation(&mut h, "0", offset, true);
+                let s = &h.state().session;
+                let tile = Cell::new(0, 0, 0);
+                let map = s.map().dungeon();
+                assert_eq!(s.revision(), 2);
+                assert_eq!(s.elevation, tile.level);
+                assert!(map.at(Cell::new(0, 1, 0)).is_some());
+                assert_eq!(map.at(tile).is_some(), tool == Tool::Wall);
+                if tool == Tool::Wall {
+                    assert!(map.boundaries().contains_key(&tile.edge(Side::North)));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn toolbar_alignment_keeps_a_long_draft_from_extending_a_stroke_after_pan_and_zoom() {
+        use bdrpg::spatial::Cell;
+        for scale in [1., 1.5] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = elevation_harness(root.path(), scale);
+            h.set_size(vec2(1250., 720.));
+            h.run();
+            let start = tile_center(&h, 0, 0);
+            let middle = |pos, pressed| egui::Event::PointerButton {
+                pos,
+                button: egui::PointerButton::Middle,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            };
+            h.input_mut()
+                .events
+                .extend([egui::Event::PointerMoved(start), middle(start, true)]);
+            h.run();
+            let end = start + vec2(42., -25.);
+            h.input_mut().events.push(egui::Event::PointerMoved(end));
+            h.run();
+            h.input_mut().events.push(middle(end, false));
+            h.run();
+            let panned = h.state().canvas.drawn.unwrap().1;
+            assert_ne!(panned.center, vec2(0.5, 0.5));
+            h.input_mut().events.push(egui::Event::Zoom(1.25));
+            h.run();
+            let (frame, zoomed) = h.state().canvas.drawn.unwrap();
+            assert!(zoomed.zoom > panned.zoom);
+
+            click_through_elevation(
+                &mut h,
+                "−000000011.7",
+                vec2(0., zoomed.zoom * 0.5 - 3.),
+                true,
+            );
+            let (next, after) = h.state().canvas.drawn.unwrap();
+            let target = Cell {
+                x: 0,
+                z: 0,
+                level: "-11.7".parse().unwrap(),
+            };
+            assert!(h.state().session.map().dungeon().at(target).is_some());
+            assert_eq!(h.state().session.map().dungeon().floors().len(), 1);
+            assert_eq!(
+                (next, after.center, after.zoom),
+                (frame, zoomed.center, zoomed.zoom)
+            );
+        }
     }
 
     #[test]
