@@ -1,0 +1,64 @@
+{
+  "conditions": {
+    "build": {
+      "head": "73e5bbe0662d4e1e230820d14bc85f2b4829ea5b",
+      "tree": "429d4f3b4c75095334ea305d7c14238c8e2be8ab",
+      "binary_sha256": "4bbfd41564ec7b3232a58670bf3e0b0934a10bfe4b9fc1dd7b7b29864d6e51b5"
+    },
+    "paired_base": {
+      "head": "73e5bbe0662d4e1e230820d14bc85f2b4829ea5b",
+      "tree": "429d4f3b4c75095334ea305d7c14238c8e2be8ab",
+      "binary_sha256": "4bbfd41564ec7b3232a58670bf3e0b0934a10bfe4b9fc1dd7b7b29864d6e51b5"
+    },
+    "synthetic_fixture_sha256": "78446004ebda1c408e8fa9cdd99e134af75ebc0b8754dc64dd9af857c71de481",
+    "group": "startup",
+    "actual_size": [
+      1366,
+      768
+    ],
+    "ui_scale": 1.5,
+    "argv": [
+      "bdrpg-editor",
+      "fixtures/archive",
+      "--map",
+      "2",
+      "--size",
+      "1366x768",
+      "--scale",
+      "1.5",
+      "--elevation",
+      "0"
+    ],
+    "renderer": {
+      "backend": "Vulkan",
+      "driver": "Intel open-source Mesa driver",
+      "driver_info": "Mesa 26.3.1-arch1.3",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+    }
+  },
+  "verified": {
+    "outcome": {
+      "dark": {
+        "png": "dark.png",
+        "sha256": "518897b9ce70f513d74ee5574139561cea9e53921dd30dffa309ad39d97efcf2",
+        "sidecar_sha256": "5907b73ec58413ff69eee7837949eff6e2f5f610c996a618b338f6ef444d531b",
+        "verified_png_blake3": "7c8fdb3557a2c355c11e5e2f73f4ba10c7a94d7b1d2cacf509f07abedf12c7e3"
+      },
+      "light": {
+        "png": "light.png",
+        "sha256": "deb4d4caf144034b8f1e972e76701a2fb3dbd4f21ebfefda0cf75517bd48de30",
+        "sidecar_sha256": "76786b58eefac1b287a59710c2d3dd753504b0e35a64112028c37cdca052f8c6",
+        "verified_png_blake3": "fe6780191ef0b25c4932768954a5260825ffbd67a22b89299b8aa05991235f66"
+      }
+    },
+    "trace_sha256": null
+  },
+  "captures": {
+    "dark.json": "5907b73ec58413ff69eee7837949eff6e2f5f610c996a618b338f6ef444d531b",
+    "dark.png": "518897b9ce70f513d74ee5574139561cea9e53921dd30dffa309ad39d97efcf2",
+    "light.json": "76786b58eefac1b287a59710c2d3dd753504b0e35a64112028c37cdca052f8c6",
+    "light.png": "deb4d4caf144034b8f1e972e76701a2fb3dbd4f21ebfefda0cf75517bd48de30"
+  },
+  "portable_synthetic_inputs": [],
+  "actual_egui_batch_membership_recorded": false
+}

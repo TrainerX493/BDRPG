@@ -1,0 +1,197 @@
+{
+  "conditions": {
+    "build": {
+      "head": "04afbf5800e8213d22d9a7275468501c2b81dc61",
+      "tree": "802ff1a764b4974302ba61cc4c982469faebcf3f",
+      "binary_sha256": "3b288dea66d45e63f756c3616b88e28818bd06ae220fa14f9565fa3cfdde23fc"
+    },
+    "paired_base": {
+      "head": "73e5bbe0662d4e1e230820d14bc85f2b4829ea5b",
+      "tree": "429d4f3b4c75095334ea305d7c14238c8e2be8ab",
+      "binary_sha256": "4bbfd41564ec7b3232a58670bf3e0b0934a10bfe4b9fc1dd7b7b29864d6e51b5"
+    },
+    "synthetic_fixture_sha256": "2ca34f7e012e775df6212e6b879e83ab255fba729cac4ccba3e1139b0a084cba",
+    "group": "triad",
+    "actual_size": [
+      1366,
+      768
+    ],
+    "ui_scale": 1.5,
+    "argv": [
+      "bdrpg-editor",
+      "fixtures/triad",
+      "--map",
+      "1",
+      "--size",
+      "1366x768",
+      "--scale",
+      "1.5",
+      "--elevation",
+      "0"
+    ],
+    "renderer": {
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)",
+      "driver": "Intel open-source Mesa driver",
+      "driver_info": "Mesa 26.3.1-arch1.3",
+      "backend": "Vulkan"
+    }
+  },
+  "verified": {
+    "outcome": {
+      "expected": 12,
+      "established_focus_confirmed": true,
+      "ordinary_split_observed": false,
+      "exact_frame_batches_verified": false,
+      "selection_stayed": 2,
+      "model_revision": 0
+    },
+    "trace_sha256": "78ae1430f7f0dfb5b865373df8c5617340a6cf0ee831bf41a562fe748d763d1d"
+  },
+  "captures": {
+    "outliner-unselected.png": "a2b421e834a18152540474e816baa7341404559c461bb2f560d10153f6c4e26c",
+    "startup-live.png": "6e1e68df5bd02327efc470006bb887c194cfd5b8e2961a101d18eca97445bee2",
+    "triad-established-1.png": "d6e684964b95492ed88bf2db5a5e819601a053fc6f24fc7137af5d478a96a6d5",
+    "triad-ordinary-12.png": "3fd8715a7e786a752657e79251e6c41a93335d79383a24c604881ce9238e7676",
+    "triad-start-selected-2.png": "42bebe6dd654398acb5122b0da54e9dbeb2fcc26ca62758ecbbd905cc8bd0f1d"
+  },
+  "portable_synthetic_inputs": [
+    {
+      "ms": 5919.37,
+      "shot": "startup-live.png",
+      "sha256": "6e1e68df5bd02327efc470006bb887c194cfd5b8e2961a101d18eca97445bee2",
+      "physical_size": [
+        1366,
+        768
+      ]
+    },
+    {
+      "ms": 6032.62,
+      "target": "visible Outliner tab",
+      "window_xy": [
+        151.5,
+        91.0
+      ]
+    },
+    {
+      "ms": 6125.7,
+      "op": "b",
+      "value": 0,
+      "state": 1
+    },
+    {
+      "ms": 6187.11,
+      "op": "b",
+      "value": 0,
+      "state": 0
+    },
+    {
+      "ms": 6711.26,
+      "shot": "outliner-unselected.png",
+      "sha256": "a2b421e834a18152540474e816baa7341404559c461bb2f560d10153f6c4e26c",
+      "physical_size": [
+        1366,
+        768
+      ]
+    },
+    {
+      "ms": 7531.7,
+      "target": "visible Tile Space #2 Outliner row",
+      "window_xy": [
+        103.0,
+        215.0
+      ]
+    },
+    {
+      "ms": 7624.83,
+      "op": "b",
+      "value": 0,
+      "state": 1
+    },
+    {
+      "ms": 7686.32,
+      "op": "b",
+      "value": 0,
+      "state": 0
+    },
+    {
+      "ms": 7910.71,
+      "shot": "triad-start-selected-2.png",
+      "sha256": "42bebe6dd654398acb5122b0da54e9dbeb2fcc26ca62758ecbbd905cc8bd0f1d",
+      "physical_size": [
+        1366,
+        768
+      ]
+    },
+    {
+      "ms": 8811.56,
+      "target": "verified native Find by ID field",
+      "window_xy": [
+        61.0,
+        151.0
+      ]
+    },
+    {
+      "ms": 8904.26,
+      "op": "b",
+      "value": 0,
+      "state": 1
+    },
+    {
+      "ms": 8965.62,
+      "op": "b",
+      "value": 0,
+      "state": 0
+    },
+    {
+      "ms": 9145.85,
+      "native_numeric_text": "1"
+    },
+    {
+      "ms": 9147.28,
+      "op": "k",
+      "value": 2,
+      "state": 1
+    },
+    {
+      "ms": 9198.61,
+      "op": "k",
+      "value": 2,
+      "state": 0
+    },
+    {
+      "ms": 9558.45,
+      "shot": "triad-established-1.png",
+      "sha256": "d6e684964b95492ed88bf2db5a5e819601a053fc6f24fc7137af5d478a96a6d5",
+      "physical_size": [
+        1366,
+        768
+      ]
+    },
+    {
+      "ms": 9678.23,
+      "native_numeric_text": "2"
+    },
+    {
+      "ms": 9679.28,
+      "op": "k",
+      "value": 3,
+      "state": 1
+    },
+    {
+      "ms": 9730.75,
+      "op": "k",
+      "value": 3,
+      "state": 0
+    },
+    {
+      "ms": 10109.52,
+      "shot": "triad-ordinary-12.png",
+      "sha256": "3fd8715a7e786a752657e79251e6c41a93335d79383a24c604881ce9238e7676",
+      "physical_size": [
+        1366,
+        768
+      ]
+    }
+  ],
+  "actual_egui_batch_membership_recorded": false
+}

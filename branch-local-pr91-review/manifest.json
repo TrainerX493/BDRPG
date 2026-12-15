@@ -1,0 +1,34 @@
+{
+  "title": "Outliner: Find by ID",
+  "base": "73e5bbe0662d4e1e230820d14bc85f2b4829ea5b",
+  "after": "04afbf5800e8213d22d9a7275468501c2b81dc61",
+  "createdAt": "2026-12-15T21:32:14.347637+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "find-keeps-the-selected-object-1x",
+      "name": "Find keeps the selected object, 1x",
+      "note": "Base has no Find field. On the candidate, native 01 lists four kinds with ID 1 while Inspector stays on #2.",
+      "before": "before/find-keeps-the-selected-object-1x.png",
+      "after": "after/find-keeps-the-selected-object-1x.png",
+      "beforeSHA256": "d0e8e3301136fbef0f57f669a32cda923069b1d72005689b59b3c9b758f535bf",
+      "afterSHA256": "785ce977ae31d6822e3954b37bf6cccf58d89c37be122748c9744e12c93f2b50",
+      "identical": false,
+      "changedPercent": 0.88,
+      "diff": "diff/find-keeps-the-selected-object-1x.png"
+    },
+    {
+      "id": "outliner-before-and-after-1-5x",
+      "name": "Outliner before and after, 1.5x",
+      "note": "Same stock dark window, Archive and selected Tile Space #2. The base has no Find field.",
+      "before": "before/outliner-before-and-after-1-5x.png",
+      "after": "after/outliner-before-and-after-1-5x.png",
+      "beforeSHA256": "f60ed118f39eab05b9f77b63806ee1a311909d3feb750eb4ce40e7b5c00a9ad2",
+      "afterSHA256": "4958585cfab7e16ba292e9d911cc848d76de1f004fe77c3053254e84f01c3bcb",
+      "identical": false,
+      "changedPercent": 1.9,
+      "diff": "diff/outliner-before-and-after-1-5x.png"
+    }
+  ]
+}

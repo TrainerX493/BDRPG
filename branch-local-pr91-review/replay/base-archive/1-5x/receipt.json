@@ -1,0 +1,122 @@
+{
+  "conditions": {
+    "build": {
+      "head": "73e5bbe0662d4e1e230820d14bc85f2b4829ea5b",
+      "tree": "429d4f3b4c75095334ea305d7c14238c8e2be8ab",
+      "binary_sha256": "4bbfd41564ec7b3232a58670bf3e0b0934a10bfe4b9fc1dd7b7b29864d6e51b5"
+    },
+    "paired_base": {
+      "head": "73e5bbe0662d4e1e230820d14bc85f2b4829ea5b",
+      "tree": "429d4f3b4c75095334ea305d7c14238c8e2be8ab",
+      "binary_sha256": "4bbfd41564ec7b3232a58670bf3e0b0934a10bfe4b9fc1dd7b7b29864d6e51b5"
+    },
+    "synthetic_fixture_sha256": "78446004ebda1c408e8fa9cdd99e134af75ebc0b8754dc64dd9af857c71de481",
+    "group": "archive",
+    "actual_size": [
+      1366,
+      768
+    ],
+    "ui_scale": 1.5,
+    "argv": [
+      "bdrpg-editor",
+      "fixtures/archive",
+      "--map",
+      "2",
+      "--size",
+      "1366x768",
+      "--scale",
+      "1.5",
+      "--elevation",
+      "0"
+    ],
+    "renderer": {
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)",
+      "driver": "Intel open-source Mesa driver",
+      "driver_info": "Mesa 26.3.1-arch1.3",
+      "backend": "Vulkan"
+    }
+  },
+  "verified": {
+    "outcome": {
+      "initial_selection": 2,
+      "find_control_available": false,
+      "live_shot": "outliner-selected-2.png"
+    },
+    "trace_sha256": "7e9687c3a0cdb4d94601ac3abe882e8a291c661725a1b5350935dc8c31e403bd"
+  },
+  "captures": {
+    "outliner-selected-2.png": "f60ed118f39eab05b9f77b63806ee1a311909d3feb750eb4ce40e7b5c00a9ad2",
+    "outliner-unselected.png": "82f0250f9b1136e8c0896a2af1cc04c9d7df9561bc35eec406295d83f5e9e6ef",
+    "startup-live.png": "2c7b9feb6c91bd68cdad97b21c0e1fe5a7d1de57d1f29ffac0225d31b58b6b5d"
+  },
+  "portable_synthetic_inputs": [
+    {
+      "ms": 4723.85,
+      "shot": "startup-live.png",
+      "sha256": "2c7b9feb6c91bd68cdad97b21c0e1fe5a7d1de57d1f29ffac0225d31b58b6b5d",
+      "physical_size": [
+        1366,
+        768
+      ]
+    },
+    {
+      "ms": 4839.17,
+      "target": "visible Outliner tab",
+      "window_xy": [
+        151.5,
+        91.0
+      ]
+    },
+    {
+      "ms": 4932.15,
+      "op": "b",
+      "value": 0,
+      "state": 1
+    },
+    {
+      "ms": 4993.55,
+      "op": "b",
+      "value": 0,
+      "state": 0
+    },
+    {
+      "ms": 5518.17,
+      "shot": "outliner-unselected.png",
+      "sha256": "82f0250f9b1136e8c0896a2af1cc04c9d7df9561bc35eec406295d83f5e9e6ef",
+      "physical_size": [
+        1366,
+        768
+      ]
+    },
+    {
+      "ms": 5778.11,
+      "target": "visible Tile Space #2 Outliner row",
+      "window_xy": [
+        74.5,
+        213.0
+      ]
+    },
+    {
+      "ms": 5870.73,
+      "op": "b",
+      "value": 0,
+      "state": 1
+    },
+    {
+      "ms": 5932.12,
+      "op": "b",
+      "value": 0,
+      "state": 0
+    },
+    {
+      "ms": 6158.59,
+      "shot": "outliner-selected-2.png",
+      "sha256": "f60ed118f39eab05b9f77b63806ee1a311909d3feb750eb4ce40e7b5c00a9ad2",
+      "physical_size": [
+        1366,
+        768
+      ]
+    }
+  ],
+  "actual_egui_batch_membership_recorded": false
+}

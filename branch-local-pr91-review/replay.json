@@ -1,0 +1,82 @@
+{
+  "before": {
+    "head": "73e5bbe0662d4e1e230820d14bc85f2b4829ea5b",
+    "tree": "429d4f3b4c75095334ea305d7c14238c8e2be8ab",
+    "binary_sha256": "4bbfd41564ec7b3232a58670bf3e0b0934a10bfe4b9fc1dd7b7b29864d6e51b5"
+  },
+  "after": {
+    "head": "04afbf5800e8213d22d9a7275468501c2b81dc61",
+    "tree": "802ff1a764b4974302ba61cc4c982469faebcf3f",
+    "binary_sha256": "3b288dea66d45e63f756c3616b88e28818bd06ae220fa14f9565fa3cfdde23fc"
+  },
+  "plan_sha256": "f1d14265cb41d7b031e08969dc8b8585fe7e34a3e06aa8ffa5883c12e70f6720",
+  "parts": {
+    "base-startup": {
+      "role": "before",
+      "directory": "replay/base-startup",
+      "group": "startup",
+      "complete_receipt_sha256": "841758e5406457092c1c5755e3606e6662ac33d83d0d55bb2233abf2cdbc2c74"
+    },
+    "candidate-startup": {
+      "role": "after",
+      "directory": "replay/candidate-startup",
+      "group": "startup",
+      "complete_receipt_sha256": "3071225dbde8723495926f36aa2af3b8f7324dc5cea539a21c95d007ad97596e"
+    },
+    "base-archive": {
+      "role": "before",
+      "directory": "replay/base-archive",
+      "group": "archive",
+      "complete_receipt_sha256": "53bd9ce8cce52cc4a80b5580845fa4fd58a26e89b3ab0bd575871f5a2f2bfbcd"
+    },
+    "candidate-archive": {
+      "role": "after",
+      "directory": "replay/candidate-archive",
+      "group": "archive",
+      "complete_receipt_sha256": "dce57cc74cd02397f4890312be49eed016e1d22009ead29c906f768c717e82e9"
+    },
+    "candidate-triad": {
+      "role": "after",
+      "directory": "replay/candidate-triad",
+      "group": "triad",
+      "complete_receipt_sha256": "34e485ccb4813cedd909f9b655e58cd1d488ac74ce3981ac9d8aaa594fba34d7"
+    },
+    "candidate-timed-native": {
+      "role": "after",
+      "directory": "replay/candidate-timed-native",
+      "group": "triad-quick",
+      "complete_receipt_sha256": "6017f4894c4059686323308bacac33a51fca2a6f13be996e8f427cc675ef97d6"
+    },
+    "ordinary-smoke": {
+      "role": "after",
+      "directory": "replay/ordinary-smoke",
+      "group": "smoke",
+      "complete_receipt_sha256": "919f6cdf1eacfdd3cc5d3af32c52e264794d9bc592a2e2e8acde144cd38b0e66"
+    }
+  },
+  "fixtures": {
+    "archive": {
+      "path": "fixtures/archive",
+      "map": 2,
+      "title": "Archive",
+      "sha256": "78446004ebda1c408e8fa9cdd99e134af75ebc0b8754dc64dd9af857c71de481"
+    },
+    "triad": {
+      "path": "fixtures/triad",
+      "map": 1,
+      "title": "ID Check",
+      "sha256": "2ca34f7e012e775df6212e6b879e83ab255fba729cac4ccba3e1139b0a084cba"
+    },
+    "empty": {
+      "path": "fixtures/empty",
+      "map": 1,
+      "title": "Empty Grid",
+      "sha256": "1fb086271f37605c553c33c10fb8eec0aafbe561eda0fbb6b36e7137b2fc0393"
+    }
+  },
+  "archive_1x_ordinary_search_receipt": "replay/candidate-archive-ordinary-search/1x/receipt.json",
+  "interactive_light_find": false,
+  "literal_hash_prefix_in_native": false,
+  "deterministic_probe_evidence_is_separate": true,
+  "raw_logs_are_private": true
+}

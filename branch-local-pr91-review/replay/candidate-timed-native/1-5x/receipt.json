@@ -1,0 +1,304 @@
+{
+  "conditions": {
+    "build": {
+      "head": "04afbf5800e8213d22d9a7275468501c2b81dc61",
+      "tree": "802ff1a764b4974302ba61cc4c982469faebcf3f",
+      "binary_sha256": "3b288dea66d45e63f756c3616b88e28818bd06ae220fa14f9565fa3cfdde23fc"
+    },
+    "paired_base": {
+      "head": "73e5bbe0662d4e1e230820d14bc85f2b4829ea5b",
+      "tree": "429d4f3b4c75095334ea305d7c14238c8e2be8ab",
+      "binary_sha256": "4bbfd41564ec7b3232a58670bf3e0b0934a10bfe4b9fc1dd7b7b29864d6e51b5"
+    },
+    "synthetic_fixture_sha256": "2ca34f7e012e775df6212e6b879e83ab255fba729cac4ccba3e1139b0a084cba",
+    "group": "triad-quick",
+    "actual_size": [
+      1366,
+      768
+    ],
+    "ui_scale": 1.5,
+    "argv": [
+      "bdrpg-editor",
+      "fixtures/triad",
+      "--map",
+      "1",
+      "--size",
+      "1366x768",
+      "--scale",
+      "1.5",
+      "--elevation",
+      "0"
+    ],
+    "renderer": {
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)",
+      "driver": "Intel open-source Mesa driver",
+      "driver_info": "Mesa 26.3.1-arch1.3",
+      "backend": "Vulkan"
+    }
+  },
+  "verified": {
+    "outcome": {
+      "expected": 12,
+      "established_focus_confirmed": true,
+      "ordinary_split_observed": true,
+      "exact_frame_batches_verified": false,
+      "selection_stayed": 2,
+      "model_revision": 0
+    },
+    "trace_sha256": "c00e3ec1fd000988c8e5f1137ee56fe54a735ed90b74bebac826d2818ddd8fdc"
+  },
+  "captures": {
+    "outliner-unselected.png": "a2b421e834a18152540474e816baa7341404559c461bb2f560d10153f6c4e26c",
+    "startup-live.png": "6e1e68df5bd02327efc470006bb887c194cfd5b8e2961a101d18eca97445bee2",
+    "triad-established-1.png": "d6e684964b95492ed88bf2db5a5e819601a053fc6f24fc7137af5d478a96a6d5",
+    "triad-ordinary-12.png": "3fd8715a7e786a752657e79251e6c41a93335d79383a24c604881ce9238e7676",
+    "triad-reset-before-timed-clear-hover.png": "25a58815cefe0f7a17ee1706d53f59e5bad89cfc9048548309a66f3a6e818b13",
+    "triad-reset-before-timed.png": "b7585bcf21a487505045b998f5eb254f58d305e5f2ac492f631743103948cf9f",
+    "triad-start-selected-2.png": "42bebe6dd654398acb5122b0da54e9dbeb2fcc26ca62758ecbbd905cc8bd0f1d",
+    "triad-timed-native-12.png": "3fd8715a7e786a752657e79251e6c41a93335d79383a24c604881ce9238e7676"
+  },
+  "portable_synthetic_inputs": [
+    {
+      "ms": 5951.36,
+      "shot": "startup-live.png",
+      "sha256": "6e1e68df5bd02327efc470006bb887c194cfd5b8e2961a101d18eca97445bee2",
+      "physical_size": [
+        1366,
+        768
+      ]
+    },
+    {
+      "ms": 6065.34,
+      "target": "visible Outliner tab",
+      "window_xy": [
+        151.5,
+        91.0
+      ]
+    },
+    {
+      "ms": 6158.23,
+      "op": "b",
+      "value": 0,
+      "state": 1
+    },
+    {
+      "ms": 6219.82,
+      "op": "b",
+      "value": 0,
+      "state": 0
+    },
+    {
+      "ms": 6743.92,
+      "shot": "outliner-unselected.png",
+      "sha256": "a2b421e834a18152540474e816baa7341404559c461bb2f560d10153f6c4e26c",
+      "physical_size": [
+        1366,
+        768
+      ]
+    },
+    {
+      "ms": 7567.05,
+      "target": "visible Tile Space #2 Outliner row",
+      "window_xy": [
+        103.0,
+        215.0
+      ]
+    },
+    {
+      "ms": 7659.9,
+      "op": "b",
+      "value": 0,
+      "state": 1
+    },
+    {
+      "ms": 7721.31,
+      "op": "b",
+      "value": 0,
+      "state": 0
+    },
+    {
+      "ms": 7945.62,
+      "shot": "triad-start-selected-2.png",
+      "sha256": "42bebe6dd654398acb5122b0da54e9dbeb2fcc26ca62758ecbbd905cc8bd0f1d",
+      "physical_size": [
+        1366,
+        768
+      ]
+    },
+    {
+      "ms": 8838.34,
+      "target": "verified native Find by ID field",
+      "window_xy": [
+        61.0,
+        151.0
+      ]
+    },
+    {
+      "ms": 8931.11,
+      "op": "b",
+      "value": 0,
+      "state": 1
+    },
+    {
+      "ms": 8992.49,
+      "op": "b",
+      "value": 0,
+      "state": 0
+    },
+    {
+      "ms": 9172.72,
+      "native_numeric_text": "1"
+    },
+    {
+      "ms": 9174.08,
+      "op": "k",
+      "value": 2,
+      "state": 1
+    },
+    {
+      "ms": 9225.52,
+      "op": "k",
+      "value": 2,
+      "state": 0
+    },
+    {
+      "ms": 9585.14,
+      "shot": "triad-established-1.png",
+      "sha256": "d6e684964b95492ed88bf2db5a5e819601a053fc6f24fc7137af5d478a96a6d5",
+      "physical_size": [
+        1366,
+        768
+      ]
+    },
+    {
+      "ms": 9705.52,
+      "native_numeric_text": "2"
+    },
+    {
+      "ms": 9706.59,
+      "op": "k",
+      "value": 3,
+      "state": 1
+    },
+    {
+      "ms": 9758.01,
+      "op": "k",
+      "value": 3,
+      "state": 0
+    },
+    {
+      "ms": 10137.62,
+      "shot": "triad-ordinary-12.png",
+      "sha256": "3fd8715a7e786a752657e79251e6c41a93335d79383a24c604881ce9238e7676",
+      "physical_size": [
+        1366,
+        768
+      ]
+    },
+    {
+      "ms": 13292.04,
+      "shot": "triad-reset-before-timed-clear-hover.png",
+      "sha256": "25a58815cefe0f7a17ee1706d53f59e5bad89cfc9048548309a66f3a6e818b13",
+      "physical_size": [
+        1366,
+        768
+      ]
+    },
+    {
+      "ms": 13590.48,
+      "target": "tooltip-confirmed Clear the ID search",
+      "window_xy": [
+        286,
+        151
+      ]
+    },
+    {
+      "ms": 13683.18,
+      "op": "b",
+      "value": 0,
+      "state": 1
+    },
+    {
+      "ms": 13744.65,
+      "op": "b",
+      "value": 0,
+      "state": 0
+    },
+    {
+      "ms": 13969.31,
+      "shot": "triad-reset-before-timed.png",
+      "sha256": "b7585bcf21a487505045b998f5eb254f58d305e5f2ac492f631743103948cf9f",
+      "physical_size": [
+        1366,
+        768
+      ]
+    },
+    {
+      "ms": 14393.74,
+      "target": "verified Find field",
+      "schedule": "click-release, repeat-click then first digit, second digit later"
+    },
+    {
+      "ms": 14395.03,
+      "op": "b",
+      "value": 0,
+      "state": 1
+    },
+    {
+      "ms": 14505.48,
+      "op": "b",
+      "value": 0,
+      "state": 0
+    },
+    {
+      "ms": 14506.68,
+      "op": "b",
+      "value": 0,
+      "state": 1
+    },
+    {
+      "ms": 14515.86,
+      "op": "b",
+      "value": 0,
+      "state": 0
+    },
+    {
+      "ms": 14516.7,
+      "op": "k",
+      "value": 2,
+      "state": 1
+    },
+    {
+      "ms": 14585.38,
+      "op": "k",
+      "value": 2,
+      "state": 0
+    },
+    {
+      "ms": 14704.01,
+      "native_numeric_text": "2"
+    },
+    {
+      "ms": 14705.24,
+      "op": "k",
+      "value": 3,
+      "state": 1
+    },
+    {
+      "ms": 14756.71,
+      "op": "k",
+      "value": 3,
+      "state": 0
+    },
+    {
+      "ms": 15125.59,
+      "shot": "triad-timed-native-12.png",
+      "sha256": "3fd8715a7e786a752657e79251e6c41a93335d79383a24c604881ce9238e7676",
+      "physical_size": [
+        1366,
+        768
+      ]
+    }
+  ],
+  "actual_egui_batch_membership_recorded": false
+}

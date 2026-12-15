@@ -1,0 +1,370 @@
+{
+  "conditions": {
+    "build": {
+      "head": "04afbf5800e8213d22d9a7275468501c2b81dc61",
+      "tree": "802ff1a764b4974302ba61cc4c982469faebcf3f",
+      "binary_sha256": "3b288dea66d45e63f756c3616b88e28818bd06ae220fa14f9565fa3cfdde23fc"
+    },
+    "paired_base": {
+      "head": "73e5bbe0662d4e1e230820d14bc85f2b4829ea5b",
+      "tree": "429d4f3b4c75095334ea305d7c14238c8e2be8ab",
+      "binary_sha256": "4bbfd41564ec7b3232a58670bf3e0b0934a10bfe4b9fc1dd7b7b29864d6e51b5"
+    },
+    "synthetic_fixture_sha256": "78446004ebda1c408e8fa9cdd99e134af75ebc0b8754dc64dd9af857c71de481",
+    "group": "archive",
+    "actual_size": [
+      1280,
+      720
+    ],
+    "ui_scale": 1.0,
+    "argv": [
+      "bdrpg-editor",
+      "fixtures/archive",
+      "--map",
+      "2",
+      "--size",
+      "1280x720",
+      "--scale",
+      "1.0",
+      "--elevation",
+      "0"
+    ],
+    "renderer": {
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)",
+      "driver": "Intel open-source Mesa driver",
+      "driver_info": "Mesa 26.3.1-arch1.3",
+      "backend": "Vulkan"
+    }
+  },
+  "unannotated_native_pngs": {
+    "outliner-selected-2.png": "61a01304ef8d16ed72d7a2f0be65276eb05795f30630dfe41d7831fc4df42ef1",
+    "find-focused.png": "790cde62cf0610f5f71e44239c0d276f4ea3a8eb517190958d5605b0b2e053f4",
+    "query-01.png": "785ce977ae31d6822e3954b37bf6cccf58d89c37be122748c9744e12c93f2b50",
+    "query-01-scrolled.png": "cb0a5f4d946b95f491db0a6edde2731b86f8624f216165826776015f8bb42cd0",
+    "clear-shared-clear-hover.png": "e086bb2a5dcff1d70e177c4641f87ccc94a7a5a6dcc20c4df4e8510ad112bc21",
+    "clear-shared.png": "65e119260a7c636d1070e984263b248df5996a64a8e24b55ac734e39c41070d6",
+    "query-9.png": "86805edf5f5218588d0761068551f14652fa0462781efa9d066f7b992871ccb7",
+    "clear-miss-clear-hover.png": "729b83e3bea22ee369eb8827dcccc0cec50675b9f19dc65eaf8bd316118a63ef",
+    "clear-miss.png": "65e119260a7c636d1070e984263b248df5996a64a8e24b55ac734e39c41070d6",
+    "query-1.png": "55cb02d1ca53f34ab6f0d6474d8d725b59519574d7d9e6023244bf1532fd01bb"
+  },
+  "raw_input_sha256": "0c302a5cbb1acd66d5b370e61b1a5e770b8adec503470df7a9b8f7d1d6b3d5af",
+  "portable_synthetic_inputs": [
+    {
+      "ms": 6110.73,
+      "target": "visible Outliner tab",
+      "window_xy": [
+        101.5,
+        61.0
+      ]
+    },
+    {
+      "ms": 6203.57,
+      "op": "b",
+      "value": 0,
+      "state": 1
+    },
+    {
+      "ms": 6265.02,
+      "op": "b",
+      "value": 0,
+      "state": 0
+    },
+    {
+      "ms": 7061.96,
+      "target": "visible Tile Space #2 Outliner row",
+      "window_xy": [
+        68.66666666666666,
+        165.0
+      ]
+    },
+    {
+      "ms": 7154.86,
+      "op": "b",
+      "value": 0,
+      "state": 1
+    },
+    {
+      "ms": 7216.3,
+      "op": "b",
+      "value": 0,
+      "state": 0
+    },
+    {
+      "ms": 7438.07,
+      "shot": "outliner-selected-2.png",
+      "sha256": "61a01304ef8d16ed72d7a2f0be65276eb05795f30630dfe41d7831fc4df42ef1",
+      "physical_size": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ms": 8264.03,
+      "target": "verified native Find by ID field",
+      "window_xy": [
+        40.5,
+        101.0
+      ]
+    },
+    {
+      "ms": 8356.82,
+      "op": "b",
+      "value": 0,
+      "state": 1
+    },
+    {
+      "ms": 8418.22,
+      "op": "b",
+      "value": 0,
+      "state": 0
+    },
+    {
+      "ms": 8648.74,
+      "shot": "find-focused.png",
+      "sha256": "790cde62cf0610f5f71e44239c0d276f4ea3a8eb517190958d5605b0b2e053f4",
+      "physical_size": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ms": 8648.87,
+      "native_numeric_text": "01"
+    },
+    {
+      "ms": 8650.11,
+      "op": "k",
+      "value": 11,
+      "state": 1
+    },
+    {
+      "ms": 8701.74,
+      "op": "k",
+      "value": 11,
+      "state": 0
+    },
+    {
+      "ms": 8778.26,
+      "op": "k",
+      "value": 2,
+      "state": 1
+    },
+    {
+      "ms": 8829.72,
+      "op": "k",
+      "value": 2,
+      "state": 0
+    },
+    {
+      "ms": 9151.36,
+      "shot": "query-01.png",
+      "sha256": "785ce977ae31d6822e3954b37bf6cccf58d89c37be122748c9744e12c93f2b50",
+      "physical_size": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ms": 10785.26,
+      "target": "verified left Outliner list only",
+      "reason": "show lower result rows"
+    },
+    {
+      "ms": 10786.91,
+      "op": "w",
+      "value": 4,
+      "state": 0
+    },
+    {
+      "ms": 11279.96,
+      "shot": "query-01-scrolled.png",
+      "sha256": "cb0a5f4d946b95f491db0a6edde2731b86f8624f216165826776015f8bb42cd0",
+      "physical_size": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ms": 13867.64,
+      "shot": "clear-shared-clear-hover.png",
+      "sha256": "e086bb2a5dcff1d70e177c4641f87ccc94a7a5a6dcc20c4df4e8510ad112bc21",
+      "physical_size": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ms": 14130.48,
+      "target": "tooltip-confirmed Clear the ID search",
+      "window_xy": [
+        191,
+        101
+      ]
+    },
+    {
+      "ms": 14222.95,
+      "op": "b",
+      "value": 0,
+      "state": 1
+    },
+    {
+      "ms": 14284.49,
+      "op": "b",
+      "value": 0,
+      "state": 0
+    },
+    {
+      "ms": 14506.29,
+      "shot": "clear-shared.png",
+      "sha256": "65e119260a7c636d1070e984263b248df5996a64a8e24b55ac734e39c41070d6",
+      "physical_size": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ms": 15737.6,
+      "target": "verified native Find by ID field",
+      "window_xy": [
+        40.5,
+        101.0
+      ]
+    },
+    {
+      "ms": 15830.71,
+      "op": "b",
+      "value": 0,
+      "state": 1
+    },
+    {
+      "ms": 15892.18,
+      "op": "b",
+      "value": 0,
+      "state": 0
+    },
+    {
+      "ms": 16072.45,
+      "native_numeric_text": "9"
+    },
+    {
+      "ms": 16073.77,
+      "op": "k",
+      "value": 10,
+      "state": 1
+    },
+    {
+      "ms": 16125.28,
+      "op": "k",
+      "value": 10,
+      "state": 0
+    },
+    {
+      "ms": 16446.81,
+      "shot": "query-9.png",
+      "sha256": "86805edf5f5218588d0761068551f14652fa0462781efa9d066f7b992871ccb7",
+      "physical_size": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ms": 18769.07,
+      "shot": "clear-miss-clear-hover.png",
+      "sha256": "729b83e3bea22ee369eb8827dcccc0cec50675b9f19dc65eaf8bd316118a63ef",
+      "physical_size": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ms": 19003.69,
+      "target": "tooltip-confirmed Clear the ID search",
+      "window_xy": [
+        191,
+        101
+      ]
+    },
+    {
+      "ms": 19096.5,
+      "op": "b",
+      "value": 0,
+      "state": 1
+    },
+    {
+      "ms": 19157.89,
+      "op": "b",
+      "value": 0,
+      "state": 0
+    },
+    {
+      "ms": 19380.31,
+      "shot": "clear-miss.png",
+      "sha256": "65e119260a7c636d1070e984263b248df5996a64a8e24b55ac734e39c41070d6",
+      "physical_size": [
+        1280,
+        720
+      ]
+    },
+    {
+      "ms": 20626.23,
+      "target": "verified native Find by ID field",
+      "window_xy": [
+        40.5,
+        101.0
+      ]
+    },
+    {
+      "ms": 20719.08,
+      "op": "b",
+      "value": 0,
+      "state": 1
+    },
+    {
+      "ms": 20780.47,
+      "op": "b",
+      "value": 0,
+      "state": 0
+    },
+    {
+      "ms": 20960.67,
+      "native_numeric_text": "1"
+    },
+    {
+      "ms": 20961.84,
+      "op": "k",
+      "value": 2,
+      "state": 1
+    },
+    {
+      "ms": 21013.13,
+      "op": "k",
+      "value": 2,
+      "state": 0
+    },
+    {
+      "ms": 21334.7,
+      "shot": "query-1.png",
+      "sha256": "55cb02d1ca53f34ab6f0d6474d8d725b59519574d7d9e6023244bf1532fd01bb",
+      "physical_size": [
+        1280,
+        720
+      ]
+    }
+  ],
+  "observed": {
+    "literal_query": "01",
+    "matching_kinds": [
+      "Tile Space",
+      "Door",
+      "Portal",
+      "Start"
+    ],
+    "no_object_with_id": 9,
+    "initial_inspector_id": 2,
+    "cleared_selected_inspector_id": 2,
+    "restored_after_both_clears_byte_identical": true
+  },
+  "other_session_needed_for_explicit_selection": true,
+  "native_pass_membership_observed": false
+}

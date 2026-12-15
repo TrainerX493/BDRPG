@@ -1,0 +1,52 @@
+{
+  "camera": {
+    "center": [
+      1.5,
+      1.0
+    ],
+    "viewport_points": [
+      210.0,
+      46.0,
+      840.0,
+      651.0
+    ],
+    "zoom": 26.25
+  },
+  "commit": "04afbf5800e8213d22d9a7275468501c2b81dc61",
+  "dirty": false,
+  "elevation": 0,
+  "map": 2,
+  "map_label": "Archive",
+  "overlays": {
+    "clearance": null,
+    "collision": null,
+    "color_elevations": false,
+    "diagnostic_markers": true,
+    "generated_walls": true,
+    "grid": true,
+    "grid_visible": true,
+    "navigation": false
+  },
+  "png_blake3": "689b5e070c435add85737e300bcc7c05730744b991f467ce7cf2199f155f3b46",
+  "preset": "opening",
+  "preview_3d": null,
+  "project": "fixtures/archive",
+  "project_label": "archive",
+  "renderer": {
+    "backend": "Vulkan",
+    "driver": "Intel open-source Mesa driver",
+    "driver_info": "Mesa 26.3.1-arch1.3",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+  },
+  "scale": 1.0,
+  "seed": null,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+    1280,
+    720
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "8766d18d37cc65b69cc0fd67b5b035d3892171b82a8e1bd18a8f53512260a8e0"
+}
