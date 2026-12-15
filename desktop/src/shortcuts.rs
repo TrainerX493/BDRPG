@@ -1263,7 +1263,7 @@ pub(crate) mod tests {
 
     #[test]
     fn palette_dismissals_cannot_pick_another_tool_or_edit_the_map() {
-        use egui::{pos2, vec2};
+        use egui::vec2;
         let root = tempfile::tempdir().unwrap();
         let mut e = editor(root.path());
         e.session.tool = Tool::Wall;
@@ -1275,11 +1275,22 @@ pub(crate) mod tests {
         let erase = rect.center() - vec2(0., 46.);
         frame(&mut e, vec![primary(erase, true)]);
         let esc = input(Modifiers::NONE, Key::Escape).events;
-        frame(&mut e, [esc, vec![primary(erase, false)]].concat());
+        let output = workspace_batch(&ctx, &mut e, [esc, vec![primary(erase, false)]].concat());
         assert!(!e.canvas.palette_open() && e.session.tool == Tool::Wall);
 
         let outside = rect.center_top() - vec2(0., 2.);
-        let exterior = pos2(429., 38.);
+        let exterior = output
+            .shapes
+            .iter()
+            .find_map(|s| match &s.shape {
+                egui::Shape::Text(text) if text.galley.text() == "Exterior walls" => {
+                    Some(text.visual_bounding_rect().center())
+                }
+                _ => None,
+            })
+            .expect("rendered Exterior walls");
+        output.drop_without_applying_deltas();
+        let walls = e.session.map().dungeon().exterior_walls();
         let click = |p, trail| {
             vec![
                 primary(p, true),
@@ -1292,9 +1303,11 @@ pub(crate) mod tests {
             frame(&mut e, click(p, trail));
             assert!(!e.canvas.palette_open() && e.session.tool == Tool::Wall);
             assert_eq!(e.session.revision(), 0);
+            assert_eq!(e.session.map().dungeon().exterior_walls(), walls);
         }
         frame(&mut e, click(exterior, exterior));
         assert_eq!(e.session.revision(), 1);
+        assert_ne!(e.session.map().dungeon().exterior_walls(), walls);
 
         open_palette(&ctx, &mut e);
         frame(&mut e, click(erase - vec2(34., 0.), erase - vec2(26., 0.)));
