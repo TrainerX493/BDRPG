@@ -247,8 +247,7 @@ fn take_tab_suffix(ui: &Ui, map_press: bool) -> Option<Vec<Event>> {
         let (before, suffix) = input.events.split_at(at);
         if before
             .iter()
-            .any(|e| submit(e) || matches!(e, Event::PointerButton { .. }))
-            || suffix[1..].iter().any(tab)
+            .any(|e| matches!(e, Event::PointerButton { .. }))
             || input.events.iter().any(|e| {
                 matches!(e, Event::AccessKitActionRequest(request)
                     if request.action == accesskit::Action::Focus)
@@ -263,7 +262,27 @@ fn take_tab_suffix(ui: &Ui, map_press: bool) -> Option<Vec<Event>> {
         if buttons != 0 && !(map_press && buttons == 1) {
             return None;
         }
-        Some(input.events.split_off(at))
+        let suffix = input.events.split_off(at);
+        // Egui clicks the next focused control on any remaining Space or Enter.
+        // Space has a separate text event; Enter ends editing until navigation.
+        let mut submitted = false;
+        input.events.retain(|event| {
+            submitted |= submit(event);
+            match event {
+                Event::Key {
+                    key: Key::Space | Key::Enter,
+                    pressed: true,
+                    ..
+                } => false,
+                Event::Key { pressed: true, .. }
+                | Event::Text(_)
+                | Event::Paste(_)
+                | Event::Copy
+                | Event::Cut => !submitted,
+                _ => true,
+            }
+        });
+        Some(suffix)
     })
 }
 
@@ -278,7 +297,7 @@ fn ordered_prefix(
     leaving_by_tab: bool,
 ) -> Option<bool> {
     let prefix = ui.input(|input| {
-        if !stable_keyboard_batch(input) || input.key_pressed(Key::Tab) {
+        if !stable_keyboard_batch(input) || !leaving_by_tab && input.key_pressed(Key::Tab) {
             return None;
         }
         let first_submit = input
