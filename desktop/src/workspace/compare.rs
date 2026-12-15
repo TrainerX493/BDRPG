@@ -203,58 +203,62 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) {
         {
             next.offset = Offset::default();
         }
-        ui.add_enabled_ui(supported, |ui| {
         ui.menu_button("Layers", |ui| {
-            ui.checkbox(&mut next.floors, "Floors");
-            ui.add_enabled(
-                next.floors,
-                egui::Checkbox::new(&mut next.outline_only, "Outline only"),
-            )
-            .on_hover_text("Draw floor edges without a fill, for crowded areas");
-            ui.checkbox(&mut next.boundaries, "Walls, doors and openings")
-                .on_hover_text("Generated walls follow View › Generated walls");
             ui.checkbox(&mut next.legend, "Legend")
                 .on_hover_text("Name both maps and the reference heights in the Map View's corner");
-            ui.separator();
-            let follow = settings.filter(band);
-            if ui
-                .radio(next.band == Band::Follow, "Heights that land on this band")
-                .on_hover_text(
-                    "Show the reference heights that the height offset puts in the band you're viewing",
-                )
-                .clicked()
-            {
-                next.band = Band::Follow;
+            if !supported {
+                ui.label(&why);
             }
-            let fixed = match next.band {
-                Band::Fixed(fixed) => fixed,
-                Band::Follow => Elevation::from_tenths(band_tenths(follow))
-                    .map_or(0, Elevation::rounded_level),
-            };
-            ui.horizontal(|ui| {
+            // A scope inside the menu, not around its button: the bar's wrapping row can't
+            // place a scope, so the button would squeeze into the space left on the row.
+            ui.add_enabled_ui(supported, |ui| {
+                ui.separator();
+                ui.checkbox(&mut next.floors, "Floors");
+                ui.add_enabled(
+                    next.floors,
+                    egui::Checkbox::new(&mut next.outline_only, "Outline only"),
+                )
+                .on_hover_text("Draw floor edges without a fill, for crowded areas");
+                ui.checkbox(&mut next.boundaries, "Walls, doors and openings")
+                    .on_hover_text("Generated walls follow View › Generated walls");
+                ui.separator();
+                let follow = settings.filter(band);
                 if ui
-                    .radio(matches!(next.band, Band::Fixed(_)), "Reference band")
-                    .on_hover_text("Always show this band of the reference, whatever you view")
+                    .radio(next.band == Band::Follow, "Heights that land on this band")
+                    .on_hover_text(
+                        "Show the reference heights that the height offset puts in the band you're viewing",
+                    )
                     .clicked()
                 {
-                    next.band = Band::Fixed(fixed);
+                    next.band = Band::Follow;
                 }
-                let mut value = fixed;
-                if ui
-                    .add_enabled(
-                        matches!(next.band, Band::Fixed(_)),
-                        egui::DragValue::new(&mut value)
-                            .range(EDITABLE_ELEVATIONS)
-                            .speed(0.1),
-                    )
-                    .changed()
-                {
-                    next.band = Band::Fixed(value);
-                }
+                let fixed = match next.band {
+                    Band::Fixed(fixed) => fixed,
+                    Band::Follow => Elevation::from_tenths(band_tenths(follow))
+                        .map_or(0, Elevation::rounded_level),
+                };
+                ui.horizontal(|ui| {
+                    if ui
+                        .radio(matches!(next.band, Band::Fixed(_)), "Reference band")
+                        .on_hover_text("Always show this band of the reference, whatever you view")
+                        .clicked()
+                    {
+                        next.band = Band::Fixed(fixed);
+                    }
+                    let mut value = fixed;
+                    if ui
+                        .add_enabled(
+                            matches!(next.band, Band::Fixed(_)),
+                            egui::DragValue::new(&mut value)
+                                .range(EDITABLE_ELEVATIONS)
+                                .speed(0.1),
+                        )
+                        .changed()
+                    {
+                        next.band = Band::Fixed(value);
+                    }
+                });
             });
-        })
-        .response
-        .on_disabled_hover_text(&why);
         });
         if ui
             .add(Button::new("×").frame(false))

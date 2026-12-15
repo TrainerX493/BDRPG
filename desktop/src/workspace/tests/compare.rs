@@ -774,3 +774,35 @@ fn the_layers_choose_fill_outline_and_walls() {
     assert_eq!(walls[0], empty[0], "floors off still fills");
     assert_eq!(walls[2], ink, "walls on without floors");
 }
+
+#[test]
+fn the_comparison_bar_keeps_each_control_on_one_line_when_narrow() {
+    // Every window width down to the smallest desktop at scale 1.5, where the bar wraps.
+    for width in (900..=1400).step_by(10) {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = editor(root.path());
+        editor
+            .canvas
+            .comparisons
+            .start(&editor.session, crate::compare::Settings::new(REFERENCE))
+            .unwrap();
+        let mut h = Harness::builder()
+            .with_size(vec2(width as f32, 600.))
+            .build_ui_state(
+                |ui, editor| {
+                    crate::shortcuts::route(ui.ctx(), editor);
+                    show(ui, editor);
+                },
+                editor,
+            );
+        h.run();
+        let row = h.get_by_label("Reset").rect().height();
+        for label in ["Layers", "Reset", "Show"] {
+            let rect = h.get_by_label(label).rect();
+            assert!(
+                rect.height() <= row + 1. && rect.width() > rect.height(),
+                "{label} at {width} wide: {rect:?}"
+            );
+        }
+    }
+}
