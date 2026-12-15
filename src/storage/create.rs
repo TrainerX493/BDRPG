@@ -41,6 +41,7 @@ pub fn create_project(
     {
         linux::publish(directory, encode)
             .map_err(CreateError::NotCreated)?
+            .parent
             .sync_all()
             .map_err(CreateError::CreatedButUnsynced)
     }
@@ -59,7 +60,7 @@ fn unsupported() -> io::Error {
 }
 
 #[cfg(target_os = "linux")]
-mod linux {
+pub(super) mod linux {
     use super::super::{create_pending, rename_noreplace, NEXT_TEMP};
     use std::ffi::OsStr;
     use std::fs::{self, DirBuilder, File};
@@ -117,10 +118,16 @@ mod linux {
         }
     }
 
-    pub(super) fn publish(
+    pub(in crate::storage) struct Published {
+        pub parent: File,
+        pub directory: File,
+        pub manifest: File,
+    }
+
+    pub(in crate::storage) fn publish(
         directory: &Path,
         encode: impl FnOnce(&mut dyn Write) -> io::Result<()>,
-    ) -> io::Result<File> {
+    ) -> io::Result<Published> {
         let name = directory.file_name().ok_or_else(|| {
             io::Error::new(
                 io::ErrorKind::InvalidInput,
@@ -145,15 +152,19 @@ mod linux {
         let (mut pending, mut out) = create_pending(&staging.path, manifest)?;
         encode(&mut out)?;
         out.sync_all()?;
-        drop(out);
 
         let path = staging.path.join(manifest);
         publish_new(&pending.path, &path)?;
         pending.path = path;
-        File::open(&staging.path)?.sync_all()?;
+        let new_dir = File::open(&staging.path)?;
+        new_dir.sync_all()?;
         publish_new(&staging.path, &destination)?;
         pending.published = true;
         staging.published = true;
-        Ok(parent_handle)
+        Ok(Published {
+            parent: parent_handle,
+            directory: new_dir,
+            manifest: out,
+        })
     }
 }

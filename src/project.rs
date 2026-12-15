@@ -3,6 +3,7 @@ mod graded;
 
 use crate::dungeon::{Dungeon, Edit, EditError, UndoLog};
 use crate::records::MapRecords;
+pub use crate::storage::copy::{CopySaveError, SavedCopy};
 use crate::storage::{create_project, create_snapshot, save_atomic, CreateError, SaveError};
 use serde::de::IgnoredAny;
 use serde::{Deserialize, Serialize};
@@ -18,6 +19,7 @@ const FORMAT: &str = "bendy-dungeon-project";
 const PROJECT_VERSION: u32 = 1;
 const CARDINAL_VERSION: u32 = 2;
 const GRADED_VERSION: u32 = 3;
+const COPY_MARKER_V1: &str = "1";
 
 // An optional payload is opaque to the editor. Preserve even numbers outside Rust's numeric range.
 type Metadata = Box<RawValue>;
@@ -85,6 +87,23 @@ struct CardinalMap<R> {
     metadata: Metadata,
 }
 
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CopyManifest<R> {
+    format: String,
+    project_version: u32,
+    last_map_id: u64,
+    maps: Vec<CardinalMap<R>>,
+    #[serde(default)]
+    metadata: Metadata,
+    #[serde(default, deserialize_with = "present_marker")]
+    created_copy: Option<Metadata>,
+}
+
+fn present_marker<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<Metadata>, D::Error> {
+    Metadata::deserialize(d).map(Some)
+}
+
 #[derive(Serialize)]
 #[serde(untagged)]
 enum Canonical {
@@ -109,7 +128,7 @@ impl Canonical {
     }
 }
 
-/// The same authored records the project writer emits, for stable fingerprints.
+/// Canonical authored records for stable fingerprints, independent of the project envelope.
 pub fn canonical_records(dungeon: &Dungeon) -> impl Serialize {
     Canonical::new(dungeon)
 }
@@ -397,6 +416,49 @@ impl Project {
         })
     }
 
+    /// Publish an editable v3 copy only at a fresh directory. A warning means it exists.
+    pub fn create_graded_copy(
+        &self,
+        directory: &Path,
+    ) -> io::Result<(SavedCopy, Option<io::Error>)> {
+        SavedCopy::create(directory, self.marked_bytes()?)
+    }
+
+    /// Save only to the marked copy the caller opened or created. A warning means it was saved.
+    pub fn save_inside_copy(
+        &self,
+        copy: &mut SavedCopy,
+    ) -> Result<Option<io::Error>, CopySaveError> {
+        copy.save(|| self.marked_bytes())
+    }
+
+    fn marked_bytes(&self) -> io::Result<Vec<u8>> {
+        if self.maps.is_empty() {
+            return Err(invalid("a graded copy must contain at least one map"));
+        }
+        let manifest = CopyManifest {
+            format: FORMAT.into(),
+            project_version: PROJECT_VERSION,
+            last_map_id: self.last_map_id,
+            maps: self
+                .maps
+                .iter()
+                .map(|(&id, map)| CardinalMap {
+                    id,
+                    name: map.name.clone(),
+                    cardinal_version: GRADED_VERSION,
+                    records: graded::Records(map.dungeon.records()),
+                    metadata: map.metadata.clone(),
+                })
+                .collect(),
+            metadata: self.metadata.clone(),
+            created_copy: Some(RawValue::from_string(COPY_MARKER_V1.into())?),
+        };
+        let mut bytes = serde_json::to_vec_pretty(&manifest)?;
+        bytes.push(b'\n');
+        Ok(bytes)
+    }
+
     pub fn maps(&self) -> &BTreeMap<MapId, ProjectMap> {
         &self.maps
     }
@@ -460,26 +522,62 @@ impl Project {
         Self::decode(&bytes)
     }
 
+    /// Open a validated project and bind saving only if its manifest is a marked v3 copy.
+    pub fn open_with_copy(directory: &Path) -> io::Result<(Self, bool, Option<SavedCopy>)> {
+        let directory_fd = SavedCopy::read_directory(directory);
+        let mut file = open_manifest(&directory.join(MANIFEST))?;
+        let mut bytes = Vec::new();
+        file.read_to_end(&mut bytes)?;
+        let (project, has_v3, marked) = Self::decode_with_marker(&bytes)?;
+        let copy = if marked {
+            directory_fd.and_then(|d| SavedCopy::bind(directory, d, file, bytes))
+        } else {
+            None
+        };
+        Ok((project, has_v3, copy))
+    }
+
     fn decode(bytes: &[u8]) -> io::Result<(Self, bool)> {
-        let file: Manifest<&RawValue> = serde_json::from_slice(bytes)?;
+        Self::decode_with_marker(bytes).map(|(project, has_v3, _)| (project, has_v3))
+    }
+
+    fn decode_with_marker(bytes: &[u8]) -> io::Result<(Self, bool, bool)> {
+        let file: CopyManifest<&RawValue> = serde_json::from_slice(bytes)?;
         if file.format != FORMAT || file.project_version != PROJECT_VERSION {
             return Err(invalid(format!(
                 "unsupported project format {:?} version {}",
                 file.format, file.project_version
             )));
         }
+        let source_has_v3 = file
+            .maps
+            .iter()
+            .any(|m| m.cardinal_version == GRADED_VERSION);
+        if file.created_copy.is_some() {
+            if !source_has_v3 {
+                return Err(invalid("created_copy requires cardinal v3 maps"));
+            }
+            if bytes.iter().find(|byte| !byte.is_ascii_whitespace()) != Some(&b'{') {
+                return Err(invalid("created_copy must be a named project field"));
+            }
+        }
+        let marked = source_has_v3
+            && file
+                .maps
+                .iter()
+                .all(|m| m.cardinal_version == GRADED_VERSION)
+            && file
+                .created_copy
+                .as_ref()
+                .is_some_and(|m| m.get() == COPY_MARKER_V1);
         let mut project = Self {
             maps: BTreeMap::new(),
             last_map_id: file.last_map_id,
             metadata: file.metadata,
         };
-        let mut source_has_v3 = false;
         for map in file.maps {
             let records = match map.cardinal_version {
-                GRADED_VERSION => {
-                    source_has_v3 = true;
-                    serde_json::from_str::<graded::Records>(map.records.get())?.0
-                }
+                GRADED_VERSION => serde_json::from_str::<graded::Records>(map.records.get())?.0,
                 1 | CARDINAL_VERSION => serde_json::from_str::<MapRecords>(map.records.get())?,
                 version => {
                     return Err(invalid(format!(
@@ -516,7 +614,7 @@ impl Project {
                 metadata: map.metadata,
             });
         }
-        Ok((project, source_has_v3))
+        Ok((project, source_has_v3, marked))
     }
 
     /// Atomically replace the manifest inside an existing project directory.
