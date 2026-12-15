@@ -829,6 +829,31 @@ fn generated_walls_are_suppressed_exactly_between_step_neighbours() {
         .unwrap();
     assert!(walled.compile().links().is_empty());
     assert_eq!(generated(&walled), expected);
+    // Comparison overlays draw exterior walls without compiling; the rule must be the same.
+    let opened = walled
+        .edited(&[Edit::SetBoundary(
+            NodeId(3),
+            Side::West,
+            Boundary {
+                id: BoundaryId(2),
+                kind: BoundaryKind::Opening,
+            },
+        )])
+        .unwrap();
+    for map in [&base, &walled, &opened] {
+        let mut uncompiled: Vec<_> = map
+            .floors()
+            .values()
+            .flat_map(|&cell| Side::ALL.map(|side| (cell, side)))
+            .filter(|&(cell, side)| map.generates_exterior_wall(cell, side))
+            .map(|(cell, side)| cell.edge(side))
+            .collect();
+        uncompiled.sort();
+        assert_eq!(uncompiled, generated(map));
+    }
+    let off = base.edited(&[Edit::SetExteriorWalls(false)]).unwrap();
+    assert!(!off.generates_exterior_wall(a, Side::North));
+    assert!(generated(&off).is_empty());
 }
 
 /// Two floors 0.25 m apart beside A: the lower one is under the upper one's slab.
