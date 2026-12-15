@@ -22,7 +22,7 @@ pub(crate) struct Inventory {
     filter: Filter,
     after_find_press: Option<FindTyping>,
     replay_typing: Vec<egui::Event>,
-    find_held: bool,
+    find_hold: FindHold,
     edited_while_held: bool,
 }
 
@@ -283,6 +283,15 @@ fn find_id() -> egui::Id {
     egui::Id::new("outliner_find")
 }
 
+#[derive(Default)]
+enum FindHold {
+    #[default]
+    None,
+    Caret,
+    /// A release can still select existing text. Keep owned keys behind it.
+    Selection(Vec<egui::Event>),
+}
+
 struct FindTyping {
     pass: u64,
     owner: MapId,
@@ -385,17 +394,28 @@ impl Editor {
         let Some(inventory) = &mut self.inventory else {
             return;
         };
-        let held = inventory.find_held;
+        let previous = std::mem::take(&mut inventory.find_hold);
+        let held = !matches!(&previous, FindHold::None);
+        let pending = match previous {
+            FindHold::Selection(events) if inventory.source.is_some_and(|(id, _)| id == owner) => {
+                Some(events)
+            }
+            _ => None,
+        };
         let press = visible.then(|| find_press(ctx, held)).flatten();
-        let finish_hold = held && press.is_some() && !ctx.input(|i| i.pointer.primary_pressed());
-        inventory.find_held = visible
-            && ctx.input(|input| {
-                input.pointer.primary_down()
-                    && (press.is_some()
-                        || held
-                            && !input.pointer.any_pressed()
-                            && !input.events.contains(&egui::Event::PointerGone))
-            });
+        let (pressed, held_again, pointer_unchanged, could_click) = ctx.input(|input| {
+            let same_pointer = !input.pointer.any_pressed()
+                && !input.pointer.any_released()
+                && !input.events.contains(&egui::Event::PointerGone);
+            (
+                input.pointer.primary_pressed(),
+                visible
+                    && input.pointer.primary_down()
+                    && (press.is_some() || held && same_pointer),
+                same_pointer,
+                input.pointer.could_any_button_be_click(),
+            )
+        });
         // A later click may share this redraw. Only the original, focused
         // field sees the preceding keys, before it gives up focus.
         inventory.replay_typing = inventory
@@ -404,25 +424,52 @@ impl Editor {
             .filter(|input| input.owner == owner && input.pass + 1 == pass)
             .map_or_else(Vec::new, |input| input.events);
 
-        // The release of a held click can still place the caret or select a
-        // word. Keep that burst ahead of later keys, but after this release.
+        let typing_at = press.as_ref().and_then(|press| press.typing_at);
+        let take_keys = |start, keys: &mut Vec<_>| {
+            ctx.input_mut(|input| {
+                keys.extend(
+                    input
+                        .events
+                        .extract_if(start.., |event| is_keyboard_event(event)),
+                );
+            });
+        };
+        if held_again
+            && could_click
+            && (pending.is_some() || pressed && !inventory.query.is_empty())
+        {
+            // A repaint alone never decides the selection. Egui decides at
+            // release, or earlier if this becomes a drag or a long hold.
+            let at = typing_at.or((pending.is_some() && pointer_unchanged).then_some(0));
+            let mut keys = pending.unwrap_or_default();
+            if let Some(at) = at {
+                take_keys(at, &mut keys);
+            }
+            inventory.find_hold = FindHold::Selection(keys);
+            return;
+        }
+        if held_again {
+            inventory.find_hold = FindHold::Caret;
+        }
+
+        // Keep earlier keys before later keys, but let a valid release
+        // place its caret first. A non-click or abandoned gesture gives its
+        // queued keys only to the original field, if it still owns focus.
+        let finish_hold = held && press.is_some() && (!pressed || pending.is_some() && !held_again);
         let mut captured = if finish_hold {
             std::mem::take(&mut inventory.replay_typing)
         } else {
             Vec::new()
         };
-        if let Some(start) = press.and_then(|press| press.typing_at) {
-            ctx.input_mut(|input| {
-                let mut index = 0;
-                input.events.retain(|event| {
-                    let capture = index >= start && is_keyboard_event(event);
-                    index += 1;
-                    if capture {
-                        captured.push(event.clone());
-                    }
-                    !capture
-                });
-            });
+        if let Some(pending) = pending {
+            if finish_hold {
+                captured.extend(pending);
+            } else {
+                inventory.replay_typing.extend(pending);
+            }
+        }
+        if let Some(start) = typing_at {
+            take_keys(start, &mut captured);
         }
         if !captured.is_empty() {
             // TextEdit places the caret from the click after processing keys.
@@ -479,7 +526,8 @@ fn show_find_field(ui: &mut Ui, inventory: &mut Inventory, width: f32) {
         .response
         .on_hover_text("Show the objects with this ID. The selection stays as it is.");
     let edited = inventory.edited_while_held && !ui.input(|i| i.pointer.primary_pressed());
-    inventory.edited_while_held = inventory.find_held && (edited || response.changed());
+    inventory.edited_while_held =
+        matches!(inventory.find_hold, FindHold::Caret) && (edited || response.changed());
     // A word-selecting release must not select text typed since its press.
     // TextEdit reports the keyboard caret before processing the pointer.
     let restore = edited && (response.double_clicked() || response.triple_clicked());
@@ -2166,5 +2214,210 @@ mod tests {
         h.run();
         assert_eq!(h.state().session.map().dungeon().start(), Some(NodeId(2)));
         assert_eq!(h.state().session.revision(), 1);
+    }
+
+    type FindHarness = Harness<'static, Editor>;
+
+    fn find_frame(h: &mut FindHarness, time: f64, events: impl IntoIterator<Item = egui::Event>) {
+        h.input_mut().time = Some(time);
+        h.input_mut().events.extend(events);
+        h.step();
+    }
+
+    fn find_selected(h: &mut FindHarness, old: &str) -> egui::Rect {
+        h.get_by_label("Tile Space #2   (1, 0)").click();
+        h.run();
+        let rect = h.get_by_role(Role::TextInput).rect();
+        batch(h, click_events(rect.center(), egui::PointerButton::Primary));
+        batch(h, [egui::Event::Paste(old.into())]);
+        assert_eq!(find(h), old);
+        rect
+    }
+
+    fn find_caret(h: &FindHarness, text: &str, at: usize) -> egui::Pos2 {
+        let rect = h.get_by_role(Role::TextInput).rect();
+        let text = h
+            .output()
+            .shapes
+            .iter()
+            .find_map(|shape| match &shape.shape {
+                egui::Shape::Text(t)
+                    if t.galley.text() == text && rect.intersects(t.visual_bounding_rect()) =>
+                {
+                    Some(t)
+                }
+                _ => None,
+            })
+            .expect("visible Find text");
+        let cursor = text.galley.pos_from_cursor(egui::text::CCursor::new(at));
+        egui::pos2(text.pos.x + cursor.min.x, rect.center().y)
+    }
+
+    #[test]
+    fn find_existing_word_is_replaced_once_across_redraws() {
+        use egui::{Key, PointerButton::Primary};
+        let root = find_fixture();
+        let file = root.path().join("project.json");
+        let prior = std::fs::read(&file).unwrap();
+        let config = tempfile::tempdir().unwrap();
+        let keys = config.path().join("shortcuts.conf");
+        std::fs::write(&keys, "Wall=1\n").unwrap();
+        let mut wrong = Vec::new();
+        for scale in [1., 1.5] {
+            for (old, caret, placement, idles, budget) in [
+                ("2", None, "press", 0, 2),
+                ("2", None, "press", 1, 2),
+                ("2", None, "press", 3, 2),
+                ("2", None, "released", 0, 2),
+                ("2", None, "released", 1, 2),
+                ("2", None, "press", 1, 1),
+                ("2", None, "released", 1, 1),
+                ("21", Some(0), "press", 1, 2),
+                ("21", Some(1), "between", 1, 2),
+                ("21", Some(2), "press", 1, 2),
+                ("98765", Some(2), "between", 3, 2),
+                ("98765", Some(5), "press", 1, 2),
+                ("98765", Some(2), "both", 1, 2),
+            ] {
+                let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+                h.state_mut().keymap = Keymap::from_path(Ok(keys.clone()), root.path());
+                let rect = find_selected(&mut h, old);
+                let p = caret.map_or(rect.left_center() + egui::vec2(5., 0.), |i| {
+                    find_caret(&h, old, i)
+                });
+                h.ctx
+                    .options_mut(|options| options.max_passes = budget.try_into().unwrap());
+                let t = h.ctx.input(|i| i.time) + 1.;
+                let [moved, down, up] = click_events(p, Primary);
+                find_frame(&mut h, t, [moved, down.clone()]);
+                find_frame(
+                    &mut h,
+                    t + 0.115,
+                    [up.clone(), down].into_iter().chain(
+                        key_events(Key::Num1, "1")
+                            .into_iter()
+                            .filter(|_| matches!(placement, "press" | "both")),
+                    ),
+                );
+                if placement == "between" {
+                    find_frame(&mut h, t + 0.128, key_events(Key::Num1, "1"));
+                }
+                for i in 0..idles {
+                    find_frame(&mut h, t + 0.140 + f64::from(i) * 0.014, []);
+                }
+                find_frame(
+                    &mut h,
+                    t + 0.190,
+                    [up].into_iter()
+                        .chain(
+                            key_events(Key::Num1, "1")
+                                .into_iter()
+                                .filter(|_| placement == "released"),
+                        )
+                        .chain(
+                            key_events(Key::Num2, "2")
+                                .into_iter()
+                                .filter(|_| placement == "both"),
+                        ),
+                );
+                let first = find(&h);
+                let after_release = if placement == "both" { "12" } else { "1" };
+                if placement != "both" {
+                    find_frame(&mut h, t + 0.310, key_events(Key::Num2, "2"));
+                }
+                h.run();
+                let last = find(&h);
+                println!(
+                    "word {scale}× old={old} caret={caret:?} placement={placement} idles={idles} budget={budget}: {first:?}->{last:?}"
+                );
+                if budget == 2 && first != after_release
+                    || last != "12"
+                    || !listed(&h, "Tile Space #12   (3, 0)")
+                {
+                    wrong.push((scale, old, caret, placement, idles, budget, first, last));
+                }
+                assert!(h.ctx.text_edit_focused());
+                assert_eq!(current(&h), Some(Target::Tile(NodeId(2))));
+                assert_eq!(h.state().session.tool, Tool::Floor);
+                assert!(h.state().canvas.inspection.picking && !h.state().canvas.palette_open());
+                assert_eq!(h.state().session.revision(), 0);
+                assert!(!h.state().session.unsaved());
+            }
+        }
+        assert_eq!(std::fs::read(file).unwrap(), prior);
+        assert!(wrong.is_empty(), "{wrong:?}");
+    }
+
+    #[test]
+    fn find_single_click_drag_and_cancel_keep_native_editing() {
+        use egui::{Event, Key, PointerButton::Primary};
+        let root = find_fixture();
+        for scale in [1., 1.5] {
+            for (index, expected) in [(0, "128"), (1, "218"), (2, "281")] {
+                for shape in ["complete", "held", "long", "gone"] {
+                    let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+                    find_selected(&mut h, "28");
+                    let pos = find_caret(&h, "28", index);
+                    let [moved, down, up] = click_events(pos, Primary);
+                    let t = h.ctx.input(|i| i.time) + 1.;
+                    let buttons = [moved, down];
+                    find_frame(
+                        &mut h,
+                        t,
+                        buttons
+                            .into_iter()
+                            .chain((shape == "complete").then_some(up.clone()))
+                            .chain(key_events(Key::Num1, "1")),
+                    );
+                    match shape {
+                        "complete" => {}
+                        "held" => find_frame(&mut h, t + 0.15, [up]),
+                        "gone" => find_frame(&mut h, t + 0.15, [Event::PointerGone]),
+                        _ => {
+                            // Egui, not Find, decides that a static hold isn't a click.
+                            find_frame(&mut h, t + 1., []);
+                            h.run();
+                            assert_eq!(find(&h), expected, "{scale}× long {index}");
+                            find_frame(&mut h, t + 1.08, [up]);
+                        }
+                    }
+                    h.run();
+                    assert_eq!(find(&h), expected, "{scale}× {shape} {index}");
+                    // End a real held button after leaving; the next key stays ordinary.
+                    if shape == "gone" {
+                        let caption = h.get_by_label("Open map 1 · Archive").rect().center();
+                        batch(
+                            &mut h,
+                            [Event::PointerButton {
+                                pos: caption,
+                                button: Primary,
+                                pressed: false,
+                                modifiers: egui::Modifiers::NONE,
+                            }],
+                        );
+                    }
+                    assert_eq!(h.state().session.revision(), 0);
+                }
+            }
+            let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+            find_selected(&mut h, "98765");
+            let first = find_caret(&h, "98765", 0);
+            let last = find_caret(&h, "98765", 5);
+            let [moved, down, _] = click_events(first, Primary);
+            let [end, _, up] = click_events(last, Primary);
+            let t = h.ctx.input(|i| i.time) + 1.;
+            find_frame(&mut h, t, [moved, down]);
+            find_frame(&mut h, t + 0.12, [end]);
+            find_frame(&mut h, t + 0.17, [up]);
+            batch(
+                &mut h,
+                key_events(Key::Num1, "1")
+                    .into_iter()
+                    .chain(key_events(Key::Num2, "2")),
+            );
+            assert_eq!(find(&h), "12", "drag {scale}×");
+            assert_eq!(h.state().session.tool, Tool::Floor);
+            assert_eq!(current(&h), Some(Target::Tile(NodeId(2))));
+        }
     }
 }
