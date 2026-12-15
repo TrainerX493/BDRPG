@@ -1,0 +1,118 @@
+{
+  "title": "Read-only map comparison overlays",
+  "base": "9310136",
+  "after": "5104505",
+  "createdAt": "2026-12-15T10:11:35.936485+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "no-comparison",
+      "name": "no-comparison",
+      "note": "B2F at elevation 4 with no comparison: byte-identical to master.",
+      "before": "before/no-comparison.png",
+      "after": "after/no-comparison.png",
+      "beforeSHA256": "77a4c2a344c099603cf5b523ec2100f517cd7703a22f070499302cb32d6a69ed",
+      "afterSHA256": "77a4c2a344c099603cf5b523ec2100f517cd7703a22f070499302cb32d6a69ed",
+      "identical": true,
+      "changedPercent": 0.0,
+      "diff": "diff/no-comparison.png"
+    },
+    {
+      "id": "opacity-20",
+      "name": "opacity-20",
+      "note": "B1F Gallery as the reference, raised 4 so its floor 0 lands on B2F's landing; opacity 20%.",
+      "before": "before/opacity-20.png",
+      "after": "after/opacity-20.png",
+      "beforeSHA256": "77a4c2a344c099603cf5b523ec2100f517cd7703a22f070499302cb32d6a69ed",
+      "afterSHA256": "3a173ba9e0b15d9a565ba514e3ffb506c8b35b5b479a2caf29ea75606d2fcfcc",
+      "identical": false,
+      "changedPercent": 2.06,
+      "diff": "diff/opacity-20.png"
+    },
+    {
+      "id": "opacity-45",
+      "name": "opacity-45",
+      "note": "The same at the default 45%.",
+      "before": "before/opacity-45.png",
+      "after": "after/opacity-45.png",
+      "beforeSHA256": "77a4c2a344c099603cf5b523ec2100f517cd7703a22f070499302cb32d6a69ed",
+      "afterSHA256": "ddc497ac12ec9ca3b64704f6fa555cc46eb67ec1ae3dbfb0b930583c03716cd1",
+      "identical": false,
+      "changedPercent": 2.07,
+      "diff": "diff/opacity-45.png"
+    },
+    {
+      "id": "opacity-100",
+      "name": "opacity-100",
+      "note": "At 100% the active landing still draws on top with its solid outline.",
+      "before": "before/opacity-100.png",
+      "after": "after/opacity-100.png",
+      "beforeSHA256": "77a4c2a344c099603cf5b523ec2100f517cd7703a22f070499302cb32d6a69ed",
+      "afterSHA256": "72bd72af7ee9caaa790f8f3fc49b2a4318e38307137fb647b8e76cb0081f5d6f",
+      "identical": false,
+      "changedPercent": 11.18,
+      "diff": "diff/opacity-100.png"
+    },
+    {
+      "id": "outline-only",
+      "name": "outline-only",
+      "note": "Layers > Outline only: dashed edges and authored walls, no fill.",
+      "before": "before/outline-only.png",
+      "after": "after/outline-only.png",
+      "beforeSHA256": "77a4c2a344c099603cf5b523ec2100f517cd7703a22f070499302cb32d6a69ed",
+      "afterSHA256": "f5f643ffa93cf3ed85120ef3576b4934eaf2bf879bb5e39ddfccea6651c5ca20",
+      "identical": false,
+      "changedPercent": 2.08,
+      "diff": "diff/outline-only.png"
+    },
+    {
+      "id": "whole-floor",
+      "name": "whole-floor",
+      "note": "B2F at -8 with the reference band fixed at 0: B1F's east room sits one cell east of B2F's hall, which is the misalignment Strata is built to show.",
+      "before": "before/whole-floor.png",
+      "after": "after/whole-floor.png",
+      "beforeSHA256": "66954d6ec284194aa11b7daeefa0fac7fa44b00c337cc82b8d887a5e0656e279",
+      "afterSHA256": "7f9b92245176fe5e418e7aff35d24d278b18fdcebc1ad4fdc7c94ef0d4f89b59",
+      "identical": false,
+      "changedPercent": 4.49,
+      "diff": "diff/whole-floor.png"
+    },
+    {
+      "id": "unsupported",
+      "name": "unsupported",
+      "note": "Survey Annex has 3000 mm cells, so nothing is drawn and the legend says why.",
+      "before": "before/unsupported.png",
+      "after": "after/unsupported.png",
+      "beforeSHA256": "77a4c2a344c099603cf5b523ec2100f517cd7703a22f070499302cb32d6a69ed",
+      "afterSHA256": "abbf1b666c29cf1710582814c067424e14ef43dc7c1c995ccb3b499473e06d70",
+      "identical": false,
+      "changedPercent": 1.66,
+      "diff": "diff/unsupported.png"
+    },
+    {
+      "id": "smallest-desktop",
+      "name": "smallest-desktop",
+      "note": "1366x768 at scale 1.5: the comparison bar wraps to three rows; the opacity slider keeps its value.",
+      "before": "before/smallest-desktop.png",
+      "after": "after/smallest-desktop.png",
+      "beforeSHA256": "00c4ea3e9e019e613b23303af7152375d1fa81bdee004810acb1eeede80f6490",
+      "afterSHA256": "2694267c2a4a396a72d3a3ca31bfbc271039574abb3c45416eac5da8725a4b9d",
+      "identical": false,
+      "changedPercent": 9.86,
+      "diff": "diff/smallest-desktop.png"
+    },
+    {
+      "id": "light-theme",
+      "name": "light-theme",
+      "note": "1280x720, light theme.",
+      "before": "before/light-theme.png",
+      "after": "after/light-theme.png",
+      "beforeSHA256": "19a11e34fc917894155c6b14f9cb84f43a255e60a9639ba37c3cecff8be0f161",
+      "afterSHA256": "040e449378247b2b64365d59c09504bdc01b3f5c4e61bba7f62c504570c68a49",
+      "identical": false,
+      "changedPercent": 6.17,
+      "diff": "diff/light-theme.png"
+    }
+  ]
+}
