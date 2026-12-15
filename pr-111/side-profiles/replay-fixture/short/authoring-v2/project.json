@@ -1,0 +1,219 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 1,
+  "last_map_id": 1,
+  "maps": [
+    {
+      "id": 1,
+      "name": "Short Grade and Level Backdrop",
+      "cardinal_version": 2,
+      "records": {
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 3,
+              "level": -4
+            }
+          ],
+          [
+            2,
+            {
+              "x": -1,
+              "z": 3,
+              "level": -4
+            }
+          ],
+          [
+            3,
+            {
+              "x": -2,
+              "z": 3,
+              "level": -4
+            }
+          ],
+          [
+            4,
+            {
+              "x": -4,
+              "z": -2,
+              "level": -2
+            }
+          ],
+          [
+            5,
+            {
+              "x": -3,
+              "z": -2,
+              "level": -2
+            }
+          ],
+          [
+            6,
+            {
+              "x": -2,
+              "z": -2,
+              "level": -2
+            }
+          ],
+          [
+            7,
+            {
+              "x": -1,
+              "z": -2,
+              "level": -2
+            }
+          ],
+          [
+            8,
+            {
+              "x": 0,
+              "z": -2,
+              "level": -2
+            }
+          ],
+          [
+            9,
+            {
+              "x": 1,
+              "z": -2,
+              "level": -2
+            }
+          ],
+          [
+            10,
+            {
+              "x": 2,
+              "z": -2,
+              "level": -2
+            }
+          ],
+          [
+            11,
+            {
+              "x": 3,
+              "z": -2,
+              "level": -2
+            }
+          ],
+          [
+            12,
+            {
+              "x": 4,
+              "z": -2,
+              "level": -2
+            }
+          ]
+        ],
+        "boundaries": [
+          {
+            "floor": 4,
+            "side": "south",
+            "boundary": {
+              "id": 1,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 5,
+            "side": "south",
+            "boundary": {
+              "id": 2,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 6,
+            "side": "south",
+            "boundary": {
+              "id": 3,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 7,
+            "side": "south",
+            "boundary": {
+              "id": 4,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 8,
+            "side": "south",
+            "boundary": {
+              "id": 5,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 9,
+            "side": "south",
+            "boundary": {
+              "id": 6,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 10,
+            "side": "south",
+            "boundary": {
+              "id": 7,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 11,
+            "side": "south",
+            "boundary": {
+              "id": 8,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 12,
+            "side": "south",
+            "boundary": {
+              "id": 9,
+              "kind": "wall"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": 1,
+        "spatial": {
+          "allocations": {
+            "nodes": 12,
+            "boundaries": 9,
+            "transitions": 0
+          },
+          "dimensions": {
+            "cell_mm": 750,
+            "wall_height_mm": 3000,
+            "wall_thickness_mm": 200,
+            "elevation_mm": 250,
+            "door_width_mm": 600,
+            "door_height_mm": 2200,
+            "step_mm": 250,
+            "eye_mm": 1650,
+            "body_height_mm": 1800,
+            "body_width_mm": 500,
+            "tread_min_mm": 150
+          },
+          "exterior_walls": false,
+          "stair_runs": [],
+          "layout": {
+            "subdivisions": 4,
+            "last_surface_id": 0,
+            "last_anchor_id": 0,
+            "surfaces": [],
+            "anchors": []
+          }
+        }
+      },
+      "metadata": null
+    }
+  ],
+  "metadata": null
+}

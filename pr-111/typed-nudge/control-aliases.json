@@ -1,0 +1,10 @@
+{
+  "controls/typed2-redone.png": {
+    "image": "after/floor-after-down-at-1-5x.png",
+    "sha256": "324e7c2e54d39f1d21ec2192df0f15aedea70b14795765bbac037fa1c76a04e9"
+  },
+  "controls/typed1-redone.png": {
+    "image": "after/floor-after-down-at-1x.png",
+    "sha256": "ad5b6a9fa6f5c5c6000c822ff213f10df4926f504fb2ead445ba75b9bbb903ee"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "controls/1x-order3-inspect.png": {
+    "image": "after/arrow-before-and-after-replacement-at-1x.png",
+    "sha256": "1ee57cd2f90b429c5eafc46fa300e1d12a32780d923bf0dae56777d0eba3ba40"
+  },
+  "controls/1-5x-fill-ordinary-inspect.png": {
+    "image": "controls/1-5x-fill-burst-inspect.png",
+    "sha256": "32a539f5c38c4c445832d60846821e9d8ff409f349e0dd353badb66286aedfed"
+  },
+  "controls/1-5x-order3-inspect.png": {
+    "image": "after/arrow-before-and-after-replacement-at-1-5x.png",
+    "sha256": "dbfda504f6d1af41f70d592d646ba7c61451593718e672b6611abea727472e0f"
+  },
+  "controls/1x-fill-ordinary-inspect.png": {
+    "image": "controls/1x-fill-burst-inspect.png",
+    "sha256": "ebc30b8d88ed51242ee78c22e2a6e5e09ca8ed0ea92cd8c457ffef6eab5ddb2b"
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "before": {
+    "head": "25d7969a9f6edc0cfc75e5de2aaf2cff41c80c6d",
+    "tree": "d815a8d34cc42edcd510ea37ba3a256c17e18e36",
+    "binary_sha": "d3b0cf7c6cc57e181cce4d6406f7b34037ab34afd9346bad13af43657f1f5e95"
+  },
+  "after": {
+    "head": "93214a759533bf41c9a6a41634b189c5d354b4a8",
+    "tree": "94fadb1f4444e45d3e0fad0a976aa14d4ef9d8ac",
+    "binary_sha": "ef600767ee586d192a50c6aa5579ce8f97c3ceb1d77820b3e4205bba50a2d16a"
+  },
+  "source_v2_sha256": "d91242710abd5c4b0ab2d09b094a93f21cdca2623c9bc8212ced52df26f7336f",
+  "first_copy_sha256": "fb9fbaaf601a7d352e8585364ac3bd28f450ff12cc59294a29e2d8aa9e56cb9d",
+  "r1e_reconstructed_without_marker_sha256": "4de423c1fb093b23ae8238ad8904f978b5f9fc326513b1560b7bff1e6e85126c",
+  "stages": [
+    {
+      "stage": "create",
+      "dir": "./r8save",
+      "sha": "fb9fbaaf601a7d352e8585364ac3bd28f450ff12cc59294a29e2d8aa9e56cb9d",
+      "size": 1979,
+      "copy_marker": 1,
+      "floor_ids": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "stage": "same-instance-1",
+      "dir": "./r8save",
+      "sha": "7d7985683e38bcda901c6a19f1cd5e2e7d565cc1d9d74d17a02c2a88d3aa292a",
+      "size": 2123,
+      "copy_marker": 1,
+      "floor_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "sync_warning": false
+    },
+    {
+      "stage": "same-instance-2",
+      "dir": "./r8save",
+      "sha": "0d0deff219b2c112ac10c91cfc64af29b20a1c1d6a29e1a4e2339aab9c837c70",
+      "size": 2268,
+      "copy_marker": 1,
+      "floor_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "sync_warning": false
+    },
+    {
+      "stage": "after-reopen",
+      "dir": "./r8save",
+      "sha": "7f3aaee1c27bda9caf301a7c09be11a44b2c3560a3eb9bec949cb9038e30a285",
+      "size": 2414,
+      "copy_marker": 1,
+      "floor_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "sync_warning": false
+    }
+  ],
+  "recognized_reopen": true,
+  "one_refused_save": {
+    "last_successfully_saved": "7f3aaee1c27bda9caf301a7c09be11a44b2c3560a3eb9bec949cb9038e30a285",
+    "unchanged_outside_hash": "dc9574bb54eea389e92fdd4ef3fdcf4ba7bcb0c0eb028e3010888cd2a3be516c",
+    "retained_stored_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "local_unsaved_id": 9,
+    "notice": "This copy changed outside BDRPG. Not saved."
+  },
+  "no_retry_no_reopen_after_refusal": true,
+  "trace_sha256": "795c9342ab02818f9f3d61aa25ec2f22eb81cb43a3ac033818177b54f49cd16b"
+}

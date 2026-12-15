@@ -1,0 +1,26 @@
+{
+  "controls/1-5x-fill-plain-inspect.png": {
+    "image": "controls/1-5x-fill-caret-inspect.png",
+    "sha256": "32a539f5c38c4c445832d60846821e9d8ff409f349e0dd353badb66286aedfed"
+  },
+  "controls/1-5x-fill-selection-inspect.png": {
+    "image": "controls/1-5x-fill-caret-inspect.png",
+    "sha256": "32a539f5c38c4c445832d60846821e9d8ff409f349e0dd353badb66286aedfed"
+  },
+  "controls/1-5x-selection-redo.png": {
+    "image": "controls/1-5x-selection-2-inspect.png",
+    "sha256": "5996b0801869fb22cc9b0545677e560d00d5ea91e3456d1de6cdb49380c8228f"
+  },
+  "controls/1x-selection-redo.png": {
+    "image": "controls/1x-selection-2-inspect.png",
+    "sha256": "cb914d75e1eaf529c248c33640397f1239ac0b8dcb7ad42bfc51f82edcfc4f6c"
+  },
+  "controls/1x-fill-plain-inspect.png": {
+    "image": "controls/1x-fill-caret-inspect.png",
+    "sha256": "ebc30b8d88ed51242ee78c22e2a6e5e09ca8ed0ea92cd8c457ffef6eab5ddb2b"
+  },
+  "controls/1x-fill-selection-inspect.png": {
+    "image": "controls/1x-fill-caret-inspect.png",
+    "sha256": "ebc30b8d88ed51242ee78c22e2a6e5e09ca8ed0ea92cd8c457ffef6eab5ddb2b"
+  }
+}

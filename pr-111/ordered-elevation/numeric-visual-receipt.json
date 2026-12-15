@@ -1,0 +1,154 @@
+{
+  "build": {
+    "head": "93214a759533bf41c9a6a41634b189c5d354b4a8",
+    "tree": "94fadb1f4444e45d3e0fad0a976aa14d4ef9d8ac",
+    "binary_sha": "ef600767ee586d192a50c6aa5579ce8f97c3ceb1d77820b3e4205bba50a2d16a"
+  },
+  "ambiguous_ocr_read_directly": [
+    {
+      "shot": "1x-spaced.png",
+      "expected": "6.0",
+      "raw_sha256": "d34a68051c78875e4ac729037b3662978c0e9fc533889ae6e28030851363ad12",
+      "crop_box": [
+        342,
+        24,
+        408,
+        45
+      ],
+      "directly_read": "6.0"
+    },
+    {
+      "shot": "1x-burst.png",
+      "expected": "6.0",
+      "raw_sha256": "8bac4b0f4261dffae4d485a959485f9541d330c4d97d3c0bfd778f15a5726e76",
+      "crop_box": [
+        342,
+        24,
+        408,
+        45
+      ],
+      "directly_read": "6.0"
+    },
+    {
+      "shot": "1x-order2-field.png",
+      "expected": "6.0",
+      "raw_sha256": "8bac4b0f4261dffae4d485a959485f9541d330c4d97d3c0bfd778f15a5726e76",
+      "crop_box": [
+        342,
+        24,
+        408,
+        45
+      ],
+      "directly_read": "6.0"
+    },
+    {
+      "shot": "1x-order3-field.png",
+      "expected": "6.0",
+      "raw_sha256": "89d3f08238f7708f6fd121e346ae2567f4430ebcc72f48476a39c7d129d5f72d",
+      "crop_box": [
+        342,
+        24,
+        408,
+        45
+      ],
+      "directly_read": "6.0"
+    },
+    {
+      "shot": "1x-fill-burst-field.png",
+      "expected": "-0.6",
+      "raw_sha256": "12f421761fef24823f571ef797db45f01c0254746a081140aa154f1f7ac3c62e",
+      "crop_box": [
+        342,
+        24,
+        408,
+        45
+      ],
+      "directly_read": "-0.6"
+    },
+    {
+      "shot": "1x-clicked-draft.png",
+      "expected": "2.6",
+      "raw_sha256": "24316795be06d752f585a1218c1c0b087d1540c324ec32f1f40c3b6e2525b07c",
+      "crop_box": [
+        342,
+        24,
+        408,
+        45
+      ],
+      "directly_read": "2.6"
+    },
+    {
+      "shot": "1-5x-spaced.png",
+      "expected": "6.0",
+      "raw_sha256": "cc4be2b7f21211ab959f72c948f4b0948c5c22e764ec18bd43ab85f676d7e376",
+      "crop_box": [
+        513,
+        36,
+        612,
+        68
+      ],
+      "directly_read": "6.0"
+    },
+    {
+      "shot": "1-5x-burst.png",
+      "expected": "6.0",
+      "raw_sha256": "8f307c1b1b563d6da7f4e8d2682b699d9696c1341ab6a134f1fa9714a9187adc",
+      "crop_box": [
+        513,
+        36,
+        612,
+        68
+      ],
+      "directly_read": "6.0"
+    },
+    {
+      "shot": "1-5x-order2-field.png",
+      "expected": "6.0",
+      "raw_sha256": "8f307c1b1b563d6da7f4e8d2682b699d9696c1341ab6a134f1fa9714a9187adc",
+      "crop_box": [
+        513,
+        36,
+        612,
+        68
+      ],
+      "directly_read": "6.0"
+    },
+    {
+      "shot": "1-5x-order3-field.png",
+      "expected": "6.0",
+      "raw_sha256": "1c35b46718cdda4fe1557a8337c1d8fc09a06215437cf3a04238563d6a890a91",
+      "crop_box": [
+        513,
+        36,
+        612,
+        68
+      ],
+      "directly_read": "6.0"
+    },
+    {
+      "shot": "1-5x-fill-burst-field.png",
+      "expected": "-0.6",
+      "raw_sha256": "15e2179e6fb85549866616988bca09e354893cde86b3dae8c7491905109c7bdf",
+      "crop_box": [
+        513,
+        36,
+        612,
+        68
+      ],
+      "directly_read": "-0.6"
+    },
+    {
+      "shot": "1-5x-clicked-draft.png",
+      "expected": "2.6",
+      "raw_sha256": "3fec06484a86bb72c742c0f9148d19ad02b29fc810640c196ce7a3a57dd1a295",
+      "crop_box": [
+        513,
+        36,
+        612,
+        68
+      ],
+      "directly_read": "2.6"
+    }
+  ],
+  "evidence_note": "Valid native field values are corroborated by the actual authored Inspectors. The invalid draft remains visible but is not authored."
+}

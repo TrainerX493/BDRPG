@@ -1,0 +1,70 @@
+{
+  "title": "Unbroken floor and straight wall crests",
+  "base": "R1 · 8927b57b695cff70c757e132d9d7af97ec0837b5",
+  "after": "R1h · 93214a759533bf41c9a6a41634b189c5d354b4a8",
+  "embedded": false,
+  "createdAt": "2026-12-15T03:54:19.448952+00:00",
+  "diffThreshold": 24,
+  "pairs": [
+    {
+      "id": "stepped-normal-eye-1x",
+      "name": "Stepped normal eye 1x",
+      "note": "Same #5 facing North. The actual steps remain; the two generated wall crests rise straight. Only the visual crests change.",
+      "before": "before/r1-stepped-normal-eye-1x.png",
+      "after": "after/r1h-stepped-normal-eye-1x.png",
+      "beforeSHA256": "b25a927f3574dc75b53c2499293d8b8723437e34aae879eeaf71cf31961aaaae",
+      "afterSHA256": "cc1acacae687cacda4666f0e017f643284a700666f0711a40b17e8c48b4f8a92",
+      "identical": false,
+      "changedPercent": 0.28,
+      "diff": "diff/stepped-normal-eye-1x.png"
+    },
+    {
+      "id": "stepped-normal-eye-1-5x",
+      "name": "Stepped normal eye 1.5x",
+      "note": "Matched approach from a normal standing eye, 1366×768. Look at the two wall tops; the floor still has two risers.",
+      "before": "before/r1-stepped-normal-eye-1.5x.png",
+      "after": "after/r1h-stepped-normal-eye-1.5x.png",
+      "beforeSHA256": "42214f49771f790f701cc28e705e99c089a5267141dcbc9154578498cf11c2f8",
+      "afterSHA256": "a08958700cea0016bd36dcef94bbe70c907dfcb1d7879adad10b37a5062db55f",
+      "identical": false,
+      "changedPercent": 0.5,
+      "diff": "diff/stepped-normal-eye-1-5x.png"
+    },
+    {
+      "id": "smooth-normal-eye-1x",
+      "name": "Smooth normal eye 1x",
+      "note": "Two short wedges and the intervening flat were real in R1. R1h uses the actual plane through the three authored centers.",
+      "before": "before/r1-smooth-normal-eye-1x.png",
+      "after": "after/r1h-smooth-normal-eye-1x.png",
+      "beforeSHA256": "6453b84f1168babca64d6b0f167bb3e1e0b5b62738c3adf6b3cc7681859797c6",
+      "afterSHA256": "021a52a78b1dd9b035d4c286d85e3fdb67bb7d41715d71d52e027a29ce7f199f",
+      "identical": false,
+      "changedPercent": 0.36,
+      "diff": "diff/smooth-normal-eye-1x.png"
+    },
+    {
+      "id": "smooth-normal-eye-1-5x",
+      "name": "Smooth normal eye 1.5x",
+      "note": "Matched #5 facing North with default 1.65 m eye; one continuous incline with ordinary painted tile colors, not transverse fronts, and two straight generated crests. Original wall collision remains.",
+      "before": "before/r1-smooth-normal-eye-1.5x.png",
+      "after": "after/r1h-smooth-normal-eye-1.5x.png",
+      "beforeSHA256": "05051fa89c8dd0c5d7f6e4873ad649c6cf40392063ca2cddf57d73b075907830",
+      "afterSHA256": "74177e3b9b37bc0212c80ba6c29ef6ee2cee92abc7fe6a10884ccb22f9ca511a",
+      "identical": false,
+      "changedPercent": 0.66,
+      "diff": "diff/smooth-normal-eye-1-5x.png"
+    },
+    {
+      "id": "stepped-control-with-a-stacked-approach",
+      "name": "Stepped control with a stacked approach",
+      "note": "Stacked floor below the approach protects the physical wall shapes. The complete native viewport and trace are unchanged, including all turn samples.",
+      "before": "before/stepped-control-with-a-stacked-approach.png",
+      "after": "after/stepped-control-with-a-stacked-approach.png",
+      "beforeSHA256": "b257e76f0365ddacef89d47c4bdb064e44596d092cfcd9dcf733c360cf73ff49",
+      "afterSHA256": "6c4924698998eae78004e6c7b56302c03c5191a517097c15e1b03d6b7bd954dd",
+      "identical": false,
+      "changedPercent": 1.07,
+      "diff": "diff/stepped-control-with-a-stacked-approach.png"
+    }
+  ]
+}

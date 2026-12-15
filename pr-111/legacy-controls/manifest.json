@@ -1,0 +1,58 @@
+{
+  "title": "Existing routes and editor views",
+  "base": "a553bb85db7043ac52cc24bfbee22d78d5fda7a0",
+  "after": "R1h · 93214a759533bf41c9a6a41634b189c5d354b4a8",
+  "embedded": false,
+  "createdAt": "2026-12-15T03:54:19.651467+00:00",
+  "diffThreshold": 24,
+  "pairs": [
+    {
+      "id": "dark-opening-at-1x",
+      "name": "Dark opening at 1x",
+      "note": "1280×720. The floor view did not change. The elevation field now displays tenths.",
+      "before": "before/dark-opening-at-1x.png",
+      "after": "after/dark-opening-at-1x.png",
+      "beforeSHA256": "247759d798a9f5d1116eaba80c0331bca544a63a4355f52db57b1e487e4ccdef",
+      "afterSHA256": "07785e3bbbfbc09ea6c8f0e49e7dff791a768f63368a282cc728a0d2536af2e9",
+      "identical": false,
+      "changedPercent": 0.55,
+      "diffSkipped": "Full-window diff omitted for this report; compare the native pair and the measured Preview crops and traces."
+    },
+    {
+      "id": "light-opening-at-1-5x",
+      "name": "Light opening at 1.5x",
+      "note": "1366×768. The floor view did not change. The elevation field now displays tenths.",
+      "before": "before/light-opening-at-1-5x.png",
+      "after": "after/light-opening-at-1-5x.png",
+      "beforeSHA256": "def49f843be7363a5107c3ec299800aaaf7bd0acd6b81eb1a80ed7835c0c293c",
+      "afterSHA256": "b948f27b5698b99dcf2b6dd24e3d3367b38339aae60bf491fd8a82496fb4bb2e",
+      "identical": false,
+      "changedPercent": 0.99,
+      "diffSkipped": "Full-window diff omitted for this report; compare the native pair and the measured Preview crops and traces."
+    },
+    {
+      "id": "culvert-crossing-below-the-original-stair",
+      "name": "Culvert Crossing below the original stair",
+      "note": "Frame 90, at #39 North, seed 1213. The stair at the end of the culvert and the entire recorded route are unchanged.",
+      "before": "before/culvert-crossing-below-the-original-stair.png",
+      "after": "after/culvert-crossing-below-the-original-stair.png",
+      "beforeSHA256": "8ebfae63298536e975f747f89070c0e4e0b1a3897354a6b55408e2cd180a7904",
+      "afterSHA256": "3c84e543ea1b05830e1231ceaf9b90778966b7809578e8c64ac7241ca00548b4",
+      "identical": false,
+      "changedPercent": 1.02,
+      "diffSkipped": "Full-window diff omitted for this report; compare the native pair and the measured Preview crops and traces."
+    },
+    {
+      "id": "lantern-abbey-at-the-original-upper-landing",
+      "name": "Lantern Abbey at the original upper landing",
+      "note": "Frame 54, at #173, seed 493. The original flight and route are unchanged.",
+      "before": "before/lantern-abbey-at-the-original-upper-landing.png",
+      "after": "after/lantern-abbey-at-the-original-upper-landing.png",
+      "beforeSHA256": "3e47c0314e7779c23c801da3067953d24a61f68c1d0a2349ae10786f01e238ac",
+      "afterSHA256": "43ae4e608e026338226c3fe3bb7e3f67ac0ab4f2c8d01e529e3c6331adbb5090",
+      "identical": false,
+      "changedPercent": 3.23,
+      "diffSkipped": "Full-window diff omitted for this report; compare the native pair and the measured Preview crops and traces."
+    }
+  ]
+}

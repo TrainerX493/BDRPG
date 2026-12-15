@@ -1,0 +1,10 @@
+{
+  "controls/opening-1280x720-1-dark.png": {
+    "image": "after/dark-opening-at-1x.png",
+    "sha256": "07785e3bbbfbc09ea6c8f0e49e7dff791a768f63368a282cc728a0d2536af2e9"
+  },
+  "controls/opening-1366x768-1.5-light.png": {
+    "image": "after/light-opening-at-1-5x.png",
+    "sha256": "b948f27b5698b99dcf2b6dd24e3d3367b38339aae60bf491fd8a82496fb4bb2e"
+  }
+}

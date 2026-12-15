@@ -1,0 +1,123 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 1,
+  "last_map_id": 1,
+  "maps": [
+    {
+      "id": 1,
+      "name": "Grade Lane",
+      "cardinal_version": 3,
+      "records": {
+        "floors": [
+          [
+            1,
+            {
+              "x": -1,
+              "z": -1,
+              "level_tenths": -117
+            }
+          ],
+          [
+            2,
+            {
+              "x": -1,
+              "z": 0,
+              "level_tenths": -117
+            }
+          ],
+          [
+            3,
+            {
+              "x": -1,
+              "z": 1,
+              "level_tenths": -117
+            }
+          ],
+          [
+            4,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": -117
+            }
+          ],
+          [
+            5,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": -117
+            }
+          ],
+          [
+            6,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": -117
+            }
+          ],
+          [
+            7,
+            {
+              "x": 1,
+              "z": -1,
+              "level_tenths": -117
+            }
+          ],
+          [
+            8,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": -117
+            }
+          ],
+          [
+            9,
+            {
+              "x": 1,
+              "z": 1,
+              "level_tenths": -117
+            }
+          ]
+        ],
+        "boundaries": [],
+        "transitions": [],
+        "start": null,
+        "spatial": {
+          "allocations": {
+            "nodes": 9,
+            "boundaries": 0,
+            "transitions": 0
+          },
+          "dimensions": {
+            "cell_mm": 2000,
+            "wall_height_mm": 3000,
+            "wall_thickness_mm": 200,
+            "elevation_mm": 250,
+            "door_width_mm": 1200,
+            "door_height_mm": 2200,
+            "step_mm": 250,
+            "eye_mm": 1650,
+            "body_height_mm": 1800,
+            "body_width_mm": 500,
+            "tread_min_mm": 150
+          },
+          "exterior_walls": true,
+          "stair_runs": [],
+          "layout": {
+            "subdivisions": 4,
+            "last_surface_id": 0,
+            "last_anchor_id": 0,
+            "surfaces": [],
+            "anchors": []
+          },
+          "smooth_uphill": []
+        }
+      },
+      "metadata": null
+    }
+  ],
+  "metadata": null
+}

@@ -1,0 +1,303 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 1,
+  "last_map_id": 2,
+  "maps": [
+    {
+      "id": 1,
+      "name": "Elevation Bands",
+      "cardinal_version": 3,
+      "records": {
+        "floors": [
+          [
+            1,
+            {
+              "x": -2,
+              "z": -1,
+              "level_tenths": 5
+            }
+          ],
+          [
+            2,
+            {
+              "x": -1,
+              "z": -1,
+              "level_tenths": 10
+            }
+          ],
+          [
+            3,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": 14
+            }
+          ],
+          [
+            4,
+            {
+              "x": 1,
+              "z": -1,
+              "level_tenths": 15
+            }
+          ],
+          [
+            5,
+            {
+              "x": -2,
+              "z": 0,
+              "level_tenths": 4
+            }
+          ],
+          [
+            6,
+            {
+              "x": -1,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            7,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": -5
+            }
+          ],
+          [
+            8,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": -14
+            }
+          ],
+          [
+            9,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": -15
+            }
+          ],
+          [
+            10,
+            {
+              "x": 2,
+              "z": -1,
+              "level_tenths": 4
+            }
+          ],
+          [
+            11,
+            {
+              "x": 2,
+              "z": -1,
+              "level_tenths": 14
+            }
+          ],
+          [
+            12,
+            {
+              "x": 2,
+              "z": -1,
+              "level_tenths": 31
+            }
+          ],
+          [
+            13,
+            {
+              "x": 2,
+              "z": 1,
+              "level_tenths": 8
+            }
+          ],
+          [
+            14,
+            {
+              "x": 2,
+              "z": 1,
+              "level_tenths": 12
+            }
+          ],
+          [
+            15,
+            {
+              "x": 1,
+              "z": 1,
+              "level_tenths": 9
+            }
+          ],
+          [
+            16,
+            {
+              "x": 1,
+              "z": 1,
+              "level_tenths": 10
+            }
+          ]
+        ],
+        "boundaries": [
+          {
+            "floor": 1,
+            "side": "north",
+            "boundary": {
+              "id": 1,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 3,
+            "side": "north",
+            "boundary": {
+              "id": 2,
+              "kind": "opening"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": 2,
+        "spatial": {
+          "allocations": {
+            "nodes": 16,
+            "boundaries": 2,
+            "transitions": 0
+          },
+          "dimensions": {
+            "cell_mm": 2000,
+            "wall_height_mm": 3000,
+            "wall_thickness_mm": 200,
+            "elevation_mm": 250,
+            "door_width_mm": 1200,
+            "door_height_mm": 2200,
+            "step_mm": 250,
+            "eye_mm": 1650,
+            "body_height_mm": 1800,
+            "body_width_mm": 500,
+            "tread_min_mm": 150
+          },
+          "exterior_walls": true,
+          "stair_runs": [],
+          "layout": {
+            "subdivisions": 4,
+            "last_surface_id": 0,
+            "last_anchor_id": 0,
+            "surfaces": [],
+            "anchors": []
+          },
+          "smooth_uphill": []
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 2,
+      "name": "Brush Ring",
+      "cardinal_version": 3,
+      "records": {
+        "floors": [
+          [
+            1,
+            {
+              "x": -1,
+              "z": -1,
+              "level_tenths": -6
+            }
+          ],
+          [
+            2,
+            {
+              "x": -1,
+              "z": 0,
+              "level_tenths": -6
+            }
+          ],
+          [
+            3,
+            {
+              "x": -1,
+              "z": 1,
+              "level_tenths": -6
+            }
+          ],
+          [
+            4,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": -6
+            }
+          ],
+          [
+            5,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": -6
+            }
+          ],
+          [
+            6,
+            {
+              "x": 1,
+              "z": -1,
+              "level_tenths": -6
+            }
+          ],
+          [
+            7,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": -6
+            }
+          ],
+          [
+            8,
+            {
+              "x": 1,
+              "z": 1,
+              "level_tenths": -6
+            }
+          ]
+        ],
+        "boundaries": [],
+        "transitions": [],
+        "start": 1,
+        "spatial": {
+          "allocations": {
+            "nodes": 8,
+            "boundaries": 0,
+            "transitions": 0
+          },
+          "dimensions": {
+            "cell_mm": 2000,
+            "wall_height_mm": 3000,
+            "wall_thickness_mm": 200,
+            "elevation_mm": 250,
+            "door_width_mm": 1200,
+            "door_height_mm": 2200,
+            "step_mm": 250,
+            "eye_mm": 1650,
+            "body_height_mm": 1800,
+            "body_width_mm": 500,
+            "tread_min_mm": 150
+          },
+          "exterior_walls": true,
+          "stair_runs": [],
+          "layout": {
+            "subdivisions": 4,
+            "last_surface_id": 0,
+            "last_anchor_id": 0,
+            "surfaces": [],
+            "anchors": []
+          },
+          "smooth_uphill": []
+        }
+      },
+      "metadata": null
+    }
+  ],
+  "metadata": null
+}

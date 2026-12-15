@@ -1,0 +1,46 @@
+{
+  "title": "Create separately, then Save inside that copy",
+  "base": "R1e · 25d7969a9f6edc0cfc75e5de2aaf2cff41c80c6d",
+  "after": "R1h · 93214a759533bf41c9a6a41634b189c5d354b4a8",
+  "embedded": false,
+  "createdAt": "2026-12-15T03:54:18.254672+00:00",
+  "diffThreshold": 24,
+  "pairs": [
+    {
+      "id": "first-copy-warns-about-older-builds",
+      "name": "First copy warns about older builds",
+      "note": "The read-only v2 source remains unchanged. Create uses a visible explicit warning and a new unused folder.",
+      "before": "before/first-copy-warns-about-older-builds.png",
+      "after": "after/first-copy-warns-about-older-builds.png",
+      "beforeSHA256": "c007263dd3e4d7532d314308b52e5b394db4537e425c4dc78c6cb95eb8708669",
+      "afterSHA256": "e97cd1d78d483d609577c5f1e64e725d30bfab084b628325331ce820dfbfc1d5",
+      "identical": false,
+      "changedPercent": 2.09,
+      "diff": "diff/first-copy-warns-about-older-builds.png"
+    },
+    {
+      "id": "a-fresh-editor-opens-the-newly-created-grade",
+      "name": "A fresh editor opens the newly created grade",
+      "note": "Fresh deliberate reopen from the first copy bytes before any later save. Middle floor #2 is 0.6 with Ramp North to #3.",
+      "before": "before/a-fresh-editor-opens-the-newly-created-grade.png",
+      "after": "after/a-fresh-editor-opens-the-newly-created-grade.png",
+      "beforeSHA256": "4da595c662c9ffc25ca1d237cd2faf17d5d5b4ea4e932620598ae2869afb2681",
+      "afterSHA256": "52e5ef89363065fa20ed75fe96d0e7de3e9c1516b7ba322c7325c8926b363df4",
+      "identical": false,
+      "changedPercent": 2.56,
+      "diff": "diff/a-fresh-editor-opens-the-newly-created-grade.png"
+    },
+    {
+      "id": "the-second-save-can-stay-in-the-created-copy",
+      "name": "The second Save can stay in the created copy",
+      "note": "R1e opens the new-copy dialog again; R1h retains the authorized destination and persisted both independent edits in the creating process.",
+      "before": "before/the-second-save-can-stay-in-the-created-copy.png",
+      "after": "after/the-second-save-can-stay-in-the-created-copy.png",
+      "beforeSHA256": "4234a58b8f957bd7162e9dd527e038c3c11afcfd478c7e0b87694634d4a13d04",
+      "afterSHA256": "e6377478bd5bb2030530093d89c2f62ec70a8b3bd7d46619b4db4dc7939213ba",
+      "identical": false,
+      "changedPercent": 9.29,
+      "diff": "diff/the-second-save-can-stay-in-the-created-copy.png"
+    }
+  ]
+}

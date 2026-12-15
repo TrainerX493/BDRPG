@@ -1,0 +1,70 @@
+{
+  "title": "See the Fill target before the first click",
+  "base": "R1g pending (first pair); R1h pending thereafter",
+  "after": "R1h pending (first pair); R1h Enter thereafter · 93214a759533bf41c9a6a41634b189c5d354b4a8",
+  "embedded": false,
+  "createdAt": "2026-12-15T03:54:17.846184+00:00",
+  "diffThreshold": 24,
+  "pairs": [
+    {
+      "id": "before-the-first-click-nine-tiles-really-are-visible",
+      "name": "Before the first click, nine tiles really are visible",
+      "note": "Exact pinned native contrast, color off, Manual (0.5,0.5), zoom 40. Both typed −11.7 without Enter. R1g still showed Band 0 and a blank grid. R1h shows Band −12 and all nine before the first click.",
+      "before": "before/before-the-first-click-nine-tiles-really-are-visible.png",
+      "after": "after/before-the-first-click-nine-tiles-really-are-visible.png",
+      "beforeSHA256": "241e8a0eaa46ac20f9e0603b493dfd8d92282aaa0e9297bd13f527d441a1e884",
+      "afterSHA256": "1d504cb4fe1b1b0573515a7d146c6a9d45b644d8468d4043dc41ef27959cfb20",
+      "identical": false,
+      "changedPercent": 1.7,
+      "diff": "diff/before-the-first-click-nine-tiles-really-are-visible.png"
+    },
+    {
+      "id": "1x-occupied-center-pending-vs-enter",
+      "name": "1x Occupied center: pending vs Enter",
+      "note": "Same actual R1h scene and screen point, typed draft at left and separately Enter-confirmed at right. Visible squares 9; first actual press leads to 0; Undo restores 9.",
+      "before": "before/1x-occupied-center-pending-vs-enter.png",
+      "after": "after/1x-occupied-center-pending-vs-enter.png",
+      "beforeSHA256": "1d504cb4fe1b1b0573515a7d146c6a9d45b644d8468d4043dc41ef27959cfb20",
+      "afterSHA256": "e2d537ef0864855581ab0ac68b60684bdc316ed9b18d5f41d64dc2af067bdc1c",
+      "identical": false,
+      "changedPercent": 0.11,
+      "diff": "diff/1x-occupied-center-pending-vs-enter.png"
+    },
+    {
+      "id": "1x-center-hole-pending-vs-enter",
+      "name": "1x Center hole: pending vs Enter",
+      "note": "Same actual R1h scene and screen point, typed draft at left and separately Enter-confirmed at right. Visible squares 8; first actual press leads to 9; Undo restores 8. Read the actual center #9 at −11.7 in the supporting Inspector.",
+      "before": "before/1x-center-hole-pending-vs-enter.png",
+      "after": "after/1x-center-hole-pending-vs-enter.png",
+      "beforeSHA256": "28d773d57adb4ac43de33dad2080e001898210942297ecc336d1e55f6069f55d",
+      "afterSHA256": "42a82d86b7b0cd0b262c9941873bd333d4478f952dbb3c0a6988c101547d9f5e",
+      "identical": false,
+      "changedPercent": 0.11,
+      "diff": "diff/1x-center-hole-pending-vs-enter.png"
+    },
+    {
+      "id": "1-5x-occupied-center-pending-vs-enter",
+      "name": "1.5x Occupied center: pending vs Enter",
+      "note": "Same actual R1h scene and screen point, typed draft at left and separately Enter-confirmed at right. Visible squares 9; first actual press leads to 0; Undo restores 9.",
+      "before": "before/1-5x-occupied-center-pending-vs-enter.png",
+      "after": "after/1-5x-occupied-center-pending-vs-enter.png",
+      "beforeSHA256": "e34a46814952c55c53b275e0dd457cd9dc723cee3a646e7fbe6f43e4a2030124",
+      "afterSHA256": "9f76faa7f4f391e08bb8d8c6de9eba7ef8b0c7e248cd077f683cf502eeb4272d",
+      "identical": false,
+      "changedPercent": 0.22,
+      "diff": "diff/1-5x-occupied-center-pending-vs-enter.png"
+    },
+    {
+      "id": "1-5x-center-hole-pending-vs-enter",
+      "name": "1.5x Center hole: pending vs Enter",
+      "note": "Same actual R1h scene and screen point, typed draft at left and separately Enter-confirmed at right. Visible squares 8; first actual press leads to 9; Undo restores 8. Read the actual center #9 at −11.7 in the supporting Inspector.",
+      "before": "before/1-5x-center-hole-pending-vs-enter.png",
+      "after": "after/1-5x-center-hole-pending-vs-enter.png",
+      "beforeSHA256": "ba8e5ca66e0f446d99a08447ae48d8044dc2e7f96c4ab2f89a403297accae3eb",
+      "afterSHA256": "3568d8dc0e392644c6d5f5a7c7ab5e1fa0252a6670bcb814716e981ce3a7c356",
+      "identical": false,
+      "changedPercent": 0.22,
+      "diff": "diff/1-5x-center-hole-pending-vs-enter.png"
+    }
+  ]
+}

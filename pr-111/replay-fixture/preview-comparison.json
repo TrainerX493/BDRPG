@@ -1,0 +1,84 @@
+{
+  "before": {
+    "head": "25d7969a9f6edc0cfc75e5de2aaf2cff41c80c6d",
+    "tree": "d815a8d34cc42edcd510ea37ba3a256c17e18e36",
+    "binary_sha": "d3b0cf7c6cc57e181cce4d6406f7b34037ab34afd9346bad13af43657f1f5e95"
+  },
+  "after": {
+    "head": "93214a759533bf41c9a6a41634b189c5d354b4a8",
+    "tree": "94fadb1f4444e45d3e0fad0a976aa14d4ef9d8ac",
+    "binary_sha": "ef600767ee586d192a50c6aa5579ce8f97c3ceb1d77820b3e4205bba50a2d16a"
+  },
+  "samples": {
+    "culvert": {
+      "frames": 190,
+      "trace_sha256": "859ce10d076b3e169cdc9d522e3a6eb263c4d2161d3b56bc5959c683269ef0e7",
+      "identical_preview_pixels": 190,
+      "exact_geometry_nonidentical_pixels": [],
+      "different_native_sampling": [],
+      "screen_translation": {
+        "0,0": 190
+      }
+    },
+    "abbey": {
+      "frames": 82,
+      "trace_sha256": "12664fcd7860a6f62f4e830864f1b787c0abfc03337cabcd53ee8f7ac274e94c",
+      "identical_preview_pixels": 82,
+      "exact_geometry_nonidentical_pixels": [],
+      "different_native_sampling": [],
+      "screen_translation": {
+        "0,0": 82
+      }
+    },
+    "protected": {
+      "frames": 10,
+      "trace_sha256": "55aa0e2c60d18cd50b715582833015aa8cef873f63fd936f89a251317b473e29",
+      "identical_preview_pixels": 10,
+      "exact_geometry_nonidentical_pixels": [],
+      "different_native_sampling": [],
+      "screen_translation": {
+        "0,0": 10
+      }
+    },
+    "lane": {
+      "frames": 100,
+      "trace_sha256": "d3b5081750e1a492521042be2a80b2c5bb66cad5f1ada00bb2f21d4a3822cf78",
+      "identical_preview_pixels": 100,
+      "exact_geometry_nonidentical_pixels": [],
+      "different_native_sampling": [],
+      "screen_translation": {
+        "0,0": 100
+      }
+    },
+    "perch": {
+      "frames": 10,
+      "trace_sha256": "612f80dd45fcbf461951169ebbc8fbbb1ff36cc73b3aae068a150ce55d73292b",
+      "identical_preview_pixels": 10,
+      "exact_geometry_nonidentical_pixels": [],
+      "different_native_sampling": [],
+      "screen_translation": {
+        "0,0": 10
+      }
+    },
+    "raster": {
+      "frames": 28,
+      "trace_sha256": "acc379ec7ce0a1505e29047d1443a66fd22ee425c9e3adb37d7017578cda9457",
+      "identical_preview_pixels": 28,
+      "exact_geometry_nonidentical_pixels": [],
+      "different_native_sampling": [],
+      "screen_translation": {
+        "0,0": 28
+      }
+    },
+    "copy-tour": {
+      "frames": 55,
+      "trace_sha256": "795c9342ab02818f9f3d61aa25ec2f22eb81cb43a3ac033818177b54f49cd16b",
+      "identical_preview_pixels": 55,
+      "exact_geometry_nonidentical_pixels": [],
+      "different_native_sampling": [],
+      "screen_translation": {
+        "0,0": 55
+      }
+    }
+  }
+}

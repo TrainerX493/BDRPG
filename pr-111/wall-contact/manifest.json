@@ -1,0 +1,106 @@
+{
+  "title": "Wall contact and ordinary floor colors from real camera angles",
+  "base": "R1b · b8a474cdf9f19573587e54a246f96527f400d4f3",
+  "after": "R1h · 93214a759533bf41c9a6a41634b189c5d354b4a8",
+  "embedded": false,
+  "createdAt": "2026-12-15T03:54:20.140019+00:00",
+  "diffThreshold": 24,
+  "pairs": [
+    {
+      "id": "centered-normal-eye",
+      "name": "Centered normal eye",
+      "note": "Same #5, [1,1.65,5] m, looking north. Both inner contacts meet the actual plane. At each tile line only the material changes.",
+      "before": "before/centered-normal-eye.png",
+      "after": "after/centered-normal-eye.png",
+      "beforeSHA256": "a4f27b06371016b2ec8131776a1a977f3d2cbd4198c49d9ab852d16b34f65644",
+      "afterSHA256": "0249b2ac1d9972c95823fc310ef15a116a86165fab1bfb5aaeb2ec24afb35f40",
+      "identical": false,
+      "changedPercent": 2.43,
+      "diffSkipped": "Full-window diff omitted for this report; compare the native pair and the measured Preview crops and traces."
+    },
+    {
+      "id": "oblique-left-normal-eye",
+      "name": "Oblique left normal eye",
+      "note": "Same #5 and −23.33° sample from a real turn. Compare the nearer left contact; shared plane and pose are unchanged.",
+      "before": "before/oblique-left-normal-eye.png",
+      "after": "after/oblique-left-normal-eye.png",
+      "beforeSHA256": "f196ca6eca7a37254e8555f2ddfdc4f657229a713099f4730000b891007967e4",
+      "afterSHA256": "e59b0d44b867e043fae3f39613dbaf1bb66db1780657727b502aba3f861b15bd",
+      "identical": false,
+      "changedPercent": 2.53,
+      "diffSkipped": "Full-window diff omitted for this report; compare the native pair and the measured Preview crops and traces."
+    },
+    {
+      "id": "oblique-right-normal-eye",
+      "name": "Oblique right normal eye",
+      "note": "Same #5 and +23.33° sample from a real turn. Compare the nearer right contact.",
+      "before": "before/oblique-right-normal-eye.png",
+      "after": "after/oblique-right-normal-eye.png",
+      "beforeSHA256": "f046697ecd48ff23c3edf9ab0aa6837c9f5f928ec5ea4112d7447824f07f1190",
+      "afterSHA256": "b44cd43e4e5d9ea8d2ae7a78779ebbc7e6461d9fa3067fcf5bb79df73d4dcbd6",
+      "identical": false,
+      "changedPercent": 2.53,
+      "diffSkipped": "Full-window diff omitted for this report; compare the native pair and the measured Preview crops and traces."
+    },
+    {
+      "id": "closer-normal-height-approach",
+      "name": "Closer normal-height approach",
+      "note": "One real moving frame approaching #4; eye z≈3.519 m, y=1.65 m. The lower wall join is larger in view. Not a settled pose.",
+      "before": "before/closer-normal-height-approach.png",
+      "after": "after/closer-normal-height-approach.png",
+      "beforeSHA256": "f4ec98e4e372d953e8bc3a837c8e51a65771b9348ab75f42d789fd2b50d5825b",
+      "afterSHA256": "523124a60c2eaffd4d0ffe2c50ce829cc8166985b29fb0bb1a65065f7ea2980b",
+      "identical": false,
+      "changedPercent": 2.43,
+      "diffSkipped": "Full-window diff omitted for this report; compare the native pair and the measured Preview crops and traces."
+    },
+    {
+      "id": "downhill-from-the-top-tile-space",
+      "name": "Downhill from the top Tile Space",
+      "note": "Stationary #3 facing south, 1.95 m eye. The real flat approach is beyond the lower toe, not an interior landing.",
+      "before": "before/downhill-from-the-top-tile-space.png",
+      "after": "after/downhill-from-the-top-tile-space.png",
+      "beforeSHA256": "47ac3f970c59168f42618a2d83cab1c838c4adb21a529e2da86da982a4bb9deb",
+      "afterSHA256": "b575d186b6beba4fff72683122146c5fba16a221071b5eeabed84d4cd7ffd66b",
+      "identical": false,
+      "changedPercent": 1.45,
+      "diffSkipped": "Full-window diff omitted for this report; compare the native pair and the measured Preview crops and traces."
+    },
+    {
+      "id": "downhill-oblique-from-the-top",
+      "name": "Downhill oblique from the top",
+      "note": "Turning at the same #3 eye. The finish does not depend on which way the camera faces.",
+      "before": "before/downhill-oblique-from-the-top.png",
+      "after": "after/downhill-oblique-from-the-top.png",
+      "beforeSHA256": "bd82d3a31c806414bb7609c9057f28a257088157116b9a7c6f91328b600e29e2",
+      "afterSHA256": "5839e5e03efdc9995dcccf3b6d2715ac722f4c8e1e98f704481910417986b19a",
+      "identical": false,
+      "changedPercent": 1.31,
+      "diffSkipped": "Full-window diff omitted for this report; compare the native pair and the measured Preview crops and traces."
+    },
+    {
+      "id": "native-held-look-right",
+      "name": "Native held look right",
+      "note": "Held look on the actual running Preview at #5. No dedicated yaw, camera, or gameplay setting used.",
+      "before": "before/native-held-look-right.png",
+      "after": "after/native-held-look-right.png",
+      "beforeSHA256": "ffe20111b3eddfdcdd619d7face2cb6d0334aeb5118c65e4cc718dab71c55e72",
+      "afterSHA256": "1e8136e5ffe9dc8db5187d9d041a9354c817083570b93e9522de4be5c9ba4b12",
+      "identical": false,
+      "changedPercent": 1.56,
+      "diffSkipped": "Full-window diff omitted for this report; compare the native pair and the measured Preview crops and traces."
+    },
+    {
+      "id": "outer-crest-from-a-separate-viewing-perch",
+      "name": "Outer crest from a separate viewing perch",
+      "note": "Same synthetic camera perch outside the original lane. This is an unchanged outer wall and crest, not a look underneath the floor.",
+      "before": "before/outer-crest-from-a-separate-viewing-perch.png",
+      "after": "after/outer-crest-from-a-separate-viewing-perch.png",
+      "beforeSHA256": "79dcc58c0b8f98059259680d972a6d395398ac795417ae7a0a9fcffc12dbf2ad",
+      "afterSHA256": "62a727033472b37084b9ecb69c0e1db3eb8cff6155148bfcf93529902d311283",
+      "identical": false,
+      "changedPercent": 1.07,
+      "diffSkipped": "Full-window diff omitted for this report; compare the native pair and the measured Preview crops and traces."
+    }
+  ]
+}

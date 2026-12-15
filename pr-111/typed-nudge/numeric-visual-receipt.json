@@ -1,0 +1,46 @@
+{
+  "build": {
+    "head": "93214a759533bf41c9a6a41634b189c5d354b4a8",
+    "tree": "94fadb1f4444e45d3e0fad0a976aa14d4ef9d8ac",
+    "binary_sha": "ef600767ee586d192a50c6aa5579ce8f97c3ceb1d77820b3e4205bba50a2d16a"
+  },
+  "ambiguous_ocr_read_directly": [
+    {
+      "shot": "typed1-invalid-up.png",
+      "expected": "1.29",
+      "raw_sha256": "a083e63e167e7986328d12d2fb6f3489bf6bb0c1fe630361f245b8fd7bd6e279",
+      "crop_box": [
+        342,
+        24,
+        408,
+        45
+      ],
+      "directly_read": "1.29"
+    },
+    {
+      "shot": "typed2-nudge.png",
+      "expected": "5.7",
+      "raw_sha256": "be84105ce65dad3f6649a06c2da29032282fdc47ae2bf991e41725cbae602db8",
+      "crop_box": [
+        513,
+        36,
+        612,
+        68
+      ],
+      "directly_read": "5.7"
+    },
+    {
+      "shot": "typed2-invalid-up.png",
+      "expected": "1.29",
+      "raw_sha256": "7d6ab05e0624d952877343d8054627c6ebe18f41264a8ee780f773606f651482",
+      "crop_box": [
+        513,
+        36,
+        612,
+        68
+      ],
+      "directly_read": "1.29"
+    }
+  ],
+  "evidence_note": "Valid native field values are corroborated by the actual authored Inspectors. The invalid draft remains visible but is not authored."
+}

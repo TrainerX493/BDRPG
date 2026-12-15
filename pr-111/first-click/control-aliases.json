@@ -1,0 +1,18 @@
+{
+  "controls/fill-1.5-enter-result.png": {
+    "image": "after/first-contiguous-fill-click-at-1-5x.png",
+    "sha256": "6bbdb4e9112532ac59c4d17800216413b7a162db7d965b964342294c65f075af"
+  },
+  "controls/fill-1-enter-result.png": {
+    "image": "after/first-contiguous-fill-click-at-1x.png",
+    "sha256": "9209c4878a97b018e49819bcad4e4e8bf0b4fcd5c36fcbcae1bf0e6f6231895d"
+  },
+  "controls/floor-1.5-same-enter.png": {
+    "image": "after/first-floor-click-at-1-5x.png",
+    "sha256": "cf9960f9a80d8d90658be71bc52423446f114b06020042e4cc1663b9da127506"
+  },
+  "controls/floor-1-same-enter.png": {
+    "image": "after/first-floor-click-at-1x.png",
+    "sha256": "ebb634bdb30819e77e86515ae9911c0c417663749c83f94cc1515abe046162fa"
+  }
+}

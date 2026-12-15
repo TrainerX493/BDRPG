@@ -1,0 +1,1049 @@
+{
+  "capture_build": {
+    "head": "93214a759533bf41c9a6a41634b189c5d354b4a8",
+    "tree": "94fadb1f4444e45d3e0fad0a976aa14d4ef9d8ac",
+    "binary_sha": "ef600767ee586d192a50c6aa5579ce8f97c3ceb1d77820b3e4205bba50a2d16a"
+  },
+  "fixture_authored_in_round": "R1f",
+  "paired_frames": [
+    {
+      "pair": "1.5x open-side side-on",
+      "frame": 0,
+      "stepped": {
+        "image_sha256": "01fb07a661c86e1b783b86ed9cf65a953aded9a3025d3c5869a16d729b1c559b",
+        "source_sidecar_sha256": "928aafcd1f5a4d5086018e2c66d1ba9d3e94907ec1ccc88369c9ce8f1a5aa061",
+        "size": [
+          1366,
+          768
+        ],
+        "scale": 1.5,
+        "theme": "dark",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": true,
+          "diagnostic_markers": true,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": false
+        },
+        "camera": {
+          "center": [
+            -1.5,
+            7.5
+          ],
+          "viewport_points": [
+            210.34375,
+            88.0,
+            290.3125,
+            401.0
+          ],
+          "zoom": 9.072265625
+        },
+        "preview_3d": {
+          "fps": 12,
+          "frames": 64,
+          "sample": {
+            "actor": {
+              "center_m": [
+                1.0,
+                2.0,
+                15.0
+              ],
+              "node": 1
+            },
+            "camera": {
+              "eye_m": [
+                1.0,
+                3.65,
+                15.0
+              ],
+              "yaw_rad": 0.0
+            },
+            "cause": null,
+            "collision": null,
+            "edge": null,
+            "frame": 0,
+            "input": null,
+            "permission": null,
+            "sample": 0,
+            "seed": 612,
+            "step": 0,
+            "verdict": "start"
+          },
+          "script_blake3": "18581d72c11d043bad2973a0917104d3f5f6069d4cf6afcaaeb6899ce74b428c",
+          "viewport_points": [
+            509.65625,
+            52.0,
+            393.0,
+            221.0625
+          ]
+        }
+      },
+      "smooth": {
+        "image_sha256": "630c444ae623dcf46fb1daba283d6509991ded391ca960997be09024959e729e",
+        "source_sidecar_sha256": "e36cabc8e4f1ee53430de79168921d9f3b65cbf77212d872bc76dfc7f33b5ee4",
+        "size": [
+          1366,
+          768
+        ],
+        "scale": 1.5,
+        "theme": "dark",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": true,
+          "diagnostic_markers": true,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": false
+        },
+        "camera": {
+          "center": [
+            -1.5,
+            7.5
+          ],
+          "viewport_points": [
+            210.34375,
+            88.0,
+            290.3125,
+            401.0
+          ],
+          "zoom": 9.072265625
+        },
+        "preview_3d": {
+          "fps": 12,
+          "frames": 64,
+          "sample": {
+            "actor": {
+              "center_m": [
+                1.0,
+                2.0,
+                15.0
+              ],
+              "node": 1
+            },
+            "camera": {
+              "eye_m": [
+                1.0,
+                3.65,
+                15.0
+              ],
+              "yaw_rad": 0.0
+            },
+            "cause": null,
+            "collision": null,
+            "edge": null,
+            "frame": 0,
+            "input": null,
+            "permission": null,
+            "sample": 0,
+            "seed": 612,
+            "step": 0,
+            "verdict": "start"
+          },
+          "script_blake3": "18581d72c11d043bad2973a0917104d3f5f6069d4cf6afcaaeb6899ce74b428c",
+          "viewport_points": [
+            509.65625,
+            52.0,
+            393.0,
+            221.0625
+          ]
+        }
+      }
+    },
+    {
+      "pair": "1.5x open-side lower-end oblique",
+      "frame": 57,
+      "stepped": {
+        "image_sha256": "8e1aaacf25385c64a94a3626a5c9a2fc9892f5078f31146739fe546623c26fd6",
+        "source_sidecar_sha256": "93e4e705a0a29605de45707a628d497ccded83558fa47a04b6645d60a83ccb38",
+        "size": [
+          1366,
+          768
+        ],
+        "scale": 1.5,
+        "theme": "dark",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": true,
+          "diagnostic_markers": true,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": false
+        },
+        "camera": {
+          "center": [
+            -1.5,
+            7.5
+          ],
+          "viewport_points": [
+            210.34375,
+            88.0,
+            290.3125,
+            401.0
+          ],
+          "zoom": 9.072265625
+        },
+        "preview_3d": {
+          "fps": 12,
+          "frames": 64,
+          "sample": {
+            "actor": {
+              "center_m": [
+                -7.0,
+                2.0,
+                15.0
+              ],
+              "node": 5
+            },
+            "camera": {
+              "eye_m": [
+                -7.0,
+                3.65,
+                15.0
+              ],
+              "yaw_rad": 0.4072434921320102
+            },
+            "cause": null,
+            "collision": null,
+            "edge": null,
+            "frame": 57,
+            "input": "right",
+            "permission": null,
+            "sample": 3,
+            "seed": 612,
+            "step": 7,
+            "verdict": "turned"
+          },
+          "script_blake3": "18581d72c11d043bad2973a0917104d3f5f6069d4cf6afcaaeb6899ce74b428c",
+          "viewport_points": [
+            509.65625,
+            52.0,
+            393.0,
+            221.0625
+          ]
+        }
+      },
+      "smooth": {
+        "image_sha256": "347497efcb8baf3ae1c36fa76a2dd9cd4c14f01c643856e71886ab5962cd1556",
+        "source_sidecar_sha256": "2868b918c745b665edb773d71de6da59a9f57ca1dd6509367eaeaeb5b843a98d",
+        "size": [
+          1366,
+          768
+        ],
+        "scale": 1.5,
+        "theme": "dark",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": true,
+          "diagnostic_markers": true,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": false
+        },
+        "camera": {
+          "center": [
+            -1.5,
+            7.5
+          ],
+          "viewport_points": [
+            210.34375,
+            88.0,
+            290.3125,
+            401.0
+          ],
+          "zoom": 9.072265625
+        },
+        "preview_3d": {
+          "fps": 12,
+          "frames": 64,
+          "sample": {
+            "actor": {
+              "center_m": [
+                -7.0,
+                2.0,
+                15.0
+              ],
+              "node": 5
+            },
+            "camera": {
+              "eye_m": [
+                -7.0,
+                3.65,
+                15.0
+              ],
+              "yaw_rad": 0.4072434921320102
+            },
+            "cause": null,
+            "collision": null,
+            "edge": null,
+            "frame": 57,
+            "input": "right",
+            "permission": null,
+            "sample": 3,
+            "seed": 612,
+            "step": 7,
+            "verdict": "turned"
+          },
+          "script_blake3": "18581d72c11d043bad2973a0917104d3f5f6069d4cf6afcaaeb6899ce74b428c",
+          "viewport_points": [
+            509.65625,
+            52.0,
+            393.0,
+            221.0625
+          ]
+        }
+      }
+    },
+    {
+      "pair": "1x open-side side-on",
+      "frame": 0,
+      "stepped": {
+        "image_sha256": "a8f0a43e86f7af12c6903ec57c4001f7d8c4aafa33e5b6c489a43a728ff9d454",
+        "source_sidecar_sha256": "d027faa402501cdad8ba9f884d6ea1f5f470c02859cd2f1e047325358be963ae",
+        "size": [
+          1280,
+          720
+        ],
+        "scale": 1.0,
+        "theme": "dark",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": true,
+          "diagnostic_markers": true,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": false
+        },
+        "camera": {
+          "center": [
+            -1.5,
+            7.5
+          ],
+          "viewport_points": [
+            210.0,
+            67.0,
+            660.0,
+            630.0
+          ],
+          "zoom": 20.625
+        },
+        "preview_3d": {
+          "fps": 12,
+          "frames": 64,
+          "sample": {
+            "actor": {
+              "center_m": [
+                1.0,
+                2.0,
+                15.0
+              ],
+              "node": 1
+            },
+            "camera": {
+              "eye_m": [
+                1.0,
+                3.65,
+                15.0
+              ],
+              "yaw_rad": 0.0
+            },
+            "cause": null,
+            "collision": null,
+            "edge": null,
+            "frame": 0,
+            "input": null,
+            "permission": null,
+            "sample": 0,
+            "seed": 612,
+            "step": 0,
+            "verdict": "start"
+          },
+          "script_blake3": "18581d72c11d043bad2973a0917104d3f5f6069d4cf6afcaaeb6899ce74b428c",
+          "viewport_points": [
+            879.0,
+            52.0,
+            393.0,
+            221.0625
+          ]
+        }
+      },
+      "smooth": {
+        "image_sha256": "97bf9f91f9e748bd94a446534ac22ca4b34f2669a666c173eb44da5a08039132",
+        "source_sidecar_sha256": "77526d9ea7b646e985f24d3a53d7fe5d7e4fbc6c70c4e11ae5fbf46896f8bf53",
+        "size": [
+          1280,
+          720
+        ],
+        "scale": 1.0,
+        "theme": "dark",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": true,
+          "diagnostic_markers": true,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": false
+        },
+        "camera": {
+          "center": [
+            -1.5,
+            7.5
+          ],
+          "viewport_points": [
+            210.0,
+            67.0,
+            660.0,
+            630.0
+          ],
+          "zoom": 20.625
+        },
+        "preview_3d": {
+          "fps": 12,
+          "frames": 64,
+          "sample": {
+            "actor": {
+              "center_m": [
+                1.0,
+                2.0,
+                15.0
+              ],
+              "node": 1
+            },
+            "camera": {
+              "eye_m": [
+                1.0,
+                3.65,
+                15.0
+              ],
+              "yaw_rad": 0.0
+            },
+            "cause": null,
+            "collision": null,
+            "edge": null,
+            "frame": 0,
+            "input": null,
+            "permission": null,
+            "sample": 0,
+            "seed": 612,
+            "step": 0,
+            "verdict": "start"
+          },
+          "script_blake3": "18581d72c11d043bad2973a0917104d3f5f6069d4cf6afcaaeb6899ce74b428c",
+          "viewport_points": [
+            879.0,
+            52.0,
+            393.0,
+            221.0625
+          ]
+        }
+      }
+    },
+    {
+      "pair": "1x open-side lower-end oblique",
+      "frame": 57,
+      "stepped": {
+        "image_sha256": "7ae797f21c8cfd59d57793eb7adb8794b5c446f95502b1ea6ff5ab4b568af71a",
+        "source_sidecar_sha256": "890f57b64e6b8861e2d8901c0978b184a6f9abf6ffbb6ea64c865e2fdcc58a8b",
+        "size": [
+          1280,
+          720
+        ],
+        "scale": 1.0,
+        "theme": "dark",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": true,
+          "diagnostic_markers": true,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": false
+        },
+        "camera": {
+          "center": [
+            -1.5,
+            7.5
+          ],
+          "viewport_points": [
+            210.0,
+            67.0,
+            660.0,
+            630.0
+          ],
+          "zoom": 20.625
+        },
+        "preview_3d": {
+          "fps": 12,
+          "frames": 64,
+          "sample": {
+            "actor": {
+              "center_m": [
+                -7.0,
+                2.0,
+                15.0
+              ],
+              "node": 5
+            },
+            "camera": {
+              "eye_m": [
+                -7.0,
+                3.65,
+                15.0
+              ],
+              "yaw_rad": 0.4072434921320102
+            },
+            "cause": null,
+            "collision": null,
+            "edge": null,
+            "frame": 57,
+            "input": "right",
+            "permission": null,
+            "sample": 3,
+            "seed": 612,
+            "step": 7,
+            "verdict": "turned"
+          },
+          "script_blake3": "18581d72c11d043bad2973a0917104d3f5f6069d4cf6afcaaeb6899ce74b428c",
+          "viewport_points": [
+            879.0,
+            52.0,
+            393.0,
+            221.0625
+          ]
+        }
+      },
+      "smooth": {
+        "image_sha256": "52c58227e2582665ce066e55efe04500811c551bbcdf0479c96973a7c6cc8139",
+        "source_sidecar_sha256": "12967df13864490d3ba9bb46da5b53331df23368492c02a1c99c31c847fab193",
+        "size": [
+          1280,
+          720
+        ],
+        "scale": 1.0,
+        "theme": "dark",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": true,
+          "diagnostic_markers": true,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": false
+        },
+        "camera": {
+          "center": [
+            -1.5,
+            7.5
+          ],
+          "viewport_points": [
+            210.0,
+            67.0,
+            660.0,
+            630.0
+          ],
+          "zoom": 20.625
+        },
+        "preview_3d": {
+          "fps": 12,
+          "frames": 64,
+          "sample": {
+            "actor": {
+              "center_m": [
+                -7.0,
+                2.0,
+                15.0
+              ],
+              "node": 5
+            },
+            "camera": {
+              "eye_m": [
+                -7.0,
+                3.65,
+                15.0
+              ],
+              "yaw_rad": 0.4072434921320102
+            },
+            "cause": null,
+            "collision": null,
+            "edge": null,
+            "frame": 57,
+            "input": "right",
+            "permission": null,
+            "sample": 3,
+            "seed": 612,
+            "step": 7,
+            "verdict": "turned"
+          },
+          "script_blake3": "18581d72c11d043bad2973a0917104d3f5f6069d4cf6afcaaeb6899ce74b428c",
+          "viewport_points": [
+            879.0,
+            52.0,
+            393.0,
+            221.0625
+          ]
+        }
+      }
+    },
+    {
+      "pair": "Short striped-wall side-on",
+      "frame": 0,
+      "stepped": {
+        "image_sha256": "e42e5d1c7aee1290479d8597f73eb72dcf1287627e8b831e56fd26777b808ff4",
+        "source_sidecar_sha256": "7f03dff1cc34422731360166527263fae4491f95f3bde5fffa8ab8829404fe10",
+        "size": [
+          1760,
+          1000
+        ],
+        "scale": 1.9541984796524048,
+        "theme": "dark",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": true,
+          "diagnostic_markers": true,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": false
+        },
+        "camera": {
+          "center": [
+            -0.5,
+            3.5
+          ],
+          "viewport_points": [
+            210.0,
+            109.0,
+            280.625,
+            379.71875
+          ],
+          "zoom": 8.76953125
+        },
+        "preview_3d": {
+          "fps": 12,
+          "frames": 46,
+          "sample": {
+            "actor": {
+              "center_m": [
+                0.375,
+                -1.0,
+                2.625
+              ],
+              "node": 1
+            },
+            "camera": {
+              "eye_m": [
+                0.375,
+                0.6499999999999999,
+                2.625
+              ],
+              "yaw_rad": 0.0
+            },
+            "cause": null,
+            "collision": null,
+            "edge": null,
+            "frame": 0,
+            "input": null,
+            "permission": null,
+            "sample": 0,
+            "seed": 751,
+            "step": 0,
+            "verdict": "start"
+          },
+          "script_blake3": "1ea380f18fec9dce4c2e634d3062f0fc9b47a2e216669f8ec59ff546255003ee",
+          "viewport_points": [
+            499.625,
+            52.0,
+            393.0,
+            221.0625
+          ]
+        }
+      },
+      "smooth": {
+        "image_sha256": "f57037005cc4d88c4e3ffbf310a5c4256ea28c1267118a5af200c2bd19f6032b",
+        "source_sidecar_sha256": "026f6bbf44bc0b21676b5a8e0c2a213dba31d8ba56b853c1fb6efeb21a00885a",
+        "size": [
+          1760,
+          1000
+        ],
+        "scale": 1.9541984796524048,
+        "theme": "dark",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": true,
+          "diagnostic_markers": true,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": false
+        },
+        "camera": {
+          "center": [
+            -0.5,
+            3.5
+          ],
+          "viewport_points": [
+            210.0,
+            109.0,
+            280.625,
+            379.71875
+          ],
+          "zoom": 8.76953125
+        },
+        "preview_3d": {
+          "fps": 12,
+          "frames": 46,
+          "sample": {
+            "actor": {
+              "center_m": [
+                0.375,
+                -1.0,
+                2.625
+              ],
+              "node": 1
+            },
+            "camera": {
+              "eye_m": [
+                0.375,
+                0.6499999999999999,
+                2.625
+              ],
+              "yaw_rad": 0.0
+            },
+            "cause": null,
+            "collision": null,
+            "edge": null,
+            "frame": 0,
+            "input": null,
+            "permission": null,
+            "sample": 0,
+            "seed": 751,
+            "step": 0,
+            "verdict": "start"
+          },
+          "script_blake3": "1ea380f18fec9dce4c2e634d3062f0fc9b47a2e216669f8ec59ff546255003ee",
+          "viewport_points": [
+            499.625,
+            52.0,
+            393.0,
+            221.0625
+          ]
+        }
+      }
+    },
+    {
+      "pair": "Short striped-wall lower-end oblique",
+      "frame": 39,
+      "stepped": {
+        "image_sha256": "c70696b40d071e8a3a0bd6d0dec565418f235b87684868c1c2580e15ab35929b",
+        "source_sidecar_sha256": "4e98651566bf181a87e94a71ef72142b185b77efa1998897c35c29bd14a238a9",
+        "size": [
+          1760,
+          1000
+        ],
+        "scale": 1.9541984796524048,
+        "theme": "dark",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": true,
+          "diagnostic_markers": true,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": false
+        },
+        "camera": {
+          "center": [
+            -0.5,
+            3.5
+          ],
+          "viewport_points": [
+            210.0,
+            109.0,
+            280.625,
+            379.71875
+          ],
+          "zoom": 8.76953125
+        },
+        "preview_3d": {
+          "fps": 12,
+          "frames": 46,
+          "sample": {
+            "actor": {
+              "center_m": [
+                -1.125,
+                -1.0,
+                2.625
+              ],
+              "node": 3
+            },
+            "camera": {
+              "eye_m": [
+                -1.125,
+                0.6499999999999999,
+                2.625
+              ],
+              "yaw_rad": 0.4072434921320102
+            },
+            "cause": null,
+            "collision": null,
+            "edge": null,
+            "frame": 39,
+            "input": "right",
+            "permission": null,
+            "sample": 3,
+            "seed": 751,
+            "step": 5,
+            "verdict": "turned"
+          },
+          "script_blake3": "1ea380f18fec9dce4c2e634d3062f0fc9b47a2e216669f8ec59ff546255003ee",
+          "viewport_points": [
+            499.625,
+            52.0,
+            393.0,
+            221.0625
+          ]
+        }
+      },
+      "smooth": {
+        "image_sha256": "63486994819670c7dfd420202b89037315c7720a7f843246ab6e50fc103640ad",
+        "source_sidecar_sha256": "fa386f250be2933b363a1aea858cc123b1214cff03b731f8312511cc65bcba14",
+        "size": [
+          1760,
+          1000
+        ],
+        "scale": 1.9541984796524048,
+        "theme": "dark",
+        "renderer": {
+          "backend": "Vulkan",
+          "driver": "Intel open-source Mesa driver",
+          "driver_info": "Mesa 26.3.1-arch1.3",
+          "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+        },
+        "overlays": {
+          "clearance": null,
+          "collision": null,
+          "color_elevations": true,
+          "diagnostic_markers": true,
+          "generated_walls": true,
+          "grid": true,
+          "grid_visible": true,
+          "navigation": false
+        },
+        "camera": {
+          "center": [
+            -0.5,
+            3.5
+          ],
+          "viewport_points": [
+            210.0,
+            109.0,
+            280.625,
+            379.71875
+          ],
+          "zoom": 8.76953125
+        },
+        "preview_3d": {
+          "fps": 12,
+          "frames": 46,
+          "sample": {
+            "actor": {
+              "center_m": [
+                -1.125,
+                -1.0,
+                2.625
+              ],
+              "node": 3
+            },
+            "camera": {
+              "eye_m": [
+                -1.125,
+                0.6499999999999999,
+                2.625
+              ],
+              "yaw_rad": 0.4072434921320102
+            },
+            "cause": null,
+            "collision": null,
+            "edge": null,
+            "frame": 39,
+            "input": "right",
+            "permission": null,
+            "sample": 3,
+            "seed": 751,
+            "step": 5,
+            "verdict": "turned"
+          },
+          "script_blake3": "1ea380f18fec9dce4c2e634d3062f0fc9b47a2e216669f8ec59ff546255003ee",
+          "viewport_points": [
+            499.625,
+            52.0,
+            393.0,
+            221.0625
+          ]
+        }
+      }
+    }
+  ],
+  "short_grade_nodes": [
+    13,
+    14,
+    15
+  ],
+  "short_walk_native": [
+    {
+      "mode": "stepped",
+      "step": 1,
+      "key": "up",
+      "actual_node": 14,
+      "shot": "stepped-move-1-up-node-14.png",
+      "sha256": "c15321813d85a6adb432a4f0a3ec66bcaa727d0c07d68a0a13bd6fac7a82b00b"
+    },
+    {
+      "mode": "stepped",
+      "step": 2,
+      "key": "up",
+      "actual_node": 15,
+      "shot": "stepped-move-2-up-node-15.png",
+      "sha256": "63a7ca42f06c19bf1d41ce9e5152de61fedf75311ee64c26423c43fc5d55e106"
+    },
+    {
+      "mode": "stepped",
+      "step": 3,
+      "key": "down",
+      "actual_node": 14,
+      "shot": "stepped-move-3-down-node-14.png",
+      "sha256": "c15321813d85a6adb432a4f0a3ec66bcaa727d0c07d68a0a13bd6fac7a82b00b"
+    },
+    {
+      "mode": "stepped",
+      "step": 4,
+      "key": "down",
+      "actual_node": 13,
+      "shot": "stepped-move-4-down-node-13.png",
+      "sha256": "89dd2ec518f515ba4a5401b4c853ef38885d9263c13881b364c2753d8637f067"
+    },
+    {
+      "mode": "smooth",
+      "step": 1,
+      "key": "up",
+      "actual_node": 14,
+      "shot": "smooth-move-1-up-node-14.png",
+      "sha256": "e85bb8a0ddc1441f106d8a2b3065f3b660395a94a045a136d0f613363b16f530"
+    },
+    {
+      "mode": "smooth",
+      "step": 2,
+      "key": "up",
+      "actual_node": 15,
+      "shot": "smooth-move-2-up-node-15.png",
+      "sha256": "1aa04b4bf3d61611afff419d181a658a9167916a9fa56da7343ae2c9e9e6677e"
+    },
+    {
+      "mode": "smooth",
+      "step": 3,
+      "key": "down",
+      "actual_node": 14,
+      "shot": "smooth-move-3-down-node-14.png",
+      "sha256": "e85bb8a0ddc1441f106d8a2b3065f3b660395a94a045a136d0f613363b16f530"
+    },
+    {
+      "mode": "smooth",
+      "step": 4,
+      "key": "down",
+      "actual_node": 13,
+      "shot": "smooth-move-4-down-node-13.png",
+      "sha256": "a2a0bc1f788b849f761832342353720c4934644e459436c026b0ef132527f54f"
+    }
+  ],
+  "pitch_mm": 750,
+  "rise_mm": 125,
+  "center_grade_run_m": 1.5,
+  "wall_course_units": 1.0,
+  "wall_course_mm": 250,
+  "wall_setback_mm": 650,
+  "eye_offset_m": 1.65,
+  "observer_floor_m": -1.0
+}

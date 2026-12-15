@@ -1,0 +1,82 @@
+{
+  "title": "Shared inside-wall edge at matched camera positions",
+  "base": "R1c · 5679293a65d02e9c6f0bb827dcc42a39bdfb783e",
+  "after": "R1h · 93214a759533bf41c9a6a41634b189c5d354b4a8",
+  "embedded": false,
+  "createdAt": "2026-12-15T03:54:20.652146+00:00",
+  "diffThreshold": 24,
+  "pairs": [
+    {
+      "id": "standard-centered-normal-eye",
+      "name": "Standard centered normal eye",
+      "note": "Normal 1366×768, 1.5×. Same #5 pose, genuine native display. A single corrected texture pixel may be invisible at this scale.",
+      "before": "before/standard-centered-normal-eye.png",
+      "after": "after/standard-centered-normal-eye.png",
+      "beforeSHA256": "81794c9964f02f3062ae35660481475b9943ca023b06b5c1a270ed0eedd92a10",
+      "afterSHA256": "0249b2ac1d9972c95823fc310ef15a116a86165fab1bfb5aaeb2ec24afb35f40",
+      "identical": false,
+      "changedPercent": 1.07,
+      "diffSkipped": "Full-window diff omitted for this report; compare the native pair and the measured Preview crops and traces."
+    },
+    {
+      "id": "standard-left-oblique",
+      "name": "Standard left oblique",
+      "note": "Same 23.33° left turn sample. Reproject the three SC-1 world targets; do not reuse their centered screen pixels.",
+      "before": "before/standard-left-oblique.png",
+      "after": "after/standard-left-oblique.png",
+      "beforeSHA256": "08d37d802f2594498f6bb94abaf6b43e097e852fbf4dd9ee277f075ace2b7050",
+      "afterSHA256": "e59b0d44b867e043fae3f39613dbaf1bb66db1780657727b502aba3f861b15bd",
+      "identical": false,
+      "changedPercent": 1.07,
+      "diffSkipped": "Full-window diff omitted for this report; compare the native pair and the measured Preview crops and traces."
+    },
+    {
+      "id": "standard-right-oblique",
+      "name": "Standard right oblique",
+      "note": "Same 23.33° right turn sample. Actual geometry and both painted floor colors are retained.",
+      "before": "before/standard-right-oblique.png",
+      "after": "after/standard-right-oblique.png",
+      "beforeSHA256": "7d0a5158e30646138db45d7f23ae85f835a1eca734b04c2d4ab781e513cd44ce",
+      "afterSHA256": "b44cd43e4e5d9ea8d2ae7a78779ebbc7e6461d9fa3067fcf5bb79df73d4dcbd6",
+      "identical": false,
+      "changedPercent": 1.07,
+      "diffSkipped": "Full-window diff omitted for this report; compare the native pair and the measured Preview crops and traces."
+    },
+    {
+      "id": "diagnostic-centered-normal-eye",
+      "name": "Diagnostic centered normal eye",
+      "note": "Separate near-one-to-one stock native layout, still the same camera. Preview applies linear sampling. This is not a raw texture dump.",
+      "before": "before/diagnostic-centered-normal-eye.png",
+      "after": "after/diagnostic-centered-normal-eye.png",
+      "beforeSHA256": "f4217c69b33e03010b1ae44aa945410b4cbaff5f91604ec787b432a418d0acce",
+      "afterSHA256": "87d1c561c5ea180f45e702410270de205f27009f16539e19794634d2dd04e56e",
+      "identical": false,
+      "changedPercent": 1.28,
+      "diffSkipped": "Full-window diff omitted for this report; compare the native pair and the measured Preview crops and traces."
+    },
+    {
+      "id": "diagnostic-left-oblique",
+      "name": "Diagnostic left oblique",
+      "note": "Matched large native view, same camera left turn; exact source-to-window mapping and crops in samples.json.",
+      "before": "before/diagnostic-left-oblique.png",
+      "after": "after/diagnostic-left-oblique.png",
+      "beforeSHA256": "c4c477650965df2ad4348340b845f9ed705325878d1989b2201c80ebd661e419",
+      "afterSHA256": "726e12af7d0e142a8e63cd62d17d1b4163622b842f2d3812989bad2a2e9627e5",
+      "identical": false,
+      "changedPercent": 1.29,
+      "diffSkipped": "Full-window diff omitted for this report; compare the native pair and the measured Preview crops and traces."
+    },
+    {
+      "id": "diagnostic-right-oblique",
+      "name": "Diagnostic right oblique",
+      "note": "Matched large native view, same camera right turn; do not expect the single-pixel correction to stand out in a phone-sized image.",
+      "before": "before/diagnostic-right-oblique.png",
+      "after": "after/diagnostic-right-oblique.png",
+      "beforeSHA256": "37917e92de5af56cc7b433bdb13ca49242050b31b5c650881868c2a2df00e352",
+      "afterSHA256": "21645dc60e97eadb3b92224afd676f1ccbb8b358d22a7dab635a6a4b4c074783",
+      "identical": false,
+      "changedPercent": 1.29,
+      "diffSkipped": "Full-window diff omitted for this report; compare the native pair and the measured Preview crops and traces."
+    }
+  ]
+}

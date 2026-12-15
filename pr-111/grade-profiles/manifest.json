@@ -1,0 +1,34 @@
+{
+  "title": "Three ordinary tiles: steps or smooth grade",
+  "base": "Stepped · R1h 93214a759533bf41c9a6a41634b189c5d354b4a8",
+  "after": "Smooth · R1h 93214a759533bf41c9a6a41634b189c5d354b4a8",
+  "embedded": false,
+  "createdAt": "2026-12-15T03:54:19.172014+00:00",
+  "diffThreshold": 24,
+  "pairs": [
+    {
+      "id": "grade-profiles-at-1x",
+      "name": "Grade profiles at 1x",
+      "note": "Same normal-eye #5 facing North, three ordinary Tile Spaces at 0.0, 0.6 and 1.2. Only the checked uphill finishes on #1 and #2 differ.",
+      "before": "before/grade-profiles-at-1x.png",
+      "after": "after/grade-profiles-at-1x.png",
+      "beforeSHA256": "cc1acacae687cacda4666f0e017f643284a700666f0711a40b17e8c48b4f8a92",
+      "afterSHA256": "021a52a78b1dd9b035d4c286d85e3fdb67bb7d41715d71d52e027a29ce7f199f",
+      "identical": false,
+      "changedPercent": 1.1,
+      "diff": "diff/grade-profiles-at-1x.png"
+    },
+    {
+      "id": "grade-profiles-at-1-5x",
+      "name": "Grade profiles at 1.5x",
+      "note": "Same normal-eye #5 facing North, three ordinary Tile Spaces at 0.0, 0.6 and 1.2. Only the checked uphill finishes on #1 and #2 differ.",
+      "before": "before/grade-profiles-at-1-5x.png",
+      "after": "after/grade-profiles-at-1-5x.png",
+      "beforeSHA256": "a08958700cea0016bd36dcef94bbe70c907dfcb1d7879adad10b37a5062db55f",
+      "afterSHA256": "74177e3b9b37bc0212c80ba6c29ef6ee2cee92abc7fe6a10884ccb22f9ca511a",
+      "identical": false,
+      "changedPercent": 2.1,
+      "diff": "diff/grade-profiles-at-1-5x.png"
+    }
+  ]
+}

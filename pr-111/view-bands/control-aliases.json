@@ -1,0 +1,26 @@
+{
+  "controls/1280x720-1-frame-before.png": {
+    "image": "after/1x-first-stack-pick-agrees-with-the-shown-band.png",
+    "sha256": "147097d57bee6ce46638b02a9622194b89f293115fb4c27b5625c1f5e18571fd"
+  },
+  "controls/1280x720-1-redo-restores-17-smooth.png": {
+    "image": "controls/1280x720-1-floor-17-smooth.png",
+    "sha256": "1cd377713836f41c30557b67ff113f2426e7db6ba089f6a13dddc227339dcb96"
+  },
+  "controls/1366x768-1.5-frame-before.png": {
+    "image": "after/1-5x-first-stack-pick-agrees-with-the-shown-band.png",
+    "sha256": "8924f161a1a640bf17ca0b2c496abbfa419c053b75ef2f042074215099bcc48e"
+  },
+  "controls/1280x720-1-ring-redo-9-smooth.png": {
+    "image": "controls/1280x720-1-ring-node-9-smooth.png",
+    "sha256": "a03de35a3f38854cc5d3c3f47290653b66529ea3b95aca2e6add60e1cf89170e"
+  },
+  "controls/1366x768-1.5-ring-redo-9-smooth.png": {
+    "image": "controls/1366x768-1.5-ring-node-9-smooth.png",
+    "sha256": "cf96b7eee2e8733a7622d85ca21b3672e0e64aaea468cfa47caff9be08376754"
+  },
+  "controls/1366x768-1.5-redo-restores-17-smooth.png": {
+    "image": "controls/1366x768-1.5-floor-17-smooth.png",
+    "sha256": "d54edd357845abbb5d44bdd1f1bf158f229fbca620ba5dae01d08a7a41f43849"
+  }
+}

@@ -1,0 +1,667 @@
+{
+  "before": {
+    "binary_sha": "dfe231f9aa04f64f8a598e0139a8211ad132aef741032c471f38cdb7068441ed",
+    "head": "9e7f3722451ccbfc3f72e5eb8f9d34ac12c020cb",
+    "tree": "4b882d4e738e1ba2cf66a022c0668148fc07af5c"
+  },
+  "after": {
+    "head": "93214a759533bf41c9a6a41634b189c5d354b4a8",
+    "tree": "94fadb1f4444e45d3e0fad0a976aa14d4ef9d8ac",
+    "binary_sha": "ef600767ee586d192a50c6aa5579ce8f97c3ceb1d77820b3e4205bba50a2d16a"
+  },
+  "full_fixture_sha256": "d0c42a8aa769442a47c934ae41dc517e1a5f15b66422b0f08883bc689b2faf53",
+  "hole_fixture_sha256": "ec0e3c189b5f371eca35c9dbae02b4cb3cd64563aa8d3d7d78e186b9939de91a",
+  "same_band_fixture_sha256": "627c16ad1a78cac37f91d72283938a148acbe301c91e3a60669ee448753a5b20",
+  "native_receipts": {
+    "full-pending-off-1x": {
+      "ms": 9392,
+      "complete": "full-pending-off-1x",
+      "displayed_band": -12,
+      "draft_enter": false,
+      "pointer_px": [
+        630,
+        371
+      ],
+      "camera": {
+        "physical_bounds": [
+          210,
+          46,
+          1050,
+          697
+        ],
+        "center": [
+          630,
+          371
+        ],
+        "exact_center": [
+          630.0,
+          371.5
+        ],
+        "zoom_points": 40,
+        "view_world": [
+          0.5,
+          0.5
+        ],
+        "ui_scale": 1.0
+      },
+      "before_floor_count": 9,
+      "after_floor_count": 0,
+      "native_frames": {
+        "hover": "full-pending-off-1x-hover.png",
+        "pressed": "full-pending-off-1x-pressed.png",
+        "committed": "full-pending-off-1x-after.png",
+        "undo": "full-pending-off-1x-undo.png",
+        "redo": "full-pending-off-1x-redo.png",
+        "inspector": null
+      },
+      "source_persisted": false,
+      "scale": 1.0,
+      "size": "1280x720",
+      "color_elevations": "off",
+      "undo_restored": 9,
+      "redo_result": 0
+    },
+    "full-settled-off-1x": {
+      "ms": 17079,
+      "complete": "full-settled-off-1x",
+      "displayed_band": -12,
+      "draft_enter": true,
+      "pointer_px": [
+        630,
+        371
+      ],
+      "camera": {
+        "physical_bounds": [
+          210,
+          46,
+          1050,
+          697
+        ],
+        "center": [
+          630,
+          371
+        ],
+        "exact_center": [
+          630.0,
+          371.5
+        ],
+        "zoom_points": 40,
+        "view_world": [
+          0.5,
+          0.5
+        ],
+        "ui_scale": 1.0
+      },
+      "before_floor_count": 9,
+      "after_floor_count": 0,
+      "native_frames": {
+        "hover": "full-settled-off-1x-hover.png",
+        "pressed": "full-settled-off-1x-pressed.png",
+        "committed": "full-settled-off-1x-after.png",
+        "undo": "full-settled-off-1x-undo.png",
+        "redo": "full-settled-off-1x-redo.png",
+        "inspector": null
+      },
+      "source_persisted": false,
+      "scale": 1.0,
+      "size": "1280x720",
+      "color_elevations": "off",
+      "undo_restored": 9,
+      "redo_result": 0
+    },
+    "hole-pending-off-1x": {
+      "ms": 11185,
+      "complete": "hole-pending-off-1x",
+      "displayed_band": -12,
+      "draft_enter": false,
+      "pointer_px": [
+        630,
+        371
+      ],
+      "camera": {
+        "physical_bounds": [
+          210,
+          46,
+          1050,
+          697
+        ],
+        "center": [
+          630,
+          371
+        ],
+        "exact_center": [
+          630.0,
+          371.5
+        ],
+        "zoom_points": 40,
+        "view_world": [
+          0.5,
+          0.5
+        ],
+        "ui_scale": 1.0
+      },
+      "before_floor_count": 8,
+      "after_floor_count": 9,
+      "native_frames": {
+        "hover": "hole-pending-off-1x-hover.png",
+        "pressed": "hole-pending-off-1x-pressed.png",
+        "committed": "hole-pending-off-1x-after.png",
+        "undo": "hole-pending-off-1x-undo.png",
+        "redo": "hole-pending-off-1x-redo.png",
+        "inspector": "hole-pending-off-1x-stored-center.png"
+      },
+      "source_persisted": false,
+      "scale": 1.0,
+      "size": "1280x720",
+      "color_elevations": "off",
+      "undo_restored": 8,
+      "redo_result": 9
+    },
+    "hole-settled-off-1x": {
+      "ms": 20709,
+      "complete": "hole-settled-off-1x",
+      "displayed_band": -12,
+      "draft_enter": true,
+      "pointer_px": [
+        630,
+        371
+      ],
+      "camera": {
+        "physical_bounds": [
+          210,
+          46,
+          1050,
+          697
+        ],
+        "center": [
+          630,
+          371
+        ],
+        "exact_center": [
+          630.0,
+          371.5
+        ],
+        "zoom_points": 40,
+        "view_world": [
+          0.5,
+          0.5
+        ],
+        "ui_scale": 1.0
+      },
+      "before_floor_count": 8,
+      "after_floor_count": 9,
+      "native_frames": {
+        "hover": "hole-settled-off-1x-hover.png",
+        "pressed": "hole-settled-off-1x-pressed.png",
+        "committed": "hole-settled-off-1x-after.png",
+        "undo": "hole-settled-off-1x-undo.png",
+        "redo": "hole-settled-off-1x-redo.png",
+        "inspector": "hole-settled-off-1x-stored-center.png"
+      },
+      "source_persisted": false,
+      "scale": 1.0,
+      "size": "1280x720",
+      "color_elevations": "off",
+      "undo_restored": 8,
+      "redo_result": 9
+    },
+    "full-pending-off-1.5x": {
+      "ms": 29075,
+      "complete": "full-pending-off-1.5x",
+      "displayed_band": -12,
+      "draft_enter": false,
+      "pointer_px": [
+        668,
+        417
+      ],
+      "camera": {
+        "physical_bounds": [
+          316,
+          101,
+          1021,
+          733
+        ],
+        "center": [
+          668,
+          417
+        ],
+        "exact_center": [
+          668.5,
+          417.0
+        ],
+        "zoom_points": 40,
+        "view_world": [
+          0.5,
+          0.5
+        ],
+        "ui_scale": 1.5
+      },
+      "before_floor_count": 9,
+      "after_floor_count": 0,
+      "native_frames": {
+        "hover": "full-pending-off-1.5x-hover.png",
+        "pressed": "full-pending-off-1.5x-pressed.png",
+        "committed": "full-pending-off-1.5x-after.png",
+        "undo": "full-pending-off-1.5x-undo.png",
+        "redo": "full-pending-off-1.5x-redo.png",
+        "inspector": null
+      },
+      "source_persisted": false,
+      "scale": 1.5,
+      "size": "1366x768",
+      "color_elevations": "off",
+      "undo_restored": 9,
+      "redo_result": 0
+    },
+    "full-settled-off-1.5x": {
+      "ms": 37102,
+      "complete": "full-settled-off-1.5x",
+      "displayed_band": -12,
+      "draft_enter": true,
+      "pointer_px": [
+        668,
+        417
+      ],
+      "camera": {
+        "physical_bounds": [
+          316,
+          101,
+          1021,
+          733
+        ],
+        "center": [
+          668,
+          417
+        ],
+        "exact_center": [
+          668.5,
+          417.0
+        ],
+        "zoom_points": 40,
+        "view_world": [
+          0.5,
+          0.5
+        ],
+        "ui_scale": 1.5
+      },
+      "before_floor_count": 9,
+      "after_floor_count": 0,
+      "native_frames": {
+        "hover": "full-settled-off-1.5x-hover.png",
+        "pressed": "full-settled-off-1.5x-pressed.png",
+        "committed": "full-settled-off-1.5x-after.png",
+        "undo": "full-settled-off-1.5x-undo.png",
+        "redo": "full-settled-off-1.5x-redo.png",
+        "inspector": null
+      },
+      "source_persisted": false,
+      "scale": 1.5,
+      "size": "1366x768",
+      "color_elevations": "off",
+      "undo_restored": 9,
+      "redo_result": 0
+    },
+    "hole-pending-off-1.5x": {
+      "ms": 47734,
+      "complete": "hole-pending-off-1.5x",
+      "displayed_band": -12,
+      "draft_enter": false,
+      "pointer_px": [
+        668,
+        417
+      ],
+      "camera": {
+        "physical_bounds": [
+          316,
+          101,
+          1021,
+          733
+        ],
+        "center": [
+          668,
+          417
+        ],
+        "exact_center": [
+          668.5,
+          417.0
+        ],
+        "zoom_points": 40,
+        "view_world": [
+          0.5,
+          0.5
+        ],
+        "ui_scale": 1.5
+      },
+      "before_floor_count": 8,
+      "after_floor_count": 9,
+      "native_frames": {
+        "hover": "hole-pending-off-1.5x-hover.png",
+        "pressed": "hole-pending-off-1.5x-pressed.png",
+        "committed": "hole-pending-off-1.5x-after.png",
+        "undo": "hole-pending-off-1.5x-undo.png",
+        "redo": "hole-pending-off-1.5x-redo.png",
+        "inspector": "hole-pending-off-1.5x-stored-center.png"
+      },
+      "source_persisted": false,
+      "scale": 1.5,
+      "size": "1366x768",
+      "color_elevations": "off",
+      "undo_restored": 8,
+      "redo_result": 9
+    },
+    "hole-settled-off-1.5x": {
+      "ms": 57881,
+      "complete": "hole-settled-off-1.5x",
+      "displayed_band": -12,
+      "draft_enter": true,
+      "pointer_px": [
+        668,
+        417
+      ],
+      "camera": {
+        "physical_bounds": [
+          316,
+          101,
+          1021,
+          733
+        ],
+        "center": [
+          668,
+          417
+        ],
+        "exact_center": [
+          668.5,
+          417.0
+        ],
+        "zoom_points": 40,
+        "view_world": [
+          0.5,
+          0.5
+        ],
+        "ui_scale": 1.5
+      },
+      "before_floor_count": 8,
+      "after_floor_count": 9,
+      "native_frames": {
+        "hover": "hole-settled-off-1.5x-hover.png",
+        "pressed": "hole-settled-off-1.5x-pressed.png",
+        "committed": "hole-settled-off-1.5x-after.png",
+        "undo": "hole-settled-off-1.5x-undo.png",
+        "redo": "hole-settled-off-1.5x-redo.png",
+        "inspector": "hole-settled-off-1.5x-stored-center.png"
+      },
+      "source_persisted": false,
+      "scale": 1.5,
+      "size": "1366x768",
+      "color_elevations": "off",
+      "undo_restored": 8,
+      "redo_result": 9
+    }
+  },
+  "supplemental": {
+    "colors-on": [
+      {
+        "ms": 9396,
+        "complete": "full-pending-on-1x",
+        "displayed_band": -12,
+        "draft_enter": false,
+        "pointer_px": [
+          630,
+          371
+        ],
+        "camera": {
+          "physical_bounds": [
+            210,
+            46,
+            1050,
+            697
+          ],
+          "center": [
+            630,
+            371
+          ],
+          "exact_center": [
+            630.0,
+            371.5
+          ],
+          "zoom_points": 40,
+          "view_world": [
+            0.5,
+            0.5
+          ],
+          "ui_scale": 1.0
+        },
+        "before_floor_count": 9,
+        "after_floor_count": 0,
+        "native_frames": {
+          "hover": "full-pending-on-1x-hover.png",
+          "pressed": "full-pending-on-1x-pressed.png",
+          "committed": "full-pending-on-1x-after.png",
+          "undo": "full-pending-on-1x-undo.png",
+          "redo": "full-pending-on-1x-redo.png",
+          "inspector": null
+        },
+        "source_persisted": false,
+        "scale": 1.0,
+        "size": "1280x720",
+        "color_elevations": "on",
+        "undo_restored": 9,
+        "redo_result": 0
+      },
+      {
+        "ms": 19198,
+        "complete": "hole-pending-on-1x",
+        "displayed_band": -12,
+        "draft_enter": false,
+        "pointer_px": [
+          630,
+          371
+        ],
+        "camera": {
+          "physical_bounds": [
+            210,
+            46,
+            1050,
+            697
+          ],
+          "center": [
+            630,
+            371
+          ],
+          "exact_center": [
+            630.0,
+            371.5
+          ],
+          "zoom_points": 40,
+          "view_world": [
+            0.5,
+            0.5
+          ],
+          "ui_scale": 1.0
+        },
+        "before_floor_count": 8,
+        "after_floor_count": 9,
+        "native_frames": {
+          "hover": "hole-pending-on-1x-hover.png",
+          "pressed": "hole-pending-on-1x-pressed.png",
+          "committed": "hole-pending-on-1x-after.png",
+          "undo": "hole-pending-on-1x-undo.png",
+          "redo": "hole-pending-on-1x-redo.png",
+          "inspector": "hole-pending-on-1x-stored-center.png"
+        },
+        "source_persisted": false,
+        "scale": 1.0,
+        "size": "1280x720",
+        "color_elevations": "on",
+        "undo_restored": 8,
+        "redo_result": 9
+      },
+      {
+        "ms": 27498,
+        "complete": "full-pending-on-1.5x",
+        "displayed_band": -12,
+        "draft_enter": false,
+        "pointer_px": [
+          668,
+          417
+        ],
+        "camera": {
+          "physical_bounds": [
+            316,
+            101,
+            1021,
+            733
+          ],
+          "center": [
+            668,
+            417
+          ],
+          "exact_center": [
+            668.5,
+            417.0
+          ],
+          "zoom_points": 40,
+          "view_world": [
+            0.5,
+            0.5
+          ],
+          "ui_scale": 1.5
+        },
+        "before_floor_count": 9,
+        "after_floor_count": 0,
+        "native_frames": {
+          "hover": "full-pending-on-1.5x-hover.png",
+          "pressed": "full-pending-on-1.5x-pressed.png",
+          "committed": "full-pending-on-1.5x-after.png",
+          "undo": "full-pending-on-1.5x-undo.png",
+          "redo": "full-pending-on-1.5x-redo.png",
+          "inspector": null
+        },
+        "source_persisted": false,
+        "scale": 1.5,
+        "size": "1366x768",
+        "color_elevations": "on",
+        "undo_restored": 9,
+        "redo_result": 0
+      },
+      {
+        "ms": 37698,
+        "complete": "hole-pending-on-1.5x",
+        "displayed_band": -12,
+        "draft_enter": false,
+        "pointer_px": [
+          668,
+          417
+        ],
+        "camera": {
+          "physical_bounds": [
+            316,
+            101,
+            1021,
+            733
+          ],
+          "center": [
+            668,
+            417
+          ],
+          "exact_center": [
+            668.5,
+            417.0
+          ],
+          "zoom_points": 40,
+          "view_world": [
+            0.5,
+            0.5
+          ],
+          "ui_scale": 1.5
+        },
+        "before_floor_count": 8,
+        "after_floor_count": 9,
+        "native_frames": {
+          "hover": "hole-pending-on-1.5x-hover.png",
+          "pressed": "hole-pending-on-1.5x-pressed.png",
+          "committed": "hole-pending-on-1.5x-after.png",
+          "undo": "hole-pending-on-1.5x-undo.png",
+          "redo": "hole-pending-on-1.5x-redo.png",
+          "inspector": "hole-pending-on-1.5x-stored-center.png"
+        },
+        "source_persisted": false,
+        "scale": 1.5,
+        "size": "1366x768",
+        "color_elevations": "on",
+        "undo_restored": 8,
+        "redo_result": 9
+      }
+    ],
+    "invalid": [
+      {
+        "ms": 8061,
+        "complete": "invalid-off-1x",
+        "invalid_unwritten": true,
+        "old_band_retained": true,
+        "count_unchanged": 9,
+        "pointer_px": [
+          630,
+          371
+        ],
+        "pressed": "invalid-off-1x-pressed.png",
+        "release": "invalid-off-1x-after.png"
+      },
+      {
+        "ms": 14636,
+        "complete": "invalid-off-1.5x",
+        "invalid_unwritten": true,
+        "old_band_retained": true,
+        "count_unchanged": 9,
+        "pointer_px": [
+          668,
+          417
+        ],
+        "pressed": "invalid-off-1.5x-pressed.png",
+        "release": "invalid-off-1.5x-after.png"
+      }
+    ],
+    "same-band": [
+      {
+        "ms": 9367,
+        "complete": "same-band-floor-off-1x",
+        "revision": 0,
+        "observed_readout_no_stale_empty": true,
+        "native_hover": "same-band-floor-off-1x-hover.png",
+        "exact_level_tenths": 14,
+        "after_tile_count": 1
+      },
+      {
+        "ms": 17175,
+        "complete": "same-band-fill-off-1x",
+        "revision": 1,
+        "observed_readout_no_stale_empty": true,
+        "native_hover": "same-band-fill-off-1x-hover.png",
+        "exact_level_tenths": 14,
+        "after_tile_count": 0
+      },
+      {
+        "ms": 25306,
+        "complete": "same-band-floor-off-1.5x",
+        "revision": 0,
+        "observed_readout_no_stale_empty": true,
+        "native_hover": "same-band-floor-off-1.5x-hover.png",
+        "exact_level_tenths": 14,
+        "after_tile_count": 1
+      },
+      {
+        "ms": 33234,
+        "complete": "same-band-fill-off-1.5x",
+        "revision": 1,
+        "observed_readout_no_stale_empty": true,
+        "native_hover": "same-band-fill-off-1.5x-hover.png",
+        "exact_level_tenths": 14,
+        "after_tile_count": 0
+      }
+    ]
+  },
+  "method": "Stock default native editor, ordinary primary split press/release.",
+  "full_old_center_id": 5,
+  "hole_new_center_id": 9,
+  "source_projects_unchanged": true
+}

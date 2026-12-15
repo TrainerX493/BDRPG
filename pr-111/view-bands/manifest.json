@@ -1,0 +1,82 @@
+{
+  "title": "Whole-level view bands and one new-floor preference",
+  "base": "R1e view or R1h checkbox OFF",
+  "after": "R1h view or R1h checkbox ON · 93214a759533bf41c9a6a41634b189c5d354b4a8",
+  "embedded": false,
+  "createdAt": "2026-12-15T03:54:18.593064+00:00",
+  "diffThreshold": 24,
+  "pairs": [
+    {
+      "id": "1x-range-0-5-through-1-4-uses-view-1",
+      "name": "1x range 0.5 through 1.4 uses view 1",
+      "note": "Exact brush 0.5. The active rounded band shows all 0.5–1.4 in the new native Map View, with neighboring 0.4 and 1.5 still muted.",
+      "before": "before/1x-range-0-5-through-1-4-uses-view-1.png",
+      "after": "after/1x-range-0-5-through-1-4-uses-view-1.png",
+      "beforeSHA256": "7949651930678f683f3a124bdf8def5bcccb756d7755f143a5aa056f8eda6ce9",
+      "afterSHA256": "86466de91646ab2db3daa7aef5f91a51d41f82d6cb71f24cc0412efb3c2625a2",
+      "identical": false,
+      "changedPercent": 2.21,
+      "diff": "diff/1x-range-0-5-through-1-4-uses-view-1.png"
+    },
+    {
+      "id": "1x-first-stack-pick-agrees-with-the-shown-band",
+      "name": "1x first stack pick agrees with the shown band",
+      "note": "At the same column and exact brush 0.5, the previous display selected #10 at 0.4; the new first active pick is #11 at 1.4. Repeating the click can cycle to the adjacent ID.",
+      "before": "before/1x-first-stack-pick-agrees-with-the-shown-band.png",
+      "after": "after/1x-first-stack-pick-agrees-with-the-shown-band.png",
+      "beforeSHA256": "2338c3596497e6ecc2ff74541b799e7dd78c58a440b2f92db8eff862a1758b37",
+      "afterSHA256": "147097d57bee6ce46638b02a9622194b89f293115fb4c27b5625c1f5e18571fd",
+      "identical": false,
+      "changedPercent": 2.86,
+      "diff": "diff/1x-first-stack-pick-agrees-with-the-shown-band.png"
+    },
+    {
+      "id": "1x-setting-toggles-only-for-new-floors",
+      "name": "1x setting toggles only for new floors",
+      "note": "Both are genuine R1h frames at revision 0. The setting is separate from per-ID Inspector Smooth uphill. No existing floors were changed.",
+      "before": "before/1x-setting-toggles-only-for-new-floors.png",
+      "after": "after/1x-setting-toggles-only-for-new-floors.png",
+      "beforeSHA256": "d0608cbb2943a360d8daaf9d8405f06f9f727525c61bd680829f63e32c6110d5",
+      "afterSHA256": "ec0eb7cf9da96c3e4bef2f5af318f0e18a3c6746a6b0a1a62e4f1131827b2aa4",
+      "identical": false,
+      "changedPercent": 0.0,
+      "diff": "diff/1x-setting-toggles-only-for-new-floors.png"
+    },
+    {
+      "id": "1-5x-range-0-5-through-1-4-uses-view-1",
+      "name": "1.5x range 0.5 through 1.4 uses view 1",
+      "note": "Exact brush 0.5. The active rounded band shows all 0.5–1.4 in the new native Map View, with neighboring 0.4 and 1.5 still muted.",
+      "before": "before/1-5x-range-0-5-through-1-4-uses-view-1.png",
+      "after": "after/1-5x-range-0-5-through-1-4-uses-view-1.png",
+      "beforeSHA256": "cca39d97e5efc57a37938513ec241d0cd4ffcc680b506e8707e7eccfe359d434",
+      "afterSHA256": "cf48beb3152586188713769f936372b2559a0bd2c7c8d0e3d39deaf2478a6308",
+      "identical": false,
+      "changedPercent": 4.46,
+      "diff": "diff/1-5x-range-0-5-through-1-4-uses-view-1.png"
+    },
+    {
+      "id": "1-5x-first-stack-pick-agrees-with-the-shown-band",
+      "name": "1.5x first stack pick agrees with the shown band",
+      "note": "At the same column and exact brush 0.5, the previous display selected #10 at 0.4; the new first active pick is #11 at 1.4. Repeating the click can cycle to the adjacent ID.",
+      "before": "before/1-5x-first-stack-pick-agrees-with-the-shown-band.png",
+      "after": "after/1-5x-first-stack-pick-agrees-with-the-shown-band.png",
+      "beforeSHA256": "dbea869b1e7f8f062d68fb3d4dc72151ea7449add0e6306aad9be3f763218ed1",
+      "afterSHA256": "8924f161a1a640bf17ca0b2c496abbfa419c053b75ef2f042074215099bcc48e",
+      "identical": false,
+      "changedPercent": 6.27,
+      "diff": "diff/1-5x-first-stack-pick-agrees-with-the-shown-band.png"
+    },
+    {
+      "id": "1-5x-setting-toggles-only-for-new-floors",
+      "name": "1.5x setting toggles only for new floors",
+      "note": "Both are genuine R1h frames at revision 0. The setting is separate from per-ID Inspector Smooth uphill. No existing floors were changed.",
+      "before": "before/1-5x-setting-toggles-only-for-new-floors.png",
+      "after": "after/1-5x-setting-toggles-only-for-new-floors.png",
+      "beforeSHA256": "03e86143596abbf705b7c09d7d16a7775b072edae513267d125290337fa58df8",
+      "afterSHA256": "01700b25b15feb947f337354aa7f974940b8b4a0a18cf3b6578b0afb16c7a4f5",
+      "identical": false,
+      "changedPercent": 0.0,
+      "diff": "diff/1-5x-setting-toggles-only-for-new-floors.png"
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "title": "Up and Down use the elevation you just typed",
+  "base": "R1b · b8a474cdf9f19573587e54a246f96527f400d4f3 (independent replay)",
+  "after": "R1h · 93214a759533bf41c9a6a41634b189c5d354b4a8",
+  "embedded": false,
+  "createdAt": "2026-12-15T03:54:21.911685+00:00",
+  "diffThreshold": 24,
+  "pairs": [
+    {
+      "id": "up-without-enter-at-1x",
+      "name": "Up without Enter at 1x",
+      "note": "Type 5.6 and tap Up once, no Enter. R1b discarded the draft and showed 0.1. R1h shows 5.7.",
+      "before": "before/up-without-enter-at-1x.png",
+      "after": "after/up-without-enter-at-1x.png",
+      "beforeSHA256": "ee491cf5a808dff9825293c67e91984290679760f74dfe266aa1d965e8e4c04d",
+      "afterSHA256": "b722ca7c9991a849d8884e0211bb53c76a2c3daaf9778ff8f2adbd606468bfe6",
+      "identical": false,
+      "changedPercent": 0.57,
+      "diff": "diff/up-without-enter-at-1x.png"
+    },
+    {
+      "id": "floor-after-up-at-1x",
+      "name": "Floor after Up at 1x",
+      "note": "The next press and release paint the first floor. New Tile Space #1 is at 5.7 rather than 0.1.",
+      "before": "before/floor-after-up-at-1x.png",
+      "after": "after/floor-after-up-at-1x.png",
+      "beforeSHA256": "540905c3757f21d076f363bafa812ed991eafa7fcbd66608f07bc0852c57fad2",
+      "afterSHA256": "f351f98c3f1d515903ce95fb477d1164d1846cf97d52bdecff3966e155a785b0",
+      "identical": false,
+      "changedPercent": 0.87,
+      "diff": "diff/floor-after-up-at-1x.png"
+    },
+    {
+      "id": "down-without-enter-at-1x",
+      "name": "Down without Enter at 1x",
+      "note": "Type −1.3 and tap Down once, no Enter. Old 0.0 came from the stale value; R1h shows −1.4.",
+      "before": "before/down-without-enter-at-1x.png",
+      "after": "after/down-without-enter-at-1x.png",
+      "beforeSHA256": "d790ba4f7cf72b5d7f6ca24764e867fe38ecc8f3032382186fa5e0d022379465",
+      "afterSHA256": "c0037dcf5a23d5228ebc17fc12771582b1f411d5871baf070215a4eae1fc9fc8",
+      "identical": false,
+      "changedPercent": 0.57,
+      "diff": "diff/down-without-enter-at-1x.png"
+    },
+    {
+      "id": "floor-after-down-at-1x",
+      "name": "Floor after Down at 1x",
+      "note": "The next Floor gesture puts Tile Space #2 at −1.4. The earlier Tile Space #1 remains at 5.7.",
+      "before": "before/floor-after-down-at-1x.png",
+      "after": "after/floor-after-down-at-1x.png",
+      "beforeSHA256": "243dd1c7aa9b4c8733ab904b7692d826df5f4bd61a6404cedd2f03f675985ae1",
+      "afterSHA256": "ad5b6a9fa6f5c5c6000c822ff213f10df4926f504fb2ead445ba75b9bbb903ee",
+      "identical": false,
+      "changedPercent": 0.88,
+      "diff": "diff/floor-after-down-at-1x.png"
+    },
+    {
+      "id": "inspect-both-authored-floors-at-1x",
+      "name": "Inspect both authored floors at 1x",
+      "note": "Same first cell inspected after both paints. Outliner shows both real levels; Inspector confirms #1. The companion −1.4 Inspector is in controls.",
+      "before": "before/inspect-both-authored-floors-at-1x.png",
+      "after": "after/inspect-both-authored-floors-at-1x.png",
+      "beforeSHA256": "6c284ef5b861372b33aacf8d2c18c444de05147caae77c229c341e3003069c60",
+      "afterSHA256": "58176559e189d2169483cd9a21891d1e68bd9f8bd15671345c2f1167f5459a31",
+      "identical": false,
+      "changedPercent": 0.66,
+      "diff": "diff/inspect-both-authored-floors-at-1x.png"
+    },
+    {
+      "id": "up-without-enter-at-1-5x",
+      "name": "Up without Enter at 1.5x",
+      "note": "Type 5.6 and tap Up once, no Enter. R1b discarded the draft and showed 0.1. R1h shows 5.7.",
+      "before": "before/up-without-enter-at-1-5x.png",
+      "after": "after/up-without-enter-at-1-5x.png",
+      "beforeSHA256": "d96394769bdca31e8e99463d0167573448b77bcaf3a45d5f1e9be87dcb05ab5e",
+      "afterSHA256": "be84105ce65dad3f6649a06c2da29032282fdc47ae2bf991e41725cbae602db8",
+      "identical": false,
+      "changedPercent": 1.14,
+      "diff": "diff/up-without-enter-at-1-5x.png"
+    },
+    {
+      "id": "floor-after-up-at-1-5x",
+      "name": "Floor after Up at 1.5x",
+      "note": "The next press and release paint the first floor. New Tile Space #1 is at 5.7 rather than 0.1.",
+      "before": "before/floor-after-up-at-1-5x.png",
+      "after": "after/floor-after-up-at-1-5x.png",
+      "beforeSHA256": "b18a5be3285eb5086631c8451241739cea6e5d0b87f276bcd57d0a21e2b91223",
+      "afterSHA256": "aec58bbaee83b44447b9466e0e754a3cb7e854022f2e41e094cf932f917c0e30",
+      "identical": false,
+      "changedPercent": 1.73,
+      "diff": "diff/floor-after-up-at-1-5x.png"
+    },
+    {
+      "id": "down-without-enter-at-1-5x",
+      "name": "Down without Enter at 1.5x",
+      "note": "Type −1.3 and tap Down once, no Enter. Old 0.0 came from the stale value; R1h shows −1.4.",
+      "before": "before/down-without-enter-at-1-5x.png",
+      "after": "after/down-without-enter-at-1-5x.png",
+      "beforeSHA256": "1d594061d93577419f918eeee733199193911e3d9d933563a6626e6e0fb4efb2",
+      "afterSHA256": "ee34dd60bf84a73bba89bff3cdfcf9d49757bd0ce382ddbe2ec1655b28ee73c4",
+      "identical": false,
+      "changedPercent": 1.14,
+      "diff": "diff/down-without-enter-at-1-5x.png"
+    },
+    {
+      "id": "floor-after-down-at-1-5x",
+      "name": "Floor after Down at 1.5x",
+      "note": "The next Floor gesture puts Tile Space #2 at −1.4. The earlier Tile Space #1 remains at 5.7.",
+      "before": "before/floor-after-down-at-1-5x.png",
+      "after": "after/floor-after-down-at-1-5x.png",
+      "beforeSHA256": "126ddf5a675f0336c8e1651e9352244aba032f81bb67c63cc6607e068442f464",
+      "afterSHA256": "324e7c2e54d39f1d21ec2192df0f15aedea70b14795765bbac037fa1c76a04e9",
+      "identical": false,
+      "changedPercent": 1.76,
+      "diff": "diff/floor-after-down-at-1-5x.png"
+    },
+    {
+      "id": "inspect-both-authored-floors-at-1-5x",
+      "name": "Inspect both authored floors at 1.5x",
+      "note": "Same first cell inspected after both paints. Outliner shows both real levels; Inspector confirms #1. The companion −1.4 Inspector is in controls.",
+      "before": "before/inspect-both-authored-floors-at-1-5x.png",
+      "after": "after/inspect-both-authored-floors-at-1-5x.png",
+      "beforeSHA256": "9ff4c51c3ba9829be9d08e2203a5e1cf9cf516276641caf67fa1120f7f1a3411",
+      "afterSHA256": "a94844800bd86ee22dd3beb58290f0dff63e39abd536be5f75f6b9f913085b8a",
+      "identical": false,
+      "changedPercent": 1.24,
+      "diff": "diff/inspect-both-authored-floors-at-1-5x.png"
+    }
+  ]
+}

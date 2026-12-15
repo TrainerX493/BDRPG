@@ -1,0 +1,130 @@
+{
+  "controls/r8-pending-invalid/invalid-off-1.5x-pressed.png": {
+    "image": "controls/r8-pending-invalid/invalid-off-1.5x-after.png",
+    "sha256": "00f0cbd6bdc3bedbcc8fcb3fee577c868b86bea3b46dd6833173d4aa604eee38"
+  },
+  "controls/hole-settled-off-1.5x-stored-center.png": {
+    "image": "controls/hole-pending-off-1.5x-stored-center.png",
+    "sha256": "066223b6b436e80fd841bb8756e68a066a055d8c0a2321f2745716941dda8528"
+  },
+  "controls/hole-settled-off-1x-undo.png": {
+    "image": "controls/hole-pending-off-1x-undo.png",
+    "sha256": "38fedc1c1465956fc30585125b9c642ac91d77b919cbdf02fd669e4c71ce9877"
+  },
+  "controls/hole-settled-off-1x-stored-center.png": {
+    "image": "controls/hole-pending-off-1x-stored-center.png",
+    "sha256": "59821167c625e20d9d8e6d326db2d2856d101398dd23433a3edb292d3a5f1c88"
+  },
+  "controls/hole-pending-off-1x-pressed.png": {
+    "image": "controls/hole-pending-off-1x-after.png",
+    "sha256": "91bc1fcb54f4bf72fb07c8e8e4718ff8f82d302a07cf64d8a5aa58e3b55f888b"
+  },
+  "controls/hole-pending-off-1x-redo.png": {
+    "image": "controls/hole-pending-off-1x-after.png",
+    "sha256": "91bc1fcb54f4bf72fb07c8e8e4718ff8f82d302a07cf64d8a5aa58e3b55f888b"
+  },
+  "controls/hole-settled-off-1x-pressed.png": {
+    "image": "controls/hole-pending-off-1x-after.png",
+    "sha256": "91bc1fcb54f4bf72fb07c8e8e4718ff8f82d302a07cf64d8a5aa58e3b55f888b"
+  },
+  "controls/hole-settled-off-1x-after.png": {
+    "image": "controls/hole-pending-off-1x-after.png",
+    "sha256": "91bc1fcb54f4bf72fb07c8e8e4718ff8f82d302a07cf64d8a5aa58e3b55f888b"
+  },
+  "controls/hole-settled-off-1x-redo.png": {
+    "image": "controls/hole-pending-off-1x-after.png",
+    "sha256": "91bc1fcb54f4bf72fb07c8e8e4718ff8f82d302a07cf64d8a5aa58e3b55f888b"
+  },
+  "controls/hole-settled-off-1.5x-undo.png": {
+    "image": "controls/hole-pending-off-1.5x-undo.png",
+    "sha256": "933c3f86af0d27ea01ec8d8ec8873bda723d4c4dc79373581c2574457f5440fb"
+  },
+  "controls/full-pending-off-1.5x-undo.png": {
+    "image": "after/1-5x-occupied-center-pending-vs-enter.png",
+    "sha256": "9f76faa7f4f391e08bb8d8c6de9eba7ef8b0c7e248cd077f683cf502eeb4272d"
+  },
+  "controls/full-settled-off-1.5x-undo.png": {
+    "image": "after/1-5x-occupied-center-pending-vs-enter.png",
+    "sha256": "9f76faa7f4f391e08bb8d8c6de9eba7ef8b0c7e248cd077f683cf502eeb4272d"
+  },
+  "controls/r8-pending-invalid/invalid-off-1x-pressed.png": {
+    "image": "controls/r8-pending-invalid/invalid-off-1x-after.png",
+    "sha256": "a78b6b212e03a41a26a34087b259f9b15962067f4817549cd7c31bef6449e971"
+  },
+  "controls/full-pending-off-1x-pressed.png": {
+    "image": "controls/full-pending-off-1x-after.png",
+    "sha256": "b71839d9a2a8777eb6570f91b5fb4fade2e851aed6a1d7590e7e1df19a23905c"
+  },
+  "controls/full-pending-off-1x-redo.png": {
+    "image": "controls/full-pending-off-1x-after.png",
+    "sha256": "b71839d9a2a8777eb6570f91b5fb4fade2e851aed6a1d7590e7e1df19a23905c"
+  },
+  "controls/full-settled-off-1x-pressed.png": {
+    "image": "controls/full-pending-off-1x-after.png",
+    "sha256": "b71839d9a2a8777eb6570f91b5fb4fade2e851aed6a1d7590e7e1df19a23905c"
+  },
+  "controls/full-settled-off-1x-after.png": {
+    "image": "controls/full-pending-off-1x-after.png",
+    "sha256": "b71839d9a2a8777eb6570f91b5fb4fade2e851aed6a1d7590e7e1df19a23905c"
+  },
+  "controls/full-settled-off-1x-redo.png": {
+    "image": "controls/full-pending-off-1x-after.png",
+    "sha256": "b71839d9a2a8777eb6570f91b5fb4fade2e851aed6a1d7590e7e1df19a23905c"
+  },
+  "controls/r8-pending-colors-on/full-pending-on-1x-after.png": {
+    "image": "controls/full-pending-off-1x-after.png",
+    "sha256": "b71839d9a2a8777eb6570f91b5fb4fade2e851aed6a1d7590e7e1df19a23905c"
+  },
+  "controls/hole-pending-off-1.5x-pressed.png": {
+    "image": "controls/hole-pending-off-1.5x-after.png",
+    "sha256": "b7b3a0d11edf48de8566e6e1273820f08584fa1a73d9992f3ff1befa99486f88"
+  },
+  "controls/hole-pending-off-1.5x-redo.png": {
+    "image": "controls/hole-pending-off-1.5x-after.png",
+    "sha256": "b7b3a0d11edf48de8566e6e1273820f08584fa1a73d9992f3ff1befa99486f88"
+  },
+  "controls/hole-settled-off-1.5x-pressed.png": {
+    "image": "controls/hole-pending-off-1.5x-after.png",
+    "sha256": "b7b3a0d11edf48de8566e6e1273820f08584fa1a73d9992f3ff1befa99486f88"
+  },
+  "controls/hole-settled-off-1.5x-after.png": {
+    "image": "controls/hole-pending-off-1.5x-after.png",
+    "sha256": "b7b3a0d11edf48de8566e6e1273820f08584fa1a73d9992f3ff1befa99486f88"
+  },
+  "controls/hole-settled-off-1.5x-redo.png": {
+    "image": "controls/hole-pending-off-1.5x-after.png",
+    "sha256": "b7b3a0d11edf48de8566e6e1273820f08584fa1a73d9992f3ff1befa99486f88"
+  },
+  "controls/full-pending-off-1.5x-pressed.png": {
+    "image": "controls/full-pending-off-1.5x-after.png",
+    "sha256": "d1bec310b662886498a8af703c5bf0f60e21e224cece62c58c1ef82d51b82d68"
+  },
+  "controls/full-pending-off-1.5x-redo.png": {
+    "image": "controls/full-pending-off-1.5x-after.png",
+    "sha256": "d1bec310b662886498a8af703c5bf0f60e21e224cece62c58c1ef82d51b82d68"
+  },
+  "controls/full-settled-off-1.5x-pressed.png": {
+    "image": "controls/full-pending-off-1.5x-after.png",
+    "sha256": "d1bec310b662886498a8af703c5bf0f60e21e224cece62c58c1ef82d51b82d68"
+  },
+  "controls/full-settled-off-1.5x-after.png": {
+    "image": "controls/full-pending-off-1.5x-after.png",
+    "sha256": "d1bec310b662886498a8af703c5bf0f60e21e224cece62c58c1ef82d51b82d68"
+  },
+  "controls/full-settled-off-1.5x-redo.png": {
+    "image": "controls/full-pending-off-1.5x-after.png",
+    "sha256": "d1bec310b662886498a8af703c5bf0f60e21e224cece62c58c1ef82d51b82d68"
+  },
+  "controls/r8-pending-colors-on/full-pending-on-1.5x-after.png": {
+    "image": "controls/full-pending-off-1.5x-after.png",
+    "sha256": "d1bec310b662886498a8af703c5bf0f60e21e224cece62c58c1ef82d51b82d68"
+  },
+  "controls/full-pending-off-1x-undo.png": {
+    "image": "after/1x-occupied-center-pending-vs-enter.png",
+    "sha256": "e2d537ef0864855581ab0ac68b60684bdc316ed9b18d5f41d64dc2af067bdc1c"
+  },
+  "controls/full-settled-off-1x-undo.png": {
+    "image": "after/1x-occupied-center-pending-vs-enter.png",
+    "sha256": "e2d537ef0864855581ab0ac68b60684bdc316ed9b18d5f41d64dc2af067bdc1c"
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "title": "Elevation selection and caret survive an arrow nudge",
+  "base": "R1d · 73958d1ac9c7d2cc64c04b100cf22e28165a8de9 (independent native screenshots)",
+  "after": "R1h · 93214a759533bf41c9a6a41634b189c5d354b4a8",
+  "embedded": false,
+  "createdAt": "2026-12-15T03:54:22.959979+00:00",
+  "diffThreshold": 24,
+  "pairs": [
+    {
+      "id": "automatic-selection-and-first-floor-at-1x",
+      "name": "Automatic selection and first Floor at 1x",
+      "note": "Matched Inspector of the first floor after the run. Focus fresh 0.0; Down, then type 1 with no Ctrl+A or Enter. Before #1 is at 11.0; after #1 is at 1.0.",
+      "before": "before/automatic-selection-and-first-floor-at-1x.png",
+      "after": "after/automatic-selection-and-first-floor-at-1x.png",
+      "beforeSHA256": "2f4ee01ef581007ddd1f1f50ae0307164fa265e6877592954c8e8d06445787fb",
+      "afterSHA256": "7f12b912664585ab38c76f56dcf578e3bd6ed4be455b4d904fef01ab052f3014",
+      "identical": false,
+      "changedPercent": 1.75,
+      "diff": "diff/automatic-selection-and-first-floor-at-1x.png"
+    },
+    {
+      "id": "whole-replacements-saved-to-floor-at-1x",
+      "name": "Whole replacements saved to Floor at 1x",
+      "note": "Read the actual Outliner levels for #2 and #3, not the spinner: 3 then Ctrl+A/Up/6: 6.1 → 6.0. 9.9 then Ctrl+A/Up/1: 10.0 → 1.0. Individual current Inspector views are included.",
+      "before": "before/whole-replacements-saved-to-floor-at-1x.png",
+      "after": "after/whole-replacements-saved-to-floor-at-1x.png",
+      "beforeSHA256": "31fd2d7dfcc6dbf98f4f23d77188051e25c66dc5a857d4d149dbbb934687e279",
+      "afterSHA256": "32f750394e66493227960bf604f56cbb4454861627031b643bc9c273dc22b35d",
+      "identical": false,
+      "changedPercent": 2.03,
+      "diff": "diff/whole-replacements-saved-to-floor-at-1x.png"
+    },
+    {
+      "id": "trailing-caret-over-a-digit-carry-at-1x",
+      "name": "Trailing caret over a digit carry at 1x",
+      "note": "Before the next map click: type 9.9, then Up, Backspace, 4 with pauses and no Enter. The visible focused draft is 1040 before and 10.4 after.",
+      "before": "before/trailing-caret-over-a-digit-carry-at-1x.png",
+      "after": "after/trailing-caret-over-a-digit-carry-at-1x.png",
+      "beforeSHA256": "e5de16dd19ecef6b7350c0568cfafe913188601aea2df9294beb555126ac222d",
+      "afterSHA256": "2c43bb3be6785ff5791c82f235c9ee1dd93130e11dca6978408ef2572b842459",
+      "identical": false,
+      "changedPercent": 0.55,
+      "diff": "diff/trailing-caret-over-a-digit-carry-at-1x.png"
+    },
+    {
+      "id": "first-floor-click-after-the-carry-at-1x",
+      "name": "First Floor click after the carry at 1x",
+      "note": "Matched release after the first attempted click at (0,−1). R1d rejects the invalid draft and adds no tile here. The corrected build adds #2; its separate actual Inspector reads 10.4.",
+      "before": "before/first-floor-click-after-the-carry-at-1x.png",
+      "after": "after/first-floor-click-after-the-carry-at-1x.png",
+      "beforeSHA256": "c5c49d54b2e124abefcb4ec65fb4cc17d3b092238dbaa596272613b34556ad32",
+      "afterSHA256": "7202661652dcd6a86c2eceb37101a132f3553745e69e57e00495f37d13809c0c",
+      "identical": false,
+      "changedPercent": 1.09,
+      "diff": "diff/first-floor-click-after-the-carry-at-1x.png"
+    },
+    {
+      "id": "automatic-selection-and-first-floor-at-1-5x",
+      "name": "Automatic selection and first Floor at 1.5x",
+      "note": "Matched Inspector of the first floor after the run. Focus fresh 0.0; Down, then type 1 with no Ctrl+A or Enter. Before #1 is at 11.0; after #1 is at 1.0.",
+      "before": "before/automatic-selection-and-first-floor-at-1-5x.png",
+      "after": "after/automatic-selection-and-first-floor-at-1-5x.png",
+      "beforeSHA256": "39fd25346f8431cda68bcf8787f7276ce9f0d0d9b3ae7fea7c8863462250218b",
+      "afterSHA256": "c52814ea342c9bff3ed461758338e5f20fb0e47810d5df625456a1a7af4a1aa1",
+      "identical": false,
+      "changedPercent": 3.21,
+      "diff": "diff/automatic-selection-and-first-floor-at-1-5x.png"
+    },
+    {
+      "id": "whole-replacements-saved-to-floor-at-1-5x",
+      "name": "Whole replacements saved to Floor at 1.5x",
+      "note": "Read the actual Outliner levels for #2 and #3, not the spinner: 3 then Ctrl+A/Up/6: 6.1 → 6.0. 9.9 then Ctrl+A/Up/1: 10.0 → 1.0. Individual current Inspector views are included.",
+      "before": "before/whole-replacements-saved-to-floor-at-1-5x.png",
+      "after": "after/whole-replacements-saved-to-floor-at-1-5x.png",
+      "beforeSHA256": "d2b970b9e209fbc83c7cdd6888095ff1d721717472b9cbaf4485250bc2e20492",
+      "afterSHA256": "5a0299a857b82b17395f16e24f407227022a8c5998a4f0d96dc057aa7a9b6f48",
+      "identical": false,
+      "changedPercent": 3.86,
+      "diff": "diff/whole-replacements-saved-to-floor-at-1-5x.png"
+    },
+    {
+      "id": "trailing-caret-over-a-digit-carry-at-1-5x",
+      "name": "Trailing caret over a digit carry at 1.5x",
+      "note": "Before the next map click: type 9.9, then Up, Backspace, 4 with pauses and no Enter. The visible focused draft is 1040 before and 10.4 after.",
+      "before": "before/trailing-caret-over-a-digit-carry-at-1-5x.png",
+      "after": "after/trailing-caret-over-a-digit-carry-at-1-5x.png",
+      "beforeSHA256": "6976879a09d3e887c035bd9e388f2b17895cf9434d5a7db9bd2d94292a8f1a2f",
+      "afterSHA256": "a2dc5234fc2b28ba06cd7d4506c0c79459fd730a0b339bdee177b80b3c9862ff",
+      "identical": false,
+      "changedPercent": 1.11,
+      "diff": "diff/trailing-caret-over-a-digit-carry-at-1-5x.png"
+    },
+    {
+      "id": "first-floor-click-after-the-carry-at-1-5x",
+      "name": "First Floor click after the carry at 1.5x",
+      "note": "Matched release after the first attempted click at (0,−1). R1d rejects the invalid draft and adds no tile here. The corrected build adds #2; its separate actual Inspector reads 10.4.",
+      "before": "before/first-floor-click-after-the-carry-at-1-5x.png",
+      "after": "after/first-floor-click-after-the-carry-at-1-5x.png",
+      "beforeSHA256": "c1af81f98d1342ae78cdb6ba781f6536109a5d0a6eff2f2769ee0727322cb472",
+      "afterSHA256": "7ab0d5a383bc341fc59dacfd1814fe872db7648e0e0de6a9ee65ba6330a33add",
+      "identical": false,
+      "changedPercent": 2.13,
+      "diff": "diff/first-floor-click-after-the-carry-at-1-5x.png"
+    }
+  ]
+}

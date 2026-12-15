@@ -1,0 +1,38 @@
+{
+  "1-5x/smooth-turn-at-middle-still.png": {
+    "image": "smooth-turn-at-middle-still.png",
+    "sha256": "0cfb4727fce660b4661064b6662ad333fbe4c2dcd0c500873209b0d4a5002943"
+  },
+  "1-5x/middle-inspector.png": {
+    "image": "middle-inspector.png",
+    "sha256": "693f2357baa338104b870a1e3306d9055409e7a550a0753174604282385b823c"
+  },
+  "1x/smooth-start.png": {
+    "image": "1x/smooth-reverse-to-start-still.png",
+    "sha256": "793556b46f8a37b9767ffea8dd0a98729e4da5e5da93f2fc5e6ffd7c60b2557e"
+  },
+  "1x/smooth-step-to-middle-still.png": {
+    "image": "1x/smooth-reverse-to-middle-still.png",
+    "sha256": "a933878b5a6251c64271f17a0f3c2fd7d9cae30617815e040dd2dc7adff8959a"
+  },
+  "1-5x/smooth-start.png": {
+    "image": "smooth-reverse-to-start-still.png",
+    "sha256": "c3641dfb2b25a24b28a4c22994951ec1eea4cb57b3c457ac2ff0ae10ae4e2670"
+  },
+  "1-5x/smooth-reverse-to-start-still.png": {
+    "image": "smooth-reverse-to-start-still.png",
+    "sha256": "c3641dfb2b25a24b28a4c22994951ec1eea4cb57b3c457ac2ff0ae10ae4e2670"
+  },
+  "1-5x/smooth-step-to-middle-still.png": {
+    "image": "smooth-reverse-to-middle-still.png",
+    "sha256": "da43e81c3b3d69d5b1530dfe759fa65dba7f359afc7eb1eaf3e7f3014f3c2a72"
+  },
+  "1-5x/smooth-reverse-to-middle-still.png": {
+    "image": "smooth-reverse-to-middle-still.png",
+    "sha256": "da43e81c3b3d69d5b1530dfe759fa65dba7f359afc7eb1eaf3e7f3014f3c2a72"
+  },
+  "1-5x/smooth-step-to-top-still.png": {
+    "image": "smooth-step-to-top-still.png",
+    "sha256": "e6a0749fa3d92f3bde96d0955499577ec6f20c97a98fec2263965876332b7733"
+  }
+}

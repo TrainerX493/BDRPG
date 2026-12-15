@@ -1,0 +1,19 @@
+{
+  "pin": {
+    "binary_sha": "dfe231f9aa04f64f8a598e0139a8211ad132aef741032c471f38cdb7068441ed",
+    "head": "9e7f3722451ccbfc3f72e5eb8f9d34ac12c020cb",
+    "tree": "4b882d4e738e1ba2cf66a022c0668148fc07af5c"
+  },
+  "original_manifest_sha256": "faa8bf2cbff3bc27fb6554de0308be18391c68f9a72a96b432f0147f37912c19",
+  "files_sha256": {
+    "pending-after.png": "736fa4a248b9bbcb35999cfaa8e1c4e27d6c64f5b2d0ceb1ada36acbc2f12e15",
+    "pending-hover.png": "241e8a0eaa46ac20f9e0603b493dfd8d92282aaa0e9297bd13f527d441a1e884",
+    "pending-initial.png": "b455fb75f528015b80ccb9f5eb400230d2583056bd885c5fb7b02b035ec074d8",
+    "pending-undo.png": "abf8c83598af94b5bb928857eddc4f637314c592707743afd163e96f32ddd433",
+    "settled-after.png": "736fa4a248b9bbcb35999cfaa8e1c4e27d6c64f5b2d0ceb1ada36acbc2f12e15",
+    "settled-hover.png": "8f694a07ece3ad49fdc15a3c7edbf73f4ddd7547f8ad8c8e51e7ea647f949818",
+    "settled-initial.png": "b455fb75f528015b80ccb9f5eb400230d2583056bd885c5fb7b02b035ec074d8",
+    "settled-undo.png": "abf8c83598af94b5bb928857eddc4f637314c592707743afd163e96f32ddd433"
+  },
+  "evidence_note": "All eight exact native original files, 1280×720/1×. No matching historical 1.5× native PNG claim."
+}

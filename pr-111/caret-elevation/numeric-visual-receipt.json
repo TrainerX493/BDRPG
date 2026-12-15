@@ -1,0 +1,140 @@
+{
+  "pin": {
+    "head": "93214a759533bf41c9a6a41634b189c5d354b4a8",
+    "tree": "94fadb1f4444e45d3e0fad0a976aa14d4ef9d8ac",
+    "binary_sha": "ef600767ee586d192a50c6aa5579ce8f97c3ceb1d77820b3e4205bba50a2d16a"
+  },
+  "read_directly": [
+    {
+      "shot": "1x-partial-0-field.png",
+      "expected": "1.0",
+      "raw_sha256": "b12c12b13743b1fb3ad25d3fd321e1b7e700bf5967a025109611831ea11cb5fc",
+      "native_box": [
+        342,
+        24,
+        408,
+        45
+      ],
+      "visible_literal": "1",
+      "expected_authored_tenths": 10
+    },
+    {
+      "shot": "1x-selection-1-field.png",
+      "expected": "6.0",
+      "raw_sha256": "7593d4245670eae0e431901744b809c11763891897fa4fdd87959c55d71a0e70",
+      "native_box": [
+        342,
+        24,
+        408,
+        45
+      ],
+      "visible_literal": "6",
+      "expected_authored_tenths": 60
+    },
+    {
+      "shot": "1x-selection-2-field.png",
+      "expected": "1.0",
+      "raw_sha256": "d3eeff9a82aca2aad7cf717e4b467e06cf0083088e5bfc7fc53c320946585cf7",
+      "native_box": [
+        342,
+        24,
+        408,
+        45
+      ],
+      "visible_literal": "1",
+      "expected_authored_tenths": 10
+    },
+    {
+      "shot": "1x-partial-1-field.png",
+      "expected": "10.4",
+      "raw_sha256": "2c43bb3be6785ff5791c82f235c9ee1dd93130e11dca6978408ef2572b842459",
+      "native_box": [
+        342,
+        24,
+        408,
+        45
+      ],
+      "visible_literal": "10.4",
+      "expected_authored_tenths": 104
+    },
+    {
+      "shot": "1x-fill-selection-field.png",
+      "expected": "-0.6",
+      "raw_sha256": "12f421761fef24823f571ef797db45f01c0254746a081140aa154f1f7ac3c62e",
+      "native_box": [
+        342,
+        24,
+        408,
+        45
+      ],
+      "visible_literal": "-0.6",
+      "expected_authored_tenths": -6
+    },
+    {
+      "shot": "1-5x-partial-0-field.png",
+      "expected": "1.0",
+      "raw_sha256": "14f9693fd4c1eb2e630198999ddd6f7174224bf978fd6f5302c47085a6fac349",
+      "native_box": [
+        513,
+        36,
+        612,
+        68
+      ],
+      "visible_literal": "1",
+      "expected_authored_tenths": 10
+    },
+    {
+      "shot": "1-5x-selection-1-field.png",
+      "expected": "6.0",
+      "raw_sha256": "072541dfabce9f8e5679f77c706bdb81bd3630d5439407f149ffd8a99b1a9153",
+      "native_box": [
+        513,
+        36,
+        612,
+        68
+      ],
+      "visible_literal": "6",
+      "expected_authored_tenths": 60
+    },
+    {
+      "shot": "1-5x-selection-2-field.png",
+      "expected": "1.0",
+      "raw_sha256": "99e9fc83e22762eaa5a2d13fae958ea99839574b68c03a2b55bccaa39dd50291",
+      "native_box": [
+        513,
+        36,
+        612,
+        68
+      ],
+      "visible_literal": "1",
+      "expected_authored_tenths": 10
+    },
+    {
+      "shot": "1-5x-partial-1-field.png",
+      "expected": "10.4",
+      "raw_sha256": "a2dc5234fc2b28ba06cd7d4506c0c79459fd730a0b339bdee177b80b3c9862ff",
+      "native_box": [
+        513,
+        36,
+        612,
+        68
+      ],
+      "visible_literal": "10.4",
+      "expected_authored_tenths": 104
+    },
+    {
+      "shot": "1-5x-fill-selection-field.png",
+      "expected": "-0.6",
+      "raw_sha256": "15e2179e6fb85549866616988bca09e354893cde86b3dae8c7491905109c7bdf",
+      "native_box": [
+        513,
+        36,
+        612,
+        68
+      ],
+      "visible_literal": "-0.6",
+      "expected_authored_tenths": -6
+    }
+  ],
+  "focused_integer_display_not_forced_to_show_decimal": true
+}

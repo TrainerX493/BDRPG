@@ -1,0 +1,41 @@
+{
+  "exact_report_counts": {
+    "reports": 14,
+    "paired_views": 85
+  },
+  "historical_original_png_counts": {
+    "r1-ui-original": 20,
+    "r1b-ui-original": 18,
+    "r1c-ui-original": 12,
+    "r1d-ui-original": 42,
+    "pending-height/r1g-original": 8
+  },
+  "locked_member_count": 348,
+  "same_report_exact_aliases": 73,
+  "omitted_derived_diff_count": 18,
+  "exact_native_screenshots_and_pairs_remain": true,
+  "not_recompressed_or_resampled": true,
+  "duplicated_internal_control_sources_omitted_bytes": 5416747,
+  "derived_full_window_diffs_omitted_bytes": 1430689,
+  "prior_oversize_inventory_sha256": "2a189dbce09f85579e4dffceb0c747fde879d9b8144d709d087e054a99328c0b",
+  "excluded_derivative_reports": [
+    "legacy-controls",
+    "shared-edge",
+    "wall-contact"
+  ],
+  "restored_directly_referenced_exact_control_pngs": [
+    "save-inside/controls/same-instance-1-saved.png",
+    "shared-edge/samples/near-one-to-one/0003-304-348-before.png",
+    "shared-edge/samples/near-one-to-one/0003-460-343-before.png",
+    "shared-edge/samples/near-one-to-one/0003-463-348-before.png",
+    "shared-edge/samples/near-one-to-one/0021-304-348-before.png",
+    "shared-edge/samples/near-one-to-one/0021-460-343-before.png",
+    "shared-edge/samples/near-one-to-one/0021-463-348-before.png",
+    "shared-edge/samples/regular/0003-304-348-before.png",
+    "shared-edge/samples/regular/0003-460-343-before.png",
+    "shared-edge/samples/regular/0003-463-348-before.png",
+    "shared-edge/samples/regular/0021-304-348-before.png",
+    "shared-edge/samples/regular/0021-460-343-before.png",
+    "shared-edge/samples/regular/0021-463-348-before.png"
+  ]
+}

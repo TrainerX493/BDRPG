@@ -1,0 +1,22 @@
+{
+  "controls/fill-1280-1x-released.png": {
+    "image": "controls/fill-1280-1x-pressed.png",
+    "sha256": "016ac41df867f4ef86b012c385a2796feefa5e8501dc846096decce0b599b8f4"
+  },
+  "controls/floor-1280-1x-redo-id-inspector.png": {
+    "image": "after/floor-first-edit-lands-in-the-shown-square.png",
+    "sha256": "227857a264a575e401d43c376849c83fd65b5147d7af41663362113a904800c4"
+  },
+  "controls/floor-1280-1x-enter-new-id-inspector.png": {
+    "image": "after/floor-first-edit-lands-in-the-shown-square.png",
+    "sha256": "227857a264a575e401d43c376849c83fd65b5147d7af41663362113a904800c4"
+  },
+  "controls/fill-1280-1x-redo-id-inspector.png": {
+    "image": "after/first-fill-adds-the-center-and-keeps-the-four-neighbors.png",
+    "sha256": "5a5814ee29da9d22c56ba3e26f4c4ea47a4efd8701908a33894e20f48cf1b256"
+  },
+  "controls/fill-1280-1x-enter-new-id-inspector.png": {
+    "image": "after/first-fill-adds-the-center-and-keeps-the-four-neighbors.png",
+    "sha256": "5a5814ee29da9d22c56ba3e26f4c4ea47a4efd8701908a33894e20f48cf1b256"
+  }
+}

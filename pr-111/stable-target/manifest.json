@@ -1,0 +1,58 @@
+{
+  "title": "First press paints the cell already on screen",
+  "base": "R1f · eaf915fa10726845b3618fd4fa2c44d41ef95265",
+  "after": "R1h · 93214a759533bf41c9a6a41634b189c5d354b4a8",
+  "embedded": false,
+  "createdAt": "2026-12-15T03:54:18.064777+00:00",
+  "diffThreshold": 24,
+  "pairs": [
+    {
+      "id": "floor-target-before-the-first-press",
+      "name": "Floor target before the first press",
+      "note": "Same displayed (0,0), signed draft −11.7. R1f native pointer (667,384), R1h (668,394). The fixed toolbar places that same square about 10 px lower up front; it no longer moves on this press.",
+      "before": "before/floor-target-before-the-first-press.png",
+      "after": "after/floor-target-before-the-first-press.png",
+      "beforeSHA256": "c0f6a2a68dadbcde8bd1f1e09537844d8ecd9bc6f266418e6e08c183ac9af69e",
+      "afterSHA256": "2128d8158a0608f82e9014b4333a6ae5991d90f363dc286e90e3d422158b4136",
+      "identical": false,
+      "changedPercent": 0.86,
+      "diff": "diff/floor-target-before-the-first-press.png"
+    },
+    {
+      "id": "floor-first-edit-lands-in-the-shown-square",
+      "name": "Floor first edit lands in the shown square",
+      "note": "R1f added #1 north at (0,−1). Corrected first press adds #1 at (0,0), −11.7; Inspector confirms the actual floor.",
+      "before": "before/floor-first-edit-lands-in-the-shown-square.png",
+      "after": "after/floor-first-edit-lands-in-the-shown-square.png",
+      "beforeSHA256": "11811bd1e9f6e8e61be37045a02baed32f13c1439575ef380d070262c5c98920",
+      "afterSHA256": "227857a264a575e401d43c376849c83fd65b5147d7af41663362113a904800c4",
+      "identical": false,
+      "changedPercent": 1.36,
+      "diff": "diff/floor-first-edit-lands-in-the-shown-square.png"
+    },
+    {
+      "id": "fill-target-before-the-first-press",
+      "name": "Fill target before the first press",
+      "note": "Same displayed empty (0,0) surrounded at −11.7, no Enter. Native pointer (661,384) on R1f versus (662,394) on R1h. The shown square and current pointer stayed together through first press.",
+      "before": "before/fill-target-before-the-first-press.png",
+      "after": "after/fill-target-before-the-first-press.png",
+      "beforeSHA256": "28da79a9c6bbabb27177349dccb4e90c78619fbfe97bb2a56b58905e532734aa",
+      "afterSHA256": "9085aea66c6723233edd339ef4c19d89aa65ac59376d4f9c0ae86e64ece85e51",
+      "identical": false,
+      "changedPercent": 0.97,
+      "diff": "diff/fill-target-before-the-first-press.png"
+    },
+    {
+      "id": "first-fill-adds-the-center-and-keeps-the-four-neighbors",
+      "name": "First Fill adds the center and keeps the four neighbors",
+      "note": "R1f erroneously removed north #1; corrected Fill makes #5 at (0,0), with all original four IDs retained. Separate same-run Inspector confirms the north ID.",
+      "before": "before/first-fill-adds-the-center-and-keeps-the-four-neighbors.png",
+      "after": "after/first-fill-adds-the-center-and-keeps-the-four-neighbors.png",
+      "beforeSHA256": "cc6ba1dbc7a150ae18916775e7824d6132f43e136416d1a8defc2969d402aeb3",
+      "afterSHA256": "5a5814ee29da9d22c56ba3e26f4c4ea47a4efd8701908a33894e20f48cf1b256",
+      "identical": false,
+      "changedPercent": 1.42,
+      "diff": "diff/first-fill-adds-the-center-and-keeps-the-four-neighbors.png"
+    }
+  ]
+}

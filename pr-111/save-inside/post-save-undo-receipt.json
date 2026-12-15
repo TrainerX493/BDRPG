@@ -1,0 +1,25 @@
+{
+  "status_observation": "Undo shows the correct Unsaved marker while the historical Saved ./r8save status can still be visible. This does not indicate the undo was saved.",
+  "independent_finding": "Nonblocking pre-existing status-text UX, not a failed file operation.",
+  "input_sequence": [
+    "Paint ID #6 at (2,0) and elevation 0.2 on the explicitly created disposable copy",
+    "Use normal Ctrl+S in the creating editor process",
+    "Ctrl+Z once; click Map View cell (2,0) in Inspect and observe the unsaved local reversal",
+    "Ctrl+Y once; inspect the restored #6 at (2,0), elevation 0.2"
+  ],
+  "expected_and_verified_disk_sha_during_local_undo_redo": "7d7985683e38bcda901c6a19f1cd5e2e7d565cc1d9d74d17a02c2a88d3aa292a",
+  "exact_pngs": {
+    "same-instance-1-saved.png": {
+      "relative_path": "controls/same-instance-1-saved.png",
+      "sha256": "cf501c009667a3e00f1dd253ea348c5c963ce3458f20ab54f8e561ee7a8bf5a7"
+    },
+    "post-save-undo-unsaved.png": {
+      "relative_path": "controls/post-save-undo-unsaved.png",
+      "sha256": "3d05282948277081aa98640095d8ff33493f793e7edfd7a97a7b636f5371ddde"
+    },
+    "post-save-redo-restores-tile.png": {
+      "relative_path": "controls/post-save-redo-restores-tile.png",
+      "sha256": "cf501c009667a3e00f1dd253ea348c5c963ce3458f20ab54f8e561ee7a8bf5a7"
+    }
+  }
+}

@@ -1,0 +1,485 @@
+{
+  "before": {
+    "head": "25d7969a9f6edc0cfc75e5de2aaf2cff41c80c6d",
+    "tree": "d815a8d34cc42edcd510ea37ba3a256c17e18e36",
+    "binary_sha": "d3b0cf7c6cc57e181cce4d6406f7b34037ab34afd9346bad13af43657f1f5e95"
+  },
+  "after": {
+    "head": "93214a759533bf41c9a6a41634b189c5d354b4a8",
+    "tree": "94fadb1f4444e45d3e0fad0a976aa14d4ef9d8ac",
+    "binary_sha": "ef600767ee586d192a50c6aa5579ce8f97c3ceb1d77820b3e4205bba50a2d16a"
+  },
+  "fixture_sha256": "a1f616b73c39abeae070dfffcc8514555b1aedcf4d6e6eba627c579d89610afa",
+  "whole_view_only": true,
+  "readbacks": [
+    {
+      "active_band_readback": {
+        "scale": 1.0,
+        "levels_inside_tenths": [
+          5,
+          10,
+          14
+        ],
+        "adjacent_tenths": [
+          4,
+          15
+        ],
+        "actual_native_rgb": {
+          "(-2, -1)": [
+            74,
+            70,
+            62
+          ],
+          "(-1, -1)": [
+            74,
+            70,
+            62
+          ],
+          "(0, -1)": [
+            74,
+            70,
+            62
+          ],
+          "(1, -1)": [
+            41,
+            61,
+            78
+          ],
+          "(-2, 0)": [
+            61,
+            44,
+            42
+          ]
+        }
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1280x720-1-new-stack-pick-0.png",
+        "node": 11,
+        "cell": [
+          2,
+          -1
+        ],
+        "authored_tenths": 14
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1280x720-1-new-stack-pick-1.png",
+        "node": 10,
+        "cell": [
+          2,
+          -1
+        ],
+        "authored_tenths": 4
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1280x720-1-new-stack-pick-2.png",
+        "node": 12,
+        "cell": [
+          2,
+          -1
+        ],
+        "authored_tenths": null
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1280x720-1-reset-cycle.png",
+        "node": 2,
+        "cell": [
+          -1,
+          -1
+        ],
+        "authored_tenths": 10
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1280x720-1-frame-before.png",
+        "node": 11,
+        "cell": [
+          2,
+          -1
+        ],
+        "authored_tenths": 14
+      }
+    },
+    {
+      "frame_check": {
+        "scale": 1.0,
+        "selected": 11,
+        "authored_tenths": 14,
+        "revision": 0,
+        "canvas_changed": true
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1280x720-1-exact-id-16.png",
+        "node": 16,
+        "cell": [
+          1,
+          1
+        ],
+        "authored_tenths": 10
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1280x720-1-band-lower-tie-id-13.png",
+        "node": 13,
+        "cell": [
+          2,
+          1
+        ],
+        "authored_tenths": 8
+      }
+    },
+    {
+      "active_band_readback": {
+        "scale": 1.5,
+        "levels_inside_tenths": [
+          5,
+          10,
+          14
+        ],
+        "adjacent_tenths": [
+          4,
+          15
+        ],
+        "actual_native_rgb": {
+          "(-2, -1)": [
+            74,
+            70,
+            62
+          ],
+          "(-1, -1)": [
+            74,
+            70,
+            62
+          ],
+          "(0, -1)": [
+            74,
+            70,
+            62
+          ],
+          "(1, -1)": [
+            41,
+            61,
+            78
+          ],
+          "(-2, 0)": [
+            61,
+            44,
+            42
+          ]
+        }
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1366x768-1.5-new-stack-pick-0.png",
+        "node": 11,
+        "cell": [
+          2,
+          -1
+        ],
+        "authored_tenths": 14
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1366x768-1.5-new-stack-pick-1.png",
+        "node": 10,
+        "cell": [
+          2,
+          -1
+        ],
+        "authored_tenths": 4
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1366x768-1.5-new-stack-pick-2.png",
+        "node": 12,
+        "cell": [
+          2,
+          -1
+        ],
+        "authored_tenths": null
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1366x768-1.5-reset-cycle.png",
+        "node": 2,
+        "cell": [
+          -1,
+          -1
+        ],
+        "authored_tenths": 10
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1366x768-1.5-frame-before.png",
+        "node": 11,
+        "cell": [
+          2,
+          -1
+        ],
+        "authored_tenths": 14
+      }
+    },
+    {
+      "frame_check": {
+        "scale": 1.5,
+        "selected": 11,
+        "authored_tenths": 14,
+        "revision": 0,
+        "canvas_changed": true
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1366x768-1.5-exact-id-16.png",
+        "node": 16,
+        "cell": [
+          1,
+          1
+        ],
+        "authored_tenths": 10
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1366x768-1.5-band-lower-tie-id-13.png",
+        "node": 13,
+        "cell": [
+          2,
+          1
+        ],
+        "authored_tenths": 8
+      }
+    }
+  ],
+  "brush_readbacks": [
+    {
+      "actual_selection": {
+        "shot": "1280x720-1-default-stepped-node-17.png",
+        "node": 17,
+        "cell": [
+          -1,
+          -2
+        ],
+        "authored_tenths": 6
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1280x720-1-floor-17-smooth.png",
+        "node": 17,
+        "cell": [
+          -1,
+          -2
+        ],
+        "authored_tenths": 6
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1280x720-1-redo-restores-17-smooth.png",
+        "node": 17,
+        "cell": [
+          -1,
+          -2
+        ],
+        "authored_tenths": 6
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1280x720-1-existing-id-2-stays.png",
+        "node": 2,
+        "cell": [
+          -1,
+          -1
+        ],
+        "authored_tenths": 10
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1280x720-1-band-3-node-18-smooth.png",
+        "node": 18,
+        "cell": [
+          -3,
+          1
+        ],
+        "authored_tenths": 31
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1280x720-1-ring-node-9-smooth.png",
+        "node": 9,
+        "cell": [
+          0,
+          0
+        ],
+        "authored_tenths": -6
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1280x720-1-ring-redo-9-smooth.png",
+        "node": 9,
+        "cell": [
+          0,
+          0
+        ],
+        "authored_tenths": -6
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1280x720-1-existing-node-18-still-smooth.png",
+        "node": 18,
+        "cell": [
+          -3,
+          1
+        ],
+        "authored_tenths": 31
+      }
+    },
+    {
+      "shared_new_floor": {
+        "scale": 1.0,
+        "score_off": 0,
+        "score_on": 10,
+        "cutoff": 5.0,
+        "existing_id": 2,
+        "added_floor_ids": [
+          17,
+          18
+        ],
+        "added_fill_id": 9,
+        "fill_gesture_revision": 3,
+        "restored_band": 3,
+        "scope": "unsaved"
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1366x768-1.5-default-stepped-node-17.png",
+        "node": 17,
+        "cell": [
+          -1,
+          -2
+        ],
+        "authored_tenths": 6
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1366x768-1.5-floor-17-smooth.png",
+        "node": 17,
+        "cell": [
+          -1,
+          -2
+        ],
+        "authored_tenths": 6
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1366x768-1.5-redo-restores-17-smooth.png",
+        "node": 17,
+        "cell": [
+          -1,
+          -2
+        ],
+        "authored_tenths": 6
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1366x768-1.5-existing-id-2-stays.png",
+        "node": 2,
+        "cell": [
+          -1,
+          -1
+        ],
+        "authored_tenths": 10
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1366x768-1.5-band-3-node-18-smooth.png",
+        "node": 18,
+        "cell": [
+          -3,
+          1
+        ],
+        "authored_tenths": 31
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1366x768-1.5-ring-node-9-smooth.png",
+        "node": 9,
+        "cell": [
+          0,
+          0
+        ],
+        "authored_tenths": -6
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1366x768-1.5-ring-redo-9-smooth.png",
+        "node": 9,
+        "cell": [
+          0,
+          0
+        ],
+        "authored_tenths": -6
+      }
+    },
+    {
+      "actual_selection": {
+        "shot": "1366x768-1.5-existing-node-18-still-smooth.png",
+        "node": 18,
+        "cell": [
+          -3,
+          1
+        ],
+        "authored_tenths": 31
+      }
+    },
+    {
+      "shared_new_floor": {
+        "scale": 1.5,
+        "score_off": 0,
+        "score_on": 23,
+        "cutoff": 11.5,
+        "existing_id": 2,
+        "added_floor_ids": [
+          17,
+          18
+        ],
+        "added_fill_id": 9,
+        "fill_gesture_revision": 3,
+        "restored_band": 3,
+        "scope": "unsaved"
+      }
+    }
+  ],
+  "fresh_default_off_observed_on_unchanged_source": true,
+  "prior_mode_manually_off": true,
+  "this_run_alone_does_not_prove_on_to_reopen_off": true
+}

@@ -1,0 +1,427 @@
+{
+  "before": {
+    "head": "eaf915fa10726845b3618fd4fa2c44d41ef95265",
+    "tree": "3ab067945d45f73870fbe3d44df8ae885071b6c2",
+    "binary_sha": "0f4e70ef70d1e6c0e97410c2c2fc9057035103057d4242d61e51e9b13012782b"
+  },
+  "after": {
+    "head": "93214a759533bf41c9a6a41634b189c5d354b4a8",
+    "tree": "94fadb1f4444e45d3e0fad0a976aa14d4ef9d8ac",
+    "binary_sha": "ef600767ee586d192a50c6aa5579ce8f97c3ceb1d77820b3e4205bba50a2d16a"
+  },
+  "fixture_sha256": "d91242710abd5c4b0ab2d09b094a93f21cdca2623c9bc8212ced52df26f7336f",
+  "old_exact_png_sha256": {
+    "Fill-first-after.png": "84c8a0407a2159fe4f63699a46f597a89da1f2c75d1c312557c2003c650213a0",
+    "Fill-first-before.png": "28da79a9c6bbabb27177349dccb4e90c78619fbfe97bb2a56b58905e532734aa",
+    "Fill-first-outliner.png": "cc6ba1dbc7a150ae18916775e7824d6132f43e136416d1a8defc2969d402aeb3",
+    "Fill-settled-outliner.png": "3bb13fd813d6f081b0c2a1b5d9f7bb50bb45d7d2adcf6752e01513a8a1cca4c5",
+    "Floor-first-after.png": "bfd4cc6210b4e09987dee7440124f2e75bc953afbf9fc5bbaa8b72a8366346c1",
+    "Floor-first-before.png": "c0f6a2a68dadbcde8bd1f1e09537844d8ecd9bc6f266418e6e08c183ac9af69e",
+    "Floor-first-outliner.png": "11811bd1e9f6e8e61be37045a02baed32f13c1439575ef380d070262c5c98920",
+    "Floor-settled-outliner.png": "4a4cbd51ff21f43d8e10eba3bc197a63649b462cb4460e961035cd0650c8e1c3"
+  },
+  "actual_native_geometry": {
+    "floor-1280-1x": {
+      "ms": 12105,
+      "complete": "floor-1280-1x",
+      "target": [
+        0,
+        0
+      ],
+      "tool": "Floor",
+      "level_tenths": -117,
+      "physical_size": [
+        1280,
+        720
+      ],
+      "scale": 1,
+      "manual_pose": [
+        0.5,
+        -0.5,
+        12
+      ],
+      "rects": [
+        [
+          285,
+          67,
+          1050,
+          697
+        ],
+        [
+          285,
+          67,
+          1050,
+          697
+        ],
+        [
+          285,
+          67,
+          1050,
+          697
+        ]
+      ],
+      "actual_pointer": [
+        668,
+        394
+      ],
+      "default_editor": true,
+      "primary_press_release": "native split, not an asserted egui grouping",
+      "undo_redo": true,
+      "source_unwritten": true,
+      "enter_control": false,
+      "key": "floor-1280-1x"
+    },
+    "fill-1280-1x": {
+      "ms": 35947,
+      "complete": "fill-1280-1x",
+      "target": [
+        0,
+        0
+      ],
+      "tool": "Fill",
+      "level_tenths": -117,
+      "physical_size": [
+        1280,
+        720
+      ],
+      "scale": 1,
+      "manual_pose": [
+        0.5,
+        -0.5,
+        12
+      ],
+      "rects": [
+        [
+          273,
+          67,
+          1050,
+          697
+        ],
+        [
+          273,
+          67,
+          1050,
+          697
+        ],
+        [
+          273,
+          67,
+          1050,
+          697
+        ]
+      ],
+      "actual_pointer": [
+        662,
+        394
+      ],
+      "default_editor": true,
+      "primary_press_release": "native split, not an asserted egui grouping",
+      "undo_redo": true,
+      "source_unwritten": true,
+      "enter_control": false,
+      "key": "fill-1280-1x"
+    },
+    "floor-1280-1x-enter": {
+      "ms": 47326,
+      "complete": "floor-1280-1x-enter",
+      "target": [
+        0,
+        0
+      ],
+      "tool": "Floor",
+      "level_tenths": -117,
+      "physical_size": [
+        1280,
+        720
+      ],
+      "scale": 1,
+      "manual_pose": [
+        0.5,
+        -0.5,
+        12
+      ],
+      "rects": [
+        [
+          285,
+          67,
+          1050,
+          697
+        ],
+        [
+          285,
+          67,
+          1050,
+          697
+        ],
+        [
+          285,
+          67,
+          1050,
+          697
+        ]
+      ],
+      "actual_pointer": [
+        668,
+        394
+      ],
+      "default_editor": true,
+      "primary_press_release": "native split, not an asserted egui grouping",
+      "undo_redo": true,
+      "source_unwritten": true,
+      "enter_control": true,
+      "key": "floor-1280-1x-enter"
+    },
+    "fill-1280-1x-enter": {
+      "ms": 70823,
+      "complete": "fill-1280-1x-enter",
+      "target": [
+        0,
+        0
+      ],
+      "tool": "Fill",
+      "level_tenths": -117,
+      "physical_size": [
+        1280,
+        720
+      ],
+      "scale": 1,
+      "manual_pose": [
+        0.5,
+        -0.5,
+        12
+      ],
+      "rects": [
+        [
+          273,
+          67,
+          1050,
+          697
+        ],
+        [
+          273,
+          67,
+          1050,
+          697
+        ],
+        [
+          273,
+          67,
+          1050,
+          697
+        ]
+      ],
+      "actual_pointer": [
+        662,
+        394
+      ],
+      "default_editor": true,
+      "primary_press_release": "native split, not an asserted egui grouping",
+      "undo_redo": true,
+      "source_unwritten": true,
+      "enter_control": true,
+      "key": "fill-1280-1x-enter"
+    },
+    "floor-1220logical-1x": {
+      "ms": 81296,
+      "complete": "floor-1220logical-1x",
+      "target": [
+        0,
+        0
+      ],
+      "tool": "Floor",
+      "level_tenths": -117,
+      "physical_size": [
+        1220,
+        720
+      ],
+      "scale": 1,
+      "manual_pose": [
+        0.5,
+        0.5,
+        40
+      ],
+      "rects": [
+        [
+          210,
+          67,
+          990,
+          697
+        ],
+        [
+          210,
+          67,
+          990,
+          697
+        ],
+        [
+          210,
+          67,
+          990,
+          697
+        ]
+      ],
+      "actual_pointer": [
+        600,
+        366
+      ],
+      "default_editor": true,
+      "primary_press_release": "native split, not an asserted egui grouping",
+      "undo_redo": true,
+      "source_unwritten": true,
+      "enter_control": false,
+      "key": "floor-1220logical-1x"
+    },
+    "fill-1220logical-1x": {
+      "ms": 97406,
+      "complete": "fill-1220logical-1x",
+      "target": [
+        0,
+        0
+      ],
+      "tool": "Fill",
+      "level_tenths": -117,
+      "physical_size": [
+        1220,
+        720
+      ],
+      "scale": 1,
+      "manual_pose": [
+        0.5,
+        0.5,
+        40
+      ],
+      "rects": [
+        [
+          210,
+          67,
+          990,
+          697
+        ],
+        [
+          210,
+          67,
+          990,
+          697
+        ],
+        [
+          210,
+          67,
+          990,
+          697
+        ]
+      ],
+      "actual_pointer": [
+        600,
+        366
+      ],
+      "default_editor": true,
+      "primary_press_release": "native split, not an asserted egui grouping",
+      "undo_redo": true,
+      "source_unwritten": true,
+      "enter_control": false,
+      "key": "fill-1220logical-1x"
+    },
+    "floor-1220logical-1-5x": {
+      "ms": 108294,
+      "complete": "floor-1220logical-1-5x",
+      "target": [
+        0,
+        0
+      ],
+      "tool": "Floor",
+      "level_tenths": -117,
+      "physical_size": [
+        1830,
+        1080
+      ],
+      "scale": 1.5,
+      "manual_pose": [
+        0.5,
+        0.5,
+        40
+      ],
+      "rects": [
+        [
+          316,
+          101,
+          1485,
+          1045
+        ],
+        [
+          316,
+          101,
+          1485,
+          1045
+        ],
+        [
+          316,
+          101,
+          1485,
+          1045
+        ]
+      ],
+      "actual_pointer": [
+        900,
+        549
+      ],
+      "default_editor": true,
+      "primary_press_release": "native split, not an asserted egui grouping",
+      "undo_redo": true,
+      "source_unwritten": true,
+      "enter_control": false,
+      "key": "floor-1220logical-1-5x"
+    },
+    "fill-1220logical-1-5x": {
+      "ms": 132332,
+      "complete": "fill-1220logical-1-5x",
+      "target": [
+        0,
+        0
+      ],
+      "tool": "Fill",
+      "level_tenths": -117,
+      "physical_size": [
+        1830,
+        1080
+      ],
+      "scale": 1.5,
+      "manual_pose": [
+        0.5,
+        0.5,
+        40
+      ],
+      "rects": [
+        [
+          316,
+          101,
+          1485,
+          1045
+        ],
+        [
+          316,
+          101,
+          1485,
+          1045
+        ],
+        [
+          316,
+          101,
+          1485,
+          1045
+        ]
+      ],
+      "actual_pointer": [
+        900,
+        549
+      ],
+      "default_editor": true,
+      "primary_press_release": "native split, not an asserted egui grouping",
+      "undo_redo": true,
+      "source_unwritten": true,
+      "enter_control": false,
+      "key": "fill-1220logical-1-5x"
+    }
+  },
+  "explicit_enter_control": true,
+  "raw_source_saved": false
+}
