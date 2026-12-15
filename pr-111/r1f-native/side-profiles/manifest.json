@@ -1,0 +1,82 @@
+{
+  "title": "Side profiles: ordinary steps or one incline",
+  "base": "Stepped · R1f eaf915fa10726845b3618fd4fa2c44d41ef95265",
+  "after": "Smooth · R1f eaf915fa10726845b3618fd4fa2c44d41ef95265",
+  "createdAt": "2026-12-15T02:26:10.357289+00:00",
+  "diffThreshold": 24,
+  "embedded": false,
+  "pairs": [
+    {
+      "id": "1-5x-open-side-side-on",
+      "name": "1.5x open-side side-on",
+      "note": "Six 250 mm rises over six 2 m intervals with the same flat landings. Open flanks, same native pose and build.",
+      "before": "before/1-5x-open-side-side-on.png",
+      "after": "after/1-5x-open-side-side-on.png",
+      "beforeSHA256": "276aaab17045725a46d8287310d4d776a2f20a2c45cc50015d6f479a89003416",
+      "afterSHA256": "81e1849a0ba8253371f23e6899379b57a5591aab7a844e524df42f28470a088f",
+      "identical": false,
+      "changedPercent": 0.11,
+      "diff": "diff/1-5x-open-side-side-on.png"
+    },
+    {
+      "id": "1-5x-open-side-lower-end-oblique",
+      "name": "1.5x open-side lower-end oblique",
+      "note": "Six 250 mm rises over six 2 m intervals with the same flat landings. Open flanks, same native pose and build.",
+      "before": "before/1-5x-open-side-lower-end-oblique.png",
+      "after": "after/1-5x-open-side-lower-end-oblique.png",
+      "beforeSHA256": "b87bfe2b1ae6ae09238008a57fafa82a04c0b17c1bc264e9db56b17f4d3fab15",
+      "afterSHA256": "52ac8ddd6bd7d735f3813ef25d3dc7dd12c0b3550f0475e7fdf69ae79e1aee3f",
+      "identical": false,
+      "changedPercent": 0.09,
+      "diff": "diff/1-5x-open-side-lower-end-oblique.png"
+    },
+    {
+      "id": "1x-open-side-side-on",
+      "name": "1x open-side side-on",
+      "note": "Six 250 mm rises over six 2 m intervals with the same flat landings. Open flanks, same native pose and build.",
+      "before": "before/1x-open-side-side-on.png",
+      "after": "after/1x-open-side-side-on.png",
+      "beforeSHA256": "27e0654f4f94fe104c1fa889289762a3b90689a8875fe5bf46c7248d86c371f8",
+      "afterSHA256": "353b75d53a7d255597fd8aac7304df091eba267240015ccb0d08bacffdc3bbce",
+      "identical": false,
+      "changedPercent": 0.05,
+      "diff": "diff/1x-open-side-side-on.png"
+    },
+    {
+      "id": "1x-open-side-lower-end-oblique",
+      "name": "1x open-side lower-end oblique",
+      "note": "Six 250 mm rises over six 2 m intervals with the same flat landings. Open flanks, same native pose and build.",
+      "before": "before/1x-open-side-lower-end-oblique.png",
+      "after": "after/1x-open-side-lower-end-oblique.png",
+      "beforeSHA256": "b388ede00dbfb86b412781275edc7bfc8634f64b885e568ec0e5b2fe3fd969f3",
+      "afterSHA256": "8daeeb6dc466e57c04f1b572eb7d05f13c5fea767036c20abfca23f0cb50cac4",
+      "identical": false,
+      "changedPercent": 0.04,
+      "diff": "diff/1x-open-side-lower-end-oblique.png"
+    },
+    {
+      "id": "short-striped-wall-side-on",
+      "name": "Short striped-wall side-on",
+      "note": "Three floors at 0.0, 0.5 and 1.0. Two 125 mm rises on 750 mm tiles. The separate wall is set back 650 mm, with one-level (250 mm) courses. Pixel spacing differs with depth.",
+      "before": "before/short-striped-wall-side-on.png",
+      "after": "after/short-striped-wall-side-on.png",
+      "beforeSHA256": "00b40b655d58a4d5c63a8e26190a9b8e127a078be02e87091605a8f7b1f71542",
+      "afterSHA256": "41b4fe92687aa0e137ea3e74c0e3f4e4be5537244cc09675d69e0792a10db7fd",
+      "identical": false,
+      "changedPercent": 0.15,
+      "diff": "diff/short-striped-wall-side-on.png"
+    },
+    {
+      "id": "short-striped-wall-lower-end-oblique",
+      "name": "Short striped-wall lower-end oblique",
+      "note": "Three floors at 0.0, 0.5 and 1.0. Two 125 mm rises on 750 mm tiles. The separate wall is set back 650 mm, with one-level (250 mm) courses. Pixel spacing differs with depth.",
+      "before": "before/short-striped-wall-lower-end-oblique.png",
+      "after": "after/short-striped-wall-lower-end-oblique.png",
+      "beforeSHA256": "12bb14a8b49c0d41264a8696d3a690c1daa8b350a0ac73aadb9dd2c1c2672f84",
+      "afterSHA256": "97792df9794fbe4ac39589de422a0884ae2ffd1f0b73336236adc5db0b586561",
+      "identical": false,
+      "changedPercent": 0.09,
+      "diff": "diff/short-striped-wall-lower-end-oblique.png"
+    }
+  ]
+}

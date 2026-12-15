@@ -1,0 +1,90 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 1,
+  "last_map_id": 1,
+  "maps": [
+    {
+      "id": 1,
+      "name": "Open Side Profile",
+      "cardinal_version": 2,
+      "records": {
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 7,
+              "level": 8
+            }
+          ],
+          [
+            2,
+            {
+              "x": -1,
+              "z": 7,
+              "level": 8
+            }
+          ],
+          [
+            3,
+            {
+              "x": -2,
+              "z": 7,
+              "level": 8
+            }
+          ],
+          [
+            4,
+            {
+              "x": -3,
+              "z": 7,
+              "level": 8
+            }
+          ],
+          [
+            5,
+            {
+              "x": -4,
+              "z": 7,
+              "level": 8
+            }
+          ]
+        ],
+        "boundaries": [],
+        "transitions": [],
+        "start": 1,
+        "spatial": {
+          "allocations": {
+            "nodes": 5,
+            "boundaries": 0,
+            "transitions": 0
+          },
+          "dimensions": {
+            "cell_mm": 2000,
+            "wall_height_mm": 3000,
+            "wall_thickness_mm": 200,
+            "elevation_mm": 250,
+            "door_width_mm": 1200,
+            "door_height_mm": 2200,
+            "step_mm": 250,
+            "eye_mm": 1650,
+            "body_height_mm": 1800,
+            "body_width_mm": 500,
+            "tread_min_mm": 150
+          },
+          "exterior_walls": false,
+          "stair_runs": [],
+          "layout": {
+            "subdivisions": 4,
+            "last_surface_id": 0,
+            "last_anchor_id": 0,
+            "surfaces": [],
+            "anchors": []
+          }
+        }
+      },
+      "metadata": null
+    }
+  ],
+  "metadata": null
+}

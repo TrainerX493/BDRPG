@@ -1,0 +1,34 @@
+{
+  "title": "First-copy protection and normal Save after reopen",
+  "base": "R1e · 25d7969a9f6edc0cfc75e5de2aaf2cff41c80c6d",
+  "after": "R1f · eaf915fa10726845b3618fd4fa2c44d41ef95265",
+  "createdAt": "2026-12-15T02:26:10.576423+00:00",
+  "diffThreshold": 24,
+  "embedded": false,
+  "pairs": [
+    {
+      "id": "first-copy-warns-about-older-builds",
+      "name": "First copy warns about older builds",
+      "note": "Both real editors asked for an unused destination; the read-only v2 source did not change.",
+      "before": "before/first-copy-warns-about-older-builds.png",
+      "after": "after/first-copy-warns-about-older-builds.png",
+      "beforeSHA256": "c007263dd3e4d7532d314308b52e5b394db4537e425c4dc78c6cb95eb8708669",
+      "afterSHA256": "b1b8a6a8784b8b67cb88cb7bdb45ea28bea644672bc23466faa8fa281d32b57d",
+      "identical": false,
+      "changedPercent": 2.09,
+      "diff": "diff/first-copy-warns-about-older-builds.png"
+    },
+    {
+      "id": "a-fresh-editor-opens-the-newly-created-grade",
+      "name": "A fresh editor opens the newly created grade",
+      "note": "Intentional reopen of the exact new project. The actual middle floor #2 is at 0.6 with Ramp North to #3.",
+      "before": "before/a-fresh-editor-opens-the-newly-created-grade.png",
+      "after": "after/a-fresh-editor-opens-the-newly-created-grade.png",
+      "beforeSHA256": "4da595c662c9ffc25ca1d237cd2faf17d5d5b4ea4e932620598ae2869afb2681",
+      "afterSHA256": "afe66f32e1055e0fd0014007cf8190ded13fe6bbe7fd514337b7e8ebed5ce011",
+      "identical": false,
+      "changedPercent": 2.57,
+      "diff": "diff/a-fresh-editor-opens-the-newly-created-grade.png"
+    }
+  ]
+}
