@@ -1,5 +1,7 @@
 # Outliner · Find by ID
 
+> **Historical capture record through `71ec97a`.** “Commits after `389233b`” below refers only to the evidence update at `71ec97a`. Later corrections changed Find and `shortcuts.rs`. See [current review and evidence](../../PR91-outliner-id-search.md).
+
 Base `ff718d0670096ab79b3f50162b7ea05018f4628f` (master, clean, which includes the live Preview from #89) has no search field. The candidate `389233ba758fdbdeb954b1a5609de240e72bf7fa` adds **Find by ID** above the Outliner list. Each side was built from its own clean worktree, one at a time, and each binary embeds its own commit:
 
 ```sh

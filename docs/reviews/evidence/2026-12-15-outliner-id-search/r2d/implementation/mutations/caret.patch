@@ -1,0 +1,11 @@
+--- a/desktop/src/workspace/inventory.rs
++++ b/desktop/src/workspace/inventory.rs
+@@ -483,7 +483,7 @@
+     // A word-selecting release must not select text typed since its press.
+     // TextEdit reports the keyboard caret before processing the pointer.
+     let restore = edited && (response.double_clicked() || response.triple_clicked());
+-    if restore {
++    if restore && !edited {
+         field.state.cursor.set_char_range(field.cursor_range);
+         field.state.store(ui.ctx(), id);
+     }

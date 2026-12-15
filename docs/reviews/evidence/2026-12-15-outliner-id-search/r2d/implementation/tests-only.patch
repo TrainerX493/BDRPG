@@ -1,0 +1,197 @@
+diff --git i/desktop/src/workspace/inventory.rs w/desktop/src/workspace/inventory.rs
+index 2154b98..6f2b12b 100644
+--- i/desktop/src/workspace/inventory.rs
++++ w/desktop/src/workspace/inventory.rs
+@@ -1034,6 +1034,153 @@ mod tests {
+         assert_eq!(std::fs::read(path).unwrap(), saved);
+     }
+
++    #[test]
++    fn find_keeps_both_digits_when_a_double_click_spans_input_batches() {
++        use egui::{Key, PointerButton::Primary};
++        let root = find_fixture();
++        let config = tempfile::tempdir().unwrap();
++        let bindings = config.path().join("shortcuts.conf");
++        std::fs::write(&bindings, "Wall=1\n").unwrap();
++        for scale in [1., 1.5] {
++            for shape in ["complete", "held", "repaint", "release with 2"] {
++                let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
++                if shape == "release with 2" {
++                    h.state_mut().keymap = Keymap::from_path(Ok(bindings.clone()), root.path());
++                }
++                h.get_by_label("Tile Space #2   (1, 0)").click();
++                h.run();
++                let field = h.get_by_role(Role::TextInput).rect().center();
++                let [moved, down, up] = click_events(field, Primary);
++                let time = h.ctx.input(|i| i.time) + 1.;
++                h.input_mut().time = Some(time);
++                h.input_mut().events.extend([moved, down.clone()]);
++                h.step();
++
++                h.input_mut().time = Some(time + 0.115);
++                h.input_mut().events.extend([up.clone(), down]);
++                if shape == "complete" {
++                    h.input_mut().events.push(up.clone());
++                }
++                h.input_mut().events.extend(key_events(Key::Num1, "1"));
++                h.step();
++                if matches!(shape, "repaint" | "release with 2") {
++                    h.input_mut().time = Some(time + 0.140);
++                    h.step();
++                    assert_eq!(find(&h), "1");
++                }
++                h.input_mut().time = Some(time + 0.190);
++                if shape != "complete" {
++                    h.input_mut().events.push(up);
++                }
++                if shape != "release with 2" {
++                    h.step();
++                    assert_eq!(find(&h), "1", "{scale}× {shape}");
++                }
++                batch(&mut h, key_events(Key::Num2, "2"));
++                assert_eq!(find(&h), "12", "{scale}× {shape}");
++                assert!(listed(&h, "Tile Space #12   (3, 0)"));
++                assert!(!listed(&h, "Tile Space #21   (4, 0)"));
++                assert_eq!(current(&h), Some(Target::Tile(NodeId(2))));
++                assert_eq!(h.state().session.tool, Tool::Floor);
++                assert!(h.state().canvas.inspection.picking);
++                assert_eq!(h.state().session.revision(), 0);
++            }
++        }
++    }
++
++    #[test]
++    fn find_finishes_typing_before_the_next_click() {
++        use egui::{Key, PointerButton::Primary};
++        let root = find_fixture();
++        for scale in [1., 1.5] {
++            for fallback in [false, true] {
++                let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
++                h.get_by_label("Tile Space #2   (1, 0)").click();
++                h.run();
++                if fallback {
++                    h.ctx.options_mut(|o| o.max_passes = 1.try_into().unwrap());
++                }
++                let field = h.get_by_role(Role::TextInput).rect().center();
++                h.input_mut().events.extend(
++                    click_events(field, Primary)
++                        .into_iter()
++                        .chain(key_events(Key::Num1, "1")),
++                );
++                h.step();
++                let next = if fallback {
++                    assert!(h.ctx.has_requested_repaint());
++                    h.get_by_label("Open map 1 · Archive").rect().center()
++                } else {
++                    assert_eq!(find(&h), "1");
++                    h.get_by_role_and_label(Role::Button, "Tile Space #1   (0, 0)")
++                        .rect()
++                        .center()
++                };
++                batch(&mut h, click_events(next, Primary));
++                assert_eq!(find(&h), "1");
++                assert_eq!(
++                    current(&h),
++                    Some(Target::Tile(NodeId(if fallback { 2 } else { 1 })))
++                );
++                assert!(!h.ctx.text_edit_focused());
++                assert_eq!(h.state().session.revision(), 0);
++            }
++        }
++    }
++
++    #[test]
++    fn find_undo_restores_a_cleared_query_but_not_one_from_another_outliner() {
++        use egui::{Key, Modifiers, PointerButton::Primary};
++        let root = find_fixture();
++        for scale in [1., 1.5] {
++            for change in ["map", "reopen", "clear"] {
++                let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
++                h.state_mut().open_from_list(MapId(2));
++                h.state_mut().open_from_list(MapId(1));
++                h.run();
++                let field = h.get_by_role(Role::TextInput).rect().center();
++                batch(&mut h, click_events(field, Primary));
++                type_keys(&mut h, "12");
++                h.input_mut().time = Some(h.ctx.input(|i| i.time) + 2.);
++                h.step();
++                assert_eq!(find(&h), "12");
++                match change {
++                    "map" => h.get_by_label("2 · Garden").click(),
++                    "reopen" => {
++                        h.get_by_label("Map List").click();
++                        h.run();
++                        h.get_by_label("Outliner").click();
++                    }
++                    _ => h
++                        .get_all_by_role_and_label(Role::Button, "×")
++                        .find(|r| r.rect().center().x < 230.)
++                        .unwrap()
++                        .click(),
++                }
++                h.run();
++                assert_eq!(find(&h), "");
++                batch(&mut h, click_events(field, Primary));
++                assert!(h.ctx.text_edit_focused());
++                batch(
++                    &mut h,
++                    [true, false].map(|pressed| egui::Event::Key {
++                        key: Key::Z,
++                        physical_key: Some(Key::Z),
++                        pressed,
++                        repeat: false,
++                        modifiers: Modifiers::CTRL | Modifiers::COMMAND,
++                    }),
++                );
++                assert_eq!(
++                    find(&h),
++                    if change == "clear" { "12" } else { "" },
++                    "{scale}× {change}"
++                );
++                assert_eq!(h.state().session.revision(), 0);
++            }
++        }
++    }
++
+     #[test]
+     fn find_refocus_places_the_caret_before_replaying_ordered_text() {
+         use egui::{Event, Key, Modifiers, PointerButton::Primary};
+@@ -1057,7 +1204,7 @@ mod tests {
+                 .events
+                 .extend(click_events(before_text, Primary).into_iter().chain(altgr));
+             h.step();
+-            // This is the replay pass itself, not a later idle frame.
++            // No idle frame separates the two bursts of typing.
+             batch(&mut h, key_events(Key::W, "w"));
+             assert_eq!(find(&h), "ąw12", "{scale}×");
+             assert_eq!(h.state().session.tool, Tool::Floor);
+@@ -1112,7 +1259,7 @@ mod tests {
+                         .chain(key_events(Key::W, "w")),
+                 );
+                 h.step();
+-                // Change control in the very next raw input, before the replay.
++                // Change control in the very next raw input.
+                 batch(&mut h, click_events(other, Primary));
+                 if tab {
+                     assert_eq!(h.state().session.map_id(), MapId(2));
+@@ -1159,6 +1306,7 @@ mod tests {
+                 "clear",
+                 "secondary",
+                 "late hover",
++                "outside press",
+                 "earlier key",
+                 "collapsed",
+             ] {
+@@ -1179,6 +1327,12 @@ mod tests {
+                         .into_iter()
+                         .chain([Event::PointerMoved(field)])
+                         .collect(),
++                    "outside press" => {
++                        let [moved, down, _] = click_events(caption, Primary);
++                        batch(&mut h, [moved, down]);
++                        let [moved, down, up] = click_events(field, Primary);
++                        vec![moved, up.clone(), down, up]
++                    }
+                     "collapsed" => {
+                         // Last pass still contains the field's old hit rectangle.
+                         h.state_mut().left_open = false;
