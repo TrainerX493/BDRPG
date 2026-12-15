@@ -162,6 +162,12 @@ fn right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step() {
     key(&mut h, Modifiers::NONE, egui::Key::H);
     assert!(h.state().session.orientation().mirrored);
     assert_eq!(h.state().session.revision(), revision);
+    // While pasting, the readout beside the copy shows it, not the status line.
+    assert!(!h
+        .state()
+        .message
+        .as_deref()
+        .is_some_and(|m| m.starts_with("Mirrored")));
 
     click(&mut h, spot, PointerButton::Primary);
     assert_eq!(h.state().session.revision(), revision + 1);
@@ -193,6 +199,22 @@ fn right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step() {
         "right-click opens the palette again"
     );
     assert_eq!(h.state().session.orientation(), orientation);
+    // Outside paste mode, R still turns the copy, and says so, since nothing else shows it.
+    key(&mut h, Modifiers::NONE, egui::Key::Escape);
+    assert!(!h.state().canvas.palette_open());
+    key(&mut h, Modifiers::NONE, egui::Key::R);
+    let now = h.state().session.orientation();
+    assert_eq!(now.turns, (orientation.turns + 1) % 4);
+    assert_eq!(
+        h.state().message.as_deref(),
+        Some(
+            format!(
+                "Turned the copy. The next paste lands at {}° mirrored",
+                now.degrees()
+            )
+            .as_str()
+        )
+    );
 }
 
 #[test]
@@ -325,4 +347,82 @@ fn deleting_floors_without_their_wall_asks_first_and_cancel_changes_nothing() {
     key(&mut h, Modifiers::COMMAND, egui::Key::Z);
     assert_eq!(floors(&h), 6);
     assert_eq!(h.state().session.map().dungeon().boundaries().len(), 1);
+}
+
+#[test]
+fn deleting_a_wall_that_a_kept_floor_shares_asks_first() {
+    let root = tempfile::tempdir().unwrap();
+    let (mut h, _, _) = workspace(root.path());
+    // A floor east of the walled tile shares its wall.
+    {
+        let s = &mut h.state_mut().session;
+        s.tool = Tool::Floor;
+        s.begin_stroke((3.5, 0.5));
+        assert!(s.finish_stroke().unwrap());
+    }
+    h.run();
+    let revision = h.state().session.revision();
+    key(&mut h, Modifiers::NONE, egui::Key::M);
+    let (from, to) = (tile_center(&h, 2, 0), tile_center(&h, 2, 1));
+    drag(&mut h, from, to);
+    let contents = selected(&h).unwrap();
+    assert_eq!((contents.floors.len(), contents.boundaries.len()), (2, 1));
+
+    key(&mut h, Modifiers::NONE, egui::Key::Delete);
+    assert!(matches!(
+        h.state().dialog,
+        Some(Dialog::RemoveSelection { cut: false, .. })
+    ));
+    assert!(h
+        .query_by_label_contains("1 wall, door or opening shared with an unselected floor")
+        .is_some());
+    h.get_by_role_and_label(Role::Button, "Cancel").click();
+    h.run();
+    assert_eq!(h.state().session.revision(), revision);
+    assert_eq!(h.state().session.map().dungeon().boundaries().len(), 1);
+}
+
+#[test]
+fn a_paste_that_adds_nothing_says_so_and_changes_nothing() {
+    let root = tempfile::tempdir().unwrap();
+    let (mut h, _, _) = workspace(root.path());
+    h.state_mut().canvas.selecting.filter.floors = false;
+    select_hall(&mut h);
+    key(&mut h, Modifiers::COMMAND, egui::Key::C);
+    let copy = h.state().session.clipboard().unwrap().clone();
+    assert_eq!((copy.floors().len(), copy.boundaries().len()), (0, 1));
+    let revision = h.state().session.revision();
+    // The wall's own spot: the east side of (2, 0).
+    let editor = h.state_mut();
+    let message = crate::selection::place(
+        &mut editor.session,
+        &mut editor.canvas.selecting,
+        (3.0, 0.5),
+    );
+    assert_eq!(
+        message.as_deref(),
+        Some("Nothing to add there: everything in the copy is already in place")
+    );
+    assert_eq!(h.state().session.revision(), revision);
+    assert_eq!(h.state().session.map().dungeon().boundaries().len(), 1);
+}
+
+#[test]
+fn a_right_click_while_a_paste_is_held_does_not_turn_it() {
+    let root = tempfile::tempdir().unwrap();
+    let (mut h, _, _) = workspace(root.path());
+    select_hall(&mut h);
+    key(&mut h, Modifiers::COMMAND, egui::Key::C);
+    key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    let revision = h.state().session.revision();
+    let before = h.state().session.orientation();
+    let spot = tile_center(&h, 6, 0);
+    button(&mut h, spot, PointerButton::Primary, true);
+    click(&mut h, spot, PointerButton::Secondary);
+    // The held placement is the one shown at the press.
+    assert_eq!(h.state().session.orientation(), before);
+    button(&mut h, spot, PointerButton::Primary, false);
+    assert_eq!(h.state().session.revision(), revision + 1);
+    assert_eq!(floors(&h), 12);
+    assert_eq!(h.state().session.orientation(), before);
 }

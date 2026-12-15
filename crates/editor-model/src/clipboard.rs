@@ -633,6 +633,8 @@ fn left_out(map: &Dungeon, selection: &Selection, active: Elevation, floors: &[N
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct Dependents {
     pub boundaries: usize,
+    /// Selected walls, doors and openings between a floor going away and one that stays.
+    pub shared: usize,
     pub stairs: usize,
     pub portals: usize,
     pub anchors: usize,
@@ -655,6 +657,11 @@ impl Dependents {
             self.boundaries,
             "unselected wall, door or opening",
             "unselected walls, doors or openings",
+        );
+        count(
+            self.shared,
+            "wall, door or opening shared with an unselected floor",
+            "walls, doors or openings shared with unselected floors",
         );
         count(self.stairs, "stair", "stairs");
         count(self.portals, "portal", "portals");
@@ -686,10 +693,11 @@ impl Removal {
             return None;
         }
         let mut edits = Vec::with_capacity(contents.boundaries.len() + contents.floors.len());
-        for &edge in &contents.boundaries {
+        // The two cells either side of a painted side, at its elevation.
+        let beside = |edge: Edge| {
             let [[ax, az], [bx, _]] = edge.endpoints();
             let vertical = ax == bx;
-            let owner = [
+            [
                 (ax, az, if vertical { Side::West } else { Side::North }),
                 if vertical {
                     (ax - 1, az, Side::East)
@@ -698,15 +706,19 @@ impl Removal {
                 },
             ]
             .into_iter()
-            .find_map(|(x, z, side)| {
+            .filter_map(move |(x, z, side)| {
                 let cell = Cell {
                     x: i32::try_from(x).ok()?,
                     z: i32::try_from(z).ok()?,
                     level: edge.level(),
                 };
-                Some((map.at(cell)?, side))
+                Some((cell, side))
             })
-            .expect("a painted side has a floor beside it");
+        };
+        for &edge in &contents.boundaries {
+            let owner = beside(edge)
+                .find_map(|(cell, side)| Some((map.at(cell)?, side)))
+                .expect("a painted side has a floor beside it");
             edits.push(Edit::ClearBoundary(owner.0, owner.1));
         }
         edits.extend(contents.floors.iter().map(|&id| Edit::Erase(id)));
@@ -720,6 +732,17 @@ impl Removal {
                 .boundaries()
                 .keys()
                 .filter(|edge| !selected.contains(edge) && !after.boundaries().contains_key(edge))
+                .count(),
+            shared: contents
+                .boundaries
+                .iter()
+                .filter(|&&edge| {
+                    // On the edge of a floor going away, facing one that stays.
+                    let floors: Vec<_> =
+                        beside(edge).filter_map(|(cell, _)| map.at(cell)).collect();
+                    floors.iter().any(|id| erased.contains(id))
+                        && floors.iter().any(|id| !erased.contains(id))
+                })
                 .count(),
             start: map.start().is_some_and(|id| erased.contains(&id)),
             anchors: map

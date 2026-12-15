@@ -232,7 +232,7 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
             menu_action(ui, editor, Action::Cut, "Cut", selected);
             menu_action(ui, editor, Action::Paste, "Paste", copied);
             menu_action(ui, editor, Action::Delete, "Delete selection", selected);
-            menu_action(ui, editor, Action::ClearSelection, "Clear selection", selected);
+            menu_action(ui, editor, Action::ClearSelection, "Clear Select area", selected);
             ui.separator();
             menu_action(ui, editor, Action::Rotate, "Turn copy right", copied);
             menu_action(ui, editor, Action::Mirror, "Mirror copy", copied);
@@ -255,7 +255,7 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
                 .selection(editor.session.map_id())
                 .is_some();
             if ui
-                .add_enabled(selected, Button::new("Frame selection"))
+                .add_enabled(selected, Button::new("Frame Select area"))
                 .clicked()
             {
                 editor.session.cancel_stroke();

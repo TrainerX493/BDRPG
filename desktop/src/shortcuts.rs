@@ -80,6 +80,20 @@ struct Binding {
 
 const RUN: &str = "Preview run";
 
+/// Actions added after shortcut files were first saved. A file from before then may have given
+/// their default keys to something else, so they step aside instead of rejecting the file.
+const NEWER: [&str; 9] = [
+    RUN,
+    "Select",
+    "Copy",
+    "Cut",
+    "Paste",
+    "Delete selection",
+    "Turn copy right",
+    "Mirror copy",
+    "Clear Select area",
+];
+
 fn defaults() -> Vec<Binding> {
     use Action::*;
     let command = Modifiers::COMMAND;
@@ -110,7 +124,7 @@ fn defaults() -> Vec<Binding> {
         bind(Delete, "Delete selection", Modifiers::NONE, Key::Delete),
         bind(Rotate, "Turn copy right", Modifiers::NONE, Key::R),
         bind(Mirror, "Mirror copy", Modifiers::NONE, Key::H),
-        bind(ClearSelection, "Clear selection", command, Key::D),
+        bind(ClearSelection, "Clear Select area", command, Key::D),
     ]);
     for (control, key, name) in [
         (Control::Forward, Key::ArrowUp, "Preview forward"),
@@ -375,13 +389,22 @@ fn parse_shortcut(value: &str) -> Option<KeyboardShortcut> {
     Some(KeyboardShortcut::new(modifiers, key))
 }
 
-fn read(path: &Path, project: &Path) -> Result<Vec<Binding>, String> {
+fn join_and(parts: &[String]) -> String {
+    match parts {
+        [] => String::new(),
+        [one] => one.clone(),
+        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+    }
+}
+
+/// The bindings, and the newer actions moved off a key the file already uses.
+fn read(path: &Path, project: &Path) -> Result<(Vec<Binding>, Vec<String>), String> {
     check_directory(path.parent().unwrap(), project).map_err(|e| e.to_string())?;
     let mut bindings = defaults();
     match fs::symlink_metadata(path) {
         Ok(metadata) if !metadata.is_file() => return Err("Expected a regular file".into()),
         Ok(_) => {}
-        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(bindings),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok((bindings, Vec::new())),
         Err(e) => return Err(e.to_string()),
     }
     let text = fs::read_to_string(path).map_err(|e| e.to_string())?;
@@ -399,10 +422,23 @@ fn read(path: &Path, project: &Path) -> Result<Vec<Binding>, String> {
         binding.shortcut =
             parse_shortcut(value).ok_or_else(|| format!("Invalid shortcut for {name}"))?;
     }
-    if !seen.contains(&RUN) {
-        // Only the four older Preview bindings can occupy an arrow combination.
-        let action = Action::Preview(Control::Run);
-        let run = [
+    // A newer action the file doesn't name keeps its default key, unless the file gave that key
+    // to something else: then it moves to the first free modifier on the same key.
+    let mut moved = Vec::new();
+    for index in 0..bindings.len() {
+        let Binding {
+            action,
+            name,
+            shortcut,
+        } = bindings[index];
+        if !NEWER.contains(&name)
+            || seen.contains(&name)
+            || validate(&bindings, action, shortcut).is_ok()
+        {
+            continue;
+        }
+        let free = [
+            shortcut.modifiers,
             Modifiers::SHIFT,
             Modifiers::COMMAND,
             Modifiers::ALT,
@@ -410,24 +446,26 @@ fn read(path: &Path, project: &Path) -> Result<Vec<Binding>, String> {
             Modifiers::ALT | Modifiers::SHIFT,
         ]
         .into_iter()
-        .map(|mods| KeyboardShortcut::new(mods, Key::ArrowUp))
+        .map(|mods| KeyboardShortcut::new(mods, shortcut.logical_key))
         .find(|&key| validate(&bindings, action, key).is_ok())
-        .ok_or("No free Up shortcut for Preview run")?;
-        bindings
-            .iter_mut()
-            .find(|b| b.action == action)
-            .unwrap()
-            .shortcut = run;
+        .ok_or_else(|| format!("No free {} shortcut for {name}", display(shortcut)))?;
+        bindings[index].shortcut = free;
+        // The newer Preview run binding moved quietly before; keep it that way.
+        if name != RUN {
+            moved.push(format!("{name} uses {}", display(free)));
+        }
     }
     for binding in &bindings {
         validate(&bindings, binding.action, binding.shortcut)?;
     }
-    Ok(bindings)
+    Ok((bindings, moved))
 }
 
 pub struct Keymap {
     bindings: Vec<Binding>,
     path: Result<PathBuf, String>,
+    /// Said once in the status line: which newer actions moved off a key the file already uses.
+    pub notice: Option<String>,
 }
 
 impl Keymap {
@@ -435,6 +473,7 @@ impl Keymap {
         Self {
             bindings: defaults(),
             path: Err("Capture uses default shortcuts".into()),
+            notice: None,
         }
     }
 
@@ -444,14 +483,27 @@ impl Keymap {
 
     pub(crate) fn from_path(path: Result<PathBuf, String>, project: &Path) -> Self {
         let mut bindings = defaults();
+        let mut notice = None;
         let path = path.and_then(|path| {
-            bindings = read(&path, project).map_err(|e| format!("{} — {e}", path.display()))?;
+            let moved;
+            (bindings, moved) =
+                read(&path, project).map_err(|e| format!("{} — {e}", path.display()))?;
+            if !moved.is_empty() {
+                notice = Some(format!(
+                    "Your saved shortcuts already used some new keys, so {}. Change them in Edit > Shortcuts",
+                    join_and(&moved)
+                ));
+            }
             Ok(path)
         });
         if let Err(e) = &path {
             eprintln!("Using default shortcuts. {e}");
         }
-        Self { bindings, path }
+        Self {
+            bindings,
+            path,
+            notice,
+        }
     }
 
     fn binding(&self, action: Action) -> KeyboardShortcut {
@@ -483,7 +535,7 @@ impl Keymap {
 
     fn save(&mut self, bindings: &[Binding], project: &Path) -> Result<(), String> {
         let path = self.path.as_ref().map_err(Clone::clone)?;
-        if read(path, project)? != self.bindings {
+        if read(path, project)?.0 != self.bindings {
             return Err("Shortcuts changed on disk. Restart the editor before saving.".into());
         }
         let write = || -> io::Result<()> {
@@ -697,6 +749,51 @@ pub(crate) mod tests {
         assert!(validate(&reopened.bindings, Action::Palette, up).is_err());
         let delete = KeyboardShortcut::new(Modifiers::NONE, Key::Delete);
         assert!(validate(&reopened.bindings, forward, delete).is_err());
+    }
+
+    #[test]
+    fn an_older_file_keeps_its_keys_and_new_actions_move_aside_with_a_notice() {
+        let root = tempfile::tempdir().unwrap();
+        let project = root.path().join("project");
+        fs::create_dir(&project).unwrap();
+        let path = root.path().join("shortcuts.conf");
+        // Written before Select, Mirror and Delete selection had keys.
+        let previous = "Wall=M\nDoor=H\nErase=Delete\n";
+        fs::write(&path, previous).unwrap();
+        let keys = Keymap::from_path(Ok(path.clone()), &project);
+        assert!(keys.path.is_ok());
+        assert_eq!(keys.hint(Action::Brush(Tool::Wall)), "M");
+        assert_eq!(keys.hint(Action::Brush(Tool::Door)), "H");
+        assert_eq!(keys.hint(Action::Brush(Tool::Erase)), "Delete");
+        assert_eq!(keys.hint(Action::Brush(Tool::Select)), "Shift+M");
+        assert_eq!(keys.hint(Action::Mirror), "Shift+H");
+        assert_eq!(keys.hint(Action::Delete), "Shift+Delete");
+        // Untouched defaults stay where they were.
+        assert_eq!(keys.hint(Action::Rotate), "R");
+        assert_eq!(
+            keys.notice.as_deref(),
+            Some(
+                "Your saved shortcuts already used some new keys, so Select uses Shift+M, \
+                 Delete selection uses Shift+Delete and Mirror copy uses Shift+H. \
+                 Change them in Edit > Shortcuts"
+            )
+        );
+        assert_eq!(fs::read_to_string(&path).unwrap(), previous);
+        for name in NEWER {
+            assert!(defaults().iter().any(|b| b.name == name), "{name}");
+        }
+        // The editor says so once, in the status line.
+        let session = Session::create(&root.path().join("work")).unwrap();
+        let editor = Editor::new(session, keys, None, None);
+        assert!(editor
+            .message
+            .as_deref()
+            .unwrap()
+            .contains("Select uses Shift+M"));
+        assert!(editor.keymap.notice.is_none());
+        // A file whose keys clash with nothing new moves nothing and says nothing.
+        fs::write(&path, "Wall=J\n").unwrap();
+        assert!(Keymap::from_path(Ok(path), &project).notice.is_none());
     }
 
     #[test]

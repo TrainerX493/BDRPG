@@ -399,6 +399,15 @@ fn a_copy_leaves_out_stairs_portals_surfaces_anchors_and_the_start() {
                     offset: [0, 0],
                 },
             )),
+            // Over the same cell one elevation up: outside the selection's heights.
+            Edit::Layout(LayoutEdit::AddSurface(
+                SurfaceId(2),
+                Surface {
+                    min: [0, 0],
+                    max: [2, 2],
+                    level: Elevation::from_level(1),
+                },
+            )),
         ],
     );
     let copy = Clipboard::copy(&source, &active((0, 0), (0, 0)), tenths(0)).unwrap();
@@ -502,6 +511,19 @@ fn a_blocked_paste_changes_nothing_and_says_why() {
         editor.paste((20, 0)),
         Err(PasteError::Blocked(Problem::NotEditable(_)))
     ));
+    // Sides alone are checked too, before anything else about them.
+    editor.elevation = Elevation::from_level(0);
+    assert!(editor.copy(&Selection {
+        filter: Filter {
+            floors: false,
+            boundaries: true
+        },
+        ..active((0, 0), (1, 0))
+    }));
+    editor.elevation = Elevation::from_level(13);
+    let high = editor.placement((20, 0)).unwrap();
+    assert!(matches!(high.problems[..], [Problem::NotEditable(_)]));
+    assert_eq!(high.boundaries[0].2, SideState::Blocked);
     assert_eq!(editor.map().dungeon(), &map);
     assert_eq!(editor.revision(), 0);
     assert!(!editor.can_undo());
@@ -563,6 +585,13 @@ fn deleting_a_selection_names_what_goes_with_it_and_is_one_undo_step() {
         &[cell(0, 0, 0), cell(1, 0, 0), cell(0, 1, 10)],
         &[
             Edit::SetStart(Some(NodeId(1))),
+            Edit::Layout(LayoutEdit::AddAnchor(
+                bdrpg::layout::AnchorId(1),
+                Anchor {
+                    owner: SurfaceRef::Floor(NodeId(1)),
+                    offset: [0, 0],
+                },
+            )),
             // Shared between a selected floor and one that stays.
             Edit::SetBoundary(NodeId(1), Side::East, side(1, BoundaryKind::Door)),
             Edit::AddTransition(Transition {
@@ -588,17 +617,48 @@ fn deleting_a_selection_names_what_goes_with_it_and_is_one_undo_step() {
         removal.dependents,
         Dependents {
             stairs: 1,
+            anchors: 1,
             start: true,
             ..Dependents::default()
         }
     );
     assert_eq!(
         removal.dependents.describe().as_deref(),
-        Some("1 stair and the Start")
+        Some("1 stair, 1 anchor and the Start")
     );
-    // With both floors, the door between them goes too.
+    // Selecting the floor and its sides takes the door, which the floor east of it shares: ask.
+    let room = editor.removal(&active((0, 0), (0, 0))).unwrap();
+    assert_eq!((room.floors, room.boundaries), (1, 1));
+    assert_eq!(
+        room.dependents,
+        Dependents {
+            shared: 1,
+            stairs: 1,
+            anchors: 1,
+            start: true,
+            ..Dependents::default()
+        }
+    );
+    assert_eq!(
+        room.dependents.describe().as_deref(),
+        Some("1 wall, door or opening shared with an unselected floor, 1 stair, 1 anchor and the Start")
+    );
+    // With both floors, the door between them goes too, and nothing else needs it.
     let both = editor.removal(&active((0, 0), (1, 0))).unwrap();
     assert_eq!(both.boundaries, 1);
+    assert_eq!(both.dependents.shared, 0);
+    // Sides alone are only what was asked for.
+    let sides = editor
+        .removal(&Selection {
+            filter: Filter {
+                floors: false,
+                boundaries: true,
+            },
+            ..active((0, 0), (0, 0))
+        })
+        .unwrap();
+    assert_eq!(sides.boundaries, 1);
+    assert!(!sides.dependents.any());
     let lone = editor
         .removal(&Selection {
             filter: floors.filter,

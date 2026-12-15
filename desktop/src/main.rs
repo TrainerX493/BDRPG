@@ -248,6 +248,8 @@ impl Editor {
         view: Option<View>,
         bench: Option<bench::Bench>,
     ) -> Self {
+        let mut keymap = keymap;
+        let message = keymap.notice.take();
         Self {
             selected: session.map_id(),
             tabs: workspace::MapTabs::new(session.map_id()),
@@ -255,7 +257,7 @@ impl Editor {
             keymap,
             session,
             canvas: Canvas::new(view),
-            message: None,
+            message,
             was_focused: true,
             bench,
             tour: None,
