@@ -1,0 +1,95 @@
+{
+  "camera": {
+    "center": [
+      1.5,
+      1.75
+    ],
+    "viewport_points": [
+      210.34375,
+      88.0,
+      290.3125,
+      401.0
+    ],
+    "zoom": 33.0
+  },
+  "commit": "d064a1825090c1b3eb5cd86c23d63fb81681e126",
+  "dirty": false,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Attached Wall and Ordinary Grade",
+  "overlays": {
+    "clearance": null,
+    "collision": null,
+    "color_elevations": true,
+    "diagnostic_markers": true,
+    "generated_walls": true,
+    "grid": true,
+    "grid_visible": true,
+    "navigation": false
+  },
+  "png_blake3": "2381d2f6bad975ee8355a7730629d97a5ed26a6504a0a483d9fbfe5daf6a5011",
+  "png_crc32": 3652311077,
+  "preset": "explicit",
+  "preview_3d": {
+    "fps": 12,
+    "frames": 37,
+    "sample": {
+      "actor": {
+        "center_m": [
+          1.875,
+          0.25,
+          0.375
+        ],
+        "node": 3
+      },
+      "camera": {
+        "eye_m": [
+          1.875,
+          1.9,
+          0.375
+        ],
+        "yaw_rad": 0.0
+      },
+      "cause": null,
+      "collision": "walk",
+      "edge": {
+        "from": 2,
+        "kind": "walk",
+        "to": 3
+      },
+      "frame": 18,
+      "input": 3,
+      "permission": true,
+      "sample": 9,
+      "seed": 750250,
+      "step": 2,
+      "verdict": "moved"
+    },
+    "script_blake3": "1b664524e09b0d4aa11cdbe04a5ac29f6c7cb943e7c6c3098340e8837e55c804",
+    "viewport_points": [
+      509.65625,
+      52.0,
+      393.0,
+      221.0625
+    ]
+  },
+  "project": "fixtures/walk-smooth",
+  "project_label": "walk-smooth",
+  "renderer": {
+    "backend": "Vulkan",
+    "driver": "Intel open-source Mesa driver",
+    "driver_info": "Mesa 26.3.1-arch1.3",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+  },
+  "scale": 1.5,
+  "seed": 750250,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": 2,
+  "size": [
+    1366,
+    768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "496cd0f970e6630d0524e03133f33cd28a323a5741ab8ca98be2cba647b495be"
+}

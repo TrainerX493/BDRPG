@@ -1,0 +1,91 @@
+{
+  "camera": {
+    "center": [
+      0.5,
+      0.5
+    ],
+    "viewport_points": [
+      210.0,
+      67.0,
+      660.0,
+      630.0
+    ],
+    "zoom": 35.0
+  },
+  "commit": "d064a1825090c1b3eb5cd86c23d63fb81681e126",
+  "dirty": false,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Low Door and Side Walls",
+  "overlays": {
+    "clearance": null,
+    "collision": null,
+    "color_elevations": true,
+    "diagnostic_markers": true,
+    "generated_walls": true,
+    "grid": true,
+    "grid_visible": true,
+    "navigation": false
+  },
+  "png_blake3": "f03554d3213c83cb3947d6038508932ccb98cae1056a8ca1c22fc7d20a679e59",
+  "png_crc32": 4117043156,
+  "preset": "explicit",
+  "preview_3d": {
+    "fps": 12,
+    "frames": 19,
+    "sample": {
+      "actor": {
+        "center_m": [
+          1.0,
+          0.0,
+          3.0
+        ],
+        "node": 3
+      },
+      "camera": {
+        "eye_m": [
+          1.0,
+          1.65,
+          3.0
+        ],
+        "yaw_rad": 0.0
+      },
+      "cause": null,
+      "collision": null,
+      "edge": null,
+      "frame": 0,
+      "input": null,
+      "permission": null,
+      "sample": 0,
+      "seed": 1650,
+      "step": 0,
+      "verdict": "start"
+    },
+    "script_blake3": "e03cfa6e1721f62b25224e741aaa62796d67294b3c5f844754d98c6293991540",
+    "viewport_points": [
+      879.0,
+      52.0,
+      393.0,
+      221.0625
+    ]
+  },
+  "project": "fixtures/door-control",
+  "project_label": "door-control",
+  "renderer": {
+    "backend": "Vulkan",
+    "driver": "Intel open-source Mesa driver",
+    "driver_info": "Mesa 26.3.1-arch1.3",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+  },
+  "scale": 1.0,
+  "seed": 1650,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": 0,
+  "size": [
+    1280,
+    720
+  ],
+  "theme": "light",
+  "visible_input_blake3": "073e7b2fb578984947f79fb953bbe8485dadd621d4115018d6f5f0264b8ae1d9"
+}
