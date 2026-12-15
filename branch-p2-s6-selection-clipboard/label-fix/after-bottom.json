@@ -1,0 +1,72 @@
+{
+  "camera": {
+    "center": [
+      13.0,
+      9.0
+    ],
+    "viewport_points": [
+      210.0,
+      46.0,
+      926.0,
+      699.0
+    ],
+    "zoom": 24.0
+  },
+  "commit": "bfb5dbe4b8f8c9d16d35abdcb52ed8493a5b57e6",
+  "dirty": true,
+  "elevation": 0,
+  "map": 1,
+  "map_label": "Lantern Abbey",
+  "overlays": {
+    "clearance": null,
+    "collision": null,
+    "color_elevations": false,
+    "diagnostic_markers": true,
+    "generated_walls": true,
+    "grid": true,
+    "grid_visible": true,
+    "navigation": false
+  },
+  "paste": {
+    "degrees": 90,
+    "mirrored": false,
+    "pointer": [
+      24.0,
+      21.0
+    ],
+    "problems": 0,
+    "valid": true
+  },
+  "png_blake3": "c1cfecbc6550c57714d19666d0ed50ecfd6913a97b35436faa3957bf0b0c404e",
+  "preset": "explicit",
+  "preview_3d": null,
+  "project": "/home/claude/fx/lantern-abbey",
+  "project_label": "lantern-abbey",
+  "renderer": {
+    "backend": "Vulkan",
+    "driver": "llvmpipe",
+    "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+    "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.0,
+  "seed": null,
+  "selection": {
+    "cells": [
+      1,
+      1,
+      4,
+      5
+    ],
+    "floors": 15,
+    "sides": 1
+  },
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+    1366,
+    768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "794690f1ac78171c92e88e2cbc4e08990df9cc46c3738226aa2d9f3f09105d4f"
+}
