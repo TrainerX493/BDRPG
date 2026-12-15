@@ -45,6 +45,118 @@ fn seed(root: &Path, name: &str, manifest: &Value) -> PathBuf {
     directory
 }
 
+fn manifest_stamp(directory: &Path) -> (u64, Vec<u8>) {
+    let path = directory.join("project.json");
+    (fs::metadata(&path).unwrap().ino(), fs::read(path).unwrap())
+}
+
+fn wrong_document(result: Result<Option<std::io::Error>, CopySaveError>) {
+    assert!(matches!(
+        result,
+        Err(CopySaveError::NotSaved(err)) if err.kind() == std::io::ErrorKind::InvalidInput
+    ));
+}
+
+#[test]
+fn independently_created_identical_documents_cannot_swap_bindings() {
+    let root = TestDir::new();
+    let (left, left_path, mut left_bound) = copy(&root.0, "Left");
+    let (mut right, right_path, mut right_bound) = copy(&root.0, "Right");
+    let before = manifest_stamp(&right_path);
+    assert_eq!(manifest_stamp(&left_path).1, before.1);
+
+    wrong_document(left.save_inside_copy(&mut right_bound));
+    assert_eq!(manifest_stamp(&right_path), before);
+    assert_eq!(fs::read_dir(&right_path).unwrap().count(), 1);
+
+    // Moving the document does not detach its own binding.
+    let mut left = Box::new(left);
+    assert!(left.rename_map(MapId(1), "Left path".into()));
+    assert!(left.save_inside_copy(&mut left_bound).unwrap().is_none());
+    assert!(right.rename_map(MapId(1), "Right path".into()));
+    assert!(right.save_inside_copy(&mut right_bound).unwrap().is_none());
+    let reopened = Project::open(&left_path).unwrap();
+    let map = &reopened.maps()[&MapId(1)];
+    assert_eq!(map.name, "Left path");
+    assert_eq!(map.dungeon().floors()[&NodeId(1)].level.tenths(), 6);
+    assert_eq!(
+        Project::open(&right_path).unwrap().maps()[&MapId(1)].name,
+        "Right path"
+    );
+}
+
+#[test]
+fn an_independently_reopened_binding_stays_with_its_own_document() {
+    let root = TestDir::new();
+    let (mut left, _, _bound) = copy(&root.0, "Left");
+    let (_, right_path, _bound) = copy(&root.0, "Right");
+    let (mut right, _, right_bound) = Project::open_with_copy(&right_path).unwrap();
+    let mut right_bound = right_bound.unwrap();
+    let before = manifest_stamp(&right_path);
+    assert!(left.rename_map(MapId(1), "Unrelated".into()));
+    wrong_document(left.save_inside_copy(&mut right_bound));
+    assert_eq!(manifest_stamp(&right_path), before);
+    assert_eq!(fs::read_dir(&right_path).unwrap().count(), 1);
+    assert!(right.rename_map(MapId(1), "Reopened".into()));
+    assert!(right.save_inside_copy(&mut right_bound).unwrap().is_none());
+    assert_eq!(
+        Project::open(&right_path).unwrap().maps()[&MapId(1)].name,
+        "Reopened"
+    );
+}
+
+#[test]
+fn a_stale_model_cannot_borrow_a_fresh_binding_for_the_same_path() {
+    let root = TestDir::new();
+    let (mut current, path, mut current_bound) = copy(&root.0, "Walk");
+    let (mut stale, _, stale_bound) = Project::open_with_copy(&path).unwrap();
+    assert!(current.rename_map(MapId(1), "Current".into()));
+    current.save_inside_copy(&mut current_bound).unwrap();
+    assert!(stale.rename_map(MapId(1), "Stale".into()));
+    assert!(matches!(
+        stale.save_inside_copy(&mut stale_bound.unwrap()),
+        Err(CopySaveError::Changed)
+    ));
+
+    let (mut reopened, _, fresh_bound) = Project::open_with_copy(&path).unwrap();
+    let mut fresh_bound = fresh_bound.unwrap();
+    let saved = manifest_stamp(&path);
+    wrong_document(stale.save_inside_copy(&mut fresh_bound));
+    assert_eq!(manifest_stamp(&path), saved);
+    assert_eq!(fs::read_dir(&path).unwrap().count(), 1);
+    assert!(reopened.rename_map(MapId(1), "Current edit".into()));
+    assert!(reopened
+        .save_inside_copy(&mut fresh_bound)
+        .unwrap()
+        .is_none());
+}
+
+#[test]
+fn deliberately_created_copies_of_one_document_keep_separate_valid_bindings() {
+    let root = TestDir::new();
+    let (mut project, first, mut first_bound) = copy(&root.0, "First");
+    let second = root.0.join("Second");
+    let (mut second_bound, _) = project.create_graded_copy(&second).unwrap();
+    assert!(project.rename_map(MapId(1), "First edit".into()));
+    assert!(project
+        .save_inside_copy(&mut first_bound)
+        .unwrap()
+        .is_none());
+    assert!(project.rename_map(MapId(1), "Second edit".into()));
+    assert!(project
+        .save_inside_copy(&mut second_bound)
+        .unwrap()
+        .is_none());
+    assert_eq!(
+        Project::open(&first).unwrap().maps()[&MapId(1)].name,
+        "First edit"
+    );
+    assert_eq!(
+        Project::open(&second).unwrap().maps()[&MapId(1)].name,
+        "Second edit"
+    );
+}
+
 #[test]
 fn a_fresh_graded_copy_can_be_saved_again_after_reopening_with_whole_levels() {
     let root = TestDir::new();
