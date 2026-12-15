@@ -309,7 +309,9 @@ impl Frame {
                     let crest = matches!(profile, Profile::Crest(_));
                     let top = at_eye + grade * enter;
                     let (d, surface) = if matches!(profile, Profile::Contact(_)) {
-                        if hit < top || hit > high {
+                        // At one depth, span already clips the shared upper edge.
+                        // Rechecking it in world space can drop the boundary row.
+                        if hit < top {
                             continue;
                         }
                         (enter, Face::Vertical)
@@ -594,6 +596,32 @@ mod tests {
             render(&map, [1., 0.05, -0.05], FRAC_PI_2, [81, 61])[(40, 30)],
             VOID
         );
+    }
+
+    #[test]
+    fn both_inside_walls_cover_the_join_with_the_smooth_finish() {
+        let eye = [1., 1.65, 5.];
+        let view = |walls| render(&equal_rises(true, walls).compile(), eye, 0., [768, 432]);
+        let image = view(true);
+        let floor = view(false);
+        let focal = 384. / 40_f64.to_radians().tan();
+        let face = EXTERIOR.lerp_to_gamma(VOID, 0.2);
+        let mut leaks = Vec::new();
+        // The 0.15 m join lands on pixel centers. All three rows miss the
+        // mortar lines. The first floor pixel follows the actual incline.
+        for (left, join, first_floor) in [(304, 348, 354), (307, 343, 347)] {
+            let fog = 0.9 * focal / (383.5 - left as f64) / 48.;
+            let wall = face.lerp_to_gamma(VOID, (fog * (2. - fog)) as f32);
+            for col in [left, 767 - left] {
+                for row in join - 1..=join + 1 {
+                    if image[(col, row)] != wall {
+                        leaks.push((col, row, image[(col, row)], wall));
+                    }
+                }
+                assert_eq!(image[(col, first_floor)], floor[(col, first_floor)]);
+            }
+        }
+        assert!(leaks.is_empty(), "column, row, actual, wall: {leaks:?}");
     }
 
     #[test]
