@@ -19,6 +19,16 @@ const FLOOR: [Color32; 2] = [
 ];
 
 pub(super) fn render(map: &CompiledMap, eye: [f64; 3], yaw: f64, size: [usize; 2]) -> ColorImage {
+    render_sampled(map, eye, yaw, size, size)
+}
+
+pub(super) fn render_sampled(
+    map: &CompiledMap,
+    eye: [f64; 3],
+    yaw: f64,
+    size: [usize; 2],
+    samples: [usize; 2],
+) -> ColorImage {
     let image = ColorImage::filled(size, VOID);
     if image.pixels.is_empty() {
         return image;
@@ -44,6 +54,9 @@ pub(super) fn render(map: &CompiledMap, eye: [f64; 3], yaw: f64, size: [usize; 2
         far,
         rays,
         elevation: f64::from(dims.elevation_mm) / 1000.0,
+        texels_per_pixel: std::array::from_fn(|axis| {
+            size[axis] as f64 / samples[axis].clamp(1, size[axis]) as f64
+        }),
     };
 
     for plan in map.boundaries() {
@@ -217,6 +230,7 @@ struct Frame {
     far: f64,
     rays: Vec<[f64; 2]>,
     elevation: f64,
+    texels_per_pixel: [f64; 2],
 }
 
 impl Frame {
@@ -312,7 +326,21 @@ impl Frame {
             } else {
                 color
             };
-            let guides = wall.then(|| WallGuides::new(self.elevation, self.focal, enter));
+            let guides = wall.then(|| {
+                let (normal_ray, normal_right) = if x_face {
+                    (dx, self.cos)
+                } else {
+                    (dz, self.sin)
+                };
+                WallGuides::new(
+                    self.elevation,
+                    self.focal,
+                    enter,
+                    self.texels_per_pixel,
+                    normal_ray,
+                    normal_right,
+                )
+            });
             for row in span(-high, -low, enter, exit, height, self.focal) {
                 let i = row * width + col;
                 if self.depth[i] <= enter {
@@ -376,7 +404,7 @@ impl Frame {
                         Face::Vertical => {
                             let world_y = y + hit;
                             if let Some(guides) = &guides {
-                                guides.shade(face, world_y)
+                                guides.shade(face, world_y, hit)
                             } else {
                                 courses(
                                     face,
@@ -419,49 +447,93 @@ const TENTHS_PER_LEVEL: f64 = 10.0;
 
 struct WallGuides {
     tenths_per_meter: f64,
+    vertical_footprint: f64,
+    horizontal_footprint_per_meter: f64,
+    at_horizon: GuideBands,
+}
+
+#[derive(Clone, Copy)]
+struct GuideBands {
     pixels_per_tenth: f64,
     minor: f64,
     major: f64,
 }
 
 impl WallGuides {
-    fn new(elevation: f64, focal: f64, depth: f64) -> Self {
+    fn new(
+        elevation: f64,
+        focal: f64,
+        depth: f64,
+        texels_per_pixel: [f64; 2],
+        normal_ray: f64,
+        normal_right: f64,
+    ) -> Self {
         let tenths_per_meter = TENTHS_PER_LEVEL / elevation;
-        let pixels_per_tenth = if depth > 0.0 {
-            focal / (depth * tenths_per_meter)
+        // On a vertical face at constant X or Z, depth is inversely proportional
+        // to the ray's normal component. Bound that change across a half pixel
+        // as well as the ordinary vertical change. If it spans the vanishing
+        // direction, there is no finite footprint for a guide in that sample.
+        let normal = normal_ray.abs();
+        let half_change = (normal_right * texels_per_pixel[0] / (2. * focal)).abs();
+        let remaining = normal - half_change;
+        let (pitch, horizontal_footprint_per_meter) = if depth > 0.0 && remaining > 0.0 {
+            (
+                (focal / (depth * tenths_per_meter)) * (remaining / normal) / texels_per_pixel[1],
+                tenths_per_meter * (2. * half_change / remaining),
+            )
         } else {
-            0.0
+            (0., 0.)
         };
+        Self {
+            tenths_per_meter,
+            vertical_footprint: pitch.recip(),
+            horizontal_footprint_per_meter,
+            at_horizon: GuideBands::new(pitch),
+        }
+    }
+
+    fn shade(&self, face: Color32, world_y: f64, relative_y: f64) -> Color32 {
+        if self.at_horizon.major == 0.0 {
+            return face;
+        }
+        let bands = if self.horizontal_footprint_per_meter == 0.0 {
+            self.at_horizon
+        } else {
+            let footprint =
+                self.vertical_footprint + self.horizontal_footprint_per_meter * relative_y.abs();
+            GuideBands::new(footprint.recip())
+        };
+        if bands.major == 0.0 {
+            return face;
+        }
+        let height = world_y * self.tenths_per_meter;
+        let coverage = |line: f64, edge: f64| {
+            (edge - (height - line).abs() * bands.pixels_per_tenth).clamp(0.0, 1.0)
+        };
+        let whole = (height / TENTHS_PER_LEVEL).round() * TENTHS_PER_LEVEL;
+        let mut shade = bands.major * coverage(whole, 1.3);
+        if bands.minor > 0.0 {
+            let tenth = height.round();
+            if tenth != whole {
+                shade = shade.max(bands.minor * coverage(tenth, 1.1));
+            }
+        }
+        face.lerp_to_gamma(VOID, shade as f32)
+    }
+}
+
+impl GuideBands {
+    fn new(pixels_per_tenth: f64) -> Self {
         // Fade each fixed pitch separately instead of switching to a coarser grid.
         let fade = |pitch: f64| {
             let t = ((pitch - 2.0_f64) * 0.5).clamp(0.0, 1.0);
             t * t * (3.0 - 2.0 * t)
         };
         Self {
-            tenths_per_meter,
             pixels_per_tenth,
             minor: 0.25 * fade(pixels_per_tenth),
             major: 0.48 * fade(pixels_per_tenth * TENTHS_PER_LEVEL),
         }
-    }
-
-    fn shade(&self, face: Color32, world_y: f64) -> Color32 {
-        if self.major == 0.0 {
-            return face;
-        }
-        let height = world_y * self.tenths_per_meter;
-        let coverage = |line: f64, edge: f64| {
-            (edge - (height - line).abs() * self.pixels_per_tenth).clamp(0.0, 1.0)
-        };
-        let whole = (height / TENTHS_PER_LEVEL).round() * TENTHS_PER_LEVEL;
-        let mut shade = self.major * coverage(whole, 1.3);
-        if self.minor > 0.0 {
-            let tenth = height.round();
-            if tenth != whole {
-                shade = shade.max(self.minor * coverage(tenth, 1.1));
-            }
-        }
-        face.lerp_to_gamma(VOID, shade as f32)
     }
 }
 
@@ -649,6 +721,74 @@ mod tests {
         );
         let far = 35.;
         assert_eq!(at(far, 0.25), at(far, 0.1375), "unresolved major too");
+    }
+
+    #[test]
+    fn oblique_wall_guides_use_both_screen_axes_on_both_mirrors() {
+        let size = [481, 271];
+        let focal = 240.5 / 40_f64.to_radians().tan();
+        let depth = 2.75;
+        let row = 257;
+        for (cell, side, hit, straight) in [
+            (at(0, -1, -20), Side::South, [1., 0.1], 0.),
+            (at(-1, 0, -20), Side::East, [0.1, 1.], -FRAC_PI_2),
+        ] {
+            let map = Dungeon::default()
+                .edited(&[Edit::Paint(NodeId(1), cell), wall(NodeId(1), side, 1)])
+                .unwrap()
+                .compile();
+            let at = |yaw: f64, y: f64| {
+                let (sin, cos) = yaw.sin_cos();
+                let eye = [
+                    hit[0] - sin * depth,
+                    y + (row as f64 - 135.) * depth / focal,
+                    hit[1] + cos * depth,
+                ];
+                let image = render(&map, eye, yaw, size);
+                let shade = image[(240, row)];
+                assert_ne!(shade, VOID, "{side:?} {yaw:.3}: wall at {y}");
+                shade.r()
+            };
+            let minor = 0.325;
+            let gap = 0.3375;
+            assert!(at(straight, minor) + 3 < at(straight, gap));
+            for turn in [-70_f64, 70.] {
+                let yaw = straight + turn.to_radians();
+                assert_eq!(at(yaw, minor), at(yaw, gap), "{side:?} at {turn}°");
+                assert!(at(yaw, 0.25) + 8 < at(yaw, gap), "{side:?} at {turn}°");
+            }
+        }
+    }
+
+    #[test]
+    fn oblique_wall_guides_resolve_on_the_near_region_without_false_far_lines() {
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), at(0, -1, -20)),
+                Edit::Paint(NodeId(2), at(1, -1, -20)),
+                wall(NodeId(1), Side::South, 1),
+                wall(NodeId(2), Side::South, 2),
+            ])
+            .unwrap()
+            .compile();
+        let size = [481, 271];
+        let focal = 240.5 / 40_f64.to_radians().tan();
+        for (degrees, eye_x, near, far) in [(60_f64, 0.8, 150, 290), (-60., 3.2, 330, 190)] {
+            let yaw = degrees.to_radians();
+            let (sin, cos) = yaw.sin_cos();
+            let depth = |col: usize| (cos - sin * (col as f64 - 240.) / focal).recip();
+            let eye_y = 0.325 + 53. * depth(far) / focal;
+            let image = render(&map, [eye_x, eye_y, 1.1], yaw, size);
+            let at = |col: usize, y: f64| {
+                let row = (135. + focal * (eye_y - y) / depth(col)).round() as usize;
+                let shade = image[(col, row)];
+                assert_ne!(shade, VOID, "{degrees}° wall at {col}, {y}");
+                shade.r()
+            };
+            assert!(at(near, 0.325) + 10 < at(near, 0.3375), "{degrees}° near");
+            assert_eq!(at(far, 0.325), at(far, 0.3375), "{degrees}° far");
+            assert!(at(far, 0.25) + 10 < at(far, 0.3375), "{degrees}° far major");
+        }
     }
 
     #[test]
@@ -913,12 +1053,13 @@ mod tests {
         for (left, join, first_floor) in [(304, 348, 354), (307, 343, 347)] {
             let depth = 0.9 * focal / (383.5 - left as f64);
             let fog = depth / 48.;
-            let guides = WallGuides::new(0.25, focal, depth);
             for col in [left, 767 - left] {
+                let normal_ray = (col as f64 - 383.5) / focal;
+                let guides = WallGuides::new(0.25, focal, depth, [1.; 2], normal_ray, 1.);
                 for row in join - 1..=join + 1 {
-                    let y = eye[1] + (215.5 - row as f64) / focal * depth;
+                    let relative_y = (215.5 - row as f64) / focal * depth;
                     let wall = guides
-                        .shade(face, y)
+                        .shade(face, eye[1] + relative_y, relative_y)
                         .lerp_to_gamma(VOID, (fog * (2. - fog)) as f32);
                     if image[(col, row)] != wall {
                         leaks.push((col, row, image[(col, row)], wall));

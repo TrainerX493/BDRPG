@@ -19,21 +19,41 @@ use std::path::Path;
 #[derive(Default)]
 struct View {
     image: Option<(Pose, TextureHandle)>,
+    sampling: ViewSampling,
+}
+
+#[derive(Clone, Copy, Default, PartialEq)]
+struct ViewSampling {
+    raster: [usize; 2],
+    samples: [usize; 2],
 }
 
 impl View {
     fn show(&mut self, ui: &mut egui::Ui, map: &CompiledMap, pose: Pose, size: egui::Vec2) -> Rect {
-        let w = (2. * size.x * ui.pixels_per_point())
-            .ceil()
-            .clamp(16., 768.) as usize;
-        let render = || scene::render(map, pose.eye, pose.yaw, [w, w * 9 / 16]);
+        let pixels = size * ui.pixels_per_point();
+        let width = (2. * pixels.x).ceil().clamp(16., 768.) as usize;
+        let raster = [width, width * 9 / 16];
+        // A larger paint rectangle cannot recover details missing from the texture.
+        // Keep the physical sampling budget in the cache key even at the raster cap.
+        let samples = [pixels.x, pixels.y].map(|extent| (extent.round() as usize).max(1));
+        let samples = std::array::from_fn(|axis| samples[axis].min(raster[axis]));
+        let sampling = ViewSampling { raster, samples };
+        let render = || {
+            if samples == raster {
+                scene::render(map, pose.eye, pose.yaw, raster)
+            } else {
+                scene::render_sampled(map, pose.eye, pose.yaw, raster, samples)
+            }
+        };
         let opts = egui::TextureOptions::LINEAR;
-        let (previous, texture) = self
-            .image
-            .get_or_insert_with(|| (pose, ui.ctx().load_texture("preview", render(), opts)));
-        if *previous != pose || texture.size()[0] != w {
+        let (previous, texture) = self.image.get_or_insert_with(|| {
+            self.sampling = sampling;
+            (pose, ui.ctx().load_texture("preview", render(), opts))
+        });
+        if *previous != pose || self.sampling != sampling {
             texture.set(render(), opts);
             *previous = pose;
+            self.sampling = sampling;
         }
         ui.image((texture.id(), size)).rect
     }
@@ -289,5 +309,170 @@ fn the_dock_stays_stable_between_frame_readbacks() {
                 assert!(tour.advance());
             }
         }
+    }
+}
+
+#[cfg(test)]
+fn draw_wall_preview_at(
+    ctx: &egui::Context,
+    view: &mut View,
+    map: &CompiledMap,
+    pose: Pose,
+    width: f32,
+    scale: f32,
+) -> egui::FullOutput {
+    let mut input = egui::RawInput {
+        screen_rect: Some(Rect::from_min_size(pos2(0., 0.), vec2(1200., 800.))),
+        ..Default::default()
+    };
+    input
+        .viewports
+        .get_mut(&egui::ViewportId::ROOT)
+        .unwrap()
+        .native_pixels_per_point = Some(scale);
+    ctx.run_ui(input, |ui| {
+        let rect = view.show(ui, map, pose, vec2(width, width * 9. / 16.));
+        assert!((rect.width() * ui.pixels_per_point() - width * scale).abs() < 0.01);
+    })
+}
+
+#[cfg(test)]
+fn lateral_wall_preview(
+    elevation_mm: u32,
+    observer_level_tenths: i32,
+    observer_z: i32,
+) -> (CompiledMap, Pose) {
+    use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
+    use bdrpg::metrics::Dimensions;
+    use bdrpg::spatial::{Cell, Elevation, Side};
+
+    let dims = Dimensions {
+        cell_mm: 1600,
+        elevation_mm,
+        ..Dimensions::default()
+    };
+    let observer = NodeId(1);
+    let backing = NodeId(2);
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::SetDimensions(dims),
+            Edit::Paint(
+                observer,
+                Cell {
+                    x: 1,
+                    z: observer_z,
+                    level: Elevation::from_tenths(observer_level_tenths).unwrap(),
+                },
+            ),
+            Edit::Paint(backing, Cell::new(1, -1, -2)),
+            Edit::SetBoundary(
+                backing,
+                Side::South,
+                Boundary {
+                    id: BoundaryId(1),
+                    kind: BoundaryKind::Wall,
+                },
+            ),
+        ])
+        .unwrap()
+        .compile();
+    assert!(map.try_preview_at(observer).is_ok());
+    let mut eye = map.standing_center(observer).unwrap();
+    eye[1] += f64::from(dims.eye_mm) / 1000.;
+    assert!((eye[1] - 0.75).abs() < 1e-12);
+    (map, Pose { eye, yaw: 0. })
+}
+
+#[cfg(test)]
+fn wall_guide_samples_at(
+    elevation_mm: u32,
+    observer_level_tenths: i32,
+    observer_z: i32,
+    scale: f32,
+) -> [u8; 3] {
+    let (map, pose) = lateral_wall_preview(elevation_mm, observer_level_tenths, observer_z);
+    let mut view = View::default();
+    let output = draw_wall_preview_at(
+        &egui::Context::default(),
+        &mut view,
+        &map,
+        pose,
+        393.,
+        scale,
+    );
+    let (_, texture) = view.image.as_ref().unwrap();
+    let egui::ImageData::Color(image) = &output.textures_delta.set[&texture.id()][0].image;
+    assert_eq!(image.size, [768, 432]);
+    let focal = 384. / 40_f64.to_radians().tan();
+    let depth = pose.eye[2] - 0.1;
+    let marks = [0.125, 0.1375, 0.25].map(|y| {
+        let row = (215.5 + focal * (pose.eye[1] - y) / depth).round() as usize;
+        image[(384, row)].r()
+    });
+    assert!(
+        marks.iter().all(|&channel| channel > 50),
+        "visible wall: {marks:?}"
+    );
+    output.drop_without_applying_deltas();
+    marks
+}
+
+#[test]
+fn the_dock_fades_unresolved_minors_at_the_painted_size() {
+    let enlarged = 768. / 393.;
+    let [minor, gap, whole] = wall_guide_samples_at(250, -36, 2, 1.);
+    assert_eq!(minor, gap, "1.50 physical pixels per tenth");
+    assert!(
+        whole + 10 < gap,
+        "the 15 px whole-level guide stays visible"
+    );
+    let [minor, gap, _] = wall_guide_samples_at(250, -36, 2, enlarged);
+    assert!(minor + 3 < gap, "2.93 physical pixels per tenth");
+    let [minor, gap, whole] = wall_guide_samples_at(250, -36, 4, 3.);
+    assert_eq!(
+        minor, gap,
+        "enlargement cannot resolve sub-two-texel guides"
+    );
+    assert!(whole + 10 < gap);
+}
+
+#[test]
+fn the_dock_also_fades_unresolved_whole_guides_at_the_painted_size() {
+    let enlarged = 768. / 393.;
+    let [whole, gap, next_whole] = wall_guide_samples_at(25, -360, 2, 1.);
+    assert_eq!(whole, gap, "1.50 physical pixels per whole level");
+    assert_eq!(next_whole, gap);
+    let [whole, gap, _] = wall_guide_samples_at(25, -360, 2, enlarged);
+    assert!(whole + 10 < gap, "2.93 physical pixels per whole level");
+    let [whole, gap, _] = wall_guide_samples_at(25, -360, 2, 3.);
+    assert!(
+        whole + 10 < gap,
+        "enlarging past the cap does not lose resolved guides"
+    );
+}
+
+#[test]
+fn the_capped_dock_refreshes_for_physical_pixels_not_just_texture_size_or_pose() {
+    let (map, pose) = lateral_wall_preview(250, -36, 2);
+    let ctx = egui::Context::default();
+    let mut view = View::default();
+    let mut id = None;
+    for (width, scale, refresh) in [
+        (393., 1., true),
+        (393., 1., false),
+        (431., 1., true),
+        (431., 1., false),
+        (431., 768. / 431., true),
+        (393., 768. / 393., false),
+        (393., 3., false),
+        (393., 1., true),
+    ] {
+        let output = draw_wall_preview_at(&ctx, &mut view, &map, pose, width, scale);
+        let (_, texture) = view.image.as_ref().unwrap();
+        assert_eq!(texture.size(), [768, 432]);
+        assert_eq!(*id.get_or_insert(texture.id()), texture.id());
+        let changed = output.textures_delta.set.contains_key(&texture.id());
+        output.drop_without_applying_deltas();
+        assert_eq!(changed, refresh, "points={width}, scale={scale}");
     }
 }
