@@ -1,14 +1,16 @@
 //! The paint elevation spinner. DragValue owns dragging; the focused field owns
 //! its draft so a numeric nudge can occur between two real text edits.
 use crate::elevation::{display_elevation as number, editable_display_range, TICKS_PER_UNIT};
+use bdrpg::project::MapId;
 use bdrpg::spatial::Elevation;
 use bevy_egui::egui::{
     self, accesskit,
     text::{CCursor, CCursorRange},
     text_edit::TextEditState,
-    Event, Id, Key, Modifiers, TextBuffer, Ui,
+    Event, Id, Key, Modifiers, PointerButton, Response, TextBuffer, Ui,
 };
 use editor_model::{editable_elevation, EDITABLE_ELEVATIONS};
+use std::ops::Range;
 
 const HINT: &str = "Enter an elevation from −1.2 to 1.2 with up to two decimal places.";
 const HELP: &str = "Drag or type an elevation. Up and Down adjust it by 0.1.";
@@ -20,6 +22,25 @@ struct Draft {
     base: Elevation,
     text: String,
     edited: bool,
+}
+
+#[derive(Clone, Copy)]
+struct DisplayedField {
+    id: Id,
+    map: MapId,
+    pass: u64,
+    claim_click_text: bool,
+}
+
+pub(super) fn remember_field(ui: &Ui, id: Id, map: MapId) {
+    // Only the visible map's spinner. Egui itself remembers the hit rect.
+    let shown = DisplayedField {
+        id,
+        map,
+        pass: ui.ctx().cumulative_pass_nr(),
+        claim_click_text: false,
+    };
+    ui.data_mut(|data| data.insert_temp(Id::NULL, shown));
 }
 
 enum Adjustment {
@@ -176,7 +197,7 @@ fn step(level: Elevation, delta: i32) -> Option<Elevation> {
 }
 
 // AccessKit nudges use the keyboard step, not DragValue's finer pointer speed.
-fn adjust_unfocused(ui: &Ui, id: Id, height: &mut Elevation) -> bool {
+fn adjust_unfocused(ui: &Ui, id: Id, height: &mut Elevation, interactive: bool) -> bool {
     let mut resolved = false;
     ui.input_mut(|input| {
         input.events.retain(|event| {
@@ -186,13 +207,16 @@ fn adjust_unfocused(ui: &Ui, id: Id, height: &mut Elevation) -> bool {
             let Some(adjustment) = adjustment(event, id) else {
                 return true;
             };
-            let level = match adjustment {
-                Adjustment::Nudge(delta) => step(*height, delta),
-                Adjustment::Value(value) => parse(&value.to_string()),
-            };
-            if let Some(level) = level {
-                *height = level;
-                resolved = true;
+            // DragValue reads these requests even when its UI is disabled.
+            if interactive {
+                let level = match adjustment {
+                    Adjustment::Nudge(delta) => step(*height, delta),
+                    Adjustment::Value(value) => parse(&value.to_string()),
+                };
+                if let Some(level) = level {
+                    *height = level;
+                    resolved = true;
+                }
             }
             false
         });
@@ -312,35 +336,136 @@ fn stable_keyboard_batch(input: &egui::InputState) -> bool {
             .any(|e| matches!(e, Event::Ime(_) | Event::WindowFocused(false)))
 }
 
+fn tab_press(event: &Event) -> bool {
+    matches!(event, Event::Key { key: Key::Tab, pressed: true, modifiers, .. }
+        if modifiers.is_none() || modifiers.shift_only())
+}
+
+#[derive(Default)]
+struct PrimaryGesture {
+    press: Option<usize>,
+    release: Option<usize>,
+}
+
+fn single_primary_gesture(events: &[Event]) -> Option<PrimaryGesture> {
+    let mut gesture = PrimaryGesture::default();
+    for (idx, event) in events.iter().enumerate() {
+        match event {
+            Event::PointerButton {
+                button: PointerButton::Primary,
+                pressed: true,
+                ..
+            } if gesture.press.is_none() && gesture.release.is_none() => gesture.press = Some(idx),
+            Event::PointerButton {
+                button: PointerButton::Primary,
+                pressed: false,
+                ..
+            } if gesture.release.is_none() => gesture.release = Some(idx),
+            Event::PointerButton { .. } | Event::PointerGone | Event::Touch { .. } => return None,
+            _ => {}
+        }
+    }
+    Some(gesture)
+}
+
+fn keyboard_edit(event: &Event) -> bool {
+    matches!(
+        event,
+        Event::Key { pressed: true, .. }
+            | Event::Text(_)
+            | Event::Paste(_)
+            | Event::Copy
+            | Event::Cut
+    )
+}
+
+fn click_text_start(widget: &Response) -> Option<usize> {
+    if !widget.enabled() || !widget.clicked_by(PointerButton::Primary) {
+        return None;
+    }
+    widget.ctx.input(|input| {
+        if !stable_keyboard_batch(input)
+            || input.key_pressed(Key::Tab)
+            || input.key_pressed(Key::Enter)
+            || input
+                .events
+                .iter()
+                .any(|event| matches!(event, Event::AccessKitActionRequest(_)))
+        {
+            return None;
+        }
+        let release = single_primary_gesture(&input.events)?.release?;
+        let (before, after) = input.events.split_at(release + 1);
+        (!before.iter().any(keyboard_edit) && after.iter().any(keyboard_edit))
+            .then_some(release + 1)
+    })
+}
+
+// DragValue focuses on release, after the shortcut router and after deciding
+// how to draw. Claim only its own unambiguous release's typing, not the press,
+// a drag, an earlier shortcut, or an existing text owner's typing.
+pub(crate) fn claim_elevation_click_text(ctx: &egui::Context, map: MapId) -> bool {
+    let pass = ctx.cumulative_pass_nr();
+    let Some(mut shown) = ctx.data(|data| data.get_temp::<DisplayedField>(Id::NULL)) else {
+        return false;
+    };
+    if shown.map != map
+        || shown.pass.checked_add(1) != Some(pass)
+        || !ctx.interaction_snapshot(|hit| hit.clicked == Some(shown.id))
+    {
+        return false;
+    }
+    let claimed = ctx.read_response(shown.id).is_some_and(|widget| {
+        ctx.memory(|mem| mem.allows_interaction(widget.layer_id))
+            && click_text_start(&widget).is_some()
+    });
+    if claimed {
+        shown.claim_click_text = true;
+        ctx.data_mut(|data| data.insert_temp(Id::NULL, shown));
+    }
+    claimed
+}
+
+fn take_click_text_claim(ui: &Ui, id: Id, pass: u64) -> bool {
+    ui.data_mut(|data| {
+        let claimed = data
+            .get_temp::<DisplayedField>(Id::NULL)
+            .is_some_and(|shown| {
+                shown.id == id && shown.pass.checked_add(1) == Some(pass) && shown.claim_click_text
+            });
+        if claimed {
+            data.remove::<DisplayedField>(Id::NULL);
+        }
+        claimed
+    })
+}
+
 // Egui has already seen Tab for focus navigation. Keep it and the following
 // events out of this field only, so neither the old nor the deferred focus can
-// read that suffix as edits. Leave ambiguous focus/pointer batches to egui.
+// read that suffix as edits. Native input delivers a single canvas gesture
+// before or after the keyboard prefix; a canvas press doesn't own that text.
 fn take_tab_suffix(ui: &Ui, map_press: bool) -> Option<Vec<Event>> {
-    let tab = |e: &Event| {
-        matches!(e, Event::Key { key: Key::Tab, pressed: true, modifiers, .. }
-            if modifiers.is_none() || modifiers.shift_only())
-    };
     ui.input_mut(|input| {
         if !stable_keyboard_batch(input) {
             return None;
         }
-        let at = input.events.iter().position(tab)?;
+        let at = input.events.iter().position(tab_press)?;
         let (before, suffix) = input.events.split_at(at);
-        if before
-            .iter()
-            .any(|e| matches!(e, Event::PointerButton { .. }))
-            || input.events.iter().any(|e| {
-                matches!(e, Event::AccessKitActionRequest(request)
-                    if request.action == accesskit::Action::Focus)
-            })
-        {
+        if input.events.iter().any(|e| {
+            matches!(e, Event::AccessKitActionRequest(request)
+                if request.action == accesskit::Action::Focus)
+        }) {
             return None;
         }
-        let buttons = suffix
+        if map_press {
+            single_primary_gesture(&input.events)?.press?;
+        } else if before
             .iter()
-            .filter(|e| matches!(e, Event::PointerButton { pressed: true, .. }))
-            .count();
-        if buttons != 0 && !(map_press && buttons == 1) {
+            .any(|e| matches!(e, Event::PointerButton { .. }))
+            || suffix
+                .iter()
+                .any(|e| matches!(e, Event::PointerButton { pressed: true, .. }))
+        {
             return None;
         }
         let suffix = input.events.split_off(at);
@@ -377,7 +502,7 @@ fn ordered_prefix(
     height: &mut Elevation,
     leaving_by_tab: bool,
 ) -> Option<bool> {
-    let prefix = ui.input(|input| {
+    let count = ui.input(|input| {
         if !stable_keyboard_batch(input) || !leaving_by_tab && input.key_pressed(Key::Tab) {
             return None;
         }
@@ -395,9 +520,19 @@ fn ordered_prefix(
                 .rposition(|event| adjustment(event, id).is_some())?
                 + 1
         };
-        (count != 0).then(|| events[..count].to_vec())
+        (count != 0).then_some(count)
     })?;
+    apply_ordered_edits(ui, id, draft, height, 0..count)
+}
 
+fn apply_ordered_edits(
+    ui: &Ui,
+    id: Id,
+    draft: &mut Draft,
+    height: &mut Elevation,
+    range: Range<usize>,
+) -> Option<bool> {
+    let edits = ui.input(|input| input.events[range.clone()].to_vec());
     let font = ui.style().drag_value_text_style.resolve(ui.style());
     let layout = |text: &str| {
         ui.fonts_mut(|f| f.layout_no_wrap(text.into(), font.clone(), ui.visuals().text_color()))
@@ -408,13 +543,13 @@ fn ordered_prefix(
         .cursor
         .range(&galley)
         .unwrap_or_else(|| CCursorRange::select_all(&galley));
-    let mut consumed = vec![false; prefix.len()];
+    let mut consumed = vec![false; edits.len()];
     let mut resolved = None;
     let now = ui.input(|i| i.time);
     let mut undoer = state.undoer();
     undoer.feed_state(now, &(cursor, draft.text.clone()));
 
-    for (idx, event) in prefix.iter().enumerate() {
+    for (idx, event) in edits.iter().enumerate() {
         consumed[idx] = true;
         let before = draft.text.clone();
         if let Some(adjust) = adjustment(event, id) {
@@ -462,8 +597,12 @@ fn ordered_prefix(
     state.cursor.set_char_range(Some(cursor));
     state.store(ui.ctx(), id);
     ui.input_mut(|i| {
-        let mut controls = consumed.into_iter();
-        i.events.retain(|_| !controls.next().unwrap_or(false));
+        let mut at = 0;
+        i.events.retain(|_| {
+            let consumed = range.contains(&at) && consumed[at - range.start];
+            at += 1;
+            !consumed
+        });
     });
     resolved
 }
@@ -483,6 +622,8 @@ pub(super) fn field(
             !i.focused || i.events.contains(&Event::WindowFocused(false)),
         )
     });
+    let interactive =
+        ui.is_enabled() && !interrupted && ui.memory(|mem| mem.allows_interaction(ui.layer_id()));
     let previous = ui
         .data_mut(|data| {
             let prior = data.get_temp::<Draft>(draft_id);
@@ -499,22 +640,24 @@ pub(super) fn field(
     });
 
     let before = *height;
-    let tab_suffix = (!fresh
-        && ui.is_enabled()
-        && ui.memory(|mem| mem.has_focus(id) && mem.allows_interaction(ui.layer_id())))
-    .then(|| take_tab_suffix(ui, map_press))
-    .flatten();
+    let owns_draft = interactive && !fresh && ui.memory(|mem| mem.has_focus(id));
+    let tab_suffix = owns_draft.then(|| take_tab_suffix(ui, map_press)).flatten();
     let leaving_by_tab = tab_suffix.is_some();
+    // A competing input must not let the canvas use the last, stale draft.
+    let ambiguous_map_tab = map_press
+        && owns_draft
+        && !leaving_by_tab
+        && ui.input(|input| input.events.iter().any(tab_press));
     let mut resolved = if leaving_by_tab {
         ordered_prefix(ui, id, &mut draft, height, true)
     } else {
         None
     };
 
-    let editing = ui.is_enabled()
+    let editing = interactive
         && ui.memory_mut(|mem| {
             mem.interested_in_focus(id, ui.layer_id());
-            mem.has_focus(id) && mem.is_above_modal_layer(ui.layer_id())
+            mem.has_focus(id)
         });
     if editing && fresh {
         let mut state = TextEditState::load(ui.ctx(), id).unwrap_or_default();
@@ -557,16 +700,13 @@ pub(super) fn field(
         });
         widget
     } else {
-        if !interrupted
-            && ui.is_enabled()
-            && ui.memory(|mem| mem.is_above_modal_layer(ui.layer_id()))
-            && adjust_unfocused(ui, id, height)
-        {
+        if adjust_unfocused(ui, id, height, interactive) {
             resolved = Some(true);
         }
         let mut value = number(*height);
         let formatter = ui.style().number_formatter.clone();
-        let widget = ui.add(
+        let widget = ui.add_enabled(
+            interactive,
             egui::DragValue::new(&mut value)
                 .speed(0.01)
                 .fixed_decimals(2)
@@ -574,11 +714,24 @@ pub(super) fn field(
                 .range(editable_display_range())
                 .clamp_existing_to_range(false),
         );
-        if !interrupted && value != number(*height) {
+        if interactive && value != number(*height) {
             if let Some(level) = parse(&value.to_string()) {
                 *height = level;
                 resolved = Some(true);
             }
+        }
+        if let Some(start) =
+            (interactive && widget.has_focus() && !map_press && take_click_text_claim(ui, id, pass))
+                .then(|| click_text_start(&widget))
+                .flatten()
+        {
+            let end = ui.input(|input| input.events.len());
+            // Use the selection set by this click, before another UI pass
+            // can treat the sign or first digit as an unrelated keystroke.
+            draft.text = formatted(ui, *height);
+            draft.edited = false;
+            resolved = apply_ordered_edits(ui, id, &mut draft, height, start..end).or(resolved);
+            ui.ctx().request_repaint();
         }
         widget
     }
@@ -599,7 +752,7 @@ pub(super) fn field(
     }
     let lost = widget.lost_focus() || leaving_by_tab;
     let cancelled = lost && escape;
-    if !cancelled && !interrupted && lost && draft.edited {
+    if interactive && !cancelled && !ambiguous_map_tab && lost && draft.edited {
         if let Some(level) = parse(&draft.text) {
             *height = level;
             resolved = Some(true);
@@ -607,7 +760,7 @@ pub(super) fn field(
             resolved = Some(false);
         }
     }
-    let rejected = resolved == Some(false);
+    let rejected = ambiguous_map_tab || resolved == Some(false);
     if cancelled || rejected {
         *message = Some(HINT.into());
         ui.ctx().request_repaint();
@@ -620,15 +773,20 @@ pub(super) fn field(
     // Report this pass's parsed text for display only. A map press still
     // resolves the draft above before any command can use the session.
     let mut preview = Some(*height);
-    if !cancelled && !leaving_by_tab && ui.memory(|mem| mem.has_focus(id)) {
-        if editing && draft.edited {
+    if interactive
+        && !cancelled
+        && !leaving_by_tab
+        && !ambiguous_map_tab
+        && ui.memory(|mem| mem.has_focus(id))
+    {
+        if draft.edited {
             preview = parse(&draft.text);
         }
         draft.base = *height;
         draft.pass = pass;
         ui.data_mut(|data| data.insert_temp(draft_id, draft));
     }
-    if cancelled || rejected || interrupted || map_press && widget.has_focus() && !leaving_by_tab {
+    if cancelled || rejected || !interactive || map_press && widget.has_focus() && !leaving_by_tab {
         return None;
     }
     preview
@@ -673,6 +831,50 @@ mod tests {
         ] {
             assert_eq!(parse(invalid), None, "{invalid}");
         }
+    }
+
+    #[test]
+    fn denied_elevation_accessibility_actions_never_change_or_advertise_a_height() {
+        use accesskit::{Action, ActionData, ActionRequest, Role, TreeId};
+        use egui_kittest::{
+            kittest::{NodeT, Queryable},
+            Harness,
+        };
+        let mut h = Harness::builder().build_ui_state(
+            |ui, (id, level, msg, enabled)| {
+                if !*enabled {
+                    ui.disable();
+                }
+                *id = ui.next_auto_id();
+                field(ui, level, msg, false);
+            },
+            (Id::NULL, Elevation::from_level(4), None, true),
+        );
+        h.run();
+        let node = h.state().0.accesskit_id();
+        h.state_mut().3 = false;
+        h.run();
+        for (action, data) in [
+            (Action::Decrement, None),
+            (Action::SetValue, Some(ActionData::NumericValue(-0.05))),
+        ] {
+            h.input_mut()
+                .events
+                .push(Event::AccessKitActionRequest(ActionRequest {
+                    action,
+                    target_node: node,
+                    target_tree: TreeId::ROOT,
+                    data,
+                }));
+            h.step();
+            let spin = h.get_by_role(Role::SpinButton);
+            assert!(spin.accesskit_node().is_disabled());
+            assert_eq!(spin.accesskit_node().value().as_deref(), Some("0.4"));
+            assert_eq!(h.state().1, Elevation::from_level(4), "{action:?}");
+        }
+        h.state_mut().3 = true;
+        h.run();
+        assert_eq!(h.state().1, Elevation::from_level(4));
     }
 
     #[test]

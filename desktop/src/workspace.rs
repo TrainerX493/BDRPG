@@ -17,6 +17,7 @@ use bevy_egui::egui::{
 };
 pub(super) use diagnostics::Diagnostics;
 use editor_model::{BrushShape, BrushSize, FillMode, Session, Tool};
+pub(crate) use elevation::claim_elevation_click_text;
 pub(super) use inventory::Inventory;
 pub(super) use tabs::MapTabs;
 
@@ -754,7 +755,11 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> Option<Elevation> {
         let preview = ui
             .push_id(("paint_height", session.map_id().0), |ui| {
                 ui.spacing_mut().interact_size.x = field.max(ui.spacing().interact_size.x);
-                elevation::field(ui, &mut session.elevation, &mut editor.message, map_press)
+                let id = ui.next_auto_id();
+                let level =
+                    elevation::field(ui, &mut session.elevation, &mut editor.message, map_press);
+                elevation::remember_field(ui, id, session.map_id());
+                level
             })
             .inner;
         // An in-progress stroke owns its height until release.
