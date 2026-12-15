@@ -231,7 +231,7 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
             menu_action(ui, editor, Action::Copy, "Copy", selected);
             menu_action(ui, editor, Action::Cut, "Cut", selected);
             menu_action(ui, editor, Action::Paste, "Paste", copied);
-            menu_action(ui, editor, Action::Delete, "Delete selection", selected);
+            menu_action(ui, editor, Action::Delete, "Delete Select area", selected);
             menu_action(ui, editor, Action::ClearSelection, "Clear Select area", selected);
             ui.separator();
             menu_action(ui, editor, Action::Rotate, "Turn copy right", copied);
@@ -771,7 +771,7 @@ fn inspector(ui: &mut egui::Ui, editor: &mut Editor) -> Option<inventory::TileEd
     if selected == editor.session.map_id() {
         if let Some(summary) = editor.canvas.selecting.summary(&editor.session) {
             ui.separator();
-            ui.strong("Selection");
+            ui.strong("Select area");
             ui.label(crate::selection::describe(
                 summary.selection.area,
                 &summary.contents,

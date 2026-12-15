@@ -632,7 +632,7 @@ fn deleting_a_selection_names_what_goes_with_it_and_is_one_undo_step() {
     assert_eq!(
         room.dependents,
         Dependents {
-            shared: 1,
+            kept_floor_sides: 1,
             stairs: 1,
             anchors: 1,
             start: true,
@@ -641,12 +641,12 @@ fn deleting_a_selection_names_what_goes_with_it_and_is_one_undo_step() {
     );
     assert_eq!(
         room.dependents.describe().as_deref(),
-        Some("1 wall, door or opening shared with an unselected floor, 1 stair, 1 anchor and the Start")
+        Some("1 wall, door or opening of a floor you keep, 1 stair, 1 anchor and the Start")
     );
     // With both floors, the door between them goes too, and nothing else needs it.
     let both = editor.removal(&active((0, 0), (1, 0))).unwrap();
     assert_eq!(both.boundaries, 1);
-    assert_eq!(both.dependents.shared, 0);
+    assert_eq!(both.dependents.kept_floor_sides, 0);
     // Sides alone are only what was asked for.
     let sides = editor
         .removal(&Selection {
@@ -769,4 +769,45 @@ fn the_orientation_readout_follows_turns_and_mirrors() {
     assert_ne!(session.orientation(), o);
     assert!(session.copy(&all));
     assert_eq!(session.orientation(), o);
+}
+
+#[test]
+fn a_kept_floors_own_side_on_the_selections_edge_is_named_before_it_goes() {
+    let dir = TestDir::new();
+    // One floor at (1, 0) with a door on its west side; (0, 0) is empty.
+    let editor = session(
+        &dir,
+        &[cell(1, 0, 0)],
+        &[Edit::SetBoundary(
+            NodeId(1),
+            Side::West,
+            side(1, BoundaryKind::Door),
+        )],
+    );
+    let revision = editor.revision();
+    let margin = editor.removal(&active((0, 0), (0, 0))).unwrap();
+    assert_eq!((margin.floors, margin.boundaries), (0, 1));
+    assert_eq!(
+        margin.dependents,
+        Dependents {
+            kept_floor_sides: 1,
+            ..Dependents::default()
+        }
+    );
+    assert_eq!(
+        margin.dependents.describe().as_deref(),
+        Some("1 wall, door or opening of a floor you keep")
+    );
+    // With floors filtered out, the door is exactly what was picked: nothing to ask.
+    let sides = editor
+        .removal(&Selection {
+            filter: Filter {
+                floors: false,
+                boundaries: true,
+            },
+            ..active((0, 0), (0, 0))
+        })
+        .unwrap();
+    assert!(!sides.dependents.any());
+    assert_eq!(editor.revision(), revision);
 }

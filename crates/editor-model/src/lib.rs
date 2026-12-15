@@ -609,7 +609,7 @@ impl Session {
             .map(|id| map.floors()[id].level)
             .chain(contents.boundaries.iter().map(|edge| edge.level()))
             .all(editable_elevation);
-        let mut removal = Removal::plan(map, &contents)?;
+        let mut removal = Removal::plan(map, &contents, selection.filter.floors)?;
         removal.at = Some((self.map, self.revision()));
         removal.editable = editable;
         Some(removal)

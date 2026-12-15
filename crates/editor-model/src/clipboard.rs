@@ -633,8 +633,9 @@ fn left_out(map: &Dungeon, selection: &Selection, active: Elevation, floors: &[N
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct Dependents {
     pub boundaries: usize,
-    /// Selected walls, doors and openings between a floor going away and one that stays.
-    pub shared: usize,
+    /// Selected walls, doors and openings beside a floor that stays, when floors were selected
+    /// too: they belong to a floor the person didn't pick.
+    pub kept_floor_sides: usize,
     pub stairs: usize,
     pub portals: usize,
     pub anchors: usize,
@@ -659,9 +660,9 @@ impl Dependents {
             "unselected walls, doors or openings",
         );
         count(
-            self.shared,
-            "wall, door or opening shared with an unselected floor",
-            "walls, doors or openings shared with unselected floors",
+            self.kept_floor_sides,
+            "wall, door or opening of a floor you keep",
+            "walls, doors or openings of floors you keep",
         );
         count(self.stairs, "stair", "stairs");
         count(self.portals, "portal", "portals");
@@ -687,8 +688,10 @@ pub struct Removal {
 }
 
 impl Removal {
-    /// None when the selection covers nothing.
-    pub fn plan(map: &Dungeon, contents: &Contents) -> Option<Self> {
+    /// None when the selection covers nothing. `floors` says whether the selection takes floors:
+    /// a side picked alone is what was asked for, but one taken along with floors may belong to
+    /// a floor outside the selection.
+    pub fn plan(map: &Dungeon, contents: &Contents, floors: bool) -> Option<Self> {
         if contents.is_empty() {
             return None;
         }
@@ -733,17 +736,15 @@ impl Removal {
                 .keys()
                 .filter(|edge| !selected.contains(edge) && !after.boundaries().contains_key(edge))
                 .count(),
-            shared: contents
-                .boundaries
-                .iter()
-                .filter(|&&edge| {
-                    // On the edge of a floor going away, facing one that stays.
-                    let floors: Vec<_> =
-                        beside(edge).filter_map(|(cell, _)| map.at(cell)).collect();
-                    floors.iter().any(|id| erased.contains(id))
-                        && floors.iter().any(|id| !erased.contains(id))
-                })
-                .count(),
+            kept_floor_sides: if floors {
+                contents
+                    .boundaries
+                    .iter()
+                    .filter(|&&edge| beside(edge).any(|(cell, _)| after.at(cell).is_some()))
+                    .count()
+            } else {
+                0
+            },
             start: map.start().is_some_and(|id| erased.contains(&id)),
             anchors: map
                 .layout()

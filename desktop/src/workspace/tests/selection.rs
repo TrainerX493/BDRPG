@@ -374,7 +374,7 @@ fn deleting_a_wall_that_a_kept_floor_shares_asks_first() {
         Some(Dialog::RemoveSelection { cut: false, .. })
     ));
     assert!(h
-        .query_by_label_contains("1 wall, door or opening shared with an unselected floor")
+        .query_by_label_contains("1 wall, door or opening of a floor you keep")
         .is_some());
     h.get_by_role_and_label(Role::Button, "Cancel").click();
     h.run();
@@ -425,4 +425,31 @@ fn a_right_click_while_a_paste_is_held_does_not_turn_it() {
     assert_eq!(h.state().session.revision(), revision + 1);
     assert_eq!(floors(&h), 12);
     assert_eq!(h.state().session.orientation(), before);
+}
+
+#[test]
+fn deleting_a_kept_floors_wall_on_the_selections_edge_asks_first() {
+    let root = tempfile::tempdir().unwrap();
+    let (mut h, _, _) = workspace(root.path());
+    let revision = h.state().session.revision();
+    // (3, 0) is empty; its west side is the wall of the hall's floor at (2, 0).
+    key(&mut h, Modifiers::NONE, egui::Key::M);
+    let at = tile_center(&h, 3, 0);
+    drag(&mut h, at, at);
+    assert_eq!(
+        selected(&h).map(|c| (c.floors.len(), c.boundaries.len())),
+        Some((0, 1))
+    );
+    key(&mut h, Modifiers::NONE, egui::Key::Delete);
+    assert!(matches!(
+        h.state().dialog,
+        Some(Dialog::RemoveSelection { cut: false, .. })
+    ));
+    assert!(h
+        .query_by_label_contains("1 wall, door or opening of a floor you keep")
+        .is_some());
+    h.get_by_role_and_label(Role::Button, "Cancel").click();
+    h.run();
+    assert_eq!(h.state().session.revision(), revision);
+    assert_eq!(h.state().session.map().dungeon().boundaries().len(), 1);
 }

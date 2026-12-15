@@ -88,7 +88,7 @@ const NEWER: [&str; 9] = [
     "Copy",
     "Cut",
     "Paste",
-    "Delete selection",
+    "Delete Select area",
     "Turn copy right",
     "Mirror copy",
     "Clear Select area",
@@ -121,7 +121,7 @@ fn defaults() -> Vec<Binding> {
         bind(Copy, "Copy", command, Key::C),
         bind(Cut, "Cut", command, Key::X),
         bind(Paste, "Paste", command, Key::V),
-        bind(Delete, "Delete selection", Modifiers::NONE, Key::Delete),
+        bind(Delete, "Delete Select area", Modifiers::NONE, Key::Delete),
         bind(Rotate, "Turn copy right", Modifiers::NONE, Key::R),
         bind(Mirror, "Mirror copy", Modifiers::NONE, Key::H),
         bind(ClearSelection, "Clear Select area", command, Key::D),
@@ -389,14 +389,6 @@ fn parse_shortcut(value: &str) -> Option<KeyboardShortcut> {
     Some(KeyboardShortcut::new(modifiers, key))
 }
 
-fn join_and(parts: &[String]) -> String {
-    match parts {
-        [] => String::new(),
-        [one] => one.clone(),
-        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
-    }
-}
-
 /// The bindings, and the newer actions moved off a key the file already uses.
 fn read(path: &Path, project: &Path) -> Result<(Vec<Binding>, Vec<String>), String> {
     check_directory(path.parent().unwrap(), project).map_err(|e| e.to_string())?;
@@ -423,7 +415,8 @@ fn read(path: &Path, project: &Path) -> Result<(Vec<Binding>, Vec<String>), Stri
             parse_shortcut(value).ok_or_else(|| format!("Invalid shortcut for {name}"))?;
     }
     // A newer action the file doesn't name keeps its default key, unless the file gave that key
-    // to something else: then it moves to the first free modifier on the same key.
+    // to something else: then it moves to the same key with Shift added (Ctrl+C becomes
+    // Ctrl+Shift+C), or else the first free modifier.
     let mut moved = Vec::new();
     for index in 0..bindings.len() {
         let Binding {
@@ -439,6 +432,7 @@ fn read(path: &Path, project: &Path) -> Result<(Vec<Binding>, Vec<String>), Stri
         }
         let free = [
             shortcut.modifiers,
+            shortcut.modifiers | Modifiers::SHIFT,
             Modifiers::SHIFT,
             Modifiers::COMMAND,
             Modifiers::ALT,
@@ -452,7 +446,7 @@ fn read(path: &Path, project: &Path) -> Result<(Vec<Binding>, Vec<String>), Stri
         bindings[index].shortcut = free;
         // The newer Preview run binding moved quietly before; keep it that way.
         if name != RUN {
-            moved.push(format!("{name} uses {}", display(free)));
+            moved.push(format!("{name} {}", display(free)));
         }
     }
     for binding in &bindings {
@@ -464,7 +458,8 @@ fn read(path: &Path, project: &Path) -> Result<(Vec<Binding>, Vec<String>), Stri
 pub struct Keymap {
     bindings: Vec<Binding>,
     path: Result<PathBuf, String>,
-    /// Said once in the status line: which newer actions moved off a key the file already uses.
+    /// Said in the status line at start until shortcuts are saved: which newer actions moved off
+    /// a key the file already uses.
     pub notice: Option<String>,
 }
 
@@ -489,9 +484,10 @@ impl Keymap {
             (bindings, moved) =
                 read(&path, project).map_err(|e| format!("{} — {e}", path.display()))?;
             if !moved.is_empty() {
+                // Short enough for the status line at 1366 px.
                 notice = Some(format!(
-                    "Your saved shortcuts already used some new keys, so {}. Change them in Edit > Shortcuts",
-                    join_and(&moved)
+                    "New shortcuts moved: {} (Edit > Shortcuts)",
+                    moved.join(", ")
                 ));
             }
             Ok(path)
@@ -757,7 +753,7 @@ pub(crate) mod tests {
         let project = root.path().join("project");
         fs::create_dir(&project).unwrap();
         let path = root.path().join("shortcuts.conf");
-        // Written before Select, Mirror and Delete selection had keys.
+        // Written before Select, Mirror and Delete Select area had keys.
         let previous = "Wall=M\nDoor=H\nErase=Delete\n";
         fs::write(&path, previous).unwrap();
         let keys = Keymap::from_path(Ok(path.clone()), &project);
@@ -773,9 +769,8 @@ pub(crate) mod tests {
         assert_eq!(
             keys.notice.as_deref(),
             Some(
-                "Your saved shortcuts already used some new keys, so Select uses Shift+M, \
-                 Delete selection uses Shift+Delete and Mirror copy uses Shift+H. \
-                 Change them in Edit > Shortcuts"
+                "New shortcuts moved: Select Shift+M, Delete Select area Shift+Delete, \
+                 Mirror copy Shift+H (Edit > Shortcuts)"
             )
         );
         assert_eq!(fs::read_to_string(&path).unwrap(), previous);
@@ -789,8 +784,15 @@ pub(crate) mod tests {
             .message
             .as_deref()
             .unwrap()
-            .contains("Select uses Shift+M"));
+            .contains("Select Shift+M"));
         assert!(editor.keymap.notice.is_none());
+        // A Ctrl shortcut keeps its Ctrl and gains Shift.
+        fs::write(&path, "Floor=Ctrl+C\n").unwrap();
+        let copy = Keymap::from_path(Ok(path.clone()), &project);
+        assert_eq!(
+            copy.binding(Action::Copy),
+            parse_shortcut("Ctrl+Shift+C").unwrap()
+        );
         // A file whose keys clash with nothing new moves nothing and says nothing.
         fs::write(&path, "Wall=J\n").unwrap();
         assert!(Keymap::from_path(Ok(path), &project).notice.is_none());
