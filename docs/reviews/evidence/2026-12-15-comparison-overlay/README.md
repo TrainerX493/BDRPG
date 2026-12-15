@@ -37,4 +37,8 @@ capture.sh after min15 --size 1366x768 --scale 1.5 $W               # captured t
 
 ## Mutations
 
-[`mutate.py`](mutate.py) applies each mutation alone, runs the named tests and restores the file (`REPO=. python3 mutate.py M1`). All 18 were caught at `944d946`; M9-M18 are the ones review R1 found surviving or asked for (draw order, offsets, culling, opacity, Show and each layer). At `00f3c36` every pattern still applies once and M18 was run again, since its test's probe moved: still caught. [`mutations.json`](mutations.json) lists the failing tests.
+[`mutate.py`](mutate.py) applies each mutation alone, runs the named tests and restores the file (`REPO=. python3 mutate.py M1`). All 23 were caught. M1-M18 ran at `944d946`; M9-M18 are the ones review R1 found surviving or asked for (draw order, offsets, culling, opacity, Show and each layer). M18 ran again at `00f3c36`, since its test's probe moved. At `7f93621`, where the fill and the edges share one placement, M9-M12 were restated for the new code and run again, and M19-M23 cover what review R2 found surviving: the edges' offset and culling, drawing an earlier reference under a map whose units differ, the greyed controls and the fixed band's range. [`mutations.json`](mutations.json) lists the failing tests.
+
+## After review R2
+
+`7f93621` changes how the overlay is placed in code, not what it draws. All 14 after captures were taken again from a clean release build of `7f93621` with the same commands and are byte-identical to the `00f3c36` ones, so the captures and timings above stand.

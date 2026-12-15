@@ -1,7 +1,7 @@
 {
  "base": "9310136",
- "branch_head": "944d946",
- "note": "Each mutation was applied alone, its tests run, and the file restored. exit 101 means the listed tests failed. M1-M18 were run at 944d946. At 00f3c36 every pattern still applies once, and M18 was run again because its test's probe moved: still caught (the_reference_never_tints_the_open_maps_floors).",
+ "branch_head": "7f93621",
+ "note": "Each mutation was applied alone, its tests run, and the file restored. exit 101 means the listed tests failed. M1-M18 were run at 944d946 (M18 again at 00f3c36). At 7f93621, after the fill and edges began sharing one placement, M9-M12 were restated for the new code and run again, and M19-M23 were added and run; all were caught.",
  "mutations": [
   {
    "mutation": "M1",
@@ -256,6 +256,86 @@
     "error: test failed, to rerun pass `--bin bdrpg-editor`"
    ],
    "what": "The active floors are drawn before the reference fill, so the fill tints them (review R1, CO-1)."
+  },
+  {
+   "mutation": "M19",
+   "file": "desktop/src/compare.rs",
+   "command": "(cd desktop && cargo test --bin bdrpg-editor workspace::tests::compare)",
+   "exit": 101,
+   "failed_tests": [
+    "workspace::tests::compare::the_reference_draws_where_its_offset_puts_it"
+   ],
+   "what": "The reference's outline, walls, doors and openings ignore the X and Z offset (review R2, CO-11)."
+  },
+  {
+   "mutation": "M20",
+   "file": "desktop/src/compare.rs",
+   "command": "(cd desktop && cargo test --bin bdrpg-editor workspace::tests::compare)",
+   "exit": 101,
+   "failed_tests": [
+    "workspace::tests::compare::the_reference_draws_where_its_offset_puts_it"
+   ],
+   "what": "The reference's edges are culled against the unshifted view, so a moved copy loses them (review R2, CO-11)."
+  },
+  {
+   "mutation": "M21",
+   "file": "desktop/src/compare.rs",
+   "command": "(cd desktop && cargo test --bin bdrpg-editor workspace::tests::compare)",
+   "exit": 101,
+   "failed_tests": [
+    "workspace::tests::compare::strata_lines_up_on_the_landing_and_refuses_the_annex_units"
+   ],
+   "what": "A reference whose units differ keeps the previous reference's plan, and drawing ignores the unit check (both guards, review R2, CO-12)."
+  },
+  {
+   "mutation": "M22",
+   "file": "desktop/src/workspace/compare.rs",
+   "command": "(cd desktop && cargo test --bin bdrpg-editor workspace::tests::compare)",
+   "exit": 101,
+   "failed_tests": [
+    "workspace::tests::compare::strata_lines_up_on_the_landing_and_refuses_the_annex_units"
+   ],
+   "what": "The comparison controls stay enabled when the reference's units differ (review R2, CO-12)."
+  },
+  {
+   "mutation": "M23",
+   "file": "desktop/src/workspace/compare.rs",
+   "command": "(cd desktop && cargo test --bin bdrpg-editor workspace::tests::compare)",
+   "exit": 101,
+   "failed_tests": [
+    "workspace::tests::compare::a_fixed_band_stays_within_the_editable_levels"
+   ],
+   "what": "The bar leaves a fixed band outside the editable levels (review R2, CO-12)."
+  }
+ ],
+ "rerun_at_7f93621": [
+  {
+   "mutation": "M9",
+   "exit": 101,
+   "failed_tests": [
+    "workspace::tests::compare::the_reference_draws_where_its_offset_puts_it"
+   ]
+  },
+  {
+   "mutation": "M10",
+   "exit": 101,
+   "failed_tests": [
+    "workspace::tests::compare::the_reference_draws_where_its_offset_puts_it"
+   ]
+  },
+  {
+   "mutation": "M11",
+   "exit": 101,
+   "failed_tests": [
+    "workspace::tests::compare::the_reference_draws_where_its_offset_puts_it"
+   ]
+  },
+  {
+   "mutation": "M12",
+   "exit": 101,
+   "failed_tests": [
+    "workspace::tests::compare::show_and_opacity_set_how_strongly_the_reference_draws"
+   ]
   }
  ]
 }
