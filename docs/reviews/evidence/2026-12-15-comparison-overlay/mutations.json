@@ -1,6 +1,6 @@
 {
  "base": "9310136",
- "branch_head": "5104505",
+ "branch_head": "944d946",
  "note": "Each mutation was applied alone, its tests run, and the file restored. exit 101 means the listed tests failed.",
  "mutations": [
   {
@@ -12,6 +12,10 @@
     "compare::tests::following_draws_the_exact_heights_that_land_on_the_active_band",
     "compare::tests::only_floors_and_boundaries_at_the_filtered_heights_are_drawn"
    ],
+   "summary": [
+    "test result: FAILED. 11 passed; 2 failed; 0 ignored; 0 measured; 210 filtered out; finished in 0.01s",
+    "error: test failed, to rerun pass `--bin bdrpg-editor`"
+   ],
    "what": "Follow mode compares the reference's band plus the offset's band instead of the band of the shifted exact height"
   },
   {
@@ -22,7 +26,11 @@
    "failed_tests": [
     "workspace::tests::compare::unsaved_edits_undo_and_renames_on_the_reference_show_at_once"
    ],
-   "what": "The drawing cache keys on the open map's revision instead of the reference's"
+   "summary": [
+    "test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 212 filtered out; finished in 2.07s",
+    "error: test failed, to rerun pass `--bin bdrpg-editor`"
+   ],
+   "what": "The plan's cache key uses the session's global revision, so reference edits stop showing."
   },
   {
    "mutation": "M3",
@@ -31,6 +39,10 @@
    "exit": 101,
    "failed_tests": [
     "workspace::tests::compare::closing_the_reference_tab_keeps_the_comparison_and_deleting_the_map_ends_it"
+   ],
+   "summary": [
+    "test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 212 filtered out; finished in 2.40s",
+    "error: test failed, to rerun pass `--bin bdrpg-editor`"
    ],
    "what": "The workspace no longer drops a comparison whose reference was deleted"
   },
@@ -41,6 +53,10 @@
    "exit": 101,
    "failed_tests": [
     "compare::tests::choosing_a_new_reference_resets_alignment_but_keeps_display_choices"
+   ],
+   "summary": [
+    "test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 210 filtered out; finished in 0.01s",
+    "error: test failed, to rerun pass `--bin bdrpg-editor`"
    ],
    "what": "Choosing a new reference keeps the old offset and band"
   },
@@ -53,6 +69,10 @@
     "generated_exterior_walls_block_a_stair_until_both_edges_are_opened",
     "generated_lower_exterior_wall_can_be_overridden"
    ],
+   "summary": [
+    "test result: FAILED. 28 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+    "error: test failed, to rerun pass `--test traversal`"
+   ],
    "what": "A generated exterior wall ignores an authored boundary on the same edge"
   },
   {
@@ -62,6 +82,10 @@
    "exit": 101,
    "failed_tests": [
     "capture::a_comparison_capture_fingerprints_the_reference_and_records_its_settings"
+   ],
+   "summary": [
+    "test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 214 filtered out; finished in 0.00s",
+    "error: test failed, to rerun pass `--bin bdrpg-editor`"
    ],
    "what": "The capture fingerprint hashes the active map twice instead of the reference"
   },
@@ -73,6 +97,10 @@
    "failed_tests": [
     "map_revision_follows_each_map_through_edits_undo_and_redo_while_another_is_open"
    ],
+   "summary": [
+    "test result: FAILED. 55 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+    "error: test failed, to rerun pass `-p editor-model --test session`"
+   ],
    "what": "Session::map_revision returns the open map's revision for any map"
   },
   {
@@ -83,7 +111,151 @@
    "failed_tests": [
     "compare::tests::offsets_parse_whole_cells_and_heights_with_one_decimal_place"
    ],
+   "summary": [
+    "test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 210 filtered out; finished in 0.01s",
+    "error: test failed, to rerun pass `--bin bdrpg-editor`"
+   ],
    "what": "Height offsets accept two decimal places"
+  },
+  {
+   "mutation": "M9",
+   "file": "desktop/src/compare.rs",
+   "command": "(cd desktop && cargo test --bin bdrpg-editor workspace::tests::compare)",
+   "exit": 101,
+   "failed_tests": [
+    "workspace::tests::compare::the_reference_draws_where_its_offset_puts_it"
+   ],
+   "summary": [
+    "test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 212 filtered out; finished in 2.70s",
+    "error: test failed, to rerun pass `--bin bdrpg-editor`"
+   ],
+   "what": "X and Z offsets swapped."
+  },
+  {
+   "mutation": "M10",
+   "file": "desktop/src/compare.rs",
+   "command": "(cd desktop && cargo test --bin bdrpg-editor workspace::tests::compare)",
+   "exit": 101,
+   "failed_tests": [
+    "workspace::tests::compare::the_reference_draws_where_its_offset_puts_it"
+   ],
+   "summary": [
+    "test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 212 filtered out; finished in 2.02s",
+    "error: test failed, to rerun pass `--bin bdrpg-editor`"
+   ],
+   "what": "The fill subtracts the offset instead of adding it."
+  },
+  {
+   "mutation": "M11",
+   "file": "desktop/src/compare.rs",
+   "command": "(cd desktop && cargo test --bin bdrpg-editor workspace::tests::compare)",
+   "exit": 101,
+   "failed_tests": [
+    "workspace::tests::compare::the_reference_draws_where_its_offset_puts_it"
+   ],
+   "summary": [
+    "test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 212 filtered out; finished in 2.91s",
+    "error: test failed, to rerun pass `--bin bdrpg-editor`"
+   ],
+   "what": "Culling moves the visible area the wrong way, so a moved reference stops drawing."
+  },
+  {
+   "mutation": "M12",
+   "file": "desktop/src/compare.rs",
+   "command": "(cd desktop && cargo test --bin bdrpg-editor workspace::tests::compare)",
+   "exit": 101,
+   "failed_tests": [
+    "workspace::tests::compare::show_and_opacity_set_how_strongly_the_reference_draws"
+   ],
+   "summary": [
+    "test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 212 filtered out; finished in 2.48s",
+    "error: test failed, to rerun pass `--bin bdrpg-editor`"
+   ],
+   "what": "Opacity ignored: the fill is always drawn at 45%."
+  },
+  {
+   "mutation": "M13",
+   "file": "desktop/src/compare.rs",
+   "command": "(cd desktop && cargo test --bin bdrpg-editor workspace::tests::compare)",
+   "exit": 101,
+   "failed_tests": [
+    "workspace::tests::compare::show_and_opacity_set_how_strongly_the_reference_draws"
+   ],
+   "summary": [
+    "test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 212 filtered out; finished in 2.30s",
+    "error: test failed, to rerun pass `--bin bdrpg-editor`"
+   ],
+   "what": "Show ignored: a hidden reference keeps drawing."
+  },
+  {
+   "mutation": "M14",
+   "file": "desktop/src/compare.rs",
+   "command": "(cd desktop && cargo test --bin bdrpg-editor workspace::tests::compare)",
+   "exit": 101,
+   "failed_tests": [
+    "workspace::tests::compare::the_layers_choose_fill_outline_and_walls"
+   ],
+   "summary": [
+    "test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 212 filtered out; finished in 2.05s",
+    "error: test failed, to rerun pass `--bin bdrpg-editor`"
+   ],
+   "what": "The Walls, doors and openings layer can't be turned off."
+  },
+  {
+   "mutation": "M15",
+   "file": "desktop/src/compare.rs",
+   "command": "(cd desktop && cargo test --bin bdrpg-editor workspace::tests::compare)",
+   "exit": 101,
+   "failed_tests": [
+    "workspace::tests::compare::the_layers_choose_fill_outline_and_walls"
+   ],
+   "summary": [
+    "test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 212 filtered out; finished in 2.36s",
+    "error: test failed, to rerun pass `--bin bdrpg-editor`"
+   ],
+   "what": "Outline only still fills the floors."
+  },
+  {
+   "mutation": "M16",
+   "file": "desktop/src/compare.rs",
+   "command": "(cd desktop && cargo test --bin bdrpg-editor workspace::tests::compare)",
+   "exit": 101,
+   "failed_tests": [
+    "workspace::tests::compare::the_layers_choose_fill_outline_and_walls"
+   ],
+   "summary": [
+    "test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 212 filtered out; finished in 2.16s",
+    "error: test failed, to rerun pass `--bin bdrpg-editor`"
+   ],
+   "what": "The Floors layer no longer turns off the fill."
+  },
+  {
+   "mutation": "M17",
+   "file": "desktop/src/compare.rs",
+   "command": "(cd desktop && cargo test --bin bdrpg-editor workspace::tests::compare)",
+   "exit": 101,
+   "failed_tests": [
+    "workspace::tests::compare::the_layers_choose_fill_outline_and_walls"
+   ],
+   "summary": [
+    "test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 212 filtered out; finished in 1.95s",
+    "error: test failed, to rerun pass `--bin bdrpg-editor`"
+   ],
+   "what": "The Floors layer no longer turns off the outline."
+  },
+  {
+   "mutation": "M18",
+   "file": "desktop/src/canvas.rs",
+   "command": "(cd desktop && cargo test --bin bdrpg-editor workspace::tests::compare)",
+   "exit": 101,
+   "failed_tests": [
+    "workspace::tests::compare::the_reference_never_tints_the_open_maps_floors"
+   ],
+   "summary": [
+    "test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 212 filtered out; finished in 2.39s",
+    "error: test failed, to rerun pass `--bin bdrpg-editor`"
+   ],
+   "what": "The active floors are drawn before the reference fill, so the fill tints them (review R1, CO-1)."
   }
  ]
 }

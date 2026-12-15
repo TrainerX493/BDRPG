@@ -8,8 +8,8 @@ M = [
   "} => band(level.tenths()) + band(height_tenths) == i32::from(active_band),",
   "desktop", "cargo test --bin bdrpg-editor compare::tests"),
  ("M2", "desktop/src/compare.rs",
-  "            session.map_revision(settings.reference),\n            unsupported",
-  "            session.revision(),\n            unsupported",
+  "                session.map_revision(settings.reference),\n                Some(filter),",
+  "                session.revision(),\n                Some(filter),",
   "desktop", "cargo test --bin bdrpg-editor workspace::tests::compare"),
  ("M3", "desktop/src/workspace.rs",
   "    if let Some(lost) = editor.canvas.comparisons.prune(project, active) {",
@@ -35,15 +35,61 @@ M = [
   "if !ok(whole, 7) || !ok(fraction, 1) {",
   "if !ok(whole, 7) || !ok(fraction, 2) {",
   "desktop", "cargo test --bin bdrpg-editor compare::tests"),
+ # Reviewer R1's surviving mutations (CO-2), restated for the two-pass code, and CO-1.
+ ("M9", "desktop/src/compare.rs",
+  "        vec2(settings.offset.x as f32, settings.offset.z as f32),",
+  "        vec2(settings.offset.z as f32, settings.offset.x as f32),",
+  "desktop", "cargo test --bin bdrpg-editor workspace::tests::compare"),
+ ("M10", "desktop/src/compare.rs",
+  "        let seen = visible.translate(-shift);\n        let to_screen = |p: Pos2| view.to_screen(frame, p + shift);\n        let fill",
+  "        let seen = visible.translate(-shift);\n        let to_screen = |p: Pos2| view.to_screen(frame, p - shift);\n        let fill",
+  "desktop", "cargo test --bin bdrpg-editor workspace::tests::compare"),
+ ("M11", "desktop/src/compare.rs",
+  "        let seen = visible.translate(-shift);\n        let to_screen = |p: Pos2| view.to_screen(frame, p + shift);\n        let fill",
+  "        let seen = visible.translate(shift);\n        let to_screen = |p: Pos2| view.to_screen(frame, p + shift);\n        let fill",
+  "desktop", "cargo test --bin bdrpg-editor workspace::tests::compare"),
+ ("M12", "desktop/src/compare.rs",
+  "    let alpha = f32::from(settings.opacity.min(100)) / 100.;",
+  "    let alpha: f32 = 0.45;",
+  "desktop", "cargo test --bin bdrpg-editor workspace::tests::compare"),
+ ("M13", "desktop/src/compare.rs",
+  "(shown.unsupported.is_none() && settings.visible && settings.opacity > 0)",
+  "(shown.unsupported.is_none() && settings.opacity > 0)",
+  "desktop", "cargo test --bin bdrpg-editor workspace::tests::compare"),
+ ("M14", "desktop/src/compare.rs",
+  "        if !settings.boundaries {\n            return;\n        }\n        for &(edge, line)",
+  "        for &(edge, line)",
+  "desktop", "cargo test --bin bdrpg-editor workspace::tests::compare"),
+ ("M15", "desktop/src/compare.rs",
+  "        if !settings.floors || settings.outline_only {",
+  "        if !settings.floors {",
+  "desktop", "cargo test --bin bdrpg-editor workspace::tests::compare"),
+ ("M16", "desktop/src/compare.rs",
+  "        if !settings.floors || settings.outline_only {",
+  "        if settings.outline_only {",
+  "desktop", "cargo test --bin bdrpg-editor workspace::tests::compare"),
+ ("M17", "desktop/src/compare.rs",
+  "        if settings.floors {\n            for &(a, b) in &self.plan.outline {",
+  "        if true {\n            for &(a, b) in &self.plan.outline {",
+  "desktop", "cargo test --bin bdrpg-editor workspace::tests::compare"),
+ ("M18", "desktop/src/canvas.rs",
+  "        for &(floor, _) in &self.plan.floors {\n            draw(&mut mesh, floor, active);\n        }\n",
+  "",
+  "desktop", "cargo test --bin bdrpg-editor workspace::tests::compare",
+  [("        for &(floor, color) in &self.plan.ghosts {\n",
+    "        for &(floor, _) in &self.plan.floors {\n            draw(&mut mesh, floor, active);\n        }\n        for &(floor, color) in &self.plan.ghosts {\n")]),
 ]
 only = sys.argv[1:]
 results = []
-for name, path, old, new, cwd, cmd in M:
+for name, path, old, new, cwd, cmd, *more in M:
     if only and name not in only: continue
     full = os.path.join(REPO, path)
     src = open(full).read()
-    assert src.count(old) == 1, (name, src.count(old))
-    open(full, "w").write(src.replace(old, new))
+    mutated = src
+    for a, b in [(old, new)] + (more[0] if more else []):
+        assert mutated.count(a) == 1, (name, mutated.count(a))
+        mutated = mutated.replace(a, b)
+    open(full, "w").write(mutated)
     try:
         env = dict(os.environ, CARGO_BUILD_JOBS="2")
         p = subprocess.run(cmd, shell=True, cwd=os.path.join(REPO, cwd), capture_output=True, text=True, env=env, timeout=3000)
