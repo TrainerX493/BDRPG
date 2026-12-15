@@ -1,0 +1,11 @@
+--- a/desktop/src/workspace/inventory.rs
++++ b/desktop/src/workspace/inventory.rs
+@@ -470,7 +470,7 @@
+         .id(id)
+         .char_limit(QUERY_LIMIT + 1)
+         .desired_width(width);
+-    if !inserting {
++    if !inserting || inventory.after_find_press.is_none() {
+         edit = edit.hint_text("Find by ID");
+     }
+     let mut field = edit.show(ui);

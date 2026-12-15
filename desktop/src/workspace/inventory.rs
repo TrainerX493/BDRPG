@@ -5,14 +5,57 @@ use bdrpg::dungeon::{Dungeon, NodeId};
 use bdrpg::navigation::{LinkId, SmoothUphillStatus, Traversal};
 use bdrpg::project::MapId;
 use bdrpg::spatial::Elevation;
-use bevy_egui::egui::{self, Button, Label, Response, RichText, ScrollArea, Ui, UiBuilder};
+use bevy_egui::egui::{
+    self, Button, Label, Response, RichText, ScrollArea, TextEdit, Ui, UiBuilder,
+};
 use editor_model::{editable_elevation, Session};
 use std::collections::BTreeMap;
+
+const QUERY_LIMIT: usize = 24;
 
 #[derive(Default)]
 pub(crate) struct Inventory {
     source: Option<(MapId, u64)>,
     rows: Vec<Row>,
+    /// "Find by ID" text. It filters the rows and never touches the selection.
+    query: String,
+    filter: Filter,
+    after_find_press: Option<FindTyping>,
+    replay_typing: Vec<egui::Event>,
+    find_hold: FindHold,
+    edited_while_held: bool,
+}
+
+/// IDs are unique within a kind, so one number can name a Tile Space, its Start
+/// row, a boundary and a link at once. The group headings keep them apart.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Filter {
+    #[default]
+    All,
+    Id(u64),
+    /// Digits too long for any ID.
+    Unmatched,
+    NotANumber,
+    TooLong,
+}
+
+impl Filter {
+    fn parse(query: &str) -> Self {
+        // Keep one extra character as a sentinel: a paste that exceeds the
+        // field capacity must not find a different ID from its prefix.
+        if query.chars().nth(QUERY_LIMIT).is_some() {
+            return Self::TooLong;
+        }
+        let query = query.trim();
+        let digits = query.strip_prefix('#').unwrap_or(query).trim_start();
+        if digits.is_empty() {
+            Self::All
+        } else if !digits.bytes().all(|b| b.is_ascii_digit()) {
+            Self::NotANumber
+        } else {
+            digits.parse().map_or(Self::Unmatched, Self::Id)
+        }
+    }
 }
 
 enum Row {
@@ -20,7 +63,17 @@ enum Row {
     Item(Target),
 }
 
-fn rows(map: &Dungeon) -> Vec<Row> {
+fn rows(map: &Dungeon, filter: Filter) -> Vec<Row> {
+    let only = match filter {
+        Filter::All => None,
+        Filter::Id(id) => Some(id),
+        Filter::Unmatched | Filter::NotANumber | Filter::TooLong => return Vec::new(),
+    };
+    let keep = |id: u64| only.is_none_or(|only| only == id);
+    let count = |shown: usize, total: usize| match only {
+        Some(_) => format!("{shown} of {total}"),
+        None => total.to_string(),
+    };
     let mut levels = BTreeMap::<_, Vec<_>>::new();
     for (&id, cell) in map.floors().iter() {
         levels.entry(cell.level).or_default().push(id);
@@ -29,39 +82,77 @@ fn rows(map: &Dungeon) -> Vec<Row> {
         levels.len() + map.floors().len() + map.boundaries().len() + map.transitions().len() + 3,
     );
     for (level, tiles) in levels {
-        let count = tiles.len();
-        let suffix = if count == 1 { "" } else { "s" };
+        let total = tiles.len();
+        let shown: Vec<_> = tiles.into_iter().filter(|id| keep(id.0)).collect();
+        if shown.is_empty() {
+            continue;
+        }
+        let suffix = if total == 1 { "" } else { "s" };
         rows.push(Row::Heading(format!(
-            "Elev. {level} · {count} Tile Space{suffix}"
+            "Elev. {level} · {} Tile Space{suffix}",
+            count(shown.len(), total)
         )));
-        rows.extend(tiles.into_iter().map(|id| Row::Item(Target::Tile(id))));
+        rows.extend(shown.into_iter().map(|id| Row::Item(Target::Tile(id))));
     }
-    if !map.boundaries().is_empty() {
-        rows.push(Row::Heading(format!(
-            "Boundaries ({})",
-            map.boundaries().len()
-        )));
-        rows.extend(
-            map.boundaries()
-                .iter()
-                .map(|(&edge, b)| Row::Item(Target::Boundary(edge, b.id))),
-        );
+    let boundaries: Vec<_> = map
+        .boundaries()
+        .iter()
+        .filter(|(_, b)| keep(b.id.0))
+        .map(|(&edge, b)| Row::Item(Target::Boundary(edge, b.id)))
+        .collect();
+    if !boundaries.is_empty() {
+        let total = map.boundaries().len();
+        let count = count(boundaries.len(), total);
+        rows.push(Row::Heading(format!("Boundaries ({count})")));
+        rows.extend(boundaries);
     }
-    if !map.transitions().is_empty() {
-        rows.push(Row::Heading(format!(
-            "Stairs and portals ({})",
-            map.transitions().len()
-        )));
-        rows.extend(
-            map.transitions()
-                .keys()
-                .map(|&id| Row::Item(Target::Link(id))),
-        );
+    let links: Vec<_> = map
+        .transitions()
+        .keys()
+        .filter(|id| keep(id.0))
+        .map(|&id| Row::Item(Target::Link(id)))
+        .collect();
+    if !links.is_empty() {
+        let count = count(links.len(), map.transitions().len());
+        rows.push(Row::Heading(format!("Stairs and portals ({count})")));
+        rows.extend(links);
     }
-    if let Some(id) = map.start() {
+    if let Some(id) = map.start().filter(|id| keep(id.0)) {
         rows.push(Row::Item(Target::Start(id)));
     }
     rows
+}
+
+/// What the filter found, in the words the panel shows under the field. One wrapped
+/// label leaves the short project panel as many rows as it can.
+fn note(inventory: &Inventory, map: &Dungeon, current: Option<Target>) -> Option<String> {
+    let found = inventory
+        .rows
+        .iter()
+        .filter(|row| matches!(row, Row::Item(_)))
+        .count();
+    let mut note = match inventory.filter {
+        Filter::All => return None,
+        Filter::NotANumber => "IDs are numbers. Type one, such as 12.".into(),
+        Filter::TooLong => format!("Enter an ID in {QUERY_LIMIT} characters or fewer."),
+        Filter::Unmatched => {
+            let digits = inventory.query.trim().trim_start_matches('#').trim();
+            format!("No object on this map has ID {digits}.")
+        }
+        Filter::Id(id) if found == 0 => format!("No object on this map has ID {id}."),
+        Filter::Id(id) if found == 1 => format!("1 row has ID {id}."),
+        Filter::Id(id) => format!("{found} rows have ID {id}."),
+    };
+    if let Some(target) = current {
+        let shown = (inventory.rows.iter()).any(|row| matches!(row, Row::Item(t) if *t == target));
+        if !shown {
+            note.push_str(&format!(
+                " {} stays selected but is hidden.",
+                target.name(map)
+            ));
+        }
+    }
+    Some(note)
 }
 
 impl Target {
@@ -188,6 +279,278 @@ pub(super) fn allowed(ctx: &egui::Context, editor: &Editor) -> bool {
         && editor.canvas.blocked_map_press_pass != Some(ctx.cumulative_pass_nr())
 }
 
+fn find_id() -> egui::Id {
+    egui::Id::new("outliner_find")
+}
+
+#[derive(Default)]
+enum FindHold {
+    #[default]
+    None,
+    Caret,
+    /// A release can still select existing text. Keep owned keys behind it.
+    Selection(Vec<egui::Event>),
+}
+
+struct FindTyping {
+    pass: u64,
+    owner: MapId,
+    events: Vec<egui::Event>,
+}
+
+fn is_keyboard_event(event: &egui::Event) -> bool {
+    matches!(
+        event,
+        egui::Event::Key { .. }
+            | egui::Event::Text(_)
+            | egui::Event::Copy
+            | egui::Event::Cut
+            | egui::Event::Paste(_)
+            | egui::Event::Ime(_)
+    )
+}
+
+struct FindPress {
+    typing_at: Option<usize>,
+}
+
+/// The pointer adapter writes its batch before the keyboard adapter. Only
+/// claim the keyboard suffix of an unambiguous press on this actual widget.
+fn find_press(ctx: &egui::Context, held: bool) -> Option<FindPress> {
+    use egui::{Event, PointerButton::Primary};
+
+    let id = find_id();
+    // Reading the response of a focused widget can surrender its focus on an
+    // outside click. Don't even read it unless egui hit-tests this field.
+    if !ctx.input(|input| {
+        input.pointer.primary_pressed() || (held && input.pointer.primary_released())
+    }) || !ctx.interaction_snapshot(|hit| hit.hovered.contains(&id))
+    {
+        return None;
+    }
+    let field = ctx.read_response(id)?;
+    if !field.enabled() || !(field.clicked_by(Primary) || field.is_pointer_button_down_on()) {
+        return None;
+    }
+    let rect = field.interact_rect.intersect(ctx.viewport_rect());
+    ctx.input(|input| {
+        let mut saw_field_button = false;
+        let mut down = held;
+        let mut typing = None;
+        for (index, event) in input.events.iter().enumerate() {
+            match event {
+                Event::PointerButton {
+                    pos,
+                    button: Primary,
+                    pressed,
+                    ..
+                } if typing.is_none() && *pressed != down && rect.contains(*pos) => {
+                    down = *pressed;
+                    saw_field_button = true;
+                }
+                Event::PointerButton { .. }
+                | Event::PointerGone
+                | Event::WindowFocused(false)
+                | Event::AccessKitActionRequest(_) => return None,
+                Event::Key { pressed: false, .. } if typing.is_none() => {}
+                event if is_keyboard_event(event) => {
+                    // A key before the pointer action still belongs to the old focus.
+                    if !saw_field_button {
+                        return None;
+                    }
+                    typing.get_or_insert(index);
+                }
+                _ => {}
+            }
+        }
+        saw_field_button.then_some(FindPress { typing_at: typing })
+    })
+}
+
+impl Editor {
+    pub(crate) fn focus_pressed_find(&mut self, ctx: &egui::Context) {
+        let pass = ctx.cumulative_pass_nr();
+        let owner = self.session.map_id();
+        let visible = self.left_open
+            && self
+                .inventory
+                .as_ref()
+                .and_then(|inventory| inventory.source)
+                .is_some_and(|(map, _)| map == owner)
+            && !self.session.map().dungeon().floors().is_empty()
+            && allowed(ctx, self)
+            && ctx.input(|input| {
+                input.focused
+                    && !input.key_pressed(egui::Key::Escape)
+                    && !input.key_pressed(egui::Key::Tab)
+                    && !input.events.iter().any(|event| {
+                        matches!(
+                            event,
+                            egui::Event::WindowFocused(false)
+                                | egui::Event::AccessKitActionRequest(_)
+                        )
+                    })
+            });
+        let Some(inventory) = &mut self.inventory else {
+            return;
+        };
+        let previous = std::mem::take(&mut inventory.find_hold);
+        let held = !matches!(&previous, FindHold::None);
+        let pending = match previous {
+            FindHold::Selection(events) if inventory.source.is_some_and(|(id, _)| id == owner) => {
+                Some(events)
+            }
+            _ => None,
+        };
+        let press = visible.then(|| find_press(ctx, held)).flatten();
+        let (pressed, held_again, pointer_unchanged, could_click) = ctx.input(|input| {
+            let same_pointer = !input.pointer.any_pressed()
+                && !input.pointer.any_released()
+                && !input.events.contains(&egui::Event::PointerGone);
+            (
+                input.pointer.primary_pressed(),
+                visible
+                    && input.pointer.primary_down()
+                    && (press.is_some() || held && same_pointer),
+                same_pointer,
+                input.pointer.could_any_button_be_click(),
+            )
+        });
+        // A later click may share this redraw. Only the original, focused
+        // field sees the preceding keys, before it gives up focus.
+        inventory.replay_typing = inventory
+            .after_find_press
+            .take()
+            .filter(|input| input.owner == owner && input.pass + 1 == pass)
+            .map_or_else(Vec::new, |input| input.events);
+
+        let typing_at = press.as_ref().and_then(|press| press.typing_at);
+        let take_keys = |start, keys: &mut Vec<_>| {
+            ctx.input_mut(|input| {
+                keys.extend(
+                    input
+                        .events
+                        .extract_if(start.., |event| is_keyboard_event(event)),
+                );
+            });
+        };
+        if held_again
+            && could_click
+            && (pending.is_some() || pressed && !inventory.query.is_empty())
+        {
+            // A repaint alone never decides the selection. Egui decides at
+            // release, or earlier if this becomes a drag or a long hold.
+            let at = typing_at.or((pending.is_some() && pointer_unchanged).then_some(0));
+            let mut keys = pending.unwrap_or_default();
+            if let Some(at) = at {
+                take_keys(at, &mut keys);
+            }
+            inventory.find_hold = FindHold::Selection(keys);
+            return;
+        }
+        if held_again {
+            inventory.find_hold = FindHold::Caret;
+        }
+
+        // Keep earlier keys before later keys, but let a valid release
+        // place its caret first. A non-click or abandoned gesture gives its
+        // queued keys only to the original field, if it still owns focus.
+        let finish_hold = held && press.is_some() && (!pressed || pending.is_some() && !held_again);
+        let mut captured = if finish_hold {
+            std::mem::take(&mut inventory.replay_typing)
+        } else {
+            Vec::new()
+        };
+        if let Some(pending) = pending {
+            if finish_hold {
+                captured.extend(pending);
+            } else {
+                inventory.replay_typing.extend(pending);
+            }
+        }
+        if let Some(start) = typing_at {
+            take_keys(start, &mut captured);
+        }
+        if !captured.is_empty() {
+            // TextEdit places the caret from the click after processing keys.
+            // Let its ordinary pointer path finish, then give the same field
+            // these keys before any new ones on the next pass.
+            inventory.after_find_press = Some(FindTyping {
+                pass,
+                owner,
+                events: captured,
+            });
+            ctx.request_repaint();
+        }
+    }
+}
+
+fn show_find_field(ui: &mut Ui, inventory: &mut Inventory, width: f32) {
+    let id = find_id();
+    if inventory.source.is_none() {
+        // The widget ID survives map switches. Its undo history must not.
+        TextEdit::store_state(ui.ctx(), id, Default::default());
+    }
+    let focused = ui.is_enabled() && ui.memory(|memory| memory.has_focus(id));
+    let mut replay = std::mem::take(&mut inventory.replay_typing);
+    let original = if !replay.is_empty() && focused {
+        crate::shortcuts::normalize_text_keys(&mut replay);
+        Some(ui.input_mut(|input| {
+            replay.extend(input.events.iter().cloned());
+            std::mem::replace(&mut input.events, replay)
+        }))
+    } else {
+        None
+    };
+    // The hint is this field's only visible label. Keep normal text contrast.
+    let weak = ui.visuals().weak_text_color;
+    ui.visuals_mut().weak_text_color = Some(ui.visuals().text_color());
+    // With a hint, egui paints the placeholder instead of the first insertion
+    // for one frame, even though the rows already use the new ID.
+    let inserts_text = |event: &egui::Event| match event {
+        egui::Event::Text(s) | egui::Event::Paste(s) => !s.is_empty(),
+        _ => false,
+    };
+    let inserting =
+        focused && inventory.query.is_empty() && ui.input(|i| i.events.iter().any(inserts_text));
+    let mut edit = TextEdit::singleline(&mut inventory.query)
+        .id(id)
+        .char_limit(QUERY_LIMIT + 1)
+        .desired_width(width);
+    if !inserting {
+        edit = edit.hint_text("Find by ID");
+    }
+    let mut field = edit.show(ui);
+    let response = field
+        .response
+        .response
+        .on_hover_text("Show the objects with this ID. The selection stays as it is.");
+    let edited = inventory.edited_while_held && !ui.input(|i| i.pointer.primary_pressed());
+    inventory.edited_while_held =
+        matches!(inventory.find_hold, FindHold::Caret) && (edited || response.changed());
+    // A word-selecting release must not select text typed since its press.
+    // TextEdit reports the keyboard caret before processing the pointer.
+    let restore = edited && (response.double_clicked() || response.triple_clicked());
+    if restore {
+        field.state.cursor.set_char_range(field.cursor_range);
+        field.state.store(ui.ctx(), id);
+    }
+    ui.visuals_mut().weak_text_color = weak;
+    if let Some(original) = original {
+        ui.input_mut(|input| input.events = original);
+    }
+    if (restore || inventory.after_find_press.is_some())
+        && ui.is_enabled()
+        && ui.memory(|memory| memory.has_focus(id))
+        && !ui.input(|input| input.pointer.primary_down())
+    {
+        // Finish the click before presenting the frame. The requested repaint
+        // covers a layout pass limit of one.
+        ui.ctx()
+            .request_discard("Apply Find typing after placing its caret");
+    }
+}
+
 fn start_button(ui: &mut Ui, session: &Session, target: Target) -> bool {
     if !matches!(target, Target::Tile(_)) {
         return false;
@@ -251,44 +614,95 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
     let inventory = editor.inventory.as_mut().expect("Outliner is open");
     let name = session.map().name.replace(['\n', '\r'], " ");
     let caption = format!("Open map {} · {name}", owner.0);
-    ui.add(Label::new(caption).truncate().selectable(false));
-
     let map = session.map().dungeon();
+    if map.floors().is_empty() {
+        ui.add(Label::new(caption).truncate().selectable(false));
+        ui.take_available_height();
+        ui.add(Label::new("No Tile Spaces.").selectable(false));
+        return;
+    }
+
+    let height = ui.spacing().interact_size.y;
+    let gap = ui.spacing().item_spacing.y;
+    let step = height + gap;
+    let caption_height = ui.text_style_height(&egui::TextStyle::Body) + gap;
+    // Reserve room for Find and at least one full list row. On a short pane
+    // the caption can scroll instead of pinning the list below the divider.
+    let scroll_caption = ui.available_height() < caption_height + step + height;
+    if !scroll_caption {
+        ui.add(Label::new(caption.as_str()).truncate().selectable(false));
+    }
+
     let source = (owner, session.revision());
     let mut list = ScrollArea::vertical()
         .id_salt("inventory")
         .auto_shrink(false)
         .min_scrolled_height(0.);
-    let changed = inventory.source != Some(source);
+    ui.horizontal(|ui| {
+        let clear = 21.;
+        let width = ui.available_width() - clear - ui.spacing().item_spacing.x;
+        show_find_field(ui, inventory, width.max(0.));
+        let button = ui
+            .add_enabled_ui(!inventory.query.is_empty(), |ui| {
+                ui.add_sized(
+                    [clear, ui.spacing().interact_size.y],
+                    Button::new("×").frame(false),
+                )
+            })
+            .inner
+            .on_hover_text("Clear the ID search");
+        if clicked(&button) {
+            inventory.query.clear();
+            button.surrender_focus();
+        }
+    });
+    let filter = Filter::parse(&inventory.query);
+    let changed = inventory.source != Some(source) || inventory.filter != filter;
     if changed {
-        if inventory.source.is_none_or(|(id, _)| id != owner) {
+        if inventory.source.is_none_or(|(id, _)| id != owner) || inventory.filter != filter {
             list = list.vertical_scroll_offset(0.);
         }
-        inventory.rows = rows(map);
+        inventory.rows = rows(map, filter);
         inventory.source = Some(source);
+        inventory.filter = filter;
     }
-    if inventory.rows.is_empty() {
+    let mut scroll_note = None;
+    if let Some(note) = note(inventory, map, current) {
+        let galley = egui::WidgetText::from(note.as_str()).into_galley(
+            ui,
+            Some(egui::TextWrapMode::Wrap),
+            ui.available_width(),
+            egui::FontSelection::Default,
+        );
+        let note_height = galley.size().y + gap;
+        if ui.available_height() >= note_height + height {
+            ui.add(Label::new(note).wrap().selectable(false));
+        } else {
+            // A wrapped match/miss message must not take the entire row
+            // viewport or push the Project pane into the Brushes panel.
+            scroll_note = Some((note, note_height));
+        }
+    }
+    let prefix = if scroll_caption { caption_height } else { 0. }
+        + scroll_note.as_ref().map_or(0., |(_, height)| *height);
+    let row_count = inventory.rows.len();
+    if row_count == 0 && prefix == 0. {
         ui.take_available_height();
-        ui.add(Label::new("No Tile Spaces.").selectable(false));
         return;
     }
-    let height = ui.spacing().interact_size.y;
     if (reveal || changed) && current.is_some() {
         if let Some(i) = inventory
             .rows
             .iter()
             .position(|row| matches!(row, Row::Item(t) if Some(*t) == current))
         {
-            let step = height + ui.spacing().item_spacing.y;
-            let offset = i as f32 * step + (height - ui.available_height()) * 0.5;
-            let end = inventory.rows.len() as f32 * step
-                - ui.spacing().item_spacing.y
-                - ui.available_height();
+            let offset = prefix + i as f32 * step + (height - ui.available_height()) * 0.5;
+            let end = prefix + row_count as f32 * step - gap - ui.available_height();
             list = list.vertical_scroll_offset(offset.clamp(0., end.max(0.)));
         }
     }
     let mut command = None;
-    list.show_rows(ui, height, inventory.rows.len(), |ui, range| {
+    let mut add_rows = |ui: &mut Ui, range: std::ops::Range<usize>| {
         for row in &inventory.rows[range] {
             let size = egui::vec2(ui.available_width(), height);
             match row {
@@ -327,7 +741,37 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
                 }
             }
         }
-    });
+    };
+    if prefix == 0. {
+        list.show_rows(ui, height, row_count, add_rows);
+    } else {
+        list.show_viewport(ui, |ui, _| {
+            if scroll_caption {
+                ui.add(Label::new(caption).truncate().selectable(false));
+            }
+            if let Some((note, _)) = scroll_note {
+                ui.add(Label::new(note).wrap().selectable(false));
+            }
+            if row_count == 0 {
+                return;
+            }
+            // The prefix has variable height. Virtualize regular rows below
+            // its actual layout, so compact panes stay cheap on dense maps.
+            let rows_top = ui.next_widget_position().y;
+            ui.expand_to_include_y(rows_top + row_count as f32 * step - gap);
+            let clip = ui.clip_rect();
+            let first = (((clip.top() - rows_top) / step).floor() as usize).min(row_count);
+            let end = (((clip.bottom() - rows_top) / step).ceil() as usize + 1).min(row_count);
+            let rect = egui::Rect::from_x_y_ranges(
+                ui.max_rect().x_range(),
+                rows_top + first as f32 * step..=rows_top + end as f32 * step,
+            );
+            ui.scope_builder(UiBuilder::new().max_rect(rect), |viewport| {
+                viewport.skip_ahead_auto_ids(first);
+                add_rows(viewport, first..end);
+            });
+        });
+    }
     if let Some((target, action)) = command {
         apply(ui.ctx(), editor, owner, target, action);
     }
@@ -499,7 +943,7 @@ mod tests {
     #[test]
     fn groups_by_elevation_and_shows_each_authored_side_and_directed_link_once() {
         let map = stacked();
-        let items = rows(&map);
+        let items = rows(&map, Filter::All);
         let titles: Vec<_> = items
             .iter()
             .map(|row| match row {
@@ -536,6 +980,686 @@ mod tests {
             "Cell (6, -4) · West\nGrid edge (6, -4) to (6, -3)\nElevation -2 · -1 m"
         );
         assert_eq!(details(9), "From Tile Space #2 · Cell (6, -4)\nElevation -2 · -1 m\nTo Tile Space #8 · Cell (5, -4)\nElevation 4 · 2 m");
+    }
+
+    #[test]
+    fn find_by_id_matches_whole_ids_and_keeps_shared_numbers_apart() {
+        for (query, filter) in [
+            ("", Filter::All),
+            (" # ", Filter::All),
+            ("8", Filter::Id(8)),
+            (" #8 ", Filter::Id(8)),
+            ("# 08", Filter::Id(8)),
+            ("8f", Filter::NotANumber),
+            ("-8", Filter::NotANumber),
+            ("+8", Filter::NotANumber),
+            ("8 9", Filter::NotANumber),
+            ("99999999999999999999", Filter::Unmatched),
+        ] {
+            assert_eq!(Filter::parse(query), filter, "{query:?}");
+        }
+        let map = stacked();
+        let titles = |filter| {
+            rows(&map, filter)
+                .iter()
+                .map(|row| match row {
+                    Row::Heading(title) => title.clone(),
+                    Row::Item(target) => target.title(&map),
+                })
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            titles(Filter::Id(8)),
+            [
+                "Elev. 4 · 1 of 1 Tile Space",
+                "Tile Space #8   (5, -4)",
+                "Boundaries (1 of 2)",
+                "Opening #8 · Elev. -2",
+            ]
+        );
+        assert_eq!(
+            titles(Filter::Id(91)),
+            [
+                "Elev. -2 · 1 of 2 Tile Spaces",
+                "Tile Space #91   (5, -4)",
+                "Start · Tile Space #91",
+            ]
+        );
+        // A link matches its own ID, not the Tile Spaces it joins or a cell coordinate.
+        assert_eq!(
+            titles(Filter::Id(5)),
+            ["Stairs and portals (1 of 2)", "Portal #5   #8 to #2"]
+        );
+        assert_eq!(
+            titles(Filter::Id(2)),
+            ["Elev. -2 · 1 of 2 Tile Spaces", "Tile Space #2   (6, -4)"]
+        );
+        for filter in [Filter::Id(4), Filter::NotANumber, Filter::Unmatched] {
+            assert!(titles(filter).is_empty(), "{filter:?}");
+        }
+    }
+
+    /// Sends each character the way a keyboard does: a key press, its text, then the release.
+    fn type_keys(h: &mut Harness<'_, Editor>, text: &str) {
+        for c in text.chars() {
+            let key = egui::Key::from_name(&c.to_ascii_uppercase().to_string());
+            let event = |pressed| {
+                key.map(|key| egui::Event::Key {
+                    key,
+                    physical_key: None,
+                    pressed,
+                    repeat: false,
+                    modifiers: egui::Modifiers::NONE,
+                })
+            };
+            h.event(event(true).unwrap_or(egui::Event::Text(String::new())));
+            h.event(egui::Event::Text(c.to_string()));
+            if let Some(release) = event(false) {
+                h.event(release);
+            }
+            h.run();
+        }
+    }
+
+    fn find(h: &Harness<'_, Editor>) -> String {
+        h.get_by_role(Role::TextInput).value().unwrap_or_default()
+    }
+
+    fn shown(h: &Harness<'_, Editor>, label: &str) -> bool {
+        h.query_by_label(label).is_some()
+    }
+
+    /// An Outliner row. The Preview can show the same words as a plain label.
+    fn listed(h: &Harness<'_, Editor>, title: &str) -> bool {
+        h.query_by_role_and_label(Role::Button, title).is_some()
+    }
+
+    // Harness::event runs a pass per event. The native adapter queues all
+    // pointer messages, then each character's text, key press and release.
+    fn batch(h: &mut Harness<'_, Editor>, events: impl IntoIterator<Item = egui::Event>) {
+        h.input_mut().events.extend(events);
+        h.run();
+    }
+
+    fn click_events(pos: egui::Pos2, button: egui::PointerButton) -> [egui::Event; 3] {
+        let event = |pressed| egui::Event::PointerButton {
+            pos,
+            button,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        [egui::Event::PointerMoved(pos), event(true), event(false)]
+    }
+
+    fn key_events(key: egui::Key, text: &str) -> [egui::Event; 3] {
+        let event = |pressed| egui::Event::Key {
+            key,
+            physical_key: Some(key),
+            pressed,
+            repeat: false,
+            modifiers: egui::Modifiers::NONE,
+        };
+        [egui::Event::Text(text.into()), event(true), event(false)]
+    }
+
+    fn find_fixture() -> tempfile::TempDir {
+        let root = tempfile::tempdir().unwrap();
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+                Edit::Paint(NodeId(2), Cell::new(1, 0, 0)),
+                Edit::Paint(NodeId(8), Cell::new(2, 0, 0)),
+                Edit::Paint(NodeId(12), Cell::new(3, 0, 0)),
+                Edit::Paint(NodeId(21), Cell::new(4, 0, 0)),
+                Edit::SetStart(Some(NodeId(1))),
+            ])
+            .unwrap();
+        let mut project = Project::default();
+        project.add_map("Archive".into(), map.clone()).unwrap();
+        project.add_map("Garden".into(), map).unwrap();
+        project.save(root.path()).unwrap();
+        root
+    }
+
+    #[test]
+    fn find_press_owns_typing_in_the_same_pass() {
+        use egui::{Event, Key, PointerButton::Primary};
+        let root = find_fixture();
+        let path = root.path().join("project.json");
+        let saved = std::fs::read(&path).unwrap();
+        let config = tempfile::tempdir().unwrap();
+        let bindings = config.path().join("shortcuts.conf");
+        std::fs::write(&bindings, "Wall=1\n").unwrap();
+        for scale in [1., 1.5] {
+            for (key, text, rebind, release) in [
+                (Key::Num1, "1", false, true),
+                (Key::W, "w", false, true),
+                (Key::Num1, "1", true, true),
+                (Key::W, "w", false, false),
+                (Key::Num1, "1", false, false),
+                (Key::Num1, "1", true, false),
+            ] {
+                let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+                if rebind {
+                    h.state_mut().keymap = Keymap::from_path(Ok(bindings.clone()), root.path());
+                    assert_eq!(
+                        h.state()
+                            .keymap
+                            .hint(crate::shortcuts::Action::Brush(Tool::Wall)),
+                        "1"
+                    );
+                }
+                h.get_by_label("Tile Space #2   (1, 0)").click();
+                h.run();
+                let field = h.get_by_role(Role::TextInput).rect().center();
+                batch(&mut h, [Event::PointerMoved(field)]);
+                assert!(!h.ctx.egui_wants_keyboard_input());
+                let [moved, down, up] = click_events(field, Primary);
+                let mut events = vec![moved, down];
+                if release {
+                    events.push(up.clone());
+                }
+                let events = events.into_iter().chain(key_events(key, text));
+                let expected = if key == Key::Num1 {
+                    h.input_mut().events.extend(events);
+                    h.step();
+                    let later = (!release).then_some(up).into_iter();
+                    batch(&mut h, later.chain(key_events(Key::Num2, "2")));
+                    "12"
+                } else {
+                    batch(&mut h, events);
+                    text
+                };
+                assert_eq!(
+                    find(&h),
+                    expected,
+                    "{scale}×, {key:?}, rebound: {rebind}, released: {release}"
+                );
+                assert!(h.ctx.text_edit_focused());
+                assert_eq!(current(&h), Some(Target::Tile(NodeId(2))));
+                let state = h.state();
+                assert_eq!(state.session.tool, Tool::Floor);
+                assert!(state.canvas.inspection.picking && !state.canvas.palette_open());
+                assert_eq!(state.session.revision(), 0);
+                assert!(!state.session.unsaved());
+                assert_eq!(state.session.map().dungeon().start(), Some(NodeId(1)));
+                let expected = if key == Key::Num1 {
+                    assert!(listed(&h, "Tile Space #12   (3, 0)"));
+                    assert!(!listed(&h, "Tile Space #21   (4, 0)"));
+                    Filter::Id(12)
+                } else {
+                    Filter::NotANumber
+                };
+                assert_eq!(state.inventory.as_ref().unwrap().filter, expected);
+            }
+        }
+        assert_eq!(std::fs::read(path).unwrap(), saved);
+    }
+
+    #[test]
+    fn find_keeps_both_digits_when_a_double_click_spans_input_batches() {
+        use egui::{Key, PointerButton::Primary};
+        let root = find_fixture();
+        let config = tempfile::tempdir().unwrap();
+        let bindings = config.path().join("shortcuts.conf");
+        std::fs::write(&bindings, "Wall=1\n").unwrap();
+        for scale in [1., 1.5] {
+            for shape in ["complete", "held", "repaint", "release with 2"] {
+                let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+                if shape == "release with 2" {
+                    h.state_mut().keymap = Keymap::from_path(Ok(bindings.clone()), root.path());
+                }
+                h.get_by_label("Tile Space #2   (1, 0)").click();
+                h.run();
+                let field = h.get_by_role(Role::TextInput).rect().center();
+                let [moved, down, up] = click_events(field, Primary);
+                let time = h.ctx.input(|i| i.time) + 1.;
+                h.input_mut().time = Some(time);
+                h.input_mut().events.extend([moved, down.clone()]);
+                h.step();
+
+                h.input_mut().time = Some(time + 0.115);
+                h.input_mut().events.extend([up.clone(), down]);
+                if shape == "complete" {
+                    h.input_mut().events.push(up.clone());
+                }
+                h.input_mut().events.extend(key_events(Key::Num1, "1"));
+                h.step();
+                if matches!(shape, "repaint" | "release with 2") {
+                    h.input_mut().time = Some(time + 0.140);
+                    h.step();
+                    assert_eq!(find(&h), "1");
+                }
+                h.input_mut().time = Some(time + 0.190);
+                if shape != "complete" {
+                    h.input_mut().events.push(up);
+                }
+                if shape != "release with 2" {
+                    h.step();
+                    assert_eq!(find(&h), "1", "{scale}× {shape}");
+                }
+                batch(&mut h, key_events(Key::Num2, "2"));
+                assert_eq!(find(&h), "12", "{scale}× {shape}");
+                assert!(listed(&h, "Tile Space #12   (3, 0)"));
+                assert!(!listed(&h, "Tile Space #21   (4, 0)"));
+                assert_eq!(current(&h), Some(Target::Tile(NodeId(2))));
+                assert_eq!(h.state().session.tool, Tool::Floor);
+                assert!(h.state().canvas.inspection.picking);
+                assert_eq!(h.state().session.revision(), 0);
+            }
+        }
+    }
+
+    #[test]
+    fn find_finishes_typing_before_the_next_click() {
+        use egui::{Key, PointerButton::Primary};
+        let root = find_fixture();
+        for scale in [1., 1.5] {
+            for fallback in [false, true] {
+                let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+                h.get_by_label("Tile Space #2   (1, 0)").click();
+                h.run();
+                if fallback {
+                    h.ctx.options_mut(|o| o.max_passes = 1.try_into().unwrap());
+                }
+                let field = h.get_by_role(Role::TextInput).rect().center();
+                h.input_mut().events.extend(
+                    click_events(field, Primary)
+                        .into_iter()
+                        .chain(key_events(Key::Num1, "1")),
+                );
+                h.step();
+                let next = if fallback {
+                    assert!(h.ctx.has_requested_repaint());
+                    h.get_by_label("Open map 1 · Archive").rect().center()
+                } else {
+                    assert_eq!(find(&h), "1");
+                    let rect = h.get_by_role(Role::TextInput).rect();
+                    assert!(h.output().shapes.iter().any(|shape| {
+                        matches!(&shape.shape, egui::Shape::Text(text) if text.galley.text() == "1"
+                            && rect.contains_rect(text.visual_bounding_rect()))
+                    }), "the field still paints its hint instead of the first digit");
+                    h.get_by_role_and_label(Role::Button, "Tile Space #1   (0, 0)")
+                        .rect()
+                        .center()
+                };
+                batch(&mut h, click_events(next, Primary));
+                assert_eq!(find(&h), "1");
+                assert_eq!(
+                    current(&h),
+                    Some(Target::Tile(NodeId(if fallback { 2 } else { 1 })))
+                );
+                assert!(!h.ctx.text_edit_focused());
+                assert_eq!(h.state().session.revision(), 0);
+            }
+        }
+    }
+
+    #[test]
+    fn find_undo_restores_a_cleared_query_but_not_one_from_another_outliner() {
+        use egui::{Key, Modifiers, PointerButton::Primary};
+        let root = find_fixture();
+        for scale in [1., 1.5] {
+            for change in ["map", "reopen", "clear"] {
+                let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+                h.state_mut().open_from_list(MapId(2));
+                h.state_mut().open_from_list(MapId(1));
+                h.run();
+                let field = h.get_by_role(Role::TextInput).rect().center();
+                batch(&mut h, click_events(field, Primary));
+                type_keys(&mut h, "12");
+                h.input_mut().time = Some(h.ctx.input(|i| i.time) + 2.);
+                h.step();
+                assert_eq!(find(&h), "12");
+                match change {
+                    "map" => h.get_by_label("2 · Garden").click(),
+                    "reopen" => {
+                        h.get_by_label("Map List").click();
+                        h.run();
+                        h.get_by_label("Outliner").click();
+                    }
+                    _ => h
+                        .get_all_by_role_and_label(Role::Button, "×")
+                        .find(|r| r.rect().y_range().contains(field.y))
+                        .unwrap()
+                        .click(),
+                }
+                h.run();
+                assert_eq!(find(&h), "");
+                batch(&mut h, click_events(field, Primary));
+                assert!(h.ctx.text_edit_focused());
+                batch(
+                    &mut h,
+                    [true, false].map(|pressed| egui::Event::Key {
+                        key: Key::Z,
+                        physical_key: Some(Key::Z),
+                        pressed,
+                        repeat: false,
+                        modifiers: Modifiers::CTRL | Modifiers::COMMAND,
+                    }),
+                );
+                assert_eq!(
+                    find(&h),
+                    if change == "clear" { "12" } else { "" },
+                    "{scale}× {change}"
+                );
+                assert_eq!(h.state().session.revision(), 0);
+            }
+        }
+    }
+
+    #[test]
+    fn find_refocus_places_the_caret_before_replaying_ordered_text() {
+        use egui::{Event, Key, Modifiers, PointerButton::Primary};
+        let root = find_fixture();
+        for scale in [1., 1.5] {
+            let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+            let field = h.get_by_role(Role::TextInput).rect();
+            let caption = h.get_by_label("Open map 1 · Archive").rect().center();
+            click_at(&mut h, field.center());
+            type_keys(&mut h, "12");
+            click_at(&mut h, caption);
+            assert!(!h.ctx.egui_wants_keyboard_input());
+            let before_text = egui::pos2(field.left() + 2., field.center().y);
+            let mut altgr = key_events(Key::A, "ą");
+            for event in &mut altgr {
+                if let Event::Key { modifiers, .. } = event {
+                    *modifiers = Modifiers::CTRL | Modifiers::ALT | Modifiers::COMMAND;
+                }
+            }
+            h.input_mut()
+                .events
+                .extend(click_events(before_text, Primary).into_iter().chain(altgr));
+            h.step();
+            // No idle frame separates the two bursts of typing.
+            batch(&mut h, key_events(Key::W, "w"));
+            assert_eq!(find(&h), "ąw12", "{scale}×");
+            assert_eq!(h.state().session.tool, Tool::Floor);
+            assert!(h.state().canvas.inspection.picking);
+        }
+    }
+
+    #[test]
+    fn find_owns_quick_clicks_and_exposed_clicks_that_close_a_context_menu() {
+        use egui::{Key, PointerButton::Primary, Popup};
+        let root = find_fixture();
+        for scale in [1., 1.5] {
+            for menu in [false, true] {
+                let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+                if menu {
+                    h.get_by_label("Tile Space #2   (1, 0)").click_secondary();
+                    h.run();
+                    assert!(Popup::is_any_open(&h.ctx));
+                }
+                let field = h.get_by_role(Role::TextInput).rect().center();
+                let mut events = click_events(field, Primary).to_vec();
+                if !menu {
+                    events.extend(click_events(field, Primary));
+                }
+                batch(&mut h, events.into_iter().chain(key_events(Key::W, "w")));
+                assert_eq!(find(&h), "w", "{scale}×, menu: {menu}");
+                assert_eq!(h.state().session.tool, Tool::Floor);
+                assert!(h.state().canvas.inspection.picking);
+                assert_eq!(h.state().session.revision(), 0);
+            }
+        }
+    }
+
+    #[test]
+    fn find_never_replays_into_another_control_or_map() {
+        use egui::{Key, PointerButton::Primary};
+        let root = find_fixture();
+        for scale in [1., 1.5] {
+            for tab in [false, true] {
+                let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+                h.state_mut().open_from_list(MapId(2));
+                h.state_mut().open_from_list(MapId(1));
+                h.run();
+                let field = h.get_by_role(Role::TextInput).rect().center();
+                let other = h
+                    .get_by_label(if tab { "2 · Garden" } else { "Map List" })
+                    .rect()
+                    .center();
+                h.input_mut().events.extend(
+                    click_events(field, Primary)
+                        .into_iter()
+                        .chain(key_events(Key::W, "w")),
+                );
+                h.step();
+                // Change control in the very next raw input.
+                batch(&mut h, click_events(other, Primary));
+                if tab {
+                    assert_eq!(h.state().session.map_id(), MapId(2));
+                    assert_eq!(find(&h), "");
+                } else {
+                    assert!(h.state().inventory.is_none());
+                    h.get_by_label("Outliner").click();
+                    h.run();
+                    assert_eq!(find(&h), "");
+                }
+                assert_eq!(h.state().session.tool, Tool::Floor);
+                assert_eq!(h.state().session.revision(), 0);
+            }
+        }
+    }
+
+    #[test]
+    fn find_refuses_a_paste_that_would_search_a_different_id_after_truncation() {
+        let root = find_fixture();
+        for scale in [1., 1.5] {
+            let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+            h.get_by_role(Role::TextInput).click();
+            h.run();
+            batch(
+                &mut h,
+                [egui::Event::Paste("0000000000000000000000089".into())],
+            );
+            assert!(shown(&h, "Enter an ID in 24 characters or fewer."));
+            assert!(!listed(&h, "Tile Space #8   (2, 0)"));
+            assert_eq!(h.state().session.revision(), 0);
+        }
+    }
+
+    #[test]
+    fn find_does_not_steal_shortcuts_from_other_targets_or_before_its_press() {
+        use egui::{
+            Event, Key,
+            PointerButton::{Primary, Secondary},
+        };
+        let root = find_fixture();
+        for scale in [1., 1.5] {
+            for case in [
+                "hover",
+                "clear",
+                "secondary",
+                "late hover",
+                "outside press",
+                "earlier key",
+                "collapsed",
+            ] {
+                let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+                let field = h.get_by_role(Role::TextInput).rect().center();
+                let caption = h.get_by_label("Open map 1 · Archive").rect().center();
+                let mut events = match case {
+                    "clear" => {
+                        click_at(&mut h, field);
+                        type_keys(&mut h, "1");
+                        click_at(&mut h, caption);
+                        assert_eq!(find(&h), "1");
+                        let clear = h.get_by_role_and_label(Role::Button, "×").rect().center();
+                        click_events(clear, Primary).to_vec()
+                    }
+                    "secondary" => click_events(field, Secondary).to_vec(),
+                    "late hover" => click_events(caption, Primary)
+                        .into_iter()
+                        .chain([Event::PointerMoved(field)])
+                        .collect(),
+                    "outside press" => {
+                        let [moved, down, _] = click_events(caption, Primary);
+                        batch(&mut h, [moved, down]);
+                        let [moved, down, up] = click_events(field, Primary);
+                        vec![moved, up.clone(), down, up]
+                    }
+                    "collapsed" => {
+                        // Last pass still contains the field's old hit rectangle.
+                        h.state_mut().left_open = false;
+                        click_events(field, Primary).to_vec()
+                    }
+                    _ => vec![Event::PointerMoved(field)],
+                };
+                assert!(!h.ctx.egui_wants_keyboard_input(), "{case} at {scale}×");
+                events.extend(key_events(Key::W, "w"));
+                if case == "earlier key" {
+                    events.extend(click_events(field, Primary));
+                }
+                batch(&mut h, events);
+                let state = h.state();
+                assert_eq!(state.session.tool, Tool::Wall, "{case} at {scale}×");
+                assert!(!state.canvas.inspection.picking, "{case} at {scale}×");
+                assert_eq!(
+                    state.inventory.as_ref().unwrap().query,
+                    "",
+                    "{case} at {scale}×"
+                );
+                assert_eq!(state.session.revision(), 0);
+            }
+        }
+    }
+
+    #[test]
+    fn typing_an_id_filters_the_rows_and_never_moves_the_selection_or_runs_a_shortcut() {
+        let root = tempfile::tempdir().unwrap();
+        let mut project = Project::default();
+        project.add_map("Abbey".into(), stacked()).unwrap();
+        project.save(root.path()).unwrap();
+        let tile = Target::Tile(NodeId(2));
+        let opening = "Opening #8 · Elev. -2";
+        let hidden = "Tile Space #2 stays selected but is hidden.";
+        for scale in [1., 1.5] {
+            let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+            h.get_by_label("Tile Space #2   (6, -4)").click();
+            h.run();
+            assert_eq!(current(&h), Some(tile));
+            let tool = h.state().session.tool;
+            let panel = inspector_rect(&h);
+            h.get_by_role(Role::TextInput).click();
+            h.run();
+            let unchanged = |h: &Harness<'_, Editor>| {
+                assert_eq!(current(h), Some(tile), "{}×", h.ctx.pixels_per_point());
+                assert_details_visible(h, tile, panel);
+                let state = h.state();
+                assert!(state.canvas.inspection.picking && !state.canvas.palette_open());
+                assert_eq!(state.session.tool, tool);
+                assert_eq!(state.session.elevation, Elevation::from_level(-2));
+                assert_eq!(state.session.revision(), 0);
+            };
+
+            type_keys(&mut h, "#8");
+            assert_eq!(find(&h), "#8");
+            let found = "2 rows have ID 8. Tile Space #2 stays selected but is hidden.";
+            for label in ["Tile Space #8   (5, -4)", opening, found] {
+                assert!(shown(&h, label) || listed(&h, label), "{label} at {scale}×");
+            }
+            assert!(!listed(&h, "Tile Space #2   (6, -4)"));
+            assert!(!shown(&h, "Stair #3   #2 to #8"));
+            unchanged(&h);
+
+            // F, W and P are shortcuts on the canvas. In the field they are text.
+            type_keys(&mut h, "fwp");
+            assert_eq!(find(&h), "#8fwp");
+            assert!(shown(
+                &h,
+                &format!("IDs are numbers. Type one, such as 12. {hidden}")
+            ));
+            assert!(!listed(&h, opening));
+            unchanged(&h);
+
+            for _ in 0..3 {
+                h.key_press(egui::Key::Backspace);
+                h.run();
+            }
+            type_keys(&mut h, "4");
+            assert!(shown(
+                &h,
+                &format!("No object on this map has ID 84. {hidden}")
+            ));
+            unchanged(&h);
+
+            h.get_by_role_and_label(Role::Button, "×").click();
+            h.run();
+            assert_eq!(find(&h), "");
+            let row = h.get_by_role_and_label(Role::Button, "Tile Space #2   (6, -4)");
+            assert_eq!(
+                row.accesskit_node().toggled(),
+                Some(egui::accesskit::Toggled::True)
+            );
+            assert!(shown(&h, "Elev. -2 · 2 Tile Spaces") && listed(&h, opening));
+            assert!(h.query_by_label_contains("ID").is_none());
+            unchanged(&h);
+
+            // A filtered row still selects like any other, and edits keep the filter.
+            h.get_by_role(Role::TextInput).click();
+            h.run();
+            type_keys(&mut h, "8");
+            // The short panel can need a scroll to reach the last match.
+            h.get_by_label(opening).scroll_to_me();
+            h.run();
+            h.get_by_label(opening).click();
+            h.run();
+            let edge = Cell::new(5, -4, -2).edge(Side::North);
+            assert_eq!(current(&h), Some(Target::Boundary(edge, BoundaryId(8))));
+            assert!(h.state_mut().session.set_start(NodeId(8)).unwrap());
+            h.run();
+            assert!(listed(&h, "Start · Tile Space #8") && shown(&h, "3 rows have ID 8."));
+            assert!(!listed(&h, "Start · Tile Space #91"));
+            assert_eq!(find(&h), "8");
+
+            h.get_by_label("Map List").click();
+            h.run();
+            h.get_by_label("Outliner").click();
+            h.run();
+            // The Outliner opens unfiltered again, on the selected row.
+            assert_eq!(find(&h), "");
+            assert!(shown(&h, "Boundaries (2)") && listed(&h, opening));
+            assert!(h.query_by_label_contains("ID").is_none());
+        }
+    }
+
+    #[test]
+    fn clearing_the_search_brings_a_selection_far_down_the_list_back_into_view() {
+        let root = tempfile::tempdir().unwrap();
+        let mut project = Project::default();
+        let edits: Vec<_> = (0..512)
+            .map(|i| Edit::Paint(NodeId(i as u64 + 1), Cell::new(i % 32, i / 32, 0)))
+            .collect();
+        let owner = project
+            .add_map("Hall".into(), Dungeon::default().edited(&edits).unwrap())
+            .unwrap();
+        project.save(root.path()).unwrap();
+        let row = "Tile Space #400   (15, 12)";
+        for scale in [1., 1.5] {
+            let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+            let inspection = &mut h.state_mut().canvas.inspection;
+            inspection.select(owner, Target::Tile(NodeId(400)));
+            inspection.reveal = true;
+            h.run();
+            assert!(listed(&h, row), "{scale}×");
+            h.get_by_role(Role::TextInput).click();
+            h.run();
+            type_keys(&mut h, "7");
+            assert!(listed(&h, "Tile Space #7   (6, 0)") && !listed(&h, row));
+            h.get_by_role_and_label(Role::Button, "×").click();
+            h.run();
+            assert_eq!(find(&h), "");
+            assert!(!listed(&h, "Tile Space #7   (6, 0)"), "{scale}×");
+            let selected = h.get_by_role_and_label(Role::Button, row);
+            assert_eq!(
+                selected.accesskit_node().toggled(),
+                Some(egui::accesskit::Toggled::True)
+            );
+            assert!(selected.rect().bottom() < h.get_by_label("Brushes").rect().top());
+            assert_eq!(current(&h), Some(Target::Tile(NodeId(400))));
+        }
     }
 
     fn panel(session: Session) -> Harness<'static, Editor> {
@@ -838,12 +1962,21 @@ mod tests {
         click_at(&mut h, center);
         assert_eq!(current(&h), Some(first));
         assert_details_visible(&h, first, inspector_rect(&h));
+        // A search belongs to the map it was typed on.
+        h.get_by_role(Role::TextInput).click();
+        h.run();
+        type_keys(&mut h, "2");
+        assert!(shown(&h, "Elev. 2 · 1 of 1 Tile Space"));
         h.get_by_label("1 · Abbey").click();
         h.run();
+        assert_eq!(find(&h), "");
+        assert!(shown(&h, "Elev. 0 · 1 Tile Space") && shown(&h, "Elev. 2 · 1 Tile Space"));
         assert_eq!(current(&h), Some(first));
         assert_details_visible(&h, first, inspector_rect(&h));
         h.get_by_label("2 · Garden").click();
         h.run();
+        assert_eq!(find(&h), "");
+        assert!(shown(&h, "Elev. 0 · 1 Tile Space"));
         assert_eq!(current(&h), Some(first));
         click_at(&mut h, center);
         assert_eq!(current(&h), Some(first));
@@ -1135,5 +2268,341 @@ mod tests {
         h.run();
         assert_eq!(h.state().session.map().dungeon().start(), Some(NodeId(2)));
         assert_eq!(h.state().session.revision(), 1);
+    }
+
+    type FindHarness = Harness<'static, Editor>;
+
+    fn find_frame(h: &mut FindHarness, time: f64, events: impl IntoIterator<Item = egui::Event>) {
+        h.input_mut().time = Some(time);
+        h.input_mut().events.extend(events);
+        h.step();
+    }
+
+    fn find_selected(h: &mut FindHarness, old: &str) -> egui::Rect {
+        h.get_by_label("Tile Space #2   (1, 0)").click();
+        h.run();
+        let rect = h.get_by_role(Role::TextInput).rect();
+        batch(h, click_events(rect.center(), egui::PointerButton::Primary));
+        batch(h, [egui::Event::Paste(old.into())]);
+        assert_eq!(find(h), old);
+        rect
+    }
+
+    fn find_caret(h: &FindHarness, text: &str, at: usize) -> egui::Pos2 {
+        let rect = h.get_by_role(Role::TextInput).rect();
+        let text = h
+            .output()
+            .shapes
+            .iter()
+            .find_map(|shape| match &shape.shape {
+                egui::Shape::Text(t)
+                    if t.galley.text() == text && rect.intersects(t.visual_bounding_rect()) =>
+                {
+                    Some(t)
+                }
+                _ => None,
+            })
+            .expect("visible Find text");
+        let cursor = text.galley.pos_from_cursor(egui::text::CCursor::new(at));
+        egui::pos2(text.pos.x + cursor.min.x, rect.center().y)
+    }
+
+    #[test]
+    fn find_existing_word_is_replaced_once_across_redraws() {
+        use egui::{Key, PointerButton::Primary};
+        let root = find_fixture();
+        let file = root.path().join("project.json");
+        let prior = std::fs::read(&file).unwrap();
+        let config = tempfile::tempdir().unwrap();
+        let keys = config.path().join("shortcuts.conf");
+        std::fs::write(&keys, "Wall=1\n").unwrap();
+        let mut wrong = Vec::new();
+        for scale in [1., 1.5] {
+            for (old, caret, placement, idles, budget) in [
+                ("2", None, "press", 0, 2),
+                ("2", None, "press", 1, 2),
+                ("2", None, "press", 3, 2),
+                ("2", None, "released", 0, 2),
+                ("2", None, "released", 1, 2),
+                ("2", None, "press", 1, 1),
+                ("2", None, "released", 1, 1),
+                ("21", Some(0), "press", 1, 2),
+                ("21", Some(1), "between", 1, 2),
+                ("21", Some(2), "press", 1, 2),
+                ("98765", Some(2), "between", 3, 2),
+                ("98765", Some(5), "press", 1, 2),
+                ("98765", Some(2), "both", 1, 2),
+            ] {
+                let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+                h.state_mut().keymap = Keymap::from_path(Ok(keys.clone()), root.path());
+                let rect = find_selected(&mut h, old);
+                let p = caret.map_or(rect.left_center() + egui::vec2(5., 0.), |i| {
+                    find_caret(&h, old, i)
+                });
+                h.ctx
+                    .options_mut(|options| options.max_passes = budget.try_into().unwrap());
+                let t = h.ctx.input(|i| i.time) + 1.;
+                let [moved, down, up] = click_events(p, Primary);
+                find_frame(&mut h, t, [moved, down.clone()]);
+                find_frame(
+                    &mut h,
+                    t + 0.115,
+                    [up.clone(), down].into_iter().chain(
+                        key_events(Key::Num1, "1")
+                            .into_iter()
+                            .filter(|_| matches!(placement, "press" | "both")),
+                    ),
+                );
+                if placement == "between" {
+                    find_frame(&mut h, t + 0.128, key_events(Key::Num1, "1"));
+                }
+                for i in 0..idles {
+                    find_frame(&mut h, t + 0.140 + f64::from(i) * 0.014, []);
+                }
+                find_frame(
+                    &mut h,
+                    t + 0.190,
+                    [up].into_iter()
+                        .chain(
+                            key_events(Key::Num1, "1")
+                                .into_iter()
+                                .filter(|_| placement == "released"),
+                        )
+                        .chain(
+                            key_events(Key::Num2, "2")
+                                .into_iter()
+                                .filter(|_| placement == "both"),
+                        ),
+                );
+                let first = find(&h);
+                let after_release = if placement == "both" { "12" } else { "1" };
+                if placement != "both" {
+                    find_frame(&mut h, t + 0.310, key_events(Key::Num2, "2"));
+                }
+                h.run();
+                let last = find(&h);
+                println!(
+                    "word {scale}× old={old} caret={caret:?} placement={placement} idles={idles} budget={budget}: {first:?}->{last:?}"
+                );
+                if budget == 2 && first != after_release
+                    || last != "12"
+                    || !listed(&h, "Tile Space #12   (3, 0)")
+                {
+                    wrong.push((scale, old, caret, placement, idles, budget, first, last));
+                }
+                assert!(h.ctx.text_edit_focused());
+                assert_eq!(current(&h), Some(Target::Tile(NodeId(2))));
+                assert_eq!(h.state().session.tool, Tool::Floor);
+                assert!(h.state().canvas.inspection.picking && !h.state().canvas.palette_open());
+                assert_eq!(h.state().session.revision(), 0);
+                assert!(!h.state().session.unsaved());
+            }
+        }
+        assert_eq!(std::fs::read(file).unwrap(), prior);
+        assert!(wrong.is_empty(), "{wrong:?}");
+    }
+
+    #[test]
+    fn find_single_click_drag_and_cancel_keep_native_editing() {
+        use egui::{Event, Key, PointerButton::Primary};
+        let root = find_fixture();
+        for scale in [1., 1.5] {
+            for (index, expected) in [(0, "128"), (1, "218"), (2, "281")] {
+                for shape in ["complete", "held", "long", "gone"] {
+                    let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+                    find_selected(&mut h, "28");
+                    let pos = find_caret(&h, "28", index);
+                    let [moved, down, up] = click_events(pos, Primary);
+                    let t = h.ctx.input(|i| i.time) + 1.;
+                    let buttons = [moved, down];
+                    find_frame(
+                        &mut h,
+                        t,
+                        buttons
+                            .into_iter()
+                            .chain((shape == "complete").then_some(up.clone()))
+                            .chain(key_events(Key::Num1, "1")),
+                    );
+                    match shape {
+                        "complete" => {}
+                        "held" => find_frame(&mut h, t + 0.15, [up]),
+                        "gone" => find_frame(&mut h, t + 0.15, [Event::PointerGone]),
+                        _ => {
+                            // Egui, not Find, decides that a static hold isn't a click.
+                            find_frame(&mut h, t + 1., []);
+                            h.run();
+                            assert_eq!(find(&h), expected, "{scale}× long {index}");
+                            find_frame(&mut h, t + 1.08, [up]);
+                        }
+                    }
+                    h.run();
+                    assert_eq!(find(&h), expected, "{scale}× {shape} {index}");
+                    // End a real held button after leaving; the next key stays ordinary.
+                    if shape == "gone" {
+                        let caption = h.get_by_label("Open map 1 · Archive").rect().center();
+                        batch(
+                            &mut h,
+                            [Event::PointerButton {
+                                pos: caption,
+                                button: Primary,
+                                pressed: false,
+                                modifiers: egui::Modifiers::NONE,
+                            }],
+                        );
+                    }
+                    assert_eq!(h.state().session.revision(), 0);
+                }
+            }
+            let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+            find_selected(&mut h, "98765");
+            let first = find_caret(&h, "98765", 0);
+            let last = find_caret(&h, "98765", 5);
+            let [moved, down, _] = click_events(first, Primary);
+            let [end, _, up] = click_events(last, Primary);
+            let t = h.ctx.input(|i| i.time) + 1.;
+            find_frame(&mut h, t, [moved, down]);
+            find_frame(&mut h, t + 0.12, [end]);
+            find_frame(&mut h, t + 0.17, [up]);
+            batch(
+                &mut h,
+                key_events(Key::Num1, "1")
+                    .into_iter()
+                    .chain(key_events(Key::Num2, "2")),
+            );
+            assert_eq!(find(&h), "12", "drag {scale}×");
+            assert_eq!(h.state().session.tool, Tool::Floor);
+            assert_eq!(current(&h), Some(Target::Tile(NodeId(2))));
+        }
+    }
+    #[test]
+    fn find_compact_reaches_heading_and_result_without_expanding_project() {
+        use egui::{Event, PointerButton::Primary};
+        let root = find_fixture();
+        let file = root.path().join("project.json");
+        let before = std::fs::read(&file).unwrap();
+        let rect = |h: &FindHarness, name: &str| {
+            egui::containers::panel::PanelState::load(&h.ctx, egui::Id::new(name))
+                .unwrap()
+                .outer_rect
+        };
+        let shape = |h: &FindHarness, label: &str| {
+            let panel = rect(h, "project");
+            h.output().shapes.iter().any(|shape| match &shape.shape {
+                egui::Shape::Text(t) if t.galley.text() == label => {
+                    panel.contains_rect(t.visual_bounding_rect())
+                        && shape
+                            .clip_rect
+                            .expand(0.8)
+                            .contains_rect(t.visual_bounding_rect())
+                }
+                _ => false,
+            })
+        };
+        let wheel = |h: &mut FindHarness, amount: f32| {
+            let pos = rect(h, "project").center_bottom() - egui::vec2(0., 8.);
+            h.input_mut().events.extend([
+                Event::PointerMoved(pos),
+                Event::MouseWheel {
+                    phase: egui::TouchPhase::Move,
+                    unit: egui::MouseWheelUnit::Point,
+                    delta: egui::vec2(0., amount),
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ]);
+            h.run_steps(10);
+        };
+        let mut failures = Vec::new();
+        for scale in [1., 1.5] {
+            for (dy, narrow) in [(-120., false), (-85., false), (-120., true)] {
+                let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+                h.get_by_label("Tile Space #2   (1, 0)").click();
+                h.run();
+                if narrow {
+                    let mut left = rect(&h, "left");
+                    left.max.x = left.min.x + 155.;
+                    h.ctx.data_mut(|data| {
+                        data.insert_persisted(
+                            egui::Id::new("left"),
+                            egui::containers::panel::PanelState { outer_rect: left },
+                        );
+                    });
+                    h.run();
+                    assert!(rect(&h, "left").width() <= 156.);
+                }
+                let p = rect(&h, "project").center_bottom();
+                let q = p + egui::vec2(0., dy);
+                h.hover_at(p);
+                h.drag_at(p);
+                h.hover_at(q);
+                h.drop_at(q);
+                h.run();
+                let compact = rect(&h, "project");
+                assert!(compact.height() <= (200. + dy).max(90.) + 2.);
+                let brush = h.get_by_label("Brushes").rect();
+                // The unfiltered list and the query input must both be reachable.
+                let any_before = (0..21).any(|_| {
+                    let found = [
+                        "Tile Space #1   (0, 0)",
+                        "Tile Space #2   (1, 0)",
+                        "Tile Space #8   (2, 0)",
+                        "Tile Space #12   (3, 0)",
+                        "Tile Space #21   (4, 0)",
+                    ]
+                    .iter()
+                    .any(|row| shape(&h, row));
+                    if !found {
+                        wheel(&mut h, -12.);
+                    }
+                    found
+                });
+                wheel(&mut h, 300.);
+                let c = h.get_by_role(Role::TextInput).rect().center();
+                assert!(rect(&h, "project").contains(c));
+                batch(
+                    &mut h,
+                    click_events(c, Primary)
+                        .into_iter()
+                        .chain([Event::Paste("#0012".into())]),
+                );
+                assert_eq!(find(&h), "#0012");
+                assert_eq!(current(&h), Some(Target::Tile(NodeId(2))));
+                // A coarse wheel step must settle on the result, not
+                // blank space past the final row. One row back gets the heading.
+                wheel(&mut h, -200.);
+                let can_see_result = shape(&h, "Tile Space #12   (3, 0)");
+                let row_step = h.ctx.global_style().spacing.interact_size.y
+                    + h.ctx.global_style().spacing.item_spacing.y;
+                wheel(&mut h, row_step);
+                let can_see_heading = shape(&h, "Elev. 0 · 1 of 5 Tile Spaces");
+                wheel(&mut h, -200.);
+                let query_panel = rect(&h, "project");
+                println!(
+                    "compact {scale}× narrow={narrow} {dy}: unfiltered={any_before}, heading={can_see_heading}, row={can_see_result}, height={}/{}",
+                    compact.height(), query_panel.height()
+                );
+                if !any_before || !can_see_heading || !can_see_result || query_panel != compact {
+                    failures.push((
+                        scale,
+                        dy,
+                        narrow,
+                        any_before,
+                        can_see_heading,
+                        can_see_result,
+                    ));
+                    continue;
+                }
+                let row = h
+                    .get_by_role_and_label(Role::Button, "Tile Space #12   (3, 0)")
+                    .rect();
+                assert!(query_panel.contains_rect(row) && row.bottom() <= brush.top());
+                assert_eq!(h.get_by_label("Brushes").rect(), brush);
+                batch(&mut h, click_events(row.center(), Primary));
+                assert_eq!(current(&h), Some(Target::Tile(NodeId(12))));
+                assert_eq!(h.state().session.tool, Tool::Floor);
+                assert_eq!(h.state().session.revision(), 0);
+            }
+        }
+        assert_eq!(std::fs::read(file).unwrap(), before);
+        assert!(failures.is_empty(), "{failures:?}");
     }
 }

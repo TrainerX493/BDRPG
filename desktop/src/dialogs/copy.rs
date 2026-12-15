@@ -423,7 +423,7 @@ mod tests {
             h.run();
             assert!(h.query_by_label(WARNING).is_some());
             let missing = root.path().join("missing/grade");
-            h.get_by_role(Role::TextInput)
+            h.get_by(|node| node.role() == Role::TextInput && node.is_focused())
                 .type_text(missing.to_str().unwrap());
             h.run();
             h.get_by_label("Create copy").click();
@@ -449,7 +449,7 @@ mod tests {
             h.run();
             assert!(h.query_by_label(WARNING).is_some());
             let folder = root.path().join("grade");
-            h.get_by_role(Role::TextInput)
+            h.get_by(|node| node.role() == Role::TextInput && node.is_focused())
                 .type_text(folder.to_str().unwrap());
             h.run();
             h.key_press(egui::Key::Enter);
