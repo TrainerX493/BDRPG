@@ -287,7 +287,13 @@ impl Session {
     /// Identifies the displayed revision of the active map. Undo and redo return to earlier
     /// numbers; each commit takes a new one.
     pub fn revision(&self) -> u64 {
-        self.revisions.get(&self.map).map_or(0, |r| r.current)
+        self.map_revision(self.map)
+    }
+
+    /// Like [`Session::revision`], for any map in the project, open or not. Read-only views of
+    /// another map key their caches on it, so they follow its unsaved edits, undo and redo.
+    pub fn map_revision(&self, id: MapId) -> u64 {
+        self.revisions.get(&id).map_or(0, |r| r.current)
     }
 
     /// Whether saving may change the project file, so closing the project should ask first.
