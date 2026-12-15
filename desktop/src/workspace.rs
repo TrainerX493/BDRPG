@@ -819,9 +819,11 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> Option<Elevation> {
         });
         let map_press = editor.canvas.has_map_press(ui.ctx());
         let (field, band) = elevation::widths(ui);
+        editor.number_fields.clear();
         let preview = ui
             .push_id(("paint_height", session.map_id().0), |ui| {
                 ui.spacing_mut().interact_size.x = field.max(ui.spacing().interact_size.x);
+                editor.number_fields.push(ui.next_auto_id());
                 elevation::field(ui, &mut session.elevation, &mut editor.message, map_press)
             })
             .inner;
@@ -883,7 +885,7 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> Option<Elevation> {
                 ui.label("Click a side to place one door");
             }
             Tool::Fill => fill_options(ui, session),
-            Tool::Select => select_options(ui, session, &mut editor.canvas.selecting),
+            Tool::Select => select_options(ui, session, &mut editor.canvas.selecting, &mut editor.number_fields),
             _ => brush_options(ui, session),
         }
         level
@@ -933,6 +935,7 @@ fn select_options(
     ui: &mut egui::Ui,
     session: &Session,
     selecting: &mut crate::selection::Selecting,
+    number_fields: &mut Vec<egui::Id>,
 ) {
     ui.checkbox(&mut selecting.filter.floors, "Floors");
     ui.checkbox(&mut selecting.filter.boundaries, "Walls, doors, openings")
@@ -949,7 +952,8 @@ fn select_options(
         let (mut lo, mut hi) = selecting
             .range
             .unwrap_or((session.elevation, session.elevation));
-        let tenths = |ui: &mut egui::Ui, level: &mut Elevation, label: &str| {
+        let mut tenths = |ui: &mut egui::Ui, level: &mut Elevation, label: &str| {
+            number_fields.push(ui.next_auto_id());
             let mut value = level.tenths();
             let limit = i32::from(*EDITABLE_ELEVATIONS.end()) * 10;
             ui.add(

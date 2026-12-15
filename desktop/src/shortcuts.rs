@@ -215,12 +215,29 @@ pub fn route(ctx: &egui::Context, editor: &mut Editor) {
     route_native(ctx, editor, None);
 }
 
+// DragValue claims focus on release, after shortcuts have already run.
+fn pressing_number(ctx: &egui::Context, editor: &Editor) -> bool {
+    use egui::PointerButton::Primary;
+
+    ctx.input(|i| i.pointer.primary_down() || i.pointer.primary_released())
+        && editor.number_fields.iter().any(|&id| {
+            ctx.interaction_snapshot(|hit| {
+                hit.hovered.contains(&id) || hit.drag_stopped == Some(id)
+            }) && ctx.read_response(id).is_some_and(|field| {
+                field.clicked_by(Primary)
+                    || field.drag_stopped_by(Primary)
+                    || field.is_pointer_button_down_on()
+            })
+        })
+}
+
 pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&HeldKeys>) {
     editor.focus_pressed_find(ctx);
     if !editor.was_focused
         || editor.dialog.is_some()
         || editor.renaming.is_some()
         || ctx.egui_wants_keyboard_input()
+        || pressing_number(ctx, editor)
     {
         editor.play.hold_run(&editor.session, false);
         if ctx.text_edit_focused() && !matches!(editor.dialog, Some(dialogs::Dialog::Shortcuts(_)))

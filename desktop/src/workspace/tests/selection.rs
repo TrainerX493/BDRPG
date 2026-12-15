@@ -497,3 +497,54 @@ fn paste_again_stops_placing_and_right_click_opens_the_palette_again() {
     key(&mut h, Modifiers::COMMAND, egui::Key::V);
     assert!(h.state().canvas.selecting.pasting());
 }
+
+#[test]
+fn number_fields_keep_delete_and_cut_from_the_first_click() {
+    for field in 0..3 {
+        for (modifiers, shortcut) in [
+            (Modifiers::NONE, egui::Key::Delete),
+            (Modifiers::CTRL | Modifiers::COMMAND, egui::Key::X),
+        ] {
+            for timing in ["press", "click", "release", "drag release", "focused"] {
+                let root = tempfile::tempdir().unwrap();
+                let (mut h, _, _) = workspace(root.path());
+                select_hall(&mut h);
+                h.get_by_label("Range").click();
+                h.run();
+                let before = h.state().session.map().dungeon().clone();
+                let pos = h
+                    .get_all_by_role(Role::SpinButton)
+                    .nth(field)
+                    .unwrap()
+                    .rect()
+                    .center();
+                elevation_button(&mut h, pos, true);
+                match timing {
+                    "release" => h.step(),
+                    "drag release" => {
+                        h.run();
+                    }
+                    _ => {}
+                }
+                if timing != "press" {
+                    elevation_button(&mut h, pos, false);
+                }
+                if timing == "focused" {
+                    h.run();
+                    assert!(h.ctx.egui_wants_keyboard_input());
+                }
+                key(&mut h, modifiers, shortcut);
+                let session = &h.state().session;
+                assert_eq!(
+                    session.map().dungeon(),
+                    &before,
+                    "field {field}, {shortcut:?}, {timing}"
+                );
+                assert_eq!(session.revision(), 0);
+                assert!(!session.can_undo() && !session.can_redo());
+                assert!(session.clipboard().is_none());
+                assert!(h.state().dialog.is_none());
+            }
+        }
+    }
+}
