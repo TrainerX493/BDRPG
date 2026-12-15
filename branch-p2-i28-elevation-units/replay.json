@@ -4318,67 +4318,103 @@
   },
   "raw_traces": {
     "culvert": {
-      "path": "traces/culvert.jsonl",
+      "path": "traces/culvert.json",
       "sha256": "859ce10d076b3e169cdc9d522e3a6eb263c4d2161d3b56bc5959c683269ef0e7",
       "verified_on_both_releases": true,
       "frames": 190,
-      "seed": 1213
+      "seed": 1213,
+      "container_format": "bdrpg-raw-utf8-lines-v1",
+      "raw_bytes": 53610,
+      "sha256_scope": "original UTF-8 JSONL bytes reconstructed by joining lines",
+      "container_sha256": "74cd0d548917036f829e5817376b8df4b1efd1c5fab0198404419e74de3f20d2"
     },
     "abbey": {
-      "path": "traces/abbey.jsonl",
+      "path": "traces/abbey.json",
       "sha256": "12664fcd7860a6f62f4e830864f1b787c0abfc03337cabcd53ee8f7ac274e94c",
       "verified_on_both_releases": true,
       "frames": 82,
-      "seed": 493
+      "seed": 493,
+      "container_format": "bdrpg-raw-utf8-lines-v1",
+      "raw_bytes": 22678,
+      "sha256_scope": "original UTF-8 JSONL bytes reconstructed by joining lines",
+      "container_sha256": "7e0cf044d29425d685dfe7c5402a44b9a82baf943b700bab7ad44ab614aadf35"
     },
     "low-culvert": {
-      "path": "traces/low-culvert.jsonl",
+      "path": "traces/low-culvert.json",
       "sha256": "1ebc734e7bdefa384ef18250da48ba0c30f4676d83ab27ad25bf49e27c22d4a8",
       "verified_on_both_releases": true,
       "frames": 46,
-      "seed": 1213
+      "seed": 1213,
+      "container_format": "bdrpg-raw-utf8-lines-v1",
+      "raw_bytes": 13183,
+      "sha256_scope": "original UTF-8 JSONL bytes reconstructed by joining lines",
+      "container_sha256": "04f0a3e0dcd5a4d67591d0ea5caa2124dbe6165473c9feed41873cb7df37e445"
     },
     "stepped-250": {
-      "path": "traces/stepped-250.jsonl",
+      "path": "traces/stepped-250.json",
       "sha256": "16f4fbf3440698904d6c27e8caae3b4e4b9bb0ea093600ac82ee45ae2d01b118",
       "verified_on_both_releases": true,
       "frames": 10,
-      "seed": 750250
+      "seed": 750250,
+      "container_format": "bdrpg-raw-utf8-lines-v1",
+      "raw_bytes": 2702,
+      "sha256_scope": "original UTF-8 JSONL bytes reconstructed by joining lines",
+      "container_sha256": "4a5d7d72f235b52db23934a00738e153b4c2f76ada003bf67ad5ba883ec570a1"
     },
     "smooth-250": {
-      "path": "traces/smooth-250.jsonl",
+      "path": "traces/smooth-250.json",
       "sha256": "16f4fbf3440698904d6c27e8caae3b4e4b9bb0ea093600ac82ee45ae2d01b118",
       "verified_on_both_releases": true,
       "frames": 10,
-      "seed": 750250
+      "seed": 750250,
+      "container_format": "bdrpg-raw-utf8-lines-v1",
+      "raw_bytes": 2702,
+      "sha256_scope": "original UTF-8 JSONL bytes reconstructed by joining lines",
+      "container_sha256": "4a5d7d72f235b52db23934a00738e153b4c2f76ada003bf67ad5ba883ec570a1"
     },
     "ruler-250": {
-      "path": "traces/ruler-250.jsonl",
+      "path": "traces/ruler-250.json",
       "sha256": "3f0a45d2c4ef913ce49b235bda1f927c2b96ce413ef5c6b4ac67e5011d77ffb6",
       "verified_on_both_releases": true,
       "frames": 10,
-      "seed": 750250
+      "seed": 750250,
+      "container_format": "bdrpg-raw-utf8-lines-v1",
+      "raw_bytes": 2702,
+      "sha256_scope": "original UTF-8 JSONL bytes reconstructed by joining lines",
+      "container_sha256": "5c1964d8489e099073a5eb56ea32212f4cd56e56e0a82d991264f7d65445ff78"
     },
     "stepped-300": {
-      "path": "traces/stepped-300.jsonl",
+      "path": "traces/stepped-300.json",
       "sha256": "690c7fa0db6f78f7241ddb6e25eff7badbc01b69b8680c45548c99909f70bdb5",
       "verified_on_both_releases": true,
       "frames": 10,
-      "seed": 750300
+      "seed": 750300,
+      "container_format": "bdrpg-raw-utf8-lines-v1",
+      "raw_bytes": 2702,
+      "sha256_scope": "original UTF-8 JSONL bytes reconstructed by joining lines",
+      "container_sha256": "d471b609f41923defe38d036e59aab81ef57ddb5626c7bd33ed1d9eb3e6df0ea"
     },
     "smooth-300": {
-      "path": "traces/smooth-300.jsonl",
+      "path": "traces/smooth-300.json",
       "sha256": "690c7fa0db6f78f7241ddb6e25eff7badbc01b69b8680c45548c99909f70bdb5",
       "verified_on_both_releases": true,
       "frames": 10,
-      "seed": 750300
+      "seed": 750300,
+      "container_format": "bdrpg-raw-utf8-lines-v1",
+      "raw_bytes": 2702,
+      "sha256_scope": "original UTF-8 JSONL bytes reconstructed by joining lines",
+      "container_sha256": "d471b609f41923defe38d036e59aab81ef57ddb5626c7bd33ed1d9eb3e6df0ea"
     },
     "ruler-300": {
-      "path": "traces/ruler-300.jsonl",
+      "path": "traces/ruler-300.json",
       "sha256": "178212b387688007148f4a061a5829ed298d93db9601f77843f67f5f23f83453",
       "verified_on_both_releases": true,
       "frames": 10,
-      "seed": 750300
+      "seed": 750300,
+      "container_format": "bdrpg-raw-utf8-lines-v1",
+      "raw_bytes": 2702,
+      "sha256_scope": "original UTF-8 JSONL bytes reconstructed by joining lines",
+      "container_sha256": "56a106a1ff1443fca6e8f7dc39027b16add3102bcf0c91331ad26618d357054a"
     }
   },
   "fixture_and_tape_sha256": {
@@ -7433,5 +7469,8 @@
   "omissions": [
     "Representative images only; hashes retain all original frame and sidecar identities.",
     "Phone media, grant/host paths, source worktrees, logs and raw binaries deliberately omitted."
-  ]
+  ],
+  "replay_commands": "commands.md",
+  "file_checksums": "checksums.json",
+  "trace_reconstruction": "Concatenate each JSON trace's lines strings in order, keeping every LF; encode UTF-8. Compare those bytes to the recorded raw SHA-256 and to both replay traces."
 }
