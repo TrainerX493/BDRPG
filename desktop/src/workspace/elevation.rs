@@ -207,6 +207,42 @@ fn step(level: Elevation, delta: i32) -> Option<Elevation> {
     Elevation::from_tenths(ticks).filter(|&level| editable_elevation(level))
 }
 
+/// Pointer and accessibility shortcuts to the existing keyboard step.
+pub(super) fn stepper(
+    ui: &mut Ui,
+    height: &mut Elevation,
+    preview: Option<Elevation>,
+    enabled: bool,
+) -> Option<Elevation> {
+    let mut selected = None;
+    ui.vertical(|ui| {
+        ui.spacing_mut().item_spacing.y = 0.0;
+        ui.spacing_mut().interact_size.y = 12.0;
+        for (delta, glyph, name) in [
+            (1, "▴", "Increase elevation"),
+            (-1, "▾", "Decrease elevation"),
+        ] {
+            let next = preview
+                .and_then(|level| step(level, delta))
+                .filter(|&level| Some(level) != preview);
+            let arrow = ui.add_enabled(
+                enabled && next.is_some(),
+                egui::Button::new(glyph).sense(egui::Sense::CLICK),
+            );
+            arrow.widget_info(|| {
+                egui::WidgetInfo::labeled(egui::WidgetType::Button, arrow.enabled(), name)
+            });
+            if arrow.on_hover_text(name).clicked() {
+                selected = next;
+            }
+        }
+    });
+    if let Some(next) = selected {
+        *height = next;
+    }
+    selected.or(preview)
+}
+
 // AccessKit nudges use the keyboard step, not DragValue's finer pointer speed.
 fn adjust_unfocused(ui: &Ui, id: Id, height: &mut Elevation, interactive: bool) -> bool {
     let mut resolved = false;
