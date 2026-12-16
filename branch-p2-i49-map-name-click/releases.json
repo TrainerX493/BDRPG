@@ -1,0 +1,20 @@
+{
+  "before": {
+    "base": "4ea4d8f2c08f368e47fc8b0af15eec8364b091ab",
+    "head": "4ea4d8f2c08f368e47fc8b0af15eec8364b091ab",
+    "tree": "10ba66e37c27802ec312c67e4d5446e3c6a91b83",
+    "sha256": "dfdd7c372834136dad96b68c48839626cfe13881e606534f32ca920ce2e6b569",
+    "dirty": false,
+    "stock_default_release": true,
+    "build": "CARGO_BUILD_JOBS=2 CARGO_PROFILE_DEV_DEBUG=0 CARGO_NET_OFFLINE=true RUST_TEST_THREADS=2 systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -- cargo build --manifest-path desktop/Cargo.toml --release --locked --offline"
+  },
+  "after": {
+    "base": "4ea4d8f2c08f368e47fc8b0af15eec8364b091ab",
+    "head": "7d967fd5cb91c26cb2722a5e04c6ef396ff192fc",
+    "tree": "9da674cb969e0e5136025d5bebf221c369aef1f6",
+    "sha256": "adbe017b34f7657bdb531b2b4ba29ef07d0b56615c4987562ca0665b928caec5",
+    "dirty": false,
+    "stock_default_release": true,
+    "build": "CARGO_BUILD_JOBS=2 CARGO_PROFILE_DEV_DEBUG=0 CARGO_NET_OFFLINE=true RUST_TEST_THREADS=2 systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -- cargo build --manifest-path desktop/Cargo.toml --release --locked --offline"
+  }
+}

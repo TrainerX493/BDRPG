@@ -1,0 +1,58 @@
+{
+  "title": "Choose another map after naming",
+  "base": "4ea4d8f2c08f368e47fc8b0af15eec8364b091ab",
+  "after": "7d967fd5cb91c26cb2722a5e04c6ef396ff192fc",
+  "createdAt": "2026-12-16T09:47:29.057838+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "add-first-click-at-1",
+      "name": "Add: first click at 1\u00d7",
+      "note": "Map 4 stays active in both. After the fix, the Inspector shows Court on click one.",
+      "before": "before/add-first-click-at-1.png",
+      "after": "after/add-first-click-at-1.png",
+      "beforeSHA256": "45d4e1bf94f0c2145b528a3de8ece18c74aeb127fa1ad848190afee3781a3358",
+      "afterSHA256": "2bd887ba8f878afc3e38fd4d0d01ae05aa883e21c381bf0744ac08f79d879b5a",
+      "identical": false,
+      "changedPercent": 0.7,
+      "diff": "diff/add-first-click-at-1.png"
+    },
+    {
+      "id": "add-second-click-at-1",
+      "name": "Add: second click at 1\u00d7",
+      "note": "Before only inspects Court; after opens it.",
+      "before": "before/add-second-click-at-1.png",
+      "after": "after/add-second-click-at-1.png",
+      "beforeSHA256": "2bd887ba8f878afc3e38fd4d0d01ae05aa883e21c381bf0744ac08f79d879b5a",
+      "afterSHA256": "6de8fa1883e97c76e23f70509e1e95256b550ca0de608faf35920a925f6d695c",
+      "identical": false,
+      "changedPercent": 1.67,
+      "diff": "diff/add-second-click-at-1.png"
+    },
+    {
+      "id": "rename-first-click-at-1-5",
+      "name": "Rename: first click at 1.5\u00d7",
+      "note": "The name ruins stays. The fix inspects Court without opening it.",
+      "before": "before/rename-first-click-at-1-5.png",
+      "after": "after/rename-first-click-at-1-5.png",
+      "beforeSHA256": "b6aaa45a183ba74fb42eeaa8dc80850a9efb327962ce13be123c7de352c0b36b",
+      "afterSHA256": "b1221383a0494f66c142cf90a829b15a9f52c1e296f6627d6da5c7569e4a2b34",
+      "identical": false,
+      "changedPercent": 2.24,
+      "diff": "diff/rename-first-click-at-1-5.png"
+    },
+    {
+      "id": "rename-second-click-at-1-5",
+      "name": "Rename: second click at 1.5\u00d7",
+      "note": "Court opens on release two instead of needing release three.",
+      "before": "before/rename-second-click-at-1-5.png",
+      "after": "after/rename-second-click-at-1-5.png",
+      "beforeSHA256": "b1221383a0494f66c142cf90a829b15a9f52c1e296f6627d6da5c7569e4a2b34",
+      "afterSHA256": "487cc0d48fb70e709c242bf9b8b75b3e8af96092f6306e6b1b6cc3fef8d17975",
+      "identical": false,
+      "changedPercent": 2.79,
+      "diff": "diff/rename-second-click-at-1-5.png"
+    }
+  ]
+}

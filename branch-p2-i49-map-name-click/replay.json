@@ -1,0 +1,2534 @@
+{
+  "release_sha256": "196b9286557cc705ef817d7f4bc5c4f62fbe8ab6ebcc422fe932c949b1e55de6",
+  "fixture_sha256": "af86e9a71a3aec174b588cdad11ad14e48e06edad082862211c549df4ecf5e9d",
+  "plan_sha256": "dbac96c37df5ce3abb79d28784c2001ee3c5b0199ec515220949325f225f945d",
+  "runner_sha256": "e389903108fcfb7c59f33824a0caa1ec04d19b3c0046e0b31be1bec60186a8b5",
+  "seat_sha256": "8ad583dcbce85e65d271455027ea6e7d5386073382c65f9b72f959f8c3fc0294",
+  "conditions": {
+    "theme": "stock dark",
+    "display": "one 1920x1080 Wayland headless Sway output, scale 1",
+    "renderer": "Vulkan",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)",
+    "driver": "Intel open-source Mesa driver, Mesa 26.3.1-arch1.3",
+    "input": "guarded synthetic seat on private Wayland socket; Linux evdev, US keymap; no physical device",
+    "screen_readback": "grim PNGs of the stock application; begin/end are capture bounds",
+    "pose": "stock Map View opening frame; no sim, preview, seed or custom view",
+    "timer": "case-relative CLOCK_MONOTONIC nanoseconds; seat send, compositor round-trip ack. No app-pass attribution."
+  },
+  "cases": {
+    "before-desk-add": {
+      "role": "before",
+      "window": [
+        1280,
+        720
+      ],
+      "scale": 1.0,
+      "scenario": "add",
+      "args": [
+        "Courts",
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "on",
+        "--color-elevations",
+        "off",
+        "--size",
+        "1280x720",
+        "--scale",
+        "1"
+      ],
+      "display_rect": {
+        "x": 320,
+        "y": 180,
+        "width": 1280,
+        "height": 720
+      },
+      "window_local_targets": {
+        "add": [
+          193,
+          61
+        ],
+        "court": [
+          112,
+          121
+        ],
+        "name": [
+          42,
+          164
+        ]
+      },
+      "events": [
+        {
+          "label": "add",
+          "op": "m",
+          "a": 513,
+          "b": 241,
+          "sent_ns": 5948749709,
+          "ack_ns": 5949153812
+        },
+        {
+          "label": "add",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 6034961471,
+          "ack_ns": 6035026312
+        },
+        {
+          "label": "add",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 6101185346,
+          "ack_ns": 6101257161
+        },
+        {
+          "label": "r",
+          "op": "k",
+          "a": 19,
+          "b": 1,
+          "sent_ns": 6446089159,
+          "ack_ns": 6446184090
+        },
+        {
+          "label": "r",
+          "op": "k",
+          "a": 19,
+          "b": 0,
+          "sent_ns": 6492363431,
+          "ack_ns": 6492419988
+        },
+        {
+          "label": "u",
+          "op": "k",
+          "a": 22,
+          "b": 1,
+          "sent_ns": 6553621090,
+          "ack_ns": 6553680351
+        },
+        {
+          "label": "u",
+          "op": "k",
+          "a": 22,
+          "b": 0,
+          "sent_ns": 6600301726,
+          "ack_ns": 6600384723
+        },
+        {
+          "label": "i",
+          "op": "k",
+          "a": 23,
+          "b": 1,
+          "sent_ns": 6661656403,
+          "ack_ns": 6661718847
+        },
+        {
+          "label": "i",
+          "op": "k",
+          "a": 23,
+          "b": 0,
+          "sent_ns": 6707935903,
+          "ack_ns": 6707996232
+        },
+        {
+          "label": "n",
+          "op": "k",
+          "a": 49,
+          "b": 1,
+          "sent_ns": 6769217882,
+          "ack_ns": 6769282810
+        },
+        {
+          "label": "n",
+          "op": "k",
+          "a": 49,
+          "b": 0,
+          "sent_ns": 6815484396,
+          "ack_ns": 6815576315
+        },
+        {
+          "label": "s",
+          "op": "k",
+          "a": 31,
+          "b": 1,
+          "sent_ns": 6877056782,
+          "ack_ns": 6877111473
+        },
+        {
+          "label": "s",
+          "op": "k",
+          "a": 31,
+          "b": 0,
+          "sent_ns": 6923473031,
+          "ack_ns": 6923530266
+        },
+        {
+          "label": "court",
+          "op": "m",
+          "a": 432,
+          "b": 301,
+          "sent_ns": 7269368615,
+          "ack_ns": 7269452459
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 7380674177,
+          "ack_ns": 7380737778
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 7451945861,
+          "ack_ns": 7452010877
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 7608628771,
+          "ack_ns": 7608756725
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 7679470107,
+          "ack_ns": 7679545060
+        }
+      ],
+      "frames": {
+        "typed": {
+          "begin_ns": 7205742704,
+          "end_ns": 7242768205,
+          "cursor": false,
+          "sha256": "5446782b4a5a03296e279640127537220e368ad8cd9c830a1db64ece583e4b40"
+        },
+        "hover": {
+          "begin_ns": 7321432407,
+          "end_ns": 7359701332,
+          "cursor": true,
+          "sha256": "13658ea181a1413c064f82abe89db27be7645ec62dfb58ff5d7f4507cbbc1dd3"
+        },
+        "press1": {
+          "begin_ns": 7404805552,
+          "end_ns": 7437486755,
+          "cursor": true,
+          "sha256": "13658ea181a1413c064f82abe89db27be7645ec62dfb58ff5d7f4507cbbc1dd3"
+        },
+        "release1": {
+          "begin_ns": 7524200886,
+          "end_ns": 7564876052,
+          "cursor": true,
+          "sha256": "45d4e1bf94f0c2145b528a3de8ece18c74aeb127fa1ad848190afee3781a3358"
+        },
+        "press2": {
+          "begin_ns": 7632714833,
+          "end_ns": 7671115796,
+          "cursor": true,
+          "sha256": "a66a7e45e1c9e034da5d1744e86703f9f339f2db9fc03ee215c1a34250df822c"
+        },
+        "release2": {
+          "begin_ns": 7751735767,
+          "end_ns": 7777331724,
+          "cursor": true,
+          "sha256": "2bd887ba8f878afc3e38fd4d0d01ae05aa883e21c381bf0744ac08f79d879b5a"
+        },
+        "settled": {
+          "begin_ns": 8141801980,
+          "end_ns": 8167527592,
+          "cursor": true,
+          "sha256": "2bd887ba8f878afc3e38fd4d0d01ae05aa883e21c381bf0744ac08f79d879b5a"
+        }
+      },
+      "hold_ms": [
+        71.271684,
+        70.841336
+      ],
+      "release_gap_ms": [
+        227.524246
+      ],
+      "visual_readback": {
+        "typed": {
+          "field": "ruins",
+          "active_id": 4,
+          "active_name": "New map"
+        },
+        "release1": [
+          4,
+          4
+        ],
+        "release2": [
+          4,
+          2
+        ],
+        "committed_label": "ruins"
+      },
+      "fixture_unchanged": true
+    },
+    "after-desk-add": {
+      "role": "after",
+      "window": [
+        1280,
+        720
+      ],
+      "scale": 1.0,
+      "scenario": "add",
+      "args": [
+        "Courts",
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "on",
+        "--color-elevations",
+        "off",
+        "--size",
+        "1280x720",
+        "--scale",
+        "1"
+      ],
+      "display_rect": {
+        "x": 320,
+        "y": 180,
+        "width": 1280,
+        "height": 720
+      },
+      "window_local_targets": {
+        "add": [
+          193,
+          61
+        ],
+        "court": [
+          112,
+          121
+        ],
+        "name": [
+          42,
+          164
+        ]
+      },
+      "events": [
+        {
+          "label": "add",
+          "op": "m",
+          "a": 513,
+          "b": 241,
+          "sent_ns": 5845025748,
+          "ack_ns": 5845294194
+        },
+        {
+          "label": "add",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 5931209607,
+          "ack_ns": 5931280142
+        },
+        {
+          "label": "add",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 5997420481,
+          "ack_ns": 5997482471
+        },
+        {
+          "label": "r",
+          "op": "k",
+          "a": 19,
+          "b": 1,
+          "sent_ns": 6336645457,
+          "ack_ns": 6336700634
+        },
+        {
+          "label": "r",
+          "op": "k",
+          "a": 19,
+          "b": 0,
+          "sent_ns": 6383047108,
+          "ack_ns": 6383104439
+        },
+        {
+          "label": "u",
+          "op": "k",
+          "a": 22,
+          "b": 1,
+          "sent_ns": 6444431749,
+          "ack_ns": 6444567439
+        },
+        {
+          "label": "u",
+          "op": "k",
+          "a": 22,
+          "b": 0,
+          "sent_ns": 6490881684,
+          "ack_ns": 6490943491
+        },
+        {
+          "label": "i",
+          "op": "k",
+          "a": 23,
+          "b": 1,
+          "sent_ns": 6552167458,
+          "ack_ns": 6552223666
+        },
+        {
+          "label": "i",
+          "op": "k",
+          "a": 23,
+          "b": 0,
+          "sent_ns": 6598418127,
+          "ack_ns": 6598469705
+        },
+        {
+          "label": "n",
+          "op": "k",
+          "a": 49,
+          "b": 1,
+          "sent_ns": 6660600251,
+          "ack_ns": 6660689758
+        },
+        {
+          "label": "n",
+          "op": "k",
+          "a": 49,
+          "b": 0,
+          "sent_ns": 6707046902,
+          "ack_ns": 6707157065
+        },
+        {
+          "label": "s",
+          "op": "k",
+          "a": 31,
+          "b": 1,
+          "sent_ns": 6768155342,
+          "ack_ns": 6768217903
+        },
+        {
+          "label": "s",
+          "op": "k",
+          "a": 31,
+          "b": 0,
+          "sent_ns": 6814482695,
+          "ack_ns": 6814543469
+        },
+        {
+          "label": "court",
+          "op": "m",
+          "a": 432,
+          "b": 301,
+          "sent_ns": 7169399209,
+          "ack_ns": 7169480654
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 7280649762,
+          "ack_ns": 7280717936
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 7351630854,
+          "ack_ns": 7351717023
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 7508187414,
+          "ack_ns": 7508260200
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 7579156085,
+          "ack_ns": 7579328840
+        }
+      ],
+      "frames": {
+        "typed": {
+          "begin_ns": 7097117910,
+          "end_ns": 7142475795,
+          "cursor": false,
+          "sha256": "5446782b4a5a03296e279640127537220e368ad8cd9c830a1db64ece583e4b40"
+        },
+        "hover": {
+          "begin_ns": 7221626018,
+          "end_ns": 7251147437,
+          "cursor": true,
+          "sha256": "13658ea181a1413c064f82abe89db27be7645ec62dfb58ff5d7f4507cbbc1dd3"
+        },
+        "press1": {
+          "begin_ns": 7304856386,
+          "end_ns": 7348644974,
+          "cursor": true,
+          "sha256": "8f7d429f0a2b77525586092b654eb3198b9a3670bb179c23f009e526b6e3e5fb"
+        },
+        "release1": {
+          "begin_ns": 7423788059,
+          "end_ns": 7459984736,
+          "cursor": true,
+          "sha256": "2bd887ba8f878afc3e38fd4d0d01ae05aa883e21c381bf0744ac08f79d879b5a"
+        },
+        "press2": {
+          "begin_ns": 7532273160,
+          "end_ns": 7568300943,
+          "cursor": true,
+          "sha256": "75e213d78e62edee841f5abddd551b2a71338196390db061e523e832567e4c38"
+        },
+        "release2": {
+          "begin_ns": 7651546506,
+          "end_ns": 7677800833,
+          "cursor": true,
+          "sha256": "6de8fa1883e97c76e23f70509e1e95256b550ca0de608faf35920a925f6d695c"
+        },
+        "settled": {
+          "begin_ns": 8041128373,
+          "end_ns": 8066925386,
+          "cursor": true,
+          "sha256": "6de8fa1883e97c76e23f70509e1e95256b550ca0de608faf35920a925f6d695c"
+        }
+      },
+      "hold_ms": [
+        70.981092,
+        70.968671
+      ],
+      "release_gap_ms": [
+        227.525231
+      ],
+      "visual_readback": {
+        "typed": {
+          "field": "ruins",
+          "active_id": 4,
+          "active_name": "New map"
+        },
+        "release1": [
+          4,
+          2
+        ],
+        "release2": [
+          2,
+          2
+        ],
+        "committed_label": "ruins"
+      },
+      "fixture_unchanged": true
+    },
+    "before-desk-rename": {
+      "role": "before",
+      "window": [
+        1280,
+        720
+      ],
+      "scale": 1.0,
+      "scenario": "rename",
+      "args": [
+        "Courts",
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "on",
+        "--color-elevations",
+        "off",
+        "--size",
+        "1280x720",
+        "--scale",
+        "1"
+      ],
+      "display_rect": {
+        "x": 320,
+        "y": 180,
+        "width": 1280,
+        "height": 720
+      },
+      "window_local_targets": {
+        "row1": [
+          39,
+          100
+        ],
+        "rename": [
+          71,
+          137
+        ],
+        "court": [
+          112,
+          122
+        ],
+        "name": [
+          32,
+          100
+        ]
+      },
+      "events": [
+        {
+          "label": "row1",
+          "op": "m",
+          "a": 359,
+          "b": 280,
+          "sent_ns": 5880934260,
+          "ack_ns": 5881279812
+        },
+        {
+          "label": "row1",
+          "op": "b",
+          "a": 273,
+          "b": 1,
+          "sent_ns": 5967239017,
+          "ack_ns": 5967302331
+        },
+        {
+          "label": "row1",
+          "op": "b",
+          "a": 273,
+          "b": 0,
+          "sent_ns": 6033449784,
+          "ack_ns": 6033513160
+        },
+        {
+          "label": "rename",
+          "op": "m",
+          "a": 391,
+          "b": 317,
+          "sent_ns": 6359044880,
+          "ack_ns": 6359280667
+        },
+        {
+          "label": "rename",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 6445398386,
+          "ack_ns": 6445463759
+        },
+        {
+          "label": "rename",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 6511764846,
+          "ack_ns": 6511820367
+        },
+        {
+          "label": "r",
+          "op": "k",
+          "a": 19,
+          "b": 1,
+          "sent_ns": 6861169531,
+          "ack_ns": 6861223697
+        },
+        {
+          "label": "r",
+          "op": "k",
+          "a": 19,
+          "b": 0,
+          "sent_ns": 6907395805,
+          "ack_ns": 6907462053
+        },
+        {
+          "label": "u",
+          "op": "k",
+          "a": 22,
+          "b": 1,
+          "sent_ns": 6968677624,
+          "ack_ns": 6968728290
+        },
+        {
+          "label": "u",
+          "op": "k",
+          "a": 22,
+          "b": 0,
+          "sent_ns": 7014940031,
+          "ack_ns": 7014987059
+        },
+        {
+          "label": "i",
+          "op": "k",
+          "a": 23,
+          "b": 1,
+          "sent_ns": 7076254077,
+          "ack_ns": 7076341355
+        },
+        {
+          "label": "i",
+          "op": "k",
+          "a": 23,
+          "b": 0,
+          "sent_ns": 7122551325,
+          "ack_ns": 7122600983
+        },
+        {
+          "label": "n",
+          "op": "k",
+          "a": 49,
+          "b": 1,
+          "sent_ns": 7183737550,
+          "ack_ns": 7183794737
+        },
+        {
+          "label": "n",
+          "op": "k",
+          "a": 49,
+          "b": 0,
+          "sent_ns": 7230322944,
+          "ack_ns": 7230379125
+        },
+        {
+          "label": "s",
+          "op": "k",
+          "a": 31,
+          "b": 1,
+          "sent_ns": 7291606980,
+          "ack_ns": 7291714146
+        },
+        {
+          "label": "s",
+          "op": "k",
+          "a": 31,
+          "b": 0,
+          "sent_ns": 7337924988,
+          "ack_ns": 7337999795
+        },
+        {
+          "label": "court",
+          "op": "m",
+          "a": 432,
+          "b": 302,
+          "sent_ns": 7688393535,
+          "ack_ns": 7688477494
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 7799633911,
+          "ack_ns": 7799706742
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 7870923172,
+          "ack_ns": 7870989292
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 8027468764,
+          "ack_ns": 8027541434
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 8098302010,
+          "ack_ns": 8098385939
+        }
+      ],
+      "frames": {
+        "typed": {
+          "begin_ns": 7620726126,
+          "end_ns": 7661598960,
+          "cursor": false,
+          "sha256": "3c57ad39cab1fd2fa16ce85a366e79509fa4206f4bd2cecb9ffb8c3c7bf2b93d"
+        },
+        "hover": {
+          "begin_ns": 7740540203,
+          "end_ns": 7775249459,
+          "cursor": true,
+          "sha256": "8bbd9d3a858e6b4b03dae89753eb021e37b5129ac0bda39bd7fe6e117b10b085"
+        },
+        "press1": {
+          "begin_ns": 7823843900,
+          "end_ns": 7855956965,
+          "cursor": true,
+          "sha256": "8bbd9d3a858e6b4b03dae89753eb021e37b5129ac0bda39bd7fe6e117b10b085"
+        },
+        "release1": {
+          "begin_ns": 7943111385,
+          "end_ns": 7983846821,
+          "cursor": true,
+          "sha256": "b9584f556790259b2ac81ebdc982fa12c0dccaac05ce66bcc0898ee0d5792e8c"
+        },
+        "press2": {
+          "begin_ns": 8051587467,
+          "end_ns": 8090496861,
+          "cursor": true,
+          "sha256": "0e0cee4cf36632e194e2ea752c261055e4bbf793af55edd7ce2a5888fdcf681b"
+        },
+        "release2": {
+          "begin_ns": 8170755786,
+          "end_ns": 8195652091,
+          "cursor": true,
+          "sha256": "ce75423b7cc8c6ae658fb86d0969d2810f32667fe04bf8bc2c9c61f634b5487a"
+        },
+        "settled": {
+          "begin_ns": 8560832870,
+          "end_ns": 8586398481,
+          "cursor": true,
+          "sha256": "ce75423b7cc8c6ae658fb86d0969d2810f32667fe04bf8bc2c9c61f634b5487a"
+        }
+      },
+      "hold_ms": [
+        71.289261,
+        70.833246
+      ],
+      "release_gap_ms": [
+        227.378838
+      ],
+      "visual_readback": {
+        "typed": {
+          "field": "ruins",
+          "active_id": 1,
+          "active_name": "Atrium"
+        },
+        "release1": [
+          1,
+          1
+        ],
+        "release2": [
+          1,
+          2
+        ],
+        "committed_label": "ruins"
+      },
+      "fixture_unchanged": true
+    },
+    "after-desk-rename": {
+      "role": "after",
+      "window": [
+        1280,
+        720
+      ],
+      "scale": 1.0,
+      "scenario": "rename",
+      "args": [
+        "Courts",
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "on",
+        "--color-elevations",
+        "off",
+        "--size",
+        "1280x720",
+        "--scale",
+        "1"
+      ],
+      "display_rect": {
+        "x": 320,
+        "y": 180,
+        "width": 1280,
+        "height": 720
+      },
+      "window_local_targets": {
+        "row1": [
+          39,
+          100
+        ],
+        "rename": [
+          71,
+          137
+        ],
+        "court": [
+          112,
+          122
+        ],
+        "name": [
+          32,
+          100
+        ]
+      },
+      "events": [
+        {
+          "label": "row1",
+          "op": "m",
+          "a": 359,
+          "b": 280,
+          "sent_ns": 5876731270,
+          "ack_ns": 5877001714
+        },
+        {
+          "label": "row1",
+          "op": "b",
+          "a": 273,
+          "b": 1,
+          "sent_ns": 5962955953,
+          "ack_ns": 5963018933
+        },
+        {
+          "label": "row1",
+          "op": "b",
+          "a": 273,
+          "b": 0,
+          "sent_ns": 6029162249,
+          "ack_ns": 6029221826
+        },
+        {
+          "label": "rename",
+          "op": "m",
+          "a": 391,
+          "b": 317,
+          "sent_ns": 6354348209,
+          "ack_ns": 6354578607
+        },
+        {
+          "label": "rename",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 6440669507,
+          "ack_ns": 6440852622
+        },
+        {
+          "label": "rename",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 6507053053,
+          "ack_ns": 6507123283
+        },
+        {
+          "label": "r",
+          "op": "k",
+          "a": 19,
+          "b": 1,
+          "sent_ns": 6855670563,
+          "ack_ns": 6855725279
+        },
+        {
+          "label": "r",
+          "op": "k",
+          "a": 19,
+          "b": 0,
+          "sent_ns": 6902094676,
+          "ack_ns": 6902156363
+        },
+        {
+          "label": "u",
+          "op": "k",
+          "a": 22,
+          "b": 1,
+          "sent_ns": 6963378763,
+          "ack_ns": 6963431485
+        },
+        {
+          "label": "u",
+          "op": "k",
+          "a": 22,
+          "b": 0,
+          "sent_ns": 7009766783,
+          "ack_ns": 7009825676
+        },
+        {
+          "label": "i",
+          "op": "k",
+          "a": 23,
+          "b": 1,
+          "sent_ns": 7071084068,
+          "ack_ns": 7071136851
+        },
+        {
+          "label": "i",
+          "op": "k",
+          "a": 23,
+          "b": 0,
+          "sent_ns": 7117322940,
+          "ack_ns": 7117374836
+        },
+        {
+          "label": "n",
+          "op": "k",
+          "a": 49,
+          "b": 1,
+          "sent_ns": 7178542791,
+          "ack_ns": 7178595111
+        },
+        {
+          "label": "n",
+          "op": "k",
+          "a": 49,
+          "b": 0,
+          "sent_ns": 7225363015,
+          "ack_ns": 7225433798
+        },
+        {
+          "label": "s",
+          "op": "k",
+          "a": 31,
+          "b": 1,
+          "sent_ns": 7286639565,
+          "ack_ns": 7286692570
+        },
+        {
+          "label": "s",
+          "op": "k",
+          "a": 31,
+          "b": 0,
+          "sent_ns": 7332988390,
+          "ack_ns": 7333069947
+        },
+        {
+          "label": "court",
+          "op": "m",
+          "a": 432,
+          "b": 302,
+          "sent_ns": 7683219779,
+          "ack_ns": 7683285695
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 7794464160,
+          "ack_ns": 7794527647
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 7865768358,
+          "ack_ns": 7865823493
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 8022074871,
+          "ack_ns": 8022143672
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 8093384253,
+          "ack_ns": 8093454179
+        }
+      ],
+      "frames": {
+        "typed": {
+          "begin_ns": 7616040645,
+          "end_ns": 7656508661,
+          "cursor": false,
+          "sha256": "3c57ad39cab1fd2fa16ce85a366e79509fa4206f4bd2cecb9ffb8c3c7bf2b93d"
+        },
+        "hover": {
+          "begin_ns": 7735369488,
+          "end_ns": 7769795375,
+          "cursor": true,
+          "sha256": "8bbd9d3a858e6b4b03dae89753eb021e37b5129ac0bda39bd7fe6e117b10b085"
+        },
+        "press1": {
+          "begin_ns": 7818584664,
+          "end_ns": 7850870150,
+          "cursor": true,
+          "sha256": "8bbd9d3a858e6b4b03dae89753eb021e37b5129ac0bda39bd7fe6e117b10b085"
+        },
+        "release1": {
+          "begin_ns": 7938482771,
+          "end_ns": 7978944255,
+          "cursor": true,
+          "sha256": "ce75423b7cc8c6ae658fb86d0969d2810f32667fe04bf8bc2c9c61f634b5487a"
+        },
+        "press2": {
+          "begin_ns": 8046105972,
+          "end_ns": 8081611524,
+          "cursor": true,
+          "sha256": "10e474c2668a150d8af5089f5cd0a06377c6dd5413ec3cf7aa01bc73d22a958f"
+        },
+        "release2": {
+          "begin_ns": 8165578022,
+          "end_ns": 8190653091,
+          "cursor": true,
+          "sha256": "67559772b0a576c2073a1e448990422cea14c0e4d9d900c7b692a8a17331cbad"
+        },
+        "settled": {
+          "begin_ns": 8555468665,
+          "end_ns": 8580045856,
+          "cursor": true,
+          "sha256": "67559772b0a576c2073a1e448990422cea14c0e4d9d900c7b692a8a17331cbad"
+        }
+      },
+      "hold_ms": [
+        71.304198,
+        71.309382
+      ],
+      "release_gap_ms": [
+        227.615895
+      ],
+      "visual_readback": {
+        "typed": {
+          "field": "ruins",
+          "active_id": 1,
+          "active_name": "Atrium"
+        },
+        "release1": [
+          1,
+          2
+        ],
+        "release2": [
+          2,
+          2
+        ],
+        "committed_label": "ruins"
+      },
+      "fixture_unchanged": true
+    },
+    "before-small-add": {
+      "role": "before",
+      "window": [
+        1366,
+        768
+      ],
+      "scale": 1.5,
+      "scenario": "add",
+      "args": [
+        "Courts",
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "on",
+        "--color-elevations",
+        "off",
+        "--size",
+        "1366x768",
+        "--scale",
+        "1.5"
+      ],
+      "display_rect": {
+        "x": 277,
+        "y": 156,
+        "width": 1366,
+        "height": 768
+      },
+      "window_local_targets": {
+        "add": [
+          290,
+          92
+        ],
+        "court": [
+          158,
+          181
+        ],
+        "name": [
+          56,
+          244
+        ]
+      },
+      "events": [
+        {
+          "label": "add",
+          "op": "m",
+          "a": 567,
+          "b": 248,
+          "sent_ns": 5886235961,
+          "ack_ns": 5886565910
+        },
+        {
+          "label": "add",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 5972525168,
+          "ack_ns": 5972603212
+        },
+        {
+          "label": "add",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 6038854426,
+          "ack_ns": 6038921700
+        },
+        {
+          "label": "r",
+          "op": "k",
+          "a": 19,
+          "b": 1,
+          "sent_ns": 6388267696,
+          "ack_ns": 6388317318
+        },
+        {
+          "label": "r",
+          "op": "k",
+          "a": 19,
+          "b": 0,
+          "sent_ns": 6434628599,
+          "ack_ns": 6434693663
+        },
+        {
+          "label": "u",
+          "op": "k",
+          "a": 22,
+          "b": 1,
+          "sent_ns": 6495989708,
+          "ack_ns": 6496057810
+        },
+        {
+          "label": "u",
+          "op": "k",
+          "a": 22,
+          "b": 0,
+          "sent_ns": 6542283220,
+          "ack_ns": 6542339991
+        },
+        {
+          "label": "i",
+          "op": "k",
+          "a": 23,
+          "b": 1,
+          "sent_ns": 6603595807,
+          "ack_ns": 6603656276
+        },
+        {
+          "label": "i",
+          "op": "k",
+          "a": 23,
+          "b": 0,
+          "sent_ns": 6650312158,
+          "ack_ns": 6650375845
+        },
+        {
+          "label": "n",
+          "op": "k",
+          "a": 49,
+          "b": 1,
+          "sent_ns": 6711674688,
+          "ack_ns": 6711737533
+        },
+        {
+          "label": "n",
+          "op": "k",
+          "a": 49,
+          "b": 0,
+          "sent_ns": 6758051833,
+          "ack_ns": 6758103520
+        },
+        {
+          "label": "s",
+          "op": "k",
+          "a": 31,
+          "b": 1,
+          "sent_ns": 6819304687,
+          "ack_ns": 6819355611
+        },
+        {
+          "label": "s",
+          "op": "k",
+          "a": 31,
+          "b": 0,
+          "sent_ns": 6865587776,
+          "ack_ns": 6865645431
+        },
+        {
+          "label": "court",
+          "op": "m",
+          "a": 435,
+          "b": 337,
+          "sent_ns": 7233074285,
+          "ack_ns": 7233146258
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 7344040882,
+          "ack_ns": 7344114287
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 7418800725,
+          "ack_ns": 7418873038
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 7575299864,
+          "ack_ns": 7575390378
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 7646409031,
+          "ack_ns": 7646508788
+        }
+      ],
+      "frames": {
+        "typed": {
+          "begin_ns": 7147781044,
+          "end_ns": 7189481226,
+          "cursor": false,
+          "sha256": "8993596f078014b32b239f2852d6ab05139cff880af76c5ff51eef7c0abef024"
+        },
+        "hover": {
+          "begin_ns": 7286415742,
+          "end_ns": 7336086990,
+          "cursor": true,
+          "sha256": "b3c081d561ad5d9a8f9b16ec31a7d19793f89442e8d04230cd8c295cd77ca9f7"
+        },
+        "press1": {
+          "begin_ns": 7368458232,
+          "end_ns": 7415974525,
+          "cursor": true,
+          "sha256": "b39810f3bc40bc19a14fbeaa6c2b197574495203e8aac4ca596183927dd0fa2d"
+        },
+        "release1": {
+          "begin_ns": 7491014763,
+          "end_ns": 7529230582,
+          "cursor": true,
+          "sha256": "726787a3821daf678cc78b9b73b11481971c2f855c3d7915ff6f3790321d528a"
+        },
+        "press2": {
+          "begin_ns": 7599447674,
+          "end_ns": 7638765114,
+          "cursor": true,
+          "sha256": "d2806834a2237ba650f6e09f9e00a00a2f658ef5780a6d06722ffb554d75f326"
+        },
+        "release2": {
+          "begin_ns": 7718837552,
+          "end_ns": 7748005320,
+          "cursor": true,
+          "sha256": "7e9d9e06a626bc08bcdafb31d0b1c1f75c0ed0411a3ea31ed98043fedc5d0e26"
+        },
+        "settled": {
+          "begin_ns": 8108485894,
+          "end_ns": 8135967096,
+          "cursor": true,
+          "sha256": "7e9d9e06a626bc08bcdafb31d0b1c1f75c0ed0411a3ea31ed98043fedc5d0e26"
+        }
+      },
+      "hold_ms": [
+        74.759843,
+        71.109167
+      ],
+      "release_gap_ms": [
+        227.608306
+      ],
+      "visual_readback": {
+        "typed": {
+          "field": "ruins",
+          "active_id": 4,
+          "active_name": "New map"
+        },
+        "release1": [
+          4,
+          4
+        ],
+        "release2": [
+          4,
+          2
+        ],
+        "committed_label": "ruins"
+      },
+      "fixture_unchanged": true
+    },
+    "after-small-add": {
+      "role": "after",
+      "window": [
+        1366,
+        768
+      ],
+      "scale": 1.5,
+      "scenario": "add",
+      "args": [
+        "Courts",
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "on",
+        "--color-elevations",
+        "off",
+        "--size",
+        "1366x768",
+        "--scale",
+        "1.5"
+      ],
+      "display_rect": {
+        "x": 277,
+        "y": 156,
+        "width": 1366,
+        "height": 768
+      },
+      "window_local_targets": {
+        "add": [
+          290,
+          92
+        ],
+        "court": [
+          158,
+          181
+        ],
+        "name": [
+          56,
+          244
+        ]
+      },
+      "events": [
+        {
+          "label": "add",
+          "op": "m",
+          "a": 567,
+          "b": 248,
+          "sent_ns": 2026797030,
+          "ack_ns": 2027141319
+        },
+        {
+          "label": "add",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 2112999674,
+          "ack_ns": 2113082280
+        },
+        {
+          "label": "add",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 2179240136,
+          "ack_ns": 2179311653
+        },
+        {
+          "label": "r",
+          "op": "k",
+          "a": 19,
+          "b": 1,
+          "sent_ns": 2529459161,
+          "ack_ns": 2529513828
+        },
+        {
+          "label": "r",
+          "op": "k",
+          "a": 19,
+          "b": 0,
+          "sent_ns": 2575782449,
+          "ack_ns": 2575833003
+        },
+        {
+          "label": "u",
+          "op": "k",
+          "a": 22,
+          "b": 1,
+          "sent_ns": 2637106371,
+          "ack_ns": 2637157631
+        },
+        {
+          "label": "u",
+          "op": "k",
+          "a": 22,
+          "b": 0,
+          "sent_ns": 2683397510,
+          "ack_ns": 2683453404
+        },
+        {
+          "label": "i",
+          "op": "k",
+          "a": 23,
+          "b": 1,
+          "sent_ns": 2744596025,
+          "ack_ns": 2744651366
+        },
+        {
+          "label": "i",
+          "op": "k",
+          "a": 23,
+          "b": 0,
+          "sent_ns": 2791115954,
+          "ack_ns": 2791185977
+        },
+        {
+          "label": "n",
+          "op": "k",
+          "a": 49,
+          "b": 1,
+          "sent_ns": 2852494367,
+          "ack_ns": 2852614433
+        },
+        {
+          "label": "n",
+          "op": "k",
+          "a": 49,
+          "b": 0,
+          "sent_ns": 2898868264,
+          "ack_ns": 2898936013
+        },
+        {
+          "label": "s",
+          "op": "k",
+          "a": 31,
+          "b": 1,
+          "sent_ns": 2960112317,
+          "ack_ns": 2960163963
+        },
+        {
+          "label": "s",
+          "op": "k",
+          "a": 31,
+          "b": 0,
+          "sent_ns": 3006350989,
+          "ack_ns": 3006401827
+        },
+        {
+          "label": "court",
+          "op": "m",
+          "a": 435,
+          "b": 337,
+          "sent_ns": 3385503665,
+          "ack_ns": 3385575476
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 3496752919,
+          "ack_ns": 3496838624
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 3573284220,
+          "ack_ns": 3573372005
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 3729702282,
+          "ack_ns": 3729794023
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 3801362968,
+          "ack_ns": 3801449468
+        }
+      ],
+      "frames": {
+        "typed": {
+          "begin_ns": 3289014864,
+          "end_ns": 3341675258,
+          "cursor": false,
+          "sha256": "8993596f078014b32b239f2852d6ab05139cff880af76c5ff51eef7c0abef024"
+        },
+        "hover": {
+          "begin_ns": 3437538060,
+          "end_ns": 3472622970,
+          "cursor": true,
+          "sha256": "b3c081d561ad5d9a8f9b16ec31a7d19793f89442e8d04230cd8c295cd77ca9f7"
+        },
+        "press1": {
+          "begin_ns": 3520833710,
+          "end_ns": 3569933600,
+          "cursor": true,
+          "sha256": "b39810f3bc40bc19a14fbeaa6c2b197574495203e8aac4ca596183927dd0fa2d"
+        },
+        "release1": {
+          "begin_ns": 3645722940,
+          "end_ns": 3697385828,
+          "cursor": true,
+          "sha256": "7e9d9e06a626bc08bcdafb31d0b1c1f75c0ed0411a3ea31ed98043fedc5d0e26"
+        },
+        "press2": {
+          "begin_ns": 3754167834,
+          "end_ns": 3798836008,
+          "cursor": true,
+          "sha256": "2ed8883aa22c078633de0bd7901cd8a024d5e1735902f251ef179541680cb83c"
+        },
+        "release2": {
+          "begin_ns": 3873749130,
+          "end_ns": 3909751289,
+          "cursor": true,
+          "sha256": "c3acbdc4f0550a7ad1493e4daebbb9760cd02d49c23322245abd9ba973d896eb"
+        },
+        "settled": {
+          "begin_ns": 4263675334,
+          "end_ns": 4292592660,
+          "cursor": true,
+          "sha256": "c3acbdc4f0550a7ad1493e4daebbb9760cd02d49c23322245abd9ba973d896eb"
+        }
+      },
+      "hold_ms": [
+        76.531301,
+        71.660686
+      ],
+      "release_gap_ms": [
+        228.078748
+      ],
+      "visual_readback": {
+        "typed": {
+          "field": "ruins",
+          "active_id": 4,
+          "active_name": "New map"
+        },
+        "release1": [
+          4,
+          2
+        ],
+        "release2": [
+          2,
+          2
+        ],
+        "committed_label": "ruins"
+      },
+      "fixture_unchanged": true
+    },
+    "before-small-rename": {
+      "role": "before",
+      "window": [
+        1366,
+        768
+      ],
+      "scale": 1.5,
+      "scenario": "rename",
+      "args": [
+        "Courts",
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "on",
+        "--color-elevations",
+        "off",
+        "--size",
+        "1366x768",
+        "--scale",
+        "1.5"
+      ],
+      "display_rect": {
+        "x": 277,
+        "y": 156,
+        "width": 1366,
+        "height": 768
+      },
+      "window_local_targets": {
+        "row1": [
+          60,
+          149
+        ],
+        "rename": [
+          111,
+          205
+        ],
+        "court": [
+          158,
+          182
+        ],
+        "name": [
+          50,
+          150
+        ]
+      },
+      "events": [
+        {
+          "label": "row1",
+          "op": "m",
+          "a": 337,
+          "b": 305,
+          "sent_ns": 5918856562,
+          "ack_ns": 5919200733
+        },
+        {
+          "label": "row1",
+          "op": "b",
+          "a": 273,
+          "b": 1,
+          "sent_ns": 6005108552,
+          "ack_ns": 6005194424
+        },
+        {
+          "label": "row1",
+          "op": "b",
+          "a": 273,
+          "b": 0,
+          "sent_ns": 6071313522,
+          "ack_ns": 6071417541
+        },
+        {
+          "label": "rename",
+          "op": "m",
+          "a": 388,
+          "b": 361,
+          "sent_ns": 6401830205,
+          "ack_ns": 6402094228
+        },
+        {
+          "label": "rename",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 6488307026,
+          "ack_ns": 6488377362
+        },
+        {
+          "label": "rename",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 6554557722,
+          "ack_ns": 6554712655
+        },
+        {
+          "label": "r",
+          "op": "k",
+          "a": 19,
+          "b": 1,
+          "sent_ns": 6912909344,
+          "ack_ns": 6912966465
+        },
+        {
+          "label": "r",
+          "op": "k",
+          "a": 19,
+          "b": 0,
+          "sent_ns": 6959195685,
+          "ack_ns": 6959254019
+        },
+        {
+          "label": "u",
+          "op": "k",
+          "a": 22,
+          "b": 1,
+          "sent_ns": 7020513804,
+          "ack_ns": 7020570647
+        },
+        {
+          "label": "u",
+          "op": "k",
+          "a": 22,
+          "b": 0,
+          "sent_ns": 7066760640,
+          "ack_ns": 7066813187
+        },
+        {
+          "label": "i",
+          "op": "k",
+          "a": 23,
+          "b": 1,
+          "sent_ns": 7128322324,
+          "ack_ns": 7128451586
+        },
+        {
+          "label": "i",
+          "op": "k",
+          "a": 23,
+          "b": 0,
+          "sent_ns": 7174678220,
+          "ack_ns": 7174725157
+        },
+        {
+          "label": "n",
+          "op": "k",
+          "a": 49,
+          "b": 1,
+          "sent_ns": 7236105612,
+          "ack_ns": 7236214908
+        },
+        {
+          "label": "n",
+          "op": "k",
+          "a": 49,
+          "b": 0,
+          "sent_ns": 7282457879,
+          "ack_ns": 7282524184
+        },
+        {
+          "label": "s",
+          "op": "k",
+          "a": 31,
+          "b": 1,
+          "sent_ns": 7343708106,
+          "ack_ns": 7343792053
+        },
+        {
+          "label": "s",
+          "op": "k",
+          "a": 31,
+          "b": 0,
+          "sent_ns": 7389852909,
+          "ack_ns": 7389900531
+        },
+        {
+          "label": "court",
+          "op": "m",
+          "a": 435,
+          "b": 338,
+          "sent_ns": 7740562455,
+          "ack_ns": 7740628988
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 7851888222,
+          "ack_ns": 7851954872
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 7923148139,
+          "ack_ns": 7923214019
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 8079473116,
+          "ack_ns": 8079542869
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 8150475942,
+          "ack_ns": 8150529541
+        }
+      ],
+      "frames": {
+        "typed": {
+          "begin_ns": 7672264264,
+          "end_ns": 7708216062,
+          "cursor": false,
+          "sha256": "e2ea22ecef22ac84dbf6467ca1c338ec758ccae7e46a9484d6aaf2d4b58e8351"
+        },
+        "hover": {
+          "begin_ns": 7793401710,
+          "end_ns": 7837848636,
+          "cursor": true,
+          "sha256": "03ec098596c6b5b3f8220100b184970bddc559166bed07155e133fe891099f3a"
+        },
+        "press1": {
+          "begin_ns": 7876201116,
+          "end_ns": 7918366943,
+          "cursor": true,
+          "sha256": "03ec098596c6b5b3f8220100b184970bddc559166bed07155e133fe891099f3a"
+        },
+        "release1": {
+          "begin_ns": 7995343845,
+          "end_ns": 8031425611,
+          "cursor": true,
+          "sha256": "b6aaa45a183ba74fb42eeaa8dc80850a9efb327962ce13be123c7de352c0b36b"
+        },
+        "press2": {
+          "begin_ns": 8103669923,
+          "end_ns": 8144605271,
+          "cursor": true,
+          "sha256": "7b50bc97785b4812f0cbfb52aa936657d42e41e53792555c9264259d889a658d"
+        },
+        "release2": {
+          "begin_ns": 8222453188,
+          "end_ns": 8257813736,
+          "cursor": true,
+          "sha256": "b1221383a0494f66c142cf90a829b15a9f52c1e296f6627d6da5c7569e4a2b34"
+        },
+        "settled": {
+          "begin_ns": 8612711082,
+          "end_ns": 8640641837,
+          "cursor": true,
+          "sha256": "b1221383a0494f66c142cf90a829b15a9f52c1e296f6627d6da5c7569e4a2b34"
+        }
+      },
+      "hold_ms": [
+        71.259917,
+        71.002826
+      ],
+      "release_gap_ms": [
+        227.327803
+      ],
+      "visual_readback": {
+        "typed": {
+          "field": "ruins",
+          "active_id": 1,
+          "active_name": "Atrium"
+        },
+        "release1": [
+          1,
+          1
+        ],
+        "release2": [
+          1,
+          2
+        ],
+        "committed_label": "ruins"
+      },
+      "fixture_unchanged": true
+    },
+    "after-small-rename": {
+      "role": "after",
+      "window": [
+        1366,
+        768
+      ],
+      "scale": 1.5,
+      "scenario": "rename",
+      "args": [
+        "Courts",
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "on",
+        "--color-elevations",
+        "off",
+        "--size",
+        "1366x768",
+        "--scale",
+        "1.5"
+      ],
+      "display_rect": {
+        "x": 277,
+        "y": 156,
+        "width": 1366,
+        "height": 768
+      },
+      "window_local_targets": {
+        "row1": [
+          60,
+          149
+        ],
+        "rename": [
+          111,
+          205
+        ],
+        "court": [
+          158,
+          182
+        ],
+        "name": [
+          50,
+          150
+        ]
+      },
+      "events": [
+        {
+          "label": "row1",
+          "op": "m",
+          "a": 337,
+          "b": 305,
+          "sent_ns": 1977178993,
+          "ack_ns": 1977462280
+        },
+        {
+          "label": "row1",
+          "op": "b",
+          "a": 273,
+          "b": 1,
+          "sent_ns": 2063467218,
+          "ack_ns": 2063533653
+        },
+        {
+          "label": "row1",
+          "op": "b",
+          "a": 273,
+          "b": 0,
+          "sent_ns": 2129690908,
+          "ack_ns": 2129751349
+        },
+        {
+          "label": "rename",
+          "op": "m",
+          "a": 388,
+          "b": 361,
+          "sent_ns": 2460563045,
+          "ack_ns": 2460864587
+        },
+        {
+          "label": "rename",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 2547134285,
+          "ack_ns": 2547195771
+        },
+        {
+          "label": "rename",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 2613495222,
+          "ack_ns": 2613568928
+        },
+        {
+          "label": "r",
+          "op": "k",
+          "a": 19,
+          "b": 1,
+          "sent_ns": 2971327469,
+          "ack_ns": 2971381325
+        },
+        {
+          "label": "r",
+          "op": "k",
+          "a": 19,
+          "b": 0,
+          "sent_ns": 3017596861,
+          "ack_ns": 3017649364
+        },
+        {
+          "label": "u",
+          "op": "k",
+          "a": 22,
+          "b": 1,
+          "sent_ns": 3078754884,
+          "ack_ns": 3078813074
+        },
+        {
+          "label": "u",
+          "op": "k",
+          "a": 22,
+          "b": 0,
+          "sent_ns": 3124987467,
+          "ack_ns": 3125043818
+        },
+        {
+          "label": "i",
+          "op": "k",
+          "a": 23,
+          "b": 1,
+          "sent_ns": 3186612319,
+          "ack_ns": 3186677350
+        },
+        {
+          "label": "i",
+          "op": "k",
+          "a": 23,
+          "b": 0,
+          "sent_ns": 3232926461,
+          "ack_ns": 3232986173
+        },
+        {
+          "label": "n",
+          "op": "k",
+          "a": 49,
+          "b": 1,
+          "sent_ns": 3294357966,
+          "ack_ns": 3294420881
+        },
+        {
+          "label": "n",
+          "op": "k",
+          "a": 49,
+          "b": 0,
+          "sent_ns": 3340745703,
+          "ack_ns": 3340796984
+        },
+        {
+          "label": "s",
+          "op": "k",
+          "a": 31,
+          "b": 1,
+          "sent_ns": 3401984649,
+          "ack_ns": 3402038943
+        },
+        {
+          "label": "s",
+          "op": "k",
+          "a": 31,
+          "b": 0,
+          "sent_ns": 3448262913,
+          "ack_ns": 3448317306
+        },
+        {
+          "label": "court",
+          "op": "m",
+          "a": 435,
+          "b": 338,
+          "sent_ns": 3807421297,
+          "ack_ns": 3807537097
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 3919024224,
+          "ack_ns": 3919104039
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 3990059302,
+          "ack_ns": 3990131045
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 4146353630,
+          "ack_ns": 4146427354
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 4217314291,
+          "ack_ns": 4217366306
+        }
+      ],
+      "frames": {
+        "typed": {
+          "begin_ns": 3730396331,
+          "end_ns": 3769418772,
+          "cursor": false,
+          "sha256": "e2ea22ecef22ac84dbf6467ca1c338ec758ccae7e46a9484d6aaf2d4b58e8351"
+        },
+        "hover": {
+          "begin_ns": 3859585278,
+          "end_ns": 3909992868,
+          "cursor": true,
+          "sha256": "03ec098596c6b5b3f8220100b184970bddc559166bed07155e133fe891099f3a"
+        },
+        "press1": {
+          "begin_ns": 3943338394,
+          "end_ns": 3982951889,
+          "cursor": true,
+          "sha256": "03ec098596c6b5b3f8220100b184970bddc559166bed07155e133fe891099f3a"
+        },
+        "release1": {
+          "begin_ns": 4063087338,
+          "end_ns": 4107635430,
+          "cursor": true,
+          "sha256": "b1221383a0494f66c142cf90a829b15a9f52c1e296f6627d6da5c7569e4a2b34"
+        },
+        "press2": {
+          "begin_ns": 4170655335,
+          "end_ns": 4215022402,
+          "cursor": true,
+          "sha256": "b42f3dee447af450b539b5649b8ec76da9474ade7a8cd1c811cdff48fe45a726"
+        },
+        "release2": {
+          "begin_ns": 4289603064,
+          "end_ns": 4317792290,
+          "cursor": true,
+          "sha256": "487cc0d48fb70e709c242bf9b8b75b3e8af96092f6306e6b1b6cc3fef8d17975"
+        },
+        "settled": {
+          "begin_ns": 4679387097,
+          "end_ns": 4708006654,
+          "cursor": true,
+          "sha256": "487cc0d48fb70e709c242bf9b8b75b3e8af96092f6306e6b1b6cc3fef8d17975"
+        }
+      },
+      "hold_ms": [
+        71.035078,
+        70.960661
+      ],
+      "release_gap_ms": [
+        227.254989
+      ],
+      "visual_readback": {
+        "typed": {
+          "field": "ruins",
+          "active_id": 1,
+          "active_name": "Atrium"
+        },
+        "release1": [
+          1,
+          2
+        ],
+        "release2": [
+          2,
+          2
+        ],
+        "committed_label": "ruins"
+      },
+      "fixture_unchanged": true
+    },
+    "control-before-small-rename": {
+      "role": "before",
+      "window": [
+        1366,
+        768
+      ],
+      "scale": 1.5,
+      "scenario": "rename",
+      "args": [
+        "Courts",
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "on",
+        "--color-elevations",
+        "off",
+        "--size",
+        "1366x768",
+        "--scale",
+        "1.5"
+      ],
+      "display_rect": {
+        "x": 277,
+        "y": 156,
+        "width": 1366,
+        "height": 768
+      },
+      "window_local_targets": {
+        "row1": [
+          60,
+          149
+        ],
+        "rename": [
+          111,
+          205
+        ],
+        "court": [
+          158,
+          182
+        ],
+        "name": [
+          50,
+          150
+        ]
+      },
+      "events": [
+        {
+          "label": "row1",
+          "op": "m",
+          "a": 337,
+          "b": 305,
+          "sent_ns": 2177233914,
+          "ack_ns": 2177603347
+        },
+        {
+          "label": "row1",
+          "op": "b",
+          "a": 273,
+          "b": 1,
+          "sent_ns": 2263440564,
+          "ack_ns": 2263529429
+        },
+        {
+          "label": "row1",
+          "op": "b",
+          "a": 273,
+          "b": 0,
+          "sent_ns": 2329689753,
+          "ack_ns": 2329756601
+        },
+        {
+          "label": "rename",
+          "op": "m",
+          "a": 388,
+          "b": 361,
+          "sent_ns": 2661153441,
+          "ack_ns": 2661465463
+        },
+        {
+          "label": "rename",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 2747810786,
+          "ack_ns": 2747891330
+        },
+        {
+          "label": "rename",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 2814225700,
+          "ack_ns": 2814299492
+        },
+        {
+          "label": "r",
+          "op": "k",
+          "a": 19,
+          "b": 1,
+          "sent_ns": 3176173136,
+          "ack_ns": 3176239796
+        },
+        {
+          "label": "r",
+          "op": "k",
+          "a": 19,
+          "b": 0,
+          "sent_ns": 3222551225,
+          "ack_ns": 3222603911
+        },
+        {
+          "label": "u",
+          "op": "k",
+          "a": 22,
+          "b": 1,
+          "sent_ns": 3283902283,
+          "ack_ns": 3283956964
+        },
+        {
+          "label": "u",
+          "op": "k",
+          "a": 22,
+          "b": 0,
+          "sent_ns": 3330275830,
+          "ack_ns": 3330329619
+        },
+        {
+          "label": "i",
+          "op": "k",
+          "a": 23,
+          "b": 1,
+          "sent_ns": 3391532279,
+          "ack_ns": 3391581603
+        },
+        {
+          "label": "i",
+          "op": "k",
+          "a": 23,
+          "b": 0,
+          "sent_ns": 3437838593,
+          "ack_ns": 3437891807
+        },
+        {
+          "label": "n",
+          "op": "k",
+          "a": 49,
+          "b": 1,
+          "sent_ns": 3499520937,
+          "ack_ns": 3499594059
+        },
+        {
+          "label": "n",
+          "op": "k",
+          "a": 49,
+          "b": 0,
+          "sent_ns": 3545941316,
+          "ack_ns": 3546026185
+        },
+        {
+          "label": "s",
+          "op": "k",
+          "a": 31,
+          "b": 1,
+          "sent_ns": 3607305885,
+          "ack_ns": 3607365870
+        },
+        {
+          "label": "s",
+          "op": "k",
+          "a": 31,
+          "b": 0,
+          "sent_ns": 3653608896,
+          "ack_ns": 3653676340
+        },
+        {
+          "label": "court",
+          "op": "m",
+          "a": 435,
+          "b": 338,
+          "sent_ns": 4000069915,
+          "ack_ns": 4000159044
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 4111415143,
+          "ack_ns": 4111496776
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 4182790118,
+          "ack_ns": 4182856525
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 4339439880,
+          "ack_ns": 4339537816
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 4410469904,
+          "ack_ns": 4410522376
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 1,
+          "sent_ns": 4566960806,
+          "ack_ns": 4567209962
+        },
+        {
+          "label": "court",
+          "op": "b",
+          "a": 272,
+          "b": 0,
+          "sent_ns": 4637939067,
+          "ack_ns": 4637992015
+        }
+      ],
+      "frames": {
+        "typed": {
+          "begin_ns": 3935727068,
+          "end_ns": 3967409867,
+          "cursor": false,
+          "sha256": "e2ea22ecef22ac84dbf6467ca1c338ec758ccae7e46a9484d6aaf2d4b58e8351"
+        },
+        "hover": {
+          "begin_ns": 4052867402,
+          "end_ns": 4097641488,
+          "cursor": true,
+          "sha256": "03ec098596c6b5b3f8220100b184970bddc559166bed07155e133fe891099f3a"
+        },
+        "press1": {
+          "begin_ns": 4135659517,
+          "end_ns": 4178594864,
+          "cursor": true,
+          "sha256": "03ec098596c6b5b3f8220100b184970bddc559166bed07155e133fe891099f3a"
+        },
+        "release1": {
+          "begin_ns": 4254728451,
+          "end_ns": 4291047796,
+          "cursor": true,
+          "sha256": "b6aaa45a183ba74fb42eeaa8dc80850a9efb327962ce13be123c7de352c0b36b"
+        },
+        "press2": {
+          "begin_ns": 4363580107,
+          "end_ns": 4402643651,
+          "cursor": true,
+          "sha256": "7b50bc97785b4812f0cbfb52aa936657d42e41e53792555c9264259d889a658d"
+        },
+        "release2": {
+          "begin_ns": 4483076324,
+          "end_ns": 4511105363,
+          "cursor": true,
+          "sha256": "b1221383a0494f66c142cf90a829b15a9f52c1e296f6627d6da5c7569e4a2b34"
+        },
+        "press3": {
+          "begin_ns": 4591241600,
+          "end_ns": 4630311003,
+          "cursor": true,
+          "sha256": "b42f3dee447af450b539b5649b8ec76da9474ade7a8cd1c811cdff48fe45a726"
+        },
+        "release3": {
+          "begin_ns": 4710081850,
+          "end_ns": 4738353957,
+          "cursor": true,
+          "sha256": "487cc0d48fb70e709c242bf9b8b75b3e8af96092f6306e6b1b6cc3fef8d17975"
+        },
+        "settled": {
+          "begin_ns": 5100284908,
+          "end_ns": 5128287417,
+          "cursor": true,
+          "sha256": "487cc0d48fb70e709c242bf9b8b75b3e8af96092f6306e6b1b6cc3fef8d17975"
+        }
+      },
+      "hold_ms": [
+        71.374975,
+        71.030024,
+        70.978261
+      ],
+      "release_gap_ms": [
+        227.679786,
+        227.469163
+      ],
+      "visual_readback": {
+        "typed": {
+          "field": "ruins",
+          "active_id": 1,
+          "active_name": "Atrium"
+        },
+        "release1": [
+          1,
+          1
+        ],
+        "release2": [
+          1,
+          2
+        ],
+        "committed_label": "ruins",
+        "release3": [
+          2,
+          2
+        ]
+      },
+      "fixture_unchanged": true
+    }
+  }
+}
