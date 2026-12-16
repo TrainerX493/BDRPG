@@ -1,4 +1,5 @@
 mod copy;
+mod wall_height;
 
 use crate::shortcuts::ShortcutDialog;
 use crate::Editor;
@@ -43,6 +44,7 @@ pub enum Dialog {
         save_as: bool,
     },
     Delete(MapId),
+    WallHeight(wall_height::Draft),
     /// Cutting or deleting a selection would remove records beyond it.
     RemoveSelection {
         selection: editor_model::Selection,
@@ -344,6 +346,14 @@ fn buttons(ui: &mut egui::Ui, accept: &str, discard: Option<&str>) -> Option<Cho
     choice
 }
 
+pub fn ask_wall_height(editor: &mut Editor, map: MapId) {
+    if map == editor.session.map_id() {
+        editor.session.cancel_stroke();
+        let mm = editor.session.map().dungeon().dimensions().wall_height_mm;
+        editor.dialog = Some(Dialog::WallHeight(wall_height::Draft::new(map, mm)));
+    }
+}
+
 /// Escape or a click outside a dialog cancels it.
 pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleWrapper>) {
     let Some(dialog) = editor.dialog.take() else {
@@ -500,6 +510,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                 _ => {}
             }
         }
+        Dialog::WallHeight(draft) => wall_height::show(ctx, modal, editor, draft),
         Dialog::Delete(id) => {
             let name = editor
                 .session

@@ -1,0 +1,243 @@
+use super::{Dialog, MapId};
+use crate::Editor;
+use bdrpg::metrics::MAX_DIMENSION_MM;
+use bevy_egui::egui::{self, Context, Modal, TextEdit};
+
+pub struct Draft {
+    map: MapId,
+    meters: String,
+}
+
+impl Draft {
+    pub(super) fn new(map: MapId, mm: u32) -> Self {
+        Self {
+            map,
+            meters: format!("{}.{:03}", mm / 1000, mm % 1000),
+        }
+    }
+}
+
+fn millimeters(meters: &str) -> Option<u32> {
+    let (whole, fraction) = meters.trim().split_once('.').unwrap_or((meters.trim(), ""));
+    if whole.is_empty()
+        || fraction.len() > 3
+        || !whole
+            .bytes()
+            .chain(fraction.bytes())
+            .all(|b| b.is_ascii_digit())
+    {
+        return None;
+    }
+    let mm = whole.parse::<u32>().ok()?.checked_mul(1000)?;
+    let numerator = fraction.parse::<u32>().unwrap_or(0);
+    mm.checked_add(numerator * 10_u32.pow(3 - fraction.len() as u32))
+}
+
+pub(super) fn show(ctx: &Context, modal: Modal, editor: &mut Editor, mut draft: Draft) {
+    if draft.map != editor.session.map_id() {
+        return;
+    }
+    let map = editor.session.map();
+    let dims = map.dungeon().dimensions();
+    let response = modal.show(ctx, |ui| {
+        ui.set_width((ctx.content_rect().width() - 64.0).clamp(240.0, 460.0));
+        ui.heading("Wall height");
+        ui.strong(format!("Map {} · {}", draft.map.0, map.name));
+        ui.label("Changes painted and generated walls on this map and can affect clearance.");
+        ui.label(format!(
+            "Enter meters, from {}.{:03} to 100 m, with up to three decimal places.",
+            (dims.door_height_mm + 1) / 1000,
+            (dims.door_height_mm + 1) % 1000
+        ));
+        let label = ui.label("Wall height (m)");
+        ui.add(TextEdit::singleline(&mut draft.meters))
+            .labelled_by(label.id);
+        let valid = millimeters(&draft.meters)
+            .filter(|&mm| mm > dims.door_height_mm && mm <= MAX_DIMENSION_MM);
+        if valid.is_none() {
+            ui.colored_label(
+                ui.visuals().error_fg_color,
+                "Use a height in the range above, with no more than three decimal places.",
+            );
+        }
+        ui.horizontal(|ui| {
+            let applied = ui
+                .add_enabled(
+                    valid.is_some_and(|mm| mm != dims.wall_height_mm),
+                    egui::Button::new("Apply"),
+                )
+                .clicked();
+            let cancel = ui.button("Cancel").clicked();
+            (valid.filter(|_| applied), cancel)
+        })
+        .inner
+    });
+    let (mm, cancel) = response.inner;
+    if let Some(mm) = mm {
+        if let Err(error) = editor.session.set_wall_height(draft.map, mm) {
+            editor.message = Some(error.to_string());
+            editor.dialog = Some(Dialog::WallHeight(draft));
+        }
+    } else if !cancel && !response.should_close() {
+        editor.dialog = Some(Dialog::WallHeight(draft));
+    }
+}
+
+#[test]
+fn meters_are_parsed_as_exact_millimeters() {
+    for (meters, mm) in [
+        ("3", 3000),
+        (" 2.201 ", 2201),
+        ("3.5", 3500),
+        ("100", 100000),
+    ] {
+        assert_eq!(millimeters(meters), Some(mm));
+    }
+    for meters in [
+        "",
+        ".",
+        "-1",
+        "+1",
+        "2.2001",
+        "1e1",
+        "2.2.1",
+        "99999999999999",
+    ] {
+        assert_eq!(millimeters(meters), None);
+    }
+}
+
+#[test]
+fn only_explicit_apply_changes_the_named_map() {
+    use egui::{accesskit::Role, Key};
+    use egui_kittest::kittest::Queryable;
+    use egui_kittest::Harness;
+
+    let temp = tempfile::tempdir().unwrap();
+    let mut editor = crate::shortcuts::tests::editor(temp.path());
+    let map = editor.session.map_id();
+    let other = editor.session.add_map("Other").unwrap();
+    super::ask_wall_height(&mut editor, other);
+    assert!(editor.dialog.is_none());
+    super::ask_wall_height(&mut editor, map);
+    let Some(Dialog::WallHeight(draft)) = &mut editor.dialog else {
+        panic!("expected the active map's wall height dialog");
+    };
+    draft.meters = "3.751".into();
+
+    let mut h =
+        Harness::builder().build_ui_state(|ui, editor| super::show(ui.ctx(), editor, None), editor);
+    h.run();
+    h.get_by_role(Role::TextInput).click();
+    h.run();
+    h.key_press(Key::Enter);
+    h.run_steps(12);
+    assert_eq!(
+        h.state()
+            .session
+            .map()
+            .dungeon()
+            .dimensions()
+            .wall_height_mm,
+        3000
+    );
+    assert!(!h.state().session.can_undo());
+
+    h.get_by_role_and_label(Role::Button, "Apply").click();
+    h.run();
+    assert_eq!(
+        h.state()
+            .session
+            .map()
+            .dungeon()
+            .dimensions()
+            .wall_height_mm,
+        3751
+    );
+    assert_eq!(
+        h.state().session.project().maps()[&other]
+            .dungeon()
+            .dimensions()
+            .wall_height_mm,
+        3000
+    );
+    assert!(h.state().session.can_undo());
+    assert!(h.state().dialog.is_none());
+}
+
+#[test]
+fn inspector_button_opens_named_wall_height_dialog_and_applies_one_revision() {
+    use egui::{accesskit::Role, Event, Key};
+    use egui_kittest::kittest::Queryable;
+    use egui_kittest::Harness;
+
+    for (size, scale) in [
+        (egui::vec2(1280., 720.), 1.),
+        (egui::vec2(1366., 768.), 1.5),
+    ] {
+        let temp = tempfile::tempdir().unwrap();
+        let mut editor = crate::shortcuts::tests::editor(temp.path());
+        let map = editor.session.map_id();
+        let name = format!("Map {} · {}", map.0, editor.session.map().name);
+        let other = editor.session.add_map("Other").unwrap();
+        let mut h = Harness::builder()
+            .with_size(size / scale)
+            .with_pixels_per_point(scale)
+            .build_ui_state(
+                |ui, editor| {
+                    crate::shortcuts::route(ui.ctx(), editor);
+                    crate::workspace::show(ui, editor);
+                    super::show(ui.ctx(), editor, None);
+                },
+                editor,
+            );
+        h.run();
+        let revision = h.state().session.revision();
+        assert!(h.state().dialog.is_none());
+        h.get_by_role_and_label(Role::Button, "Change wall height…")
+            .click();
+        h.run();
+        assert!(
+            matches!(h.state().dialog.as_ref(), Some(Dialog::WallHeight(draft)) if draft.map == map),
+            "the Inspector button must open the named map's wall-height dialog at {scale}×"
+        );
+        assert!(h.query_by_label(name.as_str()).is_some());
+
+        h.get_by_role(Role::TextInput).click();
+        h.run();
+        assert!(h.get_by_role(Role::TextInput).is_focused());
+        h.key_press(Key::End);
+        for _ in 0..5 {
+            h.key_press(Key::Backspace);
+        }
+        h.event(Event::Text("3.751".into()));
+        h.run();
+        let Some(Dialog::WallHeight(draft)) = h.state().dialog.as_ref() else {
+            panic!("typing must leave the wall-height dialog open");
+        };
+        assert_eq!(draft.meters, "3.751");
+        assert_eq!(h.state().session.revision(), revision);
+
+        h.get_by_role_and_label(Role::Button, "Apply").click();
+        h.run();
+        assert!(h.state().dialog.is_none());
+        assert_eq!(h.state().session.map_id(), map);
+        assert_eq!(h.state().session.revision(), revision + 1);
+        assert_eq!(
+            h.state()
+                .session
+                .map()
+                .dungeon()
+                .dimensions()
+                .wall_height_mm,
+            3751
+        );
+        assert_eq!(
+            h.state().session.project().maps()[&other]
+                .dungeon()
+                .dimensions()
+                .wall_height_mm,
+            3000
+        );
+    }
+}
