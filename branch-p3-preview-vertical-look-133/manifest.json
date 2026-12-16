@@ -1,0 +1,46 @@
+{
+  "title": "Preview vertical look and release to center",
+  "base": "1502b7c5d3b5d5002f5cd74c52f27910ef1e446b",
+  "after": "bf2e6d99fbab2c7582dc5809bb2c32112f1375be",
+  "createdAt": "2026-12-16T20:42:38.362079+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "drag-up",
+      "name": "Drag up",
+      "note": "At the same held upward drag, the baseline stays forward and the candidate reveals more sky. Same normal Play in synthetic Lantern Abbey, Tile Space #288 North r0; 1280\u00d7720, app/compositor scale 1, dark UI, grid/generated walls on, elevation colors off, no navigation/collision overlay; no movement steps or random seed, frame sampled at stated gesture. Clean stock builds, native Bevy/egui in private headless Sway with a synthetic compositor pointer; Intel Iris Xe/TGL GT2, Vulkan, Mesa 26.3.1-arch1.3. Both images use the same unmodified 213\u00d7140 crop (213\u00d7120 Preview plus status).",
+      "before": "before/drag-up.png",
+      "after": "after/drag-up.png",
+      "beforeSHA256": "32c23db54db92dc08db8e946536e11dccb539912af48a09e745a5602508d9873",
+      "afterSHA256": "95197d013ae34dc0742571d33345f4c639826d0e927819b709a6d960aebb06a9",
+      "identical": false,
+      "changedPercent": 51.12,
+      "diff": "diff/drag-up.png"
+    },
+    {
+      "id": "drag-down",
+      "name": "Drag down",
+      "note": "At the same held downward drag, the baseline stays forward and the candidate reveals more floor. Same normal Play in synthetic Lantern Abbey, Tile Space #288 North r0; 1280\u00d7720, app/compositor scale 1, dark UI, grid/generated walls on, elevation colors off, no navigation/collision overlay; no movement steps or random seed, frame sampled at stated gesture. Clean stock builds, native Bevy/egui in private headless Sway with a synthetic compositor pointer; Intel Iris Xe/TGL GT2, Vulkan, Mesa 26.3.1-arch1.3. Both images use the same unmodified 213\u00d7140 crop (213\u00d7120 Preview plus status).",
+      "before": "before/drag-down.png",
+      "after": "after/drag-down.png",
+      "beforeSHA256": "2913fe8db3dd66b71f05f9cc3fd7b39d6240b7214c1ddeb7758592dc0b343624",
+      "afterSHA256": "9f3d32347831931504701acc4876973984d74a415e029f25ba5fa33e5f6b6423",
+      "identical": false,
+      "changedPercent": 22.65,
+      "diff": "diff/drag-down.png"
+    },
+    {
+      "id": "release-outside-preview",
+      "name": "Release outside Preview",
+      "note": "Expected equality: both views show the exact forward neutral image after release below the image. The candidate also returns on release after the upward drag. Same normal Play in synthetic Lantern Abbey, Tile Space #288 North r0; 1280\u00d7720, app/compositor scale 1, dark UI, grid/generated walls on, elevation colors off, no navigation/collision overlay; no movement steps or random seed, frame sampled at stated gesture. Clean stock builds, native Bevy/egui in private headless Sway with a synthetic compositor pointer; Intel Iris Xe/TGL GT2, Vulkan, Mesa 26.3.1-arch1.3. Both images use the same unmodified 213\u00d7140 crop (213\u00d7120 Preview plus status).",
+      "before": "before/release-outside-preview.png",
+      "after": "after/release-outside-preview.png",
+      "beforeSHA256": "a611ec99ff82048520d6e0aecccd92c29558b8015500040a1f8c0a5c2c038afb",
+      "afterSHA256": "a611ec99ff82048520d6e0aecccd92c29558b8015500040a1f8c0a5c2c038afb",
+      "identical": true,
+      "changedPercent": 0.0,
+      "diff": "diff/release-outside-preview.png"
+    }
+  ]
+}

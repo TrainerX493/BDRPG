@@ -1,0 +1,395 @@
+{
+  "stock_linux_wayland": "Clean release/default features; real editor in private headless Sway, scripted virtual pointer.",
+  "fixture": "Disposable Lantern Abbey, Map 1, original geometry, unmodified saved copy.",
+  "window": [
+    1280,
+    720
+  ],
+  "app_scale": 1,
+  "compositor_scale": 1,
+  "pane_size": [
+    213,
+    120
+  ],
+  "tile": 288,
+  "heading": "North",
+  "revision": 0,
+  "none_of": [
+    "Key input",
+    "Movement",
+    "Saving",
+    "Pause activation",
+    "Preview Teleport",
+    "Run"
+  ],
+  "compared_pixels_away_from_pointer": 19800,
+  "measure_region_client_coordinates": [
+    1059,
+    73,
+    1224,
+    193
+  ],
+  "full_neutral_and_release_pixel_sha256": "77f184635358be5e602981a3111299ccf9734e8c71751c71e5f7c5de009ff516",
+  "fixture_sha256": "16759f844e40579b6bae4a74098b7147dae42233415640bc7cc474db10306ffe",
+  "sources": {
+    "before": {
+      "commit": "1502b7c5d3b5d5002f5cd74c52f27910ef1e446b",
+      "tree": "23b6a880632ae5eebc2e398f106b339deb5546f8",
+      "default_features": true,
+      "dirty": false,
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "binary_sha256": "f1e74c4b66e89eb9e7eb5ac8a1deb0fdb5b45b1168bdda5dc0b5713ba6738a60",
+      "samples": {
+        "neutral": {
+          "raw_png_sha256": "96e66ebb23376c76342b448c2950289e6b3bd0c3641755ac03f4e1ae5a7ca1b0",
+          "changed_visible_pixels_excluding_pointer": 0,
+          "viewport_pixel_sha256": "77f184635358be5e602981a3111299ccf9734e8c71751c71e5f7c5de009ff516",
+          "marker_pixel_sha256": "17310b1cd015e6bd499c6210661c6f40bbf9330835f4ee1b2f9fbb8dfd1de25e"
+        },
+        "up-1": {
+          "raw_png_sha256": "3d877ec719c68235bc49d774dd46915df58b526c101bc465efecaabca5eab791",
+          "changed_visible_pixels_excluding_pointer": 0,
+          "viewport_pixel_sha256": "afe771d05c99a65fa05e7ec97483636c3d2a56332353cebebe317aa43885a52a",
+          "marker_pixel_sha256": "17310b1cd015e6bd499c6210661c6f40bbf9330835f4ee1b2f9fbb8dfd1de25e"
+        },
+        "up-2": {
+          "raw_png_sha256": "ab972c280d182725bfd9c7508f63891b13e5eb75cb94e71cd5331137ec3f3f69",
+          "changed_visible_pixels_excluding_pointer": 0,
+          "viewport_pixel_sha256": "ccc2c6e37cd6963f350b4f8918a5e24b5ab130115c3f9b7b38919ab98e251d6f",
+          "marker_pixel_sha256": "17310b1cd015e6bd499c6210661c6f40bbf9330835f4ee1b2f9fbb8dfd1de25e"
+        },
+        "up-3": {
+          "raw_png_sha256": "8730a31bc53f09cc8f945595ad4a600a2de2bd7f83dd041debdbad123184924a",
+          "changed_visible_pixels_excluding_pointer": 0,
+          "viewport_pixel_sha256": "ce335b86e8497c0ee8e090dacdbb26c6bb189d66576a704876f0d8a1b6d4843d",
+          "marker_pixel_sha256": "17310b1cd015e6bd499c6210661c6f40bbf9330835f4ee1b2f9fbb8dfd1de25e"
+        },
+        "release-up": {
+          "raw_png_sha256": "96e66ebb23376c76342b448c2950289e6b3bd0c3641755ac03f4e1ae5a7ca1b0",
+          "changed_visible_pixels_excluding_pointer": 0,
+          "viewport_pixel_sha256": "77f184635358be5e602981a3111299ccf9734e8c71751c71e5f7c5de009ff516",
+          "marker_pixel_sha256": "17310b1cd015e6bd499c6210661c6f40bbf9330835f4ee1b2f9fbb8dfd1de25e"
+        },
+        "down-1": {
+          "raw_png_sha256": "255e66380d01d995bf061c62c0869be546b3e211d108deb28770d3a568972401",
+          "changed_visible_pixels_excluding_pointer": 0,
+          "viewport_pixel_sha256": "d25ab351422a45bbf8d5c5678de84038f09cc0b1688921dc324f7d2ddde31d4f",
+          "marker_pixel_sha256": "17310b1cd015e6bd499c6210661c6f40bbf9330835f4ee1b2f9fbb8dfd1de25e"
+        },
+        "down-2": {
+          "raw_png_sha256": "022c53516b506e4dc2dd44c9900a812ab6ebba43efdaa08b38fb4faf25472702",
+          "changed_visible_pixels_excluding_pointer": 0,
+          "viewport_pixel_sha256": "39fdf63478a2a7597db325b3d23998a0a6db2e85a9293b9236ee38af8f58d66c",
+          "marker_pixel_sha256": "17310b1cd015e6bd499c6210661c6f40bbf9330835f4ee1b2f9fbb8dfd1de25e"
+        },
+        "down-3": {
+          "raw_png_sha256": "f175bd98926fc5abd4ca6062a715a8bb973e7df41e21667d0ce935010988d207",
+          "changed_visible_pixels_excluding_pointer": 0,
+          "viewport_pixel_sha256": "b2fe08bbbac4e7f62f57873a5c2ec87e38818a3236a0b9027545c3fb7a8b296f",
+          "marker_pixel_sha256": "17310b1cd015e6bd499c6210661c6f40bbf9330835f4ee1b2f9fbb8dfd1de25e"
+        },
+        "down-4": {
+          "raw_png_sha256": "0e850e1cee4ed077f4990bbf20a64b465bd6a9f6caba50d7d150c4210cc7a830",
+          "changed_visible_pixels_excluding_pointer": 0,
+          "viewport_pixel_sha256": "77f184635358be5e602981a3111299ccf9734e8c71751c71e5f7c5de009ff516",
+          "marker_pixel_sha256": "17310b1cd015e6bd499c6210661c6f40bbf9330835f4ee1b2f9fbb8dfd1de25e"
+        },
+        "release-down": {
+          "raw_png_sha256": "96e66ebb23376c76342b448c2950289e6b3bd0c3641755ac03f4e1ae5a7ca1b0",
+          "changed_visible_pixels_excluding_pointer": 0,
+          "viewport_pixel_sha256": "77f184635358be5e602981a3111299ccf9734e8c71751c71e5f7c5de009ff516",
+          "marker_pixel_sha256": "17310b1cd015e6bd499c6210661c6f40bbf9330835f4ee1b2f9fbb8dfd1de25e"
+        }
+      }
+    },
+    "after-v2": {
+      "commit": "bf2e6d99fbab2c7582dc5809bb2c32112f1375be",
+      "tree": "b051e1e840a7732592663bae367296e33be09cd8",
+      "default_features": true,
+      "dirty": false,
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "binary_sha256": "53e363e9e48d721c5a1c891dccc3c5b8d9dfb21c1f86ad4729410b523eec3d64",
+      "samples": {
+        "neutral": {
+          "raw_png_sha256": "96e66ebb23376c76342b448c2950289e6b3bd0c3641755ac03f4e1ae5a7ca1b0",
+          "changed_visible_pixels_excluding_pointer": 0,
+          "viewport_pixel_sha256": "77f184635358be5e602981a3111299ccf9734e8c71751c71e5f7c5de009ff516",
+          "marker_pixel_sha256": "17310b1cd015e6bd499c6210661c6f40bbf9330835f4ee1b2f9fbb8dfd1de25e"
+        },
+        "up-1": {
+          "raw_png_sha256": "bd8d08806b991deeacbcbbe01d7fc57a08faa075bf81ac70aee571b3e6c9b541",
+          "changed_visible_pixels_excluding_pointer": 16089,
+          "viewport_pixel_sha256": "ca927acb4922c95eb6b4ab92a2921e2e2ec659881582a59d61968936be06b033",
+          "marker_pixel_sha256": "17310b1cd015e6bd499c6210661c6f40bbf9330835f4ee1b2f9fbb8dfd1de25e"
+        },
+        "up-2": {
+          "raw_png_sha256": "fa733ede3919fccdbad788763086eede0d3721ef46d9b4c2b16f3e38d3a9b352",
+          "changed_visible_pixels_excluding_pointer": 17135,
+          "viewport_pixel_sha256": "1e9b6bb751aba247f6d9be58f745484c1302e72248ba43eca442ee9663208ec7",
+          "marker_pixel_sha256": "17310b1cd015e6bd499c6210661c6f40bbf9330835f4ee1b2f9fbb8dfd1de25e"
+        },
+        "up-3": {
+          "raw_png_sha256": "89c81a2d01b16484b26d5f698629a5454bed9aae053939f0a87d5adaa5aa50cb",
+          "changed_visible_pixels_excluding_pointer": 17707,
+          "viewport_pixel_sha256": "b426176d155bd35c8e3feb421cc2015fa06019e770cfb5baae50d1e3155d2d16",
+          "marker_pixel_sha256": "17310b1cd015e6bd499c6210661c6f40bbf9330835f4ee1b2f9fbb8dfd1de25e"
+        },
+        "release-up": {
+          "raw_png_sha256": "96e66ebb23376c76342b448c2950289e6b3bd0c3641755ac03f4e1ae5a7ca1b0",
+          "changed_visible_pixels_excluding_pointer": 0,
+          "viewport_pixel_sha256": "77f184635358be5e602981a3111299ccf9734e8c71751c71e5f7c5de009ff516",
+          "marker_pixel_sha256": "17310b1cd015e6bd499c6210661c6f40bbf9330835f4ee1b2f9fbb8dfd1de25e"
+        },
+        "down-1": {
+          "raw_png_sha256": "396b2db244a0bec2800576aa9c9f9adb59f637d3ac90b07535129e398e751ebc",
+          "changed_visible_pixels_excluding_pointer": 17424,
+          "viewport_pixel_sha256": "4f69ea987f5917cd45a0c68066ca351fd32565d16dc2b3473656e196ba8bc8f9",
+          "marker_pixel_sha256": "17310b1cd015e6bd499c6210661c6f40bbf9330835f4ee1b2f9fbb8dfd1de25e"
+        },
+        "down-2": {
+          "raw_png_sha256": "2790f98718b401623e6bee74052c622d7dffa639c16d256b718d5e6c4e7322b1",
+          "changed_visible_pixels_excluding_pointer": 18710,
+          "viewport_pixel_sha256": "968dea7aca60397fc674134a1d0adfe953663e0d25ed9552fe715ff91dd312b6",
+          "marker_pixel_sha256": "17310b1cd015e6bd499c6210661c6f40bbf9330835f4ee1b2f9fbb8dfd1de25e"
+        },
+        "down-3": {
+          "raw_png_sha256": "16ac53aba86c7324f3dd30af5a398dc1868e737c97d054bbc5b5092eea096a19",
+          "changed_visible_pixels_excluding_pointer": 19058,
+          "viewport_pixel_sha256": "612c361a039a614af2b33e19a954859b15fd15066da95f00e869d9773496f765",
+          "marker_pixel_sha256": "17310b1cd015e6bd499c6210661c6f40bbf9330835f4ee1b2f9fbb8dfd1de25e"
+        },
+        "down-4": {
+          "raw_png_sha256": "a17cce70cd643fb75acfff60e9067fb644714a740ac24f688860bf638e6e742b",
+          "changed_visible_pixels_excluding_pointer": 19276,
+          "viewport_pixel_sha256": "eb57b22180e1bce78806d62be3b9ea01e663e9df44ae05247fee815f3c5ed9ba",
+          "marker_pixel_sha256": "17310b1cd015e6bd499c6210661c6f40bbf9330835f4ee1b2f9fbb8dfd1de25e"
+        },
+        "release-down": {
+          "raw_png_sha256": "96e66ebb23376c76342b448c2950289e6b3bd0c3641755ac03f4e1ae5a7ca1b0",
+          "changed_visible_pixels_excluding_pointer": 0,
+          "viewport_pixel_sha256": "77f184635358be5e602981a3111299ccf9734e8c71751c71e5f7c5de009ff516",
+          "marker_pixel_sha256": "17310b1cd015e6bd499c6210661c6f40bbf9330835f4ee1b2f9fbb8dfd1de25e"
+        }
+      }
+    }
+  },
+  "events": [
+    {
+      "index": 0,
+      "action": "Play",
+      "op": "m",
+      "a": 1075,
+      "b": 61
+    },
+    {
+      "index": 1,
+      "action": "Play press",
+      "op": "b",
+      "a": 272,
+      "b": 1
+    },
+    {
+      "index": 2,
+      "action": "Play release",
+      "op": "b",
+      "a": 272,
+      "b": 0
+    },
+    {
+      "index": 3,
+      "action": "Rest on empty Preview title strip",
+      "op": "m",
+      "a": 1140,
+      "b": 36
+    },
+    {
+      "index": 4,
+      "action": "up start",
+      "op": "m",
+      "a": 1248,
+      "b": 133
+    },
+    {
+      "index": 5,
+      "action": "up press",
+      "op": "b",
+      "a": 272,
+      "b": 1
+    },
+    {
+      "index": 6,
+      "action": "up-1",
+      "op": "m",
+      "a": 1248,
+      "b": 121
+    },
+    {
+      "index": 7,
+      "action": "up-2",
+      "op": "m",
+      "a": 1248,
+      "b": 109
+    },
+    {
+      "index": 8,
+      "action": "up-3",
+      "op": "m",
+      "a": 1248,
+      "b": 95
+    },
+    {
+      "index": 9,
+      "action": "up release",
+      "op": "b",
+      "a": 272,
+      "b": 0
+    },
+    {
+      "index": 10,
+      "action": "Repark after up",
+      "op": "m",
+      "a": 1140,
+      "b": 36
+    },
+    {
+      "index": 11,
+      "action": "down start",
+      "op": "m",
+      "a": 1248,
+      "b": 133
+    },
+    {
+      "index": 12,
+      "action": "down press",
+      "op": "b",
+      "a": 272,
+      "b": 1
+    },
+    {
+      "index": 13,
+      "action": "down-1",
+      "op": "m",
+      "a": 1248,
+      "b": 148
+    },
+    {
+      "index": 14,
+      "action": "down-2",
+      "op": "m",
+      "a": 1248,
+      "b": 163
+    },
+    {
+      "index": 15,
+      "action": "down-3",
+      "op": "m",
+      "a": 1248,
+      "b": 179
+    },
+    {
+      "index": 16,
+      "action": "down-4",
+      "op": "m",
+      "a": 1248,
+      "b": 203
+    },
+    {
+      "index": 17,
+      "action": "down release",
+      "op": "b",
+      "a": 272,
+      "b": 0
+    },
+    {
+      "index": 18,
+      "action": "Repark after down",
+      "op": "m",
+      "a": 1140,
+      "b": 36
+    }
+  ],
+  "capture_conditions": {
+    "fixture": "Lantern Abbey, map 1; untouched synthetic project bytes",
+    "seed": null,
+    "seed_note": "Fixed authored fixture, no random seed supplied.",
+    "theme": "Dark observed on both normal Play windows; no theme option supplied.",
+    "overlays": {
+      "map_view_grid": true,
+      "map_view_generated_walls": true,
+      "map_view_color_elevations": false,
+      "navigation_or_collision_overlays": "not displayed in the Preview crop; not exercised"
+    },
+    "simulation_step": 0,
+    "timing": "Live application; no wall-clock or fixed tick performance claim.",
+    "renderer": "Bevy/egui native with Vulkan; private headless Sway compositor, GLES2",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)",
+    "driver": "Intel open-source Mesa driver, Mesa 26.3.1-arch1.3",
+    "raw_client_xyxy_crop": [
+      1059,
+      73,
+      1272,
+      213
+    ],
+    "pointer": "One script-driven virtual pointer per version on isolated compositor; no physical device tested."
+  },
+  "archive_identity": {
+    "before_commit": "1502b7c5d3b5d5002f5cd74c52f27910ef1e446b",
+    "after_commit": "bf2e6d99fbab2c7582dc5809bb2c32112f1375be",
+    "matched_19_events": true,
+    "both_unpaused_readbacks": "Positive narrow Pause and Tile Space #288 North r0 before look",
+    "both_release_frames_equal_to_neutral": true
+  },
+  "exact_preview_pairs": [
+    {
+      "name": "Drag up",
+      "id": "drag-up",
+      "frame": "up-2",
+      "raw_source_png_sha256": {
+        "before": "ab972c280d182725bfd9c7508f63891b13e5eb75cb94e71cd5331137ec3f3f69",
+        "after": "fa733ede3919fccdbad788763086eede0d3721ef46d9b4c2b16f3e38d3a9b352"
+      },
+      "crop_png_sha256": {
+        "before": "32c23db54db92dc08db8e946536e11dccb539912af48a09e745a5602508d9873",
+        "after": "95197d013ae34dc0742571d33345f4c639826d0e927819b709a6d960aebb06a9"
+      },
+      "crop_rgb_sha256": {
+        "before": "a52d961b49defb27b01d9db17d5ab188746dc3950dd9d43dedd885bbb95179eb",
+        "after": "c4412a80d5d3cedb71499552e762c04548d7c9830a4a3c4eac92e579da8e68dd"
+      }
+    },
+    {
+      "name": "Drag down",
+      "id": "drag-down",
+      "frame": "down-2",
+      "raw_source_png_sha256": {
+        "before": "022c53516b506e4dc2dd44c9900a812ab6ebba43efdaa08b38fb4faf25472702",
+        "after": "2790f98718b401623e6bee74052c622d7dffa639c16d256b718d5e6c4e7322b1"
+      },
+      "crop_png_sha256": {
+        "before": "2913fe8db3dd66b71f05f9cc3fd7b39d6240b7214c1ddeb7758592dc0b343624",
+        "after": "9f3d32347831931504701acc4876973984d74a415e029f25ba5fa33e5f6b6423"
+      },
+      "crop_rgb_sha256": {
+        "before": "f01007d83c98c8e41725280363dbda24126e8c3f02f709a9d67394415ad2abab",
+        "after": "595fee9b7d50d4d6127981e8ab194e2f268770cfa88ff059c348bc3a2db8656a"
+      }
+    },
+    {
+      "name": "Release outside Preview",
+      "id": "release-outside-preview",
+      "frame": "release-down",
+      "raw_source_png_sha256": {
+        "before": "96e66ebb23376c76342b448c2950289e6b3bd0c3641755ac03f4e1ae5a7ca1b0",
+        "after": "96e66ebb23376c76342b448c2950289e6b3bd0c3641755ac03f4e1ae5a7ca1b0"
+      },
+      "crop_png_sha256": {
+        "before": "a611ec99ff82048520d6e0aecccd92c29558b8015500040a1f8c0a5c2c038afb",
+        "after": "a611ec99ff82048520d6e0aecccd92c29558b8015500040a1f8c0a5c2c038afb"
+      },
+      "crop_rgb_sha256": {
+        "before": "5fa6d4a3153f104482fa9deb374907c67d4af0d5b345ba46c7bf468133162a15",
+        "after": "5fa6d4a3153f104482fa9deb374907c67d4af0d5b345ba46c7bf468133162a15"
+      }
+    }
+  ]
+}
