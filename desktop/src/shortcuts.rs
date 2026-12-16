@@ -273,6 +273,8 @@ fn pressed_number(ctx: &egui::Context, editor: &Editor) -> Option<egui::Response
     })
 }
 
+type Owned = (egui::Rect, Range<usize>);
+
 /// A field owns an update's keys from its start if it was focused or still pressed
 /// then, or else from its own press or click, until Escape or a click elsewhere ends
 /// its focus, or a number field's press moves too far for a click and is released.
@@ -288,11 +290,7 @@ fn field_ownership(
     editor: &Editor,
     number: Option<&egui::Response>,
     could_click: bool,
-) -> (
-    Option<egui::Rect>,
-    Option<(egui::Rect, Range<usize>)>,
-    Range<usize>,
-) {
+) -> (Option<egui::Rect>, Option<Owned>, Range<usize>) {
     let focused = editor
         .number_fields
         .iter()
