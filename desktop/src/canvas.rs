@@ -678,20 +678,40 @@ impl Canvas {
             response.interact_rect.contains(pos)
                 && ui.ctx().layer_id_at(pos) == Some(response.layer_id)
         };
-        let pressing = editable && events.iter().any(|event| {
+        let pressed_on_map = events.iter().any(|event| {
             matches!(event, egui::Event::PointerButton { pos, pressed: true, .. } if on_map(*pos))
         });
+        let inspecting = self.inspection.picking && !blocked;
+        let inspect_release = if inspecting && response.clicked_by(egui::PointerButton::Primary) {
+            events.iter().find_map(|event| match *event {
+                egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    ..
+                } if on_map(pos) => Some(pos),
+                _ => None,
+            })
+        } else {
+            None
+        };
+        // An Inspect click owns the view until it resolves, even below painting zoom.
+        let inspect_owns_view = inspecting
+            && (pressed_on_map
+                || (down && response.is_pointer_button_down_on())
+                || inspect_release.is_some());
 
         self.drawing &= session.stroke().is_some();
         let drawing = self.drawing
-            || pressing
+            || (editable && pressed_on_map)
             || self.selecting.marquee_active()
             || self.selecting.paste_pressed();
-        if !drawing && response.dragged_by(egui::PointerButton::Middle) {
+        let can_navigate = !drawing && !inspect_owns_view;
+        if can_navigate && response.dragged_by(egui::PointerButton::Middle) {
             view.center -= response.drag_delta() / view.zoom;
             self.set_view(view);
         }
-        if !drawing && controls.navigation_enabled {
+        if can_navigate && controls.navigation_enabled {
             if let Some(step) = controls.zoom {
                 view.zoom_about(frame, frame.center(), step.factor());
                 self.set_view(view);
@@ -713,26 +733,16 @@ impl Canvas {
         }
         if self.inspection.picking {
             let mut picked_marker = false;
-            if !blocked && response.clicked_by(egui::PointerButton::Primary) {
-                if let Some(pos) = events.iter().find_map(|event| match *event {
-                    egui::Event::PointerButton {
-                        pos,
-                        button: egui::PointerButton::Primary,
-                        pressed: false,
-                        ..
-                    } if on_map(pos) => Some(pos),
-                    _ => None,
-                }) {
-                    if let Some(index) = self.diagnostics.marker_at(frame, view, pos) {
-                        self.diagnostics
-                            .select(index, None, session, &mut self.inspection);
-                        picked_marker = true;
-                    } else {
-                        self.inspection
-                            .pick(session, view.to_world(frame, pos), view.zoom);
-                    }
-                    ui.ctx().request_repaint();
+            if let Some(pos) = inspect_release {
+                if let Some(index) = self.diagnostics.marker_at(frame, view, pos) {
+                    self.diagnostics
+                        .select(index, None, session, &mut self.inspection);
+                    picked_marker = true;
+                } else {
+                    self.inspection
+                        .pick(session, view.to_world(frame, pos), view.zoom);
                 }
+                ui.ctx().request_repaint();
             }
             self.paint(ui, frame, view, session, None, layers);
             return picked_marker;
@@ -1184,6 +1194,9 @@ fn fit(frame: Rect, bounds: Option<Rect>) -> View {
         min_zoom: scale.min_elem().min(MIN_ZOOM),
     }
 }
+
+#[cfg(test)]
+mod inspect_wheel;
 
 #[test]
 fn zoom_in_the_same_frame_cannot_enable_or_retarget_a_press() {
