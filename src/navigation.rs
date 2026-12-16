@@ -321,6 +321,20 @@ impl StairPlan {
 }
 
 impl Dungeon {
+    /// Whether [`Dungeon::compile`] generates an exterior wall on this side of a floor: the map
+    /// generates them, nothing is authored on that side and no floor across it is within a step.
+    /// Read-only views can draw these walls without compiling the map.
+    pub fn generates_exterior_wall(&self, cell: Cell, side: Side) -> bool {
+        self.exterior_walls()
+            && self.boundaries().get(&cell.edge(side)).is_none()
+            && cell
+                .neighbor(side)
+                .into_iter()
+                .flat_map(|n| self.within_step(n))
+                .next()
+                .is_none()
+    }
+
     pub fn compile(&self) -> CompiledMap {
         let dimensions = self.dimensions();
         let mut links = BTreeMap::new();
@@ -367,7 +381,7 @@ impl Dungeon {
                     .flat_map(|n| self.within_step(n))
                     .peekable();
                 if candidates.peek().is_none() {
-                    if self.exterior_walls() && boundary.is_none() {
+                    if self.generates_exterior_wall(cell, side) {
                         let block = boundary_blocks(edge, BoundaryKind::Wall, dimensions)[0];
                         generated_walls.insert(edge, block.meters());
                         let source = Obstruction::GeneratedWall(edge);

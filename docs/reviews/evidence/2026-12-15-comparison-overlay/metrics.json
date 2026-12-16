@@ -1,0 +1,106 @@
+{
+ "title": "Pan frame time on the dense 128\u00b2 map",
+ "machine": "Cloud VM, Xvfb, Vulkan llvmpipe (LLVM 20.1.2) on Mesa 25.2.8 (software rendering), release --features remote, four configurations interleaved per run, load 0.5-4.5",
+ "metrics": [
+  {
+   "name": "Pan p95, no comparison",
+   "unit": "ms",
+   "better": "lower",
+   "command": "bdrpg-editor .evidence/cmp/dense --bench pan (master 9310136 vs branch 00f3c36)",
+   "before": [
+    27.46,
+    24.42,
+    25.44,
+    26.3,
+    27.88
+   ],
+   "after": [
+    26.27,
+    26.56,
+    28.34,
+    27.13,
+    25.96
+   ]
+  },
+  {
+   "name": "Pan p50, no comparison",
+   "unit": "ms",
+   "better": "lower",
+   "command": "bdrpg-editor .evidence/cmp/dense --bench pan (master 9310136 vs branch 00f3c36)",
+   "before": [
+    22.85,
+    20.64,
+    21.16,
+    22.0,
+    22.19
+   ],
+   "after": [
+    21.6,
+    21.99,
+    22.91,
+    22.21,
+    22.05
+   ]
+  },
+  {
+   "name": "Pan p95, comparing with a full 128\u00b2 reference",
+   "unit": "ms",
+   "better": "lower",
+   "command": "master: --bench pan; branch: --bench pan --compare 2",
+   "before": [
+    27.46,
+    24.42,
+    25.44,
+    26.3,
+    27.88
+   ],
+   "after": [
+    29.85,
+    29.43,
+    30.84,
+    30.52,
+    30.97
+   ]
+  },
+  {
+   "name": "Pan p50, comparing with a full 128\u00b2 reference",
+   "unit": "ms",
+   "better": "lower",
+   "command": "master: --bench pan; branch: --bench pan --compare 2",
+   "before": [
+    22.85,
+    20.64,
+    21.16,
+    22.0,
+    22.19
+   ],
+   "after": [
+    25.71,
+    24.76,
+    26.19,
+    26.03,
+    25.73
+   ]
+  },
+  {
+   "name": "Pan p95, comparing in outline-only mode",
+   "unit": "ms",
+   "better": "lower",
+   "command": "master: --bench pan; branch: --bench pan --compare 2 --compare-outline on",
+   "before": [
+    27.46,
+    24.42,
+    25.44,
+    26.3,
+    27.88
+   ],
+   "after": [
+    25.48,
+    24.99,
+    27.65,
+    26.41,
+    30.17
+   ]
+  }
+ ]
+}

@@ -1743,3 +1743,33 @@ fn diagnostics_distinguish_parallel_portals_from_their_blocker_across_rejections
     assert_eq!(editor.revision(), 0);
     assert_eq!(editor.diagnostics().collect::<Vec<_>>(), expected);
 }
+
+#[test]
+fn map_revision_follows_each_map_through_edits_undo_and_redo_while_another_is_open() {
+    let dir = TestDir::new();
+    let mut editor = session(&dir, &[Cell::new(0, 0, 0)]);
+    let a = editor.map_id();
+    let b = editor.add_map("B").unwrap();
+    assert!(editor.open_map(a));
+    assert_eq!(editor.map_revision(a), 0);
+    assert_eq!(editor.map_revision(b), 0);
+    assert!(click(&mut editor, Tool::Floor, at(1, 0)));
+    let edited = editor.map_revision(a);
+    assert_ne!(edited, 0);
+    assert_eq!(editor.revision(), edited);
+    assert!(editor.open_map(b));
+    // Reading another map's revision neither opens it nor changes the active map's number.
+    assert_eq!(editor.map_revision(a), edited);
+    assert_eq!(editor.revision(), editor.map_revision(b));
+    assert!(click(&mut editor, Tool::Floor, at(4, 4)));
+    assert_ne!(editor.map_revision(b), edited);
+    assert_eq!(editor.map_revision(a), edited);
+    assert!(editor.open_map(a));
+    assert!(editor.undo());
+    assert_eq!(editor.map_revision(a), 0);
+    assert!(editor.redo());
+    assert_eq!(editor.map_revision(a), edited);
+    assert!(editor.delete_map(b));
+    assert_eq!(editor.map_revision(b), 0);
+    assert_eq!(editor.map_revision(MapId(999)), 0);
+}

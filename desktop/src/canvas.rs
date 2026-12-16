@@ -10,7 +10,7 @@ use editor_model::{nearest_edge, BrushShape, BrushSize, FillError, Session, Tool
 use std::collections::BTreeMap;
 
 pub const BACKGROUND_BEVY: BevyColor = BevyColor::srgb_u8(24, 26, 31);
-const BACKGROUND: Color32 = Color32::from_rgb(24, 26, 31);
+pub(crate) const BACKGROUND: Color32 = Color32::from_rgb(24, 26, 31);
 const GRID: Color32 = Color32::from_rgb(38, 41, 48);
 const FLOOR: Color32 = Color32::from_rgb(74, 70, 62);
 const ABOVE: Color32 = Color32::from_rgb(41, 61, 78);
@@ -372,6 +372,8 @@ pub struct Canvas {
     drawing: bool,
     pub blocked_map_press_pass: Option<u64>,
     map: Option<MapId>,
+    /// Read-only reference maps, drawn under the active walls. Never part of an edit.
+    pub comparisons: crate::compare::Comparisons,
 }
 
 impl Canvas {
@@ -390,6 +392,7 @@ impl Canvas {
             drawing: false,
             blocked_map_press_pass: None,
             map: None,
+            comparisons: Default::default(),
         }
     }
 
@@ -740,8 +743,7 @@ impl Canvas {
         } else {
             FLOOR
         };
-        let floors = self.plan.floors.iter().map(|&(rect, _)| (rect, active));
-        for (floor, color) in self.plan.ghosts.iter().copied().chain(floors) {
+        let draw = |mesh: &mut Mesh, floor: Rect, color| {
             if floor.intersects(visible) {
                 let mut rect = view.rect_to_screen(frame, floor);
                 if view.zoom < MIN_ZOOM {
@@ -749,6 +751,23 @@ impl Canvas {
                 }
                 mesh.add_colored_rect(rect, color);
             }
+        };
+        for &(floor, color) in &self.plan.ghosts {
+            draw(&mut mesh, floor, color);
+        }
+        // The reference's fill goes between the neighbor bands and the active floors, so it
+        // never tints a floor of the open map.
+        self.comparisons.paint_under(
+            &mut mesh,
+            session,
+            brush,
+            self.show_generated,
+            frame,
+            view,
+            visible,
+        );
+        for &(floor, _) in &self.plan.floors {
+            draw(&mut mesh, floor, active);
         }
         if self.grid_visible(view) {
             let line = 1.0;
@@ -767,6 +786,10 @@ impl Canvas {
                 );
             }
         }
+        // Reference edges: above the grid and the active floors, below every active wall,
+        // preview and marker.
+        self.comparisons
+            .paint_over(&mut mesh, session, frame, view, visible);
         if let Some(stroke) = session.stroke() {
             let color = match stroke.tool() {
                 Tool::Floor if self.color_elevations => Color32::from_rgb(192, 252, 160),
@@ -860,6 +883,7 @@ impl Canvas {
             .refresh(session, outliner_open.then_some(&self.inspection));
         self.diagnostics
             .paint(&painter, frame, view, visible, session, brush);
+        self.comparisons.legend(&painter, frame, session, active);
         let outline = |edge: Edge, color| {
             let [[ax, az], [bx, bz]] = edge.endpoints();
             painter.rect_stroke(
