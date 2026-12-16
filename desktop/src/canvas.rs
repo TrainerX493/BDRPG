@@ -70,6 +70,99 @@ impl View {
     }
 }
 
+pub(crate) enum ZoomStep {
+    In,
+    Out,
+}
+
+impl ZoomStep {
+    fn factor(self) -> f32 {
+        const STEP: f32 = 1.2;
+        match self {
+            Self::In => STEP,
+            Self::Out => 1.0 / STEP,
+        }
+    }
+}
+
+pub(crate) struct MapViewControls {
+    pub elevation: Option<Elevation>,
+    pub zoom: Option<ZoomStep>,
+    pub navigation_enabled: bool,
+}
+
+// Canvas-only tests supply a preview elevation without a workspace toolbar.
+#[cfg(test)]
+impl From<Option<Elevation>> for MapViewControls {
+    fn from(elevation: Option<Elevation>) -> Self {
+        Self {
+            elevation,
+            zoom: None,
+            navigation_enabled: true,
+        }
+    }
+}
+
+/// Use only this pass's wheel events on the canvas. egui's smoothed scroll and
+/// zoom deltas share wheel state, so they can carry a tail from another pane or
+/// apply the last wheel modifier to the whole pass.
+fn scroll_view(ui: &egui::Ui, frame: Rect, cursor: Pos2, view: &mut View) -> bool {
+    use egui::{Event, MouseWheelUnit, TouchPhase};
+
+    let options = ui.ctx().options(|o| o.input_options);
+    let (pan, factor) = ui.input(|input| {
+        let mut pan = Vec2::ZERO;
+        let mut wheel_zoom = 0.0;
+        let mut gesture_zoom = 1.0;
+        for event in &input.events {
+            match event {
+                Event::MouseWheel {
+                    unit,
+                    delta,
+                    modifiers,
+                    phase: TouchPhase::Move,
+                } if delta.is_finite() => {
+                    let delta = match unit {
+                        MouseWheelUnit::Point => *delta,
+                        MouseWheelUnit::Line => *delta * options.line_scroll_speed,
+                        MouseWheelUnit::Page => *delta * input.viewport_rect().height(),
+                    };
+                    let horizontal = modifiers.matches_any(options.horizontal_scroll_modifier);
+                    let vertical = modifiers.matches_any(options.vertical_scroll_modifier);
+                    let delta = match (horizontal, vertical) {
+                        (true, false) => vec2(delta.x + delta.y, 0.0),
+                        (false, true) => vec2(0.0, delta.x + delta.y),
+                        _ => delta,
+                    };
+                    if modifiers.matches_any(options.zoom_modifier) {
+                        wheel_zoom += delta.x + delta.y;
+                    } else {
+                        pan += delta;
+                    }
+                }
+                Event::Zoom(factor) => gesture_zoom *= factor,
+                _ => {}
+            }
+        }
+        // As in egui's zoom_delta, direct multi-touch takes precedence when
+        // the platform delivers it. Native magnification is an independent event.
+        let factor = input.multi_touch().map_or_else(
+            || gesture_zoom * (wheel_zoom * options.scroll_zoom_speed).exp(),
+            |touch| touch.zoom_delta,
+        );
+        (pan, factor)
+    });
+    let panned = pan.is_finite() && pan != Vec2::ZERO;
+    if panned {
+        view.center -= pan / view.zoom;
+    }
+    let zoomed = factor.is_finite() && factor > 0.0 && factor != 1.0;
+    if zoomed {
+        view.zoom_about(frame, cursor, factor);
+    }
+    panned || zoomed
+}
+
 #[derive(Clone, Copy)]
 enum Style {
     Solid,
@@ -482,13 +575,14 @@ impl Canvas {
         message: &mut Option<String>,
         keys: &crate::shortcuts::Keymap,
         outliner_open: bool,
-        preview: Option<Elevation>,
+        controls: impl Into<MapViewControls>,
     ) -> bool {
+        let controls = controls.into();
         if self.selecting.pasting() && (self.palette_open() || self.inspection.picking) {
             self.selecting.stop_pasting();
             *message = Some("Stopped pasting".into());
         }
-        let level = preview.unwrap_or(session.elevation);
+        let level = controls.elevation.unwrap_or(session.elevation);
         let layers = Layers {
             level,
             outliner_open,
@@ -578,31 +672,56 @@ impl Canvas {
                 .collect();
             (events, i.pointer.primary_down())
         });
-        // egui aggregates zoom for the whole frame. A press belongs to the view before it.
+        // A pass may contain navigation and a press. The press belongs to the view before it.
         let editable = view.zoom >= MIN_ZOOM;
         let on_map = |pos| {
             response.interact_rect.contains(pos)
                 && ui.ctx().layer_id_at(pos) == Some(response.layer_id)
         };
-        let pressing = editable && events.iter().any(|event| {
+        let pressed_on_map = events.iter().any(|event| {
             matches!(event, egui::Event::PointerButton { pos, pressed: true, .. } if on_map(*pos))
         });
+        let inspecting = self.inspection.picking && !blocked;
+        let inspect_release = if inspecting && response.clicked_by(egui::PointerButton::Primary) {
+            events.iter().find_map(|event| match *event {
+                egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    ..
+                } if on_map(pos) => Some(pos),
+                _ => None,
+            })
+        } else {
+            None
+        };
+        // An Inspect click owns the view until it resolves, even below painting zoom.
+        let inspect_owns_view = inspecting
+            && (pressed_on_map
+                || (down && response.is_pointer_button_down_on())
+                || inspect_release.is_some());
 
         self.drawing &= session.stroke().is_some();
         let drawing = self.drawing
-            || pressing
+            || (editable && pressed_on_map)
             || self.selecting.marquee_active()
             || self.selecting.paste_pressed();
-        if !drawing && response.dragged_by(egui::PointerButton::Middle) {
+        let can_navigate = !drawing && !inspect_owns_view;
+        if can_navigate && response.dragged_by(egui::PointerButton::Middle) {
             view.center -= response.drag_delta() / view.zoom;
             self.set_view(view);
         }
-        if let Some(hover) = response.hover_pos().filter(|_| !drawing) {
-            let (scroll, pinch) = ui.input(|i| (i.smooth_scroll_delta.y, i.zoom_delta()));
-            let factor = pinch * (scroll / 200.0).exp();
-            if factor != 1.0 {
-                view.zoom_about(frame, hover, factor);
+        if can_navigate && controls.navigation_enabled {
+            if let Some(step) = controls.zoom {
+                view.zoom_about(frame, frame.center(), step.factor());
                 self.set_view(view);
+            } else if let Some(hover) = response
+                .hover_pos()
+                .filter(|&at| response.contains_pointer() && on_map(at))
+            {
+                if scroll_view(ui, frame, hover, &mut view) {
+                    self.set_view(view);
+                }
             }
         }
 
@@ -614,26 +733,16 @@ impl Canvas {
         }
         if self.inspection.picking {
             let mut picked_marker = false;
-            if !blocked && response.clicked_by(egui::PointerButton::Primary) {
-                if let Some(pos) = events.iter().find_map(|event| match *event {
-                    egui::Event::PointerButton {
-                        pos,
-                        button: egui::PointerButton::Primary,
-                        pressed: false,
-                        ..
-                    } if on_map(pos) => Some(pos),
-                    _ => None,
-                }) {
-                    if let Some(index) = self.diagnostics.marker_at(frame, view, pos) {
-                        self.diagnostics
-                            .select(index, None, session, &mut self.inspection);
-                        picked_marker = true;
-                    } else {
-                        self.inspection
-                            .pick(session, view.to_world(frame, pos), view.zoom);
-                    }
-                    ui.ctx().request_repaint();
+            if let Some(pos) = inspect_release {
+                if let Some(index) = self.diagnostics.marker_at(frame, view, pos) {
+                    self.diagnostics
+                        .select(index, None, session, &mut self.inspection);
+                    picked_marker = true;
+                } else {
+                    self.inspection
+                        .pick(session, view.to_world(frame, pos), view.zoom);
                 }
+                ui.ctx().request_repaint();
             }
             self.paint(ui, frame, view, session, None, layers);
             return picked_marker;
@@ -1086,6 +1195,9 @@ fn fit(frame: Rect, bounds: Option<Rect>) -> View {
     }
 }
 
+#[cfg(test)]
+mod inspect_wheel;
+
 #[test]
 fn zoom_in_the_same_frame_cannot_enable_or_retarget_a_press() {
     use bdrpg::spatial::{Cell, Side};
@@ -1134,7 +1246,7 @@ fn zoom_in_the_same_frame_cannot_enable_or_retarget_a_press() {
         unit: MouseWheelUnit::Line,
         delta: vec2(0., 1.),
         phase: TouchPhase::Move,
-        modifiers: Modifiers::NONE,
+        modifiers: Modifiers::COMMAND,
     };
     let after = frame(
         &mut session,

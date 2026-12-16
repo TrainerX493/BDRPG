@@ -515,6 +515,21 @@ impl Session {
         self.commit(&[Edit::SetExteriorWalls(enabled)])
     }
 
+    /// Change only the active map's wall height in one undoable edit.
+    pub fn set_wall_height(&mut self, map: MapId, mm: u32) -> Result<bool, MapEditError> {
+        if map != self.map_id() {
+            return Ok(false);
+        }
+        let mut dims = self.map().dungeon().dimensions();
+        if dims.wall_height_mm == mm {
+            return Ok(false);
+        }
+        dims.wall_height_mm = mm;
+        dims.validate()
+            .map_err(|why| MapEditError::Edit(EditError::InvalidDimensions(why)))?;
+        self.commit(&[Edit::SetDimensions(dims)])
+    }
+
     pub fn set_smooth_uphill(&mut self, id: NodeId, enabled: bool) -> Result<bool, MapEditError> {
         let map = self.map().dungeon();
         if !self.editable()

@@ -1743,3 +1743,106 @@ fn diagnostics_distinguish_parallel_portals_from_their_blocker_across_rejections
     assert_eq!(editor.revision(), 0);
     assert_eq!(editor.diagnostics().collect::<Vec<_>>(), expected);
 }
+
+#[test]
+fn wall_height_apply_is_map_local_undoable_and_reopens_in_v2() {
+    let dir = TestDir::new();
+    let mut session = session_with(
+        &dir,
+        &[Cell::new(0, 0, 0)],
+        &[Edit::SetStart(Some(NodeId(1)))],
+    );
+    let edited = session.map_id();
+    let other = session.add_map("Other").unwrap();
+    let before = session.map().dungeon().dimensions();
+    let revision = session.revision();
+    assert!(!session.set_wall_height(other, 3500).unwrap());
+    assert!(!session.set_wall_height(edited, 3000).unwrap());
+    assert!(matches!(
+        session.set_wall_height(edited, before.door_height_mm),
+        Err(MapEditError::Edit(EditError::InvalidDimensions(_)))
+    ));
+    assert_eq!(session.revision(), revision);
+    assert!(!session.can_undo());
+
+    assert!(session.set_wall_height(edited, 3500).unwrap());
+    assert_eq!(
+        session.map().dungeon().dimensions(),
+        bdrpg::metrics::Dimensions {
+            wall_height_mm: 3500,
+            ..before
+        }
+    );
+    assert_eq!(session.map().dungeon().start(), Some(NodeId(1)));
+    assert_eq!(
+        session.project().maps()[&other].dungeon().dimensions(),
+        before
+    );
+    assert!(session.undo());
+    assert_eq!(session.map().dungeon().dimensions(), before);
+    assert!(!session.can_undo());
+    assert!(session.redo());
+    session.save().unwrap();
+    let reopened = Session::open(&dir.0, Some(edited)).unwrap();
+    assert_eq!(reopened.map().dungeon().dimensions().wall_height_mm, 3500);
+    assert_eq!(
+        reopened.project().maps()[&other].dungeon().dimensions(),
+        before
+    );
+}
+
+#[test]
+fn wall_height_recompiles_painted_and_generated_walls_without_changing_door_aperture() {
+    let dir = TestDir::new();
+    let cell = Cell::new(0, 0, 0);
+    let mut session = session(&dir, &[cell]);
+    assert!(click(&mut session, Tool::Wall, (0.9, 0.5)));
+    assert!(click(&mut session, Tool::Door, (0.1, 0.5)));
+    assert!(session.set_exterior_walls(true).unwrap());
+    let prior = session.compiled().boundaries().to_vec();
+    assert_eq!(prior.len(), 2);
+    let door = prior
+        .iter()
+        .find(|p| p.boundary.kind == BoundaryKind::Door)
+        .unwrap();
+    assert_eq!(door.blocks[2].min[1], 2.2);
+    let generated = session.compiled().generated_walls().clone();
+    assert!(!generated.is_empty());
+    assert!(session.set_wall_height(session.map_id(), 3500).unwrap());
+    assert_eq!(session.compiled().boundaries().len(), prior.len());
+    assert_eq!(session.compiled().generated_walls().len(), generated.len());
+    for (before, after) in prior.iter().zip(session.compiled().boundaries()) {
+        assert_eq!((after.edge, after.boundary), (before.edge, before.boundary));
+        assert_eq!(after.blocks.len(), before.blocks.len());
+        for (before, after) in before.blocks.iter().zip(&after.blocks) {
+            assert_eq!(after.min, before.min);
+            assert_eq!(after.max, [before.max[0], 3.5, before.max[2]]);
+        }
+    }
+    for (edge, before) in generated {
+        let after = session.compiled().generated_walls()[&edge];
+        assert_eq!(after.min, before.min);
+        assert_eq!(after.max, [before.max[0], 3.5, before.max[2]]);
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn wall_height_saves_inside_existing_v3_copy_without_touching_source() {
+    let root = TestDir::new();
+    let source = root.0.join("source");
+    let mut session = Session::create(&source).unwrap();
+    let original = fs::read(source.join("project.json")).unwrap();
+    session.elevation = "0.6".parse().unwrap();
+    session.begin_stroke(at(0, 0));
+    session.finish_stroke().unwrap();
+    let copy = root.0.join("copy");
+    session.create_copy(&copy).unwrap();
+    let mut session = Session::open(&copy, None).unwrap();
+    assert!(session.set_wall_height(session.map_id(), 2751).unwrap());
+    assert!(session.save_inside_copy().unwrap().is_none());
+    assert_eq!(fs::read(source.join("project.json")).unwrap(), original);
+    let reopened = Session::open(&copy, None).unwrap();
+    assert_eq!(reopened.map().dungeon().dimensions().wall_height_mm, 2751);
+    assert!(reopened.project().requires_v3());
+}

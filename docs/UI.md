@@ -21,7 +21,7 @@ These steps describe the planned workflow. For a tour of the current native edit
 
 Proposed map layers include footprints, boundaries, elevation coloring, connectors, entities, annotations and an optional graph overlay. Use the inspector to distinguish overlapping surfaces by elevation and ID. A text component may hold literal or localized content, an anchor, display mode and trigger. Start with interaction-triggered text. Proximity, facing, styling and timed dismissal are proposals.
 
-For native controls, use left-drag to paint, right-click for the Quick Tool Palette, middle-drag to pan and cursor-centered zoom. Reserve Map View right-click for the palette, except while placing a copy, when it turns the copy a quarter turn right ([owner, #46](https://github.com/TrainerX493/BDRPG/issues/46)). Single-cell and rectangular sampling wait for P5 ([owner clarification](https://github.com/TrainerX493/BDRPG/issues/28#issuecomment-7654200903)). Aligned read-only comparison overlays and Front/Side/Top cycling are still planned. See [Master §7](MASTER-DEVELOPMENT-DIRECTIVE.md#7-editor-workflow).
+For native controls, use left-drag to paint and right-click for the Quick Tool Palette. Scroll over Map View or middle-drag to pan. Hold Ctrl while scrolling (Cmd on macOS) to zoom around the pointer. Reserve Map View right-click for the palette, except while placing a copy, when it turns the copy a quarter turn right ([owner, #46](https://github.com/TrainerX493/BDRPG/issues/46)). Single-cell and rectangular sampling wait for P5 ([owner clarification](https://github.com/TrainerX493/BDRPG/issues/28#issuecomment-7654200903)). Aligned read-only comparison overlays and Front/Side/Top cycling are still planned. See [Master §7](MASTER-DEVELOPMENT-DIRECTIVE.md#7-editor-workflow).
 
 ## Native editor
 
@@ -46,7 +46,7 @@ Choose Door and click the highlighted side. The outline stays on that side until
 
 Choose Fill in Brushes, pick its mode above the Map View and click an empty cell to add floors, or click a floor to erase. Contiguous follows matching cells that share a side. Boundary-aware stops at painted walls and doors and crosses openings. All matching reaches disconnected floors or enclosed empty pockets on the active elevation. An empty-cell fill starts in a pocket enclosed by floors. If the empty space reaches outside, the status bar explains why the fill was refused.
 
-Each drag previews the edit and commits one undo step when you release. Each fill is one undo step. Esc, switching windows or Ctrl+Z during a drag cancels it. Middle-drag pans and the wheel zooms about the cursor. Ctrl+Z undoes and Ctrl+Shift+Z or Ctrl+Y redoes on the open map.
+Each drag previews the edit and commits one undo step when you release. Each fill is one undo step. Esc, switching windows or Ctrl+Z during a drag cancels it. Use two fingers on a touchpad to pan in either direction. A mouse wheel pans on the axis it reports; Shift+wheel pans sideways on a vertical-only wheel. The **+** and **−** buttons zoom around the center of Map View. Ctrl+Z undoes and Ctrl+Shift+Z or Ctrl+Y redoes on the open map.
 
 ### Inspect a map
 
@@ -98,6 +98,7 @@ In **Preview**, choose **Play** to face north at the map’s Start. To try anoth
 - Choose **View → Preview movement speed** for slower steps and stair climbs (0.5×), normal speed (1×) or quicker travel (1.5×). Changes take effect on the next step. Turns and the wall nudge stay the same. This setting isn’t saved in the project.
 - The gold marker tracks your steps and turns. Preview shows the destination Tile Space, facing and revision. When a step is blocked, the hint shows the direction you tried, not necessarily the way you face. It names the wall or door when known. Hover for the full message and controls. Against a wall the camera nudges toward it and settles back, but the marker stays put. Walk only along a single straight connection in that direction, including stairs. Preview won’t guess between routes or follow portals, and it can’t show maps with custom surfaces.
 - **Pause** recenters the view and freezes the walk, even mid-step. **Resume** continues from there. Switching windows or hiding the right column pauses the walk. **Stop** clears the player, not the selection. A map edit that changes the revision, switching maps or opening a different project also ends the walk.
+- To jump without walking, **Pause**, select a Tile Space in **Outliner**, check its target number in Preview and choose **Teleport**. You stay paused and face the direction listed under the Preview image. Teleport replaces any unfinished step or turn and checks for room to stand, not whether you can walk there.
 
 Count the intervals where the floor meets the wall. Each interval marks 0.1 elevation (25 cm by default), and stronger marks show whole units. Guides fade when they’re too small to distinguish.
 
@@ -122,6 +123,8 @@ A new project starts with one empty map in a folder that doesn't already hold a 
 If the project file a save would replace can't be read, the editor names the problem and replaces nothing. Keep a copy and save copies the unreadable file to `project.unreadable-1.json` (or the next free number) and then saves. The first save of a project from an older version keeps the original as `project.pre-v2.json`, and the status bar says so.
 
 The Map List shows each map's ID and name, with the active map in amber. Click a map once to see its details without leaving your current map. Double-click it or press Enter on its row to open it.
+
+To change a map’s wall height, open that map, switch to **Map List**, and choose **Change wall height…** in the Inspector. Enter meters to the nearest millimeter and choose **Apply**. The height must exceed the configured door height (2.2 m by default). The change resizes painted and generated walls on that map and may change clearance. Door openings keep their dimensions, other maps stay unchanged, and Undo restores the previous height. New maps still start at 3 m.
 
 When two or more maps are open, their tabs appear above the Map View. Click a tab to return to the same view, paint elevation and selection. Scroll over the tabs to see more. Hover over a shortened name to read it in full.
 
