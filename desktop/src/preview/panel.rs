@@ -29,13 +29,101 @@ struct Walk {
     player: Player,
     paused: bool,
     run_held: bool,
-    paused_press: Option<egui::Id>,
+    paused_press: Option<PausedPress>,
     blocked: Option<String>,
     motion: Option<Motion>,
     bump: Option<Bump>,
     look: Look,
     pose: Pose,
     view: View,
+}
+
+type TouchContact = (egui::TouchDeviceId, egui::TouchId);
+
+#[derive(Clone, Copy)]
+struct PausedPress {
+    button: egui::Id,
+    touch: Option<TouchContact>,
+}
+
+enum PausedTouch {
+    Held(TouchContact),
+    Released,
+}
+
+// Bevy/egui sends native touch and synthesized pointer events together.
+// Exempt PointerGone only at the end of a complete, single-contact pointer
+// batch; a cancel or other pointer interaction never counts as a tap.
+fn paused_touch(
+    input: &egui::InputState,
+    rect: egui::Rect,
+    mut contact: Option<TouchContact>,
+) -> Option<PausedTouch> {
+    use egui::{Event, Key, PointerButton::Primary, TouchPhase};
+    let mut events = input.raw.events.iter().filter(|event| {
+        matches!(
+            event,
+            Event::Touch { .. }
+                | Event::PointerMoved(_)
+                | Event::PointerButton { .. }
+                | Event::PointerGone
+                | Event::MouseMoved(_)
+                | Event::MouseWheel { .. }
+                | Event::Zoom(_)
+                | Event::Rotate(_)
+                | Event::Key {
+                    key: Key::Enter | Key::Space,
+                    pressed: true,
+                    ..
+                }
+                | Event::AccessKitActionRequest(_)
+        )
+    });
+    let primary = |event: Option<&Event>, expected_pos: &egui::Pos2, down| {
+        matches!(event, Some(Event::PointerButton { button: Primary, pos, pressed, .. })
+            if pos == expected_pos && *pressed == down)
+    };
+    while let Some(event) = events.next() {
+        let Event::Touch {
+            device_id,
+            id,
+            phase,
+            pos,
+            ..
+        } = event
+        else {
+            return None;
+        };
+        if !rect.contains(*pos) {
+            return None;
+        }
+        let id = Some((*device_id, *id));
+        match phase {
+            TouchPhase::Start
+                if contact.is_none()
+                    && matches!(events.next(), Some(Event::PointerMoved(p)) if p == pos)
+                    && primary(events.next(), pos, true) =>
+            {
+                contact = id
+            }
+            TouchPhase::Move
+                if contact == id
+                    && matches!(events.next(), Some(Event::PointerMoved(p)) if p == pos) => {}
+            TouchPhase::End
+                if contact == id
+                    && primary(events.next(), pos, false)
+                    && matches!(events.next(), Some(Event::PointerGone))
+                    && events.next().is_none()
+                    && !input.any_touches() =>
+            {
+                return Some(PausedTouch::Released)
+            }
+            _ => return None,
+        }
+    }
+    contact
+        .filter(|_| input.any_touches())
+        .map(PausedTouch::Held)
 }
 
 #[derive(Default)]
@@ -211,31 +299,66 @@ impl Walk {
             .into_iter()
             .find(|b| b.clicked() || b.is_pointer_button_down_on())?;
         let clicked = button.clicked();
+        let pointer_clicked = button.clicked_by(Primary);
         let accepted = button.ctx.input(|i| {
             if !button.enabled()
                 || !i.focused
-                || i.raw.events.iter().any(|event| match event {
-                    Event::PointerButton {
-                        button: Primary,
-                        pos,
-                        ..
-                    } => !button.interact_rect.contains(*pos),
-                    Event::PointerButton { .. }
-                    | Event::PointerGone
-                    | Event::WindowFocused(false)
-                    | Event::Key {
-                        key: Key::Escape | Key::Tab,
-                        pressed: true,
-                        ..
-                    } => true,
-                    _ => false,
+                || i.raw.events.iter().any(|event| {
+                    matches!(
+                        event,
+                        Event::WindowFocused(false)
+                            | Event::Key {
+                                key: Key::Escape | Key::Tab,
+                                pressed: true,
+                                ..
+                            }
+                    )
                 })
             {
                 return false;
             }
-            let pressed_here = held == Some(button.id) || i.pointer.primary_pressed();
+            if held.is_some_and(|p| p.touch.is_some())
+                || i.any_touches()
+                || i.raw
+                    .events
+                    .iter()
+                    .any(|e| matches!(e, Event::Touch { .. }))
+            {
+                if held.is_some_and(|p| p.button != button.id || p.touch.is_none()) {
+                    return false;
+                }
+                return match paused_touch(i, button.interact_rect, held.and_then(|p| p.touch)) {
+                    Some(PausedTouch::Released) => pointer_clicked && !i.pointer.any_down(),
+                    Some(PausedTouch::Held(contact))
+                        if i.pointer.primary_down() && button.is_pointer_button_down_on() =>
+                    {
+                        self.paused_press = Some(PausedPress {
+                            button: button.id,
+                            touch: Some(contact),
+                        });
+                        false
+                    }
+                    _ => false,
+                };
+            }
+            if i.raw.events.iter().any(|event| match event {
+                Event::PointerButton {
+                    button: Primary,
+                    pos,
+                    ..
+                } => !button.interact_rect.contains(*pos),
+                Event::PointerButton { .. } | Event::PointerGone => true,
+                _ => false,
+            }) {
+                return false;
+            }
+            let pressed_here =
+                held.is_some_and(|p| p.button == button.id) || i.pointer.primary_pressed();
             if pressed_here && i.pointer.primary_down() && button.is_pointer_button_down_on() {
-                self.paused_press = Some(button.id);
+                self.paused_press = Some(PausedPress {
+                    button: button.id,
+                    touch: None,
+                });
             }
             clicked && !i.pointer.any_down() && (!i.pointer.primary_released() || pressed_here)
         });

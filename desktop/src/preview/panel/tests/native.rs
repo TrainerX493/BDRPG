@@ -1,9 +1,12 @@
 use super::{playing, run_hall, Editor, Player, Walk};
 use bevy::input::{
     keyboard::{Key, KeyCode, KeyboardFocusLost, KeyboardInput, NativeKey},
+    touch::{TouchInput, TouchPhase},
     ButtonState::{self, Pressed, Released},
 };
-use bevy::prelude::{App, Camera, Entity, IntoScheduleConfigs, PreUpdate, Real, Time, Window};
+use bevy::prelude::{
+    App, Camera, Entity, IntoScheduleConfigs, PreUpdate, Real, Time, Vec2, Window,
+};
 use bevy::window::{PrimaryWindow, WindowEvent, WindowFocused};
 use bevy_egui::egui;
 use bevy_egui::input::{
@@ -108,6 +111,9 @@ impl Preview {
                 WindowEvent::KeyboardInput(key) => {
                     world.write_message(key.clone());
                 }
+                WindowEvent::TouchInput(touch) => {
+                    world.write_message(*touch);
+                }
                 WindowEvent::WindowFocused(focus) => {
                     world.get_mut::<Window>(self.window).unwrap().focused = focus.focused;
                 }
@@ -211,6 +217,206 @@ fn launched() -> (tempfile::TempDir, Preview) {
         Player::launch(e.session.compiled(), None).unwrap(),
     );
     (root, Preview::new(e))
+}
+
+fn touch_preview(root: &std::path::Path, paused: bool) -> Preview {
+    let mut e = run_hall(root);
+    e.inventory = Some(Default::default());
+    e.canvas
+        .inspection
+        .select(e.session.map_id(), super::Target::Tile(super::NodeId(3)));
+    if paused {
+        e.play = playing(
+            &e.session,
+            Player::launch(e.session.compiled(), None).unwrap(),
+        );
+        e.play.pause();
+    }
+    Preview::new(e).with_touch()
+}
+
+impl Preview {
+    fn with_touch(mut self) -> Self {
+        self.app.add_message::<TouchInput>().add_systems(
+            PreUpdate,
+            bevy_egui::input::write_window_touch_messages_system.in_set(EguiInputSet::FocusContext),
+        );
+        self.app
+            .world_mut()
+            .resource_mut::<WindowToEguiContextMap>()
+            .window_to_contexts
+            .entry(self.window)
+            .or_default()
+            .insert(self.camera);
+        self.step([]);
+        self
+    }
+
+    fn touch(&self, id: u64, phase: TouchPhase, pos: egui::Pos2) -> WindowEvent {
+        WindowEvent::TouchInput(TouchInput {
+            phase,
+            position: Vec2::new(pos.x, pos.y),
+            window: self.window,
+            force: None,
+            id,
+        })
+    }
+
+    fn tap(&mut self, text: &str, split: bool) {
+        use TouchPhase::{Ended, Started};
+        let at = self.position(text);
+        if split {
+            self.step([self.touch(7, Started, at)]);
+            self.step([self.touch(7, Ended, at)]);
+        } else {
+            self.step([self.touch(7, Started, at), self.touch(7, Ended, at)]);
+        }
+    }
+
+    fn playback_state(&self) -> Option<(u64, bool)> {
+        self.editor()
+            .play
+            .walk
+            .as_ref()
+            .map(|w| (w.player.node.0, w.paused))
+    }
+}
+
+#[test]
+fn native_touch_can_use_the_preview_controls() {
+    for split in [true, false] {
+        let root = tempfile::tempdir().unwrap();
+        let mut p = touch_preview(root.path(), false);
+        for (button, expected) in [
+            ("Play", Some((1, false))),
+            ("Pause", Some((1, true))),
+            ("Resume", Some((1, false))),
+            ("Stop", None),
+            ("Play here", Some((3, false))),
+            ("Stop", None),
+            ("Play", Some((1, false))),
+            ("Pause", Some((1, true))),
+            ("Teleport", Some((3, true))),
+            ("Stop", None),
+        ] {
+            p.tap(button, split);
+            assert_eq!(p.playback_state(), expected, "{button}, split={split}");
+            if button == "Teleport" {
+                // Inspect the release frame, without stepping once more.
+                assert_eq!(p.rendered(), p.walk().pose);
+            }
+            p.step([]);
+        }
+        assert!(!p.editor().session.unsaved() && !p.editor().session.can_undo());
+    }
+}
+
+#[test]
+fn native_touch_cancels_a_paused_command_instead_of_retargeting() {
+    use TouchPhase::{Canceled, Ended, Moved, Started};
+    let root = tempfile::tempdir().unwrap();
+    for interruption in [
+        "cancel",
+        "extra finger",
+        "wrong finger",
+        "other widget",
+        "outside",
+        "escape",
+        "focus",
+        "selection",
+        "revision",
+    ] {
+        let mut p = touch_preview(root.path(), true);
+        let at = p.position("Teleport");
+        let stop = p.position("Stop");
+        let start = p.touch(7, Started, at);
+        let end = p.touch(7, Ended, at);
+        if interruption != "extra finger" {
+            p.step([start.clone()]);
+            assert_eq!(p.playback_state(), Some((1, true)), "press: {interruption}");
+        }
+        match interruption {
+            "cancel" => {
+                p.step([p.touch(7, Canceled, at)]);
+                p.step([end]);
+            }
+            "extra finger" => p.step([
+                start,
+                p.touch(8, Started, stop),
+                p.touch(8, Ended, stop),
+                end,
+            ]),
+            "wrong finger" => {
+                p.step([p.touch(8, Ended, at)]);
+                p.step([end]);
+            }
+            "other widget" => p.step([p.touch(7, Ended, stop)]),
+            "outside" => {
+                p.step([p.touch(7, Moved, stop), p.touch(7, Moved, at)]);
+                p.step([end]);
+            }
+            "escape" => p.step([p.key(KeyCode::Escape, Key::Escape, Pressed), end]),
+            "focus" => p.step([
+                WindowEvent::WindowFocused(WindowFocused {
+                    window: p.window,
+                    focused: false,
+                }),
+                WindowEvent::WindowFocused(WindowFocused {
+                    window: p.window,
+                    focused: true,
+                }),
+                end,
+            ]),
+            "selection" => {
+                let mut e = p.app.world_mut().resource_mut::<Editor>();
+                let map = e.session.map_id();
+                e.canvas
+                    .inspection
+                    .select(map, super::Target::Tile(super::NodeId(4)));
+                p.step([end]);
+            }
+            "revision" => {
+                p.app
+                    .world_mut()
+                    .resource_mut::<Editor>()
+                    .session
+                    .set_start(super::NodeId(2))
+                    .unwrap();
+                p.step([end]);
+                assert_eq!(p.playback_state(), None);
+                continue;
+            }
+            _ => unreachable!(),
+        }
+        assert_eq!(p.playback_state(), Some((1, true)), "{interruption}");
+        if interruption == "cancel" {
+            p.step([]);
+            p.tap("Teleport", true);
+            assert_eq!(
+                p.playback_state(),
+                Some((3, true)),
+                "fresh tap after cancel"
+            );
+        }
+    }
+}
+
+#[test]
+fn native_touch_does_not_complete_a_mouse_press() {
+    let root = tempfile::tempdir().unwrap();
+    let mut p = touch_preview(root.path(), true);
+    let at = p.position("Teleport");
+    p.pointer([egui::Event::PointerMoved(at), primary(at, true)]);
+    p.step([p.touch(7, TouchPhase::Ended, at)]);
+    assert_eq!(p.playback_state(), Some((1, true)));
+    // A cancelled real touch can't click with an unrelated mouse release, either.
+    p.step([p.touch(8, TouchPhase::Started, at)]);
+    p.pointer([primary(at, false)]);
+    assert_eq!(p.playback_state(), Some((1, true)));
+    p.step([p.touch(8, TouchPhase::Ended, at)]);
+    assert_eq!(p.playback_state(), Some((1, true)));
+    p.click("Teleport");
+    assert_eq!(p.playback_state(), Some((3, true)));
 }
 
 #[cfg(target_os = "linux")]
