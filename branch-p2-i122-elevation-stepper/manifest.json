@@ -1,6 +1,6 @@
 {
   "base": "203088bb9cc3a0b2b6fde96f3bbbbfc16d533155",
-  "after": "3261c7e4d1baa5477fddd7b4b8c72b10886e287f",
+  "after": "f63bce0dc0803a47c5c1a453007a135c23b18b5f",
   "builds": {
     "before": {
       "tree": "3523de3b07c7ad219c7b2c3cf227e77ffd4dd308",
@@ -8,13 +8,13 @@
       "executableSha256": "cd509c41898027bc699c0643fd86723dcef5c6eed04ae8515c51fc7a992cf027"
     },
     "after": {
-      "tree": "33b059ced0abb4b345d4dfb8c19063578a768139",
+      "tree": "658f1a22a894c6ff53eb8ceace6386eb14d5af8f",
       "clean": true,
-      "executableSha256": "111aa5d11f584139ef2e28b43600967c20856271b7ad1e928dd96bdd6a264a92"
+      "executableSha256": "ee3edea27bb9bf69f084aef7a070eff3ca22dd4571c674b2adfed9e4173e9dfc"
     }
   },
   "capture": {
-    "method": "Stock release native BDRPG Editor on an isolated Wayland Sway headless output with synthetic pointer input; actual window pixels, no capture-mode mock or overlays added to evidence",
+    "method": "Stock release native BDRPG Editor on an isolated Wayland Sway headless output; actual window pixels and one synthetic pointer click on Up",
     "sizePixels": [
       1280,
       720
@@ -54,27 +54,51 @@
       "name": "Paint Elevation on opening",
       "before": "before/opening.png",
       "after": "after/opening.png",
-      "note": "Matched project, 0.03 brush elevation, dimensions, theme and Map View. The after image adds stacked up/down arrows beside the existing field."
+      "note": "Matched opening project, brush elevation 0.03 and display settings. The arrows share one row with the field; the opening canvas interior matches the baseline."
     }
   ],
   "interactionFrames": [
     {
       "image": "after/after-up.png",
-      "observation": "One Up click: the brush shows 0.13, with Revision 0 and no tiles."
-    },
-    {
-      "image": "after/first-floor.png",
-      "observation": "First deliberate Floor click: one Tile Space, Revision 1, Unsaved; the brush still shows 0.13."
+      "observation": "One Up click: 0.03 to 0.13, Revision 0, zero Tile Spaces."
     }
   ],
   "notShown": [
-    "Separate per-tile elevation readback or save/reopen",
-    "Native compact layout, deliberately widened Preview dock, and fractional physical-display scaling"
+    "No Floor input, separate tile-height readback, or save/reopen on this exact native candidate",
+    "Native compact layout, a deliberately widened Preview dock, or physical fractional display scaling"
   ],
   "fileSha256": {
     "before/opening.png": "d770fbf60dd013c1dcfd7382778b2629101c869e392760244c5266d21ad60eb2",
-    "after/opening.png": "2cec38f72790736bb44dc9e0b7f1e2f29a355f9eb0f892243b827544a064bf36",
-    "after/after-up.png": "896cbe1989ce1c018d3859dad3c83f859947a41d7a16bb28835cc7c847583f89",
-    "after/first-floor.png": "6ea36ca664f0045178e9ca374c8e8a45d40ef438b767d513491b10b9edfea8cf"
+    "after/opening.png": "4058d70cab3d7bd9600d3b9694ba9ff9a9b0a360d0660184cf3427c774001ba5",
+    "after/after-up.png": "80d8e9d9cc2e0e142fb78072dc4f4e78054e51755c333f0c5f6faf5785637dae"
+  },
+  "geometry": {
+    "units": "physical pixels",
+    "openingCanvasSeamY": {
+      "baseline": 66,
+      "supersededImplementation": 98,
+      "candidate": 66
+    },
+    "interiorComparisonBoundsXYXY": [
+      210,
+      67,
+      1050,
+      697
+    ],
+    "interiorSize": [
+      840,
+      630
+    ],
+    "baselineCandidateDecodedRgbIdentical": true
+  },
+  "focusedTests": {
+    "unchangedRegressionsPassed": [
+      "shortcuts::tests::losing_and_regaining_focus_in_one_batch_cancels_map_gestures",
+      "workspace::diagnostics::tests::rows_reveal_the_inspector_and_shared_markers_cycle_without_stealing_brush_strokes"
+    ],
+    "stepperTestsPassed": [
+      "workspace::tests::elevation_stepper_buttons_use_exact_tenths_and_clamp_at_limits",
+      "workspace::tests::elevation_stepper_uses_valid_draft_and_never_steps_from_invalid_text"
+    ]
   }
 }
