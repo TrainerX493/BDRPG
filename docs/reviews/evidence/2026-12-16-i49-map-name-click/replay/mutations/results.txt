@@ -1,0 +1,7 @@
+01-gate map_tabs_count_the_click_that_finishes_a_name: killed (101) assertion `left == right` failed / left: MapId(1) / right: MapId(2)
+02-auto-id map_tabs_count_the_click_that_finishes_a_name: killed (101) assertion `left == right` failed / left: MapId(1) / right: MapId(2)
+03-blank map_tabs_rejecting_a_blank_name_does_not_count_as_a_row_click: killed (101) assertion `left == right` failed / left: MapId(2) / right: MapId(1)
+04-open map_tabs_count_the_click_that_finishes_a_name: killed (101) assertion `left == right` failed / left: MapId(2) / right: MapId(1)
+05-stale map_tabs_ignore_the_old_row_bounds_when_a_name_wraps: killed (101) assertion `left == right` failed / left: MapId(3) / right: MapId(1)
+06-last-key map_tabs_count_the_click_that_finishes_a_name: killed (101) assertion `left == right` failed / left: "Garden" / right: "Garden8"
+07-crossed map_tabs_do_not_pair_a_release_with_the_next_click: killed (101) assertion `left == right` failed / left: MapId(3) / right: MapId(1)
