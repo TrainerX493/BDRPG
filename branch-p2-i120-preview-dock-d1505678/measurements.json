@@ -1,0 +1,94 @@
+{
+  "repository": "TrainerX493/BDRPG",
+  "issue": 120,
+  "source": {
+    "before": "6ac8fcc116764d7f8cd464a2aa355b240533b50d",
+    "after": "d15056787f6d65334c16a46469a11674637e04cd",
+    "after_tree": "3e96c01df1f48c6800ea7e6e74e6fea264771a03",
+    "builds": "Clean detached default-feature release; Rust 1.100.1, locked and offline."
+  },
+  "environment": {
+    "platform": "Linux",
+    "renderer": "Vulkan / Intel Iris Xe / Mesa 26.3.1-arch1.3",
+    "compositor": "isolated headless Sway output at 1\u00d7",
+    "fixture": "Synthetic Lantern Abbey, cardinal v2",
+    "editor_ui_scale": 1,
+    "appearance": "Default dark, grid/architectural walls on, color elevations off",
+    "pose": "Tile Space #288, North, revision 0; no movement."
+  },
+  "initial_layout": {
+    "before": {
+      "window_px": [
+        1280,
+        720
+      ],
+      "visible_left_width_px": 210,
+      "map_width_px": 840,
+      "dock_width_px": 230,
+      "dock_percent": 17.969,
+      "picture_bounds_px": null,
+      "picture_px": null
+    },
+    "after": {
+      "window_px": [
+        1280,
+        720
+      ],
+      "visible_left_width_px": 210,
+      "map_width_px": 840,
+      "dock_width_px": 230,
+      "dock_percent": 17.969,
+      "picture_bounds_px": null,
+      "picture_px": null
+    },
+    "exact_byte_match": true
+  },
+  "max_drag": {
+    "before": {
+      "window_px": [
+        1280,
+        720
+      ],
+      "visible_left_width_px": 210,
+      "map_width_px": 590,
+      "dock_width_px": 480,
+      "dock_percent": 37.5,
+      "picture_bounds_px": [
+        930,
+        73,
+        1151,
+        198
+      ],
+      "picture_px": [
+        221,
+        125
+      ]
+    },
+    "after": {
+      "window_px": [
+        1280,
+        720
+      ],
+      "visible_left_width_px": 210,
+      "map_width_px": 302,
+      "dock_width_px": 768,
+      "dock_percent": 60.0,
+      "picture_bounds_px": [
+        786,
+        73,
+        1007,
+        198
+      ],
+      "picture_px": [
+        221,
+        125
+      ]
+    },
+    "fitted_picture_pixel_exact_after_translation": true
+  },
+  "limits": {
+    "native_compact_candidate": "1366\u00d7768, editor UI 1.5\u00d7: no readable startup frame in either attempt; no clicks delivered.",
+    "hardware": "Not a physical screen, mouse or fractional monitor-scale test.",
+    "exclusions": "No height, palette, collapse or other interactions in these screenshots."
+  }
+}

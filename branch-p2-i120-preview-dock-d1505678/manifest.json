@@ -1,0 +1,34 @@
+{
+  "title": "Preview dock width at 1280 \u00d7 720 (1\u00d7 UI)",
+  "base": "6ac8fcc116764d7f8cd464a2aa355b240533b50d",
+  "after": "d15056787f6d65334c16a46469a11674637e04cd",
+  "createdAt": "2026-12-16T17:36:44.946366+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "default-launch",
+      "name": "Default launch",
+      "note": "The 230 px right dock and initial Map View are unchanged. These frames are pixel-identical.",
+      "before": "before/default-launch.png",
+      "after": "after/default-launch.png",
+      "beforeSHA256": "d997b649c39f21d036764197e3652dc74470b7672f4a9f97c4f8189dd19b658d",
+      "afterSHA256": "d997b649c39f21d036764197e3652dc74470b7672f4a9f97c4f8189dd19b658d",
+      "identical": true,
+      "changedPercent": 0.0,
+      "diff": "diff/default-launch.png"
+    },
+    {
+      "id": "maximum-right-column-drag",
+      "name": "Maximum right-column drag",
+      "note": "The right dock grows from 480 px (37.5%) to 768 px (60.0%); the left remains 210 px. Same Preview height and pixel-identical 3D picture.",
+      "before": "before/maximum-right-column-drag.png",
+      "after": "after/maximum-right-column-drag.png",
+      "beforeSHA256": "fb46d287b26c94b0b2173a5954723b82a116249e6b0a6405056df8ca04d39c62",
+      "afterSHA256": "fd6adce5054e5eda673eb702d457d579aaa947cb78c9e8adf37b6ea3ffd5336f",
+      "identical": false,
+      "changedPercent": 10.93,
+      "diff": "diff/maximum-right-column-drag.png"
+    }
+  ]
+}
