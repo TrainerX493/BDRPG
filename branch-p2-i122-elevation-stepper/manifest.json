@@ -1,6 +1,6 @@
 {
   "base": "203088bb9cc3a0b2b6fde96f3bbbbfc16d533155",
-  "after": "f63bce0dc0803a47c5c1a453007a135c23b18b5f",
+  "after": "a855ddd87c6985aa6fdd16eb497d39611f7019e2",
   "builds": {
     "before": {
       "tree": "3523de3b07c7ad219c7b2c3cf227e77ffd4dd308",
@@ -8,13 +8,13 @@
       "executableSha256": "cd509c41898027bc699c0643fd86723dcef5c6eed04ae8515c51fc7a992cf027"
     },
     "after": {
-      "tree": "658f1a22a894c6ff53eb8ceace6386eb14d5af8f",
+      "tree": "1edb7b568515d74c25ae3860d63374b4cfeca001",
       "clean": true,
-      "executableSha256": "ee3edea27bb9bf69f084aef7a070eff3ca22dd4571c674b2adfed9e4173e9dfc"
+      "executableSha256": "901eb2959563b5e59389a68b91dbef65cc2a3f6db24c846edaa7801b39953bab"
     }
   },
   "capture": {
-    "method": "Stock release native BDRPG Editor on an isolated Wayland Sway headless output; actual window pixels and one synthetic pointer click on Up",
+    "method": "Stock release native BDRPG Editor on an isolated Wayland Sway headless output; actual window pixels, one synthetic pointer click on Up and one on an empty Floor cell",
     "sizePixels": [
       1280,
       720
@@ -61,16 +61,21 @@
     {
       "image": "after/after-up.png",
       "observation": "One Up click: 0.03 to 0.13, Revision 0, zero Tile Spaces."
+    },
+    {
+      "image": "after/first-floor.png",
+      "observation": "First subsequent ordinary Floor click: Tile Spaces 1, Revision 1, Unsaved; elevation field still shows 0.13."
     }
   ],
   "notShown": [
-    "No Floor input, separate tile-height readback, or save/reopen on this exact native candidate",
-    "Native compact layout, a deliberately widened Preview dock, or physical fractional display scaling"
+    "Separate tile-height readback or save/reopen",
+    "Native compact or deliberately widened Preview dock, or physical fractional display scaling"
   ],
   "fileSha256": {
     "before/opening.png": "d770fbf60dd013c1dcfd7382778b2629101c869e392760244c5266d21ad60eb2",
     "after/opening.png": "4058d70cab3d7bd9600d3b9694ba9ff9a9b0a360d0660184cf3427c774001ba5",
-    "after/after-up.png": "80d8e9d9cc2e0e142fb78072dc4f4e78054e51755c333f0c5f6faf5785637dae"
+    "after/after-up.png": "80d8e9d9cc2e0e142fb78072dc4f4e78054e51755c333f0c5f6faf5785637dae",
+    "after/first-floor.png": "b3bde6ea3a999289bd63ad0a0ca20c8057b37af905fe23d7fcf78d820ef42db6"
   },
   "geometry": {
     "units": "physical pixels",
@@ -99,6 +104,28 @@
     "stepperTestsPassed": [
       "workspace::tests::elevation_stepper_buttons_use_exact_tenths_and_clamp_at_limits",
       "workspace::tests::elevation_stepper_uses_valid_draft_and_never_steps_from_invalid_text"
-    ]
+    ],
+    "widthRegression": {
+      "name": "workspace::tests::elevation_spinner_wraps_without_hiding_either_arrow_at_wide_preview_widths",
+      "widthsPercent": [
+        50,
+        60
+      ],
+      "windowScalePairs": [
+        [
+          1280,
+          720,
+          1.0
+        ],
+        [
+          1366,
+          768,
+          1.5
+        ]
+      ],
+      "passed": true,
+      "failsOnImplementation": "f63bce0dc0803a47c5c1a453007a135c23b18b5f",
+      "failure": "A control lies outside Map View at the measured divider"
+    }
   }
 }
