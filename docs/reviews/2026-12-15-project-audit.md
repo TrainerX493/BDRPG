@@ -20,7 +20,7 @@ Only two small things were certain enough to change without a decision from you:
 
 The second pass added two more:
 
-- `desktop/src/dialogs.rs` (S2-D1): **Save** on the "Save changes?" prompt asked for a new folder on a bound graded copy, though Ctrl+S saves that copy in place. It now saves in place, as Ctrl+S does, and then quits, opens or creates. If the copy is busy or changed outside the editor, nothing else happens and the edits stay open. If the save can't confirm the disk sync, the pending step still runs and the warning goes to the status message, as for an ordinary Save. A desktop test covers the busy and clean cases and fails without the fix.
+- `desktop/src/dialogs.rs` (S2-D1): **Save** on the "Save changes?" prompt asked for a new folder on a bound graded copy, though Ctrl+S saves that copy in place. It now saves in place, as Ctrl+S does, and then quits, opens or creates. If the copy is busy or changed outside the editor, nothing else happens and the edits stay open; the changed-outside message, for Ctrl+S too, now adds "Use Save As to keep your edits in a new folder", as `docs/UI.md` advises. If the save can't confirm the disk sync, the pending step still runs and the warning goes to the status message, as for an ordinary Save. Three desktop tests in `dialogs/copy.rs` cover the busy, changed-outside and clean cases with a pending Quit, New and Open; the first fails without the fix. The unconfirmed-sync case has no test, because the kernel offers the desktop crate no way to make a sync fail.
 - `.github/workflows/desktop.yml` (S2-P1): the desktop workflow didn't run when only `fixtures/` changed, though `desktop/src/preview/route.rs:189` compiles `fixtures/door_and_shortcut.rs` into the desktop tests. `fixtures/**` is now one of its paths.
 
 On the first pass, every other candidate that looked broken on a first read turned out to be unreachable or deliberate on a closer one, changes behavior, or sits in a file an open pull request is changing. The items below are the ones a decision or a test should settle.
@@ -174,8 +174,8 @@ Two findings are fixed in this pull request (S2-D1, S2-P1; see [Fixed in this pu
 | S2-K2 | `src/navigation/grade.rs:174`–`:189`, `:204`–`:211`, `:231`–`:235` | A stair run that is refused as invalid still suppresses smooth-uphill ramps next to it. | A ramp can be missing beside a stair that isn't there either. |
 | S2-D9 | `desktop/src/main.rs:423`–`:432` with `desktop/src/dialogs.rs:161`–`:167` | Closing the window during the Create copy step of a "Save changes?" flow drops the typed path and the pending Open or New. | Same family as PA-B2. |
 | S2-B7 | `desktop/src/workspace.rs:348`–`:355`, `:381`–`:391` | Pressing the **+** Add map button during a rename drops the typed name. | A rename is lost without notice. |
-| S2-C7 | `desktop/src/bench.rs:164`–`:183` with `desktop/src/selection.rs:611` | If the bench's copy fails, it counts one rejection, but every paste after it then counts as a success: `selection::place` returns `None` when the clipboard is empty, and the bench reads `None` as a placed copy. | The paste benchmark can report numbers for work it didn't do. |
-| S2-P8 | `src/project.rs:348`–`:367` | `backup_before_migration` has the same flaw as S2-P3: a directory or symlink at `project.pre-v2.json` blocks every save of a v1 project. | Unlikely, but the user gets no way past it. |
+| S2-C7 | `desktop/src/bench.rs:164`–`:184` with `desktop/src/selection.rs:611` | If the bench's copy fails, it counts one rejection, but every paste after it then counts as a success: `selection::place` returns `None` when the clipboard is empty, and the bench reads `None` as a placed copy. | The paste benchmark can report numbers for work it didn't do. |
+| S2-P8 | `src/project.rs:350`–`:369` | `backup_before_migration` has the same flaw as S2-P3: a directory or symlink at `project.pre-v2.json` blocks every save of a v1 project. | Unlikely, but the user gets no way past it. |
 
 ### Inconsistent
 
@@ -200,7 +200,7 @@ Two findings are fixed in this pull request (S2-D1, S2-P1; see [Fixed in this pu
 | S2-M2 | `crates/editor-model/src/stroke.rs:466`, `:190` | Opening strokes don't track running out of IDs the way wall strokes do, and `out_of_ids` has no desktop caller. |
 | S2-M6 | `crates/editor-model/src/lib.rs:533`–`:542` | `set_smooth_uphill` sends an unknown ID on to the kernel, because the floor checks only run when the floor exists. It also refuses whenever the active elevation is read-only, even for a floor whose own elevation is editable. |
 | S2-M7 | `crates/editor-model/src/lib.rs:635`–`:639` (`remove`) vs `:643`–`:649` (`cut`) | Both check that the plan was made on the current map and revision. Only `cut` also plans again and refuses a plan that now differs, for example after the active elevation changed. The same plan can then be refused as stale for Cut and go through for Delete. |
-| S2-P2 | `.github/workflows/verify.yml:38`–`:43`, `.github/workflows/desktop.yml:57`–`:65`, `tools/verify.sh:241`–`:248`, `tools/verify-desktop.sh:5` | CI, `verify.sh` and `verify-desktop.sh` each run a different set of checks. The Playwright workshop test runs only in CI. Desktop fmt, clippy and the `--features remote` build and tests run only in the desktop workflow. Release-mode desktop tests run only in `verify-desktop.sh`. |
+| S2-P2 | `.github/workflows/verify.yml:38`–`:43`, `.github/workflows/desktop.yml:56`–`:64`, `tools/verify.sh:241`–`:248`, `tools/verify-desktop.sh:5` | CI, `verify.sh` and `verify-desktop.sh` each run a different set of checks. The Playwright workshop test runs only in CI. Desktop fmt, clippy and the `--features remote` build and tests run only in the desktop workflow. Release-mode desktop tests run only in `verify-desktop.sh`. |
 | S2-P9 | `src/storage/create.rs:89` vs `src/storage.rs:71` | One compares names case-sensitively and the other doesn't. |
 | S2-P10 | `src/storage.rs:187` | The error text during sidecar recovery points the user at the wrong cause. |
 
@@ -210,8 +210,8 @@ Two findings are fixed in this pull request (S2-D1, S2-P1; see [Fixed in this pu
 |---|---|---|
 | S2-M3 | `src/dungeon.rs:163`–`:176`, `:286`–`:298` | Transitions, stair runs (a `BTreeSet`) and the layout are copied whole for every edit and undo snapshot; an erase is O(N × (T + A)). |
 | S2-M8 | `crates/editor-model/src/clipboard.rs:109`–`:129`, `:694`–`:730` | Selection reads scan the whole map. |
-| S2-P3 | `src/storage.rs:101`–`:110`, `:157`–`:204` with `src/project.rs:371`–`:381` | Finding a free `project.unreadable-N.json` name encodes and syncs once per taken name, and a directory at a candidate name stops the search. |
-| S2-P4 | `src/project.rs:338`, `:643` | Every Save fully decodes the destination project first. |
+| S2-P3 | `src/storage.rs:101`–`:110`, `:157`–`:204` with `src/project.rs:373`–`:383` | Finding a free `project.unreadable-N.json` name encodes and syncs once per taken name, and a directory at a candidate name stops the search. |
+| S2-P4 | `src/project.rs:340`, `:645` | Every Save fully decodes the destination project first. |
 | S2-P5 | `src/storage.rs:70`, `src/storage/copy.rs:287`, `src/storage/create.rs:88` | A crash leaves `.bdrpg-*-PID-*.tmp` files, or a staging folder for New, that nothing cleans up. |
 
 ### No longer needed or untested
@@ -245,13 +245,14 @@ S2-C3 (Pause kept showing the old blocked text) is already fixed on master by ad
 
 ## Suggested follow-ups
 
-1. Decide PA-I1 (should an unsynced copy still quit or open, like Save?) and PA-B2 (should closing the window keep an open dialog?).
+1. Decide PA-I1 (should an unsynced copy still quit or open, like Save?) and PA-B2 (should closing the window keep an open dialog?). The S2-D1 fix already uses the Save rule for an in-place copy save with a pending step, so the PA-I1 decision covers that path too.
 2. Make PA-B1 hold by itself in `Session::commit`.
 3. After #114 and #115 merge (they touch the same files): PA-I2, PA-I3, PA-I8, PA-I9, PA-I11, PA-I12 (document or reorder), PA-E1, PA-E4, PA-E7, PA-N5, and PA-I10 with PA-N3 (drop the dead `subdivisions` and `legacy_faces` plumbing, which reaches `src/navigation.rs`).
 4. Small, independent cleanups you can approve as a batch: PA-N4, PA-N6, PA-N7, PA-I15, PA-I16, PA-I17, PA-E5, PA-E6, PA-B4.
 5. Decide PA-B3: a clearer message when a copy save fails on an I/O error.
 6. Second pass, needing your choice first: S2-B1 (which shortcuts a focused button lets through), S2-B2 (cancel a stroke whenever a dialog opens), S2-K1 and S2-K2 (kernel results change), S2-D2 (keep view toggles across New and Open), S2-D3 (New prefill), and storage policy for S2-P3, S2-P5 and S2-P8.
-7. Second pass, after #115 merges (it touches `main.rs`, `canvas.rs`, `workspace.rs`, `src/navigation.rs` and the editor model): S2-B3 to S2-B8, S2-C2 to S2-C8, S2-D5, S2-D9, S2-M6, S2-M7, S2-K3.
+7. Second pass, after #115 merges (it touches `main.rs`, `canvas.rs`, `workspace.rs`, `src/navigation.rs` and the editor model): S2-B3, S2-B4, S2-B6, S2-B7, S2-C5, S2-D5, S2-D9, S2-M6, S2-M7, S2-K3.
+8. Second pass, small and in files #115 doesn't touch, so they can go ahead now as a batch you approve: S2-B5 (`input.rs`), S2-B8 (`selection.rs`), S2-C2 and S2-C6 (`preview/live.rs`, `preview/route.rs`), S2-C4, S2-C7 and S2-C8 (`bench.rs`).
 
 ## Independent review
 
