@@ -853,22 +853,12 @@ impl TileEdit {
     }
 }
 
-pub(super) fn inspector(ui: &mut Ui, editor: &mut Editor, target: Target) -> Option<TileEdit> {
+pub(super) fn inspector(ui: &mut Ui, editor: &Editor, target: Target) -> Option<TileEdit> {
     let session = &editor.session;
     let owner = session.map_id();
     let map = session.map().dungeon();
     let mut action = None;
     ui.scope_builder(target.widget(ui, owner), |ui| {
-        super::header(ui, "Inspector", |ui| {
-            let text = if ui.available_width() >= 100. {
-                "Frame selection"
-            } else {
-                "Frame"
-            };
-            if clicked(&ui.small_button(text).on_hover_text("Frame selection")) {
-                action = Some(Action::Frame);
-            }
-        });
         ScrollArea::vertical()
             .min_scrolled_height(0.)
             .show(ui, |ui| {
@@ -881,9 +871,7 @@ pub(super) fn inspector(ui: &mut Ui, editor: &mut Editor, target: Target) -> Opt
                     ui.strong(&row.detail);
                 }
                 if let Target::Tile(id) = target {
-                    if let Some(change) = tile_actions(ui, session, id) {
-                        action = Some(change);
-                    }
+                    action = tile_actions(ui, session, id);
                 }
                 if let Some(row) = problem {
                     ui.separator();
@@ -894,18 +882,11 @@ pub(super) fn inspector(ui: &mut Ui, editor: &mut Editor, target: Target) -> Opt
                 }
             });
     });
-    match action {
-        Some(action @ (Action::SetStart | Action::SmoothUphill(_))) => Some(TileEdit {
-            owner,
-            target,
-            action,
-        }),
-        Some(Action::Frame) => {
-            apply(ui.ctx(), editor, owner, target, Action::Frame);
-            None
-        }
-        _ => None,
-    }
+    action.map(|action| TileEdit {
+        owner,
+        target,
+        action,
+    })
 }
 
 #[cfg(test)]
@@ -2180,17 +2161,33 @@ mod tests {
     }
 
     #[test]
-    fn the_inspector_frames_a_tile_and_only_an_explicit_edit_moves_the_start() {
+    fn the_outliner_frames_a_tile_and_only_an_explicit_edit_moves_the_start() {
         let root = tempfile::tempdir().unwrap();
         let mut project = Project::default();
         let owner = project.add_map("Abbey".into(), stacked()).unwrap();
         let other = project.add_map("Cellars".into(), stacked()).unwrap();
         project.save(root.path()).unwrap();
         let mut h = workspace(Session::open(root.path(), None).unwrap(), 1.5);
-        h.get_by_label("Tile Space #2   (6, -4)").click();
+        let id = egui::Id::new("right");
+        let mut panel = egui::containers::panel::PanelState::load(&h.ctx, id).unwrap();
+        panel.outer_rect.min.x = panel.outer_rect.right() - 170.;
+        h.ctx.data_mut(|data| data.insert_persisted(id, panel));
+        h.run();
+        let panel = inspector_rect(&h);
+        assert!(panel.width() <= 171., "{panel:?}");
+
+        let row = "Tile Space #2   (6, -4)";
+        h.get_by_label(row).click();
         h.run();
         let tile = Target::Tile(NodeId(2));
         assert_eq!(current(&h), Some(tile));
+        assert_details_visible(&h, tile, inspector_rect(&h));
+        let frame = ["Frame", "Frame selection"]
+            .into_iter()
+            .find(|label| shown(&h, label));
+        assert_eq!(frame, None, "the Inspector still offers framing");
+        h.get_by_label(row).click_secondary();
+        h.run();
         h.get_by_label("Frame selection").click();
         h.run();
         assert_eq!(
@@ -2233,16 +2230,13 @@ mod tests {
 
         h.get_by_label("Tile Space #91   (5, -4)").click_secondary();
         h.run();
-        let center = h.state().canvas.drawn.unwrap().0.center();
-        h.get_all_by_label("Frame selection")
-            .find(|button| button.rect().center().x < center.x)
-            .expect("row context menu")
-            .click();
+        h.get_by_label("Frame selection").click();
         h.run();
         assert_eq!(
             h.state().canvas.drawn.unwrap().1.center,
             egui::vec2(5.5, -3.5)
         );
+        assert_eq!(current(&h), Some(Target::Tile(NodeId(91))));
         assert!(h.state().session.can_redo());
     }
 
