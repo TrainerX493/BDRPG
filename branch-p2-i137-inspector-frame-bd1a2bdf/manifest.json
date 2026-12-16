@@ -1,0 +1,66 @@
+{
+  "title": "BDRPG #137: Inspector framing",
+  "base": "6ac8fcc116764d7f8cd464a2aa355b240533b50d",
+  "after": "bd1a2bdf59bf452b84071de1065ae0d40fdd32f3",
+  "release_candidate": "bd1a2bdf59bf452b84071de1065ae0d40fdd32f3",
+  "common_after_and_candidate_tree": "b6bbd9fe6345a4cdab1a2fdd5ccc01e54438b730",
+  "pixel_threshold": 24,
+  "pairs": [
+    {
+      "id": "default-inspector-1x",
+      "name": "1280×720, UI 1×: default Inspector",
+      "note": "Only the full Frame selection button disappears. Terrace Court; matched orientation, theme and overlays.",
+      "before": "before/default-inspector-1x.png",
+      "after": "after/default-inspector-1x.png",
+      "beforeSHA256": "12ff2892df2c2ee742d6781f0ae11139aa518724afe91f9595a3651bfd1f4d8d",
+      "afterSHA256": "70bb5b006a2503ebc6b79825b2ce6036cb300d801da59ae886355523087d4129",
+      "identical": false,
+      "changedPercent": 0.04
+    },
+    {
+      "id": "default-inspector-1-5x",
+      "name": "1366×768, UI 1.5×: default Inspector",
+      "note": "The same Tile Space #2 and both editing controls remain. Terrace Court; matched orientation, theme and overlays.",
+      "before": "before/default-inspector-1-5x.png",
+      "after": "after/default-inspector-1-5x.png",
+      "beforeSHA256": "3d60f56de88a61a77e7cf34fe0678380f492387d184385f2478271a86857fece",
+      "afterSHA256": "23167aa62066a1ff66b07b6a51717fe856b29fc4b3be4c43e01bdbe7daf16f51",
+      "identical": false,
+      "changedPercent": 0.06
+    },
+    {
+      "id": "narrow-inspector-1-5x",
+      "name": "1366×768, UI 1.5×: narrow Inspector",
+      "note": "The right divider moves 90 px in both builds; compact Frame disappears. Terrace Court; matched orientation, theme and overlays.",
+      "before": "before/narrow-inspector-1-5x.png",
+      "after": "after/narrow-inspector-1-5x.png",
+      "beforeSHA256": "41625de84eaccff97f1cb32c9ef4f530550315367ccc80ce12b7010858533175",
+      "afterSHA256": "acbd5390e75ae4289cd983d98c7059c54ea409389a4b7877dadaf8d727025bd5",
+      "identical": false,
+      "changedPercent": 0.03
+    },
+    {
+      "id": "outliner-menu-1-5x",
+      "name": "1366×768, UI 1.5×: Outliner row menu",
+      "note": "Right-click Tile Space #2. The Outliner menu shows Frame selection in both builds. Terrace Court; matched orientation, theme and overlays.",
+      "before": "before/outliner-menu-1-5x.png",
+      "after": "after/outliner-menu-1-5x.png",
+      "beforeSHA256": "8fbaa7243d0cd722f41baa777e0ec2c8f006aaaa8129bf98e30e5a65e31d0a88",
+      "afterSHA256": "edd906ca0e628aaaad604811ffbca368d891ad653f644efbe69bf818b065cd0d",
+      "identical": false,
+      "changedPercent": 0.03
+    },
+    {
+      "id": "framed-tile-space-1-5x",
+      "name": "1366×768, UI 1.5×: framed Tile Space",
+      "note": "The narrow dock stays in place, and the same context action frames #2. Terrace Court; matched orientation, theme and overlays.",
+      "before": "before/framed-tile-space-1-5x.png",
+      "after": "after/framed-tile-space-1-5x.png",
+      "beforeSHA256": "bfc946a47bd8289d5314a65d18c0afd17c66cdec247cc4ff561cfa2cc05db9ec",
+      "afterSHA256": "e839cb83d0446a53b694e2281ec04c912da73f97a2a1fe3fbae5eac30ee85507",
+      "identical": false,
+      "changedPercent": 0.03
+    }
+  ],
+  "evidence_key": "branch-p2-i137-inspector-frame-bd1a2bdf"
+}

@@ -1,0 +1,394 @@
+{
+  "issue": 137,
+  "source_and_capture": {
+    "before": {
+      "head": "6ac8fcc116764d7f8cd464a2aa355b240533b50d",
+      "tree": "9519c1426b6cd49c241abe5877af31d14de061a9",
+      "dirty": false,
+      "stock_default_release": true,
+      "sha256": "00ab6a19c6d50a529416e69a7f95925952ece81884afca6fe59a044943dc008b",
+      "lock_sha256": "f9fce6d72fec55eeea8586edb90814495fd4ef4c6324bb07a0e8d3bbe68e2eae",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+    },
+    "after": {
+      "head": "bd1a2bdf59bf452b84071de1065ae0d40fdd32f3",
+      "tree": "b6bbd9fe6345a4cdab1a2fdd5ccc01e54438b730",
+      "dirty": false,
+      "stock_default_release": true,
+      "sha256": "da1991a57f26c0f28f1ab4de3c75dcd905dfc299f04cf2705c27233f7c52a8fb",
+      "lock_sha256": "f9fce6d72fec55eeea8586edb90814495fd4ef4c6324bb07a0e8d3bbe68e2eae",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+    }
+  },
+  "release_candidate": {
+    "commit": "bd1a2bdf59bf452b84071de1065ae0d40fdd32f3",
+    "parent": "6ac8fcc116764d7f8cd464a2aa355b240533b50d",
+    "tree": "b6bbd9fe6345a4cdab1a2fdd5ccc01e54438b730",
+    "normalized_full_index_diff_sha256": "21e9b2c88a8654bc3e5b0bbc6297bdc4618b93e1a8266d8370af1528428ca599",
+    "actual_capture_commit": "bd1a2bdf59bf452b84071de1065ae0d40fdd32f3",
+    "commit_stamps_match": true,
+    "branch": "p2/i137-inspector-frame-bd1a2bdf",
+    "proposed_evidence_key": "branch-p2-i137-inspector-frame-bd1a2bdf"
+  },
+  "fixture": {
+    "name": "Terrace Court",
+    "project_version": 1,
+    "cardinal_version": 2,
+    "map_id": 1,
+    "sha256": "50f3aeb721a06b522d5df3f84f1bed1482f135dde9a6dac6afc87b77b8f9346b",
+    "generator": "docs/reviews/evidence/2026-12-13-i28-map-heights/fixtures.py",
+    "generator_sha256": "f74a6aad18a1eef9c62bd306564ccb7798b508781e436474b54582b7c2c8ccf1",
+    "tile_space": 2,
+    "cell": [
+      -6,
+      -6
+    ],
+    "paint_elevation": -0.2,
+    "start": 17,
+    "verified_unmodified": true
+  },
+  "capture_method": {
+    "app": "stock native BDRPG Editor",
+    "compositor": "isolated headless Sway, 1920×1080 output, scale 1",
+    "input": "synthetic pointer through compositor",
+    "renderer": "Bevy/Vulkan",
+    "gpu": "Intel Iris Xe (TGL GT2)",
+    "driver": "Mesa 26.3.1-arch1.3",
+    "theme": "default dark",
+    "camera": {
+      "open_center": [
+        0.5,
+        0.5
+      ],
+      "open_zoom": 22,
+      "framed_tile_space_center": [
+        -5.5,
+        -5.5
+      ]
+    },
+    "overlays": {
+      "grid": true,
+      "generated_walls": true,
+      "color_elevations": true,
+      "diagnostic_markers": true,
+      "links": false
+    },
+    "seed": null,
+    "simulation_steps": null,
+    "output": "original window PNG; some contain the synthetic cursor"
+  },
+  "plans": {
+    "desk": {
+      "label": "1280×720 / UI 1×",
+      "coordinates_window_pixels": [
+        [
+          "outliner",
+          [
+            102,
+            61,
+            0
+          ]
+        ],
+        [
+          "tile",
+          [
+            60,
+            165,
+            0
+          ]
+        ],
+        [
+          "divider",
+          [
+            1050,
+            356,
+            1114
+          ]
+        ],
+        [
+          "context",
+          [
+            60,
+            165,
+            0
+          ]
+        ],
+        [
+          "frame",
+          [
+            104,
+            182,
+            0
+          ]
+        ]
+      ],
+      "right_divider_x_pixels": [
+        1050,
+        1050
+      ],
+      "framed_tile_pixel_bounds_inclusive": [
+        548,
+        290,
+        711,
+        453
+      ],
+      "framed_capture_ms_after_release": [
+        749.26,
+        751.92
+      ],
+      "native_compact_verified": false
+    },
+    "small": {
+      "label": "1366×768 / UI 1.5×",
+      "coordinates_window_pixels": [
+        [
+          "outliner",
+          [
+            152,
+            92,
+            0
+          ]
+        ],
+        [
+          "tile",
+          [
+            90,
+            246,
+            0
+          ]
+        ],
+        [
+          "divider",
+          [
+            1024,
+            384,
+            1117
+          ]
+        ],
+        [
+          "context",
+          [
+            90,
+            246,
+            0
+          ]
+        ],
+        [
+          "frame",
+          [
+            154,
+            270,
+            0
+          ]
+        ]
+      ],
+      "right_divider_x_pixels": [
+        1021,
+        1111
+      ],
+      "framed_tile_pixel_bounds_inclusive": [
+        605,
+        304,
+        820,
+        519
+      ],
+      "framed_capture_ms_after_release": [
+        748.06,
+        748.64
+      ],
+      "native_compact_verified": true
+    }
+  },
+  "pairs": [
+    {
+      "name": "1280×720, UI 1×: default Inspector",
+      "window_pixels": [
+        1280,
+        720
+      ],
+      "ui_scale": 1,
+      "state": "02-default",
+      "dock_width_points": 230,
+      "different_pixels": 1485,
+      "different_pixel_bounds_exclusive": [
+        1167,
+        130,
+        1266,
+        145
+      ],
+      "captures": {
+        "before": {
+          "file": "before/default-inspector-1x.png",
+          "sha256": "12ff2892df2c2ee742d6781f0ae11139aa518724afe91f9595a3651bfd1f4d8d",
+          "png_chunks": [
+            "IDAT",
+            "IEND",
+            "IHDR"
+          ]
+        },
+        "after": {
+          "file": "after/default-inspector-1x.png",
+          "sha256": "70bb5b006a2503ebc6b79825b2ce6036cb300d801da59ae886355523087d4129",
+          "png_chunks": [
+            "IDAT",
+            "IEND",
+            "IHDR"
+          ]
+        }
+      }
+    },
+    {
+      "name": "1366×768, UI 1.5×: default Inspector",
+      "window_pixels": [
+        1366,
+        768
+      ],
+      "ui_scale": 1.5,
+      "state": "02-default",
+      "dock_width_points": 230,
+      "different_pixels": 3274,
+      "different_pixel_bounds_exclusive": [
+        1196,
+        195,
+        1345,
+        217
+      ],
+      "captures": {
+        "before": {
+          "file": "before/default-inspector-1-5x.png",
+          "sha256": "3d60f56de88a61a77e7cf34fe0678380f492387d184385f2478271a86857fece",
+          "png_chunks": [
+            "IDAT",
+            "IEND",
+            "IHDR"
+          ]
+        },
+        "after": {
+          "file": "after/default-inspector-1-5x.png",
+          "sha256": "23167aa62066a1ff66b07b6a51717fe856b29fc4b3be4c43e01bdbe7daf16f51",
+          "png_chunks": [
+            "IDAT",
+            "IEND",
+            "IHDR"
+          ]
+        }
+      }
+    },
+    {
+      "name": "1366×768, UI 1.5×: narrow Inspector",
+      "window_pixels": [
+        1366,
+        768
+      ],
+      "ui_scale": 1.5,
+      "state": "03-compact",
+      "dock_width_points": 170,
+      "different_pixels": 1470,
+      "different_pixel_bounds_exclusive": [
+        1278,
+        195,
+        1345,
+        217
+      ],
+      "captures": {
+        "before": {
+          "file": "before/narrow-inspector-1-5x.png",
+          "sha256": "41625de84eaccff97f1cb32c9ef4f530550315367ccc80ce12b7010858533175",
+          "png_chunks": [
+            "IDAT",
+            "IEND",
+            "IHDR"
+          ]
+        },
+        "after": {
+          "file": "after/narrow-inspector-1-5x.png",
+          "sha256": "acbd5390e75ae4289cd983d98c7059c54ea409389a4b7877dadaf8d727025bd5",
+          "png_chunks": [
+            "IDAT",
+            "IEND",
+            "IHDR"
+          ]
+        }
+      }
+    },
+    {
+      "name": "1366×768, UI 1.5×: Outliner row menu",
+      "window_pixels": [
+        1366,
+        768
+      ],
+      "ui_scale": 1.5,
+      "state": "04-menu",
+      "dock_width_points": 170,
+      "different_pixels": 1470,
+      "different_pixel_bounds_exclusive": [
+        1278,
+        195,
+        1345,
+        217
+      ],
+      "captures": {
+        "before": {
+          "file": "before/outliner-menu-1-5x.png",
+          "sha256": "8fbaa7243d0cd722f41baa777e0ec2c8f006aaaa8129bf98e30e5a65e31d0a88",
+          "png_chunks": [
+            "IDAT",
+            "IEND",
+            "IHDR"
+          ]
+        },
+        "after": {
+          "file": "after/outliner-menu-1-5x.png",
+          "sha256": "edd906ca0e628aaaad604811ffbca368d891ad653f644efbe69bf818b065cd0d",
+          "png_chunks": [
+            "IDAT",
+            "IEND",
+            "IHDR"
+          ]
+        }
+      }
+    },
+    {
+      "name": "1366×768, UI 1.5×: framed Tile Space",
+      "window_pixels": [
+        1366,
+        768
+      ],
+      "ui_scale": 1.5,
+      "state": "05-framed",
+      "dock_width_points": 170,
+      "different_pixels": 1470,
+      "different_pixel_bounds_exclusive": [
+        1278,
+        195,
+        1345,
+        217
+      ],
+      "captures": {
+        "before": {
+          "file": "before/framed-tile-space-1-5x.png",
+          "sha256": "bfc946a47bd8289d5314a65d18c0afd17c66cdec247cc4ff561cfa2cc05db9ec",
+          "png_chunks": [
+            "IDAT",
+            "IEND",
+            "IHDR"
+          ]
+        },
+        "after": {
+          "file": "after/framed-tile-space-1-5x.png",
+          "sha256": "e839cb83d0446a53b694e2281ec04c912da73f97a2a1fe3fbae5eac30ee85507",
+          "png_chunks": [
+            "IDAT",
+            "IEND",
+            "IHDR"
+          ]
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "The 1× divider attempt did not resize. Native compact evidence is at 1.5× only.",
+    "The frames are settled snapshots, not latency or physical-device tests.",
+    "No operating-system clipboard, area selection or inspector edit controls exercised in the capture."
+  ]
+}
