@@ -3,7 +3,7 @@ use crate::inspect::Target;
 use crate::Editor;
 use bdrpg::dungeon::{Dungeon, Edit, NodeId};
 use bdrpg::project::Project;
-use bdrpg::spatial::Cell;
+use bdrpg::spatial::{Cell, Side};
 use bevy_egui::egui::{self, Key};
 use editor_model::Session;
 use egui_kittest::kittest::{NodeT, Queryable};
@@ -846,10 +846,10 @@ fn wall_contact_nudges_only_the_camera_then_returns_exactly() {
             (peak.yaw, peak.eye[0], peak.eye[1]),
             (anchor.yaw, anchor.eye[0], anchor.eye[1])
         );
-        assert!((peak.eye[2] - anchor.eye[2] - sign * 0.06).abs() < 1e-9);
+        assert!((peak.eye[2] - anchor.eye[2] - sign * 0.09).abs() < 1e-9);
         assert_eq!(walk.pose, anchor);
         let returning = walk.camera(map, 0.12);
-        assert!((returning.eye[2] - anchor.eye[2] - sign * 0.03).abs() < 1e-9);
+        assert!((returning.eye[2] - anchor.eye[2] - sign * 0.045).abs() < 1e-9);
         assert_eq!(walk.camera(map, 0.18), anchor);
         assert!(walk.bump.is_none());
         assert_eq!(walk.blocked.as_deref(), Some(reason));
@@ -889,9 +889,17 @@ fn wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step() {
     assert!(walk.bump.is_none() && walk.blocked.is_none());
 }
 
-fn assert_forward_refusal_cue(session: &Session, control: Control, reason: &str) {
+fn assert_refusal_cue(
+    session: &Session,
+    control: Control,
+    facing: Side,
+    reason: &str,
+    direction: [f64; 3],
+    old_reach: f64,
+) {
     let map = session.compiled();
-    let player = Player::launch(map, None).unwrap();
+    let mut player = Player::launch(map, None).unwrap();
+    player.facing = facing;
     let mut play = playing(session, player);
     let anchor = play.walk.as_ref().unwrap().pose;
     play.command(session, control);
@@ -902,15 +910,10 @@ fn assert_forward_refusal_cue(session: &Session, control: Control, reason: &str)
     assert!(!walk.run_held && walk.motion.is_none());
     assert_eq!(walk.camera(map, 0.), anchor);
     let peak = walk.camera(map, 0.06);
-    assert_eq!(
-        (peak.yaw, peak.eye[0], peak.eye[1]),
-        (anchor.yaw, anchor.eye[0], anchor.eye[1])
-    );
-    let limit = 0.06_f64
-        .min(map.dimensions().cell_meters() * 0.03)
-        .min(f64::from(map.dimensions().body_width_mm) / 4000.);
-    assert!(peak.eye[2] < anchor.eye[2]);
-    assert!(anchor.eye[2] - peak.eye[2] <= limit + 1e-9);
+    assert_eq!(peak.yaw, anchor.yaw);
+    for (axis, sign) in direction.into_iter().enumerate() {
+        assert!((peak.eye[axis] - anchor.eye[axis] - sign * old_reach * 1.5).abs() < 1e-9);
+    }
     assert_eq!(walk.camera(map, 0.19), anchor);
     assert_eq!(walk.pose, anchor);
     assert_eq!(walk.blocked.as_deref(), Some(reason));
@@ -975,11 +978,60 @@ fn successful_run_stops_and_pulses_once_at_a_missing_route() {
 }
 
 #[test]
-fn missing_forward_path_pulses_once_per_deliberate_attempt() {
+fn blocked_steps_pulse_once_toward_the_attempt_in_each_cardinal_direction() {
+    use bdrpg::metrics::Dimensions;
     let root = tempfile::tempdir().unwrap();
-    let e = open_cue_corridor(root.path(), NodeId(10));
-    for control in [Control::Forward, Control::Run] {
-        assert_forward_refusal_cue(&e.session, control, "North: no path this way");
+    let defaults = Dimensions::default();
+    for (dims, old_reach) in [
+        (defaults, 0.06),
+        (
+            Dimensions {
+                cell_mm: 3000,
+                ..defaults
+            },
+            0.06,
+        ),
+        (
+            Dimensions {
+                cell_mm: 1000,
+                door_width_mm: 600,
+                ..defaults
+            },
+            0.03,
+        ),
+        (
+            Dimensions {
+                body_width_mm: 100,
+                ..defaults
+            },
+            0.025,
+        ),
+    ] {
+        let dungeon = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+                Edit::SetStart(Some(NodeId(1))),
+                Edit::SetExteriorWalls(false),
+                Edit::SetDimensions(dims),
+            ])
+            .unwrap();
+        let dir = tempfile::tempdir_in(root.path()).unwrap();
+        let e = editor(dir.path(), dungeon);
+        for (attempt, opposite, direction) in [
+            (Side::North, Side::South, [0., 0., -1.]),
+            (Side::South, Side::North, [0., 0., 1.]),
+            (Side::East, Side::West, [1., 0., 0.]),
+            (Side::West, Side::East, [-1., 0., 0.]),
+        ] {
+            let reason = format!("{attempt:?}: no path this way");
+            for (control, facing) in [
+                (Control::Forward, attempt),
+                (Control::Run, attempt),
+                (Control::Back, opposite),
+            ] {
+                assert_refusal_cue(&e.session, control, facing, &reason, direction, old_reach);
+            }
+        }
     }
 }
 
@@ -988,7 +1040,6 @@ fn forward_door_refusal_keeps_its_identity_and_pulses() {
     use bdrpg::{
         dungeon::{Boundary, BoundaryId, BoundaryKind},
         metrics::Dimensions,
-        spatial::Side,
     };
     let root = tempfile::tempdir().unwrap();
     let first = NodeId(1);
@@ -1012,11 +1063,26 @@ fn forward_door_refusal_keeps_its_identity_and_pulses() {
         ])
         .unwrap();
     let e = editor(root.path(), dungeon);
-    assert_forward_refusal_cue(&e.session, Control::Forward, "North: blocked by Door #7");
+    assert_refusal_cue(
+        &e.session,
+        Control::Forward,
+        Side::North,
+        "North: blocked by Door #7",
+        [0., 0., -1.],
+        0.06,
+    );
+    assert_refusal_cue(
+        &e.session,
+        Control::Back,
+        Side::South,
+        "North: blocked by Door #7",
+        [0., 0., -1.],
+        0.06,
+    );
 }
 
 #[test]
-fn generic_feedback_does_not_extend_to_back_or_paused_input() {
+fn a_turn_clears_blocked_feedback_and_paused_input_does_not_cue() {
     let root = tempfile::tempdir().unwrap();
     let e = open_cue_corridor(root.path(), NodeId(8));
     let session = &e.session;
@@ -1025,12 +1091,18 @@ fn generic_feedback_does_not_extend_to_back_or_paused_input() {
     play.command(session, Control::Back);
     let walk = play.walk.as_ref().unwrap();
     assert_eq!(walk.blocked.as_deref(), Some("South: no path this way"));
-    assert!(walk.bump.is_none());
+    assert!(walk.bump.is_some());
+    play.command(session, Control::Right);
+    let walk = play.walk.as_ref().unwrap();
+    assert!(walk.bump.is_none() && walk.blocked.is_none());
+    let turned = walk.player;
+    assert_eq!(turned.node, player.node);
+    assert_eq!(turned.facing, Side::East);
     play.pause();
     play.command(session, Control::Run);
     let walk = play.walk.as_ref().unwrap();
-    assert_eq!(walk.player, player);
-    assert_eq!(walk.blocked.as_deref(), Some("South: no path this way"));
+    assert_eq!(walk.player, turned);
+    assert!(walk.blocked.is_none());
     assert!(walk.bump.is_none());
 }
 
