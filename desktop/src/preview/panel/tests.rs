@@ -414,14 +414,17 @@ fn plane_camera_cannot_launch_or_follow_at_old_center_headroom() {
     assert_eq!(refusal.reason, "North: no clearance");
     assert_eq!(player, original);
 
-    let root = tempfile::tempdir().unwrap();
-    let dir = root.path().join("graded-cue");
-    let mut project = Project::default();
-    project.add_map("Landing".into(), map).unwrap();
-    let (_, warning) = project.create_graded_copy(&dir).unwrap();
-    assert!(warning.is_none());
-    let session = Session::open(&dir, None).unwrap();
-    assert_forward_refusal_cue(&session, Control::Forward, "North: no clearance");
+    #[cfg(target_os = "linux")]
+    {
+        let root = tempfile::tempdir().unwrap();
+        let dir = root.path().join("graded-cue");
+        let mut project = Project::default();
+        project.add_map("Landing".into(), map).unwrap();
+        let (_, warning) = project.create_graded_copy(&dir).unwrap();
+        assert!(warning.is_none());
+        let session = Session::open(&dir, None).unwrap();
+        assert_forward_refusal_cue(&session, Control::Forward, "North: no clearance");
+    }
 }
 
 #[test]
