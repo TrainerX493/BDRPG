@@ -185,6 +185,10 @@ impl Preview {
         self.walk().view.image.as_ref().unwrap().0
     }
 
+    fn pitch(&self) -> f64 {
+        self.walk().view.pitch.to_degrees()
+    }
+
     fn image(&self) -> egui::Rect {
         let texture = self.walk().view.image.as_ref().unwrap().1.id();
         self.shapes
@@ -962,7 +966,7 @@ fn dragging_the_live_image_looks_either_way_without_turning_or_stepping() {
     }
     assert!(p.shapes.iter().any(|s| {
         matches!(&s.shape, egui::Shape::Text(text)
-            if text.galley.text().contains("Drag left or right")
+            if text.galley.text().contains("Drag to look around")
                 && !text.galley.elided
                 && text.visual_bounding_rect().right() < image.left()
                 && s.clip_rect.contains_rect(text.visual_bounding_rect()))
@@ -974,10 +978,12 @@ fn dragging_the_live_image_looks_either_way_without_turning_or_stepping() {
     assert_eq!(p.rendered(), front);
     p.pointer([PointerMoved(press), primary(press, true)]);
     p.pointer([PointerMoved(press + vec2(0., 25.))]);
+    assert!(p.pitch() < 0.);
     assert_eq!(p.rendered(), front);
     for (widths, degrees) in [(0.25, 120.), (0.6, 150.), (-0.7, 30.)] {
         p.pointer([PointerMoved(press + vec2(widths * image.width(), 0.))]);
         assert!((p.rendered().yaw.to_degrees() - degrees).abs() < 0.01);
+        assert_eq!(p.pitch(), 0.);
         assert_eq!(p.rendered().eye, front.eye);
         assert_eq!(p.walk().pose, front);
         assert_eq!(p.walk().player, player);
@@ -1002,7 +1008,7 @@ fn looking_needs_a_fresh_press_inside_preview_after_each_interruption() {
     let (_root, mut p) = launched();
     let image = p.image();
     let at = image.center();
-    let side = at + vec2(55., 0.);
+    let side = at + vec2(55., -25.);
     let outside = image.center_bottom() + vec2(0., 7.);
     p.pointer([primary(outside, true), PointerMoved(side)]);
     assert_eq!(p.rendered(), p.walk().pose);
@@ -1022,6 +1028,7 @@ fn looking_needs_a_fresh_press_inside_preview_after_each_interruption() {
     for interruption in ["leave", "pointer gone", "escape", "pause", "focus"] {
         p.pointer([primary(at, true), PointerMoved(side)]);
         assert!(p.rendered().yaw > 0., "{interruption}");
+        assert!(p.pitch() > 0., "{interruption}");
         assert!(!p.walk().run_held);
         match interruption {
             "leave" => p.step([WindowEvent::CursorLeft(CursorLeft { window: p.window })]),
@@ -1039,8 +1046,10 @@ fn looking_needs_a_fresh_press_inside_preview_after_each_interruption() {
             })),
         }
         assert_eq!(p.rendered(), p.walk().pose, "{interruption}");
+        assert_eq!(p.pitch(), 0., "{interruption}");
         p.pointer([PointerMoved(side)]);
         assert_eq!(p.rendered(), p.walk().pose, "{interruption}");
+        assert_eq!(p.pitch(), 0., "{interruption}");
         p.pointer([primary(side, false)]);
         if matches!(interruption, "pause" | "focus") {
             assert!(p.walk().paused);
@@ -1135,5 +1144,105 @@ fn captured_preview_look_ends_at_the_window_edge_not_the_image_edge() {
         p.step([cursor(side)]);
         assert_eq!(p.rendered(), front, "{outside:?}: re-entry");
         p.step([left_button(Released)]);
+    }
+}
+
+#[test]
+fn vertical_look_limits_each_direction_and_releases_outside_without_stepping() {
+    use egui::{vec2, Event::PointerMoved};
+    let (_root, mut p) = launched();
+    let image = p.image();
+    let at = image.center();
+    let camera = p.rendered();
+    let player = p.walk().player;
+    let revision = p.editor().session.revision();
+    p.pointer([primary(at, true)]);
+    assert_eq!(p.pitch(), 0.);
+    for (height, degrees) in [(-0.25, 32.5), (-0.6, 65.), (0.25, -22.5), (0.75, -45.)] {
+        let pos = at + vec2(0., image.height() * height);
+        p.pointer([PointerMoved(pos)]);
+        assert!((p.pitch() - degrees).abs() < 0.01);
+        assert_eq!(p.rendered(), camera);
+        assert_eq!(p.walk().pose, camera);
+        assert_eq!(p.walk().player, player);
+        assert!(p.walk().motion.is_none());
+    }
+    let outside = at + vec2(image.width() * 0.25, image.height() * 0.75);
+    p.pointer([PointerMoved(outside)]);
+    assert_ne!(p.rendered().yaw, camera.yaw);
+    assert_eq!(p.pitch(), -45.);
+    assert!(!image.contains(outside));
+    p.pointer([primary(outside, false)]);
+    assert_eq!(p.pitch(), 0.);
+    assert_eq!(p.rendered(), camera);
+    assert_eq!(p.editor().session.revision(), revision);
+    assert!(!p.editor().session.unsaved());
+    p.step([p.up(Pressed)]);
+    assert_eq!(p.node(), 2);
+}
+
+#[test]
+fn vertical_look_follows_the_same_eye_path_on_stairs_and_smooth_rises() {
+    use bdrpg::dungeon::{Dungeon, Edit, NodeId, Transition, TransitionId, TransitionKind};
+    use bdrpg::spatial::{Cell, Elevation, Side};
+    use egui::{vec2, Event::PointerMoved};
+
+    for stairs in [false, true] {
+        let root = tempfile::tempdir().unwrap();
+        let start = NodeId(1);
+        let mut e = if stairs {
+            let flight = TransitionId(7);
+            let dungeon = Dungeon::default()
+                .edited(&[
+                    Edit::Paint(start, Cell::new(0, 0, 0)),
+                    Edit::Paint(NodeId(2), Cell::new(0, -2, 4)),
+                    Edit::AddTransition(Transition {
+                        id: flight,
+                        from: start,
+                        to: NodeId(2),
+                        kind: TransitionKind::Stair,
+                    }),
+                    Edit::SetStairRun(flight, true),
+                    Edit::SetStart(Some(start)),
+                ])
+                .unwrap();
+            super::editor(root.path(), dungeon)
+        } else {
+            let mut e = crate::shortcuts::tests::editor(root.path());
+            for (z, ticks) in [(0.5, 0), (-0.5, 6), (-1.5, 12)] {
+                e.session.elevation = Elevation::from_tenths(ticks).unwrap();
+                e.session.begin_stroke((0.5, z));
+                assert!(e.session.finish_stroke().unwrap());
+            }
+            e.session.set_smooth_uphill(start, true).unwrap();
+            e.session.set_smooth_uphill(NodeId(2), true).unwrap();
+            e.session.set_start(start).unwrap();
+            e
+        };
+        e.play = playing(
+            &e.session,
+            Player::launch(e.session.compiled(), None).unwrap(),
+        );
+        let mut p = Preview::new(e);
+        let before = p.walk().pose.eye;
+        let at = p.image().center();
+        p.step([p.up(Pressed)]);
+        let down = at + vec2(0., 35.);
+        p.pointer([primary(at, true), PointerMoved(down)]);
+        assert!(p.pitch() < 0.);
+        assert_eq!(p.rendered(), p.walk().pose);
+        assert_eq!(p.node(), 2);
+        assert_eq!(p.walk().player.facing, Side::North);
+        let midway = p.rendered().eye;
+        assert!(midway[1] > before[1] && midway[2] < before[2]);
+        assert!(p.walk().motion.is_some());
+        p.pointer([primary(down, false)]);
+        p.step([]);
+        let end = p.rendered().eye;
+        assert!(end[1] > midway[1] && end[2] < midway[2]);
+        assert_eq!(p.pitch(), 0.);
+        assert_eq!(p.rendered(), p.walk().pose);
+        assert_eq!(p.node(), 2);
+        assert!(p.walk().motion.is_none());
     }
 }

@@ -222,9 +222,12 @@ struct Look {
 }
 
 impl Look {
-    fn yaw(&mut self, ui: &Ui) -> f64 {
+    fn angles(&mut self, ui: &Ui) -> (f64, f64) {
         // A batch may end far from the press. Start only on the image the user saw.
-        let Some(image) = self.image else { return 0. };
+        let Some(image) = self.image.filter(|rect| rect.is_positive()) else {
+            self.held = false;
+            return (0., 0.);
+        };
         let drag = ui.input(|i| {
             use egui::PointerButton::{Extra1, Extra2, Middle, Secondary};
             let p = &i.pointer;
@@ -239,25 +242,30 @@ impl Look {
             {
                 return None;
             }
-            let dx = if p.could_any_button_be_click() {
-                0.
+            let delta = if p.could_any_button_be_click() {
+                egui::Vec2::ZERO
             } else {
-                p.total_drag_delta()?.x
+                p.total_drag_delta()?
             };
-            Some((p.primary_pressed(), p.press_origin()?, dx))
+            Some((p.primary_pressed(), p.press_origin()?, delta))
         });
-        let Some((pressed, start, dx)) = drag else {
+        let Some((pressed, start, delta)) = drag else {
             self.held = false;
-            return 0.;
+            return (0., 0.);
         };
         if pressed {
             self.held = image.contains(start) && ui.ctx().layer_id_at(start) == Some(ui.layer_id());
         }
-        if self.held {
-            f64::from((2. * dx / image.width()).clamp(-1., 1.)) * std::f64::consts::FRAC_PI_3
-        } else {
-            0.
+        if !self.held {
+            return (0., 0.);
         }
+        const UP_DEGREES: f64 = 65.;
+        const DOWN_DEGREES: f64 = 45.;
+        let yaw =
+            f64::from((2. * delta.x / image.width()).clamp(-1., 1.)) * std::f64::consts::FRAC_PI_3;
+        let lift = f64::from((-2. * delta.y / image.height()).clamp(-1., 1.));
+        let pitch = lift * if lift > 0. { UP_DEGREES } else { DOWN_DEGREES };
+        (yaw, pitch.to_radians())
     }
 
     fn show(&mut self, ui: &Ui, rect: egui::Rect) {
@@ -269,7 +277,7 @@ impl Look {
             let response = response.on_hover_cursor(egui::CursorIcon::Grab);
             let mut hint = egui::Tooltip::for_enabled(&response);
             hint.popup = hint.popup.align(egui::RectAlign::LEFT);
-            hint.show(|ui| ui.label("Drag left or right to look.\nRelease to face forward."));
+            hint.show(|ui| ui.label("Drag to look around.\nRelease to face forward."));
         }
     }
 }
@@ -564,10 +572,15 @@ impl Walk {
         }
         if w >= 1. {
             ui.vertical_centered(|ui| {
-                camera.yaw += self.look.yaw(ui);
-                let rect =
-                    self.view
-                        .show(ui, session.compiled(), camera, egui::vec2(w, w * 9. / 16.));
+                let (yaw, pitch) = self.look.angles(ui);
+                camera.yaw += yaw;
+                let rect = self.view.show(
+                    ui,
+                    session.compiled(),
+                    camera,
+                    pitch,
+                    egui::vec2(w, w * 9. / 16.),
+                );
                 if allow_look {
                     self.look.show(ui, rect);
                 }
