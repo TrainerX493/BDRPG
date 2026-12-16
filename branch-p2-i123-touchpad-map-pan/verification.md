@@ -23,6 +23,18 @@ A fresh independent reviewer ran eight exact tests against the candidate. Each p
 
 Before implementation, the first four exact regressions failed as expected: plain scroll zoomed; the mixed modifier case had the wrong zoom factor; both button-dependent tests reached the missing Zoom in control. Tab/popup checks preceding that missing control passed on stock. Before the Inspect correction, its three regressions selected the adjacent Tile Space #2 instead of #1; all three pass with the correction.
 
-## Evidence not available
+## Native stock run
 
-There is no native candidate after frame, native gesture trace or physical touchpad result in this package. The earlier isolated run stopped on a compositor device-list warning before editor launch; the same warning was present in prior successful runs, so it is not evidence of a candidate rendering defect. The revised startup check has not been executed for this package. Ordinary real-window paint and coarse scroll carry between panes are not established here. These acceptance items remain open.
+The stock candidate at `673c6859577b22b40ddd1b13b75f1c0517a9d186` ran in one isolated 1280×720 editor window at 1× with the same synthetic Terrace Court fixture and initial camera settings. The baseline PNG is opening-only; there is no baseline input replay. The compositor used headless Sway (GLES2) and the editor used the Intel Iris Xe Vulkan adapter, Mesa 26.3.1. The five candidate PNGs are the unmodified frames captured from that process. Two consecutive nonblank opening samples matched before any input.
+
+| Frame | What to look at: lone green Tile Space #113 near the lower left of the Map View |
+| --- | --- |
+| `01-candidate-opening.png` | The Map View toolbar has + and −; #113 is centered at (497.5, 513.5) with a 20×20 pixel footprint. |
+| `02-candidate-pan.png` | One synthetic two-axis Wayland finger-source scroll moves the landmark 50 px right and 26 px up without changing its footprint. |
+| `03-candidate-ctrl-wheel.png` | Ctrl and two synthetic discrete wheel notches grow #113 from 20×20 to 30×30 pixels while its center stays at (547.5, 487.5). |
+| `04-candidate-plus.png` | Clicking + zooms about the Map View center (629.5, 381.5); #113 becomes 35×36 pixels and moves to (531.0, 508.5). |
+| `05-candidate-minus.png` | Clicking − restores the Ctrl-wheel frame byte for byte. |
+
+The status strip stayed at Revision 0 / Saved and unchanged across all shots. The fixture file SHA-256 and metadata were unchanged. The compositor, editor and replay helper were stopped and reaped. `synthetic-trace.json` records only the action steps and measurements; its coordinates are relative to the isolated editor.
+
+This is live native rendering with synthetic input, not a physical touchpad or monitor-scaling check. There was no native paint click, middle-drag replay or test of a residual scroll delta crossing panes. The first qualifying view was captured after bounded startup polling on the same process, without switching renderers.

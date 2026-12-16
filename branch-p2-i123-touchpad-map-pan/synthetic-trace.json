@@ -1,0 +1,204 @@
+{
+  "candidate": "673c6859577b22b40ddd1b13b75f1c0517a9d186",
+  "baseline_opening": "6ac8fcc116764d7f8cd464a2aa355b240533b50d",
+  "fixture": "synthetic Terrace Court",
+  "window_px": [
+    1280,
+    720
+  ],
+  "editor_scale_override": 1,
+  "opening_view": [
+    0.5,
+    0.5,
+    22
+  ],
+  "tile_space_id": 113,
+  "view_midpoint": [
+    629.5,
+    381.5
+  ],
+  "input_kind": "synthetic Wayland only",
+  "fixture_unchanged": true,
+  "actions": [
+    {
+      "label": "two-axis synthetic Wayland finger source",
+      "editor_local_pointer_px": [
+        498,
+        514
+      ],
+      "events": [
+        {
+          "value": [
+            "finger",
+            -50,
+            26
+          ],
+          "roundtrip_ns_from_session_start": 21068773303
+        },
+        {
+          "value": [
+            "finger-stop",
+            0,
+            0
+          ],
+          "roundtrip_ns_from_session_start": 21204125323
+        }
+      ],
+      "after_frame": "02-candidate-pan.png",
+      "landmark": {
+        "bounds_inclusive": [
+          538,
+          478,
+          557,
+          497
+        ],
+        "center": [
+          547.5,
+          487.5
+        ],
+        "pixels": [
+          20,
+          20
+        ]
+      },
+      "frame_sha256": "ba34ffd1f1f2e0bb365997d7c7704cdeb1d0090e171a3330934a34d29ac9027a"
+    },
+    {
+      "label": "held Ctrl with two synthetic discrete wheel notches",
+      "editor_local_pointer_px": [
+        548,
+        488
+      ],
+      "events": [
+        {
+          "value": [
+            "ctrl",
+            1,
+            0
+          ],
+          "roundtrip_ns_from_session_start": 21869010998
+        },
+        {
+          "value": [
+            "wheel",
+            -30,
+            -2
+          ],
+          "roundtrip_ns_from_session_start": 22049300202
+        },
+        {
+          "value": [
+            "ctrl",
+            0,
+            0
+          ],
+          "roundtrip_ns_from_session_start": 22239617784
+        }
+      ],
+      "after_frame": "03-candidate-ctrl-wheel.png",
+      "landmark": {
+        "bounds_inclusive": [
+          533,
+          473,
+          562,
+          502
+        ],
+        "center": [
+          547.5,
+          487.5
+        ],
+        "pixels": [
+          30,
+          30
+        ]
+      },
+      "frame_sha256": "c8ebd2cfa0af4ca34a7788b684dae8809328be82935acac6605b5de4a320408f"
+    },
+    {
+      "label": "Map View plus button",
+      "editor_local_pointer_px": [
+        290,
+        34
+      ],
+      "events": [
+        {
+          "value": [
+            "left",
+            1,
+            0
+          ],
+          "roundtrip_ns_from_session_start": 22919852876
+        },
+        {
+          "value": [
+            "left",
+            0,
+            0
+          ],
+          "roundtrip_ns_from_session_start": 23015167857
+        }
+      ],
+      "after_frame": "04-candidate-plus.png",
+      "landmark": {
+        "bounds_inclusive": [
+          514,
+          491,
+          548,
+          526
+        ],
+        "center": [
+          531.0,
+          508.5
+        ],
+        "pixels": [
+          35,
+          36
+        ]
+      },
+      "frame_sha256": "5f5c7f91f0a85e9fce9e2077c1d0057688173135b62f12a1e00c376810979543"
+    },
+    {
+      "label": "Map View minus button",
+      "editor_local_pointer_px": [
+        316,
+        34
+      ],
+      "events": [
+        {
+          "value": [
+            "left",
+            1,
+            0
+          ],
+          "roundtrip_ns_from_session_start": 23736956036
+        },
+        {
+          "value": [
+            "left",
+            0,
+            0
+          ],
+          "roundtrip_ns_from_session_start": 23832149579
+        }
+      ],
+      "after_frame": "05-candidate-minus.png",
+      "landmark": {
+        "bounds_inclusive": [
+          533,
+          473,
+          562,
+          502
+        ],
+        "center": [
+          547.5,
+          487.5
+        ],
+        "pixels": [
+          30,
+          30
+        ]
+      },
+      "frame_sha256": "c8ebd2cfa0af4ca34a7788b684dae8809328be82935acac6605b5de4a320408f"
+    }
+  ]
+}
