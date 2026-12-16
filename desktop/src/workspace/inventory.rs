@@ -359,6 +359,10 @@ fn find_press(ctx: &egui::Context, held: bool) -> Option<FindPress> {
                     down = *pressed;
                     saw_field_button = true;
                 }
+                // An earlier click elsewhere in the batch doesn't stop Find's press.
+                Event::PointerButton {
+                    button: Primary, ..
+                } if !held && !saw_field_button => {}
                 Event::PointerButton { .. }
                 | Event::PointerGone
                 | Event::WindowFocused(false)
@@ -1520,7 +1524,6 @@ mod tests {
                 "clear",
                 "secondary",
                 "late hover",
-                "outside press",
                 "earlier key",
                 "collapsed",
             ] {
@@ -1541,12 +1544,6 @@ mod tests {
                         .into_iter()
                         .chain([Event::PointerMoved(field)])
                         .collect(),
-                    "outside press" => {
-                        let [moved, down, _] = click_events(caption, Primary);
-                        batch(&mut h, [moved, down]);
-                        let [moved, down, up] = click_events(field, Primary);
-                        vec![moved, up.clone(), down, up]
-                    }
                     "collapsed" => {
                         // Last pass still contains the field's old hit rectangle.
                         h.state_mut().left_open = false;

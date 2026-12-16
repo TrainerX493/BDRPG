@@ -784,6 +784,55 @@ fn tab_or_a_focus_request_keeps_the_rest_of_its_update_from_the_map() {
     }
 }
 
+#[test]
+fn find_owns_the_keys_from_a_press_that_follows_another_click() {
+    for order in ["click first", "release first", "key between"] {
+        for shortcut in [egui::Key::Delete, egui::Key::X] {
+            let root = tempfile::tempdir().unwrap();
+            let (mut h, _, _) = workspace(root.path());
+            select_hall(&mut h);
+            let find = field_center(&mut h, 3);
+            let elsewhere = h.get_by_label("Map View").rect().center();
+            clear_focus(&mut h);
+            h.hover_at(elsewhere);
+            h.run();
+            let before = h.state().session.map().dungeon().clone();
+            elevation_button(&mut h, elsewhere, true);
+            if order == "release first" {
+                h.step();
+            }
+            elevation_button(&mut h, elsewhere, false);
+            if order == "key between" {
+                queue_key(&mut h, egui::Key::W);
+            }
+            elevation_button(&mut h, find, true);
+            elevation_button(&mut h, find, false);
+            queue_key(&mut h, shortcut);
+            h.input_mut().events.push(Event::Text("2".into()));
+            h.run();
+            let case = format!("{order}, {shortcut:?}");
+            let s = &h.state().session;
+            assert_eq!(s.map().dungeon(), &before, "{case}");
+            assert!(!s.can_undo() && s.clipboard().is_none(), "{case}");
+            assert!(
+                h.ctx.memory(|m| m.has_focus(crate::workspace::find_id())),
+                "{case}"
+            );
+            if order == "key between" {
+                // A key before Find's press reaches the map, as it would alone.
+                assert_eq!(s.tool, Tool::Wall, "{case}");
+            } else {
+                let find = h.get_by_role(Role::TextInput);
+                assert_eq!(
+                    find.accesskit_node().value().as_deref(),
+                    Some("2"),
+                    "{case}"
+                );
+            }
+        }
+    }
+}
+
 fn pasting_hall(root: &std::path::Path) -> Harness<'static, Editor> {
     let (mut h, _, _) = workspace(root);
     select_hall(&mut h);
