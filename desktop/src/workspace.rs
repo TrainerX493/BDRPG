@@ -20,7 +20,7 @@ pub(super) use diagnostics::Diagnostics;
 use editor_model::{BrushShape, BrushSize, FillMode, Session, Tool};
 pub(crate) use elevation::{
     claim_elevation_click_text, click_text_start, escape_press, keyboard_edit,
-    resume_elevation_tab, tab_press,
+    resume_elevation_tab, single_primary_gesture, tab_press,
 };
 pub(crate) use inventory::find_id;
 pub(super) use inventory::Inventory;
@@ -792,6 +792,20 @@ fn inspector(ui: &mut egui::Ui, editor: &mut Editor) -> Option<inventory::TileEd
             ui.label(dungeon.boundaries().len().to_string());
             ui.end_row();
         });
+    let mm = dungeon.dimensions().wall_height_mm;
+    ui.horizontal_wrapped(|ui| {
+        ui.label(format!("Wall height: {}.{:03} m", mm / 1000, mm % 1000));
+        if ui
+            .add_enabled(
+                selected == editor.session.map_id(),
+                Button::new("Change wall height…"),
+            )
+            .on_disabled_hover_text("Open this map to change its wall height")
+            .clicked()
+        {
+            crate::dialogs::ask_wall_height(editor, selected);
+        }
+    });
     if selected == editor.session.map_id() {
         if let Some(summary) = editor.canvas.selecting.summary(&editor.session) {
             ui.separator();
@@ -869,18 +883,36 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> MapViewControls {
         });
         let map_press = editor.canvas.has_map_press(ui.ctx());
         let (field, band) = elevation::widths(ui);
+        let field = field.max(ui.spacing().interact_size.x);
+        let row = ui.spacing().interact_size.y;
+        // Reserve both controls before rendering either: the parent toolbar
+        // must wrap the whole spinner when the Preview dock narrows Map View.
+        let (_, rect) = ui.allocate_space(vec2(field + ui.spacing().item_spacing.x + row, row));
+        let mut spinner = ui.new_child(
+            egui::UiBuilder::new()
+                .id_salt(("paint_height", session.map_id().0))
+                .max_rect(rect)
+                .layout(egui::Layout::left_to_right(egui::Align::Center)),
+        );
+        spinner.spacing_mut().interact_size.x = field;
         editor.number_fields.clear();
-        let preview = ui
-            .push_id(("paint_height", session.map_id().0), |ui| {
-                ui.spacing_mut().interact_size.x = field.max(ui.spacing().interact_size.x);
-                let id = ui.next_auto_id();
-                editor.number_fields.push(id);
-                let level =
-                    elevation::field(ui, &mut session.elevation, &mut editor.message, map_press);
-                elevation::remember_field(ui, id, session.map_id());
-                level
-            })
-            .inner;
+        let id = spinner.next_auto_id();
+        editor.number_fields.push(id);
+        let level = elevation::field(
+            &mut spinner,
+            &mut session.elevation,
+            &mut editor.message,
+            map_press,
+        );
+        elevation::remember_field(&spinner, id, session.map_id());
+        let stepper_enabled = navigation_enabled && !map_press && session.stroke().is_none();
+        let preview = elevation::stepper(
+            &mut spinner,
+            id,
+            &mut session.elevation,
+            level,
+            stepper_enabled,
+        );
         // An in-progress stroke owns its height until release.
         let level = preview.map(|height| {
             if session.stroke().is_some() {
@@ -2718,6 +2750,154 @@ mod tests {
             assert_eq!(h.state().session.elevation.tenths(), 110, "{input}");
         }
         assert!(!h.state().session.unsaved());
+    }
+
+    #[test]
+    fn elevation_stepper_buttons_use_exact_tenths_and_clamp_at_limits() {
+        for scale in [1., 1.5] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = elevation_harness(root.path(), scale);
+            for (input, action, expected) in [
+                ("0.03", "Increase elevation", 13),
+                ("0.03", "Decrease elevation", -7),
+                ("1.17", "Increase elevation", 120),
+                ("-1.17", "Decrease elevation", -120),
+                ("1.2", "Increase elevation", 120),
+                ("-1.2", "Decrease elevation", -120),
+            ] {
+                begin_elevation_input(&mut h, input);
+                h.run();
+                h.key_press(Key::Enter);
+                h.run();
+                let (_, before) = h.state().canvas.drawn.unwrap();
+                let spin = h.get_by_role(Role::SpinButton).rect();
+                let up = h.get_by_role_and_label(Role::Button, "Increase elevation");
+                let down = h.get_by_role_and_label(Role::Button, "Decrease elevation");
+                assert!(up.rect().left() >= spin.right());
+                assert_eq!(up.rect().left(), down.rect().left());
+                assert!(up.rect().bottom() <= down.rect().top());
+                let button = h.get_by_role_and_label(Role::Button, action);
+                assert_eq!(
+                    button.accesskit_node().is_disabled(),
+                    input == "1.2" || input == "-1.2"
+                );
+                button.click();
+                h.run();
+                let (_, after) = h.state().canvas.drawn.unwrap();
+                assert_eq!((after.center, after.zoom), (before.center, before.zoom));
+                assert_eq!(
+                    h.state().session.elevation.tenths(),
+                    expected,
+                    "{scale}× {input}"
+                );
+                assert!(!h.state().session.unsaved());
+                assert!(h.state().session.map().dungeon().floors().is_empty());
+            }
+            assert!(h.query_by_role_and_label(Role::Button, "Zoom in").is_some());
+        }
+    }
+
+    #[test]
+    fn elevation_spinner_wraps_without_hiding_either_arrow_at_wide_preview_widths() {
+        for (pixels, scale) in [(vec2(1280., 720.), 1.), (vec2(1366., 768.), 1.5)] {
+            for fraction in [0.5, 0.6] {
+                let root = tempfile::tempdir().unwrap();
+                let editor = crate::shortcuts::tests::editor(root.path());
+                let size = pixels / scale;
+                let mut h = Harness::builder()
+                    .with_size(size)
+                    .with_pixels_per_point(scale)
+                    .build_ui_state(full_workspace, editor);
+                h.run();
+                let initial = map_frame(&h);
+                let divider = size.x * (1.0 - fraction);
+                drag_column(&mut h, initial.right() + 2.0, divider);
+                let frame = map_frame(&h);
+                assert!((frame.right() - divider).abs() <= 1.0 / scale, "{frame:?}");
+                let field = h.get_by_role(Role::SpinButton).rect();
+                let up = h.get_by_role_and_label(Role::Button, "Increase elevation");
+                let down = h.get_by_role_and_label(Role::Button, "Decrease elevation");
+                assert!(up.rect().left() >= field.right());
+                assert_eq!(up.rect().left(), down.rect().left());
+                assert!(up.rect().bottom() <= down.rect().top());
+                for rect in [field, up.rect(), down.rect()] {
+                    assert!(rect.left() >= frame.left() && rect.right() <= frame.right());
+                    assert!(rect.bottom() <= frame.top());
+                }
+                up.click();
+                h.run();
+                assert_eq!(h.state().session.elevation.tenths(), 10);
+                h.get_by_role_and_label(Role::Button, "Decrease elevation")
+                    .click();
+                h.run();
+                assert_eq!(h.state().session.elevation.tenths(), 0);
+                assert!(!h.state().session.unsaved());
+            }
+        }
+    }
+
+    #[test]
+    fn elevation_stepper_accesskit_return_to_base_updates_the_focused_draft_before_paint() {
+        for scale in [1., 1.5] {
+            for (draft, label, draft_value) in [
+                ("−0.1", "Increase elevation", -0.1),
+                ("0.1", "Decrease elevation", 0.1),
+            ] {
+                let root = tempfile::tempdir().unwrap();
+                let mut h = elevation_harness(root.path(), scale);
+                begin_elevation_input(&mut h, draft);
+                h.run();
+                let visible = |h: &Harness<'_, Editor>| {
+                    h.get_by_role(Role::SpinButton)
+                        .accesskit_node()
+                        .value()
+                        .unwrap()
+                        .replace('−', "-")
+                        .parse::<f64>()
+                        .unwrap()
+                };
+                assert_eq!(visible(&h), draft_value);
+                assert_eq!(h.state().session.elevation.tenths(), 0);
+                h.get_by_role_and_label(Role::Button, label)
+                    .click_accesskit();
+                h.run();
+                assert!(h.get_by_role(Role::SpinButton).is_focused());
+                assert_eq!(visible(&h), 0., "{scale}×: {draft} then {label}");
+                assert_eq!(h.state().session.elevation.tenths(), 0);
+                assert_eq!(h.state().session.revision(), 0);
+
+                let pos = tile_center(&h, 0, 0);
+                elevation_button(&mut h, pos, true);
+                h.step();
+                elevation_button(&mut h, pos, false);
+                h.run();
+                let session = &h.state().session;
+                assert_eq!(session.revision(), 1);
+                let floors = session.map().dungeon().floors();
+                assert_eq!(floors.len(), 1);
+                assert_eq!(floors.values().next().unwrap().level.tenths(), 0);
+            }
+        }
+    }
+
+    #[test]
+    fn elevation_stepper_uses_valid_draft_and_never_steps_from_invalid_text() {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = elevation_harness(root.path(), 1.);
+        begin_elevation_input(&mut h, "0.03");
+        h.run();
+        h.get_by_role_and_label(Role::Button, "Increase elevation")
+            .click();
+        h.run();
+        assert_eq!(h.state().session.elevation.tenths(), 13);
+        begin_elevation_input(&mut h, "0.121");
+        h.run();
+        h.get_by_role_and_label(Role::Button, "Decrease elevation")
+            .click();
+        h.run();
+        assert_eq!(h.state().session.elevation.tenths(), 13);
+        assert!(!h.state().session.unsaved());
+        assert!(h.state().session.map().dungeon().floors().is_empty());
     }
 
     const NEW_FLOORS: &str = "Smooth for new floors";

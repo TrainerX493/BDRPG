@@ -207,6 +207,93 @@ fn step(level: Elevation, delta: i32) -> Option<Elevation> {
     Elevation::from_tenths(ticks).filter(|&level| editable_elevation(level))
 }
 
+/// Pointer and accessibility shortcuts to the existing keyboard step.
+pub(super) fn stepper(
+    ui: &mut Ui,
+    field_id: Id,
+    height: &mut Elevation,
+    preview: Option<Elevation>,
+    enabled: bool,
+) -> Option<Elevation> {
+    // Both click targets share one ordinary toolbar row, like a numeric spinner.
+    // Stacking two standard-height button widgets changes the canvas viewport.
+    let row = ui.spacing().interact_size.y;
+    let (id, slot) = ui.allocate_space(egui::Vec2::splat(row));
+    let mut selected = None;
+    for (delta, upper, name) in [
+        (1, true, "Increase elevation"),
+        (-1, false, "Decrease elevation"),
+    ] {
+        let next = preview
+            .and_then(|level| step(level, delta))
+            .filter(|&level| Some(level) != preview);
+        let mut rect = slot;
+        if upper {
+            rect.max.y = slot.center().y - 0.5;
+        } else {
+            rect.min.y = slot.center().y + 0.5;
+        }
+        let arrow = ui.add_enabled(enabled && next.is_some(), |ui: &mut Ui| {
+            let arrow = ui.interact(rect, id.with(delta), egui::Sense::CLICK);
+            if ui.is_rect_visible(rect) {
+                let style = ui.style().interact(&arrow);
+                ui.painter().rect(
+                    rect,
+                    style.corner_radius,
+                    style.weak_bg_fill,
+                    style.bg_stroke,
+                    egui::StrokeKind::Inside,
+                );
+                let center = rect.center();
+                let tip = (rect.height() * 0.30).min(2.5) * if upper { -1.0 } else { 1.0 };
+                ui.painter().add(egui::Shape::convex_polygon(
+                    vec![
+                        center + egui::vec2(0.0, tip),
+                        center + egui::vec2(4.0, -tip),
+                        center + egui::vec2(-4.0, -tip),
+                    ],
+                    style.fg_stroke.color,
+                    egui::Stroke::NONE,
+                ));
+            }
+            arrow
+        });
+        arrow.widget_info(|| {
+            egui::WidgetInfo::labeled(egui::WidgetType::Button, arrow.enabled(), name)
+        });
+        if arrow.on_hover_text(name).clicked() {
+            selected = next;
+        }
+    }
+    if let Some(next) = selected {
+        *height = next;
+        refresh_stepper_draft(ui, field_id, next);
+        ui.ctx().request_repaint();
+    }
+    selected.or(preview)
+}
+
+// An accessible button click can leave the field focused. Record the
+// accepted button value even if it equals the previous committed height.
+fn refresh_stepper_draft(ui: &Ui, id: Id, level: Elevation) {
+    let draft_id = id.with("elevation_draft");
+    let Some(mut draft) = ui.data(|data| data.get_temp::<Draft>(draft_id)) else {
+        return;
+    };
+    let adjusted = formatted(ui, level);
+    if let Some((mut state, mut cursor)) = TextEditState::load(ui.ctx(), id)
+        .and_then(|state| state.cursor.char_range().map(|cursor| (state, cursor)))
+    {
+        write_adjusted_text(&mut draft.text, &mut cursor, adjusted.clone());
+        state.cursor.set_char_range(Some(cursor));
+        state.store(ui.ctx(), id);
+    }
+    draft.text = adjusted;
+    draft.base = level;
+    draft.edited = false;
+    ui.data_mut(|data| data.insert_temp(draft_id, draft));
+}
+
 // AccessKit nudges use the keyboard step, not DragValue's finer pointer speed.
 fn adjust_unfocused(ui: &Ui, id: Id, height: &mut Elevation, interactive: bool) -> bool {
     let mut resolved = false;
@@ -365,12 +452,12 @@ fn draft_boundary(event: &Event) -> bool {
 }
 
 #[derive(Default)]
-struct PrimaryGesture {
-    press: Option<usize>,
-    release: Option<usize>,
+pub(crate) struct PrimaryGesture {
+    pub(crate) press: Option<usize>,
+    pub(crate) release: Option<usize>,
 }
 
-fn single_primary_gesture(events: &[Event]) -> Option<PrimaryGesture> {
+pub(crate) fn single_primary_gesture(events: &[Event]) -> Option<PrimaryGesture> {
     let mut gesture = PrimaryGesture::default();
     for (idx, event) in events.iter().enumerate() {
         match event {

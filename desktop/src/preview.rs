@@ -20,6 +20,7 @@ use std::path::Path;
 struct View {
     image: Option<(Pose, TextureHandle)>,
     sampling: ViewSampling,
+    pitch: f64,
 }
 
 #[derive(Clone, Copy, Default, PartialEq)]
@@ -29,7 +30,14 @@ struct ViewSampling {
 }
 
 impl View {
-    fn show(&mut self, ui: &mut egui::Ui, map: &CompiledMap, pose: Pose, size: egui::Vec2) -> Rect {
+    fn show(
+        &mut self,
+        ui: &mut egui::Ui,
+        map: &CompiledMap,
+        pose: Pose,
+        pitch: f64,
+        size: egui::Vec2,
+    ) -> Rect {
         let pixels = size * ui.pixels_per_point();
         let width = (2. * pixels.x).ceil().clamp(16., 768.) as usize;
         let raster = [width, width * 9 / 16];
@@ -38,22 +46,18 @@ impl View {
         let samples = [pixels.x, pixels.y].map(|extent| (extent.round() as usize).max(1));
         let samples = std::array::from_fn(|axis| samples[axis].min(raster[axis]));
         let sampling = ViewSampling { raster, samples };
-        let render = || {
-            if samples == raster {
-                scene::render(map, pose.eye, pose.yaw, raster)
-            } else {
-                scene::render_sampled(map, pose.eye, pose.yaw, raster, samples)
-            }
-        };
+        let render = || scene::render_look(map, pose.eye, pose.yaw, pitch, raster, samples);
         let opts = egui::TextureOptions::LINEAR;
         let (previous, texture) = self.image.get_or_insert_with(|| {
             self.sampling = sampling;
+            self.pitch = pitch;
             (pose, ui.ctx().load_texture("preview", render(), opts))
         });
-        if *previous != pose || self.sampling != sampling {
+        if *previous != pose || self.pitch != pitch || self.sampling != sampling {
             texture.set(render(), opts);
             *previous = pose;
             self.sampling = sampling;
+            self.pitch = pitch;
         }
         ui.image((texture.id(), size)).rect
     }
@@ -144,7 +148,7 @@ impl Tour {
             return;
         }
         let size = vec2(width, width * 9. / 16.);
-        self.drawn = Some(self.view.show(ui, map, step.pose, size));
+        self.drawn = Some(self.view.show(ui, map, step.pose, 0., size));
         let state = match step.data["verdict"].as_str() {
             Some("start") => "Start",
             Some("turned") => "Turn",
@@ -207,7 +211,7 @@ fn the_dock_updates_one_texture_only_when_the_pose_or_pixel_width_changes() {
             yaw,
         };
         let output = ctx.run_ui(Default::default(), |ui| {
-            view.show(ui, &map, pose, vec2(width, width * 9. / 16.));
+            view.show(ui, &map, pose, 0., vec2(width, width * 9. / 16.));
         });
         let (_, texture) = view.image.as_ref().unwrap();
         let changed = output.textures_delta.set.contains_key(&texture.id());
@@ -331,7 +335,7 @@ fn draw_wall_preview_at(
         .unwrap()
         .native_pixels_per_point = Some(scale);
     ctx.run_ui(input, |ui| {
-        let rect = view.show(ui, map, pose, vec2(width, width * 9. / 16.));
+        let rect = view.show(ui, map, pose, 0., vec2(width, width * 9. / 16.));
         assert!((rect.width() * ui.pixels_per_point() - width * scale).abs() < 0.01);
     })
 }
@@ -477,4 +481,25 @@ fn the_capped_dock_refreshes_for_physical_pixels_not_just_texture_size_or_pose()
         output.drop_without_applying_deltas();
         assert_eq!(changed, refresh, "points={width}, scale={scale}");
     }
+}
+
+#[test]
+fn pure_pitch_refreshes_the_same_dock_texture_and_release_restores_the_frame() {
+    let (map, pose) = lateral_wall_preview(250, -36, 2);
+    let ctx = egui::Context::default();
+    let mut view = View::default();
+    let mut frames = Vec::new();
+    let mut first = None;
+    for pitch in [0., 0.5, -0.5, 0.] {
+        let output = ctx.run_ui(Default::default(), |ui| {
+            view.show(ui, &map, pose, pitch, vec2(160., 90.));
+        });
+        let id = view.image.as_ref().unwrap().1.id();
+        assert_eq!(*first.get_or_insert(id), id);
+        let egui::ImageData::Color(image) = &output.textures_delta.set[&id][0].image;
+        frames.push(image.clone());
+        output.drop_without_applying_deltas();
+    }
+    assert!(frames[0] != frames[1] && frames[1] != frames[2] && frames[0] != frames[2]);
+    assert_eq!(frames[0], frames[3]);
 }

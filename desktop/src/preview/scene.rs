@@ -1,10 +1,12 @@
-//! With yaw only, each column is one plan ray through the compiled geometry.
+//! A level camera shares one plan ray per column. Tilted views clip by row.
 use bdrpg::dungeon::{BoundaryKind, TransitionId};
 use bdrpg::navigation::{Block, CompiledMap, LinkId, Ramp, StairFlight};
 
 mod grade_walls;
+mod pitch;
 use bdrpg::spatial::Side;
 use bevy_egui::egui::{Color32, ColorImage};
+use pitch::Pitch;
 use std::ops::Range;
 
 const VOID: Color32 = Color32::from_rgb(28, 33, 43);
@@ -18,14 +20,16 @@ const FLOOR: [Color32; 2] = [
     Color32::from_rgb(138, 125, 106),
 ];
 
-pub(super) fn render(map: &CompiledMap, eye: [f64; 3], yaw: f64, size: [usize; 2]) -> ColorImage {
-    render_sampled(map, eye, yaw, size, size)
+#[cfg(test)]
+fn render(map: &CompiledMap, eye: [f64; 3], yaw: f64, size: [usize; 2]) -> ColorImage {
+    render_look(map, eye, yaw, 0., size, size)
 }
 
-pub(super) fn render_sampled(
+pub(super) fn render_look(
     map: &CompiledMap,
     eye: [f64; 3],
     yaw: f64,
+    pitch: f64,
     size: [usize; 2],
     samples: [usize; 2],
 ) -> ColorImage {
@@ -38,10 +42,15 @@ pub(super) fn render_sampled(
     let (sin, cos) = yaw.sin_cos();
     let width = size[0] as f64;
     let focal = 0.5 * width / 40_f64.to_radians().tan();
+    let pitch = Pitch::new(pitch);
     let rays = (0..size[0])
         .map(|x| {
             let offset = (x as f64 + 0.5 - width * 0.5) / focal;
-            [sin + cos * offset, -cos + sin * offset]
+            if pitch.is_some() {
+                [cos * offset, sin * offset]
+            } else {
+                [sin + cos * offset, -cos + sin * offset]
+            }
         })
         .collect();
     let mut frame = Frame {
@@ -53,6 +62,7 @@ pub(super) fn render_sampled(
         focal,
         far,
         rays,
+        pitch,
         elevation_increment: f64::from(dims.elevation_mm) / 1000.0,
         texels_per_pixel: std::array::from_fn(|axis| {
             size[axis] as f64 / samples[axis].clamp(1, size[axis]) as f64
@@ -229,6 +239,7 @@ struct Frame {
     focal: f64,
     far: f64,
     rays: Vec<[f64; 2]>,
+    pitch: Option<Pitch>,
     elevation_increment: f64,
     texels_per_pixel: [f64; 2],
 }
@@ -261,6 +272,9 @@ impl Frame {
     }
 
     fn project(&mut self, block: Block, material: Material, profile: Option<Profile>) {
+        if let Some(pitch) = self.pitch {
+            return self.project_pitched(block, material, profile, pitch);
+        }
         let (color, wall) = match material {
             Material::Wall(color) => (color, true),
             Material::Other(color) => (color, false),
@@ -503,26 +517,29 @@ impl WallGuides {
                 self.vertical_footprint + self.horizontal_footprint_per_meter * relative_y.abs();
             GuideBands::new(footprint.recip())
         };
-        if bands.major == 0.0 {
-            return face;
-        }
-        let height = world_y * self.tenths_per_meter;
-        let coverage = |line: f64, edge: f64| {
-            (edge - (height - line).abs() * bands.pixels_per_tenth).clamp(0.0, 1.0)
-        };
-        let whole = (height / GUIDES_PER_UNIT).round() * GUIDES_PER_UNIT;
-        let mut shade = bands.major * coverage(whole, 1.3);
-        if bands.minor > 0.0 {
-            let tenth = height.round();
-            if tenth != whole {
-                shade = shade.max(bands.minor * coverage(tenth, 1.1));
-            }
-        }
-        face.lerp_to_gamma(VOID, shade as f32)
+        bands.shade(face, world_y * self.tenths_per_meter)
     }
 }
 
 impl GuideBands {
+    fn shade(self, face: Color32, height: f64) -> Color32 {
+        if self.major == 0.0 {
+            return face;
+        }
+        let coverage = |line: f64, edge: f64| {
+            (edge - (height - line).abs() * self.pixels_per_tenth).clamp(0.0, 1.0)
+        };
+        let whole = (height / GUIDES_PER_UNIT).round() * GUIDES_PER_UNIT;
+        let mut shade = self.major * coverage(whole, 1.3);
+        if self.minor > 0.0 {
+            let tenth = height.round();
+            if tenth != whole {
+                shade = shade.max(self.minor * coverage(tenth, 1.1));
+            }
+        }
+        face.lerp_to_gamma(VOID, shade as f32)
+    }
+
     fn new(pixels_per_tenth: f64) -> Self {
         // Fade each fixed pitch separately instead of switching to a coarser grid.
         let fade = |pitch: f64| {
@@ -583,6 +600,90 @@ mod tests {
         let color = image[(col, row)];
         assert_ne!(color, VOID, "visible wall at height {y}");
         color.r()
+    }
+
+    #[test]
+    fn vertical_look_projects_the_floor_ceiling_and_rays_beyond_the_zenith() {
+        let size = [321, 181];
+        let center = (160, 90);
+        let room = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+                Edit::Paint(NodeId(2), Cell::new(0, 0, 12)),
+            ])
+            .unwrap()
+            .compile();
+        let eye = [1., 1.65, 1.9];
+        let look = |degrees: f64| render_look(&room, eye, 0., degrees.to_radians(), size, size);
+        assert_eq!(look(0.)[center], VOID);
+        // At 45° down the center ray hits the floor ahead at z=0.25.
+        // Looking up sees the underside of the stacked floor, not a shifted image.
+        let down = look(-45.)[center];
+        let up = look(65.)[center];
+        assert_ne!(down, VOID);
+        assert_ne!(up, VOID);
+        assert!(down.r() > up.r());
+
+        let behind = Dungeon::default()
+            .edited(&[Edit::Paint(NodeId(1), Cell::new(0, 1, 12))])
+            .unwrap()
+            .compile();
+        let up = |degrees: f64| {
+            render_look(
+                &behind,
+                [1., 1.65, 1.999],
+                0.,
+                degrees.to_radians(),
+                size,
+                size,
+            )
+        };
+        // 65° plus a 25.2° half-height reaches just behind the eye.
+        assert_ne!(up(65.)[(160, 0)], VOID);
+        assert_eq!(up(64.)[(160, 0)], VOID);
+    }
+
+    #[test]
+    fn looking_up_converges_vertical_edges_and_keeps_guides_at_world_heights() {
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+                wall(NodeId(1), Side::North, 1),
+            ])
+            .unwrap()
+            .compile();
+        let size = [321, 181];
+        let look = |pitch| render_look(&map, [1., 1.65, 2.1], 0., pitch, size, size);
+        let tilted = look(10_f64.to_radians());
+        // Two metres from the 2 m-wide face, its projected half-width
+        // narrows from about 100 px to 88 px going up the image.
+        for x in [66, 254] {
+            assert_eq!(tilted[(x, 20)], VOID);
+            assert_ne!(tilted[(x, 160)], VOID);
+        }
+        let center = |height: f64| look((height - 1.65).atan2(2.))[(160, 90)].r();
+        assert!(center(2.5) < center(2.75));
+        assert!(center(2.75) < center(2.625));
+    }
+
+    #[test]
+    fn pitching_down_hits_the_smooth_plane_or_the_stepped_front() {
+        let size = [321, 181];
+        let eye = [1., 1.65, 5.];
+        let center = |smooth, depth: f64, y: f64| {
+            let map = equal_rises(smooth, true).compile();
+            let pitch = (y - eye[1]).atan2(depth);
+            render_look(&map, eye, 0., pitch, size, size)[(160, 90)]
+        };
+        // The profile rises 0.075 m per metre, crossing a tile edge at z=0.
+        for (depth, height, color) in [(4.5_f64, 0.0375_f64, FLOOR[0]), (5.5, 0.1125, FLOOR[1])] {
+            let fog = depth.hypot(1.65 - height) / 48.;
+            let expected = color.lerp_to_gamma(VOID, (fog * (2. - fog)) as f32);
+            assert_eq!(center(true, depth, height), expected);
+        }
+        let fog = 5_f64.hypot(1.65 - 0.075) / 48.;
+        let expected = RISER.lerp_to_gamma(VOID, (fog * (2. - fog)) as f32);
+        assert_eq!(center(false, 5., 0.075), expected);
     }
 
     #[test]
