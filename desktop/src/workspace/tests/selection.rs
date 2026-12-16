@@ -505,7 +505,14 @@ fn number_fields_keep_delete_and_cut_from_the_first_click() {
             (Modifiers::NONE, egui::Key::Delete),
             (Modifiers::CTRL | Modifiers::COMMAND, egui::Key::X),
         ] {
-            for timing in ["press", "click", "release", "drag release", "focused"] {
+            for timing in [
+                "press",
+                "click",
+                "release",
+                "held",
+                "drag release",
+                "focused",
+            ] {
                 let root = tempfile::tempdir().unwrap();
                 let (mut h, _, _) = workspace(root.path());
                 select_hall(&mut h);
@@ -520,20 +527,30 @@ fn number_fields_keep_delete_and_cut_from_the_first_click() {
                     .center();
                 elevation_button(&mut h, pos, true);
                 match timing {
-                    "release" => h.step(),
+                    "release" | "held" => h.step(),
                     "drag release" => {
                         h.run();
                     }
                     _ => {}
                 }
-                if timing != "press" {
+                if !matches!(timing, "press" | "held") {
                     elevation_button(&mut h, pos, false);
                 }
                 if timing == "focused" {
                     h.run();
                     assert!(h.ctx.egui_wants_keyboard_input());
                 }
-                key(&mut h, modifiers, shortcut);
+                if timing == "held" {
+                    queue_key(&mut h, shortcut);
+                    h.step();
+                    assert!(h.ctx.input(
+                        |i| i.pointer.primary_down() && i.pointer.could_any_button_be_click()
+                    ));
+                    elevation_button(&mut h, pos, false);
+                    h.run();
+                } else {
+                    key(&mut h, modifiers, shortcut);
+                }
                 let session = &h.state().session;
                 assert_eq!(
                     session.map().dungeon(),
@@ -544,6 +561,157 @@ fn number_fields_keep_delete_and_cut_from_the_first_click() {
                 assert!(!session.can_undo() && !session.can_redo());
                 assert!(session.clipboard().is_none());
                 assert!(h.state().dialog.is_none());
+            }
+        }
+    }
+}
+
+/// Queues a key as the native adapter sends it, with Ctrl+X's Cut event.
+fn queue_key(h: &mut Harness<'_, Editor>, key: egui::Key) {
+    let modifiers = if key == egui::Key::X {
+        Modifiers::CTRL | Modifiers::COMMAND
+    } else {
+        Modifiers::NONE
+    };
+    for pressed in [true, false] {
+        h.input_mut().events.push(Event::Key {
+            key,
+            physical_key: Some(key),
+            pressed,
+            repeat: false,
+            modifiers,
+        });
+        if pressed && key == egui::Key::X {
+            h.input_mut().events.push(Event::Cut);
+        }
+    }
+}
+
+/// Shows and finds Elevation (0), the lowest (1) or highest (2) Range endpoint, or Find (3).
+fn field_center(h: &mut Harness<'_, Editor>, field: usize) -> egui::Pos2 {
+    if field == 3 {
+        h.get_by_label("Outliner").click();
+        h.run();
+        return h.get_by_role(Role::TextInput).rect().center();
+    }
+    h.get_by_label("Range").click();
+    h.run();
+    h.get_all_by_role(Role::SpinButton)
+        .nth(field)
+        .unwrap()
+        .rect()
+        .center()
+}
+
+#[test]
+fn keys_before_escape_stay_in_a_field_and_keys_after_it_reach_the_map() {
+    for scale in [1., 1.5] {
+        for field in 0..4 {
+            for shortcut in [egui::Key::Delete, egui::Key::X] {
+                for order in ["batched", "split", "opening click", "escape first"] {
+                    let root = tempfile::tempdir().unwrap();
+                    let (mut h, _, _) = workspace(root.path());
+                    h.set_size(vec2(1366., 768.) / scale);
+                    h.run();
+                    select_hall(&mut h);
+                    let pos = field_center(&mut h, field);
+                    h.hover_at(pos);
+                    h.run();
+                    elevation_button(&mut h, pos, true);
+                    if order != "opening click" {
+                        h.step();
+                        elevation_button(&mut h, pos, false);
+                        h.run();
+                        let text = if field == 3 { "2" } else { "0.12" };
+                        h.input_mut().events.push(Event::Text(text.into()));
+                        key(&mut h, Modifiers::COMMAND | Modifiers::CTRL, egui::Key::A);
+                        assert!(h.ctx.egui_wants_keyboard_input());
+                    } else {
+                        elevation_button(&mut h, pos, false);
+                    }
+                    if order == "escape first" {
+                        queue_key(&mut h, egui::Key::Escape);
+                    }
+                    queue_key(&mut h, shortcut);
+                    if order == "split" {
+                        h.run();
+                    }
+                    if order != "escape first" {
+                        queue_key(&mut h, egui::Key::Escape);
+                    }
+                    h.run();
+                    let case = format!("{scale}× field {field} {shortcut:?} {order}");
+                    let s = &h.state().session;
+                    if order == "escape first" {
+                        assert_eq!(floors(&h), 0, "{case}");
+                        assert_eq!(s.revision(), 1, "{case}");
+                        assert_eq!(s.clipboard().is_some(), shortcut == egui::Key::X, "{case}");
+                    } else {
+                        assert_eq!(floors(&h), 6, "{case}");
+                        assert_eq!(s.revision(), 0, "{case}");
+                        assert!(!s.can_undo() && s.clipboard().is_none(), "{case}");
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn number_fields_keep_a_key_or_paste_sent_with_their_opening_click() {
+    for field in 0..3 {
+        for wait in [false, true] {
+            for paste in [false, true] {
+                let root = tempfile::tempdir().unwrap();
+                let (mut h, _, _) = workspace(root.path());
+                select_hall(&mut h);
+                key(&mut h, Modifiers::COMMAND, egui::Key::C);
+                let at = field_center(&mut h, field);
+                h.hover_at(at);
+                h.run();
+                elevation_button(&mut h, at, true);
+                h.step();
+                elevation_button(&mut h, at, false);
+                if wait {
+                    h.run();
+                    assert!(h.ctx.egui_wants_keyboard_input());
+                }
+                let first = if paste {
+                    egui::Key::V
+                } else {
+                    egui::Key::Minus
+                };
+                let modifiers = if paste {
+                    Modifiers::CTRL | Modifiers::COMMAND
+                } else {
+                    Modifiers::NONE
+                };
+                h.input_mut().events.push(if paste {
+                    Event::Paste("0.57".into())
+                } else {
+                    Event::Text("-".into())
+                });
+                for pressed in [true, false] {
+                    h.input_mut().events.push(Event::Key {
+                        key: first,
+                        physical_key: Some(first),
+                        pressed,
+                        repeat: false,
+                        modifiers,
+                    });
+                }
+                h.step();
+                if !paste {
+                    h.input_mut().events.push(Event::Text("0.12".into()));
+                }
+                h.run();
+                key(&mut h, Modifiers::NONE, egui::Key::Enter);
+                let editor = h.state();
+                let (lo, hi) = editor.canvas.selecting.range.unwrap();
+                let value = [editor.session.elevation, lo, hi][field].tenths();
+                let case = format!("field {field}, wait {wait}, paste {paste}");
+                assert_eq!(value, if paste { 57 } else { -12 }, "{case}");
+                assert!(!editor.canvas.selecting.pasting(), "{case}");
             }
         }
     }

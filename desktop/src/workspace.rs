@@ -18,8 +18,10 @@ use bevy_egui::egui::{
 pub(super) use diagnostics::Diagnostics;
 use editor_model::{BrushShape, BrushSize, FillMode, Session, Tool};
 pub(crate) use elevation::{
-    claim_elevation_click_text, discard_cancelled_elevation_keys, resume_elevation_tab,
+    claim_elevation_click_text, click_text_start, escape_press, keyboard_edit,
+    resume_elevation_tab, tab_press,
 };
+pub(crate) use inventory::find_id;
 pub(super) use inventory::Inventory;
 pub(super) use tabs::MapTabs;
 

@@ -287,7 +287,7 @@ pub(super) fn allowed(ctx: &egui::Context, editor: &Editor) -> bool {
         && editor.canvas.blocked_map_press_pass != Some(ctx.cumulative_pass_nr())
 }
 
-fn find_id() -> egui::Id {
+pub(crate) fn find_id() -> egui::Id {
     egui::Id::new("outliner_find")
 }
 
@@ -376,17 +376,22 @@ fn find_press(ctx: &egui::Context, held: bool) -> Option<FindPress> {
 }
 
 impl Editor {
-    pub(crate) fn focus_pressed_find(&mut self, ctx: &egui::Context) {
-        let pass = ctx.cumulative_pass_nr();
-        let owner = self.session.map_id();
-        let visible = self.left_open
+    /// Find is drawn and may take a press this pass.
+    pub(crate) fn find_shown(&self, ctx: &egui::Context) -> bool {
+        self.left_open
             && self
                 .inventory
                 .as_ref()
                 .and_then(|inventory| inventory.source)
-                .is_some_and(|(map, _)| map == owner)
+                .is_some_and(|(map, _)| map == self.session.map_id())
             && !self.session.map().dungeon().floors().is_empty()
             && allowed(ctx, self)
+    }
+
+    pub(crate) fn focus_pressed_find(&mut self, ctx: &egui::Context) {
+        let pass = ctx.cumulative_pass_nr();
+        let owner = self.session.map_id();
+        let visible = self.find_shown(ctx)
             && ctx.input(|input| {
                 input.focused
                     && !input.key_pressed(egui::Key::Escape)

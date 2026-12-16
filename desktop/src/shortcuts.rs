@@ -215,24 +215,120 @@ pub fn route(ctx: &egui::Context, editor: &mut Editor) {
     route_native(ctx, editor, None);
 }
 
-// DragValue claims focus on release, after shortcuts have already run.
-fn pressing_number(ctx: &egui::Context, editor: &Editor) -> bool {
+pub(crate) struct OpeningKeys {
+    field: egui::Id,
+    pass: u64,
+    keys: Vec<Event>,
+}
+
+/// A field owns an update's keys from its start if it was focused or still pressed
+/// then, or else from its own press or click, until Escape or a click elsewhere ends
+/// its focus. Returns the rectangles of the field owning the start and of a pressed one.
+// Egui clears focus on Escape before shortcuts run, and DragValue takes focus
+// only when drawn after its click. Find takes focus on its own press, which must
+// start the batch, since a batch can end over Find after a click elsewhere.
+fn field_ownership(
+    ctx: &egui::Context,
+    editor: &Editor,
+    could_click: bool,
+) -> (Option<egui::Rect>, Option<egui::Rect>) {
     use egui::PointerButton::Primary;
 
-    ctx.input(|i| {
-        i.pointer.primary_pressed()
-            || (i.pointer.primary_released() && i.pointer.could_any_button_be_click())
-    }) && editor.number_fields.iter().any(|&id| {
-        ctx.read_response(id).is_some_and(|field| {
-            field.enabled()
-                && (field.clicked_by(Primary)
-                    || field.drag_stopped_by(Primary)
-                    || field.is_pointer_button_down_on())
+    let focused = editor
+        .number_fields
+        .iter()
+        .copied()
+        .chain([crate::workspace::find_id()])
+        .find(|&id| ctx.memory(|mem| mem.had_focus_last_frame(id)))
+        .map(|id| {
+            ctx.read_response(id)
+                .map_or(egui::Rect::NOTHING, |r| r.interact_rect)
+        });
+    let first_press = ctx
+        .input(|i| {
+            i.events.iter().find_map(|event| match *event {
+                Event::PointerButton {
+                    pos,
+                    button: Primary,
+                    pressed,
+                    ..
+                } => Some(pressed.then_some(pos)),
+                _ => None,
+            })
         })
-    })
+        .flatten();
+    let number = editor.number_fields.iter().find_map(|&id| {
+        let field = ctx.read_response(id)?;
+        (field.enabled()
+            && (field.clicked_by(Primary)
+                || could_click
+                    && (field.is_pointer_button_down_on() || field.drag_stopped_by(Primary))))
+        .then_some(field.interact_rect)
+    });
+    let pressed = number.or_else(|| {
+        let find = ctx.read_response(crate::workspace::find_id())?;
+        (editor.find_shown(ctx) && find.enabled() && find.interact_rect.contains(first_press?))
+            .then_some(find.interact_rect)
+    });
+    (
+        focused.or(number.filter(|_| first_press.is_none())),
+        pressed,
+    )
+}
+
+// A clicked DragValue edits its text only from the next pass. Give it the keys
+// sent after the click then, unless Escape or Tab moved the focus first.
+fn claim_opening_keys(ctx: &egui::Context, editor: &mut Editor) {
+    use crate::workspace::{click_text_start, escape_press, keyboard_edit, tab_press};
+
+    for &field in &editor.number_fields {
+        let Some(start) = ctx.read_response(field).and_then(|r| click_text_start(&r)) else {
+            continue;
+        };
+        let keys = ctx.input_mut(|input| {
+            (!input.events[start..]
+                .iter()
+                .any(|e| escape_press(e) || tab_press(e)))
+            .then(|| {
+                input
+                    .events
+                    .extract_if(start.., |e| keyboard_edit(e))
+                    .collect()
+            })
+        });
+        if let Some(keys) = keys {
+            editor.opening_keys = Some(OpeningKeys {
+                field,
+                pass: ctx.cumulative_pass_nr(),
+                keys,
+            });
+            ctx.request_repaint();
+        }
+        return;
+    }
+}
+
+fn deliver_opening_keys(ctx: &egui::Context, editor: &mut Editor) {
+    let Some(OpeningKeys {
+        field,
+        pass,
+        mut keys,
+    }) = editor.opening_keys.take()
+    else {
+        return;
+    };
+    if pass.checked_add(1) == Some(ctx.cumulative_pass_nr())
+        && ctx.memory(|mem| mem.has_focus(field))
+    {
+        ctx.input_mut(|input| {
+            keys.append(&mut input.events);
+            input.events = keys;
+        });
+    }
 }
 
 pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&HeldKeys>) {
+    deliver_opening_keys(ctx, editor);
     editor.focus_pressed_find(ctx);
     let input_allowed = editor.was_focused && editor.dialog.is_none() && editor.renaming.is_none();
     let can_open_elevation = input_allowed
@@ -242,11 +338,6 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
     let elevation_click = can_open_elevation
         && crate::workspace::claim_elevation_click_text(ctx, editor.session.map_id());
     if can_open_elevation && !elevation_click {
-        crate::workspace::discard_cancelled_elevation_keys(
-            ctx,
-            editor.session.map_id(),
-            &editor.canvas,
-        );
         crate::workspace::resume_elevation_tab(ctx, editor.session.map_id());
     }
     if !input_allowed || elevation_click || ctx.egui_wants_keyboard_input() {
@@ -257,8 +348,11 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
         }
         return;
     }
-    let number_click = pressing_number(ctx, editor);
-    let mut editing_number = false;
+    let could_click = ctx.input(|i| i.pointer.could_any_button_be_click());
+    let (mut owner, pressed) = field_ownership(ctx, editor, could_click);
+    if pressed.is_some() {
+        claim_opening_keys(ctx, editor);
+    }
     let mut actions = Vec::new();
     let pass = ctx.cumulative_pass_nr();
     let was_drawing = editor.session.stroke().is_some()
@@ -275,28 +369,33 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
     let mut run_held = preview && keys.is_some_and(|keys| editor.keymap.run_held(keys));
     ctx.input_mut(|input| {
         input.events.retain(|event| {
-            if number_click
-                && matches!(
-                    event,
-                    Event::PointerButton {
-                        button: egui::PointerButton::Primary,
-                        ..
-                    }
-                )
+            // Escape or a click elsewhere ends a field's focus.
+            if let Event::PointerButton {
+                pos,
+                button: egui::PointerButton::Primary,
+                pressed: down,
+                ..
+            } = *event
             {
-                editing_number = true;
+                if pressed.is_some() {
+                    owner = pressed;
+                } else if !down && could_click && owner.is_some_and(|field| !field.contains(pos)) {
+                    owner = None;
+                }
             }
-            let Some(key) = press(event) else { return true };
-            if key.logical_key == Key::Escape {
-                editing_number = false;
+            if crate::workspace::escape_press(event) {
+                owner = None;
+            }
+            if press(event).is_some_and(|key| key.logical_key == Key::Escape) {
                 editor.canvas.blocked_map_press_pass = Some(pass);
                 editor.session.cancel_stroke();
                 editor.canvas.selecting.escape();
                 return true;
             }
-            if editing_number {
+            if owner.is_some() {
                 return true;
             }
+            let Some(key) = press(event) else { return true };
             if let Some(binding) = editor.keymap.bindings.iter().find(|b| b.shortcut == key) {
                 if !preview && matches!(binding.action, Action::Preview(_)) {
                     return true;
