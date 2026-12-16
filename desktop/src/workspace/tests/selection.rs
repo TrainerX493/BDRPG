@@ -741,7 +741,13 @@ fn number_fields_keep_a_key_or_paste_sent_with_their_opening_click() {
 fn number_fields_type_keys_sent_while_held_and_a_drag_drops_them() {
     for field in 0..3 {
         for shortcut in [egui::Key::Delete, egui::Key::X] {
-            for timing in ["batched", "release later", "typed later", "held"] {
+            for timing in [
+                "batched",
+                "release later",
+                "typed later",
+                "held",
+                "long hold",
+            ] {
                 for drag in [false, true] {
                     let root = tempfile::tempdir().unwrap();
                     let (mut h, _, _) = workspace(root.path());
@@ -750,6 +756,12 @@ fn number_fields_type_keys_sent_while_held_and_a_drag_drops_them() {
                     h.hover_at(at);
                     h.run();
                     let before = h.state().session.map().dungeon().clone();
+                    let value = |h: &Harness<'_, Editor>| {
+                        let editor = h.state();
+                        let (lo, hi) = editor.canvas.selecting.range.unwrap();
+                        [editor.session.elevation, lo, hi][field].tenths()
+                    };
+                    let start = value(&h);
                     let far = at + vec2(40., 0.);
                     elevation_button(&mut h, at, true);
                     if drag && timing == "held" {
@@ -758,11 +770,15 @@ fn number_fields_type_keys_sent_while_held_and_a_drag_drops_them() {
                     if matches!(timing, "typed later" | "held") {
                         h.step();
                     }
+                    if timing == "long hold" {
+                        // Past egui's 0.8 s click limit.
+                        h.run_steps(4);
+                    }
                     h.input_mut().events.push(Event::Text("-".into()));
                     queue_key(&mut h, egui::Key::Minus);
                     queue_key(&mut h, shortcut);
                     h.input_mut().events.push(Event::Text("0.12".into()));
-                    if matches!(timing, "release later" | "held") {
+                    if matches!(timing, "release later" | "held" | "long hold") {
                         h.step();
                     }
                     elevation_button(&mut h, if drag { far } else { at }, false);
@@ -771,13 +787,13 @@ fn number_fields_type_keys_sent_while_held_and_a_drag_drops_them() {
                     let s = &h.state().session;
                     assert_eq!(s.map().dungeon(), &before, "{case}");
                     assert!(!s.can_undo() && s.clipboard().is_none(), "{case}");
-                    assert_eq!(h.ctx.egui_wants_keyboard_input(), !drag, "{case}");
-                    if !drag {
+                    let typed = !drag && timing != "long hold";
+                    assert_eq!(h.ctx.egui_wants_keyboard_input(), typed, "{case}");
+                    if typed {
                         key(&mut h, Modifiers::NONE, egui::Key::Enter);
-                        let editor = h.state();
-                        let (lo, hi) = editor.canvas.selecting.range.unwrap();
-                        let value = [editor.session.elevation, lo, hi][field];
-                        assert_eq!(value.tenths(), -12, "{case}");
+                        assert_eq!(value(&h), -12, "{case}");
+                    } else if !drag {
+                        assert_eq!(value(&h), start, "{case}");
                     }
                 }
             }
