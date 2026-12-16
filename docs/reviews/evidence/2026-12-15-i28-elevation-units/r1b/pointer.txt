@@ -1,0 +1,15 @@
+Desktop editor | isolated native canvas smoke | SHA-256 digests
+Commit 1fc4fc0c81da3c5b5c359b495a9655043a1a9e1b
+Tree 7002cbcf8ff674f6611591eb482b19e48b849d5a
+Release 6044d9f2d050f991deacbba4e591b988e339432a96ac68ae40d7f7b487a86eeb
+Empty Grid (synthetic) 1fb086271f37605c553c33c10fb8eec0aafbe561eda0fbb6b36e7137b2fc0393
+Dark, elevation 0, view 0.5,0.5,36. One fresh headless Sway window per UI scale.
+Checks: Map View; Saved revision 0; Unsaved revision 1 after each gesture;
+changed canvas pixels between frames; fixture unchanged. No save or key input.
+1280x720 at 1.0x UI: left Floor stroke, middle pan, wheel zoom (-3).
+  Input trace 813fbf33728c3bf3b28840de0efb0152485f32cdc94608ae262fbcb7adf43fec
+  Result 8350abd20e8d779a91d85ddda0deca540f27ad977dde858f0b54fbf07b2a9cd7
+1366x768 at 1.5x UI: left Floor stroke, middle pan, wheel zoom (-3).
+  Input trace a87484d22b3d3bf07be76fe80a0b6bb605a61ec9813b710d913f4715815ee396
+  Result 9f0faa50eaafdb163a85da62884061059beffec9386336c6ebbf4c7649187440
+Combined result 82bc6c5e72b04e40ede19f7cd5cc9f56c4f6eff72bdbdd9966a909298872e54b

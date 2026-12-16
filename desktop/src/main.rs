@@ -3,6 +3,7 @@ mod canvas;
 mod capture;
 mod diagnoses;
 mod dialogs;
+mod elevation;
 mod folder_picker;
 mod input;
 mod inspect;

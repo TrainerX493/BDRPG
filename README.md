@@ -33,7 +33,7 @@ Take a look around without editing the map:
 
 1. Choose **View → Frame map**. At elevation **0**, look for the passage at the bottom centre. It leads through a door to the square gap in the middle of the abbey.
 2. Right-click in **Map View** to open the **Quick Tool Palette** (default shortcut: **P**). Choose **Door**, then hover over a floor edge without a door. A yellow outline shows where the door would go. Don’t left-click the map.
-3. Above the map, set **Elevation** to **4**. The raised 3×3 chamber sits over the gap. Set **Elevation** back to **0** to see the two wings again.
+3. Above the map, set **Elevation** to **0.4** (1 m). The raised 3×3 chamber sits over the gap. Set **Elevation** back to **0** to see the two wings again.
 4. In **Preview**, choose **Play**. Press **Up** five times, one step at a time. Watch the gold marker pass through the door and climb the stairs to Tile Space #173. Turn **Left**, **Pause**, then **Resume**. Choose **Stop** to clear the marker.
 
 ## Record a first-person walk
@@ -51,7 +51,7 @@ Open `.evidence/take-a/tour.mp4`. Watch the gold marker pause at a locked door, 
 
 ## Walk under a bridge and back over it
 
-Culvert Crossing is a small walled culvert with a footbridge across it. The culvert floor under the bridge (#35) and the deck above it (#135) are separate Tile Spaces in the same cell. From the repository root, with a new folder name:
+Culvert Crossing is a small walled culvert with a footbridge across it. The culvert floor under the bridge (#35) and the deck above it (#135) are separate Tile Spaces in the same cell. The deck reads **1.2** in the editor (3 m above the culvert floor). From the repository root, with a new folder name:
 
 ```sh
 mkdir -p target && cargo run --example bridge_project -- target/culvert-crossing

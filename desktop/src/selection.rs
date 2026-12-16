@@ -1,13 +1,14 @@
 //! Rectangle selection, the clipboard commands and the paste preview on the Map View (S6, #46).
 use crate::canvas::View;
 use crate::dialogs::Dialog;
+use crate::elevation::display_elevation;
 use crate::Editor;
 use bdrpg::project::MapId;
 use bdrpg::spatial::{Edge, Elevation};
 use bevy_egui::egui::{self, pos2, vec2, Align, Align2, Color32, FontId, Mesh, Rect, Stroke};
 use editor_model::{
-    CellRect, Contents, Filter, Levels, PasteError, Placement, Removal, RemoveError, Selection,
-    Session, SideState,
+    CellRect, Contents, Filter, Levels, PasteError, Placement, Problem, Removal, RemoveError,
+    Selection, Session, SideState,
 };
 use std::collections::BTreeMap;
 
@@ -454,14 +455,30 @@ pub fn describe(area: CellRect, contents: &Contents) -> String {
     )
 }
 
+fn paste_problem(problem: Problem) -> String {
+    match problem {
+        Problem::Occupied(cell) => format!(
+            "a floor is already at {}, {} elevation {}",
+            cell.x,
+            cell.z,
+            display_elevation(cell.level)
+        ),
+        Problem::NotEditable(cell) => format!(
+            "elevation {} is outside the editable elevations",
+            display_elevation(cell.level)
+        ),
+        _ => problem.to_string(),
+    }
+}
+
 fn readout(orientation: editor_model::Orientation, placement: &Placement) -> String {
     let mut text = format!("{}°", orientation.degrees());
     if orientation.mirrored {
         text += " mirrored";
     }
-    text += &format!(" · elevation {}", placement.level);
+    text += &format!(" · elevation {}", display_elevation(placement.level));
     if let Some(problem) = placement.problems.first() {
-        text += &format!(" · can't paste: {problem}");
+        text += &format!(" · can't paste: {}", paste_problem(*problem));
     }
     text
 }
@@ -599,7 +616,9 @@ pub fn place(
             Some("Nothing to add there: everything in the copy is already in place".into())
         }
         Err(PasteError::Empty) => Some("Copy or cut a selection first".into()),
-        Err(PasteError::Blocked(problem)) => Some(format!("Can't paste there: {problem}")),
+        Err(PasteError::Blocked(problem)) => {
+            Some(format!("Can't paste there: {}", paste_problem(problem)))
+        }
         Err(PasteError::Edit(err)) => Some(format!("Paste rejected: {err}")),
     }
 }

@@ -219,26 +219,37 @@ pub fn route(ctx: &egui::Context, editor: &mut Editor) {
 fn pressing_number(ctx: &egui::Context, editor: &Editor) -> bool {
     use egui::PointerButton::Primary;
 
-    ctx.input(|i| i.pointer.primary_down() || i.pointer.primary_released())
-        && editor.number_fields.iter().any(|&id| {
-            ctx.interaction_snapshot(|hit| {
-                hit.hovered.contains(&id) || hit.drag_stopped == Some(id)
-            }) && ctx.read_response(id).is_some_and(|field| {
-                field.clicked_by(Primary)
+    ctx.input(|i| {
+        i.pointer.primary_pressed()
+            || (i.pointer.primary_released() && i.pointer.could_any_button_be_click())
+    }) && editor.number_fields.iter().any(|&id| {
+        ctx.read_response(id).is_some_and(|field| {
+            field.enabled()
+                && (field.clicked_by(Primary)
                     || field.drag_stopped_by(Primary)
-                    || field.is_pointer_button_down_on()
-            })
+                    || field.is_pointer_button_down_on())
         })
+    })
 }
 
 pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&HeldKeys>) {
     editor.focus_pressed_find(ctx);
-    if !editor.was_focused
-        || editor.dialog.is_some()
-        || editor.renaming.is_some()
-        || ctx.egui_wants_keyboard_input()
-        || pressing_number(ctx, editor)
-    {
+    let input_allowed = editor.was_focused && editor.dialog.is_none() && editor.renaming.is_none();
+    let can_open_elevation = input_allowed
+        && !editor.canvas.palette_open()
+        && editor.session.stroke().is_none()
+        && !egui::Popup::is_any_open(ctx);
+    let elevation_click = can_open_elevation
+        && crate::workspace::claim_elevation_click_text(ctx, editor.session.map_id());
+    if can_open_elevation && !elevation_click {
+        crate::workspace::discard_cancelled_elevation_keys(
+            ctx,
+            editor.session.map_id(),
+            &editor.canvas,
+        );
+        crate::workspace::resume_elevation_tab(ctx, editor.session.map_id());
+    }
+    if !input_allowed || elevation_click || ctx.egui_wants_keyboard_input() {
         editor.play.hold_run(&editor.session, false);
         if ctx.text_edit_focused() && !matches!(editor.dialog, Some(dialogs::Dialog::Shortcuts(_)))
         {
@@ -246,6 +257,8 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
         }
         return;
     }
+    let number_click = pressing_number(ctx, editor);
+    let mut editing_number = false;
     let mut actions = Vec::new();
     let pass = ctx.cumulative_pass_nr();
     let was_drawing = editor.session.stroke().is_some()
@@ -262,11 +275,26 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
     let mut run_held = preview && keys.is_some_and(|keys| editor.keymap.run_held(keys));
     ctx.input_mut(|input| {
         input.events.retain(|event| {
+            if number_click
+                && matches!(
+                    event,
+                    Event::PointerButton {
+                        button: egui::PointerButton::Primary,
+                        ..
+                    }
+                )
+            {
+                editing_number = true;
+            }
             let Some(key) = press(event) else { return true };
             if key.logical_key == Key::Escape {
+                editing_number = false;
                 editor.canvas.blocked_map_press_pass = Some(pass);
                 editor.session.cancel_stroke();
                 editor.canvas.selecting.escape();
+                return true;
+            }
+            if editing_number {
                 return true;
             }
             if let Some(binding) = editor.keymap.bindings.iter().find(|b| b.shortcut == key) {

@@ -597,10 +597,13 @@ fn paste_previews_the_draft_elevation_before_the_first_click() {
     begin_elevation_input(&mut h, "1");
     assert_eq!(caption(&mut h), "0° · elevation 1");
     click(&mut h, spot, PointerButton::Primary);
-    assert_eq!(h.state().session.elevation, Elevation::from_level(1));
+    assert_eq!(h.state().session.elevation, Elevation::from_level(10));
     assert_eq!(floors(&h), 12);
     assert_eq!(h.state().session.revision(), 1);
-    assert!(caption(&mut h).starts_with("0° · elevation 1 · can't paste"));
+    assert_eq!(
+        caption(&mut h),
+        "0° · elevation 1 · can't paste: a floor is already at 0, 0 elevation 1"
+    );
 }
 
 #[test]
@@ -719,4 +722,24 @@ fn selection_and_clash_readouts_fit_the_narrow_map_view() {
             "{label}"
         );
     }
+}
+
+#[test]
+fn range_endpoints_use_the_same_hundredths_as_elevation() {
+    let root = tempfile::tempdir().unwrap();
+    let (mut h, _, _) = workspace(root.path());
+    select_hall(&mut h);
+    h.get_by_label("Range").click();
+    h.run();
+    for (field, text) in [(1, "-0.12"), (2, "0.07")] {
+        h.get_all_by_role(Role::SpinButton)
+            .nth(field)
+            .unwrap()
+            .click();
+        h.run();
+        h.input_mut().events.push(Event::Text(text.into()));
+        key(&mut h, Modifiers::NONE, egui::Key::Enter);
+    }
+    let (lo, hi) = h.state().canvas.selecting.range.unwrap();
+    assert_eq!((lo.tenths(), hi.tenths()), (-12, 7));
 }

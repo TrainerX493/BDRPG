@@ -53,7 +53,7 @@ pub(super) fn render_sampled(
         focal,
         far,
         rays,
-        elevation: f64::from(dims.elevation_mm) / 1000.0,
+        elevation_increment: f64::from(dims.elevation_mm) / 1000.0,
         texels_per_pixel: std::array::from_fn(|axis| {
             size[axis] as f64 / samples[axis].clamp(1, size[axis]) as f64
         }),
@@ -229,7 +229,7 @@ struct Frame {
     focal: f64,
     far: f64,
     rays: Vec<[f64; 2]>,
-    elevation: f64,
+    elevation_increment: f64,
     texels_per_pixel: [f64; 2],
 }
 
@@ -333,7 +333,7 @@ impl Frame {
                     (dz, self.sin)
                 };
                 WallGuides::new(
-                    self.elevation,
+                    self.elevation_increment,
                     self.focal,
                     enter,
                     self.texels_per_pixel,
@@ -408,8 +408,8 @@ impl Frame {
                             } else {
                                 courses(
                                     face,
-                                    world_y / self.elevation,
-                                    enter / (self.focal * self.elevation),
+                                    world_y / self.elevation_increment,
+                                    enter / (self.focal * self.elevation_increment),
                                 )
                             }
                         }
@@ -443,7 +443,7 @@ fn slab(min: f64, max: f64, direction: f64) -> (f64, f64) {
     }
 }
 
-const TENTHS_PER_LEVEL: f64 = 10.0;
+const GUIDES_PER_UNIT: f64 = 10.0;
 
 struct WallGuides {
     tenths_per_meter: f64,
@@ -461,14 +461,14 @@ struct GuideBands {
 
 impl WallGuides {
     fn new(
-        elevation: f64,
+        tenth_pitch: f64,
         focal: f64,
         depth: f64,
         texels_per_pixel: [f64; 2],
         normal_ray: f64,
         normal_right: f64,
     ) -> Self {
-        let tenths_per_meter = TENTHS_PER_LEVEL / elevation;
+        let tenths_per_meter = tenth_pitch.recip();
         // On a vertical face at constant X or Z, depth is inversely proportional
         // to the ray's normal component. Bound that change across a half pixel
         // as well as the ordinary vertical change. If it spans the vanishing
@@ -510,7 +510,7 @@ impl WallGuides {
         let coverage = |line: f64, edge: f64| {
             (edge - (height - line).abs() * bands.pixels_per_tenth).clamp(0.0, 1.0)
         };
-        let whole = (height / TENTHS_PER_LEVEL).round() * TENTHS_PER_LEVEL;
+        let whole = (height / GUIDES_PER_UNIT).round() * GUIDES_PER_UNIT;
         let mut shade = bands.major * coverage(whole, 1.3);
         if bands.minor > 0.0 {
             let tenth = height.round();
@@ -532,7 +532,7 @@ impl GuideBands {
         Self {
             pixels_per_tenth,
             minor: 0.25 * fade(pixels_per_tenth),
-            major: 0.48 * fade(pixels_per_tenth * TENTHS_PER_LEVEL),
+            major: 0.48 * fade(pixels_per_tenth * GUIDES_PER_UNIT),
         }
     }
 }
@@ -586,11 +586,12 @@ mod tests {
     }
 
     #[test]
-    fn close_wall_guides_count_five_intervals_per_half_level() {
+    fn wall_guides_count_ten_intervals_in_one_displayed_unit() {
         for elevation_mm in [250, 300] {
             let dims = Dimensions {
                 cell_mm: 750,
                 door_width_mm: 600,
+                wall_height_mm: 4200,
                 elevation_mm,
                 ..Dimensions::default()
             };
@@ -600,10 +601,7 @@ mod tests {
                 Edit::Paint(NodeId(1), at(0, 0, 0)),
                 Edit::Paint(NodeId(2), at(1, 0, 5)),
                 Edit::Paint(NodeId(3), at(2, 0, 10)),
-                Edit::Paint(
-                    observer,
-                    at(1, 3, if elevation_mm == 250 { -36 } else { -30 }),
-                ),
+                Edit::Paint(observer, at(1, 5, 0)),
             ];
             for x in -1..=2 {
                 let id = (x + 6) as u64;
@@ -625,15 +623,15 @@ mod tests {
                 let mut eye = map.standing_center(observer).unwrap();
                 eye[1] += f64::from(dims.eye_mm) / 1000.;
                 let image = render(&map, eye, 0., [769, 433]);
-                let pitch = f64::from(elevation_mm) / 10_000.;
-                let sample = |n: f64| wall_sample(&image, eye, 2.525, -0.25, n * pitch);
+                let pitch = f64::from(elevation_mm) / 1000.;
+                let sample = |n: f64| wall_sample(&image, eye, 4.025, -0.25, n * pitch);
                 let marks: Vec<_> = (0..=10)
                     .map(|i| {
                         let mark = sample(f64::from(i));
                         let gap = sample(f64::from(i) + 0.5);
                         assert!(
                             mark + 6 < gap,
-                            "{elevation_mm} mm/unit, tick {i}: line {mark}, gap {gap}"
+                            "{elevation_mm} mm/interval, mark {i}: line {mark}, gap {gap}"
                         );
                         mark
                     })
@@ -671,19 +669,19 @@ mod tests {
             .unwrap()
             .compile();
         let seam = f64::from(x + 1) * 2.;
-        let depth = 1.4;
-        let eye = [seam, -0.75, f64::from(z + 1) * 2. + 0.1 + depth];
+        let depth = 2.6;
+        let eye = [seam, 0., f64::from(z + 1) * 2. + 0.1 + depth];
         let image = render(&map, eye, 0., [769, 433]);
         for across in [seam - 0.45, seam + 0.45] {
-            let sample = |tick: f64| wall_sample(&image, eye, depth, across, tick * 0.030);
-            for tick in [-30., -29., -26., -25., -24., -21., -20.] {
+            let sample = |tick: f64| wall_sample(&image, eye, depth, across, tick * 0.30);
+            for tick in [-3., -2., -1., 0., 1., 2., 3.] {
                 assert!(
                     sample(tick) + 6 < sample(tick + 0.5),
                     "x={across} tick={tick}"
                 );
             }
-            assert!(sample(-30.) + 10 < sample(-29.));
-            assert!(sample(-20.) + 10 < sample(-21.));
+            assert!(sample(0.) + 10 < sample(-1.));
+            assert!(sample(0.) + 10 < sample(1.));
         }
     }
 
@@ -695,7 +693,11 @@ mod tests {
     fn wall_guide_fade_loses_minors_before_majors_without_adding_lines() {
         let map = Dungeon::default()
             .edited(&[
-                Edit::Paint(NodeId(1), Cell::new(0, 0, -2)),
+                Edit::SetDimensions(Dimensions {
+                    elevation_mm: 25,
+                    ..Dimensions::default()
+                }),
+                Edit::Paint(NodeId(1), Cell::new(0, 0, -20)),
                 wall(NodeId(1), Side::North, 1),
             ])
             .unwrap()
@@ -730,11 +732,18 @@ mod tests {
         let depth = 2.75;
         let row = 257;
         for (cell, side, hit, straight) in [
-            (at(0, -1, -20), Side::South, [1., 0.1], 0.),
-            (at(-1, 0, -20), Side::East, [0.1, 1.], -FRAC_PI_2),
+            (at(0, -1, -200), Side::South, [1., 0.1], 0.),
+            (at(-1, 0, -200), Side::East, [0.1, 1.], -FRAC_PI_2),
         ] {
             let map = Dungeon::default()
-                .edited(&[Edit::Paint(NodeId(1), cell), wall(NodeId(1), side, 1)])
+                .edited(&[
+                    Edit::SetDimensions(Dimensions {
+                        elevation_mm: 25,
+                        ..Dimensions::default()
+                    }),
+                    Edit::Paint(NodeId(1), cell),
+                    wall(NodeId(1), side, 1),
+                ])
                 .unwrap()
                 .compile();
             let at = |yaw: f64, y: f64| {
@@ -764,8 +773,12 @@ mod tests {
     fn oblique_wall_guides_resolve_on_the_near_region_without_false_far_lines() {
         let map = Dungeon::default()
             .edited(&[
-                Edit::Paint(NodeId(1), at(0, -1, -20)),
-                Edit::Paint(NodeId(2), at(1, -1, -20)),
+                Edit::SetDimensions(Dimensions {
+                    elevation_mm: 25,
+                    ..Dimensions::default()
+                }),
+                Edit::Paint(NodeId(1), at(0, -1, -200)),
+                Edit::Paint(NodeId(2), at(1, -1, -200)),
                 wall(NodeId(1), Side::South, 1),
                 wall(NodeId(2), Side::South, 2),
             ])
@@ -795,9 +808,9 @@ mod tests {
     fn generated_wall_contact_and_wall_above_use_the_same_guides() {
         let map = equal_rises(true, true).compile();
         for yaw in [-FRAC_PI_2, FRAC_PI_2] {
-            let at = |y| horizon(&map, [1., y, -0.05], yaw);
-            // At z=-.05 the floor is .07875 m and the physical wall starts at .15 m.
-            for (mark, gap) in [(0.10, 0.1125), (0.175, 0.1875)] {
+            let at = |y| horizon(&map, [1., y, -2.05], yaw);
+            // The floor is 0.22875 m and the physical wall starts at 0.30 m.
+            for (mark, gap) in [(0.25, 0.275), (0.50, 0.525)] {
                 assert_ne!(at(mark), VOID);
                 assert!(at(mark).r() + 6 < at(gap).r(), "yaw={yaw} mark={mark}");
             }
@@ -1300,7 +1313,7 @@ mod tests {
         let mut eye = dims.center(cell);
         eye[1] += 0.6;
         let front = render(&map, eye, 0.0, [101, 81]);
-        // Whole levels -3 and -4 both get stronger guides, 20 pixels apart.
+        // The −0.3 and −0.4 guides are 20 pixels apart.
         assert!(front[(50, 40)].r() < front[(50, 43)].r());
         assert!(front[(50, 60)].r() < front[(50, 63)].r());
         let corner = render(&map, eye, -FRAC_PI_4, [101, 81]);
