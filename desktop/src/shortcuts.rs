@@ -223,7 +223,8 @@ pub(crate) struct OpeningKeys {
 
 /// A field owns an update's keys from its start if it was focused or still pressed
 /// then, or else from its own press or click, until Escape or a click elsewhere ends
-/// its focus. Returns the rectangles of the field owning the start and of a pressed one.
+/// its focus. Tab or a focus request gives the rest to the widget egui focuses next.
+/// Returns the rectangles of the field owning the start and of a pressed one.
 // Egui clears focus on Escape before shortcuts run, and DragValue takes focus
 // only when drawn after its click. Find takes focus on its own press, which must
 // start the batch, since a batch can end over Find after a click elsewhere.
@@ -385,6 +386,13 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
             }
             if crate::workspace::escape_press(event) {
                 owner = None;
+            }
+            // Egui moves focus for these only while drawing, after shortcuts run.
+            if crate::workspace::tab_press(event)
+                || matches!(event, Event::AccessKitActionRequest(request)
+                    if request.action == egui::accesskit::Action::Focus)
+            {
+                owner = owner.or(Some(egui::Rect::NOTHING));
             }
             if press(event).is_some_and(|key| key.logical_key == Key::Escape) {
                 editor.canvas.blocked_map_press_pass = Some(pass);

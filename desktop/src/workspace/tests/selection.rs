@@ -717,6 +717,73 @@ fn number_fields_keep_a_key_or_paste_sent_with_their_opening_click() {
     }
 }
 
+fn clear_focus(h: &mut Harness<'_, Editor>) {
+    if let Some(id) = h.ctx.memory(|m| m.focused()) {
+        h.ctx.memory_mut(|m| m.surrender_focus(id));
+        h.run();
+    }
+    assert!(!h.ctx.egui_wants_keyboard_input());
+}
+
+#[test]
+fn tab_or_a_focus_request_keeps_the_rest_of_its_update_from_the_map() {
+    use egui::accesskit::{Action, ActionRequest, TreeId};
+
+    for scale in [1., 1.5] {
+        for focus in ["Tab", "Shift+Tab", "field 0", "field 1", "field 2"] {
+            for shortcut in [egui::Key::Delete, egui::Key::X] {
+                for batched in [true, false] {
+                    let root = tempfile::tempdir().unwrap();
+                    let (mut h, _, _) = workspace(root.path());
+                    h.set_size(vec2(1366., 768.) / scale);
+                    h.run();
+                    select_hall(&mut h);
+                    h.get_by_label("Range").click();
+                    h.run();
+                    clear_focus(&mut h);
+                    let before = h.state().session.map().dungeon().clone();
+                    if let Some(field) = focus.strip_prefix("field ") {
+                        let id = h.state().number_fields[field.parse::<usize>().unwrap()];
+                        h.input_mut()
+                            .events
+                            .push(Event::AccessKitActionRequest(ActionRequest {
+                                action: Action::Focus,
+                                target_node: id.accesskit_id(),
+                                target_tree: TreeId::ROOT,
+                                data: None,
+                            }));
+                    } else {
+                        let modifiers = if focus == "Tab" {
+                            Modifiers::NONE
+                        } else {
+                            Modifiers::SHIFT
+                        };
+                        for pressed in [true, false] {
+                            h.input_mut().events.push(Event::Key {
+                                key: egui::Key::Tab,
+                                physical_key: Some(egui::Key::Tab),
+                                pressed,
+                                repeat: false,
+                                modifiers,
+                            });
+                        }
+                    }
+                    if !batched {
+                        h.run();
+                    }
+                    queue_key(&mut h, shortcut);
+                    h.run();
+                    let case = format!("{scale}× {focus} {shortcut:?}, batched {batched}");
+                    let s = &h.state().session;
+                    assert_eq!(s.map().dungeon(), &before, "{case}");
+                    assert_eq!(s.revision(), 0, "{case}");
+                    assert!(!s.can_undo() && s.clipboard().is_none(), "{case}");
+                }
+            }
+        }
+    }
+}
+
 fn pasting_hall(root: &std::path::Path) -> Harness<'static, Editor> {
     let (mut h, _, _) = workspace(root);
     select_hall(&mut h);
