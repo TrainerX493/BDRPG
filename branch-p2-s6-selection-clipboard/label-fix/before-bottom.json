@@ -12,8 +12,8 @@
     ],
     "zoom": 24.0
   },
-  "commit": "9be4ca80867fc0aa18442f7e7db6b0906d56f015",
-  "dirty": true,
+  "commit": "bfb5dbe4b8f8c9d16d35abdcb52ed8493a5b57e6",
+  "dirty": false,
   "elevation": 0,
   "map": 1,
   "map_label": "Lantern Abbey",
@@ -37,16 +37,16 @@
     "problems": 0,
     "valid": true
   },
-  "png_blake3": "b44bd083ffa94cbe77f6f7763dc77cff44f00da383453033f71dd0e8e9085139",
+  "png_blake3": "f8d1f5b2c4817910feeb385d969cb193dcd04b5913ded997642bf764f830362e",
   "preset": "explicit",
   "preview_3d": null,
-  "project": "/home/claude/fx/lantern-abbey",
+  "project": "lantern-abbey",
   "project_label": "lantern-abbey",
   "renderer": {
     "backend": "Vulkan",
-    "driver": "llvmpipe",
-    "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
-    "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+    "driver": "Intel open-source Mesa driver",
+    "driver_info": "Mesa 26.3.1-arch1.3",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
   },
   "scale": 1.0,
   "seed": null,

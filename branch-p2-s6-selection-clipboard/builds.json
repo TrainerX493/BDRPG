@@ -1,0 +1,22 @@
+{
+  "master": {
+    "commit": "4ea4d8f2c08f368e47fc8b0af15eec8364b091ab",
+    "binary_sha256": "56dfe1bac8d4215e07d5e29ed913b05edbdc53f462f6559c79e89f0c38825fc2"
+  },
+  "before_bottom": {
+    "commit": "bfb5dbe4b8f8c9d16d35abdcb52ed8493a5b57e6",
+    "binary_sha256": "79a545066435256016c9401d47ce508fe6160a32d461dfea9f8c04f155372900"
+  },
+  "before_clash": {
+    "commit": "fb45826bcc21d25c1beab4a3f03994c73be9de2b",
+    "binary_sha256": "96f48104698b644a68ae93a01ccbae0d900d708d55734a34cee88d0cf95c7c07"
+  },
+  "tests_and_bench": {
+    "commit": "df1d4a3b67bc95c0e448d561a06802253d3c4dbc",
+    "binary_sha256": "85ddf1453c47101dc980353c6486b3d73fd3c9ca1fb4c6981669678c272ffdba"
+  },
+  "after": {
+    "commit": "85610da57294106f9638af077db28dc2293cfa24",
+    "binary_sha256": "57538d5bfff63686f7101f6507b45a0083bed4de60f27ff0080d174d62f5810e"
+  }
+}
