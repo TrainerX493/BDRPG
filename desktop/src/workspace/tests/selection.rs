@@ -717,6 +717,54 @@ fn number_fields_keep_a_key_or_paste_sent_with_their_opening_click() {
     }
 }
 
+#[test]
+fn number_fields_type_keys_sent_while_held_and_a_drag_drops_them() {
+    for field in 0..3 {
+        for shortcut in [egui::Key::Delete, egui::Key::X] {
+            for timing in ["batched", "release later", "typed later", "held"] {
+                for drag in [false, true] {
+                    let root = tempfile::tempdir().unwrap();
+                    let (mut h, _, _) = workspace(root.path());
+                    select_hall(&mut h);
+                    let at = field_center(&mut h, field);
+                    h.hover_at(at);
+                    h.run();
+                    let before = h.state().session.map().dungeon().clone();
+                    let far = at + vec2(40., 0.);
+                    elevation_button(&mut h, at, true);
+                    if drag && timing == "held" {
+                        h.input_mut().events.push(Event::PointerMoved(far));
+                    }
+                    if matches!(timing, "typed later" | "held") {
+                        h.step();
+                    }
+                    h.input_mut().events.push(Event::Text("-".into()));
+                    queue_key(&mut h, egui::Key::Minus);
+                    queue_key(&mut h, shortcut);
+                    h.input_mut().events.push(Event::Text("0.12".into()));
+                    if matches!(timing, "release later" | "held") {
+                        h.step();
+                    }
+                    elevation_button(&mut h, if drag { far } else { at }, false);
+                    h.run();
+                    let case = format!("field {field}, {shortcut:?}, {timing}, drag {drag}");
+                    let s = &h.state().session;
+                    assert_eq!(s.map().dungeon(), &before, "{case}");
+                    assert!(!s.can_undo() && s.clipboard().is_none(), "{case}");
+                    assert_eq!(h.ctx.egui_wants_keyboard_input(), !drag, "{case}");
+                    if !drag {
+                        key(&mut h, Modifiers::NONE, egui::Key::Enter);
+                        let editor = h.state();
+                        let (lo, hi) = editor.canvas.selecting.range.unwrap();
+                        let value = [editor.session.elevation, lo, hi][field];
+                        assert_eq!(value.tenths(), -12, "{case}");
+                    }
+                }
+            }
+        }
+    }
+}
+
 fn clear_focus(h: &mut Harness<'_, Editor>) {
     if let Some(id) = h.ctx.memory(|m| m.focused()) {
         h.ctx.memory_mut(|m| m.surrender_focus(id));

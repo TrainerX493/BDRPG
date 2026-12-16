@@ -365,12 +365,12 @@ fn draft_boundary(event: &Event) -> bool {
 }
 
 #[derive(Default)]
-struct PrimaryGesture {
-    press: Option<usize>,
-    release: Option<usize>,
+pub(crate) struct PrimaryGesture {
+    pub(crate) press: Option<usize>,
+    pub(crate) release: Option<usize>,
 }
 
-fn single_primary_gesture(events: &[Event]) -> Option<PrimaryGesture> {
+pub(crate) fn single_primary_gesture(events: &[Event]) -> Option<PrimaryGesture> {
     let mut gesture = PrimaryGesture::default();
     for (idx, event) in events.iter().enumerate() {
         match event {

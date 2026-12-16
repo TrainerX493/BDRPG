@@ -7,6 +7,7 @@ use editor_model::Tool;
 use std::env;
 use std::fs;
 use std::io::{self, Write};
+use std::ops::Range;
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -221,20 +222,62 @@ pub(crate) struct OpeningKeys {
     keys: Vec<Event>,
 }
 
+fn primary_buttons(ctx: &egui::Context) -> Vec<(usize, bool, egui::Pos2)> {
+    ctx.input(|i| {
+        i.events
+            .iter()
+            .enumerate()
+            .filter_map(|(at, event)| match *event {
+                Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed,
+                    ..
+                } => Some((at, pressed, pos)),
+                _ => None,
+            })
+            .collect()
+    })
+}
+
+// Egui hit-tests a batch where it ends, so it misses a press on the field that
+// shares an update with a drag away. A press inside the field counts, and the
+// field stays pressed until the release.
+fn pressed_number(ctx: &egui::Context, editor: &Editor) -> Option<egui::Response> {
+    use egui::PointerButton::Primary;
+
+    let buttons = primary_buttons(ctx);
+    let pressing =
+        ctx.input(|i| i.pointer.primary_down()) || buttons.iter().any(|&(_, down, _)| !down);
+    let held = editor.pressed_keys.as_ref().map(|(id, _)| *id);
+    editor.number_fields.iter().find_map(|&id| {
+        let field = ctx.read_response(id)?;
+        (field.enabled()
+            && (field.clicked_by(Primary)
+                || field.is_pointer_button_down_on()
+                || field.drag_stopped_by(Primary)
+                || pressing && held == Some(id)
+                || buttons
+                    .iter()
+                    .any(|&(_, down, pos)| down && field.interact_rect.contains(pos))))
+        .then_some(field)
+    })
+}
+
 /// A field owns an update's keys from its start if it was focused or still pressed
 /// then, or else from its own press or click, until Escape or a click elsewhere ends
-/// its focus. Tab or a focus request gives the rest to the widget egui focuses next.
-/// Returns the field owning the start, and a pressed one with the event it owns from.
+/// its focus, or a number field's press moves too far for a click and is released.
+/// Tab or a focus request gives the rest to the widget egui focuses next. Returns
+/// the field owning the start, and a pressed one with the events it owns.
 // Egui clears focus on Escape before shortcuts run, and DragValue takes focus
 // only when drawn after its click. Egui hit-tests a batch where it ends, so a
 // number field owns from the first click event; Find, from its own press.
 fn field_ownership(
     ctx: &egui::Context,
     editor: &Editor,
+    number: Option<&egui::Response>,
     could_click: bool,
-) -> (Option<egui::Rect>, Option<(egui::Rect, usize)>) {
-    use egui::PointerButton::Primary;
-
+) -> (Option<egui::Rect>, Option<(egui::Rect, Range<usize>)>) {
     let focused = editor
         .number_fields
         .iter()
@@ -245,45 +288,76 @@ fn field_ownership(
             ctx.read_response(id)
                 .map_or(egui::Rect::NOTHING, |r| r.interact_rect)
         });
-    let first_press = ctx
-        .input(|i| {
-            i.events.iter().find_map(|event| match *event {
-                Event::PointerButton {
-                    pos,
-                    button: Primary,
-                    pressed,
-                    ..
-                } => Some(pressed.then_some(pos)),
-                _ => None,
-            })
+    let buttons = primary_buttons(ctx);
+    let starts_with_press = buttons.first().is_some_and(|&(_, down, _)| down);
+    let pressed = number
+        .map(|field| {
+            let drag_end = buttons
+                .iter()
+                .find(|&&(_, down, _)| !down)
+                .filter(|_| !could_click);
+            (
+                field.interact_rect,
+                0..drag_end.map_or(usize::MAX, |&(at, ..)| at),
+            )
         })
-        .flatten();
-    let number = editor.number_fields.iter().find_map(|&id| {
-        let field = ctx.read_response(id)?;
-        (field.enabled()
-            && (field.clicked_by(Primary)
-                || could_click
-                    && (field.is_pointer_button_down_on() || field.drag_stopped_by(Primary))))
-        .then_some(field.interact_rect)
-    });
-    let pressed = number.map(|field| (field, 0)).or_else(|| {
-        let find = ctx.read_response(crate::workspace::find_id())?;
-        if !editor.find_shown(ctx) || !find.enabled() {
-            return None;
+        .or_else(|| {
+            let find = ctx.read_response(crate::workspace::find_id())?;
+            if !editor.find_shown(ctx) || !find.enabled() {
+                return None;
+            }
+            let rect = find.interact_rect;
+            let &(at, ..) = buttons
+                .iter()
+                .find(|&&(_, down, pos)| down && rect.contains(pos))?;
+            Some((rect, at..usize::MAX))
+        });
+    let held = number
+        .filter(|_| !starts_with_press)
+        .map(|field| field.interact_rect);
+    (focused.or(held), pressed)
+}
+
+// DragValue takes focus only from its click. Keys typed while its button is down
+// follow the release into the opening-click hand-over, in order. A drag, Escape
+// or Tab drops them.
+fn hold_pressed_keys(ctx: &egui::Context, editor: &mut Editor, field: Option<&egui::Response>) {
+    use crate::workspace::{escape_press, keyboard_edit, single_primary_gesture, tab_press};
+
+    let held = editor.pressed_keys.take();
+    let Some(field) = field else {
+        return;
+    };
+    let clicked = field.clicked_by(egui::PointerButton::Primary);
+    let mut keys = held
+        .filter(|(id, _)| *id == field.id)
+        .map_or_else(Vec::new, |(_, keys)| keys);
+    ctx.input_mut(|input| {
+        let Some(gesture) = single_primary_gesture(&input.events) else {
+            return;
+        };
+        let start = gesture.press.map_or(0, |at| at + 1);
+        let mut release = gesture.release.unwrap_or(input.events.len());
+        if input.events[start..release]
+            .iter()
+            .any(|e| escape_press(e) || tab_press(e))
+        {
+            keys.clear();
+        } else {
+            let before = input.events.len();
+            keys.extend(
+                input
+                    .events
+                    .extract_if(start..release, |e| keyboard_edit(e)),
+            );
+            release -= before - input.events.len();
         }
-        let rect = find.interact_rect;
-        let press = ctx.input(|i| {
-            i.events.iter().position(|event| {
-                matches!(*event, Event::PointerButton { pos, button: Primary, pressed: true, .. }
-                    if rect.contains(pos))
-            })
-        })?;
-        Some((rect, press))
+        if gesture.release.is_none() {
+            editor.pressed_keys = Some((field.id, keys));
+        } else if clicked {
+            input.events.splice(release + 1..release + 1, keys);
+        }
     });
-    (
-        focused.or(number.filter(|_| first_press.is_none())),
-        pressed,
-    )
 }
 
 // A clicked DragValue edits its text only from the next pass. Give it the keys
@@ -341,6 +415,11 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
     deliver_opening_keys(ctx, editor);
     editor.focus_pressed_find(ctx);
     let input_allowed = editor.was_focused && editor.dialog.is_none() && editor.renaming.is_none();
+    // A focused widget keeps its keys, and reading its response could surrender it.
+    let number = (input_allowed && !ctx.egui_wants_keyboard_input())
+        .then(|| pressed_number(ctx, editor))
+        .flatten();
+    hold_pressed_keys(ctx, editor, number.as_ref());
     let can_open_elevation = input_allowed
         && !editor.canvas.palette_open()
         && editor.session.stroke().is_none()
@@ -359,7 +438,7 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
         return;
     }
     let could_click = ctx.input(|i| i.pointer.could_any_button_be_click());
-    let (mut owner, pressed) = field_ownership(ctx, editor, could_click);
+    let (mut owner, pressed) = field_ownership(ctx, editor, number.as_ref(), could_click);
     if pressed.is_some() {
         claim_opening_keys(ctx, editor);
     }
@@ -390,8 +469,8 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
                 ..
             } = *event
             {
-                if let Some((field, _)) = pressed.filter(|&(_, from)| at >= from) {
-                    owner = Some(field);
+                if let Some((field, owns)) = pressed.as_ref().filter(|(_, owns)| at >= owns.start) {
+                    owner = owns.contains(&at).then_some(*field);
                 } else if !down && could_click && owner.is_some_and(|field| !field.contains(pos)) {
                     owner = None;
                 }
