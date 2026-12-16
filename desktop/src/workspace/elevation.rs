@@ -210,6 +210,7 @@ fn step(level: Elevation, delta: i32) -> Option<Elevation> {
 /// Pointer and accessibility shortcuts to the existing keyboard step.
 pub(super) fn stepper(
     ui: &mut Ui,
+    field_id: Id,
     height: &mut Elevation,
     preview: Option<Elevation>,
     enabled: bool,
@@ -266,8 +267,31 @@ pub(super) fn stepper(
     }
     if let Some(next) = selected {
         *height = next;
+        refresh_stepper_draft(ui, field_id, next);
+        ui.ctx().request_repaint();
     }
     selected.or(preview)
+}
+
+// An accessible button click can leave the field focused. Record the
+// accepted button value even if it equals the previous committed height.
+fn refresh_stepper_draft(ui: &Ui, id: Id, level: Elevation) {
+    let draft_id = id.with("elevation_draft");
+    let Some(mut draft) = ui.data(|data| data.get_temp::<Draft>(draft_id)) else {
+        return;
+    };
+    let adjusted = formatted(ui, level);
+    if let Some((mut state, mut cursor)) = TextEditState::load(ui.ctx(), id)
+        .and_then(|state| state.cursor.char_range().map(|cursor| (state, cursor)))
+    {
+        write_adjusted_text(&mut draft.text, &mut cursor, adjusted.clone());
+        state.cursor.set_char_range(Some(cursor));
+        state.store(ui.ctx(), id);
+    }
+    draft.text = adjusted;
+    draft.base = level;
+    draft.edited = false;
+    ui.data_mut(|data| data.insert_temp(draft_id, draft));
 }
 
 // AccessKit nudges use the keyboard step, not DragValue's finer pointer speed.

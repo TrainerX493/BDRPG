@@ -892,8 +892,13 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> MapViewControls {
         );
         elevation::remember_field(&spinner, id, session.map_id());
         let stepper_enabled = navigation_enabled && !map_press && session.stroke().is_none();
-        let preview =
-            elevation::stepper(&mut spinner, &mut session.elevation, level, stepper_enabled);
+        let preview = elevation::stepper(
+            &mut spinner,
+            id,
+            &mut session.elevation,
+            level,
+            stepper_enabled,
+        );
         // An in-progress stroke owns its height until release.
         let level = preview.map(|height| {
             if session.stroke().is_some() {
@@ -2813,6 +2818,50 @@ mod tests {
                 h.run();
                 assert_eq!(h.state().session.elevation.tenths(), 0);
                 assert!(!h.state().session.unsaved());
+            }
+        }
+    }
+
+    #[test]
+    fn elevation_stepper_accesskit_return_to_base_updates_the_focused_draft_before_paint() {
+        for scale in [1., 1.5] {
+            for (draft, label, draft_value) in [
+                ("−0.1", "Increase elevation", -0.1),
+                ("0.1", "Decrease elevation", 0.1),
+            ] {
+                let root = tempfile::tempdir().unwrap();
+                let mut h = elevation_harness(root.path(), scale);
+                begin_elevation_input(&mut h, draft);
+                h.run();
+                let visible = |h: &Harness<'_, Editor>| {
+                    h.get_by_role(Role::SpinButton)
+                        .accesskit_node()
+                        .value()
+                        .unwrap()
+                        .replace('−', "-")
+                        .parse::<f64>()
+                        .unwrap()
+                };
+                assert_eq!(visible(&h), draft_value);
+                assert_eq!(h.state().session.elevation.tenths(), 0);
+                h.get_by_role_and_label(Role::Button, label)
+                    .click_accesskit();
+                h.run();
+                assert!(h.get_by_role(Role::SpinButton).is_focused());
+                assert_eq!(visible(&h), 0., "{scale}×: {draft} then {label}");
+                assert_eq!(h.state().session.elevation.tenths(), 0);
+                assert_eq!(h.state().session.revision(), 0);
+
+                let pos = tile_center(&h, 0, 0);
+                elevation_button(&mut h, pos, true);
+                h.step();
+                elevation_button(&mut h, pos, false);
+                h.run();
+                let session = &h.state().session;
+                assert_eq!(session.revision(), 1);
+                let floors = session.map().dungeon().floors();
+                assert_eq!(floors.len(), 1);
+                assert_eq!(floors.values().next().unwrap().level.tenths(), 0);
             }
         }
     }
