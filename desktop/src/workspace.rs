@@ -597,6 +597,8 @@ fn rename_field(ui: &mut egui::Ui, editor: &mut Editor) -> bool {
     let response = output.response.response.clone();
     if !rename.started {
         rename.started = true;
+        // The widget ID is stable, but text history belongs only to this draft.
+        output.state.clear_undoer();
         output
             .state
             .cursor
@@ -2894,6 +2896,102 @@ mod tests {
                 queue_map_list_click(&mut h, court);
                 h.run();
                 assert_eq!(h.state().session.map_id(), MapId(2));
+            }
+        }
+    }
+
+    #[test]
+    fn map_name_undo_stays_in_the_current_edit() {
+        use crate::dialogs::{request, After};
+
+        let command = egui::Modifiers::CTRL | egui::Modifiers::COMMAND;
+        let redo = command | egui::Modifiers::SHIFT;
+        let start_rename = |h: &mut Harness<'static, Editor>| {
+            open_row_menu(h, 3);
+            h.get_by_role_and_label(Role::Button, "Rename").click();
+            h.run_steps(2);
+            assert!(h.get_by_role(Role::TextInput).is_focused());
+        };
+        let draft = |h: &Harness<'_, Editor>| h.get_by_role(Role::TextInput).value().unwrap();
+
+        for scale in [1., 1.5] {
+            for another_project in [false, true] {
+                let root = tempfile::tempdir().unwrap();
+                let mut h = tab_workspace(root.path(), scale);
+                start_rename(&mut h);
+                h.get_by_role(Role::TextInput).type_text("Cancelled name");
+                h.step();
+                // Let egui checkpoint the draft before cancelling it.
+                h.input_mut().time = Some(h.ctx.input(|i| i.time) + 3.);
+                h.step();
+                h.key_press(Key::Escape);
+                h.run();
+                assert_eq!(h.state().session.project().maps()[&MapId(3)].name, "Walk");
+                assert!(!h.state().session.unsaved());
+
+                let (original, target, label) = if another_project {
+                    let other = root.path().join("other");
+                    let mut session = Session::create(&other).unwrap();
+                    let skipped = session.add_map("Harbor").unwrap();
+                    assert_eq!(session.add_map("Gate").unwrap(), MapId(3));
+                    let target = session.add_map("Road").unwrap();
+                    assert!(session.delete_map(skipped));
+                    session.save().unwrap();
+                    request(h.state_mut(), After::Open(other));
+                    ("Gate", target, "4  Road")
+                } else {
+                    ("Walk", MapId(2), "2  Court")
+                };
+                let session = &mut h.state_mut().session;
+                session.begin_stroke((0.5, 0.5));
+                assert!(session.finish_stroke().unwrap());
+                session.save().unwrap();
+                h.run();
+
+                start_rename(&mut h);
+                // Both fragments arrive in the first focused update.
+                h.input_mut()
+                    .events
+                    .extend(["Ar", "ch"].map(|text| egui::Event::Text(text.into())));
+                h.step();
+                assert_eq!(draft(&h), "Arch");
+                h.key_press_modifiers(command, Key::Z);
+                h.step();
+                assert_eq!(
+                    draft(&h),
+                    original,
+                    "project changed: {another_project}, scale: {scale}"
+                );
+                h.key_press_modifiers(redo, Key::Z);
+                h.step();
+                assert_eq!(draft(&h), "Arch");
+
+                let row = h.get_by_label(label).rect().center();
+                h.input_mut()
+                    .events
+                    .extend([true, false].map(|pressed| egui::Event::Key {
+                        key: Key::Z,
+                        physical_key: Some(Key::Z),
+                        pressed,
+                        repeat: false,
+                        modifiers: command,
+                    }));
+                queue_map_list_click(&mut h, row);
+                h.step();
+                let e = h.state();
+                assert!(e.renaming.is_none());
+                assert_eq!(e.session.project().maps()[&MapId(3)].name, original);
+                assert_eq!((e.session.map_id(), e.selected), (MapId(1), target));
+                assert_eq!(e.session.revision(), 1);
+                assert!(!e.session.unsaved());
+
+                h.key_press_modifiers(command, Key::Z);
+                h.run();
+                assert_eq!(h.state().session.revision(), 0);
+                h.key_press_modifiers(redo, Key::Z);
+                h.run();
+                assert_eq!(h.state().session.revision(), 1);
+                assert!(!h.state().session.unsaved());
             }
         }
     }
