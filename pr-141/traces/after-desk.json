@@ -1,0 +1,279 @@
+{
+  "phase": "pair",
+  "case": [
+    "after",
+    "desk"
+  ],
+  "grant": "13a80eaa3ff932c3b57e38ca5afd5c27a0b09baa87ee4533fc897f769dcb4730",
+  "pins": "4d10d1036a61937bacd5d0d5fdcdb948435e3a1ba47cc5245f42ed9e20d11e6b",
+  "pin": {
+    "head": "65f97fec54927ddcbf74267b406645f1c4619986",
+    "tree": "079a995272ca02ce0c62b45cde75e93b13a681ce",
+    "dirty": false,
+    "stock_default_release": true,
+    "lock_sha256": "f9fce6d72fec55eeea8586edb90814495fd4ef4c6324bb07a0e8d3bbe68e2eae",
+    "sha256": "b5e1caabcc297eaa958595d010457c79adec7efbaddeb8706de67be318524cfa",
+    "build": "Pinned installed Rust/Cargo 1.100.1; RUSTUP_AUTO_INSTALL=0 CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2; default editor cargo build --manifest-path desktop/Cargo.toml --release --locked --offline; 6 GiB/no swap scope.",
+    "build_log_sha256": "eb3c6fc0b6a060731f238f5acc66d7a68c7edac95548f694732e7936b22b955c"
+  },
+  "runner": "6d7025b7a49ec9cb36e99043dd5e3e0c5f07b3ce50e296926efd923a94d756b6",
+  "seat": "9a61ffdde1380398c5d449bf554137a5843bad486e8621b26a835eeefb2180fd",
+  "args": [
+    "Landing",
+    "--map",
+    "1",
+    "--elevation",
+    "0",
+    "--view",
+    "0.5,-0.5,76",
+    "--grid",
+    "on",
+    "--generated-walls",
+    "on",
+    "--color-elevations",
+    "on",
+    "--size",
+    "1280x720",
+    "--scale",
+    "1"
+  ],
+  "rect": {
+    "x": 320,
+    "y": 180,
+    "width": 1280,
+    "height": 720
+  },
+  "plan": "349086901c41eeb1fd7332f3957d45cf3e12b59f11dc5b83b9c11fd490da8859",
+  "fixture_sha256": "ea22c78a2e01afa1aef016812edbf6859e6cc0185e14348faf0d9f5e3086f652",
+  "unchanged": true,
+  "positions": {
+    "play": [
+      1075,
+      61
+    ],
+    "pause": [
+      1080,
+      61
+    ],
+    "outliner": [
+      101,
+      61
+    ],
+    "row": [
+      60,
+      185
+    ],
+    "teleport": [
+      1193,
+      61
+    ],
+    "stop": [
+      1138,
+      61
+    ]
+  },
+  "events": [
+    {
+      "label": "play",
+      "op": "m",
+      "a": 1395,
+      "b": 241,
+      "sent_ns": 5873049218,
+      "ack_ns": 5873307742
+    },
+    {
+      "label": "play",
+      "op": "b",
+      "a": 272,
+      "b": 1,
+      "sent_ns": 5964534509,
+      "ack_ns": 5964603900
+    },
+    {
+      "label": "play",
+      "op": "b",
+      "a": 272,
+      "b": 0,
+      "sent_ns": 6040989536,
+      "ack_ns": 6041054096
+    },
+    {
+      "label": "pause",
+      "op": "m",
+      "a": 1400,
+      "b": 241,
+      "sent_ns": 6444139130,
+      "ack_ns": 6444412911
+    },
+    {
+      "label": "pause",
+      "op": "b",
+      "a": 272,
+      "b": 1,
+      "sent_ns": 6535661329,
+      "ack_ns": 6535720756
+    },
+    {
+      "label": "pause",
+      "op": "b",
+      "a": 272,
+      "b": 0,
+      "sent_ns": 6612271691,
+      "ack_ns": 6612331612
+    },
+    {
+      "label": "outliner",
+      "op": "m",
+      "a": 421,
+      "b": 241,
+      "sent_ns": 7014223489,
+      "ack_ns": 7014468937
+    },
+    {
+      "label": "outliner",
+      "op": "b",
+      "a": 272,
+      "b": 1,
+      "sent_ns": 7105650159,
+      "ack_ns": 7105723150
+    },
+    {
+      "label": "outliner",
+      "op": "b",
+      "a": 272,
+      "b": 0,
+      "sent_ns": 7182003196,
+      "ack_ns": 7182061433
+    },
+    {
+      "label": "row",
+      "op": "m",
+      "a": 380,
+      "b": 365,
+      "sent_ns": 7607602747,
+      "ack_ns": 7607890522
+    },
+    {
+      "label": "row",
+      "op": "b",
+      "a": 272,
+      "b": 1,
+      "sent_ns": 7699007421,
+      "ack_ns": 7699086487
+    },
+    {
+      "label": "row",
+      "op": "b",
+      "a": 272,
+      "b": 0,
+      "sent_ns": 7775321918,
+      "ack_ns": 7775385013
+    },
+    {
+      "label": "teleport",
+      "op": "m",
+      "a": 1513,
+      "b": 241,
+      "sent_ns": 8179385075,
+      "ack_ns": 8179692713
+    },
+    {
+      "label": "teleport",
+      "op": "b",
+      "a": 272,
+      "b": 1,
+      "sent_ns": 8270804287,
+      "ack_ns": 8270870075
+    },
+    {
+      "label": "teleport",
+      "op": "b",
+      "a": 272,
+      "b": 0,
+      "sent_ns": 8412112389,
+      "ack_ns": 8412177595
+    },
+    {
+      "label": "stop",
+      "op": "m",
+      "a": 1458,
+      "b": 241,
+      "sent_ns": 8949308859,
+      "ack_ns": 8949553758
+    },
+    {
+      "label": "stop",
+      "op": "b",
+      "a": 272,
+      "b": 1,
+      "sent_ns": 9040541977,
+      "ack_ns": 9040620304
+    },
+    {
+      "label": "stop",
+      "op": "b",
+      "a": 272,
+      "b": 0,
+      "sent_ns": 9117115250,
+      "ack_ns": 9117220354
+    }
+  ],
+  "shots": {
+    "start": {
+      "begin_ns": 5517811265,
+      "end_ns": 5550095945,
+      "cursor": false,
+      "sha256": "ea2a450101034b1c07aaf01c9015ae8de74e47b717008fdfc1b7f3b10ff2fad3"
+    },
+    "running": {
+      "begin_ns": 6397319972,
+      "end_ns": 6423271003,
+      "cursor": false,
+      "sha256": "6ef2b9c09c5d5dcf42e306383174b6cb20cfd16c207944e1f0c7e74a8adb3577"
+    },
+    "paused": {
+      "begin_ns": 6968881377,
+      "end_ns": 6994131010,
+      "cursor": false,
+      "sha256": "7d25107d0e633e725b92fd9942212715a20d473bf0f30712083a5e358ffdc666"
+    },
+    "outliner": {
+      "begin_ns": 7538485783,
+      "end_ns": 7564296276,
+      "cursor": false,
+      "sha256": "30089eb297414e9d6e8d5f68dd093f9aebcec85b1f6c9fe153813715864c6f6f"
+    },
+    "inspected": {
+      "begin_ns": 8131614961,
+      "end_ns": 8157586529,
+      "cursor": false,
+      "sha256": "b120b7d6fb765ced20e4b4c3e7dd6d1bc0f3457a9d4776035584b5a38f39306c"
+    },
+    "press": {
+      "begin_ns": 8324236454,
+      "end_ns": 8353383791,
+      "cursor": true,
+      "sha256": "d14d10faa16dfae9d64b75a31431c777e203b583568a867beba2cea733028a8e"
+    },
+    "release": {
+      "begin_ns": 8528569636,
+      "end_ns": 8561434477,
+      "cursor": true,
+      "sha256": "a44b30157e4b2f1c246ff95d8789d3ae6c6f04bcc0fbe1a84415b99f31df9ea1"
+    },
+    "settled": {
+      "begin_ns": 8903530392,
+      "end_ns": 8929666950,
+      "cursor": false,
+      "sha256": "a44b30157e4b2f1c246ff95d8789d3ae6c6f04bcc0fbe1a84415b99f31df9ea1"
+    },
+    "stopped": {
+      "begin_ns": 9473662118,
+      "end_ns": 9499978166,
+      "cursor": false,
+      "sha256": "9d934f574200ed99b71c8c6327147e69dd826ff339e167214b520e6d6a0c50e4"
+    }
+  },
+  "first_sample_after_focus_gate_ns": 5002263293,
+  "state_readback": "requires visual inspection"
+}

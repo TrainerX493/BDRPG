@@ -1,0 +1,40 @@
+{
+  "procedure": "Paired native screenshot comparison with standard release executables",
+  "sealed_private_plan_sha256": "349086901c41eeb1fd7332f3957d45cf3e12b59f11dc5b83b9c11fd490da8859",
+  "stock_binary_and_source_pins": "release.json",
+  "fixture_sha256": "ea22c78a2e01afa1aef016812edbf6859e6cc0185e14348faf0d9f5e3086f652",
+  "compositor": {
+    "backend": "private Wayland headless",
+    "config_sha256": "b0bf1cca91b536cc6518bde89e9a365a47fcf9aa628cbf487c657d23c37a19e4",
+    "output_pixels": [
+      1920,
+      1080
+    ],
+    "output_scale": 1
+  },
+  "tested_profile": {
+    "window_pixels": [
+      1280,
+      720
+    ],
+    "app_ui_scale": 1
+  },
+  "no_input_readiness_wait_ms": 5000,
+  "launch_args_native": [
+    "Landing",
+    "--map",
+    "1",
+    "--elevation",
+    "0",
+    "--view",
+    "0.5,-0.5,76",
+    "--grid",
+    "on",
+    "--generated-walls",
+    "on",
+    "--color-elevations",
+    "on"
+  ],
+  "native_input_scope": "Only matched left-button Play, Pause, Outliner exact #2, Teleport or blank baseline, and Stop.",
+  "included_traces": "Relative timing, matching window size and coordinates, stock executable pins, hashes of the original captured frames. No raw logs or environment dumps."
+}

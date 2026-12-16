@@ -1,0 +1,42 @@
+{
+  "base": "6ac8fcc116764d7f8cd464a2aa355b240533b50d",
+  "candidate": "65f97fec54927ddcbf74267b406645f1c4619986",
+  "fixture_sha256": "ea22c78a2e01afa1aef016812edbf6859e6cc0185e14348faf0d9f5e3086f652",
+  "native_size": [
+    1280,
+    720
+  ],
+  "ui_scale": 1,
+  "observed": {
+    "stock_press_release_settled": "Tile Space #1, North, r0, Paused; no Teleport at the matching input point.",
+    "candidate_press": "Tile Space #1, North, r0, Paused; selected Outliner target was exactly Tile Space #2.",
+    "candidate_sampled_release_and_settled": "Tile Space #2, North, r0, Paused; actor marker moves one cell north.",
+    "both_stop": "Start: Tile Space #1. Full native stopped frames are byte-identical.",
+    "map_region_press_to_release": {
+      "region": [
+        210,
+        45,
+        1050,
+        697
+      ],
+      "stock_changed_bounds": null,
+      "candidate_changed_bounds": [
+        622,
+        357,
+        638,
+        456
+      ]
+    },
+    "candidate_release_to_settled_has_same_map_pixels": true
+  },
+  "unchanged_stop_sha256": "9d934f574200ed99b71c8c6327147e69dd826ff339e167214b520e6d6a0c50e4",
+  "unchanged_fixture": true,
+  "readiness_open_ns_after_focus": 5002128902,
+  "timestamp_utc_finished": "2026-12-16T18:05:49.056567256Z",
+  "limitations": [
+    "One 1280\u00d7720 / app UI 1\u00d7 private Wayland comparison only.",
+    "The release PNG was sampled after button-up; exact first application draw is not shown.",
+    "No physical input or monitor scaling, touch, keyboards/accessibility or generic paint/pan/zoom smoke.",
+    "Orange diagnostics in this stepped/graded control are existing route/clearance warnings for walking, not a claim that the selected standing pose is blocked."
+  ]
+}

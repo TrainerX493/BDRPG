@@ -1,0 +1,278 @@
+{
+  "phase": "pair",
+  "case": [
+    "before",
+    "desk"
+  ],
+  "grant": "13a80eaa3ff932c3b57e38ca5afd5c27a0b09baa87ee4533fc897f769dcb4730",
+  "pins": "4d10d1036a61937bacd5d0d5fdcdb948435e3a1ba47cc5245f42ed9e20d11e6b",
+  "pin": {
+    "head": "6ac8fcc116764d7f8cd464a2aa355b240533b50d",
+    "tree": "9519c1426b6cd49c241abe5877af31d14de061a9",
+    "sha256": "00ab6a19c6d50a529416e69a7f95925952ece81884afca6fe59a044943dc008b",
+    "dirty": false,
+    "stock_default_release": true,
+    "lock_sha256": "f9fce6d72fec55eeea8586edb90814495fd4ef4c6324bb07a0e8d3bbe68e2eae",
+    "build": "Previously qualified exact clean stock 6ac8fcc executable, sha matched and commit present."
+  },
+  "runner": "6d7025b7a49ec9cb36e99043dd5e3e0c5f07b3ce50e296926efd923a94d756b6",
+  "seat": "9a61ffdde1380398c5d449bf554137a5843bad486e8621b26a835eeefb2180fd",
+  "args": [
+    "Landing",
+    "--map",
+    "1",
+    "--elevation",
+    "0",
+    "--view",
+    "0.5,-0.5,76",
+    "--grid",
+    "on",
+    "--generated-walls",
+    "on",
+    "--color-elevations",
+    "on",
+    "--size",
+    "1280x720",
+    "--scale",
+    "1"
+  ],
+  "rect": {
+    "x": 320,
+    "y": 180,
+    "width": 1280,
+    "height": 720
+  },
+  "plan": "349086901c41eeb1fd7332f3957d45cf3e12b59f11dc5b83b9c11fd490da8859",
+  "fixture_sha256": "ea22c78a2e01afa1aef016812edbf6859e6cc0185e14348faf0d9f5e3086f652",
+  "unchanged": true,
+  "positions": {
+    "play": [
+      1075,
+      61
+    ],
+    "pause": [
+      1080,
+      61
+    ],
+    "outliner": [
+      101,
+      61
+    ],
+    "row": [
+      60,
+      185
+    ],
+    "teleport": [
+      1193,
+      61
+    ],
+    "stop": [
+      1138,
+      61
+    ]
+  },
+  "events": [
+    {
+      "label": "play",
+      "op": "m",
+      "a": 1395,
+      "b": 241,
+      "sent_ns": 6059718067,
+      "ack_ns": 6060019558
+    },
+    {
+      "label": "play",
+      "op": "b",
+      "a": 272,
+      "b": 1,
+      "sent_ns": 6151247378,
+      "ack_ns": 6151374069
+    },
+    {
+      "label": "play",
+      "op": "b",
+      "a": 272,
+      "b": 0,
+      "sent_ns": 6227567322,
+      "ack_ns": 6227641590
+    },
+    {
+      "label": "pause",
+      "op": "m",
+      "a": 1400,
+      "b": 241,
+      "sent_ns": 6630910051,
+      "ack_ns": 6631168815
+    },
+    {
+      "label": "pause",
+      "op": "b",
+      "a": 272,
+      "b": 1,
+      "sent_ns": 6722374845,
+      "ack_ns": 6722538737
+    },
+    {
+      "label": "pause",
+      "op": "b",
+      "a": 272,
+      "b": 0,
+      "sent_ns": 6798999669,
+      "ack_ns": 6799120432
+    },
+    {
+      "label": "outliner",
+      "op": "m",
+      "a": 421,
+      "b": 241,
+      "sent_ns": 7200987643,
+      "ack_ns": 7201302745
+    },
+    {
+      "label": "outliner",
+      "op": "b",
+      "a": 272,
+      "b": 1,
+      "sent_ns": 7292509651,
+      "ack_ns": 7292591252
+    },
+    {
+      "label": "outliner",
+      "op": "b",
+      "a": 272,
+      "b": 0,
+      "sent_ns": 7368670415,
+      "ack_ns": 7368723383
+    },
+    {
+      "label": "row",
+      "op": "m",
+      "a": 380,
+      "b": 365,
+      "sent_ns": 7793388769,
+      "ack_ns": 7793644585
+    },
+    {
+      "label": "row",
+      "op": "b",
+      "a": 272,
+      "b": 1,
+      "sent_ns": 7884807781,
+      "ack_ns": 7884870060
+    },
+    {
+      "label": "row",
+      "op": "b",
+      "a": 272,
+      "b": 0,
+      "sent_ns": 7961113208,
+      "ack_ns": 7961166919
+    },
+    {
+      "label": "teleport",
+      "op": "m",
+      "a": 1513,
+      "b": 241,
+      "sent_ns": 8375915556,
+      "ack_ns": 8376169222
+    },
+    {
+      "label": "teleport",
+      "op": "b",
+      "a": 272,
+      "b": 1,
+      "sent_ns": 8467215637,
+      "ack_ns": 8467274249
+    },
+    {
+      "label": "teleport",
+      "op": "b",
+      "a": 272,
+      "b": 0,
+      "sent_ns": 8608597322,
+      "ack_ns": 8608695032
+    },
+    {
+      "label": "stop",
+      "op": "m",
+      "a": 1458,
+      "b": 241,
+      "sent_ns": 9145216247,
+      "ack_ns": 9145517732
+    },
+    {
+      "label": "stop",
+      "op": "b",
+      "a": 272,
+      "b": 1,
+      "sent_ns": 9236689460,
+      "ack_ns": 9236759138
+    },
+    {
+      "label": "stop",
+      "op": "b",
+      "a": 272,
+      "b": 0,
+      "sent_ns": 9313227162,
+      "ack_ns": 9313281276
+    }
+  ],
+  "shots": {
+    "start": {
+      "begin_ns": 5691275061,
+      "end_ns": 5720168962,
+      "cursor": false,
+      "sha256": "ea2a450101034b1c07aaf01c9015ae8de74e47b717008fdfc1b7f3b10ff2fad3"
+    },
+    "running": {
+      "begin_ns": 6584260486,
+      "end_ns": 6610376260,
+      "cursor": false,
+      "sha256": "6ef2b9c09c5d5dcf42e306383174b6cb20cfd16c207944e1f0c7e74a8adb3577"
+    },
+    "paused": {
+      "begin_ns": 7155364773,
+      "end_ns": 7181463799,
+      "cursor": false,
+      "sha256": "22f83b4ca95947ae2026672c319eddfa80ff1aa6bdc60c83ce60ab2e6cd19425"
+    },
+    "outliner": {
+      "begin_ns": 7725210198,
+      "end_ns": 7750713128,
+      "cursor": false,
+      "sha256": "9e937d9189afb2c6b5101c484c7d05581200cf31688f5aa9e603f93995d15a1b"
+    },
+    "inspected": {
+      "begin_ns": 8317603602,
+      "end_ns": 8343808832,
+      "cursor": false,
+      "sha256": "4971c36262ec789a999eca5ee22d02f1f8d3dcf1be18265292d5f46905c524e0"
+    },
+    "press": {
+      "begin_ns": 8520578566,
+      "end_ns": 8550293184,
+      "cursor": true,
+      "sha256": "d7f7eeb8aeaa80be3d7411ca968bfa302c41a3ae5e56eff981ae8ca1a170a78b"
+    },
+    "release": {
+      "begin_ns": 8725301576,
+      "end_ns": 8758317180,
+      "cursor": true,
+      "sha256": "31977ca4254b33bcae6ebf18fc57d92036aa5c04da3c86008bf46355882d2f6a"
+    },
+    "settled": {
+      "begin_ns": 9099681947,
+      "end_ns": 9125115111,
+      "cursor": false,
+      "sha256": "31977ca4254b33bcae6ebf18fc57d92036aa5c04da3c86008bf46355882d2f6a"
+    },
+    "stopped": {
+      "begin_ns": 9669667251,
+      "end_ns": 9695275448,
+      "cursor": false,
+      "sha256": "9d934f574200ed99b71c8c6327147e69dd826ff339e167214b520e6d6a0c50e4"
+    }
+  },
+  "first_sample_after_focus_gate_ns": 5002445815,
+  "state_readback": "requires visual inspection"
+}

@@ -1,0 +1,60 @@
+{
+  "phase": "ready",
+  "case": [
+    "before",
+    "desk"
+  ],
+  "grant": "7841d14da8ee004009595ec04d0ca6f6e322b855b6382ca2fefcf5a5487157d5",
+  "pins": "2e30975a5513a750358e6dfc901e81b93717094fbeebe17a8cc30159be6d4e2a",
+  "pin": {
+    "head": "6ac8fcc116764d7f8cd464a2aa355b240533b50d",
+    "tree": "9519c1426b6cd49c241abe5877af31d14de061a9",
+    "sha256": "00ab6a19c6d50a529416e69a7f95925952ece81884afca6fe59a044943dc008b",
+    "dirty": false,
+    "stock_default_release": true,
+    "lock_sha256": "f9fce6d72fec55eeea8586edb90814495fd4ef4c6324bb07a0e8d3bbe68e2eae",
+    "build": "Previously qualified exact clean stock 6ac8fcc executable, sha matched and commit present."
+  },
+  "runner": "6d7025b7a49ec9cb36e99043dd5e3e0c5f07b3ce50e296926efd923a94d756b6",
+  "seat": null,
+  "args": [
+    "Landing",
+    "--map",
+    "1",
+    "--elevation",
+    "0",
+    "--view",
+    "0.5,-0.5,76",
+    "--grid",
+    "on",
+    "--generated-walls",
+    "on",
+    "--color-elevations",
+    "on",
+    "--size",
+    "1280x720",
+    "--scale",
+    "1"
+  ],
+  "rect": {
+    "x": 320,
+    "y": 180,
+    "width": 1280,
+    "height": 720
+  },
+  "plan": "349086901c41eeb1fd7332f3957d45cf3e12b59f11dc5b83b9c11fd490da8859",
+  "fixture_sha256": "ea22c78a2e01afa1aef016812edbf6859e6cc0185e14348faf0d9f5e3086f652",
+  "unchanged": true,
+  "positions": {},
+  "events": [],
+  "shots": {
+    "start": {
+      "begin_ns": 5661562801,
+      "end_ns": 5688857018,
+      "cursor": false,
+      "sha256": "ea2a450101034b1c07aaf01c9015ae8de74e47b717008fdfc1b7f3b10ff2fad3"
+    }
+  },
+  "first_sample_after_focus_gate_ns": 5002128902,
+  "state_readback": "requires visual inspection"
+}

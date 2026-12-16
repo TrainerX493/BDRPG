@@ -1,31 +1,22 @@
 {
+  "fixture_sha256": "ea22c78a2e01afa1aef016812edbf6859e6cc0185e14348faf0d9f5e3086f652",
   "before": {
-    "base": "48c285731f02c27a698f4099722a601eeccac76c",
-    "head": "48c285731f02c27a698f4099722a601eeccac76c",
-    "tree": "46e6790b008600ae37e6600a70151bf19f2bdf34",
+    "head": "6ac8fcc116764d7f8cd464a2aa355b240533b50d",
+    "tree": "9519c1426b6cd49c241abe5877af31d14de061a9",
+    "sha256": "00ab6a19c6d50a529416e69a7f95925952ece81884afca6fe59a044943dc008b",
     "dirty": false,
     "stock_default_release": true,
     "lock_sha256": "f9fce6d72fec55eeea8586edb90814495fd4ef4c6324bb07a0e8d3bbe68e2eae",
-    "sha256": "6d8324fa683fd8ee0d4887b67fa76faffe932a7bdf4b858b60ac8dfbc8c87b9d",
-    "build_log_sha256": "df85daa1ebb0adb8b1e6241054395251e598409c608c75946021432128b6ed7c",
-    "build": "Rust 1.100.1; CARGO_BUILD_JOBS=2 CARGO_NET_OFFLINE=true; systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- cargo build --manifest-path desktop/Cargo.toml --release --locked --offline"
+    "build": "Previously qualified exact clean stock 6ac8fcc executable, sha matched and commit present."
   },
   "after": {
-    "base": "48c285731f02c27a698f4099722a601eeccac76c",
-    "head": "80623e5449b4b2e90029f0cd1f3895c12ffa37f6",
-    "tree": "8754b7331fe72c0cec6287b51ec790e7f84f3da9",
+    "head": "65f97fec54927ddcbf74267b406645f1c4619986",
+    "tree": "079a995272ca02ce0c62b45cde75e93b13a681ce",
     "dirty": false,
     "stock_default_release": true,
     "lock_sha256": "f9fce6d72fec55eeea8586edb90814495fd4ef4c6324bb07a0e8d3bbe68e2eae",
-    "sha256": "df63b42b3575bc32152a66aebf59a0586191f7524703a5740767dfb9547959f8",
-    "build_log_sha256": "76b6663bacc4df9ed038070591a374626f8be1f1f45b756af269e0af25d5f007",
-    "build": "Rust 1.100.1; CARGO_BUILD_JOBS=2 CARGO_NET_OFFLINE=true; systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- cargo build --manifest-path desktop/Cargo.toml --release --locked --offline",
-    "prior_release_head": "ad18a045a32d3b9c22a4674368906f79553a647d"
-  },
-  "fixture_sha256": {
-    "fit": "ea22c78a2e01afa1aef016812edbf6859e6cc0185e14348faf0d9f5e3086f652",
-    "blocked": "9242bddbb0555fa61c49925bc7f50043f74d075be9b5c049d91a8ecfd8e94012",
-    "stepped": "568b6a94b75b089afc6446f79ea711a50aedbd038772c350f1f3d4d62359987c",
-    "classic": "94bada730289be96874aecd946561baf47d3d06c73c038e566e362e944ed32d9"
+    "sha256": "b5e1caabcc297eaa958595d010457c79adec7efbaddeb8706de67be318524cfa",
+    "build": "Pinned installed Rust/Cargo 1.100.1; RUSTUP_AUTO_INSTALL=0 CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2; default editor cargo build --manifest-path desktop/Cargo.toml --release --locked --offline; 6 GiB/no swap scope.",
+    "build_log_sha256": "eb3c6fc0b6a060731f238f5acc66d7a68c7edac95548f694732e7936b22b955c"
   }
 }

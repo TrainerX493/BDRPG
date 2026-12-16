@@ -1,0 +1,42 @@
+{
+  "renderer": {
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)",
+    "driver": "Intel open-source Mesa driver",
+    "driver_version": "Mesa 26.3.1-arch1.3",
+    "backend": "Vulkan"
+  },
+  "fixtures": "Exact disposable Landing, no writes",
+  "window_profiles": {
+    "desk": [
+      1280,
+      720,
+      "1"
+    ]
+  },
+  "screen": [
+    1920,
+    1080,
+    1
+  ],
+  "input": "Fixed pointer, Play then Pause then Outliner #2 click; no keyboard or touch input",
+  "samples": [
+    {
+      "side": "before",
+      "size": "desk",
+      "input_hold_ms": 141.381685,
+      "release_frame_after_up_ms": 116.704254
+    },
+    {
+      "side": "after",
+      "size": "desk",
+      "input_hold_ms": 141.308102,
+      "release_frame_after_up_ms": 116.457247
+    }
+  ],
+  "limitations": [
+    "Sampled release is not necessarily the first application draw",
+    "No physical input, device, or scaling claim",
+    "The touch/mouse overlap and keyboard/accessibility guarantees require separate exact-head logical tests"
+  ],
+  "publish_after_visual_review_only": true
+}
