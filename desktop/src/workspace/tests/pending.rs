@@ -584,6 +584,183 @@ fn spinner_release_keeps_activation_on_the_correct_side_of_tab() {
     }
 }
 
+fn tab_button(h: &mut Harness<'_, Editor>, reverse: bool, pressed: bool) {
+    h.input_mut().events.push(egui::Event::Key {
+        key: Key::Tab,
+        physical_key: Some(Key::Tab),
+        pressed,
+        repeat: false,
+        modifiers: if reverse {
+            egui::Modifiers::SHIFT
+        } else {
+            egui::Modifiers::NONE
+        },
+    });
+}
+
+#[test]
+fn opening_tab_and_next_update_tab_take_both_native_focus_steps() {
+    for scale in [1., 1.5] {
+        for budget in [2, 1] {
+            for (first_reverse, second_reverse) in
+                [(false, false), (false, true), (true, false), (true, true)]
+            {
+                for digit in [true, false] {
+                    let mut delayed_focus = None;
+                    for delayed in [true, false] {
+                        let root = tempfile::tempdir().unwrap();
+                        let mut h = elevation_harness(root.path(), scale);
+                        let policy = if budget == 1 {
+                            egui::SurrenderFocusOn::Presses
+                        } else {
+                            egui::SurrenderFocusOn::Clicks
+                        };
+                        h.ctx.options_mut(|opts| {
+                            opts.max_passes = budget.try_into().unwrap();
+                            opts.input_options.surrender_focus_on = policy;
+                        });
+                        h.state_mut().session.elevation = Elevation::from_level(4);
+                        h.run();
+                        let walls = h.state().session.map().dungeon().exterior_walls();
+                        let field = h.get_by_role(Role::SpinButton).rect().center();
+                        h.hover_at(field);
+                        h.run();
+                        elevation_button(&mut h, field, true);
+                        h.run_steps(3);
+                        elevation_button(&mut h, field, false);
+                        if delayed {
+                            h.step();
+                        }
+                        if digit {
+                            h.input_mut().events.push(egui::Event::Text("1".into()));
+                            physical_key(&mut h, Key::Num1, true);
+                            physical_key(&mut h, Key::Num1, false);
+                        }
+                        tab_button(&mut h, first_reverse, true);
+                        h.step();
+                        assert_eq!(
+                            h.ctx.options(|opts| opts.input_options.surrender_focus_on),
+                            policy
+                        );
+                        // A different physical press, not a repeated event or a repaint.
+                        tab_button(&mut h, first_reverse, false);
+                        tab_button(&mut h, second_reverse, true);
+                        tab_button(&mut h, second_reverse, false);
+                        h.step();
+                        if first_reverse || second_reverse {
+                            h.run_steps(3);
+                        }
+                        let case = format!("{scale}× pass budget {budget}, reverse=({first_reverse},{second_reverse}), digit={digit}, delayed={delayed}");
+                        let actual_focus = h.ctx.memory(|m| m.focused());
+                        if delayed {
+                            delayed_focus = Some(actual_focus);
+                        } else {
+                            assert_eq!(Some(actual_focus), delayed_focus, "{case}");
+                        }
+                        assert_eq!(
+                            h.state().session.elevation.tenths(),
+                            if digit { 100 } else { 40 },
+                            "{case}"
+                        );
+                        assert_eq!(h.state().session.revision(), 0, "{case}");
+                        if !first_reverse && !second_reverse {
+                            assert!(
+                                h.get_by_label("Smooth for new floors").is_focused(),
+                                "{case}"
+                            );
+                            let key = if digit { Key::Enter } else { Key::Space };
+                            if key == Key::Space {
+                                h.input_mut().events.push(egui::Event::Text(" ".into()));
+                            }
+                            physical_key(&mut h, key, true);
+                            physical_key(&mut h, key, false);
+                            h.run_steps(3);
+                            assert!(h.state().session.smooth_paint_default(), "{case}");
+                            assert_eq!(
+                                h.state().session.map().dungeon().exterior_walls(),
+                                walls,
+                                "{case}"
+                            );
+                            assert_eq!(h.state().session.revision(), 0, "{case}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn escape_does_not_release_the_spinner_digit_to_a_rebound_shortcut() {
+    for scale in [1., 1.5] {
+        for mode in [
+            "already focused",
+            "opening release",
+            "outside",
+            "escape only",
+            "digit in prior update",
+            "digit before release",
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            let config = root.path().join("config/bdrpg");
+            std::fs::create_dir_all(&config).unwrap();
+            std::fs::write(config.join("shortcuts.conf"), "Fill=1\n").unwrap();
+            let mut h = elevation_harness(root.path(), scale);
+            h.state_mut().session.elevation = Elevation::from_level(4);
+            h.run();
+            let type_digit = |h: &mut Harness<'_, Editor>| {
+                h.input_mut().events.push(egui::Event::Text("1".into()));
+                physical_key(h, Key::Num1, true);
+                physical_key(h, Key::Num1, false);
+            };
+            if mode != "outside" {
+                let field = h.get_by_role(Role::SpinButton).rect().center();
+                h.hover_at(field);
+                h.run();
+                elevation_button(&mut h, field, true);
+                h.run_steps(3);
+                if mode == "digit before release" {
+                    type_digit(&mut h);
+                    h.step();
+                    assert_eq!(h.state().session.tool, Tool::Fill);
+                }
+                elevation_button(&mut h, field, false);
+                if matches!(mode, "already focused" | "digit in prior update") {
+                    h.step();
+                    assert!(h.get_by_role(Role::SpinButton).is_focused());
+                }
+            }
+            if !matches!(mode, "escape only" | "digit before release") {
+                type_digit(&mut h);
+                if mode == "digit in prior update" {
+                    h.step();
+                    assert!(h.get_by_role(Role::SpinButton).is_focused());
+                }
+            }
+            physical_key(&mut h, Key::Escape, true);
+            physical_key(&mut h, Key::Escape, false);
+            h.step();
+            h.run_steps(3);
+            let case = format!("{scale}× {mode}");
+            let genuine = matches!(mode, "outside" | "digit before release");
+            assert_eq!(
+                h.state().session.tool,
+                if genuine { Tool::Fill } else { Tool::Floor },
+                "{case}"
+            );
+            assert_eq!(h.state().session.elevation.tenths(), 40, "{case}");
+            assert_eq!(h.state().session.revision(), 0, "{case}");
+            assert!(!h.get_by_role(Role::SpinButton).is_focused(), "{case}");
+            if !genuine {
+                assert_first_elevation_stroke(&mut h, 40, &case);
+                type_digit(&mut h);
+                h.step();
+                assert_eq!(h.state().session.tool, Tool::Fill, "{case}");
+            }
+        }
+    }
+}
+
 fn map_pixel(h: &Harness<'_, Editor>, at: egui::Pos2) -> Color32 {
     h.output()
         .shapes

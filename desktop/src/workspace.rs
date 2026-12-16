@@ -17,7 +17,9 @@ use bevy_egui::egui::{
 };
 pub(super) use diagnostics::Diagnostics;
 use editor_model::{BrushShape, BrushSize, FillMode, Session, Tool};
-pub(crate) use elevation::{claim_elevation_click_text, resume_elevation_tab};
+pub(crate) use elevation::{
+    claim_elevation_click_text, discard_cancelled_elevation_keys, resume_elevation_tab,
+};
 pub(super) use inventory::Inventory;
 pub(super) use tabs::MapTabs;
 
@@ -164,6 +166,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             }
         });
     });
+    elevation::restore_opening_click_focus_policy(root.ctx());
     // Tab switches and canvas edits happen after the dock.
     editor.play.sync(&editor.session);
     // Put the outside-click target above the workspace, below the foreground palette.
@@ -740,7 +743,7 @@ fn inspector(ui: &mut egui::Ui, editor: &mut Editor) -> Option<inventory::TileEd
 }
 
 fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> Option<Elevation> {
-    ui.horizontal_wrapped(|ui| {
+    let level = ui.horizontal_wrapped(|ui| {
         let session = &mut editor.session;
         ui.spacing_mut().item_spacing.x = 4.;
         ui.strong("Map View");
@@ -819,7 +822,13 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> Option<Elevation> {
             _ => brush_options(ui, session),
         }
         level
-    }).inner
+    }).inner;
+    // Usually native Tab already found its next control in this toolbar.
+    // If not, allow the rest of the map workspace to register its controls.
+    if ui.memory(|mem| mem.focused().is_some()) {
+        elevation::restore_opening_click_focus_policy(ui.ctx());
+    }
+    level
 }
 
 fn brush_options(ui: &mut egui::Ui, session: &mut Session) {
