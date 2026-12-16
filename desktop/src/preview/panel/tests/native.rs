@@ -135,9 +135,8 @@ impl Preview {
         output.drop_without_applying_deltas();
     }
 
-    fn click(&mut self, label: &str) {
-        let pos = self
-            .shapes
+    fn position(&self, label: &str) -> egui::Pos2 {
+        self.shapes
             .iter()
             .find_map(|s| match &s.shape {
                 egui::Shape::Text(text) if text.galley.text() == label => {
@@ -145,7 +144,11 @@ impl Preview {
                 }
                 _ => None,
             })
-            .unwrap_or_else(|| panic!("missing {label}"));
+            .unwrap_or_else(|| panic!("missing {label}"))
+    }
+
+    fn click(&mut self, label: &str) {
+        let pos = self.position(label);
         self.pointer([
             egui::Event::PointerMoved(pos),
             primary(pos, true),
@@ -191,7 +194,7 @@ impl Preview {
     }
 }
 
-fn primary(pos: egui::Pos2, pressed: bool) -> egui::Event {
+pub(super) fn primary(pos: egui::Pos2, pressed: bool) -> egui::Event {
     egui::Event::PointerButton {
         pos,
         button: egui::PointerButton::Primary,
@@ -208,6 +211,86 @@ fn launched() -> (tempfile::TempDir, Preview) {
         Player::launch(e.session.compiled(), None).unwrap(),
     );
     (root, Preview::new(e))
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn teleport_checks_graded_headroom_and_draws_the_standing_pose_on_release() {
+    use super::{Cell, Dungeon, Edit, NodeId, Project, Session};
+    use bdrpg::{metrics::Dimensions, spatial::Elevation};
+
+    // The ceiling is at 1968 mm. The middle of the slope supports the feet
+    // at 162 mm, not the 144 mm of the flat tread.
+    for (smooth, body_height_mm, eye) in [
+        (true, 1806, Some(1.812)),
+        (true, 1807, None),
+        (false, 1807, Some(1.794)),
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let copy = root.path().join("grade");
+        let cell = |z, ticks| Cell {
+            x: 0,
+            z,
+            level: Elevation::from_tenths(ticks).unwrap(),
+        };
+        let dungeon = Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(Dimensions {
+                    elevation_mm: 240,
+                    body_height_mm,
+                    ..Default::default()
+                }),
+                Edit::Paint(NodeId(1), cell(0, 0)),
+                Edit::Paint(NodeId(2), cell(-1, 6)),
+                Edit::Paint(NodeId(3), cell(-2, 12)),
+                Edit::Paint(NodeId(4), cell(-1, 82)),
+                Edit::SetSmoothUphill(NodeId(1), smooth),
+                Edit::SetSmoothUphill(NodeId(2), smooth),
+                Edit::SetStart(Some(NodeId(1))),
+                Edit::SetExteriorWalls(true),
+            ])
+            .unwrap();
+        let mut project = Project::default();
+        project.add_map("Grade".into(), dungeon.clone()).unwrap();
+        project.create_graded_copy(&copy).unwrap();
+        let path = copy.join("project.json");
+        let before = std::fs::read(&path).unwrap();
+        let session = Session::open(&copy, None).unwrap();
+        let keys = crate::shortcuts::Keymap::for_capture();
+        let mut p = Preview::new(Editor::new(session, keys, None, None));
+        p.click("Play");
+        for _ in 0..2 {
+            p.step([Pressed, Released].map(|s| p.key(KeyCode::ArrowRight, Key::ArrowRight, s)));
+        }
+        p.click("Pause");
+        p.click("Outliner");
+        p.click("Tile Space #2   (0, -1)");
+        let old = p.rendered();
+        let texture = p.walk().view.image.as_ref().unwrap().1.id();
+        let at = p.position("Teleport");
+        p.pointer([egui::Event::PointerMoved(at), primary(at, true)]);
+        assert_eq!(p.rendered(), old);
+        p.pointer([primary(at, false)]);
+        let pose = p.rendered();
+        assert_eq!(pose, p.walk().pose);
+        assert_eq!(p.walk().view.image.as_ref().unwrap().1.id(), texture);
+        assert!(p.walk().paused);
+        if let Some(y) = eye {
+            assert_eq!(p.node(), 2);
+            assert_eq!((pose.eye[0], pose.eye[2]), (1., -1.));
+            assert!((pose.eye[1] - y).abs() < 1e-12, "{pose:?}");
+            assert_eq!(pose.yaw, std::f64::consts::PI);
+            p.position("Tile Space #2 · South · r0");
+        } else {
+            assert_eq!(p.node(), 1);
+            assert_eq!(pose, old);
+            p.position("#2: No room to stand");
+        }
+        let s = &p.editor().session;
+        assert_eq!(s.map().dungeon(), &dungeon);
+        assert!(!s.unsaved() && !s.can_undo() && !s.can_redo());
+        assert_eq!(std::fs::read(path).unwrap(), before);
+    }
 }
 
 #[test]

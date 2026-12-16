@@ -29,6 +29,7 @@ struct Walk {
     player: Player,
     paused: bool,
     run_held: bool,
+    paused_press: Option<egui::Id>,
     blocked: Option<String>,
     motion: Option<Motion>,
     bump: Option<Bump>,
@@ -113,7 +114,8 @@ struct Motion {
 impl Walk {
     fn start(session: &Session, player: Player) -> Self {
         let at = player.node;
-        let pose = Pose::between(session.compiled(), at, at, None, 0, 0, 1.)
+        let heading = i32::from(player.facing.heading().index()) / 8;
+        let pose = Pose::between(session.compiled(), at, at, None, heading, 0, 1.)
             .expect("launch checked the floor");
         Self {
             map: session.map_id(),
@@ -121,6 +123,7 @@ impl Walk {
             player,
             paused: false,
             run_held: false,
+            paused_press: None,
             blocked: None,
             motion: None,
             bump: None,
@@ -132,6 +135,7 @@ impl Walk {
 
     fn set_paused(&mut self, paused: bool) {
         self.paused = paused;
+        self.paused_press = None;
         self.look = Look::default();
         self.run_held = false;
         self.bump = None;
@@ -198,7 +202,104 @@ impl Walk {
         camera
     }
 
-    fn draw(&mut self, ui: &mut Ui, session: &Session, keys: &Keymap, allow_look: bool) {
+    // Egui hit-tests the batch's final pointer position. Don't send a click
+    // to a different command if the pointer moved again after the release.
+    fn paused_click(&mut self, buttons: [&egui::Response; 3]) -> Option<egui::Id> {
+        use egui::{Event, Key, PointerButton::Primary};
+        let held = self.paused_press.take();
+        let button = buttons
+            .into_iter()
+            .find(|b| b.clicked() || b.is_pointer_button_down_on())?;
+        let clicked = button.clicked();
+        let accepted = button.ctx.input(|i| {
+            if !button.enabled()
+                || !i.focused
+                || i.raw.events.iter().any(|event| match event {
+                    Event::PointerButton {
+                        button: Primary,
+                        pos,
+                        ..
+                    } => !button.interact_rect.contains(*pos),
+                    Event::PointerButton { .. }
+                    | Event::PointerGone
+                    | Event::WindowFocused(false)
+                    | Event::Key {
+                        key: Key::Escape | Key::Tab,
+                        pressed: true,
+                        ..
+                    } => true,
+                    _ => false,
+                })
+            {
+                return false;
+            }
+            let pressed_here = held == Some(button.id) || i.pointer.primary_pressed();
+            if pressed_here && i.pointer.primary_down() && button.is_pointer_button_down_on() {
+                self.paused_press = Some(button.id);
+            }
+            clicked && !i.pointer.any_down() && (!i.pointer.primary_released() || pressed_here)
+        });
+        accepted.then(|| {
+            button.surrender_focus();
+            button.id
+        })
+    }
+
+    fn paused_controls(
+        &mut self,
+        ui: &mut Ui,
+        session: &Session,
+        selection: Option<Target>,
+        allowed: bool,
+    ) -> (bool, bool, String) {
+        if ui.available_width() < 170. {
+            ui.spacing_mut().item_spacing.x = 4.;
+            ui.spacing_mut().button_padding.x = 3.;
+        }
+        let resume = ui.button("Resume");
+        let stop = ui.button("Stop");
+        let target = inspected(session, selection);
+        // A press for one destination must not follow a changing selection.
+        let key = target.ok().map(|player| player.node.0);
+        let button = ui
+            .push_id(("teleport", key), |ui| {
+                ui.add_enabled(allowed && target.is_ok(), Button::new("Teleport"))
+            })
+            .inner;
+        let command = self.paused_click([&stop, &resume, &button]);
+        let hint = match target {
+            Ok(mut player) => {
+                let id = player.node.0;
+                if command == Some(button.id) {
+                    player.facing = self.player.facing;
+                    *self = Self {
+                        paused: true,
+                        view: std::mem::take(&mut self.view),
+                        ..Self::start(session, player)
+                    };
+                }
+                button.on_hover_text(format!("Jump to Tile Space #{id} without walking there."));
+                format!("Target #{id} · Paused")
+            }
+            Err(reason) => {
+                button.on_disabled_hover_text(reason);
+                match selection {
+                    Some(Target::Tile(id)) => format!("#{}: {reason}", id.0),
+                    _ => reason.into(),
+                }
+            }
+        };
+        (command == Some(resume.id), command == Some(stop.id), hint)
+    }
+
+    fn draw(
+        &mut self,
+        ui: &mut Ui,
+        session: &Session,
+        keys: &Keymap,
+        allow_look: bool,
+        paused_hint: Option<&str>,
+    ) {
         let now = ui.input(|i| i.time);
         self.advance(session.compiled(), now);
         let mut camera = self.camera(session.compiled(), now);
@@ -228,6 +329,10 @@ impl Walk {
             self.player.node.0, self.player.facing, self.revision
         );
         ui.add(Label::new(&status).truncate()).on_hover_text(status);
+        if self.paused {
+            ui.add(Label::new(paused_hint.unwrap_or("Paused")).truncate());
+            return;
+        }
         let hint = |c| keys.hint(Action::Preview(c));
         let controls = format!(
             "{}/{} move · {}/{} turn",
@@ -240,8 +345,6 @@ impl Walk {
             let warning = egui::RichText::new(reason).color(ui.visuals().warn_fg_color);
             ui.add(Label::new(warning).truncate())
                 .on_hover_text(controls);
-        } else if self.paused {
-            ui.weak("Paused");
         } else {
             ui.add(Label::new(&controls).truncate())
                 .on_hover_text(controls);
@@ -365,7 +468,7 @@ impl Playback {
         session: &Session,
         selection: Option<Target>,
         keys: &Keymap,
-        allow_look: bool,
+        allow_input: bool,
     ) {
         let Some(walk) = &mut self.walk else {
             if let Some(player) = launch(ui, session, selection) {
@@ -375,16 +478,19 @@ impl Playback {
             return;
         };
         let paused = walk.paused;
-        let (toggle, stop) = ui
+        let (toggle, stop, paused_hint) = ui
             .horizontal(|ui| {
-                let toggle = press(ui, if paused { "Resume" } else { "Pause" }, true);
-                let stop = press(ui, "Stop", true);
-                if !paused {
-                    let key = keys.hint(Action::Preview(Control::Run));
-                    let hint = format!("Hold {key} to run");
-                    ui.add(Label::new(&hint).truncate()).on_hover_text(hint);
+                if paused {
+                    let (resume, stop, hint) =
+                        walk.paused_controls(ui, session, selection, allow_input);
+                    return (resume, stop, Some(hint));
                 }
-                (toggle, stop)
+                let pause = press(ui, "Pause", true);
+                let stop = press(ui, "Stop", true);
+                let key = keys.hint(Action::Preview(Control::Run));
+                let hint = format!("Hold {key} to run");
+                ui.add(Label::new(&hint).truncate()).on_hover_text(hint);
+                (pause, stop, None)
             })
             .inner;
         if stop {
@@ -395,7 +501,7 @@ impl Playback {
         if toggle {
             walk.set_paused(!paused);
         }
-        walk.draw(ui, session, keys, allow_look);
+        walk.draw(ui, session, keys, allow_input, paused_hint.as_deref());
     }
 }
 
@@ -406,6 +512,13 @@ fn press(ui: &mut Ui, label: &str, enabled: bool) -> bool {
         true
     } else {
         false
+    }
+}
+
+fn inspected(session: &Session, selection: Option<Target>) -> Result<Player, &'static str> {
+    match selection {
+        Some(Target::Tile(id)) => Player::launch(session.compiled(), Some(id)),
+        _ => Err("Select a Tile Space in Outliner."),
     }
 }
 
@@ -421,10 +534,7 @@ fn launch(ui: &mut Ui, session: &Session, selection: Option<Target>) -> Option<P
         return None;
     }
     let start = Player::launch(session.compiled(), None);
-    let here = match selection {
-        Some(Target::Tile(id)) => Player::launch(session.compiled(), Some(id)),
-        _ => Err("Select a Tile Space in Outliner."),
-    };
+    let here = inspected(session, selection);
     let allowed = session.stroke().is_none();
     let choice = ui
         .horizontal(|ui| {
