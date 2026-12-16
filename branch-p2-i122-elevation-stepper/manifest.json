@@ -1,6 +1,6 @@
 {
   "base": "203088bb9cc3a0b2b6fde96f3bbbbfc16d533155",
-  "after": "a855ddd87c6985aa6fdd16eb497d39611f7019e2",
+  "after": "f644c506a843775524245fca94d11efc120c2643",
   "builds": {
     "before": {
       "tree": "3523de3b07c7ad219c7b2c3cf227e77ffd4dd308",
@@ -8,9 +8,9 @@
       "executableSha256": "cd509c41898027bc699c0643fd86723dcef5c6eed04ae8515c51fc7a992cf027"
     },
     "after": {
-      "tree": "1edb7b568515d74c25ae3860d63374b4cfeca001",
+      "tree": "11a1d13b7fbba219b1a3d2972d472663531dca0b",
       "clean": true,
-      "executableSha256": "901eb2959563b5e59389a68b91dbef65cc2a3f6db24c846edaa7801b39953bab"
+      "executableSha256": "c3db0e3bd4ef99d252ee1d477002fb9c3e4ad3ec11ddbd14a3c61684e125ef4b"
     }
   },
   "capture": {
@@ -69,7 +69,8 @@
   ],
   "notShown": [
     "Separate tile-height readback or save/reopen",
-    "Native compact or deliberately widened Preview dock, or physical fractional display scaling"
+    "Native compact or deliberately widened Preview dock, or physical fractional display scaling",
+    "Native screen-reader operation; the accessible button and first-paint regression was exercised through synthetic AccessKit events"
   ],
   "fileSha256": {
     "before/opening.png": "d770fbf60dd013c1dcfd7382778b2629101c869e392760244c5266d21ad60eb2",
@@ -126,6 +127,24 @@
       "passed": true,
       "failsOnImplementation": "f63bce0dc0803a47c5c1a453007a135c23b18b5f",
       "failure": "A control lies outside Map View at the measured divider"
+    },
+    "accesskitDraftRegression": {
+      "name": "workspace::tests::elevation_stepper_accesskit_return_to_base_updates_the_focused_draft_before_paint",
+      "scales": [
+        1.0,
+        1.5
+      ],
+      "cases": [
+        "focused -0.1 then named Up",
+        "focused 0.1 then named Down"
+      ],
+      "assertions": [
+        "Button acceptance refreshes the focused displayed height to zero",
+        "The first Floor click creates one Tile Space at exactly zero in one revision"
+      ],
+      "passed": true,
+      "failsOnImplementation": "a855ddd87c6985aa6fdd16eb497d39611f7019e2",
+      "failure": "The focused field displays the old draft after an accessible button returns to the committed height"
     }
   }
 }
