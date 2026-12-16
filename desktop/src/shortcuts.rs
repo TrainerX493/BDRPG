@@ -21,6 +21,13 @@ pub enum Action {
     AlternateRedo,
     Brush(Tool),
     Palette,
+    Copy,
+    Cut,
+    Paste,
+    Delete,
+    Rotate,
+    Mirror,
+    ClearSelection,
     Preview(Control),
 }
 
@@ -46,9 +53,19 @@ impl Action {
             Self::Brush(tool) => {
                 editor.session.cancel_stroke();
                 editor.canvas.inspection.set_picking(false);
+                // A new brush ends paste mode and drops a drag that a different brush started.
+                editor.canvas.selecting.stop_pasting();
+                editor.canvas.selecting.interrupt();
                 editor.session.tool = tool;
             }
             Self::Palette => editor.canvas.request_palette(),
+            Self::Copy => crate::selection::copy(editor),
+            Self::Cut => crate::selection::remove(editor, true),
+            Self::Paste => crate::selection::paste(editor),
+            Self::Delete => crate::selection::remove(editor, false),
+            Self::Rotate => crate::selection::rotate(editor),
+            Self::Mirror => crate::selection::mirror(editor),
+            Self::ClearSelection => crate::selection::clear(editor),
             Self::Preview(control) => editor.play.command(&editor.session, control),
         }
     }
@@ -62,6 +79,20 @@ struct Binding {
 }
 
 const RUN: &str = "Preview run";
+
+/// Actions added after shortcut files were first saved. A file from before then may have given
+/// their default keys to something else, so they step aside instead of rejecting the file.
+const NEWER: [&str; 9] = [
+    RUN,
+    "Select",
+    "Copy",
+    "Cut",
+    "Paste",
+    "Delete Select area",
+    "Turn copy right",
+    "Mirror copy",
+    "Clear Select area",
+];
 
 fn defaults() -> Vec<Binding> {
     use Action::*;
@@ -86,6 +117,15 @@ fn defaults() -> Vec<Binding> {
         bindings.push(bind(Brush(tool), name, Modifiers::NONE, key));
     }
     bindings.push(bind(Palette, "Quick Tool Palette", Modifiers::NONE, Key::P));
+    bindings.extend([
+        bind(Copy, "Copy", command, Key::C),
+        bind(Cut, "Cut", command, Key::X),
+        bind(Paste, "Paste", command, Key::V),
+        bind(Delete, "Delete Select area", Modifiers::NONE, Key::Delete),
+        bind(Rotate, "Turn copy right", Modifiers::NONE, Key::R),
+        bind(Mirror, "Mirror copy", Modifiers::NONE, Key::H),
+        bind(ClearSelection, "Clear Select area", command, Key::D),
+    ]);
     for (control, key, name) in [
         (Control::Forward, Key::ArrowUp, "Preview forward"),
         (Control::Back, Key::ArrowDown, "Preview back"),
@@ -175,7 +215,120 @@ pub fn route(ctx: &egui::Context, editor: &mut Editor) {
     route_native(ctx, editor, None);
 }
 
+pub(crate) struct OpeningKeys {
+    field: egui::Id,
+    pass: u64,
+    keys: Vec<Event>,
+}
+
+/// A field owns an update's keys from its start if it was focused or still pressed
+/// then, or else from its own press or click, until Escape or a click elsewhere ends
+/// its focus. Returns the rectangles of the field owning the start and of a pressed one.
+// Egui clears focus on Escape before shortcuts run, and DragValue takes focus
+// only when drawn after its click. Find takes focus on its own press, which must
+// start the batch, since a batch can end over Find after a click elsewhere.
+fn field_ownership(
+    ctx: &egui::Context,
+    editor: &Editor,
+    could_click: bool,
+) -> (Option<egui::Rect>, Option<egui::Rect>) {
+    use egui::PointerButton::Primary;
+
+    let focused = editor
+        .number_fields
+        .iter()
+        .copied()
+        .chain([crate::workspace::find_id()])
+        .find(|&id| ctx.memory(|mem| mem.had_focus_last_frame(id)))
+        .map(|id| {
+            ctx.read_response(id)
+                .map_or(egui::Rect::NOTHING, |r| r.interact_rect)
+        });
+    let first_press = ctx
+        .input(|i| {
+            i.events.iter().find_map(|event| match *event {
+                Event::PointerButton {
+                    pos,
+                    button: Primary,
+                    pressed,
+                    ..
+                } => Some(pressed.then_some(pos)),
+                _ => None,
+            })
+        })
+        .flatten();
+    let number = editor.number_fields.iter().find_map(|&id| {
+        let field = ctx.read_response(id)?;
+        (field.enabled()
+            && (field.clicked_by(Primary)
+                || could_click
+                    && (field.is_pointer_button_down_on() || field.drag_stopped_by(Primary))))
+        .then_some(field.interact_rect)
+    });
+    let pressed = number.or_else(|| {
+        let find = ctx.read_response(crate::workspace::find_id())?;
+        (editor.find_shown(ctx) && find.enabled() && find.interact_rect.contains(first_press?))
+            .then_some(find.interact_rect)
+    });
+    (
+        focused.or(number.filter(|_| first_press.is_none())),
+        pressed,
+    )
+}
+
+// A clicked DragValue edits its text only from the next pass. Give it the keys
+// sent after the click then, unless Escape or Tab moved the focus first.
+fn claim_opening_keys(ctx: &egui::Context, editor: &mut Editor) {
+    use crate::workspace::{click_text_start, escape_press, keyboard_edit, tab_press};
+
+    for &field in &editor.number_fields {
+        let Some(start) = ctx.read_response(field).and_then(|r| click_text_start(&r)) else {
+            continue;
+        };
+        let keys = ctx.input_mut(|input| {
+            (!input.events[start..]
+                .iter()
+                .any(|e| escape_press(e) || tab_press(e)))
+            .then(|| {
+                input
+                    .events
+                    .extract_if(start.., |e| keyboard_edit(e))
+                    .collect()
+            })
+        });
+        if let Some(keys) = keys {
+            editor.opening_keys = Some(OpeningKeys {
+                field,
+                pass: ctx.cumulative_pass_nr(),
+                keys,
+            });
+            ctx.request_repaint();
+        }
+        return;
+    }
+}
+
+fn deliver_opening_keys(ctx: &egui::Context, editor: &mut Editor) {
+    let Some(OpeningKeys {
+        field,
+        pass,
+        mut keys,
+    }) = editor.opening_keys.take()
+    else {
+        return;
+    };
+    if pass.checked_add(1) == Some(ctx.cumulative_pass_nr())
+        && ctx.memory(|mem| mem.has_focus(field))
+    {
+        ctx.input_mut(|input| {
+            keys.append(&mut input.events);
+            input.events = keys;
+        });
+    }
+}
+
 pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&HeldKeys>) {
+    deliver_opening_keys(ctx, editor);
     editor.focus_pressed_find(ctx);
     let input_allowed = editor.was_focused && editor.dialog.is_none() && editor.renaming.is_none();
     let can_open_elevation = input_allowed
@@ -185,11 +338,6 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
     let elevation_click = can_open_elevation
         && crate::workspace::claim_elevation_click_text(ctx, editor.session.map_id());
     if can_open_elevation && !elevation_click {
-        crate::workspace::discard_cancelled_elevation_keys(
-            ctx,
-            editor.session.map_id(),
-            &editor.canvas,
-        );
         crate::workspace::resume_elevation_tab(ctx, editor.session.map_id());
     }
     if !input_allowed || elevation_click || ctx.egui_wants_keyboard_input() {
@@ -200,9 +348,16 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
         }
         return;
     }
+    let could_click = ctx.input(|i| i.pointer.could_any_button_be_click());
+    let (mut owner, pressed) = field_ownership(ctx, editor, could_click);
+    if pressed.is_some() {
+        claim_opening_keys(ctx, editor);
+    }
     let mut actions = Vec::new();
     let pass = ctx.cumulative_pass_nr();
-    let was_drawing = editor.session.stroke().is_some();
+    let was_drawing = editor.session.stroke().is_some()
+        || editor.canvas.selecting.marquee_active()
+        || editor.canvas.selecting.paste_pressed();
     let was_open = editor.canvas.palette_open();
     let preview = editor.right_open
         && editor.play.running(&editor.session)
@@ -214,12 +369,33 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
     let mut run_held = preview && keys.is_some_and(|keys| editor.keymap.run_held(keys));
     ctx.input_mut(|input| {
         input.events.retain(|event| {
-            let Some(key) = press(event) else { return true };
-            if key.logical_key == Key::Escape {
+            // Escape or a click elsewhere ends a field's focus.
+            if let Event::PointerButton {
+                pos,
+                button: egui::PointerButton::Primary,
+                pressed: down,
+                ..
+            } = *event
+            {
+                if pressed.is_some() {
+                    owner = pressed;
+                } else if !down && could_click && owner.is_some_and(|field| !field.contains(pos)) {
+                    owner = None;
+                }
+            }
+            if crate::workspace::escape_press(event) {
+                owner = None;
+            }
+            if press(event).is_some_and(|key| key.logical_key == Key::Escape) {
                 editor.canvas.blocked_map_press_pass = Some(pass);
                 editor.session.cancel_stroke();
+                editor.canvas.selecting.escape();
                 return true;
             }
+            if owner.is_some() {
+                return true;
+            }
+            let Some(key) = press(event) else { return true };
             if let Some(binding) = editor.keymap.bindings.iter().find(|b| b.shortcut == key) {
                 if !preview && matches!(binding.action, Action::Preview(_)) {
                     return true;
@@ -237,7 +413,22 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
     }
     for action in actions {
         let history = matches!(action, Action::Undo | Action::Redo | Action::AlternateRedo);
-        if history || matches!(action, Action::Brush(_)) || editor.canvas.palette_open() {
+        // A press batched with a selection command belongs to the state before it.
+        let selecting = matches!(
+            action,
+            Action::Copy
+                | Action::Cut
+                | Action::Paste
+                | Action::Delete
+                | Action::Rotate
+                | Action::Mirror
+                | Action::ClearSelection
+        );
+        if history
+            || selecting
+            || matches!(action, Action::Brush(_))
+            || editor.canvas.palette_open()
+        {
             editor.canvas.blocked_map_press_pass = Some(pass);
         }
         let dismissing =
@@ -248,6 +439,7 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
         {
             editor.canvas.close_palette();
             editor.session.cancel_stroke();
+            editor.canvas.selecting.interrupt();
             continue;
         }
         action.run(editor);
@@ -267,10 +459,10 @@ fn validate(
     if !(Key::Num0..=Key::Num9).contains(&key)
         && !(Key::A..=Key::Z).contains(&key)
         && !(Key::F1..=Key::F20).contains(&key)
-        && key != Key::Space
+        && !matches!(key, Key::Space | Key::Delete)
     {
         if !matches!(action, Action::Preview(_)) {
-            return Err("Use a letter, number, function key or Space.".into());
+            return Err("Use a letter, number, function key, Space or Delete.".into());
         }
         if !matches!(
             key,
@@ -348,19 +540,26 @@ fn parse_shortcut(value: &str) -> Option<KeyboardShortcut> {
     Some(KeyboardShortcut::new(modifiers, key))
 }
 
-fn read(path: &Path, project: &Path) -> Result<Vec<Binding>, String> {
+/// The bindings, and the newer actions moved off a key the file already uses.
+fn read(path: &Path, project: &Path) -> Result<(Vec<Binding>, Vec<String>), String> {
     check_directory(path.parent().unwrap(), project).map_err(|e| e.to_string())?;
     let mut bindings = defaults();
     match fs::symlink_metadata(path) {
         Ok(metadata) if !metadata.is_file() => return Err("Expected a regular file".into()),
         Ok(_) => {}
-        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(bindings),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok((bindings, Vec::new())),
         Err(e) => return Err(e.to_string()),
     }
     let text = fs::read_to_string(path).map_err(|e| e.to_string())?;
     let mut seen = Vec::new();
     for line in text.lines() {
         let (name, value) = line.split_once('=').ok_or("Invalid shortcut entry")?;
+        // Names used by test builds of #46 before the Select area rename.
+        let name = match name {
+            "Delete selection" => "Delete Select area",
+            "Clear selection" => "Clear Select area",
+            other => other,
+        };
         let binding = bindings
             .iter_mut()
             .find(|b| b.name == name)
@@ -372,35 +571,55 @@ fn read(path: &Path, project: &Path) -> Result<Vec<Binding>, String> {
         binding.shortcut =
             parse_shortcut(value).ok_or_else(|| format!("Invalid shortcut for {name}"))?;
     }
-    if !seen.contains(&RUN) {
-        // Only the four older Preview bindings can occupy an arrow combination.
-        let action = Action::Preview(Control::Run);
-        let run = [
+    // A newer action the file doesn't name keeps its default key, unless the file gave that key
+    // to something else: then it moves to the same key with Shift added (Ctrl+C becomes
+    // Ctrl+Shift+C), or else the first free modifier.
+    let mut moved = Vec::new();
+    for index in 0..bindings.len() {
+        let Binding {
+            action,
+            name,
+            shortcut,
+        } = bindings[index];
+        if !NEWER.contains(&name)
+            || seen.contains(&name)
+            || validate(&bindings, action, shortcut).is_ok()
+        {
+            continue;
+        }
+        let free = [
+            shortcut.modifiers | Modifiers::SHIFT,
             Modifiers::SHIFT,
             Modifiers::COMMAND,
             Modifiers::ALT,
             Modifiers::COMMAND | Modifiers::SHIFT,
             Modifiers::ALT | Modifiers::SHIFT,
+            Modifiers::COMMAND | Modifiers::ALT,
+            Modifiers::COMMAND | Modifiers::ALT | Modifiers::SHIFT,
+            Modifiers::NONE,
         ]
         .into_iter()
-        .map(|mods| KeyboardShortcut::new(mods, Key::ArrowUp))
+        .map(|mods| KeyboardShortcut::new(mods, shortcut.logical_key))
         .find(|&key| validate(&bindings, action, key).is_ok())
-        .ok_or("No free Up shortcut for Preview run")?;
-        bindings
-            .iter_mut()
-            .find(|b| b.action == action)
-            .unwrap()
-            .shortcut = run;
+        .ok_or_else(|| format!("No free {} shortcut for {name}", display(shortcut)))?;
+        bindings[index].shortcut = free;
+        // The newer Preview run binding moved quietly before; keep it that way.
+        if name != RUN {
+            moved.push(format!("{name} {}", display(free)));
+        }
     }
     for binding in &bindings {
         validate(&bindings, binding.action, binding.shortcut)?;
     }
-    Ok(bindings)
+    Ok((bindings, moved))
 }
 
 pub struct Keymap {
     bindings: Vec<Binding>,
     path: Result<PathBuf, String>,
+    /// Said in the status line at start until shortcuts are saved: which newer actions moved off
+    /// a key the file already uses.
+    pub notice: Option<String>,
 }
 
 impl Keymap {
@@ -408,6 +627,7 @@ impl Keymap {
         Self {
             bindings: defaults(),
             path: Err("Capture uses default shortcuts".into()),
+            notice: None,
         }
     }
 
@@ -417,14 +637,28 @@ impl Keymap {
 
     pub(crate) fn from_path(path: Result<PathBuf, String>, project: &Path) -> Self {
         let mut bindings = defaults();
+        let mut notice = None;
         let path = path.and_then(|path| {
-            bindings = read(&path, project).map_err(|e| format!("{} — {e}", path.display()))?;
+            let moved;
+            (bindings, moved) =
+                read(&path, project).map_err(|e| format!("{} — {e}", path.display()))?;
+            if !moved.is_empty() {
+                // Short enough for the status line at 1366 px.
+                notice = Some(format!(
+                    "New shortcuts moved: {} (Edit > Shortcuts)",
+                    moved.join(", ")
+                ));
+            }
             Ok(path)
         });
         if let Err(e) = &path {
             eprintln!("Using default shortcuts. {e}");
         }
-        Self { bindings, path }
+        Self {
+            bindings,
+            path,
+            notice,
+        }
     }
 
     fn binding(&self, action: Action) -> KeyboardShortcut {
@@ -456,7 +690,7 @@ impl Keymap {
 
     fn save(&mut self, bindings: &[Binding], project: &Path) -> Result<(), String> {
         let path = self.path.as_ref().map_err(Clone::clone)?;
-        if read(path, project)? != self.bindings {
+        if read(path, project)?.0 != self.bindings {
             return Err("Shortcuts changed on disk. Restart the editor before saving.".into());
         }
         let write = || -> io::Result<()> {
@@ -538,7 +772,7 @@ impl ShortcutDialog {
                 .max_height((ctx.content_rect().height() - 200.0).max(100.0))
                 .show(ui, |ui| {
                     ui.columns(2, |columns| {
-                        columns[0].strong("Project and history");
+                        columns[0].strong("Project and editing");
                         columns[1].strong("Tools and Preview");
                         for (index, binding) in self.bindings.iter().enumerate() {
                             let tool = matches!(
@@ -670,6 +904,96 @@ pub(crate) mod tests {
         assert!(validate(&reopened.bindings, Action::Palette, up).is_err());
         let delete = KeyboardShortcut::new(Modifiers::NONE, Key::Delete);
         assert!(validate(&reopened.bindings, forward, delete).is_err());
+    }
+
+    #[test]
+    fn an_older_file_keeps_its_keys_and_new_actions_move_aside_with_a_notice() {
+        let root = tempfile::tempdir().unwrap();
+        let project = root.path().join("project");
+        fs::create_dir(&project).unwrap();
+        let path = root.path().join("shortcuts.conf");
+        // Written before Select, Mirror and Delete Select area had keys.
+        let previous = "Wall=M\nDoor=H\nErase=Delete\n";
+        fs::write(&path, previous).unwrap();
+        let keys = Keymap::from_path(Ok(path.clone()), &project);
+        assert!(keys.path.is_ok());
+        assert_eq!(keys.hint(Action::Brush(Tool::Wall)), "M");
+        assert_eq!(keys.hint(Action::Brush(Tool::Door)), "H");
+        assert_eq!(keys.hint(Action::Brush(Tool::Erase)), "Delete");
+        assert_eq!(keys.hint(Action::Brush(Tool::Select)), "Shift+M");
+        assert_eq!(keys.hint(Action::Mirror), "Shift+H");
+        assert_eq!(keys.hint(Action::Delete), "Shift+Delete");
+        // Untouched defaults stay where they were.
+        assert_eq!(keys.hint(Action::Rotate), "R");
+        assert_eq!(
+            keys.notice.as_deref(),
+            Some(
+                "New shortcuts moved: Select Shift+M, Delete Select area Shift+Delete, \
+                 Mirror copy Shift+H (Edit > Shortcuts)"
+            )
+        );
+        assert_eq!(fs::read_to_string(&path).unwrap(), previous);
+        for name in NEWER {
+            assert!(defaults().iter().any(|b| b.name == name), "{name}");
+        }
+        // The editor says so once, in the status line.
+        let session = Session::create(&root.path().join("work")).unwrap();
+        let editor = Editor::new(session, keys, None, None);
+        assert!(editor
+            .message
+            .as_deref()
+            .unwrap()
+            .contains("Select Shift+M"));
+        assert!(editor.keymap.notice.is_none());
+        // Files saved by test builds before the Select area rename still load.
+        fs::write(
+            &path,
+            "Delete selection=Shift+K\nClear selection=Ctrl+Shift+D\n",
+        )
+        .unwrap();
+        let renamed = Keymap::from_path(Ok(path.clone()), &project);
+        assert!(renamed.path.is_ok());
+        assert_eq!(renamed.hint(Action::Delete), "Shift+K");
+        assert_eq!(
+            renamed.binding(Action::ClearSelection),
+            parse_shortcut("Ctrl+Shift+D").unwrap()
+        );
+        // A Ctrl shortcut keeps its Ctrl and gains Shift.
+        fs::write(&path, "Floor=Ctrl+C\n").unwrap();
+        let copy = Keymap::from_path(Ok(path.clone()), &project);
+        assert_eq!(
+            copy.binding(Action::Copy),
+            parse_shortcut("Ctrl+Shift+C").unwrap()
+        );
+        // A file whose keys clash with nothing new moves nothing and says nothing.
+        fs::write(&path, "Wall=J\n").unwrap();
+        assert!(Keymap::from_path(Ok(path), &project).notice.is_none());
+    }
+
+    #[test]
+    fn select_uses_ctrl_alt_when_six_older_bindings_use_m() {
+        let root = tempfile::tempdir().unwrap();
+        let project = root.path().join("project");
+        fs::create_dir(&project).unwrap();
+        let path = root.path().join("shortcuts.conf");
+        let previous = "Wall=M\nDoor=Shift+M\nErase=Ctrl+M\nFloor=Alt+M\n\
+                        Fill=Ctrl+Shift+M\nClear=Alt+Shift+M\n";
+        fs::write(&path, previous).unwrap();
+        let keys = Keymap::from_path(Ok(path), &project);
+        for (tool, binding) in [
+            (Tool::Wall, "M"),
+            (Tool::Door, "Shift+M"),
+            (Tool::Erase, "Ctrl+M"),
+            (Tool::Floor, "Alt+M"),
+            (Tool::Fill, "Ctrl+Shift+M"),
+            (Tool::Clear, "Alt+Shift+M"),
+            (Tool::Select, "Ctrl+Alt+M"),
+        ] {
+            assert_eq!(
+                keys.binding(Action::Brush(tool)),
+                parse_shortcut(binding).unwrap()
+            );
+        }
     }
 
     #[test]

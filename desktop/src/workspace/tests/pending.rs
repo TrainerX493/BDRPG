@@ -203,7 +203,7 @@ fn first_elevation_click_keeps_the_sign_through_key_release_and_paint() {
 }
 
 #[test]
-fn the_spinner_release_owns_a_rebound_digit_only_after_its_own_click() {
+fn the_spinner_owns_a_rebound_digit_from_its_press() {
     for scale in [1., 1.5] {
         for typing_before_release in [false, true] {
             let root = tempfile::tempdir().unwrap();
@@ -242,7 +242,7 @@ fn the_spinner_release_owns_a_rebound_digit_only_after_its_own_click() {
             physical_key(&mut h, Key::Num1, false);
             h.run_steps(3);
             if typing_before_release {
-                assert_eq!(h.state().session.tool, Tool::Fill, "{scale}× earlier key");
+                assert_eq!(h.state().session.tool, Tool::Floor, "{scale}× held key");
                 assert_eq!(h.state().session.elevation.tenths(), 0);
             } else {
                 assert_eq!(h.state().session.tool, Tool::Floor, "{scale}× owned key");
@@ -722,7 +722,7 @@ fn escape_does_not_release_the_spinner_digit_to_a_rebound_shortcut() {
                 if mode == "digit before release" {
                     type_digit(&mut h);
                     h.step();
-                    assert_eq!(h.state().session.tool, Tool::Fill);
+                    assert_eq!(h.state().session.tool, Tool::Floor);
                 }
                 elevation_button(&mut h, field, false);
                 if matches!(mode, "already focused" | "digit in prior update") {
@@ -742,7 +742,7 @@ fn escape_does_not_release_the_spinner_digit_to_a_rebound_shortcut() {
             h.step();
             h.run_steps(3);
             let case = format!("{scale}× {mode}");
-            let genuine = matches!(mode, "outside" | "digit before release");
+            let genuine = mode == "outside";
             assert_eq!(
                 h.state().session.tool,
                 if genuine { Tool::Fill } else { Tool::Floor },

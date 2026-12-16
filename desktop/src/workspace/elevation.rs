@@ -87,7 +87,7 @@ fn adjustment(event: &Event, id: Id) -> Option<Adjustment> {
     }
 }
 
-fn parse(value: &str) -> Option<Elevation> {
+pub(super) fn parse(value: &str) -> Option<Elevation> {
     let value = value.trim();
     let (sign, digits) = if let Some(rest) = value.strip_prefix(['−', '-']) {
         (-1, rest)
@@ -350,12 +350,12 @@ fn stable_keyboard_batch(input: &egui::InputState) -> bool {
     uninterrupted_keyboard_batch(input) && !input.key_pressed(Key::Escape)
 }
 
-fn escape_press(event: &Event) -> bool {
+pub(crate) fn escape_press(event: &Event) -> bool {
     matches!(event, Event::Key { key: Key::Escape, pressed: true, modifiers, .. }
         if modifiers.is_none())
 }
 
-fn tab_press(event: &Event) -> bool {
+pub(crate) fn tab_press(event: &Event) -> bool {
     matches!(event, Event::Key { key: Key::Tab, pressed: true, modifiers, .. }
         if modifiers.is_none() || modifiers.shift_only())
 }
@@ -391,7 +391,7 @@ fn single_primary_gesture(events: &[Event]) -> Option<PrimaryGesture> {
     Some(gesture)
 }
 
-fn keyboard_edit(event: &Event) -> bool {
+pub(crate) fn keyboard_edit(event: &Event) -> bool {
     matches!(
         event,
         Event::Key { pressed: true, .. }
@@ -402,7 +402,7 @@ fn keyboard_edit(event: &Event) -> bool {
     )
 }
 
-fn click_text_start(widget: &Response) -> Option<usize> {
+pub(crate) fn click_text_start(widget: &Response) -> Option<usize> {
     if !widget.enabled() || !widget.clicked_by(PointerButton::Primary) {
         return None;
     }
@@ -478,62 +478,6 @@ pub(crate) fn claim_elevation_click_text(ctx: &egui::Context, map: MapId) -> boo
     }
     ctx.data_mut(|data| data.insert_temp(Id::NULL, shown));
     !cancelled
-}
-
-pub(crate) fn discard_cancelled_elevation_keys(
-    ctx: &egui::Context,
-    map: MapId,
-    canvas: &crate::canvas::Canvas,
-) {
-    let Some(shown) = shown_field(ctx, map) else {
-        return;
-    };
-    // Egui has already cleared the focus on Escape, but keys before that
-    // Escape still belonged to the spinner (not the shortcut router).
-    if !ctx.memory(|mem| mem.had_focus_last_frame(shown.id))
-        || !ctx.data(|data| {
-            data.get_temp::<Draft>(shown.id.with("elevation_draft"))
-                .is_some_and(|draft| draft.pass == shown.pass)
-        })
-    {
-        return;
-    }
-    let Some((end, gesture)) = ctx.input(|input| {
-        if !uninterrupted_keyboard_batch(input)
-            || input
-                .events
-                .iter()
-                .any(|e| matches!(e, Event::AccessKitActionRequest(_)))
-        {
-            return None;
-        }
-        Some((
-            input.events.iter().position(escape_press)?,
-            single_primary_gesture(&input.events)?,
-        ))
-    }) else {
-        return;
-    };
-    let pressed = gesture.press.is_some_and(|at| at < end);
-    let released = gesture.release.is_some_and(|at| at < end);
-    if pressed || released {
-        let spinner = ctx.read_response(shown.id).is_some_and(|widget| {
-            widget.enabled()
-                && ctx.memory(|mem| mem.allows_interaction(widget.layer_id))
-                && (widget.is_pointer_button_down_on() || widget.clicked_by(PointerButton::Primary))
-        });
-        // Escape also cancels the ordinary canvas press in the shortcut router.
-        let map_press = pressed && canvas.drawn.is_some() && canvas.has_map_press(ctx);
-        if !spinner && !map_press {
-            return;
-        }
-    }
-    ctx.input_mut(|input| {
-        input
-            .events
-            .extract_if(..end, |event| keyboard_edit(event))
-            .for_each(drop);
-    });
 }
 
 fn take_click_text_claim(ui: &Ui, id: Id, pass: u64) -> Option<DisplayedField> {

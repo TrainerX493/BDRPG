@@ -222,6 +222,21 @@ fn icon(p: &egui::Painter, center: Pos2, tool: Tool, color: Color32) {
             line(at(-8., -7.), at(-2., -1.));
             p.circle_filled(at(8., 5.), 2.5, color);
         }
+        Tool::Select => {
+            // A dashed square: four corners and four short edge marks.
+            for (x, y) in [(-1., -1.), (1., -1.), (1., 1.), (-1., 1.)] {
+                line(at(8. * x, 7. * y), at(4. * x, 7. * y));
+                line(at(8. * x, 7. * y), at(8. * x, 3. * y));
+            }
+            for (a, b) in [
+                (at(-1., -7.), at(1., -7.)),
+                (at(-1., 7.), at(1., 7.)),
+                (at(-8., -1.), at(-8., 1.)),
+                (at(8., -1.), at(8., 1.)),
+            ] {
+                line(a, b);
+            }
+        }
     }
 }
 
