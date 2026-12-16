@@ -21,7 +21,7 @@ These steps describe the planned workflow. For a tour of the current native edit
 
 Proposed map layers include footprints, boundaries, elevation coloring, connectors, entities, annotations and an optional graph overlay. Use the inspector to distinguish overlapping surfaces by elevation and ID. A text component may hold literal or localized content, an anchor, display mode and trigger. Start with interaction-triggered text. Proximity, facing, styling and timed dismissal are proposals.
 
-For native controls, use left-drag to paint, right-click for the Quick Tool Palette, middle-drag to pan and cursor-centered zoom. Reserve Map View right-click for the palette, except while placing a copy, when it turns the copy a quarter turn right ([owner, #46](https://github.com/TrainerX493/BDRPG/issues/46)). Single-cell and rectangular sampling wait for P5 ([owner clarification](https://github.com/TrainerX493/BDRPG/issues/28#issuecomment-7654200903)). Aligned read-only comparison overlays and Front/Side/Top cycling are still planned. See [Master §7](MASTER-DEVELOPMENT-DIRECTIVE.md#7-editor-workflow).
+For native controls, use left-drag to paint and right-click for the Quick Tool Palette. Scroll over Map View or middle-drag to pan. Hold Ctrl while scrolling (Cmd on macOS) to zoom around the pointer. Reserve Map View right-click for the palette, except while placing a copy, when it turns the copy a quarter turn right ([owner, #46](https://github.com/TrainerX493/BDRPG/issues/46)). Single-cell and rectangular sampling wait for P5 ([owner clarification](https://github.com/TrainerX493/BDRPG/issues/28#issuecomment-7654200903)). Aligned read-only comparison overlays and Front/Side/Top cycling are still planned. See [Master §7](MASTER-DEVELOPMENT-DIRECTIVE.md#7-editor-workflow).
 
 ## Native editor
 
@@ -45,7 +45,7 @@ Choose Door and click the highlighted side. The outline stays on that side until
 
 Choose Fill in Brushes, pick its mode above the Map View and click an empty cell to add floors, or click a floor to erase. Contiguous follows matching cells that share a side. Boundary-aware stops at painted walls and doors and crosses openings. All matching reaches disconnected floors or enclosed empty pockets on the active elevation. An empty-cell fill starts in a pocket enclosed by floors. If the empty space reaches outside, the status bar explains why the fill was refused.
 
-Each drag previews the edit and commits one undo step when you release. Each fill is one undo step. Esc, switching windows or Ctrl+Z during a drag cancels it. Middle-drag pans and the wheel zooms about the cursor. Ctrl+Z undoes and Ctrl+Shift+Z or Ctrl+Y redoes on the open map.
+Each drag previews the edit and commits one undo step when you release. Each fill is one undo step. Esc, switching windows or Ctrl+Z during a drag cancels it. Use two fingers on a touchpad to pan in either direction. A mouse wheel pans on the axis it reports; Shift+wheel pans sideways on a vertical-only wheel. The **+** and **−** buttons zoom around the center of Map View. Ctrl+Z undoes and Ctrl+Shift+Z or Ctrl+Y redoes on the open map.
 
 ### Inspect a map
 

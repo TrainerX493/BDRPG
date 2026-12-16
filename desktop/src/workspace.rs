@@ -5,6 +5,7 @@ mod elevation;
 mod inventory;
 mod tabs;
 
+use crate::canvas::{MapViewControls, ZoomStep};
 use crate::dialogs::Dialog;
 use crate::elevation::{display_elevation, editable_display_range};
 use crate::shortcuts::Action;
@@ -139,7 +140,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
 
     egui::CentralPanel::no_frame().show(root, |ui| {
         let before = editor.session.elevation;
-        let level = egui::Panel::top("tool_options")
+        let controls = egui::Panel::top("tool_options")
             .show(ui, |ui| {
                 tabs::show(ui, editor);
                 tool_options(ui, editor)
@@ -162,7 +163,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
                 &mut editor.message,
                 &editor.keymap,
                 editor.inventory.is_some(),
-                level,
+                controls,
             );
             if let Some(tour) = &editor.tour {
                 tour.marker(ui, &editor.canvas, editor.session.compiled());
@@ -826,11 +827,37 @@ fn inspector(ui: &mut egui::Ui, editor: &mut Editor) -> Option<inventory::TileEd
     None
 }
 
-fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> Option<Elevation> {
+fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> MapViewControls {
+    let navigation_enabled = editor.was_focused
+        && editor.dialog.is_none()
+        && !editor.canvas.palette_open()
+        && !egui::Popup::is_any_open(ui.ctx())
+        && ui.input(|i| i.focused && !i.events.contains(&egui::Event::WindowFocused(false)));
+    let mut zoom = None;
     let level = ui.horizontal_wrapped(|ui| {
         let session = &mut editor.session;
         ui.spacing_mut().item_spacing.x = 4.;
-        ui.strong("Map View");
+        ui.horizontal(|ui| {
+            ui.strong("Map View");
+            for (step, glyph, label) in [
+                (ZoomStep::In, "+", "Zoom in"),
+                (ZoomStep::Out, "−", "Zoom out"),
+            ] {
+                let button = ui.add_enabled(
+                    navigation_enabled,
+                    Button::new(glyph).min_size(vec2(22.0, 0.0)),
+                );
+                button.widget_info(|| {
+                    egui::WidgetInfo::labeled(egui::WidgetType::Button, button.enabled(), label)
+                });
+                if button
+                    .on_hover_text(format!("{label} around the center of Map View"))
+                    .clicked()
+                {
+                    zoom = Some(step);
+                }
+            }
+        });
         ui.separator();
         ui.label(if editor.canvas.inspection.picking {
             "Paint elevation"
@@ -919,7 +946,11 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> Option<Elevation> {
     if ui.memory(|mem| mem.focused().is_some()) {
         elevation::restore_opening_click_focus_policy(ui.ctx());
     }
-    level
+    MapViewControls {
+        elevation: level,
+        zoom,
+        navigation_enabled,
+    }
 }
 
 fn brush_options(ui: &mut egui::Ui, session: &mut Session) {
@@ -1116,6 +1147,7 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
 /// accessible label the way a screen reader would, and clicks or types into them.
 #[cfg(test)]
 mod tests {
+    mod map_view;
     mod pending;
     mod selection;
 
@@ -2436,7 +2468,7 @@ mod tests {
         let mut h = elevation_harness(root.path(), 1.5);
         begin_elevation_input(&mut h, "0.56");
         h.run();
-        let start_zoom = h.state().canvas.drawn.unwrap().1.zoom;
+        let start_view = h.state().canvas.drawn.unwrap().1;
         let cursor = tile_center(&h, 0, 0);
         h.input_mut().events.extend([
             egui::Event::PointerMoved(cursor),
@@ -2448,7 +2480,9 @@ mod tests {
             },
         ]);
         h.run();
-        assert!(h.state().canvas.drawn.unwrap().1.zoom > start_zoom);
+        let after = h.state().canvas.drawn.unwrap().1;
+        assert_eq!(after.zoom, start_view.zoom);
+        assert!(after.center.y < start_view.center.y);
         assert_eq!(h.state().session.elevation.tenths(), 0);
 
         elevation_keys(&mut h, &[Key::ArrowUp]);
