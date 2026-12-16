@@ -1,0 +1,12 @@
+Reviewer i49_r1_name_history, both UI scales
+4ea4d8f master control: cross-project text Undo = Gate, committed Gate, clean; same-project Undo = First project, committed First project, dirty (inherited).
+7d967fd uncorrected: cross-project Undo = First project, committed First project instead of Gate, dirty; same-project Undo = First project, committed First project instead of Walk, dirty; RED (101).
+R1b: cross-project Undo = Gate, committed Gate, clean; same-project Undo = Walk, committed Walk, clean.
+All variants left the project manifest bytes alone during the scoped interaction.
+
+Persistent map_name_undo_stays_in_the_current_edit: RED before reset (101, Cancelled name vs Walk), green after reset. Stock scoped tests 30/30, reviewer+prior+extra 16/16, restored smoke 4/4. Desktop manifest rustfmt check and git diff --check pass.
+
+Mutations: run the fully qualified workspace::tests::* test named below with --exact.
+no-reset.diff          map_name_undo_stays_in_the_current_edit         101  left "Cancelled name", right "Walk"
+reset-every-pass.diff  map_name_undo_stays_in_the_current_edit         101  left "Arch", right "Walk"
+auto-id.diff           map_tabs_count_the_click_that_finishes_a_name  101  left MapId(1), right MapId(2)
