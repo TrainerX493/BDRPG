@@ -792,6 +792,20 @@ fn inspector(ui: &mut egui::Ui, editor: &mut Editor) -> Option<inventory::TileEd
             ui.label(dungeon.boundaries().len().to_string());
             ui.end_row();
         });
+    let mm = dungeon.dimensions().wall_height_mm;
+    ui.horizontal_wrapped(|ui| {
+        ui.label(format!("Wall height: {}.{:03} m", mm / 1000, mm % 1000));
+        if ui
+            .add_enabled(
+                selected == editor.session.map_id(),
+                Button::new("Change wall height…"),
+            )
+            .on_disabled_hover_text("Open this map to change its wall height")
+            .clicked()
+        {
+            crate::dialogs::ask_wall_height(editor, selected);
+        }
+    });
     if selected == editor.session.map_id() {
         if let Some(summary) = editor.canvas.selecting.summary(&editor.session) {
             ui.separator();
