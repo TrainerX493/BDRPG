@@ -21,17 +21,24 @@ pub(super) fn ask(editor: &mut Editor, then: Option<After>) {
     }));
 }
 
-pub(super) fn save_inside(editor: &mut Editor) {
+/// `then` runs only once the copy holds every edit, as the normal Save path does.
+pub(super) fn save_inside(editor: &mut Editor, then: Option<After>) {
     match editor.session.save_inside_copy() {
         Ok(None) => {
             editor.message = Some(format!("Saved {}", editor.session.directory().display()));
+            if let Some(then) = then.filter(|_| !editor.session.unsaved()) {
+                super::perform(editor, then);
+            }
         }
         Ok(Some(err)) => {
             let note = format!(
                 "Saved the copy in {}. The system could not confirm it reached disk: {err}",
                 editor.session.directory().display()
             );
-            warn_unsynced(editor, "Copy saved", note);
+            match then.filter(|_| !editor.session.unsaved()) {
+                Some(then) => super::perform_after_unsynced(editor, then, note),
+                None => warn_unsynced(editor, "Copy saved", note),
+            }
         }
         Err(CopySaveError::Changed) => {
             editor.message = Some("This copy changed outside BDRPG. Not saved.".into());
@@ -332,6 +339,57 @@ mod tests {
             assert_saved_copy(&h, &folder);
             assert_eq!(fs::read(&original).unwrap(), bytes);
         }
+    }
+
+    #[test]
+    fn unsaved_prompt_saves_a_marked_graded_copy_in_place_before_quitting() {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = crate::shortcuts::tests::editor(root.path());
+        paint(&mut editor.session, 0, 6);
+        let folder = root.path().join("grade");
+        let mut h = harness(editor, 1.0);
+        create_graded_copy(&mut h, &folder);
+        paint(&mut h.state_mut().session, 1, -6);
+        let pending = h.state().session.map().dungeon().clone();
+        let active = h.state().session.map_id();
+        let file = folder.join("project.json");
+        let before = fs::read(&file).unwrap();
+
+        // A busy copy keeps the edits and does not quit.
+        let held = fs::File::open(&folder).unwrap();
+        held.try_lock().unwrap();
+        super::super::request(h.state_mut(), After::Quit);
+        h.run();
+        h.get_by_label("Save").click();
+        h.run();
+        assert!(
+            h.state().dialog.is_none(),
+            "no new-copy prompt for a bound copy"
+        );
+        assert!(!h.state().quit);
+        assert!(h.state().session.unsaved());
+        assert!(h
+            .state()
+            .message
+            .as_deref()
+            .unwrap()
+            .contains("copy is busy"));
+        assert_eq!(fs::read(&file).unwrap(), before);
+
+        drop(held);
+        super::super::request(h.state_mut(), After::Quit);
+        h.run();
+        h.get_by_label("Save").click();
+        h.run();
+        assert!(
+            h.state().dialog.is_none(),
+            "no new-copy prompt for a bound copy"
+        );
+        assert!(h.state().quit, "a clean save carries on to the quit");
+        assert!(!h.state().session.unsaved());
+        let (disk, v3, binding) = Project::open_with_copy(&folder).unwrap();
+        assert!(v3 && binding.is_some());
+        assert_eq!(disk.maps()[&active].dungeon(), &pending);
     }
 
     #[test]
