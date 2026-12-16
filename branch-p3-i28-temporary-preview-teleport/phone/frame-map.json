@@ -1,0 +1,351 @@
+{
+  "sequence": [
+    {
+      "action": "target",
+      "caption": "Tile Space #2 is selected",
+      "frame_interval": [
+        0,
+        22
+      ],
+      "sources": {
+        "before": {
+          "path": "sources/before-small-fit-target.png",
+          "sha256": "f7d7bc3bea358bcbfb6bb464583024e71f02cc3a0073aef8423ad753476fe167",
+          "capture_begin_ns": 6409205745,
+          "capture_end_ns": 6437731393,
+          "preview_source": [
+            1034,
+            38,
+            1354,
+            345
+          ],
+          "map_source": [
+            608,
+            351,
+            729,
+            587
+          ],
+          "preview_destination": [
+            137,
+            87
+          ],
+          "map_destination": [
+            10,
+            151
+          ]
+        },
+        "after": {
+          "path": "sources/after-small-fit-target.png",
+          "sha256": "106d5dd674b06c7f236bacdbd6eda410a8acab11c042ddde93ab01f7245cff39",
+          "capture_begin_ns": 10147752322,
+          "capture_end_ns": 10176990945,
+          "preview_source": [
+            1034,
+            38,
+            1354,
+            345
+          ],
+          "map_source": [
+            608,
+            351,
+            729,
+            587
+          ],
+          "preview_destination": [
+            137,
+            424
+          ],
+          "map_destination": [
+            10,
+            488
+          ]
+        }
+      },
+      "plate": [
+        "plate/00.png",
+        "99a73b3ee18bf8989a60eca0cb68ba033f154d871014869fd91538de5c64be7a"
+      ]
+    },
+    {
+      "action": "press",
+      "caption": "Hold at the same spot",
+      "frame_interval": [
+        22,
+        36
+      ],
+      "sources": {
+        "before": {
+          "path": "sources/before-small-fit-press.png",
+          "sha256": "9207176377a7e21375a8849fd633027e80643a3fd8b9a9e6dcd908a52afdc0b8",
+          "capture_begin_ns": 6654358816,
+          "capture_end_ns": 6693440047,
+          "preview_source": [
+            1034,
+            38,
+            1354,
+            345
+          ],
+          "map_source": [
+            608,
+            351,
+            729,
+            587
+          ],
+          "preview_destination": [
+            137,
+            87
+          ],
+          "map_destination": [
+            10,
+            151
+          ]
+        },
+        "after": {
+          "path": "sources/after-small-fit-press.png",
+          "sha256": "264ba338445b6f02c7a80b6aaa5a16b45247cbd7683f97aac06e02570459c860",
+          "capture_begin_ns": 10398868472,
+          "capture_end_ns": 10435839052,
+          "preview_source": [
+            1034,
+            38,
+            1354,
+            345
+          ],
+          "map_source": [
+            608,
+            351,
+            729,
+            587
+          ],
+          "preview_destination": [
+            137,
+            424
+          ],
+          "map_destination": [
+            10,
+            488
+          ]
+        }
+      },
+      "plate": [
+        "plate/01.png",
+        "fdd5ecb79a06c6788d05bb4c2c08f1ff24dfebe25c107f6becdc0d07e915e295"
+      ]
+    },
+    {
+      "action": "release",
+      "caption": "Release: the new Preview jumps to #2",
+      "frame_interval": [
+        36,
+        69
+      ],
+      "sources": {
+        "before": {
+          "path": "sources/before-small-fit-release.png",
+          "sha256": "9207176377a7e21375a8849fd633027e80643a3fd8b9a9e6dcd908a52afdc0b8",
+          "capture_begin_ns": 6850874735,
+          "capture_end_ns": 6880835015,
+          "preview_source": [
+            1034,
+            38,
+            1354,
+            345
+          ],
+          "map_source": [
+            608,
+            351,
+            729,
+            587
+          ],
+          "preview_destination": [
+            137,
+            87
+          ],
+          "map_destination": [
+            10,
+            151
+          ]
+        },
+        "after": {
+          "path": "sources/after-small-fit-release.png",
+          "sha256": "24ea71a38d63e86aa72e00e26b201211c3f4758b0ce3206be46c7e24379141c3",
+          "capture_begin_ns": 10595292153,
+          "capture_end_ns": 10627886841,
+          "preview_source": [
+            1034,
+            38,
+            1354,
+            345
+          ],
+          "map_source": [
+            608,
+            351,
+            729,
+            587
+          ],
+          "preview_destination": [
+            137,
+            424
+          ],
+          "map_destination": [
+            10,
+            488
+          ]
+        }
+      },
+      "plate": [
+        "plate/02.png",
+        "141e7cd999b098f0c458d25e931953bec24f4525e737153574b3f76b9bde912d"
+      ]
+    },
+    {
+      "action": "paused-left",
+      "caption": "Left does nothing while paused",
+      "frame_interval": [
+        69,
+        92
+      ],
+      "sources": {
+        "before": {
+          "path": "sources/before-small-fit-paused-left.png",
+          "sha256": "9207176377a7e21375a8849fd633027e80643a3fd8b9a9e6dcd908a52afdc0b8",
+          "capture_begin_ns": 7784884120,
+          "capture_end_ns": 7814022808,
+          "preview_source": [
+            1034,
+            38,
+            1354,
+            345
+          ],
+          "map_source": [
+            608,
+            351,
+            729,
+            587
+          ],
+          "preview_destination": [
+            137,
+            87
+          ],
+          "map_destination": [
+            10,
+            151
+          ]
+        },
+        "after": {
+          "path": "sources/after-small-fit-paused-left.png",
+          "sha256": "24ea71a38d63e86aa72e00e26b201211c3f4758b0ce3206be46c7e24379141c3",
+          "capture_begin_ns": 11528385677,
+          "capture_end_ns": 11558264171,
+          "preview_source": [
+            1034,
+            38,
+            1354,
+            345
+          ],
+          "map_source": [
+            608,
+            351,
+            729,
+            587
+          ],
+          "preview_destination": [
+            137,
+            424
+          ],
+          "map_destination": [
+            10,
+            488
+          ]
+        }
+      },
+      "plate": [
+        "plate/03.png",
+        "aa6ca3115d3b486eb680426ce072581b6f915bf78a664fe453ed0c0471c9d882"
+      ]
+    },
+    {
+      "action": "stopped",
+      "caption": "Stop: authored Start is still #1",
+      "frame_interval": [
+        92,
+        122
+      ],
+      "sources": {
+        "before": {
+          "path": "sources/before-small-fit-stopped.png",
+          "sha256": "22baa9c314b9d721cb4468124e05629b8918b4a5d7a2db37df42c555d8eb0241",
+          "capture_begin_ns": 9352506810,
+          "capture_end_ns": 9389559772,
+          "preview_source": [
+            1034,
+            38,
+            1354,
+            161
+          ],
+          "map_source": [
+            608,
+            351,
+            729,
+            587
+          ],
+          "preview_destination": [
+            137,
+            87
+          ],
+          "map_destination": [
+            10,
+            151
+          ]
+        },
+        "after": {
+          "path": "sources/after-small-fit-stopped.png",
+          "sha256": "22baa9c314b9d721cb4468124e05629b8918b4a5d7a2db37df42c555d8eb0241",
+          "capture_begin_ns": 13083835862,
+          "capture_end_ns": 13113086951,
+          "preview_source": [
+            1034,
+            38,
+            1354,
+            161
+          ],
+          "map_source": [
+            608,
+            351,
+            729,
+            587
+          ],
+          "preview_destination": [
+            137,
+            424
+          ],
+          "map_destination": [
+            10,
+            488
+          ]
+        }
+      },
+      "plate": [
+        "plate/04.png",
+        "c58df227cd7d334b790e9e7616478e518d2be171bb2855972a71105689b70a7c"
+      ]
+    }
+  ],
+  "pixels": [
+    466,
+    772
+  ],
+  "frames_per_second": 20,
+  "source_window_px": [
+    1366,
+    768
+  ],
+  "editor_scale": 1.5,
+  "output_scale": 1.0,
+  "note": "Edited step-through of still frames, not real time. Original screen pixels are copied without retouching or scaling; side and action captions are outside the crops. Stop shows only the compact Preview dock. No redaction. Source frames and native input acknowledgements are separate.",
+  "fonts": {
+    "LiberationSans-Bold.ttf": "769673c4355020b1e28a14c366a152da410ab6b16239fe883ebc35b73624835b",
+    "LiberationSans-Regular.ttf": "baccc64becc3eb7d104b7c84d99f5314a0a1f896e2b3ea6c2f22fc08d2003bee"
+  },
+  "total_frames": 122
+}

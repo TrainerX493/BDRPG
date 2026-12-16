@@ -1,0 +1,492 @@
+{
+  "subject": "Native synthetic replay; claims are visible status and pixel measurements",
+  "renderer": {
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)",
+    "driver": "Intel open-source Mesa driver",
+    "driver_version": "Mesa 26.3.1-arch1.3",
+    "backend": "Vulkan"
+  },
+  "viewport": {
+    "map_pose": "0.5,-0.5,76",
+    "simulation_input": "two clockwise turns, Pause, matched click",
+    "seed": null,
+    "theme": "stock dark",
+    "screen": [
+      1920,
+      1080,
+      1
+    ],
+    "windows": {
+      "desk": [
+        1280,
+        720,
+        "1"
+      ],
+      "small": [
+        1366,
+        768,
+        "1.5"
+      ]
+    }
+  },
+  "manually_read": {
+    "before-desk-fit": {
+      "actor_on_sampled_release": 1,
+      "facing": "South",
+      "paused": true,
+      "revision": 0,
+      "selected": 2,
+      "start_after_stop": 1,
+      "candidate_refusal": null
+    },
+    "after-desk-fit": {
+      "actor_on_sampled_release": 2,
+      "facing": "South",
+      "paused": true,
+      "revision": 0,
+      "selected": 2,
+      "start_after_stop": 1,
+      "candidate_refusal": null
+    },
+    "before-small-fit": {
+      "actor_on_sampled_release": 1,
+      "facing": "South",
+      "paused": true,
+      "revision": 0,
+      "selected": 2,
+      "start_after_stop": 1,
+      "candidate_refusal": null
+    },
+    "after-small-fit": {
+      "actor_on_sampled_release": 2,
+      "facing": "South",
+      "paused": true,
+      "revision": 0,
+      "selected": 2,
+      "start_after_stop": 1,
+      "candidate_refusal": null
+    },
+    "before-small-blocked": {
+      "actor_on_sampled_release": 1,
+      "facing": "South",
+      "paused": true,
+      "revision": 0,
+      "selected": 2,
+      "start_after_stop": 1,
+      "candidate_refusal": null
+    },
+    "after-small-blocked": {
+      "actor_on_sampled_release": 1,
+      "facing": "South",
+      "paused": true,
+      "revision": 0,
+      "selected": 2,
+      "start_after_stop": 1,
+      "candidate_refusal": "#2: No room to stand"
+    },
+    "before-small-upper": {
+      "actor_on_sampled_release": 1,
+      "facing": "South",
+      "paused": true,
+      "revision": 0,
+      "selected": 4,
+      "start_after_stop": 1,
+      "candidate_refusal": null
+    },
+    "after-small-upper": {
+      "actor_on_sampled_release": 4,
+      "facing": "South",
+      "paused": true,
+      "revision": 0,
+      "selected": 4,
+      "start_after_stop": 1,
+      "candidate_refusal": null
+    },
+    "before-small-stepped": {
+      "actor_on_sampled_release": 1,
+      "facing": "South",
+      "paused": true,
+      "revision": 0,
+      "selected": 2,
+      "start_after_stop": 1,
+      "candidate_refusal": null
+    },
+    "after-small-stepped": {
+      "actor_on_sampled_release": 2,
+      "facing": "South",
+      "paused": true,
+      "revision": 0,
+      "selected": 2,
+      "start_after_stop": 1,
+      "candidate_refusal": null
+    },
+    "before-desk-classic": {
+      "actor_on_sampled_release": 1,
+      "facing": "South",
+      "paused": true,
+      "revision": 0,
+      "selected": 2,
+      "start_after_stop": 1,
+      "candidate_refusal": null
+    },
+    "after-desk-classic": {
+      "actor_on_sampled_release": 2,
+      "facing": "South",
+      "paused": true,
+      "revision": 0,
+      "selected": 2,
+      "start_after_stop": 1,
+      "candidate_refusal": null
+    }
+  },
+  "primary": {
+    "before-desk-fit": {
+      "gold_translation_xy": [
+        0,
+        0
+      ],
+      "gold_stencil_preserved": true,
+      "hold_ms": 136.221622,
+      "first_sample_after_up_ms": 116.997713,
+      "frames": {
+        "south": {
+          "color_marker_bbox_xyxy_inclusive": [
+            625,
+            442,
+            634,
+            461
+          ],
+          "camera_interior_rgb_sha256": "168ea426dc211baab785c124209962584f1b3a9eef010ba5d7d373b3e09bd7cd"
+        },
+        "target": {
+          "color_marker_bbox_xyxy_inclusive": [
+            625,
+            442,
+            634,
+            461
+          ],
+          "camera_interior_rgb_sha256": "168ea426dc211baab785c124209962584f1b3a9eef010ba5d7d373b3e09bd7cd"
+        },
+        "press": {
+          "color_marker_bbox_xyxy_inclusive": [
+            625,
+            442,
+            634,
+            461
+          ],
+          "camera_interior_rgb_sha256": "168ea426dc211baab785c124209962584f1b3a9eef010ba5d7d373b3e09bd7cd"
+        },
+        "release": {
+          "color_marker_bbox_xyxy_inclusive": [
+            625,
+            442,
+            634,
+            461
+          ],
+          "camera_interior_rgb_sha256": "168ea426dc211baab785c124209962584f1b3a9eef010ba5d7d373b3e09bd7cd"
+        },
+        "settled": {
+          "color_marker_bbox_xyxy_inclusive": [
+            625,
+            442,
+            634,
+            461
+          ],
+          "camera_interior_rgb_sha256": "168ea426dc211baab785c124209962584f1b3a9eef010ba5d7d373b3e09bd7cd"
+        },
+        "paused-left": {
+          "color_marker_bbox_xyxy_inclusive": [
+            625,
+            442,
+            634,
+            461
+          ],
+          "camera_interior_rgb_sha256": "168ea426dc211baab785c124209962584f1b3a9eef010ba5d7d373b3e09bd7cd"
+        },
+        "resumed": {
+          "color_marker_bbox_xyxy_inclusive": [
+            625,
+            442,
+            634,
+            461
+          ],
+          "camera_interior_rgb_sha256": "168ea426dc211baab785c124209962584f1b3a9eef010ba5d7d373b3e09bd7cd"
+        },
+        "stopped": {
+          "color_marker_bbox_xyxy_inclusive": null,
+          "camera_interior_rgb_sha256": "601ff20a65cbb639daf0a5aea8c2c7337ae593f68791ba35eeb64b321bc3c760"
+        }
+      }
+    },
+    "after-desk-fit": {
+      "gold_translation_xy": [
+        0,
+        -76
+      ],
+      "gold_stencil_preserved": true,
+      "hold_ms": 136.29544,
+      "first_sample_after_up_ms": 116.989503,
+      "frames": {
+        "south": {
+          "color_marker_bbox_xyxy_inclusive": [
+            625,
+            442,
+            634,
+            461
+          ],
+          "camera_interior_rgb_sha256": "168ea426dc211baab785c124209962584f1b3a9eef010ba5d7d373b3e09bd7cd"
+        },
+        "target": {
+          "color_marker_bbox_xyxy_inclusive": [
+            625,
+            442,
+            634,
+            461
+          ],
+          "camera_interior_rgb_sha256": "168ea426dc211baab785c124209962584f1b3a9eef010ba5d7d373b3e09bd7cd"
+        },
+        "press": {
+          "color_marker_bbox_xyxy_inclusive": [
+            625,
+            442,
+            634,
+            461
+          ],
+          "camera_interior_rgb_sha256": "168ea426dc211baab785c124209962584f1b3a9eef010ba5d7d373b3e09bd7cd"
+        },
+        "release": {
+          "color_marker_bbox_xyxy_inclusive": [
+            625,
+            366,
+            634,
+            385
+          ],
+          "camera_interior_rgb_sha256": "755fdd617353f12d2a55fd41fec36bbd1de6ca0c7b04ad89b714656941e5d0bc"
+        },
+        "settled": {
+          "color_marker_bbox_xyxy_inclusive": [
+            625,
+            366,
+            634,
+            385
+          ],
+          "camera_interior_rgb_sha256": "755fdd617353f12d2a55fd41fec36bbd1de6ca0c7b04ad89b714656941e5d0bc"
+        },
+        "paused-left": {
+          "color_marker_bbox_xyxy_inclusive": [
+            625,
+            366,
+            634,
+            385
+          ],
+          "camera_interior_rgb_sha256": "755fdd617353f12d2a55fd41fec36bbd1de6ca0c7b04ad89b714656941e5d0bc"
+        },
+        "resumed": {
+          "color_marker_bbox_xyxy_inclusive": [
+            625,
+            366,
+            634,
+            385
+          ],
+          "camera_interior_rgb_sha256": "755fdd617353f12d2a55fd41fec36bbd1de6ca0c7b04ad89b714656941e5d0bc"
+        },
+        "stopped": {
+          "color_marker_bbox_xyxy_inclusive": null,
+          "camera_interior_rgb_sha256": "601ff20a65cbb639daf0a5aea8c2c7337ae593f68791ba35eeb64b321bc3c760"
+        }
+      }
+    },
+    "before-small-fit": {
+      "gold_translation_xy": [
+        0,
+        0
+      ],
+      "gold_stencil_preserved": true,
+      "hold_ms": 136.53329,
+      "first_sample_after_up_ms": 117.105933,
+      "frames": {
+        "south": {
+          "color_marker_bbox_xyxy_inclusive": [
+            660,
+            518,
+            675,
+            546
+          ],
+          "camera_interior_rgb_sha256": "33365a75c0747012f5ed8ed9267cd43b89d3fe7e5dc679d366ba0edcd8fac6a2"
+        },
+        "target": {
+          "color_marker_bbox_xyxy_inclusive": [
+            660,
+            518,
+            675,
+            546
+          ],
+          "camera_interior_rgb_sha256": "33365a75c0747012f5ed8ed9267cd43b89d3fe7e5dc679d366ba0edcd8fac6a2"
+        },
+        "press": {
+          "color_marker_bbox_xyxy_inclusive": [
+            660,
+            518,
+            675,
+            546
+          ],
+          "camera_interior_rgb_sha256": "33365a75c0747012f5ed8ed9267cd43b89d3fe7e5dc679d366ba0edcd8fac6a2"
+        },
+        "release": {
+          "color_marker_bbox_xyxy_inclusive": [
+            660,
+            518,
+            675,
+            546
+          ],
+          "camera_interior_rgb_sha256": "33365a75c0747012f5ed8ed9267cd43b89d3fe7e5dc679d366ba0edcd8fac6a2"
+        },
+        "settled": {
+          "color_marker_bbox_xyxy_inclusive": [
+            660,
+            518,
+            675,
+            546
+          ],
+          "camera_interior_rgb_sha256": "33365a75c0747012f5ed8ed9267cd43b89d3fe7e5dc679d366ba0edcd8fac6a2"
+        },
+        "paused-left": {
+          "color_marker_bbox_xyxy_inclusive": [
+            660,
+            518,
+            675,
+            546
+          ],
+          "camera_interior_rgb_sha256": "33365a75c0747012f5ed8ed9267cd43b89d3fe7e5dc679d366ba0edcd8fac6a2"
+        },
+        "resumed": {
+          "color_marker_bbox_xyxy_inclusive": [
+            660,
+            518,
+            675,
+            546
+          ],
+          "camera_interior_rgb_sha256": "33365a75c0747012f5ed8ed9267cd43b89d3fe7e5dc679d366ba0edcd8fac6a2"
+        },
+        "stopped": {
+          "color_marker_bbox_xyxy_inclusive": null,
+          "camera_interior_rgb_sha256": "1be1237823a27193d8a54ca5af082b25c76e8eb56fe33649b96f3010a2c2fbc8"
+        }
+      }
+    },
+    "after-small-fit": {
+      "gold_translation_xy": [
+        0,
+        -114
+      ],
+      "gold_stencil_preserved": true,
+      "hold_ms": 136.376519,
+      "first_sample_after_up_ms": 117.343019,
+      "frames": {
+        "south": {
+          "color_marker_bbox_xyxy_inclusive": [
+            660,
+            518,
+            675,
+            546
+          ],
+          "camera_interior_rgb_sha256": "33365a75c0747012f5ed8ed9267cd43b89d3fe7e5dc679d366ba0edcd8fac6a2"
+        },
+        "target": {
+          "color_marker_bbox_xyxy_inclusive": [
+            660,
+            518,
+            675,
+            546
+          ],
+          "camera_interior_rgb_sha256": "33365a75c0747012f5ed8ed9267cd43b89d3fe7e5dc679d366ba0edcd8fac6a2"
+        },
+        "press": {
+          "color_marker_bbox_xyxy_inclusive": [
+            660,
+            518,
+            675,
+            546
+          ],
+          "camera_interior_rgb_sha256": "33365a75c0747012f5ed8ed9267cd43b89d3fe7e5dc679d366ba0edcd8fac6a2"
+        },
+        "release": {
+          "color_marker_bbox_xyxy_inclusive": [
+            660,
+            404,
+            675,
+            432
+          ],
+          "camera_interior_rgb_sha256": "75faa4ea60a864005605b3731c701f4dc131ce51366b3f2116e957482cabd09d"
+        },
+        "settled": {
+          "color_marker_bbox_xyxy_inclusive": [
+            660,
+            404,
+            675,
+            432
+          ],
+          "camera_interior_rgb_sha256": "75faa4ea60a864005605b3731c701f4dc131ce51366b3f2116e957482cabd09d"
+        },
+        "paused-left": {
+          "color_marker_bbox_xyxy_inclusive": [
+            660,
+            404,
+            675,
+            432
+          ],
+          "camera_interior_rgb_sha256": "75faa4ea60a864005605b3731c701f4dc131ce51366b3f2116e957482cabd09d"
+        },
+        "resumed": {
+          "color_marker_bbox_xyxy_inclusive": [
+            660,
+            404,
+            675,
+            432
+          ],
+          "camera_interior_rgb_sha256": "75faa4ea60a864005605b3731c701f4dc131ce51366b3f2116e957482cabd09d"
+        },
+        "stopped": {
+          "color_marker_bbox_xyxy_inclusive": null,
+          "camera_interior_rgb_sha256": "1be1237823a27193d8a54ca5af082b25c76e8eb56fe33649b96f3010a2c2fbc8"
+        }
+      }
+    }
+  },
+  "pixel_regions": {
+    "desk": [
+      1065,
+      85,
+      1265,
+      188
+    ],
+    "small": [
+      1041,
+      128,
+      1347,
+      285
+    ],
+    "note": "Interior first-person pixels, exclusive right and bottom. Bounds of exact marker gold RGB 255,212,116 are measured in central Map View ROIs."
+  },
+  "interrupted_turn": {
+    "right_press_to_pause_release_ms": 126.66479,
+    "cursorless_camera_suffix": "crop hash; pointer presence elsewhere in the original does not affect this rectangle",
+    "observed": "Frozen oblique view at #1 despite South status until jump; at #2 camera then matches fully settled South and does not drift on Resume",
+    "camera_interior_rgb_sha256": {
+      "paused": "8ec4e0581850f5ef5b70fad99a30a38b7624ce561ff8f0fd6a04ae1ad0db7fad",
+      "press": "8ec4e0581850f5ef5b70fad99a30a38b7624ce561ff8f0fd6a04ae1ad0db7fad",
+      "release": "75faa4ea60a864005605b3731c701f4dc131ce51366b3f2116e957482cabd09d",
+      "settled": "75faa4ea60a864005605b3731c701f4dc131ce51366b3f2116e957482cabd09d",
+      "paused-left": "75faa4ea60a864005605b3731c701f4dc131ce51366b3f2116e957482cabd09d",
+      "resumed": "75faa4ea60a864005605b3731c701f4dc131ce51366b3f2116e957482cabd09d",
+      "stopped": "1be1237823a27193d8a54ca5af082b25c76e8eb56fe33649b96f3010a2c2fbc8"
+    }
+  },
+  "not_shown": [
+    "hardware touchpad or physical monitor scale",
+    "internal tick or first app draw",
+    "eye height from pixels",
+    "performance",
+    "arbitrary project support"
+  ]
+}

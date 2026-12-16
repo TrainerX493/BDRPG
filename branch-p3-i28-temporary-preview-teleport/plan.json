@@ -1,0 +1,118 @@
+{
+  "task": "Paused Preview Teleport / BDRPG",
+  "base": {
+    "head": "48c285731f02c27a698f4099722a601eeccac76c",
+    "tree": "46e6790b008600ae37e6600a70151bf19f2bdf34"
+  },
+  "lock_sha256": "f9fce6d72fec55eeea8586edb90814495fd4ef4c6324bb07a0e8d3bbe68e2eae",
+  "fixture": {
+    "fit": {
+      "body_mm": 1806,
+      "smooth": true,
+      "canonical_sha256": "9086c13c7e2610a0e3ea78b1eccf5b23e486b119687d330f01ce626bb4ea6a03",
+      "predicted_raw_sha256": "ea22c78a2e01afa1aef016812edbf6859e6cc0185e14348faf0d9f5e3086f652"
+    },
+    "blocked": {
+      "body_mm": 1807,
+      "smooth": true,
+      "canonical_sha256": "e58a27937f21c807758439ee694e7b947e44233ba84d5cb0a8f447bc7f29823f",
+      "predicted_raw_sha256": "9242bddbb0555fa61c49925bc7f50043f74d075be9b5c049d91a8ecfd8e94012"
+    },
+    "stepped": {
+      "body_mm": 1807,
+      "smooth": false,
+      "canonical_sha256": "4d6450e1110d424d8ea4cebeb93c62e90982b24453c218d8c96550dd742c1f14",
+      "predicted_raw_sha256": "568b6a94b75b089afc6446f79ea711a50aedbd038772c350f1f3d4d62359987c"
+    },
+    "classic": {
+      "body_mm": 1800,
+      "smooth": false,
+      "canonical_sha256": "7dff42a2120bf59d15639cf85c2665f4d4afd53c066c5371b6c3b4b09fdbbe6f",
+      "predicted_raw_sha256": "94bada730289be96874aecd946561baf47d3d06c73c038e566e362e944ed32d9"
+    }
+  },
+  "source_sha256": {
+    "fixtures.rs": "c5b93618b059fd30301f326eeeb7e0dff077fb8aa267749595bdf8d755c00bd5",
+    "seat.c": "b3fe110e24b7e418e4f30f968da5cd4cf6779f9af02a2a8b9269e83b584fed3b",
+    "sway.conf": "b0bf1cca91b536cc6518bde89e9a365a47fcf9aa628cbf487c657d23c37a19e4",
+    "test-keys.c": "0f77293faf9e092ee1e0c934865df1a21be0a6e4d17791b70f67d712c3daf5c5",
+    "test-keys.h": "628386a445ce9f263b3f7deecb6ceca42edae82ad99e875f2cfbd0761ebff3f0",
+    "test-seat.c": "a72e9b38dd5ed0c49fae22aa2f01883aea76075ad33f6399d9b2033df4330675",
+    "test-seat.h": "0dcb6107cf948a007dcef0a6b2192e4f7b9166c0f57b499ca49b7aaf48adc56c"
+  },
+  "local_sha256": {
+    "/usr/bin/python3": "2f02aa4f93265e0ad19d8ffaaef9703d515921c14474a451b8e2d83c583ca233",
+    "/usr/bin/sway": "7ba78b7531a3b3cb1852b3b1e464b4458cce1749c6c0fe3c6fb4b16ece9d5b9c",
+    "/usr/bin/swaymsg": "8cde6e424950be9be0e7916202fca2a60806460b970a533c39d2ed2b9e2cad66",
+    "/usr/bin/grim": "d1c823ea8e341f179a3c864eb063653f1c01f017e2d427429ee134186fe034bf",
+    "/usr/bin/cc": "8aac907d6fbf40394b424b5fa4a2ad1aa291dac7d3a0315c5b415c1f5ace1287",
+    "/usr/lib/libwayland-client.so": "39c83ae7b73d22f18b4f81da14749c4535c304b7e62910a2f1aae682f279cc9d",
+    "/usr/lib/libxkbcommon.so": "e475adbf5abd181b1bdfdeba70ad4d501cb296bbf05b13e8649fd71b3989ee07",
+    "/usr/lib/libvulkan_intel.so": "1d3bae6264ed79f2dd707ca7128e793ab5fc0cf8d89ef1e5aee2f66b5b750364",
+    "/usr/share/vulkan/icd.d/intel_icd.json": "f970f3f89da93e66b4fcf667536eadbabc42da7fc68a009c6a6514987285b3db"
+  },
+  "adapted_from": {
+    "replay-r1b.py": "fd84b592c0c695d4800de2c7026ed1ceb2a67a8f4f5e8ccf01e32d891697905f",
+    "seat.c": "8aeb995633f65a2fae33dd99210895c7bf65512968b398cf43c129efb2d00e19",
+    "test-seat.h": "0dcb6107cf948a007dcef0a6b2192e4f7b9166c0f57b499ca49b7aaf48adc56c",
+    "test-seat.c": "a72e9b38dd5ed0c49fae22aa2f01883aea76075ad33f6399d9b2033df4330675",
+    "test-keys.h": "628386a445ce9f263b3f7deecb6ceca42edae82ad99e875f2cfbd0761ebff3f0",
+    "test-keys.c": "0f77293faf9e092ee1e0c934865df1a21be0a6e4d17791b70f67d712c3daf5c5"
+  },
+  "screen": [
+    1920,
+    1080,
+    1
+  ],
+  "windows": {
+    "desk": [
+      1280,
+      720,
+      "1"
+    ],
+    "small": [
+      1366,
+      768,
+      "1.5"
+    ]
+  },
+  "args": [
+    "Landing",
+    "--map",
+    "1",
+    "--elevation",
+    "0",
+    "--view",
+    "0.5,-0.5,76",
+    "--grid",
+    "on",
+    "--generated-walls",
+    "on",
+    "--color-elevations",
+    "on"
+  ],
+  "pose": "Interactive default dark. Map center x=.5 z=-.5 zoom 76. Band 0, grid, elevation colors, generated walls, diagnostics on; links off. No seed. Straight ahead from Start, two clockwise quarter turns, Pause.",
+  "timing_ms": {
+    "hover": 95,
+    "hold": 75,
+    "settle": 355,
+    "key_hold": 48,
+    "key_settle": 395,
+    "during_press": 55,
+    "press": 135,
+    "after_release": 115,
+    "settled": 570,
+    "resumed": 755
+  },
+  "fixed_points": [
+    "play",
+    "outliner",
+    "pause",
+    "find",
+    "row",
+    "teleport",
+    "resume",
+    "stop"
+  ],
+  "oracle": "Preview #1 South, selected #2 or #4, paused. Base: no Teleport. Candidate: inspect target while paused, click Teleport once. Read actual ID, heading, revision, gold pointer and same paused view after attempted turn. Inspect Stop -> Start #1 and Here separately. No visual evidence of exact eye height, physical peripherals, undo state or internal tick."
+}
