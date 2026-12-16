@@ -164,3 +164,80 @@ fn only_explicit_apply_changes_the_named_map() {
     assert!(h.state().session.can_undo());
     assert!(h.state().dialog.is_none());
 }
+
+#[test]
+fn inspector_button_opens_named_wall_height_dialog_and_applies_one_revision() {
+    use egui::{accesskit::Role, Event, Key};
+    use egui_kittest::kittest::Queryable;
+    use egui_kittest::Harness;
+
+    for (size, scale) in [
+        (egui::vec2(1280., 720.), 1.),
+        (egui::vec2(1366., 768.), 1.5),
+    ] {
+        let temp = tempfile::tempdir().unwrap();
+        let mut editor = crate::shortcuts::tests::editor(temp.path());
+        let map = editor.session.map_id();
+        let name = format!("Map {} · {}", map.0, editor.session.map().name);
+        let other = editor.session.add_map("Other").unwrap();
+        let mut h = Harness::builder()
+            .with_size(size / scale)
+            .with_pixels_per_point(scale)
+            .build_ui_state(
+                |ui, editor| {
+                    crate::shortcuts::route(ui.ctx(), editor);
+                    crate::workspace::show(ui, editor);
+                    super::show(ui.ctx(), editor, None);
+                },
+                editor,
+            );
+        h.run();
+        let revision = h.state().session.revision();
+        assert!(h.state().dialog.is_none());
+        h.get_by_role_and_label(Role::Button, "Change wall height…")
+            .click();
+        h.run();
+        assert!(
+            matches!(h.state().dialog.as_ref(), Some(Dialog::WallHeight(draft)) if draft.map == map),
+            "the Inspector button must open the named map's wall-height dialog at {scale}×"
+        );
+        assert!(h.query_by_label(name.as_str()).is_some());
+
+        h.get_by_role(Role::TextInput).click();
+        h.run();
+        assert!(h.get_by_role(Role::TextInput).is_focused());
+        h.key_press(Key::End);
+        for _ in 0..5 {
+            h.key_press(Key::Backspace);
+        }
+        h.event(Event::Text("3.751".into()));
+        h.run();
+        let Some(Dialog::WallHeight(draft)) = h.state().dialog.as_ref() else {
+            panic!("typing must leave the wall-height dialog open");
+        };
+        assert_eq!(draft.meters, "3.751");
+        assert_eq!(h.state().session.revision(), revision);
+
+        h.get_by_role_and_label(Role::Button, "Apply").click();
+        h.run();
+        assert!(h.state().dialog.is_none());
+        assert_eq!(h.state().session.map_id(), map);
+        assert_eq!(h.state().session.revision(), revision + 1);
+        assert_eq!(
+            h.state()
+                .session
+                .map()
+                .dungeon()
+                .dimensions()
+                .wall_height_mm,
+            3751
+        );
+        assert_eq!(
+            h.state().session.project().maps()[&other]
+                .dungeon()
+                .dimensions()
+                .wall_height_mm,
+            3000
+        );
+    }
+}
