@@ -24,12 +24,21 @@ struct Draft {
     edited: bool,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 struct DisplayedField {
     id: Id,
     map: MapId,
     pass: u64,
-    claim_click_text: bool,
+    keys: Vec<Event>,
+}
+
+#[derive(Clone)]
+struct OpeningTab {
+    from: Id,
+    map: MapId,
+    pass: u64,
+    tab: Option<Event>,
+    keys: Vec<Event>,
 }
 
 pub(super) fn remember_field(ui: &Ui, id: Id, map: MapId) {
@@ -38,7 +47,7 @@ pub(super) fn remember_field(ui: &Ui, id: Id, map: MapId) {
         id,
         map,
         pass: ui.ctx().cumulative_pass_nr(),
-        claim_click_text: false,
+        keys: Vec::new(),
     };
     ui.data_mut(|data| data.insert_temp(Id::NULL, shown));
 }
@@ -385,8 +394,6 @@ fn click_text_start(widget: &Response) -> Option<usize> {
     }
     widget.ctx.input(|input| {
         if !stable_keyboard_batch(input)
-            || input.key_pressed(Key::Tab)
-            || input.key_pressed(Key::Enter)
             || input
                 .events
                 .iter()
@@ -401,9 +408,9 @@ fn click_text_start(widget: &Response) -> Option<usize> {
     })
 }
 
-// DragValue focuses on release, after the shortcut router and after deciding
-// how to draw. Claim only its own unambiguous release's typing, not the press,
-// a drag, an earlier shortcut, or an existing text owner's typing.
+// Reserve the verified opening click's keys before any other widget sees them.
+// The old focus still gets its ordinary blur; only the spinner can take this
+// batch, and only when its current ID and pass match the click egui hit-tested.
 pub(crate) fn claim_elevation_click_text(ctx: &egui::Context, map: MapId) -> bool {
     let pass = ctx.cumulative_pass_nr();
     let Some(mut shown) = ctx.data(|data| data.get_temp::<DisplayedField>(Id::NULL)) else {
@@ -411,33 +418,103 @@ pub(crate) fn claim_elevation_click_text(ctx: &egui::Context, map: MapId) -> boo
     };
     if shown.map != map
         || shown.pass.checked_add(1) != Some(pass)
+        || ctx.memory(|mem| mem.has_focus(shown.id))
         || !ctx.interaction_snapshot(|hit| hit.clicked == Some(shown.id))
     {
         return false;
     }
-    let claimed = ctx.read_response(shown.id).is_some_and(|widget| {
+    let Some(start) = ctx.read_response(shown.id).and_then(|widget| {
         ctx.memory(|mem| mem.allows_interaction(widget.layer_id))
-            && click_text_start(&widget).is_some()
+            .then(|| click_text_start(&widget))
+            .flatten()
+    }) else {
+        return false;
+    };
+    shown.keys = ctx.input_mut(|input| {
+        input
+            .events
+            .extract_if(start.., |event| keyboard_edit(event))
+            .collect()
     });
-    if claimed {
-        shown.claim_click_text = true;
-        ctx.data_mut(|data| data.insert_temp(Id::NULL, shown));
-    }
-    claimed
+    crate::shortcuts::normalize_text_keys(&mut shown.keys);
+    // Egui already read navigation keys in begin_pass. Don't let that request
+    // leave the old owner (or enter the first widget) before this click.
+    ctx.memory_mut(|mem| mem.move_focus(egui::FocusDirection::None));
+    ctx.data_mut(|data| data.insert_temp(Id::NULL, shown));
+    true
 }
 
-fn take_click_text_claim(ui: &Ui, id: Id, pass: u64) -> bool {
+fn take_click_text_claim(ui: &Ui, id: Id, pass: u64) -> Option<DisplayedField> {
     ui.data_mut(|data| {
-        let claimed = data
-            .get_temp::<DisplayedField>(Id::NULL)
-            .is_some_and(|shown| {
-                shown.id == id && shown.pass.checked_add(1) == Some(pass) && shown.claim_click_text
-            });
-        if claimed {
-            data.remove::<DisplayedField>(Id::NULL);
+        let shown = data.get_temp::<DisplayedField>(Id::NULL)?;
+        if shown.id != id || shown.pass.checked_add(1) != Some(pass) || shown.keys.is_empty() {
+            return None;
         }
-        claimed
+        data.remove::<DisplayedField>(Id::NULL);
+        Some(shown)
     })
+}
+
+// Let the real click finish before native Tab, or the same click would make
+// the next widget lose its newly assigned focus. Shift-Tab itself defers
+// focus to the previous widget by one pass, so its suffix follows that focus.
+pub(crate) fn resume_elevation_tab(ctx: &egui::Context, map: MapId) {
+    let pass = ctx.cumulative_pass_nr();
+    let pending = ctx.data_mut(|data| {
+        let pending = data.get_temp::<OpeningTab>(Id::NULL);
+        data.remove::<OpeningTab>(Id::NULL);
+        pending
+    });
+    let Some(mut pending) = pending.filter(|p| p.map == map && p.pass.checked_add(1) == Some(pass))
+    else {
+        return;
+    };
+    if !ctx.input(|input| {
+        stable_keyboard_batch(input)
+            && !input.events.iter().any(|event| {
+                matches!(
+                    event,
+                    Event::PointerButton { .. }
+                        | Event::PointerGone
+                        | Event::Touch { .. }
+                        | Event::AccessKitActionRequest(_)
+                ) || tab_press(event)
+            })
+    }) {
+        return;
+    }
+    let mut events = Vec::new();
+    if let Some(tab) = pending.tab.take() {
+        if !ctx.memory(|mem| mem.has_focus(pending.from)) {
+            return;
+        }
+        let reverse = matches!(tab, Event::Key { modifiers, .. } if modifiers.shift_only());
+        ctx.memory_mut(|mem| {
+            mem.move_focus(if reverse {
+                egui::FocusDirection::Previous
+            } else {
+                egui::FocusDirection::Next
+            });
+        });
+        events.push(tab);
+        if reverse && !pending.keys.is_empty() {
+            pending.pass = pass;
+            ctx.data_mut(|data| data.insert_temp(Id::NULL, pending));
+            ctx.request_repaint();
+        } else {
+            events.append(&mut pending.keys);
+        }
+    } else if ctx.memory(|mem| {
+        mem.had_focus_last_frame(pending.from) && mem.focused().is_some_and(|id| id != pending.from)
+    }) {
+        events = pending.keys;
+    }
+    if !events.is_empty() {
+        ctx.input_mut(|input| {
+            events.append(&mut input.events);
+            input.events = events;
+        });
+    }
 }
 
 // Egui has already seen Tab for focus navigation. Keep it and the following
@@ -533,6 +610,25 @@ fn apply_ordered_edits(
     range: Range<usize>,
 ) -> Option<bool> {
     let edits = ui.input(|input| input.events[range.clone()].to_vec());
+    let (resolved, consumed) = apply_edits(ui, id, draft, height, &edits);
+    ui.input_mut(|i| {
+        let mut at = 0;
+        i.events.retain(|_| {
+            let consumed = range.contains(&at) && consumed[at - range.start];
+            at += 1;
+            !consumed
+        });
+    });
+    resolved
+}
+
+fn apply_edits(
+    ui: &Ui,
+    id: Id,
+    draft: &mut Draft,
+    height: &mut Elevation,
+    edits: &[Event],
+) -> (Option<bool>, Vec<bool>) {
     let font = ui.style().drag_value_text_style.resolve(ui.style());
     let layout = |text: &str| {
         ui.fonts_mut(|f| f.layout_no_wrap(text.into(), font.clone(), ui.visuals().text_color()))
@@ -596,15 +692,7 @@ fn apply_ordered_edits(
     state.set_undoer(undoer);
     state.cursor.set_char_range(Some(cursor));
     state.store(ui.ctx(), id);
-    ui.input_mut(|i| {
-        let mut at = 0;
-        i.events.retain(|_| {
-            let consumed = range.contains(&at) && consumed[at - range.start];
-            at += 1;
-            !consumed
-        });
-    });
-    resolved
+    (resolved, consumed)
 }
 
 pub(super) fn field(
@@ -624,13 +712,18 @@ pub(super) fn field(
     });
     let interactive =
         ui.is_enabled() && !interrupted && ui.memory(|mem| mem.allows_interaction(ui.layer_id()));
+    let opening = (interactive && !map_press)
+        .then(|| take_click_text_claim(ui, id, pass))
+        .flatten();
     let previous = ui
         .data_mut(|data| {
             let prior = data.get_temp::<Draft>(draft_id);
             data.remove::<Draft>(draft_id);
             prior
         })
-        .filter(|draft| draft.base == *height && draft.pass.saturating_add(1) >= pass);
+        .filter(|draft| {
+            opening.is_none() && draft.base == *height && draft.pass.saturating_add(1) >= pass
+        });
     let fresh = previous.is_none();
     let mut draft = previous.unwrap_or_else(|| Draft {
         pass,
@@ -654,6 +747,7 @@ pub(super) fn field(
         None
     };
 
+    let mut opening_ends = false;
     let editing = interactive
         && ui.memory_mut(|mem| {
             mem.interested_in_focus(id, ui.layer_id());
@@ -720,17 +814,42 @@ pub(super) fn field(
                 resolved = Some(true);
             }
         }
-        if let Some(start) =
-            (interactive && widget.has_focus() && !map_press && take_click_text_claim(ui, id, pass))
-                .then(|| click_text_start(&widget))
-                .flatten()
+        if let Some(batch) =
+            opening.filter(|_| widget.clicked_by(PointerButton::Primary) && widget.has_focus())
         {
-            let end = ui.input(|input| input.events.len());
-            // Use the selection set by this click, before another UI pass
-            // can treat the sign or first digit as an unrelated keystroke.
-            draft.text = formatted(ui, *height);
-            draft.edited = false;
-            resolved = apply_ordered_edits(ui, id, &mut draft, height, start..end).or(resolved);
+            let end = batch
+                .keys
+                .iter()
+                .position(|event| submit(event) || tab_press(event));
+            opening_ends = end.is_some();
+            // DragValue has now selected the number for a genuine new click.
+            // Feed the reserved keys to the same draft editor and undo state.
+            resolved = apply_edits(
+                ui,
+                id,
+                &mut draft,
+                height,
+                &batch.keys[..end.unwrap_or(batch.keys.len())],
+            )
+            .0
+            .or(resolved);
+            let mut after_tab = batch.keys.into_iter().skip_while(|event| !tab_press(event));
+            if let Some(tab) = after_tab.next() {
+                ui.data_mut(|data| {
+                    data.insert_temp(
+                        Id::NULL,
+                        OpeningTab {
+                            from: id,
+                            map: batch.map,
+                            pass,
+                            tab: Some(tab),
+                            keys: after_tab.collect(),
+                        },
+                    )
+                });
+            } else if opening_ends {
+                widget.surrender_focus();
+            }
             ui.ctx().request_repaint();
         }
         widget
@@ -750,11 +869,12 @@ pub(super) fn field(
     if let Some(events) = tab_suffix {
         ui.input_mut(|input| input.events.extend(events));
     }
-    let lost = widget.lost_focus() || leaving_by_tab;
+    let lost = widget.lost_focus() || leaving_by_tab || opening_ends;
     let cancelled = lost && escape;
     if interactive && !cancelled && !ambiguous_map_tab && lost && draft.edited {
         if let Some(level) = parse(&draft.text) {
             *height = level;
+            draft.edited = false;
             resolved = Some(true);
         } else {
             resolved = Some(false);
@@ -999,6 +1119,109 @@ mod tests {
                     h.input_mut().events.push(suffix);
                     h.step();
                     assert_eq!(h.state().0, "left!");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn opening_tab_suffix_reaches_the_native_neighbor_unless_a_new_click_intervenes() {
+        use accesskit::Role;
+        use egui_kittest::{kittest::Queryable, Harness};
+
+        let key = |key, modifiers, pressed| Event::Key {
+            key,
+            physical_key: Some(key),
+            pressed,
+            repeat: false,
+            modifiers,
+        };
+        let click = |pos, pressed| Event::PointerButton {
+            pos,
+            button: PointerButton::Primary,
+            pressed,
+            modifiers: Modifiers::NONE,
+        };
+        for scale in [1., 1.5] {
+            for reverse in [false, true] {
+                for divert in [false, true] {
+                    let left = Id::new("left_text");
+                    let right = Id::new("right_text");
+                    let map = MapId(1);
+                    let mut h = Harness::builder()
+                        .with_pixels_per_point(scale)
+                        .build_ui_state(
+                            |ui, (before, level, msg, after)| {
+                                if !claim_elevation_click_text(ui.ctx(), map) {
+                                    resume_elevation_tab(ui.ctx(), map);
+                                }
+                                ui.add(egui::TextEdit::singleline(before).id(left));
+                                let id = ui.next_auto_id();
+                                field(ui, level, msg, false);
+                                remember_field(ui, id, map);
+                                ui.memory_mut(|mem| mem.interested_in_focus(right, ui.layer_id()));
+                                ui.add(egui::TextEdit::singleline(after).id(right));
+                            },
+                            (
+                                "left".to_owned(),
+                                Elevation::from_level(4),
+                                None,
+                                "right".to_owned(),
+                            ),
+                        );
+                    h.run();
+                    let at = h.get_by_role(Role::SpinButton).rect().center();
+                    h.hover_at(at);
+                    h.run();
+                    let mods = if reverse {
+                        Modifiers::SHIFT
+                    } else {
+                        Modifiers::NONE
+                    };
+                    h.input_mut().events.extend([
+                        click(at, true),
+                        click(at, false),
+                        Event::Text("1".into()),
+                        key(Key::Num1, Modifiers::NONE, true),
+                        key(Key::Tab, mods, true),
+                        Event::Text("!".into()),
+                    ]);
+                    h.step();
+                    let case = format!("{scale}× reverse={reverse} divert={divert}");
+                    assert_eq!(h.state().1.tenths(), 100, "{case}");
+                    let successor = if reverse { left } else { right };
+                    let other = if reverse { right } else { left };
+                    let target = h.ctx.read_response(other).unwrap().rect.center();
+                    h.input_mut().events.extend([
+                        key(Key::Num1, Modifiers::NONE, false),
+                        key(Key::Tab, mods, false),
+                        Event::PointerMoved(target),
+                    ]);
+                    if divert {
+                        h.input_mut()
+                            .events
+                            .extend([click(target, true), click(target, false)]);
+                    }
+                    h.run_steps(4);
+                    assert_eq!(
+                        h.ctx.memory(|mem| mem.focused()),
+                        Some(if divert { other } else { successor }),
+                        "{case}"
+                    );
+                    assert_eq!(
+                        &h.state().0,
+                        if !divert && reverse { "left!" } else { "left" },
+                        "{case}"
+                    );
+                    assert_eq!(
+                        &h.state().3,
+                        if !divert && !reverse {
+                            "right!"
+                        } else {
+                            "right"
+                        },
+                        "{case}"
+                    );
                 }
             }
         }

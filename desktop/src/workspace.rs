@@ -17,7 +17,7 @@ use bevy_egui::egui::{
 };
 pub(super) use diagnostics::Diagnostics;
 use editor_model::{BrushShape, BrushSize, FillMode, Session, Tool};
-pub(crate) use elevation::claim_elevation_click_text;
+pub(crate) use elevation::{claim_elevation_click_text, resume_elevation_tab};
 pub(super) use inventory::Inventory;
 pub(super) use tabs::MapTabs;
 

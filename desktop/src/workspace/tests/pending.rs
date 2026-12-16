@@ -369,6 +369,221 @@ fn first_elevation_text_undoes_locally_and_an_interruption_discards_the_draft() 
     assert_eq!(h.state().session.revision(), 1);
 }
 
+fn assert_first_elevation_stroke(h: &mut Harness<'_, Editor>, ticks: i32, case: &str) {
+    let s = &h.state().session;
+    let before = s.revision();
+    let original = s.map().dungeon().floors().clone();
+    let at = tile_center(h, 0, 0);
+    elevation_button(h, at, true);
+    h.step();
+    elevation_button(h, at, false);
+    h.run_steps(3);
+    let s = &mut h.state_mut().session;
+    let cell = Cell {
+        x: 0,
+        z: 0,
+        level: Elevation::from_tenths(ticks).unwrap(),
+    };
+    assert!(s.map().dungeon().at(cell).is_some(), "{case}: {cell:?}");
+    assert_eq!(s.revision(), before + 1, "{case}");
+    assert!(s.undo(), "{case}");
+    assert_eq!(s.revision(), before, "{case}");
+    assert_eq!(*s.map().dungeon().floors(), original, "{case}");
+}
+
+#[test]
+fn spinner_release_transfers_from_exterior_or_find_before_editing_the_sign() {
+    for scale in [1., 1.5] {
+        for from_find in [false, true] {
+            for split_typing in [false, true] {
+                let root = tempfile::tempdir().unwrap();
+                let mut h = elevation_harness(root.path(), scale);
+                let s = &mut h.state_mut().session;
+                s.elevation = Elevation::from_level(4);
+                if from_find {
+                    s.begin_stroke((1.5, 0.5));
+                    assert!(s.finish_stroke().unwrap());
+                }
+                h.run();
+                if from_find {
+                    h.get_by_label("Outliner").click();
+                    h.run();
+                    h.get_by_role(Role::TextInput).click();
+                    h.run();
+                    h.input_mut().events.push(egui::Event::Text("1".into()));
+                    physical_key(&mut h, Key::Num1, true);
+                    h.step();
+                    physical_key(&mut h, Key::Num1, false);
+                } else {
+                    h.get_by_role(Role::SpinButton).click();
+                    h.run();
+                    physical_key(&mut h, Key::Tab, true);
+                    h.run();
+                    physical_key(&mut h, Key::Tab, false);
+                }
+                h.run();
+                let expected_prior = if from_find {
+                    h.get_by_role(Role::TextInput)
+                } else {
+                    h.get_by_label("Exterior walls")
+                };
+                assert!(expected_prior.is_focused());
+                let owner = h.ctx.memory(|mem| mem.focused());
+                let at = h.get_by_role(Role::SpinButton).rect().center();
+                h.hover_at(at);
+                h.run();
+                elevation_button(&mut h, at, true);
+                h.run_steps(3);
+                assert_eq!(h.ctx.memory(|mem| mem.focused()), owner);
+                elevation_button(&mut h, at, false);
+                if split_typing {
+                    h.step();
+                }
+                h.input_mut().events.push(egui::Event::Text("-".into()));
+                physical_key(&mut h, Key::Minus, true);
+                h.step();
+                physical_key(&mut h, Key::Minus, false);
+                h.run_steps(3);
+                for (text, key) in [("0", Key::Num0), (".", Key::Period), ("1", Key::Num1)] {
+                    h.input_mut().events.push(egui::Event::Text(text.into()));
+                    physical_key(&mut h, key, true);
+                    h.step();
+                    physical_key(&mut h, key, false);
+                    h.step();
+                }
+                let case = format!("{scale}× from_find={from_find} split_typing={split_typing}");
+                if from_find {
+                    assert_eq!(
+                        h.get_by_role(Role::TextInput)
+                            .accesskit_node()
+                            .value()
+                            .as_deref(),
+                        Some("1"),
+                        "{case}"
+                    );
+                }
+                let spinner = h.get_by_role(Role::SpinButton);
+                assert!(spinner.is_focused(), "{case}");
+                assert_eq!(
+                    spinner.accesskit_node().value().unwrap().replace('−', "-"),
+                    "-0.1",
+                    "{case}"
+                );
+                assert_eq!(h.state().session.elevation.tenths(), 40, "{case}");
+                if from_find {
+                    brush(&h, "Floor").click();
+                    h.run();
+                }
+                assert_first_elevation_stroke(&mut h, -10, &case);
+            }
+        }
+    }
+}
+
+#[test]
+fn spinner_release_submits_text_before_native_enter_or_tab_navigation() {
+    for scale in [1., 1.5] {
+        for (key, mods) in [
+            (Key::Enter, egui::Modifiers::NONE),
+            (Key::Tab, egui::Modifiers::NONE),
+            (Key::Tab, egui::Modifiers::SHIFT),
+        ] {
+            let mut expected_focus = None;
+            for split_typing in [true, false] {
+                let root = tempfile::tempdir().unwrap();
+                let config = root.path().join("config/bdrpg");
+                std::fs::create_dir_all(&config).unwrap();
+                std::fs::write(config.join("shortcuts.conf"), "Fill=1\n").unwrap();
+                let mut h = elevation_harness(root.path(), scale);
+                h.state_mut().session.elevation = Elevation::from_level(4);
+                h.run();
+                assert!(!h.ctx.egui_wants_keyboard_input());
+                let at = h.get_by_role(Role::SpinButton).rect().center();
+                h.hover_at(at);
+                h.run();
+                elevation_button(&mut h, at, true);
+                h.run_steps(3);
+                elevation_button(&mut h, at, false);
+                if split_typing {
+                    h.step();
+                }
+                h.input_mut().events.push(egui::Event::Text("1".into()));
+                physical_key(&mut h, Key::Num1, true);
+                let boundary = |pressed| egui::Event::Key {
+                    key,
+                    physical_key: Some(key),
+                    pressed,
+                    repeat: false,
+                    modifiers: mods,
+                };
+                h.input_mut().events.push(boundary(true));
+                h.step();
+                physical_key(&mut h, Key::Num1, false);
+                h.input_mut().events.push(boundary(false));
+                h.run_steps(3);
+                let case = format!("{scale}× {key:?} {mods:?} split_typing={split_typing}");
+                assert_eq!(h.state().session.tool, Tool::Floor, "{case}");
+                assert_eq!(h.state().session.elevation.tenths(), 100, "{case}");
+                assert_eq!(h.state().session.revision(), 0, "{case}");
+                assert!(!h.get_by_role(Role::SpinButton).is_focused(), "{case}");
+                if key == Key::Enter {
+                    assert!(!h.ctx.egui_wants_keyboard_input(), "{case}");
+                } else if mods.is_none() {
+                    assert!(h.get_by_label("Exterior walls").is_focused(), "{case}");
+                }
+                let focus = h.ctx.memory(|mem| mem.focused());
+                if split_typing {
+                    expected_focus = Some(focus);
+                } else {
+                    assert_eq!(Some(focus), expected_focus, "{case}");
+                }
+                assert_first_elevation_stroke(&mut h, 100, &case);
+            }
+        }
+    }
+}
+
+#[test]
+fn spinner_release_keeps_activation_on_the_correct_side_of_tab() {
+    for scale in [1., 1.5] {
+        for enter_after_tab in [false, true] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = elevation_harness(root.path(), scale);
+            let walls = h.state().session.map().dungeon().exterior_walls();
+            let at = h.get_by_role(Role::SpinButton).rect().center();
+            h.hover_at(at);
+            h.run();
+            elevation_button(&mut h, at, true);
+            elevation_button(&mut h, at, false);
+            h.input_mut().events.push(egui::Event::Text("1".into()));
+            physical_key(&mut h, Key::Num1, true);
+            let keys = if enter_after_tab {
+                [Key::Tab, Key::Enter]
+            } else {
+                [Key::Enter, Key::Tab]
+            };
+            for key in keys {
+                physical_key(&mut h, key, true);
+            }
+            h.step();
+            for key in [Key::Num1, Key::Tab, Key::Enter] {
+                physical_key(&mut h, key, false);
+            }
+            h.run_steps(3);
+            let case = format!("{scale}× enter_after_tab={enter_after_tab}");
+            assert_eq!(h.state().session.elevation.tenths(), 100, "{case}");
+            assert!(h.get_by_label("Exterior walls").is_focused(), "{case}");
+            let s = &h.state().session;
+            assert_eq!(
+                s.map().dungeon().exterior_walls(),
+                walls ^ enter_after_tab,
+                "{case}"
+            );
+            assert_eq!(s.revision(), u64::from(enter_after_tab), "{case}");
+        }
+    }
+}
+
 fn map_pixel(h: &Harness<'_, Editor>, at: egui::Pos2) -> Color32 {
     h.output()
         .shapes
