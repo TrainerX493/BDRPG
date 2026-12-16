@@ -423,7 +423,14 @@ fn plane_camera_cannot_launch_or_follow_at_old_center_headroom() {
         let (_, warning) = project.create_graded_copy(&dir).unwrap();
         assert!(warning.is_none());
         let session = Session::open(&dir, None).unwrap();
-        assert_forward_refusal_cue(&session, Control::Forward, "North: no clearance");
+        assert_refusal_cue(
+            &session,
+            Control::Forward,
+            Side::North,
+            "North: no clearance",
+            [0., 0., -1.],
+            0.06,
+        );
     }
 }
 
