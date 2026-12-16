@@ -419,6 +419,168 @@ fn native_touch_does_not_complete_a_mouse_press() {
     assert_eq!(p.playback_state(), Some((3, true)));
 }
 
+fn preview_context(p: &mut Preview) -> egui::Context {
+    p.app
+        .world_mut()
+        .get_mut::<bevy_egui::EguiContext>(p.camera)
+        .unwrap()
+        .get_mut()
+        .clone()
+}
+
+fn access_click(id: egui::Id) -> egui::Event {
+    egui::Event::AccessKitActionRequest(egui::accesskit::ActionRequest {
+        target_tree: egui::accesskit::TreeId::ROOT,
+        target_node: id.accesskit_id(),
+        action: egui::accesskit::Action::Click,
+        data: None,
+    })
+}
+
+fn preview_button_id(p: &mut Preview, label: &str) -> egui::Id {
+    let at = p.position(label);
+    p.step([p.touch(6, TouchPhase::Started, at)]);
+    let id = p.walk().paused_press.unwrap().button;
+    p.step([p.touch(6, TouchPhase::Ended, p.image().center())]);
+    assert_eq!(p.playback_state(), Some((1, true)));
+    id
+}
+
+#[test]
+fn native_cancelled_touch_allows_only_a_fresh_explicit_preview_click() {
+    use TouchPhase::{Canceled, Started};
+    for (label, expected) in [
+        ("Resume", Some((1, false))),
+        ("Stop", None),
+        ("Teleport", Some((3, true))),
+    ] {
+        for key in [
+            Some((KeyCode::Enter, Key::Enter)),
+            Some((KeyCode::Space, Key::Space)),
+            None,
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            let mut p = touch_preview(root.path(), true);
+            let resume = (label == "Teleport").then(|| preview_button_id(&mut p, "Resume"));
+            let at = p.position(label);
+            let ctx = preview_context(&mut p);
+            p.step([p.touch(7, Started, at)]);
+            let id = p.walk().paused_press.unwrap().button;
+            let cancel = p.touch(7, Canceled, at);
+            if let Some((code, key)) = key.clone() {
+                ctx.memory_mut(|m| m.request_focus(id));
+                p.step([p.key(code, key.clone(), Pressed), cancel]);
+                assert_eq!(p.playback_state(), Some((1, true)), "{label} on cancel");
+                p.step([p.repeat(code, key.clone())]);
+                assert_eq!(p.playback_state(), Some((1, true)), "{label} on old key");
+                p.step([p.key(code, key, Released)]);
+            } else {
+                p.app
+                    .world_mut()
+                    .get_mut::<EguiInput>(p.camera)
+                    .unwrap()
+                    .events
+                    .push(access_click(id));
+                p.step([cancel]);
+                assert_eq!(p.playback_state(), Some((1, true)), "{label} on cancel");
+            }
+            p.step([]);
+            assert!(ctx.input(|i| !i.any_touches() && i.pointer.primary_down()));
+            if let Some((code, key)) = key {
+                ctx.memory_mut(|m| m.request_focus(id));
+                p.step([p.key(code, key, Pressed)]);
+            } else {
+                p.pointer([access_click(id)]);
+            }
+            assert_eq!(p.playback_state(), expected, "{label} after cancel");
+            if let Some(resume) = resume {
+                p.pointer([access_click(resume)]);
+                assert_eq!(
+                    p.playback_state(),
+                    Some((3, false)),
+                    "Resume after Teleport"
+                );
+            }
+            assert!(!p.editor().session.unsaved());
+        }
+    }
+}
+
+#[test]
+fn native_pause_blocks_explicit_clicks_during_real_pointer_holds() {
+    use bevy::input::mouse::{MouseButton, MouseButtonInput};
+    use bevy::window::CursorMoved;
+    use TouchPhase::{Canceled, Started};
+    for mode in [
+        "active touch",
+        "active mouse",
+        "mouse gone",
+        "cancel without touch",
+        "mouse before touch",
+        "mouse during touch",
+        "mouse after cancel",
+        "other button after cancel",
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let mut p = touch_preview(root.path(), true);
+        p.app.add_systems(
+            PreUpdate,
+            bevy_egui::input::write_pointer_moved_and_button_messages_system
+                .in_set(EguiInputSet::FocusContext),
+        );
+        let id = preview_button_id(&mut p, "Teleport");
+        let at = p.position("Teleport");
+        let window = p.window;
+        let mouse = |button| {
+            [
+                WindowEvent::CursorMoved(CursorMoved {
+                    window,
+                    position: Vec2::new(at.x, at.y),
+                    delta: None,
+                }),
+                WindowEvent::MouseButtonInput(MouseButtonInput {
+                    button,
+                    state: Pressed,
+                    window,
+                }),
+            ]
+        };
+        let start = p.touch(7, Started, at);
+        let cancel = p.touch(7, Canceled, at);
+        match mode {
+            "active touch" => p.step([start]),
+            "active mouse" => p.step(mouse(MouseButton::Left)),
+            "mouse gone" => {
+                p.step(mouse(MouseButton::Left));
+                p.pointer([egui::Event::PointerGone]);
+            }
+            "cancel without touch" | "mouse before touch" => {
+                p.step(mouse(MouseButton::Left));
+                if mode == "mouse before touch" {
+                    p.step([start]);
+                }
+                p.step([cancel]);
+            }
+            "mouse during touch" => {
+                p.step([start]);
+                p.step(mouse(MouseButton::Left));
+                p.step([cancel]);
+            }
+            _ => {
+                p.step([start, cancel]);
+                p.step(mouse(if mode == "mouse after cancel" {
+                    MouseButton::Left
+                } else {
+                    MouseButton::Right
+                }));
+            }
+        }
+        p.step([]);
+        p.pointer([access_click(id)]);
+        assert_eq!(p.playback_state(), Some((1, true)), "{mode}");
+    }
+}
+
 #[cfg(target_os = "linux")]
 #[test]
 fn teleport_checks_graded_headroom_and_draws_the_standing_pose_on_release() {

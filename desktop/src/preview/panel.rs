@@ -12,6 +12,7 @@ use editor_model::Session;
 pub(crate) struct Playback {
     walk: Option<Walk>,
     speed: f64,
+    pointer: PreviewPointer,
 }
 
 impl Default for Playback {
@@ -19,6 +20,7 @@ impl Default for Playback {
         Self {
             walk: None,
             speed: 1.,
+            pointer: PreviewPointer::default(),
         }
     }
 }
@@ -40,6 +42,103 @@ struct Walk {
 
 type TouchContact = (egui::TouchDeviceId, egui::TouchId);
 
+#[derive(Clone, Copy, Default)]
+enum PreviewPrimary {
+    #[default]
+    Unknown,
+    Up,
+    Touch(TouchContact),
+    Cancelled(u64),
+}
+
+#[derive(Default)]
+struct PreviewPointer {
+    frame: Option<u64>,
+    primary: PreviewPrimary,
+}
+
+impl PreviewPointer {
+    // Bevy sends Touch(Cancel) and PointerGone without releasing its emulated primary.
+    // Only forgive that latch if we observed the matching, otherwise unclaimed touch start.
+    fn cancelled_primary(&mut self, frame: u64, input: &egui::InputState) -> bool {
+        use egui::{
+            Event,
+            PointerButton::{Extra1, Extra2, Middle, Primary, Secondary},
+            TouchPhase,
+        };
+        if self.frame != Some(frame) {
+            if self.frame.and_then(|last| last.checked_add(1)) != Some(frame) {
+                self.primary = PreviewPrimary::Unknown;
+            }
+            self.frame = Some(frame);
+            let mut events = input.raw.events.iter();
+            while let Some(event) = events.next() {
+                match event {
+                    Event::Touch {
+                        device_id,
+                        id,
+                        phase: TouchPhase::Start,
+                        pos,
+                        ..
+                    } if matches!(
+                        self.primary,
+                        PreviewPrimary::Up | PreviewPrimary::Cancelled(_)
+                    ) && matches!(events.as_slice(), [Event::PointerMoved(p), primary, ..]
+                                if p == pos && primary_at(Some(primary), pos, true)) =>
+                    {
+                        self.primary = PreviewPrimary::Touch((*device_id, *id));
+                        events.nth(1);
+                    }
+                    Event::Touch {
+                        device_id,
+                        id,
+                        phase: TouchPhase::Cancel,
+                        ..
+                    } if matches!(self.primary, PreviewPrimary::Touch(contact) if contact == (*device_id, *id))
+                        && events.as_slice().first() == Some(&Event::PointerGone) =>
+                    {
+                        self.primary = PreviewPrimary::Cancelled(frame);
+                    }
+                    Event::PointerButton {
+                        button: Primary, ..
+                    } => self.primary = PreviewPrimary::Unknown,
+                    _ => {}
+                }
+            }
+            if !input.pointer.primary_down() {
+                self.primary = PreviewPrimary::Up;
+            }
+        }
+        matches!(self.primary, PreviewPrimary::Cancelled(at) if at != frame)
+            && input.pointer.primary_down()
+            && !input.any_touches()
+            && ![Secondary, Middle, Extra1, Extra2]
+                .into_iter()
+                .any(|b| input.pointer.button_down(b))
+            && !input.raw.events.iter().any(pointer_event)
+    }
+}
+
+fn pointer_event(event: &egui::Event) -> bool {
+    use egui::Event;
+    matches!(
+        event,
+        Event::Touch { .. }
+            | Event::PointerMoved(_)
+            | Event::PointerButton { .. }
+            | Event::PointerGone
+            | Event::MouseMoved(_)
+            | Event::MouseWheel { .. }
+            | Event::Zoom(_)
+            | Event::Rotate(_)
+    )
+}
+
+fn primary_at(event: Option<&egui::Event>, expected_pos: &egui::Pos2, down: bool) -> bool {
+    matches!(event, Some(egui::Event::PointerButton { button: egui::PointerButton::Primary, pos, pressed, .. })
+        if pos == expected_pos && *pressed == down)
+}
+
 #[derive(Clone, Copy)]
 struct PausedPress {
     button: egui::Id,
@@ -59,30 +158,18 @@ fn paused_touch(
     rect: egui::Rect,
     mut contact: Option<TouchContact>,
 ) -> Option<PausedTouch> {
-    use egui::{Event, Key, PointerButton::Primary, TouchPhase};
+    use egui::{Event, Key, TouchPhase};
     let mut events = input.raw.events.iter().filter(|event| {
-        matches!(
-            event,
-            Event::Touch { .. }
-                | Event::PointerMoved(_)
-                | Event::PointerButton { .. }
-                | Event::PointerGone
-                | Event::MouseMoved(_)
-                | Event::MouseWheel { .. }
-                | Event::Zoom(_)
-                | Event::Rotate(_)
-                | Event::Key {
+        pointer_event(event)
+            || matches!(
+                event,
+                Event::Key {
                     key: Key::Enter | Key::Space,
                     pressed: true,
                     ..
-                }
-                | Event::AccessKitActionRequest(_)
-        )
+                } | Event::AccessKitActionRequest(_)
+            )
     });
-    let primary = |event: Option<&Event>, expected_pos: &egui::Pos2, down| {
-        matches!(event, Some(Event::PointerButton { button: Primary, pos, pressed, .. })
-            if pos == expected_pos && *pressed == down)
-    };
     while let Some(event) = events.next() {
         let Event::Touch {
             device_id,
@@ -102,7 +189,7 @@ fn paused_touch(
             TouchPhase::Start
                 if contact.is_none()
                     && matches!(events.next(), Some(Event::PointerMoved(p)) if p == pos)
-                    && primary(events.next(), pos, true) =>
+                    && primary_at(events.next(), pos, true) =>
             {
                 contact = id
             }
@@ -111,7 +198,7 @@ fn paused_touch(
                     && matches!(events.next(), Some(Event::PointerMoved(p)) if p == pos) => {}
             TouchPhase::End
                 if contact == id
-                    && primary(events.next(), pos, false)
+                    && primary_at(events.next(), pos, false)
                     && matches!(events.next(), Some(Event::PointerGone))
                     && events.next().is_none()
                     && !input.any_touches() =>
@@ -292,7 +379,11 @@ impl Walk {
 
     // Egui hit-tests the batch's final pointer position. Don't send a click
     // to a different command if the pointer moved again after the release.
-    fn paused_click(&mut self, buttons: [&egui::Response; 3]) -> Option<egui::Id> {
+    fn paused_click(
+        &mut self,
+        buttons: [&egui::Response; 3],
+        cancelled_primary: bool,
+    ) -> Option<egui::Id> {
         use egui::{Event, Key, PointerButton::Primary};
         let held = self.paused_press.take();
         let button = buttons
@@ -300,6 +391,7 @@ impl Walk {
             .find(|b| b.clicked() || b.is_pointer_button_down_on())?;
         let clicked = button.clicked();
         let pointer_clicked = button.clicked_by(Primary);
+        let focused = button.has_focus();
         let accepted = button.ctx.input(|i| {
             if !button.enabled()
                 || !i.focused
@@ -316,6 +408,21 @@ impl Walk {
                 })
             {
                 return false;
+            }
+            if cancelled_primary && held.is_none() && clicked && !pointer_clicked {
+                return i.has_accesskit_action_request(button.id, egui::accesskit::Action::Click)
+                    || (focused
+                        && i.raw.events.iter().any(|event| {
+                            matches!(
+                                event,
+                                Event::Key {
+                                    key: Key::Enter | Key::Space,
+                                    pressed: true,
+                                    repeat: false,
+                                    ..
+                                }
+                            )
+                        }));
             }
             if held.is_some_and(|p| p.touch.is_some())
                 || i.any_touches()
@@ -374,6 +481,7 @@ impl Walk {
         session: &Session,
         selection: Option<Target>,
         allowed: bool,
+        cancelled_primary: bool,
     ) -> (bool, bool, String) {
         if ui.available_width() < 170. {
             ui.spacing_mut().item_spacing.x = 4.;
@@ -389,7 +497,7 @@ impl Walk {
                 ui.add_enabled(allowed && target.is_ok(), Button::new("Teleport"))
             })
             .inner;
-        let command = self.paused_click([&stop, &resume, &button]);
+        let command = self.paused_click([&stop, &resume, &button], allowed && cancelled_primary);
         let hint = match target {
             Ok(mut player) => {
                 let id = player.node.0;
@@ -593,6 +701,8 @@ impl Playback {
         keys: &Keymap,
         allow_input: bool,
     ) {
+        let frame = ui.ctx().cumulative_frame_nr();
+        let cancelled_primary = ui.input(|i| self.pointer.cancelled_primary(frame, i));
         let Some(walk) = &mut self.walk else {
             if let Some(player) = launch(ui, session, selection) {
                 self.walk = Some(Walk::start(session, player));
@@ -604,8 +714,13 @@ impl Playback {
         let (toggle, stop, paused_hint) = ui
             .horizontal(|ui| {
                 if paused {
-                    let (resume, stop, hint) =
-                        walk.paused_controls(ui, session, selection, allow_input);
+                    let (resume, stop, hint) = walk.paused_controls(
+                        ui,
+                        session,
+                        selection,
+                        allow_input,
+                        cancelled_primary,
+                    );
                     return (resume, stop, Some(hint));
                 }
                 let pause = press(ui, "Pause", true);
