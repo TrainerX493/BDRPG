@@ -240,9 +240,13 @@ fn primary_buttons(ctx: &egui::Context) -> Vec<(usize, bool, egui::Pos2)> {
     })
 }
 
+fn on_top_at(ctx: &egui::Context, widget: &egui::Response, pos: egui::Pos2) -> bool {
+    widget.interact_rect.contains(pos) && ctx.layer_id_at(pos) == Some(widget.layer_id)
+}
+
 // Egui hit-tests a batch where it ends, so it misses a press on the field that
-// shares an update with a drag away. A press inside the field counts, and the
-// field stays pressed until the release.
+// shares an update with a drag away. A press where the field is on top counts,
+// and the field stays pressed until the release.
 fn pressed_number(ctx: &egui::Context, editor: &Editor) -> Option<egui::Response> {
     use egui::PointerButton::Primary;
 
@@ -259,7 +263,7 @@ fn pressed_number(ctx: &egui::Context, editor: &Editor) -> Option<egui::Response
                 || pressing && held == Some(id)
                 || buttons
                     .iter()
-                    .any(|&(_, down, pos)| down && field.interact_rect.contains(pos))))
+                    .any(|&(_, down, pos)| down && on_top_at(ctx, &field, pos))))
         .then_some(field)
     })
 }
@@ -306,11 +310,10 @@ fn field_ownership(
             if !editor.find_shown(ctx) || !find.enabled() {
                 return None;
             }
-            let rect = find.interact_rect;
             let &(at, ..) = buttons
                 .iter()
-                .find(|&&(_, down, pos)| down && rect.contains(pos))?;
-            Some((rect, at..usize::MAX))
+                .find(|&&(_, down, pos)| down && on_top_at(ctx, &find, pos))?;
+            Some((find.interact_rect, at..usize::MAX))
         });
     let held = number
         .filter(|_| !starts_with_press)

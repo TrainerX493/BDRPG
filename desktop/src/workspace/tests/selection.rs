@@ -881,6 +881,42 @@ fn find_owns_the_keys_from_a_press_that_follows_another_click() {
     }
 }
 
+#[test]
+fn a_press_on_a_menu_over_a_field_leaves_the_key_to_the_map() {
+    // At 1.5×, Edit and View cover these numbers with the left panel closed, and View covers Find.
+    for (menu, field) in [
+        ("Edit", 0),
+        ("Edit", 1),
+        ("View", 0),
+        ("View", 1),
+        ("View", 2),
+        ("View", 3),
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let (mut h, _, _) = workspace(root.path());
+        h.set_size(vec2(1366., 768.) / 1.5);
+        h.run();
+        select_hall(&mut h);
+        h.state_mut().left_open = field == 3;
+        h.run();
+        let at = field_center(&mut h, field);
+        clear_focus(&mut h);
+        h.get_by_label(menu).click();
+        h.run();
+        let case = format!("{menu} over field {field}");
+        assert_ne!(
+            h.ctx.layer_id_at(at),
+            Some(egui::LayerId::background()),
+            "{case}"
+        );
+        elevation_button(&mut h, at, true);
+        queue_key(&mut h, egui::Key::W);
+        elevation_button(&mut h, at, false);
+        h.run();
+        assert_eq!(h.state().session.tool, Tool::Wall, "{case}");
+    }
+}
+
 fn pasting_hall(root: &std::path::Path) -> Harness<'static, Editor> {
     let (mut h, _, _) = workspace(root);
     select_hall(&mut h);
