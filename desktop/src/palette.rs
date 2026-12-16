@@ -162,7 +162,7 @@ pub fn show(
                 }
             });
         });
-    popup.bounds = area.response.rect;
+    popup.bounds = area.response.rect.intersect(frame);
     outcome
 }
 

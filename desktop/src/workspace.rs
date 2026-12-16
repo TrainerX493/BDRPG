@@ -105,7 +105,14 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     );
     editor.left_open = open != toggle;
 
-    let right_max = (root.available_width() - crate::palette::SIZE.x - 4.0).clamp(170.0, 480.0);
+    let remaining = root.available_width();
+    // Keep the two resize handles apart even when the Map View is narrowed.
+    let handles = 2.0 * root.style().interaction.resize_grab_radius_side;
+    let right_max = (0.6 * root.ctx().viewport_rect().width()).min((remaining - handles).max(0.0));
+    let right_min = 170.0_f32.min(right_max);
+    let default_width: f32 = if editor.tour.is_some() { 410.0 } else { 230.0 };
+    let right_default =
+        default_width.min((remaining - crate::palette::SIZE.x - 4.0).max(right_min));
     let mut open = editor.right_open;
     let mut toggle = false;
     let tile_edit = egui::Panel::show_switched(
@@ -116,12 +123,8 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             .exact_size(COLLAPSED),
         egui::Panel::right("right")
             .resizable(true)
-            .default_size(if editor.tour.is_some() {
-                410.0_f32.min(right_max)
-            } else {
-                230.0
-            })
-            .size_range(170.0..=right_max),
+            .default_size(right_default)
+            .size_range(right_min..=right_max),
         |ui, expanded| {
             if expanded {
                 right_column(ui, editor, &mut toggle)
@@ -1239,6 +1242,200 @@ mod tests {
         }
     }
 
+    // Use the app's full viewport, not the harness's extra 8-point margins.
+    fn full_workspace(ui: &mut egui::Ui, editor: &mut Editor) {
+        let ctx = ui.ctx();
+        crate::shortcuts::route(ctx, editor);
+        let mut root = egui::Ui::new(
+            ctx.clone(),
+            "root".into(),
+            egui::UiBuilder::new()
+                .layer_id(egui::LayerId::background())
+                .max_rect(ctx.viewport_rect()),
+        );
+        show(&mut root, editor);
+    }
+
+    fn drag_column(h: &mut Harness<'_, Editor>, from: f32, to: f32) {
+        let start = egui::pos2(from, 300.);
+        let end = egui::pos2(to, 300.);
+        h.hover_at(start);
+        h.drag_at(start);
+        h.run();
+        h.hover_at(end);
+        h.run();
+        h.drop_at(end);
+        h.run();
+    }
+
+    fn map_frame(h: &Harness<'_, Editor>) -> egui::Rect {
+        h.state().canvas.drawn.unwrap().0
+    }
+
+    #[test]
+    fn preview_column_uses_sixty_percent_of_the_full_window_when_dragged() {
+        for (pixels, scale, dock, map) in [
+            (vec2(1280., 720.), 1., 768., 302.),
+            (vec2(1366., 768.), 1.5, 546.4, 154.27),
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            let mut editor = crate::shortcuts::tests::editor(root.path());
+            let session = &mut editor.session;
+            session.begin_stroke((0.5, 0.5));
+            session.finish_stroke().unwrap();
+            let start = *session.compiled().floors().keys().next().unwrap();
+            session.set_start(start).unwrap();
+            let revision = session.revision();
+            let size = pixels / scale;
+            let mut h = Harness::builder()
+                .with_size(size)
+                .with_pixels_per_point(scale)
+                .with_max_steps(24)
+                .build_ui_state(full_workspace, editor);
+            h.run();
+            let initial = map_frame(&h);
+            let pixel = 1. / scale;
+            assert!((initial.left() - 210.).abs() <= pixel, "{initial:?}");
+            assert!((size.x - initial.right() - 230.).abs() <= pixel);
+            assert!(initial.width() >= crate::palette::SIZE.x + 4.);
+
+            h.key_press(Key::P);
+            h.run();
+            let palette = h.ctx.memory(|m| m.area_rect("quick_tools").unwrap());
+            assert!(initial.contains_rect(palette), "{initial:?}: {palette:?}");
+            h.key_press(Key::Escape);
+            h.run();
+
+            h.get_by_label("Play").click();
+            h.run();
+            drag_column(&mut h, initial.right() + 2., size.x * 0.25);
+            let frame = map_frame(&h);
+            let width = size.x - frame.right();
+            assert!((width - dock).abs() <= pixel, "{size:?}: dock {width}");
+            assert!((frame.width() - map).abs() <= pixel, "{frame:?}");
+            assert_eq!(frame.left(), initial.left());
+            for label in ["Preview", "Pause", "Inspector", "Diagnostics"] {
+                let rect = h.get_by_label(label).rect();
+                assert!(frame.right() <= rect.left() && rect.right() <= size.x);
+            }
+
+            let view = h
+                .output()
+                .shapes
+                .iter()
+                .find_map(|shape| match &shape.shape {
+                    egui::Shape::Rect(rect) if rect.brush.is_some() => {
+                        Some((rect.rect, shape.clip_rect))
+                    }
+                    _ => None,
+                });
+            let (view, clip) = view.expect("the drawn Preview image");
+            assert!(view.left() >= frame.right() && clip.expand(pixel).contains_rect(view));
+            assert!((view.width() * 9. / 16. - view.height()).abs() <= pixel);
+
+            h.get_by_label("\u{25b6}").click();
+            h.run();
+            assert!(!h.state().right_open && map_frame(&h).right() > frame.right());
+            h.get_all_by_label("\u{25c0}")
+                .find(|arrow| arrow.rect().left() > frame.right())
+                .unwrap()
+                .click();
+            h.run();
+            h.get_by_label("Resume");
+            assert_eq!(map_frame(&h), frame);
+
+            if scale == 1.5 {
+                let inside = frame.right_center() - vec2(8., 0.);
+                h.hover_at(inside);
+                h.key_press(Key::P);
+                h.run();
+                assert!(h.state().canvas.palette_open());
+                let outside = inside + vec2(20., 0.);
+                for pressed in [true, false] {
+                    elevation_button(&mut h, outside, pressed);
+                    h.run();
+                }
+                assert!(
+                    !h.state().canvas.palette_open(),
+                    "click on the right dock did not dismiss the clipped palette"
+                );
+
+                drag_column(&mut h, frame.right() + 2., initial.right());
+                let widened = map_frame(&h);
+                assert_eq!(widened, initial);
+                h.key_press(Key::P);
+                h.run();
+                let palette = h.ctx.memory(|m| m.area_rect("quick_tools").unwrap());
+                assert!(widened.contains_rect(palette));
+                assert!(h.state().canvas.palette_open());
+                let wall = h
+                    .output()
+                    .shapes
+                    .iter()
+                    .find_map(|shape| match &shape.shape {
+                        egui::Shape::Text(text) if text.galley.text() == "Wall" => {
+                            let rect = text.visual_bounding_rect();
+                            palette.contains_rect(rect).then_some(rect.center())
+                        }
+                        _ => None,
+                    })
+                    .expect("visible Wall tool");
+                h.hover_at(wall);
+                h.run();
+                for pressed in [true, false] {
+                    elevation_button(&mut h, wall, pressed);
+                }
+                h.run();
+                assert_eq!(h.state().session.tool, Tool::Wall);
+                assert!(!h.state().canvas.palette_open());
+            }
+            if scale == 1. {
+                h.set_size(vec2(910., 512.)).run();
+                let shrunk = map_frame(&h);
+                assert!((shrunk.width() - 154.).abs() <= 1., "{shrunk:?}");
+                assert_eq!(map_frame(&h).left(), initial.left());
+                h.set_size(size).run();
+                let edge = map_frame(&h).right();
+                drag_column(&mut h, edge + 2., size.x * 0.25);
+                assert_eq!(map_frame(&h), frame);
+            }
+            assert_eq!(h.state().session.revision(), revision);
+        }
+    }
+
+    #[test]
+    fn preview_column_keeps_the_launch_reserve_but_separator_grabs_stay_separate() {
+        let root = tempfile::tempdir().unwrap();
+        let editor = crate::shortcuts::tests::editor(root.path());
+        let mut h = Harness::builder()
+            .with_size(vec2(620., 512.))
+            .with_max_steps(24)
+            .build_ui_state(full_workspace, editor);
+        h.run();
+        assert_eq!(map_frame(&h).width(), 195., "fresh launch reserve");
+
+        h.set_size(vec2(1366., 768.) / 1.5).run();
+        let frame = map_frame(&h);
+        drag_column(&mut h, frame.left() - 2., 420.);
+        let frame = map_frame(&h);
+        drag_column(&mut h, frame.right() + 2., 220.);
+        let frame = map_frame(&h);
+        let handles = h.ctx.global_style().interaction.resize_grab_radius_side * 2.;
+        assert!(
+            frame.width() >= handles - 0.1,
+            "resize handles overlap: {frame:?}"
+        );
+        assert_eq!(frame.left(), 420.);
+        // A narrower left dock restores room; each handle must still work.
+        drag_column(&mut h, frame.left() - 2., 210.);
+        let frame = map_frame(&h);
+        drag_column(&mut h, frame.right() + 2., 220.);
+        assert!(map_frame(&h).width() > handles);
+        assert_eq!(map_frame(&h).left(), 210.);
+        let recovered = map_frame(&h);
+        assert!((recovered.right() - 364.27).abs() <= 1., "{recovered:?}");
+    }
+
     #[test]
     fn toolbar_alignment_after_a_sidebar_resize_never_turns_a_fill_into_an_erase() {
         use bdrpg::spatial::Cell;
@@ -1278,25 +1475,10 @@ mod tests {
                     s.tool = tool;
                     let before = s.revision();
                     let original = s.map().dungeon().floors().clone();
-                    // Use the app's full viewport, not the harness's extra 8-point margins.
                     let mut h = Harness::builder()
                         .with_size(vec2(width, if width == 1366. { 768. } else { 720. }))
                         .with_pixels_per_point(scale)
-                        .build_ui_state(
-                            |ui, editor| {
-                                let ctx = ui.ctx();
-                                crate::shortcuts::route(ctx, editor);
-                                let mut root = egui::Ui::new(
-                                    ctx.clone(),
-                                    "root".into(),
-                                    egui::UiBuilder::new()
-                                        .layer_id(egui::LayerId::background())
-                                        .max_rect(ctx.viewport_rect()),
-                                );
-                                show(&mut root, editor);
-                            },
-                            editor,
-                        );
+                        .build_ui_state(full_workspace, editor);
                     h.run();
                     if let Some(x) = divider {
                         let start = egui::pos2(208., 380.);
