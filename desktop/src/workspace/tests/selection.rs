@@ -870,7 +870,12 @@ fn tab_or_a_focus_request_keeps_the_rest_of_its_update_from_the_map() {
 
 #[test]
 fn find_owns_the_keys_from_a_press_that_follows_another_click() {
-    for order in ["click first", "release first", "key between"] {
+    for order in [
+        "click first",
+        "release first",
+        "release over Find",
+        "key between",
+    ] {
         for shortcut in [egui::Key::Delete, egui::Key::X] {
             let root = tempfile::tempdir().unwrap();
             let (mut h, _, _) = workspace(root.path());
@@ -882,10 +887,15 @@ fn find_owns_the_keys_from_a_press_that_follows_another_click() {
             h.run();
             let before = h.state().session.map().dungeon().clone();
             elevation_button(&mut h, elsewhere, true);
-            if order == "release first" {
+            if matches!(order, "release first" | "release over Find") {
                 h.step();
             }
-            elevation_button(&mut h, elsewhere, false);
+            let release = if order == "release over Find" {
+                find
+            } else {
+                elsewhere
+            };
+            elevation_button(&mut h, release, false);
             if order == "key between" {
                 queue_key(&mut h, egui::Key::W);
             }
