@@ -1,8 +1,8 @@
 {
-  "release_sha256": "196b9286557cc705ef817d7f4bc5c4f62fbe8ab6ebcc422fe932c949b1e55de6",
+  "release_sha256": "104f5df73017049fb12cabbcf67fba1645812b05e20d0ab64f04a44e5fefa296",
   "fixture_sha256": "af86e9a71a3aec174b588cdad11ad14e48e06edad082862211c549df4ecf5e9d",
   "plan_sha256": "dbac96c37df5ce3abb79d28784c2001ee3c5b0199ec515220949325f225f945d",
-  "runner_sha256": "e389903108fcfb7c59f33824a0caa1ec04d19b3c0046e0b31be1bec60186a8b5",
+  "runner_sha256": "fd84b592c0c695d4800de2c7026ed1ceb2a67a8f4f5e8ccf01e32d891697905f",
   "seat_sha256": "8ad583dcbce85e65d271455027ea6e7d5386073382c65f9b72f959f8c3fc0294",
   "conditions": {
     "theme": "stock dark",
@@ -67,196 +67,196 @@
           "op": "m",
           "a": 513,
           "b": 241,
-          "sent_ns": 5948749709,
-          "ack_ns": 5949153812
+          "sent_ns": 5984552145,
+          "ack_ns": 5984802335
         },
         {
           "label": "add",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 6034961471,
-          "ack_ns": 6035026312
+          "sent_ns": 6070817417,
+          "ack_ns": 6070906841
         },
         {
           "label": "add",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 6101185346,
-          "ack_ns": 6101257161
+          "sent_ns": 6137239885,
+          "ack_ns": 6137329106
         },
         {
           "label": "r",
           "op": "k",
           "a": 19,
           "b": 1,
-          "sent_ns": 6446089159,
-          "ack_ns": 6446184090
+          "sent_ns": 6497064957,
+          "ack_ns": 6497130093
         },
         {
           "label": "r",
           "op": "k",
           "a": 19,
           "b": 0,
-          "sent_ns": 6492363431,
-          "ack_ns": 6492419988
+          "sent_ns": 6543287393,
+          "ack_ns": 6543342312
         },
         {
           "label": "u",
           "op": "k",
           "a": 22,
           "b": 1,
-          "sent_ns": 6553621090,
-          "ack_ns": 6553680351
+          "sent_ns": 6604586201,
+          "ack_ns": 6604648672
         },
         {
           "label": "u",
           "op": "k",
           "a": 22,
           "b": 0,
-          "sent_ns": 6600301726,
-          "ack_ns": 6600384723
+          "sent_ns": 6651447355,
+          "ack_ns": 6651520727
         },
         {
           "label": "i",
           "op": "k",
           "a": 23,
           "b": 1,
-          "sent_ns": 6661656403,
-          "ack_ns": 6661718847
+          "sent_ns": 6712920647,
+          "ack_ns": 6712990251
         },
         {
           "label": "i",
           "op": "k",
           "a": 23,
           "b": 0,
-          "sent_ns": 6707935903,
-          "ack_ns": 6707996232
+          "sent_ns": 6759295307,
+          "ack_ns": 6759388093
         },
         {
           "label": "n",
           "op": "k",
           "a": 49,
           "b": 1,
-          "sent_ns": 6769217882,
-          "ack_ns": 6769282810
+          "sent_ns": 6820646647,
+          "ack_ns": 6820718319
         },
         {
           "label": "n",
           "op": "k",
           "a": 49,
           "b": 0,
-          "sent_ns": 6815484396,
-          "ack_ns": 6815576315
+          "sent_ns": 6866926555,
+          "ack_ns": 6866994059
         },
         {
           "label": "s",
           "op": "k",
           "a": 31,
           "b": 1,
-          "sent_ns": 6877056782,
-          "ack_ns": 6877111473
+          "sent_ns": 6928138151,
+          "ack_ns": 6928185416
         },
         {
           "label": "s",
           "op": "k",
           "a": 31,
           "b": 0,
-          "sent_ns": 6923473031,
-          "ack_ns": 6923530266
+          "sent_ns": 6974399497,
+          "ack_ns": 6974467927
         },
         {
           "label": "court",
           "op": "m",
           "a": 432,
           "b": 301,
-          "sent_ns": 7269368615,
-          "ack_ns": 7269452459
+          "sent_ns": 7319595876,
+          "ack_ns": 7319671674
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 7380674177,
-          "ack_ns": 7380737778
+          "sent_ns": 7430874455,
+          "ack_ns": 7430950409
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 7451945861,
-          "ack_ns": 7452010877
+          "sent_ns": 7502107449,
+          "ack_ns": 7502168860
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 7608628771,
-          "ack_ns": 7608756725
+          "sent_ns": 7658559238,
+          "ack_ns": 7658629028
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 7679470107,
-          "ack_ns": 7679545060
+          "sent_ns": 7729528117,
+          "ack_ns": 7729592555
         }
       ],
       "frames": {
         "typed": {
-          "begin_ns": 7205742704,
-          "end_ns": 7242768205,
+          "begin_ns": 7256553092,
+          "end_ns": 7293002976,
           "cursor": false,
           "sha256": "5446782b4a5a03296e279640127537220e368ad8cd9c830a1db64ece583e4b40"
         },
         "hover": {
-          "begin_ns": 7321432407,
-          "end_ns": 7359701332,
+          "begin_ns": 7371722505,
+          "end_ns": 7409975252,
           "cursor": true,
           "sha256": "13658ea181a1413c064f82abe89db27be7645ec62dfb58ff5d7f4507cbbc1dd3"
         },
         "press1": {
-          "begin_ns": 7404805552,
-          "end_ns": 7437486755,
+          "begin_ns": 7455064136,
+          "end_ns": 7492366950,
           "cursor": true,
           "sha256": "13658ea181a1413c064f82abe89db27be7645ec62dfb58ff5d7f4507cbbc1dd3"
         },
         "release1": {
-          "begin_ns": 7524200886,
-          "end_ns": 7564876052,
+          "begin_ns": 7574816131,
+          "end_ns": 7615324564,
           "cursor": true,
           "sha256": "45d4e1bf94f0c2145b528a3de8ece18c74aeb127fa1ad848190afee3781a3358"
         },
         "press2": {
-          "begin_ns": 7632714833,
-          "end_ns": 7671115796,
+          "begin_ns": 7682689410,
+          "end_ns": 7719044795,
           "cursor": true,
           "sha256": "a66a7e45e1c9e034da5d1744e86703f9f339f2db9fc03ee215c1a34250df822c"
         },
         "release2": {
-          "begin_ns": 7751735767,
-          "end_ns": 7777331724,
+          "begin_ns": 7801810158,
+          "end_ns": 7826779075,
           "cursor": true,
           "sha256": "2bd887ba8f878afc3e38fd4d0d01ae05aa883e21c381bf0744ac08f79d879b5a"
         },
         "settled": {
-          "begin_ns": 8141801980,
-          "end_ns": 8167527592,
+          "begin_ns": 8191633388,
+          "end_ns": 8220008977,
           "cursor": true,
           "sha256": "2bd887ba8f878afc3e38fd4d0d01ae05aa883e21c381bf0744ac08f79d879b5a"
         }
       },
       "hold_ms": [
-        71.271684,
-        70.841336
+        71.232994,
+        70.968879
       ],
       "release_gap_ms": [
-        227.524246
+        227.420668
       ],
       "visual_readback": {
         "typed": {
@@ -274,7 +274,9 @@
         ],
         "committed_label": "ruins"
       },
-      "fixture_unchanged": true
+      "fixture_unchanged": true,
+      "origin": "fresh R1b same-fixture pair",
+      "source_release_sha256": "104f5df73017049fb12cabbcf67fba1645812b05e20d0ab64f04a44e5fefa296"
     },
     "after-desk-add": {
       "role": "after",
@@ -327,196 +329,196 @@
           "op": "m",
           "a": 513,
           "b": 241,
-          "sent_ns": 5845025748,
-          "ack_ns": 5845294194
+          "sent_ns": 2024559236,
+          "ack_ns": 2024912623
         },
         {
           "label": "add",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 5931209607,
-          "ack_ns": 5931280142
+          "sent_ns": 2110801280,
+          "ack_ns": 2110868806
         },
         {
           "label": "add",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 5997420481,
-          "ack_ns": 5997482471
+          "sent_ns": 2177073353,
+          "ack_ns": 2177138753
         },
         {
           "label": "r",
           "op": "k",
           "a": 19,
           "b": 1,
-          "sent_ns": 6336645457,
-          "ack_ns": 6336700634
+          "sent_ns": 2517784729,
+          "ack_ns": 2517842486
         },
         {
           "label": "r",
           "op": "k",
           "a": 19,
           "b": 0,
-          "sent_ns": 6383047108,
-          "ack_ns": 6383104439
+          "sent_ns": 2563944923,
+          "ack_ns": 2563996060
         },
         {
           "label": "u",
           "op": "k",
           "a": 22,
           "b": 1,
-          "sent_ns": 6444431749,
-          "ack_ns": 6444567439
+          "sent_ns": 2625308478,
+          "ack_ns": 2625385421
         },
         {
           "label": "u",
           "op": "k",
           "a": 22,
           "b": 0,
-          "sent_ns": 6490881684,
-          "ack_ns": 6490943491
+          "sent_ns": 2671592547,
+          "ack_ns": 2671656035
         },
         {
           "label": "i",
           "op": "k",
           "a": 23,
           "b": 1,
-          "sent_ns": 6552167458,
-          "ack_ns": 6552223666
+          "sent_ns": 2732902031,
+          "ack_ns": 2732957594
         },
         {
           "label": "i",
           "op": "k",
           "a": 23,
           "b": 0,
-          "sent_ns": 6598418127,
-          "ack_ns": 6598469705
+          "sent_ns": 2779168031,
+          "ack_ns": 2779228023
         },
         {
           "label": "n",
           "op": "k",
           "a": 49,
           "b": 1,
-          "sent_ns": 6660600251,
-          "ack_ns": 6660689758
+          "sent_ns": 2840428031,
+          "ack_ns": 2840491075
         },
         {
           "label": "n",
           "op": "k",
           "a": 49,
           "b": 0,
-          "sent_ns": 6707046902,
-          "ack_ns": 6707157065
+          "sent_ns": 2887425113,
+          "ack_ns": 2887495999
         },
         {
           "label": "s",
           "op": "k",
           "a": 31,
           "b": 1,
-          "sent_ns": 6768155342,
-          "ack_ns": 6768217903
+          "sent_ns": 2948824924,
+          "ack_ns": 2948880933
         },
         {
           "label": "s",
           "op": "k",
           "a": 31,
           "b": 0,
-          "sent_ns": 6814482695,
-          "ack_ns": 6814543469
+          "sent_ns": 2995170325,
+          "ack_ns": 2995227147
         },
         {
           "label": "court",
           "op": "m",
           "a": 432,
           "b": 301,
-          "sent_ns": 7169399209,
-          "ack_ns": 7169480654
+          "sent_ns": 3344900306,
+          "ack_ns": 3344959011
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 7280649762,
-          "ack_ns": 7280717936
+          "sent_ns": 3456269022,
+          "ack_ns": 3456339362
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 7351630854,
-          "ack_ns": 7351717023
+          "sent_ns": 3527602427,
+          "ack_ns": 3527684344
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 7508187414,
-          "ack_ns": 7508260200
+          "sent_ns": 3684233773,
+          "ack_ns": 3684407933
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 7579156085,
-          "ack_ns": 7579328840
+          "sent_ns": 3755451747,
+          "ack_ns": 3755524115
         }
       ],
       "frames": {
         "typed": {
-          "begin_ns": 7097117910,
-          "end_ns": 7142475795,
+          "begin_ns": 3278003733,
+          "end_ns": 3318251067,
           "cursor": false,
           "sha256": "5446782b4a5a03296e279640127537220e368ad8cd9c830a1db64ece583e4b40"
         },
         "hover": {
-          "begin_ns": 7221626018,
-          "end_ns": 7251147437,
+          "begin_ns": 3396925974,
+          "end_ns": 3431922259,
           "cursor": true,
           "sha256": "13658ea181a1413c064f82abe89db27be7645ec62dfb58ff5d7f4507cbbc1dd3"
         },
         "press1": {
-          "begin_ns": 7304856386,
-          "end_ns": 7348644974,
+          "begin_ns": 3480407570,
+          "end_ns": 3513170922,
           "cursor": true,
-          "sha256": "8f7d429f0a2b77525586092b654eb3198b9a3670bb179c23f009e526b6e3e5fb"
+          "sha256": "13658ea181a1413c064f82abe89db27be7645ec62dfb58ff5d7f4507cbbc1dd3"
         },
         "release1": {
-          "begin_ns": 7423788059,
-          "end_ns": 7459984736,
+          "begin_ns": 3600022015,
+          "end_ns": 3640619122,
           "cursor": true,
           "sha256": "2bd887ba8f878afc3e38fd4d0d01ae05aa883e21c381bf0744ac08f79d879b5a"
         },
         "press2": {
-          "begin_ns": 7532273160,
-          "end_ns": 7568300943,
+          "begin_ns": 3708380027,
+          "end_ns": 3745200195,
           "cursor": true,
           "sha256": "75e213d78e62edee841f5abddd551b2a71338196390db061e523e832567e4c38"
         },
         "release2": {
-          "begin_ns": 7651546506,
-          "end_ns": 7677800833,
+          "begin_ns": 3827612141,
+          "end_ns": 3852958251,
           "cursor": true,
           "sha256": "6de8fa1883e97c76e23f70509e1e95256b550ca0de608faf35920a925f6d695c"
         },
         "settled": {
-          "begin_ns": 8041128373,
-          "end_ns": 8066925386,
+          "begin_ns": 4218039911,
+          "end_ns": 4243414784,
           "cursor": true,
           "sha256": "6de8fa1883e97c76e23f70509e1e95256b550ca0de608faf35920a925f6d695c"
         }
       },
       "hold_ms": [
-        70.981092,
-        70.968671
+        71.333405,
+        71.217974
       ],
       "release_gap_ms": [
-        227.525231
+        227.84932
       ],
       "visual_readback": {
         "typed": {
@@ -534,7 +536,9 @@
         ],
         "committed_label": "ruins"
       },
-      "fixture_unchanged": true
+      "fixture_unchanged": true,
+      "origin": "fresh R1b same-fixture pair",
+      "source_release_sha256": "104f5df73017049fb12cabbcf67fba1645812b05e20d0ab64f04a44e5fefa296"
     },
     "before-desk-rename": {
       "role": "before",
@@ -591,220 +595,220 @@
           "op": "m",
           "a": 359,
           "b": 280,
-          "sent_ns": 5880934260,
-          "ack_ns": 5881279812
+          "sent_ns": 5802333267,
+          "ack_ns": 5802786337
         },
         {
           "label": "row1",
           "op": "b",
           "a": 273,
           "b": 1,
-          "sent_ns": 5967239017,
-          "ack_ns": 5967302331
+          "sent_ns": 5888548125,
+          "ack_ns": 5888617490
         },
         {
           "label": "row1",
           "op": "b",
           "a": 273,
           "b": 0,
-          "sent_ns": 6033449784,
-          "ack_ns": 6033513160
+          "sent_ns": 5954786656,
+          "ack_ns": 5954846381
         },
         {
           "label": "rename",
           "op": "m",
           "a": 391,
           "b": 317,
-          "sent_ns": 6359044880,
-          "ack_ns": 6359280667
+          "sent_ns": 6279198415,
+          "ack_ns": 6279537477
         },
         {
           "label": "rename",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 6445398386,
-          "ack_ns": 6445463759
+          "sent_ns": 6365614643,
+          "ack_ns": 6365736958
         },
         {
           "label": "rename",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 6511764846,
-          "ack_ns": 6511820367
+          "sent_ns": 6432163620,
+          "ack_ns": 6432232649
         },
         {
           "label": "r",
           "op": "k",
           "a": 19,
           "b": 1,
-          "sent_ns": 6861169531,
-          "ack_ns": 6861223697
+          "sent_ns": 6784180010,
+          "ack_ns": 6784232717
         },
         {
           "label": "r",
           "op": "k",
           "a": 19,
           "b": 0,
-          "sent_ns": 6907395805,
-          "ack_ns": 6907462053
+          "sent_ns": 6830394325,
+          "ack_ns": 6830472059
         },
         {
           "label": "u",
           "op": "k",
           "a": 22,
           "b": 1,
-          "sent_ns": 6968677624,
-          "ack_ns": 6968728290
+          "sent_ns": 6891788799,
+          "ack_ns": 6891863865
         },
         {
           "label": "u",
           "op": "k",
           "a": 22,
           "b": 0,
-          "sent_ns": 7014940031,
-          "ack_ns": 7014987059
+          "sent_ns": 6938337797,
+          "ack_ns": 6938618304
         },
         {
           "label": "i",
           "op": "k",
           "a": 23,
           "b": 1,
-          "sent_ns": 7076254077,
-          "ack_ns": 7076341355
+          "sent_ns": 6999578832,
+          "ack_ns": 6999642998
         },
         {
           "label": "i",
           "op": "k",
           "a": 23,
           "b": 0,
-          "sent_ns": 7122551325,
-          "ack_ns": 7122600983
+          "sent_ns": 7045780935,
+          "ack_ns": 7045837903
         },
         {
           "label": "n",
           "op": "k",
           "a": 49,
           "b": 1,
-          "sent_ns": 7183737550,
-          "ack_ns": 7183794737
+          "sent_ns": 7107215320,
+          "ack_ns": 7107310584
         },
         {
           "label": "n",
           "op": "k",
           "a": 49,
           "b": 0,
-          "sent_ns": 7230322944,
-          "ack_ns": 7230379125
+          "sent_ns": 7155667504,
+          "ack_ns": 7155824205
         },
         {
           "label": "s",
           "op": "k",
           "a": 31,
           "b": 1,
-          "sent_ns": 7291606980,
-          "ack_ns": 7291714146
+          "sent_ns": 7217417838,
+          "ack_ns": 7217577578
         },
         {
           "label": "s",
           "op": "k",
           "a": 31,
           "b": 0,
-          "sent_ns": 7337924988,
-          "ack_ns": 7337999795
+          "sent_ns": 7264047213,
+          "ack_ns": 7264114562
         },
         {
           "label": "court",
           "op": "m",
           "a": 432,
           "b": 302,
-          "sent_ns": 7688393535,
-          "ack_ns": 7688477494
+          "sent_ns": 7609648289,
+          "ack_ns": 7609717630
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 7799633911,
-          "ack_ns": 7799706742
+          "sent_ns": 7720913512,
+          "ack_ns": 7720986856
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 7870923172,
-          "ack_ns": 7870989292
+          "sent_ns": 7792185706,
+          "ack_ns": 7792250356
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 8027468764,
-          "ack_ns": 8027541434
+          "sent_ns": 7948428386,
+          "ack_ns": 7948507212
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 8098302010,
-          "ack_ns": 8098385939
+          "sent_ns": 8019503727,
+          "ack_ns": 8019690048
         }
       ],
       "frames": {
         "typed": {
-          "begin_ns": 7620726126,
-          "end_ns": 7661598960,
+          "begin_ns": 7546160896,
+          "end_ns": 7582557508,
           "cursor": false,
           "sha256": "3c57ad39cab1fd2fa16ce85a366e79509fa4206f4bd2cecb9ffb8c3c7bf2b93d"
         },
         "hover": {
-          "begin_ns": 7740540203,
-          "end_ns": 7775249459,
+          "begin_ns": 7661839139,
+          "end_ns": 7696346182,
           "cursor": true,
           "sha256": "8bbd9d3a858e6b4b03dae89753eb021e37b5129ac0bda39bd7fe6e117b10b085"
         },
         "press1": {
-          "begin_ns": 7823843900,
-          "end_ns": 7855956965,
+          "begin_ns": 7745042844,
+          "end_ns": 7777478837,
           "cursor": true,
           "sha256": "8bbd9d3a858e6b4b03dae89753eb021e37b5129ac0bda39bd7fe6e117b10b085"
         },
         "release1": {
-          "begin_ns": 7943111385,
-          "end_ns": 7983846821,
+          "begin_ns": 7864455754,
+          "end_ns": 7904799956,
           "cursor": true,
           "sha256": "b9584f556790259b2ac81ebdc982fa12c0dccaac05ce66bcc0898ee0d5792e8c"
         },
         "press2": {
-          "begin_ns": 8051587467,
-          "end_ns": 8090496861,
+          "begin_ns": 7972553835,
+          "end_ns": 8008710628,
           "cursor": true,
           "sha256": "0e0cee4cf36632e194e2ea752c261055e4bbf793af55edd7ce2a5888fdcf681b"
         },
         "release2": {
-          "begin_ns": 8170755786,
-          "end_ns": 8195652091,
+          "begin_ns": 8091617169,
+          "end_ns": 8117473982,
           "cursor": true,
           "sha256": "ce75423b7cc8c6ae658fb86d0969d2810f32667fe04bf8bc2c9c61f634b5487a"
         },
         "settled": {
-          "begin_ns": 8560832870,
-          "end_ns": 8586398481,
+          "begin_ns": 8482076898,
+          "end_ns": 8507268845,
           "cursor": true,
           "sha256": "ce75423b7cc8c6ae658fb86d0969d2810f32667fe04bf8bc2c9c61f634b5487a"
         }
       },
       "hold_ms": [
-        71.289261,
-        70.833246
+        71.272194,
+        71.075341
       ],
       "release_gap_ms": [
-        227.378838
+        227.318021
       ],
       "visual_readback": {
         "typed": {
@@ -822,7 +826,9 @@
         ],
         "committed_label": "ruins"
       },
-      "fixture_unchanged": true
+      "fixture_unchanged": true,
+      "origin": "fresh R1b same-fixture pair",
+      "source_release_sha256": "104f5df73017049fb12cabbcf67fba1645812b05e20d0ab64f04a44e5fefa296"
     },
     "after-desk-rename": {
       "role": "after",
@@ -879,220 +885,220 @@
           "op": "m",
           "a": 359,
           "b": 280,
-          "sent_ns": 5876731270,
-          "ack_ns": 5877001714
+          "sent_ns": 2101597276,
+          "ack_ns": 2101907358
         },
         {
           "label": "row1",
           "op": "b",
           "a": 273,
           "b": 1,
-          "sent_ns": 5962955953,
-          "ack_ns": 5963018933
+          "sent_ns": 2187817485,
+          "ack_ns": 2187876176
         },
         {
           "label": "row1",
           "op": "b",
           "a": 273,
           "b": 0,
-          "sent_ns": 6029162249,
-          "ack_ns": 6029221826
+          "sent_ns": 2254096350,
+          "ack_ns": 2254165577
         },
         {
           "label": "rename",
           "op": "m",
           "a": 391,
           "b": 317,
-          "sent_ns": 6354348209,
-          "ack_ns": 6354578607
+          "sent_ns": 2579041826,
+          "ack_ns": 2579379633
         },
         {
           "label": "rename",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 6440669507,
-          "ack_ns": 6440852622
+          "sent_ns": 2665777205,
+          "ack_ns": 2665933416
         },
         {
           "label": "rename",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 6507053053,
-          "ack_ns": 6507123283
+          "sent_ns": 2732422261,
+          "ack_ns": 2732576111
         },
         {
           "label": "r",
           "op": "k",
           "a": 19,
           "b": 1,
-          "sent_ns": 6855670563,
-          "ack_ns": 6855725279
+          "sent_ns": 3081324611,
+          "ack_ns": 3081384525
         },
         {
           "label": "r",
           "op": "k",
           "a": 19,
           "b": 0,
-          "sent_ns": 6902094676,
-          "ack_ns": 6902156363
+          "sent_ns": 3127696469,
+          "ack_ns": 3127760795
         },
         {
           "label": "u",
           "op": "k",
           "a": 22,
           "b": 1,
-          "sent_ns": 6963378763,
-          "ack_ns": 6963431485
+          "sent_ns": 3189124622,
+          "ack_ns": 3189228589
         },
         {
           "label": "u",
           "op": "k",
           "a": 22,
           "b": 0,
-          "sent_ns": 7009766783,
-          "ack_ns": 7009825676
+          "sent_ns": 3235490039,
+          "ack_ns": 3235569780
         },
         {
           "label": "i",
           "op": "k",
           "a": 23,
           "b": 1,
-          "sent_ns": 7071084068,
-          "ack_ns": 7071136851
+          "sent_ns": 3296877710,
+          "ack_ns": 3296934623
         },
         {
           "label": "i",
           "op": "k",
           "a": 23,
           "b": 0,
-          "sent_ns": 7117322940,
-          "ack_ns": 7117374836
+          "sent_ns": 3343115809,
+          "ack_ns": 3343165693
         },
         {
           "label": "n",
           "op": "k",
           "a": 49,
           "b": 1,
-          "sent_ns": 7178542791,
-          "ack_ns": 7178595111
+          "sent_ns": 3404219340,
+          "ack_ns": 3404270093
         },
         {
           "label": "n",
           "op": "k",
           "a": 49,
           "b": 0,
-          "sent_ns": 7225363015,
-          "ack_ns": 7225433798
+          "sent_ns": 3451219818,
+          "ack_ns": 3451288849
         },
         {
           "label": "s",
           "op": "k",
           "a": 31,
           "b": 1,
-          "sent_ns": 7286639565,
-          "ack_ns": 7286692570
+          "sent_ns": 3512580740,
+          "ack_ns": 3512638340
         },
         {
           "label": "s",
           "op": "k",
           "a": 31,
           "b": 0,
-          "sent_ns": 7332988390,
-          "ack_ns": 7333069947
+          "sent_ns": 3558877728,
+          "ack_ns": 3558934094
         },
         {
           "label": "court",
           "op": "m",
           "a": 432,
           "b": 302,
-          "sent_ns": 7683219779,
-          "ack_ns": 7683285695
+          "sent_ns": 3909414108,
+          "ack_ns": 3909487582
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 7794464160,
-          "ack_ns": 7794527647
+          "sent_ns": 4020652437,
+          "ack_ns": 4020738219
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 7865768358,
-          "ack_ns": 7865823493
+          "sent_ns": 4091978018,
+          "ack_ns": 4092038815
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 8022074871,
-          "ack_ns": 8022143672
+          "sent_ns": 4248628135,
+          "ack_ns": 4248719485
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 8093384253,
-          "ack_ns": 8093454179
+          "sent_ns": 4319646892,
+          "ack_ns": 4319698566
         }
       ],
       "frames": {
         "typed": {
-          "begin_ns": 7616040645,
-          "end_ns": 7656508661,
+          "begin_ns": 3841703269,
+          "end_ns": 3882520394,
           "cursor": false,
           "sha256": "3c57ad39cab1fd2fa16ce85a366e79509fa4206f4bd2cecb9ffb8c3c7bf2b93d"
         },
         "hover": {
-          "begin_ns": 7735369488,
-          "end_ns": 7769795375,
+          "begin_ns": 3961579284,
+          "end_ns": 3995808229,
           "cursor": true,
           "sha256": "8bbd9d3a858e6b4b03dae89753eb021e37b5129ac0bda39bd7fe6e117b10b085"
         },
         "press1": {
-          "begin_ns": 7818584664,
-          "end_ns": 7850870150,
+          "begin_ns": 4044932431,
+          "end_ns": 4076858682,
           "cursor": true,
           "sha256": "8bbd9d3a858e6b4b03dae89753eb021e37b5129ac0bda39bd7fe6e117b10b085"
         },
         "release1": {
-          "begin_ns": 7938482771,
-          "end_ns": 7978944255,
+          "begin_ns": 4164315512,
+          "end_ns": 4205034303,
           "cursor": true,
           "sha256": "ce75423b7cc8c6ae658fb86d0969d2810f32667fe04bf8bc2c9c61f634b5487a"
         },
         "press2": {
-          "begin_ns": 8046105972,
-          "end_ns": 8081611524,
+          "begin_ns": 4272729302,
+          "end_ns": 4309182078,
           "cursor": true,
           "sha256": "10e474c2668a150d8af5089f5cd0a06377c6dd5413ec3cf7aa01bc73d22a958f"
         },
         "release2": {
-          "begin_ns": 8165578022,
-          "end_ns": 8190653091,
+          "begin_ns": 4391826803,
+          "end_ns": 4417270174,
           "cursor": true,
           "sha256": "67559772b0a576c2073a1e448990422cea14c0e4d9d900c7b692a8a17331cbad"
         },
         "settled": {
-          "begin_ns": 8555468665,
-          "end_ns": 8580045856,
+          "begin_ns": 4782161325,
+          "end_ns": 4807253523,
           "cursor": true,
           "sha256": "67559772b0a576c2073a1e448990422cea14c0e4d9d900c7b692a8a17331cbad"
         }
       },
       "hold_ms": [
-        71.304198,
-        71.309382
+        71.325581,
+        71.018757
       ],
       "release_gap_ms": [
-        227.615895
+        227.668874
       ],
       "visual_readback": {
         "typed": {
@@ -1110,7 +1116,9 @@
         ],
         "committed_label": "ruins"
       },
-      "fixture_unchanged": true
+      "fixture_unchanged": true,
+      "origin": "fresh R1b same-fixture pair",
+      "source_release_sha256": "104f5df73017049fb12cabbcf67fba1645812b05e20d0ab64f04a44e5fefa296"
     },
     "before-small-add": {
       "role": "before",
@@ -1163,196 +1171,196 @@
           "op": "m",
           "a": 567,
           "b": 248,
-          "sent_ns": 5886235961,
-          "ack_ns": 5886565910
+          "sent_ns": 5848036588,
+          "ack_ns": 5848417097
         },
         {
           "label": "add",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 5972525168,
-          "ack_ns": 5972603212
+          "sent_ns": 5934316553,
+          "ack_ns": 5934388522
         },
         {
           "label": "add",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 6038854426,
-          "ack_ns": 6038921700
+          "sent_ns": 6000594824,
+          "ack_ns": 6000654597
         },
         {
           "label": "r",
           "op": "k",
           "a": 19,
           "b": 1,
-          "sent_ns": 6388267696,
-          "ack_ns": 6388317318
+          "sent_ns": 6350125839,
+          "ack_ns": 6350192319
         },
         {
           "label": "r",
           "op": "k",
           "a": 19,
           "b": 0,
-          "sent_ns": 6434628599,
-          "ack_ns": 6434693663
+          "sent_ns": 6396458611,
+          "ack_ns": 6396510462
         },
         {
           "label": "u",
           "op": "k",
           "a": 22,
           "b": 1,
-          "sent_ns": 6495989708,
-          "ack_ns": 6496057810
+          "sent_ns": 6457709578,
+          "ack_ns": 6457759739
         },
         {
           "label": "u",
           "op": "k",
           "a": 22,
           "b": 0,
-          "sent_ns": 6542283220,
-          "ack_ns": 6542339991
+          "sent_ns": 6503995215,
+          "ack_ns": 6504049874
         },
         {
           "label": "i",
           "op": "k",
           "a": 23,
           "b": 1,
-          "sent_ns": 6603595807,
-          "ack_ns": 6603656276
+          "sent_ns": 6565333416,
+          "ack_ns": 6565391728
         },
         {
           "label": "i",
           "op": "k",
           "a": 23,
           "b": 0,
-          "sent_ns": 6650312158,
-          "ack_ns": 6650375845
+          "sent_ns": 6611723315,
+          "ack_ns": 6611784553
         },
         {
           "label": "n",
           "op": "k",
           "a": 49,
           "b": 1,
-          "sent_ns": 6711674688,
-          "ack_ns": 6711737533
+          "sent_ns": 6673021934,
+          "ack_ns": 6673085120
         },
         {
           "label": "n",
           "op": "k",
           "a": 49,
           "b": 0,
-          "sent_ns": 6758051833,
-          "ack_ns": 6758103520
+          "sent_ns": 6719387745,
+          "ack_ns": 6719448715
         },
         {
           "label": "s",
           "op": "k",
           "a": 31,
           "b": 1,
-          "sent_ns": 6819304687,
-          "ack_ns": 6819355611
+          "sent_ns": 6780710986,
+          "ack_ns": 6780832916
         },
         {
           "label": "s",
           "op": "k",
           "a": 31,
           "b": 0,
-          "sent_ns": 6865587776,
-          "ack_ns": 6865645431
+          "sent_ns": 6826986216,
+          "ack_ns": 6827044577
         },
         {
           "label": "court",
           "op": "m",
           "a": 435,
           "b": 337,
-          "sent_ns": 7233074285,
-          "ack_ns": 7233146258
+          "sent_ns": 7177621260,
+          "ack_ns": 7177690442
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 7344040882,
-          "ack_ns": 7344114287
+          "sent_ns": 7288929200,
+          "ack_ns": 7289022646
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 7418800725,
-          "ack_ns": 7418873038
+          "sent_ns": 7360193659,
+          "ack_ns": 7360278246
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 7575299864,
-          "ack_ns": 7575390378
+          "sent_ns": 7516493210,
+          "ack_ns": 7516558017
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 7646409031,
-          "ack_ns": 7646508788
+          "sent_ns": 7587398517,
+          "ack_ns": 7587460757
         }
       ],
       "frames": {
         "typed": {
-          "begin_ns": 7147781044,
-          "end_ns": 7189481226,
+          "begin_ns": 7109342411,
+          "end_ns": 7145375625,
           "cursor": false,
           "sha256": "8993596f078014b32b239f2852d6ab05139cff880af76c5ff51eef7c0abef024"
         },
         "hover": {
-          "begin_ns": 7286415742,
-          "end_ns": 7336086990,
+          "begin_ns": 7230387787,
+          "end_ns": 7275024433,
           "cursor": true,
           "sha256": "b3c081d561ad5d9a8f9b16ec31a7d19793f89442e8d04230cd8c295cd77ca9f7"
         },
         "press1": {
-          "begin_ns": 7368458232,
-          "end_ns": 7415974525,
+          "begin_ns": 7313051183,
+          "end_ns": 7355967789,
           "cursor": true,
-          "sha256": "b39810f3bc40bc19a14fbeaa6c2b197574495203e8aac4ca596183927dd0fa2d"
+          "sha256": "b3c081d561ad5d9a8f9b16ec31a7d19793f89442e8d04230cd8c295cd77ca9f7"
         },
         "release1": {
-          "begin_ns": 7491014763,
-          "end_ns": 7529230582,
+          "begin_ns": 7432351051,
+          "end_ns": 7468605880,
           "cursor": true,
           "sha256": "726787a3821daf678cc78b9b73b11481971c2f855c3d7915ff6f3790321d528a"
         },
         "press2": {
-          "begin_ns": 7599447674,
-          "end_ns": 7638765114,
+          "begin_ns": 7540603582,
+          "end_ns": 7579875823,
           "cursor": true,
           "sha256": "d2806834a2237ba650f6e09f9e00a00a2f658ef5780a6d06722ffb554d75f326"
         },
         "release2": {
-          "begin_ns": 7718837552,
-          "end_ns": 7748005320,
+          "begin_ns": 7659590864,
+          "end_ns": 7688481548,
           "cursor": true,
           "sha256": "7e9d9e06a626bc08bcdafb31d0b1c1f75c0ed0411a3ea31ed98043fedc5d0e26"
         },
         "settled": {
-          "begin_ns": 8108485894,
-          "end_ns": 8135967096,
+          "begin_ns": 8049795387,
+          "end_ns": 8079245699,
           "cursor": true,
           "sha256": "7e9d9e06a626bc08bcdafb31d0b1c1f75c0ed0411a3ea31ed98043fedc5d0e26"
         }
       },
       "hold_ms": [
-        74.759843,
-        71.109167
+        71.264459,
+        70.905307
       ],
       "release_gap_ms": [
-        227.608306
+        227.204858
       ],
       "visual_readback": {
         "typed": {
@@ -1370,7 +1378,9 @@
         ],
         "committed_label": "ruins"
       },
-      "fixture_unchanged": true
+      "fixture_unchanged": true,
+      "origin": "fresh R1b same-fixture pair",
+      "source_release_sha256": "104f5df73017049fb12cabbcf67fba1645812b05e20d0ab64f04a44e5fefa296"
     },
     "after-small-add": {
       "role": "after",
@@ -1423,196 +1433,196 @@
           "op": "m",
           "a": 567,
           "b": 248,
-          "sent_ns": 2026797030,
-          "ack_ns": 2027141319
+          "sent_ns": 5898501044,
+          "ack_ns": 5898829749
         },
         {
           "label": "add",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 2112999674,
-          "ack_ns": 2113082280
+          "sent_ns": 5984726992,
+          "ack_ns": 5984795977
         },
         {
           "label": "add",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 2179240136,
-          "ack_ns": 2179311653
+          "sent_ns": 6050977571,
+          "ack_ns": 6051037174
         },
         {
           "label": "r",
           "op": "k",
           "a": 19,
           "b": 1,
-          "sent_ns": 2529459161,
-          "ack_ns": 2529513828
+          "sent_ns": 6399878759,
+          "ack_ns": 6399955897
         },
         {
           "label": "r",
           "op": "k",
           "a": 19,
           "b": 0,
-          "sent_ns": 2575782449,
-          "ack_ns": 2575833003
+          "sent_ns": 6446200022,
+          "ack_ns": 6446297250
         },
         {
           "label": "u",
           "op": "k",
           "a": 22,
           "b": 1,
-          "sent_ns": 2637106371,
-          "ack_ns": 2637157631
+          "sent_ns": 6507416771,
+          "ack_ns": 6507478519
         },
         {
           "label": "u",
           "op": "k",
           "a": 22,
           "b": 0,
-          "sent_ns": 2683397510,
-          "ack_ns": 2683453404
+          "sent_ns": 6553638543,
+          "ack_ns": 6553689137
         },
         {
           "label": "i",
           "op": "k",
           "a": 23,
           "b": 1,
-          "sent_ns": 2744596025,
-          "ack_ns": 2744651366
+          "sent_ns": 6615186451,
+          "ack_ns": 6615253356
         },
         {
           "label": "i",
           "op": "k",
           "a": 23,
           "b": 0,
-          "sent_ns": 2791115954,
-          "ack_ns": 2791185977
+          "sent_ns": 6661577358,
+          "ack_ns": 6661634030
         },
         {
           "label": "n",
           "op": "k",
           "a": 49,
           "b": 1,
-          "sent_ns": 2852494367,
-          "ack_ns": 2852614433
+          "sent_ns": 6722812042,
+          "ack_ns": 6722899373
         },
         {
           "label": "n",
           "op": "k",
           "a": 49,
           "b": 0,
-          "sent_ns": 2898868264,
-          "ack_ns": 2898936013
+          "sent_ns": 6769143746,
+          "ack_ns": 6769195958
         },
         {
           "label": "s",
           "op": "k",
           "a": 31,
           "b": 1,
-          "sent_ns": 2960112317,
-          "ack_ns": 2960163963
+          "sent_ns": 6830391871,
+          "ack_ns": 6830448904
         },
         {
           "label": "s",
           "op": "k",
           "a": 31,
           "b": 0,
-          "sent_ns": 3006350989,
-          "ack_ns": 3006401827
+          "sent_ns": 6876616867,
+          "ack_ns": 6876674112
         },
         {
           "label": "court",
           "op": "m",
           "a": 435,
           "b": 337,
-          "sent_ns": 3385503665,
-          "ack_ns": 3385575476
+          "sent_ns": 7228421873,
+          "ack_ns": 7228531918
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 3496752919,
-          "ack_ns": 3496838624
+          "sent_ns": 7339592952,
+          "ack_ns": 7339655114
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 3573284220,
-          "ack_ns": 3573372005
+          "sent_ns": 7410824022,
+          "ack_ns": 7410892931
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 3729702282,
-          "ack_ns": 3729794023
+          "sent_ns": 7567187759,
+          "ack_ns": 7567258049
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 3801362968,
-          "ack_ns": 3801449468
+          "sent_ns": 7638211692,
+          "ack_ns": 7638270538
         }
       ],
       "frames": {
         "typed": {
-          "begin_ns": 3289014864,
-          "end_ns": 3341675258,
+          "begin_ns": 7158938835,
+          "end_ns": 7195462495,
           "cursor": false,
           "sha256": "8993596f078014b32b239f2852d6ab05139cff880af76c5ff51eef7c0abef024"
         },
         "hover": {
-          "begin_ns": 3437538060,
-          "end_ns": 3472622970,
+          "begin_ns": 7281049163,
+          "end_ns": 7325185591,
           "cursor": true,
           "sha256": "b3c081d561ad5d9a8f9b16ec31a7d19793f89442e8d04230cd8c295cd77ca9f7"
         },
         "press1": {
-          "begin_ns": 3520833710,
-          "end_ns": 3569933600,
+          "begin_ns": 7363726714,
+          "end_ns": 7406318283,
           "cursor": true,
-          "sha256": "b39810f3bc40bc19a14fbeaa6c2b197574495203e8aac4ca596183927dd0fa2d"
+          "sha256": "b3c081d561ad5d9a8f9b16ec31a7d19793f89442e8d04230cd8c295cd77ca9f7"
         },
         "release1": {
-          "begin_ns": 3645722940,
-          "end_ns": 3697385828,
+          "begin_ns": 7482975373,
+          "end_ns": 7518531059,
           "cursor": true,
           "sha256": "7e9d9e06a626bc08bcdafb31d0b1c1f75c0ed0411a3ea31ed98043fedc5d0e26"
         },
         "press2": {
-          "begin_ns": 3754167834,
-          "end_ns": 3798836008,
+          "begin_ns": 7591169316,
+          "end_ns": 7630051295,
           "cursor": true,
           "sha256": "2ed8883aa22c078633de0bd7901cd8a024d5e1735902f251ef179541680cb83c"
         },
         "release2": {
-          "begin_ns": 3873749130,
-          "end_ns": 3909751289,
+          "begin_ns": 7710315166,
+          "end_ns": 7739130666,
           "cursor": true,
           "sha256": "c3acbdc4f0550a7ad1493e4daebbb9760cd02d49c23322245abd9ba973d896eb"
         },
         "settled": {
-          "begin_ns": 4263675334,
-          "end_ns": 4292592660,
+          "begin_ns": 8100667565,
+          "end_ns": 8128942460,
           "cursor": true,
           "sha256": "c3acbdc4f0550a7ad1493e4daebbb9760cd02d49c23322245abd9ba973d896eb"
         }
       },
       "hold_ms": [
-        76.531301,
-        71.660686
+        71.23107,
+        71.023933
       ],
       "release_gap_ms": [
-        228.078748
+        227.38767
       ],
       "visual_readback": {
         "typed": {
@@ -1630,7 +1640,9 @@
         ],
         "committed_label": "ruins"
       },
-      "fixture_unchanged": true
+      "fixture_unchanged": true,
+      "origin": "fresh R1b same-fixture pair",
+      "source_release_sha256": "104f5df73017049fb12cabbcf67fba1645812b05e20d0ab64f04a44e5fefa296"
     },
     "before-small-rename": {
       "role": "before",
@@ -1687,220 +1699,220 @@
           "op": "m",
           "a": 337,
           "b": 305,
-          "sent_ns": 5918856562,
-          "ack_ns": 5919200733
+          "sent_ns": 5917954332,
+          "ack_ns": 5918227832
         },
         {
           "label": "row1",
           "op": "b",
           "a": 273,
           "b": 1,
-          "sent_ns": 6005108552,
-          "ack_ns": 6005194424
+          "sent_ns": 6004202114,
+          "ack_ns": 6004269038
         },
         {
           "label": "row1",
           "op": "b",
           "a": 273,
           "b": 0,
-          "sent_ns": 6071313522,
-          "ack_ns": 6071417541
+          "sent_ns": 6070465610,
+          "ack_ns": 6070517866
         },
         {
           "label": "rename",
           "op": "m",
           "a": 388,
           "b": 361,
-          "sent_ns": 6401830205,
-          "ack_ns": 6402094228
+          "sent_ns": 6404912982,
+          "ack_ns": 6405148172
         },
         {
           "label": "rename",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 6488307026,
-          "ack_ns": 6488377362
+          "sent_ns": 6491353301,
+          "ack_ns": 6491428718
         },
         {
           "label": "rename",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 6554557722,
-          "ack_ns": 6554712655
+          "sent_ns": 6557804893,
+          "ack_ns": 6557880450
         },
         {
           "label": "r",
           "op": "k",
           "a": 19,
           "b": 1,
-          "sent_ns": 6912909344,
-          "ack_ns": 6912966465
+          "sent_ns": 6915475639,
+          "ack_ns": 6915527777
         },
         {
           "label": "r",
           "op": "k",
           "a": 19,
           "b": 0,
-          "sent_ns": 6959195685,
-          "ack_ns": 6959254019
+          "sent_ns": 6961781484,
+          "ack_ns": 6961835983
         },
         {
           "label": "u",
           "op": "k",
           "a": 22,
           "b": 1,
-          "sent_ns": 7020513804,
-          "ack_ns": 7020570647
+          "sent_ns": 7023003907,
+          "ack_ns": 7023058668
         },
         {
           "label": "u",
           "op": "k",
           "a": 22,
           "b": 0,
-          "sent_ns": 7066760640,
-          "ack_ns": 7066813187
+          "sent_ns": 7069280482,
+          "ack_ns": 7069330642
         },
         {
           "label": "i",
           "op": "k",
           "a": 23,
           "b": 1,
-          "sent_ns": 7128322324,
-          "ack_ns": 7128451586
+          "sent_ns": 7130872098,
+          "ack_ns": 7130929798
         },
         {
           "label": "i",
           "op": "k",
           "a": 23,
           "b": 0,
-          "sent_ns": 7174678220,
-          "ack_ns": 7174725157
+          "sent_ns": 7177162523,
+          "ack_ns": 7177217735
         },
         {
           "label": "n",
           "op": "k",
           "a": 49,
           "b": 1,
-          "sent_ns": 7236105612,
-          "ack_ns": 7236214908
+          "sent_ns": 7238597345,
+          "ack_ns": 7238648869
         },
         {
           "label": "n",
           "op": "k",
           "a": 49,
           "b": 0,
-          "sent_ns": 7282457879,
-          "ack_ns": 7282524184
+          "sent_ns": 7284894303,
+          "ack_ns": 7284955671
         },
         {
           "label": "s",
           "op": "k",
           "a": 31,
           "b": 1,
-          "sent_ns": 7343708106,
-          "ack_ns": 7343792053
+          "sent_ns": 7346145657,
+          "ack_ns": 7346202057
         },
         {
           "label": "s",
           "op": "k",
           "a": 31,
           "b": 0,
-          "sent_ns": 7389852909,
-          "ack_ns": 7389900531
+          "sent_ns": 7392389076,
+          "ack_ns": 7392447633
         },
         {
           "label": "court",
           "op": "m",
           "a": 435,
           "b": 338,
-          "sent_ns": 7740562455,
-          "ack_ns": 7740628988
+          "sent_ns": 7746535765,
+          "ack_ns": 7746598671
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 7851888222,
-          "ack_ns": 7851954872
+          "sent_ns": 7857866031,
+          "ack_ns": 7857933845
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 7923148139,
-          "ack_ns": 7923214019
+          "sent_ns": 7929092124,
+          "ack_ns": 7929150465
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 8079473116,
-          "ack_ns": 8079542869
+          "sent_ns": 8085442396,
+          "ack_ns": 8085501838
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 8150475942,
-          "ack_ns": 8150529541
+          "sent_ns": 8156341101,
+          "ack_ns": 8156395678
         }
       ],
       "frames": {
         "typed": {
-          "begin_ns": 7672264264,
-          "end_ns": 7708216062,
+          "begin_ns": 7674595019,
+          "end_ns": 7714380691,
           "cursor": false,
           "sha256": "e2ea22ecef22ac84dbf6467ca1c338ec758ccae7e46a9484d6aaf2d4b58e8351"
         },
         "hover": {
-          "begin_ns": 7793401710,
-          "end_ns": 7837848636,
+          "begin_ns": 7798629601,
+          "end_ns": 7840275286,
           "cursor": true,
           "sha256": "03ec098596c6b5b3f8220100b184970bddc559166bed07155e133fe891099f3a"
         },
         "press1": {
-          "begin_ns": 7876201116,
-          "end_ns": 7918366943,
+          "begin_ns": 7881901474,
+          "end_ns": 7921534379,
           "cursor": true,
           "sha256": "03ec098596c6b5b3f8220100b184970bddc559166bed07155e133fe891099f3a"
         },
         "release1": {
-          "begin_ns": 7995343845,
-          "end_ns": 8031425611,
+          "begin_ns": 8001309242,
+          "end_ns": 8034237067,
           "cursor": true,
           "sha256": "b6aaa45a183ba74fb42eeaa8dc80850a9efb327962ce13be123c7de352c0b36b"
         },
         "press2": {
-          "begin_ns": 8103669923,
-          "end_ns": 8144605271,
+          "begin_ns": 8109558128,
+          "end_ns": 8148609447,
           "cursor": true,
           "sha256": "7b50bc97785b4812f0cbfb52aa936657d42e41e53792555c9264259d889a658d"
         },
         "release2": {
-          "begin_ns": 8222453188,
-          "end_ns": 8257813736,
+          "begin_ns": 8228727644,
+          "end_ns": 8256819452,
           "cursor": true,
           "sha256": "b1221383a0494f66c142cf90a829b15a9f52c1e296f6627d6da5c7569e4a2b34"
         },
         "settled": {
-          "begin_ns": 8612711082,
-          "end_ns": 8640641837,
+          "begin_ns": 8618744228,
+          "end_ns": 8650909855,
           "cursor": true,
           "sha256": "b1221383a0494f66c142cf90a829b15a9f52c1e296f6627d6da5c7569e4a2b34"
         }
       },
       "hold_ms": [
-        71.259917,
-        71.002826
+        71.226093,
+        70.898705
       ],
       "release_gap_ms": [
-        227.327803
+        227.248977
       ],
       "visual_readback": {
         "typed": {
@@ -1918,7 +1930,9 @@
         ],
         "committed_label": "ruins"
       },
-      "fixture_unchanged": true
+      "fixture_unchanged": true,
+      "origin": "fresh R1b same-fixture pair",
+      "source_release_sha256": "104f5df73017049fb12cabbcf67fba1645812b05e20d0ab64f04a44e5fefa296"
     },
     "after-small-rename": {
       "role": "after",
@@ -1975,220 +1989,220 @@
           "op": "m",
           "a": 337,
           "b": 305,
-          "sent_ns": 1977178993,
-          "ack_ns": 1977462280
+          "sent_ns": 5794425044,
+          "ack_ns": 5794700102
         },
         {
           "label": "row1",
           "op": "b",
           "a": 273,
           "b": 1,
-          "sent_ns": 2063467218,
-          "ack_ns": 2063533653
+          "sent_ns": 5881782293,
+          "ack_ns": 5881851303
         },
         {
           "label": "row1",
           "op": "b",
           "a": 273,
           "b": 0,
-          "sent_ns": 2129690908,
-          "ack_ns": 2129751349
+          "sent_ns": 5948027419,
+          "ack_ns": 5948103807
         },
         {
           "label": "rename",
           "op": "m",
           "a": 388,
           "b": 361,
-          "sent_ns": 2460563045,
-          "ack_ns": 2460864587
+          "sent_ns": 6277469979,
+          "ack_ns": 6277724627
         },
         {
           "label": "rename",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 2547134285,
-          "ack_ns": 2547195771
+          "sent_ns": 6364138967,
+          "ack_ns": 6364257569
         },
         {
           "label": "rename",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 2613495222,
-          "ack_ns": 2613568928
+          "sent_ns": 6430533195,
+          "ack_ns": 6430610805
         },
         {
           "label": "r",
           "op": "k",
           "a": 19,
           "b": 1,
-          "sent_ns": 2971327469,
-          "ack_ns": 2971381325
+          "sent_ns": 6788275940,
+          "ack_ns": 6788334336
         },
         {
           "label": "r",
           "op": "k",
           "a": 19,
           "b": 0,
-          "sent_ns": 3017596861,
-          "ack_ns": 3017649364
+          "sent_ns": 6834578486,
+          "ack_ns": 6834627757
         },
         {
           "label": "u",
           "op": "k",
           "a": 22,
           "b": 1,
-          "sent_ns": 3078754884,
-          "ack_ns": 3078813074
+          "sent_ns": 6895810373,
+          "ack_ns": 6895877496
         },
         {
           "label": "u",
           "op": "k",
           "a": 22,
           "b": 0,
-          "sent_ns": 3124987467,
-          "ack_ns": 3125043818
+          "sent_ns": 6941918132,
+          "ack_ns": 6941976591
         },
         {
           "label": "i",
           "op": "k",
           "a": 23,
           "b": 1,
-          "sent_ns": 3186612319,
-          "ack_ns": 3186677350
+          "sent_ns": 7003612249,
+          "ack_ns": 7003836988
         },
         {
           "label": "i",
           "op": "k",
           "a": 23,
           "b": 0,
-          "sent_ns": 3232926461,
-          "ack_ns": 3232986173
+          "sent_ns": 7049936618,
+          "ack_ns": 7049996389
         },
         {
           "label": "n",
           "op": "k",
           "a": 49,
           "b": 1,
-          "sent_ns": 3294357966,
-          "ack_ns": 3294420881
+          "sent_ns": 7111325917,
+          "ack_ns": 7111384600
         },
         {
           "label": "n",
           "op": "k",
           "a": 49,
           "b": 0,
-          "sent_ns": 3340745703,
-          "ack_ns": 3340796984
+          "sent_ns": 7157655859,
+          "ack_ns": 7157707846
         },
         {
           "label": "s",
           "op": "k",
           "a": 31,
           "b": 1,
-          "sent_ns": 3401984649,
-          "ack_ns": 3402038943
+          "sent_ns": 7218928164,
+          "ack_ns": 7218982969
         },
         {
           "label": "s",
           "op": "k",
           "a": 31,
           "b": 0,
-          "sent_ns": 3448262913,
-          "ack_ns": 3448317306
+          "sent_ns": 7265176673,
+          "ack_ns": 7265230060
         },
         {
           "label": "court",
           "op": "m",
           "a": 435,
           "b": 338,
-          "sent_ns": 3807421297,
-          "ack_ns": 3807537097
+          "sent_ns": 7615992363,
+          "ack_ns": 7616046912
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 3919024224,
-          "ack_ns": 3919104039
+          "sent_ns": 7727263272,
+          "ack_ns": 7727366246
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 3990059302,
-          "ack_ns": 3990131045
+          "sent_ns": 7798480971,
+          "ack_ns": 7798543238
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 1,
-          "sent_ns": 4146353630,
-          "ack_ns": 4146427354
+          "sent_ns": 7954796708,
+          "ack_ns": 7954859507
         },
         {
           "label": "court",
           "op": "b",
           "a": 272,
           "b": 0,
-          "sent_ns": 4217314291,
-          "ack_ns": 4217366306
+          "sent_ns": 8025693256,
+          "ack_ns": 8025746789
         }
       ],
       "frames": {
         "typed": {
-          "begin_ns": 3730396331,
-          "end_ns": 3769418772,
+          "begin_ns": 7547605913,
+          "end_ns": 7583461963,
           "cursor": false,
           "sha256": "e2ea22ecef22ac84dbf6467ca1c338ec758ccae7e46a9484d6aaf2d4b58e8351"
         },
         "hover": {
-          "begin_ns": 3859585278,
-          "end_ns": 3909992868,
+          "begin_ns": 7668774447,
+          "end_ns": 7713390467,
           "cursor": true,
           "sha256": "03ec098596c6b5b3f8220100b184970bddc559166bed07155e133fe891099f3a"
         },
         "press1": {
-          "begin_ns": 3943338394,
-          "end_ns": 3982951889,
+          "begin_ns": 7751580754,
+          "end_ns": 7794437859,
           "cursor": true,
           "sha256": "03ec098596c6b5b3f8220100b184970bddc559166bed07155e133fe891099f3a"
         },
         "release1": {
-          "begin_ns": 4063087338,
-          "end_ns": 4107635430,
+          "begin_ns": 7870679508,
+          "end_ns": 7907236009,
           "cursor": true,
           "sha256": "b1221383a0494f66c142cf90a829b15a9f52c1e296f6627d6da5c7569e4a2b34"
         },
         "press2": {
-          "begin_ns": 4170655335,
-          "end_ns": 4215022402,
+          "begin_ns": 7978863694,
+          "end_ns": 8018555587,
           "cursor": true,
           "sha256": "b42f3dee447af450b539b5649b8ec76da9474ade7a8cd1c811cdff48fe45a726"
         },
         "release2": {
-          "begin_ns": 4289603064,
-          "end_ns": 4317792290,
+          "begin_ns": 8098017464,
+          "end_ns": 8126158964,
           "cursor": true,
           "sha256": "487cc0d48fb70e709c242bf9b8b75b3e8af96092f6306e6b1b6cc3fef8d17975"
         },
         "settled": {
-          "begin_ns": 4679387097,
-          "end_ns": 4708006654,
+          "begin_ns": 8488294896,
+          "end_ns": 8516821489,
           "cursor": true,
           "sha256": "487cc0d48fb70e709c242bf9b8b75b3e8af96092f6306e6b1b6cc3fef8d17975"
         }
       },
       "hold_ms": [
-        71.035078,
-        70.960661
+        71.217699,
+        70.896548
       ],
       "release_gap_ms": [
-        227.254989
+        227.212285
       ],
       "visual_readback": {
         "typed": {
@@ -2206,7 +2220,9 @@
         ],
         "committed_label": "ruins"
       },
-      "fixture_unchanged": true
+      "fixture_unchanged": true,
+      "origin": "fresh R1b same-fixture pair",
+      "source_release_sha256": "104f5df73017049fb12cabbcf67fba1645812b05e20d0ab64f04a44e5fefa296"
     },
     "control-before-small-rename": {
       "role": "before",
@@ -2528,7 +2544,9 @@
           2
         ]
       },
-      "fixture_unchanged": true
+      "fixture_unchanged": true,
+      "origin": "previously recorded exact baseline, not rerun",
+      "source_release_sha256": "196b9286557cc705ef817d7f4bc5c4f62fbe8ab6ebcc422fe932c949b1e55de6"
     }
   }
 }

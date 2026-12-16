@@ -10,9 +10,9 @@
   },
   "after": {
     "base": "4ea4d8f2c08f368e47fc8b0af15eec8364b091ab",
-    "head": "7d967fd5cb91c26cb2722a5e04c6ef396ff192fc",
-    "tree": "9da674cb969e0e5136025d5bebf221c369aef1f6",
-    "sha256": "adbe017b34f7657bdb531b2b4ba29ef07d0b56615c4987562ca0665b928caec5",
+    "head": "de82bbd0dbf3eb9e7d611394565302498c557f70",
+    "tree": "35fad7a62d6aad155ccb7225f68e99ea27de2c72",
+    "sha256": "8ec0d81a6116a62b8cfc919cc17bfadef45bbbf505c0ff7fa92f723c22a1d3a5",
     "dirty": false,
     "stock_default_release": true,
     "build": "CARGO_BUILD_JOBS=2 CARGO_PROFILE_DEV_DEBUG=0 CARGO_NET_OFFLINE=true RUST_TEST_THREADS=2 systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -- cargo build --manifest-path desktop/Cargo.toml --release --locked --offline"

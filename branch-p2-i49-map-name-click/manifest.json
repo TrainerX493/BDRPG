@@ -1,8 +1,8 @@
 {
   "title": "Choose another map after naming",
   "base": "4ea4d8f2c08f368e47fc8b0af15eec8364b091ab",
-  "after": "7d967fd5cb91c26cb2722a5e04c6ef396ff192fc",
-  "createdAt": "2026-12-16T09:47:29.057838+00:00",
+  "after": "de82bbd0dbf3eb9e7d611394565302498c557f70",
+  "createdAt": "2026-12-16T10:16:00.859370+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
