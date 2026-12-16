@@ -1,3 +1,4 @@
+use crate::elevation::display_elevation;
 use crate::inspect::{self, Target};
 use crate::palette::Outcome;
 use bdrpg::dungeon::{BoundaryKind, Dungeon};
@@ -5,7 +6,7 @@ use bdrpg::project::MapId;
 use bdrpg::spatial::{Cell, Edge, Elevation};
 use bevy::color::Color as BevyColor;
 use bevy_egui::egui::{self, pos2, vec2, Color32, Mesh, Pos2, Rect, Sense, Vec2};
-use editor_model::{nearest_edge, BrushShape, BrushSize, Session, Tool};
+use editor_model::{nearest_edge, BrushShape, BrushSize, FillError, Session, Tool};
 use std::collections::BTreeMap;
 
 pub const BACKGROUND_BEVY: BevyColor = BevyColor::srgb_u8(24, 26, 31);
@@ -209,6 +210,7 @@ impl Plan {
         brush: Elevation,
     ) -> Option<String> {
         let map = session.map().dungeon();
+        let brush_height = display_elevation(brush);
         if session.tool.paints_boundaries() {
             let side = nearest_edge(point, brush).endpoints();
             let i = self
@@ -223,7 +225,10 @@ impl Plan {
                 Some(kind) => format!("{kind:?} #{}", map.boundaries()[&edge].id.0),
                 None => "Generated wall".to_owned(),
             };
-            return Some(format!("{name} at {} · Brush {brush}", edge.level()));
+            return Some(format!(
+                "{name} at {} · Brush {brush_height}",
+                display_elevation(edge.level())
+            ));
         }
         let fill = session.tool == Tool::Fill && editor_model::editable_elevation(brush);
         let column = (point.1.floor() as i32, point.0.floor() as i32);
@@ -237,15 +242,15 @@ impl Plan {
             let id = map.at(cell)?.0;
             if cell.level != brush {
                 return Some(format!(
-                    "Tile Space #{id} at {} · Empty at {brush}",
-                    cell.level
+                    "Tile Space #{id} at {} · Empty at {brush_height}",
+                    display_elevation(cell.level)
                 ));
             }
             if fill {
-                return Some(format!("Tile Space #{id} at {brush} · Fill erases"));
+                return Some(format!("Tile Space #{id} at {brush_height} · Fill erases"));
             }
         } else if fill {
-            return Some(format!("Empty at {brush}"));
+            return Some(format!("Empty at {brush_height}"));
         }
         None
     }
@@ -647,10 +652,14 @@ impl Canvas {
                     if modifiers.shift {
                         *message = Some("Directional corridors arrive in P4".into());
                     } else if session.tool == Tool::Fill {
-                        *message = session
-                            .fill(pointer(pos))
-                            .err()
-                            .map(|err| format!("Could not fill because {err}"));
+                        *message = session.fill(pointer(pos)).err().map(|err| {
+                            let reason = match err {
+                                FillError::Elevation => "this elevation is read-only".into(),
+                                FillError::Edit(err) => crate::diagnoses::edit_reason(err),
+                                err => err.to_string(),
+                            };
+                            format!("Could not fill because {reason}")
+                        });
                         self.set_view(view);
                     } else {
                         session.begin_stroke_with_axis(pointer(pos), modifiers.ctrl);
@@ -671,7 +680,10 @@ impl Canvas {
                     session.extend_stroke(pointer(pos.clamp(frame.min, frame.max)));
                     self.drawing = false;
                     if let Err(err) = session.finish_stroke() {
-                        *message = Some(format!("Stroke rejected: {err}"));
+                        *message = Some(format!(
+                            "Stroke rejected: {}",
+                            crate::diagnoses::edit_reason(err)
+                        ));
                     }
                 }
                 // egui can drop a panel click when a map click follows in this pass.
@@ -874,7 +886,7 @@ impl Canvas {
                     painter.text(
                         frame.left_top() + vec2(8., 8.),
                         egui::Align2::LEFT_TOP,
-                        format!("Selected elevation {level}"),
+                        format!("Selected elevation {}", display_elevation(level)),
                         egui::FontId::proportional(14.),
                         HOVER_SIDE,
                     );

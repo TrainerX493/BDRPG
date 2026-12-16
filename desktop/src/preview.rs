@@ -405,7 +405,9 @@ fn wall_guide_samples_at(
     assert_eq!(image.size, [768, 432]);
     let focal = 384. / 40_f64.to_radians().tan();
     let depth = pose.eye[2] - 0.1;
-    let marks = [0.125, 0.1375, 0.25].map(|y| {
+    let pitch = if elevation_mm == 25 { 0.025 } else { 0.03 };
+    let marks = [5., 5.5, 10.].map(|n| {
+        let y = n * pitch;
         let row = (215.5 + focal * (pose.eye[1] - y) / depth).round() as usize;
         image[(384, row)].r()
     });
@@ -420,15 +422,15 @@ fn wall_guide_samples_at(
 #[test]
 fn the_dock_fades_unresolved_minors_at_the_painted_size() {
     let enlarged = 768. / 393.;
-    let [minor, gap, whole] = wall_guide_samples_at(250, -36, 2, 1.);
+    let [minor, gap, whole] = wall_guide_samples_at(25, -360, 2, 1.);
     assert_eq!(minor, gap, "1.50 physical pixels per tenth");
     assert!(
         whole + 10 < gap,
         "the 15 px whole-level guide stays visible"
     );
-    let [minor, gap, _] = wall_guide_samples_at(250, -36, 2, enlarged);
+    let [minor, gap, _] = wall_guide_samples_at(25, -360, 2, enlarged);
     assert!(minor + 3 < gap, "2.93 physical pixels per tenth");
-    let [minor, gap, whole] = wall_guide_samples_at(250, -36, 4, 3.);
+    let [minor, gap, whole] = wall_guide_samples_at(25, -360, 4, 3.);
     assert_eq!(
         minor, gap,
         "enlargement cannot resolve sub-two-texel guides"
@@ -439,12 +441,12 @@ fn the_dock_fades_unresolved_minors_at_the_painted_size() {
 #[test]
 fn the_dock_also_fades_unresolved_whole_guides_at_the_painted_size() {
     let enlarged = 768. / 393.;
-    let [whole, gap, next_whole] = wall_guide_samples_at(25, -360, 2, 1.);
-    assert_eq!(whole, gap, "1.50 physical pixels per whole level");
+    let [whole, gap, next_whole] = wall_guide_samples_at(3, -3000, 2, 1.);
+    assert_eq!(whole, gap, "1.80 physical pixels per whole level");
     assert_eq!(next_whole, gap);
-    let [whole, gap, _] = wall_guide_samples_at(25, -360, 2, enlarged);
-    assert!(whole + 10 < gap, "2.93 physical pixels per whole level");
-    let [whole, gap, _] = wall_guide_samples_at(25, -360, 2, 3.);
+    let [whole, gap, _] = wall_guide_samples_at(3, -3000, 2, enlarged);
+    assert!(whole + 10 < gap, "3.52 physical pixels per whole level");
+    let [whole, gap, _] = wall_guide_samples_at(3, -3000, 2, 3.);
     assert!(
         whole + 10 < gap,
         "enlarging past the cap does not lose resolved guides"

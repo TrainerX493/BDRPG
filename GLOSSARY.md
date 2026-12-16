@@ -68,7 +68,7 @@ The vertical position of a spatial element relative to the applicable map refere
 _Avoid_: Layer, floor grouping.
 
 **Elevation Increment**:
-The configurable physical distance represented by one whole level. The native editor accepts tenths of this distance.
+The configurable physical distance represented by 0.1 in the native editor, 0.25 m by default. The editor accepts tenths of this distance.
 
 **Surface**:
 An independently identified physical area that may provide support for traversal. Multiple Surfaces may share horizontal coordinates while differing in elevation or identity.

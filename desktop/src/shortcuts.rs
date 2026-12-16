@@ -177,11 +177,22 @@ pub fn route(ctx: &egui::Context, editor: &mut Editor) {
 
 pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&HeldKeys>) {
     editor.focus_pressed_find(ctx);
-    if !editor.was_focused
-        || editor.dialog.is_some()
-        || editor.renaming.is_some()
-        || ctx.egui_wants_keyboard_input()
-    {
+    let input_allowed = editor.was_focused && editor.dialog.is_none() && editor.renaming.is_none();
+    let can_open_elevation = input_allowed
+        && !editor.canvas.palette_open()
+        && editor.session.stroke().is_none()
+        && !egui::Popup::is_any_open(ctx);
+    let elevation_click = can_open_elevation
+        && crate::workspace::claim_elevation_click_text(ctx, editor.session.map_id());
+    if can_open_elevation && !elevation_click {
+        crate::workspace::discard_cancelled_elevation_keys(
+            ctx,
+            editor.session.map_id(),
+            &editor.canvas,
+        );
+        crate::workspace::resume_elevation_tab(ctx, editor.session.map_id());
+    }
+    if !input_allowed || elevation_click || ctx.egui_wants_keyboard_input() {
         editor.play.hold_run(&editor.session, false);
         if ctx.text_edit_focused() && !matches!(editor.dialog, Some(dialogs::Dialog::Shortcuts(_)))
         {
