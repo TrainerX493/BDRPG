@@ -869,25 +869,31 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> MapViewControls {
         });
         let map_press = editor.canvas.has_map_press(ui.ctx());
         let (field, band) = elevation::widths(ui);
+        let field = field.max(ui.spacing().interact_size.x);
+        let row = ui.spacing().interact_size.y;
+        // Reserve both controls before rendering either: the parent toolbar
+        // must wrap the whole spinner when the Preview dock narrows Map View.
+        let (_, rect) = ui.allocate_space(vec2(field + ui.spacing().item_spacing.x + row, row));
+        let mut spinner = ui.new_child(
+            egui::UiBuilder::new()
+                .id_salt(("paint_height", session.map_id().0))
+                .max_rect(rect)
+                .layout(egui::Layout::left_to_right(egui::Align::Center)),
+        );
+        spinner.spacing_mut().interact_size.x = field;
         editor.number_fields.clear();
-        let preview = ui
-            .scope_builder(
-                egui::UiBuilder::new()
-                    .id_salt(("paint_height", session.map_id().0))
-                    .layout(egui::Layout::left_to_right(egui::Align::Center)),
-                |ui| {
-                    ui.spacing_mut().interact_size.x = field.max(ui.spacing().interact_size.x);
-                    let id = ui.next_auto_id();
-                    editor.number_fields.push(id);
-                    let level =
-                        elevation::field(ui, &mut session.elevation, &mut editor.message, map_press);
-                    elevation::remember_field(ui, id, session.map_id());
-                    let stepper_enabled =
-                        navigation_enabled && !map_press && session.stroke().is_none();
-                    elevation::stepper(ui, &mut session.elevation, level, stepper_enabled)
-                },
-            )
-            .inner;
+        let id = spinner.next_auto_id();
+        editor.number_fields.push(id);
+        let level = elevation::field(
+            &mut spinner,
+            &mut session.elevation,
+            &mut editor.message,
+            map_press,
+        );
+        elevation::remember_field(&spinner, id, session.map_id());
+        let stepper_enabled = navigation_enabled && !map_press && session.stroke().is_none();
+        let preview =
+            elevation::stepper(&mut spinner, &mut session.elevation, level, stepper_enabled);
         // An in-progress stroke owns its height until release.
         let level = preview.map(|height| {
             if session.stroke().is_some() {
@@ -2769,6 +2775,45 @@ mod tests {
                 assert!(h.state().session.map().dungeon().floors().is_empty());
             }
             assert!(h.query_by_role_and_label(Role::Button, "Zoom in").is_some());
+        }
+    }
+
+    #[test]
+    fn elevation_spinner_wraps_without_hiding_either_arrow_at_wide_preview_widths() {
+        for (pixels, scale) in [(vec2(1280., 720.), 1.), (vec2(1366., 768.), 1.5)] {
+            for fraction in [0.5, 0.6] {
+                let root = tempfile::tempdir().unwrap();
+                let editor = crate::shortcuts::tests::editor(root.path());
+                let size = pixels / scale;
+                let mut h = Harness::builder()
+                    .with_size(size)
+                    .with_pixels_per_point(scale)
+                    .build_ui_state(full_workspace, editor);
+                h.run();
+                let initial = map_frame(&h);
+                let divider = size.x * (1.0 - fraction);
+                drag_column(&mut h, initial.right() + 2.0, divider);
+                let frame = map_frame(&h);
+                assert!((frame.right() - divider).abs() <= 1.0 / scale, "{frame:?}");
+                let field = h.get_by_role(Role::SpinButton).rect();
+                let up = h.get_by_role_and_label(Role::Button, "Increase elevation");
+                let down = h.get_by_role_and_label(Role::Button, "Decrease elevation");
+                assert!(up.rect().left() >= field.right());
+                assert_eq!(up.rect().left(), down.rect().left());
+                assert!(up.rect().bottom() <= down.rect().top());
+                for rect in [field, up.rect(), down.rect()] {
+                    assert!(rect.left() >= frame.left() && rect.right() <= frame.right());
+                    assert!(rect.bottom() <= frame.top());
+                }
+                up.click();
+                h.run();
+                assert_eq!(h.state().session.elevation.tenths(), 10);
+                h.get_by_role_and_label(Role::Button, "Decrease elevation")
+                    .click();
+                h.run();
+                assert_eq!(h.state().session.elevation.tenths(), 0);
+                assert!(!h.state().session.unsaved());
+            }
         }
     }
 
