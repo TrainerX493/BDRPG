@@ -1,0 +1,7 @@
+# Preview vertical look: matched native evidence
+
+[Phone comparison](https://github.com/TrainerX493/BDRPG/blob/e6a82e969ad307e99c10f937a04e365fbac856af/branch-p3-preview-vertical-look-133/Preview-vertical-look.png) · [Frame sequence](https://github.com/TrainerX493/BDRPG/tree/e6a82e969ad307e99c10f937a04e365fbac856af/branch-p3-preview-vertical-look-133/sequence) · [Input and exact pixel receipts](https://github.com/TrainerX493/BDRPG/blob/e6a82e969ad307e99c10f937a04e365fbac856af/branch-p3-preview-vertical-look-133/Native-readback.json) · [Pair manifest](https://github.com/TrainerX493/BDRPG/blob/e6a82e969ad307e99c10f937a04e365fbac856af/branch-p3-preview-vertical-look-133/manifest.json)
+
+A disposable Lantern Abbey project starts at Tile Space #288, North, revision 0. Clean stock release builds at `1502b7c5d3b5d5002f5cd74c52f27910ef1e446b` and `bf2e6d99fbab2c7582dc5809bb2c32112f1375be` receive the same 19 pointer actions. Drawn at 1280×720 and scale 1 in the native editor, the candidate looks up and down, then both releases restore the exact forward frame, including release below the image. The marker and fixture bytes are unchanged.
+
+This is actual rendered pointer interaction using a synthetic compositor device. It is not a physical-input, another-size, continuous video, FPS or traversal test, and it does not show the later combined tree running natively. The immutable archive has the unmodified equal-size crops, the matched synthetic input trace, source hashes and capture conditions.

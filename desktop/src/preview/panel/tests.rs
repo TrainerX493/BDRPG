@@ -35,9 +35,18 @@ fn editor(root: &Path, dungeon: Dungeon) -> Editor {
 }
 
 fn harness(editor: Editor) -> Harness<'static, Editor> {
+    harness_at(editor, 1.5)
+}
+
+fn harness_at(editor: Editor, scale: f32) -> Harness<'static, Editor> {
+    let physical = if scale == 1. {
+        egui::vec2(1280., 720.)
+    } else {
+        egui::vec2(1366., 768.)
+    };
     let mut h = Harness::builder()
-        .with_size(egui::vec2(1366., 768.) / 1.5)
-        .with_pixels_per_point(1.5)
+        .with_size(physical / scale)
+        .with_pixels_per_point(scale)
         .with_step_dt(1. / 30.)
         .with_max_steps(50)
         .build_ui_state(
@@ -114,6 +123,91 @@ fn only_the_inspected_tile_can_launch_without_a_start() {
     h.get_by_label("Map List").click();
     h.run();
     assert!(h.get_by_label("Play here").accesskit_node().is_disabled());
+}
+
+#[test]
+fn teleport_needs_a_clear_inspected_tile_and_never_moves_start() {
+    let root = tempfile::tempdir().unwrap();
+    let dungeon = Dungeon::default()
+        .edited(&[
+            Edit::Paint(NodeId(8), Cell::new(0, 0, 0)),
+            Edit::Paint(NodeId(10), Cell::new(3, 1, 0)),
+            Edit::Paint(NodeId(11), Cell::new(3, 1, 4)),
+            Edit::Paint(NodeId(12), Cell::new(4, 1, 4)),
+            Edit::Paint(NodeId(13), Cell::new(4, 1, 0)),
+            Edit::SetStart(Some(NodeId(8))),
+        ])
+        .unwrap();
+    let mut e = editor(root.path(), dungeon);
+    e.play.speed = 0.5;
+    e.session.set_exterior_walls(true).unwrap();
+    e.session.set_start(NodeId(11)).unwrap();
+    assert!(e.session.undo());
+    e.session.save().unwrap();
+    let manifest = root.path().join("project.json");
+    let before = std::fs::read(&manifest).unwrap();
+    let mut h = harness(e);
+    h.get_by_label("Play").click();
+    h.run();
+    h.key_press(Key::ArrowRight);
+    h.run();
+    h.key_press(Key::ArrowUp);
+    h.run();
+    h.get_by_label("East: exterior wall");
+    assert!(h.query_by_label("Teleport").is_none());
+    h.get_by_label("Pause").click();
+    h.run();
+    assert!(h.get_by_label("Teleport").accesskit_node().is_disabled());
+    h.get_by_label("Outliner").click();
+    h.run();
+    h.get_by_label("Tile Space #10   (3, 1)").click();
+    h.run();
+    h.get_by_label("#10: No room to stand");
+    assert!(h.get_by_label("Teleport").accesskit_node().is_disabled());
+    h.get_by_label("Teleport").click();
+    h.run();
+    let find = egui::accesskit::Role::TextInput;
+    h.get_by_role(find).click();
+    h.run();
+    h.get_by_role(find).type_text("11");
+    h.run();
+    h.get_by_label("#10: No room to stand");
+    h.get_by_label("Tile Space #11   (3, 1)").click();
+    h.run();
+    h.get_by_label("Map List").click();
+    h.run();
+    assert!(h.get_by_label("Teleport").accesskit_node().is_disabled());
+    h.get_by_label("Outliner").click();
+    h.run();
+    h.get_by_label("Tile Space #8 · East · r1");
+    h.get_by_label("Target #11 · Paused");
+    h.get_by_label("Teleport").click();
+    h.run();
+    h.get_by_label("Tile Space #11 · East · r1");
+    h.get_by_label("Resume").click();
+    h.run();
+    assert!(h.query_by_label("East: exterior wall").is_none());
+    h.key_press(Key::ArrowUp);
+    h.run();
+    h.get_by_label("Tile Space #12 · East · r1");
+    h.get_by_label("Stop").click();
+    h.run();
+    h.get_by_label("Play").click();
+    h.run();
+    h.get_by_label("Tile Space #8 · North · r1");
+    let e = h.state_mut();
+    assert_eq!(e.play.speed, 0.5);
+    let s = &mut e.session;
+    assert_eq!(
+        e.canvas.inspection.current(s),
+        Some(Target::Tile(NodeId(11)))
+    );
+    assert_eq!(s.map().dungeon().start(), Some(NodeId(8)));
+    assert!(!s.unsaved() && s.can_undo() && s.can_redo());
+    s.save().unwrap();
+    assert_eq!(std::fs::read(manifest).unwrap(), before);
+    assert!(s.redo());
+    assert_eq!(s.map().dungeon().start(), Some(NodeId(11)));
 }
 
 #[test]
@@ -491,6 +585,133 @@ fn run_hall(root: &Path) -> Editor {
 }
 
 #[test]
+fn teleport_snaps_a_frozen_run_or_turn_to_the_committed_heading() {
+    use std::f64::consts::FRAC_PI_2;
+
+    for (action, yaw) in [(Control::Run, 0.), (Control::Left, 3. * FRAC_PI_2)] {
+        let root = tempfile::tempdir().unwrap();
+        let mut e = run_hall(root.path());
+        let s = &e.session;
+        e.inventory = Some(Default::default());
+        e.canvas
+            .inspection
+            .select(s.map_id(), Target::Tile(NodeId(4)));
+        e.play = playing(s, Player::launch(s.compiled(), None).unwrap());
+        e.play.command(s, action);
+        let walk = e.play.walk.as_mut().unwrap();
+        walk.advance(s.compiled(), 0.);
+        walk.advance(s.compiled(), 0.06);
+        let frozen = walk.pose;
+        e.play.pause();
+        let mut h = harness(e);
+        h.get_by_label("Teleport").click_accesskit();
+        let e = h.state_mut();
+        e.canvas
+            .inspection
+            .select(e.session.map_id(), Target::Tile(NodeId(3)));
+        h.run();
+        assert_eq!(h.state().play.walk.as_ref().unwrap().pose, frozen);
+        let expected = super::Pose {
+            eye: [1., 1.65, 3.],
+            yaw,
+        };
+        for button in ["Teleport", "Resume"] {
+            h.get_by_label(button).click();
+            h.run();
+            let walk = h.state().play.walk.as_ref().unwrap();
+            assert_eq!(walk.paused, button == "Teleport");
+            assert_eq!(walk.player.node, NodeId(3));
+            assert_eq!(walk.pose, expected);
+            assert_eq!(walk.view.image.as_ref().unwrap().0, expected);
+            assert!(walk.motion.is_none() && !walk.run_held);
+        }
+    }
+}
+
+#[test]
+fn teleport_rejects_interrupted_and_misdirected_clicks_in_a_narrow_dock() {
+    use egui::{containers::panel::PanelState, Event::PointerMoved};
+    for scale in [1., 1.5] {
+        let root = tempfile::tempdir().unwrap();
+        let mut e = run_hall(root.path());
+        let s = &e.session;
+        e.inventory = Some(Default::default());
+        e.canvas
+            .inspection
+            .select(s.map_id(), Target::Tile(NodeId(3)));
+        e.play = playing(s, Player::launch(s.compiled(), None).unwrap());
+        e.play.pause();
+        let mut h = harness_at(e, scale);
+        let right = egui::Id::new("right");
+        let mut column = PanelState::load(&h.ctx, right).unwrap();
+        column.outer_rect.min.x = column.outer_rect.max.x - 170.;
+        h.ctx.data_mut(|d| d.insert_persisted(right, column));
+        h.run();
+        let dock = PanelState::load(&h.ctx, "preview_playing".into())
+            .unwrap()
+            .outer_rect;
+        assert!(dock.width() <= 171.);
+        for label in ["Resume", "Stop", "Teleport", "Target #3 · Paused"] {
+            assert!(
+                dock.contains_rect(h.get_by_label(label).rect()),
+                "{label} at {scale}"
+            );
+            assert!(visible(&h, label), "{label} at {scale}");
+        }
+        let at = h.get_by_label("Teleport").rect().center();
+        let row = h.get_by_label("Tile Space #4   (0, 0)").rect().center();
+        let batch = |h: &mut Harness<'_, Editor>, events: Vec<egui::Event>| {
+            h.input_mut().events.extend(events);
+            h.step();
+        };
+        let press = || vec![PointerMoved(at), native::primary(at, true)];
+        let release = || vec![native::primary(at, false)];
+        let check = |h: &Harness<'_, Editor>, id| {
+            let walk = h.state().play.walk.as_ref().unwrap();
+            assert!(walk.paused);
+            assert_eq!(walk.player.node, NodeId(id));
+        };
+        // A move after release can't send the click to a different command.
+        let resume = h.get_by_label("Resume").rect().center();
+        let stop = h.get_by_label("Stop").rect().center();
+        for (start, end) in [(row, at), (at, resume), (at, stop)] {
+            batch(
+                &mut h,
+                vec![
+                    PointerMoved(start),
+                    native::primary(start, true),
+                    native::primary(start, false),
+                    PointerMoved(end),
+                ],
+            );
+            check(&h, 1);
+        }
+        batch(&mut h, press());
+        h.key_press(Key::Escape);
+        h.step();
+        batch(&mut h, release());
+        check(&h, 1);
+        batch(&mut h, press());
+        let e = h.state_mut();
+        e.canvas
+            .inspection
+            .select(e.session.map_id(), Target::Tile(NodeId(4)));
+        batch(&mut h, release());
+        check(&h, 1);
+        batch(&mut h, [press(), release()].concat());
+        check(&h, 4);
+        h.get_by_label("Resume").click();
+        h.run();
+        assert!(h.state().play.running(&h.state().session));
+        h.get_by_label("Pause").click();
+        h.run();
+        h.get_by_label("Stop").click();
+        h.run();
+        assert!(!h.state().play.active());
+    }
+}
+
+#[test]
 fn remapped_movement_uses_only_fresh_keys_during_play() {
     let root = tempfile::tempdir().unwrap();
     let mut e = corridor(root.path(), Some(NodeId(8)));
@@ -544,6 +765,16 @@ fn live_dock_does_not_shrink_each_time_the_camera_moves() {
     }
 }
 
+fn visible(h: &Harness<'_, Editor>, label: &str) -> bool {
+    h.output().shapes.iter().any(|s| {
+        matches!(
+            &s.shape,
+            egui::Shape::Text(t) if t.galley.text() == label
+                && !t.galley.elided && s.clip_rect.contains_rect(t.visual_bounding_rect())
+        )
+    })
+}
+
 #[test]
 fn a_long_wall_id_and_the_controls_are_readable_on_hover() {
     use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind};
@@ -562,15 +793,6 @@ fn a_long_wall_id_and_the_controls_are_readable_on_hover() {
         ])
         .unwrap();
     let mut h = harness(editor(root.path(), dungeon));
-    let visible = |h: &Harness<'_, Editor>, label: &str| {
-        h.output().shapes.iter().any(|s| {
-            matches!(
-                &s.shape,
-                egui::Shape::Text(t) if t.galley.text() == label
-                    && !t.galley.elided && s.clip_rect.contains_rect(t.visual_bounding_rect())
-            )
-        })
-    };
     h.get_by_label("Play").click();
     h.run();
     assert!(visible(&h, "Hold Shift+Up to run"));

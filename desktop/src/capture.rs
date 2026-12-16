@@ -61,6 +61,8 @@ pub(super) fn prepare(args: &Args, editor: &mut Editor) -> Result<Option<Job>, S
     } else {
         return Ok(None);
     };
+    let (selection, paste) = stage(args, editor)?;
+    let session = &editor.session;
     let theme = args.theme.unwrap_or(egui::Theme::Dark);
     // Fingerprint what was loaded, never a second read of a possibly replaced manifest.
     let names: Vec<_> = session
@@ -86,6 +88,7 @@ pub(super) fn prepare(args: &Args, editor: &mut Editor) -> Result<Option<Job>, S
         "map": session.map_id(),
         "map_label": session.map().name,
         "elevation": elevation(session.elevation),
+        "display_elevation": crate::elevation::display_elevation(session.elevation),
         "visible_input_blake3": blake3::hash(&input).to_string(),
         "size": args.size,
         "scale": args.scale,
@@ -96,6 +99,8 @@ pub(super) fn prepare(args: &Args, editor: &mut Editor) -> Result<Option<Job>, S
         "preview_3d": null,
         "simulation_steps": null,
         "seed": null,
+        "selection": selection,
+        "paste": paste,
     });
     Ok(Some(Job {
         output,
@@ -104,6 +109,55 @@ pub(super) fn prepare(args: &Args, editor: &mut Editor) -> Result<Option<Job>, S
         theme,
         metadata,
     }))
+}
+
+/// Put the shown map in the selection and paste state the arguments ask for.
+fn stage(args: &Args, editor: &mut Editor) -> Result<(Value, Value), String> {
+    use editor_model::{CellRect, Filter, Levels, Selection};
+    let Some([x0, z0, x1, z1]) = args.select else {
+        return Ok((Value::Null, Value::Null));
+    };
+    let level = editor.session.elevation;
+    let selection = Selection {
+        area: CellRect::spanning((x0, z0), (x1, z1)),
+        levels: Levels::Range(level, level),
+        filter: Filter::default(),
+    };
+    editor.session.tool = editor_model::Tool::Select;
+    if !editor.canvas.selecting.choose(&editor.session, selection) {
+        return Err("--select covers nothing at the shown elevation".into());
+    }
+    let contents = editor.session.selected(&selection);
+    let selected = json!({
+        "cells": [x0, z0, x1, z1],
+        "floors": contents.floors.len(),
+        "sides": contents.boundaries.len(),
+    });
+    let Some(((x, z), turns, mirror)) = args.paste else {
+        return Ok((selected, Value::Null));
+    };
+    let session = &mut editor.session;
+    if !session.copy(&selection) {
+        return Err("--paste: the selection has nothing to copy".into());
+    }
+    for _ in 0..turns {
+        session.rotate_clipboard();
+    }
+    if mirror {
+        session.mirror_clipboard();
+    }
+    editor.canvas.selecting.copied();
+    editor.canvas.selecting.start_pasting();
+    editor.canvas.scripted_pointer = Some((x, z));
+    let placement = session.placement(session.clipboard().expect("just copied").origin_for((x, z)));
+    let paste = json!({
+        "pointer": [x, z],
+        "degrees": session.orientation().degrees(),
+        "mirrored": session.orientation().mirrored,
+        "valid": placement.as_ref().is_some_and(|p| p.valid()),
+        "problems": placement.map_or(0, |p| p.problems.len()),
+    });
+    Ok((selected, paste))
 }
 
 pub(super) fn install(app: &mut App, job: Job) {
@@ -246,7 +300,7 @@ fn save_image(
 }
 
 #[test]
-fn graded_capture_fingerprints_the_loaded_profile_and_keeps_display_units() {
+fn graded_capture_keeps_script_units_and_records_the_display_separately() {
     let root = tempfile::tempdir().unwrap();
     let mut editor = crate::shortcuts::tests::editor(root.path());
     let args = super::parse_args(
@@ -266,6 +320,7 @@ fn graded_capture_fingerprints_the_loaded_profile_and_keeps_display_units() {
     }
     let stepped = capture(&mut editor);
     assert_eq!(stepped["elevation"], 0.6);
+    assert_eq!(stepped["display_elevation"], 0.06);
     editor
         .session
         .set_smooth_uphill(bdrpg::dungeon::NodeId(1), true)
@@ -277,6 +332,29 @@ fn graded_capture_fingerprints_the_loaded_profile_and_keeps_display_units() {
     );
     assert!(editor.session.undo());
     assert_eq!(capture(&mut editor), stepped);
+    for (input, raw, displayed) in [
+        ("12", json!(12), 1.2),
+        ("+12.0", json!(12), 1.2),
+        ("4", json!(4), 0.4),
+        ("1.2", json!(1.2), 0.12),
+        ("-0.1", json!(-0.1), -0.01),
+        ("-0.0", json!(0), 0.0),
+    ] {
+        let args = super::parse_args(
+            ["fixture", "--elevation", input]
+                .into_iter()
+                .map(str::to_owned),
+        )
+        .unwrap();
+        editor.session.elevation = args.elevation.unwrap();
+        let meta = capture(&mut editor);
+        assert_eq!(meta["elevation"], raw);
+        assert_eq!(meta["display_elevation"], displayed);
+        assert_eq!(
+            meta["visible_input_blake3"],
+            stepped["visible_input_blake3"]
+        );
+    }
 }
 
 #[test]
@@ -347,4 +425,59 @@ fn capture_has_explicit_defaults_and_never_runs_the_benchmark() {
     assert_eq!(args.scale, Some(1.5));
     assert!(!args.grid && args.generated_walls);
     assert_eq!(args.map.unwrap().0, 3);
+
+    let staged = parse("fixture --capture a.png --select 0,0,4,-2 --paste 9.5,1,3,1").unwrap();
+    assert_eq!(staged.select, Some([0, 0, 4, -2]));
+    assert_eq!(staged.paste, Some(((9.5, 1.0), 3, true)));
+    assert!(parse("fixture --select 0,0,1,1").is_err());
+    assert!(parse("fixture --capture a.png --paste 1,1,0,0").is_err());
+    assert!(parse("fixture --capture a.png --select 0,0,1").is_err());
+    assert!(parse("fixture --capture a.png --select 0,0,1,1 --paste 1,1,4,0").is_err());
+    assert!(parse("fixture --capture a.png --select 0,0,1,1 --paste 1,1,0,2").is_err());
+    assert!(parse("fixture --capture a.png --select 0,0,1,1 --paste inf,1,0,0").is_err());
+}
+
+#[test]
+fn a_staged_capture_shows_the_selection_and_the_turned_preview() {
+    use bdrpg::dungeon::{Dungeon, Edit, NodeId};
+    use bdrpg::spatial::Cell;
+    let root = tempfile::tempdir().unwrap();
+    let dir = root.path().join("fixture");
+    std::fs::create_dir(&dir).unwrap();
+    let mut project = bdrpg::project::Project::default();
+    let edits: Vec<_> = [(0, 0), (1, 0), (0, 1)]
+        .into_iter()
+        .zip(1..)
+        .map(|((x, z), id)| Edit::Paint(NodeId(id), Cell::new(x, z, 0)))
+        .collect();
+    project
+        .add_map("L".into(), Dungeon::default().edited(&edits).unwrap())
+        .unwrap();
+    project.save(&dir).unwrap();
+    let out = root.path().join("a.png");
+    let words = format!(
+        "{} --capture {} --select 0,0,1,1 --paste 5,1,1,1",
+        dir.display(),
+        out.display()
+    );
+    let args = super::parse_args(words.split(' ').map(String::from)).unwrap();
+    let session = editor_model::Session::open(&dir, None).unwrap();
+    let keys = super::Keymap::for_capture();
+    let mut editor = Editor::new(session, keys, None, None);
+    let job = prepare(&args, &mut editor).unwrap().unwrap();
+    assert_eq!(job.metadata["selection"]["floors"], 3);
+    assert_eq!(job.metadata["paste"]["degrees"], 270);
+    assert_eq!(job.metadata["paste"]["mirrored"], true);
+    assert_eq!(job.metadata["paste"]["valid"], true);
+    assert!(editor.canvas.selecting.pasting());
+    assert_eq!(editor.canvas.scripted_pointer, Some((5.0, 1.0)));
+    assert!(!editor.session.can_undo(), "staging edits nothing");
+
+    let empty = format!(
+        "{} --capture {} --select 7,7,8,8",
+        dir.display(),
+        out.display()
+    );
+    let args = super::parse_args(empty.split(' ').map(String::from)).unwrap();
+    assert!(prepare(&args, &mut editor).is_err());
 }

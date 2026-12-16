@@ -1,9 +1,14 @@
 use super::{playing, run_hall, Editor, Player, Walk};
 use bevy::input::{
     keyboard::{Key, KeyCode, KeyboardFocusLost, KeyboardInput, NativeKey},
+    mouse::{mouse_button_input_system, MouseButton, MouseButtonInput},
+    touch::{TouchInput, TouchPhase},
+    ButtonInput,
     ButtonState::{self, Pressed, Released},
 };
-use bevy::prelude::{App, Camera, Entity, IntoScheduleConfigs, PreUpdate, Real, Time, Window};
+use bevy::prelude::{
+    App, Camera, Entity, IntoScheduleConfigs, PreUpdate, Real, Time, Vec2, Window,
+};
 use bevy::window::{PrimaryWindow, WindowEvent, WindowFocused};
 use bevy_egui::egui;
 use bevy_egui::input::{
@@ -29,8 +34,10 @@ impl Preview {
         app.add_message::<KeyboardInput>()
             .add_message::<KeyboardFocusLost>()
             .add_message::<WindowEvent>()
+            .add_message::<MouseButtonInput>()
             .add_message::<EguiInputEvent>()
             .add_message::<EguiFileDragAndDropMessage>()
+            .init_resource::<ButtonInput<MouseButton>>()
             .init_resource::<EguiGlobalSettings>()
             .init_resource::<EguiUserTextures>()
             .init_resource::<ModifierKeysState>()
@@ -50,6 +57,7 @@ impl Preview {
             .add_systems(
                 PreUpdate,
                 (
+                    mouse_button_input_system.before(EguiInputSet::InitReading),
                     write_modifiers_keys_state_system.in_set(EguiInputSet::InitReading),
                     write_egui_input_system.in_set(EguiInputSet::WriteEguiEvents),
                 ),
@@ -108,6 +116,12 @@ impl Preview {
                 WindowEvent::KeyboardInput(key) => {
                     world.write_message(key.clone());
                 }
+                WindowEvent::TouchInput(touch) => {
+                    world.write_message(*touch);
+                }
+                WindowEvent::MouseButtonInput(mouse) => {
+                    world.write_message(*mouse);
+                }
                 WindowEvent::WindowFocused(focus) => {
                     world.get_mut::<Window>(self.window).unwrap().focused = focus.focused;
                 }
@@ -135,9 +149,8 @@ impl Preview {
         output.drop_without_applying_deltas();
     }
 
-    fn click(&mut self, label: &str) {
-        let pos = self
-            .shapes
+    fn position(&self, label: &str) -> egui::Pos2 {
+        self.shapes
             .iter()
             .find_map(|s| match &s.shape {
                 egui::Shape::Text(text) if text.galley.text() == label => {
@@ -145,7 +158,11 @@ impl Preview {
                 }
                 _ => None,
             })
-            .unwrap_or_else(|| panic!("missing {label}"));
+            .unwrap_or_else(|| panic!("missing {label}"))
+    }
+
+    fn click(&mut self, label: &str) {
+        let pos = self.position(label);
         self.pointer([
             egui::Event::PointerMoved(pos),
             primary(pos, true),
@@ -166,6 +183,10 @@ impl Preview {
 
     fn rendered(&self) -> crate::preview::Pose {
         self.walk().view.image.as_ref().unwrap().0
+    }
+
+    fn pitch(&self) -> f64 {
+        self.walk().view.pitch.to_degrees()
     }
 
     fn image(&self) -> egui::Rect {
@@ -191,7 +212,7 @@ impl Preview {
     }
 }
 
-fn primary(pos: egui::Pos2, pressed: bool) -> egui::Event {
+pub(super) fn primary(pos: egui::Pos2, pressed: bool) -> egui::Event {
     egui::Event::PointerButton {
         pos,
         button: egui::PointerButton::Primary,
@@ -208,6 +229,549 @@ fn launched() -> (tempfile::TempDir, Preview) {
         Player::launch(e.session.compiled(), None).unwrap(),
     );
     (root, Preview::new(e))
+}
+
+fn touch_preview(root: &std::path::Path, paused: bool) -> Preview {
+    let mut e = run_hall(root);
+    e.inventory = Some(Default::default());
+    e.canvas
+        .inspection
+        .select(e.session.map_id(), super::Target::Tile(super::NodeId(3)));
+    if paused {
+        e.play = playing(
+            &e.session,
+            Player::launch(e.session.compiled(), None).unwrap(),
+        );
+        e.play.pause();
+    }
+    Preview::new(e).with_touch()
+}
+
+impl Preview {
+    fn with_touch(mut self) -> Self {
+        self.app.add_message::<TouchInput>().add_systems(
+            PreUpdate,
+            bevy_egui::input::write_window_touch_messages_system.in_set(EguiInputSet::FocusContext),
+        );
+        self.app
+            .world_mut()
+            .resource_mut::<WindowToEguiContextMap>()
+            .window_to_contexts
+            .entry(self.window)
+            .or_default()
+            .insert(self.camera);
+        self.step([]);
+        self
+    }
+
+    fn touch(&self, id: u64, phase: TouchPhase, pos: egui::Pos2) -> WindowEvent {
+        WindowEvent::TouchInput(TouchInput {
+            phase,
+            position: Vec2::new(pos.x, pos.y),
+            window: self.window,
+            force: None,
+            id,
+        })
+    }
+
+    fn tap(&mut self, text: &str, split: bool) {
+        use TouchPhase::{Ended, Started};
+        let at = self.position(text);
+        if split {
+            self.step([self.touch(7, Started, at)]);
+            self.step([self.touch(7, Ended, at)]);
+        } else {
+            self.step([self.touch(7, Started, at), self.touch(7, Ended, at)]);
+        }
+    }
+
+    fn playback_state(&self) -> Option<(u64, bool)> {
+        self.editor()
+            .play
+            .walk
+            .as_ref()
+            .map(|w| (w.player.node.0, w.paused))
+    }
+}
+
+impl Preview {
+    fn with_mouse(mut self) -> Self {
+        self.app.add_systems(
+            PreUpdate,
+            bevy_egui::input::write_pointer_moved_and_button_messages_system
+                .in_set(EguiInputSet::FocusContext),
+        );
+        self
+    }
+
+    fn mouse(&mut self, at: egui::Pos2, state: ButtonState) {
+        self.step([
+            WindowEvent::CursorMoved(bevy::window::CursorMoved {
+                window: self.window,
+                position: Vec2::new(at.x, at.y),
+                delta: None,
+            }),
+            WindowEvent::MouseButtonInput(MouseButtonInput {
+                window: self.window,
+                state,
+                button: MouseButton::Left,
+            }),
+        ]);
+    }
+
+    fn mouse_held(&self) -> bool {
+        self.app
+            .world()
+            .resource::<ButtonInput<MouseButton>>()
+            .pressed(MouseButton::Left)
+    }
+}
+
+#[test]
+fn native_touch_can_use_the_preview_controls() {
+    for split in [true, false] {
+        let root = tempfile::tempdir().unwrap();
+        let mut p = touch_preview(root.path(), false);
+        for (button, expected) in [
+            ("Play", Some((1, false))),
+            ("Pause", Some((1, true))),
+            ("Resume", Some((1, false))),
+            ("Stop", None),
+            ("Play here", Some((3, false))),
+            ("Stop", None),
+            ("Play", Some((1, false))),
+            ("Pause", Some((1, true))),
+            ("Teleport", Some((3, true))),
+            ("Stop", None),
+        ] {
+            p.tap(button, split);
+            assert_eq!(p.playback_state(), expected, "{button}, split={split}");
+            if button == "Teleport" {
+                // Inspect the release frame, without stepping once more.
+                assert_eq!(p.rendered(), p.walk().pose);
+            }
+            p.step([]);
+        }
+        assert!(!p.editor().session.unsaved() && !p.editor().session.can_undo());
+    }
+}
+
+#[test]
+fn native_touch_cancels_a_paused_command_instead_of_retargeting() {
+    use TouchPhase::{Canceled, Ended, Moved, Started};
+    let root = tempfile::tempdir().unwrap();
+    for interruption in [
+        "cancel",
+        "extra finger",
+        "wrong finger",
+        "other widget",
+        "outside",
+        "escape",
+        "focus",
+        "selection",
+        "revision",
+    ] {
+        let mut p = touch_preview(root.path(), true);
+        let at = p.position("Teleport");
+        let stop = p.position("Stop");
+        let start = p.touch(7, Started, at);
+        let end = p.touch(7, Ended, at);
+        if interruption != "extra finger" {
+            p.step([start.clone()]);
+            assert_eq!(p.playback_state(), Some((1, true)), "press: {interruption}");
+        }
+        match interruption {
+            "cancel" => {
+                p.step([p.touch(7, Canceled, at)]);
+                p.step([end]);
+            }
+            "extra finger" => p.step([
+                start,
+                p.touch(8, Started, stop),
+                p.touch(8, Ended, stop),
+                end,
+            ]),
+            "wrong finger" => {
+                p.step([p.touch(8, Ended, at)]);
+                p.step([end]);
+            }
+            "other widget" => p.step([p.touch(7, Ended, stop)]),
+            "outside" => {
+                p.step([p.touch(7, Moved, stop), p.touch(7, Moved, at)]);
+                p.step([end]);
+            }
+            "escape" => p.step([p.key(KeyCode::Escape, Key::Escape, Pressed), end]),
+            "focus" => p.step([
+                WindowEvent::WindowFocused(WindowFocused {
+                    window: p.window,
+                    focused: false,
+                }),
+                WindowEvent::WindowFocused(WindowFocused {
+                    window: p.window,
+                    focused: true,
+                }),
+                end,
+            ]),
+            "selection" => {
+                let mut e = p.app.world_mut().resource_mut::<Editor>();
+                let map = e.session.map_id();
+                e.canvas
+                    .inspection
+                    .select(map, super::Target::Tile(super::NodeId(4)));
+                p.step([end]);
+            }
+            "revision" => {
+                p.app
+                    .world_mut()
+                    .resource_mut::<Editor>()
+                    .session
+                    .set_start(super::NodeId(2))
+                    .unwrap();
+                p.step([end]);
+                assert_eq!(p.playback_state(), None);
+                continue;
+            }
+            _ => unreachable!(),
+        }
+        assert_eq!(p.playback_state(), Some((1, true)), "{interruption}");
+        if interruption == "cancel" {
+            p.step([]);
+            p.tap("Teleport", true);
+            assert_eq!(
+                p.playback_state(),
+                Some((3, true)),
+                "fresh tap after cancel"
+            );
+        }
+    }
+}
+
+#[test]
+fn native_touch_does_not_complete_a_mouse_press() {
+    let root = tempfile::tempdir().unwrap();
+    let mut p = touch_preview(root.path(), true);
+    let at = p.position("Teleport");
+    p.pointer([egui::Event::PointerMoved(at), primary(at, true)]);
+    p.step([p.touch(7, TouchPhase::Ended, at)]);
+    assert_eq!(p.playback_state(), Some((1, true)));
+    // A cancelled real touch can't click with an unrelated mouse release, either.
+    p.step([p.touch(8, TouchPhase::Started, at)]);
+    p.pointer([primary(at, false)]);
+    assert_eq!(p.playback_state(), Some((1, true)));
+    p.step([p.touch(8, TouchPhase::Ended, at)]);
+    assert_eq!(p.playback_state(), Some((1, true)));
+    p.click("Teleport");
+    assert_eq!(p.playback_state(), Some((3, true)));
+}
+
+fn preview_context(p: &mut Preview) -> egui::Context {
+    p.app
+        .world_mut()
+        .get_mut::<bevy_egui::EguiContext>(p.camera)
+        .unwrap()
+        .get_mut()
+        .clone()
+}
+
+fn access_click(id: egui::Id) -> egui::Event {
+    egui::Event::AccessKitActionRequest(egui::accesskit::ActionRequest {
+        target_tree: egui::accesskit::TreeId::ROOT,
+        target_node: id.accesskit_id(),
+        action: egui::accesskit::Action::Click,
+        data: None,
+    })
+}
+
+fn preview_button_id(p: &mut Preview, label: &str) -> egui::Id {
+    let at = p.position(label);
+    p.step([p.touch(6, TouchPhase::Started, at)]);
+    let id = p.walk().paused_press.unwrap().button;
+    p.step([p.touch(6, TouchPhase::Ended, p.image().center())]);
+    assert_eq!(p.playback_state(), Some((1, true)));
+    id
+}
+
+#[test]
+fn native_mouse_up_unblocks_preview_after_touch_cancel() {
+    use TouchPhase::{Canceled, Ended, Started};
+    let root = tempfile::tempdir().unwrap();
+    let mut p = touch_preview(root.path(), true).with_mouse();
+    let target = preview_button_id(&mut p, "Teleport");
+    let image = p.image().center();
+    let teleport = p.position("Teleport");
+    let ctx = preview_context(&mut p);
+    let paused = Some((1, true));
+
+    p.mouse(image, Pressed);
+    p.step([p.touch(6, Started, image)]);
+    p.step([p.touch(6, Ended, image)]);
+    assert!(p.mouse_held());
+    assert!(ctx.input(|i| !i.any_touches() && !i.pointer.primary_down()));
+    p.pointer([access_click(target)]);
+    assert_eq!(
+        p.playback_state(),
+        paused,
+        "touch End did not release the mouse"
+    );
+
+    p.step([p.touch(7, Started, teleport)]);
+    p.step([p.touch(7, Canceled, teleport)]);
+    p.step([]);
+    assert!(p.mouse_held());
+    assert!(ctx.input(|i| !i.any_touches() && i.pointer.primary_down()));
+    p.pointer([access_click(target)]);
+    assert_eq!(
+        p.playback_state(),
+        paused,
+        "touch Cancel did not release the mouse"
+    );
+
+    p.mouse(image, Released);
+    assert!(!p.mouse_held());
+    assert_eq!(
+        p.playback_state(),
+        paused,
+        "the real mouse-up is not a command"
+    );
+    p.pointer([access_click(target)]);
+    assert_eq!(p.playback_state(), Some((3, true)));
+    assert!(!p.editor().session.unsaved() && !p.editor().session.can_undo());
+}
+
+#[test]
+fn native_split_mouse_click_still_runs_the_bound_paused_command() {
+    for (label, expected) in [
+        ("Resume", Some((1, false))),
+        ("Stop", None),
+        ("Teleport", Some((3, true))),
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let mut p = touch_preview(root.path(), true).with_mouse();
+        let at = p.position(label);
+        p.mouse(at, Pressed);
+        assert!(p.mouse_held());
+        assert_eq!(p.playback_state(), Some((1, true)), "{label} on press");
+        assert!(p.walk().paused_press.is_some_and(|p| p.touch.is_none()));
+        p.mouse(at, Released);
+        assert!(!p.mouse_held());
+        assert_eq!(p.playback_state(), expected, "{label} on release");
+        assert!(!p.editor().session.unsaved());
+    }
+}
+
+#[test]
+fn native_cancelled_touch_allows_only_a_fresh_explicit_preview_click() {
+    use TouchPhase::{Canceled, Started};
+    for (label, expected) in [
+        ("Resume", Some((1, false))),
+        ("Stop", None),
+        ("Teleport", Some((3, true))),
+    ] {
+        for key in [
+            Some((KeyCode::Enter, Key::Enter)),
+            Some((KeyCode::Space, Key::Space)),
+            None,
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            let mut p = touch_preview(root.path(), true);
+            let resume = (label == "Teleport").then(|| preview_button_id(&mut p, "Resume"));
+            let at = p.position(label);
+            let ctx = preview_context(&mut p);
+            p.step([p.touch(7, Started, at)]);
+            let id = p.walk().paused_press.unwrap().button;
+            let cancel = p.touch(7, Canceled, at);
+            if let Some((code, key)) = key.clone() {
+                ctx.memory_mut(|m| m.request_focus(id));
+                p.step([p.key(code, key.clone(), Pressed), cancel]);
+                assert_eq!(p.playback_state(), Some((1, true)), "{label} on cancel");
+                p.step([p.repeat(code, key.clone())]);
+                assert_eq!(p.playback_state(), Some((1, true)), "{label} on old key");
+                p.step([p.key(code, key, Released)]);
+            } else {
+                p.app
+                    .world_mut()
+                    .get_mut::<EguiInput>(p.camera)
+                    .unwrap()
+                    .events
+                    .push(access_click(id));
+                p.step([cancel]);
+                assert_eq!(p.playback_state(), Some((1, true)), "{label} on cancel");
+            }
+            p.step([]);
+            assert!(ctx.input(|i| !i.any_touches() && i.pointer.primary_down()));
+            if let Some((code, key)) = key {
+                ctx.memory_mut(|m| m.request_focus(id));
+                p.step([p.key(code, key, Pressed)]);
+            } else {
+                p.pointer([access_click(id)]);
+            }
+            assert_eq!(p.playback_state(), expected, "{label} after cancel");
+            if let Some(resume) = resume {
+                p.pointer([access_click(resume)]);
+                assert_eq!(
+                    p.playback_state(),
+                    Some((3, false)),
+                    "Resume after Teleport"
+                );
+            }
+            assert!(!p.editor().session.unsaved());
+        }
+    }
+}
+
+#[test]
+fn native_pause_blocks_explicit_clicks_during_real_pointer_holds() {
+    use bevy::input::mouse::{MouseButton, MouseButtonInput};
+    use bevy::window::CursorMoved;
+    use TouchPhase::{Canceled, Started};
+    for mode in [
+        "active touch",
+        "active mouse",
+        "mouse gone",
+        "cancel without touch",
+        "mouse before touch",
+        "mouse during touch",
+        "mouse after cancel",
+        "other button after cancel",
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let mut p = touch_preview(root.path(), true);
+        p.app.add_systems(
+            PreUpdate,
+            bevy_egui::input::write_pointer_moved_and_button_messages_system
+                .in_set(EguiInputSet::FocusContext),
+        );
+        let id = preview_button_id(&mut p, "Teleport");
+        let at = p.position("Teleport");
+        let window = p.window;
+        let mouse = |button| {
+            [
+                WindowEvent::CursorMoved(CursorMoved {
+                    window,
+                    position: Vec2::new(at.x, at.y),
+                    delta: None,
+                }),
+                WindowEvent::MouseButtonInput(MouseButtonInput {
+                    button,
+                    state: Pressed,
+                    window,
+                }),
+            ]
+        };
+        let start = p.touch(7, Started, at);
+        let cancel = p.touch(7, Canceled, at);
+        match mode {
+            "active touch" => p.step([start]),
+            "active mouse" => p.step(mouse(MouseButton::Left)),
+            "mouse gone" => {
+                p.step(mouse(MouseButton::Left));
+                p.pointer([egui::Event::PointerGone]);
+            }
+            "cancel without touch" | "mouse before touch" => {
+                p.step(mouse(MouseButton::Left));
+                if mode == "mouse before touch" {
+                    p.step([start]);
+                }
+                p.step([cancel]);
+            }
+            "mouse during touch" => {
+                p.step([start]);
+                p.step(mouse(MouseButton::Left));
+                p.step([cancel]);
+            }
+            _ => {
+                p.step([start, cancel]);
+                p.step(mouse(if mode == "mouse after cancel" {
+                    MouseButton::Left
+                } else {
+                    MouseButton::Right
+                }));
+            }
+        }
+        p.step([]);
+        p.pointer([access_click(id)]);
+        assert_eq!(p.playback_state(), Some((1, true)), "{mode}");
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn teleport_checks_graded_headroom_and_draws_the_standing_pose_on_release() {
+    use super::{Cell, Dungeon, Edit, NodeId, Project, Session};
+    use bdrpg::{metrics::Dimensions, spatial::Elevation};
+
+    // The ceiling is at 1968 mm. The middle of the slope supports the feet
+    // at 162 mm, not the 144 mm of the flat tread.
+    for (smooth, body_height_mm, eye) in [
+        (true, 1806, Some(1.812)),
+        (true, 1807, None),
+        (false, 1807, Some(1.794)),
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let copy = root.path().join("grade");
+        let cell = |z, ticks| Cell {
+            x: 0,
+            z,
+            level: Elevation::from_tenths(ticks).unwrap(),
+        };
+        let dungeon = Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(Dimensions {
+                    elevation_mm: 240,
+                    body_height_mm,
+                    ..Default::default()
+                }),
+                Edit::Paint(NodeId(1), cell(0, 0)),
+                Edit::Paint(NodeId(2), cell(-1, 6)),
+                Edit::Paint(NodeId(3), cell(-2, 12)),
+                Edit::Paint(NodeId(4), cell(-1, 82)),
+                Edit::SetSmoothUphill(NodeId(1), smooth),
+                Edit::SetSmoothUphill(NodeId(2), smooth),
+                Edit::SetStart(Some(NodeId(1))),
+                Edit::SetExteriorWalls(true),
+            ])
+            .unwrap();
+        let mut project = Project::default();
+        project.add_map("Grade".into(), dungeon.clone()).unwrap();
+        project.create_graded_copy(&copy).unwrap();
+        let path = copy.join("project.json");
+        let before = std::fs::read(&path).unwrap();
+        let session = Session::open(&copy, None).unwrap();
+        let keys = crate::shortcuts::Keymap::for_capture();
+        let mut p = Preview::new(Editor::new(session, keys, None, None));
+        p.click("Play");
+        for _ in 0..2 {
+            p.step([Pressed, Released].map(|s| p.key(KeyCode::ArrowRight, Key::ArrowRight, s)));
+        }
+        p.click("Pause");
+        p.click("Outliner");
+        p.click("Tile Space #2   (0, -1)");
+        let old = p.rendered();
+        let texture = p.walk().view.image.as_ref().unwrap().1.id();
+        let at = p.position("Teleport");
+        p.pointer([egui::Event::PointerMoved(at), primary(at, true)]);
+        assert_eq!(p.rendered(), old);
+        p.pointer([primary(at, false)]);
+        let pose = p.rendered();
+        assert_eq!(pose, p.walk().pose);
+        assert_eq!(p.walk().view.image.as_ref().unwrap().1.id(), texture);
+        assert!(p.walk().paused);
+        if let Some(y) = eye {
+            assert_eq!(p.node(), 2);
+            assert_eq!((pose.eye[0], pose.eye[2]), (1., -1.));
+            assert!((pose.eye[1] - y).abs() < 1e-12, "{pose:?}");
+            assert_eq!(pose.yaw, std::f64::consts::PI);
+            p.position("Tile Space #2 · South · r0");
+        } else {
+            assert_eq!(p.node(), 1);
+            assert_eq!(pose, old);
+            p.position("#2: No room to stand");
+        }
+        let s = &p.editor().session;
+        assert_eq!(s.map().dungeon(), &dungeon);
+        assert!(!s.unsaved() && !s.can_undo() && !s.can_redo());
+        assert_eq!(std::fs::read(path).unwrap(), before);
+    }
 }
 
 #[test]
@@ -402,7 +966,7 @@ fn dragging_the_live_image_looks_either_way_without_turning_or_stepping() {
     }
     assert!(p.shapes.iter().any(|s| {
         matches!(&s.shape, egui::Shape::Text(text)
-            if text.galley.text().contains("Drag left or right")
+            if text.galley.text().contains("Drag to look around")
                 && !text.galley.elided
                 && text.visual_bounding_rect().right() < image.left()
                 && s.clip_rect.contains_rect(text.visual_bounding_rect()))
@@ -414,10 +978,12 @@ fn dragging_the_live_image_looks_either_way_without_turning_or_stepping() {
     assert_eq!(p.rendered(), front);
     p.pointer([PointerMoved(press), primary(press, true)]);
     p.pointer([PointerMoved(press + vec2(0., 25.))]);
+    assert!(p.pitch() < 0.);
     assert_eq!(p.rendered(), front);
     for (widths, degrees) in [(0.25, 120.), (0.6, 150.), (-0.7, 30.)] {
         p.pointer([PointerMoved(press + vec2(widths * image.width(), 0.))]);
         assert!((p.rendered().yaw.to_degrees() - degrees).abs() < 0.01);
+        assert_eq!(p.pitch(), 0.);
         assert_eq!(p.rendered().eye, front.eye);
         assert_eq!(p.walk().pose, front);
         assert_eq!(p.walk().player, player);
@@ -442,7 +1008,7 @@ fn looking_needs_a_fresh_press_inside_preview_after_each_interruption() {
     let (_root, mut p) = launched();
     let image = p.image();
     let at = image.center();
-    let side = at + vec2(55., 0.);
+    let side = at + vec2(55., -25.);
     let outside = image.center_bottom() + vec2(0., 7.);
     p.pointer([primary(outside, true), PointerMoved(side)]);
     assert_eq!(p.rendered(), p.walk().pose);
@@ -462,6 +1028,7 @@ fn looking_needs_a_fresh_press_inside_preview_after_each_interruption() {
     for interruption in ["leave", "pointer gone", "escape", "pause", "focus"] {
         p.pointer([primary(at, true), PointerMoved(side)]);
         assert!(p.rendered().yaw > 0., "{interruption}");
+        assert!(p.pitch() > 0., "{interruption}");
         assert!(!p.walk().run_held);
         match interruption {
             "leave" => p.step([WindowEvent::CursorLeft(CursorLeft { window: p.window })]),
@@ -479,8 +1046,10 @@ fn looking_needs_a_fresh_press_inside_preview_after_each_interruption() {
             })),
         }
         assert_eq!(p.rendered(), p.walk().pose, "{interruption}");
+        assert_eq!(p.pitch(), 0., "{interruption}");
         p.pointer([PointerMoved(side)]);
         assert_eq!(p.rendered(), p.walk().pose, "{interruption}");
+        assert_eq!(p.pitch(), 0., "{interruption}");
         p.pointer([primary(side, false)]);
         if matches!(interruption, "pause" | "focus") {
             assert!(p.walk().paused);
@@ -575,5 +1144,105 @@ fn captured_preview_look_ends_at_the_window_edge_not_the_image_edge() {
         p.step([cursor(side)]);
         assert_eq!(p.rendered(), front, "{outside:?}: re-entry");
         p.step([left_button(Released)]);
+    }
+}
+
+#[test]
+fn vertical_look_limits_each_direction_and_releases_outside_without_stepping() {
+    use egui::{vec2, Event::PointerMoved};
+    let (_root, mut p) = launched();
+    let image = p.image();
+    let at = image.center();
+    let camera = p.rendered();
+    let player = p.walk().player;
+    let revision = p.editor().session.revision();
+    p.pointer([primary(at, true)]);
+    assert_eq!(p.pitch(), 0.);
+    for (height, degrees) in [(-0.25, 32.5), (-0.6, 65.), (0.25, -22.5), (0.75, -45.)] {
+        let pos = at + vec2(0., image.height() * height);
+        p.pointer([PointerMoved(pos)]);
+        assert!((p.pitch() - degrees).abs() < 0.01);
+        assert_eq!(p.rendered(), camera);
+        assert_eq!(p.walk().pose, camera);
+        assert_eq!(p.walk().player, player);
+        assert!(p.walk().motion.is_none());
+    }
+    let outside = at + vec2(image.width() * 0.25, image.height() * 0.75);
+    p.pointer([PointerMoved(outside)]);
+    assert_ne!(p.rendered().yaw, camera.yaw);
+    assert_eq!(p.pitch(), -45.);
+    assert!(!image.contains(outside));
+    p.pointer([primary(outside, false)]);
+    assert_eq!(p.pitch(), 0.);
+    assert_eq!(p.rendered(), camera);
+    assert_eq!(p.editor().session.revision(), revision);
+    assert!(!p.editor().session.unsaved());
+    p.step([p.up(Pressed)]);
+    assert_eq!(p.node(), 2);
+}
+
+#[test]
+fn vertical_look_follows_the_same_eye_path_on_stairs_and_smooth_rises() {
+    use bdrpg::dungeon::{Dungeon, Edit, NodeId, Transition, TransitionId, TransitionKind};
+    use bdrpg::spatial::{Cell, Elevation, Side};
+    use egui::{vec2, Event::PointerMoved};
+
+    for stairs in [false, true] {
+        let root = tempfile::tempdir().unwrap();
+        let start = NodeId(1);
+        let mut e = if stairs {
+            let flight = TransitionId(7);
+            let dungeon = Dungeon::default()
+                .edited(&[
+                    Edit::Paint(start, Cell::new(0, 0, 0)),
+                    Edit::Paint(NodeId(2), Cell::new(0, -2, 4)),
+                    Edit::AddTransition(Transition {
+                        id: flight,
+                        from: start,
+                        to: NodeId(2),
+                        kind: TransitionKind::Stair,
+                    }),
+                    Edit::SetStairRun(flight, true),
+                    Edit::SetStart(Some(start)),
+                ])
+                .unwrap();
+            super::editor(root.path(), dungeon)
+        } else {
+            let mut e = crate::shortcuts::tests::editor(root.path());
+            for (z, ticks) in [(0.5, 0), (-0.5, 6), (-1.5, 12)] {
+                e.session.elevation = Elevation::from_tenths(ticks).unwrap();
+                e.session.begin_stroke((0.5, z));
+                assert!(e.session.finish_stroke().unwrap());
+            }
+            e.session.set_smooth_uphill(start, true).unwrap();
+            e.session.set_smooth_uphill(NodeId(2), true).unwrap();
+            e.session.set_start(start).unwrap();
+            e
+        };
+        e.play = playing(
+            &e.session,
+            Player::launch(e.session.compiled(), None).unwrap(),
+        );
+        let mut p = Preview::new(e);
+        let before = p.walk().pose.eye;
+        let at = p.image().center();
+        p.step([p.up(Pressed)]);
+        let down = at + vec2(0., 35.);
+        p.pointer([primary(at, true), PointerMoved(down)]);
+        assert!(p.pitch() < 0.);
+        assert_eq!(p.rendered(), p.walk().pose);
+        assert_eq!(p.node(), 2);
+        assert_eq!(p.walk().player.facing, Side::North);
+        let midway = p.rendered().eye;
+        assert!(midway[1] > before[1] && midway[2] < before[2]);
+        assert!(p.walk().motion.is_some());
+        p.pointer([primary(down, false)]);
+        p.step([]);
+        let end = p.rendered().eye;
+        assert!(end[1] > midway[1] && end[2] < midway[2]);
+        assert_eq!(p.pitch(), 0.);
+        assert_eq!(p.rendered(), p.walk().pose);
+        assert_eq!(p.node(), 2);
+        assert!(p.walk().motion.is_none());
     }
 }

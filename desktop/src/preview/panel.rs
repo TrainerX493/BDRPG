@@ -12,6 +12,8 @@ use editor_model::Session;
 pub(crate) struct Playback {
     walk: Option<Walk>,
     speed: f64,
+    pointer: PreviewPointer,
+    native_mouse_held: Option<bool>,
 }
 
 impl Default for Playback {
@@ -19,6 +21,8 @@ impl Default for Playback {
         Self {
             walk: None,
             speed: 1.,
+            pointer: PreviewPointer::default(),
+            native_mouse_held: None,
         }
     }
 }
@@ -29,12 +33,186 @@ struct Walk {
     player: Player,
     paused: bool,
     run_held: bool,
+    paused_press: Option<PausedPress>,
     blocked: Option<String>,
     motion: Option<Motion>,
     bump: Option<Bump>,
     look: Look,
     pose: Pose,
     view: View,
+}
+
+type TouchContact = (egui::TouchDeviceId, egui::TouchId);
+
+#[derive(Clone, Copy, Default)]
+enum PreviewPrimary {
+    #[default]
+    Unknown,
+    Up,
+    Touch(TouchContact),
+    Cancelled(u64),
+}
+
+#[derive(Default)]
+struct PreviewPointer {
+    frame: Option<u64>,
+    primary: PreviewPrimary,
+}
+
+impl PreviewPointer {
+    // Bevy sends Touch(Cancel) and PointerGone without releasing its emulated primary.
+    // Only forgive that latch if we observed the matching, otherwise unclaimed touch start.
+    fn cancelled_primary(&mut self, frame: u64, input: &egui::InputState) -> bool {
+        use egui::{
+            Event,
+            PointerButton::{Extra1, Extra2, Middle, Primary, Secondary},
+            TouchPhase,
+        };
+        if self.frame != Some(frame) {
+            if self.frame.and_then(|last| last.checked_add(1)) != Some(frame) {
+                self.primary = PreviewPrimary::Unknown;
+            }
+            self.frame = Some(frame);
+            let mut events = input.raw.events.iter();
+            while let Some(event) = events.next() {
+                match event {
+                    Event::Touch {
+                        device_id,
+                        id,
+                        phase: TouchPhase::Start,
+                        pos,
+                        ..
+                    } if matches!(
+                        self.primary,
+                        PreviewPrimary::Up | PreviewPrimary::Cancelled(_)
+                    ) && matches!(events.as_slice(), [Event::PointerMoved(p), primary, ..]
+                                if p == pos && primary_at(Some(primary), pos, true)) =>
+                    {
+                        self.primary = PreviewPrimary::Touch((*device_id, *id));
+                        events.nth(1);
+                    }
+                    Event::Touch {
+                        device_id,
+                        id,
+                        phase: TouchPhase::Cancel,
+                        ..
+                    } if matches!(self.primary, PreviewPrimary::Touch(contact) if contact == (*device_id, *id))
+                        && events.as_slice().first() == Some(&Event::PointerGone) =>
+                    {
+                        self.primary = PreviewPrimary::Cancelled(frame);
+                    }
+                    Event::PointerButton {
+                        button: Primary, ..
+                    } => self.primary = PreviewPrimary::Unknown,
+                    _ => {}
+                }
+            }
+            if !input.pointer.primary_down() {
+                self.primary = PreviewPrimary::Up;
+            }
+        }
+        matches!(self.primary, PreviewPrimary::Cancelled(at) if at != frame)
+            && input.pointer.primary_down()
+            && !input.any_touches()
+            && ![Secondary, Middle, Extra1, Extra2]
+                .into_iter()
+                .any(|b| input.pointer.button_down(b))
+            && !input.raw.events.iter().any(pointer_event)
+    }
+}
+
+fn pointer_event(event: &egui::Event) -> bool {
+    use egui::Event;
+    matches!(
+        event,
+        Event::Touch { .. }
+            | Event::PointerMoved(_)
+            | Event::PointerButton { .. }
+            | Event::PointerGone
+            | Event::MouseMoved(_)
+            | Event::MouseWheel { .. }
+            | Event::Zoom(_)
+            | Event::Rotate(_)
+    )
+}
+
+fn primary_at(event: Option<&egui::Event>, expected_pos: &egui::Pos2, down: bool) -> bool {
+    matches!(event, Some(egui::Event::PointerButton { button: egui::PointerButton::Primary, pos, pressed, .. })
+        if pos == expected_pos && *pressed == down)
+}
+
+#[derive(Clone, Copy)]
+struct PausedPress {
+    button: egui::Id,
+    touch: Option<TouchContact>,
+}
+
+enum PausedTouch {
+    Held(TouchContact),
+    Released,
+}
+
+// Bevy/egui sends native touch and synthesized pointer events together.
+// Exempt PointerGone only at the end of a complete, single-contact pointer
+// batch; a cancel or other pointer interaction never counts as a tap.
+fn paused_touch(
+    input: &egui::InputState,
+    rect: egui::Rect,
+    mut contact: Option<TouchContact>,
+) -> Option<PausedTouch> {
+    use egui::{Event, Key, TouchPhase};
+    let mut events = input.raw.events.iter().filter(|event| {
+        pointer_event(event)
+            || matches!(
+                event,
+                Event::Key {
+                    key: Key::Enter | Key::Space,
+                    pressed: true,
+                    ..
+                } | Event::AccessKitActionRequest(_)
+            )
+    });
+    while let Some(event) = events.next() {
+        let Event::Touch {
+            device_id,
+            id,
+            phase,
+            pos,
+            ..
+        } = event
+        else {
+            return None;
+        };
+        if !rect.contains(*pos) {
+            return None;
+        }
+        let id = Some((*device_id, *id));
+        match phase {
+            TouchPhase::Start
+                if contact.is_none()
+                    && matches!(events.next(), Some(Event::PointerMoved(p)) if p == pos)
+                    && primary_at(events.next(), pos, true) =>
+            {
+                contact = id
+            }
+            TouchPhase::Move
+                if contact == id
+                    && matches!(events.next(), Some(Event::PointerMoved(p)) if p == pos) => {}
+            TouchPhase::End
+                if contact == id
+                    && primary_at(events.next(), pos, false)
+                    && matches!(events.next(), Some(Event::PointerGone))
+                    && events.next().is_none()
+                    && !input.any_touches() =>
+            {
+                return Some(PausedTouch::Released)
+            }
+            _ => return None,
+        }
+    }
+    contact
+        .filter(|_| input.any_touches())
+        .map(PausedTouch::Held)
 }
 
 #[derive(Default)]
@@ -44,9 +222,12 @@ struct Look {
 }
 
 impl Look {
-    fn yaw(&mut self, ui: &Ui) -> f64 {
+    fn angles(&mut self, ui: &Ui) -> (f64, f64) {
         // A batch may end far from the press. Start only on the image the user saw.
-        let Some(image) = self.image else { return 0. };
+        let Some(image) = self.image.filter(|rect| rect.is_positive()) else {
+            self.held = false;
+            return (0., 0.);
+        };
         let drag = ui.input(|i| {
             use egui::PointerButton::{Extra1, Extra2, Middle, Secondary};
             let p = &i.pointer;
@@ -61,25 +242,30 @@ impl Look {
             {
                 return None;
             }
-            let dx = if p.could_any_button_be_click() {
-                0.
+            let delta = if p.could_any_button_be_click() {
+                egui::Vec2::ZERO
             } else {
-                p.total_drag_delta()?.x
+                p.total_drag_delta()?
             };
-            Some((p.primary_pressed(), p.press_origin()?, dx))
+            Some((p.primary_pressed(), p.press_origin()?, delta))
         });
-        let Some((pressed, start, dx)) = drag else {
+        let Some((pressed, start, delta)) = drag else {
             self.held = false;
-            return 0.;
+            return (0., 0.);
         };
         if pressed {
             self.held = image.contains(start) && ui.ctx().layer_id_at(start) == Some(ui.layer_id());
         }
-        if self.held {
-            f64::from((2. * dx / image.width()).clamp(-1., 1.)) * std::f64::consts::FRAC_PI_3
-        } else {
-            0.
+        if !self.held {
+            return (0., 0.);
         }
+        const UP_DEGREES: f64 = 65.;
+        const DOWN_DEGREES: f64 = 45.;
+        let yaw =
+            f64::from((2. * delta.x / image.width()).clamp(-1., 1.)) * std::f64::consts::FRAC_PI_3;
+        let lift = f64::from((-2. * delta.y / image.height()).clamp(-1., 1.));
+        let pitch = lift * if lift > 0. { UP_DEGREES } else { DOWN_DEGREES };
+        (yaw, pitch.to_radians())
     }
 
     fn show(&mut self, ui: &Ui, rect: egui::Rect) {
@@ -91,7 +277,7 @@ impl Look {
             let response = response.on_hover_cursor(egui::CursorIcon::Grab);
             let mut hint = egui::Tooltip::for_enabled(&response);
             hint.popup = hint.popup.align(egui::RectAlign::LEFT);
-            hint.show(|ui| ui.label("Drag left or right to look.\nRelease to face forward."));
+            hint.show(|ui| ui.label("Drag to look around.\nRelease to face forward."));
         }
     }
 }
@@ -113,7 +299,8 @@ struct Motion {
 impl Walk {
     fn start(session: &Session, player: Player) -> Self {
         let at = player.node;
-        let pose = Pose::between(session.compiled(), at, at, None, 0, 0, 1.)
+        let heading = i32::from(player.facing.heading().index()) / 8;
+        let pose = Pose::between(session.compiled(), at, at, None, heading, 0, 1.)
             .expect("launch checked the floor");
         Self {
             map: session.map_id(),
@@ -121,6 +308,7 @@ impl Walk {
             player,
             paused: false,
             run_held: false,
+            paused_press: None,
             blocked: None,
             motion: None,
             bump: None,
@@ -132,6 +320,7 @@ impl Walk {
 
     fn set_paused(&mut self, paused: bool) {
         self.paused = paused;
+        self.paused_press = None;
         self.look = Look::default();
         self.run_held = false;
         self.bump = None;
@@ -198,7 +387,176 @@ impl Walk {
         camera
     }
 
-    fn draw(&mut self, ui: &mut Ui, session: &Session, keys: &Keymap, allow_look: bool) {
+    // Egui hit-tests the batch's final pointer position. Don't send a click
+    // to a different command if the pointer moved again after the release.
+    fn paused_click(
+        &mut self,
+        buttons: [&egui::Response; 3],
+        cancelled_primary: bool,
+        native_mouse_held: Option<bool>,
+    ) -> Option<egui::Id> {
+        use egui::{Event, Key, PointerButton::Primary};
+        let held = self.paused_press.take();
+        let button = buttons
+            .into_iter()
+            .find(|b| b.clicked() || b.is_pointer_button_down_on())?;
+        let clicked = button.clicked();
+        let pointer_clicked = button.clicked_by(Primary);
+        let focused = button.has_focus();
+        // An emulated touch-up can clear egui's primary bit while the real mouse is still held.
+        let mouse_held = native_mouse_held == Some(true);
+        let accepted = button.ctx.input(|i| {
+            if !button.enabled()
+                || !i.focused
+                || i.raw.events.iter().any(|event| {
+                    matches!(
+                        event,
+                        Event::WindowFocused(false)
+                            | Event::Key {
+                                key: Key::Escape | Key::Tab,
+                                pressed: true,
+                                ..
+                            }
+                    )
+                })
+            {
+                return false;
+            }
+            if cancelled_primary
+                && native_mouse_held == Some(false)
+                && held.is_none()
+                && clicked
+                && !pointer_clicked
+            {
+                return i.has_accesskit_action_request(button.id, egui::accesskit::Action::Click)
+                    || (focused
+                        && i.raw.events.iter().any(|event| {
+                            matches!(
+                                event,
+                                Event::Key {
+                                    key: Key::Enter | Key::Space,
+                                    pressed: true,
+                                    repeat: false,
+                                    ..
+                                }
+                            )
+                        }));
+            }
+            if held.is_some_and(|p| p.touch.is_some())
+                || i.any_touches()
+                || i.raw
+                    .events
+                    .iter()
+                    .any(|e| matches!(e, Event::Touch { .. }))
+            {
+                if mouse_held || held.is_some_and(|p| p.button != button.id || p.touch.is_none()) {
+                    return false;
+                }
+                return match paused_touch(i, button.interact_rect, held.and_then(|p| p.touch)) {
+                    Some(PausedTouch::Released) => pointer_clicked && !i.pointer.any_down(),
+                    Some(PausedTouch::Held(contact))
+                        if i.pointer.primary_down() && button.is_pointer_button_down_on() =>
+                    {
+                        self.paused_press = Some(PausedPress {
+                            button: button.id,
+                            touch: Some(contact),
+                        });
+                        false
+                    }
+                    _ => false,
+                };
+            }
+            if i.raw.events.iter().any(|event| match event {
+                Event::PointerButton {
+                    button: Primary,
+                    pos,
+                    ..
+                } => !button.interact_rect.contains(*pos),
+                Event::PointerButton { .. } | Event::PointerGone => true,
+                _ => false,
+            }) {
+                return false;
+            }
+            let pressed_here =
+                held.is_some_and(|p| p.button == button.id) || i.pointer.primary_pressed();
+            if pressed_here && i.pointer.primary_down() && button.is_pointer_button_down_on() {
+                self.paused_press = Some(PausedPress {
+                    button: button.id,
+                    touch: None,
+                });
+            }
+            clicked
+                && !mouse_held
+                && !i.pointer.any_down()
+                && (!i.pointer.primary_released() || pressed_here)
+        });
+        accepted.then(|| {
+            button.surrender_focus();
+            button.id
+        })
+    }
+
+    fn paused_controls(
+        &mut self,
+        ui: &mut Ui,
+        session: &Session,
+        selection: Option<Target>,
+        allowed: bool,
+        cancelled_primary: bool,
+        native_mouse_held: Option<bool>,
+    ) -> (bool, bool, String) {
+        if ui.available_width() < 170. {
+            ui.spacing_mut().item_spacing.x = 4.;
+            ui.spacing_mut().button_padding.x = 3.;
+        }
+        let resume = ui.button("Resume");
+        let stop = ui.button("Stop");
+        let target = inspected(session, selection);
+        // A press for one destination must not follow a changing selection.
+        let key = target.ok().map(|player| player.node.0);
+        let button = ui
+            .push_id(("teleport", key), |ui| {
+                ui.add_enabled(allowed && target.is_ok(), Button::new("Teleport"))
+            })
+            .inner;
+        let command = self.paused_click(
+            [&stop, &resume, &button],
+            allowed && cancelled_primary,
+            native_mouse_held,
+        );
+        let hint = match target {
+            Ok(mut player) => {
+                let id = player.node.0;
+                if command == Some(button.id) {
+                    player.facing = self.player.facing;
+                    *self = Self {
+                        paused: true,
+                        view: std::mem::take(&mut self.view),
+                        ..Self::start(session, player)
+                    };
+                }
+                button.on_hover_text(format!("Jump to Tile Space #{id} without walking there."));
+                format!("Target #{id} · Paused")
+            }
+            Err(reason) => {
+                button.on_disabled_hover_text(reason);
+                match selection {
+                    Some(Target::Tile(id)) => format!("#{}: {reason}", id.0),
+                    _ => reason.into(),
+                }
+            }
+        };
+        (command == Some(resume.id), command == Some(stop.id), hint)
+    }
+
+    fn draw(
+        &mut self,
+        ui: &mut Ui,
+        session: &Session,
+        keys: &Keymap,
+        allow_look: bool,
+        paused_hint: Option<&str>,
+    ) {
         let now = ui.input(|i| i.time);
         self.advance(session.compiled(), now);
         let mut camera = self.camera(session.compiled(), now);
@@ -214,10 +572,15 @@ impl Walk {
         }
         if w >= 1. {
             ui.vertical_centered(|ui| {
-                camera.yaw += self.look.yaw(ui);
-                let rect =
-                    self.view
-                        .show(ui, session.compiled(), camera, egui::vec2(w, w * 9. / 16.));
+                let (yaw, pitch) = self.look.angles(ui);
+                camera.yaw += yaw;
+                let rect = self.view.show(
+                    ui,
+                    session.compiled(),
+                    camera,
+                    pitch,
+                    egui::vec2(w, w * 9. / 16.),
+                );
                 if allow_look {
                     self.look.show(ui, rect);
                 }
@@ -228,6 +591,10 @@ impl Walk {
             self.player.node.0, self.player.facing, self.revision
         );
         ui.add(Label::new(&status).truncate()).on_hover_text(status);
+        if self.paused {
+            ui.add(Label::new(paused_hint.unwrap_or("Paused")).truncate());
+            return;
+        }
         let hint = |c| keys.hint(Action::Preview(c));
         let controls = format!(
             "{}/{} move · {}/{} turn",
@@ -240,8 +607,6 @@ impl Walk {
             let warning = egui::RichText::new(reason).color(ui.visuals().warn_fg_color);
             ui.add(Label::new(warning).truncate())
                 .on_hover_text(controls);
-        } else if self.paused {
-            ui.weak("Paused");
         } else {
             ui.add(Label::new(&controls).truncate())
                 .on_hover_text(controls);
@@ -250,6 +615,10 @@ impl Walk {
 }
 
 impl Playback {
+    pub(crate) fn set_native_mouse_held(&mut self, mouse_held: Option<bool>) {
+        self.native_mouse_held = mouse_held;
+    }
+
     pub(crate) fn speed_menu(&mut self, ui: &mut Ui) {
         let title = format!("Preview movement speed · {}×", self.speed);
         ui.menu_button(title, |ui| {
@@ -365,8 +734,11 @@ impl Playback {
         session: &Session,
         selection: Option<Target>,
         keys: &Keymap,
-        allow_look: bool,
+        allow_input: bool,
     ) {
+        let frame = ui.ctx().cumulative_frame_nr();
+        let native_mouse_held = self.native_mouse_held;
+        let cancelled_primary = ui.input(|i| self.pointer.cancelled_primary(frame, i));
         let Some(walk) = &mut self.walk else {
             if let Some(player) = launch(ui, session, selection) {
                 self.walk = Some(Walk::start(session, player));
@@ -375,16 +747,25 @@ impl Playback {
             return;
         };
         let paused = walk.paused;
-        let (toggle, stop) = ui
+        let (toggle, stop, paused_hint) = ui
             .horizontal(|ui| {
-                let toggle = press(ui, if paused { "Resume" } else { "Pause" }, true);
-                let stop = press(ui, "Stop", true);
-                if !paused {
-                    let key = keys.hint(Action::Preview(Control::Run));
-                    let hint = format!("Hold {key} to run");
-                    ui.add(Label::new(&hint).truncate()).on_hover_text(hint);
+                if paused {
+                    let (resume, stop, hint) = walk.paused_controls(
+                        ui,
+                        session,
+                        selection,
+                        allow_input,
+                        cancelled_primary,
+                        native_mouse_held,
+                    );
+                    return (resume, stop, Some(hint));
                 }
-                (toggle, stop)
+                let pause = press(ui, "Pause", true);
+                let stop = press(ui, "Stop", true);
+                let key = keys.hint(Action::Preview(Control::Run));
+                let hint = format!("Hold {key} to run");
+                ui.add(Label::new(&hint).truncate()).on_hover_text(hint);
+                (pause, stop, None)
             })
             .inner;
         if stop {
@@ -395,7 +776,7 @@ impl Playback {
         if toggle {
             walk.set_paused(!paused);
         }
-        walk.draw(ui, session, keys, allow_look);
+        walk.draw(ui, session, keys, allow_input, paused_hint.as_deref());
     }
 }
 
@@ -406,6 +787,13 @@ fn press(ui: &mut Ui, label: &str, enabled: bool) -> bool {
         true
     } else {
         false
+    }
+}
+
+fn inspected(session: &Session, selection: Option<Target>) -> Result<Player, &'static str> {
+    match selection {
+        Some(Target::Tile(id)) => Player::launch(session.compiled(), Some(id)),
+        _ => Err("Select a Tile Space in Outliner."),
     }
 }
 
@@ -421,10 +809,7 @@ fn launch(ui: &mut Ui, session: &Session, selection: Option<Target>) -> Option<P
         return None;
     }
     let start = Player::launch(session.compiled(), None);
-    let here = match selection {
-        Some(Target::Tile(id)) => Player::launch(session.compiled(), Some(id)),
-        _ => Err("Select a Tile Space in Outliner."),
-    };
+    let here = inspected(session, selection);
     let allowed = session.stroke().is_none();
     let choice = ui
         .horizontal(|ui| {

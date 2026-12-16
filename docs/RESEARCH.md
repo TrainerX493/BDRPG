@@ -4,6 +4,8 @@ These notes consolidate the planning conversation. Treat game observations as le
 
 ## References that shaped the accepted editor direction
 
+If you have access, sync or download the private Dropbox folder `/BDRPG Visual References/`, then open `Gallery - Updated.html`. Start with `05 - Structural Architecture` and `08 - Camera and Movement`. The images are visual references, not licensed project assets.
+
 | Reference | Design application |
 |---|---|
 | Etrian Odyssey | The DS player brushes in floors, draws wall lines with a pencil, erases marks and drags event icons onto squares. Memos annotate those icons. In our editor the strokes author the walkable layout. [Nintendo’s guide to the original map creator](https://www.nintendo.com/en-gb/Games/Nintendo-DS/Etrian-Odyssey-270704.html) |

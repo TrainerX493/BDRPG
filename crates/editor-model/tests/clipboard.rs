@@ -1,0 +1,813 @@
+#![cfg(not(target_family = "wasm"))]
+
+use bdrpg::dungeon::{
+    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId, Transition, TransitionId,
+    TransitionKind,
+};
+use bdrpg::layout::{Anchor, LayoutEdit, Surface, SurfaceId, SurfaceRef};
+use bdrpg::project::Project;
+use bdrpg::spatial::{Cell, Elevation, Side};
+use editor_model::{
+    CellRect, Clipboard, Dependents, Filter, LeftOut, Levels, Orientation, PasteError, Problem,
+    RemoveError, Selection, Session, SideState,
+};
+use std::collections::BTreeSet;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicU32, Ordering};
+
+struct TestDir(PathBuf);
+
+impl TestDir {
+    fn new() -> Self {
+        static NEXT: AtomicU32 = AtomicU32::new(0);
+        let path = std::env::temp_dir().join(format!(
+            "editor-model-clipboard-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        std::fs::create_dir_all(&path).unwrap();
+        Self(path)
+    }
+}
+
+impl Drop for TestDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn paint(cells: &[Cell]) -> Vec<Edit> {
+    (1..)
+        .zip(cells)
+        .map(|(id, &cell)| Edit::Paint(NodeId(id), cell))
+        .collect()
+}
+
+fn dungeon(cells: &[Cell], more: &[Edit]) -> Dungeon {
+    let mut edits = paint(cells);
+    edits.extend_from_slice(more);
+    Dungeon::default().edited(&edits).unwrap()
+}
+
+/// A saved one-map project with floors at the given cells, IDs from 1.
+fn session(dir: &TestDir, cells: &[Cell], more: &[Edit]) -> Session {
+    let mut project = Project::default();
+    project
+        .add_map("Test".into(), dungeon(cells, more))
+        .unwrap();
+    project.save(&dir.0).unwrap();
+    Session::open(&dir.0, None).unwrap()
+}
+
+fn tenths(t: i32) -> Elevation {
+    Elevation::from_tenths(t).unwrap()
+}
+
+fn cell(x: i32, z: i32, t: i32) -> Cell {
+    Cell {
+        x,
+        z,
+        level: tenths(t),
+    }
+}
+
+fn side(id: u64, kind: BoundaryKind) -> Boundary {
+    Boundary {
+        id: BoundaryId(id),
+        kind,
+    }
+}
+
+fn everything(min: (i32, i32), max: (i32, i32)) -> Selection {
+    Selection {
+        area: CellRect::spanning(min, max),
+        levels: Levels::Range(tenths(-120), tenths(120)),
+        filter: Filter::default(),
+    }
+}
+
+fn active(min: (i32, i32), max: (i32, i32)) -> Selection {
+    Selection {
+        levels: Levels::Active,
+        ..everything(min, max)
+    }
+}
+
+/// Every floor's cell, smooth-rise preference and every painted side, without IDs.
+type Shape = (
+    BTreeSet<(Cell, bool)>,
+    // The cell east or south of each side, whether it is a west side, and its kind.
+    BTreeSet<(Cell, bool, String)>,
+);
+
+fn shape(map: &Dungeon) -> Shape {
+    let floors = map
+        .floors()
+        .iter()
+        .map(|(&id, &cell)| (cell, map.smooth_uphill(id)))
+        .collect();
+    let sides = map
+        .boundaries()
+        .iter()
+        .map(|(&edge, b)| {
+            // Name each side from the floor east or south of it, whether or not it exists.
+            let [[ax, az], [bx, _]] = edge.endpoints();
+            let level = edge.level();
+            let (x, z) = (ax as i32, az as i32);
+            let at = Cell { x, z, level };
+            (at, ax == bx, format!("{:?}", b.kind))
+        })
+        .collect();
+    (floors, sides)
+}
+
+fn kind_at(map: &Dungeon, id: NodeId, side: Side) -> Option<BoundaryKind> {
+    let edge = map.floors()[&id].edge(side);
+    map.boundaries().get(&edge).map(|b| b.kind)
+}
+
+/// An irregular, non-square shape across negative coordinates and fractional heights, with
+/// a shared wall, a door, an opening and a smooth-rise floor.
+fn sample() -> Dungeon {
+    dungeon(
+        &[
+            cell(-3, -2, 0),
+            cell(-2, -2, 0),
+            cell(-1, -2, 5),
+            cell(-3, -1, 0),
+            cell(-3, 0, -3),
+        ],
+        &[
+            Edit::SetBoundary(NodeId(1), Side::East, side(1, BoundaryKind::Wall)),
+            Edit::SetBoundary(NodeId(1), Side::North, side(2, BoundaryKind::Door)),
+            Edit::SetBoundary(NodeId(4), Side::West, side(3, BoundaryKind::Opening)),
+            Edit::SetBoundary(NodeId(3), Side::East, side(4, BoundaryKind::Wall)),
+            Edit::SetSmoothUphill(NodeId(3), true),
+        ],
+    )
+}
+
+fn copy_all(map: &Dungeon) -> Clipboard {
+    Clipboard::copy(
+        map,
+        &everything((-10, -10), (10, 10)),
+        Elevation::from_level(0),
+    )
+    .unwrap()
+}
+
+#[test]
+fn four_turns_and_two_mirrors_give_back_the_copy() {
+    let copy = copy_all(&sample());
+    assert_eq!((copy.width(), copy.depth()), (3, 3));
+    let turned = copy.rotated_clockwise();
+    assert_ne!(turned, copy);
+    assert_eq!(
+        turned
+            .rotated_clockwise()
+            .rotated_clockwise()
+            .rotated_clockwise(),
+        copy
+    );
+    assert_ne!(copy.mirrored(), copy);
+    assert_eq!(copy.mirrored().mirrored(), copy);
+    // Mirroring after a turn is the same as turning the other way after a mirror.
+    assert_eq!(
+        turned.mirrored(),
+        copy.mirrored()
+            .rotated_clockwise()
+            .rotated_clockwise()
+            .rotated_clockwise()
+    );
+    // Turning and mirroring keep heights, preferences and kinds.
+    let kinds = |c: &Clipboard| {
+        let mut floors: Vec<_> = c
+            .floors()
+            .iter()
+            .map(|f| (f.rise, f.smooth_uphill))
+            .collect();
+        let mut sides: Vec<_> = c.boundaries().iter().map(|b| (b.rise, b.kind)).collect();
+        floors.sort();
+        sides.sort_by_key(|&(rise, kind)| (rise, kind as u8));
+        (floors, sides)
+    };
+    assert_eq!(kinds(&turned), kinds(&copy));
+    assert_eq!(kinds(&copy.mirrored()), kinds(&copy));
+}
+
+#[test]
+fn turning_moves_floors_and_sides_clockwise_on_a_non_square_copy() {
+    // Two floors west to east, a wall on the west floor's north side and a door between them.
+    let source = dungeon(
+        &[cell(0, 0, 0), cell(1, 0, 0)],
+        &[
+            Edit::SetBoundary(NodeId(1), Side::North, side(1, BoundaryKind::Wall)),
+            Edit::SetBoundary(NodeId(1), Side::East, side(2, BoundaryKind::Door)),
+        ],
+    );
+    let copy = copy_all(&source).rotated_clockwise();
+    assert_eq!((copy.width(), copy.depth()), (1, 2));
+    let pasted = Dungeon::default()
+        .edited(
+            copy.place(&Dungeon::default(), (5, 5), Elevation::from_level(0))
+                .edits(),
+        )
+        .unwrap();
+    // The west floor is now the north floor, its north wall faces east, and the door lies
+    // between the two floors.
+    let north = pasted.at(cell(5, 5, 0)).unwrap();
+    let south = pasted.at(cell(5, 6, 0)).unwrap();
+    let kind = |id, side| kind_at(&pasted, id, side);
+    assert_eq!(kind(north, Side::East), Some(BoundaryKind::Wall));
+    assert_eq!(kind(north, Side::South), Some(BoundaryKind::Door));
+    assert_eq!(kind(south, Side::North), Some(BoundaryKind::Door));
+    assert_eq!(pasted.boundaries().len(), 2);
+
+    let mirrored = copy_all(&source).mirrored();
+    let pasted = Dungeon::default()
+        .edited(
+            mirrored
+                .place(&Dungeon::default(), (0, 0), Elevation::from_level(0))
+                .edits(),
+        )
+        .unwrap();
+    // The wall was on the west floor; now it is on the east one.
+    let east = pasted.at(cell(1, 0, 0)).unwrap();
+    assert_eq!(
+        kind_at(&pasted, east, Side::North),
+        Some(BoundaryKind::Wall)
+    );
+    assert_eq!(kind_at(&pasted, east, Side::West), Some(BoundaryKind::Door));
+}
+
+#[test]
+fn a_copy_keeps_relative_positions_heights_and_properties_wherever_it_lands() {
+    let source = sample();
+    let copy = copy_all(&source);
+    // Land two levels up, far into positive coordinates.
+    let placement = copy.place(&Dungeon::default(), (40, 7), Elevation::from_level(2));
+    assert!(placement.valid(), "{:?}", placement.problems);
+    let pasted = Dungeon::default().edited(placement.edits()).unwrap();
+    // The lowest floor, at -0.3, lands at 2.
+    let moved = |c: Cell| cell(c.x + 43, c.z + 9, c.level.tenths() + 23);
+    let (floors, sides) = shape(&source);
+    let expected: Shape = (
+        floors.into_iter().map(|(c, s)| (moved(c), s)).collect(),
+        sides
+            .into_iter()
+            .map(|(c, side, kind)| (moved(c), side, kind))
+            .collect(),
+    );
+    assert_eq!(shape(&pasted), expected);
+}
+
+#[test]
+fn a_shared_wall_is_copied_once_and_lands_as_one_record() {
+    let source = dungeon(
+        &[cell(0, 0, 0), cell(1, 0, 0)],
+        &[Edit::SetBoundary(
+            NodeId(1),
+            Side::East,
+            side(1, BoundaryKind::Wall),
+        )],
+    );
+    let copy = copy_all(&source);
+    assert_eq!(copy.boundaries().len(), 1);
+    let pasted = Dungeon::default()
+        .edited(
+            copy.place(&Dungeon::default(), (-7, 3), Elevation::from_level(0))
+                .edits(),
+        )
+        .unwrap();
+    assert_eq!(pasted.boundaries().len(), 1);
+
+    // A boundaries-only copy of the wall lands against existing floors, and keeps a matching
+    // wall that is already there instead of adding a second one.
+    let walls_only = Clipboard::copy(
+        &source,
+        &Selection {
+            filter: Filter {
+                floors: false,
+                boundaries: true,
+            },
+            ..everything((0, 0), (1, 0))
+        },
+        Elevation::from_level(0),
+    )
+    .unwrap();
+    assert!(walls_only.floors().is_empty());
+    let target = dungeon(&[cell(4, 4, 0), cell(5, 4, 0), cell(4, 5, 0)], &[]);
+    let placement = walls_only.place(&target, (4, 4), Elevation::from_level(0));
+    assert!(placement.valid());
+    let walled = target.edited(placement.edits()).unwrap();
+    let again = walls_only.place(&walled, (4, 4), Elevation::from_level(0));
+    assert!(again.valid());
+    assert!(again.edits().is_empty());
+    assert_eq!(again.boundaries[0].2, SideState::Kept);
+    // With no floor on either side, the wall cannot land.
+    let nowhere = walls_only.place(&target, (20, 20), Elevation::from_level(0));
+    assert!(matches!(nowhere.problems[..], [Problem::NoFloor(_)]));
+}
+
+#[test]
+fn generated_exterior_walls_are_never_copied() {
+    let source = dungeon(&[cell(0, 0, 0)], &[Edit::SetExteriorWalls(true)]);
+    let copy = copy_all(&source);
+    assert!(copy.boundaries().is_empty());
+    assert_eq!(copy.floors().len(), 1);
+    // Nothing selected but generated walls makes no copy.
+    let walls = Selection {
+        filter: Filter {
+            floors: false,
+            boundaries: true,
+        },
+        ..everything((0, 0), (0, 0))
+    };
+    assert_eq!(
+        Clipboard::copy(&source, &walls, Elevation::from_level(0),),
+        None
+    );
+}
+
+#[test]
+fn a_selection_takes_the_active_elevation_unless_a_range_is_chosen() {
+    let source = sample();
+    let at = |level| Clipboard::copy(&source, &active((-9, -9), (9, 9)), level);
+    // Level 0 has three floors and four sides; 0.5 has one floor and its east wall.
+    let ground = at(Elevation::from_level(0)).unwrap();
+    assert_eq!((ground.floors().len(), ground.boundaries().len()), (3, 3));
+    let half = at(tenths(5)).unwrap();
+    assert_eq!((half.floors().len(), half.boundaries().len()), (1, 1));
+    assert_eq!(at(tenths(1)), None);
+    let range = Selection {
+        levels: Levels::Range(tenths(5), tenths(-3)),
+        ..everything((-9, -9), (9, 9))
+    };
+    let both = Clipboard::copy(&source, &range, tenths(0)).unwrap();
+    assert_eq!(both.floors().len(), 5);
+    let narrow = Selection {
+        levels: Levels::Range(tenths(-3), tenths(0)),
+        ..range
+    };
+    assert_eq!(
+        Clipboard::copy(&source, &narrow, tenths(0))
+            .unwrap()
+            .floors()
+            .len(),
+        4
+    );
+}
+
+#[test]
+fn a_selection_takes_sides_on_its_edge_but_not_beyond_it() {
+    let source = sample();
+    // Only the north-west floor: its north door and east wall lie on the rectangle's edge.
+    let copy = Clipboard::copy(&source, &active((-3, -2), (-3, -2)), tenths(0)).unwrap();
+    assert_eq!(copy.floors().len(), 1);
+    assert_eq!(copy.boundaries().len(), 2);
+    assert_eq!((copy.width(), copy.depth()), (1, 1));
+}
+
+#[test]
+fn a_copy_leaves_out_stairs_portals_surfaces_anchors_and_the_start() {
+    let transition = |id, to, kind| {
+        Edit::AddTransition(Transition {
+            id: TransitionId(id),
+            from: NodeId(1),
+            to: NodeId(to),
+            kind,
+        })
+    };
+    let source = dungeon(
+        &[cell(0, 0, 0), cell(0, 1, 10), cell(9, 9, 0)],
+        &[
+            Edit::SetStart(Some(NodeId(1))),
+            transition(1, 2, TransitionKind::Stair),
+            transition(2, 3, TransitionKind::Portal),
+            Edit::Layout(LayoutEdit::AddSurface(
+                SurfaceId(1),
+                Surface {
+                    min: [0, 0],
+                    max: [2, 2],
+                    level: Elevation::from_level(0),
+                },
+            )),
+            Edit::Layout(LayoutEdit::AddAnchor(
+                bdrpg::layout::AnchorId(1),
+                Anchor {
+                    owner: SurfaceRef::Floor(NodeId(1)),
+                    offset: [0, 0],
+                },
+            )),
+            // Over the same cell one elevation up: outside the selection's heights.
+            Edit::Layout(LayoutEdit::AddSurface(
+                SurfaceId(2),
+                Surface {
+                    min: [0, 0],
+                    max: [2, 2],
+                    level: Elevation::from_level(1),
+                },
+            )),
+        ],
+    );
+    let copy = Clipboard::copy(&source, &active((0, 0), (0, 0)), tenths(0)).unwrap();
+    assert_eq!(
+        copy.left_out(),
+        LeftOut {
+            stairs: 1,
+            portals: 1,
+            surfaces: 1,
+            anchors: 1,
+            start: true,
+        }
+    );
+    assert_eq!(
+        copy.left_out().describe().as_deref(),
+        Some("1 stair, 1 portal, 1 custom surface, 1 anchor and the Start")
+    );
+    let pasted = source
+        .edited(copy.place(&source, (4, 4), tenths(0)).edits())
+        .unwrap();
+    assert_eq!(pasted.start(), Some(NodeId(1)));
+    assert_eq!(pasted.transitions().len(), 2);
+    assert_eq!(pasted.layout().records(), source.layout().records());
+}
+
+#[test]
+fn each_paste_is_one_undo_step_with_fresh_ids_even_after_undo() {
+    let dir = TestDir::new();
+    let mut editor = session(&dir, &[cell(0, 0, 0), cell(1, 0, 0)], &[]);
+    let before = editor.revision();
+    assert!(editor.copy(&active((0, 0), (1, 0))));
+    assert!(editor.rotate_clipboard());
+    assert!(editor.mirror_clipboard());
+    // Copying and turning make no revision and leave the map as it was.
+    assert_eq!(editor.revision(), before);
+    assert!(!editor.unsaved());
+
+    let ids = |editor: &Session| -> BTreeSet<NodeId> {
+        editor.map().dungeon().floors().keys().copied().collect()
+    };
+    assert_eq!(editor.paste((5, 0)), Ok(true));
+    let first = ids(&editor);
+    assert_eq!(first.len(), 4);
+    assert_eq!(editor.paste((7, 0)), Ok(true));
+    let second = ids(&editor);
+    assert_eq!(second.len(), 6);
+    assert!(editor.undo());
+    assert_eq!(ids(&editor), first);
+    assert!(editor.undo());
+    assert_eq!(editor.revision(), before);
+    assert!(editor.redo());
+    assert_eq!(ids(&editor), first);
+    // A paste after undo never reuses the IDs the undone paste had.
+    assert_eq!(editor.paste((7, 0)), Ok(true));
+    let third: BTreeSet<_> = ids(&editor).difference(&first).copied().collect();
+    let undone: BTreeSet<_> = second.difference(&first).copied().collect();
+    assert_eq!(third.len(), 2);
+    assert!(third.is_disjoint(&undone));
+    assert!(third.iter().all(|id| undone.iter().all(|u| id > u)));
+}
+
+#[test]
+fn a_blocked_paste_changes_nothing_and_says_why() {
+    let dir = TestDir::new();
+    let mut editor = session(
+        &dir,
+        &[cell(0, 0, 0), cell(1, 0, 0), cell(5, 0, 0), cell(6, 0, 0)],
+        &[
+            Edit::SetBoundary(NodeId(1), Side::East, side(1, BoundaryKind::Wall)),
+            Edit::SetBoundary(NodeId(3), Side::East, side(2, BoundaryKind::Door)),
+        ],
+    );
+    let map = editor.map().dungeon().clone();
+    assert_eq!(editor.paste((0, 0)), Err(PasteError::Empty));
+    // A boundaries-only copy onto a different kind of side.
+    assert!(editor.copy(&Selection {
+        filter: Filter {
+            floors: false,
+            boundaries: true
+        },
+        ..active((0, 0), (1, 0))
+    }));
+    let blocked = editor.placement((6, 0)).unwrap();
+    assert!(matches!(blocked.problems[..], [Problem::EdgeOccupied(_)]));
+    assert_eq!(blocked.boundaries[0].2, SideState::Blocked);
+    assert!(matches!(
+        editor.paste((6, 0)),
+        Err(PasteError::Blocked(Problem::EdgeOccupied(_)))
+    ));
+    // Floors onto floors.
+    assert!(editor.copy(&active((0, 0), (1, 0))));
+    let placement = editor.placement((1, 0)).unwrap();
+    assert_eq!(placement.floors.iter().filter(|(_, ok)| !ok).count(), 1);
+    assert_eq!(
+        editor.paste((1, 0)),
+        Err(PasteError::Blocked(Problem::Occupied(cell(1, 0, 0))))
+    );
+    // Outside the editable elevations.
+    editor.elevation = Elevation::from_level(13);
+    assert!(matches!(
+        editor.paste((20, 0)),
+        Err(PasteError::Blocked(Problem::NotEditable(_)))
+    ));
+    // Sides alone are checked too, before anything else about them.
+    editor.elevation = Elevation::from_level(0);
+    assert!(editor.copy(&Selection {
+        filter: Filter {
+            floors: false,
+            boundaries: true
+        },
+        ..active((0, 0), (1, 0))
+    }));
+    editor.elevation = Elevation::from_level(13);
+    let high = editor.placement((20, 0)).unwrap();
+    assert!(matches!(high.problems[..], [Problem::NotEditable(_)]));
+    assert_eq!(high.boundaries[0].2, SideState::Blocked);
+    assert_eq!(editor.map().dungeon(), &map);
+    assert_eq!(editor.revision(), 0);
+    assert!(!editor.can_undo());
+}
+
+#[test]
+fn a_copy_moves_between_maps_and_survives_save_reopen_and_more_editing() {
+    let root = TestDir::new();
+    let dir = root.0.join("copy");
+    let mut editor = {
+        let mut project = Project::default();
+        project.add_map("First".into(), sample()).unwrap();
+        project
+            .add_map("Second".into(), Dungeon::default())
+            .unwrap();
+        // Fractional heights save only in an editable v3 copy.
+        project.create_graded_copy(&dir).unwrap();
+        Session::open(&dir, None).unwrap()
+    };
+    let maps: Vec<_> = editor.project().maps().keys().copied().collect();
+    editor.elevation = tenths(0);
+    assert!(editor.copy(&everything((-9, -9), (9, 9))));
+    assert!(editor.open_map(maps[1]));
+    assert!(editor.clipboard().is_some());
+    editor.elevation = Elevation::from_level(1);
+    assert_eq!(editor.paste((10, 10)), Ok(true));
+    let expected = editor.map().dungeon().clone();
+    assert_eq!(expected.floors().len(), 5);
+    assert_eq!(expected.boundaries().len(), 4);
+    assert!(editor.has_bound_copy());
+    editor.save_inside_copy().unwrap();
+    assert!(!editor.unsaved());
+    let mut reopened = Session::open(&dir, Some(maps[1])).unwrap();
+    assert_eq!(shape(reopened.map().dungeon()), shape(&expected));
+    // Further editing keeps allocating past the pasted IDs.
+    // The sample's lowest floor, at -0.3, landed at 1, so its ground floors are at 1.3.
+    reopened.elevation = tenths(13);
+    assert!(reopened.copy(&active((10, 10), (11, 10))));
+    assert_eq!(reopened.paste((0, 0)), Ok(true));
+    let fresh: Vec<_> = reopened
+        .map()
+        .dungeon()
+        .floors()
+        .keys()
+        .filter(|id| !expected.floors().contains_key(id))
+        .copied()
+        .collect();
+    assert_eq!(fresh.len(), 2);
+    assert!(fresh
+        .iter()
+        .all(|id| expected.floors().keys().all(|old| id > old)));
+}
+
+#[test]
+fn deleting_a_selection_names_what_goes_with_it_and_is_one_undo_step() {
+    let dir = TestDir::new();
+    let mut editor = session(
+        &dir,
+        &[cell(0, 0, 0), cell(1, 0, 0), cell(0, 1, 10)],
+        &[
+            Edit::SetStart(Some(NodeId(1))),
+            Edit::Layout(LayoutEdit::AddAnchor(
+                bdrpg::layout::AnchorId(1),
+                Anchor {
+                    owner: SurfaceRef::Floor(NodeId(1)),
+                    offset: [0, 0],
+                },
+            )),
+            // Shared between a selected floor and one that stays.
+            Edit::SetBoundary(NodeId(1), Side::East, side(1, BoundaryKind::Door)),
+            Edit::AddTransition(Transition {
+                id: TransitionId(1),
+                from: NodeId(1),
+                to: NodeId(3),
+                kind: TransitionKind::Stair,
+            }),
+        ],
+    );
+    let before = editor.map().dungeon().clone();
+    let floors = Selection {
+        filter: Filter {
+            floors: true,
+            boundaries: false,
+        },
+        ..active((0, 0), (0, 0))
+    };
+    let removal = editor.removal(&floors).unwrap();
+    assert_eq!((removal.floors, removal.boundaries), (1, 0));
+    // The door stays: the floor east of it is not erased.
+    assert_eq!(
+        removal.dependents,
+        Dependents {
+            stairs: 1,
+            anchors: 1,
+            start: true,
+            ..Dependents::default()
+        }
+    );
+    assert_eq!(
+        removal.dependents.describe().as_deref(),
+        Some("1 stair, 1 anchor and the Start")
+    );
+    // Selecting the floor and its sides takes the door, which the floor east of it shares: ask.
+    let room = editor.removal(&active((0, 0), (0, 0))).unwrap();
+    assert_eq!((room.floors, room.boundaries), (1, 1));
+    assert_eq!(
+        room.dependents,
+        Dependents {
+            kept_floor_sides: 1,
+            stairs: 1,
+            anchors: 1,
+            start: true,
+            ..Dependents::default()
+        }
+    );
+    assert_eq!(
+        room.dependents.describe().as_deref(),
+        Some("1 wall, door or opening of a floor you keep, 1 stair, 1 anchor and the Start")
+    );
+    // With both floors, the door between them goes too, and nothing else needs it.
+    let both = editor.removal(&active((0, 0), (1, 0))).unwrap();
+    assert_eq!(both.boundaries, 1);
+    assert_eq!(both.dependents.kept_floor_sides, 0);
+    // Sides alone are only what was asked for.
+    let sides = editor
+        .removal(&Selection {
+            filter: Filter {
+                floors: false,
+                boundaries: true,
+            },
+            ..active((0, 0), (0, 0))
+        })
+        .unwrap();
+    assert_eq!(sides.boundaries, 1);
+    assert!(!sides.dependents.any());
+    let lone = editor
+        .removal(&Selection {
+            filter: floors.filter,
+            ..active((0, 0), (1, 0))
+        })
+        .unwrap();
+    assert_eq!(lone.dependents.boundaries, 1);
+
+    assert_eq!(editor.remove(&removal), Ok(true));
+    let after = editor.map().dungeon().clone();
+    assert_eq!(after.floors().len(), 2);
+    assert_eq!(after.start(), None);
+    assert!(after.transitions().is_empty());
+    // A plan made before that change is refused.
+    assert_eq!(editor.remove(&both), Err(RemoveError::Stale));
+    assert!(editor.undo());
+    assert_eq!(editor.map().dungeon(), &before);
+    assert!(editor.redo());
+    assert_eq!(editor.map().dungeon(), &after);
+    // Nothing selected plans nothing.
+    assert!(editor.removal(&active((30, 30), (31, 31))).is_none());
+}
+
+#[test]
+fn cutting_copies_then_removes_and_a_refused_cut_keeps_the_old_clipboard() {
+    let dir = TestDir::new();
+    let mut editor = session(
+        &dir,
+        &[cell(0, 0, 0), cell(1, 0, 0), cell(4, 0, 0), cell(0, 0, 130)],
+        &[Edit::SetBoundary(
+            NodeId(1),
+            Side::East,
+            side(1, BoundaryKind::Wall),
+        )],
+    );
+    let left = active((0, 0), (1, 0));
+    assert!(editor.copy(&active((4, 0), (4, 0))));
+    let old = editor.clipboard().cloned();
+    let plan = editor.removal(&left).unwrap();
+    // Something else changes the map first.
+    assert!(editor.copy(&active((4, 0), (4, 0))));
+    assert_eq!(editor.paste((8, 0)), Ok(true));
+    assert_eq!(editor.cut(&left, &plan), Err(RemoveError::Stale));
+    assert_eq!(editor.clipboard().cloned(), old);
+    // Outside the editable elevations nothing is cut.
+    editor.elevation = Elevation::from_level(13);
+    let high = active((0, 0), (0, 0));
+    let refused = editor.removal(&high).unwrap();
+    assert!(!refused.editable());
+    assert_eq!(editor.cut(&high, &refused), Err(RemoveError::NotEditable));
+    assert_eq!(editor.clipboard().cloned(), old);
+
+    editor.elevation = tenths(0);
+    let revision = editor.revision();
+    let plan = editor.removal(&left).unwrap();
+    assert_eq!(editor.cut(&left, &plan), Ok(true));
+    assert_eq!(editor.map().dungeon().floors().len(), 3);
+    assert!(editor.map().dungeon().boundaries().is_empty());
+    let copy = editor.clipboard().unwrap();
+    assert_eq!((copy.floors().len(), copy.boundaries().len()), (2, 1));
+    // Paste it back where it was, as a new step.
+    assert_eq!(editor.paste((0, 0)), Ok(true));
+    assert!(editor.undo());
+    assert!(editor.undo());
+    assert_eq!(editor.revision(), revision);
+}
+
+#[test]
+fn the_centre_anchor_keeps_a_turned_copy_under_the_cursor() {
+    let copy = copy_all(&dungeon(
+        &[cell(0, 0, 0), cell(1, 0, 0), cell(2, 0, 0)],
+        &[],
+    ));
+    let cursor = (10.4, -3.6);
+    let origin = copy.origin_for(cursor);
+    assert_eq!(origin, (9, -4));
+    let turned = copy.rotated_clockwise();
+    let turned_origin = turned.origin_for(cursor);
+    assert_eq!(turned_origin, (10, -5));
+    // The centre stays in the same cell.
+    assert_eq!(copy.anchor(origin), (10.5, -3.5));
+    assert_eq!(turned.anchor(turned_origin), (10.5, -3.5));
+}
+
+#[test]
+fn the_orientation_readout_follows_turns_and_mirrors() {
+    let o = Orientation::default();
+    assert_eq!(o.degrees(), 0);
+    let turned = o.rotated_clockwise();
+    assert_eq!(turned.degrees(), 90);
+    assert_eq!(
+        turned
+            .rotated_clockwise()
+            .rotated_clockwise()
+            .rotated_clockwise(),
+        o
+    );
+    let mirrored = turned.mirrored();
+    assert_eq!((mirrored.degrees(), mirrored.mirrored), (270, true));
+    assert_eq!(mirrored.mirrored(), turned);
+
+    // A new copy starts unturned, whatever the last one was turned to.
+    let dir = TestDir::new();
+    let mut session = session(&dir, &[cell(0, 0, 0), cell(1, 0, 0)], &[]);
+    let all = everything((-2, -2), (2, 2));
+    assert!(session.copy(&all));
+    assert!(session.rotate_clipboard() && session.mirror_clipboard());
+    assert_ne!(session.orientation(), o);
+    assert!(session.copy(&all));
+    assert_eq!(session.orientation(), o);
+}
+
+#[test]
+fn a_kept_floors_own_side_on_the_selections_edge_is_named_before_it_goes() {
+    let dir = TestDir::new();
+    // One floor at (1, 0) with a door on its west side; (0, 0) is empty.
+    let editor = session(
+        &dir,
+        &[cell(1, 0, 0)],
+        &[Edit::SetBoundary(
+            NodeId(1),
+            Side::West,
+            side(1, BoundaryKind::Door),
+        )],
+    );
+    let revision = editor.revision();
+    let margin = editor.removal(&active((0, 0), (0, 0))).unwrap();
+    assert_eq!((margin.floors, margin.boundaries), (0, 1));
+    assert_eq!(
+        margin.dependents,
+        Dependents {
+            kept_floor_sides: 1,
+            ..Dependents::default()
+        }
+    );
+    assert_eq!(
+        margin.dependents.describe().as_deref(),
+        Some("1 wall, door or opening of a floor you keep")
+    );
+    // With floors filtered out, the door is exactly what was picked: nothing to ask.
+    let sides = editor
+        .removal(&Selection {
+            filter: Filter {
+                floors: false,
+                boundaries: true,
+            },
+            ..active((0, 0), (0, 0))
+        })
+        .unwrap();
+    assert!(!sides.dependents.any());
+    assert_eq!(editor.revision(), revision);
+}

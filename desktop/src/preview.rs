@@ -20,6 +20,7 @@ use std::path::Path;
 struct View {
     image: Option<(Pose, TextureHandle)>,
     sampling: ViewSampling,
+    pitch: f64,
 }
 
 #[derive(Clone, Copy, Default, PartialEq)]
@@ -29,7 +30,14 @@ struct ViewSampling {
 }
 
 impl View {
-    fn show(&mut self, ui: &mut egui::Ui, map: &CompiledMap, pose: Pose, size: egui::Vec2) -> Rect {
+    fn show(
+        &mut self,
+        ui: &mut egui::Ui,
+        map: &CompiledMap,
+        pose: Pose,
+        pitch: f64,
+        size: egui::Vec2,
+    ) -> Rect {
         let pixels = size * ui.pixels_per_point();
         let width = (2. * pixels.x).ceil().clamp(16., 768.) as usize;
         let raster = [width, width * 9 / 16];
@@ -38,22 +46,18 @@ impl View {
         let samples = [pixels.x, pixels.y].map(|extent| (extent.round() as usize).max(1));
         let samples = std::array::from_fn(|axis| samples[axis].min(raster[axis]));
         let sampling = ViewSampling { raster, samples };
-        let render = || {
-            if samples == raster {
-                scene::render(map, pose.eye, pose.yaw, raster)
-            } else {
-                scene::render_sampled(map, pose.eye, pose.yaw, raster, samples)
-            }
-        };
+        let render = || scene::render_look(map, pose.eye, pose.yaw, pitch, raster, samples);
         let opts = egui::TextureOptions::LINEAR;
         let (previous, texture) = self.image.get_or_insert_with(|| {
             self.sampling = sampling;
+            self.pitch = pitch;
             (pose, ui.ctx().load_texture("preview", render(), opts))
         });
-        if *previous != pose || self.sampling != sampling {
+        if *previous != pose || self.pitch != pitch || self.sampling != sampling {
             texture.set(render(), opts);
             *previous = pose;
             self.sampling = sampling;
+            self.pitch = pitch;
         }
         ui.image((texture.id(), size)).rect
     }
@@ -144,7 +148,7 @@ impl Tour {
             return;
         }
         let size = vec2(width, width * 9. / 16.);
-        self.drawn = Some(self.view.show(ui, map, step.pose, size));
+        self.drawn = Some(self.view.show(ui, map, step.pose, 0., size));
         let state = match step.data["verdict"].as_str() {
             Some("start") => "Start",
             Some("turned") => "Turn",
@@ -207,7 +211,7 @@ fn the_dock_updates_one_texture_only_when_the_pose_or_pixel_width_changes() {
             yaw,
         };
         let output = ctx.run_ui(Default::default(), |ui| {
-            view.show(ui, &map, pose, vec2(width, width * 9. / 16.));
+            view.show(ui, &map, pose, 0., vec2(width, width * 9. / 16.));
         });
         let (_, texture) = view.image.as_ref().unwrap();
         let changed = output.textures_delta.set.contains_key(&texture.id());
@@ -331,7 +335,7 @@ fn draw_wall_preview_at(
         .unwrap()
         .native_pixels_per_point = Some(scale);
     ctx.run_ui(input, |ui| {
-        let rect = view.show(ui, map, pose, vec2(width, width * 9. / 16.));
+        let rect = view.show(ui, map, pose, 0., vec2(width, width * 9. / 16.));
         assert!((rect.width() * ui.pixels_per_point() - width * scale).abs() < 0.01);
     })
 }
@@ -405,7 +409,9 @@ fn wall_guide_samples_at(
     assert_eq!(image.size, [768, 432]);
     let focal = 384. / 40_f64.to_radians().tan();
     let depth = pose.eye[2] - 0.1;
-    let marks = [0.125, 0.1375, 0.25].map(|y| {
+    let pitch = if elevation_mm == 25 { 0.025 } else { 0.03 };
+    let marks = [5., 5.5, 10.].map(|n| {
+        let y = n * pitch;
         let row = (215.5 + focal * (pose.eye[1] - y) / depth).round() as usize;
         image[(384, row)].r()
     });
@@ -420,15 +426,15 @@ fn wall_guide_samples_at(
 #[test]
 fn the_dock_fades_unresolved_minors_at_the_painted_size() {
     let enlarged = 768. / 393.;
-    let [minor, gap, whole] = wall_guide_samples_at(250, -36, 2, 1.);
+    let [minor, gap, whole] = wall_guide_samples_at(25, -360, 2, 1.);
     assert_eq!(minor, gap, "1.50 physical pixels per tenth");
     assert!(
         whole + 10 < gap,
         "the 15 px whole-level guide stays visible"
     );
-    let [minor, gap, _] = wall_guide_samples_at(250, -36, 2, enlarged);
+    let [minor, gap, _] = wall_guide_samples_at(25, -360, 2, enlarged);
     assert!(minor + 3 < gap, "2.93 physical pixels per tenth");
-    let [minor, gap, whole] = wall_guide_samples_at(250, -36, 4, 3.);
+    let [minor, gap, whole] = wall_guide_samples_at(25, -360, 4, 3.);
     assert_eq!(
         minor, gap,
         "enlargement cannot resolve sub-two-texel guides"
@@ -439,12 +445,12 @@ fn the_dock_fades_unresolved_minors_at_the_painted_size() {
 #[test]
 fn the_dock_also_fades_unresolved_whole_guides_at_the_painted_size() {
     let enlarged = 768. / 393.;
-    let [whole, gap, next_whole] = wall_guide_samples_at(25, -360, 2, 1.);
-    assert_eq!(whole, gap, "1.50 physical pixels per whole level");
+    let [whole, gap, next_whole] = wall_guide_samples_at(3, -3000, 2, 1.);
+    assert_eq!(whole, gap, "1.80 physical pixels per whole level");
     assert_eq!(next_whole, gap);
-    let [whole, gap, _] = wall_guide_samples_at(25, -360, 2, enlarged);
-    assert!(whole + 10 < gap, "2.93 physical pixels per whole level");
-    let [whole, gap, _] = wall_guide_samples_at(25, -360, 2, 3.);
+    let [whole, gap, _] = wall_guide_samples_at(3, -3000, 2, enlarged);
+    assert!(whole + 10 < gap, "3.52 physical pixels per whole level");
+    let [whole, gap, _] = wall_guide_samples_at(3, -3000, 2, 3.);
     assert!(
         whole + 10 < gap,
         "enlarging past the cap does not lose resolved guides"
@@ -475,4 +481,25 @@ fn the_capped_dock_refreshes_for_physical_pixels_not_just_texture_size_or_pose()
         output.drop_without_applying_deltas();
         assert_eq!(changed, refresh, "points={width}, scale={scale}");
     }
+}
+
+#[test]
+fn pure_pitch_refreshes_the_same_dock_texture_and_release_restores_the_frame() {
+    let (map, pose) = lateral_wall_preview(250, -36, 2);
+    let ctx = egui::Context::default();
+    let mut view = View::default();
+    let mut frames = Vec::new();
+    let mut first = None;
+    for pitch in [0., 0.5, -0.5, 0.] {
+        let output = ctx.run_ui(Default::default(), |ui| {
+            view.show(ui, &map, pose, pitch, vec2(160., 90.));
+        });
+        let id = view.image.as_ref().unwrap().1.id();
+        assert_eq!(*first.get_or_insert(id), id);
+        let egui::ImageData::Color(image) = &output.textures_delta.set[&id][0].image;
+        frames.push(image.clone());
+        output.drop_without_applying_deltas();
+    }
+    assert!(frames[0] != frames[1] && frames[1] != frames[2] && frames[0] != frames[2]);
+    assert_eq!(frames[0], frames[3]);
 }
