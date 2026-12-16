@@ -510,6 +510,8 @@ fn number_fields_keep_delete_and_cut_from_the_first_click() {
                 "click",
                 "release",
                 "held",
+                "held Esc",
+                "held Esc split",
                 "drag release",
                 "focused",
             ] {
@@ -525,22 +527,30 @@ fn number_fields_keep_delete_and_cut_from_the_first_click() {
                     .unwrap()
                     .rect()
                     .center();
+                let held = timing.starts_with("held");
                 elevation_button(&mut h, pos, true);
                 match timing {
-                    "release" | "held" => h.step(),
+                    "release" => h.step(),
                     "drag release" => {
                         h.run();
                     }
+                    _ if held => h.step(),
                     _ => {}
                 }
-                if !matches!(timing, "press" | "held") {
+                if timing != "press" && !held {
                     elevation_button(&mut h, pos, false);
                 }
                 if timing == "focused" {
                     h.run();
                     assert!(h.ctx.egui_wants_keyboard_input());
                 }
-                if timing == "held" {
+                if held {
+                    if timing != "held" {
+                        queue_key(&mut h, egui::Key::Escape);
+                    }
+                    if timing == "held Esc split" {
+                        h.step();
+                    }
                     queue_key(&mut h, shortcut);
                     h.step();
                     assert!(h.ctx.input(
@@ -608,7 +618,13 @@ fn keys_before_escape_stay_in_a_field_and_keys_after_it_reach_the_map() {
     for scale in [1., 1.5] {
         for field in 0..4 {
             for shortcut in [egui::Key::Delete, egui::Key::X] {
-                for order in ["batched", "split", "opening click", "escape first"] {
+                for order in [
+                    "batched",
+                    "split",
+                    "opening click",
+                    "escape first",
+                    "escape, then press",
+                ] {
                     let root = tempfile::tempdir().unwrap();
                     let (mut h, _, _) = workspace(root.path());
                     h.set_size(vec2(1366., 768.) / scale);
@@ -629,20 +645,24 @@ fn keys_before_escape_stay_in_a_field_and_keys_after_it_reach_the_map() {
                     } else {
                         elevation_button(&mut h, pos, false);
                     }
-                    if order == "escape first" {
+                    let escape_first = order.starts_with("escape");
+                    if escape_first {
                         queue_key(&mut h, egui::Key::Escape);
                     }
                     queue_key(&mut h, shortcut);
                     if order == "split" {
                         h.run();
                     }
-                    if order != "escape first" {
+                    if order == "escape, then press" {
+                        elevation_button(&mut h, pos, true);
+                    }
+                    if !escape_first {
                         queue_key(&mut h, egui::Key::Escape);
                     }
                     h.run();
                     let case = format!("{scale}× field {field} {shortcut:?} {order}");
                     let s = &h.state().session;
-                    if order == "escape first" {
+                    if escape_first {
                         assert_eq!(floors(&h), 0, "{case}");
                         assert_eq!(s.revision(), 1, "{case}");
                         assert_eq!(s.clipboard().is_some(), shortcut == egui::Key::X, "{case}");

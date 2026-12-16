@@ -271,8 +271,10 @@ fn pressed_number(ctx: &egui::Context, editor: &Editor) -> Option<egui::Response
 /// A field owns an update's keys from its start if it was focused or still pressed
 /// then, or else from its own press or click, until Escape or a click elsewhere ends
 /// its focus, or a number field's press moves too far for a click and is released.
-/// Tab or a focus request gives the rest to the widget egui focuses next. Returns
-/// the field owning the start, and a pressed one with the events it owns.
+/// Escape can't end a number field's ownership while its button is down. Tab or a
+/// focus request gives the rest to the widget egui focuses next. Returns the field
+/// owning the start, a pressed one with the events it owns, and the events during
+/// which a number field's button is down.
 // Egui clears focus on Escape before shortcuts run, and DragValue takes focus
 // only when drawn after its click. Egui hit-tests a batch where it ends, so a
 // number field owns from the first click event; Find, from its own press.
@@ -281,7 +283,11 @@ fn field_ownership(
     editor: &Editor,
     number: Option<&egui::Response>,
     could_click: bool,
-) -> (Option<egui::Rect>, Option<(egui::Rect, Range<usize>)>) {
+) -> (
+    Option<egui::Rect>,
+    Option<(egui::Rect, Range<usize>)>,
+    Range<usize>,
+) {
     let focused = editor
         .number_fields
         .iter()
@@ -294,16 +300,14 @@ fn field_ownership(
         });
     let buttons = primary_buttons(ctx);
     let starts_with_press = buttons.first().is_some_and(|&(_, down, _)| down);
+    let release = buttons
+        .iter()
+        .find(|&&(_, down, _)| !down)
+        .map_or(usize::MAX, |&(at, ..)| at);
     let pressed = number
         .map(|field| {
-            let drag_end = buttons
-                .iter()
-                .find(|&&(_, down, _)| !down)
-                .filter(|_| !could_click);
-            (
-                field.interact_rect,
-                0..drag_end.map_or(usize::MAX, |&(at, ..)| at),
-            )
+            let drag_end = if could_click { usize::MAX } else { release };
+            (field.interact_rect, 0..drag_end)
         })
         .or_else(|| {
             let find = ctx.read_response(crate::workspace::find_id())?;
@@ -318,7 +322,9 @@ fn field_ownership(
     let held = number
         .filter(|_| !starts_with_press)
         .map(|field| field.interact_rect);
-    (focused.or(held), pressed)
+    let press = if starts_with_press { buttons[0].0 } else { 0 };
+    let down = number.map_or(0..0, |_| press..release);
+    (focused.or(held), pressed, down)
 }
 
 // DragValue takes focus only from its click. Keys typed while its button is down
@@ -441,7 +447,7 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
         return;
     }
     let could_click = ctx.input(|i| i.pointer.could_any_button_be_click());
-    let (mut owner, pressed) = field_ownership(ctx, editor, number.as_ref(), could_click);
+    let (mut owner, pressed, down) = field_ownership(ctx, editor, number.as_ref(), could_click);
     if pressed.is_some() {
         claim_opening_keys(ctx, editor);
     }
@@ -478,7 +484,7 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
                     owner = None;
                 }
             }
-            if crate::workspace::escape_press(event) {
+            if crate::workspace::escape_press(event) && !down.contains(&at) {
                 owner = None;
             }
             // Egui moves focus for these only while drawing, after shortcuts run.
