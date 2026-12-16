@@ -16,6 +16,7 @@ mod workspace;
 
 use bdrpg::project::MapId;
 use bdrpg::spatial::Elevation;
+use bevy::input::mouse::MouseButton;
 use bevy::prelude::*;
 use bevy::window::{
     PresentMode, PrimaryWindow, RawHandleWrapper, RequestRedraw, WindowCloseRequested, WindowEvent,
@@ -431,6 +432,7 @@ fn ui(
     mut editor: ResMut<Editor>,
     window: Single<(Entity, &Window, Option<&RawHandleWrapper>), With<PrimaryWindow>>,
     keys: Option<Res<input::HeldKeys>>,
+    mouse: Option<Res<ButtonInput<MouseButton>>>,
     mut window_events: MessageReader<WindowEvent>,
     mut exit: MessageWriter<AppExit>,
 ) -> Result {
@@ -484,7 +486,13 @@ fn ui(
     ) {
         root.disable();
     }
+    editor.play.set_native_mouse_held(
+        mouse
+            .as_deref()
+            .map(|buttons| buttons.get_pressed().next().is_some()),
+    );
     workspace::show(&mut root, editor);
+    editor.play.set_native_mouse_held(None);
     dialogs::show(&ctx, editor, parent);
     if editor.quit {
         exit.write(AppExit::Success);

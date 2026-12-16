@@ -13,6 +13,7 @@ pub(crate) struct Playback {
     walk: Option<Walk>,
     speed: f64,
     pointer: PreviewPointer,
+    native_mouse_held: Option<bool>,
 }
 
 impl Default for Playback {
@@ -21,6 +22,7 @@ impl Default for Playback {
             walk: None,
             speed: 1.,
             pointer: PreviewPointer::default(),
+            native_mouse_held: None,
         }
     }
 }
@@ -383,6 +385,7 @@ impl Walk {
         &mut self,
         buttons: [&egui::Response; 3],
         cancelled_primary: bool,
+        native_mouse_held: Option<bool>,
     ) -> Option<egui::Id> {
         use egui::{Event, Key, PointerButton::Primary};
         let held = self.paused_press.take();
@@ -392,6 +395,8 @@ impl Walk {
         let clicked = button.clicked();
         let pointer_clicked = button.clicked_by(Primary);
         let focused = button.has_focus();
+        // An emulated touch-up can clear egui's primary bit while the real mouse is still held.
+        let mouse_held = native_mouse_held == Some(true);
         let accepted = button.ctx.input(|i| {
             if !button.enabled()
                 || !i.focused
@@ -409,7 +414,12 @@ impl Walk {
             {
                 return false;
             }
-            if cancelled_primary && held.is_none() && clicked && !pointer_clicked {
+            if cancelled_primary
+                && native_mouse_held == Some(false)
+                && held.is_none()
+                && clicked
+                && !pointer_clicked
+            {
                 return i.has_accesskit_action_request(button.id, egui::accesskit::Action::Click)
                     || (focused
                         && i.raw.events.iter().any(|event| {
@@ -431,7 +441,7 @@ impl Walk {
                     .iter()
                     .any(|e| matches!(e, Event::Touch { .. }))
             {
-                if held.is_some_and(|p| p.button != button.id || p.touch.is_none()) {
+                if mouse_held || held.is_some_and(|p| p.button != button.id || p.touch.is_none()) {
                     return false;
                 }
                 return match paused_touch(i, button.interact_rect, held.and_then(|p| p.touch)) {
@@ -467,7 +477,10 @@ impl Walk {
                     touch: None,
                 });
             }
-            clicked && !i.pointer.any_down() && (!i.pointer.primary_released() || pressed_here)
+            clicked
+                && !mouse_held
+                && !i.pointer.any_down()
+                && (!i.pointer.primary_released() || pressed_here)
         });
         accepted.then(|| {
             button.surrender_focus();
@@ -482,6 +495,7 @@ impl Walk {
         selection: Option<Target>,
         allowed: bool,
         cancelled_primary: bool,
+        native_mouse_held: Option<bool>,
     ) -> (bool, bool, String) {
         if ui.available_width() < 170. {
             ui.spacing_mut().item_spacing.x = 4.;
@@ -497,7 +511,11 @@ impl Walk {
                 ui.add_enabled(allowed && target.is_ok(), Button::new("Teleport"))
             })
             .inner;
-        let command = self.paused_click([&stop, &resume, &button], allowed && cancelled_primary);
+        let command = self.paused_click(
+            [&stop, &resume, &button],
+            allowed && cancelled_primary,
+            native_mouse_held,
+        );
         let hint = match target {
             Ok(mut player) => {
                 let id = player.node.0;
@@ -584,6 +602,10 @@ impl Walk {
 }
 
 impl Playback {
+    pub(crate) fn set_native_mouse_held(&mut self, mouse_held: Option<bool>) {
+        self.native_mouse_held = mouse_held;
+    }
+
     pub(crate) fn speed_menu(&mut self, ui: &mut Ui) {
         let title = format!("Preview movement speed · {}×", self.speed);
         ui.menu_button(title, |ui| {
@@ -702,6 +724,7 @@ impl Playback {
         allow_input: bool,
     ) {
         let frame = ui.ctx().cumulative_frame_nr();
+        let native_mouse_held = self.native_mouse_held;
         let cancelled_primary = ui.input(|i| self.pointer.cancelled_primary(frame, i));
         let Some(walk) = &mut self.walk else {
             if let Some(player) = launch(ui, session, selection) {
@@ -720,6 +743,7 @@ impl Playback {
                         selection,
                         allow_input,
                         cancelled_primary,
+                        native_mouse_held,
                     );
                     return (resume, stop, Some(hint));
                 }

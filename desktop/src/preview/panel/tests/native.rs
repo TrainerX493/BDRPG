@@ -1,7 +1,9 @@
 use super::{playing, run_hall, Editor, Player, Walk};
 use bevy::input::{
     keyboard::{Key, KeyCode, KeyboardFocusLost, KeyboardInput, NativeKey},
+    mouse::{mouse_button_input_system, MouseButton, MouseButtonInput},
     touch::{TouchInput, TouchPhase},
+    ButtonInput,
     ButtonState::{self, Pressed, Released},
 };
 use bevy::prelude::{
@@ -32,8 +34,10 @@ impl Preview {
         app.add_message::<KeyboardInput>()
             .add_message::<KeyboardFocusLost>()
             .add_message::<WindowEvent>()
+            .add_message::<MouseButtonInput>()
             .add_message::<EguiInputEvent>()
             .add_message::<EguiFileDragAndDropMessage>()
+            .init_resource::<ButtonInput<MouseButton>>()
             .init_resource::<EguiGlobalSettings>()
             .init_resource::<EguiUserTextures>()
             .init_resource::<ModifierKeysState>()
@@ -53,6 +57,7 @@ impl Preview {
             .add_systems(
                 PreUpdate,
                 (
+                    mouse_button_input_system.before(EguiInputSet::InitReading),
                     write_modifiers_keys_state_system.in_set(EguiInputSet::InitReading),
                     write_egui_input_system.in_set(EguiInputSet::WriteEguiEvents),
                 ),
@@ -113,6 +118,9 @@ impl Preview {
                 }
                 WindowEvent::TouchInput(touch) => {
                     world.write_message(*touch);
+                }
+                WindowEvent::MouseButtonInput(mouse) => {
+                    world.write_message(*mouse);
                 }
                 WindowEvent::WindowFocused(focus) => {
                     world.get_mut::<Window>(self.window).unwrap().focused = focus.focused;
@@ -282,6 +290,39 @@ impl Preview {
     }
 }
 
+impl Preview {
+    fn with_mouse(mut self) -> Self {
+        self.app.add_systems(
+            PreUpdate,
+            bevy_egui::input::write_pointer_moved_and_button_messages_system
+                .in_set(EguiInputSet::FocusContext),
+        );
+        self
+    }
+
+    fn mouse(&mut self, at: egui::Pos2, state: ButtonState) {
+        self.step([
+            WindowEvent::CursorMoved(bevy::window::CursorMoved {
+                window: self.window,
+                position: Vec2::new(at.x, at.y),
+                delta: None,
+            }),
+            WindowEvent::MouseButtonInput(MouseButtonInput {
+                window: self.window,
+                state,
+                button: MouseButton::Left,
+            }),
+        ]);
+    }
+
+    fn mouse_held(&self) -> bool {
+        self.app
+            .world()
+            .resource::<ButtonInput<MouseButton>>()
+            .pressed(MouseButton::Left)
+    }
+}
+
 #[test]
 fn native_touch_can_use_the_preview_controls() {
     for split in [true, false] {
@@ -444,6 +485,74 @@ fn preview_button_id(p: &mut Preview, label: &str) -> egui::Id {
     p.step([p.touch(6, TouchPhase::Ended, p.image().center())]);
     assert_eq!(p.playback_state(), Some((1, true)));
     id
+}
+
+#[test]
+fn native_mouse_up_unblocks_preview_after_touch_cancel() {
+    use TouchPhase::{Canceled, Ended, Started};
+    let root = tempfile::tempdir().unwrap();
+    let mut p = touch_preview(root.path(), true).with_mouse();
+    let target = preview_button_id(&mut p, "Teleport");
+    let image = p.image().center();
+    let teleport = p.position("Teleport");
+    let ctx = preview_context(&mut p);
+    let paused = Some((1, true));
+
+    p.mouse(image, Pressed);
+    p.step([p.touch(6, Started, image)]);
+    p.step([p.touch(6, Ended, image)]);
+    assert!(p.mouse_held());
+    assert!(ctx.input(|i| !i.any_touches() && !i.pointer.primary_down()));
+    p.pointer([access_click(target)]);
+    assert_eq!(
+        p.playback_state(),
+        paused,
+        "touch End did not release the mouse"
+    );
+
+    p.step([p.touch(7, Started, teleport)]);
+    p.step([p.touch(7, Canceled, teleport)]);
+    p.step([]);
+    assert!(p.mouse_held());
+    assert!(ctx.input(|i| !i.any_touches() && i.pointer.primary_down()));
+    p.pointer([access_click(target)]);
+    assert_eq!(
+        p.playback_state(),
+        paused,
+        "touch Cancel did not release the mouse"
+    );
+
+    p.mouse(image, Released);
+    assert!(!p.mouse_held());
+    assert_eq!(
+        p.playback_state(),
+        paused,
+        "the real mouse-up is not a command"
+    );
+    p.pointer([access_click(target)]);
+    assert_eq!(p.playback_state(), Some((3, true)));
+    assert!(!p.editor().session.unsaved() && !p.editor().session.can_undo());
+}
+
+#[test]
+fn native_split_mouse_click_still_runs_the_bound_paused_command() {
+    for (label, expected) in [
+        ("Resume", Some((1, false))),
+        ("Stop", None),
+        ("Teleport", Some((3, true))),
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let mut p = touch_preview(root.path(), true).with_mouse();
+        let at = p.position(label);
+        p.mouse(at, Pressed);
+        assert!(p.mouse_held());
+        assert_eq!(p.playback_state(), Some((1, true)), "{label} on press");
+        assert!(p.walk().paused_press.is_some_and(|p| p.touch.is_none()));
+        p.mouse(at, Released);
+        assert!(!p.mouse_held());
+        assert_eq!(p.playback_state(), expected, "{label} on release");
+        assert!(!p.editor().session.unsaved());
+    }
 }
 
 #[test]
