@@ -1,0 +1,431 @@
+{
+  "phase": "interrupt",
+  "case": [
+    "after",
+    "small",
+    "fit"
+  ],
+  "grant": "ad6eb4b87759b69b54c7a96be611347d7aa14d9135d711d5480376e729d24cf6",
+  "pins": "750e07a8e33d1e1c0ecf1fe15d3e69ee1791afe9668e36d93d8b42d16352feda",
+  "pin": {
+    "base": "48c285731f02c27a698f4099722a601eeccac76c",
+    "head": "80623e5449b4b2e90029f0cd1f3895c12ffa37f6",
+    "tree": "8754b7331fe72c0cec6287b51ec790e7f84f3da9",
+    "dirty": false,
+    "stock_default_release": true,
+    "lock_sha256": "f9fce6d72fec55eeea8586edb90814495fd4ef4c6324bb07a0e8d3bbe68e2eae",
+    "sha256": "df63b42b3575bc32152a66aebf59a0586191f7524703a5740767dfb9547959f8",
+    "build_log_sha256": "76b6663bacc4df9ed038070591a374626f8be1f1f45b756af269e0af25d5f007",
+    "build": "Rust 1.100.1; CARGO_BUILD_JOBS=2 CARGO_NET_OFFLINE=true; systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- cargo build --manifest-path desktop/Cargo.toml --release --locked --offline",
+    "prior_release_head": "ad18a045a32d3b9c22a4674368906f79553a647d"
+  },
+  "runner": "f53372fbdf4676730807aaf4c77dd831a86515e0e7aa8cb7fe41fd16cacf93dc",
+  "seat": "c5e95b8eca6e0f074d01761af713c9eb53c3efa19a9777b87457c1ce8969b8bd",
+  "args": [
+    "Landing",
+    "--map",
+    "1",
+    "--elevation",
+    "0",
+    "--view",
+    "0.5,-0.5,76",
+    "--grid",
+    "on",
+    "--generated-walls",
+    "on",
+    "--color-elevations",
+    "on",
+    "--size",
+    "1366x768",
+    "--scale",
+    "1.5"
+  ],
+  "rect": {
+    "x": 277,
+    "y": 156,
+    "width": 1366,
+    "height": 768
+  },
+  "plan": "d6a2a9506fc0719cb60450e22113a959a19d1f4ab0e59b18c57978104be38699",
+  "fixture_sha256": "ea22c78a2e01afa1aef016812edbf6859e6cc0185e14348faf0d9f5e3086f652",
+  "unchanged": true,
+  "positions": {
+    "play": [
+      1059,
+      91
+    ],
+    "outliner": [
+      152,
+      92
+    ],
+    "pause": [
+      1064,
+      92
+    ],
+    "find": [
+      98,
+      150
+    ],
+    "row": [
+      86,
+      239
+    ],
+    "teleport": [
+      1236,
+      91
+    ],
+    "resume": [
+      1075,
+      91
+    ],
+    "stop": [
+      1135,
+      92
+    ]
+  },
+  "events": [
+    {
+      "label": "play",
+      "op": "m",
+      "a": 1336,
+      "b": 247,
+      "sent_ns": 5945509824,
+      "ack_ns": 5945809845
+    },
+    {
+      "label": "play",
+      "op": "b",
+      "a": 272,
+      "b": 1,
+      "sent_ns": 6041975323,
+      "ack_ns": 6042040110
+    },
+    {
+      "label": "play",
+      "op": "b",
+      "a": 272,
+      "b": 0,
+      "sent_ns": 6118367452,
+      "ack_ns": 6118451938
+    },
+    {
+      "label": "outliner",
+      "op": "m",
+      "a": 429,
+      "b": 248,
+      "sent_ns": 6533143733,
+      "ack_ns": 6533409784
+    },
+    {
+      "label": "outliner",
+      "op": "b",
+      "a": 272,
+      "b": 1,
+      "sent_ns": 6629385875,
+      "ack_ns": 6629456570
+    },
+    {
+      "label": "outliner",
+      "op": "b",
+      "a": 272,
+      "b": 0,
+      "sent_ns": 6705723484,
+      "ack_ns": 6705781341
+    },
+    {
+      "label": "right",
+      "op": "k",
+      "a": 106,
+      "b": 1,
+      "sent_ns": 7125358897,
+      "ack_ns": 7125419359
+    },
+    {
+      "label": "right",
+      "op": "k",
+      "a": 106,
+      "b": 0,
+      "sent_ns": 7174629098,
+      "ack_ns": 7174682759
+    },
+    {
+      "label": "pause",
+      "op": "m",
+      "a": 1341,
+      "b": 248,
+      "sent_ns": 7602436917,
+      "ack_ns": 7602811782
+    },
+    {
+      "label": "right",
+      "op": "k",
+      "a": 106,
+      "b": 1,
+      "sent_ns": 7698814328,
+      "ack_ns": 7698883648
+    },
+    {
+      "label": "right",
+      "op": "k",
+      "a": 106,
+      "b": 0,
+      "sent_ns": 7748139580,
+      "ack_ns": 7748198395
+    },
+    {
+      "label": "pause",
+      "op": "b",
+      "a": 272,
+      "b": 1,
+      "sent_ns": 7749071667,
+      "ack_ns": 7749119149
+    },
+    {
+      "label": "pause",
+      "op": "b",
+      "a": 272,
+      "b": 0,
+      "sent_ns": 7825373344,
+      "ack_ns": 7825435971
+    },
+    {
+      "label": "find",
+      "op": "m",
+      "a": 375,
+      "b": 306,
+      "sent_ns": 8229016498,
+      "ack_ns": 8229241843
+    },
+    {
+      "label": "find",
+      "op": "b",
+      "a": 272,
+      "b": 1,
+      "sent_ns": 8325482707,
+      "ack_ns": 8325553508
+    },
+    {
+      "label": "find",
+      "op": "b",
+      "a": 272,
+      "b": 0,
+      "sent_ns": 8401832068,
+      "ack_ns": 8401899113
+    },
+    {
+      "label": "2",
+      "op": "k",
+      "a": 3,
+      "b": 1,
+      "sent_ns": 8758226373,
+      "ack_ns": 8758291839
+    },
+    {
+      "label": "2",
+      "op": "k",
+      "a": 3,
+      "b": 0,
+      "sent_ns": 8807591642,
+      "ack_ns": 8807674952
+    },
+    {
+      "label": "row",
+      "op": "m",
+      "a": 363,
+      "b": 395,
+      "sent_ns": 9298990419,
+      "ack_ns": 9299057532
+    },
+    {
+      "label": "row",
+      "op": "b",
+      "a": 272,
+      "b": 1,
+      "sent_ns": 9395451601,
+      "ack_ns": 9395526655
+    },
+    {
+      "label": "row",
+      "op": "b",
+      "a": 272,
+      "b": 0,
+      "sent_ns": 9471836139,
+      "ack_ns": 9471910304
+    },
+    {
+      "label": "teleport",
+      "op": "m",
+      "a": 1513,
+      "b": 247,
+      "sent_ns": 9874937292,
+      "ack_ns": 9875173680
+    },
+    {
+      "label": "teleport",
+      "op": "b",
+      "a": 272,
+      "b": 1,
+      "sent_ns": 10026561712,
+      "ack_ns": 10026647532
+    },
+    {
+      "label": "teleport",
+      "op": "b",
+      "a": 272,
+      "b": 0,
+      "sent_ns": 10162941467,
+      "ack_ns": 10163012951
+    },
+    {
+      "label": "left",
+      "op": "k",
+      "a": 105,
+      "b": 1,
+      "sent_ns": 10771803126,
+      "ack_ns": 10771858304
+    },
+    {
+      "label": "left",
+      "op": "k",
+      "a": 105,
+      "b": 0,
+      "sent_ns": 10821110795,
+      "ack_ns": 10821173894
+    },
+    {
+      "label": "resume",
+      "op": "m",
+      "a": 1352,
+      "b": 247,
+      "sent_ns": 11278608817,
+      "ack_ns": 11278925894
+    },
+    {
+      "label": "resume",
+      "op": "b",
+      "a": 272,
+      "b": 1,
+      "sent_ns": 11375027733,
+      "ack_ns": 11375148930
+    },
+    {
+      "label": "resume",
+      "op": "b",
+      "a": 272,
+      "b": 0,
+      "sent_ns": 11451292287,
+      "ack_ns": 11451413730
+    },
+    {
+      "label": "stop",
+      "op": "m",
+      "a": 1412,
+      "b": 248,
+      "sent_ns": 12255994468,
+      "ack_ns": 12256229494
+    },
+    {
+      "label": "stop",
+      "op": "b",
+      "a": 272,
+      "b": 1,
+      "sent_ns": 12352394558,
+      "ack_ns": 12352515737
+    },
+    {
+      "label": "stop",
+      "op": "b",
+      "a": 272,
+      "b": 0,
+      "sent_ns": 12428956142,
+      "ack_ns": 12429015606
+    }
+  ],
+  "shots": {
+    "start": {
+      "begin_ns": 5586775349,
+      "end_ns": 5615290262,
+      "cursor": false,
+      "sha256": "3f5bda799192cd17995fc86fefce2a1aec28f6075ec041d7845082cd20b77fd7"
+    },
+    "north": {
+      "begin_ns": 6475703644,
+      "end_ns": 6512114305,
+      "cursor": false,
+      "sha256": "05a2e7a278873abc4282dc453ea3c57bf904c01b7dbec6980880ddf6067c870b"
+    },
+    "running": {
+      "begin_ns": 7063120372,
+      "end_ns": 7092859587,
+      "cursor": false,
+      "sha256": "599e596b57fe8b4e8070919a815d63dcb54690d8a808d4d14a0b5e3cfaf065e8"
+    },
+    "east": {
+      "begin_ns": 7572016043,
+      "end_ns": 7600151000,
+      "cursor": false,
+      "sha256": "7598fe1257a28301abdd4a7c6c7b0e676b39698757ce03dc9090beb0bca5b2a4"
+    },
+    "paused": {
+      "begin_ns": 8182642700,
+      "end_ns": 8211471123,
+      "cursor": false,
+      "sha256": "f267bdc10b4d5120d8f24ed64c9478bb9c5098d05019b895dddfc0a72ee934f5"
+    },
+    "filtered": {
+      "begin_ns": 9205690607,
+      "end_ns": 9250070671,
+      "cursor": false,
+      "sha256": "527617c8b3597e8b800213175fca05dee5d2650157d0ebe0d3c4cffad3bf7d71"
+    },
+    "target": {
+      "begin_ns": 9829163813,
+      "end_ns": 9858109056,
+      "cursor": false,
+      "sha256": "c6e4be11c2fa09c6d2d30befae0ab0e6cd6cd3bb3bebe2d8743fd14018f94c95"
+    },
+    "hover": {
+      "begin_ns": 9971936157,
+      "end_ns": 10023767873,
+      "cursor": true,
+      "sha256": "cd1bdff80884b58aaa3548dc635a000d1bedd00e150edaae551409af984a7490"
+    },
+    "press": {
+      "begin_ns": 10083920999,
+      "end_ns": 10117263638,
+      "cursor": true,
+      "sha256": "50c8400408e4be4053d487c0ecbcb11788294cbc7109452a80c616ccf4b9bac3"
+    },
+    "release": {
+      "begin_ns": 10280081379,
+      "end_ns": 10309564684,
+      "cursor": true,
+      "sha256": "24ea71a38d63e86aa72e00e26b201211c3f4758b0ce3206be46c7e24379141c3"
+    },
+    "settled": {
+      "begin_ns": 10734981655,
+      "end_ns": 10769391284,
+      "cursor": false,
+      "sha256": "24ea71a38d63e86aa72e00e26b201211c3f4758b0ce3206be46c7e24379141c3"
+    },
+    "paused-left": {
+      "begin_ns": 11218349036,
+      "end_ns": 11258248230,
+      "cursor": false,
+      "sha256": "24ea71a38d63e86aa72e00e26b201211c3f4758b0ce3206be46c7e24379141c3"
+    },
+    "resumed": {
+      "begin_ns": 12208766729,
+      "end_ns": 12237825265,
+      "cursor": false,
+      "sha256": "4f485953717544fe29756f856154a530521aba346ef111d181c7e6f96f5ae4fb"
+    },
+    "stopped": {
+      "begin_ns": 12786383473,
+      "end_ns": 12815361667,
+      "cursor": false,
+      "sha256": "22baa9c314b9d721cb4468124e05629b8918b4a5d7a2db37df42c555d8eb0241"
+    }
+  },
+  "state_readback": "requires visual inspection"
+}

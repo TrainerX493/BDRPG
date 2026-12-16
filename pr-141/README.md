@@ -1,0 +1,9 @@
+# #141 R1b mouse replay
+
+[Open the six full native pairs](report.html). The base side is the exact already-captured 48c28573 stock editor, whose paused toolbar has no Teleport. Every revised side was recaptured from clean 80623e54 with the same fixture, measured pointer positions, two settled turns and Pause. The fixtures are synthetic and were unchanged by every replay.
+
+Pause at #1 facing South, select #2, and release Teleport. The revised build moves the gold marker and camera to #2 and stays paused, facing South. The orange route warning pertains to walking on the route; #2 still has enough room to stand in the exact-fit control. Another millimeter of body height leaves the actor at #1 with “#2: No room to stand.” The upper stack, stepped and cardinal-v2 controls also retain the earlier behavior. Stop still shows Start #1.
+
+[Non-regression readback](non-regression.json) compares held press, sampled release, settled Pause, attempted Left, Resume and Stop against the first implementation (ad18a045), with exact pixel counts and proof hashes. The separately captured [interrupted turn](interrupted-turn/readback.json) distinguishes a held oblique camera from the settled South landing after Teleport. Window profiles: 1280×720 at editor UI 1× and 1366×768 at UI 1.5×, both on a separate 1920×1080 output at 1.0. Stock dark appearance, no random seed, Vulkan on Intel Iris Xe/Mesa 26.3.1. Native originals are not cropped or redrawn.
+
+This is mouse-path evidence, not evidence from a physical mouse or touchscreen. The normal touchscreen Ended behavior is covered separately by Bevy TouchInput tests. The release frames are samples after compositor input acknowledgement, not the first app draw or proof of numerical eye height. No new phone clip: the earlier pinned clip remains labeled as the original implementation.

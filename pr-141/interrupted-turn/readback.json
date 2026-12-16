@@ -1,0 +1,20 @@
+{
+  "head": "80623e5449b4b2e90029f0cd1f3895c12ffa37f6",
+  "right_press_to_pause_release_ms": 126.559016,
+  "camera_roi_xyxy": [
+    1041,
+    128,
+    1347,
+    285
+  ],
+  "camera_interior_sha256": {
+    "paused": "5fe78e7302b02936e6d061759fde17f5bb250fee6169a2c15ad86eabca3429dc",
+    "press": "5fe78e7302b02936e6d061759fde17f5bb250fee6169a2c15ad86eabca3429dc",
+    "release": "75faa4ea60a864005605b3731c701f4dc131ce51366b3f2116e957482cabd09d",
+    "settled": "75faa4ea60a864005605b3731c701f4dc131ce51366b3f2116e957482cabd09d",
+    "paused-left": "75faa4ea60a864005605b3731c701f4dc131ce51366b3f2116e957482cabd09d",
+    "resumed": "75faa4ea60a864005605b3731c701f4dc131ce51366b3f2116e957482cabd09d"
+  },
+  "matched_main_landing": true,
+  "observation": "Oblique pose stopped at #1 with logical South already committed. Teleport cuts to #2 and to the exact settled South camera; no stale turn on Resume."
+}

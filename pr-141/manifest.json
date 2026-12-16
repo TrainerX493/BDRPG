@@ -1,0 +1,82 @@
+{
+  "title": "Paused Preview teleport: revised stock mouse replay",
+  "base": "48c285731f02c27a698f4099722a601eeccac76c",
+  "after": "80623e5449b4b2e90029f0cd1f3895c12ffa37f6",
+  "createdAt": "2026-12-16T14:07:17.191545+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "graded-landing-1280x720",
+      "name": "Graded landing 1280x720",
+      "note": "1x UI. The old toolbar has no Teleport. The revised Preview lands on #2 and stays paused, facing South.",
+      "before": "before/graded-landing-1280x720.png",
+      "after": "after/graded-landing-1280x720.png",
+      "beforeSHA256": "92361b6016a2a4503f08c2f7d95576f744fe675d5165200f0199a9aa456ccb18",
+      "afterSHA256": "7444f823f2b36569041e79bc83e272b7e4da99154084b6734a7bd2106e075f73",
+      "identical": false,
+      "changedPercent": 2.32,
+      "diff": "diff/graded-landing-1280x720.png"
+    },
+    {
+      "id": "graded-landing-1366x768",
+      "name": "Graded landing 1366x768",
+      "note": "1.5x UI. The gold marker moves north one cell without turning. The orange route warning is about walking, not about standing on #2.",
+      "before": "before/graded-landing-1366x768.png",
+      "after": "after/graded-landing-1366x768.png",
+      "beforeSHA256": "9207176377a7e21375a8849fd633027e80643a3fd8b9a9e6dcd908a52afdc0b8",
+      "afterSHA256": "24ea71a38d63e86aa72e00e26b201211c3f4758b0ce3206be46c7e24379141c3",
+      "identical": false,
+      "changedPercent": 4.57,
+      "diff": "diff/graded-landing-1366x768.png"
+    },
+    {
+      "id": "low-ceiling-1366x768",
+      "name": "Low ceiling 1366x768",
+      "note": "1.5x UI. One additional millimeter of body height: #2 cannot stand. Teleport is disabled and the actor remains at #1.",
+      "before": "before/low-ceiling-1366x768.png",
+      "after": "after/low-ceiling-1366x768.png",
+      "beforeSHA256": "5888ed65dde884d60c6bfd20fc1751821c9681f0d9af09a9fc038785fb01c574",
+      "afterSHA256": "bfa8d6c9e53e9ee7e636b098e866ba488ac48d17d06f4857b9413dc9ff87fa4b",
+      "identical": false,
+      "changedPercent": 0.11,
+      "diff": "diff/low-ceiling-1366x768.png"
+    },
+    {
+      "id": "upper-stack-1366x768",
+      "name": "Upper stack 1366x768",
+      "note": "1.5x UI. At the same (0, -1) cell, #4 (elevation 0.82) is distinct from #2 (elevation 0.06).",
+      "before": "before/upper-stack-1366x768.png",
+      "after": "after/upper-stack-1366x768.png",
+      "beforeSHA256": "cdefc0d79c17b9e38eb1294ea4e2e2dbbc12a3a5832ae8b606764739258fa300",
+      "afterSHA256": "5be8d85bf51804e1a2f7c7ce4de90d8e6c7d40eb1eceddd879be77e0470db99d",
+      "identical": false,
+      "changedPercent": 0.51,
+      "diff": "diff/upper-stack-1366x768.png"
+    },
+    {
+      "id": "stepped-control-1366x768",
+      "name": "Stepped control 1366x768",
+      "note": "1.5x UI. With Smooth uphill off, the same taller body fits on #2.",
+      "before": "before/stepped-control-1366x768.png",
+      "after": "after/stepped-control-1366x768.png",
+      "beforeSHA256": "ed95d3a06626358f03f09c2032b9db97d5287036d62144c2edb5ecafef697aab",
+      "afterSHA256": "9e5c59374d21be1e4d1cb17635c7b78b89236e2956ca1605b88ac16dc125c1ed",
+      "identical": false,
+      "changedPercent": 4.54,
+      "diff": "diff/stepped-control-1366x768.png"
+    },
+    {
+      "id": "cardinal-v2-1280x720",
+      "name": "Cardinal v2 1280x720",
+      "note": "1x UI. The older flat project reaches #2 without saving or migrating.",
+      "before": "before/cardinal-v2-1280x720.png",
+      "after": "after/cardinal-v2-1280x720.png",
+      "beforeSHA256": "06680519ec42580dc719486ea006c72735b088005af0c0ece516d33d4b2a680b",
+      "afterSHA256": "4a5ba4b10543a6a79b0cb23ee2041044e2dc0e0a45d3cc9755df051c9dd2f907",
+      "identical": false,
+      "changedPercent": 2.11,
+      "diff": "diff/cardinal-v2-1280x720.png"
+    }
+  ]
+}

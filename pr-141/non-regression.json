@@ -1,0 +1,411 @@
+{
+  "original_candidate": "ad18a045a32d3b9c22a4674368906f79553a647d",
+  "revised_candidate": "80623e5449b4b2e90029f0cd1f3895c12ffa37f6",
+  "renderer": {
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)",
+    "driver": "Intel open-source Mesa driver",
+    "driver_version": "Mesa 26.3.1-arch1.3",
+    "backend": "Vulkan"
+  },
+  "evidence": "Same calibrated left-pointer inputs across all runs; base native capture reused exactly, not a reconstructed or relabeled after.",
+  "pointer_result": "The marker, camera, and status ROIs (and stopped Start label ROI) matched the prior candidate exactly.",
+  "cases": [
+    {
+      "size": "desk",
+      "fixture": "fit",
+      "base_sha256": "92361b6016a2a4503f08c2f7d95576f744fe675d5165200f0199a9aa456ccb18",
+      "frames": {
+        "press": {
+          "old_sha256": "0145cef6f384d0ac0bb3d231c7f3542657eec37fdafa0c2a8c5346fe9acfb178",
+          "r1b_sha256": "0145cef6f384d0ac0bb3d231c7f3542657eec37fdafa0c2a8c5346fe9acfb178",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "release": {
+          "old_sha256": "7444f823f2b36569041e79bc83e272b7e4da99154084b6734a7bd2106e075f73",
+          "r1b_sha256": "7444f823f2b36569041e79bc83e272b7e4da99154084b6734a7bd2106e075f73",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "settled": {
+          "old_sha256": "7444f823f2b36569041e79bc83e272b7e4da99154084b6734a7bd2106e075f73",
+          "r1b_sha256": "7444f823f2b36569041e79bc83e272b7e4da99154084b6734a7bd2106e075f73",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "paused-left": {
+          "old_sha256": "7444f823f2b36569041e79bc83e272b7e4da99154084b6734a7bd2106e075f73",
+          "r1b_sha256": "7444f823f2b36569041e79bc83e272b7e4da99154084b6734a7bd2106e075f73",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "resumed": {
+          "old_sha256": "5225187bcd68bcea157dff520cfe928bd9fce996938730309abc0a020288ab80",
+          "r1b_sha256": "5225187bcd68bcea157dff520cfe928bd9fce996938730309abc0a020288ab80",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "stopped": {
+          "old_sha256": "e76a5de887bcaa7e8ff0b16933841be593b26ebf081ec989b66bf56452d3dd33",
+          "r1b_sha256": "e76a5de887bcaa7e8ff0b16933841be593b26ebf081ec989b66bf56452d3dd33",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        }
+      },
+      "roi": {
+        "map_xyxy": [
+          608,
+          335,
+          652,
+          472
+        ],
+        "camera_xyxy": [
+          1065,
+          85,
+          1265,
+          188
+        ],
+        "status_xyxy": [
+          1059,
+          195,
+          1272,
+          232
+        ]
+      },
+      "hold_ms": 136.313338,
+      "first_sample_after_up_ms": 117.025609
+    },
+    {
+      "size": "small",
+      "fixture": "fit",
+      "base_sha256": "9207176377a7e21375a8849fd633027e80643a3fd8b9a9e6dcd908a52afdc0b8",
+      "frames": {
+        "press": {
+          "old_sha256": "264ba338445b6f02c7a80b6aaa5a16b45247cbd7683f97aac06e02570459c860",
+          "r1b_sha256": "264ba338445b6f02c7a80b6aaa5a16b45247cbd7683f97aac06e02570459c860",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "release": {
+          "old_sha256": "24ea71a38d63e86aa72e00e26b201211c3f4758b0ce3206be46c7e24379141c3",
+          "r1b_sha256": "24ea71a38d63e86aa72e00e26b201211c3f4758b0ce3206be46c7e24379141c3",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "settled": {
+          "old_sha256": "24ea71a38d63e86aa72e00e26b201211c3f4758b0ce3206be46c7e24379141c3",
+          "r1b_sha256": "24ea71a38d63e86aa72e00e26b201211c3f4758b0ce3206be46c7e24379141c3",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "paused-left": {
+          "old_sha256": "24ea71a38d63e86aa72e00e26b201211c3f4758b0ce3206be46c7e24379141c3",
+          "r1b_sha256": "24ea71a38d63e86aa72e00e26b201211c3f4758b0ce3206be46c7e24379141c3",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "resumed": {
+          "old_sha256": "4f485953717544fe29756f856154a530521aba346ef111d181c7e6f96f5ae4fb",
+          "r1b_sha256": "4f485953717544fe29756f856154a530521aba346ef111d181c7e6f96f5ae4fb",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "stopped": {
+          "old_sha256": "22baa9c314b9d721cb4468124e05629b8918b4a5d7a2db37df42c555d8eb0241",
+          "r1b_sha256": "22baa9c314b9d721cb4468124e05629b8918b4a5d7a2db37df42c555d8eb0241",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        }
+      },
+      "roi": {
+        "map_xyxy": [
+          646,
+          355,
+          690,
+          555
+        ],
+        "camera_xyxy": [
+          1041,
+          128,
+          1347,
+          285
+        ],
+        "status_xyxy": [
+          1034,
+          293,
+          1354,
+          349
+        ]
+      },
+      "hold_ms": 136.565677,
+      "first_sample_after_up_ms": 117.242825
+    },
+    {
+      "size": "small",
+      "fixture": "blocked",
+      "base_sha256": "5888ed65dde884d60c6bfd20fc1751821c9681f0d9af09a9fc038785fb01c574",
+      "frames": {
+        "press": {
+          "old_sha256": "bfa8d6c9e53e9ee7e636b098e866ba488ac48d17d06f4857b9413dc9ff87fa4b",
+          "r1b_sha256": "bfa8d6c9e53e9ee7e636b098e866ba488ac48d17d06f4857b9413dc9ff87fa4b",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "release": {
+          "old_sha256": "bfa8d6c9e53e9ee7e636b098e866ba488ac48d17d06f4857b9413dc9ff87fa4b",
+          "r1b_sha256": "bfa8d6c9e53e9ee7e636b098e866ba488ac48d17d06f4857b9413dc9ff87fa4b",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "settled": {
+          "old_sha256": "bfa8d6c9e53e9ee7e636b098e866ba488ac48d17d06f4857b9413dc9ff87fa4b",
+          "r1b_sha256": "bfa8d6c9e53e9ee7e636b098e866ba488ac48d17d06f4857b9413dc9ff87fa4b",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "paused-left": {
+          "old_sha256": "bfa8d6c9e53e9ee7e636b098e866ba488ac48d17d06f4857b9413dc9ff87fa4b",
+          "r1b_sha256": "bfa8d6c9e53e9ee7e636b098e866ba488ac48d17d06f4857b9413dc9ff87fa4b",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "resumed": {
+          "old_sha256": "41794b72fcdc98b619a87903babd3d1cc6c6ecb306a5e54bf35a0e13ba6eefd0",
+          "r1b_sha256": "41794b72fcdc98b619a87903babd3d1cc6c6ecb306a5e54bf35a0e13ba6eefd0",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "stopped": {
+          "old_sha256": "fd347b1da1c56f781d65ce675b8064314a9e0fd31332fd02cc95562c2baa90ed",
+          "r1b_sha256": "fd347b1da1c56f781d65ce675b8064314a9e0fd31332fd02cc95562c2baa90ed",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        }
+      },
+      "roi": {
+        "map_xyxy": [
+          646,
+          355,
+          690,
+          555
+        ],
+        "camera_xyxy": [
+          1041,
+          128,
+          1347,
+          285
+        ],
+        "status_xyxy": [
+          1034,
+          293,
+          1354,
+          349
+        ]
+      },
+      "hold_ms": 136.386701,
+      "first_sample_after_up_ms": 117.176991
+    },
+    {
+      "size": "small",
+      "fixture": "upper",
+      "base_sha256": "cdefc0d79c17b9e38eb1294ea4e2e2dbbc12a3a5832ae8b606764739258fa300",
+      "frames": {
+        "press": {
+          "old_sha256": "507425efb9cdb957c14cfbe75079bcbb360f6ab277e267f411da8ebdbbd50fd7",
+          "r1b_sha256": "507425efb9cdb957c14cfbe75079bcbb360f6ab277e267f411da8ebdbbd50fd7",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "release": {
+          "old_sha256": "5be8d85bf51804e1a2f7c7ce4de90d8e6c7d40eb1eceddd879be77e0470db99d",
+          "r1b_sha256": "5be8d85bf51804e1a2f7c7ce4de90d8e6c7d40eb1eceddd879be77e0470db99d",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "settled": {
+          "old_sha256": "5be8d85bf51804e1a2f7c7ce4de90d8e6c7d40eb1eceddd879be77e0470db99d",
+          "r1b_sha256": "5be8d85bf51804e1a2f7c7ce4de90d8e6c7d40eb1eceddd879be77e0470db99d",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "paused-left": {
+          "old_sha256": "5be8d85bf51804e1a2f7c7ce4de90d8e6c7d40eb1eceddd879be77e0470db99d",
+          "r1b_sha256": "5be8d85bf51804e1a2f7c7ce4de90d8e6c7d40eb1eceddd879be77e0470db99d",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "resumed": {
+          "old_sha256": "37b8a7578410d5dbd8fa78eb23d63ed903ec7faecdf6624e0f0e853d9f1cacb7",
+          "r1b_sha256": "37b8a7578410d5dbd8fa78eb23d63ed903ec7faecdf6624e0f0e853d9f1cacb7",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "stopped": {
+          "old_sha256": "b18592d001498f0eaa15cb2d9a40daf22a028690819694faa841b8880a45d3a7",
+          "r1b_sha256": "b18592d001498f0eaa15cb2d9a40daf22a028690819694faa841b8880a45d3a7",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        }
+      },
+      "roi": {
+        "map_xyxy": [
+          646,
+          355,
+          690,
+          555
+        ],
+        "camera_xyxy": [
+          1041,
+          128,
+          1347,
+          285
+        ],
+        "status_xyxy": [
+          1034,
+          293,
+          1354,
+          349
+        ]
+      },
+      "hold_ms": 136.373972,
+      "first_sample_after_up_ms": 117.403949
+    },
+    {
+      "size": "small",
+      "fixture": "stepped",
+      "base_sha256": "ed95d3a06626358f03f09c2032b9db97d5287036d62144c2edb5ecafef697aab",
+      "frames": {
+        "press": {
+          "old_sha256": "5969c2f704c4871eaeddf998498a56e029a4832bde3e0b34c5d5f77740644cb8",
+          "r1b_sha256": "5969c2f704c4871eaeddf998498a56e029a4832bde3e0b34c5d5f77740644cb8",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "release": {
+          "old_sha256": "9e5c59374d21be1e4d1cb17635c7b78b89236e2956ca1605b88ac16dc125c1ed",
+          "r1b_sha256": "9e5c59374d21be1e4d1cb17635c7b78b89236e2956ca1605b88ac16dc125c1ed",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "settled": {
+          "old_sha256": "9e5c59374d21be1e4d1cb17635c7b78b89236e2956ca1605b88ac16dc125c1ed",
+          "r1b_sha256": "9e5c59374d21be1e4d1cb17635c7b78b89236e2956ca1605b88ac16dc125c1ed",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "paused-left": {
+          "old_sha256": "9e5c59374d21be1e4d1cb17635c7b78b89236e2956ca1605b88ac16dc125c1ed",
+          "r1b_sha256": "9e5c59374d21be1e4d1cb17635c7b78b89236e2956ca1605b88ac16dc125c1ed",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "resumed": {
+          "old_sha256": "c699ec60cbf3904f289197ebe9e937b7379770c6b91ac48018081017a6010f84",
+          "r1b_sha256": "c699ec60cbf3904f289197ebe9e937b7379770c6b91ac48018081017a6010f84",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "stopped": {
+          "old_sha256": "b6102b87744d3c33a3586188f6e2a4e0375ea061735f61e5682f43e914e2734b",
+          "r1b_sha256": "b6102b87744d3c33a3586188f6e2a4e0375ea061735f61e5682f43e914e2734b",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        }
+      },
+      "roi": {
+        "map_xyxy": [
+          646,
+          355,
+          690,
+          555
+        ],
+        "camera_xyxy": [
+          1041,
+          128,
+          1347,
+          285
+        ],
+        "status_xyxy": [
+          1034,
+          293,
+          1354,
+          349
+        ]
+      },
+      "hold_ms": 136.330399,
+      "first_sample_after_up_ms": 117.098977
+    },
+    {
+      "size": "desk",
+      "fixture": "classic",
+      "base_sha256": "06680519ec42580dc719486ea006c72735b088005af0c0ece516d33d4b2a680b",
+      "frames": {
+        "press": {
+          "old_sha256": "bf78de00912c27f68119841031774f119528d566a5280e017ca88b78e2c4395f",
+          "r1b_sha256": "bf78de00912c27f68119841031774f119528d566a5280e017ca88b78e2c4395f",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "release": {
+          "old_sha256": "4a5ba4b10543a6a79b0cb23ee2041044e2dc0e0a45d3cc9755df051c9dd2f907",
+          "r1b_sha256": "4a5ba4b10543a6a79b0cb23ee2041044e2dc0e0a45d3cc9755df051c9dd2f907",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "settled": {
+          "old_sha256": "4a5ba4b10543a6a79b0cb23ee2041044e2dc0e0a45d3cc9755df051c9dd2f907",
+          "r1b_sha256": "4a5ba4b10543a6a79b0cb23ee2041044e2dc0e0a45d3cc9755df051c9dd2f907",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "paused-left": {
+          "old_sha256": "4a5ba4b10543a6a79b0cb23ee2041044e2dc0e0a45d3cc9755df051c9dd2f907",
+          "r1b_sha256": "4a5ba4b10543a6a79b0cb23ee2041044e2dc0e0a45d3cc9755df051c9dd2f907",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "resumed": {
+          "old_sha256": "1214a6cd31a23ff03370939f820ba32742774728fd73679effbfbb5fccb678fe",
+          "r1b_sha256": "1214a6cd31a23ff03370939f820ba32742774728fd73679effbfbb5fccb678fe",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        },
+        "stopped": {
+          "old_sha256": "d162204576258825d0c2d80a3231824a04946cf63ab74791e9e0126d891eba32",
+          "r1b_sha256": "d162204576258825d0c2d80a3231824a04946cf63ab74791e9e0126d891eba32",
+          "changed_rgb_pixels": 0,
+          "changed_bbox_xyxy": null
+        }
+      },
+      "roi": {
+        "map_xyxy": [
+          608,
+          335,
+          652,
+          472
+        ],
+        "camera_xyxy": [
+          1065,
+          85,
+          1265,
+          188
+        ],
+        "status_xyxy": [
+          1059,
+          195,
+          1272,
+          232
+        ]
+      },
+      "hold_ms": 136.288621,
+      "first_sample_after_up_ms": 117.256459
+    }
+  ],
+  "not_shown": [
+    "physical tactile device evidence",
+    "touch interaction; exercise normal TouchInput Ended in separate engine-input tests",
+    "first app draw from sampled native release",
+    "internal pose from pixels",
+    "latency or FPS"
+  ]
+}
