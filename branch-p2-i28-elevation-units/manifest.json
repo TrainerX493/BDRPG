@@ -1,8 +1,8 @@
 {
   "title": "Read elevation in the native editor",
   "base": "b80ad6d1ebe1f6b412776f7f234a4d7dbf2b180e",
-  "after": "150b43818c507888577b02bae76164220aa24236",
-  "createdAt": "2026-12-16T00:15:17.355178+00:00",
+  "after": "b822c695a7dd3b26f2ff38ac5d36fe94a5409bd8",
+  "createdAt": "2026-12-16T00:53:34.163834+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
