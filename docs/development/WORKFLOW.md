@@ -96,10 +96,10 @@ When a change alters a route on purpose, update the expected output in the scrip
 
 ### Sources
 
-| Collection | Maintained at | Installed with | Installed revision (2026-12-08) |
+| Collection | Maintained at | Installed with | Installed revision |
 |---|---|---|---|
-| Engineering skills | Fork [TrainerX493/skills](https://github.com/TrainerX493/skills) of [mattpocock/skills](https://github.com/mattpocock/skills), clone at `~/Projects/skills` | skills.sh: canonical copies in `~/.agents/skills`, linked into `~/.claude/skills` | `723cad7` (upstream `9169c92` plus the Z-Stack hooks and a shorter `pr` body) |
-| Z-Stack | Fork [TrainerX493/z-stack](https://github.com/TrainerX493/z-stack) of [duolahypercho/z-stack](https://github.com/duolahypercho/z-stack), clone at `~/Projects/z-stack` | Claude Code plugin `z-stack@z-stack` from the fork's marketplace | `dbb124f`, version `0.7.1-fork.1` (upstream `298e2eb` plus the fork changes) |
+| Engineering skills | Fork [TrainerX493/skills](https://github.com/TrainerX493/skills) of [mattpocock/skills](https://github.com/mattpocock/skills), clone at `~/Projects/skills` | skills.sh: canonical copies in `~/.agents/skills`, linked into `~/.claude/skills` | 2026-12-08 · `723cad7` (upstream `9169c92` plus the Z-Stack hooks and a shorter `pr` body) |
+| Z-Stack | Fork [TrainerX493/z-stack](https://github.com/TrainerX493/z-stack) of [duolahypercho/z-stack](https://github.com/duolahypercho/z-stack), clone at `~/Projects/z-stack` | Claude Code plugin `z-stack@z-stack` from the fork's marketplace | 2026-12-15 · `57d2f9c`, version `0.7.1-fork.2` (upstream `298e2eb` plus the fork changes) |
 | `bdm-editor-audit` | This repository, [.claude/skills/bdm-editor-audit/](../../.claude/skills/bdm-editor-audit/) | Discovered by Claude Code in this repository only | Versioned with BDRPG |
 
 Each fork's `FORK.md` lists its changes and update steps. Both forks are public, so they hold only project-neutral changes; BDRPG-specific rules live in [docs/agents/](../agents/). The engineering-skill hooks act only in repositories with `docs/agents/z-stack.md`, so other projects keep upstream behavior. The Z-Stack fork's changes apply everywhere but are generic: native-app capture guidance, commit-pinned links and no bundled provider (its `FORK.md` lists them). Each clone's `upstream` remote is fetch-only. Never push to the original authors' repositories.
