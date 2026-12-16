@@ -1,0 +1,80 @@
+{
+  "base": "203088bb9cc3a0b2b6fde96f3bbbbfc16d533155",
+  "after": "3261c7e4d1baa5477fddd7b4b8c72b10886e287f",
+  "builds": {
+    "before": {
+      "tree": "3523de3b07c7ad219c7b2c3cf227e77ffd4dd308",
+      "clean": true,
+      "executableSha256": "cd509c41898027bc699c0643fd86723dcef5c6eed04ae8515c51fc7a992cf027"
+    },
+    "after": {
+      "tree": "33b059ced0abb4b345d4dfb8c19063578a768139",
+      "clean": true,
+      "executableSha256": "111aa5d11f584139ef2e28b43600967c20856271b7ad1e928dd96bdd6a264a92"
+    }
+  },
+  "capture": {
+    "method": "Stock release native BDRPG Editor on an isolated Wayland Sway headless output with synthetic pointer input; actual window pixels, no capture-mode mock or overlays added to evidence",
+    "sizePixels": [
+      1280,
+      720
+    ],
+    "appScale": 1.0,
+    "compositorScale": 1.0,
+    "theme": "dark",
+    "renderer": {
+      "engine": "Bevy / egui",
+      "backend": "Vulkan",
+      "gpu": "Intel Iris Xe Graphics (TGL GT2)",
+      "driver": "Mesa Intel 26.3.1"
+    },
+    "mapView": {
+      "initialCenterXZ": [
+        0.5,
+        0.5
+      ],
+      "initialZoom": 36,
+      "grid": true,
+      "elevationColors": false
+    },
+    "preview": "Idle; no play or simulation",
+    "fixture": {
+      "provenance": "Disposable project authored specifically for synthetic editor tests; no imported project data or assets",
+      "projectFormat": 1,
+      "cardinalFormat": 2,
+      "mapId": 1,
+      "mapName": "Empty Grid",
+      "mapAtOpen": "No floors, boundaries, transitions, or start; no random seed",
+      "sha256": "1fb086271f37605c553c33c10fb8eec0aafbe561eda0fbb6b36e7137b2fc0393",
+      "fileBytesUnchanged": true
+    }
+  },
+  "pairs": [
+    {
+      "name": "Paint Elevation on opening",
+      "before": "before/opening.png",
+      "after": "after/opening.png",
+      "note": "Matched project, 0.03 brush elevation, dimensions, theme and Map View. The after image adds stacked up/down arrows beside the existing field."
+    }
+  ],
+  "interactionFrames": [
+    {
+      "image": "after/after-up.png",
+      "observation": "One Up click: the brush shows 0.13, with Revision 0 and no tiles."
+    },
+    {
+      "image": "after/first-floor.png",
+      "observation": "First deliberate Floor click: one Tile Space, Revision 1, Unsaved; the brush still shows 0.13."
+    }
+  ],
+  "notShown": [
+    "Separate per-tile elevation readback or save/reopen",
+    "Native compact layout, deliberately widened Preview dock, and fractional physical-display scaling"
+  ],
+  "fileSha256": {
+    "before/opening.png": "d770fbf60dd013c1dcfd7382778b2629101c869e392760244c5266d21ad60eb2",
+    "after/opening.png": "2cec38f72790736bb44dc9e0b7f1e2f29a355f9eb0f892243b827544a064bf36",
+    "after/after-up.png": "896cbe1989ce1c018d3859dad3c83f859947a41d7a16bb28835cc7c847583f89",
+    "after/first-floor.png": "6ea36ca664f0045178e9ca374c8e8a45d40ef438b767d513491b10b9edfea8cf"
+  }
+}
