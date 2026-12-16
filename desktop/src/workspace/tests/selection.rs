@@ -510,6 +510,8 @@ fn number_fields_keep_delete_and_cut_from_the_first_click() {
                 "click",
                 "release",
                 "held",
+                "held Esc",
+                "held Esc split",
                 "drag release",
                 "focused",
             ] {
@@ -525,22 +527,30 @@ fn number_fields_keep_delete_and_cut_from_the_first_click() {
                     .unwrap()
                     .rect()
                     .center();
+                let held = timing.starts_with("held");
                 elevation_button(&mut h, pos, true);
                 match timing {
-                    "release" | "held" => h.step(),
+                    "release" => h.step(),
                     "drag release" => {
                         h.run();
                     }
+                    _ if held => h.step(),
                     _ => {}
                 }
-                if !matches!(timing, "press" | "held") {
+                if timing != "press" && !held {
                     elevation_button(&mut h, pos, false);
                 }
                 if timing == "focused" {
                     h.run();
                     assert!(h.ctx.egui_wants_keyboard_input());
                 }
-                if timing == "held" {
+                if held {
+                    if timing != "held" {
+                        queue_key(&mut h, egui::Key::Escape);
+                    }
+                    if timing == "held Esc split" {
+                        h.step();
+                    }
                     queue_key(&mut h, shortcut);
                     h.step();
                     assert!(h.ctx.input(
@@ -608,7 +618,13 @@ fn keys_before_escape_stay_in_a_field_and_keys_after_it_reach_the_map() {
     for scale in [1., 1.5] {
         for field in 0..4 {
             for shortcut in [egui::Key::Delete, egui::Key::X] {
-                for order in ["batched", "split", "opening click", "escape first"] {
+                for order in [
+                    "batched",
+                    "split",
+                    "opening click",
+                    "escape first",
+                    "escape, then press",
+                ] {
                     let root = tempfile::tempdir().unwrap();
                     let (mut h, _, _) = workspace(root.path());
                     h.set_size(vec2(1366., 768.) / scale);
@@ -629,20 +645,24 @@ fn keys_before_escape_stay_in_a_field_and_keys_after_it_reach_the_map() {
                     } else {
                         elevation_button(&mut h, pos, false);
                     }
-                    if order == "escape first" {
+                    let escape_first = order.starts_with("escape");
+                    if escape_first {
                         queue_key(&mut h, egui::Key::Escape);
                     }
                     queue_key(&mut h, shortcut);
                     if order == "split" {
                         h.run();
                     }
-                    if order != "escape first" {
+                    if order == "escape, then press" {
+                        elevation_button(&mut h, pos, true);
+                    }
+                    if !escape_first {
                         queue_key(&mut h, egui::Key::Escape);
                     }
                     h.run();
                     let case = format!("{scale}× field {field} {shortcut:?} {order}");
                     let s = &h.state().session;
-                    if order == "escape first" {
+                    if escape_first {
                         assert_eq!(floors(&h), 0, "{case}");
                         assert_eq!(s.revision(), 1, "{case}");
                         assert_eq!(s.clipboard().is_some(), shortcut == egui::Key::X, "{case}");
@@ -712,6 +732,267 @@ fn number_fields_keep_a_key_or_paste_sent_with_their_opening_click() {
                 let case = format!("field {field}, wait {wait}, paste {paste}");
                 assert_eq!(value, if paste { 57 } else { -12 }, "{case}");
                 assert!(!editor.canvas.selecting.pasting(), "{case}");
+            }
+        }
+    }
+}
+
+#[test]
+fn number_fields_type_keys_sent_while_held_and_a_drag_drops_them() {
+    for field in 0..3 {
+        for shortcut in [egui::Key::Delete, egui::Key::X] {
+            for timing in [
+                "batched",
+                "release later",
+                "typed later",
+                "held",
+                "long hold",
+            ] {
+                for drag in [false, true] {
+                    let root = tempfile::tempdir().unwrap();
+                    let (mut h, _, _) = workspace(root.path());
+                    select_hall(&mut h);
+                    let at = field_center(&mut h, field);
+                    h.hover_at(at);
+                    h.run();
+                    let before = h.state().session.map().dungeon().clone();
+                    let value = |h: &Harness<'_, Editor>| {
+                        let editor = h.state();
+                        let (lo, hi) = editor.canvas.selecting.range.unwrap();
+                        [editor.session.elevation, lo, hi][field].tenths()
+                    };
+                    let start = value(&h);
+                    let far = at + vec2(40., 0.);
+                    elevation_button(&mut h, at, true);
+                    if drag && timing == "held" {
+                        h.input_mut().events.push(Event::PointerMoved(far));
+                    }
+                    if matches!(timing, "typed later" | "held") {
+                        h.step();
+                    }
+                    if timing == "long hold" {
+                        // Past egui's 0.8 s click limit.
+                        h.run_steps(4);
+                    }
+                    h.input_mut().events.push(Event::Text("-".into()));
+                    queue_key(&mut h, egui::Key::Minus);
+                    queue_key(&mut h, shortcut);
+                    h.input_mut().events.push(Event::Text("0.12".into()));
+                    if matches!(timing, "release later" | "held" | "long hold") {
+                        h.step();
+                    }
+                    elevation_button(&mut h, if drag { far } else { at }, false);
+                    h.run();
+                    let case = format!("field {field}, {shortcut:?}, {timing}, drag {drag}");
+                    let s = &h.state().session;
+                    assert_eq!(s.map().dungeon(), &before, "{case}");
+                    assert!(!s.can_undo() && s.clipboard().is_none(), "{case}");
+                    let typed = !drag && timing != "long hold";
+                    assert_eq!(h.ctx.egui_wants_keyboard_input(), typed, "{case}");
+                    if typed {
+                        key(&mut h, Modifiers::NONE, egui::Key::Enter);
+                        assert_eq!(value(&h), -12, "{case}");
+                    } else if !drag {
+                        assert_eq!(value(&h), start, "{case}");
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn clear_focus(h: &mut Harness<'_, Editor>) {
+    if let Some(id) = h.ctx.memory(|m| m.focused()) {
+        h.ctx.memory_mut(|m| m.surrender_focus(id));
+        h.run();
+    }
+    assert!(!h.ctx.egui_wants_keyboard_input());
+}
+
+#[test]
+fn tab_or_a_focus_request_keeps_the_rest_of_its_update_from_the_map() {
+    use egui::accesskit::{Action, ActionRequest, TreeId};
+
+    for scale in [1., 1.5] {
+        for focus in ["Tab", "Shift+Tab", "field 0", "field 1", "field 2"] {
+            for shortcut in [egui::Key::Delete, egui::Key::X] {
+                for batched in [true, false] {
+                    let root = tempfile::tempdir().unwrap();
+                    let (mut h, _, _) = workspace(root.path());
+                    h.set_size(vec2(1366., 768.) / scale);
+                    h.run();
+                    select_hall(&mut h);
+                    h.get_by_label("Range").click();
+                    h.run();
+                    clear_focus(&mut h);
+                    let before = h.state().session.map().dungeon().clone();
+                    if let Some(field) = focus.strip_prefix("field ") {
+                        let id = h.state().number_fields[field.parse::<usize>().unwrap()];
+                        h.input_mut()
+                            .events
+                            .push(Event::AccessKitActionRequest(ActionRequest {
+                                action: Action::Focus,
+                                target_node: id.accesskit_id(),
+                                target_tree: TreeId::ROOT,
+                                data: None,
+                            }));
+                    } else {
+                        let modifiers = if focus == "Tab" {
+                            Modifiers::NONE
+                        } else {
+                            Modifiers::SHIFT
+                        };
+                        for pressed in [true, false] {
+                            h.input_mut().events.push(Event::Key {
+                                key: egui::Key::Tab,
+                                physical_key: Some(egui::Key::Tab),
+                                pressed,
+                                repeat: false,
+                                modifiers,
+                            });
+                        }
+                    }
+                    if !batched {
+                        h.run();
+                    }
+                    queue_key(&mut h, shortcut);
+                    h.run();
+                    let case = format!("{scale}× {focus} {shortcut:?}, batched {batched}");
+                    let s = &h.state().session;
+                    assert_eq!(s.map().dungeon(), &before, "{case}");
+                    assert_eq!(s.revision(), 0, "{case}");
+                    assert!(!s.can_undo() && s.clipboard().is_none(), "{case}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn find_owns_the_keys_from_a_press_that_follows_another_click() {
+    for order in [
+        "click first",
+        "release first",
+        "release over Find",
+        "key between",
+    ] {
+        for shortcut in [egui::Key::Delete, egui::Key::X] {
+            let root = tempfile::tempdir().unwrap();
+            let (mut h, _, _) = workspace(root.path());
+            select_hall(&mut h);
+            let find = field_center(&mut h, 3);
+            let elsewhere = h.get_by_label("Map View").rect().center();
+            clear_focus(&mut h);
+            h.hover_at(elsewhere);
+            h.run();
+            let before = h.state().session.map().dungeon().clone();
+            elevation_button(&mut h, elsewhere, true);
+            if matches!(order, "release first" | "release over Find") {
+                h.step();
+            }
+            let release = if order == "release over Find" {
+                find
+            } else {
+                elsewhere
+            };
+            elevation_button(&mut h, release, false);
+            if order == "key between" {
+                queue_key(&mut h, egui::Key::W);
+            }
+            elevation_button(&mut h, find, true);
+            elevation_button(&mut h, find, false);
+            queue_key(&mut h, shortcut);
+            h.input_mut().events.push(Event::Text("2".into()));
+            h.run();
+            let case = format!("{order}, {shortcut:?}");
+            let s = &h.state().session;
+            assert_eq!(s.map().dungeon(), &before, "{case}");
+            assert!(!s.can_undo() && s.clipboard().is_none(), "{case}");
+            assert!(
+                h.ctx.memory(|m| m.has_focus(crate::workspace::find_id())),
+                "{case}"
+            );
+            if order == "key between" {
+                // A key before Find's press reaches the map, as it would alone.
+                assert_eq!(s.tool, Tool::Wall, "{case}");
+            } else {
+                let find = h.get_by_role(Role::TextInput);
+                assert_eq!(
+                    find.accesskit_node().value().as_deref(),
+                    Some("2"),
+                    "{case}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_press_on_a_menu_over_a_field_leaves_the_key_to_the_map() {
+    // At 1.5×, menus cover some fields; which ones depends on the toolbar.
+    let mut covered = [false; 4];
+    for left_open in [false, true] {
+        for field in if left_open { 0..4 } else { 0..3 } {
+            for menu in ["Edit", "View"] {
+                let root = tempfile::tempdir().unwrap();
+                let (mut h, _, _) = workspace(root.path());
+                h.set_size(vec2(1366., 768.) / 1.5);
+                h.run();
+                select_hall(&mut h);
+                h.state_mut().left_open = left_open;
+                h.run();
+                let at = field_center(&mut h, field);
+                clear_focus(&mut h);
+                h.get_by_label(menu).click();
+                h.run();
+                if h.ctx.layer_id_at(at) == Some(egui::LayerId::background()) {
+                    continue;
+                }
+                covered[field] = true;
+                elevation_button(&mut h, at, true);
+                queue_key(&mut h, egui::Key::W);
+                elevation_button(&mut h, at, false);
+                h.run();
+                let case = format!("{menu} over field {field}, left panel {left_open}");
+                assert_eq!(h.state().session.tool, Tool::Wall, "{case}");
+            }
+        }
+    }
+    assert!(covered[..3].contains(&true) && covered[3], "{covered:?}");
+}
+
+#[test]
+fn focus_loss_ends_a_number_fields_hold_whose_release_never_arrives() {
+    for field in 0..3 {
+        for shortcut in [egui::Key::Delete, egui::Key::X] {
+            for unfocused_update in [false, true] {
+                let root = tempfile::tempdir().unwrap();
+                let (mut h, _, _) = workspace(root.path());
+                select_hall(&mut h);
+                let at = field_center(&mut h, field);
+                h.hover_at(at);
+                h.run();
+                elevation_button(&mut h, at, true);
+                h.step();
+                // Another window gets the release.
+                h.input_mut().events.push(Event::WindowFocused(false));
+                if unfocused_update {
+                    h.state_mut().was_focused = false;
+                    h.input_mut().focused = false;
+                    h.step();
+                    h.state_mut().was_focused = true;
+                    h.input_mut().focused = true;
+                }
+                h.step();
+                queue_key(&mut h, shortcut);
+                h.run();
+                let case =
+                    format!("field {field}, {shortcut:?}, unfocused update {unfocused_update}");
+                assert!(h.ctx.input(|i| i.pointer.primary_down()), "{case}");
+                let s = &h.state().session;
+                assert_eq!(floors(&h), 0, "{case}");
+                assert_eq!(s.revision(), 1, "{case}");
+                assert_eq!(s.clipboard().is_some(), shortcut == egui::Key::X, "{case}");
             }
         }
     }

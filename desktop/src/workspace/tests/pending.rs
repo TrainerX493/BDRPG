@@ -241,25 +241,22 @@ fn the_spinner_owns_a_rebound_digit_from_its_press() {
             h.run();
             physical_key(&mut h, Key::Num1, false);
             h.run_steps(3);
-            if typing_before_release {
-                assert_eq!(h.state().session.tool, Tool::Floor, "{scale}× held key");
-                assert_eq!(h.state().session.elevation.tenths(), 0);
-            } else {
-                assert_eq!(h.state().session.tool, Tool::Floor, "{scale}× owned key");
-                let at = tile_center(&h, 0, 0);
-                elevation_button(&mut h, at, true);
-                elevation_button(&mut h, at, false);
-                h.run();
-                assert_eq!(
-                    h.state().session.map().dungeon().at(Cell::new(0, 0, 10)),
-                    Some(NodeId(1))
-                );
-                digit(&mut h);
-                h.run();
-                physical_key(&mut h, Key::Num1, false);
-                h.run();
-                assert_eq!(h.state().session.tool, Tool::Fill);
-            }
+            let case = format!("{scale}×, typed before release {typing_before_release}");
+            assert_eq!(h.state().session.tool, Tool::Floor, "{case}");
+            let at = tile_center(&h, 0, 0);
+            elevation_button(&mut h, at, true);
+            elevation_button(&mut h, at, false);
+            h.run();
+            assert_eq!(
+                h.state().session.map().dungeon().at(Cell::new(0, 0, 10)),
+                Some(NodeId(1)),
+                "{case}"
+            );
+            digit(&mut h);
+            h.run();
+            physical_key(&mut h, Key::Num1, false);
+            h.run();
+            assert_eq!(h.state().session.tool, Tool::Fill, "{case}");
         }
     }
 }
