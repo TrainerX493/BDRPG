@@ -185,7 +185,11 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
     let elevation_click = can_open_elevation
         && crate::workspace::claim_elevation_click_text(ctx, editor.session.map_id());
     if can_open_elevation && !elevation_click {
-        crate::workspace::discard_cancelled_elevation_keys(ctx, editor.session.map_id());
+        crate::workspace::discard_cancelled_elevation_keys(
+            ctx,
+            editor.session.map_id(),
+            &editor.canvas,
+        );
         crate::workspace::resume_elevation_tab(ctx, editor.session.map_id());
     }
     if !input_allowed || elevation_click || ctx.egui_wants_keyboard_input() {

@@ -761,6 +761,170 @@ fn escape_does_not_release_the_spinner_digit_to_a_rebound_shortcut() {
     }
 }
 
+fn elevation_text_key(h: &mut Harness<'_, Editor>, key: Key, text: &str) {
+    h.input_mut().events.push(egui::Event::Text(text.into()));
+    physical_key(h, key, true);
+    physical_key(h, key, false);
+}
+
+#[test]
+fn escape_cancels_owned_elevation_text_without_arming_fill() {
+    for scale in [1., 1.5] {
+        for (gesture, draft) in [
+            ("canvas", "0.31"),
+            ("spinner down", "0.409"),
+            ("spinner held", "0.31"),
+            ("spinner click", "0.409"),
+            ("foreign click", "0.31"),
+        ] {
+            for (key, text) in [(Key::B, "b"), (Key::Num1, "1")] {
+                let root = tempfile::tempdir().unwrap();
+                if key == Key::Num1 {
+                    let config = root.path().join("config/bdrpg");
+                    std::fs::create_dir_all(&config).unwrap();
+                    std::fs::write(config.join("shortcuts.conf"), "Fill=1\n").unwrap();
+                }
+                let mut h = elevation_harness(root.path(), scale);
+                let s = &mut h.state_mut().session;
+                s.elevation = Elevation::from_level(4);
+                for x in [-0.5, 0.5, 1.5] {
+                    s.begin_stroke((x, 0.5));
+                    assert!(s.finish_stroke().unwrap());
+                }
+                let initial = s.map().dungeon().floors().clone();
+                let revision = s.revision();
+                assert_eq!(initial.len(), 3);
+                h.run();
+                begin_elevation_input(&mut h, draft);
+                h.run();
+                let field = h.get_by_role(Role::SpinButton);
+                assert!(field.is_focused());
+                let foreign = gesture == "foreign click";
+                let target = if gesture == "canvas" {
+                    tile_center(&h, 0, 1)
+                } else if foreign {
+                    h.get_by_label("Smooth for new floors").rect().center()
+                } else {
+                    field.rect().center()
+                };
+                h.hover_at(target);
+                h.run();
+                elevation_button(&mut h, target, true);
+                if gesture == "spinner held" {
+                    h.run_steps(2);
+                }
+                let completed = gesture.ends_with("click");
+                if completed {
+                    elevation_button(&mut h, target, false);
+                }
+                elevation_text_key(&mut h, key, text);
+                physical_key(&mut h, Key::Escape, true);
+                physical_key(&mut h, Key::Escape, false);
+                h.step();
+                if !completed {
+                    elevation_button(&mut h, target, false);
+                }
+                h.run_steps(3);
+
+                let case = format!("{scale}× {gesture} {key:?}");
+                let s = &h.state().session;
+                assert_eq!(s.revision(), revision, "{case}");
+                assert_eq!(s.elevation.tenths(), 40, "{case}");
+                if foreign {
+                    assert_eq!(s.tool, Tool::Fill, "{case}: genuine diversion");
+                    continue;
+                }
+                // Clicking a Floor already at this height must not erase its
+                // connected neighbors. The next new Floor is one undo step.
+                let seed = tile_center(&h, 0, 0);
+                h.hover_at(seed);
+                h.run();
+                elevation_button(&mut h, seed, true);
+                h.step();
+                elevation_button(&mut h, seed, false);
+                h.run_steps(3);
+                let s = &h.state().session;
+                assert_eq!(
+                    s.map().dungeon().floors(),
+                    &initial,
+                    "{case}: the next click must not erase the three connected floors"
+                );
+                assert_eq!(s.tool, Tool::Floor, "{case}");
+                assert_eq!(s.revision(), revision, "{case}");
+                let empty = tile_center(&h, 0, 1);
+                elevation_button(&mut h, empty, true);
+                h.step();
+                elevation_button(&mut h, empty, false);
+                h.run_steps(3);
+                let s = &mut h.state_mut().session;
+                assert_eq!(s.map().dungeon().floors().len(), 4, "{case}");
+                assert_eq!(s.revision(), revision + 1, "{case}");
+                assert!(
+                    s.map()
+                        .dungeon()
+                        .floors()
+                        .values()
+                        .any(|cell| { (cell.x, cell.z, cell.level.tenths()) == (0, 1, 40) }),
+                    "{case}: new Floor uses the unchanged exact height"
+                );
+                assert!(s.undo(), "{case}");
+                assert_eq!(s.revision(), revision, "{case}");
+                assert_eq!(s.map().dungeon().floors(), &initial, "{case}");
+            }
+        }
+    }
+}
+
+#[test]
+fn escape_releases_only_the_post_cancel_shortcut_on_spinner_opening() {
+    for scale in [1., 1.5] {
+        for (draft, later, wall_press) in [
+            ("", false, true),
+            ("1", false, true),
+            ("1", true, true),
+            ("1", false, false),
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            let config = root.path().join("config/bdrpg");
+            std::fs::create_dir_all(&config).unwrap();
+            std::fs::write(config.join("shortcuts.conf"), "Fill=1\n").unwrap();
+            let mut h = elevation_harness(root.path(), scale);
+            h.state_mut().session.elevation = Elevation::from_level(4);
+            h.run();
+            let field = h.get_by_role(Role::SpinButton).rect().center();
+            h.hover_at(field);
+            h.run();
+            elevation_button(&mut h, field, true);
+            h.run_steps(3);
+            elevation_button(&mut h, field, false);
+            if !draft.is_empty() {
+                elevation_text_key(&mut h, Key::Num1, draft);
+            }
+            physical_key(&mut h, Key::Escape, true);
+            physical_key(&mut h, Key::Escape, false);
+            if later {
+                h.step();
+            }
+            if wall_press {
+                elevation_text_key(&mut h, Key::W, "w");
+            } else {
+                physical_key(&mut h, Key::W, false);
+            }
+            h.run_steps(3);
+            let case = format!("{scale}× draft={draft:?} later={later} wall_press={wall_press}");
+            let s = &h.state().session;
+            assert_eq!(
+                s.tool,
+                if wall_press { Tool::Wall } else { Tool::Floor },
+                "{case}"
+            );
+            assert_eq!(s.elevation.tenths(), 40, "{case}");
+            assert_eq!(s.revision(), 0, "{case}");
+            assert!(!h.get_by_role(Role::SpinButton).is_focused(), "{case}");
+        }
+    }
+}
+
 fn map_pixel(h: &Harness<'_, Editor>, at: egui::Pos2) -> Color32 {
     h.output()
         .shapes

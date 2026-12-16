@@ -360,6 +360,10 @@ fn tab_press(event: &Event) -> bool {
         if modifiers.is_none() || modifiers.shift_only())
 }
 
+fn draft_boundary(event: &Event) -> bool {
+    submit(event) || tab_press(event) || escape_press(event)
+}
+
 #[derive(Default)]
 struct PrimaryGesture {
     press: Option<usize>,
@@ -426,8 +430,8 @@ fn shown_field(ctx: &egui::Context, map: MapId) -> Option<DisplayedField> {
 }
 
 // Reserve the verified opening click's keys before any other widget sees them.
-// The old focus still gets its ordinary blur; only the spinner can take this
-// batch, and only when its current ID and pass match the click egui hit-tested.
+// The spinner takes the keys only if its ID and pass match egui's click.
+// Return true when the batch still belongs to editing, not after Escape.
 pub(crate) fn claim_elevation_click_text(ctx: &egui::Context, map: MapId) -> bool {
     let Some(mut shown) = shown_field(ctx, map) else {
         return false;
@@ -444,21 +448,43 @@ pub(crate) fn claim_elevation_click_text(ctx: &egui::Context, map: MapId) -> boo
     }) else {
         return false;
     };
-    shown.keys = ctx.input_mut(|input| {
-        input
-            .events
-            .extract_if(start.., |event| keyboard_edit(event))
-            .collect()
+    let cancelled = ctx.input_mut(|input| {
+        let end = input.events[start..]
+            .iter()
+            .position(draft_boundary)
+            .map(|at| start + at)
+            .filter(|&at| escape_press(&input.events[at]));
+        if let Some(end) = end {
+            // Tell the spinner that its click was cancelled. Leave Escape and
+            // subsequent keys in place so ordinary shortcuts can see them.
+            shown.keys.push(input.events[end].clone());
+            input
+                .events
+                .extract_if(start..end, |event| keyboard_edit(event))
+                .for_each(drop);
+        } else {
+            shown.keys = input
+                .events
+                .extract_if(start.., |event| keyboard_edit(event))
+                .collect();
+        }
+        end.is_some()
     });
-    crate::shortcuts::normalize_text_keys(&mut shown.keys);
-    // Egui already read navigation keys in begin_pass. Don't let that request
-    // leave the old owner (or enter the first widget) before this click.
-    ctx.memory_mut(|mem| mem.move_focus(egui::FocusDirection::None));
+    if !cancelled {
+        crate::shortcuts::normalize_text_keys(&mut shown.keys);
+        // Egui already read navigation keys in begin_pass. Don't let that
+        // request depart the old owner before the spinner has its click.
+        ctx.memory_mut(|mem| mem.move_focus(egui::FocusDirection::None));
+    }
     ctx.data_mut(|data| data.insert_temp(Id::NULL, shown));
-    true
+    !cancelled
 }
 
-pub(crate) fn discard_cancelled_elevation_keys(ctx: &egui::Context, map: MapId) {
+pub(crate) fn discard_cancelled_elevation_keys(
+    ctx: &egui::Context,
+    map: MapId,
+    canvas: &crate::canvas::Canvas,
+) {
     let Some(shown) = shown_field(ctx, map) else {
         return;
     };
@@ -472,26 +498,41 @@ pub(crate) fn discard_cancelled_elevation_keys(ctx: &egui::Context, map: MapId) 
     {
         return;
     }
-    ctx.input_mut(|input| {
+    let Some((end, gesture)) = ctx.input(|input| {
         if !uninterrupted_keyboard_batch(input)
-            || input.events.iter().any(|e| {
-                matches!(
-                    e,
-                    Event::PointerButton { .. }
-                        | Event::PointerGone
-                        | Event::Touch { .. }
-                        | Event::AccessKitActionRequest(_)
-                )
-            })
+            || input
+                .events
+                .iter()
+                .any(|e| matches!(e, Event::AccessKitActionRequest(_)))
         {
+            return None;
+        }
+        Some((
+            input.events.iter().position(escape_press)?,
+            single_primary_gesture(&input.events)?,
+        ))
+    }) else {
+        return;
+    };
+    let pressed = gesture.press.is_some_and(|at| at < end);
+    let released = gesture.release.is_some_and(|at| at < end);
+    if pressed || released {
+        let spinner = ctx.read_response(shown.id).is_some_and(|widget| {
+            widget.enabled()
+                && ctx.memory(|mem| mem.allows_interaction(widget.layer_id))
+                && (widget.is_pointer_button_down_on() || widget.clicked_by(PointerButton::Primary))
+        });
+        // Escape also cancels the ordinary canvas press in the shortcut router.
+        let map_press = pressed && canvas.drawn.is_some() && canvas.has_map_press(ctx);
+        if !spinner && !map_press {
             return;
         }
-        if let Some(end) = input.events.iter().position(escape_press) {
-            input
-                .events
-                .extract_if(..end, |event| keyboard_edit(event))
-                .for_each(drop);
-        }
+    }
+    ctx.input_mut(|input| {
+        input
+            .events
+            .extract_if(..end, |event| keyboard_edit(event))
+            .for_each(drop);
     });
 }
 
@@ -894,10 +935,7 @@ pub(super) fn field(
         if let Some(batch) =
             opening.filter(|_| widget.clicked_by(PointerButton::Primary) && widget.has_focus())
         {
-            let end = batch
-                .keys
-                .iter()
-                .position(|event| submit(event) || tab_press(event) || escape_press(event));
+            let end = batch.keys.iter().position(draft_boundary);
             opening_ends = end.is_some();
             opening_cancelled = end.is_some_and(|at| escape_press(&batch.keys[at]));
             // DragValue has now selected the number for a genuine new click.
