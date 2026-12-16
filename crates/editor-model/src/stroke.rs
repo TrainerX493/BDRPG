@@ -12,6 +12,8 @@ pub enum Tool {
     Opening,
     Clear,
     Fill,
+    /// Drag a rectangle to select architecture. It never edits by itself.
+    Select,
 }
 
 impl Tool {
@@ -457,7 +459,7 @@ impl Stroke {
                 }
                 return;
             }
-            Tool::Floor | Tool::Erase | Tool::Fill => return,
+            Tool::Floor | Tool::Erase | Tool::Fill | Tool::Select => return,
         };
         let edit = match existing {
             Some(boundary) if boundary.kind == kind => return,

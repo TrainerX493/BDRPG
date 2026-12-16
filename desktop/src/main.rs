@@ -10,6 +10,7 @@ mod inspect;
 mod palette;
 mod preview;
 mod remote;
+mod selection;
 mod shortcuts;
 mod workspace;
 
@@ -32,8 +33,8 @@ use std::process::ExitCode;
 const USAGE: &str = "Usage: bdrpg-editor PROJECT_DIR [--map ID] [--elevation N] \
                      [--view X,Z,ZOOM] [--size WIDTHxHEIGHT] [--scale FACTOR] \
                      [--grid on|off] [--generated-walls on|off] [--color-elevations on|off] \
-                     [--capture OUT.png | --tour SCRIPT.json NEW_DIR | --bench pan|paint|walls|fill] \
-                     [--theme dark|light]";
+                     [--capture OUT.png | --tour SCRIPT.json NEW_DIR | --bench pan|paint|walls|fill|paste] \
+                     [--theme dark|light] [--select X0,Z0,X1,Z1 [--paste X,Z,TURNS,MIRROR]]";
 
 struct Args {
     project: PathBuf,
@@ -49,6 +50,10 @@ struct Args {
     grid: bool,
     generated_walls: bool,
     color_elevations: bool,
+    /// For a capture: the cells selected on the shown map at the shown elevation.
+    select: Option<[i32; 4]>,
+    /// For a capture: copy the selection, turn it, mirror it when 1, and preview it at X,Z.
+    paste: Option<((f32, f32), u8, bool)>,
 }
 
 fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
@@ -66,6 +71,8 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
         grid: true,
         generated_walls: true,
         color_elevations: false,
+        select: None,
+        paste: None,
     };
     let mut project = None;
     while let Some(arg) = args.next() {
@@ -132,12 +139,48 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
                     _ => parsed.color_elevations = enabled,
                 }
             }
+            "--select" => {
+                let numbers: Vec<i32> = value("--select")?
+                    .split(',')
+                    .map(str::parse)
+                    .collect::<Result<_, _>>()
+                    .map_err(|_| bad("--select"))?;
+                let [x0, z0, x1, z1] = numbers[..] else {
+                    return Err(bad("--select"));
+                };
+                parsed.select = Some([x0, z0, x1, z1]);
+            }
+            "--paste" => {
+                let text = value("--paste")?;
+                let parts: Vec<&str> = text.split(',').collect();
+                let [x, z, turns, mirror] = parts[..] else {
+                    return Err(bad("--paste"));
+                };
+                let point: (f32, f32) = (
+                    x.parse().map_err(|_| bad("--paste"))?,
+                    z.parse().map_err(|_| bad("--paste"))?,
+                );
+                if !point.0.is_finite() || !point.1.is_finite() {
+                    return Err(bad("--paste"));
+                }
+                let turns: u8 = turns.parse().map_err(|_| bad("--paste"))?;
+                let mirror = match mirror {
+                    "0" => false,
+                    "1" => true,
+                    _ => return Err(bad("--paste")),
+                };
+                if turns > 3 {
+                    return Err(bad("--paste"));
+                }
+                parsed.paste = Some((point, turns, mirror));
+            }
             "--bench" => {
                 parsed.bench = Some(match value("--bench")?.as_str() {
                     "pan" => bench::Mode::Pan,
                     "paint" => bench::Mode::Paint,
                     "walls" => bench::Mode::Walls,
                     "fill" => bench::Mode::Fill,
+                    "paste" => bench::Mode::Paste,
                     _ => return Err(bad("--bench")),
                 })
             }
@@ -163,6 +206,12 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
     } else if parsed.theme.is_some() {
         return Err("--theme requires --capture or --tour".into());
     }
+    if (parsed.select.is_some() || parsed.paste.is_some()) && parsed.capture.is_none() {
+        return Err("--select and --paste require --capture".into());
+    }
+    if parsed.paste.is_some() && parsed.select.is_none() {
+        return Err("--paste requires --select".into());
+    }
     Ok(parsed)
 }
 
@@ -182,6 +231,8 @@ struct Editor {
     selected: MapId,
     inventory: Option<workspace::Inventory>,
     renaming: Option<Rename>,
+    number_fields: Vec<egui::Id>,
+    opening_keys: Option<shortcuts::OpeningKeys>,
     left_open: bool,
     right_open: bool,
     quit: bool,
@@ -200,6 +251,8 @@ impl Editor {
         view: Option<View>,
         bench: Option<bench::Bench>,
     ) -> Self {
+        let mut keymap = keymap;
+        let message = keymap.notice.take();
         Self {
             selected: session.map_id(),
             tabs: workspace::MapTabs::new(session.map_id()),
@@ -207,13 +260,15 @@ impl Editor {
             keymap,
             session,
             canvas: Canvas::new(view),
-            message: None,
+            message,
             was_focused: true,
             bench,
             tour: None,
             play: preview::Playback::default(),
             dialog: None,
             renaming: None,
+            number_fields: Vec::new(),
+            opening_keys: None,
             left_open: true,
             right_open: true,
             quit: false,
@@ -413,16 +468,7 @@ fn ui(
         !window.focused || ctx.input(|i| i.events.contains(&egui::Event::WindowFocused(false)));
     // Let Undo cancel the active gesture instead of undoing an earlier edit.
     shortcuts::route_native(&ctx, editor, keys.as_deref());
-    if interrupted && editor.bench.is_none() {
-        editor.session.cancel_stroke();
-        editor.canvas.blocked_map_press_pass = Some(ctx.cumulative_pass_nr());
-    }
-    if interrupted {
-        editor.play.pause();
-    }
-    if interrupted || editor.dialog.is_some() {
-        editor.canvas.close_palette();
-    }
+    settle(&ctx, editor, interrupted);
     dialogs::poll_folder(&ctx, editor);
 
     let mut root = egui::Ui::new(
@@ -444,4 +490,19 @@ fn ui(
         exit.write(AppExit::Success);
     }
     Ok(())
+}
+
+/// After shortcuts run, focus loss or an open dialog ends every gesture in progress.
+fn settle(ctx: &egui::Context, editor: &mut Editor, interrupted: bool) {
+    if interrupted && editor.bench.is_none() {
+        editor.session.cancel_stroke();
+        editor.canvas.blocked_map_press_pass = Some(ctx.cumulative_pass_nr());
+    }
+    if interrupted {
+        editor.play.pause();
+    }
+    if interrupted || editor.dialog.is_some() {
+        editor.canvas.close_palette();
+        editor.canvas.selecting.interrupt();
+    }
 }

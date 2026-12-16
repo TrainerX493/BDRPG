@@ -1,0 +1,134 @@
+{
+  "paste": {
+    "commit": "df1d4a3b67bc95c0e448d561a06802253d3c4dbc",
+    "binary_sha256": "85ddf1453c47101dc980353c6486b3d73fd3c9ca1fb4c6981669678c272ffdba",
+    "renderer": "Intel Iris Xe, Vulkan, Mesa 26.3.1",
+    "size": [
+      1366,
+      768
+    ],
+    "scale": 1,
+    "view": [
+      64,
+      64,
+      4
+    ],
+    "edits_per_run": 40,
+    "cells_per_edit": 4096,
+    "runs": [
+      {
+        "preview_p95_ms": 3.39,
+        "commit_p95_ms": 71.5,
+        "copy_ms": 0.69,
+        "history_mib": 184.1
+      },
+      {
+        "preview_p95_ms": 2.89,
+        "commit_p95_ms": 59.59,
+        "copy_ms": 0.99,
+        "history_mib": 184.1
+      },
+      {
+        "preview_p95_ms": 2.73,
+        "commit_p95_ms": 56.07,
+        "copy_ms": 0.85,
+        "history_mib": 184.1
+      }
+    ]
+  },
+  "earlier_llvmpipe_measurements": {
+    "paste_final_build": {
+      "prev": [
+        25.78,
+        27.12,
+        25.26,
+        27.85,
+        26.36
+      ],
+      "commit": [
+        98.47,
+        108.95,
+        104.97,
+        106.72,
+        93.02
+      ],
+      "copy": [
+        0.87,
+        0.73,
+        0.7,
+        0.88,
+        0.93
+      ],
+      "peak": [
+        730,
+        735,
+        757,
+        745,
+        748
+      ]
+    },
+    "master_vs_branch": {
+      "base": {
+        "paint-drag": [
+          22.71,
+          21.73,
+          20.95,
+          23.54,
+          23.07
+        ],
+        "paint-commit": [
+          42.75,
+          41.82,
+          41.83,
+          48.21,
+          41.0
+        ],
+        "fill-between": [
+          20.46,
+          21.57,
+          21.78,
+          23.42,
+          22.09
+        ],
+        "fill-commit": [
+          43.25,
+          46.71,
+          45.27,
+          47.53,
+          48.16
+        ]
+      },
+      "branch": {
+        "paint-drag": [
+          21.26,
+          22.68,
+          23.42,
+          23.47,
+          22.45
+        ],
+        "paint-commit": [
+          39.21,
+          44.72,
+          42.05,
+          45.76,
+          44.38
+        ],
+        "fill-between": [
+          21.25,
+          22.57,
+          23.2,
+          23.83,
+          21.09
+        ],
+        "fill-commit": [
+          44.52,
+          48.12,
+          46.35,
+          49.02,
+          48.26
+        ]
+      }
+    },
+    "units": "p95 ms per run; peak MiB"
+  }
+}
