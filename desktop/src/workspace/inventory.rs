@@ -280,9 +280,12 @@ pub(super) fn clicked(response: &Response) -> bool {
 }
 
 pub(super) fn allowed(ctx: &egui::Context, editor: &Editor) -> bool {
+    editor.renaming.is_none() && can_track_press(ctx, editor)
+}
+
+pub(super) fn can_track_press(ctx: &egui::Context, editor: &Editor) -> bool {
     editor.was_focused
         && editor.dialog.is_none()
-        && editor.renaming.is_none()
         && !editor.canvas.palette_open()
         && editor.canvas.blocked_map_press_pass != Some(ctx.cumulative_pass_nr())
 }
