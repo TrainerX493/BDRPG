@@ -218,17 +218,33 @@ pub(super) fn stepper(
     ui.vertical(|ui| {
         ui.spacing_mut().item_spacing.y = 0.0;
         ui.spacing_mut().interact_size.y = 12.0;
-        for (delta, glyph, name) in [
-            (1, "▴", "Increase elevation"),
-            (-1, "▾", "Decrease elevation"),
-        ] {
+        for (delta, name) in [(1, "Increase elevation"), (-1, "Decrease elevation")] {
             let next = preview
                 .and_then(|level| step(level, delta))
                 .filter(|&level| Some(level) != preview);
             let arrow = ui.add_enabled(
                 enabled && next.is_some(),
-                egui::Button::new(glyph).sense(egui::Sense::CLICK),
+                egui::Button::new("")
+                    .min_size(egui::vec2(22.0, 17.0))
+                    .sense(egui::Sense::CLICK),
             );
+            // Paint a font-independent glyph; the stock font lacks these triangles.
+            let center = arrow.rect.center();
+            let tip = -2.5 * delta as f32;
+            let color = ui.style().interact(&arrow).fg_stroke.color;
+            ui.painter().add(egui::Shape::convex_polygon(
+                vec![
+                    center + egui::vec2(0.0, tip),
+                    center + egui::vec2(4.0, -tip),
+                    center + egui::vec2(-4.0, -tip),
+                ],
+                if arrow.enabled() {
+                    color
+                } else {
+                    color.gamma_multiply(0.5)
+                },
+                egui::Stroke::NONE,
+            ));
             arrow.widget_info(|| {
                 egui::WidgetInfo::labeled(egui::WidgetType::Button, arrow.enabled(), name)
             });
