@@ -752,6 +752,7 @@ fn right_column(
 
 fn inspector(ui: &mut egui::Ui, editor: &mut Editor) -> Option<inventory::TileEdit> {
     ui.take_available_height();
+    header(ui, "Inspector", |_| {});
     let selected = if editor.inventory.is_some() {
         if let Some(target) = editor.canvas.inspection.current(&editor.session) {
             return inventory::inspector(ui, editor, target);
@@ -760,7 +761,6 @@ fn inspector(ui: &mut egui::Ui, editor: &mut Editor) -> Option<inventory::TileEd
     } else {
         editor.selected
     };
-    header(ui, "Inspector", |_| {});
     let map = editor.session.project().maps().get(&selected)?;
     let dungeon = map.dungeon();
     if let Some(row) = editor.canvas.diagnostics.selected() {
@@ -2734,10 +2734,20 @@ mod tests {
                 assert_eq!(editor.session.elevation.tenths(), 5);
                 assert_eq!(editor.session.revision(), revision);
             }
+            assert!(h.query_by_label("Frame selection").is_none());
+            assert!(h.query_by_label("Frame").is_none());
+            h.get_by_label("Wall #2 · Elev. 0.14").click_secondary();
+            h.run();
             h.get_by_label("Frame selection").click();
             h.run();
-            assert_eq!(h.state().canvas.drawn.unwrap().1.center, vec2(0.5, 0.));
-            assert_eq!(h.state().session.elevation.tenths(), 5);
+            let editor = h.state();
+            assert_eq!(editor.canvas.drawn.unwrap().1.center, vec2(0.5, 0.));
+            assert_eq!(
+                editor.canvas.inspection.current(&editor.session),
+                Some(wall)
+            );
+            assert_eq!(editor.session.elevation.tenths(), 5);
+            assert_eq!(editor.session.revision(), revision);
         }
     }
 
