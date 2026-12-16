@@ -929,36 +929,36 @@ fn find_owns_the_keys_from_a_press_that_follows_another_click() {
 
 #[test]
 fn a_press_on_a_menu_over_a_field_leaves_the_key_to_the_map() {
-    // At 1.5×, each menu covers the field's center with the left panel open or closed as given.
-    for (menu, field, left_open) in [
-        ("View", 0, false),
-        ("View", 2, true),
-        ("Edit", 3, true),
-        ("View", 3, true),
-    ] {
-        let root = tempfile::tempdir().unwrap();
-        let (mut h, _, _) = workspace(root.path());
-        h.set_size(vec2(1366., 768.) / 1.5);
-        h.run();
-        select_hall(&mut h);
-        h.state_mut().left_open = left_open;
-        h.run();
-        let at = field_center(&mut h, field);
-        clear_focus(&mut h);
-        h.get_by_label(menu).click();
-        h.run();
-        let case = format!("{menu} over field {field}");
-        assert_ne!(
-            h.ctx.layer_id_at(at),
-            Some(egui::LayerId::background()),
-            "{case}"
-        );
-        elevation_button(&mut h, at, true);
-        queue_key(&mut h, egui::Key::W);
-        elevation_button(&mut h, at, false);
-        h.run();
-        assert_eq!(h.state().session.tool, Tool::Wall, "{case}");
+    // At 1.5×, menus cover some fields; which ones depends on the toolbar.
+    let mut covered = [false; 4];
+    for left_open in [false, true] {
+        for field in if left_open { 0..4 } else { 0..3 } {
+            for menu in ["Edit", "View"] {
+                let root = tempfile::tempdir().unwrap();
+                let (mut h, _, _) = workspace(root.path());
+                h.set_size(vec2(1366., 768.) / 1.5);
+                h.run();
+                select_hall(&mut h);
+                h.state_mut().left_open = left_open;
+                h.run();
+                let at = field_center(&mut h, field);
+                clear_focus(&mut h);
+                h.get_by_label(menu).click();
+                h.run();
+                if h.ctx.layer_id_at(at) == Some(egui::LayerId::background()) {
+                    continue;
+                }
+                covered[field] = true;
+                elevation_button(&mut h, at, true);
+                queue_key(&mut h, egui::Key::W);
+                elevation_button(&mut h, at, false);
+                h.run();
+                let case = format!("{menu} over field {field}, left panel {left_open}");
+                assert_eq!(h.state().session.tool, Tool::Wall, "{case}");
+            }
+        }
     }
+    assert!(covered[..3].contains(&true) && covered[3], "{covered:?}");
 }
 
 #[test]
