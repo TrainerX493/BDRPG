@@ -352,7 +352,7 @@ impl Walk {
     }
 
     // The marker follows the walk, never the nudge. Finish a step or turn before
-    // leaning toward the wall at its destination: its path may be a narrow stair.
+    // nudging at its destination: its path may be a narrow stair.
     fn camera(&mut self, map: &CompiledMap, now: f64) -> Pose {
         let Some(bump) = self.bump.as_mut().filter(|_| self.motion.is_none()) else {
             return self.pose;
@@ -701,7 +701,11 @@ impl Playback {
             }
             Err(refusal) => {
                 walk.blocked = Some(refusal.reason);
-                walk.bump = refusal.wall.map(|toward| Bump {
+                let toward = refusal.wall.or_else(|| {
+                    (refusal.attempted_step && matches!(control, Control::Forward | Control::Run))
+                        .then_some(from.facing)
+                });
+                walk.bump = toward.map(|toward| Bump {
                     toward,
                     started: None,
                 });
