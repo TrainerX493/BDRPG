@@ -246,10 +246,15 @@ fn on_top_at(ctx: &egui::Context, widget: &egui::Response, pos: egui::Pos2) -> b
 
 // Egui hit-tests a batch where it ends, so it misses a press on the field that
 // shares an update with a drag away. A press where the field is on top counts,
-// and the field stays pressed until the release.
+// and the field stays pressed until the release. Focus loss ends it too: egui
+// keeps the press, but its release may reach another window.
 fn pressed_number(ctx: &egui::Context, editor: &Editor) -> Option<egui::Response> {
     use egui::PointerButton::Primary;
 
+    let press = ctx.input(|i| i.pointer.press_start_time());
+    if press.is_some() && press == editor.lost_press {
+        return None;
+    }
     let buttons = primary_buttons(ctx);
     let pressing =
         ctx.input(|i| i.pointer.primary_down()) || buttons.iter().any(|&(_, down, _)| !down);
@@ -328,8 +333,8 @@ fn field_ownership(
 }
 
 // DragValue takes focus only from its click. Keys typed while its button is down
-// follow the release into the opening-click hand-over, in order. A drag, Escape
-// or Tab drops them.
+// follow the release into the opening-click hand-over, in order. A drag, Escape,
+// Tab or focus loss drops them.
 fn hold_pressed_keys(ctx: &egui::Context, editor: &mut Editor, field: Option<&egui::Response>) {
     use crate::workspace::{escape_press, keyboard_edit, single_primary_gesture, tab_press};
 
@@ -428,6 +433,9 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
     let number = (input_allowed && !ctx.egui_wants_keyboard_input())
         .then(|| pressed_number(ctx, editor))
         .flatten();
+    if !editor.was_focused || ctx.input(|i| i.events.contains(&Event::WindowFocused(false))) {
+        editor.lost_press = ctx.input(|i| i.pointer.press_start_time());
+    }
     hold_pressed_keys(ctx, editor, number.as_ref());
     let can_open_elevation = input_allowed
         && !editor.canvas.palette_open()

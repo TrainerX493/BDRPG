@@ -937,6 +937,43 @@ fn a_press_on_a_menu_over_a_field_leaves_the_key_to_the_map() {
     }
 }
 
+#[test]
+fn focus_loss_ends_a_number_fields_hold_whose_release_never_arrives() {
+    for field in 0..3 {
+        for shortcut in [egui::Key::Delete, egui::Key::X] {
+            for unfocused_update in [false, true] {
+                let root = tempfile::tempdir().unwrap();
+                let (mut h, _, _) = workspace(root.path());
+                select_hall(&mut h);
+                let at = field_center(&mut h, field);
+                h.hover_at(at);
+                h.run();
+                elevation_button(&mut h, at, true);
+                h.step();
+                // Another window gets the release.
+                h.input_mut().events.push(Event::WindowFocused(false));
+                if unfocused_update {
+                    h.state_mut().was_focused = false;
+                    h.input_mut().focused = false;
+                    h.step();
+                    h.state_mut().was_focused = true;
+                    h.input_mut().focused = true;
+                }
+                h.step();
+                queue_key(&mut h, shortcut);
+                h.run();
+                let case =
+                    format!("field {field}, {shortcut:?}, unfocused update {unfocused_update}");
+                assert!(h.ctx.input(|i| i.pointer.primary_down()), "{case}");
+                let s = &h.state().session;
+                assert_eq!(floors(&h), 0, "{case}");
+                assert_eq!(s.revision(), 1, "{case}");
+                assert_eq!(s.clipboard().is_some(), shortcut == egui::Key::X, "{case}");
+            }
+        }
+    }
+}
+
 fn pasting_hall(root: &std::path::Path) -> Harness<'static, Editor> {
     let (mut h, _, _) = workspace(root);
     select_hall(&mut h);
