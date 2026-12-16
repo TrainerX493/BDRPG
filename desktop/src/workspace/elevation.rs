@@ -214,45 +214,56 @@ pub(super) fn stepper(
     preview: Option<Elevation>,
     enabled: bool,
 ) -> Option<Elevation> {
+    // Both click targets share one ordinary toolbar row, like a numeric spinner.
+    // Stacking two standard-height button widgets changes the canvas viewport.
+    let row = ui.spacing().interact_size.y;
+    let (id, slot) = ui.allocate_space(egui::Vec2::splat(row));
     let mut selected = None;
-    ui.vertical(|ui| {
-        ui.spacing_mut().item_spacing.y = 0.0;
-        ui.spacing_mut().interact_size.y = 12.0;
-        for (delta, name) in [(1, "Increase elevation"), (-1, "Decrease elevation")] {
-            let next = preview
-                .and_then(|level| step(level, delta))
-                .filter(|&level| Some(level) != preview);
-            let arrow = ui.add_enabled(
-                enabled && next.is_some(),
-                egui::Button::new("")
-                    .min_size(egui::vec2(22.0, 17.0))
-                    .sense(egui::Sense::CLICK),
-            );
-            // Paint a font-independent glyph; the stock font lacks these triangles.
-            let center = arrow.rect.center();
-            let tip = -2.5 * delta as f32;
-            let color = ui.style().interact(&arrow).fg_stroke.color;
-            ui.painter().add(egui::Shape::convex_polygon(
-                vec![
-                    center + egui::vec2(0.0, tip),
-                    center + egui::vec2(4.0, -tip),
-                    center + egui::vec2(-4.0, -tip),
-                ],
-                if arrow.enabled() {
-                    color
-                } else {
-                    color.gamma_multiply(0.5)
-                },
-                egui::Stroke::NONE,
-            ));
-            arrow.widget_info(|| {
-                egui::WidgetInfo::labeled(egui::WidgetType::Button, arrow.enabled(), name)
-            });
-            if arrow.on_hover_text(name).clicked() {
-                selected = next;
-            }
+    for (delta, upper, name) in [
+        (1, true, "Increase elevation"),
+        (-1, false, "Decrease elevation"),
+    ] {
+        let next = preview
+            .and_then(|level| step(level, delta))
+            .filter(|&level| Some(level) != preview);
+        let mut rect = slot;
+        if upper {
+            rect.max.y = slot.center().y - 0.5;
+        } else {
+            rect.min.y = slot.center().y + 0.5;
         }
-    });
+        let arrow = ui.add_enabled(enabled && next.is_some(), |ui: &mut Ui| {
+            let arrow = ui.interact(rect, id.with(delta), egui::Sense::CLICK);
+            if ui.is_rect_visible(rect) {
+                let style = ui.style().interact(&arrow);
+                ui.painter().rect(
+                    rect,
+                    style.corner_radius,
+                    style.weak_bg_fill,
+                    style.bg_stroke,
+                    egui::StrokeKind::Inside,
+                );
+                let center = rect.center();
+                let tip = (rect.height() * 0.30).min(2.5) * if upper { -1.0 } else { 1.0 };
+                ui.painter().add(egui::Shape::convex_polygon(
+                    vec![
+                        center + egui::vec2(0.0, tip),
+                        center + egui::vec2(4.0, -tip),
+                        center + egui::vec2(-4.0, -tip),
+                    ],
+                    style.fg_stroke.color,
+                    egui::Stroke::NONE,
+                ));
+            }
+            arrow
+        });
+        arrow.widget_info(|| {
+            egui::WidgetInfo::labeled(egui::WidgetType::Button, arrow.enabled(), name)
+        });
+        if arrow.on_hover_text(name).clicked() {
+            selected = next;
+        }
+    }
     if let Some(next) = selected {
         *height = next;
     }

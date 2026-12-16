@@ -871,22 +871,22 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> MapViewControls {
         let (field, band) = elevation::widths(ui);
         editor.number_fields.clear();
         let preview = ui
-            .push_id(("paint_height", session.map_id().0), |ui| {
-                ui.spacing_mut().interact_size.x = field.max(ui.spacing().interact_size.x);
-                let id = ui.next_auto_id();
-                editor.number_fields.push(id);
-                let level =
-                    elevation::field(ui, &mut session.elevation, &mut editor.message, map_press);
-                elevation::remember_field(ui, id, session.map_id());
-                let stepper_enabled =
-                    navigation_enabled && !map_press && session.stroke().is_none();
-                elevation::stepper(
-                    ui,
-                    &mut session.elevation,
-                    level,
-                    stepper_enabled,
-                )
-            })
+            .scope_builder(
+                egui::UiBuilder::new()
+                    .id_salt(("paint_height", session.map_id().0))
+                    .layout(egui::Layout::left_to_right(egui::Align::Center)),
+                |ui| {
+                    ui.spacing_mut().interact_size.x = field.max(ui.spacing().interact_size.x);
+                    let id = ui.next_auto_id();
+                    editor.number_fields.push(id);
+                    let level =
+                        elevation::field(ui, &mut session.elevation, &mut editor.message, map_press);
+                    elevation::remember_field(ui, id, session.map_id());
+                    let stepper_enabled =
+                        navigation_enabled && !map_press && session.stroke().is_none();
+                    elevation::stepper(ui, &mut session.elevation, level, stepper_enabled)
+                },
+            )
             .inner;
         // An in-progress stroke owns its height until release.
         let level = preview.map(|height| {
