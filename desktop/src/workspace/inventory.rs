@@ -875,7 +875,10 @@ fn start_facing_actions(ui: &mut Ui, session: &Session, id: NodeId) -> Option<Ac
     let mut action = None;
     ui.add_enabled_ui(reason.is_none(), |ui| {
         ui.horizontal_wrapped(|ui| {
-            ui.label("Facing");
+            ui.ctx().accesskit_node_builder(ui.unique_id(), |node| {
+                node.set_role(egui::accesskit::Role::Group);
+                node.set_label("Start facing");
+            });
             for side in Side::ALL {
                 let button = ui.selectable_label(facing == Some(side), format!("{side:?}"));
                 if reason.is_none() && facing != Some(side) && clicked(&button) {
@@ -938,6 +941,70 @@ pub(super) fn inspector(ui: &mut Ui, editor: &Editor, target: Target) -> Option<
         target,
         action,
     })
+}
+
+#[test]
+fn start_facing_group_is_accessible_without_painting_a_heading() {
+    use bdrpg::dungeon::Edit;
+    use bdrpg::spatial::{Cell, Elevation};
+    use egui_kittest::kittest::{NodeT, Queryable};
+    use egui_kittest::Harness;
+
+    fn paints_heading(shape: &egui::Shape) -> bool {
+        match shape {
+            egui::Shape::Text(text) => {
+                matches!(text.galley.job.text.as_str(), "Facing" | "Start facing")
+            }
+            egui::Shape::Vec(shapes) => shapes.iter().any(paints_heading),
+            _ => false,
+        }
+    }
+
+    let start = NodeId(1);
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::Paint(start, Cell::new(0, 0, 0)),
+            Edit::SetStart(Some(start)),
+        ])
+        .unwrap();
+    let project = serde_json::json!({
+        "format": "bendy-dungeon-project", "project_version": 1, "last_map_id": 1,
+        "maps": [{"id": 1, "name": "Start", "cardinal_version": 2, "records": map.records()}]
+    });
+    let directory = tempfile::tempdir().unwrap();
+    std::fs::write(
+        directory.path().join("project.json"),
+        serde_json::to_vec(&project).unwrap(),
+    )
+    .unwrap();
+    let mut session = Session::open(directory.path(), None).unwrap();
+
+    for read_only in [false, true] {
+        session.elevation = Elevation::from_level(if read_only { 13 } else { 0 });
+        let harness = Harness::builder().build_ui(|ui| {
+            assert!(start_facing_actions(ui, &session, start).is_none());
+        });
+        let group = harness.get_by_label("Start facing");
+        assert_eq!(group.accesskit_node().role(), egui::accesskit::Role::Group);
+        for side in Side::ALL {
+            let label = format!("{side:?}");
+            let button = group.get_by_label(&label);
+            assert_eq!(
+                button.accesskit_node().toggled(),
+                Some(if side == Side::North {
+                    egui::accesskit::Toggled::True
+                } else {
+                    egui::accesskit::Toggled::False
+                })
+            );
+            assert_eq!(button.accesskit_node().is_disabled(), read_only);
+        }
+        assert!(!harness
+            .output()
+            .shapes
+            .iter()
+            .any(|shape| paints_heading(&shape.shape)));
+    }
 }
 
 #[test]
