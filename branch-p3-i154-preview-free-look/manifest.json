@@ -1,0 +1,46 @@
+{
+  "title": "Preview free-look modes",
+  "base": "d6cb495b47d3d0b45cb2b8c05ac5c9be794e13d3",
+  "after": "fb1f9aa20112a00540787226c099588556505f00",
+  "createdAt": "2026-12-17T14:35:18.985973+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "limited-default-unchanged",
+      "name": "Limited default unchanged",
+      "note": "Same 106-pixel horizontal drag in stock Limited and candidate default Limited. Full native frames are byte-identical; Start is still North on Tile Space #1.",
+      "before": "before/limited-default-unchanged.png",
+      "after": "after/limited-default-unchanged.png",
+      "beforeSHA256": "20ae8c0fa1c37bac55c51291a8a01b6012e6a5092d41ebb4f36e000ad65744d5",
+      "afterSHA256": "20ae8c0fa1c37bac55c51291a8a01b6012e6a5092d41ebb4f36e000ad65744d5",
+      "identical": true,
+      "changedPercent": 0.0,
+      "diff": "diff/limited-default-unchanged.png"
+    },
+    {
+      "id": "same-drag-reveals-the-rear-in-full",
+      "name": "Same drag reveals the rear in Full",
+      "note": "Same 106-pixel drag and fixed Start; the old Limited view stops at the side, while the new Full setting shows the amber doorway behind the actor. The camera looks around without turning the North marker.",
+      "before": "before/same-drag-reveals-the-rear-in-full.png",
+      "after": "after/same-drag-reveals-the-rear-in-full.png",
+      "beforeSHA256": "20ae8c0fa1c37bac55c51291a8a01b6012e6a5092d41ebb4f36e000ad65744d5",
+      "afterSHA256": "94c0bda9d0f7ba4091c25bb366b16537b6c199932f59f8cc2e15e1794231084d",
+      "identical": false,
+      "changedPercent": 1.59,
+      "diff": "diff/same-drag-reveals-the-rear-in-full.png"
+    },
+    {
+      "id": "releasing-restores-the-forward-view",
+      "name": "Releasing restores the forward view",
+      "note": "Release from each dragged view restores the same stationary forward image. The paired full native PNGs are byte-identical.",
+      "before": "before/releasing-restores-the-forward-view.png",
+      "after": "after/releasing-restores-the-forward-view.png",
+      "beforeSHA256": "06c0665a746e85fbc12ddde4aa47fa708a7ba1f4f6f86cdfa518b0a9555fbb55",
+      "afterSHA256": "06c0665a746e85fbc12ddde4aa47fa708a7ba1f4f6f86cdfa518b0a9555fbb55",
+      "identical": true,
+      "changedPercent": 0.0,
+      "diff": "diff/releasing-restores-the-forward-view.png"
+    }
+  ]
+}

@@ -1,0 +1,415 @@
+{
+  "scope": "Actual stationary Preview interaction, private Sway 1.12; 1280\u00d7720 at 1\u00d7",
+  "represented_base": "e0e2436071aefa51558119657f28fd062e3e2ad3",
+  "stock": {
+    "commit": "d6cb495b47d3d0b45cb2b8c05ac5c9be794e13d3",
+    "sha256": "ed86990b3f2241970156463c8a2199313ec6e9bbcb2bbd5bf97c300a3325f258"
+  },
+  "candidate": {
+    "commit": "fb1f9aa20112a00540787226c099588556505f00",
+    "sha256": "3824dcbb981ea6db88d76e9a26e90ed5e02988094bed719a297a616758191ba4"
+  },
+  "fixture_sha256": "19f2579098482aed693a5fb015a9bdbaed3d821d30e18b963bc811371095802f",
+  "original_raw_trace_sha256": "ec64fd9404f9d2046d5a27d67358f1e930fc40b23a71e1d4874e8c6f6a560d04",
+  "input_summary": {
+    "window_preview_box": [
+      1059,
+      73,
+      1272,
+      193
+    ],
+    "start": [
+      1112,
+      133
+    ],
+    "quarter_delta_px": 53,
+    "half_delta_px": 106,
+    "note": "Nearest integer coordinates in a measured 213-pixel image; nominal side/rear views, not independently measured camera angles."
+  },
+  "motion_events": {
+    "before": [
+      {
+        "step": "stationary Play",
+        "at": [
+          1074,
+          61
+        ],
+        "monotonic_ns": [
+          463967567851152,
+          463967668302154,
+          463967733647587
+        ]
+      },
+      {
+        "step": "park",
+        "at": [
+          430,
+          13
+        ],
+        "monotonic_ns": [
+          463967737241845
+        ]
+      },
+      {
+        "step": "limited press on image",
+        "at": [
+          1112,
+          133
+        ],
+        "monotonic_ns": [
+          463988183972917,
+          463988284340258
+        ]
+      },
+      {
+        "step": "limited W/4",
+        "at": [
+          1165,
+          133
+        ],
+        "monotonic_ns": [
+          463988287374959
+        ]
+      },
+      {
+        "step": "limited W/2",
+        "at": [
+          1218,
+          133
+        ],
+        "monotonic_ns": [
+          463988756210181
+        ]
+      },
+      {
+        "step": "limited release",
+        "at": [
+          0,
+          0
+        ],
+        "monotonic_ns": [
+          463989224041646
+        ]
+      },
+      {
+        "step": "park",
+        "at": [
+          430,
+          13
+        ],
+        "monotonic_ns": [
+          463989226832759
+        ]
+      }
+    ],
+    "after": [
+      {
+        "step": "stationary Play",
+        "at": [
+          1074,
+          61
+        ],
+        "monotonic_ns": [
+          464032921115971,
+          464033021499079,
+          464033086671393
+        ]
+      },
+      {
+        "step": "park",
+        "at": [
+          430,
+          13
+        ],
+        "monotonic_ns": [
+          464033090865692
+        ]
+      },
+      {
+        "step": "limited press on image",
+        "at": [
+          1112,
+          133
+        ],
+        "monotonic_ns": [
+          464049572070046,
+          464049672371747
+        ]
+      },
+      {
+        "step": "limited W/4",
+        "at": [
+          1165,
+          133
+        ],
+        "monotonic_ns": [
+          464049675430386
+        ]
+      },
+      {
+        "step": "limited W/2",
+        "at": [
+          1218,
+          133
+        ],
+        "monotonic_ns": [
+          464050144802557
+        ]
+      },
+      {
+        "step": "limited release",
+        "at": [
+          0,
+          0
+        ],
+        "monotonic_ns": [
+          464050612852014
+        ]
+      },
+      {
+        "step": "park",
+        "at": [
+          430,
+          13
+        ],
+        "monotonic_ns": [
+          464050615733955
+        ]
+      },
+      {
+        "step": "off View",
+        "at": [
+          91,
+          12
+        ],
+        "monotonic_ns": [
+          464055788185160,
+          464055888563090,
+          464055953803852
+        ]
+      },
+      {
+        "step": "off free-look submenu",
+        "at": [
+          283,
+          232
+        ],
+        "monotonic_ns": [
+          464073242111280
+        ]
+      },
+      {
+        "step": "choose off",
+        "at": [
+          344,
+          231
+        ],
+        "monotonic_ns": [
+          464090112653939,
+          464090212991453,
+          464090278253857
+        ]
+      },
+      {
+        "step": "park",
+        "at": [
+          430,
+          13
+        ],
+        "monotonic_ns": [
+          464090281715584
+        ]
+      },
+      {
+        "step": "off press on image",
+        "at": [
+          1112,
+          133
+        ],
+        "monotonic_ns": [
+          464108259692820,
+          464108360064991
+        ]
+      },
+      {
+        "step": "off W/4",
+        "at": [
+          1165,
+          133
+        ],
+        "monotonic_ns": [
+          464108366473833
+        ]
+      },
+      {
+        "step": "off W/2",
+        "at": [
+          1218,
+          133
+        ],
+        "monotonic_ns": [
+          464108835587425
+        ]
+      },
+      {
+        "step": "off release",
+        "at": [
+          0,
+          0
+        ],
+        "monotonic_ns": [
+          464109302931448
+        ]
+      },
+      {
+        "step": "park",
+        "at": [
+          430,
+          13
+        ],
+        "monotonic_ns": [
+          464109306563748
+        ]
+      },
+      {
+        "step": "full View",
+        "at": [
+          91,
+          12
+        ],
+        "monotonic_ns": [
+          464121801529838,
+          464121901863988,
+          464121967102802
+        ]
+      },
+      {
+        "step": "full free-look submenu",
+        "at": [
+          283,
+          232
+        ],
+        "monotonic_ns": [
+          464138473321123
+        ]
+      },
+      {
+        "step": "choose full",
+        "at": [
+          353,
+          274
+        ],
+        "monotonic_ns": [
+          464149960840515,
+          464150061240000,
+          464150126501429
+        ]
+      },
+      {
+        "step": "park",
+        "at": [
+          430,
+          13
+        ],
+        "monotonic_ns": [
+          464150129683643
+        ]
+      },
+      {
+        "step": "full press on image",
+        "at": [
+          1112,
+          133
+        ],
+        "monotonic_ns": [
+          464161457172805,
+          464161557502079
+        ]
+      },
+      {
+        "step": "full W/4",
+        "at": [
+          1165,
+          133
+        ],
+        "monotonic_ns": [
+          464161560666844
+        ]
+      },
+      {
+        "step": "full W/2",
+        "at": [
+          1218,
+          133
+        ],
+        "monotonic_ns": [
+          464162028653091
+        ]
+      },
+      {
+        "step": "full release",
+        "at": [
+          0,
+          0
+        ],
+        "monotonic_ns": [
+          464162504926161
+        ]
+      },
+      {
+        "step": "park",
+        "at": [
+          430,
+          13
+        ],
+        "monotonic_ns": [
+          464162508538294
+        ]
+      }
+    ]
+  },
+  "verified_limited_whole_png_byte_identical": [
+    "00-ready",
+    "limited-front",
+    "limited-quarter",
+    "limited-half",
+    "limited-release"
+  ],
+  "off_camera_pixels_equal_to_front_outside_tight_arrow_cursor_boxes": {
+    "off-quarter": [
+      1163,
+      133,
+      1179,
+      156
+    ],
+    "off-half": [
+      1216,
+      133,
+      1232,
+      156
+    ]
+  },
+  "off_front_and_release_whole_rgb_exact_neutral": true,
+  "full_front_and_release_whole_rgb_exact_neutral": true,
+  "full_quarter_east_open_bay": true,
+  "full_half_amber_rear": true,
+  "amber_pixels_in_front_side_rear": [
+    0,
+    0,
+    2347
+  ],
+  "unchanged_start_marker_and_preview_north_revision": true,
+  "authored_files_unchanged": true,
+  "only_disposable_settings_modes_written": [
+    "off",
+    "full"
+  ],
+  "compositor_exit": {
+    "pointer": null,
+    "editor": null,
+    "sway": 0,
+    "runtime_removed": true
+  },
+  "original_off_comparator_note": "The original unmasked raw-crop test stopped on the compositor's ordinary arrow cursor. All actual captures were complete, no replay was needed, and exact camera pixel equality was confirmed outside only the recorded cursor rectangles. Raw frames and original stopped trace were retained.",
+  "limits": "No other scale, real desktop/touchpad, movement, authored saving, or settings restart check."
+}

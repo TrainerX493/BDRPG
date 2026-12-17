@@ -1,0 +1,299 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 1,
+  "last_map_id": 1,
+  "metadata": null,
+  "maps": [
+    {
+      "id": 1,
+      "name": "Free-look Court",
+      "cardinal_version": 2,
+      "records": {
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 0,
+              "level": 0
+            }
+          ],
+          [
+            2,
+            {
+              "x": -1,
+              "z": -2,
+              "level": 0
+            }
+          ],
+          [
+            3,
+            {
+              "x": 0,
+              "z": -2,
+              "level": 0
+            }
+          ],
+          [
+            4,
+            {
+              "x": 1,
+              "z": -2,
+              "level": 0
+            }
+          ],
+          [
+            5,
+            {
+              "x": -1,
+              "z": -1,
+              "level": 0
+            }
+          ],
+          [
+            6,
+            {
+              "x": 0,
+              "z": -1,
+              "level": 0
+            }
+          ],
+          [
+            7,
+            {
+              "x": 1,
+              "z": -1,
+              "level": 0
+            }
+          ],
+          [
+            8,
+            {
+              "x": -1,
+              "z": 0,
+              "level": 0
+            }
+          ],
+          [
+            9,
+            {
+              "x": 1,
+              "z": 0,
+              "level": 0
+            }
+          ],
+          [
+            10,
+            {
+              "x": -1,
+              "z": 1,
+              "level": 0
+            }
+          ],
+          [
+            11,
+            {
+              "x": 0,
+              "z": 1,
+              "level": 0
+            }
+          ],
+          [
+            12,
+            {
+              "x": 1,
+              "z": 1,
+              "level": 0
+            }
+          ],
+          [
+            13,
+            {
+              "x": -1,
+              "z": 2,
+              "level": 0
+            }
+          ],
+          [
+            14,
+            {
+              "x": 0,
+              "z": 2,
+              "level": 0
+            }
+          ],
+          [
+            15,
+            {
+              "x": 1,
+              "z": 2,
+              "level": 0
+            }
+          ]
+        ],
+        "boundaries": [
+          {
+            "floor": 2,
+            "side": "north",
+            "boundary": {
+              "id": 1,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 2,
+            "side": "west",
+            "boundary": {
+              "id": 2,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 3,
+            "side": "north",
+            "boundary": {
+              "id": 3,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 4,
+            "side": "north",
+            "boundary": {
+              "id": 4,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 4,
+            "side": "east",
+            "boundary": {
+              "id": 5,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 5,
+            "side": "west",
+            "boundary": {
+              "id": 6,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 7,
+            "side": "east",
+            "boundary": {
+              "id": 7,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 8,
+            "side": "west",
+            "boundary": {
+              "id": 8,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 9,
+            "side": "east",
+            "boundary": {
+              "id": 9,
+              "kind": "opening"
+            }
+          },
+          {
+            "floor": 10,
+            "side": "west",
+            "boundary": {
+              "id": 10,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 12,
+            "side": "east",
+            "boundary": {
+              "id": 11,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 13,
+            "side": "south",
+            "boundary": {
+              "id": 12,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 13,
+            "side": "west",
+            "boundary": {
+              "id": 13,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 14,
+            "side": "south",
+            "boundary": {
+              "id": 14,
+              "kind": "door"
+            }
+          },
+          {
+            "floor": 15,
+            "side": "east",
+            "boundary": {
+              "id": 15,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 15,
+            "side": "south",
+            "boundary": {
+              "id": 16,
+              "kind": "wall"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": 1,
+        "spatial": {
+          "allocations": {
+            "nodes": 15,
+            "boundaries": 16,
+            "transitions": null
+          },
+          "dimensions": {
+            "cell_mm": 2000,
+            "wall_height_mm": 3000,
+            "wall_thickness_mm": 200,
+            "elevation_mm": 250,
+            "door_width_mm": 1200,
+            "door_height_mm": 2200,
+            "step_mm": 250,
+            "eye_mm": 1650,
+            "body_height_mm": 1800,
+            "body_width_mm": 500,
+            "tread_min_mm": 150
+          },
+          "exterior_walls": false,
+          "stair_runs": [],
+          "layout": {
+            "subdivisions": 4,
+            "last_surface_id": 0,
+            "last_anchor_id": 0,
+            "surfaces": [],
+            "anchors": []
+          }
+        }
+      },
+      "metadata": null
+    }
+  ]
+}
