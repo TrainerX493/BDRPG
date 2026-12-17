@@ -21,6 +21,7 @@ pub(crate) struct Player {
 pub(super) struct Refusal {
     pub(super) reason: String,
     pub(super) wall: Option<Side>,
+    pub(super) attempted_step: bool,
 }
 
 impl Refusal {
@@ -28,6 +29,7 @@ impl Refusal {
         Self {
             reason: format!("{direction:?}: {reason}"),
             wall: None,
+            attempted_step: true,
         }
     }
 
@@ -35,6 +37,7 @@ impl Refusal {
         Self {
             reason: format!("{direction:?}: exterior wall"),
             wall: Some(direction),
+            attempted_step: true,
         }
     }
 
@@ -45,6 +48,7 @@ impl Refusal {
                 boundary.kind, boundary.id.0
             ),
             wall: (boundary.kind == BoundaryKind::Wall).then_some(direction),
+            attempted_step: true,
         }
     }
 }
@@ -104,6 +108,7 @@ impl Player {
         let mut preview = map.try_preview_at(self.node).map_err(|_| Refusal {
             reason: "Restart Preview".into(),
             wall: None,
+            attempted_step: false,
         })?;
         let direction = match control {
             Control::Forward | Control::Run => self.facing,
@@ -198,6 +203,7 @@ mod tests {
         Err(Refusal {
             reason: reason.into(),
             wall,
+            attempted_step: true,
         })
     }
 
