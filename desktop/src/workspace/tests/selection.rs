@@ -684,6 +684,8 @@ fn number_fields_keep_a_key_or_paste_sent_with_their_opening_click() {
             for paste in [false, true] {
                 let root = tempfile::tempdir().unwrap();
                 let (mut h, _, _) = workspace(root.path());
+                // The brush field takes hundredths only with Exact height on.
+                h.state_mut().exact_paint_height = true;
                 select_hall(&mut h);
                 key(&mut h, Modifiers::COMMAND, egui::Key::C);
                 let at = field_center(&mut h, field);
@@ -751,6 +753,8 @@ fn number_fields_type_keys_sent_while_held_and_a_drag_drops_them() {
                 for drag in [false, true] {
                     let root = tempfile::tempdir().unwrap();
                     let (mut h, _, _) = workspace(root.path());
+                    // The brush field takes hundredths only with Exact height on.
+                    h.state_mut().exact_paint_height = true;
                     select_hall(&mut h);
                     let at = field_center(&mut h, field);
                     h.hover_at(at);

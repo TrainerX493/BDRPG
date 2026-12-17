@@ -1565,6 +1565,8 @@ mod tests {
                 ] {
                     let root = tempfile::tempdir().unwrap();
                     let mut editor = crate::shortcuts::tests::editor(root.path());
+                    // The fine −1.17 target needs Exact height.
+                    editor.exact_paint_height = old == 0;
                     editor
                         .canvas
                         .set_view(crate::canvas::View::new(vec2(0.5, 0.5), 12.));
