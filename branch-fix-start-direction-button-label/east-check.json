@@ -1,0 +1,64 @@
+{
+  "candidate": "d6cb495b47d3d0b45cb2b8c05ac5c9be794e13d3",
+  "tree": "fde23d6e911ae895e97b02e55aecde4c54b7c226",
+  "stock_release": true,
+  "binary_sha256": "ed86990b3f2241970156463c8a2199313ec6e9bbcb2bbd5bf97c300a3325f258",
+  "size_px": [
+    1280,
+    720
+  ],
+  "ui_scale": 1,
+  "display": "Private headless Sway 1.12, virtual pointer, real desktop application",
+  "renderer": "Intel Iris Xe, Mesa 26.3.1-arch1.3, Vulkan",
+  "fixture_sha256_before": "ac879704325dad65c828a18772a934e168950e0a3c64bb9bac1308f28fb2b1b4",
+  "fixture_sha256_after": "ac879704325dad65c828a18772a934e168950e0a3c64bb9bac1308f28fb2b1b4",
+  "events": [
+    {
+      "label": "outliner",
+      "x": 102,
+      "y": 61,
+      "button": "left",
+      "monotonic_ns": {
+        "move": 462323567076862,
+        "press": 462323667476747,
+        "release": 462323732642494,
+        "park": 462323992802103
+      }
+    },
+    {
+      "label": "start",
+      "x": 75,
+      "y": 185,
+      "button": "left",
+      "monotonic_ns": {
+        "move": 462336482859212,
+        "press": 462336583156827,
+        "release": 462336648293740,
+        "park": 462336908526134
+      }
+    },
+    {
+      "label": "east",
+      "x": 1125,
+      "y": 212,
+      "button": "left",
+      "monotonic_ns": {
+        "move": 462360419230254,
+        "press": 462360519611739,
+        "release": 462360584845145,
+        "park": 462360845121426
+      }
+    }
+  ],
+  "source_trace_sha256": "5ae854f7928cfca6e522044d8f54a215946e12f3d182513ca5dfb24dea408843",
+  "north_before_click": {
+    "file": "after/start-inspector.png",
+    "sha256": "afef176800a3ab2cb103cb1977e27d0fed9b2668eda25cc3fa84f6e6c8cc7c6d"
+  },
+  "east_after_click": {
+    "file": "after/east-selected.png",
+    "sha256": "9ba690168513209fface211c671aed48be2bd2c44030eea401ce2fe270d1f9eb"
+  },
+  "verified_result": "The relocated East control becomes selected and the unmodified Start arrow turns right. No Play, save, movement or physical input.",
+  "cleanup": "Disposable bytes unchanged; private editor and pointer reaped; Sway exited 0 and runtime removed."
+}

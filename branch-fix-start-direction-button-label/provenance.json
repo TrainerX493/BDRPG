@@ -1,0 +1,142 @@
+{
+  "result": "Native Outliner \u2192 Start verified: four button names, North selected, no visible Facing heading.",
+  "actual_before_build": "efb6d7fc327ad65aa4d1ca98bf3c6602520d91b4",
+  "merged_source_baseline": "977cb00b36e028316d6b36c568435828e985d307",
+  "baseline_equivalence": "Only docs/agents/z-stack.md and docs/reviews/I139.md differ; product sources, Cargo manifests, lockfiles and toolchain are identical.",
+  "builds": {
+    "before": {
+      "commit": "efb6d7fc327ad65aa4d1ca98bf3c6602520d91b4",
+      "tree": "8826d4679beda17f0efd60e3174f1e4022558aa7",
+      "dirty": false,
+      "profile": "release",
+      "features": [],
+      "sha256": "a22abfa8eafe4aeadf012bcfb394a5189189d77c298c4ba4c56ec15ce8018642",
+      "build_id": "a6ea16abab0fe81e7e74a2d823f505f5ac0ac43d",
+      "locked": true,
+      "offline": true,
+      "jobs": 2
+    },
+    "after": {
+      "commit": "d6cb495b47d3d0b45cb2b8c05ac5c9be794e13d3",
+      "tree": "fde23d6e911ae895e97b02e55aecde4c54b7c226",
+      "dirty": false,
+      "profile": "release",
+      "features": [],
+      "sha256": "ed86990b3f2241970156463c8a2199313ec6e9bbcb2bbd5bf97c300a3325f258",
+      "build_id": "7b89904808879c3bd57040f9733d87a5537bc0c8",
+      "locked": true,
+      "offline": true,
+      "jobs": 2
+    }
+  },
+  "normal_build_has_stock_bevy_accesskit_forwarding": false,
+  "accessibility": "Passive exact test verified the named egui AccessKit Group, four descendant buttons, toggle and enabled/read-only states, and no drawn heading. No platform screen-reader test.",
+  "passive": {
+    "exact_filter": "workspace::inventory::start_facing_group_is_accessible_without_painting_a_heading",
+    "binary_sha256": "8d65bc576b821e1cb83c25ca088614e961b54045acd5ca06cb340454f842865d",
+    "log_sha256": "8ef3a69d2196d7ff18f7ab851ed7f013a4800f7bf334f10b703cb17779c4c613",
+    "passed": 1,
+    "failed": 0,
+    "filtered_out": 308
+  },
+  "conditions": {
+    "synthetic": "one cardinal-v2 two-flat-tile map, Start #1, no stored facing",
+    "seed": null,
+    "compositor": "private headless Sway 1.12",
+    "output": [
+      1920,
+      1080
+    ],
+    "native_window": [
+      1280,
+      720
+    ],
+    "ui_scale": 1,
+    "theme": "default dark",
+    "view": [
+      2,
+      0.5,
+      72
+    ],
+    "elevation": 0,
+    "overlays": {
+      "grid": true,
+      "generated_walls": false,
+      "color_elevations": false
+    },
+    "renderer": "Vulkan",
+    "gpu": "Intel Iris Xe Graphics (TGL GT2)",
+    "driver": "Intel open-source Mesa driver",
+    "driver_version": "Mesa 26.3.1-arch1.3",
+    "simulation": "none; Preview never started on the follow-up",
+    "input": "private Wayland virtual pointer, no keyboard or physical device"
+  },
+  "events": [
+    {
+      "action": "outliner",
+      "window_xy": [
+        102,
+        61
+      ],
+      "button": "left",
+      "time_utc": "2026-12-17T13:57:44.136+00:00"
+    },
+    {
+      "action": "start",
+      "window_xy": [
+        75,
+        185
+      ],
+      "button": "left",
+      "time_utc": "2026-12-17T13:58:00.851+00:00"
+    }
+  ],
+  "whole_frames": {
+    "before": {
+      "file": "before/start-inspector.png",
+      "sha256": "65bc9519c0433f2c9363386d53ec1b41989d48dd031cc8ee8ca093b28d1a308b"
+    },
+    "after": {
+      "file": "after/start-inspector.png",
+      "sha256": "afef176800a3ab2cb103cb1977e27d0fed9b2668eda25cc3fa84f6e6c8cc7c6d"
+    }
+  },
+  "phone_crops": {
+    "pixel_rect_half_open": [
+      1054,
+      122,
+      1280,
+      242
+    ],
+    "not_resized": true,
+    "before": {
+      "file": "phone/start-inspector-before.png",
+      "sha256": "894c156e7dd074a1109dc59e510ba9436c1f4b5306452598f7045e4fb4c91a79"
+    },
+    "after": {
+      "file": "phone/start-inspector-after.png",
+      "sha256": "360499e8c68d9a5decd93c89493be60ab738203bac34f624861d6e75a9b424a7"
+    }
+  },
+  "measured_difference": {
+    "changed_rgb_pixels": 2115,
+    "bbox_half_open": [
+      1059,
+      203,
+      1234,
+      238
+    ],
+    "outside_inspector_crop_identical": true
+  },
+  "fixture": {
+    "file": "fixture.json",
+    "sha256": "ac879704325dad65c828a18772a934e168950e0a3c64bb9bac1308f28fb2b1b4",
+    "input_bytes_unchanged": true
+  },
+  "raw_trace_sha256": {
+    "before": "d7928d374bf50b01b5d8df71ebee0d65efb35df88f8dc704e43f53544ff0d55a",
+    "after": "9072a919e49c95bc5a7f4b71f76649b9e15e8899f22fe82e7490b980c95b901c"
+  },
+  "teardown": "Disposable app/pointer reaped, Sway exited 0, private runtime removed; no close control or save dialog.",
+  "every_new_raw_frame_inspected": true
+}

@@ -1,0 +1,22 @@
+{
+  "title": "Remove the visible Start Facing label",
+  "base": "efb6d7fc327ad65aa4d1ca98bf3c6602520d91b4",
+  "after": "d6cb495b47d3d0b45cb2b8c05ac5c9be794e13d3",
+  "createdAt": "2026-12-17T13:59:13.059223+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "start-inspector",
+      "name": "start-inspector",
+      "note": "Same Outliner Start selection. The four side buttons remain with North selected. The visible Facing heading is gone. The map highlight and Preview controls are unchanged.",
+      "before": "before/start-inspector.png",
+      "after": "after/start-inspector.png",
+      "beforeSHA256": "65bc9519c0433f2c9363386d53ec1b41989d48dd031cc8ee8ca093b28d1a308b",
+      "afterSHA256": "afef176800a3ab2cb103cb1977e27d0fed9b2668eda25cc3fa84f6e6c8cc7c6d",
+      "identical": false,
+      "changedPercent": 0.21,
+      "diff": "diff/start-inspector.png"
+    }
+  ]
+}
