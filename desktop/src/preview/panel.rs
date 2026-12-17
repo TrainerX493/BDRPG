@@ -3,6 +3,7 @@ use super::live::{Control, Player};
 use super::{Pose, View};
 use crate::inspect::Target;
 use crate::shortcuts::{Action, Keymap};
+use bdrpg::dungeon::Dungeon;
 use bdrpg::navigation::{CompiledMap, LinkId};
 use bdrpg::project::MapId;
 use bdrpg::spatial::Side;
@@ -808,6 +809,13 @@ fn inspected(session: &Session, selection: Option<Target>) -> Result<Player, &'s
     }
 }
 
+fn face_initial_start(mut player: Player, map: &Dungeon) -> Player {
+    if map.start() == Some(player.node) {
+        player.facing = map.start_facing().unwrap_or(Side::North);
+    }
+    player
+}
+
 fn launch(ui: &mut Ui, session: &Session, selection: Option<Target>) -> Option<Player> {
     if !session
         .map()
@@ -819,8 +827,9 @@ fn launch(ui: &mut Ui, session: &Session, selection: Option<Target>) -> Option<P
         ui.label("Preview needs a map without custom surfaces.");
         return None;
     }
-    let start = Player::launch(session.compiled(), None);
-    let here = inspected(session, selection);
+    let face_start = |player| face_initial_start(player, session.map().dungeon());
+    let start = Player::launch(session.compiled(), None).map(face_start);
+    let here = inspected(session, selection).map(face_start);
     let allowed = session.stroke().is_none();
     let choice = ui
         .horizontal(|ui| {
@@ -846,6 +855,35 @@ fn launch(ui: &mut Ui, session: &Session, selection: Option<Target>) -> Option<P
         Err(reason) => ui.label(reason),
     };
     choice
+}
+
+#[test]
+fn only_a_player_launched_at_start_uses_the_authored_facing() {
+    use bdrpg::dungeon::{Edit, NodeId};
+    use bdrpg::spatial::Cell;
+
+    let start = NodeId(1);
+    let elsewhere = NodeId(2);
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::Paint(start, Cell::new(0, 0, 0)),
+            Edit::Paint(elsewhere, Cell::new(1, 0, 0)),
+            Edit::SetStart(Some(start)),
+            Edit::SetStartFacing(start, Side::West),
+        ])
+        .unwrap();
+
+    let launched = |node| {
+        face_initial_start(
+            Player {
+                node,
+                facing: Side::North,
+            },
+            &map,
+        )
+    };
+    assert_eq!(launched(start).facing, Side::West);
+    assert_eq!(launched(elsewhere).facing, Side::North);
 }
 
 #[cfg(test)]

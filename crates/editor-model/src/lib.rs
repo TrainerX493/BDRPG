@@ -54,7 +54,10 @@ impl RejectionTarget {
     fn for_batch(map: &Dungeon, edits: &[Edit]) -> Self {
         match edits {
             [Edit::Paint(_, cell)] => map.at(*cell).map_or(Self::Cell(*cell), Self::Floor),
-            [Edit::Erase(id) | Edit::SetStart(Some(id)) | Edit::SetSmoothUphill(id, _)]
+            [Edit::Erase(id)
+            | Edit::SetStart(Some(id))
+            | Edit::SetStartFacing(id, _)
+            | Edit::SetSmoothUphill(id, _)]
                 if map.floors().contains_key(id) =>
             {
                 Self::Floor(*id)
@@ -548,6 +551,14 @@ impl Session {
             return Ok(false);
         }
         self.commit(&[Edit::SetStart(Some(id))])
+    }
+
+    pub fn set_start_facing(&mut self, id: NodeId, facing: Side) -> Result<bool, MapEditError> {
+        let map = self.map().dungeon();
+        if map.start() == Some(id) && map.start_facing() == Some(facing) {
+            return Ok(false);
+        }
+        self.commit(&[Edit::SetStartFacing(id, facing)])
     }
 
     /// The architecture `selection` covers on the displayed revision.

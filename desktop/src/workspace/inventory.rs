@@ -5,6 +5,7 @@ use crate::Editor;
 use bdrpg::dungeon::{Dungeon, NodeId};
 use bdrpg::navigation::{LinkId, SmoothUphillStatus, Traversal};
 use bdrpg::project::MapId;
+use bdrpg::spatial::Side;
 use bevy_egui::egui::{
     self, Button, Label, Response, RichText, ScrollArea, TextEdit, Ui, UiBuilder,
 };
@@ -239,6 +240,7 @@ enum Action {
     Inspect,
     Frame,
     SetStart,
+    StartFacing(Side),
     SmoothUphill(bool),
 }
 
@@ -598,6 +600,12 @@ fn apply(ctx: &egui::Context, editor: &mut Editor, owner: MapId, target: Target,
     {
         return;
     }
+    if matches!(action, Action::StartFacing(_))
+        && (!matches!(target, Target::Start(_))
+            || editor.canvas.inspection.current(&editor.session) != Some(target))
+    {
+        return;
+    }
     editor.canvas.blocked_map_press_pass = Some(ctx.cumulative_pass_nr());
     editor.session.cancel_stroke();
     editor.canvas.inspection.select(owner, target);
@@ -611,6 +619,15 @@ fn apply(ctx: &egui::Context, editor: &mut Editor, owner: MapId, target: Target,
                     .set_start(id)
                     .err()
                     .map(|err| format!("Could not set the start: {err}"));
+            }
+        }
+        Action::StartFacing(facing) => {
+            if let Target::Start(id) = target {
+                editor.message = editor
+                    .session
+                    .set_start_facing(id, facing)
+                    .err()
+                    .map(|err| format!("Could not change Start facing: {err}"));
             }
         }
         Action::SmoothUphill(enabled) => {
@@ -870,8 +887,22 @@ pub(super) fn inspector(ui: &mut Ui, editor: &Editor, target: Target) -> Option<
                 if let Some(row) = problem {
                     ui.strong(&row.detail);
                 }
-                if let Target::Tile(id) = target {
-                    action = tile_actions(ui, session, id);
+                match target {
+                    Target::Tile(id) => action = tile_actions(ui, session, id),
+                    Target::Start(_) => {
+                        let facing = map.start_facing();
+                        ui.horizontal_wrapped(|ui| {
+                            ui.label("Facing");
+                            for side in Side::ALL {
+                                let button =
+                                    ui.selectable_label(facing == Some(side), format!("{side:?}"));
+                                if facing != Some(side) && clicked(&button) {
+                                    action = Some(Action::StartFacing(side));
+                                }
+                            }
+                        });
+                    }
+                    _ => {}
                 }
                 if let Some(row) = problem {
                     ui.separator();
