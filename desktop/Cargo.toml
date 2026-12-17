@@ -9,7 +9,8 @@ publish = false
 
 [dependencies]
 bdrpg = { path = ".." }
-bevy = "=0.20.1"
+# The editor plays no sound, so it leaves out Bevy's default "audio" feature.
+bevy = { version = "=0.20.1", default-features = false, features = ["2d", "3d", "ui"] }
 bevy_egui = "=0.43.1"
 # bevy_brp_extras pins image to =0.25.9. Cargo.lock is shared by every build, so normal builds use
 # that version too, and image can only move when this pin does.
