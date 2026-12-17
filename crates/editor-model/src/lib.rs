@@ -12,7 +12,7 @@ pub use clipboard::{
 pub use fill::{FillError, FillMode};
 pub use stroke::{nearest_edge, BrushShape, BrushSize, Point, Stroke, Tool};
 
-use bdrpg::dungeon::{BoundaryId, Dungeon, Edit, EditError, NodeId};
+use bdrpg::dungeon::{BoundaryId, Dungeon, Edit, EditError, EditOutcome, NodeId};
 use bdrpg::navigation::{CompiledMap, FollowError, LinkId, Obstruction, Travel, Traversal};
 use bdrpg::project::{CopySaveError, MapEditError, MapId, Project, ProjectMap, SavedCopy};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
@@ -678,17 +678,21 @@ impl Session {
         Ok(())
     }
 
-    /// Every edit must change the map, so that a commit always adds one undo step.
+    /// Advance the editor revision only when the project adds an undo step.
     fn commit(&mut self, edits: &[Edit]) -> Result<bool, MapEditError> {
         if edits.is_empty() {
             return Ok(false);
         }
-        if let Err(error) = self.project.edit_map(self.map, edits) {
-            self.rejection = Some(Rejection {
-                error,
-                target: RejectionTarget::for_batch(self.map().dungeon(), edits),
-            });
-            return Err(error);
+        match self.project.edit_map_with_outcome(self.map, edits) {
+            Ok(EditOutcome::Changed) => {}
+            Ok(EditOutcome::Unchanged) => return Ok(false),
+            Err(error) => {
+                self.rejection = Some(Rejection {
+                    error,
+                    target: RejectionTarget::for_batch(self.map().dungeon(), edits),
+                });
+                return Err(error);
+            }
         }
         self.last_revision += 1;
         let revisions = self.revisions.entry(self.map).or_default();
@@ -880,4 +884,61 @@ fn start_elevation(dungeon: &Dungeon) -> Elevation {
 
 fn playability(compiled: &CompiledMap) -> Result<(), FollowError> {
     compiled.try_preview().map(drop)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn validated_no_op_keeps_revision_observations_and_redo() {
+        let mut project = Project::default();
+        let map = project.add_map("Empty".into(), Dungeon::default()).unwrap();
+        let mut session = Session::new(project, PathBuf::new(), Some(map), false, None).unwrap();
+        let original = session.map().dungeon().clone();
+        let original_revision = session.revision();
+        let edited_exterior = !original.exterior_walls();
+
+        assert_eq!(session.set_exterior_walls(edited_exterior), Ok(true));
+        let edited_revision = session.revision();
+        let last_revision = session.last_revision;
+        assert_ne!(edited_revision, original_revision);
+        assert!(session.unsaved());
+        assert!(session.undo());
+        assert!(session.can_redo());
+        assert!(!session.unsaved());
+
+        // A refused in-memory edit supplies a diagnostic that a no-op must not clear.
+        let error = session.set_start(NodeId(1)).unwrap_err();
+        let rejection = session.rejection().unwrap();
+        assert_eq!(rejection.error, error);
+        let compiled = session.compiled().clone();
+        let playable = session.playable();
+
+        // The public setter filters out the current setting. Send the equal batch
+        // straight to the same commit seam to cover a validated nonempty no-op.
+        let edits = [Edit::SetExteriorWalls(original.exterior_walls())];
+        assert_eq!(session.commit(&edits), Ok(false));
+
+        assert_eq!(session.map().dungeon(), &original);
+        assert_eq!(session.revision(), original_revision);
+        assert_eq!(session.last_revision, last_revision);
+        assert!(!session.unsaved());
+        assert!(!session.can_undo());
+        assert!(session.can_redo());
+        assert!(session.revisions[&map].undone.is_empty());
+        assert_eq!(
+            session.revisions[&map].redone.as_slice(),
+            &[edited_revision]
+        );
+        assert_eq!(session.rejection(), Some(rejection));
+        assert_eq!(session.compiled(), &compiled);
+        assert_eq!(session.playable(), playable);
+
+        assert!(session.redo());
+        assert_eq!(session.map().dungeon().exterior_walls(), edited_exterior);
+        assert_eq!(session.revision(), edited_revision);
+        assert!(session.unsaved());
+        assert!(!session.can_redo());
+    }
 }
