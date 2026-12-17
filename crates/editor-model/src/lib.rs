@@ -941,4 +941,77 @@ mod tests {
         assert!(session.unsaved());
         assert!(!session.can_redo());
     }
+
+    #[test]
+    fn floor_history_retains_ids_across_no_op_rejection_and_branch() {
+        #[track_caller]
+        fn assert_prefix(
+            session: &Session,
+            floor: Option<(NodeId, Cell)>,
+            next_id: u64,
+            revision: u64,
+            dirty: bool,
+            history: (bool, bool),
+        ) {
+            let dungeon = session.map().dungeon();
+            let floors: Vec<_> = dungeon
+                .floors()
+                .iter()
+                .map(|(&id, &cell)| (id, cell))
+                .collect();
+            assert_eq!(floors.as_slice(), floor.as_slice());
+            assert_eq!(dungeon.start(), None);
+            assert_eq!(dungeon.next_node_id(), Some(NodeId(next_id)));
+            assert_eq!(session.revision(), revision);
+            assert_eq!(session.unsaved(), dirty);
+            assert_eq!((session.can_undo(), session.can_redo()), history);
+        }
+
+        let mut project = Project::default();
+        let map = project.add_map("Empty".into(), Dungeon::default()).unwrap();
+        let mut session = Session::new(project, PathBuf::new(), Some(map), false, None).unwrap();
+        let first_floor = Some((NodeId(1), Cell::new(0, 0, 0)));
+        let branch_floor = Some((NodeId(2), Cell::new(2, 0, 0)));
+
+        assert_prefix(&session, None, 1, 0, false, (false, false));
+        session.begin_stroke((0.5, 0.5));
+        assert_eq!(session.finish_stroke(), Ok(true));
+        assert_prefix(&session, first_floor, 2, 1, true, (true, false));
+
+        assert!(session.undo());
+        // Revision zero is back, but the original floor ID is still retired.
+        assert_prefix(&session, None, 2, 0, true, (false, true));
+        let undone = session.map().dungeon().clone();
+
+        // Use a nonempty transaction that validates without changing the empty Start.
+        assert_eq!(session.commit(&[Edit::SetStart(None)]), Ok(false));
+        assert_eq!(session.map().dungeon(), &undone);
+        assert_prefix(&session, None, 2, 0, true, (false, true));
+        assert_eq!(session.rejection(), None);
+
+        let missing = NodeId(9);
+        let error = MapEditError::Edit(EditError::MissingNode(missing));
+        assert_eq!(session.set_start(missing), Err(error));
+        assert_eq!(session.map().dungeon(), &undone);
+        assert_prefix(&session, None, 2, 0, true, (false, true));
+        assert_eq!(
+            session.rejection(),
+            Some(Rejection {
+                error,
+                target: RejectionTarget::Map,
+            })
+        );
+
+        assert!(session.redo());
+        assert_prefix(&session, first_floor, 2, 1, true, (true, false));
+        assert_eq!(session.rejection(), None);
+
+        assert!(session.undo());
+        assert_prefix(&session, None, 2, 0, true, (false, true));
+        session.begin_stroke((2.5, 0.5));
+        assert_eq!(session.finish_stroke(), Ok(true));
+        assert_prefix(&session, branch_floor, 3, 2, true, (true, false));
+        assert!(!session.redo());
+        assert_prefix(&session, branch_floor, 3, 2, true, (true, false));
+    }
 }
