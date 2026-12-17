@@ -70,7 +70,7 @@ To launch each part:
 Run `tools/verify.sh` from any directory. It runs these steps in order, stops at the first failure, names the failing step and exits 1:
 
 1. `rustc --version`, which must match the channel in `rust-toolchain.toml`; rustup installs the pinned toolchain first if it is missing
-2. Check the Bend connection definitions and the connection, diagnostic identity and first-contact proof sources, then run `cargo fmt --all -- --check`. These are byte checks, not a Bend verdict.
+2. Check the Bend connection definitions and the connection, diagnostic identity, first-contact, coplanar support/route and ordinary Wall Height history proof sources, then run `cargo fmt --all -- --check`. The offline proof-source gates check bytes, including the manifests and file inventories for the coplanar and ordinary history packages. They do not run BendTT.
 3. Clippy with `-D warnings` on all targets, for the host and for wasm32
 4. `cargo test --workspace --locked --offline` with `RUSTFLAGS="-D warnings"`, in debug and in `--release`
 5. `python3 editor/build.py`, then `node tests/workshop.mjs` and `node tests/workshop-ui.mjs`

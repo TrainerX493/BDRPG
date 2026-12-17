@@ -317,3 +317,58 @@ fn wall_height_history_projection_at_branch_boundary() {
         probe(phase, branched, open, dir, path, other, &anchor);
     }
 }
+
+#[test]
+fn wall_height_undo_redo_preserves_equal_height_revisions() {
+    let mut dimensions = Dungeon::default().dimensions();
+    dimensions.door_height_mm = 2000;
+    dimensions.wall_height_mm = 3000;
+    let dungeon = Dungeon::default()
+        .edited(&[Edit::SetDimensions(dimensions)])
+        .unwrap();
+    let mut project = Project::default();
+    let map = project.add_map("Repeated Height".into(), dungeon).unwrap();
+    let mut session = Session::new(project, PathBuf::new(), Some(map), false, None).unwrap();
+
+    let check = |session: &Session, height, revision, availability, phase| {
+        assert_eq!(
+            (
+                session.map_id(),
+                session.map().dungeon().dimensions().wall_height_mm,
+                session.revision(),
+                (session.can_undo(), session.can_redo()),
+            ),
+            (map, height, revision, availability),
+            "{phase}"
+        );
+    };
+
+    let initial = session.revision();
+    check(&session, 3000, initial, (false, false), "initial");
+
+    assert_eq!(session.set_wall_height(map, 3375), Ok(true));
+    let raised = session.revision();
+    assert_ne!(raised, initial);
+    check(&session, 3375, raised, (true, false), "raised height");
+
+    // Returning to an earlier height is still a change from the current height.
+    assert_eq!(session.set_wall_height(map, 3000), Ok(true));
+    let lowered = session.revision();
+    assert_ne!(lowered, initial);
+    assert_ne!(lowered, raised);
+    check(&session, 3000, lowered, (true, false), "lowered height");
+
+    for (phase, direction, height, revision, availability) in [
+        ("first Undo", Direction::Undo, 3375, raised, (true, true)),
+        ("second Undo", Direction::Undo, 3000, initial, (false, true)),
+        ("first Redo", Direction::Redo, 3375, raised, (true, true)),
+        ("second Redo", Direction::Redo, 3000, lowered, (true, false)),
+    ] {
+        let moved = match direction {
+            Direction::Undo => session.undo(),
+            Direction::Redo => session.redo(),
+        };
+        assert!(moved, "{phase}: expected a history move");
+        check(&session, height, revision, availability, phase);
+    }
+}
