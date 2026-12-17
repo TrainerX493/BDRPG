@@ -1016,6 +1016,127 @@ mod tests {
     }
 
     #[test]
+    fn wall_height_branch_clears_only_its_maps_redo() {
+        use bdrpg::dungeon::{Boundary, BoundaryKind};
+        use bdrpg::records::MapRecords;
+
+        const A_OLD: u32 = 3375;
+        const B_OLD: u32 = 3850;
+        const A_NEW: u32 = 4225;
+
+        let seed = |node, wall, x| {
+            let floor = NodeId(node);
+            Dungeon::default()
+                .edited(&[
+                    Edit::Paint(floor, Cell::new(x, 0, 0)),
+                    Edit::SetBoundary(
+                        floor,
+                        Side::North,
+                        Boundary {
+                            id: BoundaryId(wall),
+                            kind: BoundaryKind::Wall,
+                        },
+                    ),
+                    Edit::SetStart(Some(floor)),
+                ])
+                .unwrap()
+        };
+        let a_seed = seed(7, 23, 0);
+        let b_seed = seed(16, 31, 4);
+        let same_height = a_seed.dimensions().wall_height_mm;
+        let a_before = a_seed.records();
+        let b_before = b_seed.records();
+
+        // Predict the exact authored delta without using the setter or history.
+        let at_height = |mut records: MapRecords, mm| {
+            records.spatial.as_mut().unwrap().dimensions.wall_height_mm = mm;
+            records
+        };
+        let a_past = at_height(a_before.clone(), A_OLD);
+        let b_future = at_height(b_before.clone(), B_OLD);
+        let a_branch = at_height(a_before.clone(), A_NEW);
+
+        let mut project = Project::default();
+        let a = project.add_map("A".into(), a_seed).unwrap();
+        let b = project.add_map("B".into(), b_seed).unwrap();
+        let mut session = Session::new(project, PathBuf::new(), Some(a), false, None).unwrap();
+        #[track_caller]
+        fn check_map(
+            session: &Session,
+            id: MapId,
+            records: &MapRecords,
+            history: (bool, bool),
+            phase: &str,
+        ) {
+            let map = &session.project().maps()[&id];
+            assert_eq!(&map.dungeon().records(), records, "{phase}: {id:?} records");
+            assert_eq!(map.dungeon().start_facing(), Some(Side::North));
+            assert_eq!(
+                (map.can_undo(), map.can_redo()),
+                history,
+                "{phase}: {id:?} Undo/Redo"
+            );
+        }
+
+        let a_initial = session.revision();
+        assert_eq!(session.set_wall_height(a, A_OLD), Ok(true));
+        let a_earlier = session.revision();
+        assert_ne!(a_earlier, a_initial);
+        check_map(&session, a, &a_past, (true, false), "A's first Apply");
+        assert!(session.undo());
+
+        assert!(session.open_map(b));
+        let b_initial = session.revision();
+        assert_eq!(session.set_wall_height(b, B_OLD), Ok(true));
+        let b_earlier = session.revision();
+        assert_ne!(b_earlier, b_initial);
+        check_map(&session, b, &b_future, (true, false), "B's first Apply");
+        assert!(session.undo());
+        assert_eq!(session.revision(), b_initial);
+
+        assert!(session.open_map(a));
+        assert_eq!((session.map_id(), session.revision()), (a, a_initial));
+        check_map(&session, a, &a_before, (false, true), "both futures ready");
+        check_map(&session, b, &b_before, (false, true), "both futures ready");
+
+        assert_eq!(session.set_wall_height(a, same_height), Ok(false));
+        assert_eq!(session.revision(), a_initial);
+        assert!(!session.unsaved());
+        check_map(&session, a, &a_before, (false, true), "same height");
+        check_map(&session, b, &b_before, (false, true), "same height");
+
+        assert_eq!(session.set_wall_height(a, A_NEW), Ok(true));
+        let a_new = session.revision();
+        assert_ne!(a_new, a_initial);
+        assert_ne!(a_new, a_earlier);
+        assert!(session.unsaved());
+        check_map(&session, a, &a_branch, (true, false), "A's new branch");
+        check_map(
+            &session,
+            b,
+            &b_before,
+            (false, true),
+            "A must retain B's Redo",
+        );
+        assert!(!session.redo());
+
+        assert!(session.open_map(b));
+        assert_eq!((session.map_id(), session.revision()), (b, b_initial));
+        assert!(session.redo());
+        assert_eq!(session.revision(), b_earlier);
+        check_map(&session, b, &b_future, (true, false), "B Redo");
+        assert!(session.open_map(a));
+        assert_eq!((session.map_id(), session.revision()), (a, a_new));
+        check_map(
+            &session,
+            a,
+            &a_branch,
+            (true, false),
+            "B Redo leaves A alone",
+        );
+    }
+
+    #[test]
     fn undo_cap_keeps_the_oldest_retained_revision_across_a_branch() {
         let mut project = Project::default();
         let map = project.add_map("Empty".into(), Dungeon::default()).unwrap();
