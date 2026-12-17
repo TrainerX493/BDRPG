@@ -1,13 +1,16 @@
 test dialogs::tests::a_press_outside_held_while_the_prompt_changes_never_closes_the_next_prompt ... ok
+test dialogs::tests::a_click_elsewhere_in_a_slow_frame_never_presses_a_shortcuts_button ... ok
 test dialogs::tests::delete_map_needs_the_press_and_the_release_on_delete ... ok
 test dialogs::tests::a_close_request_while_cancel_is_held_never_acts_on_the_next_prompt ... ok
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 306 filtered out; finished in 0.34s
+test dialogs::tests::keyboard_still_presses_a_guarded_dialog_button ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 307 filtered out; finished in 0.33s
 test workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_picks_a_brush ... ok
 test workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_adds_a_map ... ok
 test workspace::tests::guards::adding_a_map_while_naming_one_keeps_the_typed_name ... ok
+test workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_acts_on_the_map_menu ... ok
 test workspace::tests::guards::renaming_another_map_from_its_menu_keeps_the_typed_name ... ok
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 305 filtered out; finished in 0.21s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 307 filtered out; finished in 0.24s
 test workspace::tests::selection::a_click_elsewhere_in_a_slow_frame_never_cuts_or_deletes_from_the_edit_menu ... ok
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 308 filtered out; finished in 0.63s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 311 filtered out; finished in 0.42s
 test shortcuts::tests::a_brush_button_cannot_retarget_an_earlier_map_click ... ok
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 308 filtered out; finished in 0.11s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 311 filtered out; finished in 0.08s

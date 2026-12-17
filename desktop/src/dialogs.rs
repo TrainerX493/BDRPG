@@ -332,7 +332,7 @@ enum Choice {
 
 /// Tells a dialog button's own click from one that began elsewhere or on another prompt.
 #[derive(Clone, Copy)]
-pub(super) struct Guard {
+pub(crate) struct Guard {
     /// The prompt being drawn.
     prompt: u64,
     /// A press held from an earlier frame, and the prompt drawn when it began.
@@ -343,7 +343,7 @@ impl Guard {
     /// A press and release that both happen on this button, while this prompt is on screen.
     /// `workspace::clicked` checks a press made in this frame. A release whose press came
     /// in an earlier frame also needs that press to have begun here, on this prompt.
-    pub(super) fn clicked(self, response: &egui::Response) -> bool {
+    pub(crate) fn clicked(self, response: &egui::Response) -> bool {
         crate::workspace::clicked(response)
             && response.ctx.input(|input| {
                 let first = input.events.iter().find_map(|event| match *event {
@@ -354,6 +354,9 @@ impl Guard {
                     } => Some(pressed),
                     _ => None,
                 });
+                // A frame that opens with the release of a press from an earlier frame
+                // needs that press to have begun here. A full click on the button later in
+                // the same frame is dropped too; losing a click is the safe failure.
                 first != Some(false)
                     || self.held.is_some_and(|(prompt, pos)| {
                         prompt == Some(self.prompt) && response.interact_rect.contains(pos)
@@ -361,7 +364,7 @@ impl Guard {
             })
     }
 
-    pub(super) fn button(self, ui: &mut egui::Ui, label: &str) -> bool {
+    pub(crate) fn button(self, ui: &mut egui::Ui, label: &str) -> bool {
         self.clicked(&ui.button(label))
     }
 }
@@ -439,7 +442,13 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
             }
         }
         Dialog::Shortcuts(mut draft) => {
-            if draft.show(ctx, modal, &mut editor.keymap, editor.session.directory()) {
+            if draft.show(
+                ctx,
+                modal,
+                guard,
+                &mut editor.keymap,
+                editor.session.directory(),
+            ) {
                 editor.dialog = Some(Dialog::Shortcuts(draft));
             }
         }

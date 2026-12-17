@@ -866,6 +866,7 @@ impl ShortcutDialog {
         &mut self,
         ctx: &egui::Context,
         modal: egui::Modal,
+        guard: crate::dialogs::Guard,
         keymap: &mut Keymap,
         project: &Path,
     ) -> bool {
@@ -879,7 +880,7 @@ impl ShortcutDialog {
                     format!("Using defaults. {reason}"),
                 );
                 ui.label("Fix the config and restart to edit shortcuts.");
-                return ui.button("Close").clicked();
+                return guard.button(ui, "Close");
             }
             ui.label("Choose an action, then press its new shortcut. Esc cancels recording.");
             egui::ScrollArea::vertical()
@@ -904,7 +905,7 @@ impl ShortcutDialog {
                                 .selected(recording)
                                 .right_text(hint)
                                 .min_size(egui::vec2(ui.available_width(), 24.0));
-                            if ui.add(button).clicked() {
+                            if guard.clicked(&ui.add(button)) {
                                 self.recording = Some(index);
                                 self.error = None;
                             }
@@ -917,21 +918,18 @@ impl ShortcutDialog {
             ui.separator();
             ui.horizontal(|ui| {
                 let ready = self.recording.is_none() && self.bindings != keymap.bindings;
-                if ui
-                    .add_enabled(ready, egui::Button::new("Save shortcuts"))
-                    .clicked()
-                {
+                if guard.clicked(&ui.add_enabled(ready, egui::Button::new("Save shortcuts"))) {
                     match keymap.save(&self.bindings, project) {
                         Ok(()) => return true,
                         Err(e) => self.error = Some(e),
                     }
                 }
-                if ui.button("Restore defaults").clicked() {
+                if guard.button(ui, "Restore defaults") {
                     self.bindings = defaults();
                     self.recording = None;
                     self.error = None;
                 }
-                ui.button("Cancel").clicked()
+                guard.button(ui, "Cancel")
             })
             .inner
         });

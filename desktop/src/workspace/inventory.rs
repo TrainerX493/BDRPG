@@ -279,9 +279,9 @@ pub(crate) fn clicked(response: &Response) -> bool {
         })
 }
 
-/// Like [`clicked`], but a frame may hold an earlier click elsewhere: only the frame's last
-/// press, and every press or release after it, has to land on the widget. The Brushes buttons use this, so a
-/// brush still picks up when a map click arrives in the same frame just before it.
+/// Like [`clicked`], but a frame may hold an earlier click elsewhere: only the
+/// frame's last press, and every press or release after it, has to land on the
+/// widget.
 pub(crate) fn clicked_last(response: &Response) -> bool {
     response.clicked()
         && response.ctx.input(|input| {

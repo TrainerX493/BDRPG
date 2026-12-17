@@ -1,41 +1,67 @@
 == M1 dialog buttons accept any click (exit 101)
    test dialogs::tests::delete_map_needs_the_press_and_the_release_on_delete ... FAILED
+   test dialogs::tests::a_click_elsewhere_in_a_slow_frame_never_presses_a_shortcuts_button ... FAILED
    test dialogs::tests::a_press_outside_held_while_the_prompt_changes_never_closes_the_next_prompt ... ok
+   test dialogs::tests::keyboard_still_presses_a_guarded_dialog_button ... ok
    test dialogs::tests::a_close_request_while_cancel_is_held_never_acts_on_the_next_prompt ... ok
-   test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 306 filtered out; finished in 0.33s
+   test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 307 filtered out; finished in 0.30s
 == M2 dialog guard ignores where a held press began (exit 101)
-   test dialogs::tests::delete_map_needs_the_press_and_the_release_on_delete ... FAILED
    test dialogs::tests::a_press_outside_held_while_the_prompt_changes_never_closes_the_next_prompt ... ok
+   test dialogs::tests::delete_map_needs_the_press_and_the_release_on_delete ... FAILED
+   test dialogs::tests::a_click_elsewhere_in_a_slow_frame_never_presses_a_shortcuts_button ... ok
    test dialogs::tests::a_close_request_while_cancel_is_held_never_acts_on_the_next_prompt ... ok
-   test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 306 filtered out; finished in 0.38s
+   test dialogs::tests::keyboard_still_presses_a_guarded_dialog_button ... ok
+   test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out; finished in 0.30s
 == M3 every prompt shares one modal id (exit 101)
    test dialogs::tests::a_press_outside_held_while_the_prompt_changes_never_closes_the_next_prompt ... FAILED
+   test dialogs::tests::a_click_elsewhere_in_a_slow_frame_never_presses_a_shortcuts_button ... ok
    test dialogs::tests::delete_map_needs_the_press_and_the_release_on_delete ... ok
+   test dialogs::tests::keyboard_still_presses_a_guarded_dialog_button ... ok
    test dialogs::tests::a_close_request_while_cancel_is_held_never_acts_on_the_next_prompt ... ok
-   test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 306 filtered out; finished in 0.35s
+   test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out; finished in 0.30s
 == M2+M3 shared id and no held-press check (exit 101)
    test dialogs::tests::a_press_outside_held_while_the_prompt_changes_never_closes_the_next_prompt ... FAILED
    test dialogs::tests::a_close_request_while_cancel_is_held_never_acts_on_the_next_prompt ... FAILED
    test dialogs::tests::delete_map_needs_the_press_and_the_release_on_delete ... FAILED
-   test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 306 filtered out; finished in 0.23s
+   test dialogs::tests::a_click_elsewhere_in_a_slow_frame_never_presses_a_shortcuts_button ... ok
+   test dialogs::tests::keyboard_still_presses_a_guarded_dialog_button ... ok
+   test result: FAILED. 2 passed; 3 failed; 0 ignored; 0 measured; 307 filtered out; finished in 0.29s
 == M4 adding a map drops the draft name (exit 101)
    test workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_picks_a_brush ... ok
    test workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_adds_a_map ... ok
-   test workspace::tests::guards::renaming_another_map_from_its_menu_keeps_the_typed_name ... ok
    test workspace::tests::guards::adding_a_map_while_naming_one_keeps_the_typed_name ... FAILED
-   test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 305 filtered out; finished in 0.18s
+   test workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_acts_on_the_map_menu ... ok
+   test workspace::tests::guards::renaming_another_map_from_its_menu_keeps_the_typed_name ... ok
+   test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out; finished in 0.23s
 == M5 + accepts any click (exit 101)
    test workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_adds_a_map ... FAILED
    test workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_picks_a_brush ... ok
-   test workspace::tests::guards::renaming_another_map_from_its_menu_keeps_the_typed_name ... ok
    test workspace::tests::guards::adding_a_map_while_naming_one_keeps_the_typed_name ... ok
-   test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 305 filtered out; finished in 0.21s
+   test workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_acts_on_the_map_menu ... ok
+   test workspace::tests::guards::renaming_another_map_from_its_menu_keeps_the_typed_name ... ok
+   test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out; finished in 0.23s
 == M6 Brushes accept any click (exit 101)
    test workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_picks_a_brush ... FAILED
-   test workspace::tests::guards::renaming_another_map_from_its_menu_keeps_the_typed_name ... ok
    test workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_adds_a_map ... ok
    test workspace::tests::guards::adding_a_map_while_naming_one_keeps_the_typed_name ... ok
-   test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 305 filtered out; finished in 0.17s
+   test workspace::tests::guards::renaming_another_map_from_its_menu_keeps_the_typed_name ... ok
+   test workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_acts_on_the_map_menu ... ok
+   test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out; finished in 0.23s
+== M8 the map menu's Add map accepts any click (R1 L1) (exit 101)
+   test workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_acts_on_the_map_menu ... FAILED
+   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 311 filtered out; finished in 0.12s
+== M9 the map menu's Rename accepts any click (R1 L1) (exit 101)
+   test workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_acts_on_the_map_menu ... FAILED
+   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 311 filtered out; finished in 0.14s
+== M10 the map menu's Delete accepts any click (R1 L1) (exit 101)
+   test workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_acts_on_the_map_menu ... FAILED
+   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 311 filtered out; finished in 0.22s
+== M11 Shortcuts Cancel accepts any click (R1 L2) (exit 101)
+   test dialogs::tests::a_click_elsewhere_in_a_slow_frame_never_presses_a_shortcuts_button ... FAILED
+   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 311 filtered out; finished in 0.13s
+== M12 Shortcuts binding buttons accept any click (R1 L2) (exit 101)
+   test dialogs::tests::a_click_elsewhere_in_a_slow_frame_never_presses_a_shortcuts_button ... FAILED
+   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 311 filtered out; finished in 0.14s
 == M7 menu items accept any click (exit 101)
    test workspace::tests::selection::a_click_elsewhere_in_a_slow_frame_never_cuts_or_deletes_from_the_edit_menu ... FAILED
-   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 308 filtered out; finished in 0.22s
+   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 311 filtered out; finished in 0.18s

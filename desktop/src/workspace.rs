@@ -248,14 +248,14 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
             menu_action(ui, editor, Action::Rotate, "Turn copy right", copied);
             menu_action(ui, editor, Action::Mirror, "Mirror copy", copied);
             ui.separator();
-            if ui.button("Shortcuts…").clicked() {
+            if inventory::clicked(&ui.button("Shortcuts…")) {
                 editor.session.cancel_stroke();
                 editor.ask(Dialog::Shortcuts(editor.keymap.edit()));
                 ui.close();
             }
         });
         ui.menu_button("View", |ui| {
-            if ui.button("Frame map").clicked() {
+            if inventory::clicked(&ui.button("Frame map")) {
                 editor.session.cancel_stroke();
                 editor.canvas.frame_map();
                 ui.close();
@@ -265,10 +265,7 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
                 .selecting
                 .selection(editor.session.map_id())
                 .is_some();
-            if ui
-                .add_enabled(selected, Button::new("Frame Select area"))
-                .clicked()
-            {
+            if inventory::clicked(&ui.add_enabled(selected, Button::new("Frame Select area"))) {
                 editor.session.cancel_stroke();
                 crate::selection::frame(editor);
                 ui.close();
@@ -558,7 +555,9 @@ fn map_list(ui: &mut egui::Ui, editor: &mut Editor) {
             {
                 editor.open_from_list(id);
             }
-            if ui.button("Rename").clicked() {
+            if inventory::clicked(&ui.button("Rename")) {
+                // Defensive: the field normally loses focus, and keeps its name, before
+                // this menu opens. No test reaches this with the field still focused.
                 finish_rename(editor);
                 editor.renaming = Some(Rename {
                     id,
@@ -566,15 +565,14 @@ fn map_list(ui: &mut egui::Ui, editor: &mut Editor) {
                     started: false,
                 });
             }
-            if ui
+            let delete = ui
                 .add_enabled(deletable, Button::new("Delete\u{2026}"))
-                .on_disabled_hover_text("A project keeps at least one map")
-                .clicked()
-            {
+                .on_disabled_hover_text("A project keeps at least one map");
+            if inventory::clicked(&delete) {
                 editor.ask(Dialog::Delete(id));
             }
             ui.separator();
-            if ui.button("Add map").clicked() {
+            if inventory::clicked(&ui.button("Add map")) {
                 add_map(editor);
             }
         });
@@ -686,7 +684,10 @@ fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) {
                     )
                     .on_hover_text(hint);
                 // With the Outliner open, a brush click in the same frame as a row click is
-                // dropped, as before. With the Map List, a map click just before it is not.
+                // dropped, as before. With the Map List, a real brush click after a map click
+                // in the same frame still counts, so the brush a user just picked is never
+                // lost to that map click (`a_brush_button_cannot_retarget_an_earlier_map_click`).
+                // Other guarded buttons drop both clicks: losing a click is the safe failure.
                 let picked = if editor.inventory.is_none() {
                     inventory::clicked_last(&brush)
                 } else {

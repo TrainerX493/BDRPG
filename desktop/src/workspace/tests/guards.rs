@@ -127,6 +127,21 @@ fn adding_a_map_while_naming_one_keeps_the_typed_name() {
     assert_eq!(h.state().session.project().maps()[&added].name, "Garden");
 }
 
+/// Right-click a Map List row to open its context menu.
+fn open_row_menu(h: &mut Harness<'_, Editor>, label: &str) {
+    let row = h.get_by_role_and_label(Role::Button, label).rect().center();
+    let secondary = |pressed| Event::PointerButton {
+        pos: row,
+        button: PointerButton::Secondary,
+        pressed,
+        modifiers: Modifiers::NONE,
+    };
+    h.input_mut()
+        .events
+        .extend([Event::PointerMoved(row), secondary(true), secondary(false)]);
+    h.run();
+}
+
 #[test]
 fn renaming_another_map_from_its_menu_keeps_the_typed_name() {
     let root = tempfile::tempdir().unwrap();
@@ -143,26 +158,7 @@ fn renaming_another_map_from_its_menu_keeps_the_typed_name() {
     type_name(&mut h, "Crypt");
 
     // Rename the first map from its context menu while the new one is being named.
-    let row = h
-        .get_by_role_and_label(Role::Button, &first_label)
-        .rect()
-        .center();
-    h.input_mut().events.extend([
-        Event::PointerMoved(row),
-        Event::PointerButton {
-            pos: row,
-            button: PointerButton::Secondary,
-            pressed: true,
-            modifiers: Modifiers::NONE,
-        },
-        Event::PointerButton {
-            pos: row,
-            button: PointerButton::Secondary,
-            pressed: false,
-            modifiers: Modifiers::NONE,
-        },
-    ]);
-    h.run();
+    open_row_menu(&mut h, &first_label);
     let rename = h
         .get_by_role_and_label(Role::Button, "Rename")
         .rect()
@@ -170,4 +166,41 @@ fn renaming_another_map_from_its_menu_keeps_the_typed_name() {
     click(&mut h, rename);
     assert_eq!(h.state().session.project().maps()[&named].name, "Crypt");
     assert_eq!(h.state().renaming.as_ref().map(|r| r.id), Some(first));
+}
+
+#[test]
+fn a_click_elsewhere_in_a_slow_frame_never_acts_on_the_map_menu() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = workspace(root.path());
+    let first = h.state().session.map_id();
+    let first_label = format!(
+        "{}  {}",
+        first.0,
+        h.state().session.project().maps()[&first].name
+    );
+    // A second map, so Delete is enabled.
+    h.state_mut().session.add_map("Crypt").unwrap();
+    h.run();
+    for item in ["Add map", "Rename", "Delete\u{2026}"] {
+        open_row_menu(&mut h, &first_label);
+        let open = h
+            .get_by_role_and_label(Role::Button, "Open")
+            .rect()
+            .center();
+        let target = h.get_by_role_and_label(Role::Button, item).rect().center();
+        // "Open" is disabled for the open map, so a click on it does nothing.
+        click_then_move(&mut h, open, target);
+        assert_eq!(names(&h).len(), 2, "{item}: a map was added");
+        assert!(h.state().renaming.is_none(), "{item}: renaming started");
+        assert!(h.state().dialog.is_none(), "{item}: a prompt opened");
+        h.key_press(egui::Key::Escape);
+        h.run();
+    }
+    open_row_menu(&mut h, &first_label);
+    let add = h
+        .get_by_role_and_label(Role::Button, "Add map")
+        .rect()
+        .center();
+    click(&mut h, add);
+    assert_eq!(names(&h).len(), 3);
 }

@@ -226,10 +226,13 @@ struct Editor {
     bench: Option<bench::Bench>,
     tour: Option<preview::Tour>,
     play: preview::Playback,
+    /// Show a new prompt with [`Editor::ask`], so it gets its own number. Assign this
+    /// directly only to keep back the prompt being drawn.
     dialog: Option<Dialog>,
     /// Counts the prompts shown, so each new one gets its own widget IDs.
     prompt: u64,
-    /// The prompt drawn in the last frame, the one a press can have aimed at.
+    /// The prompt current in the last frame's dialog pass, the one a press can have
+    /// aimed at. Set even for a prompt that draws nothing, such as the folder picker.
     prompt_drawn: Option<u64>,
     /// Where the held primary press began, and the prompt on screen then.
     prompt_press: Option<(Option<u64>, egui::Pos2)>,

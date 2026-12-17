@@ -185,3 +185,74 @@ fn a_press_outside_held_while_the_prompt_changes_never_closes_the_next_prompt() 
     assert!(h.state().dialog.is_none());
     assert!(!h.state().quit);
 }
+
+#[test]
+fn keyboard_still_presses_a_guarded_dialog_button() {
+    let root = tempfile::tempdir().unwrap();
+    let (mut h, crypt) = harness(root.path());
+    h.state_mut().ask(Dialog::Unsaved(After::Quit));
+    h.run();
+    h.get_by_role_and_label(Role::Button, "Cancel").focus();
+    h.run();
+    h.key_press(egui::Key::Space);
+    h.run();
+    assert!(
+        h.state().dialog.is_none(),
+        "Space on Cancel left the prompt open"
+    );
+    assert!(!h.state().quit);
+
+    h.state_mut().ask(Dialog::Delete(crypt));
+    h.run();
+    h.get_by_role_and_label(Role::Button, "Delete").focus();
+    h.run();
+    h.key_press(egui::Key::Enter);
+    h.run();
+    assert!(!has_map(&h, crypt), "Enter on Delete did nothing");
+}
+
+#[test]
+fn a_click_elsewhere_in_a_slow_frame_never_presses_a_shortcuts_button() {
+    let root = tempfile::tempdir().unwrap();
+    let (mut h, _) = harness(root.path());
+    let draft = h.state().keymap.edit();
+    h.state_mut().ask(Dialog::Shortcuts(draft));
+    h.run();
+    let heading = h.get_by_label("Shortcuts").rect().center();
+    let undo = format!(
+        "Undo {}",
+        h.state().keymap.hint(crate::shortcuts::Action::Undo)
+    );
+    let undo = button(&h, &undo).center();
+    let cancel = button(&h, "Cancel").center();
+    for (label, target) in [("Cancel", cancel), ("Undo", undo)] {
+        h.input_mut().events.extend([
+            Event::PointerMoved(heading),
+            Event::PointerButton {
+                pos: heading,
+                button: PointerButton::Primary,
+                pressed: true,
+                modifiers: Modifiers::NONE,
+            },
+            Event::PointerButton {
+                pos: heading,
+                button: PointerButton::Primary,
+                pressed: false,
+                modifiers: Modifiers::NONE,
+            },
+            Event::PointerMoved(target),
+        ]);
+        h.run();
+        assert!(
+            matches!(h.state().dialog, Some(Dialog::Shortcuts(_))),
+            "{label}: the Shortcuts dialog closed"
+        );
+        assert!(
+            h.query_by_label_contains("Press a key").is_none(),
+            "{label}: recording started"
+        );
+    }
+    pointer(&mut h, cancel, true);
+    pointer(&mut h, cancel, false);
+    assert!(h.state().dialog.is_none());
+}
