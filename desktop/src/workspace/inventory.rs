@@ -987,7 +987,8 @@ fn start_facing_group_is_accessible_without_painting_a_heading() {
         let group = harness.get_by_label("Start facing");
         assert_eq!(group.accesskit_node().role(), egui::accesskit::Role::Group);
         for side in Side::ALL {
-            let button = group.get_by_label(&format!("{side:?}"));
+            let label = format!("{side:?}");
+            let button = group.get_by_label(&label);
             assert_eq!(
                 button.accesskit_node().is_selected(),
                 Some(side == Side::North)
