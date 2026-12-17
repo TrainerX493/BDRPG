@@ -65,9 +65,17 @@ Record for every capture: the before and after commit SHAs and whether the tree 
   Use new names in a stable, existing directory. Neither file is overwritten. A failure publishing the second file can leave a PNG: discard the incomplete pair. The JSON records the build commit and dirty state (unknown without Git), project argument, displayed folder and map labels, a fingerprint of the loaded visible data, resolved camera, display settings, GPU, driver and PNG hash. Record the working directory, fixture provenance and executable hash separately. Compare exact bytes on the same host, not across drivers. Build the before side in a detached worktree. For builds without `--capture`, document the capture method and record these settings separately.
 - **Browser Workshop:** build `target/Passage Workshop.html` on each side and capture it with headless Chromium at a fixed window size.
 - **Motion:** use the [scripted run](#scripted-motion) for repeatable camera and traversal evidence. For other window interactions, use `gpu-screen-recorder` and extract frames with `ffmpeg`. Keep the input trace beside the recording.
-- A headless or offscreen render shows the frame. Pointer handling needs a real window and real input (#4).
+- Static `--capture` and offscreen renders show appearance only. Pointer checks need OS input to a real window (#4). Optional [BRP](remote-control.md) sends Bevy messages, not OS input.
 
 Keep bulky captures in `.evidence/` (ignored by git) until reviewed. Durable evidence that a review or claim relies on goes in `docs/reviews/evidence/<date>-<topic>/`. Use synthetic fixtures only.
+
+### Choosing a native editor check
+
+Keep the [required checks](../development/WORKFLOW.md#full-verification-suite). Use disposable test windows and synthetic files. Leave the owner’s windows, focus and input untouched unless explicitly authorized.
+
+- **Private headless Sway (default):** Use private Sway for authorized BDRPG native evidence when supported. Replay only the scoped ordinary pointer actions in a disposable stock editor window; this default does not authorize unrelated or held behavior. Use a fresh fixture, fixed window size and UI scale, and the private display’s virtual pointer. Leave the owner’s desktop and pointer untouched. [Matched input and frames](../reviews/evidence/2026-12-16-i133-vertical-look/README.md) show Wayland event delivery on Linux and the editor’s rendered response. This counts as controlled native interaction on that display.
+- **Omarchy workspace 6:** Use when the owner is testing or requests it, or when an authorized check needs what Sway can't establish: actual Hyprland workspace behavior, monitor and desktop GPU settings, or physical touchpad input.
+- **In-memory egui:** Check state, gestures and draw commands quickly. This gives no native screenshots, OS input or hardware coverage.
 
 ## Scripted motion
 

@@ -11,6 +11,7 @@ mod palette;
 mod preview;
 mod remote;
 mod selection;
+mod settings;
 mod shortcuts;
 mod workspace;
 
@@ -296,7 +297,7 @@ impl Editor {
         self.selected = session.map_id();
         self.tabs = workspace::MapTabs::new(session.map_id());
         self.inventory = None;
-        self.play = preview::Playback::default();
+        self.play.reset_for_project();
         self.session = session;
         self.canvas = Canvas::new(None);
         self.renaming = None;
@@ -359,6 +360,17 @@ fn main() -> ExitCode {
         args.view.or_else(|| args.bench.map(bench::default_view)),
         bench,
     );
+    let look_notice = if capturing || benching {
+        None
+    } else {
+        editor
+            .play
+            .load_look_preferences(editor.session.directory())
+    };
+    if let Some(message) = look_notice {
+        eprintln!("{message}");
+        editor.message.get_or_insert(message);
+    }
     editor.canvas.show_grid = args.grid;
     editor.canvas.show_generated = args.generated_walls;
     editor.canvas.color_elevations = args.color_elevations;

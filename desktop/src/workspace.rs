@@ -282,6 +282,9 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
             ui.checkbox(&mut editor.right_open, "Preview, Inspector and Diagnostics");
             ui.separator();
             editor.play.speed_menu(ui);
+            if let Some(message) = editor.play.look_menu(ui, editor.session.directory()) {
+                editor.message = Some(message);
+            }
         });
     });
 }
@@ -958,7 +961,9 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> MapViewControls {
         let mut exterior = session.map().dungeon().exterior_walls();
         if ui
             .checkbox(&mut exterior, "Exterior walls")
-            .on_hover_text("Generate walls along floor edges that face nothing")
+            .on_hover_text(
+                "Automatically wall exposed floor edges. Joined floors leave their shared side open; painted sides take precedence.",
+            )
             .changed()
         {
             editor.message = session

@@ -1,8 +1,10 @@
 //! V1 directory projects publish their cardinal maps together in project.json.
 mod graded;
+mod start_facing;
 
-use crate::dungeon::{Dungeon, Edit, EditError, UndoLog};
+use crate::dungeon::{Dungeon, Edit, EditError, EditOutcome, UndoLog};
 use crate::records::MapRecords;
+use crate::spatial::Side;
 pub use crate::storage::copy::{CopySaveError, SavedCopy};
 use crate::storage::{create_project, create_snapshot, save_atomic, CreateError, SaveError};
 use serde::de::IgnoredAny;
@@ -28,7 +30,7 @@ type Metadata = Box<RawValue>;
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize, Deserialize)]
 pub struct MapId(pub u64);
 
-/// Only [`Project::edit_map`], undo and redo change a map, so every change reaches its history.
+/// Map edits, undo and redo go through [`Project`], so every change reaches its history.
 ///
 /// ```compile_fail
 /// # use bdrpg::project::Project;
@@ -42,7 +44,7 @@ pub struct ProjectMap {
     pub name: String,
     dungeon: Dungeon,
     history: UndoLog,
-    metadata: Metadata,
+    metadata: start_facing::MapMetadata,
 }
 
 impl ProjectMap {
@@ -56,6 +58,15 @@ impl ProjectMap {
 
     pub fn can_redo(&self) -> bool {
         self.history.can_redo()
+    }
+
+    pub fn start_facing_editable(&self) -> bool {
+        self.metadata.start_facing_editable()
+    }
+
+    fn metadata_for_save(&self) -> serde_json::Result<Metadata> {
+        self.metadata
+            .encoded(self.dungeon.start().zip(self.dungeon.start_facing()))
     }
 }
 
@@ -160,6 +171,7 @@ fn open_manifest(path: &Path) -> io::Result<File> {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum MapEditError {
     UnknownMap(MapId),
+    StartFacingUnavailable,
     Edit(EditError),
 }
 
@@ -167,6 +179,9 @@ impl fmt::Display for MapEditError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::UnknownMap(id) => write!(f, "the project has no map {}", id.0),
+            Self::StartFacingUnavailable => {
+                f.write_str("this map's existing metadata cannot store Start facing")
+            }
             Self::Edit(EditError::IdExhausted) => {
                 f.write_str("the map has no free IDs left (IdExhausted)")
             }
@@ -399,15 +414,15 @@ impl Project {
                     .iter()
                     .map(|(&id, map)| {
                         let records = Canonical::new(&map.dungeon);
-                        CardinalMap {
+                        Ok(CardinalMap {
                             id,
                             name: map.name.clone(),
                             cardinal_version: records.version(),
                             records,
-                            metadata: map.metadata.clone(),
-                        }
+                            metadata: map.metadata_for_save()?,
+                        })
                     })
-                    .collect(),
+                    .collect::<serde_json::Result<_>>()?,
             };
             let mut writer = BufWriter::new(out);
             serde_json::to_writer_pretty(&mut writer, &file)?;
@@ -443,14 +458,16 @@ impl Project {
             maps: self
                 .maps
                 .iter()
-                .map(|(&id, map)| CardinalMap {
-                    id,
-                    name: map.name.clone(),
-                    cardinal_version: GRADED_VERSION,
-                    records: graded::Records(map.dungeon.records()),
-                    metadata: map.metadata.clone(),
+                .map(|(&id, map)| {
+                    Ok(CardinalMap {
+                        id,
+                        name: map.name.clone(),
+                        cardinal_version: GRADED_VERSION,
+                        records: graded::Records(map.dungeon.records()),
+                        metadata: map.metadata_for_save()?,
+                    })
                 })
-                .collect(),
+                .collect::<serde_json::Result<_>>()?,
             metadata: self.metadata.clone(),
             created_copy: Some(RawValue::from_string(COPY_MARKER_V1.into())?),
         };
@@ -473,9 +490,9 @@ impl Project {
             id,
             ProjectMap {
                 name,
+                metadata: start_facing::MapMetadata::new(Metadata::default(), dungeon.start()),
                 dungeon,
                 history: UndoLog::default(),
-                metadata: Metadata::default(),
             },
         );
         self.last_map_id = id.0;
@@ -492,7 +509,24 @@ impl Project {
     }
 
     pub fn edit_map(&mut self, id: MapId, edits: &[Edit]) -> Result<(), MapEditError> {
+        self.edit_map_with_outcome(id, edits).map(|_| ())
+    }
+
+    /// Apply a validated edit batch and report whether it committed a new undo step.
+    /// An unchanged batch leaves the map and its undo and redo history intact.
+    pub fn edit_map_with_outcome(
+        &mut self,
+        id: MapId,
+        edits: &[Edit],
+    ) -> Result<EditOutcome, MapEditError> {
         let map = self.maps.get_mut(&id).ok_or(MapEditError::UnknownMap(id))?;
+        if edits
+            .iter()
+            .any(|edit| matches!(edit, Edit::SetStartFacing(_, _)))
+            && !map.start_facing_editable()
+        {
+            return Err(MapEditError::StartFacingUnavailable);
+        }
         map.history
             .commit(&mut map.dungeon, edits)
             .map_err(MapEditError::Edit)
@@ -607,13 +641,22 @@ impl Project {
             let Entry::Vacant(slot) = project.maps.entry(map.id) else {
                 return Err(invalid(format!("duplicate map ID {}", map.id.0)));
             };
-            let dungeon = Dungeon::from_records(&records)
+            let mut dungeon = Dungeon::from_records(&records)
                 .map_err(|err| invalid(format!("map {}: {err:?}", map.id.0)))?;
+            let metadata = start_facing::MapMetadata::new(map.metadata, dungeon.start());
+            if let Some(start) = dungeon.start() {
+                let facing = metadata.facing(start);
+                if facing != Side::North {
+                    dungeon = dungeon
+                        .edited(&[Edit::SetStartFacing(start, facing)])
+                        .map_err(|err| invalid(format!("map {}: {err:?}", map.id.0)))?;
+                }
+            }
             slot.insert(ProjectMap {
                 name: map.name,
                 dungeon,
                 history: UndoLog::default(),
-                metadata: map.metadata,
+                metadata,
             });
         }
         Ok((project, source_has_v3, marked))
@@ -662,14 +705,16 @@ impl Project {
                 maps: self
                     .maps
                     .iter()
-                    .map(|(&id, map)| CardinalMap {
-                        id,
-                        name: map.name.clone(),
-                        cardinal_version: CARDINAL_VERSION,
-                        records: map.dungeon.records(),
-                        metadata: map.metadata.clone(),
+                    .map(|(&id, map)| {
+                        Ok(CardinalMap {
+                            id,
+                            name: map.name.clone(),
+                            cardinal_version: CARDINAL_VERSION,
+                            records: map.dungeon.records(),
+                            metadata: map.metadata_for_save()?,
+                        })
                     })
-                    .collect(),
+                    .collect::<serde_json::Result<_>>()?,
             };
             let mut writer = BufWriter::new(out);
             serde_json::to_writer_pretty(&mut writer, &file)?;
