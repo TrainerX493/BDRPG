@@ -1,0 +1,34 @@
+{
+  "title": "Wall Height Apply still works (#158)",
+  "base": "df1ed9624950d6eac4be19e2c570c1be21c37ca1",
+  "after": "73366a893aabf10a10e73ec8b56e8732f13ede5a",
+  "createdAt": "2026-12-17T17:54:24.256121+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "wall-height-ready-to-apply",
+      "name": "Wall height ready to apply",
+      "note": "Matched ordinary-action preservation: synthetic map #7 still shows 3.000 m and Revision 0; the dialog has 3.751 entered.",
+      "before": "before/wall-height-ready-to-apply.png",
+      "after": "after/wall-height-ready-to-apply.png",
+      "beforeSHA256": "651e81d6803dc7fbfeb75f5def22f2269e262613e7fe039eb4d61cb9a5d0ba90",
+      "afterSHA256": "651e81d6803dc7fbfeb75f5def22f2269e262613e7fe039eb4d61cb9a5d0ba90",
+      "identical": true,
+      "changedPercent": 0.0,
+      "diff": "diff/wall-height-ready-to-apply.png"
+    },
+    {
+      "id": "after-ordinary-pointer-apply",
+      "name": "After ordinary pointer Apply",
+      "note": "Both builds close the dialog and show 3.751 m in the Inspector and Revision 1 / Unsaved on map #7. Byte-identical by design; no visual change is claimed.",
+      "before": "before/after-ordinary-pointer-apply.png",
+      "after": "after/after-ordinary-pointer-apply.png",
+      "beforeSHA256": "61ed76997bc5a590c49d3ebeb77253b7152db8ff385e38dd39a69f80366f0ff8",
+      "afterSHA256": "61ed76997bc5a590c49d3ebeb77253b7152db8ff385e38dd39a69f80366f0ff8",
+      "identical": true,
+      "changedPercent": 0.0,
+      "diff": "diff/after-ordinary-pointer-apply.png"
+    }
+  ]
+}
