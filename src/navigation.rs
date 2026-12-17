@@ -568,6 +568,8 @@ impl Dungeon {
                         let from = self.floors()[&link.from];
                         let to = self.floors()[&link.to];
                         let ordinary = || {
+                            #[cfg(test)]
+                            let _walk = flat_support_trace::walk(id, *link);
                             collision.sweep(
                                 grade::walk_route(from, to, dimensions, layout.subdivisions())
                                     .points(),
