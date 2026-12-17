@@ -7,6 +7,7 @@ on:
       - desktop/**
       - crates/editor-model/**
       - src/**
+      - fixtures/**
       - Cargo.toml
       - rust-toolchain.toml
       - .github/workflows/desktop.yml

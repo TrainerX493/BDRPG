@@ -1,6 +1,6 @@
 //! Exact contact for graded routes and wedges. X/Z use millimeters times the even
 //! subgrid density. Y is in tenths of a millimeter, divided by the riser count
-//! where needed. Profile legs can also use the cell width to divide Y.
+//! where needed. Profile legs can also use twice the cell width to divide Y.
 
 use super::{Block, Obstruction};
 use crate::layout::Surface;

@@ -1,0 +1,16 @@
+fixture-project.json
+  sha256 64c8a99d07d7f08b4357a20804586da16619f7bb1a07c13d1d8dfd606708f173
+  map 1 'Map 1' cardinal_version 1 created_copy marker False
+  0 floors: []
+after-copy-after-create.json
+  sha256 626d6062a100c6c0a20248121c65d32ada53803c19b6d48726bccdd2753bbc25
+  map 1 'Map 1' cardinal_version 3 created_copy marker True
+  1 floors: [[1, {"x": 0, "z": -1, "level_tenths": 5}]]
+after-copy-after-save-and-quit.json
+  sha256 bf6755ed84a7b57492ff5530062ba98e66c6c9b6834cc82de3623682d2f2c8f5
+  map 1 'Map 1' cardinal_version 3 created_copy marker True
+  2 floors: [[1, {"x": 0, "z": -1, "level_tenths": 5}], [2, {"x": 1, "z": -1, "level_tenths": 5}]]
+after-copy-changed-outside.json
+  sha256 6ed0a61930f74d9de96411293af8087750340a90efb69fbda85f050f07b1dd04
+  map 1 'Changed on disk' cardinal_version 3 created_copy marker True
+  2 floors: [[1, {"x": 0, "z": -1, "level_tenths": 5}], [2, {"x": 1, "z": -1, "level_tenths": 5}]]

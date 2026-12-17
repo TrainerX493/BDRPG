@@ -67,14 +67,12 @@ pub struct Project {
     copy_owner: Arc<()>,
 }
 
-#[derive(Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Serialize)]
 struct Manifest<R> {
     format: String,
     project_version: u32,
     last_map_id: u64,
     maps: Vec<CardinalMap<R>>,
-    #[serde(default)]
     metadata: Metadata,
 }
 

@@ -1,0 +1,27 @@
+22:21:00.910 port=15802 world.query {"data":{"option":["bevy_window::window::Window"]},"filter":{"with":["bevy_window::window::PrimaryWindow"]}}
+22:21:00.954 port=15802 world.mutate_components {"entity":4294967227,"component":"bevy_window::window::Window","path":".focused","value":true}
+22:21:03.005 port=15802 brp_extras/screenshot {"path":"/root/.cache/bdrpg/capture-116/work/a00.png"}
+# step 1: elevation 0.05, paint one floor, Ctrl+S, type the copy path
+22:21:04.338 port=15802 brp_extras/move_mouse {"position":[427,34]}
+22:21:04.701 port=15802 brp_extras/click_mouse {"button":"Left"}
+22:21:05.224 port=15802 brp_extras/send_keys {"keys":["ControlLeft","KeyA"]}
+22:21:05.760 port=15802 brp_extras/type_text {"text":"0.05"}
+22:21:07.799 port=15802 brp_extras/send_keys {"keys":["Enter"]}
+22:21:08.834 port=15802 brp_extras/move_mouse {"position":[687,381]}
+22:21:09.179 port=15802 brp_extras/click_mouse {"button":"Left"}
+22:21:10.214 port=15802 brp_extras/send_keys {"keys":["ControlLeft","KeyS"]}
+22:21:11.759 port=15802 brp_extras/type_text {"text":"/root/.cache/bdrpg/capture-116/work/after/graded"}
+22:21:19.797 port=15802 brp_extras/screenshot {"path":"/root/.cache/bdrpg/capture-116/work/a1.png"}
+# click Create copy
+22:21:25.638 port=15802 brp_extras/move_mouse {"position":[491,438]}
+22:21:25.993 port=15802 brp_extras/click_mouse {"button":"Left"}
+22:21:27.545 port=15802 brp_extras/screenshot {"path":"/root/.cache/bdrpg/capture-116/shots/after-1-created-copy.png"}
+# step 2: second floor, Ctrl+Q
+22:21:27.963 port=15802 brp_extras/move_mouse {"position":[716,381]}
+22:21:28.314 port=15802 brp_extras/click_mouse {"button":"Left"}
+22:21:29.353 port=15802 brp_extras/send_keys {"keys":["ControlLeft","KeyQ"]}
+22:21:30.898 port=15802 brp_extras/screenshot {"path":"/root/.cache/bdrpg/capture-116/shots/after-2-save-changes-prompt.png"}
+# step 3: click Save on the prompt, then try a screenshot at once
+22:21:37.895 port=15802 brp_extras/move_mouse {"position":[469,408]}
+22:21:38.243 port=15802 brp_extras/click_mouse {"button":"Left"}
+22:21:38.267 port=15802 brp_extras/screenshot {"path":"/root/.cache/bdrpg/capture-116/shots/after-3-after-save-click.png"}
