@@ -270,57 +270,69 @@ fn start_facing_blocker(session: &Session, id: NodeId) -> Option<&'static str> {
     })
 }
 
+pub(crate) fn primary_events_inside(events: &[egui::Event], rect: egui::Rect) -> bool {
+    events.iter().all(|event| match event {
+        egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            ..
+        } => rect.contains(*pos),
+        _ => true,
+    })
+}
+
+/// Keep the existing pointer rule, but an unrelated, non-clicking pointer event must
+/// not swallow a focused or addressed activation that egui accepted for this widget.
+pub(crate) fn guarded_click(
+    response: &Response,
+    pointer_matches: impl FnOnce(&egui::InputState) -> bool,
+) -> bool {
+    if !response.clicked() {
+        return false;
+    }
+    // With no completed pointer click, clicked() above can only be a
+    // keyboard or AccessKit activation accepted for this exact response.
+    let widget_focused = response.has_focus();
+    response.ctx.input(|input| {
+        input.focused
+            && !input.key_pressed(egui::Key::Escape)
+            && !input.events.contains(&egui::Event::WindowFocused(false))
+            && (pointer_matches(input)
+                // A completed click can select another target or dismiss a prompt.
+                // Keep the old conservative arbitration in that case.
+                || (!input.pointer.any_click()
+                    && (widget_focused
+                        || input.has_accesskit_action_request(
+                            response.id,
+                            egui::accesskit::Action::Click,
+                        ))))
+    })
+}
+
 // A click belongs to its actual press and release, not a later pointer position.
 pub(crate) fn clicked(response: &Response) -> bool {
-    response.clicked()
-        && response.ctx.input(|input| {
-            input.focused
-                && !input.key_pressed(egui::Key::Escape)
-                && input.events.iter().all(|event| match event {
-                    egui::Event::PointerButton {
-                        pos,
-                        button: egui::PointerButton::Primary,
-                        ..
-                    } => response.interact_rect.contains(*pos),
-                    egui::Event::WindowFocused(false) => false,
-                    _ => true,
-                })
-        })
+    guarded_click(response, |input| {
+        primary_events_inside(&input.events, response.interact_rect)
+    })
 }
 
 /// Like [`clicked`], but a frame may hold an earlier click elsewhere: only the
 /// frame's last press, and every press or release after it, has to land on the
 /// widget.
 pub(crate) fn clicked_last(response: &Response) -> bool {
-    response.clicked()
-        && response.ctx.input(|input| {
-            let last = input.events.iter().rposition(|event| {
-                matches!(
-                    event,
-                    egui::Event::PointerButton {
-                        button: egui::PointerButton::Primary,
-                        pressed: true,
-                        ..
-                    }
-                )
-            });
-            input.focused
-                && !input.key_pressed(egui::Key::Escape)
-                && !input
-                    .events
-                    .iter()
-                    .any(|event| matches!(event, egui::Event::WindowFocused(false)))
-                && input.events[last.unwrap_or(0)..]
-                    .iter()
-                    .all(|event| match event {
-                        egui::Event::PointerButton {
-                            pos,
-                            button: egui::PointerButton::Primary,
-                            ..
-                        } => response.interact_rect.contains(*pos),
-                        _ => true,
-                    })
-        })
+    guarded_click(response, |input| {
+        let last = input.events.iter().rposition(|event| {
+            matches!(
+                event,
+                egui::Event::PointerButton {
+                    button: egui::PointerButton::Primary,
+                    pressed: true,
+                    ..
+                }
+            )
+        });
+        primary_events_inside(&input.events[last.unwrap_or(0)..], response.interact_rect)
+    })
 }
 
 pub(super) fn allowed(ctx: &egui::Context, editor: &Editor) -> bool {

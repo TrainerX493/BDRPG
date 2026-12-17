@@ -23,7 +23,7 @@ pub(crate) use elevation::{
     resume_elevation_tab, single_primary_gesture, tab_press,
 };
 pub(super) use inventory::Inventory;
-pub(crate) use inventory::{clicked, find_id};
+pub(crate) use inventory::{find_id, guarded_click, primary_events_inside};
 pub(super) use tabs::MapTabs;
 
 const HEADER: Color32 = Color32::from_rgb(36, 39, 46);

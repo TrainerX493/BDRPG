@@ -340,28 +340,28 @@ pub(crate) struct Guard {
 }
 
 impl Guard {
-    /// A press and release that both happen on this button, while this prompt is on screen.
-    /// `workspace::clicked` checks a press made in this frame. A release whose press came
-    /// in an earlier frame also needs that press to have begun here, on this prompt.
+    /// A pointer press and release must both be on this button and this prompt.
     pub(crate) fn clicked(self, response: &egui::Response) -> bool {
-        crate::workspace::clicked(response)
-            && response.ctx.input(|input| {
-                let first = input.events.iter().find_map(|event| match *event {
-                    egui::Event::PointerButton {
-                        button: egui::PointerButton::Primary,
-                        pressed,
-                        ..
-                    } => Some(pressed),
-                    _ => None,
-                });
-                // A frame that opens with the release of a press from an earlier frame
-                // needs that press to have begun here. A full click on the button later in
-                // the same frame is dropped too; losing a click is the safe failure.
-                first != Some(false)
-                    || self.held.is_some_and(|(prompt, pos)| {
-                        prompt == Some(self.prompt) && response.interact_rect.contains(pos)
-                    })
-            })
+        crate::workspace::guarded_click(response, |input| {
+            if !crate::workspace::primary_events_inside(&input.events, response.interact_rect) {
+                return false;
+            }
+            let first = input.events.iter().find_map(|event| match *event {
+                egui::Event::PointerButton {
+                    button: egui::PointerButton::Primary,
+                    pressed,
+                    ..
+                } => Some(pressed),
+                _ => None,
+            });
+            // A frame that opens with the release of a press from an earlier frame
+            // needs that press to have begun here. A full click on the button later in
+            // the same frame is dropped too; losing a click is the safe failure.
+            first != Some(false)
+                || self.held.is_some_and(|(prompt, pos)| {
+                    prompt == Some(self.prompt) && response.interact_rect.contains(pos)
+                })
+        })
     }
 
     pub(crate) fn button(self, ui: &mut egui::Ui, label: &str) -> bool {

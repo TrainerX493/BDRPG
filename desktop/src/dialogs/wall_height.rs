@@ -170,6 +170,107 @@ fn only_explicit_apply_changes_the_named_map() {
 }
 
 #[test]
+fn explicit_wall_height_apply_survives_an_unrelated_pointer_press() {
+    use egui::accesskit::{Action, ActionRequest, Role};
+    use egui::{Event, Key, Modifiers, PointerButton};
+    use egui_kittest::kittest::{NodeT, Queryable};
+    use egui_kittest::Harness;
+    use std::{cell::RefCell, rc::Rc};
+
+    for keyboard in [true, false] {
+        let temp = tempfile::tempdir().unwrap();
+        let mut editor = crate::shortcuts::tests::editor(temp.path());
+        let map = editor.session.map_id();
+        let other = editor.session.add_map("Other").unwrap();
+        super::ask_wall_height(&mut editor, map);
+        let Some(Dialog::WallHeight(draft)) = editor.dialog.as_mut() else {
+            panic!("expected the active map's wall-height dialog");
+        };
+        draft.meters = "3.751".into();
+        let received = Rc::new(RefCell::new(Vec::new()));
+        let frames = Rc::clone(&received);
+        let mut h = Harness::builder().build_ui_state(
+            move |ui, editor| {
+                ui.input(|input| {
+                    frames
+                        .borrow_mut()
+                        .push((input.events.clone(), input.pointer.any_click()));
+                });
+                super::show(ui.ctx(), editor, None);
+            },
+            editor,
+        );
+        h.run();
+        if keyboard {
+            h.get_by_role_and_label(Role::Button, "Apply").focus();
+            h.run();
+            assert!(h.get_by_role_and_label(Role::Button, "Apply").is_focused());
+        }
+
+        let revision = h.state().session.revision();
+        let heading = h.get_by_label("Wall height").rect().center();
+        let apply = h.get_by_role_and_label(Role::Button, "Apply");
+        assert!(!apply.rect().contains(heading));
+        let mut batch = vec![
+            Event::PointerMoved(heading),
+            Event::PointerButton {
+                pos: heading,
+                button: PointerButton::Primary,
+                pressed: true,
+                modifiers: Modifiers::NONE,
+            },
+        ];
+        if keyboard {
+            for pressed in [true, false] {
+                batch.push(Event::Key {
+                    key: Key::Space,
+                    physical_key: Some(Key::Space),
+                    pressed,
+                    repeat: false,
+                    modifiers: Modifiers::NONE,
+                });
+            }
+        } else {
+            let (target_node, target_tree) = apply.accesskit_node().locate();
+            batch.push(Event::AccessKitActionRequest(ActionRequest {
+                action: Action::Click,
+                target_node,
+                target_tree,
+                data: None,
+            }));
+        }
+
+        // Queued Harness events are separate frames. Inspect what the real app
+        // closure receives to pin this test to one raw frame without a pointer click.
+        received.borrow_mut().clear();
+        h.input_mut().events.extend_from_slice(&batch);
+        h.step();
+        assert!(
+            received.borrow().iter().any(|(events, pointer_click)| {
+                !*pointer_click
+                    && events
+                        .windows(batch.len())
+                        .any(|window| window == batch.as_slice())
+            }),
+            "pointer and Apply activation must reach one non-clicking frame: keyboard={keyboard}"
+        );
+
+        let session = &h.state().session;
+        assert!(h.state().dialog.is_none(), "keyboard: {keyboard}");
+        assert_eq!(session.map_id(), map);
+        assert_eq!(session.revision(), revision + 1);
+        assert_eq!(session.map().dungeon().dimensions().wall_height_mm, 3751);
+        assert_eq!(
+            session.project().maps()[&other]
+                .dungeon()
+                .dimensions()
+                .wall_height_mm,
+            3000
+        );
+    }
+}
+
+#[test]
 fn inspector_button_opens_named_wall_height_dialog_and_applies_one_revision() {
     use egui::{accesskit::Role, Event, Key};
     use egui_kittest::kittest::Queryable;
