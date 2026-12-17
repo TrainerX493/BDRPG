@@ -1,0 +1,319 @@
+//! Disposable #161 readback prototype. No product path or disk access.
+
+use super::Session;
+use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
+use bdrpg::project::{MapId, Project};
+use bdrpg::records::MapRecords;
+use bdrpg::spatial::{Cell, Side};
+use std::path::PathBuf;
+
+const TARGET: usize = 0;
+const PEER: usize = 1;
+const CAP: usize = 50;
+const BRANCH: usize = CAP + 1;
+const PEER_MM: [u32; 4] = [3000, 3550, 3730, 3860];
+
+fn expected_height(map: usize, slot: usize) -> u32 {
+    match (map, slot) {
+        (TARGET, BRANCH) => 4225,
+        (TARGET, i) => 3000 + i as u32,
+        (PEER, i) => PEER_MM[i],
+        _ => unreachable!(),
+    }
+}
+
+fn seed(node: u64, wall: u64, x: i32, facing: Side) -> Dungeon {
+    let floor = NodeId(node);
+    Dungeon::default()
+        .edited(&[
+            Edit::Paint(floor, Cell::new(x, 0, 0)),
+            Edit::SetBoundary(
+                floor,
+                Side::North,
+                Boundary {
+                    id: BoundaryId(wall),
+                    kind: BoundaryKind::Wall,
+                },
+            ),
+            Edit::SetStart(Some(floor)),
+            Edit::SetStartFacing(floor, facing),
+        ])
+        .unwrap()
+}
+
+struct Run {
+    session: Session,
+    maps: [MapId; 2],
+    seed_records: [MapRecords; 2],
+    seed_facing: [Option<Side>; 2],
+    labels: [Vec<u64>; 2],
+}
+
+fn record_apply(session: &mut Session, id: MapId, mm: u32, labels: &mut Vec<u64>) {
+    assert_eq!(session.map_id(), id);
+    assert_eq!(session.set_wall_height(id, mm), Ok(true));
+    assert_eq!(session.map().dungeon().dimensions().wall_height_mm, mm);
+    let new_label = session.revision();
+    assert!(!labels.contains(&new_label));
+    labels.push(new_label);
+}
+
+// Each probe rebuilds this same prefix in a fresh, purely in-memory Session.
+// Labels are observed when the legitimate frames are created; the oracle below
+// uses those as identity tokens, not as predictions of numeric label allocation.
+fn rebuild(branched: bool) -> Run {
+    let a = seed(7, 23, 0, Side::East);
+    let b = seed(16, 31, 4, Side::West);
+    let seed_records = [a.records(), b.records()];
+    let seed_facing = [a.start_facing(), b.start_facing()];
+    let mut project = Project::default();
+    let a = project.add_map("Target".into(), a).unwrap();
+    let b = project.add_map("Peer".into(), b).unwrap();
+    let mut session = Session::new(project, PathBuf::new(), Some(a), false, None).unwrap();
+
+    let mut a_labels = vec![session.revision()];
+    for slot in 1..=CAP {
+        record_apply(
+            &mut session,
+            a,
+            expected_height(TARGET, slot),
+            &mut a_labels,
+        );
+    }
+    assert!(session.undo());
+    assert_eq!(session.revision(), a_labels[CAP - 1]);
+
+    assert!(session.open_map(b));
+    let mut b_labels = vec![session.revision()];
+    for mm in PEER_MM.into_iter().skip(1) {
+        record_apply(&mut session, b, mm, &mut b_labels);
+    }
+    assert!(session.undo());
+    assert!(session.undo());
+    assert_eq!(session.revision(), b_labels[1]);
+
+    assert!(session.open_map(a));
+    assert_eq!(session.revision(), a_labels[CAP - 1]);
+    if branched {
+        record_apply(
+            &mut session,
+            a,
+            expected_height(TARGET, BRANCH),
+            &mut a_labels,
+        );
+    }
+    Run {
+        session,
+        maps: [a, b],
+        seed_records,
+        seed_facing,
+        labels: [a_labels, b_labels],
+    }
+}
+
+#[derive(Debug)]
+struct MapReadback {
+    records: MapRecords,
+    facing: Option<Side>,
+    availability: (bool, bool),
+}
+
+#[derive(Debug)]
+struct Readback {
+    open: MapId,
+    revision: u64,
+    active_availability: (bool, bool),
+    maps: [MapReadback; 2],
+}
+
+fn observe(session: &Session, ids: [MapId; 2]) -> Readback {
+    let maps = session.project().maps();
+    assert_eq!(maps.len(), ids.len());
+    Readback {
+        open: session.map_id(),
+        revision: session.revision(),
+        active_availability: (session.can_undo(), session.can_redo()),
+        maps: ids.map(|id| {
+            let map = &maps[&id];
+            MapReadback {
+                records: map.dungeon().records(),
+                facing: map.dungeon().start_facing(),
+                availability: (map.can_undo(), map.can_redo()),
+            }
+        }),
+    }
+}
+
+#[derive(Clone, Copy)]
+enum Direction {
+    Undo,
+    Redo,
+}
+
+#[derive(Clone, Copy)]
+struct At {
+    slot: usize,
+    availability: (bool, bool),
+}
+
+fn at(slot: usize, can_undo: bool, can_redo: bool) -> At {
+    At {
+        slot,
+        availability: (can_undo, can_redo),
+    }
+}
+
+#[track_caller]
+fn compare_view(run: &Run, view: &Readback, open: usize, expected: [At; 2], phase: &str) {
+    assert_eq!(view.open, run.maps[open], "{phase}: open map");
+    assert_eq!(
+        view.revision, run.labels[open][expected[open].slot],
+        "{phase}: current revision label"
+    );
+    assert_eq!(
+        view.active_availability, expected[open].availability,
+        "{phase}: open-map availability"
+    );
+    for (map, expected) in expected.into_iter().enumerate() {
+        let mut records = run.seed_records[map].clone();
+        records.spatial.as_mut().unwrap().dimensions.wall_height_mm =
+            expected_height(map, expected.slot);
+        assert_eq!(
+            view.maps[map].records, records,
+            "{phase}: map {map} records"
+        );
+        assert_eq!(
+            view.maps[map].facing, run.seed_facing[map],
+            "{phase}: map {map} Start facing"
+        );
+        assert_eq!(
+            view.maps[map].availability, expected.availability,
+            "{phase}: map {map} availability"
+        );
+    }
+}
+
+fn probe(
+    phase: &str,
+    branched: bool,
+    open: usize,
+    direction: Direction,
+    path: &[At],
+    peer: At,
+    anchor: &[Vec<u64>; 2],
+) {
+    let mut run = rebuild(branched);
+    let a_count = if branched { CAP + 2 } else { CAP + 1 };
+    assert_eq!(
+        run.labels[TARGET].as_slice(),
+        &anchor[TARGET][..a_count],
+        "{phase}: target label replay"
+    );
+    assert_eq!(run.labels[PEER], anchor[PEER], "{phase}: peer label replay");
+    assert!(run.session.open_map(run.maps[open]));
+    let before = observe(&run.session, run.maps);
+    // path includes the start and every expected directional success, so
+    // exactly path.len() attempts includes one more at the empty boundary.
+    let actual: Vec<_> = (0..path.len())
+        .map(|_| {
+            let moved = match direction {
+                Direction::Undo => run.session.undo(),
+                Direction::Redo => run.session.redo(),
+            };
+            (moved, observe(&run.session, run.maps))
+        })
+        .collect();
+    let compact = |view: &Readback| {
+        (
+            view.revision,
+            view.maps.each_ref().map(|m| {
+                (
+                    m.records
+                        .spatial
+                        .as_ref()
+                        .map(|r| r.dimensions.wall_height_mm),
+                    m.availability,
+                )
+            }),
+        )
+    };
+    let steps: Vec<_> = actual
+        .iter()
+        .map(|(moved, row)| (*moved, compact(row)))
+        .collect();
+    println!("{phase}: before {:?}; attempts {steps:?}", compact(&before));
+    let pair = |active| {
+        if open == TARGET {
+            [active, peer]
+        } else {
+            [peer, active]
+        }
+    };
+    compare_view(&run, &before, open, pair(path[0]), phase);
+    for (i, (moved, readback)) in actual.iter().enumerate() {
+        let should_move = i + 1 < path.len();
+        let expected = path[(i + 1).min(path.len() - 1)];
+        let step_name = format!("{phase}, attempt {}", i + 1);
+        assert_eq!(*moved, should_move, "{step_name}: actual {readback:?}");
+        compare_view(&run, readback, open, pair(expected), &step_name);
+    }
+}
+
+#[test]
+fn wall_height_history_projection_at_branch_boundary() {
+    let anchor = rebuild(true).labels;
+    let peer = at(1, true, true);
+    let old_target = at(CAP - 1, true, true);
+    let forked_target = at(BRANCH, true, false);
+
+    // Independent reference paths, not computed from Session flags or results.
+    let armed_undo: Vec<_> = std::iter::once(old_target)
+        .chain((0..(CAP - 1)).rev().map(|slot| at(slot, slot > 0, true)))
+        .collect();
+    let branched_undo: Vec<_> = std::iter::once(forked_target)
+        .chain((0..CAP).rev().map(|slot| at(slot, slot > 0, true)))
+        .collect();
+    let armed_redo = [old_target, at(CAP, true, false)];
+    let branched_redo = [forked_target];
+    let peer_undo = [peer, at(0, false, true)];
+    let peer_redo = [peer, at(2, true, true), at(3, true, false)];
+    use Direction::{Redo, Undo};
+    for (phase, branched, open, dir, path, other) in [
+        ("armed A Undo", false, TARGET, Undo, &armed_undo[..], peer),
+        ("armed A Redo", false, TARGET, Redo, &armed_redo[..], peer),
+        (
+            "branched A Undo",
+            true,
+            TARGET,
+            Undo,
+            &branched_undo[..],
+            peer,
+        ),
+        (
+            "branched A Redo",
+            true,
+            TARGET,
+            Redo,
+            &branched_redo[..],
+            peer,
+        ),
+        (
+            "branched peer Undo",
+            true,
+            PEER,
+            Undo,
+            &peer_undo[..],
+            forked_target,
+        ),
+        (
+            "branched peer Redo",
+            true,
+            PEER,
+            Redo,
+            &peer_redo[..],
+            forked_target,
+        ),
+    ] {
+        probe(phase, branched, open, dir, path, other, &anchor);
+    }
+}

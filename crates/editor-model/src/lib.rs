@@ -5,6 +5,9 @@ mod clipboard;
 mod fill;
 mod stroke;
 
+#[cfg(test)]
+mod height_cursor_readback_probe;
+
 pub use clipboard::{
     CellRect, ClipBoundary, ClipFloor, Clipboard, Contents, Dependents, Filter, LeftOut, Levels,
     Orientation, Placement, Problem, Removal, Selection, SideState,
