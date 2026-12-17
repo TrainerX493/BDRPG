@@ -1,0 +1,447 @@
+diff --git a/desktop/src/dialogs.rs b/desktop/src/dialogs.rs
+index 3936bcf..1125685 100644
+--- a/desktop/src/dialogs.rs
++++ b/desktop/src/dialogs.rs
+@@ -582,3 +582,6 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
+         }
+     }
+ }
++
++#[cfg(test)]
++mod tests;
+diff --git a/desktop/src/dialogs/tests.rs b/desktop/src/dialogs/tests.rs
+new file mode 100644
+index 0000000..8ca0dde
+--- /dev/null
++++ b/desktop/src/dialogs/tests.rs
+@@ -0,0 +1,194 @@
++//! Dialog buttons act only on a press and release that both happen on them, in the same prompt.
++
++use super::*;
++use bdrpg::project::MapId;
++use egui::accesskit::Role;
++use egui::{Event, Modifiers, PointerButton, Pos2};
++use egui_kittest::kittest::Queryable;
++use egui_kittest::Harness;
++
++fn harness(root: &Path) -> (Harness<'static, Editor>, MapId) {
++    let mut editor = crate::shortcuts::tests::editor(root);
++    let crypt = editor.session.add_map("Crypt").unwrap();
++    // An unsaved edit, so a close request asks first.
++    editor.session.begin_stroke((0.5, 0.5));
++    assert!(editor.session.finish_stroke().unwrap());
++    let mut h = Harness::builder()
++        .with_size(egui::vec2(1366., 768.))
++        // A held press stays a click only for 0.8 s.
++        .with_step_dt(1. / 60.)
++        .build_ui_state(
++            |ui, editor| {
++                crate::shortcuts::route(ui.ctx(), editor);
++                crate::workspace::show(ui, editor);
++                show(ui.ctx(), editor, None);
++            },
++            editor,
++        );
++    h.run();
++    (h, crypt)
++}
++
++fn pointer(h: &mut Harness<'_, Editor>, pos: Pos2, pressed: bool) {
++    h.input_mut().events.extend([
++        Event::PointerMoved(pos),
++        Event::PointerButton {
++            pos,
++            button: PointerButton::Primary,
++            pressed,
++            modifiers: Modifiers::NONE,
++        },
++    ]);
++    h.run();
++}
++
++fn button(h: &Harness<'_, Editor>, label: &str) -> egui::Rect {
++    h.get_by_role_and_label(Role::Button, label).rect()
++}
++
++fn has_map(h: &Harness<'_, Editor>, id: MapId) -> bool {
++    h.state().session.project().maps().contains_key(&id)
++}
++
++#[test]
++fn delete_map_needs_the_press_and_the_release_on_delete() {
++    let root = tempfile::tempdir().unwrap();
++    let (mut h, crypt) = harness(root.path());
++    h.state_mut().ask(Dialog::Delete(crypt));
++    h.run();
++    let delete = button(&h, "Delete");
++    let text = h
++        .get_by_label_contains("you can't undo it")
++        .rect()
++        .left_center()
++        + egui::vec2(4., 0.);
++
++    // One slow frame: a click on the prompt's text, then the pointer moves over Delete.
++    h.input_mut().events.extend([
++        Event::PointerMoved(text),
++        Event::PointerButton {
++            pos: text,
++            button: PointerButton::Primary,
++            pressed: true,
++            modifiers: Modifiers::NONE,
++        },
++        Event::PointerButton {
++            pos: text,
++            button: PointerButton::Primary,
++            pressed: false,
++            modifiers: Modifiers::NONE,
++        },
++        Event::PointerMoved(delete.center()),
++    ]);
++    h.run();
++    assert!(has_map(&h, crypt), "a click on the text deleted the map");
++    assert!(matches!(h.state().dialog, Some(Dialog::Delete(_))));
++
++    // A press just outside Delete, released just inside it in a later frame.
++    let cancel = button(&h, "Cancel");
++    let y = delete.center().y;
++    for (press, release) in [
++        (delete.left() - 2., delete.left() + 2.),
++        (delete.right() + 2., delete.right() - 2.),
++        ((delete.right() + cancel.left()) / 2., delete.right() - 2.),
++    ] {
++        pointer(&mut h, egui::pos2(press, y), true);
++        pointer(&mut h, egui::pos2(release, y), false);
++        assert!(has_map(&h, crypt), "a press at x {press} deleted the map");
++        // The same, with the pointer already over Delete when the press's frame is drawn,
++        // so egui aims the press at Delete.
++        let (press, release) = (egui::pos2(press, y), egui::pos2(release, y));
++        h.input_mut().events.extend([
++            Event::PointerMoved(press),
++            Event::PointerButton {
++                pos: press,
++                button: PointerButton::Primary,
++                pressed: true,
++                modifiers: Modifiers::NONE,
++            },
++            Event::PointerMoved(release),
++        ]);
++        h.run();
++        pointer(&mut h, release, false);
++        assert!(has_map(&h, crypt), "a press at {press:?} deleted the map");
++        assert!(matches!(h.state().dialog, Some(Dialog::Delete(_))));
++    }
++
++    // A press and release on Delete still deletes.
++    let delete = button(&h, "Delete");
++    pointer(&mut h, delete.center(), true);
++    pointer(&mut h, delete.center(), false);
++    assert!(!has_map(&h, crypt));
++    assert!(h.state().dialog.is_none());
++}
++
++#[test]
++fn a_close_request_while_cancel_is_held_never_acts_on_the_next_prompt() {
++    // Cancel is the third button of the unsaved prompt and the second of Delete map,
++    // where the unsaved prompt has Discard.
++    for first in ["unsaved", "delete"] {
++        let root = tempfile::tempdir().unwrap();
++        let (mut h, crypt) = harness(root.path());
++        let other = root.path().join("other");
++        h.state_mut().ask(match first {
++            "unsaved" => Dialog::Unsaved(After::Open(other)),
++            _ => Dialog::Delete(crypt),
++        });
++        h.run();
++        let cancel = button(&h, "Cancel").center();
++        pointer(&mut h, cancel, true);
++        // What guard_close does with a window close request.
++        request(h.state_mut(), After::Quit);
++        h.run();
++        pointer(&mut h, cancel, false);
++        assert!(
++            !h.state().quit,
++            "{first}: the held press discarded and quit"
++        );
++        assert!(h.state().session.unsaved(), "{first}");
++        assert!(has_map(&h, crypt), "{first}");
++        assert!(
++            matches!(h.state().dialog, Some(Dialog::Unsaved(After::Quit))),
++            "{first}: the held press closed the quit prompt"
++        );
++
++        // The quit prompt's own buttons still work.
++        let cancel = button(&h, "Cancel").center();
++        pointer(&mut h, cancel, true);
++        pointer(&mut h, cancel, false);
++        assert!(h.state().dialog.is_none(), "{first}");
++        assert!(!h.state().quit, "{first}");
++    }
++}
++
++#[test]
++fn a_press_outside_held_while_the_prompt_changes_never_closes_the_next_prompt() {
++    let root = tempfile::tempdir().unwrap();
++    let (mut h, _) = harness(root.path());
++    h.state_mut()
++        .ask(Dialog::Unsaved(After::Open(root.path().join("other"))));
++    h.run();
++    // The backdrop, outside the prompt.
++    let outside = egui::pos2(20., 740.);
++    pointer(&mut h, outside, true);
++    request(h.state_mut(), After::Quit);
++    h.run();
++    pointer(&mut h, outside, false);
++    assert!(matches!(
++        h.state().dialog,
++        Some(Dialog::Unsaved(After::Quit))
++    ));
++
++    // A click outside the quit prompt still cancels it.
++    pointer(&mut h, outside, true);
++    pointer(&mut h, outside, false);
++    assert!(h.state().dialog.is_none());
++    assert!(!h.state().quit);
++}
++
++// Before-side shim only (evidence run on master): master sets the prompt directly.
++impl crate::Editor {
++    fn ask(&mut self, dialog: crate::Dialog) {
++        self.dialog = Some(dialog);
++    }
++}
+diff --git a/desktop/src/workspace.rs b/desktop/src/workspace.rs
+index 455f6cd..df57cb0 100644
+--- a/desktop/src/workspace.rs
++++ b/desktop/src/workspace.rs
+@@ -1182,6 +1182,7 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
+ /// accessible label the way a screen reader would, and clicks or types into them.
+ #[cfg(test)]
+ mod tests {
++    mod guards;
+     mod map_view;
+     mod pending;
+     mod selection;
+diff --git a/desktop/src/workspace/tests/guards.rs b/desktop/src/workspace/tests/guards.rs
+new file mode 100644
+index 0000000..51bfe9d
+--- /dev/null
++++ b/desktop/src/workspace/tests/guards.rs
+@@ -0,0 +1,173 @@
++//! The map list's + and the Brushes act only on their own click, and adding or renaming
++//! a map keeps the name being typed.
++
++use super::*;
++use egui::{Event, Modifiers, PointerButton};
++
++fn workspace(root: &std::path::Path) -> Harness<'static, Editor> {
++    let mut h = Harness::builder()
++        .with_size(vec2(1366., 768.))
++        .with_step_dt(1. / 60.)
++        .build_ui_state(
++            |ui, editor| {
++                let lost = ui.input(|i| i.events.contains(&Event::WindowFocused(false)));
++                crate::shortcuts::route(ui.ctx(), editor);
++                crate::settle(ui.ctx(), editor, lost);
++                show(ui, editor);
++                crate::dialogs::show(ui.ctx(), editor, None);
++            },
++            crate::shortcuts::tests::editor(root),
++        );
++    h.run();
++    h
++}
++
++fn primary(pos: egui::Pos2, pressed: bool) -> Event {
++    Event::PointerButton {
++        pos,
++        button: PointerButton::Primary,
++        pressed,
++        modifiers: Modifiers::NONE,
++    }
++}
++
++pub(super) fn click(h: &mut Harness<'_, Editor>, pos: egui::Pos2) {
++    h.input_mut().events.extend([
++        Event::PointerMoved(pos),
++        primary(pos, true),
++        primary(pos, false),
++    ]);
++    h.run();
++}
++
++/// One slow frame: a click at `at`, then the pointer moves to `then` before the frame is drawn.
++pub(super) fn click_then_move(h: &mut Harness<'_, Editor>, at: egui::Pos2, then: egui::Pos2) {
++    h.input_mut().events.extend([
++        Event::PointerMoved(at),
++        primary(at, true),
++        primary(at, false),
++        Event::PointerMoved(then),
++    ]);
++    h.run();
++}
++
++/// A point on the Brushes header, which does nothing when clicked.
++pub(super) fn header(h: &Harness<'_, Editor>) -> egui::Pos2 {
++    h.get_by_label("Brushes").rect().center()
++}
++
++fn plus(h: &Harness<'_, Editor>) -> egui::Pos2 {
++    h.get_by_role_and_label(Role::Button, "+").rect().center()
++}
++
++fn names(h: &Harness<'_, Editor>) -> Vec<String> {
++    let maps = h.state().session.project().maps();
++    maps.values().map(|map| map.name.clone()).collect()
++}
++
++#[test]
++fn a_click_elsewhere_in_a_slow_frame_never_adds_a_map() {
++    let root = tempfile::tempdir().unwrap();
++    let mut h = workspace(root.path());
++    let before = names(&h);
++    let (at, plus) = (header(&h), plus(&h));
++    click_then_move(&mut h, at, plus);
++    assert_eq!(names(&h), before);
++    assert!(h.state().renaming.is_none());
++
++    click(&mut h, plus);
++    assert_eq!(names(&h).len(), before.len() + 1);
++    assert!(h.state().renaming.is_some());
++}
++
++#[test]
++fn a_click_elsewhere_in_a_slow_frame_never_picks_a_brush() {
++    let root = tempfile::tempdir().unwrap();
++    let mut h = workspace(root.path());
++    let tool = h.state().session.tool;
++    assert_ne!(tool, Tool::Wall);
++    let wall = brush(&h, "Wall").rect().center();
++    let at = header(&h);
++    click_then_move(&mut h, at, wall);
++    assert_eq!(h.state().session.tool, tool);
++
++    click(&mut h, wall);
++    assert_eq!(h.state().session.tool, Tool::Wall);
++}
++
++fn type_name(h: &mut Harness<'_, Editor>, name: &str) {
++    // The new name field starts focused with its text selected.
++    h.event(Event::Text(name.into()));
++    h.run();
++}
++
++#[test]
++fn adding_a_map_while_naming_one_keeps_the_typed_name() {
++    let root = tempfile::tempdir().unwrap();
++    let mut h = workspace(root.path());
++    let first = h.state().session.map_id();
++    let plus = plus(&h);
++    click(&mut h, plus);
++    let named = h.state().renaming.as_ref().unwrap().id;
++    type_name(&mut h, "Crypt");
++
++    // + is drawn before the list, so it runs before the name field sees it lose focus.
++    click(&mut h, plus);
++    let maps = h.state().session.project().maps();
++    assert_eq!(maps[&named].name, "Crypt");
++    let added = h.state().renaming.as_ref().unwrap().id;
++    assert!(added != named && added != first);
++    assert_eq!(maps[&added].name, "New map");
++
++    // The second name is kept too when the rename finishes normally.
++    type_name(&mut h, "Garden");
++    h.key_press(egui::Key::Enter);
++    h.run();
++    assert!(h.state().renaming.is_none());
++    assert_eq!(h.state().session.project().maps()[&added].name, "Garden");
++}
++
++#[test]
++fn renaming_another_map_from_its_menu_keeps_the_typed_name() {
++    let root = tempfile::tempdir().unwrap();
++    let mut h = workspace(root.path());
++    let first = h.state().session.map_id();
++    let first_label = format!(
++        "{}  {}",
++        first.0,
++        h.state().session.project().maps()[&first].name
++    );
++    let plus = plus(&h);
++    click(&mut h, plus);
++    let named = h.state().renaming.as_ref().unwrap().id;
++    type_name(&mut h, "Crypt");
++
++    // Rename the first map from its context menu while the new one is being named.
++    let row = h
++        .get_by_role_and_label(Role::Button, &first_label)
++        .rect()
++        .center();
++    h.input_mut().events.extend([
++        Event::PointerMoved(row),
++        Event::PointerButton {
++            pos: row,
++            button: PointerButton::Secondary,
++            pressed: true,
++            modifiers: Modifiers::NONE,
++        },
++        Event::PointerButton {
++            pos: row,
++            button: PointerButton::Secondary,
++            pressed: false,
++            modifiers: Modifiers::NONE,
++        },
++    ]);
++    h.run();
++    let rename = h
++        .get_by_role_and_label(Role::Button, "Rename")
++        .rect()
++        .center();
++    click(&mut h, rename);
++    assert_eq!(h.state().session.project().maps()[&named].name, "Crypt");
++    assert_eq!(h.state().renaming.as_ref().map(|r| r.id), Some(first));
++}
+diff --git a/desktop/src/workspace/tests/selection.rs b/desktop/src/workspace/tests/selection.rs
+index cf139ad..cd7ce5d 100644
+--- a/desktop/src/workspace/tests/selection.rs
++++ b/desktop/src/workspace/tests/selection.rs
+@@ -1192,3 +1192,40 @@ fn range_endpoints_use_the_same_hundredths_as_elevation() {
+     let (lo, hi) = h.state().canvas.selecting.range.unwrap();
+     assert_eq!((lo.tenths(), hi.tenths()), (-12, 7));
+ }
++
++#[test]
++fn a_click_elsewhere_in_a_slow_frame_never_cuts_or_deletes_from_the_edit_menu() {
++    for (item, action) in [
++        ("Cut", crate::shortcuts::Action::Cut),
++        ("Delete Select area", crate::shortcuts::Action::Delete),
++    ] {
++        let root = tempfile::tempdir().unwrap();
++        let (mut h, _, _) = workspace(root.path());
++        select_hall(&mut h);
++        let revision = h.state().session.revision();
++        let edit = h.get_by_label("Edit").rect().center();
++        click(&mut h, edit, PointerButton::Primary);
++        let label = format!("{item} {}", h.state().keymap.hint(action));
++        let target = h
++            .get_by_role_and_label(Role::Button, &label)
++            .rect()
++            .center();
++        let at = super::guards::header(&h);
++        super::guards::click_then_move(&mut h, at, target);
++        assert_eq!(floors(&h), 6, "{item}");
++        assert_eq!(h.state().session.revision(), revision, "{item}");
++        assert!(h.state().session.clipboard().is_none(), "{item}");
++        assert!(h.state().dialog.is_none(), "{item}");
++        assert!(selected(&h).is_some(), "{item}");
++
++        // A click on the item still acts.
++        click(&mut h, edit, PointerButton::Primary);
++        let target = h
++            .get_by_role_and_label(Role::Button, &label)
++            .rect()
++            .center();
++        click(&mut h, target, PointerButton::Primary);
++        assert_eq!(floors(&h), 0, "{item}");
++        assert_eq!(h.state().session.clipboard().is_some(), item == "Cut");
++    }
++}

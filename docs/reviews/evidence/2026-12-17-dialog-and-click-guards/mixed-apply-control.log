@@ -1,0 +1,16 @@
+running 1 test
+test dialogs::wall_height::explicit_wall_height_apply_survives_an_unrelated_pointer_press ... FAILED
+
+failures:
+
+---- dialogs::wall_height::explicit_wall_height_apply_survives_an_unrelated_pointer_press stdout ----
+
+thread 'dialogs::wall_height::explicit_wall_height_apply_survives_an_unrelated_pointer_press' (2462942) panicked at src/dialogs/wall_height.rs:259:9:
+keyboard: true
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    dialogs::wall_height::explicit_wall_height_apply_survives_an_unrelated_pointer_press
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 325 filtered out; finished in 0.02s

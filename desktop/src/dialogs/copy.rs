@@ -1,5 +1,5 @@
 //! Publish a new copy to an unused name, or save only inside the already bound copy.
-use super::{expand_home, After, Dialog, Editor};
+use super::{expand_home, After, Dialog, Editor, Guard};
 use bdrpg::{project::CopySaveError, storage::CreateError};
 use bevy_egui::egui;
 
@@ -12,7 +12,7 @@ pub struct NewCopy {
 }
 
 pub(super) fn ask(editor: &mut Editor, then: Option<After>) {
-    editor.dialog = Some(Dialog::CreateCopy(NewCopy {
+    editor.ask(Dialog::CreateCopy(NewCopy {
         text: String::new(),
         error: None,
         focus: true,
@@ -45,7 +45,7 @@ pub(super) fn save_inside(editor: &mut Editor, then: Option<After>) {
                 "This copy changed outside BDRPG. Not saved. Use Save As to keep your edits in a new folder."
                     .into(),
             );
-            editor.dialog = Some(Dialog::CopyWarning {
+            editor.ask(Dialog::CopyWarning {
                 heading: "Copy not saved",
                 note: "This copy changed outside BDRPG. Nothing was written. Your unsaved edits \
                        are still open. Use File > Save As to save them in a new folder."
@@ -65,12 +65,19 @@ pub(super) fn save_inside(editor: &mut Editor, then: Option<After>) {
 
 fn warn_unsynced(editor: &mut Editor, heading: &'static str, note: String) {
     editor.message = Some(note.clone());
-    editor.dialog = Some(Dialog::CopyWarning { heading, note });
+    editor.ask(Dialog::CopyWarning { heading, note });
 }
 
 impl NewCopy {
-    pub(super) fn show(mut self, ctx: &egui::Context, editor: &mut Editor, width: f32) {
-        let response = egui::Modal::new("new_project_copy".into()).show(ctx, |ui| {
+    pub(super) fn show(
+        mut self,
+        ctx: &egui::Context,
+        modal: egui::Modal,
+        guard: Guard,
+        editor: &mut Editor,
+        width: f32,
+    ) {
+        let response = modal.show(ctx, |ui| {
             ui.set_width(width);
             ui.heading("Save a new copy");
             if self.graded {
@@ -105,7 +112,7 @@ impl NewCopy {
                     !self.text.trim().is_empty(),
                     egui::Button::new("Create copy"),
                 );
-                (create.clicked(), ui.button("Cancel").clicked())
+                (guard.clicked(&create), guard.button(ui, "Cancel"))
             })
             .inner
         });
