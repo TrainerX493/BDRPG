@@ -1,0 +1,78 @@
+{
+  "base": "625431f6d3c2cf9fe12d75c84bcf3dd4839348b6",
+  "after": "f84b596863182e43bda10fc6445e145c98e131f1",
+  "pairs": [
+    {
+      "name": "Ordinary brush at displayed 0.0",
+      "note": "Native static appearance only; the unchecked Exact height control is the only visible change in this matched pair.",
+      "before": "before/map-view.png",
+      "after": "after/map-view.png",
+      "changedPercent": 0.05783420138888889,
+      "changedPixels": 533,
+      "changedBoundsPx": [
+        105,
+        230,
+        195,
+        244
+      ]
+    }
+  ],
+  "additionalStills": [
+    {
+      "file": "after/exact-height-0.05.png",
+      "commit": "f84b596863182e43bda10fc6445e145c98e131f1",
+      "displayElevation": 0.05,
+      "scope": "Candidate only, no matched before at this elevation. The screenshot shows Exact height enabled and 0.05 displayed; it does not show an input action."
+    }
+  ],
+  "capture": {
+    "fixture": "Two landings (synthetic), map 9",
+    "fixtureSha256": "6cf584ea3b5649b2d460d1b6de99fd150f9c1d648fd48dfafa289085e8ffb300",
+    "visibleInputBlake3": "82787d1aedd1bd43567a58fc95b2b5e997c8e188c8b7be92c5eef164ee45d210",
+    "sizePx": [
+      1280,
+      720
+    ],
+    "uiScale": 1.0,
+    "theme": "dark",
+    "camera": {
+      "center": [
+        1.0,
+        -0.5
+      ],
+      "viewport_points": [
+        210.0,
+        67.0,
+        840.0,
+        630.0
+      ],
+      "zoom": 72.0
+    },
+    "renderer": {
+      "backend": "Vulkan",
+      "driver": "Intel open-source Mesa driver",
+      "driver_info": "Mesa 26.3.1-arch1.3",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+    },
+    "buildProfile": "Clean Rust 1.100.1 debug, default features, on the same renderer",
+    "seed": null,
+    "overlayState": {
+      "clearance": null,
+      "collision": null,
+      "color_elevations": false,
+      "diagnostic_markers": true,
+      "generated_walls": true,
+      "grid": true,
+      "grid_visible": true,
+      "navigation": false
+    },
+    "simulationSteps": null,
+    "staticOnly": true,
+    "notShown": "Clicks and other interaction, other sizes and scales, or native rendering of the later integration checkpoint."
+  },
+  "filesSha256": {
+    "after/exact-height-0.05.png": "80fc223cdc5ea3bfe02c57dc228656e1a3c732fe82cc7057bdfb5dac18c4af51",
+    "after/map-view.png": "fb4d0c04decbf5d3b5eb925af498dfb73f432f0b3075c44e8402742fa7987eac",
+    "before/map-view.png": "56fdad1d6d54ed1a5dd0be864597f5abb2d2b105c78b770e2f880873cce77181"
+  }
+}
