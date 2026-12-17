@@ -73,8 +73,8 @@ Keep bulky captures in `.evidence/` (ignored by git) until reviewed. Durable evi
 
 Keep the [required checks](../development/WORKFLOW.md#full-verification-suite). Use disposable test windows and synthetic files. Leave the owner’s windows, focus and input untouched unless explicitly authorized.
 
-- **Private headless Sway:** With explicit owner approval for the scenario, replay pointer actions unattended in a stock editor window. Use a fresh fixture, fixed window size and UI scale, and the private display’s virtual pointer. Leave the owner’s desktop and pointer untouched. [Matched input and frames](../reviews/evidence/2026-12-16-i133-vertical-look/README.md) show Wayland event delivery on Linux and the editor’s rendered response. This counts as controlled native interaction on that display.
-- **Omarchy workspace 6:** Use for the owner’s visual acceptance or to check what Sway can’t establish: actual Hyprland workspace behavior, monitor and desktop GPU settings, or physical touchpad input.
+- **Private headless Sway (default):** Use private Sway for authorized BDRPG native evidence when supported. Replay only the scoped ordinary pointer actions in a disposable stock editor window; this default does not authorize unrelated or held behavior. Use a fresh fixture, fixed window size and UI scale, and the private display’s virtual pointer. Leave the owner’s desktop and pointer untouched. [Matched input and frames](../reviews/evidence/2026-12-16-i133-vertical-look/README.md) show Wayland event delivery on Linux and the editor’s rendered response. This counts as controlled native interaction on that display.
+- **Omarchy workspace 6:** Use when the owner is testing or requests it, or when an authorized check needs what Sway can't establish: actual Hyprland workspace behavior, monitor and desktop GPU settings, or physical touchpad input.
 - **In-memory egui:** Check state, gestures and draw commands quickly. This gives no native screenshots, OS input or hardware coverage.
 
 ## Scripted motion
