@@ -645,7 +645,7 @@ fn new_project_walls_follow_floor_strokes_and_their_undo() {
 fn adding_a_map_defaults_walls_on_but_keeps_a_saved_opt_out() {
     let dir = TestDir::new();
     let floor = Cell::new(0, 0, 0);
-    let mut session = session(&dir, &[floor]);
+    let mut session = session_with(&dir, &[floor], &[Edit::SetExteriorWalls(false)]);
     let old_id = session.map_id();
     let manifest = dir.0.join("project.json");
     let old_bytes = fs::read(&manifest).unwrap();
@@ -661,7 +661,17 @@ fn adding_a_map_defaults_walls_on_but_keeps_a_saved_opt_out() {
     assert!(session.open_map(old_id));
     assert!(!session.map().dungeon().exterior_walls());
     assert!(!generated(&session, floor, Side::East));
-    assert_eq!(fs::read(manifest).unwrap(), old_bytes);
+    assert_eq!(fs::read(&manifest).unwrap(), old_bytes);
+
+    assert!(session.save().unwrap().is_none());
+    let mut reopened = Session::open(&dir.0, None).unwrap();
+    for (id, name, enabled) in [(old_id, "Test", false), (new_id, "New", true)] {
+        assert!(reopened.open_map(id));
+        assert_eq!(reopened.map_id(), id);
+        assert_eq!(reopened.map().name, name);
+        assert_eq!(reopened.map().dungeon().exterior_walls(), enabled);
+        assert_eq!(generated(&reopened, floor, Side::East), enabled);
+    }
 }
 
 #[test]
