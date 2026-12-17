@@ -281,6 +281,12 @@ The [exact R7 statements and proofs](../verification/coplanar-162/README.md) cov
 
 Both exact roots passed pinned BendTT at the [proof checkpoint](reviews/I162-coplanar-proof.md). The original statement approval permits proof work; it is not a proof signature or merge decision. The default check verifies source bytes, and [kernel replay](../verification/coplanar-162/README.md#optional-kernel-replay) is opt-in. The [Rust observations](reviews/I162-coplanar-proof.md#what-the-model-proofs-establish) are separate finite tests. Neither proof establishes production correspondence, continuous real-valued geometry, external encoding, collision clearance or runtime permission. [#162](https://github.com/TrainerX493/BDRPG/issues/162) is broader than these laws.
 
+## Ordinary Wall Height history
+
+The [#161 component](../verification/ordinary-history-161/README.md) equates two pure per-map history models for every finite admitted episode: known Open and already-bound, current-active Wall Height, Undo and Redo. It compares complete ordered before/invocation/result/after observations including retained frames and peer maps. Invalid, valid unchanged and exhausted commands are included. A changed edit branches only the target and evicts the oldest past frame only when the 50-step Undo budget is full.
+
+The [independent normal and direct BendTT verdicts](reviews/I161-ordinary-history-proof.md) accepted the exact proof. The direct kernel rejected a separate copy with only the final proof term changed to reflexivity. Default verification checks package bytes only; kernel replay is opt-in. The separate 19-row Rust sample compares public readback, not private Rust history or the whole editor. This component excludes Inspect, authorization and native input, persistence, and unrelated authored state. Frame IDs and revisions are compared separately but share a fresh mint ordinal. It does not close #161 or claim a signature.
+
 ## Gate
 
 1. Record Rust, Bend and backend versions and the host used. Confirm repeatable builds and execution on the development machine.
