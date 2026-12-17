@@ -1,6 +1,6 @@
 //! Only passive menu UI and synthetic egui Look input. No Editor, Session or movement routing.
 use super::{egui, look_offsets, Look, LookMode, LookPreferences, Playback};
-use egui::{pos2, vec2, Event, Pos2, Rect, Sense, Vec2};
+use egui::{vec2, Event, Pos2, Rect, Sense, Vec2};
 use egui_kittest::kittest::{NodeT, Queryable};
 use egui_kittest::Harness;
 
