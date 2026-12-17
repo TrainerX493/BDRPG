@@ -1,0 +1,9 @@
+# Wall Height Apply and the open map’s history
+
+[#176](https://github.com/TrainerX493/BDRPG/pull/176) exercises one ordinary in-memory editor composition. Apply 3.750 m to the open target, undo it, open a second map and inspect the first without opening it, and press global Redo. The inspected map keeps its 3.000 m height. Reopening the target and using Redo restores 3.750 m at the retained revision. The test drives the editor callbacks in order and checks the open/inspected maps, both authored record sets and histories, and the original disposable bytes.
+
+The [branch desktop](https://github.com/TrainerX493/BDRPG/actions/runs/50124526594) and [trial desktop](https://github.com/TrainerX493/BDRPG/actions/runs/50124538691) jobs checked out `e7a083e4` and `cb495da5` and both ran the exact new test in both test invocations. One separate local default release executable also passed the named case. The refresh onto `b2bc8e3` changes only the unrelated flat-support root test and review note apart from this review record; the editor and test are unchanged from the verified candidate.
+
+A separate unshipped control redirected Redo to the inspected row and restored the prior open map. The same test built, observed that the second map's Redo shortcut was routed and consumed, then failed at `Redo on control: target authored records`: 3.750 m instead of the required 3.000 m. The other printed authored fields of that target record matched. The control does not claim the unmodified editor has this defect.
+
+This is one bounded in-memory composition, not a native keyboard, clipboard, direct dispatcher, or Bend proof. [#160’s positive native Apply](https://github.com/TrainerX493/BDRPG/issues/160#issuecomment-7816144740) is separate. Here the other map has no Redo entry; this result does not establish that an ordinary new edit can never clear another map’s independent future history. [#161](https://github.com/TrainerX493/BDRPG/issues/161) remains open.
