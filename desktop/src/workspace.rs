@@ -937,6 +937,9 @@ fn tool_options(
         if let Some(exact) = requested_exact {
             if exact || session.elevation.whole_level().is_some() {
                 editor.exact_paint_height = exact;
+                if exact && precision == elevation::Precision::Tenths {
+                    elevation::refresh_hint_for_exact_height(&mut editor.message);
+                }
             }
             ui.ctx().request_repaint();
         }
@@ -2797,7 +2800,8 @@ mod tests {
         let ticks = h.state().session.elevation.tenths();
         assert!((10..=120).contains(&ticks), "dragged to {ticks}");
         assert_eq!(ticks % 10, 0);
-        h.get_by_label("Decrease elevation").click();
+        h.get_by_role_and_label(Role::Button, "Decrease elevation")
+            .click();
         h.run();
         let expected = format!("{:.1}", f64::from(ticks - 10) / 100.);
         assert_eq!(h.state().session.elevation.tenths(), ticks - 10);
@@ -2832,6 +2836,12 @@ mod tests {
                 "{exact} {text}"
             );
             assert_eq!(h.state().exact_paint_height, exact_after, "{exact} {text}");
+            if !exact && ticks == 0 {
+                assert_eq!(
+                    h.state().message.as_deref(),
+                    Some("Height not applied. Exact height is on; enter the height again.")
+                );
+            }
             assert_eq!(h.state().session.revision(), 0);
             assert!(h.state().session.map().dungeon().floors().is_empty());
         }
