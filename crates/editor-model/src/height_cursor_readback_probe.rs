@@ -111,14 +111,14 @@ fn rebuild(branched: bool) -> Run {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Eq, PartialEq)]
 struct MapReadback {
     records: MapRecords,
     facing: Option<Side>,
     availability: (bool, bool),
 }
 
-#[derive(Debug)]
+#[derive(Debug, Eq, PartialEq)]
 struct Readback {
     open: MapId,
     revision: u64,
@@ -370,5 +370,101 @@ fn wall_height_undo_redo_preserves_equal_height_revisions() {
         };
         assert!(moved, "{phase}: expected a history move");
         check(&session, height, revision, availability, phase);
+    }
+}
+
+#[test]
+fn wall_height_rejection_preserves_both_maps_redo() {
+    use super::{Rejection, RejectionTarget};
+    use bdrpg::dungeon::EditError;
+    use bdrpg::project::MapEditError;
+
+    let target_seed = seed(7, 23, 0, Side::East);
+    let peer_seed = seed(16, 31, 4, Side::West);
+    let originals = [&target_seed, &peer_seed].map(|map| MapReadback {
+        records: map.records(),
+        facing: map.start_facing(),
+        availability: (false, true),
+    });
+    let mut project = Project::default();
+    let target = project.add_map("Target".into(), target_seed).unwrap();
+    let peer = project.add_map("Peer".into(), peer_seed).unwrap();
+    let maps = [target, peer];
+    let mut session = Session::new(project, PathBuf::new(), Some(peer), false, None).unwrap();
+
+    // Both futures are real changes at independently retained revision labels.
+    let arm_redo = |session: &mut Session, id, mm| {
+        assert!(session.open_map(id));
+        let initial = session.revision();
+        assert_eq!(session.set_wall_height(id, mm), Ok(true));
+        assert_eq!(session.map().dungeon().dimensions().wall_height_mm, mm);
+        let edited = session.revision();
+        assert_ne!(edited, initial);
+        assert!(session.undo());
+        (initial, edited)
+    };
+    let (peer_initial, peer_edited) = arm_redo(&mut session, peer, 3860);
+    let (target_initial, target_edited) = arm_redo(&mut session, target, 3375);
+
+    // This separate edit reaches transaction validation and leaves a diagnostic.
+    // Wall Height's argument refusal is returned to the caller, not published
+    // over that diagnostic.
+    let prior = Rejection {
+        error: MapEditError::Edit(EditError::MissingNode(NodeId(99))),
+        target: RejectionTarget::Map,
+    };
+    assert_eq!(session.set_start(NodeId(99)), Err(prior.error));
+    assert_eq!(session.rejection(), Some(prior));
+    let compiled = session.compiled().clone();
+    let playable = session.playable();
+    let mut expected = Readback {
+        open: target,
+        revision: target_initial,
+        active_availability: (false, true),
+        maps: originals,
+    };
+    assert_eq!(observe(&session, maps), expected, "both Redos armed");
+    assert!(!session.unsaved());
+
+    // Exceed the documented 100 m limit by one millimeter while staying
+    // above the door height, so this exercises the upper bound.
+    let refused = session.set_wall_height(target, 100_001);
+    assert!(
+        matches!(
+            refused,
+            Err(MapEditError::Edit(EditError::InvalidDimensions(_)))
+        ),
+        "100001 mm should be refused as invalid dimensions, got {refused:?}"
+    );
+    assert_eq!(observe(&session, maps), expected, "after invalid height");
+    assert!(!session.unsaved());
+    assert_eq!(session.rejection(), Some(prior));
+    assert_eq!(session.compiled(), &compiled);
+    assert_eq!(session.playable(), playable);
+
+    // Availability alone cannot show that the correct future survived. Read
+    // both restored revisions and complete authored records through real Redo.
+    for (slot, initial, edited, mm) in [
+        (TARGET, target_initial, target_edited, 3375),
+        (PEER, peer_initial, peer_edited, 3860),
+    ] {
+        let id = maps[slot];
+        if slot == PEER {
+            assert!(session.open_map(id));
+            expected.open = id;
+            expected.revision = initial;
+            expected.active_availability = (false, true);
+            assert_eq!(observe(&session, maps), expected, "peer opened for Redo");
+        }
+        assert!(session.redo(), "map {id:?} still has its Redo");
+        expected.revision = edited;
+        expected.active_availability = (true, false);
+        let frame = &mut expected.maps[slot];
+        frame.availability = (true, false);
+        let dimensions = &mut frame.records.spatial.as_mut().unwrap().dimensions;
+        dimensions.wall_height_mm = mm;
+        assert_eq!(observe(&session, maps), expected, "Redo on {id:?}");
+        assert!(session.unsaved());
+        assert_eq!(session.rejection(), None);
     }
 }
