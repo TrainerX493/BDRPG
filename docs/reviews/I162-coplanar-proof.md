@@ -30,4 +30,23 @@ The owner approved the exact R7 statements and pinned dependencies for proof wor
 
 The repository's default source gate verifies the package's bytes and inventory; it does not run the proof kernel. Use the [opt-in replay](../../verification/coplanar-162/README.md#optional-kernel-replay) for the exact BendTT verdicts. Run serially and allow for the measured times; a wall-time limit is not a verdict.
 
-**Negative controls.** The earlier canonical backtrack control was rejected by the Bend front end: its proof establishes `False{}` where the test demanded `True{}`. It is not a kernel negative-control receipt for this assembled tree. The corresponding support control is proposed, not yet run: demand `True{}` for `S.on_plane(W.pair(), S.affine(W.late_leg(), W.half_parameter()))` in a separate disposable proof and provide `actual_midpoint_is_off_plane()`, whose exact conclusion is `False{}`. Require rejection for the intended obligation, not a timeout, import error or malformed input. Neither control belongs in the verified source closures.
+**Semantic controls.** The earlier canonical backtrack control was rejected by the Bend front end: its proof establishes `False{}` where the test demanded `True{}`. It is not a kernel negative-control receipt for this assembled tree. The corresponding support control is proposed, not yet run: demand `True{}` for `S.on_plane(W.pair(), S.affine(W.late_leg(), W.half_parameter()))` in a separate disposable proof and provide `actual_midpoint_is_off_plane()`, whose exact conclusion is `False{}`. Require rejection for the intended obligation, not a timeout, import error or malformed input. Neither control belongs in the verified source closures.
+
+## Package review and direct kernel evidence
+
+| Review | Exact draft head and base | Verdict |
+| --- | --- | --- |
+| [R1](https://github.com/TrainerX493/BDRPG/pull/182#issuecomment-7821330049) | `f43ed17037517f02dca9a61db21a272d8972c9ef` on `1a19fbadcf17e660449b0293b8ae51971ce22de3` | Source and package passed with two Low follow-ups: record frozen formatting and list the new offline gate in the workflow. Integration review was incomplete at R1, pending packaged 162.C direct replay and its control. |
+
+On the R1 revision, [push Verify](https://github.com/TrainerX493/BDRPG/actions/runs/50158919549) and [PR Verify](https://github.com/TrainerX493/BDRPG/actions/runs/50159127475) passed, including the offline inventory gate and three Chromium checks. They did not run a Bend kernel verdict.
+
+**Frozen formatting (R1-01).** The unfiltered `git diff --check` reports 16 trailing-space or blank-at-EOF findings across 13 frozen proof-only files. They are inherited from the kernel-checked sources, not from the 11 approved statements, and the changed docs and tooling are clean. This is not a clean full-diff check. The proof bytes are unchanged; formatting changes would require new pins and independent replay. **Workflow (R1-02).** [Full verification suite](../development/WORKFLOW.md#full-verification-suite) now lists the coplanar offline source gate.
+
+The direct kernel check uses each packaged root's pinned translation. The proof-value control replaces only its final theorem's proof with reflexivity, leaving the translated type and every other definition intact. It tests kernel rejection of an invalid proof, not a change to model behavior.
+
+| Packaged root | Exact emitted SHA-256 | Direct kernel | Proof-value control SHA-256 and rejection |
+| --- | --- | --- | --- |
+| 162.S, `exact__support162s` | `9b166e412c8bdd89911c96f1f1391af0b4f31c0827b008912a6b5b6bef94fc44` | Exit 0, `ALL PROOFS CHECK` | `fbeb70cf298d918dd0b6d9142f666d2f9890f6dac1141df06e4269b3b63f6e64`; exit 1 at `exact__support162s`. |
+| 162.C, `canonical__162c` | `e24c3744fbfe29afd7d8703a4578d4283ee205e5b24b75b137091f97a765161f` | Exit 0, `ALL PROOFS CHECK` | `c41ba9f67002b7cd81f7bfb7166610f05ee1c8649a7cf95076c31e81f2783c59`; exit 1 at `canonical__162c`. |
+
+The outstanding 162.C direct replay and its control were verified after R1. Both emitted roots include the full named obligations. The same pinned kernel (SHA-256 `b8833793dd6a2fa9c9a580c8de4423fcccea8e4ada4ac38a3702ff6c90bb9ba6`) rejected reflexivity at each named theorem: it expected an equation but found the theorem's tuple type. The unchanged originals passed with empty stderr and without hitting time or memory limits. Source, tool and original translation digests were unchanged. These controls show checker sensitivity to an invalid proof term; they are not counterexamples to either statement or evidence about Rust.
