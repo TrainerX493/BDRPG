@@ -1,0 +1,582 @@
+{
+  "environment": {
+    "scene": "Disposable Wall Check, Map 1. Dark theme, grid on, Exterior walls on, elevation colors off. No Start, simulation or seed.",
+    "inputs": "private Sway/GLES2 headless with a Wayland virtual pointer, left-click only; no host display or physical mouse.",
+    "renderer": "Intel Iris Xe (TGL GT2), Intel open-source Mesa 26.3.1-arch1.3 Vulkan driver in both editors",
+    "window_px": [
+      1280,
+      720
+    ],
+    "scoped_build": "Linux offline locked default-feature release; build jobs 2, MemoryMax=6 GiB, MemorySwapMax=0",
+    "earlier_candidate": "Ordinary acknowledgement timeout before clicking Undo. No new output was reused. The completed test matched each fresh PNG to the reviewed earlier frame before sending the corresponding action.",
+    "first_candidate_events": 9,
+    "changed_frame": "02-hint.png",
+    "tooltip_diff_box_xyxy": [
+      574,
+      47,
+      1078,
+      105
+    ],
+    "tile_spaces": [
+      1,
+      2,
+      1
+    ],
+    "revision": [
+      0,
+      1,
+      0
+    ],
+    "authored_boundaries": [
+      0,
+      0,
+      0
+    ],
+    "saved_after_undo": false,
+    "fixture_unchanged": true
+  },
+  "before": {
+    "commit": "dee9f621597d208bed3693b03e15c0e40cb35c1c",
+    "tree": "e4d3d45634a0bb7d5a3d9aba012740618aa4283e",
+    "dirty": false,
+    "binary_sha256": "2ac4e80a32c1b3d02c22a3bc44845551a86009e8534c630166f30297387fa10a",
+    "build_id": "56945d1c305a1a27d2d2573b9418f70057d2346e",
+    "profile": "release",
+    "features": [],
+    "fixture_sha256_start": "108d650b78d1118e4cf17cbad898780833076801e7d85bddf64d8b3b7eb2f3e9",
+    "fixture_sha256_end": "108d650b78d1118e4cf17cbad898780833076801e7d85bddf64d8b3b7eb2f3e9",
+    "launch_args": [
+      "Wall Check",
+      "--map",
+      "1",
+      "--elevation",
+      "0",
+      "--view",
+      "1,-1,144",
+      "--size",
+      "1280x720",
+      "--scale",
+      "1",
+      "--grid",
+      "on",
+      "--generated-walls",
+      "on",
+      "--color-elevations",
+      "off"
+    ],
+    "theme": "default dark",
+    "seed": null,
+    "simulation": null,
+    "output": [
+      1920,
+      1080
+    ],
+    "window_origin": [
+      320,
+      180
+    ],
+    "scale": 1,
+    "sway": "1.12",
+    "device": "wlr_virtual_pointer_v1",
+    "physical_input": false,
+    "frames": [
+      {
+        "file": "before/01-start.png",
+        "sha256": "1498ad22bad5a337a3897bd6002e0e052b054ef72ca465c973a3832351e29867",
+        "elapsed_ms": 0.0
+      },
+      {
+        "file": "before/02-hint.png",
+        "sha256": "e2f7b54aa69267e8bf65aa77b9f49dba01b1a3e65c708bee81b2c7fc37741ae1",
+        "elapsed_ms": 13432.9
+      },
+      {
+        "file": "before/03-east.png",
+        "sha256": "11c68e1ef4fd1dc61329ae58d3565a2dff03986dd4d170a278d5d8afed06a4b6",
+        "elapsed_ms": 34088.2
+      },
+      {
+        "file": "before/04-joined.png",
+        "sha256": "896040e49ffb84a97f55a70dec50ad48101af76383a488b6dc9dfb663c420aa9",
+        "elapsed_ms": 44590.6
+      },
+      {
+        "file": "before/05-edit.png",
+        "sha256": "2e0e19d0a2aaa2bdb055ec03e6f8977006cafff5b9527b65d79eff32ae540762",
+        "elapsed_ms": 51914.7
+      },
+      {
+        "file": "before/06-undone.png",
+        "sha256": "ee0f0f264f3e646eb76583b03455a19cb1ba00ab48ff786d3182314fa2dfec93",
+        "elapsed_ms": 67158.3
+      }
+    ],
+    "events": [
+      {
+        "index": 0,
+        "action": "Exterior walls hover",
+        "op": "m",
+        "editor_xy": [
+          624,
+          34
+        ],
+        "raw": [
+          944,
+          214
+        ],
+        "elapsed_ms": 11178.1
+      },
+      {
+        "index": 1,
+        "action": "Exterior walls dwell",
+        "op": "m",
+        "editor_xy": [
+          624,
+          34
+        ],
+        "raw": [
+          944,
+          214
+        ],
+        "elapsed_ms": 12301.2
+      },
+      {
+        "index": 2,
+        "action": "hover east cell (1,-1)",
+        "op": "m",
+        "editor_xy": [
+          701,
+          453
+        ],
+        "raw": [
+          1021,
+          633
+        ],
+        "elapsed_ms": 33473.6
+      },
+      {
+        "index": 3,
+        "action": "paint east cell (1,-1) left down",
+        "op": "b",
+        "editor_xy": [
+          701,
+          453
+        ],
+        "raw": [
+          272,
+          1
+        ],
+        "elapsed_ms": 43332.3
+      },
+      {
+        "index": 4,
+        "action": "paint east cell (1,-1) left up",
+        "op": "b",
+        "editor_xy": [
+          701,
+          453
+        ],
+        "raw": [
+          272,
+          0
+        ],
+        "elapsed_ms": 43475.4
+      },
+      {
+        "index": 5,
+        "action": "park off canvas",
+        "op": "m",
+        "editor_xy": [
+          550,
+          12
+        ],
+        "raw": [
+          870,
+          192
+        ],
+        "elapsed_ms": 43938.7
+      },
+      {
+        "index": 6,
+        "action": "Edit menu",
+        "op": "m",
+        "editor_xy": [
+          53,
+          11
+        ],
+        "raw": [
+          373,
+          191
+        ],
+        "elapsed_ms": 50724.8
+      },
+      {
+        "index": 7,
+        "action": "open Edit menu left down",
+        "op": "b",
+        "editor_xy": [
+          53,
+          11
+        ],
+        "raw": [
+          272,
+          1
+        ],
+        "elapsed_ms": 50958.2
+      },
+      {
+        "index": 8,
+        "action": "open Edit menu left up",
+        "op": "b",
+        "editor_xy": [
+          53,
+          11
+        ],
+        "raw": [
+          272,
+          0
+        ],
+        "elapsed_ms": 51101.3
+      },
+      {
+        "index": 9,
+        "action": "Undo",
+        "op": "m",
+        "editor_xy": [
+          74,
+          38
+        ],
+        "raw": [
+          394,
+          218
+        ],
+        "elapsed_ms": 65630.4
+      },
+      {
+        "index": 10,
+        "action": "choose Edit > Undo left down",
+        "op": "b",
+        "editor_xy": [
+          74,
+          38
+        ],
+        "raw": [
+          272,
+          1
+        ],
+        "elapsed_ms": 65863.7
+      },
+      {
+        "index": 11,
+        "action": "choose Edit > Undo left up",
+        "op": "b",
+        "editor_xy": [
+          74,
+          38
+        ],
+        "raw": [
+          272,
+          0
+        ],
+        "elapsed_ms": 66007.0
+      },
+      {
+        "index": 12,
+        "action": "park off canvas",
+        "op": "m",
+        "editor_xy": [
+          550,
+          12
+        ],
+        "raw": [
+          870,
+          192
+        ],
+        "elapsed_ms": 66470.1
+      }
+    ],
+    "guards_passed": 36,
+    "cleanup": {
+      "child_exit_codes": {
+        "pointer": 0,
+        "app": -15,
+        "sway": 0
+      },
+      "all_reaped": true,
+      "runtime_removed": true,
+      "fixture_unchanged": true
+    }
+  },
+  "after": {
+    "commit": "69b087514c8b5dccde905816f6599daed51d8a9c",
+    "tree": "fb51643f76529f468797b3fa7e96fcb92dc45f7e",
+    "dirty": false,
+    "binary_sha256": "3325adaa2dbe3807c69980943426d128fceed0f84c522bf7edc2b522dfd48c0e",
+    "build_id": "fa44e39576b048ec190ef16f32098f22c4675910",
+    "profile": "release",
+    "features": [],
+    "fixture_sha256_start": "108d650b78d1118e4cf17cbad898780833076801e7d85bddf64d8b3b7eb2f3e9",
+    "fixture_sha256_end": "108d650b78d1118e4cf17cbad898780833076801e7d85bddf64d8b3b7eb2f3e9",
+    "launch_args": [
+      "Wall Check",
+      "--map",
+      "1",
+      "--elevation",
+      "0",
+      "--view",
+      "1,-1,144",
+      "--size",
+      "1280x720",
+      "--scale",
+      "1",
+      "--grid",
+      "on",
+      "--generated-walls",
+      "on",
+      "--color-elevations",
+      "off"
+    ],
+    "theme": "default dark",
+    "seed": null,
+    "simulation": null,
+    "output": [
+      1920,
+      1080
+    ],
+    "window_origin": [
+      320,
+      180
+    ],
+    "scale": 1,
+    "sway": "1.12",
+    "device": "wlr_virtual_pointer_v1",
+    "physical_input": false,
+    "frames": [
+      {
+        "file": "after/01-start.png",
+        "sha256": "1498ad22bad5a337a3897bd6002e0e052b054ef72ca465c973a3832351e29867",
+        "elapsed_ms": 0.0
+      },
+      {
+        "file": "after/02-hint.png",
+        "sha256": "95b79a290a8fb778e0bfc2aae5cdf56d266f32ba2514b550540797c83e4b143e",
+        "elapsed_ms": 2689.6
+      },
+      {
+        "file": "after/03-east.png",
+        "sha256": "11c68e1ef4fd1dc61329ae58d3565a2dff03986dd4d170a278d5d8afed06a4b6",
+        "elapsed_ms": 3295.3
+      },
+      {
+        "file": "after/04-joined.png",
+        "sha256": "896040e49ffb84a97f55a70dec50ad48101af76383a488b6dc9dfb663c420aa9",
+        "elapsed_ms": 4783.4
+      },
+      {
+        "file": "after/05-edit.png",
+        "sha256": "2e0e19d0a2aaa2bdb055ec03e6f8977006cafff5b9527b65d79eff32ae540762",
+        "elapsed_ms": 5973.6
+      },
+      {
+        "file": "after/06-undone.png",
+        "sha256": "ee0f0f264f3e646eb76583b03455a19cb1ba00ab48ff786d3182314fa2dfec93",
+        "elapsed_ms": 7509.8
+      }
+    ],
+    "events": [
+      {
+        "index": 0,
+        "action": "Exterior walls hover",
+        "op": "m",
+        "editor_xy": [
+          624,
+          34
+        ],
+        "raw": [
+          944,
+          214
+        ],
+        "elapsed_ms": 438.0
+      },
+      {
+        "index": 1,
+        "action": "Exterior walls dwell",
+        "op": "m",
+        "editor_xy": [
+          624,
+          34
+        ],
+        "raw": [
+          944,
+          214
+        ],
+        "elapsed_ms": 1561.1
+      },
+      {
+        "index": 2,
+        "action": "hover east cell (1,-1)",
+        "op": "m",
+        "editor_xy": [
+          701,
+          453
+        ],
+        "raw": [
+          1021,
+          633
+        ],
+        "elapsed_ms": 2696.1
+      },
+      {
+        "index": 3,
+        "action": "paint east cell (1,-1) left down",
+        "op": "b",
+        "editor_xy": [
+          701,
+          453
+        ],
+        "raw": [
+          272,
+          1
+        ],
+        "elapsed_ms": 3532.5
+      },
+      {
+        "index": 4,
+        "action": "paint east cell (1,-1) left up",
+        "op": "b",
+        "editor_xy": [
+          701,
+          453
+        ],
+        "raw": [
+          272,
+          0
+        ],
+        "elapsed_ms": 3675.3
+      },
+      {
+        "index": 5,
+        "action": "park off canvas",
+        "op": "m",
+        "editor_xy": [
+          550,
+          12
+        ],
+        "raw": [
+          870,
+          192
+        ],
+        "elapsed_ms": 4138.1
+      },
+      {
+        "index": 6,
+        "action": "Edit menu",
+        "op": "m",
+        "editor_xy": [
+          53,
+          11
+        ],
+        "raw": [
+          373,
+          191
+        ],
+        "elapsed_ms": 4791.0
+      },
+      {
+        "index": 7,
+        "action": "open Edit menu left down",
+        "op": "b",
+        "editor_xy": [
+          53,
+          11
+        ],
+        "raw": [
+          272,
+          1
+        ],
+        "elapsed_ms": 5024.1
+      },
+      {
+        "index": 8,
+        "action": "open Edit menu left up",
+        "op": "b",
+        "editor_xy": [
+          53,
+          11
+        ],
+        "raw": [
+          272,
+          0
+        ],
+        "elapsed_ms": 5166.9
+      },
+      {
+        "index": 9,
+        "action": "Undo",
+        "op": "m",
+        "editor_xy": [
+          74,
+          38
+        ],
+        "raw": [
+          394,
+          218
+        ],
+        "elapsed_ms": 5980.0
+      },
+      {
+        "index": 10,
+        "action": "choose Edit > Undo left down",
+        "op": "b",
+        "editor_xy": [
+          74,
+          38
+        ],
+        "raw": [
+          272,
+          1
+        ],
+        "elapsed_ms": 6213.1
+      },
+      {
+        "index": 11,
+        "action": "choose Edit > Undo left up",
+        "op": "b",
+        "editor_xy": [
+          74,
+          38
+        ],
+        "raw": [
+          272,
+          0
+        ],
+        "elapsed_ms": 6355.8
+      },
+      {
+        "index": 12,
+        "action": "park off canvas",
+        "op": "m",
+        "editor_xy": [
+          550,
+          12
+        ],
+        "raw": [
+          870,
+          192
+        ],
+        "elapsed_ms": 6818.6
+      }
+    ],
+    "guards_passed": 41,
+    "cleanup": {
+      "child_exit_codes": {
+        "pointer": 0,
+        "app": -15,
+        "sway": 0
+      },
+      "all_reaped": true,
+      "runtime_removed": true,
+      "fixture_unchanged": true
+    }
+  }
+}
