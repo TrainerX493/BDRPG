@@ -28,7 +28,7 @@ For each slice, map actual functions, adapters, information loss, bounds, exclus
 
 Check each handoff in every permitted interleaving. All three objectives share this contract. It does not require frame-by-frame synchronization.
 
-**Bind the request.** Producer and consumer must agree on the operation, project, open document instance, target map and current Revision or explicitly authorized snapshot. Bind a project save to its complete set of map revisions, metadata and destination. Require the authored, compiled and encoded representations to preserve the specified observations. Matching labels alone do not establish this.
+**Bind the request.** Producer and consumer must agree on the operation, project, open document instance, target map and current Revision or explicitly authorized snapshot. Bind a project save to its complete set of map revisions, metadata and destination. Require the authored, compiled and encoded representations to preserve the specified observations. Matching labels alone do not establish this: Undo can restore a Revision number without rolling back retired IDs. A save of the earlier snapshot can report its own result, but cannot clear newer allocation changes or settle a later request.
 
 **Check each effect.** Track the pending request, not just its target. At use, publication and callback, reject duplicate effects or those no longer authorized after an edit, switch, reopening, cancellation or superseding request. A result may count as current only if it still matches the current context. Otherwise permit only explicitly retained uses of that snapshot. Only matching feedback settles a request; dispatch is not success. Report a rejected command without changing Authored Data, advancing its Revision or altering history.
 
