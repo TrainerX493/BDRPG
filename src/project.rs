@@ -2,7 +2,7 @@
 mod graded;
 mod start_facing;
 
-use crate::dungeon::{Dungeon, Edit, EditError, UndoLog};
+use crate::dungeon::{Dungeon, Edit, EditError, EditOutcome, UndoLog};
 use crate::records::MapRecords;
 use crate::spatial::Side;
 pub use crate::storage::copy::{CopySaveError, SavedCopy};
@@ -30,7 +30,7 @@ type Metadata = Box<RawValue>;
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize, Deserialize)]
 pub struct MapId(pub u64);
 
-/// Only [`Project::edit_map`], undo and redo change a map, so every change reaches its history.
+/// Map edits, undo and redo go through [`Project`], so every change reaches its history.
 ///
 /// ```compile_fail
 /// # use bdrpg::project::Project;
@@ -509,6 +509,16 @@ impl Project {
     }
 
     pub fn edit_map(&mut self, id: MapId, edits: &[Edit]) -> Result<(), MapEditError> {
+        self.edit_map_with_outcome(id, edits).map(|_| ())
+    }
+
+    /// Apply a validated edit batch and report whether it committed a new undo step.
+    /// An unchanged batch leaves the map and its undo and redo history intact.
+    pub fn edit_map_with_outcome(
+        &mut self,
+        id: MapId,
+        edits: &[Edit],
+    ) -> Result<EditOutcome, MapEditError> {
         let map = self.maps.get_mut(&id).ok_or(MapEditError::UnknownMap(id))?;
         if edits
             .iter()
