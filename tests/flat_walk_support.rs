@@ -1,7 +1,8 @@
 use bdrpg::dungeon::{Dungeon, Edit, NodeId};
 use bdrpg::metrics::Dimensions;
-use bdrpg::navigation::{FollowError, LinkId, Travel, Traversal};
+use bdrpg::navigation::{FollowError, Link, LinkId, Travel, Traversal};
 use bdrpg::spatial::Cell;
+use std::collections::BTreeMap;
 
 #[test]
 fn coplanar_walk_stays_on_both_floors_and_lands_at_the_destination() {
@@ -225,5 +226,88 @@ fn ordinary_flat_walk_round_trip_reaches_each_standing_center() {
             assert_eq!(map.standing_center(arrived), Some(end), "{case} {id:?}");
             assert_eq!(map.try_preview_at(arrived).err(), None, "{case} {id:?}");
         }
+    }
+}
+
+#[test]
+fn ordinary_flat_corner_requires_two_cardinal_walks() {
+    const ENTRY: NodeId = NodeId(37);
+    const CORNER: NodeId = NodeId(11);
+    const EXIT: NodeId = NodeId(73);
+    const LEVEL: i16 = -3;
+
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::SetDimensions(Dimensions {
+                cell_mm: 2_000,
+                body_width_mm: 500,
+                elevation_mm: 250,
+                ..Dimensions::default()
+            }),
+            Edit::SetExteriorWalls(false),
+            Edit::Paint(EXIT, Cell::new(-3, 1, LEVEL)),
+            Edit::Paint(ENTRY, Cell::new(-4, 2, LEVEL)),
+            Edit::Paint(CORNER, Cell::new(-3, 2, LEVEL)),
+        ])
+        .expect("three valid ordinary flat floors")
+        .compile();
+
+    // Two shared edges in this authored L; entry and exit touch only at
+    // a vertex. Expect the complete directed graph, not just a link count.
+    let expected: BTreeMap<_, _> = [
+        (ENTRY, CORNER),
+        (CORNER, ENTRY),
+        (CORNER, EXIT),
+        (EXIT, CORNER),
+    ]
+    .into_iter()
+    .map(|(from, to)| {
+        (
+            LinkId::Neighbor(from, to),
+            Link {
+                from,
+                to,
+                travel: Travel::Walk,
+            },
+        )
+    })
+    .collect();
+    assert_eq!(map.links(), &expected, "only the two shared edges link");
+
+    let clear_walks: BTreeMap<_, _> = expected.keys().map(|&id| (id, Traversal::Walk)).collect();
+    assert_eq!(map.traversals(), &clear_walks, "all four walks are clear");
+
+    // A direct link-ID request is neither a compass input nor a blocked
+    // physical walk. Keep this same Preview for both real moves below.
+    let mut preview = map.try_preview_at(ENTRY).expect("entry is admissible");
+    let diagonal = LinkId::Neighbor(ENTRY, EXIT);
+    assert!(
+        map.walk_route(diagonal).is_none(),
+        "missing link has no walk route"
+    );
+    assert_eq!(
+        preview.try_follow(diagonal, |link| panic!(
+            "absent link reached the caller: {link:?}"
+        )),
+        Err(FollowError::MissingLink(diagonal))
+    );
+    assert_eq!(preview.current(), ENTRY);
+
+    // Independent midpoints of the authored 2 m squares at -0.75 m.
+    let entry = [-7.0, -0.75, 5.0];
+    let corner = [-5.0, -0.75, 5.0];
+    let exit = [-5.0, -0.75, 3.0];
+    for (from, to, start, end) in [(ENTRY, CORNER, entry, corner), (CORNER, EXIT, corner, exit)] {
+        let id = LinkId::Neighbor(from, to);
+        let route = map.walk_route(id).expect("ordinary walk has a foot route");
+        assert_eq!(route.points().first(), Some(&start), "{id:?}");
+        assert_eq!(route.points().last(), Some(&end), "{id:?}");
+
+        assert_eq!(preview.current(), from, "{id:?}");
+        assert_eq!(preview.try_follow(id, |_| true), Ok(()), "{id:?}");
+        let arrived = preview.current();
+        assert_eq!(arrived, to, "{id:?}");
+        assert_eq!(map.standing_center(arrived), Some(end), "{id:?}");
+        assert_eq!(map.obstructed_floors().get(&arrived), None, "{id:?}");
     }
 }
