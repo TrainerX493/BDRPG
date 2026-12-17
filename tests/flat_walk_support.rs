@@ -159,3 +159,71 @@ fn ordinary_flat_walk_rejects_reverse_link_from_the_wrong_origin() {
     assert_eq!(permitted_link, Some((WEST, EAST, Travel::Walk)));
     assert_eq!(preview.current(), EAST);
 }
+
+#[test]
+fn ordinary_flat_walk_round_trip_reaches_each_standing_center() {
+    const HOME: NodeId = NodeId(82);
+    const AWAY: NodeId = NodeId(41);
+    const LEVEL: i16 = -3;
+
+    // The feet are the midpoints of authored 2,401 mm squares at -753 mm.
+    // The last pair shifts the north/south walk one row so it crosses z = 0.
+    for (case, [home, away], [home_feet, away_feet]) in [
+        (
+            "east/west",
+            [Cell::new(-2, 4, LEVEL), Cell::new(-1, 4, LEVEL)],
+            [[-3.6015, -0.753, 10.8045], [-1.2005, -0.753, 10.8045]],
+        ),
+        (
+            "south/north",
+            [Cell::new(4, -2, LEVEL), Cell::new(4, -1, LEVEL)],
+            [[10.8045, -0.753, -3.6015], [10.8045, -0.753, -1.2005]],
+        ),
+        (
+            "south/north across zero",
+            [Cell::new(4, -1, LEVEL), Cell::new(4, 0, LEVEL)],
+            [[10.8045, -0.753, -1.2005], [10.8045, -0.753, 1.2005]],
+        ),
+    ] {
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(Dimensions {
+                    cell_mm: 2_401,
+                    body_width_mm: 1_201,
+                    elevation_mm: 251,
+                    ..Dimensions::default()
+                }),
+                Edit::SetExteriorWalls(false),
+                Edit::Paint(HOME, home),
+                Edit::Paint(AWAY, away),
+            ])
+            .expect("valid ordinary two-floor fixture")
+            .compile();
+
+        // Keep the same Preview for the return; do not restart it at AWAY.
+        let mut preview = map.try_preview_at(HOME).expect("home is admissible");
+        for (from, to, start, end) in [
+            (HOME, AWAY, home_feet, away_feet),
+            (AWAY, HOME, away_feet, home_feet),
+        ] {
+            let id = LinkId::Neighbor(from, to);
+            assert_eq!(map.traversal(id), Some(&Traversal::Walk), "{case} {id:?}");
+            let route = map.walk_route(id).expect("ordinary walk has a foot route");
+            assert_eq!(route.points().first(), Some(&start), "{case} {id:?}");
+            assert_eq!(route.points().last(), Some(&end), "{case} {id:?}");
+
+            let mut permitted = None;
+            preview
+                .try_follow(id, |link| {
+                    permitted = Some((link.from, link.to, link.travel));
+                    true
+                })
+                .unwrap_or_else(|err| panic!("{case} {id:?} refused: {err:?}"));
+            assert_eq!(permitted, Some((from, to, Travel::Walk)), "{case} {id:?}");
+            let arrived = preview.current();
+            assert_eq!(arrived, to, "{case} {id:?}");
+            assert_eq!(map.standing_center(arrived), Some(end), "{case} {id:?}");
+            assert_eq!(map.try_preview_at(arrived).err(), None, "{case} {id:?}");
+        }
+    }
+}
