@@ -86,7 +86,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
 
     let mut open = editor.left_open;
     let mut toggle = false;
-    egui::Panel::show_switched(
+    let requested_exact = egui::Panel::show_switched(
         root,
         &mut open,
         egui::Panel::left("left_collapsed")
@@ -98,12 +98,14 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             .size_range(150.0..=420.0),
         |ui, expanded| {
             if expanded {
-                left_column(ui, editor, &mut toggle);
+                left_column(ui, editor, &mut toggle)
             } else {
                 toggle = collapsed_strip(ui, "\u{25b6}", "Show Project and Brushes");
+                None
             }
         },
-    );
+    )
+    .inner;
     editor.left_open = open != toggle;
 
     let remaining = root.available_width();
@@ -146,7 +148,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
         let controls = egui::Panel::top("tool_options")
             .show(ui, |ui| {
                 tabs::show(ui, editor);
-                tool_options(ui, editor)
+                tool_options(ui, editor, requested_exact)
             })
             .inner;
         // The Inspector is drawn earlier, but these two edits depend on the
@@ -303,7 +305,7 @@ fn menu_action(ui: &mut egui::Ui, editor: &mut Editor, action: Action, label: &s
     }
 }
 
-fn left_column(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
+fn left_column(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) -> Option<bool> {
     let max = (ui.available_height() - 190.0).max(90.0);
     egui::Panel::top("project")
         .frame(egui::Frame::new())
@@ -311,7 +313,7 @@ fn left_column(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
         .default_size(200.0_f32.min(max))
         .size_range(90.0..=max)
         .show(ui, |ui| project_panel(ui, editor, collapse));
-    brushes_panel(ui, editor);
+    brushes_panel(ui, editor)
 }
 
 fn project_panel(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
@@ -660,7 +662,8 @@ fn rename_field(ui: &mut egui::Ui, editor: &mut Editor) -> bool {
     true
 }
 
-fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) {
+fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) -> Option<bool> {
+    let mut requested_exact = None;
     header(ui, "Brushes", |ui| {
         let fine = editor.session.elevation.whole_level().is_none();
         let mut exact = editor.exact_paint_height || fine;
@@ -675,7 +678,7 @@ fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) {
         if fine {
             choice.on_disabled_hover_text("Choose a tenth before turning off Exact height.");
         } else if choice.changed() {
-            editor.exact_paint_height = exact;
+            requested_exact = Some(exact);
         }
     });
     egui::ScrollArea::vertical()
@@ -702,6 +705,7 @@ fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) {
                 }
             }
         });
+    requested_exact
 }
 
 fn right_column(
@@ -860,7 +864,11 @@ fn inspector(ui: &mut egui::Ui, editor: &mut Editor) -> Option<inventory::TileEd
     None
 }
 
-fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> MapViewControls {
+fn tool_options(
+    ui: &mut egui::Ui,
+    editor: &mut Editor,
+    requested_exact: Option<bool>,
+) -> MapViewControls {
     let navigation_enabled = editor.was_focused
         && editor.dialog.is_none()
         && !editor.canvas.palette_open()
@@ -916,13 +924,22 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> MapViewControls {
         editor.number_fields.push(id);
         let precision =
             elevation::Precision::for_brush(session.elevation, editor.exact_paint_height);
+        let requested_exact = requested_exact.filter(|_| navigation_enabled && !map_press);
         let level = elevation::field(
             &mut spinner,
             &mut session.elevation,
             &mut editor.message,
             map_press,
             precision,
+            requested_exact.is_some(),
         );
+        // Finish a pending height using its old precision before changing modes.
+        if let Some(exact) = requested_exact {
+            if exact || session.elevation.whole_level().is_some() {
+                editor.exact_paint_height = exact;
+            }
+            ui.ctx().request_repaint();
+        }
         elevation::remember_field(&spinner, id, session.map_id());
         let stepper_enabled = navigation_enabled && !map_press && session.stroke().is_none();
         let preview = elevation::stepper(
@@ -2792,6 +2809,32 @@ mod tests {
             Some(expected.as_str())
         );
         assert!(!h.state().session.unsaved());
+    }
+
+    #[test]
+    fn brush_precision_switch_commits_only_valid_drafts_in_the_old_mode() {
+        for (exact, text, ticks, exact_after) in [
+            (false, "0.6", 60, true),
+            (false, "0.65", 0, true),
+            (true, "0.65", 65, true),
+            (true, "0.6", 60, false),
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = paint_height_harness(root.path(), 1.0, exact);
+            begin_elevation_input(&mut h, text);
+            h.run();
+            assert_eq!(h.state().session.elevation.tenths(), 0);
+            h.get_by_label("Exact height").click();
+            h.run();
+            assert_eq!(
+                h.state().session.elevation.tenths(),
+                ticks,
+                "{exact} {text}"
+            );
+            assert_eq!(h.state().exact_paint_height, exact_after, "{exact} {text}");
+            assert_eq!(h.state().session.revision(), 0);
+            assert!(h.state().session.map().dungeon().floors().is_empty());
+        }
     }
 
     #[test]

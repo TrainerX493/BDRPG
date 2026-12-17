@@ -878,6 +878,7 @@ pub(super) fn field(
     message: &mut Option<String>,
     map_press: bool,
     precision: Precision,
+    finish_draft: bool,
 ) -> Option<Elevation> {
     let id = ui.next_auto_id();
     let draft_id = id.with("elevation_draft");
@@ -1081,9 +1082,9 @@ pub(super) fn field(
     if let Some(events) = tab_suffix {
         ui.input_mut(|input| input.events.extend(events));
     }
-    let lost = widget.lost_focus() || leaving_by_tab || opening_ends;
-    let cancelled = opening_cancelled || lost && escape;
-    if interactive && !cancelled && !ambiguous_map_tab && lost && draft.edited {
+    let finish = widget.lost_focus() || leaving_by_tab || opening_ends || finish_draft;
+    let cancelled = opening_cancelled || finish && escape;
+    if interactive && !cancelled && !ambiguous_map_tab && finish && draft.edited {
         if let Some(level) = precision.parse(&draft.text) {
             *height = level;
             draft.edited = false;
@@ -1215,7 +1216,7 @@ mod tests {
                     ui.disable();
                 }
                 *id = ui.next_auto_id();
-                field(ui, level, msg, false, Precision::Exact);
+                field(ui, level, msg, false, Precision::Exact, false);
             },
             (Id::NULL, Elevation::from_level(4), None, true),
         );
@@ -1258,7 +1259,7 @@ mod tests {
             let mut h = Harness::builder().build_ui_state(
                 |ui, (id, level, message)| {
                     *id = ui.next_auto_id();
-                    field(ui, level, message, false, Precision::Exact);
+                    field(ui, level, message, false, Precision::Exact, false);
                 },
                 (Id::NULL, Elevation::from_level(4), None),
             );
@@ -1308,7 +1309,7 @@ mod tests {
                     .build_ui_state(
                         |ui, (left, amount, message, right, after)| {
                             ui.text_edit_singleline(left);
-                            field(ui, amount, message, false, Precision::Exact);
+                            field(ui, amount, message, false, Precision::Exact, false);
                             *after = ui.input(|input| input.events.clone());
                             // Like a DragValue, become focus-aware before laying out text.
                             let next = ui.next_auto_id();
@@ -1411,7 +1412,7 @@ mod tests {
                             }
                             ui.add(egui::TextEdit::singleline(before).id(left));
                             let id = ui.next_auto_id();
-                            field(ui, level, msg, false, Precision::Exact);
+                            field(ui, level, msg, false, Precision::Exact, false);
                             remember_field(ui, id, map);
                             ui.memory_mut(|mem| mem.interested_in_focus(right, ui.layer_id()));
                             ui.add(egui::TextEdit::singleline(after).id(right));
