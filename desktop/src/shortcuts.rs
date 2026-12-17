@@ -1838,7 +1838,7 @@ pub(crate) mod tests {
         send(&mut editor, Modifiers::NONE, Key::D);
         assert_eq!(editor.session.tool, Tool::Floor);
         editor.renaming = None;
-        editor.dialog = Some(Dialog::Shortcuts(editor.keymap.edit()));
+        editor.ask(Dialog::Shortcuts(editor.keymap.edit()));
         send(&mut editor, Modifiers::COMMAND, Key::Q);
         assert!(!editor.quit);
         send(&mut editor, Modifiers::NONE, Key::D);

@@ -33,7 +33,13 @@ fn millimeters(meters: &str) -> Option<u32> {
     mm.checked_add(numerator * 10_u32.pow(3 - fraction.len() as u32))
 }
 
-pub(super) fn show(ctx: &Context, modal: Modal, editor: &mut Editor, mut draft: Draft) {
+pub(super) fn show(
+    ctx: &Context,
+    modal: Modal,
+    guard: super::Guard,
+    editor: &mut Editor,
+    mut draft: Draft,
+) {
     if draft.map != editor.session.map_id() {
         return;
     }
@@ -61,13 +67,11 @@ pub(super) fn show(ctx: &Context, modal: Modal, editor: &mut Editor, mut draft: 
             );
         }
         ui.horizontal(|ui| {
-            let applied = ui
-                .add_enabled(
-                    valid.is_some_and(|mm| mm != dims.wall_height_mm),
-                    egui::Button::new("Apply"),
-                )
-                .clicked();
-            let cancel = ui.button("Cancel").clicked();
+            let applied = guard.clicked(&ui.add_enabled(
+                valid.is_some_and(|mm| mm != dims.wall_height_mm),
+                egui::Button::new("Apply"),
+            ));
+            let cancel = guard.button(ui, "Cancel");
             (valid.filter(|_| applied), cancel)
         })
         .inner

@@ -95,7 +95,7 @@ pub fn ask_folder(editor: &mut Editor, purpose: Purpose) {
     if matches!(purpose, Purpose::SaveAs) && editor.session.needs_copy() {
         return copy::ask(editor, None);
     }
-    editor.dialog = Some(Dialog::ChooseFolder(purpose));
+    editor.ask(Dialog::ChooseFolder(purpose));
 }
 
 fn start_picker(
@@ -149,7 +149,7 @@ fn ask_path(editor: &mut Editor, purpose: Purpose, error: Option<String>) {
             .parent()
             .map_or(String::new(), |parent| format!("{}/", parent.display())),
     };
-    editor.dialog = Some(Dialog::Path {
+    editor.ask(Dialog::Path {
         purpose,
         text,
         error,
@@ -160,7 +160,7 @@ fn ask_path(editor: &mut Editor, purpose: Purpose, error: Option<String>) {
 /// Ask about unsaved changes first, when there are any.
 pub fn request(editor: &mut Editor, after: After) {
     if editor.session.unsaved() {
-        editor.dialog = Some(Dialog::Unsaved(after));
+        editor.ask(Dialog::Unsaved(after));
     } else {
         perform(editor, after);
     }
@@ -184,14 +184,12 @@ fn perform(editor: &mut Editor, after: After) {
             });
             editor.replace_session(session);
         }
-        Err(err) => {
-            editor.dialog = Some(Dialog::Path {
-                purpose,
-                text: path.display().to_string(),
-                error: Some(err.to_string()),
-                focus: true,
-            })
-        }
+        Err(err) => editor.ask(Dialog::Path {
+            purpose,
+            text: path.display().to_string(),
+            error: Some(err.to_string()),
+            focus: true,
+        }),
     }
 }
 
@@ -233,7 +231,7 @@ pub fn save(
             true,
         ),
         Err(SaveError::Unreadable(unreadable)) => {
-            editor.dialog = Some(Dialog::Recover {
+            editor.ask(Dialog::Recover {
                 directory,
                 problem: unreadable.to_string(),
                 then,
@@ -244,7 +242,7 @@ pub fn save(
         Err(SaveError::BeforeReplace(err)) => {
             let error = format!("Could not save, so nothing changed: {err}");
             if save_as {
-                editor.dialog = Some(Dialog::Path {
+                editor.ask(Dialog::Path {
                     purpose: Purpose::SaveAs,
                     text: directory.display().to_string(),
                     error: Some(error),
@@ -285,7 +283,7 @@ fn perform_after_unsynced(editor: &mut Editor, then: After, note: String) {
 fn submit_path(editor: &mut Editor, purpose: Purpose, text: String) {
     let path = expand_home(&text);
     if path.as_os_str().is_empty() {
-        editor.dialog = Some(Dialog::Path {
+        editor.ask(Dialog::Path {
             purpose,
             text,
             error: Some("Type a folder path".into()),
@@ -301,7 +299,7 @@ fn submit_folder(editor: &mut Editor, purpose: Purpose, path: PathBuf) {
         Purpose::New => request(editor, After::New(path)),
         Purpose::Open => request(editor, After::Open(path)),
         Purpose::SaveAs if editor.session.holds_other_project(&path) => {
-            editor.dialog = Some(Dialog::Replace(path))
+            editor.ask(Dialog::Replace(path))
         }
         Purpose::SaveAs => save(editor, path, false, None, true),
     }
@@ -332,19 +330,73 @@ enum Choice {
     Cancel,
 }
 
-fn buttons(ui: &mut egui::Ui, accept: &str, discard: Option<&str>) -> Option<Choice> {
+/// Tells a dialog button's own click from one that began elsewhere or on another prompt.
+#[derive(Clone, Copy)]
+pub(super) struct Guard {
+    /// The prompt being drawn.
+    prompt: u64,
+    /// A press held from an earlier frame, and the prompt drawn when it began.
+    held: Option<(Option<u64>, egui::Pos2)>,
+}
+
+impl Guard {
+    /// A press and release that both happen on this button, while this prompt is on screen.
+    /// `workspace::clicked` checks a press made in this frame. A release whose press came
+    /// in an earlier frame also needs that press to have begun here, on this prompt.
+    pub(super) fn clicked(self, response: &egui::Response) -> bool {
+        crate::workspace::clicked(response)
+            && response.ctx.input(|input| {
+                let first = input.events.iter().find_map(|event| match *event {
+                    egui::Event::PointerButton {
+                        button: egui::PointerButton::Primary,
+                        pressed,
+                        ..
+                    } => Some(pressed),
+                    _ => None,
+                });
+                first != Some(false)
+                    || self.held.is_some_and(|(prompt, pos)| {
+                        prompt == Some(self.prompt) && response.interact_rect.contains(pos)
+                    })
+            })
+    }
+
+    pub(super) fn button(self, ui: &mut egui::Ui, label: &str) -> bool {
+        self.clicked(&ui.button(label))
+    }
+}
+
+/// Remember where the primary press began, for its release in a later frame.
+fn track_press(ctx: &egui::Context, editor: &mut Editor, drawn: Option<u64>) {
+    ctx.input(|input| {
+        for event in &input.events {
+            match *event {
+                egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed,
+                    ..
+                } => editor.prompt_press = pressed.then_some((drawn, pos)),
+                egui::Event::WindowFocused(false) => editor.prompt_press = None,
+                _ => {}
+            }
+        }
+    });
+}
+
+fn buttons(ui: &mut egui::Ui, guard: Guard, accept: &str, discard: Option<&str>) -> Option<Choice> {
     let mut choice = None;
     ui.add_space(6.0);
     ui.horizontal(|ui| {
-        if ui.button(accept).clicked() {
+        if guard.button(ui, accept) {
             choice = Some(Choice::Accept);
         }
         if let Some(discard) = discard {
-            if ui.button(discard).clicked() {
+            if guard.button(ui, discard) {
                 choice = Some(Choice::Discard);
             }
         }
-        if ui.button("Cancel").clicked() {
+        if guard.button(ui, "Cancel") {
             choice = Some(Choice::Cancel);
         }
     });
@@ -355,25 +407,32 @@ pub fn ask_wall_height(editor: &mut Editor, map: MapId) {
     if map == editor.session.map_id() {
         editor.session.cancel_stroke();
         let mm = editor.session.map().dungeon().dimensions().wall_height_mm;
-        editor.dialog = Some(Dialog::WallHeight(wall_height::Draft::new(map, mm)));
+        editor.ask(Dialog::WallHeight(wall_height::Draft::new(map, mm)));
     }
 }
 
 /// Escape or a click outside a dialog cancels it.
 pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleWrapper>) {
+    let drawn = editor.prompt_drawn.take();
+    let held = editor.prompt_press;
+    track_press(ctx, editor, drawn);
     let Some(dialog) = editor.dialog.take() else {
         return;
     };
-    let modal = egui::Modal::new(egui::Id::new("dialog"));
+    let prompt = editor.prompt;
+    editor.prompt_drawn = Some(prompt);
+    let guard = Guard { prompt, held };
+    // A new prompt gets new widget IDs, so a press held on the last one can't click it.
+    let modal = egui::Modal::new(egui::Id::new(("dialog", prompt)));
     let width = (ctx.content_rect().width() - 64.0).clamp(240.0, 460.0);
     match dialog {
-        Dialog::CreateCopy(copy) => copy.show(ctx, editor, width),
+        Dialog::CreateCopy(copy) => copy.show(ctx, modal, guard, editor, width),
         Dialog::CopyWarning { heading, note } => {
-            let response = egui::Modal::new("copy_warning".into()).show(ctx, |ui| {
+            let response = modal.show(ctx, |ui| {
                 ui.set_width(width);
                 ui.heading(heading);
                 ui.label(&note);
-                ui.button("OK").clicked()
+                guard.button(ui, "OK")
             });
             if !response.inner && !response.should_close() {
                 editor.dialog = Some(Dialog::CopyWarning { heading, note });
@@ -386,14 +445,14 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
         }
         Dialog::ChooseFolder(purpose) => {
             let task = start_picker(parent.cloned(), editor, purpose);
-            editor.dialog = Some(Dialog::Picking { purpose, task });
+            editor.ask(Dialog::Picking { purpose, task });
             ctx.request_repaint();
         }
         Dialog::Picking { purpose, task } => {
             let response = modal.show(ctx, |ui| {
                 ui.heading(purpose.title());
                 ui.label("Waiting for the folder picker…");
-                ui.button("Type a folder path").clicked()
+                guard.button(ui, "Type a folder path")
             });
             if response.inner {
                 ask_path(editor, purpose, None);
@@ -424,7 +483,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                 if let Some(error) = &error {
                     ui.colored_label(ui.visuals().error_fg_color, error);
                 }
-                choice = buttons(ui, verb, None).or(choice);
+                choice = buttons(ui, guard, verb, None).or(choice);
             });
             match choice {
                 Some(Choice::Accept) => submit_path(editor, purpose, text),
@@ -453,7 +512,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                 ui.label(format!(
                     "{project} has unsaved changes. Save them before {doing}?"
                 ));
-                choice = buttons(ui, "Save", Some("Discard"));
+                choice = buttons(ui, guard, "Save", Some("Discard"));
             });
             match choice {
                 // A bound copy saves in place, as normal Save does, instead of asking for a new one.
@@ -479,7 +538,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                      project's.",
                     directory.display()
                 ));
-                choice = buttons(ui, "Replace", None);
+                choice = buttons(ui, guard, "Replace", None);
             });
             match choice {
                 Some(Choice::Accept) => save(editor, directory, false, None, true),
@@ -504,7 +563,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                     "Saving would replace it. Keep a copy and save first copies it to \
                      project.unreadable-N.json beside it.",
                 );
-                choice = buttons(ui, "Keep a copy and save", None);
+                choice = buttons(ui, guard, "Keep a copy and save", None);
             });
             match choice {
                 Some(Choice::Accept) => save(editor, directory, true, then, save_as),
@@ -519,7 +578,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                 _ => {}
             }
         }
-        Dialog::WallHeight(draft) => wall_height::show(ctx, modal, editor, draft),
+        Dialog::WallHeight(draft) => wall_height::show(ctx, modal, guard, editor, draft),
         Dialog::Delete(id) => {
             let name = editor
                 .session
@@ -536,7 +595,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                      save, and you can't undo it.",
                     id.0
                 ));
-                choice = buttons(ui, "Delete", None);
+                choice = buttons(ui, guard, "Delete", None);
             });
             match choice {
                 Some(Choice::Accept) => {
@@ -564,7 +623,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                 ui.set_width(width);
                 ui.heading(heading);
                 ui.label(body);
-                choice = buttons(ui, verb, None);
+                choice = buttons(ui, guard, verb, None);
             });
             match choice {
                 Some(Choice::Accept) => {
@@ -582,3 +641,6 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

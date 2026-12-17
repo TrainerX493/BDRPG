@@ -22,8 +22,8 @@ pub(crate) use elevation::{
     claim_elevation_click_text, click_text_start, escape_press, keyboard_edit,
     resume_elevation_tab, single_primary_gesture, tab_press,
 };
-pub(crate) use inventory::find_id;
 pub(super) use inventory::Inventory;
+pub(crate) use inventory::{clicked, find_id};
 pub(super) use tabs::MapTabs;
 
 const HEADER: Color32 = Color32::from_rgb(36, 39, 46);
@@ -250,7 +250,7 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
             ui.separator();
             if ui.button("Shortcuts…").clicked() {
                 editor.session.cancel_stroke();
-                editor.dialog = Some(Dialog::Shortcuts(editor.keymap.edit()));
+                editor.ask(Dialog::Shortcuts(editor.keymap.edit()));
                 ui.close();
             }
         });
@@ -295,10 +295,7 @@ fn menu_action(ui: &mut egui::Ui, editor: &mut Editor, action: Action, label: &s
         hint += " / ";
         hint += &editor.keymap.hint(Action::AlternateRedo);
     }
-    if ui
-        .add_enabled(enabled, Button::new(label).right_text(hint))
-        .clicked()
-    {
+    if inventory::clicked(&ui.add_enabled(enabled, Button::new(label).right_text(hint))) {
         action.run(editor);
     }
 }
@@ -346,12 +343,11 @@ fn project_panel(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
             editor.inventory.get_or_insert_default();
         }
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            if ui
+            let add = ui
                 .add_enabled(editor.inventory.is_none(), Button::new("+").small())
                 .on_hover_text("Add map")
-                .on_disabled_hover_text("Switch to Map List to add a map")
-                .clicked()
-            {
+                .on_disabled_hover_text("Switch to Map List to add a map");
+            if inventory::clicked(&add) {
                 add_map(editor);
             }
         });
@@ -379,6 +375,7 @@ pub(super) fn project_caption(directory: &std::path::Path) -> (String, String) {
 }
 
 fn add_map(editor: &mut Editor) {
+    finish_rename(editor);
     match editor.session.add_map("New map") {
         Ok(id) => {
             editor.open_from_list(id);
@@ -562,6 +559,7 @@ fn map_list(ui: &mut egui::Ui, editor: &mut Editor) {
                 editor.open_from_list(id);
             }
             if ui.button("Rename").clicked() {
+                finish_rename(editor);
                 editor.renaming = Some(Rename {
                     id,
                     text: name.clone(),
@@ -573,7 +571,7 @@ fn map_list(ui: &mut egui::Ui, editor: &mut Editor) {
                 .on_disabled_hover_text("A project keeps at least one map")
                 .clicked()
             {
-                editor.dialog = Some(Dialog::Delete(id));
+                editor.ask(Dialog::Delete(id));
             }
             ui.separator();
             if ui.button("Add map").clicked() {
@@ -648,14 +646,24 @@ fn rename_field(ui: &mut egui::Ui, editor: &mut Editor) -> bool {
         return false;
     }
     if response.lost_focus() {
-        let rename = editor.renaming.take().expect("renaming");
         if ui.input(|i| i.key_pressed(Key::Escape)) {
+            editor.renaming = None;
             return false;
         }
-        if !editor.session.rename_map(rename.id, &rename.text) && rename.text.trim().is_empty() {
-            editor.message = Some("A map needs a name, so it kept its old one".into());
-            return false;
-        }
+        return finish_rename(editor);
+    }
+    true
+}
+
+/// Keep the name being typed, as when its field loses focus. Something that replaces
+/// the draft, such as adding a map, runs before the field can see that.
+fn finish_rename(editor: &mut Editor) -> bool {
+    let Some(rename) = editor.renaming.take() else {
+        return true;
+    };
+    if !editor.session.rename_map(rename.id, &rename.text) && rename.text.trim().is_empty() {
+        editor.message = Some("A map needs a name, so it kept its old one".into());
+        return false;
     }
     true
 }
@@ -677,10 +685,14 @@ fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) {
                         .min_size(vec2(ui.available_width(), 0.0)),
                     )
                     .on_hover_text(hint);
-                if brush.clicked()
-                    && (editor.inventory.is_none()
-                        || (inventory::clicked(&brush) && inventory::allowed(ui.ctx(), editor)))
-                {
+                // With the Outliner open, a brush click in the same frame as a row click is
+                // dropped, as before. With the Map List, a map click just before it is not.
+                let picked = if editor.inventory.is_none() {
+                    inventory::clicked_last(&brush)
+                } else {
+                    inventory::clicked(&brush) && inventory::allowed(ui.ctx(), editor)
+                };
+                if picked {
                     editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
                     action.run(editor);
                 }
@@ -1182,6 +1194,7 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
 /// accessible label the way a screen reader would, and clicks or types into them.
 #[cfg(test)]
 mod tests {
+    mod guards;
     mod map_view;
     mod pending;
     mod selection;

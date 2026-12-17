@@ -227,6 +227,12 @@ struct Editor {
     tour: Option<preview::Tour>,
     play: preview::Playback,
     dialog: Option<Dialog>,
+    /// Counts the prompts shown, so each new one gets its own widget IDs.
+    prompt: u64,
+    /// The prompt drawn in the last frame, the one a press can have aimed at.
+    prompt_drawn: Option<u64>,
+    /// Where the held primary press began, and the prompt on screen then.
+    prompt_press: Option<(Option<u64>, egui::Pos2)>,
     keymap: Keymap,
     /// Highlighted in Map List, independently of the open map or its inspected object.
     selected: MapId,
@@ -269,6 +275,9 @@ impl Editor {
             tour: None,
             play: preview::Playback::default(),
             dialog: None,
+            prompt: 0,
+            prompt_drawn: None,
+            prompt_press: None,
             renaming: None,
             number_fields: Vec::new(),
             opening_keys: None,
@@ -289,6 +298,13 @@ impl Editor {
         self.canvas = Canvas::new(None);
         self.renaming = None;
         self.dialog = None;
+    }
+
+    /// Show a new prompt in place of any other. A press held from an earlier prompt never
+    /// confirms it.
+    fn ask(&mut self, dialog: Dialog) {
+        self.prompt += 1;
+        self.dialog = Some(dialog);
     }
 }
 

@@ -262,7 +262,7 @@ fn start_blocker(session: &Session, target: Target) -> Option<&'static str> {
 }
 
 // A click belongs to its actual press and release, not a later pointer position.
-pub(super) fn clicked(response: &Response) -> bool {
+pub(crate) fn clicked(response: &Response) -> bool {
     response.clicked()
         && response.ctx.input(|input| {
             input.focused
@@ -276,6 +276,41 @@ pub(super) fn clicked(response: &Response) -> bool {
                     egui::Event::WindowFocused(false) => false,
                     _ => true,
                 })
+        })
+}
+
+/// Like [`clicked`], but a frame may hold an earlier click elsewhere: only the frame's last
+/// press, and every press or release after it, has to land on the widget. The Brushes buttons use this, so a
+/// brush still picks up when a map click arrives in the same frame just before it.
+pub(crate) fn clicked_last(response: &Response) -> bool {
+    response.clicked()
+        && response.ctx.input(|input| {
+            let last = input.events.iter().rposition(|event| {
+                matches!(
+                    event,
+                    egui::Event::PointerButton {
+                        button: egui::PointerButton::Primary,
+                        pressed: true,
+                        ..
+                    }
+                )
+            });
+            input.focused
+                && !input.key_pressed(egui::Key::Escape)
+                && !input
+                    .events
+                    .iter()
+                    .any(|event| matches!(event, egui::Event::WindowFocused(false)))
+                && input.events[last.unwrap_or(0)..]
+                    .iter()
+                    .all(|event| match event {
+                        egui::Event::PointerButton {
+                            pos,
+                            button: egui::PointerButton::Primary,
+                            ..
+                        } => response.interact_rect.contains(*pos),
+                        _ => true,
+                    })
         })
 }
 
