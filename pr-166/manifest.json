@@ -1,33 +1,33 @@
 {
   "title": "Choose the Preview Start facing",
   "base": "04890eb95f49925652364592724b5f869b98bbc7",
-  "after": "d3dd6ab2156b92a2f58bbf399f42575086aadd27",
-  "createdAt": "2026-12-17T13:44:03.157530+00:00",
+  "after": "efb6d7fc327ad65aa4d1ca98bf3c6602520d91b4",
+  "createdAt": "2026-12-17T13:29:37.508072+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
     {
       "id": "start-inspector",
       "name": "start-inspector",
-      "note": "Identical Start selection: the stock dot becomes a North arrow inside the smaller centered outline, with North selected in the four-way Facing control.",
+      "note": "Same Start selected. Before: dot and no Facing control. After: four cardinal choices, North selected, and the 2D arrow pointing up.",
       "before": "before/start-inspector.png",
       "after": "after/start-inspector.png",
       "beforeSHA256": "4572cdb37bbe3fdf9e20b17f579870736c95e6bff948bfc4f40f3064f264632b",
-      "afterSHA256": "08b8d859425c42215169005c2e957a1a4a94fbd3189f17b0580f44fd5635e2a0",
+      "afterSHA256": "65bc9519c0433f2c9363386d53ec1b41989d48dd031cc8ee8ca093b28d1a308b",
       "identical": false,
-      "changedPercent": 0.26,
+      "changedPercent": 0.14,
       "diff": "diff/start-inspector.png"
     },
     {
       "id": "play-north",
       "name": "play-north",
-      "note": "Identical standing Play: both start on Tile Space #1, North, revision 0, with the same camera image. The candidate exposes Facing and the new outline.",
+      "note": "Same stationary Play from Start. Both show Tile Space #1, North, revision 0, with identical camera-image interior. The candidate still shows the North Facing choice.",
       "before": "before/play-north.png",
       "after": "after/play-north.png",
       "beforeSHA256": "fc8be86a3ebdd99e2ef7fc2e792d0681ee1723e5fc45a81502d6401c54bfab90",
-      "afterSHA256": "6d6858eccbf9568195a2e3bb49dc727fd71f67a0717be004396bd1b39d1eeb31",
+      "afterSHA256": "d6355a6f2243157f33080cad6e622396adda42f896323eaa0d155ee74c7c01b2",
       "identical": false,
-      "changedPercent": 0.25,
+      "changedPercent": 0.13,
       "diff": "diff/play-north.png"
     }
   ]
