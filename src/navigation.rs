@@ -11,6 +11,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 mod collision;
 mod exact;
+#[cfg(test)]
+mod flat_support_trace;
 mod grade;
 mod profile;
 mod seam;

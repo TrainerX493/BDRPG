@@ -59,6 +59,8 @@ impl Solids {
     }
 
     pub(super) fn insert_flat(&mut self, source: Obstruction, block: Block) {
+        #[cfg(test)]
+        super::flat_support_trace::slab(source, block);
         self.insert_height(source, block, 10.0);
     }
 
@@ -166,18 +168,24 @@ pub(super) struct Collision {
 impl Collision {
     /// The obstruction inside the standing volume of a body whose foot is at `point`.
     pub(super) fn at(&self, point: Point) -> Option<Obstruction> {
+        #[cfg(test)]
+        let _query = super::flat_support_trace::query(super::flat_support_trace::Query::Standing);
         self.segment(point, point)
     }
 
     /// The obstruction met by a body whose foot follows `route` (millimeters).
     /// A route with fewer than two points has no motion and is never obstructed.
     pub(super) fn sweep(&self, route: &[Point]) -> Option<Obstruction> {
+        #[cfg(test)]
+        let _query = super::flat_support_trace::query(super::flat_support_trace::Query::Sweep);
         route
             .windows(2)
             .find_map(|pair| self.segment(pair[0], pair[1]))
     }
 
     fn segment(&self, from: Point, to: Point) -> Option<Obstruction> {
+        #[cfg(test)]
+        super::flat_support_trace::segment(from, to);
         let mut first: Option<(f64, usize)> = None;
         let mut consider = |i: usize| {
             let Some(enter) = contact(self.solids[i].1, from, to) else {
