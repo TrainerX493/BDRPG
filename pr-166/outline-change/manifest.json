@@ -1,0 +1,34 @@
+{
+  "title": "Make only the Start outline smaller",
+  "base": "efb6d7fc327ad65aa4d1ca98bf3c6602520d91b4",
+  "after": "d3dd6ab2156b92a2f58bbf399f42575086aadd27",
+  "createdAt": "2026-12-17T13:44:03.307345+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "inspect-east",
+      "name": "inspect-east",
+      "note": "Matched East Inspector: the center and arrow are unchanged. The outline size is 80% on each axis before applying the same outside stroke.",
+      "before": "before/inspect-east.png",
+      "after": "after/inspect-east.png",
+      "beforeSHA256": "3dc97d29bf67d26037089d4070ebb827d6a2e2ae1e4452964290ee0600a9e409",
+      "afterSHA256": "96689bb60fb165c8415016557dcc9567e4f9f8e4200afc189e018b17769f5547",
+      "identical": false,
+      "changedPercent": 0.12,
+      "diff": "diff/inspect-east.png"
+    },
+    {
+      "id": "play-east",
+      "name": "play-east",
+      "note": "Matched East Play: only the selected Start outline changes. The Preview marker, camera and eastern landmark are pixel-identical.",
+      "before": "before/play-east.png",
+      "after": "after/play-east.png",
+      "beforeSHA256": "92f0e611d07ca8d51e3731a56d4d32c18a235d1d745aa3fc795d5840a8016ae0",
+      "afterSHA256": "78ecd28fa4ac11fd3cc23115d62252d4956890caae7968e487f98eab3e6f878f",
+      "identical": false,
+      "changedPercent": 0.12,
+      "diff": "diff/play-east.png"
+    }
+  ]
+}

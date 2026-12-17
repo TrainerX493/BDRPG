@@ -1,0 +1,116 @@
+{
+  "compared_before": "efb6d7fc327ad65aa4d1ca98bf3c6602520d91b4",
+  "compared_after": "d3dd6ab2156b92a2f58bbf399f42575086aadd27",
+  "parent_docs_only": "7e6f1540af6a4c31b1202e88d9b1dff9ed2c53ac",
+  "model": "At zoom 72, geometric rect 72x72 -> 57.6x57.6; stroke stays 2px outside each edge.",
+  "raster_units": "physical pixels, bounding rectangles are half-open (left, top, right, bottom)",
+  "outline_rgb": [
+    250,
+    222,
+    120
+  ],
+  "stroke_width_px": 2,
+  "old_outer_bounds": [
+    484,
+    334,
+    560,
+    410
+  ],
+  "new_outer_bounds": [
+    491,
+    341,
+    553,
+    402
+  ],
+  "old_outer_size": [
+    76,
+    76
+  ],
+  "new_outer_size": [
+    62,
+    61
+  ],
+  "old_raster_center": [
+    522,
+    372
+  ],
+  "new_raster_center": [
+    522,
+    371.5
+  ],
+  "old_inside_estimate": [
+    72,
+    72
+  ],
+  "new_inside_estimate": [
+    58,
+    57
+  ],
+  "expected_new_inside": [
+    57.6,
+    57.6
+  ],
+  "tolerance_px": 1,
+  "unchanged_arrow_or_marker_roi": [
+    507,
+    350,
+    545,
+    393
+  ],
+  "unchanged_right_dock_roi": [
+    1050,
+    22,
+    1280,
+    700
+  ],
+  "frame_comparisons": {
+    "02-inspected-north": {
+      "full_frame_changed_pixels": 1068,
+      "arrow_or_preview_marker_crop_identical": true,
+      "right_dock_identical": true,
+      "difference_is_exact_union_of_two_2px_outline_rings": true,
+      "before_sha256": "65bc9519c0433f2c9363386d53ec1b41989d48dd031cc8ee8ca093b28d1a308b",
+      "after_sha256": "08b8d859425c42215169005c2e957a1a4a94fbd3189f17b0580f44fd5635e2a0"
+    },
+    "03-play-north": {
+      "full_frame_changed_pixels": 1068,
+      "arrow_or_preview_marker_crop_identical": true,
+      "right_dock_identical": true,
+      "difference_is_exact_union_of_two_2px_outline_rings": true,
+      "before_sha256": "d6355a6f2243157f33080cad6e622396adda42f896323eaa0d155ee74c7c01b2",
+      "after_sha256": "6d6858eccbf9568195a2e3bb49dc727fd71f67a0717be004396bd1b39d1eeb31"
+    },
+    "04-stopped-north": {
+      "full_frame_changed_pixels": 1068,
+      "arrow_or_preview_marker_crop_identical": true,
+      "right_dock_identical": true,
+      "difference_is_exact_union_of_two_2px_outline_rings": true,
+      "before_sha256": "65bc9519c0433f2c9363386d53ec1b41989d48dd031cc8ee8ca093b28d1a308b",
+      "after_sha256": "08b8d859425c42215169005c2e957a1a4a94fbd3189f17b0580f44fd5635e2a0"
+    },
+    "05-east-selected": {
+      "full_frame_changed_pixels": 1068,
+      "arrow_or_preview_marker_crop_identical": true,
+      "right_dock_identical": true,
+      "difference_is_exact_union_of_two_2px_outline_rings": true,
+      "before_sha256": "3dc97d29bf67d26037089d4070ebb827d6a2e2ae1e4452964290ee0600a9e409",
+      "after_sha256": "96689bb60fb165c8415016557dcc9567e4f9f8e4200afc189e018b17769f5547"
+    },
+    "06-play-east": {
+      "full_frame_changed_pixels": 1068,
+      "arrow_or_preview_marker_crop_identical": true,
+      "right_dock_identical": true,
+      "difference_is_exact_union_of_two_2px_outline_rings": true,
+      "before_sha256": "92f0e611d07ca8d51e3731a56d4d32c18a235d1d745aa3fc795d5840a8016ae0",
+      "after_sha256": "78ecd28fa4ac11fd3cc23115d62252d4956890caae7968e487f98eab3e6f878f"
+    },
+    "07-stopped-east": {
+      "full_frame_changed_pixels": 1068,
+      "arrow_or_preview_marker_crop_identical": true,
+      "right_dock_identical": true,
+      "difference_is_exact_union_of_two_2px_outline_rings": true,
+      "before_sha256": "3dc97d29bf67d26037089d4070ebb827d6a2e2ae1e4452964290ee0600a9e409",
+      "after_sha256": "96689bb60fb165c8415016557dcc9567e4f9f8e4200afc189e018b17769f5547"
+    }
+  }
+}
