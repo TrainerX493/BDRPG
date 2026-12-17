@@ -58,7 +58,7 @@ The three Tile Spaces keep their own heights and IDs. With both rises smooth, th
 
 To find an item by its number, type the ID in **Find by ID** above the list. The list keeps only items with that ID, under their usual headings, so a Tile Space, a door and a portal that share a number stay apart. Typing never changes the selection or runs a shortcut. If the selected item is filtered out, it stays selected and a note says so. Choose **×** to clear the search.
 
-To center the Map View on an item without changing the paint elevation, right-click its row in the **Outliner** and choose **Frame selection**. To move the player's starting point, select a Tile Space and choose **Set start here** in the Inspector. Both the active and selected elevations must be editable. Moving Start to another Tile Space resets its facing to North. Select the **Start** row in **Outliner** to change its facing; its highlighted marker points that way. Undo can restore the previous Start or facing.
+To center the Map View on an item without changing the paint elevation, right-click its row in the **Outliner** and choose **Frame selection**. To move the player's starting point, select a Tile Space and choose **Set start here** in the Inspector. Moving Start to another Tile Space resets its facing to North. Select the **Start** row in **Outliner** to change its facing; its highlighted marker points that way. For either edit, both the active and selected elevations must be editable. Undo can restore the previous Start or facing.
 
 Choose a brush to paint again. Switch to **Map List** to open another map. Each map remembers its own selection while the project is open. If an edit or undo removes the selected item, the selection clears.
 

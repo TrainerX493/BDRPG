@@ -1,7 +1,7 @@
 use super::Metadata;
 use crate::dungeon::NodeId;
 use crate::spatial::Side;
-use serde::de::{Error as _, MapAccess, Visitor};
+use serde::de::{Error as _, IntoDeserializer, MapAccess, Visitor};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::value::RawValue;
 use std::fmt::{self, Formatter};
@@ -13,7 +13,13 @@ const KEY: &str = "bdrpg:start_facing";
 #[serde(deny_unknown_fields)]
 struct Facing {
     tile: NodeId,
+    #[serde(deserialize_with = "side_name")]
     facing: Side,
+}
+
+fn side_name<'de, D: Deserializer<'de>>(de: D) -> Result<Side, D::Error> {
+    let name = String::deserialize(de)?;
+    Side::deserialize(name.into_deserializer())
 }
 
 struct FindFacing;
@@ -67,7 +73,13 @@ impl Slot {
                     return Self::Opaque;
                 };
                 let span = start..end;
-                match serde_json::from_str::<Option<Facing>>(raw) {
+                // Derived structs also accept sequences. Only recognize what we write.
+                let parsed = match raw.trim() {
+                    "null" => Ok(None),
+                    named if named.starts_with('{') => serde_json::from_str(named).map(Some),
+                    _ => return Self::Opaque,
+                };
+                match parsed {
                     Ok(value) if text.get(span.clone()) == Some(raw) => {
                         Self::Present { span, value }
                     }
@@ -213,6 +225,11 @@ mod tests {
         for json in [
             r#"[1e10000]"#,
             r#""plugin""#,
+            r#"{ "bdrpg:start_facing" : [1, "east"], "huge" : 1e10000 }"#,
+            r#"{"bdrpg:start_facing":{"facing":"east"}}"#,
+            r#"{"bdrpg:start_facing":{"tile":1}}"#,
+            r#"{"bdrpg:start_facing":{"tile":1,"facing":{"east":null}}}"#,
+            r#"{"bdrpg:start_facing":{"tile":1,"facing":"northeast"}}"#,
             r#"{"bdrpg:start_facing":{"tile":1,"facing":"east","future":0}}"#,
             r#"{"bdrpg:start_facing":null,"bdrpg:start_facing":null}"#,
         ] {
