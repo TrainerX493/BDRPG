@@ -2,7 +2,7 @@
 
 [PR #185](https://github.com/TrainerX493/BDRPG/pull/185) · [Issue #161](https://github.com/TrainerX493/BDRPG/issues/161)
 
-One ordinary in-memory map starts with a 2000 mm doorway and a 3000 mm wall. Both public `Session::set_wall_height` calls return `Ok(true)`: first to 3375 mm, then back to 3000 mm. The two 3000 mm states have different displayed revisions. Two public Undo calls restore 3375 mm and the initial 3000 mm at their original labels; two Redo calls restore 3375 mm and the newer 3000 mm at their original labels. Each move returns true. The test checks the active map and Undo/Redo availability at every state. It does not read private history IDs.
+One ordinary in-memory map uses a configured door height of 2000 mm and starts with a wall height of 3000 mm. Both public `Session::set_wall_height` calls return `Ok(true)`: first to 3375 mm, then back to 3000 mm. The two 3000 mm states have different displayed revisions. Two public Undo calls restore 3375 mm and the initial 3000 mm at their original labels; two Redo calls restore 3375 mm and the newer 3000 mm at their original labels. Each move returns true. The test checks the active map and Undo/Redo availability at every state. It does not read private history IDs.
 
 The exact default, locked/offline `editor-model` library selector was `height_cursor_readback_probe::wall_height_undo_redo_preserves_equal_height_revisions`. From source commit `1eab835205962a6e0c3d65fe88b359282bf1feca` (tree `fc696fd3e66e35dd318ce5761b09e91b27bf6117`), the worker and independent reviewer each ran one test: one passed and five were filtered out. The worker receipt manifest is `927e024e9b6537ba0c19c6d2b882b9c03f3b5dcf48130eaff9543f0366b11b52`.
 
