@@ -8,6 +8,10 @@
 mod bridge;
 
 #[cfg(not(target_family = "wasm"))]
+#[path = "support/painted_perimeter.rs"]
+mod painted_perimeter;
+
+#[cfg(not(target_family = "wasm"))]
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     use bdrpg::project::Project;
     use std::path::PathBuf;
@@ -18,7 +22,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let directory = PathBuf::from(path);
     let mut project = Project::default();
-    project.add_map("Culvert Crossing".into(), bridge::map())?;
+    project.add_map(
+        "Culvert Crossing".into(),
+        painted_perimeter::with_authored_perimeter(&bridge::map()),
+    )?;
     std::fs::create_dir(&directory).map_err(|e| format!("{}: {e}", directory.display()))?;
     project.save(&directory)?;
     println!(
