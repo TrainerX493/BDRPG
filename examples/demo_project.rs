@@ -1,6 +1,10 @@
 //! cargo run --example demo_project -- NEW_DIR
 
 #[cfg(not(target_family = "wasm"))]
+#[path = "support/painted_perimeter.rs"]
+mod painted_perimeter;
+
+#[cfg(not(target_family = "wasm"))]
 fn lantern_abbey() -> bdrpg::dungeon::Dungeon {
     use bdrpg::dungeon::{
         Boundary, BoundaryId, BoundaryKind::*, Dungeon, Edit, NodeId, Transition, TransitionId,
@@ -24,7 +28,7 @@ fn lantern_abbey() -> bdrpg::dungeon::Dungeon {
         b"         .....         ",
     ];
     let node = |x: usize, z: usize| NodeId((z * PLAN[0].len() + x + 1) as u64);
-    let mut edits = vec![Edit::SetExteriorWalls(true)];
+    let mut edits = Vec::new();
     for (z, row) in PLAN.iter().enumerate() {
         for (x, tile) in row.iter().enumerate() {
             let level = match tile {
@@ -70,7 +74,8 @@ fn lantern_abbey() -> bdrpg::dungeon::Dungeon {
         }));
         edits.push(Edit::SetStairRun(id, true));
     }
-    Dungeon::default().edited(&edits).expect("valid abbey plan")
+    let plan = Dungeon::default().edited(&edits).expect("valid abbey plan");
+    painted_perimeter::with_authored_perimeter(&plan)
 }
 
 #[cfg(not(target_family = "wasm"))]
