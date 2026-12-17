@@ -275,6 +275,12 @@ The [proof](../verification/first-contact/proof.bend) relates strict overlap on 
 
 [Replays and negative controls](reviews/evidence/2026-12-14-i95-contact-proof/) checked the unchanged declaration with Bend 2.0.40 and a fresh BendTT kernel. This proves agreement inside the integer model, not continuous geometry or Rust. The [translation and scaling argument](reviews/evidence/2026-12-14-i95-contact/unsigned/README.md), [production assumptions](reviews/evidence/2026-12-14-i95-contact/bridge.md) and [checker assumptions](#trust) remain separate. The Rust probes still reproduce [#99](https://github.com/TrainerX493/BDRPG/issues/99) and a distinct wall/slab tie discrepancy. This proof repairs neither.
 
+## Coplanar support and route order
+
+The [exact R7 statements and proofs](../verification/coplanar-162/README.md) cover two ordinary authored square floors sharing a cardinal edge at the same elevation. **162.S** relates the finite support checker to the whole square footprint over every rational point of every offered leg. Touching the closed support edge passes; overhang and off-plane points do not. **162.C** relates the directed-axis scan to ordered affine parameters on the straight segment between the authored centres, and proves that canonical routes pass the support checker. A supported detour or backtrack still fails the canonical check.
+
+Both exact roots passed pinned BendTT at the [proof checkpoint](reviews/I162-coplanar-proof.md). The original statement approval permits proof work; it is not a proof signature or merge decision. The default check verifies source bytes, and [kernel replay](../verification/coplanar-162/README.md#optional-kernel-replay) is opt-in. The [Rust observations](reviews/I162-coplanar-proof.md#what-the-model-proofs-establish) are separate finite tests. Neither proof establishes production correspondence, continuous real-valued geometry, external encoding, collision clearance or runtime permission. [#162](https://github.com/TrainerX493/BDRPG/issues/162) is broader than these laws.
+
 ## Gate
 
 1. Record Rust, Bend and backend versions and the host used. Confirm repeatable builds and execution on the development machine.
