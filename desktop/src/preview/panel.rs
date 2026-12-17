@@ -1,4 +1,7 @@
 //! One transient player for the revision on screen. Only the camera interpolates.
+mod look_preferences;
+
+use self::look_preferences::{LookMode, LookPreferences};
 use super::live::{Control, Player};
 use super::{Pose, View};
 use crate::inspect::Target;
@@ -9,10 +12,12 @@ use bdrpg::project::MapId;
 use bdrpg::spatial::Side;
 use bevy_egui::egui::{self, Button, Label, Ui};
 use editor_model::Session;
+use std::path::Path;
 
 pub(crate) struct Playback {
     walk: Option<Walk>,
     speed: f64,
+    look_preferences: LookPreferences,
     pointer: PreviewPointer,
     native_mouse_held: Option<bool>,
 }
@@ -22,6 +27,7 @@ impl Default for Playback {
         Self {
             walk: None,
             speed: 1.,
+            look_preferences: LookPreferences::default(),
             pointer: PreviewPointer::default(),
             native_mouse_held: None,
         }
@@ -219,14 +225,14 @@ fn paused_touch(
 #[derive(Default)]
 struct Look {
     image: Option<egui::Rect>,
-    held: bool,
+    held: Option<LookMode>,
 }
 
 impl Look {
-    fn angles(&mut self, ui: &Ui) -> (f64, f64) {
+    fn angles(&mut self, ui: &Ui, mode: LookMode) -> (f64, f64) {
         // A batch may end far from the press. Start only on the image the user saw.
         let Some(image) = self.image.filter(|rect| rect.is_positive()) else {
-            self.held = false;
+            self.held = None;
             return (0., 0.);
         };
         let drag = ui.input(|i| {
@@ -251,28 +257,25 @@ impl Look {
             Some((p.primary_pressed(), p.press_origin()?, delta))
         });
         let Some((pressed, start, delta)) = drag else {
-            self.held = false;
+            self.held = None;
             return (0., 0.);
         };
         if pressed {
-            self.held = image.contains(start) && ui.ctx().layer_id_at(start) == Some(ui.layer_id());
+            self.held = (image.contains(start)
+                && ui.ctx().layer_id_at(start) == Some(ui.layer_id()))
+            .then_some(mode);
         }
-        if !self.held {
+        if self.held != Some(mode) {
+            self.held = None;
             return (0., 0.);
         }
-        const UP_DEGREES: f64 = 65.;
-        const DOWN_DEGREES: f64 = 45.;
-        let yaw =
-            f64::from((2. * delta.x / image.width()).clamp(-1., 1.)) * std::f64::consts::FRAC_PI_3;
-        let lift = f64::from((-2. * delta.y / image.height()).clamp(-1., 1.));
-        let pitch = lift * if lift > 0. { UP_DEGREES } else { DOWN_DEGREES };
-        (yaw, pitch.to_radians())
+        look_offsets(mode, image.size(), delta)
     }
 
     fn show(&mut self, ui: &Ui, rect: egui::Rect) {
         let response = ui.interact(rect, ui.make_persistent_id("look"), egui::Sense::hover());
         self.image = Some(response.interact_rect);
-        if self.held {
+        if self.held.is_some() {
             ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
         } else {
             let response = response.on_hover_cursor(egui::CursorIcon::Grab);
@@ -281,6 +284,25 @@ impl Look {
             hint.show(|ui| ui.label("Drag to look around.\nRelease to face forward."));
         }
     }
+}
+
+fn look_offsets(mode: LookMode, size: egui::Vec2, delta: egui::Vec2) -> (f64, f64) {
+    use std::f64::consts::{FRAC_PI_3, TAU};
+    if !size.is_finite() || !delta.is_finite() || size.x <= 0. || size.y <= 0. {
+        return (0., 0.);
+    }
+    let yaw = match mode {
+        LookMode::Off => return (0., 0.),
+        LookMode::Limited => f64::from((2. * delta.x / size.x).clamp(-1., 1.)) * FRAC_PI_3,
+        LookMode::Full => {
+            // One image width is a revolution, independent of scale, dock width or image position.
+            let turns = (f64::from(delta.x) / f64::from(size.x)).rem_euclid(1.);
+            (if turns >= 0.5 { turns - 1. } else { turns }) * TAU
+        }
+    };
+    let lift = f64::from((-2. * delta.y / size.y).clamp(-1., 1.));
+    let pitch = lift * if lift > 0. { 65. } else { 45. };
+    (yaw, pitch.to_radians())
 }
 
 struct Bump {
@@ -556,6 +578,7 @@ impl Walk {
         ui: &mut Ui,
         session: &Session,
         keys: &Keymap,
+        look_mode: LookMode,
         allow_look: bool,
         paused_hint: Option<&str>,
     ) {
@@ -568,13 +591,18 @@ impl Walk {
         let w = ui
             .available_width()
             .min((ui.available_height() - 44.) * 16. / 9.);
-        let allow_look = allow_look && !self.paused && ui.is_enabled() && w >= 1.;
+        let allow_look =
+            allow_look && look_mode != LookMode::Off && !self.paused && ui.is_enabled() && w >= 1.;
         if !allow_look {
             self.look = Look::default();
         }
         if w >= 1. {
             ui.vertical_centered(|ui| {
-                let (yaw, pitch) = self.look.angles(ui);
+                let (yaw, pitch) = if allow_look {
+                    self.look.angles(ui, look_mode)
+                } else {
+                    (0., 0.)
+                };
                 camera.yaw += yaw;
                 let rect = self.view.show(
                     ui,
@@ -632,6 +660,41 @@ impl Playback {
                 }
             }
         });
+    }
+
+    pub(crate) fn load_look_preferences(&mut self, project: &Path) -> Option<String> {
+        let (prefs, notice) = LookPreferences::load(project);
+        self.look_preferences = prefs;
+        notice
+    }
+
+    pub(crate) fn reset_for_project(&mut self) {
+        *self = Self {
+            look_preferences: std::mem::take(&mut self.look_preferences),
+            ..Self::default()
+        };
+    }
+
+    pub(crate) fn look_menu(&mut self, ui: &mut Ui, project: &Path) -> Option<String> {
+        let before = self.look_preferences.mode;
+        let mut after = before;
+        ui.menu_button(format!("Preview free-look · {}", before.label()), |ui| {
+            for mode in LookMode::ALL {
+                let choice = ui.radio_value(&mut after, mode, mode.label());
+                if choice.clicked() {
+                    choice.surrender_focus();
+                    ui.close();
+                }
+            }
+        });
+        if after == before {
+            return None;
+        }
+        self.recenter(); // Never restart a held gesture with a different mode or gain.
+        self.look_preferences
+            .change(after, project)
+            .err()
+            .map(|error| format!("Preview free-look changed for this session only: {error}"))
     }
 
     pub(crate) fn sync(&mut self, session: &Session) {
@@ -788,7 +851,14 @@ impl Playback {
         if toggle {
             walk.set_paused(!paused);
         }
-        walk.draw(ui, session, keys, allow_input, paused_hint.as_deref());
+        walk.draw(
+            ui,
+            session,
+            keys,
+            self.look_preferences.mode,
+            allow_input,
+            paused_hint.as_deref(),
+        );
     }
 }
 
@@ -950,3 +1020,6 @@ fn ordinary_launch_reopens_saved_start_facing() {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod look_checks;

@@ -285,6 +285,9 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
             ui.checkbox(&mut editor.right_open, "Preview, Inspector and Diagnostics");
             ui.separator();
             editor.play.speed_menu(ui);
+            if let Some(message) = editor.play.look_menu(ui, editor.session.directory()) {
+                editor.message = Some(message);
+            }
         });
     });
 }
