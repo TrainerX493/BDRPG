@@ -1,0 +1,10 @@
+before the outside change:
+bf6755ed84a7b57492ff5530062ba98e66c6c9b6834cc82de3623682d2f2c8f5  work/after/graded/project.json
+after the outside change (before Ctrl+Q and Save):
+6ed0a61930f74d9de96411293af8087750340a90efb69fbda85f050f07b1dd04  work/after/graded/project.json
+after Ctrl+Q and Save:
+6ed0a61930f74d9de96411293af8087750340a90efb69fbda85f050f07b1dd04  work/after/graded/project.json
+editor still running:
+13458 bash -c      xvfb-run -a -s "-screen 0 1366x768x24" "$2" "$3" --size 1366x768 --scale 1 > "$LOGDIR/$1.log" 2>&1     rc=$?; echo "$(date -u +%H:%M:%S.%N | cut -c1-12) xvfb-run exited with status $rc" >> "$LOGDIR/$1.exit" _ after-outside /root/.cache/bdrpg/capture-116/bin/after graded
+13459 /bin/sh /usr/bin/xvfb-run -a -s -screen 0 1366x768x24 /root/.cache/bdrpg/capture-116/bin/after graded --size 1366x768 --scale 1
+13473 /root/.cache/bdrpg/capture-116/bin/after graded --size 1366x768 --scale 1

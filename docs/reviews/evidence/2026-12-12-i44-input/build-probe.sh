@@ -2,7 +2,7 @@
 # Run from the repo root after a release desktop build: build-probe.sh INPUT_RS OUT [rustc args].
 # For the pre-fix control, pass `git show f37085a:desktop/src/input.rs` as INPUT_RS and `--cfg old`.
 set -euo pipefail
-root=$PWD/desktop/target/release/build
+root=${CARGO_TARGET_DIR:-$PWD/desktop/target}/release/build
 args=()
 while IFS= read -r -d '' path; do args+=(-L "dependency=$path"); done < <(find "$root" -type d -name out -print0)
 for name in bevy bevy_egui; do

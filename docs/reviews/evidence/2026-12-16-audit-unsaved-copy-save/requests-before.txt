@@ -1,0 +1,32 @@
+22:18:47.416 port=15801 world.query {"data":{"option":["bevy_window::window::Window"]},"filter":{"with":["bevy_window::window::PrimaryWindow"]}}
+22:18:47.454 port=15801 world.mutate_components {"entity":4294967227,"component":"bevy_window::window::Window","path":".focused","value":true}
+22:18:49.514 port=15801 brp_extras/screenshot {"path":"/root/.cache/bdrpg/capture-116/work/b00.png"}
+22:18:50.922 port=15801 brp_extras/screenshot {"path":"/root/.cache/bdrpg/capture-116/work/b00.png"}
+# step 1: elevation 0.05, paint one floor
+22:18:59.549 port=15801 brp_extras/move_mouse {"position":[427,34]}
+22:18:59.895 port=15801 brp_extras/click_mouse {"button":"Left"}
+22:19:00.456 port=15801 brp_extras/send_keys {"keys":["ControlLeft","KeyA"]}
+22:19:00.996 port=15801 brp_extras/type_text {"text":"0.05"}
+22:19:03.031 port=15801 brp_extras/send_keys {"keys":["Enter"]}
+22:19:04.055 port=15801 brp_extras/move_mouse {"position":[687,381]}
+22:19:04.372 port=15801 brp_extras/click_mouse {"button":"Left"}
+22:19:05.424 port=15801 brp_extras/send_keys {"keys":["ControlLeft","KeyS"]}
+22:19:06.962 port=15801 brp_extras/screenshot {"path":"/root/.cache/bdrpg/capture-116/work/b1.png"}
+22:19:10.718 port=15801 brp_extras/type_text {"text":"/root/.cache/bdrpg/capture-116/work/before/graded"}
+22:19:18.765 port=15801 brp_extras/screenshot {"path":"/root/.cache/bdrpg/capture-116/work/b2.png"}
+22:19:22.432 port=15801 brp_extras/move_mouse {"position":[491,438]}
+22:19:22.782 port=15801 brp_extras/click_mouse {"button":"Left"}
+22:19:24.331 port=15801 brp_extras/screenshot {"path":"/root/.cache/bdrpg/capture-116/shots/before-1-created-copy.png"}
+# step 2: second floor, Ctrl+Q
+22:19:28.596 port=15801 brp_extras/move_mouse {"position":[716,381]}
+22:19:28.925 port=15801 brp_extras/click_mouse {"button":"Left"}
+22:19:29.950 port=15801 brp_extras/send_keys {"keys":["ControlLeft","KeyQ"]}
+22:19:31.495 port=15801 brp_extras/screenshot {"path":"/root/.cache/bdrpg/capture-116/shots/before-2-save-changes-prompt.png"}
+# step 3: click Save on the prompt
+22:19:35.683 port=15801 brp_extras/move_mouse {"position":[469,408]}
+22:19:36.050 port=15801 brp_extras/click_mouse {"button":"Left"}
+22:19:37.592 port=15801 brp_extras/screenshot {"path":"/root/.cache/bdrpg/capture-116/shots/before-3-after-save-click.png"}
+# cancel the form and shut down
+22:19:42.096 port=15801 brp_extras/move_mouse {"position":[560,438]}
+22:19:42.471 port=15801 brp_extras/click_mouse {"button":"Left"}
+22:19:43.523 port=15801 brp_extras/shutdown {}

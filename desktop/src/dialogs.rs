@@ -19,7 +19,7 @@ type FolderResult = Result<Option<PathBuf>, String>;
 
 pub enum Dialog {
     CreateCopy(copy::NewCopy),
-    CopySyncWarning {
+    CopyWarning {
         heading: &'static str,
         note: String,
     },
@@ -197,7 +197,7 @@ fn perform(editor: &mut Editor, after: After) {
 
 pub fn save_current(editor: &mut Editor) {
     if editor.session.has_bound_copy() {
-        return copy::save_inside(editor);
+        return copy::save_inside(editor, None);
     }
     let directory = editor.session.directory().to_owned();
     save(editor, directory, false, None, false);
@@ -262,18 +262,23 @@ pub fn save(
         return;
     };
     if warning {
-        editor.message = None;
+        perform_after_unsynced(editor, then, note);
+    } else {
+        perform(editor, then);
     }
+}
+
+/// Carry on after a save whose disk sync is unconfirmed, keeping the warning in view.
+fn perform_after_unsynced(editor: &mut Editor, then: After, note: String) {
+    editor.message = None;
     perform(editor, then);
-    if warning {
-        if editor.quit {
-            eprintln!("{note}");
-        } else {
-            editor.message = Some(match editor.message.take() {
-                Some(message) => format!("{note}. {message}"),
-                None => note,
-            });
-        }
+    if editor.quit {
+        eprintln!("{note}");
+    } else {
+        editor.message = Some(match editor.message.take() {
+            Some(message) => format!("{note}. {message}"),
+            None => note,
+        });
     }
 }
 
@@ -363,15 +368,15 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
     let width = (ctx.content_rect().width() - 64.0).clamp(240.0, 460.0);
     match dialog {
         Dialog::CreateCopy(copy) => copy.show(ctx, editor, width),
-        Dialog::CopySyncWarning { heading, note } => {
-            let response = egui::Modal::new("copy_sync".into()).show(ctx, |ui| {
+        Dialog::CopyWarning { heading, note } => {
+            let response = egui::Modal::new("copy_warning".into()).show(ctx, |ui| {
                 ui.set_width(width);
                 ui.heading(heading);
                 ui.label(&note);
                 ui.button("OK").clicked()
             });
             if !response.inner && !response.should_close() {
-                editor.dialog = Some(Dialog::CopySyncWarning { heading, note });
+                editor.dialog = Some(Dialog::CopyWarning { heading, note });
             }
         }
         Dialog::Shortcuts(mut draft) => {
@@ -451,6 +456,10 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                 choice = buttons(ui, "Save", Some("Discard"));
             });
             match choice {
+                // A bound copy saves in place, as normal Save does, instead of asking for a new one.
+                Some(Choice::Accept) if editor.session.has_bound_copy() => {
+                    copy::save_inside(editor, Some(after));
+                }
                 Some(Choice::Accept) => {
                     let directory = editor.session.directory().to_path_buf();
                     save(editor, directory, false, Some(after), false);

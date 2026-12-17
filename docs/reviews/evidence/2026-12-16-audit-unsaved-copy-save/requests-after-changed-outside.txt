@@ -1,0 +1,17 @@
+22:21:53.256 port=15802 world.query {"data":{"option":["bevy_window::window::Window"]},"filter":{"with":["bevy_window::window::PrimaryWindow"]}}
+22:21:53.324 port=15802 world.mutate_components {"entity":4294967227,"component":"bevy_window::window::Window","path":".focused","value":true}
+22:21:55.386 port=15802 brp_extras/screenshot {"path":"/root/.cache/bdrpg/capture-116/work/c0.png"}
+22:21:56.772 port=15802 brp_extras/screenshot {"path":"/root/.cache/bdrpg/capture-116/shots/after-4a-reopened-bound-copy.png"}
+# step 4: paint a third floor in the reopened bound copy
+22:22:01.453 port=15802 brp_extras/move_mouse {"position":[716,395]}
+22:22:01.797 port=15802 brp_extras/click_mouse {"button":"Left"}
+22:22:03.335 port=15802 brp_extras/screenshot {"path":"/root/.cache/bdrpg/capture-116/shots/after-4b-third-floor-unsaved.png"}
+# (project.json renamed outside the editor here) Ctrl+Q
+22:22:11.427 port=15802 brp_extras/send_keys {"keys":["ControlLeft","KeyQ"]}
+22:22:12.968 port=15802 brp_extras/screenshot {"path":"/root/.cache/bdrpg/capture-116/shots/after-4c-save-changes-prompt.png"}
+# click Save on the prompt
+22:22:18.402 port=15802 brp_extras/move_mouse {"position":[469,408]}
+22:22:18.750 port=15802 brp_extras/click_mouse {"button":"Left"}
+22:22:20.281 port=15802 brp_extras/screenshot {"path":"/root/.cache/bdrpg/capture-116/shots/after-4d-changed-outside-not-saved.png"}
+# shut down (discards the unsaved third floor)
+22:22:24.962 port=15802 brp_extras/shutdown {}
