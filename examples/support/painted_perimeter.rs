@@ -36,3 +36,22 @@ pub fn with_authored_perimeter(map: &Dungeon) -> Dungeon {
     }
     map.edited(&edits).expect("valid demo perimeter")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bdrpg::dungeon::NodeId;
+    use bdrpg::spatial::Cell;
+
+    #[test]
+    #[should_panic(expected = "demo perimeter levels must be beyond the automatic step allowance")]
+    fn painted_demo_perimeter_rejects_automatic_step_levels() {
+        let plan = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+                Edit::Paint(NodeId(2), Cell::new(1, 0, 1)),
+            ])
+            .unwrap();
+        let _ = with_authored_perimeter(&plan);
+    }
+}

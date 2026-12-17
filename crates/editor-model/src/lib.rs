@@ -162,7 +162,7 @@ impl Session {
             )));
         }
         let mut project = Project::default();
-        project.add_map("Map 1".into(), Dungeon::default())?;
+        project.add_map("Map 1".into(), empty_editor_map())?;
         project
             .save(directory)
             .map_err(|err| named(io::Error::other(err)))?;
@@ -337,7 +337,7 @@ impl Session {
     pub fn add_map(&mut self, name: &str) -> io::Result<MapId> {
         let id = self
             .project
-            .add_map(name.trim().into(), Dungeon::default())?;
+            .add_map(name.trim().into(), empty_editor_map())?;
         self.maps_changed = true;
         Ok(id)
     }
@@ -852,6 +852,12 @@ impl Session {
         self.compiled = dungeon.compile();
         self.playable = playability(&self.compiled);
     }
+}
+
+fn empty_editor_map() -> Dungeon {
+    Dungeon::default()
+        .edited(&[Edit::SetExteriorWalls(true)])
+        .expect("an empty map can have automatic walls")
 }
 
 fn start_elevation(dungeon: &Dungeon) -> Elevation {
