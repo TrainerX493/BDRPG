@@ -15,7 +15,7 @@ use std::ops::{Range, RangeInclusive};
 const EXACT_HINT: &str = "Enter an elevation from −1.2 to 1.2 with up to two decimal places.";
 const TENTHS_HINT: &str =
     "Enter an elevation in tenths from −1.2 to 1.2, or turn on Exact height in Brushes.";
-const EXACT_RETRY_HINT: &str = "Height not applied. Exact height is on; enter the height again.";
+const EXACT_RETRY_HINT: &str = "Height not applied. Enter the height again.";
 const HELP: &str = "Drag or type an elevation. Up and Down adjust it by 0.1.";
 const NUDGE_TICKS: i32 = 10;
 

@@ -2839,7 +2839,7 @@ mod tests {
             if !exact && ticks == 0 {
                 assert_eq!(
                     h.state().message.as_deref(),
-                    Some("Height not applied. Exact height is on; enter the height again.")
+                    Some("Height not applied. Enter the height again.")
                 );
             }
             assert_eq!(h.state().session.revision(), 0);
