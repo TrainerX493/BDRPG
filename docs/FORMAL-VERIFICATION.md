@@ -6,6 +6,8 @@ Gate steps 2 and 3 for headings and connections cover 68 hand-written cases and 
 
 [Which real failures do these laws rule out?](reviews/evidence/2026-12-14-i94-deep-law-assessment/coverage.md) The historical study compares the signed scope with physical traversal and editor execution. It proposes research, not new proof claims.
 
+[Verification strategy](VERIFICATION-STRATEGY.md) maps the three correctness objectives to the signed laws and defines what authoring, Preview and storage must agree on.
+
 ## Checker verdict
 
 The tool is the dependently typed Bend 2 from [bendlang/bend](https://github.com/bendlang/bend), release 2.0.40, tag `v2.0.40` at commit `624dd9f4607cd29b0871a9b96d413bfb11e92f52`. The original parallel Bend is a different toolchain. The installed kernel source `bend2/bendtt.lean` and library `bend2/base.bend` match that commit byte for byte. [Language and verifier guide](https://github.com/bendlang/bend/blob/main/guide/GUIDE.md)
