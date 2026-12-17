@@ -1111,7 +1111,13 @@ mod tests {
         assert_ne!(a_new, a_earlier);
         assert!(session.unsaved());
         check_map(&session, a, &a_branch, (true, false), "A's new branch");
-        check_map(&session, b, &b_before, (false, true), "A must retain B's Redo");
+        check_map(
+            &session,
+            b,
+            &b_before,
+            (false, true),
+            "A must retain B's Redo",
+        );
         assert!(!session.redo());
 
         assert!(session.open_map(b));
@@ -1121,7 +1127,13 @@ mod tests {
         check_map(&session, b, &b_future, (true, false), "B Redo");
         assert!(session.open_map(a));
         assert_eq!((session.map_id(), session.revision()), (a, a_new));
-        check_map(&session, a, &a_branch, (true, false), "B Redo leaves A alone");
+        check_map(
+            &session,
+            a,
+            &a_branch,
+            (true, false),
+            "B Redo leaves A alone",
+        );
     }
 
     #[test]
