@@ -1014,4 +1014,81 @@ mod tests {
         assert!(!session.redo());
         assert_prefix(&session, branch_floor, 3, 2, true, (true, false));
     }
+
+    #[test]
+    fn undo_cap_keeps_the_oldest_retained_revision_across_a_branch() {
+        let mut project = Project::default();
+        let map = project.add_map("Empty".into(), Dungeon::default()).unwrap();
+        let mut session = Session::new(project, PathBuf::new(), Some(map), false, None).unwrap();
+
+        // Enter at the authored transaction boundary: one independent flat floor, no gesture.
+        let paint = |session: &mut Session, x| {
+            let id = session.map().dungeon().next_node_id().unwrap();
+            assert_eq!(
+                session.commit(&[Edit::Paint(id, Cell::new(x, 0, 0))]),
+                Ok(true)
+            );
+        };
+        let observe = |session: &Session| {
+            let dungeon = session.map().dungeon();
+            let floors: Vec<_> = dungeon
+                .floors()
+                .iter()
+                .map(|(&id, &cell)| (id, cell))
+                .collect();
+            (
+                session.revision(),
+                floors,
+                dungeon.next_node_id(),
+                session.unsaved(),
+                (session.can_undo(), session.can_redo()),
+            )
+        };
+
+        for revision in 1..=51 {
+            paint(&mut session, 2 * (revision as i32 - 1));
+            assert_eq!(session.revision(), revision);
+        }
+        assert_eq!(session.map().dungeon().floors().len(), 51);
+        for revision in (1..=50).rev() {
+            assert!(session.undo(), "missing undo to revision {revision}");
+            assert_eq!(session.revision(), revision);
+        }
+
+        let first = (NodeId(1), Cell::new(0, 0, 0));
+        let second = (NodeId(2), Cell::new(2, 0, 0));
+        let oldest = (1, vec![first], Some(NodeId(52)), true, (false, true));
+        assert_eq!(observe(&session), oldest);
+        assert!(!session.undo());
+        assert_eq!(observe(&session), oldest);
+
+        assert!(session.redo());
+        assert_eq!(
+            observe(&session),
+            (2, vec![first, second], Some(NodeId(52)), true, (true, true))
+        );
+        assert!(session.undo());
+        assert_eq!(observe(&session), oldest);
+
+        paint(&mut session, 102);
+        let fresh = (NodeId(52), Cell::new(102, 0, 0));
+        let branch = (
+            52,
+            vec![first, fresh],
+            Some(NodeId(53)),
+            true,
+            (true, false),
+        );
+        assert_eq!(observe(&session), branch);
+        assert!(!session.redo());
+        assert_eq!(observe(&session), branch);
+
+        assert!(session.undo());
+        let oldest = (1, vec![first], Some(NodeId(53)), true, (false, true));
+        assert_eq!(observe(&session), oldest);
+        assert!(!session.undo());
+        assert_eq!(observe(&session), oldest);
+        assert!(session.redo());
+        assert_eq!(observe(&session), branch);
+    }
 }
