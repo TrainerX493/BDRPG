@@ -858,9 +858,27 @@ fn launch(ui: &mut Ui, session: &Session, selection: Option<Target>) -> Option<P
 }
 
 #[test]
-fn only_a_player_launched_at_start_uses_the_authored_facing() {
+fn ordinary_launch_reopens_saved_start_facing() {
     use bdrpg::dungeon::{Edit, NodeId};
+    use bdrpg::project::Project;
     use bdrpg::spatial::Cell;
+    use egui_kittest::kittest::Queryable;
+    use egui_kittest::Harness;
+
+    fn click_launch(session: &Session, tile: Option<NodeId>, button: &str) -> Player {
+        // Exercise only the stopped Preview launch controls, not the workspace or live inputs.
+        let mut h = Harness::builder().build_ui_state(
+            |ui, launched| {
+                if let Some(player) = launch(ui, session, tile.map(Target::Tile)) {
+                    *launched = Some(player);
+                }
+            },
+            None,
+        );
+        h.get_by_label(button).click();
+        h.run();
+        h.into_state().expect("the selected button starts Preview")
+    }
 
     let start = NodeId(1);
     let elsewhere = NodeId(2);
@@ -869,21 +887,65 @@ fn only_a_player_launched_at_start_uses_the_authored_facing() {
             Edit::Paint(start, Cell::new(0, 0, 0)),
             Edit::Paint(elsewhere, Cell::new(1, 0, 0)),
             Edit::SetStart(Some(start)),
-            Edit::SetStartFacing(start, Side::West),
         ])
         .unwrap();
-
-    let launched = |node| {
-        face_initial_start(
-            Player {
-                node,
-                facing: Side::North,
-            },
-            &map,
-        )
+    let directory = tempfile::tempdir().unwrap();
+    let manifest = directory.path().join("project.json");
+    let read_manifest = || -> serde_json::Value {
+        serde_json::from_slice(&std::fs::read(&manifest).unwrap()).unwrap()
     };
-    assert_eq!(launched(start).facing, Side::West);
-    assert_eq!(launched(elsewhere).facing, Side::North);
+    let mut project = Project::default();
+    let map_id = project.add_map("Start facing".into(), map).unwrap();
+    project.save(directory.path()).unwrap();
+    let original = read_manifest();
+
+    let mut session = Session::open(directory.path(), Some(map_id)).unwrap();
+    assert_eq!(
+        click_launch(&session, None, "Play"),
+        Player {
+            node: start,
+            facing: Side::North
+        }
+    );
+    assert!(session.set_start_facing(start, Side::West).unwrap());
+    assert!(!session.set_start_facing(start, Side::West).unwrap());
+    assert!(session.undo());
+    assert!(!session.can_undo());
+    assert_eq!(session.map().dungeon().start_facing(), Some(Side::North));
+    assert!(session.redo());
+
+    session.save().unwrap();
+    let saved = read_manifest();
+    assert_eq!(saved["project_version"], original["project_version"]);
+    assert_eq!(
+        saved["maps"][0]["cardinal_version"],
+        original["maps"][0]["cardinal_version"]
+    );
+    assert_eq!(saved["maps"][0]["records"], original["maps"][0]["records"]);
+
+    let mut reopened = Session::open(directory.path(), Some(map_id)).unwrap();
+    assert!(!reopened.can_undo());
+    let authored = Player {
+        node: start,
+        facing: Side::West,
+    };
+    assert_eq!(click_launch(&reopened, None, "Play"), authored);
+    assert_eq!(click_launch(&reopened, Some(start), "Play here"), authored);
+    assert_eq!(
+        click_launch(&reopened, Some(elsewhere), "Play here"),
+        Player {
+            node: elsewhere,
+            facing: Side::North
+        }
+    );
+    assert!(reopened.set_start(elsewhere).unwrap());
+    assert_eq!(
+        click_launch(&reopened, None, "Play"),
+        Player {
+            node: elsewhere,
+            facing: Side::North
+        }
+    );
 }
 
 #[cfg(test)]
