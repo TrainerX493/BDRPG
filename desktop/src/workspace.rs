@@ -661,7 +661,23 @@ fn rename_field(ui: &mut egui::Ui, editor: &mut Editor) -> bool {
 }
 
 fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) {
-    header(ui, "Brushes", |_| {});
+    header(ui, "Brushes", |ui| {
+        let fine = editor.session.elevation.whole_level().is_none();
+        let mut exact = editor.exact_paint_height || fine;
+        let enabled = !fine
+            && editor.session.stroke().is_none()
+            && editor.dialog.is_none()
+            && editor.renaming.is_none()
+            && !editor.canvas.palette_open();
+        let choice = ui
+            .add_enabled(enabled, egui::Checkbox::new(&mut exact, "Exact height"))
+            .on_hover_text("Off: paint in tenths. On: type or drag in hundredths.");
+        if fine {
+            choice.on_disabled_hover_text("Choose a tenth before turning off Exact height.");
+        } else if choice.changed() {
+            editor.exact_paint_height = exact;
+        }
+    });
     egui::ScrollArea::vertical()
         .auto_shrink(false)
         .show(ui, |ui| {
@@ -898,11 +914,14 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> MapViewControls {
         editor.number_fields.clear();
         let id = spinner.next_auto_id();
         editor.number_fields.push(id);
+        let precision =
+            elevation::Precision::for_brush(session.elevation, editor.exact_paint_height);
         let level = elevation::field(
             &mut spinner,
             &mut session.elevation,
             &mut editor.message,
             map_press,
+            precision,
         );
         elevation::remember_field(&spinner, id, session.map_id());
         let stepper_enabled = navigation_enabled && !map_press && session.stroke().is_none();
@@ -1213,7 +1232,16 @@ mod tests {
     }
 
     fn elevation_harness(root: &std::path::Path, scale: f32) -> Harness<'static, Editor> {
+        paint_height_harness(root, scale, true)
+    }
+
+    fn paint_height_harness(
+        root: &std::path::Path,
+        scale: f32,
+        exact: bool,
+    ) -> Harness<'static, Editor> {
         let mut editor = crate::shortcuts::tests::editor(root);
+        editor.exact_paint_height = exact;
         editor
             .canvas
             .set_view(crate::canvas::View::new(vec2(0.5, 0.5), 40.0));
@@ -2711,10 +2739,152 @@ mod tests {
     }
 
     #[test]
+    fn brush_precision_rejects_fine_text_before_placing_at_a_tenth() {
+        use bdrpg::spatial::Cell;
+
+        let root = tempfile::tempdir().unwrap();
+        let mut h = paint_height_harness(root.path(), 1.0, false);
+        assert_eq!(
+            h.get_by_label("Exact height").accesskit_node().toggled(),
+            Some(Toggled::False)
+        );
+        click_through_elevation(&mut h, "−0.06", egui::Vec2::ZERO, true);
+        let session = &h.state().session;
+        assert_eq!(session.elevation, Elevation::from_level(0));
+        assert_eq!(session.revision(), 0);
+        assert!(session.map().dungeon().floors().is_empty());
+
+        click_through_elevation(&mut h, "−0.1", egui::Vec2::ZERO, true);
+        let session = &h.state().session;
+        assert_eq!(session.elevation.tenths(), -10);
+        assert!(session.map().dungeon().at(Cell::new(0, 0, -1)).is_some());
+        assert_eq!(session.map().dungeon().floors().len(), 1);
+        assert_eq!(session.revision(), 1);
+    }
+
+    #[test]
+    fn brush_precision_drag_and_arrows_keep_one_displayed_decimal() {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = paint_height_harness(root.path(), 1.5, false);
+        let field = h.get_by_role(Role::SpinButton);
+        assert_eq!(field.accesskit_node().value().as_deref(), Some("0.0"));
+        let from = field.rect().center();
+        elevation_button(&mut h, from, true);
+        h.step();
+        let to = from + vec2(32., 0.);
+        h.input_mut().events.push(egui::Event::PointerMoved(to));
+        h.step();
+        elevation_button(&mut h, to, false);
+        h.run();
+
+        let ticks = h.state().session.elevation.tenths();
+        assert!((10..=120).contains(&ticks), "dragged to {ticks}");
+        assert_eq!(ticks % 10, 0);
+        h.get_by_label("Decrease elevation").click();
+        h.run();
+        let expected = format!("{:.1}", f64::from(ticks - 10) / 100.);
+        assert_eq!(h.state().session.elevation.tenths(), ticks - 10);
+        assert_eq!(
+            h.get_by_role(Role::SpinButton)
+                .accesskit_node()
+                .value()
+                .as_deref(),
+            Some(expected.as_str())
+        );
+        assert!(!h.state().session.unsaved());
+    }
+
+    #[test]
+    fn brush_precision_keeps_fine_layer_editable_without_erasing_the_other_layer() {
+        use bdrpg::spatial::Cell;
+
+        let root = tempfile::tempdir().unwrap();
+        let mut h = paint_height_harness(root.path(), 1.0, false);
+        let ordinary = Cell::new(0, 0, 1);
+        let fine = Cell {
+            level: Elevation::from_tenths(5).unwrap(),
+            ..ordinary
+        };
+        click_through_elevation(&mut h, "0.1", egui::Vec2::ZERO, true);
+        h.get_by_label("Exact height").click();
+        h.run();
+        assert!(h.state().exact_paint_height);
+        click_through_elevation(&mut h, "0.05", egui::Vec2::ZERO, true);
+        assert!(h.state().session.map().dungeon().at(fine).is_some());
+
+        // A map or tab can restore the fine brush even when Exact height was not chosen.
+        h.state_mut().exact_paint_height = false;
+        h.run();
+        assert_eq!(h.state().session.elevation, fine.level);
+        let option = h.get_by_label("Exact height");
+        assert_eq!(option.accesskit_node().toggled(), Some(Toggled::True));
+        assert!(option.accesskit_node().is_disabled());
+
+        brush(&h, "Erase").click();
+        h.run();
+        click_through_elevation(&mut h, "0.05", egui::Vec2::ZERO, true);
+        let dungeon = h.state().session.map().dungeon();
+        assert!(dungeon.at(ordinary).is_some());
+        assert!(dungeon.at(fine).is_none());
+        assert_eq!(h.state().session.elevation, fine.level);
+        assert_eq!(h.state().session.revision(), 3);
+
+        begin_elevation_input(&mut h, "0.1");
+        h.key_press(Key::Enter);
+        h.run();
+        assert_eq!(h.state().session.elevation, ordinary.level);
+        assert_eq!(h.state().session.revision(), 3);
+        let option = h.get_by_label("Exact height");
+        assert_eq!(option.accesskit_node().toggled(), Some(Toggled::False));
+        assert!(!option.accesskit_node().is_disabled());
+    }
+
+    #[test]
+    fn brush_precision_fill_at_a_tenth_preserves_a_fine_floor_in_its_band() {
+        use bdrpg::spatial::Cell;
+
+        let root = tempfile::tempdir().unwrap();
+        let mut h = paint_height_harness(root.path(), 1.0, false);
+        let ordinary = Cell::new(0, 0, 1);
+        let fine = Cell {
+            level: Elevation::from_tenths(5).unwrap(),
+            ..ordinary
+        };
+        let session = &mut h.state_mut().session;
+        session.elevation = ordinary.level;
+        for z in -1..=1 {
+            for x in -1..=1 {
+                if (x, z) != (0, 0) {
+                    session.begin_stroke((x as f32 + 0.5, z as f32 + 0.5));
+                    assert!(session.finish_stroke().unwrap());
+                }
+            }
+        }
+        session.elevation = fine.level;
+        session.begin_stroke((0.5, 0.5));
+        assert!(session.finish_stroke().unwrap());
+        let fine_id = session.map().dungeon().at(fine).unwrap();
+        let revision = session.revision();
+        session.elevation = Elevation::from_level(0);
+        session.tool = Tool::Fill;
+        h.run();
+
+        click_through_elevation(&mut h, "0.1", egui::Vec2::ZERO, true);
+        let session = &h.state().session;
+        assert_eq!(session.map().dungeon().at(fine), Some(fine_id));
+        assert!(session.map().dungeon().at(ordinary).is_some());
+        assert_eq!(session.map().dungeon().floors().len(), 10);
+        assert_eq!(session.revision(), revision + 1);
+    }
+
+    #[test]
     fn paint_elevation_takes_exact_hundredths_and_one_tenth_per_arrow() {
         let root = tempfile::tempdir().unwrap();
         let mut h = harness(root.path());
         h.run();
+        h.get_by_label("Exact height").click();
+        h.run();
+        assert!(h.state().exact_paint_height);
         let enter = |h: &mut Harness<'_, Editor>, text| {
             h.get_by_role(Role::SpinButton).click();
             h.run();
