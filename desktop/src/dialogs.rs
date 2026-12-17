@@ -19,7 +19,7 @@ type FolderResult = Result<Option<PathBuf>, String>;
 
 pub enum Dialog {
     CreateCopy(copy::NewCopy),
-    CopySyncWarning {
+    CopyWarning {
         heading: &'static str,
         note: String,
     },
@@ -368,15 +368,15 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
     let width = (ctx.content_rect().width() - 64.0).clamp(240.0, 460.0);
     match dialog {
         Dialog::CreateCopy(copy) => copy.show(ctx, editor, width),
-        Dialog::CopySyncWarning { heading, note } => {
-            let response = egui::Modal::new("copy_sync".into()).show(ctx, |ui| {
+        Dialog::CopyWarning { heading, note } => {
+            let response = egui::Modal::new("copy_warning".into()).show(ctx, |ui| {
                 ui.set_width(width);
                 ui.heading(heading);
                 ui.label(&note);
                 ui.button("OK").clicked()
             });
             if !response.inner && !response.should_close() {
-                editor.dialog = Some(Dialog::CopySyncWarning { heading, note });
+                editor.dialog = Some(Dialog::CopyWarning { heading, note });
             }
         }
         Dialog::Shortcuts(mut draft) => {
