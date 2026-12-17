@@ -990,8 +990,12 @@ fn start_facing_group_is_accessible_without_painting_a_heading() {
             let label = format!("{side:?}");
             let button = group.get_by_label(&label);
             assert_eq!(
-                button.accesskit_node().is_selected(),
-                Some(side == Side::North)
+                button.accesskit_node().toggled(),
+                Some(if side == Side::North {
+                    egui::accesskit::Toggled::True
+                } else {
+                    egui::accesskit::Toggled::False
+                })
             );
             assert_eq!(button.accesskit_node().is_disabled(), read_only);
         }
