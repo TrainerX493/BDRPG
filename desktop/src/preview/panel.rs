@@ -205,7 +205,7 @@ fn paused_touch(
                     && events.next().is_none()
                     && !input.any_touches() =>
             {
-                return Some(PausedTouch::Released)
+                return Some(PausedTouch::Released);
             }
             _ => return None,
         }
@@ -360,7 +360,7 @@ impl Walk {
     }
 
     // The marker follows the walk, never the nudge. Finish a step or turn before
-    // leaning toward the wall at its destination: its path may be a narrow stair.
+    // nudging at its destination: its path may be a narrow stair.
     fn camera(&mut self, map: &CompiledMap, now: f64) -> Pose {
         let Some(bump) = self.bump.as_mut().filter(|_| self.motion.is_none()) else {
             return self.pose;
@@ -371,11 +371,12 @@ impl Walk {
             return self.pose;
         }
         let t = (elapsed / 0.06).min((0.18 - elapsed) / 0.12).clamp(0., 1.);
-        // Stay inside the already cleared standing footprint, even in tiny cells.
+        // At most 3/8 of body width, inside the cleared standing footprint.
         let dims = map.dimensions();
-        let reach = 0.06_f64
-            .min(dims.cell_meters() * 0.03)
-            .min(f64::from(dims.body_width_mm) / 4000.);
+        let reach = 1.5
+            * 0.06_f64
+                .min(dims.cell_meters() * 0.03)
+                .min(f64::from(dims.body_width_mm) / 4000.);
         let shift = reach * t * t * (3. - 2. * t);
         let mut camera = self.pose;
         match bump.toward {
@@ -714,7 +715,17 @@ impl Playback {
             }
             Err(refusal) => {
                 walk.blocked = Some(refusal.reason);
-                walk.bump = refusal.wall.map(|toward| Bump {
+                let toward = refusal.wall.or_else(|| {
+                    if !refusal.attempted_step {
+                        return None;
+                    }
+                    match control {
+                        Control::Forward | Control::Run => Some(from.facing),
+                        Control::Back => Some(from.facing.opposite()),
+                        Control::Left | Control::Right => None,
+                    }
+                });
+                walk.bump = toward.map(|toward| Bump {
                     toward,
                     started: None,
                 });
