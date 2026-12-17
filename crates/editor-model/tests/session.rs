@@ -615,6 +615,66 @@ fn an_opening_suppresses_the_generated_wall_and_clear_restores_it_across_undo_an
 }
 
 #[test]
+fn new_project_walls_follow_floor_strokes_and_their_undo() {
+    let dir = TestDir::new();
+    let mut session = Session::create(&dir.0).unwrap();
+    let (a, b) = (Cell::new(0, 0, 0), Cell::new(1, 0, 0));
+    assert!(session.map().dungeon().exterior_walls());
+    assert!(click(&mut session, Tool::Floor, at(0, 0)));
+    assert!(generated(&session, a, Side::East));
+
+    assert!(click(&mut session, Tool::Floor, at(1, 0)));
+    assert!(!generated(&session, a, Side::East));
+    assert!(generated(&session, b, Side::East));
+    assert!(session.undo());
+    assert!(generated(&session, a, Side::East));
+    assert!(!generated(&session, b, Side::East));
+    assert!(session.redo());
+    assert!(!generated(&session, a, Side::East));
+
+    assert!(click(&mut session, Tool::Erase, at(1, 0)));
+    assert!(generated(&session, a, Side::East));
+    assert!(!generated(&session, b, Side::East));
+    assert!(session.undo());
+    assert!(!generated(&session, a, Side::East));
+    assert!(generated(&session, b, Side::East));
+    assert!(session.map().dungeon().boundaries().is_empty());
+}
+
+#[test]
+fn adding_a_map_defaults_walls_on_but_keeps_a_saved_opt_out() {
+    let dir = TestDir::new();
+    let floor = Cell::new(0, 0, 0);
+    let mut session = session_with(&dir, &[floor], &[Edit::SetExteriorWalls(false)]);
+    let old_id = session.map_id();
+    let manifest = dir.0.join("project.json");
+    let old_bytes = fs::read(&manifest).unwrap();
+    assert!(!session.map().dungeon().exterior_walls());
+    assert!(!generated(&session, floor, Side::East));
+
+    let new_id = session.add_map("New").unwrap();
+    assert!(session.open_map(new_id));
+    assert!(session.map().dungeon().exterior_walls());
+    assert!(click(&mut session, Tool::Floor, at(0, 0)));
+    assert!(generated(&session, floor, Side::East));
+
+    assert!(session.open_map(old_id));
+    assert!(!session.map().dungeon().exterior_walls());
+    assert!(!generated(&session, floor, Side::East));
+    assert_eq!(fs::read(&manifest).unwrap(), old_bytes);
+
+    assert!(session.save().unwrap().is_none());
+    let mut reopened = Session::open(&dir.0, None).unwrap();
+    for (id, name, enabled) in [(old_id, "Test", false), (new_id, "New", true)] {
+        assert!(reopened.open_map(id));
+        assert_eq!(reopened.map_id(), id);
+        assert_eq!(reopened.map().name, name);
+        assert_eq!(reopened.map().dungeon().exterior_walls(), enabled);
+        assert_eq!(generated(&reopened, floor, Side::East), enabled);
+    }
+}
+
+#[test]
 fn toggling_exterior_walls_is_one_undo_step() {
     let dir = TestDir::new();
     let floor = Cell::new(0, 0, 0);
