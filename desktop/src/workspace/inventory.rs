@@ -891,16 +891,24 @@ pub(super) fn inspector(ui: &mut Ui, editor: &Editor, target: Target) -> Option<
                     Target::Tile(id) => action = tile_actions(ui, session, id),
                     Target::Start(_) => {
                         let facing = map.start_facing();
-                        ui.horizontal_wrapped(|ui| {
-                            ui.label("Facing");
-                            for side in Side::ALL {
-                                let button =
-                                    ui.selectable_label(facing == Some(side), format!("{side:?}"));
-                                if facing != Some(side) && clicked(&button) {
-                                    action = Some(Action::StartFacing(side));
+                        let editable = session.map().start_facing_editable();
+                        ui.add_enabled_ui(editable, |ui| {
+                            ui.horizontal_wrapped(|ui| {
+                                ui.label("Facing");
+                                for side in Side::ALL {
+                                    let button = ui.selectable_label(
+                                        facing == Some(side),
+                                        format!("{side:?}"),
+                                    );
+                                    if facing != Some(side) && clicked(&button) {
+                                        action = Some(Action::StartFacing(side));
+                                    }
                                 }
-                            }
+                            });
                         });
+                        if !editable {
+                            ui.label("This map's existing metadata cannot store Start facing.");
+                        }
                     }
                     _ => {}
                 }
