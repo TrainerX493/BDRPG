@@ -58,7 +58,7 @@ The three Tile Spaces keep their own heights and IDs. With both rises smooth, th
 
 To find an item by its number, type the ID in **Find by ID** above the list. The list keeps only items with that ID, under their usual headings, so a Tile Space, a door and a portal that share a number stay apart. Typing never changes the selection or runs a shortcut. If the selected item is filtered out, it stays selected and a note says so. Choose **×** to clear the search.
 
-To center the Map View on an item without changing the paint elevation, right-click its row in the **Outliner** and choose **Frame selection**. To move the player's starting point, select a Tile Space and choose **Set start here** in the Inspector. Both the active and selected elevations must be editable. Undo moves the start back in one step.
+To center the Map View on an item without changing the paint elevation, right-click its row in the **Outliner** and choose **Frame selection**. To move the player's starting point, select a Tile Space and choose **Set start here** in the Inspector. Moving Start to another Tile Space resets its facing to North. Select the **Start** row in **Outliner** to change its facing; its highlighted marker points that way. For either edit, both the active and selected elevations must be editable. Undo can restore the previous Start or facing.
 
 Choose a brush to paint again. Switch to **Map List** to open another map. Each map remembers its own selection while the project is open. If an edit or undo removes the selected item, the selection clears.
 
@@ -90,7 +90,7 @@ Undo and Redo cancel a selection drag or a held paste without changing earlier e
 
 ### Walk the map
 
-In **Preview**, choose **Play** to face north at the map’s Start. To try another location, open **Outliner**, select a Tile Space and check its number in the Inspector. Choose **Play here** to start there, even on a map with no Start. The button won’t move Start or switch to another tile if there isn’t room to stand.
+In **Preview**, choose **Play** to begin at Start with its saved facing. Maps without a saved facing start North. To try another location, open **Outliner**, select a Tile Space, then choose **Play here**. You face North unless you chose the Start tile. The button won’t move Start or switch to another tile if there isn’t room to stand.
 
 - Press **Up** to step forward or **Down** to back up. **Left** and **Right** turn a quarter turn. Each press takes one action.
 - Hold the left mouse button in the first-person view and drag to look around. You can look 60° left or right, 65° up and 45° down. Release to face forward again, even if the pointer is outside the image. Looking doesn’t turn the gold marker or change which way you walk.

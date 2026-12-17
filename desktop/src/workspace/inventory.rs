@@ -5,6 +5,7 @@ use crate::Editor;
 use bdrpg::dungeon::{Dungeon, NodeId};
 use bdrpg::navigation::{LinkId, SmoothUphillStatus, Traversal};
 use bdrpg::project::MapId;
+use bdrpg::spatial::Side;
 use bevy_egui::egui::{
     self, Button, Label, Response, RichText, ScrollArea, TextEdit, Ui, UiBuilder,
 };
@@ -239,6 +240,7 @@ enum Action {
     Inspect,
     Frame,
     SetStart,
+    StartFacing(Side),
     SmoothUphill(bool),
 }
 
@@ -258,6 +260,13 @@ fn start_blocker(session: &Session, target: Target) -> Option<&'static str> {
     tile_blocker(session, target).or_else(|| {
         (session.map().dungeon().start().map(Target::Tile) == Some(target))
             .then_some("This is already the start")
+    })
+}
+
+fn start_facing_blocker(session: &Session, id: NodeId) -> Option<&'static str> {
+    tile_blocker(session, Target::Tile(id)).or_else(|| {
+        (!session.map().start_facing_editable())
+            .then_some("This map's existing metadata cannot store Start facing.")
     })
 }
 
@@ -598,6 +607,16 @@ fn apply(ctx: &egui::Context, editor: &mut Editor, owner: MapId, target: Target,
     {
         return;
     }
+    if matches!(action, Action::StartFacing(_)) {
+        let Target::Start(id) = target else {
+            return;
+        };
+        if start_facing_blocker(&editor.session, id).is_some()
+            || editor.canvas.inspection.current(&editor.session) != Some(target)
+        {
+            return;
+        }
+    }
     editor.canvas.blocked_map_press_pass = Some(ctx.cumulative_pass_nr());
     editor.session.cancel_stroke();
     editor.canvas.inspection.select(owner, target);
@@ -611,6 +630,15 @@ fn apply(ctx: &egui::Context, editor: &mut Editor, owner: MapId, target: Target,
                     .set_start(id)
                     .err()
                     .map(|err| format!("Could not set the start: {err}"));
+            }
+        }
+        Action::StartFacing(facing) => {
+            if let Target::Start(id) = target {
+                editor.message = editor
+                    .session
+                    .set_start_facing(id, facing)
+                    .err()
+                    .map(|err| format!("Could not change Start facing: {err}"));
             }
         }
         Action::SmoothUphill(enabled) => {
@@ -841,6 +869,27 @@ fn tile_actions(ui: &mut Ui, session: &Session, id: NodeId) -> Option<Action> {
     action
 }
 
+fn start_facing_actions(ui: &mut Ui, session: &Session, id: NodeId) -> Option<Action> {
+    let facing = session.map().dungeon().start_facing();
+    let reason = start_facing_blocker(session, id);
+    let mut action = None;
+    ui.add_enabled_ui(reason.is_none(), |ui| {
+        ui.horizontal_wrapped(|ui| {
+            ui.label("Facing");
+            for side in Side::ALL {
+                let button = ui.selectable_label(facing == Some(side), format!("{side:?}"));
+                if reason.is_none() && facing != Some(side) && clicked(&button) {
+                    action = Some(Action::StartFacing(side));
+                }
+            }
+        });
+    });
+    if let Some(reason) = reason {
+        ui.label(reason);
+    }
+    action
+}
+
 pub(super) struct TileEdit {
     owner: MapId,
     target: Target,
@@ -870,8 +919,10 @@ pub(super) fn inspector(ui: &mut Ui, editor: &Editor, target: Target) -> Option<
                 if let Some(row) = problem {
                     ui.strong(&row.detail);
                 }
-                if let Target::Tile(id) = target {
-                    action = tile_actions(ui, session, id);
+                match target {
+                    Target::Tile(id) => action = tile_actions(ui, session, id),
+                    Target::Start(id) => action = start_facing_actions(ui, session, id),
+                    _ => {}
                 }
                 if let Some(row) = problem {
                     ui.separator();
@@ -887,6 +938,98 @@ pub(super) fn inspector(ui: &mut Ui, editor: &Editor, target: Target) -> Option<
         target,
         action,
     })
+}
+
+#[test]
+fn start_facing_controls_keep_read_only_elevations_and_metadata_intact() {
+    use bdrpg::dungeon::Edit;
+    use bdrpg::project::MapEditError;
+    use bdrpg::spatial::{Cell, Elevation};
+    use egui_kittest::kittest::{NodeT, Queryable};
+    use egui_kittest::Harness;
+
+    const START: NodeId = NodeId(1);
+    const ELEVATION_RULE: &str = "The active and selected elevations must both be editable";
+    const METADATA_RULE: &str = "This map's existing metadata cannot store Start facing.";
+    const OPAQUE: &str = r#"{ "bdrpg:start_facing" : [1, "east"], "extension" : 1e10000 }"#;
+
+    fn assert_controls(session: &Session, reason: Option<&str>) {
+        assert_eq!(start_facing_blocker(session, START), reason);
+        // Render only the Start-facing widget, without sending input or routing an action.
+        let harness = Harness::builder().build_ui(|ui| {
+            assert!(start_facing_actions(ui, session, START).is_none());
+        });
+        for side in Side::ALL {
+            assert_eq!(
+                harness
+                    .get_by_label(&format!("{side:?}"))
+                    .accesskit_node()
+                    .is_disabled(),
+                reason.is_some()
+            );
+        }
+        if let Some(reason) = reason {
+            harness.get_by_label(reason);
+        }
+    }
+
+    let directory = tempfile::tempdir().unwrap();
+    let manifest = directory.path().join("project.json");
+    let maps = [
+        (1, 0, r#"{"bdrpg:start_facing":null}"#),
+        (2, 13, "null"),
+        (3, 0, OPAQUE),
+        (4, 0, r#"{"bdrpg:start_facing":{"tile":1,"facing":"east"}}"#),
+    ]
+    .into_iter()
+    .map(|(id, level, metadata)| {
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(START, Cell::new(0, 0, level)),
+                Edit::SetStart(Some(START)),
+            ])
+            .unwrap();
+        let records = serde_json::to_string(&map.records()).unwrap();
+        format!(
+            r#"{{"id":{id},"name":"Start facing {id}","cardinal_version":2,"records":{records},"metadata":{metadata}}}"#
+        )
+    })
+    .collect::<Vec<_>>()
+    .join(",");
+    std::fs::write(
+        &manifest,
+        format!(
+            r#"{{"format":"bendy-dungeon-project","project_version":1,"last_map_id":4,"maps":[{maps}]}}"#
+        ),
+    )
+    .unwrap();
+    let open = |id| Session::open(directory.path(), Some(MapId(id))).unwrap();
+
+    let mut normal = open(1);
+    assert_controls(&normal, None);
+    assert_eq!(normal.map().dungeon().start_facing(), Some(Side::North));
+    normal.elevation = Elevation::from_level(-13);
+    assert_controls(&normal, Some(ELEVATION_RULE));
+
+    let mut high_start = open(2);
+    high_start.elevation = Elevation::from_level(0);
+    assert!(high_start.editable());
+    assert_controls(&high_start, Some(ELEVATION_RULE));
+
+    let mut opaque = open(3);
+    assert_controls(&opaque, Some(METADATA_RULE));
+    assert_eq!(opaque.map().dungeon().start_facing(), Some(Side::North));
+    assert_eq!(
+        opaque.set_start_facing(START, Side::West),
+        Err(MapEditError::StartFacingUnavailable)
+    );
+    assert!(!opaque.can_undo());
+    opaque.save().unwrap();
+    assert!(std::fs::read_to_string(&manifest).unwrap().contains(OPAQUE));
+
+    let named = open(4);
+    assert_controls(&named, None);
+    assert_eq!(named.map().dungeon().start_facing(), Some(Side::East));
 }
 
 #[cfg(test)]

@@ -87,6 +87,7 @@ pub enum Edit {
     AddTransition(Transition),
     RemoveTransition(TransitionId),
     SetStart(Option<NodeId>),
+    SetStartFacing(NodeId, Side),
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -94,6 +95,7 @@ pub enum EditError {
     DuplicateNode(NodeId),
     Occupied(Cell),
     MissingNode(NodeId),
+    NotStart(NodeId),
     DuplicateBoundary(BoundaryId),
     EdgeOccupied(Edge),
     DuplicateTransition(TransitionId),
@@ -172,7 +174,7 @@ pub struct Dungeon {
     boundaries: Chunked<Edge, Boundary>,
     boundary_ids: Chunked<BoundaryId, ()>,
     transitions: BTreeMap<TransitionId, Transition>,
-    start: Option<NodeId>,
+    start: Option<(NodeId, Side)>,
 }
 
 impl Dungeon {
@@ -216,7 +218,11 @@ impl Dungeon {
     }
 
     pub fn start(&self) -> Option<NodeId> {
-        self.start
+        self.start.map(|(id, _)| id)
+    }
+
+    pub fn start_facing(&self) -> Option<Side> {
+        self.start.map(|(_, facing)| facing)
     }
 
     pub fn at(&self, cell: Cell) -> Option<NodeId> {
@@ -296,7 +302,7 @@ impl Dungeon {
                     }
                     keep
                 });
-                if self.start == Some(id) {
+                if self.start() == Some(id) {
                     self.start = None;
                 }
             }
@@ -406,10 +412,20 @@ impl Dungeon {
                 self.stair_runs.remove(&id);
             }
             Edit::SetStart(start) => {
-                if let Some(id) = start {
-                    self.cell(id)?;
+                if start != self.start() {
+                    self.start = if let Some(id) = start {
+                        self.cell(id)?;
+                        Some((id, Side::North))
+                    } else {
+                        None
+                    };
                 }
-                self.start = start;
+            }
+            Edit::SetStartFacing(id, facing) => {
+                if self.start() != Some(id) {
+                    return Err(EditError::NotStart(id));
+                }
+                self.start = Some((id, facing));
             }
         }
         Ok(())

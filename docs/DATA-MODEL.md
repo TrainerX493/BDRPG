@@ -46,6 +46,8 @@ In cardinal v1 and v2, floor rows pair a node ID with integer x, z and a whole l
 
 Map IDs start at 1 and increase monotonically. Deleting a map retains the high-water mark in `last_map_id`. Exhaustion reports an error. Unknown optional JSON belongs in the opaque `metadata` field on the project or a map. Saving retains that payload, including out-of-range numeric literals. Unknown structural fields and unsupported versions cause load failure. The native format and the browser workshop use separate readers.
 
+The optional `bdrpg:start_facing` entry in object-shaped map metadata stores a named object with the Start tile's ID (`tile`) and a cardinal direction (`facing`). Without a recognized facing for the current tile, Start faces North. Unset metadata can accept this entry. The editor preserves non-null, non-object metadata and any duplicate or unrecognized values at that key, and disables choosing a facing on those maps. No project or cardinal version changes.
+
 The writer emits named JSON objects for the project, maps and structured records. For v1 and v2 the reader also accepts those records in Serde's positional field order and normalizes them to named objects on save. Use the named form for interchange and future migration fixtures. The independent [v1 sample](../fixtures/cardinal-project-v1.json) pins v1 wire spellings for a door, wall, stair and portal and is the migration fixture.
 
 ## Cardinal map v3: fractional heights and Smooth uphill
