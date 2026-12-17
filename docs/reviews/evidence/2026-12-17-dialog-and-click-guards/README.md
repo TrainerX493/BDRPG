@@ -19,4 +19,10 @@ These fixes change what a click does, not what the editor draws, so the evidence
 
 Run the full suites with `cargo test --locked` and `cargo test --locked --features remote` in `desktop/` (312 and 318 tests on the branch after the R1 follow-ups).
 
-Not shown: a native window with real pointer input (#4). The tests feed egui the same event sequences a slow frame delivers, but no capture of the running editor was taken, because nothing visible changed.
+The original run above fed egui the event sequences a slow frame delivers; it did not use a real window.
+
+## Exact integration correction
+
+[Independent Max review](https://github.com/TrainerX493/BDRPG/pull/158#issuecomment-7815129701) and a second independent execution checked the corrected same-frame nonpointer test. The positive [execution transcript](mixed-apply-positive.log) uses the same test as the [removal-only control](mixed-apply-control.log), which fails the keyboard outcome after the input-frame assertion. The exact test blob is `fbfb4a0614fe42decfb3342f6914b4e14f1e8623`. See the independent report for the pinned runtime receipt provenance.
+
+The [pinned Sway comparison](https://github.com/TrainerX493/BDRPG/tree/4e841d181fb20093d1f850f76c21199d4288fbc0/pr-158) shows ordinary pointer Apply from 3.000 m / Revision 0 to 3.751 m / Revision 1, unsaved, in both `df1ed962` and `73366a89`. This is native preservation evidence on a synthetic fixture, not a real slow-frame reproduction, a native accessibility-platform test, a direct dispatcher observation, a new elevation-entry policy, or a Bend proof.
