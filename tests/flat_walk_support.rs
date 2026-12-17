@@ -1,6 +1,6 @@
 use bdrpg::dungeon::{Dungeon, Edit, NodeId};
 use bdrpg::metrics::Dimensions;
-use bdrpg::navigation::{LinkId, Travel, Traversal};
+use bdrpg::navigation::{FollowError, LinkId, Travel, Traversal};
 use bdrpg::spatial::Cell;
 
 #[test]
@@ -98,4 +98,64 @@ fn coplanar_walk_stays_on_both_floors_and_lands_at_the_destination() {
             "the positive route must cross the shared line"
         );
     }
+}
+
+#[test]
+fn ordinary_flat_walk_rejects_reverse_link_from_the_wrong_origin() {
+    // These IDs remain distinct as u64 but would round to the same
+    // binary64 number. Their numeric order opposes west-to-east travel.
+    const WEST: NodeId = NodeId((1_u64 << 53) + 4);
+    const EAST: NodeId = NodeId((1_u64 << 53) + 3);
+    const WEST_FEET: [f64; 3] = [-3.0, 0.0, 9.0];
+    const EAST_FEET: [f64; 3] = [-1.0, 0.0, 9.0];
+
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::SetDimensions(Dimensions {
+                cell_mm: 2_000,
+                body_width_mm: 500,
+                ..Dimensions::default()
+            }),
+            Edit::SetExteriorWalls(false),
+            Edit::Paint(EAST, Cell::new(-1, 4, 0)),
+            Edit::Paint(WEST, Cell::new(-2, 4, 0)),
+        ])
+        .expect("valid ordinary two-floor fixture")
+        .compile();
+    let forward = LinkId::Neighbor(WEST, EAST);
+    let reverse = LinkId::Neighbor(EAST, WEST);
+    for (id, from, to, feet) in [
+        (forward, WEST, EAST, [WEST_FEET, EAST_FEET]),
+        (reverse, EAST, WEST, [EAST_FEET, WEST_FEET]),
+    ] {
+        let link = map.links().get(&id).expect("both directed links exist");
+        assert_eq!((link.from, link.to, link.travel), (from, to, Travel::Walk));
+        assert_eq!(map.traversal(id), Some(&Traversal::Walk));
+        assert_eq!(
+            map.walk_route(id).expect("ordinary route").points(),
+            feet.as_slice()
+        );
+    }
+
+    let mut preview = map.try_preview_at(WEST).expect("west is admissible");
+    let mut wrong_origin_callbacks = 0;
+    assert_eq!(
+        preview.try_follow(reverse, |_| {
+            wrong_origin_callbacks += 1;
+            true
+        }),
+        Err(FollowError::WrongOrigin)
+    );
+    assert_eq!(wrong_origin_callbacks, 0);
+    assert_eq!(preview.current(), WEST);
+
+    let mut permitted_link = None;
+    preview
+        .try_follow(forward, |link| {
+            permitted_link = Some((link.from, link.to, link.travel));
+            true
+        })
+        .expect("the correctly addressed clear walk succeeds");
+    assert_eq!(permitted_link, Some((WEST, EAST, Travel::Walk)));
+    assert_eq!(preview.current(), EAST);
 }
