@@ -48,8 +48,7 @@ pub(super) fn save_inside(editor: &mut Editor, then: Option<After>) {
             editor.dialog = Some(Dialog::CopyWarning {
                 heading: "Copy not saved",
                 note: "This copy changed outside BDRPG. Nothing was written. Your unsaved edits \
-                       are still open. Choose Save As from the File menu to save your edits \
-                       in a new folder."
+                       are still open. Use File > Save As to save them in a new folder."
                     .into(),
             });
         }
@@ -222,8 +221,7 @@ mod tests {
         assert!(h
             .query_by_label(
                 "This copy changed outside BDRPG. Nothing was written. Your unsaved edits \
-                 are still open. Choose Save As from the File menu to save your edits \
-                 in a new folder."
+                 are still open. Use File > Save As to save them in a new folder."
             )
             .is_some());
         h.get_by_label("OK").click();
