@@ -1,0 +1,12 @@
+Fri Dec 18 18:47:47 UTC 2026
+3a925f2527f408109dc0ba0ebc6b187ae8c5e603
+ M crates/editor-model/src/lib.rs
+ M desktop/src/dialogs.rs
+ M desktop/src/dialogs/wall_height.rs
+ M desktop/src/main.rs
+rustc 1.100.1 (20ddd0171 2026-11-25)
+   Compiling bdrpg-editor v0.1.0 (/home/trainerx493/.cache/bdrpg/i160-publication-order.Mk1QI2XE/tree/desktop)
+   Compiling editor-model v0.1.0 (/home/trainerx493/.cache/bdrpg/i160-publication-order.Mk1QI2XE/tree/crates/editor-model)
+    Finished `release` profile [optimized] target(s) in 22.54s
+36a23a99eae6f8d914eefe55b5447410f050bcb8ee50883773705e399fe7ea79  editor-observed
+Fri Dec 18 18:48:10 UTC 2026

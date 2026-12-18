@@ -1,0 +1,11 @@
+deferred-1 196 consecutive frames, ending with ['Revision 1', 'Saved', 'Wall height: 3.750 m']
+deferred-2 197 consecutive frames, ending with ['Revision 1', 'Saved', 'Wall height: 3.750 m']
+deferred-3 203 consecutive frames, ending with ['Revision 1', 'Saved', 'Wall height: 3.750 m']
+deferred-4 199 consecutive frames, ending with ['Revision 1', 'Saved', 'Wall height: 3.750 m']
+deferred-5 200 consecutive frames, ending with ['Revision 1', 'Saved', 'Wall height: 3.750 m']
+observed-1 196 consecutive frames, ending with ['Revision 1', 'Saved', 'Wall height: 3.750 m']
+observed-2 195 consecutive frames, ending with ['Revision 1', 'Saved', 'Wall height: 3.750 m']
+observed-3 197 consecutive frames, ending with ['Revision 1', 'Saved', 'Wall height: 3.750 m']
+observed-4 198 consecutive frames, ending with ['Revision 1', 'Saved', 'Wall height: 3.750 m']
+observed-5 193 consecutive frames, ending with ['Revision 1', 'Saved', 'Wall height: 3.750 m']
+all 30 processes reaped and 15 runtimes removed

@@ -1,0 +1,20 @@
+fe7e16f60c9bff7837ecf974d36759934dae209bc842bad06f35c0c8c2e8ae69  editor-before-158
+ae8b8ab22e21903c1c6d07914b84112a031a33da5907ac583006774f4d84d3b6  editor-src
+a518cd4d0da731093e17106c2777e8b9f05de27293c56afd3d6c1852873850dd  editor-src-faulty
+6acaeebaff7fd0784bec348b3203499a65dfe9e1cbdff155fc8cdce500d6811d  editor-src-unprotected
+a5a9b61068df1b399540d623f6e470f3f7f975534fcb9617967dd95b4f23bd88  editor-master-2ff50f3
+before-158 {'near-edge': 0, 'slide-off': 5, 'from-cancel': 0, 'from-outside': 0, 'slow-frame': 0, 'slow-press': 5}
+30 final projects; 30 match positive endpoint
+src {'near-edge': 0, 'slide-off': 0, 'from-cancel': 0, 'from-outside': 0, 'slow-frame': 0, 'slow-press': 0}
+30 final projects; 30 match positive endpoint
+src-faulty {'near-edge': 0, 'slide-off': 5, 'from-cancel': 0, 'from-outside': 0, 'slow-frame': 0, 'slow-press': 5}
+30 final projects; 30 match positive endpoint
+src-unprotected {'near-edge': 0, 'slide-off': 5, 'from-cancel': 0, 'from-outside': 0, 'slow-frame': 5, 'slow-press': 5}
+30 final projects; 30 match positive endpoint
+master-2ff50f3 {'near-edge': 0, 'slide-off': 0, 'from-cancel': 0, 'from-outside': 0, 'slow-frame': 0, 'slow-press': 0}
+30 final projects; 30 match positive endpoint
+792c58b402d31e2bcc5bb64ca763e68ac3fbafe2
+0
+002f320745a4837c9ba1f65498e56ecdf74b356de62085c8134997f9ca1657a5  receipt.json
+b726ad59118cd21dcc4cd2578b9880000afcc98d7de3ead1005fb699ff8dfb9e  editor.log
+One scoped synthetic Apply: Target #7 3000/R0 -> 3750/R1; Control #16 unchanged at 3000.
