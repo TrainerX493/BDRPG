@@ -90,12 +90,16 @@ class Report(unittest.TestCase):
         self.assertIn("| **Reported shards** | | **6 of 6** |", out)
 
     def test_no_results_at_all(self):
-        status, out, _ = self.run_tool("--shards", 2)
-        self.assertEqual(status, 1)
-        self.assertIn("**Incomplete:** 0 of 2 shards finished.", out)
-        self.assertIn("- Shard 1: no results", out)
-        self.assertIn("- Shard 2: no results", out)
-        self.assertNotIn("| Shard |", out)
+        for args in ((), ("--root", self.root)):
+            with self.subTest(args=args):
+                status, out, _ = self.run_tool("--shards", 2, *args)
+                self.assertEqual(status, 1)
+                self.assertIn("**Incomplete:** 0 of 2 shards finished.", out)
+                for k in (1, 2):
+                    self.assertIn(f"- Shard {k}: no results (the job was cancelled, "
+                                  "timed out or failed before uploading)", out)
+                self.assertNotIn("anonymous artifact", out)
+                self.assertNotIn("| Shard |", out)
 
     def test_stopped_shard_beside_a_complete_one(self):
         a = self.shard(1, status=124, given=5, caught=[mutant(0), mutant(1)], missed=[mutant(2)])
@@ -205,6 +209,23 @@ class Report(unittest.TestCase):
             self.assertIn(f"- Shard {k}: no results", out)
         self.assertIn("| 3 of 8 | 2 | 3 of 3 | 2 | 1 | not produced | not produced |", out)
         self.assertNotIn("log", out)
+        self.assertIn("incomplete", err)
+
+    def test_root_reports_anonymous_artifact_without_run_json(self):
+        shards = self.root / "shards"
+        results = shards / "mutants.out"
+        results.mkdir(parents=True)
+        (results / "missed.txt").write_text(mutant(1) + "\n")
+        status, out, err = self.run_tool("--shards", 2, "--root", shards)
+        self.assertEqual(status, 1, err)
+        self.assertIn("**Incomplete:** 0 of 2 shards could be verified as finished.", out)
+        self.assertIn(f"- `{shards}`: anonymous artifact has no run.json, "
+                      "so its shard is unknown and its results can't be counted", out)
+        for k in (1, 2):
+            self.assertIn(f"- Shard {k}: no results could be attributed to this shard", out)
+        self.assertNotIn("failed before uploading", out)
+        self.assertNotIn("| Shard |", out)
+        self.assertNotIn(mutant(1), out)
         self.assertIn("incomplete", err)
 
     def test_root_finds_artifacts_in_named_folders(self):

@@ -14,9 +14,10 @@ lists every mutant the shard was given, and the caught, missed, timeout and unvi
 each mutant finishes, so a stopped shard still reports what it finished.
 
 Give shard folders as arguments, or --root DIR to find run.json files and numbered mutants-shard-N
-artifact folders, however the artifacts were unpacked. With --shards N, a shard with no artifact is
-reported as missing, and every run.json must name the same count. An artifact without a readable
-run.json is reported, not skipped. Exits 1 when anything is missing, unreadable, stopped, failed or short.
+artifact folders. A lone artifact unpacked directly into DIR has mutants.out there; without run.json
+its results can't be attributed to a shard. With --shards N, each run.json must name the same count
+and every shard with no attributable artifact is reported. Exits 1 when anything is missing,
+unreadable, stopped, failed or short.
 A shard that finished but used more than NEAR of its budget gets a note, so shards can be added
 before one runs out; that alone doesn't fail.
 """
@@ -100,7 +101,7 @@ def survivor_order(line):
     return (match[1], int(match[2]), int(match[3]), match[4])
 
 
-def report(shards, unreadable, expected, out):
+def report(shards, unreadable, expected, out, *, anonymous=None):
     shards = sorted(shards, key=lambda s: s["shard"])
     # A numbered artifact without usable metadata is uncountable, not absent.
     uploaded = {int(match[1]) for folder, _ in unreadable if (match := SHARD_ARTIFACT.fullmatch(folder.name))}
@@ -110,24 +111,34 @@ def report(shards, unreadable, expected, out):
     near = [s for s in shards if s["state"] == "complete" and s["minutes"] is not None
             and s["minutes"] > NEAR * s["budget"]]
     total = expected or len(seen)
-    single = len(shards) == 1 and not expected and not unreadable
-    incomplete = bool(problems or missing or unreadable)
+    single = len(shards) == 1 and not expected and not unreadable and anonymous is None
+    incomplete = bool(problems or missing or unreadable or anonymous is not None)
 
     if single:
         out.write(f"## Mutation testing: shard {shards[0]['shard']} of {shards[0]['shards']}\n\n")
     else:
         out.write("## Mutation testing\n\n")
     if incomplete:
-        finished = "This shard did not finish." if single else \
-            f"{len(shards) - len(problems)} of {total} shards finished."
+        if single:
+            finished = "This shard did not finish."
+        elif anonymous is not None and not shards:
+            finished = (f"0 of {total} shards could be verified as finished." if total
+                        else "No shards could be identified.")
+        else:
+            finished = f"{len(shards) - len(problems)} of {total} shards finished."
         out.write(f"**Incomplete:** {finished} Mutants a shard did not finish were not tested; "
                   "the counts below cover only what finished.\n\n")
+        no_results = ("no results could be attributed to this shard" if anonymous is not None else
+                      "no results (the job was cancelled, timed out or failed before uploading)")
         for k in missing:
-            out.write(f"- Shard {k}: no results (the job was cancelled, timed out or failed before uploading)\n")
+            out.write(f"- Shard {k}: {no_results}\n")
         for s in problems:
             out.write(f"- Shard {s['shard']}: {describe(s)}\n")
         for folder, err in unreadable:
             out.write(f"- `{folder}`: {err}\n")
+        if anonymous is not None:
+            out.write(f"- `{anonymous}`: anonymous artifact has no run.json, "
+                      "so its shard is unknown and its results can't be counted\n")
         out.write("\n")
     elif single:
         out.write("This shard finished every mutant it was given.\n\n")
@@ -196,9 +207,15 @@ def main():
     parser.add_argument("folders", nargs="*", type=Path, help="one folder per shard, holding run.json and mutants.out")
     args = parser.parse_args()
     folders = list(args.folders)
+    anonymous = None
     if args.root:
-        folders += discover_folders(args.root)
-    if not folders and not args.shards:
+        discovered = discover_folders(args.root)
+        folders += discovered
+        # A lone match is unpacked directly into --root by download-artifact. Without run.json
+        # there is evidence of an upload, but no way to assign it to a shard.
+        if not discovered and (args.root / "mutants.out").is_dir():
+            anonymous = args.root
+    if not folders and not args.shards and anonymous is None:
         parser.error("give at least one folder, --root, or --shards")
     shards, unreadable = [], []
     for folder in folders:
@@ -214,7 +231,7 @@ def main():
     counts = {s["shards"] for s in shards} | ({args.shards} if args.shards else set())
     if len(counts) > 1 or any(not 1 <= s["shard"] <= s["shards"] for s in shards):
         return refuse(f"shards disagree on the shard count: {sorted(counts)}, shards {numbers}")
-    status = report(shards, unreadable, args.shards, sys.stdout)
+    status = report(shards, unreadable, args.shards, sys.stdout, anonymous=anonymous)
     if status:
         print("mutants-report: the mutation run is incomplete; see the summary", file=sys.stderr)
     return status
