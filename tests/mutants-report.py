@@ -22,16 +22,18 @@ class Report(unittest.TestCase):
     def tearDown(self):
         self.dir.cleanup()
 
-    def shard(self, shard, shards=2, status=0, given=3, budget=100, **lists):
-        """Write one shard's mutants.out: `given` mutants, and the lists named in `lists`."""
-        folder = self.root / f"shard-{shard}"
-        folder.mkdir()
+    def shard(self, shard, shards=2, status=0, given=3, budget=100, folder=None, **lists):
+        """Write one shard's folder: run.json, and a mutants.out with `given` mutants and `lists`."""
+        folder = folder or self.root / f"shard-{shard}"
+        folder.mkdir(parents=True, exist_ok=True)
         (folder / "run.json").write_text(json.dumps(
             {"shard": shard, "shards": shards, "status": status, "budget_minutes": budget}))
+        out = folder / "mutants.out"
+        out.mkdir()
         if given is not None:
-            (folder / "mutants.json").write_text(json.dumps([{"name": mutant(i)} for i in range(given)]))
+            (out / "mutants.json").write_text(json.dumps([{"name": mutant(i)} for i in range(given)]))
         for kind, lines in lists.items():
-            (folder / f"{kind}.txt").write_text("".join(line + "\n" for line in lines))
+            (out / f"{kind}.txt").write_text("".join(line + "\n" for line in lines))
         return folder
 
     def run_tool(self, *args):
@@ -106,9 +108,10 @@ class Report(unittest.TestCase):
 
     def test_duplicate_shard_is_rejected(self):
         a = self.shard(1, caught=[mutant(0), mutant(1), mutant(2)])
-        status, _, err = self.run_tool(a, a)
+        status, out, err = self.run_tool(a, a)
         self.assertEqual(status, 1)
         self.assertIn("the same shard appears twice", err)
+        self.assertIn("**Cannot summarize:** the same shard appears twice: [1, 1]", out)
 
     def test_shard_count_must_agree(self):
         a = self.shard(1, shards=8, caught=[mutant(0), mutant(1), mutant(2)])
@@ -116,17 +119,101 @@ class Report(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("shards disagree on the shard count: [4, 8]", err)
         b = self.shard(5, shards=4, caught=[mutant(0), mutant(1), mutant(2)])
-        status, _, err = self.run_tool(b)
+        status, out, err = self.run_tool(b)
         self.assertEqual(status, 1)
         self.assertIn("shards disagree", err)
+        self.assertIn("**Cannot summarize:** shards disagree", out)
 
-    def test_unreadable_run_json_is_rejected(self):
-        folder = self.root / "broken"
-        folder.mkdir()
-        (folder / "run.json").write_text("{")
-        status, _, err = self.run_tool(folder)
+    def test_shards_count_from_one(self):
+        a = self.shard(0, shards=2, caught=[mutant(0), mutant(1), mutant(2)])
+        status, _, err = self.run_tool(a)
         self.assertEqual(status, 1)
-        self.assertIn("unreadable run.json", err)
+        self.assertIn("shards disagree on the shard count: [2], shards [0]", err)
+
+    def test_unreadable_run_json_is_reported_beside_the_others(self):
+        a = self.shard(1, caught=[mutant(0), mutant(1), mutant(2)])
+        b = self.shard(2, caught=[mutant(0), mutant(1), mutant(2)])
+        broken = self.root / "broken"
+        broken.mkdir()
+        (broken / "run.json").write_text("{")
+        status, out, err = self.run_tool(a, b, broken)
+        self.assertEqual(status, 1)
+        self.assertIn("**Incomplete:** 2 of 2 shards finished.", out)
+        self.assertIn(f"- `{broken}`: unreadable run.json (JSONDecodeError", out)
+        self.assertIn("| **All** | | **6 of 6** |", out)
+        self.assertIn("incomplete", err)
+
+    def test_one_shard_beside_an_unreadable_folder_is_not_called_complete(self):
+        a = self.shard(1, caught=[mutant(0), mutant(1), mutant(2)])
+        empty = self.root / "no-run"
+        empty.mkdir()
+        status, out, _ = self.run_tool(a, empty)
+        self.assertEqual(status, 1)
+        self.assertTrue(out.startswith("## Mutation testing\n\n**Incomplete:** 1 of 1 shards finished."), out)
+        self.assertNotIn("This shard", out)
+
+    def test_nothing_to_summarize_is_a_usage_error(self):
+        status, _, err = self.run_tool()
+        self.assertEqual(status, 2)
+        self.assertIn("give at least one folder, --root, or --shards", err)
+
+    def test_folder_without_run_json_is_reported_beside_the_others(self):
+        a = self.shard(1, caught=[mutant(0), mutant(1), mutant(2)])
+        b = self.shard(2, caught=[mutant(0), mutant(1), mutant(2)])
+        empty = self.root / "no-run"
+        empty.mkdir()
+        (empty / "mutants.out").mkdir()
+        (empty / "mutants.out" / "caught.txt").write_text(mutant(5) + "\n")
+        status, out, _ = self.run_tool("--shards", 2, a, b, empty)
+        self.assertEqual(status, 1)
+        self.assertIn(f"- `{empty}`: no run.json, so its results can't be counted", out)
+        self.assertIn("| 1 of 2 |", out)
+        self.assertIn("| 2 of 2 |", out)
+
+    def test_root_finds_one_artifact_unpacked_in_place(self):
+        # download-artifact unpacks a lone match straight into its path instead of into a folder
+        # named after the artifact, so the path holds run.json and mutants.out with its own
+        # log/ and diff/ folders.
+        shards = self.root / "shards"
+        self.shard(3, shards=8, status=2, folder=shards, caught=[mutant(0), mutant(1)], missed=[mutant(2)])
+        for sub in ("log", "diff"):
+            (shards / "mutants.out" / sub).mkdir()
+            (shards / "mutants.out" / sub / "x.log").write_text("not a shard\n")
+        status, out, err = self.run_tool("--shards", 8, "--root", shards)
+        self.assertEqual(status, 1)
+        self.assertIn("**Incomplete:** 1 of 8 shards finished.", out)
+        for k in (1, 2, 4, 5, 6, 7, 8):
+            self.assertIn(f"- Shard {k}: no results", out)
+        self.assertIn("| 3 of 8 | 2 | 3 of 3 | 2 | 1 | not produced | not produced |", out)
+        self.assertNotIn("log", out)
+        self.assertIn("incomplete", err)
+
+    def test_root_finds_artifacts_in_named_folders(self):
+        shards = self.root / "shards"
+        for k in (1, 2):
+            self.shard(k, folder=shards / f"mutants.out-shard-{k}", caught=[mutant(0), mutant(1), mutant(2)])
+        status, out, err = self.run_tool("--shards", 2, "--root", shards)
+        self.assertEqual(status, 0, err)
+        self.assertIn("All 2 shards finished every mutant they were given.", out)
+
+    def test_job_that_ended_before_cargo_mutants_did(self):
+        a = self.shard(1, status=None, given=4, caught=[mutant(0)])
+        status, out, _ = self.run_tool(a)
+        self.assertEqual(status, 1)
+        self.assertIn("- Shard 1: the job ended before cargo-mutants did (cancelled or out of time), after 1 of 4", out)
+        self.assertIn("| 1 of 2 | none | 1 of 4 |", out)
+
+    def test_survivors_sort_by_file_then_line_number(self):
+        names = ["src/b.rs:118:5: x", "src/b.rs:40:9: y", "src/a.rs:200:1: z", "src/b.rs:40:10: w"]
+        a = self.shard(1, status=2, given=4, missed=names)
+        _, out, _ = self.run_tool(a)
+        self.assertIn("```\nsrc/a.rs:200:1: z\nsrc/b.rs:40:9: y\nsrc/b.rs:40:10: w\nsrc/b.rs:118:5: x\n```", out)
+
+    def test_backticks_in_a_name_cannot_end_the_block(self):
+        name = "src/a.rs:1:1: replace ``` with x"
+        a = self.shard(1, status=2, given=1, missed=[name])
+        _, out, _ = self.run_tool(a)
+        self.assertIn(f"````\n{name}\n````", out)
 
 
 if __name__ == "__main__":
