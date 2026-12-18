@@ -1,0 +1,58 @@
+{
+  "title": "Preview keeps walking after 2D edits, with Reload",
+  "base": "573164d81910dc20f621354eea36674fb1c690ac",
+  "after": "e627a4e6",
+  "createdAt": "2026-12-18T09:23:58.618535+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "1-walking",
+      "name": "1-walking",
+      "note": "Play at Tile Space #10, facing North, revision 0. Same on both builds.",
+      "before": "before/1-walking.png",
+      "after": "after/1-walking.png",
+      "beforeSHA256": "70d5c65d46e94fce08b6ecf6553e78f9f2bf61483706cb8b96180adb127514b1",
+      "afterSHA256": "70d5c65d46e94fce08b6ecf6553e78f9f2bf61483706cb8b96180adb127514b1",
+      "identical": true,
+      "changedPercent": 0.0,
+      "diff": "diff/1-walking.png"
+    },
+    {
+      "id": "2-after-edit",
+      "name": "2-after-edit",
+      "note": "Paint four floors north while walking. Before: the walk ends and Play returns. After: the walk stays on r0 (no corridor in 3D) with Map edited and Reload.",
+      "before": "before/2-after-edit.png",
+      "after": "after/2-after-edit.png",
+      "beforeSHA256": "14e3e1de2906c0568d7c1e366d0057e29cb0031019d6cdcad34d65eab2ce2098",
+      "afterSHA256": "505c0c119235924e9da01eb73a1d479d27f836ada329b9b2fac8155b537e39b3",
+      "identical": false,
+      "changedPercent": 1.96,
+      "diff": "diff/2-after-edit.png"
+    },
+    {
+      "id": "3-reload",
+      "name": "3-reload",
+      "note": "Click the same spot. Before it is Play, a new walk from the start; after it is Reload, which keeps the walk's Tile Space and facing on r1. The player hadn't moved, so the frames match byte for byte.",
+      "before": "before/3-reload.png",
+      "after": "after/3-reload.png",
+      "beforeSHA256": "72f8e51520e365d421e206a018288ced1777c362d77fc43a5107d3caa7c9b2e7",
+      "afterSHA256": "72f8e51520e365d421e206a018288ced1777c362d77fc43a5107d3caa7c9b2e7",
+      "identical": true,
+      "changedPercent": 0.0,
+      "diff": "diff/3-reload.png"
+    },
+    {
+      "id": "4-removed-tile",
+      "name": "4-removed-tile",
+      "note": "Erase Tile Space #10, then click the same spot. Before: no walk and no start. After: Reload refuses, Preview pauses on r1 and says how to recover.",
+      "before": "before/4-removed-tile.png",
+      "after": "after/4-removed-tile.png",
+      "beforeSHA256": "3f797ff40a2dbac67293d3564583a24814ad29a69486f6e7cccd4d2c8f1c42ba",
+      "afterSHA256": "28ee71f905bf450895c229f88e1f5ac5e8b5c302d9d8e4a9324fb976d2b66811",
+      "identical": false,
+      "changedPercent": 2.0,
+      "diff": "diff/4-removed-tile.png"
+    }
+  ]
+}
