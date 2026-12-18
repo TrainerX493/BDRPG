@@ -1,21 +1,21 @@
 {
   "title": "Preview keeps walking after 2D edits, with Reload",
   "base": "573164d81910dc20f621354eea36674fb1c690ac",
-  "after": "0e160b0",
-  "createdAt": "2026-12-18T15:00:20.319669+00:00",
+  "after": "8f3cad4",
+  "createdAt": "2026-12-18T15:52:55.000722+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
     {
       "id": "1-walking",
       "name": "1-walking",
-      "note": "Play at Tile Space #10, facing North, revision 0. After: Preview takes the column down to half the window, so Inspector starts halfway down.",
+      "note": "Play at Tile Space #10, facing North, revision 0. After: the right column opens five cells wider, so the Map View shows about 27 cells and the 3D view is bigger; Inspector starts halfway down.",
       "before": "before/1-walking.png",
       "after": "after/1-walking.png",
       "beforeSHA256": "70d5c65d46e94fce08b6ecf6553e78f9f2bf61483706cb8b96180adb127514b1",
-      "afterSHA256": "226ef9b1894e25cc4be10c1e48ada26da0363a5b4cc701f34a72b382879e0d9e",
+      "afterSHA256": "0cfab56ab484da26b2712233d575d8b6f95f417d75c5751d54a68134290e7525",
       "identical": false,
-      "changedPercent": 1.51,
+      "changedPercent": 3.3,
       "diff": "diff/1-walking.png"
     },
     {
@@ -25,33 +25,33 @@
       "before": "before/2-after-edit.png",
       "after": "after/2-after-edit.png",
       "beforeSHA256": "14e3e1de2906c0568d7c1e366d0057e29cb0031019d6cdcad34d65eab2ce2098",
-      "afterSHA256": "4c385a8642e70befb20212e82e3f5fb6289a93e2610eba4e90cfea4b24f1a4ee",
+      "afterSHA256": "13aa49dfd77bebdde001f33c7aac21f5e38fe136d1c54e1b643df39da1a480b1",
       "identical": false,
-      "changedPercent": 2.09,
+      "changedPercent": 4.02,
       "diff": "diff/2-after-edit.png"
     },
     {
       "id": "3-reload",
       "name": "3-reload",
-      "note": "Click the same spot. Before it is Play, a new walk from the start; after it is Reload, which keeps the walk's Tile Space and facing on r1. The 3D view shows the same corridor.",
+      "note": "Click Play (master) or Reload (fix). Before: a new walk from the start. After: Reload keeps the walk's Tile Space and facing on r1, with the same corridor in 3D.",
       "before": "before/3-reload.png",
       "after": "after/3-reload.png",
       "beforeSHA256": "72f8e51520e365d421e206a018288ced1777c362d77fc43a5107d3caa7c9b2e7",
-      "afterSHA256": "79125ccbc2aa7def45dc8bedc48a650006dafa2ce9197fb2337d53a7433f22e2",
+      "afterSHA256": "ccbf73197c22952fc2b842093f5c00d5fcedda736fdf22982d5ca242da8f4e41",
       "identical": false,
-      "changedPercent": 1.51,
+      "changedPercent": 4.48,
       "diff": "diff/3-reload.png"
     },
     {
       "id": "4-removed-tile",
       "name": "4-removed-tile",
-      "note": "Erase Tile Space #10, then click the same spot. Before: no walk and no start. After: Reload refuses, Preview pauses on r1 and shows Tile Space #10 Removed. under the status line; hovering it gives the way out.",
+      "note": "Erase Tile Space #10, then click the same control. Before: no walk and no start. After: Reload refuses, Preview pauses on r1 with Kept r1, and the status bar shows Tile Space #10 Removed. after Start not set; hovering it gives the way out.",
       "before": "before/4-removed-tile.png",
       "after": "after/4-removed-tile.png",
       "beforeSHA256": "3f797ff40a2dbac67293d3564583a24814ad29a69486f6e7cccd4d2c8f1c42ba",
-      "afterSHA256": "eb5c7a9ce8b5c67245fda8d26bccb439947ee21002dd8bb3bf15e7bbc9d5f938",
+      "afterSHA256": "20673068c5f13a36a52ed8c86431825706185457de746b265ee48900e58d4ee6",
       "identical": false,
-      "changedPercent": 2.19,
+      "changedPercent": 4.01,
       "diff": "diff/4-removed-tile.png"
     }
   ]
