@@ -702,9 +702,15 @@ impl Session {
             }
         }
         self.last_revision += 1;
+        let retained_depth = self.map().retained_undo_depth();
         let revisions = self.revisions.entry(self.map).or_default();
         revisions.redone.clear();
         revisions.undone.push(revisions.current);
+        // Drop only the oldest labels whose kernel snapshots are no longer retained.
+        let surplus = revisions.undone.len().saturating_sub(retained_depth);
+        if surplus != 0 {
+            drop(revisions.undone.drain(..surplus));
+        }
         revisions.current = self.last_revision;
         self.refresh();
         Ok(true)
@@ -1173,11 +1179,20 @@ mod tests {
             )
         };
 
+        let assert_labels = |session: &Session, past: &[u64], future: &[u64]| {
+            let revisions = &session.revisions[&map];
+            assert_eq!(revisions.undone.as_slice(), past);
+            assert_eq!(revisions.redone.as_slice(), future);
+            assert_eq!(session.map().retained_undo_depth(), past.len());
+        };
+
         for revision in 1..=51 {
             paint(&mut session, 2 * (revision as i32 - 1));
             assert_eq!(session.revision(), revision);
         }
         assert_eq!(session.map().dungeon().floors().len(), 51);
+        let retained_past: Vec<u64> = (1..=50).collect();
+        assert_labels(&session, &retained_past, &[]);
         for revision in (1..=50).rev() {
             assert!(session.undo(), "missing undo to revision {revision}");
             assert_eq!(session.revision(), revision);
@@ -1187,13 +1202,21 @@ mod tests {
         let second = (NodeId(2), Cell::new(2, 0, 0));
         let oldest = (1, vec![first], Some(NodeId(52)), true, (false, true));
         assert_eq!(observe(&session), oldest);
+        let retained_future: Vec<u64> = (2..=51).rev().collect();
+        assert_labels(&session, &[], &retained_future);
         assert!(!session.undo());
         assert_eq!(observe(&session), oldest);
+        assert_labels(&session, &[], &retained_future);
 
         assert!(session.redo());
         assert_eq!(
             observe(&session),
             (2, vec![first, second], Some(NodeId(52)), true, (true, true))
+        );
+        assert_labels(
+            &session,
+            &[1],
+            &retained_future[..retained_future.len() - 1],
         );
         assert!(session.undo());
         assert_eq!(observe(&session), oldest);
@@ -1210,13 +1233,16 @@ mod tests {
         assert_eq!(observe(&session), branch);
         assert!(!session.redo());
         assert_eq!(observe(&session), branch);
+        assert_labels(&session, &[1], &[]);
 
         assert!(session.undo());
         let oldest = (1, vec![first], Some(NodeId(53)), true, (false, true));
         assert_eq!(observe(&session), oldest);
         assert!(!session.undo());
         assert_eq!(observe(&session), oldest);
+        assert_labels(&session, &[], &[52]);
         assert!(session.redo());
         assert_eq!(observe(&session), branch);
+        assert_labels(&session, &[1], &[]);
     }
 }
