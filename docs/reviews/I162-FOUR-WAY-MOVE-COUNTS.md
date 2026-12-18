@@ -24,10 +24,14 @@ isolated wing is itself walkable.
   tree `8f10a641ea1d74d433cbf77506e6333a3f5fc9f8`.
 - Author and independent Max reviewer both ran the exact locked/offline
   focused selector in separate builds: **1 passed, 0 filtered** each.
-  Independent R1: **PASS**.
+  Independent R1: **PASS WITH FOLLOW-UPS** (one Low wording note; no blocking findings).
 - Selector: `cargo test --locked --offline -p bdrpg --test flat_reachability ordinary_four_way_preview_matches_authored_minimum_moves -- --exact`.
 
 Finite comparison for this current four-way fixture family only. This does
 not rule out angled links in future modes, check continuous body support or
 clearance, prove native input or permissions, or establish a Bend-to-Rust
 refinement. No production behavior or law changed.
+
+## Integration baseline and wording note
+
+The integration baseline advanced to master `cf09081279521c5b3214f17982e7bf3f223721fd` after #193. The local receipts above retain their actual source base and the tested Rust file is unchanged. R1's Low note clarifies that minimum counts mean reachable in **at most k** logical moves, not exactly k or every route trace; the wording of the claim here uses that interpretation.
