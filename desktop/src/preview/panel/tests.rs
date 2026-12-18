@@ -349,15 +349,16 @@ fn reload_pauses_on_a_removed_tile_and_teleport_recovers() {
     assert!(h.query_by_label("Resume").is_some());
     let refusal = "Tile Space #10 Removed.";
     h.get_by_label("Kept r0");
-    // The reason sits at the bottom, under the status line, and its hover says how to recover.
-    let below = h.get_by_label(refusal).rect().top();
+    // The reason sits in the window's status bar, after the start verdict, and its hover
+    // says how to recover.
+    let reason = h.get_by_label(refusal).rect();
+    let revision = h.get_by_label(&format!("Revision {erased}")).rect();
     assert!(
-        below
-            >= h.get_by_label("Tile Space #10 · North · r0")
-                .rect()
-                .bottom()
+        (reason.center().y - revision.center().y).abs() <= 1.,
+        "{reason:?}"
     );
-    assert!(below >= h.get_by_label("Resume").rect().bottom());
+    assert!(reason.left() > revision.right());
+    assert!(reason.top() >= h.get_by_label("Diagnostics").rect().bottom());
     assert!(h.query_by_label("Map edited · showing r0").is_none());
     h.get_by_label(refusal).hover();
     h.run_steps(30);
@@ -372,9 +373,11 @@ fn reload_pauses_on_a_removed_tile_and_teleport_recovers() {
     h.get_by_label("Kept r0");
     h.get_by_label(refusal);
 
-    // Resume keeps walking the walk's own revision.
+    // Resume keeps walking the walk's own revision, and the reason stays while it holds.
     h.get_by_label("Resume").click();
     h.run();
+    h.get_by_label("Pause");
+    h.get_by_label(refusal);
     h.key_press(Key::ArrowDown);
     h.run();
     h.get_by_label("Tile Space #8 · North · r0");
@@ -546,9 +549,11 @@ fn the_recovery_advice_fits_a_tile_space_removed_by_undo() {
     h.get_by_label("Reload").click();
     h.run();
     assert!(!h.state().session.can_undo() && h.state().session.can_redo());
-    h.get_by_label(&format!("Tile Space #{ahead} Removed."));
     // The advice on hover still fits: only Redo brings it back.
-    assert!(RECOVERY.contains("Undo or Redo"));
+    h.get_by_label(&format!("Tile Space #{ahead} Removed."))
+        .hover();
+    h.run_steps(30);
+    h.get_by_label(RECOVERY);
     assert!(h.state_mut().session.redo());
     h.run();
     assert!(h.query_by_label("Reload").is_none());

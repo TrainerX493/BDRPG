@@ -1189,9 +1189,14 @@ fn draw_target(
     }
 }
 
+/// Cells across the Map View when a map opens. The default right column takes
+/// `PREVIEW_CELLS` more of them, so the 3D Preview starts bigger.
+pub(crate) const OPEN_CELLS: f32 = 27.0;
+pub(crate) const PREVIEW_CELLS: f32 = 5.0;
+
 fn initial_view(frame: Rect, bounds: Option<Rect>) -> View {
     let center = bounds.map_or(Vec2::ZERO, |area| area.center().to_vec2());
-    View::new(center, frame.width() / 32.0)
+    View::new(center, frame.width() / OPEN_CELLS)
 }
 
 fn fit(frame: Rect, bounds: Option<Rect>) -> View {
@@ -1303,7 +1308,7 @@ fn opening_scale_depends_only_on_the_viewport_and_zoom_keeps_the_cursor_anchored
             let mut view = initial_view(frame, bounds);
             let span = view.to_world(frame, frame.right_center())
                 - view.to_world(frame, frame.left_center());
-            assert_eq!(span, vec2(32.0, 0.0));
+            assert_eq!(span, vec2(OPEN_CELLS, 0.0));
             let anchor = frame.min + vec2(135.0, 87.0);
             let cell = view.to_world(frame, anchor);
             view.zoom_about(frame, anchor, 1.5);

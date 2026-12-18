@@ -678,7 +678,6 @@ impl Walk {
         options: CameraOptions,
         allow_look: bool,
         paused_hint: Option<&str>,
-        refusal: Option<&str>,
     ) {
         let now = ui.input(|i| i.time);
         self.advance(now);
@@ -720,11 +719,6 @@ impl Walk {
         } else {
             self.controls_hint(ui, keys);
         }
-        // A refused Reload's reason sits at the bottom; hovering it gives the way out.
-        if let Some(reason) = refusal {
-            let warning = egui::RichText::new(reason).color(ui.visuals().warn_fg_color);
-            ui.add(Label::new(warning).wrap()).on_hover_text(RECOVERY);
-        }
     }
 
     fn controls_hint(&self, ui: &mut Ui, keys: &Keymap) {
@@ -748,6 +742,11 @@ impl Walk {
 }
 
 impl Playback {
+    /// Why the last Reload refused the open map, while that still holds.
+    pub(crate) fn refusal(&self, session: &Session) -> Option<&str> {
+        self.walk.as_ref()?.refusal(session)
+    }
+
     pub(crate) fn set_native_mouse_held(&mut self, mouse_held: Option<bool>) {
         self.native_mouse_held = mouse_held;
     }
@@ -992,7 +991,6 @@ impl Playback {
         } else if toggle {
             walk.set_paused(!paused);
         }
-        let refusal = walk.refusal(session).map(str::to_owned);
         walk.draw(
             ui,
             keys,
@@ -1002,7 +1000,6 @@ impl Playback {
             },
             allow_input,
             paused_hint.as_deref(),
-            refusal.as_deref(),
         );
     }
 }
@@ -1029,8 +1026,8 @@ fn reload_row(ui: &mut Ui, walk: &Walk, session: &Session) -> egui::Response {
     button
 }
 
-// How to get out of a refused Reload, shown when hovering its reason.
-const RECOVERY: &str = "Undo or Redo back to the map you're walking, \
+// How to get out of a refused Reload, shown when hovering its reason in the status bar.
+pub(crate) const RECOVERY: &str = "Undo or Redo back to the map you're walking, \
                         Teleport to another Tile Space or Stop.";
 
 fn reload_target(session: &Session, mut player: Player) -> Result<Player, String> {

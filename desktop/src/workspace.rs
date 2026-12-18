@@ -111,7 +111,14 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     let handles = 2.0 * root.style().interaction.resize_grab_radius_side;
     let right_max = (0.6 * root.ctx().viewport_rect().width()).min((remaining - handles).max(0.0));
     let right_min = 170.0_f32.min(right_max);
-    let default_width: f32 = if editor.tour.is_some() { 410.0 } else { 230.0 };
+    // Without a tour, the column takes PREVIEW_CELLS of the cells the Map View would
+    // otherwise open with, so a cell keeps the size it had beside a 230 pt column.
+    let default_width: f32 = if editor.tour.is_some() {
+        410.0
+    } else {
+        use crate::canvas::{OPEN_CELLS, PREVIEW_CELLS};
+        230.0 + PREVIEW_CELLS * ((remaining - 230.0) / (OPEN_CELLS + PREVIEW_CELLS)).max(0.0)
+    };
     let right_default =
         default_width.min((remaining - crate::palette::SIZE.x - 4.0).max(right_min));
     let mut open = editor.right_open;
@@ -1178,11 +1185,25 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
             .style()
             .separator_style(&Default::default(), Default::default())
             .spacing;
-        let gaps = 3 + usize::from(warning.is_some()) + usize::from(editor.message.is_some());
+        // A refused Preview Reload sits next to the start verdict; hovering it gives the way out.
+        let refusal = editor.play.refusal(session).map(|reason| {
+            let text = egui::RichText::new(reason).color(ui.visuals().warn_fg_color);
+            egui::WidgetText::from(text).into_galley(
+                ui,
+                Some(egui::TextWrapMode::Truncate),
+                (width * 0.4).max(0.0),
+                egui::FontSelection::Default,
+            )
+        });
+        let gaps = 3
+            + usize::from(refusal.is_some())
+            + usize::from(warning.is_some())
+            + usize::from(editor.message.is_some());
         let remaining = width
             - gaps as f32 * (separator + 2.0 * ui.spacing().item_spacing.x)
             - revision.size().x
             - saved.size().x
+            - refusal.as_ref().map_or(0.0, |r| r.size().x)
             - warning.as_ref().map_or(0.0, |w| w.size().x);
 
         // Reserve the map ID and a few letters. Share tight space with the notice,
@@ -1207,16 +1228,18 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
         let playable = label(verdict, available - map_min);
         let map = format!("Map {id}: {}", session.map().name);
         ui.label(label(map, available - playable.size().x));
-        for field in [
-            Some(revision),
-            Some(saved),
-            Some(playable),
-            warning,
-            message,
-        ]
-        .into_iter()
-        .flatten()
+        for field in [Some(revision), Some(saved), Some(playable)]
+            .into_iter()
+            .flatten()
         {
+            ui.separator();
+            ui.label(field);
+        }
+        if let Some(refusal) = refusal {
+            ui.separator();
+            ui.label(refusal).on_hover_text(crate::preview::RECOVERY);
+        }
+        for field in [warning, message].into_iter().flatten() {
             ui.separator();
             ui.label(field);
         }
@@ -1406,7 +1429,15 @@ mod tests {
             let initial = map_frame(&h);
             let pixel = 1. / scale;
             assert!((initial.left() - 210.).abs() <= pixel, "{initial:?}");
-            assert!((size.x - initial.right() - 230.).abs() <= pixel);
+            // The right column opens five cells wider than 230 pt, at the cell size a
+            // 230 pt column gave, so the Map View opens 27 cells across.
+            let cell = (size.x - initial.left() - 230.) / 32.;
+            let right = size.x - initial.right();
+            assert!(
+                (right - 230. - 5. * cell).abs() <= 1.,
+                "{right} with {cell}"
+            );
+            assert!((initial.width() / crate::canvas::OPEN_CELLS - cell).abs() <= 0.1);
             assert!(initial.width() >= crate::palette::SIZE.x + 4.);
 
             h.key_press(Key::P);
