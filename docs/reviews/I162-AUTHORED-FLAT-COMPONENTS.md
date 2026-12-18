@@ -24,3 +24,10 @@ This checks observed component membership and these committed walks. It does
 not establish the complete adjacency graph within either component, route
 geometry in general, any restriction on future angled links, or a Bend-to-Rust
 correspondence. No production or native changes.
+
+## Integration baseline
+
+After the independent #192 history test merged, the integration baseline is
+master `8d0ae5613592852cfae7aee803034a70c33cd2f8`. The local receipts above
+retain the actual original test base. This note does not change the tested
+fixture or the scope of the current four-way grid.
