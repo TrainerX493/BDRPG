@@ -230,7 +230,7 @@ fn ordinary_flat_walk_round_trip_reaches_each_standing_center() {
 }
 
 #[test]
-fn ordinary_flat_corner_requires_two_cardinal_walks() {
+fn four_way_flat_corner_requires_two_walks() {
     const ENTRY: NodeId = NodeId(37);
     const CORNER: NodeId = NodeId(11);
     const EXIT: NodeId = NodeId(73);
@@ -277,8 +277,9 @@ fn ordinary_flat_corner_requires_two_cardinal_walks() {
     let clear_walks: BTreeMap<_, _> = expected.keys().map(|&id| (id, Traversal::Walk)).collect();
     assert_eq!(map.traversals(), &clear_walks, "all four walks are clear");
 
-    // A direct link-ID request is neither a compass input nor a blocked
-    // physical walk. Keep this same Preview for both real moves below.
+    // These authored cells have no direct diagonal link on today's four-way
+    // grid. This is a missing link, not a blocked walk or a rule for future
+    // angled or diagonal links. Keep this Preview for both moves.
     let mut preview = map.try_preview_at(ENTRY).expect("entry is admissible");
     let diagonal = LinkId::Neighbor(ENTRY, EXIT);
     assert!(
