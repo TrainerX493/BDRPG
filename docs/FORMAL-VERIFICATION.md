@@ -297,6 +297,8 @@ The [B3 review](reviews/I160-wall-height-apply-proof.md) and [U2 review](https:/
 
 Separately, the [Rust button definition](https://github.com/TrainerX493/BDRPG/blob/910936460a51d194a8cf1108bee6488c4b5063ac/desktop/src/dialogs/wall_height.rs#L61-L72) requires a valid, different height. The [native positive receipt](https://github.com/TrainerX493/BDRPG/issues/160#issuecomment-7816144740) records one ordinary Apply on editor revision `73366a89`: the target changed from 3,000 mm at R0 to 3,750 mm at R1, the control height stayed at 3,000 mm, and the disposable file was unchanged. The [accepted external report](https://github.com/TrainerX493/BDRPG/issues/160#issuecomment-7828822724) at `2ff50f3` supplies separate, bounded positive and rejection observations. It was not independently reproduced here.
 
+A separate [typed Saved/peer/history check](reviews/I160-TYPED-SAVED-BASELINE.md) samples the public Rust state below the editor handoff: a Changed edit can restore the full saved dungeon, yielding Saved with a clean peer but Unsaved with a dirty peer. The trace also checks public Undo/Redo and revision readbacks. It does not observe handoff or publication order.
+
 These finite observations do not establish end-to-end correspondence between production input, the bound request, ordered effects and full state. In particular, they do not establish exact history, allocation or `Saved` correspondence in Rust, or saved-file behavior. [#160](https://github.com/TrainerX493/BDRPG/issues/160) remains open.
 
 ## Gate
