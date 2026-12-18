@@ -301,7 +301,7 @@ Separately, the [Rust button definition](https://github.com/TrainerX493/BDRPG/bl
 
 A separate [typed Saved/peer/history check](reviews/I160-TYPED-SAVED-BASELINE.md) samples the public Rust state below the editor handoff: a Changed edit can restore the full saved dungeon, yielding Saved with a clean peer but Unsaved with a dirty peer. The trace also checks public Undo/Redo and revision readbacks. It does not observe handoff or publication order.
 
-[#210](reviews/I160-I161-TYPED-CORRESPONDENCE-FEASIBILITY.md) assessed typed calls below the editor handoff. The [#160 pilot](reviews/I160-PILOT-CLOSE-OUT.md) also found, in the running editor, that a successful Apply commits the change before the dialog first disappears. This finite comparison does not prove Rust refinement. The [follow-up](https://github.com/TrainerX493/BDRPG/issues/FOLLOW-UP) must establish that each valid Apply reaches the intended map once and publishes once before reporting success. It must also check history, allocation and `Saved` state across supported input histories.
+[#210](reviews/I160-I161-TYPED-CORRESPONDENCE-FEASIBILITY.md) assessed typed calls below the editor handoff. The [#160 pilot](reviews/I160-PILOT-CLOSE-OUT.md) also found, in the running editor, that a successful Apply commits the change before the dialog first disappears. This finite comparison does not prove Rust refinement. The [follow-up](https://github.com/TrainerX493/BDRPG/issues/220) must establish that each valid Apply reaches the intended map once and publishes once before reporting success. It must also check history, allocation and `Saved` state across supported input histories.
 
 ## Gate
 
