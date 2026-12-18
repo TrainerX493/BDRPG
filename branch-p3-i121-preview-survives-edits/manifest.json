@@ -1,8 +1,8 @@
 {
   "title": "Preview keeps walking after 2D edits, with Reload",
   "base": "573164d81910dc20f621354eea36674fb1c690ac",
-  "after": "e627a4e6",
-  "createdAt": "2026-12-18T09:23:58.618535+00:00",
+  "after": "967f730",
+  "createdAt": "2026-12-18T10:19:56.574321+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
@@ -49,9 +49,9 @@
       "before": "before/4-removed-tile.png",
       "after": "after/4-removed-tile.png",
       "beforeSHA256": "3f797ff40a2dbac67293d3564583a24814ad29a69486f6e7cccd4d2c8f1c42ba",
-      "afterSHA256": "28ee71f905bf450895c229f88e1f5ac5e8b5c302d9d8e4a9324fb976d2b66811",
+      "afterSHA256": "bee4c2ae32511dfa05869fecc51c061b9ebc18f80d2bf3ab33890a888a673f07",
       "identical": false,
-      "changedPercent": 2.0,
+      "changedPercent": 2.06,
       "diff": "diff/4-removed-tile.png"
     }
   ]
