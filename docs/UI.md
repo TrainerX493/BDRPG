@@ -104,7 +104,7 @@ In **Preview**, choose **Play** to begin at Start with its saved facing. Maps wi
 
 Count the intervals where the floor meets the wall. Each interval marks 0.1 elevation (25 cm by default), and stronger marks show whole units. Guides fade when they’re too small to distinguish.
 
-Walking never edits the project or adds an undo step. The status bar describes the map’s Start, not whether you can play from a different tile.
+Walking never edits the project or adds an undo step. The status bar's start verdict describes the map’s Start, not whether you can play from a different tile; a refused Reload's reason beside it is about the walk.
 
 ### Shortcuts
 
@@ -134,7 +134,7 @@ Click **×** on an inactive tab to close the tab without deleting the map. Closi
 
 The + button adds a map. Right-click a map to open, rename or delete it, or to add one. Adding, renaming and deleting maps are not undo steps: they reach the project file when you save. A project keeps at least one map, and a deleted map's ID is never reused.
 
-The status bar shows the open map, its revision, whether the project has unsaved changes and whether a preview could start from the map's start floor. Undoing a paint made since the last save still shows unsaved changes, because the painted floor's ID stays used and saving would record that.
+The status bar shows the open map, its revision, whether the project has unsaved changes and whether a preview could start from the map's start floor and, after a refused Reload, why Preview kept the earlier map. When the bar is crowded, that reason shortens first; hover it to read it whole, with the way out. Undoing a paint made since the last save still shows unsaved changes, because the painted floor's ID stays used and saving would record that.
 
 ## Camera
 

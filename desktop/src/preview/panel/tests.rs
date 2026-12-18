@@ -413,6 +413,91 @@ fn reload_pauses_on_a_removed_tile_and_teleport_recovers() {
     assert!(h.query_by_label("Reload").is_none());
 }
 
+/// The painted first row of a status-bar text, after checking it lies inside its clip and the
+/// window, with its colour.
+fn painted(h: &Harness<'_, Editor>, label: &str) -> (String, egui::Color32) {
+    let width = h.ctx.content_rect().width();
+    for shape in &h.output().shapes {
+        let egui::Shape::Text(text) = &shape.shape else {
+            continue;
+        };
+        if text.galley.text() == label {
+            let rect = text.visual_bounding_rect();
+            assert!(shape.clip_rect.contains_rect(rect), "{label}: {rect:?}");
+            assert!(rect.right() <= width, "{label}: {rect:?}");
+            let color = text.galley.job.sections[0].format.color;
+            return (text.galley.rows[0].text(), color);
+        }
+    }
+    panic!("Not painted: {label}");
+}
+
+#[test]
+fn a_refused_reload_gives_way_in_a_crowded_status_bar() {
+    use bdrpg::spatial::Elevation;
+    use editor_model::Tool;
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(corridor(root.path(), Some(NodeId(8))));
+    h.get_by_label("Play").click();
+    h.run();
+    h.key_press(Key::ArrowUp);
+    h.run();
+    stroke(&mut h.state_mut().session, Tool::Erase, (3, 1));
+    h.run();
+    h.get_by_label("Reload").click();
+    h.run();
+    let refusal = "Tile Space #10 Removed.";
+    let warn = h.ctx.global_style().visuals.warn_fg_color;
+    let verdict = |h: &Harness<'_, Editor>| {
+        ["Playable from the start", "Start not set"]
+            .into_iter()
+            .find_map(|label| h.query_by_label(label))
+            .unwrap()
+            .rect()
+    };
+    // Alone, the reason is whole, in the warning colour, after the start verdict.
+    assert_eq!(painted(&h, refusal), (refusal.to_owned(), warn));
+
+    // With a read-only elevation and an editor message as well, the reason gives way first.
+    let message = "Could not save, so nothing changed: the folder is read-only";
+    let warning = "Elevation -3276.8 is read-only (edit -1.2 to 1.2)";
+    h.state_mut().session.elevation = Elevation::from_level(i16::MIN);
+    h.state_mut().message = Some(message.into());
+    for (width, scale) in [
+        (1366., 1.),
+        (1280., 1.5),
+        (900., 1.5),
+        (800., 1.),
+        (800., 1.5),
+    ] {
+        h.set_pixels_per_point(scale);
+        h.set_size(egui::vec2(width, 600.) / scale);
+        h.run();
+        let at = format!("{width} at {scale}");
+        assert_eq!(painted(&h, warning).0, warning, "{at}");
+        assert!(!painted(&h, message).0.is_empty(), "{at}");
+        let (row, color) = painted(&h, refusal);
+        assert_eq!(color, warn, "{at}");
+        if width == 1366. {
+            assert_eq!(row, refusal, "{at}");
+        }
+        assert!(
+            h.get_by_label(refusal).rect().left() > verdict(&h).right(),
+            "{at}"
+        );
+        assert!(
+            h.get_by_label(refusal).rect().right() <= h.get_by_label(warning).rect().left(),
+            "{at}"
+        );
+    }
+    // In the narrowest bar the reason is cut short; hovering it shows it whole with the way out.
+    assert_ne!(painted(&h, refusal).0, refusal);
+    h.get_by_label(refusal).hover();
+    h.run_steps(30);
+    assert!(visible(&h, refusal));
+    h.get_by_label(RECOVERY);
+}
+
 #[test]
 fn reload_finishes_a_step_whose_route_was_erased() {
     use editor_model::Tool;

@@ -1120,8 +1120,9 @@ fn select_options(
         endpoint(ui, &mut hi, "Highest elevation");
         selecting.range = Some((lo, hi));
     }
-    // The size and counts sit beside the frame and in the Inspector. Keeping them out of this
-    // bar keeps it on one line at 100%, so choosing Select doesn't move the Map View.
+    // The size and counts sit beside the frame and in the Inspector, not in this bar, so Select's
+    // bar is no taller than Floor's. In a 1366x768 window at 100% both take two lines and Erase,
+    // Wall and Door take one, so switching between those groups moves the Map View by a line.
 }
 
 fn fill_options(ui: &mut egui::Ui, session: &mut Session) {
@@ -1185,31 +1186,33 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
             .style()
             .separator_style(&Default::default(), Default::default())
             .spacing;
+        let gaps = 3
+            + usize::from(editor.play.refusal(session).is_some())
+            + usize::from(warning.is_some())
+            + usize::from(editor.message.is_some());
+        let fixed = width
+            - gaps as f32 * (separator + 2.0 * ui.spacing().item_spacing.x)
+            - revision.size().x
+            - saved.size().x
+            - warning.as_ref().map_or(0.0, |w| w.size().x);
+        // Reserve the map ID and a few letters. Share tight space with the notice,
+        // otherwise leave room for a full ordinary playability verdict.
+        let id = session.map_id().0;
+        let map_min = label(format!("Map {id}: …"), width).size().x.max(88.0);
         // A refused Preview Reload sits next to the start verdict; hovering it gives the way out.
+        // It gives way first in a crowded bar, so the read-only warning and the editor's message
+        // keep the room they had before Reload could be refused.
+        let message_min = if editor.message.is_some() { 40.0 } else { 0.0 };
         let refusal = editor.play.refusal(session).map(|reason| {
             let text = egui::RichText::new(reason).color(ui.visuals().warn_fg_color);
             egui::WidgetText::from(text).into_galley(
                 ui,
                 Some(egui::TextWrapMode::Truncate),
-                (width * 0.4).max(0.0),
+                (width * 0.4).min(fixed - map_min - message_min).max(0.0),
                 egui::FontSelection::Default,
             )
         });
-        let gaps = 3
-            + usize::from(refusal.is_some())
-            + usize::from(warning.is_some())
-            + usize::from(editor.message.is_some());
-        let remaining = width
-            - gaps as f32 * (separator + 2.0 * ui.spacing().item_spacing.x)
-            - revision.size().x
-            - saved.size().x
-            - refusal.as_ref().map_or(0.0, |r| r.size().x)
-            - warning.as_ref().map_or(0.0, |w| w.size().x);
-
-        // Reserve the map ID and a few letters. Share tight space with the notice,
-        // otherwise leave room for a full ordinary playability verdict.
-        let id = session.map_id().0;
-        let map_min = label(format!("Map {id}: …"), width).size().x.max(88.0);
+        let remaining = fixed - refusal.as_ref().map_or(0.0, |r| r.size().x);
         let details = remaining - map_min;
         let message = editor
             .message
