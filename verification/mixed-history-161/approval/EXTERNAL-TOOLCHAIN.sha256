@@ -1,0 +1,5 @@
+983e306459db3e3a1bc6b8452f964440301d4ec4fb2d8fe4d399b14e5edc3bd4  toolchain/bend/bin/bend
+ff90fb27ed19d5c7a6165170f28ad81562bf345b9a9e6134e5c2e326beff9de4  toolchain/bend/bend2/base.bend
+776bfba6f08e9cbebb26fb3d43fa892b80d1d74b0a57698db4bc5d6b5db5b567  toolchain/bend/bend2/bendtt.lean
+e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550  toolchain/lean/bin/lean
+68a45f8329e2d79133cdcc7b1fa494e37844282d7b5f8908ce1deda7cfdf161a  toolchain/lean/bin/leanc

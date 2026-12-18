@@ -1,0 +1,12 @@
+source/admission.bend:1:import Base
+source/admission.bend:2:import ./port.bend as K
+source/declaration.bend:1:import Base
+source/declaration.bend:2:import ./port.bend as K
+source/declaration.bend:3:import ./admission.bend as D
+source/declaration.bend:4:import ./subject.bend as S
+source/declaration.bend:5:import ./reference.bend as R
+source/port.bend:1:import Base
+source/reference.bend:1:import Base
+source/reference.bend:2:import ./port.bend as K
+source/subject.bend:1:import Base
+source/subject.bend:2:import ./port.bend as K
