@@ -2,10 +2,11 @@
 
 [Issue #161][issue] · Initial inventory at [master `91093646`][baseline]
 
-This records what is signed in Bend and what was separately observed in the
-in-memory Rust editor model, including the later [D2 Shared18][d2-public] and
-[D2 Disjoint][d2-disjoint] comparisons. The finite observations do not
-establish [production refinement][boundary].
+This records what is signed in Bend and what was separately observed in
+in-memory Rust Session and kernel checks. It includes the [D2 Shared18][d2-public]
+and [D2 Disjoint][d2-disjoint] comparisons and separate observations of
+selected private history fields. The finite observations do not establish
+[production refinement][boundary].
 
 ## Signed model scope
 
@@ -21,7 +22,9 @@ bytes; the separate sign-offs record authorization for the exact proofs.
 
 ## Finite Rust evidence
 
-The following checks observe public Session results and map state, including
+### Public Session readback
+
+These checks observe public Session results and map state, including
 [Session Undo/Redo readback][session], not internal retained history stacks.
 Revision is observed on the active map;
 undoing to an old revision does not imply that an allocated ID can be reused.
@@ -35,6 +38,14 @@ undoing to an old revision does not imply that an allocated ID can be reused.
 | [D2 Shared18 public comparison][d2-public] | One stock test matched the selected public observations for 14 typed calls and 15 readbacks on D2's exact shared-ID seed. A's facing fork exhausts its Redo; B still restores its pending revision. No Wall Height call is in this tape. |
 | [D2 Disjoint equal-height public comparison][d2-disjoint] | One Linux author stock test matched 13 typed calls and 14 public readbacks on D2's exact Disjoint seed. With B at a different height, A's equal typed Wall Height edit left both maps' pending Redo intact, and each Redo restored its original map-qualified revision. |
 | [#201 map-local allocation][allocate] | A Floor edit forks A's history while B retains its Redo and its own next ID. B restores its original tile and revision, then receives its own next ID. The [separate reviewed control][allocate-review] caught incorrectly shared allocation; it was not a defect observed in the unchanged editor. |
+
+### Private history projections
+
+| Evidence | What was observed |
+|---|---|
+| [#211 Undo label retention at the cap][cap-labels] | After a changed edit, Session trims excess oldest Undo labels using the kernel's actual retained depth at its existing 50-step cap. The extended Floor fixture checks exact ordered private labels at first eviction and exhaustion, and through Redo and a new branch. |
+| [#213 two-map revision order][private-labels] | One below-cap tape directly compares both maps' private current labels and ordered Undo and Redo labels, including for the inactive map. The comparison covers 15 observations across 14 ordinary typed calls. It does not inspect the retained `Dungeon` payloads. |
+| [#214 retained authored payloads][retained-payload] | A separate one-map kernel unit reads wall height, door height, and the exact singleton floor from the current dungeon and ordered retained snapshots. The 3,550 mm snapshot is observed while retained in Redo, then the new branch discards it without restoring it. This test does not read Session revision labels. |
 
 ## Open correspondence boundary
 
@@ -52,9 +63,11 @@ subject uses its own open map. The Disjoint comparison assumes that
 mapping at the typed boundary; it does not show how the editor supplies
 the argument or establish actual editor routing.
 
-The wider issue also needs evidence for private retained frames, native
-input and authority, delayed or invalidated requests, and real routing
-feeding back from execution. Persistence and arbitrary editor histories
+The private label and payload checks observe separate projections. They
+do not establish correspondence between the ordered Session labels and their
+complete retained kernel snapshots. Native input and authority, delayed
+or invalidated requests, and real routing feeding back from execution
+remain outside these checks. Persistence and arbitrary editor histories
 are not established by the signed models or by these finite checks.
 
 [issue]: https://github.com/TrainerX493/BDRPG/issues/161
@@ -74,3 +87,6 @@ are not established by the signed models or by these finite checks.
 [d2-disjoint]: I161-D2-DISJOINT-EQUAL.md
 [allocate]: I161-MAP-LOCAL-TILE-ALLOCATION.md
 [allocate-review]: https://github.com/TrainerX493/BDRPG/pull/201#issuecomment-7831040115
+[cap-labels]: I161-UNDO-LABEL-RETENTION.md
+[private-labels]: I161-PRIVATE-REVISION-ORDER.md
+[retained-payload]: I161-RETAINED-AUTHORED-PAYLOAD.md
