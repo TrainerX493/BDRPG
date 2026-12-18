@@ -20,8 +20,9 @@ bytes; the separate sign-offs record authorization for the exact proofs.
 
 ## Finite Rust evidence
 
-The following checks observe public [Session results and map state][session],
-not internal retained history stacks. Revision is observed on the active map;
+The following checks observe public Session results and map state, including
+[Session Undo/Redo readback][session], not internal retained history stacks.
+Revision is observed on the active map;
 undoing to an old revision does not imply that an allocated ID can be reused.
 
 | Evidence | What was observed |
@@ -34,9 +35,10 @@ undoing to an old revision does not imply that an allocated ID can be reused.
 
 ## Open correspondence boundary
 
-These records do not yet compare public Rust readback with the signed D2
-projection for even one mixed tape on D2's exact shared-ID seed. The
-smallest remaining comparison would relate already-typed results, the open
+A matching public projection of the signed D2 model remains to be defined.
+These records do not compare public Rust readback with such a projection
+for even one mixed tape on D2's exact shared-ID seed. The smallest
+remaining comparison would relate already-typed results, the open
 map, both maps' authored state and history availability, and the active
 revision's map-qualified identity across real history moves. The two
 interfaces differ: [Rust Wall Height takes an explicit map argument][typed],
