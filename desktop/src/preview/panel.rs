@@ -1030,7 +1030,7 @@ fn reload_target(session: &Session, mut player: Player) -> Result<Player, String
         .custom_surfaces()
         .is_empty()
     {
-        return Err("Preview needs a map without custom surfaces. Undo the edit or Stop.".into());
+        return Err("Preview needs a map without custom surfaces. Undo or Redo back to the map you're walking, or Stop.".into());
     }
     let id = player.node.0;
     let facing = player.facing;
@@ -1040,7 +1040,10 @@ fn reload_target(session: &Session, mut player: Player) -> Result<Player, String
         } else {
             format!("No room to stand on Tile Space #{id}.")
         };
-        format!("{problem} Undo the edit, Teleport to another Tile Space or Stop.")
+        format!(
+            "{problem} Undo or Redo back to the map you're walking, \
+             Teleport to another Tile Space or Stop."
+        )
     })?;
     player.facing = facing;
     Ok(player)

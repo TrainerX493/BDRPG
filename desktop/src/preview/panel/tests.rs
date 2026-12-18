@@ -348,7 +348,7 @@ fn reload_pauses_on_a_removed_tile_and_teleport_recovers() {
     h.get_by_label("Tile Space #10 · North · r0");
     assert!(h.query_by_label("Resume").is_some());
     let refusal = "Tile Space #10 was removed. \
-        Undo the edit, Teleport to another Tile Space or Stop.";
+        Undo or Redo back to the map you're walking, Teleport to another Tile Space or Stop.";
     h.get_by_label("Kept r0");
     h.get_by_label(refusal);
     assert!(h.query_by_label("Map edited · showing r0").is_none());
@@ -450,7 +450,7 @@ fn reload_refuses_a_tile_with_no_room_to_stand() {
     h.get_by_label("Kept r0");
     h.get_by_label(
         "No room to stand on Tile Space #8. \
-         Undo the edit, Teleport to another Tile Space or Stop.",
+         Undo or Redo back to the map you're walking, Teleport to another Tile Space or Stop.",
     );
     assert!(h.query_by_label("Resume").is_some());
 }
@@ -491,6 +491,62 @@ fn a_refused_reload_leaves_a_step_in_flight_paused_on_its_revision() {
         walk.pose,
         super::standing_pose(&walk.compiled, walk.player).unwrap()
     );
+}
+
+#[test]
+fn a_further_edit_replaces_a_refusal_with_the_plain_offer() {
+    use editor_model::Tool;
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(corridor(root.path(), Some(NodeId(8))));
+    h.get_by_label("Play").click();
+    h.run();
+    h.key_press(Key::ArrowUp);
+    h.run();
+    stroke(&mut h.state_mut().session, Tool::Erase, (3, 1));
+    h.run();
+    h.get_by_label("Reload").click();
+    h.run();
+    h.get_by_label("Kept r0");
+    // Still on #10, the reason belongs to the map it was about, not the next one.
+    stroke(&mut h.state_mut().session, Tool::Floor, (5, 5));
+    h.run();
+    h.get_by_label("Tile Space #10 · North · r0");
+    assert!(h.query_by_label("Kept r0").is_none());
+    h.get_by_label("Map edited · showing r0");
+}
+
+#[test]
+fn the_recovery_advice_fits_a_tile_space_removed_by_undo() {
+    use editor_model::Tool;
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(corridor(root.path(), Some(NodeId(8))));
+    h.get_by_label("Play").click();
+    h.run();
+    h.key_press(Key::ArrowUp);
+    h.run();
+    let s = &mut h.state_mut().session;
+    stroke(s, Tool::Floor, (3, 0));
+    let ahead = s.map().dungeon().at(Cell::new(3, 0, 0)).unwrap().0;
+    h.run();
+    h.get_by_label("Reload").click();
+    h.run();
+    h.key_press(Key::ArrowUp);
+    h.run();
+    h.get_by_label(&format!("Tile Space #{ahead} · North · r1"));
+    // Undo, not an edit, removes the Tile Space; only Redo can bring it back.
+    assert!(h.state_mut().session.undo());
+    h.run();
+    h.get_by_label("Reload").click();
+    h.run();
+    assert!(!h.state().session.can_undo() && h.state().session.can_redo());
+    h.get_by_label(&format!(
+        "Tile Space #{ahead} was removed. Undo or Redo back to the map you're walking, \
+         Teleport to another Tile Space or Stop."
+    ));
+    assert!(h.state_mut().session.redo());
+    h.run();
+    assert!(h.query_by_label("Reload").is_none());
+    h.get_by_label(&format!("Tile Space #{ahead} · North · r1"));
 }
 
 fn playing(session: &Session, player: Player) -> Playback {
