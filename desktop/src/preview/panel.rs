@@ -335,6 +335,13 @@ fn look_offsets(mode: LookMode, size: egui::Vec2, delta: egui::Vec2) -> (f64, f6
     (yaw, pitch.to_radians())
 }
 
+// What the dock knows about the pointer this frame, beyond egui's own state.
+#[derive(Clone, Copy)]
+struct PointerFacts {
+    cancelled_primary: bool,
+    native_mouse_held: Option<bool>,
+}
+
 struct PausedCommand {
     resume: bool,
     stop: bool,
@@ -601,8 +608,7 @@ impl Walk {
         session: &Session,
         selection: Option<Target>,
         allowed: bool,
-        cancelled_primary: bool,
-        native_mouse_held: Option<bool>,
+        pointer: PointerFacts,
         reload: Option<&egui::Response>,
     ) -> PausedCommand {
         if ui.available_width() < 170. {
@@ -621,7 +627,11 @@ impl Walk {
             .inner;
         let mut buttons = vec![&stop, &resume, &button];
         buttons.extend(reload);
-        let command = self.paused_click(&buttons, allowed && cancelled_primary, native_mouse_held);
+        let command = self.paused_click(
+            &buttons,
+            allowed && pointer.cancelled_primary,
+            pointer.native_mouse_held,
+        );
         let hint = match target {
             Ok(mut player) => {
                 let id = player.node.0;
@@ -930,8 +940,10 @@ impl Playback {
                         session,
                         selection,
                         allow_input,
-                        cancelled_primary,
-                        native_mouse_held,
+                        PointerFacts {
+                            cancelled_primary,
+                            native_mouse_held,
+                        },
                         reload.as_ref(),
                     );
                     return (
