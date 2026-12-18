@@ -211,7 +211,7 @@ fn teleport_needs_a_clear_inspected_tile_and_never_moves_start() {
 }
 
 #[test]
-fn only_a_different_map_project_or_revision_ends_play() {
+fn only_a_different_map_or_project_ends_play() {
     let root = tempfile::tempdir().unwrap();
     let mut h = harness(corridor(root.path(), Some(NodeId(8))));
     let launch = |h: &mut Harness<'_, Editor>| {
@@ -219,29 +219,35 @@ fn only_a_different_map_project_or_revision_ends_play() {
         h.run();
         assert!(h.state().play.running(&h.state().session));
     };
+    let walking = |h: &Harness<'_, Editor>, reload: bool| {
+        assert!(h.state().play.running(&h.state().session));
+        assert!(h.query_by_label("Tile Space #8 · North · r0").is_some());
+        assert_eq!(h.query_by_label("Reload").is_some(), reload);
+        assert_eq!(
+            h.query_by_label("Map edited · showing r0").is_some(),
+            reload
+        );
+    };
     launch(&mut h);
     let s = &mut h.state_mut().session;
     assert!(!s.set_start(NodeId(8)).unwrap());
     assert!(s.set_start(NodeId(300)).is_err());
     h.run();
-    assert!(h.state().play.running(&h.state().session));
+    walking(&h, false);
 
+    // An edit, its undo and its redo each keep the walk on its own revision.
     assert!(h.state_mut().session.set_start(NodeId(10)).unwrap());
-    assert!(!h.state().play.running(&h.state().session));
     h.run();
-    assert!(!h.state().play.active());
-    launch(&mut h);
+    walking(&h, true);
     assert!(h.state_mut().session.undo());
     h.run();
-    assert!(!h.state().play.active());
-    launch(&mut h);
+    walking(&h, false);
     assert!(h.state_mut().session.redo());
     h.run();
-    assert!(!h.state().play.active());
+    walking(&h, true);
 
     assert!(h.state_mut().session.undo());
     h.run();
-    launch(&mut h);
     assert!(h.state_mut().session.open_map(bdrpg::project::MapId(2)));
     assert!(!h.state().play.running(&h.state().session));
     h.run();
@@ -253,6 +259,163 @@ fn only_a_different_map_project_or_revision_ends_play() {
     assert_eq!(fresh.revision(), h.state().session.revision());
     h.state_mut().replace_session(fresh);
     assert!(!h.state().play.active());
+}
+
+fn stroke(session: &mut Session, tool: editor_model::Tool, cell: (i64, i64)) {
+    session.tool = tool;
+    session.begin_stroke((cell.0 as f32 + 0.5, cell.1 as f32 + 0.5));
+    assert!(session.finish_stroke().unwrap());
+}
+
+#[test]
+fn reload_carries_the_walk_to_the_edited_map_without_touching_the_project() {
+    use editor_model::Tool;
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(corridor(root.path(), Some(NodeId(8))));
+    h.get_by_label("Play").click();
+    h.run();
+    h.key_press(Key::ArrowUp);
+    h.run();
+    h.get_by_label("Tile Space #10 · North · r0");
+
+    // Painting a floor ahead doesn't move or restart the walk.
+    let s = &mut h.state_mut().session;
+    let map = s.map_id();
+    stroke(s, Tool::Floor, (3, 0));
+    let edited = s.revision();
+    let ahead = s.map().dungeon().at(Cell::new(3, 0, 0)).unwrap();
+    h.state_mut()
+        .canvas
+        .inspection
+        .select(map, Target::Tile(NodeId(8)));
+    h.run();
+    h.get_by_label("Tile Space #10 · North · r0");
+    h.key_press(Key::ArrowUp);
+    h.run();
+    h.get_by_label("Tile Space #10 · North · r0");
+    assert!(h.state().play.running(&h.state().session));
+
+    h.get_by_label("Reload").click();
+    h.run();
+    h.get_by_label(&format!("Tile Space #10 · North · r{edited}"));
+    assert!(h.query_by_label("Reload").is_none());
+    assert!(h.state().play.running(&h.state().session));
+    h.key_press(Key::ArrowUp);
+    h.run();
+    h.get_by_label(&format!("Tile Space #{} · North · r{edited}", ahead.0));
+
+    // A paused walk stays paused through Reload.
+    h.get_by_label("Pause").click();
+    h.run();
+    stroke(&mut h.state_mut().session, Tool::Floor, (4, 0));
+    h.run();
+    h.get_by_label("Reload").click();
+    h.run();
+    assert!(h.query_by_label("Resume").is_some());
+    let e = h.state();
+    assert_eq!(e.play.walk.as_ref().unwrap().revision, e.session.revision());
+
+    // Walking and reloading leave the edits, history and selection alone.
+    assert_eq!(
+        e.canvas.inspection.current(&e.session),
+        Some(Target::Tile(NodeId(8)))
+    );
+    let s = &mut h.state_mut().session;
+    assert!(s.can_undo() && !s.can_redo());
+    assert!(s.undo() && s.undo() && !s.can_undo());
+    assert_eq!(s.revision(), 0);
+}
+
+#[test]
+fn reload_pauses_on_a_removed_tile_and_teleport_recovers() {
+    use editor_model::Tool;
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(corridor(root.path(), Some(NodeId(8))));
+    h.get_by_label("Play").click();
+    h.run();
+    h.key_press(Key::ArrowUp);
+    h.run();
+    stroke(&mut h.state_mut().session, Tool::Erase, (3, 1));
+    let erased = h.state().session.revision();
+    h.run();
+    h.get_by_label("Reload").click();
+    h.run();
+    // The walk stays where it stood, paused, on its own revision.
+    h.get_by_label("Tile Space #10 · North · r0");
+    assert!(h.query_by_label("Resume").is_some());
+    let refusal = "Kept r0: Tile Space #10 was removed. \
+        Undo the edit, Teleport to another Tile Space or Stop.";
+    h.get_by_label(refusal);
+    assert!(h.query_by_label("Map edited · showing r0").is_none());
+
+    // Undo hides the offer; redo brings back the same explanation.
+    assert!(h.state_mut().session.undo());
+    h.run();
+    assert!(h.query_by_label("Reload").is_none());
+    assert!(h.state_mut().session.redo());
+    h.run();
+    h.get_by_label(refusal);
+
+    // Resume keeps walking the walk's own revision.
+    h.get_by_label("Resume").click();
+    h.run();
+    h.key_press(Key::ArrowDown);
+    h.run();
+    h.get_by_label("Tile Space #8 · North · r0");
+    h.get_by_label("Pause").click();
+    h.run();
+    // A further edit replaces the explanation with the plain offer.
+    stroke(&mut h.state_mut().session, Tool::Floor, (5, 5));
+    h.run();
+    assert!(h.query_by_label_contains("Kept r0").is_none());
+    h.get_by_label("Map edited · showing r0");
+
+    h.get_by_label("Outliner").click();
+    h.run();
+    h.get_by_label("Tile Space #8   (3, 2)").click();
+    h.run();
+    let texture = |h: &Harness<'_, Editor>| {
+        let walk = h.state().play.walk.as_ref().unwrap();
+        walk.view.image.as_ref().unwrap().1.id()
+    };
+    let old_image = texture(&h);
+    h.get_by_label("Teleport").click();
+    h.run();
+    // The same pose on another revision is a new picture.
+    assert_ne!(texture(&h), old_image);
+    let open = h.state().session.revision();
+    assert!(open > erased);
+    h.get_by_label(&format!("Tile Space #8 · North · r{open}"));
+    assert!(h.query_by_label("Reload").is_none());
+}
+
+#[test]
+fn reload_finishes_a_step_whose_route_was_erased() {
+    use editor_model::Tool;
+    let root = tempfile::tempdir().unwrap();
+    let mut e = corridor(root.path(), Some(NodeId(8)));
+    let mut play = playing(
+        &e.session,
+        Player::launch(e.session.compiled(), None).unwrap(),
+    );
+    play.command(&e.session, Control::Forward);
+    let walk = play.walk.as_mut().unwrap();
+    walk.advance(0.);
+    walk.advance(0.1);
+    assert!(walk.motion.is_some());
+    // Erase the step's origin: the old route no longer exists.
+    stroke(&mut e.session, Tool::Erase, (3, 2));
+    play.sync(&e.session);
+    let walk = play.walk.as_mut().unwrap();
+    assert!(walk.motion.is_some());
+    walk.reload(&e.session);
+    assert!(walk.motion.is_none());
+    assert_eq!(walk.revision, e.session.revision());
+    assert_eq!(walk.player.node, NodeId(10));
+    let landed = super::standing_pose(e.session.compiled(), walk.player).unwrap();
+    assert_eq!(walk.pose, landed);
+    walk.advance(1.);
+    assert_eq!(walk.pose, landed);
 }
 
 fn playing(session: &Session, player: Player) -> Playback {
@@ -339,16 +502,16 @@ fn preview_speed_scales_steps_and_stairs_but_not_turns_or_motion_in_progress() {
             play.command(&s, control);
             let walk = play.walk.as_mut().unwrap();
             assert_eq!(walk.player.node, to);
-            walk.advance(map, 0.);
-            walk.advance(map, seconds / 2.);
+            walk.advance(0.);
+            walk.advance(seconds / 2.);
             assert_eq!(
                 walk.pose,
                 Pose::between(map, from, to, link, 0, turn, 0.5).unwrap()
             );
             play.speed = 1.;
-            walk.advance(map, seconds - 0.001);
+            walk.advance(seconds - 0.001);
             assert!(walk.motion.is_some());
-            walk.advance(map, seconds + 0.001);
+            walk.advance(seconds + 0.001);
             assert!(walk.motion.is_none());
         }
     }
@@ -468,21 +631,21 @@ fn plane_camera_launches_stops_turns_and_resumes_on_the_shared_profile() {
     play.command(session, Control::Forward);
     let w = play.walk.as_mut().unwrap();
     assert_eq!(w.player.node, NodeId(2));
-    w.advance(map, 0.);
-    w.advance(map, 0.08);
+    w.advance(0.);
+    w.advance(0.08);
     check(w);
     let hold = w.pose;
     assert!(hold.eye[2] > -1. && hold.eye[2] < 1.);
     play.pause();
     play.command(session, Control::Forward);
     let w = play.walk.as_mut().unwrap();
-    w.advance(map, 4.);
+    w.advance(4.);
     assert_eq!(w.player.node, NodeId(2));
     assert_eq!(w.pose, hold);
     w.set_paused(false);
-    w.advance(map, 6.);
+    w.advance(6.);
     assert_eq!(w.pose, hold);
-    w.advance(map, 6.3);
+    w.advance(6.3);
     check(w);
     assert!(w.motion.is_none());
     let middle = w.pose.eye;
@@ -496,7 +659,7 @@ fn plane_camera_launches_stops_turns_and_resumes_on_the_shared_profile() {
         assert_eq!(w.player.node, NodeId(2));
         assert_eq!(w.player.facing, facing);
         for time in [0., 0.08, 0.2] {
-            w.advance(map, time);
+            w.advance(time);
             assert_eq!(w.pose.eye, middle);
         }
         assert!(w.motion.is_none());
@@ -510,7 +673,7 @@ fn plane_camera_launches_stops_turns_and_resumes_on_the_shared_profile() {
         let w = play.walk.as_mut().unwrap();
         assert_eq!(w.player.node, node);
         for time in [0., 0.12, 0.24, 0.4] {
-            w.advance(map, time);
+            w.advance(time);
             check(w);
         }
         assert_eq!(w.pose.eye[2], z);
@@ -528,20 +691,20 @@ fn pause_freezes_the_in_flight_camera_without_queueing_a_step() {
     let mut play = playing(&s, Player::launch(map, None).unwrap());
     play.command(&s, Control::Forward);
     let walk = play.walk.as_mut().unwrap();
-    walk.advance(map, 0.);
-    walk.advance(map, 0.12);
+    walk.advance(0.);
+    walk.advance(0.12);
     let half = walk.pose;
     assert_eq!(walk.player.node, NodeId(10));
     assert!(walk.motion.is_some());
     play.pause();
     play.command(&s, Control::Back);
     let walk = play.walk.as_mut().unwrap();
-    walk.advance(map, 2.);
+    walk.advance(2.);
     assert_eq!(walk.pose, half);
     walk.set_paused(false);
-    walk.advance(map, 5.);
+    walk.advance(5.);
     assert_eq!(walk.pose, half);
-    walk.advance(map, 6.);
+    walk.advance(6.);
     assert_ne!(walk.pose, half);
     assert_eq!(walk.player.node, NodeId(10));
     assert!(walk.motion.is_none());
@@ -618,8 +781,8 @@ fn teleport_snaps_a_frozen_run_or_turn_to_the_committed_heading() {
         e.play = playing(s, Player::launch(s.compiled(), None).unwrap());
         e.play.command(s, action);
         let walk = e.play.walk.as_mut().unwrap();
-        walk.advance(s.compiled(), 0.);
-        walk.advance(s.compiled(), 0.06);
+        walk.advance(0.);
+        walk.advance(0.06);
         let frozen = walk.pose;
         e.play.pause();
         let mut h = harness(e);
@@ -847,17 +1010,17 @@ fn wall_contact_nudges_only_the_camera_then_returns_exactly() {
         play.command(&s, control);
         let walk = play.walk.as_mut().unwrap();
         let anchor = walk.pose;
-        assert_eq!(walk.camera(map, 0.), anchor);
-        let peak = walk.camera(map, 0.06);
+        assert_eq!(walk.camera(0.), anchor);
+        let peak = walk.camera(0.06);
         assert_eq!(
             (peak.yaw, peak.eye[0], peak.eye[1]),
             (anchor.yaw, anchor.eye[0], anchor.eye[1])
         );
         assert!((peak.eye[2] - anchor.eye[2] - sign * 0.09).abs() < 1e-9);
         assert_eq!(walk.pose, anchor);
-        let returning = walk.camera(map, 0.12);
+        let returning = walk.camera(0.12);
         assert!((returning.eye[2] - anchor.eye[2] - sign * 0.045).abs() < 1e-9);
-        assert_eq!(walk.camera(map, 0.18), anchor);
+        assert_eq!(walk.camera(0.18), anchor);
         assert!(walk.bump.is_none());
         assert_eq!(walk.blocked.as_deref(), Some(reason));
         assert_eq!(walk.player, player);
@@ -872,22 +1035,22 @@ fn wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step() {
     let map = s.compiled();
     let mut play = playing(&s, Player::launch(map, None).unwrap());
     play.command(&s, Control::Forward);
-    play.walk.as_mut().unwrap().advance(map, 0.);
+    play.walk.as_mut().unwrap().advance(0.);
     play.command(&s, Control::Forward);
     let walk = play.walk.as_mut().unwrap();
-    walk.advance(map, 0.12);
-    assert_eq!(walk.camera(map, 0.12), walk.pose);
-    walk.advance(map, 0.24);
+    walk.advance(0.12);
+    assert_eq!(walk.camera(0.12), walk.pose);
+    walk.advance(0.24);
     let landed = walk.pose;
-    assert_eq!(walk.camera(map, 0.24), landed);
-    assert!(walk.camera(map, 0.30).eye[2] < landed.eye[2]);
+    assert_eq!(walk.camera(0.24), landed);
+    assert!(walk.camera(0.30).eye[2] < landed.eye[2]);
     play.pause();
     play.command(&s, Control::Back);
     let walk = play.walk.as_mut().unwrap();
     assert_eq!(walk.blocked.as_deref(), Some("North: exterior wall"));
-    assert_eq!(walk.camera(map, 0.31), landed);
+    assert_eq!(walk.camera(0.31), landed);
     walk.set_paused(false);
-    assert_eq!(walk.camera(map, 0.32), landed);
+    assert_eq!(walk.camera(0.32), landed);
     play.command(&s, Control::Forward);
     assert!(play.walk.as_ref().unwrap().bump.is_some());
     play.command(&s, Control::Back);
@@ -915,13 +1078,13 @@ fn assert_refusal_cue(
     assert_eq!(walk.player, player);
     assert_eq!(walk.pose, anchor);
     assert!(!walk.run_held && walk.motion.is_none());
-    assert_eq!(walk.camera(map, 0.), anchor);
-    let peak = walk.camera(map, 0.06);
+    assert_eq!(walk.camera(0.), anchor);
+    let peak = walk.camera(0.06);
     assert_eq!(peak.yaw, anchor.yaw);
     for (axis, sign) in direction.into_iter().enumerate() {
         assert!((peak.eye[axis] - anchor.eye[axis] - sign * old_reach * 1.5).abs() < 1e-9);
     }
-    assert_eq!(walk.camera(map, 0.19), anchor);
+    assert_eq!(walk.camera(0.19), anchor);
     assert_eq!(walk.pose, anchor);
     assert_eq!(walk.blocked.as_deref(), Some(reason));
     for _ in 0..4 {
@@ -963,8 +1126,8 @@ fn successful_run_stops_and_pulses_once_at_a_missing_route() {
     let walk = play.walk.as_mut().unwrap();
     assert_eq!(walk.player.node, NodeId(10));
     assert!(walk.run_held);
-    walk.advance(map, 0.);
-    walk.advance(map, 1.);
+    walk.advance(0.);
+    walk.advance(1.);
     let arrived = walk.pose;
 
     play.hold_run(session, true);
@@ -972,9 +1135,9 @@ fn successful_run_stops_and_pulses_once_at_a_missing_route() {
     assert_eq!(walk.blocked.as_deref(), Some("North: no path this way"));
     assert!(!walk.run_held);
     assert!(walk.bump.is_some());
-    assert_eq!(walk.camera(map, 1.), arrived);
-    assert!(walk.camera(map, 1.06).eye[2] < arrived.eye[2]);
-    assert_eq!(walk.camera(map, 1.19), arrived);
+    assert_eq!(walk.camera(1.), arrived);
+    assert!(walk.camera(1.06).eye[2] < arrived.eye[2]);
+    assert_eq!(walk.camera(1.19), arrived);
     for _ in 0..4 {
         play.hold_run(session, true);
     }

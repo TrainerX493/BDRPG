@@ -1,4 +1,5 @@
-//! One transient player for the revision on screen. Only the camera interpolates.
+//! One transient player on its own copy of a compiled revision. Only the camera interpolates.
+//! Map edits never move the player: Reload carries the walk to the edited revision.
 mod look_preferences;
 
 use self::look_preferences::{LookMode, LookPreferences};
@@ -59,6 +60,13 @@ impl CameraOptions {
 struct Walk {
     map: MapId,
     revision: u64,
+    // The walk's own revision, kept until Reload or Teleport replaces it.
+    compiled: CompiledMap,
+    // The revision a Reload refused, and why the walk stayed on its own.
+    reload_refused: Option<(u64, String)>,
+    // The open map's revision when the walk last checked it. An edit moves the paused
+    // buttons, so a press that began before it never completes after it.
+    seen: u64,
     player: Player,
     paused: bool,
     run_held: bool,
@@ -327,6 +335,13 @@ fn look_offsets(mode: LookMode, size: egui::Vec2, delta: egui::Vec2) -> (f64, f6
     (yaw, pitch.to_radians())
 }
 
+struct PausedCommand {
+    resume: bool,
+    stop: bool,
+    reload: bool,
+    hint: String,
+}
+
 struct Bump {
     toward: Side,
     started: Option<f64>,
@@ -343,13 +358,14 @@ struct Motion {
 
 impl Walk {
     fn start(session: &Session, player: Player) -> Self {
-        let at = player.node;
-        let heading = i32::from(player.facing.heading().index()) / 8;
-        let pose = Pose::between(session.compiled(), at, at, None, heading, 0, 1.)
-            .expect("launch checked the floor");
+        let compiled = session.compiled().clone();
+        let pose = standing_pose(&compiled, player).expect("launch checked the floor");
         Self {
             map: session.map_id(),
             revision: session.revision(),
+            compiled,
+            reload_refused: None,
+            seen: session.revision(),
             player,
             paused: false,
             run_held: false,
@@ -374,11 +390,50 @@ impl Walk {
         }
     }
 
-    fn current(&self, session: &Session) -> bool {
-        self.map == session.map_id() && self.revision == session.revision()
+    // A walk lives on one map. Edits to it leave the walk on its own revision.
+    fn on_map(&self, session: &Session) -> bool {
+        self.map == session.map_id()
     }
 
-    fn advance(&mut self, map: &CompiledMap, now: f64) {
+    fn outdated(&self, session: &Session) -> bool {
+        self.revision != session.revision()
+    }
+
+    // Why the last Reload refused the map that is open now.
+    fn refusal(&self, session: &Session) -> Option<&str> {
+        self.reload_refused
+            .as_ref()
+            .filter(|(revision, _)| *revision == session.revision())
+            .map(|(_, reason)| reason.as_str())
+    }
+
+    // Carry the player, facing and pause state to the open revision, or pause on the
+    // walk's own revision and explain why the player can't stand there.
+    fn reload(&mut self, session: &Session) {
+        if !self.outdated(session) {
+            return;
+        }
+        // Finish a step or turn at its committed destination: its route may be gone.
+        self.motion = None;
+        self.pose = standing_pose(&self.compiled, self.player)
+            .expect("the player already stands on this compiled revision");
+        match reload_target(session, self.player) {
+            Ok(player) => {
+                let paused = self.paused;
+                *self = Self {
+                    paused,
+                    ..Self::start(session, player)
+                };
+            }
+            Err(reason) => {
+                self.set_paused(true);
+                self.blocked = None;
+                self.reload_refused = Some((session.revision(), reason));
+            }
+        }
+    }
+
+    fn advance(&mut self, now: f64) {
         let Some(motion) = &mut self.motion else {
             return;
         };
@@ -390,7 +445,7 @@ impl Walk {
         }
         let t = (motion.elapsed / motion.duration).min(1.);
         self.pose = Pose::between(
-            map,
+            &self.compiled,
             motion.from.node,
             self.player.node,
             motion.link,
@@ -406,7 +461,7 @@ impl Walk {
 
     // The marker follows the walk, never the nudge. Finish a step or turn before
     // nudging at its destination: its path may be a narrow stair.
-    fn camera(&mut self, map: &CompiledMap, now: f64) -> Pose {
+    fn camera(&mut self, now: f64) -> Pose {
         let Some(bump) = self.bump.as_mut().filter(|_| self.motion.is_none()) else {
             return self.pose;
         };
@@ -417,7 +472,7 @@ impl Walk {
         }
         let t = (elapsed / 0.06).min((0.18 - elapsed) / 0.12).clamp(0., 1.);
         // At most 3/8 of body width, inside the cleared standing footprint.
-        let dims = map.dimensions();
+        let dims = self.compiled.dimensions();
         let reach = 1.5
             * 0.06_f64
                 .min(dims.cell_meters() * 0.03)
@@ -437,14 +492,15 @@ impl Walk {
     // to a different command if the pointer moved again after the release.
     fn paused_click(
         &mut self,
-        buttons: [&egui::Response; 3],
+        buttons: &[&egui::Response],
         cancelled_primary: bool,
         native_mouse_held: Option<bool>,
     ) -> Option<egui::Id> {
         use egui::{Event, Key, PointerButton::Primary};
         let held = self.paused_press.take();
         let button = buttons
-            .into_iter()
+            .iter()
+            .copied()
             .find(|b| b.clicked() || b.is_pointer_button_down_on())?;
         let clicked = button.clicked();
         let pointer_clicked = button.clicked_by(Primary);
@@ -550,7 +606,8 @@ impl Walk {
         allowed: bool,
         cancelled_primary: bool,
         native_mouse_held: Option<bool>,
-    ) -> (bool, bool, String) {
+        reload: Option<&egui::Response>,
+    ) -> PausedCommand {
         if ui.available_width() < 170. {
             ui.spacing_mut().item_spacing.x = 4.;
             ui.spacing_mut().button_padding.x = 3.;
@@ -565,19 +622,23 @@ impl Walk {
                 ui.add_enabled(allowed && target.is_ok(), Button::new("Teleport"))
             })
             .inner;
-        let command = self.paused_click(
-            [&stop, &resume, &button],
-            allowed && cancelled_primary,
-            native_mouse_held,
-        );
+        let mut buttons = vec![&stop, &resume, &button];
+        buttons.extend(reload);
+        let command = self.paused_click(&buttons, allowed && cancelled_primary, native_mouse_held);
         let hint = match target {
             Ok(mut player) => {
                 let id = player.node.0;
                 if command == Some(button.id) {
                     player.facing = self.player.facing;
+                    // Teleport lands on the open revision. Keep the image cache only on the same one.
+                    let view = if self.outdated(session) {
+                        View::default()
+                    } else {
+                        std::mem::take(&mut self.view)
+                    };
                     *self = Self {
                         paused: true,
-                        view: std::mem::take(&mut self.view),
+                        view,
                         ..Self::start(session, player)
                     };
                 }
@@ -592,22 +653,25 @@ impl Walk {
                 }
             }
         };
-        (command == Some(resume.id), command == Some(stop.id), hint)
+        PausedCommand {
+            resume: command == Some(resume.id),
+            stop: command == Some(stop.id),
+            reload: command.is_some() && command == reload.map(|r| r.id),
+            hint,
+        }
     }
 
     fn draw(
         &mut self,
         ui: &mut Ui,
-        session: &Session,
         keys: &Keymap,
         options: CameraOptions,
         allow_look: bool,
         paused_hint: Option<&str>,
     ) {
         let now = ui.input(|i| i.time);
-        let map = session.compiled();
-        self.advance(map, now);
-        let mut camera = options.render_pose(self.camera(map, now), map.dimensions());
+        self.advance(now);
+        let mut camera = options.render_pose(self.camera(now), self.compiled.dimensions());
         let look_mode = options.look_mode;
         if !self.paused && (self.motion.is_some() || self.bump.is_some() || self.run_held) {
             ui.ctx().request_repaint();
@@ -628,9 +692,8 @@ impl Walk {
                     (0., 0.)
                 };
                 camera.yaw += yaw;
-                let rect = self
-                    .view
-                    .show(ui, map, camera, pitch, egui::vec2(w, w * 9. / 16.));
+                let size = egui::vec2(w, w * 9. / 16.);
+                let rect = self.view.show(ui, &self.compiled, camera, pitch, size);
                 if allow_look {
                     self.look.show(ui, rect);
                 }
@@ -731,13 +794,16 @@ impl Playback {
             .map(|error| format!("Preview free-look changed for this session only: {error}"))
     }
 
+    // Switching maps ends the walk. Edits to its map keep it on its own revision.
     pub(crate) fn sync(&mut self, session: &Session) {
-        if self
-            .walk
-            .as_ref()
-            .is_some_and(|walk| !walk.current(session))
-        {
+        let Some(walk) = &mut self.walk else {
+            return;
+        };
+        if !walk.on_map(session) {
             self.walk = None;
+        } else if walk.seen != session.revision() {
+            walk.seen = session.revision();
+            walk.paused_press = None;
         }
     }
 
@@ -748,7 +814,7 @@ impl Playback {
     pub(crate) fn running(&self, session: &Session) -> bool {
         self.walk
             .as_ref()
-            .is_some_and(|walk| walk.current(session) && !walk.paused)
+            .is_some_and(|walk| walk.on_map(session) && !walk.paused)
     }
 
     pub(crate) fn recenter(&mut self) {
@@ -777,14 +843,14 @@ impl Playback {
         let Some(walk) = self
             .walk
             .as_mut()
-            .filter(|s| !s.paused && s.current(session))
+            .filter(|s| !s.paused && s.on_map(session))
         else {
             return;
         };
         let from = walk.player;
         walk.run_held = false;
         // A new press starts at the last committed anchor; no pending action survives Pause.
-        match walk.player.act(session.compiled(), control, |_| true) {
+        match walk.player.act(&walk.compiled, control, |_| true) {
             Ok(link) => {
                 walk.run_held = control == Control::Run;
                 let speed = if walk.run_held {
@@ -832,8 +898,8 @@ impl Playback {
     }
 
     pub(crate) fn marker(&self, ui: &Ui, canvas: &crate::Canvas, session: &Session) {
-        if let Some(walk) = self.walk.as_ref().filter(|w| w.current(session)) {
-            walk.pose.marker(ui, canvas, session.compiled());
+        if let Some(walk) = self.walk.as_ref().filter(|w| w.on_map(session)) {
+            walk.pose.marker(ui, canvas, &walk.compiled);
         }
     }
 
@@ -856,25 +922,41 @@ impl Playback {
             return;
         };
         let paused = walk.paused;
-        let (toggle, stop, paused_hint) = ui
+        let reload = walk
+            .outdated(session)
+            .then(|| reload_row(ui, walk, session));
+        let (toggle, stop, reloaded, paused_hint) = ui
             .horizontal(|ui| {
                 if paused {
-                    let (resume, stop, hint) = walk.paused_controls(
+                    let command = walk.paused_controls(
                         ui,
                         session,
                         selection,
                         allow_input,
                         cancelled_primary,
                         native_mouse_held,
+                        reload.as_ref(),
                     );
-                    return (resume, stop, Some(hint));
+                    return (
+                        command.resume,
+                        command.stop,
+                        command.reload,
+                        Some(command.hint),
+                    );
                 }
                 let pause = press(ui, "Pause", true);
                 let stop = press(ui, "Stop", true);
                 let key = keys.hint(Action::Preview(Control::Run));
                 let hint = format!("Hold {key} to run");
                 ui.add(Label::new(&hint).truncate()).on_hover_text(hint);
-                (pause, stop, None)
+                let reloaded = reload.as_ref().is_some_and(|r| {
+                    let clicked = r.clicked();
+                    if clicked {
+                        r.surrender_focus();
+                    }
+                    clicked
+                });
+                (pause, stop, reloaded, None)
             })
             .inner;
         if stop {
@@ -882,12 +964,14 @@ impl Playback {
             ui.ctx().request_repaint();
             return;
         }
-        if toggle {
+        if reloaded {
+            walk.reload(session);
+            ui.ctx().request_repaint();
+        } else if toggle {
             walk.set_paused(!paused);
         }
         walk.draw(
             ui,
-            session,
             keys,
             CameraOptions {
                 look_mode: self.look_preferences.mode,
@@ -897,6 +981,59 @@ impl Playback {
             paused_hint.as_deref(),
         );
     }
+}
+
+// Offer Reload while the open map differs from the walk's revision.
+fn reload_row(ui: &mut Ui, walk: &Walk, session: &Session) -> egui::Response {
+    ui.horizontal(|ui| {
+        let button = ui.button("Reload").on_hover_text(format!(
+            "Walk the edited map (r{}) from Tile Space #{}, facing {:?}.",
+            session.revision(),
+            walk.player.node.0,
+            walk.player.facing
+        ));
+        let (text, warn) = match walk.refusal(session) {
+            Some(reason) => (format!("Kept r{}: {reason}", walk.revision), true),
+            None => (format!("Map edited · showing r{}", walk.revision), false),
+        };
+        let mut label = egui::RichText::new(&text);
+        if warn {
+            label = label.color(ui.visuals().warn_fg_color);
+        }
+        ui.add(Label::new(label).truncate()).on_hover_text(text);
+        button
+    })
+    .inner
+}
+
+fn reload_target(session: &Session, mut player: Player) -> Result<Player, String> {
+    if !session
+        .map()
+        .dungeon()
+        .layout()
+        .custom_surfaces()
+        .is_empty()
+    {
+        return Err("Preview needs a map without custom surfaces. Undo the edit or Stop.".into());
+    }
+    let id = player.node.0;
+    let facing = player.facing;
+    player = Player::launch(session.compiled(), Some(player.node)).map_err(|reason| {
+        let problem = if reason == "Tile Space not found" {
+            format!("Tile Space #{id} was removed.")
+        } else {
+            format!("No room to stand on Tile Space #{id}.")
+        };
+        format!("{problem} Undo the edit, Teleport to another Tile Space or Stop.")
+    })?;
+    player.facing = facing;
+    Ok(player)
+}
+
+fn standing_pose(map: &CompiledMap, player: Player) -> Result<Pose, &'static str> {
+    let at = player.node;
+    let heading = i32::from(player.facing.heading().index()) / 8;
+    Pose::between(map, at, at, None, heading, 0, 1.)
 }
 
 fn press(ui: &mut Ui, label: &str, enabled: bool) -> bool {

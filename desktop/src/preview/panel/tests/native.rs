@@ -428,7 +428,18 @@ fn native_touch_cancels_a_paused_command_instead_of_retargeting() {
                     .set_start(super::NodeId(2))
                     .unwrap();
                 p.step([end]);
-                assert_eq!(p.playback_state(), None);
+                // The edit keeps the walk on its revision and drops the press it interrupted.
+                assert_eq!(p.playback_state(), Some((1, true)), "{interruption}");
+                let (walk, open) = {
+                    let e = p.editor();
+                    (e.play.walk.as_ref().unwrap().revision, e.session.revision())
+                };
+                assert_ne!(walk, open);
+                p.step([]);
+                p.tap("Teleport", true);
+                assert_eq!(p.playback_state(), Some((3, true)), "teleport after edit");
+                let e = p.editor();
+                assert_eq!(e.play.walk.as_ref().unwrap().revision, open);
                 continue;
             }
             _ => unreachable!(),
