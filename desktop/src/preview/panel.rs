@@ -7,7 +7,7 @@ use super::live::{Control, Player};
 use super::{Pose, View};
 use crate::inspect::Target;
 use crate::shortcuts::{Action, Keymap};
-use bdrpg::dungeon::Dungeon;
+use bdrpg::dungeon::{Dungeon, NodeId};
 use bdrpg::metrics::Dimensions;
 use bdrpg::navigation::{CompiledMap, LinkId};
 use bdrpg::project::MapId;
@@ -62,8 +62,8 @@ struct Walk {
     revision: u64,
     // The walk's own revision, kept until Reload or Teleport replaces it.
     compiled: CompiledMap,
-    // The revision a Reload refused, and why the walk stayed on its own.
-    reload_refused: Option<(u64, String)>,
+    // The revision and Tile Space a Reload refused, and why the walk stayed on its own.
+    reload_refused: Option<(u64, NodeId, String)>,
     // The open map's revision when the walk last checked it. An edit moves the paused
     // buttons, so a press that began before it never completes after it.
     seen: u64,
@@ -406,12 +406,15 @@ impl Walk {
         self.revision != session.revision()
     }
 
-    // Why the last Reload refused the map that is open now.
+    // Why the last Reload refused the map that is open now from where the player stands.
+    // A step elsewhere makes it stale: Reload may well succeed from there.
     fn refusal(&self, session: &Session) -> Option<&str> {
         self.reload_refused
             .as_ref()
-            .filter(|(revision, _)| *revision == session.revision())
-            .map(|(_, reason)| reason.as_str())
+            .filter(|(revision, node, _)| {
+                *revision == session.revision() && *node == self.player.node
+            })
+            .map(|(_, _, reason)| reason.as_str())
     }
 
     // Carry the player, facing and pause state to the open revision, landing a step or
@@ -432,7 +435,7 @@ impl Walk {
             Err(reason) => {
                 self.set_paused(true);
                 self.blocked = None;
-                self.reload_refused = Some((session.revision(), reason));
+                self.reload_refused = Some((session.revision(), self.player.node, reason));
             }
         }
     }
@@ -1019,6 +1022,7 @@ fn reload_row(ui: &mut Ui, walk: &Walk, session: &Session) -> egui::Response {
 }
 
 fn reload_target(session: &Session, mut player: Player) -> Result<Player, String> {
+    // Defensive: Play refuses such maps and no editor edit adds a custom surface today.
     if !session
         .map()
         .dungeon()

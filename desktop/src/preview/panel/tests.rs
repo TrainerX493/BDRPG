@@ -368,6 +368,10 @@ fn reload_pauses_on_a_removed_tile_and_teleport_recovers() {
     h.key_press(Key::ArrowDown);
     h.run();
     h.get_by_label("Tile Space #8 · North · r0");
+    // The reason was about #10; from #8 the plain offer returns.
+    assert!(h.query_by_label("Kept r0").is_none());
+    assert!(h.query_by_label(refusal).is_none());
+    h.get_by_label("Map edited · showing r0");
     h.get_by_label("Pause").click();
     h.run();
     // A further edit replaces the explanation with the plain offer.
@@ -426,6 +430,67 @@ fn reload_finishes_a_step_whose_route_was_erased() {
     assert_eq!(walk.pose, landed);
     walk.advance(1.);
     assert_eq!(walk.pose, landed);
+}
+
+#[test]
+fn reload_refuses_a_tile_with_no_room_to_stand() {
+    use editor_model::Tool;
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(corridor(root.path(), Some(NodeId(8))));
+    h.get_by_label("Play").click();
+    h.run();
+    // A floor four levels up over the walked tile leaves no headroom on it.
+    let s = &mut h.state_mut().session;
+    s.elevation = bdrpg::spatial::Elevation::from_level(4);
+    stroke(s, Tool::Floor, (3, 2));
+    h.run();
+    h.get_by_label("Reload").click();
+    h.run();
+    h.get_by_label("Tile Space #8 · North · r0");
+    h.get_by_label("Kept r0");
+    h.get_by_label(
+        "No room to stand on Tile Space #8. \
+         Undo the edit, Teleport to another Tile Space or Stop.",
+    );
+    assert!(h.query_by_label("Resume").is_some());
+}
+
+#[test]
+fn a_refused_reload_leaves_a_step_in_flight_paused_on_its_revision() {
+    use editor_model::Tool;
+    let root = tempfile::tempdir().unwrap();
+    let mut e = corridor(root.path(), Some(NodeId(8)));
+    let mut play = playing(
+        &e.session,
+        Player::launch(e.session.compiled(), None).unwrap(),
+    );
+    play.command(&e.session, Control::Forward);
+    let walk = play.walk.as_mut().unwrap();
+    walk.advance(0.);
+    walk.advance(0.1);
+    let mid = walk.pose;
+    walk.blocked = Some("stale hint".into());
+    // Erase the step's destination, #10, mid-step.
+    stroke(&mut e.session, Tool::Erase, (3, 1));
+    play.sync(&e.session);
+    let walk = play.walk.as_mut().unwrap();
+    walk.reload(&e.session);
+    assert!(walk.paused);
+    assert!(walk.blocked.is_none());
+    assert!(walk.motion.is_some(), "a refused Reload keeps the step");
+    assert_eq!((walk.pose, walk.revision), (mid, 0));
+    walk.advance(5.);
+    assert_eq!(walk.pose, mid, "paused");
+    // Resume finishes it on the walk's own revision.
+    walk.set_paused(false);
+    walk.advance(6.);
+    walk.advance(7.);
+    assert!(walk.motion.is_none());
+    assert_eq!(walk.player.node, NodeId(10));
+    assert_eq!(
+        walk.pose,
+        super::standing_pose(&walk.compiled, walk.player).unwrap()
+    );
 }
 
 fn playing(session: &Session, player: Player) -> Playback {
