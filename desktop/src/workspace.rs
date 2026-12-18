@@ -200,6 +200,20 @@ fn collapsed_strip(ui: &mut egui::Ui, icon: &str, hint: &str) -> bool {
 
 /// A titled strip across the panel, with optional buttons on its right.
 fn header(ui: &mut egui::Ui, title: &str, right: impl FnOnce(&mut egui::Ui)) {
+    header_row(
+        ui,
+        |ui| {
+            ui.strong(title);
+        },
+        right,
+    );
+}
+
+fn header_row(
+    ui: &mut egui::Ui,
+    title: impl FnOnce(&mut egui::Ui),
+    right: impl FnOnce(&mut egui::Ui),
+) {
     egui::Frame::new()
         .fill(if ui.visuals().dark_mode {
             HEADER
@@ -210,7 +224,7 @@ fn header(ui: &mut egui::Ui, title: &str, right: impl FnOnce(&mut egui::Ui)) {
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
-                ui.strong(title);
+                title(ui);
                 ui.with_layout(Layout::right_to_left(Align::Center), right);
             });
         });
@@ -736,12 +750,22 @@ fn right_column(
         if live {
             ui.take_available_height();
         }
-        header(ui, "Preview", |ui| {
-            *collapse = ui
-                .small_button("\u{25b6}")
-                .on_hover_text("Hide Preview, Inspector and Diagnostics")
-                .clicked();
-        });
+        header_row(
+            ui,
+            |ui| {
+                if editor.tour.is_some() {
+                    ui.strong("Preview");
+                } else {
+                    editor.play.camera_menu(ui);
+                }
+            },
+            |ui| {
+                *collapse = ui
+                    .small_button("\u{25b6}")
+                    .on_hover_text("Hide Preview, Inspector and Diagnostics")
+                    .clicked();
+            },
+        );
         if let Some(tour) = &mut editor.tour {
             tour.show(ui, editor.session.compiled());
             return;

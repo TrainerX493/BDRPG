@@ -7,6 +7,7 @@ use super::{Pose, View};
 use crate::inspect::Target;
 use crate::shortcuts::{Action, Keymap};
 use bdrpg::dungeon::Dungeon;
+use bdrpg::metrics::Dimensions;
 use bdrpg::navigation::{CompiledMap, LinkId};
 use bdrpg::project::MapId;
 use bdrpg::spatial::Side;
@@ -18,6 +19,7 @@ pub(crate) struct Playback {
     walk: Option<Walk>,
     speed: f64,
     look_preferences: LookPreferences,
+    lower_camera: bool,
     pointer: PreviewPointer,
     native_mouse_held: Option<bool>,
 }
@@ -28,9 +30,29 @@ impl Default for Playback {
             walk: None,
             speed: 1.,
             look_preferences: LookPreferences::default(),
+            lower_camera: false,
             pointer: PreviewPointer::default(),
             native_mouse_held: None,
         }
+    }
+}
+
+#[derive(Clone, Copy)]
+struct CameraOptions {
+    look_mode: LookMode,
+    lower: bool,
+}
+
+impl CameraOptions {
+    fn render_pose(self, mut pose: Pose, dimensions: Dimensions) -> Pose {
+        if self.lower {
+            let eye_above_floor = f64::from(dimensions.eye_mm) / 1000.;
+            // Keep the next flat tile's centre in a level 16:9 view, without
+            // raising an eye that is already lower or changing the walk pose.
+            let low_eye = 0.375 * dimensions.cell_meters();
+            pose.eye[1] -= (eye_above_floor - low_eye).max(0.);
+        }
+        pose
     }
 }
 
@@ -578,13 +600,15 @@ impl Walk {
         ui: &mut Ui,
         session: &Session,
         keys: &Keymap,
-        look_mode: LookMode,
+        options: CameraOptions,
         allow_look: bool,
         paused_hint: Option<&str>,
     ) {
         let now = ui.input(|i| i.time);
-        self.advance(session.compiled(), now);
-        let mut camera = self.camera(session.compiled(), now);
+        let map = session.compiled();
+        self.advance(map, now);
+        let mut camera = options.render_pose(self.camera(map, now), map.dimensions());
+        let look_mode = options.look_mode;
         if !self.paused && (self.motion.is_some() || self.bump.is_some() || self.run_held) {
             ui.ctx().request_repaint();
         }
@@ -604,13 +628,9 @@ impl Walk {
                     (0., 0.)
                 };
                 camera.yaw += yaw;
-                let rect = self.view.show(
-                    ui,
-                    session.compiled(),
-                    camera,
-                    pitch,
-                    egui::vec2(w, w * 9. / 16.),
-                );
+                let rect = self
+                    .view
+                    .show(ui, map, camera, pitch, egui::vec2(w, w * 9. / 16.));
                 if allow_look {
                     self.look.show(ui, rect);
                 }
@@ -647,6 +667,20 @@ impl Walk {
 impl Playback {
     pub(crate) fn set_native_mouse_held(&mut self, mouse_held: Option<bool>) {
         self.native_mouse_held = mouse_held;
+    }
+
+    pub(crate) fn camera_menu(&mut self, ui: &mut Ui) {
+        let button = Button::new(egui::RichText::new("Preview").strong()).small();
+        let (response, _) = egui::containers::menu::MenuButton::from_button(button).ui(ui, |ui| {
+            let choice = ui
+                .checkbox(&mut self.lower_camera, "Lower camera")
+                .on_hover_text("Show more floor directly ahead.");
+            if choice.changed() {
+                choice.surrender_focus();
+                ui.close();
+            }
+        });
+        response.on_hover_text("Preview options");
     }
 
     pub(crate) fn speed_menu(&mut self, ui: &mut Ui) {
@@ -855,7 +889,10 @@ impl Playback {
             ui,
             session,
             keys,
-            self.look_preferences.mode,
+            CameraOptions {
+                look_mode: self.look_preferences.mode,
+                lower: self.lower_camera,
+            },
             allow_input,
             paused_hint.as_deref(),
         );
@@ -1023,3 +1060,6 @@ mod tests;
 
 #[cfg(test)]
 mod look_checks;
+
+#[cfg(test)]
+mod camera_checks;
