@@ -1,4 +1,4 @@
-use super::{Control, Playback, Player, Walk};
+use super::{Control, Playback, Player, Walk, RECOVERY};
 use crate::inspect::Target;
 use crate::Editor;
 use bdrpg::dungeon::{Dungeon, Edit, NodeId};
@@ -347,11 +347,21 @@ fn reload_pauses_on_a_removed_tile_and_teleport_recovers() {
     // The walk stays where it stood, paused, on its own revision.
     h.get_by_label("Tile Space #10 · North · r0");
     assert!(h.query_by_label("Resume").is_some());
-    let refusal = "Tile Space #10 was removed. \
-        Undo or Redo back to the map you're walking, Teleport to another Tile Space or Stop.";
+    let refusal = "Tile Space #10 Removed.";
     h.get_by_label("Kept r0");
-    h.get_by_label(refusal);
+    // The reason sits at the bottom, under the status line, and its hover says how to recover.
+    let below = h.get_by_label(refusal).rect().top();
+    assert!(
+        below
+            >= h.get_by_label("Tile Space #10 · North · r0")
+                .rect()
+                .bottom()
+    );
+    assert!(below >= h.get_by_label("Resume").rect().bottom());
     assert!(h.query_by_label("Map edited · showing r0").is_none());
+    h.get_by_label(refusal).hover();
+    h.run_steps(30);
+    h.get_by_label(RECOVERY);
 
     // Undo hides the offer; redo brings back the same explanation.
     assert!(h.state_mut().session.undo());
@@ -448,10 +458,7 @@ fn reload_refuses_a_tile_with_no_room_to_stand() {
     h.run();
     h.get_by_label("Tile Space #8 · North · r0");
     h.get_by_label("Kept r0");
-    h.get_by_label(
-        "No room to stand on Tile Space #8. \
-         Undo or Redo back to the map you're walking, Teleport to another Tile Space or Stop.",
-    );
+    h.get_by_label("No room to stand on Tile Space #8.");
     assert!(h.query_by_label("Resume").is_some());
 }
 
@@ -539,10 +546,9 @@ fn the_recovery_advice_fits_a_tile_space_removed_by_undo() {
     h.get_by_label("Reload").click();
     h.run();
     assert!(!h.state().session.can_undo() && h.state().session.can_redo());
-    h.get_by_label(&format!(
-        "Tile Space #{ahead} was removed. Undo or Redo back to the map you're walking, \
-         Teleport to another Tile Space or Stop."
-    ));
+    h.get_by_label(&format!("Tile Space #{ahead} Removed."));
+    // The advice on hover still fits: only Redo brings it back.
+    assert!(RECOVERY.contains("Undo or Redo"));
     assert!(h.state_mut().session.redo());
     h.run();
     assert!(h.query_by_label("Reload").is_none());
@@ -1075,6 +1081,21 @@ fn live_dock_does_not_shrink_each_time_the_camera_moves() {
         h.key_press(Key::ArrowRight);
         h.run();
         assert_eq!(dock(&h), first);
+    }
+}
+
+#[test]
+fn inspector_starts_halfway_down_while_walking() {
+    for scale in [1., 1.5] {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = harness_at(corridor(root.path(), Some(NodeId(8))), scale);
+        let idle = h.get_by_label("Inspector").rect().top();
+        h.get_by_label("Play").click();
+        h.run();
+        let half = h.ctx.content_rect().height() / 2.;
+        let top = h.get_by_label("Inspector").rect().top();
+        assert!((top - half).abs() <= 12., "{top} against {half} at {scale}");
+        assert!(top > idle + 40., "{top} after {idle} at {scale}");
     }
 }
 

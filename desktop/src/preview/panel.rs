@@ -678,6 +678,7 @@ impl Walk {
         options: CameraOptions,
         allow_look: bool,
         paused_hint: Option<&str>,
+        refusal: Option<&str>,
     ) {
         let now = ui.input(|i| i.time);
         self.advance(now);
@@ -716,8 +717,17 @@ impl Walk {
         ui.add(Label::new(&status).truncate()).on_hover_text(status);
         if self.paused {
             ui.add(Label::new(paused_hint.unwrap_or("Paused")).truncate());
-            return;
+        } else {
+            self.controls_hint(ui, keys);
         }
+        // A refused Reload's reason sits at the bottom; hovering it gives the way out.
+        if let Some(reason) = refusal {
+            let warning = egui::RichText::new(reason).color(ui.visuals().warn_fg_color);
+            ui.add(Label::new(warning).wrap()).on_hover_text(RECOVERY);
+        }
+    }
+
+    fn controls_hint(&self, ui: &mut Ui, keys: &Keymap) {
         let hint = |c| keys.hint(Action::Preview(c));
         let controls = format!(
             "{}/{} move · {}/{} turn",
@@ -982,6 +992,7 @@ impl Playback {
         } else if toggle {
             walk.set_paused(!paused);
         }
+        let refusal = walk.refusal(session).map(str::to_owned);
         walk.draw(
             ui,
             keys,
@@ -991,6 +1002,7 @@ impl Playback {
             },
             allow_input,
             paused_hint.as_deref(),
+            refusal.as_deref(),
         );
     }
 }
@@ -1014,12 +1026,12 @@ fn reload_row(ui: &mut Ui, walk: &Walk, session: &Session) -> egui::Response {
             button
         })
         .inner;
-    // The reason wraps on its own line, so the panel's width never hides the way out.
-    if let Some(reason) = refusal {
-        ui.add(Label::new(egui::RichText::new(reason).color(ui.visuals().warn_fg_color)).wrap());
-    }
     button
 }
+
+// How to get out of a refused Reload, shown when hovering its reason.
+const RECOVERY: &str = "Undo or Redo back to the map you're walking, \
+                        Teleport to another Tile Space or Stop.";
 
 fn reload_target(session: &Session, mut player: Player) -> Result<Player, String> {
     // Defensive: Play refuses such maps and no editor edit adds a custom surface today.
@@ -1030,20 +1042,16 @@ fn reload_target(session: &Session, mut player: Player) -> Result<Player, String
         .custom_surfaces()
         .is_empty()
     {
-        return Err("Preview needs a map without custom surfaces. Undo or Redo back to the map you're walking, or Stop.".into());
+        return Err("Custom surfaces can't be walked.".into());
     }
     let id = player.node.0;
     let facing = player.facing;
     player = Player::launch(session.compiled(), Some(player.node)).map_err(|reason| {
-        let problem = if reason == "Tile Space not found" {
-            format!("Tile Space #{id} was removed.")
+        if reason == "Tile Space not found" {
+            format!("Tile Space #{id} Removed.")
         } else {
             format!("No room to stand on Tile Space #{id}.")
-        };
-        format!(
-            "{problem} Undo or Redo back to the map you're walking, \
-             Teleport to another Tile Space or Stop."
-        )
+        }
     })?;
     player.facing = facing;
     Ok(player)

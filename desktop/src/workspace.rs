@@ -738,8 +738,11 @@ fn right_column(
         dock.resizable(false)
             .exact_size((ui.available_width() * 9. / 16. + 58.).min(max))
     } else if live {
+        // While walking, Preview takes the column down to half the window, so Inspector
+        // starts halfway down the screen.
+        let half = ui.ctx().content_rect().height() * 0.5 - ui.cursor().top();
         dock.resizable(true)
-            .default_size((ui.available_width() * 9. / 16. + 98.).min(max))
+            .default_size(half.clamp(150.0_f32.min(max), max))
             .size_range(150.0_f32.min(max)..=max)
     } else {
         dock.resizable(true)
