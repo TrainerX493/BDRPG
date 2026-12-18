@@ -5,10 +5,11 @@ Each shard's results are a folder that holds run.json and the mutants.out folder
 `cargo mutants -o FOLDER` writes. The workflow writes run.json before cargo-mutants starts, with a
 null status, and again after it stops:
 
-    {"shard": 1, "shards": 8, "status": 2, "budget_minutes": 100}
+    {"shard": 1, "shards": 8, "status": 2, "budget_minutes": 100, "minutes": 43}
 
 `shard` counts from 1. `status` is cargo-mutants' exit status, 124 (or 137) when `timeout` stopped
-it at the shard's time budget, or null when the job ended before cargo-mutants did. mutants.json
+it at the shard's time budget, or null when the job ended before cargo-mutants did. `minutes` is how
+long cargo-mutants ran, rounded up, or null (or absent) when unknown. mutants.json
 lists every mutant the shard was given, and the caught, missed, timeout and unviable lists grow as
 each mutant finishes, so a stopped shard still reports what it finished.
 
@@ -16,6 +17,8 @@ Give shard folders as arguments, or --root DIR to use every folder under DIR tha
 (however the artifacts were unpacked). With --shards N, a shard with no folder is reported as
 missing, and every run.json must name the same count. A folder without a readable run.json is
 reported, not skipped. Exits 1 when anything is missing, unreadable, stopped, failed or short.
+A shard that finished but used more than NEAR of its budget gets a note, so shards can be added
+before one runs out; that alone doesn't fail.
 """
 import argparse
 import json
@@ -30,12 +33,14 @@ RESULTS = {0, 2, 3}
 # 124: `timeout` sent SIGINT at the budget. 137: it had to send SIGKILL as well.
 STOPPED = {124, 137}
 NAME = re.compile(r"^(.*?):(\d+):(\d+): (.*)$")
+NEAR = 0.7
 
 
 def read_lines(path):
     if not path.is_file():
         return None
-    return [line for line in path.read_text().splitlines() if line.strip()]
+    # A torn last line can hold a broken character; it still counts as one line.
+    return [line for line in path.read_text(errors="replace").splitlines() if line.strip()]
 
 
 def read_shard(folder):
@@ -46,6 +51,7 @@ def read_shard(folder):
         "shards": int(run["shards"]),
         "status": None if status is None else int(status),
         "budget": int(run["budget_minutes"]),
+        "minutes": None if run.get("minutes") is None else int(run["minutes"]),
         "lists": {kind: read_lines(folder / "mutants.out" / f"{kind}.txt") for kind in KINDS},
     }
     try:
@@ -55,6 +61,10 @@ def read_shard(folder):
     shard["finished"] = sum(len(lines or []) for lines in shard["lists"].values())
     if shard["status"] is None:
         shard["state"] = "unfinished"
+    elif shard["status"] == 137 and shard["minutes"] is not None and shard["minutes"] < shard["budget"]:
+        # Killed before `timeout` sent anything, such as by the out-of-memory killer. 124 comes
+        # only from `timeout` itself, at the budget.
+        shard["state"] = "killed"
     elif shard["status"] in STOPPED:
         shard["state"] = "stopped"
     elif shard["status"] not in RESULTS:
@@ -70,6 +80,9 @@ def describe(shard):
     given = "?" if shard["given"] is None else shard["given"]
     if shard["state"] == "stopped":
         return f"stopped at its {shard['budget']}-minute budget after {shard['finished']} of {given}"
+    if shard["state"] == "killed":
+        return (f"was stopped with exit status {shard['status']} after {shard['minutes']} minutes, "
+                f"before its {shard['budget']}-minute budget, after {shard['finished']} of {given}")
     if shard["state"] == "unfinished":
         return (f"the job ended before cargo-mutants did (cancelled or out of time), "
                 f"after {shard['finished']} of {given}")
@@ -91,6 +104,8 @@ def report(shards, unreadable, expected, out):
     seen = {s["shard"] for s in shards}
     missing = [k for k in range(1, expected + 1) if k not in seen] if expected else []
     problems = [s for s in shards if s["state"] != "complete"]
+    near = [s for s in shards if s["state"] == "complete" and s["minutes"] is not None
+            and s["minutes"] > NEAR * s["budget"]]
     total = expected or len(shards)
     single = len(shards) == 1 and not expected and not unreadable
 
@@ -115,9 +130,13 @@ def report(shards, unreadable, expected, out):
     else:
         out.write(f"All {total} shards finished every mutant they were given.\n\n")
 
+    for s in near:
+        out.write(f"**Near the budget:** shard {s['shard']} took {s['minutes']} of its {s['budget']} minutes. "
+                  "Add shards before one runs out (see WORKFLOW.md).\n\n")
+
     if shards:
-        out.write("| Shard | Exit status | Finished | Caught | Missed | Timed out | Unviable |\n")
-        out.write("|---|---|---|---|---|---|---|\n")
+        out.write("| Shard | Exit status | Finished | Caught | Missed | Timed out | Unviable | Minutes |\n")
+        out.write("|---|---|---|---|---|---|---|---|\n")
         sums = dict.fromkeys(("finished", "given") + KINDS, 0)
         for s in shards:
             cells = []
@@ -129,11 +148,12 @@ def report(shards, unreadable, expected, out):
             sums["given"] += s["given"] or 0
             given = "?" if s["given"] is None else s["given"]
             status = "none" if s["status"] is None else s["status"]
+            minutes = "?" if s["minutes"] is None else s["minutes"]
             out.write(f"| {s['shard']} of {s['shards']} | {status} | {s['finished']} of {given} | "
-                      + " | ".join(cells) + " |\n")
+                      + " | ".join(cells) + f" | {minutes} |\n")
         if len(shards) > 1:
             out.write(f"| **All** | | **{sums['finished']} of {sums['given']}** | "
-                      + " | ".join(f"**{sums[k]}**" for k in KINDS) + " |\n")
+                      + " | ".join(f"**{sums[k]}**" for k in KINDS) + " | |\n")
 
     survivors = sorted((line for s in shards for line in (s["lists"]["missed"] or [])), key=survivor_order)
     if survivors:

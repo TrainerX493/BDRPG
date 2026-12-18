@@ -22,12 +22,14 @@ class Report(unittest.TestCase):
     def tearDown(self):
         self.dir.cleanup()
 
-    def shard(self, shard, shards=2, status=0, given=3, budget=100, folder=None, **lists):
+    def shard(self, shard, shards=2, status=0, given=3, budget=100, folder=None, minutes=..., **lists):
         """Write one shard's folder: run.json, and a mutants.out with `given` mutants and `lists`."""
+        if minutes is ...:
+            minutes = budget + 5 if status in (124, 137) else 30
         folder = folder or self.root / f"shard-{shard}"
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "run.json").write_text(json.dumps(
-            {"shard": shard, "shards": shards, "status": status, "budget_minutes": budget}))
+            {"shard": shard, "shards": shards, "status": status, "budget_minutes": budget, "minutes": minutes}))
         out = folder / "mutants.out"
         out.mkdir()
         if given is not None:
@@ -213,6 +215,52 @@ class Report(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("- Shard 1: the job ended before cargo-mutants did (cancelled or out of time), after 1 of 4", out)
         self.assertIn("| 1 of 2 | none | 1 of 4 |", out)
+
+    def test_shard_near_its_budget_gets_a_note_but_passes(self):
+        a = self.shard(1, minutes=80, caught=[mutant(0), mutant(1), mutant(2)])
+        b = self.shard(2, minutes=70, caught=[mutant(0), mutant(1), mutant(2)])
+        status, out, err = self.run_tool("--shards", 2, a, b)
+        self.assertEqual(status, 0, err)
+        self.assertIn("All 2 shards finished every mutant they were given.", out)
+        self.assertIn("**Near the budget:** shard 1 took 80 of its 100 minutes.", out)
+        self.assertNotIn("shard 2 took", out)
+        self.assertIn("| 1 of 2 | 0 | 3 of 3 | 3 | not produced | not produced | not produced | 80 |", out)
+
+    def test_shard_well_inside_its_budget_gets_no_note(self):
+        a = self.shard(1, minutes=30, caught=[mutant(0), mutant(1), mutant(2)])
+        status, out, err = self.run_tool(a)
+        self.assertEqual(status, 0, err)
+        self.assertNotIn("Near the budget", out)
+        self.assertIn("| 30 |", out)
+
+    def test_kill_before_the_budget_is_not_called_a_budget_stop(self):
+        a = self.shard(1, status=137, given=4, minutes=20, caught=[mutant(0)])
+        status, out, _ = self.run_tool(a)
+        self.assertEqual(status, 1)
+        self.assertIn("- Shard 1: was stopped with exit status 137 after 20 minutes, "
+                      "before its 100-minute budget, after 1 of 4", out)
+        self.assertNotIn("stopped at its", out)
+
+    def test_kill_after_the_budget_is_a_budget_stop(self):
+        a = self.shard(1, status=137, given=4, minutes=105, caught=[mutant(0)])
+        _, out, _ = self.run_tool(a)
+        self.assertIn("- Shard 1: stopped at its 100-minute budget after 1 of 4", out)
+
+    def test_run_json_without_minutes(self):
+        a = self.shard(1, caught=[mutant(0), mutant(1), mutant(2)])
+        run = json.loads((a / "run.json").read_text())
+        del run["minutes"]
+        (a / "run.json").write_text(json.dumps(run))
+        status, out, err = self.run_tool(a)
+        self.assertEqual(status, 0, err)
+        self.assertIn("| 1 of 2 | 0 | 3 of 3 | 3 | not produced | not produced | not produced | ? |", out)
+
+    def test_broken_character_in_a_list_still_counts(self):
+        a = self.shard(1, status=2, given=2, caught=[mutant(0)])
+        (a / "mutants.out" / "missed.txt").write_bytes(b"src/lib.rs:1:1: half\xff")
+        status, out, err = self.run_tool(a)
+        self.assertEqual(status, 0, err)
+        self.assertIn("| 1 of 2 | 2 | 2 of 2 | 1 | 1 |", out)
 
     def test_survivors_sort_by_file_then_line_number(self):
         names = ["src/b.rs:118:5: x", "src/b.rs:40:9: y", "src/a.rs:200:1: z", "src/b.rs:40:10: w"]

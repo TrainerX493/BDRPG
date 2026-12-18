@@ -18,10 +18,11 @@ on:
 permissions:
   contents: read
 
-# A newer run on the same branch replaces an older one.
+# A newer push to a pull request replaces its older run. On master, a run started by hand
+# waits for the weekly one instead of cancelling it.
 concurrency:
   group: mutants-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # The mutants are split into shards that run side by side, so each job stays well under its
@@ -72,16 +73,18 @@ jobs:
           SHARD_COUNT: ${{ strategy.job-total }}
         run: |
           mkdir -p mutants-shard
+          # status and minutes are null until cargo-mutants stops; minutes round up.
           record() {
-            printf '{"shard": %d, "shards": %d, "status": %s, "budget_minutes": %d}\n' \
-              "$SHARD" "$SHARD_COUNT" "$1" "$BUDGET_MINUTES" > mutants-shard/run.json
+            printf '{"shard": %d, "shards": %d, "status": %s, "budget_minutes": %d, "minutes": %s}\n' \
+              "$SHARD" "$SHARD_COUNT" "$1" "$BUDGET_MINUTES" "$2" > mutants-shard/run.json
           }
-          record null
+          record null null
+          start=$SECONDS
           status=0
           timeout --signal=INT --kill-after=5m "${BUDGET_MINUTES}m" \
             cargo mutants --workspace --jobs 2 --cargo-arg=--locked --output mutants-shard \
               --shard "$((SHARD - 1))/$SHARD_COUNT" --sharding round-robin || status=$?
-          record "$status"
+          record "$status" "$(( (SECONDS - start + 59) / 60 ))"
           python3 -IB tools/mutants-report.py mutants-shard >> "$GITHUB_STEP_SUMMARY"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
