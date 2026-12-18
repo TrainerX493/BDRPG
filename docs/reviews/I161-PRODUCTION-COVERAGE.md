@@ -1,10 +1,10 @@
 # #161 editor transaction correspondence and coverage
 
-[Issue #161][issue] · Evidence inventory at [master `91093646`][baseline]
+[Issue #161][issue] · Initial inventory at [master `91093646`][baseline]
 
 This records what is signed in Bend and what was separately observed in the
-in-memory Rust editor model. It adds no result and does not establish
-[production refinement][boundary] or close #161.
+in-memory Rust editor model, including the later [D2 comparison][d2-public].
+The finite observations do not establish [production refinement][boundary].
 
 ## Signed model scope
 
@@ -31,20 +31,23 @@ undoing to an old revision does not imply that an allocated ID can be reused.
 | [Undo cap][cap] and [two-map boundary readback][branch] | The single-map Floor test commits 51 edits and leaves exactly 50 Undos, with IDs still reserved. The two-map Wall Height test starts at 49 past entries plus one Redo: A's new branch keeps the oldest frame reachable, and B's real Redo restores its own retained values and revisions. |
 | [#193 independent Rust reference][disjoint] | 24 deterministic two-map episodes with disjoint Tile Space IDs: 528 typed calls and 552 public comparisons, including changed, equal and refused edits and actual Undo/Redo on both maps. This compares with a Rust reference, not the signed D2 model. |
 | [#198 shared ID][shared] | Both maps have their own Tile Space #18. In one successful typed trace, Start and facing edits affect the open map. The peer's pending Redo still restores its earlier turn at the original revision. |
+| [D2 Shared18 public comparison][d2-public] | One stock test matched the selected public observations for 14 typed calls and 15 readbacks on D2's exact shared-ID seed. A's facing fork exhausts its Redo; B still restores its pending revision. No Wall Height call is in this tape. |
 | [#201 map-local allocation][allocate] | A Floor edit forks A's history while B retains its Redo and its own next ID. B restores its original tile and revision, then receives its own next ID. The [separate reviewed control][allocate-review] caught incorrectly shared allocation; it was not a defect observed in the unchanged editor. |
 
 ## Open correspondence boundary
 
-A matching public projection of the signed D2 model remains to be defined.
-These records do not compare public Rust readback with such a projection
-for even one mixed tape on D2's exact shared-ID seed. The smallest
-remaining comparison would relate already-typed results, the open
-map, both maps' authored state and history availability, and the active
-revision's map-qualified identity across real history moves. The two
+The [D2 comparison][d2-public] matches Rust against one public projection
+of the signed model: exact typed results, the open map, both maps' current
+authored records and history availability, and the active revision's
+map-qualified identity. It does not compare private retained frames,
+inactive revision labels, or dispatch receipts, and it does not establish
+correspondence for other tapes.
+
+The new tape contains no Wall Height call. At that boundary, the two
 interfaces differ: [Rust Wall Height takes an explicit map argument][typed],
 while D2's subject uses its own open map. A correspondence claim must
 account for how that argument is supplied, not assume that the modeled
-target proves actual editor routing. No new comparison is reported here.
+target proves actual editor routing.
 
 The wider issue also needs evidence for private retained frames, native
 input and authority, delayed or invalidated requests, and real routing
@@ -64,5 +67,6 @@ are not established by the signed models or by these finite checks.
 [branch]: I161-HISTORY-READBACK.md
 [disjoint]: I161-MIXED-HISTORY-REFERENCE.md
 [shared]: I161-SHARED-TILE-ID-HISTORY.md
+[d2-public]: I161-D2-PUBLIC-HISTORY.md
 [allocate]: I161-MAP-LOCAL-TILE-ALLOCATION.md
 [allocate-review]: https://github.com/TrainerX493/BDRPG/pull/201#issuecomment-7831040115
