@@ -468,3 +468,97 @@ fn wall_height_rejection_preserves_both_maps_redo() {
         assert_eq!(session.rejection(), None);
     }
 }
+
+#[test]
+fn wall_height_and_start_facing_keep_ordered_history() {
+    const START: NodeId = NodeId(7);
+    let target_seed = seed(START.0, 23, 0, Side::East);
+    let target_records = target_seed.records();
+    let peer_seed = seed(16, 31, 4, Side::West);
+    let expected_peer = MapReadback {
+        records: peer_seed.records(),
+        facing: Some(Side::West),
+        availability: (false, false),
+    };
+    let mut project = Project::default();
+    let peer = project.add_map("Peer".into(), peer_seed).unwrap();
+    let target = project.add_map("Target".into(), target_seed).unwrap();
+    let mut session = Session::new(project, PathBuf::new(), Some(target), false, None).unwrap();
+
+    // Only wall height changes in these records, so their equality also checks
+    // that the authored Start tile ID and the unrelated records are preserved.
+    let check = |session: &Session, (height, facing), revision, availability, phase| {
+        let actual = observe(session, [target, peer]);
+        let mut records = target_records.clone();
+        records.spatial.as_mut().unwrap().dimensions.wall_height_mm = height;
+        assert_eq!(
+            (actual.open, actual.revision, actual.active_availability),
+            (target, revision, availability),
+            "{phase}: active map, revision and history"
+        );
+        assert_eq!(
+            actual.maps[TARGET].records, records,
+            "{phase}: target records"
+        );
+        assert_eq!(
+            actual.maps[TARGET].facing,
+            Some(facing),
+            "{phase}: target Start facing"
+        );
+        assert_eq!(actual.maps[PEER], expected_peer, "{phase}: untouched peer");
+    };
+
+    let before = (3000, Side::East);
+    let taller = (3375, Side::East);
+    let turned = (3375, Side::South);
+    let initial = session.revision();
+    check(&session, before, initial, (false, false), "initial");
+
+    assert_eq!(session.set_wall_height(target, 3375), Ok(true));
+    let height_revision = session.revision();
+    assert_ne!(height_revision, initial);
+    check(&session, taller, height_revision, (true, false), "raised");
+
+    assert_eq!(session.set_start_facing(START, Side::South), Ok(true));
+    let facing_revision = session.revision();
+    assert!(![initial, height_revision].contains(&facing_revision));
+    check(&session, turned, facing_revision, (true, false), "turned");
+
+    for (phase, direction, authored, revision, availability) in [
+        (
+            "first Undo",
+            Direction::Undo,
+            taller,
+            height_revision,
+            (true, true),
+        ),
+        (
+            "second Undo",
+            Direction::Undo,
+            before,
+            initial,
+            (false, true),
+        ),
+        (
+            "first Redo",
+            Direction::Redo,
+            taller,
+            height_revision,
+            (true, true),
+        ),
+        (
+            "second Redo",
+            Direction::Redo,
+            turned,
+            facing_revision,
+            (true, false),
+        ),
+    ] {
+        let moved = match direction {
+            Direction::Undo => session.undo(),
+            Direction::Redo => session.redo(),
+        };
+        assert!(moved, "{phase}: expected a history move");
+        check(&session, authored, revision, availability, phase);
+    }
+}
