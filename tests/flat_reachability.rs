@@ -202,3 +202,64 @@ fn ordinary_four_way_preview_matches_authored_minimum_moves() {
     }
     assert_eq!((masks, starts, witnesses), (511, 2_304, 3));
 }
+
+#[test]
+fn ordinary_four_way_sparse_extrema_match_authored_links_and_preview_steps() {
+    // Opposite ends of each axis have the same other coordinate, so a
+    // wrapping neighbor would add a false link. All IDs share their low 32 bits.
+    let (min, max) = (i32::MIN, i32::MAX);
+    let sites = [
+        (NodeId(0x8000_0000_0000_0041), [max, -37]),
+        (NodeId(0xffff_ffff_0000_0041), [max - 1, -37]),
+        (NodeId(0x0000_0001_0000_0041), [max, -36]),
+        (NodeId(0x0040_0000_0000_0041), [min, -37]),
+        (NodeId(0x4000_0001_0000_0041), [min + 1, -37]),
+        (NodeId(0x8000_0001_0000_0041), [112, max]),
+        (NodeId(0x4000_0000_0000_0041), [112, max - 1]),
+        (NodeId(0x0000_0010_0000_0041), [112, min]),
+        (NodeId(0x0400_0010_0000_0041), [112, min + 1]),
+    ];
+
+    // R3 compares authored differences in exact arithmetic, not offered neighbors.
+    let mut expected = BTreeMap::new();
+    for (from, [x, z]) in sites {
+        for (to, [tx, tz]) in sites {
+            let dx = (i64::from(x) - i64::from(tx)).abs();
+            let dz = (i64::from(z) - i64::from(tz)).abs();
+            if dx + dz == 1 {
+                expected.insert(
+                    LinkId::Neighbor(from, to),
+                    Link {
+                        from,
+                        to,
+                        travel: Travel::Walk,
+                    },
+                );
+            }
+        }
+    }
+    assert_eq!(expected.len(), 10);
+
+    let mut edits = vec![Edit::SetExteriorWalls(false)];
+    edits.extend(sites.map(|(id, [x, z])| Edit::Paint(id, Cell::new(x, z, 0))));
+    let map = Dungeon::default()
+        .edited(&edits)
+        .expect("ordinary authored floors at cell limits")
+        .compile();
+    assert_eq!(map.links(), &expected);
+
+    for (&request, &Link { from, to, .. }) in &expected {
+        assert_eq!(
+            map.traversal(request),
+            Some(&Traversal::Walk),
+            "{request:?}"
+        );
+        let mut preview = map.try_preview_at(from).expect("authored origin");
+        let before = preview.current();
+        assert_eq!(before, from, "{request:?}");
+        assert!(preview.follow(request), "{request:?}");
+        let after = preview.current();
+        assert_eq!(after, to, "{request:?}");
+        eprintln!("{request:?}: {before:?} -> {after:?}");
+    }
+}
