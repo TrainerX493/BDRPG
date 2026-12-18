@@ -1,7 +1,8 @@
 # Mutation testing: cargo-mutants makes small changes to the kernel and the editor model
 # (an operator flipped, a function returning a default) and reports each change the tests
-# still pass with. It takes far longer than the suite, so it runs weekly, on demand, and
-# when this file or .cargo/mutants.toml changes. Surviving mutants are a report, not a failure.
+# still pass with. It takes far longer than the suite, so it runs weekly, on demand, and when
+# this file, .cargo/mutants.toml or tools/mutants-report.py changes. Surviving mutants are a
+# report, not a failure.
 name: mutation tests
 
 on:
@@ -9,6 +10,7 @@ on:
     paths:
       - .github/workflows/mutants.yml
       - .cargo/mutants.toml
+      - tools/mutants-report.py
   schedule:
     - cron: "0 7 * * 1"
   workflow_dispatch:
@@ -16,15 +18,28 @@ on:
 permissions:
   contents: read
 
-# A full run takes about two hours, so a newer run on the same branch replaces an older one.
+# A newer run on the same branch replaces an older one.
 concurrency:
   group: mutants-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # The mutants are split into shards that run side by side, so each job stays well under its
+  # limit as the code grows (#76). Round-robin sharding gives every shard a share of the slow
+  # kernel mutants and the quick editor-model ones. To change the shard count, change the list
+  # (each job reads its shard from its place in it) and SHARD_COUNT in the report job.
   mutants:
+    name: mutants (shard ${{ matrix.shard }} of ${{ strategy.job-total }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    env:
+      # cargo-mutants is stopped at this budget, well before the job limit, so the shard can
+      # still write and upload what it finished.
+      BUDGET_MINUTES: 100
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install the pinned Rust toolchain
@@ -44,37 +59,48 @@ jobs:
           tool: cargo-mutants@27.1.0
       - run: cargo fetch --locked
       # Exit 2 means some mutants survived and 3 means some timed out: both are results to read.
-      # Any other failure (a broken baseline build or test run) fails the job.
-      # .cargo/mutants.toml lists what is left out. The first ten survivors also show as warnings in
-      # the run's annotations; the summary and the artifact list them all.
-      - name: Run cargo-mutants on the root workspace
+      # 124 means the budget ran out: the shard reports what it finished, then fails. Any other
+      # failure (a broken baseline build or test run) fails it too.
+      # .cargo/mutants.toml lists what is left out. The first ten survivors of each shard also
+      # show as warnings in the run's annotations; the summaries and the artifacts list them all.
+      - name: Run cargo-mutants on this shard
+        env:
+          SHARD_INDEX: ${{ strategy.job-index }}
+          SHARD_COUNT: ${{ strategy.job-total }}
         run: |
           status=0
-          cargo mutants --workspace --jobs 2 --cargo-arg=--locked || status=$?
-          {
-            echo "## Mutation testing"
-            echo
-            echo "cargo-mutants exit status: $status"
-            echo
-            for kind in caught missed timeout unviable; do
-              if [ -f "mutants.out/$kind.txt" ]; then
-                echo "- $kind: $(wc -l < "mutants.out/$kind.txt")"
-              else
-                echo "- $kind: not produced"
-              fi
-            done
-            if [ -s mutants.out/missed.txt ]; then
-              echo
-              echo "### Survived (no test failed)"
-              echo '```'
-              cat mutants.out/missed.txt
-              echo '```'
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
-          case $status in 0|2|3) ;; *) exit "$status" ;; esac
+          timeout --signal=INT --kill-after=5m "${BUDGET_MINUTES}m" \
+            cargo mutants --workspace --jobs 2 --cargo-arg=--locked \
+              --shard "$SHARD_INDEX/$SHARD_COUNT" --sharding round-robin || status=$?
+          mkdir -p mutants.out
+          printf '{"shard": %d, "shards": %d, "status": %d, "budget_minutes": %d}\n' \
+            "$((SHARD_INDEX + 1))" "$SHARD_COUNT" "$status" "$BUDGET_MINUTES" > mutants.out/run.json
+          python3 -IB tools/mutants-report.py mutants.out >> "$GITHUB_STEP_SUMMARY"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: mutants.out
+          name: mutants.out-shard-${{ matrix.shard }}
           path: mutants.out/
           retention-days: 30
+
+  # One summary for the whole run. It runs even when a shard fails, and names any shard that
+  # stopped at its budget, failed or uploaded nothing.
+  report:
+    needs: mutants
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: mutants.out-shard-*
+          path: shards
+      # The report checks this count against each shard's own, so keep it equal to the list above.
+      - name: Summarize all shards
+        if: always()
+        env:
+          SHARD_COUNT: 8
+        run: |
+          shopt -s nullglob
+          python3 -IB tools/mutants-report.py --shards "$SHARD_COUNT" shards/*/ >> "$GITHUB_STEP_SUMMARY"
