@@ -13,10 +13,10 @@ long cargo-mutants ran, rounded up, or null (or absent) when unknown. mutants.js
 lists every mutant the shard was given, and the caught, missed, timeout and unviable lists grow as
 each mutant finishes, so a stopped shard still reports what it finished.
 
-Give shard folders as arguments, or --root DIR to use every folder under DIR that holds a run.json
-(however the artifacts were unpacked). With --shards N, a shard with no folder is reported as
-missing, and every run.json must name the same count. A folder without a readable run.json is
-reported, not skipped. Exits 1 when anything is missing, unreadable, stopped, failed or short.
+Give shard folders as arguments, or --root DIR to find run.json files and numbered mutants-shard-N
+artifact folders, however the artifacts were unpacked. With --shards N, a shard with no artifact is
+reported as missing, and every run.json must name the same count. An artifact without a readable
+run.json is reported, not skipped. Exits 1 when anything is missing, unreadable, stopped, failed or short.
 A shard that finished but used more than NEAR of its budget gets a note, so shards can be added
 before one runs out; that alone doesn't fail.
 """
@@ -32,6 +32,7 @@ KINDS = ("caught", "missed", "timeout", "unviable")
 RESULTS = {0, 2, 3}
 # 124: `timeout` sent SIGINT at the budget. 137: it had to send SIGKILL as well.
 STOPPED = {124, 137}
+SHARD_ARTIFACT = re.compile(r"mutants-shard-([1-9][0-9]*)")
 NAME = re.compile(r"^(.*?):(\d+):(\d+): (.*)$")
 NEAR = 0.7
 
@@ -101,21 +102,24 @@ def survivor_order(line):
 
 def report(shards, unreadable, expected, out):
     shards = sorted(shards, key=lambda s: s["shard"])
-    seen = {s["shard"] for s in shards}
+    # A numbered artifact without usable metadata is uncountable, not absent.
+    uploaded = {int(match[1]) for folder, _ in unreadable if (match := SHARD_ARTIFACT.fullmatch(folder.name))}
+    seen = {s["shard"] for s in shards} | uploaded
     missing = [k for k in range(1, expected + 1) if k not in seen] if expected else []
     problems = [s for s in shards if s["state"] != "complete"]
     near = [s for s in shards if s["state"] == "complete" and s["minutes"] is not None
             and s["minutes"] > NEAR * s["budget"]]
-    total = expected or len(shards)
+    total = expected or len(seen)
     single = len(shards) == 1 and not expected and not unreadable
+    incomplete = bool(problems or missing or unreadable)
 
     if single:
         out.write(f"## Mutation testing: shard {shards[0]['shard']} of {shards[0]['shards']}\n\n")
     else:
         out.write("## Mutation testing\n\n")
-    if problems or missing or unreadable:
+    if incomplete:
         finished = "This shard did not finish." if single else \
-            f"{total - len(problems) - len(missing)} of {total} shards finished."
+            f"{len(shards) - len(problems)} of {total} shards finished."
         out.write(f"**Incomplete:** {finished} Mutants a shard did not finish were not tested; "
                   "the counts below cover only what finished.\n\n")
         for k in missing:
@@ -152,7 +156,9 @@ def report(shards, unreadable, expected, out):
             out.write(f"| {s['shard']} of {s['shards']} | {status} | {s['finished']} of {given} | "
                       + " | ".join(cells) + f" | {minutes} |\n")
         if len(shards) > 1:
-            out.write(f"| **All** | | **{sums['finished']} of {sums['given']}** | "
+            label = "Reported shards" if incomplete else "All"
+            given = "?" if any(s["given"] is None for s in shards) else sums["given"]
+            out.write(f"| **{label}** | | **{sums['finished']} of {given}** | "
                       + " | ".join(f"**{sums[k]}**" for k in KINDS) + " | |\n")
 
     survivors = sorted((line for s in shards for line in (s["lists"]["missed"] or [])), key=survivor_order)
@@ -163,7 +169,7 @@ def report(shards, unreadable, expected, out):
         out.write(f"\n### Survived (no test failed)\n\n{fence}\n")
         out.write("\n".join(survivors))
         out.write(f"\n{fence}\n")
-    return 1 if problems or missing or unreadable else 0
+    return int(incomplete)
 
 
 def refuse(message):
@@ -173,15 +179,25 @@ def refuse(message):
     return 1
 
 
+def discover_folders(root):
+    metadata = {path.parent for path in root.rglob("run.json")}
+    # An artifact's run.json may be nested inside its extraction folder. Count the result
+    # folder, not also the outer directory named after the artifact.
+    wrappers = {parent for folder in metadata for parent in folder.parents}
+    artifacts = {folder for folder in (root, *root.rglob("mutants-shard-*"))
+                 if SHARD_ARTIFACT.fullmatch(folder.name) and folder.is_dir()}
+    return sorted(metadata | (artifacts - wrappers))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--shards", type=int, help="expected number of shards; a shard with no folder is missing")
-    parser.add_argument("--root", type=Path, help="use every folder under this one that holds a run.json")
+    parser.add_argument("--root", type=Path, help="find run.json files and mutants-shard-N artifact folders")
     parser.add_argument("folders", nargs="*", type=Path, help="one folder per shard, holding run.json and mutants.out")
     args = parser.parse_args()
     folders = list(args.folders)
     if args.root:
-        folders += sorted(path.parent for path in args.root.rglob("run.json"))
+        folders += discover_folders(args.root)
     if not folders and not args.shards:
         parser.error("give at least one folder, --root, or --shards")
     shards, unreadable = [], []

@@ -87,6 +87,7 @@ class Report(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("**Incomplete:** 2 of 3 shards finished.", out)
         self.assertIn("- Shard 2: no results", out)
+        self.assertIn("| **Reported shards** | | **6 of 6** |", out)
 
     def test_no_results_at_all(self):
         status, out, _ = self.run_tool("--shards", 2)
@@ -104,7 +105,7 @@ class Report(unittest.TestCase):
         self.assertIn("**Incomplete:** 1 of 2 shards finished.", out)
         self.assertIn("- Shard 1: stopped at its 100-minute budget after 3 of 5", out)
         self.assertNotIn("- Shard 2:", out)
-        self.assertIn("| **All** | | **6 of 8** | **5** | **1** |", out)
+        self.assertIn("| **Reported shards** | | **6 of 8** | **5** | **1** |", out)
 
     def test_cargo_mutants_failure_is_not_a_result(self):
         a = self.shard(1, status=4, given=None)
@@ -112,6 +113,11 @@ class Report(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("- Shard 1: failed with cargo-mutants exit status 4", out)
         self.assertIn("| 1 of 2 | 4 | 0 of ? | not produced |", out)
+
+        b = self.shard(2, caught=[mutant(0), mutant(1), mutant(2)])
+        status, out, _ = self.run_tool("--shards", 2, a, b)
+        self.assertEqual(status, 1)
+        self.assertIn("| **Reported shards** | | **3 of ?** | **3** |", out)
 
     def test_result_status_with_unfinished_mutants_is_incomplete(self):
         a = self.shard(1, status=0, given=3, caught=[mutant(0), mutant(1)])
@@ -153,7 +159,7 @@ class Report(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("**Incomplete:** 2 of 2 shards finished.", out)
         self.assertIn(f"- `{broken}`: unreadable run.json (JSONDecodeError", out)
-        self.assertIn("| **All** | | **6 of 6** |", out)
+        self.assertIn("| **Reported shards** | | **6 of 6** |", out)
         self.assertIn("incomplete", err)
 
     def test_one_shard_beside_an_unreadable_folder_is_not_called_complete(self):
@@ -208,6 +214,36 @@ class Report(unittest.TestCase):
         status, out, err = self.run_tool("--shards", 2, "--root", shards)
         self.assertEqual(status, 0, err)
         self.assertIn("All 2 shards finished every mutant they were given.", out)
+
+    def test_root_reports_an_artifact_without_run_json(self):
+        shards = self.root / "shards"
+        self.shard(1, shards=4, status=2, given=1, folder=shards / "mutants-shard-1", missed=[mutant(1)])
+        self.shard(2, shards=4, given=1, folder=shards / "mutants-shard-2", caught=[mutant(2)])
+        broken = shards / "mutants-shard-3"
+        (broken / "mutants.out").mkdir(parents=True)
+        (broken / "mutants.out" / "missed.txt").write_text(mutant(3) + "\n")
+        status, out, err = self.run_tool("--shards", 4, "--root", shards)
+        self.assertEqual(status, 1, err)
+        self.assertIn("**Incomplete:** 2 of 4 shards finished.", out)
+        self.assertIn(f"- `{broken}`: no run.json, so its results can't be counted", out)
+        self.assertNotIn("- Shard 3: no results", out)
+        self.assertIn("- Shard 4: no results", out)
+        self.assertIn("| 1 of 4 | 2 | 1 of 1 | not produced | 1 |", out)
+        self.assertIn("| 2 of 4 | 0 | 1 of 1 | 1 | not produced |", out)
+        self.assertIn("| **Reported shards** | | **2 of 2** | **1** | **1** |", out)
+        self.assertNotIn("| **All** |", out)
+        self.assertIn(mutant(1), out)
+        self.assertNotIn(mutant(3), out)
+        self.assertIn("incomplete", err)
+
+    def test_root_finds_nested_artifacts_without_counting_the_wrapper(self):
+        shards = self.root / "shards"
+        self.shard(1, given=1, folder=shards / "mutants-shard-1" / "mutants-shard", caught=[mutant(0)])
+        self.shard(2, given=1, folder=shards / "export" / "mutants-shard-2", caught=[mutant(1)])
+        status, out, err = self.run_tool("--shards", 2, "--root", shards)
+        self.assertEqual(status, 0, err)
+        self.assertIn("All 2 shards finished every mutant they were given.", out)
+        self.assertIn("| **All** | | **2 of 2** | **2** |", out)
 
     def test_job_that_ended_before_cargo_mutants_did(self):
         a = self.shard(1, status=None, given=4, caught=[mutant(0)])
