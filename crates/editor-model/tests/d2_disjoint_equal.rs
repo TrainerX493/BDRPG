@@ -169,11 +169,7 @@ fn check(
     open: Map,
     expected: [Frame; 2],
 ) {
-    assert_eq!(
-        session.map_id(),
-        maps[open as usize],
-        "row {row}: open map"
-    );
+    assert_eq!(session.map_id(), maps[open as usize], "row {row}: open map");
     let actual = session.project().maps();
     assert_eq!(actual.len(), maps.len(), "row {row}: map roster");
     for (slot, frame) in expected.into_iter().enumerate() {
@@ -242,9 +238,7 @@ fn d2_disjoint_equal_height_preserves_both_public_futures() {
             .unwrap()
             .edited(&[Edit::SetStartFacing(initial.start, initial.facing)])
             .unwrap();
-        project
-            .add_map(["A", "B"][slot].into(), dungeon)
-            .unwrap()
+        project.add_map(["A", "B"][slot].into(), dungeon).unwrap()
     });
 
     let scratch = Scratch::new();

@@ -113,6 +113,9 @@ the author stock run only, not an independent runtime or control result.
 | Author stock receipt SHA-256 | `54c0a1d7e0978cce5fc9edfedb721291b442386925c556258c8bf5e58a8ae911` |
 
 The test and lockfile matched these pins before and after the run.
+The stock and control execution pins predate the formatter-only
+update. The formatted test file's SHA-256 is
+`7663770be27e31722e5ac70039d0540c72fb14b8555bc18247cc823980661bc3`.
 The result is limited to public Session behavior on this synthetic
 tape. It provides no native editor, input routing, authorization,
 private history or persistence coverage.
