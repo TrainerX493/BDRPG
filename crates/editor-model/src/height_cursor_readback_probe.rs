@@ -562,3 +562,160 @@ fn wall_height_and_start_facing_keep_ordered_history() {
         check(&session, authored, revision, availability, phase);
     }
 }
+
+#[test]
+fn wall_height_fork_replaces_only_its_maps_start_facing_future() {
+    const ORIGINAL_START: NodeId = NodeId(7);
+    const CURRENT_START: NodeId = NodeId(9);
+    const PEER_START: NodeId = NodeId(16);
+    const HEIGHT: u32 = 3375;
+
+    let target_seed = seed(ORIGINAL_START.0, 23, 0, Side::East)
+        .edited(&[Edit::Paint(CURRENT_START, Cell::new(2, 0, 0))])
+        .unwrap();
+    let peer_seed = seed(PEER_START.0, 31, 4, Side::West);
+    let seeds = [target_seed.records(), peer_seed.records()];
+    let mut project = Project::default();
+    let target = project.add_map("Target".into(), target_seed).unwrap();
+    let peer = project.add_map("Peer".into(), peer_seed).unwrap();
+    let ids = [target, peer];
+    let mut session = Session::new(project, PathBuf::new(), Some(target), false, None).unwrap();
+    let mut rows = Vec::new();
+    let mut read = |session: &Session, phase| rows.push((phase, observe(session, ids)));
+
+    let original_revision = session.revision();
+    read(&session, "initial");
+    assert_eq!(session.set_start(CURRENT_START), Ok(true));
+    let moved_revision = session.revision();
+    read(&session, "Set Start");
+    assert_eq!(
+        session.set_start_facing(CURRENT_START, Side::South),
+        Ok(true)
+    );
+    let abandoned_revision = session.revision();
+    read(&session, "turn the new Start");
+    assert!(session.undo());
+    read(&session, "Undo Target facing");
+
+    assert!(session.open_map(peer));
+    let peer_initial = session.revision();
+    read(&session, "open peer");
+    assert_eq!(session.set_start_facing(PEER_START, Side::East), Ok(true));
+    let peer_future = session.revision();
+    read(&session, "turn peer");
+    assert!(session.undo());
+    read(&session, "Undo peer facing");
+
+    assert!(session.open_map(target));
+    read(&session, "both futures armed");
+    assert_eq!(session.set_wall_height(target, HEIGHT), Ok(true));
+    let fork_revision = session.revision();
+    read(&session, "Wall Height forks Target");
+    assert!(
+        !session.redo(),
+        "the abandoned South facing must not return"
+    );
+    read(&session, "Target Redo unavailable");
+
+    assert!(session.open_map(peer));
+    read(&session, "reopen peer");
+    assert!(
+        session.redo(),
+        "the peer's independent facing change must survive"
+    );
+    read(&session, "Redo peer facing");
+
+    assert!(session.open_map(target));
+    read(&session, "reopen Target");
+    assert!(session.undo());
+    read(&session, "Undo Wall Height");
+    assert!(session.undo());
+    read(&session, "Undo Set Start");
+    assert!(session.redo());
+    read(&session, "Redo Set Start");
+    assert!(session.redo());
+    read(&session, "Redo Wall Height");
+    assert!(
+        !session.redo(),
+        "Redo must stop at the replacement Wall Height"
+    );
+    read(&session, "Target future exhausted");
+
+    // Labels are tokens observed at real commits, not predictions of numeric
+    // allocation. Once minted, the same label must return on history moves.
+    assert_ne!(moved_revision, original_revision);
+    assert!(![original_revision, moved_revision].contains(&abandoned_revision));
+    assert_ne!(peer_initial, peer_future);
+    assert!(![original_revision, moved_revision, abandoned_revision].contains(&fork_revision));
+
+    // Independent expected trace: (height, Start ID, facing), then (Undo, Redo).
+    // Every other authored field must equal the original fixture.
+    type Frame = ((u32, NodeId, Side), (bool, bool));
+    let frame = |slot: usize, ((height, start, facing), availability): Frame| {
+        let mut records = seeds[slot].clone();
+        records.start = Some(start);
+        records.spatial.as_mut().unwrap().dimensions.wall_height_mm = height;
+        MapReadback {
+            records,
+            facing: Some(facing),
+            availability,
+        }
+    };
+    let at = |slot: usize, revision, target, peer| {
+        let maps = [frame(TARGET, target), frame(PEER, peer)];
+        Readback {
+            open: ids[slot],
+            revision,
+            active_availability: maps[slot].availability,
+            maps,
+        }
+    };
+    let empty = (false, false);
+    let undo_only = (true, false);
+    let redo_only = (false, true);
+    let both = (true, true);
+    let original = (3000, ORIGINAL_START, Side::East);
+    let moved = (3000, CURRENT_START, Side::North);
+    let abandoned = (3000, CURRENT_START, Side::South);
+    let forked = ((HEIGHT, CURRENT_START, Side::North), undo_only);
+    let peer_west = (3000, PEER_START, Side::West);
+    let peer_empty = (peer_west, empty);
+    let peer_armed = (peer_west, redo_only);
+    let peer_redone = ((3000, PEER_START, Side::East), undo_only);
+    let armed = (moved, both);
+
+    let expected = [
+        at(TARGET, original_revision, (original, empty), peer_empty),
+        at(TARGET, moved_revision, (moved, undo_only), peer_empty),
+        at(
+            TARGET,
+            abandoned_revision,
+            (abandoned, undo_only),
+            peer_empty,
+        ),
+        at(TARGET, moved_revision, armed, peer_empty),
+        at(PEER, peer_initial, armed, peer_empty),
+        at(PEER, peer_future, armed, peer_redone),
+        at(PEER, peer_initial, armed, peer_armed),
+        at(TARGET, moved_revision, armed, peer_armed),
+        at(TARGET, fork_revision, forked, peer_armed),
+        at(TARGET, fork_revision, forked, peer_armed),
+        at(PEER, peer_initial, forked, peer_armed),
+        at(PEER, peer_future, forked, peer_redone),
+        at(TARGET, fork_revision, forked, peer_redone),
+        at(TARGET, moved_revision, armed, peer_redone),
+        at(
+            TARGET,
+            original_revision,
+            (original, redo_only),
+            peer_redone,
+        ),
+        at(TARGET, moved_revision, armed, peer_redone),
+        at(TARGET, fork_revision, forked, peer_redone),
+        at(TARGET, fork_revision, forked, peer_redone),
+    ];
+    assert_eq!(rows.len(), expected.len());
+    for ((phase, actual), wanted) in rows.into_iter().zip(expected) {
+        assert_eq!(actual, wanted, "{phase}");
+    }
+}
