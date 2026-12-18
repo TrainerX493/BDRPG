@@ -64,6 +64,27 @@ does not establish physical standing or clearance, continuous motion,
 route search, runtime permissions, persistence or native editor
 behavior. Future angled modes are not constrained by it.
 
+### Sparse Rust correspondence at the signed cell limits
+
+Unlike the fixed board, the sparse fixture places an elbow and three
+disjoint pairs at both ends of the signed X and Z axes. All nine tile IDs
+share their low 32 bits, including the elbow's two possible destinations.
+Widened differences between the authored coordinates predict 10 directed
+Walks across 81 occupied ordered pairs. The test compares the whole
+compiled table (including absent wraparound keys) and then follows each
+real link once from its actual origin, checking the exact committed ID.
+
+This checks published Rust keys and payloads; a map lookup shows zero or
+one stored row, not duplicate insertions overwritten during compilation.
+The fixture executes successful steps only. It does not check Rust
+refusals, physical geometry or general refinement of the pure model.
+
+Run the focused test for the committed-step trace:
+
+```sh
+cargo test --locked --offline -p bdrpg --test flat_reachability ordinary_four_way_sparse_extrema_match_authored_links_and_preview_steps -- --exact --nocapture
+```
+
 ## Source-only gate
 
 On isolated copies, the added gate accepted the exact package path
