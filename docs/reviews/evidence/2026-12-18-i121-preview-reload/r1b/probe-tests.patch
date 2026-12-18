@@ -1,0 +1,94 @@
+--- /home/claude/.cache/bdrpg/review-i121-r1b/desktop/src/preview/panel/tests.rs	2026-12-18 09:53:14.043605697 +0000
++++ /home/claude/.cache/bdrpg/probe-i121-r1b/src/desktop/src/preview/panel/tests.rs	2026-12-18 10:11:35.561169979 +0000
+@@ -1368,3 +1368,91 @@
+ }
+ 
+ mod native;
++
++#[test]
++fn probe_r1b_further_edit_at_same_tile_clears_refusal() {
++    use editor_model::Tool;
++    let root = tempfile::tempdir().unwrap();
++    let mut h = harness(corridor(root.path(), Some(NodeId(8))));
++    h.get_by_label("Play").click();
++    h.run();
++    h.key_press(Key::ArrowUp);
++    h.run();
++    stroke(&mut h.state_mut().session, Tool::Erase, (3, 1));
++    h.run();
++    h.get_by_label("Reload").click();
++    h.run();
++    h.get_by_label("Kept r0");
++    // Still standing on #10: a further, unrelated edit must drop the old reason.
++    stroke(&mut h.state_mut().session, Tool::Floor, (5, 5));
++    h.run();
++    h.get_by_label("Tile Space #10 · North · r0");
++    assert!(h.query_by_label("Kept r0").is_none(), "stale refusal after further edit");
++    h.get_by_label("Map edited · showing r0");
++}
++
++#[test]
++fn probe_r1b_no_room_fixed_by_new_edit_is_not_reported_stale() {
++    use editor_model::Tool;
++    let root = tempfile::tempdir().unwrap();
++    let mut h = harness(corridor(root.path(), Some(NodeId(8))));
++    h.get_by_label("Play").click();
++    h.run();
++    let s = &mut h.state_mut().session;
++    s.elevation = bdrpg::spatial::Elevation::from_level(4);
++    stroke(s, Tool::Floor, (3, 2));
++    h.run();
++    h.get_by_label("Reload").click();
++    h.run();
++    h.get_by_label("Kept r0");
++    // Remove the overhead floor with a new edit (not Undo).
++    let s = &mut h.state_mut().session;
++    stroke(s, Tool::Erase, (3, 2));
++    let open = s.revision();
++    println!("PROBE overhead erased, open r{open}, can_undo {}", s.can_undo());
++    h.run();
++    let stale = h
++        .query_by_label(
++            "No room to stand on Tile Space #8. \
++             Undo the edit, Teleport to another Tile Space or Stop.",
++        )
++        .is_some();
++    println!("PROBE stale no-room text shown: {stale}");
++    assert!(!stale);
++    h.get_by_label("Reload").click();
++    h.run();
++    let walk = h.state().play.walk.as_ref().unwrap();
++    println!(
++        "PROBE after reload: node {:?} rev {} open {}",
++        walk.player.node, walk.revision, open
++    );
++}
++
++#[test]
++fn probe_r1b_undo_removes_reloaded_tile() {
++    use editor_model::Tool;
++    let root = tempfile::tempdir().unwrap();
++    let mut h = harness(corridor(root.path(), Some(NodeId(8))));
++    h.get_by_label("Play").click();
++    h.run();
++    h.key_press(Key::ArrowUp);
++    h.run();
++    let s = &mut h.state_mut().session;
++    stroke(s, Tool::Floor, (3, 0));
++    let ahead = s.map().dungeon().at(Cell::new(3, 0, 0)).unwrap();
++    h.run();
++    h.get_by_label("Reload").click();
++    h.run();
++    h.key_press(Key::ArrowUp);
++    h.run();
++    h.get_by_label(&format!("Tile Space #{} · North · r1", ahead.0));
++    // Undo (not an edit) removes the Tile Space the walk now stands on.
++    assert!(h.state_mut().session.undo());
++    h.run();
++    h.get_by_label("Reload").click();
++    h.run();
++    let s = &h.state().session;
++    println!("PROBE open r{} can_undo {} can_redo {}", s.revision(), s.can_undo(), s.can_redo());
++    let walk = h.state().play.walk.as_ref().unwrap();
++    println!("PROBE refusal: {:?}", walk.reload_refused.as_ref().map(|r| r.2.clone()));
++}

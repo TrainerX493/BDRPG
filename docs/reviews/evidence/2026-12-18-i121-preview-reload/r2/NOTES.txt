@@ -1,0 +1,43 @@
+R2 review of PR #212 at 6a6f325 (base for comparison: a9d5028). Reviewer probes, not committed code.
+
+probes.rs   Append to desktop/src/preview/panel/tests.rs of a tree from `git archive <commit>`.
+            Run: cargo test --locked --offline probe_ -- --nocapture --test-threads=1 (in desktop/).
+            probe_refusal_fits: plays the corridor fixture, steps to #10, erases (3,1), Reload,
+            then checks the refusal text shape lies wholly inside its clip rect, across window
+            sizes, a user-shrunk live dock (PanelState "preview_playing") and a widened right
+            column (PanelState "right"). Text matched by "#10" + "emoved" so it works on both commits.
+            probe_half_after_window_resize: Inspector top across walks after window resizes.
+mutate.py   Mutations M1-M5; run from desktop/src of a fresh tree: python3 -I mutate.py M4
+mutation-M*.txt  Results of the full desktop suite (--skip probe_) for each mutation.
+
+probe_refusal_fits results (refusal text rect vs clip rect bottom, points):
+case               6a6f325 (this round)                       a9d5028 (R1b)
+win1366x768@1      262.8-274.8 / 384   visible                 visible
+win1280x720@1      262.8-274.8 / 360   visible                 visible
+win1280x560@1      visible                                     visible
+win1280x480@1      256.0-268.0 / 260   CLIPPED (8 of 12 pt)    visible
+win800x600@1       visible                                     visible
+dock50(min)@1      199.0-211.0 / 203   CLIPPED (8 of 12)       visible
+dock200@1          249.0-261.0 / 253   CLIPPED (8 of 12)       visible
+col400@1           visible                                     visible
+col500@1           400.0-412.0 / 404   CLIPPED (8 of 12)       visible
+win1366x768@1.5    261.5-274.8 / 273.9 CLIPPED (0.9 pt)        visible
+win1280x720@1.5    252.6-265.9 / 257.9 CLIPPED (8 of 13.3)     visible
+win1280x560@1.5    151.0-164.3 / 156.3 CLIPPED                 visible
+win1280x480@1.5    not drawn (all clipped)                     CLIPPED (extreme: 853x320 pt)
+win800x600@1.5     177.6-191.0 / 183.0 CLIPPED                 visible
+dock50(min)@1.5    195.6-208.9 / 200.9 CLIPPED                 visible
+dock200@1.5        245.6-258.9 / 250.9 CLIPPED                 visible
+col400@1.5         268.6-281.9 / 273.9 CLIPPED                 visible
+col500@1.5         CLIPPED                                     visible
+Cause: Walk::draw sizes the view with (available_height - 44) * 16/9, reserving room for the
+status and hint lines only; the refusal line drawn after them is not reserved, so whenever the
+view is height-limited the refusal overflows the dock's clip rect.
+
+probe_half_after_window_resize (6a6f325): first walk at 1280x720 -> Inspector top 364.5 (half 360);
+Stop, resize to 1280x1000, Play -> 364.5 (half 500); resize to 600 during the walk -> 364.5 (half 300).
+The live dock's PanelState is stored on the first walk and reused; default_size never applies again.
+
+Mutations (full suite, 337 tests): M1 refusal back in reload_row -> 1 fail; M2 dock default
+reverted -> 1 fail; M3 RECOVERY hover removed -> 1 fail; M4 refusal only while paused -> SURVIVES
+(337 pass); M5 refusal never drawn -> 3 fail.

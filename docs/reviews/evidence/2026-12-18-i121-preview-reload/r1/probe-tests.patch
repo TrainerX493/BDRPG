@@ -1,0 +1,160 @@
+--- a/desktop/src/preview/panel/tests.rs
++++ b/desktop/src/preview/panel/tests.rs
+@@ -1302,4 +1302,157 @@
+     assert_eq!(walk.pose, anchor);
+ }
+ 
++// ---- reviewer probes (not part of the PR) ----
++#[test]
++fn probe_no_room_refusal_is_reachable_and_worded() {
++    use editor_model::Tool;
++    let root = tempfile::tempdir().unwrap();
++    let mut h = harness(corridor(root.path(), Some(NodeId(8))));
++    h.get_by_label("Play").click();
++    h.run();
++    let s = &mut h.state_mut().session;
++    s.elevation = bdrpg::spatial::Elevation::from_level(4);
++    stroke(s, Tool::Floor, (3, 2));
++    h.run();
++    h.get_by_label("Reload").click();
++    h.run();
++    h.get_by_label("Tile Space #8 · North · r0");
++    h.get_by_label("Kept r0");
++    h.get_by_label("No room to stand on Tile Space #8. Undo the edit, Teleport to another Tile Space or Stop.");
++    assert!(h.query_by_label("Resume").is_some());
++}
++
++#[test]
++fn probe_refused_reload_mid_step_finishes_on_old_revision() {
++    use editor_model::Tool;
++    let root = tempfile::tempdir().unwrap();
++    let mut e = corridor(root.path(), Some(NodeId(8)));
++    let mut play = playing(&e.session, Player::launch(e.session.compiled(), None).unwrap());
++    play.command(&e.session, Control::Forward);
++    let walk = play.walk.as_mut().unwrap();
++    walk.advance(0.);
++    walk.advance(0.1);
++    let mid = walk.pose;
++    // Erase the destination #10 mid-step.
++    stroke(&mut e.session, Tool::Erase, (3, 1));
++    play.sync(&e.session);
++    let walk = play.walk.as_mut().unwrap();
++    walk.reload(&e.session);
++    assert!(walk.paused);
++    assert!(walk.motion.is_some(), "refused Reload keeps the step");
++    assert_eq!(walk.pose, mid);
++    assert_eq!(walk.revision, 0);
++    walk.advance(5.);
++    assert_eq!(walk.pose, mid, "paused");
++    walk.set_paused(false);
++    walk.advance(6.);
++    walk.advance(7.);
++    assert!(walk.motion.is_none());
++    let landed = super::standing_pose(&walk.compiled, walk.player).unwrap();
++    assert_eq!(walk.pose, landed);
++    assert_eq!(walk.player.node, NodeId(10));
++}
++
++#[test]
++fn probe_turn_in_flight_reload_lands_facing() {
++    use editor_model::Tool;
++    let root = tempfile::tempdir().unwrap();
++    let mut e = corridor(root.path(), Some(NodeId(8)));
++    let mut play = playing(&e.session, Player::launch(e.session.compiled(), None).unwrap());
++    play.command(&e.session, Control::Right);
++    let walk = play.walk.as_mut().unwrap();
++    walk.advance(0.);
++    walk.advance(0.05);
++    assert!(walk.motion.is_some());
++    stroke(&mut e.session, Tool::Floor, (6, 6));
++    play.sync(&e.session);
++    let walk = play.walk.as_mut().unwrap();
++    walk.reload(&e.session);
++    assert!(!walk.paused);
++    assert!(walk.motion.is_none());
++    assert_eq!(walk.player.facing, Side::East);
++    let landed = super::standing_pose(e.session.compiled(), walk.player).unwrap();
++    assert_eq!(walk.pose, landed);
++}
++
++#[test]
++fn probe_refusal_text_after_walking_elsewhere() {
++    use editor_model::Tool;
++    let root = tempfile::tempdir().unwrap();
++    let mut h = harness(corridor(root.path(), Some(NodeId(8))));
++    h.get_by_label("Play").click();
++    h.run();
++    h.key_press(Key::ArrowUp);
++    h.run();
++    stroke(&mut h.state_mut().session, Tool::Erase, (3, 1));
++    h.run();
++    h.get_by_label("Reload").click();
++    h.run();
++    h.get_by_label("Resume").click();
++    h.run();
++    h.key_press(Key::ArrowDown);
++    h.run();
++    h.get_by_label("Tile Space #8 · North · r0");
++    let stale = h.query_by_label("Tile Space #10 was removed. Undo the edit, Teleport to another Tile Space or Stop.").is_some();
++    println!("PROBE stale refusal still shown at #8: {stale}");
++    h.get_by_label("Reload").click();
++    h.run();
++    let open = h.state().session.revision();
++    h.get_by_label(&format!("Tile Space #8 · North · r{open}"));
++}
++
++#[test]
++fn probe_undo_below_walked_revision_offers_reload() {
++    use editor_model::Tool;
++    let root = tempfile::tempdir().unwrap();
++    let mut h = harness(corridor(root.path(), Some(NodeId(8))));
++    stroke(&mut h.state_mut().session, Tool::Floor, (3, 0));
++    h.run();
++    h.get_by_label("Play").click();
++    h.run();
++    let r1 = h.state().session.revision();
++    assert!(h.state_mut().session.undo());
++    h.run();
++    h.get_by_label(&format!("Map edited · showing r{r1}"));
++    h.get_by_label("Reload").click();
++    h.run();
++    h.get_by_label("Tile Space #8 · North · r0");
++    // Branch: new edit after undo gets a fresh number, never r1 again.
++    stroke(&mut h.state_mut().session, Tool::Floor, (5, 5));
++    h.run();
++    assert_ne!(h.state().session.revision(), r1);
++}
++
++#[test]
++fn probe_reload_row_visible_at_both_scales() {
++    use editor_model::Tool;
++    for scale in [1.0_f32, 1.5] {
++        let root = tempfile::tempdir().unwrap();
++        let mut h = harness_at(corridor(root.path(), Some(NodeId(8))), scale);
++        h.get_by_label("Play").click();
++        h.run();
++        h.key_press(Key::ArrowUp);
++        h.run();
++        stroke(&mut h.state_mut().session, Tool::Floor, (3, 0));
++        h.run();
++        println!("PROBE scale {scale}: offer visible {} reload visible {}", visible(&h, "Map edited · showing r0"), visible(&h, "Reload"));
++        h.get_by_label("Reload").click();
++        h.run();
++        stroke(&mut h.state_mut().session, Tool::Erase, (3, 1));
++        h.run();
++        h.get_by_label("Reload").click();
++        h.run();
++        let r = h.state().play.walk.as_ref().unwrap().revision;
++        let reason = "Tile Space #10 was removed. Undo the edit, Teleport to another Tile Space or Stop.";
++        let dock = egui::containers::panel::PanelState::load(&h.ctx, "preview_playing".into()).unwrap().outer_rect;
++        let reason_rect = h.get_by_label(reason).rect();
++        let teleport = h.get_by_label("Teleport").rect();
++        println!("PROBE scale {scale}: kept visible {} reason visible {} resume visible {} stop visible {} dock {:?} reason {:?} teleport {:?} image_w {:?}",
++            visible(&h, &format!("Kept r{r}")), visible(&h, reason), visible(&h, "Resume"), visible(&h, "Stop"), dock, reason_rect, teleport,
++            h.state().play.walk.as_ref().unwrap().view.image.as_ref().map(|i| i.1.size()));
++        assert!(visible(&h, reason));
++        assert!(dock.contains_rect(teleport));
++    }
++}
++
+ mod native;

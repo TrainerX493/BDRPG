@@ -1,0 +1,8 @@
+R1b reinspection of PR #212 at fbd8da1.
+mutation-results.txt: mutate.py run against `cargo test --locked --offline preview` (PR tests only, 116).
+probe-tests.patch: three probe tests appended to desktop/src/preview/panel/tests.rs.
+ - probe_r1b_further_edit_at_same_tile_clears_refusal and probe_r1b_no_room_fixed_by_new_edit_is_not_reported_stale:
+   pass at fbd8da1, both FAIL with mutation R_key_ignores_revision (printed "PROBE stale no-room text shown: true").
+ - probe_r1b_undo_removes_reloaded_tile: prints
+   PROBE open r0 can_undo false can_redo true
+   PROBE refusal: Some("Tile Space #11 was removed. Undo the edit, Teleport to another Tile Space or Stop.")

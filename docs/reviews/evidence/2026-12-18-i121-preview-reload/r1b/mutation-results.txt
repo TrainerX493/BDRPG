@@ -1,0 +1,30 @@
+== A_refusal_snaps_motion
+test preview::panel::tests::a_refused_reload_leaves_a_step_in_flight_paused_on_its_revision ... FAILED
+test result: FAILED. 115 passed; 1 failed; 0 ignored; 0 measured; 218 filtered out; finished in 6.76s
+== B_always_removed_text
+test preview::panel::tests::reload_refuses_a_tile_with_no_room_to_stand ... FAILED
+test result: FAILED. 115 passed; 1 failed; 0 ignored; 0 measured; 218 filtered out; finished in 6.69s
+== D_keep_blocked_on_refusal
+test preview::panel::tests::a_refused_reload_leaves_a_step_in_flight_paused_on_its_revision ... FAILED
+test result: FAILED. 115 passed; 1 failed; 0 ignored; 0 measured; 218 filtered out; finished in 6.44s
+== K_key_ignores_tile
+test preview::panel::tests::reload_pauses_on_a_removed_tile_and_teleport_recovers ... FAILED
+test result: FAILED. 115 passed; 1 failed; 0 ignored; 0 measured; 218 filtered out; finished in 6.66s
+== R_key_ignores_revision
+test result: ok. 116 passed; 0 failed; 0 ignored; 0 measured; 218 filtered out; finished in 6.70s
+== C_no_custom_surface_check
+test result: ok. 116 passed; 0 failed; 0 ignored; 0 measured; 218 filtered out; finished in 6.69s
+== E_sync_keeps_press
+test preview::panel::tests::native::native_touch_cancels_a_paused_command_instead_of_retargeting ... FAILED
+test result: FAILED. 115 passed; 1 failed; 0 ignored; 0 measured; 218 filtered out; finished in 6.71s
+== F_refusal_not_paused
+test preview::panel::tests::a_refused_reload_leaves_a_step_in_flight_paused_on_its_revision ... FAILED
+test preview::panel::tests::reload_pauses_on_a_removed_tile_and_teleport_recovers ... FAILED
+test preview::panel::tests::reload_refuses_a_tile_with_no_room_to_stand ... FAILED
+test result: FAILED. 113 passed; 3 failed; 0 ignored; 0 measured; 218 filtered out; finished in 6.63s
+== G_reload_drops_pause
+test preview::panel::tests::reload_carries_the_walk_to_the_edited_map_without_touching_the_project ... FAILED
+test result: FAILED. 115 passed; 1 failed; 0 ignored; 0 measured; 218 filtered out; finished in 6.68s
+== H_teleport_keeps_view
+test preview::panel::tests::reload_pauses_on_a_removed_tile_and_teleport_recovers ... FAILED
+test result: FAILED. 115 passed; 1 failed; 0 ignored; 0 measured; 218 filtered out; finished in 6.56s
