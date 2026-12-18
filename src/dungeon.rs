@@ -505,6 +505,11 @@ impl UndoLog {
         !self.future.is_empty()
     }
 
+    #[cfg(not(target_family = "wasm"))]
+    pub(crate) fn retained_undo_depth(&self) -> usize {
+        self.past.len()
+    }
+
     pub(crate) fn undo(&mut self, current: &mut Dungeon) -> bool {
         if let Some(previous) = self.past.pop_back() {
             self.future.push(current.restore(previous));
