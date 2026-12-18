@@ -220,6 +220,7 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
 #[derive(Resource)]
 struct Editor {
     session: Session,
+    exact_paint_height: bool,
     canvas: Canvas,
     tabs: workspace::MapTabs,
     message: Option<String>,
@@ -272,6 +273,7 @@ impl Editor {
             inventory: None,
             keymap,
             session,
+            exact_paint_height: false,
             canvas: Canvas::new(view),
             message,
             was_focused: true,
@@ -299,6 +301,7 @@ impl Editor {
         self.inventory = None;
         self.play.reset_for_project();
         self.session = session;
+        self.exact_paint_height = false;
         self.canvas = Canvas::new(None);
         self.renaming = None;
         self.dialog = None;

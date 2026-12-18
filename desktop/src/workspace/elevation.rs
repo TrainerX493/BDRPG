@@ -10,16 +10,67 @@ use bevy_egui::egui::{
     Event, Id, Key, Modifiers, PointerButton, Response, TextBuffer, Ui,
 };
 use editor_model::{editable_elevation, EDITABLE_ELEVATIONS};
-use std::ops::Range;
+use std::ops::{Range, RangeInclusive};
 
-const HINT: &str = "Enter an elevation from −1.2 to 1.2 with up to two decimal places.";
+const EXACT_HINT: &str = "Enter an elevation from −1.2 to 1.2 with up to two decimal places.";
+const TENTHS_HINT: &str =
+    "Enter an elevation in tenths from −1.2 to 1.2, or turn on Exact height in Brushes.";
+const EXACT_RETRY_HINT: &str = "Height not applied. Enter the height again.";
 const HELP: &str = "Drag or type an elevation. Up and Down adjust it by 0.1.";
 const NUDGE_TICKS: i32 = 10;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Precision {
+    Tenths,
+    Exact,
+}
+
+impl Precision {
+    // An existing fine brush height can come from a map's start, a tab or the script units.
+    pub(super) fn for_brush(height: Elevation, exact: bool) -> Self {
+        if exact || height.whole_level().is_none() {
+            Self::Exact
+        } else {
+            Self::Tenths
+        }
+    }
+
+    fn parse(self, text: &str) -> Option<Elevation> {
+        parse(text).filter(|height| self == Self::Exact || height.whole_level().is_some())
+    }
+
+    fn decimals(self) -> RangeInclusive<usize> {
+        match self {
+            Self::Tenths => 1..=1,
+            Self::Exact => 1..=2,
+        }
+    }
+
+    fn format(self, ui: &Ui, height: Elevation) -> String {
+        ui.style()
+            .number_formatter
+            .format(number(height), self.decimals())
+    }
+
+    fn hint(self) -> &'static str {
+        match self {
+            Self::Tenths => TENTHS_HINT,
+            Self::Exact => EXACT_HINT,
+        }
+    }
+}
+
+pub(super) fn refresh_hint_for_exact_height(message: &mut Option<String>) {
+    if message.as_deref() == Some(TENTHS_HINT) {
+        *message = Some(EXACT_RETRY_HINT.into());
+    }
+}
 
 #[derive(Clone)]
 struct Draft {
     pass: u64,
     base: Elevation,
+    precision: Precision,
     text: String,
     edited: bool,
 }
@@ -112,10 +163,6 @@ pub(super) fn parse(value: &str) -> Option<Elevation> {
         .checked_mul(TICKS_PER_UNIT)?
         .checked_add(fraction)?;
     Elevation::from_tenths(sign * ticks).filter(|&level| editable_elevation(level))
-}
-
-fn formatted(ui: &Ui, level: Elevation) -> String {
-    ui.style().number_formatter.format(number(level), 1..=2)
 }
 
 pub(super) fn band_label(level: Elevation) -> String {
@@ -280,7 +327,7 @@ fn refresh_stepper_draft(ui: &Ui, id: Id, level: Elevation) {
     let Some(mut draft) = ui.data(|data| data.get_temp::<Draft>(draft_id)) else {
         return;
     };
-    let adjusted = formatted(ui, level);
+    let adjusted = draft.precision.format(ui, level);
     if let Some((mut state, mut cursor)) = TextEditState::load(ui.ctx(), id)
         .and_then(|state| state.cursor.char_range().map(|cursor| (state, cursor)))
     {
@@ -295,7 +342,13 @@ fn refresh_stepper_draft(ui: &Ui, id: Id, level: Elevation) {
 }
 
 // AccessKit nudges use the keyboard step, not DragValue's finer pointer speed.
-fn adjust_unfocused(ui: &Ui, id: Id, height: &mut Elevation, interactive: bool) -> bool {
+fn adjust_unfocused(
+    ui: &Ui,
+    id: Id,
+    height: &mut Elevation,
+    interactive: bool,
+    precision: Precision,
+) -> bool {
     let mut resolved = false;
     ui.input_mut(|input| {
         input.events.retain(|event| {
@@ -309,7 +362,7 @@ fn adjust_unfocused(ui: &Ui, id: Id, height: &mut Elevation, interactive: bool) 
             if interactive {
                 let level = match adjustment {
                     Adjustment::Nudge(delta) => step(*height, delta),
-                    Adjustment::Value(value) => parse(&value.to_string()),
+                    Adjustment::Value(value) => precision.parse(&value.to_string()),
                 };
                 if let Some(level) = level {
                     *height = level;
@@ -779,7 +832,7 @@ fn apply_edits(
             let value = match adjust {
                 Adjustment::Nudge(delta) => {
                     let shown = if draft.edited {
-                        parse(&draft.text)
+                        draft.precision.parse(&draft.text)
                     } else {
                         Some(*height)
                     };
@@ -788,11 +841,15 @@ fn apply_edits(
                     }
                     shown.and_then(|level| step(level, delta))
                 }
-                Adjustment::Value(value) => parse(&value.to_string()),
+                Adjustment::Value(value) => draft.precision.parse(&value.to_string()),
             };
             if let Some(level) = value {
                 *height = level;
-                write_adjusted_text(&mut draft.text, &mut cursor, formatted(ui, level));
+                write_adjusted_text(
+                    &mut draft.text,
+                    &mut cursor,
+                    draft.precision.format(ui, level),
+                );
                 draft.edited = false;
                 resolved = Some(true);
             }
@@ -827,6 +884,8 @@ pub(super) fn field(
     height: &mut Elevation,
     message: &mut Option<String>,
     map_press: bool,
+    precision: Precision,
+    finish_draft: bool,
 ) -> Option<Elevation> {
     let id = ui.next_auto_id();
     let draft_id = id.with("elevation_draft");
@@ -869,13 +928,17 @@ pub(super) fn field(
             prior
         })
         .filter(|draft| {
-            opening.is_none() && draft.base == *height && draft.pass.saturating_add(1) >= pass
+            opening.is_none()
+                && draft.base == *height
+                && draft.precision == precision
+                && draft.pass.saturating_add(1) >= pass
         });
     let fresh = previous.is_none();
     let mut draft = previous.unwrap_or_else(|| Draft {
         pass,
         base: *height,
-        text: formatted(ui, *height),
+        precision,
+        text: precision.format(ui, *height),
         edited: false,
     });
 
@@ -943,22 +1006,23 @@ pub(super) fn field(
         });
         widget
     } else {
-        if adjust_unfocused(ui, id, height, interactive) {
+        if adjust_unfocused(ui, id, height, interactive, precision) {
             resolved = Some(true);
         }
         let mut value = number(*height);
         let formatter = ui.style().number_formatter.clone();
+        let decimals = *precision.decimals().end();
         let widget = ui.add_enabled(
             interactive,
             egui::DragValue::new(&mut value)
                 .speed(0.01)
-                .fixed_decimals(2)
-                .custom_formatter(move |value, _| formatter.format(value, 1..=2))
+                .fixed_decimals(decimals)
+                .custom_formatter(move |value, _| formatter.format(value, precision.decimals()))
                 .range(editable_display_range())
                 .clamp_existing_to_range(false),
         );
         if interactive && value != number(*height) {
-            if let Some(level) = parse(&value.to_string()) {
+            if let Some(level) = precision.parse(&value.to_string()) {
                 *height = level;
                 resolved = Some(true);
             }
@@ -1025,10 +1089,10 @@ pub(super) fn field(
     if let Some(events) = tab_suffix {
         ui.input_mut(|input| input.events.extend(events));
     }
-    let lost = widget.lost_focus() || leaving_by_tab || opening_ends;
-    let cancelled = opening_cancelled || lost && escape;
-    if interactive && !cancelled && !ambiguous_map_tab && lost && draft.edited {
-        if let Some(level) = parse(&draft.text) {
+    let finish = widget.lost_focus() || leaving_by_tab || opening_ends || finish_draft;
+    let cancelled = opening_cancelled || finish && escape;
+    if interactive && !cancelled && !ambiguous_map_tab && finish && draft.edited {
+        if let Some(level) = precision.parse(&draft.text) {
             *height = level;
             draft.edited = false;
             resolved = Some(true);
@@ -1038,10 +1102,13 @@ pub(super) fn field(
     }
     let rejected = ambiguous_map_tab || resolved == Some(false);
     if cancelled || rejected {
-        *message = Some(HINT.into());
+        *message = Some(precision.hint().into());
         ui.ctx().request_repaint();
     } else if resolved == Some(true) || *height != before {
-        if message.as_deref() == Some(HINT) {
+        if matches!(
+            message.as_deref(),
+            Some(EXACT_HINT | TENTHS_HINT | EXACT_RETRY_HINT)
+        ) {
             *message = None;
         }
         ui.ctx().request_repaint();
@@ -1057,7 +1124,7 @@ pub(super) fn field(
         && ui.memory(|mem| mem.has_focus(id))
     {
         if draft.edited {
-            preview = parse(&draft.text);
+            preview = precision.parse(&draft.text);
         }
         draft.base = *height;
         draft.pass = pass;
@@ -1075,6 +1142,39 @@ pub(super) fn field(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn brush_precision_uses_tenths_without_rounding_fine_heights() {
+        let zero = Elevation::from_level(0);
+        let fine = Elevation::from_tenths(5).unwrap();
+        assert_eq!(Precision::for_brush(zero, false), Precision::Tenths);
+        assert_eq!(Precision::for_brush(zero, true), Precision::Exact);
+        assert_eq!(Precision::for_brush(fine, false), Precision::Exact);
+        assert_eq!(Precision::Tenths.decimals(), 1..=1);
+        assert_eq!(Precision::Exact.decimals(), 1..=2);
+        for (text, ticks) in [
+            ("-1.2", Some(-120)),
+            ("−0.1", Some(-10)),
+            ("0.0", Some(0)),
+            ("0.40", Some(40)),
+            ("+1.2", Some(120)),
+            ("-1.3", None),
+            ("1.3", None),
+            ("-0.05", None),
+            ("0.05", None),
+            ("0.45", None),
+        ] {
+            assert_eq!(
+                Precision::Tenths.parse(text).map(Elevation::tenths),
+                ticks,
+                "{text}"
+            );
+        }
+        assert_eq!(Precision::Exact.parse("0.05"), Some(fine));
+        assert_eq!(step(fine, 1).unwrap().tenths(), 15);
+        assert_eq!(step(fine, -1).unwrap().tenths(), -5);
+        assert_eq!(parse("0.05"), Some(fine)); // The selection range uses the exact parser.
+    }
 
     #[test]
     fn paint_elevation_display_round_trips_every_editable_tick_but_not_script_units() {
@@ -1126,7 +1226,7 @@ mod tests {
                     ui.disable();
                 }
                 *id = ui.next_auto_id();
-                field(ui, level, msg, false);
+                field(ui, level, msg, false, Precision::Exact, false);
             },
             (Id::NULL, Elevation::from_level(4), None, true),
         );
@@ -1169,7 +1269,7 @@ mod tests {
             let mut h = Harness::builder().build_ui_state(
                 |ui, (id, level, message)| {
                     *id = ui.next_auto_id();
-                    field(ui, level, message, false);
+                    field(ui, level, message, false, Precision::Exact, false);
                 },
                 (Id::NULL, Elevation::from_level(4), None),
             );
@@ -1219,7 +1319,7 @@ mod tests {
                     .build_ui_state(
                         |ui, (left, amount, message, right, after)| {
                             ui.text_edit_singleline(left);
-                            field(ui, amount, message, false);
+                            field(ui, amount, message, false, Precision::Exact, false);
                             *after = ui.input(|input| input.events.clone());
                             // Like a DragValue, become focus-aware before laying out text.
                             let next = ui.next_auto_id();
@@ -1322,7 +1422,7 @@ mod tests {
                             }
                             ui.add(egui::TextEdit::singleline(before).id(left));
                             let id = ui.next_auto_id();
-                            field(ui, level, msg, false);
+                            field(ui, level, msg, false, Precision::Exact, false);
                             remember_field(ui, id, map);
                             ui.memory_mut(|mem| mem.interested_in_focus(right, ui.layer_id()));
                             ui.add(egui::TextEdit::singleline(after).id(right));
