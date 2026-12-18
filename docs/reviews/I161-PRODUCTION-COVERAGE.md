@@ -1,0 +1,66 @@
+# #161 editor transaction correspondence and coverage
+
+[Issue #161][issue] · Evidence inventory at [master `91093646`][baseline]
+
+This records what is signed in Bend and what was separately observed in the
+in-memory Rust editor model. It adds no result and does not establish
+[production refinement][boundary] or close #161.
+
+## Signed model scope
+
+| Signed result | What it proves |
+|---|---|
+| [OrdinaryNoInspectComponent][ordinary] ([#183 sign-off][ordinary-sign]) | For every admitted fresh finite map roster and finite command sequence, the two history models agree on every ordered observation. The commands are known Open and already-bound, current-active Wall Height, Undo and Redo. The comparison includes both history directions, all maps and retained frames, and distinct invalid, unchanged and exhausted results. A changed branch only evicts the oldest past frame when the 50-step Undo budget is already full. Frame identity and revision are separate fields but share a mint ordinal. |
+| [MixedTypedTwoMapHistory (M4 D2)][mixed] ([#196 sign-off][mixed-sign]) | For either of two fixed two-map seed profiles, either initially open map and every admitted tape of up to 24 synchronous typed calls, the editor model and the independent reference agree on the initial row and every subsequent row. The commands also include Set Start and Set Start Facing. The subject selects from its own open map, including when both maps have a Tile Space #18. The comparison includes actual selected map, typed result and exact retained histories with map-qualified symbolic identities and revisions. This slice does not allocate IDs or reach the cap. |
+
+The slices are complementary, not one theorem about every editor command or
+interleaving. The proof checkpoints record checker acceptance and intended
+invalid-proof rejection. Default Verify checks the archived proof source
+bytes; the separate sign-offs record authorization for the exact proofs.
+
+## Finite Rust evidence
+
+The following checks observe public [Session results and map state][session],
+not internal retained history stacks. Revision is observed on the active map;
+undoing to an old revision does not imply that an allocated ID can be reused.
+
+| Evidence | What was observed |
+|---|---|
+| [Ordinary 19-row bridge][ordinary] | Two fresh Rust Sessions matched the independent Bend public projection, including distinct unchanged and refused heights and restoration of retained revisions. |
+| [Undo cap][cap] and [two-map boundary readback][branch] | The single-map Floor test commits 51 edits and leaves exactly 50 Undos, with IDs still reserved. The two-map Wall Height test starts at 49 past entries plus one Redo: A's new branch keeps the oldest frame reachable, and B's real Redo restores its own retained values and revisions. |
+| [#193 independent Rust reference][disjoint] | 24 deterministic two-map episodes with disjoint Tile Space IDs: 528 typed calls and 552 public comparisons, including changed, equal and refused edits and actual Undo/Redo on both maps. This compares with a Rust reference, not the signed D2 model. |
+| [#198 shared ID][shared] | Both maps have their own Tile Space #18. In one successful typed trace, Start and facing edits affect the open map. The peer's pending Redo still restores its earlier turn at the original revision. |
+| [#201 map-local allocation][allocate] | A Floor edit forks A's history while B retains its Redo and its own next ID. B restores its original tile and revision, then receives its own next ID. The [separate reviewed control][allocate-review] caught incorrectly shared allocation; it was not a defect observed in the unchanged editor. |
+
+## Open correspondence boundary
+
+These records do not yet compare public Rust readback with the signed D2
+projection for even one mixed tape on D2's exact shared-ID seed. The
+smallest remaining comparison would relate already-typed results, the open
+map, both maps' authored state and history availability, and the active
+revision's map-qualified identity across real history moves. The two
+interfaces differ: [Rust Wall Height takes an explicit map argument][typed],
+while D2's subject uses its own open map. A correspondence claim must
+account for how that argument is supplied, not assume that the modeled
+target proves actual editor routing. No new comparison is reported here.
+
+The wider issue also needs evidence for private retained frames, native
+input and authority, delayed or invalidated requests, and real routing
+feeding back from execution. Persistence and arbitrary editor histories
+are not established by the signed models or by these finite checks.
+
+[issue]: https://github.com/TrainerX493/BDRPG/issues/161
+[baseline]: https://github.com/TrainerX493/BDRPG/commit/910936460a51d194a8cf1108bee6488c4b5063ac
+[boundary]: ../adr/0012-formal-verification-boundaries.md
+[ordinary]: I161-ordinary-history-proof.md
+[ordinary-sign]: https://github.com/TrainerX493/BDRPG/pull/183#issuecomment-7822465584
+[mixed]: I161-mixed-two-map-proof.md
+[mixed-sign]: https://github.com/TrainerX493/BDRPG/pull/196#issuecomment-7829264208
+[session]: https://github.com/TrainerX493/BDRPG/blob/910936460a51d194a8cf1108bee6488c4b5063ac/crates/editor-model/src/lib.rs#L713-L741
+[typed]: https://github.com/TrainerX493/BDRPG/blob/910936460a51d194a8cf1108bee6488c4b5063ac/crates/editor-model/src/lib.rs#L528-L568
+[cap]: I161-UNDO-CAP.md
+[branch]: I161-HISTORY-READBACK.md
+[disjoint]: I161-MIXED-HISTORY-REFERENCE.md
+[shared]: I161-SHARED-TILE-ID-HISTORY.md
+[allocate]: I161-MAP-LOCAL-TILE-ALLOCATION.md
+[allocate-review]: https://github.com/TrainerX493/BDRPG/pull/201#issuecomment-7831040115
