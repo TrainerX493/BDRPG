@@ -1,7 +1,7 @@
 # Capture conditions
 
 - Before: master `573164d81910dc20f621354eea36674fb1c690ac`, clean detached worktree, `cargo build --release --locked --offline`.
-- After: `967f730` on `p3/i121-preview-survives-edits`, clean tree, same command.
+- After: `0e160b0` on `p3/i121-preview-survives-edits`, clean tree, same command.
 - Fixture: `cargo run --example walk -- create` in a new folder named `fixture` (map 1 Cardinal: Tile Spaces #10 (-1,0), #20 (0,0), #30 (1,0) with an east wall, #40 (1,-1); start #10). Same `project.json` bytes on both sides (`sequence/*/hashes.txt`). No seed: nothing random. The edits are never saved, and the file is unchanged after each run.
 - Window: native `bdrpg-editor fixture --size 1366x768 --scale 1 --map 1`, dark theme, default overlays, under a private headless Sway 1.9 (pixman renderer, one 1366x768 output at scale 1). Renderer: Vulkan on llvmpipe (Mesa 25.2.8, LLVM 20.1.2), software only.
 - Input: one persistent synthetic Wayland pointer (`zwlr_virtual_pointer_v1`, `sequence/vptr.py`) driven by `sequence/capture.sh`. Both builds got the same clicks and drag (`sequence/*/input.txt`, identical apart from times and the binary path). No keyboard input.
