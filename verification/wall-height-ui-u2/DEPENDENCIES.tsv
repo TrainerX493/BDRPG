@@ -1,0 +1,28 @@
+# #160 / U2 declaration v3: SHA-256 scope and dependency record
+# V3 reuses normative MEANING.md byte-for-byte; the prior title is retained.
+# role<TAB>SHA-256 of exact bytes<TAB>locator<TAB>origin or status.
+# The Bend closure reachable from the declaration is the nine listed files plus Base.
+# The three signed B3 sources are unmodified, including their relative imports.
+# Prior U2 bytes and the interpretation fix the approved scope, not a language import.
+# Recorded verifier references are not executable parts of this written packet.
+NORMATIVE-MEANING	9d188a8f7bdae027bd4da231ba6e26bc474a5963f147430d4550ea3fc6fe6c96	MEANING.md	exact proposal
+U2-LOCAL-IMPORT	15e091d8cdb519b0e70d02953b943fe66a6efe820c805e1b733dc14917ce33e8	ui_port.bend	exact proposal
+U2-LOCAL-IMPORT	1947aab95c2a009efb462531f6c315665bae51534967b567b85c1177cea04f56	b3_projection.bend	exact proposal
+U2-LOCAL-IMPORT	4d374bb9452e79f67754dbf3625128834b302eefb0880847c2daea91511001c8	ui_subject.bend	exact proposal
+U2-LOCAL-IMPORT	8feb179e753333f14fd87e1d9b9020bdf4e5a131ce2f2567f1be86a136c33560	ui_contract.bend	exact proposal
+U2-LOCAL-IMPORT	5ccfd1647af7580000a228359b91c0b7aa5f398f25c45e706aa2cff05f1cbbcc	ui_witnesses.bend	exact proposal
+DECLARED-LAW-TYPE	07d9a58c16f88f7bfa9de27237cd85d43be04916d140ee27b1d215519bd25182	wall_height_apply_ui_u2.bend	exact proposal
+B3-LOCAL-IMPORT	dc0dcc1c7d8348db673fcc358935c62fd710fa3852043309c4b8d22227c7ce9b	signed_b3/approved/apply_port.bend	git:2ff50f3943de47a0528425edabc7c9e6e0d7260a:verification/wall-height-160/approved/apply_port.bend
+B3-LOCAL-IMPORT	bee3206bd3408effc07d7c59d0c0458f4f81022f114f80a971530b5965d6a312	signed_b3/approved/apply_subject.bend	git:2ff50f3943de47a0528425edabc7c9e6e0d7260a:verification/wall-height-160/approved/apply_subject.bend
+B3-LOCAL-IMPORT	d7c7adaa833b7b81ebf1b068f95b55d14cfef3b8230192c34578506a854610a2	signed_b3/approved/apply_contract.bend	git:2ff50f3943de47a0528425edabc7c9e6e0d7260a:verification/wall-height-160/approved/apply_contract.bend
+APPROVED-WRITTEN-SCOPE	0828b7fbe8622081a24ba017df6d43d1fdc615d6d1dec5c35fe4461d76b85755	approved_u2/APPLY-BRIDGE-U2.md	owner-approved U2; not a Bend import
+APPROVED-WRITTEN-SCOPE	185da63bcc9305b944245ae5c019993e60c50842b67b5153bd126fd440e889e6	approved_u2/DEPENDENCIES.tsv	owner-approved U2; not a Bend import
+APPROVED-WRITTEN-SCOPE	ed099ca02437e829ac29e8952c6027f2d5c3fef3417bb79c52c7c2dcfc33bf3c	approved_u2/PACKET.sha256	owner-approved U2; not a Bend import
+EXTERNAL-ONLY-SOURCE-IMPORT	ff90fb27ed19d5c7a6165170f28ad81562bf345b9a9e6134e5c2e326beff9de4	Bend 2.0.40 full Base module (bend2/base.bend)	exact installed bytes checked; pinned by signed B3
+RECORDED-VERIFIER-REFERENCE	983e306459db3e3a1bc6b8452f964440301d4ec4fb2d8fe4d399b14e5edc3bd4	Bend 2.0.40 release front end (bin/bend)	inherited from signed B3 manifest; executable installation not checked
+RECORDED-VERIFIER-REFERENCE	776bfba6f08e9cbebb26fb3d43fa892b80d1d74b0a57698db4bc5d6b5db5b567	Bend 2.0.40 verdict kernel source (bend2/bendtt.lean)	inherited from signed B3 manifest; executable installation not checked
+RECORDED-VERIFIER-REFERENCE	e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550	Lean 4.34.0 (bin/lean)	inherited from signed B3 manifest; executable installation not checked
+RECORDED-VERIFIER-REFERENCE	68a45f8329e2d79133cdcc7b1fa494e37844282d7b5f8908ce1deda7cfdf161a	Lean 4.34.0 C wrapper (bin/leanc)	inherited from signed B3 manifest; executable installation not checked
+RECORDED-VERIFIER-REFERENCE	9fcd5fc4baeea9c449bcc9ca4b9db7714465107669498b0056a853f22f5f4def	Lean 4.34.0 toolchain (bin/clang)	inherited from signed B3 manifest; executable installation not checked
+RECORDED-VERIFIER-REFERENCE	d32d5121d96810b624306e48faacc75e41f7302ad0e4865be63c3bbf8f4cd810	Lean 4.34.0 toolchain (bin/ld.lld)	inherited from signed B3 manifest; executable installation not checked
+RECORDED-VERIFIER-REFERENCE	697c4da3ff7080716bf591ddf38d02fb093f3173e12188ddd4243304228004ad	Lean 4.34.0 toolchain (bin/llvm-ar)	inherited from signed B3 manifest; executable installation not checked

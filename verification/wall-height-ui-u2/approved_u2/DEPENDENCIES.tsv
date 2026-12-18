@@ -1,0 +1,14 @@
+# BDRPG #160 | U2 byte-meaning dependencies
+# Fields: role<TAB>SHA-256 of exact bytes<TAB>immutable locator (or packet member).
+# This packet is a written statement, not an executable declaration or a proof.
+# B3's signed statement and its mathematical imports are semantic dependencies.
+# Base hash is inherited from the signed B3 manifest, not freshly matched to a local installation.
+# Rust reference anchors, proof certificates/reviews, evidence and toolchain details are not
+# U2 semantic imports. No checker or runtime is part of this written-scope freeze.
+U2-NORMATIVE-STATEMENT	0828b7fbe8622081a24ba017df6d43d1fdc615d6d1dec5c35fe4461d76b85755	APPLY-BRIDGE-U2.md
+B3-NORMATIVE-INTERPRETATION	6297a9be886aae6cfbea25e121ea6e9a57a7212e138ac2eec55e005105675ecd	git:2ff50f3943de47a0528425edabc7c9e6e0d7260a:verification/wall-height-160/approved/MEANING.md
+B3-NORMATIVE-TYPE	d0e6d760b7bafdca6d03eb9cfc5dbc472e3c1c32f8a1685ea719abeabb9c0fa1	git:2ff50f3943de47a0528425edabc7c9e6e0d7260a:verification/wall-height-160/approved/wall_height_apply_160.bend
+B3-TRANSITIVE-PORT	dc0dcc1c7d8348db673fcc358935c62fd710fa3852043309c4b8d22227c7ce9b	git:2ff50f3943de47a0528425edabc7c9e6e0d7260a:verification/wall-height-160/approved/apply_port.bend
+B3-TRANSITIVE-CONTRACT	d7c7adaa833b7b81ebf1b068f95b55d14cfef3b8230192c34578506a854610a2	git:2ff50f3943de47a0528425edabc7c9e6e0d7260a:verification/wall-height-160/approved/apply_contract.bend
+B3-TRANSITIVE-SUBJECT	bee3206bd3408effc07d7c59d0c0458f4f81022f114f80a971530b5965d6a312	git:2ff50f3943de47a0528425edabc7c9e6e0d7260a:verification/wall-height-160/approved/apply_subject.bend
+B3-TRANSITIVE-BASE	ff90fb27ed19d5c7a6165170f28ad81562bf345b9a9e6134e5c2e326beff9de4	Bend 2.0.40 Base module (bend2/base.bend) as pinned by signed B3
