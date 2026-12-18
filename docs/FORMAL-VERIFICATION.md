@@ -287,6 +287,12 @@ The [#161 component](../verification/ordinary-history-161/README.md) equates two
 
 The [independent normal and direct BendTT verdicts](reviews/I161-ordinary-history-proof.md) accepted the exact proof. The direct kernel rejected a separate copy with only the final proof term changed to reflexivity. Default verification checks package bytes only; kernel replay is opt-in. The separate 19-row Rust sample compares public readback, not private Rust history or the whole editor. This component excludes Inspect, authorization and native input, persistence, and unrelated authored state. Frame IDs and revisions are compared separately but share a fresh mint ordinal. It does not close #161 or claim a signature.
 
+## Wall Height Apply confirmation
+
+The [#160 B3 proof](../verification/wall-height-160/README.md) establishes conformance for every structural one-confirmation episode in the pure model. It distinguishes a single changed commit, an observable no-change result and refusal or non-current outcomes. It compares the bound offer and ordered effects, including revision, capped history and Unsaved state, and includes two independently eligible inputs.
+
+The [review record](reviews/I160-wall-height-apply-proof.md) records independent Bend and direct BendTT acceptance and rejection of a separate invalid final proof body at the intended theorem. Default verification checks inventory and bytes only. The proof assumes the supplied logical settlement and authoritative snapshot and ledger; it does not prove native input, Rust correspondence, persistence, or alternate runtime behavior. It does not close #160 or claim a signature.
+
 ## Gate
 
 1. Record Rust, Bend and backend versions and the host used. Confirm repeatable builds and execution on the development machine.

@@ -242,6 +242,8 @@ step "Bend coplanar support and canonical route proof sources" python3 -IB tools
     verification/coplanar-162 193022da9d2e81b94a885fc915f159bccffd32f24fc2a2540fb80e3a8fb82fdf
 step "Bend ordinary Wall Height history proof sources" python3 -IB tools/check-ordinary-history-161-sources.py \
     verification/ordinary-history-161
+step "Bend Wall Height Apply proof sources" python3 -IB tools/check-wall-height-160-sources.py \
+    verification/wall-height-160
 step "rustfmt" cargo fmt --all -- --check
 step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings
