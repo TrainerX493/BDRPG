@@ -3,8 +3,9 @@
 [Issue #161][issue] · Initial inventory at [master `91093646`][baseline]
 
 This records what is signed in Bend and what was separately observed in the
-in-memory Rust editor model, including the later [D2 comparison][d2-public].
-The finite observations do not establish [production refinement][boundary].
+in-memory Rust editor model, including the later [D2 Shared18][d2-public] and
+[D2 Disjoint][d2-disjoint] comparisons. The finite observations do not
+establish [production refinement][boundary].
 
 ## Signed model scope
 
@@ -32,22 +33,24 @@ undoing to an old revision does not imply that an allocated ID can be reused.
 | [#193 independent Rust reference][disjoint] | 24 deterministic two-map episodes with disjoint Tile Space IDs: 528 typed calls and 552 public comparisons, including changed, equal and refused edits and actual Undo/Redo on both maps. This compares with a Rust reference, not the signed D2 model. |
 | [#198 shared ID][shared] | Both maps have their own Tile Space #18. In one successful typed trace, Start and facing edits affect the open map. The peer's pending Redo still restores its earlier turn at the original revision. |
 | [D2 Shared18 public comparison][d2-public] | One stock test matched the selected public observations for 14 typed calls and 15 readbacks on D2's exact shared-ID seed. A's facing fork exhausts its Redo; B still restores its pending revision. No Wall Height call is in this tape. |
+| [D2 Disjoint equal-height public comparison][d2-disjoint] | One Linux author stock test matched 13 typed calls and 14 public readbacks on D2's exact Disjoint seed. With B at a different height, A's equal typed Wall Height edit left both maps' pending Redo intact, and each Redo restored its original map-qualified revision. |
 | [#201 map-local allocation][allocate] | A Floor edit forks A's history while B retains its Redo and its own next ID. B restores its original tile and revision, then receives its own next ID. The [separate reviewed control][allocate-review] caught incorrectly shared allocation; it was not a defect observed in the unchanged editor. |
 
 ## Open correspondence boundary
 
-The [D2 comparison][d2-public] matches Rust against one public projection
-of the signed model: exact typed results, the open map, both maps' current
+The two D2 comparisons match Rust against finite public projections of
+the signed model: exact typed results, the open map, both maps' current
 authored records and history availability, and the active revision's
-map-qualified identity. It does not compare private retained frames,
-inactive revision labels, or dispatch receipts, and it does not establish
+map-qualified identity. They do not compare private retained frames,
+inactive revision labels, or dispatch receipts, and do not establish
 correspondence for other tapes.
 
-The new tape contains no Wall Height call. At that boundary, the two
-interfaces differ: [Rust Wall Height takes an explicit map argument][typed],
-while D2's subject uses its own open map. A correspondence claim must
-account for how that argument is supplied, not assume that the modeled
-target proves actual editor routing.
+The Shared18 tape contains no Wall Height call. The Disjoint tape uses
+only valid typed heights and supplies the checked open map explicitly.
+[Rust Wall Height takes an explicit map argument][typed], while D2's
+subject uses its own open map. The Disjoint comparison assumes that
+mapping at the typed boundary; it does not show how the editor supplies
+the argument or establish actual editor routing.
 
 The wider issue also needs evidence for private retained frames, native
 input and authority, delayed or invalidated requests, and real routing
@@ -68,5 +71,6 @@ are not established by the signed models or by these finite checks.
 [disjoint]: I161-MIXED-HISTORY-REFERENCE.md
 [shared]: I161-SHARED-TILE-ID-HISTORY.md
 [d2-public]: I161-D2-PUBLIC-HISTORY.md
+[d2-disjoint]: I161-D2-DISJOINT-EQUAL.md
 [allocate]: I161-MAP-LOCAL-TILE-ALLOCATION.md
 [allocate-review]: https://github.com/TrainerX493/BDRPG/pull/201#issuecomment-7831040115
