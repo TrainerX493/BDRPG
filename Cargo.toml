@@ -6,6 +6,9 @@ edition = "2021"
 [workspace]
 members = [".", "crates/editor-model"]
 
+[features]
+retained-history-test-observer = []
+
 [lib]
 crate-type = ["cdylib", "rlib"]
 
