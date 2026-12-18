@@ -31,3 +31,11 @@ says nothing about layouts with authored angles or future grid modes.
 This bounded topology-to-movement run does not verify input routing, continuous
 movement, graded floors, native rendering or correspondence with a Bend law.
 No production code or formal declaration changed.
+
+## Integration baseline
+
+The integration baseline for this fixture advanced to master
+`f3455230b69d57edd3d137213ffa87d5ee14697b` after #189's independent
+mixed-history regression merged. The local receipts above identify their
+actual test base. The baseline update changes neither the tested navigation
+fixture nor the scope of today's four-way grid.
