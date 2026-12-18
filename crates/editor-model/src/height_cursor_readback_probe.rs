@@ -1,5 +1,7 @@
 //! Disposable #161 readback prototype. No product path or disk access.
 
+mod mixed_history;
+
 use super::Session;
 use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
 use bdrpg::project::{MapId, Project};
