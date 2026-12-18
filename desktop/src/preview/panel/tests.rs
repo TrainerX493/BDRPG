@@ -347,8 +347,9 @@ fn reload_pauses_on_a_removed_tile_and_teleport_recovers() {
     // The walk stays where it stood, paused, on its own revision.
     h.get_by_label("Tile Space #10 · North · r0");
     assert!(h.query_by_label("Resume").is_some());
-    let refusal = "Kept r0: Tile Space #10 was removed. \
+    let refusal = "Tile Space #10 was removed. \
         Undo the edit, Teleport to another Tile Space or Stop.";
+    h.get_by_label("Kept r0");
     h.get_by_label(refusal);
     assert!(h.query_by_label("Map edited · showing r0").is_none());
 
@@ -358,6 +359,7 @@ fn reload_pauses_on_a_removed_tile_and_teleport_recovers() {
     assert!(h.query_by_label("Reload").is_none());
     assert!(h.state_mut().session.redo());
     h.run();
+    h.get_by_label("Kept r0");
     h.get_by_label(refusal);
 
     // Resume keeps walking the walk's own revision.
@@ -371,7 +373,8 @@ fn reload_pauses_on_a_removed_tile_and_teleport_recovers() {
     // A further edit replaces the explanation with the plain offer.
     stroke(&mut h.state_mut().session, Tool::Floor, (5, 5));
     h.run();
-    assert!(h.query_by_label_contains("Kept r0").is_none());
+    assert!(h.query_by_label("Kept r0").is_none());
+    assert!(h.query_by_label(refusal).is_none());
     h.get_by_label("Map edited · showing r0");
 
     h.get_by_label("Outliner").click();

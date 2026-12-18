@@ -994,25 +994,28 @@ impl Playback {
 
 // Offer Reload while the open map differs from the walk's revision.
 fn reload_row(ui: &mut Ui, walk: &Walk, session: &Session) -> egui::Response {
-    ui.horizontal(|ui| {
-        let button = ui.button("Reload").on_hover_text(format!(
-            "Walk the edited map (r{}) from Tile Space #{}, facing {:?}.",
-            session.revision(),
-            walk.player.node.0,
-            walk.player.facing
-        ));
-        let (text, warn) = match walk.refusal(session) {
-            Some(reason) => (format!("Kept r{}: {reason}", walk.revision), true),
-            None => (format!("Map edited · showing r{}", walk.revision), false),
-        };
-        let mut label = egui::RichText::new(&text);
-        if warn {
-            label = label.color(ui.visuals().warn_fg_color);
-        }
-        ui.add(Label::new(label).truncate()).on_hover_text(text);
-        button
-    })
-    .inner
+    let refusal = walk.refusal(session);
+    let button = ui
+        .horizontal(|ui| {
+            let button = ui.button("Reload").on_hover_text(format!(
+                "Walk the edited map (r{}) from Tile Space #{}, facing {:?}.",
+                session.revision(),
+                walk.player.node.0,
+                walk.player.facing
+            ));
+            let text = match refusal {
+                Some(_) => format!("Kept r{}", walk.revision),
+                None => format!("Map edited · showing r{}", walk.revision),
+            };
+            ui.add(Label::new(text).truncate());
+            button
+        })
+        .inner;
+    // The reason wraps on its own line, so the panel's width never hides the way out.
+    if let Some(reason) = refusal {
+        ui.add(Label::new(egui::RichText::new(reason).color(ui.visuals().warn_fg_color)).wrap());
+    }
+    button
 }
 
 fn reload_target(session: &Session, mut player: Player) -> Result<Player, String> {
