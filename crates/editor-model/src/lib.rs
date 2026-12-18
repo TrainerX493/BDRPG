@@ -11,6 +11,8 @@ mod height_cursor_readback_probe;
 mod map_local_tile_allocation;
 #[cfg(test)]
 mod shared_tile_id_history;
+#[cfg(test)]
+mod two_map_revision_order;
 
 pub use clipboard::{
     CellRect, ClipBoundary, ClipFloor, Clipboard, Contents, Dependents, Filter, LeftOut, Levels,
