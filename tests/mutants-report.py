@@ -219,12 +219,44 @@ class Report(unittest.TestCase):
         status, out, err = self.run_tool("--shards", 2, "--root", shards)
         self.assertEqual(status, 1, err)
         self.assertIn("**Incomplete:** 0 of 2 shards could be verified as finished.", out)
+        self.assertIn("Only finished outcomes that could be attributed to a shard are counted.", out)
+        self.assertNotIn("were not tested", out)
         self.assertIn(f"- `{shards}`: anonymous artifact has no run.json, "
                       "so its shard is unknown and its results can't be counted", out)
         for k in (1, 2):
             self.assertIn(f"- Shard {k}: no results could be attributed to this shard", out)
         self.assertNotIn("failed before uploading", out)
         self.assertNotIn("| Shard |", out)
+        self.assertNotIn(mutant(1), out)
+        self.assertIn("incomplete", err)
+
+    def test_root_reports_anonymous_artifact_with_unreadable_run_json(self):
+        shards = self.shard(1, given=1, folder=self.root / "shards", missed=[mutant(1)])
+        (shards / "run.json").write_text('{"shard": 1,')
+        status, out, err = self.run_tool("--shards", 2, "--root", shards)
+        self.assertEqual(status, 1, err)
+        self.assertIn(f"- `{shards}`: unreadable run.json (JSONDecodeError", out)
+        for k in (1, 2):
+            self.assertIn(f"- Shard {k}: no results could be attributed to this shard", out)
+        self.assertIn("**Incomplete:** 0 of 2 shards could be verified as finished.", out)
+        self.assertIn("Only finished outcomes that could be attributed to a shard are counted.", out)
+        self.assertIn("the artifact's shard is unknown and its results can't be counted", out)
+        self.assertNotIn("were not tested", out)
+        self.assertNotIn("failed before uploading", out)
+        self.assertNotIn("| Shard |", out)
+        self.assertNotIn(mutant(1), out)
+        self.assertIn("incomplete", err)
+
+    def test_numbered_root_with_unreadable_run_json_is_not_anonymous(self):
+        shard = self.shard(1, given=1, folder=self.root / "mutants-shard-1", missed=[mutant(1)])
+        (shard / "run.json").write_text("{")
+        status, out, err = self.run_tool("--shards", 2, "--root", shard)
+        self.assertEqual(status, 1, err)
+        self.assertIn(f"- `{shard}`: unreadable run.json (JSONDecodeError", out)
+        self.assertNotIn("- Shard 1:", out)
+        self.assertIn("- Shard 2: no results (the job was cancelled, "
+                      "timed out or failed before uploading)", out)
+        self.assertNotIn("could be attributed to this shard", out)
         self.assertNotIn(mutant(1), out)
         self.assertIn("incomplete", err)
 
