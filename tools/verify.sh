@@ -246,6 +246,8 @@ step "Bend ordinary Wall Height history proof sources" python3 -IB tools/check-o
     verification/ordinary-history-161
 step "Bend Wall Height Apply proof sources" python3 -IB tools/check-wall-height-160-sources.py \
     verification/wall-height-160
+step "Bend ordinary four-way proof sources" python3 -IB tools/check-ordinary-four-way-162-sources.py \
+    verification/ordinary-four-way-162 03203f928b180ca2a63bee8c48df4c054cf941f5a5d9791e335de6c3b1586036
 step "rustfmt" cargo fmt --all -- --check
 step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings
