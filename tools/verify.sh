@@ -240,6 +240,8 @@ step "Bend first contact proof sources" python3 -IB tools/check-bend-law.py \
     verification/first-contact/proof.json a4cf18b9f86c6f350ca326b2663a3108f0c9efe831b58578e8609f2e8bd28e8e
 step "Bend coplanar support and canonical route proof sources" python3 -IB tools/check-coplanar-162-sources.py \
     verification/coplanar-162 193022da9d2e81b94a885fc915f159bccffd32f24fc2a2540fb80e3a8fb82fdf
+step "Bend mixed two-map history proof sources" python3 -IB tools/check-mixed-history-161-sources.py \
+    verification/mixed-history-161
 step "Bend ordinary Wall Height history proof sources" python3 -IB tools/check-ordinary-history-161-sources.py \
     verification/ordinary-history-161
 step "Bend Wall Height Apply proof sources" python3 -IB tools/check-wall-height-160-sources.py \
