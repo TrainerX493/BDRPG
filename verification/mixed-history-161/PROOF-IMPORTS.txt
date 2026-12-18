@@ -1,0 +1,79 @@
+source/admission.bend:1:import Base
+source/admission.bend:2:import ./port.bend as K
+source/declaration.bend:1:import Base
+source/declaration.bend:2:import ./port.bend as K
+source/declaration.bend:3:import ./admission.bend as D
+source/declaration.bend:4:import ./subject.bend as S
+source/declaration.bend:5:import ./reference.bend as R
+source/port.bend:1:import Base
+source/reference.bend:1:import Base
+source/reference.bend:2:import ./port.bend as K
+source/subject.bend:1:import Base
+source/subject.bend:2:import ./port.bend as K
+proof_logic.bend:1:import Base
+proof_words.bend:1:import Base
+proof_words.bend:2:import ./source/port.bend as K
+proof_words.bend:3:import ./source/admission.bend as D
+proof_words.bend:4:import ./source/subject.bend as S
+proof_words.bend:5:import ./source/reference.bend as R
+proof_words.bend:6:import ./proof_logic.bend as L
+proof_views.bend:1:import Base
+proof_views.bend:2:import ./source/port.bend as K
+proof_views.bend:3:import ./source/subject.bend as S
+proof_views.bend:4:import ./source/reference.bend as R
+proof_views.bend:5:import ./proof_logic.bend as L
+proof_carrier.bend:1:import Base
+proof_carrier.bend:2:import ./source/port.bend as K
+proof_carrier.bend:3:import ./source/admission.bend as D
+proof_carrier.bend:4:import ./source/subject.bend as S
+proof_carrier.bend:5:import ./source/reference.bend as R
+proof_carrier.bend:6:import ./proof_views.bend as V
+proof_moves.bend:1:import Base
+proof_moves.bend:2:import ./source/port.bend as K
+proof_moves.bend:3:import ./source/reference.bend as R
+proof_moves.bend:4:import ./proof_views.bend as V
+proof_moves.bend:5:import ./proof_carrier.bend as P
+proof_edit_bridge.bend:1:import Base
+proof_edit_bridge.bend:2:import ./source/port.bend as K
+proof_edit_bridge.bend:3:import ./source/subject.bend as S
+proof_edit_bridge.bend:4:import ./source/reference.bend as R
+proof_edit_bridge.bend:5:import ./proof_carrier.bend as P
+proof_edit_values.bend:1:import Base
+proof_edit_values.bend:2:import ./source/port.bend as K
+proof_edit_values.bend:3:import ./source/admission.bend as D
+proof_edit_values.bend:4:import ./source/subject.bend as S
+proof_edit_values.bend:5:import ./source/reference.bend as R
+proof_edit_values.bend:6:import ./proof_logic.bend as L
+proof_edit_values.bend:7:import ./proof_words.bend as W
+proof_edit_values.bend:8:import ./proof_carrier.bend as P
+proof_edit_values.bend:9:import ./proof_edit_bridge.bend as E
+proof_local.bend:1:import Base
+proof_local.bend:2:import ./source/port.bend as K
+proof_local.bend:3:import ./source/admission.bend as D
+proof_local.bend:4:import ./proof_carrier.bend as P
+proof_local.bend:5:import ./proof_moves.bend as M
+proof_local.bend:6:import ./proof_edit_values.bend as E
+proof_world.bend:1:import Base
+proof_world.bend:2:import ./source/port.bend as K
+proof_world.bend:3:import ./source/admission.bend as D
+proof_world.bend:4:import ./source/subject.bend as S
+proof_world.bend:5:import ./source/reference.bend as R
+proof_world.bend:6:import ./proof_logic.bend as L
+proof_world.bend:7:import ./proof_views.bend as V
+proof_world.bend:8:import ./proof_carrier.bend as P
+proof_world.bend:9:import ./proof_local.bend as Local
+proof_episode.bend:1:import Base
+proof_episode.bend:2:import ./source/port.bend as K
+proof_episode.bend:3:import ./source/admission.bend as D
+proof_episode.bend:4:import ./source/subject.bend as S
+proof_episode.bend:5:import ./source/reference.bend as R
+proof_episode.bend:6:import ./source/declaration.bend as Q
+proof_episode.bend:7:import ./proof_carrier.bend as P
+proof_episode.bend:8:import ./proof_views.bend as V
+proof_episode.bend:9:import ./proof_logic.bend as L
+proof_episode.bend:10:import ./proof_world.bend as G
+verdict_entry.bend:1:import Base
+verdict_entry.bend:2:import ./source/port.bend as K
+verdict_entry.bend:3:import ./source/admission.bend as D
+verdict_entry.bend:4:import ./source/declaration.bend as Q
+verdict_entry.bend:5:import ./proof_episode.bend as E
