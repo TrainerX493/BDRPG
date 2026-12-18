@@ -14,4 +14,6 @@ A disposable Cardinal project (`cargo run --example walk -- create`) starts at T
 
 The first native run found the reason cut off at the dock's width; `e627a4e` wraps it on its own line, and these frames are from that commit.
 
+After the R1 fixes, a clean release build of `3c486a0` (sha256 `ffd520e0…`) got the same input on a fresh fixture, and all six of its frames matched the `e627a4e` frames byte for byte.
+
 This is synthetic compositor input on a software renderer, not physical input or a GPU. It doesn't show stepping or turning across an edit, a step in flight at Reload, Teleport after a refusal, the custom-surface or no-room refusals, scale 1.5 or the light theme. The desktop tests in `desktop/src/preview/panel/tests.rs` and `tests/native.rs` cover the first four.
