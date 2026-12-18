@@ -14,6 +14,7 @@ selected private history fields. The finite observations do not establish
 |---|---|
 | [OrdinaryNoInspectComponent][ordinary] ([#183 sign-off][ordinary-sign]) | For every admitted fresh finite map roster and finite command sequence, the two history models agree on every ordered observation. The commands are known Open and already-bound, current-active Wall Height, Undo and Redo. The comparison includes both history directions, all maps and retained frames, and distinct invalid, unchanged and exhausted results. A changed branch only evicts the oldest past frame when the 50-step Undo budget is already full. Frame identity and revision are separate fields but share a mint ordinal. |
 | [MixedTypedTwoMapHistory (M4 D2)][mixed] ([#196 sign-off][mixed-sign]) | For either of two fixed two-map seed profiles, either initially open map and every admitted tape of up to 24 synchronous typed calls, the editor model and the independent reference agree on the initial row and every subsequent row. The commands also include Set Start and Set Start Facing. The subject selects from its own open map, including when both maps have a Tile Space #18. The comparison includes actual selected map, typed result and exact retained histories with map-qualified symbolic identities and revisions. This slice does not allocate IDs or reach the cap. |
+| [Shared typed Wall Height history (R2)][r2] ([#216 sign-off][r2-sign]) | The B3-composed Bend model and independent history reference agree on complete ordered observations over fresh rosters of distinct maps, for every finite admitted sequence with no fixed call limit. This covers opening a known map and already-delivered valid Wall Height, Undo and Redo requests explicitly naming the current map. Observations include typed results, map-qualified revisions, ordered histories and peers. This is model agreement, not Rust or editor correspondence. |
 
 The slices are complementary, not one theorem about every editor command or
 interleaving. The proof checkpoints record checker acceptance and intended
@@ -39,6 +40,18 @@ undoing to an old revision does not imply that an allocated ID can be reused.
 | [D2 Disjoint equal-height public comparison][d2-disjoint] | One Linux author stock test matched 13 typed calls and 14 public readbacks on D2's exact Disjoint seed. With B at a different height, A's equal typed Wall Height edit left both maps' pending Redo intact, and each Redo restored its original map-qualified revision. |
 | [#201 map-local allocation][allocate] | A Floor edit forks A's history while B retains its Redo and its own next ID. B restores its original tile and revision, then receives its own next ID. The [separate reviewed control][allocate-review] caught incorrectly shared allocation; it was not a defect observed in the unchanged editor. |
 
+### Typed Project readback
+
+[#217][atomic-pr] checks one synthetic in-memory map below Session. A
+single valid 3,000 → 3,375 → 3,000 mm batch returns `Unchanged`,
+preserves the authored dungeon and allocation cursors, and adds no Undo
+step. The actual pending Redo restores the earlier 3,860 mm snapshot.
+
+The [local receipt note][atomic-local] pins the original test source
+(SHA-256 `13bf0dfa…`). Separately, [post-merge master Verify][atomic-verify]
+at `31a97f8` ran the [merged, formatted fixture][atomic-fixture]
+(SHA-256 `aed547f0…`); the named test passed in both debug and release.
+
 ### Private history projections
 
 | Evidence | What was observed |
@@ -63,12 +76,24 @@ subject uses its own open map. The Disjoint comparison assumes that
 mapping at the typed boundary; it does not show how the editor supplies
 the argument or establish actual editor routing.
 
-The private label and payload checks observe separate projections. They
-do not establish correspondence between the ordered Session labels and their
-complete retained kernel snapshots. Native input and authority, delayed
-or invalidated requests, and real routing feeding back from execution
-remain outside these checks. Persistence and arbitrary editor histories
-are not established by the signed models or by these finite checks.
+The private label and payload checks observe separate projections.
+No check here directly pairs each retained Session revision label with
+its actual full kernel snapshot in ordered Undo and Redo, including
+entries that are never restored. #217 checks a successful Redo, not the
+retained pairs. R2 proves model agreement, not general production
+correspondence. Actual editor routing and handoff, native input and
+authority, delayed or invalidated requests, arbitrary editor histories
+and persistence remain outside these results.
+
+**Separate private prototype, not stock evidence.** The reviewed,
+formatted candidate tree `5bf430b278223e480f61c5be7931b491d400d38f`
+directly matched actual ordered Undo labels to full `Dungeon` snapshots
+before Undo on one synthetic in-memory map, and matched the actual
+pending Redo label and full snapshot before Redo without restoring it.
+The isolated author and independent debug runs each recorded 1 passed,
+0 failed, 13 filtered out and exit 0. The prototype and its test remain
+private and unmerged. This does not close the gap in merged evidence,
+establish general Rust refinement or editor routing, or add a signed result.
 
 [issue]: https://github.com/TrainerX493/BDRPG/issues/161
 [baseline]: https://github.com/TrainerX493/BDRPG/commit/910936460a51d194a8cf1108bee6488c4b5063ac
@@ -90,3 +115,9 @@ are not established by the signed models or by these finite checks.
 [cap-labels]: I161-UNDO-LABEL-RETENTION.md
 [private-labels]: I161-PRIVATE-REVISION-ORDER.md
 [retained-payload]: I161-RETAINED-AUTHORED-PAYLOAD.md
+[r2]: ../../verification/typed-height-history-r2/README.md
+[r2-sign]: https://github.com/TrainerX493/BDRPG/pull/216#issuecomment-7845988676
+[atomic-pr]: https://github.com/TrainerX493/BDRPG/pull/217
+[atomic-local]: I161-ATOMIC-NET-ZERO-BATCH.md
+[atomic-verify]: https://github.com/TrainerX493/BDRPG/actions/runs/50340342044/job/155290923661
+[atomic-fixture]: https://github.com/TrainerX493/BDRPG/blob/31a97f871461ce33983541b4ebddc84b47408368/tests/project_atomic_history.rs
