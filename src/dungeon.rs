@@ -555,3 +555,6 @@ impl History {
         self.log.redo(&mut self.current)
     }
 }
+
+#[cfg(test)]
+mod retained_payload_tests;
