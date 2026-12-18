@@ -47,7 +47,10 @@ fn valid_net_zero_dimension_batch_preserves_pending_redo() {
         project
             .edit_map_with_outcome(
                 map,
-                &[Edit::SetDimensions(transient), Edit::SetDimensions(original)],
+                &[
+                    Edit::SetDimensions(transient),
+                    Edit::SetDimensions(original)
+                ],
             )
             .unwrap(),
         EditOutcome::Unchanged
