@@ -407,16 +407,13 @@ impl Walk {
             .map(|(_, reason)| reason.as_str())
     }
 
-    // Carry the player, facing and pause state to the open revision, or pause on the
-    // walk's own revision and explain why the player can't stand there.
+    // Carry the player, facing and pause state to the open revision, landing a step or
+    // turn at its committed destination because its route may be gone. Otherwise pause
+    // on the walk's own revision, where the step can still finish, and explain why.
     fn reload(&mut self, session: &Session) {
         if !self.outdated(session) {
             return;
         }
-        // Finish a step or turn at its committed destination: its route may be gone.
-        self.motion = None;
-        self.pose = standing_pose(&self.compiled, self.player)
-            .expect("the player already stands on this compiled revision");
         match reload_target(session, self.player) {
             Ok(player) => {
                 let paused = self.paused;

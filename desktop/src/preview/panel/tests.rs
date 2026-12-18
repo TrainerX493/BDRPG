@@ -304,7 +304,9 @@ fn reload_carries_the_walk_to_the_edited_map_without_touching_the_project() {
     h.run();
     h.get_by_label(&format!("Tile Space #{} · North · r{edited}", ahead.0));
 
-    // A paused walk stays paused through Reload.
+    // A paused walk keeps its pause and facing through Reload.
+    h.key_press(Key::ArrowRight);
+    h.run();
     h.get_by_label("Pause").click();
     h.run();
     stroke(&mut h.state_mut().session, Tool::Floor, (4, 0));
@@ -313,7 +315,9 @@ fn reload_carries_the_walk_to_the_edited_map_without_touching_the_project() {
     h.run();
     assert!(h.query_by_label("Resume").is_some());
     let e = h.state();
-    assert_eq!(e.play.walk.as_ref().unwrap().revision, e.session.revision());
+    let open = e.session.revision();
+    assert_eq!(e.play.walk.as_ref().unwrap().revision, open);
+    h.get_by_label(&format!("Tile Space #{} · East · r{open}", ahead.0));
 
     // Walking and reloading leave the edits, history and selection alone.
     assert_eq!(
@@ -407,6 +411,9 @@ fn reload_finishes_a_step_whose_route_was_erased() {
     stroke(&mut e.session, Tool::Erase, (3, 2));
     play.sync(&e.session);
     let walk = play.walk.as_mut().unwrap();
+    assert!(walk.motion.is_some());
+    // The edit alone leaves the step running on the walk's own revision.
+    walk.advance(0.2);
     assert!(walk.motion.is_some());
     walk.reload(&e.session);
     assert!(walk.motion.is_none());

@@ -231,6 +231,11 @@ fn launched() -> (tempfile::TempDir, Preview) {
     (root, Preview::new(e))
 }
 
+fn edit_start(p: &mut Preview, id: u64) {
+    let mut e = p.app.world_mut().resource_mut::<Editor>();
+    assert!(e.session.set_start(super::NodeId(id)).unwrap());
+}
+
 fn touch_preview(root: &std::path::Path, paused: bool) -> Preview {
     let mut e = run_hall(root);
     e.inventory = Some(Default::default());
@@ -370,8 +375,14 @@ fn native_touch_cancels_a_paused_command_instead_of_retargeting() {
         "focus",
         "selection",
         "revision",
+        "revision again",
     ] {
         let mut p = touch_preview(root.path(), true);
+        if interruption == "revision again" {
+            // Reload is already offered, so a second edit doesn't move the buttons.
+            edit_start(&mut p, 2);
+            p.step([]);
+        }
         let at = p.position("Teleport");
         let stop = p.position("Stop");
         let start = p.touch(7, Started, at);
@@ -420,13 +431,8 @@ fn native_touch_cancels_a_paused_command_instead_of_retargeting() {
                     .select(map, super::Target::Tile(super::NodeId(4)));
                 p.step([end]);
             }
-            "revision" => {
-                p.app
-                    .world_mut()
-                    .resource_mut::<Editor>()
-                    .session
-                    .set_start(super::NodeId(2))
-                    .unwrap();
+            "revision" | "revision again" => {
+                edit_start(&mut p, if interruption == "revision" { 2 } else { 4 });
                 p.step([end]);
                 // The edit keeps the walk on its revision and drops the press it interrupted.
                 assert_eq!(p.playback_state(), Some((1, true)), "{interruption}");
