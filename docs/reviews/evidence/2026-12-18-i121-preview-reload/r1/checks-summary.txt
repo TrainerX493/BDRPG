@@ -1,0 +1,9 @@
+fmt exit 0
+clippy exit 0
+clippy-remote exit 0
+test exit 0
+test-remote exit 0
+test-preview exit 0
+/home/claude/.cache/bdrpg/review-i121-r1-out/test-preview.log:test result: ok. 114 passed; 0 failed; 0 ignored; 0 measured; 218 filtered out; finished in 6.64s
+/home/claude/.cache/bdrpg/review-i121-r1-out/test-remote.log:test result: ok. 338 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 49.40s
+/home/claude/.cache/bdrpg/review-i121-r1-out/test.log:test result: ok. 332 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 48.99s

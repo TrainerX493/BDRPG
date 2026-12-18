@@ -1,0 +1,2 @@
+Rows 1-6: mutations.py (PR tests only, --skip probe_). Last two rows: same mutations A and B, reviewer probe tests only.
+Probe test output: "PROBE stale refusal still shown at #8: true"; scale 1 and 1.5 reload-row probe: reason, Kept rN, Resume, Stop visible, Teleport inside dock.
