@@ -1,0 +1,9 @@
+N1: test result: FAILED. 334 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 47.63s FAILS:     preview::panel::tests::reload_pauses_on_a_removed_tile_and_teleport_recovers     preview::panel::tests::reload_refuses_a_tile_with_no_room_to_stand     preview::panel::tests::the_recovery_advice_fits_a_tile_space_removed_by_undo 
+N2: test result: FAILED. 336 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 48.84s FAILS:     preview::panel::tests::reload_pauses_on_a_removed_tile_and_teleport_recovers 
+N3: test result: FAILED. 336 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 47.10s FAILS:     workspace::tests::preview_column_uses_sixty_percent_of_the_full_window_when_dragged 
+N4: test result: FAILED. 335 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 49.31s FAILS:     workspace::diagnostics::tests::rows_reveal_the_inspector_and_shared_markers_cycle_without_stealing_brush_strokes     workspace::tests::preview_column_uses_sixty_percent_of_the_full_window_when_dragged 
+N5: test result: FAILED. 335 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 49.45s FAILS:     preview::panel::tests::reload_pauses_on_a_removed_tile_and_teleport_recovers     preview::panel::tests::the_recovery_advice_fits_a_tile_space_removed_by_undo 
+N6: test result: ok. 337 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 49.49s FAILS: 
+N7: test result: ok. 337 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 48.43s FAILS: 
+N8: test result: ok. 337 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 48.67s FAILS: 
+DONE
