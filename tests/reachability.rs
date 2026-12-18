@@ -119,6 +119,94 @@ fn a_walk_between_neighbors_is_two_way_and_islands_are_unreachable() {
 }
 
 #[test]
+fn authored_flat_fork_and_separate_wing_have_reciprocal_walks() {
+    const START: NodeId = NodeId(31);
+    const FORK: NodeId = NodeId(7);
+    const NORTH_ARM: NodeId = NodeId(61);
+    const NORTH_END: NodeId = NodeId(26);
+    const EAST_ARM: NodeId = NodeId(52);
+    const SOUTH_END: NodeId = NodeId(17);
+    const WING_ENTRY: NodeId = NodeId(83);
+    const WING_END: NodeId = NodeId(29);
+
+    //         NORTH_END
+    //             |
+    //         NORTH_ARM
+    //             |
+    // START --- FORK --- EAST_ARM
+    //                       |
+    //                   SOUTH_END   .   WING_ENTRY --- WING_END
+    //
+    // The dot at (1, 1) is an empty cell. These are ordinary flat floors on
+    // today's four-way grid, with no boundaries or authored transitions.
+    let floors = Dungeon::default()
+        .edited(&[
+            Edit::SetExteriorWalls(false),
+            Edit::Paint(START, Cell::new(-2, 0, 0)),
+            Edit::Paint(FORK, Cell::new(-1, 0, 0)),
+            Edit::Paint(NORTH_ARM, Cell::new(-1, -1, 0)),
+            Edit::Paint(NORTH_END, Cell::new(-1, -2, 0)),
+            Edit::Paint(EAST_ARM, Cell::new(0, 0, 0)),
+            Edit::Paint(SOUTH_END, Cell::new(0, 1, 0)),
+            Edit::Paint(WING_ENTRY, Cell::new(2, 1, 0)),
+            Edit::Paint(WING_END, Cell::new(3, 1, 0)),
+        ])
+        .expect("ordinary flat fixture");
+
+    // Derive the sets and walk orders from the authored layout, not from
+    // the compiled links used by the report. Switch only the authored Start.
+    let main: &[NodeId] = &[START, FORK, NORTH_ARM, NORTH_END, EAST_ARM, SOUTH_END];
+    let wing: &[NodeId] = &[WING_ENTRY, WING_END];
+    let main_walk: &[NodeId] = &[
+        START, FORK, NORTH_ARM, NORTH_END, NORTH_ARM, FORK, EAST_ARM, SOUTH_END, EAST_ARM, FORK,
+        START,
+    ];
+    let wing_walk: &[NodeId] = &[WING_ENTRY, WING_END, WING_ENTRY];
+    for (walk, reachable, unreachable, [near, far]) in [
+        (main_walk, main, wing, [SOUTH_END, WING_ENTRY]),
+        (wing_walk, wing, main, [WING_ENTRY, SOUTH_END]),
+    ] {
+        let start = walk[0];
+        let map = floors
+            .edited(&[Edit::SetStart(Some(start))])
+            .expect("authored Start is on a floor")
+            .compile();
+        assert_eq!(
+            analyze(&map).expect("reachable-space report"),
+            Report {
+                start,
+                reachable: ids(reachable),
+                unreachable: ids(unreachable),
+                no_way_back: BTreeSet::new(),
+            },
+            "Start {start:?}"
+        );
+
+        // Replay both branches (or the local wing walk) without resetting
+        // the Preview. Try crossing the gap from its actual near floor.
+        let mut preview = map.try_preview().expect("can stand at authored Start");
+        for pair in walk.windows(2) {
+            let [from, to] = [pair[0], pair[1]];
+            assert_eq!(preview.current(), from);
+            if from == near {
+                let gap = LinkId::Neighbor(near, far);
+                assert_eq!(
+                    preview.try_follow(gap, |_| true),
+                    Err(FollowError::MissingLink(gap)),
+                    "{gap:?}"
+                );
+                assert_eq!(preview.current(), near, "{gap:?}");
+            }
+            let link = LinkId::Neighbor(from, to);
+            assert_eq!(map.traversal(link), Some(&Traversal::Walk), "{link:?}");
+            assert!(preview.follow(link), "{link:?}");
+            assert_eq!(preview.current(), to, "{link:?}");
+        }
+        assert_eq!(preview.current(), start);
+    }
+}
+
+#[test]
 fn walls_split_neighbors_and_doors_join_them() {
     let side = |kind| {
         rooms(&[Edit::SetBoundary(
