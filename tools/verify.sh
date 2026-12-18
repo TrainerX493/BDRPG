@@ -248,6 +248,8 @@ step "Bend Wall Height Apply proof sources" python3 -IB tools/check-wall-height-
     verification/wall-height-160
 step "Bend Wall Height Apply UI proof sources" python3 -IB tools/check-wall-height-ui-u2-sources.py \
     verification/wall-height-ui-u2
+step "Bend shared typed Wall Height history proof sources" python3 -IB tools/check-typed-height-history-r2-sources.py \
+    verification/typed-height-history-r2 defbbc6b08e04e2c4fbcbdb725072cf8494a99b2e7db0c7cb9d79e99fa6dbcd9
 step "Bend ordinary four-way proof sources" python3 -IB tools/check-ordinary-four-way-162-sources.py \
     verification/ordinary-four-way-162 03203f928b180ca2a63bee8c48df4c054cf941f5a5d9791e335de6c3b1586036
 step "rustfmt" cargo fmt --all -- --check
