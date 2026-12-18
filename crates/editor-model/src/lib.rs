@@ -8,6 +8,8 @@ mod stroke;
 #[cfg(test)]
 mod height_cursor_readback_probe;
 #[cfg(test)]
+mod map_local_tile_allocation;
+#[cfg(test)]
 mod shared_tile_id_history;
 
 pub use clipboard::{
