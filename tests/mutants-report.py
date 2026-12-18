@@ -92,6 +92,17 @@ class Report(unittest.TestCase):
         self.assertIn("**Incomplete:** 0 of 2 shards finished.", out)
         self.assertIn("- Shard 1: no results", out)
         self.assertIn("- Shard 2: no results", out)
+        self.assertNotIn("| Shard |", out)
+
+    def test_stopped_shard_beside_a_complete_one(self):
+        a = self.shard(1, status=124, given=5, caught=[mutant(0), mutant(1)], missed=[mutant(2)])
+        b = self.shard(2, status=0, caught=[mutant(0), mutant(1), mutant(2)])
+        status, out, _ = self.run_tool("--shards", 2, a, b)
+        self.assertEqual(status, 1)
+        self.assertIn("**Incomplete:** 1 of 2 shards finished.", out)
+        self.assertIn("- Shard 1: stopped at its 100-minute budget after 3 of 5", out)
+        self.assertNotIn("- Shard 2:", out)
+        self.assertIn("| **All** | | **6 of 8** | **5** | **1** |", out)
 
     def test_cargo_mutants_failure_is_not_a_result(self):
         a = self.shard(1, status=4, given=None)
@@ -191,7 +202,7 @@ class Report(unittest.TestCase):
     def test_root_finds_artifacts_in_named_folders(self):
         shards = self.root / "shards"
         for k in (1, 2):
-            self.shard(k, folder=shards / f"mutants.out-shard-{k}", caught=[mutant(0), mutant(1), mutant(2)])
+            self.shard(k, folder=shards / f"mutants-shard-{k}", caught=[mutant(0), mutant(1), mutant(2)])
         status, out, err = self.run_tool("--shards", 2, "--root", shards)
         self.assertEqual(status, 0, err)
         self.assertIn("All 2 shards finished every mutant they were given.", out)
