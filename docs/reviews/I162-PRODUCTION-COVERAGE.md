@@ -73,6 +73,9 @@ ordering or behavior across compiled snapshots.
 
 ## Next positive fixture, proposed only
 
+Status: [#237](I162-PORTAL-WALK.md) implemented and verified this fixed
+positive Rust fixture. The text below records the original proposal.
+
 In one compiled map, follow an authored one-way Portal across a gap to a
 clear flat wing at a different elevation. Continue with an ordinary local
 Walk in the **same** engine Preview. Derive both typed link keys and payloads,
