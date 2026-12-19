@@ -79,11 +79,16 @@ fn cross_elevation_portal_then_walk_reaches_expected_landings() {
         assert!(preview.follow(link), "{link:?} should commit");
         let arrived = preview.current();
         assert_eq!(arrived, expected_id, "{link:?}");
-        assert_eq!(map.standing_center(arrived), Some(expected_center), "{link:?}");
+        assert_eq!(
+            map.standing_center(arrived),
+            Some(expected_center),
+            "{link:?}"
+        );
         // A separate standing query does not move or replace the Preview
         // that just committed the step.
         assert_eq!(
-            map.try_preview_at(arrived).map(|standing| standing.current()),
+            map.try_preview_at(arrived)
+                .map(|standing| standing.current()),
             Ok(expected_id),
             "{link:?} landing should admit standing"
         );

@@ -47,3 +47,15 @@ On 2026-12-19 the unchanged fixture passed against master
 #61 via Walk. A separate standing query admitted each arrival. No other
 test, editor, or proof checker ran. This is one bounded production
 observation, not a model proof or general correspondence result.
+
+## Independent review
+
+| Round | Reviewed commit | Verdict |
+|---|---|---|
+| [R1](https://github.com/TrainerX493/BDRPG/pull/237#issuecomment-7874678761) | [`3930285`](https://github.com/TrainerX493/BDRPG/commit/39302852344e1d261d3ea77c46cdafe35df69f09) | PASS |
+
+The independent unmodified run passed one focused case. The review also
+verified a separate disposable behavior control: the Walk reported
+success but left the player at #7 instead of #61, and the unchanged
+test rejected that committed landing. The test and the production
+checkout were unchanged. This does not add native or formal evidence.
