@@ -1,6 +1,6 @@
 {
   "title": "Agent docs: fewer words to read, no broken links",
-  "machine": "Linux x86_64 (Omarchy); words counted with Python str.split() on `git show <commit>:<file>`; before c23d93a (master), after fc380dc",
+  "machine": "Linux x86_64 (Omarchy); words counted with Python str.split() on `git show <commit>:<file>`; before c23d93a (master), after 8b5b23a",
   "metrics": [
     {
       "name": "AGENTS.md",
@@ -28,11 +28,11 @@
         7172.0
       ],
       "after": [
-        6803.0
+        6820.0
       ],
       "beforeMedian": 7172.0,
-      "afterMedian": 6803.0,
-      "changePercent": -5.1,
+      "afterMedian": 6820.0,
+      "changePercent": -4.9,
       "verdict": "better",
       "chart": "charts/process-docs.svg"
     },

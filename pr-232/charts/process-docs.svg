@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 178" width="680" height="178" role="img" aria-label="Process docs: before 7,172, after 6,803, -5.1%, better">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 178" width="680" height="178" role="img" aria-label="Process docs: before 7,172, after 6,820, -4.9%, better">
 <style>
 svg{--bg:#FFFFFF;--ink:#16161A;--muted:#5E5E66;--line:#E4E4E7;--b:#A1A1AA;--a:#16161A;--good:#0A7A45;--bad:#C8321C;--flat:#5E5E66;font-family:-apple-system,"Segoe UI",system-ui,sans-serif}
 @media (prefers-color-scheme:dark){svg{--bg:#0D1117;--ink:#F0F0F0;--muted:#9BA1A9;--line:#30363D;--b:#545B64;--a:#E6E6E6;--good:#3FB97A;--bad:#FF6A4D;--flat:#9BA1A9}}
@@ -10,12 +10,12 @@ svg{--bg:#FFFFFF;--ink:#16161A;--muted:#5E5E66;--line:#E4E4E7;--b:#A1A1AA;--a:#1
 <rect class="bg" x=".5" y=".5" width="679" height="177" rx="10"/>
 <text class="t" x="20" y="34">Process docs<tspan class="u"> · words · lower is better</tspan></text>
 <rect class="pill" x="484" y="16" width="176" height="28" rx="14"/>
-<text class="chg" x="572" y="35" text-anchor="middle">-5.1% ▲ better</text>
+<text class="chg" x="572" y="35" text-anchor="middle">-4.9% ▲ better</text>
 <path class="axis" d="M84 60V162"/>
 <text class="lab" x="76" y="90" text-anchor="end">Before</text>
 <rect class="b" x="84" y="70" width="429.6" height="30" rx="5"/>
 <text class="val" x="523.6" y="90">7,172</text>
 <text class="lab" x="76" y="138" text-anchor="end">After</text>
-<rect class="a" x="84" y="118" width="407.5" height="30" rx="5"/>
-<text class="val" x="501.5" y="138">6,803</text>
+<rect class="a" x="84" y="118" width="408.5" height="30" rx="5"/>
+<text class="val" x="502.5" y="138">6,820</text>
 </svg>
