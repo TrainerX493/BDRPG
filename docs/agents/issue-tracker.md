@@ -48,5 +48,5 @@ Used by `/wayfinder`. The **map** is a single issue with **child** issues as tic
 ## BDRPG-specific rules
 
 - Target repo: `TrainerX493/BDRPG`. Pass `-R TrainerX493/BDRPG` on every write, since `gh` can pick an upstream repository inside a fork. Never file into `mattpocock/skills`, the repository these skills come from.
-- An implementation ticket is closed only after the independent review required by `AGENTS.md`. The closing comment links the review report (severity, evidence, verdict) and the verifying commit. A ticket with unresolved Critical/High findings stays open.
+- An implementation ticket is closed only after any independent review `AGENTS.md` requires. The closing comment links the verifying commit, and the review report or summary when a review happened. A ticket with unresolved Critical/High findings stays open.
 - Tickets cite their source: Master Directive §, roadmap milestone (P0–P9) or test-plan case (T1–T19).
