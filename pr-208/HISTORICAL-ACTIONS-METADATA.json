@@ -1,0 +1,201 @@
+{
+  "sources": "Read-only GitHub Actions run/job metadata; outcomes and historical budget exercise from the original PR and existing review receipts",
+  "archive": {
+    "run": {
+      "id": 50266491093,
+      "head": "7ed580471773792182256cbb0edb03338fc4e7cf",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "created": "2026-12-18T09:28:23Z",
+      "started": "2026-12-18T09:28:23Z",
+      "updated": "2026-12-18T10:15:41Z"
+    },
+    "jobs": [
+      {
+        "id": 155037901903,
+        "name": "mutants (shard 4 of 8)",
+        "head": "7ed580471773792182256cbb0edb03338fc4e7cf",
+        "start": "2026-12-18T09:28:45Z",
+        "completed": "2026-12-18T09:59:43Z",
+        "conclusion": "success",
+        "duration_s": 1858
+      },
+      {
+        "id": 155037902210,
+        "name": "mutants (shard 8 of 8)",
+        "head": "7ed580471773792182256cbb0edb03338fc4e7cf",
+        "start": "2026-12-18T09:28:45Z",
+        "completed": "2026-12-18T10:14:59Z",
+        "conclusion": "success",
+        "duration_s": 2774
+      },
+      {
+        "id": 155037902313,
+        "name": "mutants (shard 3 of 8)",
+        "head": "7ed580471773792182256cbb0edb03338fc4e7cf",
+        "start": "2026-12-18T09:28:45Z",
+        "completed": "2026-12-18T09:58:35Z",
+        "conclusion": "success",
+        "duration_s": 1790
+      },
+      {
+        "id": 155037902315,
+        "name": "mutants (shard 5 of 8)",
+        "head": "7ed580471773792182256cbb0edb03338fc4e7cf",
+        "start": "2026-12-18T09:28:45Z",
+        "completed": "2026-12-18T10:03:04Z",
+        "conclusion": "success",
+        "duration_s": 2059
+      },
+      {
+        "id": 155037902345,
+        "name": "mutants (shard 2 of 8)",
+        "head": "7ed580471773792182256cbb0edb03338fc4e7cf",
+        "start": "2026-12-18T09:28:45Z",
+        "completed": "2026-12-18T10:05:39Z",
+        "conclusion": "success",
+        "duration_s": 2214
+      },
+      {
+        "id": 155037902353,
+        "name": "mutants (shard 6 of 8)",
+        "head": "7ed580471773792182256cbb0edb03338fc4e7cf",
+        "start": "2026-12-18T09:28:45Z",
+        "completed": "2026-12-18T10:05:03Z",
+        "conclusion": "success",
+        "duration_s": 2178
+      },
+      {
+        "id": 155037902465,
+        "name": "mutants (shard 7 of 8)",
+        "head": "7ed580471773792182256cbb0edb03338fc4e7cf",
+        "start": "2026-12-18T09:28:45Z",
+        "completed": "2026-12-18T10:15:28Z",
+        "conclusion": "success",
+        "duration_s": 2803
+      },
+      {
+        "id": 155037902475,
+        "name": "mutants (shard 1 of 8)",
+        "head": "7ed580471773792182256cbb0edb03338fc4e7cf",
+        "start": "2026-12-18T09:28:46Z",
+        "completed": "2026-12-18T10:12:21Z",
+        "conclusion": "success",
+        "duration_s": 2615
+      },
+      {
+        "id": 155063682120,
+        "name": "report",
+        "head": "7ed580471773792182256cbb0edb03338fc4e7cf",
+        "start": "2026-12-18T10:15:31Z",
+        "completed": "2026-12-18T10:15:40Z",
+        "conclusion": "success",
+        "duration_s": 9
+      }
+    ],
+    "run_to_report_seconds": 2837,
+    "first_shard_to_report_seconds": 2815,
+    "longest_job_seconds": 2803,
+    "summed_job_seconds": 18300
+  },
+  "older_runs": [
+    {
+      "id": 49451100954,
+      "head": "a553bb85db7043ac52cc24bfbee22d78d5fda7a0",
+      "event": "schedule",
+      "status": "completed",
+      "conclusion": "success",
+      "created": "2026-12-15T02:57:49Z",
+      "started": "2026-12-15T02:57:49Z",
+      "updated": "2026-12-15T04:19:01Z"
+    },
+    {
+      "id": 49126932444,
+      "head": "31101f18e3109e720c9c9ac9057da9cf7e52d82d",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "created": "2026-12-13T15:19:19Z",
+      "started": "2026-12-13T15:19:19Z",
+      "updated": "2026-12-13T17:32:43Z"
+    },
+    {
+      "id": 49142864191,
+      "head": "720de0f9a36389050d30f6d98f718bad1bdcb606",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "created": "2026-12-13T17:49:28Z",
+      "started": "2026-12-13T17:49:28Z",
+      "updated": "2026-12-13T20:46:37Z"
+    }
+  ],
+  "older_jobs": [
+    {
+      "id": 152224494640,
+      "name": "mutants",
+      "head": "a553bb85db7043ac52cc24bfbee22d78d5fda7a0",
+      "start": "2026-12-15T02:57:53Z",
+      "end": "2026-12-15T04:19:00Z",
+      "job_s": 4867,
+      "conclusion": "success",
+      "steps": [
+        {
+          "start": "2026-12-15T02:58:08Z",
+          "end": "2026-12-15T04:18:53Z",
+          "seconds": 4845
+        }
+      ]
+    },
+    {
+      "id": 151120777605,
+      "name": "mutants",
+      "head": "31101f18e3109e720c9c9ac9057da9cf7e52d82d",
+      "start": "2026-12-13T15:19:22Z",
+      "end": "2026-12-13T17:32:42Z",
+      "job_s": 8000,
+      "conclusion": "success",
+      "steps": [
+        {
+          "start": "2026-12-13T15:19:38Z",
+          "end": "2026-12-13T17:32:36Z",
+          "seconds": 7978
+        }
+      ]
+    },
+    {
+      "id": 151171601385,
+      "name": "mutants",
+      "head": "720de0f9a36389050d30f6d98f718bad1bdcb606",
+      "start": "2026-12-13T17:49:30Z",
+      "end": "2026-12-13T20:46:37Z",
+      "job_s": 10627,
+      "conclusion": "success",
+      "steps": [
+        {
+          "start": "2026-12-13T17:49:47Z",
+          "end": "2026-12-13T20:46:30Z",
+          "seconds": 10603
+        }
+      ]
+    }
+  ],
+  "archived_verify": {
+    "id": 155037728175,
+    "name": "verify",
+    "head": "7ed580471773792182256cbb0edb03338fc4e7cf",
+    "start": "2026-12-18T09:28:25Z",
+    "end": "2026-12-18T09:30:13Z",
+    "job_s": 108,
+    "conclusion": "success"
+  },
+  "refs": {
+    "default_branch": {
+      "ref": "refs/heads/master",
+      "sha": "388a5a2fbae24e83b733c1e9f5c839a1aa5b09ee"
+    },
+    "pr_draft_sha": "7ed580471773792182256cbb0edb03338fc4e7cf",
+    "stale_pr_metadata_base_sha": "d395f0b3f6b21a2daa397a487814e35654b6f953"
+  }
+}
