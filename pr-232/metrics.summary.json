@@ -1,6 +1,6 @@
 {
   "title": "Agent docs: fewer words to read, no broken links",
-  "machine": "Linux x86_64 (Omarchy); words counted with Python str.split() on `git show <commit>:<file>`; before 388a5a2, after 5508f80",
+  "machine": "Linux x86_64 (Omarchy); words counted with Python str.split() on `git show <commit>:<file>`; before c23d93a (master), after fc380dc",
   "metrics": [
     {
       "name": "AGENTS.md",
@@ -11,11 +11,11 @@
         384.0
       ],
       "after": [
-        593.0
+        587.0
       ],
       "beforeMedian": 384.0,
-      "afterMedian": 593.0,
-      "changePercent": 54.4,
+      "afterMedian": 587.0,
+      "changePercent": 52.9,
       "verdict": "worse",
       "chart": "charts/agents-md.svg"
     },
@@ -25,14 +25,14 @@
       "better": "lower",
       "command": "word count summed over docs/development/WORKFLOW.md and docs/agents/{z-stack,issue-tracker,remote-control,domain,triage-labels}.md",
       "before": [
-        6956.0
+        7172.0
       ],
       "after": [
-        6591.0
+        6803.0
       ],
-      "beforeMedian": 6956.0,
-      "afterMedian": 6591.0,
-      "changePercent": -5.2,
+      "beforeMedian": 7172.0,
+      "afterMedian": 6803.0,
+      "changePercent": -5.1,
       "verdict": "better",
       "chart": "charts/process-docs.svg"
     },
@@ -91,7 +91,7 @@
       "name": "Broken relative links",
       "unit": "links",
       "better": "lower",
-      "command": "every ](...) relative link in tracked Markdown outside docs/reviews/evidence/ (547 before, 492 after), checked for its file and #anchor in a git archive of each commit",
+      "command": "every ](...) relative link in tracked Markdown outside docs/reviews/evidence/ (547 before, 491 after), checked for its file and #anchor in a git archive of each commit",
       "before": [
         0.0
       ],
