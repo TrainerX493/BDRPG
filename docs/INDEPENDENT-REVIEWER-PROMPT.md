@@ -27,7 +27,7 @@ For visual work, inspect actual application screenshots or running behavior wher
 
 Run relevant independent checks where feasible.
 
-Keep build directories and probe outputs in a `review-*` or `probe-*` directory under `~/.cache/bdrpg/`, not your session scratchpad, which `tools/clean-scratch.sh` may delete once nothing in it has changed for 24 hours. Once your report records their hashes and results, delete them, except anything a claim depends on: name its path in the report so the lead can commit it to `docs/reviews/evidence/`.
+Keep build directories and probe outputs in a `review-*` or `probe-*` directory under `~/.cache/bdrpg/`, not your session scratchpad, which `tools/clean-scratch.sh` may delete once nothing in it has changed for 24 hours. Once your report records their hashes and results, delete them, except anything a claim depends on: name its path in the report so the managing agent can commit it to `docs/reviews/evidence/`.
 
 Look for missing tests and cases where tests pass without establishing the intended behavior.
 
@@ -52,7 +52,7 @@ Conclude with one of the following verdicts:
 - PASS: No unresolved blocking findings.
 - PASS WITH FOLLOW-UPS: Non-blocking findings are documented.
 - CHANGES REQUIRED: Significant corrections are necessary.
-- REVIEW INCOMPLETE: Required evidence or testing was unavailable.
+- REVIEW INCOMPLETE: Required evidence or testing was unavailable. Checks only the owner can do, such as on their own hardware, don't count: list them as limitations.
 
 State which checks were actually performed, which could not be performed, and what remains uncertain.
 
