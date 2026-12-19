@@ -1,0 +1,108 @@
+{
+  "title": "Agent docs: fewer words to read, no broken links",
+  "machine": "Linux x86_64 (Omarchy), word counts with Python str.split() on `git show <commit>:<file>`; before 388a5a2, after 680eca1",
+  "metrics": [
+    {
+      "name": "AGENTS.md",
+      "unit": "words",
+      "better": "lower",
+      "command": "git show <commit>:AGENTS.md | python3 -c 'import sys;print(len(sys.stdin.read().split()))'",
+      "before": [
+        384.0
+      ],
+      "after": [
+        555.0
+      ],
+      "beforeMedian": 384.0,
+      "afterMedian": 555.0,
+      "changePercent": 44.5,
+      "verdict": "worse",
+      "chart": "charts/agents-md.svg"
+    },
+    {
+      "name": "Process docs (WORKFLOW.md and docs/agents/)",
+      "unit": "words",
+      "better": "lower",
+      "command": "same count, summed over WORKFLOW.md and the five docs/agents files",
+      "before": [
+        6956.0
+      ],
+      "after": [
+        6517.0
+      ],
+      "beforeMedian": 6956.0,
+      "afterMedian": 6517.0,
+      "changePercent": -6.3,
+      "verdict": "better",
+      "chart": "charts/process-docs-workflow-md-and-docs-agents.svg"
+    },
+    {
+      "name": "TEST-PLAN.md",
+      "unit": "words",
+      "better": "lower",
+      "command": "same count",
+      "before": [
+        8135.0
+      ],
+      "after": [
+        3877.0
+      ],
+      "beforeMedian": 8135.0,
+      "afterMedian": 3877.0,
+      "changePercent": -52.3,
+      "verdict": "better",
+      "chart": "charts/test-plan-md.svg"
+    },
+    {
+      "name": "ROADMAP.md",
+      "unit": "words",
+      "better": "lower",
+      "command": "same count",
+      "before": [
+        1101.0
+      ],
+      "after": [
+        435.0
+      ],
+      "beforeMedian": 1101.0,
+      "afterMedian": 435.0,
+      "changePercent": -60.5,
+      "verdict": "better",
+      "chart": "charts/roadmap-md.svg"
+    },
+    {
+      "name": "Retired docs (audit register and 12-06 handoff)",
+      "unit": "words",
+      "better": "lower",
+      "command": "same count, summed over docs/AUDIT-FOLLOW-UP.md and docs/development/MANAGER-HANDOFF.md",
+      "before": [
+        5214.0
+      ],
+      "after": [
+        0.0
+      ],
+      "beforeMedian": 5214.0,
+      "afterMedian": 0.0,
+      "changePercent": -100.0,
+      "verdict": "better",
+      "chart": "charts/retired-docs-audit-register-and-12-06-handoff.svg"
+    },
+    {
+      "name": "Broken relative links in tracked Markdown (of 547 before, 490 after; review evidence excluded)",
+      "unit": "links",
+      "better": "lower",
+      "command": "parse every ](...) link in git archive of each commit; check the file and any #anchor exist",
+      "before": [
+        0.0
+      ],
+      "after": [
+        0.0
+      ],
+      "beforeMedian": 0.0,
+      "afterMedian": 0.0,
+      "changePercent": null,
+      "verdict": "within noise",
+      "chart": "charts/broken-relative-links-in-tracked-markdown-of-547-before-490-after-review-evidence-excluded.svg"
+    }
+  ]
+}
