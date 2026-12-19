@@ -77,7 +77,14 @@ nested=$repo/.claude/worktrees/S
 git -C "$repo" worktree add -q -b nested "$nested" && add_commit "$nested" nested.md && rm "$nested/.git"
 # A tag named master must not stand in for the branch.
 git -C "$repo" tag master "$(git -C "$(wt 4)" rev-parse HEAD)"
-merged=$(wt 1) unused=("$(wt 2)" "$(wt 12)")
+# Registered worktrees with scratch names (#231): a locked, merged one holding .evidence/, and an unused
+# one nested inside a probe directory. The cache pass must leave both to the worktree pass.
+ticket=$cache/review-ticket holder=$cache/probe-holder
+git -C "$repo" worktree add -q -b review-ticket "$ticket" && add_commit "$ticket" ticket.md && merge review-ticket
+git -C "$repo" worktree lock "$ticket"
+mkdir -p "$ticket/.evidence" && echo png >"$ticket/.evidence/capture.png"
+git -C "$repo" worktree add -q --detach "$holder/src"
+merged=$(wt 1) unused=("$(wt 2)" "$(wt 12)" "$holder/src")
 unmerged=("$(wt 3)" "$(wt 4)" "$(wt 5)" "$(wt 6)" "$(wt 13)" "$(wt 14)" "$(wt 15)")
 
 fill() { mkdir -p "$1" && head -c 100000 /dev/zero >"$1/out.txt"; }
@@ -121,20 +128,26 @@ expect_row "^keep +-  $(wt 11)  \(\.evidence/ is not empty or unreadable\)"
 expect_row "^keep +-  $(wt 16)  \(\.evidence/ is not empty or unreadable\)"
 expect_row "^keep +-  $(wt 17)  \(git status failed\)"
 expect_row "^keep +-  $nested  \(broken worktree\)"
+for path in "$ticket" "$holder"; do
+    expect_row "^skip +[0-9.]+[KMG]?  $path  \(a registered worktree is here; see linked worktrees\)" \
+        "dry run does not leave $path to the worktree pass"
+done
+expect_row "^keep +-  $ticket  \(locked\)"
 if grep -Eq "  $repo(  |\$)" <<<"$listing"; then fail "dry run lists the main worktree"; fi
 if grep -Eq "$other|$prefixed|$suffixed|$linked" <<<"$listing"; then fail "dry run lists another project's scratchpad"; fi
 
 clean --apply >/dev/null
 expect_gone "$main/$old" "$worktree" "$cache/review-old" "$cache/probe-old"
 expect_kept "$main/$recent" "$suffixed/$old" "$other/$old" "$prefixed/$old" "$tmp/outside/$old" \
-    "$cache"/{review-recent,review-deep,review-future,review,reviewx} "${protected[@]}" "$merged"
+    "$cache"/{review-recent,review-deep,review-future,review,reviewx} "${protected[@]}" "$merged" \
+    "$ticket/.evidence/capture.png" "$holder/src/.git"
 
 listing=$(clean --worktrees --apply)
 expect_row "^removed +[0-9.]+[KMG]?  $merged\$"
 expect_row "^removed [1-9][0-9.]*[KMG]\$" "the total leaves out the removed worktree"
 expect_gone "$merged"
 expect_kept "${unused[@]}" "${unmerged[@]}" "$nested" "$(wt 7)" "$(wt 8)" "$(wt 9)" "$(wt 10)" \
-    "$(wt 11)/.evidence/capture.png" "$(wt 16)" "$(wt 17)"
+    "$(wt 11)/.evidence/capture.png" "$(wt 16)" "$(wt 17)" "$ticket/.evidence/capture.png"
 git -C "$repo" rev-parse -q --verify refs/heads/merged-1 >/dev/null || fail "deleted the merged branch"
 grep -E '(^| )worktree remove' "$tmp/git.log" | grep -Eq -- ' (--force|-f)( |$)' && fail "removed a worktree with --force"
 
