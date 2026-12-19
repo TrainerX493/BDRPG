@@ -7,7 +7,7 @@ description: "Evidence-led, milestone-aware audit of BendyDungeonMaker's world e
 
 Adapted from `z-stack:game-audit` (MIT, copyright (c) 2026 duola; see [LICENSE-Z-STACK.txt](LICENSE-Z-STACK.txt)). The original `game-audit` skill in the Z-Stack plugin is unchanged. This project-local copy lives in the BDRPG repository so its project-specific vocabulary stays with the project.
 
-Run a full audit only when the owner or manager asks for one; a focused run may start from a reported symptom.
+Run a full audit only when the owner or lead asks for one; a focused run may start from a reported symptom.
 
 ```text
 /bdm-editor-audit
@@ -16,7 +16,7 @@ Run a full audit only when the owner or manager asks for one; a focused run may 
 /bdm-editor-audit --plan-only <audit.md>
 ```
 
-Use [vocabulary](references/vocabulary.md), [auditor brief](references/auditor-brief.md) and [plan template](references/plan-template.md). Return the dated report in your answer (or write it to an agreed scratch directory); the lead posts it where the project keeps review discussion, a PR or issue thread, and writes any summary. Reports are drafts until accepted by the manager. Never create/close issues, modify product code, change ADRs or commit without authorization.
+Use [vocabulary](references/vocabulary.md), [auditor brief](references/auditor-brief.md) and [plan template](references/plan-template.md). Return the dated report in your answer (or write it to an agreed scratch directory); the managing agent posts it where the project keeps review discussion, a PR or issue thread, writes any summary, and files new, non-duplicate findings as `needs-triage` issues. As the investigator, never create or close issues, modify product code, change ADRs or commit.
 
 ## 1. Establish scope
 
@@ -38,7 +38,7 @@ Compare findings with the existing GitHub issues and dependency graph; refer to 
 
 ## 5. Improvement proposal and review
 
-Follow the plan template. Order prerequisites before dependent work and document file ownership for any suggested parallel lanes. Use acceptance evidence appropriate to the change: before/after images for visible work, interaction recordings/traces for temporal behavior, regression tests and fixture round trips for logic, repeated equivalent benchmarks for speed, and actual checker verdicts plus correspondence tests for proof claims. Use z-stack:evidence and z-stack:pr-evidence when available and authorized; no visual mockup presented as runtime proof. Provide links to evidence, existing issues and exact revisions. Return the audit and prioritized proposal with NOW/LATER counts, up to five evidenced headline findings, environmental blockers and owner decisions. The manager decides on ticket creation and integration. Do not mark a milestone accepted by this audit alone.
+Follow the plan template. Order prerequisites before dependent work and document file ownership for any suggested parallel lanes. Use acceptance evidence appropriate to the change: before/after images for visible work, interaction recordings/traces for temporal behavior, regression tests and fixture round trips for logic, repeated equivalent benchmarks for speed, and actual checker verdicts plus correspondence tests for proof claims. Use z-stack:evidence and z-stack:pr-evidence when available and authorized; no visual mockup presented as runtime proof. Provide links to evidence, existing issues and exact revisions. Return the audit and prioritized proposal with NOW/LATER counts, up to five evidenced headline findings, environmental blockers and owner decisions. The managing agent files new findings as `needs-triage` issues; integration follows the project's workflow. Do not mark a milestone accepted by this audit alone.
 
 ## Focused symptoms
 

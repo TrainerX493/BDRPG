@@ -68,7 +68,7 @@ Keep bulky captures in `.evidence/` (ignored by git) until reviewed. Durable evi
 
 Keep the [required checks](../development/WORKFLOW.md#full-verification-suite). Use disposable windows and synthetic files, and keep the owner's windows, focus and input untouched.
 
-- **Private headless Sway (default):** run the native checks your task needs in a disposable editor window on a private headless Sway display, with a fresh fixture, a fixed window size and UI scale, and the display's virtual pointer and keyboard. The [#160 harness](../reviews/evidence/2026-12-18-i160-publication-order/) is a working template: `drive.py` starts Sway with `sway.conf` and takes frames with `grim`, and `seat.py` sends pointer and key input. This is the real-input check: Sway delivers the virtual pointer and keyboard to the editor as it does a mouse and keyboard. For scale checks, set the headless output to `scale 1.5` in `sway.conf`. `seat.py` sends no scroll events yet; add them when a check needs wheel or two-finger panning.
+- **Private headless Sway (default):** run the native checks your task needs in a disposable editor window on a private headless Sway display, with a fresh fixture, a fixed window size and UI scale, and the display's virtual pointer and keyboard. The [#160 harness](../reviews/evidence/2026-12-18-i160-publication-order/) is a working template: `drive.py` starts Sway with `sway.conf` and takes frames with `grim`, and `seat.py` sends pointer and key input. This is the real-input check: Sway delivers the virtual pointer and keyboard to the editor as it does a mouse and keyboard. For a display-scale check, set the headless output to `scale 1.5` in `sway.conf` and drop the editor's `--scale` flag, which overrides it; confirm the captured UI is drawn at 1.5. `seat.py` sends only the left button and a few keys: extend it for right-click, middle-drag, scrolling or other shortcuts.
 - **Omarchy workspace 6 (the owner's desktop):** only when the owner is testing or asks. It shows what Sway can't: Hyprland workspace behavior, the owner's monitor and GPU, and pinch gestures from a real touchpad (in-memory tests cover the editor's pinch handling). These never block a ticket. Flag each one to the owner at the top of your report and in the PR, for example "Needs you: try pinch zoom on your touchpad", then carry on.
 - **In-memory egui:** check state, gestures and draw commands quickly. This gives no native screenshots, OS input or hardware coverage.
 
@@ -100,7 +100,7 @@ The helper launches `desktop/target/release/bdrpg-editor PROJECT --size 1366x768
   gh api -H "Accept: application/vnd.github.raw" \
     "repos/TrainerX493/BDRPG/contents/<key>/<path>?ref=<evidence commit>" > file
   ```
-- A reviewable PR opens with real evidence, or states what couldn't be captured and why. It never carries a placeholder promising evidence later. Required acceptance checks stay open while evidence is missing.
+- A reviewable PR opens with real evidence, or states what couldn't be captured and why. It never carries a placeholder promising evidence later. Required acceptance checks stay open while evidence is missing, except owner-only checks moved to a flagged `ready-for-human` issue.
 - When the repository becomes public, everything on the evidence branch becomes public too. Check it before the visibility changes.
 
 Without the Z-Stack plugin, the same scripts run from the fork clone: `~/Projects/z-stack/plugins/z-stack/skills/{evidence,pr-evidence}/scripts/`.

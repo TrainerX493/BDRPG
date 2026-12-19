@@ -52,7 +52,7 @@ Conclude with one of the following verdicts:
 - PASS: No unresolved blocking findings.
 - PASS WITH FOLLOW-UPS: Non-blocking findings are documented.
 - CHANGES REQUIRED: Significant corrections are necessary.
-- REVIEW INCOMPLETE: Required evidence or testing was unavailable.
+- REVIEW INCOMPLETE: Required evidence or testing was unavailable. Checks only the owner can do, such as on their own hardware, don't count: list them as limitations.
 
 State which checks were actually performed, which could not be performed, and what remains uncertain.
 
