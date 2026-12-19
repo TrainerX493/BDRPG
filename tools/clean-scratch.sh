@@ -110,7 +110,8 @@ for dir in "$cache_root"/*; do
     case $(basename "$dir") in
         review-* | probe-*)
             if holds_worktree "$dir"; then row skip "$dir" "a registered worktree is here; see linked worktrees"
-            elif [[ -f $dir/.git ]]; then row skip "$dir" "has a worktree's .git file"
+            elif [[ -n $(find "$dir" -maxdepth 3 -name .git -type f -print -quit 2>/dev/null) ]]; then
+                row skip "$dir" "has a .git file; may be a moved worktree"
             elif recent "$dir"; then row skip "$dir" "modified in the last ${age}h"; else row remove "$dir"; fi ;;
         *) row skip "$dir" "not review or probe scratch" ;;
     esac

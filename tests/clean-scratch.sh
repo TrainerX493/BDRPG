@@ -92,6 +92,9 @@ git -C "$repo" worktree add -q --detach "$holder/src"
 moved=$cache/review-moved
 git -C "$repo" worktree add -q -b moved "$cache/worktrees/moved" && echo draft >"$cache/worktrees/moved/draft.md" &&
     mv "$cache/worktrees/moved" "$moved"
+boxed=$cache/probe-box
+git -C "$repo" worktree add -q -b boxed "$cache/worktrees/boxed" && echo draft >"$cache/worktrees/boxed/draft.md" &&
+    mkdir -p "$boxed" && mv "$cache/worktrees/boxed" "$boxed/boxed"
 # HOME reached through a symlink, while git lists resolved paths.
 ln -s home "$tmp/home-link"
 merged=$(wt 1) unused=("$(wt 2)" "$(wt 12)" "$holder/src")
@@ -143,7 +146,9 @@ for path in "$ticket" "$holder"; do
         "dry run does not leave $path to the worktree pass"
 done
 expect_row "^keep +-  $ticket  \(locked\)"
-expect_row "^skip +[0-9.]+[KMG]?  $moved  \(has a worktree's \.git file\)" "dry run does not skip the moved worktree"
+for path in "$moved" "$boxed"; do
+    expect_row "^skip +[0-9.]+[KMG]?  $path  \(has a \.git file; may be a moved worktree\)" "dry run does not skip $path"
+done
 if grep -Eq "  $repo(  |\$)" <<<"$listing"; then fail "dry run lists the main worktree"; fi
 if grep -Eq "$other|$prefixed|$suffixed|$linked" <<<"$listing"; then fail "dry run lists another project's scratchpad"; fi
 
@@ -158,7 +163,7 @@ clean --apply >/dev/null
 expect_gone "$main/$old" "$worktree" "$cache/review-old" "$cache/probe-old"
 expect_kept "$main/$recent" "$suffixed/$old" "$other/$old" "$prefixed/$old" "$tmp/outside/$old" \
     "$cache"/{review-recent,review-deep,review-future,review,reviewx} "${protected[@]}" "$merged" \
-    "$ticket/.evidence/capture.png" "$holder/src/.git" "$moved/draft.md"
+    "$ticket/.evidence/capture.png" "$holder/src/.git" "$moved/draft.md" "$boxed/boxed/draft.md"
 
 listing=$(clean --worktrees --apply)
 expect_row "^removed +[0-9.]+[KMG]?  $merged\$"
@@ -166,7 +171,7 @@ expect_row "^removed [1-9][0-9.]*[KMG]\$" "the total leaves out the removed work
 expect_gone "$merged"
 expect_kept "${unused[@]}" "${unmerged[@]}" "$nested" "$(wt 7)" "$(wt 8)" "$(wt 9)" "$(wt 10)" \
     "$(wt 11)/.evidence/capture.png" "$(wt 16)" "$(wt 17)" "$ticket/.evidence/capture.png" \
-    "$moved/draft.md"
+    "$moved/draft.md" "$boxed/boxed/draft.md"
 git -C "$repo" rev-parse -q --verify refs/heads/merged-1 >/dev/null || fail "deleted the merged branch"
 grep -E '(^| )worktree remove' "$tmp/git.log" | grep -Eq -- ' (--force|-f)( |$)' && fail "removed a worktree with --force"
 
