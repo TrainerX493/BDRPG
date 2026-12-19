@@ -42,6 +42,20 @@ while IFS= read -r -d '' field; do
         prunable | 'prunable '*) prunable[$wt]=1 ;;
     esac
 done < <(git -C "$repo" worktree list --porcelain -z)
+# Without the list, the cache pass could not tell scratch from a worktree, so stop.
+wait $! || { echo "clean-scratch: git worktree list failed; nothing removed" >&2; exit 1; }
+# Resolved paths of every registered worktree, the main one included. The cache pass leaves a
+# directory that is or holds one to the worktree pass and its checks.
+registered=()
+for wt in "${worktree_paths[@]}"; do registered+=("$(realpath -m -- "$wt")"); done
+holds_worktree() { # DIR
+    local dir wt
+    dir=$(realpath -m -- "$1")
+    for wt in "${registered[@]}"; do
+        [[ $wt == "$dir" || $wt == "$dir"/* ]] && return 0
+    done
+    return 1
+}
 
 # Claude Code names a scratchpad's project directory after the session's start directory,
 # with every character outside [A-Za-z0-9] replaced by '-'. The encoding is lossy: ~/Projects_BDRPG
@@ -95,7 +109,10 @@ echo "== $cache_root"
 for dir in "$cache_root"/*; do
     case $(basename "$dir") in
         review-* | probe-*)
-            if recent "$dir"; then row skip "$dir" "modified in the last ${age}h"; else row remove "$dir"; fi ;;
+            if holds_worktree "$dir"; then row skip "$dir" "a registered worktree is here; see linked worktrees"
+            elif [[ -n $(find "$dir" -maxdepth 3 -name .git -type f -print -quit 2>/dev/null) ]]; then
+                row skip "$dir" "has a .git file; may be a moved worktree"
+            elif recent "$dir"; then row skip "$dir" "modified in the last ${age}h"; else row remove "$dir"; fi ;;
         *) row skip "$dir" "not review or probe scratch" ;;
     esac
 done
