@@ -661,10 +661,7 @@ fn opening_tab_and_next_update_tab_take_both_native_focus_steps() {
                         );
                         assert_eq!(h.state().session.revision(), 0, "{case}");
                         if !first_reverse && !second_reverse {
-                            assert!(
-                                h.get_by_label("Steps").is_focused(),
-                                "{case}"
-                            );
+                            assert!(h.get_by_label("Steps").is_focused(), "{case}");
                             let key = if digit { Key::Enter } else { Key::Space };
                             if key == Key::Space {
                                 h.input_mut().events.push(egui::Event::Text(" ".into()));

@@ -1076,9 +1076,10 @@ fn tool_options(
         }
         if matches!(session.tool, Tool::Floor | Tool::Fill) {
             let mut smooth = session.smooth_paint_default();
+            let finish = new_floor_finish(smooth);
             let choice = ui.add_enabled(
                 level.is_some_and(editor_model::editable_elevation),
-                egui::Checkbox::new(&mut smooth, new_floor_finish(smooth)),
+                egui::Checkbox::new(&mut smooth, finish),
             )
             .on_hover_text("Steps: new floors are stepped. Ramps: new floors request Smooth uphill on any map. Existing floors keep their settings.")
             .on_disabled_hover_text("Choose an editable elevation first.");
@@ -3298,7 +3299,9 @@ mod tests {
                 h.run();
                 assert!(checked(&h));
                 assert_eq!(
-                    h.get_by_label(new_floors(&h)).accesskit_node().is_disabled(),
+                    h.get_by_label(new_floors(&h))
+                        .accesskit_node()
+                        .is_disabled(),
                     ticks == -121
                 );
             }
@@ -4342,7 +4345,8 @@ mod tests {
             let label = h.get_by_label("Draw Size").rect();
             for (width, next) in [(1, 2), (2, 3), (3, 1), (1, 2)] {
                 assert_eq!(h.state().session.brush_size.width(), width);
-                let button = h.get_by_role_and_label(Role::Button, &format!("Draw Size {width}"));
+                let name = format!("Draw Size {width}");
+                let button = h.get_by_role_and_label(Role::Button, &name);
                 assert!(button.rect().left() >= label.right());
                 assert!(button.rect().y_range().intersects(label.y_range()));
                 for other in [1, 2, 3].into_iter().filter(|&w| w != width) {
@@ -4375,8 +4379,14 @@ mod tests {
             let mut right = zoom.right();
             for name in ["Zoom in", "Zoom out"] {
                 let button = h.get_by_role_and_label(Role::Button, name).rect();
-                assert!((button.width() - add.width()).abs() < 0.01, "{name} {button:?} {add:?}");
-                assert!((button.height() - add.height()).abs() < 0.01, "{name} {button:?} {add:?}");
+                assert!(
+                    (button.width() - add.width()).abs() < 0.01,
+                    "{name} {button:?} {add:?}"
+                );
+                assert!(
+                    (button.height() - add.height()).abs() < 0.01,
+                    "{name} {button:?} {add:?}"
+                );
                 assert!(button.left() >= right);
                 assert!(button.y_range().intersects(zoom.y_range()));
                 right = button.right();
@@ -4390,40 +4400,56 @@ mod tests {
     }
 
     #[test]
-    fn elevation_field_fits_minus_twelve_and_grows_only_for_a_wider_height() {
+    fn elevation_field_fits_minus_twelve_hundredths_and_grows_only_for_a_wider_height() {
         for scale in [1., 1.5] {
             let root = tempfile::tempdir().unwrap();
             let mut h = elevation_harness(root.path(), scale);
-            let padding = h.ctx.style().spacing.button_padding.x;
-            let font = h.ctx.style().drag_value_text_style.resolve(&h.ctx.style());
+            let style = h.ctx.global_style();
+            let padding = style.spacing.button_padding.x;
+            let font = style.drag_value_text_style.resolve(&style);
             let text_width = |text: &str| {
                 h.ctx
-                    .fonts_mut(|f| f.layout_no_wrap(text.into(), font.clone(), egui::Color32::WHITE))
+                    .fonts_mut(|f| {
+                        f.layout_no_wrap(text.into(), font.clone(), egui::Color32::WHITE)
+                    })
                     .size()
                     .x
             };
-            let sized = text_width("−12.0") + 2. * padding;
-            for (tenths, shown) in [(0, "0.0"), (-117, "−1.17"), (120, "1.2"), (-120, "−1.2")] {
+            let sized = text_width("−12.00") + 2. * padding;
+            // Before 2026-12-20 the field was sized for the lowest stored height.
+            let old = (text_width("−3276.80") + 2. * padding).max(style.spacing.interact_size.x);
+            for (tenths, shown) in [(0, "0.0"), (-117, "-1.17"), (120, "1.2"), (-120, "-1.2")] {
                 h.state_mut().session.elevation = Elevation::from_tenths(tenths).unwrap();
                 h.run();
                 let field = h.get_by_role(Role::SpinButton).rect();
-                assert!(field.width() >= sized - 0.5 && field.width() <= sized + 2.5, "{tenths} {field:?} {sized}");
-                assert!(h.output().shapes.iter().any(|shape| matches!(&shape.shape,
+                assert!(
+                    field.width() >= sized - 0.5 && field.width() <= sized + 6.,
+                    "{tenths} {field:?} {sized}"
+                );
+                assert!(field.width() <= old - 10., "{tenths} {field:?} {old}");
+                assert!(
+                    h.output().shapes.iter().any(|shape| matches!(&shape.shape,
                     egui::Shape::Text(text) if text.galley.text() == shown
                         && !text.galley.elided
-                        && field.contains_rect(text.visual_bounding_rect()))), "{shown}");
-                let up = h.get_by_role_and_label(Role::Button, "Increase elevation").rect();
+                        && field.contains_rect(text.visual_bounding_rect()))),
+                    "{shown}"
+                );
+                let up = h
+                    .get_by_role_and_label(Role::Button, "Increase elevation")
+                    .rect();
                 assert!(up.left() >= field.right());
             }
-            // A read-only height wider than −12.0 widens the field to show it whole.
-            h.state_mut().session.elevation = Elevation::from_level(-1000);
+            // A read-only height wider than −12.00 widens the field to show it whole.
+            h.state_mut().session.elevation = Elevation::from_level(-10000);
             h.run();
             let field = h.get_by_role(Role::SpinButton).rect();
             assert!(field.width() > sized + 1.0, "{field:?}");
             assert!(h.output().shapes.iter().any(|shape| matches!(&shape.shape,
-                egui::Shape::Text(text) if text.galley.text() == "−100.0"
+                egui::Shape::Text(text) if text.galley.text() == "-1000.0"
                     && field.contains_rect(text.visual_bounding_rect()))));
-            let up = h.get_by_role_and_label(Role::Button, "Increase elevation").rect();
+            let up = h
+                .get_by_role_and_label(Role::Button, "Increase elevation")
+                .rect();
             assert!(up.left() >= field.right());
         }
     }

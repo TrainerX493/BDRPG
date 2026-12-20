@@ -172,12 +172,14 @@ pub(super) fn band_label(level: Elevation) -> String {
     )
 }
 
-/// The widest number the Elevation field is sized for (owner, 2026-12-20).
-const FIELD_SIZED_FOR: &str = "−12.0";
+/// The widest number the Elevation field is sized for (owner, 2026-12-20):
+/// −12.0 in tenths and −12.00 with Exact height, so switching modes keeps
+/// one width.
+const FIELD_SIZED_FOR: &str = "−12.00";
 
 // A wrapped toolbar moves the grid under a press that commits a height.
-// The field fits −12.0, which covers every editable height, and grows only to
-// show a wider read-only height. The band label stays wide enough for any
+// The field fits −12.00, which covers every editable height in either mode,
+// and grows only to show a wider read-only height. The band label stays wide enough for any
 // signed band.
 pub(super) fn widths(ui: &Ui, height: Elevation) -> (f32, f32) {
     let width = |font: egui::FontId, text: String| {
@@ -198,7 +200,9 @@ pub(super) fn widths(ui: &Ui, height: Elevation) -> (f32, f32) {
         })
     };
     let font = ui.style().drag_value_text_style.resolve(ui.style());
-    let field = width(font.clone(), FIELD_SIZED_FOR.into()).max(width(font, formatted(ui, height)));
+    // Exact height shows up to two decimals; tenths show one.
+    let shown = ui.style().number_formatter.format(number(height), 1..=2);
+    let field = width(font.clone(), FIELD_SIZED_FOR.into()).max(width(font, shown));
     let band = width(
         egui::FontSelection::Default.resolve(ui.style()),
         band_label(Elevation::from_level(i16::MIN)),
