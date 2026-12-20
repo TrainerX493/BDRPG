@@ -989,7 +989,9 @@ mod tests {
         let mut future = seed.records();
         future.spatial.as_mut().unwrap().dimensions.wall_height_mm = retained_height;
         let mut project = Project::default();
-        let map = project.add_map("Mixed atomic edit".into(), seed.clone()).unwrap();
+        let map = project
+            .add_map("Mixed atomic edit".into(), seed.clone())
+            .unwrap();
         let mut session = Session::new(project, PathBuf::new(), Some(map), false, None).unwrap();
 
         // Return to the Saved baseline by separate commits, leaving real Undo entries.
