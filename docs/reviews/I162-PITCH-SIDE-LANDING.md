@@ -35,3 +35,7 @@ The test blob is unchanged on the later documentation-only base, but the
 refresh was not a rerun. This records one finite game-kernel fixture, not
 general slope behavior, internal sweep arguments, editor or visual
 behavior, or a formal proof.
+
+### Downhill continuation
+
+A follow-up extends that same Preview from #43 back through #27 to #11. Both directed Walks must commit, reverse the authored support paths, and finish at independently standable heights of 162.5 mm and 18.75 mm, respectively. The independent positive check of this exact test function passed within an inadvertently broader ordinary kernel run, not an isolated focused run. A later focused wrong-anchor control under the corrected guard failed at the intended route-point assertion. This is finite Rust kernel evidence only, not a production behavior change, native editor check, or proof. On base `b4a62ceaff98de64d51516581978089280680843`, the author and a fresh independent reviewer each ran only `a_pitch_change_keeps_supported_arrival_through_a_side_landing_round_trip` and passed 1/1.
