@@ -8,6 +8,10 @@ Gate steps 2 and 3 for headings and connections cover 68 hand-written cases and 
 
 [Verification strategy](VERIFICATION-STRATEGY.md) maps the three correctness objectives to the signed laws and defines what authoring, Preview and storage must agree on.
 
+## Toolchain for new verification work
+
+For new proof replay and toolchain work, use [Bend 2.0.41 with Lean 4.34.0](../verification/toolchains/bend-2.0.41/README.md). The setup and replay below are retained for the historical Bend 2.0.40 receipts. The source-only CI gates are unchanged.
+
 ## Checker verdict
 
 The tool is the dependently typed Bend 2 from [bendlang/bend](https://github.com/bendlang/bend), release 2.0.40, tag `v2.0.40` at commit `624dd9f4607cd29b0871a9b96d413bfb11e92f52`. The original parallel Bend is a different toolchain. The installed kernel source `bend2/bendtt.lean` and library `bend2/base.bend` match that commit byte for byte. [Language and verifier guide](https://github.com/bendlang/bend/blob/main/guide/GUIDE.md)
