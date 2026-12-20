@@ -1,0 +1,4 @@
+test preview::panel::tests::reload_pauses_on_a_removed_tile_and_teleport_recovers ... FAILED
+test preview::panel::tests::reload_refuses_a_tile_with_no_room_to_stand ... FAILED
+test preview::panel::tests::the_recovery_advice_fits_a_tile_space_removed_by_undo ... FAILED
+test result: FAILED. 334 passed; 3 failed; 0 ignored; 0 measured; 1 filtered out; finished in 47.30s

@@ -1,0 +1,29 @@
+R2b review of PR #212 at 0604847 (compared with 6a6f325). Reviewer probes, not committed code.
+
+probes.rs   Append to desktop/src/preview/panel/tests.rs of a tree from `git archive <commit>`.
+            Run in desktop/: cargo test --locked --offline probe_ -- --nocapture --test-threads=1
+            probe_status_crowding: refusal + long map name / editor message / read-only elevation
+              at 1366x768, 1280x720, 1024x600, 800x600, scales 1 and 1.5; reports whether the
+              refusal is whole and inside its clip and which status texts overflow the bar.
+              (The "readonly+msg" case sets only the message; "all" sets name, message and read-only.)
+            probe_status_dump: every status-bar text with its x range for the crowded cases.
+            probe_refusal_clears: Undo, Redo, Stop, further edit, stepping away, collapsed column,
+              one frame after Undo.
+            probe_toolbar_and_columns: map frame, right column, cells across, zoom and the Map View
+              top for each brush, at 6 window sizes x scales 1 and 1.5.
+mutate.py   Mutations N1-N8; run from desktop/src of a fresh tree: python3 -I mutate.py N4
+Outputs: probes-0604847.txt, probes-6a6f325.txt (cols + 800x600@1.5 status only),
+probe-status-dump.txt, mutations.txt, checks.txt.
+
+Map View top (pt) per brush, 1366x768 @1:  6a6f325 all 54;  0604847 Floor/Fill/Select 75, Erase/Wall/Door 54.
+  1280x720 @1: 6a6f325 Floor 72, Fill/Select 75, others 54 (jump already there); 0604847 Door 54, others 75.
+  1920x1080 @1.5: both commits Floor/Fill/Select ~72-75, Erase/Wall/Door 54.
+  Cells keep their size (zoom 28.44 at 1366x768@1 on both); 27.00 cells across except 640x480@1.5 (min zoom, as before).
+Status bar, all three crowding sources + refusal: at 800x600@1.5 (533 pt) and 900x600@1.5 (600 pt) the
+  read-only warning runs to x=615 past the clip (525 / 592) and the editor message is not painted at all;
+  the map label and verdict are reduced to "…". 6a6f325 (no refusal in the bar) had no overflow there.
+  At 1000x600@1.5 and 800x600@1 everything fits, message elided to "…"/"Could…".
+Mutations (full suite, 337): N1 refusal never drawn -> 3 fail; N2 only while paused -> 1 fail;
+  N3 column default 230 -> 1 fail; N4 OPEN_CELLS 32 -> 2 fail; N5 hover removed -> 2 fail;
+  N6 refusal after warning+message -> SURVIVES; N7 refusal not reserved in the width budget -> SURVIVES;
+  N8 refusal in plain colour -> SURVIVES.

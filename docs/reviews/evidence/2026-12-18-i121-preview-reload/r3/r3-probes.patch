@@ -1,0 +1,234 @@
+--- a/desktop/src/preview/panel/tests.rs
++++ b/desktop/src/preview/panel/tests.rs
+@@ -1535,3 +1535,204 @@
+ }
+ 
+ mod native;
++
++// ---- R3 reviewer probes (not part of the PR) ----
++
++#[test]
++fn probe_r3_comparison_message_and_refused_reload_share_the_status_bar() {
++    use bdrpg::project::MapId;
++    use editor_model::Tool;
++    let root = tempfile::tempdir().unwrap();
++    let mut e = corridor(root.path(), Some(NodeId(8)));
++    let active = e.session.map_id();
++    let other = *e
++        .session
++        .project()
++        .maps()
++        .keys()
++        .find(|&&id| id != active)
++        .unwrap();
++    e.canvas
++        .comparisons
++        .start(&e.session, crate::compare::Settings::new(other))
++        .unwrap();
++    let mut h = harness(e);
++    // The reference bar is up while walking.
++    h.get_by_label("Reference");
++    h.get_by_label("Play").click();
++    h.run();
++    h.key_press(Key::ArrowUp);
++    h.run();
++    h.get_by_label("Tile Space #10 · North · r0");
++    stroke(&mut h.state_mut().session, Tool::Erase, (3, 1));
++    h.run();
++    h.get_by_label("Reload").click();
++    h.run();
++    let refusal = "Tile Space #10 Removed.";
++    h.get_by_label("Kept r0");
++    h.get_by_label(refusal);
++    // The comparison survives the edit and the refused Reload.
++    assert_eq!(
++        h.state().canvas.comparisons.get(active).map(|s| s.reference),
++        Some(other)
++    );
++    // Deleting the reference stops comparing with a message; the walk and its refusal stay.
++    assert!(h.state_mut().session.delete_map(other));
++    h.run();
++    let message = format!("Stopped comparing with map {}, which was deleted", other.0);
++    assert_eq!(h.state().message.as_deref(), Some(message.as_str()));
++    assert_eq!(h.state().canvas.comparisons.get(active), None);
++    assert!(h.state().play.active());
++    h.get_by_label("Kept r0");
++    h.get_by_label("Tile Space #10 · North · r0");
++    let verdict = |h: &Harness<'_, Editor>| {
++        ["Playable from the start", "Start not set"]
++            .into_iter()
++            .find_map(|label| h.query_by_label(label))
++            .unwrap()
++            .rect()
++    };
++    let mut rows = Vec::new();
++    for (width, scale) in [
++        (1366., 1.),
++        (1280., 1.),
++        (1366., 1.5),
++        (1280., 1.5),
++        (900., 1.5),
++        (800., 1.),
++        (800., 1.5),
++    ] {
++        h.set_pixels_per_point(scale);
++        h.set_size(egui::vec2(width, 600.) / scale);
++        h.run();
++        let at = format!("{width} at {scale}");
++        let (msg_row, _) = painted(&h, &message);
++        assert!(!msg_row.is_empty(), "{at}");
++        let (row, _) = painted(&h, refusal);
++        assert!(
++            h.get_by_label(refusal).rect().left() > verdict(&h).right(),
++            "{at}"
++        );
++        assert!(
++            h.get_by_label(refusal).rect().right() <= h.get_by_label(&message).rect().left(),
++            "{at}"
++        );
++        rows.push(format!("{at}: refusal={row:?} message={msg_row:?}"));
++    }
++    eprintln!("PROBE status rows:\n{}", rows.join("\n"));
++}
++
++#[test]
++fn probe_r3_a_comparison_leaves_the_opening_map_width_and_the_walk_alone() {
++    use bdrpg::project::MapId;
++    let _ = MapId(0);
++    let spans = [false, true].map(|comparing| {
++        let root = tempfile::tempdir().unwrap();
++        let mut e = corridor(root.path(), Some(NodeId(8)));
++        let active = e.session.map_id();
++        let other = *e
++            .session
++            .project()
++            .maps()
++            .keys()
++            .find(|&&id| id != active)
++            .unwrap();
++        if comparing {
++            e.canvas
++                .comparisons
++                .start(&e.session, crate::compare::Settings::new(other))
++                .unwrap();
++        }
++        let _: MapId = other;
++        let mut out = Vec::new();
++        for scale in [1., 1.5] {
++            let h = harness_at(
++                {
++                    let root2 = tempfile::tempdir().unwrap();
++                    let mut e2 = corridor(root2.path(), Some(NodeId(8)));
++                    if comparing {
++                        e2.canvas
++                            .comparisons
++                            .start(&e2.session, crate::compare::Settings::new(other))
++                            .unwrap();
++                    }
++                    std::mem::forget(root2);
++                    e2
++                },
++                scale,
++            );
++            let (frame, view) = h.state().canvas.drawn.unwrap();
++            let span = view.to_world(frame, frame.right_center())
++                - view.to_world(frame, frame.left_center());
++            out.push((scale, frame.width(), frame.height(), span.x));
++        }
++        drop(e);
++        out
++    });
++    eprintln!("PROBE spans without/with comparison: {spans:?}");
++    for (a, b) in spans[0].iter().zip(&spans[1]) {
++        assert_eq!(a.1, b.1, "width");
++        assert!((a.3 - crate::canvas::OPEN_CELLS).abs() < 0.01, "{a:?}");
++        assert!((b.3 - crate::canvas::OPEN_CELLS).abs() < 0.01, "{b:?}");
++    }
++}
++
++#[test]
++fn probe_r3_message_room_with_and_without_a_refusal() {
++    use editor_model::Tool;
++    let mut table = Vec::new();
++    for refuse in [false, true] {
++        let root = tempfile::tempdir().unwrap();
++        let mut h = harness(corridor(root.path(), Some(NodeId(8))));
++        h.get_by_label("Play").click();
++        h.run();
++        h.key_press(Key::ArrowUp);
++        h.run();
++        stroke(&mut h.state_mut().session, Tool::Erase, (3, 1));
++        h.run();
++        if refuse {
++            h.get_by_label("Reload").click();
++            h.run();
++            h.get_by_label("Tile Space #10 Removed.");
++        }
++        let message = "Stopped comparing with map 2, which was deleted";
++        h.state_mut().message = Some(message.into());
++        for (width, scale) in [(1366., 1.), (1280., 1.5), (1000., 1.5), (900., 1.5), (800., 1.), (800., 1.5)] {
++            h.set_pixels_per_point(scale);
++            h.set_size(egui::vec2(width, 600.) / scale);
++            h.run();
++            let (row, _) = painted(&h, message);
++            let w = h.get_by_label(message).rect().width();
++            let verdict = ["Playable from the start", "Start not set"].into_iter().find_map(|l| h.query_by_label(l).map(|n| painted(&h, l).0)).unwrap();
++            table.push(format!("refuse={refuse} {width}@{scale}: message {w:.1}pt {row:?}; verdict {verdict:?}"));
++        }
++    }
++    eprintln!("PROBE message room:\n{}", table.join("\n"));
++}
++
++#[test]
++fn probe_r3_map_switch_ends_the_walk_and_keeps_each_comparison() {
++    use editor_model::Tool;
++    let root = tempfile::tempdir().unwrap();
++    let mut e = corridor(root.path(), Some(NodeId(8)));
++    let active = e.session.map_id();
++    let other = *e.session.project().maps().keys().find(|&&id| id != active).unwrap();
++    e.canvas.comparisons.start(&e.session, crate::compare::Settings::new(other)).unwrap();
++    let mut h = harness(e);
++    h.get_by_label("Play").click();
++    h.run();
++    stroke(&mut h.state_mut().session, Tool::Floor, (5, 5));
++    h.run();
++    h.get_by_label("Reload").click();
++    h.run();
++    assert_eq!(h.state().play.walk.as_ref().unwrap().revision, h.state().session.revision());
++    assert!(h.state_mut().session.open_map(other));
++    h.run();
++    assert!(!h.state().play.active());
++    assert!(h.query_by_label("Reference").is_none());
++    assert!(h.state_mut().session.open_map(active));
++    h.run();
++    assert!(!h.state().play.active());
++    h.get_by_label("Reference");
++    assert_eq!(h.state().canvas.comparisons.get(active).map(|s| s.reference), Some(other));
++}
+--- a/desktop/src/workspace/tests/compare.rs
++++ b/desktop/src/workspace/tests/compare.rs
+@@ -924,3 +924,24 @@
+         crate::compare::Band::Fixed(before + 1)
+     );
+ }
++
++#[test]
++fn probe_r3_bar_rows() {
++    let mut out = Vec::new();
++    for (w, hgt, scale) in [(1366., 768., 1.), (1280., 720., 1.), (1280., 720., 1.5), (1366., 768., 1.5), (1920., 1080., 1.), (1920., 1080., 1.5)] {
++        let root = tempfile::tempdir().unwrap();
++        let mut e = editor(root.path());
++        e.canvas.comparisons.start(&e.session, crate::compare::Settings::new(REFERENCE)).unwrap();
++        let mut h = Harness::builder()
++            .with_size(vec2(w, hgt) / scale)
++            .with_pixels_per_point(scale)
++            .build_ui_state(|ui, editor| { crate::shortcuts::route(ui.ctx(), editor); show(ui, editor); }, e);
++        h.run();
++        let top = h.get_by_label("Reference").rect().top();
++        let bottom = h.get_by_label("Layers").rect().bottom().max(h.get_by_label("Reset").rect().bottom());
++        let row = h.get_by_label("Reset").rect().height();
++        let (frame, _) = h.state().canvas.drawn.unwrap();
++        out.push(format!("{w}x{hgt}@{scale}: bar {:.0}pt (~{:.1} rows), map view {:.0}x{:.0}", bottom - top, (bottom - top) / row, frame.width(), frame.height()));
++    }
++    eprintln!("PROBE bar:\n{}", out.join("\n"));
++}
