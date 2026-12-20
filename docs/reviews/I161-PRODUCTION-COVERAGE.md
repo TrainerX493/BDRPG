@@ -4,9 +4,9 @@
 
 This records what is signed in Bend and what was separately observed in
 in-memory Rust Session and kernel checks. It includes the [D2 Shared18][d2-public]
-and [D2 Disjoint][d2-disjoint] comparisons and separate observations of
-selected private history fields. The finite observations do not establish
-[production refinement][boundary].
+and [D2 Disjoint][d2-disjoint] comparisons and three checks that pair
+revision labels with stored snapshots. These finite observations do not
+establish [production refinement][boundary].
 
 ## Signed model scope
 
@@ -60,6 +60,26 @@ at `31a97f8` ran the [merged, formatted fixture][atomic-fixture]
 | [#213 two-map revision order][private-labels] | One below-cap tape directly compares both maps' private current labels and ordered Undo and Redo labels, including for the inactive map. The comparison covers 15 observations across 14 ordinary typed calls. It does not inspect the retained `Dungeon` payloads. |
 | [#214 retained authored payloads][retained-payload] | A separate one-map kernel unit reads wall height, door height, and the exact singleton floor from the current dungeon and ordered retained snapshots. The 3,550 mm snapshot is observed while retained in Redo, then the new branch discards it without restoring it. This test does not read Session revision labels. |
 
+### Revision labels and stored snapshots
+
+Three [Wall Height tests][pairs] check the map ID, dimensions, single
+floor and absence of boundaries when each revision first appears. They
+record the map ID, revision and a clone of the full `Dungeon` at that point.
+At each checkpoint they compare the current pair and every retained pair
+against the expected order and counts. An [opt-in test observer][observer]
+borrows the stored snapshots before restoration. The tests read Undo
+from oldest to newest and Redo in replay order.
+
+| Case | What the test checks |
+|---|---|
+| One map below the cap | Before Undo, the map retains 3,000 and 3,375 mm in order. After Undo, 3,375 mm is current and the 3,550 mm pair waits in Redo. |
+| First eviction and a new branch | Edit 51 evicts only the seed from the 50 Undo entries. Undo puts edit 51 in Redo. Edit 52 discards that future and keeps edits 1 through 50 in Undo. |
+| Inactive map below the cap | B retains its seed in Undo and its second and third edits in Redo, in that order. A new edit on A clears only its own Redo. The test checks B before and after the branch without reopening it. |
+
+These are separate fixtures. None combines eviction with an inactive peer.
+The tests compare Rust values to earlier observations of the same Session.
+They do not derive every field independently from a Bend model.
+
 ## Open correspondence boundary
 
 The two D2 comparisons match Rust against finite public projections of
@@ -76,24 +96,12 @@ subject uses its own open map. The Disjoint comparison assumes that
 mapping at the typed boundary; it does not show how the editor supplies
 the argument or establish actual editor routing.
 
-The private label and payload checks observe separate projections.
-No check here directly pairs each retained Session revision label with
-its actual full kernel snapshot in ordered Undo and Redo, including
-entries that are never restored. #217 checks a successful Redo, not the
-retained pairs. R2 proves model agreement, not general production
-correspondence. Actual editor routing and handoff, native input and
-authority, delayed or invalidated requests, arbitrary editor histories
-and persistence remain outside these results.
-
-**Separate private prototype, not stock evidence.** The reviewed,
-formatted candidate tree `5bf430b278223e480f61c5be7931b491d400d38f`
-directly matched actual ordered Undo labels to full `Dungeon` snapshots
-before Undo on one synthetic in-memory map, and matched the actual
-pending Redo label and full snapshot before Redo without restoring it.
-The isolated author and independent debug runs each recorded 1 passed,
-0 failed, 13 filtered out and exit 0. The prototype and its test remain
-private and unmerged. This does not close the gap in merged evidence,
-establish general Rust refinement or editor routing, or add a signed result.
+The paired checks cover three typed histories. [#217][atomic-pr] checks
+the result of replaying Redo in a separate Project fixture. In five logged runs,
+the [native Apply pilot][native] observed a commit before the first
+frame without the dialog. These runs do not show how the editor routes
+later history commands or handles delayed or invalidated requests.
+Arbitrary input histories and persistence remain open.
 
 [issue]: https://github.com/TrainerX493/BDRPG/issues/161
 [baseline]: https://github.com/TrainerX493/BDRPG/commit/910936460a51d194a8cf1108bee6488c4b5063ac
@@ -115,6 +123,9 @@ establish general Rust refinement or editor routing, or add a signed result.
 [cap-labels]: I161-UNDO-LABEL-RETENTION.md
 [private-labels]: I161-PRIVATE-REVISION-ORDER.md
 [retained-payload]: I161-RETAINED-AUTHORED-PAYLOAD.md
+[pairs]: ../../crates/editor-model/src/two_map_revision_order.rs
+[observer]: ../../src/project.rs
+[native]: I160-PILOT-CLOSE-OUT.md
 [r2]: ../../verification/typed-height-history-r2/README.md
 [r2-sign]: https://github.com/TrainerX493/BDRPG/pull/216#issuecomment-7845988676
 [atomic-pr]: https://github.com/TrainerX493/BDRPG/pull/217

@@ -1,8 +1,8 @@
-//! Finite #161 comparison of private revision labels, not Dungeon frames.
-
 use super::{Revisions, Session};
-use bdrpg::dungeon::{Dungeon, Edit};
+use bdrpg::dungeon::{Dungeon, Edit, NodeId};
+use bdrpg::metrics::Dimensions;
 use bdrpg::project::{MapId, Project};
+use bdrpg::spatial::Cell;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
@@ -141,4 +141,313 @@ fn subcap_private_revision_order_on_both_maps() {
         assert_eq!(session.map_id(), id, "row {row}: open map");
         compare_private_labels(&session, maps, &labels, expected, row);
     }
+}
+
+struct IssuedFrame {
+    label: (MapId, u64),
+    dungeon: Dungeon,
+}
+
+struct FixtureMap {
+    id: MapId,
+    dimensions: Dimensions,
+    floor: (NodeId, Cell),
+}
+
+impl FixtureMap {
+    fn add(
+        project: &mut Project,
+        name: &str,
+        dimensions: Dimensions,
+        floor: (NodeId, Cell),
+    ) -> Self {
+        let dungeon = Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(dimensions),
+                Edit::Paint(floor.0, floor.1),
+            ])
+            .expect("valid synthetic seed");
+        let id = project.add_map(name.into(), dungeon).unwrap();
+        Self {
+            id,
+            dimensions,
+            floor,
+        }
+    }
+
+    fn primary(project: &mut Project) -> Self {
+        Self::add(
+            project,
+            "A",
+            Dimensions {
+                wall_height_mm: 3_000,
+                door_height_mm: 2_200,
+                ..Dimensions::default()
+            },
+            (NodeId(7), Cell::new(2, -1, 0)),
+        )
+    }
+
+    #[track_caller]
+    fn capture(&self, session: &Session, wall_height_mm: u32) -> IssuedFrame {
+        let map = session.map_id();
+        assert_eq!(map, self.id);
+        let dungeon = session.map().dungeon();
+        assert_eq!(
+            dungeon.dimensions(),
+            Dimensions {
+                wall_height_mm,
+                ..self.dimensions
+            }
+        );
+        let (id, cell) = self.floor;
+        assert_eq!(dungeon.floors().len(), 1);
+        assert_eq!(dungeon.floors().get(&id), Some(&cell));
+        assert!(dungeon.boundaries().is_empty());
+        let rebuilt = Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(Dimensions {
+                    wall_height_mm,
+                    ..self.dimensions
+                }),
+                Edit::Paint(id, cell),
+            ])
+            .unwrap();
+        assert_eq!(dungeon, &rebuilt, "frame rebuilt from inputs");
+        IssuedFrame {
+            label: (map, session.revision()),
+            dungeon: dungeon.clone(),
+        }
+    }
+
+    #[track_caller]
+    fn change(&self, session: &mut Session, wall_height_mm: u32) -> IssuedFrame {
+        assert_eq!(session.map_id(), self.id);
+        assert_eq!(session.set_wall_height(self.id, wall_height_mm), Ok(true));
+        self.capture(session, wall_height_mm)
+    }
+}
+
+#[track_caller]
+fn compare_retained_pairs<'a>(
+    checkpoint: &str,
+    direction: &str,
+    map: MapId,
+    labels: impl ExactSizeIterator<Item = u64>,
+    snapshots: impl ExactSizeIterator<Item = &'a Dungeon>,
+    expected: &[&IssuedFrame],
+) {
+    assert_eq!(
+        labels.len(),
+        expected.len(),
+        "{checkpoint}: {direction} label count"
+    );
+    assert_eq!(
+        snapshots.len(),
+        expected.len(),
+        "{checkpoint}: {direction} snapshot count"
+    );
+    for (slot, ((label, snapshot), frame)) in labels.zip(snapshots).zip(expected).enumerate() {
+        assert_eq!(
+            (map, label),
+            frame.label,
+            "{checkpoint}: {direction} label in slot {slot}"
+        );
+        assert_eq!(
+            snapshot, &frame.dungeon,
+            "{checkpoint}: {direction} snapshot in slot {slot}"
+        );
+    }
+}
+
+#[track_caller]
+fn compare_active_history(
+    session: &Session,
+    checkpoint: &str,
+    current: &IssuedFrame,
+    expected_past: &[&IssuedFrame],
+    expected_future: &[&IssuedFrame],
+) {
+    assert_eq!(
+        session.map_id(),
+        current.label.0,
+        "{checkpoint}: active map"
+    );
+    compare_map_history(session, checkpoint, current, expected_past, expected_future);
+}
+
+#[track_caller]
+fn compare_map_history(
+    session: &Session,
+    checkpoint: &str,
+    current: &IssuedFrame,
+    expected_past: &[&IssuedFrame],
+    expected_future: &[&IssuedFrame],
+) {
+    let (map, current_label) = current.label;
+    let revisions = &session.revisions[&map];
+    let project_map = &session.project().maps()[&map];
+    assert_eq!(
+        revisions.current, current_label,
+        "{checkpoint}: current label"
+    );
+    assert_eq!(
+        project_map.dungeon(),
+        &current.dungeon,
+        "{checkpoint}: current snapshot"
+    );
+
+    let (past, future) = project_map.retained_snapshots_for_test();
+    compare_retained_pairs(
+        checkpoint,
+        "Undo",
+        map,
+        revisions.undone.iter().copied(),
+        past,
+        expected_past,
+    );
+    compare_retained_pairs(
+        checkpoint,
+        "Redo",
+        map,
+        revisions.redone.iter().rev().copied(),
+        future,
+        expected_future,
+    );
+}
+
+#[test]
+fn retained_revision_labels_match_snapshots_before_replay() {
+    let mut project = Project::default();
+    let map = FixtureMap::primary(&mut project);
+    let mut session = Session::new(project, PathBuf::new(), Some(map.id), false, None).unwrap();
+
+    let seed = map.capture(&session, 3_000);
+    let first = map.change(&mut session, 3_375);
+    let second = map.change(&mut session, 3_550);
+    assert_ne!(seed.label, first.label);
+    assert_ne!(seed.label, second.label);
+    assert_ne!(first.label, second.label);
+
+    compare_active_history(&session, "before Undo", &second, &[&seed, &first], &[]);
+
+    assert!(
+        session.undo(),
+        "ordinary Undo should restore the first change"
+    );
+    compare_active_history(&session, "before Redo", &first, &[&seed], &[&second]);
+}
+
+#[test]
+fn retained_revision_labels_match_snapshots_at_first_eviction_and_fork() {
+    let height = |ordinal: u32| 3_000 + 25 * ordinal;
+    let mut project = Project::default();
+    let map = FixtureMap::primary(&mut project);
+    let mut session = Session::new(project, PathBuf::new(), Some(map.id), false, None).unwrap();
+
+    let change = |session: &mut Session, issued: &mut Vec<IssuedFrame>, ordinal| {
+        let frame = map.change(session, height(ordinal));
+        assert!(
+            issued.iter().all(|previous| previous.label != frame.label),
+            "edit {ordinal} reused an issued label"
+        );
+        issued.push(frame);
+    };
+
+    let mut issued = vec![map.capture(&session, height(0))];
+    for ordinal in 1..=50 {
+        change(&mut session, &mut issued, ordinal);
+    }
+    compare_active_history(
+        &session,
+        "before first eviction",
+        &issued[50],
+        &issued[..50].iter().collect::<Vec<_>>(),
+        &[],
+    );
+
+    change(&mut session, &mut issued, 51);
+    compare_active_history(
+        &session,
+        "after first eviction",
+        &issued[51],
+        &issued[1..51].iter().collect::<Vec<_>>(),
+        &[],
+    );
+
+    assert!(session.undo(), "Undo must restore change 50");
+    compare_active_history(
+        &session,
+        "after Undo, before replaying Redo",
+        &issued[50],
+        &issued[1..50].iter().collect::<Vec<_>>(),
+        &[&issued[51]],
+    );
+
+    change(&mut session, &mut issued, 52);
+    compare_active_history(
+        &session,
+        "after fork",
+        &issued[52],
+        &issued[1..51].iter().collect::<Vec<_>>(),
+        &[],
+    );
+}
+
+#[test]
+fn inactive_peer_retained_pairs_survive_the_other_maps_fork() {
+    let mut project = Project::default();
+    let a = FixtureMap::primary(&mut project);
+    let b = FixtureMap::add(
+        &mut project,
+        "Inactive peer",
+        Dimensions {
+            wall_height_mm: 3_600,
+            door_height_mm: 2_350,
+            ..Dimensions::default()
+        },
+        (NodeId(19), Cell::new(-3, 2, 0)),
+    );
+    assert_ne!(a.id, b.id);
+    let mut session = Session::new(project, PathBuf::new(), Some(b.id), false, None).unwrap();
+
+    let b0 = b.capture(&session, 3_600);
+    let b1 = b.change(&mut session, 3_750);
+    let b2 = b.change(&mut session, 3_925);
+    let b3 = b.change(&mut session, 4_100);
+    assert!(session.undo(), "B Undo should restore B2");
+    assert!(session.undo(), "B Undo should restore B1");
+    let b_past = [&b0];
+    let b_future = [&b2, &b3];
+    compare_active_history(&session, "B before switching to A", &b1, &b_past, &b_future);
+
+    assert!(session.open_map(a.id), "A should become current");
+    let a0 = a.capture(&session, 3_000);
+    let a1 = a.change(&mut session, 3_300);
+    assert!(session.undo(), "A Undo should restore A0");
+    compare_active_history(&session, "A before its fork", &a0, &[], &[&a1]);
+    compare_map_history(
+        &session,
+        "inactive B before A forks",
+        &b1,
+        &b_past,
+        &b_future,
+    );
+
+    let a2 = a.change(&mut session, 3_450);
+    let labels = [&a0, &a1, &a2, &b0, &b1, &b2, &b3].map(|frame| frame.label);
+    for (index, label) in labels.iter().enumerate() {
+        assert!(
+            !labels[..index].contains(label),
+            "reused map-qualified label"
+        );
+    }
+    compare_active_history(&session, "A after its fork", &a2, &[&a0], &[]);
+    compare_map_history(
+        &session,
+        "inactive B after A forks",
+        &b1,
+        &b_past,
+        &b_future,
+    );
 }
