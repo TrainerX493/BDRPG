@@ -1,0 +1,55 @@
+{
+  "camera": {
+    "center": [
+      0.0,
+      0.0
+    ],
+    "viewport_points": [
+      210.34375,
+      88.0,
+      325.6875,
+      401.0
+    ],
+    "zoom": 12.0625
+  },
+  "commit": "36bfb9d0206454c2957ae343ac1fb65b64bca316",
+  "dirty": false,
+  "display_elevation": -11.99,
+  "elevation": -119.9,
+  "map": 1,
+  "map_label": "Cardinal",
+  "overlays": {
+    "clearance": null,
+    "collision": null,
+    "color_elevations": false,
+    "diagnostic_markers": true,
+    "generated_walls": true,
+    "grid": true,
+    "grid_visible": true,
+    "navigation": false
+  },
+  "paste": null,
+  "png_blake3": "5484dff70d6aae20e51edd2a0bba945567dee4c28f7addeb79b080b4203c156e",
+  "preset": "opening",
+  "preview_3d": null,
+  "project": "fixture",
+  "project_label": "fixture",
+  "renderer": {
+    "backend": "Vulkan",
+    "driver": "llvmpipe",
+    "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+    "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)"
+  },
+  "scale": 1.5,
+  "seed": null,
+  "selection": null,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": null,
+  "size": [
+    1366,
+    768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "f86784b4637b02f1192d4cfed9e715087314e6e6515f8e9742bb3eff8a670ee1"
+}
