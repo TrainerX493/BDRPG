@@ -1,12 +1,13 @@
 """Drive one bdrpg-editor in a private headless Sway from commands in a FIFO.
 
 Usage: drive.py EDITOR OUT_DIR PROJECT_DIR FIFO [editor args...]
-Commands: click X Y | drag X0 Y0 X1 Y1 | key NAME [ctrl] | type TEXT | shot NAME | wait SECONDS | quit
+Commands: click X Y | drag X0 Y0 X1 Y1 | rapid KEY... | key NAME [ctrl] | type TEXT | shot NAME | wait SECONDS | quit
 """
 import hashlib, io, json, os, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 from PIL import Image
-from seat import Seat
+import struct
+from seat import KEYS, Seat
 
 HERE = Path(__file__).resolve().parent
 SIZE = (1280, 720)
@@ -89,6 +90,12 @@ try:
                         time.sleep(0.03)
                     time.sleep(0.1)
                     seat.pointer_events(("up",)); settle()
+                elif cmd[0] == "rapid":
+                    # Every press and release in one write, as a fast typist's batch.
+                    seat.send(b"".join(
+                        seat.msg(seat.keyboard, 1, struct.pack("<3I", seat.now(), KEYS[name], state))
+                        for name in cmd[1:] for state in (1, 0)))
+                    seat.roundtrip(); settle()
                 elif cmd[0] == "key":
                     seat.key(cmd[1], ctrl=len(cmd) > 2); settle()
                 elif cmd[0] == "type":
