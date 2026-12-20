@@ -246,7 +246,19 @@ fn apply_in_order(ui: &Ui, id: Id, dims: Dimensions, exact: bool, text: &mut Str
     }) else {
         return;
     };
-    let events = ui.input(|input| input.events[..count].to_vec());
+    apply_events(ui, id, dims, exact, text, 0..count);
+}
+
+/// Apply these events to the field's text one by one and take them out of the input.
+fn apply_events(
+    ui: &Ui,
+    id: Id,
+    dims: Dimensions,
+    exact: bool,
+    text: &mut String,
+    range: std::ops::Range<usize>,
+) {
+    let events = ui.input(|input| input.events[range.clone()].to_vec());
     let font = ui.style().drag_value_text_style.resolve(ui.style());
     let layout = |text: &str| {
         ui.fonts_mut(|f| f.layout_no_wrap(text.into(), font.clone(), ui.visuals().text_color()))
@@ -260,7 +272,7 @@ fn apply_in_order(ui: &Ui, id: Id, dims: Dimensions, exact: bool, text: &mut Str
     let now = ui.input(|input| input.time);
     let mut undoer = state.undoer();
     undoer.feed_state(now, &(cursor, text.clone()));
-    let mut consumed = vec![true; count];
+    let mut consumed = vec![true; events.len()];
     for (taken, event) in consumed.iter_mut().zip(&events) {
         let before = text.clone();
         match nudge(event) {
@@ -289,11 +301,26 @@ fn apply_in_order(ui: &Ui, id: Id, dims: Dimensions, exact: bool, text: &mut Str
     ui.input_mut(|input| {
         let mut at = 0;
         input.events.retain(|_| {
-            let keep = at >= count || !consumed[at];
+            let keep = !range.contains(&at) || !consumed[at - range.start];
             at += 1;
             keep
         });
     });
+}
+
+/// The keys between a click on this field and a Tab later in the same batch.
+fn click_then_tab(ui: &Ui, id: Id) -> Option<std::ops::Range<usize>> {
+    let rect = ui.ctx().read_response(id)?.rect;
+    ui.input(|input| {
+        if !stable_keyboard_batch(input) {
+            return None;
+        }
+        let after = input.events.iter().rposition(
+            |event| matches!(event, Event::PointerButton { pos, .. } if rect.contains(*pos)),
+        )? + 1;
+        let tab = after + input.events[after..].iter().position(tab_press)?;
+        (after < tab).then_some(after..tab)
+    })
 }
 
 /// Up (+1) or Down (−1) with no command modifier, as the floor field reads them.
@@ -318,11 +345,6 @@ fn text_edit(event: &Event) -> bool {
         Event::Key { pressed: true, .. } => nudge(event).is_none(),
         _ => false,
     }
-}
-
-/// Input that can't wait a pass: Tab moves focus and a press can land elsewhere.
-fn focus_or_pointer(event: &Event) -> bool {
-    tab_press(event) || matches!(event, Event::PointerButton { .. })
 }
 
 /// The height field, like the floor elevation field: drag it or click to type, and while
@@ -369,6 +391,10 @@ fn height_field(ui: &mut Ui, dims: Dimensions, exact: bool, text: &mut String) -
             // typing and nudges before it apply in the order they came.
             tab_suffix = take_tab_suffix(ui, false);
             apply_in_order(ui, id, dims, exact, text);
+        } else if let Some(keys) = click_then_tab(ui, id) {
+            // A click on the field, keys and a Tab in one batch: egui's Tab focused the
+            // field, so the keys between the click and the Tab apply here, in order.
+            apply_events(ui, id, dims, exact, text, keys);
         }
         // Up and Down never move the caret here; any left over came after Enter or IME.
         ui.input_mut(|input| input.events.retain(|event| nudge(event).is_none()));
@@ -396,19 +422,37 @@ fn height_field(ui: &mut Ui, dims: Dimensions, exact: bool, text: &mut String) -
             } else if widget.clicked() {
                 // Type over the number as shown, such as 1.2 for a typed 1.20.
                 *text = format(hundredths);
-                // Keys typed after the click in the same batch go to the field once it opens.
-                let later = ui.input_mut(|input| {
+                // Keys typed after the click in the same batch go to the field: before a Tab
+                // now, as the floor field's opening click does; otherwise once it opens.
+                let (after, tab, len, stable) = ui.input(|input| {
                     let after = input
                         .events
                         .iter()
                         .rposition(|event| matches!(event, Event::PointerButton { .. }))
                         .map_or(0, |at| at + 1);
-                    (input.events[after..]
+                    let tab = input.events[after..]
+                        .iter()
+                        .position(tab_press)
+                        .map(|at| after + at);
+                    (after, tab, input.events.len(), stable_keyboard_batch(input))
+                });
+                let wanted = ui.input(|input| {
+                    input.events[after..tab.unwrap_or(len)]
                         .iter()
                         .any(|event| text_edit(event) || nudge(event).is_some())
-                        && !input.events[after..].iter().any(focus_or_pointer))
-                    .then(|| input.events.split_off(after))
                 });
+                let later = match tab {
+                    Some(tab) if wanted && stable => {
+                        apply_events(ui, id, dims, exact, text, after..tab);
+                        None
+                    }
+                    None if wanted => ui.input_mut(|input| Some(input.events.split_off(after))),
+                    _ => None,
+                };
+                if later.is_some() {
+                    // An arrow key in this batch must not move focus off the field just clicked.
+                    ui.memory_mut(|mem| mem.move_focus(egui::FocusDirection::None));
+                }
                 if let Some(later) = later {
                     ui.data_mut(|data| data.insert_temp(deferred_id, later));
                 }
@@ -1650,28 +1694,64 @@ fn shift_tab_back_into_the_field_selects_the_number() {
 }
 
 #[test]
-fn a_click_and_up_in_one_batch_nudge_the_field() {
+fn a_click_and_keys_in_one_batch_reach_the_field_in_the_full_workspace() {
     use egui::accesskit::Role;
     use egui::PointerButton;
     use egui_kittest::kittest::Queryable;
+    use egui_kittest::Harness;
 
-    let (_temp, mut h) = field_harness("1.2", false);
-    let pos = h
-        .get_by_role_and_label(Role::SpinButton, FIELD)
-        .rect()
-        .center();
-    h.event(Event::PointerMoved(pos));
-    h.run();
-    h.input_mut()
-        .events
-        .extend([true, false].map(|pressed| Event::PointerButton {
-            pos,
-            button: PointerButton::Primary,
-            pressed,
-            modifiers: Modifiers::NONE,
-        }));
-    h.input_mut().events.push(press(Key::ArrowUp));
-    h.step();
-    h.run();
-    assert_eq!(draft_text(&h), "1.3");
+    let text = |s: &str| Event::Text(s.into());
+    for (keys, expected, focused) in [
+        (vec![press(Key::ArrowUp)], "1.3", Some(true)),
+        (vec![press(Key::ArrowDown)], "1.1", Some(true)),
+        (vec![text("5"), press(Key::ArrowDown)], "4.9", Some(true)),
+        (vec![text("5")], "5", Some(true)),
+        (vec![press(Key::ArrowUp), press(Key::Tab)], "1.3", None),
+        (vec![text("5"), press(Key::Tab)], "5", None),
+    ] {
+        let temp = tempfile::tempdir().unwrap();
+        let mut editor = crate::shortcuts::tests::editor(temp.path());
+        let map = editor.session.map_id();
+        super::ask_wall_height(&mut editor, map);
+        // The whole workspace sits around the dialog, so an arrow key has somewhere to go.
+        let mut h = Harness::builder()
+            .with_size(egui::vec2(1280., 720.))
+            .build_ui_state(
+                |ui, editor| {
+                    crate::shortcuts::route(ui.ctx(), editor);
+                    crate::workspace::show(ui, editor);
+                    super::show(ui.ctx(), editor, None);
+                },
+                editor,
+            );
+        h.run();
+        let pos = h
+            .get_by_role_and_label(Role::SpinButton, FIELD)
+            .rect()
+            .center();
+        h.event(Event::PointerMoved(pos));
+        h.run();
+        let shown = format!("{keys:?}");
+        h.input_mut()
+            .events
+            .extend([true, false].map(|pressed| Event::PointerButton {
+                pos,
+                button: PointerButton::Primary,
+                pressed,
+                modifiers: Modifiers::NONE,
+            }));
+        h.input_mut().events.extend(keys);
+        h.step();
+        h.run();
+        assert_eq!(draft_text(&h), expected, "click, {shown}");
+        // With a Tab in the batch egui decides where focus lands; the text is what matters.
+        if let Some(focused) = focused {
+            assert_eq!(
+                h.get_by_role_and_label(Role::SpinButton, FIELD)
+                    .is_focused(),
+                focused,
+                "click, {shown}"
+            );
+        }
+    }
 }
