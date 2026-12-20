@@ -852,9 +852,9 @@ fn inspector(ui: &mut egui::Ui, editor: &mut Editor) -> Option<inventory::TileEd
             ui.label(dungeon.boundaries().len().to_string());
             ui.end_row();
         });
-    let mm = dungeon.dimensions().wall_height_mm;
+    let wall_height = crate::dialogs::wall_height::label(dungeon.dimensions());
     ui.horizontal_wrapped(|ui| {
-        ui.label(format!("Wall height: {}.{:03} m", mm / 1000, mm % 1000));
+        ui.label(wall_height);
         if ui
             .add_enabled(
                 selected == editor.session.map_id(),
