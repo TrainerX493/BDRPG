@@ -59,3 +59,24 @@ verified a separate disposable behavior control: the Walk reported
 success but left the player at #7 instead of #61, and the unchanged
 test rejected that committed landing. The test and the production
 checkout were unchanged. This does not add native or formal evidence.
+
+## #252: Rust–Bend comparison on the same fixture
+
+| Round | Reviewed commit | Verdict |
+|---|---|---|
+| [R1](https://github.com/TrainerX493/BDRPG/pull/252#issuecomment-7879733398) | [`61a9897`](https://github.com/TrainerX493/BDRPG/commit/61a9897a3ba113eed3f818e347f27a0beb05262f) | PASS |
+
+Author and independent checks each recorded one pass and one ignored
+test by default, and two passes when the Bend comparison was enabled.
+Both engines agreed on the two ordered steps, from Start #23 through
+Portal #19 to #7 and then by Walk to #61. The controls rejected a Walk
+that reported success but stayed at #7, and rejected a different authored
+input before the Bend subject ran. See the
+[tracked comparison instructions](../../verification/portal-walk-readback.md).
+
+No corrections, deferrals or reinspection remained for this review.
+[#252](https://github.com/TrainerX493/BDRPG/pull/252) merged at
+[`5f1bc7f`](https://github.com/TrainerX493/BDRPG/commit/5f1bc7f87a3d0d2b0001a3d85e237f082e002540)
+with the reviewed tree unchanged; [master Verify passed](https://github.com/TrainerX493/BDRPG/actions/runs/50576030622).
+This is one positive kernel-to-model witness, not a proof replay, native
+editor verification or general correspondence result.
