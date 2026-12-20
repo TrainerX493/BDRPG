@@ -433,6 +433,71 @@ fn painted(h: &Harness<'_, Editor>, label: &str) -> (String, egui::Color32) {
 }
 
 #[test]
+fn a_refused_reload_leaves_the_message_and_verdict_their_room() {
+    use editor_model::Tool;
+    let message = "Stopped comparing with map 2, which was deleted";
+    let refusal = "Tile Space #10 Removed.";
+    let sizes = [
+        (1366., 1.),
+        (1280., 1.5),
+        (1000., 1.5),
+        (900., 1.5),
+        (800., 1.5),
+    ];
+    // For each size: the message's painted text and width, and the verdict's painted text.
+    let mut rows = Vec::new();
+    for refuse in [false, true] {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = harness(corridor(root.path(), Some(NodeId(8))));
+        h.get_by_label("Play").click();
+        h.run();
+        h.key_press(Key::ArrowUp);
+        h.run();
+        stroke(&mut h.state_mut().session, Tool::Erase, (3, 1));
+        h.run();
+        if refuse {
+            h.get_by_label("Reload").click();
+            h.run();
+        }
+        h.state_mut().message = Some(message.into());
+        let mut row = Vec::new();
+        for (width, scale) in sizes {
+            h.set_pixels_per_point(scale);
+            h.set_size(egui::vec2(width, 600.) / scale);
+            h.run();
+            assert_eq!(
+                h.query_by_label(refusal).is_some(),
+                refuse,
+                "{width} at {scale}"
+            );
+            let verdict = ["Playable from the start", "Start not set"]
+                .into_iter()
+                .find(|label| h.query_by_label(label).is_some())
+                .unwrap();
+            row.push((
+                painted(&h, message).0,
+                h.get_by_label(message).rect().width().round(),
+                painted(&h, verdict).0,
+            ));
+        }
+        rows.push(row);
+    }
+    for (i, (width, scale)) in sizes.into_iter().enumerate() {
+        let (alone, refused) = (&rows[0][i], &rows[1][i]);
+        // The message keeps exactly the room it had without a refusal.
+        assert_eq!(
+            (&alone.0, alone.1),
+            (&refused.0, refused.1),
+            "{width} at {scale}"
+        );
+        // Where the bar has room for the whole reason, the verdict keeps its room too.
+        if width == 1366. || width == 1280. {
+            assert_eq!(alone.2, refused.2, "{width} at {scale}");
+        }
+    }
+}
+
+#[test]
 fn a_refused_reload_gives_way_in_a_crowded_status_bar() {
     use bdrpg::spatial::Elevation;
     use editor_model::Tool;

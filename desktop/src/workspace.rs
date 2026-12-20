@@ -1215,12 +1215,12 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
             .style()
             .separator_style(&Default::default(), Default::default())
             .spacing;
-        let gaps = 3
-            + usize::from(editor.play.refusal(session).is_some())
-            + usize::from(warning.is_some())
-            + usize::from(editor.message.is_some());
+        // The refusal's own separator is left out here and taken from its share below, so the
+        // other fields measure the same with or without a refused Reload.
+        let gap = separator + 2.0 * ui.spacing().item_spacing.x;
+        let gaps = 3 + usize::from(warning.is_some()) + usize::from(editor.message.is_some());
         let fixed = width
-            - gaps as f32 * (separator + 2.0 * ui.spacing().item_spacing.x)
+            - gaps as f32 * gap
             - revision.size().x
             - saved.size().x
             - warning.as_ref().map_or(0.0, |w| w.size().x);
@@ -1228,26 +1228,6 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
         // otherwise leave room for a full ordinary playability verdict.
         let id = session.map_id().0;
         let map_min = label(format!("Map {id}: …"), width).size().x.max(88.0);
-        // A refused Preview Reload sits next to the start verdict; hovering it gives the way out.
-        // It gives way first in a crowded bar, so the read-only warning and the editor's message
-        // keep the room they had before Reload could be refused.
-        let message_min = if editor.message.is_some() { 40.0 } else { 0.0 };
-        let refusal = editor.play.refusal(session).map(|reason| {
-            let text = egui::RichText::new(reason).color(ui.visuals().warn_fg_color);
-            egui::WidgetText::from(text).into_galley(
-                ui,
-                Some(egui::TextWrapMode::Truncate),
-                (width * 0.4).min(fixed - map_min - message_min).max(0.0),
-                egui::FontSelection::Default,
-            )
-        });
-        let remaining = fixed - refusal.as_ref().map_or(0.0, |r| r.size().x);
-        let details = remaining - map_min;
-        let message = editor
-            .message
-            .as_ref()
-            .map(|msg| label(msg.clone(), (details - 160.0).max(details * 0.55)));
-        let available = remaining - message.as_ref().map_or(0.0, |m| m.size().x);
         let verdict = match session.playable() {
             Ok(()) => "Playable from the start".into(),
             Err(FollowError::MissingStart) => "Start not set".into(),
@@ -1257,6 +1237,42 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
             ),
             Err(err) => format!("Start unavailable: {err:?}"),
         };
+        // A refused Preview Reload sits next to the start verdict; hovering it gives the way out.
+        // It gives way first in a crowded bar: the editor's message and the verdict are sized as
+        // if there were no refusal, and the refusal takes only the spare width beside them, with
+        // at least REFUSAL_MIN so a word of it stays readable.
+        const REFUSAL_MIN: f32 = 40.0;
+        let message_min = if editor.message.is_some() { 40.0 } else { 0.0 };
+        let details = fixed - map_min;
+        let message_room = (details - 160.0).max(details * 0.55);
+        let message_alone = editor
+            .message
+            .as_ref()
+            .map_or(0.0, |msg| label(msg.clone(), message_room).size().x);
+        let verdict_alone = label(verdict.clone(), fixed - message_alone - map_min)
+            .size()
+            .x;
+        let spare = fixed - gap - message_alone - verdict_alone - map_min;
+        let refusal = editor.play.refusal(session).map(|reason| {
+            let text = egui::RichText::new(reason).color(ui.visuals().warn_fg_color);
+            egui::WidgetText::from(text).into_galley(
+                ui,
+                Some(egui::TextWrapMode::Truncate),
+                (width * 0.4)
+                    .min(spare.max(REFUSAL_MIN))
+                    .min(fixed - gap - map_min - message_min)
+                    .max(0.0),
+                egui::FontSelection::Default,
+            )
+        });
+        let remaining = fixed - refusal.as_ref().map_or(0.0, |r| gap + r.size().x);
+        let message = editor.message.as_ref().map(|msg| {
+            label(
+                msg.clone(),
+                message_room.min(remaining - map_min).max(message_min),
+            )
+        });
+        let available = remaining - message.as_ref().map_or(0.0, |m| m.size().x);
         let playable = label(verdict, available - map_min);
         let map = format!("Map {id}: {}", session.map().name);
         ui.label(label(map, available - playable.size().x));

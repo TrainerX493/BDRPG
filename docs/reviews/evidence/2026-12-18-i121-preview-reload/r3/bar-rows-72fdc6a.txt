@@ -1,0 +1,9 @@
+PROBE bar:
+1366x768@1: bar 18pt (~1.0 rows), map view 910x653
+1280x720@1: bar 18pt (~1.0 rows), map view 824x587
+1280x720@1.5: bar 60pt (~3.3 rows), map view 397x281
+1366x768@1.5: bar 60pt (~3.3 rows), map view 454x316
+1920x1080@1: bar 18pt (~1.0 rows), map view 1464x965
+1920x1080@1.5: bar 18pt (~1.0 rows), map view 824x587
+test workspace::tests::compare::probe_r3_bar_rows ... ok
+
