@@ -32,6 +32,8 @@ use editor_model::Session;
 use shortcuts::Keymap;
 use std::path::PathBuf;
 use std::process::ExitCode;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 
 const USAGE: &str = "Usage: bdrpg-editor PROJECT_DIR [--map ID] [--elevation N] \
                      [--view X,Z,ZOOM] [--size WIDTHxHEIGHT] [--scale FACTOR] \
@@ -487,6 +489,7 @@ fn main() -> ExitCode {
             commands.spawn(Camera2d);
         })
         .add_systems(EguiPrimaryContextPass, ui);
+    redraw_until_pipelines_are_ready(&mut app);
     if let Some(job) = capture {
         capture::install(&mut app, job);
     } else {
@@ -511,6 +514,48 @@ fn redraw_after_resize(
     }
     if *pending > 0 {
         *pending -= 1;
+        redraw.write(RequestRedraw);
+    }
+}
+
+/// Whether any render pipeline is still being compiled. The render world sets it after each
+/// frame; the main world reads it. It starts true, so the first frames redraw before the render
+/// world has reported.
+#[derive(Resource, Clone)]
+struct PipelinesPending(Arc<AtomicBool>);
+
+/// Keeps drawing while render pipelines compile in the background (#248).
+///
+/// The editor waits for input between frames, and Bevy otherwise wakes it only every 5 seconds.
+/// A frame drawn before a pipeline is ready can be all black. If the startup frames end before the
+/// last pipeline is ready, that black frame stayed on screen until the next wake-up: several
+/// seconds on slow shader compilers.
+fn redraw_until_pipelines_are_ready(app: &mut App) {
+    let pending = PipelinesPending(Arc::new(AtomicBool::new(true)));
+    app.insert_resource(pending.clone())
+        .add_systems(Last, redraw_while_compiling);
+    app.sub_app_mut(bevy::render::RenderApp)
+        .insert_resource(pending)
+        .add_systems(
+            bevy::render::Render,
+            note_pending_pipelines.in_set(bevy::render::RenderSystems::Cleanup),
+        );
+}
+
+fn note_pending_pipelines(
+    cache: Res<bevy::render::render_resource::PipelineCache>,
+    pending: Res<PipelinesPending>,
+) {
+    // A pipeline whose shader failed leaves this set, so a broken shader can't keep this busy.
+    let waiting = cache.waiting_pipelines().next().is_some();
+    pending.0.store(waiting, Ordering::Relaxed);
+}
+
+fn redraw_while_compiling(
+    pending: Res<PipelinesPending>,
+    mut redraw: MessageWriter<RequestRedraw>,
+) {
+    if pending.0.load(Ordering::Relaxed) {
         redraw.write(RequestRedraw);
     }
 }
@@ -612,5 +657,33 @@ fn settle(ctx: &egui::Context, editor: &mut Editor, interrupted: bool) {
     if interrupted || editor.dialog.is_some() {
         editor.canvas.close_palette();
         editor.canvas.selecting.interrupt();
+    }
+}
+
+#[cfg(test)]
+mod redraw_tests {
+    use super::*;
+
+    fn redraws(app: &mut App) -> usize {
+        app.update();
+        app.world_mut()
+            .resource_mut::<Messages<RequestRedraw>>()
+            .drain()
+            .count()
+    }
+
+    #[test]
+    fn the_editor_redraws_only_while_pipelines_compile() {
+        let pending = PipelinesPending(Arc::new(AtomicBool::new(true)));
+        let mut app = App::new();
+        app.add_message::<RequestRedraw>()
+            .insert_resource(pending.clone())
+            .add_systems(Update, redraw_while_compiling);
+        assert_eq!(redraws(&mut app), 1, "before the render world reports");
+        assert_eq!(redraws(&mut app), 1, "every frame while compiling");
+        pending.0.store(false, Ordering::Relaxed);
+        assert_eq!(redraws(&mut app), 0, "the editor waits for input again");
+        pending.0.store(true, Ordering::Relaxed);
+        assert_eq!(redraws(&mut app), 1, "a pipeline needed later redraws too");
     }
 }
