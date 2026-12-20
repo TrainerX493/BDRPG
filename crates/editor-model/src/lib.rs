@@ -965,6 +965,81 @@ mod tests {
     }
 
     #[test]
+    fn mixed_net_zero_batch_preserves_revision_saved_and_redo() {
+        use bdrpg::metrics::Dimensions;
+
+        let start = NodeId(13);
+        let original = Dimensions {
+            wall_height_mm: 3_000,
+            door_height_mm: 2_200,
+            ..Dimensions::default()
+        };
+        let transient = Dimensions {
+            wall_height_mm: 3_375,
+            ..original
+        };
+        let retained_height = 3_860;
+        let seed = Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(original),
+                Edit::Paint(start, Cell::new(1, 2, 0)),
+                Edit::SetStart(Some(start)),
+            ])
+            .unwrap();
+        let mut future = seed.records();
+        future.spatial.as_mut().unwrap().dimensions.wall_height_mm = retained_height;
+        let mut project = Project::default();
+        let map = project
+            .add_map("Mixed atomic edit".into(), seed.clone())
+            .unwrap();
+        let mut session = Session::new(project, PathBuf::new(), Some(map), false, None).unwrap();
+
+        // Return to the Saved baseline by separate commits, leaving real Undo entries.
+        assert_eq!(
+            session.set_wall_height(map, transient.wall_height_mm),
+            Ok(true)
+        );
+        assert_eq!(
+            session.set_wall_height(map, original.wall_height_mm),
+            Ok(true)
+        );
+        assert_eq!(session.set_wall_height(map, retained_height), Ok(true));
+        assert!(session.undo());
+
+        let assert_saved_frame = |session: &Session| {
+            assert_eq!(session.map().dungeon(), &seed);
+            assert_eq!(session.map().dungeon().next_node_id(), Some(NodeId(14)));
+            assert_eq!(session.revision(), 2);
+            assert_eq!(session.last_revision, 3);
+            assert_eq!(session.revisions[&map].undone.as_slice(), &[0, 1]);
+            assert_eq!(session.revisions[&map].redone.as_slice(), &[3]);
+            assert!(session.can_undo());
+            assert!(session.can_redo());
+            assert!(!session.unsaved());
+        };
+        assert_saved_frame(&session);
+        assert!(session.map().start_facing_editable());
+
+        assert_eq!(
+            session.commit(&[
+                Edit::SetDimensions(transient),
+                Edit::SetStartFacing(start, Side::East),
+                Edit::SetDimensions(original),
+                Edit::SetStartFacing(start, Side::North),
+            ]),
+            Ok(false)
+        );
+        assert_saved_frame(&session);
+
+        assert!(session.redo());
+        assert_eq!(session.map().dungeon().records(), future);
+        assert_eq!(session.map().dungeon().start_facing(), Some(Side::North));
+        assert_eq!(session.revision(), 3);
+        assert!(session.unsaved());
+        assert!(!session.can_redo());
+    }
+
+    #[test]
     fn floor_history_retains_ids_across_no_op_rejection_and_branch() {
         #[track_caller]
         fn assert_prefix(
