@@ -1,0 +1,11 @@
+{"ns": 1594572864142, "event": "start", "pid": 16282, "argv": ["/usr/bin/sway", "-c", "/root/.cache/bdrpg/probe-i125-r1/harness/sway.conf"]}
+{"ns": 1594662807234, "event": "start", "pid": 16286, "argv": ["/home/claude/ev/bin/after-7d685d5", "/root/.cache/bdrpg/probe-i125-r1/proj", "--map", "1", "--scale", "1"]}
+{"ns": 1596033189156, "event": "ready"}
+{"ns": 1596489327809, "event": "cmd", "line": "shot a-default"}
+{"ns": 1596910357829, "event": "capture", "name": "a-default", "sha256": "e85116c5ac789910999206fdf071d5aac5c29a4f01471f92210ff99032d70acd"}
+{"ns": 1597101318620, "event": "cmd", "line": "drag 209 500 100 500"}
+{"ns": 1598531974283, "event": "cmd", "line": "shot b-narrow"}
+{"ns": 1598915126431, "event": "capture", "name": "b-narrow", "sha256": "5e507b6b5737f2c090e7f7cdb8ab6b953af3f53a200f48cbc70e930c2ce2b13f"}
+{"ns": 1608133349600, "event": "cmd", "line": "quit"}
+{"ns": 1608165374051, "event": "reaped", "pid": 16286, "status": -15}
+{"ns": 1608170016528, "event": "reaped", "pid": 16282, "status": 0}
