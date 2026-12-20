@@ -11,6 +11,7 @@ mod palette;
 mod preview;
 mod remote;
 mod selection;
+mod settings;
 mod shortcuts;
 mod workspace;
 
@@ -227,7 +228,16 @@ struct Editor {
     bench: Option<bench::Bench>,
     tour: Option<preview::Tour>,
     play: preview::Playback,
+    /// Show a new prompt with [`Editor::ask`], so it gets its own number. Assign this
+    /// directly only to keep back the prompt being drawn.
     dialog: Option<Dialog>,
+    /// Counts the prompts shown, so each new one gets its own widget IDs.
+    prompt: u64,
+    /// The prompt current in the last frame's dialog pass, the one a press can have
+    /// aimed at. Set even for a prompt that draws nothing, such as the folder picker.
+    prompt_drawn: Option<u64>,
+    /// Where the held primary press began, and the prompt on screen then.
+    prompt_press: Option<(Option<u64>, egui::Pos2)>,
     keymap: Keymap,
     /// Highlighted in Map List, independently of the open map or its inspected object.
     selected: MapId,
@@ -271,6 +281,9 @@ impl Editor {
             tour: None,
             play: preview::Playback::default(),
             dialog: None,
+            prompt: 0,
+            prompt_drawn: None,
+            prompt_press: None,
             renaming: None,
             number_fields: Vec::new(),
             opening_keys: None,
@@ -286,12 +299,19 @@ impl Editor {
         self.selected = session.map_id();
         self.tabs = workspace::MapTabs::new(session.map_id());
         self.inventory = None;
-        self.play = preview::Playback::default();
+        self.play.reset_for_project();
         self.session = session;
         self.exact_paint_height = false;
         self.canvas = Canvas::new(None);
         self.renaming = None;
         self.dialog = None;
+    }
+
+    /// Show a new prompt in place of any other. A press held from an earlier prompt never
+    /// confirms it.
+    fn ask(&mut self, dialog: Dialog) {
+        self.prompt += 1;
+        self.dialog = Some(dialog);
     }
 }
 
@@ -343,6 +363,17 @@ fn main() -> ExitCode {
         args.view.or_else(|| args.bench.map(bench::default_view)),
         bench,
     );
+    let look_notice = if capturing || benching {
+        None
+    } else {
+        editor
+            .play
+            .load_look_preferences(editor.session.directory())
+    };
+    if let Some(message) = look_notice {
+        eprintln!("{message}");
+        editor.message.get_or_insert(message);
+    }
     editor.canvas.show_grid = args.grid;
     editor.canvas.show_generated = args.generated_walls;
     editor.canvas.color_elevations = args.color_elevations;

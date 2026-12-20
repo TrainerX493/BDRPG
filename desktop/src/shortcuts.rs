@@ -1,10 +1,10 @@
 use crate::dialogs::{self, After, Purpose};
 use crate::input::HeldKeys;
 use crate::preview::Control;
+use crate::settings;
 use crate::{workspace::BRUSHES, Editor};
 use bevy_egui::egui::{self, Event, Key, KeyboardShortcut, ModifierNames, Modifiers};
 use editor_model::Tool;
-use std::env;
 use std::fs;
 use std::io::{self, Write};
 use std::ops::Range;
@@ -601,40 +601,6 @@ fn validate(
     Ok(())
 }
 
-fn config_path() -> Result<PathBuf, String> {
-    let absolute = |name| {
-        env::var_os(name)
-            .map(PathBuf::from)
-            .filter(|p| p.is_absolute())
-    };
-    absolute("XDG_CONFIG_HOME")
-        .or_else(|| absolute("HOME").map(|home| home.join(".config")))
-        .map(|root| root.join("bdrpg/shortcuts.conf"))
-        .ok_or_else(|| "Set XDG_CONFIG_HOME or HOME to an absolute path.".to_owned())
-}
-
-fn check_directory(directory: &Path, project: &Path) -> io::Result<()> {
-    if directory
-        .components()
-        .any(|part| part == std::path::Component::ParentDir)
-    {
-        return Err(io::Error::other("Use a config path without .. components"));
-    }
-    let existing = directory
-        .ancestors()
-        .find(|path| path.exists())
-        .ok_or_else(|| io::Error::other("Cannot locate the config folder"))?;
-    if existing
-        .canonicalize()?
-        .starts_with(project.canonicalize()?)
-    {
-        return Err(io::Error::other(
-            "Choose a config folder outside the project",
-        ));
-    }
-    Ok(())
-}
-
 fn parse_shortcut(value: &str) -> Option<KeyboardShortcut> {
     let mut modifiers = Modifiers::NONE;
     let mut parts = value.split('+');
@@ -656,7 +622,7 @@ fn parse_shortcut(value: &str) -> Option<KeyboardShortcut> {
 
 /// The bindings, and the newer actions moved off a key the file already uses.
 fn read(path: &Path, project: &Path) -> Result<(Vec<Binding>, Vec<String>), String> {
-    check_directory(path.parent().unwrap(), project).map_err(|e| e.to_string())?;
+    settings::check_directory(path.parent().unwrap(), project).map_err(|e| e.to_string())?;
     let mut bindings = defaults();
     match fs::symlink_metadata(path) {
         Ok(metadata) if !metadata.is_file() => return Err("Expected a regular file".into()),
@@ -746,7 +712,7 @@ impl Keymap {
     }
 
     pub fn load(project: &Path) -> Self {
-        Self::from_path(config_path(), project)
+        Self::from_path(settings::path("shortcuts.conf"), project)
     }
 
     pub(crate) fn from_path(path: Result<PathBuf, String>, project: &Path) -> Self {
@@ -810,7 +776,7 @@ impl Keymap {
         let write = || -> io::Result<()> {
             let directory = path.parent().unwrap();
             fs::create_dir_all(directory)?;
-            check_directory(directory, project)?;
+            settings::check_directory(directory, project)?;
             let mut file = tempfile::NamedTempFile::new_in(directory)?;
             for binding in bindings {
                 writeln!(
@@ -866,6 +832,7 @@ impl ShortcutDialog {
         &mut self,
         ctx: &egui::Context,
         modal: egui::Modal,
+        guard: crate::dialogs::Guard,
         keymap: &mut Keymap,
         project: &Path,
     ) -> bool {
@@ -879,7 +846,7 @@ impl ShortcutDialog {
                     format!("Using defaults. {reason}"),
                 );
                 ui.label("Fix the config and restart to edit shortcuts.");
-                return ui.button("Close").clicked();
+                return guard.button(ui, "Close");
             }
             ui.label("Choose an action, then press its new shortcut. Esc cancels recording.");
             egui::ScrollArea::vertical()
@@ -904,7 +871,7 @@ impl ShortcutDialog {
                                 .selected(recording)
                                 .right_text(hint)
                                 .min_size(egui::vec2(ui.available_width(), 24.0));
-                            if ui.add(button).clicked() {
+                            if guard.clicked(&ui.add(button)) {
                                 self.recording = Some(index);
                                 self.error = None;
                             }
@@ -917,21 +884,18 @@ impl ShortcutDialog {
             ui.separator();
             ui.horizontal(|ui| {
                 let ready = self.recording.is_none() && self.bindings != keymap.bindings;
-                if ui
-                    .add_enabled(ready, egui::Button::new("Save shortcuts"))
-                    .clicked()
-                {
+                if guard.clicked(&ui.add_enabled(ready, egui::Button::new("Save shortcuts"))) {
                     match keymap.save(&self.bindings, project) {
                         Ok(()) => return true,
                         Err(e) => self.error = Some(e),
                     }
                 }
-                if ui.button("Restore defaults").clicked() {
+                if guard.button(ui, "Restore defaults") {
                     self.bindings = defaults();
                     self.recording = None;
                     self.error = None;
                 }
-                ui.button("Cancel").clicked()
+                guard.button(ui, "Cancel")
             })
             .inner
         });
@@ -1838,7 +1802,7 @@ pub(crate) mod tests {
         send(&mut editor, Modifiers::NONE, Key::D);
         assert_eq!(editor.session.tool, Tool::Floor);
         editor.renaming = None;
-        editor.dialog = Some(Dialog::Shortcuts(editor.keymap.edit()));
+        editor.ask(Dialog::Shortcuts(editor.keymap.edit()));
         send(&mut editor, Modifiers::COMMAND, Key::Q);
         assert!(!editor.quit);
         send(&mut editor, Modifiers::NONE, Key::D);

@@ -3,7 +3,7 @@ use crate::inspect::{self, Target};
 use crate::palette::Outcome;
 use bdrpg::dungeon::{BoundaryKind, Dungeon};
 use bdrpg::project::MapId;
-use bdrpg::spatial::{Cell, Edge, Elevation};
+use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use bevy::color::Color as BevyColor;
 use bevy_egui::egui::{self, pos2, vec2, Color32, Mesh, Pos2, Rect, Sense, Vec2};
 use editor_model::{nearest_edge, BrushShape, BrushSize, FillError, Session, Tool};
@@ -1165,7 +1165,19 @@ fn draw_target(
             mark(id);
         }
         Target::Start(id) => {
-            painter.circle_filled(mark(id), 4., color);
+            let center = mark(id);
+            let direction = match map.start_facing().unwrap_or(Side::North) {
+                Side::North => vec2(0., -1.),
+                Side::East => vec2(1., 0.),
+                Side::South => vec2(0., 1.),
+                Side::West => vec2(-1., 0.),
+            };
+            painter.circle_filled(center, 2., color);
+            painter.arrow(
+                center,
+                direction * (view.zoom * 0.35).clamp(5., 14.),
+                egui::Stroke::new(1.5, color),
+            );
         }
         Target::Link(id) => {
             let link = map.transitions()[&id];

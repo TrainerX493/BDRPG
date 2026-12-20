@@ -1,0 +1,69 @@
+diff --git a/desktop/src/dialogs.rs b/desktop/src/dialogs.rs
+index cbfa6d0..7099eaa 100644
+--- a/desktop/src/dialogs.rs
++++ b/desktop/src/dialogs.rs
+@@ -1,5 +1,6 @@
+ mod copy;
+ mod wall_height;
++pub(crate) use wall_height::Draft as WallDraft;
+ 
+ use crate::shortcuts::ShortcutDialog;
+ use crate::Editor;
+@@ -417,6 +418,7 @@ pub fn ask_wall_height(editor: &mut Editor, map: MapId) {
+ 
+ /// Escape or a click outside a dialog cancels it.
+ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleWrapper>) {
++    wall_height::deliver(ctx, editor);
+     let drawn = editor.prompt_drawn.take();
+     let held = editor.prompt_press;
+     track_press(ctx, editor, drawn);
+diff --git a/desktop/src/dialogs/wall_height.rs b/desktop/src/dialogs/wall_height.rs
+index 385cd46..3c7465a 100644
+--- a/desktop/src/dialogs/wall_height.rs
++++ b/desktop/src/dialogs/wall_height.rs
+@@ -82,6 +82,16 @@ pub(super) fn show(
+             "phase": "apply", "egui": ctx.cumulative_frame_nr(), "prompt": editor.prompt,
+             "map": draft.map.0, "mm": mm, "text": draft.meters
+         }));
++        editor.delayed = Some((ctx.cumulative_frame_nr(), draft, mm));
++        ctx.request_repaint();
++    } else if !cancel && !response.should_close() {
++        editor.dialog = Some(Dialog::WallHeight(draft));
++    }
++}
++
++pub(super) fn deliver(ctx: &Context, editor: &mut Editor) {
++    if editor.delayed.as_ref().is_some_and(|(frame, _, _)| *frame < ctx.cumulative_frame_nr()) {
++        let (_, draft, mm) = editor.delayed.take().unwrap();
+         eprintln!("I160 {}", serde_json::json!({
+             "phase": "call", "egui": ctx.cumulative_frame_nr(), "map": draft.map.0,
+             "mm": mm, "revision": editor.session.revision(), "unsaved": editor.session.unsaved()
+@@ -96,8 +106,6 @@ pub(super) fn show(
+             editor.message = Some(error.to_string());
+             editor.dialog = Some(Dialog::WallHeight(draft));
+         }
+-    } else if !cancel && !response.should_close() {
+-        editor.dialog = Some(Dialog::WallHeight(draft));
+     }
+ }
+ 
+diff --git a/desktop/src/main.rs b/desktop/src/main.rs
+index 204a934..a6ab592 100644
+--- a/desktop/src/main.rs
++++ b/desktop/src/main.rs
+@@ -230,6 +230,7 @@ struct Editor {
+     /// Show a new prompt with [`Editor::ask`], so it gets its own number. Assign this
+     /// directly only to keep back the prompt being drawn.
+     dialog: Option<Dialog>,
++    delayed: Option<(u64, dialogs::WallDraft, u32)>,
+     /// Counts the prompts shown, so each new one gets its own widget IDs.
+     prompt: u64,
+     /// The prompt current in the last frame's dialog pass, the one a press can have
+@@ -279,6 +280,7 @@ impl Editor {
+             tour: None,
+             play: preview::Playback::default(),
+             dialog: None,
++            delayed: None,
+             prompt: 0,
+             prompt_drawn: None,
+             prompt_press: None,

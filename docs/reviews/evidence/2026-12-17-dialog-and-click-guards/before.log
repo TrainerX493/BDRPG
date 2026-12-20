@@ -1,0 +1,20 @@
+test dialogs::tests::delete_map_needs_the_press_and_the_release_on_delete ... FAILED
+test dialogs::tests::a_press_outside_held_while_the_prompt_changes_never_closes_the_next_prompt ... FAILED
+test dialogs::tests::a_close_request_while_cancel_is_held_never_acts_on_the_next_prompt ... FAILED
+thread 'dialogs::tests::delete_map_needs_the_press_and_the_release_on_delete' (1217) panicked at src/dialogs/tests.rs:84:5:
+thread 'dialogs::tests::a_press_outside_held_while_the_prompt_changes_never_closes_the_next_prompt' (1216) panicked at src/dialogs/tests.rs:177:5:
+thread 'dialogs::tests::a_close_request_while_cancel_is_held_never_acts_on_the_next_prompt' (1215) panicked at src/dialogs/tests.rs:150:9:
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 306 filtered out; finished in 0.14s
+test workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_picks_a_brush ... FAILED
+test workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_adds_a_map ... FAILED
+test workspace::tests::guards::adding_a_map_while_naming_one_keeps_the_typed_name ... FAILED
+test workspace::tests::guards::renaming_another_map_from_its_menu_keeps_the_typed_name ... ok
+thread 'workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_picks_a_brush' (1229) panicked at src/workspace/tests/guards.rs:92:5:
+thread 'workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_adds_a_map' (1228) panicked at src/workspace/tests/guards.rs:75:5:
+thread 'workspace::tests::guards::adding_a_map_while_naming_one_keeps_the_typed_name' (1230) panicked at src/workspace/tests/guards.rs:117:5:
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 305 filtered out; finished in 0.14s
+test workspace::tests::selection::a_click_elsewhere_in_a_slow_frame_never_cuts_or_deletes_from_the_edit_menu ... FAILED
+thread 'workspace::tests::selection::a_click_elsewhere_in_a_slow_frame_never_cuts_or_deletes_from_the_edit_menu' (1242) panicked at src/workspace/tests/selection.rs:1215:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 308 filtered out; finished in 0.17s
+test shortcuts::tests::a_brush_button_cannot_retarget_an_earlier_map_click ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 308 filtered out; finished in 0.09s

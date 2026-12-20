@@ -534,7 +534,7 @@ pub fn remove(editor: &mut Editor, cut: bool) {
         return;
     }
     if removal.dependents.any() {
-        editor.dialog = Some(Dialog::RemoveSelection {
+        editor.ask(Dialog::RemoveSelection {
             selection,
             removal,
             cut,

@@ -5,6 +5,7 @@ use crate::Editor;
 use bdrpg::dungeon::{Dungeon, NodeId};
 use bdrpg::navigation::{LinkId, SmoothUphillStatus, Traversal};
 use bdrpg::project::MapId;
+use bdrpg::spatial::Side;
 use bevy_egui::egui::{
     self, Button, Label, Response, RichText, ScrollArea, TextEdit, Ui, UiBuilder,
 };
@@ -239,6 +240,7 @@ enum Action {
     Inspect,
     Frame,
     SetStart,
+    StartFacing(Side),
     SmoothUphill(bool),
 }
 
@@ -261,22 +263,76 @@ fn start_blocker(session: &Session, target: Target) -> Option<&'static str> {
     })
 }
 
+fn start_facing_blocker(session: &Session, id: NodeId) -> Option<&'static str> {
+    tile_blocker(session, Target::Tile(id)).or_else(|| {
+        (!session.map().start_facing_editable())
+            .then_some("This map's existing metadata cannot store Start facing.")
+    })
+}
+
+pub(crate) fn primary_events_inside(events: &[egui::Event], rect: egui::Rect) -> bool {
+    events.iter().all(|event| match event {
+        egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            ..
+        } => rect.contains(*pos),
+        _ => true,
+    })
+}
+
+/// Keep the existing pointer rule, but an unrelated, non-clicking pointer event must
+/// not swallow a focused or addressed activation that egui accepted for this widget.
+pub(crate) fn guarded_click(
+    response: &Response,
+    pointer_matches: impl FnOnce(&egui::InputState) -> bool,
+) -> bool {
+    if !response.clicked() {
+        return false;
+    }
+    // With no completed pointer click, clicked() above can only be a
+    // keyboard or AccessKit activation accepted for this exact response.
+    let widget_focused = response.has_focus();
+    response.ctx.input(|input| {
+        input.focused
+            && !input.key_pressed(egui::Key::Escape)
+            && !input.events.contains(&egui::Event::WindowFocused(false))
+            && (pointer_matches(input)
+                // A completed click can select another target or dismiss a prompt.
+                // Keep the old conservative arbitration in that case.
+                || (!input.pointer.any_click()
+                    && (widget_focused
+                        || input.has_accesskit_action_request(
+                            response.id,
+                            egui::accesskit::Action::Click,
+                        ))))
+    })
+}
+
 // A click belongs to its actual press and release, not a later pointer position.
-pub(super) fn clicked(response: &Response) -> bool {
-    response.clicked()
-        && response.ctx.input(|input| {
-            input.focused
-                && !input.key_pressed(egui::Key::Escape)
-                && input.events.iter().all(|event| match event {
-                    egui::Event::PointerButton {
-                        pos,
-                        button: egui::PointerButton::Primary,
-                        ..
-                    } => response.interact_rect.contains(*pos),
-                    egui::Event::WindowFocused(false) => false,
-                    _ => true,
-                })
-        })
+pub(crate) fn clicked(response: &Response) -> bool {
+    guarded_click(response, |input| {
+        primary_events_inside(&input.events, response.interact_rect)
+    })
+}
+
+/// Like [`clicked`], but a frame may hold an earlier click elsewhere: only the
+/// frame's last press, and every press or release after it, has to land on the
+/// widget.
+pub(crate) fn clicked_last(response: &Response) -> bool {
+    guarded_click(response, |input| {
+        let last = input.events.iter().rposition(|event| {
+            matches!(
+                event,
+                egui::Event::PointerButton {
+                    button: egui::PointerButton::Primary,
+                    pressed: true,
+                    ..
+                }
+            )
+        });
+        primary_events_inside(&input.events[last.unwrap_or(0)..], response.interact_rect)
+    })
 }
 
 pub(super) fn allowed(ctx: &egui::Context, editor: &Editor) -> bool {
@@ -598,6 +654,16 @@ fn apply(ctx: &egui::Context, editor: &mut Editor, owner: MapId, target: Target,
     {
         return;
     }
+    if matches!(action, Action::StartFacing(_)) {
+        let Target::Start(id) = target else {
+            return;
+        };
+        if start_facing_blocker(&editor.session, id).is_some()
+            || editor.canvas.inspection.current(&editor.session) != Some(target)
+        {
+            return;
+        }
+    }
     editor.canvas.blocked_map_press_pass = Some(ctx.cumulative_pass_nr());
     editor.session.cancel_stroke();
     editor.canvas.inspection.select(owner, target);
@@ -611,6 +677,15 @@ fn apply(ctx: &egui::Context, editor: &mut Editor, owner: MapId, target: Target,
                     .set_start(id)
                     .err()
                     .map(|err| format!("Could not set the start: {err}"));
+            }
+        }
+        Action::StartFacing(facing) => {
+            if let Target::Start(id) = target {
+                editor.message = editor
+                    .session
+                    .set_start_facing(id, facing)
+                    .err()
+                    .map(|err| format!("Could not change Start facing: {err}"));
             }
         }
         Action::SmoothUphill(enabled) => {
@@ -841,6 +916,30 @@ fn tile_actions(ui: &mut Ui, session: &Session, id: NodeId) -> Option<Action> {
     action
 }
 
+fn start_facing_actions(ui: &mut Ui, session: &Session, id: NodeId) -> Option<Action> {
+    let facing = session.map().dungeon().start_facing();
+    let reason = start_facing_blocker(session, id);
+    let mut action = None;
+    ui.add_enabled_ui(reason.is_none(), |ui| {
+        ui.horizontal_wrapped(|ui| {
+            ui.ctx().accesskit_node_builder(ui.unique_id(), |node| {
+                node.set_role(egui::accesskit::Role::Group);
+                node.set_label("Start facing");
+            });
+            for side in Side::ALL {
+                let button = ui.selectable_label(facing == Some(side), format!("{side:?}"));
+                if reason.is_none() && facing != Some(side) && clicked(&button) {
+                    action = Some(Action::StartFacing(side));
+                }
+            }
+        });
+    });
+    if let Some(reason) = reason {
+        ui.label(reason);
+    }
+    action
+}
+
 pub(super) struct TileEdit {
     owner: MapId,
     target: Target,
@@ -870,8 +969,10 @@ pub(super) fn inspector(ui: &mut Ui, editor: &Editor, target: Target) -> Option<
                 if let Some(row) = problem {
                     ui.strong(&row.detail);
                 }
-                if let Target::Tile(id) = target {
-                    action = tile_actions(ui, session, id);
+                match target {
+                    Target::Tile(id) => action = tile_actions(ui, session, id),
+                    Target::Start(id) => action = start_facing_actions(ui, session, id),
+                    _ => {}
                 }
                 if let Some(row) = problem {
                     ui.separator();
@@ -887,6 +988,162 @@ pub(super) fn inspector(ui: &mut Ui, editor: &Editor, target: Target) -> Option<
         target,
         action,
     })
+}
+
+#[test]
+fn start_facing_group_is_accessible_without_painting_a_heading() {
+    use bdrpg::dungeon::Edit;
+    use bdrpg::spatial::{Cell, Elevation};
+    use egui_kittest::kittest::{NodeT, Queryable};
+    use egui_kittest::Harness;
+
+    fn paints_heading(shape: &egui::Shape) -> bool {
+        match shape {
+            egui::Shape::Text(text) => {
+                matches!(text.galley.job.text.as_str(), "Facing" | "Start facing")
+            }
+            egui::Shape::Vec(shapes) => shapes.iter().any(paints_heading),
+            _ => false,
+        }
+    }
+
+    let start = NodeId(1);
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::Paint(start, Cell::new(0, 0, 0)),
+            Edit::SetStart(Some(start)),
+        ])
+        .unwrap();
+    let project = serde_json::json!({
+        "format": "bendy-dungeon-project", "project_version": 1, "last_map_id": 1,
+        "maps": [{"id": 1, "name": "Start", "cardinal_version": 2, "records": map.records()}]
+    });
+    let directory = tempfile::tempdir().unwrap();
+    std::fs::write(
+        directory.path().join("project.json"),
+        serde_json::to_vec(&project).unwrap(),
+    )
+    .unwrap();
+    let mut session = Session::open(directory.path(), None).unwrap();
+
+    for read_only in [false, true] {
+        session.elevation = Elevation::from_level(if read_only { 13 } else { 0 });
+        let harness = Harness::builder().build_ui(|ui| {
+            assert!(start_facing_actions(ui, &session, start).is_none());
+        });
+        let group = harness.get_by_label("Start facing");
+        assert_eq!(group.accesskit_node().role(), egui::accesskit::Role::Group);
+        for side in Side::ALL {
+            let label = format!("{side:?}");
+            let button = group.get_by_label(&label);
+            assert_eq!(
+                button.accesskit_node().toggled(),
+                Some(if side == Side::North {
+                    egui::accesskit::Toggled::True
+                } else {
+                    egui::accesskit::Toggled::False
+                })
+            );
+            assert_eq!(button.accesskit_node().is_disabled(), read_only);
+        }
+        assert!(!harness
+            .output()
+            .shapes
+            .iter()
+            .any(|shape| paints_heading(&shape.shape)));
+    }
+}
+
+#[test]
+fn start_facing_controls_keep_read_only_elevations_and_metadata_intact() {
+    use bdrpg::dungeon::Edit;
+    use bdrpg::project::MapEditError;
+    use bdrpg::spatial::{Cell, Elevation};
+    use egui_kittest::kittest::{NodeT, Queryable};
+    use egui_kittest::Harness;
+
+    const START: NodeId = NodeId(1);
+    const ELEVATION_RULE: &str = "The active and selected elevations must both be editable";
+    const METADATA_RULE: &str = "This map's existing metadata cannot store Start facing.";
+    const OPAQUE: &str = r#"{ "bdrpg:start_facing" : [1, "east"], "extension" : 1e10000 }"#;
+
+    fn assert_controls(session: &Session, reason: Option<&str>) {
+        assert_eq!(start_facing_blocker(session, START), reason);
+        // Render only the Start-facing widget, without sending input or routing an action.
+        let harness = Harness::builder().build_ui(|ui| {
+            assert!(start_facing_actions(ui, session, START).is_none());
+        });
+        for side in Side::ALL {
+            assert_eq!(
+                harness
+                    .get_by_label(&format!("{side:?}"))
+                    .accesskit_node()
+                    .is_disabled(),
+                reason.is_some()
+            );
+        }
+        if let Some(reason) = reason {
+            harness.get_by_label(reason);
+        }
+    }
+
+    let directory = tempfile::tempdir().unwrap();
+    let manifest = directory.path().join("project.json");
+    let maps = [
+        (1, 0, r#"{"bdrpg:start_facing":null}"#),
+        (2, 13, "null"),
+        (3, 0, OPAQUE),
+        (4, 0, r#"{"bdrpg:start_facing":{"tile":1,"facing":"east"}}"#),
+    ]
+    .into_iter()
+    .map(|(id, level, metadata)| {
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(START, Cell::new(0, 0, level)),
+                Edit::SetStart(Some(START)),
+            ])
+            .unwrap();
+        let records = serde_json::to_string(&map.records()).unwrap();
+        format!(
+            r#"{{"id":{id},"name":"Start facing {id}","cardinal_version":2,"records":{records},"metadata":{metadata}}}"#
+        )
+    })
+    .collect::<Vec<_>>()
+    .join(",");
+    std::fs::write(
+        &manifest,
+        format!(
+            r#"{{"format":"bendy-dungeon-project","project_version":1,"last_map_id":4,"maps":[{maps}]}}"#
+        ),
+    )
+    .unwrap();
+    let open = |id| Session::open(directory.path(), Some(MapId(id))).unwrap();
+
+    let mut normal = open(1);
+    assert_controls(&normal, None);
+    assert_eq!(normal.map().dungeon().start_facing(), Some(Side::North));
+    normal.elevation = Elevation::from_level(-13);
+    assert_controls(&normal, Some(ELEVATION_RULE));
+
+    let mut high_start = open(2);
+    high_start.elevation = Elevation::from_level(0);
+    assert!(high_start.editable());
+    assert_controls(&high_start, Some(ELEVATION_RULE));
+
+    let mut opaque = open(3);
+    assert_controls(&opaque, Some(METADATA_RULE));
+    assert_eq!(opaque.map().dungeon().start_facing(), Some(Side::North));
+    assert_eq!(
+        opaque.set_start_facing(START, Side::West),
+        Err(MapEditError::StartFacingUnavailable)
+    );
+    assert!(!opaque.can_undo());
+    opaque.save().unwrap();
+    assert!(std::fs::read_to_string(&manifest).unwrap().contains(OPAQUE));
+
+    let named = open(4);
+    assert_controls(&named, None);
+    assert_eq!(named.map().dungeon().start_facing(), Some(Side::East));
 }
 
 #[cfg(test)]

@@ -1208,3 +1208,40 @@ fn range_endpoints_use_the_same_hundredths_as_elevation() {
     let (lo, hi) = h.state().canvas.selecting.range.unwrap();
     assert_eq!((lo.tenths(), hi.tenths()), (-12, 7));
 }
+
+#[test]
+fn a_click_elsewhere_in_a_slow_frame_never_cuts_or_deletes_from_the_edit_menu() {
+    for (item, action) in [
+        ("Cut", crate::shortcuts::Action::Cut),
+        ("Delete Select area", crate::shortcuts::Action::Delete),
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let (mut h, _, _) = workspace(root.path());
+        select_hall(&mut h);
+        let revision = h.state().session.revision();
+        let edit = h.get_by_label("Edit").rect().center();
+        click(&mut h, edit, PointerButton::Primary);
+        let label = format!("{item} {}", h.state().keymap.hint(action));
+        let target = h
+            .get_by_role_and_label(Role::Button, &label)
+            .rect()
+            .center();
+        let at = super::guards::header(&h);
+        super::guards::click_then_move(&mut h, at, target);
+        assert_eq!(floors(&h), 6, "{item}");
+        assert_eq!(h.state().session.revision(), revision, "{item}");
+        assert!(h.state().session.clipboard().is_none(), "{item}");
+        assert!(h.state().dialog.is_none(), "{item}");
+        assert!(selected(&h).is_some(), "{item}");
+
+        // A click on the item still acts.
+        click(&mut h, edit, PointerButton::Primary);
+        let target = h
+            .get_by_role_and_label(Role::Button, &label)
+            .rect()
+            .center();
+        click(&mut h, target, PointerButton::Primary);
+        assert_eq!(floors(&h), 0, "{item}");
+        assert_eq!(h.state().session.clipboard().is_some(), item == "Cut");
+    }
+}

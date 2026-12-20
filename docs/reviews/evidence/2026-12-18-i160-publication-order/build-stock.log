@@ -1,0 +1,82 @@
+Fri Dec 18 18:35:12 UTC 2026
+3a925f2527f408109dc0ba0ebc6b187ae8c5e603
+rustc 1.100.1 (20ddd0171 2026-11-25)
+   Compiling num-traits v0.2.19
+   Compiling bdrpg v0.1.0 (/home/trainerx493/.cache/bdrpg/i160-publication-order.Mk1QI2XE/tree)
+   Compiling approx v0.5.1
+   Compiling glam v0.33.12
+   Compiling bevy_reflect v0.20.1
+   Compiling bevy_ecs v0.20.1
+   Compiling bevy_app v0.20.1
+   Compiling half v2.7.1
+   Compiling bevy_math v0.20.1
+   Compiling bevy_time v0.20.1
+   Compiling bevy_diagnostic v0.20.1
+   Compiling bevy_asset v0.20.1
+   Compiling euclid v0.22.14
+   Compiling guillotiere v0.7.0
+   Compiling bevy_curve v0.20.1
+   Compiling moxcms v0.7.11
+   Compiling image v0.25.9
+   Compiling bevy_color v0.20.1
+   Compiling rand_distr v0.6.0
+   Compiling bevy_shape v0.20.1
+   Compiling bevy_transform v0.20.1
+   Compiling hexasphere v19.0.0
+   Compiling bevy_mesh v0.20.1
+   Compiling bevy_image v0.20.1
+   Compiling bevy_input v0.20.1
+   Compiling bevy_window v0.20.1
+   Compiling bevy_camera v0.20.1
+   Compiling bevy_log v0.20.1
+   Compiling wgsl-types v0.6.0
+   Compiling naga v30.0.2
+   Compiling wgpu-naga-bridge v30.0.2
+   Compiling wgsl-parse v0.6.0
+   Compiling ordered-float v5.5.1
+   Compiling wgpu-hal v30.0.2
+   Compiling wesl v0.6.0
+   Compiling wgpu-core-deps-windows-linux-android v30.0.2
+   Compiling wgpu-core v30.0.2
+   Compiling bevy_shader v0.20.1
+   Compiling bevy_material v0.20.1
+   Compiling bevy_gizmos v0.20.1
+   Compiling bevy_light v0.20.1
+   Compiling wgpu v30.0.2
+   Compiling bevy_extract v0.20.1
+   Compiling bevy_picking v0.20.1
+   Compiling bevy_render v0.20.1
+   Compiling bevy_clipboard v0.20.1
+   Compiling bevy_text v0.20.1
+   Compiling bevy_core_pipeline v0.20.1
+   Compiling bevy_sprite v0.20.1
+   Compiling bevy_input_focus v0.20.1
+   Compiling bevy_a11y v0.20.1
+   Compiling bevy_ui v0.20.1
+   Compiling bevy_sprite_render v0.20.1
+   Compiling bevy_world_serialization v0.20.1
+   Compiling bevy_animation v0.20.1
+   Compiling bevy_gltf v0.20.1
+   Compiling vello_common v0.1.0
+   Compiling vello_cpu v0.1.0
+   Compiling bevy_pbr v0.20.1
+   Compiling bevy_ui_render v0.20.1
+   Compiling bevy_winit v0.20.1
+   Compiling bevy_gizmos_render v0.20.1
+   Compiling epaint v0.36.2
+   Compiling bevy_ui_widgets v0.20.1
+   Compiling bevy_anti_alias v0.20.1
+   Compiling bevy_post_process v0.20.1
+   Compiling bevy_scene v0.20.1
+   Compiling bevy_gilrs v0.20.1
+   Compiling bevy_state v0.20.1
+   Compiling bevy_internal v0.20.1
+   Compiling egui v0.36.2
+   Compiling arboard v3.7.0
+   Compiling bdrpg-editor v0.1.0 (/home/trainerx493/.cache/bdrpg/i160-publication-order.Mk1QI2XE/tree/desktop)
+   Compiling bevy_egui v0.43.1
+   Compiling bevy v0.20.1
+   Compiling editor-model v0.1.0 (/home/trainerx493/.cache/bdrpg/i160-publication-order.Mk1QI2XE/tree/crates/editor-model)
+    Finished `release` profile [optimized] target(s) in 11m 46s
+ee1ad13bcf3cad9fa682f4d5ce0ea454125742f09ba02a036fc87bd3c2b6ba0a  editor-stock
+Fri Dec 18 18:46:59 UTC 2026

@@ -33,7 +33,13 @@ fn millimeters(meters: &str) -> Option<u32> {
     mm.checked_add(numerator * 10_u32.pow(3 - fraction.len() as u32))
 }
 
-pub(super) fn show(ctx: &Context, modal: Modal, editor: &mut Editor, mut draft: Draft) {
+pub(super) fn show(
+    ctx: &Context,
+    modal: Modal,
+    guard: super::Guard,
+    editor: &mut Editor,
+    mut draft: Draft,
+) {
     if draft.map != editor.session.map_id() {
         return;
     }
@@ -61,13 +67,11 @@ pub(super) fn show(ctx: &Context, modal: Modal, editor: &mut Editor, mut draft: 
             );
         }
         ui.horizontal(|ui| {
-            let applied = ui
-                .add_enabled(
-                    valid.is_some_and(|mm| mm != dims.wall_height_mm),
-                    egui::Button::new("Apply"),
-                )
-                .clicked();
-            let cancel = ui.button("Cancel").clicked();
+            let applied = guard.clicked(&ui.add_enabled(
+                valid.is_some_and(|mm| mm != dims.wall_height_mm),
+                egui::Button::new("Apply"),
+            ));
+            let cancel = guard.button(ui, "Cancel");
             (valid.filter(|_| applied), cancel)
         })
         .inner
@@ -166,6 +170,107 @@ fn only_explicit_apply_changes_the_named_map() {
 }
 
 #[test]
+fn explicit_wall_height_apply_survives_an_unrelated_pointer_press() {
+    use egui::accesskit::{Action, ActionRequest, Role};
+    use egui::{Event, Key, Modifiers, PointerButton};
+    use egui_kittest::kittest::{NodeT, Queryable};
+    use egui_kittest::Harness;
+    use std::{cell::RefCell, rc::Rc};
+
+    for keyboard in [true, false] {
+        let temp = tempfile::tempdir().unwrap();
+        let mut editor = crate::shortcuts::tests::editor(temp.path());
+        let map = editor.session.map_id();
+        let other = editor.session.add_map("Other").unwrap();
+        super::ask_wall_height(&mut editor, map);
+        let Some(Dialog::WallHeight(draft)) = editor.dialog.as_mut() else {
+            panic!("expected the active map's wall-height dialog");
+        };
+        draft.meters = "3.751".into();
+        let received = Rc::new(RefCell::new(Vec::new()));
+        let frames = Rc::clone(&received);
+        let mut h = Harness::builder().build_ui_state(
+            move |ui, editor| {
+                ui.input(|input| {
+                    frames
+                        .borrow_mut()
+                        .push((input.events.clone(), input.pointer.any_click()));
+                });
+                super::show(ui.ctx(), editor, None);
+            },
+            editor,
+        );
+        h.run();
+        if keyboard {
+            h.get_by_role_and_label(Role::Button, "Apply").focus();
+            h.run();
+            assert!(h.get_by_role_and_label(Role::Button, "Apply").is_focused());
+        }
+
+        let revision = h.state().session.revision();
+        let heading = h.get_by_label("Wall height").rect().center();
+        let apply = h.get_by_role_and_label(Role::Button, "Apply");
+        assert!(!apply.rect().contains(heading));
+        let mut batch = vec![
+            Event::PointerMoved(heading),
+            Event::PointerButton {
+                pos: heading,
+                button: PointerButton::Primary,
+                pressed: true,
+                modifiers: Modifiers::NONE,
+            },
+        ];
+        if keyboard {
+            for pressed in [true, false] {
+                batch.push(Event::Key {
+                    key: Key::Space,
+                    physical_key: Some(Key::Space),
+                    pressed,
+                    repeat: false,
+                    modifiers: Modifiers::NONE,
+                });
+            }
+        } else {
+            let (target_node, target_tree) = apply.accesskit_node().locate();
+            batch.push(Event::AccessKitActionRequest(ActionRequest {
+                action: Action::Click,
+                target_node,
+                target_tree,
+                data: None,
+            }));
+        }
+
+        // Queued Harness events are separate frames. Inspect what the real app
+        // closure receives to pin this test to one raw frame without a pointer click.
+        received.borrow_mut().clear();
+        h.input_mut().events.extend_from_slice(&batch);
+        h.step();
+        assert!(
+            received.borrow().iter().any(|(events, pointer_click)| {
+                !*pointer_click
+                    && events
+                        .windows(batch.len())
+                        .any(|window| window == batch.as_slice())
+            }),
+            "pointer and Apply activation must reach one non-clicking frame: keyboard={keyboard}"
+        );
+
+        let session = &h.state().session;
+        assert!(h.state().dialog.is_none(), "keyboard: {keyboard}");
+        assert_eq!(session.map_id(), map);
+        assert_eq!(session.revision(), revision + 1);
+        assert_eq!(session.map().dungeon().dimensions().wall_height_mm, 3751);
+        assert_eq!(
+            session.project().maps()[&other]
+                .dungeon()
+                .dimensions()
+                .wall_height_mm,
+            3000
+        );
+    }
+}
+
+#[test]
 fn inspector_button_opens_named_wall_height_dialog_and_applies_one_revision() {
     use egui::{accesskit::Role, Event, Key};
     use egui_kittest::kittest::Queryable;
@@ -240,4 +345,211 @@ fn inspector_button_opens_named_wall_height_dialog_and_applies_one_revision() {
             3000
         );
     }
+}
+
+#[test]
+fn wall_height_apply_and_keyboard_history_follow_the_open_map() {
+    use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
+    use bdrpg::project::MapId;
+    use bdrpg::spatial::{Cell, Side};
+    use editor_model::Session;
+    use egui::{accesskit::Role, Event, Key, Modifiers};
+    use egui_kittest::kittest::{NodeT, Queryable};
+    use egui_kittest::Harness;
+    use std::{cell::RefCell, rc::Rc};
+
+    let target = MapId(7);
+    let control = MapId(16);
+    let records = |node, wall, x| {
+        Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(node), Cell::new(x, 0, 0)),
+                Edit::SetBoundary(
+                    NodeId(node),
+                    Side::North,
+                    Boundary {
+                        id: BoundaryId(wall),
+                        kind: BoundaryKind::Wall,
+                    },
+                ),
+                Edit::SetStart(Some(NodeId(node))),
+            ])
+            .unwrap()
+            .records()
+    };
+    let target_before = records(7, 23, 0);
+    let control_before = records(16, 31, 4);
+    let mut target_after = target_before.clone();
+    // Expected authored delta, independent of the production setter and history.
+    target_after
+        .spatial
+        .as_mut()
+        .unwrap()
+        .dimensions
+        .wall_height_mm = 3750;
+
+    let temp = tempfile::tempdir().unwrap();
+    let manifest = temp.path().join("project.json");
+    let seed = serde_json::to_vec(&serde_json::json!({
+        "format": "bendy-dungeon-project",
+        "project_version": 1,
+        "last_map_id": control.0,
+        "maps": [
+            { "id": target.0, "name": "Height Target", "cardinal_version": 2, "records": target_before },
+            { "id": control.0, "name": "Height Control", "cardinal_version": 2, "records": control_before }
+        ]
+    }))
+    .unwrap();
+    std::fs::write(&manifest, &seed).unwrap();
+    let editor = Editor::new(
+        Session::open(temp.path(), Some(target)).unwrap(),
+        crate::shortcuts::Keymap::for_capture(),
+        None,
+        None,
+    );
+    let delivered = Rc::new(RefCell::new(Vec::new()));
+    let observed = Rc::clone(&delivered);
+    let history_press = |event: &Event| match event {
+        Event::Key {
+            key: Key::Z,
+            pressed: true,
+            repeat: false,
+            modifiers,
+            ..
+        } if modifiers.command => Some(modifiers.shift),
+        _ => None,
+    };
+    let mut h = Harness::builder()
+        .with_size(egui::vec2(1280., 720.))
+        .with_step_dt(1. / 60.)
+        .build_ui_state(
+            move |ui, editor| {
+                let history = ui.input(|input| input.events.iter().find_map(history_press));
+                let active = editor.session.map_id();
+                if history.is_some() {
+                    assert!(ui.input(|input| input.focused));
+                    assert!(!ui.ctx().egui_wants_keyboard_input());
+                    assert!(editor.dialog.is_none());
+                }
+                crate::shortcuts::route(ui.ctx(), editor);
+                if let Some(redo) = history {
+                    assert!(
+                        ui.input(|input| input.events.iter().find_map(history_press).is_none()),
+                        "the app must consume the standard history shortcut on {active:?}"
+                    );
+                    observed.borrow_mut().push((active, redo));
+                }
+                crate::workspace::show(ui, editor);
+                super::show(ui.ctx(), editor, None);
+            },
+            editor,
+        );
+    let observe = |h: &Harness<'_, Editor>, phase, owner, (revision, applied, history)| {
+        let editor = h.state();
+        let session = &editor.session;
+        assert_eq!((session.map_id(), editor.selected), owner, "{phase}");
+        assert_eq!(session.revision(), revision, "{phase}");
+        let maps = session.project().maps();
+        assert!(maps.keys().copied().eq([target, control]), "{phase}");
+        let a = &maps[&target];
+        let b = &maps[&control];
+        assert_eq!(a.name, "Height Target", "{phase}");
+        assert_eq!(b.name, "Height Control", "{phase}");
+        assert_eq!(
+            &a.dungeon().records(),
+            if applied {
+                &target_after
+            } else {
+                &target_before
+            },
+            "{phase}: target authored records"
+        );
+        assert_eq!(b.dungeon().records(), control_before, "{phase}: control");
+        assert_eq!(session.unsaved(), applied, "{phase}");
+        assert_eq!(a.dungeon().start_facing(), Some(Side::North), "{phase}");
+        assert_eq!(b.dungeon().start_facing(), Some(Side::North), "{phase}");
+        assert_eq!((a.can_undo(), a.can_redo()), history, "{phase}");
+        assert_eq!((b.can_undo(), b.can_redo()), (false, false), "{phase}");
+    };
+    let draft = |h: &Harness<'_, Editor>, expected: &str| {
+        assert!(matches!(
+            &h.state().dialog,
+            Some(Dialog::WallHeight(draft))
+                if draft.map == target && draft.meters == expected
+        ));
+    };
+    let fresh = (0, false, (false, false));
+    let applied = (1, true, (true, false));
+    let undone = (0, false, (false, true));
+    let change = "Change wall height…";
+    h.run();
+    observe(&h, "loaded", (target, target), fresh);
+    assert!(!h.get_by_label(change).accesskit_node().is_disabled());
+    h.get_by_role_and_label(Role::Button, change).click();
+    h.run();
+    draft(&h, "3.000");
+    h.get_by_role(Role::TextInput).click();
+    h.run();
+    assert!(h.get_by_role(Role::TextInput).is_focused());
+    h.key_press(Key::End);
+    for _ in 0..5 {
+        h.key_press(Key::Backspace);
+    }
+    h.event(Event::Text("3.750".into()));
+    h.run();
+    draft(&h, "3.750");
+    assert!(!h.get_by_label("Apply").accesskit_node().is_disabled());
+    observe(&h, "draft only", (target, target), fresh);
+
+    h.get_by_role_and_label(Role::Button, "Apply").click();
+    h.run();
+    assert!(h.state().dialog.is_none());
+    observe(&h, "Apply", (target, target), applied);
+    // Click a passive Inspector label before sending global, rather than text, Undo.
+    h.get_by_label("Wall height: 3.750 m").click();
+    h.run();
+    let command = Modifiers::COMMAND | Modifiers::CTRL;
+    let redo = command | Modifiers::SHIFT;
+    h.key_press_modifiers(command, Key::Z);
+    h.run();
+    observe(&h, "Undo", (target, target), undone);
+
+    let row = h.get_by_role_and_label(Role::Button, "16  Height Control");
+    row.click();
+    row.click();
+    h.run();
+    observe(&h, "opened control", (control, control), undone);
+    h.get_by_role_and_label(Role::Button, "7  Height Target")
+        .click();
+    h.run();
+    observe(&h, "inspected only", (control, target), undone);
+    assert!(h.get_by_label(change).accesskit_node().is_disabled());
+    h.get_by_label("Wall height: 3.000 m").click();
+    h.run();
+    h.key_press_modifiers(redo, Key::Z);
+    h.run();
+    assert_eq!(
+        delivered.borrow().as_slice(),
+        &[(target, false), (control, true)]
+    );
+    observe(&h, "Redo on control", (control, target), undone);
+
+    h.get_by_role_and_label(Role::Button, "7 · Height Target")
+        .click();
+    h.run();
+    observe(&h, "returned to target", (target, target), undone);
+    h.key_press_modifiers(redo, Key::Z);
+    h.run();
+    observe(&h, "Redo on target", (target, target), applied);
+    assert_eq!(
+        delivered.borrow().as_slice(),
+        &[(target, false), (control, true), (target, true)]
+    );
+
+    h.get_by_role_and_label(Role::Button, change).click();
+    h.run();
+    draft(&h, "3.750");
+    assert!(h.get_by_label("Apply").accesskit_node().is_disabled());
+    observe(&h, "reopened dialog", (target, target), applied);
+    assert_eq!(std::fs::read(manifest).unwrap(), seed);
 }

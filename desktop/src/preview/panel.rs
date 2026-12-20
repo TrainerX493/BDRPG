@@ -1,17 +1,25 @@
 //! One transient player for the revision on screen. Only the camera interpolates.
+mod look_preferences;
+
+use self::look_preferences::{LookMode, LookPreferences};
 use super::live::{Control, Player};
 use super::{Pose, View};
 use crate::inspect::Target;
 use crate::shortcuts::{Action, Keymap};
+use bdrpg::dungeon::Dungeon;
+use bdrpg::metrics::Dimensions;
 use bdrpg::navigation::{CompiledMap, LinkId};
 use bdrpg::project::MapId;
 use bdrpg::spatial::Side;
 use bevy_egui::egui::{self, Button, Label, Ui};
 use editor_model::Session;
+use std::path::Path;
 
 pub(crate) struct Playback {
     walk: Option<Walk>,
     speed: f64,
+    look_preferences: LookPreferences,
+    lower_camera: bool,
     pointer: PreviewPointer,
     native_mouse_held: Option<bool>,
 }
@@ -21,9 +29,30 @@ impl Default for Playback {
         Self {
             walk: None,
             speed: 1.,
+            look_preferences: LookPreferences::default(),
+            lower_camera: false,
             pointer: PreviewPointer::default(),
             native_mouse_held: None,
         }
+    }
+}
+
+#[derive(Clone, Copy)]
+struct CameraOptions {
+    look_mode: LookMode,
+    lower: bool,
+}
+
+impl CameraOptions {
+    fn render_pose(self, mut pose: Pose, dimensions: Dimensions) -> Pose {
+        if self.lower {
+            let eye_above_floor = f64::from(dimensions.eye_mm) / 1000.;
+            // Keep the next flat tile's centre in a level 16:9 view, without
+            // raising an eye that is already lower or changing the walk pose.
+            let low_eye = 0.375 * dimensions.cell_meters();
+            pose.eye[1] -= (eye_above_floor - low_eye).max(0.);
+        }
+        pose
     }
 }
 
@@ -205,7 +234,7 @@ fn paused_touch(
                     && events.next().is_none()
                     && !input.any_touches() =>
             {
-                return Some(PausedTouch::Released)
+                return Some(PausedTouch::Released);
             }
             _ => return None,
         }
@@ -218,14 +247,14 @@ fn paused_touch(
 #[derive(Default)]
 struct Look {
     image: Option<egui::Rect>,
-    held: bool,
+    held: Option<LookMode>,
 }
 
 impl Look {
-    fn angles(&mut self, ui: &Ui) -> (f64, f64) {
+    fn angles(&mut self, ui: &Ui, mode: LookMode) -> (f64, f64) {
         // A batch may end far from the press. Start only on the image the user saw.
         let Some(image) = self.image.filter(|rect| rect.is_positive()) else {
-            self.held = false;
+            self.held = None;
             return (0., 0.);
         };
         let drag = ui.input(|i| {
@@ -250,28 +279,25 @@ impl Look {
             Some((p.primary_pressed(), p.press_origin()?, delta))
         });
         let Some((pressed, start, delta)) = drag else {
-            self.held = false;
+            self.held = None;
             return (0., 0.);
         };
         if pressed {
-            self.held = image.contains(start) && ui.ctx().layer_id_at(start) == Some(ui.layer_id());
+            self.held = (image.contains(start)
+                && ui.ctx().layer_id_at(start) == Some(ui.layer_id()))
+            .then_some(mode);
         }
-        if !self.held {
+        if self.held != Some(mode) {
+            self.held = None;
             return (0., 0.);
         }
-        const UP_DEGREES: f64 = 65.;
-        const DOWN_DEGREES: f64 = 45.;
-        let yaw =
-            f64::from((2. * delta.x / image.width()).clamp(-1., 1.)) * std::f64::consts::FRAC_PI_3;
-        let lift = f64::from((-2. * delta.y / image.height()).clamp(-1., 1.));
-        let pitch = lift * if lift > 0. { UP_DEGREES } else { DOWN_DEGREES };
-        (yaw, pitch.to_radians())
+        look_offsets(mode, image.size(), delta)
     }
 
     fn show(&mut self, ui: &Ui, rect: egui::Rect) {
         let response = ui.interact(rect, ui.make_persistent_id("look"), egui::Sense::hover());
         self.image = Some(response.interact_rect);
-        if self.held {
+        if self.held.is_some() {
             ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
         } else {
             let response = response.on_hover_cursor(egui::CursorIcon::Grab);
@@ -280,6 +306,25 @@ impl Look {
             hint.show(|ui| ui.label("Drag to look around.\nRelease to face forward."));
         }
     }
+}
+
+fn look_offsets(mode: LookMode, size: egui::Vec2, delta: egui::Vec2) -> (f64, f64) {
+    use std::f64::consts::{FRAC_PI_3, TAU};
+    if !size.is_finite() || !delta.is_finite() || size.x <= 0. || size.y <= 0. {
+        return (0., 0.);
+    }
+    let yaw = match mode {
+        LookMode::Off => return (0., 0.),
+        LookMode::Limited => f64::from((2. * delta.x / size.x).clamp(-1., 1.)) * FRAC_PI_3,
+        LookMode::Full => {
+            // One image width is a revolution, independent of scale, dock width or image position.
+            let turns = (f64::from(delta.x) / f64::from(size.x)).rem_euclid(1.);
+            (if turns >= 0.5 { turns - 1. } else { turns }) * TAU
+        }
+    };
+    let lift = f64::from((-2. * delta.y / size.y).clamp(-1., 1.));
+    let pitch = lift * if lift > 0. { 65. } else { 45. };
+    (yaw, pitch.to_radians())
 }
 
 struct Bump {
@@ -360,7 +405,7 @@ impl Walk {
     }
 
     // The marker follows the walk, never the nudge. Finish a step or turn before
-    // leaning toward the wall at its destination: its path may be a narrow stair.
+    // nudging at its destination: its path may be a narrow stair.
     fn camera(&mut self, map: &CompiledMap, now: f64) -> Pose {
         let Some(bump) = self.bump.as_mut().filter(|_| self.motion.is_none()) else {
             return self.pose;
@@ -371,11 +416,12 @@ impl Walk {
             return self.pose;
         }
         let t = (elapsed / 0.06).min((0.18 - elapsed) / 0.12).clamp(0., 1.);
-        // Stay inside the already cleared standing footprint, even in tiny cells.
+        // At most 3/8 of body width, inside the cleared standing footprint.
         let dims = map.dimensions();
-        let reach = 0.06_f64
-            .min(dims.cell_meters() * 0.03)
-            .min(f64::from(dims.body_width_mm) / 4000.);
+        let reach = 1.5
+            * 0.06_f64
+                .min(dims.cell_meters() * 0.03)
+                .min(f64::from(dims.body_width_mm) / 4000.);
         let shift = reach * t * t * (3. - 2. * t);
         let mut camera = self.pose;
         match bump.toward {
@@ -554,33 +600,37 @@ impl Walk {
         ui: &mut Ui,
         session: &Session,
         keys: &Keymap,
+        options: CameraOptions,
         allow_look: bool,
         paused_hint: Option<&str>,
     ) {
         let now = ui.input(|i| i.time);
-        self.advance(session.compiled(), now);
-        let mut camera = self.camera(session.compiled(), now);
+        let map = session.compiled();
+        self.advance(map, now);
+        let mut camera = options.render_pose(self.camera(map, now), map.dimensions());
+        let look_mode = options.look_mode;
         if !self.paused && (self.motion.is_some() || self.bump.is_some() || self.run_held) {
             ui.ctx().request_repaint();
         }
         let w = ui
             .available_width()
             .min((ui.available_height() - 44.) * 16. / 9.);
-        let allow_look = allow_look && !self.paused && ui.is_enabled() && w >= 1.;
+        let allow_look =
+            allow_look && look_mode != LookMode::Off && !self.paused && ui.is_enabled() && w >= 1.;
         if !allow_look {
             self.look = Look::default();
         }
         if w >= 1. {
             ui.vertical_centered(|ui| {
-                let (yaw, pitch) = self.look.angles(ui);
+                let (yaw, pitch) = if allow_look {
+                    self.look.angles(ui, look_mode)
+                } else {
+                    (0., 0.)
+                };
                 camera.yaw += yaw;
-                let rect = self.view.show(
-                    ui,
-                    session.compiled(),
-                    camera,
-                    pitch,
-                    egui::vec2(w, w * 9. / 16.),
-                );
+                let rect = self
+                    .view
+                    .show(ui, map, camera, pitch, egui::vec2(w, w * 9. / 16.));
                 if allow_look {
                     self.look.show(ui, rect);
                 }
@@ -619,6 +669,20 @@ impl Playback {
         self.native_mouse_held = mouse_held;
     }
 
+    pub(crate) fn camera_menu(&mut self, ui: &mut Ui) {
+        let button = Button::new(egui::RichText::new("Preview").strong()).small();
+        let (response, _) = egui::containers::menu::MenuButton::from_button(button).ui(ui, |ui| {
+            let choice = ui
+                .checkbox(&mut self.lower_camera, "Lower camera")
+                .on_hover_text("Show more floor directly ahead.");
+            if choice.changed() {
+                choice.surrender_focus();
+                ui.close();
+            }
+        });
+        response.on_hover_text("Preview options");
+    }
+
     pub(crate) fn speed_menu(&mut self, ui: &mut Ui) {
         let title = format!("Preview movement speed · {}×", self.speed);
         ui.menu_button(title, |ui| {
@@ -630,6 +694,41 @@ impl Playback {
                 }
             }
         });
+    }
+
+    pub(crate) fn load_look_preferences(&mut self, project: &Path) -> Option<String> {
+        let (prefs, notice) = LookPreferences::load(project);
+        self.look_preferences = prefs;
+        notice
+    }
+
+    pub(crate) fn reset_for_project(&mut self) {
+        *self = Self {
+            look_preferences: std::mem::take(&mut self.look_preferences),
+            ..Self::default()
+        };
+    }
+
+    pub(crate) fn look_menu(&mut self, ui: &mut Ui, project: &Path) -> Option<String> {
+        let before = self.look_preferences.mode;
+        let mut after = before;
+        ui.menu_button(format!("Preview free-look · {}", before.label()), |ui| {
+            for mode in LookMode::ALL {
+                let choice = ui.radio_value(&mut after, mode, mode.label());
+                if choice.clicked() {
+                    choice.surrender_focus();
+                    ui.close();
+                }
+            }
+        });
+        if after == before {
+            return None;
+        }
+        self.recenter(); // Never restart a held gesture with a different mode or gain.
+        self.look_preferences
+            .change(after, project)
+            .err()
+            .map(|error| format!("Preview free-look changed for this session only: {error}"))
     }
 
     pub(crate) fn sync(&mut self, session: &Session) {
@@ -714,7 +813,17 @@ impl Playback {
             }
             Err(refusal) => {
                 walk.blocked = Some(refusal.reason);
-                walk.bump = refusal.wall.map(|toward| Bump {
+                let toward = refusal.wall.or_else(|| {
+                    if !refusal.attempted_step {
+                        return None;
+                    }
+                    match control {
+                        Control::Forward | Control::Run => Some(from.facing),
+                        Control::Back => Some(from.facing.opposite()),
+                        Control::Left | Control::Right => None,
+                    }
+                });
+                walk.bump = toward.map(|toward| Bump {
                     toward,
                     started: None,
                 });
@@ -776,7 +885,17 @@ impl Playback {
         if toggle {
             walk.set_paused(!paused);
         }
-        walk.draw(ui, session, keys, allow_input, paused_hint.as_deref());
+        walk.draw(
+            ui,
+            session,
+            keys,
+            CameraOptions {
+                look_mode: self.look_preferences.mode,
+                lower: self.lower_camera,
+            },
+            allow_input,
+            paused_hint.as_deref(),
+        );
     }
 }
 
@@ -797,6 +916,13 @@ fn inspected(session: &Session, selection: Option<Target>) -> Result<Player, &'s
     }
 }
 
+fn face_initial_start(mut player: Player, map: &Dungeon) -> Player {
+    if map.start() == Some(player.node) {
+        player.facing = map.start_facing().unwrap_or(Side::North);
+    }
+    player
+}
+
 fn launch(ui: &mut Ui, session: &Session, selection: Option<Target>) -> Option<Player> {
     if !session
         .map()
@@ -808,8 +934,9 @@ fn launch(ui: &mut Ui, session: &Session, selection: Option<Target>) -> Option<P
         ui.label("Preview needs a map without custom surfaces.");
         return None;
     }
-    let start = Player::launch(session.compiled(), None);
-    let here = inspected(session, selection);
+    let face_start = |player| face_initial_start(player, session.map().dungeon());
+    let start = Player::launch(session.compiled(), None).map(face_start);
+    let here = inspected(session, selection).map(face_start);
     let allowed = session.stroke().is_none();
     let choice = ui
         .horizontal(|ui| {
@@ -837,5 +964,102 @@ fn launch(ui: &mut Ui, session: &Session, selection: Option<Target>) -> Option<P
     choice
 }
 
+#[test]
+fn ordinary_launch_reopens_saved_start_facing() {
+    use bdrpg::dungeon::{Edit, NodeId};
+    use bdrpg::project::Project;
+    use bdrpg::spatial::Cell;
+    use egui_kittest::kittest::Queryable;
+    use egui_kittest::Harness;
+
+    fn click_launch(session: &Session, tile: Option<NodeId>, button: &str) -> Player {
+        // Exercise only the stopped Preview launch controls, not the workspace or live inputs.
+        let mut h = Harness::builder().build_ui_state(
+            |ui, launched| {
+                if let Some(player) = launch(ui, session, tile.map(Target::Tile)) {
+                    *launched = Some(player);
+                }
+            },
+            None,
+        );
+        h.get_by_label(button).click();
+        h.run();
+        h.into_state().expect("the selected button starts Preview")
+    }
+
+    let start = NodeId(1);
+    let elsewhere = NodeId(2);
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::Paint(start, Cell::new(0, 0, 0)),
+            Edit::Paint(elsewhere, Cell::new(1, 0, 0)),
+            Edit::SetStart(Some(start)),
+        ])
+        .unwrap();
+    let directory = tempfile::tempdir().unwrap();
+    let manifest = directory.path().join("project.json");
+    let read_manifest = || -> serde_json::Value {
+        serde_json::from_slice(&std::fs::read(&manifest).unwrap()).unwrap()
+    };
+    let mut project = Project::default();
+    let map_id = project.add_map("Start facing".into(), map).unwrap();
+    project.save(directory.path()).unwrap();
+    let original = read_manifest();
+
+    let mut session = Session::open(directory.path(), Some(map_id)).unwrap();
+    assert_eq!(
+        click_launch(&session, None, "Play"),
+        Player {
+            node: start,
+            facing: Side::North
+        }
+    );
+    assert!(session.set_start_facing(start, Side::West).unwrap());
+    assert!(!session.set_start_facing(start, Side::West).unwrap());
+    assert!(session.undo());
+    assert!(!session.can_undo());
+    assert_eq!(session.map().dungeon().start_facing(), Some(Side::North));
+    assert!(session.redo());
+
+    session.save().unwrap();
+    let saved = read_manifest();
+    assert_eq!(saved["project_version"], original["project_version"]);
+    assert_eq!(
+        saved["maps"][0]["cardinal_version"],
+        original["maps"][0]["cardinal_version"]
+    );
+    assert_eq!(saved["maps"][0]["records"], original["maps"][0]["records"]);
+
+    let mut reopened = Session::open(directory.path(), Some(map_id)).unwrap();
+    assert!(!reopened.can_undo());
+    let authored = Player {
+        node: start,
+        facing: Side::West,
+    };
+    assert_eq!(click_launch(&reopened, None, "Play"), authored);
+    assert_eq!(click_launch(&reopened, Some(start), "Play here"), authored);
+    assert_eq!(
+        click_launch(&reopened, Some(elsewhere), "Play here"),
+        Player {
+            node: elsewhere,
+            facing: Side::North
+        }
+    );
+    assert!(reopened.set_start(elsewhere).unwrap());
+    assert_eq!(
+        click_launch(&reopened, None, "Play"),
+        Player {
+            node: elsewhere,
+            facing: Side::North
+        }
+    );
+}
+
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod look_checks;
+
+#[cfg(test)]
+mod camera_checks;

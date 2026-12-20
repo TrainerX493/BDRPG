@@ -87,6 +87,7 @@ pub enum Edit {
     AddTransition(Transition),
     RemoveTransition(TransitionId),
     SetStart(Option<NodeId>),
+    SetStartFacing(NodeId, Side),
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -94,6 +95,7 @@ pub enum EditError {
     DuplicateNode(NodeId),
     Occupied(Cell),
     MissingNode(NodeId),
+    NotStart(NodeId),
     DuplicateBoundary(BoundaryId),
     EdgeOccupied(Edge),
     DuplicateTransition(TransitionId),
@@ -108,6 +110,13 @@ pub enum EditError {
     InvalidDimensions(&'static str),
     InvalidLayout(LayoutError),
     InvalidMapVersion,
+}
+
+/// Whether a validated edit batch changed the document and added an undo step.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum EditOutcome {
+    Changed,
+    Unchanged,
 }
 
 /// IDs up to each committed maximum are unavailable to subsequent create commands.
@@ -172,7 +181,7 @@ pub struct Dungeon {
     boundaries: Chunked<Edge, Boundary>,
     boundary_ids: Chunked<BoundaryId, ()>,
     transitions: BTreeMap<TransitionId, Transition>,
-    start: Option<NodeId>,
+    start: Option<(NodeId, Side)>,
 }
 
 impl Dungeon {
@@ -216,7 +225,11 @@ impl Dungeon {
     }
 
     pub fn start(&self) -> Option<NodeId> {
-        self.start
+        self.start.map(|(id, _)| id)
+    }
+
+    pub fn start_facing(&self) -> Option<Side> {
+        self.start.map(|(_, facing)| facing)
     }
 
     pub fn at(&self, cell: Cell) -> Option<NodeId> {
@@ -296,7 +309,7 @@ impl Dungeon {
                     }
                     keep
                 });
-                if self.start == Some(id) {
+                if self.start() == Some(id) {
                     self.start = None;
                 }
             }
@@ -406,10 +419,20 @@ impl Dungeon {
                 self.stair_runs.remove(&id);
             }
             Edit::SetStart(start) => {
-                if let Some(id) = start {
-                    self.cell(id)?;
+                if start != self.start() {
+                    self.start = if let Some(id) = start {
+                        self.cell(id)?;
+                        Some((id, Side::North))
+                    } else {
+                        None
+                    };
                 }
-                self.start = start;
+            }
+            Edit::SetStartFacing(id, facing) => {
+                if self.start() != Some(id) {
+                    return Err(EditError::NotStart(id));
+                }
+                self.start = Some((id, facing));
             }
         }
         Ok(())
@@ -458,16 +481,18 @@ impl UndoLog {
         &mut self,
         current: &mut Dungeon,
         edits: &[Edit],
-    ) -> Result<(), EditError> {
+    ) -> Result<EditOutcome, EditError> {
         let candidate = current.edited(edits)?;
-        if candidate != *current {
-            if self.past.len() == 50 {
-                self.past.pop_front();
-            }
-            self.past.push_back(std::mem::replace(current, candidate));
-            self.future.clear();
+        // Full Dungeon equality includes allocation cursors, even after a record is erased.
+        if candidate == *current {
+            return Ok(EditOutcome::Unchanged);
         }
-        Ok(())
+        if self.past.len() == 50 {
+            self.past.pop_front();
+        }
+        self.past.push_back(std::mem::replace(current, candidate));
+        self.future.clear();
+        Ok(EditOutcome::Changed)
     }
 
     #[cfg(not(target_family = "wasm"))]
@@ -478,6 +503,11 @@ impl UndoLog {
     #[cfg(not(target_family = "wasm"))]
     pub(crate) fn can_redo(&self) -> bool {
         !self.future.is_empty()
+    }
+
+    #[cfg(not(target_family = "wasm"))]
+    pub(crate) fn retained_undo_depth(&self) -> usize {
+        self.past.len()
     }
 
     pub(crate) fn undo(&mut self, current: &mut Dungeon) -> bool {
@@ -516,7 +546,7 @@ impl History {
         &self.current
     }
     pub fn commit(&mut self, edits: &[Edit]) -> Result<(), EditError> {
-        self.log.commit(&mut self.current, edits)
+        self.log.commit(&mut self.current, edits).map(|_| ())
     }
     pub fn undo(&mut self) -> bool {
         self.log.undo(&mut self.current)
@@ -525,3 +555,6 @@ impl History {
         self.log.redo(&mut self.current)
     }
 }
+
+#[cfg(test)]
+mod retained_payload_tests;
