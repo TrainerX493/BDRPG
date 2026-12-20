@@ -1,5 +1,8 @@
 use super::{Dialog, MapId};
-use crate::workspace::elevation::{arrow_buttons, tab_press, write_adjusted_text};
+use crate::workspace::elevation::{
+    arrow_buttons, edit_before_adjustment, stable_keyboard_batch, submit, tab_press,
+    take_tab_suffix, write_adjusted_text,
+};
 use crate::Editor;
 use bdrpg::metrics::{Dimensions, MAX_DIMENSION_MM};
 use bevy_egui::egui::{
@@ -224,6 +227,75 @@ fn take_accesskit_adjustments(ui: &Ui, id: Id, dims: Dimensions, exact: bool, te
     }
 }
 
+/// Apply a focused field's typing and nudges one by one, through the last nudge before
+/// Enter, as the floor field's ordered edits do. The text field takes the rest as usual.
+fn apply_in_order(ui: &Ui, id: Id, dims: Dimensions, exact: bool, text: &mut String) {
+    let Some(count) = ui.input(|input| {
+        if !stable_keyboard_batch(input) {
+            return None;
+        }
+        let end = input
+            .events
+            .iter()
+            .position(submit)
+            .unwrap_or(input.events.len());
+        input.events[..end]
+            .iter()
+            .rposition(|event| nudge(event).is_some())
+            .map(|last| last + 1)
+    }) else {
+        return;
+    };
+    let events = ui.input(|input| input.events[..count].to_vec());
+    let font = ui.style().drag_value_text_style.resolve(ui.style());
+    let layout = |text: &str| {
+        ui.fonts_mut(|f| f.layout_no_wrap(text.into(), font.clone(), ui.visuals().text_color()))
+    };
+    let mut state = TextEditState::load(ui.ctx(), id).unwrap_or_default();
+    let mut galley = layout(text);
+    let mut cursor = state
+        .cursor
+        .range(&galley)
+        .unwrap_or_else(|| CCursorRange::select_all(&galley));
+    let now = ui.input(|input| input.time);
+    let mut undoer = state.undoer();
+    undoer.feed_state(now, &(cursor, text.clone()));
+    let mut consumed = vec![true; count];
+    for (taken, event) in consumed.iter_mut().zip(&events) {
+        let before = text.clone();
+        match nudge(event) {
+            Some(delta) => {
+                if let Some(next) = nudged(dims, text, exact, delta) {
+                    // Keep the text as typed, so Undo returns to it.
+                    undoer.add_undo(&(cursor, text.clone()));
+                    write_adjusted_text(text, &mut cursor, format(next));
+                }
+            }
+            None => {
+                *taken =
+                    edit_before_adjustment(ui, id, &galley, text, &mut cursor, &mut undoer, event);
+            }
+        }
+        if *text != before {
+            galley = layout(text);
+            state.cursor.set_char_range(Some(cursor));
+            cursor = state.cursor.range(&galley).unwrap_or(cursor);
+        }
+    }
+    undoer.feed_state(now, &(cursor, text.clone()));
+    state.set_undoer(undoer);
+    state.cursor.set_char_range(Some(cursor));
+    state.store(ui.ctx(), id);
+    ui.input_mut(|input| {
+        let mut at = 0;
+        input.events.retain(|_| {
+            let keep = at >= count || !consumed[at];
+            at += 1;
+            keep
+        });
+    });
+}
+
 /// Up (+1) or Down (−1) with no command modifier, as the floor field reads them.
 fn nudge(event: &Event) -> Option<i64> {
     match event {
@@ -242,7 +314,7 @@ fn nudge(event: &Event) -> Option<i64> {
 /// Input the text field itself acts on.
 fn text_edit(event: &Event) -> bool {
     match event {
-        Event::Text(_) | Event::Paste(_) | Event::Cut => true,
+        Event::Text(_) | Event::Paste(_) | Event::Cut | Event::Ime(_) => true,
         Event::Key { pressed: true, .. } => nudge(event).is_none(),
         _ => false,
     }
@@ -276,39 +348,15 @@ fn height_field(ui: &mut Ui, dims: Dimensions, exact: bool, text: &mut String) -
                 mem.interested_in_focus(id, ui.layer_id());
                 mem.has_focus(id)
             }));
-    let mut nudges = Vec::new();
+    let mut tab_suffix = None;
     if editing {
-        let later = ui.input_mut(|input| {
-            // Typing after a nudge waits a pass, so the nudge sees the text typed before it.
-            let later = input
-                .events
-                .iter()
-                .position(|event| nudge(event).is_some())
-                .and_then(|first| {
-                    let edit = input.events[first..].iter().position(text_edit)?;
-                    Some(first + edit)
-                })
-                .filter(|&at| !input.events[at..].iter().any(focus_or_pointer))
-                .map(|at| input.events.split_off(at));
-            input.events.retain(|event| match nudge(event) {
-                Some(delta) => {
-                    nudges.push(delta);
-                    false
-                }
-                None => true,
-            });
-            later
-        });
-        if let Some(later) = later {
-            ui.data_mut(|data| data.insert_temp(deferred_id, later));
-        }
         let started = ui.data_mut(|data| {
             let was = data.get_temp::<bool>(id.with("editing")).is_some();
             data.insert_temp(id.with("editing"), true);
             !was
         });
         if started {
-            // Tab or a click on the dragged value starts typing with the whole number selected.
+            // Tab, Shift+Tab or a click on the dragged value starts typing with the number selected.
             let mut state = TextEditState::load(ui.ctx(), id).unwrap_or_default();
             state.cursor.set_char_range(Some(CCursorRange::two(
                 CCursor::new(0),
@@ -316,6 +364,16 @@ fn height_field(ui: &mut Ui, dims: Dimensions, exact: bool, text: &mut String) -
             )));
             state.store(ui.ctx(), id);
         }
+        if owned {
+            // As in the floor field: what follows a Tab belongs to the next control, and
+            // typing and nudges before it apply in the order they came.
+            tab_suffix = take_tab_suffix(ui, false);
+            apply_in_order(ui, id, dims, exact, text);
+        }
+        // Up and Down never move the caret here; any left over came after Enter or IME.
+        ui.input_mut(|input| input.events.retain(|event| nudge(event).is_none()));
+    } else {
+        ui.data_mut(|data| data.remove::<bool>(id.with("editing")));
     }
     let valid = entered(dims, text, exact).and_then(|_| parse(text));
     let widget = match valid.filter(|_| !editing) {
@@ -345,7 +403,9 @@ fn height_field(ui: &mut Ui, dims: Dimensions, exact: bool, text: &mut String) -
                         .iter()
                         .rposition(|event| matches!(event, Event::PointerButton { .. }))
                         .map_or(0, |at| at + 1);
-                    (input.events[after..].iter().any(text_edit)
+                    (input.events[after..]
+                        .iter()
+                        .any(|event| text_edit(event) || nudge(event).is_some())
                         && !input.events[after..].iter().any(focus_or_pointer))
                     .then(|| input.events.split_off(after))
                 });
@@ -381,10 +441,8 @@ fn height_field(ui: &mut Ui, dims: Dimensions, exact: bool, text: &mut String) -
         }
     }
     .on_hover_text(HELP);
-    for delta in nudges {
-        if let Some(next) = nudged(dims, text, exact, delta) {
-            set_text(ui, id, text, next);
-        }
+    if let Some(events) = tab_suffix {
+        ui.input_mut(|input| input.events.extend(events));
     }
     if ui.data(|data| data.get_temp::<Vec<Event>>(deferred_id).is_some()) {
         ui.ctx().request_repaint();
@@ -1493,4 +1551,127 @@ fn undo_steps_back_through_a_nudge() {
     h.key_press_modifiers(Modifiers::COMMAND, Key::Z);
     h.run();
     assert_eq!(draft_text(&h), "2");
+}
+
+#[cfg(test)]
+fn shift_tab() -> Event {
+    Event::Key {
+        key: Key::Tab,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: Modifiers::SHIFT,
+    }
+}
+
+#[test]
+fn keys_after_tab_or_enter_in_one_batch_leave_the_field_alone() {
+    use egui::accesskit::Role;
+    use egui::ImeEvent;
+    use egui_kittest::kittest::Queryable;
+
+    let text = |s: &str| Event::Text(s.into());
+    for (events, expected, exact) in [
+        (vec![press(Key::Tab), text("2")], "1.2", false),
+        (vec![press(Key::Tab), press(Key::ArrowUp)], "1.2", false),
+        (vec![press(Key::Tab), press(Key::Space)], "1.2", true),
+        (vec![press(Key::Tab), press(Key::Enter)], "1.2", true),
+        (vec![shift_tab(), text("2")], "1.2", false),
+        (vec![shift_tab(), press(Key::ArrowUp)], "1.2", false),
+        (
+            vec![text("5"), press(Key::Enter), press(Key::ArrowUp)],
+            "5",
+            false,
+        ),
+        (
+            vec![text("5"), press(Key::Tab), press(Key::ArrowUp)],
+            "5",
+            false,
+        ),
+        (
+            vec![press(Key::ArrowUp), text("5"), press(Key::Tab)],
+            "5",
+            false,
+        ),
+        (
+            vec![
+                text("5"),
+                press(Key::ArrowUp),
+                press(Key::Enter),
+                press(Key::ArrowUp),
+            ],
+            "5.1",
+            false,
+        ),
+        (
+            vec![
+                press(Key::ArrowUp),
+                Event::Ime(ImeEvent::Commit("5".into())),
+            ],
+            "5",
+            false,
+        ),
+    ] {
+        let (_temp, mut h) = field_harness("1.2", false);
+        h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+        h.run();
+        let shown = format!("{events:?}");
+        h.input_mut().events.extend(events);
+        h.step();
+        h.run();
+        assert_eq!(draft_text(&h), expected, "{shown}");
+        assert_eq!(h.state().exact_paint_height, exact, "{shown}");
+    }
+}
+
+#[test]
+fn shift_tab_back_into_the_field_selects_the_number() {
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::Queryable;
+
+    let (_temp, mut h) = field_harness("1.2", false);
+    h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+    h.run();
+    h.event(Event::Text("3".into()));
+    h.run();
+    h.key_press(Key::Tab);
+    h.run();
+    assert!(!h
+        .get_by_role_and_label(Role::SpinButton, FIELD)
+        .is_focused());
+    h.event(shift_tab());
+    h.run();
+    assert!(h
+        .get_by_role_and_label(Role::SpinButton, FIELD)
+        .is_focused());
+    h.event(Event::Text("7".into()));
+    h.run();
+    assert_eq!(draft_text(&h), "7");
+}
+
+#[test]
+fn a_click_and_up_in_one_batch_nudge_the_field() {
+    use egui::accesskit::Role;
+    use egui::PointerButton;
+    use egui_kittest::kittest::Queryable;
+
+    let (_temp, mut h) = field_harness("1.2", false);
+    let pos = h
+        .get_by_role_and_label(Role::SpinButton, FIELD)
+        .rect()
+        .center();
+    h.event(Event::PointerMoved(pos));
+    h.run();
+    h.input_mut()
+        .events
+        .extend([true, false].map(|pressed| Event::PointerButton {
+            pos,
+            button: PointerButton::Primary,
+            pressed,
+            modifiers: Modifiers::NONE,
+        }));
+    h.input_mut().events.push(press(Key::ArrowUp));
+    h.step();
+    h.run();
+    assert_eq!(draft_text(&h), "1.3");
 }

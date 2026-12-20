@@ -393,14 +393,14 @@ fn adjust_unfocused(
     resolved
 }
 
-fn submit(event: &Event) -> bool {
+pub(crate) fn submit(event: &Event) -> bool {
     matches!(event, Event::Key { key: Key::Enter, pressed: true, modifiers, .. }
         if modifiers.matches_logically(Modifiers::NONE))
 }
 
 // Text operations before a nudge use the same egui cursor and character-index
 // operations as TextEdit. Everything not handled here stays with the widget.
-fn edit_before_adjustment(
+pub(crate) fn edit_before_adjustment(
     ui: &Ui,
     id: Id,
     font_run: &egui::Galley,
@@ -504,7 +504,7 @@ fn uninterrupted_keyboard_batch(input: &egui::InputState) -> bool {
             .any(|e| matches!(e, Event::Ime(_) | Event::WindowFocused(false)))
 }
 
-fn stable_keyboard_batch(input: &egui::InputState) -> bool {
+pub(crate) fn stable_keyboard_batch(input: &egui::InputState) -> bool {
     uninterrupted_keyboard_batch(input) && !input.key_pressed(Key::Escape)
 }
 
@@ -719,7 +719,7 @@ pub(super) fn restore_opening_click_focus_policy(ctx: &egui::Context) {
 // events out of this field only, so neither the old nor the deferred focus can
 // read that suffix as edits. Native input delivers a single canvas gesture
 // before or after the keyboard prefix; a canvas press doesn't own that text.
-fn take_tab_suffix(ui: &Ui, map_press: bool) -> Option<Vec<Event>> {
+pub(crate) fn take_tab_suffix(ui: &Ui, map_press: bool) -> Option<Vec<Event>> {
     ui.input_mut(|input| {
         if !stable_keyboard_batch(input) {
             return None;
