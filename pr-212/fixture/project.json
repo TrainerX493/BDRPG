@@ -1,0 +1,95 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 1,
+  "last_map_id": 2,
+  "maps": [
+    {
+      "id": 1,
+      "name": "Reload Trial",
+      "cardinal_version": 1,
+      "records": {
+        "floors": [
+          [
+            10,
+            {
+              "x": 0,
+              "z": 0,
+              "level": 0
+            }
+          ],
+          [
+            11,
+            {
+              "x": 0,
+              "z": -1,
+              "level": 0
+            }
+          ],
+          [
+            12,
+            {
+              "x": 0,
+              "z": -2,
+              "level": 0
+            }
+          ],
+          [
+            13,
+            {
+              "x": 1,
+              "z": -1,
+              "level": 0
+            }
+          ]
+        ],
+        "boundaries": [],
+        "transitions": [],
+        "start": 10
+      }
+    },
+    {
+      "id": 2,
+      "name": "Reference Trial",
+      "cardinal_version": 1,
+      "records": {
+        "floors": [
+          [
+            10,
+            {
+              "x": 0,
+              "z": 0,
+              "level": 0
+            }
+          ],
+          [
+            11,
+            {
+              "x": 0,
+              "z": -1,
+              "level": 0
+            }
+          ],
+          [
+            12,
+            {
+              "x": 0,
+              "z": -2,
+              "level": 0
+            }
+          ],
+          [
+            14,
+            {
+              "x": -1,
+              "z": -1,
+              "level": 0
+            }
+          ]
+        ],
+        "boundaries": [],
+        "transitions": [],
+        "start": 10
+      }
+    }
+  ]
+}
