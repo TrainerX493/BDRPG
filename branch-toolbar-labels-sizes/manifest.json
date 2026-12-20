@@ -1,0 +1,82 @@
+{
+  "title": "Map View toolbar labels and sizes",
+  "base": "dafb3b9",
+  "after": "1bb3724",
+  "createdAt": "2026-12-20T06:11:00.489091+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "1366x768-scale1-elevation0",
+      "name": "1366x768-scale1-elevation0",
+      "note": "Zoom label, small +/\u2212 like Add map, narrower Elevation, Auto Wall, Steps, Draw Size button. 1366x768 @1. Cardinal fixture (walk create), seed none, dark theme, grid and generated walls on, opening camera, Floor/Freehand, renderer pixman software (sidecar has GPU); base dafb3b9, after 1bb3724 clean",
+      "before": "before/1366x768-scale1-elevation0.png",
+      "after": "after/1366x768-scale1-elevation0.png",
+      "beforeSHA256": "69bfc240dcdabe8e9c564dcb6ad17ae265fd3858aa192623ac7ea3d4ba61ed82",
+      "afterSHA256": "8f5d82976c1a9dbf3421e0f028da385e996d896dec2b2740b281da4572d56857",
+      "identical": false,
+      "changedPercent": 0.71,
+      "diff": "diff/1366x768-scale1-elevation0.png"
+    },
+    {
+      "id": "1366x768-scale1-5-elevation0",
+      "name": "1366x768-scale1.5-elevation0",
+      "note": "Same at UI scale 1.5. Cardinal fixture (walk create), seed none, dark theme, grid and generated walls on, opening camera, Floor/Freehand, renderer pixman software (sidecar has GPU); base dafb3b9, after 1bb3724 clean",
+      "before": "before/1366x768-scale1-5-elevation0.png",
+      "after": "after/1366x768-scale1-5-elevation0.png",
+      "beforeSHA256": "ae6cdc2052e35073c05258ecdba9d94cd5de7ba9e2b21911b9ec014811cedff8",
+      "afterSHA256": "00dae1c4c4e39682b1e755ed0b59ba9da9c74ecc526e5c52db7ad2ea691e0e22",
+      "identical": false,
+      "changedPercent": 1.57,
+      "diff": "diff/1366x768-scale1-5-elevation0.png"
+    },
+    {
+      "id": "1366x768-scale1-exact-1-17",
+      "name": "1366x768-scale1-exact-1.17",
+      "note": "Exact height \u22121.17 fits the narrower field. --elevation -11.7. Cardinal fixture (walk create), seed none, dark theme, grid and generated walls on, opening camera, Floor/Freehand, renderer pixman software (sidecar has GPU); base dafb3b9, after 1bb3724 clean",
+      "before": "before/1366x768-scale1-exact-1-17.png",
+      "after": "after/1366x768-scale1-exact-1-17.png",
+      "beforeSHA256": "9909957e28ef894524f0ddb2cf79d5550cff86baa1f99ddab55fef22406b9217",
+      "afterSHA256": "b98a878cfe3588ad73d4877ec943946db9c8f42f02a66bca75c389c8a2a578f8",
+      "identical": false,
+      "changedPercent": 0.71,
+      "diff": "diff/1366x768-scale1-exact-1-17.png"
+    },
+    {
+      "id": "1366x768-scale1-5-exact-1-17",
+      "name": "1366x768-scale1.5-exact-1.17",
+      "note": "Exact \u22121.17 at scale 1.5. Cardinal fixture (walk create), seed none, dark theme, grid and generated walls on, opening camera, Floor/Freehand, renderer pixman software (sidecar has GPU); base dafb3b9, after 1bb3724 clean",
+      "before": "before/1366x768-scale1-5-exact-1-17.png",
+      "after": "after/1366x768-scale1-5-exact-1-17.png",
+      "beforeSHA256": "0ad8f2fac26194fcfa03bbb870e107e420181586791de2e808ebc6a028e5d390",
+      "afterSHA256": "4a33785b07b0725e996b657870b7c2d7f64235582415ffe8fbd02b0b87de484c",
+      "identical": false,
+      "changedPercent": 1.57,
+      "diff": "diff/1366x768-scale1-5-exact-1-17.png"
+    },
+    {
+      "id": "1366x768-scale1-widest-11-99",
+      "name": "1366x768-scale1-widest-11.99",
+      "note": "Read-only \u221211.99, as wide as \u221212.00, fits whole. --elevation -119.9. Cardinal fixture (walk create), seed none, dark theme, grid and generated walls on, opening camera, Floor/Freehand, renderer pixman software (sidecar has GPU); base dafb3b9, after 1bb3724 clean",
+      "before": "before/1366x768-scale1-widest-11-99.png",
+      "after": "after/1366x768-scale1-widest-11-99.png",
+      "beforeSHA256": "98bb178cddebe8f5ab1a87ff2a192fa834ae3748a8dcdf718ebf66dfd4635d14",
+      "afterSHA256": "f4670a5fc5dc55028eb562db60bd94393dfaaa720fd4929671614c14372cb08f",
+      "identical": false,
+      "changedPercent": 0.68,
+      "diff": "diff/1366x768-scale1-widest-11-99.png"
+    },
+    {
+      "id": "1366x768-scale1-5-widest-11-99",
+      "name": "1366x768-scale1.5-widest-11.99",
+      "note": "\u221211.99 at scale 1.5. Cardinal fixture (walk create), seed none, dark theme, grid and generated walls on, opening camera, Floor/Freehand, renderer pixman software (sidecar has GPU); base dafb3b9, after 1bb3724 clean",
+      "before": "before/1366x768-scale1-5-widest-11-99.png",
+      "after": "after/1366x768-scale1-5-widest-11-99.png",
+      "beforeSHA256": "76f9dcb6ec61962de28ab815057a73b43056c71e68a50a608c72054a57c1a7fb",
+      "afterSHA256": "bd30f27dc9b5c112a267442fd7c27201508e825a66f4a1d1b6cc3513991318a2",
+      "identical": false,
+      "changedPercent": 1.5,
+      "diff": "diff/1366x768-scale1-5-widest-11-99.png"
+    }
+  ]
+}
