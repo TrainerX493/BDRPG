@@ -1,5 +1,5 @@
 mod copy;
-mod wall_height;
+pub(crate) mod wall_height;
 
 use crate::shortcuts::ShortcutDialog;
 use crate::Editor;
@@ -409,8 +409,8 @@ fn buttons(ui: &mut egui::Ui, guard: Guard, accept: &str, discard: Option<&str>)
 pub fn ask_wall_height(editor: &mut Editor, map: MapId) {
     if map == editor.session.map_id() {
         editor.session.cancel_stroke();
-        let mm = editor.session.map().dungeon().dimensions().wall_height_mm;
-        editor.ask(Dialog::WallHeight(wall_height::Draft::new(map, mm)));
+        let dims = editor.session.map().dungeon().dimensions();
+        editor.ask(Dialog::WallHeight(wall_height::Draft::new(map, dims)));
     }
 }
 

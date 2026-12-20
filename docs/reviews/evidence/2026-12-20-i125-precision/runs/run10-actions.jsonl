@@ -1,0 +1,31 @@
+{"ns": 6034451739415, "event": "start", "pid": 24941, "argv": ["/usr/bin/sway", "-c", "/tmp/ev/harness/sway.conf"]}
+{"ns": 6034509077353, "event": "start", "pid": 24945, "argv": ["/tmp/ev/editor-p12", "/tmp/ev/proj4"]}
+{"ns": 6035605647979, "event": "ready"}
+{"ns": 6036416810459, "event": "cmd", "line": "key Escape"}
+{"ns": 6037029058589, "event": "cmd", "line": "click 1123 266"}
+{"ns": 6038047510573, "event": "cmd", "line": "clickrapid 563 377 Up"}
+{"ns": 6038658436422, "event": "cmd", "line": "shot p-up"}
+{"ns": 6039216368566, "event": "capture", "name": "p-up", "sha256": "53d3b5a8e0ed4ae2c3a20550563b88fd228ede281c54c8ce47feec00e9b4b660"}
+{"ns": 6039282433256, "event": "cmd", "line": "key Escape"}
+{"ns": 6039892671681, "event": "cmd", "line": "click 1123 266"}
+{"ns": 6040907358074, "event": "cmd", "line": "clickrapid 563 377 Down"}
+{"ns": 6041725809181, "event": "cmd", "line": "shot p-down"}
+{"ns": 6042156252304, "event": "capture", "name": "p-down", "sha256": "19f1f37bbf26df7c16d06dd5c8aa104e4bb763dbd1c3357102c806df423d70ba"}
+{"ns": 6042342903606, "event": "cmd", "line": "key Escape"}
+{"ns": 6042952501788, "event": "cmd", "line": "click 1123 266"}
+{"ns": 6043764593875, "event": "cmd", "line": "clickrapid 563 377 5 Down"}
+{"ns": 6044783849563, "event": "cmd", "line": "shot p-5-down"}
+{"ns": 6045219136758, "event": "capture", "name": "p-5-down", "sha256": "2314b47cf34328deed874b94e6eae4dbf37ab33dd677ab82394648bedcaf3a27"}
+{"ns": 6045399795264, "event": "cmd", "line": "key Escape"}
+{"ns": 6046011573257, "event": "cmd", "line": "click 1123 266"}
+{"ns": 6047034367812, "event": "cmd", "line": "clickrapid 563 377 Up Tab"}
+{"ns": 6047857896415, "event": "cmd", "line": "shot p-up-tab"}
+{"ns": 6048296456332, "event": "capture", "name": "p-up-tab", "sha256": "9e9c876b41e33df4fdc381bc1bc840f1bdef765b98fa636d749e18f37feff141"}
+{"ns": 6048467178531, "event": "cmd", "line": "key Escape"}
+{"ns": 6049078638852, "event": "cmd", "line": "click 1123 266"}
+{"ns": 6050097963254, "event": "cmd", "line": "clickrapid 563 377 5"}
+{"ns": 6050723801994, "event": "cmd", "line": "shot p-5"}
+{"ns": 6051277561995, "event": "capture", "name": "p-5", "sha256": "f620c18c477cf577acf6e794e494e4f534a619e7b497d4ba5859a14108fbea3e"}
+{"ns": 6051340756897, "event": "cmd", "line": "quit"}
+{"ns": 6051372586931, "event": "reaped", "pid": 24945, "status": -15}
+{"ns": 6051376151360, "event": "reaped", "pid": 24941, "status": 0}

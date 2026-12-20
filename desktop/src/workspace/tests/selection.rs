@@ -679,11 +679,14 @@ fn keys_before_escape_stay_in_a_field_and_keys_after_it_reach_the_map() {
 
 #[test]
 fn number_fields_keep_a_key_or_paste_sent_with_their_opening_click() {
-    for field in 0..3 {
+    // The brush (field 0) runs in its default tenths and with Exact height; the range takes hundredths.
+    for (field, exact) in [(0, false), (0, true), (1, false), (2, false)] {
+        let fine = field != 0 || exact;
         for wait in [false, true] {
             for paste in [false, true] {
                 let root = tempfile::tempdir().unwrap();
                 let (mut h, _, _) = workspace(root.path());
+                h.state_mut().exact_paint_height = exact;
                 select_hall(&mut h);
                 key(&mut h, Modifiers::COMMAND, egui::Key::C);
                 let at = field_center(&mut h, field);
@@ -707,7 +710,7 @@ fn number_fields_keep_a_key_or_paste_sent_with_their_opening_click() {
                     Modifiers::NONE
                 };
                 h.input_mut().events.push(if paste {
-                    Event::Paste("0.57".into())
+                    Event::Paste(if fine { "0.57" } else { "0.5" }.into())
                 } else {
                     Event::Text("-".into())
                 });
@@ -722,15 +725,22 @@ fn number_fields_keep_a_key_or_paste_sent_with_their_opening_click() {
                 }
                 h.step();
                 if !paste {
-                    h.input_mut().events.push(Event::Text("0.12".into()));
+                    let text = if fine { "0.12" } else { "0.1" };
+                    h.input_mut().events.push(Event::Text(text.into()));
                 }
                 h.run();
                 key(&mut h, Modifiers::NONE, egui::Key::Enter);
                 let editor = h.state();
                 let (lo, hi) = editor.canvas.selecting.range.unwrap();
                 let value = [editor.session.elevation, lo, hi][field].tenths();
-                let case = format!("field {field}, wait {wait}, paste {paste}");
-                assert_eq!(value, if paste { 57 } else { -12 }, "{case}");
+                let case = format!("field {field}, exact {exact}, wait {wait}, paste {paste}");
+                let expected = match (paste, fine) {
+                    (true, true) => 57,
+                    (true, false) => 50,
+                    (false, true) => -12,
+                    (false, false) => -10,
+                };
+                assert_eq!(value, expected, "{case}");
                 assert!(!editor.canvas.selecting.pasting(), "{case}");
             }
         }
@@ -739,7 +749,9 @@ fn number_fields_keep_a_key_or_paste_sent_with_their_opening_click() {
 
 #[test]
 fn number_fields_type_keys_sent_while_held_and_a_drag_drops_them() {
-    for field in 0..3 {
+    // The brush (field 0) runs in its default tenths and with Exact height; the range takes hundredths.
+    for (field, exact) in [(0, false), (0, true), (1, false), (2, false)] {
+        let fine = field != 0 || exact;
         for shortcut in [egui::Key::Delete, egui::Key::X] {
             for timing in [
                 "batched",
@@ -751,6 +763,7 @@ fn number_fields_type_keys_sent_while_held_and_a_drag_drops_them() {
                 for drag in [false, true] {
                     let root = tempfile::tempdir().unwrap();
                     let (mut h, _, _) = workspace(root.path());
+                    h.state_mut().exact_paint_height = exact;
                     select_hall(&mut h);
                     let at = field_center(&mut h, field);
                     h.hover_at(at);
@@ -777,13 +790,16 @@ fn number_fields_type_keys_sent_while_held_and_a_drag_drops_them() {
                     h.input_mut().events.push(Event::Text("-".into()));
                     queue_key(&mut h, egui::Key::Minus);
                     queue_key(&mut h, shortcut);
-                    h.input_mut().events.push(Event::Text("0.12".into()));
+                    let text = if fine { "0.12" } else { "0.1" };
+                    h.input_mut().events.push(Event::Text(text.into()));
                     if matches!(timing, "release later" | "held" | "long hold") {
                         h.step();
                     }
                     elevation_button(&mut h, if drag { far } else { at }, false);
                     h.run();
-                    let case = format!("field {field}, {shortcut:?}, {timing}, drag {drag}");
+                    let case = format!(
+                        "field {field}, exact {exact}, {shortcut:?}, {timing}, drag {drag}"
+                    );
                     let s = &h.state().session;
                     assert_eq!(s.map().dungeon(), &before, "{case}");
                     assert!(!s.can_undo() && s.clipboard().is_none(), "{case}");
@@ -791,7 +807,7 @@ fn number_fields_type_keys_sent_while_held_and_a_drag_drops_them() {
                     assert_eq!(h.ctx.egui_wants_keyboard_input(), typed, "{case}");
                     if typed {
                         key(&mut h, Modifiers::NONE, egui::Key::Enter);
-                        assert_eq!(value(&h), -12, "{case}");
+                        assert_eq!(value(&h), if fine { -12 } else { -10 }, "{case}");
                     } else if !drag {
                         assert_eq!(value(&h), start, "{case}");
                     }

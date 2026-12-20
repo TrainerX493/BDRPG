@@ -1,0 +1,33 @@
+{"ns": 44452459751, "event": "start", "pid": 879, "argv": ["/usr/bin/sway", "-c", "/home/claude/harness/sway.conf"]}
+{"ns": 45866727108, "event": "start", "pid": 885, "argv": ["/home/claude/ev/bin/after-7d685d5", "/home/claude/ev/run1-project", "--map", "1", "--scale", "1"]}
+{"ns": 49464537998, "event": "ready"}
+{"ns": 53794134850, "event": "cmd", "line": "shot 00-open"}
+{"ns": 54182239667, "event": "capture", "name": "00-open", "sha256": "f16f2072061d251a05fbfa2e7efef89fdd11d605544ba053c6bc06d63f75a789"}
+{"ns": 60856383284, "event": "cmd", "line": "click 427 34"}
+{"ns": 61677387891, "event": "cmd", "line": "key A ctrl"}
+{"ns": 62502012036, "event": "cmd", "line": "type 0.45"}
+{"ns": 63330591209, "event": "cmd", "line": "key Enter"}
+{"ns": 63948083550, "event": "cmd", "line": "shot 01-floor-tenths-rejects-0.45"}
+{"ns": 64326593087, "event": "capture", "name": "01-floor-tenths-rejects-0.45", "sha256": "3ea6e43cd1a25d543896f06e89b0002dc05ef080f7b447d5877346b1465869b2"}
+{"ns": 70755760637, "event": "cmd", "line": "click 112 237"}
+{"ns": 71570718987, "event": "cmd", "line": "shot 02-exact-on-retry-hint"}
+{"ns": 71978010420, "event": "capture", "name": "02-exact-on-retry-hint", "sha256": "3c237c9376832835bc0343ddd4faba10075fb12d733554272d5f9eae5427fe92"}
+{"ns": 72183740134, "event": "cmd", "line": "click 427 34"}
+{"ns": 73006638043, "event": "cmd", "line": "key A ctrl"}
+{"ns": 73834753325, "event": "cmd", "line": "type 0.45"}
+{"ns": 74645766040, "event": "cmd", "line": "key Enter"}
+{"ns": 75257418252, "event": "cmd", "line": "click 500 300"}
+{"ns": 76074821942, "event": "cmd", "line": "click 800 600"}
+{"ns": 76893687307, "event": "cmd", "line": "shot 03-exact-paints-0.45"}
+{"ns": 77274708026, "event": "capture", "name": "03-exact-paints-0.45", "sha256": "76579688ce1f851ace704927dbd06a8a22d837d0437491f7625ab775fd4bd209"}
+{"ns": 85052235139, "event": "cmd", "line": "key S ctrl"}
+{"ns": 86076302575, "event": "cmd", "line": "shot 04-save-asks-for-copy"}
+{"ns": 86499138413, "event": "capture", "name": "04-save-asks-for-copy", "sha256": "ca44c9acbaf015ad72a018210539d018bf263af76a5c7326ac3245c2c581d523"}
+{"ns": 91916282743, "event": "cmd", "line": "type graded"}
+{"ns": 92937187254, "event": "cmd", "line": "click 448 414"}
+{"ns": 93758047563, "event": "cmd", "line": "click 1150 600"}
+{"ns": 94373029059, "event": "cmd", "line": "shot 05-saved-copy"}
+{"ns": 94755825249, "event": "capture", "name": "05-saved-copy", "sha256": "059974d7ce656f700fc4cfe52d48bf4b1152d3a18a8cebcc1edb047239e5e6d1"}
+{"ns": 99827728681, "event": "cmd", "line": "quit"}
+{"ns": 99859961619, "event": "reaped", "pid": 885, "status": -15}
+{"ns": 99863726864, "event": "reaped", "pid": 879, "status": 0}
