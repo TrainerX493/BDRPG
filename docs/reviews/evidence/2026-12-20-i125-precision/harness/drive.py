@@ -1,7 +1,7 @@
 """Drive one bdrpg-editor in a private headless Sway from commands in a FIFO.
 
 Usage: drive.py EDITOR OUT_DIR PROJECT_DIR FIFO [editor args...]
-Commands: click X Y | drag X0 Y0 X1 Y1 | rapid KEY... | shifttab | key NAME [ctrl] | type TEXT | shot NAME | wait SECONDS | quit
+Commands: click X Y | drag X0 Y0 X1 Y1 | rapid KEY... | clickrapid X Y KEY... | shifttab | key NAME [ctrl] | type TEXT | shot NAME | wait SECONDS | quit
 """
 import hashlib, io, json, os, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
@@ -96,6 +96,16 @@ try:
                         seat.msg(seat.keyboard, 1, struct.pack("<3I", seat.now(), KEYS[name], state))
                         for name in cmd[1:] for state in (1, 0)))
                     seat.roundtrip(); settle()
+                elif cmd[0] == "clickrapid":
+                    # A click and keys in one write, so they can share one frame.
+                    at = (int(cmd[1]), int(cmd[2]))
+                    seat.pointer_events(("move", at)); time.sleep(0.1)
+                    out_ = b""
+                    for st in (1, 0):
+                        out_ += seat.msg(seat.pointer, 2, struct.pack("<3I", seat.now(), 0x110, st)) + seat.msg(seat.pointer, 4)
+                    out_ += b"".join(seat.msg(seat.keyboard, 1, struct.pack("<3I", seat.now(), KEYS[name], state))
+                        for name in cmd[3:] for state in (1, 0))
+                    seat.send(out_); seat.roundtrip(); settle()
                 elif cmd[0] == "shifttab":
                     seat.raw_key("Shift", 1)
                     seat.send(seat.msg(seat.keyboard, 2, struct.pack("<4I", 1, 0, 0, 0)))
