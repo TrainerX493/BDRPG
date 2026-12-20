@@ -1,0 +1,22 @@
+{"t": 0.001, "event": "start", "argv": ["/usr/bin/sway", "-c", "HARNESS/sway.conf"], "pid": 13954}
+{"t": 0.06, "event": "start", "argv": ["HARNESS/tools/slow.sh", "HARNESS/editor-9b6299b", "RUN/project", "--map", "1", "--scale", "1"], "pid": 13958}
+{"t": 0.14, "event": "capture", "name": "t000", "colors": 6, "sha256": "3abec91d4010337ac818b6938117bef6366bcd06332f85c2c60f5a28787b0000"}
+{"t": 0.685, "event": "capture", "name": "t005", "colors": 6, "sha256": "3abec91d4010337ac818b6938117bef6366bcd06332f85c2c60f5a28787b0000"}
+{"t": 1.245, "event": "capture", "name": "t010", "colors": 5, "sha256": "ac1026b75415f141637184f89ed2b790f8447a7d5059207b302e8fbe4425aa59"}
+{"t": 1.792, "event": "capture", "name": "t015", "colors": 5, "sha256": "ac1026b75415f141637184f89ed2b790f8447a7d5059207b302e8fbe4425aa59"}
+{"t": 2.336, "event": "capture", "name": "t020", "colors": 5, "sha256": "ac1026b75415f141637184f89ed2b790f8447a7d5059207b302e8fbe4425aa59"}
+{"t": 2.884, "event": "capture", "name": "t025", "colors": 5, "sha256": "ac1026b75415f141637184f89ed2b790f8447a7d5059207b302e8fbe4425aa59"}
+{"t": 3.431, "event": "capture", "name": "t030", "colors": 5, "sha256": "ac1026b75415f141637184f89ed2b790f8447a7d5059207b302e8fbe4425aa59"}
+{"t": 3.978, "event": "capture", "name": "t035", "colors": 5, "sha256": "ac1026b75415f141637184f89ed2b790f8447a7d5059207b302e8fbe4425aa59"}
+{"t": 4.522, "event": "capture", "name": "t040", "colors": 5, "sha256": "ac1026b75415f141637184f89ed2b790f8447a7d5059207b302e8fbe4425aa59"}
+{"t": 5.077, "event": "capture", "name": "t045", "colors": 5, "sha256": "ac1026b75415f141637184f89ed2b790f8447a7d5059207b302e8fbe4425aa59"}
+{"t": 5.632, "event": "capture", "name": "t050", "colors": 351, "sha256": "c47afc4119ff236df333f075d10433f5956ecc564713a6f86107268c0415f639"}
+{"t": 6.187, "event": "capture", "name": "t055", "colors": 351, "sha256": "c47afc4119ff236df333f075d10433f5956ecc564713a6f86107268c0415f639"}
+{"t": 6.741, "event": "capture", "name": "t060", "colors": 351, "sha256": "c47afc4119ff236df333f075d10433f5956ecc564713a6f86107268c0415f639"}
+{"t": 7.3, "event": "capture", "name": "t065", "colors": 351, "sha256": "c47afc4119ff236df333f075d10433f5956ecc564713a6f86107268c0415f639"}
+{"t": 7.855, "event": "capture", "name": "t070", "colors": 351, "sha256": "c47afc4119ff236df333f075d10433f5956ecc564713a6f86107268c0415f639"}
+{"t": 8.41, "event": "capture", "name": "t075", "colors": 351, "sha256": "c47afc4119ff236df333f075d10433f5956ecc564713a6f86107268c0415f639"}
+{"t": 8.961, "event": "capture", "name": "t080", "colors": 351, "sha256": "c47afc4119ff236df333f075d10433f5956ecc564713a6f86107268c0415f639"}
+{"t": 9.477, "event": "reaped", "pid": 13958, "status": -15}
+{"t": 9.481, "event": "reaped", "pid": 13954, "status": 0}
+{"t": 9.482, "event": "project unchanged", "value": true}

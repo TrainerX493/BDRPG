@@ -1,0 +1,38 @@
+DIAG main frame 0 at 0.043
+DIAG main frame 1 at 0.085
+DIAG render waiting 40 of 45 at 0.391
+DIAG main frame 2 at 0.399
+DIAG render waiting 38 of 45 at 0.468
+DIAG main frame 3 at 0.478
+DIAG render waiting 35 of 45 at 0.540
+DIAG main frame 4 at 0.547
+DIAG render waiting 33 of 45 at 0.614
+DIAG main frame 5 at 0.621
+DIAG render waiting 32 of 45 at 0.686
+DIAG main frame 6 at 0.688
+DIAG render waiting 31 of 45 at 0.763
+DIAG main frame 7 at 0.770
+DIAG render waiting 30 of 45 at 0.835
+DIAG main frame 8 at 0.844
+DIAG render waiting 27 of 45 at 0.955
+DIAG main frame 9 at 0.964
+DIAG render waiting 25 of 45 at 1.037
+DIAG main frame 10 at 1.049
+DIAG render waiting 22 of 45 at 1.124
+DIAG main frame 11 at 1.134
+DIAG render waiting 19 of 45 at 1.201
+DIAG main frame 12 at 1.211
+DIAG render waiting 17 of 45 at 1.294
+DIAG main frame 13 at 1.309
+DIAG render waiting 16 of 45 at 1.373
+DIAG main frame 14 at 1.378
+DIAG render waiting 15 of 45 at 1.467
+DIAG main frame 15 at 1.475
+DIAG render waiting 14 of 45 at 1.546
+DIAG main frame 16 at 1.566
+DIAG render waiting 12 of 45 at 1.649
+DIAG render waiting 12 of 45 at 1.715
+DIAG main frame 17 at 5.016
+DIAG render waiting 0 of 45 at 5.096
+DIAG main frame 18 at 10.012
+DIAG render waiting 0 of 45 at 10.085
