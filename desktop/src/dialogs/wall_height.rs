@@ -919,8 +919,24 @@ fn inspector_button_opens_named_wall_height_dialog_and_applies_one_revision() {
     }
 }
 
+#[cfg(test)]
+enum AfterUndo {
+    SwitchMaps,
+    CancelDrafts,
+}
+
 #[test]
 fn wall_height_apply_and_keyboard_history_follow_the_open_map() {
+    wall_height_history(AfterUndo::SwitchMaps);
+}
+
+#[test]
+fn canceling_wall_height_preserves_pending_redo() {
+    wall_height_history(AfterUndo::CancelDrafts);
+}
+
+#[cfg(test)]
+fn wall_height_history(after_undo: AfterUndo) {
     use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
     use bdrpg::project::MapId;
     use bdrpg::spatial::{Cell, Side};
@@ -1054,25 +1070,28 @@ fn wall_height_apply_and_keyboard_history_follow_the_open_map() {
     let applied = (1, true, (true, false));
     let undone = (0, false, (false, true));
     let change = "Change wall height…";
+    let enter_height = |h: &mut Harness<'_, Editor>, height: &str| {
+        assert!(!h.get_by_label(change).accesskit_node().is_disabled());
+        h.get_by_role_and_label(Role::Button, change).click();
+        h.run();
+        draft(h, "1.2");
+        h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+        h.run();
+        assert!(h
+            .get_by_role_and_label(Role::SpinButton, FIELD)
+            .is_focused());
+        h.key_press(Key::End);
+        for _ in 0..5 {
+            h.key_press(Key::Backspace);
+        }
+        h.event(Event::Text(height.into()));
+        h.run();
+        draft(h, height);
+        assert!(!h.get_by_label("Apply").accesskit_node().is_disabled());
+    };
     h.run();
     observe(&h, "loaded", (target, target), fresh);
-    assert!(!h.get_by_label(change).accesskit_node().is_disabled());
-    h.get_by_role_and_label(Role::Button, change).click();
-    h.run();
-    draft(&h, "1.2");
-    h.get_by_role_and_label(Role::SpinButton, FIELD).click();
-    h.run();
-    assert!(h
-        .get_by_role_and_label(Role::SpinButton, FIELD)
-        .is_focused());
-    h.key_press(Key::End);
-    for _ in 0..5 {
-        h.key_press(Key::Backspace);
-    }
-    h.event(Event::Text("1.5".into()));
-    h.run();
-    draft(&h, "1.5");
-    assert!(!h.get_by_label("Apply").accesskit_node().is_disabled());
+    enter_height(&mut h, "1.5");
     observe(&h, "draft only", (target, target), fresh);
 
     h.get_by_role_and_label(Role::Button, "Apply").click();
@@ -1088,43 +1107,69 @@ fn wall_height_apply_and_keyboard_history_follow_the_open_map() {
     h.run();
     observe(&h, "Undo", (target, target), undone);
 
-    let row = h.get_by_role_and_label(Role::Button, "16  Height Control");
-    row.click();
-    row.click();
-    h.run();
-    observe(&h, "opened control", (control, control), undone);
-    h.get_by_role_and_label(Role::Button, "7  Height Target")
-        .click();
-    h.run();
-    observe(&h, "inspected only", (control, target), undone);
-    assert!(h.get_by_label(change).accesskit_node().is_disabled());
-    h.get_by_label("Wall height: 1.2 (3.000 m)").click();
-    h.run();
-    h.key_press_modifiers(redo, Key::Z);
-    h.run();
-    assert_eq!(
-        delivered.borrow().as_slice(),
-        &[(target, false), (control, true)]
-    );
-    observe(&h, "Redo on control", (control, target), undone);
+    let expected: &[_] = match after_undo {
+        AfterUndo::SwitchMaps => {
+            let row = h.get_by_role_and_label(Role::Button, "16  Height Control");
+            row.click();
+            row.click();
+            h.run();
+            observe(&h, "opened control", (control, control), undone);
+            h.get_by_role_and_label(Role::Button, "7  Height Target")
+                .click();
+            h.run();
+            observe(&h, "inspected only", (control, target), undone);
+            assert!(h.get_by_label(change).accesskit_node().is_disabled());
+            h.get_by_label("Wall height: 1.2 (3.000 m)").click();
+            h.run();
+            h.key_press_modifiers(redo, Key::Z);
+            h.run();
+            assert_eq!(
+                delivered.borrow().as_slice(),
+                &[(target, false), (control, true)]
+            );
+            observe(&h, "Redo on control", (control, target), undone);
 
-    h.get_by_role_and_label(Role::Button, "7 · Height Target")
-        .click();
-    h.run();
-    observe(&h, "returned to target", (target, target), undone);
+            h.get_by_role_and_label(Role::Button, "7 · Height Target")
+                .click();
+            h.run();
+            observe(&h, "returned to target", (target, target), undone);
+            &[(target, false), (control, true), (target, true)]
+        }
+        AfterUndo::CancelDrafts => {
+            let mut cancel = |phase, dismiss: fn(&Harness<'_, Editor>)| {
+                enter_height(&mut h, "1.7");
+                observe(&h, "draft with Redo pending", (target, target), undone);
+                dismiss(&h);
+                h.run();
+                assert!(h.state().dialog.is_none(), "{phase}");
+                observe(&h, phase, (target, target), undone);
+            };
+            cancel("Cancel", |h| {
+                h.get_by_role_and_label(Role::Button, "Cancel").click()
+            });
+            cancel("Escape", |h| h.key_press(Key::Escape));
+            cancel("outside click", |h| {
+                h.get_by_label("Wall height: 1.2 (3.000 m)").click()
+            });
+            &[(target, false), (target, true)]
+        }
+    };
     h.key_press_modifiers(redo, Key::Z);
     h.run();
     observe(&h, "Redo on target", (target, target), applied);
-    assert_eq!(
-        delivered.borrow().as_slice(),
-        &[(target, false), (control, true), (target, true)]
-    );
+    assert_eq!(delivered.borrow().as_slice(), expected);
 
     h.get_by_role_and_label(Role::Button, change).click();
     h.run();
     draft(&h, "1.5");
     assert!(h.get_by_label("Apply").accesskit_node().is_disabled());
     observe(&h, "reopened dialog", (target, target), applied);
+    if let AfterUndo::CancelDrafts = after_undo {
+        h.get_by_role_and_label(Role::Button, "Cancel").click();
+        h.run();
+        assert!(h.state().dialog.is_none());
+        observe(&h, "Cancel with Undo pending", (target, target), applied);
+    }
     assert_eq!(std::fs::read(manifest).unwrap(), seed);
 }
 

@@ -65,6 +65,18 @@ impl ProjectMap {
         self.history.retained_undo_depth()
     }
 
+    /// The iterators yield Undo snapshots oldest first and Redo snapshots in replay order.
+    #[cfg(feature = "retained-history-test-observer")]
+    #[doc(hidden)]
+    pub fn retained_snapshots_for_test(
+        &self,
+    ) -> (
+        impl ExactSizeIterator<Item = &Dungeon> + '_,
+        impl ExactSizeIterator<Item = &Dungeon> + '_,
+    ) {
+        self.history.retained_snapshots_for_test()
+    }
+
     pub fn start_facing_editable(&self) -> bool {
         self.metadata.start_facing_editable()
     }

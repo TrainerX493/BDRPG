@@ -69,6 +69,10 @@ fn a_pitch_change_keeps_supported_arrival_through_a_side_landing_round_trip() {
     let leaving = [turn, seam_high, seam_low, landing];
     let returning = [landing, seam_low, seam_high, turn];
     let climbing = [turn, crest_level, crest];
+    // These two downhill legs follow the same footprint-support geometry
+    // in reverse: the uphill edge still carries the standing body.
+    let descending_to_turn = [crest, crest_level, turn];
+    let descending_to_toe = [turn, east_break, toe];
 
     let mut edits = vec![
         Edit::SetDimensions(Dimensions {
@@ -108,6 +112,8 @@ fn a_pitch_change_keeps_supported_arrival_through_a_side_landing_round_trip() {
         (TURN, LANDING, leaving.as_slice()),
         (LANDING, TURN, returning.as_slice()),
         (TURN, CREST, climbing.as_slice()),
+        (CREST, TURN, descending_to_turn.as_slice()),
+        (TURN, TOE, descending_to_toe.as_slice()),
     ];
     for (from, to, expected) in sequence {
         let id = LinkId::Neighbor(from, to);

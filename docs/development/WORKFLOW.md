@@ -52,7 +52,7 @@ cargo fetch --locked        # the suite runs offline
 
 Any user-local `CARGO_HOME` and `RUSTUP_HOME` work; these are the ones the development host uses. If a shell reports `cargo: command not found`, `$CARGO_HOME/bin` isn't on its PATH: run the exports again or add them to your shell profile. `tools/verify.sh` finds Cargo through `CARGO_HOME`, or `~/.cargo` when it is unset.
 
-Memory: run one Cargo command at a time with `CARGO_BUILD_JOBS=2`, and run stress probes under a cap (`systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- <cmd>`, so the kernel kills the probe, not the session). Concurrent Bevy builds and an unbounded probe each pushed swap past 90% on 2026-12-10, and systemd-oomd ended the agent's whole session both times.
+Memory: run one Cargo command at a time with `CARGO_BUILD_JOBS=4`, and run stress probes under a cap (`systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- <cmd>`, so the kernel kills the probe, not the session). Concurrent Bevy builds and an unbounded probe each pushed swap past 90% on 2026-12-10, and systemd-oomd ended the agent's whole session both times.
 
 To launch each part:
 

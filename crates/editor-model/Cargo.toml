@@ -7,3 +7,6 @@ publish = false
 # The project format is native only, so the crate is empty on wasm.
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 bdrpg = { path = "../.." }
+
+[target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
+bdrpg = { path = "../..", features = ["retained-history-test-observer"] }
