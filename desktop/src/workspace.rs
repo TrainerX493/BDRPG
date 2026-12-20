@@ -4435,7 +4435,7 @@ mod tests {
                     .size()
                     .x
             };
-            let sized = text_width("−12.00") + 2. * padding;
+            let sized = text_width("-12.00") + 2. * padding;
             // Before 2026-12-20 the field was sized for the lowest stored height.
             let old = (text_width("−3276.80") + 2. * padding).max(style.spacing.interact_size.x);
             for (tenths, shown) in [(0, "0.0"), (-117, "-1.17"), (120, "1.2"), (-120, "-1.2")] {

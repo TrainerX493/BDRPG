@@ -174,8 +174,8 @@ pub(super) fn band_label(level: Elevation) -> String {
 
 /// The widest number the Elevation field is sized for (owner, 2026-12-20):
 /// −12.0 in tenths and −12.00 with Exact height, so switching modes keeps
-/// one width.
-const FIELD_SIZED_FOR: &str = "−12.00";
+/// one width. The field shows an ASCII hyphen for a negative height.
+const FIELD_SIZED_FOR: &str = "-12.00";
 
 // A wrapped toolbar moves the grid under a press that commits a height.
 // The field fits −12.00, which covers every editable height in either mode,
