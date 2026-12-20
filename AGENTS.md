@@ -1,14 +1,14 @@
 # Working on the BDRPG World Editor
 
-Preserve the native Rust kernel, both cardinal fixtures and the browser workshop. Read the [approved Master Development Directive](docs/MASTER-DEVELOPMENT-DIRECTIVE.md) in full. It supersedes conflicting Initial Directive and workshop requirements. Read the [Independent Reviewer Prompt](docs/INDEPENDENT-REVIEWER-PROMPT.md) and give it to every independent implementation reviewer. Use the [decision register](docs/DESIGN-DECISIONS.md) for the evidence behind each decision and the [audit register](docs/AUDIT-FOLLOW-UP.md) for outstanding work.
+The [Master Development Directive](docs/MASTER-DEVELOPMENT-DIRECTIVE.md) sets what to build. Owner decisions in the [decision register](docs/DESIGN-DECISIONS.md) amend it and win where the two differ. Read the Master sections your task touches; §20's kickoff steps of 2026-12-04 are done; its report at the end of each checkpoint still applies. The [development workflow](docs/development/WORKFLOW.md) sets how work moves from requirement to merge, and wins over the Master's process sections (§15–§17). Skills support these rules; they do not replace them.
 
-- Keep construction, graph connectivity, physical space, runtime permissions and camera presentation independent. Use commands for authored changes and a compiled revision for exploration. Keep games and the GUI outside the authoritative model.
-- Preserve the workshop's historical files, eight-direction brushes and movement behavior as compatibility fixtures. Use the Master’s integer displacement vectors on a configurable subgrid for directional construction. Nominal compass labels do not determine geometric endpoints.
-- Read the [data model](docs/DATA-MODEL.md) and [architecture](docs/ARCHITECTURE.md) before changing spatial contracts or persistence. The lead owns these contracts, persistence and integration. Label cardinal records by version and preserve IDs during migration.
-- Follow the [roadmap](docs/ROADMAP.md) and [test plan](docs/TEST-PLAN.md). Use the [UI workflow](docs/UI.md) for editor changes and the [Bend feasibility gate](docs/FORMAL-VERIFICATION.md) for proof claims.
-- **Every coherent implementation task requires independent review before completion.** Give a separate review agent the change, its acceptance criteria and reproducible checks. Request findings on correctness, edge cases, clarity, architecture, performance, tests, formal claims, usability and observable visual behavior where applicable. Record findings and evidence, fix defects, and submit corrections for independent reinspection. Require the prompt’s severity, evidence, remedy and verdict. Critical and High findings block integration. Correct Medium findings or document the justification for deferral. Identify unavailable evidence and record a recoverable checkpoint.
-
-Follow the [development workflow](docs/development/WORKFLOW.md) from requirement to integration. Skills support these rules; they do not replace them.
+- Preserve the native Rust kernel, the two cardinal fixtures ([Cardinal](fixtures/cardinal.rs) and [Archive](fixtures/door_and_shortcut.rs)) and the Browser Workshop, whose historical files, eight-direction brushes and movement stay as compatibility fixtures ([ADR 0015](docs/adr/0015-browser-workshop-compatibility-fixture.md)).
+- Keep the GUI and games outside the authoritative model, make authored changes through commands, and preserve IDs through migrations. Before changing the kernel, spatial contracts or persistence, read the [data model](docs/DATA-MODEL.md), the [architecture](docs/ARCHITECTURE.md) and the [ADRs](docs/adr/). The lead, the planning agent the owner works with outside this repository, owns these contracts and persistence: change them only as your brief allows. Test-only code that is off in normal builds is not a contract change: it needs independent review, not owner approval.
+- Trace each task to a Master section, [roadmap](docs/ROADMAP.md) milestone or [test-plan](docs/TEST-PLAN.md) case. Read the [editor UI](docs/UI.md) before changing the editor's layout or controls, and the [Bend feasibility gate](docs/FORMAL-VERIFICATION.md) before making a proof claim.
+- **Every change to code, tests, fixtures or the contract docs (the Master, data model, architecture and ADRs) needs an independent review before it counts as done.** Typo and link fixes don't. Give a fresh reviewer the [reviewer prompt](docs/INDEPENDENT-REVIEWER-PROMPT.md), the change, its acceptance criteria and the checks. [WORKFLOW § Independent review](docs/development/WORKFLOW.md#independent-review) sets what blocks and what gets rechecked.
+- Follow [WORKFLOW § Developer setup](docs/development/WORKFLOW.md#developer-setup) for builds: Cargo under `~/.cache/bdrpg/cargo`, one Cargo command at a time with `CARGO_BUILD_JOBS=4`, and stress probes under the `systemd-run` memory cap. Concurrent builds have gotten the agent's whole session killed.
+- Work in a worktree under `~/.cache/bdrpg/worktrees/`, not the main checkout; `review-*` and `probe-*` names in `~/.cache/bdrpg/` are reserved for disposable scratch. Commit, push and open draft PRs without asking. Merge once the required review and any reinspection have passed (PASS or PASS WITH FOLLOW-UPS; REVIEW INCOMPLETE blocks except for owner-only checks filed in a flagged `ready-for-human` issue), every Critical and High finding is fixed, every Medium is fixed or deferred in writing, and CI is green. Clean up branches as [WORKFLOW § Checkpoints](docs/development/WORKFLOW.md#checkpoints) says. Pushing branches and posting to this repository's PRs, issues and `z-stack-evidence` branch is normal work, not publication. The repository is public, so check everything you post for secrets and personal data first.
+- Stop only for something the owner must do or decide, and name it at the top of your report. If nothing is needed from the owner, carry on to the next step.
 
 ## Agent skills
 
@@ -18,13 +18,11 @@ Issues and specs live in GitHub Issues for TrainerX493/BDRPG, via the `gh` CLI. 
 
 ### Triage labels
 
-The five canonical labels are used verbatim: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+Each issue gets `bug` or `enhancement` and one state label, used verbatim: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human` or `wontfix`. See `docs/agents/triage-labels.md`.
 
 ### Evidence (Z-Stack)
 
-Unresolved UI choices, before/after evidence, PR evidence and editor audits follow the [Z-Stack evidence policy](docs/agents/z-stack.md). It supplements the mandatory independent review and never replaces it.
-
-To check a change in the running desktop editor (screenshots, keys, mouse input), use its opt-in remote control: see [docs/agents/remote-control.md](docs/agents/remote-control.md).
+Unresolved UI choices, before/after evidence, PR evidence and editor audits follow the [Z-Stack evidence policy](docs/agents/z-stack.md). Run native editor checks on a private headless Sway display ([choosing a check](docs/agents/z-stack.md#choosing-a-native-editor-check)), and use the owner's desktop only when the owner asks. [Remote control](docs/agents/remote-control.md) drives the editor through Bevy messages, not OS input: use it for state and screenshots, never as a real-input check.
 
 ### Domain docs
 

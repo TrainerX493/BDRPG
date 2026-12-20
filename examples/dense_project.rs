@@ -1,5 +1,6 @@
 //! Write a new project holding one filled square map with exterior walls, for editor benches.
-//! cargo run --release --example dense_project -- NEW_DIR [SIZE]  (SIZE defaults to 128)
+//! cargo run --release --example dense_project -- NEW_DIR [SIZE] [--reference]
+//! SIZE defaults to 128. --reference adds the same map again as map 2, to bench a comparison.
 #[cfg(not(target_family = "wasm"))]
 #[path = "../fixtures/dense.rs"]
 mod dense;
@@ -16,8 +17,14 @@ fn run() -> Result<(), String> {
     use bdrpg::project::Project;
     use std::path::PathBuf;
 
-    let mut args = std::env::args_os().skip(1);
-    let directory = PathBuf::from(args.next().ok_or("Usage: dense_project NEW_DIR [SIZE]")?);
+    let usage = "Usage: dense_project NEW_DIR [SIZE] [--reference]";
+    let mut args: Vec<_> = std::env::args_os().skip(1).collect();
+    let reference = args.last().is_some_and(|arg| arg == "--reference");
+    if reference {
+        args.pop();
+    }
+    let mut args = args.into_iter();
+    let directory = PathBuf::from(args.next().ok_or(usage)?);
     let size: i32 = match args.next() {
         Some(arg) => arg
             .to_str()
@@ -26,14 +33,27 @@ fn run() -> Result<(), String> {
             .ok_or("SIZE must be a whole number from 1 to 1024")?,
         None => 128,
     };
+    if args.next().is_some() {
+        return Err(usage.into());
+    }
     let mut project = Project::default();
     project
         .add_map(format!("Dense {size}x{size}"), dense::map(size))
         .map_err(|e| e.to_string())?;
+    if reference {
+        project
+            .add_map(format!("Dense {size}x{size} reference"), dense::map(size))
+            .map_err(|e| e.to_string())?;
+    }
     std::fs::create_dir(&directory).map_err(|e| format!("{}: {e}", directory.display()))?;
     project.save(&directory).map_err(|e| e.to_string())?;
+    let second = if reference {
+        format!(" and map 2 (Dense {size}x{size} reference)")
+    } else {
+        String::new()
+    };
     println!(
-        "Created {} with map 1 (Dense {size}x{size})",
+        "Created {} with map 1 (Dense {size}x{size}){second}",
         directory.display()
     );
     Ok(())
