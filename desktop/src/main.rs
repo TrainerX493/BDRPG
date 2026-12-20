@@ -526,7 +526,8 @@ struct PipelinesPending(Arc<AtomicBool>);
 
 /// Keeps drawing while render pipelines compile in the background (#248).
 ///
-/// The editor waits for input between frames, and Bevy otherwise wakes it only every 5 seconds.
+/// The editor waits for input between frames. Bevy otherwise wakes it every 5 seconds while
+/// focused and every 60 seconds while unfocused.
 /// A frame drawn before a pipeline is ready can be all black. If the startup frames end before the
 /// last pipeline is ready, that black frame stayed on screen until the next wake-up: several
 /// seconds on slow shader compilers.
