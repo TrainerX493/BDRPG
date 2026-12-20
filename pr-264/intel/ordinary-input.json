@@ -1,0 +1,55 @@
+{
+  "candidate_tree": "4aee9fb6013b4b300ff02c13decd4e220eb57472",
+  "editor_sha256": "62759b83bfc9c9c4b3a33f06a5a5d228548c8f50da3a042f80957f6a06c05719",
+  "fixture": "Disposable Lantern Abbey map 1",
+  "fixture_sha256_before_and_after": "04c7da1d5e1d49851e3a2c9ce7933406ac0b6966a0de1bb89bfa7f5fa5704147",
+  "renderer": {
+    "editor": "Intel Iris Xe Vulkan",
+    "private_headless_sway": "Intel Iris Xe GLES2"
+  },
+  "initial_complete_image_identical_to_input_free_observation_sha256": "5915050fcc2d4ae5e270c0b4d8632baa009fefd86c0778b22964e391eacb66df",
+  "tiles": [
+    158,
+    159,
+    159,
+    159
+  ],
+  "revision": [
+    0,
+    1,
+    1,
+    1
+  ],
+  "saved_on_screen": [
+    true,
+    false,
+    false,
+    false
+  ],
+  "pan_translation_pixels": [
+    80,
+    36
+  ],
+  "pan_aligned_crop_average_difference": 0.0,
+  "vertical_grid_pitch_pixels": [
+    26,
+    32
+  ],
+  "run_receipt_sha256": "0794b1846edb54ee4f2c8a7ac3362985c7d4b6e3cc8942d52cae957ab9ff195f",
+  "trace_sha256": "484986658e09115a2844fb0c4a38ee99d9521078e88ffa157f37dea34ca467df",
+  "exit": 0,
+  "images": {
+    "painted": {
+      "filename": "smoke-painted.png",
+      "sha256": "b8fed174d87c351a2cacceeb93fb55579bebe42d08cfb938c6191d7324365441"
+    },
+    "panned": {
+      "filename": "smoke-panned.png",
+      "sha256": "af873f10e13bee968c30562014a0045b1e5af1056243db71e3e640e8b6aa4e6b"
+    },
+    "zoomed": {
+      "filename": "smoke-zoomed.png",
+      "sha256": "ad8babd292c0050f98df838792232dfdf926d36a8b2b740c6f2f54263499b46d"
+    }
+  }
+}

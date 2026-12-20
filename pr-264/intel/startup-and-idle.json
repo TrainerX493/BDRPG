@@ -1,0 +1,164 @@
+{
+  "issue": 248,
+  "pr": 264,
+  "tested_commit": "f487fe78d9c347c963505bcec0935a125bfd6170",
+  "tested_tree": "4aee9fb6013b4b300ff02c13decd4e220eb57472",
+  "stock_source": "b96ff84e7d97ab7979c84aab5b146eac9f350e6a",
+  "binary_sha256": {
+    "before": "d9f294a7e9b0baf5506251b8e1b5fef82d0f5bafbf2f0e103bbaff8ba713f311",
+    "after": "62759b83bfc9c9c4b3a33f06a5a5d228548c8f50da3a042f80957f6a06c05719"
+  },
+  "fixture": "Disposable Lantern Abbey, map 1",
+  "fixture_sha256": "04c7da1d5e1d49851e3a2c9ce7933406ac0b6966a0de1bb89bfa7f5fa5704147",
+  "graphic_stack": {
+    "editor": "Intel Iris Xe / Mesa Vulkan",
+    "private_headless_sway": "Intel Iris Xe / Mesa GLES2"
+  },
+  "display": {
+    "width": 1280,
+    "height": 720,
+    "scale": 1
+  },
+  "input": "none",
+  "notes": "Times are from process launch to first sampled complete frame, not exact presentation timestamps. The observed idle interval contains no captures or input.",
+  "raw_match_receipt_sha256": "965305a01c1f019f1cf7b790dd19006d58a763dbde044e00e0bb26bbd8794adc",
+  "captures": [
+    {
+      "target": 2.8,
+      "sample_start": 2.80009,
+      "sample_end": 2.84112,
+      "nonblack_fraction": 0.0,
+      "sha256": "7efdbbfeb59ec43fc9584c5027bfb5a906d7980f68ffa20f617083617c6cf574",
+      "file": "intel-stock-2.8s.png",
+      "run": "before-1-cold"
+    },
+    {
+      "target": 2.8,
+      "sample_start": 2.80009,
+      "sample_end": 2.87483,
+      "nonblack_fraction": 0.24486,
+      "sha256": "5915050fcc2d4ae5e270c0b4d8632baa009fefd86c0778b22964e391eacb66df",
+      "file": "intel-candidate-2.8s.png",
+      "run": "after-1-cold"
+    },
+    {
+      "target": 7.4,
+      "sample_start": 7.40008,
+      "sample_end": 7.43707,
+      "nonblack_fraction": 0.24486,
+      "sha256": "5915050fcc2d4ae5e270c0b4d8632baa009fefd86c0778b22964e391eacb66df",
+      "file": "intel-stock-7.4s.png",
+      "run": "before-1-cold"
+    }
+  ],
+  "runs": [
+    {
+      "arm": "before-1-cold",
+      "shader_cache": "fresh directory",
+      "first_focused_sample_s": 2.44462,
+      "first_complete_sample_start_s": 7.40008,
+      "first_complete_sample_end_s": 7.43707,
+      "previous_sample_end_s": 7.23984,
+      "previous_sample_black": true,
+      "idle_s": 8.2502,
+      "editor_cpu_s": 0.01,
+      "compositor_cpu_s": 0.0,
+      "fixture_bytes_unchanged": true
+    },
+    {
+      "arm": "after-1-cold",
+      "shader_cache": "fresh directory",
+      "first_focused_sample_s": 2.44582,
+      "first_complete_sample_start_s": 2.80009,
+      "first_complete_sample_end_s": 2.87483,
+      "previous_sample_end_s": 2.65524,
+      "previous_sample_black": true,
+      "idle_s": 8.2503,
+      "editor_cpu_s": 0.01,
+      "compositor_cpu_s": 0.0,
+      "fixture_bytes_unchanged": true
+    },
+    {
+      "arm": "after-2-cold",
+      "shader_cache": "fresh directory",
+      "first_focused_sample_s": 2.44701,
+      "first_complete_sample_start_s": 2.60012,
+      "first_complete_sample_end_s": 2.65733,
+      "previous_sample_end_s": 2.44701,
+      "previous_sample_black": true,
+      "idle_s": 8.2503,
+      "editor_cpu_s": 0.01,
+      "compositor_cpu_s": 0.0,
+      "fixture_bytes_unchanged": true
+    },
+    {
+      "arm": "before-2-cold",
+      "shader_cache": "fresh directory",
+      "first_focused_sample_s": 2.4561,
+      "first_complete_sample_start_s": 2.40008,
+      "first_complete_sample_end_s": 2.4561,
+      "previous_sample_end_s": 2.22842,
+      "previous_sample_black": true,
+      "idle_s": 8.2503,
+      "editor_cpu_s": 0.01,
+      "compositor_cpu_s": 0.0,
+      "fixture_bytes_unchanged": true
+    },
+    {
+      "arm": "before-3-cold",
+      "shader_cache": "fresh directory",
+      "first_focused_sample_s": 2.45578,
+      "first_complete_sample_start_s": 2.6001,
+      "first_complete_sample_end_s": 2.63414,
+      "previous_sample_end_s": 2.45578,
+      "previous_sample_black": true,
+      "idle_s": 8.2502,
+      "editor_cpu_s": 0.01,
+      "compositor_cpu_s": 0.0,
+      "fixture_bytes_unchanged": true
+    },
+    {
+      "arm": "after-3-cold",
+      "shader_cache": "fresh directory",
+      "first_focused_sample_s": 2.45563,
+      "first_complete_sample_start_s": 2.80009,
+      "first_complete_sample_end_s": 2.84939,
+      "previous_sample_end_s": 2.64937,
+      "previous_sample_black": true,
+      "idle_s": 8.2502,
+      "editor_cpu_s": 0.01,
+      "compositor_cpu_s": 0.0,
+      "fixture_bytes_unchanged": true
+    },
+    {
+      "arm": "after-3-warm",
+      "shader_cache": "same arm's previous directory",
+      "first_focused_sample_s": 2.43319,
+      "first_complete_sample_start_s": 2.40011,
+      "first_complete_sample_end_s": 2.43319,
+      "previous_sample_end_s": 2.23361,
+      "previous_sample_black": true,
+      "idle_s": 8.2503,
+      "editor_cpu_s": 0.01,
+      "compositor_cpu_s": 0.0,
+      "fixture_bytes_unchanged": true
+    },
+    {
+      "arm": "before-3-warm",
+      "shader_cache": "same arm's previous directory",
+      "first_focused_sample_s": 2.44058,
+      "first_complete_sample_start_s": 7.40021,
+      "first_complete_sample_end_s": 7.42685,
+      "previous_sample_end_s": 7.22709,
+      "previous_sample_black": true,
+      "idle_s": 8.2502,
+      "editor_cpu_s": 0.02,
+      "compositor_cpu_s": 0.0,
+      "fixture_bytes_unchanged": true
+    }
+  ],
+  "stock_compiled_revision": "7fa68c970f32743d5dec88803e37128b162d71db",
+  "stock_compiled_tree": "8c574a49cb6123089d8afa5bda97d9c93abb1957",
+  "integration_source_commit": "5719230eebec0cd4ff47fe75440f64428115f766",
+  "stock_current_master_build_inputs": "Identical desktop, model, kernel, fixtures, build and lock inputs; newer master only changed documentation and independent proof-toolchain records."
+}
