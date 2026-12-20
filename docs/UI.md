@@ -21,7 +21,7 @@ These steps describe the planned workflow. For a tour of the current native edit
 
 Proposed map layers include footprints, boundaries, elevation coloring, connectors, entities, annotations and an optional graph overlay. Use the inspector to distinguish overlapping surfaces by elevation and ID. A text component may hold literal or localized content, an anchor, display mode and trigger. Start with interaction-triggered text. Proximity, facing, styling and timed dismissal are proposals.
 
-For native controls, use left-drag to paint and right-click for the Quick Tool Palette. Scroll over Map View or middle-drag to pan. Hold Ctrl while scrolling (Cmd on macOS) to zoom around the pointer. Reserve Map View right-click for the palette, except while placing a copy, when it turns the copy a quarter turn right ([owner, #46](https://github.com/TrainerX493/BDRPG/issues/46)). Single-cell and rectangular sampling wait for P5 ([owner clarification](https://github.com/TrainerX493/BDRPG/issues/28#issuecomment-7654200903)). Aligned read-only comparison overlays and Front/Side/Top cycling are still planned. See [Master §7](MASTER-DEVELOPMENT-DIRECTIVE.md#7-editor-workflow).
+For native controls, use left-drag to paint and right-click for the Quick Tool Palette. Scroll over Map View or middle-drag to pan. Hold Ctrl while scrolling (Cmd on macOS) to zoom around the pointer. Reserve Map View right-click for the palette, except while placing a copy, when it turns the copy a quarter turn right ([owner, #46](https://github.com/TrainerX493/BDRPG/issues/46)). Single-cell and rectangular sampling wait for P5 ([owner clarification](https://github.com/TrainerX493/BDRPG/issues/28#issuecomment-7654200903)). [Comparison overlays](#compare-two-maps) are read-only. Front/Side/Top cycling is still planned. See [Master §7](MASTER-DEVELOPMENT-DIRECTIVE.md#7-editor-workflow).
 
 ## Native editor
 
@@ -135,6 +135,27 @@ Click **×** on an inactive tab to close the tab without deleting the map. Closi
 The + button adds a map. Right-click a map to open, rename or delete it, or to add one. Adding, renaming and deleting maps are not undo steps: they reach the project file when you save. A project keeps at least one map, and a deleted map's ID is never reused.
 
 The status bar shows the open map, its revision, whether the project has unsaved changes and whether a preview could start from the map's start floor and, after a refused Reload, why Preview kept the earlier map. When the bar is crowded, that reason shortens first; hover it to read it whole, with the way out. Undoing a paint made since the last save still shows unsaved changes, because the painted floor's ID stays used and saving would record that.
+
+### Compare two maps
+
+Show another map of the project under the one you're editing, for example the floor above, to line up stairs and rooms. Choose **View → Compare with map** and pick a map by its ID and name, or right-click a row in Map List and choose **Compare with this map**. The reference doesn't need its own tab.
+
+The reference appears in blue, with a diagonal hatch on its floors when you're zoomed in and dashed edges around them. Its fill sits under your own floors, so it shows only where your map has none and never tints them. Its edges and walls sit above your floors and under your walls and brush. Its walls are solid, generated walls dashed, openings dotted and doors marked at each end. A legend in the Map View's lower right names the active map and the reference, in the colours they're drawn in, and which reference heights are shown and where they land.
+
+The **Reference** bar under the tool options controls it:
+
+- **Reference:** swap in another map. The offset resets and the display choices stay.
+- **Show** and **Opacity:** hide the reference or fade it, without losing its alignment.
+- **X**, **Z** and **Height:** move the reference in whole cells and in elevations to 0.01. **Reset** returns it to the maps' shared origin. Your brush keeps its own elevation.
+- **Layers:** turn reference floors or walls, doors and openings off, show floors as outlines only, or hide the legend. Generated walls follow **View → Generated walls**.
+- **Heights that land on this band** shows the reference heights that the height offset moves into the band you're viewing. **Reference band** shows one of the reference's own bands instead.
+- **×** or **View → Stop comparing** ends the comparison.
+
+The reference is only drawn. Painting, erasing, fills, walls, inspection, Preview and navigation behave as if it weren't there, and changing its settings never marks the project unsaved or adds an undo step. Each map keeps its own comparison while the editor is open, and a tab switch brings it back. Unsaved edits, undo and renames on the reference show at once. Deleting the reference ends the comparison, and opening another project clears all of them. Comparisons are not saved.
+
+If the two maps have different cell widths or elevation steps, the legend names the difference and draws nothing, rather than show the reference at the wrong size. The bar's display controls are greyed out until you choose another reference.
+
+To try it, make the Strata project with `cargo run --example strata_project -- NEW_DIR`. Its B2F Cistern starts at elevation −0.8, and its stairs climb to a landing at 0.4. B1F Gallery starts at 0, so raising it by 0.4 puts its floor on that landing. Its east room is drawn one cell east of the hall it should sit over. Survey Annex uses 3 m cells, so it can't be drawn over either. For a still, add `--compare ID`, and optionally `--compare-offset X,Z,HEIGHT`, `--compare-opacity PERCENT`, `--compare-band follow|N` and `--compare-outline on|off`. Capture flags and comparison sidecars use legacy elevation units, like `--elevation`: enter `--compare-offset 0,0,4` for a displayed offset of 0.4.
 
 ## Camera
 

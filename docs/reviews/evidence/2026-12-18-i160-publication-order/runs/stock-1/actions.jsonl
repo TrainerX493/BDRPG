@@ -1,0 +1,14 @@
+{"ns": 565894747588598, "event": "start", "pid": 3203317, "argv": ["/usr/bin/sway", "-c", "/home/trainerx493/.cache/bdrpg/i160-publication-order.Mk1QI2XE/sway.conf"]}
+{"ns": 565895353741714, "event": "start", "pid": 3203330, "argv": ["/home/trainerx493/.cache/bdrpg/i160-publication-order.Mk1QI2XE/editor-stock", "/home/trainerx493/.cache/bdrpg/i160-publication-order.Mk1QI2XE/runs/stock-1/project", "--map", "7", "--scale", "1"]}
+{"ns": 565898420086460, "event": "capture", "name": "0-before", "sha256": "d42d2e49626841d9ab81cf96f1d20d42e62db7f7e836f0bd15673b98d9c6f0cc"}
+{"ns": 565898427832298, "event": "click", "at": [1124, 266]}
+{"ns": 565899213137993, "event": "click", "at": [477, 398]}
+{"ns": 565899775670795, "event": "type", "keys": "End, Backspace x5, 3.750"}
+{"ns": 565900871610318, "event": "capture", "name": "1-ready", "sha256": "2a76295dad19d0f37972147a289f1a70cf948af09caa12ec3b0abd07e96b0fb1"}
+{"ns": 565900879439411, "event": "click", "at": [430, 419]}
+{"ns": 565901541584770, "event": "capture", "name": "2-applied", "sha256": "6267bee0ffb521b0523ff58ec05d7e49602fd8c747765e97160f9de0c9c2fa94"}
+{"ns": 565901547974584, "event": "save", "keys": "Ctrl+S"}
+{"ns": 565902002324808, "event": "capture", "name": "3-saved", "sha256": "130f6d47242fd75663f4e97d37239723d7ddb7bd4825e5689c3dc3033e735133"}
+{"ns": 565902025005969, "event": "reaped", "pid": 3203330, "status": -15}
+{"ns": 565902056600128, "event": "reaped", "pid": 3203317, "status": 0}
+{"ns": 565902056737891, "event": "runtime removed", "path": "/tmp/i160.puqqvv6k"}

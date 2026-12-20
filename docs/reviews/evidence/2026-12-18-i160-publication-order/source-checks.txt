@@ -1,0 +1,6 @@
+Fri Dec 18 18:41:11 UTC 2026
+3a925f2527f408109dc0ba0ebc6b187ae8c5e603
+792c58b402d31e2bcc5bb64ca763e68ac3fbafe2
+Wall Height Apply #160: 11 pinned members plus two manifest roots; exact inventory and bytes match
+Wall Height Apply UI U2: exact owner and proof inventory and bytes match
+Shared typed height history: 41 exact Bend sources and original D2 approval bytes match

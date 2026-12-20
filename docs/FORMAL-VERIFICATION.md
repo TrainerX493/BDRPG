@@ -119,7 +119,7 @@ The Rust test `erase_removes_exactly_the_node_and_its_links_on_random_graphs` ru
 
 | Integration alternative | Next experiment | Current evidence |
 |---|---|---|
-| Reference model and differential tests | Reapprove affected inputs if the model changes | All 10,000 deletion graphs and all 20,068 heading and connection cases agree. |
+| Reference model and differential tests | Recheck affected inputs under independent review if the model changes; a changed law or definition needs a new owner signature | All 10,000 deletion graphs and all 20,068 heading and connection cases agree. |
 | Bend subprocess | The same harness design for any later fixture | Deletion runs took 0.23–1.1 s. Both harnesses keep each batch below the JavaScript lane’s string processing limit. |
 | Native compiled integration | Compile the same pure model, inspect its supported calling convention, then call and compare the fixture through Rust | `bend -o` emits C, JavaScript or a native binary. None built or called from Rust yet. |
 
@@ -240,7 +240,7 @@ Set `CARGO_BUILD_JOBS=2` and put the pinned Bend executable on PATH or set `BEND
 
 ### Approved connection laws
 
-The [two statements and manifests](https://github.com/TrainerX493/BDRPG/issues/55#issuecomment-7654407771) were [approved on 2026-12-13](https://github.com/TrainerX493/BDRPG/issues/55#issuecomment-7668696491). Each manifest pins the statement, readable specification, shared [implementation model](../verification/connections.bend), Base, BendTT source and Bend 2.0.40 executable. A change to those bytes needs new approval for the affected root. The proofs live in separate files.
+The [two statements and manifests](https://github.com/TrainerX493/BDRPG/issues/55#issuecomment-7654407771) were [approved on 2026-12-13](https://github.com/TrainerX493/BDRPG/issues/55#issuecomment-7668696491). Each manifest pins the statement, readable specification, shared [implementation model](../verification/connections.bend), Base, BendTT source and Bend 2.0.40 executable. From 2026-12-19, a change to a statement, its specification or the model it mentions needs a new owner signature for the affected root; a change to Base, the BendTT source or the executable goes through independent review with an updated manifest. The proofs live in separate files.
 
 | Statement | Approved manifest SHA-256 |
 |---|---|
@@ -293,11 +293,15 @@ The [B3 command proof](../verification/wall-height-160/README.md) ([#195 sign-of
 
 The [U2 v3 UI bridge proof](../verification/wall-height-ui-u2/README.md) ([#203 sign-off](https://github.com/TrainerX493/BDRPG/pull/203#issuecomment-7832620580)) starts with one ordinary, stable decision after text interpretation. An allowed, valid equal-height draft renders Apply disabled and sends no command, so it is not B3's delivered `NoChange`. In a disallowed context the widget may be omitted. A ready, chosen change hands off once to the bound map, publishes once and then reports `Changed`. The model compares the full frame, including peers, history, revisions and allocations. A changed height may restore the modeled `Saved` status if the full dungeon matches its saved baseline and no other project dirtiness remains.
 
+The [R2 shared history proof](../verification/typed-height-history-r2/README.md) ([#216 sign-off](https://github.com/TrainerX493/BDRPG/pull/216#issuecomment-7845988676), [source Verify on master](https://github.com/TrainerX493/BDRPG/actions/runs/50335592827)) establishes equal, complete ordered observations in two Bend models for every admitted finite sequence from a fresh map roster: opening a known map and making already-delivered valid Wall Height, Undo, or Redo requests on the current map. The comparison includes map-qualified revision identity, ordered history through the 50-step Undo cap and a new branch, and peer readbacks. R2 does not cover Apply enablement, `Saved`, or production Rust behavior.
+
 The [B3 review](reviews/I160-wall-height-apply-proof.md) and [U2 review](https://github.com/TrainerX493/BDRPG/pull/203#issuecomment-7832398004) record independent pinned Bend and BendTT verdicts and rejection of deliberately invalid proof bodies. The default proof-source gates check package inventory and bytes; they do not replay proofs. Neither the proof verdicts nor the source gates demonstrate Rust correspondence.
 
 Separately, the [Rust button definition](https://github.com/TrainerX493/BDRPG/blob/910936460a51d194a8cf1108bee6488c4b5063ac/desktop/src/dialogs/wall_height.rs#L61-L72) requires a valid, different height. The [native positive receipt](https://github.com/TrainerX493/BDRPG/issues/160#issuecomment-7816144740) records one ordinary Apply on editor revision `73366a89`: the target changed from 3,000 mm at R0 to 3,750 mm at R1, the control height stayed at 3,000 mm, and the disposable file was unchanged. The [accepted external report](https://github.com/TrainerX493/BDRPG/issues/160#issuecomment-7828822724) at `2ff50f3` supplies separate, bounded positive and rejection observations. It was not independently reproduced here.
 
-These finite observations do not establish end-to-end correspondence between production input, the bound request, ordered effects and full state. In particular, they do not establish exact history, allocation or `Saved` correspondence in Rust, or saved-file behavior. [#160](https://github.com/TrainerX493/BDRPG/issues/160) remains open.
+A separate [typed Saved/peer/history check](reviews/I160-TYPED-SAVED-BASELINE.md) samples the public Rust state below the editor handoff: a Changed edit can restore the full saved dungeon, yielding Saved with a clean peer but Unsaved with a dirty peer. The trace also checks public Undo/Redo and revision readbacks. It does not observe handoff or publication order.
+
+[#210](reviews/I160-I161-TYPED-CORRESPONDENCE-FEASIBILITY.md) assessed typed calls below the editor handoff. The [#160 pilot](reviews/I160-PILOT-CLOSE-OUT.md) also found, in the running editor, that a successful Apply commits the change before the dialog first disappears. This finite comparison does not prove Rust refinement. The [follow-up](https://github.com/TrainerX493/BDRPG/issues/220) must establish that each valid Apply reaches the intended map once and publishes once before reporting success. It must also check history, allocation and `Saved` state across supported input histories.
 
 ## Gate
 

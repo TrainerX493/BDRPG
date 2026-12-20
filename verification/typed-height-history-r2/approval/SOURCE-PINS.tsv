@@ -1,0 +1,39 @@
+# Pure declaration source and dependency pins, not a type check or proof receipt.
+# Source checkout used for the draft: c0b41c1893d74194fb12625ffa34340c6ee33532
+# Exact live master used for final pin verification: c403907e7ab7bdbd1a7e6f04564dac2a50708017
+# Earlier written R2 source baseline: 91b6f3ee106673d8481f67eb875e43f73693dcc7
+# All 22 written R2 source hashes and Git object IDs were checked byte-for-byte on final master.
+# Owner-selected R2 archive SHA from approval record: e2cce7c98f6da33673cb898456b379d9d01d8bb18d352b6847e0138de3259f9d
+# Imported signed sources are exact copies. Their proof or signature artifacts are not imported.
+# Columns: role, SHA-256, git blob or -, path or locator (tab separated).
+existing-signed-model	31af68fc17187821f80681b66077e810fbff874b0db1097985f18eda5cd23a24	c488cd3fa37c7c2b12f80b43f535361871493273	verification/ordinary-history-161/approved/sources/bound_cursor_candidate.bend
+existing-signed-model	7d904c59d4313da42b268fe9ae2c3afdfa73161c79edfc5302486d0498ba17a8	da1b149df95116e122933829fd8dc991ff650a7c	verification/ordinary-history-161/approved/sources/component_contract.bend
+existing-signed-model	f31e901de69a5247ad6d8ecce5d2387e649953946f714322630f2d06d0d9483b	2ca5becf55b543afdc4e4dcc4377f527619c3d23	verification/ordinary-history-161/approved/sources/ordered_cursor_prefix.bend
+existing-signed-model	7fdb9fc92fb6ef40d1960619ca3abfd10c280ca94061094449e200995d55b0e0	a1b7464b203910f7c73ab73f50d9c3cd4dde999d	verification/ordinary-history-161/approved/sources/reference_boundary.bend
+new-transitive	1fd51e4960ad41c55a5fa4acccfa844909024d81ba5ede743d13f5b100d7fa29	-	verification/typed-height-history-r2/admission.bend
+new-transitive	56c5e0d2c3ed776f0796cb2a3b858fd9d036ee3d0cdabcb09fc7e94001d5f25f	-	verification/typed-height-history-r2/books.bend
+new-transitive	190773e238714ae54c152dd246a8241ec98d2480b9b965eb622441875a8fa401	-	verification/typed-height-history-r2/common.bend
+new-transitive	0a876a9034dbf6f00cf1ca9e0bb52ce4af59b1f59d7cd8c72bc526660f8d7f91	-	verification/typed-height-history-r2/composition.bend
+exact-declaration	5eb80094c90b4f317ef3bef88bc98f3dc02776bc5f90059e67c29e9e175514cf	-	verification/typed-height-history-r2/declaration.bend
+new-transitive	14dd22b851496c06af6af8cbcbc78766db2d22b9aba61e1e58a9476d3b5fdb60	-	verification/typed-height-history-r2/reference.bend
+existing-signed-model	dc0dcc1c7d8348db673fcc358935c62fd710fa3852043309c4b8d22227c7ce9b	2581c35c68d3cce30f1468fee54734172b79ca8e	verification/wall-height-160/approved/apply_port.bend
+existing-signed-model	bee3206bd3408effc07d7c59d0c0458f4f81022f114f80a971530b5965d6a312	9e4e28526c853ae8a4274a4d3325a7759bed3790	verification/wall-height-160/approved/apply_subject.bend
+external-transitive	ff90fb27ed19d5c7a6165170f28ad81562bf345b9a9e6134e5c2e326beff9de4	-	bendlang/bend@624dd9f4607cd29b0871a9b96d413bfb11e92f52:bend2/base.bend (Base), installed source matches
+approval-or-review-only	147de016dff956cffaa49b77c968e4acb6be204dacf693cd3a69e3b6943292d2	-	APPROVED-SCOPE.md
+approval-or-review-only	4e2cd7b6ea4f82b0ab542e512402ac00cc2503c9a6fb28f8a2fd3741224e7339	-	APPROVED-SCOPE-DEPS.tsv
+approval-or-review-only	beac6573ccd8da7b772c6fb188f3b9f24ccbe5bbb9931619736af006cbfe52d8	-	DECLARATION-REVIEW.md
+approval-or-review-only	d77e44cb074bf3bb0a4b1eb579201a3cf28692647fab631c1d4929be4af5ffbf	-	NON-VACUITY.md
+
+# Checked source-import graph (direct edges; Base pinned above):
+# verification/ordinary-history-161/approved/sources/bound_cursor_candidate.bend -> Base
+# verification/ordinary-history-161/approved/sources/component_contract.bend -> Base
+# verification/ordinary-history-161/approved/sources/ordered_cursor_prefix.bend -> Base, verification/ordinary-history-161/approved/sources/bound_cursor_candidate.bend
+# verification/ordinary-history-161/approved/sources/reference_boundary.bend -> Base, verification/ordinary-history-161/approved/sources/component_contract.bend, verification/ordinary-history-161/approved/sources/ordered_cursor_prefix.bend, verification/ordinary-history-161/approved/sources/bound_cursor_candidate.bend
+# verification/typed-height-history-r2/admission.bend -> Base, verification/ordinary-history-161/approved/sources/component_contract.bend, verification/typed-height-history-r2/common.bend
+# verification/typed-height-history-r2/books.bend -> Base, verification/ordinary-history-161/approved/sources/component_contract.bend, verification/wall-height-160/approved/apply_port.bend, verification/typed-height-history-r2/common.bend
+# verification/typed-height-history-r2/common.bend -> Base, verification/ordinary-history-161/approved/sources/component_contract.bend
+# verification/typed-height-history-r2/composition.bend -> Base, verification/ordinary-history-161/approved/sources/component_contract.bend, verification/wall-height-160/approved/apply_port.bend, verification/wall-height-160/approved/apply_subject.bend, verification/typed-height-history-r2/common.bend, verification/typed-height-history-r2/books.bend
+# verification/typed-height-history-r2/declaration.bend -> Base, verification/ordinary-history-161/approved/sources/component_contract.bend, verification/typed-height-history-r2/common.bend, verification/typed-height-history-r2/admission.bend, verification/typed-height-history-r2/composition.bend, verification/typed-height-history-r2/reference.bend
+# verification/typed-height-history-r2/reference.bend -> Base, verification/ordinary-history-161/approved/sources/component_contract.bend, verification/ordinary-history-161/approved/sources/reference_boundary.bend, verification/typed-height-history-r2/common.bend
+# verification/wall-height-160/approved/apply_port.bend -> Base
+# verification/wall-height-160/approved/apply_subject.bend -> Base, verification/wall-height-160/approved/apply_port.bend

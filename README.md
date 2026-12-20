@@ -111,7 +111,6 @@ tools/verify.sh
 | [Glossary](GLOSSARY.md) | Canonical domain terms |
 | [Architecture decision records](docs/adr/) | Settled decisions, rationale and superseded options |
 | [Development workflow](docs/development/WORKFLOW.md) | Requirement to integration, independent review, verification suite |
-| [Manager handoff](docs/development/MANAGER-HANDOFF.md) | State and backlog on 2026-12-06 (historical) |
 | [Design decisions](docs/DESIGN-DECISIONS.md) | Accepted direction, proposals and open questions |
 | [UI](docs/UI.md) | Authoring and playtest workflow |
 | [Research](docs/RESEARCH.md) | Games, visual references and deferred ideas |

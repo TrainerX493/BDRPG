@@ -1040,3 +1040,44 @@ fn crossing_stairs_clear_exactly_the_gap_between_their_first_treads() {
         }
     }
 }
+
+#[test]
+fn an_authored_side_wall_allows_grazing_arrival_standing_and_return() {
+    for (x, z) in [(0, 0), (2, 3)] {
+        // In metres: 2 m cells, a 0.5 m wall centered on B's south edge,
+        // and a 1.5 m body. Its south face and the wall's inner face both
+        // lie 1.75 m south of the tiles' north edge.
+        let map = pair(Cell::new(x, z, 0), Cell::new(x + 1, z, 0))
+            .edited(&[
+                Edit::SetDimensions(Dimensions {
+                    cell_mm: 2000,
+                    wall_thickness_mm: 500,
+                    body_width_mm: 1500,
+                    ..Dimensions::default()
+                }),
+                Edit::SetExteriorWalls(false),
+                Edit::SetBoundary(B, Side::South, boundary(BoundaryKind::Wall)),
+            ])
+            .unwrap()
+            .compile();
+        let north = f64::from(z) * 2.0;
+        let a_center = [f64::from(x) * 2.0 + 1.0, 0.0, north + 1.0];
+        let b_center = [a_center[0] + 2.0, 0.0, a_center[2]];
+        assert_eq!(map.boundaries().len(), 1);
+        assert_eq!(map.boundaries()[0].blocks[0].min[2], north + 1.75);
+
+        let mut preview = map.try_preview().expect("A must admit standing");
+        assert_eq!(preview.current(), A);
+        assert_eq!(map.traversal(EDGE), Some(&Traversal::Walk));
+        assert!(preview.follow(EDGE), "B must admit grazing arrival");
+        assert_eq!(preview.current(), B);
+        assert_eq!(map.standing_center(B), Some(b_center));
+        assert!(map.try_preview_at(B).is_ok(), "B must admit standing");
+
+        let back = LinkId::Neighbor(B, A);
+        assert_eq!(map.traversal(back), Some(&Traversal::Walk));
+        assert!(preview.follow(back), "return on the same Preview");
+        assert_eq!(preview.current(), A);
+        assert_eq!(map.standing_center(A), Some(a_center));
+    }
+}

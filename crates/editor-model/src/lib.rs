@@ -11,6 +11,8 @@ mod height_cursor_readback_probe;
 mod map_local_tile_allocation;
 #[cfg(test)]
 mod shared_tile_id_history;
+#[cfg(test)]
+mod two_map_revision_order;
 
 pub use clipboard::{
     CellRect, ClipBoundary, ClipFloor, Clipboard, Contents, Dependents, Filter, LeftOut, Levels,
@@ -321,6 +323,13 @@ impl Session {
     /// numbers; each commit takes a new one.
     pub fn revision(&self) -> u64 {
         self.revisions.get(&self.map).map_or(0, |r| r.current)
+    }
+
+    /// Read a map revision without opening that map or changing the session.
+    pub fn map_revision(&self, id: MapId) -> u64 {
+        self.revisions
+            .get(&id)
+            .map_or(0, |revisions| revisions.current)
     }
 
     /// Whether saving may change the project file, so closing the project should ask first.
@@ -702,9 +711,15 @@ impl Session {
             }
         }
         self.last_revision += 1;
+        let retained_depth = self.map().retained_undo_depth();
         let revisions = self.revisions.entry(self.map).or_default();
         revisions.redone.clear();
         revisions.undone.push(revisions.current);
+        // Drop only the oldest labels whose kernel snapshots are no longer retained.
+        let surplus = revisions.undone.len().saturating_sub(retained_depth);
+        if surplus != 0 {
+            drop(revisions.undone.drain(..surplus));
+        }
         revisions.current = self.last_revision;
         self.refresh();
         Ok(true)
@@ -950,6 +965,81 @@ mod tests {
     }
 
     #[test]
+    fn mixed_net_zero_batch_preserves_revision_saved_and_redo() {
+        use bdrpg::metrics::Dimensions;
+
+        let start = NodeId(13);
+        let original = Dimensions {
+            wall_height_mm: 3_000,
+            door_height_mm: 2_200,
+            ..Dimensions::default()
+        };
+        let transient = Dimensions {
+            wall_height_mm: 3_375,
+            ..original
+        };
+        let retained_height = 3_860;
+        let seed = Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(original),
+                Edit::Paint(start, Cell::new(1, 2, 0)),
+                Edit::SetStart(Some(start)),
+            ])
+            .unwrap();
+        let mut future = seed.records();
+        future.spatial.as_mut().unwrap().dimensions.wall_height_mm = retained_height;
+        let mut project = Project::default();
+        let map = project
+            .add_map("Mixed atomic edit".into(), seed.clone())
+            .unwrap();
+        let mut session = Session::new(project, PathBuf::new(), Some(map), false, None).unwrap();
+
+        // Return to the Saved baseline by separate commits, leaving real Undo entries.
+        assert_eq!(
+            session.set_wall_height(map, transient.wall_height_mm),
+            Ok(true)
+        );
+        assert_eq!(
+            session.set_wall_height(map, original.wall_height_mm),
+            Ok(true)
+        );
+        assert_eq!(session.set_wall_height(map, retained_height), Ok(true));
+        assert!(session.undo());
+
+        let assert_saved_frame = |session: &Session| {
+            assert_eq!(session.map().dungeon(), &seed);
+            assert_eq!(session.map().dungeon().next_node_id(), Some(NodeId(14)));
+            assert_eq!(session.revision(), 2);
+            assert_eq!(session.last_revision, 3);
+            assert_eq!(session.revisions[&map].undone.as_slice(), &[0, 1]);
+            assert_eq!(session.revisions[&map].redone.as_slice(), &[3]);
+            assert!(session.can_undo());
+            assert!(session.can_redo());
+            assert!(!session.unsaved());
+        };
+        assert_saved_frame(&session);
+        assert!(session.map().start_facing_editable());
+
+        assert_eq!(
+            session.commit(&[
+                Edit::SetDimensions(transient),
+                Edit::SetStartFacing(start, Side::East),
+                Edit::SetDimensions(original),
+                Edit::SetStartFacing(start, Side::North),
+            ]),
+            Ok(false)
+        );
+        assert_saved_frame(&session);
+
+        assert!(session.redo());
+        assert_eq!(session.map().dungeon().records(), future);
+        assert_eq!(session.map().dungeon().start_facing(), Some(Side::North));
+        assert_eq!(session.revision(), 3);
+        assert!(session.unsaved());
+        assert!(!session.can_redo());
+    }
+
+    #[test]
     fn floor_history_retains_ids_across_no_op_rejection_and_branch() {
         #[track_caller]
         fn assert_prefix(
@@ -1173,11 +1263,20 @@ mod tests {
             )
         };
 
+        let assert_labels = |session: &Session, past: &[u64], future: &[u64]| {
+            let revisions = &session.revisions[&map];
+            assert_eq!(revisions.undone.as_slice(), past);
+            assert_eq!(revisions.redone.as_slice(), future);
+            assert_eq!(session.map().retained_undo_depth(), past.len());
+        };
+
         for revision in 1..=51 {
             paint(&mut session, 2 * (revision as i32 - 1));
             assert_eq!(session.revision(), revision);
         }
         assert_eq!(session.map().dungeon().floors().len(), 51);
+        let retained_past: Vec<u64> = (1..=50).collect();
+        assert_labels(&session, &retained_past, &[]);
         for revision in (1..=50).rev() {
             assert!(session.undo(), "missing undo to revision {revision}");
             assert_eq!(session.revision(), revision);
@@ -1187,13 +1286,21 @@ mod tests {
         let second = (NodeId(2), Cell::new(2, 0, 0));
         let oldest = (1, vec![first], Some(NodeId(52)), true, (false, true));
         assert_eq!(observe(&session), oldest);
+        let retained_future: Vec<u64> = (2..=51).rev().collect();
+        assert_labels(&session, &[], &retained_future);
         assert!(!session.undo());
         assert_eq!(observe(&session), oldest);
+        assert_labels(&session, &[], &retained_future);
 
         assert!(session.redo());
         assert_eq!(
             observe(&session),
             (2, vec![first, second], Some(NodeId(52)), true, (true, true))
+        );
+        assert_labels(
+            &session,
+            &[1],
+            &retained_future[..retained_future.len() - 1],
         );
         assert!(session.undo());
         assert_eq!(observe(&session), oldest);
@@ -1210,13 +1317,16 @@ mod tests {
         assert_eq!(observe(&session), branch);
         assert!(!session.redo());
         assert_eq!(observe(&session), branch);
+        assert_labels(&session, &[1], &[]);
 
         assert!(session.undo());
         let oldest = (1, vec![first], Some(NodeId(53)), true, (false, true));
         assert_eq!(observe(&session), oldest);
         assert!(!session.undo());
         assert_eq!(observe(&session), oldest);
+        assert_labels(&session, &[], &[52]);
         assert!(session.redo());
         assert_eq!(observe(&session), branch);
+        assert_labels(&session, &[1], &[]);
     }
 }

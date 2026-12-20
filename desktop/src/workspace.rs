@@ -1,5 +1,6 @@
 //! The Grimrock 2-style workspace: Project and Brushes on the left, the Map View in the centre,
 //! and Preview, Inspector and Diagnostics on the right.
+mod compare;
 mod diagnostics;
 mod elevation;
 mod inventory;
@@ -74,6 +75,14 @@ pub const BRUSHES: [(Tool, Key, &str, &str); 8] = [
 
 pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     editor.sync_tabs();
+    // Before any panel draws, so no control or legend shows a deleted reference.
+    let (project, active) = (editor.session.project(), editor.session.map_id());
+    if let Some(lost) = editor.canvas.comparisons.prune(project, active) {
+        editor.message = Some(format!(
+            "Stopped comparing with map {}, which was deleted",
+            lost.0
+        ));
+    }
     if !editor.left_open {
         editor.tabs.list_clicks = MapListClicks::default();
     }
@@ -153,7 +162,9 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
         let controls = egui::Panel::top("tool_options")
             .show(ui, |ui| {
                 tabs::show(ui, editor);
-                tool_options(ui, editor)
+                let controls = tool_options(ui, editor);
+                compare::bar(ui, editor, controls.elevation);
+                controls
             })
             .inner;
         // The Inspector is drawn earlier, but these two edits depend on the
@@ -298,6 +309,8 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
                 .on_hover_text("Display only. Painted walls and the map’s exterior-wall setting are unchanged.");
             ui.checkbox(&mut editor.canvas.color_elevations, "Color by elevation")
                 .on_hover_text("Show floors at every height. The active band stays brighter. This doesn’t change what your brush edits.");
+            ui.separator();
+            compare::view_menu(ui, editor);
             ui.separator();
             ui.checkbox(&mut editor.left_open, "Project and Brushes");
             ui.checkbox(&mut editor.right_open, "Preview, Inspector and Diagnostics");
@@ -578,6 +591,22 @@ fn map_list(ui: &mut egui::Ui, editor: &mut Editor) {
                 && inventory::allowed(ui.ctx(), editor)
             {
                 editor.open_from_list(id);
+            }
+            let compared = compare::reference(editor) == Some(id);
+            if compared {
+                if inventory::clicked(&ui.button("Stop comparing")) {
+                    compare::stop(editor);
+                }
+            } else {
+                let item = ui
+                    .add_enabled(!open, Button::new("Compare with this map"))
+                    .on_hover_text("Show this map read-only under the open map")
+                    .on_disabled_hover_text(
+                        "This map is open. Open another map to compare with it.",
+                    );
+                if inventory::clicked(&item) {
+                    compare::choose(editor, id);
+                }
             }
             if inventory::clicked(&ui.button("Rename")) {
                 // Defensive: the field normally loses focus, and keeps its name, before
@@ -1253,6 +1282,7 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
 /// accessible label the way a screen reader would, and clicks or types into them.
 #[cfg(test)]
 mod tests {
+    mod compare;
     mod guards;
     mod map_view;
     mod pending;

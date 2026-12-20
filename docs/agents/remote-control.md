@@ -10,6 +10,8 @@ This complements the evidence rules in [z-stack.md](z-stack.md): input sent this
 
 ## Start the editor
 
+Start it on a [private headless Sway display](z-stack.md#choosing-a-native-editor-check), and on the owner's desktop only when the owner asks.
+
 ```sh
 cd desktop
 cargo build --locked --features remote

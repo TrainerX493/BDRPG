@@ -7,4 +7,4 @@
 - Ordering: prerequisites and dependencies before implementation; independent lanes only when file ownership/contracts are disjoint.
 - Owner decisions: concrete alternatives, consequence, recommended choice. No silent requirement change.
 - Every visible change has matched capture/interaction evidence if possible. Logic and persistence use executed regression/round-trip tests; performance uses real repeated samples; proof claims require checker results. Optional toggles only for optional behavior, never core invariants.
-- Manager approval and independent review still required; no issue creation, closure, commits or merges from an audit alone.
+- Investigators stay read-only. The managing agent posts the report and files new, non-duplicate findings as `needs-triage` issues; implementing a finding still needs its own ticket and independent review.

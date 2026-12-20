@@ -1,0 +1,15 @@
+{"run": "stock-1", "saved": "PASS", "order": "unobserved"}
+{"run": "stock-2", "saved": "PASS", "order": "unobserved"}
+{"run": "stock-3", "saved": "PASS", "order": "unobserved"}
+{"run": "stock-4", "saved": "PASS", "order": "unobserved"}
+{"run": "stock-5", "saved": "PASS", "order": "unobserved"}
+{"run": "observed-1", "saved": "PASS", "order": "PASS", "apply": 185, "call": 185, "first_closed": 186, "first_labels": ["Revision 1", "Wall height: 3.750 m", "• Unsaved"], "save": 189, "checked": 3, "stale": []}
+{"run": "observed-2", "saved": "PASS", "order": "PASS", "apply": 183, "call": 183, "first_closed": 184, "first_labels": ["Revision 1", "Wall height: 3.750 m", "• Unsaved"], "save": 187, "checked": 3, "stale": []}
+{"run": "observed-3", "saved": "PASS", "order": "PASS", "apply": 184, "call": 184, "first_closed": 185, "first_labels": ["Revision 1", "Wall height: 3.750 m", "• Unsaved"], "save": 189, "checked": 4, "stale": []}
+{"run": "observed-4", "saved": "PASS", "order": "PASS", "apply": 185, "call": 185, "first_closed": 186, "first_labels": ["Revision 1", "Wall height: 3.750 m", "• Unsaved"], "save": 190, "checked": 4, "stale": []}
+{"run": "observed-5", "saved": "PASS", "order": "PASS", "apply": 181, "call": 181, "first_closed": 182, "first_labels": ["Revision 1", "Wall height: 3.750 m", "• Unsaved"], "save": 185, "checked": 3, "stale": []}
+{"run": "deferred-1", "saved": "PASS", "order": "FAIL", "apply": 184, "call": 185, "first_closed": 185, "first_labels": ["Revision 0", "Saved", "Wall height: 3.000 m"], "save": 188, "checked": 3, "stale": [185]}
+{"run": "deferred-2", "saved": "PASS", "order": "FAIL", "apply": 185, "call": 186, "first_closed": 186, "first_labels": ["Revision 0", "Saved", "Wall height: 3.000 m"], "save": 189, "checked": 3, "stale": [186]}
+{"run": "deferred-3", "saved": "PASS", "order": "FAIL", "apply": 190, "call": 191, "first_closed": 191, "first_labels": ["Revision 0", "Saved", "Wall height: 3.000 m"], "save": 195, "checked": 4, "stale": [191]}
+{"run": "deferred-4", "saved": "PASS", "order": "FAIL", "apply": 187, "call": 188, "first_closed": 188, "first_labels": ["Revision 0", "Saved", "Wall height: 3.000 m"], "save": 191, "checked": 3, "stale": [188]}
+{"run": "deferred-5", "saved": "PASS", "order": "FAIL", "apply": 188, "call": 189, "first_closed": 189, "first_labels": ["Revision 0", "Saved", "Wall height: 3.000 m"], "save": 192, "checked": 3, "stale": [189]}
