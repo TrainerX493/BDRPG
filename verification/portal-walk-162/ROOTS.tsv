@@ -1,0 +1,12 @@
+module	root	role
+model/authored_equalities.bend	original_authored_admission_matches_word_admission	support proved authored bridge
+model/authored_equalities.bend	original_entire_expected_route_matches_word_expected_route	support proved authored bridge
+model/fast_literal_statements.bend	authored_handoff_witness	focus original-shape fast literal
+model/fast_literal_statements.bend	absent_high_word_witness	focus exact retained missing literal
+model/fast_literal_statements.bend	shared_edge_admission_witness	focus original-shape fast literal
+model/fast_statements.bend	ordinary_portal_walk_handoff	focus fast universal
+model/fast_statements.bend	absent_full_width_portal	focus fast universal
+model/geometry_equalities.bend	decoded_distance_one_matches_word_unit	support proved geometry bridge
+model/geometry_equalities.bend	decoded_distance_gt_one_matches_word_far	support proved geometry bridge
+model/statements.bend	ordinary_portal_walk_handoff	support original D3 universal
+model/statements.bend	absent_full_width_portal	support original D3 universal
