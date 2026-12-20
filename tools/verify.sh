@@ -252,11 +252,14 @@ step "Bend shared typed Wall Height history proof sources" python3 -IB tools/che
     verification/typed-height-history-r2 defbbc6b08e04e2c4fbcbdb725072cf8494a99b2e7db0c7cb9d79e99fa6dbcd9
 step "Bend ordinary four-way proof sources" python3 -IB tools/check-ordinary-four-way-162-sources.py \
     verification/ordinary-four-way-162 03203f928b180ca2a63bee8c48df4c054cf941f5a5d9791e335de6c3b1586036
+step "Bend Portal-to-Walk proof sources" python3 -IB tools/check-portal-walk-162-sources.py \
+    2d56782604bcf50cf6fbfe27a0aecfd8fadbb7d09e09dfb3eae7887aa662e018
 step "rustfmt" cargo fmt --all -- --check
 step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings
 step "tests (debug)" env RUSTFLAGS="-D warnings" cargo test --workspace --locked --offline
 step "tests (release)" env RUSTFLAGS="-D warnings" cargo test --workspace --locked --offline --release
+step "mutation report" python3 -IB tests/mutants-report.py
 step "workshop build" python3 editor/build.py
 step "workshop tests" node tests/workshop.mjs
 step "workshop UI tests" node tests/workshop-ui.mjs

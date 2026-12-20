@@ -119,7 +119,7 @@ The Rust test `erase_removes_exactly_the_node_and_its_links_on_random_graphs` ru
 
 | Integration alternative | Next experiment | Current evidence |
 |---|---|---|
-| Reference model and differential tests | Reapprove affected inputs if the model changes | All 10,000 deletion graphs and all 20,068 heading and connection cases agree. |
+| Reference model and differential tests | Recheck affected inputs under independent review if the model changes; a changed law or definition needs a new owner signature | All 10,000 deletion graphs and all 20,068 heading and connection cases agree. |
 | Bend subprocess | The same harness design for any later fixture | Deletion runs took 0.23–1.1 s. Both harnesses keep each batch below the JavaScript lane’s string processing limit. |
 | Native compiled integration | Compile the same pure model, inspect its supported calling convention, then call and compare the fixture through Rust | `bend -o` emits C, JavaScript or a native binary. None built or called from Rust yet. |
 
@@ -240,7 +240,7 @@ Set `CARGO_BUILD_JOBS=2` and put the pinned Bend executable on PATH or set `BEND
 
 ### Approved connection laws
 
-The [two statements and manifests](https://github.com/TrainerX493/BDRPG/issues/55#issuecomment-7654407771) were [approved on 2026-12-13](https://github.com/TrainerX493/BDRPG/issues/55#issuecomment-7668696491). Each manifest pins the statement, readable specification, shared [implementation model](../verification/connections.bend), Base, BendTT source and Bend 2.0.40 executable. A change to those bytes needs new approval for the affected root. The proofs live in separate files.
+The [two statements and manifests](https://github.com/TrainerX493/BDRPG/issues/55#issuecomment-7654407771) were [approved on 2026-12-13](https://github.com/TrainerX493/BDRPG/issues/55#issuecomment-7668696491). Each manifest pins the statement, readable specification, shared [implementation model](../verification/connections.bend), Base, BendTT source and Bend 2.0.40 executable. From 2026-12-19, a change to a statement, its specification or the model it mentions needs a new owner signature for the affected root; a change to Base, the BendTT source or the executable goes through independent review with an updated manifest. The proofs live in separate files.
 
 | Statement | Approved manifest SHA-256 |
 |---|---|
