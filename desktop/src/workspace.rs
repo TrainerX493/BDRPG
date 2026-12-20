@@ -1083,6 +1083,24 @@ fn tool_options(
             )
             .on_hover_text("Steps: new floors are stepped. Ramps: new floors request Smooth uphill on any map. Existing floors keep their settings.")
             .on_disabled_hover_text("Choose an editable elevation first.");
+            // Steps and Ramps differ in width; keep the wider so a toggle leaves the toolbar still.
+            let font = egui::TextStyle::Button.resolve(ui.style());
+            let widest = ["Steps", "Ramps"]
+                .map(|label| {
+                    ui.fonts_mut(|f| {
+                        f.layout_no_wrap(label.into(), font.clone(), egui::Color32::WHITE)
+                            .size()
+                            .x
+                    })
+                })
+                .into_iter()
+                .fold(0., f32::max);
+            let shown = ui.fonts_mut(|f| {
+                f.layout_no_wrap(finish.into(), font.clone(), egui::Color32::WHITE)
+                    .size()
+                    .x
+            });
+            ui.add_space((widest - shown).max(0.));
             if choice.changed() {
                 session.set_smooth_paint_default(smooth);
             }
@@ -3276,10 +3294,12 @@ mod tests {
             begin_elevation_input(&mut h, "0.14");
             h.run();
             assert!(h.query_by_label("Ramps").is_none());
+            let freehand = h.get_by_label("Freehand").rect();
             h.get_by_label("Steps").click();
             h.run();
             assert!(checked(&h));
             assert!(h.query_by_label("Steps").is_none());
+            assert_eq!(h.get_by_label("Freehand").rect(), freehand);
             assert!(h.get_by_label("Ramps").accesskit_node().toggled() == Some(Toggled::True));
             h.get_by_label("Band 0.1");
             assert_eq!(h.state().session.elevation.tenths(), 14);
