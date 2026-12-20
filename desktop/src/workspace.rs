@@ -687,23 +687,27 @@ fn finish_rename(editor: &mut Editor) -> bool {
 
 fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) -> Option<bool> {
     let mut requested_exact = None;
-    header(ui, "Brushes", |ui| {
-        let fine = editor.session.elevation.whole_level().is_none();
-        let mut exact = editor.exact_paint_height || fine;
-        let enabled = !fine
-            && editor.session.stroke().is_none()
-            && editor.dialog.is_none()
-            && editor.renaming.is_none()
-            && !editor.canvas.palette_open();
-        let choice = ui
-            .add_enabled(enabled, egui::Checkbox::new(&mut exact, "Exact height"))
-            .on_hover_text("Off: paint in tenths. On: type or drag in hundredths.");
-        if fine {
-            choice.on_disabled_hover_text("Choose a tenth before turning off Exact height.");
-        } else if choice.changed() {
-            requested_exact = Some(exact);
-        }
-    });
+    header(ui, "Brushes", |_| {});
+    // Its own row, so a narrow left column never draws it over the title.
+    egui::Frame::new()
+        .inner_margin(egui::Margin::symmetric(6, 2))
+        .show(ui, |ui| {
+            let fine = editor.session.elevation.whole_level().is_none();
+            let mut exact = editor.exact_paint_height || fine;
+            let enabled = !fine
+                && editor.session.stroke().is_none()
+                && editor.dialog.is_none()
+                && editor.renaming.is_none()
+                && !editor.canvas.palette_open();
+            let choice = ui
+                .add_enabled(enabled, egui::Checkbox::new(&mut exact, "Exact height"))
+                .on_hover_text("Off: paint in tenths. On: type or drag in hundredths.");
+            if fine {
+                choice.on_disabled_hover_text("Choose a tenth before turning off Exact height.");
+            } else if choice.changed() {
+                requested_exact = Some(exact);
+            }
+        });
     egui::ScrollArea::vertical()
         .auto_shrink(false)
         .show(ui, |ui| {
@@ -4233,5 +4237,25 @@ mod tests {
             let verdict = h.get_by_label(playable).rect();
             assert!(verdict.y_range().intersects(saved.y_range()));
         }
+    }
+
+    #[test]
+    fn exact_height_keeps_clear_of_the_brushes_title_in_the_narrowest_column() {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = Harness::builder()
+            .with_size(vec2(150., 300.))
+            .build_ui_state(
+                |ui, editor| {
+                    brushes_panel(ui, editor);
+                },
+                crate::shortcuts::tests::editor(root.path()),
+            );
+        h.run();
+        let title = h.get_by_label("Brushes").rect();
+        let option = h.get_by_label("Exact height").rect();
+        assert!(
+            !title.intersects(option),
+            "title {title:?} overlaps Exact height {option:?}"
+        );
     }
 }

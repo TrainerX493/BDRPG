@@ -6,6 +6,9 @@ use bevy_egui::egui::{self, Context, Modal, TextEdit};
 const TENTHS_HINT: &str =
     "Use a height in tenths in the range above, or turn on Exact height for hundredths.";
 const EXACT_HINT: &str = "Use a height in the range above, with no more than two decimal places.";
+const EXACT_LABEL: &str = "Exact height (same switch as Brushes)";
+const LOCKED: &str =
+    "This map’s wall height is between tenths. Apply a height in tenths to turn off Exact height.";
 
 /// Wall heights use the floor elevation scale, counted here in hundredths:
 /// 0.1 is one elevation step and 0.01 is a tenth of one.
@@ -71,17 +74,48 @@ fn allowed(dims: Dimensions, mm: u32) -> bool {
     mm > dims.door_height_mm && mm <= MAX_DIMENSION_MM
 }
 
+/// The finest step, in hundredths, that lands on a whole millimeter at this map's size:
+/// 1 for the default 250 mm elevation step, 10 (tenths only) for one such as 333 mm.
+fn step(dims: Dimensions, exact: bool) -> u32 {
+    if !exact {
+        return 10;
+    }
+    (1..10)
+        .find(|k| (k * dims.elevation_mm).is_multiple_of(10))
+        .unwrap_or(10)
+}
+
 /// The wall height a typed value gives, at the precision in use.
 fn entered(dims: Dimensions, text: &str, exact: bool) -> Option<u32> {
+    let step = step(dims, exact);
     parse(text)
-        .filter(|hundredths| exact || hundredths % 10 == 0)
+        .filter(|hundredths| hundredths % step == 0)
         .and_then(|hundredths| millimeters(dims, hundredths))
         .filter(|&mm| allowed(dims, mm))
 }
 
+/// How the dialog names the precision in use, and the hint when a value is refused.
+fn precision(dims: Dimensions, exact: bool) -> (String, String) {
+    match step(dims, exact) {
+        1 => ("hundredths".into(), EXACT_HINT.into()),
+        10 if !exact => ("tenths".into(), TENTHS_HINT.into()),
+        10 => (
+            "tenths (this map’s size allows no finer heights)".into(),
+            "Use a height in tenths in the range above.".into(),
+        ),
+        k => (
+            format!("steps of {}", format(k)),
+            format!(
+                "Use a height in the range above, in steps of {}.",
+                format(k)
+            ),
+        ),
+    }
+}
+
 /// The lowest and highest heights the dialog accepts, in hundredths.
 fn limits(dims: Dimensions, exact: bool) -> Option<(u32, u32)> {
-    let step = if exact { 1 } else { 10 };
+    let step = step(dims, exact);
     let fits = |h: u32| millimeters(dims, h).is_some_and(|mm| allowed(dims, mm));
     let ceiling = u64::from(MAX_DIMENSION_MM) * 10 / u64::from(dims.elevation_mm.max(1));
     let ceiling = u32::try_from(ceiling).ok()?;
@@ -140,9 +174,9 @@ pub(super) fn show(
         let range = limits(dims, exact).map(|(low, high)| {
             format!("from {} to {}", format(low), format(high))
         });
+        let (scale, hint) = precision(dims, exact);
         ui.label(format!(
-            "Enter a height on the floor elevation scale, in {}{}. At this map’s size, 0.1 is {}.",
-            if exact { "hundredths" } else { "tenths" },
+            "Enter a height on the floor elevation scale, in {scale}{}. At this map’s size, 0.1 is {}.",
             range.map(|range| format!(", {range}")).unwrap_or_default(),
             meters(dims.elevation_mm),
         ));
@@ -156,8 +190,8 @@ pub(super) fn show(
         ui.add(TextEdit::singleline(&mut draft.text))
             .labelled_by(label.id);
         let choice = ui
-            .add_enabled(!fine, egui::Checkbox::new(&mut exact, "Exact height"))
-            .on_disabled_hover_text("Choose a tenth before turning off Exact height.");
+            .add_enabled(!fine, egui::Checkbox::new(&mut exact, EXACT_LABEL))
+            .on_disabled_hover_text(LOCKED);
         if choice.changed() {
             editor.exact_paint_height = exact;
         }
@@ -166,11 +200,12 @@ pub(super) fn show(
             Some(mm) => {
                 ui.label(format!("= {}", meters(mm)));
             }
+            // A wall between hundredths opens with an empty field: nothing is wrong yet.
+            None if draft.text.trim().is_empty() => {
+                ui.label("Type a new height to apply.");
+            }
             None => {
-                ui.colored_label(
-                    ui.visuals().error_fg_color,
-                    if exact { EXACT_HINT } else { TENTHS_HINT },
-                );
+                ui.colored_label(ui.visuals().error_fg_color, hint);
             }
         }
         ui.horizontal(|ui| {
@@ -240,6 +275,21 @@ fn wall_heights_use_the_floor_scale_in_tenths_unless_exact() {
         ..dims
     };
     assert_eq!(entered(coarse, "1.0", false), Some(3330));
+    assert_eq!(step(coarse, true), 10);
+    assert_eq!(
+        precision(coarse, true).0,
+        "tenths (this map’s size allows no finer heights)"
+    );
+    assert_eq!(limits(coarse, true), limits(coarse, false));
+    let fives = Dimensions {
+        elevation_mm: 5,
+        ..dims
+    };
+    assert_eq!(step(fives, true), 2);
+    assert_eq!(precision(fives, true).0, "steps of 0.02");
+    assert_eq!(entered(fives, "44.02", true), Some(2201));
+    assert_eq!(entered(fives, "44.01", true), None);
+    assert_eq!(step(dims, true), 1);
     assert_eq!(entered(coarse, "1.01", true), None);
     assert_eq!(entered(coarse, "1.1", true), Some(3663));
 }
@@ -707,7 +757,7 @@ fn exact_height_in_the_dialog_matches_the_brush() {
     h.run();
     assert!(h.get_by_label("Apply").accesskit_node().is_disabled());
     assert!(h.query_by_label(TENTHS_HINT).is_some());
-    let option = h.get_by_label("Exact height");
+    let option = h.get_by_label(EXACT_LABEL);
     assert!(!option.accesskit_node().is_disabled());
     option.click();
     h.run();
@@ -731,10 +781,84 @@ fn exact_height_in_the_dialog_matches_the_brush() {
         panic!("expected the wall height dialog to reopen");
     };
     assert_eq!(draft.text, "1.35");
-    let option = h.get_by_label("Exact height");
+    let option = h.get_by_label(EXACT_LABEL);
     assert!(option.accesskit_node().is_disabled());
     assert_eq!(
         option.accesskit_node().toggled(),
         Some(egui::accesskit::Toggled::True)
     );
+}
+
+#[test]
+fn a_wall_between_hundredths_waits_for_a_new_height() {
+    use egui::accesskit::{Role, Toggled};
+    use egui_kittest::kittest::{NodeT, Queryable};
+    use egui_kittest::Harness;
+
+    let temp = tempfile::tempdir().unwrap();
+    let mut editor = crate::shortcuts::tests::editor(temp.path());
+    let map = editor.session.map_id();
+    assert!(editor.session.set_wall_height(map, 3860).unwrap());
+    super::ask_wall_height(&mut editor, map);
+    let mut h =
+        Harness::builder().build_ui_state(|ui, editor| super::show(ui.ctx(), editor, None), editor);
+    h.run();
+    assert!(h.query_by_label("Type a new height to apply.").is_some());
+    assert!(h.query_by_label(EXACT_HINT).is_none());
+    assert!(h.get_by_label("Apply").accesskit_node().is_disabled());
+    let option = h.get_by_label(EXACT_LABEL);
+    assert!(option.accesskit_node().is_disabled());
+    assert_eq!(option.accesskit_node().toggled(), Some(Toggled::True));
+
+    h.get_by_role(Role::TextInput).click();
+    h.run();
+    h.event(egui::Event::Text("1.55".into()));
+    h.run();
+    assert!(h.query_by_label("= 3.875 m").is_some());
+    h.get_by_role_and_label(Role::Button, "Apply").click();
+    h.run();
+    let dims = h.state().session.map().dungeon().dimensions();
+    assert_eq!(dims.wall_height_mm, 3875);
+    assert!(
+        !h.state().exact_paint_height,
+        "a locked wall never changes the shared switch"
+    );
+}
+
+#[test]
+fn the_dialog_locks_on_the_wall_not_on_a_fine_brush() {
+    use bdrpg::spatial::Elevation;
+    use egui::accesskit::Toggled;
+    use egui_kittest::kittest::{NodeT, Queryable};
+    use egui_kittest::Harness;
+
+    let temp = tempfile::tempdir().unwrap();
+    let mut editor = crate::shortcuts::tests::editor(temp.path());
+    editor.session.elevation = Elevation::from_tenths(5).unwrap();
+    let map = editor.session.map_id();
+    super::ask_wall_height(&mut editor, map);
+    let mut h =
+        Harness::builder().build_ui_state(|ui, editor| super::show(ui.ctx(), editor, None), editor);
+    h.run();
+    // The 0.05 brush keeps Brushes on Exact height; the 1.2 wall leaves the dialog free.
+    let option = h.get_by_label(EXACT_LABEL);
+    assert!(!option.accesskit_node().is_disabled());
+    assert_eq!(option.accesskit_node().toggled(), Some(Toggled::False));
+    assert_eq!(
+        entered(
+            h.state().session.map().dungeon().dimensions(),
+            "1.35",
+            false
+        ),
+        None
+    );
+}
+
+#[test]
+fn exact_height_resets_when_another_project_opens() {
+    let temp = tempfile::tempdir().unwrap();
+    let mut editor = crate::shortcuts::tests::editor(temp.path());
+    editor.exact_paint_height = true;
+    editor.replace_session(editor_model::Session::create(&temp.path().join("other")).unwrap());
+    assert!(!editor.exact_paint_height);
 }
