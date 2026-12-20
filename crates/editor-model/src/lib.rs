@@ -325,6 +325,13 @@ impl Session {
         self.revisions.get(&self.map).map_or(0, |r| r.current)
     }
 
+    /// Read a map revision without opening that map or changing the session.
+    pub fn map_revision(&self, id: MapId) -> u64 {
+        self.revisions
+            .get(&id)
+            .map_or(0, |revisions| revisions.current)
+    }
+
     /// Whether saving may change the project file, so closing the project should ask first.
     pub fn unsaved(&self) -> bool {
         self.maps_changed || !self.unsaved.is_empty()
