@@ -1,0 +1,265 @@
+format	PW1-project-semantic-lock-v2
+id	PW1-H
+readable-spec	verification/portal-walk-162/laws/SPEC.md	fe498b88c488085ded8b8520c407faf40348af7e53eefe1c09088cdec89ea58f
+root	verification/portal-walk-162/model/fast_statements.bend	ordinary_portal_walk_handoff	86df37566ccb051f346fa1acc4222c09518f3b953fdda70df324e27859dfcb36
+def	verification/portal-walk-162/model/authored_word_refinement.bend	admitted_fast	e40449fe0c7ae3d645076d153d155a955c8ad7e53e2a4a0c77621a18cbad4a05
+def	verification/portal-walk-162/model/authored_word_refinement.bend	expected_route_fast	4b4bdb05db08284ea71e6ee876ebe7d512342047256fcea817c15dd369a34376
+def	verification/portal-walk-162/model/authored_word_refinement.bend	ordinary_pair_fast	1b8e49ee738d27e5ddfb360feb1447b366008ef0d4693cf50488a4342cdde62c
+def	verification/portal-walk-162/model/authored_word_refinement.bend	side_pair_fast	a3de23046a6c28789dd3d324468a643a7b302f3b25c94399bb82e8fea0a9faab
+def	verification/portal-walk-162/model/domain.bend	Floor	4f130a1761994212bc340a3ebb02667cc83b7ed29a1ed3e3d2d31176d2828662
+def	verification/portal-walk-162/model/domain.bend	Given	a93d0c5af9ba3bd09e3c227ffeceab6a526b3c712496e1f21d18ee3e3df5ade0
+def	verification/portal-walk-162/model/domain.bend	Key	462e08c532e70c8602a61627be9c55a26c5e41302194ec11c45b1d2a143c8ac3
+def	verification/portal-walk-162/model/domain.bend	Level	9c0435c6c7acfa218789845730242c812d5e5cf946a49e44daf1e66b44602001
+def	verification/portal-walk-162/model/domain.bend	PortalRecord	1045499d49b0574dd381a0324211d84fe2ef387e71b6218bea6a451ae0733234
+def	verification/portal-walk-162/model/domain.bend	Selected	6289e02b2e59ba81a5acc4a194a2888906f890272e00bae441c2702b0f6d3c82
+def	verification/portal-walk-162/model/domain.bend	SharedEdge	765e314f7f420b0d31e4479a1edb9b4b1f6a1abaac7e8ba46839560d61b55271
+def	verification/portal-walk-162/model/domain.bend	Snapshot	bca714ca3d94414422fe1465d0eb6089cbfd24ffaa90d02fc36e1fc00cd306a6
+def	verification/portal-walk-162/model/domain.bend	State	9433f0069f8086d7c79bf23eba87b345ec251adef07420faa3875ac854b3ccbc
+def	verification/portal-walk-162/model/domain.bend	Step	5cdf24e3ecdfb8320092acae4b5c80d5297695039999e398677f1abd09b427b3
+def	verification/portal-walk-162/model/domain.bend	Trace	7b8a834e888c7731c401f255097c45d3417156db55050d988bf709372b183350
+def	verification/portal-walk-162/model/domain.bend	TransitionId	241b8290d8ac1adaeca66de9e9a501b80a223d293b3e63945375510154927892
+def	verification/portal-walk-162/model/domain.bend	Travel	b15353b3065b68c487cffc29f2b12dbf6b42dc1426e248e1b70d3f2596e30c95
+def	verification/portal-walk-162/model/domain.bend	destination	8eacc2c8613285c56d5b1ef4f7e2b9aebae3758ff4f39233f5ad59a4c6b3f27b
+def	verification/portal-walk-162/model/domain.bend	site	6e071822787a3d00c28cc99916c1b12e1f1276e5edd8472f07c0aea19deeb5e3
+def	verification/portal-walk-162/model/domain.bend	source	ef1639bde3bddd237205e4b2e48f7ad082654ed75fee24bef9d03d5ccdb8ab90
+def	verification/portal-walk-162/model/domain.bend	state_after	88dfeb88438c5e983488dca7e836f48783bcc5a675cc8354982969569e7fdc9c
+def	verification/portal-walk-162/model/domain.bend	tile	2fd1b06e8c083bcd17b629a38e7470c0ed35d0d0c4b47f4f9f4d496a83b6db59
+def	verification/portal-walk-162/model/fast_statements.bend	FastHandoffDuty	b624a2dd28e133b42188fff9013a949b7ad7a1df3d9c148c09d6befca09a7e34
+def	verification/portal-walk-162/model/prior_r3/port.bend	Entry	f3aa82729c1a4558b9342bf83ef69db9f447e433c135d08fcb2846d7065edbdb
+def	verification/portal-walk-162/model/prior_r3/port.bend	Floor	6f24d2cbe1a51a76d21ed22fe9eb6911ac00947dc0a462caafeb8ef431d49bd3
+def	verification/portal-walk-162/model/prior_r3/port.bend	Key	1afadfa17b091532e4c40e0d76f6d5f4ffe5233abdd2c811c7f326992a3adddc
+def	verification/portal-walk-162/model/prior_r3/port.bend	Site	f5fe0a9498575c83fa03caccc87e7e69490969e7abe9829aad954a5f90c7e9c3
+def	verification/portal-walk-162/model/prior_r3/port.bend	TileId	ddbbe93162ee9ea68e7833daf91f670912df5a2f5076a6fb43e91cd59eb51497
+def	verification/portal-walk-162/model/prior_r3/port.bend	Travel	aea41f62263182a2c81748ac06690e94016f12fd84a7811b9909542a95bb9db1
+def	verification/portal-walk-162/model/prior_r3/port.bend	key_of	2d8eeba4b8e544bc27c0b6380f239d5603d932d871f525a8d67900c73903cd0e
+def	verification/portal-walk-162/model/prior_r3/port.bend	same_key	2fc740bb59167c6c99ab98f5844d7e36c238bfec9c88c9f7f7a8ff134ad6fc69
+def	verification/portal-walk-162/model/prior_r3/port.bend	same_site	4ddc5ca9f2be64b261de01b0ad54988dbb313cec8b72053e07eb48510698d497
+def	verification/portal-walk-162/model/prior_r3/port.bend	same_tile	e43d3325d82b239a876f75d3ab28e4d35d269fa1f2b0623120b2a1aca58b07b6
+def	verification/portal-walk-162/model/prior_r3/subject.bend	Indexed	0b31faab99863d95881b8650b630855aab8c88ec550e9d893c1f5bb08da5763e
+def	verification/portal-walk-162/model/prior_r3/subject.bend	Side	e20cf4bea5de5b7b15864bae8c23415dac9bc6a357b9e25ebf28016b544b4e9e
+def	verification/portal-walk-162/model/prior_r3/subject.bend	build	d73349bf38dbcdff086ec9d141b7d1cb5c196cd115e5a3a80d1fd91b81f51cf0
+def	verification/portal-walk-162/model/prior_r3/subject.bend	compile	8ee5e7ab0d9f701799f12a1b9bf71b2cf88001c4fc96ca340187f473093f34d4
+def	verification/portal-walk-162/model/prior_r3/subject.bend	coordinate_index	b0ab47addd72f47708855722eec533530433b96a1d6d16ee955b017cabe01e40
+def	verification/portal-walk-162/model/prior_r3/subject.bend	emit	f514b1a378d77db64805630bd1203193bdcfee0a404498ea890c573ed2feca30
+def	verification/portal-walk-162/model/prior_r3/subject.bend	emit_at	221a4a36e4944731efecaf49e30b564c946667708ff61368cea326f4effda687
+def	verification/portal-walk-162/model/prior_r3/subject.bend	emit_id	2e306b2c49b5c08192515d278aed4368d8f727177fc0093b0c480a425c6c48ca
+def	verification/portal-walk-162/model/prior_r3/subject.bend	find_link	a2a155e51c91fec2dc1b2cce03808f34c046ca4c3e8a910ca9a0182cc1d14cf4
+def	verification/portal-walk-162/model/prior_r3/subject.bend	find_site	737be46f2e2b095755084d86efbcb53df9f6934bcb87d4319851583062d119f0
+def	verification/portal-walk-162/model/prior_r3/subject.bend	max_axis	8f9d304fd3797877cf612a79a351a52745ea3c206cf8705adda02ae146ad237a
+def	verification/portal-walk-162/model/prior_r3/subject.bend	offer_if	9989c588a633f94462fe99de51034a7b6edb05582ff42a60069cabd12f1a5192
+def	verification/portal-walk-162/model/prior_r3/subject.bend	offered	9659f590aa21defe9c3d47ae2d278ae4af0c2072c62384a05f3956153bf37dc1
+def	verification/portal-walk-162/model/reference.bend	distinct_tiles	a720f76aee88f86059946337a4ed4d52bc1940d11b27f30baee52e001963e06c
+def	verification/portal-walk-162/model/reference.bend	expected_if	025bac644f31077b54c5b2b033e9678f632a9c9b06c61c76a56e3ba8da60a5d0
+def	verification/portal-walk-162/model/reference.bend	ordinary_edge	97797410388b9ef0208b76f12e566ae1e5be2b31c22b7e909c4267032e86663f
+def	verification/portal-walk-162/model/reference.bend	portal_id	29d2e5a4cd6aea6c9e915c82aeb9a3dcba39ae951d5e290b6ff28b42764151cf
+def	verification/portal-walk-162/model/reference.bend	portal_request	5067e95d53a96010b8271cac98d63e115c1e78c927c53c77a7e2d271e4ee22cb
+def	verification/portal-walk-162/model/reference.bend	same_level	5f1e52432e2811180d17db1277d30a803d442a3dc3dd76e1f3b5fbd038282172
+def	verification/portal-walk-162/model/reference.bend	start_state	2a28aafd91c56a68b8aa1adad2252542e77d98fa20e9b7c2cea2386239d35475
+def	verification/portal-walk-162/model/reference.bend	stipulated	36ee69ab5d67994aecc37739a1cccf50f422f3e0f33efb788452ea2b2f1d07cf
+def	verification/portal-walk-162/model/reference.bend	walk_request	8afb1f30dc8574bdf404a0271df12c4de42a9ebbbdca4d7cfae0096e19c2eeae
+def	verification/portal-walk-162/model/subject.bend	Catalog	83c6f38516b914abe909d37849cd80cb1f28f0e3f658d7c0d5520279d265aacc
+def	verification/portal-walk-162/model/subject.bend	compile	12c05a6384a3a95fcc811ec0707b8e5f07445c97539529a141f3d23cf00f529a
+def	verification/portal-walk-162/model/subject.bend	floor_for_r3	b822bce8b5ac5dacd48cb15741df95503fdb84fba7bd37bad26887d6eca91015
+def	verification/portal-walk-162/model/subject.bend	follow	e04a150b05b11efbc81d9fe2e21a7d56f91aecc76a651e600c1300de86fb1b29
+def	verification/portal-walk-162/model/subject.bend	follow_two	69446c4890e1c96ffdb39a1b8ad4bcef701d801d47c06a8d79a518820b035692
+def	verification/portal-walk-162/model/subject.bend	portal_at	e9e420bfef362e86b13aaeea17171df45607198d9917e57b70905502f37afe48
+def	verification/portal-walk-162/model/subject.bend	portal_if	daca0c9b9f0cb4679b665aa5a96744ef9ecd4e37e0d2ca6db56d59d424b29340
+def	verification/portal-walk-162/model/subject.bend	run	a3bb20264ac24b08681ca47fe4871c30f8538516e1ec6ada1cdcc078a72fee0e
+def	verification/portal-walk-162/model/subject.bend	same_transition	2710b4c30ba383327c6531fd7de0c2bd90d25ba1cf28f2982a966a89a1d4a603
+def	verification/portal-walk-162/model/subject.bend	select	e333ac6bcd77a037fe049a736d6e6967fc2a4014f8bfcfd3f3b77a1ab88fdaeb
+def	verification/portal-walk-162/model/subject.bend	settle	85901ee9f3e21a2775d5a7c662c2edbd8a00f532f0bedf3f0e6c8957a6219b18
+def	verification/portal-walk-162/model/subject.bend	settle_selected	24738da67153bed82c2b70f081d183735c4ba62d3cc0df0fa16b03b49a66588a
+def	verification/portal-walk-162/model/subject.bend	walk_readback	2d08bf5e27ccbba5b5eb823e56b2a522c94341097c665b9da50b171689447c2c
+def	verification/portal-walk-162/model/word_geometry.bend	axis_down	4f3fd2c2159a34f295285681fac471a88d64b4f204c0ff36b5564ff78574b47c
+def	verification/portal-walk-162/model/word_geometry.bend	axis_step	f654c96f15415ab1518797fd098d6f1399f1ce4bd26480fc3ebc5e15ea94b80e
+def	verification/portal-walk-162/model/word_geometry.bend	axis_up	fb4329d7f08de5ccc5ec001ebcb4e86512e57a04186dc12a57e022c1d2db0761
+def	verification/portal-walk-162/model/word_geometry.bend	equal_words	506d66fd10e122cee315bfa6bf7e1cf5998bf9535ab7e388dd1eea5a086ce45c
+def	verification/portal-walk-162/model/word_geometry.bend	far_words	d295ba4c0078310c58f9f7419853c0a4e767897c1eb19a2638bbaf6c4a5e99e9
+def	verification/portal-walk-162/model/word_geometry.bend	unit_words	a13186c41ab199559a9a92a49897ab10d8da1c2b4d012e9d52e1b4e0edad7e6d
+import	verification/portal-walk-162/model/authored_word_refinement.bend	D	verification/portal-walk-162/model/domain.bend
+import	verification/portal-walk-162/model/authored_word_refinement.bend	N	verification/portal-walk-162/model/word_geometry.bend
+import	verification/portal-walk-162/model/authored_word_refinement.bend	P	verification/portal-walk-162/model/prior_r3/port.bend
+import	verification/portal-walk-162/model/authored_word_refinement.bend	R	verification/portal-walk-162/model/reference.bend
+import	verification/portal-walk-162/model/domain.bend	P	verification/portal-walk-162/model/prior_r3/port.bend
+import	verification/portal-walk-162/model/fast_statements.bend	D	verification/portal-walk-162/model/domain.bend
+import	verification/portal-walk-162/model/fast_statements.bend	K	verification/portal-walk-162/model/authored_word_refinement.bend
+import	verification/portal-walk-162/model/fast_statements.bend	R	verification/portal-walk-162/model/reference.bend
+import	verification/portal-walk-162/model/fast_statements.bend	S	verification/portal-walk-162/model/subject.bend
+import	verification/portal-walk-162/model/prior_r3/subject.bend	P	verification/portal-walk-162/model/prior_r3/port.bend
+import	verification/portal-walk-162/model/reference.bend	D	verification/portal-walk-162/model/domain.bend
+import	verification/portal-walk-162/model/reference.bend	P	verification/portal-walk-162/model/prior_r3/port.bend
+import	verification/portal-walk-162/model/subject.bend	D	verification/portal-walk-162/model/domain.bend
+import	verification/portal-walk-162/model/subject.bend	P	verification/portal-walk-162/model/prior_r3/port.bend
+import	verification/portal-walk-162/model/subject.bend	W	verification/portal-walk-162/model/prior_r3/subject.bend
+import	verification/portal-walk-162/model/word_geometry.bend	P	verification/portal-walk-162/model/prior_r3/port.bend
+use	verification/portal-walk-162/model/authored_word_refinement.bend	admitted_fast	D.AuthoredMap	verification/portal-walk-162/model/domain.bend	AuthoredMap	Snapshot
+use	verification/portal-walk-162/model/authored_word_refinement.bend	admitted_fast	D.AuthoredPortal	verification/portal-walk-162/model/domain.bend	AuthoredPortal	PortalRecord
+use	verification/portal-walk-162/model/authored_word_refinement.bend	admitted_fast	D.Snapshot	verification/portal-walk-162/model/domain.bend	Snapshot	Snapshot
+use	verification/portal-walk-162/model/authored_word_refinement.bend	admitted_fast	D.site	verification/portal-walk-162/model/domain.bend	site	site
+use	verification/portal-walk-162/model/authored_word_refinement.bend	admitted_fast	D.tile	verification/portal-walk-162/model/domain.bend	tile	tile
+use	verification/portal-walk-162/model/authored_word_refinement.bend	admitted_fast	N.far_words	verification/portal-walk-162/model/word_geometry.bend	far_words	far_words
+use	verification/portal-walk-162/model/authored_word_refinement.bend	admitted_fast	P.same_tile	verification/portal-walk-162/model/prior_r3/port.bend	same_tile	same_tile
+use	verification/portal-walk-162/model/authored_word_refinement.bend	admitted_fast	R.distinct_tiles	verification/portal-walk-162/model/reference.bend	distinct_tiles	distinct_tiles
+use	verification/portal-walk-162/model/authored_word_refinement.bend	admitted_fast	R.same_level	verification/portal-walk-162/model/reference.bend	same_level	same_level
+use	verification/portal-walk-162/model/authored_word_refinement.bend	expected_route_fast	D.AuthoredMap	verification/portal-walk-162/model/domain.bend	AuthoredMap	Snapshot
+use	verification/portal-walk-162/model/authored_word_refinement.bend	expected_route_fast	D.Snapshot	verification/portal-walk-162/model/domain.bend	Snapshot	Snapshot
+use	verification/portal-walk-162/model/authored_word_refinement.bend	expected_route_fast	D.Trace	verification/portal-walk-162/model/domain.bend	Trace	Trace
+use	verification/portal-walk-162/model/authored_word_refinement.bend	expected_route_fast	R.expected_if	verification/portal-walk-162/model/reference.bend	expected_if	expected_if
+use	verification/portal-walk-162/model/authored_word_refinement.bend	ordinary_pair_fast	D.Floor	verification/portal-walk-162/model/domain.bend	Floor	Floor
+use	verification/portal-walk-162/model/authored_word_refinement.bend	ordinary_pair_fast	D.SharedEdge	verification/portal-walk-162/model/domain.bend	SharedEdge	SharedEdge
+use	verification/portal-walk-162/model/authored_word_refinement.bend	ordinary_pair_fast	R.ordinary_edge	verification/portal-walk-162/model/reference.bend	ordinary_edge	ordinary_edge
+use	verification/portal-walk-162/model/authored_word_refinement.bend	side_pair_fast	D.Floor	verification/portal-walk-162/model/domain.bend	Floor	Floor
+use	verification/portal-walk-162/model/authored_word_refinement.bend	side_pair_fast	D.site	verification/portal-walk-162/model/domain.bend	site	site
+use	verification/portal-walk-162/model/authored_word_refinement.bend	side_pair_fast	N.unit_words	verification/portal-walk-162/model/word_geometry.bend	unit_words	unit_words
+use	verification/portal-walk-162/model/authored_word_refinement.bend	side_pair_fast	R.same_level	verification/portal-walk-162/model/reference.bend	same_level	same_level
+use	verification/portal-walk-162/model/domain.bend	Floor	P.Site	verification/portal-walk-162/model/prior_r3/port.bend	Site	Site
+use	verification/portal-walk-162/model/domain.bend	Floor	P.TileId	verification/portal-walk-162/model/prior_r3/port.bend	TileId	TileId
+use	verification/portal-walk-162/model/domain.bend	Key	P.TileId	verification/portal-walk-162/model/prior_r3/port.bend	TileId	TileId
+use	verification/portal-walk-162/model/domain.bend	PortalRecord	P.TileId	verification/portal-walk-162/model/prior_r3/port.bend	TileId	TileId
+use	verification/portal-walk-162/model/domain.bend	Selected	P.TileId	verification/portal-walk-162/model/prior_r3/port.bend	TileId	TileId
+use	verification/portal-walk-162/model/domain.bend	State	P.TileId	verification/portal-walk-162/model/prior_r3/port.bend	TileId	TileId
+use	verification/portal-walk-162/model/domain.bend	destination	P.TileId	verification/portal-walk-162/model/prior_r3/port.bend	TileId	TileId
+use	verification/portal-walk-162/model/domain.bend	site	P.Site	verification/portal-walk-162/model/prior_r3/port.bend	Site	Site
+use	verification/portal-walk-162/model/domain.bend	source	P.TileId	verification/portal-walk-162/model/prior_r3/port.bend	TileId	TileId
+use	verification/portal-walk-162/model/domain.bend	tile	P.TileId	verification/portal-walk-162/model/prior_r3/port.bend	TileId	TileId
+use	verification/portal-walk-162/model/fast_statements.bend	FastHandoffDuty	D.Given	verification/portal-walk-162/model/domain.bend	Given	Given
+use	verification/portal-walk-162/model/fast_statements.bend	FastHandoffDuty	D.Snapshot	verification/portal-walk-162/model/domain.bend	Snapshot	Snapshot
+use	verification/portal-walk-162/model/fast_statements.bend	FastHandoffDuty	D.Trace	verification/portal-walk-162/model/domain.bend	Trace	Trace
+use	verification/portal-walk-162/model/fast_statements.bend	FastHandoffDuty	K.admitted_fast	verification/portal-walk-162/model/authored_word_refinement.bend	admitted_fast	admitted_fast
+use	verification/portal-walk-162/model/fast_statements.bend	FastHandoffDuty	K.expected_route_fast	verification/portal-walk-162/model/authored_word_refinement.bend	expected_route_fast	expected_route_fast
+use	verification/portal-walk-162/model/fast_statements.bend	FastHandoffDuty	R.portal_request	verification/portal-walk-162/model/reference.bend	portal_request	portal_request
+use	verification/portal-walk-162/model/fast_statements.bend	FastHandoffDuty	R.start_state	verification/portal-walk-162/model/reference.bend	start_state	start_state
+use	verification/portal-walk-162/model/fast_statements.bend	FastHandoffDuty	R.stipulated	verification/portal-walk-162/model/reference.bend	stipulated	stipulated
+use	verification/portal-walk-162/model/fast_statements.bend	FastHandoffDuty	R.walk_request	verification/portal-walk-162/model/reference.bend	walk_request	walk_request
+use	verification/portal-walk-162/model/fast_statements.bend	FastHandoffDuty	S.run	verification/portal-walk-162/model/subject.bend	run	run
+use	verification/portal-walk-162/model/fast_statements.bend	ordinary_portal_walk_handoff	D.Given	verification/portal-walk-162/model/domain.bend	Given	Given
+use	verification/portal-walk-162/model/fast_statements.bend	ordinary_portal_walk_handoff	D.Snapshot	verification/portal-walk-162/model/domain.bend	Snapshot	Snapshot
+use	verification/portal-walk-162/model/prior_r3/subject.bend	Indexed	P.Site	verification/portal-walk-162/model/prior_r3/port.bend	Site	Site
+use	verification/portal-walk-162/model/prior_r3/subject.bend	Indexed	P.TileId	verification/portal-walk-162/model/prior_r3/port.bend	TileId	TileId
+use	verification/portal-walk-162/model/prior_r3/subject.bend	build	P.Entry	verification/portal-walk-162/model/prior_r3/port.bend	Entry	Entry
+use	verification/portal-walk-162/model/prior_r3/subject.bend	build	P.Floor	verification/portal-walk-162/model/prior_r3/port.bend	Floor	Floor
+use	verification/portal-walk-162/model/prior_r3/subject.bend	compile	P.Entry	verification/portal-walk-162/model/prior_r3/port.bend	Entry	Entry
+use	verification/portal-walk-162/model/prior_r3/subject.bend	compile	P.Floor	verification/portal-walk-162/model/prior_r3/port.bend	Floor	Floor
+use	verification/portal-walk-162/model/prior_r3/subject.bend	coordinate_index	P.Floor	verification/portal-walk-162/model/prior_r3/port.bend	Floor	Floor
+use	verification/portal-walk-162/model/prior_r3/subject.bend	emit	P.Entry	verification/portal-walk-162/model/prior_r3/port.bend	Entry	Entry
+use	verification/portal-walk-162/model/prior_r3/subject.bend	emit	P.Site	verification/portal-walk-162/model/prior_r3/port.bend	Site	Site
+use	verification/portal-walk-162/model/prior_r3/subject.bend	emit	P.TileId	verification/portal-walk-162/model/prior_r3/port.bend	TileId	TileId
+use	verification/portal-walk-162/model/prior_r3/subject.bend	emit_at	P.Entry	verification/portal-walk-162/model/prior_r3/port.bend	Entry	Entry
+use	verification/portal-walk-162/model/prior_r3/subject.bend	emit_at	P.Site	verification/portal-walk-162/model/prior_r3/port.bend	Site	Site
+use	verification/portal-walk-162/model/prior_r3/subject.bend	emit_at	P.TileId	verification/portal-walk-162/model/prior_r3/port.bend	TileId	TileId
+use	verification/portal-walk-162/model/prior_r3/subject.bend	emit_id	P.Entry	verification/portal-walk-162/model/prior_r3/port.bend	Entry	Entry
+use	verification/portal-walk-162/model/prior_r3/subject.bend	emit_id	P.Neighbor	verification/portal-walk-162/model/prior_r3/port.bend	Neighbor	Key
+use	verification/portal-walk-162/model/prior_r3/subject.bend	emit_id	P.TileId	verification/portal-walk-162/model/prior_r3/port.bend	TileId	TileId
+use	verification/portal-walk-162/model/prior_r3/subject.bend	emit_id	P.Walk	verification/portal-walk-162/model/prior_r3/port.bend	Walk	Travel
+use	verification/portal-walk-162/model/prior_r3/subject.bend	find_link	P.Entry	verification/portal-walk-162/model/prior_r3/port.bend	Entry	Entry
+use	verification/portal-walk-162/model/prior_r3/subject.bend	find_link	P.Key	verification/portal-walk-162/model/prior_r3/port.bend	Key	Key
+use	verification/portal-walk-162/model/prior_r3/subject.bend	find_link	P.key_of	verification/portal-walk-162/model/prior_r3/port.bend	key_of	key_of
+use	verification/portal-walk-162/model/prior_r3/subject.bend	find_link	P.same_key	verification/portal-walk-162/model/prior_r3/port.bend	same_key	same_key
+use	verification/portal-walk-162/model/prior_r3/subject.bend	find_site	P.Site	verification/portal-walk-162/model/prior_r3/port.bend	Site	Site
+use	verification/portal-walk-162/model/prior_r3/subject.bend	find_site	P.TileId	verification/portal-walk-162/model/prior_r3/port.bend	TileId	TileId
+use	verification/portal-walk-162/model/prior_r3/subject.bend	find_site	P.same_site	verification/portal-walk-162/model/prior_r3/port.bend	same_site	same_site
+use	verification/portal-walk-162/model/prior_r3/subject.bend	offer_if	P.Site	verification/portal-walk-162/model/prior_r3/port.bend	Site	Site
+use	verification/portal-walk-162/model/prior_r3/subject.bend	offered	P.Site	verification/portal-walk-162/model/prior_r3/port.bend	Site	Site
+use	verification/portal-walk-162/model/reference.bend	distinct_tiles	D.Floor	verification/portal-walk-162/model/domain.bend	Floor	Floor
+use	verification/portal-walk-162/model/reference.bend	distinct_tiles	D.tile	verification/portal-walk-162/model/domain.bend	tile	tile
+use	verification/portal-walk-162/model/reference.bend	distinct_tiles	P.same_tile	verification/portal-walk-162/model/prior_r3/port.bend	same_tile	same_tile
+use	verification/portal-walk-162/model/reference.bend	expected_if	D.At	verification/portal-walk-162/model/domain.bend	At	State
+use	verification/portal-walk-162/model/reference.bend	expected_if	D.AuthoredPortal	verification/portal-walk-162/model/domain.bend	AuthoredPortal	PortalRecord
+use	verification/portal-walk-162/model/reference.bend	expected_if	D.Floor	verification/portal-walk-162/model/domain.bend	Floor	Floor
+use	verification/portal-walk-162/model/reference.bend	expected_if	D.Landed	verification/portal-walk-162/model/domain.bend	Landed	Step
+use	verification/portal-walk-162/model/reference.bend	expected_if	D.Link	verification/portal-walk-162/model/domain.bend	Link	Selected
+use	verification/portal-walk-162/model/reference.bend	expected_if	D.Neighbor	verification/portal-walk-162/model/domain.bend	Neighbor	Key
+use	verification/portal-walk-162/model/reference.bend	expected_if	D.PortalRecord	verification/portal-walk-162/model/domain.bend	PortalRecord	PortalRecord
+use	verification/portal-walk-162/model/reference.bend	expected_if	D.Trace	verification/portal-walk-162/model/domain.bend	Trace	Trace
+use	verification/portal-walk-162/model/reference.bend	expected_if	D.Transition	verification/portal-walk-162/model/domain.bend	Transition	Key
+use	verification/portal-walk-162/model/reference.bend	expected_if	D.TwoSteps	verification/portal-walk-162/model/domain.bend	TwoSteps	Trace
+use	verification/portal-walk-162/model/reference.bend	expected_if	D.ViaPortal	verification/portal-walk-162/model/domain.bend	ViaPortal	Travel
+use	verification/portal-walk-162/model/reference.bend	expected_if	D.Walk	verification/portal-walk-162/model/domain.bend	Walk	Travel
+use	verification/portal-walk-162/model/reference.bend	expected_if	D.tile	verification/portal-walk-162/model/domain.bend	tile	tile
+use	verification/portal-walk-162/model/reference.bend	ordinary_edge	D.Door	verification/portal-walk-162/model/domain.bend	Door	SharedEdge
+use	verification/portal-walk-162/model/reference.bend	ordinary_edge	D.NoBoundary	verification/portal-walk-162/model/domain.bend	NoBoundary	SharedEdge
+use	verification/portal-walk-162/model/reference.bend	ordinary_edge	D.Opening	verification/portal-walk-162/model/domain.bend	Opening	SharedEdge
+use	verification/portal-walk-162/model/reference.bend	ordinary_edge	D.SharedEdge	verification/portal-walk-162/model/domain.bend	SharedEdge	SharedEdge
+use	verification/portal-walk-162/model/reference.bend	ordinary_edge	D.Wall	verification/portal-walk-162/model/domain.bend	Wall	SharedEdge
+use	verification/portal-walk-162/model/reference.bend	portal_id	D.AuthoredMap	verification/portal-walk-162/model/domain.bend	AuthoredMap	Snapshot
+use	verification/portal-walk-162/model/reference.bend	portal_id	D.AuthoredPortal	verification/portal-walk-162/model/domain.bend	AuthoredPortal	PortalRecord
+use	verification/portal-walk-162/model/reference.bend	portal_id	D.Snapshot	verification/portal-walk-162/model/domain.bend	Snapshot	Snapshot
+use	verification/portal-walk-162/model/reference.bend	portal_id	D.TransitionId	verification/portal-walk-162/model/domain.bend	TransitionId	TransitionId
+use	verification/portal-walk-162/model/reference.bend	portal_request	D.Key	verification/portal-walk-162/model/domain.bend	Key	Key
+use	verification/portal-walk-162/model/reference.bend	portal_request	D.Snapshot	verification/portal-walk-162/model/domain.bend	Snapshot	Snapshot
+use	verification/portal-walk-162/model/reference.bend	portal_request	D.Transition	verification/portal-walk-162/model/domain.bend	Transition	Key
+use	verification/portal-walk-162/model/reference.bend	same_level	D.Floor	verification/portal-walk-162/model/domain.bend	Floor	Floor
+use	verification/portal-walk-162/model/reference.bend	same_level	D.Level	verification/portal-walk-162/model/domain.bend	Level	Level
+use	verification/portal-walk-162/model/reference.bend	start_state	D.At	verification/portal-walk-162/model/domain.bend	At	State
+use	verification/portal-walk-162/model/reference.bend	start_state	D.AuthoredMap	verification/portal-walk-162/model/domain.bend	AuthoredMap	Snapshot
+use	verification/portal-walk-162/model/reference.bend	start_state	D.Snapshot	verification/portal-walk-162/model/domain.bend	Snapshot	Snapshot
+use	verification/portal-walk-162/model/reference.bend	start_state	D.State	verification/portal-walk-162/model/domain.bend	State	State
+use	verification/portal-walk-162/model/reference.bend	start_state	D.tile	verification/portal-walk-162/model/domain.bend	tile	tile
+use	verification/portal-walk-162/model/reference.bend	stipulated	D.Conditions	verification/portal-walk-162/model/domain.bend	Conditions	Given
+use	verification/portal-walk-162/model/reference.bend	stipulated	D.Given	verification/portal-walk-162/model/domain.bend	Given	Given
+use	verification/portal-walk-162/model/reference.bend	walk_request	D.AuthoredMap	verification/portal-walk-162/model/domain.bend	AuthoredMap	Snapshot
+use	verification/portal-walk-162/model/reference.bend	walk_request	D.Key	verification/portal-walk-162/model/domain.bend	Key	Key
+use	verification/portal-walk-162/model/reference.bend	walk_request	D.Neighbor	verification/portal-walk-162/model/domain.bend	Neighbor	Key
+use	verification/portal-walk-162/model/reference.bend	walk_request	D.Snapshot	verification/portal-walk-162/model/domain.bend	Snapshot	Snapshot
+use	verification/portal-walk-162/model/reference.bend	walk_request	D.tile	verification/portal-walk-162/model/domain.bend	tile	tile
+use	verification/portal-walk-162/model/subject.bend	Catalog	D.PortalRecord	verification/portal-walk-162/model/domain.bend	PortalRecord	PortalRecord
+use	verification/portal-walk-162/model/subject.bend	Catalog	P.Entry	verification/portal-walk-162/model/prior_r3/port.bend	Entry	Entry
+use	verification/portal-walk-162/model/subject.bend	compile	D.AuthoredMap	verification/portal-walk-162/model/domain.bend	AuthoredMap	Snapshot
+use	verification/portal-walk-162/model/subject.bend	compile	D.Snapshot	verification/portal-walk-162/model/domain.bend	Snapshot	Snapshot
+use	verification/portal-walk-162/model/subject.bend	compile	W.compile	verification/portal-walk-162/model/prior_r3/subject.bend	compile	compile
+use	verification/portal-walk-162/model/subject.bend	floor_for_r3	D.Floor	verification/portal-walk-162/model/domain.bend	Floor	Floor
+use	verification/portal-walk-162/model/subject.bend	floor_for_r3	P.Floor	verification/portal-walk-162/model/prior_r3/port.bend	Floor	Floor
+use	verification/portal-walk-162/model/subject.bend	follow	D.Key	verification/portal-walk-162/model/domain.bend	Key	Key
+use	verification/portal-walk-162/model/subject.bend	follow	D.State	verification/portal-walk-162/model/domain.bend	State	State
+use	verification/portal-walk-162/model/subject.bend	follow	D.Step	verification/portal-walk-162/model/domain.bend	Step	Step
+use	verification/portal-walk-162/model/subject.bend	follow_two	D.Key	verification/portal-walk-162/model/domain.bend	Key	Key
+use	verification/portal-walk-162/model/subject.bend	follow_two	D.State	verification/portal-walk-162/model/domain.bend	State	State
+use	verification/portal-walk-162/model/subject.bend	follow_two	D.Trace	verification/portal-walk-162/model/domain.bend	Trace	Trace
+use	verification/portal-walk-162/model/subject.bend	follow_two	D.TwoSteps	verification/portal-walk-162/model/domain.bend	TwoSteps	Trace
+use	verification/portal-walk-162/model/subject.bend	follow_two	D.state_after	verification/portal-walk-162/model/domain.bend	state_after	state_after
+use	verification/portal-walk-162/model/subject.bend	portal_at	D.AuthoredPortal	verification/portal-walk-162/model/domain.bend	AuthoredPortal	PortalRecord
+use	verification/portal-walk-162/model/subject.bend	portal_at	D.PortalRecord	verification/portal-walk-162/model/domain.bend	PortalRecord	PortalRecord
+use	verification/portal-walk-162/model/subject.bend	portal_at	D.Selected	verification/portal-walk-162/model/domain.bend	Selected	Selected
+use	verification/portal-walk-162/model/subject.bend	portal_at	D.TransitionId	verification/portal-walk-162/model/domain.bend	TransitionId	TransitionId
+use	verification/portal-walk-162/model/subject.bend	portal_if	D.Link	verification/portal-walk-162/model/domain.bend	Link	Selected
+use	verification/portal-walk-162/model/subject.bend	portal_if	D.Selected	verification/portal-walk-162/model/domain.bend	Selected	Selected
+use	verification/portal-walk-162/model/subject.bend	portal_if	D.Transition	verification/portal-walk-162/model/domain.bend	Transition	Key
+use	verification/portal-walk-162/model/subject.bend	portal_if	D.TransitionId	verification/portal-walk-162/model/domain.bend	TransitionId	TransitionId
+use	verification/portal-walk-162/model/subject.bend	portal_if	D.ViaPortal	verification/portal-walk-162/model/domain.bend	ViaPortal	Travel
+use	verification/portal-walk-162/model/subject.bend	portal_if	P.TileId	verification/portal-walk-162/model/prior_r3/port.bend	TileId	TileId
+use	verification/portal-walk-162/model/subject.bend	run	D.Key	verification/portal-walk-162/model/domain.bend	Key	Key
+use	verification/portal-walk-162/model/subject.bend	run	D.Snapshot	verification/portal-walk-162/model/domain.bend	Snapshot	Snapshot
+use	verification/portal-walk-162/model/subject.bend	run	D.State	verification/portal-walk-162/model/domain.bend	State	State
+use	verification/portal-walk-162/model/subject.bend	run	D.Trace	verification/portal-walk-162/model/domain.bend	Trace	Trace
+use	verification/portal-walk-162/model/subject.bend	same_transition	D.TransitionId	verification/portal-walk-162/model/domain.bend	TransitionId	TransitionId
+use	verification/portal-walk-162/model/subject.bend	select	D.Key	verification/portal-walk-162/model/domain.bend	Key	Key
+use	verification/portal-walk-162/model/subject.bend	select	D.Neighbor	verification/portal-walk-162/model/domain.bend	Neighbor	Key
+use	verification/portal-walk-162/model/subject.bend	select	D.Selected	verification/portal-walk-162/model/domain.bend	Selected	Selected
+use	verification/portal-walk-162/model/subject.bend	select	D.Transition	verification/portal-walk-162/model/domain.bend	Transition	Key
+use	verification/portal-walk-162/model/subject.bend	select	P.Neighbor	verification/portal-walk-162/model/prior_r3/port.bend	Neighbor	Key
+use	verification/portal-walk-162/model/subject.bend	select	W.find_link	verification/portal-walk-162/model/prior_r3/subject.bend	find_link	find_link
+use	verification/portal-walk-162/model/subject.bend	settle	D.At	verification/portal-walk-162/model/domain.bend	At	State
+use	verification/portal-walk-162/model/subject.bend	settle	D.Key	verification/portal-walk-162/model/domain.bend	Key	Key
+use	verification/portal-walk-162/model/subject.bend	settle	D.MissingLink	verification/portal-walk-162/model/domain.bend	MissingLink	Step
+use	verification/portal-walk-162/model/subject.bend	settle	D.Selected	verification/portal-walk-162/model/domain.bend	Selected	Selected
+use	verification/portal-walk-162/model/subject.bend	settle	D.State	verification/portal-walk-162/model/domain.bend	State	State
+use	verification/portal-walk-162/model/subject.bend	settle	D.Step	verification/portal-walk-162/model/domain.bend	Step	Step
+use	verification/portal-walk-162/model/subject.bend	settle	D.source	verification/portal-walk-162/model/domain.bend	source	source
+use	verification/portal-walk-162/model/subject.bend	settle	P.same_tile	verification/portal-walk-162/model/prior_r3/port.bend	same_tile	same_tile
+use	verification/portal-walk-162/model/subject.bend	settle_selected	D.At	verification/portal-walk-162/model/domain.bend	At	State
+use	verification/portal-walk-162/model/subject.bend	settle_selected	D.Landed	verification/portal-walk-162/model/domain.bend	Landed	Step
+use	verification/portal-walk-162/model/subject.bend	settle_selected	D.Selected	verification/portal-walk-162/model/domain.bend	Selected	Selected
+use	verification/portal-walk-162/model/subject.bend	settle_selected	D.Step	verification/portal-walk-162/model/domain.bend	Step	Step
+use	verification/portal-walk-162/model/subject.bend	settle_selected	D.WrongOrigin	verification/portal-walk-162/model/domain.bend	WrongOrigin	Step
+use	verification/portal-walk-162/model/subject.bend	settle_selected	D.destination	verification/portal-walk-162/model/domain.bend	destination	destination
+use	verification/portal-walk-162/model/subject.bend	settle_selected	P.TileId	verification/portal-walk-162/model/prior_r3/port.bend	TileId	TileId
+use	verification/portal-walk-162/model/subject.bend	walk_readback	D.Link	verification/portal-walk-162/model/domain.bend	Link	Selected
+use	verification/portal-walk-162/model/subject.bend	walk_readback	D.Neighbor	verification/portal-walk-162/model/domain.bend	Neighbor	Key
+use	verification/portal-walk-162/model/subject.bend	walk_readback	D.Selected	verification/portal-walk-162/model/domain.bend	Selected	Selected
+use	verification/portal-walk-162/model/subject.bend	walk_readback	D.Walk	verification/portal-walk-162/model/domain.bend	Walk	Travel
+use	verification/portal-walk-162/model/subject.bend	walk_readback	P.Entry	verification/portal-walk-162/model/prior_r3/port.bend	Entry	Entry
+use	verification/portal-walk-162/model/subject.bend	walk_readback	P.Neighbor	verification/portal-walk-162/model/prior_r3/port.bend	Neighbor	Key
+use	verification/portal-walk-162/model/subject.bend	walk_readback	P.Walk	verification/portal-walk-162/model/prior_r3/port.bend	Walk	Travel
+use	verification/portal-walk-162/model/word_geometry.bend	equal_words	P.Site	verification/portal-walk-162/model/prior_r3/port.bend	Site	Site
+use	verification/portal-walk-162/model/word_geometry.bend	far_words	P.Site	verification/portal-walk-162/model/prior_r3/port.bend	Site	Site
+use	verification/portal-walk-162/model/word_geometry.bend	unit_words	P.Site	verification/portal-walk-162/model/prior_r3/port.bend	Site	Site
