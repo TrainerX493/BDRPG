@@ -1081,3 +1081,41 @@ fn an_authored_side_wall_allows_grazing_arrival_standing_and_return() {
         assert_eq!(map.standing_center(A), Some(a_center));
     }
 }
+
+#[test]
+fn an_authored_side_wall_blocks_strict_overlap_without_moving_the_player() {
+    // In millimetres: B's south edge is at z=2000. The 600 mm Wall
+    // begins at z=1700, inside the footprint whose south edge is z=1750.
+    // A is clear: its eastern footprint edge (x=1750) precedes the Wall
+    // (x=2000). The Wall sits off the shared edge, so the link still exists.
+    let destination = Cell::new(1, 0, 0);
+    let wall = boundary(BoundaryKind::Wall);
+    let blocker = Obstruction::AuthoredBoundary(destination.edge(Side::South), wall.id);
+    let map = pair(Cell::new(0, 0, 0), destination)
+        .edited(&[
+            Edit::SetDimensions(Dimensions {
+                cell_mm: 2000,
+                wall_thickness_mm: 600,
+                body_width_mm: 1500,
+                ..Dimensions::default()
+            }),
+            Edit::SetExteriorWalls(false),
+            Edit::SetBoundary(B, Side::South, wall),
+        ])
+        .unwrap()
+        .compile();
+    assert_eq!(map.boundaries().len(), 1);
+    assert_eq!(map.links()[&EDGE].travel, Travel::Walk);
+
+    let mut preview = map.try_preview().expect("A is clear of the Wall");
+    assert_eq!(preview.current(), A);
+    let origin_center = [1.0, 0.0, 1.0];
+    assert_eq!(map.standing_center(preview.current()), Some(origin_center));
+    assert_eq!(map.traversal(EDGE), Some(&Traversal::Blocked(blocker)));
+    assert_eq!(
+        preview.try_follow(EDGE, |_| true),
+        Err(FollowError::Blocked(blocker))
+    );
+    assert_eq!(preview.current(), A);
+    assert_eq!(map.standing_center(preview.current()), Some(origin_center));
+}
