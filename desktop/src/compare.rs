@@ -433,7 +433,11 @@ impl Comparisons {
     /// comparison still counts until its settings are actually removed or replaced.
     fn release_unreferenced(&mut self) {
         let by_map = &self.by_map;
-        let used = |reference| by_map.values().any(|settings| settings.reference == reference);
+        let used = |reference| {
+            by_map
+                .values()
+                .any(|settings| settings.reference == reference)
+        };
         if self
             .plan
             .generated
@@ -442,7 +446,11 @@ impl Comparisons {
         {
             self.plan.generated = None;
         }
-        if self.plan.key.is_some_and(|(reference, ..)| !used(reference)) {
+        if self
+            .plan
+            .key
+            .is_some_and(|(reference, ..)| !used(reference))
+        {
             self.plan = Plan {
                 generated: self.plan.generated.take(),
                 ..Plan::default()

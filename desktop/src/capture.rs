@@ -161,7 +161,10 @@ fn add_comparison_overlay_metadata(
         if settings.opacity == 0 {
             return Vec::new();
         }
-        s.heights.iter().map(|&t| f64::from(t) / 10.).collect::<Vec<_>>()
+        s.heights
+            .iter()
+            .map(|&t| f64::from(t) / 10.)
+            .collect::<Vec<_>>()
     }));
     value["filtered_floor_runs"] = json!(shown.map(|s| s.filtered_floor_runs));
     value["filtered_boundaries"] = json!(shown.map(|s| s.filtered_boundaries));
@@ -568,7 +571,11 @@ fn comparison_metadata_preserves_the_legacy_overlays_shape() {
         unsupported: None,
     };
     add_comparison_overlay_metadata(&mut overlays, Some(&settings), Some(&shown));
-    let comparison = overlays.as_object_mut().unwrap().remove("comparison").unwrap();
+    let comparison = overlays
+        .as_object_mut()
+        .unwrap()
+        .remove("comparison")
+        .unwrap();
     assert_eq!(overlays, legacy);
     let mut expected = comparison_settings(&settings);
     expected["reference_label"] = json!("Upper");

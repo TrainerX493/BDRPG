@@ -327,7 +327,9 @@ impl Session {
 
     /// Read a map revision without opening that map or changing the session.
     pub fn map_revision(&self, id: MapId) -> u64 {
-        self.revisions.get(&id).map_or(0, |revisions| revisions.current)
+        self.revisions
+            .get(&id)
+            .map_or(0, |revisions| revisions.current)
     }
 
     /// Whether saving may change the project file, so closing the project should ask first.
