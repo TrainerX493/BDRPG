@@ -1702,12 +1702,12 @@ pub(crate) mod tests {
             .shapes
             .iter()
             .find_map(|s| match &s.shape {
-                egui::Shape::Text(text) if text.galley.text() == "Exterior walls" => {
+                egui::Shape::Text(text) if text.galley.text() == "Auto Wall" => {
                     Some(text.visual_bounding_rect().center())
                 }
                 _ => None,
             })
-            .expect("rendered Exterior walls");
+            .expect("rendered Auto Wall");
         output.drop_without_applying_deltas();
         let walls = e.session.map().dungeon().exterior_walls();
         let click = |p, trail| {

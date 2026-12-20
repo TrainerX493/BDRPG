@@ -422,7 +422,7 @@ fn spinner_release_transfers_from_exterior_or_find_before_editing_the_sign() {
                 let expected_prior = if from_find {
                     h.get_by_role(Role::TextInput)
                 } else {
-                    h.get_by_label("Exterior walls")
+                    h.get_by_label("Auto Wall")
                 };
                 assert!(expected_prior.is_focused());
                 let owner = h.ctx.memory(|mem| mem.focused());
@@ -526,7 +526,7 @@ fn spinner_release_submits_text_before_native_enter_or_tab_navigation() {
                 if key == Key::Enter {
                     assert!(!h.ctx.egui_wants_keyboard_input(), "{case}");
                 } else if mods.is_none() {
-                    assert!(h.get_by_label("Exterior walls").is_focused(), "{case}");
+                    assert!(h.get_by_label("Auto Wall").is_focused(), "{case}");
                 }
                 let focus = h.ctx.memory(|mem| mem.focused());
                 if split_typing {
@@ -569,7 +569,7 @@ fn spinner_release_keeps_activation_on_the_correct_side_of_tab() {
             h.run_steps(3);
             let case = format!("{scale}× enter_after_tab={enter_after_tab}");
             assert_eq!(h.state().session.elevation.tenths(), 100, "{case}");
-            assert!(h.get_by_label("Exterior walls").is_focused(), "{case}");
+            assert!(h.get_by_label("Auto Wall").is_focused(), "{case}");
             let s = &h.state().session;
             assert_eq!(
                 s.map().dungeon().exterior_walls(),
@@ -661,10 +661,7 @@ fn opening_tab_and_next_update_tab_take_both_native_focus_steps() {
                         );
                         assert_eq!(h.state().session.revision(), 0, "{case}");
                         if !first_reverse && !second_reverse {
-                            assert!(
-                                h.get_by_label("Smooth for new floors").is_focused(),
-                                "{case}"
-                            );
+                            assert!(h.get_by_label("Steps").is_focused(), "{case}");
                             let key = if digit { Key::Enter } else { Key::Space };
                             if key == Key::Space {
                                 h.input_mut().events.push(egui::Event::Text(" ".into()));
@@ -800,7 +797,7 @@ fn escape_cancels_owned_elevation_text_without_arming_fill() {
                 let target = if gesture == "canvas" {
                     tile_center(&h, 0, 1)
                 } else if foreign {
-                    h.get_by_label("Smooth for new floors").rect().center()
+                    h.get_by_label("Steps").rect().center()
                 } else {
                     field.rect().center()
                 };
