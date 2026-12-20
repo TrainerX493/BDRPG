@@ -122,7 +122,14 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     let handles = 2.0 * root.style().interaction.resize_grab_radius_side;
     let right_max = (0.6 * root.ctx().viewport_rect().width()).min((remaining - handles).max(0.0));
     let right_min = 170.0_f32.min(right_max);
-    let default_width: f32 = if editor.tour.is_some() { 410.0 } else { 230.0 };
+    // Without a tour, the column takes PREVIEW_CELLS of the cells the Map View would
+    // otherwise open with, so a cell keeps the size it had beside a 230 pt column.
+    let default_width: f32 = if editor.tour.is_some() {
+        410.0
+    } else {
+        use crate::canvas::{OPEN_CELLS, PREVIEW_CELLS};
+        230.0 + PREVIEW_CELLS * ((remaining - 230.0) / (OPEN_CELLS + PREVIEW_CELLS)).max(0.0)
+    };
     let right_default =
         default_width.min((remaining - crate::palette::SIZE.x - 4.0).max(right_min));
     let mut open = editor.right_open;
@@ -791,8 +798,11 @@ fn right_column(
         dock.resizable(false)
             .exact_size((ui.available_width() * 9. / 16. + 58.).min(max))
     } else if live {
+        // While walking, Preview takes the column down to half the window, so Inspector
+        // starts halfway down the screen.
+        let half = ui.ctx().content_rect().height() * 0.5 - ui.cursor().top();
         dock.resizable(true)
-            .default_size((ui.available_width() * 9. / 16. + 98.).min(max))
+            .default_size(half.clamp(150.0_f32.min(max), max))
             .size_range(150.0_f32.min(max)..=max)
     } else {
         dock.resizable(true)
@@ -1182,8 +1192,9 @@ fn select_options(
         endpoint(ui, &mut hi, "Highest elevation");
         selecting.range = Some((lo, hi));
     }
-    // The size and counts sit beside the frame and in the Inspector. Keeping them out of this
-    // bar keeps it on one line at 100%, so choosing Select doesn't move the Map View.
+    // The size and counts sit beside the frame and in the Inspector, not in this bar, so Select's
+    // bar is no taller than Floor's. In a 1366x768 window at 100% both take two lines and Erase,
+    // Wall and Door take one, so switching between those groups moves the Map View by a line.
 }
 
 fn fill_options(ui: &mut egui::Ui, session: &mut Session) {
@@ -1247,23 +1258,19 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
             .style()
             .separator_style(&Default::default(), Default::default())
             .spacing;
+        // The refusal's own separator is left out here and taken from its share below, so the
+        // other fields measure the same with or without a refused Reload.
+        let gap = separator + 2.0 * ui.spacing().item_spacing.x;
         let gaps = 3 + usize::from(warning.is_some()) + usize::from(editor.message.is_some());
-        let remaining = width
-            - gaps as f32 * (separator + 2.0 * ui.spacing().item_spacing.x)
+        let fixed = width
+            - gaps as f32 * gap
             - revision.size().x
             - saved.size().x
             - warning.as_ref().map_or(0.0, |w| w.size().x);
-
         // Reserve the map ID and a few letters. Share tight space with the notice,
         // otherwise leave room for a full ordinary playability verdict.
         let id = session.map_id().0;
         let map_min = label(format!("Map {id}: …"), width).size().x.max(88.0);
-        let details = remaining - map_min;
-        let message = editor
-            .message
-            .as_ref()
-            .map(|msg| label(msg.clone(), (details - 160.0).max(details * 0.55)));
-        let available = remaining - message.as_ref().map_or(0.0, |m| m.size().x);
         let verdict = match session.playable() {
             Ok(()) => "Playable from the start".into(),
             Err(FollowError::MissingStart) => "Start not set".into(),
@@ -1273,19 +1280,57 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
             ),
             Err(err) => format!("Start unavailable: {err:?}"),
         };
+        // A refused Preview Reload sits next to the start verdict; hovering it gives the way out.
+        // Size the message and verdict without the refusal, then give the refusal the spare
+        // width. When space is tight, the REFUSAL_MIN floor (subject to the caps below)
+        // can take some of the verdict's room so part of the refusal remains visible.
+        const REFUSAL_MIN: f32 = 40.0;
+        let message_min = if editor.message.is_some() { 40.0 } else { 0.0 };
+        let details = fixed - map_min;
+        let message_room = (details - 160.0).max(details * 0.55);
+        let message_alone = editor
+            .message
+            .as_ref()
+            .map_or(0.0, |msg| label(msg.clone(), message_room).size().x);
+        let verdict_alone = label(verdict.clone(), fixed - message_alone - map_min)
+            .size()
+            .x;
+        let spare = fixed - gap - message_alone - verdict_alone - map_min;
+        let refusal = editor.play.refusal(session).map(|reason| {
+            let text = egui::RichText::new(reason).color(ui.visuals().warn_fg_color);
+            egui::WidgetText::from(text).into_galley(
+                ui,
+                Some(egui::TextWrapMode::Truncate),
+                (width * 0.4)
+                    .min(spare.max(REFUSAL_MIN))
+                    .min(fixed - gap - map_min - message_min)
+                    .max(0.0),
+                egui::FontSelection::Default,
+            )
+        });
+        let remaining = fixed - refusal.as_ref().map_or(0.0, |r| gap + r.size().x);
+        let message = editor.message.as_ref().map(|msg| {
+            label(
+                msg.clone(),
+                message_room.min(remaining - map_min).max(message_min),
+            )
+        });
+        let available = remaining - message.as_ref().map_or(0.0, |m| m.size().x);
         let playable = label(verdict, available - map_min);
         let map = format!("Map {id}: {}", session.map().name);
         ui.label(label(map, available - playable.size().x));
-        for field in [
-            Some(revision),
-            Some(saved),
-            Some(playable),
-            warning,
-            message,
-        ]
-        .into_iter()
-        .flatten()
+        for field in [Some(revision), Some(saved), Some(playable)]
+            .into_iter()
+            .flatten()
         {
+            ui.separator();
+            ui.label(field);
+        }
+        if let Some(refusal) = refusal {
+            ui.separator();
+            ui.label(refusal).on_hover_text(crate::preview::RECOVERY);
+        }
+        for field in [warning, message].into_iter().flatten() {
             ui.separator();
             ui.label(field);
         }
@@ -1485,7 +1530,15 @@ mod tests {
             let initial = map_frame(&h);
             let pixel = 1. / scale;
             assert!((initial.left() - 210.).abs() <= pixel, "{initial:?}");
-            assert!((size.x - initial.right() - 230.).abs() <= pixel);
+            // The right column opens five cells wider than 230 pt, at the cell size a
+            // 230 pt column gave, so the Map View opens 27 cells across.
+            let cell = (size.x - initial.left() - 230.) / 32.;
+            let right = size.x - initial.right();
+            assert!(
+                (right - 230. - 5. * cell).abs() <= 1.,
+                "{right} with {cell}"
+            );
+            assert!((initial.width() / crate::canvas::OPEN_CELLS - cell).abs() <= 0.1);
             assert!(initial.width() >= crate::palette::SIZE.x + 4.);
 
             h.key_press(Key::P);

@@ -1,0 +1,59 @@
+   Compiling bdrpg-editor v0.1.0 (/root/.cache/bdrpg/review-i121-r3/probe-src/desktop)
+warning: unused import: `bdrpg::project::MapId`
+    --> src/preview/panel/tests.rs:1543:9
+     |
+1543 |     use bdrpg::project::MapId;
+     |         ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `n`
+    --> src/preview/panel/tests.rs:1706:122
+     |
+1706 | ...(|l| h.query_by_label(l).map(|n| painted(&h, l).0)).unwrap();
+     |                                  ^ help: if this is intentional, prefix it with an underscore: `_n`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `bdrpg-editor` (bin "bdrpg-editor" test) generated 2 warnings (run `cargo fix --bin "bdrpg-editor" -p bdrpg-editor --tests` to apply 2 suggestions)
+    Finished `test` profile [unoptimized] target(s) in 13.04s
+     Running unittests src/main.rs (/home/claude/bdrpg/desktop/target/debug/build/bdrpg-editor/aa6324f075b16780/out/bdrpg_editor-aa6324f075b16780)
+
+running 5 tests
+test preview::panel::tests::probe_r3_map_switch_ends_the_walk_and_keeps_each_comparison ... ok
+PROBE status rows:
+1366 at 1: refusal="Tile Space #10 Removed." message="Stopped comparing with map 2, which was deleted"
+1280 at 1: refusal="Tile Space #10 Removed." message="Stopped comparing with map 2, which was deleted"
+1366 at 1.5: refusal="Tile Space #10 Removed." message="Stopped comparing with map 2, …"
+1280 at 1.5: refusal="Tile Space #10 Removed." message="Stopped comparing with map 2, …"
+900 at 1.5: refusal="Tile Space #10 Removed." message="Stoppe…"
+800 at 1: refusal="Tile Space #10 Removed." message="Stopped comparing with map 2, which w…"
+800 at 1.5: refusal="Tile Space #10 Removed." message="Stoppe…"
+test preview::panel::tests::probe_r3_comparison_message_and_refused_reload_share_the_status_bar ... ok
+PROBE spans without/with comparison: [[(1.0, 695.25, 614.0, 27.0), (1.5, 383.3125, 385.0, 27.0)], [(1.0, 695.25, 563.0, 27.0), (1.5, 383.3125, 313.0, 27.0)]]
+test preview::panel::tests::probe_r3_a_comparison_leaves_the_opening_map_width_and_the_walk_alone ... ok
+PROBE message room:
+refuse=false 1366@1: message 294.3pt "Stopped comparing with map 2, which was deleted"; verdict "Playable from the start"
+refuse=false 1280@1.5: message 294.3pt "Stopped comparing with map 2, which was deleted"; verdict "Playable from the start"
+refuse=false 1000@1.5: message 186.3pt "Stopped comparing with map …"; verdict "Playable from the start"
+refuse=false 900@1.5: message 147.6pt "Stopped comparing wit…"; verdict "Playable from the st…"
+refuse=false 800@1: message 294.3pt "Stopped comparing with map 2, which was deleted"; verdict "Playable from the start"
+refuse=false 800@1.5: message 147.6pt "Stopped comparing wit…"; verdict "Playable from the st…"
+refuse=true 1366@1: message 294.3pt "Stopped comparing with map 2, which was deleted"; verdict "Playable from the start"
+refuse=true 1280@1.5: message 258.9pt "Stopped comparing with map 2, which was…"; verdict "Playable from the start"
+refuse=true 1000@1.5: message 96.9pt "Stopped comp…"; verdict "Playable fr…"
+refuse=true 900@1.5: message 53.6pt "Stoppe…"; verdict "Playabl…"
+refuse=true 800@1: message 246.9pt "Stopped comparing with map 2, which w…"; verdict "Playable from the start"
+refuse=true 800@1.5: message 53.6pt "Stoppe…"; verdict "Playabl…"
+test preview::panel::tests::probe_r3_message_room_with_and_without_a_refusal ... ok
+PROBE bar:
+1366x768@1: bar 39pt (~2.2 rows), map view 768x611
+1280x720@1: bar 39pt (~2.2 rows), map view 695x563
+1280x720@1.5: bar 57pt (~3.2 rows), map view 335x263
+1366x768@1.5: bar 60pt (~3.3 rows), map view 383x313
+1920x1080@1: bar 18pt (~1.0 rows), map view 1235x965
+1920x1080@1.5: bar 39pt (~2.2 rows), map view 695x563
+test workspace::tests::compare::probe_r3_bar_rows ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 375 filtered out; finished in 0.88s
+

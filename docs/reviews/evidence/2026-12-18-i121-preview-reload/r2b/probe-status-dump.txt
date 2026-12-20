@@ -1,0 +1,69 @@
+test preview::panel::tests::probe_status_dump ... PROBE dump 800x600@1.5 longname=true width=533.34375
+PROBE   "Map 1: GalleryGalleryGalleryGalleryGalle" x 17.3-28.0 clip_right 525.3 elided=true
+PROBE   "Revision 1" x 39.6-94.9 clip_right 525.3 elided=false
+PROBE   "• Unsaved" x 108.0-164.0 clip_right 525.3 elided=false
+PROBE   "Playable from the start" x 175.6-186.3 clip_right 525.3 elided=true
+PROBE   "Tile Space #10 Removed." x 197.2-341.9 clip_right 525.3 elided=false
+PROBE   "Elevation -3276.8 is read-only (edit -1." x 352.7-615.4 clip_right 525.3 elided=false
+PROBE   query Elevation -3276.8 is read-only (edit -1.2 to 1.2): Some([[352.0 373.7] - [615.7 388.3]])
+PROBE dump 800x600@1.5 longname=false width=533.34375
+PROBE   "Map 1: Abbey" x 17.3-28.0 clip_right 525.3 elided=true
+PROBE   "Revision 1" x 39.6-94.9 clip_right 525.3 elided=false
+PROBE   "• Unsaved" x 108.0-164.0 clip_right 525.3 elided=false
+PROBE   "Playable from the start" x 175.6-186.3 clip_right 525.3 elided=true
+PROBE   "Tile Space #10 Removed." x 197.2-341.9 clip_right 525.3 elided=false
+PROBE   "Elevation -3276.8 is read-only (edit -1." x 352.7-615.4 clip_right 525.3 elided=false
+PROBE   query Elevation -3276.8 is read-only (edit -1.2 to 1.2): Some([[352.0 373.7] - [615.7 388.3]])
+PROBE dump 900x600@1.5 longname=true width=600
+PROBE   "Map 1: GalleryGalleryGalleryGalleryGalle" x 17.3-28.0 clip_right 592.0 elided=true
+PROBE   "Revision 1" x 39.6-94.9 clip_right 592.0 elided=false
+PROBE   "• Unsaved" x 108.0-164.0 clip_right 592.0 elided=false
+PROBE   "Playable from the start" x 175.6-186.3 clip_right 592.0 elided=true
+PROBE   "Tile Space #10 Removed." x 197.2-341.9 clip_right 592.0 elided=false
+PROBE   "Elevation -3276.8 is read-only (edit -1." x 352.7-615.4 clip_right 592.0 elided=false
+PROBE   query Elevation -3276.8 is read-only (edit -1.2 to 1.2): Some([[352.0 373.7] - [615.7 388.3]])
+PROBE dump 900x600@1.5 longname=false width=600
+PROBE   "Map 1: Abbey" x 17.3-28.0 clip_right 592.0 elided=true
+PROBE   "Revision 1" x 39.6-94.9 clip_right 592.0 elided=false
+PROBE   "• Unsaved" x 108.0-164.0 clip_right 592.0 elided=false
+PROBE   "Playable from the start" x 175.6-186.3 clip_right 592.0 elided=true
+PROBE   "Tile Space #10 Removed." x 197.2-341.9 clip_right 592.0 elided=false
+PROBE   "Elevation -3276.8 is read-only (edit -1." x 352.7-615.4 clip_right 592.0 elided=false
+PROBE   query Elevation -3276.8 is read-only (edit -1.2 to 1.2): Some([[352.0 373.7] - [615.7 388.3]])
+PROBE dump 1000x600@1.5 longname=true width=666.65625
+PROBE   "Map 1: GalleryGalleryGalleryGalleryGalle" x 16.7-39.3 clip_right 658.7 elided=true
+PROBE   "Revision 1" x 50.3-105.6 clip_right 658.7 elided=false
+PROBE   "• Unsaved" x 118.7-174.7 clip_right 658.7 elided=false
+PROBE   "Playable from the start" x 186.3-197.0 clip_right 658.7 elided=true
+PROBE   "Tile Space #10 Removed." x 207.9-352.6 clip_right 658.7 elided=false
+PROBE   "Elevation -3276.8 is read-only (edit -1." x 363.4-626.1 clip_right 658.7 elided=false
+PROBE   "Could not save, so nothing changed: fold" x 637.7-648.4 clip_right 658.7 elided=true
+PROBE   query Elevation -3276.8 is read-only (edit -1.2 to 1.2): Some([[362.7 373.7] - [626.4 388.3]])
+PROBE dump 1000x600@1.5 longname=false width=666.65625
+PROBE   "Map 1: Abbey" x 16.7-39.3 clip_right 658.7 elided=true
+PROBE   "Revision 1" x 50.3-105.6 clip_right 658.7 elided=false
+PROBE   "• Unsaved" x 118.7-174.7 clip_right 658.7 elided=false
+PROBE   "Playable from the start" x 186.3-197.0 clip_right 658.7 elided=true
+PROBE   "Tile Space #10 Removed." x 207.9-352.6 clip_right 658.7 elided=false
+PROBE   "Elevation -3276.8 is read-only (edit -1." x 363.4-626.1 clip_right 658.7 elided=false
+PROBE   "Could not save, so nothing changed: fold" x 637.7-648.4 clip_right 658.7 elided=true
+PROBE   query Elevation -3276.8 is read-only (edit -1.2 to 1.2): Some([[362.7 373.7] - [626.4 388.3]])
+PROBE dump 800x600@1 longname=true width=800
+PROBE   "Map 1: GalleryGalleryGalleryGalleryGalle" x 16.0-103.0 clip_right 792.0 elided=true
+PROBE   "Revision 1" x 114.9-169.9 clip_right 792.0 elided=false
+PROBE   "• Unsaved" x 182.3-238.3 clip_right 792.0 elided=false
+PROBE   "Playable from the start" x 250.3-291.3 clip_right 792.0 elided=true
+PROBE   "Tile Space #10 Removed." x 301.2-445.2 clip_right 792.0 elided=false
+PROBE   "Elevation -3276.8 is read-only (edit -1." x 457.0-719.0 clip_right 792.0 elided=false
+PROBE   "Could not save, so nothing changed: fold" x 729.7-777.7 clip_right 792.0 elided=true
+PROBE   query Elevation -3276.8 is read-only (edit -1.2 to 1.2): Some([[456.0 573.5] - [719.7 588.5]])
+PROBE dump 800x600@1 longname=false width=800
+PROBE   "Map 1: Abbey" x 16.0-95.0 clip_right 792.0 elided=false
+PROBE   "Revision 1" x 105.7-160.7 clip_right 792.0 elided=false
+PROBE   "• Unsaved" x 173.1-229.1 clip_right 792.0 elided=false
+PROBE   "Playable from the start" x 241.1-282.1 clip_right 792.0 elided=true
+PROBE   "Tile Space #10 Removed." x 292.0-436.0 clip_right 792.0 elided=false
+PROBE   "Elevation -3276.8 is read-only (edit -1." x 447.8-709.8 clip_right 792.0 elided=false
+PROBE   "Could not save, so nothing changed: fold" x 720.4-768.4 clip_right 792.0 elided=true
+PROBE   query Elevation -3276.8 is read-only (edit -1.2 to 1.2): Some([[446.8 573.5] - [710.4 588.5]])
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 340 filtered out; finished in 1.22s

@@ -1,0 +1,3 @@
+32x32: compiled 0.74 MiB, clone adds 0.74 MiB in 0.14 ms
+64x64: compiled 2.96 MiB, clone adds 2.96 MiB in 0.92 ms
+128x128: compiled 11.87 MiB, clone adds 11.87 MiB in 4.72 ms

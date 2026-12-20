@@ -1,0 +1,20 @@
+== A_refusal_snaps_motion
+test result: ok. 114 passed; 0 failed; 0 ignored; 0 measured; 223 filtered out; finished in 7.30s
+== B_always_removed_text
+test result: ok. 114 passed; 0 failed; 0 ignored; 0 measured; 223 filtered out; finished in 6.71s
+== C_no_custom_surface_check
+test result: ok. 114 passed; 0 failed; 0 ignored; 0 measured; 223 filtered out; finished in 6.66s
+== D_keep_blocked_on_refusal
+test result: ok. 114 passed; 0 failed; 0 ignored; 0 measured; 223 filtered out; finished in 6.86s
+== E_sync_keeps_press
+test preview::panel::tests::native::native_touch_cancels_a_paused_command_instead_of_retargeting ... FAILED
+test result: FAILED. 113 passed; 1 failed; 0 ignored; 0 measured; 223 filtered out; finished in 6.47s
+== F_refusal_not_paused
+test preview::panel::tests::reload_pauses_on_a_removed_tile_and_teleport_recovers ... FAILED
+test result: FAILED. 113 passed; 1 failed; 0 ignored; 0 measured; 223 filtered out; finished in 6.71s
+== A_refusal_snaps_motion
+test preview::panel::tests::probe_refused_reload_mid_step_finishes_on_old_revision ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 332 filtered out; finished in 0.24s
+== B_always_removed_text
+test preview::panel::tests::probe_no_room_refusal_is_reachable_and_worded ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 332 filtered out; finished in 0.25s
