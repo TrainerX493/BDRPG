@@ -897,7 +897,7 @@ fn find_owns_the_keys_from_a_press_that_follows_another_click() {
             let (mut h, _, _) = workspace(root.path());
             select_hall(&mut h);
             let find = field_center(&mut h, 3);
-            let elsewhere = h.get_by_label("Map View").rect().center();
+            let elsewhere = h.get_by_label("Zoom").rect().center();
             clear_focus(&mut h);
             h.hover_at(elsewhere);
             h.run();

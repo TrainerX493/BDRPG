@@ -947,6 +947,15 @@ fn inspector(ui: &mut egui::Ui, editor: &mut Editor) -> Option<inventory::TileEd
     None
 }
 
+/// The width of Add map's small + button beside Map List and Outliner. The
+/// zoom buttons use it as their minimum, so a font whose − is narrower than
+/// its + still gives both buttons Add map's size. In the bundled font the two
+/// glyphs match and this changes nothing.
+fn add_map_button_width(ui: &egui::Ui) -> f32 {
+    let font = egui::TextStyle::Button.resolve(ui.style());
+    ui.fonts_mut(|fonts| fonts.glyph_width(&font, '+')) + 2. * ui.spacing().button_padding.x
+}
+
 fn tool_options(
     ui: &mut egui::Ui,
     editor: &mut Editor,
@@ -962,14 +971,15 @@ fn tool_options(
         let session = &mut editor.session;
         ui.spacing_mut().item_spacing.x = 4.;
         ui.horizontal(|ui| {
-            ui.strong("Map View");
+            ui.strong("Zoom");
+            let width = add_map_button_width(ui);
             for (step, glyph, label) in [
                 (ZoomStep::In, "+", "Zoom in"),
                 (ZoomStep::Out, "−", "Zoom out"),
             ] {
                 let button = ui.add_enabled(
                     navigation_enabled,
-                    Button::new(glyph).min_size(vec2(22.0, 0.0)),
+                    Button::new(glyph).small().min_size(vec2(width, 0.0)),
                 );
                 button.widget_info(|| {
                     egui::WidgetInfo::labeled(egui::WidgetType::Button, button.enabled(), label)
@@ -989,8 +999,7 @@ fn tool_options(
             "Elevation"
         });
         let map_press = editor.canvas.has_map_press(ui.ctx());
-        let (field, band) = elevation::widths(ui);
-        let field = field.max(ui.spacing().interact_size.x);
+        let (field, band) = elevation::widths(ui, session.elevation);
         let row = ui.spacing().interact_size.y;
         // Reserve both controls before rendering either: the parent toolbar
         // must wrap the whole spinner when the Preview dock narrows Map View.
@@ -1066,7 +1075,7 @@ fn tool_options(
         }
         let mut exterior = session.map().dungeon().exterior_walls();
         if ui
-            .checkbox(&mut exterior, "Exterior walls")
+            .checkbox(&mut exterior, "Auto Wall")
             .on_hover_text(
                 "Automatically wall exposed floor edges. Joined floors leave their shared side open; painted sides take precedence.",
             )
@@ -1075,16 +1084,35 @@ fn tool_options(
             editor.message = session
                 .set_exterior_walls(exterior)
                 .err()
-                .map(|err| format!("Exterior walls rejected: {err}"));
+                .map(|err| format!("Auto Wall rejected: {err}"));
         }
         if matches!(session.tool, Tool::Floor | Tool::Fill) {
             let mut smooth = session.smooth_paint_default();
+            let finish = new_floor_finish(smooth);
             let choice = ui.add_enabled(
                 level.is_some_and(editor_model::editable_elevation),
-                egui::Checkbox::new(&mut smooth, "Smooth for new floors"),
+                egui::Checkbox::new(&mut smooth, finish),
             )
-            .on_hover_text("Off: stepped. On: request Smooth uphill for new floors on any map. Existing floors keep their settings.")
+            .on_hover_text("Steps: new floors are stepped. Ramps: new floors request Smooth uphill on any map. Existing floors keep their settings.")
             .on_disabled_hover_text("Choose an editable elevation first.");
+            // Steps and Ramps differ in width; keep the wider so a toggle leaves the toolbar still.
+            let font = egui::TextStyle::Button.resolve(ui.style());
+            let widest = ["Steps", "Ramps"]
+                .map(|label| {
+                    ui.fonts_mut(|f| {
+                        f.layout_no_wrap(label.into(), font.clone(), egui::Color32::WHITE)
+                            .size()
+                            .x
+                    })
+                })
+                .into_iter()
+                .fold(0., f32::max);
+            let shown = ui.fonts_mut(|f| {
+                f.layout_no_wrap(finish.into(), font.clone(), egui::Color32::WHITE)
+                    .size()
+                    .x
+            });
+            ui.add_space((widest - shown).max(0.));
             if choice.changed() {
                 session.set_smooth_paint_default(smooth);
             }
@@ -1122,10 +1150,39 @@ fn brush_options(ui: &mut egui::Ui, session: &mut Session) {
             .on_hover_text("Hold Ctrl when starting a drag to lock its axis");
     }
     if session.brush_shape != BrushShape::Rectangle {
-        ui.label("Size");
-        for size in [BrushSize::One, BrushSize::Two, BrushSize::Three] {
-            ui.selectable_value(&mut session.brush_size, size, size.width().to_string());
+        ui.label("Draw Size");
+        let size = session.brush_size;
+        let button = ui.button(size.width().to_string());
+        button.widget_info(|| {
+            egui::WidgetInfo::labeled(
+                egui::WidgetType::Button,
+                true,
+                format!("Draw Size {}", size.width()),
+            )
+        });
+        if button
+            .on_hover_text("Click for the next size: 1, 2 or 3 cells wide")
+            .clicked()
+        {
+            session.brush_size = next_draw_size(size);
         }
+    }
+}
+
+fn next_draw_size(size: BrushSize) -> BrushSize {
+    match size {
+        BrushSize::One => BrushSize::Two,
+        BrushSize::Two => BrushSize::Three,
+        BrushSize::Three => BrushSize::One,
+    }
+}
+
+/// The new-floor checkbox names the finish it gives: Steps off, Ramps on.
+fn new_floor_finish(smooth: bool) -> &'static str {
+    if smooth {
+        "Ramps"
+    } else {
+        "Steps"
     }
 }
 
@@ -2650,7 +2707,7 @@ mod tests {
                         let case = format!("{scale}× {key:?} after Tab={after} split={split}");
                         assert!(!h.get_by_role(Role::SpinButton).is_focused(), "{case}");
                         if after || !split || key == Key::Space {
-                            assert!(h.get_by_label("Exterior walls").is_focused(), "{case}");
+                            assert!(h.get_by_label("Auto Wall").is_focused(), "{case}");
                         }
                         let s = &mut h.state_mut().session;
                         assert_eq!(s.elevation.tenths(), 31, "{case}");
@@ -3255,7 +3312,10 @@ mod tests {
         assert!(h.state().session.map().dungeon().floors().is_empty());
     }
 
-    const NEW_FLOORS: &str = "Smooth for new floors";
+    /// The new-floor checkbox's label follows the shared choice: Steps or Ramps.
+    fn new_floors(h: &Harness<'_, Editor>) -> &'static str {
+        new_floor_finish(h.state().session.smooth_paint_default())
+    }
 
     #[test]
     fn smooth_brush_is_shared_by_floor_fill_bands_and_tabs_without_editing() {
@@ -3267,35 +3327,40 @@ mod tests {
             session.save().unwrap();
             h.run();
             let checked = |h: &Harness<'_, Editor>| {
-                h.get_by_label(NEW_FLOORS).accesskit_node().toggled() == Some(Toggled::True)
+                h.get_by_label(new_floors(h)).accesskit_node().toggled() == Some(Toggled::True)
             };
             assert!(!checked(&h));
-            assert!(!h.get_by_label(NEW_FLOORS).is_focused());
+            assert!(!h.get_by_label(new_floors(&h)).is_focused());
             for size in [vec2(1366., 768.), vec2(1280., 720.)] {
                 h.set_size(size / scale);
                 h.run();
                 let frame = h.state().canvas.drawn.unwrap().0;
-                let box_rect = h.get_by_label(NEW_FLOORS).rect();
-                let exterior = h.get_by_label("Exterior walls").rect();
+                let box_rect = h.get_by_label(new_floors(&h)).rect();
+                let exterior = h.get_by_label("Auto Wall").rect();
                 assert!(box_rect.left() >= frame.left() && box_rect.right() <= frame.right());
                 assert!(box_rect.bottom() <= frame.top() && !box_rect.intersects(exterior));
                 assert!(frame.height() >= crate::palette::SIZE.y);
                 assert!(h.output().shapes.iter().any(|shape| matches!(&shape.shape,
-                    egui::Shape::Text(text) if text.galley.text() == NEW_FLOORS
+                    egui::Shape::Text(text) if text.galley.text() == new_floors(&h)
                     && !text.galley.elided && shape.clip_rect.expand(1.).contains_rect(text.visual_bounding_rect())
                 )));
             }
 
             begin_elevation_input(&mut h, "0.14");
             h.run();
-            h.get_by_label(NEW_FLOORS).click();
+            assert!(h.query_by_label("Ramps").is_none());
+            let freehand = h.get_by_label("Freehand").rect();
+            h.get_by_label("Steps").click();
             h.run();
             assert!(checked(&h));
+            assert!(h.query_by_label("Steps").is_none());
+            assert_eq!(h.get_by_label("Freehand").rect(), freehand);
+            assert!(h.get_by_label("Ramps").accesskit_node().toggled() == Some(Toggled::True));
             h.get_by_label("Band 0.1");
             assert_eq!(h.state().session.elevation.tenths(), 14);
             brush(&h, "Erase").click();
             h.run();
-            assert!(h.query_by_label(NEW_FLOORS).is_none());
+            assert!(h.query_by_label("Steps").is_none() && h.query_by_label("Ramps").is_none());
             brush(&h, "Fill").click();
             h.run();
             assert!(checked(&h));
@@ -3309,13 +3374,15 @@ mod tests {
                 h.run();
                 assert!(checked(&h));
                 assert_eq!(
-                    h.get_by_label(NEW_FLOORS).accesskit_node().is_disabled(),
+                    h.get_by_label(new_floors(&h))
+                        .accesskit_node()
+                        .is_disabled(),
                     ticks == -121
                 );
             }
             h.state_mut().session.elevation = "3.1".parse().unwrap();
             h.run();
-            h.get_by_label(NEW_FLOORS).click();
+            h.get_by_label(new_floors(&h)).click();
             h.run();
             h.get_by_role_and_label(Role::Button, "1 · Map 1").click();
             h.run();
@@ -3350,10 +3417,10 @@ mod tests {
                 h.run();
                 h.key_press(Key::Tab);
                 h.run();
-                assert!(h.get_by_label("Exterior walls").is_focused());
+                assert!(h.get_by_label("Auto Wall").is_focused());
                 h.key_press(Key::Tab);
                 h.run();
-                assert!(h.get_by_label(NEW_FLOORS).is_focused());
+                assert!(h.get_by_label(new_floors(&h)).is_focused());
                 h.key_press(Key::Space);
                 h.run();
                 assert!(h.state().session.smooth_paint_default());
@@ -3392,7 +3459,7 @@ mod tests {
                         .replace_session(Session::open(&copy, None).unwrap());
                     h.run();
                     assert_eq!(
-                        h.get_by_label(NEW_FLOORS).accesskit_node().toggled(),
+                        h.get_by_label(new_floors(&h)).accesskit_node().toggled(),
                         Some(Toggled::False)
                     );
                     assert!(h.state().session.map().dungeon().smooth_uphill(id));
@@ -4147,7 +4214,7 @@ mod tests {
         assert_eq!(tab.accesskit_node().toggled(), Some(Toggled::True));
         let canvas = harness.state().canvas.drawn.unwrap().0;
         assert!(canvas.left() <= tab.rect().left() && tab.rect().right() <= canvas.right());
-        assert!(tab.rect().bottom() <= harness.get_by_label("Map View").rect().top());
+        assert!(tab.rect().bottom() <= harness.get_by_label("Zoom").rect().top());
         assert!(canvas.height() >= crate::palette::SIZE.y);
         let printed = harness
             .output()
@@ -4340,5 +4407,129 @@ mod tests {
             !title.intersects(option),
             "title {title:?} overlaps Exact height {option:?}"
         );
+    }
+
+    #[test]
+    fn draw_size_is_one_button_that_cycles_one_two_three() {
+        for scale in [1., 1.5] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = elevation_harness(root.path(), scale);
+            brush(&h, "Wall").click();
+            h.run();
+            assert!(h.query_by_label("Size").is_none());
+            let label = h.get_by_label("Draw Size").rect();
+            for (width, next) in [(1, 2), (2, 3), (3, 1), (1, 2)] {
+                assert_eq!(h.state().session.brush_size.width(), width);
+                let name = format!("Draw Size {width}");
+                let button = h.get_by_role_and_label(Role::Button, &name);
+                assert!(button.rect().left() >= label.right());
+                assert!(button.rect().y_range().intersects(label.y_range()));
+                for other in [1, 2, 3].into_iter().filter(|&w| w != width) {
+                    let name = format!("Draw Size {other}");
+                    assert!(h.query_by_label(&name).is_none(), "{name}");
+                }
+                assert!(h.output().shapes.iter().any(|shape| matches!(&shape.shape,
+                    egui::Shape::Text(text) if text.galley.text() == width.to_string()
+                        && button.rect().contains_rect(text.visual_bounding_rect()))));
+                button.click();
+                h.run();
+                assert_eq!(h.state().session.brush_size.width(), next);
+            }
+            assert!(!h.state().session.unsaved());
+            h.get_by_label("Rectangle").click();
+            h.run();
+            assert!(h.query_by_label("Draw Size").is_none());
+            assert!(h.query_by_label_contains("Draw Size ").is_none());
+        }
+    }
+
+    #[test]
+    fn zoom_buttons_match_add_map_and_the_label_reads_zoom() {
+        for scale in [1., 1.5] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = elevation_harness(root.path(), scale);
+            h.run();
+            let add = h.get_by_role_and_label(Role::Button, "+").rect();
+            let zoom = h.get_by_label("Zoom").rect();
+            let mut right = zoom.right();
+            for name in ["Zoom in", "Zoom out"] {
+                let button = h.get_by_role_and_label(Role::Button, name).rect();
+                assert!(
+                    (button.width() - add.width()).abs() < 0.01,
+                    "{name} {button:?} {add:?}"
+                );
+                assert!(
+                    (button.height() - add.height()).abs() < 0.01,
+                    "{name} {button:?} {add:?}"
+                );
+                assert!(button.left() >= right);
+                assert!(button.y_range().intersects(zoom.y_range()));
+                right = button.right();
+            }
+            let before = h.state().canvas.drawn.unwrap().1;
+            h.get_by_role_and_label(Role::Button, "Zoom in").click();
+            h.run();
+            assert!(h.state().canvas.drawn.unwrap().1.zoom > before.zoom);
+            assert!(h.query_by_label("Map View").is_none());
+        }
+    }
+
+    #[test]
+    fn elevation_field_fits_minus_twelve_hundredths_and_grows_only_for_a_wider_height() {
+        for scale in [1., 1.5] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = elevation_harness(root.path(), scale);
+            let style = h.ctx.global_style();
+            let padding = style.spacing.button_padding.x;
+            let font = style.drag_value_text_style.resolve(&style);
+            let text_width = |text: &str| {
+                h.ctx
+                    .fonts_mut(|f| {
+                        f.layout_no_wrap(text.into(), font.clone(), egui::Color32::WHITE)
+                    })
+                    .size()
+                    .x
+            };
+            let sized = text_width("-12.00") + 2. * padding;
+            // Before 2026-12-20 the field was sized for the lowest stored height.
+            let old = (text_width("−3276.80") + 2. * padding).max(style.spacing.interact_size.x);
+            for (tenths, shown) in [(0, "0.0"), (-117, "-1.17"), (120, "1.2"), (-120, "-1.2")] {
+                h.state_mut().session.elevation = Elevation::from_tenths(tenths).unwrap();
+                h.run();
+                let field = h.get_by_role(Role::SpinButton).rect();
+                assert!(
+                    field.width() >= sized - 0.5 && field.width() <= sized + 6.,
+                    "{tenths} {field:?} {sized}"
+                );
+                assert!(field.width() <= old - 10., "{tenths} {field:?} {old}");
+                assert!(
+                    h.output().shapes.iter().any(|shape| matches!(&shape.shape,
+                    egui::Shape::Text(text) if text.galley.text() == shown
+                        && !text.galley.elided
+                        && field.contains_rect(text.visual_bounding_rect()))),
+                    "{shown}"
+                );
+                let up = h
+                    .get_by_role_and_label(Role::Button, "Increase elevation")
+                    .rect();
+                assert!(up.left() >= field.right());
+            }
+            // A read-only height wider than −12.00 widens the field to show it whole.
+            h.state_mut().session.elevation = Elevation::from_level(-10000);
+            h.run();
+            let field = h.get_by_role(Role::SpinButton).rect();
+            assert!(field.width() > sized + 1.0, "{field:?}");
+            assert!(h.output().shapes.iter().any(|shape| matches!(&shape.shape,
+                egui::Shape::Text(text) if text.galley.text() == "-1000.0"
+                    && field.contains_rect(text.visual_bounding_rect()))));
+            let up = h
+                .get_by_role_and_label(Role::Button, "Increase elevation")
+                .rect();
+            assert!(up.left() >= field.right());
+            // The toolbar reserved the wider field, so the band label still follows the arrows.
+            let band = h.get_by_label_contains("Band ").rect();
+            // The toolbar's usual 4-point gap, as between the arrows and the field.
+            assert!(band.left() >= up.right() + 3.5, "{band:?} {up:?}");
+        }
     }
 }
