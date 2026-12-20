@@ -344,7 +344,7 @@ fn comparison_settings_never_touch_revisions_history_or_saved_files() {
     assert_eq!(settings(&h).unwrap().opacity, 50);
     unchanged(&h, "opacity");
 
-    for (label, text) in [("X", "3"), ("Z", "-2"), ("Height", "1.5")] {
+    for (label, text) in [("X", "3"), ("Z", "-2"), ("Height", "0.15")] {
         h.get_by_label(label).click();
         h.run();
         h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
@@ -455,7 +455,7 @@ fn unsaved_edits_undo_and_renames_on_the_reference_show_at_once() {
     h.run();
     let shown = |h: &Harness<'_, Editor>| {
         let shown = h.state().canvas.comparisons.shown.clone().unwrap();
-        (shown.floors, shown.name)
+        (shown.filtered_floor_runs, shown.name)
     };
     let (rows, _) = shown(&h);
     // A lone floor on the reference, unsaved, adds a row run.
@@ -571,7 +571,7 @@ fn strata_lines_up_on_the_landing_and_refuses_the_annex_units() {
     let shown = h.state().canvas.comparisons.shown.clone().unwrap();
     assert_eq!(shown.heights, [0]);
     assert_eq!(shown.unsupported, None);
-    assert!(legend(&h).contains(&"Reference 0 at 4 (landing in band 4)".to_owned()));
+    assert!(legend(&h).contains(&"Reference 0 at 0.4 (landing in band 0.4)".to_owned()));
     // Viewing B2F's own floor, nothing of B1F lands there until a band is fixed.
     h.state_mut().session.elevation = Elevation::from_level(strata::B2F_BASE);
     h.run();
@@ -850,7 +850,7 @@ fn the_layers_choose_fill_outline_and_walls() {
 #[test]
 fn the_comparison_bar_keeps_each_control_on_one_line_when_narrow() {
     // Every window width down to the smallest desktop at scale 1.5, where the bar wraps.
-    for width in (900..=1400).step_by(10) {
+    for width in (800..=1400).step_by(10) {
         let root = tempfile::tempdir().unwrap();
         let mut editor = editor(root.path());
         editor
@@ -877,4 +877,50 @@ fn the_comparison_bar_keeps_each_control_on_one_line_when_narrow() {
             );
         }
     }
+}
+
+#[test]
+fn comparison_number_keys_step_by_one_cell_tick_or_band() {
+    let root = tempfile::tempdir().unwrap();
+    let mut editor = editor(root.path());
+    editor
+        .canvas
+        .comparisons
+        .start(&editor.session, crate::compare::Settings::new(REFERENCE))
+        .unwrap();
+    let mut h = harness_for(editor);
+    let settings = |h: &Harness<'_, Editor>| h.state().canvas.comparisons.get(ACTIVE).copied();
+    let up = |h: &mut Harness<'_, Editor>, label| {
+        h.get_by_label(label).focus();
+        h.run();
+        h.key_press(egui::Key::ArrowUp);
+        h.run();
+    };
+    up(&mut h, "X");
+    up(&mut h, "Z");
+    up(&mut h, "Height");
+    assert_eq!(
+        settings(&h).unwrap().offset,
+        crate::compare::Offset {
+            x: 1,
+            z: 1,
+            height_tenths: 1,
+        }
+    );
+    h.get_by_label("Layers").click();
+    h.run();
+    h.get_by_label("Reference band").click();
+    h.run();
+    if h.query_by_label("Band elevation").is_none() {
+        h.get_by_label("Layers").click();
+        h.run();
+    }
+    let crate::compare::Band::Fixed(before) = settings(&h).unwrap().band else {
+        panic!("the fixed band should be active");
+    };
+    up(&mut h, "Band elevation");
+    assert_eq!(
+        settings(&h).unwrap().band,
+        crate::compare::Band::Fixed(before + 1)
+    );
 }

@@ -1,0 +1,11 @@
+--- a/desktop/src/workspace/inventory.rs
++++ b/desktop/src/workspace/inventory.rs
+@@ -498,8 +498,7 @@
+     {
+         // Finish the click before presenting the frame. The requested repaint
+         // covers a layout pass limit of one.
+-        ui.ctx()
+-            .request_discard("Apply Find typing after placing its caret");
++        ui.ctx().request_repaint();
+     }
+ }

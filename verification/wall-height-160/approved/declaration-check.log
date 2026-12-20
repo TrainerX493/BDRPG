@@ -1,0 +1,10 @@
+B3 declaration-only frontend check: bend wall_height_apply_160.bend
+The exact isolated local package has four declaration files, no main or user proof term.
+d0e6d760b7bafdca6d03eb9cfc5dbc472e3c1c32f8a1685ea719abeabb9c0fa1  wall_height_apply_160.bend
+dc0dcc1c7d8348db673fcc358935c62fd710fa3852043309c4b8d22227c7ce9b  apply_port.bend
+bee3206bd3408effc07d7c59d0c0458f4f81022f114f80a971530b5965d6a312  apply_subject.bend
+d7c7adaa833b7b81ebf1b068f95b55d14cfef3b8230192c34578506a854610a2  apply_contract.bend
+Measured scope MemoryMax=6442450944 MemorySwapMax=0
+ALL PROOFS CHECK
+Use --verdict for mathematical validity.
+exit=0

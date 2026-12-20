@@ -1,0 +1,17 @@
+Desktop editor | isolated native canvas smoke | SHA-256 digests
+Commit 7d967fd5cb91c26cb2722a5e04c6ef396ff192fc
+Tree 9da674cb969e0e5136025d5bebf221c369aef1f6
+Release adbe017b34f7657bdb531b2b4ba29ef07d0b56615c4987562ca0665b928caec5
+Empty Grid (synthetic) 1fb086271f37605c553c33c10fb8eec0aafbe561eda0fbb6b36e7137b2fc0393
+Dark, elevation 0, view 0.5,0.5,36. One fresh headless Sway window per UI scale.
+Checks: Map View; Saved revision 0; Unsaved revision 1 after each gesture;
+three-cell Floor row, pan displacement and zoom width; fixture unchanged. No save or key input.
+1280x720 at 1.0x UI: left Floor stroke, middle pan, wheel zoom (-3).
+  Floor row (x,y,width,height) in pixels after paint, pan, zoom: [(577, 246, 106, 35), (641, 278, 107, 35), (599, 173, 196, 64)]
+  Input trace 143a6a5d0bc0888c31f99ebc42af19921fc261164ec7c79da4b5cce96cf9c897
+  Result 1ce8b4099243278bc7f38b501ec072eaae342685cbad840894eada6a74a0ac1d
+1366x768 at 1.5x UI: left Floor stroke, middle pan, wheel zoom (-3).
+  Floor row (x,y,width,height) in pixels after paint, pan, zoom: [(589, 229, 158, 53), (645, 257, 160, 53), (571, 184, 293, 27)]
+  Input trace 7ef693dc288fc4d220de4ea870885e4a7cedc188ceb0178b0027bc0c9f9d56d4
+  Result 48a4e85448469be8073817f27e0ab40a8c814d3cd50b127d7193d86f8c1f7c18
+Combined result 736bc82f36d0be4592ab7025e7d7ca9c9bd093adb3a3602f65ea7f60ab557a2e

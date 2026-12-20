@@ -1,0 +1,2 @@
+after build, step 3 (quit after Save): 22:21:38.513 xvfb-run exited with status 0
+after build, step 4 (shut down over the protocol at the end): 22:22:25.538 xvfb-run exited with status 0

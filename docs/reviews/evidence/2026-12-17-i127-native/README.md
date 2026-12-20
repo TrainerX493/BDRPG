@@ -1,0 +1,7 @@
+# Floor-driven walls in the stock editor
+
+[Paired native frames](https://github.com/TrainerX493/BDRPG/blob/0a2660b6125cdb5840d07f1057b359cb444f0df7/branch-p2-i127-floor-driven-walls/native/README.md) · [Exact input trace and run pins](https://github.com/TrainerX493/BDRPG/blob/0a2660b6125cdb5840d07f1057b359cb444f0df7/branch-p2-i127-floor-driven-walls/native/trace.json) · [Synthetic fixture](https://github.com/TrainerX493/BDRPG/blob/0a2660b6125cdb5840d07f1057b359cb444f0df7/branch-p2-i127-floor-driven-walls/native/fixture.json) · [Independent review](https://github.com/TrainerX493/BDRPG/pull/157#issuecomment-7799184277)
+
+The clean default release pair is master `dee9f621597d208bed3693b03e15c0e40cb35c1c` and candidate `69b087514c8b5dccde905816f6599daed51d8a9c`. Both received the same 13 events through a virtual Wayland pointer on a private Sway 1.12 display. In the 1280 × 720 editor at 1×, the wall on the shared side disappeared on Paint and came back on Undo. The full Map View region restored exactly. The updated help text was fully visible. Both runs left the disposable file byte-identical; no Save was attempted.
+
+The recorded before/after conditions and client-local sequence are in the trace. These results are for the native session pictured. They do not replace the verification suite or establish physical touchpad, Hyprland, higher-scale or saved-revision behavior. For choosing a comparable method, see [Capturing](../../../agents/z-stack.md#choosing-a-native-editor-check).

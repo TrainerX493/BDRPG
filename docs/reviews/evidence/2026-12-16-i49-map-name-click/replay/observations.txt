@@ -1,0 +1,44 @@
+Recorded egui_kittest results (Linux, Rust 1.100.1, debug, no optional features).
+Base 4ea4d8f2c08f368e47fc8b0af15eec8364b091ab.
+Candidate 7d967fd5cb91c26cb2722a5e04c6ef396ff192fc (tree 9da674cb969e0e5136025d5bebf221c369aef1f6); source SHA-256:
+5b03cb2d7b4f73d16566797daf2d514c3632b14c04f7f61ebeee9c95f2ff9ac2  desktop/src/workspace.rs
+6fca5ec1895ee0b7c1a6abce33de806bb2f8af0e5602bc991f67ea3c8be2bc82  desktop/src/workspace/inventory.rs
+
+Base + focused-red.diff
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 232 filtered out; finished in 0.36s
+test workspace::tests::map_tabs_count_the_click_that_finishes_a_name ...
+  left: MapId(1)
+ right: MapId(2)
+test workspace::tests::map_tabs_ignore_the_old_row_bounds_when_a_name_wraps ...
+  left: MapId(1)
+ right: MapId(3)
+test workspace::tests::map_tabs_rejecting_a_blank_name_does_not_count_as_a_row_click ... ok
+
+Candidate, scoped tests
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 206 filtered out; finished in 21.88s
+
+Candidate + extra checks and archived replay
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 235 filtered out; finished in 16.77s
+
+Candidate after restoring all mutations and probes
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 231 filtered out; finished in 1.44s
+
+Before (archived replay only):
+choose scale=1 source=new enter=true clicks_1_2_3_active_inspected=[(4, 2), (2, 2), (2, 2)]
+choose scale=1 source=rename enter=true clicks_1_2_3_active_inspected=[(1, 2), (2, 2), (2, 2)]
+choose scale=1 source=new enter=false clicks_1_2_3_active_inspected=[(4, 4), (4, 2), (2, 2)]
+choose scale=1 source=rename enter=false clicks_1_2_3_active_inspected=[(1, 1), (1, 2), (2, 2)]
+choose scale=1.5 source=new enter=true clicks_1_2_3_active_inspected=[(4, 2), (2, 2), (2, 2)]
+choose scale=1.5 source=rename enter=true clicks_1_2_3_active_inspected=[(1, 2), (2, 2), (2, 2)]
+choose scale=1.5 source=new enter=false clicks_1_2_3_active_inspected=[(4, 4), (4, 2), (2, 2)]
+choose scale=1.5 source=rename enter=false clicks_1_2_3_active_inspected=[(1, 1), (1, 2), (2, 2)]
+
+After (archived replay only):
+choose scale=1 source=new enter=true clicks_1_2_3_active_inspected=[(4, 2), (2, 2), (2, 2)]
+choose scale=1 source=rename enter=true clicks_1_2_3_active_inspected=[(1, 2), (2, 2), (2, 2)]
+choose scale=1 source=new enter=false clicks_1_2_3_active_inspected=[(4, 2), (2, 2), (2, 2)]
+choose scale=1 source=rename enter=false clicks_1_2_3_active_inspected=[(1, 2), (2, 2), (2, 2)]
+choose scale=1.5 source=new enter=true clicks_1_2_3_active_inspected=[(4, 2), (2, 2), (2, 2)]
+choose scale=1.5 source=rename enter=true clicks_1_2_3_active_inspected=[(1, 2), (2, 2), (2, 2)]
+choose scale=1.5 source=new enter=false clicks_1_2_3_active_inspected=[(4, 2), (2, 2), (2, 2)]
+choose scale=1.5 source=rename enter=false clicks_1_2_3_active_inspected=[(1, 2), (2, 2), (2, 2)]

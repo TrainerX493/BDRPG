@@ -21,6 +21,8 @@
 //! the solids in buckets that box overlaps. It applies the same `contact` to the
 //! same values as a full scan and keeps the least (fraction, insertion index),
 //! so it reports what a full scan would.
+#[cfg(test)]
+use super::flat_support_trace::ContactSource;
 use super::{Block, Obstruction, Point};
 use crate::metrics::Dimensions;
 use std::collections::{HashMap, HashSet};
@@ -59,6 +61,8 @@ impl Solids {
     }
 
     pub(super) fn insert_flat(&mut self, source: Obstruction, block: Block) {
+        #[cfg(test)]
+        super::flat_support_trace::slab(source, block);
         self.insert_height(source, block, 10.0);
     }
 
@@ -166,21 +170,40 @@ pub(super) struct Collision {
 impl Collision {
     /// The obstruction inside the standing volume of a body whose foot is at `point`.
     pub(super) fn at(&self, point: Point) -> Option<Obstruction> {
+        #[cfg(test)]
+        let _query = super::flat_support_trace::query(super::flat_support_trace::Query::Standing);
         self.segment(point, point)
     }
 
     /// The obstruction met by a body whose foot follows `route` (millimeters).
     /// A route with fewer than two points has no motion and is never obstructed.
     pub(super) fn sweep(&self, route: &[Point]) -> Option<Obstruction> {
+        #[cfg(test)]
+        let _query = super::flat_support_trace::query(super::flat_support_trace::Query::Sweep);
         route
             .windows(2)
             .find_map(|pair| self.segment(pair[0], pair[1]))
     }
 
     fn segment(&self, from: Point, to: Point) -> Option<Obstruction> {
+        #[cfg(test)]
+        super::flat_support_trace::segment(from, to);
         let mut first: Option<(f64, usize)> = None;
+        #[cfg(test)]
+        let contact_source = std::cell::Cell::new(ContactSource::FullScan);
         let mut consider = |i: usize| {
-            let Some(enter) = contact(self.solids[i].1, from, to) else {
+            let expanded = self.solids[i].1;
+            #[cfg(test)]
+            super::flat_support_trace::candidate(
+                contact_source.get(),
+                i,
+                self.solids[i].0,
+                Block {
+                    min: expanded.low,
+                    max: expanded.high,
+                },
+            );
+            let Some(enter) = contact(expanded, from, to) else {
                 return;
             };
             // -0.0, from a start against a high face, equals 0.0 here, as in a full scan.
@@ -191,14 +214,23 @@ impl Collision {
         let spans = self.grid.span(from, to);
         // A segment spanning more buckets than the index holds is cheaper to scan in full.
         if Grid::count(&spans) > self.buckets.len() as u128 {
+            #[cfg(test)]
+            super::flat_support_trace::used_index(false);
             (0..self.solids.len()).for_each(&mut consider);
         } else {
+            #[cfg(test)]
+            {
+                super::flat_support_trace::used_index(true);
+                contact_source.set(ContactSource::Wide);
+            }
             self.wide.iter().copied().for_each(&mut consider);
             let [[x0, x1], [y0, y1], [z0, z1]] = spans;
             for x in x0..=x1 {
                 for y in y0..=y1 {
                     for z in z0..=z1 {
                         if let Some(bucket) = self.buckets.get(&(x, y, z)) {
+                            #[cfg(test)]
+                            contact_source.set(ContactSource::Bucket((x, y, z)));
                             bucket.iter().copied().for_each(&mut consider);
                         }
                     }

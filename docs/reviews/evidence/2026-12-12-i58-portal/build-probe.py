@@ -1,9 +1,10 @@
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 # Links the probe against the rlibs of a prior `cargo build --release` in desktop/.
-root = Path("desktop/target/release")
+root = Path(os.environ.get("CARGO_TARGET_DIR", "desktop/target")) / "release"
 source, output = map(Path, sys.argv[1:])
 artifact_root = root / "build"
 artifacts = list(artifact_root.rglob("*.rlib")) + list((root / "deps").glob("*.rlib"))

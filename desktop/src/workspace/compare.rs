@@ -134,8 +134,7 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) {
         ui.add_enabled(supported, egui::Checkbox::new(&mut next.visible, "Show"))
             .on_hover_text("Hide the reference without forgetting its alignment")
             .on_disabled_hover_text(&why);
-        // The slider and its value lay out as one piece that the wrapping row can't split, so
-        // start a new row when the label, slider and value won't fit together.
+        // Start a new row when the label, slider and read-only percentage need more room.
         if ui.available_size_before_wrap().x < ui.spacing().slider_width + 140. {
             ui.end_row();
         }
@@ -143,55 +142,60 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) {
         ui.add_enabled(
             supported,
             egui::Slider::new(&mut next.opacity, 0..=100)
-                .suffix("%")
+                .show_value(false)
                 .step_by(5.),
         )
         .labelled_by(opacity_label)
         .on_disabled_hover_text(&why);
+        ui.add_enabled(
+            supported,
+            egui::Label::new(format!("{}%", next.opacity)).selectable(false),
+        );
         ui.separator();
         let cells = "Whole cells. The reference map itself never moves.";
         let x_label = ui.label("X").id;
+        editor.number_fields.push(ui.next_auto_id());
         ui.add_enabled(
             supported,
             egui::DragValue::new(&mut next.offset.x)
                 .range(-MAX_OFFSET_CELLS..=MAX_OFFSET_CELLS)
-                .speed(0.1),
+                .speed(1.),
         )
         .labelled_by(x_label)
         .on_hover_text(cells)
         .on_disabled_hover_text(&why);
         let z_label = ui.label("Z").id;
+        editor.number_fields.push(ui.next_auto_id());
         ui.add_enabled(
             supported,
             egui::DragValue::new(&mut next.offset.z)
                 .range(-MAX_OFFSET_CELLS..=MAX_OFFSET_CELLS)
-                .speed(0.1),
+                .speed(1.),
         )
         .labelled_by(z_label)
         .on_hover_text(cells)
         .on_disabled_hover_text(&why);
         let height_label = ui.label("Height").id;
-        let mut height = f64::from(next.offset.height_tenths) / 10.;
-        let limit = f64::from(MAX_HEIGHT_TENTHS) / 10.;
+        let ticks_per_unit = f64::from(crate::elevation::TICKS_PER_UNIT);
+        let mut height = f64::from(next.offset.height_tenths) / ticks_per_unit;
+        let limit = f64::from(MAX_HEIGHT_TENTHS) / ticks_per_unit;
+        editor.number_fields.push(ui.next_auto_id());
         if ui
             .add_enabled(
                 supported,
                 egui::DragValue::new(&mut height)
                     .range(-limit..=limit)
-                    .speed(0.05)
-                    .max_decimals(1)
-                    .custom_formatter(|value, _| {
-                        compare::tenths((value * 10.).round() as i32)
-                    }),
+                    .speed(0.01)
+                    .fixed_decimals(2),
             )
             .labelled_by(height_label)
             .on_hover_text(
-                "Elevations added to the reference's heights, in tenths. Your brush keeps its own elevation.",
+                "Elevations added to the reference's heights, to 0.01. Your brush keeps its own elevation.",
             )
             .on_disabled_hover_text(&why)
             .changed()
         {
-            next.offset.height_tenths = (height * 10.).round() as i32;
+            next.offset.height_tenths = (height * ticks_per_unit).round() as i32;
         }
         if ui
             .add_enabled(
@@ -246,13 +250,21 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) {
                         next.band = Band::Fixed(fixed);
                     }
                     let mut value = fixed;
+                    let band_label = ui.label("Band elevation").id;
+                    editor.number_fields.push(ui.next_auto_id());
                     if ui
                         .add_enabled(
                             matches!(next.band, Band::Fixed(_)),
                             egui::DragValue::new(&mut value)
                                 .range(EDITABLE_ELEVATIONS)
-                                .speed(0.1),
+                                .speed(1.)
+                                .custom_formatter(|value, _| {
+                                    compare::display_ticks((value * 10.).round() as i32)
+                                        .trim_start_matches('+').to_owned()
+                                })
+                                .custom_parser(|text| compare::parse_tenths(text.trim()).map(f64::from)),
                         )
+                        .labelled_by(band_label)
                         .changed()
                     {
                         next.band = Band::Fixed(value);

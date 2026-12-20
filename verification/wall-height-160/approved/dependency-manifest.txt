@@ -1,0 +1,55 @@
+# #160 B3 | SHA-256 approval/dependency manifest
+# Fields: role<TAB>SHA-256 of exact bytes<TAB>name or logical locator.
+# The normative interpretation and complete local import closure are listed.
+# wall_height_apply_160.bend imports Base and the other three local Bend files.
+# apply_subject.bend and apply_contract.bend each import Base and apply_port.bend;
+# apply_port.bend only imports Base. The independent contract does not import the subject.
+# Base is the only external source import; its full bytes pin its transitive
+# definitions. No other candidate package, adapter, witness data file, generated
+# observation, production source, proof source or effect module is imported.
+# TOOLCHAIN-PIN rows are the exact recorded #182/#183 canonical pins for a
+# future check, not a claim a local installation was reverified in this round.
+# Bend 2.0.40 and Lean 4.34.0. This package contains only the declared Type,
+# dependencies and interpretation, not a proof term or model execution entry.
+# No separate platform/runtime-library closure is asserted here; if an eventual
+# checker requires other bytes, identify/pin them before approving the proof work.
+# PROVENANCE provides origin/authorization context, not a semantic import.
+# B2 and its pure parse-failure receipt are preserved; neither is a B3 import.
+# SOURCE-AUDIT and any declaration-only receipt are non-normative review aids.
+# The complete manifest has its own separately reported SHA-256, not a self-hash.
+NORMATIVE-TYPE	d0e6d760b7bafdca6d03eb9cfc5dbc472e3c1c32f8a1685ea719abeabb9c0fa1	wall_height_apply_160.bend
+NORMATIVE-TRANSITIVE	dc0dcc1c7d8348db673fcc358935c62fd710fa3852043309c4b8d22227c7ce9b	apply_port.bend
+NORMATIVE-TRANSITIVE	bee3206bd3408effc07d7c59d0c0458f4f81022f114f80a971530b5965d6a312	apply_subject.bend
+NORMATIVE-TRANSITIVE	d7c7adaa833b7b81ebf1b068f95b55d14cfef3b8230192c34578506a854610a2	apply_contract.bend
+NORMATIVE-INTERPRETATION	6297a9be886aae6cfbea25e121ea6e9a57a7212e138ac2eec55e005105675ecd	MEANING.md
+STDLIB-PIN	ff90fb27ed19d5c7a6165170f28ad81562bf345b9a9e6134e5c2e326beff9de4	Bend 2.0.40 full Base module (bend2/base.bend)
+TOOLCHAIN-PIN	983e306459db3e3a1bc6b8452f964440301d4ec4fb2d8fe4d399b14e5edc3bd4	Bend 2.0.40 release front end (bin/bend)
+TOOLCHAIN-PIN	776bfba6f08e9cbebb26fb3d43fa892b80d1d74b0a57698db4bc5d6b5db5b567	Bend 2.0.40 verdict kernel source (bend2/bendtt.lean)
+TOOLCHAIN-PIN	e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550	Lean 4.34.0 (bin/lean)
+TOOLCHAIN-PIN	68a45f8329e2d79133cdcc7b1fa494e37844282d7b5f8908ce1deda7cfdf161a	Lean 4.34.0 C wrapper (bin/leanc)
+TOOLCHAIN-PIN	9fcd5fc4baeea9c449bcc9ca4b9db7714465107669498b0056a853f22f5f4def	Lean 4.34.0 toolchain (bin/clang)
+TOOLCHAIN-PIN	d32d5121d96810b624306e48faacc75e41f7302ad0e4865be63c3bbf8f4cd810	Lean 4.34.0 toolchain (bin/ld.lld)
+TOOLCHAIN-PIN	697c4da3ff7080716bf591ddf38d02fb093f3173e12188ddd4243304228004ad	Lean 4.34.0 toolchain (bin/llvm-ar)
+PROVENANCE	de589d45a032f310e4475b85c2ba97a7dffc1954e09f27e0f95cf50ce9c3cefa	Owner-approved #160 A2 abstract behavior
+PROVENANCE	3177c3caba0d012d6fa70538fcd715e61d53a6b695a89ac952d04430ee51504d	Owner-approved #160 A2 manifest
+PROVENANCE	c773bcb0a743385bf1010db4ff7427f3b87873c2c0c8f425fc8e1b84c82efd34	git:2d03e7be0406341be97d0ec93bfb54b5db84ea73:verification/ordinary-history-161/approved/TOOLCHAIN.sha256
+PROVENANCE	e96e728e4e80b26936213f6795be184867f0a66b758ed8769e1883db4b9526ee	git:2d03e7be0406341be97d0ec93bfb54b5db84ea73:verification/ordinary-history-161/approved/sources/component_type.bend
+PROVENANCE	7d904c59d4313da42b268fe9ae2c3afdfa73161c79edfc5302486d0498ba17a8	git:2d03e7be0406341be97d0ec93bfb54b5db84ea73:verification/ordinary-history-161/approved/sources/component_contract.bend
+PROVENANCE	9f239e490580303b26b2232b49470f2ea5881f4d998c9c2879e7086d7464d6c9	git:2d03e7be0406341be97d0ec93bfb54b5db84ea73:verification/ordinary-history-161/approved/sources/tape_subject.bend
+PROVENANCE	4c2f9d87deb54e437e1e3f1f8295b9741dc19efd7e050959b8f695308ed75168	git:2d03e7be0406341be97d0ec93bfb54b5db84ea73:verification/ordinary-history-161/approved/sources/tape_boundary.bend
+PROVENANCE	7fdb9fc92fb6ef40d1960619ca3abfd10c280ca94061094449e200995d55b0e0	git:2d03e7be0406341be97d0ec93bfb54b5db84ea73:verification/ordinary-history-161/approved/sources/reference_boundary.bend
+PROVENANCE	aa034ccb2345c2827df76fdedddc8281f9aadd34f9635865b64055e37395e576	git:901dfda766d77486875efbf80d88dc55cc9a8b01:verification/coplanar-162/TOOLCHAIN.sha256
+PROVENANCE	c43aa9410f99a895bb166e7866158b2ef656ec2a9c0e97d598c452d398b2c18f	git:901dfda766d77486875efbf80d88dc55cc9a8b01:verification/coplanar-162/statements/coplanar_types.bend
+PROVENANCE	dd188fca4c66e53a7bd63dc7fe0fabfd77737dd603339c289aa04db529038523	git:901dfda766d77486875efbf80d88dc55cc9a8b01:verification/coplanar-162/statements/coplanar_semantics.bend
+PROVENANCE	47b56ff249006156ae47fccb45ff962328c91ca40c6b522c33863f07f713ff02	git:901dfda766d77486875efbf80d88dc55cc9a8b01:verification/coplanar-162/statements/coplanar_support_law.bend
+PROVENANCE	048ea88d8e6116864a31443d8e1c40d7f21143e7dda253aa2f02ecc29ea3f2e9	git:901dfda766d77486875efbf80d88dc55cc9a8b01:verification/coplanar-162/statements/coplanar_canonical_law.bend
+PROVENANCE	2f9f2d9b8ce4cab66f69a1fedc1ddd65e7910d0dbfcd9b123484f7fd0717cba8	git:1075e5674febbaa1705c8dc484c437344497e2c1:docs/VERIFICATION-STRATEGY.md
+REVIEW-AID	aa99a84ebe6a270d2593c1e5a67714bab1185af41a8be5fce2176603bec07c00	SOURCE-AUDIT.md
+PROVENANCE	1f0faa8b02aab69443721fe6fd56447cf04feb026d764e652ec0d73d72f0d8f0	Owner-approved B2 manifest (superseded only if B3 is separately approved)
+PROVENANCE	1cfeab41eb29532f0384f2744aa37688221fc0f72902d44cac247c00dcc20dfd	B2 pure front-end parser-failure receipt
+PROVENANCE	6c98ebfa3cda85ca95f674d27578d4d676fcc149c77cc648f8e696a2f06f408e	Bend 2.0.40 guide (matching syntax and check-only invocation)
+# This receipt is a front-end syntax/type check using the documented no-main
+# invocation. The generic “ALL PROOFS CHECK” banner is not a theorem verdict:
+# no proof term, main, model execution, or --verdict was included.
+DECLARATION-CHECK	058c69d06ef9d7a93fbd48cdb3dbbf2e0ad91725440635ddd2bbae90627c4868	declaration-check.log
+PROVENANCE	9b0df49ddabe5aaca590b0bb23d7093f2e1cfec09f8c264bd7b0e55e7e2d9018	B3 staged manifest before receipt (normative bytes identical)

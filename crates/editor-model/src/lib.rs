@@ -1,13 +1,27 @@
 //! Editing decisions for the native editor, kept free of rendering and windowing.
 #![cfg(not(target_family = "wasm"))]
 
+mod clipboard;
 mod fill;
 mod stroke;
 
+#[cfg(test)]
+mod height_cursor_readback_probe;
+#[cfg(test)]
+mod map_local_tile_allocation;
+#[cfg(test)]
+mod shared_tile_id_history;
+#[cfg(test)]
+mod two_map_revision_order;
+
+pub use clipboard::{
+    CellRect, ClipBoundary, ClipFloor, Clipboard, Contents, Dependents, Filter, LeftOut, Levels,
+    Orientation, Placement, Problem, Removal, Selection, SideState,
+};
 pub use fill::{FillError, FillMode};
 pub use stroke::{nearest_edge, BrushShape, BrushSize, Point, Stroke, Tool};
 
-use bdrpg::dungeon::{BoundaryId, Dungeon, Edit, EditError, NodeId};
+use bdrpg::dungeon::{BoundaryId, Dungeon, Edit, EditError, EditOutcome, NodeId};
 use bdrpg::navigation::{CompiledMap, FollowError, LinkId, Obstruction, Travel, Traversal};
 use bdrpg::project::{CopySaveError, MapEditError, MapId, Project, ProjectMap, SavedCopy};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
@@ -49,7 +63,10 @@ impl RejectionTarget {
     fn for_batch(map: &Dungeon, edits: &[Edit]) -> Self {
         match edits {
             [Edit::Paint(_, cell)] => map.at(*cell).map_or(Self::Cell(*cell), Self::Floor),
-            [Edit::Erase(id) | Edit::SetStart(Some(id)) | Edit::SetSmoothUphill(id, _)]
+            [Edit::Erase(id)
+            | Edit::SetStart(Some(id))
+            | Edit::SetStartFacing(id, _)
+            | Edit::SetSmoothUphill(id, _)]
                 if map.floors().contains_key(id) =>
             {
                 Self::Floor(*id)
@@ -65,6 +82,21 @@ impl RejectionTarget {
             _ => Self::Map,
         }
     }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PasteError {
+    Empty,
+    Blocked(Problem),
+    Edit(MapEditError),
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum RemoveError {
+    /// The map changed since the removal was planned.
+    Stale,
+    NotEditable,
+    Edit(MapEditError),
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -105,6 +137,8 @@ pub struct Session {
     revisions: BTreeMap<MapId, Revisions>,
     last_revision: u64,
     stroke: Option<Stroke>,
+    /// Shared by every map in the project. Not saved, and not part of undo.
+    clipboard: Option<(Clipboard, Orientation)>,
 }
 
 /// Revision numbers follow each map's own undo history.
@@ -140,7 +174,7 @@ impl Session {
             )));
         }
         let mut project = Project::default();
-        project.add_map("Map 1".into(), Dungeon::default())?;
+        project.add_map("Map 1".into(), empty_editor_map())?;
         project
             .save(directory)
             .map_err(|err| named(io::Error::other(err)))?;
@@ -196,6 +230,7 @@ impl Session {
             revisions: BTreeMap::new(),
             last_revision: 0,
             stroke: None,
+            clipboard: None,
         };
         session.playable = playability(&session.compiled);
         Ok(session)
@@ -287,13 +322,12 @@ impl Session {
     /// Identifies the displayed revision of the active map. Undo and redo return to earlier
     /// numbers; each commit takes a new one.
     pub fn revision(&self) -> u64 {
-        self.map_revision(self.map)
+        self.revisions.get(&self.map).map_or(0, |r| r.current)
     }
 
-    /// Like [`Session::revision`], for any map in the project, open or not. Read-only views of
-    /// another map key their caches on it, so they follow its unsaved edits, undo and redo.
+    /// Read a map revision without opening that map or changing the session.
     pub fn map_revision(&self, id: MapId) -> u64 {
-        self.revisions.get(&id).map_or(0, |r| r.current)
+        self.revisions.get(&id).map_or(0, |revisions| revisions.current)
     }
 
     /// Whether saving may change the project file, so closing the project should ask first.
@@ -320,7 +354,7 @@ impl Session {
     pub fn add_map(&mut self, name: &str) -> io::Result<MapId> {
         let id = self
             .project
-            .add_map(name.trim().into(), Dungeon::default())?;
+            .add_map(name.trim().into(), empty_editor_map())?;
         self.maps_changed = true;
         Ok(id)
     }
@@ -409,7 +443,7 @@ impl Session {
     }
 
     fn make_stroke(&self, at: Point, level: Elevation, lock_axis: bool) -> Option<Stroke> {
-        (editable_elevation(level) && self.tool != Tool::Fill).then(|| {
+        (editable_elevation(level) && !matches!(self.tool, Tool::Fill | Tool::Select)).then(|| {
             let mut stroke = Stroke::new(
                 self.tool,
                 level,
@@ -498,6 +532,21 @@ impl Session {
         self.commit(&[Edit::SetExteriorWalls(enabled)])
     }
 
+    /// Change only the active map's wall height in one undoable edit.
+    pub fn set_wall_height(&mut self, map: MapId, mm: u32) -> Result<bool, MapEditError> {
+        if map != self.map_id() {
+            return Ok(false);
+        }
+        let mut dims = self.map().dungeon().dimensions();
+        if dims.wall_height_mm == mm {
+            return Ok(false);
+        }
+        dims.wall_height_mm = mm;
+        dims.validate()
+            .map_err(|why| MapEditError::Edit(EditError::InvalidDimensions(why)))?;
+        self.commit(&[Edit::SetDimensions(dims)])
+    }
+
     pub fn set_smooth_uphill(&mut self, id: NodeId, enabled: bool) -> Result<bool, MapEditError> {
         let map = self.map().dungeon();
         if !self.editable()
@@ -518,22 +567,157 @@ impl Session {
         self.commit(&[Edit::SetStart(Some(id))])
     }
 
-    /// Every edit must change the map, so that a commit always adds one undo step.
+    pub fn set_start_facing(&mut self, id: NodeId, facing: Side) -> Result<bool, MapEditError> {
+        let map = self.map().dungeon();
+        if map.start() == Some(id) && map.start_facing() == Some(facing) {
+            return Ok(false);
+        }
+        self.commit(&[Edit::SetStartFacing(id, facing)])
+    }
+
+    /// The architecture `selection` covers on the displayed revision.
+    pub fn selected(&self, selection: &Selection) -> Contents {
+        selection.contents(self.map().dungeon(), self.elevation)
+    }
+
+    /// Copy what `selection` covers. Returns false, and keeps the old clipboard, when it covers
+    /// nothing. Copying never changes a map.
+    pub fn copy(&mut self, selection: &Selection) -> bool {
+        let copy = Clipboard::copy(self.map().dungeon(), selection, self.elevation);
+        let copied = copy.is_some();
+        if let Some(copy) = copy {
+            self.clipboard = Some((copy, Orientation::default()));
+        }
+        copied
+    }
+
+    pub fn clipboard(&self) -> Option<&Clipboard> {
+        self.clipboard.as_ref().map(|(copy, _)| copy)
+    }
+
+    /// How the clipboard was turned and reflected since it was copied.
+    pub fn orientation(&self) -> Orientation {
+        self.clipboard
+            .as_ref()
+            .map_or_else(Orientation::default, |&(_, o)| o)
+    }
+
+    /// Turn the clipboard a quarter clockwise. Returns false when it is empty.
+    pub fn rotate_clipboard(&mut self) -> bool {
+        self.clipboard.as_mut().is_some_and(|(copy, orientation)| {
+            *copy = copy.rotated_clockwise();
+            *orientation = orientation.rotated_clockwise();
+            true
+        })
+    }
+
+    /// Reflect the clipboard east to west. Returns false when it is empty.
+    pub fn mirror_clipboard(&mut self) -> bool {
+        self.clipboard.as_mut().is_some_and(|(copy, orientation)| {
+            *copy = copy.mirrored();
+            *orientation = orientation.mirrored();
+            true
+        })
+    }
+
+    /// Where the clipboard would land with its frame's north-west corner at `origin` and its
+    /// lowest floor or side at the active elevation. Changes nothing.
+    pub fn placement(&self, origin: (i64, i64)) -> Option<Placement> {
+        let (copy, _) = self.clipboard.as_ref()?;
+        Some(copy.place(self.map().dungeon(), origin, self.elevation))
+    }
+
+    /// Paste the clipboard as one transaction with fresh IDs. A placement with any problem
+    /// changes nothing. Returns whether it made a new revision.
+    pub fn paste(&mut self, origin: (i64, i64)) -> Result<bool, PasteError> {
+        self.cancel_stroke();
+        let placement = self.placement(origin).ok_or(PasteError::Empty)?;
+        if let Some(&problem) = placement.problems.first() {
+            return Err(PasteError::Blocked(problem));
+        }
+        self.commit(placement.edits()).map_err(PasteError::Edit)
+    }
+
+    /// Plan removing what `selection` covers on the displayed revision. None when it covers
+    /// nothing.
+    pub fn removal(&self, selection: &Selection) -> Option<Removal> {
+        let map = self.map().dungeon();
+        let contents = self.selected(selection);
+        let editable = contents
+            .floors
+            .iter()
+            .map(|id| map.floors()[id].level)
+            .chain(contents.boundaries.iter().map(|edge| edge.level()))
+            .all(editable_elevation);
+        let mut removal = Removal::plan(map, &contents, selection.filter.floors)?;
+        removal.at = Some((self.map, self.revision()));
+        removal.editable = editable;
+        Some(removal)
+    }
+
+    /// Remove a planned selection as one transaction. The plan must be for the displayed
+    /// revision, so a confirmation can't remove something the person didn't see.
+    pub fn remove(&mut self, removal: &Removal) -> Result<bool, RemoveError> {
+        self.check_removal(removal)?;
+        self.cancel_stroke();
+        self.commit(removal.edits()).map_err(RemoveError::Edit)
+    }
+
+    /// Copy the selection, then remove it as one transaction. Nothing is copied when the
+    /// removal is refused.
+    pub fn cut(&mut self, selection: &Selection, removal: &Removal) -> Result<bool, RemoveError> {
+        self.check_removal(removal)?;
+        if self
+            .removal(selection)
+            .is_none_or(|plan| plan.edits != removal.edits)
+        {
+            return Err(RemoveError::Stale);
+        }
+        // Copy before the floors go, but keep the old clipboard unless the removal commits.
+        let copy = Clipboard::copy(self.map().dungeon(), selection, self.elevation);
+        let removed = self.remove(removal)?;
+        if let Some(copy) = copy {
+            self.clipboard = Some((copy, Orientation::default()));
+        }
+        Ok(removed)
+    }
+
+    fn check_removal(&self, removal: &Removal) -> Result<(), RemoveError> {
+        if removal.at != Some((self.map, self.revision())) {
+            return Err(RemoveError::Stale);
+        }
+        if !removal.editable {
+            return Err(RemoveError::NotEditable);
+        }
+        Ok(())
+    }
+
+    /// Advance the editor revision only when the project adds an undo step.
     fn commit(&mut self, edits: &[Edit]) -> Result<bool, MapEditError> {
         if edits.is_empty() {
             return Ok(false);
         }
-        if let Err(error) = self.project.edit_map(self.map, edits) {
-            self.rejection = Some(Rejection {
-                error,
-                target: RejectionTarget::for_batch(self.map().dungeon(), edits),
-            });
-            return Err(error);
+        match self.project.edit_map_with_outcome(self.map, edits) {
+            Ok(EditOutcome::Changed) => {}
+            Ok(EditOutcome::Unchanged) => return Ok(false),
+            Err(error) => {
+                self.rejection = Some(Rejection {
+                    error,
+                    target: RejectionTarget::for_batch(self.map().dungeon(), edits),
+                });
+                return Err(error);
+            }
         }
         self.last_revision += 1;
+        let retained_depth = self.map().retained_undo_depth();
         let revisions = self.revisions.entry(self.map).or_default();
         revisions.redone.clear();
         revisions.undone.push(revisions.current);
+        // Drop only the oldest labels whose kernel snapshots are no longer retained.
+        let surplus = revisions.undone.len().saturating_sub(retained_depth);
+        if surplus != 0 {
+            drop(revisions.undone.drain(..surplus));
+        }
         revisions.current = self.last_revision;
         self.refresh();
         Ok(true)
@@ -705,6 +889,12 @@ impl Session {
     }
 }
 
+fn empty_editor_map() -> Dungeon {
+    Dungeon::default()
+        .edited(&[Edit::SetExteriorWalls(true)])
+        .expect("an empty map can have automatic walls")
+}
+
 fn start_elevation(dungeon: &Dungeon) -> Elevation {
     dungeon
         .start()
@@ -714,4 +904,352 @@ fn start_elevation(dungeon: &Dungeon) -> Elevation {
 
 fn playability(compiled: &CompiledMap) -> Result<(), FollowError> {
     compiled.try_preview().map(drop)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn validated_no_op_keeps_revision_observations_and_redo() {
+        let mut project = Project::default();
+        let map = project.add_map("Empty".into(), Dungeon::default()).unwrap();
+        let mut session = Session::new(project, PathBuf::new(), Some(map), false, None).unwrap();
+        let original = session.map().dungeon().clone();
+        let original_revision = session.revision();
+        let edited_exterior = !original.exterior_walls();
+
+        assert_eq!(session.set_exterior_walls(edited_exterior), Ok(true));
+        let edited_revision = session.revision();
+        let last_revision = session.last_revision;
+        assert_ne!(edited_revision, original_revision);
+        assert!(session.unsaved());
+        assert!(session.undo());
+        assert!(session.can_redo());
+        assert!(!session.unsaved());
+
+        // A refused in-memory edit supplies a diagnostic that a no-op must not clear.
+        let error = session.set_start(NodeId(1)).unwrap_err();
+        let rejection = session.rejection().unwrap();
+        assert_eq!(rejection.error, error);
+        let compiled = session.compiled().clone();
+        let playable = session.playable();
+
+        // The public setter filters out the current setting. Send the equal batch
+        // straight to the same commit seam to cover a validated nonempty no-op.
+        let edits = [Edit::SetExteriorWalls(original.exterior_walls())];
+        assert_eq!(session.commit(&edits), Ok(false));
+
+        assert_eq!(session.map().dungeon(), &original);
+        assert_eq!(session.revision(), original_revision);
+        assert_eq!(session.last_revision, last_revision);
+        assert!(!session.unsaved());
+        assert!(!session.can_undo());
+        assert!(session.can_redo());
+        assert!(session.revisions[&map].undone.is_empty());
+        assert_eq!(
+            session.revisions[&map].redone.as_slice(),
+            &[edited_revision]
+        );
+        assert_eq!(session.rejection(), Some(rejection));
+        assert_eq!(session.compiled(), &compiled);
+        assert_eq!(session.playable(), playable);
+
+        assert!(session.redo());
+        assert_eq!(session.map().dungeon().exterior_walls(), edited_exterior);
+        assert_eq!(session.revision(), edited_revision);
+        assert!(session.unsaved());
+        assert!(!session.can_redo());
+    }
+
+    #[test]
+    fn floor_history_retains_ids_across_no_op_rejection_and_branch() {
+        #[track_caller]
+        fn assert_prefix(
+            session: &Session,
+            floor: Option<(NodeId, Cell)>,
+            next_id: u64,
+            revision: u64,
+            dirty: bool,
+            history: (bool, bool),
+        ) {
+            let dungeon = session.map().dungeon();
+            let floors: Vec<_> = dungeon
+                .floors()
+                .iter()
+                .map(|(&id, &cell)| (id, cell))
+                .collect();
+            assert_eq!(floors.as_slice(), floor.as_slice());
+            assert_eq!(dungeon.start(), None);
+            assert_eq!(dungeon.next_node_id(), Some(NodeId(next_id)));
+            assert_eq!(session.revision(), revision);
+            assert_eq!(session.unsaved(), dirty);
+            assert_eq!((session.can_undo(), session.can_redo()), history);
+        }
+
+        let mut project = Project::default();
+        let map = project.add_map("Empty".into(), Dungeon::default()).unwrap();
+        let mut session = Session::new(project, PathBuf::new(), Some(map), false, None).unwrap();
+        let first_floor = Some((NodeId(1), Cell::new(0, 0, 0)));
+        let branch_floor = Some((NodeId(2), Cell::new(2, 0, 0)));
+
+        assert_prefix(&session, None, 1, 0, false, (false, false));
+        session.begin_stroke((0.5, 0.5));
+        assert_eq!(session.finish_stroke(), Ok(true));
+        assert_prefix(&session, first_floor, 2, 1, true, (true, false));
+
+        assert!(session.undo());
+        // Revision zero is back, but the original floor ID is still retired.
+        assert_prefix(&session, None, 2, 0, true, (false, true));
+        let undone = session.map().dungeon().clone();
+
+        // Use a nonempty transaction that validates without changing the empty Start.
+        assert_eq!(session.commit(&[Edit::SetStart(None)]), Ok(false));
+        assert_eq!(session.map().dungeon(), &undone);
+        assert_prefix(&session, None, 2, 0, true, (false, true));
+        assert_eq!(session.rejection(), None);
+
+        let missing = NodeId(9);
+        let error = MapEditError::Edit(EditError::MissingNode(missing));
+        assert_eq!(session.set_start(missing), Err(error));
+        assert_eq!(session.map().dungeon(), &undone);
+        assert_prefix(&session, None, 2, 0, true, (false, true));
+        assert_eq!(
+            session.rejection(),
+            Some(Rejection {
+                error,
+                target: RejectionTarget::Map,
+            })
+        );
+
+        assert!(session.redo());
+        assert_prefix(&session, first_floor, 2, 1, true, (true, false));
+        assert_eq!(session.rejection(), None);
+
+        assert!(session.undo());
+        assert_prefix(&session, None, 2, 0, true, (false, true));
+        session.begin_stroke((2.5, 0.5));
+        assert_eq!(session.finish_stroke(), Ok(true));
+        assert_prefix(&session, branch_floor, 3, 2, true, (true, false));
+        assert!(!session.redo());
+        assert_prefix(&session, branch_floor, 3, 2, true, (true, false));
+    }
+
+    #[test]
+    fn wall_height_branch_clears_only_its_maps_redo() {
+        use bdrpg::dungeon::{Boundary, BoundaryKind};
+        use bdrpg::records::MapRecords;
+
+        const A_OLD: u32 = 3375;
+        const B_OLD: u32 = 3850;
+        const A_NEW: u32 = 4225;
+
+        let seed = |node, wall, x| {
+            let floor = NodeId(node);
+            Dungeon::default()
+                .edited(&[
+                    Edit::Paint(floor, Cell::new(x, 0, 0)),
+                    Edit::SetBoundary(
+                        floor,
+                        Side::North,
+                        Boundary {
+                            id: BoundaryId(wall),
+                            kind: BoundaryKind::Wall,
+                        },
+                    ),
+                    Edit::SetStart(Some(floor)),
+                ])
+                .unwrap()
+        };
+        let a_seed = seed(7, 23, 0);
+        let b_seed = seed(16, 31, 4);
+        let same_height = a_seed.dimensions().wall_height_mm;
+        let a_before = a_seed.records();
+        let b_before = b_seed.records();
+
+        // Predict the exact authored delta without using the setter or history.
+        let at_height = |mut records: MapRecords, mm| {
+            records.spatial.as_mut().unwrap().dimensions.wall_height_mm = mm;
+            records
+        };
+        let a_past = at_height(a_before.clone(), A_OLD);
+        let b_future = at_height(b_before.clone(), B_OLD);
+        let a_branch = at_height(a_before.clone(), A_NEW);
+
+        let mut project = Project::default();
+        let a = project.add_map("A".into(), a_seed).unwrap();
+        let b = project.add_map("B".into(), b_seed).unwrap();
+        let mut session = Session::new(project, PathBuf::new(), Some(a), false, None).unwrap();
+        #[track_caller]
+        fn check_map(
+            session: &Session,
+            id: MapId,
+            records: &MapRecords,
+            history: (bool, bool),
+            phase: &str,
+        ) {
+            let map = &session.project().maps()[&id];
+            assert_eq!(&map.dungeon().records(), records, "{phase}: {id:?} records");
+            assert_eq!(map.dungeon().start_facing(), Some(Side::North));
+            assert_eq!(
+                (map.can_undo(), map.can_redo()),
+                history,
+                "{phase}: {id:?} Undo/Redo"
+            );
+        }
+
+        let a_initial = session.revision();
+        assert_eq!(session.set_wall_height(a, A_OLD), Ok(true));
+        let a_earlier = session.revision();
+        assert_ne!(a_earlier, a_initial);
+        check_map(&session, a, &a_past, (true, false), "A's first Apply");
+        assert!(session.undo());
+
+        assert!(session.open_map(b));
+        let b_initial = session.revision();
+        assert_eq!(session.set_wall_height(b, B_OLD), Ok(true));
+        let b_earlier = session.revision();
+        assert_ne!(b_earlier, b_initial);
+        check_map(&session, b, &b_future, (true, false), "B's first Apply");
+        assert!(session.undo());
+        assert_eq!(session.revision(), b_initial);
+
+        assert!(session.open_map(a));
+        assert_eq!((session.map_id(), session.revision()), (a, a_initial));
+        check_map(&session, a, &a_before, (false, true), "both futures ready");
+        check_map(&session, b, &b_before, (false, true), "both futures ready");
+
+        assert_eq!(session.set_wall_height(a, same_height), Ok(false));
+        assert_eq!(session.revision(), a_initial);
+        assert!(!session.unsaved());
+        check_map(&session, a, &a_before, (false, true), "same height");
+        check_map(&session, b, &b_before, (false, true), "same height");
+
+        assert_eq!(session.set_wall_height(a, A_NEW), Ok(true));
+        let a_new = session.revision();
+        assert_ne!(a_new, a_initial);
+        assert_ne!(a_new, a_earlier);
+        assert!(session.unsaved());
+        check_map(&session, a, &a_branch, (true, false), "A's new branch");
+        check_map(
+            &session,
+            b,
+            &b_before,
+            (false, true),
+            "A must retain B's Redo",
+        );
+        assert!(!session.redo());
+
+        assert!(session.open_map(b));
+        assert_eq!((session.map_id(), session.revision()), (b, b_initial));
+        assert!(session.redo());
+        assert_eq!(session.revision(), b_earlier);
+        check_map(&session, b, &b_future, (true, false), "B Redo");
+        assert!(session.open_map(a));
+        assert_eq!((session.map_id(), session.revision()), (a, a_new));
+        check_map(
+            &session,
+            a,
+            &a_branch,
+            (true, false),
+            "B Redo leaves A alone",
+        );
+    }
+
+    #[test]
+    fn undo_cap_keeps_the_oldest_retained_revision_across_a_branch() {
+        let mut project = Project::default();
+        let map = project.add_map("Empty".into(), Dungeon::default()).unwrap();
+        let mut session = Session::new(project, PathBuf::new(), Some(map), false, None).unwrap();
+
+        // Enter at the authored transaction boundary: one independent flat floor, no gesture.
+        let paint = |session: &mut Session, x| {
+            let id = session.map().dungeon().next_node_id().unwrap();
+            assert_eq!(
+                session.commit(&[Edit::Paint(id, Cell::new(x, 0, 0))]),
+                Ok(true)
+            );
+        };
+        let observe = |session: &Session| {
+            let dungeon = session.map().dungeon();
+            let floors: Vec<_> = dungeon
+                .floors()
+                .iter()
+                .map(|(&id, &cell)| (id, cell))
+                .collect();
+            (
+                session.revision(),
+                floors,
+                dungeon.next_node_id(),
+                session.unsaved(),
+                (session.can_undo(), session.can_redo()),
+            )
+        };
+
+        let assert_labels = |session: &Session, past: &[u64], future: &[u64]| {
+            let revisions = &session.revisions[&map];
+            assert_eq!(revisions.undone.as_slice(), past);
+            assert_eq!(revisions.redone.as_slice(), future);
+            assert_eq!(session.map().retained_undo_depth(), past.len());
+        };
+
+        for revision in 1..=51 {
+            paint(&mut session, 2 * (revision as i32 - 1));
+            assert_eq!(session.revision(), revision);
+        }
+        assert_eq!(session.map().dungeon().floors().len(), 51);
+        let retained_past: Vec<u64> = (1..=50).collect();
+        assert_labels(&session, &retained_past, &[]);
+        for revision in (1..=50).rev() {
+            assert!(session.undo(), "missing undo to revision {revision}");
+            assert_eq!(session.revision(), revision);
+        }
+
+        let first = (NodeId(1), Cell::new(0, 0, 0));
+        let second = (NodeId(2), Cell::new(2, 0, 0));
+        let oldest = (1, vec![first], Some(NodeId(52)), true, (false, true));
+        assert_eq!(observe(&session), oldest);
+        let retained_future: Vec<u64> = (2..=51).rev().collect();
+        assert_labels(&session, &[], &retained_future);
+        assert!(!session.undo());
+        assert_eq!(observe(&session), oldest);
+        assert_labels(&session, &[], &retained_future);
+
+        assert!(session.redo());
+        assert_eq!(
+            observe(&session),
+            (2, vec![first, second], Some(NodeId(52)), true, (true, true))
+        );
+        assert_labels(
+            &session,
+            &[1],
+            &retained_future[..retained_future.len() - 1],
+        );
+        assert!(session.undo());
+        assert_eq!(observe(&session), oldest);
+
+        paint(&mut session, 102);
+        let fresh = (NodeId(52), Cell::new(102, 0, 0));
+        let branch = (
+            52,
+            vec![first, fresh],
+            Some(NodeId(53)),
+            true,
+            (true, false),
+        );
+        assert_eq!(observe(&session), branch);
+        assert!(!session.redo());
+        assert_eq!(observe(&session), branch);
+        assert_labels(&session, &[1], &[]);
+
+        assert!(session.undo());
+        let oldest = (1, vec![first], Some(NodeId(53)), true, (false, true));
+        assert_eq!(observe(&session), oldest);
+        assert!(!session.undo());
+        assert_eq!(observe(&session), oldest);
+        assert_labels(&session, &[], &[52]);
+        assert!(session.redo());
+        assert_eq!(observe(&session), branch);
+        assert_labels(&session, &[1], &[]);
+    }
 }

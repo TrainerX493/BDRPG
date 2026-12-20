@@ -1,0 +1,12 @@
+copy before the click:
+626d6062a100c6c0a20248121c65d32ada53803c19b6d48726bccdd2753bbc25  work/after/graded/project.json
+13267 bash -c      xvfb-run -a -s "-screen 0 1366x768x24" "$2" "$3" --size 1366x768 --scale 1 > "$LOGDIR/$1.log" 2>&1     rc=$?; echo "$(date -u +%H:%M:%S.%N | cut -c1-12) xvfb-run exited with status $rc" >> "$LOGDIR/$1.exit" _ after /root/.cache/bdrpg/capture-116/bin/after source
+13268 /bin/sh /usr/bin/xvfb-run -a -s -screen 0 1366x768x24 /root/.cache/bdrpg/capture-116/bin/after source --size 1366x768 --scale 1
+13282 /root/.cache/bdrpg/capture-116/bin/after source --size 1366x768 --scale 1
+screenshot curl exit status: 52
+3 s after the click, processes matching bin/after:
+(none)
+exit record:
+22:21:38.513 xvfb-run exited with status 0
+copy after the click:
+bf6755ed84a7b57492ff5530062ba98e66c6c9b6834cc82de3623682d2f2c8f5  work/after/graded/project.json

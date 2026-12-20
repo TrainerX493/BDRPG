@@ -183,8 +183,8 @@ pub struct Shown {
     pub filter: Filter,
     /// Distinct reference heights drawn, in tenths, lowest first.
     pub heights: Vec<i32>,
-    pub floors: usize,
-    pub boundaries: usize,
+    pub filtered_floor_runs: usize,
+    pub filtered_boundaries: usize,
     pub unsupported: Option<Unsupported>,
 }
 
@@ -203,11 +203,28 @@ enum Line {
 #[derive(Default)]
 struct Plan {
     key: Option<(MapId, u64, Option<Filter>, bool)>,
-    floors: Vec<Rect>,
+    floors: Vec<[[i64; 2]; 2]>,
     /// Footprint sides with no drawn floor across them, merged into straight runs.
-    outline: Vec<(Pos2, Pos2)>,
+    outline: Vec<[[i64; 2]; 2]>,
     lines: Vec<(Edge, Line)>,
     exact: BTreeSet<i32>,
+    generated: Option<GeneratedWalls>,
+}
+
+/// Only the wall edges are retained. The reference's compiled map is not kept in the session.
+struct GeneratedWalls {
+    key: (MapId, u64),
+    edges: Vec<Edge>,
+}
+
+impl GeneratedWalls {
+    fn read(key: (MapId, u64), map: &Dungeon) -> Self {
+        let compiled = map.compile();
+        Self {
+            key,
+            edges: compiled.generated_walls().keys().copied().collect(),
+        }
+    }
 }
 
 impl Plan {
@@ -220,7 +237,7 @@ impl Plan {
         self.outline.clear();
         self.lines.clear();
         self.exact.clear();
-        let (_, _, filter, show_generated) = key;
+        let (reference, revision, filter, show_generated) = key;
         let Some(filter) = filter else {
             return;
         };
@@ -236,10 +253,10 @@ impl Plan {
         self.exact.extend(cells.iter().map(|c| c.level.tenths()));
         for run in cells.chunk_by(|a, b| a.z == b.z && a.x.checked_add(1) == Some(b.x)) {
             let (first, last) = (run[0], run[run.len() - 1]);
-            self.floors.push(Rect::from_min_max(
-                pos2(first.x as f32, first.z as f32),
-                pos2(last.x as f32 + 1., first.z as f32 + 1.),
-            ));
+            self.floors.push([
+                [i64::from(first.x), i64::from(first.z)],
+                [i64::from(last.x) + 1, i64::from(first.z) + 1],
+            ]);
         }
         let columns: BTreeSet<(i32, i32)> = cells.iter().map(|c| (c.x, c.z)).collect();
         let open = |x: i32, z: i32, side: Side| {
@@ -256,29 +273,33 @@ impl Plan {
         };
         // Horizontal runs from north and south sides, vertical runs from east and west sides.
         for side in [Side::North, Side::South] {
-            let mut sides: Vec<(i32, i32)> = cells
+            let mut sides: Vec<(i64, i64)> = cells
                 .iter()
                 .filter(|c| open(c.x, c.z, side))
-                .map(|c| (c.z + i32::from(side == Side::South), c.x))
+                .map(|c| {
+                    let [[x, z], _] = c.edge(side).endpoints();
+                    (z, x)
+                })
                 .collect();
             sides.sort_unstable();
             for run in sides.chunk_by(|a, b| a.0 == b.0 && a.1.checked_add(1) == Some(b.1)) {
                 let (z, from, to) = (run[0].0, run[0].1, run[run.len() - 1].1);
-                self.outline
-                    .push((pos2(from as f32, z as f32), pos2(to as f32 + 1., z as f32)));
+                self.outline.push([[from, z], [to + 1, z]]);
             }
         }
         for side in [Side::West, Side::East] {
-            let mut sides: Vec<(i32, i32)> = cells
+            let mut sides: Vec<(i64, i64)> = cells
                 .iter()
                 .filter(|c| open(c.x, c.z, side))
-                .map(|c| (c.x + i32::from(side == Side::East), c.z))
+                .map(|c| {
+                    let [[x, z], _] = c.edge(side).endpoints();
+                    (x, z)
+                })
                 .collect();
             sides.sort_unstable();
             for run in sides.chunk_by(|a, b| a.0 == b.0 && a.1.checked_add(1) == Some(b.1)) {
                 let (x, from, to) = (run[0].0, run[0].1, run[run.len() - 1].1);
-                self.outline
-                    .push((pos2(x as f32, from as f32), pos2(x as f32, to as f32 + 1.)));
+                self.outline.push([[x, from], [x, to + 1]]);
             }
         }
         self.lines.extend(
@@ -294,19 +315,22 @@ impl Plan {
                     (edge, line)
                 }),
         );
-        if show_generated && map.exterior_walls() {
-            let mut generated: Vec<Edge> = map
-                .floors()
-                .values()
-                .filter(|c| filter.shows(c.level))
-                .flat_map(|&cell| Side::ALL.map(|side| (cell, side)))
-                .filter(|&(cell, side)| map.generates_exterior_wall(cell, side))
-                .map(|(cell, side)| cell.edge(side))
-                .collect();
-            generated.sort_unstable();
-            generated.dedup();
-            self.lines
-                .extend(generated.into_iter().map(|edge| (edge, Line::Generated)));
+        if show_generated && map.exterior_walls() && !self.exact.is_empty() {
+            let wall_key = (reference, revision);
+            let generated = self
+                .generated
+                .get_or_insert_with(|| GeneratedWalls::read(wall_key, map));
+            if generated.key != wall_key {
+                *generated = GeneratedWalls::read(wall_key, map);
+            }
+            self.lines.extend(
+                generated
+                    .edges
+                    .iter()
+                    .copied()
+                    .filter(|edge| filter.shows(edge.level()))
+                    .map(|edge| (edge, Line::Generated)),
+            );
         }
         // One line per drawn side: an authored boundary wins over a generated wall.
         self.lines
@@ -350,6 +374,7 @@ impl Comparisons {
                 band: Band::Follow,
                 ..*settings
             };
+            self.release_unreferenced();
         }
         true
     }
@@ -378,7 +403,11 @@ impl Comparisons {
     }
 
     pub fn remove(&mut self, active: MapId) -> Option<Settings> {
-        self.by_map.remove(&active)
+        let removed = self.by_map.remove(&active);
+        if removed.is_some() {
+            self.release_unreferenced();
+        }
+        removed
     }
 
     /// Forget comparisons whose active or reference map left the project. Returns the deleted
@@ -386,6 +415,7 @@ impl Comparisons {
     pub fn prune(&mut self, project: &Project, active: MapId) -> Option<MapId> {
         let maps = project.maps();
         let mut lost = None;
+        let count = self.by_map.len();
         self.by_map.retain(|&id, settings| {
             let keep = maps.contains_key(&id) && maps.contains_key(&settings.reference);
             if !keep && id == active {
@@ -393,7 +423,31 @@ impl Comparisons {
             }
             keep
         });
+        if count != self.by_map.len() {
+            self.release_unreferenced();
+        }
         lost
+    }
+
+    /// The draw plan and the generated edges may be from different references. A hidden
+    /// comparison still counts until its settings are actually removed or replaced.
+    fn release_unreferenced(&mut self) {
+        let by_map = &self.by_map;
+        let used = |reference| by_map.values().any(|settings| settings.reference == reference);
+        if self
+            .plan
+            .generated
+            .as_ref()
+            .is_some_and(|walls| !used(walls.key.0))
+        {
+            self.plan.generated = None;
+        }
+        if self.plan.key.is_some_and(|(reference, ..)| !used(reference)) {
+            self.plan = Plan {
+                generated: self.plan.generated.take(),
+                ..Plan::default()
+            };
+        }
     }
 
     /// The settings to draw with this frame: the open map's comparison when it is shown, its
@@ -442,7 +496,7 @@ impl Comparisons {
                 settings.reference,
                 session.map_revision(settings.reference),
                 Some(filter),
-                show_generated,
+                show_generated && settings.boundaries && settings.opacity > 0,
             );
             self.plan.rebuild(key, map);
         }
@@ -455,8 +509,8 @@ impl Comparisons {
             } else {
                 Vec::new()
             },
-            floors: if fresh { self.plan.floors.len() } else { 0 },
-            boundaries: if fresh { self.plan.lines.len() } else { 0 },
+            filtered_floor_runs: if fresh { self.plan.floors.len() } else { 0 },
+            filtered_boundaries: if fresh { self.plan.lines.len() } else { 0 },
             unsupported,
         });
         let Some(settings) = self.drawing(session) else {
@@ -472,7 +526,9 @@ impl Comparisons {
         // elevation colour. The stripes run on across rows; below 12 points a cell they would
         // only blur the fill and cost a quad per cell.
         let hatch = (view.zoom >= 12.).then(|| INK.gamma_multiply(alpha * 0.7));
-        for &rect in &self.plan.floors {
+        for &run in &self.plan.floors {
+            let [a, b] = run.map(|p| place.world(p));
+            let rect = Rect::from_min_max(a, b);
             if !rect.intersects(seen) {
                 continue;
             }
@@ -483,16 +539,12 @@ impl Comparisons {
             let Some(hatch) = hatch else {
                 continue;
             };
-            let part = rect.intersect(seen);
-            let (from, to) = (part.min.x.floor() as i32, part.max.x.ceil() as i32);
-            let z = rect.min.y;
-            let skip = (from + z as i32).rem_euclid(2);
-            for x in (from + skip..to).step_by(2) {
-                let x = x as f32;
+            let z = run[0][1];
+            for x in place.visible_hatches(run) {
                 segment(
                     mesh,
-                    to_screen(pos2(x, z + 1.)),
-                    to_screen(pos2(x + 1., z)),
+                    to_screen(place.world([x, z + 1])),
+                    to_screen(place.world([x + 1, z])),
                     1.25,
                     hatch,
                 );
@@ -519,9 +571,11 @@ impl Comparisons {
         let ink = INK.gamma_multiply((alpha * 1.5).min(1.));
         let width = (0.06 * view.zoom).clamp(1.5, 3.);
         if settings.floors {
-            for &(a, b) in &self.plan.outline {
-                if Rect::from_two_pos(a, b).intersects(seen) {
-                    dashed(mesh, to_screen(a), to_screen(b), width, ink, view.zoom);
+            let clip = Rect::from_min_max(to_screen(seen.min), to_screen(seen.max)).expand(width);
+            for &run in &self.plan.outline {
+                let [a, b] = run.map(|p| to_screen(place.world(p)));
+                if Rect::from_two_pos(a, b).intersects(clip) {
+                    dashed_in(mesh, a, b, width, ink, view.zoom, Some(clip));
                 }
             }
         }
@@ -529,8 +583,7 @@ impl Comparisons {
             return;
         }
         for &(edge, line) in &self.plan.lines {
-            let [[ax, az], [bx, bz]] = edge.endpoints();
-            let (a, b) = (pos2(ax as f32, az as f32), pos2(bx as f32, bz as f32));
+            let [a, b] = edge.endpoints().map(|p| place.world(p));
             if !Rect::from_two_pos(a, b).expand(0.1).intersects(seen) {
                 continue;
             }
@@ -625,11 +678,13 @@ impl Comparisons {
     }
 }
 
-/// Which reference heights are drawn and where they land, such as "Reference 0, 0.5 at 4, 4.5".
+/// Which reference heights are drawn and where they land, such as "Reference 0, 0.05 at 0.4, 0.45".
 pub fn heights(shown: &Shown, settings: &Settings) -> String {
     let source = match shown.filter {
-        Filter::Lands { active_band, .. } => format!("landing in band {active_band}"),
-        Filter::Fixed(band) => format!("its band {band}"),
+        Filter::Lands { active_band, .. } => {
+            format!("landing in band {}", plain(i32::from(active_band) * 10))
+        }
+        Filter::Fixed(band) => format!("its band {}", plain(i32::from(band) * 10)),
     };
     if shown.heights.is_empty() {
         return format!("No reference floors {source}");
@@ -687,23 +742,24 @@ pub fn parse_tenths(text: &str) -> Option<i32> {
 }
 
 fn plain(t: i32) -> String {
-    tenths(t).trim_start_matches('+').to_owned()
+    display_ticks(t).trim_start_matches('+').to_owned()
 }
 
 const HINT: Color32 = Color32::from_rgb(214, 220, 228);
 
-/// Tenths as a signed decimal with at most one place, the way elevations are typed.
-pub fn tenths(t: i32) -> String {
+/// Format exact ticks in the editor’s displayed elevation units.
+pub fn display_ticks(t: i32) -> String {
     let sign = match t.signum() {
         1 => "+",
         -1 => "-",
         _ => "",
     };
     let m = t.unsigned_abs();
-    if m.is_multiple_of(10) {
-        format!("{sign}{}", m / 10)
-    } else {
-        format!("{sign}{}.{}", m / 10, m % 10)
+    let unit = crate::elevation::TICKS_PER_UNIT as u32;
+    match m % unit {
+        0 => format!("{sign}{}", m / unit),
+        frac if frac.is_multiple_of(10) => format!("{sign}{}.{}", m / unit, frac / 10),
+        frac => format!("{sign}{}.{frac:02}", m / unit),
     }
 }
 
@@ -722,8 +778,8 @@ struct Placement {
     /// Opacity as a fraction.
     alpha: f32,
     /// The offset across, in cells.
-    shift: Vec2,
-    /// The part of the reference's own space in view, so culling needs no shifted copies.
+    shift: [i64; 2],
+    /// The part of the active Map View in sight.
     seen: Rect,
     frame: Rect,
     view: crate::canvas::View,
@@ -731,19 +787,28 @@ struct Placement {
 
 impl Placement {
     fn new(settings: &Settings, frame: Rect, view: crate::canvas::View, visible: Rect) -> Self {
-        let shift = vec2(settings.offset.x as f32, settings.offset.z as f32);
         Self {
             alpha: f32::from(settings.opacity.min(100)) / 100.,
-            shift,
-            seen: visible.translate(-shift),
+            shift: [i64::from(settings.offset.x), i64::from(settings.offset.z)],
+            seen: visible,
             frame,
             view,
         }
     }
 
-    /// A point in the reference's own cell space, on screen.
+    fn world(&self, [x, z]: [i64; 2]) -> Pos2 {
+        pos2((x + self.shift[0]) as f32, (z + self.shift[1]) as f32)
+    }
+
     fn to_screen(&self, p: Pos2) -> Pos2 {
-        self.view.to_screen(self.frame, p + self.shift)
+        self.view.to_screen(self.frame, p)
+    }
+
+    fn visible_hatches(&self, [[first, z], [end, _]]: [[i64; 2]; 2]) -> impl Iterator<Item = i64> {
+        // Keep the phase in reference cells even though the clip is in active cells.
+        let from = first.max((self.seen.min.x.floor() as i64).saturating_sub(self.shift[0]));
+        let to = end.min((self.seen.max.x.ceil() as i64).saturating_sub(self.shift[0]));
+        hatch_columns(from, to, z)
     }
 }
 
@@ -762,6 +827,11 @@ fn segment(mesh: &mut Mesh, a: Pos2, b: Pos2, width: f32, color: Color32) {
     mesh.add_triangle(base, base + 2, base + 3);
 }
 
+fn hatch_columns(from: i64, to: i64, z: i64) -> impl Iterator<Item = i64> {
+    let skip = (from ^ z) & 1;
+    (from.saturating_add(skip)..to).step_by(2)
+}
+
 fn solid(mesh: &mut Mesh, a: Pos2, b: Pos2, width: f32, color: Color32) {
     mesh.add_colored_rect(bar(a, b, width), color);
 }
@@ -769,14 +839,39 @@ fn solid(mesh: &mut Mesh, a: Pos2, b: Pos2, width: f32, color: Color32) {
 /// Dashes of a quarter cell, so they line up with the grid. Below 8 points per cell they would
 /// blur into noise, so the line is drawn thin and solid. `zoom` 0 means fine dots at any zoom.
 fn dashed(mesh: &mut Mesh, a: Pos2, b: Pos2, width: f32, color: Color32, zoom: f32) {
+    dashed_in(mesh, a, b, width, color, zoom, None);
+}
+
+fn dashed_in(
+    mesh: &mut Mesh,
+    a: Pos2,
+    b: Pos2,
+    width: f32,
+    color: Color32,
+    zoom: f32,
+    clip: Option<Rect>,
+) {
     let length = a.distance(b);
     let dash = if zoom == 0. { 3. } else { zoom * 0.25 };
     if (zoom != 0. && zoom < 8.) || length <= dash {
+        let (a, b) = if let Some(clip) = clip {
+            (a.clamp(clip.min, clip.max), b.clamp(clip.min, clip.max))
+        } else {
+            (a, b)
+        };
         solid(mesh, a, b, (width * 0.6).max(1.), color);
         return;
     }
-    let steps = (length / dash).ceil() as usize;
-    for i in (0..steps).step_by(2) {
+    let (start, end) = clip.map_or((0., length), |clip| {
+        if a.y == b.y {
+            (clip.min.x - a.x, clip.max.x - a.x)
+        } else {
+            (clip.min.y - a.y, clip.max.y - a.y)
+        }
+    });
+    let first = (start.max(0.) / dash).floor() as usize & !1;
+    let last = (end.min(length) / dash).ceil() as usize;
+    for i in (first..last).step_by(2) {
         let from = i as f32 * dash / length;
         let to = ((i + 1) as f32 * dash / length).min(1.);
         solid(mesh, a.lerp(b, from), a.lerp(b, to), width, color);

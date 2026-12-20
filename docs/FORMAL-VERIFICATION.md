@@ -6,6 +6,8 @@ Gate steps 2 and 3 for headings and connections cover 68 hand-written cases and 
 
 [Which real failures do these laws rule out?](reviews/evidence/2026-12-14-i94-deep-law-assessment/coverage.md) The historical study compares the signed scope with physical traversal and editor execution. It proposes research, not new proof claims.
 
+[Verification strategy](VERIFICATION-STRATEGY.md) maps the three correctness objectives to the signed laws and defines what authoring, Preview and storage must agree on.
+
 ## Checker verdict
 
 The tool is the dependently typed Bend 2 from [bendlang/bend](https://github.com/bendlang/bend), release 2.0.40, tag `v2.0.40` at commit `624dd9f4607cd29b0871a9b96d413bfb11e92f52`. The original parallel Bend is a different toolchain. The installed kernel source `bend2/bendtt.lean` and library `bend2/base.bend` match that commit byte for byte. [Language and verifier guide](https://github.com/bendlang/bend/blob/main/guide/GUIDE.md)
@@ -117,7 +119,7 @@ The Rust test `erase_removes_exactly_the_node_and_its_links_on_random_graphs` ru
 
 | Integration alternative | Next experiment | Current evidence |
 |---|---|---|
-| Reference model and differential tests | Reapprove affected inputs if the model changes | All 10,000 deletion graphs and all 20,068 heading and connection cases agree. |
+| Reference model and differential tests | Recheck affected inputs under independent review if the model changes; a changed law or definition needs a new owner signature | All 10,000 deletion graphs and all 20,068 heading and connection cases agree. |
 | Bend subprocess | The same harness design for any later fixture | Deletion runs took 0.23–1.1 s. Both harnesses keep each batch below the JavaScript lane’s string processing limit. |
 | Native compiled integration | Compile the same pure model, inspect its supported calling convention, then call and compare the fixture through Rust | `bend -o` emits C, JavaScript or a native binary. None built or called from Rust yet. |
 
@@ -238,7 +240,7 @@ Set `CARGO_BUILD_JOBS=2` and put the pinned Bend executable on PATH or set `BEND
 
 ### Approved connection laws
 
-The [two statements and manifests](https://github.com/TrainerX493/BDRPG/issues/55#issuecomment-7654407771) were [approved on 2026-12-13](https://github.com/TrainerX493/BDRPG/issues/55#issuecomment-7668696491). Each manifest pins the statement, readable specification, shared [implementation model](../verification/connections.bend), Base, BendTT source and Bend 2.0.40 executable. A change to those bytes needs new approval for the affected root. The proofs live in separate files.
+The [two statements and manifests](https://github.com/TrainerX493/BDRPG/issues/55#issuecomment-7654407771) were [approved on 2026-12-13](https://github.com/TrainerX493/BDRPG/issues/55#issuecomment-7668696491). Each manifest pins the statement, readable specification, shared [implementation model](../verification/connections.bend), Base, BendTT source and Bend 2.0.40 executable. From 2026-12-19, a change to a statement, its specification or the model it mentions needs a new owner signature for the affected root; a change to Base, the BendTT source or the executable goes through independent review with an updated manifest. The proofs live in separate files.
 
 | Statement | Approved manifest SHA-256 |
 |---|---|
@@ -272,6 +274,34 @@ When a wall and a slab stop the same step, “blocked” alone does not identify
 The [proof](../verification/first-contact/proof.bend) relates strict overlap on each expanded axis to clamping the doubled body centre to the solid. A moving leg changes just one natural coordinate. Splitting at the first unit interval yields either an immediate hit or a shifted answer on the shorter leg. Induction relates scanning the solids to testing midpoints in travel order. Lifting this to routes preserves the first leg and breaks exact ties by original list order. A stationary leg tests occupancy once; a route with no legs tests nothing. Solids may be flat vertically and tags may repeat.
 
 [Replays and negative controls](reviews/evidence/2026-12-14-i95-contact-proof/) checked the unchanged declaration with Bend 2.0.40 and a fresh BendTT kernel. This proves agreement inside the integer model, not continuous geometry or Rust. The [translation and scaling argument](reviews/evidence/2026-12-14-i95-contact/unsigned/README.md), [production assumptions](reviews/evidence/2026-12-14-i95-contact/bridge.md) and [checker assumptions](#trust) remain separate. The Rust probes still reproduce [#99](https://github.com/TrainerX493/BDRPG/issues/99) and a distinct wall/slab tie discrepancy. This proof repairs neither.
+
+## Coplanar support and route order
+
+The [exact R7 statements and proofs](../verification/coplanar-162/README.md) cover two ordinary authored square floors sharing a cardinal edge at the same elevation. **162.S** relates the finite support checker to the whole square footprint over every rational point of every offered leg. Touching the closed support edge passes; overhang and off-plane points do not. **162.C** relates the directed-axis scan to ordered affine parameters on the straight segment between the authored centres, and proves that canonical routes pass the support checker. A supported detour or backtrack still fails the canonical check.
+
+Both exact roots passed pinned BendTT at the [proof checkpoint](reviews/I162-coplanar-proof.md). The original statement approval permits proof work; it is not a proof signature or merge decision. The default check verifies source bytes, and [kernel replay](../verification/coplanar-162/README.md#optional-kernel-replay) is opt-in. The [Rust observations](reviews/I162-coplanar-proof.md#what-the-model-proofs-establish) are separate finite tests. Neither proof establishes production correspondence, continuous real-valued geometry, external encoding, collision clearance or runtime permission. [#162](https://github.com/TrainerX493/BDRPG/issues/162) is broader than these laws.
+
+## Ordinary Wall Height history
+
+The [#161 component](../verification/ordinary-history-161/README.md) equates two pure per-map history models for every finite admitted episode: known Open and already-bound, current-active Wall Height, Undo and Redo. It compares complete ordered before/invocation/result/after observations including retained frames and peer maps. Invalid, valid unchanged and exhausted commands are included. A changed edit branches only the target and evicts the oldest past frame only when the 50-step Undo budget is full.
+
+The [independent normal and direct BendTT verdicts](reviews/I161-ordinary-history-proof.md) accepted the exact proof. The direct kernel rejected a separate copy with only the final proof term changed to reflexivity. Default verification checks package bytes only; kernel replay is opt-in. The separate 19-row Rust sample compares public readback, not private Rust history or the whole editor. This component excludes Inspect, authorization and native input, persistence, and unrelated authored state. Frame IDs and revisions are compared separately but share a fresh mint ordinal. It does not close #161 or claim a signature.
+
+## Wall Height Apply confirmation
+
+The [B3 command proof](../verification/wall-height-160/README.md) ([#195 sign-off](https://github.com/TrainerX493/BDRPG/pull/195#issuecomment-7827554028)) covers one structural confirmation episode given an authoritative snapshot, an issued ledger assumed complete, and fair logical settlement. For a current, delivered and eligible confirmation, a different height commits once on its bound map and then reports `Changed`; an equal height reports `NoChange` without an edit. The relation checks refusal and non-current outcomes, effect order, capped Undo and Redo. A new revision is fresh relative to the supplied ledger, not a guarantee that the production ledger is complete. B3's `Changed` sets its own abstract `Unsaved`, distinct from U2's content-based `Saved` model.
+
+The [U2 v3 UI bridge proof](../verification/wall-height-ui-u2/README.md) ([#203 sign-off](https://github.com/TrainerX493/BDRPG/pull/203#issuecomment-7832620580)) starts with one ordinary, stable decision after text interpretation. An allowed, valid equal-height draft renders Apply disabled and sends no command, so it is not B3's delivered `NoChange`. In a disallowed context the widget may be omitted. A ready, chosen change hands off once to the bound map, publishes once and then reports `Changed`. The model compares the full frame, including peers, history, revisions and allocations. A changed height may restore the modeled `Saved` status if the full dungeon matches its saved baseline and no other project dirtiness remains.
+
+The [R2 shared history proof](../verification/typed-height-history-r2/README.md) ([#216 sign-off](https://github.com/TrainerX493/BDRPG/pull/216#issuecomment-7845988676), [source Verify on master](https://github.com/TrainerX493/BDRPG/actions/runs/50335592827)) establishes equal, complete ordered observations in two Bend models for every admitted finite sequence from a fresh map roster: opening a known map and making already-delivered valid Wall Height, Undo, or Redo requests on the current map. The comparison includes map-qualified revision identity, ordered history through the 50-step Undo cap and a new branch, and peer readbacks. R2 does not cover Apply enablement, `Saved`, or production Rust behavior.
+
+The [B3 review](reviews/I160-wall-height-apply-proof.md) and [U2 review](https://github.com/TrainerX493/BDRPG/pull/203#issuecomment-7832398004) record independent pinned Bend and BendTT verdicts and rejection of deliberately invalid proof bodies. The default proof-source gates check package inventory and bytes; they do not replay proofs. Neither the proof verdicts nor the source gates demonstrate Rust correspondence.
+
+Separately, the [Rust button definition](https://github.com/TrainerX493/BDRPG/blob/910936460a51d194a8cf1108bee6488c4b5063ac/desktop/src/dialogs/wall_height.rs#L61-L72) requires a valid, different height. The [native positive receipt](https://github.com/TrainerX493/BDRPG/issues/160#issuecomment-7816144740) records one ordinary Apply on editor revision `73366a89`: the target changed from 3,000 mm at R0 to 3,750 mm at R1, the control height stayed at 3,000 mm, and the disposable file was unchanged. The [accepted external report](https://github.com/TrainerX493/BDRPG/issues/160#issuecomment-7828822724) at `2ff50f3` supplies separate, bounded positive and rejection observations. It was not independently reproduced here.
+
+A separate [typed Saved/peer/history check](reviews/I160-TYPED-SAVED-BASELINE.md) samples the public Rust state below the editor handoff: a Changed edit can restore the full saved dungeon, yielding Saved with a clean peer but Unsaved with a dirty peer. The trace also checks public Undo/Redo and revision readbacks. It does not observe handoff or publication order.
+
+[#210](reviews/I160-I161-TYPED-CORRESPONDENCE-FEASIBILITY.md) assessed typed calls below the editor handoff. The [#160 pilot](reviews/I160-PILOT-CLOSE-OUT.md) also found, in the running editor, that a successful Apply commits the change before the dialog first disappears. This finite comparison does not prove Rust refinement. The [follow-up](https://github.com/TrainerX493/BDRPG/issues/220) must establish that each valid Apply reaches the intended map once and publishes once before reporting success. It must also check history, allocation and `Saved` state across supported input histories.
 
 ## Gate
 

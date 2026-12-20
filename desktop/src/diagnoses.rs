@@ -1,3 +1,4 @@
+use crate::elevation::display_elevation;
 use crate::inspect::{representative, Target};
 use bdrpg::dungeon::{Dungeon, EditError, NodeId, TransitionKind};
 use bdrpg::layout::SurfaceRef;
@@ -54,7 +55,12 @@ pub(crate) struct Row {
 }
 
 fn location(cell: Cell) -> String {
-    format!("({}, {}), elev. {}", cell.x, cell.z, cell.level)
+    format!(
+        "({}, {}), elev. {}",
+        cell.x,
+        cell.z,
+        display_elevation(cell.level)
+    )
 }
 
 fn tile(map: &Dungeon, id: NodeId) -> String {
@@ -63,7 +69,22 @@ fn tile(map: &Dungeon, id: NodeId) -> String {
 
 fn edge_location(edge: Edge) -> String {
     let [[x, z], [u, v]] = edge.endpoints();
-    format!("({x}, {z}) to ({u}, {v}), elev. {}", edge.level())
+    format!(
+        "({x}, {z}) to ({u}, {v}), elev. {}",
+        display_elevation(edge.level())
+    )
+}
+
+pub(super) fn edit_reason(error: MapEditError) -> String {
+    match error {
+        MapEditError::Edit(EditError::Occupied(cell)) => {
+            format!("the cell {} already has a Tile Space", location(cell))
+        }
+        MapEditError::Edit(EditError::EdgeOccupied(edge)) => {
+            format!("the side {} already has a boundary", edge_location(edge))
+        }
+        error => error.to_string(),
+    }
 }
 
 /// The status bar needs a short name even when the Inspector is collapsed.
@@ -122,7 +143,10 @@ impl Row {
                 let surface = map.layout().custom_surfaces()[&id];
                 let [x, z] = surface.min;
                 let [u, v] = surface.max;
-                format!("subgrid ({x}, {z}) to ({u}, {v}), elev. {}", surface.level)
+                format!(
+                    "subgrid ({x}, {z}) to ({u}, {v}), elev. {}",
+                    display_elevation(surface.level)
+                )
             }
             Obstruction::StairTread(id) => {
                 self.relate(Target::Link(id));
@@ -152,7 +176,7 @@ fn rejected(session: &Session, rejection: Rejection) -> Row {
             "Not enough Tile Space IDs for this edit.".into()
         }
         (MapEditError::Edit(EditError::IdExhausted), _) => "Not enough IDs for this edit.".into(),
-        (error, _) => error.to_string(),
+        (error, _) => edit_reason(error),
     };
     let mut row = Row::new(Kind::Rejected, "Edit rejected", None);
     row.detail = format!("Map #{} · {reason}", session.map_id().0);
@@ -349,7 +373,7 @@ mod tests {
             assert!(row.context.contains("Tile Space #11 · (-3, 1), elev. 0"));
             assert!(row
                 .detail
-                .contains("Blocked by Tile Space #44 · (-3, 1), elev. 4"));
+                .contains("Blocked by Tile Space #44 · (-3, 1), elev. 0.4"));
         }
         assert!(session.set_start(NodeId(21)).unwrap());
         assert_eq!(rows(&session), original[1..]);
@@ -505,7 +529,7 @@ mod tests {
         );
         assert!(authored[0]
             .detail
-            .contains("Blocked by Wall #86 · (1, 0) to (1, 1), elev. -8"));
+            .contains("Blocked by Wall #86 · (1, 0) to (1, 1), elev. -0.8"));
         for map in [base, painted] {
             let clear = map.edited(&[Edit::Open(NodeId(3), Side::East)]).unwrap();
             let session = open(&dir, clear);
@@ -542,7 +566,7 @@ mod tests {
         assert_eq!(surface[0].related, [Tile(NodeId(8))]);
         assert!(surface[0]
             .detail
-            .contains("Custom surface #7 · subgrid (3, 1) to (5, 3), elev. 7"));
+            .contains("Custom surface #7 · subgrid (3, 1) to (5, 3), elev. 0.7"));
         let portal = |id| {
             Edit::AddTransition(Transition {
                 id: TransitionId(id),

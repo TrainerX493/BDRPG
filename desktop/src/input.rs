@@ -5,10 +5,10 @@ use bevy::input::{
     ButtonState,
 };
 use bevy::prelude::{
-    App, Entity, IntoScheduleConfigs, Local, MessageReader, PreUpdate, Res, ResMut, Resource,
-    Single, With,
+    App, Entity, IntoScheduleConfigs, Local, MessageReader, PreUpdate, ResMut, Resource, Single,
+    With,
 };
-use bevy::window::{PrimaryWindow, WindowEvent};
+use bevy::window::{PrimaryWindow, RequestRedraw, WindowEvent};
 use bevy_egui::egui::{self, Event, Modifiers, PointerButton};
 use bevy_egui::helpers::{bevy_to_egui_key, bevy_to_egui_physical_key};
 use bevy_egui::input::{
@@ -31,7 +31,8 @@ pub fn plugin(app: &mut App) {
             PreUpdate,
             (
                 mark_frame_start.before(write_pointer_moved_and_button_messages_system),
-                preserve_press_modifiers
+                (preserve_press_modifiers, hold_motion_after_release)
+                    .chain()
                     .after(write_pointer_moved_and_button_messages_system)
                     .before(write_window_touch_messages_system),
             )
@@ -63,10 +64,69 @@ fn stamp_input_time(
 #[derive(Resource, Default)]
 struct FrameStart {
     cursor: MessageCursor<EguiInputEvent>,
+    // A second reader from the frame's start: the press pass above stops wherever its last match is.
+    motion: MessageCursor<EguiInputEvent>,
+    // Where the pointer went after a release that shared its update, replayed the next frame.
+    held_motion: Option<(Entity, egui::Pos2)>,
 }
 
-fn mark_frame_start(output: Res<Messages<EguiInputEvent>>, mut start: ResMut<FrameStart>) {
+fn mark_frame_start(mut output: ResMut<Messages<EguiInputEvent>>, mut start: ResMut<FrameStart>) {
     start.cursor = output.get_cursor_current();
+    start.motion = start.cursor.clone();
+    if let Some((context, pos)) = start.held_motion.take() {
+        output.write(EguiInputEvent {
+            context,
+            event: Event::PointerMoved(pos),
+        });
+    }
+}
+
+// egui judges a click by where the pointer ends the frame, so a release followed by motion in one
+// update clicks whatever the pointer moved onto too. The map took the press and paints, and the
+// panel under the final position toggles. Motion after a release waits for the next frame, where
+// it is only hover.
+fn hold_motion_after_release(
+    mut output: ResMut<Messages<EguiInputEvent>>,
+    mut start: ResMut<FrameStart>,
+    mut redraw: Option<ResMut<Messages<RequestRedraw>>>,
+) {
+    let mut cursor = std::mem::take(&mut start.motion);
+    let mut released: HashMap<Entity, egui::Pos2> = HashMap::new();
+    let mut held = None;
+    for message in cursor.read_mut(&mut output) {
+        match &mut message.event {
+            Event::PointerButton {
+                pressed: false,
+                pos,
+                ..
+            } => {
+                released.insert(message.context, *pos);
+            }
+            Event::PointerButton { pressed: true, .. } => {
+                // A later press moves the pointer itself, so nothing is held back.
+                released.remove(&message.context);
+                if held.is_some_and(|(context, _)| context == message.context) {
+                    held = None;
+                }
+            }
+            Event::PointerMoved(pos) => {
+                if let Some(at) = released.get(&message.context) {
+                    held = Some((message.context, *pos));
+                    *pos = *at;
+                }
+            }
+            Event::PointerGone if held.is_some_and(|(context, _)| context == message.context) => {
+                held = None;
+            }
+            _ => {}
+        }
+    }
+    if held.is_some() {
+        if let Some(redraw) = redraw.as_mut() {
+            redraw.write(RequestRedraw);
+        }
+    }
+    start.held_motion = held;
 }
 
 fn preserve_press_modifiers(
@@ -382,6 +442,114 @@ fn batched_shortcuts_keep_their_modifiers_and_do_not_type_over_a_selection() {
         &mut pasted,
     );
     assert_eq!(pasted.last(), Some(&Event::Paste("Abbey".into())));
+}
+
+#[test]
+fn motion_after_a_release_waits_for_the_next_frame() {
+    use bevy::ecs::system::RunSystemOnce;
+    use bevy::prelude::World;
+
+    let mut world = World::new();
+    world.init_resource::<Messages<WindowEvent>>();
+    world.init_resource::<Messages<EguiInputEvent>>();
+    world.init_resource::<Messages<RequestRedraw>>();
+    world.init_resource::<FrameStart>();
+    world.init_resource::<HeldKeys>();
+    let window = world.spawn(PrimaryWindow).id();
+    let context = world.spawn(PrimaryEguiContext).id();
+    // The press pass reads ahead looking for a press per window press, so give it one too many.
+    let window_press = || {
+        WindowEvent::MouseButtonInput(bevy::input::mouse::MouseButtonInput {
+            button: MouseButton::Left,
+            state: ButtonState::Pressed,
+            window,
+        })
+    };
+    let run = |world: &mut World| {
+        world.run_system_once(preserve_press_modifiers).unwrap();
+        world.run_system_once(hold_motion_after_release).unwrap();
+    };
+    let map = egui::pos2(400.0, 300.0);
+    let panel = egui::pos2(1200.0, 120.0);
+    let button = |pressed| Event::PointerButton {
+        pos: map,
+        button: PointerButton::Primary,
+        pressed,
+        modifiers: Modifiers::NONE,
+    };
+    world.run_system_once(mark_frame_start).unwrap();
+    world.write_message_batch(
+        [
+            Event::PointerMoved(map),
+            button(true),
+            button(false),
+            Event::PointerMoved(panel),
+        ]
+        .map(|event| EguiInputEvent { context, event }),
+    );
+    world.write_message(window_press());
+    world.write_message(window_press());
+    run(&mut world);
+    let first: Vec<_> = world
+        .resource_mut::<Messages<EguiInputEvent>>()
+        .drain()
+        .map(|msg| msg.event)
+        .collect();
+    assert_eq!(first.last(), Some(&Event::PointerMoved(map)));
+    assert!(!first.contains(&Event::PointerMoved(panel)));
+    assert!(!world.resource::<Messages<RequestRedraw>>().is_empty());
+
+    world.resource_mut::<Messages<WindowEvent>>().clear();
+    world.run_system_once(mark_frame_start).unwrap();
+    run(&mut world);
+    let second: Vec<_> = world
+        .resource_mut::<Messages<EguiInputEvent>>()
+        .drain()
+        .map(|msg| msg.event)
+        .collect();
+    assert_eq!(second, [Event::PointerMoved(panel)]);
+
+    // A drag that has not been released moves freely, and leaving the window drops held motion.
+    world.run_system_once(mark_frame_start).unwrap();
+    world.write_message_batch(
+        [
+            button(true),
+            Event::PointerMoved(panel),
+            button(false),
+            Event::PointerMoved(map),
+            Event::PointerGone,
+        ]
+        .map(|event| EguiInputEvent { context, event }),
+    );
+    run(&mut world);
+    let third: Vec<_> = world
+        .resource_mut::<Messages<EguiInputEvent>>()
+        .drain()
+        .map(|msg| msg.event)
+        .collect();
+    assert_eq!(third[1], Event::PointerMoved(panel));
+    world.run_system_once(mark_frame_start).unwrap();
+    assert!(world.resource::<Messages<EguiInputEvent>>().is_empty());
+
+    // A second click in the same update carries its own position, so nothing waits after it.
+    world.write_message_batch(
+        [
+            button(true),
+            button(false),
+            Event::PointerMoved(panel),
+            Event::PointerButton {
+                pos: panel,
+                button: PointerButton::Primary,
+                pressed: true,
+                modifiers: Modifiers::NONE,
+            },
+        ]
+        .map(|event| EguiInputEvent { context, event }),
+    );
+    run(&mut world);
+    world.resource_mut::<Messages<EguiInputEvent>>().clear();
+    world.run_system_once(mark_frame_start).unwrap();
+    assert!(world.resource::<Messages<EguiInputEvent>>().is_empty());
 }
 
 #[cfg(not(target_os = "macos"))]

@@ -61,6 +61,8 @@ pub(super) fn prepare(args: &Args, editor: &mut Editor) -> Result<Option<Job>, S
     } else {
         return Ok(None);
     };
+    let (selection, paste) = stage(args, editor)?;
+    let session = &editor.session;
     let theme = args.theme.unwrap_or(egui::Theme::Dark);
     // Fingerprint what was loaded, never a second read of a possibly replaced manifest.
     let names: Vec<_> = session
@@ -99,6 +101,7 @@ pub(super) fn prepare(args: &Args, editor: &mut Editor) -> Result<Option<Job>, S
         "map": session.map_id(),
         "map_label": session.map().name,
         "elevation": elevation(session.elevation),
+        "display_elevation": crate::elevation::display_elevation(session.elevation),
         "visible_input_blake3": blake3::hash(&input).to_string(),
         "size": args.size,
         "scale": args.scale,
@@ -109,6 +112,8 @@ pub(super) fn prepare(args: &Args, editor: &mut Editor) -> Result<Option<Job>, S
         "preview_3d": null,
         "simulation_steps": null,
         "seed": null,
+        "selection": selection,
+        "paste": paste,
     });
     Ok(Some(Job {
         output,
@@ -119,7 +124,7 @@ pub(super) fn prepare(args: &Args, editor: &mut Editor) -> Result<Option<Job>, S
     }))
 }
 
-/// A comparison's settings as the sidecar records them. Heights are in elevation levels.
+/// Match the legacy units of capture’s `--elevation`, not displayed elevation.
 fn comparison_settings(settings: &crate::compare::Settings) -> Value {
     let offset = settings.offset;
     json!({
@@ -131,12 +136,82 @@ fn comparison_settings(settings: &crate::compare::Settings) -> Value {
         "outline_only": settings.outline_only,
         "legend": settings.legend,
         "offset_cells": [offset.x, offset.z],
+        "elevation_units": "legacy_levels",
         "height_offset": f64::from(offset.height_tenths) / 10.,
         "band": match settings.band {
             crate::compare::Band::Follow => json!("follow"),
             crate::compare::Band::Fixed(band) => json!(band),
         },
     })
+}
+
+fn add_comparison_overlay_metadata(
+    overlays: &mut Value,
+    settings: Option<&crate::compare::Settings>,
+    shown: Option<&crate::compare::Shown>,
+) {
+    // The tour matcher compares the whole object; legacy takes never had this key.
+    let Some(settings) = settings else {
+        return;
+    };
+    let mut value = comparison_settings(settings);
+    value["reference_label"] = json!(shown.map(|s| &s.name));
+    value["drawn_heights"] = json!(shown.map(|s| {
+        s.heights.iter().map(|&t| f64::from(t) / 10.).collect::<Vec<_>>()
+    }));
+    value["filtered_floor_runs"] = json!(shown.map(|s| s.filtered_floor_runs));
+    value["filtered_boundaries"] = json!(shown.map(|s| s.filtered_boundaries));
+    value["unsupported"] = json!(shown.and_then(|s| s.unsupported).map(|u| u.to_string()));
+    overlays["comparison"] = value;
+}
+
+/// Put the shown map in the selection and paste state the arguments ask for.
+fn stage(args: &Args, editor: &mut Editor) -> Result<(Value, Value), String> {
+    use editor_model::{CellRect, Filter, Levels, Selection};
+    let Some([x0, z0, x1, z1]) = args.select else {
+        return Ok((Value::Null, Value::Null));
+    };
+    let level = editor.session.elevation;
+    let selection = Selection {
+        area: CellRect::spanning((x0, z0), (x1, z1)),
+        levels: Levels::Range(level, level),
+        filter: Filter::default(),
+    };
+    editor.session.tool = editor_model::Tool::Select;
+    if !editor.canvas.selecting.choose(&editor.session, selection) {
+        return Err("--select covers nothing at the shown elevation".into());
+    }
+    let contents = editor.session.selected(&selection);
+    let selected = json!({
+        "cells": [x0, z0, x1, z1],
+        "floors": contents.floors.len(),
+        "sides": contents.boundaries.len(),
+    });
+    let Some(((x, z), turns, mirror)) = args.paste else {
+        return Ok((selected, Value::Null));
+    };
+    let session = &mut editor.session;
+    if !session.copy(&selection) {
+        return Err("--paste: the selection has nothing to copy".into());
+    }
+    for _ in 0..turns {
+        session.rotate_clipboard();
+    }
+    if mirror {
+        session.mirror_clipboard();
+    }
+    editor.canvas.selecting.copied();
+    editor.canvas.selecting.start_pasting();
+    editor.canvas.scripted_pointer = Some((x, z));
+    let placement = session.placement(session.clipboard().expect("just copied").origin_for((x, z)));
+    let paste = json!({
+        "pointer": [x, z],
+        "degrees": session.orientation().degrees(),
+        "mirrored": session.orientation().mirrored,
+        "valid": placement.as_ref().is_some_and(|p| p.valid()),
+        "problems": placement.map_or(0, |p| p.problems.len()),
+    });
+    Ok((selected, paste))
 }
 
 pub(super) fn install(app: &mut App, job: Job) {
@@ -251,19 +326,12 @@ fn save_image(
         "navigation": canvas.diagnostics.show_links,
         "diagnostic_markers": canvas.diagnostics.show_markers,
         "collision": null, "clearance": null,
-        "comparison": canvas.comparisons.get(editor.session.map_id()).map(|settings| {
-            let shown = canvas.comparisons.shown.as_ref();
-            let mut value = comparison_settings(settings);
-            value["reference_label"] = json!(shown.map(|s| &s.name));
-            value["drawn_heights"] = json!(shown.map(|s| {
-                s.heights.iter().map(|&t| f64::from(t) / 10.).collect::<Vec<_>>()
-            }));
-            value["drawn_floor_runs"] = json!(shown.map(|s| s.floors));
-            value["drawn_boundaries"] = json!(shown.map(|s| s.boundaries));
-            value["unsupported"] = json!(shown.and_then(|s| s.unsupported).map(|u| u.to_string()));
-            value
-        }),
     });
+    add_comparison_overlay_metadata(
+        &mut meta["overlays"],
+        canvas.comparisons.get(editor.session.map_id()),
+        canvas.comparisons.shown.as_ref(),
+    );
     meta["renderer"] = json!({
         "backend": format!("{:?}", gpu.backend),
         "gpu": gpu.name, "driver": gpu.driver, "driver_info": gpu.driver_info,
@@ -291,7 +359,7 @@ fn save_image(
 }
 
 #[test]
-fn graded_capture_fingerprints_the_loaded_profile_and_keeps_display_units() {
+fn graded_capture_keeps_script_units_and_records_the_display_separately() {
     let root = tempfile::tempdir().unwrap();
     let mut editor = crate::shortcuts::tests::editor(root.path());
     let args = super::parse_args(
@@ -311,6 +379,7 @@ fn graded_capture_fingerprints_the_loaded_profile_and_keeps_display_units() {
     }
     let stepped = capture(&mut editor);
     assert_eq!(stepped["elevation"], 0.6);
+    assert_eq!(stepped["display_elevation"], 0.06);
     editor
         .session
         .set_smooth_uphill(bdrpg::dungeon::NodeId(1), true)
@@ -322,6 +391,29 @@ fn graded_capture_fingerprints_the_loaded_profile_and_keeps_display_units() {
     );
     assert!(editor.session.undo());
     assert_eq!(capture(&mut editor), stepped);
+    for (input, raw, displayed) in [
+        ("12", json!(12), 1.2),
+        ("+12.0", json!(12), 1.2),
+        ("4", json!(4), 0.4),
+        ("1.2", json!(1.2), 0.12),
+        ("-0.1", json!(-0.1), -0.01),
+        ("-0.0", json!(0), 0.0),
+    ] {
+        let args = super::parse_args(
+            ["fixture", "--elevation", input]
+                .into_iter()
+                .map(str::to_owned),
+        )
+        .unwrap();
+        editor.session.elevation = args.elevation.unwrap();
+        let meta = capture(&mut editor);
+        assert_eq!(meta["elevation"], raw);
+        assert_eq!(meta["display_elevation"], displayed);
+        assert_eq!(
+            meta["visible_input_blake3"],
+            stepped["visible_input_blake3"]
+        );
+    }
 }
 
 #[test]
@@ -392,6 +484,95 @@ fn capture_has_explicit_defaults_and_never_runs_the_benchmark() {
     assert_eq!(args.scale, Some(1.5));
     assert!(!args.grid && args.generated_walls);
     assert_eq!(args.map.unwrap().0, 3);
+
+    let staged = parse("fixture --capture a.png --select 0,0,4,-2 --paste 9.5,1,3,1").unwrap();
+    assert_eq!(staged.select, Some([0, 0, 4, -2]));
+    assert_eq!(staged.paste, Some(((9.5, 1.0), 3, true)));
+    assert!(parse("fixture --select 0,0,1,1").is_err());
+    assert!(parse("fixture --capture a.png --paste 1,1,0,0").is_err());
+    assert!(parse("fixture --capture a.png --select 0,0,1").is_err());
+    assert!(parse("fixture --capture a.png --select 0,0,1,1 --paste 1,1,4,0").is_err());
+    assert!(parse("fixture --capture a.png --select 0,0,1,1 --paste 1,1,0,2").is_err());
+    assert!(parse("fixture --capture a.png --select 0,0,1,1 --paste inf,1,0,0").is_err());
+}
+
+#[test]
+fn a_staged_capture_shows_the_selection_and_the_turned_preview() {
+    use bdrpg::dungeon::{Dungeon, Edit, NodeId};
+    use bdrpg::spatial::Cell;
+    let root = tempfile::tempdir().unwrap();
+    let dir = root.path().join("fixture");
+    std::fs::create_dir(&dir).unwrap();
+    let mut project = bdrpg::project::Project::default();
+    let edits: Vec<_> = [(0, 0), (1, 0), (0, 1)]
+        .into_iter()
+        .zip(1..)
+        .map(|((x, z), id)| Edit::Paint(NodeId(id), Cell::new(x, z, 0)))
+        .collect();
+    project
+        .add_map("L".into(), Dungeon::default().edited(&edits).unwrap())
+        .unwrap();
+    project.save(&dir).unwrap();
+    let out = root.path().join("a.png");
+    let words = format!(
+        "{} --capture {} --select 0,0,1,1 --paste 5,1,1,1",
+        dir.display(),
+        out.display()
+    );
+    let args = super::parse_args(words.split(' ').map(String::from)).unwrap();
+    let session = editor_model::Session::open(&dir, None).unwrap();
+    let keys = super::Keymap::for_capture();
+    let mut editor = Editor::new(session, keys, None, None);
+    let job = prepare(&args, &mut editor).unwrap().unwrap();
+    assert_eq!(job.metadata["selection"]["floors"], 3);
+    assert_eq!(job.metadata["paste"]["degrees"], 270);
+    assert_eq!(job.metadata["paste"]["mirrored"], true);
+    assert_eq!(job.metadata["paste"]["valid"], true);
+    assert!(editor.canvas.selecting.pasting());
+    assert_eq!(editor.canvas.scripted_pointer, Some((5.0, 1.0)));
+    assert!(!editor.session.can_undo(), "staging edits nothing");
+
+    let empty = format!(
+        "{} --capture {} --select 7,7,8,8",
+        dir.display(),
+        out.display()
+    );
+    let args = super::parse_args(empty.split(' ').map(String::from)).unwrap();
+    assert!(prepare(&args, &mut editor).is_err());
+}
+
+#[test]
+fn comparison_metadata_preserves_the_legacy_overlays_shape() {
+    let legacy = json!({
+        "grid": true, "grid_visible": true, "generated_walls": false,
+        "color_elevations": false, "navigation": false, "diagnostic_markers": true,
+        "collision": null, "clearance": null,
+    });
+    let mut overlays = legacy.clone();
+    add_comparison_overlay_metadata(&mut overlays, None, None);
+    assert_eq!(overlays, legacy);
+
+    let reference = bdrpg::project::MapId(2);
+    let settings = crate::compare::Settings::new(reference);
+    let shown = crate::compare::Shown {
+        reference,
+        name: "Upper".into(),
+        filter: crate::compare::Filter::Fixed(0),
+        heights: vec![0, 1],
+        filtered_floor_runs: 3,
+        filtered_boundaries: 1,
+        unsupported: None,
+    };
+    add_comparison_overlay_metadata(&mut overlays, Some(&settings), Some(&shown));
+    let comparison = overlays.as_object_mut().unwrap().remove("comparison").unwrap();
+    assert_eq!(overlays, legacy);
+    let mut expected = comparison_settings(&settings);
+    expected["reference_label"] = json!("Upper");
+    expected["drawn_heights"] = json!([0.0, 0.1]);
+    expected["filtered_floor_runs"] = json!(3);
+    expected["filtered_boundaries"] = json!(1);
+    expected["unsupported"] = Value::Null;
+    assert_eq!(comparison, expected);
 }
 
 #[test]
@@ -520,7 +701,8 @@ fn a_comparison_capture_fingerprints_the_reference_and_records_its_settings() {
         json!({
             "reference": 2, "visible": true, "opacity_percent": 45, "floors": true,
             "boundaries": true, "outline_only": false, "legend": true, "offset_cells": [0, 0],
-            "height_offset": 0.5, "band": "follow",
+            "elevation_units": "legacy_levels",
+        "height_offset": 0.5, "band": "follow",
         })
     );
 }

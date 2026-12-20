@@ -6,7 +6,7 @@ The reusable Rust `movement::continuation` function prefers a direct exit or sel
 
 ## Shared regression traces
 
-The [movement fixtures](../verification/movement-routes.json) label cells by their zero-based list index and store logical X, Z and elevation. Each move supplies a native target (`aim`) and a relative workshop input (`input`, +1 or −1). `arrive` identifies the expected node after the step for every runner without an override. It is the result most runners share; on routes the painted runner skips, it is the passage result. `nativeArrive`, `passageArrive` and a painted notice record the runners that differ. `paintedTurn` names the turn button the painted player presses before the move. `branchFrom` attaches a cell's passage piece to an earlier junction instead of the previous cell. A route never combines it with `wallAfter`, which names a wall between successive cells. The [audit register](AUDIT-FOLLOW-UP.md#a07-movement-divergences) classifies every difference.
+The [movement fixtures](../verification/movement-routes.json) label cells by their zero-based list index and store logical X, Z and elevation. Each move supplies a native target (`aim`) and a relative workshop input (`input`, +1 or −1). `arrive` identifies the expected node after the step for every runner without an override. It is the result most runners share; on routes the painted runner skips, it is the passage result. `nativeArrive`, `passageArrive` and a painted notice record the runners that differ. `paintedTurn` names the turn button the painted player presses before the move. `branchFrom` attaches a cell's passage piece to an earlier junction instead of the previous cell. A route never combines it with `wallAfter`, which names a wall between successive cells. [Known divergences](#known-divergences) classifies every difference.
 
 | Trace | Native | Passage Wasm | Painted handlers |
 |---|---|---|---|
@@ -31,6 +31,20 @@ node --test tests/workshop.mjs tests/workshop-ui.mjs
 ```
 
 The legacy passage model lives in `src/passage.rs`. The stateful Wasm adapter and its original exported symbols live in `src/workshop_abi.rs`. The Rust crate root re-exports the original six public functions. Existing passage files, Wasm callers and painted v2/v3 files retain their entry points.
+
+## Known divergences
+
+Each row is a difference between the implementations on the [shared routes](#shared-regression-traces). All are expected historical divergences or deliberate model differences, none is a suspected bug, and the fixtures record each one.
+
+| Difference | Routes | Source |
+|---|---|---|
+| Painted forward stops at a square corner. The player must turn first; native follows the selected link and the passage follows its joined end. | North turn, right-turn corner, T-junction | Old code: `76022fc:editor/painter.js:412` ("A side exit at a square corner needs a deliberate turn"); [ARCHITECTURE](ARCHITECTURE.md) legacy-turn paragraph; [ADR 0015](adr/0015-browser-workshop-compatibility-fixture.md) |
+| Native and the passage both step one level between side-by-side cells, but the passage checks only height. Native also sweeps the body, so a wall or low ceiling can block a native step the passage takes. No route exercises such an obstruction. | One-level step | Owner decision (2026-12-07): adjacent floors within the step allowance connect automatically. [Master](MASTER-DEVELOPMENT-DIRECTIVE.md) §4 sets a 0.25 m allowance; GLOSSARY "Automatic Step". [DESIGN-DECISIONS](DESIGN-DECISIONS.md#workshop-compatibility) says the passage has its own height-only auto-step and the allowance is one input to native physical validation. |
+| Painted v3 has one floor elevation, so the height routes do not run there. | All routes with a level change | [ARCHITECTURE](ARCHITECTURE.md): the painted preview uses one floor elevation; ADR 0015 |
+| The passage joins ends at 45° and 135°. Native does not move diagonally; its floors link only through their four sides. | Level 45° bend, 45° bend at the step limit, 135° join | ARCHITECTURE legacy-turn paragraph: passage files admit exact endpoint joins at sharp turns |
+| Painted square tiles do not connect to the square diagonally beside them, so forward reports "Passage blocked." | Level 45° bend, 135° join | Old code: `76022fc:editor/painter.js:384-391`, where a diagonal step needs a centered diamond or the old 724-unit diagonal tile |
+| At a junction where two open ends meet one end, the passage blocks in either direction. Native follows the selected link and painted takes the direct exit or a turned one. | T-junction, straight past a side branch | [Master](MASTER-DEVELOPMENT-DIRECTIVE.md) line 138: do not choose a branch automatically at an ambiguous intersection. Old code: `76022fc:src/lib.rs` `candidate` returns `Ambiguous`, pinned by `tall_gaps_walls_and_ambiguous_joins_block_movement`; the passage editor labels the end "Ambiguous" (`editor/app.js:76`); ARCHITECTURE: ambiguous endpoint matches produce diagnostics |
+| The 135° cell also borders the cell two steps back. Native and painted connect those two cells; the passage does not. No route step uses this link. | 135° join | ARCHITECTURE legacy-turn paragraph: the importer must diagnose conflicting geometry |
 
 ## Next integration boundary
 

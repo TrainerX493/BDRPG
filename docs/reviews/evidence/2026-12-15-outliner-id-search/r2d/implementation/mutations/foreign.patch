@@ -1,0 +1,11 @@
+--- a/desktop/src/workspace/inventory.rs
++++ b/desktop/src/workspace/inventory.rs
+@@ -326,7 +326,7 @@
+     let rect = field.interact_rect.intersect(ctx.viewport_rect());
+     ctx.input(|input| {
+         let mut saw_field_button = false;
+-        let mut down = held;
++        let mut down = held || input.pointer.primary_released() && matches!(input.events.iter().find(|e|matches!(e, Event::PointerButton { .. })), Some(Event::PointerButton {pressed:false,..}));
+         let mut typing = None;
+         for (index, event) in input.events.iter().enumerate() {
+             match event {

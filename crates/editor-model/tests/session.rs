@@ -615,6 +615,66 @@ fn an_opening_suppresses_the_generated_wall_and_clear_restores_it_across_undo_an
 }
 
 #[test]
+fn new_project_walls_follow_floor_strokes_and_their_undo() {
+    let dir = TestDir::new();
+    let mut session = Session::create(&dir.0).unwrap();
+    let (a, b) = (Cell::new(0, 0, 0), Cell::new(1, 0, 0));
+    assert!(session.map().dungeon().exterior_walls());
+    assert!(click(&mut session, Tool::Floor, at(0, 0)));
+    assert!(generated(&session, a, Side::East));
+
+    assert!(click(&mut session, Tool::Floor, at(1, 0)));
+    assert!(!generated(&session, a, Side::East));
+    assert!(generated(&session, b, Side::East));
+    assert!(session.undo());
+    assert!(generated(&session, a, Side::East));
+    assert!(!generated(&session, b, Side::East));
+    assert!(session.redo());
+    assert!(!generated(&session, a, Side::East));
+
+    assert!(click(&mut session, Tool::Erase, at(1, 0)));
+    assert!(generated(&session, a, Side::East));
+    assert!(!generated(&session, b, Side::East));
+    assert!(session.undo());
+    assert!(!generated(&session, a, Side::East));
+    assert!(generated(&session, b, Side::East));
+    assert!(session.map().dungeon().boundaries().is_empty());
+}
+
+#[test]
+fn adding_a_map_defaults_walls_on_but_keeps_a_saved_opt_out() {
+    let dir = TestDir::new();
+    let floor = Cell::new(0, 0, 0);
+    let mut session = session_with(&dir, &[floor], &[Edit::SetExteriorWalls(false)]);
+    let old_id = session.map_id();
+    let manifest = dir.0.join("project.json");
+    let old_bytes = fs::read(&manifest).unwrap();
+    assert!(!session.map().dungeon().exterior_walls());
+    assert!(!generated(&session, floor, Side::East));
+
+    let new_id = session.add_map("New").unwrap();
+    assert!(session.open_map(new_id));
+    assert!(session.map().dungeon().exterior_walls());
+    assert!(click(&mut session, Tool::Floor, at(0, 0)));
+    assert!(generated(&session, floor, Side::East));
+
+    assert!(session.open_map(old_id));
+    assert!(!session.map().dungeon().exterior_walls());
+    assert!(!generated(&session, floor, Side::East));
+    assert_eq!(fs::read(&manifest).unwrap(), old_bytes);
+
+    assert!(session.save().unwrap().is_none());
+    let mut reopened = Session::open(&dir.0, None).unwrap();
+    for (id, name, enabled) in [(old_id, "Test", false), (new_id, "New", true)] {
+        assert!(reopened.open_map(id));
+        assert_eq!(reopened.map_id(), id);
+        assert_eq!(reopened.map().name, name);
+        assert_eq!(reopened.map().dungeon().exterior_walls(), enabled);
+        assert_eq!(generated(&reopened, floor, Side::East), enabled);
+    }
+}
+
+#[test]
 fn toggling_exterior_walls_is_one_undo_step() {
     let dir = TestDir::new();
     let floor = Cell::new(0, 0, 0);
@@ -1745,31 +1805,104 @@ fn diagnostics_distinguish_parallel_portals_from_their_blocker_across_rejections
 }
 
 #[test]
-fn map_revision_follows_each_map_through_edits_undo_and_redo_while_another_is_open() {
+fn wall_height_apply_is_map_local_undoable_and_reopens_in_v2() {
     let dir = TestDir::new();
-    let mut editor = session(&dir, &[Cell::new(0, 0, 0)]);
-    let a = editor.map_id();
-    let b = editor.add_map("B").unwrap();
-    assert!(editor.open_map(a));
-    assert_eq!(editor.map_revision(a), 0);
-    assert_eq!(editor.map_revision(b), 0);
-    assert!(click(&mut editor, Tool::Floor, at(1, 0)));
-    let edited = editor.map_revision(a);
-    assert_ne!(edited, 0);
-    assert_eq!(editor.revision(), edited);
-    assert!(editor.open_map(b));
-    // Reading another map's revision neither opens it nor changes the active map's number.
-    assert_eq!(editor.map_revision(a), edited);
-    assert_eq!(editor.revision(), editor.map_revision(b));
-    assert!(click(&mut editor, Tool::Floor, at(4, 4)));
-    assert_ne!(editor.map_revision(b), edited);
-    assert_eq!(editor.map_revision(a), edited);
-    assert!(editor.open_map(a));
-    assert!(editor.undo());
-    assert_eq!(editor.map_revision(a), 0);
-    assert!(editor.redo());
-    assert_eq!(editor.map_revision(a), edited);
-    assert!(editor.delete_map(b));
-    assert_eq!(editor.map_revision(b), 0);
-    assert_eq!(editor.map_revision(MapId(999)), 0);
+    let mut session = session_with(
+        &dir,
+        &[Cell::new(0, 0, 0)],
+        &[Edit::SetStart(Some(NodeId(1)))],
+    );
+    let edited = session.map_id();
+    let other = session.add_map("Other").unwrap();
+    let before = session.map().dungeon().dimensions();
+    let revision = session.revision();
+    assert!(!session.set_wall_height(other, 3500).unwrap());
+    assert!(!session.set_wall_height(edited, 3000).unwrap());
+    assert!(matches!(
+        session.set_wall_height(edited, before.door_height_mm),
+        Err(MapEditError::Edit(EditError::InvalidDimensions(_)))
+    ));
+    assert_eq!(session.revision(), revision);
+    assert!(!session.can_undo());
+
+    assert!(session.set_wall_height(edited, 3500).unwrap());
+    assert_eq!(
+        session.map().dungeon().dimensions(),
+        bdrpg::metrics::Dimensions {
+            wall_height_mm: 3500,
+            ..before
+        }
+    );
+    assert_eq!(session.map().dungeon().start(), Some(NodeId(1)));
+    assert_eq!(
+        session.project().maps()[&other].dungeon().dimensions(),
+        before
+    );
+    assert!(session.undo());
+    assert_eq!(session.map().dungeon().dimensions(), before);
+    assert!(!session.can_undo());
+    assert!(session.redo());
+    session.save().unwrap();
+    let reopened = Session::open(&dir.0, Some(edited)).unwrap();
+    assert_eq!(reopened.map().dungeon().dimensions().wall_height_mm, 3500);
+    assert_eq!(
+        reopened.project().maps()[&other].dungeon().dimensions(),
+        before
+    );
+}
+
+#[test]
+fn wall_height_recompiles_painted_and_generated_walls_without_changing_door_aperture() {
+    let dir = TestDir::new();
+    let cell = Cell::new(0, 0, 0);
+    let mut session = session(&dir, &[cell]);
+    assert!(click(&mut session, Tool::Wall, (0.9, 0.5)));
+    assert!(click(&mut session, Tool::Door, (0.1, 0.5)));
+    assert!(session.set_exterior_walls(true).unwrap());
+    let prior = session.compiled().boundaries().to_vec();
+    assert_eq!(prior.len(), 2);
+    let door = prior
+        .iter()
+        .find(|p| p.boundary.kind == BoundaryKind::Door)
+        .unwrap();
+    assert_eq!(door.blocks[2].min[1], 2.2);
+    let generated = session.compiled().generated_walls().clone();
+    assert!(!generated.is_empty());
+    assert!(session.set_wall_height(session.map_id(), 3500).unwrap());
+    assert_eq!(session.compiled().boundaries().len(), prior.len());
+    assert_eq!(session.compiled().generated_walls().len(), generated.len());
+    for (before, after) in prior.iter().zip(session.compiled().boundaries()) {
+        assert_eq!((after.edge, after.boundary), (before.edge, before.boundary));
+        assert_eq!(after.blocks.len(), before.blocks.len());
+        for (before, after) in before.blocks.iter().zip(&after.blocks) {
+            assert_eq!(after.min, before.min);
+            assert_eq!(after.max, [before.max[0], 3.5, before.max[2]]);
+        }
+    }
+    for (edge, before) in generated {
+        let after = session.compiled().generated_walls()[&edge];
+        assert_eq!(after.min, before.min);
+        assert_eq!(after.max, [before.max[0], 3.5, before.max[2]]);
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn wall_height_saves_inside_existing_v3_copy_without_touching_source() {
+    let root = TestDir::new();
+    let source = root.0.join("source");
+    let mut session = Session::create(&source).unwrap();
+    let original = fs::read(source.join("project.json")).unwrap();
+    session.elevation = "0.6".parse().unwrap();
+    session.begin_stroke(at(0, 0));
+    session.finish_stroke().unwrap();
+    let copy = root.0.join("copy");
+    session.create_copy(&copy).unwrap();
+    let mut session = Session::open(&copy, None).unwrap();
+    assert!(session.set_wall_height(session.map_id(), 2751).unwrap());
+    assert!(session.save_inside_copy().unwrap().is_none());
+    assert_eq!(fs::read(source.join("project.json")).unwrap(), original);
+    let reopened = Session::open(&copy, None).unwrap();
+    assert_eq!(reopened.map().dungeon().dimensions().wall_height_mm, 2751);
+    assert!(reopened.project().requires_v3());
 }

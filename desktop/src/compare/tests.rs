@@ -206,6 +206,83 @@ fn pruning_forgets_comparisons_with_a_deleted_map_and_names_the_active_ones() {
     assert_eq!(comparisons.prune(&project, a), None);
 }
 
+fn draw_capacity(plan: &Plan) -> [usize; 3] {
+    [
+        plan.floors.capacity(),
+        plan.outline.capacity(),
+        plan.lines.capacity(),
+    ]
+}
+
+#[test]
+fn stopping_the_last_comparison_releases_the_cache_but_a_hidden_sharer_keeps_it() {
+    let (first, hidden, reference) = (MapId(1), MapId(2), MapId(3));
+    let mut comparisons = Comparisons::default();
+    assert!(comparisons.set_reference(first, reference));
+    assert!(comparisons.set_reference(hidden, reference));
+    comparisons.get_mut(hidden).unwrap().visible = false;
+    let dungeon = map(&[cell(0, 0, 0)], &[]);
+    let key = (reference, 7, Some(Filter::Fixed(0)), true);
+    comparisons.plan.rebuild(key, &dungeon);
+    let capacity = draw_capacity(&comparisons.plan);
+    assert!(capacity.into_iter().all(|size| size > 0));
+    let walls = comparisons.plan.generated.as_ref().unwrap().edges.clone();
+    assert!(!walls.is_empty());
+
+    assert_eq!(comparisons.remove(first).unwrap().reference, reference);
+    assert_eq!(comparisons.plan.key, Some(key));
+    assert_eq!(draw_capacity(&comparisons.plan), capacity);
+    assert_eq!(comparisons.plan.generated.as_ref().unwrap().edges, walls);
+
+    assert!(!comparisons.remove(hidden).unwrap().visible);
+    assert!(comparisons.plan.key.is_none());
+    assert_eq!(draw_capacity(&comparisons.plan), [0; 3]);
+    assert!(comparisons.plan.exact.is_empty());
+    assert!(comparisons.plan.generated.is_none());
+}
+
+#[test]
+fn replacement_and_pruning_release_only_the_unreferenced_cache() {
+    let mut project = Project::default();
+    let [a, b, c, d] = ["A", "B", "C", "D"].map(|name| {
+        project
+            .add_map(name.into(), map(&[cell(0, 0, 0)], &[]))
+            .unwrap()
+    });
+    let mut comparisons = Comparisons::default();
+    assert!(comparisons.set_reference(a, b));
+    assert!(comparisons.set_reference(d, c));
+    let band = Some(Filter::Fixed(0));
+    comparisons
+        .plan
+        .rebuild((b, 1, band, true), project.maps()[&b].dungeon());
+    comparisons
+        .plan
+        .rebuild((c, 1, band, false), project.maps()[&c].dungeon());
+    assert_eq!(comparisons.plan.key.map(|key| key.0), Some(c));
+    assert_eq!(comparisons.plan.generated.as_ref().unwrap().key, (b, 1));
+
+    assert!(comparisons.set_reference(d, a));
+    assert!(comparisons.plan.key.is_none());
+    assert_eq!(draw_capacity(&comparisons.plan), [0; 3]);
+    assert_eq!(comparisons.plan.generated.as_ref().unwrap().key, (b, 1));
+
+    let key = (a, 1, band, false);
+    comparisons.plan.rebuild(key, project.maps()[&a].dungeon());
+    assert!(!comparisons.plan.floors.is_empty());
+    project.remove_map(b).unwrap();
+    // A's settings are pruned even though the active comparison (D's) remains.
+    assert_eq!(comparisons.prune(&project, d), None);
+    assert!(comparisons.get(a).is_none());
+    assert_eq!(
+        comparisons.get(d).map(|settings| settings.reference),
+        Some(a)
+    );
+    assert!(comparisons.plan.generated.is_none());
+    assert_eq!(comparisons.plan.key, Some(key));
+    assert!(!comparisons.plan.floors.is_empty());
+}
+
 #[test]
 fn floors_merge_into_row_runs_with_one_outline_around_the_footprint() {
     // An L: three across, then one below the west end.
@@ -214,28 +291,18 @@ fn floors_merge_into_row_runs_with_one_outline_around_the_footprint() {
         &[],
     );
     let plan = plan(&map, Settings::new(MapId(2)).filter(0), false);
-    assert_eq!(
-        plan.floors,
-        [
-            Rect::from_min_max(pos2(0., 0.), pos2(3., 1.)),
-            Rect::from_min_max(pos2(0., 1.), pos2(1., 2.)),
-        ]
-    );
-    let mut outline: Vec<_> = plan
-        .outline
-        .iter()
-        .map(|(a, b)| [a.x, a.y, b.x, b.y])
-        .collect();
-    outline.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    assert_eq!(plan.floors, [[[0, 0], [3, 1]], [[0, 1], [1, 2]],]);
+    let mut outline = plan.outline;
+    outline.sort_unstable();
     assert_eq!(
         outline,
         [
-            [0., 0., 0., 2.],
-            [0., 0., 3., 0.],
-            [0., 2., 1., 2.],
-            [1., 1., 1., 2.],
-            [1., 1., 3., 1.],
-            [3., 0., 3., 1.],
+            [[0, 0], [0, 2]],
+            [[0, 0], [3, 0]],
+            [[0, 2], [1, 2]],
+            [[1, 1], [1, 2]],
+            [[1, 1], [3, 1]],
+            [[3, 0], [3, 1]],
         ]
     );
     assert_eq!(plan.exact, BTreeSet::from([0]));
@@ -263,20 +330,14 @@ fn only_floors_and_boundaries_at_the_filtered_heights_are_drawn() {
     let plan = plan(&map, filter, false);
     // 4.0 and 4.5 are band 4 and 5; only the floor at 4.0 is drawn, over the one below it.
     assert_eq!(plan.exact, BTreeSet::from([40]));
-    assert_eq!(
-        plan.floors,
-        [Rect::from_min_max(pos2(0., 0.), pos2(1., 1.))]
-    );
+    assert_eq!(plan.floors, [[[0, 0], [1, 1]]]);
     assert_eq!(plan.lines, [(cell(0, 0, 40).edge(Side::North), Line::Wall)]);
     // Lowered by 3.5, 4.0 lands on 0.5, which is band 1, and 4.5 lands on 1.0.
     let mut lowered = Settings::new(MapId(2));
     lowered.offset.height_tenths = -35;
     let plan = self::plan(&map, lowered.filter(1), false);
     assert_eq!(plan.exact, BTreeSet::from([40, 45]));
-    assert_eq!(
-        plan.floors,
-        [Rect::from_min_max(pos2(0., 0.), pos2(2., 1.))]
-    );
+    assert_eq!(plan.floors, [[[0, 0], [2, 1]]]);
     // Lowered by 4.0, only 3.6 to 4.4 land on band 0, so not 3.0 or 4.5.
     lowered.offset.height_tenths = -40;
     assert_eq!(
@@ -353,9 +414,9 @@ fn the_plan_rebuilds_only_when_its_key_changes() {
     assert_eq!(plan.floors.len(), 1);
     // Same key: the cache stands, even though the map passed in differs.
     plan.rebuild(key, &two);
-    assert_eq!(plan.floors[0].width(), 1.);
+    assert_eq!(plan.floors[0], [[0, 0], [1, 1]]);
     plan.rebuild((MapId(2), 8, Some(Filter::Fixed(0)), false), &two);
-    assert_eq!(plan.floors[0].width(), 2.);
+    assert_eq!(plan.floors[0], [[0, 0], [2, 1]]);
     // Unsupported units leave nothing to draw.
     plan.rebuild((MapId(2), 8, None, false), &two);
     assert!(plan.floors.is_empty() && plan.outline.is_empty() && plan.exact.is_empty());
@@ -363,10 +424,10 @@ fn the_plan_rebuilds_only_when_its_key_changes() {
 
 #[test]
 fn heights_and_numbers_print_the_way_the_controls_show_them() {
-    assert_eq!(tenths(0), "0");
-    assert_eq!(tenths(25), "+2.5");
-    assert_eq!(tenths(-40), "-4");
-    assert_eq!(tenths(-5), "-0.5");
+    assert_eq!(display_ticks(0), "0");
+    assert_eq!(display_ticks(25), "+0.25");
+    assert_eq!(display_ticks(-40), "-0.4");
+    assert_eq!(display_ticks(-5), "-0.05");
 }
 
 #[test]
@@ -403,4 +464,94 @@ fn a_fixed_band_is_kept_to_the_editable_levels() {
     assert_eq!(Band::Fixed(-40).clamped(), Band::Fixed(-12));
     assert_eq!(Band::Fixed(3).clamped(), Band::Fixed(3));
     assert_eq!(Band::Follow.clamped(), Band::Follow);
+}
+
+#[test]
+fn outlines_keep_canonical_endpoints_and_hatch_parity_at_map_extent() {
+    let hi = i32::MAX;
+    let cell = cell(hi, hi, 0);
+    let built = plan(&map(&[cell], &[]), Settings::new(MapId(2)).filter(0), false);
+    let mut found = built.outline;
+    found.sort_unstable();
+    let mut expected = Side::ALL.map(|side| cell.edge(side).endpoints());
+    expected.sort_unstable();
+    assert_eq!(found, expected);
+    let hi = i64::from(hi);
+    assert_eq!(
+        hatch_columns(hi - 4, hi + 1, hi).collect::<Vec<_>>(),
+        [hi - 4, hi - 2, hi]
+    );
+}
+
+#[test]
+fn visible_outline_dashes_keep_their_phase_when_clipped() {
+    let (a, b) = (pos2(0., 0.), pos2(80., 0.));
+    let clip = Rect::from_min_max(pos2(21., -2.), pos2(43., 2.));
+    let mut full = Mesh::default();
+    let mut partial = Mesh::default();
+    dashed(&mut full, a, b, 2., INK, 32.);
+    dashed_in(&mut partial, a, b, 2., INK, 32., Some(clip));
+    let inside = |mesh: &Mesh| {
+        mesh.vertices
+            .iter()
+            .map(|v| v.pos.x)
+            .filter(|x| (21. ..=43.).contains(x))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(inside(&partial), inside(&full));
+    assert!(!inside(&partial).is_empty());
+    assert!(partial.vertices.len() < full.vertices.len());
+}
+
+#[test]
+fn translated_reference_uses_active_projection_without_changing_hatch_phase() {
+    let source_x = (1 << 24) + 1;
+    let source = cell(source_x, 1, 0);
+    let active = cell(source_x - 3, 1, 0);
+    let mut settings = Settings::new(MapId(2));
+    settings.offset.x = -3;
+    let map = map(
+        &[source],
+        &[Edit::SetBoundary(
+            NodeId(1),
+            Side::North,
+            Boundary {
+                id: BoundaryId(1),
+                kind: BoundaryKind::Wall,
+            },
+        )],
+    );
+    let plan = plan(&map, settings.filter(0), false);
+    let frame = Rect::from_min_size(Pos2::ZERO, vec2(320., 240.));
+    let view = crate::canvas::View::new(vec2(active.x as f32, 1.), 40.);
+    let visible = Rect::from_min_max(
+        pos2((active.x - 2) as f32, 0.),
+        pos2((active.x + 2) as f32, 3.),
+    );
+    let place = Placement::new(&settings, frame, view, visible);
+    let screen = |points: [[i64; 2]; 2]| points.map(|p| place.to_screen(place.world(p)));
+    let active_screen = |points: [[i64; 2]; 2]| {
+        points.map(|[x, z]| view.to_screen(frame, pos2(x as f32, z as f32)))
+    };
+    let [run] = plan.floors.as_slice() else {
+        panic!("expected one floor run")
+    };
+    let active_x = i64::from(active.x);
+    let [[left, top], [right, bottom]] = [[active_x, 1], [active_x + 1, 2]];
+    assert_eq!(screen(*run), active_screen([[left, top], [right, bottom]]));
+    assert_eq!(screen(*run)[1].x - screen(*run)[0].x, 40.);
+    for side in Side::ALL {
+        assert!(plan
+            .outline
+            .iter()
+            .any(|&run| screen(run) == active_screen(active.edge(side).endpoints())));
+    }
+    assert_eq!(
+        screen(plan.lines[0].0.endpoints()),
+        active_screen(active.edge(Side::North).endpoints())
+    );
+    assert_eq!(
+        place.visible_hatches(*run).collect::<Vec<_>>(),
+        [i64::from(source_x)]
+    );
 }

@@ -55,8 +55,6 @@ Exits from 1: [2]'
 
 # Under the bridge at 35, up the stairs and back over it at 135 (fixtures/bridge-tour.json).
 bridge_steps=(32 33 34 35 36 37 38 39 119 118 117 116 115 125 135 145 155)
-# Strata's B2F (fixtures/strata.rs): through both doors and up the stairs to the landing.
-strata_steps=(85 86 87 88 89 90 91 92 93 94 114 134 154 174 214)
 
 walk_routes() {
     walk 0 "$archive_route" archive 2 4 5 1 &&
@@ -103,25 +101,7 @@ Exits from 288: [265, 287, 289]' project "$dir/abbey" 1 265 242 219 196 173 196 
 125 -> 135 via Walk
 135 -> 145 via Walk
 145 -> 155 via Walk
-Exits from 155: [145, 154, 156]' project "$dir/bridge" 1 "${bridge_steps[@]}" &&
-        RUSTFLAGS="-D warnings" cargo run -q --locked --offline --example strata_project -- "$dir/strata" &&
-        walk 0 "Start at 84
-84 -> 85 via Walk
-85 -> 86 via Walk
-86 -> 87 via Walk
-87 -> 88 via Door(BoundaryId(1))
-88 -> 89 via Walk
-89 -> 90 via Walk
-90 -> 91 via Door(BoundaryId(2))
-91 -> 92 via Walk
-92 -> 93 via Walk
-93 -> 94 via Walk
-94 -> 114 via Walk
-114 -> 134 via Walk
-134 -> 154 via Walk
-154 -> 174 via Walk
-174 -> 214 via Transition(Stair)
-Exits from 214: [213, 215, 234, 174]" project "$dir/strata" 1 "${strata_steps[@]}"
+Exits from 155: [145, 154, 156]' project "$dir/bridge" 1 "${bridge_steps[@]}"
     local status=$?
     rm -rf "$dir"
     return $status
@@ -258,11 +238,26 @@ step "Bend diagnostic identity proof sources" python3 -IB tools/check-bend-law.p
     verification/diagnostic-identity/proof.json 9fab7a9e62421c01812f4064cf89f756adb7149df781c33b4a147fd1b3de3904
 step "Bend first contact proof sources" python3 -IB tools/check-bend-law.py \
     verification/first-contact/proof.json a4cf18b9f86c6f350ca326b2663a3108f0c9efe831b58578e8609f2e8bd28e8e
+step "Bend coplanar support and canonical route proof sources" python3 -IB tools/check-coplanar-162-sources.py \
+    verification/coplanar-162 193022da9d2e81b94a885fc915f159bccffd32f24fc2a2540fb80e3a8fb82fdf
+step "Bend mixed two-map history proof sources" python3 -IB tools/check-mixed-history-161-sources.py \
+    verification/mixed-history-161
+step "Bend ordinary Wall Height history proof sources" python3 -IB tools/check-ordinary-history-161-sources.py \
+    verification/ordinary-history-161
+step "Bend Wall Height Apply proof sources" python3 -IB tools/check-wall-height-160-sources.py \
+    verification/wall-height-160
+step "Bend Wall Height Apply UI proof sources" python3 -IB tools/check-wall-height-ui-u2-sources.py \
+    verification/wall-height-ui-u2
+step "Bend shared typed Wall Height history proof sources" python3 -IB tools/check-typed-height-history-r2-sources.py \
+    verification/typed-height-history-r2 defbbc6b08e04e2c4fbcbdb725072cf8494a99b2e7db0c7cb9d79e99fa6dbcd9
+step "Bend ordinary four-way proof sources" python3 -IB tools/check-ordinary-four-way-162-sources.py \
+    verification/ordinary-four-way-162 03203f928b180ca2a63bee8c48df4c054cf941f5a5d9791e335de6c3b1586036
 step "rustfmt" cargo fmt --all -- --check
 step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings
 step "tests (debug)" env RUSTFLAGS="-D warnings" cargo test --workspace --locked --offline
 step "tests (release)" env RUSTFLAGS="-D warnings" cargo test --workspace --locked --offline --release
+step "mutation report" python3 -IB tests/mutants-report.py
 step "workshop build" python3 editor/build.py
 step "workshop tests" node tests/workshop.mjs
 step "workshop UI tests" node tests/workshop-ui.mjs

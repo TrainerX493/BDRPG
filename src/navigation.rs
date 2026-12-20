@@ -11,6 +11,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 mod collision;
 mod exact;
+#[cfg(test)]
+mod flat_support_trace;
 mod grade;
 mod profile;
 mod seam;
@@ -321,20 +323,6 @@ impl StairPlan {
 }
 
 impl Dungeon {
-    /// Whether [`Dungeon::compile`] generates an exterior wall on this side of a floor: the map
-    /// generates them, nothing is authored on that side and no floor across it is within a step.
-    /// Read-only views can draw these walls without compiling the map.
-    pub fn generates_exterior_wall(&self, cell: Cell, side: Side) -> bool {
-        self.exterior_walls()
-            && self.boundaries().get(&cell.edge(side)).is_none()
-            && cell
-                .neighbor(side)
-                .into_iter()
-                .flat_map(|n| self.within_step(n))
-                .next()
-                .is_none()
-    }
-
     pub fn compile(&self) -> CompiledMap {
         let dimensions = self.dimensions();
         let mut links = BTreeMap::new();
@@ -375,35 +363,16 @@ impl Dungeon {
             for side in Side::ALL {
                 let edge = cell.edge(side);
                 let boundary = self.boundaries().get(&edge);
-                let mut candidates = cell
+                let candidates = cell
                     .neighbor(side)
                     .into_iter()
-                    .flat_map(|n| self.within_step(n))
-                    .peekable();
-                if candidates.peek().is_none() {
-                    if self.generates_exterior_wall(cell, side) {
-                        let block = boundary_blocks(edge, BoundaryKind::Wall, dimensions)[0];
-                        generated_walls.insert(edge, block.meters());
-                        let source = Obstruction::GeneratedWall(edge);
-                        solids.insert_flat(source, block);
-                        if let Some(grid) = exact_grid {
-                            let base = dimensions.height_mm10(edge.level());
-                            exact_solids.push((
-                                source,
-                                grid.block(
-                                    block,
-                                    base,
-                                    base + i64::from(dimensions.wall_height_mm) * 10,
-                                    1,
-                                ),
-                            ));
-                        }
-                    }
-                    continue;
-                }
+                    .flat_map(|n| self.within_step(n));
+                let mut joined = false;
+                let mut authored = boundary.is_some();
                 for (next, to) in candidates {
                     // Each face of a step keeps its own record; a level edge has one.
                     let other = self.boundaries().get(&next.edge(side.opposite()));
+                    authored |= other.is_some();
                     let faces = if cell.level <= next.level {
                         [boundary, other]
                     } else {
@@ -417,6 +386,7 @@ impl Dungeon {
                         .find(|b| b.kind == BoundaryKind::Door)
                         .map_or(Travel::Walk, |door| Travel::Door(door.id));
                     links.insert(LinkId::Neighbor(from, to), Link { from, to, travel });
+                    joined = true;
                     if next.level > cell.level
                         && travel == Travel::Walk
                         && [boundary, other]
@@ -425,6 +395,24 @@ impl Dungeon {
                             .all(|b| b.kind != BoundaryKind::Opening)
                     {
                         stepped_faces.push((from, to, side));
+                    }
+                }
+                if self.exterior_walls() && !joined && !authored {
+                    let block = boundary_blocks(edge, BoundaryKind::Wall, dimensions)[0];
+                    generated_walls.insert(edge, block.meters());
+                    let source = Obstruction::GeneratedWall(edge);
+                    solids.insert_flat(source, block);
+                    if let Some(grid) = exact_grid {
+                        let base = dimensions.height_mm10(edge.level());
+                        exact_solids.push((
+                            source,
+                            grid.block(
+                                block,
+                                base,
+                                base + i64::from(dimensions.wall_height_mm) * 10,
+                                1,
+                            ),
+                        ));
                     }
                 }
             }
@@ -580,6 +568,8 @@ impl Dungeon {
                         let from = self.floors()[&link.from];
                         let to = self.floors()[&link.to];
                         let ordinary = || {
+                            #[cfg(test)]
+                            let _walk = flat_support_trace::walk(id, *link);
                             collision.sweep(
                                 grade::walk_route(from, to, dimensions, layout.subdivisions())
                                     .points(),
