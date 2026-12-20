@@ -207,7 +207,7 @@ pub(super) fn widths(ui: &Ui) -> (f32, f32) {
 
 // A nudge replaces the displayed number, not the user's selection. Keep
 // both directed ends at the same field edge or decimal-relative position.
-fn write_adjusted_text(text: &mut String, cursor: &mut CCursorRange, adjusted: String) {
+pub(crate) fn write_adjusted_text(text: &mut String, cursor: &mut CCursorRange, adjusted: String) {
     if *text == adjusted {
         return;
     }
@@ -262,25 +262,48 @@ pub(super) fn stepper(
     preview: Option<Elevation>,
     enabled: bool,
 ) -> Option<Elevation> {
+    let next = |delta| {
+        preview
+            .and_then(|level| step(level, delta))
+            .filter(|&level| Some(level) != preview)
+    };
+    let (up, down) = (next(1), next(-1));
+    let selected = match arrow_buttons(
+        ui,
+        ["Increase elevation", "Decrease elevation"],
+        [enabled && up.is_some(), enabled && down.is_some()],
+    ) {
+        Some(1) => up,
+        Some(_) => down,
+        None => None,
+    };
+    if let Some(next) = selected {
+        *height = next;
+        refresh_stepper_draft(ui, field_id, next);
+        ui.ctx().request_repaint();
+    }
+    selected.or(preview)
+}
+
+/// An up and a down arrow button stacked in one row-height square, like a
+/// numeric spinner. Returns 1 or −1 for the arrow clicked this pass.
+pub(crate) fn arrow_buttons(ui: &mut Ui, names: [&str; 2], enabled: [bool; 2]) -> Option<i32> {
     // Both click targets share one ordinary toolbar row, like a numeric spinner.
     // Stacking two standard-height button widgets changes the canvas viewport.
     let row = ui.spacing().interact_size.y;
     let (id, slot) = ui.allocate_space(egui::Vec2::splat(row));
     let mut selected = None;
-    for (delta, upper, name) in [
-        (1, true, "Increase elevation"),
-        (-1, false, "Decrease elevation"),
-    ] {
-        let next = preview
-            .and_then(|level| step(level, delta))
-            .filter(|&level| Some(level) != preview);
+    for ((delta, upper), (name, enabled)) in [(1, true), (-1, false)]
+        .into_iter()
+        .zip(names.into_iter().zip(enabled))
+    {
         let mut rect = slot;
         if upper {
             rect.max.y = slot.center().y - 0.5;
         } else {
             rect.min.y = slot.center().y + 0.5;
         }
-        let arrow = ui.add_enabled(enabled && next.is_some(), |ui: &mut Ui| {
+        let arrow = ui.add_enabled(enabled, |ui: &mut Ui| {
             let arrow = ui.interact(rect, id.with(delta), egui::Sense::CLICK);
             if ui.is_rect_visible(rect) {
                 let style = ui.style().interact(&arrow);
@@ -309,15 +332,10 @@ pub(super) fn stepper(
             egui::WidgetInfo::labeled(egui::WidgetType::Button, arrow.enabled(), name)
         });
         if arrow.on_hover_text(name).clicked() {
-            selected = next;
+            selected = Some(delta);
         }
     }
-    if let Some(next) = selected {
-        *height = next;
-        refresh_stepper_draft(ui, field_id, next);
-        ui.ctx().request_repaint();
-    }
-    selected.or(preview)
+    selected
 }
 
 // An accessible button click can leave the field focused. Record the

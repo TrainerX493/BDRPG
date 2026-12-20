@@ -1,7 +1,7 @@
 //! The Grimrock 2-style workspace: Project and Brushes on the left, the Map View in the centre,
 //! and Preview, Inspector and Diagnostics on the right.
 mod diagnostics;
-mod elevation;
+pub(crate) mod elevation;
 mod inventory;
 mod tabs;
 

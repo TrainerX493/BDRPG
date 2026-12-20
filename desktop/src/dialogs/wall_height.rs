@@ -1,12 +1,22 @@
 use super::{Dialog, MapId};
+use crate::workspace::elevation::{arrow_buttons, write_adjusted_text};
 use crate::Editor;
 use bdrpg::metrics::{Dimensions, MAX_DIMENSION_MM};
-use bevy_egui::egui::{self, Context, Modal, TextEdit};
+use bevy_egui::egui::{
+    self, accesskit,
+    text::{CCursor, CCursorRange},
+    text_edit::TextEditState,
+    Context, Id, Key, Modal, Modifiers, Response, TextEdit, Ui,
+};
 
 const TENTHS_HINT: &str =
     "Use a height in tenths in the range above, or turn on Exact height for hundredths.";
 const EXACT_HINT: &str = "Use a height in the range above, with no more than two decimal places.";
 const EXACT_LABEL: &str = "Exact height (same switch as Brushes)";
+const FIELD: &str = "Height (floor scale)";
+const HELP: &str = "Drag or type a height. Up and Down adjust it by 0.1.";
+/// Up, Down and the arrows move by one elevation step, 0.1, as in the floor field.
+const NUDGE: i64 = 10;
 const LOCKED: &str =
     "This map’s wall height is between tenths. Apply a height in tenths to turn off Exact height.";
 
@@ -137,6 +147,200 @@ fn hundredths_at_least(dims: Dimensions, mm: u32, step: u32) -> u32 {
     u32::try_from(h).unwrap_or(u32::MAX)
 }
 
+/// The typed height moved by `delta` steps of 0.1 and kept in range, as the floor field
+/// nudges. None while the typed height is refused, so a nudge never falls back to an old one.
+fn nudged(dims: Dimensions, text: &str, exact: bool, delta: i64) -> Option<u32> {
+    entered(dims, text, exact)?;
+    let (low, high) = limits(dims, exact)?;
+    let next = (i64::from(parse(text)?) + NUDGE * delta).clamp(low.into(), high.into());
+    u32::try_from(next).ok()
+}
+
+/// A dragged value on the floor scale, snapped to the precision in use and kept in range.
+fn dragged(dims: Dimensions, exact: bool, value: f64) -> Option<u32> {
+    let step = f64::from(step(dims, exact));
+    let (low, high) = limits(dims, exact)?;
+    let snapped = ((value * 100.0) / step).round() * step;
+    Some(snapped.clamp(f64::from(low), f64::from(high)) as u32)
+}
+
+/// Replace the draft, keeping a focused field's caret and selection where the floor field does.
+fn set_text(ui: &Ui, id: Id, text: &mut String, hundredths: u32) {
+    let adjusted = format(hundredths);
+    match TextEditState::load(ui.ctx(), id)
+        .and_then(|state| state.cursor.char_range().map(|cursor| (state, cursor)))
+    {
+        Some((mut state, mut cursor)) => {
+            write_adjusted_text(text, &mut cursor, adjusted);
+            state.cursor.set_char_range(Some(cursor));
+            state.store(ui.ctx(), id);
+        }
+        None => *text = adjusted,
+    }
+}
+
+/// Accessibility nudges and values use the 0.1 step, not DragValue's finer drag speed.
+fn take_accesskit_adjustments(ui: &Ui, id: Id, dims: Dimensions, exact: bool, text: &mut String) {
+    use accesskit::{Action, ActionData, ActionRequest};
+    let mut wanted = None;
+    ui.input_mut(|input| {
+        input.events.retain(|event| {
+            let egui::Event::AccessKitActionRequest(ActionRequest {
+                action,
+                target_node,
+                data,
+                ..
+            }) = event
+            else {
+                return true;
+            };
+            if *target_node != id.accesskit_id() {
+                return true;
+            }
+            let current = wanted.map(format).unwrap_or_else(|| text.clone());
+            match (action, data) {
+                (Action::Increment, _) => wanted = nudged(dims, &current, exact, 1).or(wanted),
+                (Action::Decrement, _) => wanted = nudged(dims, &current, exact, -1).or(wanted),
+                (Action::SetValue, Some(ActionData::NumericValue(value))) => {
+                    let typed = value.to_string();
+                    if entered(dims, &typed, exact).is_some() {
+                        wanted = parse(&typed).or(wanted);
+                    }
+                }
+                _ => return true,
+            }
+            false
+        });
+    });
+    if let Some(hundredths) = wanted {
+        set_text(ui, id, text, hundredths);
+    }
+}
+
+/// The height field, like the floor elevation field: drag it or click to type, and while
+/// typing Up and Down adjust the height by 0.1. A refused height stays as typed text.
+fn height_field(ui: &mut Ui, dims: Dimensions, exact: bool, text: &mut String) -> Response {
+    let id = ui.next_auto_id();
+    take_accesskit_adjustments(ui, id, dims, exact, text);
+    let editing = ui.is_enabled()
+        && ui.memory_mut(|mem| {
+            mem.interested_in_focus(id, ui.layer_id());
+            mem.has_focus(id)
+        });
+    if editing {
+        let delta = ui.input_mut(|input| {
+            i64::from(input.count_and_consume_key(Modifiers::NONE, Key::ArrowUp) as u32)
+                - i64::from(input.count_and_consume_key(Modifiers::NONE, Key::ArrowDown) as u32)
+        });
+        if let Some(next) = (delta != 0)
+            .then(|| nudged(dims, text, exact, delta))
+            .flatten()
+        {
+            set_text(ui, id, text, next);
+        }
+        let started = ui.data_mut(|data| {
+            let was = data.get_temp::<bool>(id.with("editing")).is_some();
+            data.insert_temp(id.with("editing"), true);
+            !was
+        });
+        if started {
+            // Tab or a click on the dragged value starts typing with the whole number selected.
+            let mut state = TextEditState::load(ui.ctx(), id).unwrap_or_default();
+            state.cursor.set_char_range(Some(CCursorRange::two(
+                CCursor::new(0),
+                CCursor::new(text.chars().count()),
+            )));
+            state.store(ui.ctx(), id);
+        }
+    }
+    if !editing {
+        ui.data_mut(|data| data.remove::<bool>(id.with("editing")));
+    }
+    let valid = entered(dims, text, exact).and_then(|_| parse(text));
+    let widget = match valid.filter(|_| !editing) {
+        Some(hundredths) => {
+            let mut value = f64::from(hundredths) / 100.0;
+            let (low, high) = limits(dims, exact).unwrap_or((hundredths, hundredths));
+            let decimals = if step(dims, exact) == 10 { 1 } else { 2 };
+            let widget = ui.add(
+                egui::DragValue::new(&mut value)
+                    .speed(0.01)
+                    .fixed_decimals(decimals)
+                    .range(f64::from(low) / 100.0..=f64::from(high) / 100.0)
+                    .custom_formatter(|value, _| format((value * 100.0).round() as u32))
+                    .custom_parser(|text| parse(text).map(|h| f64::from(h) / 100.0)),
+            );
+            if value != f64::from(hundredths) / 100.0 {
+                if let Some(next) = dragged(dims, exact, value) {
+                    *text = format(next);
+                }
+            } else if widget.clicked() {
+                // Type over the number as shown, such as 1.2 for a typed 1.20.
+                *text = format(hundredths);
+            }
+            widget
+        }
+        None => {
+            let widget = ui.add(
+                TextEdit::singleline(text)
+                    .id(id)
+                    .margin(ui.spacing().button_padding)
+                    .min_size(ui.spacing().interact_size)
+                    .desired_width(
+                        ui.spacing().interact_size.x - 2.0 * ui.spacing().button_padding.x,
+                    )
+                    .font(ui.style().drag_value_text_style.clone()),
+            );
+            let shown = parse(text)
+                .or_else(|| hundredths(dims, dims.wall_height_mm))
+                .unwrap_or(0);
+            widget.widget_info(|| {
+                egui::WidgetInfo::drag_value(ui.is_enabled(), f64::from(shown) / 100.0)
+            });
+            ui.ctx().accesskit_node_builder(id, |node| {
+                node.add_action(accesskit::Action::SetValue);
+                node.add_action(accesskit::Action::Increment);
+                node.add_action(accesskit::Action::Decrement);
+            });
+            widget
+        }
+    }
+    .on_hover_text(HELP);
+    ui.ctx().accesskit_node_builder(id, |node| {
+        node.set_label(FIELD);
+        if let Some((low, high)) = limits(dims, exact) {
+            node.set_min_numeric_value(f64::from(low) / 100.0);
+            node.set_max_numeric_value(f64::from(high) / 100.0);
+        }
+        node.set_numeric_value_step(NUDGE as f64 / 100.0);
+    });
+    widget
+}
+
+/// The field and its arrows, which step the typed height by 0.1 within range.
+fn height_row(ui: &mut Ui, dims: Dimensions, exact: bool, text: &mut String) {
+    ui.horizontal(|ui| {
+        ui.label(FIELD);
+        ui.spacing_mut().interact_size.x = 72.0;
+        let field = height_field(ui, dims, exact, text).id;
+        let current = parse(text);
+        let can = |delta| nudged(dims, text, exact, delta).filter(|&h| Some(h) != current);
+        let (up, down) = (can(1), can(-1));
+        let chosen = match arrow_buttons(
+            ui,
+            ["Increase height", "Decrease height"],
+            [up.is_some(), down.is_some()],
+        ) {
+            Some(1) => up,
+            Some(_) => down,
+            None => None,
+        };
+        if let Some(next) = chosen {
+            set_text(ui, field, text, next);
+        }
+    });
+}
+
 fn meters(mm: u32) -> String {
     format!("{}.{:03} m", mm / 1000, mm % 1000)
 }
@@ -186,9 +390,7 @@ pub(super) fn show(
                 meters(dims.wall_height_mm)
             ));
         }
-        let label = ui.label("Height (floor scale)");
-        ui.add(TextEdit::singleline(&mut draft.text))
-            .labelled_by(label.id);
+        height_row(ui, dims, exact, &mut draft.text);
         let choice = ui
             .add_enabled(!fine, egui::Checkbox::new(&mut exact, EXACT_LABEL))
             .on_disabled_hover_text(LOCKED);
@@ -315,7 +517,7 @@ fn only_explicit_apply_changes_the_named_map() {
     let mut h =
         Harness::builder().build_ui_state(|ui, editor| super::show(ui.ctx(), editor, None), editor);
     h.run();
-    h.get_by_role(Role::TextInput).click();
+    h.get_by_role_and_label(Role::SpinButton, FIELD).click();
     h.run();
     h.key_press(Key::Enter);
     h.run_steps(12);
@@ -491,9 +693,11 @@ fn inspector_button_opens_named_wall_height_dialog_and_applies_one_revision() {
         );
         assert!(h.query_by_label(name.as_str()).is_some());
 
-        h.get_by_role(Role::TextInput).click();
+        h.get_by_role_and_label(Role::SpinButton, FIELD).click();
         h.run();
-        assert!(h.get_by_role(Role::TextInput).is_focused());
+        assert!(h
+            .get_by_role_and_label(Role::SpinButton, FIELD)
+            .is_focused());
         h.key_press(Key::End);
         for _ in 0..5 {
             h.key_press(Key::Backspace);
@@ -671,9 +875,11 @@ fn wall_height_apply_and_keyboard_history_follow_the_open_map() {
     h.get_by_role_and_label(Role::Button, change).click();
     h.run();
     draft(&h, "1.2");
-    h.get_by_role(Role::TextInput).click();
+    h.get_by_role_and_label(Role::SpinButton, FIELD).click();
     h.run();
-    assert!(h.get_by_role(Role::TextInput).is_focused());
+    assert!(h
+        .get_by_role_and_label(Role::SpinButton, FIELD)
+        .is_focused());
     h.key_press(Key::End);
     for _ in 0..5 {
         h.key_press(Key::Backspace);
@@ -810,7 +1016,7 @@ fn a_wall_between_hundredths_waits_for_a_new_height() {
     assert!(option.accesskit_node().is_disabled());
     assert_eq!(option.accesskit_node().toggled(), Some(Toggled::True));
 
-    h.get_by_role(Role::TextInput).click();
+    h.get_by_role_and_label(Role::SpinButton, FIELD).click();
     h.run();
     h.event(egui::Event::Text("1.55".into()));
     h.run();
@@ -861,4 +1067,229 @@ fn exact_height_resets_when_another_project_opens() {
     editor.exact_paint_height = true;
     editor.replace_session(editor_model::Session::create(&temp.path().join("other")).unwrap());
     assert!(!editor.exact_paint_height);
+}
+
+#[test]
+fn nudges_and_drags_follow_the_floor_field() {
+    let dims = Dimensions::default();
+    // 0.1 steps, kept in range, never from a refused height.
+    assert_eq!(nudged(dims, "1.2", false, 1), Some(130));
+    assert_eq!(nudged(dims, "1.35", true, -1), Some(125));
+    assert_eq!(nudged(dims, "0.9", false, -1), Some(90));
+    assert_eq!(nudged(dims, "0.89", true, -1), Some(89));
+    assert_eq!(nudged(dims, "39.95", true, 1), Some(4000));
+    assert_eq!(nudged(dims, "1.35", false, 1), None);
+    assert_eq!(nudged(dims, "", true, 1), None);
+    assert_eq!(nudged(dims, "0.8", false, 1), None);
+    // A drag snaps to the precision in use.
+    assert_eq!(dragged(dims, false, 1.26), Some(130));
+    assert_eq!(dragged(dims, true, 1.26), Some(126));
+    assert_eq!(dragged(dims, false, 0.2), Some(90));
+    let coarse = Dimensions {
+        elevation_mm: 333,
+        ..dims
+    };
+    assert_eq!(dragged(coarse, true, 1.04), Some(100));
+    let fives = Dimensions {
+        elevation_mm: 5,
+        ..dims
+    };
+    assert_eq!(nudged(fives, "44.02", true, 1), Some(4412));
+    assert_eq!(dragged(fives, true, 44.03), Some(4404));
+}
+
+#[cfg(test)]
+fn field_harness(
+    text: &str,
+    exact: bool,
+) -> (tempfile::TempDir, egui_kittest::Harness<'static, Editor>) {
+    let temp = tempfile::tempdir().unwrap();
+    let mut editor = crate::shortcuts::tests::editor(temp.path());
+    editor.exact_paint_height = exact;
+    let map = editor.session.map_id();
+    super::ask_wall_height(&mut editor, map);
+    let Some(Dialog::WallHeight(draft)) = editor.dialog.as_mut() else {
+        panic!("expected the wall height dialog");
+    };
+    draft.text = text.into();
+    let mut h = egui_kittest::Harness::builder()
+        .build_ui_state(|ui, editor| super::show(ui.ctx(), editor, None), editor);
+    h.run();
+    (temp, h)
+}
+
+#[cfg(test)]
+fn draft_text(h: &egui_kittest::Harness<'_, Editor>) -> String {
+    match h.state().dialog.as_ref() {
+        Some(Dialog::WallHeight(draft)) => draft.text.clone(),
+        _ => panic!("the wall height dialog must stay open"),
+    }
+}
+
+#[test]
+fn up_and_down_adjust_the_typed_height_by_a_tenth() {
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::Queryable;
+
+    for (start, exact, keys, expected) in [
+        ("1.2", false, &[Key::ArrowUp][..], "1.3"),
+        ("1.2", false, &[Key::ArrowDown, Key::ArrowDown][..], "1.0"),
+        ("1.35", true, &[Key::ArrowUp][..], "1.45"),
+        ("0.9", false, &[Key::ArrowDown][..], "0.9"),
+        ("39.9", false, &[Key::ArrowUp; 3][..], "40.0"),
+        ("1.35", false, &[Key::ArrowUp][..], "1.35"),
+    ] {
+        let (_temp, mut h) = field_harness(start, exact);
+        h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+        h.run();
+        assert!(h
+            .get_by_role_and_label(Role::SpinButton, FIELD)
+            .is_focused());
+        for &key in keys {
+            h.key_press(key);
+            h.run();
+        }
+        assert_eq!(draft_text(&h), expected, "{start} exact={exact} {keys:?}");
+        assert_eq!(
+            h.state()
+                .session
+                .map()
+                .dungeon()
+                .dimensions()
+                .wall_height_mm,
+            3000,
+            "only Apply changes the wall"
+        );
+    }
+}
+
+#[test]
+fn the_arrows_step_the_height_and_stop_at_the_range() {
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::{NodeT, Queryable};
+
+    let (_temp, mut h) = field_harness("1.2", false);
+    h.get_by_role_and_label(Role::Button, "Increase height")
+        .click();
+    h.run();
+    assert_eq!(draft_text(&h), "1.3");
+    h.get_by_role_and_label(Role::Button, "Decrease height")
+        .click();
+    h.run();
+    h.get_by_role_and_label(Role::Button, "Decrease height")
+        .click();
+    h.run();
+    assert_eq!(draft_text(&h), "1.1");
+    h.get_by_role_and_label(Role::Button, "Apply").click();
+    h.run();
+    assert_eq!(
+        h.state()
+            .session
+            .map()
+            .dungeon()
+            .dimensions()
+            .wall_height_mm,
+        2750
+    );
+
+    let (_temp, h) = field_harness("0.9", false);
+    let down = h.get_by_role_and_label(Role::Button, "Decrease height");
+    assert!(down.accesskit_node().is_disabled());
+    let (_temp, h) = field_harness("1.35", false);
+    for name in ["Increase height", "Decrease height"] {
+        let arrow = h.get_by_role_and_label(Role::Button, name);
+        assert!(
+            arrow.accesskit_node().is_disabled(),
+            "a refused height has no arrows"
+        );
+    }
+}
+
+#[test]
+fn accessibility_steps_use_a_tenth_and_refuse_finer_values() {
+    use egui::accesskit::{Action, ActionData, ActionRequest, Role};
+    use egui_kittest::kittest::{NodeT, Queryable};
+
+    let (_temp, mut h) = field_harness("1.2", false);
+    let field = h.get_by_role_and_label(Role::SpinButton, FIELD);
+    assert_eq!(field.accesskit_node().numeric_value_step(), Some(0.1));
+    let (target_node, target_tree) = field.accesskit_node().locate();
+    let request = |action, data| {
+        egui::Event::AccessKitActionRequest(ActionRequest {
+            action,
+            target_node,
+            target_tree,
+            data,
+        })
+    };
+    h.event(request(Action::Increment, None));
+    h.run();
+    assert_eq!(draft_text(&h), "1.3");
+    h.event(request(
+        Action::SetValue,
+        Some(ActionData::NumericValue(1.35)),
+    ));
+    h.run();
+    assert_eq!(draft_text(&h), "1.3", "tenths refuse 1.35");
+    h.event(request(
+        Action::SetValue,
+        Some(ActionData::NumericValue(1.6)),
+    ));
+    h.run();
+    assert_eq!(draft_text(&h), "1.6");
+    h.event(request(Action::Decrement, None));
+    h.run();
+    assert_eq!(draft_text(&h), "1.5");
+}
+
+#[test]
+fn dragging_the_height_snaps_to_tenths_until_apply() {
+    use egui::accesskit::Role;
+    use egui::{Event, Modifiers, PointerButton};
+    use egui_kittest::kittest::{NodeT, Queryable};
+
+    for (exact, whole_tenth) in [(false, true), (true, false)] {
+        let (_temp, mut h) = field_harness("1.2", exact);
+        let start = h
+            .get_by_role_and_label(Role::SpinButton, FIELD)
+            .rect()
+            .center();
+        h.event(Event::PointerMoved(start));
+        h.event(Event::PointerButton {
+            pos: start,
+            button: PointerButton::Primary,
+            pressed: true,
+            modifiers: Modifiers::NONE,
+        });
+        h.run();
+        let mut pos = start;
+        for _ in 0..13 {
+            pos.x += 3.0;
+            h.event(Event::PointerMoved(pos));
+            h.run();
+        }
+        h.event(Event::PointerButton {
+            pos,
+            button: PointerButton::Primary,
+            pressed: false,
+            modifiers: Modifiers::NONE,
+        });
+        h.run();
+        let dragged = parse(&draft_text(&h)).unwrap();
+        assert!(dragged > 120, "exact={exact}: {dragged}");
+        if whole_tenth {
+            assert_eq!(dragged % 10, 0, "a drag in tenths lands on a tenth");
+        }
+        assert_eq!(
+            h.state()
+                .session
+                .map()
+                .dungeon()
+                .dimensions()
+                .wall_height_mm,
+            3000,
+            "a drag is only a draft"
+        );
+        assert!(!h.get_by_label("Apply").accesskit_node().is_disabled());
+    }
 }
