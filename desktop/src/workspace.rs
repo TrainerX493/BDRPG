@@ -948,7 +948,9 @@ fn inspector(ui: &mut egui::Ui, editor: &mut Editor) -> Option<inventory::TileEd
 }
 
 /// The width of Add map's small + button beside Map List and Outliner. The
-/// zoom buttons use it so both glyphs give the same size as that button.
+/// zoom buttons use it as their minimum, so a font whose − is narrower than
+/// its + still gives both buttons Add map's size. In the bundled font the two
+/// glyphs match and this changes nothing.
 fn add_map_button_width(ui: &egui::Ui) -> f32 {
     let font = egui::TextStyle::Button.resolve(ui.style());
     ui.fonts_mut(|fonts| fonts.glyph_width(&font, '+')) + 2. * ui.spacing().button_padding.x

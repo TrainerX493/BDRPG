@@ -179,7 +179,10 @@ const FIELD_SIZED_FOR: &str = "-12.00";
 
 // A wrapped toolbar moves the grid under a press that commits a height.
 // The field fits −12.00, which covers every editable height in either mode,
-// and grows only to show a wider read-only height. The band label stays wide enough for any
+// so its width is fixed while you paint. It grows only to show a read-only
+// height wider than that (beyond about ±1000, or ±100.00 between tenths, far
+// past any real map); leaving such a height can rewrap the toolbar once, an
+// accepted edge case (#263 R1 L3). The band label stays wide enough for any
 // signed band.
 pub(super) fn widths(ui: &Ui, height: Elevation) -> (f32, f32) {
     let width = |font: egui::FontId, text: String| {
