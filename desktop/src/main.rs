@@ -530,6 +530,10 @@ struct PipelinesPending(Arc<AtomicBool>);
 /// A frame drawn before a pipeline is ready can be all black. If the startup frames end before the
 /// last pipeline is ready, that black frame stayed on screen until the next wake-up: several
 /// seconds on slow shader compilers.
+///
+/// The flag is read after each main-world frame, so a pipeline first queued during the last
+/// requested frame would still wait for input or the wake-up. Today every pipeline is queued in
+/// the first frames, which the initial `true` covers.
 fn redraw_until_pipelines_are_ready(app: &mut App) {
     let pending = PipelinesPending(Arc::new(AtomicBool::new(true)));
     app.insert_resource(pending.clone())
@@ -546,7 +550,9 @@ fn note_pending_pipelines(
     cache: Res<bevy::render::render_resource::PipelineCache>,
     pending: Res<PipelinesPending>,
 ) {
-    // A pipeline whose shader failed leaves this set, so a broken shader can't keep this busy.
+    // A pipeline that failed to compile leaves this set, but one whose shader or import hasn't
+    // loaded stays in it and is retried every frame. Such a pipeline would keep the editor
+    // redrawing; none does today, and idle CPU is part of #248's evidence.
     let waiting = cache.waiting_pipelines().next().is_some();
     pending.0.store(waiting, Ordering::Relaxed);
 }
