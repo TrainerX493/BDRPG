@@ -1,0 +1,196 @@
+source	import
+model/absent_high_word_proof.bend	Base (pinned)
+model/absent_high_word_proof.bend	model/domain.bend
+model/absent_high_word_proof.bend	model/fast_literal_statements.bend
+model/absent_high_word_proof.bend	model/proof_identity.bend
+model/absent_high_word_proof.bend	model/witnesses.bend
+model/absent_high_word_proof.bend	model/prior_r3/identity_helpers.bend
+model/authored_bridge_proof.bend	Base (pinned)
+model/authored_bridge_proof.bend	model/authored_equalities.bend
+model/authored_bridge_proof.bend	model/geometry_equalities.bend
+model/authored_bridge_proof.bend	model/full_geometry_proof.bend
+model/authored_bridge_proof.bend	model/authored_congruence.bend
+model/authored_bridge_proof.bend	model/domain.bend
+model/authored_congruence.bend	Base (pinned)
+model/authored_congruence.bend	model/domain.bend
+model/authored_congruence.bend	model/reference.bend
+model/authored_congruence.bend	model/authored_word_refinement.bend
+model/authored_congruence.bend	model/prior_r3/port.bend
+model/authored_congruence.bend	model/prior_r3/reference.bend
+model/authored_congruence.bend	model/word_geometry.bend
+model/authored_equalities.bend	Base (pinned)
+model/authored_equalities.bend	model/domain.bend
+model/authored_equalities.bend	model/reference.bend
+model/authored_equalities.bend	model/authored_word_refinement.bend
+model/authored_word_refinement.bend	Base (pinned)
+model/authored_word_refinement.bend	model/prior_r3/port.bend
+model/authored_word_refinement.bend	model/domain.bend
+model/authored_word_refinement.bend	model/reference.bend
+model/authored_word_refinement.bend	model/word_geometry.bend
+model/domain.bend	Base (pinned)
+model/domain.bend	model/prior_r3/port.bend
+model/fast_adapter_proof.bend	Base (pinned)
+model/fast_adapter_proof.bend	model/fast_statements.bend
+model/fast_adapter_proof.bend	model/domain.bend
+model/fast_adapter_proof.bend	model/reference.bend
+model/fast_adapter_proof.bend	model/subject.bend
+model/fast_adapter_proof.bend	model/authored_word_refinement.bend
+model/fast_adapter_proof.bend	model/statements.bend
+model/fast_adapter_proof.bend	model/universal_proof.bend
+model/fast_adapter_proof.bend	model/authored_equalities.bend
+model/fast_adapter_proof.bend	model/authored_bridge_proof.bend
+model/fast_literal_statements.bend	Base (pinned)
+model/fast_literal_statements.bend	model/domain.bend
+model/fast_literal_statements.bend	model/reference.bend
+model/fast_literal_statements.bend	model/subject.bend
+model/fast_literal_statements.bend	model/witnesses.bend
+model/fast_literal_statements.bend	model/authored_word_refinement.bend
+model/fast_positive_proof.bend	Base (pinned)
+model/fast_positive_proof.bend	model/fast_literal_statements.bend
+model/fast_positive_proof.bend	model/fast_statements.bend
+model/fast_positive_proof.bend	model/fast_adapter_proof.bend
+model/fast_positive_proof.bend	model/fast_witness_values.bend
+model/fast_positive_proof.bend	model/absent_high_word_proof.bend
+model/fast_positive_proof.bend	model/domain.bend
+model/fast_positive_proof.bend	model/reference.bend
+model/fast_positive_proof.bend	model/subject.bend
+model/fast_positive_proof.bend	model/witnesses.bend
+model/fast_positive_proof.bend	model/authored_word_refinement.bend
+model/fast_statements.bend	Base (pinned)
+model/fast_statements.bend	model/domain.bend
+model/fast_statements.bend	model/reference.bend
+model/fast_statements.bend	model/subject.bend
+model/fast_statements.bend	model/authored_word_refinement.bend
+model/fast_witness_propositions.bend	Base (pinned)
+model/fast_witness_propositions.bend	model/domain.bend
+model/fast_witness_propositions.bend	model/witnesses.bend
+model/fast_witness_propositions.bend	model/authored_word_refinement.bend
+model/fast_witness_values.bend	Base (pinned)
+model/fast_witness_values.bend	model/fast_witness_propositions.bend
+model/full_geometry_proof.bend	Base (pinned)
+model/full_geometry_proof.bend	model/geometry_equalities.bend
+model/full_geometry_proof.bend	model/unit_equivalence_proof.bend
+model/full_geometry_proof.bend	model/zero_far_transport.bend
+model/full_geometry_proof.bend	model/prior_r3/port.bend
+model/geometry_equalities.bend	Base (pinned)
+model/geometry_equalities.bend	model/prior_r3/port.bend
+model/geometry_equalities.bend	model/prior_r3/reference.bend
+model/geometry_equalities.bend	model/word_geometry.bend
+model/nat_threshold_helpers.bend	Base (pinned)
+model/prior_r3/axis_bridge.bend	Base (pinned)
+model/prior_r3/commit_from_bucket.bend	Base (pinned)
+model/prior_r3/commit_from_bucket.bend	model/prior_r3/port.bend
+model/prior_r3/commit_from_bucket.bend	model/prior_r3/reference.bend
+model/prior_r3/commit_from_bucket.bend	model/prior_r3/subject.bend
+model/prior_r3/commit_from_bucket.bend	model/prior_r3/identity_helpers.bend
+model/prior_r3/emit_bucket.bend	Base (pinned)
+model/prior_r3/emit_bucket.bend	model/prior_r3/port.bend
+model/prior_r3/emit_bucket.bend	model/prior_r3/reference.bend
+model/prior_r3/emit_bucket.bend	model/prior_r3/subject.bend
+model/prior_r3/emit_bucket.bend	model/prior_r3/identity_helpers.bend
+model/prior_r3/emit_bucket.bend	model/prior_r3/index_link.bend
+model/prior_r3/identity_helpers.bend	Base (pinned)
+model/prior_r3/identity_helpers.bend	model/prior_r3/port.bend
+model/prior_r3/index_link.bend	Base (pinned)
+model/prior_r3/index_link.bend	model/prior_r3/port.bend
+model/prior_r3/index_link.bend	model/prior_r3/reference.bend
+model/prior_r3/index_link.bend	model/prior_r3/subject.bend
+model/prior_r3/index_link.bend	model/prior_r3/identity_helpers.bend
+model/prior_r3/nat_cardinal.bend	Base (pinned)
+model/prior_r3/nat_cardinal.bend	model/prior_r3/port.bend
+model/prior_r3/nat_cardinal.bend	model/prior_r3/reference.bend
+model/prior_r3/nat_cardinal.bend	model/prior_r3/subject.bend
+model/prior_r3/port.bend	Base (pinned)
+model/prior_r3/reference.bend	Base (pinned)
+model/prior_r3/reference.bend	model/prior_r3/port.bend
+model/prior_r3/row_table.bend	Base (pinned)
+model/prior_r3/row_table.bend	model/prior_r3/port.bend
+model/prior_r3/row_table.bend	model/prior_r3/reference.bend
+model/prior_r3/row_table.bend	model/prior_r3/subject.bend
+model/prior_r3/row_table.bend	model/prior_r3/identity_helpers.bend
+model/prior_r3/row_table.bend	model/prior_r3/emit_bucket.bend
+model/prior_r3/row_table.bend	model/prior_r3/nat_cardinal.bend
+model/prior_r3/row_table.bend	model/prior_r3/site_offers.bend
+model/prior_r3/site_offers.bend	Base (pinned)
+model/prior_r3/site_offers.bend	model/prior_r3/port.bend
+model/prior_r3/site_offers.bend	model/prior_r3/reference.bend
+model/prior_r3/site_offers.bend	model/prior_r3/subject.bend
+model/prior_r3/site_offers.bend	model/prior_r3/index_link.bend
+model/prior_r3/site_offers.bend	model/prior_r3/emit_bucket.bend
+model/prior_r3/site_offers.bend	model/prior_r3/nat_cardinal.bend
+model/prior_r3/site_offers.bend	model/prior_r3/axis_bridge.bend
+model/prior_r3/source_head.bend	Base (pinned)
+model/prior_r3/source_head.bend	model/prior_r3/port.bend
+model/prior_r3/source_head.bend	model/prior_r3/reference.bend
+model/prior_r3/source_head.bend	model/prior_r3/identity_helpers.bend
+model/prior_r3/source_head.bend	model/prior_r3/index_link.bend
+model/prior_r3/source_head.bend	model/prior_r3/emit_bucket.bend
+model/prior_r3/subject.bend	Base (pinned)
+model/prior_r3/subject.bend	model/prior_r3/port.bend
+model/prior_r3/table_exact.bend	Base (pinned)
+model/prior_r3/table_exact.bend	model/prior_r3/port.bend
+model/prior_r3/table_exact.bend	model/prior_r3/reference.bend
+model/prior_r3/table_exact.bend	model/prior_r3/subject.bend
+model/prior_r3/table_exact.bend	model/prior_r3/identity_helpers.bend
+model/prior_r3/table_exact.bend	model/prior_r3/emit_bucket.bend
+model/prior_r3/table_exact.bend	model/prior_r3/row_table.bend
+model/prior_r3/table_exact.bend	model/prior_r3/source_head.bend
+model/proof_apply.bend	Base (pinned)
+model/proof_apply.bend	model/domain.bend
+model/proof_apply.bend	model/reference.bend
+model/proof_apply.bend	model/subject.bend
+model/proof_apply.bend	model/proof_identity.bend
+model/proof_apply.bend	model/proof_wing.bend
+model/proof_apply.bend	model/prior_r3/port.bend
+model/proof_apply.bend	model/prior_r3/subject.bend
+model/proof_apply.bend	model/prior_r3/reference.bend
+model/proof_apply.bend	model/prior_r3/identity_helpers.bend
+model/proof_identity.bend	Base (pinned)
+model/proof_identity.bend	model/domain.bend
+model/proof_identity.bend	model/subject.bend
+model/proof_identity.bend	model/prior_r3/identity_helpers.bend
+model/proof_identity.bend	model/prior_r3/port.bend
+model/proof_wing.bend	Base (pinned)
+model/proof_wing.bend	model/domain.bend
+model/proof_wing.bend	model/reference.bend
+model/proof_wing.bend	model/proof_identity.bend
+model/proof_wing.bend	model/prior_r3/port.bend
+model/proof_wing.bend	model/prior_r3/reference.bend
+model/proof_wing.bend	model/prior_r3/subject.bend
+model/proof_wing.bend	model/prior_r3/identity_helpers.bend
+model/proof_wing.bend	model/prior_r3/table_exact.bend
+model/proof_wing.bend	model/prior_r3/commit_from_bucket.bend
+model/reference.bend	Base (pinned)
+model/reference.bend	model/prior_r3/port.bend
+model/reference.bend	model/prior_r3/reference.bend
+model/reference.bend	model/domain.bend
+model/statements.bend	Base (pinned)
+model/statements.bend	model/domain.bend
+model/statements.bend	model/reference.bend
+model/statements.bend	model/subject.bend
+model/subject.bend	Base (pinned)
+model/subject.bend	model/prior_r3/port.bend
+model/subject.bend	model/prior_r3/subject.bend
+model/subject.bend	model/domain.bend
+model/unit_equivalence_proof.bend	Base (pinned)
+model/unit_equivalence_proof.bend	model/geometry_equalities.bend
+model/unit_equivalence_proof.bend	model/word_geometry.bend
+model/unit_equivalence_proof.bend	model/prior_r3/port.bend
+model/unit_equivalence_proof.bend	model/prior_r3/reference.bend
+model/unit_equivalence_proof.bend	model/prior_r3/nat_cardinal.bend
+model/unit_equivalence_proof.bend	model/prior_r3/axis_bridge.bend
+model/universal_proof.bend	Base (pinned)
+model/universal_proof.bend	model/statements.bend
+model/universal_proof.bend	model/proof_apply.bend
+model/witnesses.bend	Base (pinned)
+model/witnesses.bend	model/prior_r3/port.bend
+model/witnesses.bend	model/domain.bend
+model/word_geometry.bend	Base (pinned)
+model/word_geometry.bend	model/prior_r3/port.bend
+model/zero_far_transport.bend	Base (pinned)
+model/zero_far_transport.bend	model/prior_r3/port.bend
+model/zero_far_transport.bend	model/prior_r3/reference.bend
+model/zero_far_transport.bend	model/prior_r3/nat_cardinal.bend
+model/zero_far_transport.bend	model/prior_r3/axis_bridge.bend
+model/zero_far_transport.bend	model/nat_threshold_helpers.bend
+model/zero_far_transport.bend	model/word_geometry.bend
