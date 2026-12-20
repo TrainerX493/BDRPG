@@ -1,0 +1,8 @@
+{"t": 0.001, "event": "start", "argv": ["/usr/bin/sway", "-c", "HARNESS/sway.conf"], "pid": 11423}
+{"t": 0.06, "event": "start", "argv": ["WORKTREE/desktop/target/release/bdrpg-editor", "RUN/project", "--map", "1", "--scale", "1"], "pid": 11427}
+{"t": 0.218, "event": "capture", "name": "01-gray", "colors": 6, "sha256": "3abec91d4010337ac818b6938117bef6366bcd06332f85c2c60f5a28787b0000"}
+{"t": 0.708, "event": "capture", "name": "02-black", "colors": 5, "sha256": "ac1026b75415f141637184f89ed2b790f8447a7d5059207b302e8fbe4425aa59"}
+{"t": 0.961, "event": "capture", "name": "03-editor", "colors": 362, "sha256": "71e4f7b3a379f3616e5c45aa48f6bbd60cb055cb0740e7059a0bab1fdf17bbd0"}
+{"t": 12.146, "event": "reaped", "pid": 11427, "status": -15}
+{"t": 12.149, "event": "reaped", "pid": 11423, "status": 0}
+{"t": 12.15, "event": "project unchanged", "value": true}

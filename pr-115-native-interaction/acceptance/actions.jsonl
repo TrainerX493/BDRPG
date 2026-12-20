@@ -1,0 +1,18 @@
+{"t": 0.001, "event": "start", "argv": ["/usr/bin/sway", "-c", "HARNESS/sway.conf"], "pid": 12314}
+{"t": 0.06, "event": "start", "argv": ["WORKTREE/desktop/target/release/bdrpg-editor", "RUN/project", "--map", "1", "--scale", "1", "--elevation", "0"], "pid": 12318}
+{"t": 2.875, "event": "capture", "name": "00-start", "colors": 244, "sha256": "57ca853682c73db5aa691d6c01e65eace05ce9b221b562855d8a5efcaa7396ad"}
+{"t": 2.875, "event": "click", "at": [91, 11]}
+{"t": 4.949, "event": "capture", "name": "01-view", "colors": 209, "sha256": "6997a9ca275dfa3e3acc14f57a357e7de1dc8b127f0c8eea645effb79c686ff4"}
+{"t": 4.95, "event": "move", "at": [140, 159]}
+{"t": 6.739, "event": "capture", "name": "02-hover-compare", "colors": 233, "sha256": "974053258d9dee3881e9cd160b8b999d90b2e8c9a26dc31db9f5c2956dceeac5"}
+{"t": 6.739, "event": "move", "at": [300, 159]}
+{"t": 8.512, "event": "capture", "name": "03-slide", "colors": 234, "sha256": "1451b29cab174c8f0bbc12c5d57bc43cb4e33c38fe242a9f705afe31a078805b"}
+{"t": 8.512, "event": "click", "at": [370, 159]}
+{"t": 10.43, "event": "capture", "name": "04-pick-gallery", "colors": 370, "sha256": "a33cfae568851be9c1c384ab9ace423bff38d132bb3c3490691e067097bc599b"}
+{"t": 10.431, "event": "click", "at": [458, 85]}
+{"t": 12.324, "event": "capture", "name": "05-show-off", "colors": 292, "sha256": "63cff28f781e2020bf57741dfbe93256314672e8cd6c8060252a1bbdf26fc10c"}
+{"t": 12.324, "event": "click", "at": [458, 85]}
+{"t": 14.239, "event": "capture", "name": "06-show-on", "colors": 367, "sha256": "3deea40990c631ce87d192a5190c56b99d84ebbae517ba9e6202e7fbfdff04e3"}
+{"t": 14.272, "event": "reaped", "pid": 12318, "status": -15}
+{"t": 14.275, "event": "reaped", "pid": 12314, "status": 0}
+{"t": 14.276, "event": "project unchanged", "value": true}
