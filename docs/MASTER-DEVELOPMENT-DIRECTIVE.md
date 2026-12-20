@@ -6,7 +6,7 @@ Act as the lead software architect, development coordinator, implementation engi
 
 Repository:
 
-`/home/trainerx493/Projects/BDRPG`
+[TrainerX493/BDRPG](https://github.com/TrainerX493/BDRPG)
 
 BendyDungeonMaker is a standalone, reusable 3D dungeon and world editor. It is intended initially for a cozy, non-combat exploration game, but must also support future traditional dungeon RPGs.
 
