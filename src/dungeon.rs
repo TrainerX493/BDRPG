@@ -510,6 +510,19 @@ impl UndoLog {
         self.past.len()
     }
 
+    #[cfg(all(
+        not(target_family = "wasm"),
+        feature = "retained-history-test-observer"
+    ))]
+    pub(crate) fn retained_snapshots_for_test(
+        &self,
+    ) -> (
+        impl ExactSizeIterator<Item = &Dungeon> + '_,
+        impl ExactSizeIterator<Item = &Dungeon> + '_,
+    ) {
+        (self.past.iter(), self.future.iter().rev())
+    }
+
     pub(crate) fn undo(&mut self, current: &mut Dungeon) -> bool {
         if let Some(previous) = self.past.pop_back() {
             self.future.push(current.restore(previous));
