@@ -1,0 +1,6 @@
+# Ordinary Map View pan
+
+- Clean source: `5313240d0e582446e7c036aa1f732152aad70ea4`, tree `e342f43f119c74ead4364f54273354dbe85fe972`. Stock Rust 1.100.1 locked debug binary, no remote feature, SHA-256 `daa230ba29457c98c366a301fd9c5f266295ef712ce168c8b04c5e308dbf1337`. The binary hash matches the independently captured Reload sequence.
+- Private headless Sway on Intel Iris Xe, GLES2 compositor, editor's default Intel Vulkan, Mesa 26.3.1-arch1.3. 1366×768 physical pixels, compositor scale 1.0, dark theme, grid on, map 1 Reload Trial, elevation 0. Synthetic fixture, Compare off, no Preview walk.
+- One compositor-delivered middle drag across Map View, from (500,350) to (605,390). No other editor input. The floor bounds shifted 105 pixels right and 40 down; grid pitch remained about 29.4 pixels (pixel-quantized readings 29.462 and 29.385). The captured status footer was pixel-identical: Revision 0, Saved. The unsaved test made no writes to the synthetic project file, and no Save or other operation was attempted.
+- `pan-before.png` and `pan-after.png` are whole native frames. `trace.json` records the input, measured displacement, and unchanged fixture; no physical pointer or touchpad was used. The private editor and compositor stopped after the capture.

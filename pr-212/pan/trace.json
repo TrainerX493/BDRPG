@@ -1,0 +1,115 @@
+[
+  {
+    "event": "ready",
+    "utc": "2026-12-20T05:52:32Z",
+    "physical_size": "1366x768",
+    "scale": 1,
+    "fixture": "Reload Trial",
+    "input": "private Sway virtual middle button",
+    "status_ocr": "Map 1: Reload Trial | Revision0 | Saved @ Playable from the start"
+  },
+  {
+    "event": "capture",
+    "utc": "2026-12-20T05:52:32Z",
+    "file": "pan-before.png",
+    "sha256": "c4fa805c6b0e827b182795d75644f2f46bd17e8d5f6bc64ab65bcdae741660b0"
+  },
+  {
+    "event": "middle_down",
+    "utc": "2026-12-20T05:52:32Z",
+    "xy": [
+      500,
+      350
+    ]
+  },
+  {
+    "event": "move",
+    "utc": "2026-12-20T05:52:32Z",
+    "xy": [
+      525,
+      360
+    ]
+  },
+  {
+    "event": "move",
+    "utc": "2026-12-20T05:52:33Z",
+    "xy": [
+      551,
+      370
+    ]
+  },
+  {
+    "event": "move",
+    "utc": "2026-12-20T05:52:33Z",
+    "xy": [
+      577,
+      380
+    ]
+  },
+  {
+    "event": "move",
+    "utc": "2026-12-20T05:52:33Z",
+    "xy": [
+      605,
+      390
+    ]
+  },
+  {
+    "event": "middle_up",
+    "utc": "2026-12-20T05:52:33Z",
+    "xy": [
+      605,
+      390
+    ]
+  },
+  {
+    "event": "capture",
+    "utc": "2026-12-20T05:52:34Z",
+    "file": "pan-after.png",
+    "sha256": "753bafb02b310f0e861cc02d38c5627d856daaeda0864552ff373355f808e794"
+  },
+  {
+    "event": "assertions",
+    "utc": "2026-12-20T05:52:34Z",
+    "floor_before": {
+      "floor_bbox": [
+        579,
+        363,
+        636,
+        449
+      ],
+      "floor_rgb": [
+        74,
+        70,
+        62
+      ],
+      "pitch": 29.462
+    },
+    "floor_after": {
+      "floor_bbox": [
+        684,
+        403,
+        741,
+        489
+      ],
+      "floor_rgb": [
+        74,
+        70,
+        62
+      ],
+      "pitch": 29.385
+    },
+    "shift_px": [
+      105,
+      40
+    ],
+    "footer_pixel_identical": true,
+    "status_ocr": "Map 1: Reload Trial | Revision0 | Saved @ Playable from the start"
+  },
+  {
+    "event": "closed",
+    "utc": "2026-12-20T05:52:34Z",
+    "fixture_unchanged": true,
+    "fixture_sha256": "c464592eff9442431284adcd197d153579cce23c939755b21cc06e324fe32576"
+  }
+]
