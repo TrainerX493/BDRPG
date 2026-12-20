@@ -566,3 +566,119 @@ fn inactive_peer_keeps_both_redos_across_other_maps_first_eviction_and_fork() {
     assert_eq!(session.last_revision, 54);
     assert!(session.unsaved());
 }
+
+#[test]
+fn all_twenty_legal_two_map_history_shuffles_match_authored_frames() {
+    let mut schedules = 0;
+    let mut a_undo_saw_clean = false;
+    let mut a_undo_saw_dirty = false;
+    // Each bit selects a map; three selections per map exhaust the legal shuffles.
+    for mask in (0u32..64).filter(|mask| mask.count_ones() == 3) {
+        schedules += 1;
+        let mut project = Project::default();
+        let a = FixtureMap::primary(&mut project);
+        let b = FixtureMap::add(
+            &mut project,
+            "Peer",
+            Dimensions {
+                wall_height_mm: 3_600,
+                door_height_mm: 2_350,
+                ..Dimensions::default()
+            },
+            (NodeId(19), Cell::new(-3, 2, 0)),
+        );
+        let maps = [a, b];
+        let changed_heights = [3_375, 3_925];
+        let mut session =
+            Session::new(project, PathBuf::new(), Some(maps[0].id), false, None).unwrap();
+        let expected = |map: &FixtureMap, label, wall_height_mm| {
+            let (id, cell) = map.floor;
+            IssuedFrame {
+                label: (map.id, label),
+                dungeon: Dungeon::default()
+                    .edited(&[
+                        Edit::SetDimensions(Dimensions {
+                            wall_height_mm,
+                            ..map.dimensions
+                        }),
+                        Edit::Paint(id, cell),
+                    ])
+                    .unwrap(),
+            }
+        };
+        let seeds = maps
+            .each_ref()
+            .map(|map| expected(map, 0, map.dimensions.wall_height_mm));
+        let first = (mask & 1) as usize;
+        let edited =
+            [0, 1].map(|i| expected(&maps[i], if i == first { 1 } else { 2 }, changed_heights[i]));
+        let check = |session: &Session,
+                     prefixes: [usize; 2],
+                     active: usize,
+                     step: usize,
+                     phase: &str| {
+            let checkpoint = format!("schedule {mask:06b}, step {step}, {phase}");
+            assert_eq!(session.map_id(), maps[active].id, "{checkpoint}");
+            assert_eq!(
+                session.last_revision,
+                prefixes.iter().filter(|&&prefix| prefix != 0).count() as u64,
+                "{checkpoint}: minted revisions",
+            );
+            assert_eq!(
+                session.unsaved(),
+                prefixes.iter().any(|prefix| matches!(prefix, 1 | 3)),
+                "{checkpoint}: Saved",
+            );
+            for i in 0..2 {
+                let seed = &seeds[i];
+                let changed = &edited[i];
+                match prefixes[i] {
+                    0 => {
+                        let map = &session.project().maps()[&maps[i].id];
+                        assert_eq!(map.dungeon(), &seed.dungeon, "{checkpoint}");
+                        assert_eq!(session.map_revision(maps[i].id), 0, "{checkpoint}");
+                        if let Some(labels) = session.revisions.get(&maps[i].id) {
+                            assert!(labels.undone.is_empty(), "{checkpoint}: ghost Undo labels");
+                            assert!(labels.redone.is_empty(), "{checkpoint}: ghost Redo labels");
+                        }
+                        assert!(!map.can_undo() && !map.can_redo(), "{checkpoint}");
+                        let (past, future) = map.retained_snapshots_for_test();
+                        assert_eq!((past.len(), future.len()), (0, 0), "{checkpoint}");
+                    }
+                    1 | 3 => compare_map_history(session, &checkpoint, changed, &[seed], &[]),
+                    2 => compare_map_history(session, &checkpoint, seed, &[], &[changed]),
+                    _ => unreachable!("each map has exactly three actions"),
+                }
+            }
+        };
+
+        let mut prefixes = [0, 0];
+        let mut active = 0;
+        check(&session, prefixes, active, 0, "initial");
+        for step in 0..6 {
+            let target = ((mask >> step) & 1) as usize;
+            if target != active {
+                assert!(session.open_map(maps[target].id));
+                active = target;
+                check(&session, prefixes, active, step, "after Open");
+            }
+            match prefixes[target] {
+                0 => assert_eq!(
+                    session.set_wall_height(maps[target].id, changed_heights[target]),
+                    Ok(true)
+                ),
+                1 => assert!(session.undo()),
+                2 => assert!(session.redo()),
+                _ => unreachable!("each map has exactly three actions"),
+            }
+            prefixes[target] += 1;
+            check(&session, prefixes, active, step, "after action");
+            if target == 0 && prefixes[0] == 2 {
+                a_undo_saw_clean |= !session.unsaved();
+                a_undo_saw_dirty |= session.unsaved();
+            }
+        }
+    }
+    assert_eq!(schedules, 20);
+    assert!(a_undo_saw_clean && a_undo_saw_dirty);
+}
