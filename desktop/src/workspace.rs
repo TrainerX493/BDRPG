@@ -4451,6 +4451,10 @@ mod tests {
                 .get_by_role_and_label(Role::Button, "Increase elevation")
                 .rect();
             assert!(up.left() >= field.right());
+            // The toolbar reserved the wider field, so the band label still follows the arrows.
+            let band = h.get_by_label_contains("Band ").rect();
+            // The toolbar's usual 4-point gap, as between the arrows and the field.
+            assert!(band.left() >= up.right() + 3.5, "{band:?} {up:?}");
         }
     }
 }
