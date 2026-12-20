@@ -1,34 +1,89 @@
 {
-  "title": "Paint and set wall height in tenths by default",
-  "base": "57676ee49b2cc1ff0f8b00b76ccd8c115caf9a66 (master)",
-  "after": "5944791 (PR head before evidence)",
-  "createdAt": "2026-12-20T01:42:06.653619+00:00",
-  "diffThreshold": 24,
-  "embedded": true,
-  "pairs": [
-    {
-      "id": "wall-height-dialog",
-      "name": "Wall height dialog",
-      "note": "Meters with three decimals becomes the floor elevation scale in tenths, with the shared Exact height switch",
-      "before": "before/wall-height-dialog.png",
-      "after": "after/wall-height-dialog.png",
-      "beforeSHA256": "9e9911e8eaff94626041d9560ed87516ac5ed779cb1dba5173c61d607000f1bd",
-      "afterSHA256": "391d4e29828f6d0c33b06843d40e437ed519cdf4c8f0e9fa51c4515594b45b75",
-      "identical": false,
-      "changedPercent": 2.4,
-      "diff": "diff/wall-height-dialog.png"
-    },
-    {
-      "id": "brush-height-0-45-typed",
-      "name": "Brush height 0.45 typed",
-      "note": "Master accepts 0.45; the PR keeps 0.0 and shows the tenths hint",
-      "before": "before/brush-height-0-45-typed.png",
-      "after": "after/brush-height-0-45-typed.png",
-      "beforeSHA256": "d5b8eaf3c4e8b94cee7857a793603f48968ffe0980f5bc84c61b4e0a4e8b28de",
-      "afterSHA256": "d60409b8da38b672be4aa9ce9001c967f630171b3316a9d614c06f802dd963fe",
-      "identical": false,
-      "changedPercent": 1.44,
-      "diff": "diff/brush-height-0-45-typed.png"
-    }
+ "title": "Paint and set wall height in tenths by default",
+ "base": "57676ee49b2cc1ff0f8b00b76ccd8c115caf9a66 (master)",
+ "after": "5944791 (PR head before evidence)",
+ "createdAt": "2026-12-20T01:42:06.653619+00:00",
+ "diffThreshold": 24,
+ "embedded": true,
+ "pairs": [
+  {
+   "id": "wall-height-dialog",
+   "name": "Wall height dialog",
+   "note": "Meters with three decimals becomes the floor elevation scale in tenths, with the shared Exact height switch",
+   "before": "before/wall-height-dialog.png",
+   "after": "after/wall-height-dialog.png",
+   "beforeSHA256": "9e9911e8eaff94626041d9560ed87516ac5ed779cb1dba5173c61d607000f1bd",
+   "afterSHA256": "391d4e29828f6d0c33b06843d40e437ed519cdf4c8f0e9fa51c4515594b45b75",
+   "identical": false,
+   "changedPercent": 2.4,
+   "diff": "diff/wall-height-dialog.png"
+  },
+  {
+   "id": "brush-height-0-45-typed",
+   "name": "Brush height 0.45 typed",
+   "note": "Master accepts 0.45; the PR keeps 0.0 and shows the tenths hint",
+   "before": "before/brush-height-0-45-typed.png",
+   "after": "after/brush-height-0-45-typed.png",
+   "beforeSHA256": "d5b8eaf3c4e8b94cee7857a793603f48968ffe0980f5bc84c61b4e0a4e8b28de",
+   "afterSHA256": "d60409b8da38b672be4aa9ce9001c967f630171b3316a9d614c06f802dd963fe",
+   "identical": false,
+   "changedPercent": 1.44,
+   "diff": "diff/brush-height-0-45-typed.png"
+  }
+ ],
+ "wallFieldS3": {
+  "after": "c78baaf (PR head)",
+  "createdAt": "2026-12-20T05:20:00+00:00",
+  "method": "private headless Sway 1280x720 scale 1, real pointer and keyboard input, run1 actions.jsonl in the repository",
+  "steps": [
+   {
+    "id": "s3-1-dialog-opens-at-1.2",
+    "note": "Dialog opens at 1.2 with its arrows",
+    "after": "after/s3-1-dialog-opens-at-1.2.png",
+    "afterSHA256": "ca9e3e25911d55284843e307bba8862efc59c1f580488d4b81906fae77a4dba4"
+   },
+   {
+    "id": "s3-2-dragged-to-1.6",
+    "note": "Dragged 40 px right: 1.6, still a draft (Apply enabled)",
+    "after": "after/s3-2-dragged-to-1.6.png",
+    "afterSHA256": "5b816f0c00df5a9ba2472972b6a848bf595fc8e23bf53a161201a2f2b93fdb82"
+   },
+   {
+    "id": "s3-3-arrow-up-1.7",
+    "note": "Up arrow button: 1.7",
+    "after": "after/s3-3-arrow-up-1.7.png",
+    "afterSHA256": "05a2a1f215e80613d6154ff8bc847441d5c994cb061cb3ea68ba88a8de54e0f3"
+   },
+   {
+    "id": "s3-4-up-up-down-1.8",
+    "note": "Click to type, then Up, Up, Down: 1.8 with the number still selected",
+    "after": "after/s3-4-up-up-down-1.8.png",
+    "afterSHA256": "b20eb102c236ea1e67ffc756a3eef1fc9b016fe744801643b1ce8df04562cd18"
+   },
+   {
+    "id": "s3-5-refused-1.35-ignores-up",
+    "note": "1.35 typed in tenths is refused; Up leaves it and the arrows are off",
+    "after": "after/s3-5-refused-1.35-ignores-up.png",
+    "afterSHA256": "eeaa9df3148c8bb0405ccaf45e94dc69b095a63de685cddf684f043477757c35"
+   },
+   {
+    "id": "s3-6-exact-1.35-up-1.45",
+    "note": "Exact height on, Up from 1.35: 1.45 (3.625 m)",
+    "after": "after/s3-6-exact-1.35-up-1.45.png",
+    "afterSHA256": "ef6136c24d0f659f78b35e443620151c5b43b477d2da86d44c3ec4f2f30c4c9a"
+   },
+   {
+    "id": "s3-7-applied-1.45",
+    "note": "Apply: Inspector reads 1.45 (3.625 m)",
+    "after": "after/s3-7-applied-1.45.png",
+    "afterSHA256": "30e87fd4d0575eb0d8f117c46e987af16a42ed4f07ab448cfd6dacab01f942a4"
+   },
+   {
+    "id": "s3-8-floor-arrow-still-works",
+    "note": "Floor elevation arrow after the shared-arrow refactor: 0.1",
+    "after": "after/s3-8-floor-arrow-still-works.png",
+    "afterSHA256": "428951d09d8c1a14cd3435f3aace3e2c42b44caef6baef3f4f7658e57135e308"
+   }
   ]
+ }
 }
