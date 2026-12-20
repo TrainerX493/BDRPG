@@ -451,3 +451,118 @@ fn inactive_peer_retained_pairs_survive_the_other_maps_fork() {
         &b_future,
     );
 }
+
+#[test]
+fn inactive_peer_keeps_both_redos_across_other_maps_first_eviction_and_fork() {
+    let mut project = Project::default();
+    let a = FixtureMap::primary(&mut project);
+    let b = FixtureMap::add(
+        &mut project,
+        "Peer",
+        Dimensions {
+            wall_height_mm: 3_600,
+            door_height_mm: 2_350,
+            ..Dimensions::default()
+        },
+        (NodeId(19), Cell::new(-3, 2, 0)),
+    );
+    let expected = |map: &FixtureMap, label, wall_height_mm| {
+        let (id, cell) = map.floor;
+        IssuedFrame {
+            label: (map.id, label),
+            dungeon: Dungeon::default()
+                .edited(&[
+                    Edit::SetDimensions(Dimensions {
+                        wall_height_mm,
+                        ..map.dimensions
+                    }),
+                    Edit::Paint(id, cell),
+                ])
+                .unwrap(),
+        }
+    };
+    let b0 = expected(&b, 0, 3_600);
+    let b1 = expected(&b, 1, 3_750);
+    let b2 = expected(&b, 2, 3_925);
+    let mut session = Session::new(project, PathBuf::new(), Some(b.id), false, None).unwrap();
+    assert!(!session.unsaved());
+    assert_eq!(session.set_wall_height(b.id, 3_750), Ok(true));
+    compare_active_history(&session, "B first edit", &b1, &[&b0], &[]);
+    assert_eq!(session.set_wall_height(b.id, 3_925), Ok(true));
+    compare_active_history(&session, "B second edit", &b2, &[&b0, &b1], &[]);
+    assert!(session.undo());
+    compare_active_history(&session, "B first Undo", &b1, &[&b0], &[&b2]);
+    assert!(session.undo());
+    let b_future = [&b1, &b2];
+    compare_active_history(&session, "B second Undo", &b0, &[], &b_future);
+    assert!(!session.unsaved());
+
+    assert!(session.open_map(a.id));
+    let height = |ordinal: u32| 3_000 + 25 * ordinal;
+    let a_frames: Vec<_> = (0..=52)
+        .map(|ordinal| {
+            let label = if ordinal == 0 {
+                0
+            } else {
+                u64::from(ordinal) + 2
+            };
+            expected(&a, label, height(ordinal))
+        })
+        .collect();
+    assert_eq!(session.map_revision(a.id), 0);
+    assert_eq!(session.map().dungeon(), &a_frames[0].dungeon);
+    assert!(!session.can_undo());
+    assert!(!session.can_redo());
+    assert!(!session.unsaved());
+    compare_map_history(&session, "B while A opens", &b0, &[], &b_future);
+    for ordinal in 1..=51 {
+        assert_eq!(session.set_wall_height(a.id, height(ordinal)), Ok(true));
+        let index = ordinal as usize;
+        let checkpoint = format!("A edit {ordinal}");
+        let past: Vec<_> = a_frames[index.saturating_sub(50)..index].iter().collect();
+        compare_active_history(&session, &checkpoint, &a_frames[index], &past, &[]);
+        compare_map_history(&session, &checkpoint, &b0, &[], &b_future);
+        assert_eq!(session.last_revision, u64::from(ordinal) + 2);
+        assert!(session.unsaved());
+    }
+
+    assert!(session.undo());
+    let past: Vec<_> = a_frames[1..50].iter().collect();
+    compare_active_history(&session, "A Undo", &a_frames[50], &past, &[&a_frames[51]]);
+    compare_map_history(&session, "B while A is undone", &b0, &[], &b_future);
+    assert_eq!(session.last_revision, 53);
+    assert!(session.unsaved());
+
+    assert_eq!(session.set_wall_height(a.id, height(52)), Ok(true));
+    let a_past: Vec<_> = a_frames[1..51].iter().collect();
+    compare_active_history(&session, "A fork", &a_frames[52], &a_past, &[]);
+    compare_map_history(&session, "B after A fork", &b0, &[], &b_future);
+    assert_eq!(session.last_revision, 54);
+    assert!(session.unsaved());
+
+    assert!(session.open_map(b.id));
+    compare_active_history(&session, "B reopened", &b0, &[], &b_future);
+    compare_map_history(&session, "A after B reopens", &a_frames[52], &a_past, &[]);
+    assert!(session.redo());
+    compare_active_history(&session, "B first Redo", &b1, &[&b0], &[&b2]);
+    compare_map_history(
+        &session,
+        "A after first B Redo",
+        &a_frames[52],
+        &a_past,
+        &[],
+    );
+    assert_eq!(session.last_revision, 54);
+    assert!(session.unsaved());
+    assert!(session.redo());
+    compare_active_history(&session, "B second Redo", &b2, &[&b0, &b1], &[]);
+    compare_map_history(
+        &session,
+        "A after second B Redo",
+        &a_frames[52],
+        &a_past,
+        &[],
+    );
+    assert_eq!(session.last_revision, 54);
+    assert!(session.unsaved());
+}
