@@ -1,7 +1,7 @@
 """Drive one bdrpg-editor in a private headless Sway from commands in a FIFO.
 
 Usage: drive.py EDITOR OUT_DIR PROJECT_DIR FIFO [editor args...]
-Commands: click X Y | key NAME [ctrl] | type TEXT | shot NAME | wait SECONDS | quit
+Commands: click X Y | drag X0 Y0 X1 Y1 | key NAME [ctrl] | type TEXT | shot NAME | wait SECONDS | quit
 """
 import hashlib, io, json, os, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
@@ -79,6 +79,15 @@ try:
                     at = (int(cmd[1]), int(cmd[2]))
                     seat.pointer_events(("move", at)); time.sleep(0.1)
                     seat.pointer_events(("down",)); time.sleep(0.07)
+                    seat.pointer_events(("up",)); settle()
+                elif cmd[0] == "drag":
+                    x0, y0, x1, y1 = (int(v) for v in cmd[1:5])
+                    seat.pointer_events(("move", (x0, y0))); time.sleep(0.1)
+                    seat.pointer_events(("down",)); time.sleep(0.1)
+                    for i in range(1, 21):
+                        seat.pointer_events(("move", (x0 + (x1 - x0) * i // 20, y0 + (y1 - y0) * i // 20)))
+                        time.sleep(0.03)
+                    time.sleep(0.1)
                     seat.pointer_events(("up",)); settle()
                 elif cmd[0] == "key":
                     seat.key(cmd[1], ctrl=len(cmd) > 2); settle()
