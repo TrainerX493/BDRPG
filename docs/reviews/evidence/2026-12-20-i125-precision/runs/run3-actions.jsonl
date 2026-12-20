@@ -1,0 +1,13 @@
+{"ns": 401908917378, "event": "start", "pid": 3181, "argv": ["/usr/bin/sway", "-c", "/home/claude/harness/sway.conf"]}
+{"ns": 401966483680, "event": "start", "pid": 3185, "argv": ["/home/claude/ev/bin/after-7d685d5", "/home/claude/ev/run2-project", "--map", "1", "--scale", "1"]}
+{"ns": 403192923709, "event": "ready"}
+{"ns": 403876323702, "event": "cmd", "line": "click 1150 600"}
+{"ns": 404490630578, "event": "cmd", "line": "shot 20-reopen-wall-1.35"}
+{"ns": 404883600037, "event": "capture", "name": "20-reopen-wall-1.35", "sha256": "227511db3f5e4dbe67ae07ae54b89834802c9ce8c1e43a8d2d6d1f5b348778bf"}
+{"ns": 404901896295, "event": "cmd", "line": "click 1124 266"}
+{"ns": 405720818259, "event": "cmd", "line": "click 780 280"}
+{"ns": 406333262704, "event": "cmd", "line": "shot 21-reopen-dialog"}
+{"ns": 406742971698, "event": "capture", "name": "21-reopen-dialog", "sha256": "25af486a2565fde84a0a8ea2319fe0e1a8dbd64f8d4427f4ba46df7e2a3420a0"}
+{"ns": 406944505727, "event": "cmd", "line": "quit"}
+{"ns": 406976709669, "event": "reaped", "pid": 3185, "status": -15}
+{"ns": 406980230085, "event": "reaped", "pid": 3181, "status": 0}
