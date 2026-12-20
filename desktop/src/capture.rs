@@ -157,6 +157,10 @@ fn add_comparison_overlay_metadata(
     let mut value = comparison_settings(settings);
     value["reference_label"] = json!(shown.map(|s| &s.name));
     value["drawn_heights"] = json!(shown.map(|s| {
+        // At zero opacity the comparison still has a filtered plan, but nothing draws.
+        if settings.opacity == 0 {
+            return Vec::new();
+        }
         s.heights.iter().map(|&t| f64::from(t) / 10.).collect::<Vec<_>>()
     }));
     value["filtered_floor_runs"] = json!(shown.map(|s| s.filtered_floor_runs));
@@ -573,6 +577,16 @@ fn comparison_metadata_preserves_the_legacy_overlays_shape() {
     expected["filtered_boundaries"] = json!(1);
     expected["unsupported"] = Value::Null;
     assert_eq!(comparison, expected);
+
+    // A comparison at 0% still has filtered geometry, but draws none of it.
+    let transparent = crate::compare::Settings {
+        opacity: 0,
+        ..settings
+    };
+    add_comparison_overlay_metadata(&mut overlays, Some(&transparent), Some(&shown));
+    expected["opacity_percent"] = json!(0);
+    expected["drawn_heights"] = json!([]);
+    assert_eq!(overlays["comparison"], expected);
 }
 
 #[test]
