@@ -225,3 +225,56 @@ fn map_tabs_and_popup_keep_their_input_separate_from_map_navigation() {
     assert_eq!(h.state().session.map_id(), MapId(4));
     assert_eq!(h.state().session.revision(), 0);
 }
+
+/// Switching brushes, or a brush's own settings, leaves the Map View's top edge where it was
+/// (#228). The bar keeps the tallest brush's height, so the tallest adds no space of its own.
+#[test]
+fn switching_brushes_leaves_the_map_view_top_where_it_was() {
+    let names: Vec<&str> = BRUSHES.iter().map(|(_, _, name, _)| *name).collect();
+    // Physical size and display scale. The widest fits every brush on one line.
+    for (size, scale) in [
+        (vec2(1280., 720.), 1.),
+        (vec2(1366., 768.), 1.),
+        (vec2(1920., 1080.), 1.5),
+        (vec2(1366., 768.), 1.5),
+        (vec2(2560., 1440.), 1.),
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = map_view(root.path(), size, scale);
+        let mut tops = Vec::new();
+        let mut reserved = Vec::new();
+        for (shape, range) in [(BrushShape::Freehand, false), (BrushShape::Rectangle, true)] {
+            h.state_mut().session.brush_shape = shape;
+            h.state_mut().canvas.selecting.range =
+                range.then_some((Elevation::from_level(0), Elevation::from_level(1)));
+            for name in &names {
+                brush(&h, name).click();
+                h.run();
+                tops.push((*name, h.state().canvas.drawn.unwrap().0.top()));
+                reserved.push(h.state().options_bar.reserved);
+            }
+        }
+        // Inspect shows a shorter bar of its own.
+        h.state_mut().canvas.inspection.picking = true;
+        h.run();
+        tops.push(("Inspect", h.state().canvas.drawn.unwrap().0.top()));
+        let first = tops[0].1;
+        for (name, top) in &tops {
+            assert!(
+                (top - first).abs() < 0.01,
+                "{size:?} at {scale}×: {name} put the Map View top at {top}, Floor at {first}"
+            );
+        }
+        let least = reserved.iter().copied().fold(f32::INFINITY, f32::min);
+        assert!(
+            least < 0.01,
+            "{size:?} at {scale}×: the tallest brush added {least} pt"
+        );
+        if size.x / scale >= 2000. {
+            assert!(
+                reserved.iter().all(|r| *r < 0.01),
+                "every brush fits one line here, so none needs space: {reserved:?}"
+            );
+        }
+    }
+}
