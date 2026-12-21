@@ -1,0 +1,4 @@
+def w600_actual_run_halts_retaining_west() ->
+    {M.run(M.fixture(M.W600{})) ==
+      M.Halted{M.BlockedWalk{M.Neighbor{23n, 61n}, C.Blocked{0n, 250n, 0n, 83n},
+        M.State{M.Frame{7n, 11n, 13n, 19n}, 23n, C.Point{1000n, 0n, 1000n}}}} : M.Trace}:
