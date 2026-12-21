@@ -639,6 +639,8 @@ struct Changes {
     kept: Vec<String>,
     /// Newer actions moved off a key the file already uses.
     moved: Vec<String>,
+    /// Brushes the file doesn't name, moved off a key it gives to another action.
+    brushes_moved: Vec<String>,
 }
 
 impl Changes {
@@ -646,15 +648,32 @@ impl Changes {
     fn notice(&self) -> Option<String> {
         let mut parts = Vec::new();
         if self.to_ctrl {
-            parts.push("Brush shortcuts now use Ctrl".to_owned());
+            let ctrl = if cfg!(target_os = "macos") {
+                "Cmd"
+            } else {
+                "Ctrl"
+            };
+            parts.push(format!("Brush shortcuts now use {ctrl}"));
         }
         parts.extend(self.kept.iter().cloned());
+        if !self.brushes_moved.is_empty() {
+            parts.push(format!("Brushes moved: {}", self.brushes_moved.join(", ")));
+        }
         if !self.moved.is_empty() {
             parts.push(format!("New shortcuts moved: {}", self.moved.join(", ")));
         }
         (!parts.is_empty()).then(|| format!("{} (Edit > Shortcuts)", parts.join("; ")))
     }
 }
+
+/// Beside the shortcuts file, written by each save from #131 on: the file already uses Ctrl brush
+/// keys, so a brush on a plain letter there was chosen and stays. Older builds don't read it, and
+/// a marker line in the file itself would make them reject the file.
+fn format_marker(path: &Path) -> PathBuf {
+    path.with_file_name("shortcuts.format")
+}
+
+const FORMAT: &str = "ctrl-brushes\n";
 
 /// The bindings, and what changed from the file.
 fn read(path: &Path, project: &Path) -> Result<(Vec<Binding>, Changes), String> {
@@ -690,8 +709,13 @@ fn read(path: &Path, project: &Path) -> Result<(Vec<Binding>, Changes), String> 
     let mut changes = Changes::default();
     // Files saved before #131 give each brush its plain letter. A brush still on that letter
     // moves to its Ctrl default, unless another action holds it: then it keeps the letter and
-    // the status line says so at each start until one of them changes.
+    // the status line says so at each start until shortcuts are saved.
+    let saved_with_ctrl_brushes =
+        fs::symlink_metadata(format_marker(path)).is_ok_and(|m| m.is_file());
     for (index, default) in defaults().into_iter().enumerate() {
+        if saved_with_ctrl_brushes {
+            break;
+        }
         let Binding {
             action,
             name,
@@ -732,7 +756,8 @@ fn read(path: &Path, project: &Path) -> Result<(Vec<Binding>, Changes), String> 
         {
             continue;
         }
-        let free = [
+        let brush = matches!(action, Action::Brush(_));
+        let mut candidates = [
             shortcut.modifiers | Modifiers::SHIFT,
             Modifiers::SHIFT,
             Modifiers::COMMAND,
@@ -742,14 +767,23 @@ fn read(path: &Path, project: &Path) -> Result<(Vec<Binding>, Changes), String> 
             Modifiers::COMMAND | Modifiers::ALT,
             Modifiers::COMMAND | Modifiers::ALT | Modifiers::SHIFT,
             Modifiers::NONE,
-        ]
-        .into_iter()
-        .map(|mods| KeyboardShortcut::new(mods, shortcut.logical_key))
-        .find(|&key| validate(&bindings, action, key).is_ok())
-        .ok_or_else(|| format!("No free {} shortcut for {name}", display(shortcut)))?;
+        ];
+        // A brush stays on a Ctrl key while one is free (#131).
+        if brush {
+            candidates.sort_by_key(|mods| !mods.command);
+        }
+        let free = candidates
+            .into_iter()
+            .map(|mods| KeyboardShortcut::new(mods, shortcut.logical_key))
+            .find(|&key| validate(&bindings, action, key).is_ok())
+            .ok_or_else(|| format!("No free {} shortcut for {name}", display(shortcut)))?;
         bindings[index].shortcut = free;
         // The newer Preview run binding moved quietly before; keep it that way.
-        if name != RUN {
+        if brush {
+            changes
+                .brushes_moved
+                .push(format!("{name} {}", display(free)));
+        } else if name != RUN {
             changes.moved.push(format!("{name} {}", display(free)));
         }
     }
@@ -763,8 +797,11 @@ pub struct Keymap {
     bindings: Vec<Binding>,
     path: Result<PathBuf, String>,
     /// Said in the status line at start until shortcuts are saved: brushes moved to Ctrl or kept
-    /// on their old letter, and newer actions moved off a key the file already uses.
+    /// on their old letter, and actions moved off a key the file already uses.
     pub notice: Option<String>,
+    /// Loading changed the file's bindings and nothing has saved them yet, so Save shortcuts is
+    /// offered even with no edit.
+    load_changed: bool,
 }
 
 impl Keymap {
@@ -773,6 +810,7 @@ impl Keymap {
             bindings: defaults(),
             path: Err("Capture uses default shortcuts".into()),
             notice: None,
+            load_changed: false,
         }
     }
 
@@ -790,6 +828,7 @@ impl Keymap {
             notice = changes.notice();
             Ok(path)
         });
+        let load_changed = notice.is_some();
         if let Err(e) = &path {
             eprintln!("Using default shortcuts. {e}");
         }
@@ -797,6 +836,7 @@ impl Keymap {
             bindings,
             path,
             notice,
+            load_changed,
         }
     }
 
@@ -847,10 +887,18 @@ impl Keymap {
             }
             file.as_file().sync_all()?;
             file.persist(path)?;
+            let marker = format_marker(path);
+            if !fs::symlink_metadata(&marker).is_ok_and(|m| m.is_file()) {
+                let mut file = tempfile::NamedTempFile::new_in(directory)?;
+                file.write_all(FORMAT.as_bytes())?;
+                file.as_file().sync_all()?;
+                file.persist(marker)?;
+            }
             Ok(())
         };
         write().map_err(|e| format!("Could not save {} — {e}", path.display()))?;
         self.bindings.copy_from_slice(bindings);
+        self.load_changed = false;
         Ok(())
     }
 }
@@ -956,7 +1004,8 @@ impl ShortcutDialog {
             }
             ui.separator();
             ui.horizontal(|ui| {
-                let ready = self.recording.is_none() && self.bindings != keymap.bindings;
+                let ready = self.recording.is_none()
+                    && (self.bindings != keymap.bindings || keymap.load_changed);
                 if guard.clicked(&ui.add_enabled(ready, egui::Button::new("Save shortcuts"))) {
                     match keymap.save(&self.bindings, project) {
                         Ok(()) => return true,
@@ -1196,12 +1245,31 @@ pub(crate) mod tests {
             keys.notice.as_deref(),
             Some("Brush shortcuts now use Ctrl (Edit > Shortcuts)")
         );
-        // The file is untouched until shortcuts are saved, and saving it is allowed.
+        // The file is untouched until shortcuts are saved, and Save shortcuts is offered even
+        // with no edit (R1-2).
         assert_eq!(fs::read_to_string(&path).unwrap(), previous);
+        assert!(keys.load_changed);
         keys.save(&defaults(), &project).unwrap();
-        assert!(Keymap::from_path(Ok(path.clone()), &project)
-            .notice
-            .is_none());
+        assert!(!keys.load_changed);
+        let marker = format_marker(&path);
+        assert_eq!(fs::read_to_string(&marker).unwrap(), FORMAT);
+        let reopened = Keymap::from_path(Ok(path.clone()), &project);
+        assert!(reopened.notice.is_none() && !reopened.load_changed);
+
+        // Once saved in the new format, a plain letter the user picks stays across restarts,
+        // and a second save in the same session isn't refused as changed on disk (R1-1).
+        let mut chosen = defaults();
+        let floor = chosen
+            .iter()
+            .position(|b| b.action == Action::Brush(Tool::Floor))
+            .unwrap();
+        chosen[floor].shortcut = KeyboardShortcut::new(Modifiers::NONE, Key::F);
+        keys.save(&chosen, &project).unwrap();
+        let restarted = Keymap::from_path(Ok(path.clone()), &project);
+        assert_eq!(restarted.hint(Action::Brush(Tool::Floor)), "F");
+        assert!(restarted.notice.is_none());
+        keys.save(&defaults(), &project).unwrap();
+        fs::remove_file(&marker).unwrap();
 
         // A brush the user moved keeps its key; one still on its letter moves.
         let custom = previous.replace("Wall=W\n", "Wall=J\n");
@@ -1237,13 +1305,23 @@ pub(crate) mod tests {
 
         // A brush the file doesn't name steps aside like a newer action.
         fs::write(&path, "Open=Ctrl+W\n").unwrap();
-        let keys = Keymap::from_path(Ok(path), &project);
+        let keys = Keymap::from_path(Ok(path.clone()), &project);
         assert_eq!(keys.hint(Action::Open), "Ctrl+W");
         assert_eq!(keys.hint(Action::Brush(Tool::Wall)), "Ctrl+Shift+W");
         assert_eq!(
             keys.notice.as_deref(),
-            Some("New shortcuts moved: Wall Ctrl+Shift+W (Edit > Shortcuts)")
+            Some("Brushes moved: Wall Ctrl+Shift+W (Edit > Shortcuts)")
         );
+        // A brush that steps aside stays on Ctrl while a Ctrl key is free (R1-3).
+        fs::write(&path, "Open=Ctrl+Shift+O\nSave=Ctrl+O\n").unwrap();
+        let keys = Keymap::from_path(Ok(path.clone()), &project);
+        assert_eq!(keys.hint(Action::Brush(Tool::Opening)), "Ctrl+Alt+O");
+        // The marker, not the letters, says a file is already in the new format.
+        fs::write(&path, &previous).unwrap();
+        fs::write(format_marker(&path), FORMAT).unwrap();
+        let keys = Keymap::from_path(Ok(path), &project);
+        assert_eq!(keys.hint(Action::Brush(Tool::Wall)), "W");
+        assert!(keys.notice.is_none());
     }
 
     #[test]
