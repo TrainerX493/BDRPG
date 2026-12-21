@@ -1,0 +1,12 @@
+# Issue 228: the options bar keeps its height
+
+The pull request [#283](https://github.com/TrainerX493/BDRPG/pull/283) stops the Map View from moving when you switch brushes. Floor, Fill and Select wrapped their options onto a second line at some window widths while Erase, Wall and Door fit on one, so the Map View jumped by a line (22 px at 1280×720, 33 px at 1920×1080 at 1.5×). At the owner's pick on 2026-12-21, the bar keeps the height of the tallest bar any brush, Inspect or paste shows at the current width; when every one fits on one line, nothing is added. Evidence: [`docs/reviews/evidence/2026-12-21-i228-options-bar/`](evidence/2026-12-21-i228-options-bar/) and the PR's Evidence section.
+
+| Review | Candidate | Result |
+|---|---|---|
+| [R1](https://github.com/TrainerX493/BDRPG/pull/283#issuecomment-7907085956) | 9e64f09 | Changes required: one Medium finding (R1-1, Inspect measured the brushes after its wider "Paint elevation" label and kept a line they never needed at some widths, such as 1536×864 and 1920×1080 at 1.25×), one Low (R1-2, the test missed it) and three suggestions (style compared by value every frame, fonts copied once, a test-only field). |
+| [R1b](https://github.com/TrainerX493/BDRPG/pull/283#issuecomment-7908426133) | 8c3f1cf | Pass with follow-ups: R1-1, R1-2, R1-4 and R1-5 resolved, confirmed natively for Inspect and paste; one suggestion (R1b-1: the pointer check for R1-3 never matched, since the row makes a new style every frame). |
+
+Fixes: [answer to R1](https://github.com/TrainerX493/BDRPG/pull/283#issuecomment-7907493020) in cb3d818 (whole rows measured with each row's own label, Inspect's and paste's rows measured too, a width sweep in the test, style pointer check, fonts copied on each measurement, the test-only field documented) and 8c3f1cf (evidence recheck). R1b-1 fixed in 943c07e without another round (Suggestion only): the cache key holds the row's style from before it sets its spacing, plus that spacing; a harness run showed the pointer check matching on every steady frame.
+
+Deferred: none. Nothing awaits reinspection. Accepted: at windows narrower than about 1070 px at 1.25× and 1.75×, below the smallest supported desktop, the tallest bar can keep up to about 1 pt from rounding; the test allows two display pixels. Owner checks: whether the kept empty line under Erase, Wall and Door at narrower windows looks right on his desktop.
