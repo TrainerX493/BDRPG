@@ -104,6 +104,9 @@ git -C "$repo" worktree add -q -b inpad "$inpad" && add_commit "$inpad" inpad.md
 git -C "$repo" worktree add -q -b padmoved "$cache/worktrees/padmoved" &&
     echo draft >"$cache/worktrees/padmoved/draft.md" && mkdir -p "${padmoved%/*}" &&
     mv "$cache/worktrees/padmoved" "$padmoved"
+# A locked one deeper inside a session whose name ends in a newline, which command substitution drops.
+odd=$main/$'odd\n'/scratchpad/sub/wt
+git -C "$repo" worktree add -q -b odd "$odd" && echo draft >"$odd/draft.md" && git -C "$repo" worktree lock "$odd"
 # HOME reached through a symlink, while git lists resolved paths.
 ln -s home "$tmp/home-link"
 merged=$(wt 1) unused=("$(wt 2)" "$(wt 12)" "$holder/src")
@@ -178,7 +181,7 @@ expect_gone "$main/$old" "$worktree" "$cache/review-old" "$cache/probe-old"
 expect_kept "$main/$recent" "$suffixed/$old" "$other/$old" "$prefixed/$old" "$tmp/outside/$old" \
     "$cache"/{review-recent,review-deep,review-future,review,reviewx} "${protected[@]}" "$merged" \
     "$ticket/.evidence/capture.png" "$holder/src/.git" "$moved/draft.md" "$boxed/boxed/draft.md" \
-    "$inpad/draft.md" "$padmoved/draft.md"
+    "$inpad/draft.md" "$padmoved/draft.md" "$odd/draft.md"
 
 listing=$(clean --worktrees --apply)
 expect_row "^removed +[0-9.]+[KMG]?  $merged\$"
@@ -186,7 +189,7 @@ expect_row "^removed [1-9][0-9.]*[KMG]\$" "the total leaves out the removed work
 expect_gone "$merged"
 expect_kept "${unused[@]}" "${unmerged[@]}" "$nested" "$(wt 7)" "$(wt 8)" "$(wt 9)" "$(wt 10)" \
     "$(wt 11)/.evidence/capture.png" "$(wt 16)" "$(wt 17)" "$ticket/.evidence/capture.png" \
-    "$moved/draft.md" "$boxed/boxed/draft.md" "$inpad/draft.md" "$padmoved/draft.md"
+    "$moved/draft.md" "$boxed/boxed/draft.md" "$inpad/draft.md" "$padmoved/draft.md" "$odd/draft.md"
 git -C "$repo" rev-parse -q --verify refs/heads/merged-1 >/dev/null || fail "deleted the merged branch"
 grep -E '(^| )worktree remove' "$tmp/git.log" | grep -Eq -- ' (--force|-f)( |$)' && fail "removed a worktree with --force"
 

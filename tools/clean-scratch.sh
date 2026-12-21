@@ -45,11 +45,17 @@ done < <(git -C "$repo" worktree list --porcelain -z)
 # Without the list, the cache pass could not tell scratch from a worktree, so stop.
 wait $! || { echo "clean-scratch: git worktree list failed; nothing removed" >&2; exit 1; }
 # Resolved paths of every registered worktree, the main one included.
+# Command substitution drops trailing newlines, which a directory name may end with.
+resolve() { # VAR PATH
+    local _resolved
+    _resolved=$(realpath -m -- "$2"; printf x)
+    printf -v "$1" '%s' "${_resolved%$'\n'x}"
+}
 registered=()
-for wt in "${worktree_paths[@]}"; do registered+=("$(realpath -m -- "$wt")"); done
+for wt in "${worktree_paths[@]}"; do resolve wt "$wt"; registered+=("$wt"); done
 holds_worktree() { # DIR
     local dir wt
-    dir=$(realpath -m -- "$1")
+    resolve dir "$1"
     for wt in "${registered[@]}"; do
         [[ $wt == "$dir" || $wt == "$dir"/* ]] && return 0
     done
