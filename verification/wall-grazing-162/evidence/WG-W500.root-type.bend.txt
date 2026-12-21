@@ -1,0 +1,6 @@
+def w500_actual_closed_out_and_back() ->
+    {M.run(M.fixture(M.W500{})) ==
+      M.OutAndBack{
+        M.Walk{M.Neighbor{23n, 61n}, E.east_state(M.fixture(M.W500{}))},
+        M.Standable{},
+        M.Walk{G.scene_return_key(M.fixture(M.W500{})), M.first_state(M.fixture(M.W500{}))}} : M.Trace}:

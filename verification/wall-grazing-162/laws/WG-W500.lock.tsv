@@ -1,0 +1,117 @@
+format	WG-project-semantic-lock-v1
+id	WG-W500
+readable-spec	verification/wall-grazing-162/laws/SPEC.md	a2792cbd71fa9244455960de6f52d37f2badb0f7935957e4dca9e778f2e42bb2
+root-type	verification/wall-grazing-162/model/w500_actual_closed_trace.bend	w500_actual_closed_out_and_back	ea881ceb3793b4663ec7ffc20e3a9022e9f4c3b4683cb914708ded8e3728cb45
+def	verification/wall-grazing-162/model/approved_contact/contact.bend	Answer	388b478a7c987f934534b2c47cae4e9d329bd451483ba508ab915445b6eae8b9
+def	verification/wall-grazing-162/model/approved_contact/contact.bend	Body	879cd78226019bc223eaa0f442c456551c2f1ecd320381faccbb539a730d242f
+def	verification/wall-grazing-162/model/approved_contact/contact.bend	Point	db436be6001024d933cb9482debee72b76eb9f231353336acc575e51ce3ab703
+def	verification/wall-grazing-162/model/approved_contact/contact.bend	Query	cb4cfd4db384ab947e10e814d150033eab40d8116299ca480751a3bff2e9d63f
+def	verification/wall-grazing-162/model/approved_contact/contact.bend	Solid	eba9fcc7ac59e8dfcd63fe12bb96e8d2c07f6a4dab8bc2cab0f15a14a6172004
+def	verification/wall-grazing-162/model/approved_contact/contact.bend	Step	eed4a5bfd4128d4503d517e44460fa23bdadd4bd1dcf0d8416c972d550e56448
+def	verification/wall-grazing-162/model/approved_contact/contact.bend	axis	4c29a881c1ee286293be7b1d436d776fed11556c634545f0e09d9352e54736fd
+def	verification/wall-grazing-162/model/approved_contact/contact.bend	contact	659b41001e1bd3bfc203d8231150a46649046f7593bed02a727f19ab65465f04
+def	verification/wall-grazing-162/model/approved_contact/contact.bend	destination	0fd22404a9540310e31f5e5e1eb27d3e7ce01ed988f01931e334e0c36e60b432
+def	verification/wall-grazing-162/model/approved_contact/contact.bend	earlier	a6fea82a4bab6ceecddc59f430f02acbcb8c4bd453923ebdc520ec9d4767d0e7
+def	verification/wall-grazing-162/model/approved_contact/contact.bend	first	3b8fbbeb1db2f3c1045686671de3f7712c194f6170ff345698e9a0babf79be53
+def	verification/wall-grazing-162/model/approved_contact/contact.bend	path	194b90e58f9cb1ba49fd0970f0ac11addfe1927581f8ab650af7903f7c00faa9
+def	verification/wall-grazing-162/model/approved_contact/contact.bend	scan	2440d0a40396ccddb9f4d47015e095e80ce66f54335810b2179832d6b1a7b65f
+def	verification/wall-grazing-162/model/approved_contact/contact.bend	segment	62a050a3a997cbf30eec1cead2d02cf00dce48ead152d70e2701b64e1775771f
+def	verification/wall-grazing-162/model/approved_contact/contact.bend	test	6dc53a73ade7aef943dc5c6d6f360a04540527adff14442a58a58af74f3ae38c
+def	verification/wall-grazing-162/model/subject.bend	Floor	c28d826868bbbdd30a4938c74aac46add1b78ab4c6cdffceda2143123a4ebce3
+def	verification/wall-grazing-162/model/subject.bend	Frame	b12bf12b3b9e8f438dfa84201ff11d3598b486bc8af8fcf32a84409879952505
+def	verification/wall-grazing-162/model/subject.bend	Key	b7252714c24103740ad6de8d81e17104336d6c2400fc41cd5ec611eb79b0a532
+def	verification/wall-grazing-162/model/subject.bend	Scene	05a324630e25b9a98c31cf66ecc3ec7cc9338972e150cd492ebbcf2de1a99b90
+def	verification/wall-grazing-162/model/subject.bend	Standing	ad89acc4ff9e207d630b67be9b42b371ef3f20aac3a87754556b2a4fd970f033
+def	verification/wall-grazing-162/model/subject.bend	State	5c5347222bc1413e41361d08d4e335887d415024cc2c301046693cd276d63be4
+def	verification/wall-grazing-162/model/subject.bend	Step	9748466935215032fdacc1aef9d51c7fa7bb3f445b0a52750baaad473ea6cb97
+def	verification/wall-grazing-162/model/subject.bend	Trace	1202c212a14f9768407329c50539db30c16e938afa01fbea3b2c5d1b04169ec0
+def	verification/wall-grazing-162/model/subject.bend	Wall	4afb83ecdbbc27bcef884b10339021dc23f3fafffa28dab0683885165f2f80a1
+def	verification/wall-grazing-162/model/subject.bend	Width	1f41981de505c1e870cf8ae85b6b0c4a18f021b8ea47a97dc76ccb8b4647e2b8
+def	verification/wall-grazing-162/model/subject.bend	axis_supported	5fd3dfd170bdd5686da88919f185adc500881f9488a05ac0deb7247b2216cc13
+def	verification/wall-grazing-162/model/subject.bend	body	7fa5231b73572b00a33325eb0814a37da8977977ff806e6ccc37f3d56ed453a4
+def	verification/wall-grazing-162/model/subject.bend	centre	e332879234ed2dd11e30c7d3d72116b666eff31b813cea6f2c92116626e52d90
+def	verification/wall-grazing-162/model/subject.bend	first_state	4cbcfc7a03719eaaa154a338785a97e777e8ad93102b6c6de7beff6c0abc5ad7
+def	verification/wall-grazing-162/model/subject.bend	fixture	58e09454678fb07a530e8c7c4c5d2e19ff957c88fa436b177bfa8d241d5259c7
+def	verification/wall-grazing-162/model/subject.bend	fixture_dims	10ef8de8837e7613fae939a02fd56ee400a713585d4a7ecebd4ae5df770ce3fb
+def	verification/wall-grazing-162/model/subject.bend	floor_top	814647b5a842b32f536e0c95529842ad9582cce41171ba0488cf355a9d03c0ed
+def	verification/wall-grazing-162/model/subject.bend	follow	32e485ad125e0037be1146bbb7eba6349958bea6fa1b308438098513a5201615
+def	verification/wall-grazing-162/model/subject.bend	follow_key	12591ebc94ab21fd33f5d7555fd5ccb2b4da2da115a2821f2e800491e6bcf24f
+def	verification/wall-grazing-162/model/subject.bend	follow_when	a035c334dfad4536079fdd1208cf13aa640575abd23d49d7ed41721b10fdf175
+def	verification/wall-grazing-162/model/subject.bend	id_of	6453aa57d0b119f91a67dc0bca0cc1568e8b6c7d275907ca8817e8345009a622
+def	verification/wall-grazing-162/model/subject.bend	linked	c3551b9adae9386fc2ffce9b890c736c740f29e824f080090f6c0b53020720e2
+def	verification/wall-grazing-162/model/subject.bend	pair_key	28f4aa9602ee56d06a702f8f4f5fb104f1d6049274d97554177d3f73314189d1
+def	verification/wall-grazing-162/model/subject.bend	projected_body	826b7087663070b6b50f4f60d824dde85c56e1064caa37eea93f396935499698
+def	verification/wall-grazing-162/model/subject.bend	projected_wall	84a3bc7baaad263a93cbbaa51b9da5a63ec4a949e17bd344549bc74897f1a7f9
+def	verification/wall-grazing-162/model/subject.bend	resume	93664e7ebe1bb20e23c32560bec7eb5c3c6b52c56ffa3ac02059b8cc0e8f6eed
+def	verification/wall-grazing-162/model/subject.bend	run	d7516d3c2c86754c39d758d2c6db6cf91e90ba16024c4f636363308aa974cb1d
+def	verification/wall-grazing-162/model/subject.bend	same_foot	c2ea297ba27fb277b6f360e36971347df383cfeb00ba0b576835dce461f76936
+def	verification/wall-grazing-162/model/subject.bend	same_frame	8ecc46ef170023ff00c4c46d3423232e5489c7528791ca969104dd5b1560e011
+def	verification/wall-grazing-162/model/subject.bend	same_horizontal	5da3082471132a0307edc334dbaaf01be0d6bcf0b40c53cb7d5c27f3719883cf
+def	verification/wall-grazing-162/model/subject.bend	solid	11da81ffb0168d67587733fd673fb5ce106a85eab0488179a45e7f627c49ea71
+def	verification/wall-grazing-162/model/subject.bend	standing_answer	ad7f5f66370f795f3f2d88f16dcdc1bdc5aac63bc3b272b3255d0bf8f066dab5
+def	verification/wall-grazing-162/model/subject.bend	state	b4724d0b458126d88eae70b08d9b6d2d3fae31ec3d03ed03d2ea91c40bcd9dfd
+def	verification/wall-grazing-162/model/subject.bend	stationary	c9f23a3f3fde0bb48899171578b69d5d28399ad077a86d78ef37b86e240848aa
+def	verification/wall-grazing-162/model/subject.bend	stationary_anchor	e21d5b17fd2117a7e6be9f4eb9f2c70a61af54722214a2b878e29cec1b5a27ff
+def	verification/wall-grazing-162/model/subject.bend	stationary_collision	e04e9f68b87f0de4b8f04e47be0c5e06d77cfc0bfb0d68488e731c494cfaaa1a
+def	verification/wall-grazing-162/model/subject.bend	stationary_on	a33742dc301b2097177c7de07d1fcaa26e7932dfeddda45b6cf0226aa0ebfed7
+def	verification/wall-grazing-162/model/subject.bend	stationary_selected	5b3e0954f2412932d362f2aded71f4e045c67f376b6bbfa412c215f2b85dad65
+def	verification/wall-grazing-162/model/subject.bend	stationary_supported	477720541df419b0e9bf11984d83c2031d35c8e406a9fae2a9d92cdf5723ad8d
+def	verification/wall-grazing-162/model/subject.bend	stationary_when	09fb973f4806025781e1131e6ccbbdb0b70d983a6c9c6a81f6ceaa406a202df6
+def	verification/wall-grazing-162/model/subject.bend	step_answer	78d52ac566e689a0c84ed9810f45b511ce242b1d4a4418b02be340cc8bf4affa
+def	verification/wall-grazing-162/model/subject.bend	step_ready	0839930812eb6eb1cf84101b62d8838ffb9ed61ee134e0b956cc2c70a2d45e69
+def	verification/wall-grazing-162/model/subject.bend	step_when	8e3c55422b2734d8850e4de13b48675cd117bacb027cb57f7ca53f62bcf1498d
+def	verification/wall-grazing-162/model/subject.bend	supported	10c842af2af637ef90378c7b1b7fe2b4c5cad81deff016522a642c325c116d58
+def	verification/wall-grazing-162/model/subject.bend	supported_stationary	7699289da32d135a6525e51a764138aefa50158c85791c820b46997e4016e41d
+def	verification/wall-grazing-162/model/subject.bend	valid_origin	bc7ac2137de842c56af87e6362a48b560094c6c9aacdb159ce532e4658ab50dd
+def	verification/wall-grazing-162/model/subject.bend	x_of	725fb395615b356b9476d7e720dd1645e1115d924a94b2d3a367c24013276b79
+def	verification/wall-grazing-162/model/w500_east_state.bend	east_state	dda6f4e82fae2deaaf8bc94e940ffb3b7d7bd8b499a9d69f44c37e13c009e41f
+def	verification/wall-grazing-162/model/w500_trace_return_key.bend	scene_return_key	4832baec645d7def67e3a8ab219e3d95f0176409944958b27bc928163a376b32
+import	verification/wall-grazing-162/model/subject.bend	C	verification/wall-grazing-162/model/approved_contact/contact.bend
+import	verification/wall-grazing-162/model/w500_actual_closed_trace.bend	E	verification/wall-grazing-162/model/w500_east_state.bend
+import	verification/wall-grazing-162/model/w500_actual_closed_trace.bend	G	verification/wall-grazing-162/model/w500_trace_return_key.bend
+import	verification/wall-grazing-162/model/w500_actual_closed_trace.bend	M	verification/wall-grazing-162/model/subject.bend
+import	verification/wall-grazing-162/model/w500_east_state.bend	M	verification/wall-grazing-162/model/subject.bend
+import	verification/wall-grazing-162/model/w500_trace_return_key.bend	M	verification/wall-grazing-162/model/subject.bend
+use	verification/wall-grazing-162/model/subject.bend	Standing	C.Answer	verification/wall-grazing-162/model/approved_contact/contact.bend	Answer	Answer
+use	verification/wall-grazing-162/model/subject.bend	State	C.Point	verification/wall-grazing-162/model/approved_contact/contact.bend	Point	Point
+use	verification/wall-grazing-162/model/subject.bend	Step	C.Answer	verification/wall-grazing-162/model/approved_contact/contact.bend	Answer	Answer
+use	verification/wall-grazing-162/model/subject.bend	body	C.Body	verification/wall-grazing-162/model/approved_contact/contact.bend	Body	Body
+use	verification/wall-grazing-162/model/subject.bend	centre	C.Point	verification/wall-grazing-162/model/approved_contact/contact.bend	Point	Point
+use	verification/wall-grazing-162/model/subject.bend	floor_top	C.Point	verification/wall-grazing-162/model/approved_contact/contact.bend	Point	Point
+use	verification/wall-grazing-162/model/subject.bend	projected_body	C.Body	verification/wall-grazing-162/model/approved_contact/contact.bend	Body	Body
+use	verification/wall-grazing-162/model/subject.bend	projected_wall	C.Solid	verification/wall-grazing-162/model/approved_contact/contact.bend	Solid	Solid
+use	verification/wall-grazing-162/model/subject.bend	same_foot	C.Point	verification/wall-grazing-162/model/approved_contact/contact.bend	Point	Point
+use	verification/wall-grazing-162/model/subject.bend	same_horizontal	C.Point	verification/wall-grazing-162/model/approved_contact/contact.bend	Point	Point
+use	verification/wall-grazing-162/model/subject.bend	solid	C.Point	verification/wall-grazing-162/model/approved_contact/contact.bend	Point	Point
+use	verification/wall-grazing-162/model/subject.bend	solid	C.Solid	verification/wall-grazing-162/model/approved_contact/contact.bend	Solid	Solid
+use	verification/wall-grazing-162/model/subject.bend	standing_answer	C.Answer	verification/wall-grazing-162/model/approved_contact/contact.bend	Answer	Answer
+use	verification/wall-grazing-162/model/subject.bend	standing_answer	C.Blocked	verification/wall-grazing-162/model/approved_contact/contact.bend	Blocked	Answer
+use	verification/wall-grazing-162/model/subject.bend	standing_answer	C.Clear	verification/wall-grazing-162/model/approved_contact/contact.bend	Clear	Answer
+use	verification/wall-grazing-162/model/subject.bend	stationary_collision	C.Answer	verification/wall-grazing-162/model/approved_contact/contact.bend	Answer	Answer
+use	verification/wall-grazing-162/model/subject.bend	stationary_collision	C.Stand	verification/wall-grazing-162/model/approved_contact/contact.bend	Stand	Query
+use	verification/wall-grazing-162/model/subject.bend	stationary_collision	C.first	verification/wall-grazing-162/model/approved_contact/contact.bend	first	first
+use	verification/wall-grazing-162/model/subject.bend	step_answer	C.Answer	verification/wall-grazing-162/model/approved_contact/contact.bend	Answer	Answer
+use	verification/wall-grazing-162/model/subject.bend	step_answer	C.Blocked	verification/wall-grazing-162/model/approved_contact/contact.bend	Blocked	Answer
+use	verification/wall-grazing-162/model/subject.bend	step_answer	C.Clear	verification/wall-grazing-162/model/approved_contact/contact.bend	Clear	Answer
+use	verification/wall-grazing-162/model/subject.bend	step_when	C.Route	verification/wall-grazing-162/model/approved_contact/contact.bend	Route	Query
+use	verification/wall-grazing-162/model/subject.bend	step_when	C.X	verification/wall-grazing-162/model/approved_contact/contact.bend	X	Step
+use	verification/wall-grazing-162/model/subject.bend	step_when	C.first	verification/wall-grazing-162/model/approved_contact/contact.bend	first	first
+use	verification/wall-grazing-162/model/subject.bend	x_of	C.Point	verification/wall-grazing-162/model/approved_contact/contact.bend	Point	Point
+use	verification/wall-grazing-162/model/w500_actual_closed_trace.bend	w500_actual_closed_out_and_back	E.east_state	verification/wall-grazing-162/model/w500_east_state.bend	east_state	east_state
+use	verification/wall-grazing-162/model/w500_actual_closed_trace.bend	w500_actual_closed_out_and_back	G.scene_return_key	verification/wall-grazing-162/model/w500_trace_return_key.bend	scene_return_key	scene_return_key
+use	verification/wall-grazing-162/model/w500_actual_closed_trace.bend	w500_actual_closed_out_and_back	M.Neighbor	verification/wall-grazing-162/model/subject.bend	Neighbor	Key
+use	verification/wall-grazing-162/model/w500_actual_closed_trace.bend	w500_actual_closed_out_and_back	M.OutAndBack	verification/wall-grazing-162/model/subject.bend	OutAndBack	Trace
+use	verification/wall-grazing-162/model/w500_actual_closed_trace.bend	w500_actual_closed_out_and_back	M.Standable	verification/wall-grazing-162/model/subject.bend	Standable	Standing
+use	verification/wall-grazing-162/model/w500_actual_closed_trace.bend	w500_actual_closed_out_and_back	M.Trace	verification/wall-grazing-162/model/subject.bend	Trace	Trace
+use	verification/wall-grazing-162/model/w500_actual_closed_trace.bend	w500_actual_closed_out_and_back	M.W500	verification/wall-grazing-162/model/subject.bend	W500	Width
+use	verification/wall-grazing-162/model/w500_actual_closed_trace.bend	w500_actual_closed_out_and_back	M.Walk	verification/wall-grazing-162/model/subject.bend	Walk	Step
+use	verification/wall-grazing-162/model/w500_actual_closed_trace.bend	w500_actual_closed_out_and_back	M.first_state	verification/wall-grazing-162/model/subject.bend	first_state	first_state
+use	verification/wall-grazing-162/model/w500_actual_closed_trace.bend	w500_actual_closed_out_and_back	M.fixture	verification/wall-grazing-162/model/subject.bend	fixture	fixture
+use	verification/wall-grazing-162/model/w500_actual_closed_trace.bend	w500_actual_closed_out_and_back	M.run	verification/wall-grazing-162/model/subject.bend	run	run
+use	verification/wall-grazing-162/model/w500_east_state.bend	east_state	M.Scene	verification/wall-grazing-162/model/subject.bend	Scene	Scene
+use	verification/wall-grazing-162/model/w500_east_state.bend	east_state	M.State	verification/wall-grazing-162/model/subject.bend	State	State
+use	verification/wall-grazing-162/model/w500_east_state.bend	east_state	M.state	verification/wall-grazing-162/model/subject.bend	state	state
+use	verification/wall-grazing-162/model/w500_trace_return_key.bend	scene_return_key	M.Key	verification/wall-grazing-162/model/subject.bend	Key	Key
+use	verification/wall-grazing-162/model/w500_trace_return_key.bend	scene_return_key	M.Neighbor	verification/wall-grazing-162/model/subject.bend	Neighbor	Key
+use	verification/wall-grazing-162/model/w500_trace_return_key.bend	scene_return_key	M.Scene	verification/wall-grazing-162/model/subject.bend	Scene	Scene
+use	verification/wall-grazing-162/model/w500_trace_return_key.bend	scene_return_key	M.id_of	verification/wall-grazing-162/model/subject.bend	id_of	id_of
