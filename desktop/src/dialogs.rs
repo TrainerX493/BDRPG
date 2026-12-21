@@ -306,10 +306,10 @@ fn warn_unsynced(editor: &mut Editor, heading: &'static str, note: String, then:
     });
 }
 
-/// Tests set this to put a failed final directory sync in place of a save that worked, as
-/// a test filesystem can't be made to fail one. The app never sets it.
 #[cfg(test)]
 thread_local! {
+    /// Tests set this to put a failed final directory sync in place of a save that worked,
+    /// as a test filesystem can't be made to fail one. The app never sets it.
     pub(crate) static FAIL_SYNC: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 

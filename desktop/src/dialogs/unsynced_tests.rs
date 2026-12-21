@@ -7,7 +7,6 @@ use bdrpg::spatial::Elevation;
 use egui::accesskit::Role;
 use egui_kittest::kittest::Queryable;
 use egui_kittest::Harness;
-use std::fs;
 
 struct FailSync;
 
