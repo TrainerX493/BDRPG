@@ -60,6 +60,44 @@ To launch each part:
 - **Browser Workshop:** `python3 editor/build.py`, then open `target/Passage Workshop.html`.
 - **Desktop editor:** `(cd desktop && cargo build --release --locked)` takes several minutes cold. Run `desktop/target/release/bdrpg-editor PROJECT_DIR` under a Wayland or X11 compositor; `walk create DIR` makes a project with both cardinal fixtures, and `cargo run --release --example dense_project -- DIR` makes the filled 128×128 map. `--map ID`, `--elevation N` and `--view X,Z,ZOOM` start in a given state for captures; `--bench pan|paint|walls|fill|paste` prints frame and commit timings. The built binary runs without the exports.
 
+## Local preflight before push and review
+
+Before pushing Rust changes, check formatting in each affected workspace. Before asking for independent review, run the applicable type checks below. Pick checks by the affected targets, not just by the changed file: shared kernel, editor-model or toolchain changes can affect both workspaces. The root workspace does not include `desktop/`.
+
+Apply the `CARGO_HOME`, `RUSTUP_HOME` and `PATH` exports from [Developer setup](#developer-setup) for your already-provisioned toolchain and dependency cache. Use the equivalent paths if yours differ; do not run the setup's install or fetch commands during preflight.
+
+Keep each worktree's own Cargo target output, using its default target directories or a dedicated `CARGO_TARGET_DIR`. Give each disposable control a fresh target directory, even when its package name and version match the clean example. The registry cache may be shared, but target output must not be shared between specimens.
+
+From the candidate worktree root, use the installed Rust version from [rust-toolchain.toml](../../rust-toolchain.toml). Confirm the reported version matches before continuing. Keep Cargo offline, run one Cargo command at a time, and use the [guarded build slot](#developer-setup) for builds and type checks (four jobs, 6 GiB, no swap).
+
+```sh
+rust_pin=$(sed -nE 's/^channel = "([0-9]+\.[0-9]+\.[0-9]+)"$/\1/p' rust-toolchain.toml)
+rustup run "$rust_pin" rustc --version
+export CARGO_BUILD_JOBS=4 CARGO_NET_OFFLINE=true
+```
+
+| Check | Command from the worktree root |
+|---|---|
+| Root workspace format | `rustup run "$rust_pin" cargo fmt --all -- --check` |
+| Desktop format | `(cd desktop && rustup run "$rust_pin" cargo fmt -- --check)` |
+| Native kernel | `rustup run "$rust_pin" cargo check --locked --offline -p bdrpg --all-targets` |
+| Native editor model | `rustup run "$rust_pin" cargo check --locked --offline -p editor-model --all-targets` |
+| Desktop, default features | `(cd desktop && rustup run "$rust_pin" cargo check --locked --offline --all-targets)` |
+| Desktop, when `remote` is affected | `(cd desktop && rustup run "$rust_pin" cargo check --locked --offline --all-targets --features remote)` in addition to the default check |
+| Workshop's Rust/Wasm library | `rustup run "$rust_pin" cargo check --locked --offline -p bdrpg --lib --target wasm32-unknown-unknown` |
+
+Use `--lib`, `--example NAME` or `--test NAME` instead of `--all-targets` if the change is confined to that target. Run the affected optional features explicitly with `--features NAME`; a default check does not cover an opt-in feature. A formatting failure reports a diff without rewriting the files. `cargo check` type-checks the selected configuration; it does not run tests or replace an actual build. A Desktop check need not start the editor.
+
+For changed Bend sources, check the exact entry and its import closure before review. Verify the package's source manifest or record and recheck the digests for a new candidate. Use the executable and adjacent Base identified by the [applicable tool lock](../FORMAL-VERIFICATION.md#toolchain-for-new-verification-work). Stage only those sources in disposable scratch, preserving package paths and using the isolated offline environment in the [current toolchain instructions](../../verification/toolchains/bend-2.0.41/README.md#replay-one-manifest-entry). From the staged entry's directory, invoke the verified absolute executable with telemetry disabled:
+
+```sh
+BEND_NO_TELEMETRY=1 "$BEND" "$ENTRY_BASENAME" --check-only
+```
+
+Record this as a frontend syntax/type result only. Do not start Lean or use `--verdict` for this step. The proof, intended-failure controls, independent review and exact-law signatures still follow the [formal verification rules](../FORMAL-VERIFICATION.md).
+
+Report the exact revision, whether the tree was dirty (and which patch was checked), commands, exit results and anything not run. If a pinned tool, cache, required target or guarded slot is unavailable, record the check as not run rather than installing, switching tools or running unguarded. A green preflight is early feedback, not a replacement for the full suite or GitHub Verify.
+
 ## Full verification suite
 
 Run `tools/verify.sh` from any directory. It checks the pinned toolchain, the Bend proof-source bytes (without running BendTT) and formatting, then runs Clippy with `-D warnings` for the host and wasm32, the workspace tests in debug and release, the tests for the mutation-report summary (`tests/mutants-report.py`), the workshop build and Node tests, the README's `walk` routes and the `reachability` reports against their expected output, and the scratch-cleanup fixture test. It stops at the first failing step, names it and exits 1.
