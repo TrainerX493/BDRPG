@@ -1,10 +1,13 @@
-//! Opt-in receipt for the ordinary two-floor unit test, in the kernel's raw units.
-use super::{Block, CompiledMap, Link, LinkId, Obstruction, Point, Travel, Traversal};
-use crate::dungeon::{Dungeon, Edit, NodeId};
-use crate::layout::SurfaceRef;
+//! Opt-in receipts for ordinary two-floor unit tests, in the kernel's raw units.
+use super::{Block, CompiledMap, FollowError, Link, LinkId, Obstruction, Point, Travel, Traversal};
+use crate::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
+use crate::layout::{Layout, SurfaceRef};
 use crate::metrics::Dimensions;
-use crate::spatial::Cell;
+use crate::spatial::{Cell, Side};
 use std::cell::RefCell;
+
+#[path = "../../tests/common/w600.rs"]
+mod w600;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Query {
@@ -34,12 +37,20 @@ struct ContactCandidate {
     expanded: Block,
 }
 
+#[derive(Clone, Copy, Debug)]
+struct ContactWinner {
+    enter: f64,
+    slot: usize,
+    source: Obstruction,
+}
+
 #[derive(Debug)]
 struct IndexedSegment {
     segment: Segment,
     walk: Option<(LinkId, Link)>,
     used_index: Option<bool>,
     candidates: Vec<ContactCandidate>,
+    winner: Option<ContactWinner>,
 }
 
 #[derive(Debug, Default)]
@@ -122,6 +133,7 @@ pub(super) fn segment(from: Point, to: Point) {
                 walk: index.walk,
                 used_index: None,
                 candidates: Vec::new(),
+                winner: None,
             });
         }
     });
@@ -138,6 +150,16 @@ pub(super) fn candidate(via: ContactSource, slot: usize, source: Obstruction, ex
             slot,
             source,
             expanded,
+        });
+    });
+}
+
+pub(super) fn winner(enter: f64, slot: usize, source: Obstruction) {
+    let _ = with_index(|trace| {
+        trace.current_segment().winner = Some(ContactWinner {
+            enter,
+            slot,
+            source,
         });
     });
 }
@@ -384,4 +406,104 @@ fn sends_indexed_flat_floor_slots_to_each_directed_walk() {
             }
         }
     }
+}
+
+#[test]
+fn w600_compiled_outbound_contact_matches_the_locked_case() {
+    // Rust node IDs 1/2 map to model 23/61; Rust BoundaryId(1) maps to wall tag 83.
+    let west = NodeId(1);
+    let east = NodeId(2);
+    let wall_id = BoundaryId(1);
+    let west_cell = Cell::new(0, 0, 0);
+    let east_cell = Cell::new(1, 0, 0);
+    let edge = east_cell.edge(Side::South);
+    let authored = w600::authored();
+    assert_eq!(authored.start(), Some(west));
+    assert_eq!(authored.floors().len(), 2);
+    assert_eq!(authored.floors().get(&west), Some(&west_cell));
+    assert_eq!(authored.floors().get(&east), Some(&east_cell));
+    assert_eq!(authored.boundaries().len(), 1);
+    assert_eq!(
+        authored.boundaries().get(&edge),
+        Some(&Boundary {
+            id: wall_id,
+            kind: BoundaryKind::Wall,
+        })
+    );
+    assert!(!authored.exterior_walls());
+    assert!(authored.transitions().is_empty());
+    assert!(authored.stair_runs().is_empty());
+    assert!(authored.smooth_uphill_tiles().next().is_none());
+    assert_eq!(authored.layout(), &Layout::default());
+    let dims = authored.dimensions();
+    assert_eq!(
+        (
+            dims.cell_mm,
+            dims.wall_height_mm,
+            dims.wall_thickness_mm,
+            dims.body_width_mm,
+            dims.body_height_mm,
+        ),
+        (2_000, 3_000, 600, 1_500, 1_800),
+    );
+
+    let key = LinkId::Neighbor(west, east);
+    let (compiled, trace) = observe(Some(IndexTrace::default()), || authored.compile());
+    let index = trace.index.expect("requested indexed receipt");
+    // Standing and the reverse Walk are also compiled, and one slot can be
+    // visited more than once. Compare the selected result on the outbound leg.
+    let mut outbound = index
+        .segments
+        .iter()
+        .filter(|row| row.walk.is_some_and(|(id, _)| id == key));
+    let row = outbound.next().expect("missing outbound sweep leg");
+    assert!(outbound.next().is_none(), "more than one outbound leg");
+    assert_eq!(
+        row.walk,
+        Some((
+            key,
+            Link {
+                from: west,
+                to: east,
+                travel: Travel::Walk,
+            },
+        )),
+    );
+    assert_eq!(
+        row.segment,
+        Segment {
+            query: Some(Query::Sweep),
+            from: [1_000.0, 0.0, 1_000.0],
+            to: [3_000.0, 0.0, 1_000.0],
+        },
+    );
+    let cause = Obstruction::AuthoredBoundary(edge, wall_id);
+    let winner = row.winner.expect("missing final outbound winner");
+    assert_eq!(winner.source, cause);
+    // The authored wall is indexed before both slabs. Slot 0 corresponds
+    // to model rank 0 here, not to general rank equivalence after dedup.
+    assert_eq!(winner.slot, 0);
+
+    // To the Preview the same compiled verdict is a refusal, not a partial move.
+    let mut preview = compiled.try_preview().expect("West admits standing");
+    assert_eq!(preview.current(), west);
+    assert_eq!(
+        preview.try_follow(key, |_| true),
+        Err(FollowError::Blocked(cause))
+    );
+    assert!(std::ptr::eq(preview.revision, &compiled));
+    assert_eq!(preview.current(), west);
+    assert_eq!(
+        compiled.standing_center(preview.current()),
+        Some([1.0, 0.0, 1.0])
+    );
+
+    // The body's east face reaches x=2000 when the foot reaches x=1250.
+    // Entry is 250 of 2000 mm along the sole leg, exactly 1/8.
+    let entry_mm = 2_000.0 - 750.0 - 1_000.0;
+    assert_eq!(winner.enter, entry_mm / 2_000.0, "outbound entry fraction");
+    assert_eq!(
+        winner.enter * (row.segment.to[0] - row.segment.from[0]),
+        250.0
+    );
 }

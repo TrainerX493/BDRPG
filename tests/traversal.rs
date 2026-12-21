@@ -7,6 +7,9 @@ use bdrpg::metrics::Dimensions;
 use bdrpg::navigation::{FollowError, LinkId, Obstruction, Travel, Traversal};
 use bdrpg::spatial::{Cell, Elevation, Side};
 
+#[path = "common/w600.rs"]
+mod w600;
+
 const A: NodeId = NodeId(1);
 const B: NodeId = NodeId(2);
 const EDGE: LinkId = LinkId::Neighbor(A, B);
@@ -1089,21 +1092,8 @@ fn an_authored_side_wall_blocks_strict_overlap_without_moving_the_player() {
     // A is clear: its eastern footprint edge (x=1750) precedes the Wall
     // (x=2000). The Wall sits off the shared edge, so the link still exists.
     let destination = Cell::new(1, 0, 0);
-    let wall = boundary(BoundaryKind::Wall);
-    let blocker = Obstruction::AuthoredBoundary(destination.edge(Side::South), wall.id);
-    let map = pair(Cell::new(0, 0, 0), destination)
-        .edited(&[
-            Edit::SetDimensions(Dimensions {
-                cell_mm: 2000,
-                wall_thickness_mm: 600,
-                body_width_mm: 1500,
-                ..Dimensions::default()
-            }),
-            Edit::SetExteriorWalls(false),
-            Edit::SetBoundary(B, Side::South, wall),
-        ])
-        .unwrap()
-        .compile();
+    let blocker = Obstruction::AuthoredBoundary(destination.edge(Side::South), BoundaryId(1));
+    let map = w600::authored().compile();
     assert_eq!(map.boundaries().len(), 1);
     assert_eq!(map.links()[&EDGE].travel, Travel::Walk);
 

@@ -237,6 +237,10 @@ impl Collision {
                 }
             }
         }
+        #[cfg(test)]
+        if let Some((enter, i)) = first {
+            super::flat_support_trace::winner(enter, i, self.solids[i].0);
+        }
         first.map(|(_, i)| self.solids[i].0)
     }
 }
