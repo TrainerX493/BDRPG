@@ -644,3 +644,163 @@ fn ordinary_wall_wins_equal_roof_entry_on_the_compiled_walk() {
     // Even the reversed-priority control must still refuse and retain West.
     assert_eq!(winner, entries[0], "equal-entry Wall priority");
 }
+
+#[test]
+fn authored_flat_full_scan_matches_the_indexed_walk() {
+    let west = NodeId(1);
+    let east = NodeId(2);
+    let roof = NodeId(3);
+    let east_cell = Cell::new(1, 0, 0);
+    let wall_id = BoundaryId(1);
+    let wall = Obstruction::AuthoredBoundary(east_cell.edge(Side::East), wall_id);
+    let floor = |id| Obstruction::Surface(SurfaceRef::Floor(id));
+    let key = LinkId::Neighbor(west, east);
+    let link = Link {
+        from: west,
+        to: east,
+        travel: Travel::Walk,
+    };
+
+    for (case, wall_thickness_mm, roof_level, expected_mm) in [
+        (
+            "roof before wall",
+            600,
+            5,
+            [Some(1_950), None, None, Some(250)],
+        ),
+        ("roof grazes head", 600, 9, [Some(1_950), None, None, None]),
+        ("roof and wall graze", 500, 9, [None; 4]),
+    ] {
+        let dimensions = Dimensions {
+            cell_mm: 2_000,
+            wall_height_mm: 3_000,
+            wall_thickness_mm,
+            elevation_mm: 200,
+            body_width_mm: 1_500,
+            body_height_mm: 1_800,
+            ..Dimensions::default()
+        };
+        let authored = Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(dimensions),
+                Edit::SetExteriorWalls(false),
+                Edit::Paint(west, Cell::new(0, 0, 0)),
+                Edit::Paint(east, east_cell),
+                Edit::Paint(roof, Cell::new(1, 0, roof_level)),
+                Edit::SetBoundary(
+                    east,
+                    Side::East,
+                    Boundary {
+                        id: wall_id,
+                        kind: BoundaryKind::Wall,
+                    },
+                ),
+            ])
+            .expect("valid authored flat walk and overhead floor");
+
+        // Author the reference boxes, in boundary-then-floor order, without asking
+        // the compiler for solids, the index for candidates or contact for hits.
+        let cell = i64::from(dimensions.cell_mm);
+        let half_wall = i64::from(dimensions.wall_thickness_mm) / 2;
+        let wall_top = i64::from(dimensions.wall_height_mm);
+        let roof_y = i64::from(roof_level) * i64::from(dimensions.elevation_mm);
+        let boxes = [
+            (
+                wall,
+                [2 * cell - half_wall, 0, 0],
+                [2 * cell + half_wall, wall_top, cell],
+            ),
+            (floor(west), [0, 0, 0], [cell, 0, cell]),
+            (floor(east), [cell, 0, 0], [2 * cell, 0, cell]),
+            (floor(roof), [cell, roof_y, 0], [2 * cell, roof_y, cell]),
+        ];
+        let from = [cell / 2, 0, cell / 2];
+        let to = [3 * cell / 2, 0, cell / 2];
+        let length = to[0] - from[0];
+        let width = i64::from(dimensions.body_width_mm);
+        let height = i64::from(dimensions.body_height_mm);
+
+        // Only X moves and every face crossing is at a whole millimetre here.
+        // Inspect each cell of travel at its midpoint, in doubled millimetres.
+        // This gives the exact infimum of strict overlap, not a step simulation.
+        let distances: [Option<i64>; 4] = std::array::from_fn(|rank| {
+            let (_, low, high) = boxes[rank];
+            (0..length).find(|&d| {
+                let x2 = 2 * (from[0] + d) + 1;
+                let z2 = 2 * from[2];
+                x2 + width > 2 * low[0]
+                    && x2 - width < 2 * high[0]
+                    && from[1] + height > low[1]
+                    && from[1] < high[1]
+                    && z2 + width > 2 * low[2]
+                    && z2 - width < 2 * high[2]
+            })
+        });
+        assert_eq!(distances, expected_mm, "{case}: authored distances");
+
+        let (compiled, trace) = observe(Some(IndexTrace::default()), || authored.compile());
+        assert_eq!(
+            trace.slabs,
+            boxes.map(|(source, low, high)| (
+                source,
+                Block {
+                    min: low.map(|mm| mm as f64),
+                    max: high.map(|mm| mm as f64),
+                },
+            )),
+            "{case}: complete raw solid list"
+        );
+        assert_eq!(compiled.links().get(&key), Some(&link), "{case}");
+        let index = trace.index.expect("requested indexed receipt");
+        let mut outbound = index
+            .segments
+            .iter()
+            .filter(|row| row.walk.is_some_and(|(id, _)| id == key));
+        let row = outbound.next().expect("missing outbound sweep leg");
+        assert!(
+            outbound.next().is_none(),
+            "{case}: more than one outbound leg"
+        );
+        assert_eq!(row.walk, Some((key, link)), "{case}");
+        assert_eq!(
+            row.segment,
+            Segment {
+                query: Some(Query::Sweep),
+                from: from.map(|mm| mm as f64),
+                to: to.map(|mm| mm as f64),
+            },
+            "{case}: authored walk endpoints"
+        );
+        assert_eq!(row.used_index, Some(true), "{case}: expected the index");
+
+        // These four boxes are all distinct, so only here is rank also the
+        // compact Rust slot. Compare unique hits, allowing repeated visits.
+        let expected_hits: [Option<ContactEntry>; 4] = std::array::from_fn(|rank| {
+            distances[rank].map(|distance| ContactEntry {
+                enter: distance as f64 / length as f64,
+                slot: rank,
+                source: boxes[rank].0,
+            })
+        });
+        let mut hits = [None; 4];
+        for &(_, hit) in &row.hits {
+            let slot = hits
+                .get_mut(hit.slot)
+                .expect("hit outside the authored list");
+            if let Some(previous) = slot.replace(hit) {
+                assert_eq!(previous, hit, "{case}: inconsistent repeated hit");
+            }
+        }
+
+        let winner = distances
+            .into_iter()
+            .enumerate()
+            .filter_map(|(rank, distance)| distance.map(|mm| (mm, rank)))
+            .min()
+            .and_then(|(_, rank)| expected_hits[rank]);
+        assert_eq!(row.winner, winner, "{case}: first contact");
+        let traversal = winner.map_or(Traversal::Walk, |hit| Traversal::Blocked(hit.source));
+        assert_eq!(compiled.traversal(key), Some(&traversal), "{case}");
+        assert_eq!(hits, expected_hits, "{case}: all unique indexed hits");
+    }
+}
