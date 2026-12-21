@@ -45,6 +45,16 @@ This adds one ordinary equal-entry witness, not general tie order,
 full-scan agreement or Rust/Bend correspondence. [#162][issue] remains
 open.
 
+## Evidence addendum (2026-12-21)
+
+These entries record merged evidence at the linked commits. They do not change the earlier baseline or report a new replay.
+
+| Boundary | Observed result | Still unestablished |
+| --- | --- | --- |
+| Fractional stair crossing | [#276](https://github.com/TrainerX493/BDRPG/blob/23bcabadc9ecd19d6353173b18235b6b0cd7e660/docs/reviews/I162-STAIR-FIRST-TREAD.md) reads both compiled flights in the fixed four-floor, 700 mm-rise fixture. The first lifts and tread surfaces are at 700/3 and 6100/3 mm, unchanged across body heights; the readback tolerance does not apply to clearance. At 1,800 mm the stored Stair allows Preview to reach B. At 1,801 mm it reports `StairTread(TransitionId(2))` and Preview remains at A. | The obstruction identifies the upper flight, not a winning tread index. No contact fraction, independently checked horizontal tread bounds, or Bend correspondence is established. |
+| Ramp side landing, #27 to #61 | [#274](https://github.com/TrainerX493/BDRPG/blob/e6ca25ce1ba1da9a54625e9d590c2d13bf71ee68/docs/reviews/I162-PROFILED-SIDE-SWEEP.md) observes a 12.5 mm drop in the compiler's profiled sweep and Preview arrival at #61. With one roof added, both endpoints still admit standing, but `CustomSurface #1` blocks the Walk and Preview remains at #27. Separately, [signed RS-S1 (#275)](https://github.com/TrainerX493/BDRPG/commit/3528a2e5b3d3644968c329327c6945e07683ce5d) proves that the fixed Bend run projects to `Forward`: a left-closed/right-open span, a transfer, a left-open/right-closed span, and arrival at the full Tile Space ID #61, in that order. | The Bend projection does not establish transfer or arrival coordinates, support, or clearance. The Rust fixture does not measure the roof contact fraction or establish correspondence with the model. |
+| Indexed first contact on one flat Walk | [#284](https://github.com/TrainerX493/BDRPG/blob/fab5b8be2d9dafeeb2734da19301905b4e2a1bc9/docs/reviews/I162-AUTHORED-FIRST-HIT-SCAN.md) compares the actual indexed Rust sweep with an independent scan of four authored solids. The typed hits, winner and stored traversal agree: roof at 250 mm before Wall at 1,950 mm; Wall only at 1,950 mm when the roof head-grazes; no hit when both merely graze. A distance-only control failed the hit comparison despite retaining the same roof winner and blocked result. | One fixture, not a new tie check, a general index or contact-order guarantee, or Rust/Bend correspondence. |
+
 ## 1. Topology and committed steps
 
 [The compiler][compile] takes authored Tile Space IDs and cells and publishes
