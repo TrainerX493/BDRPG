@@ -5,6 +5,13 @@ two synthetic test cases on base
 `45a9a33a15c428e281b34c2f10c79bdb41737b08`, source tree
 `57ae01872c9d5f36cd0304f1d1c0d5b3ea8940e6`.
 
+| Round | Reviewed commit | Verdict |
+| --- | --- | --- |
+| [R1](https://github.com/TrainerX493/BDRPG/pull/274#issuecomment-7903602802) | `bafad3d4241fd7d28d475bc7e07cc8f20b86844f` | PASS |
+
+No findings were deferred, and no changes to the tested source were
+required after independent review.
+
 The [fixture](../../src/navigation/profile_sweep_trace.rs) exercises
 the actual compiler's profiled collision queries on one directed
 Walk, Tile Space #27 to #61. It reads the existing clipped query's
