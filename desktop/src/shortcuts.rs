@@ -675,8 +675,21 @@ fn format_marker(path: &Path) -> PathBuf {
 
 const FORMAT: &str = "ctrl-brushes\n";
 
+fn marked(path: &Path) -> bool {
+    fs::symlink_metadata(format_marker(path)).is_ok_and(|m| m.is_file())
+}
+
 /// The bindings, and what changed from the file.
 fn read(path: &Path, project: &Path) -> Result<(Vec<Binding>, Changes), String> {
+    read_as(path, project, marked(path))
+}
+
+/// Like `read`, told whether this build's format is already on disk.
+fn read_as(
+    path: &Path,
+    project: &Path,
+    saved_with_ctrl_brushes: bool,
+) -> Result<(Vec<Binding>, Changes), String> {
     settings::check_directory(path.parent().unwrap(), project).map_err(|e| e.to_string())?;
     let mut bindings = defaults();
     match fs::symlink_metadata(path) {
@@ -710,8 +723,6 @@ fn read(path: &Path, project: &Path) -> Result<(Vec<Binding>, Changes), String> 
     // Files saved before #131 give each brush its plain letter. A brush still on that letter
     // moves to its Ctrl default, unless another action holds it: then it keeps the letter and
     // the status line says so at each start until shortcuts are saved.
-    let saved_with_ctrl_brushes =
-        fs::symlink_metadata(format_marker(path)).is_ok_and(|m| m.is_file());
     for (index, default) in defaults().into_iter().enumerate() {
         if saved_with_ctrl_brushes {
             break;
@@ -799,9 +810,15 @@ pub struct Keymap {
     /// Said in the status line at start until shortcuts are saved: brushes moved to Ctrl or kept
     /// on their old letter, and actions moved off a key the file already uses.
     pub notice: Option<String>,
-    /// Loading changed the file's bindings and nothing has saved them yet, so Save shortcuts is
-    /// offered even with no edit.
+    /// Loading changed the file's bindings or found a clash, and nothing has saved them yet, so
+    /// Save shortcuts is offered even with no edit.
     load_changed: bool,
+    /// The notice from loading, until a save makes it stale.
+    load_notice: Option<String>,
+    /// The notice a save just made stale, for the status line to drop.
+    pub(crate) saved_over: Option<String>,
+    /// The file was saved in this format but its marker couldn't be written yet.
+    marker_pending: bool,
 }
 
 impl Keymap {
@@ -811,6 +828,9 @@ impl Keymap {
             path: Err("Capture uses default shortcuts".into()),
             notice: None,
             load_changed: false,
+            load_notice: None,
+            saved_over: None,
+            marker_pending: false,
         }
     }
 
@@ -835,8 +855,11 @@ impl Keymap {
         Self {
             bindings,
             path,
+            load_notice: notice.clone(),
             notice,
             load_changed,
+            saved_over: None,
+            marker_pending: false,
         }
     }
 
@@ -869,7 +892,8 @@ impl Keymap {
 
     fn save(&mut self, bindings: &[Binding], project: &Path) -> Result<(), String> {
         let path = self.path.as_ref().map_err(Clone::clone)?;
-        if read(path, project)?.0 != self.bindings {
+        let ours = self.marker_pending || marked(path);
+        if read_as(path, project, ours)?.0 != self.bindings {
             return Err("Shortcuts changed on disk. Restart the editor before saving.".into());
         }
         let write = || -> io::Result<()> {
@@ -887,19 +911,34 @@ impl Keymap {
             }
             file.as_file().sync_all()?;
             file.persist(path)?;
-            let marker = format_marker(path);
-            if !fs::symlink_metadata(&marker).is_ok_and(|m| m.is_file()) {
-                let mut file = tempfile::NamedTempFile::new_in(directory)?;
-                file.write_all(FORMAT.as_bytes())?;
-                file.as_file().sync_all()?;
-                file.persist(marker)?;
-            }
             Ok(())
         };
         write().map_err(|e| format!("Could not save {} — {e}", path.display()))?;
         self.bindings.copy_from_slice(bindings);
         self.load_changed = false;
-        Ok(())
+        self.saved_over = self.load_notice.take();
+        // After the file, so a marker never stands beside an older file. If it fails, Save stays
+        // offered, and until it succeeds this session reads the file as this build wrote it.
+        let marker = format_marker(path);
+        let mark = || -> io::Result<()> {
+            if !marked(path) {
+                let mut file = tempfile::NamedTempFile::new_in(path.parent().unwrap())?;
+                file.write_all(FORMAT.as_bytes())?;
+                file.as_file().sync_all()?;
+                file.persist(&marker)?;
+            }
+            Ok(())
+        };
+        self.marker_pending = false;
+        mark().map_err(|e| {
+            self.marker_pending = true;
+            self.load_changed = true;
+            format!(
+                "Saved shortcuts, but could not write {} — {e}. Save again to keep plain-letter \
+                 brush keys after a restart.",
+                marker.display()
+            )
+        })
     }
 }
 
@@ -1322,6 +1361,36 @@ pub(crate) mod tests {
         let keys = Keymap::from_path(Ok(path), &project);
         assert_eq!(keys.hint(Action::Brush(Tool::Wall)), "W");
         assert!(keys.notice.is_none());
+    }
+
+    #[test]
+    fn a_failed_marker_write_keeps_the_saved_keys_and_can_be_retried() {
+        let root = tempfile::tempdir().unwrap();
+        let project = root.path().join("project");
+        fs::create_dir(&project).unwrap();
+        let path = root.path().join("shortcuts.conf");
+        fs::write(&path, before_ctrl_brushes()).unwrap();
+        let mut keys = Keymap::from_path(Ok(path.clone()), &project);
+        let marker = format_marker(&path);
+        fs::create_dir_all(marker.join("blocked")).unwrap();
+        let mut chosen = defaults();
+        let floor = chosen
+            .iter()
+            .position(|b| b.action == Action::Brush(Tool::Floor))
+            .unwrap();
+        chosen[floor].shortcut = KeyboardShortcut::new(Modifiers::NONE, Key::F);
+        let error = keys.save(&chosen, &project).unwrap_err();
+        assert!(error.contains("shortcuts.format"), "{error}");
+        // The file holds the new keys, and so does the session; Save stays offered.
+        assert!(fs::read_to_string(&path).unwrap().contains("Floor=F\n"));
+        assert_eq!(keys.hint(Action::Brush(Tool::Floor)), "F");
+        assert!(keys.load_changed);
+        fs::remove_dir_all(&marker).unwrap();
+        keys.save(&chosen, &project).unwrap();
+        assert!(!keys.load_changed && marked(&path));
+        let restarted = Keymap::from_path(Ok(path), &project);
+        assert_eq!(restarted.hint(Action::Brush(Tool::Floor)), "F");
+        assert!(restarted.notice.is_none());
     }
 
     #[test]

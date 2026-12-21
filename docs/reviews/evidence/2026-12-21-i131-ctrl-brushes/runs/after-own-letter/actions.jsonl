@@ -1,0 +1,36 @@
+{"ns": 5112839685328, "event": "start", "pid": 19043, "argv": ["/usr/bin/sway", "-c", "/root/.cache/bdrpg/review-i131-r1b/harness/sway.conf"]}
+{"ns": 5112897549667, "event": "start", "pid": 19047, "argv": ["/root/.cache/bdrpg/review-i131-r1b/harness/editor-after", "/root/.cache/bdrpg/review-i131-r1b/harness/runs/after-own-letter/project", "--map", "7", "--scale", "1"]}
+{"ns": 5114642885411, "event": "capture", "name": "0-start-notice", "sha256": "86c12f6b6b0f5be5e2a7d3af0e8c15150a25d87ce547082394ec69ad4b24da6c"}
+{"ns": 5114655625271, "event": "click", "at": [53, 11]}
+{"ns": 5115605465666, "event": "click", "at": [82, 252]}
+{"ns": 5116632265867, "event": "capture", "name": "1-dialog", "sha256": "8312de2bbfe60eaa5d7286affd6fa2a7cdb40c19a23bb8c0411e13978e0cc4f3"}
+{"ns": 5116646781970, "event": "click", "at": [820, 210]}
+{"ns": 5117489742955, "event": "key", "key": "F", "ctrl": false, "shift": false}
+{"ns": 5118126977304, "event": "capture", "name": "2-floor-on-F", "sha256": "28a287229ef022a73ca094fcf75cd6b44c2471783778478c5d965a1bff9f2fca"}
+{"ns": 5118141757898, "event": "click", "at": [459, 621]}
+{"ns": 5118986087719, "event": "capture", "name": "3-saved-F", "sha256": "137add29b58eb79f25b0e56bacb278b81af5c591eaa7b4f1b4476541bc73ab25"}
+{"ns": 5119001734767, "event": "click", "at": [53, 11]}
+{"ns": 5119975924353, "event": "click", "at": [82, 252]}
+{"ns": 5120969506703, "event": "capture", "name": "4-dialog-again", "sha256": "41d66f2086144acaed3287025e4a3b26e56659fa10705aae9c40e9fc7cda57e5"}
+{"ns": 5120984288293, "event": "click", "at": [820, 210]}
+{"ns": 5121812721178, "event": "key", "key": "F", "ctrl": true, "shift": false}
+{"ns": 5122394594243, "event": "capture", "name": "5-floor-ctrl-F", "sha256": "3392a5c158ead2fe98f6d41cbfbbe062377d2b4636a3b9211e9b013c9d4c18ec"}
+{"ns": 5122417584940, "event": "click", "at": [820, 210]}
+{"ns": 5123231089826, "event": "key", "key": "F", "ctrl": false, "shift": false}
+{"ns": 5123802820823, "event": "capture", "name": "6-floor-F-again", "sha256": "ab9ced26b259311d6503ae85d4426cda69b2e0759357491be5d6b1876e2965f4"}
+{"ns": 5123812490441, "event": "click", "at": [459, 621]}
+{"ns": 5124518013146, "event": "capture", "name": "7-second-save", "sha256": "2755d702bb8a288ee316d7266585f5bc8dd8d9efa44b691bd021d5ae4c2569eb"}
+{"ns": 5124595660768, "event": "editor stopped", "status": -15}
+{"ns": 5124596346921, "event": "start", "pid": 19137, "argv": ["/root/.cache/bdrpg/review-i131-r1b/harness/editor-after", "/root/.cache/bdrpg/review-i131-r1b/harness/runs/after-own-letter/project", "--map", "7", "--scale", "1"]}
+{"ns": 5126125584875, "event": "capture", "name": "8-restart", "sha256": "c788b91463dfde423cc1c2c04bee9d37d8d179f733a6e22ca03be6c260074f61"}
+{"ns": 5126134298070, "event": "key", "key": "W", "ctrl": true, "shift": false}
+{"ns": 5126683661813, "event": "capture", "name": "9-ctrl-W", "sha256": "bfc91ecf684f74285d3a4ecce9802eadd241d6d17a2aaa70b84cf49ebd34159e"}
+{"ns": 5126691615997, "event": "key", "key": "F", "ctrl": false, "shift": false}
+{"ns": 5127264216740, "event": "capture", "name": "10-plain-F", "sha256": "c788b91463dfde423cc1c2c04bee9d37d8d179f733a6e22ca03be6c260074f61"}
+{"ns": 5127277102722, "event": "key", "key": "W", "ctrl": true, "shift": false}
+{"ns": 5127791927335, "event": "key", "key": "F", "ctrl": true, "shift": false}
+{"ns": 5128340116304, "event": "capture", "name": "11-ctrl-F", "sha256": "bfc91ecf684f74285d3a4ecce9802eadd241d6d17a2aaa70b84cf49ebd34159e"}
+{"ns": 5128352399299, "event": "marker", "present": true, "text": "ctrl-brushes\n"}
+{"ns": 5128384598603, "event": "reaped", "pid": 19137, "status": -15}
+{"ns": 5128384710210, "event": "reaped", "pid": 19047, "status": -15}
+{"ns": 5128388145475, "event": "reaped", "pid": 19043, "status": 0}
