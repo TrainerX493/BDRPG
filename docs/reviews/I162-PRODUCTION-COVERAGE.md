@@ -7,6 +7,44 @@ It records existing evidence, not a new replay or a proof that Rust implements
 Bend. It does not complete the later replay, statement and approval
 deliverables, reopen or change #94–#98, or resolve #99 or #126.
 
+## Scope map update at master `23de96d`
+
+This addendum records public evidence through [`23de96d`](https://github.com/TrainerX493/BDRPG/commit/23de96d0f042b6e86dc97be64cf10aa05420d73e).
+The original path and permission inventory below keeps its own revision
+pin. The [formal index](https://github.com/TrainerX493/BDRPG/blob/23de96d0f042b6e86dc97be64cf10aa05420d73e/docs/FORMAL-VERIFICATION.md) links the signed
+specifications and proof receipts; normal Verify checks proof-source bytes
+rather than replaying the proofs. No checks were rerun for this update.
+
+| Boundary | Checked Bend model, signed where noted | Finite Rust evidence | Still open |
+|---|---|---|---|
+| **Topology and Portal** | [Signed R3][r3-sign] covers ordinary four-way links and typed step results under its stated assumptions. [Signed PW1](https://github.com/TrainerX493/BDRPG/pull/246#issuecomment-7878836101) covers each admitted immutable snapshot, one at a time: the modeled ordinary cardinal Walk consumes the actual Portal-returned state. A separate request for an absent full-width ID retains A. | [#252](https://github.com/TrainerX493/BDRPG/pull/252) matched the typed keys, selected endpoints, travel kinds and committed tiles on one positive authored Portal→Walk trace. This opt-in comparison is empirical, not a proof replay. | General topology and Portal geometry, permission policy and Rust refinement are not established by this witness. |
+| **Coplanar support and route order** | [Signed R7][r7-sign] and [independent proof receipts][r7] cover rational whole-footprint support on the closed two-floor union and canonical straight route order. | The [flat route][flat-route] and [out-and-back][return] cases check finite route and standing readbacks; no new case is added here. | No general Rust support or sweep proof, or bridge to the full real-valued continuum. |
+| **Integer first contact** | The [#95 statement approval](https://github.com/TrainerX493/BDRPG/issues/95#issuecomment-7711508809) pins the model target and inputs. The separate [#109 Bend proof][contact-model] establishes agreement on Clear or exact leg, distance, original list rank and source on supplied ordered solids and integer axis-aligned queries; it is not a Rust result. Ties follow the model's original list order. | The [ordinary Rust sweep](https://github.com/TrainerX493/BDRPG/blob/23de96d0f042b6e86dc97be64cf10aa05420d73e/src/navigation/collision.rs#L172-L251) selects a winner. The [two-slab fixture](I162-FLAT-TWO-SLAB-ORDER.md) checks strictly ordered sources in both directions of a flat Walk with authored `CustomSurface` slabs, not equal entry. | These receipts do not compare ordinary equal-entry source/order or establish agreement with an independent complete scan. |
+| **Fixed wall-grazing snapshots** | [Signed W500/W600](https://github.com/TrainerX493/BDRPG/pull/266#issuecomment-7900015494) cover two fixed snapshots: W500 touches without penetration and returns from a standable East pose to the complete West state; W600 reports contact 250 mm along the attempted leg and retains West without advancing. | [#256](https://github.com/TrainerX493/BDRPG/pull/256) checks touch, arrival, standing and return at two placements. [#259](https://github.com/TrainerX493/BDRPG/pull/259) checks the exact blocking Wall and retained West. [#268](https://github.com/TrainerX493/BDRPG/pull/268) measures that Wall's entry as 1/8 of the attempted leg (250 mm), not movement. | #268 observes one winner and a derived standing centre, not a tie, a general slot-to-rank mapping or the model's complete Frame. |
+| **Smooth ramps and side landings** | The cited flat and fixed-snapshot proofs do not establish graded support. | [#243](https://github.com/TrainerX493/BDRPG/pull/243) checks a side landing, return and uphill continuation at a pitch change. [#255](https://github.com/TrainerX493/BDRPG/pull/255) adds the downhill return in the same Preview. These are finite route-point, committed-tile and standable-arrival checks. | Continuous ramp support, swept clearance and runtime effect ordering are not established. |
+
+The [historical wall/slab tie discrepancy][contact-tie] (8 of 56 ties on
+`66f379f`) and [#99's fractional CustomSurface case](https://github.com/TrainerX493/BDRPG/issues/99) are
+separate records. Neither was remeasured here or shown fixed by the cited
+Rust fixtures.
+
+[PR #270](https://github.com/TrainerX493/BDRPG/pull/270) merged after this
+map's baseline as [`8c2949f`](https://github.com/TrainerX493/BDRPG/commit/8c2949fee776bdbf79728462241fce737c15edfc).
+The [test receipt](https://github.com/TrainerX493/BDRPG/blob/8c2949fee776bdbf79728462241fce737c15edfc/docs/reviews/I162-WALL-ROOF-TIE.md)
+and [independent review](https://github.com/TrainerX493/BDRPG/pull/270#issuecomment-7901842452)
+cover the exact Rust sources on that commit.
+In one ordinary Walk, the actual Wall and full-tile roof both enter
+at 250 mm along the attempted leg. The Wall wins; the Walk is refused
+and West remains unchanged on the same compiled map. A separate
+wrong-priority control still refused the Walk and retained West, but
+failed only the Wall-priority assertion. Unlike #268's singleton,
+this is a tie; it does not remeasure the historical 8-of-56
+discrepancy or #99.
+
+This adds one ordinary equal-entry witness, not general tie order,
+full-scan agreement or Rust/Bend correspondence. [#162][issue] remains
+open.
+
 ## 1. Topology and committed steps
 
 [The compiler][compile] takes authored Tile Space IDs and cells and publishes
