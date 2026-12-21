@@ -1,10 +1,10 @@
 use bdrpg::dungeon::{
-    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId, Transition, TransitionId,
+    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, NodeId, Transition, TransitionId,
     TransitionKind,
 };
 use bdrpg::layout::{LayoutEdit, Surface, SurfaceId, SurfaceRef};
 use bdrpg::metrics::Dimensions;
-use bdrpg::navigation::{FollowError, LinkId, Obstruction, Travel, Traversal};
+use bdrpg::navigation::{FollowError, Link, LinkId, Obstruction, Travel, Traversal};
 use bdrpg::spatial::{Cell, Elevation, Side};
 
 #[path = "common/w600.rs"]
@@ -661,6 +661,293 @@ fn a_slab_beside_a_walk_grazes_at_exactly_half_the_body_width() {
         Some(Traversal::Blocked(Obstruction::Surface(
             SurfaceRef::Custom(slab)
         )))
+    );
+}
+
+#[test]
+fn a_fractional_custom_surface_allows_exact_grazing_arrival_standing_and_return() {
+    #[derive(Debug, PartialEq)]
+    struct Walk {
+        start: NodeId,
+        outbound: (Result<(), FollowError>, NodeId),
+        back: Option<(Result<(), FollowError>, NodeId)>,
+        permit_calls: Vec<Link>,
+    }
+
+    #[derive(Debug, PartialEq)]
+    struct Observation {
+        centers: [Option<[f64; 3]>; 2],
+        links: [Option<Link>; 2],
+        traversals: [Option<Traversal>; 2],
+        stand_at_b: Result<NodeId, FollowError>,
+        start_at_b: Result<Result<NodeId, FollowError>, EditError>,
+        walk: Result<Walk, FollowError>,
+    }
+
+    let surface = SurfaceId(1);
+    let reverse = LinkId::Neighbor(B, A);
+    let directions = [EDGE, reverse];
+    let variants = [
+        ("origin", 0_i32, false),
+        ("two cells east", 2, false),
+        ("X/Z transpose", 0, true),
+        ("distant", 1_500_000_000, false),
+    ];
+
+    // B's footprint ends at 1920 mm relative to its near edge.
+    // On the 66-subdivision lattice, the slab's x=44 face is exactly there.
+    let observed = variants.map(|(placement, b, transpose)| {
+        let orient = |[x, z]: [i64; 2]| if transpose { [z, x] } else { [x, z] };
+        let cell = |x| {
+            if transpose {
+                Cell::new(0, x, 0)
+            } else {
+                Cell::new(x, 0, 0)
+            }
+        };
+        let base = Dungeon::default().edited(&[
+            Edit::SetDimensions(Dimensions {
+                cell_mm: 2_880,
+                body_width_mm: 960,
+                body_height_mm: 1_800,
+                elevation_mm: 250,
+                ..Dimensions::default()
+            }),
+            Edit::SetExteriorWalls(false),
+            Edit::Layout(LayoutEdit::SetSubdivisions(66)),
+            Edit::Paint(A, cell(b - 1)),
+            Edit::Paint(B, cell(b)),
+            Edit::SetStart(Some(A)),
+        ]);
+        let start = i64::from(b) * 66;
+        let far_foot = i64::from(b) * 2_880 + 1_920;
+        let rows = [("overlap", 43), ("touch", 44), ("clear", 45)].map(|(label, min_x)| {
+            let result = base
+                .as_ref()
+                .map_err(|error| *error)
+                .and_then(|base| {
+                    base.edited(&[Edit::Layout(LayoutEdit::AddSurface(
+                        surface,
+                        Surface {
+                            min: orient([start + min_x, 0]),
+                            max: orient([start + 66, 66]),
+                            level: Elevation::from_level(1),
+                        },
+                    ))])
+                })
+                .map(|dungeon| {
+                    let map = dungeon.compile();
+                    let stand_at_b = map.try_preview_at(B).map(|preview| preview.current());
+                    let start_at_b = dungeon.edited(&[Edit::SetStart(Some(B))]).map(|copy| {
+                        copy.compile()
+                            .try_preview()
+                            .map(|preview| preview.current())
+                    });
+                    let walk = map.try_preview().map(|mut preview| {
+                        let start = preview.current();
+                        let mut permit_calls = Vec::new();
+                        let mut permit = |link: &Link| {
+                            permit_calls.push(*link);
+                            true
+                        };
+                        let result = preview.try_follow(EDGE, &mut permit);
+                        let outbound = (result, preview.current());
+                        // Still attempt the actual return if either fresh standing check failed.
+                        let back = result.is_ok().then(|| {
+                            let result = preview.try_follow(reverse, &mut permit);
+                            (result, preview.current())
+                        });
+                        Walk {
+                            start,
+                            outbound,
+                            back,
+                            permit_calls,
+                        }
+                    });
+                    Observation {
+                        centers: [A, B].map(|id| map.standing_center(id)),
+                        links: directions.map(|id| map.links().get(&id).copied()),
+                        traversals: directions.map(|id| map.traversal(id).copied()),
+                        stand_at_b,
+                        start_at_b,
+                        walk,
+                    }
+                });
+            // Exact gap numerator in mm over 66, independent of the compiler.
+            (
+                label,
+                min_x,
+                (start + min_x) * 2_880 - far_foot * 66,
+                result,
+            )
+        });
+        (placement, rows)
+    });
+
+    let [forward_link, back_link] = [(A, B), (B, A)].map(|(from, to)| Link {
+        from,
+        to,
+        travel: Travel::Walk,
+    });
+    let cause = Obstruction::Surface(SurfaceRef::Custom(surface));
+    let blocked = FollowError::Blocked(cause);
+    let expected = variants.map(|(placement, b, transpose)| {
+        let centers = [b - 1, b].map(|x| {
+            let center = (i64::from(x) * 2_880 + 1_440) as f64 / 1_000.0;
+            Some(if transpose {
+                [1.44, 0.0, center]
+            } else {
+                [center, 0.0, 1.44]
+            })
+        });
+        let row = |space| -> Result<Observation, EditError> {
+            let (traversal, stand, outbound, back, permit_calls) = if space {
+                (
+                    Traversal::Walk,
+                    Ok(B),
+                    (Ok(()), B),
+                    Some((Ok(()), A)),
+                    vec![forward_link, back_link],
+                )
+            } else {
+                (
+                    Traversal::Blocked(cause),
+                    Err(blocked),
+                    (Err(blocked), A),
+                    None,
+                    vec![],
+                )
+            };
+            Ok(Observation {
+                centers,
+                links: [Some(forward_link), Some(back_link)],
+                traversals: [Some(traversal); 2],
+                stand_at_b: stand,
+                start_at_b: Ok(stand),
+                walk: Ok(Walk {
+                    start: A,
+                    outbound,
+                    back,
+                    permit_calls,
+                }),
+            })
+        };
+        (
+            placement,
+            [
+                ("overlap", 43, -2_880, row(false)),
+                ("touch", 44, 0, row(true)),
+                ("clear", 45, 2_880, row(true)),
+            ],
+        )
+    });
+    assert_eq!(
+        observed, expected,
+        "all three authored faces per placement (gap in mm over 66), observed before checking",
+    );
+}
+
+#[test]
+fn an_aligned_custom_surface_keeps_the_earlier_overhead_floor_first() {
+    let overhead = NodeId(3);
+    let surface = SurfaceId(1);
+    let base = pair(Cell::new(-6, 0, 0), Cell::new(-5, 0, 0))
+        .edited(&[
+            Edit::SetDimensions(Dimensions {
+                cell_mm: 2_880,
+                body_width_mm: 960,
+                ..Dimensions::default()
+            }),
+            Edit::SetExteriorWalls(false),
+            Edit::Layout(LayoutEdit::SetSubdivisions(66)),
+            Edit::Paint(overhead, Cell::new(-5, 0, 4)),
+        ])
+        .unwrap();
+    let duplicate = base
+        .edited(&[Edit::Layout(LayoutEdit::AddSurface(
+            surface,
+            Surface {
+                // Both X edges are aligned with the overhead floor. Rounding
+                // -330 * (2880 / 66) goes toward zero; changing only the
+                // duplicate to -14400 mm would make it hit before the floor.
+                min: [-330, 0],
+                max: [-264, 66],
+                level: Elevation::from_level(4),
+            },
+        ))])
+        .unwrap();
+    let cause = Obstruction::Surface(SurfaceRef::Floor(overhead));
+    for authored in [base, duplicate] {
+        let map = authored.compile();
+        assert_eq!(map.links()[&EDGE].travel, Travel::Walk);
+        assert_eq!(map.traversal(EDGE), Some(&Traversal::Blocked(cause)));
+        let mut preview = map.try_preview().expect("A is clear");
+        let mut calls = 0;
+        let outcome = preview.try_follow(EDGE, |_| {
+            calls += 1;
+            true
+        });
+        assert_eq!(
+            (outcome, calls, preview.current()),
+            (Err(FollowError::Blocked(cause)), 0, A)
+        );
+    }
+}
+
+#[test]
+fn ordinary_fractional_tangency_keeps_the_old_flight_first_hit() {
+    let west = NodeId(3);
+    let flight = TransitionId(1);
+    let stair = LinkId::Transition(flight);
+    let base = stair_run(Cell::new(0, 0, 0), Cell::new(3, 0, 4))
+        .edited(&[
+            Edit::SetDimensions(Dimensions {
+                cell_mm: 2_880,
+                body_width_mm: 960,
+                ..Dimensions::default()
+            }),
+            Edit::SetExteriorWalls(false),
+            Edit::Layout(LayoutEdit::SetSubdivisions(66)),
+            Edit::Paint(west, Cell::new(-1, 0, 0)),
+            Edit::SetStart(Some(west)),
+        ])
+        .unwrap();
+    let clear = base.compile();
+    assert_eq!(clear.traversal(stair), Some(&Traversal::Stair));
+    assert!(clear.stair_flight(flight).is_some());
+
+    // The same custom face grazes both the flat Walk and the legacy flight.
+    // Keep the flight's old first obstruction without passing its rounding to the Walk.
+    let surface = SurfaceId(1);
+    let map = base
+        .edited(&[Edit::Layout(LayoutEdit::AddSurface(
+            surface,
+            Surface {
+                min: [-66, 44],
+                max: [264, 66],
+                level: Elevation::from_level(7),
+            },
+        ))])
+        .unwrap()
+        .compile();
+    assert_eq!(map.stair_flight(flight), clear.stair_flight(flight));
+    let walk = LinkId::Neighbor(west, A);
+    assert_eq!(map.traversal(walk), Some(&Traversal::Walk));
+    assert!(map.try_preview_at(A).is_ok());
+    let cause = Obstruction::Surface(SurfaceRef::Custom(surface));
+    assert_eq!(map.traversal(stair), Some(&Traversal::Blocked(cause)));
+
+    let mut preview = map.try_preview().unwrap();
+    let mut calls = 0;
+    let mut permit = |_: &Link| {
+        calls += 1;
+        true
+    };
+    assert_eq!(preview.try_follow(walk, &mut permit), Ok(()));
+    let outcome = preview.try_follow(stair, &mut permit);
+    assert_eq!(
+        (outcome, calls, preview.current()),
+        (Err(FollowError::Blocked(cause)), 1, A)
     );
 }
 

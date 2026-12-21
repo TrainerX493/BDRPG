@@ -419,6 +419,19 @@ impl Dungeon {
         }
         let layout = self.layout();
         let scale = f64::from(dimensions.cell_mm) / f64::from(layout.subdivisions());
+        let density = i128::from(layout.subdivisions());
+        let twice_cell_mm = 2 * i128::from(dimensions.cell_mm);
+        let custom_axis_mm = |index: i64, old: f64| {
+            let n = i128::from(index);
+            let twice_mm = n * twice_cell_mm;
+            // Only off-cell corners that share the body's exact half-mm lattice.
+            // Keep aligned corners bit-identical to their cardinal floor counterparts.
+            if n % density != 0 && twice_mm % density == 0 {
+                (twice_mm / density) as f64 / 2.0
+            } else {
+                old
+            }
+        };
         let surface_owners = || {
             self.floors().keys().copied().map(SurfaceRef::Floor).chain(
                 layout
@@ -435,13 +448,23 @@ impl Dungeon {
             let y = dimensions.height_mm10(surface.level) as f64 / 10.0;
             let [x0, z0] = surface.min.map(|n| n as f64 * scale);
             let [x1, z1] = surface.max.map(|n| n as f64 * scale);
-            solids.insert_flat(
-                Obstruction::Surface(owner),
-                Block {
-                    min: [x0, y, z0],
-                    max: [x1, y, z1],
-                },
-            );
+            let source = Obstruction::Surface(owner);
+            let legacy = Block {
+                min: [x0, y, z0],
+                max: [x1, y, z1],
+            };
+            if matches!(owner, SurfaceRef::Custom(_)) {
+                let corner = |[x, z]: [i64; 2], [old_x, y, old_z]: [f64; 3]| {
+                    [custom_axis_mm(x, old_x), y, custom_axis_mm(z, old_z)]
+                };
+                let ordinary = Block {
+                    min: corner(surface.min, legacy.min),
+                    max: corner(surface.max, legacy.max),
+                };
+                solids.insert_flat_with_stair_legacy(source, ordinary, legacy);
+            } else {
+                solids.insert_flat(source, legacy);
+            }
         }
         let legacy = if stepped_faces.is_empty() && self.smooth_uphill_tiles().next().is_none() {
             Default::default()
@@ -505,7 +528,8 @@ impl Dungeon {
                 .insert(*owner, SmoothUphillStatus::LegacyFlight);
         }
         profile::remove_junctions(&mut grades);
-        let collision = solids.index();
+        let (collision, legacy_flight_collision) =
+            solids.index_with_stair_legacy(!stair_flights.is_empty());
         let profiles = exact_grid.map_or_else(profile::Profiles::default, |grid| {
             profile::Profiles::new(self, &grades, grid)
         });
@@ -535,31 +559,45 @@ impl Dungeon {
             let changes = exact::Scene::new(grid, profile::changed_surfaces(self, &grades, grid));
             (grid, exact::Scene::new(grid, exact_solids), changes)
         });
-        let mut occupancy = self
-            .floors()
-            .iter()
-            .filter_map(|(&id, &cell)| {
-                let at = || collision.at(dimensions.center_mm(cell));
-                let obstruction = if let Some((grid, scene, changes)) = &precise {
-                    if let Some(point) = profiles.standing(*grid, dimensions, id, cell) {
-                        scene.segment(point, point, profile::Profiles::den(dimensions))
-                    } else {
-                        let point = grid.center(cell);
-                        if changes.segment(point, point, 1).is_some() {
-                            scene.segment(point, point, 1)
+        let standing_obstructions = |collision: &collision::Collision| {
+            self.floors()
+                .iter()
+                .filter_map(|(&id, &cell)| {
+                    let at = || collision.at(dimensions.center_mm(cell));
+                    let obstruction = if let Some((grid, scene, changes)) = &precise {
+                        if let Some(point) = profiles.standing(*grid, dimensions, id, cell) {
+                            scene.segment(point, point, profile::Profiles::den(dimensions))
                         } else {
-                            at()
+                            let point = grid.center(cell);
+                            if changes.segment(point, point, 1).is_some() {
+                                scene.segment(point, point, 1)
+                            } else {
+                                at()
+                            }
                         }
-                    }
-                } else {
-                    at()
-                };
-                obstruction.map(|cause| (id, cause))
-            })
-            .collect::<BTreeMap<_, _>>();
+                    } else {
+                        at()
+                    };
+                    obstruction.map(|cause| (id, cause))
+                })
+                .collect::<BTreeMap<_, _>>()
+        };
+        let mut occupancy = standing_obstructions(&collision);
+        // A flight's landing fallback must use the same pre-seam occupancy as its old sweep.
+        // If those inputs agree, closing the seam again would yield the same result.
+        let legacy_flight_seam = legacy_flight_collision
+            .as_ref()
+            .zip(precise.as_ref())
+            .and_then(|(legacy, exact)| {
+                let mut old_occupancy = standing_obstructions(legacy);
+                (old_occupancy != occupancy)
+                    .then(|| seam::Seam::close(self, &links, &profiles, exact, &mut old_occupancy))
+            });
         let seam = precise.as_ref().map_or_else(seam::Seam::default, |exact| {
             seam::Seam::close(self, &links, &profiles, exact, &mut occupancy)
         });
+        let flight_collision = legacy_flight_collision.as_ref().unwrap_or(&collision);
+        let flight_seam = legacy_flight_seam.as_ref().unwrap_or(&seam);
         let traversal = links
             .iter()
             .map(|(&id, link)| {
@@ -599,10 +637,10 @@ impl Dungeon {
                         if let Some(flight) = stair_flights.get(&id) {
                             // Keep the old flight sweep and its first hit. Only a newly
                             // obstructed exact landing can refuse a formerly clear flight.
-                            collision
+                            flight_collision
                                 .sweep(&flight.route)
-                                .or_else(|| seam.blocked_landing(link.from))
-                                .or_else(|| seam.blocked_landing(link.to))
+                                .or_else(|| flight_seam.blocked_landing(link.from))
+                                .or_else(|| flight_seam.blocked_landing(link.to))
                                 .map_or(Traversal::Stair, Traversal::Blocked)
                         } else if let Some(&cause) = refused_runs.get(&id) {
                             Traversal::Blocked(cause)
