@@ -222,9 +222,11 @@ expect_kept "$self/draft.md"
 # symlink kept in a third repository.
 outer=$tmp/home/Projects/outer inner=$tmp/home/Projects/inner deep=$cache/probe-deep/a/b/wt dotfiles=$tmp/home/dotfiles
 git init -q -b master "$outer" && git -C "$outer" commit -q --allow-empty -m init
-mkdir -p "$outer/.git/modules" && git init -q -b master --separate-git-dir "$outer/.git/modules/inner" "$inner" && mkdir -p "$inner/tools" &&
+mkdir -p "$outer/.git/modules" &&
+    git init -q -b master --separate-git-dir "$outer/.git/modules/inner" "$inner" && mkdir -p "$inner/tools" &&
     cp tools/clean-scratch.sh "$inner/tools/" && git -C "$inner" add -A && git -C "$inner" commit -qm init
-git -C "$inner" worktree add -q --detach "$deep" && echo draft >"$deep/draft.md" && git -C "$inner" worktree lock "$deep"
+git -C "$inner" worktree add -q --detach "$deep" && echo draft >"$deep/draft.md" &&
+    git -C "$inner" worktree lock "$deep"
 git init -q -b master "$dotfiles" && git -C "$dotfiles" commit -q --allow-empty -m init &&
     ln -s "$inner/tools/clean-scratch.sh" "$dotfiles/clean"
 find "$cache/probe-deep" -exec touch -h -d '2 days ago' {} +
@@ -247,9 +249,13 @@ find "$cache/probe-main" -exec touch -h -d '2 days ago' {} +
 run "checkout with its git directory elsewhere" "$sep/tools/clean-scratch.sh"
 expect_kept "$sep/draft.md"
 # From a linked worktree of that checkout the main checkout can't be found, so nothing is removed.
-git -C "$sep" worktree add -q --detach "$cache/worktrees/sep" &&
-    "$cache/worktrees/sep/tools/clean-scratch.sh" --apply >/dev/null 2>&1 && fail "ran without the main checkout"
-expect_kept "$sep/draft.md"
+git -C "$sep" worktree add -q --detach "$cache/worktrees/sep" || fail "could not add a linked worktree of sep"
+fill "$cache/review-chaff" && touch -h -d '2 days ago' "$cache/review-chaff" "$cache/review-chaff/out.txt"
+if err=$("$cache/worktrees/sep/tools/clean-scratch.sh" --apply 2>&1 >/dev/null); then
+    fail "ran without the main checkout"
+fi
+grep -q "can't find the main checkout" <<<"$err" || fail "stopped for another reason: $err"
+expect_kept "$sep/draft.md" "$cache/review-chaff"
 
 ((failures == 0)) || exit 1
 echo "clean-scratch: fixture test passed"

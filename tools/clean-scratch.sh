@@ -42,11 +42,8 @@ toplevel() { # VAR DIR
     printf -v "$1" '%s' "${_top%$'\n'x}"
 }
 
-# Ask git for this checkout's worktrees from the script's own resolved directory, never from the
-# parent of --git-common-dir, which for a submodule or a separate git directory is another
-# repository. With a separate git directory the list's first entry is the git directory, so the
-# running checkout is protected separately.
-# BASH_SOURCE names the script even when it was found in the current directory or on PATH.
+# Ask git about the script's own checkout. BASH_SOURCE names the script even when bash found it in
+# the current directory or on PATH.
 resolve here "${BASH_SOURCE[0]}"
 here=${here%/*}
 toplevel checkout "$here" || { echo "clean-scratch: not run from a git checkout; nothing removed" >&2; exit 1; }
@@ -64,10 +61,11 @@ done < <(git -C "$here" worktree list --porcelain -z)
 # Without the list, the cache pass could not tell scratch from a worktree, so stop.
 wait $! && ((${#worktree_paths[@]})) || { echo "clean-scratch: git worktree list failed; nothing removed" >&2; exit 1; }
 repo=${worktree_paths[0]}
-# With a separate git directory the main entry is that directory, and its checkout could be anywhere.
-# The running checkout is protected below, but from a linked worktree the main checkout is unknown.
-if ((!bare)) && [[ ! -e $repo/.git ]] &&
-    [[ $(git -C "$here" rev-parse --path-format=absolute --git-dir) != "$(git -C "$here" rev-parse --path-format=absolute --git-common-dir)" ]]; then
+# With a separate git directory, as in a submodule, the main entry is that directory, not the checkout.
+# The running checkout is protected below; from a linked worktree the main checkout is unknown.
+git_dir=$(git -C "$here" rev-parse --path-format=absolute --git-dir)
+common_dir=$(git -C "$here" rev-parse --path-format=absolute --git-common-dir)
+if ((!bare)) && [[ ! -e $repo/.git && $git_dir != "$common_dir" ]]; then
     echo "clean-scratch: can't find the main checkout; run this from it; nothing removed" >&2
     exit 1
 fi
