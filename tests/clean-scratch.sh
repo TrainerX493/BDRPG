@@ -196,8 +196,14 @@ grep -E '(^| )worktree remove' "$tmp/git.log" | grep -Eq -- ' (--force|-f)( |$)'
 
 clean --age 100000 >/dev/null 2>&1 && fail "accepted --age 100000"
 
-# The script must judge its own checkout's worktrees, whatever its path. Each case runs a copy
-# with --apply, so these come after every check on the main fixture.
+# The script must judge its own checkout's worktrees, whatever its path or how it is called. Each
+# case runs a copy with --apply, so these come after every check on the main fixture. Every run must
+# succeed and still remove ordinary aged scratch.
+run() { # SCRIPT CASE
+    fill "$cache/review-chaff" && touch -h -d '2 days ago' "$cache/review-chaff" "$cache/review-chaff/out.txt"
+    "$1" --apply >/dev/null 2>&1 || fail "$2: the run failed"
+    expect_gone "$cache/review-chaff"
+}
 # A repository named like scratch whose path ends in a newline, next to a recent one without the
 # newline; and the same repository reached through a directory alias ending in a newline.
 self=$cache/review-root$'\n' neighbour=$cache/review-root
@@ -207,20 +213,33 @@ for r in "$neighbour" "$self"; do
 done
 find "$self" -exec touch -h -d '2 days ago' {} +
 ln -s "$neighbour/tools" "$tmp/tool" && ln -s "$self/tools" "$tmp/tool"$'\n'
-"$tmp/tool"$'\n'/clean-scratch.sh --apply >/dev/null 2>&1
+run "$tmp/tool"$'\n'/clean-scratch.sh "directory alias"
 expect_kept "$self/draft.md"
-"$self/tools/clean-scratch.sh" --apply >/dev/null 2>&1
+run "$self/tools/clean-scratch.sh" "newline repository"
 expect_kept "$self/draft.md"
 # A checkout whose git directory sits inside another repository's, as a submodule's does: a locked
-# worktree too deep for the .git-file check must survive.
-outer=$tmp/home/Projects/outer inner=$tmp/home/Projects/inner deep=$cache/probe-deep/a/b/wt
+# worktree too deep for the .git-file check must survive, also when the script is called through a
+# symlink kept in a third repository.
+outer=$tmp/home/Projects/outer inner=$tmp/home/Projects/inner deep=$cache/probe-deep/a/b/wt dotfiles=$tmp/home/dotfiles
 git init -q -b master "$outer" && git -C "$outer" commit -q --allow-empty -m init
 mkdir -p "$outer/.git/modules" && git init -q -b master --separate-git-dir "$outer/.git/modules/inner" "$inner" && mkdir -p "$inner/tools" &&
     cp tools/clean-scratch.sh "$inner/tools/" && git -C "$inner" add -A && git -C "$inner" commit -qm init
 git -C "$inner" worktree add -q --detach "$deep" && echo draft >"$deep/draft.md" && git -C "$inner" worktree lock "$deep"
+git init -q -b master "$dotfiles" && git -C "$dotfiles" commit -q --allow-empty -m init &&
+    ln -s "$inner/tools/clean-scratch.sh" "$dotfiles/clean"
 find "$cache/probe-deep" -exec touch -h -d '2 days ago' {} +
-"$inner/tools/clean-scratch.sh" --apply >/dev/null 2>&1
+run "$inner/tools/clean-scratch.sh" "separate git directory"
 expect_kept "$deep/draft.md"
+run "$dotfiles/clean" "script symlink"
+expect_kept "$deep/draft.md"
+# A checkout deep inside scratch whose git directory is elsewhere: git lists the git directory first.
+sep=$cache/probe-main/a/b/sep
+mkdir -p "$tmp/home/admin" && git init -q -b master --separate-git-dir "$tmp/home/admin/sep.git" "$sep" &&
+    mkdir -p "$sep/tools" && cp tools/clean-scratch.sh "$sep/tools/" && git -C "$sep" add -A &&
+    git -C "$sep" commit -qm init && echo draft >"$sep/draft.md"
+find "$cache/probe-main" -exec touch -h -d '2 days ago' {} +
+run "$sep/tools/clean-scratch.sh" "checkout with its git directory elsewhere"
+expect_kept "$sep/draft.md"
 
 ((failures == 0)) || exit 1
 echo "clean-scratch: fixture test passed"

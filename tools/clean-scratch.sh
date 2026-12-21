@@ -30,11 +30,25 @@ done
 
 scratch_root=${CLAUDE_CODE_TMPDIR:-${TMPDIR:-/tmp}}/claude-$(id -u)
 cache_root=$HOME/.cache/bdrpg
-# Ask git for this checkout's worktrees, run from the script's own directory, and take the main
-# worktree from that list. Deriving it from --git-common-dir breaks for submodules and separate git
-# directories, and $(dirname) or $(basename) drop a trailing newline from a path.
+# Command substitution drops trailing newlines, which a directory name may end with.
+resolve() { # VAR PATH
+    local _resolved
+    _resolved=$(realpath -m -- "$2"; printf x)
+    printf -v "$1" '%s' "${_resolved%$'\n'x}"
+}
+toplevel() { # VAR DIR
+    local _top
+    _top=$(git -C "$2" rev-parse --show-toplevel && printf x) || return 1
+    printf -v "$1" '%s' "${_top%$'\n'x}"
+}
+
+# Ask git for this checkout's worktrees from the script's own resolved directory, never from the
+# parent of --git-common-dir, which for a submodule or a separate git directory is another
+# repository. With a separate git directory the list's first entry is the git directory, so the
+# running checkout is protected separately.
 here=.
-[[ $0 == */* ]] && here=${0%/*}
+if [[ $0 == */* ]]; then resolve here "$0"; here=${here%/*}; fi
+toplevel checkout "$here" || { echo "clean-scratch: not run from a git checkout; nothing removed" >&2; exit 1; }
 worktree_paths=()
 declare -A locked=() prunable=()
 while IFS= read -r -d '' field; do
@@ -48,15 +62,9 @@ done < <(git -C "$here" worktree list --porcelain -z)
 wait $! && ((${#worktree_paths[@]})) || { echo "clean-scratch: git worktree list failed; nothing removed" >&2; exit 1; }
 repo=${worktree_paths[0]}
 t3_worktrees=$HOME/.t3/worktrees/${repo##*/}
-# Resolved paths of every registered worktree, the main one included.
-# Command substitution drops trailing newlines, which a directory name may end with.
-resolve() { # VAR PATH
-    local _resolved
-    _resolved=$(realpath -m -- "$2"; printf x)
-    printf -v "$1" '%s' "${_resolved%$'\n'x}"
-}
+# Resolved paths of every registered worktree and of the running checkout.
 registered=()
-for wt in "${worktree_paths[@]}"; do resolve wt "$wt"; registered+=("$wt"); done
+for wt in "${worktree_paths[@]}" "$checkout"; do resolve wt "$wt"; registered+=("$wt"); done
 holds_worktree() { # DIR
     local dir wt
     resolve dir "$1"
