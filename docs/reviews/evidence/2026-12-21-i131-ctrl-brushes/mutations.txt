@@ -2,4 +2,7 @@ M1 brushes back to plain letters -> ['shortcuts::tests::an_older_file_keeps_its_
 M2 no migration -> ['shortcuts::tests::saved_plain_brush_letters_move_to_ctrl_unless_taken_and_a_clash_is_reported']
 M3 clash not reported -> ['shortcuts::tests::saved_plain_brush_letters_move_to_ctrl_unless_taken_and_a_clash_is_reported']
 M4 unnamed brush does not step aside -> ['shortcuts::tests::an_older_file_keeps_its_keys_and_new_actions_move_aside_with_a_notice', 'shortcuts::tests::saved_plain_brush_letters_move_to_ctrl_unless_taken_and_a_clash_is_reported']
+M6 format marker ignored -> ['shortcuts::tests::saved_plain_brush_letters_move_to_ctrl_unless_taken_and_a_clash_is_reported']
+M7 Save not offered after a load change -> ['shortcuts::tests::saved_plain_brush_letters_move_to_ctrl_unless_taken_and_a_clash_is_reported']
+M8 brush step-aside not Ctrl first -> ['shortcuts::tests::saved_plain_brush_letters_move_to_ctrl_unless_taken_and_a_clash_is_reported']
 M5 text field passes keys to shortcuts -> ['shortcuts::tests::fields_pending_rename_and_modals_keep_their_keys']

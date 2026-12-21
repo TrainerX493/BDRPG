@@ -4,7 +4,7 @@ import os, socket, struct, tempfile, time
 
 BTN_LEFT = 0x110
 KEYS = {"Escape": 1, "3": 4, "5": 6, "7": 8, "0": 11, "Backspace": 14, "Ctrl": 29, "S": 31, ".": 52, "End": 107,
-        "W": 17, "E": 18, "O": 24, "P": 25, "D": 32, "F": 33, "Shift": 42, "C": 46, "B": 48, "M": 50}
+        "W": 17, "G": 34, "E": 18, "O": 24, "P": 25, "D": 32, "F": 33, "Shift": 42, "C": 46, "B": 48, "M": 50}
 KEYMAP = b'''xkb_keymap {
 xkb_keycodes { include "evdev+aliases(qwerty)" };
 xkb_types { include "complete" };

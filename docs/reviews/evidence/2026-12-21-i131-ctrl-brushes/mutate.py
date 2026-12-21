@@ -14,6 +14,9 @@ muts={
                 changes.to_ctrl = true;''','''                let _ = changes.to_ctrl;'''),
  'M3 clash not reported':('''            Some(other) => changes.kept.push(''','''            Some(other) => drop('''),
  'M4 unnamed brush does not step aside':('''        if !(NEWER.contains(&name) || matches!(action, Action::Brush(_)))''','''        if !NEWER.contains(&name)'''),
+ 'M6 format marker ignored':('''        fs::symlink_metadata(format_marker(path)).is_ok_and(|m| m.is_file());''','''        false;'''),
+ 'M7 Save not offered after a load change':('''        let load_changed = notice.is_some();''','''        let load_changed = false;'''),
+ 'M8 brush step-aside not Ctrl first':('''            candidates.sort_by_key(|mods| !mods.command);''','''            let _ = &mut candidates;'''),
  'M5 text field passes keys to shortcuts':('''    if !input_allowed || elevation_click || ctx.egui_wants_keyboard_input() {''','''    if !input_allowed || elevation_click || (ctx.egui_wants_keyboard_input() && false) {'''),
 }
 tests=['brushes_default_to_ctrl','saved_plain_brush_letters','fields_pending_rename_and_modals_keep_their_keys']

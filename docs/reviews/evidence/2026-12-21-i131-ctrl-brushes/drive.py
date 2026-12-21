@@ -128,6 +128,43 @@ def keys_case(side):
         run.close()
 
 
+def restart(run):
+    run.editor.terminate(); run.editor.wait(10)
+    run.record("editor stopped", status=run.editor.returncode)
+    run.editor = run.start(str(run.editor_path), str(run.project), "--map", "7", "--scale", "1")
+    time.sleep(1)
+    run.until(lambda: len(set(run.frame().resize((64, 36)).get_flattened_data())) > 16, 120, "the restarted editor")
+    run.settle()
+
+
+def save_cycle_case(side):
+    """Old file: Save with no edit, restart; give Floor plain F, save, restart; save again."""
+    out = HERE / "runs" / f"{side}-save-cycle"
+    config = (HERE / "old-shortcuts.conf").read_text().replace("Quick Tool Palette=Ctrl+F", "Quick Tool Palette=P")
+    run = Run()
+    conf = out / "home/.config/bdrpg/shortcuts.conf"
+    try:
+        run.editor_path = HERE / f"editor-{side}"
+        run.open(run.editor_path, out, config)
+        run.frame("0-start-notice")
+        run.click(POINTS["edit"]); run.click(POINTS["shortcuts"]); run.frame("1-dialog-save-offered")
+        run.click(POINTS["save"]); run.frame("2-saved")
+        shutil.copy(conf, out / "after-first-save.conf")
+        restart(run); run.frame("3-restart-no-notice")
+        run.click(POINTS["edit"]); run.click(POINTS["shortcuts"])
+        run.click(POINTS["floor_row"]); run.key("F"); run.frame("4-floor-on-F")
+        run.click(POINTS["save"]); run.frame("5-saved-F")
+        run.click(POINTS["edit"]); run.click(POINTS["shortcuts"])
+        run.click(POINTS["floor_row"]); run.key("G"); run.click(POINTS["save"]); run.frame("6-second-save-G")
+        shutil.copy(conf, out / "after-second-save.conf")
+        restart(run); run.frame("7-restart-floor-G")
+        run.key("W", ctrl=True); run.key("G"); run.frame("8-ctrl-W-then-G")
+        marker = out / "home/.config/bdrpg/shortcuts.format"
+        run.record("marker", present=marker.exists(), text=marker.read_text() if marker.exists() else None)
+    finally:
+        run.close()
+
+
 def old_file_case(side):
     out = HERE / "runs" / f"{side}-old-file"
     config = (HERE / "old-shortcuts.conf").read_text()
@@ -149,5 +186,5 @@ def old_file_case(side):
 if __name__ == "__main__":
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     which, side = sys.argv[1:]
-    {"keys": keys_case, "old-file": old_file_case}[which](side)
+    {"keys": keys_case, "old-file": old_file_case, "save-cycle": save_cycle_case}[which](side)
     print(which, side, "captured", flush=True)

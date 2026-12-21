@@ -1,0 +1,35 @@
+{"ns": 4045627729868, "event": "start", "pid": 31834, "argv": ["/usr/bin/sway", "-c", "/root/.cache/bdrpg/probe-i131/sway.conf"]}
+{"ns": 4045699054915, "event": "start", "pid": 31838, "argv": ["/root/.cache/bdrpg/probe-i131/editor-after", "/root/.cache/bdrpg/probe-i131/runs/after-save-cycle/project", "--map", "7", "--scale", "1"]}
+{"ns": 4047039961728, "event": "capture", "name": "0-start-notice", "sha256": "bf57b50d45eda929f1d974d823d7d71fc2661181f0de23b0fe17649db359fde6"}
+{"ns": 4047053323079, "event": "click", "at": [53, 11]}
+{"ns": 4048045656814, "event": "click", "at": [82, 252]}
+{"ns": 4049095259761, "event": "capture", "name": "1-dialog-save-offered", "sha256": "8312de2bbfe60eaa5d7286affd6fa2a7cdb40c19a23bb8c0411e13978e0cc4f3"}
+{"ns": 4049106887244, "event": "click", "at": [459, 621]}
+{"ns": 4050106068532, "event": "capture", "name": "2-saved", "sha256": "e5a879d44d50d241a29fcbd8f9954e81ae19e3396e70c393deac94aef165bb7e"}
+{"ns": 4050152891603, "event": "editor stopped", "status": -15}
+{"ns": 4050153667269, "event": "start", "pid": 31887, "argv": ["/root/.cache/bdrpg/probe-i131/editor-after", "/root/.cache/bdrpg/probe-i131/runs/after-save-cycle/project", "--map", "7", "--scale", "1"]}
+{"ns": 4051689188710, "event": "capture", "name": "3-restart-no-notice", "sha256": "be53176c5092c32c9e66fb90b59413ac5b38f145a4265667e37d4ed6e75e70c7"}
+{"ns": 4051701738364, "event": "click", "at": [53, 11]}
+{"ns": 4052631615739, "event": "click", "at": [82, 252]}
+{"ns": 4053637113446, "event": "click", "at": [820, 210]}
+{"ns": 4054463947402, "event": "key", "key": "F", "ctrl": false, "shift": false}
+{"ns": 4055039987242, "event": "capture", "name": "4-floor-on-F", "sha256": "886815eae722ad2a85833599e1b1b711cbb47a690c1ce738e8aeb19789a890fd"}
+{"ns": 4055055156985, "event": "click", "at": [459, 621]}
+{"ns": 4056076553246, "event": "capture", "name": "5-saved-F", "sha256": "c788b91463dfde423cc1c2c04bee9d37d8d179f733a6e22ca03be6c260074f61"}
+{"ns": 4056092103040, "event": "click", "at": [53, 11]}
+{"ns": 4057090534144, "event": "click", "at": [82, 252]}
+{"ns": 4058107987481, "event": "click", "at": [820, 210]}
+{"ns": 4058949596524, "event": "key", "key": "G", "ctrl": false, "shift": false}
+{"ns": 4059494256595, "event": "click", "at": [459, 621]}
+{"ns": 4060299161269, "event": "capture", "name": "6-second-save-G", "sha256": "0f6e303ae1166e4295dd1f7fc1d2e3477e14c26023ee3b40f900d0715a1a60b1"}
+{"ns": 4060340210230, "event": "editor stopped", "status": -15}
+{"ns": 4060340945922, "event": "start", "pid": 31959, "argv": ["/root/.cache/bdrpg/probe-i131/editor-after", "/root/.cache/bdrpg/probe-i131/runs/after-save-cycle/project", "--map", "7", "--scale", "1"]}
+{"ns": 4061837281619, "event": "capture", "name": "7-restart-floor-G", "sha256": "0f6e303ae1166e4295dd1f7fc1d2e3477e14c26023ee3b40f900d0715a1a60b1"}
+{"ns": 4061846882099, "event": "key", "key": "W", "ctrl": true, "shift": false}
+{"ns": 4062339746432, "event": "key", "key": "G", "ctrl": false, "shift": false}
+{"ns": 4062935565636, "event": "capture", "name": "8-ctrl-W-then-G", "sha256": "0f6e303ae1166e4295dd1f7fc1d2e3477e14c26023ee3b40f900d0715a1a60b1"}
+{"ns": 4062949054265, "event": "marker", "present": true, "text": "ctrl-brushes\n"}
+{"ns": 4062981288899, "event": "reaped", "pid": 31959, "status": -15}
+{"ns": 4062981381066, "event": "reaped", "pid": 31887, "status": -15}
+{"ns": 4062981403357, "event": "reaped", "pid": 31838, "status": -15}
+{"ns": 4062985100725, "event": "reaped", "pid": 31834, "status": 0}
