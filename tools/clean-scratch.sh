@@ -31,8 +31,9 @@ done
 scratch_root=${CLAUDE_CODE_TMPDIR:-${TMPDIR:-/tmp}}/claude-$(id -u)
 cache_root=$HOME/.cache/bdrpg
 repo=$(git -C "$(dirname "$0")" rev-parse --path-format=absolute --git-common-dir) || exit 1
-repo=$(dirname "$repo")
-t3_worktrees=$HOME/.t3/worktrees/$(basename "$repo")
+# Parameter expansion, unlike $(dirname), keeps a trailing newline in the repository's name.
+repo=${repo%/*}
+t3_worktrees=$HOME/.t3/worktrees/${repo##*/}
 worktree_paths=()
 declare -A locked=() prunable=()
 while IFS= read -r -d '' field; do

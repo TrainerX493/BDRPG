@@ -195,5 +195,16 @@ grep -E '(^| )worktree remove' "$tmp/git.log" | grep -Eq -- ' (--force|-f)( |$)'
 
 clean --age 100000 >/dev/null 2>&1 && fail "accepted --age 100000"
 
+# A repository named like scratch whose path ends in a newline, next to one without: the script must
+# protect its own repository, not judge its neighbour's worktrees.
+self=$cache/review-root$'\n'
+for r in "$cache/review-root" "$self"; do
+    git init -q -b master "$r" && mkdir -p "$r/tools" && cp tools/clean-scratch.sh "$r/tools/" &&
+        git -C "$r" add -A && git -C "$r" commit -qm init && echo draft >"$r/draft.md"
+done
+find "$cache/review-root" "$self" -exec touch -h -d '2 days ago' {} +
+"$self/tools/clean-scratch.sh" --apply >/dev/null
+expect_kept "$self/draft.md"
+
 ((failures == 0)) || exit 1
 echo "clean-scratch: fixture test passed"
