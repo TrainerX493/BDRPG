@@ -1332,6 +1332,69 @@ fn crossing_stairs_clear_exactly_the_gap_between_their_first_treads() {
 }
 
 #[test]
+fn fractional_stair_crossing_binds_compiled_first_treads_to_clearance() {
+    let (c, d) = (NodeId(3), NodeId(4));
+    let overhead = TransitionId(2);
+    let stairs = stair_run(Cell::new(0, 0, 0), Cell::new(11, 0, 7))
+        .edited(&[
+            Edit::Paint(c, Cell::new(1, -1, 18)),
+            Edit::Paint(d, Cell::new(1, 6, 25)),
+            transition(overhead.0, c, d, TransitionKind::Stair),
+            Edit::SetStairRun(overhead, true),
+        ])
+        .unwrap();
+    let compile = |body_height_mm| {
+        stairs
+            .edited(&[Edit::SetDimensions(Dimensions {
+                elevation_mm: 100,
+                body_height_mm,
+                ..Dimensions::default()
+            })])
+            .unwrap()
+            .compile()
+    };
+    let clear = compile(1800);
+    let blocked = compile(1801);
+
+    // The authored 700 mm rise needs three equal risers at a 250 mm
+    // allowance. The upper flight starts at 1800 mm. Read the compiled
+    // lifts and horizontal surfaces, rather than rebuilding the flights.
+    let near_mm = |observed: f64, expected: f64| {
+        // Only allow f64 roundoff in the metres-to-millimetres conversion.
+        assert!(
+            (observed - expected).abs() <= 1e-9,
+            "{observed} mm != {expected} mm"
+        );
+    };
+    for (id, expected) in [(TransitionId(1), 700.0 / 3.0), (overhead, 6100.0 / 3.0)] {
+        let flight = clear.stair_flight(id).unwrap();
+        assert_eq!(blocked.stair_flight(id), Some(flight));
+        near_mm(flight.route[1][1] * 1000.0, expected);
+        near_mm(flight.treads[0].min[1] * 1000.0, expected);
+        near_mm(flight.treads[0].max[1] * 1000.0, expected);
+    }
+    let lower_y = clear.stair_flight(TransitionId(1)).unwrap().treads[0].min[1];
+    let upper_y = clear.stair_flight(overhead).unwrap().treads[0].min[1];
+    near_mm((upper_y - lower_y) * 1000.0, 1800.0);
+
+    assert_eq!(clear.traversal(STAIR), Some(&Traversal::Stair));
+    let obstruction = Obstruction::StairTread(overhead);
+    assert_eq!(
+        blocked.traversal(STAIR),
+        Some(&Traversal::Blocked(obstruction))
+    );
+    let mut player = clear.try_preview().unwrap();
+    assert_eq!(player.try_follow(STAIR, |_| true), Ok(()));
+    assert_eq!(player.current(), B);
+    let mut player = blocked.try_preview().unwrap();
+    assert_eq!(
+        player.try_follow(STAIR, |_| true),
+        Err(FollowError::Blocked(obstruction))
+    );
+    assert_eq!(player.current(), A);
+}
+
+#[test]
 fn an_authored_side_wall_allows_grazing_arrival_standing_and_return() {
     for (x, z) in [(0, 0), (2, 3)] {
         // In metres: 2 m cells, a 0.5 m wall centered on B's south edge,
