@@ -15,6 +15,8 @@ mod exact;
 mod flat_support_trace;
 mod grade;
 mod profile;
+#[cfg(test)]
+mod profile_sweep_trace;
 mod seam;
 pub use grade::{Ramp, SmoothUphillStatus, WalkRoute};
 
@@ -617,6 +619,8 @@ impl Dungeon {
                             if let Some(route) =
                                 profiles.walk(*grid, dimensions, [(link.from, from), (link.to, to)])
                             {
+                                #[cfg(test)]
+                                let _walk = profile_sweep_trace::walk(id, *link);
                                 route.obstruction(scene)
                             } else if seam.walk(link.from, link.to) {
                                 let route = grid.walk(from, to);
