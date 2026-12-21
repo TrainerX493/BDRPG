@@ -1,0 +1,115 @@
+format	RS-project-semantic-lock-v1
+id	RS-S1
+readable-spec	docs/reviews/evidence/i162-ramp-side-projected-trace/RS-S1-SPEC.md	fe069504c5a515354f2978bde5eb5c314f1b4287acbed6d5dd3ecbed5ea92e21
+external-base	Base	bendlang/bend	4196f030447ad669a56a6fefa061203d8d0c1d5b	bend2/base.bend	bf00428ba6320fc92de5db11d2c2efd59ebbea8716b0ff8406b19e6f0a97676a
+root-type	verification/ramp-side-162/fixed-projected-trace-t5r2.bend	ramp_r6_t5r2_fixed_projected_trace	9aca613d598a981631b2d926d3cf2674d118c479f16c7f71b6698a37e84a0e59
+def	verification/coplanar-162/statements/coplanar_exact.bend	is_equal	bb06b426c438f6c6f6b4e0e15668f4a87bbca59dd80f02d443b56af2ec33b76e
+def	verification/coplanar-162/statements/coplanar_exact.bend	nat	a7b67c7be0395705da1888f4c89ef1a54199b20116703410e040a6927b9aaac4
+def	verification/coplanar-162/statements/coplanar_exact.bend	plus	624baeccc2f6cf88ba94e6069d7aa4ecac85f0cd3a73cc9051fb06555fe9266c
+def	verification/coplanar-162/statements/coplanar_exact.bend	tile_equal	c19249e2b745113e98db7ba839ce2c66deb22808b559974483e2bc43c3909259
+def	verification/coplanar-162/statements/coplanar_types.bend	Point	c939eaaf91d0156f4a22c633f687eacbf7408438e2677dd93eca9f9b8f2d7393
+def	verification/coplanar-162/statements/coplanar_types.bend	Rat	e5c7792044d8b5b729811f461847873c892e4de2a917741c9b529bc067555e77
+def	verification/coplanar-162/statements/coplanar_types.bend	TileId	ddbbe93162ee9ea68e7833daf91f670912df5a2f5076a6fb43e91cd59eb51497
+def	verification/ramp-side-162/admission-a.bend	adm_a_expected_landing_61	0d509de25ea4c3d6ba5b2c64c019db017531223e4a1e10b75d135610a5bdaa5d
+def	verification/ramp-side-162/api.bend	Floor	c95dc330c09ffde03e710039f239e7d8f2d77d18d85206d114801e4c11f2a3ec
+def	verification/ramp-side-162/api.bend	RampEvent	dbf095d1ef1ee3f6fc07e584770cdb41a029fb6b872a350e5e98e342a9f35bac
+def	verification/ramp-side-162/api.bend	RampResult	95403e04e962b84e26a746481f4ea9ed8f0f45b27a2f4ff3134b30097176d358
+def	verification/ramp-side-162/api.bend	Request	e901ca68c7a58b5dca942d3ca5cf6d47edd0213ec79d14917553ed698ad4a47f
+def	verification/ramp-side-162/api.bend	Scene	7361b2b74713667ed7ef4e88ff87bb5ca8e97607cbf70ea68a4b32d8b2923ddb
+def	verification/ramp-side-162/gate-shape-projection.bend	RampGateShape	4308096224af28f65c31257801453f4f1fca1d033cbf5f12b44c5a904b49b3c1
+def	verification/ramp-side-162/gate-shape-projection.bend	RampGateShapeEvent	41e071bbc6860dfa3344089b8c68a73eceff2be348563d4f8454ce86971bc9a6
+def	verification/ramp-side-162/gate-shape-projection.bend	ramp_gate_shape_event	0251c1891eaf5584e7ddac518180b9ac8cc34aea8b84d2575b817a397647e4d1
+def	verification/ramp-side-162/gate-shape-projection.bend	ramp_gate_shape_events	8f1d649e12d137d9fa8023c06438c666205f7cff45f7a232e9cf2a00c3ec4f57
+def	verification/ramp-side-162/gate-shape-projection.bend	ramp_gate_shape_view	72cb6b518361f8a24079d7443e3acd454f261412ae75c71e6196f6c8b901f290
+def	verification/ramp-side-162/input.bend	body_mm	1322cd77ecb0266385e676a46b1835a431f1a3521dbb681a0a3bb57995047d26
+def	verification/ramp-side-162/input.bend	cell_mm	34e9efd4ca2e7a9f4e7ba43c2a843628b8839c6fc7c4b3165d47e2d24d5976ab
+def	verification/ramp-side-162/input.bend	crest	eb5777da2156ea884232343c93710660e066720bd8ee2f23e714c26f57086415
+def	verification/ramp-side-162/input.bend	elevation_mm	895f8659efb3efe8912a3b1934cc3165d8ecb7f3b4b3ea4514d4159f6070499b
+def	verification/ramp-side-162/input.bend	landing	a1a65f871a528b9deaa59560e8aab2f37c227bcd7f65518bca49215dcb6ecd7f
+def	verification/ramp-side-162/input.bend	request	74c333a415975a9339c1c99a888e46e149c64b5c5a2ea197e466a9f0f259f283
+def	verification/ramp-side-162/input.bend	scene	ce92c4fe244ad9b3785314fe914669f608a8d2b1e3159b191bd13378d5eba155
+def	verification/ramp-side-162/input.bend	small_bits	6cfe7770194fd39b291abb35377f2bee314fec68391438ff0dbc878a614aba86
+def	verification/ramp-side-162/input.bend	tile	fa2abf4961c15b043e67a9e4abd96adbe6371e22fd4be231d55fa90f9a96a248
+def	verification/ramp-side-162/input.bend	toe	6425f6f154e51d7912a9e85c96d368f637cb6b3052d719d0c6a686ddcae86e19
+def	verification/ramp-side-162/input.bend	turn	86abc9c31d0703d21ea1d9965b2e91e12dc1dfd3779c325420f34dc626e4a944
+def	verification/ramp-side-162/model.bend	centre	32ca28c23431f5eb46feef327e0b047a2c8c55bd27264cfaa64b3a3ac61affcf
+def	verification/ramp-side-162/model.bend	emit	2feacad2e462737fe5a566279514668817289f80b7fab7ee206b22ce5909d536
+def	verification/ramp-side-162/model.bend	gate	4b801ed738ccce35c397c99448882379d6d1485a8af418e02e945a421622200c
+def	verification/ramp-side-162/model.bend	rows	187d2227258f8b474a280d324cca49685dd9e7e79aee5d4dbf702814052c299d
+def	verification/ramp-side-162/model.bend	run	70560380422ade44f69a5e399f4451978360f4a47dfb423350a96902d8524a88
+import	verification/coplanar-162/statements/coplanar_exact.bend	T	verification/coplanar-162/statements/coplanar_types.bend
+import	verification/ramp-side-162/admission-a.bend	T	verification/coplanar-162/statements/coplanar_types.bend
+import	verification/ramp-side-162/api.bend	T	verification/coplanar-162/statements/coplanar_types.bend
+import	verification/ramp-side-162/fixed-projected-trace-t5r2.bend	F	verification/ramp-side-162/input.bend
+import	verification/ramp-side-162/fixed-projected-trace-t5r2.bend	G	verification/ramp-side-162/gate-shape-projection.bend
+import	verification/ramp-side-162/fixed-projected-trace-t5r2.bend	M	verification/ramp-side-162/model.bend
+import	verification/ramp-side-162/fixed-projected-trace-t5r2.bend	P	verification/ramp-side-162/admission-a.bend
+import	verification/ramp-side-162/gate-shape-projection.bend	D	verification/ramp-side-162/api.bend
+import	verification/ramp-side-162/gate-shape-projection.bend	T	verification/coplanar-162/statements/coplanar_types.bend
+import	verification/ramp-side-162/input.bend	D	verification/ramp-side-162/api.bend
+import	verification/ramp-side-162/input.bend	T	verification/coplanar-162/statements/coplanar_types.bend
+import	verification/ramp-side-162/model.bend	A	verification/coplanar-162/statements/coplanar_exact.bend
+import	verification/ramp-side-162/model.bend	D	verification/ramp-side-162/api.bend
+import	verification/ramp-side-162/model.bend	T	verification/coplanar-162/statements/coplanar_types.bend
+use	verification/coplanar-162/statements/coplanar_exact.bend	nat	T.Frac	verification/coplanar-162/statements/coplanar_types.bend	Frac	Rat
+use	verification/coplanar-162/statements/coplanar_exact.bend	nat	T.Rat	verification/coplanar-162/statements/coplanar_types.bend	Rat	Rat
+use	verification/coplanar-162/statements/coplanar_exact.bend	plus	T.Frac	verification/coplanar-162/statements/coplanar_types.bend	Frac	Rat
+use	verification/coplanar-162/statements/coplanar_exact.bend	plus	T.Rat	verification/coplanar-162/statements/coplanar_types.bend	Rat	Rat
+use	verification/coplanar-162/statements/coplanar_exact.bend	tile_equal	T.TileId	verification/coplanar-162/statements/coplanar_types.bend	TileId	TileId
+use	verification/ramp-side-162/admission-a.bend	adm_a_expected_landing_61	T.TileId	verification/coplanar-162/statements/coplanar_types.bend	TileId	TileId
+use	verification/ramp-side-162/api.bend	Floor	T.TileId	verification/coplanar-162/statements/coplanar_types.bend	TileId	TileId
+use	verification/ramp-side-162/api.bend	RampEvent	T.Point	verification/coplanar-162/statements/coplanar_types.bend	Point	Point
+use	verification/ramp-side-162/api.bend	RampEvent	T.TileId	verification/coplanar-162/statements/coplanar_types.bend	TileId	TileId
+use	verification/ramp-side-162/api.bend	Request	T.TileId	verification/coplanar-162/statements/coplanar_types.bend	TileId	TileId
+use	verification/ramp-side-162/fixed-projected-trace-t5r2.bend	ramp_r6_t5r2_fixed_projected_trace	F.request	verification/ramp-side-162/input.bend	request	request
+use	verification/ramp-side-162/fixed-projected-trace-t5r2.bend	ramp_r6_t5r2_fixed_projected_trace	F.scene	verification/ramp-side-162/input.bend	scene	scene
+use	verification/ramp-side-162/fixed-projected-trace-t5r2.bend	ramp_r6_t5r2_fixed_projected_trace	G.RampGateShape	verification/ramp-side-162/gate-shape-projection.bend	RampGateShape	RampGateShape
+use	verification/ramp-side-162/fixed-projected-trace-t5r2.bend	ramp_r6_t5r2_fixed_projected_trace	G.RampGateShapeArrival	verification/ramp-side-162/gate-shape-projection.bend	RampGateShapeArrival	RampGateShapeEvent
+use	verification/ramp-side-162/fixed-projected-trace-t5r2.bend	ramp_r6_t5r2_fixed_projected_trace	G.RampGateShapeForward	verification/ramp-side-162/gate-shape-projection.bend	RampGateShapeForward	RampGateShape
+use	verification/ramp-side-162/fixed-projected-trace-t5r2.bend	ramp_r6_t5r2_fixed_projected_trace	G.RampGateShapeSpan	verification/ramp-side-162/gate-shape-projection.bend	RampGateShapeSpan	RampGateShapeEvent
+use	verification/ramp-side-162/fixed-projected-trace-t5r2.bend	ramp_r6_t5r2_fixed_projected_trace	G.RampGateShapeTransfer	verification/ramp-side-162/gate-shape-projection.bend	RampGateShapeTransfer	RampGateShapeEvent
+use	verification/ramp-side-162/fixed-projected-trace-t5r2.bend	ramp_r6_t5r2_fixed_projected_trace	G.ramp_gate_shape_view	verification/ramp-side-162/gate-shape-projection.bend	ramp_gate_shape_view	ramp_gate_shape_view
+use	verification/ramp-side-162/fixed-projected-trace-t5r2.bend	ramp_r6_t5r2_fixed_projected_trace	M.run	verification/ramp-side-162/model.bend	run	run
+use	verification/ramp-side-162/fixed-projected-trace-t5r2.bend	ramp_r6_t5r2_fixed_projected_trace	P.adm_a_expected_landing_61	verification/ramp-side-162/admission-a.bend	adm_a_expected_landing_61	adm_a_expected_landing_61
+use	verification/ramp-side-162/gate-shape-projection.bend	RampGateShapeEvent	T.TileId	verification/coplanar-162/statements/coplanar_types.bend	TileId	TileId
+use	verification/ramp-side-162/gate-shape-projection.bend	ramp_gate_shape_event	D.Arrival	verification/ramp-side-162/api.bend	Arrival	RampEvent
+use	verification/ramp-side-162/gate-shape-projection.bend	ramp_gate_shape_event	D.RampEvent	verification/ramp-side-162/api.bend	RampEvent	RampEvent
+use	verification/ramp-side-162/gate-shape-projection.bend	ramp_gate_shape_event	D.Span	verification/ramp-side-162/api.bend	Span	RampEvent
+use	verification/ramp-side-162/gate-shape-projection.bend	ramp_gate_shape_event	D.Transfer	verification/ramp-side-162/api.bend	Transfer	RampEvent
+use	verification/ramp-side-162/gate-shape-projection.bend	ramp_gate_shape_events	D.RampEvent	verification/ramp-side-162/api.bend	RampEvent	RampEvent
+use	verification/ramp-side-162/gate-shape-projection.bend	ramp_gate_shape_view	D.Forward	verification/ramp-side-162/api.bend	Forward	RampResult
+use	verification/ramp-side-162/gate-shape-projection.bend	ramp_gate_shape_view	D.RampResult	verification/ramp-side-162/api.bend	RampResult	RampResult
+use	verification/ramp-side-162/gate-shape-projection.bend	ramp_gate_shape_view	D.Refused	verification/ramp-side-162/api.bend	Refused	RampResult
+use	verification/ramp-side-162/input.bend	crest	D.Floor	verification/ramp-side-162/api.bend	Floor	Floor
+use	verification/ramp-side-162/input.bend	landing	D.Floor	verification/ramp-side-162/api.bend	Floor	Floor
+use	verification/ramp-side-162/input.bend	request	D.Neighbor	verification/ramp-side-162/api.bend	Neighbor	Request
+use	verification/ramp-side-162/input.bend	request	D.Request	verification/ramp-side-162/api.bend	Request	Request
+use	verification/ramp-side-162/input.bend	scene	D.Scene	verification/ramp-side-162/api.bend	Scene	Scene
+use	verification/ramp-side-162/input.bend	tile	T.TileId	verification/coplanar-162/statements/coplanar_types.bend	TileId	TileId
+use	verification/ramp-side-162/input.bend	toe	D.Floor	verification/ramp-side-162/api.bend	Floor	Floor
+use	verification/ramp-side-162/input.bend	turn	D.Floor	verification/ramp-side-162/api.bend	Floor	Floor
+use	verification/ramp-side-162/model.bend	centre	A.nat	verification/coplanar-162/statements/coplanar_exact.bend	nat	nat
+use	verification/ramp-side-162/model.bend	centre	T.Rat	verification/coplanar-162/statements/coplanar_types.bend	Rat	Rat
+use	verification/ramp-side-162/model.bend	emit	A.nat	verification/coplanar-162/statements/coplanar_exact.bend	nat	nat
+use	verification/ramp-side-162/model.bend	emit	A.plus	verification/coplanar-162/statements/coplanar_exact.bend	plus	plus
+use	verification/ramp-side-162/model.bend	emit	D.Arrival	verification/ramp-side-162/api.bend	Arrival	RampEvent
+use	verification/ramp-side-162/model.bend	emit	D.Forward	verification/ramp-side-162/api.bend	Forward	RampResult
+use	verification/ramp-side-162/model.bend	emit	D.RampResult	verification/ramp-side-162/api.bend	RampResult	RampResult
+use	verification/ramp-side-162/model.bend	emit	D.Span	verification/ramp-side-162/api.bend	Span	RampEvent
+use	verification/ramp-side-162/model.bend	emit	D.Transfer	verification/ramp-side-162/api.bend	Transfer	RampEvent
+use	verification/ramp-side-162/model.bend	emit	T.Frac	verification/coplanar-162/statements/coplanar_types.bend	Frac	Rat
+use	verification/ramp-side-162/model.bend	emit	T.Point	verification/coplanar-162/statements/coplanar_types.bend	Point	Point
+use	verification/ramp-side-162/model.bend	emit	T.TileId	verification/coplanar-162/statements/coplanar_types.bend	TileId	TileId
+use	verification/ramp-side-162/model.bend	gate	D.RampResult	verification/ramp-side-162/api.bend	RampResult	RampResult
+use	verification/ramp-side-162/model.bend	gate	D.Refused	verification/ramp-side-162/api.bend	Refused	RampResult
+use	verification/ramp-side-162/model.bend	gate	T.TileId	verification/coplanar-162/statements/coplanar_types.bend	TileId	TileId
+use	verification/ramp-side-162/model.bend	rows	A.tile_equal	verification/coplanar-162/statements/coplanar_exact.bend	tile_equal	tile_equal
+use	verification/ramp-side-162/model.bend	rows	D.Floor	verification/ramp-side-162/api.bend	Floor	Floor
+use	verification/ramp-side-162/model.bend	rows	D.Neighbor	verification/ramp-side-162/api.bend	Neighbor	Request
+use	verification/ramp-side-162/model.bend	rows	D.RampResult	verification/ramp-side-162/api.bend	RampResult	RampResult
+use	verification/ramp-side-162/model.bend	rows	D.Refused	verification/ramp-side-162/api.bend	Refused	RampResult
+use	verification/ramp-side-162/model.bend	rows	D.Request	verification/ramp-side-162/api.bend	Request	Request
+use	verification/ramp-side-162/model.bend	run	D.RampResult	verification/ramp-side-162/api.bend	RampResult	RampResult
+use	verification/ramp-side-162/model.bend	run	D.Refused	verification/ramp-side-162/api.bend	Refused	RampResult
+use	verification/ramp-side-162/model.bend	run	D.Request	verification/ramp-side-162/api.bend	Request	Request
+use	verification/ramp-side-162/model.bend	run	D.Scene	verification/ramp-side-162/api.bend	Scene	Scene

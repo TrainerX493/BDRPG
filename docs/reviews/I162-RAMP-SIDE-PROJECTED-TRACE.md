@@ -64,7 +64,7 @@ byte-identical repeat emissions.
 
 A separate copy of that emitted book changed only the first span's
 right flag in the final proof-body endpoint. The theorem declaration,
-all headers and the other 179 proof bodies were unchanged, as was the
+all headers and the other 179 definition bodies were unchanged, as was the
 original stock book. The disposable book's SHA-256 is
 0c82e98f20cd30f98dbd8f5705be61271d29442aa5ef8684a2695c9dc780d55b.
 
@@ -78,8 +78,26 @@ diagnostic SHA-256 is
 and the verified control evidence seal is
 875cfc2a2881b97fd815b1ae288d9477602a0fb3e70762674e7429deecf7a119.
 
-The source gate checks the exact 17-source inventory and statement
-bytes only. The separately audited 34 reached declarations and external
-Base are meaning-bearing inputs to any future signing review, not
-what this source gate establishes. This evidence is unsigned; it is
-not a law lock or owner signature.
+## Actual-run refusal, separate supporting check
+
+The [R1 check and replay instructions](evidence/i162-ramp-side-projected-trace/REFUSAL-R1-REPLAY.md)
+use the same authored scene and source ID. Only bit 63 of the requested
+destination changes. One independent pinned-checker verdict confirmed
+that the actual model returns full `Refused` (exit 0, 329.040 ms).
+This is a distinct behavioral observation, not another malformed-proof
+control or a general refusal guarantee.
+
+## Provisional statement and definitions
+
+The [readable RS-S1 candidate](evidence/i162-ramp-side-projected-trace/RS-S1-SPEC.md)
+and [semantic inventory](evidence/i162-ramp-side-projected-trace/RS-S1-SEMANTIC-CANDIDATE.tsv)
+cover only the successful projected result above. The inventory pins the
+statement header, 34 reached project definitions, the resolved project
+references and the exact external Bend Base source. Proof bodies used
+only as witnesses, the emitted book, the checker and its results, and
+the separate R1 evidence are not part of the proposed meaning.
+
+The existing source gate checks the exact 17-source inventory and
+statement bytes only. It does not check the semantic candidate or replay
+either proof. This candidate is unsigned, not a law lock or owner
+signature, and does not close #162.
