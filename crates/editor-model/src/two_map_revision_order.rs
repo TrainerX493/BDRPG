@@ -682,3 +682,109 @@ fn all_twenty_legal_two_map_history_shuffles_match_authored_frames() {
     assert_eq!(schedules, 20);
     assert!(a_undo_saw_clean && a_undo_saw_dirty);
 }
+
+#[test]
+fn typed_feedback_follows_the_map_at_equal_revision_labels() {
+    use super::Diagnostic;
+    use bdrpg::layout::SurfaceRef;
+    use bdrpg::navigation::{FollowError, Obstruction};
+
+    let (a, b) = (MapId(1), MapId(2));
+    let (a_start, alternate, roof, b_start) = (NodeId(1), NodeId(2), NodeId(3), NodeId(4));
+    let a_frame = |revision, start| IssuedFrame {
+        label: (a, revision),
+        dungeon: Dungeon::default()
+            .edited(&[
+                Edit::Paint(a_start, Cell::new(0, 0, 0)),
+                Edit::Paint(alternate, Cell::new(3, 0, 0)),
+                Edit::Paint(roof, Cell::new(0, 0, 4)),
+                Edit::SetStart(Some(start)),
+            ])
+            .unwrap(),
+    };
+    let a0 = a_frame(0, a_start);
+    let a1 = a_frame(1, alternate);
+    let b0 = IssuedFrame {
+        label: (b, 0),
+        dungeon: Dungeon::default()
+            .edited(&[
+                Edit::Paint(b_start, Cell::new(-3, 2, 0)),
+                Edit::SetStart(Some(b_start)),
+            ])
+            .unwrap(),
+    };
+    let mut project = Project::default();
+    assert_eq!(project.add_map("A".into(), a0.dungeon.clone()).unwrap(), a);
+    assert_eq!(project.add_map("B".into(), b0.dungeon.clone()).unwrap(), b);
+    let mut session = Session::new(project, PathBuf::new(), Some(a), false, None).unwrap();
+
+    let cause = Obstruction::Surface(SurfaceRef::Floor(roof));
+    let obstruction = Diagnostic::ObstructedFloor(a_start, cause);
+    let blocked = [Diagnostic::BlockedStart(a_start, cause), obstruction];
+    let blocked_preview = Err(FollowError::Blocked(cause));
+    let check = |session: &Session,
+                 step: &str,
+                 active: &IssuedFrame,
+                 diagnostics: &[Diagnostic],
+                 preview: Result<NodeId, FollowError>| {
+        assert_eq!(
+            (session.map_id(), session.revision()),
+            active.label,
+            "{step}: active revision"
+        );
+        assert_eq!(session.map().dungeon(), &active.dungeon, "{step}: frame");
+        let peer = &session.project().maps()[&b];
+        assert_eq!(peer.name, "B", "{step}: B name");
+        assert_eq!(peer.dungeon(), &b0.dungeon, "{step}: B frame");
+        assert_eq!(session.map_revision(b), 0, "{step}: B revision");
+        assert!(!peer.can_undo() && !peer.can_redo(), "{step}: B history");
+
+        assert_eq!(
+            session.diagnostics().collect::<Vec<_>>().as_slice(),
+            diagnostics,
+            "{step}: diagnostics"
+        );
+        assert_eq!(
+            session.playable(),
+            preview.map(|_| ()),
+            "{step}: playability"
+        );
+        assert_eq!(
+            session
+                .compiled()
+                .try_preview()
+                .map(|preview| preview.current()),
+            preview,
+            "{step}: compiled Preview"
+        );
+    };
+
+    check(&session, "initial A", &a0, &blocked, blocked_preview);
+    assert!(!session.can_undo() && !session.can_redo());
+
+    assert_eq!(session.set_start(alternate), Ok(true));
+    compare_map_history(&session, "A edit", &a1, &[&a0], &[]);
+    check(&session, "A edit", &a1, &[obstruction], Ok(alternate));
+
+    assert!(session.undo());
+    compare_map_history(&session, "A Undo", &a0, &[], &[&a1]);
+    check(&session, "A Undo", &a0, &blocked, blocked_preview);
+
+    assert!(session.open_map(b));
+    compare_map_history(&session, "A while B is open", &a0, &[], &[&a1]);
+    check(&session, "Open B at revision 0", &b0, &[], Ok(b_start));
+
+    assert!(session.open_map(a));
+    compare_map_history(&session, "A reopened", &a0, &[], &[&a1]);
+    check(
+        &session,
+        "Open A at revision 0",
+        &a0,
+        &blocked,
+        blocked_preview,
+    );
+
+    assert!(session.redo());
+    compare_map_history(&session, "A Redo", &a1, &[&a0], &[]);
+    check(&session, "A Redo", &a1, &[obstruction], Ok(alternate));
+}
