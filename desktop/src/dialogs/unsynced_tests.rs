@@ -7,6 +7,7 @@ use bdrpg::spatial::Elevation;
 use egui::accesskit::Role;
 use egui_kittest::kittest::Queryable;
 use egui_kittest::Harness;
+use std::fs;
 
 struct FailSync;
 
@@ -203,13 +204,27 @@ fn save_before_opening_or_creating_offers_to_carry_on_or_stay() {
     save_before(&mut h, After::Open(other.clone()));
     click(&mut h, "Open project");
     assert_eq!(h.state().session.directory(), other);
+    let message = h.state().message.as_deref().unwrap();
+    assert!(
+        message.starts_with("Saved, but the system could not confirm")
+            && message.contains("Opened"),
+        "the warning stays in the status bar: {message}"
+    );
 
     paint(&mut h.state_mut().session, 1, false);
+    let opened = h.state().session.directory().to_path_buf();
     save_before(&mut h, After::New(fresh.clone()));
     assert_warning(&h, "Project saved", &["Create project"]);
     assert!(h
         .query_by_label("Create the new project now, or stay in this one?")
         .is_some());
+    click(&mut h, "Stay in this project");
+    assert!(h.state().dialog.is_none());
+    assert_eq!(h.state().session.directory(), opened);
+    assert!(!fresh.exists(), "staying creates nothing");
+
+    paint(&mut h.state_mut().session, 2, false);
+    save_before(&mut h, After::New(fresh.clone()));
     click(&mut h, "Create project");
     assert_eq!(h.state().session.directory(), fresh);
     assert!(fresh.join("project.json").is_file());
@@ -313,4 +328,42 @@ fn save_inside_a_bound_copy_warns_with_and_without_a_pending_action() {
     save_before(&mut h, After::Quit);
     click(&mut h, "Quit");
     assert!(h.state().quit);
+}
+
+#[test]
+fn save_as_without_a_pending_action_shows_the_warning_alone() {
+    let root = tempfile::tempdir().unwrap();
+    let target = root.path().join("elsewhere");
+    let mut h = harness(editor(root.path()));
+    let _fail = FailSync::on();
+    submit_folder(h.state_mut(), Purpose::SaveAs, target.clone());
+    h.run();
+    assert_warning(&h, "Project saved", &["OK"]);
+    assert_eq!(h.state().session.directory(), target);
+    assert!(target.join("project.json").is_file());
+    click(&mut h, "OK");
+    assert!(h.state().dialog.is_none());
+}
+
+#[test]
+fn keep_a_copy_and_save_before_quitting_asks_whether_to_quit() {
+    for quit in [false, true] {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = harness(editor(root.path()));
+        let directory = h.state().session.directory().to_path_buf();
+        fs::write(directory.join("project.json"), b"not a project").unwrap();
+        let _fail = FailSync::on();
+        save_before(&mut h, After::Quit);
+        assert!(h.query_by_label("The project file can't be read").is_some());
+        click(&mut h, "Keep a copy and save");
+        assert_warning(&h, "Project saved", &["Quit", "Stay in the editor"]);
+        assert_eq!(
+            fs::read(directory.join("project.unreadable-1.json")).unwrap(),
+            b"not a project"
+        );
+        assert!(Project::open(&directory).is_ok());
+        click(&mut h, if quit { "Quit" } else { "Stay in the editor" });
+        assert!(h.state().dialog.is_none());
+        assert_eq!(h.state().quit, quit);
+    }
 }

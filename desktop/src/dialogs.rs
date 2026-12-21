@@ -504,7 +504,16 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                 });
             });
             match (choice, then) {
-                (Some(Choice::Accept), Some(then)) => perform(editor, then),
+                (Some(Choice::Accept), Some(then)) => {
+                    perform(editor, then);
+                    // The new or opened project's own message follows the warning.
+                    if !editor.quit {
+                        editor.message = Some(match editor.message.take() {
+                            Some(message) => format!("{note}. {message}"),
+                            None => note,
+                        });
+                    }
+                }
                 (None, then) if !response.should_close() => {
                     editor.dialog = Some(Dialog::Warning {
                         heading,
