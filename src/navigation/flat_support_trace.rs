@@ -37,8 +37,8 @@ struct ContactCandidate {
     expanded: Block,
 }
 
-#[derive(Clone, Copy, Debug)]
-struct ContactWinner {
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct ContactEntry {
     enter: f64,
     slot: usize,
     source: Obstruction,
@@ -50,7 +50,8 @@ struct IndexedSegment {
     walk: Option<(LinkId, Link)>,
     used_index: Option<bool>,
     candidates: Vec<ContactCandidate>,
-    winner: Option<ContactWinner>,
+    hits: Vec<(ContactSource, ContactEntry)>,
+    winner: Option<ContactEntry>,
 }
 
 #[derive(Debug, Default)]
@@ -133,6 +134,7 @@ pub(super) fn segment(from: Point, to: Point) {
                 walk: index.walk,
                 used_index: None,
                 candidates: Vec::new(),
+                hits: Vec::new(),
                 winner: None,
             });
         }
@@ -154,9 +156,22 @@ pub(super) fn candidate(via: ContactSource, slot: usize, source: Obstruction, ex
     });
 }
 
+pub(super) fn hit(via: ContactSource, enter: f64, slot: usize, source: Obstruction) {
+    let _ = with_index(|trace| {
+        trace.current_segment().hits.push((
+            via,
+            ContactEntry {
+                enter,
+                slot,
+                source,
+            },
+        ));
+    });
+}
+
 pub(super) fn winner(enter: f64, slot: usize, source: Obstruction) {
     let _ = with_index(|trace| {
-        trace.current_segment().winner = Some(ContactWinner {
+        trace.current_segment().winner = Some(ContactEntry {
             enter,
             slot,
             source,
@@ -506,4 +521,126 @@ fn w600_compiled_outbound_contact_matches_the_locked_case() {
         winner.enter * (row.segment.to[0] - row.segment.from[0]),
         250.0
     );
+}
+
+// Compare the ordinary sweep with #95's ordered integer scene. The
+// new roof is not part of the signed WG-W600 snapshot.
+#[test]
+fn ordinary_wall_wins_equal_roof_entry_on_the_compiled_walk() {
+    let west = NodeId(1);
+    let east = NodeId(2);
+    let roof_id = NodeId(3);
+    let authored = w600::authored()
+        .edited(&[Edit::Paint(roof_id, Cell::new(1, 0, 4))])
+        .expect("ordinary full-tile roof over East");
+    assert!(!authored.exterior_walls());
+    assert!(authored.layout().custom_surfaces().is_empty());
+    assert!(authored.smooth_uphill_tiles().next().is_none());
+
+    let wall = Obstruction::AuthoredBoundary(Cell::new(1, 0, 0).edge(Side::South), BoundaryId(1));
+    let floor = |id| Obstruction::Surface(SurfaceRef::Floor(id));
+    let roof = floor(roof_id);
+    let key = LinkId::Neighbor(west, east);
+    let (compiled, trace) = observe(Some(IndexTrace::default()), || authored.compile());
+    assert_eq!(
+        trace
+            .slabs
+            .iter()
+            .map(|(source, _)| *source)
+            .collect::<Vec<_>>(),
+        [wall, floor(west), floor(east), roof],
+        "original solid insertion order"
+    );
+    assert_eq!(
+        trace.slabs[0].1,
+        Block {
+            min: [2_000.0, 0.0, 1_700.0],
+            max: [4_000.0, 3_000.0, 2_300.0],
+        },
+    );
+    assert_eq!(
+        trace.slabs[3].1,
+        Block {
+            min: [2_000.0, 1_000.0, 0.0],
+            max: [4_000.0, 1_000.0, 2_000.0],
+        },
+    );
+    let index = trace.index.expect("requested indexed receipt");
+    let mut outbound = index
+        .segments
+        .iter()
+        .filter(|row| row.walk.is_some_and(|(id, _)| id == key));
+    let row = outbound.next().expect("missing outbound sweep leg");
+    assert!(outbound.next().is_none(), "more than one outbound leg");
+    assert_eq!(
+        row.walk,
+        Some((
+            key,
+            Link {
+                from: west,
+                to: east,
+                travel: Travel::Walk,
+            },
+        )),
+    );
+    assert_eq!(
+        row.segment,
+        Segment {
+            query: Some(Query::Sweep),
+            from: [1_000.0, 0.0, 1_000.0],
+            to: [3_000.0, 0.0, 1_000.0],
+        },
+    );
+    assert_eq!(row.used_index, Some(true));
+
+    // Both west faces are x=2000; subtract the 750 mm half-width and
+    // the west starting x=1000. Each hit enters 250 mm along leg 0 (1/8).
+    // This scene has no coincident boxes: Wall slot 0 and roof slot 3
+    // match original ranks here. The #95 model answer is (0, 250, 0, 83),
+    // keeping Wall tag 83 and giving each floor a separate tag.
+    let enter = (2_000.0 - 750.0 - 1_000.0) / (3_000.0 - 1_000.0);
+    let entries = [
+        ContactEntry {
+            enter,
+            slot: 0,
+            source: wall,
+        },
+        ContactEntry {
+            enter,
+            slot: 3,
+            source: roof,
+        },
+    ];
+    // A repeated visit does not create a new hit identity or change the entry.
+    let mut seen = [false; 2];
+    for (_, hit) in &row.hits {
+        let entry_index = entries
+            .iter()
+            .position(|entry| entry.slot == hit.slot && entry.source == hit.source)
+            .unwrap_or_else(|| panic!("unexpected hit {hit:?} on the tied leg"));
+        assert_eq!(hit.enter, enter, "tied entry at slot {}", hit.slot);
+        seen[entry_index] = true;
+    }
+    assert_eq!(seen, [true, true], "missing a tied source");
+
+    let winner = row.winner.expect("missing final outbound winner");
+    assert!(
+        entries.contains(&winner),
+        "winner must come from a tied hit"
+    );
+    assert_eq!(
+        compiled.traversal(key),
+        Some(&Traversal::Blocked(winner.source)),
+    );
+    let mut preview = compiled.try_preview().expect("West admits standing");
+    assert_eq!(preview.current(), west);
+    assert_eq!(
+        preview.try_follow(key, |_| true),
+        Err(FollowError::Blocked(winner.source)),
+    );
+    assert!(std::ptr::eq(preview.revision, &compiled));
+    assert_eq!(preview.current(), west);
+
+    // Even the reversed-priority control must still refuse and retain West.
+    assert_eq!(winner, entries[0], "equal-entry Wall priority");
 }

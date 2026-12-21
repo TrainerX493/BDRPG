@@ -206,6 +206,8 @@ impl Collision {
             let Some(enter) = contact(expanded, from, to) else {
                 return;
             };
+            #[cfg(test)]
+            super::flat_support_trace::hit(contact_source.get(), enter, i, self.solids[i].0);
             // -0.0, from a start against a high face, equals 0.0 here, as in a full scan.
             if first.is_none_or(|(best, j)| enter < best || (enter == best && i < j)) {
                 first = Some((enter, i));
