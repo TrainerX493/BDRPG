@@ -19,9 +19,12 @@ type FolderResult = Result<Option<PathBuf>, String>;
 
 pub enum Dialog {
     CreateCopy(copy::NewCopy),
-    CopyWarning {
+    /// A warning to read first. With a pending Quit, New or Open, it offers to carry on with it
+    /// or stay in the editor.
+    Warning {
         heading: &'static str,
         note: String,
+        then: Option<After>,
     },
     Shortcuts(ShortcutDialog),
     ChooseFolder(Purpose),
@@ -83,6 +86,29 @@ pub enum After {
     Quit,
     New(PathBuf),
     Open(PathBuf),
+}
+
+impl After {
+    /// The question after a warning, and the buttons that carry on or stay.
+    fn offer(&self) -> (&'static str, &'static str, &'static str) {
+        match self {
+            Self::Quit => (
+                "Quit now, or stay in the editor?",
+                "Quit",
+                "Stay in the editor",
+            ),
+            Self::New(_) => (
+                "Create the new project now, or stay in this one?",
+                "Create project",
+                "Stay in this project",
+            ),
+            Self::Open(_) => (
+                "Open the other project now, or stay in this one?",
+                "Open project",
+                "Stay in this project",
+            ),
+        }
+    }
 }
 
 fn project_directory(editor: &Editor) -> PathBuf {
@@ -217,6 +243,10 @@ pub fn save(
     } else {
         editor.session.save_as(&directory)
     };
+    let result = match (result, sync_failure()) {
+        (Ok(_), Some(err)) => Err(SaveError::AfterReplace(err)),
+        (result, _) => result,
+    };
     editor.dialog = None;
     let (note, warning) = match result {
         Ok(kept) => {
@@ -254,30 +284,45 @@ pub fn save(
             return;
         }
     };
-    editor.message = Some(note.clone());
     // The session counts a replaced file as saved even when the disk sync is unconfirmed.
-    let Some(then) = then.filter(|_| !editor.session.unsaved()) else {
-        return;
-    };
+    let then = then.filter(|_| !editor.session.unsaved());
     if warning {
-        perform_after_unsynced(editor, then, note);
-    } else {
+        return warn_unsynced(editor, "Project saved", note, then);
+    }
+    editor.message = Some(note);
+    if let Some(then) = then {
         perform(editor, then);
     }
 }
 
-/// Carry on after a save whose disk sync is unconfirmed, keeping the warning in view.
-fn perform_after_unsynced(editor: &mut Editor, then: After, note: String) {
-    editor.message = None;
-    perform(editor, then);
-    if editor.quit {
-        eprintln!("{note}");
-    } else {
-        editor.message = Some(match editor.message.take() {
-            Some(message) => format!("{note}. {message}"),
-            None => note,
-        });
-    }
+/// After any save whose disk sync is unconfirmed: the warning in a dialog, which offers the
+/// pending Quit, New or Open, or the warning alone when nothing is pending.
+fn warn_unsynced(editor: &mut Editor, heading: &'static str, note: String, then: Option<After>) {
+    editor.message = Some(note.clone());
+    editor.ask(Dialog::Warning {
+        heading,
+        note,
+        then,
+    });
+}
+
+#[cfg(test)]
+thread_local! {
+    /// Tests set this to put a failed final directory sync in place of a save that worked,
+    /// as a test filesystem can't be made to fail one. The app never sets it.
+    pub(crate) static FAIL_SYNC: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+#[cfg(test)]
+fn sync_failure() -> Option<std::io::Error> {
+    FAIL_SYNC
+        .get()
+        .then(|| std::io::Error::other("injected sync failure"))
+}
+
+#[cfg(not(test))]
+fn sync_failure() -> Option<std::io::Error> {
+    None
 }
 
 fn submit_path(editor: &mut Editor, purpose: Purpose, text: String) {
@@ -430,15 +475,54 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
     let width = (ctx.content_rect().width() - 64.0).clamp(240.0, 460.0);
     match dialog {
         Dialog::CreateCopy(copy) => copy.show(ctx, modal, guard, editor, width),
-        Dialog::CopyWarning { heading, note } => {
+        Dialog::Warning {
+            heading,
+            note,
+            then,
+        } => {
+            let mut choice = None;
             let response = modal.show(ctx, |ui| {
                 ui.set_width(width);
                 ui.heading(heading);
                 ui.label(&note);
-                guard.button(ui, "OK")
+                let Some(after) = &then else {
+                    if guard.button(ui, "OK") {
+                        choice = Some(Choice::Cancel);
+                    }
+                    return;
+                };
+                let (question, go, stay) = after.offer();
+                ui.label(question);
+                ui.add_space(6.0);
+                ui.horizontal(|ui| {
+                    if guard.button(ui, go) {
+                        choice = Some(Choice::Accept);
+                    }
+                    if guard.button(ui, stay) {
+                        choice = Some(Choice::Cancel);
+                    }
+                });
             });
-            if !response.inner && !response.should_close() {
-                editor.dialog = Some(Dialog::CopyWarning { heading, note });
+            match (choice, then) {
+                (Some(Choice::Accept), Some(then)) => {
+                    perform(editor, then);
+                    // The new or opened project's own message follows the warning.
+                    if !editor.quit {
+                        editor.message = Some(match editor.message.take() {
+                            Some(message) => format!("{note}. {message}"),
+                            None => note,
+                        });
+                    }
+                }
+                (None, then) if !response.should_close() => {
+                    editor.dialog = Some(Dialog::Warning {
+                        heading,
+                        note,
+                        then,
+                    })
+                }
+                // Staying, OK, Escape and a click outside all leave the editor as it is.
+                _ => {}
             }
         }
         Dialog::Shortcuts(mut draft) => {
@@ -653,3 +737,5 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
 
 #[cfg(test)]
 mod tests;
+#[cfg(all(test, target_os = "linux"))]
+mod unsynced_tests;
