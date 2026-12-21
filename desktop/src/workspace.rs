@@ -975,6 +975,8 @@ fn tool_options(
         .vertical(|ui| {
             let row = ui.horizontal_wrapped(|ui| {
                 let session = &mut editor.session;
+                // Taken before the spacing changes it, since that makes a new style every frame.
+                let base_style = ui.style().clone();
                 ui.spacing_mut().item_spacing.x = 4.;
                 let zoom_controls = ui.horizontal(|ui| {
                     ui.strong("Zoom");
@@ -1084,7 +1086,9 @@ fn tool_options(
                     spinner: rect.size(),
                     band: band.rect.size(),
                 };
-                let tallest = editor.options_bar.tallest(ui, &prefix, &controls);
+                let tallest = editor
+                    .options_bar
+                    .tallest(ui, &base_style, &prefix, &controls);
                 if editor.canvas.inspection.picking {
                     inspect_options(ui);
                     return (level, tallest);

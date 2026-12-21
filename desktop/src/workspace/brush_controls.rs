@@ -135,7 +135,10 @@ struct Key {
     /// Where the bar's row is. Measuring at the same place rounds to the same pixels.
     row: Rect,
     pixels_per_point: f32,
-    style: Arc<egui::Style>,
+    /// The style the row started from, and the spacing it sets. A style compares by value,
+    /// which is slow, so the row's own style, new every frame, is not compared.
+    base_style: Arc<egui::Style>,
+    item_spacing: Vec2,
     prefix: Prefix,
     controls: BrushControls,
 }
@@ -146,7 +149,9 @@ impl PartialEq for Key {
             && self.pixels_per_point == other.pixels_per_point
             && self.prefix == other.prefix
             && self.controls == other.controls
-            && (Arc::ptr_eq(&self.style, &other.style) || self.style == other.style)
+            && self.item_spacing == other.item_spacing
+            && (Arc::ptr_eq(&self.base_style, &other.base_style)
+                || self.base_style == other.base_style)
     }
 }
 
@@ -164,14 +169,22 @@ pub struct OptionsBar {
 impl OptionsBar {
     /// The height of the tallest bar that any brush, Inspect or paste would draw in `ui`, the
     /// bar's wrapping row, with the zoom and elevation controls of the sizes in `prefix`.
-    pub(super) fn tallest(&mut self, ui: &Ui, prefix: &Prefix, current: &BrushControls) -> f32 {
+    /// `base_style` is the row's style before the row changed its spacing.
+    pub(super) fn tallest(
+        &mut self,
+        ui: &Ui,
+        base_style: &Arc<egui::Style>,
+        prefix: &Prefix,
+        current: &BrushControls,
+    ) -> f32 {
         let key = Key {
             row: Rect::from_min_size(
                 ui.max_rect().min,
                 vec2(ui.max_rect().width(), ui.spacing().interact_size.y),
             ),
             pixels_per_point: ui.ctx().pixels_per_point(),
-            style: ui.style().clone(),
+            base_style: base_style.clone(),
+            item_spacing: ui.spacing().item_spacing,
             prefix: *prefix,
             controls: *current,
         };
@@ -197,6 +210,7 @@ impl OptionsBar {
             .entry(egui::ViewportId::ROOT)
             .or_default()
             .native_pixels_per_point = Some(key.pixels_per_point);
+        let style = ui.style().clone();
         let mut tallest = 0.0_f32;
         let output = ctx.run_ui(input, |root| {
             tallest = 0.0;
@@ -208,7 +222,7 @@ impl OptionsBar {
                         // growing with each wrapped line.
                         .max_rect(key.row)
                         .layout(Layout::left_to_right(Align::Center).with_main_wrap(true))
-                        .style(key.style.clone()),
+                        .style(style.clone()),
                 );
                 // The same controls as the bar, in the same order, as `tool_options` draws them.
                 row.allocate_space(key.prefix.zoom);
