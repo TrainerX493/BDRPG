@@ -1,0 +1,46 @@
+{
+  "title": "#225: unconfirmed disk sync warning",
+  "base": "c431f41",
+  "after": "4fe877e",
+  "createdAt": "2026-12-21T04:44:19.826457+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "save-before-quit",
+      "name": "save-before-quit",
+      "note": "Ctrl+Q, then Save. Before: the editor quit at once (left is the prompt it answered; the warning went only to stderr). After: the warning offers Quit or Stay in the editor.",
+      "before": "before/save-before-quit.png",
+      "after": "after/save-before-quit.png",
+      "beforeSHA256": "bc1d6c9d891fe7e7d4d807d766ad92d44e629826ae89b459bedafef0c6e262fa",
+      "afterSHA256": "ccc7144fdc0d4eaf5c7f32c2a40cd1cae4d8cb6cf90d9717bb28985ba6226b9c",
+      "identical": false,
+      "changedPercent": 1.36,
+      "diff": "diff/save-before-quit.png"
+    },
+    {
+      "id": "copy-before-quit",
+      "name": "copy-before-quit",
+      "note": "Ctrl+Q, Save, Create copy. Before: the warning with OK only, and the Quit is dropped. After: Quit or Stay in the editor.",
+      "before": "before/copy-before-quit.png",
+      "after": "after/copy-before-quit.png",
+      "beforeSHA256": "688e45b2fdce92d33439f98b07b04c0fd8326c4071ad61972fd82fe7ac5c54a1",
+      "afterSHA256": "9b99f5485635e632e81cea555b0c1792881b4b971f8abd4fb760c224d8d0ff37",
+      "identical": false,
+      "changedPercent": 1.03,
+      "diff": "diff/copy-before-quit.png"
+    },
+    {
+      "id": "plain-save",
+      "name": "plain-save",
+      "note": "Ctrl+S with nothing pending. Before: status bar only. After: the warning with OK.",
+      "before": "before/plain-save.png",
+      "after": "after/plain-save.png",
+      "beforeSHA256": "df63aff253971d553e2866ad3c065182c8ed874c886c4d95e179bd9301b27613",
+      "afterSHA256": "6891cb8bdd1fccd54f8d0f63067e86ee8c4d97271aef87b7f8d2ba05c9739e12",
+      "identical": false,
+      "changedPercent": 1.65,
+      "diff": "diff/plain-save.png"
+    }
+  ]
+}
