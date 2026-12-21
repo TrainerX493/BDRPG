@@ -131,28 +131,37 @@ fn a_tiny_positive_subdivision_overlap_cannot_become_a_clear_flat_landing() {
     }
 }
 
+const EXTENSION_Z: i32 = -1_500_000_000;
+const EXTENSION_DENSITY: i64 = 65_534;
+const EXTENSION_FRINGE: i64 = 53_048;
+
+fn extension_roof(id: u64, x0: i64, x1: i64, near_z: i64) -> Edit {
+    let origin = i64::from(EXTENSION_Z) * EXTENSION_DENSITY;
+    roof(id, [x0, origin + near_z], [x1, origin + EXTENSION_DENSITY])
+}
+
 fn flat_extension(surfaces: &[Edit]) -> Dungeon {
     let [d, e, f] = [NodeId(5), NodeId(6), NodeId(7)];
     let mut edits = vec![
         Edit::SetDimensions(Dimensions {
-            cell_mm: 1990,
-            body_width_mm: 1592,
+            cell_mm: 1404,
+            body_width_mm: 869,
             ..Dimensions::default()
         }),
-        Edit::Layout(LayoutEdit::SetSubdivisions(30)),
-        Edit::Paint(A, Cell::new(1, 0, 0)),
+        Edit::Layout(LayoutEdit::SetSubdivisions(EXTENSION_DENSITY as u16)),
+        Edit::Paint(A, Cell::new(1, EXTENSION_Z, 0)),
         Edit::Paint(
             B,
             Cell {
                 level: Elevation::from_tenths(6).unwrap(),
-                ..Cell::new(2, 0, 0)
+                ..Cell::new(2, EXTENSION_Z, 0)
             },
         ),
-        Edit::Paint(R, Cell::new(0, 0, 0)),
-        Edit::Paint(C, Cell::new(-1, 0, 0)),
-        Edit::Paint(d, Cell::new(-2, 0, 0)),
-        Edit::Paint(e, Cell::new(-3, 0, 0)),
-        Edit::Paint(f, Cell::new(-4, 0, 0)),
+        Edit::Paint(R, Cell::new(0, EXTENSION_Z, 0)),
+        Edit::Paint(C, Cell::new(-1, EXTENSION_Z, 0)),
+        Edit::Paint(d, Cell::new(-2, EXTENSION_Z, 0)),
+        Edit::Paint(e, Cell::new(-3, EXTENSION_Z, 0)),
+        Edit::Paint(f, Cell::new(-4, EXTENSION_Z, 0)),
     ];
     edits.extend_from_slice(surfaces);
     Dungeon::default().edited(&edits).unwrap()
@@ -161,8 +170,17 @@ fn flat_extension(surfaces: &[Edit]) -> Dungeon {
 #[test]
 fn promotion_follows_disagreeing_landings_but_not_beyond_an_agreeing_endpoint() {
     let [d, e, f] = [NodeId(5), NodeId(6), NodeId(7)];
-    let plain = flat_extension(&[roof(3, [-60, 27], [30, 30]), roof(5, [-120, 27], [-90, 30])]);
-    let whole = plain.edited(&[Edit::Move(B, Cell::new(2, 0, 1))]).unwrap();
+    let density = EXTENSION_DENSITY;
+    // Both fringes clear by 1/65534 mm: 53048 * 1404 / 65534 - (1404 + 869) / 2.
+    // At this distant Z, ordinary binary64 gives a 1/4096 mm overlap instead.
+    // Neither fringe lies on the half-mm lattice. #5 marks where the seam must stop.
+    let plain = flat_extension(&[
+        extension_roof(3, -2 * density, density, EXTENSION_FRINGE),
+        extension_roof(5, -4 * density, -3 * density, EXTENSION_FRINGE),
+    ]);
+    let whole = plain
+        .edited(&[Edit::Move(B, Cell::new(2, EXTENSION_Z, 1))])
+        .unwrap();
     assert!(!whole.requires_v3());
     let whole = whole.compile();
     assert_eq!(
@@ -181,6 +199,14 @@ fn promotion_follows_disagreeing_landings_but_not_beyond_an_agreeing_endpoint() 
             Some(FollowError::Blocked(roof_cause(3)))
         );
     }
+    assert!(
+        before.try_preview_at(e).is_ok(),
+        "E agrees with the exact scene"
+    );
+    assert_eq!(
+        before.try_preview_at(f).err(),
+        Some(FollowError::Blocked(roof_cause(5)))
+    );
     let enabled = plain.edited(&[Edit::SetSmoothUphill(A, true)]).unwrap();
     let smooth = enabled.compile();
     assert_eq!(before.links(), smooth.links());
@@ -227,15 +253,22 @@ fn promotion_follows_disagreeing_landings_but_not_beyond_an_agreeing_endpoint() 
 
 #[test]
 fn promoted_walk_orders_real_contacts_by_direction_before_permission() {
-    let map = flat_extension(&[
-        roof(3, [0, 27], [30, 30]), // Tangent, not the first blocker.
-        roof(5, [1, 0], [2, 30]),
-        roof(6, [-2, 0], [-1, 30]),
-        roof(7, [1, 0], [2, 30]), // Exact contact tie below #7.
-    ])
-    .edited(&[Edit::SetSmoothUphill(A, true)])
-    .unwrap()
-    .compile();
+    let plain = flat_extension(&[
+        extension_roof(3, 0, EXTENSION_DENSITY, EXTENSION_FRINGE),
+        extension_roof(5, 4_000, 8_000, 0),
+        extension_roof(6, -8_000, -4_000, 0),
+        extension_roof(7, 4_000, 8_000, 0), // Exact contact tie below #7.
+    ]);
+    // Require the disagreement that promotes R's outgoing walks; ordinary
+    // solve alone would not test the exact direction/tie rule below.
+    assert_eq!(
+        plain.compile().try_preview_at(R).err(),
+        Some(FollowError::Blocked(roof_cause(3)))
+    );
+    let map = plain
+        .edited(&[Edit::SetSmoothUphill(A, true)])
+        .unwrap()
+        .compile();
     for (from, to, cause) in [(R, C, roof_cause(5)), (C, R, roof_cause(6))] {
         let mut p = map.try_preview_at(from).unwrap();
         let link = LinkId::Neighbor(from, to);

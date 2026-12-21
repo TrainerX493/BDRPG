@@ -1,0 +1,87 @@
+import Base
+import ../verification/coplanar-162/statements/coplanar_types.bend as T
+import ../verification/coplanar-162/statements/coplanar_exact.bend as A
+import ../verification/ramp-side-162/api.bend as D
+import ../verification/ramp-side-162/input.bend as F
+import ../verification/ramp-side-162/model.bend as M
+import ../verification/ramp-side-162/run-rows-gate-bridge.bend as B
+import ../verification/ramp-side-162/specialization-data-d0.bend as S
+
+# Independent little-endian destination: low six bits of 61,
+# then 57 zeros and a one at bit 63. No F.tile or large unary Nat here.
+def ramp_r6_refusal_high_tail(zeros: Nat) -> Word(1n+zeros):
+  match zeros:
+    case 0n:
+      WCon{True{}, WNil{}}
+    case 1n+k:
+      WCon{False{}, ramp_r6_refusal_high_tail(k)}
+
+def ramp_r6_refusal_wrong_destination() -> T.TileId:
+  T.TileId{WCon{True{},
+    WCon{False{},
+    WCon{True{},
+    WCon{True{},
+    WCon{True{},
+    WCon{True{}, ramp_r6_refusal_high_tail(57n)}}}}}}}
+
+# The B specialization compares against the actual row's original full ID.
+def ramp_r6_refusal_destination_atom() ->
+  {A.tile_equal(ramp_r6_refusal_wrong_destination(), F.tile(61n)) == False{} : Bool}:
+  {==}
+
+# This is B's exact ordered guard suffix and real gate arguments.
+# Only the prefix (the conjunction of the original two ID tests) is open.
+def ramp_r6_refusal_fixed_after_id_guard(prefix: Bool) -> D.RampResult:
+  M.gate(prefix &&
+    Nat.is_eq(1n+0n, 1n) && Nat.is_eq(1n+1n, 2n) &&
+    Nat.is_eq(0n, 0n) && Nat.is_eq(0n, 0n) &&
+    Nat.is_eq(1n, 1n) && Nat.is_eq(1n+0n, 1n) &&
+    Nat.is_lt(0n, 6n) && Nat.is_lt(6n, 10n) && Nat.is_eq(6n, 6n) &&
+    Nat.is_lt(0n, 250n) && Nat.is_lt(0n, 500n) && Nat.is_lt(500n, 2000n),
+    2000n, 250n, 500n, 1n, 0n, 1n, 6n, 10n, 6n, F.tile(61n))
+
+# A false second test closes either source-prefix branch without evaluating
+# the other guard atoms or constructing any Forward/point payload.
+def ramp_r6_refusal_false_second(source_matches: Bool) ->
+  {ramp_r6_refusal_fixed_after_id_guard(source_matches && False{}) == D.Refused{} : D.RampResult}:
+  match source_matches:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def ramp_r6_refusal_transport_mismatch(source_matches: Bool, -destination_matches: Bool,
+    mismatch: {destination_matches == False{} : Bool}) ->
+  {ramp_r6_refusal_fixed_after_id_guard(source_matches && destination_matches) == D.Refused{} : D.RampResult}:
+  Equal.trans(D.RampResult,
+    ramp_r6_refusal_fixed_after_id_guard(source_matches && destination_matches),
+    ramp_r6_refusal_fixed_after_id_guard(source_matches && False{}),
+    D.Refused{},
+    Equal.cong(Bool, D.RampResult,
+      q => ramp_r6_refusal_fixed_after_id_guard(source_matches && q),
+      destination_matches, False{}, mismatch),
+    ramp_r6_refusal_false_second(source_matches))
+
+# No result, guard value or gate equation is supplied as a premise.
+# Check the full result of the unchanged actual model on the unchanged scene.
+def ramp_r6_wrong_full_destination_refuses() ->
+  {M.run(F.scene(), D.Neighbor{F.tile(27n), ramp_r6_refusal_wrong_destination()})
+    == D.Refused{} : D.RampResult}:
+  +bad_request = {D.Neighbor{F.tile(27n), ramp_r6_refusal_wrong_destination()} : D.Request}
+  +b_scene = {D.Scene{2000n, 250n, 500n, 250n,
+    [F.toe(), F.turn(), F.crest(), F.landing()]} : D.Scene}
+  +gate_out = ramp_r6_refusal_fixed_after_id_guard(
+    A.tile_equal(F.tile(27n), F.tile(27n)) &&
+    A.tile_equal(ramp_r6_refusal_wrong_destination(), F.tile(61n)))
+  Equal.trans(D.RampResult,
+    M.run(F.scene(), bad_request), M.run(b_scene, bad_request), D.Refused{},
+    Equal.cong(D.Scene, D.RampResult, scene => M.run(scene, bad_request),
+      F.scene(), b_scene, S.ramp_r6_d0_scene_args()),
+    Equal.trans(D.RampResult,
+      M.run(b_scene, bad_request), gate_out, D.Refused{},
+      B.ramp_r6_b_open_run_rows_gate(2000n, 250n, 500n, 250n,
+        F.tile(27n), ramp_r6_refusal_wrong_destination()),
+      ramp_r6_refusal_transport_mismatch(
+        A.tile_equal(F.tile(27n), F.tile(27n)),
+        A.tile_equal(ramp_r6_refusal_wrong_destination(), F.tile(61n)),
+        ramp_r6_refusal_destination_atom())))

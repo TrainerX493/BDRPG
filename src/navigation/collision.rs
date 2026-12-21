@@ -43,6 +43,7 @@ struct Expanded {
 
 pub(super) struct Solids {
     solids: Vec<(Obstruction, Expanded)>,
+    stair_legacy: Vec<(usize, Block)>,
     dimensions: Dimensions,
 }
 
@@ -50,6 +51,7 @@ impl Solids {
     pub(super) fn new(dimensions: Dimensions) -> Self {
         Self {
             solids: Vec::new(),
+            stair_legacy: Vec::new(),
             dimensions,
         }
     }
@@ -57,7 +59,8 @@ impl Solids {
     #[cfg(test)]
     fn insert(&mut self, source: Obstruction, block: Block) {
         let height = f64::from(self.dimensions.body_height_mm);
-        self.insert_with_low_y(source, block, block.min[1] - height);
+        let expanded = self.expand_with_low_y(block, block.min[1] - height);
+        self.solids.push((source, expanded));
     }
 
     pub(super) fn insert_flat(&mut self, source: Obstruction, block: Block) {
@@ -66,41 +69,78 @@ impl Solids {
         self.insert_height(source, block, 10.0);
     }
 
+    pub(super) fn insert_flat_with_stair_legacy(
+        &mut self,
+        source: Obstruction,
+        block: Block,
+        legacy: Block,
+    ) {
+        let slot = self.solids.len();
+        self.insert_flat(source, block);
+        // Different raw corners can still yield identical expanded boxes.
+        if self.solids[slot].1.bits() != self.expand_height(legacy, 10.0).bits() {
+            self.stair_legacy.push((slot, legacy));
+        }
+    }
+
     pub(super) fn insert_tread(&mut self, source: Obstruction, block: Block, risers: usize) {
         self.insert_height(source, block, (10 * risers) as f64);
     }
 
     fn insert_height(&mut self, source: Obstruction, block: Block, denominator: f64) {
+        let expanded = self.expand_height(block, denominator);
+        self.solids.push((source, expanded));
+    }
+
+    fn expand_height(&self, block: Block, denominator: f64) -> Expanded {
         // Recover the exact height numerator and subtract before dividing, so grazing stays equal.
         // |y| < 2^32 mm and denominator ≤ 10,240. The numerator fits below 2^46.
         let height = f64::from(self.dimensions.body_height_mm);
         let low_y = ((block.min[1] * denominator).round() - height * denominator) / denominator;
-        self.insert_with_low_y(source, block, low_y);
+        self.expand_with_low_y(block, low_y)
     }
 
-    fn insert_with_low_y(&mut self, source: Obstruction, block: Block, low_y: f64) {
+    fn expand_with_low_y(&self, block: Block, low_y: f64) -> Expanded {
         let half = f64::from(self.dimensions.body_width_mm) / 2.0;
         let low = [block.min[0] - half, low_y, block.min[2] - half];
         let high = [block.max[0] + half, block.max[1], block.max[2] + half];
-        self.solids.push((source, Expanded { low, high }));
+        Expanded { low, high }
+    }
+
+    pub(super) fn index_with_stair_legacy(
+        self,
+        has_flight: bool,
+    ) -> (Collision, Option<Collision>) {
+        let legacy = (has_flight && !self.stair_legacy.is_empty()).then(|| {
+            // Restore the raw legacy inputs in their original slots before deduplication.
+            let mut inputs = self.solids.clone();
+            for &(slot, raw) in &self.stair_legacy {
+                inputs[slot].1 = self.expand_height(raw, 10.0);
+            }
+            Self::index_inputs(inputs, self.dimensions)
+        });
+        (self.index(), legacy)
     }
 
     /// Every insertion precedes every query.
     pub(super) fn index(self) -> Collision {
+        Self::index_inputs(self.solids, self.dimensions)
+    }
+
+    fn index_inputs(inputs: Vec<(Obstruction, Expanded)>, dimensions: Dimensions) -> Collision {
         let Dimensions {
             cell_mm,
             wall_height_mm,
             body_height_mm,
             ..
-        } = self.dimensions;
+        } = dimensions;
         let cell = f64::from(cell_mm);
         let band = f64::from(wall_height_mm) + f64::from(body_height_mm);
         let grid = Grid([cell, band, cell]);
         // `contact` gives a solid identical to an earlier one the same fraction, and the
         // earlier one wins the tie, so coincident solids after the first never report.
         let mut seen = HashSet::new();
-        let solids: Vec<_> = self
-            .solids
+        let solids: Vec<_> = inputs
             .into_iter()
             .filter(|(_, solid)| seen.insert(solid.bits()))
             .collect();
@@ -206,6 +246,8 @@ impl Collision {
             let Some(enter) = contact(expanded, from, to) else {
                 return;
             };
+            #[cfg(test)]
+            super::flat_support_trace::hit(contact_source.get(), enter, i, self.solids[i].0);
             // -0.0, from a start against a high face, equals 0.0 here, as in a full scan.
             if first.is_none_or(|(best, j)| enter < best || (enter == best && i < j)) {
                 first = Some((enter, i));

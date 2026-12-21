@@ -371,11 +371,18 @@ pub(super) struct Walk {
 
 impl Walk {
     pub(super) fn obstruction(&self, scene: &Scene) -> Option<Obstruction> {
+        let clipped = |a, b, range| scene.clipped_segment(a, b, self.den, range);
+        #[cfg(test)]
+        let clipped = |a, b, range| {
+            let obstruction = clipped(a, b, range);
+            super::profile_sweep_trace::clipped_segment(a, b, self.den, range, obstruction);
+            obstruction
+        };
         let sweep = |leg: &Leg, a, b, range| {
             if let Some(refusal) = leg.too_high {
                 scene.segment(a, a, self.den).or(Some(refusal))
             } else {
-                scene.clipped_segment(a, b, self.den, range)
+                clipped(a, b, range)
             }
         };
         if self.reverse {
