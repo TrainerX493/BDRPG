@@ -211,6 +211,7 @@ fn the_spinner_owns_a_rebound_digit_from_its_press() {
             std::fs::create_dir_all(&config).unwrap();
             std::fs::write(config.join("shortcuts.conf"), "Fill=1\n").unwrap();
             let mut h = elevation_harness(root.path(), scale);
+            h.state_mut().keymap.plain_brush_letters();
             let digit = |h: &mut Harness<'_, Editor>| {
                 h.input_mut().events.push(egui::Event::Text("1".into()));
                 physical_key(h, Key::Num1, true);
@@ -265,6 +266,7 @@ fn the_spinner_owns_a_rebound_digit_from_its_press() {
 fn a_spinner_drag_without_a_click_leaves_external_shortcuts_alone() {
     let root = tempfile::tempdir().unwrap();
     let mut h = elevation_harness(root.path(), 1.5);
+    h.state_mut().keymap.plain_brush_letters();
     let field = h.get_by_role(Role::SpinButton).rect().center();
     h.hover_at(field);
     h.run();
@@ -290,6 +292,7 @@ fn a_resized_toolbar_uses_the_spinner_that_was_visible_when_clicked() {
         for click_old in [false, true] {
             let root = tempfile::tempdir().unwrap();
             let mut h = elevation_harness(root.path(), scale);
+            h.state_mut().keymap.plain_brush_letters();
             let compact = vec2(1024., 768.) / scale;
             h.state_mut().left_open = false;
             h.set_size(compact);
@@ -779,6 +782,7 @@ fn escape_cancels_owned_elevation_text_without_arming_fill() {
                     std::fs::write(config.join("shortcuts.conf"), "Fill=1\n").unwrap();
                 }
                 let mut h = elevation_harness(root.path(), scale);
+                h.state_mut().keymap.plain_brush_letters();
                 let s = &mut h.state_mut().session;
                 s.elevation = Elevation::from_level(4);
                 for x in [-0.5, 0.5, 1.5] {
@@ -883,6 +887,7 @@ fn escape_releases_only_the_post_cancel_shortcut_on_spinner_opening() {
             std::fs::create_dir_all(&config).unwrap();
             std::fs::write(config.join("shortcuts.conf"), "Fill=1\n").unwrap();
             let mut h = elevation_harness(root.path(), scale);
+            h.state_mut().keymap.plain_brush_letters();
             h.state_mut().session.elevation = Elevation::from_level(4);
             h.run();
             let field = h.get_by_role(Role::SpinButton).rect().center();

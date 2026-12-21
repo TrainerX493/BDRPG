@@ -107,7 +107,7 @@ fn rows_reveal_the_inspector_and_shared_markers_cycle_without_stealing_brush_str
             click(&mut h, tile);
             assert_selected(&h, "No room to stand · #11", Some(Target::Tile(NodeId(11))));
             assert!(!h.state().session.unsaved());
-            h.key_press(egui::Key::E);
+            h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::E);
             h.run();
             click(&mut h, badge);
             assert_eq!(h.state().session.revision(), 1);

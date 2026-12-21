@@ -115,7 +115,7 @@ fn defaults() -> Vec<Binding> {
         bind(AlternateRedo, "Alternate redo", command, Key::Y),
     ];
     for (tool, key, name, _) in BRUSHES {
-        bindings.push(bind(Brush(tool), name, Modifiers::NONE, key));
+        bindings.push(bind(Brush(tool), name, brush_modifiers(key), key));
     }
     bindings.push(bind(Palette, "Quick Tool Palette", Modifiers::NONE, Key::P));
     bindings.extend([
@@ -142,6 +142,16 @@ fn defaults() -> Vec<Binding> {
         Key::ArrowUp,
     ));
     bindings
+}
+
+/// Brushes use Ctrl plus their letter (#131). Opening, Clear and Door add Shift, so Open, Copy and
+/// Clear Select area keep Ctrl+O, Ctrl+C and Ctrl+D (owner, 2026-12-21).
+fn brush_modifiers(key: Key) -> Modifiers {
+    if matches!(key, Key::O | Key::C | Key::D) {
+        Modifiers::COMMAND | Modifiers::SHIFT
+    } else {
+        Modifiers::COMMAND
+    }
 }
 
 fn display(shortcut: KeyboardShortcut) -> String {
@@ -620,14 +630,40 @@ fn parse_shortcut(value: &str) -> Option<KeyboardShortcut> {
     Some(KeyboardShortcut::new(modifiers, key))
 }
 
-/// The bindings, and the newer actions moved off a key the file already uses.
-fn read(path: &Path, project: &Path) -> Result<(Vec<Binding>, Vec<String>), String> {
+/// What loading an older file changed, for the status line.
+#[derive(Debug, Default, PartialEq, Eq)]
+struct Changes {
+    /// Brushes moved from their old plain letter to their Ctrl default (#131).
+    to_ctrl: bool,
+    /// Brushes left on their old letter because another action holds their Ctrl default.
+    kept: Vec<String>,
+    /// Newer actions moved off a key the file already uses.
+    moved: Vec<String>,
+}
+
+impl Changes {
+    /// Short enough for the status line at 1366 px in the usual cases.
+    fn notice(&self) -> Option<String> {
+        let mut parts = Vec::new();
+        if self.to_ctrl {
+            parts.push("Brush shortcuts now use Ctrl".to_owned());
+        }
+        parts.extend(self.kept.iter().cloned());
+        if !self.moved.is_empty() {
+            parts.push(format!("New shortcuts moved: {}", self.moved.join(", ")));
+        }
+        (!parts.is_empty()).then(|| format!("{} (Edit > Shortcuts)", parts.join("; ")))
+    }
+}
+
+/// The bindings, and what changed from the file.
+fn read(path: &Path, project: &Path) -> Result<(Vec<Binding>, Changes), String> {
     settings::check_directory(path.parent().unwrap(), project).map_err(|e| e.to_string())?;
     let mut bindings = defaults();
     match fs::symlink_metadata(path) {
         Ok(metadata) if !metadata.is_file() => return Err("Expected a regular file".into()),
         Ok(_) => {}
-        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok((bindings, Vec::new())),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok((bindings, Changes::default())),
         Err(e) => return Err(e.to_string()),
     }
     let text = fs::read_to_string(path).map_err(|e| e.to_string())?;
@@ -651,17 +687,46 @@ fn read(path: &Path, project: &Path) -> Result<(Vec<Binding>, Vec<String>), Stri
         binding.shortcut =
             parse_shortcut(value).ok_or_else(|| format!("Invalid shortcut for {name}"))?;
     }
-    // A newer action the file doesn't name keeps its default key, unless the file gave that key
-    // to something else: then it moves to the same key with Shift added (Ctrl+C becomes
-    // Ctrl+Shift+C), or else the first free modifier.
-    let mut moved = Vec::new();
+    let mut changes = Changes::default();
+    // Files saved before #131 give each brush its plain letter. A brush still on that letter
+    // moves to its Ctrl default, unless another action holds it: then it keeps the letter and
+    // the status line says so at each start until one of them changes.
+    for (index, default) in defaults().into_iter().enumerate() {
+        let Binding {
+            action,
+            name,
+            shortcut,
+        } = bindings[index];
+        let old = KeyboardShortcut::new(Modifiers::NONE, default.shortcut.logical_key);
+        if !matches!(action, Action::Brush(_)) || !seen.contains(&name) || shortcut != old {
+            continue;
+        }
+        match bindings
+            .iter()
+            .find(|b| b.action != action && b.shortcut == default.shortcut)
+        {
+            None => {
+                bindings[index].shortcut = default.shortcut;
+                changes.to_ctrl = true;
+            }
+            Some(other) => changes.kept.push(format!(
+                "{name} kept {}: {} uses {}",
+                display(old),
+                other.name,
+                display(default.shortcut)
+            )),
+        }
+    }
+    // A newer action or a brush the file doesn't name keeps its default key, unless the file gave
+    // that key to something else: then it moves to the same key with Shift added (Ctrl+C
+    // becomes Ctrl+Shift+C), or else the first free modifier.
     for index in 0..bindings.len() {
         let Binding {
             action,
             name,
             shortcut,
         } = bindings[index];
-        if !NEWER.contains(&name)
+        if !(NEWER.contains(&name) || matches!(action, Action::Brush(_)))
             || seen.contains(&name)
             || validate(&bindings, action, shortcut).is_ok()
         {
@@ -685,20 +750,20 @@ fn read(path: &Path, project: &Path) -> Result<(Vec<Binding>, Vec<String>), Stri
         bindings[index].shortcut = free;
         // The newer Preview run binding moved quietly before; keep it that way.
         if name != RUN {
-            moved.push(format!("{name} {}", display(free)));
+            changes.moved.push(format!("{name} {}", display(free)));
         }
     }
     for binding in &bindings {
         validate(&bindings, binding.action, binding.shortcut)?;
     }
-    Ok((bindings, moved))
+    Ok((bindings, changes))
 }
 
 pub struct Keymap {
     bindings: Vec<Binding>,
     path: Result<PathBuf, String>,
-    /// Said in the status line at start until shortcuts are saved: which newer actions moved off
-    /// a key the file already uses.
+    /// Said in the status line at start until shortcuts are saved: brushes moved to Ctrl or kept
+    /// on their old letter, and newer actions moved off a key the file already uses.
     pub notice: Option<String>,
 }
 
@@ -719,16 +784,10 @@ impl Keymap {
         let mut bindings = defaults();
         let mut notice = None;
         let path = path.and_then(|path| {
-            let moved;
-            (bindings, moved) =
+            let changes;
+            (bindings, changes) =
                 read(&path, project).map_err(|e| format!("{} — {e}", path.display()))?;
-            if !moved.is_empty() {
-                // Short enough for the status line at 1366 px.
-                notice = Some(format!(
-                    "New shortcuts moved: {} (Edit > Shortcuts)",
-                    moved.join(", ")
-                ));
-            }
+            notice = changes.notice();
             Ok(path)
         });
         if let Err(e) = &path {
@@ -793,6 +852,20 @@ impl Keymap {
         write().map_err(|e| format!("Could not save {} — {e}", path.display()))?;
         self.bindings.copy_from_slice(bindings);
         Ok(())
+    }
+}
+
+#[cfg(test)]
+impl Keymap {
+    /// Moves brushes still on their Ctrl default back to their plain letter, as before #131. Typing
+    /// tests use it: a plain letter is the riskiest brush key a user can still choose.
+    pub(crate) fn plain_brush_letters(&mut self) {
+        for (binding, default) in self.bindings.iter_mut().zip(defaults()) {
+            if matches!(binding.action, Action::Brush(_)) && binding.shortcut == default.shortcut {
+                binding.shortcut =
+                    KeyboardShortcut::new(Modifiers::NONE, default.shortcut.logical_key);
+            }
+        }
     }
 }
 
@@ -998,7 +1071,8 @@ pub(crate) mod tests {
         assert_eq!(keys.hint(Action::Brush(Tool::Wall)), "M");
         assert_eq!(keys.hint(Action::Brush(Tool::Door)), "H");
         assert_eq!(keys.hint(Action::Brush(Tool::Erase)), "Delete");
-        assert_eq!(keys.hint(Action::Brush(Tool::Select)), "Shift+M");
+        // Select's Ctrl+M is free, so it keeps its default.
+        assert_eq!(keys.hint(Action::Brush(Tool::Select)), "Ctrl+M");
         assert_eq!(keys.hint(Action::Mirror), "Shift+H");
         assert_eq!(keys.hint(Action::Delete), "Shift+Delete");
         // Untouched defaults stay where they were.
@@ -1006,8 +1080,8 @@ pub(crate) mod tests {
         assert_eq!(
             keys.notice.as_deref(),
             Some(
-                "New shortcuts moved: Select Shift+M, Delete Select area Shift+Delete, \
-                 Mirror copy Shift+H (Edit > Shortcuts)"
+                "New shortcuts moved: Delete Select area Shift+Delete, Mirror copy Shift+H \
+                 (Edit > Shortcuts)"
             )
         );
         assert_eq!(fs::read_to_string(&path).unwrap(), previous);
@@ -1021,7 +1095,7 @@ pub(crate) mod tests {
             .message
             .as_deref()
             .unwrap()
-            .contains("Select Shift+M"));
+            .contains("Mirror copy Shift+H"));
         assert!(editor.keymap.notice.is_none());
         // Files saved by test builds before the Select area rename still load.
         fs::write(
@@ -1037,15 +1111,139 @@ pub(crate) mod tests {
             parse_shortcut("Ctrl+Shift+D").unwrap()
         );
         // A Ctrl shortcut keeps its Ctrl and gains Shift.
-        fs::write(&path, "Floor=Ctrl+C\n").unwrap();
-        let copy = Keymap::from_path(Ok(path.clone()), &project);
+        fs::write(&path, "Floor=Ctrl+X\n").unwrap();
+        let cut = Keymap::from_path(Ok(path.clone()), &project);
         assert_eq!(
-            copy.binding(Action::Copy),
-            parse_shortcut("Ctrl+Shift+C").unwrap()
+            cut.binding(Action::Cut),
+            parse_shortcut("Ctrl+Shift+X").unwrap()
         );
         // A file whose keys clash with nothing new moves nothing and says nothing.
         fs::write(&path, "Wall=J\n").unwrap();
         assert!(Keymap::from_path(Ok(path), &project).notice.is_none());
+    }
+
+    #[test]
+    fn brushes_default_to_ctrl_and_three_add_shift_beside_open_copy_and_clear() {
+        let keys = Keymap::for_capture();
+        for (tool, hint) in [
+            (Tool::Floor, "Ctrl+F"),
+            (Tool::Erase, "Ctrl+E"),
+            (Tool::Wall, "Ctrl+W"),
+            (Tool::Door, "Ctrl+Shift+D"),
+            (Tool::Opening, "Ctrl+Shift+O"),
+            (Tool::Clear, "Ctrl+Shift+C"),
+            (Tool::Fill, "Ctrl+B"),
+            (Tool::Select, "Ctrl+M"),
+        ] {
+            assert_eq!(keys.hint(Action::Brush(tool)), hint, "{tool:?}");
+        }
+        for (action, hint) in [
+            (Action::Open, "Ctrl+O"),
+            (Action::Copy, "Ctrl+C"),
+            (Action::ClearSelection, "Ctrl+D"),
+            (Action::Palette, "P"),
+            (Action::Rotate, "R"),
+            (Action::Mirror, "H"),
+        ] {
+            assert_eq!(keys.hint(action), hint);
+        }
+        for binding in &keys.bindings {
+            validate(&keys.bindings, binding.action, binding.shortcut).unwrap();
+        }
+        // A plain letter no longer picks a brush; Ctrl and the letter does.
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = editor(root.path());
+        send(&mut editor, Modifiers::NONE, Key::W);
+        assert_eq!(editor.session.tool, Tool::Floor);
+        send(&mut editor, Modifiers::COMMAND | Modifiers::CTRL, Key::W);
+        assert_eq!(editor.session.tool, Tool::Wall);
+        send(&mut editor, Modifiers::COMMAND | Modifiers::CTRL, Key::D);
+        assert_eq!(editor.session.tool, Tool::Wall);
+        let shifted = Modifiers::COMMAND | Modifiers::CTRL | Modifiers::SHIFT;
+        send(&mut editor, shifted, Key::D);
+        assert_eq!(editor.session.tool, Tool::Door);
+    }
+
+    /// A file saved before #131: every action, with the brushes on their plain letters.
+    fn before_ctrl_brushes() -> String {
+        defaults()
+            .iter()
+            .map(|b| {
+                let key = match b.action {
+                    Action::Brush(_) => {
+                        KeyboardShortcut::new(Modifiers::NONE, b.shortcut.logical_key)
+                    }
+                    _ => b.shortcut,
+                };
+                format!("{}={}\n", b.name, key.format(&ModifierNames::NAMES, false))
+            })
+            .collect()
+    }
+
+    #[test]
+    fn saved_plain_brush_letters_move_to_ctrl_unless_taken_and_a_clash_is_reported() {
+        let root = tempfile::tempdir().unwrap();
+        let project = root.path().join("project");
+        fs::create_dir(&project).unwrap();
+        let path = root.path().join("shortcuts.conf");
+        let previous = before_ctrl_brushes();
+        assert!(previous.contains("Floor=F\n") && previous.contains("Clear=C\n"));
+        fs::write(&path, &previous).unwrap();
+        let mut keys = Keymap::from_path(Ok(path.clone()), &project);
+        assert!(keys.path.is_ok());
+        assert!(keys.bindings == defaults());
+        assert_eq!(
+            keys.notice.as_deref(),
+            Some("Brush shortcuts now use Ctrl (Edit > Shortcuts)")
+        );
+        // The file is untouched until shortcuts are saved, and saving it is allowed.
+        assert_eq!(fs::read_to_string(&path).unwrap(), previous);
+        keys.save(&defaults(), &project).unwrap();
+        assert!(Keymap::from_path(Ok(path.clone()), &project)
+            .notice
+            .is_none());
+
+        // A brush the user moved keeps its key; one still on its letter moves.
+        let custom = previous.replace("Wall=W\n", "Wall=J\n");
+        fs::write(&path, &custom).unwrap();
+        let keys = Keymap::from_path(Ok(path.clone()), &project);
+        assert_eq!(keys.hint(Action::Brush(Tool::Wall)), "J");
+        assert_eq!(keys.hint(Action::Brush(Tool::Floor)), "Ctrl+F");
+
+        // When another action holds the Ctrl key, the brush keeps its letter and both keep working.
+        let taken = previous.replace("Quick Tool Palette=P\n", "Quick Tool Palette=Ctrl+F\n");
+        fs::write(&path, &taken).unwrap();
+        let keys = Keymap::from_path(Ok(path.clone()), &project);
+        assert!(keys.path.is_ok());
+        assert_eq!(keys.hint(Action::Brush(Tool::Floor)), "F");
+        assert_eq!(keys.hint(Action::Palette), "Ctrl+F");
+        assert_eq!(keys.hint(Action::Brush(Tool::Erase)), "Ctrl+E");
+        assert_eq!(
+            keys.notice.as_deref(),
+            Some(
+                "Brush shortcuts now use Ctrl; Floor kept F: Quick Tool Palette uses Ctrl+F \
+                 (Edit > Shortcuts)"
+            )
+        );
+        let session = Session::create(&root.path().join("work")).unwrap();
+        let mut editor = Editor::new(session, keys, None, None);
+        editor.message = None;
+        send(&mut editor, Modifiers::COMMAND | Modifiers::CTRL, Key::E);
+        assert_eq!(editor.session.tool, Tool::Erase);
+        send(&mut editor, Modifiers::NONE, Key::F);
+        assert_eq!(editor.session.tool, Tool::Floor);
+        send(&mut editor, Modifiers::COMMAND | Modifiers::CTRL, Key::F);
+        assert!(editor.canvas.palette_open());
+
+        // A brush the file doesn't name steps aside like a newer action.
+        fs::write(&path, "Open=Ctrl+W\n").unwrap();
+        let keys = Keymap::from_path(Ok(path), &project);
+        assert_eq!(keys.hint(Action::Open), "Ctrl+W");
+        assert_eq!(keys.hint(Action::Brush(Tool::Wall)), "Ctrl+Shift+W");
+        assert_eq!(
+            keys.notice.as_deref(),
+            Some("New shortcuts moved: Wall Ctrl+Shift+W (Edit > Shortcuts)")
+        );
     }
 
     #[test]
@@ -1185,7 +1383,8 @@ pub(crate) mod tests {
                     modifiers: Modifiers::NONE,
                 }));
             if let Some(key) = key {
-                raw.events.extend(input(Modifiers::NONE, key).events);
+                let ctrl = Modifiers::CTRL | Modifiers::COMMAND;
+                raw.events.extend(input(ctrl, key).events);
             }
             ctx.run_ui(raw, |ui| {
                 route(ui.ctx(), editor);
@@ -1214,7 +1413,7 @@ pub(crate) mod tests {
         unchanged(&editor, Tool::Fill);
 
         let config = root.path().join("rebound.conf");
-        fs::write(&config, "Erase=J\n").unwrap();
+        fs::write(&config, "Erase=Ctrl+J\n").unwrap();
         editor.keymap = Keymap::from_path(Ok(config), editor.session.directory());
         frame(&mut editor, &[true], Some(Key::J));
         unchanged(&editor, Tool::Erase);
@@ -1781,6 +1980,19 @@ pub(crate) mod tests {
         })
         .drop_without_applying_deltas();
         assert_eq!(text, "d");
+        // Brush shortcuts (#131) stay with the field too.
+        for (modifiers, key) in [
+            (Modifiers::COMMAND, Key::B),
+            (Modifiers::COMMAND, Key::M),
+            (Modifiers::COMMAND | Modifiers::SHIFT, Key::D),
+        ] {
+            ctx.run_ui(input(modifiers | Modifiers::CTRL, key), |ui| {
+                route(ui.ctx(), &mut editor);
+                ui.text_edit_singleline(&mut text);
+            })
+            .drop_without_applying_deltas();
+            assert_eq!((editor.session.tool, text.as_str()), (Tool::Floor, "d"));
+        }
         for (key, symbol) in [(Key::A, "ą"), (Key::U, "ü"), (Key::W, "ŵ"), (Key::H, "ħ")] {
             let mut altgr = input(Modifiers::CTRL | Modifiers::COMMAND | Modifiers::ALT, key);
             altgr.events.insert(0, Event::Text(symbol.into()));
@@ -1799,17 +2011,17 @@ pub(crate) mod tests {
             text,
             started: false,
         });
-        send(&mut editor, Modifiers::NONE, Key::D);
+        send(&mut editor, Modifiers::COMMAND | Modifiers::SHIFT, Key::D);
         assert_eq!(editor.session.tool, Tool::Floor);
         editor.renaming = None;
         editor.ask(Dialog::Shortcuts(editor.keymap.edit()));
         send(&mut editor, Modifiers::COMMAND, Key::Q);
         assert!(!editor.quit);
-        send(&mut editor, Modifiers::NONE, Key::D);
+        send(&mut editor, Modifiers::COMMAND | Modifiers::SHIFT, Key::D);
         assert_eq!(editor.session.tool, Tool::Floor);
         editor.dialog = None;
         editor.session.begin_stroke((0.5, 0.5));
-        send(&mut editor, Modifiers::NONE, Key::D);
+        send(&mut editor, Modifiers::COMMAND | Modifiers::SHIFT, Key::D);
         assert_eq!(editor.session.tool, Tool::Door);
         assert!(editor.session.stroke().is_none());
     }
@@ -1831,10 +2043,10 @@ pub(crate) mod tests {
         assert_eq!(fs::read(&sentinel).unwrap(), b"untouched");
         assert!(!root.path().join("missing").exists());
         let path = root.path().join("shortcuts.conf");
-        let invalid = "Wall=E\n";
+        let invalid = "Wall=J\nErase=J\n";
         fs::write(&path, invalid).unwrap();
         let mut map = Keymap::from_path(Ok(path.clone()), &project);
-        assert_eq!(map.hint(Action::Brush(Tool::Wall)), "W");
+        assert_eq!(map.hint(Action::Brush(Tool::Wall)), "Ctrl+W");
         assert!(map.save(&defaults(), &project).is_err());
         assert_eq!(fs::read_to_string(path).unwrap(), invalid);
     }
