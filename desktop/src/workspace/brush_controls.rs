@@ -1,12 +1,16 @@
 //! The brush's own controls at the end of the Map View options bar, and the bar's steady height.
 //!
 //! Floor, Fill and Select carry more controls than Erase, Wall and Door, so at some window
-//! widths their part of the bar wraps onto a second line. The bar keeps the height of its
-//! tallest brush at the current width, so switching brushes never moves the Map View (#228).
+//! widths their part of the bar wraps onto a second line. The bar keeps the height of the
+//! tallest bar any brush, Inspect or paste would show at the current width, so switching
+//! between them never moves the Map View (#228).
 
-use super::{brush_options, fill_options, new_floor_finish, select_options};
+use super::{
+    brush_options, elevation_label, fill_options, inspect_options, new_floor_finish, paste_options,
+    select_options,
+};
 use bdrpg::spatial::Elevation;
-use bevy_egui::egui::{self, pos2, vec2, Align, Layout, Rect, Ui, UiBuilder};
+use bevy_egui::egui::{self, pos2, vec2, Align, Layout, Rect, Ui, UiBuilder, Vec2};
 use editor_model::{BrushShape, BrushSize, FillMode, Filter, Session, Tool};
 use std::sync::Arc;
 
@@ -91,56 +95,84 @@ impl BrushControls {
     }
 }
 
-/// The brushes whose part of the bar differs, one for each kind. Erase stands for every
-/// brush that shows only the brush shape and Draw Size.
-const KINDS: [Tool; 5] = [
-    Tool::Floor,
-    Tool::Erase,
-    Tool::Door,
-    Tool::Fill,
-    Tool::Select,
+/// What the bar shows after the zoom and elevation controls. Erase stands for every brush that
+/// shows only the brush shape and Draw Size.
+#[derive(Clone, Copy, Debug)]
+enum Part {
+    Brush(Tool),
+    Inspect,
+    Paste,
+}
+
+const PARTS: [Part; 7] = [
+    Part::Brush(Tool::Floor),
+    Part::Brush(Tool::Erase),
+    Part::Brush(Tool::Door),
+    Part::Brush(Tool::Fill),
+    Part::Brush(Tool::Select),
+    Part::Inspect,
+    Part::Paste,
 ];
 
 /// Room for the measured rows.
 const MEASURE_HEIGHT: f32 = 10_000.0;
 
-/// Where the brush's part of the bar starts, and what it shows.
-#[derive(Clone, PartialEq)]
+/// The sizes of the bar's own controls before the elevation label's text and after it, the same
+/// in every mode. The measuring stands them in with empty space of these sizes.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct Prefix {
+    /// Zoom with its + and − buttons.
+    pub zoom: Vec2,
+    /// The elevation field and its arrows.
+    pub spinner: Vec2,
+    /// The band label.
+    pub band: Vec2,
+}
+
+/// Everything the bar's layout depends on.
+#[derive(Clone)]
 struct Key {
-    width: f32,
-    /// From the bar's left edge to where the brush's part starts on its line.
-    lead: f32,
-    /// The height of the controls already on that line.
-    line: f32,
+    /// Where the bar's row is. Measuring at the same place rounds to the same pixels.
+    row: Rect,
     pixels_per_point: f32,
     style: Arc<egui::Style>,
+    prefix: Prefix,
     controls: BrushControls,
 }
 
-/// Measures every brush's part of the bar in a context of its own, so the measuring adds no
-/// widgets, hover targets or accessibility nodes to the editor's.
+impl PartialEq for Key {
+    fn eq(&self, other: &Self) -> bool {
+        self.row == other.row
+            && self.pixels_per_point == other.pixels_per_point
+            && self.prefix == other.prefix
+            && self.controls == other.controls
+            && (Arc::ptr_eq(&self.style, &other.style) || self.style == other.style)
+    }
+}
+
+/// Measures every bar in a context of its own, so the measuring adds no widgets, hover targets
+/// or accessibility nodes to the editor's.
 #[derive(Default)]
 pub struct OptionsBar {
     ctx: Option<egui::Context>,
     last: Option<(Key, f32)>,
-    /// The space the bar kept below the active brush's controls in the last pass. The
-    /// tallest brush keeps none.
+    /// The space the bar kept below the active bar's controls in the last pass. Only the
+    /// tests read it: the tallest bar keeps none.
     pub(super) reserved: f32,
 }
 
 impl OptionsBar {
-    /// The height, from the top of the line the cursor is on, that the tallest brush's part
-    /// of the bar would take if it started at the cursor. `ui` is the bar's wrapping row,
-    /// drawn up to where the brush's part begins.
-    pub(super) fn tallest(&mut self, ui: &Ui, current: &BrushControls) -> f32 {
-        let cursor = ui.cursor();
-        let spacing = ui.spacing().item_spacing.x;
+    /// The height of the tallest bar that any brush, Inspect or paste would draw in `ui`, the
+    /// bar's wrapping row, with the zoom and elevation controls of the sizes in `prefix`.
+    pub(super) fn tallest(&mut self, ui: &Ui, prefix: &Prefix, current: &BrushControls) -> f32 {
         let key = Key {
-            width: ui.max_rect().width(),
-            lead: cursor.left() - ui.max_rect().left(),
-            line: (ui.min_rect().bottom() - cursor.top()).max(0.0),
+            row: Rect::from_min_size(
+                ui.max_rect().min,
+                vec2(ui.max_rect().width(), ui.spacing().interact_size.y),
+            ),
             pixels_per_point: ui.ctx().pixels_per_point(),
             style: ui.style().clone(),
+            prefix: *prefix,
             controls: *current,
         };
         if let Some((last, height)) = &self.last {
@@ -148,18 +180,15 @@ impl OptionsBar {
                 return *height;
             }
         }
-        let ctx = self.ctx.get_or_insert_with(|| {
-            let measure = egui::Context::default();
-            // The editor's fonts, so every label measures as it draws.
-            measure.set_fonts(ui.ctx().fonts_mut(|fonts| fonts.definitions().clone()));
-            measure
-        });
-        // Text options come from the context's own style.
+        let ctx = self.ctx.get_or_insert_with(egui::Context::default);
+        // The editor's fonts and text options, so every label measures as it draws. Copied on
+        // each measurement, which runs only when the bar's layout can have changed.
+        ctx.set_fonts(ui.ctx().fonts_mut(|fonts| fonts.definitions().clone()));
         ctx.set_global_style(ui.ctx().global_style());
         let mut input = egui::RawInput {
-            screen_rect: Some(Rect::from_min_size(
+            screen_rect: Some(Rect::from_min_max(
                 pos2(0.0, 0.0),
-                vec2(key.width, MEASURE_HEIGHT),
+                key.row.max + vec2(0.0, MEASURE_HEIGHT),
             )),
             ..Default::default()
         };
@@ -171,29 +200,37 @@ impl OptionsBar {
         let mut tallest = 0.0_f32;
         let output = ctx.run_ui(input, |root| {
             tallest = 0.0;
-            for tool in KINDS {
+            for (i, part) in PARTS.into_iter().enumerate() {
                 let mut row = root.new_child(
                     UiBuilder::new()
-                        .id_salt(("options_bar_measure", format!("{tool:?}")))
+                        .id_salt(("options_bar_measure", i))
                         // Sized as `horizontal_wrapped` sizes the bar: one control high,
                         // growing with each wrapped line.
-                        .max_rect(Rect::from_min_size(
-                            pos2(0.0, 0.0),
-                            vec2(key.width, key.style.spacing.interact_size.y),
-                        ))
+                        .max_rect(key.row)
                         .layout(Layout::left_to_right(Align::Center).with_main_wrap(true))
                         .style(key.style.clone()),
                 );
-                // Stand in for the zoom and elevation controls before the brush's part.
-                if key.lead > spacing {
-                    row.allocate_space(vec2(key.lead - spacing, key.line));
+                // The same controls as the bar, in the same order, as `tool_options` draws them.
+                row.allocate_space(key.prefix.zoom);
+                row.separator();
+                row.label(elevation_label(matches!(part, Part::Inspect)));
+                row.allocate_space(key.prefix.spinner);
+                row.allocate_space(key.prefix.band);
+                row.separator();
+                match part {
+                    Part::Brush(tool) => {
+                        let mut controls = BrushControls {
+                            tool,
+                            ..key.controls
+                        };
+                        controls.show(&mut row, &mut Vec::new());
+                    }
+                    Part::Inspect => inspect_options(&mut row),
+                    Part::Paste => {
+                        paste_options(&mut row, None);
+                    }
                 }
-                let mut controls = BrushControls {
-                    tool,
-                    ..key.controls
-                };
-                controls.show(&mut row, &mut Vec::new());
-                tallest = tallest.max(row.min_rect().height());
+                tallest = tallest.max(row.min_rect().bottom() - key.row.top());
             }
         });
         // The measuring context never shows anything, so its shapes and textures go unused.

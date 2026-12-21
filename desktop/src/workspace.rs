@@ -21,7 +21,7 @@ use bevy_egui::egui::{
     self, text::CCursorRange, vec2, Align, Button, Color32, Key, Layout, RichText, TextEdit,
 };
 pub(super) use diagnostics::Diagnostics;
-use editor_model::{BrushShape, BrushSize, FillMode, Session, Tool};
+use editor_model::{BrushShape, BrushSize, FillMode, Tool};
 pub(crate) use elevation::{
     claim_elevation_click_text, click_text_start, escape_press, keyboard_edit,
     resume_elevation_tab, single_primary_gesture, tab_press,
@@ -974,11 +974,9 @@ fn tool_options(
     let level = ui
         .vertical(|ui| {
             let row = ui.horizontal_wrapped(|ui| {
-                // The row's top. Its min_rect starts at the centre line of the first row.
-                let top = ui.max_rect().top();
                 let session = &mut editor.session;
                 ui.spacing_mut().item_spacing.x = 4.;
-                ui.horizontal(|ui| {
+                let zoom_controls = ui.horizontal(|ui| {
                     ui.strong("Zoom");
                     let width = add_map_button_width(ui);
                     for (step, glyph, label) in [
@@ -1005,11 +1003,7 @@ fn tool_options(
                     }
                 });
                 ui.separator();
-                ui.label(if editor.canvas.inspection.picking {
-                    "Paint elevation"
-                } else {
-                    "Elevation"
-                });
+                ui.label(elevation_label(editor.canvas.inspection.picking));
                 let map_press = editor.canvas.has_map_press(ui.ctx());
                 let (field, band) = elevation::widths(ui, session.elevation);
                 let row = ui.spacing().interact_size.y;
@@ -1070,28 +1064,39 @@ fn tool_options(
                     // Do not perform an elevation-dependent edit at the previous level.
                     editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
                 }
-                ui.add_sized(
-                    [band, ui.spacing().interact_size.y],
-                    egui::Label::new(elevation::band_label(level.unwrap_or(session.elevation)))
-                        .extend()
-                        .sense(egui::Sense::hover()),
-                )
-                .on_hover_text(
-                    "The view groups nearby heights. Brushes edit only the exact elevation.",
-                );
+                let band = ui
+                    .add_sized(
+                        [band, ui.spacing().interact_size.y],
+                        egui::Label::new(elevation::band_label(level.unwrap_or(session.elevation)))
+                            .extend()
+                            .sense(egui::Sense::hover()),
+                    )
+                    .on_hover_text(
+                        "The view groups nearby heights. Brushes edit only the exact elevation.",
+                    );
                 ui.separator();
-                // The tallest brush's controls from here, so a brush switch, Inspect or paste mode
-                // leaves the Map View where it is (#228).
+                // The height of the tallest bar any brush, Inspect or paste would show, so
+                // switching between them leaves the Map View where it is (#228).
                 let mut controls =
                     brush_controls::BrushControls::read(session, &editor.canvas.selecting, level);
-                let tallest = ui.cursor().top() - top + editor.options_bar.tallest(ui, &controls);
+                let prefix = brush_controls::Prefix {
+                    zoom: zoom_controls.response.rect.size(),
+                    spinner: rect.size(),
+                    band: band.rect.size(),
+                };
+                let tallest = editor.options_bar.tallest(ui, &prefix, &controls);
                 if editor.canvas.inspection.picking {
-                    ui.strong("Inspect");
-                    ui.label("Click again to cycle. Choose a brush to paint.");
+                    inspect_options(ui);
                     return (level, tallest);
                 }
                 if editor.canvas.selecting.pasting() {
-                    paste_options(ui, session, &editor.keymap);
+                    let (turn, mirror) = paste_options(ui, Some(&editor.keymap));
+                    if turn {
+                        session.rotate_clipboard();
+                    }
+                    if mirror {
+                        session.mirror_clipboard();
+                    }
                     return (level, tallest);
                 }
                 let before = controls;
@@ -1113,10 +1118,10 @@ fn tool_options(
                 (level, tallest)
             });
             let ((level, tallest), drawn) = (row.inner, row.response.rect.height());
-            // Grow to the tallest brush's height. Space added after the row would also bring the
+            // Grow to the tallest bar's height. Space added after the row would also bring the
             // spacing between items, so even the tallest brush would gain a few points.
             ui.expand_to_include_y(row.response.rect.top() + tallest);
-            // Measured from the layout, so a test sees any space beyond the tallest brush.
+            // Measured from the layout, so a test sees any space beyond the tallest bar.
             editor.options_bar.reserved = ui.min_rect().height() - drawn;
             level
         })
@@ -1179,26 +1184,35 @@ fn new_floor_finish(smooth: bool) -> &'static str {
     }
 }
 
-fn paste_options(ui: &mut egui::Ui, session: &mut Session, keys: &crate::shortcuts::Keymap) {
+/// The label before the elevation field. Inspect names the height that a pick paints at.
+fn elevation_label(inspecting: bool) -> &'static str {
+    if inspecting {
+        "Paint elevation"
+    } else {
+        "Elevation"
+    }
+}
+
+fn inspect_options(ui: &mut egui::Ui) {
+    ui.strong("Inspect");
+    ui.label("Click again to cycle. Choose a brush to paint.");
+}
+
+/// Returns whether Turn right and Mirror were clicked. `keys` gives their hover hints; the bar's
+/// measuring draws it without them.
+fn paste_options(ui: &mut egui::Ui, keys: Option<&crate::shortcuts::Keymap>) -> (bool, bool) {
     // The turn, mirror and landing elevation sit beside the preview, and the status bar says how
     // to place it, so this bar stays short and doesn't wrap mid-readout at 1.5x.
     ui.strong("Paste").on_hover_text(
         "The copy's lowest floor or side lands at the active elevation. Heights inside the copy keep their differences.",
     );
-    if ui
-        .button("Turn right")
-        .on_hover_text(format!("{} or right-click", keys.hint(Action::Rotate)))
-        .clicked()
-    {
-        session.rotate_clipboard();
+    let mut turn = ui.button("Turn right");
+    let mut mirror = ui.button("Mirror");
+    if let Some(keys) = keys {
+        turn = turn.on_hover_text(format!("{} or right-click", keys.hint(Action::Rotate)));
+        mirror = mirror.on_hover_text(keys.hint(Action::Mirror));
     }
-    if ui
-        .button("Mirror")
-        .on_hover_text(keys.hint(Action::Mirror))
-        .clicked()
-    {
-        session.mirror_clipboard();
-    }
+    (turn.clicked(), mirror.clicked())
 }
 
 fn select_options(
@@ -1397,6 +1411,7 @@ mod tests {
 
     use super::*;
     use bdrpg::spatial::Elevation;
+    use editor_model::Session;
     use egui::accesskit::{Role, Toggled};
     use egui_kittest::kittest::{NodeT, Queryable};
     use egui_kittest::Harness;

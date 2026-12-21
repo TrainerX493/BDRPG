@@ -226,54 +226,77 @@ fn map_tabs_and_popup_keep_their_input_separate_from_map_navigation() {
     assert_eq!(h.state().session.revision(), 0);
 }
 
-/// Switching brushes, or a brush's own settings, leaves the Map View's top edge where it was
-/// (#228). The bar keeps the tallest brush's height, so the tallest adds no space of its own.
+/// Switching brushes, or a brush's own settings, or entering Inspect or paste, leaves the Map
+/// View's top edge where it was (#228). The bar keeps the tallest bar's height, so the tallest
+/// keeps no space of its own.
 #[test]
 fn switching_brushes_leaves_the_map_view_top_where_it_was() {
-    let names: Vec<&str> = BRUSHES.iter().map(|(_, _, name, _)| *name).collect();
-    // Physical size and display scale. The widest fits every brush on one line.
-    for (size, scale) in [
+    // Physical size and display scale: the issue's windows, common laptop settings, the
+    // smallest supported desktop, and one wide enough for every brush to fit on one line.
+    let mut windows = vec![
         (vec2(1280., 720.), 1.),
         (vec2(1366., 768.), 1.),
         (vec2(1920., 1080.), 1.5),
         (vec2(1366., 768.), 1.5),
+        (vec2(1536., 864.), 1.),
+        (vec2(1920., 1080.), 1.25),
         (vec2(2560., 1440.), 1.),
-    ] {
+    ];
+    // And a sweep of widths, which moves every wrap point through the bar.
+    for scale in [1., 1.25, 1.5] {
+        for width in (1000..=2600).step_by(80) {
+            windows.push((vec2(width as f32, 900.), scale));
+        }
+    }
+    for (size, scale) in windows {
         let root = tempfile::tempdir().unwrap();
         let mut h = map_view(root.path(), size, scale);
-        let mut tops = Vec::new();
         let mut reserved = Vec::new();
+        // A brush's own settings can change the tallest bar, as Range does for Select, so
+        // compare within each set of settings.
         for (shape, range) in [(BrushShape::Freehand, false), (BrushShape::Rectangle, true)] {
             h.state_mut().session.brush_shape = shape;
             h.state_mut().canvas.selecting.range =
                 range.then_some((Elevation::from_level(0), Elevation::from_level(1)));
-            for name in &names {
-                brush(&h, name).click();
+            let mut tops = Vec::new();
+            let mut record = |h: &mut Harness<'static, Editor>, what: String| {
                 h.run();
-                tops.push((*name, h.state().canvas.drawn.unwrap().0.top()));
+                tops.push((what, h.state().canvas.drawn.unwrap().0.top()));
                 reserved.push(h.state().options_bar.reserved);
+            };
+            for (tool, _, name, _) in BRUSHES {
+                h.state_mut().session.tool = tool;
+                record(&mut h, format!("{name} ({shape:?}, Range {range})"));
+            }
+            h.state_mut().canvas.inspection.picking = true;
+            record(&mut h, format!("Inspect (Range {range})"));
+            h.state_mut().canvas.inspection.picking = false;
+            h.state_mut().canvas.selecting.start_pasting();
+            record(&mut h, format!("Paste (Range {range})"));
+            assert!(h.state().canvas.selecting.pasting());
+            h.state_mut().canvas.selecting.stop_pasting();
+            let first = tops[0].1;
+            for (what, top) in &tops {
+                assert!(
+                    (top - first).abs() < 0.01,
+                    "{size:?} at {scale}×: {what} put the Map View top at {top}, Floor at {first}"
+                );
             }
         }
-        // Inspect shows a shorter bar of its own.
-        h.state_mut().canvas.inspection.picking = true;
-        h.run();
-        tops.push(("Inspect", h.state().canvas.drawn.unwrap().0.top()));
-        let first = tops[0].1;
-        for (name, top) in &tops {
+        // In each set of settings, some bar is the tallest and keeps no space, apart from
+        // rounding: at 1.25× the measured rows can come out a pixel taller than the drawn ones.
+        let pixel = 2.0 / scale;
+        for set in reserved.chunks(BRUSHES.len() + 2) {
+            let least = set.iter().copied().fold(f32::INFINITY, f32::min);
             assert!(
-                (top - first).abs() < 0.01,
-                "{size:?} at {scale}×: {name} put the Map View top at {top}, Floor at {first}"
+                least < pixel,
+                "{size:?} at {scale}×: the tallest bar kept {least} pt"
             );
         }
-        let least = reserved.iter().copied().fold(f32::INFINITY, f32::min);
-        assert!(
-            least < 0.01,
-            "{size:?} at {scale}×: the tallest brush added {least} pt"
-        );
         if size.x / scale >= 2000. {
             assert!(
-                reserved.iter().all(|r| *r < 0.01),
-                "every brush fits one line here, so none needs space: {reserved:?}"
+                reserved.iter().all(|r| *r < pixel),
+                "every bar fits one line here, so none needs space: {reserved:?}"
             );
         }
     }
