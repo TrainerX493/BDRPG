@@ -44,8 +44,7 @@ while IFS= read -r -d '' field; do
 done < <(git -C "$repo" worktree list --porcelain -z)
 # Without the list, the cache pass could not tell scratch from a worktree, so stop.
 wait $! || { echo "clean-scratch: git worktree list failed; nothing removed" >&2; exit 1; }
-# Resolved paths of every registered worktree, the main one included. The cache pass leaves a
-# directory that is or holds one to the worktree pass and its checks.
+# Resolved paths of every registered worktree, the main one included.
 registered=()
 for wt in "${worktree_paths[@]}"; do registered+=("$(realpath -m -- "$wt")"); done
 holds_worktree() { # DIR
@@ -94,13 +93,22 @@ recent() { # PATH...: modified within the age window
     [[ -n $t ]] && (($(date +%s) - t < age * 3600))
 }
 
+# Scratch that is or holds a registered worktree, or a worktree moved in by hand, is left to the
+# worktree pass and its checks.
+scratch_row() { # DIR
+    if holds_worktree "$1"; then row skip "$1" "a registered worktree is here; see linked worktrees"
+    elif [[ -n $(find "$1" -maxdepth 3 -name .git -type f -print -quit 2>/dev/null) ]]; then
+        row skip "$1" "has a .git file; may be a moved worktree"
+    elif recent "$1"; then row skip "$1" "modified in the last ${age}h"; else row remove "$1"; fi
+}
+
 echo "== session scratchpads in $scratch_root"
 for project in "$scratch_root"/*/; do
     [[ -L ${project%/} ]] && continue
     is_bdrpg_project "$(basename "$project")" || continue
     for session in "$project"*/; do
         session=${session%/}
-        if recent "$session"; then row skip "$session" "modified in the last ${age}h"; else row remove "$session"; fi
+        scratch_row "$session"
     done
     ((apply)) && rmdir -- "$project" 2>/dev/null
 done
@@ -108,11 +116,7 @@ done
 echo "== $cache_root"
 for dir in "$cache_root"/*; do
     case $(basename "$dir") in
-        review-* | probe-*)
-            if holds_worktree "$dir"; then row skip "$dir" "a registered worktree is here; see linked worktrees"
-            elif [[ -n $(find "$dir" -maxdepth 3 -name .git -type f -print -quit 2>/dev/null) ]]; then
-                row skip "$dir" "has a .git file; may be a moved worktree"
-            elif recent "$dir"; then row skip "$dir" "modified in the last ${age}h"; else row remove "$dir"; fi ;;
+        review-* | probe-*) scratch_row "$dir" ;;
         *) row skip "$dir" "not review or probe scratch" ;;
     esac
 done

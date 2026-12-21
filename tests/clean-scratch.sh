@@ -95,6 +95,15 @@ git -C "$repo" worktree add -q -b moved "$cache/worktrees/moved" && echo draft >
 boxed=$cache/probe-box
 git -C "$repo" worktree add -q -b boxed "$cache/worktrees/boxed" && echo draft >"$cache/worktrees/boxed/draft.md" &&
     mkdir -p "$boxed" && mv "$cache/worktrees/boxed" "$boxed/boxed"
+# Worktrees inside aged session scratchpads (#236): a merged one with an uncommitted file, and one
+# moved in by hand. The scratchpad pass must leave both alone.
+held=33333333-3333-4333-8333-333333333333 carried=44444444-4444-4444-8444-444444444444
+inpad=$main/$held/scratchpad/wt padmoved=$main/$carried/scratchpad/moved
+git -C "$repo" worktree add -q -b inpad "$inpad" && add_commit "$inpad" inpad.md && merge inpad &&
+    echo draft >"$inpad/draft.md"
+git -C "$repo" worktree add -q -b padmoved "$cache/worktrees/padmoved" &&
+    echo draft >"$cache/worktrees/padmoved/draft.md" && mkdir -p "${padmoved%/*}" &&
+    mv "$cache/worktrees/padmoved" "$padmoved"
 # HOME reached through a symlink, while git lists resolved paths.
 ln -s home "$tmp/home-link"
 merged=$(wt 1) unused=("$(wt 2)" "$(wt 12)" "$holder/src")
@@ -146,6 +155,11 @@ for path in "$ticket" "$holder"; do
         "dry run does not leave $path to the worktree pass"
 done
 expect_row "^keep +-  $ticket  \(locked\)"
+expect_row "^skip +[0-9.]+[KMG]?  $main/$held  \(a registered worktree is here; see linked worktrees\)" \
+    "dry run does not leave the scratchpad holding a worktree to the worktree pass"
+expect_row "^skip +[0-9.]+[KMG]?  $main/$carried  \(has a \.git file; may be a moved worktree\)" \
+    "dry run does not skip the scratchpad holding a moved worktree"
+expect_row "^keep +-  $inpad  \(uncommitted changes\)"
 for path in "$moved" "$boxed"; do
     expect_row "^skip +[0-9.]+[KMG]?  $path  \(has a \.git file; may be a moved worktree\)" "dry run does not skip $path"
 done
@@ -163,7 +177,8 @@ clean --apply >/dev/null
 expect_gone "$main/$old" "$worktree" "$cache/review-old" "$cache/probe-old"
 expect_kept "$main/$recent" "$suffixed/$old" "$other/$old" "$prefixed/$old" "$tmp/outside/$old" \
     "$cache"/{review-recent,review-deep,review-future,review,reviewx} "${protected[@]}" "$merged" \
-    "$ticket/.evidence/capture.png" "$holder/src/.git" "$moved/draft.md" "$boxed/boxed/draft.md"
+    "$ticket/.evidence/capture.png" "$holder/src/.git" "$moved/draft.md" "$boxed/boxed/draft.md" \
+    "$inpad/draft.md" "$padmoved/draft.md"
 
 listing=$(clean --worktrees --apply)
 expect_row "^removed +[0-9.]+[KMG]?  $merged\$"
@@ -171,7 +186,7 @@ expect_row "^removed [1-9][0-9.]*[KMG]\$" "the total leaves out the removed work
 expect_gone "$merged"
 expect_kept "${unused[@]}" "${unmerged[@]}" "$nested" "$(wt 7)" "$(wt 8)" "$(wt 9)" "$(wt 10)" \
     "$(wt 11)/.evidence/capture.png" "$(wt 16)" "$(wt 17)" "$ticket/.evidence/capture.png" \
-    "$moved/draft.md" "$boxed/boxed/draft.md"
+    "$moved/draft.md" "$boxed/boxed/draft.md" "$inpad/draft.md" "$padmoved/draft.md"
 git -C "$repo" rev-parse -q --verify refs/heads/merged-1 >/dev/null || fail "deleted the merged branch"
 grep -E '(^| )worktree remove' "$tmp/git.log" | grep -Eq -- ' (--force|-f)( |$)' && fail "removed a worktree with --force"
 
