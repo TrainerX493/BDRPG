@@ -4,6 +4,12 @@ Independent review: **PASS** for the one [synthetic fixture](../../tests/travers
 on base `e6ca25ce1ba1da9a54625e9d590c2d13bf71ee68`, test-only tree
 `96f3dfe48e8f7465daea545ce5a31a00e480658f`.
 
+| Round | Reviewed commit | Verdict |
+| --- | --- | --- |
+| [R1](https://github.com/TrainerX493/BDRPG/pull/276#issuecomment-7904169303) | `073f9a98dd25abe6faf998a80666e0c0fa5b3970` | PASS |
+
+No findings were deferred or required source corrections.
+
 [The earlier #84 review](I83.md) verified the clearance and the identity
 reported by the crossing, not the absolute fractional heights of
 the compiled route and treads. The fixture here uses the existing
