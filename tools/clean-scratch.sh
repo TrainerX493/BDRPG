@@ -46,14 +46,17 @@ toplevel() { # VAR DIR
 # parent of --git-common-dir, which for a submodule or a separate git directory is another
 # repository. With a separate git directory the list's first entry is the git directory, so the
 # running checkout is protected separately.
-here=.
-if [[ $0 == */* ]]; then resolve here "$0"; here=${here%/*}; fi
+# BASH_SOURCE names the script even when it was found in the current directory or on PATH.
+resolve here "${BASH_SOURCE[0]}"
+here=${here%/*}
 toplevel checkout "$here" || { echo "clean-scratch: not run from a git checkout; nothing removed" >&2; exit 1; }
 worktree_paths=()
 declare -A locked=() prunable=()
+bare=0
 while IFS= read -r -d '' field; do
     case $field in
         'worktree '*) wt=${field#worktree }; worktree_paths+=("$wt") ;;
+        bare) bare=1 ;;
         locked | 'locked '*) locked[$wt]=1 ;;
         prunable | 'prunable '*) prunable[$wt]=1 ;;
     esac
@@ -61,6 +64,13 @@ done < <(git -C "$here" worktree list --porcelain -z)
 # Without the list, the cache pass could not tell scratch from a worktree, so stop.
 wait $! && ((${#worktree_paths[@]})) || { echo "clean-scratch: git worktree list failed; nothing removed" >&2; exit 1; }
 repo=${worktree_paths[0]}
+# With a separate git directory the main entry is that directory, and its checkout could be anywhere.
+# The running checkout is protected below, but from a linked worktree the main checkout is unknown.
+if ((!bare)) && [[ ! -e $repo/.git ]] &&
+    [[ $(git -C "$here" rev-parse --path-format=absolute --git-dir) != "$(git -C "$here" rev-parse --path-format=absolute --git-common-dir)" ]]; then
+    echo "clean-scratch: can't find the main checkout; run this from it; nothing removed" >&2
+    exit 1
+fi
 t3_worktrees=$HOME/.t3/worktrees/${repo##*/}
 # Resolved paths of every registered worktree and of the running checkout.
 registered=()

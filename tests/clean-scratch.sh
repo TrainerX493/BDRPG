@@ -199,9 +199,9 @@ clean --age 100000 >/dev/null 2>&1 && fail "accepted --age 100000"
 # The script must judge its own checkout's worktrees, whatever its path or how it is called. Each
 # case runs a copy with --apply, so these come after every check on the main fixture. Every run must
 # succeed and still remove ordinary aged scratch.
-run() { # SCRIPT CASE
+run() { # CASE COMMAND...
     fill "$cache/review-chaff" && touch -h -d '2 days ago' "$cache/review-chaff" "$cache/review-chaff/out.txt"
-    "$1" --apply >/dev/null 2>&1 || fail "$2: the run failed"
+    "${@:2}" --apply >/dev/null 2>&1 || fail "$1: the run failed"
     expect_gone "$cache/review-chaff"
 }
 # A repository named like scratch whose path ends in a newline, next to a recent one without the
@@ -213,9 +213,9 @@ for r in "$neighbour" "$self"; do
 done
 find "$self" -exec touch -h -d '2 days ago' {} +
 ln -s "$neighbour/tools" "$tmp/tool" && ln -s "$self/tools" "$tmp/tool"$'\n'
-run "$tmp/tool"$'\n'/clean-scratch.sh "directory alias"
+run "directory alias" "$tmp/tool"$'\n'/clean-scratch.sh
 expect_kept "$self/draft.md"
-run "$self/tools/clean-scratch.sh" "newline repository"
+run "newline repository" "$self/tools/clean-scratch.sh"
 expect_kept "$self/draft.md"
 # A checkout whose git directory sits inside another repository's, as a submodule's does: a locked
 # worktree too deep for the .git-file check must survive, also when the script is called through a
@@ -228,9 +228,15 @@ git -C "$inner" worktree add -q --detach "$deep" && echo draft >"$deep/draft.md"
 git init -q -b master "$dotfiles" && git -C "$dotfiles" commit -q --allow-empty -m init &&
     ln -s "$inner/tools/clean-scratch.sh" "$dotfiles/clean"
 find "$cache/probe-deep" -exec touch -h -d '2 days ago' {} +
-run "$inner/tools/clean-scratch.sh" "separate git directory"
+run "separate git directory" "$inner/tools/clean-scratch.sh"
 expect_kept "$deep/draft.md"
-run "$dotfiles/clean" "script symlink"
+run "script symlink" "$dotfiles/clean"
+expect_kept "$deep/draft.md"
+top=$PWD
+cd "$dotfiles" || exit 1
+run "bash and a bare script name" bash clean
+PATH=$inner/tools:$PATH run "bash finding the script on PATH" bash clean-scratch.sh
+cd "$top" || exit 1
 expect_kept "$deep/draft.md"
 # A checkout deep inside scratch whose git directory is elsewhere: git lists the git directory first.
 sep=$cache/probe-main/a/b/sep
@@ -238,7 +244,11 @@ mkdir -p "$tmp/home/admin" && git init -q -b master --separate-git-dir "$tmp/hom
     mkdir -p "$sep/tools" && cp tools/clean-scratch.sh "$sep/tools/" && git -C "$sep" add -A &&
     git -C "$sep" commit -qm init && echo draft >"$sep/draft.md"
 find "$cache/probe-main" -exec touch -h -d '2 days ago' {} +
-run "$sep/tools/clean-scratch.sh" "checkout with its git directory elsewhere"
+run "checkout with its git directory elsewhere" "$sep/tools/clean-scratch.sh"
+expect_kept "$sep/draft.md"
+# From a linked worktree of that checkout the main checkout can't be found, so nothing is removed.
+git -C "$sep" worktree add -q --detach "$cache/worktrees/sep" &&
+    "$cache/worktrees/sep/tools/clean-scratch.sh" --apply >/dev/null 2>&1 && fail "ran without the main checkout"
 expect_kept "$sep/draft.md"
 
 ((failures == 0)) || exit 1
