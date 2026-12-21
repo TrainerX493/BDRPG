@@ -30,10 +30,11 @@ done
 
 scratch_root=${CLAUDE_CODE_TMPDIR:-${TMPDIR:-/tmp}}/claude-$(id -u)
 cache_root=$HOME/.cache/bdrpg
-repo=$(git -C "$(dirname "$0")" rev-parse --path-format=absolute --git-common-dir) || exit 1
-# Parameter expansion, unlike $(dirname), keeps a trailing newline in the repository's name.
-repo=${repo%/*}
-t3_worktrees=$HOME/.t3/worktrees/${repo##*/}
+# Ask git for this checkout's worktrees, run from the script's own directory, and take the main
+# worktree from that list. Deriving it from --git-common-dir breaks for submodules and separate git
+# directories, and $(dirname) or $(basename) drop a trailing newline from a path.
+here=.
+[[ $0 == */* ]] && here=${0%/*}
 worktree_paths=()
 declare -A locked=() prunable=()
 while IFS= read -r -d '' field; do
@@ -42,9 +43,11 @@ while IFS= read -r -d '' field; do
         locked | 'locked '*) locked[$wt]=1 ;;
         prunable | 'prunable '*) prunable[$wt]=1 ;;
     esac
-done < <(git -C "$repo" worktree list --porcelain -z)
+done < <(git -C "$here" worktree list --porcelain -z)
 # Without the list, the cache pass could not tell scratch from a worktree, so stop.
-wait $! || { echo "clean-scratch: git worktree list failed; nothing removed" >&2; exit 1; }
+wait $! && ((${#worktree_paths[@]})) || { echo "clean-scratch: git worktree list failed; nothing removed" >&2; exit 1; }
+repo=${worktree_paths[0]}
+t3_worktrees=$HOME/.t3/worktrees/${repo##*/}
 # Resolved paths of every registered worktree, the main one included.
 # Command substitution drops trailing newlines, which a directory name may end with.
 resolve() { # VAR PATH
@@ -111,9 +114,10 @@ scratch_row() { # DIR
 
 echo "== session scratchpads in $scratch_root"
 for project in "$scratch_root"/*/; do
-    [[ -L ${project%/} ]] && continue
-    is_bdrpg_project "$(basename "$project")" || continue
-    for session in "$project"*/; do
+    project=${project%/}
+    [[ -L $project ]] && continue
+    is_bdrpg_project "${project##*/}" || continue
+    for session in "$project"/*/; do
         session=${session%/}
         scratch_row "$session"
     done

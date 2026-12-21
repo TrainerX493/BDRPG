@@ -44,6 +44,7 @@ suffixed=$scratch/$(encode "$t3/t3-0123abcd-0123456789abcdef")-x
 linked=$scratch/$(encode "$t3/t3-fedcba98-fedcba9876543210")
 other=$scratch/-home-someone-Projects-other
 prefixed=$scratch/$(encode "$repo")-editor
+newlined=$scratch/$(encode "$repo")$'\n'
 old=11111111-1111-4111-8111-111111111111
 recent=22222222-2222-4222-8222-222222222222
 
@@ -115,7 +116,7 @@ unmerged=("$(wt 3)" "$(wt 4)" "$(wt 5)" "$(wt 6)" "$(wt 13)" "$(wt 14)" "$(wt 15
 fill() { mkdir -p "$1" && head -c 100000 /dev/zero >"$1/out.txt"; }
 protected=("$cache"/{cargo,rustup,elan,bend-home,dl,scripts,skills-backup-2026-12-06,scratch})
 for dir in "$main/$old/scratchpad" "$worktree/$old/scratchpad/target" "$suffixed/$old/scratchpad" \
-    "$other/$old/scratchpad" "$prefixed/$old/scratchpad" "$tmp/outside/$old" \
+    "$other/$old/scratchpad" "$prefixed/$old/scratchpad" "$newlined/$old/scratchpad" "$tmp/outside/$old" \
     "$cache"/{review-old,probe-old,review,reviewx,review-future} "$cache/review-deep/a/b" "${protected[@]}"; do
     fill "$dir"
 done
@@ -178,7 +179,7 @@ PATH=$tmp/failbin:$PATH clean --apply >/dev/null 2>&1 && fail "kept going when g
 
 clean --apply >/dev/null
 expect_gone "$main/$old" "$worktree" "$cache/review-old" "$cache/probe-old"
-expect_kept "$main/$recent" "$suffixed/$old" "$other/$old" "$prefixed/$old" "$tmp/outside/$old" \
+expect_kept "$main/$recent" "$suffixed/$old" "$other/$old" "$prefixed/$old" "$newlined/$old" "$tmp/outside/$old" \
     "$cache"/{review-recent,review-deep,review-future,review,reviewx} "${protected[@]}" "$merged" \
     "$ticket/.evidence/capture.png" "$holder/src/.git" "$moved/draft.md" "$boxed/boxed/draft.md" \
     "$inpad/draft.md" "$padmoved/draft.md" "$odd/draft.md"
@@ -195,16 +196,31 @@ grep -E '(^| )worktree remove' "$tmp/git.log" | grep -Eq -- ' (--force|-f)( |$)'
 
 clean --age 100000 >/dev/null 2>&1 && fail "accepted --age 100000"
 
-# A repository named like scratch whose path ends in a newline, next to one without: the script must
-# protect its own repository, not judge its neighbour's worktrees.
-self=$cache/review-root$'\n'
-for r in "$cache/review-root" "$self"; do
+# The script must judge its own checkout's worktrees, whatever its path. Each case runs a copy
+# with --apply, so these come after every check on the main fixture.
+# A repository named like scratch whose path ends in a newline, next to a recent one without the
+# newline; and the same repository reached through a directory alias ending in a newline.
+self=$cache/review-root$'\n' neighbour=$cache/review-root
+for r in "$neighbour" "$self"; do
     git init -q -b master "$r" && mkdir -p "$r/tools" && cp tools/clean-scratch.sh "$r/tools/" &&
         git -C "$r" add -A && git -C "$r" commit -qm init && echo draft >"$r/draft.md"
 done
-find "$cache/review-root" "$self" -exec touch -h -d '2 days ago' {} +
-"$self/tools/clean-scratch.sh" --apply >/dev/null
+find "$self" -exec touch -h -d '2 days ago' {} +
+ln -s "$neighbour/tools" "$tmp/tool" && ln -s "$self/tools" "$tmp/tool"$'\n'
+"$tmp/tool"$'\n'/clean-scratch.sh --apply >/dev/null 2>&1
 expect_kept "$self/draft.md"
+"$self/tools/clean-scratch.sh" --apply >/dev/null 2>&1
+expect_kept "$self/draft.md"
+# A checkout whose git directory sits inside another repository's, as a submodule's does: a locked
+# worktree too deep for the .git-file check must survive.
+outer=$tmp/home/Projects/outer inner=$tmp/home/Projects/inner deep=$cache/probe-deep/a/b/wt
+git init -q -b master "$outer" && git -C "$outer" commit -q --allow-empty -m init
+mkdir -p "$outer/.git/modules" && git init -q -b master --separate-git-dir "$outer/.git/modules/inner" "$inner" && mkdir -p "$inner/tools" &&
+    cp tools/clean-scratch.sh "$inner/tools/" && git -C "$inner" add -A && git -C "$inner" commit -qm init
+git -C "$inner" worktree add -q --detach "$deep" && echo draft >"$deep/draft.md" && git -C "$inner" worktree lock "$deep"
+find "$cache/probe-deep" -exec touch -h -d '2 days ago' {} +
+"$inner/tools/clean-scratch.sh" --apply >/dev/null 2>&1
+expect_kept "$deep/draft.md"
 
 ((failures == 0)) || exit 1
 echo "clean-scratch: fixture test passed"
