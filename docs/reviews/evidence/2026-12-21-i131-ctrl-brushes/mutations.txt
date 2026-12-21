@@ -1,0 +1,5 @@
+M1 brushes back to plain letters -> ['shortcuts::tests::an_older_file_keeps_its_keys_and_new_actions_move_aside_with_a_notice', 'shortcuts::tests::brush_shortcuts_need_a_fresh_map_press', 'shortcuts::tests::brushes_default_to_ctrl_and_three_add_shift_beside_open_copy_and_clear', 'shortcuts::tests::fields_pending_rename_and_modals_keep_their_keys', 'shortcuts::tests::rejects_project_paths_and_preserves_invalid_preferences', 'shortcuts::tests::saved_plain_brush_letters_move_to_ctrl_unless_taken_and_a_clash_is_reported']
+M2 no migration -> ['shortcuts::tests::saved_plain_brush_letters_move_to_ctrl_unless_taken_and_a_clash_is_reported']
+M3 clash not reported -> ['shortcuts::tests::saved_plain_brush_letters_move_to_ctrl_unless_taken_and_a_clash_is_reported']
+M4 unnamed brush does not step aside -> ['shortcuts::tests::an_older_file_keeps_its_keys_and_new_actions_move_aside_with_a_notice', 'shortcuts::tests::saved_plain_brush_letters_move_to_ctrl_unless_taken_and_a_clash_is_reported']
+M5 text field passes keys to shortcuts -> ['shortcuts::tests::fields_pending_rename_and_modals_keep_their_keys']
