@@ -1,0 +1,1 @@
+Frames for PR #287 (issue #131). Before: master dd21d49. After: i131-ctrl-brush-shortcuts fb64060. Capture conditions, scripts and logs: docs/reviews/evidence/2026-12-21-i131-ctrl-brushes/ on the PR branch.
