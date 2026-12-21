@@ -1,0 +1,58 @@
+{
+  "title": "Switching brushes leaves the Map View still",
+  "base": "master 32e5083",
+  "after": "i228-steady-options-bar cb3d818",
+  "createdAt": "2026-12-21T09:21:56.774311+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "1280x720-scale1",
+      "name": "1280x720-scale1",
+      "note": "1280\u00d7720 at 1\u00d7; Floor, Erase, Select. Before: Erase's one-line bar lifts the Map View 22 px. After: every brush keeps the two-line height.",
+      "before": "before/1280x720-scale1.png",
+      "after": "after/1280x720-scale1.png",
+      "beforeSHA256": "0e5ea012f7652a160d460ce592905fb8b2a3694f485a8be88a970b6d1c0b6b4a",
+      "afterSHA256": "cc3f3da044d9d0348e248373ef4937611681cc27dd2c060899c8129629517fc9",
+      "identical": false,
+      "changedPercent": 0.39,
+      "diff": "diff/1280x720-scale1.png"
+    },
+    {
+      "id": "1920x1080-scale1-5",
+      "name": "1920x1080-scale1.5",
+      "note": "1920\u00d71080 at 1.5\u00d7; Floor, Erase, Select. Before: a 33 px jump. After: none.",
+      "before": "before/1920x1080-scale1-5.png",
+      "after": "after/1920x1080-scale1-5.png",
+      "beforeSHA256": "6e849fc48134f845c0adac8746998600a7468ec4c370744114eeae7aae7954ce",
+      "afterSHA256": "21cc7b94becabc12784f14829bb1999705a77bb6eaf78b6efc2f81ab4327ec2d",
+      "identical": false,
+      "changedPercent": 0.0,
+      "diff": "diff/1920x1080-scale1-5.png"
+    },
+    {
+      "id": "1366x768-scale1-5",
+      "name": "1366x768-scale1.5",
+      "note": "1366\u00d7768 at 1.5\u00d7 (smallest supported); Floor, Door, Fill. Before: Door's bar is a line shorter (32 px) and Floor's 5 px shorter. After: all keep the three-line height.",
+      "before": "before/1366x768-scale1-5.png",
+      "after": "after/1366x768-scale1-5.png",
+      "beforeSHA256": "fae02cee9616901b8b8bad8963d635800f472f07cedf4f33c7d4af47a2ec9652",
+      "afterSHA256": "15c3b89494f8f5555f9b576c6bca82f8f35cf14a4c53b39308b48ccd8a84e2ba",
+      "identical": false,
+      "changedPercent": 0.0,
+      "diff": "diff/1366x768-scale1-5.png"
+    },
+    {
+      "id": "2560x1440-scale1",
+      "name": "2560x1440-scale1",
+      "note": "2560\u00d71440 at 1\u00d7; every brush fits one line, so nothing is added: identical before and after.",
+      "before": "before/2560x1440-scale1.png",
+      "after": "after/2560x1440-scale1.png",
+      "beforeSHA256": "483fe3ad4ed46bada42d71c49cb390e55e539cad6ce0f7a7778852a6a1633a37",
+      "afterSHA256": "483fe3ad4ed46bada42d71c49cb390e55e539cad6ce0f7a7778852a6a1633a37",
+      "identical": true,
+      "changedPercent": 0.0,
+      "diff": "diff/2560x1440-scale1.png"
+    }
+  ]
+}
