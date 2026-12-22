@@ -196,12 +196,13 @@ preserved() { # DIR REF
     [[ -z $missing ]]
 }
 
-# git worktree remove deletes ignored files, and with them any worktree inside an ignored directory.
-holds_other_worktree() { # DIR
+# git worktree remove deletes ignored files, and with them any worktree or clone inside an ignored
+# directory. The list also finds a worktree that has lost its .git file.
+holds_other_checkout() { # DIR
     local dir wt
     resolve dir "$1"
     for wt in "${registered[@]}"; do [[ $wt == "$dir"/* && -e $wt ]] && return 0; done
-    [[ -n $(find "$1" -mindepth 2 -maxdepth 4 -name .git -type f -print -quit 2>/dev/null) ]]
+    [[ -n $(find "$1" -mindepth 2 -name .git -print -quit 2>/dev/null) ]]
 }
 
 # A rebase, merge or bisect in progress, or a ref only this worktree has, can hold work that no branch
@@ -222,53 +223,68 @@ spent_branch() { # REF
     [[ $1 == refs/heads/* && $1 != refs/heads/master && $1 != refs/heads/z-stack-evidence ]] && preserved "$repo" "$1"
 }
 
-# A worktree is finished only when HEAD is preserved, and nothing else in it would be lost.
+# Sets verdict to why WT must stay, to "unused", or to nothing when it is finished: HEAD is preserved and
+# no work in it would be lost.
+judge() { # WT
+    local changes flags evidence
+    verdict=
+    if [[ -n ${prunable[$1]-} || ! -d $1 || $(git -C "$1" rev-parse --show-toplevel 2>/dev/null) != "$1" ]]; then
+        verdict="broken worktree"
+    elif [[ -n ${locked[$1]-} ]]; then
+        verdict=locked
+    elif ! preserved "$1" HEAD; then
+        verdict="commits not on master or in a merged or closed PR"
+    elif ! grep -q '^commit' <<<"$(git -C "$1" reflog --format=%gs HEAD)"; then
+        verdict=unused
+    elif ! changes=$(GIT_OPTIONAL_LOCKS=0 git -C "$1" status --porcelain --untracked-files=normal) ||
+        ! flags=$(git -C "$1" ls-files -v); then
+        verdict="git status failed"
+    elif [[ -n $changes ]]; then
+        verdict="uncommitted changes"
+    elif grep -q '^[[:lower:]S] ' <<<"$flags"; then
+        # git status doesn't report edits to these files.
+        verdict="files marked assume-unchanged or skip-worktree"
+    elif [[ -e $1/.evidence || -L $1/.evidence ]] &&
+        { ! evidence=$(find "$1/.evidence" -mindepth 1 -print -quit 2>/dev/null) || [[ -n $evidence ]]; }; then
+        verdict=".evidence/ is not empty or unreadable"
+    elif unfinished "$1"; then
+        verdict="unfinished git operation or private refs"
+    elif recent "$(git -C "$1" rev-parse --absolute-git-dir)" "$scratch_root/$(encode "$1")"; then
+        verdict="used in the last ${age}h"
+    fi
+}
+
 echo "== linked worktrees"
 if ! git -C "$repo" rev-parse -q --verify refs/heads/master >/dev/null; then
     echo "no master branch; skipping worktrees"
     worktree_paths=("${worktree_paths[@]:0:1}")
 fi
 for wt in "${worktree_paths[@]:1}"; do
-    if [[ -n ${prunable[$wt]-} || ! -d $wt || $(git -C "$wt" rev-parse --show-toplevel 2>/dev/null) != "$wt" ]]; then
-        keep "$wt" "broken worktree"
-        continue
-    fi
-    [[ -n ${locked[$wt]-} ]] && { keep "$wt" locked; continue; }
-    preserved "$wt" HEAD || { keep "$wt" "commits not on master or in a merged or closed PR"; continue; }
-    subjects=$(git -C "$wt" reflog --format=%gs HEAD)
-    if ! grep -q '^commit' <<<"$subjects"; then
+    judge "$wt"
+    if [[ $verdict == unused ]]; then
         printf 'unused   %6s  %s\n' - "$wt"
         continue
     fi
-    if ! changes=$(GIT_OPTIONAL_LOCKS=0 git -C "$wt" status --porcelain --untracked-files=normal); then
-        keep "$wt" "git status failed"
-    elif [[ -n $changes ]]; then
-        keep "$wt" "uncommitted changes"
-    elif [[ -e $wt/.evidence || -L $wt/.evidence ]] &&
-        { ! evidence=$(find "$wt/.evidence" -mindepth 1 -print -quit 2>/dev/null) || [[ -n $evidence ]]; }; then
-        keep "$wt" ".evidence/ is not empty or unreadable"
-    elif holds_other_worktree "$wt"; then
-        keep "$wt" "holds another worktree"
-    elif unfinished "$wt"; then
-        keep "$wt" "unfinished git operation or private refs"
-    elif recent "$(git -C "$wt" rev-parse --absolute-git-dir)" "$scratch_root/$(encode "$wt")"; then
-        keep "$wt" "used in the last ${age}h"
-    else
+    [[ -z $verdict ]] && holds_other_checkout "$wt" && verdict="holds another worktree or repository"
+    if [[ -z $verdict ]]; then
         size=$(kib "$wt")
-        branch=$(git -C "$wt" symbolic-ref -q HEAD)
-        if ! ((worktrees && apply)); then
-            note=
-            spent_branch "$branch" && note=", with branch ${branch#refs/heads/}"
-            printf 'finished %6s  %s  (remove with --worktrees --apply%s)\n' "$(human "$size")" "$wt" "$note"
-        elif git -C "$repo" worktree remove -- "$wt"; then
-            printf 'removed  %6s  %s\n' "$(human "$size")" "$wt"
-            freed=$((freed + size))
-            # git refuses to delete a branch that another worktree has checked out.
-            if spent_branch "$branch" && git -C "$repo" branch -q -D -- "${branch#refs/heads/}"; then
-                printf 'deleted  %6s  branch %s\n' - "${branch#refs/heads/}"
-            elif [[ -n $branch ]]; then
-                keep "branch ${branch#refs/heads/}" "long-lived, in use or with commits not preserved elsewhere"
-            fi
+        # Searching and measuring a large worktree takes a while, so look again right before removing it.
+        ((worktrees && apply)) && judge "$wt"
+    fi
+    [[ -n $verdict ]] && { keep "$wt" "$verdict"; continue; }
+    branch=$(git -C "$wt" symbolic-ref -q HEAD)
+    if ! ((worktrees && apply)); then
+        note=
+        spent_branch "$branch" && note=", with branch ${branch#refs/heads/}"
+        printf 'finished %6s  %s  (remove with --worktrees --apply%s)\n' "$(human "$size")" "$wt" "$note"
+    elif git -C "$repo" worktree remove -- "$wt"; then
+        printf 'removed  %6s  %s\n' "$(human "$size")" "$wt"
+        freed=$((freed + size))
+        # git refuses to delete a branch that another worktree has checked out.
+        if spent_branch "$branch" && git -C "$repo" branch -q -D -- "${branch#refs/heads/}"; then
+            printf 'deleted  %6s  branch %s\n' - "${branch#refs/heads/}"
+        elif [[ -n $branch ]]; then
+            keep "branch ${branch#refs/heads/}" "long-lived, in use or with commits not preserved elsewhere"
         fi
     fi
 done
