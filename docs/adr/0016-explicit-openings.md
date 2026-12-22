@@ -1,6 +1,6 @@
 # An explicit opening is a boundary record, not an absent one
 
-Opening an edge writes an **Explicit Opening**: a **Boundary Override** that keeps the edge's **Persistent Identity** and suppresses any **Generated Boundary**. Clearing an edge returns it to an **Unassigned Boundary**, where automatic generation may apply again. Absence and openness therefore mean different things, so authored overrides survive regeneration, undo and reload.
+Opening an edge writes an **Explicit Opening**: a **Boundary Override** that keeps the edge's **Persistent Identity** and suppresses any **Generated Boundary**. The kernel operation `ClearBoundary` returns an edge to an **Unassigned Boundary**, where automatic generation may apply again. The editor's **Clear** brush uses `Open`, so it preserves an intentional gap rather than leaving the edge unassigned. Absence and openness therefore mean different things, so authored overrides survive regeneration, undo and reload.
 
 ## Considered Options
 
