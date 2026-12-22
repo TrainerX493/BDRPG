@@ -125,7 +125,7 @@ pr() { # NUMBER WORKTREE [closed]: publish the worktree's HEAD as the pull reque
     git -C "$2" push -q origin "HEAD:refs/pull/$1/head"
     if [[ ${3-} == closed ]]; then echo "$1 $(git -C "$2" rev-parse HEAD)" >>"$tmp/closed-prs"; fi
 }
-for n in {20..29} {31..39} 41; do
+for n in {20..29} {31..39} 41 42; do
     git -C "$repo" worktree add -q -b "squashed-$n" "$(wt $n)" && add_commit "$(wt $n)" "squashed-$n.md"
 done
 # Finished: merged; closed after someone else pushed another commit to it; and detached at the head.
@@ -149,17 +149,20 @@ pr 27 "$(wt 27)" closed && add_commit "$(wt 27)" dropped.md && git -C "$(wt 27)"
 pr 28 "$(wt 28)"
 git -C "$(wt 29)" push -q origin HEAD^:refs/pull/29/head && echo "29 $(git -C "$(wt 29)" rev-parse HEAD)" >>"$tmp/closed-prs"
 # Not finished either: worktrees whose ignored directory holds a locked worktree that lost its .git file, a
-# worktree moved in by hand or a clone; a merge stopped before its commit; edits git status was told to
+# worktree moved in by hand, a clone or a bare clone; a merge stopped before its commit; edits git status was told to
 # hide; a rebase stopped with the only copy of an edit in its autostash; a commit
 # named only by a private ref; and a reflog whose first entry gc expired, so only the old side of the
 # reset names the dropped commit.
-for n in {31..39} 41; do pr "$n" "$(wt $n)" closed; done
+for n in {31..39} 41 42; do pr "$n" "$(wt $n)" closed; done
 inner_locked=$(wt 31)/.claude/worktrees/in inner_moved=$(wt 32)/.claude/worktrees/a/b/c/in inner_clone=$(wt 36)/.claude/worktrees/clone
 git -C "$repo" worktree add -q -b in-locked "$inner_locked" && echo draft >"$inner_locked/draft.md" &&
     git -C "$repo" worktree lock "$inner_locked" && rm "$inner_locked/.git"
 git -C "$repo" worktree add -q -b in-moved "$cache/worktrees/in-moved" && echo draft >"$cache/worktrees/in-moved/draft.md" &&
     mkdir -p "${inner_moved%/*}" && mv "$cache/worktrees/in-moved" "$inner_moved"
 git clone -q "$repo" "$inner_clone" && add_commit "$inner_clone" only-here.md
+inner_bare=$(wt 42)/.claude/worktrees/mirror.git
+git clone -q --bare "$repo" "$inner_bare" &&
+    git -C "$inner_bare" update-ref refs/heads/only-here "$(git -C "$inner_bare" commit-tree -m only-here 'HEAD^{tree}')"
 git -C "$(wt 37)" merge -q --no-commit -s ours "$(git -C "$(wt 37)" commit-tree -m theirs -p HEAD^ 'HEAD^{tree}')" 2>/dev/null
 [[ -e $(git -C "$(wt 37)" rev-parse --absolute-git-dir)/MERGE_HEAD ]] || fail "no stopped merge in the fixture"
 git -C "$(wt 38)" update-index --assume-unchanged squashed-38.md && echo edit >>"$(wt 38)/squashed-38.md"
@@ -227,7 +230,7 @@ expect_row "^keep +-  $(wt 9)  \(used in the last 24h\)"
 expect_row "^keep +-  $(wt 10)  \(locked\)"
 expect_row "^keep +-  $(wt 11)  \(\.evidence/ is not empty or unreadable\)"
 expect_row "^keep +-  $(wt 25)  \(\.evidence/ is not empty or unreadable\)"
-for n in 31 32 36; do expect_row "^keep +-  $(wt $n)  \(holds another worktree or repository\)"; done
+for n in 31 32 36 42; do expect_row "^keep +-  $(wt $n)  \(holds another worktree or repository\)"; done
 for n in 38 39; do expect_row "^keep +-  $(wt $n)  \(files marked assume-unchanged or skip-worktree\)"; done
 for n in 33 34 37; do expect_row "^keep +-  $(wt $n)  \(unfinished git operation or private refs\)"; done
 expect_row "^keep +-  $(wt 16)  \(\.evidence/ is not empty or unreadable\)"
@@ -283,12 +286,13 @@ for name in squashed-23 squashed-41 z-stack-evidence; do expect_row "^keep +-  b
 expect_gone "$merged" "${squashed[@]}"
 expect_kept "${unused[@]}" "${unmerged[@]}" "$nested" "$(wt 7)" "$(wt 8)" "$(wt 9)" "$(wt 10)" \
     "$(wt 11)/.evidence/capture.png" "$(wt 25)/.evidence/capture.png" "$(wt 16)" "$(wt 17)" "$(wt 33)" "$(wt 34)" "$(wt 37)" "$(wt 38)" "$(wt 39)" \
-    "$inner_clone/only-here.md" "$inner_locked/draft.md" "$inner_moved/draft.md" "$ticket/.evidence/capture.png" \
+    "$inner_clone/only-here.md" "$inner_bare/HEAD" \
+    "$inner_locked/draft.md" "$inner_moved/draft.md" "$ticket/.evidence/capture.png" \
     "$moved/draft.md" "$boxed/boxed/draft.md" "$inpad/draft.md" "$padmoved/draft.md" "$odd/draft.md"
 branches=$(git -C "$repo" for-each-ref --format='%(refname:lstrip=2)' refs/heads)
 for name in merged-1 squashed-20 squashed-21; do grep -qx "$name" <<<"$branches" && fail "kept branch $name"; done
 for name in master merged-{7,8,9,10,11,14,16,17} unused-branch non-ascii quoted squashed-{22..29} \
-    squashed-{31..39} squashed-41 z-stack-evidence; do
+    squashed-{31..39} squashed-{41,42} z-stack-evidence; do
     grep -qx "$name" <<<"$branches" || fail "deleted branch $name"
 done
 grep -E '(^| )worktree remove' "$tmp/git.log" | grep -Eq -- ' (--force|-f)( |$)' && fail "removed a worktree with --force"
@@ -373,18 +377,22 @@ printf '#!/bin/sh\ngit -C "%s" commit -q --allow-empty -m late\n' "$late" >"$tmp
 listing=$("$dotfiles/tools/clean-scratch.sh" --all)
 expect_row "^keep +-  $late  \(commits not on master" "missed a commit made while waiting for GitHub"
 rm "$tmp/gh-hook"
-# So does one made while the script measures it.
-busy=$cache/worktrees/busy
+# So does one made while the script measures it, or a worktree added inside it then.
+busy=$cache/worktrees/busy host=$cache/worktrees/host
+git -C "$dotfiles" worktree add -q --detach "$host" && printf '/inner/\n' >"$host/.gitignore" && add_commit "$host" host.md &&
+    pr 51 "$host" closed
 git -C "$dotfiles" worktree add -q --detach "$busy" && add_commit "$busy" busy.md && pr 50 "$busy" closed
 mkdir "$tmp/dubin" && cat >"$tmp/dubin/du" <<EOF
 #!/bin/sh
-case "\$*" in *"$busy") git -C "$busy" commit -q --allow-empty -m late ;; esac
+case "\$*" in *"$busy") git -C "$busy" commit -q --allow-empty -m late ;;
+    *"$host") git -C "$dotfiles" worktree add -q --lock --detach "$host/inner" && echo draft >"$host/inner/draft.md" ;; esac
 exec "$(command -v du)" "\$@"
 EOF
 chmod +x "$tmp/dubin/du"
 listing=$(PATH=$tmp/dubin:$PATH "$dotfiles/tools/clean-scratch.sh" --all --worktrees --apply)
 expect_row "^keep +-  $busy  \(commits not on master" "missed a commit made while measuring"
-expect_kept "$busy"
+expect_row "^keep +-  $host  \(holds another" "missed a worktree added while measuring"
+expect_kept "$busy" "$host/inner/draft.md"
 
 ((failures == 0)) || exit 1
 echo "clean-scratch: fixture test passed"

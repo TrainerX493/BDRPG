@@ -197,12 +197,14 @@ preserved() { # DIR REF
 }
 
 # git worktree remove deletes ignored files, and with them any worktree or clone inside an ignored
-# directory. The list also finds a worktree that has lost its .git file.
+# directory. The list also finds a worktree that has lost its .git file, and HEAD, objects and refs give
+# away a bare clone.
 holds_other_checkout() { # DIR
     local dir wt
     resolve dir "$1"
     for wt in "${registered[@]}"; do [[ $wt == "$dir"/* && -e $wt ]] && return 0; done
-    [[ -n $(find "$1" -mindepth 2 -name .git -print -quit 2>/dev/null) ]]
+    [[ -n $(find "$1" -mindepth 2 \( -name .git -o -name HEAD -type f -execdir test -d objects -a -d refs \; \) \
+        -print -quit 2>/dev/null) ]]
 }
 
 # A rebase, merge or bisect in progress, or a ref only this worktree has, can hold work that no branch
@@ -265,11 +267,14 @@ for wt in "${worktree_paths[@]:1}"; do
         printf 'unused   %6s  %s\n' - "$wt"
         continue
     fi
-    [[ -z $verdict ]] && holds_other_checkout "$wt" && verdict="holds another worktree or repository"
     if [[ -z $verdict ]]; then
         size=$(kib "$wt")
-        # Searching and measuring a large worktree takes a while, so look again right before removing it.
-        ((worktrees && apply)) && judge "$wt"
+        if holds_other_checkout "$wt"; then
+            verdict="holds another worktree or repository"
+        elif ((worktrees && apply)); then
+            # Measuring and searching a large worktree takes a while, so look again right before removing it.
+            judge "$wt"
+        fi
     fi
     [[ -n $verdict ]] && { keep "$wt" "$verdict"; continue; }
     branch=$(git -C "$wt" symbolic-ref -q HEAD)
