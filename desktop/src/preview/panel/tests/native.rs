@@ -1,4 +1,4 @@
-use super::{playing, run_hall, Editor, Player, Walk};
+use super::{playing, run_hall, Control, Editor, Player, Walk};
 use bevy::input::{
     keyboard::{Key, KeyCode, KeyboardFocusLost, KeyboardInput, NativeKey},
     mouse::{mouse_button_input_system, MouseButton, MouseButtonInput},
@@ -24,7 +24,9 @@ struct Preview {
     app: App,
     window: Entity,
     camera: Entity,
-    frame: u32,
+    time: f64,
+    // Seconds between updates.
+    tick: f64,
     shapes: Vec<egui::epaint::ClippedShape>,
 }
 
@@ -75,7 +77,8 @@ impl Preview {
             app,
             window,
             camera,
-            frame: 0,
+            time: 0.,
+            tick: 0.2,
             shapes: vec![],
         };
         preview.step([]);
@@ -132,8 +135,8 @@ impl Preview {
         self.app.update();
         let world = self.app.world_mut();
         let mut raw = world.get_mut::<EguiInput>(self.camera).unwrap();
-        raw.time = Some(f64::from(self.frame) * 0.2);
-        self.frame += 1;
+        raw.time = Some(self.time);
+        self.time += self.tick;
         raw.screen_rect = Some(egui::Rect::from_min_size(
             egui::Pos2::ZERO,
             egui::vec2(1280., 720.),
@@ -806,7 +809,7 @@ fn teleport_checks_graded_headroom_and_draws_the_standing_pose_on_release() {
 }
 
 #[test]
-fn native_run_distinguishes_shift_overlap_from_a_gap() {
+fn native_run_continues_through_shift_changes_but_not_another_modifier() {
     for case in [
         "same frame",
         "two frames",
@@ -841,11 +844,8 @@ fn native_run_distinguishes_shift_overlap_from_a_gap() {
             ]),
         }
         p.step([]);
-        let expected = if matches!(case, "real gap" | "extra modifier") {
-            2
-        } else {
-            3
-        };
+        // Letting go of Shift for a moment walks for that moment. Alt ends the hold.
+        let expected = if case == "extra modifier" { 2 } else { 3 };
         assert_eq!(p.node(), expected, "{case}");
     }
 }
@@ -868,7 +868,7 @@ fn native_super_interrupts_run_without_a_focus_change() {
             p.step([up]);
         }
         p.step([p.repeat(KeyCode::ArrowUp, Key::ArrowUp)]);
-        assert!(!p.walk().paused && !p.walk().run_held);
+        assert!(!p.walk().paused && p.walk().held.is_none());
         assert_eq!(p.node(), 2, "same frame release: {release_in_same_frame}");
         p.step([p.up(Released), p.up(Pressed)]);
         assert_eq!(p.node(), 3);
@@ -894,87 +894,263 @@ fn native_tap_and_alias_release_take_only_one_step() {
     p.step([p.key(KeyCode::Numpad8, Key::ArrowUp, Released)]);
     p.step([p.repeat(KeyCode::ArrowUp, Key::ArrowUp)]);
     assert_eq!(p.node(), 3);
-    assert!(!p.walk().run_held);
+    assert!(p.walk().held.is_none());
 }
 
-#[test]
-fn native_hold_reaches_each_tile_then_stops_at_the_wall() {
-    let (_root, mut p) = launched();
-    p.step([p.shift(Pressed), p.up(Pressed)]);
-    let mut visited = vec![p.node()];
-    let mut bumps = 0;
-    for _ in 0..10 {
-        let was_nudging = p.walk().bump.is_some();
+// Hold the keys for some 60 Hz updates. Returns each new step (true) or nudge (false) and
+// the update it began on.
+fn paces(p: &mut Preview, updates: usize) -> Vec<(usize, bool)> {
+    p.tick = 1. / 60.;
+    let mut begun = Vec::new();
+    for at in 0..updates {
+        let (node, nudging) = (p.node(), p.walk().bump.is_some());
         p.step([p.repeat(KeyCode::ArrowUp, Key::ArrowUp)]);
-        if visited.last() != Some(&p.node()) {
-            visited.push(p.node());
+        if p.node() != node {
+            begun.push((at, true));
+        } else if !nudging && p.walk().bump.is_some() {
+            begun.push((at, false));
         }
-        bumps += usize::from(!was_nudging && p.walk().bump.is_some());
     }
-    assert_eq!(visited, [2, 3, 4]);
-    assert_eq!(bumps, 1);
-    assert!(p.walk().bump.is_none());
-    assert_eq!(p.walk().blocked.as_deref(), Some("North: exterior wall"));
-    let s = &p.editor().session;
-    assert!(!s.unsaved() && !s.can_undo() && !s.can_redo());
+    begun
 }
 
 #[test]
-fn remapped_native_run_needs_a_fresh_press_after_an_interruption() {
-    for interruption in ["release", "pause", "stop", "menu", "turn", "focus"] {
+fn a_native_hold_steps_to_the_wall_then_nudges_at_the_same_pace() {
+    for (control, pace) in [(Control::Forward, 0.24), (Control::Run, 0.12)] {
+        let (_root, mut p) = launched();
+        if control == Control::Run {
+            p.step([p.shift(Pressed)]);
+        }
+        p.step([p.up(Pressed)]);
+        assert_eq!(p.node(), 2, "the press takes one step at once");
+        let begun = paces(&mut p, 120);
+        assert_eq!(p.node(), 4);
+        let kinds: Vec<_> = begun.iter().map(|&(_, step)| step).collect();
+        assert!(kinds.starts_with(&[true, true, false, false, false]));
+        assert!(!kinds[2..].contains(&true));
+        // One step, plus the update that draws the arrival and the one that starts the next.
+        let updates = (pace * 60_f64).ceil() as usize + 1;
+        for pair in begun.windows(2) {
+            let gap = pair[1].0 - pair[0].0;
+            assert!(
+                gap.abs_diff(updates) <= 1,
+                "{control:?}: {gap} of {updates}"
+            );
+        }
+        assert_eq!(p.walk().held, Some(control));
+        assert_eq!(p.walk().blocked.as_deref(), Some("North: exterior wall"));
+
+        p.step([p.up(Released)]);
+        assert!(paces(&mut p, 60).is_empty());
+        assert!(p.walk().bump.is_none() && p.walk().held.is_none());
+        let s = &p.editor().session;
+        assert!(!s.unsaved() && !s.can_undo() && !s.can_redo());
+    }
+}
+
+// Keep Up down until the test sees what it waits for.
+fn hold_until(p: &mut Preview, mut seen: impl FnMut(&Preview) -> bool) {
+    for _ in 0..40 {
+        if seen(p) {
+            return;
+        }
+        p.step([p.repeat(KeyCode::ArrowUp, Key::ArrowUp)]);
+    }
+    panic!("nothing more happened while Up stayed down");
+}
+
+#[test]
+fn shift_changes_pace_only_after_the_step_or_nudge_finishes() {
+    let (_root, mut p) = launched();
+    p.tick = 0.05;
+    let pace = |p: &Preview| p.walk().motion.as_ref().map(|m| m.duration);
+    p.step([p.up(Pressed)]);
+    for (shift, during, after) in [(Pressed, 0.24, 0.12), (Released, 0.12, 0.24)] {
+        let node = p.node();
+        assert_eq!(pace(&p), Some(during));
+        p.step([p.shift(shift)]);
+        assert_eq!((p.node(), pace(&p)), (node, Some(during)));
+        hold_until(&mut p, |p| {
+            let next = p.node() != node;
+            assert!(next || pace(p).is_none_or(|at| at == during));
+            next
+        });
+        assert_eq!((p.node(), pace(&p)), (node + 1, Some(after)));
+    }
+    assert_eq!(p.node(), 4);
+    let interval = |p: &Preview| p.walk().bump.as_ref().map(|b| b.interval);
+    hold_until(&mut p, |p| interval(p).is_some());
+    assert_eq!(interval(&p), Some(0.24));
+    p.step([p.shift(Pressed)]);
+    assert_eq!(interval(&p), Some(0.24));
+    hold_until(&mut p, |p| {
+        let next = interval(p) == Some(0.12);
+        assert!(next || interval(p).is_none_or(|at| at == 0.24));
+        next
+    });
+    assert_eq!(p.node(), 4);
+}
+
+#[test]
+fn shift_ends_a_hold_unless_it_leads_straight_to_forward_or_run() {
+    // Each case starts on one binding and lets Shift take the chord off it.
+    for (binding, starts_shifted) in [
+        ("Preview forward=K\n", true),
+        ("Preview run=K\n", false),
+        // Shift+Up is neither control on the way to Run.
+        ("Preview run=Alt+Shift+Up\n", false),
+    ] {
         let root = tempfile::tempdir().unwrap();
         let config = tempfile::tempdir().unwrap();
         let mut e = run_hall(root.path());
         let path = config.path().join("shortcuts.conf");
-        std::fs::write(&path, "Preview run=J\n").unwrap();
+        std::fs::write(&path, binding).unwrap();
         e.keymap = crate::shortcuts::Keymap::from_path(Ok(path), e.session.directory());
         let mut p = Preview::new(e);
         p.click("Play");
-        let j = || Key::Character("j".into());
-        p.step([p.key(KeyCode::KeyJ, j(), Pressed)]);
-        assert_eq!(p.node(), 2);
-        assert!(p.walk().run_held);
-        match interruption {
-            "release" => p.step([p.key(KeyCode::KeyJ, j(), Released)]),
-            "pause" => {
-                p.click("Pause");
-                assert!(p.walk().paused);
-                p.click("Resume");
-            }
-            "stop" => {
-                p.click("Stop");
-                p.click("Play");
-            }
-            "menu" => {
-                p.click("View");
-                p.step([p.key(KeyCode::Escape, Key::Escape, Pressed)]);
-            }
-            "turn" => {
-                p.step([p.key(KeyCode::ArrowRight, Key::ArrowRight, Pressed)]);
-                assert_eq!(p.walk().player.facing, bdrpg::spatial::Side::East);
-                p.step([p.key(KeyCode::ArrowLeft, Key::ArrowLeft, Pressed)]);
-            }
-            _ => {
-                p.step([false, true].map(|focused| {
-                    WindowEvent::WindowFocused(WindowFocused {
-                        window: p.window,
-                        focused,
-                    })
-                }));
-                assert!(p.walk().paused);
-                p.click("Resume");
-            }
+        if starts_shifted {
+            p.step([p.shift(Pressed)]);
         }
-        p.step([p.repeat(KeyCode::KeyJ, j())]);
+        p.step([p.up(Pressed)]);
+        assert_eq!(p.node(), 2, "{binding}");
+        let (first, back) = if starts_shifted {
+            (Released, Pressed)
+        } else {
+            (Pressed, Released)
+        };
+        p.step([p.shift(first)]);
+        // Going back to the original chord doesn't pick the hold up again.
+        p.step([p.shift(back)]);
+        for _ in 0..6 {
+            p.step([p.repeat(KeyCode::ArrowUp, Key::ArrowUp)]);
+        }
+        assert_eq!(p.node(), 2, "{binding}");
+        assert!(p.walk().held.is_none(), "{binding}");
+    }
+}
+
+#[test]
+fn releasing_forward_finishes_the_step_without_queueing_another() {
+    let (_root, mut p) = launched();
+    // A tap that ends before the next update, then one released mid-step.
+    p.step([p.up(Pressed), p.up(Released)]);
+    assert!(p.walk().held.is_none());
+    for _ in 0..4 {
         p.step([]);
-        assert!(!p.walk().run_held, "{interruption}");
-        let expected = if interruption == "stop" { 1 } else { 2 };
-        assert_eq!(p.node(), expected, "{interruption}");
-        p.step([
-            p.key(KeyCode::KeyJ, j(), Released),
-            p.key(KeyCode::KeyJ, j(), Pressed),
-        ]);
-        assert_eq!(p.node(), expected + 1, "{interruption}");
+    }
+    assert_eq!(p.node(), 2);
+
+    p.step([p.up(Pressed)]);
+    assert!(p.walk().motion.is_some());
+    p.step([p.up(Released)]);
+    for _ in 0..4 {
+        p.step([]);
+    }
+    assert_eq!(p.node(), 3);
+    assert!(p.walk().motion.is_none() && p.walk().bump.is_none());
+}
+
+#[test]
+fn holding_back_or_a_turn_still_acts_once() {
+    let (_root, mut p) = launched();
+    p.step([p.up(Pressed)]);
+    hold_until(&mut p, |p| p.node() == 4);
+    p.step([p.up(Released)]);
+    let down = |p: &Preview, s| p.key(KeyCode::ArrowDown, Key::ArrowDown, s);
+    p.step([down(&p, Pressed)]);
+    for _ in 0..6 {
+        p.step([p.repeat(KeyCode::ArrowDown, Key::ArrowDown)]);
+    }
+    assert_eq!(p.node(), 3);
+    p.step([down(&p, Released)]);
+    p.step([p.key(KeyCode::ArrowRight, Key::ArrowRight, Pressed)]);
+    for _ in 0..6 {
+        p.step([p.repeat(KeyCode::ArrowRight, Key::ArrowRight)]);
+    }
+    assert_eq!(p.walk().player.facing, bdrpg::spatial::Side::East);
+    assert_eq!(p.node(), 3);
+}
+
+#[test]
+fn a_remapped_hold_needs_a_fresh_press_after_an_interruption() {
+    for (control, name) in [
+        (Control::Forward, "Preview forward"),
+        (Control::Run, "Preview run"),
+    ] {
+        for interruption in [
+            "release", "pause", "stop", "menu", "dialog", "turn", "focus", "dock",
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            let config = tempfile::tempdir().unwrap();
+            let mut e = run_hall(root.path());
+            let path = config.path().join("shortcuts.conf");
+            std::fs::write(&path, format!("{name}=J\n")).unwrap();
+            e.keymap = crate::shortcuts::Keymap::from_path(Ok(path), e.session.directory());
+            let mut p = Preview::new(e);
+            p.click("Play");
+            let j = || Key::Character("j".into());
+            p.step([p.key(KeyCode::KeyJ, j(), Pressed)]);
+            assert_eq!(p.node(), 2);
+            assert_eq!(p.walk().held, Some(control));
+            match interruption {
+                "release" => p.step([p.key(KeyCode::KeyJ, j(), Released)]),
+                "pause" => {
+                    p.click("Pause");
+                    assert!(p.walk().paused);
+                    p.click("Resume");
+                }
+                "stop" => {
+                    p.click("Stop");
+                    p.click("Play");
+                }
+                "menu" => {
+                    p.click("View");
+                    p.step([p.key(KeyCode::Escape, Key::Escape, Pressed)]);
+                }
+                "turn" => {
+                    p.step([p.key(KeyCode::ArrowRight, Key::ArrowRight, Pressed)]);
+                    assert_eq!(p.walk().player.facing, bdrpg::spatial::Side::East);
+                    p.step([p.key(KeyCode::ArrowLeft, Key::ArrowLeft, Pressed)]);
+                }
+                "dialog" => {
+                    // A window-close request can open one with no key or click.
+                    let mut e = p.app.world_mut().resource_mut::<Editor>();
+                    let dialog = crate::dialogs::Dialog::Shortcuts(e.keymap.edit());
+                    e.dialog = Some(dialog);
+                    p.step([p.repeat(KeyCode::KeyJ, j())]);
+                    p.step([]);
+                    p.app.world_mut().resource_mut::<Editor>().dialog = None;
+                }
+                "dock" => {
+                    for open in [false, true] {
+                        p.app.world_mut().resource_mut::<Editor>().right_open = open;
+                        p.step([p.repeat(KeyCode::KeyJ, j())]);
+                    }
+                    assert!(p.walk().paused);
+                    p.click("Resume");
+                }
+                _ => {
+                    p.step([false, true].map(|focused| {
+                        WindowEvent::WindowFocused(WindowFocused {
+                            window: p.window,
+                            focused,
+                        })
+                    }));
+                    assert!(p.walk().paused);
+                    p.click("Resume");
+                }
+            }
+            p.step([p.repeat(KeyCode::KeyJ, j())]);
+            p.step([]);
+            assert!(p.walk().held.is_none(), "{name}: {interruption}");
+            let expected = if interruption == "stop" { 1 } else { 2 };
+            assert_eq!(p.node(), expected, "{name}: {interruption}");
+            p.step([
+                p.key(KeyCode::KeyJ, j(), Released),
+                p.key(KeyCode::KeyJ, j(), Pressed),
+            ]);
+            assert_eq!(p.node(), expected + 1, "{name}: {interruption}");
+        }
     }
 }
 
@@ -1055,12 +1231,12 @@ fn looking_needs_a_fresh_press_inside_preview_after_each_interruption() {
     p.pointer([extra(false), primary(side, false)]);
 
     p.step([p.shift(Pressed), p.up(Pressed)]);
-    assert!(p.walk().run_held);
+    assert!(p.walk().held == Some(Control::Run));
     for interruption in ["leave", "pointer gone", "escape", "pause", "focus"] {
         p.pointer([primary(at, true), PointerMoved(side)]);
         assert!(p.rendered().yaw > 0., "{interruption}");
         assert!(p.pitch() > 0., "{interruption}");
-        assert!(!p.walk().run_held);
+        assert!(p.walk().held.is_none());
         match interruption {
             "leave" => p.step([WindowEvent::CursorLeft(CursorLeft { window: p.window })]),
             "pointer gone" => p.pointer([egui::Event::PointerGone, PointerMoved(at)]),

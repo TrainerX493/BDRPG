@@ -69,7 +69,8 @@ struct Walk {
     seen: u64,
     player: Player,
     paused: bool,
-    run_held: bool,
+    // The control whose key is still down since it stepped or nudged. Forward or Run only.
+    held: Option<Control>,
     paused_press: Option<PausedPress>,
     blocked: Option<String>,
     motion: Option<Motion>,
@@ -349,8 +350,15 @@ struct PausedCommand {
     hint: String,
 }
 
+// Seconds for one level or ramp step at 1x.
+const STEP: f64 = 0.24;
+// Seconds for a nudge that has the time.
+const NUDGE: f64 = 0.18;
+
+// Forward and Run nudges follow the step timing; only confirmed wall bumps repeat.
 struct Bump {
     toward: Side,
+    interval: f64,
     started: Option<f64>,
 }
 
@@ -375,7 +383,7 @@ impl Walk {
             seen: session.revision(),
             player,
             paused: false,
-            run_held: false,
+            held: None,
             paused_press: None,
             blocked: None,
             motion: None,
@@ -390,7 +398,7 @@ impl Walk {
         self.paused = paused;
         self.paused_press = None;
         self.look = Look::default();
-        self.run_held = false;
+        self.held = None;
         self.bump = None;
         if let Some(motion) = &mut self.motion {
             motion.last_time = None;
@@ -473,11 +481,15 @@ impl Walk {
             return self.pose;
         };
         let elapsed = now - *bump.started.get_or_insert(now);
-        if elapsed >= 0.18 {
+        // Lean in for a third and return for the rest. Running shortens it to fit a step.
+        let length = bump.interval.min(NUDGE);
+        if elapsed >= bump.interval {
             self.bump = None;
             return self.pose;
         }
-        let t = (elapsed / 0.06).min((0.18 - elapsed) / 0.12).clamp(0., 1.);
+        let t = (3. * elapsed / length)
+            .min(1.5 * (length - elapsed) / length)
+            .clamp(0., 1.);
         // At most 3/8 of body width, inside the cleared standing footprint.
         let dims = self.compiled.dimensions();
         let reach = 1.5
@@ -683,7 +695,7 @@ impl Walk {
         self.advance(now);
         let mut camera = options.render_pose(self.camera(now), self.compiled.dimensions());
         let look_mode = options.look_mode;
-        if !self.paused && (self.motion.is_some() || self.bump.is_some() || self.run_held) {
+        if !self.paused && (self.motion.is_some() || self.bump.is_some() || self.held.is_some()) {
             ui.ctx().request_repaint();
         }
         let w = ui
@@ -848,12 +860,14 @@ impl Playback {
         }
     }
 
-    // Only a successful Run press arms a repeat. Draw each arrival before the next step.
-    pub(crate) fn hold_run(&mut self, session: &Session, held: bool) {
+    // Only a fresh Forward or Run press arms a repeat. Draw each arrival, or finish each wall nudge,
+    // before the next try, so a hold never queues one and changes pace between steps.
+    pub(crate) fn hold(&mut self, session: &Session, held: Option<Control>) {
         if let Some(walk) = &mut self.walk {
-            walk.run_held &= held;
-            if walk.run_held && walk.motion.is_none() {
-                self.command(session, Control::Run);
+            walk.held = walk.held.and(held);
+            let ready = walk.motion.is_none() && walk.bump.is_none();
+            if let Some(control) = walk.held.filter(|_| ready) {
+                self.command(session, control);
             }
         }
     }
@@ -867,16 +881,14 @@ impl Playback {
             return;
         };
         let from = walk.player;
-        walk.run_held = false;
+        walk.held = matches!(control, Control::Forward | Control::Run).then_some(control);
+        let speed = match control {
+            Control::Run => 2. * self.speed,
+            _ => self.speed,
+        };
         // A new press starts at the last committed anchor; no pending action survives Pause.
         match walk.player.act(&walk.compiled, control, |_| true) {
             Ok(link) => {
-                walk.run_held = control == Control::Run;
-                let speed = if walk.run_held {
-                    2. * self.speed
-                } else {
-                    self.speed
-                };
                 walk.blocked = None;
                 walk.bump = None;
                 walk.motion = Some(Motion {
@@ -889,7 +901,7 @@ impl Playback {
                     },
                     duration: match link {
                         None => 0.16,
-                        Some(LinkId::Neighbor(..)) => 0.24 / speed,
+                        Some(LinkId::Neighbor(..)) => STEP / speed,
                         Some(LinkId::Transition(_)) => 0.44 / speed,
                     },
                     elapsed: 0.,
@@ -910,8 +922,20 @@ impl Playback {
                 });
                 walk.bump = toward.map(|toward| Bump {
                     toward,
+                    // Forward and Run keep their step timing even for a single cue.
+                    // Back keeps the plain nudge.
+                    interval: if walk.held.is_some() {
+                        STEP / speed
+                    } else {
+                        NUDGE
+                    },
                     started: None,
                 });
+                // Only a positively identified wall may keep the hold armed.
+                // Other refusals get their ordinary initial feedback without repeating.
+                if refusal.wall.is_none() {
+                    walk.held = None;
+                }
             }
         }
     }
