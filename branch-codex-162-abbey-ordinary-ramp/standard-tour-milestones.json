@@ -1,0 +1,118 @@
+{
+  "result": "PASS",
+  "scope": "unchanged standard Abbey tour only, actual generated disposable marked map; input frozen; no owner desktop or Save",
+  "checks": {
+    "stock_helper_passed": true,
+    "trace_expected_milestones": true,
+    "frame_and_video_outputs_present": true,
+    "own_processes_reaped": true,
+    "both_sources_unchanged": true
+  },
+  "milestones": [
+    {
+      "frame": 0,
+      "node": 288,
+      "verdict": "start",
+      "edge": null
+    },
+    {
+      "frame": 9,
+      "node": 265,
+      "verdict": "moved",
+      "edge": {
+        "from": 288,
+        "kind": "walk",
+        "to": 265
+      }
+    },
+    {
+      "frame": 18,
+      "node": 242,
+      "verdict": "moved",
+      "edge": {
+        "from": 265,
+        "kind": "walk",
+        "to": 242
+      }
+    },
+    {
+      "frame": 27,
+      "node": 242,
+      "verdict": "denied",
+      "edge": {
+        "door_id": 1,
+        "from": 242,
+        "kind": "door",
+        "to": 219
+      }
+    },
+    {
+      "frame": 36,
+      "node": 219,
+      "verdict": "moved",
+      "edge": {
+        "door_id": 1,
+        "from": 242,
+        "kind": "door",
+        "to": 219
+      }
+    },
+    {
+      "frame": 45,
+      "node": 196,
+      "verdict": "moved",
+      "edge": {
+        "from": 219,
+        "kind": "walk",
+        "to": 196
+      }
+    },
+    {
+      "frame": 54,
+      "node": 173,
+      "verdict": "moved",
+      "edge": {
+        "from": 196,
+        "kind": "walk",
+        "to": 173
+      }
+    },
+    {
+      "frame": 63,
+      "node": 150,
+      "verdict": "moved",
+      "edge": {
+        "from": 173,
+        "kind": "walk",
+        "to": 150
+      }
+    },
+    {
+      "frame": 72,
+      "node": 127,
+      "verdict": "moved",
+      "edge": {
+        "from": 150,
+        "kind": "walk",
+        "to": 127
+      }
+    },
+    {
+      "frame": 81,
+      "node": 127,
+      "verdict": "missing",
+      "edge": null
+    }
+  ],
+  "hashes": {
+    "trace.jsonl": "ee2d017a5b5166aecb97e85fe851af6295a6089ad36bdd4572a461cb27bce02d",
+    "tour.mp4": "1d144fcfdf3a1c10f258559380424b1680c696ca32ce1c6b343b55f694bf5af3",
+    "tour.log": "f87ee7ffa272fc7d4654bd0ca79b909405a52ccea55a7a0d77b956533b34f593",
+    "project.json": "2cd8b09c422e7c4bb8fa67884235867b76d048b5151333138fb3bb360126642f"
+  },
+  "window": [
+    1366,
+    768
+  ],
+  "scale": 1
+}

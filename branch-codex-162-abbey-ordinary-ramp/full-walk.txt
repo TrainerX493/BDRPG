@@ -1,0 +1,16 @@
+Start at 288
+288 -> 265 via Walk
+265 -> 242 via Walk
+242 -> 219 via Door(BoundaryId(1))
+219 -> 196 via Walk
+196 -> 173 via Walk
+173 -> 150 via Walk
+150 -> 127 via Walk
+127 -> 150 via Walk
+150 -> 173 via Walk
+173 -> 196 via Walk
+196 -> 219 via Walk
+219 -> 242 via Door(BoundaryId(1))
+242 -> 265 via Walk
+265 -> 288 via Walk
+Exits from 288: [265, 287, 289]

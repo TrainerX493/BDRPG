@@ -1,0 +1,331 @@
+{
+  "candidate_scope": "actual generator output, ordinary visible Play only, no Save during native run",
+  "source_sha256": "2cd8b09c422e7c4bb8fa67884235867b76d048b5151333138fb3bb360126642f",
+  "binary_sha256": "6865e0c60c54877a2e78eff57830d81c64f462914864a41f8e8d42feb30fab55",
+  "native_receipt_sha256": "fe41c4ba9bc9482eb8e409c8ccd256e6d3205bd1c2df7253618eb13e1b0a3791",
+  "actual_statuses": [
+    {
+      "frame": "walk-00-start",
+      "expected": [
+        288,
+        "North",
+        0
+      ],
+      "actual": [
+        288,
+        "North",
+        0
+      ],
+      "ocr_text": "Tile Space #288 - North - r0",
+      "matched": true
+    },
+    {
+      "frame": "walk-01-north",
+      "expected": [
+        265,
+        "North",
+        0
+      ],
+      "actual": [
+        265,
+        "North",
+        0
+      ],
+      "ocr_text": "Tile Space #265 - North - r0",
+      "matched": true
+    },
+    {
+      "frame": "walk-02-north",
+      "expected": [
+        242,
+        "North",
+        0
+      ],
+      "actual": [
+        242,
+        "North",
+        0
+      ],
+      "ocr_text": "Tile Space #242 - North - r0",
+      "matched": true
+    },
+    {
+      "frame": "walk-03-north",
+      "expected": [
+        219,
+        "North",
+        0
+      ],
+      "actual": [
+        219,
+        "North",
+        0
+      ],
+      "ocr_text": "Tile Space #219 - North - r0",
+      "matched": true
+    },
+    {
+      "frame": "walk-04-north",
+      "expected": [
+        196,
+        "North",
+        0
+      ],
+      "actual": [
+        196,
+        "North",
+        0
+      ],
+      "ocr_text": "Tile Space #196 - North - r0",
+      "matched": true
+    },
+    {
+      "frame": "walk-05-north",
+      "expected": [
+        173,
+        "North",
+        0
+      ],
+      "actual": [
+        173,
+        "North",
+        0
+      ],
+      "ocr_text": "Tile Space #173 - North - r0",
+      "matched": true
+    },
+    {
+      "frame": "walk-06-north",
+      "expected": [
+        150,
+        "North",
+        0
+      ],
+      "actual": [
+        150,
+        "North",
+        0
+      ],
+      "ocr_text": "Tile Space #150 - North - r0",
+      "matched": true
+    },
+    {
+      "frame": "walk-07-north",
+      "expected": [
+        127,
+        "North",
+        0
+      ],
+      "actual": [
+        127,
+        "North",
+        0
+      ],
+      "ocr_text": "Tile Space #127 - North - r0",
+      "matched": true
+    },
+    {
+      "frame": "walk-08-turn",
+      "expected": [
+        127,
+        "East",
+        0
+      ],
+      "actual": [
+        127,
+        "East",
+        0
+      ],
+      "ocr_text": "Tile Space #127 - East-r0",
+      "matched": true
+    },
+    {
+      "frame": "walk-09-turn",
+      "expected": [
+        127,
+        "South",
+        0
+      ],
+      "actual": [
+        127,
+        "South",
+        0
+      ],
+      "ocr_text": "Tile Space #127 - South - r0",
+      "matched": true
+    },
+    {
+      "frame": "walk-10-south",
+      "expected": [
+        150,
+        "South",
+        0
+      ],
+      "actual": [
+        150,
+        "South",
+        0
+      ],
+      "ocr_text": "Tile Space #150 - South - r0",
+      "matched": true
+    },
+    {
+      "frame": "walk-11-south",
+      "expected": [
+        173,
+        "South",
+        0
+      ],
+      "actual": [
+        173,
+        "South",
+        0
+      ],
+      "ocr_text": "Tile Space #173 - South - r0",
+      "matched": true
+    },
+    {
+      "frame": "walk-12-south",
+      "expected": [
+        196,
+        "South",
+        0
+      ],
+      "actual": [
+        196,
+        "South",
+        0
+      ],
+      "ocr_text": "Tile Space #196 - South - r0",
+      "matched": true
+    },
+    {
+      "frame": "walk-13-south",
+      "expected": [
+        219,
+        "South",
+        0
+      ],
+      "actual": [
+        219,
+        "South",
+        0
+      ],
+      "ocr_text": "Tile Space #219 - South - r0",
+      "matched": true
+    },
+    {
+      "frame": "walk-14-south",
+      "expected": [
+        242,
+        "South",
+        0
+      ],
+      "actual": [
+        242,
+        "South",
+        0
+      ],
+      "ocr_text": "Tile Space #242 - South - r0",
+      "matched": true
+    },
+    {
+      "frame": "walk-15-south",
+      "expected": [
+        265,
+        "South",
+        0
+      ],
+      "actual": [
+        265,
+        "South",
+        0
+      ],
+      "ocr_text": "Tile Space #265 - South - r0",
+      "matched": true
+    },
+    {
+      "frame": "walk-16-south",
+      "expected": [
+        288,
+        "South",
+        0
+      ],
+      "actual": [
+        288,
+        "South",
+        0
+      ],
+      "ocr_text": "Tile Space #288 - South - r0",
+      "matched": true
+    },
+    {
+      "frame": "walk-17-turn",
+      "expected": [
+        288,
+        "East",
+        0
+      ],
+      "actual": [
+        288,
+        "East",
+        0
+      ],
+      "ocr_text": "Tile Space #288 - East-r0",
+      "matched": true
+    },
+    {
+      "frame": "walk-18-turn",
+      "expected": [
+        288,
+        "North",
+        0
+      ],
+      "actual": [
+        288,
+        "North",
+        0
+      ],
+      "ocr_text": "Tile Space #288 - North - r0",
+      "matched": true
+    }
+  ],
+  "original_and_fixture_unchanged": true,
+  "all_owned_processes_reaped": true,
+  "preview_region_compared_to_reviewed_Ramp_fixture_px": [
+    928,
+    73,
+    1272,
+    267
+  ],
+  "identical_settled_preview_regions": [
+    "walk-00-start",
+    "walk-01-north",
+    "walk-02-north",
+    "walk-03-north",
+    "walk-04-north",
+    "walk-05-north",
+    "walk-06-north",
+    "walk-07-north",
+    "walk-08-turn",
+    "walk-09-turn",
+    "walk-10-south",
+    "walk-11-south",
+    "walk-12-south",
+    "walk-13-south",
+    "walk-14-south",
+    "walk-15-south",
+    "walk-16-south",
+    "walk-17-turn",
+    "walk-18-turn"
+  ],
+  "capture_sha256": {
+    "legacy-stairs-at-219": "f7c3fce55d766fe729070a5cc24ab51f008ca4385e4b06823f3a672258bb89d7",
+    "generated-abbey": "7d5bf8aa2672c390c8cab4dd257f7172bf6d4004999a1a4b41cccf7c7ad2acd8",
+    "ramp-at-219-north": "2ef4e60457c465277df432d666d02b19c54d8974d2a0346521e52c399cff3a88",
+    "ramp-at-196-north": "639c912fb5639f1b8ee171fd653badf3f701e4a97c54131b262d513e8451b1ea",
+    "ramp-at-127-south": "97233ce605437780746d7af9a670b2a3df783f8abefac7cf2557f6f5d5fadb7a",
+    "ramp-at-173-south": "bbaa6260c3aedaecd07370beab622e374e0c56597ac11812497034c4e4f1094e",
+    "returned-to-288": "cec8be4ce4c0090375dea9bf3dcb8fdd9e5dbddfb6dda781b34124a22c4c1eed"
+  }
+}
