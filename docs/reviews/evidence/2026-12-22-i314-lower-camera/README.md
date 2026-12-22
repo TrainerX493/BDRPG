@@ -13,7 +13,7 @@ Before is `master 1568756`, after is `bad87ef` on `i314-lower-camera-default`: t
 | `menu`, `compact` | Play, open the Preview menu, click **Lower camera**, Stop, Play, click it again | A fresh editor starts low with the box checked. Unchecked, the whole window matches the old default byte for byte; the new default matches the old build with the box checked. The choice survives Stop and Play. |
 | `abbey`, `culvert` | Play, then 7 and 13 keys: steps, turns, ramps | After every key, both builds show the same window outside the 3D picture: Tile Space, facing, revision and the gold marker. Only the picture differs. |
 | `open` | Play here in a fresh editor, uncheck the box, open a second project with Ctrl+O, Play | Play here starts low. The second project starts low again with the box checked. |
-| `hold` | Play, then keep Up down for six seconds (#305) | Both builds walk to the same wall at #127 and report it. Only the 3D picture differs. |
+| `hold` | Play, then keep Up down for six seconds (#305) | Both builds walk to the same wall at #127 and report it. Only the 3D picture differs. `hold_probe.py`, written by the R2 reviewer, samples the picture during the hold with the box in both states. In the last 2.5 seconds it changed between rest and nudge 13 or 14 times on both builds, and stopped on release (`hold-probe.txt`). |
 | `input` | With the walk running, Ctrl+F and a click paint a floor, a middle drag pans, Ctrl+wheel zooms | Each changes the Map View, and both builds match outside the 3D picture. |
 
 **Scripted tours:** `tour.sh` recorded `fixtures/abbey-tour.json` on both builds. `trace.jsonl` and all 82 frames are byte-identical, so tours keep the higher view.
