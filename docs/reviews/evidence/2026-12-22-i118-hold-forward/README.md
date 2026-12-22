@@ -17,10 +17,12 @@ For every run but `turn`, `read.py` names the Tile Space in every sampled frame 
 | Run | Before | After |
 |---|---|---|
 | Hold Up from #288 | #265, then nothing for the rest of the 6 s | #265, 242, 219, 196, 173, 150, 127 (283 to 331 ms apart), then 13 nudges 264 to 332 ms apart until release |
-| Release at 0.7 s | not run | stops at #219, the step under way; one tap then takes one step to #196 |
+| Release at 0.7 s | not run | stops at #219, the step under way; the later tap is logged, with #196 reported separately (see evidence note below) |
 | Add Shift at 0.8 s, during the step to #219 | not run | that step takes its full 333 ms, then #196 and #173 take 165 and 166 ms. Letting go of Shift during the step to #150 leaves it at 182 ms, and the next one, to #127, is back to walking time |
 | Add Shift against the wall | not run | the nudge under way finishes, then 151 to 199 ms apart |
 | Turn right with Up still down | not run | #242 facing East, still there 1.5 s later |
+
+**Release-row evidence:** The `after`/`early` timeline records the later tap's input events but its last identified Tile Space is #219. `runs/after-early/actions.jsonl` records a separate `tapped` still by SHA-256; the hash entry alone does not identify the displayed destination. #196 is the original run's reported result, not an arrival measured in the timeline. [Independent review R1](https://github.com/TrainerX493/BDRPG/pull/305#issuecomment-7945181284) independently observed the stop at #219 and no further movement until the next tap; it did not report the destination after that tap.
 
 A step takes 240 ms (walk) or 120 ms (run) plus the update that draws the arrival and the one that starts the next; software rendering makes those updates slower here than on a GPU. Run already worked this way before this change.
 
