@@ -180,7 +180,10 @@ fn both_tile_spaces_keep_their_ids_through_save_and_reload() {
 
 /// Walk the tour as far as the floor before the bridge, then try to step under it.
 fn step_under(map: &Dungeon) -> (CompiledMap, Result<(), FollowError>) {
-    let compiled = map.compile();
+    step_under_compiled(map.compile())
+}
+
+fn step_under_compiled(compiled: CompiledMap) -> (CompiledMap, Result<(), FollowError>) {
     let before = bridge::node(false, 3, 3);
     let approach: Vec<_> = steps().into_iter().take_while(|&n| n != under()).collect();
     assert_eq!(approach.last(), Some(&before));
@@ -207,13 +210,13 @@ fn a_bridge_lower_than_the_walker_blocks_the_culvert_before_permission() {
             .edited(&[Edit::Move(over(), Cell::new(4, 3, level))])
             .unwrap()
     };
-    // A lowered deck keeps its generated side walls. Its west wall is what the walker meets first
-    // when entering from the west, and its east wall from the east. The slab itself also leaves
-    // no room to stand under it.
+    // Under the original narrow admission limit, the lowered deck keeps its generated
+    // side walls. Its west wall is what the walker meets first when entering from the west,
+    // and its east wall from the east. The slab itself also leaves no room to stand under it.
     let parapet = |level, side| Obstruction::GeneratedWall(Cell::new(4, 3, level).edge(side));
     let slab = Obstruction::Surface(SurfaceRef::Floor(over()));
     // 250 mm steps and an 1800 mm walker: 1750 mm of headroom is too low, 2000 mm is enough.
-    let (compiled, result) = step_under(&low(7));
+    let (compiled, result) = step_under_compiled(low(7).compile_with_ordinary_step_mm(250));
     assert_eq!(result, Err(FollowError::Blocked(parapet(7, Side::West))));
     assert_eq!(compiled.obstructed_floors().get(&under()), Some(&slab));
     for (x, side) in [(3, Side::West), (5, Side::East)] {
@@ -245,6 +248,51 @@ fn a_bridge_lower_than_the_walker_blocks_the_culvert_before_permission() {
         Err(FollowError::Blocked(parapet(level, Side::West)))
     );
     assert_eq!(compiled.obstructed_floors().get(&under()), Some(&slab));
+}
+
+#[test]
+fn ordinary_admission_opens_eligible_deck_faces_but_does_not_clear_the_culvert() {
+    let slab = Obstruction::Surface(SurfaceRef::Floor(over()));
+    for level in [7, 8] {
+        let deck = Cell::new(4, 3, level);
+        let lowered = bridge::map().edited(&[Edit::Move(over(), deck)]).unwrap();
+        let (compiled, result) = step_under(&lowered);
+        let admitted = level == 7;
+        assert_eq!(
+            result,
+            if admitted {
+                Err(FollowError::Blocked(slab))
+            } else {
+                Ok(())
+            }
+        );
+        assert_eq!(
+            compiled.obstructed_floors().get(&under()),
+            admitted.then_some(&slab)
+        );
+        for (x, side) in [(3, Side::West), (5, Side::East)] {
+            let neighbor = bridge::node(false, x, 3);
+            assert_eq!(
+                compiled.generated_walls().contains_key(&deck.edge(side)),
+                !admitted
+            );
+            for link in [
+                LinkId::Neighbor(neighbor, over()),
+                LinkId::Neighbor(over(), neighbor),
+            ] {
+                // Nominal deck links are not a claim of physical traversal.
+                assert_eq!(compiled.links().contains_key(&link), admitted);
+            }
+            assert_eq!(
+                compiled.traversal(LinkId::Neighbor(neighbor, under())),
+                Some(&if admitted {
+                    Traversal::Blocked(slab)
+                } else {
+                    Traversal::Walk
+                })
+            );
+        }
+    }
 }
 
 #[test]

@@ -21,7 +21,7 @@ The first command creates a directory containing `project.json`. The second sele
 
 ## Explore Lantern Abbey in the native editor
 
-From the repository root, run these lines together. The [native editor](docs/UI.md#native-editor) opens only if the sample was created successfully. If `target/lantern-abbey` already exists, choose a new folder name in both Cargo commands.
+From the repository root on Linux, run these lines together. The generator creates a fresh editable graded-format project, and the [native editor](docs/UI.md#native-editor) opens only if creation succeeds. An existing `target/lantern-abbey` is left untouched; choose a new folder name in both Cargo commands.
 
 ```sh
 mkdir -p target &&
@@ -34,11 +34,11 @@ Take a look around without editing the map:
 1. Choose **View → Frame map**. At elevation **0**, look for the passage at the bottom centre. It leads through a door to the square gap in the middle of the abbey.
 2. Right-click in **Map View** to open the **Quick Tool Palette** (default shortcut: **P**). Choose **Door**, then hover over a floor edge without a door. A yellow outline shows where the door would go. Don’t left-click the map.
 3. Above the map, set **Elevation** to **0.4** (1 m). The raised 3×3 chamber sits over the gap. Set **Elevation** back to **0** to see the two wings again.
-4. In **Preview**, choose **Play**. Press **Up** five times, one step at a time. Watch the gold marker pass through the door and climb the stairs to Tile Space #173. Turn **Left**, **Pause**, then **Resume**. Choose **Stop** to clear the marker.
+4. In **Preview**, choose **Play**. Press **Up** five times, one step at a time. Watch the gold marker pass through the door and walk up the painted ramp to Tile Space #173. Turn **Left**, **Pause**, then **Resume**. Choose **Stop** to clear the marker.
 
 ## Record a first-person walk
 
-From a clean checkout, use Python 3.9+, FFmpeg with libx264 and a graphical session. From the repository root:
+On Linux, use a clean checkout, Python 3.9+, FFmpeg with libx264 and a graphical session. From the repository root:
 
 ```sh
 mkdir -p .evidence &&
@@ -47,26 +47,28 @@ cargo build --release --locked --manifest-path desktop/Cargo.toml &&
 python3 tools/record-tour.py .evidence/abbey fixtures/abbey-tour.json .evidence/take-a
 ```
 
-Open `.evidence/take-a/tour.mp4`. Watch the gold marker pause at a locked door, pass through on the second attempt, climb the stairs and stop where there is no link. The editor records the actual compiled map and its first-person dock without changing the project. This is a scripted run, not interactive Play. The [capture guide](docs/agents/z-stack.md#scripted-motion) explains the script, per-frame trace and repeatability check. Use fresh output and sample directories, not an existing map.
+Open `.evidence/take-a/tour.mp4`. Watch the gold marker pause at a locked door, pass through on the second attempt, walk up the ramp and stop where there is no link. The editor records the actual compiled map and its first-person dock without changing the project. This is a scripted run, not interactive Play. The [capture guide](docs/agents/z-stack.md#scripted-motion) explains the script, per-frame trace and repeatability check. Use fresh output and sample directories, not an existing map.
 
 ## Walk under a bridge and back over it
 
-Culvert Crossing is a small walled culvert with a footbridge across it. The culvert floor under the bridge (#35) and the deck above it (#135) are separate Tile Spaces in the same cell. The deck reads **1.2** in the editor (3 m above the culvert floor). From the repository root, with a new folder name:
+Culvert Crossing is a small walled culvert with a footbridge across it. The culvert floor under the bridge (#35) and the deck above it (#135) are separate Tile Spaces in the same cell. The deck reads **1.2** in the editor (3 m above the culvert floor). On Linux, from the repository root, use a new folder name:
 
 ```sh
 mkdir -p target && cargo run --example bridge_project -- target/culvert-crossing
-cargo run --example walk -- project target/culvert-crossing 1 32 33 34 35 36 37 38 39 119 118 117 116 115 125 135 145 155
+cargo run --example walk -- project target/culvert-crossing 1 32 33 34 35 36 37 38 39 157 119 118 117 116 115 125 135 145 155
 ```
 
-The walk passes under the bridge at #35, climbs the stairs from #39 to #119 and crosses back over the same cell at #135. To [record the walk](#record-a-first-person-walk), use the **Culvert Crossing project** you just made, not Lantern Abbey:
+The walk passes under the bridge at #35, climbs an ordinary ramp from #39 through #157 to #119 (two 0.6 Elevation rises), and crosses back over the same cell at #135. The generator creates a marked editable copy in a fresh folder; it will not replace an existing directory. If it reports that the project was created but parent-folder sync failed, the new copy already exists.
+
+To [record the walk](#record-a-first-person-walk), use the **Culvert Crossing project** you just made, not Lantern Abbey:
 
 ```sh
 mkdir -p .evidence &&
 cargo build --release --locked --manifest-path desktop/Cargo.toml &&
-python3 tools/record-tour.py target/culvert-crossing fixtures/bridge-tour.json .evidence/bridge-take
+python3 tools/record-tour.py target/culvert-crossing fixtures/bridge-current-tour.json .evidence/bridge-take
 ```
 
-Open `.evidence/bridge-take/tour.mp4`. The walk starts at #31 and ends at #155. `tests/bridge_route.rs` checks the route, a save and reload, and a deck too low to walk under.
+Open `.evidence/bridge-take/tour.mp4`. The walk starts at #31 and ends at #155. `tests/bridge_current_route.rs` checks the generated map, bidirectional route, side transfer, headroom and marked copy round trip. The previous `fixtures/bridge-tour.json` and `tests/bridge_route.rs` still cover the historical stair fixture, not the current demo.
 
 ## Play the browser workshop
 

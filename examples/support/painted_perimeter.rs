@@ -3,7 +3,9 @@ use bdrpg::spatial::Side;
 use std::collections::BTreeSet;
 
 pub fn with_authored_perimeter(map: &Dungeon) -> Dungeon {
-    // These demo plans outline each level separately and author their stair openings.
+    // These historical flight plans outline each level separately and author
+    // their stair openings. This assertion checks their original physical riser
+    // spacing; the current ordinary neighbor admission limit is independent.
     let levels: BTreeSet<_> = map.floors().values().map(|cell| cell.level).collect();
     let dimensions = map.dimensions();
     assert!(
@@ -11,7 +13,7 @@ pub fn with_authored_perimeter(map: &Dungeon) -> Dungeon {
             .iter()
             .zip(levels.iter().skip(1))
             .all(|(&low, &high)| !dimensions.allows_step(low, high)),
-        "demo perimeter levels must be beyond the automatic step allowance"
+        "demo perimeter levels must be beyond the physical riser allowance"
     );
 
     let mut next = map.next_boundary_id().expect("demo boundary IDs").0;
@@ -44,8 +46,8 @@ mod tests {
     use bdrpg::spatial::Cell;
 
     #[test]
-    #[should_panic(expected = "demo perimeter levels must be beyond the automatic step allowance")]
-    fn painted_demo_perimeter_rejects_automatic_step_levels() {
+    #[should_panic(expected = "demo perimeter levels must be beyond the physical riser allowance")]
+    fn painted_demo_perimeter_rejects_physical_riser_levels() {
         let plan = Dungeon::default()
             .edited(&[
                 Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),

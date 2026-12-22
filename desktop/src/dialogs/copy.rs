@@ -23,7 +23,11 @@ pub(super) fn ask(editor: &mut Editor, then: Option<After>) {
 
 /// `then` runs only once the copy holds every edit, as the normal Save path does.
 pub(super) fn save_inside(editor: &mut Editor, then: Option<After>) {
-    match editor.session.save_inside_copy() {
+    match editor
+        .session
+        .save_inside_copy()
+        .map(|warning| warning.or_else(super::sync_failure))
+    {
         Ok(None) => {
             editor.message = Some(format!("Saved {}", editor.session.directory().display()));
             if let Some(then) = then.filter(|_| !editor.session.unsaved()) {
@@ -35,21 +39,20 @@ pub(super) fn save_inside(editor: &mut Editor, then: Option<After>) {
                 "Saved the copy in {}. The system could not confirm it reached disk: {err}",
                 editor.session.directory().display()
             );
-            match then.filter(|_| !editor.session.unsaved()) {
-                Some(then) => super::perform_after_unsynced(editor, then, note),
-                None => warn_unsynced(editor, "Copy saved", note),
-            }
+            let then = then.filter(|_| !editor.session.unsaved());
+            super::warn_unsynced(editor, "Copy saved", note, then);
         }
         Err(CopySaveError::Changed) => {
             editor.message = Some(
                 "This copy changed outside BDRPG. Not saved. Use Save As to keep your edits in a new folder."
                     .into(),
             );
-            editor.ask(Dialog::CopyWarning {
+            editor.ask(Dialog::Warning {
                 heading: "Copy not saved",
                 note: "This copy changed outside BDRPG. Nothing was written. Your unsaved edits \
                        are still open. Use File > Save As to save them in a new folder."
                     .into(),
+                then: None,
             });
         }
         Err(CopySaveError::NotSaved(err)) if err.kind() == std::io::ErrorKind::WouldBlock => {
@@ -61,11 +64,6 @@ pub(super) fn save_inside(editor: &mut Editor, then: Option<After>) {
             ));
         }
     }
-}
-
-fn warn_unsynced(editor: &mut Editor, heading: &'static str, note: String) {
-    editor.message = Some(note.clone());
-    editor.ask(Dialog::CopyWarning { heading, note });
 }
 
 impl NewCopy {
@@ -122,7 +120,11 @@ impl NewCopy {
         }
         if create {
             let directory = expand_home(&self.text);
-            match editor.session.create_copy(&directory) {
+            let created = editor.session.create_copy(&directory).and_then(|()| {
+                super::sync_failure()
+                    .map_or(Ok(()), |err| Err(CreateError::CreatedButUnsynced(err)))
+            });
+            match created {
                 Ok(()) => {
                     editor.message = Some(format!("Created copy in {}", directory.display()));
                     if let Some(then) = self.then {
@@ -139,7 +141,7 @@ impl NewCopy {
                         "The copy exists in {}. The system could not confirm the folder reached disk: {err}",
                         directory.display()
                     );
-                    warn_unsynced(editor, "Copy created", note);
+                    super::warn_unsynced(editor, "Copy created", note, self.then);
                     return;
                 }
             }

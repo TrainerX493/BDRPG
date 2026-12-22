@@ -44,6 +44,7 @@ suffixed=$scratch/$(encode "$t3/t3-0123abcd-0123456789abcdef")-x
 linked=$scratch/$(encode "$t3/t3-fedcba98-fedcba9876543210")
 other=$scratch/-home-someone-Projects-other
 prefixed=$scratch/$(encode "$repo")-editor
+newlined=$scratch/$(encode "$repo")$'\n'
 old=11111111-1111-4111-8111-111111111111
 recent=22222222-2222-4222-8222-222222222222
 
@@ -95,6 +96,18 @@ git -C "$repo" worktree add -q -b moved "$cache/worktrees/moved" && echo draft >
 boxed=$cache/probe-box
 git -C "$repo" worktree add -q -b boxed "$cache/worktrees/boxed" && echo draft >"$cache/worktrees/boxed/draft.md" &&
     mkdir -p "$boxed" && mv "$cache/worktrees/boxed" "$boxed/boxed"
+# Worktrees inside aged session scratchpads (#236): a merged one with an uncommitted file, and one
+# moved in by hand. The scratchpad pass must leave both alone.
+held=33333333-3333-4333-8333-333333333333 carried=44444444-4444-4444-8444-444444444444
+inpad=$main/$held/scratchpad/wt padmoved=$main/$carried/scratchpad/moved
+git -C "$repo" worktree add -q -b inpad "$inpad" && add_commit "$inpad" inpad.md && merge inpad &&
+    echo draft >"$inpad/draft.md"
+git -C "$repo" worktree add -q -b padmoved "$cache/worktrees/padmoved" &&
+    echo draft >"$cache/worktrees/padmoved/draft.md" && mkdir -p "${padmoved%/*}" &&
+    mv "$cache/worktrees/padmoved" "$padmoved"
+# A locked one deeper inside a session whose name ends in a newline, which command substitution drops.
+odd=$main/$'odd\n'/scratchpad/sub/wt
+git -C "$repo" worktree add -q -b odd "$odd" && echo draft >"$odd/draft.md" && git -C "$repo" worktree lock "$odd"
 # HOME reached through a symlink, while git lists resolved paths.
 ln -s home "$tmp/home-link"
 merged=$(wt 1) unused=("$(wt 2)" "$(wt 12)" "$holder/src")
@@ -103,7 +116,7 @@ unmerged=("$(wt 3)" "$(wt 4)" "$(wt 5)" "$(wt 6)" "$(wt 13)" "$(wt 14)" "$(wt 15
 fill() { mkdir -p "$1" && head -c 100000 /dev/zero >"$1/out.txt"; }
 protected=("$cache"/{cargo,rustup,elan,bend-home,dl,scripts,skills-backup-2026-12-06,scratch})
 for dir in "$main/$old/scratchpad" "$worktree/$old/scratchpad/target" "$suffixed/$old/scratchpad" \
-    "$other/$old/scratchpad" "$prefixed/$old/scratchpad" "$tmp/outside/$old" \
+    "$other/$old/scratchpad" "$prefixed/$old/scratchpad" "$newlined/$old/scratchpad" "$tmp/outside/$old" \
     "$cache"/{review-old,probe-old,review,reviewx,review-future} "$cache/review-deep/a/b" "${protected[@]}"; do
     fill "$dir"
 done
@@ -146,6 +159,11 @@ for path in "$ticket" "$holder"; do
         "dry run does not leave $path to the worktree pass"
 done
 expect_row "^keep +-  $ticket  \(locked\)"
+expect_row "^skip +[0-9.]+[KMG]?  $main/$held  \(a registered worktree is here; see linked worktrees\)" \
+    "dry run does not leave the scratchpad holding a worktree to the worktree pass"
+expect_row "^skip +[0-9.]+[KMG]?  $main/$carried  \(has a \.git file; may be a moved worktree\)" \
+    "dry run does not skip the scratchpad holding a moved worktree"
+expect_row "^keep +-  $inpad  \(uncommitted changes\)"
 for path in "$moved" "$boxed"; do
     expect_row "^skip +[0-9.]+[KMG]?  $path  \(has a \.git file; may be a moved worktree\)" "dry run does not skip $path"
 done
@@ -161,9 +179,10 @@ PATH=$tmp/failbin:$PATH clean --apply >/dev/null 2>&1 && fail "kept going when g
 
 clean --apply >/dev/null
 expect_gone "$main/$old" "$worktree" "$cache/review-old" "$cache/probe-old"
-expect_kept "$main/$recent" "$suffixed/$old" "$other/$old" "$prefixed/$old" "$tmp/outside/$old" \
+expect_kept "$main/$recent" "$suffixed/$old" "$other/$old" "$prefixed/$old" "$newlined/$old" "$tmp/outside/$old" \
     "$cache"/{review-recent,review-deep,review-future,review,reviewx} "${protected[@]}" "$merged" \
-    "$ticket/.evidence/capture.png" "$holder/src/.git" "$moved/draft.md" "$boxed/boxed/draft.md"
+    "$ticket/.evidence/capture.png" "$holder/src/.git" "$moved/draft.md" "$boxed/boxed/draft.md" \
+    "$inpad/draft.md" "$padmoved/draft.md" "$odd/draft.md"
 
 listing=$(clean --worktrees --apply)
 expect_row "^removed +[0-9.]+[KMG]?  $merged\$"
@@ -171,11 +190,72 @@ expect_row "^removed [1-9][0-9.]*[KMG]\$" "the total leaves out the removed work
 expect_gone "$merged"
 expect_kept "${unused[@]}" "${unmerged[@]}" "$nested" "$(wt 7)" "$(wt 8)" "$(wt 9)" "$(wt 10)" \
     "$(wt 11)/.evidence/capture.png" "$(wt 16)" "$(wt 17)" "$ticket/.evidence/capture.png" \
-    "$moved/draft.md" "$boxed/boxed/draft.md"
+    "$moved/draft.md" "$boxed/boxed/draft.md" "$inpad/draft.md" "$padmoved/draft.md" "$odd/draft.md"
 git -C "$repo" rev-parse -q --verify refs/heads/merged-1 >/dev/null || fail "deleted the merged branch"
 grep -E '(^| )worktree remove' "$tmp/git.log" | grep -Eq -- ' (--force|-f)( |$)' && fail "removed a worktree with --force"
 
 clean --age 100000 >/dev/null 2>&1 && fail "accepted --age 100000"
+
+# The script must judge its own checkout's worktrees, whatever its path or how it is called. Each
+# case runs a copy with --apply, so these come after every check on the main fixture. Every run must
+# succeed and still remove ordinary aged scratch.
+run() { # CASE COMMAND...
+    fill "$cache/review-chaff" && touch -h -d '2 days ago' "$cache/review-chaff" "$cache/review-chaff/out.txt"
+    "${@:2}" --apply >/dev/null 2>&1 || fail "$1: the run failed"
+    expect_gone "$cache/review-chaff"
+}
+# A repository named like scratch whose path ends in a newline, next to a recent one without the
+# newline; and the same repository reached through a directory alias ending in a newline.
+self=$cache/review-root$'\n' neighbour=$cache/review-root
+for r in "$neighbour" "$self"; do
+    git init -q -b master "$r" && mkdir -p "$r/tools" && cp tools/clean-scratch.sh "$r/tools/" &&
+        git -C "$r" add -A && git -C "$r" commit -qm init && echo draft >"$r/draft.md"
+done
+find "$self" -exec touch -h -d '2 days ago' {} +
+ln -s "$neighbour/tools" "$tmp/tool" && ln -s "$self/tools" "$tmp/tool"$'\n'
+run "directory alias" "$tmp/tool"$'\n'/clean-scratch.sh
+expect_kept "$self/draft.md"
+run "newline repository" "$self/tools/clean-scratch.sh"
+expect_kept "$self/draft.md"
+# A checkout whose git directory sits inside another repository's, as a submodule's does: a locked
+# worktree too deep for the .git-file check must survive, also when the script is called through a
+# symlink kept in a third repository.
+outer=$tmp/home/Projects/outer inner=$tmp/home/Projects/inner deep=$cache/probe-deep/a/b/wt dotfiles=$tmp/home/dotfiles
+git init -q -b master "$outer" && git -C "$outer" commit -q --allow-empty -m init
+mkdir -p "$outer/.git/modules" &&
+    git init -q -b master --separate-git-dir "$outer/.git/modules/inner" "$inner" && mkdir -p "$inner/tools" &&
+    cp tools/clean-scratch.sh "$inner/tools/" && git -C "$inner" add -A && git -C "$inner" commit -qm init
+git -C "$inner" worktree add -q --detach "$deep" && echo draft >"$deep/draft.md" &&
+    git -C "$inner" worktree lock "$deep"
+git init -q -b master "$dotfiles" && git -C "$dotfiles" commit -q --allow-empty -m init &&
+    ln -s "$inner/tools/clean-scratch.sh" "$dotfiles/clean"
+find "$cache/probe-deep" -exec touch -h -d '2 days ago' {} +
+run "separate git directory" "$inner/tools/clean-scratch.sh"
+expect_kept "$deep/draft.md"
+run "script symlink" "$dotfiles/clean"
+expect_kept "$deep/draft.md"
+top=$PWD
+cd "$dotfiles" || exit 1
+run "bash and a bare script name" bash clean
+PATH=$inner/tools:$PATH run "bash finding the script on PATH" bash clean-scratch.sh
+cd "$top" || exit 1
+expect_kept "$deep/draft.md"
+# A checkout deep inside scratch whose git directory is elsewhere: git lists the git directory first.
+sep=$cache/probe-main/a/b/sep
+mkdir -p "$tmp/home/admin" && git init -q -b master --separate-git-dir "$tmp/home/admin/sep.git" "$sep" &&
+    mkdir -p "$sep/tools" && cp tools/clean-scratch.sh "$sep/tools/" && git -C "$sep" add -A &&
+    git -C "$sep" commit -qm init && echo draft >"$sep/draft.md"
+find "$cache/probe-main" -exec touch -h -d '2 days ago' {} +
+run "checkout with its git directory elsewhere" "$sep/tools/clean-scratch.sh"
+expect_kept "$sep/draft.md"
+# From a linked worktree of that checkout the main checkout can't be found, so nothing is removed.
+git -C "$sep" worktree add -q --detach "$cache/worktrees/sep" || fail "could not add a linked worktree of sep"
+fill "$cache/review-chaff" && touch -h -d '2 days ago' "$cache/review-chaff" "$cache/review-chaff/out.txt"
+if err=$("$cache/worktrees/sep/tools/clean-scratch.sh" --apply 2>&1 >/dev/null); then
+    fail "ran without the main checkout"
+fi
+grep -q "can't find the main checkout" <<<"$err" || fail "stopped for another reason: $err"
+expect_kept "$sep/draft.md" "$cache/review-chaff"
 
 ((failures == 0)) || exit 1
 echo "clean-scratch: fixture test passed"

@@ -134,7 +134,9 @@ fn teleport_needs_a_clear_inspected_tile_and_never_moves_start() {
             Edit::Paint(NodeId(10), Cell::new(3, 1, 0)),
             Edit::Paint(NodeId(11), Cell::new(3, 1, 4)),
             Edit::Paint(NodeId(12), Cell::new(4, 1, 4)),
-            Edit::Paint(NodeId(13), Cell::new(4, 1, 0)),
+            // Keep the stacked lower floor beyond this upper route's
+            // ordinary limit, so this case still isolates a clear next move.
+            Edit::Paint(NodeId(13), Cell::new(4, 1, -4)),
             Edit::SetStart(Some(NodeId(8))),
         ])
         .unwrap();
@@ -811,6 +813,7 @@ fn preview_speed_scales_steps_and_stairs_but_not_turns_or_motion_in_progress() {
 
 #[test]
 fn plane_camera_cannot_launch_or_follow_at_old_center_headroom() {
+    use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind};
     use bdrpg::navigation::LinkId;
     use bdrpg::spatial::Elevation;
     let middle = Cell {
@@ -835,6 +838,16 @@ fn plane_camera_cannot_launch_or_follow_at_old_center_headroom() {
                 },
             ),
             Edit::Paint(NodeId(4), roof),
+            // This upper tile is a ceiling for the grade, not a second rise.
+            // Preserve its exact underside and close its connection to the crest.
+            Edit::SetBoundary(
+                NodeId(4),
+                Side::North,
+                Boundary {
+                    id: BoundaryId(1),
+                    kind: BoundaryKind::Wall,
+                },
+            ),
             Edit::SetStart(Some(NodeId(1))),
             Edit::SetSmoothUphill(NodeId(1), true),
             Edit::SetSmoothUphill(NodeId(2), true),

@@ -1,6 +1,8 @@
 //! The Grimrock 2-style workspace: Project and Brushes on the left, the Map View in the centre,
 //! and Preview, Inspector and Diagnostics on the right.
 mod brush_controls;
+#[cfg(test)]
+mod clear_checks;
 mod compare;
 mod diagnostics;
 pub(crate) mod elevation;
@@ -35,7 +37,7 @@ const HEADER: Color32 = Color32::from_rgb(36, 39, 46);
 const OPEN_MAP: Color32 = Color32::from_rgb(255, 210, 140);
 const COLLAPSED: f32 = 22.0;
 
-pub const BRUSHES: [(Tool, Key, &str, &str); 8] = [
+pub const BRUSHES: [(Tool, Key, &str, &str); 7] = [
     (
         Tool::Floor,
         Key::F,
@@ -50,17 +52,12 @@ pub const BRUSHES: [(Tool, Key, &str, &str); 8] = [
     ),
     (Tool::Wall, Key::W, "Wall", "Paint walls on cell sides"),
     (Tool::Door, Key::D, "Door", "Click a side to place one door"),
+    // The editor's Clear leaves an authored gap; model unassignment is separate.
     (
         Tool::Opening,
-        Key::O,
-        "Opening",
-        "Paint openings: a side with no wall, even on the map's outer edge",
-    ),
-    (
-        Tool::Clear,
         Key::C,
         "Clear",
-        "Remove painted walls, doors and openings",
+        "Leave an opening on a cell side, even where an automatic wall would appear",
     ),
     (
         Tool::Fill,

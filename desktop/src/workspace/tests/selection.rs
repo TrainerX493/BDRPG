@@ -106,7 +106,7 @@ fn selected(h: &Harness<'_, Editor>) -> Option<editor_model::Contents> {
 
 /// Selects the whole hall with the Select brush and copies it.
 fn select_hall(h: &mut Harness<'_, Editor>) {
-    key(h, Modifiers::NONE, egui::Key::M);
+    key(h, Modifiers::COMMAND, egui::Key::M);
     assert_eq!(h.state().session.tool, Tool::Select);
     let (from, to) = (tile_center(h, 0, 0), tile_center(h, 2, 1));
     drag(h, from, to);
@@ -247,7 +247,7 @@ fn focus_loss_a_dialog_a_brush_or_a_map_switch_cannot_place_a_held_paste() {
     assert_eq!(h.state().session.revision(), revision, "dialog");
 
     button(&mut h, spot, PointerButton::Primary, true);
-    key(&mut h, Modifiers::NONE, egui::Key::W);
+    key(&mut h, Modifiers::COMMAND, egui::Key::W);
     assert!(!h.state().canvas.selecting.pasting());
     button(&mut h, spot, PointerButton::Primary, false);
     assert_eq!(h.state().session.revision(), revision, "brush change");
@@ -362,7 +362,7 @@ fn deleting_a_wall_that_a_kept_floor_shares_asks_first() {
     }
     h.run();
     let revision = h.state().session.revision();
-    key(&mut h, Modifiers::NONE, egui::Key::M);
+    key(&mut h, Modifiers::COMMAND, egui::Key::M);
     let (from, to) = (tile_center(&h, 2, 0), tile_center(&h, 2, 1));
     drag(&mut h, from, to);
     let contents = selected(&h).unwrap();
@@ -441,7 +441,7 @@ fn deleting_a_kept_floors_wall_on_the_selections_edge_asks_first() {
     let (mut h, _, _) = workspace(root.path());
     let revision = h.state().session.revision();
     // (3, 0) is empty; its west side is the wall of the hall's floor at (2, 0).
-    key(&mut h, Modifiers::NONE, egui::Key::M);
+    key(&mut h, Modifiers::COMMAND, egui::Key::M);
     let at = tile_center(&h, 3, 0);
     drag(&mut h, at, at);
     assert_eq!(
@@ -578,7 +578,8 @@ fn number_fields_keep_delete_and_cut_from_the_first_click() {
 
 /// Queues a key as the native adapter sends it, with Ctrl+X's Cut event.
 fn queue_key(h: &mut Harness<'_, Editor>, key: egui::Key) {
-    let modifiers = if key == egui::Key::X {
+    // Cut and the brushes use Ctrl (#131); Delete, Escape and Minus don't.
+    let modifiers = if matches!(key, egui::Key::X | egui::Key::W) {
         Modifiers::CTRL | Modifiers::COMMAND
     } else {
         Modifiers::NONE

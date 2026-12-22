@@ -53,8 +53,9 @@ archive_route='Start at 1
 5 -> 1 via Transition(Portal)
 Exits from 1: [2]'
 
-# Under the bridge at 35, up the stairs and back over it at 135 (fixtures/bridge-tour.json).
-bridge_steps=(32 33 34 35 36 37 38 39 119 118 117 116 115 125 135 145 155)
+# Current Culvert: under the bridge at 35, up the ramp via 157, then over at 135.
+# The current tour is fixtures/bridge-current-tour.json; the old tour stays historical.
+bridge_steps=(32 33 34 35 36 37 38 39 157 119 118 117 116 115 125 135 145 155)
 
 walk_routes() {
     walk 0 "$archive_route" archive 2 4 5 1 &&
@@ -75,14 +76,14 @@ No connection from 1 to 5' archive 5 || return 1
 265 -> 242 via Walk
 242 -> 219 via Door(BoundaryId(1))
 219 -> 196 via Walk
-196 -> 173 via Transition(Stair)
-173 -> 196 via Transition(Stair)
+196 -> 173 via Walk
+173 -> 196 via Walk
 196 -> 219 via Walk
 219 -> 242 via Door(BoundaryId(1))
 242 -> 265 via Walk
 265 -> 288 via Walk
 Exits from 288: [265, 287, 289]' project "$dir/abbey" 1 265 242 219 196 173 196 219 242 265 288 &&
-        RUSTFLAGS="-D warnings" cargo run -q --locked --offline --example bridge_project -- "$dir/bridge" &&
+        run_example bridge_project 0 "Created $dir/bridge with map 1 (Culvert Crossing)" "$dir/bridge" &&
         walk 0 'Start at 31
 31 -> 32 via Walk
 32 -> 33 via Walk
@@ -92,7 +93,8 @@ Exits from 288: [265, 287, 289]' project "$dir/abbey" 1 265 242 219 196 173 196 
 36 -> 37 via Walk
 37 -> 38 via Walk
 38 -> 39 via Walk
-39 -> 119 via Transition(Stair)
+39 -> 157 via Walk
+157 -> 119 via Walk
 119 -> 118 via Walk
 118 -> 117 via Walk
 117 -> 116 via Walk
@@ -258,6 +260,8 @@ step "Bend wall-grazing proof sources" python3 -IB tools/check-wall-grazing-162-
     d45b217a761eefdce910faa6100c5d05dcd2de05365e71150803ed44a7e807ff
 step "Bend ramp side-landing proof sources" python3 -IB tools/check-ramp-side-162-sources.py \
     22e1415a5e1a8754a2d05f83b2db09a2b26e25ad99e894ec2c6e3f7d0e45fb07
+step "Bend ordinary reciprocity proof sources" python3 -IB tools/check-ordinary-reciprocity-162-sources.py \
+    023458602f9e1eacc91771f4c951fadb61f545016b63a47ba104ae3d63dcc79c
 step "rustfmt" cargo fmt --all -- --check
 step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings

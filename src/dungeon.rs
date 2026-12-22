@@ -236,10 +236,29 @@ impl Dungeon {
         self.occupants.get(&cell).copied()
     }
 
-    /// Floors in `around`'s column whose height differs from it by at most the step allowance.
-    pub(crate) fn within_step(&self, around: Cell) -> impl Iterator<Item = (Cell, NodeId)> + '_ {
-        // Valid dimensions cap the reach at 1,000,000 tenths.
-        let reach = (self.dimensions.step_mm10() / i64::from(self.dimensions.elevation_mm)) as i32;
+    /// Is there any painted floor at these horizontal coordinates?
+    pub(crate) fn has_floor_column(&self, around: Cell) -> bool {
+        let low = Cell {
+            level: Elevation::from_level(i16::MIN),
+            ..around
+        };
+        let high = Cell {
+            level: Elevation::from_level(i16::MAX),
+            ..around
+        };
+        self.occupants.range(low..=high).next().is_some()
+    }
+
+    /// Floors in `around`'s column within the selected ordinary graph admission limit.
+    pub(crate) fn within_step(
+        &self,
+        around: Cell,
+        ordinary_step_mm: u32,
+    ) -> impl Iterator<Item = (Cell, NodeId)> + '_ {
+        // Clamp before converting and adding to the existing elevation.
+        let reach = (i64::from(ordinary_step_mm) * 10 / i64::from(self.dimensions.elevation_mm))
+            .min(i64::from(Elevation::MAX_TENTHS - Elevation::MIN_TENTHS))
+            as i32;
         let bound = |offset: i32| Cell {
             level: Elevation::from_tenths(
                 (around.level.tenths() + offset)

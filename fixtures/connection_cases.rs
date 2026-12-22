@@ -413,7 +413,8 @@ pub fn kernel(query: &Query) -> Result<Answer, String> {
             portals,
         } => {
             let d = Dimensions::default();
-            // The kernel's reach is step_mm / elevation_mm, rounded down.
+            // This historical model comparison explicitly selects the fixture's
+            // physical link allowance; its signed reach input is not the new default.
             let step_mm = reach * d.elevation_mm + d.elevation_mm / 2;
             let mut edits = vec![Edit::SetDimensions(Dimensions { step_mm, ..d })];
             edits.extend(
@@ -461,7 +462,7 @@ pub fn kernel(query: &Query) -> Result<Answer, String> {
                 Err(e) => return Err(format!("the kernel refused {query:?}: {e:?}")),
             };
             let mut links = map
-                .compile()
+                .compile_with_ordinary_step_mm(step_mm)
                 .links()
                 .values()
                 .map(|l| {
