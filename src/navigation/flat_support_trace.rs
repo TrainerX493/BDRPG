@@ -804,3 +804,249 @@ fn authored_flat_full_scan_matches_the_indexed_walk() {
         assert_eq!(hits, expected_hits, "{case}: all unique indexed hits");
     }
 }
+
+// Fixed correspondence to #311 (verification/ordinary-step-headroom-162):
+// compare the already checked model answers with the actual ordinary compiler
+// and its first-contact trace, not with a second Rust contact calculation.
+#[test]
+fn ordinary_step_headroom_matches_fixed_bend_observations() {
+    use crate::layout::{LayoutEdit, Surface, SurfaceId};
+    use crate::spatial::Elevation;
+
+    const UNIT_MM: f64 = 500.0;
+    let low = NodeId(11);
+    let high = NodeId(37);
+    let roof_id = SurfaceId(7); // model obstacle tag 7
+    let roof_cause = Obstruction::Surface(SurfaceRef::Custom(roof_id));
+    let floor = |id| Obstruction::Surface(SurfaceRef::Floor(id));
+    let dimensions = Dimensions {
+        body_width_mm: 1_000,
+        body_height_mm: 1_000,
+        eye_mm: 900,
+        ..Dimensions::default()
+    };
+    // One model unit is a quarter of a 2,000 mm cell, a half body width,
+    // and two stored whole elevations at 250 mm each. No input is rounded.
+    assert_eq!(f64::from(dimensions.cell_mm), 4.0 * UNIT_MM);
+    assert_eq!(f64::from(dimensions.body_width_mm), 2.0 * UNIT_MM);
+    assert_eq!(f64::from(dimensions.body_height_mm), 2.0 * UNIT_MM);
+    assert_eq!(f64::from(dimensions.elevation_mm), UNIT_MM / 2.0);
+    let low_cell = Cell::new(0, 0, 2);
+    let high_cell = Cell::new(1, 0, 8);
+    // The #311 ordered X/Y/X route, before asking Rust for its compiled path.
+    let up =
+        [[2., 1., 2.], [3., 1., 2.], [3., 4., 2.], [6., 4., 2.]].map(|p| p.map(|u| u * UNIT_MM));
+    let mut down = up;
+    down.reverse();
+
+    // (roof underside in model units, first (leg, distance) up/down).
+    for (case, roof_units, first_up, first_down) in [
+        ("head touch", 6_i16, None, None),
+        ("one-unit overlap", 5, Some((1, 2.0)), Some((0, 1.0))),
+    ] {
+        let roof = Surface {
+            min: [3, 1],
+            max: [4, 3],
+            level: Elevation::from_level(roof_units * 2),
+        };
+        let roof_y = f64::from(roof_units) * UNIT_MM;
+        let authored = Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(dimensions),
+                Edit::SetExteriorWalls(false),
+                Edit::Paint(low, low_cell),
+                Edit::Paint(high, high_cell),
+                Edit::SetStart(Some(low)),
+                Edit::Layout(LayoutEdit::SetSubdivisions(4)),
+                Edit::Layout(LayoutEdit::AddSurface(roof_id, roof)),
+            ])
+            .expect("valid authored Step and custom roof");
+        assert_eq!(authored.dimensions(), dimensions);
+        assert_eq!(authored.floors().len(), 2);
+        assert_eq!(authored.floors().get(&low), Some(&low_cell));
+        assert_eq!(authored.floors().get(&high), Some(&high_cell));
+        assert_eq!(authored.start(), Some(low));
+        assert_eq!(authored.layout().subdivisions(), 4);
+        assert_eq!(authored.layout().custom_surfaces().len(), 1);
+        assert_eq!(
+            authored.layout().custom_surfaces().get(&roof_id),
+            Some(&roof)
+        );
+        assert!(!authored.exterior_walls());
+        assert!(authored.boundaries().is_empty());
+        assert!(authored.transitions().is_empty());
+        assert!(authored.stair_runs().is_empty());
+        assert!(authored.smooth_uphill_tiles().next().is_none());
+
+        let (compiled, trace) = observe(Some(IndexTrace::default()), || authored.compile());
+        assert_eq!(compiled.floors(), authored.floors());
+        assert_eq!(compiled.dimensions(), dimensions);
+        assert!(compiled.generated_walls().is_empty());
+        assert!(compiled.boundaries().is_empty());
+        assert!(compiled.ramps().is_empty());
+        assert!(compiled.allows_ordinary_step(low_cell.level, high_cell.level));
+        assert_eq!(compiled.links().len(), 2, "{case}: complete graph");
+        assert_eq!(compiled.traversals().len(), 2, "{case}: verdicts");
+
+        // Rust supplies its two supporting floor planes as well as the roof.
+        // They cannot penetrate the body on these four queries: the lower
+        // plane is at/below the feet; during the lift the upper plane only
+        // touches the front face, and then is at the feet on the crest.
+        // #311's roof has positive thickness (500 mm here), whereas Rust
+        // custom surfaces are planes. The maximum foot y is 2,000 mm, below
+        // either roof underside, so the roof's upper face is irrelevant for
+        // these queries. This is not a general plane/slab equivalence.
+        assert_eq!(
+            trace.slabs,
+            [
+                (
+                    floor(low),
+                    Block {
+                        min: [0., 500., 0.],
+                        max: [2_000., 500., 2_000.]
+                    }
+                ),
+                (
+                    floor(high),
+                    Block {
+                        min: [2_000., 2_000., 0.],
+                        max: [4_000., 2_000., 2_000.]
+                    }
+                ),
+                (
+                    roof_cause,
+                    Block {
+                        min: [1_500., roof_y, 500.],
+                        max: [2_000., roof_y, 1_500.]
+                    }
+                ),
+            ],
+            "{case}: complete raw solid list"
+        );
+        let index = trace.index.expect("requested ordinary collision receipt");
+
+        // Each endpoint must be independently standable, not merely linked.
+        assert!(compiled.obstructed_floors().is_empty(), "{case}");
+        let standing: Vec<_> = index
+            .segments
+            .iter()
+            .filter(|row| row.walk.is_none())
+            .collect();
+        assert_eq!(standing.len(), 2, "{case}: complete standing observations");
+        for (id, point) in [(low, up[0]), (high, up[3])] {
+            let row = standing
+                .iter()
+                .find(|row| row.segment.from == point)
+                .expect("standing query at authored center");
+            assert_eq!(
+                row.segment,
+                Segment {
+                    query: Some(Query::Standing),
+                    from: point,
+                    to: point
+                }
+            );
+            assert!(
+                row.winner.is_none() && row.hits.is_empty(),
+                "{case}: standing contact"
+            );
+            assert_eq!(
+                compiled.standing_center(id),
+                Some(point.map(|mm| mm / 1_000.0))
+            );
+            assert_eq!(compiled.try_preview_at(id).unwrap().current(), id);
+        }
+
+        for (from, to, points, first) in [(low, high, up, first_up), (high, low, down, first_down)]
+        {
+            let key = LinkId::Neighbor(from, to);
+            let stored = Link {
+                from,
+                to,
+                travel: Travel::Walk,
+            };
+            assert_eq!(compiled.links().get(&key), Some(&stored));
+            let metres = points.map(|p| p.map(|mm| mm / 1_000.0));
+            assert_eq!(compiled.walk_route(key).unwrap().points(), &metres);
+            let rows: Vec<_> = index
+                .segments
+                .iter()
+                .filter(|row| row.walk.is_some_and(|(id, _)| id == key))
+                .collect();
+            // Rust exits on the first blocked leg. The complete planned route
+            // is asserted above; do not invent contact observations for the
+            // later legs that Rust does not visit in the overlap case.
+            assert_eq!(
+                rows.len(),
+                first.map_or(3, |(leg, _)| leg + 1),
+                "{case}: {key:?} observed prefix"
+            );
+            for (leg, row) in rows.into_iter().enumerate() {
+                assert_eq!(row.walk, Some((key, stored)));
+                assert_eq!(
+                    row.segment,
+                    Segment {
+                        query: Some(Query::Sweep),
+                        from: points[leg],
+                        to: points[leg + 1]
+                    }
+                );
+                assert!(row.used_index.is_some(), "{case}: no contact search");
+                let expected = first.filter(|(expected_leg, _)| *expected_leg == leg).map(
+                    |(_, distance_units)| {
+                        // Rust reports the rounded f64 entry fraction, not
+                        // an integer distance. This fixture has integer-mm
+                        // leg lengths with the expected fractions 2/3, 1/3.
+                        let leg_mm: f64 = (0..3)
+                            .map(|axis| (points[leg + 1][axis] - points[leg][axis]).abs())
+                            .sum();
+                        ContactEntry {
+                            enter: distance_units * UNIT_MM / leg_mm,
+                            // Actual slot 2 follows the two distinct floor
+                            // planes; rank 0 in the Bend scene is its sole
+                            // obstacle #7, not Rust's compact slot 0.
+                            slot: 2,
+                            source: roof_cause,
+                        }
+                    },
+                );
+                assert_eq!(
+                    row.winner, expected,
+                    "{case}: {key:?} first contact leg {leg}"
+                );
+                if let Some(entry) = expected {
+                    // A winner must be observed, with no hidden alternative
+                    // obstacle. Repeated visits to the same slot are normal.
+                    assert!(!row.hits.is_empty());
+                    assert!(row.hits.iter().all(|(_, hit)| *hit == entry));
+                } else {
+                    assert!(row.hits.is_empty(), "{case}: {key:?} no hits on leg {leg}");
+                }
+            }
+
+            let verdict = first.map_or(Traversal::Walk, |_| Traversal::Blocked(roof_cause));
+            assert_eq!(compiled.traversal(key), Some(&verdict));
+            let mut preview = compiled.try_preview_at(from).unwrap();
+            assert_eq!(preview.current(), from);
+            match first {
+                None => {
+                    assert_eq!(preview.try_follow(key, |_| true), Ok(()));
+                    assert_eq!(preview.current(), to);
+                    assert_eq!(
+                        preview.try_follow(LinkId::Neighbor(to, from), |_| true),
+                        Ok(())
+                    );
+                    assert_eq!(preview.current(), from);
+                }
+                Some(_) => {
+                    assert_eq!(
+                        preview.try_follow(key, |_| true),
+                        Err(FollowError::Blocked(roof_cause))
+                    );
+                    assert_eq!(preview.current(), from, "{case}: retained origin");
+                }
+            }
+            assert!(std::ptr::eq(preview.revision, &compiled));
+        }
+    }
+}
