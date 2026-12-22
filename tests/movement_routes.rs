@@ -57,7 +57,12 @@ fn native_walk_matches_workshop_route_fixtures() {
             ));
         }
         edits.push(Edit::SetStart(Some(node(0))));
-        let compiled = Dungeon::default().edited(&edits).unwrap().compile();
+        // These shared historical Workshop traces deliberately retain the
+        // old one-level (250 mm) admission, not the native #126 default.
+        let compiled = Dungeon::default()
+            .edited(&edits)
+            .unwrap()
+            .compile_with_ordinary_step_mm(250);
         let mut player = compiled.preview().unwrap();
         for step in route.moves {
             let from = player.current();

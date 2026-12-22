@@ -641,13 +641,21 @@ mod tests {
             ])
             .unwrap();
         let script = r#"{"seed":7,"steps":[6]}"#;
-        let refused = run(&map.compile(), script).unwrap();
+        let both_routes = run(&map.compile(), script).unwrap();
+        assert_eq!(both_routes[9].data["verdict"], "ambiguous");
+        assert_eq!(both_routes[9].data["actor"]["node"], 1);
+        // This replay intentionally isolates the historical transition
+        // from the extra ordinary link present under the new default.
+        let refused = run(&map.compile_with_ordinary_step_mm(250), script).unwrap();
         assert_eq!(refused[9].data["verdict"], "abstract_stair");
         assert_eq!(refused[9].data["actor"]["node"], 1);
-        let built = map
-            .edited(&[Edit::SetStairRun(stair, true)])
-            .unwrap()
-            .compile();
+        let authored = map.edited(&[Edit::SetStairRun(stair, true)]).unwrap();
+        let built = authored.compile_with_ordinary_step_mm(250);
+        let ordinary = authored.compile();
+        assert_eq!(ordinary.stair_flight(stair), built.stair_flight(stair));
+        let current_frames = run(&ordinary, script).unwrap();
+        assert_eq!(current_frames[1].data["edge"]["transition_id"], 7);
+        assert_eq!(current_frames[9].data["actor"]["node"], 6);
         let frames = run(&built, script).unwrap();
         assert_eq!(frames[0].pose.eye, [1.5, 1.5, 4.5]);
         assert_eq!(frames[1].data["edge"]["transition_id"], 7);

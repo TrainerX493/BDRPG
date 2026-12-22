@@ -715,7 +715,11 @@ fn native_pause_blocks_explicit_clicks_during_real_pointer_holds() {
 #[test]
 fn teleport_checks_graded_headroom_and_draws_the_standing_pose_on_release() {
     use super::{Cell, Dungeon, Edit, NodeId, Project, Session};
-    use bdrpg::{metrics::Dimensions, spatial::Elevation};
+    use bdrpg::{
+        dungeon::{Boundary, BoundaryId, BoundaryKind},
+        metrics::Dimensions,
+        spatial::{Elevation, Side},
+    };
 
     // The ceiling is at 1968 mm. The middle of the slope supports the feet
     // at 162 mm, not the 144 mm of the flat tread.
@@ -742,6 +746,16 @@ fn teleport_checks_graded_headroom_and_draws_the_standing_pose_on_release() {
                 Edit::Paint(NodeId(2), cell(-1, 6)),
                 Edit::Paint(NodeId(3), cell(-2, 12)),
                 Edit::Paint(NodeId(4), cell(-1, 82)),
+                // Keep the ceiling at 1968 mm without offering it as a
+                // second rise from the next tile at the current default.
+                Edit::SetBoundary(
+                    NodeId(4),
+                    Side::North,
+                    Boundary {
+                        id: BoundaryId(1),
+                        kind: BoundaryKind::Wall,
+                    },
+                ),
                 Edit::SetSmoothUphill(NodeId(1), smooth),
                 Edit::SetSmoothUphill(NodeId(2), smooth),
                 Edit::SetStart(Some(NodeId(1))),

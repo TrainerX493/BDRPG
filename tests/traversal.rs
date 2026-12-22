@@ -192,7 +192,7 @@ fn generated_lower_exterior_wall_can_be_overridden() {
     let base = pair(Cell::new(0, 0, 4), Cell::new(1, 0, 4))
         .edited(&[Edit::Paint(NodeId(3), lower), Edit::SetExteriorWalls(true)])
         .unwrap();
-    let generated = base.compile();
+    let generated = base.compile_with_ordinary_step_mm(250);
     assert_eq!(generated.generated_walls()[&edge].min[0], 1.9);
     assert_eq!(
         generated.traversal(EDGE),
@@ -201,7 +201,7 @@ fn generated_lower_exterior_wall_can_be_overridden() {
     let open = base
         .edited(&[Edit::Open(NodeId(3), Side::East)])
         .unwrap()
-        .compile();
+        .compile_with_ordinary_step_mm(250);
     assert!(!open.generated_walls().contains_key(&edge));
     assert!(open.try_preview().unwrap().follow(EDGE));
 }
@@ -225,7 +225,7 @@ fn a_blocked_walk_reports_the_obstruction_it_meets_first() {
             },
         ))])
         .unwrap()
-        .compile();
+        .compile_with_ordinary_step_mm(250);
     assert_eq!(
         both.traversal(EDGE),
         Some(&Traversal::Blocked(Obstruction::Surface(
@@ -233,9 +233,46 @@ fn a_blocked_walk_reports_the_obstruction_it_meets_first() {
         )))
     );
     assert_eq!(
-        base.compile().traversal(EDGE),
+        base.compile_with_ordinary_step_mm(250).traversal(EDGE),
         Some(&Traversal::Blocked(Obstruction::GeneratedWall(
             lower.edge(Side::East)
+        )))
+    );
+}
+
+#[test]
+fn newly_eligible_lower_face_removes_its_generated_wall_not_the_roof() {
+    let lower = Cell::new(0, 0, 0);
+    let bottom = NodeId(3);
+    let edge = lower.edge(Side::East);
+    let slab = SurfaceId(1);
+    let base = pair(Cell::new(0, 0, 4), Cell::new(1, 0, 4))
+        .edited(&[Edit::Paint(bottom, lower), Edit::SetExteriorWalls(true)])
+        .unwrap();
+    let map = base.compile();
+    for id in [LinkId::Neighbor(bottom, B), LinkId::Neighbor(B, bottom)] {
+        assert!(map.links().contains_key(&id));
+    }
+    assert!(!map.generated_walls().contains_key(&edge));
+    assert_eq!(map.traversal(EDGE), Some(&Traversal::Walk));
+    assert!(map.try_preview().unwrap().follow(EDGE));
+
+    let roofed = base
+        .edited(&[Edit::Layout(LayoutEdit::AddSurface(
+            slab,
+            Surface {
+                min: [3, 0],
+                max: [5, 4],
+                level: Elevation::from_level(9),
+            },
+        ))])
+        .unwrap()
+        .compile();
+    assert!(!roofed.generated_walls().contains_key(&edge));
+    assert_eq!(
+        roofed.traversal(EDGE),
+        Some(&Traversal::Blocked(Obstruction::Surface(
+            SurfaceRef::Custom(slab)
         )))
     );
 }
@@ -455,7 +492,14 @@ fn generated_exterior_walls_block_a_stair_until_both_edges_are_opened() {
         )))
     );
     let both = one.edited(&[Edit::Open(B, Side::West)]).unwrap();
-    assert_eq!(both.compile().traversal(up), Some(&Traversal::Stair));
+    let compiled = both.compile();
+    assert_eq!(compiled.traversal(up), Some(&Traversal::Stair));
+    assert_eq!(
+        compiled.stair_flight(TransitionId(1)).unwrap().treads.len(),
+        4
+    );
+    assert!(!compiled.links().contains_key(&EDGE));
+    assert!(!compiled.links().contains_key(&LinkId::Neighbor(B, A)));
 }
 
 /// 400 one-storey flights derive 4,800 risers, beyond the 4,096-riser per-map
@@ -958,7 +1002,7 @@ fn floors_within_the_step_allowance_link_both_ways_and_walk() {
         for rise in [1, -1] {
             let mut next = foot.neighbor(side).unwrap();
             next.level = Elevation::from_level(rise);
-            let map = pair(foot, next).compile();
+            let map = pair(foot, next).compile_with_ordinary_step_mm(250);
             for link in [EDGE, LinkId::Neighbor(B, A)] {
                 assert_eq!(map.links()[&link].travel, Travel::Walk, "{side:?} {rise}");
                 assert_eq!(
@@ -971,7 +1015,10 @@ fn floors_within_the_step_allowance_link_both_ways_and_walk() {
             assert!(player.follow(EDGE) && player.follow(LinkId::Neighbor(B, A)));
             next.level = Elevation::from_level(2 * rise);
             assert!(
-                pair(foot, next).compile().links().is_empty(),
+                pair(foot, next)
+                    .compile_with_ordinary_step_mm(250)
+                    .links()
+                    .is_empty(),
                 "{side:?} {rise}"
             );
         }
@@ -987,7 +1034,7 @@ fn a_custom_step_allowance_changes_which_neighbours_link() {
                 ..Dimensions::default()
             })])
             .unwrap()
-            .compile()
+            .compile_with_ordinary_step_mm(step_mm)
             .traversal(EDGE)
             .copied()
     };
@@ -996,6 +1043,45 @@ fn a_custom_step_allowance_changes_which_neighbours_link() {
     assert_eq!(linked(499, 2), None);
     assert_eq!(linked(500, 2), Some(Traversal::Walk));
     assert_eq!(linked(500, -2), Some(Traversal::Walk));
+}
+
+#[test]
+fn ordinary_admission_uses_exact_toolbar_ticks_not_the_physical_riser_limit() {
+    assert_eq!(Dimensions::default().step_mm, 250);
+    let dims = Dimensions {
+        elevation_mm: 251,
+        step_mm: 249,
+        ..Dimensions::default()
+    };
+    let low = Cell::new(0, 0, 0);
+    for delta in [70, 71, -70, -71] {
+        let high = Cell {
+            level: Elevation::from_tenths(delta).unwrap(),
+            ..Cell::new(1, 0, 0)
+        };
+        let dungeon = pair(low, high)
+            .edited(&[Edit::SetDimensions(dims)])
+            .unwrap();
+        let native = dungeon.compile();
+        let admitted = delta == 70 || delta == -70;
+        assert_eq!(native.allows_ordinary_step(low.level, high.level), admitted);
+        assert_eq!(native.ordinary_rise_exceeded(A, Side::East), !admitted);
+        assert_eq!(native.ordinary_rise_exceeded(B, Side::West), !admitted);
+        assert!(!native.ordinary_rise_exceeded(A, Side::West));
+        for id in [EDGE, LinkId::Neighbor(B, A)] {
+            assert_eq!(
+                native.traversal(id),
+                admitted.then_some(&Traversal::Walk),
+                "{delta} {id:?}"
+            );
+        }
+        let lower = dungeon.compile_with_ordinary_step_mm(dims.step_mm);
+        assert!(lower.links().is_empty());
+        assert!(lower.ordinary_rise_exceeded(A, Side::East));
+        assert!(lower.ordinary_rise_exceeded(B, Side::West));
+        assert_eq!(native.dimensions(), dims);
+        assert_eq!(lower.dimensions(), dims);
+    }
 }
 
 #[test]
@@ -1085,7 +1171,7 @@ fn a_step_needs_headroom_where_it_rises() {
 
 #[test]
 fn generated_walls_are_suppressed_exactly_between_step_neighbours() {
-    let (a, b, c) = (Cell::new(0, 0, 0), Cell::new(1, 0, 1), Cell::new(0, 1, 2));
+    let (a, b, c) = (Cell::new(0, 0, 0), Cell::new(1, 0, 1), Cell::new(0, 1, 8));
     let base = pair(a, b)
         .edited(&[Edit::Paint(NodeId(3), c), Edit::SetExteriorWalls(true)])
         .unwrap();
@@ -1170,7 +1256,7 @@ fn steps_link_at_extreme_cells_levels_and_allowances() {
         let map = pair(from, to)
             .edited(&[Edit::SetDimensions(dims)])
             .unwrap()
-            .compile();
+            .compile_with_ordinary_step_mm(dims.step_mm);
         for link in [EDGE, LinkId::Neighbor(B, A)] {
             assert_eq!(
                 map.traversal(link),

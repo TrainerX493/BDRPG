@@ -1699,7 +1699,9 @@ fn diagnostics_keep_link_order_and_report_a_blocked_floor_even_after_moving_the_
         id: BoundaryId(9),
         kind: BoundaryKind::Door,
     };
-    let via = Some((Cell::new(0, 0, 0).edge(Side::East), gate.id));
+    let gate_edge = Cell::new(0, 0, 0).edge(Side::East);
+    let via = Some((gate_edge, gate.id));
+    let blocked_by_gate = Obstruction::AuthoredBoundary(gate_edge, gate.id);
     let mut editor = session_with(
         &dir,
         &[
@@ -1734,6 +1736,18 @@ fn diagnostics_keep_link_order_and_report_a_blocked_floor_even_after_moving_the_
             id: LinkId::Neighbor(NodeId(2), NodeId(1)),
             cause: ceiling,
             via,
+        },
+        // The taller Tile Space now enters ordinary adjacency but the door
+        // geometry still blocks the new routes, in stable neighbor order.
+        BlockedLink {
+            id: LinkId::Neighbor(NodeId(2), NodeId(3)),
+            cause: blocked_by_gate,
+            via: None,
+        },
+        BlockedLink {
+            id: LinkId::Neighbor(NodeId(3), NodeId(2)),
+            cause: blocked_by_gate,
+            via: None,
         },
         AbstractStair(LinkId::Transition(TransitionId(7))),
         InvalidStairRun(LinkId::Transition(TransitionId(8))),

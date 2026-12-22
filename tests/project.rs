@@ -174,7 +174,10 @@ fn literal_v1_preserves_topology_and_backs_up_before_migration() {
     let map = &project.maps()[&MapId(9)];
     assert_eq!(map.name, "Two landings");
     assert_eq!(map.dungeon().at(Cell::new(1, -1, 4)), Some(NodeId(23)));
-    let compiled = map.dungeon().compile();
+    // Preserve the v1 fixture's original physical admission for this migration
+    // check; the current native default deliberately admits larger rises.
+    let compiled = map.dungeon().compile_with_ordinary_step_mm(250);
+    let current_compiled = map.dungeon().compile();
     assert_eq!(compiled.boundaries().len(), 2);
     assert_eq!(compiled.links().len(), 4);
     let mut player = compiled.preview().unwrap();
@@ -219,12 +222,13 @@ fn literal_v1_preserves_topology_and_backs_up_before_migration() {
     // A retry after restoring the original file must accept the matching backup.
     fs::write(dir.0.join("project.json"), legacy).unwrap();
     project.save(&dir.0).unwrap();
+    let reopened = Project::open(&dir.0).unwrap();
+    let reopened_dungeon = reopened.maps()[&MapId(9)].dungeon();
     assert_eq!(
-        Project::open(&dir.0).unwrap().maps()[&MapId(9)]
-            .dungeon()
-            .compile(),
+        reopened_dungeon.compile_with_ordinary_step_mm(250),
         compiled
     );
+    assert_eq!(reopened_dungeon.compile(), current_compiled);
 }
 
 #[cfg(unix)]

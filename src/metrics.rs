@@ -14,6 +14,7 @@ pub struct Dimensions {
     pub elevation_mm: u32,
     pub door_width_mm: u32,
     pub door_height_mm: u32,
+    /// Physical profile-transfer and legacy flight riser allowance, in mm.
     pub step_mm: u32,
     pub eye_mm: u32,
     pub body_height_mm: u32,
@@ -108,6 +109,7 @@ impl Dimensions {
         i64::from(self.step_mm) * 10
     }
 
+    /// The physical step/riser allowance, not the ordinary neighbor graph limit.
     pub fn allows_step(self, a: Elevation, b: Elevation) -> bool {
         self.height_mm10(a).abs_diff(self.height_mm10(b)) <= self.step_mm10() as u64
     }

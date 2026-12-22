@@ -5,7 +5,7 @@ use crate::dungeon::{
 };
 use crate::layout::SurfaceRef;
 use crate::metrics::Dimensions;
-use crate::spatial::{Cell, Edge, Side};
+use crate::spatial::{Cell, Edge, Elevation, Side};
 use collision::Solids;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -146,6 +146,8 @@ pub struct StairFlight {
 pub struct CompiledMap {
     floors: Chunked<NodeId, Cell>,
     dimensions: Dimensions,
+    ordinary_step_mm: u32,
+    over_limit_steps: BTreeSet<(NodeId, u8)>,
     subdivisions: u16,
     ramps: BTreeMap<NodeId, Ramp>,
     profiles: profile::Profiles,
@@ -324,10 +326,36 @@ impl StairPlan {
     }
 }
 
+/// Exact 0.7 on the native Elevation toolbar (100 ticks per displayed unit).
+pub const DEFAULT_ORDINARY_STEP_TICKS: u32 = 70;
+
 impl Dungeon {
     pub fn compile(&self) -> CompiledMap {
+        // An exact tick is elevation_mm / 10 mm. Seventy ticks is integral in mm.
+        self.compile_with_ordinary_step_mm(
+            self.dimensions().elevation_mm * DEFAULT_ORDINARY_STEP_TICKS / 10,
+        )
+    }
+
+    /// Compile with an explicit physical limit on ordinary neighbor admission.
+    ///
+    /// This does not alter authored Dimensions, actual support-transfer limits,
+    /// legacy stair risers, or the subsequent physical clearance verdict.
+    pub fn compile_with_ordinary_step_mm(&self, ordinary_step_mm: u32) -> CompiledMap {
         let dimensions = self.dimensions();
+        // Retain marked flights' existing structural routes until retirement.
+        // A newly eligible pair must not add a parallel ordinary link on top of
+        // its flight; historically eligible pairs keep their existing behavior.
+        let marked_pairs: BTreeSet<_> = self
+            .stair_runs()
+            .iter()
+            .flat_map(|id| {
+                let t = self.transitions()[id];
+                [(t.from, t.to), (t.to, t.from)]
+            })
+            .collect();
         let mut links = BTreeMap::new();
+        let mut over_limit_steps = BTreeSet::new();
         let mut boundaries = Vec::new();
         let mut generated_walls = BTreeMap::new();
         let mut stepped_faces = Vec::new();
@@ -365,13 +393,26 @@ impl Dungeon {
             for side in Side::ALL {
                 let edge = cell.edge(side);
                 let boundary = self.boundaries().get(&edge);
-                let candidates = cell
-                    .neighbor(side)
+                let adjacent = cell.neighbor(side);
+                let mut candidates = adjacent
                     .into_iter()
-                    .flat_map(|n| self.within_step(n));
+                    .flat_map(|n| self.within_step(n, ordinary_step_mm))
+                    .peekable();
+                // A neighboring column with only out-of-range heights is
+                // distinct from empty space. Record that before face rules,
+                // marked-flight precedence, or physical checks filter links.
+                if candidates.peek().is_none() && adjacent.is_some_and(|n| self.has_floor_column(n))
+                {
+                    over_limit_steps.insert((from, side.heading().index()));
+                }
                 let mut joined = false;
                 let mut authored = boundary.is_some();
                 for (next, to) in candidates {
+                    if marked_pairs.contains(&(from, to))
+                        && !dimensions.allows_step(cell.level, next.level)
+                    {
+                        continue;
+                    }
                     // Each face of a step keeps its own record; a level edge has one.
                     let other = self.boundaries().get(&next.edge(side.opposite()));
                     authored |= other.is_some();
@@ -677,6 +718,8 @@ impl Dungeon {
         CompiledMap {
             floors: self.floors().clone(),
             dimensions,
+            ordinary_step_mm,
+            over_limit_steps,
             subdivisions: layout.subdivisions(),
             ramps: grades.ramps,
             profiles,
@@ -700,6 +743,22 @@ impl CompiledMap {
 
     pub fn dimensions(&self) -> Dimensions {
         self.dimensions
+    }
+
+    /// The compiled nominal rise limit, before face or physical-route checks.
+    pub fn allows_ordinary_step(&self, a: Elevation, b: Elevation) -> bool {
+        self.dimensions
+            .height_mm10(a)
+            .abs_diff(self.dimensions.height_mm10(b))
+            <= u64::from(self.ordinary_step_mm) * 10
+    }
+
+    /// The adjacent painted column exists, but no floor there is within the
+    /// nominal ordinary graph admission limit. This is not a physical verdict
+    /// and does not rule out authored transitions or report authored walls.
+    pub fn ordinary_rise_exceeded(&self, from: NodeId, side: Side) -> bool {
+        self.over_limit_steps
+            .contains(&(from, side.heading().index()))
     }
 
     /// Every authored boundary in edge order. An opening has no blocks.
