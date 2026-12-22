@@ -527,8 +527,8 @@ fn copied_text_reports_carried_portals_and_neutral_omissions() {
         "Copied 2 floors and 0 sides, plus 1 portal. Omitted 1 portal"
     );
     assert_eq!(
-        copied_text("Cut", 2, 0, 0, Some("2 portals")),
-        "Cut 2 floors and 0 sides. Omitted 2 portals"
+        copied_text("Copied", 3, 0, 2, Some("2 portals")),
+        "Copied 3 floors and 0 sides, plus 2 portals. Omitted 2 portals"
     );
 }
 
