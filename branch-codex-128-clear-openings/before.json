@@ -1,0 +1,12 @@
+{
+  "source_sha256": "ff45a98f967815eea9ac19b875a82ef49b7830229d271950c79ce11cdc555cdc",
+  "input_events": 0,
+  "window_px": [
+    1280,
+    720
+  ],
+  "scale": 1,
+  "png_sha256": "07ed440dffa0f02c2d1ece25f58ad4ea3ab581891bd0a07d3a4f072f8220c1c3",
+  "owned_processes_reaped": true,
+  "fixture_unchanged": true
+}

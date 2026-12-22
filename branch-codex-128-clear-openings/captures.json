@@ -1,0 +1,39 @@
+{
+  "captures_sha256": {
+    "00-open": "c978244622c8f14457f5d4f83a8a9f745a3aee2133c8c0638a817f3be44c7237",
+    "02-hover-shared": "6a586a25b9171f52978beb42fe47640f903bbb20ed4507a14257f254809de9df",
+    "05-clear-exterior": "38b1f3e7fcca6da1083fb7d1c1d4ad46e9f4e84dc8bd264f90226605d02ff742",
+    "06-undo": "21353eef304b967aba8f509a85db05898b46dff5992ceed01cc19283008102c8",
+    "07-redo": "38b1f3e7fcca6da1083fb7d1c1d4ad46e9f4e84dc8bd264f90226605d02ff742",
+    "reopened": "5afc7d7119b3b4c5fed975235638b33484542877f65780d37fd097b17a5426c5",
+    "pan": "57a718cb67cfccde7a60a7772d222263d9621b0199e2d278d7b9241fc2e59a85",
+    "zoom": "6edfdab5733924d9a506c72a45d5c2499b4253451df00d94b143e282f59b4eba",
+    "walk-through-gap": "e364fec9aa67578046f2ea19f9a52df4b905b12c33bb6370b38974dad17bd821"
+  },
+  "source_project_sha256": "ff45a98f967815eea9ac19b875a82ef49b7830229d271950c79ce11cdc555cdc",
+  "saved_project_sha256": "0b6b18932c4783fef2315f8df67f1a98a99be757e838c11be75e3fbee9e891bc",
+  "capture_fixture": "fresh synthetic four-tile sandbox",
+  "window_px": [
+    1280,
+    720
+  ],
+  "scale": 1,
+  "renderer": "Vulkan, Intel Iris Xe, Mesa 26.3.1",
+  "artist_capture_sequence": [
+    "pick",
+    "hover-shared",
+    "clear-shared",
+    "hover-exterior",
+    "clear-exterior",
+    "undo",
+    "redo",
+    "save",
+    "reopen",
+    "pan",
+    "zoom",
+    "play",
+    "turn",
+    "step"
+  ],
+  "owned_programs_closed": true
+}
