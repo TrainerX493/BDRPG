@@ -75,8 +75,8 @@ No connection from 1 to 5' archive 5 || return 1
 265 -> 242 via Walk
 242 -> 219 via Door(BoundaryId(1))
 219 -> 196 via Walk
-196 -> 173 via Transition(Stair)
-173 -> 196 via Transition(Stair)
+196 -> 173 via Walk
+173 -> 196 via Walk
 196 -> 219 via Walk
 219 -> 242 via Door(BoundaryId(1))
 242 -> 265 via Walk

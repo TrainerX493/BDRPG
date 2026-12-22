@@ -6,10 +6,7 @@ mod painted_perimeter;
 
 #[cfg(not(target_family = "wasm"))]
 fn lantern_abbey() -> bdrpg::dungeon::Dungeon {
-    use bdrpg::dungeon::{
-        Boundary, BoundaryId, BoundaryKind::*, Dungeon, Edit, NodeId, Transition, TransitionId,
-        TransitionKind,
-    };
+    use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind::*, Dungeon, Edit, NodeId};
     use bdrpg::spatial::{Cell, Side::*};
 
     const PLAN: [&[u8; 23]; 13] = [
@@ -64,23 +61,32 @@ fn lantern_abbey() -> bdrpg::dungeon::Dungeon {
         let id = BoundaryId(i as u64 + 1);
         edits.push(Edit::SetBoundary(floor, side, Boundary { id, kind }));
     }
-    for (id, from, to) in [(1, foot, landing), (2, landing, foot)] {
-        let id = TransitionId(id);
-        edits.push(Edit::AddTransition(Transition {
-            id,
-            from,
-            to,
-            kind: TransitionKind::Stair,
-        }));
-        edits.push(Edit::SetStairRun(id, true));
-    }
+    // The two intentional openings join the grades. Smooth the existing lower tile;
+    // the authored openings and ordinary neighbor graph remain responsible for passage.
+    edits.push(Edit::SetSmoothUphill(foot, true));
     let plan = Dungeon::default().edited(&edits).expect("valid abbey plan");
     painted_perimeter::with_authored_perimeter(&plan)
 }
 
 #[cfg(not(target_family = "wasm"))]
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+pub fn create_abbey(directory: &std::path::Path) -> Result<(), bdrpg::storage::CreateError> {
     use bdrpg::project::Project;
+    use bdrpg::storage::CreateError;
+
+    let mut project = Project::default();
+    project
+        .add_map("Lantern Abbey".into(), lantern_abbey())
+        .map_err(CreateError::NotCreated)?;
+    // Smooth needs cardinal v3. Publish a complete editable copy into a new directory,
+    // rather than pre-creating it or using the earlier, unmarked format.
+    let (_, warning) = project
+        .create_graded_copy(directory)
+        .map_err(CreateError::NotCreated)?;
+    warning.map_or(Ok(()), |err| Err(CreateError::CreatedButUnsynced(err)))
+}
+
+#[cfg(all(not(target_family = "wasm"), not(test)))]
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     use std::path::PathBuf;
 
     let mut args = std::env::args_os().skip(1);
@@ -88,10 +94,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err("Usage: demo_project NEW_DIR".into());
     };
     let directory = PathBuf::from(path);
-    let mut project = Project::default();
-    project.add_map("Lantern Abbey".into(), lantern_abbey())?;
-    std::fs::create_dir(&directory).map_err(|e| format!("{}: {e}", directory.display()))?;
-    project.save(&directory)?;
+    create_abbey(&directory).map_err(|err| format!("{}: {err}", directory.display()))?;
     println!("Created {} with map 1 (Lantern Abbey)", directory.display());
     Ok(())
 }
