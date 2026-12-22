@@ -1,0 +1,70 @@
+{
+  "title": "Start Preview with the lower camera (#314)",
+  "base": "master 94bec43",
+  "after": "i314-lower-camera-default 2aa7479",
+  "createdAt": "2026-12-22T19:33:26.383898+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "play",
+      "name": "play",
+      "note": "Lantern Abbey, first picture after Play in a fresh editor (crop of the Preview dock, 1366x768 at scale 1).",
+      "before": "before/play.png",
+      "after": "after/play.png",
+      "beforeSHA256": "1d92a990187b11dc4b731a7169973f9d52c7bef1d45d3616e1438450ba950b90",
+      "afterSHA256": "acec06bfdb9d04349764459ef2833cf3893b3442b5885b6bf57244775a45852d",
+      "identical": false,
+      "changedPercent": 19.35,
+      "diff": "diff/play.png"
+    },
+    {
+      "id": "at-a-wall",
+      "name": "at-a-wall",
+      "note": "Six steps in, facing a wall: the floor in front of it now shows (crop of the Preview dock, 1366x768 at scale 1).",
+      "before": "before/at-a-wall.png",
+      "after": "after/at-a-wall.png",
+      "beforeSHA256": "385d92d74ee341a8af8f1b54cb3c5624c9545ef24adb8ec10e36d71d12fc3976",
+      "afterSHA256": "e2bcef3e6f547c83900db5ea660a7c3be14df02e1fa736fd38c5cf6730ed4dfd",
+      "identical": false,
+      "changedPercent": 18.51,
+      "diff": "diff/at-a-wall.png"
+    },
+    {
+      "id": "up-a-ramp",
+      "name": "up-a-ramp",
+      "note": "Culvert Crossing, one step up the ramp at #157 (crop of the Preview dock, 1366x768 at scale 1).",
+      "before": "before/up-a-ramp.png",
+      "after": "after/up-a-ramp.png",
+      "beforeSHA256": "e0b1e042b14cdf38ba4e9076f5ab2c4920eed43e4e0f537dc913b6a1464c431a",
+      "afterSHA256": "70a037f116bd53ea748de0dc4aa7aaa12f93dc63e40c30c8d4736ef5d9ff15f6",
+      "identical": false,
+      "changedPercent": 24.31,
+      "diff": "diff/up-a-ramp.png"
+    },
+    {
+      "id": "checkbox",
+      "name": "checkbox",
+      "note": "The Preview menu before anything is clicked: unchecked before, checked after (crop of the Preview dock, 1366x768 at scale 1).",
+      "before": "before/checkbox.png",
+      "after": "after/checkbox.png",
+      "beforeSHA256": "bdcc437e919fc1375613ea32434977842fede9c5b9508a05371b93a283e3ffe6",
+      "afterSHA256": "6c6dbac615602e18755dd5c3f42a26b244efbee015f256f38d0886cabaaf8053",
+      "identical": false,
+      "changedPercent": 19.02,
+      "diff": "diff/checkbox.png"
+    },
+    {
+      "id": "window-at-1-5x",
+      "name": "window-at-1.5x",
+      "note": "Whole window on a 1366x768 display at scale 1.5.",
+      "before": "before/window-at-1-5x.png",
+      "after": "after/window-at-1-5x.png",
+      "beforeSHA256": "262c1041c5226a5ada9e7574739d5fc0babe9b6d4c8e6d4c0a0d5994c63c577f",
+      "afterSHA256": "69011af848b4496ccf44167918bfb0594105177b77f36dbe134efc2d08e087c7",
+      "identical": false,
+      "changedPercent": 2.02,
+      "diff": "diff/window-at-1-5x.png"
+    }
+  ]
+}
