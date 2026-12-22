@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Tests for tools/browser-scope.py: real commits in a scratch repository, and a stand-in for GitHub's API."""
+from contextlib import redirect_stdout
 import copy
 from datetime import datetime, timezone
 import importlib.util
+from io import StringIO
 from itertools import count
 import json
 import os
@@ -11,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 TOOL = Path(__file__).resolve().parents[1] / "tools/browser-scope.py"
 spec = importlib.util.spec_from_file_location("browser_scope", TOOL)
@@ -272,6 +275,7 @@ class DependencyMap(Base):
         self.assertRuns(self.pull({DOC: "new\n"}, base), r"root: \+ sub; links: \+ sub")
 
     def test_a_pull_request_cannot_change_its_own_rules(self):
+        self.assertRuns(self.pull({scope.MAP: "{}"}), "is not on the allowlist")
         # Each edit is allowed by the pull request's own refreshed map, and by nothing on master.
         for edit in ({"editor/app.js": "broken\n"}, {"editor/build.py": f"read {DOC}\n"}):
             with self.subTest(edit):
@@ -289,8 +293,10 @@ class DependencyMap(Base):
         self.assertRuns(self.after({"src/passage.rs": FILES["src/passage.rs"] * 2}), "repeated or reordered")
 
     def test_a_long_line_is_cut_in_the_reason(self):
-        out = self.decide(self.after({"tools/new.sh": "npx " + "x" * 10000}))
-        self.assertLess(len(out["reason"]), 400)
+        self.assertLess(len(self.decide(self.after({"tools/new.sh": "npx " + "x" * 10000}))["reason"]), 400)
+        base = self.with_map(self.commit({"tools/new.sh": "npx " + "x" * 10000}, [self.master]))
+        base = self.commit({"tools/new.sh": None}, [base])
+        self.assertRegex(self.decide(self.pull({DOC: "new\n"}, base))["reason"], "^.{,400}$")
 
     def test_a_missing_or_broken_map_runs(self):
         self.assertRuns(self.after({scope.MAP: None}), "master has no dependency map")
@@ -299,6 +305,8 @@ class DependencyMap(Base):
     def test_a_replay_may_be_older_than_the_map(self):
         event = self.after({scope.MAP: None})
         self.assertIn("not checked", self.assertSkips(event, replay={"allow": [DOC]})["map"])
+        # One that isn't older is checked as usual.
+        self.assertRuns(self.after({".npmrc": "\n"}), "map needs review", replay={"allow": [DOC]})
 
 
 class Checkout(Base):
@@ -389,7 +397,7 @@ class Report(Base):
                                       run | {"id": 3, "event": "push"}, run | {"id": 4, "conclusion": "cancelled"},
                                       run | {"id": 5, "event": "schedule"}, run | {"id": 6}]}
         if f"/{scope.SHADOW}/runs" in path:
-            return {"workflow_runs": [run | {"id": 10 + n} for n in range(len(self.records))]}
+            return {"workflow_runs": [run | {"id": 10 + n} for n in range(len(self.records) + 1)]}
         if path.endswith("/logs"):
             job = path.split("/")[-2]
             if raw and job.startswith("shadow"):
@@ -399,7 +407,7 @@ class Report(Base):
             tested = self.tested if job.endswith(f"-{len(self.attempts)}") else "0" * 40
             return ("2026-12-22T12:00:00.1Z [command]/usr/bin/git log -1 --format=%H\n"
                     f"2026-12-22T12:00:00.2Z {tested}\n")
-        if "/runs/6/jobs" in path:
+        if "/runs/6/jobs" in path or f"/runs/{10 + len(self.records)}/jobs" in path:
             return {"jobs": []}
         for n in range(len(self.records)):
             if f"/runs/{10 + n}/jobs" in path:
@@ -437,6 +445,9 @@ class Report(Base):
         rows = self.rows()
         self.assertEqual([scope.missed(row) for row in rows], [False, True, False])
         self.assertIn("tests failed): 1. Unproven (would skip, but they never finished): 0.", scope.render(rows))
+        for found, status in ((rows, 1), (rows[:1], 0)):
+            with patch.object(scope, "collect", return_value=found), redirect_stdout(StringIO()):
+                self.assertEqual(scope.main(["report"]), status)
 
     def test_browser_tests_that_never_finished_prove_nothing(self):
         for result in ("skipped", "cancelled"):
@@ -444,6 +455,7 @@ class Report(Base):
                 self.attempts = [("success", "success", result)]
                 rows = self.rows()
                 self.assertFalse(any(map(scope.missed, rows)))
+                self.assertEqual(rows[1]["tests"], None if result == "skipped" else 3)
                 self.assertIn("tests failed): 0. Unproven (would skip, but they never finished): 1.",
                               scope.render(rows))
 

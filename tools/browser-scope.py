@@ -253,7 +253,7 @@ def observe(api, repository, run):
 
     def spent(name):
         step = steps.get(name)
-        return seconds(step["started_at"], step["completed_at"]) if step else None
+        return seconds(step["started_at"], step["completed_at"]) if step and step["conclusion"] != "skipped" else None
 
     row = {"id": run["id"], "url": run["html_url"], "event": run["event"], "branch": run["head_branch"],
            "tip": run["head_sha"], "attempt": run["run_attempt"], "conclusion": job["conclusion"],
@@ -301,9 +301,9 @@ def collect(repo, api, repository, limit):
         shadow_runs = []
 
     def shadow(run):
-        [job] = api(f"repos/{repository}/actions/runs/{run['id']}/jobs")["jobs"]
-        return (run["event"], run["head_branch"], run["head_sha"]), recorded(
-            api(f"repos/{repository}/actions/jobs/{job['id']}/logs", raw=True))
+        jobs = api(f"repos/{repository}/actions/runs/{run['id']}/jobs")["jobs"]
+        return (run["event"], run["head_branch"], run["head_sha"]), jobs and recorded(
+            api(f"repos/{repository}/actions/jobs/{jobs[0]['id']}/logs", raw=True))
 
     with ThreadPoolExecutor(8) as pool:
         shadows = {}

@@ -55,7 +55,7 @@ The map can't see a script that finds a document without naming it, such as by l
 python3 -IB tools/browser-scope.py report --limit 200 --json rows.jsonl
 ```
 
-This needs `gh`, and reads the newest Verify runs with what really happened in them. It prints queue, setup, test and total times, setup failures, retries, why runs were predicted to run, and runs that tested an identical tree. Setup failures include those that a retry got past. Rows marked `live` use the prediction logged at the time. Rows marked `replayed` rebuild it from GitHub's records as of the job's start, and can't check a map older than itself. A **missed case** is a `would skip` whose browser tests failed in any attempt; the command then exits 1. A `would skip` whose browser tests never finished proves nothing, and is counted apart.
+This needs `gh`, and reads the newest Verify runs with what really happened in them. It prints queue, setup, test and total times, setup failures, retries, why runs were predicted to run, and runs that tested an identical tree. Setup failures include those that a retry got past. Rows marked `live` use the prediction logged at the time. Rows marked `replayed` rebuild it from GitHub's records as of the job's start, and use today's allowlist without the map check when master had no map yet. A **missed case** is a `would skip` whose browser tests failed in any attempt; the command then exits 1. A `would skip` whose browser tests never finished proves nothing, and is counted apart.
 
 The report has a cost: its job and tests use more runner time than skipping these four documents could save. It is for deciding #279, not for keeping. Once `report` covers about 300 live pull request runs, settle #279 or remove the workflow.
 

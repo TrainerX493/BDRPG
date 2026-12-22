@@ -271,8 +271,8 @@ id	event	branch	started_at	sha	tree	base	queue	total	npm	install	tests	attempt	s
 50580583690	push	p4/i125-elevation-precision	2026-12-20T04:24:35Z	d8fd7d633f4d	754ca96dce6c		2	118	1	29	2	1	0	success	success	replayed	would run	a branch push always runs
 50580347799	pull_request	test/227-mixed-atomic-no-op-history	2026-12-20T04:21:52Z	82852d3b46b2	125878f95f51	c46700d37056	1	110	1	19	2	1	0	success	success	replayed	would run	crates/editor-model/src/lib.rs is not on the allowlist
 50580344257	push	test/227-mixed-atomic-no-op-history	2026-12-20T04:21:51Z	4f7fbb4f75e2	125878f95f51		3	127	2	36	2	1	0	success	success	replayed	would run	a branch push always runs
-50580104040	pull_request	test/227-mixed-atomic-no-op-history	2026-12-20T04:19:09Z	8370e25fc7d7	cc8829330b8e	c46700d37056	2	24	0	0	0	1	0	failure	skipped	replayed	would run	crates/editor-model/src/lib.rs is not on the allowlist
-50580101307	push	test/227-mixed-atomic-no-op-history	2026-12-20T04:19:07Z	a1c496894b95	cc8829330b8e		2	20	0	0	0	1	0	failure	skipped	replayed	would run	a branch push always runs
+50580104040	pull_request	test/227-mixed-atomic-no-op-history	2026-12-20T04:19:09Z	8370e25fc7d7	cc8829330b8e	c46700d37056	2	24				1	0	failure	skipped	replayed	would run	crates/editor-model/src/lib.rs is not on the allowlist
+50580101307	push	test/227-mixed-atomic-no-op-history	2026-12-20T04:19:07Z	a1c496894b95	cc8829330b8e		2	20				1	0	failure	skipped	replayed	would run	a branch push always runs
 50579920904	push	master	2026-12-20T04:17:00Z	c46700d37056	a6fe3b886e92		2	134	3	19	3	1	0	success	success	replayed	would run	master always runs
 50579652663	pull_request	test/162-authored-wall-grazing-standing	2026-12-20T04:13:58Z	4338bb8ce862	a6fe3b886e92	e433aff40c19	1	116	3	17	3	1	0	success	success	replayed	would run	docs/reviews/I162-WALL-GRAZING.md is not on the allowlist
 50579649251	push	test/162-authored-wall-grazing-standing	2026-12-20T04:13:56Z	3c6fd35ba143	a6fe3b886e92		2	101	2	15	2	1	0	success	success	replayed	would run	a branch push always runs
@@ -346,8 +346,8 @@ id	event	branch	started_at	sha	tree	base	queue	total	npm	install	tests	attempt	s
 50560667830	push	p4/i125-elevation-precision	2026-12-20T00:41:14Z	7d685d50fecc	e08d332d1558		2	126	1	18	4	1	0	success	success	replayed	would run	a branch push always runs
 50559295575	pull_request	p4/comparison-overlay	2026-12-20T00:26:49Z	631bf9b3a9de	c0e17fa549a1	57676ee49b2c	2	124	2	32	2	1	0	success	success	replayed	would run	AGENTS.md is not on the allowlist
 50559290714	push	p4/comparison-overlay	2026-12-20T00:26:46Z	9388ac2115d4	c0e17fa549a1		2	124	1	18	3	1	0	success	success	replayed	would run	a branch push always runs
-50558342272	push	p4/comparison-overlay	2026-12-20T00:16:24Z	75568fe25ccb	3553813f1c7c		1	27	0	0	0	1	0	failure	skipped	replayed	would run	a branch push always runs
-50558332853	pull_request	p4/comparison-overlay	2026-12-20T00:16:19Z	a3edf0a4e8d1	3553813f1c7c	57676ee49b2c	3	21	0	0	0	1	0	failure	skipped	replayed	would run	AGENTS.md is not on the allowlist
+50558342272	push	p4/comparison-overlay	2026-12-20T00:16:24Z	75568fe25ccb	3553813f1c7c		1	27				1	0	failure	skipped	replayed	would run	a branch push always runs
+50558332853	pull_request	p4/comparison-overlay	2026-12-20T00:16:19Z	a3edf0a4e8d1	3553813f1c7c	57676ee49b2c	3	21				1	0	failure	skipped	replayed	would run	AGENTS.md is not on the allowlist
 50544840284	push	master	2026-12-19T21:57:54Z	57676ee49b2c	c1a5e2a5b4cd		3	122	2	30	2	1	0	success	success	replayed	would run	master always runs
 50544577156	pull_request	test/i162-smooth-side-landing	2026-12-19T21:55:03Z	20a5924c5334	c1a5e2a5b4cd	8399cfd787e3	2	104	1	17	3	1	0	success	success	replayed	would run	docs/reviews/I162-PITCH-SIDE-LANDING.md is not on the allowlist
 50544560321	push	test/i162-smooth-side-landing	2026-12-19T21:54:52Z	deb35344637c	c1a5e2a5b4cd		2	127	2	19	3	1	0	success	success	replayed	would run	a branch push always runs
@@ -369,8 +369,8 @@ id	event	branch	started_at	sha	tree	base	queue	total	npm	install	tests	attempt	s
 50540366850	push	master	2026-12-19T21:12:43Z	4f914ff175db	5904609bb38a		2	127	2	20	3	1	0	success	success	replayed	would run	master always runs
 50539886915	pull_request	test/i162-portal-walk	2026-12-19T21:08:03Z	406a09c792b2	5904609bb38a	5e1615ac3793	3	134	2	20	3	1	0	success	success	replayed	would run	docs/reviews/I162-PORTAL-WALK.md is not on the allowlist
 50539880855	push	test/i162-portal-walk	2026-12-19T21:07:58Z	531087ad9d98	5904609bb38a		1	123	1	19	2	1	0	success	success	replayed	would run	a branch push always runs
-50539493314	pull_request	test/i162-portal-walk	2026-12-19T21:04:12Z	e9b9457eb3b6	a93a22292299	5e1615ac3793	2	24	0	0	0	1	0	failure	skipped	replayed	would run	docs/reviews/I162-PORTAL-WALK.md is not on the allowlist
-50539471666	push	test/i162-portal-walk	2026-12-19T21:04:00Z	39302852344e	a93a22292299		2	23	0	0	0	1	0	failure	skipped	replayed	would run	a branch push always runs
+50539493314	pull_request	test/i162-portal-walk	2026-12-19T21:04:12Z	e9b9457eb3b6	a93a22292299	5e1615ac3793	2	24				1	0	failure	skipped	replayed	would run	docs/reviews/I162-PORTAL-WALK.md is not on the allowlist
+50539471666	push	test/i162-portal-walk	2026-12-19T21:04:00Z	39302852344e	a93a22292299		2	23				1	0	failure	skipped	replayed	would run	a branch push always runs
 50536402606	push	master	2026-12-19T20:32:52Z	5e1615ac3793	9ecf373a22e1		2	82	0	13	2	1	0	success	success	replayed	would run	master always runs
 50534400354	pull_request	fix/i231-clean-scratch-worktrees	2026-12-19T20:13:12Z	6f1a662f2d54	9ecf373a22e1	1e7e8387d44f	2	132	2	39	2	1	0	success	success	replayed	would run	docs/development/WORKFLOW.md is not on the allowlist
 50534397055	push	fix/i231-clean-scratch-worktrees	2026-12-19T20:13:09Z	062decf7b546	9ecf373a22e1		1	86	1	13	2	1	0	success	success	replayed	would run	a branch push always runs
@@ -416,8 +416,8 @@ id	event	branch	started_at	sha	tree	base	queue	total	npm	install	tests	attempt	s
 50337746261	push	p3/i121-preview-survives-edits	2026-12-18T16:25:27Z	4b1e4ad587c4	0cdade271f31		1	115	1	30	3	1	0	success	success	replayed	would run	a branch push always runs
 50337685400	pull_request	p3/i121-preview-survives-edits	2026-12-18T16:25:09Z	ccb3755edae7	5b5100b0ce75	55c12ef9c980	2	124	2	32	3	1	0	success	success	replayed	would run	desktop/src/canvas.rs is not on the allowlist
 50337675140	push	p3/i121-preview-survives-edits	2026-12-18T16:25:06Z	cde70cab1483	57d228b11efa		2	97	2	16	2	1	0	success	success	replayed	would run	a branch push always runs
-50337169100	pull_request	verification/i161-atomic-noop-preserves-redo	2026-12-18T16:22:28Z	29aef15eeb7a	53e355bf1650	55c12ef9c980	2	19	0	0	0	1	0	failure	skipped	replayed	would run	docs/reviews/I161-ATOMIC-NET-ZERO-BATCH.md is not on the allowlist
-50337141604	push	verification/i161-atomic-noop-preserves-redo	2026-12-18T16:22:20Z	3c1372d0b8d0	53e355bf1650		2	22	0	0	0	1	0	failure	skipped	replayed	would run	a branch push always runs
+50337169100	pull_request	verification/i161-atomic-noop-preserves-redo	2026-12-18T16:22:28Z	29aef15eeb7a	53e355bf1650	55c12ef9c980	2	19				1	0	failure	skipped	replayed	would run	docs/reviews/I161-ATOMIC-NET-ZERO-BATCH.md is not on the allowlist
+50337141604	push	verification/i161-atomic-noop-preserves-redo	2026-12-18T16:22:20Z	3c1372d0b8d0	53e355bf1650		2	22				1	0	failure	skipped	replayed	would run	a branch push always runs
 50335592827	push	master	2026-12-18T16:14:30Z	55c12ef9c980	38a057b6a67e		3	114	2	24	3	1	0	success	success	replayed	would run	master always runs
 50331633065	pull_request	p3/i121-preview-survives-edits	2026-12-18T15:53:35Z	6ff3799cf4e4	521e83dd3d43	14d54e2142f4	2	92	1	15	3	1	0	success	success	replayed	would run	desktop/src/canvas.rs is not on the allowlist
 50331621516	push	p3/i121-preview-survives-edits	2026-12-18T15:53:31Z	060484730824	45285edc54b7		1	90	1	15	2	1	0	success	success	replayed	would run	a branch push always runs
@@ -455,8 +455,8 @@ id	event	branch	started_at	sha	tree	base	queue	total	npm	install	tests	attempt	s
 50261178490	push	master	2026-12-18T08:55:24Z	a67690423a8c	1190beb3d761		2	121	1	35	2	1	0	success	success	replayed	would run	master always runs
 50260289676	pull_request	verification/i161-d2-disjoint-equal	2026-12-18T08:49:34Z	0bc80403bd1a	1190beb3d761	d395f0b3f6b2	1	123	3	33	3	1	0	success	success	replayed	would run	crates/editor-model/tests/d2_disjoint_equal.rs is not on the allowlist
 50260282844	push	verification/i161-d2-disjoint-equal	2026-12-18T08:49:32Z	aa94ed475c01	1190beb3d761		2	111	1	27	2	1	0	success	success	replayed	would run	a branch push always runs
-50259261840	pull_request	verification/i161-d2-disjoint-equal	2026-12-18T08:42:49Z	c01f5c68195a	586ef66ad1f6	d395f0b3f6b2	3	31	0	0	0	1	0	failure	skipped	replayed	would run	crates/editor-model/tests/d2_disjoint_equal.rs is not on the allowlist
-50259253242	push	verification/i161-d2-disjoint-equal	2026-12-18T08:42:45Z	5f81338f865b	586ef66ad1f6		2	30	0	0	0	1	0	failure	skipped	replayed	would run	a branch push always runs
+50259261840	pull_request	verification/i161-d2-disjoint-equal	2026-12-18T08:42:49Z	c01f5c68195a	586ef66ad1f6	d395f0b3f6b2	3	31				1	0	failure	skipped	replayed	would run	crates/editor-model/tests/d2_disjoint_equal.rs is not on the allowlist
+50259253242	push	verification/i161-d2-disjoint-equal	2026-12-18T08:42:45Z	5f81338f865b	586ef66ad1f6		2	30				1	0	failure	skipped	replayed	would run	a branch push always runs
 50259055467	pull_request	issue-76-shard-mutants	2026-12-18T08:41:26Z	f16b94525c75	6d21e42e218c	d395f0b3f6b2	2	121	1	22	3	1	0	success	success	replayed	would run	.github/workflows/mutants.yml is not on the allowlist
 50258987354	push	issue-76-shard-mutants	2026-12-18T08:40:59Z	bc83d36f21e7	0b4b2cf917a7		2	102	2	21	3	1	0	success	success	replayed	would run	a branch push always runs
 50256778910	push	master	2026-12-18T08:26:22Z	d395f0b3f6b2	9e7dca259d00		2	128	3	20	3	1	0	success	success	replayed	would run	master always runs
@@ -578,8 +578,8 @@ id	event	branch	started_at	sha	tree	base	queue	total	npm	install	tests	attempt	s
 50132817835	push	master	2026-12-17T19:00:36Z	9a40bd5a2dc1	de6492365583		2	122	2	20	3	1	0	success	success	replayed	would run	master always runs
 50131741563	pull_request	test/i161-keep-peer-redo	2026-12-17T18:55:07Z	b21759271c96	de6492365583	e0369c1333af	2	102	1	18	2	1	0	success	success	replayed	would run	crates/editor-model/src/lib.rs is not on the allowlist
 50131729169	push	test/i161-keep-peer-redo	2026-12-17T18:55:03Z	c5ad0e281897	de6492365583		1	93	1	17	2	1	0	success	success	replayed	would run	a branch push always runs
-50131368922	pull_request	test/i161-keep-peer-redo	2026-12-17T18:53:13Z	eac40377b7f6	86f29dc9a535	e0369c1333af	2	18	0	0	0	1	0	failure	skipped	replayed	would run	crates/editor-model/src/lib.rs is not on the allowlist
-50131355650	push	test/i161-keep-peer-redo	2026-12-17T18:53:09Z	9e860895bcfa	86f29dc9a535		2	19	0	0	0	1	0	failure	skipped	replayed	would run	a branch push always runs
+50131368922	pull_request	test/i161-keep-peer-redo	2026-12-17T18:53:13Z	eac40377b7f6	86f29dc9a535	e0369c1333af	2	18				1	0	failure	skipped	replayed	would run	crates/editor-model/src/lib.rs is not on the allowlist
+50131355650	push	test/i161-keep-peer-redo	2026-12-17T18:53:09Z	9e860895bcfa	86f29dc9a535		2	19				1	0	failure	skipped	replayed	would run	a branch push always runs
 50131222435	push	master	2026-12-17T18:52:29Z	e0369c1333af	181f9747e198		2	366	2	295	2	1	0	success	success	replayed	would run	master always runs
 50129961872	pull_request	test/i162-raw-flat-collision-inputs	2026-12-17T18:46:08Z	6acb104ba624	181f9747e198	a7a355040e74	2	122	3	36	2	1	0	success	success	replayed	would run	docs/reviews/I162-RAW-FLAT-COLLISION-INPUTS.md is not on the allowlist
 50129947571	push	test/i162-raw-flat-collision-inputs	2026-12-17T18:46:04Z	54479f72a8fc	181f9747e198		2	119	2	35	2	1	0	success	success	replayed	would run	a branch push always runs

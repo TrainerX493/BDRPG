@@ -49,6 +49,12 @@ swaps += [
     ("item[:200]}\" for item in new", "item}\" for item in new"),
     ('":!docs/reviews/evidence", ', '":!docs/reviews/evidence", ":!verification", '),
     ("    if not jobs:", "    if False:"),
+    # The R1c reviewer's.
+    ("        if reviewed:\n", "        if reviewed and not replay:\n"),
+    ("need(path in allow,", "need(path in [*allow, MAP],"),
+    ('- {item[:200]}"', '- {item}"'),
+    ("return 1 if any(map(missed, rows)) else 0", "return 0"),
+    ("jobs and recorded(", "recorded("),
     ('parse_time(row["started_at"]), replay', "datetime.now(timezone.utc), replay"),
     ('"failure" if "failure" in results else results[-1]', "results[-1]"),
     ("for attempt in attempts for name in SETUP", "for attempt in attempts[-1:] for name in SETUP"),
