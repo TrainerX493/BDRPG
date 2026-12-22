@@ -1,0 +1,27 @@
+# A shadow report for #278: it predicts whether the run of verify.yml started by the same event
+# needs its browser steps, and logs why. It changes no other check, and verify.yml never reads it.
+# See docs/development/BROWSER-SCOPE.md.
+name: browser scope (shadow)
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  scope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # Two commits deep, so a pull request's merge commit comes with the master commit it is based on.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      - continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -IB tools/browser-scope.py classify

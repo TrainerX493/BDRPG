@@ -1,0 +1,429 @@
+#!/usr/bin/env python3
+"""Tests for tools/browser-scope.py: real commits in a scratch repository, and a stand-in for GitHub's API."""
+import copy
+from datetime import datetime, timezone
+import importlib.util
+from itertools import count
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+TOOL = Path(__file__).resolve().parents[1] / "tools/browser-scope.py"
+spec = importlib.util.spec_from_file_location("browser_scope", TOOL)
+scope = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(scope)
+
+DOC, LEDGER = "docs/FORMAL-VERIFICATION.md", "docs/reviews/I162-PRODUCTION-COVERAGE.md"
+REPOSITORY = "owner/repo"
+IDS = count(100)
+NOW = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)
+FILES = {
+    DOC: "proofs\n", LEDGER: "coverage\n", "docs/UI.md": "layout\n", "README.md": "readme\n",
+    ".cargo/mutants.toml": "", ".github/workflows/verify.yml": "- run: npx playwright test\n",
+    "Cargo.toml": "[package]\n", "Cargo.lock": "", "rust-toolchain.toml": 'channel = "1.0.0"\n',
+    "editor/build.py": "page\n", "editor/app.js": "draw()\n", "src/passage.rs": "// See docs/FORMAL-VERIFICATION.md\n",
+    "package.json": "{}\n", "package-lock.json": "{}\n", "playwright.config.mjs": "\n",
+    "tests/browser/workshop.spec.mjs": "\n", "tools/verify.sh": "python3 editor/build.py\n",
+    "verification/passage-cases.json": "[]\n",
+}
+ENV = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull,
+       **{f"GIT_{who}_{what}": value for who in ("AUTHOR", "COMMITTER")
+          for what, value in (("NAME", "Test"), ("EMAIL", "test@example.invalid"), ("DATE", "2026-12-22T00:00:00Z"))}}
+
+
+class Base(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.dir = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.dir.cleanup)
+        cls.path = Path(cls.dir.name) / "repo"
+        cls.path.mkdir()
+        cls.repo = scope.Repo(cls.path)
+        cls.git("init", "-q", "-b", "master")
+        cls.master = cls.with_map(cls.commit(FILES))
+
+    @classmethod
+    def git(cls, *args, text=None):
+        return subprocess.run(["git", "-C", str(cls.path), *args], input=text, capture_output=True, check=True,
+                              text=True, env=ENV).stdout.strip()
+
+    @classmethod
+    def commit(cls, changes, parents=(), mode="100644"):
+        """Commit `changes` (path to text, or None to delete) on top of the first parent."""
+        stream = ["feature done", "commit refs/heads/scratch", "mark :1",
+                  "committer Test <test@example.invalid> 0 +0000", "data 0"]
+        stream += [f"{'merge' if i else 'from'} {parent}" for i, parent in enumerate(parents)]
+        for path, text in changes.items():
+            # A quoted path may hold a newline.
+            stream += [f"D {json.dumps(path)}"] if text is None else [
+                f"M {mode} inline {json.dumps(path)}", f"data {len(text.encode())}", text]
+        text = "\n".join([*stream, "get-mark :1", "reset refs/heads/scratch", "from " + "0" * 40, "", "done", ""])
+        return cls.git("fast-import", "--quiet", "--force", text=text)
+
+    @classmethod
+    def with_map(cls, commit):
+        """`commit` with a freshly reviewed map."""
+        reviewed = scope.current_map(cls.repo, cls.commit({scope.MAP: "{}"}, [commit]), [DOC, LEDGER])
+        return cls.commit({scope.MAP: json.dumps(reviewed)}, [commit])
+
+    def setUp(self):
+        self.runs = {self.master: [self.verify_run(self.master)]}
+
+    def verify_run(self, sha, branch="master", **job):
+        job = {"name": "verify", "conclusion": "success", "completed_at": "2026-12-22T11:00:00Z",
+               "steps": [{"name": scope.TEST, "conclusion": "success"}]} | job
+        return {"id": next(IDS), "head_sha": sha, "event": "push", "head_branch": branch,
+                "head_repository": {"full_name": REPOSITORY}, "jobs": [job]}
+
+    def api(self, path):
+        if "/workflows/" in path:
+            sha = path.split("head_sha=")[1].split("&")[0]
+            return {"workflow_runs": copy.deepcopy(self.runs.get(sha, []))}
+        [run] = [run for runs in self.runs.values() for run in runs if f"/runs/{run['id']}/jobs" in path]
+        return {"jobs": run["jobs"]}
+
+    def event(self, name="pull_request", **fields):
+        return {"name": name, "repository": REPOSITORY, "default_branch": "master"} | fields
+
+    def pull(self, changes, base=None, **options):
+        """The event for a pull request that makes `changes` on `base`."""
+        base = base or self.master
+        head = self.commit(changes, [base], **options)
+        return self.event(ref="refs/pull/5/merge", sha=self.merge(base, head), head=head, base_ref="master")
+
+    def merge(self, *parents):
+        return self.git("commit-tree", f"{parents[-1]}^{{tree}}", "-m", "m", *(a for p in parents for a in ("-p", p)))
+
+    def push(self, changes, **fields):
+        """The event for a push of one commit to a branch whose earlier tip passed Verify."""
+        before = self.commit({"src/passage.rs": "// changed\n"}, [self.master])
+        before = self.with_map(before)
+        sha = self.commit(changes, [before])
+        self.runs[before] = [self.verify_run(before, "topic")]
+        return self.event("push", ref="refs/heads/topic", sha=sha, before=before, after=sha, forced=False) | fields
+
+    def decide(self, event, repo=None, **options):
+        return scope.decide(repo or self.repo, self.api, event, NOW, **options)
+
+    def assertRuns(self, event, reason, **options):
+        out = self.decide(event, **options)
+        self.assertEqual(out["prediction"], "would run", out)
+        self.assertRegex(out["reason"], reason)
+
+    def assertSkips(self, event, **options):
+        out = self.decide(event, **options)
+        self.assertEqual(out["prediction"], "would skip", out)
+        return out
+
+
+class Changes(Base):
+    def test_edits_to_allowlisted_documents_would_skip(self):
+        out = self.assertSkips(self.pull({DOC: "new\n", LEDGER: "new\n"}))
+        self.assertEqual((out["base"], out["changed"], out["baseline"]),
+                         (self.master, 2, self.runs[self.master][0]["id"]))
+        self.assertSkips(self.push({DOC: "new\n"}))
+
+    def test_everything_that_reaches_the_browser_step_runs(self):
+        for path in FILES.keys() - {DOC, LEDGER}:
+            with self.subTest(path):
+                # An inert edit beside it doesn't hide it.
+                self.assertRuns(self.pull({path: "changed\n", DOC: "new\n"}), "is not on the allowlist")
+
+    def test_new_files_and_generated_inputs_run(self):
+        for path in ("editor/generated.js", "docs/reviews/I300.md", "target/Passage Workshop.html",
+                     "docs/FORMAL-VERIFICATION.md.txt", "docs/formal-verification.md", "a\nb.md", scope.MAP + "x"):
+            with self.subTest(path):
+                self.assertRuns(self.pull({path: "x\n"}), "is not on the allowlist")
+
+    def test_deleted_and_renamed_documents_run(self):
+        self.assertRuns(self.pull({DOC: None}), "was not simply edited")
+        self.assertRuns(self.pull({DOC: None, "docs/PROOFS.md": FILES[DOC]}), "(not on the|not simply)")
+        self.assertRuns(self.pull({LEDGER: None, DOC: FILES[LEDGER]}), "was not simply edited")
+
+    def test_an_allowlisted_document_that_appears_runs(self):
+        base = self.commit({DOC: None}, [self.master])
+        self.runs[base] = [self.verify_run(base)]
+        self.assertRuns(self.pull({DOC: "back\n"}, base), "was not simply edited")
+
+    def test_a_changed_mode_runs(self):
+        self.assertRuns(self.pull({DOC: "new\n"}, mode="100755"), "was not simply edited")
+        self.assertRuns(self.pull({DOC: "../editor/app.js"}, mode="120000"), "was not simply edited")
+
+    def test_an_unchanged_tree_runs(self):
+        self.assertRuns(self.pull({}), "no file changed")
+
+
+class Events(Base):
+    def test_master_always_runs(self):
+        self.assertRuns(self.push({DOC: "new\n"}, ref="refs/heads/master"), "master always runs")
+
+    def test_pushes_without_a_known_predecessor_run(self):
+        for fields, reason in (({"before": "0" * 40}, "a new branch"), ({"before": None}, "a new branch"),
+                               ({"forced": True}, "forced push"), ({"forced": None}, "forced push"),
+                               ({"after": self.master}, "not the one tested"),
+                               ({"ref": "refs/tags/v1"}, "not a branch push"),
+                               ({"before": "1" * 40}, "is unavailable")):
+            with self.subTest(fields):
+                self.assertRuns(self.push({DOC: "new\n"}, **fields), reason)
+
+    def test_other_events_run(self):
+        event = self.pull({DOC: "new\n"})
+        for name in ("workflow_dispatch", "schedule", "merge_group", "pull_request_target"):
+            with self.subTest(name):
+                self.assertRuns(event | {"name": name}, "unsupported event")
+
+    def test_a_pull_request_must_be_tested_as_its_own_merge_into_master(self):
+        event = self.pull({DOC: "new\n"})
+        head = event["head"]
+        self.assertRuns(event | {"sha": head}, "not the merge")
+        self.assertRuns(event | {"head": self.master}, "not the merge")
+        self.assertRuns(event | {"sha": self.merge(self.master, self.commit({}, [head]), head)}, "not the merge")
+        self.assertRuns(event | {"base_ref": "topic"}, "not into master")
+        self.assertRuns(event | {"ref": "refs/heads/topic"}, "not a pull request's merge")
+
+    def test_an_incomplete_event_runs(self):
+        event = self.pull({DOC: "new\n"})
+        del event["head"]
+        self.assertRuns(event, "could not decide: KeyError")
+
+
+class Baseline(Base):
+    def setUp(self):
+        super().setUp()
+        self.pull_event = self.pull({DOC: "new\n"})
+
+    def assertBaselineRuns(self, reason, **changes):
+        run = self.verify_run(self.master)
+        for key, value in changes.items():
+            (run if key in run else run["jobs"][0])[key] = value
+        self.runs[self.master] = [run]
+        self.assertRuns(self.pull_event, reason)
+
+    def test_the_baseline_must_be_this_branchs_own_push_run(self):
+        for changes in ({"event": "pull_request"}, {"head_branch": "topic"}, {"head_sha": "1" * 40},
+                        {"head_repository": {"full_name": "fork/repo"}}):
+            with self.subTest(changes):
+                self.assertBaselineRuns("has no Verify push run", **changes)
+        self.runs = {}
+        self.assertRuns(self.pull_event, "has no Verify push run")
+
+    def test_the_baseline_must_have_finished_and_passed(self):
+        self.assertBaselineRuns("had not finished", completed_at=None, conclusion=None)
+        self.assertBaselineRuns("had not finished", completed_at="2026-12-22T12:00:01Z")
+        for conclusion in ("failure", "cancelled", "skipped", "timed_out"):
+            self.assertBaselineRuns("did not pass", conclusion=conclusion)
+        self.assertBaselineRuns("is unclear", jobs=[])
+
+    def test_the_baseline_must_have_run_the_browser_tests(self):
+        for steps in ([], [{"name": scope.TEST, "conclusion": "skipped"}],
+                      [{"name": "other", "conclusion": "success"}]):
+            self.assertBaselineRuns("did not run the browser tests", steps=steps)
+
+    def test_one_bad_run_of_the_baseline_is_enough_to_run(self):
+        bad = self.verify_run(self.master, conclusion="failure")
+        self.runs[self.master].append(bad)
+        self.assertRuns(self.pull_event, "did not pass")
+
+    def test_an_api_failure_runs(self):
+        def broken(path):
+            raise RuntimeError("HTTP 403")
+        out = scope.decide(self.repo, broken, self.pull_event, NOW)
+        self.assertEqual((out["prediction"], out["reason"]), ("would run", "could not decide: RuntimeError: HTTP 403"))
+
+
+class DependencyMap(Base):
+    def after(self, changes, **options):
+        """A document edit on a master commit whose map was not reviewed after `changes`."""
+        base = self.commit(changes, [self.master], **options)
+        self.runs[base] = [self.verify_run(base)]
+        return self.pull({DOC: "new\n"}, base)
+
+    def test_a_merged_change_to_how_the_browser_step_works_needs_review(self):
+        for changes, reason in (
+                ({"editor/build.py": "read docs\n"}, r"pinned: \+ editor/build.py"),
+                ({"tests/browser/docs.spec.mjs": "\n"}, r"pinned: \+ tests/browser/docs.spec.mjs"),
+                ({".cargo/config.toml": "\n"}, r"pinned: \+ .cargo/config.toml"),
+                ({".github/workflows/verify.yml": None}, r"pinned: - .github/workflows/verify.yml"),
+                ({"playwright.config.ts": "\n"}, r"root: \+ playwright.config.ts"),
+                ({".npmrc": "\n"}, r"root: \+ .npmrc"),
+                ({"src/passage.rs": 'include_str!("../docs/FORMAL-VERIFICATION.md")\n'},
+                 r"mentions: \+ src/passage.rs"),
+                ({"tools/verify.sh": "python3 editor/build.py\ncp x 'target/Passage Workshop.html'\n"},
+                 r"mentions: \+ tools/verify.sh"),
+                ({"src/new.rs": "// See docs/reviews/I162-PRODUCTION-COVERAGE.md\n"}, r"mentions: \+ src/new.rs")):
+            with self.subTest(changes):
+                self.assertRuns(self.after(changes), r"map needs review \(\d\): " + reason)
+        self.assertRuns(self.after({"editor/extra.js": "../docs/UI.md"}, mode="120000"),
+                        r"needs review \(1\): links: \+ editor/extra.js")
+
+    def test_other_merged_changes_do_not(self):
+        self.assertSkips(self.after({"editor/app.js": "paint()\n", "src/walk.rs": "fn walk() {}\n",
+                                     "docs/UI.md": "See FORMAL-VERIFICATION.md\n",
+                                     "docs/reviews/evidence/x/log.txt": "npx playwright\n"}))
+
+    def test_a_repeated_line_needs_review(self):
+        self.assertRuns(self.after({"src/passage.rs": FILES["src/passage.rs"] * 2}), "repeated or reordered")
+
+    def test_a_missing_or_broken_map_runs(self):
+        self.assertRuns(self.after({scope.MAP: None}), "has no dependency map")
+        self.assertRuns(self.after({scope.MAP: "{"}), "could not decide: JSONDecodeError")
+
+    def test_a_replay_may_be_older_than_the_map(self):
+        event = self.after({scope.MAP: None})
+        self.assertIn("not checked", self.assertSkips(event, replay={"allow": [DOC]})["map"])
+
+
+class Checkout(Base):
+    """`classify` in clones made the way actions/checkout makes them."""
+
+    def clone(self, event, depth=2):
+        ref = f"refs/test/{event['sha']}"
+        self.git("update-ref", ref, event["sha"])
+        self.git("config", "uploadpack.allowAnySHA1InWant", "true")
+        path = Path(tempfile.mkdtemp(dir=self.dir.name))
+        for args in (["init", "-q"], ["remote", "add", "origin", self.path.as_uri()],
+                     ["fetch", "-q", f"--depth={depth}", "origin", ref], ["checkout", "-q", "FETCH_HEAD"]):
+            subprocess.run(["git", "-C", str(path), *args], check=True, capture_output=True, env=ENV)
+        return path
+
+    def classify(self, event, path, payload=None):
+        payload = payload or {
+            "repository": {"default_branch": "master"}, "before": event.get("before"), "after": event.get("after"),
+            "forced": event.get("forced"),
+            "pull_request": {"head": {"sha": event.get("head")}, "base": {"ref": event.get("base_ref")}}}
+        file = Path(self.dir.name) / "event.json"
+        file.write_text(json.dumps(payload))
+        env = {"GITHUB_EVENT_PATH": str(file), "GITHUB_EVENT_NAME": event["name"], "GITHUB_REF": event["ref"],
+               "GITHUB_SHA": event["sha"], "GITHUB_REPOSITORY": REPOSITORY}
+        return scope.classify(env, scope.Repo(path), self.api, NOW)
+
+    def test_shallow_checkouts_are_enough(self):
+        for event in (self.pull({DOC: "new\n"}), self.push({DOC: "new\n"})):
+            for depth in (1, 2):
+                with self.subTest(event["name"], depth=depth):
+                    out = self.classify(event, self.clone(event, depth))
+                    self.assertEqual(out["prediction"], "would skip", out)
+                    self.assertEqual(out["decided_at"], "2026-12-22T12:00:00Z")
+
+    def test_a_missing_base_runs(self):
+        event = self.pull({DOC: "new\n"})
+        path = self.clone(event, depth=1)
+        subprocess.run(["git", "-C", str(path), "remote", "set-url", "origin", "/nowhere"], check=True)
+        self.assertRegex(self.classify(event, path)["reason"], "is unavailable")
+
+    def test_a_full_clone_stays_full(self):
+        event = self.push({DOC: "new\n"})
+        path = Path(tempfile.mkdtemp(dir=self.dir.name))
+        subprocess.run(["git", "clone", "-q", self.path.as_uri(), str(path)], capture_output=True, env=ENV)
+        self.git("config", "uploadpack.allowAnySHA1InWant", "true")
+        scope.Repo(path).fetch_one(event["sha"])
+        self.assertEqual(scope.Repo(path).git("rev-parse", "--is-shallow-repository"), "false\n")
+
+    def test_the_checkout_must_be_the_events_clean_commit(self):
+        event = self.pull({DOC: "new\n"})
+        path = self.clone(event)
+        (path / "extra").write_text("x")
+        self.assertEqual(self.classify(event, path)["reason"], "the checkout has changes")
+        self.assertRegex(self.classify(event | {"sha": self.master}, path)["reason"], "not the event's commit")
+
+    def test_an_unreadable_event_runs(self):
+        event = self.pull({DOC: "new\n"})
+        out = self.classify(event, self.clone(event), payload={"repository": {}})
+        self.assertEqual((out["prediction"], out["reason"]), ("would run", "could not read the event: KeyError"))
+
+
+class Report(Base):
+    """`report` on two runs of one tree: a push with a recorded prediction and a pull request without."""
+
+    def setUp(self):
+        super().setUp()
+        self.pull_event = self.pull({DOC: "new\n"})
+        self.browser, self.tested = "success", self.pull_event["sha"]
+
+    def github(self, path, raw=False):
+        sha = self.pull_event["sha"]
+        line = json.dumps({"sha": sha, "tree": "t", "prediction": "would run", "reason": "a new branch"})
+        if path.endswith("/jobs/1/logs") or path.endswith("/jobs/2/logs"):
+            return ("2026-12-22T12:00:00.1Z [command]/usr/bin/git log -1 --format=%H\n"
+                    f"2026-12-22T12:00:00.2Z {self.tested}\n")
+        if path.endswith("/jobs/3/logs"):
+            return f"2026-12-22T12:00:00Z ##[group]Run x\n2026-12-22T12:00:01.1Z {scope.MARK}{line}\n"
+        run = {"head_sha": self.pull_event["head"], "head_branch": "topic", "run_attempt": 1,
+               "conclusion": "success", "html_url": "https://example.invalid", "created_at": "2026-12-22T12:00:00Z"}
+        if f"/{scope.VERIFY}/runs?status" in path:
+            return {"workflow_runs": [run | {"id": 1, "event": "push"}, run | {"id": 2, "event": "pull_request"},
+                                      run | {"id": 4, "event": "push", "conclusion": "cancelled"}]}
+        if f"/{scope.SHADOW}/runs" in path:
+            return {"workflow_runs": [run | {"id": 3, "event": "push"}]}
+        if "/activity" in path:
+            entry = {"ref": "refs/heads/topic", "activity_type": "push", "timestamp": "2026-12-22T12:00:00Z",
+                     "before": self.pull_event["head"]}
+            if "after=c%3D" in path:
+                return "HTTP/2.0 200 OK\r\n\r\n" + json.dumps([entry | {"after": "b", "activity_type": "force_push"}])
+            link = '<https://api.github.com/x?per_page=100&after=c%3D>; rel="next"'
+            return f"HTTP/2.0 200 OK\r\nLink: {link}\r\n\r\n" + json.dumps([entry | {"after": "a"}])
+        for i in (1, 2, 3):
+            if f"/runs/{i}/jobs" in path:
+                at = "2026-12-22T12:00:{:02}Z".format
+                steps = [("Run npm ci", 40, 42, "success"), (scope.INSTALL, 42, 52, "success"),
+                         (scope.TEST, 52, 55, self.browser)]
+                return {"jobs": [{"id": i, "name": "verify", "created_at": at(0), "started_at": at(3),
+                                  "completed_at": at(59), "conclusion": self.browser, "steps": [
+                                      {"name": n, "started_at": at(a), "completed_at": at(b), "conclusion": c}
+                                      for n, a, b, c in steps]}]}
+        return self.api(path)
+
+    def rows(self):
+        return scope.collect(self.repo, self.github, REPOSITORY, 100)
+
+    def test_live_and_replayed_predictions_beside_real_results(self):
+        push, pull = self.rows()
+        self.assertEqual((push["source"], push["prediction"]), ("live", "would run"))
+        self.assertEqual((pull["source"], pull["prediction"], pull["browser"]), ("replayed", "would skip", "success"))
+        self.assertEqual([pull[k] for k in ("queue", "total", "npm", "install", "tests")], [3, 56, 2, 10, 3])
+        text = scope.render([push, pull | {"tree": "t"}])
+        self.assertIn("| pull_request | replayed | would skip | 1 | 3 | 56 | 2 | 10 | 3 | 0 | 0 |", text)
+        self.assertIn("Would skip: 1 runs, 15 s of browser steps in all.", text)
+        self.assertIn("did not pass): 0.", text)
+        self.assertIn("1 trees, 1 repeat runs, 56 s of job time, 15 s of it browser steps", text)
+
+    def test_a_run_that_cannot_be_rebuilt_would_run(self):
+        self.tested = "unknown"
+        self.assertEqual({(row["prediction"], row["reason"]) for row in self.rows()},
+                         {("would run", "the log does not name the tested commit")})
+        row = {"event": "push", "branch": "topic", "sha": self.pull_event["sha"], "started_at": "2026-12-22T12:00:00Z"}
+        out = scope.replay(self.repo, self.api, REPOSITORY, row, {}, [DOC])
+        self.assertEqual((out["prediction"], out["reason"]), ("would run", "no record of the push"))
+
+    def test_the_activity_log_is_read_back_to_the_oldest_run(self):
+        head = self.pull_event["head"]
+        got = scope.push_records(self.github, REPOSITORY, NOW)
+        self.assertEqual(got, {("refs/heads/topic", "a"): {"before": head, "forced": False},
+                               ("refs/heads/topic", "b"): {"before": head, "forced": True}})
+        self.assertEqual(len(scope.push_records(self.github, REPOSITORY, NOW.replace(day=23))), 1)
+
+    def test_a_failure_behind_a_would_skip_is_a_missed_case(self):
+        self.browser = "failure"
+        rows = self.rows()
+        self.assertEqual([scope.missed(row) for row in rows], [False, True])
+        self.assertIn("did not pass): 1.", scope.render(rows))
+
+
+class Command(unittest.TestCase):
+    def test_classify_always_reports_and_exits_cleanly(self):
+        with tempfile.TemporaryDirectory() as dir:
+            summary = Path(dir) / "summary.md"
+            done = subprocess.run([sys.executable, "-IB", str(TOOL), "classify"], capture_output=True, text=True,
+                                  env={"PATH": os.environ["PATH"], "GITHUB_STEP_SUMMARY": str(summary)})
+            self.assertEqual((done.returncode, done.stderr), (0, ""))
+            out = json.loads(done.stdout.removeprefix(scope.MARK))
+            self.assertEqual((out["prediction"], out["reason"]), ("would run", "could not read the event: KeyError"))
+            self.assertIn("would run", summary.read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()

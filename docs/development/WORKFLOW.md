@@ -98,11 +98,22 @@ Record this as a frontend syntax/type result only. Do not start Lean or use `--v
 
 Report the exact revision, whether the tree was dirty (and which patch was checked), commands, exit results and anything not run. If a pinned tool, cache, required target or guarded slot is unavailable, record the check as not run rather than installing, switching tools or running unguarded. A green preflight is early feedback, not a replacement for the full suite or GitHub Verify.
 
+### Browser tests before review
+
+When a change can reach the Workshop page or its browser tests ([what they depend on](BROWSER-SCOPE.md#what-the-browser-steps-depend-on)), run the existing browser tests on the exact commit you hand to the reviewer, from its clean worktree:
+
+```sh
+python3 editor/build.py && sha256sum "target/Passage Workshop.html"
+npm ci && npm run test:browser
+```
+
+This needs Playwright's Chromium, installed once as [below](#full-verification-suite). Report the commit, the page's hash and the result. If Chromium isn't available, record the browser tests as not run and why; the hosted ones in Verify are then the only browser check, so wait for them to pass on that commit. Either way they stay required.
+
 ## Full verification suite
 
-Run `tools/verify.sh` from any directory. It checks the pinned toolchain, the Bend proof-source bytes (without running BendTT) and formatting, then runs Clippy with `-D warnings` for the host and wasm32, the workspace tests in debug and release, the tests for the mutation-report summary (`tests/mutants-report.py`), the workshop build and Node tests, the README's `walk` routes and the `reachability` reports against their expected output, and the scratch-cleanup fixture test. It stops at the first failing step, names it and exits 1.
+Run `tools/verify.sh` from any directory. It checks the pinned toolchain, the Bend proof-source bytes (without running BendTT) and formatting, then runs Clippy with `-D warnings` for the host and wasm32, the workspace tests in debug and release, the tests for the mutation-report summary (`tests/mutants-report.py`) and the browser-scope report (`tests/browser-scope.py`), the workshop build and Node tests, the README's `walk` routes and the `reachability` reports against their expected output, and the scratch-cleanup fixture test. It stops at the first failing step, names it and exits 1.
 
-[CI](../../.github/workflows/verify.yml) runs the suite on every push and pull request, then opens the built workshop page in real Chromium with the Playwright tests in `tests/browser`. To run those yourself after the suite: `npm ci`, `npx playwright install chromium` once (add `--with-deps` on a Linux machine without the browser's system libraries), then `npm run test:browser`. CI also [checks, builds and tests the desktop editor](../../.github/workflows/desktop.yml) weekly and when the editor, the kernel or the toolchain pin changes.
+[CI](../../.github/workflows/verify.yml) runs the suite on every push and pull request, then opens the built workshop page in real Chromium with the Playwright tests in `tests/browser`. To run those yourself after the suite: `npm ci`, `npx playwright install chromium` once (add `--with-deps` on a Linux machine without the browser's system libraries), then `npm run test:browser`. A separate [shadow report](BROWSER-SCOPE.md) logs whether each run could have skipped the browser tests; it skips nothing. CI also [checks, builds and tests the desktop editor](../../.github/workflows/desktop.yml) weekly and when the editor, the kernel or the toolchain pin changes.
 
 When a change alters a route on purpose, update the expected output in the script and the README together. After a release desktop build, run `tools/verify-desktop.sh` on Linux to check batched pointer and modifier input and the folder picker against an isolated portal. It needs dbus-run-session and PyGObject. Desktop editor changes also need an input check of painting, panning and zoom on [private Sway](../agents/z-stack.md#choosing-a-native-editor-check). Bend claims follow the [feasibility gate](../FORMAL-VERIFICATION.md).
 
