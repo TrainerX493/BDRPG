@@ -1,0 +1,26 @@
+{"ms": 2180825, "event": "click", "at": [1029, 61]}
+{"ms": 2181811, "event": "capture", "name": "at0", "sha256": "3f1831aedbe17263dc2e63b3ac432c2b0a6187dfa3ec87739a907ee2142efd82"}
+{"ms": 2181812, "event": "down", "key": "Up"}
+{"ms": 2181876, "event": "up", "key": "Up"}
+{"ms": 2182783, "event": "capture", "name": "at1", "sha256": "01e221534205456c3e7bac3b5ab297c0034e441410c496c60f26edc148cd5787"}
+{"ms": 2182784, "event": "down", "key": "Up"}
+{"ms": 2182844, "event": "up", "key": "Up"}
+{"ms": 2183764, "event": "capture", "name": "at2", "sha256": "406e0e76d4c16d96c40a42ffbd9cdf15959556feb4a1cc808ac075bb9c1499d5"}
+{"ms": 2183765, "event": "down", "key": "Up"}
+{"ms": 2183826, "event": "up", "key": "Up"}
+{"ms": 2184760, "event": "capture", "name": "at3", "sha256": "f459550ab96eeaa2c6cad5957dc53e5155f5b9c330f92bb97321373f3ccfa9d4"}
+{"ms": 2184762, "event": "down", "key": "Up"}
+{"ms": 2184822, "event": "up", "key": "Up"}
+{"ms": 2185733, "event": "capture", "name": "at4", "sha256": "44c29fc6ace949ebfd11e20ffaee18840ae8c4af88057ae4d9dcb95b97d43e07"}
+{"ms": 2185733, "event": "down", "key": "Up"}
+{"ms": 2185794, "event": "up", "key": "Up"}
+{"ms": 2186717, "event": "capture", "name": "at5", "sha256": "5e88907417da673fd39f9e15ff17224e4a882cc701849c2de2bdf6bd3d68c1f4"}
+{"ms": 2186718, "event": "down", "key": "Up"}
+{"ms": 2186784, "event": "up", "key": "Up"}
+{"ms": 2187694, "event": "capture", "name": "at6", "sha256": "3dfebfee085f62edce83ebf514db5d8874edea50033a2f9b8e935106b589b981"}
+{"ms": 2187694, "event": "down", "key": "Up"}
+{"ms": 2187756, "event": "up", "key": "Up"}
+{"ms": 2188672, "event": "capture", "name": "at7", "sha256": "7d1bf20ec3c7c77e8cab5dd3b069c767a4fc2d52a21d9fefb38016087873cf73"}
+{"ms": 2188673, "event": "down", "key": "Up"}
+{"ms": 2188734, "event": "up", "key": "Up"}
+{"ms": 2189534, "event": "capture", "name": "at8", "sha256": "3b4fab661aece37c854905658b906a3a9d137a7ce425c3965e6512b569975ccc"}
