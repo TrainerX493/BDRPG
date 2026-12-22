@@ -670,3 +670,34 @@ fn digit_repeats_and_releases_follow_the_original_press() {
         })
         .drop_without_applying_deltas();
 }
+
+#[test]
+fn a_long_hold_keeps_each_modifier_state_once_with_the_current_one_last() {
+    use ButtonState::{Pressed, Released};
+
+    let mut keys = HeldKeys::default();
+    let press = |keys: &mut HeldKeys, key_code, logical_key, state| {
+        let key = KeyboardInput {
+            key_code,
+            logical_key,
+            state,
+            window: Entity::PLACEHOLDER,
+            repeat: false,
+            text: None,
+        };
+        if !keys.update(&key) {
+            keyboard_events(&key, keys, || None, &mut Vec::new());
+        }
+    };
+    press(&mut keys, KeyCode::ArrowUp, Key::ArrowUp, Pressed);
+    for _ in 0..20 {
+        press(&mut keys, KeyCode::ShiftLeft, Key::Shift, Pressed);
+        let seen = [Modifiers::NONE, Modifiers::SHIFT];
+        assert_eq!(keys.held_through(egui::Key::ArrowUp), Some(&seen[..]));
+        press(&mut keys, KeyCode::ShiftLeft, Key::Shift, Released);
+        let seen = [Modifiers::SHIFT, Modifiers::NONE];
+        assert_eq!(keys.held_through(egui::Key::ArrowUp), Some(&seen[..]));
+    }
+    press(&mut keys, KeyCode::ArrowUp, Key::ArrowUp, Released);
+    assert_eq!(keys.held_through(egui::Key::ArrowUp), None);
+}

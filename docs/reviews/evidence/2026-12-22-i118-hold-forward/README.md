@@ -12,7 +12,7 @@ Before is `master f559bf6`, after is `i118-hold-forward 7159a51` (clean trees). 
 - `pace`: hold Up; add Shift at 0.8 s, let go at 1.3 s, add it again at 4.3 s against the wall.
 - `turn`: hold Up, tap Right, leave Up down for 1.5 s more.
 
-`read.py` names the Tile Space in every sampled frame by comparing the status line with the `manual` frames, and counts a nudge each time the picture at #127 leaves its resting frame. Its output is `timeline.jsonl` (milliseconds after the first key down).
+For every run but `turn`, `read.py` names the Tile Space in every sampled frame by comparing the status line with the `manual` frames, which all face North, and counts a nudge each time the picture at #127 leaves its resting frame. Its output is `timeline.jsonl` (milliseconds after the first key down). The `turn` row comes from the `turned-up-still-down` capture, whose hash is in that run's `actions.jsonl`.
 
 | Run | Before | After |
 |---|---|---|
@@ -24,6 +24,6 @@ Before is `master f559bf6`, after is `i118-hold-forward 7159a51` (clean trees). 
 
 A step takes 240 ms (walk) or 120 ms (run) plus the update that draws the arrival and the one that starts the next; software rendering makes those updates slower here than on a GPU. Run already worked this way before this change.
 
-**Mutations** (`mutate.py WORKTREE`, output in `mutations.txt`): each of eleven changes to the new behaviour fails at least one named test.
+**Mutations** (`mutate.py WORKTREE`, output in `mutations.txt`): each of fourteen changes to the new behaviour fails at least one named test.
 
 **Not shown:** 0.5× and 1.5× speed in the running editor (tests cover the timing), scale 1.5, the light theme, macOS, a real GPU or keyboard, and the owner's desktop.

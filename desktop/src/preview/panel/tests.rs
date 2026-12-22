@@ -1630,7 +1630,7 @@ fn stale_preview_anchor_does_not_pulse() {
     play.command(session, Control::Forward);
     let walk = play.walk.as_ref().unwrap();
     assert_eq!(walk.blocked.as_deref(), Some("Restart Preview"));
-    assert!(walk.bump.is_none());
+    assert!(walk.bump.is_none() && walk.held.is_none());
     assert_eq!(walk.pose, anchor);
 }
 

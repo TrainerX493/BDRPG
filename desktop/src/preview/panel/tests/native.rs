@@ -992,9 +992,14 @@ fn shift_changes_pace_only_after_the_step_or_nudge_finishes() {
 }
 
 #[test]
-fn shift_ends_a_hold_when_forward_and_run_use_different_keys() {
+fn shift_ends_a_hold_unless_it_leads_straight_to_forward_or_run() {
     // Each case starts on one binding and lets Shift take the chord off it.
-    for (binding, starts_shifted) in [("Preview forward=K\n", true), ("Preview run=K\n", false)] {
+    for (binding, starts_shifted) in [
+        ("Preview forward=K\n", true),
+        ("Preview run=K\n", false),
+        // Shift+Up is neither control on the way to Run.
+        ("Preview run=Alt+Shift+Up\n", false),
+    ] {
         let root = tempfile::tempdir().unwrap();
         let config = tempfile::tempdir().unwrap();
         let mut e = run_hall(root.path());
@@ -1072,7 +1077,9 @@ fn a_remapped_hold_needs_a_fresh_press_after_an_interruption() {
         (Control::Forward, "Preview forward"),
         (Control::Run, "Preview run"),
     ] {
-        for interruption in ["release", "pause", "stop", "menu", "turn", "focus", "dock"] {
+        for interruption in [
+            "release", "pause", "stop", "menu", "dialog", "turn", "focus", "dock",
+        ] {
             let root = tempfile::tempdir().unwrap();
             let config = tempfile::tempdir().unwrap();
             let mut e = run_hall(root.path());
@@ -1104,6 +1111,15 @@ fn a_remapped_hold_needs_a_fresh_press_after_an_interruption() {
                     p.step([p.key(KeyCode::ArrowRight, Key::ArrowRight, Pressed)]);
                     assert_eq!(p.walk().player.facing, bdrpg::spatial::Side::East);
                     p.step([p.key(KeyCode::ArrowLeft, Key::ArrowLeft, Pressed)]);
+                }
+                "dialog" => {
+                    // A window-close request can open one with no key or click.
+                    let mut e = p.app.world_mut().resource_mut::<Editor>();
+                    let dialog = crate::dialogs::Dialog::Shortcuts(e.keymap.edit());
+                    e.dialog = Some(dialog);
+                    p.step([p.repeat(KeyCode::KeyJ, j())]);
+                    p.step([]);
+                    p.app.world_mut().resource_mut::<Editor>().dialog = None;
                 }
                 "dock" => {
                     for open in [false, true] {

@@ -9,3 +9,6 @@ M8 held nudges ignore the pace -> preview::panel::tests::a_held_run_nudges_at_a_
 M9 a running nudge is cut off, not shortened -> preview::panel::tests::blocked_steps_pulse_once_toward_the_attempt_in_each_cardinal_direction
 M10 any modifier may come and go -> preview::panel::tests::native::native_run_continues_through_shift_changes_but_not_another_modifier
 M11 Forward and Run may mix keys -> preview::panel::tests::native::a_remapped_hold_needs_a_fresh_press_after_an_interruption, preview::panel::tests::native::shift_ends_a_hold_when_forward_and_run_use_different_keys
+M12 a dialog doesn't end the hold -> preview::panel::tests::native::a_remapped_hold_needs_a_fresh_press_after_an_interruption
+M13 a refusal without a nudge keeps the hold -> preview::panel::tests::stale_preview_anchor_does_not_pulse
+M14 the modifier history grows -> input::a_long_hold_keeps_each_modifier_state_once_with_the_current_one_last
