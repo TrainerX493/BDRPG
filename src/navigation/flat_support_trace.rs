@@ -1101,7 +1101,11 @@ fn ordinary_same_kind_tie_keeps_first_slot_in_both_record_orders() {
     surfaces.reverse();
     assert_eq!(surfaces.as_slice(), &[(WIDE, wide), (NARROW, narrow)]);
     let reordered = Dungeon::from_records(&reversed_records).expect("valid reordered records");
-    assert_eq!(reordered.records(), records, "same canonical authored state");
+    assert_eq!(
+        reordered.records(),
+        records,
+        "same canonical authored state"
+    );
 
     // A separate authored input differs along only one axis. With min X one
     // subgrid unit later, the earlier-slot roof now loses the outbound contact
@@ -1175,7 +1179,11 @@ fn ordinary_same_kind_tie_keeps_first_slot_in_both_record_orders() {
         assert!(compiled.obstructed_floors().is_empty(), "{case}");
         let index = trace.index.expect("requested index receipt");
         assert_eq!(
-            index.segments.iter().filter(|row| row.walk.is_some()).count(),
+            index
+                .segments
+                .iter()
+                .filter(|row| row.walk.is_some())
+                .count(),
             2,
             "{case}: exactly two ordinary sweep legs"
         );
