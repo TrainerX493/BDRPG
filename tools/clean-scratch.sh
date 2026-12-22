@@ -161,13 +161,12 @@ keep() { printf 'keep     %6s  %s  (%s)\n' - "$1" "$2"; }
 # pr_heads stays empty and only master counts.
 pr_heads=() pr_heads_loaded=0
 load_pr_heads() {
-    ((pr_heads_loaded)) && return
     pr_heads_loaded=1
     local closed fetched
-    if closed=$(cd -- "$repo" && GH_PROMPT_DISABLED=1 gh api --paginate \
+    if closed=$(cd -- "$repo" && GH_PROMPT_DISABLED=1 timeout --foreground 60 gh api --paginate \
         'repos/{owner}/{repo}/pulls?state=closed&per_page=100' --jq '.[] | "\(.number) \(.head.sha)"') &&
-        GIT_TERMINAL_PROMPT=0 git -C "$repo" fetch -q --no-tags --no-write-fetch-head origin \
-            '+refs/pull/*/head:refs/remotes/origin/pr/*' &&
+        GIT_TERMINAL_PROMPT=0 timeout --foreground 300 git -C "$repo" fetch -q --no-tags --no-write-fetch-head \
+            --no-auto-maintenance origin '+refs/pull/*/head:refs/remotes/origin/pr/*' &&
         fetched=$(git -C "$repo" for-each-ref --format='%(refname:lstrip=4) %(objectname)' refs/remotes/origin/pr); then
         mapfile -t pr_heads < <(comm -12 <(sort <<<"$closed") <(sort <<<"$fetched") | sed -n 's/^[0-9]* /^/p')
     else
@@ -175,17 +174,46 @@ load_pr_heads() {
     fi
 }
 
-# True when REF's commit and every commit its reflog names are on master or in a merged or closed pull
-# request, so a commit left behind by a later checkout or an amend counts too. Any git error is false.
+# Lists the commits that neither master nor pr_heads reaches, out of REF's commit and both sides of every
+# entry in its reflog. git log -g shows only the new side, and gc can expire the entry that made a commit
+# while a later one still names it. Fails on any git error or a missing reflog.
+unpublished() { # DIR REF
+    local log
+    log=$(git -C "$1" rev-parse --path-format=absolute --git-path "logs/$2") || return 1
+    { git -C "$1" rev-parse --verify "$2" && awk '{ for (i = 1; i < 3; i++) if ($i ~ /[^0]/) print $i }' "$log" 2>/dev/null &&
+        printf '%s\n' "${pr_heads[@]}"; } | git -C "$1" rev-list --stdin --not refs/heads/master
+}
+
+# True when everything REF and its reflog name is on master or in a merged or closed pull request. The
+# commits are read again after asking GitHub, which can take long enough for a new one to appear.
 preserved() { # DIR REF
     local missing
-    missing=$({ git -C "$1" rev-parse --verify "$2" && git -C "$1" log -g --format=%H "$2"; } |
-        git -C "$1" rev-list --stdin --not refs/heads/master) || return 1
-    [[ -z $missing ]] && return
-    load_pr_heads
-    ((${#pr_heads[@]})) || return 1
-    missing=$(printf '%s\n' "$missing" "${pr_heads[@]}" |
-        git -C "$1" rev-list --stdin --not refs/heads/master) && [[ -z $missing ]]
+    missing=$(unpublished "$1" "$2") || return 1
+    if [[ -n $missing ]] && ((!pr_heads_loaded)); then
+        load_pr_heads
+        missing=$(unpublished "$1" "$2") || return 1
+    fi
+    [[ -z $missing ]]
+}
+
+# git worktree remove deletes ignored files, and with them any worktree inside an ignored directory.
+holds_other_worktree() { # DIR
+    local dir wt
+    resolve dir "$1"
+    for wt in "${registered[@]}"; do [[ $wt == "$dir"/* && -e $wt ]] && return 0; done
+    [[ -n $(find "$1" -mindepth 2 -maxdepth 4 -name .git -type f -print -quit 2>/dev/null) ]]
+}
+
+# A rebase, merge or bisect in progress, or a ref only this worktree has, can hold work that no branch
+# or reflog names, such as a rebase's autostash.
+unfinished() { # DIR
+    local git_dir name refs
+    git_dir=$(git -C "$1" rev-parse --absolute-git-dir) && refs=$(git -C "$1" for-each-ref refs/worktree) || return 0
+    [[ -n $refs ]] && return 0
+    for name in rebase-merge rebase-apply sequencer MERGE_HEAD MERGE_AUTOSTASH CHERRY_PICK_HEAD REVERT_HEAD BISECT_LOG; do
+        [[ -e $git_dir/$name ]] && return 0
+    done
+    return 1
 }
 
 # The branch a finished worktree has checked out goes with it, unless it is long-lived or its own reflog
@@ -212,13 +240,17 @@ for wt in "${worktree_paths[@]:1}"; do
         printf 'unused   %6s  %s\n' - "$wt"
         continue
     fi
-    if ! changes=$(GIT_OPTIONAL_LOCKS=0 git -C "$wt" status --porcelain); then
+    if ! changes=$(GIT_OPTIONAL_LOCKS=0 git -C "$wt" status --porcelain --untracked-files=normal); then
         keep "$wt" "git status failed"
     elif [[ -n $changes ]]; then
         keep "$wt" "uncommitted changes"
     elif [[ -e $wt/.evidence || -L $wt/.evidence ]] &&
         { ! evidence=$(find "$wt/.evidence" -mindepth 1 -print -quit 2>/dev/null) || [[ -n $evidence ]]; }; then
         keep "$wt" ".evidence/ is not empty or unreadable"
+    elif holds_other_worktree "$wt"; then
+        keep "$wt" "holds another worktree"
+    elif unfinished "$wt"; then
+        keep "$wt" "unfinished git operation or private refs"
     elif recent "$(git -C "$wt" rev-parse --absolute-git-dir)" "$scratch_root/$(encode "$wt")"; then
         keep "$wt" "used in the last ${age}h"
     else
