@@ -1357,6 +1357,67 @@ mod tests {
     }
 
     #[test]
+    fn a_crossing_ramp_beside_a_legacy_flight_is_still_a_roof() {
+        let id = TransitionId(1);
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), at(0, 0, 0)),
+                Edit::Paint(NodeId(2), at(0, -1, 70)),
+                Edit::SetSmoothUphill(NodeId(1), true),
+                wall(NodeId(1), Side::East, 1),
+                Edit::Paint(NodeId(3), at(0, 0, 160)),
+                Edit::Paint(NodeId(4), at(1, 0, 90)),
+                Edit::SetSmoothUphill(NodeId(4), true),
+                // Near the crossing ramp, but not the lower one.
+                Edit::Paint(NodeId(5), at(3, 0, 90)),
+                Edit::Paint(NodeId(6), at(3, -4, 210)),
+                Edit::AddTransition(Transition {
+                    id,
+                    from: NodeId(5),
+                    to: NodeId(6),
+                    kind: TransitionKind::Stair,
+                }),
+                Edit::SetStairRun(id, true),
+            ])
+            .unwrap()
+            .compile();
+        assert_eq!(map.ramps().len(), 2);
+        assert!(map.stair_flight(id).is_some());
+        let parts = drawn(&map, at(0, 0, 0).edge(Side::East));
+        assert_eq!(foot_and_top(&parts, 2, 0.)[1], 3.);
+    }
+
+    #[test]
+    fn a_roof_counts_on_the_side_that_covers_the_wall() {
+        let top = |high: i32, upper: [Cell; 2]| {
+            let low = if upper[0].level < upper[1].level {
+                11
+            } else {
+                12
+            };
+            let map = Dungeon::default()
+                .edited(&[
+                    Edit::Paint(NodeId(1), at(0, 0, 0)),
+                    Edit::Paint(NodeId(2), at(0, -1, high)),
+                    Edit::SetSmoothUphill(NodeId(1), true),
+                    wall(NodeId(1), Side::East, 1),
+                    Edit::Paint(NodeId(11), upper[0]),
+                    Edit::Paint(NodeId(12), upper[1]),
+                    Edit::SetSmoothUphill(NodeId(low), true),
+                ])
+                .unwrap()
+                .compile();
+            assert_eq!(map.ramps().len(), 2);
+            let parts = drawn(&map, at(0, 0, 0).edge(Side::East));
+            foot_and_top(&parts, 2, 0.)[1]
+        };
+        // A ramp falling across the wall, already just under its level top there.
+        assert_eq!(top(30, [at(0, 0, 140), at(1, 0, 90)]), 3.);
+        // A ramp beside the wall that starts under its top and climbs past it.
+        assert_eq!(top(70, [at(1, 0, 118), at(1, -1, 148)]), 3.);
+    }
+
+    #[test]
     fn a_steeper_ramp_above_keeps_the_wall_top_level() {
         // The floor above is 5 cm under the level top at the middle of the wall,
         // then climbs faster than the top would.

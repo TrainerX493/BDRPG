@@ -9,6 +9,9 @@ use std::collections::{BTreeMap, HashMap};
 type Columns = HashMap<(i32, i32), Option<NodeId>>;
 pub(super) type Slopes = BTreeMap<Edge, Slope>;
 
+/// Each floor's ramp axis and rises, for floors with a ramp on either side.
+type SlopedFloors = BTreeMap<NodeId, (usize, Rises)>;
+
 /// Meters gained from the middle of a wall to its low-coordinate and
 /// high-coordinate ends. Zero keeps that half level.
 type Rises = [f64; 2];
@@ -110,7 +113,10 @@ fn ramp_sides(map: &CompiledMap, flights: &[&StairFlight], eye: [f64; 3], reach:
     let dims = map.dimensions();
     // Two more cells keep both floors of every wall within reach.
     let reach = reach + 2. * dims.cell_meters();
-    let mut floors = BTreeMap::<NodeId, (usize, Rises)>::new();
+    let mut floors = SlopedFloors::new();
+    // Walls beside a legacy flight keep their boxes, but the ramps there are
+    // still drawn, so they still count as roofs.
+    let mut roofs = SlopedFloors::new();
     for ramp in map.ramps().values() {
         let Block { min, max } = ramp.bounds;
         if [0, 2]
@@ -120,14 +126,17 @@ fn ramp_sides(map: &CompiledMap, flights: &[&StairFlight], eye: [f64; 3], reach:
             continue;
         }
         let ends = [ramp.from, ramp.to].map(|id| dims.center(map.floors()[&id]));
-        if overlaps_flight(ends[0], ends[1], dims.cell_meters(), flights) {
-            continue;
-        }
         let (axis, positive) = ascent_axis(ramp.ascent);
         let half = (ends[1][1] - ends[0][1]) * 0.5;
         // A tile has ramps on one axis at most; crossing ones aren't inferred.
-        floors.entry(ramp.from).or_insert((axis, [0.; 2])).1[usize::from(positive)] = half;
-        floors.entry(ramp.to).or_insert((axis, [0.; 2])).1[usize::from(!positive)] = -half;
+        let add = |floors: &mut SlopedFloors| {
+            floors.entry(ramp.from).or_insert((axis, [0.; 2])).1[usize::from(positive)] = half;
+            floors.entry(ramp.to).or_insert((axis, [0.; 2])).1[usize::from(!positive)] = -half;
+        };
+        add(&mut roofs);
+        if !overlaps_flight(ends[0], ends[1], dims.cell_meters(), flights) {
+            add(&mut floors);
+        }
     }
     // Look up only the columns beside these walls, in one pass over the floors.
     let mut walls = Vec::new();
@@ -201,7 +210,7 @@ fn ramp_sides(map: &CompiledMap, flights: &[&StairFlight], eye: [f64; 3], reach:
                 .any(|(column, room, face)| {
                     column.iter().any(|&(other, above)| {
                         let height = dims.height(above.level) - base;
-                        let roof = match floors.get(&other) {
+                        let roof = match roofs.get(&other) {
                             Some(&(other_axis, rises)) if other_axis == axis => {
                                 let end = height + rises[half];
                                 Roof {
@@ -212,19 +221,10 @@ fn ramp_sides(map: &CompiledMap, flights: &[&StairFlight], eye: [f64; 3], reach:
                             }
                             // A crossing ramp is as high all along this wall.
                             Some(&(_, rises)) => {
-                                let edge = height + rises[face];
-                                let inside = edge - rises[face] * thickness_share;
-                                Roof {
-                                    middle: edge.min(inside),
-                                    end: edge.min(inside),
-                                    highest: edge.max(inside),
-                                }
+                                let rise = rises[face];
+                                Roof::level(height + rise - rise.max(0.) * thickness_share)
                             }
-                            None => Roof {
-                                middle: height,
-                                end: height,
-                                highest: height,
-                            },
+                            None => Roof::level(height),
                         };
                         height > 0. && roof.is_pierced(wall_height, *rise, room)
                     })
@@ -249,6 +249,14 @@ struct Roof {
 }
 
 impl Roof {
+    fn level(height: f64) -> Self {
+        Self {
+            middle: height,
+            end: height,
+            highest: height,
+        }
+    }
+
     /// Would raising the end of a level wall top push it through this floor,
     /// or farther through it? Unless the floor covers a room at the wall's own
     /// elevation, one that stays part way up the wall is a terrace, not a roof.
