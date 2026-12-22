@@ -127,8 +127,18 @@ fn a04_candidate_palette_has_32_exact_vectors_and_nominal_headings() {
     let palette = candidate_palette();
     assert_eq!(palette.len(), 32);
     assert_eq!(palette, BTreeSet::from(EXPECTED));
+    assert_eq!(EXPECTED[0], [0, -4]);
 
     for (i, v) in EXPECTED.into_iter().enumerate() {
+        // Positive X/Z cross-products check clockwise compass order, including
+        // the wrap. The components here are at most five in magnitude; use
+        // widened integer arithmetic so no floating-angle policy is needed.
+        // A complete swap of the two nearby reflected vector orbits would
+        // otherwise preserve both the set and its rotation/reflection checks.
+        let next = EXPECTED[(i + 1) % EXPECTED.len()];
+        let cross = i128::from(v[0]) * i128::from(next[1]) - i128::from(v[1]) * i128::from(next[0]);
+        assert!(cross > 0, "compass order at {i}: {v:?} then {next:?}");
+
         let heading = Heading::from_index(i as u8).unwrap();
         assert_eq!(heading.index() as usize, i);
         let opposite = heading.opposite().index() as usize;
