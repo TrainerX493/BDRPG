@@ -260,6 +260,8 @@ step "Bend wall-grazing proof sources" python3 -IB tools/check-wall-grazing-162-
     d45b217a761eefdce910faa6100c5d05dcd2de05365e71150803ed44a7e807ff
 step "Bend ramp side-landing proof sources" python3 -IB tools/check-ramp-side-162-sources.py \
     22e1415a5e1a8754a2d05f83b2db09a2b26e25ad99e894ec2c6e3f7d0e45fb07
+step "Bend ordinary reciprocity proof sources" python3 -IB tools/check-ordinary-reciprocity-162-sources.py \
+    023458602f9e1eacc91771f4c951fadb61f545016b63a47ba104ae3d63dcc79c
 step "rustfmt" cargo fmt --all -- --check
 step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings
