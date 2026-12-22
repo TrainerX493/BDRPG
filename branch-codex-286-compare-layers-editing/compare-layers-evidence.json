@@ -1,0 +1,230 @@
+{
+  "schema": "compare-layers-evidence-summary-v1",
+  "scope": "Ordinary Compare Layers popup usability only; Refs #286 (not closure)",
+  "candidate": {
+    "base": "3ef5e7324e11d49d605664f9a3a22e9f65ccaebe",
+    "base_tree": "301b066c378ca0def221a8a495c8b68f351da9a1",
+    "staged_tree": "666b68a2d3ef59457a9df3243394b276b162838f",
+    "patch_sha256": "1de37c505ddd3694d82db71c184a6f1641a68af11b14ca331495b0ea764ff589",
+    "changed_blobs": {
+      "desktop/src/workspace/compare.rs": "7c73ab5a9334c3dc221e355bcec408d181cbddbb",
+      "desktop/src/workspace/tests/compare.rs": "4885e8b37c5a1af486bd67542178b73989edf420"
+    },
+    "editor_binary_sha256": "3650cd61fb39608e93fa0906b60caeb8b625f6727746fe9d287224410a470e1c",
+    "tree_state": "staged two-file patch; no commit yet"
+  },
+  "toolchain": {
+    "rust": "1.100.1",
+    "egui": "0.36.2",
+    "profile": "release",
+    "features": "default",
+    "rustflags": "-D warnings",
+    "offline": true,
+    "cargo_jobs": 4,
+    "memory_max_bytes": 6442450944,
+    "memory_swap_max_bytes": 0,
+    "warm_registry_packages": 427,
+    "source_local_artifacts_recompiled": true
+  },
+  "author": {
+    "start_utc": "2026-12-22T05:21:36Z",
+    "end_utc": "2026-12-22T05:22:32Z",
+    "scope": {
+      "rc": 0,
+      "elapsed_s": 56,
+      "peak_bytes": 2919411712,
+      "oom_kills": 0
+    },
+    "scope_receipt_sha256": "e3c60bd0876ddb3f52357008f3f6b3692c85648142037e61d81a72bf61275932",
+    "fmt": {
+      "exit_code": 0,
+      "raw_receipt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "tests": [
+      {
+        "test": "workspace::tests::compare::comparison_settings_never_touch_revisions_history_or_saved_files",
+        "result": "PASS",
+        "selected": 1,
+        "passed": 1,
+        "failed": 0,
+        "filtered": 420,
+        "compile_elapsed_s": 37.58,
+        "test_elapsed_s": 0.04,
+        "raw_receipt_sha256": "bd08dd2aa142a41523b6fd2ca2fda60b3c562524a12fbc6743aa4a945bf52087"
+      },
+      {
+        "test": "workspace::tests::compare::comparison_number_keys_step_by_one_cell_tick_or_band",
+        "result": "PASS",
+        "selected": 1,
+        "passed": 1,
+        "failed": 0,
+        "filtered": 420,
+        "compile_elapsed_s": 0.23,
+        "test_elapsed_s": 0.02,
+        "raw_receipt_sha256": "4992adff420105010ddf4dce5285df2afe29d240f15a9d3624f9dedaae10efaf"
+      }
+    ],
+    "build": {
+      "exit_code": 0,
+      "compile_elapsed_s": 16.7,
+      "raw_receipt_sha256": "d639a65b6f5986d3730ece3142b5121771355cbe934c4075292caca64baddaa5",
+      "launch_in_build_scope": false
+    }
+  },
+  "independent": {
+    "start_utc": "2026-12-22T05:24:17Z",
+    "end_utc": "2026-12-22T05:25:37Z",
+    "scope": {
+      "rc": 0,
+      "elapsed_s": 80,
+      "peak_bytes": 4677640192,
+      "oom_kills": 0
+    },
+    "scope_receipt_sha256": "08734e3f8a1ed0717bff8b4e64f5928051f2507a9a60d57a1983e292c46ccfdd",
+    "tests": [
+      {
+        "test": "workspace::tests::compare::comparison_settings_never_touch_revisions_history_or_saved_files",
+        "result": "PASS",
+        "selected": 1,
+        "passed": 1,
+        "failed": 0,
+        "filtered": 420,
+        "compile_elapsed_s": 37.15,
+        "test_elapsed_s": 0.04,
+        "raw_receipt_sha256": "53e978a179a20e8df2b3d16c804731182dca4d8f55865acd95964f299075f6b8"
+      },
+      {
+        "test": "workspace::tests::compare::comparison_number_keys_step_by_one_cell_tick_or_band",
+        "result": "PASS",
+        "selected": 1,
+        "passed": 1,
+        "failed": 0,
+        "filtered": 420,
+        "compile_elapsed_s": 0.23,
+        "test_elapsed_s": 0.02,
+        "raw_receipt_sha256": "8f73baf847bd122ee584f59643dedbcab143f1f0a8259e3367138aa95be01463"
+      }
+    ],
+    "compiled_control": {
+      "test": "workspace::tests::compare::comparison_number_keys_step_by_one_cell_tick_or_band",
+      "result": "EXPECTED_FAILURE",
+      "selected": 1,
+      "passed": 0,
+      "failed": 1,
+      "filtered": 420,
+      "compile_elapsed_s": 39.64,
+      "test_elapsed_s": 0.02,
+      "raw_receipt_sha256": "28e04f901272a456e17cc7cd62db0d3c0ccbff964940b5ee311a20510396a77a",
+      "exit_code": 101,
+      "source_tree": "7c82c20b886bbbd4cf722abfbdff1a8c53fff4a4",
+      "test_blob": "4885e8b37c5a1af486bd67542178b73989edf420",
+      "control_patch_sha256": "686085e6e23c5098078f137febb4a1f52836cf0d6301192a063546039824db75",
+      "control_only_patch_sha256": "e5392385517c6f26b6943d3f0b74ad485a09a6eb16b49ab01df424e16e8f6fa6",
+      "control_difference": "Only restore original one-shot Layers menu close behavior; same new test on separate compiled specimen.",
+      "intended_assertion": "Band elevation remains present after selecting Reference band",
+      "assertion_source": "desktop/src/workspace/tests/compare.rs:945:5"
+    },
+    "native_visual_reinspection": "Pending independent visual verdict at packet preparation."
+  },
+  "before_author": {
+    "observation": "Original editor Layers closed when the ordinary fixed-band value was clicked; the band remained -1.2. This was the earlier recorded incomplete Cistern Compare slice, not a rerun.",
+    "existing_frame_sha256": "0d3dbf29d9e875e1e83d443eea5d65ba532e8b7b97035c6f1bb417cbfafc508f"
+  },
+  "native_author": {
+    "start_utc": "2026-12-22T05:27:28.974824+00:00",
+    "end_utc": "2026-12-22T05:33:00.958801+00:00",
+    "process_exit_code": 0,
+    "raw_receipt_sha256": "826d65c017f2b4742bbae6e5afc5f6fdaea8bcdd05c2581f67f0c41cc7df1a09",
+    "renderer": "Intel Iris Xe Graphics / Vulkan / Mesa 26.3.1",
+    "display": {
+      "private_headless_sway": true,
+      "physical_pixels": [
+        1280,
+        720
+      ],
+      "scale": 1,
+      "theme": "dark"
+    },
+    "all_original_frame_count": 23,
+    "all_original_frame_hashes_verified": true,
+    "synthetic_fixture": {
+      "map": "B2F Cistern (1), B1F Gallery (2), Survey Annex (3)",
+      "generated_marked_v3_sha256": "290ee08f598f3609e6f595c8fa6c5512048df2fb8d2b6ca6f6b015fc0ce91511",
+      "copy_after_sha256": "290ee08f598f3609e6f595c8fa6c5512048df2fb8d2b6ca6f6b015fc0ce91511",
+      "original_unchanged": true,
+      "separate_disposable_copy": true,
+      "saved_revision_zero_visible": true
+    },
+    "observations": {
+      "fixed_gallery": "Active -0.8, Height +0.40, X/Z 0. Reference band selected; valid 0.0 typed while Layers remained open. Visible legend: Reference 0 at 0.4 (its band 0); reference overlay visible. Normal outside click dismissed menu and retained fixed overlay.",
+      "annex": "Reference 3 Survey Annex; visible legend: Not drawn: its cells are 3000 mm wide and this map's are 2000 mm. Reset offsets 0, no overlay; ordinary Layers available and popup warning shown.",
+      "visual_control_states": {
+        "Show": "disabled",
+        "Opacity": "disabled",
+        "X": "disabled",
+        "Z": "disabled",
+        "Height": "disabled",
+        "Reset": "disabled",
+        "Floors": "disabled",
+        "Outline only": "disabled",
+        "Walls, doors and openings": "disabled",
+        "Heights that land on this band": "disabled",
+        "Reference band": "disabled",
+        "Band elevation": "disabled",
+        "Reference picker": "available",
+        "Layers": "available",
+        "Legend": "available",
+        "Close (\u00d7)": "available"
+      },
+      "same_camera_rgb_region": {
+        "rectangle_xyxy": [
+          210,
+          118,
+          919,
+          631
+        ],
+        "no_reference_baseline_sha256": "46ce068eae662de2529db0f41c0d5531bd22314f38ca5c2f3610392359660e1a",
+        "annex_sha256": "46ce068eae662de2529db0f41c0d5531bd22314f38ca5c2f3610392359660e1a",
+        "fixed_overlay_sha256": "aa08aa35b52f43a6566a0d2aa2f9384be6c101e0960bbdd73da08985c434470a",
+        "baseline_annex_equal": true,
+        "fixed_overlay_differs": true
+      },
+      "final_frame_equals_annex_frame": true
+    },
+    "named_original_frame_sha256": {
+      "fixed-radio-open.png": "2d54b62c30b1b0f63bb98572ad2374b3c9d304689ae78faff5ac01e9ed67e895",
+      "fixed-value-editing.png": "82a7f2d5e79d8861cfa07fea222bf37cfb310f019d7fc06ea2adf813ef6c9469",
+      "fixed-zero-open.png": "66f0b0a7342940a2034365c9780a0adf0187fba4e18f25fd4372a4033c52fb25",
+      "fixed-zero.png": "876a7c1e50a5aedc7c03f42eeb01bf68f32d6b131a4fa9b0d1827d5ed664b3d5",
+      "annex-incompatible.png": "94c49ddf5733408033bf077feb422ce66e8ffa842245402c2c4c26bcd61428ab",
+      "annex-layers.png": "81ae34c84ccf7240646e3c2ee73d3608d998acf95559c68cd20e98fa954cb3d4",
+      "final-saved.png": "94c49ddf5733408033bf077feb422ce66e8ffa842245402c2c4c26bcd61428ab"
+    },
+    "included_originals": [
+      "fixed-zero-open.png",
+      "fixed-zero.png",
+      "annex-incompatible.png",
+      "annex-layers.png"
+    ],
+    "owned_processes_reaped": true,
+    "canonical_slot_released": true,
+    "play_or_save_performed": false
+  },
+  "limits": [
+    "Only specified ordinary Compare settings, two exact UI-model tests and targeted independent sensitivity; no full editor suite, geometry proof, Play/route or Save/reopen claim from this packet.",
+    "Distinct WORKFLOW Linux general release smoke and private Sway painting/panning/zoom remain unevidenced by this Compare-only run.",
+    "Hosted Verify and Desktop expected on desktop/**; no hosted CI verdict or merge/readiness claimed.",
+    "Refs #286 remains open; no replacement geometry/ramp-side fix or legacy retirement claim."
+  ],
+  "independent_native": {
+    "verdict": "PASS, ordinary Fixed-zero and Annex only",
+    "observations_sha256": "826d65c017f2b4742bbae6e5afc5f6fdaea8bcdd05c2581f67f0c41cc7df1a09",
+    "verified_original_frames": 23,
+    "observed": [
+      "Layers open during ordinary valid edit and showing Gallery at fixed 0",
+      "Overlay unchanged after dismiss",
+      "Annex 3000 mm vs active 2000 mm; no overlay and geometry controls inactive",
+      "Saved revision 0, both synthetic project copies byte-identical"
+    ]
+  }
+}
