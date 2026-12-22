@@ -1,15 +1,15 @@
 {
   "title": "Switching brushes leaves the Map View still",
-  "base": "master 32e5083",
-  "after": "i228-steady-options-bar cb3d818",
-  "createdAt": "2026-12-21T09:21:56.774311+00:00",
+  "base": "master 240d6ac",
+  "after": "i228-steady-options-bar ce08c07",
+  "createdAt": "2026-12-22T09:26:36.818717+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
     {
       "id": "1280x720-scale1",
       "name": "1280x720-scale1",
-      "note": "1280\u00d7720 at 1\u00d7; Floor, Erase, Select. Before: Erase's one-line bar lifts the Map View 22 px. After: every brush keeps the two-line height.",
+      "note": "1280\u00d7720 at 1\u00d7; Floor, Erase, Select. Master: Erase's one-line bar lifts the Map View 22 px. After: every brush keeps the two-line height.",
       "before": "before/1280x720-scale1.png",
       "after": "after/1280x720-scale1.png",
       "beforeSHA256": "0e5ea012f7652a160d460ce592905fb8b2a3694f485a8be88a970b6d1c0b6b4a",
@@ -21,7 +21,7 @@
     {
       "id": "1920x1080-scale1-5",
       "name": "1920x1080-scale1.5",
-      "note": "1920\u00d71080 at 1.5\u00d7; Floor, Erase, Select. Before: a 33 px jump. After: none.",
+      "note": "1920\u00d71080 at 1.5\u00d7; Floor, Erase, Select. Master: a 33 px jump. After: none.",
       "before": "before/1920x1080-scale1-5.png",
       "after": "after/1920x1080-scale1-5.png",
       "beforeSHA256": "6e849fc48134f845c0adac8746998600a7468ec4c370744114eeae7aae7954ce",
@@ -33,11 +33,11 @@
     {
       "id": "1366x768-scale1-5",
       "name": "1366x768-scale1.5",
-      "note": "1366\u00d7768 at 1.5\u00d7 (smallest supported); Floor, Door, Fill. Before: Door's bar is a line shorter (32 px) and Floor's 5 px shorter. After: all keep the three-line height.",
+      "note": "1366\u00d7768 at 1.5\u00d7 (smallest supported); Floor, Door, Fill. Master: Door's bar is a line shorter (32 px) and Floor's 5 px shorter. After: all keep the three-line height.",
       "before": "before/1366x768-scale1-5.png",
       "after": "after/1366x768-scale1-5.png",
-      "beforeSHA256": "fae02cee9616901b8b8bad8963d635800f472f07cedf4f33c7d4af47a2ec9652",
-      "afterSHA256": "15c3b89494f8f5555f9b576c6bca82f8f35cf14a4c53b39308b48ccd8a84e2ba",
+      "beforeSHA256": "3c64926f73b32aea7ed58c827b1211dd06ca0ae91a52eebdc5a2c4ab4d0e7979",
+      "afterSHA256": "35e40b88281f491090735c2c795e027e06c8e885cc2d42a65bf6123962605f07",
       "identical": false,
       "changedPercent": 0.0,
       "diff": "diff/1366x768-scale1-5.png"
@@ -45,7 +45,7 @@
     {
       "id": "2560x1440-scale1",
       "name": "2560x1440-scale1",
-      "note": "2560\u00d71440 at 1\u00d7; every brush fits one line, so nothing is added: identical before and after.",
+      "note": "2560\u00d71440 at 1\u00d7; every brush fits one line, so nothing is added: identical to master.",
       "before": "before/2560x1440-scale1.png",
       "after": "after/2560x1440-scale1.png",
       "beforeSHA256": "483fe3ad4ed46bada42d71c49cb390e55e539cad6ce0f7a7778852a6a1633a37",
@@ -53,6 +53,18 @@
       "identical": true,
       "changedPercent": 0.0,
       "diff": "diff/2560x1440-scale1.png"
+    },
+    {
+      "id": "pan-1280x720",
+      "name": "pan-1280x720",
+      "note": "Middle-button pan at 1280\u00d7720: Floor, panned by (+120, +80), Ctrl+E Erase, panned back. Both pan by the drag; on master Erase also lifts the map 10 px.",
+      "before": "before/pan-1280x720.png",
+      "after": "after/pan-1280x720.png",
+      "beforeSHA256": "bdc439bf5b06d24c4d9490ad750dadcb37c24bc3d924c57e04e3e3afa8248133",
+      "afterSHA256": "bccca52119b4e9df35a3ac060e72401f095b3092ac8f48ebdc4740e42b2922f4",
+      "identical": false,
+      "changedPercent": 0.2,
+      "diff": "diff/pan-1280x720.png"
     }
   ]
 }
