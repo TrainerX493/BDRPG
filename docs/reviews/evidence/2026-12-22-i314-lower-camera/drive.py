@@ -2,7 +2,7 @@
 
 Usage: python3 drive.py EDITOR PROJECT OUT CASE
 Cases: menu, compact (menu on a 1.5x display), input (paint, pan and zoom the Map View),
-open (Play here, then a second project), or walk:KEYS, one capture per key, with U for Up,
+open (Play here, then a second project), hold (keep Up down to the wall), or walk:KEYS, one capture per key, with U for Up,
 L for Left and R for Right.
 """
 import hashlib, io, json, shutil, signal, subprocess, sys, tempfile, time
@@ -179,6 +179,20 @@ def open_other(run):
     run.frame("3-menu-in-other-project")
 
 
+def hold(run):
+    """Keep Up down until the walk reaches a wall and bumps it, then let go."""
+    run.click("play")
+    run.click("away")
+    run.record("hold", key="Up", seconds=6)
+    run.seat.raw_key("Up", 1)
+    run.seat.roundtrip()
+    time.sleep(6)
+    run.seat.raw_key("Up", 0)
+    run.seat.roundtrip()
+    run.settle()
+    run.frame("0-held-to-the-wall")
+
+
 def input_check(run):
     """Paint a floor, then pan and zoom the Map View with the walk running."""
     run.click("play")
@@ -204,7 +218,7 @@ def main():
         if case == "walk":
             walk(run, keys)
         else:
-            {"menu": menu, "compact": menu, "input": input_check, "open": open_other}[case](run)
+            {"menu": menu, "compact": menu, "input": input_check, "open": open_other, "hold": hold}[case](run)
         if run.editor.poll() is not None:
             raise RuntimeError("editor exited")
         same = (run.project / "project.json").read_bytes() == run.manifest

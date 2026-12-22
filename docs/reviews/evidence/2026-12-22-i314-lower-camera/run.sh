@@ -17,4 +17,5 @@ case_ compact "$abbey" compact
 case_ abbey "$abbey" walk:UUUUUUU
 case_ culvert "$culvert" walk:RUUUUUUUULUUU
 case_ open "$abbey" open
+case_ hold "$abbey" hold
 case_ input "$abbey" input

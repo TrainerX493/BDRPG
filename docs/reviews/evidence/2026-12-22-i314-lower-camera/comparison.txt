@@ -33,6 +33,7 @@ ok   culvert 10-L: same window outside the 3D picture, picture differs
 ok   culvert 11-U: same window outside the 3D picture, picture differs
 ok   culvert 12-U: same window outside the 3D picture, picture differs
 ok   culvert 13-U: same window outside the 3D picture, picture differs
+ok   hold 0-held-to-the-wall: same window outside the 3D picture, picture differs
 ok   input 0-play: same window outside the 3D picture, picture differs
 ok   input 1-painted: same window outside the 3D picture, picture differs
 ok   input 2-panned: same window outside the 3D picture, picture differs

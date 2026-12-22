@@ -38,7 +38,7 @@ f = lambda side, name: load(side, "open", name).tobytes()
 check("open: Play here starts low, as checked in the old build", f("after", "0-play-here") == f("before", "1-toggled"))
 check("open: unchecked = the old default", f("after", "1-toggled") == f("before", "0-play-here"))
 check("open: another project starts low again", load("after", "open", "2-play-in-other-project").crop(PICTURE["1"]) == load("after", "menu", "0-start").crop(PICTURE["1"]))
-for case, scale in (("abbey", "1"), ("culvert", "1"), ("input", "1")):
+for case, scale in (("abbey", "1"), ("culvert", "1"), ("hold", "1"), ("input", "1")):
     names = sorted(p.stem for p in (out / "after" / case).glob("*.png"))
     assert names and names == sorted(p.stem for p in (out / "before" / case).glob("*.png"))
     for name in names:
