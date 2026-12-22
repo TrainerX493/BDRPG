@@ -173,10 +173,9 @@ fn ramp_sides(map: &CompiledMap, flights: &[&StairFlight]) -> Slopes {
             slope.foot = own.map(|rise| rise.min(0.));
         }
         let base = dims.height(cell.level);
-        for half in 0..2 {
-            let rise = slope.crest[half];
+        for (half, rise) in slope.crest.iter_mut().enumerate() {
             // Never push the top through a floor above that it doesn't reach now.
-            let pierces = rise > 0.
+            let pierces = *rise > 0.
                 && [(own_column, true), (far_column, far.is_some())]
                     .into_iter()
                     .any(|(column, room)| {
@@ -184,14 +183,14 @@ fn ramp_sides(map: &CompiledMap, flights: &[&StairFlight]) -> Slopes {
                             let above_level = dims.height(above.level) - base;
                             let height = above_level + rises(other)[half];
                             above_level > 0.
-                                && height < wall_height + rise - 1e-9
+                                && height < wall_height + *rise - 1e-9
                                 && (room || height >= wall_height - 1e-9)
                         })
                     });
             // Nor cut down into a doorway.
-            let cuts = door && wall_height + rise * door_share <= door_height;
+            let cuts = door && wall_height + *rise * door_share <= door_height;
             if pierces || cuts {
-                slope.crest[half] = 0.;
+                *rise = 0.;
             }
         }
         slopes.insert(edge, slope);

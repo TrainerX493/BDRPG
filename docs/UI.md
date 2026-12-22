@@ -56,7 +56,7 @@ To make a grade, turn on **Exact height** in Brushes and paint three neighboring
 
 The three Tile Spaces keep their own heights and IDs. With both rises smooth, the floor inclines continuously through the middle tile. Your feet rest on the highest part of the slope under you, so the view can be slightly higher than it would be on a flat tile. A low ceiling can still block the way.
 
-Walls and door frames beside a smooth rise follow its angle in Preview and keep the map's wall height above the floor. They move with the floor when you change its elevation. A wall between a ramp and a level floor keeps its full height on both sides, and a doorway keeps its shape. Walls beside steps stay level.
+Walls and door frames beside a smooth rise follow its angle in Preview and keep the map's wall height above the floor. If you repaint a floor at another elevation, they follow the new slope after **Reload**. A wall between a ramp and a level floor keeps its full height on both sides, and a doorway keeps its shape. Walls beside steps stay level.
 
 To find an item by its number, type the ID in **Find by ID** above the list. The list keeps only items with that ID, under their usual headings, so a Tile Space, a door and a portal that share a number stay apart. Typing never changes the selection or runs a shortcut. If the selected item is filtered out, it stays selected and a note says so. Choose **×** to clear the search.
 
