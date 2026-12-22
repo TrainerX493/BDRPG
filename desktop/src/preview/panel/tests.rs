@@ -259,8 +259,10 @@ fn only_a_different_map_or_project_ends_play() {
     let mut fresh = corridor(second.path(), Some(NodeId(10))).session;
     assert!(fresh.open_map(h.state().session.map_id()));
     assert_eq!(fresh.revision(), h.state().session.revision());
+    h.state_mut().play.lower_camera = false;
     h.state_mut().replace_session(fresh);
     assert!(!h.state().play.active());
+    assert!(h.state().play.lower_camera, "back to the default view");
 }
 
 fn stroke(session: &mut Session, tool: editor_model::Tool, cell: (i64, i64)) {

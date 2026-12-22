@@ -370,6 +370,9 @@ fn native_touch_can_use_the_preview_controls() {
                 assert_eq!(p.rendered(), p.unturned());
             }
             p.step([]);
+            if expected.is_some() {
+                assert_eq!(p.rendered(), p.unturned(), "{button}, split={split}");
+            }
         }
         assert!(!p.editor().session.unsaved() && !p.editor().session.can_undo());
     }
