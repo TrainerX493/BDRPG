@@ -1,0 +1,68 @@
+{
+ "after-1366x768@1.5": {
+  "floor": 134,
+  "erase": 134,
+  "wall": 134,
+  "door": 134,
+  "opening": 134,
+  "clear": 134,
+  "fill": 134,
+  "select": 134,
+  "floor-again": 134
+ },
+ "after-1920x1080@1.25": {
+  "floor": 58,
+  "erase": 58,
+  "wall": 58,
+  "door": 58,
+  "opening": 58,
+  "clear": 58,
+  "fill": 58,
+  "select": 58,
+  "floor-again": 58
+ },
+ "after-1920x1080@1.5": {
+  "floor": 102,
+  "erase": 102,
+  "wall": 102,
+  "door": 102,
+  "opening": 102,
+  "clear": 102,
+  "fill": 102,
+  "select": 102,
+  "floor-again": 102
+ },
+ "before-1366x768@1.5": {
+  "floor": 129,
+  "erase": 134,
+  "wall": 134,
+  "door": 102,
+  "opening": 134,
+  "clear": 134,
+  "fill": 134,
+  "select": 134,
+  "floor-again": 129
+ },
+ "before-1920x1080@1.25": {
+  "floor": 58,
+  "erase": 58,
+  "wall": 58,
+  "door": 58,
+  "opening": 58,
+  "clear": 58,
+  "fill": 58,
+  "select": 58,
+  "floor-again": 58
+ },
+ "before-1920x1080@1.5": {
+  "floor": 102,
+  "erase": 69,
+  "wall": 69,
+  "door": 69,
+  "opening": 69,
+  "clear": 69,
+  "fill": 102,
+  "select": 102,
+  "floor-again": 102
+ }
+}

@@ -1,0 +1,39 @@
+format	FC-project-semantic-lock-v1
+id	FC-SET1
+readable-spec	verification/first-contact-visit-order-162/laws/FC-SET1.md	ecf458012175bc3d4e5fb2069a1aefd78cfc4ac5503d26a3a21fe2480340a39a
+external-base	Base	bendlang/bend	4196f030447ad669a56a6fefa061203d8d0c1d5b	bend2/base.bend	bf00428ba6320fc92de5db11d2c2efd59ebbea8716b0ff8406b19e6f0a97676a
+root	verification/first-contact-visit-order-162/statements.bend	same_hits_same_selection	293c749882513df8b6e95061904277f36ca069b2cbf317382d22883e70deb10b
+emitted-type	statements_3a_same__hits__same__selection	verification/first-contact-visit-order-162/laws/FC-SET1.root-type.bendtt.txt	7ecb1229e301e91941f227fedba2a00422ef0d891369819103528510a2d695c6	868d3800913bfe8bca67f1f48698bb7c0e7f82f4c28d129d81e1612bf3ced87e
+def	verification/first-contact-visit-order-162/statements.bend	HasHit	dd77238665561216cc9c1482342290f0a3f4165f5a863a5feccffcdd7a761a75
+def	verification/first-contact-visit-order-162/statements.bend	Occurs	07a6ab14daf89c9539b3700ae1a6df644dd9db17334e9af29d38d3747d3989c8
+def	verification/first-contact-visit-order-162/statements.bend	SameHits	ad533393ff7bf53ea410c55c769adc2d161bda2c654b9772472a2d6cd636b26f
+def	verification/first-contact-visit-order-162/subject.bend	Key	cd3178a6ebb22f66640fd9f5b979bf6217b14aea81fcdb9790e3d2f7303cc6f0
+def	verification/first-contact-visit-order-162/subject.bend	Observation	821a6815610c478c34c2a16bc8e1cb29aeb031386b32139e828836519ba6ff35
+def	verification/first-contact-visit-order-162/subject.bend	better	00e935a8b49bb77140556b8983c0cb997a082b7268cb8aafa11de98bbeea535a
+def	verification/first-contact-visit-order-162/subject.bend	offer	33307441e001712df563d5d59a66bf7dd054e654ead30fc59011bf7643433e18
+def	verification/first-contact-visit-order-162/subject.bend	scan_from	e417d2dda8bf6732e7f25f8ccc5cebc58da64f37ee134da5db3a0807fb427b8f
+def	verification/first-contact-visit-order-162/subject.bend	select	3102f62e0e27a067dce8b24e51d06815fe4a7c9f455d18dfd51225a5f9800a5b
+import	verification/first-contact-visit-order-162/statements.bend	S	verification/first-contact-visit-order-162/subject.bend
+use	verification/first-contact-visit-order-162/statements.bend	HasHit	Occurs	verification/first-contact-visit-order-162/statements.bend	Occurs	Occurs
+use	verification/first-contact-visit-order-162/statements.bend	HasHit	S.Hit	verification/first-contact-visit-order-162/subject.bend	Hit	Observation
+use	verification/first-contact-visit-order-162/statements.bend	HasHit	S.Key	verification/first-contact-visit-order-162/subject.bend	Key	Key
+use	verification/first-contact-visit-order-162/statements.bend	HasHit	S.Observation	verification/first-contact-visit-order-162/subject.bend	Observation	Observation
+use	verification/first-contact-visit-order-162/statements.bend	Occurs	S.Observation	verification/first-contact-visit-order-162/subject.bend	Observation	Observation
+use	verification/first-contact-visit-order-162/statements.bend	SameHits	HasHit	verification/first-contact-visit-order-162/statements.bend	HasHit	HasHit
+use	verification/first-contact-visit-order-162/statements.bend	SameHits	S.Key	verification/first-contact-visit-order-162/subject.bend	Key	Key
+use	verification/first-contact-visit-order-162/statements.bend	SameHits	S.Observation	verification/first-contact-visit-order-162/subject.bend	Observation	Observation
+use	verification/first-contact-visit-order-162/statements.bend	same_hits_same_selection	S.Observation	verification/first-contact-visit-order-162/subject.bend	Observation	Observation
+use	verification/first-contact-visit-order-162/statements.bend	same_hits_same_selection	S.select	verification/first-contact-visit-order-162/subject.bend	select	select
+use	verification/first-contact-visit-order-162/statements.bend	same_hits_same_selection	SameHits	verification/first-contact-visit-order-162/statements.bend	SameHits	SameHits
+use	verification/first-contact-visit-order-162/subject.bend	Observation	Key	verification/first-contact-visit-order-162/subject.bend	Key	Key
+use	verification/first-contact-visit-order-162/subject.bend	better	ContactKey	verification/first-contact-visit-order-162/subject.bend	ContactKey	Key
+use	verification/first-contact-visit-order-162/subject.bend	better	Key	verification/first-contact-visit-order-162/subject.bend	Key	Key
+use	verification/first-contact-visit-order-162/subject.bend	offer	Hit	verification/first-contact-visit-order-162/subject.bend	Hit	Observation
+use	verification/first-contact-visit-order-162/subject.bend	offer	Miss	verification/first-contact-visit-order-162/subject.bend	Miss	Observation
+use	verification/first-contact-visit-order-162/subject.bend	offer	Observation	verification/first-contact-visit-order-162/subject.bend	Observation	Observation
+use	verification/first-contact-visit-order-162/subject.bend	offer	better	verification/first-contact-visit-order-162/subject.bend	better	better
+use	verification/first-contact-visit-order-162/subject.bend	scan_from	Observation	verification/first-contact-visit-order-162/subject.bend	Observation	Observation
+use	verification/first-contact-visit-order-162/subject.bend	scan_from	offer	verification/first-contact-visit-order-162/subject.bend	offer	offer
+use	verification/first-contact-visit-order-162/subject.bend	select	Miss	verification/first-contact-visit-order-162/subject.bend	Miss	Observation
+use	verification/first-contact-visit-order-162/subject.bend	select	Observation	verification/first-contact-visit-order-162/subject.bend	Observation	Observation
+use	verification/first-contact-visit-order-162/subject.bend	select	scan_from	verification/first-contact-visit-order-162/subject.bend	scan_from	scan_from

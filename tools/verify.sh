@@ -262,6 +262,8 @@ step "Bend ramp side-landing proof sources" python3 -IB tools/check-ramp-side-16
     22e1415a5e1a8754a2d05f83b2db09a2b26e25ad99e894ec2c6e3f7d0e45fb07
 step "Bend ordinary reciprocity proof sources" python3 -IB tools/check-ordinary-reciprocity-162-sources.py \
     023458602f9e1eacc91771f4c951fadb61f545016b63a47ba104ae3d63dcc79c
+step "Bend abstract first-contact visit-order proof sources" python3 -IB tools/check-first-contact-visit-order-162-sources.py \
+    56941676a9205d2bdb8a2b270b6da242a37c708e26fd2a71cb58a46f0009f064
 step "rustfmt" cargo fmt --all -- --check
 step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings
