@@ -16,3 +16,6 @@ doorway cut measured at the tile edge | CAUGHT | a_door_beside_a_ramp_keeps_its_
 crossing ramp measured at its middle | CAUGHT | a_ramp_wall_never_newly_pierces_a_ramp_crossing_above
 wall thickness ignored under a crossing ramp | CAUGHT | a_ramp_wall_never_newly_pierces_a_ramp_crossing_above
 roof ignored at the middle of the wall | CAUGHT | a_steeper_ramp_above_keeps_the_wall_top_level
+ramps near a legacy flight ignored as roofs | CAUGHT | a_crossing_ramp_beside_a_legacy_flight_is_still_a_roof
+crossing ramp measured on the far side | CAUGHT | a_roof_counts_on_the_side_that_covers_the_wall
+rising ramp beside the wall taken for a terrace | CAUGHT | a_roof_counts_on_the_side_that_covers_the_wall
