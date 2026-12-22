@@ -319,13 +319,15 @@ fn smooth_paint_default_leaves_no_partial_preference_after_rejection() {
 #[test]
 fn fractional_strokes_and_fill_edit_only_the_exact_level_in_the_edit_band() {
     let dir = TestDir::new();
-    let mut session = session(&dir, &[Cell::new(0, 0, -1)]);
     let tenth = Elevation::from_tenths(-6).unwrap();
     let start = Cell {
         x: 0,
         z: 0,
         level: tenth,
     };
+    // Load a pre-existing close stack: ordinary Paint now moves a unique
+    // nearby editable floor rather than creating such a stack.
+    let mut session = session(&dir, &[Cell::new(0, 0, -1), start]);
     session.elevation = tenth;
     session.begin_stroke(at(0, 0));
     session.extend_stroke(at(1, 0));
