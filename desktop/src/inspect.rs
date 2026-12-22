@@ -11,6 +11,26 @@ pub(crate) enum Target {
 }
 
 impl Target {
+    /// Follow a remembered authored identity to its current location. Only a
+    /// stale boundary edge needs the existing read-only boundary iterator.
+    pub(crate) fn resolve(self, map: &Dungeon) -> Option<Self> {
+        match self {
+            Self::Boundary(edge, id) => {
+                if map
+                    .boundaries()
+                    .get(&edge)
+                    .is_some_and(|side| side.id == id)
+                {
+                    return Some(self);
+                }
+                map.boundaries()
+                    .iter()
+                    .find_map(|(&edge, side)| (side.id == id).then_some(Self::Boundary(edge, id)))
+            }
+            _ => self.level(map).map(|_| self),
+        }
+    }
+
     pub(crate) fn level(self, map: &Dungeon) -> Option<Elevation> {
         Some(self.locate(map)?.0)
     }
@@ -131,6 +151,40 @@ mod tests {
     use super::*;
     use bdrpg::dungeon::{Edit, Transition, TransitionKind};
     use Target::{Boundary, Link, Start, Tile};
+
+    #[test]
+    fn remembered_boundary_follows_its_live_identity_after_floor_replacement() {
+        use bdrpg::dungeon::{Boundary as Record, BoundaryKind};
+        let old = Cell::new(0, 0, 0);
+        let new = Cell::new(0, 0, 1);
+        let floor = NodeId(1);
+        let id = BoundaryId(5);
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(floor, old),
+                Edit::SetBoundary(
+                    floor,
+                    Side::East,
+                    Record {
+                        id,
+                        kind: BoundaryKind::Wall,
+                    },
+                ),
+            ])
+            .unwrap();
+        let remembered = Boundary(old.edge(Side::East), id);
+        assert_eq!(remembered.resolve(&map), Some(remembered));
+        let moved = map
+            .edited(&[Edit::MoveFloorElevations(vec![floor], new.level)])
+            .unwrap();
+        let resolved = Boundary(new.edge(Side::East), id);
+        assert_eq!(remembered.resolve(&moved), Some(resolved));
+        assert_eq!(resolved.resolve(&map), Some(remembered));
+        let changed = moved
+            .edited(&[Edit::ClearBoundary(floor, Side::East)])
+            .unwrap();
+        assert_eq!(remembered.resolve(&changed), None);
+    }
 
     #[test]
     fn stacked_floors_put_the_active_elevation_first_then_the_nearest_lower_on_a_tie() {

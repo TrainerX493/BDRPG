@@ -19,7 +19,9 @@ pub use clipboard::{
     Orientation, Placement, Problem, Removal, Selection, SideState,
 };
 pub use fill::{FillError, FillMode};
-pub use stroke::{nearest_edge, BrushShape, BrushSize, Point, Stroke, Tool};
+pub use stroke::{
+    floor_paint_target, nearest_edge, BrushShape, BrushSize, FloorPaintTarget, Point, Stroke, Tool,
+};
 
 use bdrpg::dungeon::{BoundaryId, Dungeon, Edit, EditError, EditOutcome, NodeId};
 use bdrpg::navigation::{CompiledMap, FollowError, LinkId, Obstruction, Travel, Traversal};

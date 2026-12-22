@@ -1436,7 +1436,14 @@ mod tests {
         scale: f32,
         exact: bool,
     ) -> Harness<'static, Editor> {
-        let mut editor = crate::shortcuts::tests::editor(root);
+        paint_height_harness_for_editor(crate::shortcuts::tests::editor(root), scale, exact)
+    }
+
+    fn paint_height_harness_for_editor(
+        mut editor: Editor,
+        scale: f32,
+        exact: bool,
+    ) -> Harness<'static, Editor> {
         editor.exact_paint_height = exact;
         editor
             .canvas
@@ -3035,21 +3042,44 @@ mod tests {
 
     #[test]
     fn brush_precision_keeps_fine_layer_editable_without_erasing_the_other_layer() {
+        use bdrpg::dungeon::{Dungeon, Edit, NodeId};
+        use bdrpg::project::canonical_records;
         use bdrpg::spatial::Cell;
 
         let root = tempfile::tempdir().unwrap();
-        let mut h = paint_height_harness(root.path(), 1.0, false);
         let ordinary = Cell::new(0, 0, 1);
         let fine = Cell {
             level: Elevation::from_tenths(5).unwrap(),
             ..ordinary
         };
-        click_through_elevation(&mut h, "0.1", egui::Vec2::ZERO, true);
-        h.get_by_label("Exact height").click();
-        h.run();
-        assert!(h.state().exact_paint_height);
-        click_through_elevation(&mut h, "0.05", egui::Vec2::ZERO, true);
+        // Ordinary Paint now replaces close floors. Prepare an already-authored
+        // stack so the exact-band Erase and restored-height assertions below
+        // still exercise the same two layers, not a replacement gesture.
+        let stack = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), ordinary),
+                Edit::Paint(NodeId(2), fine),
+            ])
+            .unwrap();
+        let path = root.path().join("stack");
+        std::fs::create_dir(&path).unwrap();
+        let fixture = serde_json::json!({
+            "format":"bendy-dungeon-project", "project_version":1, "last_map_id":1,
+            "maps":[{"id":1,"name":"Test","cardinal_version":3,
+                     "records":canonical_records(&stack)}]
+        });
+        std::fs::write(
+            path.join("project.json"),
+            serde_json::to_vec(&fixture).unwrap(),
+        )
+        .unwrap();
+        let mut editor = crate::shortcuts::tests::editor(root.path());
+        editor.session = Session::open(&path, None).unwrap();
+        editor.session.elevation = fine.level;
+        let mut h = paint_height_harness_for_editor(editor, 1.0, false);
+        assert!(h.state().session.map().dungeon().at(ordinary).is_some());
         assert!(h.state().session.map().dungeon().at(fine).is_some());
+        let baseline = h.state().session.revision();
 
         // A map or tab can restore the fine brush even when Exact height was not chosen.
         h.state_mut().exact_paint_height = false;
@@ -3066,13 +3096,13 @@ mod tests {
         assert!(dungeon.at(ordinary).is_some());
         assert!(dungeon.at(fine).is_none());
         assert_eq!(h.state().session.elevation, fine.level);
-        assert_eq!(h.state().session.revision(), 3);
+        assert_eq!(h.state().session.revision(), baseline + 1);
 
         begin_elevation_input(&mut h, "0.1");
         h.key_press(Key::Enter);
         h.run();
         assert_eq!(h.state().session.elevation, ordinary.level);
-        assert_eq!(h.state().session.revision(), 3);
+        assert_eq!(h.state().session.revision(), baseline + 1);
         let option = h.get_by_label("Exact height");
         assert_eq!(option.accesskit_node().toggled(), Some(Toggled::False));
         assert!(!option.accesskit_node().is_disabled());

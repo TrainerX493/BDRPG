@@ -6,7 +6,10 @@ use bdrpg::project::MapId;
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use bevy::color::Color as BevyColor;
 use bevy_egui::egui::{self, pos2, vec2, Color32, Mesh, Pos2, Rect, Sense, Vec2};
-use editor_model::{nearest_edge, BrushShape, BrushSize, FillError, Session, Tool};
+use editor_model::{
+    floor_paint_target, nearest_edge, BrushShape, BrushSize, FillError, FloorPaintTarget, Session,
+    Tool,
+};
 use std::collections::BTreeMap;
 
 pub const BACKGROUND_BEVY: BevyColor = BevyColor::srgb_u8(24, 26, 31);
@@ -323,6 +326,27 @@ impl Plan {
                 display_elevation(edge.level())
             ));
         }
+        if session.tool == Tool::Floor {
+            // Classify this hovered column with exactly the same policy as Paint.
+            // A complete brush stroke can still refuse an authored-side conflict.
+            let cell = Cell {
+                x: point.0.floor() as i32,
+                z: point.1.floor() as i32,
+                level: brush,
+            };
+            return match floor_paint_target(map, cell)? {
+                FloorPaintTarget::Exact => None,
+                FloorPaintTarget::New => Some(format!("New Tile Space at {brush_height}")),
+                FloorPaintTarget::Replace(id) => Some(format!(
+                    "Move Tile Space #{} from {} to {brush_height}",
+                    id.0,
+                    display_elevation(map.floors()[&id].level)
+                )),
+                FloorPaintTarget::Ambiguous => {
+                    Some("Multiple nearby Tile Spaces · Paint refused here".into())
+                }
+            };
+        }
         let fill = session.tool == Tool::Fill && editor_model::editable_elevation(brush);
         let column = (point.1.floor() as i32, point.0.floor() as i32);
         let cell = self
@@ -397,8 +421,7 @@ pub struct Inspection {
 impl Inspection {
     pub fn current(&self, session: &Session) -> Option<Target> {
         let target = *self.targets.get(&session.map_id())?;
-        target.level(session.map().dungeon())?;
-        Some(target)
+        target.resolve(session.map().dungeon())
     }
 
     pub fn refresh(&mut self, session: &Session) {
@@ -408,11 +431,16 @@ impl Inspection {
             self.previous = None;
         }
         self.targets.retain(|id, target| {
-            session
+            let Some(resolved) = session
                 .project()
                 .maps()
                 .get(id)
-                .is_some_and(|map| target.level(map.dungeon()).is_some())
+                .and_then(|map| target.resolve(map.dungeon()))
+            else {
+                return false;
+            };
+            *target = resolved;
+            true
         });
     }
 

@@ -10,7 +10,9 @@ use bdrpg::layout::{
 };
 use bdrpg::project::{MapEditError, Project};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
-use editor_model::{BrushShape, RejectionTarget, Session, Tool};
+use editor_model::{
+    floor_paint_target, BrushShape, FloorPaintTarget, RejectionTarget, Session, Tool,
+};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -203,6 +205,16 @@ fn single_floor_paint_carries_sole_wall_door_clear_and_retains_shared_side() {
     let mut editor = dir.open(fixture(false));
     assert!(editor.set_smooth_uphill(A, true).unwrap());
     let before = editor.map().dungeon().clone();
+    // Hover and Paint share the exact read-only single-cell classification.
+    for (ticks, expected) in [
+        (20, Some(FloorPaintTarget::Exact)),
+        (30, Some(FloorPaintTarget::Replace(A))),
+        (50, Some(FloorPaintTarget::Ambiguous)),
+        (-51, Some(FloorPaintTarget::New)),
+        (121, None),
+    ] {
+        assert_eq!(floor_paint_target(&before, cell(0, 0, ticks)), expected);
+    }
     let revision = editor.revision();
     assert!(paint(&mut editor, 0, 0, 30).unwrap());
     assert_eq!(editor.revision(), revision + 1);

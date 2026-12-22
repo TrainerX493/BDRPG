@@ -4,6 +4,35 @@ use bdrpg::navigation::DEFAULT_ORDINARY_STEP_TICKS;
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use std::collections::{BTreeSet, HashSet};
 
+/// Read-only ordinary Floor Paint classification for one cell. This is not a
+/// verdict on the eventual whole stroke (authored side conflicts remain atomic).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum FloorPaintTarget {
+    Exact,
+    New,
+    Replace(NodeId),
+    Ambiguous,
+}
+
+pub fn floor_paint_target(map: &Dungeon, cell: Cell) -> Option<FloorPaintTarget> {
+    if !editable_elevation(cell.level) {
+        return None;
+    }
+    if map.at(cell).is_some() {
+        return Some(FloorPaintTarget::Exact);
+    }
+    // Exact-height occupancy wins before replacement. All choices examine the
+    // original map, never the order of the cells visited; read-only floors stay.
+    let mut candidates = map
+        .floors_within_ticks(cell, DEFAULT_ORDINARY_STEP_TICKS)
+        .filter(|(other, _)| editable_elevation(other.level));
+    Some(match (candidates.next(), candidates.next()) {
+        (Some((_, id)), None) => FloorPaintTarget::Replace(id),
+        (Some(_), Some(_)) => FloorPaintTarget::Ambiguous,
+        _ => FloorPaintTarget::New,
+    })
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Tool {
     Floor,
@@ -428,34 +457,30 @@ impl Stroke {
             z,
             level: self.level,
         };
-        let edit = match (self.tool, map.at(cell)) {
-            (Tool::Floor, None) => {
-                // Exact-height occupancy wins before considering replacements.
-                // All other choices use the stroke's original snapshot, not
-                // the order of the cells visited; read-only heights stay put.
-                let mut candidates = map
-                    .floors_within_ticks(cell, DEFAULT_ORDINARY_STEP_TICKS)
-                    .filter(|(other, _)| editable_elevation(other.level));
-                match (candidates.next(), candidates.next()) {
-                    (Some((_, id)), None) => {
-                        self.floor_moves.push(id);
-                        self.cells.push((x, z));
-                        return;
-                    }
-                    (Some(_), Some(_)) => {
-                        self.ambiguous_replacement.get_or_insert(cell);
-                        return;
-                    }
-                    _ => match paint(&mut self.next_node, cell) {
-                        Ok(edit) => edit,
-                        Err(_) => {
-                            self.exhausted_at.get_or_insert(RejectionTarget::Cell(cell));
-                            return;
-                        }
-                    },
+        let edit = match self.tool {
+            Tool::Floor => match floor_paint_target(map, cell) {
+                Some(FloorPaintTarget::Replace(id)) => {
+                    self.floor_moves.push(id);
+                    self.cells.push((x, z));
+                    return;
                 }
-            }
-            (Tool::Erase, Some(id)) => Edit::Erase(id),
+                Some(FloorPaintTarget::Ambiguous) => {
+                    self.ambiguous_replacement.get_or_insert(cell);
+                    return;
+                }
+                Some(FloorPaintTarget::New) => match paint(&mut self.next_node, cell) {
+                    Ok(edit) => edit,
+                    Err(_) => {
+                        self.exhausted_at.get_or_insert(RejectionTarget::Cell(cell));
+                        return;
+                    }
+                },
+                Some(FloorPaintTarget::Exact) | None => return,
+            },
+            Tool::Erase => match map.at(cell) {
+                Some(id) => Edit::Erase(id),
+                None => return,
+            },
             _ => return,
         };
         self.edits.push(edit);
