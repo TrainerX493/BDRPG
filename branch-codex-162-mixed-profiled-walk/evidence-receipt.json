@@ -1,0 +1,75 @@
+{
+  "schema": "mixed-ordinary-walk-evidence-v1",
+  "base": "722d04a1f0a6f64a89701e65a9ccf4107b9a8f77",
+  "positive_tree": "b8bee4e6652e5c12ed97a034609a3a1d3cf492e0",
+  "patch_sha256": "6216ea5ecfbf408d2f3802d49a6cbf07b638b00f00a193aaec7e81ff48332dee",
+  "test": "tests/mixed_profiled_walk.rs",
+  "test_sha256": "327f488ae25f0c276bbabdf2d727cc28a0ea60ed7419c9e5482c02c50eaf3b35",
+  "rust": "1.100.1",
+  "positive": [
+    {
+      "role": "author",
+      "start_utc": "2026-12-22T04:49:42Z",
+      "end_utc": "2026-12-22T04:49:55Z",
+      "format": "PASS",
+      "typecheck": "PASS",
+      "clippy": "PASS",
+      "tests_passed": 3,
+      "tests_failed": 0,
+      "fixed_cases": 8,
+      "log_sha256": "aa14284ad821cc9d606934a52a00777ad551aec66fcb20167cfc07b471f60c03"
+    },
+    {
+      "role": "independent",
+      "tests_passed": 3,
+      "tests_failed": 0,
+      "fixed_cases": 8,
+      "log_sha256": "9228dd68bd2b7461f88aee3a2a4f0e98db5288ed0fa5bc48a58465e2384a69bb"
+    }
+  ],
+  "independent_controls": [
+    {
+      "name": "tangency",
+      "tree": "97d15775a72c797decc73da387266acf71a29dba",
+      "combined_patch_sha256": "5afdcf01402a0b8c46aa0a2482bb19d773d071cb6311b55f8b49c02e53aac675",
+      "height_mm": 2150,
+      "direction": "11 -> 37",
+      "expected": "Walk",
+      "observed": "Blocked(AuthoredBoundary 7)",
+      "result": "compiled; intended assertion rejected",
+      "log_sha256": "897690836f9731f44bbc69003442e67a882e4c631fdfbcebbdf50fc4f83e3c9b"
+    },
+    {
+      "name": "equal_entry_rank",
+      "tree": "c45a797a3100b36feceb743ea9bcf86ce95d82d3",
+      "combined_patch_sha256": "610794cd82006d1f21f3eefdd44625ae69109856b6f11272cc3f2bbb7a7e602e",
+      "height_mm": 2300,
+      "direction": "11 -> 37",
+      "expected": "Blocked(AuthoredBoundary 7)",
+      "observed": "Blocked(Floor 92)",
+      "result": "compiled; intended assertion rejected",
+      "log_sha256": "aeb57ea3a8f132bd6aa44c2e5ec12107040160c25668cb6e3dcb4aafc37bfd03"
+    },
+    {
+      "name": "rank_before_time_initial",
+      "tree": "0bd8da0889e19699efd67f4994df56c07a1b79e9",
+      "combined_patch_sha256": "6669b1244444df29c10f64d2185f39c6adf4e517af5998a04b37c1de0dcf7b79",
+      "result": "compile diagnostic E0282; not a semantic result",
+      "log_sha256": "7e45aa9a8fb847b80f267273d83c36a77e98f61f1bde6bf9286ef3cf60ae03f8"
+    },
+    {
+      "name": "rank_before_time_corrected",
+      "tree": "8fe5c3ef9febad1e12e71440ce713905ccf40b84",
+      "combined_patch_sha256": "71b9cce68691404b6c50a359d105a38323ce03b61d289fdfd1296fa78fe50786",
+      "height_mm": 2500,
+      "direction": "11 -> 37",
+      "expected": "Blocked(Floor 92)",
+      "observed": "Blocked(AuthoredBoundary 7)",
+      "result": "compiled; intended assertion rejected",
+      "log_sha256": "de04b81e87464edd6e9a5a54bcbc31608e9f7c380cc0ab21655f69ad0c0ae523"
+    }
+  ],
+  "controls_in_candidate": false,
+  "scope": "Fixed finite ordinary typed Rust game-kernel movement; no actual internal contact-distance observation, Bend replay, native editor/UI, or retirement claim.",
+  "hosted_verify": "not run on draft; no publication by this worker"
+}
