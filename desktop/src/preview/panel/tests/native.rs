@@ -948,37 +948,46 @@ fn a_native_hold_steps_to_the_wall_then_nudges_at_the_same_pace() {
     }
 }
 
+// Keep Up down until the test sees what it waits for.
+fn hold_until(p: &mut Preview, mut seen: impl FnMut(&Preview) -> bool) {
+    for _ in 0..40 {
+        if seen(p) {
+            return;
+        }
+        p.step([p.repeat(KeyCode::ArrowUp, Key::ArrowUp)]);
+    }
+    panic!("nothing more happened while Up stayed down");
+}
+
 #[test]
 fn shift_changes_pace_only_after_the_step_or_nudge_finishes() {
     let (_root, mut p) = launched();
     p.tick = 0.05;
     let pace = |p: &Preview| p.walk().motion.as_ref().map(|m| m.duration);
-    let hold = |p: &Preview| p.repeat(KeyCode::ArrowUp, Key::ArrowUp);
     p.step([p.up(Pressed)]);
     for (shift, during, after) in [(Pressed, 0.24, 0.12), (Released, 0.12, 0.24)] {
         let node = p.node();
         assert_eq!(pace(&p), Some(during));
         p.step([p.shift(shift)]);
         assert_eq!((p.node(), pace(&p)), (node, Some(during)));
-        while p.node() == node {
-            assert!(matches!(pace(&p), None | Some(0.24) | Some(0.12)));
-            assert!(pace(&p).is_none_or(|at| at == during));
-            p.step([hold(&p)]);
-        }
+        hold_until(&mut p, |p| {
+            let next = p.node() != node;
+            assert!(next || pace(p).is_none_or(|at| at == during));
+            next
+        });
         assert_eq!((p.node(), pace(&p)), (node + 1, Some(after)));
     }
     assert_eq!(p.node(), 4);
     let interval = |p: &Preview| p.walk().bump.as_ref().map(|b| b.interval);
-    while interval(&p).is_none() {
-        p.step([hold(&p)]);
-    }
+    hold_until(&mut p, |p| interval(p).is_some());
     assert_eq!(interval(&p), Some(0.24));
     p.step([p.shift(Pressed)]);
     assert_eq!(interval(&p), Some(0.24));
-    while interval(&p) != Some(0.12) {
-        assert!(interval(&p).is_none_or(|at| at == 0.24));
-        p.step([hold(&p)]);
-    }
+    hold_until(&mut p, |p| {
+        let next = interval(p) == Some(0.12);
+        assert!(next || interval(p).is_none_or(|at| at == 0.24));
+        next
+    });
     assert_eq!(p.node(), 4);
 }
 
@@ -1040,10 +1049,7 @@ fn releasing_forward_finishes_the_step_without_queueing_another() {
 fn holding_back_or_a_turn_still_acts_once() {
     let (_root, mut p) = launched();
     p.step([p.up(Pressed)]);
-    p.step([p.repeat(KeyCode::ArrowUp, Key::ArrowUp)]);
-    while p.node() != 4 {
-        p.step([p.repeat(KeyCode::ArrowUp, Key::ArrowUp)]);
-    }
+    hold_until(&mut p, |p| p.node() == 4);
     p.step([p.up(Released)]);
     let down = |p: &Preview, s| p.key(KeyCode::ArrowDown, Key::ArrowDown, s);
     p.step([down(&p, Pressed)]);
