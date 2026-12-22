@@ -87,6 +87,16 @@ pub(super) fn render_look(
             LinkId::Neighbor(..) => None,
         })
         .collect();
+    for contact in grade_walls::authored_contacts(map, &flights)
+        .into_iter()
+        .filter(|contact| contact.visible_from(eye))
+    {
+        frame.project(
+            contact.face.bounds,
+            Material::Wall(WALL),
+            Some(Profile::Contact(contact.face.floor)),
+        );
+    }
     let trims = grade_walls::trims(map, &flights);
     for (edge, &block) in map.generated_walls() {
         if let Some(trim) = trims.get(edge) {
@@ -1257,6 +1267,338 @@ mod tests {
             }
             assert!(!face.visible_from([1., ground - 0.00001, station]));
         }
+    }
+
+    fn authored_ramp_flanks(smooth: bool) -> Dungeon {
+        authored_ramp_flanks_at(smooth, 120)
+    }
+
+    fn authored_ramp_flanks_at(smooth: bool, high: i32) -> Dungeon {
+        let mut edits = vec![
+            Edit::Paint(NodeId(1), at(0, 0, 0)),
+            Edit::Paint(NodeId(2), at(0, -1, 60)),
+            Edit::Paint(NodeId(3), at(0, -2, high)),
+            // Same-height perpendicular entrance to the ramp toe.
+            Edit::Paint(NodeId(4), at(-1, 0, 0)),
+            wall(NodeId(2), Side::West, 1),
+            wall(NodeId(2), Side::East, 2),
+            wall(NodeId(3), Side::West, 3),
+            wall(NodeId(3), Side::East, 4),
+        ];
+        if smooth {
+            edits.extend([
+                Edit::SetSmoothUphill(NodeId(1), true),
+                Edit::SetSmoothUphill(NodeId(2), true),
+            ]);
+        }
+        Dungeon::default().edited(&edits).unwrap()
+    }
+
+    #[test]
+    fn authored_ramp_contacts_fill_only_the_inside_gap_to_the_real_plane() {
+        let map = authored_ramp_flanks(true).compile();
+        let contact = grade_walls::authored_contacts(&map, &[]);
+        assert_eq!(map.smooth_runs().len(), 1);
+        assert_eq!(contact.len(), 4);
+        assert!(grade_walls::trims(&map, &[]).is_empty());
+        let pixel = |eye, yaw| render(&map, eye, yaw, [81, 61])[(40, 30)];
+        for (station, floor, base) in [(-0.05, 0.7875, 1.5), (-2.05, 2.2875, 3.)] {
+            let gap = (floor + base) / 2.;
+            for yaw in [-FRAC_PI_2, FRAC_PI_2] {
+                assert_ne!(pixel([1., gap, station], yaw), VOID);
+                assert_eq!(pixel([1., floor - 0.01, station], yaw), VOID);
+                // The original wall is also still visible above its unchanged base.
+                assert_ne!(pixel([1., base + 0.01, station], yaw), VOID);
+            }
+        }
+        // Pitched centre ray aimed between the actual floor and physical wall base.
+        let eye = [1., 1.65, -0.05];
+        let pitch = (1.1_f64 - eye[1]).atan2(0.9);
+        let size = [81, 61];
+        assert_ne!(
+            render_look(&map, eye, FRAC_PI_2, pitch, size, size)[(40, 30)],
+            VOID
+        );
+        for c in &contact {
+            let base = if c.face.bounds.min[2] < -2. { 3. } else { 1.5 };
+            assert_eq!(c.face.bounds.min[0], c.face.bounds.max[0]);
+            assert!([0.1, 1.9].contains(&c.face.bounds.min[0]));
+            assert_eq!(c.face.bounds.max[1], base);
+            assert!(
+                (c.face.bounds.min[1] - (base - 0.75)).abs() < 1e-12,
+                "contact starts exactly at the boundary/plane intersection"
+            );
+        }
+        // The geometry consumed by collision and ordinary wall rendering is unchanged.
+        for (node, base) in [(NodeId(2), 1.5), (NodeId(3), 3.)] {
+            for (side, width) in [(Side::West, [-0.1, 0.1]), (Side::East, [1.9, 2.1])] {
+                let edge = map.floors()[&node].edge(side);
+                let plan = map
+                    .boundaries()
+                    .iter()
+                    .find(|plan| plan.edge == edge)
+                    .unwrap();
+                let [box_] = plan.blocks.as_slice() else {
+                    panic!("expected one original solid box");
+                };
+                assert_eq!([box_.min[0], box_.max[0]], width);
+                assert_eq!([box_.min[1], box_.max[1]], [base, base + 3.]);
+            }
+        }
+    }
+
+    #[test]
+    fn authored_contacts_only_follow_the_two_actual_flanks_in_each_direction() {
+        for ascent in Side::ALL {
+            let start = at(0, 0, 0);
+            let mut upper = start.neighbor(ascent).unwrap();
+            upper.level = Elevation::from_tenths(60).unwrap();
+            let (axis, positive) = ascent_axis(ascent);
+            let cross = 2 - axis;
+            let flanks = if axis == 0 {
+                [Side::North, Side::South]
+            } else {
+                [Side::West, Side::East]
+            };
+            let map = Dungeon::default()
+                .edited(&[
+                    Edit::Paint(NodeId(1), start),
+                    Edit::Paint(NodeId(2), upper),
+                    Edit::SetSmoothUphill(NodeId(1), true),
+                    wall(NodeId(2), flanks[0], 1),
+                    wall(NodeId(2), flanks[1], 2),
+                    // A perpendicular cap is an authored wall, but not a flank.
+                    wall(NodeId(2), ascent, 3),
+                ])
+                .unwrap()
+                .compile();
+            let contacts = grade_walls::authored_contacts(&map, &[]);
+            assert_eq!(contacts.len(), 2, "{ascent:?}");
+            for (i, c) in contacts.iter().enumerate() {
+                let bounds = c.face.bounds;
+                assert_eq!(c.face.floor.axis, axis);
+                assert!([0.1, 1.9].contains(&bounds.min[cross]));
+                assert_eq!(bounds.min[cross], bounds.max[cross]);
+                assert_eq!(
+                    [bounds.min[axis], bounds.max[axis]],
+                    if positive { [2., 3.] } else { [-1., 0.] }
+                );
+                assert_eq!(bounds.max[1], 1.5);
+                assert!((bounds.min[1] - 0.75).abs() < 1e-12);
+                assert_eq!(bounds.min[cross], if i == 0 { 0.1 } else { 1.9 });
+            }
+        }
+    }
+
+    fn look_at_pixel(map: &CompiledMap, eye: [f64; 3], target: [f64; 3]) -> Color32 {
+        let dx = target[0] - eye[0];
+        let dz = target[2] - eye[2];
+        let yaw = dx.atan2(-dz);
+        let pitch = (target[1] - eye[1]).atan2(dx.hypot(dz));
+        let size = [81, 61];
+        render_look(map, eye, yaw, pitch, size, size)[(40, 30)]
+    }
+
+    #[test]
+    fn authored_contact_is_one_sided_and_stable_from_distant_culvert_approaches() {
+        let base = authored_ramp_flanks(true)
+            .edited(&[
+                Edit::Paint(NodeId(5), at(-2, 0, 0)),
+                Edit::Paint(NodeId(6), at(-3, 0, 0)),
+                Edit::Paint(NodeId(7), at(-4, 0, 0)),
+            ])
+            .unwrap();
+        let map = base.compile();
+        let no_far = base
+            .edited(&[
+                Edit::Open(NodeId(2), Side::East),
+                Edit::Open(NodeId(3), Side::East),
+            ])
+            .unwrap()
+            .compile();
+        let contacts = grade_walls::authored_contacts(&map, &[]);
+        // Culvert #35..39 relative to the toe share these X distances
+        // and the low approach's eye height and Z. No tile-based view cull.
+        let target = [1.9, 1.1, -0.05];
+        for x in [-7., -5., -3., -1., 1.] {
+            let eye = [x, 1.65, 1.];
+            let visible: Vec<_> = contacts
+                .iter()
+                .filter(|c| c.visible_from(eye))
+                .map(|c| c.face.bounds.min[0])
+                .collect();
+            if x < 0. {
+                assert_eq!(visible, vec![1.9, 1.9]);
+            } else {
+                assert_eq!(visible.len(), 4);
+            }
+            assert_ne!(look_at_pixel(&map, eye, target), VOID, "view from x={x}");
+            assert_eq!(
+                look_at_pixel(&no_far, eye, target),
+                VOID,
+                "actual missing far face from x={x}"
+            );
+        }
+        // A genuine hole in the near wall remains open from outside. Looking
+        // through it may see the far interior finish, not the near back face.
+        let east = |map, x| render(map, [x, 1.1, -0.05], FRAC_PI_2, [81, 61])[(40, 30)];
+        assert_ne!(east(&map, -1.), VOID);
+        assert_eq!(east(&no_far, -1.), VOID);
+        // Complementary outside on the other flank.
+        let no_west = base
+            .edited(&[
+                Edit::Open(NodeId(2), Side::West),
+                Edit::Open(NodeId(3), Side::West),
+            ])
+            .unwrap()
+            .compile();
+        let west = |map| render(map, [3., 1.1, -0.05], -FRAC_PI_2, [81, 61])[(40, 30)];
+        assert_ne!(west(&map), VOID);
+        assert_eq!(west(&no_west), VOID);
+
+        // From below the real floor, that floor's existing underside occludes
+        // the finish. With or without the far wall this ray sees the same floor.
+        let eye = [1., 0.5, -0.05];
+        let occluded = look_at_pixel(&map, eye, target);
+        assert_ne!(occluded, VOID);
+        assert_eq!(occluded, look_at_pixel(&no_far, eye, target));
+    }
+
+    #[test]
+    fn authored_contacts_follow_unequal_runs_without_view_region_switching() {
+        let map = authored_ramp_flanks_at(true, 100).compile();
+        assert_eq!(map.smooth_runs().len(), 2);
+        let contacts = grade_walls::authored_contacts(&map, &[]);
+        assert_eq!(contacts.len(), 4);
+        for c in &contacts {
+            let bounds = c.face.bounds;
+            let (floor, base, grade): (f64, f64, f64) = if bounds.min[2] < -2. {
+                (2.0, 2.5, -0.5)
+            } else {
+                (0.75, 1.5, -0.75)
+            };
+            assert!((bounds.min[1] - floor).abs() < 1e-12);
+            assert!((bounds.max[1] - base).abs() < 1e-12);
+            assert!((c.face.floor.grade - grade).abs() < 1e-12);
+            for eye in [[1., 1.65, 1.], [1., 3.15, -1.], [1., 4.15, -3.]] {
+                assert!(c.visible_from(eye));
+            }
+        }
+        // Both neighboring planes still close their own wall-base gap.
+        for (station, height) in [(-0.05, 1.1), (-2.05, 2.3)] {
+            for yaw in [-FRAC_PI_2, FRAC_PI_2] {
+                let p = render(&map, [1., height, station], yaw, [81, 61])[(40, 30)];
+                assert_ne!(p, VOID);
+            }
+        }
+    }
+
+    #[test]
+    fn authored_contacts_leave_other_stacked_wall_boxes_and_real_air_unchanged() {
+        let base = authored_ramp_flanks(true)
+            .edited(&[
+                Edit::Paint(NodeId(5), at(0, -1, -120)),
+                Edit::Paint(NodeId(6), at(0, -1, 240)),
+                wall(NodeId(5), Side::East, 5),
+                wall(NodeId(6), Side::East, 6),
+            ])
+            .unwrap();
+        let stacked = base.compile();
+        let without = base
+            .edited(&[
+                Edit::SetSmoothUphill(NodeId(1), false),
+                Edit::SetSmoothUphill(NodeId(2), false),
+            ])
+            .unwrap()
+            .compile();
+        // Exact grade owner still qualifies. The lower/upper walls are
+        // neither contacts nor changed boxes; the grade finish is not visible
+        // in their ordinary level rays, which stay outside the strip.
+        assert_eq!(grade_walls::authored_contacts(&stacked, &[]).len(), 4);
+        for y in [-1.35, 7.65] {
+            let px = |map| render(map, [1., y, -0.05], FRAC_PI_2, [81, 61])[(40, 30)];
+            assert_ne!(px(&stacked), VOID);
+            assert_eq!(px(&stacked), px(&without));
+            let air = |map| render(map, [1., y, -0.05], -FRAC_PI_2, [81, 61])[(40, 30)];
+            assert_eq!(air(&stacked), VOID);
+            assert_eq!(air(&without), VOID);
+        }
+        for id in [BoundaryId(5), BoundaryId(6)] {
+            let box_for = |map: &CompiledMap| {
+                map.boundaries()
+                    .iter()
+                    .find(|plan| plan.boundary.id == id)
+                    .unwrap()
+                    .blocks[0]
+            };
+            assert_eq!(box_for(&stacked), box_for(&without));
+        }
+    }
+
+    #[test]
+    fn authored_contacts_exclude_a_local_real_legacy_flight_not_a_distant_one() {
+        let base = authored_ramp_flanks(true);
+        let id = TransitionId(1);
+        for (offset, expected) in [(0, 0), (20, 4)] {
+            let map = base
+                .edited(&[
+                    // At a separate high stratum: the ordinary ramp itself
+                    // still exists. Only the local legacy-footprint guard decides.
+                    Edit::Paint(NodeId(5), Cell::new(-2 + offset, -1, 48)),
+                    Edit::Paint(NodeId(6), Cell::new(2 + offset, -1, 60)),
+                    Edit::AddTransition(Transition {
+                        id,
+                        from: NodeId(5),
+                        to: NodeId(6),
+                        kind: TransitionKind::Stair,
+                    }),
+                    Edit::SetStairRun(id, true),
+                ])
+                .unwrap()
+                .compile();
+            assert_eq!(map.smooth_runs().len(), 1);
+            assert_eq!(grade_walls::authored_contacts(&map, &[]).len(), 4);
+            let flight = map.stair_flight(id).unwrap();
+            assert_eq!(
+                grade_walls::authored_contacts(&map, &[flight]).len(),
+                expected
+            );
+        }
+    }
+
+    #[test]
+    fn authored_contacts_never_replace_door_opening_steps_or_generated_wall_behavior() {
+        let base = authored_ramp_flanks(true);
+        let east = |map: &CompiledMap| {
+            grade_walls::authored_contacts(map, &[])
+                .into_iter()
+                .filter(|c| c.face.bounds.min[0] > 1.)
+                .count()
+        };
+        assert_eq!(east(&base.compile()), 2);
+        for edit in [
+            Edit::Open(NodeId(2), Side::East),
+            Edit::SetBoundary(
+                NodeId(2),
+                Side::East,
+                Boundary {
+                    id: BoundaryId(2),
+                    kind: BoundaryKind::Door,
+                },
+            ),
+            // A real neighboring floor beside this flank is not empty air.
+            Edit::Paint(NodeId(5), at(1, -1, -120)),
+        ] {
+            let changed = base.edited(&[edit]).unwrap().compile();
+            assert_eq!(east(&changed), 1);
+            assert_eq!(grade_walls::authored_contacts(&changed, &[]).len(), 3);
+        }
+        assert!(
+            grade_walls::authored_contacts(&authored_ramp_flanks(false).compile(), &[]).is_empty()
+        );
+        let generated = equal_rises(true, true).compile();
+        assert!(grade_walls::authored_contacts(&generated, &[]).is_empty());
+        assert_eq!(grade_walls::trims(&generated, &[]).len(), 6);
     }
 
     #[test]
