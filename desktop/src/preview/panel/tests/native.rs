@@ -1,3 +1,4 @@
+use super::super::{CameraOptions, LookMode};
 use super::{playing, run_hall, Control, Editor, Player, Walk};
 use bevy::input::{
     keyboard::{Key, KeyCode, KeyboardFocusLost, KeyboardInput, NativeKey},
@@ -188,6 +189,19 @@ impl Preview {
         self.walk().view.image.as_ref().unwrap().0
     }
 
+    /// The picture without free-look: the walk's own pose, seen from the default lower camera.
+    fn unturned(&self) -> crate::preview::Pose {
+        let walk = self.walk();
+        assert!(self.editor().play.lower_camera);
+        let shown = CameraOptions {
+            look_mode: LookMode::Off,
+            lower: true,
+        }
+        .render_pose(walk.pose, walk.compiled.dimensions());
+        assert!(shown.eye[1] < walk.pose.eye[1]);
+        shown
+    }
+
     fn pitch(&self) -> f64 {
         self.walk().view.pitch.to_degrees()
     }
@@ -356,9 +370,12 @@ fn native_touch_can_use_the_preview_controls() {
             assert_eq!(p.playback_state(), expected, "{button}, split={split}");
             if button == "Teleport" {
                 // Inspect the release frame, without stepping once more.
-                assert_eq!(p.rendered(), p.walk().pose);
+                assert_eq!(p.rendered(), p.unturned());
             }
             p.step([]);
+            if expected.is_some() {
+                assert_eq!(p.rendered(), p.unturned(), "{button}, split={split}");
+            }
         }
         assert!(!p.editor().session.unsaved() && !p.editor().session.can_undo());
     }
@@ -787,13 +804,14 @@ fn teleport_checks_graded_headroom_and_draws_the_standing_pose_on_release() {
         assert_eq!(p.rendered(), old);
         p.pointer([primary(at, false)]);
         let pose = p.rendered();
-        assert_eq!(pose, p.walk().pose);
+        assert_eq!(pose, p.unturned());
         assert_eq!(p.walk().view.image.as_ref().unwrap().1.id(), texture);
         assert!(p.walk().paused);
         if let Some(y) = eye {
             assert_eq!(p.node(), 2);
             assert_eq!((pose.eye[0], pose.eye[2]), (1., -1.));
-            assert!((pose.eye[1] - y).abs() < 1e-12, "{pose:?}");
+            let stood = p.walk().pose;
+            assert!((stood.eye[1] - y).abs() < 1e-12, "{stood:?}");
             assert_eq!(pose.yaw, std::f64::consts::PI);
             p.position("Tile Space #2 · South · r0");
         } else {
@@ -1164,7 +1182,8 @@ fn dragging_the_live_image_looks_either_way_without_turning_or_stepping() {
     p.step([]);
     let image = p.image();
     let press = image.center() - vec2(image.width() * 0.15, 0.);
-    let front = p.walk().pose;
+    let pose = p.walk().pose;
+    let front = p.unturned();
     let player = p.walk().player;
 
     p.pointer([PointerMoved(press)]);
@@ -1192,7 +1211,7 @@ fn dragging_the_live_image_looks_either_way_without_turning_or_stepping() {
         assert!((p.rendered().yaw.to_degrees() - degrees).abs() < 0.01);
         assert_eq!(p.pitch(), 0.);
         assert_eq!(p.rendered().eye, front.eye);
-        assert_eq!(p.walk().pose, front);
+        assert_eq!(p.walk().pose, pose);
         assert_eq!(p.walk().player, player);
         assert_eq!(p.image(), image);
     }
@@ -1218,7 +1237,7 @@ fn looking_needs_a_fresh_press_inside_preview_after_each_interruption() {
     let side = at + vec2(55., -25.);
     let outside = image.center_bottom() + vec2(0., 7.);
     p.pointer([primary(outside, true), PointerMoved(side)]);
-    assert_eq!(p.rendered(), p.walk().pose);
+    assert_eq!(p.rendered(), p.unturned());
     p.pointer([primary(side, false)]);
     let extra = |pressed| egui::Event::PointerButton {
         pos: at,
@@ -1227,7 +1246,7 @@ fn looking_needs_a_fresh_press_inside_preview_after_each_interruption() {
         modifiers: egui::Modifiers::NONE,
     };
     p.pointer([primary(outside, true), extra(true), PointerMoved(side)]);
-    assert_eq!(p.rendered(), p.walk().pose);
+    assert_eq!(p.rendered(), p.unturned());
     p.pointer([extra(false), primary(side, false)]);
 
     p.step([p.shift(Pressed), p.up(Pressed)]);
@@ -1252,10 +1271,10 @@ fn looking_needs_a_fresh_press_inside_preview_after_each_interruption() {
                 })
             })),
         }
-        assert_eq!(p.rendered(), p.walk().pose, "{interruption}");
+        assert_eq!(p.rendered(), p.unturned(), "{interruption}");
         assert_eq!(p.pitch(), 0., "{interruption}");
         p.pointer([PointerMoved(side)]);
-        assert_eq!(p.rendered(), p.walk().pose, "{interruption}");
+        assert_eq!(p.rendered(), p.unturned(), "{interruption}");
         assert_eq!(p.pitch(), 0., "{interruption}");
         p.pointer([primary(side, false)]);
         if matches!(interruption, "pause" | "focus") {
@@ -1264,7 +1283,7 @@ fn looking_needs_a_fresh_press_inside_preview_after_each_interruption() {
         }
     }
     p.step([p.repeat(KeyCode::ArrowUp, Key::ArrowUp)]);
-    assert_eq!(p.rendered(), p.walk().pose);
+    assert_eq!(p.rendered(), p.unturned());
     assert_eq!(p.node(), 2);
 }
 
@@ -1360,7 +1379,8 @@ fn vertical_look_limits_each_direction_and_releases_outside_without_stepping() {
     let (_root, mut p) = launched();
     let image = p.image();
     let at = image.center();
-    let camera = p.rendered();
+    let camera = p.unturned();
+    let pose = p.walk().pose;
     let player = p.walk().player;
     let revision = p.editor().session.revision();
     p.pointer([primary(at, true)]);
@@ -1370,7 +1390,7 @@ fn vertical_look_limits_each_direction_and_releases_outside_without_stepping() {
         p.pointer([PointerMoved(pos)]);
         assert!((p.pitch() - degrees).abs() < 0.01);
         assert_eq!(p.rendered(), camera);
-        assert_eq!(p.walk().pose, camera);
+        assert_eq!(p.walk().pose, pose);
         assert_eq!(p.walk().player, player);
         assert!(p.walk().motion.is_none());
     }
@@ -1431,13 +1451,13 @@ fn vertical_look_follows_the_same_eye_path_on_stairs_and_smooth_rises() {
             Player::launch(e.session.compiled(), None).unwrap(),
         );
         let mut p = Preview::new(e);
-        let before = p.walk().pose.eye;
+        let before = p.rendered().eye;
         let at = p.image().center();
         p.step([p.up(Pressed)]);
         let down = at + vec2(0., 35.);
         p.pointer([primary(at, true), PointerMoved(down)]);
         assert!(p.pitch() < 0.);
-        assert_eq!(p.rendered(), p.walk().pose);
+        assert_eq!(p.rendered(), p.unturned());
         assert_eq!(p.node(), 2);
         assert_eq!(p.walk().player.facing, Side::North);
         let midway = p.rendered().eye;
@@ -1448,7 +1468,7 @@ fn vertical_look_follows_the_same_eye_path_on_stairs_and_smooth_rises() {
         let end = p.rendered().eye;
         assert!(end[1] > midway[1] && end[2] < midway[2]);
         assert_eq!(p.pitch(), 0.);
-        assert_eq!(p.rendered(), p.walk().pose);
+        assert_eq!(p.rendered(), p.unturned());
         assert_eq!(p.node(), 2);
         assert!(p.walk().motion.is_none());
     }

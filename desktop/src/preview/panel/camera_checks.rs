@@ -68,7 +68,7 @@ fn lower_camera_shows_the_next_flat_tile_at_two_preview_widths() {
 }
 
 #[test]
-fn preview_menu_toggles_only_the_view_and_resets_for_a_new_project() {
+fn preview_starts_lower_and_its_menu_changes_only_the_view_until_a_new_project() {
     let mut project = Project::default();
     let id = project.add_map("Preview".into(), floor(true)).unwrap();
     let fixture = tempfile::tempdir().unwrap();
@@ -97,13 +97,19 @@ fn preview_menu_toggles_only_the_view_and_resets_for_a_new_project() {
             walk.revision,
         )
     };
-    let (player, standing, normal, revision) = readback(h.state());
+    let (player, standing, low, revision) = readback(h.state());
     assert_eq!(player.node, START);
     assert_eq!(player.facing, Side::North);
-    assert_eq!(standing, normal);
+    // A new editor starts lower: 0.75 m above the floor instead of the walk's own 1.65 m.
+    assert!(h.state().lower_camera);
+    assert!((standing.eye[1] - 1.65).abs() < 1e-9);
+    assert!((low.eye[1] - 0.75).abs() < 1e-9);
+    assert_eq!(low.eye[0], standing.eye[0]);
+    assert_eq!(low.eye[2], standing.eye[2]);
+    assert_eq!(low.yaw, standing.yaw);
     assert_eq!(revision, session.revision());
 
-    for (was_lower, now_lower) in [(false, true), (true, false)] {
+    for (was_lower, now_lower) in [(true, false), (false, true)] {
         h.get_by_label("Preview").click();
         h.run();
         let option = h.get_by_label("Lower camera");
@@ -118,14 +124,7 @@ fn preview_menu_toggles_only_the_view_and_resets_for_a_new_project() {
         assert_eq!(h.state().lower_camera, now_lower);
         assert_eq!(h.state().look_preferences.mode, LookMode::Limited);
         assert_eq!((active, logical_pose, rev), (player, standing, revision));
-        assert_eq!(shown.eye[0], normal.eye[0]);
-        assert_eq!(shown.eye[2], normal.eye[2]);
-        assert_eq!(shown.yaw, normal.yaw);
-        if now_lower {
-            assert!(shown.eye[1] < normal.eye[1]);
-        } else {
-            assert_eq!(shown, normal);
-        }
+        assert_eq!(shown, if now_lower { low } else { standing });
     }
     h.get_by_label("Preview").click();
     h.run();
@@ -133,15 +132,20 @@ fn preview_menu_toggles_only_the_view_and_resets_for_a_new_project() {
     h.run();
     h.get_by_label("Stop").click();
     h.run();
-    assert!(h.state().lower_camera);
+    assert!(!h.state().lower_camera);
     assert!(!h.state().active());
     h.get_by_label("Play").click();
     h.run();
     h.run();
-    assert!(h.state().lower_camera);
-    assert!(readback(h.state()).2.eye[1] < normal.eye[1]);
-    h.state_mut().reset_for_project();
     assert!(!h.state().lower_camera);
+    assert_eq!(readback(h.state()).2, standing);
+    h.state_mut().reset_for_project();
+    assert!(h.state().lower_camera);
+    h.run();
+    h.get_by_label("Play").click();
+    h.run();
+    h.run();
+    assert_eq!(readback(h.state()).2, low);
     assert!(!session.unsaved() && !session.can_undo() && !session.can_redo());
     assert_eq!(std::fs::read(manifest).unwrap(), before);
 }

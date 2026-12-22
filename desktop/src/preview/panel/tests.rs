@@ -259,8 +259,10 @@ fn only_a_different_map_or_project_ends_play() {
     let mut fresh = corridor(second.path(), Some(NodeId(10))).session;
     assert!(fresh.open_map(h.state().session.map_id()));
     assert_eq!(fresh.revision(), h.state().session.revision());
+    h.state_mut().play.lower_camera = false;
     h.state_mut().replace_session(fresh);
     assert!(!h.state().play.active());
+    assert!(h.state().play.lower_camera, "back to the default view");
 }
 
 fn stroke(session: &mut Session, tool: editor_model::Tool, cell: (i64, i64)) {
@@ -1102,6 +1104,10 @@ fn teleport_snaps_a_frozen_run_or_turn_to_the_committed_heading() {
             eye: [1., 1.65, 3.],
             yaw,
         };
+        let shown = super::Pose {
+            eye: [1., 0.75, 3.], // The default lower camera.
+            ..expected
+        };
         for button in ["Teleport", "Resume"] {
             h.get_by_label(button).click();
             h.run();
@@ -1109,7 +1115,7 @@ fn teleport_snaps_a_frozen_run_or_turn_to_the_committed_heading() {
             assert_eq!(walk.paused, button == "Teleport");
             assert_eq!(walk.player.node, NodeId(3));
             assert_eq!(walk.pose, expected);
-            assert_eq!(walk.view.image.as_ref().unwrap().0, expected);
+            assert_eq!(walk.view.image.as_ref().unwrap().0, shown);
             assert!(walk.motion.is_none() && walk.held.is_none());
         }
     }
