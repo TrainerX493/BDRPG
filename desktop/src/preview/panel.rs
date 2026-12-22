@@ -31,7 +31,7 @@ impl Default for Playback {
             walk: None,
             speed: 1.,
             look_preferences: LookPreferences::default(),
-            lower_camera: false,
+            lower_camera: true,
             pointer: PreviewPointer::default(),
             native_mouse_held: None,
         }
