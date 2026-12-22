@@ -1,6 +1,6 @@
 # #118: hold Forward to keep walking, real-input check
 
-Before is `master f559bf6`, after is `i118-hold-forward 7159a51` (clean trees). Both are release builds (`cargo build --release --locked --offline`), hashed in `binaries.sha256`. Commits after `7159a51` change tests and docs only.
+Before is `master f559bf6`, after is `i118-hold-forward 7159a51` (clean trees). Both are release builds (`cargo build --release --locked --offline`), hashed in `binaries.sha256`. These captures describe the exact recorded builds. The subsequent wall-only correction narrows repetitions for non-wall refusals; no capture of that correction is included here.
 
 **Display:** private headless Sway (`sway.conf`, 1366×768 at scale 1, pixman renderer, no Xwayland), Mesa software Vulkan (lavapipe), editor at `--scale 1`, dark theme, 1× walking speed, default shortcuts. The project is Lantern Abbey from `examples/demo_project.rs`; no random seed. `seat.py` is the #131 virtual seat with arrow keys and separate key-down and key-up added, so a key stays physically down and the editor's own key repeat runs. `host.txt` lists the host.
 

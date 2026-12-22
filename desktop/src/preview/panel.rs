@@ -355,7 +355,7 @@ const STEP: f64 = 0.24;
 // Seconds for a nudge that has the time.
 const NUDGE: f64 = 0.18;
 
-// A nudge fills one step's time, so a held key repeats it at the walking or running pace.
+// Forward and Run nudges follow the step timing; only confirmed wall bumps repeat.
 struct Bump {
     toward: Side,
     interval: f64,
@@ -860,7 +860,7 @@ impl Playback {
         }
     }
 
-    // Only a fresh Forward or Run press arms a repeat. Draw each arrival, or finish each nudge,
+    // Only a fresh Forward or Run press arms a repeat. Draw each arrival, or finish each wall nudge,
     // before the next try, so a hold never queues one and changes pace between steps.
     pub(crate) fn hold(&mut self, session: &Session, held: Option<Control>) {
         if let Some(walk) = &mut self.walk {
@@ -922,7 +922,8 @@ impl Playback {
                 });
                 walk.bump = toward.map(|toward| Bump {
                     toward,
-                    // Only a held key repeats, so a step back keeps the plain nudge.
+                    // Forward and Run keep their step timing even for a single cue.
+                    // Back keeps the plain nudge.
                     interval: if walk.held.is_some() {
                         STEP / speed
                     } else {
@@ -930,8 +931,9 @@ impl Playback {
                     },
                     started: None,
                 });
-                // Without a nudge to pace it, a hold has nothing to repeat.
-                if walk.bump.is_none() {
+                // Only a positively identified wall may keep the hold armed.
+                // Other refusals get their ordinary initial feedback without repeating.
+                if refusal.wall.is_none() {
                     walk.held = None;
                 }
             }

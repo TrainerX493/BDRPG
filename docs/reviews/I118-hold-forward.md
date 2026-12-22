@@ -1,6 +1,6 @@
 # #118 Hold Forward to keep walking: review summary
 
-PR [#305](https://github.com/TrainerX493/BDRPG/pull/305). Owner decisions (2026-12-22): Shift switches between walking and running while Forward is held, once the step under way has finished; held against a wall, the collision nudge repeats at the timing of a step. The second replaces the issue's criterion that a blocked route stops without repeating.
+PR [#305](https://github.com/TrainerX493/BDRPG/pull/305). Owner decisions (2026-12-22): Shift switches between walking and running while Forward is held, once the step under way has finished; held against a wall, the collision nudge repeats at the timing of a step. The second replaces the issue's criterion that a blocked route stops without repeating **for confirmed wall bumps only**. Other refusals retain their initial feedback and stop the hold.
 
 | Round | Reviewed | Verdict | Report |
 |---|---|---|---|
@@ -11,5 +11,7 @@ PR [#305](https://github.com/TrainerX493/BDRPG/pull/305). Owner decisions (2026-
 **Not reinspected:** those follow-ups, per the owner's rule that Low fixes need no further round.
 
 **Unavailable:** macOS, a real GPU and keyboard, scale 1.5, the light theme and the owner's desktop. 0.5× and 1.5× were checked through the native input adapter, not the running editor.
+
+**Wall-only correction (review pending):** the existing positive wall identification now keeps the hold armed only for confirmed walls. Prepared, not yet executed, focused in-memory movement assertions distinguish authored and generated walls from a missing route, a door, and other non-wall refusals. New execution/review receipts and the required current-head native and Linux release checks remain separate; the older recordings identify their original build.
 
 **Checkpoint:** branch `i118-hold-forward`; evidence in `docs/reviews/evidence/2026-12-22-i118-hold-forward/` and on `z-stack-evidence` under `branch-i118-hold-forward/`.
