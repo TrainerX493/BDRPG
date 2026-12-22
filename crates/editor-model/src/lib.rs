@@ -676,7 +676,8 @@ impl Session {
             return Err(RemoveError::Stale);
         }
         // Copy before the floors go, but keep the old clipboard unless the removal commits.
-        let copy = Clipboard::copy(self.map().dungeon(), selection, self.elevation);
+        // Cut still carries only the existing architecture-only clipboard.
+        let copy = Clipboard::copy_for_cut(self.map().dungeon(), selection, self.elevation);
         let removed = self.remove(removal)?;
         if let Some(copy) = copy {
             self.clipboard = Some((copy, Orientation::default()));
