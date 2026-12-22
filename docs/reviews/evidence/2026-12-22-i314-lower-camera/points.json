@@ -1,5 +1,6 @@
 {
  "1": {"play": [1030, 61], "stop": [1081, 61], "preview": [1046, 37], "lower_camera": [1075, 62], "away": [1150, 640],
+       "outliner": [100, 61], "first_tile": [70, 206], "play_here": [1090, 61],
        "empty_cell": [265, 250], "pan_from": [600, 600]},
- "1.5": {"play": [860, 91], "stop": [938, 91], "preview": [887, 55], "lower_camera": [945, 91], "away": [1100, 660]}
+ "1.5": {"play": [860, 91], "stop": [938, 91], "preview": [887, 55], "lower_camera": [945, 91], "away": [1100, 715]}
 }

@@ -34,6 +34,10 @@ for case, scale in (("menu", "1"), ("compact", "1.5")):
     check(f"{case}: the new default = checked in the old build, whole window", f("after", "0-start") == f("before", "2-toggled"))
     check(f"{case}: the choice survives Stop and Play", f("after", "3-stop-and-play") == f("after", "2-toggled"))
     check(f"{case}: checking it again restores the start", f("after", "4-toggled-back") == f("after", "0-start"))
+f = lambda side, name: load(side, "open", name).tobytes()
+check("open: Play here starts low, as checked in the old build", f("after", "0-play-here") == f("before", "1-toggled"))
+check("open: unchecked = the old default", f("after", "1-toggled") == f("before", "0-play-here"))
+check("open: another project starts low again", load("after", "open", "2-play-in-other-project").crop(PICTURE["1"]) == load("after", "menu", "0-start").crop(PICTURE["1"]))
 for case, scale in (("abbey", "1"), ("culvert", "1"), ("input", "1")):
     names = sorted(p.stem for p in (out / "after" / case).glob("*.png"))
     assert names and names == sorted(p.stem for p in (out / "before" / case).glob("*.png"))

@@ -12,3 +12,4 @@ sway=$!
 trap 'kill $sway; wait $sway || true; rm -rf "$rt"' EXIT
 for _ in $(seq 100); do sock=$(find "$rt" -maxdepth 1 -name 'wayland-*' -type s -printf '%f' -quit); [[ $sock ]] && break; sleep 0.1; done
 WAYLAND_DISPLAY=$sock "$editor" "$project" --size 1366x768 --scale 1 --color-elevations on --tour "$script" "$out"
+grep -hoE '"(commit|dirty)": *[^,]*' "$out/0000.json"  # The build's own stamp.

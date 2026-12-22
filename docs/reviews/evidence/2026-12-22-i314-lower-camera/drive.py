@@ -1,8 +1,9 @@
 """#314: Play in Preview with real pointer and key input on private headless Sway.
 
 Usage: python3 drive.py EDITOR PROJECT OUT CASE
-Cases: menu, compact (menu on a 1.5x display), input (paint, pan and zoom the Map View), or
-walk:KEYS, one capture per key, with U for Up, L for Left and R for Right.
+Cases: menu, compact (menu on a 1.5x display), input (paint, pan and zoom the Map View),
+open (Play here, then a second project), or walk:KEYS, one capture per key, with U for Up,
+L for Left and R for Right.
 """
 import hashlib, io, json, shutil, signal, subprocess, sys, tempfile, time
 from pathlib import Path
@@ -155,6 +156,29 @@ def menu(run):
     run.frame("4-toggled-back")
 
 
+def open_other(run):
+    """Play here in a fresh editor, uncheck the box, open another project and look again."""
+    shutil.copytree(run.project, run.out / "bob")
+    run.click("outliner")
+    run.click("first_tile")
+    run.click("play_here")
+    run.click("away")
+    run.frame("0-play-here")
+    run.click("preview")
+    run.click("lower_camera")
+    run.click("away")
+    run.frame("1-toggled")
+    run.key("O", ctrl=True)
+    for key in "BOB":
+        run.key(key)
+    run.key("Enter")
+    run.click("play")
+    run.click("away")
+    run.frame("2-play-in-other-project")
+    run.click("preview")
+    run.frame("3-menu-in-other-project")
+
+
 def input_check(run):
     """Paint a floor, then pan and zoom the Map View with the walk running."""
     run.click("play")
@@ -180,7 +204,7 @@ def main():
         if case == "walk":
             walk(run, keys)
         else:
-            {"menu": menu, "compact": menu, "input": input_check}[case](run)
+            {"menu": menu, "compact": menu, "input": input_check, "open": open_other}[case](run)
         if run.editor.poll() is not None:
             raise RuntimeError("editor exited")
         same = (run.project / "project.json").read_bytes() == run.manifest

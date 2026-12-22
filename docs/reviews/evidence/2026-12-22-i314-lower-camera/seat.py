@@ -5,7 +5,7 @@ middle button and the wheel added for #314."""
 import os, socket, struct, tempfile, time
 
 BTN_LEFT, BTN_MIDDLE = 0x110, 0x112
-KEYS = {"Up": 103, "Down": 108, "Left": 105, "Right": 106,
+KEYS = {"Enter": 28, "Up": 103, "Down": 108, "Left": 105, "Right": 106,
         "Escape": 1, "3": 4, "5": 6, "7": 8, "0": 11, "Backspace": 14, "Ctrl": 29, "Shift": 42, "S": 31, ".": 52, "End": 107,
         # Brush shortcuts (#228): Floor, Erase, Wall, Door, Opening, Clear, Fill, Select.
         "F": 33, "E": 18, "W": 17, "D": 32, "O": 24, "C": 46, "B": 48, "M": 50}
