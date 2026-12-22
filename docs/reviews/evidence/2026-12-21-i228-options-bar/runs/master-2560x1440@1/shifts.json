@@ -4,7 +4,7 @@
   1440
  ],
  "scale": 1.0,
- "editor": "/root/.cache/bdrpg/bin/editor-before",
+ "editor": "/root/.cache/bdrpg/bin/editor-master",
  "results": [
   {
    "brush": "Floor",
@@ -23,11 +23,6 @@
   },
   {
    "brush": "Door",
-   "shift_px": 0,
-   "residual": 0
-  },
-  {
-   "brush": "Opening",
    "shift_px": 0,
    "residual": 0
   },

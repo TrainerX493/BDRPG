@@ -1,22 +1,20 @@
-{"ns": 6862079124314, "event": "start", "pid": 20396, "argv": ["/usr/bin/sway", "-c", "/root/.cache/bdrpg/probe-i228/runs/after-1366x768@1.5/sway.conf"]}
-{"ns": 6862134974252, "event": "start", "pid": 20400, "argv": ["/root/.cache/bdrpg/bin/editor-after", "/tmp/i228p.XRYnrc"]}
-{"ns": 6863857396551, "event": "key", "brush": "Floor", "key": "F"}
-{"ns": 6864449291494, "event": "capture", "name": "0-floor", "sha256": "6f335f694bac491ea73126faa5773fe40ab53d25127d2be87b5a434463d85611"}
-{"ns": 6864459986923, "event": "key", "brush": "Erase", "key": "E"}
-{"ns": 6865044898970, "event": "capture", "name": "1-erase", "sha256": "3f91c390c6a96a470118cd50a2635580bcc3403174321bbc95c841a79eff8674"}
-{"ns": 6865055929697, "event": "key", "brush": "Wall", "key": "W"}
-{"ns": 6865642440094, "event": "capture", "name": "2-wall", "sha256": "e04479aa59c6a11e83ded820ef943e247c942d44dacd863e6e514ed874f8e94f"}
-{"ns": 6865654504617, "event": "key", "brush": "Door", "key": "D"}
-{"ns": 6866242911407, "event": "capture", "name": "3-door", "sha256": "2c33dfdc8cb65ad8583f3b8daf16ffdfcfc304ad5d1d15a5bec6af3888223794"}
-{"ns": 6866254029642, "event": "key", "brush": "Opening", "key": "O"}
-{"ns": 6866853975288, "event": "capture", "name": "4-opening", "sha256": "b5ff327b990533ef648e974148da0c360ce93d1d82cd74956b8b86278001cf70"}
-{"ns": 6866865259171, "event": "key", "brush": "Clear", "key": "C"}
-{"ns": 6867492087575, "event": "capture", "name": "5-clear", "sha256": "0660028ce1525143df360f186e84f8a3782838105ef793db54e3ec6882eccd53"}
-{"ns": 6867502961299, "event": "key", "brush": "Fill", "key": "B"}
-{"ns": 6868253119981, "event": "capture", "name": "6-fill", "sha256": "99b8060d7331e3aa2bf17cb4da8c63eeb9f312fe44c25322385b5d1d2d8faba2"}
-{"ns": 6868263815073, "event": "key", "brush": "Select", "key": "M"}
-{"ns": 6868870928206, "event": "capture", "name": "7-select", "sha256": "d0848c30b087c2e4575b3192ec1acbaa1207abeb394048dc9a40e9080c745b8a"}
-{"ns": 6868880996342, "event": "key", "brush": "Floor again", "key": "F"}
-{"ns": 6869468361436, "event": "capture", "name": "8-floor-again", "sha256": "6f335f694bac491ea73126faa5773fe40ab53d25127d2be87b5a434463d85611"}
-{"ns": 6870278567053, "event": "reaped", "pid": 20400, "status": -15}
-{"ns": 6870281883123, "event": "reaped", "pid": 20396, "status": 0}
+{"ns": 928462357200, "event": "start", "pid": 7068, "argv": ["/usr/bin/sway", "-c", "/root/.cache/bdrpg/probe-i228/runs/after-1366x768@1.5/sway.conf"]}
+{"ns": 928518535296, "event": "start", "pid": 7072, "argv": ["/root/.cache/bdrpg/bin/editor-after", "/tmp/i228p.rBPkf4"]}
+{"ns": 930408609811, "event": "key", "brush": "Floor", "key": "Ctrl+F"}
+{"ns": 931052825909, "event": "capture", "name": "0-floor", "sha256": "922426e713d23161176ba3b5e78c8d5eb2002564b9768128bcf7c00eb827166e"}
+{"ns": 931063271232, "event": "key", "brush": "Erase", "key": "Ctrl+E"}
+{"ns": 931704616516, "event": "capture", "name": "1-erase", "sha256": "59f8b38b5c1b34d646b9b919671333464fecab47268bdffc1e9cc813789e6eb7"}
+{"ns": 931715882362, "event": "key", "brush": "Wall", "key": "Ctrl+W"}
+{"ns": 932367280633, "event": "capture", "name": "2-wall", "sha256": "1e906f863a52d5165649182caada69eed0d9c5f27b012f60f7f7e3134d6c4b5b"}
+{"ns": 932377868133, "event": "key", "brush": "Door", "key": "Ctrl+Shift+D"}
+{"ns": 932998490757, "event": "capture", "name": "3-door", "sha256": "b6c7947873e351534743420d7d72cc1142b45fdc8b1489c3debaa585bc5f1582"}
+{"ns": 933009591164, "event": "key", "brush": "Clear", "key": "Ctrl+Shift+C"}
+{"ns": 933610768577, "event": "capture", "name": "4-clear", "sha256": "f2660a5fd20d4a842a5ee7eae0074cfd5a3ee4dbf8b67edf68c2308bee51a890"}
+{"ns": 933621930926, "event": "key", "brush": "Fill", "key": "Ctrl+B"}
+{"ns": 934404707280, "event": "capture", "name": "5-fill", "sha256": "b146d20f36150d509a9d2ca07ef5e8ea7d018610091b644435b7b2a6213d1ddf"}
+{"ns": 934415730741, "event": "key", "brush": "Select", "key": "Ctrl+M"}
+{"ns": 935068668915, "event": "capture", "name": "6-select", "sha256": "9d5b7360e600f86d4986b7590d37b77e083d0c5d24b5662efbbeba48617fd3e6"}
+{"ns": 935083341453, "event": "key", "brush": "Floor again", "key": "Ctrl+F"}
+{"ns": 935888876318, "event": "capture", "name": "7-floor-again", "sha256": "922426e713d23161176ba3b5e78c8d5eb2002564b9768128bcf7c00eb827166e"}
+{"ns": 936843342896, "event": "reaped", "pid": 7072, "status": -15}
+{"ns": 936847047239, "event": "reaped", "pid": 7068, "status": 0}

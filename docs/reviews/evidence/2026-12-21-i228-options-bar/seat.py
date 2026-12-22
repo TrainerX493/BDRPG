@@ -1,11 +1,11 @@
 """A virtual mouse and keyboard for one private headless Sway, over the Wayland wire protocol.
 
 Copied from docs/reviews/evidence/2026-12-18-i160-publication-order/seat.py, with the brush
-shortcut keys added for #228."""
+shortcut keys and Shift added for #228."""
 import os, socket, struct, tempfile, time
 
 BTN_LEFT = 0x110
-KEYS = {"Escape": 1, "3": 4, "5": 6, "7": 8, "0": 11, "Backspace": 14, "Ctrl": 29, "S": 31, ".": 52, "End": 107,
+KEYS = {"Escape": 1, "3": 4, "5": 6, "7": 8, "0": 11, "Backspace": 14, "Ctrl": 29, "Shift": 42, "S": 31, ".": 52, "End": 107,
         # Brush shortcuts (#228): Floor, Erase, Wall, Door, Opening, Clear, Fill, Select.
         "F": 33, "E": 18, "W": 17, "D": 32, "O": 24, "C": 46, "B": 48, "M": 50}
 KEYMAP = b'''xkb_keymap {
@@ -97,15 +97,19 @@ class Seat:
         self.send(out)
         self.roundtrip()
 
-    def key(self, name, ctrl=False):
-        if ctrl:
-            self.raw_key("Ctrl", 1)
-            self.send(self.msg(self.keyboard, 2, struct.pack("<4I", 4, 0, 0, 0)))
+    def key(self, name, ctrl=False, shift=False):
+        mods = (4 if ctrl else 0) | (1 if shift else 0)
+        held = [k for k, on in (("Ctrl", ctrl), ("Shift", shift)) if on]
+        for k in held:
+            self.raw_key(k, 1)
+        if mods:
+            self.send(self.msg(self.keyboard, 2, struct.pack("<4I", mods, 0, 0, 0)))
         self.raw_key(name, 1)
         time.sleep(0.03)
         self.raw_key(name, 0)
-        if ctrl:
-            self.raw_key("Ctrl", 0)
+        for k in reversed(held):
+            self.raw_key(k, 0)
+        if mods:
             self.send(self.msg(self.keyboard, 2, struct.pack("<4I", 0, 0, 0, 0)))
         self.roundtrip()
         time.sleep(0.03)

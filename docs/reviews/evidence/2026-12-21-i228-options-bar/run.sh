@@ -1,6 +1,6 @@
 #!/bin/sh
-# Usage: run.sh before|after WIDTH HEIGHT SCALE
-# Needs editor-before and editor-after (release builds of each side) in $EDITOR_DIR, the folder of
+# Usage: run.sh master|after WIDTH HEIGHT SCALE
+# Needs editor-master and editor-after (release builds of each side) in $EDITOR_DIR, the folder of
 # this script by default, and fixture/project/project.json made by `walk create fixture/project`.
 side=$1 w=$2 h=$3 s=$4
 here=$(cd "$(dirname "$0")" && pwd)

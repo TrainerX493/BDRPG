@@ -1,7 +1,4 @@
-"""Review probe (R1, by the independent reviewer): Select, turn on Range, Erase, then enter Inspect by clicking the Outliner tab, capturing each frame.
-
-Usage: python3 -I inspect_drive.py EVIDENCE_DIR EDITOR PROJECT OUT WIDTH HEIGHT SCALE RANGE_X RANGE_Y OUTLINER_X OUTLINER_Y
-"""
+"""Review probe: Select, turn on Range, then enter Inspect (Outliner tab), capture each frame."""
 import json, sys, time
 from pathlib import Path
 sys.path.insert(0, sys.argv[1])
@@ -18,9 +15,9 @@ def click(at):
     run.seat.pointer_events(("up",)); run.settle()
 try:
     names = []
-    run.seat.key("M"); run.settle(); run.frame("0-select"); names.append("0-select")
+    run.seat.key("M", ctrl=True); run.settle(); run.frame("0-select"); names.append("0-select")
     click((int(range_x), int(range_y))); run.frame("1-select-range"); names.append("1-select-range")
-    run.seat.key("E"); run.settle(); run.frame("2-erase-range"); names.append("2-erase-range")
+    run.seat.key("E", ctrl=True); run.settle(); run.frame("2-erase-range"); names.append("2-erase-range")
     click((int(outl_x), int(outl_y))); run.frame("3-inspect"); names.append("3-inspect")
 finally:
     run.close()

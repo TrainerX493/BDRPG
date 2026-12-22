@@ -1,4 +1,4 @@
-"""Switch brushes with real key presses on private headless Sway and measure how far the Map View moves (#228).
+"""Switch brushes with real key presses (Ctrl+letter, Shift for Door and Clear) on private headless Sway and measure how far the Map View moves (#228).
 
 Usage: python3 -I drive.py EDITOR PROJECT OUT WIDTH HEIGHT SCALE
 Captures one frame per brush. For each, it finds the vertical shift that best lines up a strip of the
@@ -11,8 +11,9 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from seat import Seat
 
-BRUSHES = [("Floor", "F"), ("Erase", "E"), ("Wall", "W"), ("Door", "D"), ("Opening", "O"),
-           ("Clear", "C"), ("Fill", "B"), ("Select", "M"), ("Floor again", "F")]
+# The brush shortcuts since #287: Ctrl and the letter, with Shift for Door and Clear.
+BRUSHES = [("Floor", "F", False), ("Erase", "E", False), ("Wall", "W", False), ("Door", "D", True),
+           ("Clear", "C", True), ("Fill", "B", False), ("Select", "M", False), ("Floor again", "F", False)]
 
 
 class Run:
@@ -109,21 +110,21 @@ def main():
     results = []
     try:
         frames = {}
-        for i, (name, key) in enumerate(BRUSHES):
-            run.record("key", brush=name, key=key)
-            run.seat.key(key)
+        for i, (name, key, with_shift) in enumerate(BRUSHES):
+            run.record("key", brush=name, key=("Ctrl+Shift+" if with_shift else "Ctrl+") + key)
+            run.seat.key(key, ctrl=True, shift=with_shift)
             run.settle()
             frames[name] = run.frame(f"{i}-{name.replace(' ', '-').lower()}")
         base = frames["Floor"]
         # A strip in the Map View, well below the options bar and clear of the side columns.
         x0, x1 = int(size[0] * 0.30), int(size[0] * 0.55)
         y0, y1 = int(size[1] * 0.35), int(size[1] * 0.55)
-        for name, _ in BRUSHES:
+        for name, _, _ in BRUSHES:
             d, cost = shift(base, frames[name], x0, x1, y0, y1)
             results.append(dict(brush=name, shift_px=d, residual=cost))
         if size == (1280, 720) and float(scale) == 1:
             # An input check at the default window: paint with a real click, then zoom in.
-            run.seat.key("F")
+            run.seat.key("F", ctrl=True)
             run.settle()
             cell, zoom_in = (700, 520), (263, 34)
             before = run.frame()

@@ -1,10 +1,10 @@
 {
  "size": [
-  1920,
-  1080
+  1366,
+  768
  ],
- "scale": 1.5,
- "editor": "/root/.cache/bdrpg/bin/editor-before",
+ "scale": 1.0,
+ "editor": "/root/.cache/bdrpg/bin/editor-master",
  "results": [
   {
    "brush": "Floor",
@@ -13,28 +13,23 @@
   },
   {
    "brush": "Erase",
-   "shift_px": -16,
-   "residual": 7448
+   "shift_px": 0,
+   "residual": 0
   },
   {
    "brush": "Wall",
-   "shift_px": -16,
-   "residual": 7448
+   "shift_px": 0,
+   "residual": 0
   },
   {
    "brush": "Door",
-   "shift_px": -16,
-   "residual": 7448
-  },
-  {
-   "brush": "Opening",
-   "shift_px": -16,
-   "residual": 7448
+   "shift_px": 0,
+   "residual": 0
   },
   {
    "brush": "Clear",
-   "shift_px": -16,
-   "residual": 7448
+   "shift_px": 0,
+   "residual": 0
   },
   {
    "brush": "Fill",

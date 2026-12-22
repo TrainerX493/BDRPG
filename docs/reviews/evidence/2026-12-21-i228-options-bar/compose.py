@@ -19,11 +19,11 @@ def strip(run, frames, box, out):
     sheet.save(out)
 
 CASES = [
-    ("1280x720@1", ("0-floor", "1-erase", "7-select"), (200, 0, 940, 140)),
-    ("1920x1080@1.5", ("0-floor", "1-erase", "7-select"), (300, 0, 1410, 210)),
-    ("1366x768@1.5", ("0-floor", "3-door", "6-fill"), (160, 0, 960, 230)),
-    ("2560x1440@1", ("0-floor", "1-erase", "6-fill"), (200, 0, 1400, 110)),
+    ("1280x720@1", ("0-floor", "1-erase", "6-select"), (200, 0, 940, 140)),
+    ("1920x1080@1.5", ("0-floor", "1-erase", "6-select"), (300, 0, 1410, 210)),
+    ("1366x768@1.5", ("0-floor", "3-door", "5-fill"), (160, 0, 960, 230)),
+    ("2560x1440@1", ("0-floor", "1-erase", "5-fill"), (200, 0, 1400, 110)),
 ]
 for size, frames, box in CASES:
-    for side in ("before", "after"):
+    for side in ("master", "after"):
         strip(f"{side}-{size}", frames, box, HERE / "pairs" / f"{side}-{size}.png")
