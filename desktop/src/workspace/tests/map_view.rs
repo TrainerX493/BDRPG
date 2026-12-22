@@ -243,7 +243,7 @@ fn switching_brushes_leaves_the_map_view_top_where_it_was() {
         (vec2(2560., 1440.), 1.),
     ];
     // And a sweep of widths, which moves every wrap point through the bar.
-    for scale in [1., 1.25, 1.5] {
+    for scale in [1., 1.25, 1.5, 1.75, 2.] {
         for width in (1000..=2600).step_by(80) {
             windows.push((vec2(width as f32, 900.), scale));
         }

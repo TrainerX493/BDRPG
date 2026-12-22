@@ -37,6 +37,7 @@ const HEADER: Color32 = Color32::from_rgb(36, 39, 46);
 const OPEN_MAP: Color32 = Color32::from_rgb(255, 210, 140);
 const COLLAPSED: f32 = 22.0;
 
+// A new brush with options of its own needs a row in brush_controls::PARTS.
 pub const BRUSHES: [(Tool, Key, &str, &str); 7] = [
     (
         Tool::Floor,
