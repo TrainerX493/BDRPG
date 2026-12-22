@@ -334,18 +334,21 @@ impl Plan {
                 z: point.1.floor() as i32,
                 level: brush,
             };
-            return match floor_paint_target(map, cell)? {
-                FloorPaintTarget::Exact => None,
-                FloorPaintTarget::New => Some(format!("New Tile Space at {brush_height}")),
-                FloorPaintTarget::Replace(id) => Some(format!(
-                    "Move Tile Space #{} from {} to {brush_height}",
-                    id.0,
-                    display_elevation(map.floors()[&id].level)
-                )),
-                FloorPaintTarget::Ambiguous => {
-                    Some("Multiple nearby Tile Spaces · Paint refused here".into())
+            match floor_paint_target(map, cell) {
+                Some(FloorPaintTarget::Replace(id)) => {
+                    return Some(format!(
+                        "Move Tile Space #{} from {} to {brush_height}",
+                        id.0,
+                        display_elevation(map.floors()[&id].level)
+                    ));
                 }
-            };
+                Some(FloorPaintTarget::Ambiguous) => {
+                    return Some("Multiple nearby Tile Spaces · Paint refused here".into());
+                }
+                // Ordinary new/exact/read-only columns keep their existing
+                // view-band and empty-height captions unchanged.
+                _ => {}
+            }
         }
         let fill = session.tool == Tool::Fill && editor_model::editable_elevation(brush);
         let column = (point.1.floor() as i32, point.0.floor() as i32);
