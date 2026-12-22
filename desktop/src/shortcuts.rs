@@ -144,10 +144,10 @@ fn defaults() -> Vec<Binding> {
     bindings
 }
 
-/// Brushes use Ctrl plus their letter (#131). Opening, Clear and Door add Shift, so Open, Copy and
-/// Clear Select area keep Ctrl+O, Ctrl+C and Ctrl+D (owner, 2026-12-21).
+/// Brushes use Ctrl plus their letter (#131). Clear and Door add Shift, so Copy and
+/// Clear Select area keep Ctrl+C and Ctrl+D (owner, 2026-12-21). Opening was retired (#128).
 fn brush_modifiers(key: Key) -> Modifiers {
-    if matches!(key, Key::O | Key::C | Key::D) {
+    if matches!(key, Key::C | Key::D) {
         Modifiers::COMMAND | Modifiers::SHIFT
     } else {
         Modifiers::COMMAND
@@ -702,6 +702,10 @@ fn read_as(
     let mut seen = Vec::new();
     for line in text.lines() {
         let (name, value) = line.split_once('=').ok_or("Invalid shortcut entry")?;
+        // Older shortcut files can name both brushes. Keep the saved Clear binding.
+        if name == "Opening" {
+            continue;
+        }
         // Names used by test builds of #46 before the Select area rename.
         let name = match name {
             "Delete selection" => "Delete Select area",
@@ -1211,15 +1215,14 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn brushes_default_to_ctrl_and_three_add_shift_beside_open_copy_and_clear() {
+    fn brushes_default_to_ctrl_and_two_add_shift_beside_open_copy_and_clear() {
         let keys = Keymap::for_capture();
         for (tool, hint) in [
             (Tool::Floor, "Ctrl+F"),
             (Tool::Erase, "Ctrl+E"),
             (Tool::Wall, "Ctrl+W"),
             (Tool::Door, "Ctrl+Shift+D"),
-            (Tool::Opening, "Ctrl+Shift+O"),
-            (Tool::Clear, "Ctrl+Shift+C"),
+            (Tool::Opening, "Ctrl+Shift+C"),
             (Tool::Fill, "Ctrl+B"),
             (Tool::Select, "Ctrl+M"),
         ] {
@@ -1238,6 +1241,11 @@ pub(crate) mod tests {
         for binding in &keys.bindings {
             validate(&keys.bindings, binding.action, binding.shortcut).unwrap();
         }
+        assert!(!keys.bindings.iter().any(|b| b.name == "Opening"));
+        assert!(!keys
+            .bindings
+            .iter()
+            .any(|b| b.action == Action::Brush(Tool::Clear)));
         // A plain letter no longer picks a brush; Ctrl and the letter does.
         let root = tempfile::tempdir().unwrap();
         let mut editor = editor(root.path());
@@ -1250,11 +1258,17 @@ pub(crate) mod tests {
         let shifted = Modifiers::COMMAND | Modifiers::CTRL | Modifiers::SHIFT;
         send(&mut editor, shifted, Key::D);
         assert_eq!(editor.session.tool, Tool::Door);
+        send(&mut editor, shifted, Key::O);
+        assert_eq!(editor.session.tool, Tool::Door);
+        send(&mut editor, Modifiers::NONE, Key::C);
+        assert_eq!(editor.session.tool, Tool::Door);
+        send(&mut editor, shifted, Key::C);
+        assert_eq!(editor.session.tool, Tool::Opening);
     }
 
     /// A file saved before #131: every action, with the brushes on their plain letters.
     fn before_ctrl_brushes() -> String {
-        defaults()
+        let mut file: String = defaults()
             .iter()
             .map(|b| {
                 let key = match b.action {
@@ -1265,7 +1279,10 @@ pub(crate) mod tests {
                 };
                 format!("{}={}\n", b.name, key.format(&ModifierNames::NAMES, false))
             })
-            .collect()
+            .collect();
+        // The old file had both brushes, before either retirement or Ctrl migration.
+        file.push_str("Opening=O\n");
+        file
     }
 
     #[test]
@@ -1352,9 +1369,14 @@ pub(crate) mod tests {
             Some("Brushes moved: Wall Ctrl+Shift+W (Edit > Shortcuts)")
         );
         // A brush that steps aside stays on Ctrl while a Ctrl key is free (R1-3).
-        fs::write(&path, "Open=Ctrl+Shift+O\nSave=Ctrl+O\n").unwrap();
+        fs::write(
+            &path,
+            "Open=Ctrl+Shift+C\nSave=Ctrl+C\nCopy=Ctrl+Alt+Shift+C\n",
+        )
+        .unwrap();
         let keys = Keymap::from_path(Ok(path.clone()), &project);
-        assert_eq!(keys.hint(Action::Brush(Tool::Opening)), "Ctrl+Alt+O");
+        assert!(keys.path.is_ok());
+        assert_eq!(keys.hint(Action::Brush(Tool::Opening)), "Ctrl+Alt+C");
         // The marker, not the letters, says a file is already in the new format.
         fs::write(&path, &previous).unwrap();
         fs::write(format_marker(&path), FORMAT).unwrap();
@@ -1409,7 +1431,7 @@ pub(crate) mod tests {
             (Tool::Erase, "Ctrl+M"),
             (Tool::Floor, "Alt+M"),
             (Tool::Fill, "Ctrl+Shift+M"),
-            (Tool::Clear, "Alt+Shift+M"),
+            (Tool::Opening, "Alt+Shift+M"),
             (Tool::Select, "Ctrl+Alt+M"),
         ] {
             assert_eq!(
@@ -1417,6 +1439,60 @@ pub(crate) mod tests {
                 parse_shortcut(binding).unwrap()
             );
         }
+    }
+
+    #[test]
+    fn retired_opening_shortcut_does_not_replace_clear_or_reset_other_bindings() {
+        let root = tempfile::tempdir().unwrap();
+        let project = root.path().join("project");
+        fs::create_dir(&project).unwrap();
+        let path = root.path().join("shortcuts.conf");
+        fs::write(&path, "Opening=J\n").unwrap();
+        let clear = Action::Brush(Tool::Opening);
+        let keys = Keymap::from_path(Ok(path.clone()), &project);
+        assert!(keys.path.is_ok());
+        assert_eq!(keys.hint(clear), "Ctrl+Shift+C");
+        assert_eq!(fs::read_to_string(&path).unwrap(), "Opening=J\n");
+        assert!(!format_marker(&path).exists());
+
+        let previous = "Clear=Alt+C\nOpening=J\nWall=K\n";
+        fs::write(&path, previous).unwrap();
+        let mut keys = Keymap::from_path(Ok(path.clone()), &project);
+        assert!(keys.path.is_ok());
+        assert_eq!(keys.binding(clear), parse_shortcut("Alt+C").unwrap());
+        assert_eq!(keys.hint(Action::Brush(Tool::Wall)), "K");
+        assert!(!keys.bindings.iter().any(|b| b.name == "Opening"));
+        assert_eq!(fs::read_to_string(&path).unwrap(), previous);
+
+        let bindings = keys.bindings.clone();
+        keys.save(&bindings, &project).unwrap();
+        let saved = fs::read_to_string(&path).unwrap();
+        assert!(saved.lines().any(|line| line == "Clear=Alt+C"));
+        assert!(saved.lines().any(|line| line == "Wall=K"));
+        assert!(!saved.lines().any(|line| line.starts_with("Opening=")));
+        let marker = format_marker(&path);
+        assert_eq!(fs::read_to_string(&marker).unwrap(), FORMAT);
+
+        // A file saved after #131 can deliberately keep Clear on its own plain letter.
+        // Even if the retired action uses the new default, it takes no key or action.
+        let marked_file = "Clear=C\nOpening=Ctrl+Shift+C\nWall=K\n";
+        fs::write(&path, marked_file).unwrap();
+        let mut marked_keys = Keymap::from_path(Ok(path.clone()), &project);
+        assert!(marked_keys.path.is_ok());
+        assert_eq!(marked_keys.hint(clear), "C");
+        assert_eq!(marked_keys.hint(Action::Brush(Tool::Wall)), "K");
+        assert!(marked_keys.notice.is_none());
+        assert!(!marked_keys.load_changed);
+        assert_eq!(fs::read_to_string(&path).unwrap(), marked_file);
+        assert_eq!(fs::read_to_string(&marker).unwrap(), FORMAT);
+        let bindings = marked_keys.bindings.clone();
+        marked_keys.save(&bindings, &project).unwrap();
+        let saved = fs::read_to_string(&path).unwrap();
+        assert!(saved.lines().any(|line| line == "Clear=C"));
+        assert!(!saved.lines().any(|line| line.starts_with("Opening=")));
+        let reopened = Keymap::from_path(Ok(path), &project);
+        assert_eq!(reopened.hint(clear), "C");
+        assert!(reopened.notice.is_none());
     }
 
     #[test]
