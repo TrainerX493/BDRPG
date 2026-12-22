@@ -1,5 +1,6 @@
 //! The Grimrock 2-style workspace: Project and Brushes on the left, the Map View in the centre,
 //! and Preview, Inspector and Diagnostics on the right.
+mod brush_controls;
 #[cfg(test)]
 mod clear_checks;
 mod compare;
@@ -7,6 +8,8 @@ mod diagnostics;
 pub(crate) mod elevation;
 mod inventory;
 mod tabs;
+
+pub use brush_controls::OptionsBar;
 
 use crate::canvas::{MapViewControls, ZoomStep};
 use crate::dialogs::Dialog;
@@ -20,7 +23,7 @@ use bevy_egui::egui::{
     self, text::CCursorRange, vec2, Align, Button, Color32, Key, Layout, RichText, TextEdit,
 };
 pub(super) use diagnostics::Diagnostics;
-use editor_model::{BrushShape, BrushSize, FillMode, Session, Tool};
+use editor_model::{BrushShape, BrushSize, FillMode, Tool};
 pub(crate) use elevation::{
     claim_elevation_click_text, click_text_start, escape_press, keyboard_edit,
     resume_elevation_tab, single_primary_gesture, tab_press,
@@ -34,6 +37,7 @@ const HEADER: Color32 = Color32::from_rgb(36, 39, 46);
 const OPEN_MAP: Color32 = Color32::from_rgb(255, 210, 140);
 const COLLAPSED: f32 = 22.0;
 
+// A new brush with options of its own needs a row in brush_controls::PARTS.
 pub const BRUSHES: [(Tool, Key, &str, &str); 7] = [
     (
         Tool::Floor,
@@ -964,167 +968,166 @@ fn tool_options(
         && !egui::Popup::is_any_open(ui.ctx())
         && ui.input(|i| i.focused && !i.events.contains(&egui::Event::WindowFocused(false)));
     let mut zoom = None;
-    let level = ui.horizontal_wrapped(|ui| {
-        let session = &mut editor.session;
-        ui.spacing_mut().item_spacing.x = 4.;
-        ui.horizontal(|ui| {
-            ui.strong("Zoom");
-            let width = add_map_button_width(ui);
-            for (step, glyph, label) in [
-                (ZoomStep::In, "+", "Zoom in"),
-                (ZoomStep::Out, "−", "Zoom out"),
-            ] {
-                let button = ui.add_enabled(
-                    navigation_enabled,
-                    Button::new(glyph).small().min_size(vec2(width, 0.0)),
-                );
-                button.widget_info(|| {
-                    egui::WidgetInfo::labeled(egui::WidgetType::Button, button.enabled(), label)
+    // The column holds the row and the height it keeps for the tallest brush.
+    let level = ui
+        .vertical(|ui| {
+            let row = ui.horizontal_wrapped(|ui| {
+                let session = &mut editor.session;
+                // Taken before the spacing changes it, since that makes a new style every frame.
+                let base_style = ui.style().clone();
+                ui.spacing_mut().item_spacing.x = 4.;
+                let zoom_controls = ui.horizontal(|ui| {
+                    ui.strong("Zoom");
+                    let width = add_map_button_width(ui);
+                    for (step, glyph, label) in [
+                        (ZoomStep::In, "+", "Zoom in"),
+                        (ZoomStep::Out, "−", "Zoom out"),
+                    ] {
+                        let button = ui.add_enabled(
+                            navigation_enabled,
+                            Button::new(glyph).small().min_size(vec2(width, 0.0)),
+                        );
+                        button.widget_info(|| {
+                            egui::WidgetInfo::labeled(
+                                egui::WidgetType::Button,
+                                button.enabled(),
+                                label,
+                            )
+                        });
+                        if button
+                            .on_hover_text(format!("{label} around the center of Map View"))
+                            .clicked()
+                        {
+                            zoom = Some(step);
+                        }
+                    }
                 });
-                if button
-                    .on_hover_text(format!("{label} around the center of Map View"))
-                    .clicked()
-                {
-                    zoom = Some(step);
+                ui.separator();
+                ui.label(elevation_label(editor.canvas.inspection.picking));
+                let map_press = editor.canvas.has_map_press(ui.ctx());
+                let (field, band) = elevation::widths(ui, session.elevation);
+                let row = ui.spacing().interact_size.y;
+                // Reserve both controls before rendering either: the parent toolbar
+                // must wrap the whole spinner when the Preview dock narrows Map View.
+                let (_, rect) =
+                    ui.allocate_space(vec2(field + ui.spacing().item_spacing.x + row, row));
+                let mut spinner = ui.new_child(
+                    egui::UiBuilder::new()
+                        .id_salt(("paint_height", session.map_id().0))
+                        .max_rect(rect)
+                        .layout(egui::Layout::left_to_right(egui::Align::Center)),
+                );
+                spinner.spacing_mut().interact_size.x = field;
+                editor.number_fields.clear();
+                let id = spinner.next_auto_id();
+                editor.number_fields.push(id);
+                let precision =
+                    elevation::Precision::for_brush(session.elevation, editor.exact_paint_height);
+                let requested_exact = requested_exact.filter(|_| navigation_enabled && !map_press);
+                let level = elevation::field(
+                    &mut spinner,
+                    &mut session.elevation,
+                    &mut editor.message,
+                    map_press,
+                    precision,
+                    requested_exact.is_some(),
+                );
+                // Finish a pending height using its old precision before changing modes.
+                if let Some(exact) = requested_exact {
+                    if exact || session.elevation.whole_level().is_some() {
+                        editor.exact_paint_height = exact;
+                        if exact && precision == elevation::Precision::Tenths {
+                            elevation::refresh_hint_for_exact_height(&mut editor.message);
+                        }
+                    }
+                    ui.ctx().request_repaint();
                 }
-            }
-        });
-        ui.separator();
-        ui.label(if editor.canvas.inspection.picking {
-            "Paint elevation"
-        } else {
-            "Elevation"
-        });
-        let map_press = editor.canvas.has_map_press(ui.ctx());
-        let (field, band) = elevation::widths(ui, session.elevation);
-        let row = ui.spacing().interact_size.y;
-        // Reserve both controls before rendering either: the parent toolbar
-        // must wrap the whole spinner when the Preview dock narrows Map View.
-        let (_, rect) = ui.allocate_space(vec2(field + ui.spacing().item_spacing.x + row, row));
-        let mut spinner = ui.new_child(
-            egui::UiBuilder::new()
-                .id_salt(("paint_height", session.map_id().0))
-                .max_rect(rect)
-                .layout(egui::Layout::left_to_right(egui::Align::Center)),
-        );
-        spinner.spacing_mut().interact_size.x = field;
-        editor.number_fields.clear();
-        let id = spinner.next_auto_id();
-        editor.number_fields.push(id);
-        let precision =
-            elevation::Precision::for_brush(session.elevation, editor.exact_paint_height);
-        let requested_exact = requested_exact.filter(|_| navigation_enabled && !map_press);
-        let level = elevation::field(
-            &mut spinner,
-            &mut session.elevation,
-            &mut editor.message,
-            map_press,
-            precision,
-            requested_exact.is_some(),
-        );
-        // Finish a pending height using its old precision before changing modes.
-        if let Some(exact) = requested_exact {
-            if exact || session.elevation.whole_level().is_some() {
-                editor.exact_paint_height = exact;
-                if exact && precision == elevation::Precision::Tenths {
-                    elevation::refresh_hint_for_exact_height(&mut editor.message);
+                elevation::remember_field(&spinner, id, session.map_id());
+                let stepper_enabled =
+                    navigation_enabled && !map_press && session.stroke().is_none();
+                let preview = elevation::stepper(
+                    &mut spinner,
+                    id,
+                    &mut session.elevation,
+                    level,
+                    stepper_enabled,
+                );
+                // An in-progress stroke owns its height until release.
+                let level = preview.map(|height| {
+                    if session.stroke().is_some() {
+                        session.elevation
+                    } else {
+                        height
+                    }
+                });
+                if level.is_none() {
+                    // Do not perform an elevation-dependent edit at the previous level.
+                    editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
                 }
-            }
-            ui.ctx().request_repaint();
-        }
-        elevation::remember_field(&spinner, id, session.map_id());
-        let stepper_enabled = navigation_enabled && !map_press && session.stroke().is_none();
-        let preview = elevation::stepper(
-            &mut spinner,
-            id,
-            &mut session.elevation,
-            level,
-            stepper_enabled,
-        );
-        // An in-progress stroke owns its height until release.
-        let level = preview.map(|height| {
-            if session.stroke().is_some() {
-                session.elevation
-            } else {
-                height
-            }
-        });
-        if level.is_none() {
-            // Do not perform an elevation-dependent edit at the previous level.
-            editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
-        }
-        ui.add_sized(
-            [band, ui.spacing().interact_size.y],
-            egui::Label::new(elevation::band_label(level.unwrap_or(session.elevation)))
-                .extend()
-                .sense(egui::Sense::hover()),
-        )
-        .on_hover_text("The view groups nearby heights. Brushes edit only the exact elevation.");
-        ui.separator();
-        if editor.canvas.inspection.picking {
-            ui.strong("Inspect");
-            ui.label("Click again to cycle. Choose a brush to paint.");
-            return level;
-        }
-        if editor.canvas.selecting.pasting() {
-            paste_options(ui, session, &editor.keymap);
-            return level;
-        }
-        let mut exterior = session.map().dungeon().exterior_walls();
-        if ui
-            .checkbox(&mut exterior, "Auto Wall")
-            .on_hover_text(
-                "Automatically wall exposed floor edges. Joined floors leave their shared side open; painted sides take precedence.",
-            )
-            .changed()
-        {
-            editor.message = session
-                .set_exterior_walls(exterior)
-                .err()
-                .map(|err| format!("Auto Wall rejected: {err}"));
-        }
-        if matches!(session.tool, Tool::Floor | Tool::Fill) {
-            let mut smooth = session.smooth_paint_default();
-            let finish = new_floor_finish(smooth);
-            let choice = ui.add_enabled(
-                level.is_some_and(editor_model::editable_elevation),
-                egui::Checkbox::new(&mut smooth, finish),
-            )
-            .on_hover_text("Steps: new floors are stepped. Ramps: new floors request Smooth uphill on any map. Existing floors keep their settings.")
-            .on_disabled_hover_text("Choose an editable elevation first.");
-            // Steps and Ramps differ in width; keep the wider so a toggle leaves the toolbar still.
-            let font = egui::TextStyle::Button.resolve(ui.style());
-            let widest = ["Steps", "Ramps"]
-                .map(|label| {
-                    ui.fonts_mut(|f| {
-                        f.layout_no_wrap(label.into(), font.clone(), egui::Color32::WHITE)
-                            .size()
-                            .x
-                    })
-                })
-                .into_iter()
-                .fold(0., f32::max);
-            let shown = ui.fonts_mut(|f| {
-                f.layout_no_wrap(finish.into(), font.clone(), egui::Color32::WHITE)
-                    .size()
-                    .x
+                let band = ui
+                    .add_sized(
+                        [band, ui.spacing().interact_size.y],
+                        egui::Label::new(elevation::band_label(level.unwrap_or(session.elevation)))
+                            .extend()
+                            .sense(egui::Sense::hover()),
+                    )
+                    .on_hover_text(
+                        "The view groups nearby heights. Brushes edit only the exact elevation.",
+                    );
+                ui.separator();
+                // The height of the tallest bar any brush, Inspect or paste would show, so
+                // switching between them leaves the Map View where it is (#228).
+                let mut controls =
+                    brush_controls::BrushControls::read(session, &editor.canvas.selecting, level);
+                let prefix = brush_controls::Prefix {
+                    zoom: zoom_controls.response.rect.size(),
+                    spinner: rect.size(),
+                    band: band.rect.size(),
+                };
+                let tallest = editor
+                    .options_bar
+                    .tallest(ui, &base_style, &prefix, &controls);
+                if editor.canvas.inspection.picking {
+                    inspect_options(ui);
+                    return (level, tallest);
+                }
+                if editor.canvas.selecting.pasting() {
+                    let (turn, mirror) = paste_options(ui, Some(&editor.keymap));
+                    if turn {
+                        session.rotate_clipboard();
+                    }
+                    if mirror {
+                        session.mirror_clipboard();
+                    }
+                    return (level, tallest);
+                }
+                let before = controls;
+                controls.show(ui, &mut editor.number_fields);
+                if controls.exterior != before.exterior {
+                    editor.message = session
+                        .set_exterior_walls(controls.exterior)
+                        .err()
+                        .map(|err| format!("Auto Wall rejected: {err}"));
+                }
+                if controls.smooth != before.smooth {
+                    session.set_smooth_paint_default(controls.smooth);
+                }
+                session.brush_shape = controls.shape;
+                session.brush_size = controls.size;
+                session.fill_mode = controls.fill;
+                editor.canvas.selecting.filter = controls.filter;
+                editor.canvas.selecting.range = controls.range;
+                (level, tallest)
             });
-            ui.add_space((widest - shown).max(0.));
-            if choice.changed() {
-                session.set_smooth_paint_default(smooth);
-            }
-        }
-        ui.separator();
-        match session.tool {
-            Tool::Door => {
-                ui.label("Click a side to place one door");
-            }
-            Tool::Fill => fill_options(ui, session),
-            Tool::Select => select_options(ui, session, &mut editor.canvas.selecting, &mut editor.number_fields),
-            _ => brush_options(ui, session),
-        }
-        level
-    }).inner;
+            let ((level, tallest), drawn) = (row.inner, row.response.rect.height());
+            // Grow to the tallest bar's height. Space added after the row would also bring the
+            // spacing between items, so even the tallest brush would gain a few points.
+            ui.expand_to_include_y(row.response.rect.top() + tallest);
+            // Measured from the layout, so a test sees any space beyond the tallest bar.
+            editor.options_bar.reserved = ui.min_rect().height() - drawn;
+            level
+        })
+        .inner;
     // Usually native Tab already found its next control in this toolbar.
     // If not, allow the rest of the map workspace to register its controls.
     if ui.memory(|mem| mem.focused().is_some()) {
@@ -1137,18 +1140,18 @@ fn tool_options(
     }
 }
 
-fn brush_options(ui: &mut egui::Ui, session: &mut Session) {
+fn brush_options(ui: &mut egui::Ui, brush_shape: &mut BrushShape, brush_size: &mut BrushSize) {
     for (shape, label) in [
         (BrushShape::Freehand, "Freehand"),
         (BrushShape::Line, "Line"),
         (BrushShape::Rectangle, "Rectangle"),
     ] {
-        ui.selectable_value(&mut session.brush_shape, shape, label)
+        ui.selectable_value(brush_shape, shape, label)
             .on_hover_text("Hold Ctrl when starting a drag to lock its axis");
     }
-    if session.brush_shape != BrushShape::Rectangle {
+    if *brush_shape != BrushShape::Rectangle {
         ui.label("Draw Size");
-        let size = session.brush_size;
+        let size = *brush_size;
         let button = ui.button(size.width().to_string());
         button.widget_info(|| {
             egui::WidgetInfo::labeled(
@@ -1161,7 +1164,7 @@ fn brush_options(ui: &mut egui::Ui, session: &mut Session) {
             .on_hover_text("Click for the next size: 1, 2 or 3 cells wide")
             .clicked()
         {
-            session.brush_size = next_draw_size(size);
+            *brush_size = next_draw_size(size);
         }
     }
 }
@@ -1183,49 +1186,57 @@ fn new_floor_finish(smooth: bool) -> &'static str {
     }
 }
 
-fn paste_options(ui: &mut egui::Ui, session: &mut Session, keys: &crate::shortcuts::Keymap) {
+/// The label before the elevation field. Inspect names the height that a pick paints at.
+fn elevation_label(inspecting: bool) -> &'static str {
+    if inspecting {
+        "Paint elevation"
+    } else {
+        "Elevation"
+    }
+}
+
+fn inspect_options(ui: &mut egui::Ui) {
+    ui.strong("Inspect");
+    ui.label("Click again to cycle. Choose a brush to paint.");
+}
+
+/// Returns whether Turn right and Mirror were clicked. `keys` gives their hover hints; the bar's
+/// measuring draws it without them.
+fn paste_options(ui: &mut egui::Ui, keys: Option<&crate::shortcuts::Keymap>) -> (bool, bool) {
     // The turn, mirror and landing elevation sit beside the preview, and the status bar says how
     // to place it, so this bar stays short and doesn't wrap mid-readout at 1.5x.
     ui.strong("Paste").on_hover_text(
         "The copy's lowest floor or side lands at the active elevation. Heights inside the copy keep their differences.",
     );
-    if ui
-        .button("Turn right")
-        .on_hover_text(format!("{} or right-click", keys.hint(Action::Rotate)))
-        .clicked()
-    {
-        session.rotate_clipboard();
+    let mut turn = ui.button("Turn right");
+    let mut mirror = ui.button("Mirror");
+    if let Some(keys) = keys {
+        turn = turn.on_hover_text(format!("{} or right-click", keys.hint(Action::Rotate)));
+        mirror = mirror.on_hover_text(keys.hint(Action::Mirror));
     }
-    if ui
-        .button("Mirror")
-        .on_hover_text(keys.hint(Action::Mirror))
-        .clicked()
-    {
-        session.mirror_clipboard();
-    }
+    (turn.clicked(), mirror.clicked())
 }
 
 fn select_options(
     ui: &mut egui::Ui,
-    session: &Session,
-    selecting: &mut crate::selection::Selecting,
+    elevation: Elevation,
+    filter: &mut editor_model::Filter,
+    selected_range: &mut Option<(Elevation, Elevation)>,
     number_fields: &mut Vec<egui::Id>,
 ) {
-    ui.checkbox(&mut selecting.filter.floors, "Floors");
-    ui.checkbox(&mut selecting.filter.boundaries, "Walls, doors, openings")
+    ui.checkbox(&mut filter.floors, "Floors");
+    ui.checkbox(&mut filter.boundaries, "Walls, doors, openings")
         .on_hover_text("Painted sides only. Generated exterior walls are never selected.");
     ui.separator();
-    let mut range = selecting.range.is_some();
+    let mut range = selected_range.is_some();
     ui.selectable_value(&mut range, false, "Active elevation")
         .on_hover_text("Select only the exact elevation you edit");
     ui.selectable_value(&mut range, true, "Range")
         .on_hover_text("Select every exact elevation from the first to the second");
     if !range {
-        selecting.range = None;
+        *selected_range = None;
     } else {
-        let (mut lo, mut hi) = selecting
-            .range
-            .unwrap_or((session.elevation, session.elevation));
+        let (mut lo, mut hi) = selected_range.unwrap_or((elevation, elevation));
         let mut endpoint = |ui: &mut egui::Ui, level: &mut Elevation, label: &str| {
             number_fields.push(ui.next_auto_id());
             let mut value = display_elevation(*level);
@@ -1244,14 +1255,13 @@ fn select_options(
         endpoint(ui, &mut lo, "Lowest elevation");
         ui.label("to");
         endpoint(ui, &mut hi, "Highest elevation");
-        selecting.range = Some((lo, hi));
+        *selected_range = Some((lo, hi));
     }
-    // The size and counts sit beside the frame and in the Inspector, not in this bar, so Select's
-    // bar is no taller than Floor's. In a 1366x768 window at 100% both take two lines and Erase,
-    // Wall and Door take one, so switching between those groups moves the Map View by a line.
+    // The size and counts sit beside the frame and in the Inspector, not in this bar. The bar
+    // keeps the height of its tallest brush, so Select's options never move the Map View.
 }
 
-fn fill_options(ui: &mut egui::Ui, session: &mut Session) {
+fn fill_options(ui: &mut egui::Ui, fill_mode: &mut FillMode) {
     for (mode, label, hint) in [
         (
             FillMode::Contiguous,
@@ -1269,7 +1279,7 @@ fn fill_options(ui: &mut egui::Ui, session: &mut Session) {
             "Fill every matching floor or every enclosed pocket",
         ),
     ] {
-        ui.selectable_value(&mut session.fill_mode, mode, label)
+        ui.selectable_value(fill_mode, mode, label)
             .on_hover_text(hint);
     }
 }
@@ -1403,6 +1413,7 @@ mod tests {
 
     use super::*;
     use bdrpg::spatial::Elevation;
+    use editor_model::Session;
     use egui::accesskit::{Role, Toggled};
     use egui_kittest::kittest::{NodeT, Queryable};
     use egui_kittest::Harness;

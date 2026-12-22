@@ -1,0 +1,10 @@
+{"ns": 964445003896, "event": "start", "pid": 7305, "argv": ["/usr/bin/sway", "-c", "/root/.cache/bdrpg/probe-i228/runs-pan/master/sway.conf"]}
+{"ns": 964501957763, "event": "start", "pid": 7309, "argv": ["/root/.cache/bdrpg/bin/editor-master", "/tmp/i228p.eJFuBM"]}
+{"ns": 966789614522, "event": "capture", "name": "0-floor", "sha256": "bffd4d7ca800a6d04a75dbdebb0a8429c8feeefa8c5871f9b652d2c014c5ea3b"}
+{"ns": 966804502333, "event": "middle-drag", "start": [560, 400], "delta": [120, 80]}
+{"ns": 967827904917, "event": "capture", "name": "1-panned", "sha256": "21efc30fbf35a1ecce4229852556dafd052b15f9f11c4d2ef2c6c3ac3c9bd65e"}
+{"ns": 968526283372, "event": "capture", "name": "2-erase", "sha256": "db7a3269bcf04a2556fa266b40373b05d9b2e25a68b69590968a80aff395125d"}
+{"ns": 968546986309, "event": "middle-drag", "start": [680, 480], "delta": [-120, -80]}
+{"ns": 969587541953, "event": "capture", "name": "3-panned-back", "sha256": "93cfdff16031e5ba7c6e082f0878aa5817ebc4c922f9cdc67a4098a2b6ad7a8b"}
+{"ns": 969764347552, "event": "reaped", "pid": 7309, "status": -15}
+{"ns": 969767999916, "event": "reaped", "pid": 7305, "status": 0}
