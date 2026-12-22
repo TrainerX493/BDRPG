@@ -68,7 +68,7 @@ Choose a brush to paint again. Switch to **Map List** to open another map. Each 
 
 Use **All kinds** to filter both the list and its markers. **Overlays** controls which kinds get markers without removing their rows. Turn on **Links** to see connections touching the paint elevation. Cyan lines join neighbouring Tile Spaces. Violet arrows follow authored stairs and portals. A connection can still be blocked.
 
-If a custom surface blocks a path, the Inspector shows its ID, bounds and elevation. You can inspect the affected Tile Spaces but cannot yet select the surface itself.
+If a custom surface blocks a path, right-click its Diagnostics row and choose **Inspect Custom surface #...** or **Inspect and frame Custom surface #...**. The Inspector shows that surface's ID, exact authored subgrid bounds and elevation; the frame uses its own rectangle, not a nearby Tile Space. You can still inspect the affected Tile Spaces. Custom-surface inspection is read-only. The Outliner Find field still searches its own rows; a surface selected through Diagnostics stays in the Inspector even without an Outliner row. Framing and highlighting use the existing single-precision Map View: extremely small rectangles at extreme coordinates may project to the same position, while the Inspector's authored subgrid coordinates remain exact.
 
 A rejected edit leaves the map unchanged. Its entry lasts until another rejection, a revision change or a map switch. A blocked start and an obstructed Tile Space can share a location: moving the start fixes only the first problem.
 

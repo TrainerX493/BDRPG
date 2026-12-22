@@ -139,19 +139,21 @@ fn note(inventory: &Inventory, map: &Dungeon, current: Option<Target>) -> Option
         Filter::TooLong => format!("Enter an ID in {QUERY_LIMIT} characters or fewer."),
         Filter::Unmatched => {
             let digits = inventory.query.trim().trim_start_matches('#').trim();
-            format!("No object on this map has ID {digits}.")
+            format!("No Outliner row has ID {digits}.")
         }
-        Filter::Id(id) if found == 0 => format!("No object on this map has ID {id}."),
+        Filter::Id(id) if found == 0 => format!("No Outliner row has ID {id}."),
         Filter::Id(id) if found == 1 => format!("1 row has ID {id}."),
         Filter::Id(id) => format!("{found} rows have ID {id}."),
     };
     if let Some(target) = current {
         let shown = (inventory.rows.iter()).any(|row| matches!(row, Row::Item(t) if *t == target));
         if !shown {
-            note.push_str(&format!(
-                " {} stays selected but is hidden.",
-                target.name(map)
-            ));
+            let status = if matches!(target, Target::CustomSurface(_)) {
+                "remains selected in the Inspector."
+            } else {
+                "stays selected but is hidden."
+            };
+            note.push_str(&format!(" {} {status}", target.name(map)));
         }
     }
     Some(note)
@@ -161,6 +163,7 @@ impl Target {
     fn widget(self, ui: &Ui, map: MapId) -> UiBuilder {
         let key = match self {
             Self::Tile(id) => ("tile", id.0),
+            Self::CustomSurface(id) => ("custom_surface", id.0),
             Self::Boundary(_, id) => ("boundary", id.0),
             Self::Link(id) => ("link", id.0),
             Self::Start(id) => ("start", id.0),
@@ -171,6 +174,7 @@ impl Target {
     pub(super) fn name(self, map: &Dungeon) -> String {
         match self {
             Self::Tile(id) => format!("Tile Space #{}", id.0),
+            Self::CustomSurface(id) => format!("Custom surface #{}", id.0),
             Self::Boundary(edge, id) => format!("{:?} #{}", map.boundaries()[&edge].kind, id.0),
             Self::Link(id) => format!("{:?} #{}", map.transitions()[&id].kind, id.0),
             Self::Start(id) => format!("Start · Tile Space #{}", id.0),
@@ -184,6 +188,10 @@ impl Target {
                 let cell = map.floors()[&id];
                 format!("{name}   ({}, {})", cell.x, cell.z)
             }
+            Self::CustomSurface(id) => match map.layout().custom_surfaces().get(&id) {
+                Some(surface) => format!("{name} · Elev. {}", display_elevation(surface.level)),
+                None => name,
+            },
             Self::Boundary(edge, _) => {
                 format!("{name} · Elev. {}", display_elevation(edge.level()))
             }
@@ -208,6 +216,18 @@ impl Target {
                 let cell = map.floors()[&id];
                 format!("Cell ({}, {})\n{}", cell.x, cell.z, elevation(cell.level))
             }
+            Self::CustomSurface(id) => map.layout().custom_surfaces().get(&id).map_or_else(
+                || "Surface no longer exists".into(),
+                |surface| {
+                    let [x, z] = surface.min;
+                    let [u, v] = surface.max;
+                    format!(
+                        "Subgrid ({x}, {z}) to ({u}, {v}) · {} per cell\n{}",
+                        map.layout().subdivisions(),
+                        elevation(surface.level)
+                    )
+                },
+            ),
             Self::Boundary(edge, _) => {
                 let [[x, z], [end_x, end_z]] = edge.endpoints();
                 let face = representative(map, edge).map_or_else(String::new, |(cell, side)| {
@@ -234,6 +254,85 @@ impl Target {
             }
         }
     }
+}
+
+#[cfg(test)]
+#[test]
+fn custom_surface_inspection_does_not_imply_an_outliner_row() {
+    use bdrpg::dungeon::Edit;
+    use bdrpg::layout::{LayoutEdit, Surface, SurfaceId};
+    let id = SurfaceId(9);
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::Paint(NodeId(7), bdrpg::spatial::Cell::new(0, 0, 0)),
+            Edit::Layout(LayoutEdit::AddSurface(
+                id,
+                Surface {
+                    min: [1, 1],
+                    max: [3, 3],
+                    level: bdrpg::spatial::Elevation::from_level(7),
+                },
+            )),
+        ])
+        .unwrap();
+    let custom = Target::CustomSurface(id);
+    let filter = Filter::Id(id.0);
+    let inventory = Inventory {
+        query: id.0.to_string(),
+        filter,
+        rows: rows(&map, filter),
+        ..Default::default()
+    };
+    assert_eq!(
+        note(&inventory, &map, Some(custom)).as_deref(),
+        Some("No Outliner row has ID 9. Custom surface #9 remains selected in the Inspector.")
+    );
+    let filter = Filter::Id(7);
+    let inventory = Inventory {
+        query: "7".into(),
+        filter,
+        rows: rows(&map, filter),
+        ..Default::default()
+    };
+    assert_eq!(
+        note(&inventory, &map, Some(custom)).as_deref(),
+        Some("1 row has ID 7. Custom surface #9 remains selected in the Inspector.")
+    );
+}
+
+#[cfg(test)]
+#[test]
+fn custom_surface_inspector_uses_authored_bounds_and_its_own_id() {
+    use bdrpg::dungeon::Edit;
+    use bdrpg::layout::{LayoutEdit, Surface, SurfaceId};
+    let id = SurfaceId(7);
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::Layout(LayoutEdit::SetSubdivisions(8)),
+            Edit::Paint(NodeId(7), bdrpg::spatial::Cell::new(-1, 0, 0)),
+            Edit::Layout(LayoutEdit::AddSurface(
+                id,
+                Surface {
+                    min: [-7, -3],
+                    max: [-1, 5],
+                    level: bdrpg::spatial::Elevation::from_level(7),
+                },
+            )),
+        ])
+        .unwrap();
+    let target = Target::CustomSurface(id);
+    assert_eq!(target.name(&map), "Custom surface #7");
+    assert_eq!(Target::Tile(NodeId(7)).name(&map), "Tile Space #7");
+    assert_eq!(target.title(&map), "Custom surface #7 · Elev. 0.7");
+    let details = target.details(&map);
+    assert!(details.contains("Subgrid (-7, -3) to (-1, 5) · 8 per cell"));
+    assert!(details.contains("Elevation 0.7 · "));
+    assert!(details.ends_with(" m"));
+    let removed = map
+        .edited(&[Edit::Layout(LayoutEdit::RemoveSurface(id))])
+        .unwrap();
+    assert_eq!(target.details(&removed), "Surface no longer exists");
+    assert_eq!(Target::Tile(NodeId(7)).name(&removed), "Tile Space #7");
 }
 
 enum Action {
@@ -1866,10 +1965,7 @@ mod tests {
                 h.run();
             }
             type_keys(&mut h, "4");
-            assert!(shown(
-                &h,
-                &format!("No object on this map has ID 84. {hidden}")
-            ));
+            assert!(shown(&h, &format!("No Outliner row has ID 84. {hidden}")));
             unchanged(&h);
 
             h.get_by_role_and_label(Role::Button, "×").click();
