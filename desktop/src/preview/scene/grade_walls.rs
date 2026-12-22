@@ -1,9 +1,9 @@
-//! Presentation only: pitch the paired full generated crests of an isolated grade.
+//! Presentation only: generated crests and inside ramp-flank contacts.
 use super::{ascent_axis, Plane};
-use bdrpg::dungeon::NodeId;
+use bdrpg::dungeon::{BoundaryKind, NodeId};
 use bdrpg::navigation::{Block, CompiledMap, LinkId, Ramp, StairFlight, Travel, Traversal};
 use bdrpg::spatial::{Cell, Edge, Side};
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 type Columns = HashMap<(i32, i32), Option<NodeId>>;
 type Trims = BTreeMap<Edge, Trim>;
@@ -54,6 +54,138 @@ impl Contact {
         // and between the side walls throughout approach, travel and turns.
         self.inside[0] < across && across < self.inside[1] && eye[1] > ground
     }
+}
+
+/// Finish only the actual inner face: this is a thin oriented display
+/// surface, not an expanded box. Do not hide the original exterior/underside.
+/// Ordinary scene depth tests it against the real floors and walls.
+pub(super) struct AuthoredContact {
+    pub(super) face: Contact,
+    low_flank: bool,
+}
+
+impl AuthoredContact {
+    pub(super) fn visible_from(&self, eye: [f64; 3]) -> bool {
+        // One plane and one normal, independent of the tile or floor the eye
+        // occupies. A far inside face can be seen through an actual open
+        // entrance; the near back face stays absent. The floor/depth test,
+        // not a camera-region guess, decides whether other geometry occludes it.
+        let cross = 2 - self.face.floor.axis;
+        let inner = self.face.bounds.min[cross];
+        if self.low_flank {
+            eye[cross] > inner
+        } else {
+            eye[cross] < inner
+        }
+    }
+}
+
+fn ordinary_both(map: &CompiledMap, from: NodeId, to: NodeId) -> bool {
+    [LinkId::Neighbor(from, to), LinkId::Neighbor(to, from)]
+        .into_iter()
+        .all(|link| {
+            map.links()
+                .get(&link)
+                .is_some_and(|link| link.travel == Travel::Walk)
+                && map.traversal(link) == Some(&Traversal::Walk)
+        })
+}
+
+pub(super) fn authored_contacts(
+    map: &CompiledMap,
+    flights: &[&StairFlight],
+) -> Vec<AuthoredContact> {
+    let mut contacts = Vec::new();
+    if map.boundaries().is_empty() || map.smooth_runs().is_empty() {
+        return contacts;
+    }
+    // Do not scan all floors just because some authored boundary and some
+    // smooth run exist. A matching, nonempty solid flank contact pays for the
+    // shared occupancy set only if its other plan column needs checking.
+    let mut columns = None;
+    'runs: for run in map.smooth_runs() {
+        let (axis, _) = ascent_axis(run.ascent);
+        let cross = 2 - axis;
+        let flanks = if axis == 0 {
+            [Side::North, Side::South]
+        } else {
+            [Side::West, Side::East]
+        };
+        let dims = map.dimensions();
+        if overlaps_flight(
+            dims.center(map.floors()[&run.from]),
+            dims.center(map.floors()[&run.to]),
+            dims.cell_meters(),
+            flights,
+        ) {
+            continue;
+        }
+        // Follow the actual constituent ramps; matching a plan column or a
+        // boundary at another elevation is not an ownership match.
+        let mut segments = Vec::new();
+        let mut owner = run.from;
+        while owner != run.to {
+            let Some(segment) = map.ramps().get(&owner) else {
+                continue 'runs;
+            };
+            if segment.ascent != run.ascent || !ordinary_both(map, owner, segment.to) {
+                continue 'runs;
+            }
+            segments.push(segment);
+            owner = segment.to;
+        }
+        let half = f64::from(map.dimensions().wall_thickness_mm) / 2000.0;
+        let inside = [run.bounds.min[cross] + half, run.bounds.max[cross] - half];
+        for segment in segments {
+            // Only the uphill tile's downhill half can have a wall base above
+            // this segment's true surface. Clip to the actual segment first,
+            // then use the same maximal-run plane as floor rendering.
+            let cell = map.floors()[&segment.to];
+            for (i, flank) in flanks.into_iter().enumerate() {
+                let edge = cell.edge(flank);
+                let Ok(index) = map
+                    .boundaries()
+                    .binary_search_by_key(&edge, |plan| plan.edge)
+                else {
+                    continue;
+                };
+                let plan = &map.boundaries()[index];
+                if plan.boundary.kind != BoundaryKind::Wall {
+                    continue;
+                }
+                let [block] = plan.blocks.as_slice() else {
+                    continue;
+                };
+                let mut clipped = *block;
+                clipped.min[axis] = clipped.min[axis].max(segment.bounds.min[axis]);
+                clipped.max[axis] = clipped.max[axis].min(segment.bounds.max[axis]);
+                let inner = if i == 0 {
+                    block.max[cross]
+                } else {
+                    block.min[cross]
+                };
+                if let Some(face) = Contact::new(clipped, run, inner, inside) {
+                    if neighbor(cell, flank).is_some_and(|key| {
+                        columns
+                            .get_or_insert_with(|| {
+                                map.floors()
+                                    .values()
+                                    .map(|cell| (cell.x, cell.z))
+                                    .collect::<HashSet<_>>()
+                            })
+                            .contains(&key)
+                    }) {
+                        continue; // A floor on the other side is not empty flank air.
+                    }
+                    contacts.push(AuthoredContact {
+                        face,
+                        low_flank: i == 0,
+                    });
+                }
+            }
+        }
+    }
+    contacts
 }
 
 pub(super) fn trims(map: &CompiledMap, flights: &[&StairFlight]) -> Trims {
