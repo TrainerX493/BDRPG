@@ -326,8 +326,34 @@ fn fractional_strokes_and_fill_edit_only_the_exact_level_in_the_edit_band() {
         level: tenth,
     };
     // Load a pre-existing close stack: ordinary Paint now moves a unique
-    // nearby editable floor rather than creating such a stack.
-    let mut session = session(&dir, &[Cell::new(0, 0, -1), start]);
+    // nearby editable floor rather than creating such a stack. Use a graded
+    // fixture directly so this in-memory test is not Linux-copy dependent.
+    fs::write(
+        dir.0.join("project.json"),
+        r#"{
+          "format":"bendy-dungeon-project", "project_version":1, "last_map_id":1,
+          "maps":[{"id":1, "name":"Test", "cardinal_version":3, "records":{
+            "floors":[[1,{"x":0,"z":0,"level_tenths":-10}],
+                      [2,{"x":0,"z":0,"level_tenths":-6}]],
+            "boundaries":[], "transitions":[], "start":null,
+            "spatial":{
+              "allocations":{"nodes":2,"boundaries":null,"transitions":null},
+              "dimensions":{
+                "cell_mm":2000,"wall_height_mm":3000,"wall_thickness_mm":200,
+                "elevation_mm":250,"door_width_mm":1200,"door_height_mm":2200,
+                "step_mm":250,"eye_mm":1650,"body_height_mm":1800,
+                "body_width_mm":500,"tread_min_mm":150
+              },
+              "exterior_walls":false,"stair_runs":[],
+              "layout":{"subdivisions":4,"last_surface_id":0,"last_anchor_id":0,
+                        "surfaces":[],"anchors":[]},
+              "smooth_uphill":[]
+            }
+          }}]
+        }"#,
+    )
+    .unwrap();
+    let mut session = Session::open(&dir.0, None).unwrap();
     session.elevation = tenth;
     session.begin_stroke(at(0, 0));
     session.extend_stroke(at(1, 0));
