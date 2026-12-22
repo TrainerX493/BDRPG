@@ -18,7 +18,7 @@ for guard in re.finditer(r"^( *)need\(", source, re.M):
     mutants.append((f"line {line + 1}: {source.splitlines()[line].strip()}",
                     source[:guard.start()] + guard[1] + "(lambda *a: None)(" + source[guard.end():]))
 
-# Drop each watched file and word, then break one other thing at a time. Most of these are the R1 reviewer's.
+# Drop each watched file and word, then break one other thing at a time. Most of the first group are the R1 reviewer's.
 watched = re.search(r"PINNED = \((.*?)\)\n.*?WORDS = \((.*?)\)", source, re.S)
 swaps = [(item, '"-none-"') for item in re.findall(r'"[^"]+"', watched[1] + watched[2])]
 swaps += [
@@ -38,8 +38,19 @@ swaps += [
     ("[Path(path).stem for path in allow] + ", "[] + "),
     ("except Exception as error:  # Whatever", "except ZeroDivisionError as error:  # Whatever"),
     ('*(["--depth=1"] if shallow else [])', '"--depth=1"'),
+    # The R1b reviewer's, and the rule that answers R1b-1.
+    ("repo.show_map(base)", "repo.show_map(sha)"),
+    ('repo.git("ls-tree", base, "--", MAP)', 'repo.git("ls-tree", sha, "--", MAP)'),
+    ("need(len(jobs) == 1,", "need(len(jobs) >= 1,"),
+    ("job, steps = max(jobs,", "job, steps = min(jobs,"),
+    ("attempts[-1]\n", "attempts[0]\n"),
+    ('sorted(jobs, key=lambda job: job["run_attempt"])', "jobs"),
+    ('SETUP = ("Run npm ci", INSTALL)', "SETUP = (INSTALL,)"),
+    ('same.get(row["sha"]) or same.get(None)', 'same.get(None) or same.get(row["sha"])'),
+    ("item[:200]}\" for item in new", "item}\" for item in new"),
+    ('":!docs/reviews/evidence", ', '":!docs/reviews/evidence", ":!verification", '),
+    ("    if not jobs:", "    if False:"),
     ('parse_time(row["started_at"]), replay', "datetime.now(timezone.utc), replay"),
-    ('"forced": entry["activity_type"] == "force_push"', '"forced": False'),
     ('"failure" if "failure" in results else results[-1]', "results[-1]"),
     ("for attempt in attempts for name in SETUP", "for attempt in attempts[-1:] for name in SETUP"),
     (" or same.get(None)", ""),

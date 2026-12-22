@@ -73,7 +73,6 @@ class Base(unittest.TestCase):
 
     def setUp(self):
         self.runs = {self.master: [self.verify_run(self.master)]}
-        self.default_map = None  # The hash of the map on master.
 
     def verify_run(self, sha, branch="master", **job):
         job = {"name": "verify", "conclusion": "success", "completed_at": "2026-12-22T11:00:00Z",
@@ -82,8 +81,6 @@ class Base(unittest.TestCase):
                 "head_repository": {"full_name": REPOSITORY}, "jobs": [job]}
 
     def api(self, path):
-        if f"/contents/{scope.MAP}?ref=master" in path:
-            return {"sha": self.default_map}
         if "/workflows/" in path:
             sha = path.split("head_sha=")[1].split("&")[0]
             return {"workflow_runs": copy.deepcopy(self.runs.get(sha, []))}
@@ -101,15 +98,6 @@ class Base(unittest.TestCase):
 
     def merge(self, *parents):
         return self.git("commit-tree", f"{parents[-1]}^{{tree}}", "-m", "m", *(a for p in parents for a in ("-p", p)))
-
-    def push(self, changes, **fields):
-        """The event for a push of one commit to a branch whose earlier tip passed Verify."""
-        before = self.commit({"src/passage.rs": "// changed\n"}, [self.master])
-        before = self.with_map(before)
-        sha = self.commit(changes, [before])
-        self.runs[before] = [self.verify_run(before, "topic")]
-        self.default_map = self.git("rev-parse", f"{before}:{scope.MAP}")
-        return self.event("push", ref="refs/heads/topic", sha=sha, before=before, after=sha, forced=False) | fields
 
     def decide(self, event, repo=None, **options):
         return scope.decide(repo or self.repo, self.api, event, NOW, **options)
@@ -130,7 +118,6 @@ class Changes(Base):
         out = self.assertSkips(self.pull({DOC: "new\n", LEDGER: "new\n"}))
         self.assertEqual((out["base"], out["changed"], out["baseline"]),
                          (self.master, 2, self.runs[self.master][0]["id"]))
-        self.assertSkips(self.push({DOC: "new\n"}))
 
     def test_everything_that_reaches_the_browser_step_runs(self):
         for path in FILES.keys() - {DOC, LEDGER}:
@@ -166,17 +153,10 @@ class Changes(Base):
 
 
 class Events(Base):
-    def test_master_always_runs(self):
-        self.assertRuns(self.push({DOC: "new\n"}, ref="refs/heads/master"), "master always runs")
-
-    def test_pushes_without_a_known_predecessor_run(self):
-        for fields, reason in (({"before": "0" * 40}, "a new branch"), ({"before": None}, "a new branch"),
-                               ({"forced": True}, "forced push"), ({"forced": None}, "forced push"),
-                               ({"after": self.master}, "not the one tested"),
-                               ({"ref": "refs/tags/v1"}, "not a branch push"),
-                               ({"before": "1" * 40}, "is unavailable")):
-            with self.subTest(fields):
-                self.assertRuns(self.push({DOC: "new\n"}, **fields), reason)
+    def test_every_push_runs(self):
+        sha = self.commit({DOC: "new\n"}, [self.master])
+        self.assertRuns(self.event("push", ref="refs/heads/master", sha=sha), "master always runs")
+        self.assertRuns(self.event("push", ref="refs/heads/topic", sha=sha), "a branch push always runs")
 
     def test_other_events_run(self):
         event = self.pull({DOC: "new\n"})
@@ -225,6 +205,7 @@ class Baseline(Base):
         for conclusion in ("failure", "cancelled", "skipped", "timed_out"):
             self.assertBaselineRuns("did not pass", conclusion=conclusion)
         self.assertBaselineRuns("is unclear", jobs=[])
+        self.assertBaselineRuns("is unclear", jobs=self.verify_run(self.master)["jobs"] * 2)
 
     def test_the_baseline_must_have_run_the_browser_tests(self):
         for steps in ([], [{"name": scope.TEST, "conclusion": "skipped"}],
@@ -281,6 +262,7 @@ class DependencyMap(Base):
                 self.assertRuns(self.after({path: "changed\n"}), r"map needs review \(\d\): pinned: \+ " + path)
         for text in ("Passage Workshop", "editor/build", "playwright", "npm ci", "npx x", "\0FORMAL-VERIFICATION\0"):
             with self.subTest(text):
+                self.assertRuns(self.after({"verification/new.txt": text}), r"mentions: \+ verification/new")
                 self.assertRuns(self.after({"tools/new.sh": f"run {text}\n"}), r"review \(1\): mentions: \+ tools/new")
 
     def test_a_submodule_needs_review(self):
@@ -289,29 +271,29 @@ class DependencyMap(Base):
         self.runs[base] = [self.verify_run(base)]
         self.assertRuns(self.pull({DOC: "new\n"}, base), r"root: \+ sub; links: \+ sub")
 
-    def test_a_push_cannot_approve_its_own_map(self):
-        # An earlier push to the branch allowed another file, or made the build read a document, and
-        # refreshed the map. Both passed Verify, so only the map on master tells.
-        event = self.push({})
-        own = json.loads(self.git("show", f"{event['before']}:{scope.MAP}"))
-        for earlier, allow, edit in (({}, [*own["allow"], "editor/app.js"], "editor/app.js"),
-                                     ({"editor/build.py": f"read {DOC}\n"}, own["allow"], DOC)):
+    def test_a_pull_request_cannot_change_its_own_rules(self):
+        # Each edit is allowed by the pull request's own refreshed map, and by nothing on master.
+        for edit in ({"editor/app.js": "broken\n"}, {"editor/build.py": f"read {DOC}\n"}):
             with self.subTest(edit):
-                before = self.commit(earlier, [event["before"]])
-                before = self.commit({scope.MAP: json.dumps(scope.current_map(self.repo, before, allow))}, [before])
-                self.runs[before] = [self.verify_run(before, "topic")]
-                sha = self.commit({edit: "changed\n"}, [before])
-                push = event | {"before": before, "after": sha, "sha": sha}
-                self.assertRuns(push, "the dependency map is not the one on master")
-                self.default_map = self.git("rev-parse", f"{before}:{scope.MAP}")
-                self.assertSkips(push)
-                self.default_map = self.git("rev-parse", f"{event['before']}:{scope.MAP}")
+                head = self.commit(edit, [self.master])
+                reviewed = scope.current_map(self.repo, head, [DOC, scope.MAP, *edit])
+                event = self.pull({**edit, scope.MAP: json.dumps(reviewed)})
+                self.assertRuns(event, "is not on the allowlist")
+                # Once that map is on master, it decides.
+                merged = event["sha"]
+                self.runs[merged] = [self.verify_run(merged)]
+                self.assertSkips(self.pull({path: "again\n" for path in edit if path != "editor/build.py"}
+                                           | {DOC: "new\n"}, merged))
 
     def test_a_repeated_line_needs_review(self):
         self.assertRuns(self.after({"src/passage.rs": FILES["src/passage.rs"] * 2}), "repeated or reordered")
 
+    def test_a_long_line_is_cut_in_the_reason(self):
+        out = self.decide(self.after({"tools/new.sh": "npx " + "x" * 10000}))
+        self.assertLess(len(out["reason"]), 400)
+
     def test_a_missing_or_broken_map_runs(self):
-        self.assertRuns(self.after({scope.MAP: None}), "has no dependency map")
+        self.assertRuns(self.after({scope.MAP: None}), "master has no dependency map")
         self.assertRuns(self.after({scope.MAP: "{"}), "could not decide: JSONDecodeError")
 
     def test_a_replay_may_be_older_than_the_map(self):
@@ -334,8 +316,7 @@ class Checkout(Base):
 
     def classify(self, event, path, payload=None):
         payload = payload or {
-            "repository": {"default_branch": "master"}, "before": event.get("before"), "after": event.get("after"),
-            "forced": event.get("forced"),
+            "repository": {"default_branch": "master"},
             "pull_request": {"head": {"sha": event.get("head")}, "base": {"ref": event.get("base_ref")}}}
         file = Path(self.dir.name) / "event.json"
         file.write_text(json.dumps(payload))
@@ -344,12 +325,12 @@ class Checkout(Base):
         return scope.classify(env, scope.Repo(path), self.api, NOW)
 
     def test_shallow_checkouts_are_enough(self):
-        for event in (self.pull({DOC: "new\n"}), self.push({DOC: "new\n"})):
-            for depth in (1, 2):
-                with self.subTest(event["name"], depth=depth):
-                    out = self.classify(event, self.clone(event, depth))
-                    self.assertEqual(out["prediction"], "would skip", out)
-                    self.assertEqual(out["decided_at"], "2026-12-22T12:00:00Z")
+        event = self.pull({DOC: "new\n"})
+        for depth in (1, 2):
+            with self.subTest(depth=depth):
+                out = self.classify(event, self.clone(event, depth))
+                self.assertEqual(out["prediction"], "would skip", out)
+                self.assertEqual(out["decided_at"], "2026-12-22T12:00:00Z")
 
     def test_a_missing_base_runs(self):
         event = self.pull({DOC: "new\n"})
@@ -358,7 +339,7 @@ class Checkout(Base):
         self.assertRegex(self.classify(event, path)["reason"], "is unavailable")
 
     def test_a_full_clone_stays_full(self):
-        event = self.push({DOC: "new\n"})
+        event = self.pull({DOC: "new\n"})
         path = Path(tempfile.mkdtemp(dir=self.dir.name))
         subprocess.run(["git", "clone", "-q", self.path.as_uri(), str(path)], capture_output=True, env=ENV)
         self.git("config", "uploadpack.allowAnySHA1InWant", "true")
@@ -379,107 +360,118 @@ class Checkout(Base):
 
 
 class Report(Base):
-    """`report` on two runs of one tree: a push with a recorded prediction and a pull request without."""
+    """`report` on three runs of one commit: two pull requests, the first with a recorded prediction, and a push."""
 
     def setUp(self):
         super().setUp()
-        self.pull_event = self.pull({DOC: "new\n"})
-        self.browser, self.tested = "success", self.pull_event["sha"]
-        self.earlier, self.record = [], {"sha": self.tested, "tree": "t", "prediction": "would run",
-                                         "reason": "a new branch"}
+        self.event = self.pull({DOC: "new\n"})
+        self.tested = self.event["sha"]
+        self.records = [{"sha": self.tested, "tree": "t", "prediction": "would run", "reason": "recorded"}]
+        # npm, install and test results for each attempt, oldest first; each attempt is a minute after the last.
+        self.attempts = [("success", "success", "success")]
+        self.newest_first = False
+
+    def job(self, i, attempt, npm, install, tests):
+        def at(second):
+            return f"2026-12-22T12:{attempt:02}:{second:02}Z"
+        # Later attempts are slower, so a mix-up shows in the times.
+        steps = [("Run npm ci", 40, 42, npm), (scope.INSTALL, 42, 51 + attempt, install), (scope.TEST, 55, 58, tests)]
+        return {"id": f"{i}-{attempt}", "name": "verify", "run_attempt": attempt, "created_at": at(0),
+                "started_at": at(3), "completed_at": at(59), "conclusion": tests,
+                "steps": [{"name": name, "started_at": at(start), "completed_at": at(end), "conclusion": result}
+                          for name, start, end, result in steps]}
 
     def github(self, path, raw=False):
-        if path.endswith("/jobs/1/logs") or path.endswith("/jobs/2/logs"):
-            return ("2026-12-22T12:00:00.1Z [command]/usr/bin/git log -1 --format=%H\n"
-                    f"2026-12-22T12:00:00.2Z {self.tested}\n")
-        if path.endswith("/jobs/3/logs"):
-            return ("2026-12-22T12:00:00Z ##[group]Run x\n"
-                    f"2026-12-22T12:00:01.1Z {scope.MARK}{json.dumps(self.record)}\n")
-        run = {"head_sha": self.pull_event["head"], "head_branch": "topic", "run_attempt": 1,
-               "conclusion": "success", "html_url": "https://example.invalid", "created_at": "2026-12-22T12:00:00Z"}
+        run = {"head_sha": self.event["head"], "conclusion": "success", "html_url": "https://example.invalid",
+               "run_attempt": len(self.attempts), "event": "pull_request", "head_branch": "live"}
         if f"/{scope.VERIFY}/runs?status" in path:
-            return {"workflow_runs": [run | {"id": 1, "event": "push"}, run | {"id": 2, "event": "pull_request"},
-                                      run | {"id": 4, "event": "push", "conclusion": "cancelled"}]}
+            return {"workflow_runs": [run | {"id": 1}, run | {"id": 2, "head_branch": "topic"},
+                                      run | {"id": 3, "event": "push"}, run | {"id": 4, "conclusion": "cancelled"},
+                                      run | {"id": 5, "event": "schedule"}, run | {"id": 6}]}
         if f"/{scope.SHADOW}/runs" in path:
-            return {"workflow_runs": [run | {"id": 3, "event": "push"}]}
-        if "/activity" in path:
-            entry = {"ref": "refs/heads/topic", "activity_type": "push", "timestamp": "2026-12-22T12:00:00Z",
-                     "before": self.pull_event["head"]}
-            if "after=c%3D" in path:
-                return "HTTP/2.0 200 OK\r\n\r\n" + json.dumps([entry | {"after": "b", "activity_type": "force_push"}])
-            link = '<https://api.github.com/x?per_page=100&after=c%3D>; rel="next"'
-            return f"HTTP/2.0 200 OK\r\nLink: {link}\r\n\r\n" + json.dumps([entry | {"after": "a"}])
+            return {"workflow_runs": [run | {"id": 10 + n} for n in range(len(self.records))]}
+        if path.endswith("/logs"):
+            job = path.split("/")[-2]
+            if raw and job.startswith("shadow"):
+                return ("2026-12-22T12:00:00Z ##[group]Run x\n2026-12-22T12:00:01.1Z "
+                        f"{scope.MARK}{json.dumps(self.records[int(job[6:])])}\n")
+            # An earlier attempt of a pull request may have tested another merge.
+            tested = self.tested if job.endswith(f"-{len(self.attempts)}") else "0" * 40
+            return ("2026-12-22T12:00:00.1Z [command]/usr/bin/git log -1 --format=%H\n"
+                    f"2026-12-22T12:00:00.2Z {tested}\n")
+        if "/runs/6/jobs" in path:
+            return {"jobs": []}
+        for n in range(len(self.records)):
+            if f"/runs/{10 + n}/jobs" in path:
+                return {"jobs": [{"id": f"shadow{n}"}]}
         for i in (1, 2, 3):
             if f"/runs/{i}/jobs" in path:
-                at = "2026-12-22T12:00:{:02}Z".format
-                def job(attempt, install, tests):
-                    steps = [("Run npm ci", 40, 42, "success"), (scope.INSTALL, 42, 52, install),
-                             (scope.TEST, 52, 55, tests)]
-                    return {"id": i, "name": "verify", "run_attempt": attempt, "created_at": at(0),
-                            "started_at": at(3), "completed_at": at(59), "conclusion": tests, "steps": [
-                                {"name": n, "started_at": at(a), "completed_at": at(b), "conclusion": c}
-                                for n, a, b, c in steps]}
-                self.assertTrue(i == 3 or "filter=all" in path)
-                earlier = [] if i == 3 else [job(n, *old) for n, old in enumerate(self.earlier)]
-                return {"jobs": [job(9, "success", self.browser), *earlier]}
+                jobs = [self.job(i, n, *results) for n, results in enumerate(self.attempts, 1)]
+                jobs = jobs if "filter=all" in path else jobs[-1:]
+                return {"jobs": jobs[::-1] if self.newest_first else jobs}
         return self.api(path)
 
     def rows(self):
         return scope.collect(self.repo, self.github, REPOSITORY, 100)
 
     def test_live_and_replayed_predictions_beside_real_results(self):
-        push, pull = self.rows()
-        self.assertEqual((push["source"], push["prediction"]), ("live", "would run"))
-        self.assertEqual((pull["source"], pull["prediction"], pull["browser"]), ("replayed", "would skip", "success"))
+        live, pull, push = rows = self.rows()
+        self.assertEqual([(row["source"], row["prediction"], row["browser"]) for row in rows], [
+            ("live", "would run", "success"), ("replayed", "would skip", "success"),
+            ("replayed", "would run", "success")])
+        self.assertEqual([row["reason"] for row in (live, push)], ["recorded", "a branch push always runs"])
         self.assertEqual([pull[k] for k in ("queue", "total", "npm", "install", "tests")], [3, 56, 2, 10, 3])
-        text = scope.render([push, pull | {"tree": "t"}])
+        text = scope.render(rows)
         self.assertIn("| pull_request | replayed | would skip | 1 | 3 | 56 | 2 | 10 | 3 | 0 | 0 |", text)
         self.assertIn("Would skip: 1 runs, 15 s of browser steps in all.", text)
         self.assertIn("tests failed): 0. Unproven (would skip, but they never finished): 0.", text)
         self.assertIn("1 trees, 1 repeat runs, 56 s of job time, 15 s of it browser steps", text)
 
-    def test_a_run_that_cannot_be_rebuilt_would_run(self):
-        self.tested = "unknown"
+    def test_a_run_whose_log_names_no_commit_would_run(self):
+        self.tested, self.records = "unknown", []
         self.assertEqual({(row["prediction"], row["reason"]) for row in self.rows()},
                          {("would run", "the log does not name the tested commit")})
-        row = {"event": "push", "branch": "topic", "sha": self.pull_event["sha"], "started_at": "2026-12-22T12:00:00Z"}
-        out = scope.replay(self.repo, self.api, REPOSITORY, row, {}, [DOC])
-        self.assertEqual((out["prediction"], out["reason"]), ("would run", "no record of the push"))
-
-    def test_the_activity_log_is_read_back_to_the_oldest_run(self):
-        head = self.pull_event["head"]
-        got = scope.push_records(self.github, REPOSITORY, NOW)
-        self.assertEqual(got, {("refs/heads/topic", "a"): {"before": head, "forced": False},
-                               ("refs/heads/topic", "b"): {"before": head, "forced": True}})
-        self.assertEqual(len(scope.push_records(self.github, REPOSITORY, NOW.replace(day=23))), 1)
 
     def test_a_failure_behind_a_would_skip_is_a_missed_case(self):
-        self.browser = "failure"
+        self.attempts = [("success", "success", "failure")]
         rows = self.rows()
-        self.assertEqual([scope.missed(row) for row in rows], [False, True])
+        self.assertEqual([scope.missed(row) for row in rows], [False, True, False])
         self.assertIn("tests failed): 1. Unproven (would skip, but they never finished): 0.", scope.render(rows))
 
-    def test_browser_tests_that_never_ran_prove_nothing(self):
-        self.browser = "skipped"
-        rows = self.rows()
-        self.assertEqual([scope.missed(row) for row in rows], [False, False])
-        self.assertIn("tests failed): 0. Unproven (would skip, but they never finished): 1.", scope.render(rows))
+    def test_browser_tests_that_never_finished_prove_nothing(self):
+        for result in ("skipped", "cancelled"):
+            with self.subTest(result):
+                self.attempts = [("success", "success", result)]
+                rows = self.rows()
+                self.assertFalse(any(map(scope.missed, rows)))
+                self.assertIn("tests failed): 0. Unproven (would skip, but they never finished): 1.",
+                              scope.render(rows))
 
     def test_failures_that_a_retry_fixed_still_count(self):
-        self.earlier = [("failure", "skipped"), ("success", "success")]
-        self.assertEqual([(r["setup_failures"], r["browser"]) for r in self.rows()], [(1, "success")] * 2)
-        self.earlier = [("success", "failure")]
-        self.assertEqual([(r["setup_failures"], scope.missed(r)) for r in self.rows()], [(0, False), (0, True)])
+        good = ("success", "success", "success")
+        for self.newest_first in (False, True):
+            self.attempts = [("failure", "skipped", "skipped"), ("success", "failure", "skipped"), good]
+            pull = self.rows()[1]
+            self.assertEqual([pull[k] for k in ("setup_failures", "browser", "conclusion", "started_at", "install")],
+                             [2, "success", "success", "2026-12-22T12:03:03Z", 12])
+            self.assertEqual((pull["sha"], pull["prediction"]), (self.tested, "would skip"))
+            self.attempts = [("success", "success", "failure"), good]
+            pull = self.rows()[1]
+            self.assertEqual((pull["setup_failures"], pull["browser"], scope.missed(pull)), (0, "failure", True))
 
     def test_a_live_prediction_without_a_commit_is_kept(self):
-        self.record = {"prediction": "would run", "reason": "could not read the event: KeyError"}
-        push, _ = self.rows()
-        self.assertEqual((push["source"], push["reason"]), ("live", self.record["reason"]))
-        self.record["sha"] = "another run's commit"
-        self.assertEqual(self.rows()[0]["source"], "replayed")
+        unread = {"prediction": "would run", "reason": "could not read the event: KeyError"}
+        skip = "only allowlisted documents differ from a green browser run on master"
+        for records, expected in (([unread], ("live", unread["reason"])),
+                                  ([*self.records, unread], ("live", "recorded")),
+                                  ([unread | {"sha": "another run's commit"}], ("replayed", skip))):
+            with self.subTest(records):
+                self.records = records
+                self.assertEqual((self.rows()[0]["source"], self.rows()[0]["reason"]), expected)
 
     def test_a_replay_uses_what_was_known_when_the_job_started(self):
-        self.runs[self.master][0]["jobs"][0]["completed_at"] = "2026-12-22T12:00:04Z"
+        # The job started at 12:01:03.
+        self.runs[self.master][0]["jobs"][0]["completed_at"] = "2026-12-22T12:01:04Z"
         self.assertRegex(self.rows()[1]["reason"], "had not finished")
 
     def test_reasons_are_grouped(self):

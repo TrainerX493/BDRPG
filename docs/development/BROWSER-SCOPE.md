@@ -1,6 +1,6 @@
 # When Verify needs its browser tests
 
-[Verify](../../.github/workflows/verify.yml) ends by installing Chromium and running three real-browser tests on the built Passage Workshop page. This page maps what those steps depend on, and describes a **shadow report** that predicts, for each push and pull request, whether they could have been skipped (#278). **It skips nothing.** Verify doesn't read the prediction, and every step still runs. Skipping for real is separate work (#279), and may start only if the shadow results support it.
+[Verify](../../.github/workflows/verify.yml) ends by installing Chromium and running three real-browser tests on the built Passage Workshop page. This page maps what those steps depend on, and describes a **shadow report** that predicts, for each pull request, whether they could have been skipped (#278). **It skips nothing.** Verify doesn't read the prediction, and every step still runs. Skipping for real is separate work (#279), and may start only if the shadow results support it.
 
 "The browser steps" are `npm ci`, the Chromium install, `npx playwright test` and the upload of its report on failure. `tools/verify.sh`, with the Workshop build and both Node suites, always runs.
 
@@ -19,15 +19,17 @@ The two Node suites also read `verification/passage-cases.json` and `verificatio
 
 ## The prediction
 
-[browser-scope.yml](../../.github/workflows/browser-scope.yml) runs `tools/browser-scope.py classify` on the same events as Verify and logs one line, also shown in the run's summary: `would run` or `would skip`, and why. It predicts `would skip` only when all of these hold:
+[browser-scope.yml](../../.github/workflows/browser-scope.yml) runs `tools/browser-scope.py classify` on each pull request event, beside Verify, and logs one line, also shown in the run's summary: `would run` or `would skip`, and why. It predicts `would skip` only when all of these hold:
 
-1. **Event.** A pull request into master, tested as the merge of its own head, or an ordinary push to an existing branch. Master, new branches, forced pushes and every other event run.
-2. **Tree.** The checkout is the event's commit, unchanged. Its whole tree is compared with the commit it replaces: the merge's first parent for a pull request, the previous tip for a push.
-3. **Change.** Every difference is an edit to an existing regular file on the allowlist in [browser-scope.json](../../tools/browser-scope.json): four proof and coverage records. Additions, deletions, renames, mode changes and every other path run, other documents included. So does a tree with no changes at all.
-4. **Map.** The dependency map in the same file still matches the tree (below). For a push, the file must also be the one on master: an earlier push to the branch could have changed its allowlist or map, and nobody has reviewed that yet. A pull request that touches the file shows it as a change, and runs.
-5. **Baseline.** The commit it is compared with has a finished, green Verify push run in which the browser tests ran and passed. A run that skipped them can never be a baseline.
+1. **Event.** A pull request into master, tested as the merge of its own head. Every push runs, to master or a branch, and so does any other event. A branch's earlier commits are unreviewed, so they are no baseline.
+2. **Tree.** The checkout is the event's commit, unchanged. Its whole tree is compared with the master commit it was merged onto.
+3. **Change.** Every difference is an edit to an existing regular file on the allowlist in master's [browser-scope.json](../../tools/browser-scope.json): four proof and coverage records. Additions, deletions, renames, mode changes and every other path run, other documents included. So does a tree with no changes at all.
+4. **Map.** The dependency map in the same file still matches the tree (below). The allowlist and the map are read from the master commit, so a pull request can't change the rules it is judged by.
+5. **Baseline.** That master commit has a finished, green Verify push run in which the browser tests ran and passed. A run that skipped them can never be a baseline.
 
 Anything missing, unreadable or failing, GitHub's API included, predicts `would run`.
+
+A pull request that edits `tools/browser-scope.py` or its workflow is still judged by its own version of them, as any pull request's checks are. That is harmless while nothing is skipped. If #279 goes ahead, the script must run from master's copy.
 
 ## Keeping the map reviewed
 
@@ -44,7 +46,7 @@ python3 -IB tools/browser-scope.py map           # list what changed
 python3 -IB tools/browser-scope.py map --write   # accept it, after checking that nothing now reads an allowlisted document
 ```
 
-Use the same command after changing `allow`. A new entry needs a reason it can't reach the browser steps and an independent review. 
+Use the same command after changing `allow`. A new entry needs a reason it can't reach the browser steps and an independent review.
 The map can't see a script that finds a document without naming it, such as by listing `docs/`. `tools/verify.sh` and what it calls are watched only through `mentions`, because most changes to that script add an unrelated proof check: pinning it would ask for about 15 reviews a week. So when you review a step that runs before the Workshop build, look for one that reads `docs/` and changes what the build uses.
 
 ## Reading the results
@@ -55,6 +57,6 @@ python3 -IB tools/browser-scope.py report --limit 200 --json rows.jsonl
 
 This needs `gh`, and reads the newest Verify runs with what really happened in them. It prints queue, setup, test and total times, setup failures, retries, why runs were predicted to run, and runs that tested an identical tree. Setup failures include those that a retry got past. Rows marked `live` use the prediction logged at the time. Rows marked `replayed` rebuild it from GitHub's records as of the job's start, and can't check a map older than itself. A **missed case** is a `would skip` whose browser tests failed in any attempt; the command then exits 1. A `would skip` whose browser tests never finished proves nothing, and is counted apart.
 
-The report has a cost: its job and tests use more runner time than skipping these four documents could save. It is for deciding #279, not for keeping. Once `report` covers about 500 live runs, settle #279 or remove the workflow.
+The report has a cost: its job and tests use more runner time than skipping these four documents could save. It is for deciding #279, not for keeping. Once `report` covers about 300 live pull request runs, settle #279 or remove the workflow.
 
 The first report is in the [evidence folder](../reviews/evidence/2026-12-22-i278-browser-scope/).

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Predict whether a Verify run needs its real-browser steps. A shadow report: it skips nothing.
 
-classify  Print the prediction for the current GitHub Actions event (browser-scope.yml).
+classify  Print the prediction for the current pull request event (browser-scope.yml).
 map       Compare tools/browser-scope.json with the committed tree; --write refreshes it.
 report    Compare past predictions with what the real Verify runs did, with timings.
 
@@ -26,7 +26,6 @@ VERIFY, SHADOW, JOB = "verify.yml", "browser-scope.yml", "verify"
 INSTALL = "Run npx playwright install --with-deps --only-shell chromium"
 TEST = "Run npx playwright test"
 SETUP = ("Run npm ci", INSTALL)
-ZERO = "0" * 40
 
 # The files that build, set up or run the browser step, apart from the page's own source and contents.
 PINNED = (".cargo", ".github/workflows/verify.yml", "Cargo.lock", "Cargo.toml", "crates/editor-model/Cargo.toml",
@@ -118,8 +117,8 @@ def map_changes(reviewed, current):
         old, new = reviewed[key], current[key]
         if isinstance(old, dict):
             old, new = [f"{k} {v[:12]}" for k, v in old.items()], [f"{k} {v[:12]}" for k, v in new.items()]
-        out += [f"{key}: + {item}" for item in new if item not in old]
-        out += [f"{key}: - {item}" for item in old if item not in new]
+        out += [f"{key}: + {item[:200]}" for item in new if item not in old]
+        out += [f"{key}: - {item[:200]}" for item in old if item not in new]
     # A repeated line would pass the two checks above.
     return out or ([] if reviewed == current else ["entries repeated or reordered"])
 
@@ -148,44 +147,34 @@ def find_baseline(api, repository, branch, commit, cutoff):
     return runs[0]["id"]
 
 
-def decide(repo, api, event, cutoff, replay=False):
+def decide(repo, api, event, cutoff, replay=None):
     """The prediction for one event: a dict with `event`, `sha`, `prediction` and `reason`.
 
-    `event` holds name, ref, sha, repository, default_branch, and for a push before, after and
-    forced, or for a pull request head and base_ref. A replay may use a tree older than the map.
+    `event` holds name, ref, sha and default_branch, and for a pull request also repository, head and
+    base_ref. `replay` stands in for the map when master had none yet.
     """
     out = {"schema": 1, "event": event["name"], "ref": event["ref"], "sha": event["sha"], "prediction": RUN}
     try:
-        sha, name, ref = event["sha"], event["name"], event["ref"]
+        sha, name, master = event["sha"], event["name"], event["default_branch"]
         out["tree"] = repo.tree(sha)
-        if name == "push":
-            need(ref.startswith("refs/heads/"), "not a branch push")
-            branch = ref.removeprefix("refs/heads/")
-            need(branch != event["default_branch"], f"{branch} always runs")
-            need(event["after"] == sha, "the push's commit is not the one tested")
-            need(event["before"] and event["before"] != ZERO, "a new branch has no earlier run")
-            need(event["forced"] is False, "a forced push")
-            base = event["before"]
-        elif name == "pull_request":
-            need(re.fullmatch(r"refs/pull/\d+/merge", ref), "not a pull request's merge commit")
-            branch = event["default_branch"]
-            need(event["base_ref"] == branch, f"the pull request is not into {branch}")
-            parents = repo.parents(sha)
-            need(len(parents) == 2 and parents[1] == event["head"],
-                 "the tested commit is not the merge of this pull request's head")
-            base = parents[0]
-        else:
-            need(False, f"unsupported event {name}")
+        need(event["ref"] != f"refs/heads/{master}", f"{master} always runs")
+        need(name != "push", "a branch push always runs")
+        need(name == "pull_request", f"unsupported event {name}")
+        need(re.fullmatch(r"refs/pull/\d+/merge", event["ref"]), "not a pull request's merge commit")
+        need(event["base_ref"] == master, f"the pull request is not into {master}")
+        parents = repo.parents(sha)
+        need(len(parents) == 2 and parents[1] == event["head"],
+             "the tested commit is not the merge of this pull request's head")
+        base = parents[0]
         repo.fetch_one(base)
         out |= {"base": base, "base_tree": repo.tree(base)}
 
         changes = repo.changes(base, sha)
         out["changed"] = len(changes)
         need(changes, "no file changed since the baseline; reuse of identical trees is only measured")
-        reviewed = None
-        if repo.git("ls-tree", sha, "--", MAP):
-            reviewed = repo.show_map(sha)
-        need(reviewed or replay, "the tested tree has no dependency map")
+        # The rules come from master's commit, so a pull request can't change the ones it is judged by.
+        reviewed = repo.show_map(base) if repo.git("ls-tree", base, "--", MAP) else None
+        need(reviewed or replay, f"{master} has no dependency map")
         allow = (reviewed or replay)["allow"]
         for status, old_mode, new_mode, path in changes:
             need(path in allow, f"{path} is not on the allowlist")
@@ -193,15 +182,10 @@ def decide(repo, api, event, cutoff, replay=False):
         if reviewed:
             stale = map_changes(reviewed, current_map(repo, sha, allow))
             need(not stale, f"the dependency map needs review ({len(stale)}): {'; '.join(stale[:3])}")
-            if name == "push":
-                # A pull request that changes the map shows it as a change. A push may follow one that already did.
-                default = api(f"repos/{event['repository']}/contents/{MAP}?ref={event['default_branch']}")
-                need(default["sha"] == repo.git("rev-parse", f"{sha}:{MAP}").strip(),
-                     f"the dependency map is not the one on {event['default_branch']}")
         else:
             out["map"] = "older than the dependency map, so not checked"
-        out["baseline"] = find_baseline(api, event["repository"], branch, base, cutoff)
-        out |= {"prediction": SKIP, "reason": "only allowlisted documents were edited since a green browser run"}
+        out["baseline"] = find_baseline(api, event["repository"], master, base, cutoff)
+        out |= {"prediction": SKIP, "reason": f"only allowlisted documents differ from a green browser run on {master}"}
     except NeedsRun as reason:
         out["reason"] = str(reason)
     except Exception as error:  # Whatever breaks, the browser tests run.
@@ -210,8 +194,7 @@ def decide(repo, api, event, cutoff, replay=False):
 
 
 def gh(path, raw=False):
-    """GitHub's answer as JSON, or the whole response with its headers when `raw`."""
-    done = subprocess.run(["gh", "api", *(["-i"] if raw else []), path], capture_output=True, timeout=60)
+    done = subprocess.run(["gh", "api", path], capture_output=True, timeout=60)
     if done.returncode:
         raise RuntimeError(f"gh api {path.split('?')[0]}: {done.stderr.decode(errors='replace').strip()[:200]}")
     return done.stdout.decode(errors="replace") if raw else json.loads(done.stdout)
@@ -222,9 +205,7 @@ def actions_event(env):
     payload = json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text())
     event = {"name": env["GITHUB_EVENT_NAME"], "ref": env["GITHUB_REF"], "sha": env["GITHUB_SHA"],
              "repository": env["GITHUB_REPOSITORY"], "default_branch": payload["repository"]["default_branch"]}
-    if event["name"] == "push":
-        event |= {key: payload[key] for key in ("before", "after", "forced")}
-    elif event["name"] == "pull_request":
+    if event["name"] == "pull_request":
         event |= {"head": payload["pull_request"]["head"]["sha"], "base_ref": payload["pull_request"]["base"]["ref"]}
     return event
 
@@ -262,6 +243,8 @@ def observe(api, repository, run):
     """What one finished Verify run tested, how long it took and how its browser tests ended."""
     jobs = [job for job in api(f"repos/{repository}/actions/runs/{run['id']}/jobs?filter=all&per_page=100")["jobs"]
             if job["name"] == JOB]
+    if not jobs:  # Such as a run still waiting for approval.
+        return None
     # A retry replaces the run's result, so failures that went away are only in the earlier attempts.
     attempts = [{step["name"]: step for step in job["steps"]}
                 for job in sorted(jobs, key=lambda job: job["run_attempt"])]
@@ -285,21 +268,16 @@ def observe(api, repository, run):
     return row
 
 
-def replay(repo, api, repository, row, pushes, allow):
+def replay(repo, api, repository, row, allow):
     """What `decide` would have said when this run's job started, rebuilt from GitHub's records."""
-    sha, branch = row["sha"], row["branch"]
+    pull = row["event"] == "pull_request"
+    # The run doesn't name the base branch, but a merge into another branch has no master baseline.
+    event = {"name": row["event"], "ref": "refs/pull/0/merge" if pull else f"refs/heads/{row['branch']}",
+             "sha": row["sha"], "repository": repository, "default_branch": "master", "head": row["tip"],
+             "base_ref": "master"}
     try:
-        need(sha, "the log does not name the tested commit")
-        repo.fetch_one(sha)
-        event = {"name": row["event"], "sha": sha, "repository": repository, "default_branch": "master"}
-        if row["event"] == "push":
-            event |= {"ref": f"refs/heads/{branch}", "after": sha}
-            before = pushes.get((event["ref"], sha))
-            need(before or branch == "master", "no record of the push")
-            event |= before or {}
-        else:
-            # The run doesn't name the base branch, but a merge into another branch has no master baseline.
-            event |= {"ref": "refs/pull/0/merge", "head": row["tip"], "base_ref": "master"}
+        need(row["sha"], "the log does not name the tested commit")
+        repo.fetch_one(row["sha"])
         return decide(repo, api, event, parse_time(row["started_at"]), replay={"allow": allow})
     except NeedsRun as reason:
         return {"prediction": RUN, "reason": str(reason)}
@@ -314,21 +292,6 @@ def finished_runs(api, repository, workflow, count):
     return [run for run in out[:count] if run["event"] in ("push", "pull_request") and run["conclusion"] != "cancelled"]
 
 
-def push_records(api, repository, since):
-    """What each push since `since` replaced. The activity log keeps that; the run records don't."""
-    out, path = {}, f"repos/{repository}/activity?per_page=100"
-    while path:
-        headers, body = re.split(r"\r?\n\r?\n", api(path, raw=True), maxsplit=1)
-        got = json.loads(body)
-        for entry in got:
-            out[entry["ref"], entry["after"]] = {"before": entry["before"],
-                                                 "forced": entry["activity_type"] == "force_push"}
-        cursor = re.search(r'[?&]after=([^&>]+)[^>]*>; rel="next"', headers)
-        more = cursor and got and parse_time(got[-1]["timestamp"]) >= since
-        path = f"repos/{repository}/activity?per_page=100&after={cursor[1]}" if more else None
-    return out
-
-
 def collect(repo, api, repository, limit):
     allow = json.loads((ROOT / MAP).read_text())["allow"]
     runs = finished_runs(api, repository, VERIFY, limit)
@@ -336,9 +299,6 @@ def collect(repo, api, repository, limit):
         shadow_runs = finished_runs(api, repository, SHADOW, limit)
     except RuntimeError:  # The workflow isn't on GitHub yet.
         shadow_runs = []
-    if not runs:
-        return []
-    pushes = push_records(api, repository, min(parse_time(run["created_at"]) for run in runs))
 
     def shadow(run):
         [job] = api(f"repos/{repository}/actions/runs/{run['id']}/jobs")["jobs"]
@@ -350,7 +310,7 @@ def collect(repo, api, repository, limit):
         for key, record in pool.map(shadow, shadow_runs):
             if record:
                 shadows.setdefault(key, {})[record.get("sha")] = record
-        rows = list(pool.map(lambda run: observe(api, repository, run), runs))
+        rows = [row for row in pool.map(lambda run: observe(api, repository, run), runs) if row]
     # Fetching in batches is quicker. A batch with a lost commit brings nothing, and `replay` then asks one by one.
     tested = [row["sha"] for row in rows if row["sha"]]
     for start in range(0, len(tested), 50):
@@ -362,7 +322,7 @@ def collect(repo, api, repository, limit):
         found = same.get(row["sha"]) or same.get(None)
         row["source"] = "live" if found else "replayed"
         # One at a time: a replay fetches commits into the clone.
-        found = found or replay(repo, api, repository, row, pushes, allow)
+        found = found or replay(repo, api, repository, row, allow)
         row |= {key: found.get(key) for key in ("tree", "base", "prediction", "reason")}
     return rows
 

@@ -1,11 +1,9 @@
-# A shadow report for #278: it predicts whether the run of verify.yml started by the same event
-# needs its browser steps, and logs why. It changes no other check, and verify.yml never reads it.
+# A shadow report for #278: it predicts whether a pull request's run of verify.yml needs its browser
+# steps, and logs why. It changes no other check, and verify.yml never reads it. Pushes always need them.
 # See docs/development/BROWSER-SCOPE.md.
 name: browser scope (shadow)
 
 on:
-  push:
-    branches: ['**']
   pull_request:
 
 permissions:
