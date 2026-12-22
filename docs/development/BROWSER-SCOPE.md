@@ -24,7 +24,7 @@ The two Node suites also read `verification/passage-cases.json` and `verificatio
 1. **Event.** A pull request into master, tested as the merge of its own head, or an ordinary push to an existing branch. Master, new branches, forced pushes and every other event run.
 2. **Tree.** The checkout is the event's commit, unchanged. Its whole tree is compared with the commit it replaces: the merge's first parent for a pull request, the previous tip for a push.
 3. **Change.** Every difference is an edit to an existing regular file on the allowlist in [browser-scope.json](../../tools/browser-scope.json): four proof and coverage records. Additions, deletions, renames, mode changes and every other path run, other documents included. So does a tree with no changes at all.
-4. **Map.** The dependency map in the same file still matches the tree (below).
+4. **Map.** The dependency map in the same file still matches the tree (below). For a push, the file must also be the one on master: an earlier push to the branch could have changed its allowlist or map, and nobody has reviewed that yet. A pull request that touches the file shows it as a change, and runs.
 5. **Baseline.** The commit it is compared with has a finished, green Verify push run in which the browser tests ran and passed. A run that skipped them can never be a baseline.
 
 Anything missing, unreadable or failing, GitHub's API included, predicts `would run`.
@@ -33,7 +33,7 @@ Anything missing, unreadable or failing, GitHub's API included, predicts `would 
 
 An allowlisted document is inert only while no build or test step reads it. `browser-scope.json` records what that was checked against:
 
-- `pinned`: the hash of each file that builds, sets up or runs the browser step, apart from the page's own source;
+- `pinned`: the hash of each file that builds, sets up or runs the browser step, apart from the page's own source and `tools/verify.sh`;
 - `root` and `links`: the names at the top of the repository, where npm, Cargo and Playwright look for configuration, and any symbolic links or submodules;
 - `mentions`: every line, outside Markdown and stored review evidence, that names an allowlisted document, the built page or its browser tools.
 
@@ -44,7 +44,8 @@ python3 -IB tools/browser-scope.py map           # list what changed
 python3 -IB tools/browser-scope.py map --write   # accept it, after checking that nothing now reads an allowlisted document
 ```
 
-Use the same command after changing `allow`. A new entry needs a reason it can't reach the browser steps and an independent review. The map can't see a script that finds a document without naming it, such as by listing `docs/`; look for that in review.
+Use the same command after changing `allow`. A new entry needs a reason it can't reach the browser steps and an independent review. 
+The map can't see a script that finds a document without naming it, such as by listing `docs/`. `tools/verify.sh` and what it calls are watched only through `mentions`, because most changes to that script add an unrelated proof check: pinning it would ask for about 15 reviews a week. So when you review a step that runs before the Workshop build, look for one that reads `docs/` and changes what the build uses.
 
 ## Reading the results
 
@@ -52,6 +53,8 @@ Use the same command after changing `allow`. A new entry needs a reason it can't
 python3 -IB tools/browser-scope.py report --limit 200 --json rows.jsonl
 ```
 
-This needs `gh`, and reads the newest Verify runs with what really happened in them. It prints queue, setup, test and total times, setup failures, retries, why runs were predicted to run, and runs that tested an identical tree. Rows marked `live` use the prediction logged at the time. Rows marked `replayed` rebuild it from GitHub's records as of the job's start, and can't check a map older than itself. A **missed case** is a `would skip` whose browser tests did not pass; the command then exits 1.
+This needs `gh`, and reads the newest Verify runs with what really happened in them. It prints queue, setup, test and total times, setup failures, retries, why runs were predicted to run, and runs that tested an identical tree. Setup failures include those that a retry got past. Rows marked `live` use the prediction logged at the time. Rows marked `replayed` rebuild it from GitHub's records as of the job's start, and can't check a map older than itself. A **missed case** is a `would skip` whose browser tests failed in any attempt; the command then exits 1. A `would skip` whose browser tests never finished proves nothing, and is counted apart.
+
+The report has a cost: its job and tests use more runner time than skipping these four documents could save. It is for deciding #279, not for keeping. Once `report` covers about 500 live runs, settle #279 or remove the workflow.
 
 The first report is in the [evidence folder](../reviews/evidence/2026-12-22-i278-browser-scope/).

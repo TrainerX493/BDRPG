@@ -99,9 +99,9 @@ def current_map(repo, commit, allow):
     entries = [line.split("\t", 1) for line in repo.git("ls-tree", "-r", "-z", commit).split("\0")[:-1]]
     pinned = repo.git("ls-tree", "-r", "-z", commit, "--", *PINNED).split("\0")[:-1]
     needles = [Path(path).stem for path in allow] + list(WORDS)
-    found = repo.git("grep", "-I", "-z", "-F", *(arg for n in needles for arg in ("-e", n)),
+    found = repo.git("grep", "-a", "-z", "-F", *(arg for n in needles for arg in ("-e", n)),
                      commit, "--", *NOT_CODE, ok=(0, 1))
-    mentions = (line.removeprefix(f"{commit}:").split("\0", 1) for line in found.splitlines())
+    mentions = (line.removeprefix(f"{commit}:").split("\0", 1) for line in found.split("\n")[:-1])
     return {
         "allow": sorted(allow),
         "pinned": {line.split("\t")[1]: line.split()[2] for line in pinned},
@@ -193,6 +193,11 @@ def decide(repo, api, event, cutoff, replay=False):
         if reviewed:
             stale = map_changes(reviewed, current_map(repo, sha, allow))
             need(not stale, f"the dependency map needs review ({len(stale)}): {'; '.join(stale[:3])}")
+            if name == "push":
+                # A pull request that changes the map shows it as a change. A push may follow one that already did.
+                default = api(f"repos/{event['repository']}/contents/{MAP}?ref={event['default_branch']}")
+                need(default["sha"] == repo.git("rev-parse", f"{sha}:{MAP}").strip(),
+                     f"the dependency map is not the one on {event['default_branch']}")
         else:
             out["map"] = "older than the dependency map, so not checked"
         out["baseline"] = find_baseline(api, event["repository"], branch, base, cutoff)
@@ -255,9 +260,13 @@ def recorded(log):
 
 def observe(api, repository, run):
     """What one finished Verify run tested, how long it took and how its browser tests ended."""
-    [job] = [job for job in api(f"repos/{repository}/actions/runs/{run['id']}/jobs?per_page=100")["jobs"]
-             if job["name"] == JOB]
-    steps = {step["name"]: step for step in job["steps"]}
+    jobs = [job for job in api(f"repos/{repository}/actions/runs/{run['id']}/jobs?filter=all&per_page=100")["jobs"]
+            if job["name"] == JOB]
+    # A retry replaces the run's result, so failures that went away are only in the earlier attempts.
+    attempts = [{step["name"]: step for step in job["steps"]}
+                for job in sorted(jobs, key=lambda job: job["run_attempt"])]
+    job, steps = max(jobs, key=lambda job: job["run_attempt"]), attempts[-1]
+    results = [attempt.get(TEST, {}).get("conclusion") for attempt in attempts]
 
     def spent(name):
         step = steps.get(name)
@@ -269,8 +278,9 @@ def observe(api, repository, run):
            "queue": seconds(job["created_at"], job["started_at"]),
            "total": seconds(job["started_at"], job["completed_at"]),
            "npm": spent("Run npm ci"), "install": spent(INSTALL), "tests": spent(TEST),
-           "setup_failed": any(steps.get(name, {}).get("conclusion") == "failure" for name in SETUP),
-           "browser": steps.get(TEST, {}).get("conclusion")}
+           "setup_failures": sum(attempt.get(name, {}).get("conclusion") == "failure"
+                                 for attempt in attempts for name in SETUP),
+           "browser": "failure" if "failure" in results else results[-1]}
     row["sha"] = tested_commit(api(f"repos/{repository}/actions/jobs/{job['id']}/logs", raw=True))
     return row
 
@@ -339,15 +349,17 @@ def collect(repo, api, repository, limit):
         shadows = {}
         for key, record in pool.map(shadow, shadow_runs):
             if record:
-                shadows[key, record.get("sha")] = record
+                shadows.setdefault(key, {})[record.get("sha")] = record
         rows = list(pool.map(lambda run: observe(api, repository, run), runs))
     # Fetching in batches is quicker. A batch with a lost commit brings nothing, and `replay` then asks one by one.
     tested = [row["sha"] for row in rows if row["sha"]]
     for start in range(0, len(tested), 50):
         repo.fetch(*tested[start:start + 50])
     for row in rows:
-        # One event starts both workflows, so they share the branch tip and the tested commit.
-        found = shadows.get(((row["event"], row["branch"], row["tip"]), row["sha"]))
+        # One event starts both workflows, so they share the branch tip and the tested commit. A prediction
+        # that couldn't read its event names no commit.
+        same = shadows.get((row["event"], row["branch"], row["tip"]), {})
+        found = same.get(row["sha"]) or same.get(None)
         row["source"] = "live" if found else "replayed"
         # One at a time: a replay fetches commits into the clone.
         found = found or replay(repo, api, repository, row, pushes, allow)
@@ -360,8 +372,8 @@ def tail(row):
 
 
 def missed(row):
-    """A prediction to skip a browser run that then did not pass."""
-    return row["prediction"] == SKIP and row["browser"] != "success"
+    """A prediction to skip browser tests that then failed, in any attempt."""
+    return row["prediction"] == SKIP and row["browser"] == "failure"
 
 
 def render(rows):
@@ -379,17 +391,20 @@ def render(rows):
             values = [row[field] for row in group if row[field] is not None]
             return round(median(values)) if values else "none"
         out.append("| " + " | ".join(map(str, (*key, len(group), *map(mid, (
-            "queue", "total", "npm", "install", "tests")), sum(r["setup_failed"] for r in group),
+            "queue", "total", "npm", "install", "tests")), sum(r["setup_failures"] for r in group),
             sum(r["attempt"] > 1 for r in group)))) + " |")
     skips = [row for row in rows if row["prediction"] == SKIP]
     out += ["", f"Would skip: {len(skips)} runs, {sum(map(tail, skips))} s of browser steps in all.",
-            f"Missed cases (would skip, but the browser tests did not pass): {sum(map(missed, rows))}.", ""]
+            f"Missed cases (would skip, but the browser tests failed): {sum(map(missed, rows))}. "
+            f"Unproven (would skip, but they never finished): "
+            f"{sum(row['browser'] not in ('success', 'failure') for row in skips)}.", ""]
     out += [f"- [{r['id']}]({r['url']}) {r['event']} on `{r['branch']}`, {r['source']}: "
-            f"browser tests {r['browser']}, {tail(r)} s{' **MISSED**' if missed(r) else ''}" for r in skips]
+            f"browser tests {r['browser'] or 'not run'}, {tail(r)} s{' **MISSED**' if missed(r) else ''}"
+            for r in skips]
     reasons = {}
     for row in rows:
         if row["prediction"] == RUN:
-            reason = re.sub(r"^\S+ (is not on the allowlist|was not simply edited)$", r"a path \1", row["reason"])
+            reason = re.sub(r"(?s)^.* (is not on the allowlist|was not simply edited)$", r"a path \1", row["reason"])
             reason = re.sub(r"needs review .*", "needs review", reason)
             reasons[reason] = reasons.get(reason, 0) + 1
     out += ["", "| Why it would run | Runs |", "| --- | ---: |"]

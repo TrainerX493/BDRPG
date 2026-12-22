@@ -24,7 +24,8 @@ NOW = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)
 FILES = {
     DOC: "proofs\n", LEDGER: "coverage\n", "docs/UI.md": "layout\n", "README.md": "readme\n",
     ".cargo/mutants.toml": "", ".github/workflows/verify.yml": "- run: npx playwright test\n",
-    "Cargo.toml": "[package]\n", "Cargo.lock": "", "rust-toolchain.toml": 'channel = "1.0.0"\n',
+    "Cargo.toml": "[package]\n", "Cargo.lock": "", "crates/editor-model/Cargo.toml": "[package]\n",
+    "rust-toolchain.toml": 'channel = "1.0.0"\n',
     "editor/build.py": "page\n", "editor/app.js": "draw()\n", "src/passage.rs": "// See docs/FORMAL-VERIFICATION.md\n",
     "package.json": "{}\n", "package-lock.json": "{}\n", "playwright.config.mjs": "\n",
     "tests/browser/workshop.spec.mjs": "\n", "tools/verify.sh": "python3 editor/build.py\n",
@@ -72,6 +73,7 @@ class Base(unittest.TestCase):
 
     def setUp(self):
         self.runs = {self.master: [self.verify_run(self.master)]}
+        self.default_map = None  # The hash of the map on master.
 
     def verify_run(self, sha, branch="master", **job):
         job = {"name": "verify", "conclusion": "success", "completed_at": "2026-12-22T11:00:00Z",
@@ -80,6 +82,8 @@ class Base(unittest.TestCase):
                 "head_repository": {"full_name": REPOSITORY}, "jobs": [job]}
 
     def api(self, path):
+        if f"/contents/{scope.MAP}?ref=master" in path:
+            return {"sha": self.default_map}
         if "/workflows/" in path:
             sha = path.split("head_sha=")[1].split("&")[0]
             return {"workflow_runs": copy.deepcopy(self.runs.get(sha, []))}
@@ -104,6 +108,7 @@ class Base(unittest.TestCase):
         before = self.with_map(before)
         sha = self.commit(changes, [before])
         self.runs[before] = [self.verify_run(before, "topic")]
+        self.default_map = self.git("rev-parse", f"{before}:{scope.MAP}")
         return self.event("push", ref="refs/heads/topic", sha=sha, before=before, after=sha, forced=False) | fields
 
     def decide(self, event, repo=None, **options):
@@ -152,6 +157,9 @@ class Changes(Base):
     def test_a_changed_mode_runs(self):
         self.assertRuns(self.pull({DOC: "new\n"}, mode="100755"), "was not simply edited")
         self.assertRuns(self.pull({DOC: "../editor/app.js"}, mode="120000"), "was not simply edited")
+        base = self.commit({DOC: FILES[DOC]}, [self.master], mode="100755")
+        self.runs[base] = [self.verify_run(base)]
+        self.assertRuns(self.pull({DOC: "new\n"}, base, mode="100755"), "was not simply edited")
 
     def test_an_unchanged_tree_runs(self):
         self.assertRuns(self.pull({}), "no file changed")
@@ -220,7 +228,7 @@ class Baseline(Base):
 
     def test_the_baseline_must_have_run_the_browser_tests(self):
         for steps in ([], [{"name": scope.TEST, "conclusion": "skipped"}],
-                      [{"name": "other", "conclusion": "success"}]):
+                      [{"name": scope.INSTALL, "conclusion": "success"}]):
             self.assertBaselineRuns("did not run the browser tests", steps=steps)
 
     def test_one_bad_run_of_the_baseline_is_enough_to_run(self):
@@ -264,6 +272,40 @@ class DependencyMap(Base):
         self.assertSkips(self.after({"editor/app.js": "paint()\n", "src/walk.rs": "fn walk() {}\n",
                                      "docs/UI.md": "See FORMAL-VERIFICATION.md\n",
                                      "docs/reviews/evidence/x/log.txt": "npx playwright\n"}))
+
+    def test_every_watched_file_and_word_is_watched(self):
+        for path in (".cargo/mutants.toml", ".github/workflows/verify.yml", "Cargo.lock", "Cargo.toml",
+                     "crates/editor-model/Cargo.toml", "editor/build.py", "package-lock.json", "package.json",
+                     "playwright.config.mjs", "rust-toolchain.toml", "tests/browser/workshop.spec.mjs"):
+            with self.subTest(path):
+                self.assertRuns(self.after({path: "changed\n"}), r"map needs review \(\d\): pinned: \+ " + path)
+        for text in ("Passage Workshop", "editor/build", "playwright", "npm ci", "npx x", "\0FORMAL-VERIFICATION\0"):
+            with self.subTest(text):
+                self.assertRuns(self.after({"tools/new.sh": f"run {text}\n"}), r"review \(1\): mentions: \+ tools/new")
+
+    def test_a_submodule_needs_review(self):
+        base = self.git("commit-tree", self.git("mktree", text=self.git("ls-tree", self.master) + "\n"
+                                                f"160000 commit {self.master}\tsub\n"), "-p", self.master, "-m", "x")
+        self.runs[base] = [self.verify_run(base)]
+        self.assertRuns(self.pull({DOC: "new\n"}, base), r"root: \+ sub; links: \+ sub")
+
+    def test_a_push_cannot_approve_its_own_map(self):
+        # An earlier push to the branch allowed another file, or made the build read a document, and
+        # refreshed the map. Both passed Verify, so only the map on master tells.
+        event = self.push({})
+        own = json.loads(self.git("show", f"{event['before']}:{scope.MAP}"))
+        for earlier, allow, edit in (({}, [*own["allow"], "editor/app.js"], "editor/app.js"),
+                                     ({"editor/build.py": f"read {DOC}\n"}, own["allow"], DOC)):
+            with self.subTest(edit):
+                before = self.commit(earlier, [event["before"]])
+                before = self.commit({scope.MAP: json.dumps(scope.current_map(self.repo, before, allow))}, [before])
+                self.runs[before] = [self.verify_run(before, "topic")]
+                sha = self.commit({edit: "changed\n"}, [before])
+                push = event | {"before": before, "after": sha, "sha": sha}
+                self.assertRuns(push, "the dependency map is not the one on master")
+                self.default_map = self.git("rev-parse", f"{before}:{scope.MAP}")
+                self.assertSkips(push)
+                self.default_map = self.git("rev-parse", f"{event['before']}:{scope.MAP}")
 
     def test_a_repeated_line_needs_review(self):
         self.assertRuns(self.after({"src/passage.rs": FILES["src/passage.rs"] * 2}), "repeated or reordered")
@@ -343,15 +385,16 @@ class Report(Base):
         super().setUp()
         self.pull_event = self.pull({DOC: "new\n"})
         self.browser, self.tested = "success", self.pull_event["sha"]
+        self.earlier, self.record = [], {"sha": self.tested, "tree": "t", "prediction": "would run",
+                                         "reason": "a new branch"}
 
     def github(self, path, raw=False):
-        sha = self.pull_event["sha"]
-        line = json.dumps({"sha": sha, "tree": "t", "prediction": "would run", "reason": "a new branch"})
         if path.endswith("/jobs/1/logs") or path.endswith("/jobs/2/logs"):
             return ("2026-12-22T12:00:00.1Z [command]/usr/bin/git log -1 --format=%H\n"
                     f"2026-12-22T12:00:00.2Z {self.tested}\n")
         if path.endswith("/jobs/3/logs"):
-            return f"2026-12-22T12:00:00Z ##[group]Run x\n2026-12-22T12:00:01.1Z {scope.MARK}{line}\n"
+            return ("2026-12-22T12:00:00Z ##[group]Run x\n"
+                    f"2026-12-22T12:00:01.1Z {scope.MARK}{json.dumps(self.record)}\n")
         run = {"head_sha": self.pull_event["head"], "head_branch": "topic", "run_attempt": 1,
                "conclusion": "success", "html_url": "https://example.invalid", "created_at": "2026-12-22T12:00:00Z"}
         if f"/{scope.VERIFY}/runs?status" in path:
@@ -369,12 +412,16 @@ class Report(Base):
         for i in (1, 2, 3):
             if f"/runs/{i}/jobs" in path:
                 at = "2026-12-22T12:00:{:02}Z".format
-                steps = [("Run npm ci", 40, 42, "success"), (scope.INSTALL, 42, 52, "success"),
-                         (scope.TEST, 52, 55, self.browser)]
-                return {"jobs": [{"id": i, "name": "verify", "created_at": at(0), "started_at": at(3),
-                                  "completed_at": at(59), "conclusion": self.browser, "steps": [
-                                      {"name": n, "started_at": at(a), "completed_at": at(b), "conclusion": c}
-                                      for n, a, b, c in steps]}]}
+                def job(attempt, install, tests):
+                    steps = [("Run npm ci", 40, 42, "success"), (scope.INSTALL, 42, 52, install),
+                             (scope.TEST, 52, 55, tests)]
+                    return {"id": i, "name": "verify", "run_attempt": attempt, "created_at": at(0),
+                            "started_at": at(3), "completed_at": at(59), "conclusion": tests, "steps": [
+                                {"name": n, "started_at": at(a), "completed_at": at(b), "conclusion": c}
+                                for n, a, b, c in steps]}
+                self.assertTrue(i == 3 or "filter=all" in path)
+                earlier = [] if i == 3 else [job(n, *old) for n, old in enumerate(self.earlier)]
+                return {"jobs": [job(9, "success", self.browser), *earlier]}
         return self.api(path)
 
     def rows(self):
@@ -388,7 +435,7 @@ class Report(Base):
         text = scope.render([push, pull | {"tree": "t"}])
         self.assertIn("| pull_request | replayed | would skip | 1 | 3 | 56 | 2 | 10 | 3 | 0 | 0 |", text)
         self.assertIn("Would skip: 1 runs, 15 s of browser steps in all.", text)
-        self.assertIn("did not pass): 0.", text)
+        self.assertIn("tests failed): 0. Unproven (would skip, but they never finished): 0.", text)
         self.assertIn("1 trees, 1 repeat runs, 56 s of job time, 15 s of it browser steps", text)
 
     def test_a_run_that_cannot_be_rebuilt_would_run(self):
@@ -410,7 +457,35 @@ class Report(Base):
         self.browser = "failure"
         rows = self.rows()
         self.assertEqual([scope.missed(row) for row in rows], [False, True])
-        self.assertIn("did not pass): 1.", scope.render(rows))
+        self.assertIn("tests failed): 1. Unproven (would skip, but they never finished): 0.", scope.render(rows))
+
+    def test_browser_tests_that_never_ran_prove_nothing(self):
+        self.browser = "skipped"
+        rows = self.rows()
+        self.assertEqual([scope.missed(row) for row in rows], [False, False])
+        self.assertIn("tests failed): 0. Unproven (would skip, but they never finished): 1.", scope.render(rows))
+
+    def test_failures_that_a_retry_fixed_still_count(self):
+        self.earlier = [("failure", "skipped"), ("success", "success")]
+        self.assertEqual([(r["setup_failures"], r["browser"]) for r in self.rows()], [(1, "success")] * 2)
+        self.earlier = [("success", "failure")]
+        self.assertEqual([(r["setup_failures"], scope.missed(r)) for r in self.rows()], [(0, False), (0, True)])
+
+    def test_a_live_prediction_without_a_commit_is_kept(self):
+        self.record = {"prediction": "would run", "reason": "could not read the event: KeyError"}
+        push, _ = self.rows()
+        self.assertEqual((push["source"], push["reason"]), ("live", self.record["reason"]))
+        self.record["sha"] = "another run's commit"
+        self.assertEqual(self.rows()[0]["source"], "replayed")
+
+    def test_a_replay_uses_what_was_known_when_the_job_started(self):
+        self.runs[self.master][0]["jobs"][0]["completed_at"] = "2026-12-22T12:00:04Z"
+        self.assertRegex(self.rows()[1]["reason"], "had not finished")
+
+    def test_reasons_are_grouped(self):
+        row = self.rows()[1] | {"prediction": "would run"}
+        text = scope.render([row | {"reason": f"{path} is not on the allowlist"} for path in ("a b.md", "c.rs")])
+        self.assertIn("| a path is not on the allowlist | 2 |", text)
 
 
 class Command(unittest.TestCase):
