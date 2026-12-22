@@ -1050,3 +1050,257 @@ fn ordinary_step_headroom_matches_fixed_bend_observations() {
         }
     }
 }
+
+// Two noncoincident authored surfaces have exactly equal entry on one ordinary
+// Walk. Their compact slots, not the order the index visits them, decide the
+// winner. Reversing an import's record Vec does not change this authored map.
+#[test]
+fn ordinary_same_kind_tie_keeps_first_slot_in_both_record_orders() {
+    use crate::layout::{LayoutEdit, Surface, SurfaceId};
+    use crate::spatial::Elevation;
+    use std::collections::BTreeMap;
+
+    const WEST: NodeId = NodeId(11);
+    const EAST: NodeId = NodeId(23);
+    const NARROW: SurfaceId = SurfaceId(7);
+    const WIDE: SurfaceId = SurfaceId(43);
+    let dimensions = Dimensions {
+        cell_mm: 2_000,
+        body_width_mm: 500,
+        body_height_mm: 1_800,
+        wall_height_mm: 3_000,
+        elevation_mm: 250,
+        ..Dimensions::default()
+    };
+    let narrow = Surface {
+        min: [6, 2],
+        max: [10, 6],
+        level: Elevation::from_level(6),
+    };
+    let wide = Surface {
+        min: [6, 2],
+        max: [10, 264],
+        level: Elevation::from_level(5),
+    };
+    let authored = Dungeon::default()
+        .edited(&[
+            Edit::SetDimensions(dimensions),
+            Edit::SetExteriorWalls(false),
+            Edit::Layout(LayoutEdit::SetSubdivisions(8)),
+            Edit::Paint(WEST, Cell::new(0, 0, 0)),
+            Edit::Paint(EAST, Cell::new(1, 0, 0)),
+            Edit::SetStart(Some(WEST)),
+            Edit::Layout(LayoutEdit::AddSurface(NARROW, narrow)),
+            Edit::Layout(LayoutEdit::AddSurface(WIDE, wide)),
+        ])
+        .expect("two ordinary floors and two distinct authored roofs");
+    let records = authored.records();
+    let mut reversed_records = records.clone();
+    let surfaces = &mut reversed_records.spatial.as_mut().unwrap().layout.surfaces;
+    assert_eq!(surfaces.as_slice(), &[(NARROW, narrow), (WIDE, wide)]);
+    surfaces.reverse();
+    assert_eq!(surfaces.as_slice(), &[(WIDE, wide), (NARROW, narrow)]);
+    let reordered = Dungeon::from_records(&reversed_records).expect("valid reordered records");
+    assert_eq!(reordered.records(), records, "same canonical authored state");
+
+    // A separate authored input differs along only one axis. With min X one
+    // subgrid unit later, the earlier-slot roof now loses the outbound contact
+    // comparison; its unchanged far X face still ties for the reverse Walk.
+    let mut shifted_records = records.clone();
+    let surfaces = &mut shifted_records.spatial.as_mut().unwrap().layout.surfaces;
+    assert_eq!(surfaces[0], (NARROW, narrow));
+    surfaces[0].1.min[0] = 7;
+    let shifted = Dungeon::from_records(&shifted_records).expect("valid shifted roof");
+    assert_eq!(shifted.records(), shifted_records);
+
+    let floor = |id| Obstruction::Surface(SurfaceRef::Floor(id));
+    let narrow_cause = Obstruction::Surface(SurfaceRef::Custom(NARROW));
+    let wide_cause = Obstruction::Surface(SurfaceRef::Custom(WIDE));
+    let west_mm = [1_000.0, 0.0, 1_000.0];
+    let east_mm = [3_000.0, 0.0, 1_000.0];
+    let expected_links = BTreeMap::from([(WEST, EAST), (EAST, WEST)].map(|(from, to)| {
+        (
+            LinkId::Neighbor(from, to),
+            Link {
+                from,
+                to,
+                travel: Travel::Walk,
+            },
+        )
+    }));
+    let mut canonical_winners = None;
+    for (case, dungeon, narrow_min_x, outbound_fraction, outbound_narrow_wins) in [
+        ("canonical", authored, 1_500.0, 0.125, true),
+        ("reversed records", reordered, 1_500.0, 0.125, true),
+        ("shifted min X", shifted, 1_750.0, 0.25, false),
+    ] {
+        let expected_slabs = [
+            (
+                floor(WEST),
+                Block {
+                    min: [0.0, 0.0, 0.0],
+                    max: [2_000.0, 0.0, 2_000.0],
+                },
+            ),
+            (
+                floor(EAST),
+                Block {
+                    min: [2_000.0, 0.0, 0.0],
+                    max: [4_000.0, 0.0, 2_000.0],
+                },
+            ),
+            (
+                narrow_cause,
+                Block {
+                    min: [narrow_min_x, 1_500.0, 500.0],
+                    max: [2_500.0, 1_500.0, 1_500.0],
+                },
+            ),
+            (
+                wide_cause,
+                Block {
+                    min: [1_500.0, 1_250.0, 500.0],
+                    max: [2_500.0, 1_250.0, 66_000.0],
+                },
+            ),
+        ];
+        let (compiled, trace) = observe(Some(IndexTrace::default()), || dungeon.compile());
+        assert_eq!(
+            trace.slabs.as_slice(),
+            expected_slabs.as_slice(),
+            "{case}: complete authored solid list"
+        );
+        assert_eq!(compiled.links(), &expected_links, "{case}");
+        assert_eq!(compiled.traversals().len(), 2, "{case}");
+        assert!(compiled.obstructed_floors().is_empty(), "{case}");
+        let index = trace.index.expect("requested index receipt");
+        assert_eq!(
+            index.segments.iter().filter(|row| row.walk.is_some()).count(),
+            2,
+            "{case}: exactly two ordinary sweep legs"
+        );
+        let mut winners = Vec::new();
+        for (from, to, start, end, narrow_fraction, narrow_wins) in [
+            (
+                WEST,
+                EAST,
+                west_mm,
+                east_mm,
+                outbound_fraction,
+                outbound_narrow_wins,
+            ),
+            (EAST, WEST, east_mm, west_mm, 0.125, true),
+        ] {
+            let key = LinkId::Neighbor(from, to);
+            let link = expected_links[&key];
+            let mut rows = index
+                .segments
+                .iter()
+                .filter(|row| row.walk.is_some_and(|(id, _)| id == key));
+            let row = rows.next().expect("missing ordinary sweep leg");
+            assert!(rows.next().is_none(), "{case}: extra leg {key:?}");
+            assert_eq!(row.walk, Some((key, link)), "{case}");
+            assert_eq!(
+                row.segment,
+                Segment {
+                    query: Some(Query::Sweep),
+                    from: start,
+                    to: end,
+                },
+                "{case}: authored route"
+            );
+            assert_eq!(row.used_index, Some(true), "{case}: indexed witness");
+
+            // The four expanded boxes differ, so the two roof slots are
+            // exactly 2 and 3 in this fixture. The wide roof's expanded X
+            // spans buckets 1..=2, Z 1..=34: 68 horizontal buckets exceeds
+            // the 64-bucket cutoff, so slot 3 is visited before bucket slot 2.
+            let narrow_box = Block {
+                min: [narrow_min_x - 250.0, -300.0, 250.0],
+                max: [2_750.0, 1_500.0, 1_750.0],
+            };
+            let wide_box = Block {
+                min: [1_250.0, -550.0, 250.0],
+                max: [2_750.0, 1_250.0, 66_250.0],
+            };
+            assert_eq!(
+                row.candidates.first(),
+                Some(&ContactCandidate {
+                    via: ContactSource::Wide,
+                    slot: 3,
+                    source: wide_cause,
+                    expanded: wide_box,
+                }),
+                "{case}: later-slot wide roof visited first"
+            );
+            let mut saw_narrow = false;
+            for candidate in row.candidates.iter().filter(|entry| entry.slot == 2) {
+                assert_eq!(candidate.source, narrow_cause, "{case}");
+                assert_eq!(candidate.expanded, narrow_box, "{case}");
+                assert!(matches!(candidate.via, ContactSource::Bucket(_)), "{case}");
+                saw_narrow = true;
+            }
+            assert!(saw_narrow, "{case}: missing narrow roof candidate");
+
+            // Entries of 250 mm / 2000 mm (tie) and 500 mm / 2000 mm
+            // (shifted outbound) have exact binary representations, not a
+            // general floating-point tie or stable-ID ordering guarantee.
+            let narrow_hit = ContactEntry {
+                enter: narrow_fraction,
+                slot: 2,
+                source: narrow_cause,
+            };
+            let wide_hit = ContactEntry {
+                enter: 0.125,
+                slot: 3,
+                source: wide_cause,
+            };
+            assert_eq!(
+                row.hits.first().copied(),
+                Some((ContactSource::Wide, wide_hit)),
+                "{case}: later-slot hit is first observed"
+            );
+            let mut seen = [false; 2];
+            for &(via, hit) in &row.hits {
+                match hit.slot {
+                    2 => {
+                        assert_eq!(hit, narrow_hit, "{case}");
+                        assert!(matches!(via, ContactSource::Bucket(_)), "{case}");
+                        seen[0] = true;
+                    }
+                    3 => {
+                        assert_eq!(hit, wide_hit, "{case}");
+                        assert_eq!(via, ContactSource::Wide, "{case}");
+                        seen[1] = true;
+                    }
+                    _ => panic!("{case}: unexpected hit {hit:?}"),
+                }
+            }
+            assert_eq!(seen, [true, true], "{case}: both distinct hits");
+
+            let expected = if narrow_wins { narrow_hit } else { wide_hit };
+            let winner = row.winner.expect("one selected contact");
+            assert_eq!(winner, expected, "{case}: exact winner {key:?}");
+            winners.push(winner);
+            assert_eq!(
+                compiled.traversal(key),
+                Some(&Traversal::Blocked(expected.source)),
+                "{case}"
+            );
+            let mut preview = compiled.try_preview_at(from).expect("clear endpoint");
+            assert_eq!(preview.current(), from);
+            assert_eq!(
+                preview.try_follow(key, |_| true),
+                Err(FollowError::Blocked(expected.source)),
+                "{case}"
+            );
+            assert_eq!(preview.current(), from, "{case}: retained origin");
+            assert!(std::ptr::eq(preview.revision, &compiled));
+        }
+        match case {
+            "canonical" => canonical_winners = Some(winners),
+            "reversed records" => assert_eq!(canonical_winners.as_ref(), Some(&winners)),
+            _ => {}
+        }
+    }
+}
