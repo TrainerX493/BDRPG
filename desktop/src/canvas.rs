@@ -1393,16 +1393,33 @@ fn framing_sparse_maps_includes_both_extremes_and_zooms_in_gradually() {
 }
 
 #[cfg(test)]
+fn authored_row(
+    path: &std::path::Path,
+    cells: impl IntoIterator<Item = (i32, Elevation)>,
+) -> Session {
+    use bdrpg::dungeon::{Edit, NodeId};
+    let mut edits = vec![Edit::SetExteriorWalls(true)];
+    edits.extend(
+        cells
+            .into_iter()
+            .enumerate()
+            .map(|(i, (x, level))| Edit::Paint(NodeId(i as u64 + 1), Cell { x, z: 0, level })),
+    );
+    let dungeon = Dungeon::default().edited(&edits).unwrap();
+    crate::authored_fixture::open(path, &dungeon)
+}
+
+#[cfg(test)]
 fn stacked_row(path: &std::path::Path) -> Session {
-    let mut session = Session::create(path).unwrap();
     let columns: [&[i16]; 6] = [&[-1], &[1], &[1, -1], &[1, 0], &[-2, 0], &[3, -2]];
-    for (x, levels) in columns.into_iter().enumerate() {
-        for &level in levels {
-            session.elevation = Elevation::from_level(level);
-            session.begin_stroke((x as f32 + 0.5, 0.5));
-            assert!(session.finish_stroke().unwrap());
-        }
-    }
+    let mut session = authored_row(
+        path,
+        columns.into_iter().enumerate().flat_map(|(x, levels)| {
+            levels
+                .iter()
+                .map(move |&level| (x as i32, Elevation::from_level(level)))
+        }),
+    );
     session.elevation = Elevation::from_level(0);
     session
 }
@@ -1483,13 +1500,12 @@ fn adjacent_elevations_are_faint_and_do_not_extend_framing_or_erase() {
 #[test]
 fn view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors() {
     let root = tempfile::tempdir().unwrap();
-    let mut session = Session::create(root.path()).unwrap();
+    let cells = [(0, -5), (1, 5), (2, 5), (2, -5), (3, -4), (4, 10), (5, -11)];
+    let mut session = authored_row(
+        root.path(),
+        cells.map(|(x, ticks)| (x, Elevation::from_tenths(ticks).unwrap())),
+    );
     let mut canvas = Canvas::new(None);
-    for (x, ticks) in [(0, -5), (1, 5), (2, 5), (2, -5), (3, -4), (4, 10), (5, -11)] {
-        session.elevation = Elevation::from_tenths(ticks).unwrap();
-        session.begin_stroke((x as f32 + 0.5, 0.5));
-        assert!(session.finish_stroke().unwrap());
-    }
     session.elevation = Elevation::from_level(0);
     assert_eq!(
         floor_row(&mut canvas, &mut session),
@@ -1508,14 +1524,10 @@ fn view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors() {
 fn view_band_frames_whole_groups_but_erase_only_previews_the_exact_height() {
     for sign in [-1, 1] {
         let root = tempfile::tempdir().unwrap();
-        let mut session = Session::create(root.path()).unwrap();
-        let mut canvas = Canvas::new(None);
         let height = |n: i32| Elevation::from_tenths(sign * n).unwrap();
-        for (x, n) in [(0, 4), (1, 5), (2, 14), (2, 4), (3, 15), (4, 24), (5, 25)] {
-            session.elevation = height(n);
-            session.begin_stroke((x as f32 + 0.5, 0.5));
-            assert!(session.finish_stroke().unwrap());
-        }
+        let cells = [(0, 4), (1, 5), (2, 14), (2, 4), (3, 15), (4, 24), (5, 25)];
+        let mut session = authored_row(root.path(), cells.map(|(x, n)| (x, height(n))));
+        let mut canvas = Canvas::new(None);
         let (low, high) = if sign == 1 {
             (BELOW, ABOVE)
         } else {
@@ -1559,26 +1571,39 @@ fn view_band_frames_whole_groups_but_erase_only_previews_the_exact_height() {
 #[test]
 fn view_band_walls_project_one_side_and_hiding_generated_reveals_painted_sides() {
     let root = tempfile::tempdir().unwrap();
-    let mut session = Session::create(root.path()).unwrap();
-    let mut canvas = Canvas::new(None);
-    canvas.show_grid = false;
-    session.set_exterior_walls(true).unwrap();
-    for (ticks, tool) in [
-        (4, Tool::Door),
-        (5, Tool::Opening),
-        (14, Tool::Wall),
-        (10, Tool::Floor),
-    ] {
-        session.elevation = Elevation::from_tenths(ticks).unwrap();
-        session.tool = Tool::Floor;
-        session.begin_stroke((0.5, 0.5));
-        assert!(session.finish_stroke().unwrap());
-        if tool != Tool::Floor {
-            session.tool = tool;
-            session.begin_stroke((0.5, 0.01));
-            assert!(session.finish_stroke().unwrap());
+    use bdrpg::dungeon::{Boundary, BoundaryId, Edit, NodeId};
+    let mut edits = vec![Edit::SetExteriorWalls(true)];
+    for (i, (ticks, kind)) in [
+        (4, Some(BoundaryKind::Door)),
+        (5, Some(BoundaryKind::Opening)),
+        (14, Some(BoundaryKind::Wall)),
+        (10, None),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let id = NodeId(i as u64 + 1);
+        let cell = Cell {
+            x: 0,
+            z: 0,
+            level: Elevation::from_tenths(ticks).unwrap(),
+        };
+        edits.push(Edit::Paint(id, cell));
+        if let Some(kind) = kind {
+            edits.push(Edit::SetBoundary(
+                id,
+                Side::North,
+                Boundary {
+                    id: BoundaryId(id.0),
+                    kind,
+                },
+            ));
         }
     }
+    let dungeon = Dungeon::default().edited(&edits).unwrap();
+    let mut session = crate::authored_fixture::open(root.path(), &dungeon);
+    let mut canvas = Canvas::new(None);
+    canvas.show_grid = false;
     let revision = session.revision();
     for (ticks, show_generated, expected) in [
         (6, true, OPENING),

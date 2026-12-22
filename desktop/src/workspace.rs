@@ -3509,22 +3509,41 @@ mod tests {
     #[test]
     fn view_band_picks_and_cycles_the_drawn_stack_without_moving_the_brush() {
         use crate::inspect::Target::{Boundary, Tile};
-        use bdrpg::dungeon::{BoundaryId, NodeId};
-        use bdrpg::spatial::Side;
+        use bdrpg::dungeon::{Boundary as Record, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
+        use bdrpg::spatial::{Cell, Side};
 
         for scale in [1., 1.5] {
             let root = tempfile::tempdir().unwrap();
-            let mut h = elevation_harness(root.path(), scale);
-            let session = &mut h.state_mut().session;
-            for (ticks, tool) in [(4, Tool::Door), (14, Tool::Wall)] {
-                session.elevation = Elevation::from_tenths(ticks).unwrap();
-                session.tool = Tool::Floor;
-                session.begin_stroke((0.5, 0.5));
-                assert!(session.finish_stroke().unwrap());
-                session.tool = tool;
-                session.begin_stroke((0.5, 0.01));
-                assert!(session.finish_stroke().unwrap());
+            let mut edits = vec![Edit::SetExteriorWalls(true)];
+            for (i, (ticks, kind)) in [(4, BoundaryKind::Door), (14, BoundaryKind::Wall)]
+                .into_iter()
+                .enumerate()
+            {
+                let id = NodeId(i as u64 + 1);
+                edits.push(Edit::Paint(
+                    id,
+                    Cell {
+                        x: 0,
+                        z: 0,
+                        level: Elevation::from_tenths(ticks).unwrap(),
+                    },
+                ));
+                edits.push(Edit::SetBoundary(
+                    id,
+                    Side::North,
+                    Record {
+                        id: BoundaryId(id.0),
+                        kind,
+                    },
+                ));
             }
+            let dungeon = Dungeon::default().edited(&edits).unwrap();
+            let path = root.path().join("authored-stack");
+            std::fs::create_dir(&path).unwrap();
+            let mut editor = crate::shortcuts::tests::editor(root.path());
+            editor.session = crate::authored_fixture::open(&path, &dungeon);
+            let mut h = paint_height_harness_for_editor(editor, scale, true);
+            let session = &mut h.state_mut().session;
             let side = |id| {
                 Boundary(
                     session.map().dungeon().floors()[&NodeId(id)].edge(Side::North),

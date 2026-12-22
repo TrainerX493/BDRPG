@@ -597,17 +597,41 @@ fn reload_finishes_a_step_whose_route_was_erased() {
     assert_eq!(walk.pose, landed);
 }
 
+// The corridor already has one unadorned adjacent tile. A normal typed paste
+// makes an exact additional ceiling in one revision, without using Floor
+// Paint (which now relocates the unique nearby floor in that column).
+fn add_low_ceiling(session: &mut Session) {
+    use bdrpg::spatial::Elevation;
+    use editor_model::{CellRect, Filter, Levels, Selection};
+    session.elevation = Elevation::from_level(0);
+    assert!(session.copy(&Selection {
+        area: CellRect::spanning((3, 1), (3, 1)),
+        levels: Levels::Active,
+        filter: Filter {
+            floors: true,
+            boundaries: false
+        },
+    }));
+    session.elevation = Elevation::from_level(4);
+    assert!(session.paste((3, 2)).unwrap());
+    assert_eq!(
+        session.map().dungeon().at(Cell::new(3, 2, 0)),
+        Some(NodeId(8))
+    );
+    assert_eq!(
+        session.map().dungeon().at(Cell::new(3, 2, 4)),
+        Some(NodeId(11))
+    );
+}
+
 #[test]
 fn reload_refuses_a_tile_with_no_room_to_stand() {
-    use editor_model::Tool;
     let root = tempfile::tempdir().unwrap();
     let mut h = harness(corridor(root.path(), Some(NodeId(8))));
     h.get_by_label("Play").click();
     h.run();
     // A floor four levels up over the walked tile leaves no headroom on it.
-    let s = &mut h.state_mut().session;
-    s.elevation = bdrpg::spatial::Elevation::from_level(4);
-    stroke(s, Tool::Floor, (3, 2));
+    add_low_ceiling(&mut h.state_mut().session);
     h.run();
     h.get_by_label("Reload").click();
     h.run();
@@ -1035,9 +1059,7 @@ fn collapsing_the_dock_pauses_instead_of_moving_offscreen() {
 fn play_here_uses_the_clear_upper_tile_when_start_is_blocked() {
     let root = tempfile::tempdir().unwrap();
     let mut e = corridor(root.path(), Some(NodeId(8)));
-    e.session.elevation = bdrpg::spatial::Elevation::from_level(4);
-    e.session.begin_stroke((3.5, 2.5));
-    assert!(e.session.finish_stroke().unwrap());
+    add_low_ceiling(&mut e.session);
     let map = e.session.map().dungeon();
     let upper = map.at(Cell::new(3, 2, 4)).unwrap();
     assert!(e.session.playable().is_err());
