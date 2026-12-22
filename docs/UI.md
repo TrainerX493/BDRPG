@@ -56,6 +56,8 @@ To make a grade, turn on **Exact height** in Brushes and paint three neighboring
 
 The three Tile Spaces keep their own heights and IDs. With both rises smooth, the floor inclines continuously through the middle tile. Your feet rest on the highest part of the slope under you, so the view can be slightly higher than it would be on a flat tile. A low ceiling can still block the way.
 
+Walls and door frames beside a smooth rise follow its angle in Preview and keep the map's wall height above the floor. They move with the floor when you change its elevation. A wall between a ramp and a level floor keeps its full height on both sides, and a doorway keeps its shape. Walls beside steps stay level.
+
 To find an item by its number, type the ID in **Find by ID** above the list. The list keeps only items with that ID, under their usual headings, so a Tile Space, a door and a portal that share a number stay apart. Typing never changes the selection or runs a shortcut. If the selected item is filtered out, it stays selected and a note says so. Choose **×** to clear the search.
 
 To center the Map View on an item without changing the paint elevation, right-click its row in the **Outliner** and choose **Frame selection**. To move the player's starting point, select a Tile Space and choose **Set start here** in the Inspector. Moving Start to another Tile Space resets its facing to North. Select the **Start** row in **Outliner** to change its facing; its highlighted marker points that way. For either edit, both the active and selected elevations must be editable. Undo can restore the previous Start or facing.
