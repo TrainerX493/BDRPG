@@ -51,22 +51,24 @@ Open `.evidence/take-a/tour.mp4`. Watch the gold marker pause at a locked door, 
 
 ## Walk under a bridge and back over it
 
-Culvert Crossing is a small walled culvert with a footbridge across it. The culvert floor under the bridge (#35) and the deck above it (#135) are separate Tile Spaces in the same cell. The deck reads **1.2** in the editor (3 m above the culvert floor). From the repository root, with a new folder name:
+Culvert Crossing is a small walled culvert with a footbridge across it. The culvert floor under the bridge (#35) and the deck above it (#135) are separate Tile Spaces in the same cell. The deck reads **1.2** in the editor (3 m above the culvert floor). On Linux, from the repository root, use a new folder name:
 
 ```sh
 mkdir -p target && cargo run --example bridge_project -- target/culvert-crossing
-cargo run --example walk -- project target/culvert-crossing 1 32 33 34 35 36 37 38 39 119 118 117 116 115 125 135 145 155
+cargo run --example walk -- project target/culvert-crossing 1 32 33 34 35 36 37 38 39 157 119 118 117 116 115 125 135 145 155
 ```
 
-The walk passes under the bridge at #35, climbs the stairs from #39 to #119 and crosses back over the same cell at #135. To [record the walk](#record-a-first-person-walk), use the **Culvert Crossing project** you just made, not Lantern Abbey:
+The walk passes under the bridge at #35, climbs an ordinary ramp from #39 through #157 to #119 (two 0.6 Elevation rises), and crosses back over the same cell at #135. The generator creates a marked editable copy in a fresh folder; it will not replace an existing directory. If it reports that the project was created but parent-folder sync failed, the new copy already exists.
+
+To [record the walk](#record-a-first-person-walk), use the **Culvert Crossing project** you just made, not Lantern Abbey:
 
 ```sh
 mkdir -p .evidence &&
 cargo build --release --locked --manifest-path desktop/Cargo.toml &&
-python3 tools/record-tour.py target/culvert-crossing fixtures/bridge-tour.json .evidence/bridge-take
+python3 tools/record-tour.py target/culvert-crossing fixtures/bridge-current-tour.json .evidence/bridge-take
 ```
 
-Open `.evidence/bridge-take/tour.mp4`. The walk starts at #31 and ends at #155. `tests/bridge_route.rs` checks the route, a save and reload, and a deck too low to walk under.
+Open `.evidence/bridge-take/tour.mp4`. The walk starts at #31 and ends at #155. `tests/bridge_current_route.rs` checks the generated map, bidirectional route, side transfer, headroom and marked copy round trip. The previous `fixtures/bridge-tour.json` and `tests/bridge_route.rs` still cover the historical stair fixture, not the current demo.
 
 ## Play the browser workshop
 
