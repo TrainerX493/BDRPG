@@ -1,0 +1,1 @@
+∀x0 : Nat -> ∀x1 : statements_3a_MarkCase -> (statements_3a_CrossingDuty -x0 -x1 -(statements_3a_expected x0 x1))

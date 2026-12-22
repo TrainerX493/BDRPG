@@ -1,0 +1,1 @@
+∀x0 : (List -.Q2 -subject_3a_Observation) -> ∀x1 : (List -.Q2 -subject_3a_Observation) -> ∀x2 : (statements_3a_SameHits -x0 -x1) -> {(subject_3a_select x0) == (subject_3a_select x1) : subject_3a_Observation}
