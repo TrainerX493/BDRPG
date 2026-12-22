@@ -1,0 +1,54 @@
+format	FC-project-semantic-lock-v1
+id	FC-MIN1
+readable-spec	verification/first-contact-visit-order-162/laws/FC-MIN1.md	de50ce205d116355c44d2f72bf0514a1cd14dd8915739abea462a55783e27aa3
+external-base	Base	bendlang/bend	4196f030447ad669a56a6fefa061203d8d0c1d5b	bend2/base.bend	bf00428ba6320fc92de5db11d2c2efd59ebbea8716b0ff8406b19e6f0a97676a
+root	verification/first-contact-visit-order-162/statements.bend	selector_minimum	1751c40cc2f4b922a7a1ece4afc881c7a19b638828c269c9590be65b783e0356
+emitted-type	statements_3a_selector__minimum	verification/first-contact-visit-order-162/laws/FC-MIN1.root-type.bendtt.txt	7b0ea6abd0e53c9d12c8ee0aa04ffd7d8eb51398ddadcd94b38ab0b44ed0bfd4	fd8383839f530fb011ec0a2cffd08c63505e53a7d2c994549985057805dd3d80
+def	verification/first-contact-visit-order-162/statements.bend	HasHit	dd77238665561216cc9c1482342290f0a3f4165f5a863a5feccffcdd7a761a75
+def	verification/first-contact-visit-order-162/statements.bend	LowerAll	281184caebd4d4ad46d288e9fdb92c867b827117061e3dfaeacc8a2ea3f3d573
+def	verification/first-contact-visit-order-162/statements.bend	Minimum	172d4bc631ee1aa4f03a9bfecfecbd6c79dcb742dfe32866b7f9565017d74e15
+def	verification/first-contact-visit-order-162/statements.bend	Occurs	07a6ab14daf89c9539b3700ae1a6df644dd9db17334e9af29d38d3747d3989c8
+def	verification/first-contact-visit-order-162/statements.bend	Present	6b92e22dda91aa6fccef38ed002ad3d2091481f302661d34051fc3ec977f19bf
+def	verification/first-contact-visit-order-162/statements.bend	at_most	2335f3208be290ecc4c801accc47f9b6345fcdda4c5913bdbfb3791f022e1055
+def	verification/first-contact-visit-order-162/statements.bend	key_le	3e91005127b171653947e8dc2189b7caf228255821b1a8f9f0cbcc631ef85976
+def	verification/first-contact-visit-order-162/subject.bend	Key	cd3178a6ebb22f66640fd9f5b979bf6217b14aea81fcdb9790e3d2f7303cc6f0
+def	verification/first-contact-visit-order-162/subject.bend	Observation	821a6815610c478c34c2a16bc8e1cb29aeb031386b32139e828836519ba6ff35
+def	verification/first-contact-visit-order-162/subject.bend	better	00e935a8b49bb77140556b8983c0cb997a082b7268cb8aafa11de98bbeea535a
+def	verification/first-contact-visit-order-162/subject.bend	offer	33307441e001712df563d5d59a66bf7dd054e654ead30fc59011bf7643433e18
+def	verification/first-contact-visit-order-162/subject.bend	scan_from	e417d2dda8bf6732e7f25f8ccc5cebc58da64f37ee134da5db3a0807fb427b8f
+def	verification/first-contact-visit-order-162/subject.bend	select	3102f62e0e27a067dce8b24e51d06815fe4a7c9f455d18dfd51225a5f9800a5b
+import	verification/first-contact-visit-order-162/statements.bend	S	verification/first-contact-visit-order-162/subject.bend
+use	verification/first-contact-visit-order-162/statements.bend	HasHit	Occurs	verification/first-contact-visit-order-162/statements.bend	Occurs	Occurs
+use	verification/first-contact-visit-order-162/statements.bend	HasHit	S.Hit	verification/first-contact-visit-order-162/subject.bend	Hit	Observation
+use	verification/first-contact-visit-order-162/statements.bend	HasHit	S.Key	verification/first-contact-visit-order-162/subject.bend	Key	Key
+use	verification/first-contact-visit-order-162/statements.bend	HasHit	S.Observation	verification/first-contact-visit-order-162/subject.bend	Observation	Observation
+use	verification/first-contact-visit-order-162/statements.bend	LowerAll	S.Observation	verification/first-contact-visit-order-162/subject.bend	Observation	Observation
+use	verification/first-contact-visit-order-162/statements.bend	LowerAll	at_most	verification/first-contact-visit-order-162/statements.bend	at_most	at_most
+use	verification/first-contact-visit-order-162/statements.bend	Minimum	LowerAll	verification/first-contact-visit-order-162/statements.bend	LowerAll	LowerAll
+use	verification/first-contact-visit-order-162/statements.bend	Minimum	Present	verification/first-contact-visit-order-162/statements.bend	Present	Present
+use	verification/first-contact-visit-order-162/statements.bend	Minimum	S.Observation	verification/first-contact-visit-order-162/subject.bend	Observation	Observation
+use	verification/first-contact-visit-order-162/statements.bend	Occurs	S.Observation	verification/first-contact-visit-order-162/subject.bend	Observation	Observation
+use	verification/first-contact-visit-order-162/statements.bend	Present	HasHit	verification/first-contact-visit-order-162/statements.bend	HasHit	HasHit
+use	verification/first-contact-visit-order-162/statements.bend	Present	S.Hit	verification/first-contact-visit-order-162/subject.bend	Hit	Observation
+use	verification/first-contact-visit-order-162/statements.bend	Present	S.Miss	verification/first-contact-visit-order-162/subject.bend	Miss	Observation
+use	verification/first-contact-visit-order-162/statements.bend	Present	S.Observation	verification/first-contact-visit-order-162/subject.bend	Observation	Observation
+use	verification/first-contact-visit-order-162/statements.bend	at_most	S.ContactKey	verification/first-contact-visit-order-162/subject.bend	ContactKey	Key
+use	verification/first-contact-visit-order-162/statements.bend	at_most	S.Hit	verification/first-contact-visit-order-162/subject.bend	Hit	Observation
+use	verification/first-contact-visit-order-162/statements.bend	at_most	S.Miss	verification/first-contact-visit-order-162/subject.bend	Miss	Observation
+use	verification/first-contact-visit-order-162/statements.bend	at_most	S.Observation	verification/first-contact-visit-order-162/subject.bend	Observation	Observation
+use	verification/first-contact-visit-order-162/statements.bend	at_most	key_le	verification/first-contact-visit-order-162/statements.bend	key_le	key_le
+use	verification/first-contact-visit-order-162/statements.bend	selector_minimum	Minimum	verification/first-contact-visit-order-162/statements.bend	Minimum	Minimum
+use	verification/first-contact-visit-order-162/statements.bend	selector_minimum	S.Observation	verification/first-contact-visit-order-162/subject.bend	Observation	Observation
+use	verification/first-contact-visit-order-162/statements.bend	selector_minimum	S.select	verification/first-contact-visit-order-162/subject.bend	select	select
+use	verification/first-contact-visit-order-162/subject.bend	Observation	Key	verification/first-contact-visit-order-162/subject.bend	Key	Key
+use	verification/first-contact-visit-order-162/subject.bend	better	ContactKey	verification/first-contact-visit-order-162/subject.bend	ContactKey	Key
+use	verification/first-contact-visit-order-162/subject.bend	better	Key	verification/first-contact-visit-order-162/subject.bend	Key	Key
+use	verification/first-contact-visit-order-162/subject.bend	offer	Hit	verification/first-contact-visit-order-162/subject.bend	Hit	Observation
+use	verification/first-contact-visit-order-162/subject.bend	offer	Miss	verification/first-contact-visit-order-162/subject.bend	Miss	Observation
+use	verification/first-contact-visit-order-162/subject.bend	offer	Observation	verification/first-contact-visit-order-162/subject.bend	Observation	Observation
+use	verification/first-contact-visit-order-162/subject.bend	offer	better	verification/first-contact-visit-order-162/subject.bend	better	better
+use	verification/first-contact-visit-order-162/subject.bend	scan_from	Observation	verification/first-contact-visit-order-162/subject.bend	Observation	Observation
+use	verification/first-contact-visit-order-162/subject.bend	scan_from	offer	verification/first-contact-visit-order-162/subject.bend	offer	offer
+use	verification/first-contact-visit-order-162/subject.bend	select	Miss	verification/first-contact-visit-order-162/subject.bend	Miss	Observation
+use	verification/first-contact-visit-order-162/subject.bend	select	Observation	verification/first-contact-visit-order-162/subject.bend	Observation	Observation
+use	verification/first-contact-visit-order-162/subject.bend	select	scan_from	verification/first-contact-visit-order-162/subject.bend	scan_from	scan_from
