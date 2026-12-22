@@ -139,13 +139,13 @@ git -C "$(wt 23)" update-ref -m "reset: back" refs/heads/squashed-23 'squashed-2
 sed -i '/lost$/d; /back$/d' "$(git -C "$(wt 23)" rev-parse --absolute-git-dir)/logs/HEAD"
 pr 23 "$(wt 23)" closed
 # Not finished: a commit after the head; ignored .evidence/; an amend and a reset that left unpublished
-# commits in the reflog; an open pull request; and a head that is not the one GitHub recorded.
+# commits in the reflog; an open pull request; and a recorded head that is not the one origin holds.
 pr 24 "$(wt 24)" closed && add_commit "$(wt 24)" after.md
 pr 25 "$(wt 25)" closed && mkdir -p "$(wt 25)/.evidence" && echo png >"$(wt 25)/.evidence/capture.png"
 git -C "$(wt 26)" commit -q --amend -m amended && pr 26 "$(wt 26)" closed
 pr 27 "$(wt 27)" closed && add_commit "$(wt 27)" dropped.md && git -C "$(wt 27)" reset -q --hard HEAD^
 pr 28 "$(wt 28)"
-pr 29 "$(wt 29)" && echo "29 $(git -C "$repo" rev-parse HEAD)" >>"$tmp/closed-prs"
+git -C "$(wt 29)" push -q origin HEAD^:refs/pull/29/head && echo "29 $(git -C "$(wt 29)" rev-parse HEAD)" >>"$tmp/closed-prs"
 # HOME reached through a symlink, while git lists resolved paths.
 ln -s home "$tmp/home-link"
 merged=$(wt 1) unused=("$(wt 2)" "$(wt 12)" "$holder/src")
