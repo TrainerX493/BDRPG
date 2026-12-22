@@ -362,4 +362,3 @@ A separate [typed Saved/peer/history check](reviews/I160-TYPED-SAVED-BASELINE.md
 - When stateful links are added, evaluate reachability under explicit state assumptions. Finite fixture reachability alone does not establish global solvability or exclude softlocks.
 
 Geometry tolerance, arbitrary runtime state and camera interpolation require separate evidence. Track each result with the statement, assumptions, method, artifacts and scope.
-
