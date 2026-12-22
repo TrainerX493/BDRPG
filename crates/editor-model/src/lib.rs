@@ -417,8 +417,16 @@ impl Session {
 
     /// Test the stroke at a proposed height without changing the active brush.
     pub fn would_change_at(&self, at: Point, level: Elevation) -> bool {
-        self.preview_stroke_at(at, level)
-            .is_some_and(|stroke| !stroke.edits().is_empty())
+        self.preview_stroke_at(at, level).is_some_and(|stroke| {
+            let edits = stroke.edits();
+            stroke.ambiguous_replacement.is_none()
+                && !edits.is_empty()
+                && (!edits
+                    .iter()
+                    .any(|edit| matches!(edit, Edit::MoveFloorElevations(..)))
+                    || (stroke.exhausted_at.is_none()
+                        && self.map().dungeon().edited(edits).is_ok()))
+        })
     }
 
     pub fn preview_stroke(&self, at: Point) -> Option<Stroke> {
@@ -500,6 +508,14 @@ impl Session {
             return Ok(false);
         };
         stroke.prepare_commit(self.map().dungeon());
+        if let Some(cell) = stroke.ambiguous_replacement {
+            let error = MapEditError::Edit(EditError::AmbiguousFloorReplacement(cell));
+            self.rejection = Some(Rejection {
+                error,
+                target: RejectionTarget::Cell(cell),
+            });
+            return Err(error);
+        }
         if let Some(target) = stroke.exhausted_at {
             let error = MapEditError::Edit(EditError::IdExhausted);
             self.rejection = Some(Rejection { error, target });

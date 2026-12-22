@@ -1,5 +1,6 @@
-use crate::RejectionTarget;
+use crate::{editable_elevation, RejectionTarget};
 use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, NodeId};
+use bdrpg::navigation::DEFAULT_ORDINARY_STEP_TICKS;
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use std::collections::{BTreeSet, HashSet};
 
@@ -118,6 +119,8 @@ pub struct Stroke {
     cells: Vec<(i32, i32)>,
     edges: Vec<Edge>,
     edits: Vec<Edit>,
+    floor_moves: Vec<NodeId>,
+    pub(crate) ambiguous_replacement: Option<Cell>,
     next_node: Option<u64>,
     next_boundary: Option<u64>,
     pub(crate) exhausted_at: Option<RejectionTarget>,
@@ -156,6 +159,8 @@ impl Stroke {
             cells: Vec::new(),
             edges: Vec::new(),
             edits: Vec::new(),
+            floor_moves: Vec::new(),
+            ambiguous_replacement: None,
             next_node: map.next_node_id().map(|id| id.0),
             next_boundary: map.next_boundary_id().map(|id| id.0),
             exhausted_at: None,
@@ -212,6 +217,12 @@ impl Stroke {
                     self.edit_cell(map, (x, z));
                 }
             }
+        }
+        if !self.floor_moves.is_empty() {
+            self.edits.push(Edit::MoveFloorElevations(
+                std::mem::take(&mut self.floor_moves),
+                self.level,
+            ));
         }
     }
 
@@ -367,6 +378,8 @@ impl Stroke {
         self.cells.clear();
         self.edges.clear();
         self.edits.clear();
+        self.floor_moves.clear();
+        self.ambiguous_replacement = None;
         self.next_node = map.next_node_id().map(|id| id.0);
         self.next_boundary = map.next_boundary_id().map(|id| id.0);
         self.exhausted_at = None;
@@ -416,13 +429,32 @@ impl Stroke {
             level: self.level,
         };
         let edit = match (self.tool, map.at(cell)) {
-            (Tool::Floor, None) => match paint(&mut self.next_node, cell) {
-                Ok(edit) => edit,
-                Err(_) => {
-                    self.exhausted_at.get_or_insert(RejectionTarget::Cell(cell));
-                    return;
+            (Tool::Floor, None) => {
+                // Exact-height occupancy wins before considering replacements.
+                // All other choices use the stroke's original snapshot, not
+                // the order of the cells visited; read-only heights stay put.
+                let mut candidates = map
+                    .floors_within_ticks(cell, DEFAULT_ORDINARY_STEP_TICKS)
+                    .filter(|(other, _)| editable_elevation(other.level));
+                match (candidates.next(), candidates.next()) {
+                    (Some((_, id)), None) => {
+                        self.floor_moves.push(id);
+                        self.cells.push((x, z));
+                        return;
+                    }
+                    (Some(_), Some(_)) => {
+                        self.ambiguous_replacement.get_or_insert(cell);
+                        return;
+                    }
+                    _ => match paint(&mut self.next_node, cell) {
+                        Ok(edit) => edit,
+                        Err(_) => {
+                            self.exhausted_at.get_or_insert(RejectionTarget::Cell(cell));
+                            return;
+                        }
+                    },
                 }
-            },
+            }
             (Tool::Erase, Some(id)) => Edit::Erase(id),
             _ => return,
         };

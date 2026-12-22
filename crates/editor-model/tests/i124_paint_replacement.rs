@@ -1,0 +1,509 @@
+//! Ordinary Floor paint replacement uses bounded exact elevations, preserving authored IDs.
+#![cfg(not(target_family = "wasm"))]
+
+use bdrpg::dungeon::{
+    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, NodeId, Transition, TransitionId,
+    TransitionKind,
+};
+use bdrpg::layout::{
+    Anchor, AnchorId, AnchorRef, LayoutEdit, LocatedAnchor, Surface, SurfaceId, SurfaceRef,
+};
+use bdrpg::project::{MapEditError, Project};
+use bdrpg::spatial::{Cell, Edge, Elevation, Side};
+use editor_model::{BrushShape, RejectionTarget, Session, Tool};
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicU32, Ordering};
+
+struct TestDir(PathBuf);
+
+impl TestDir {
+    fn new() -> Self {
+        static NEXT: AtomicU32 = AtomicU32::new(0);
+        let path = std::env::temp_dir().join(format!(
+            "editor-model-i124-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        std::fs::create_dir(&path).unwrap();
+        Self(path)
+    }
+
+    fn open(&self, map: Dungeon) -> Session {
+        let mut project = Project::default();
+        project.add_map("Test".into(), map).unwrap();
+        project.save(&self.0).unwrap();
+        Session::open(&self.0, None).unwrap()
+    }
+}
+
+impl Drop for TestDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+const A: NodeId = NodeId(10);
+const B: NodeId = NodeId(11);
+const D: NodeId = NodeId(12);
+const REMOTE: NodeId = NodeId(13);
+const STACKED: NodeId = NodeId(14);
+const PORTAL: TransitionId = TransitionId(200);
+const FLOOR_ANCHOR: AnchorId = AnchorId(300);
+const INDEPENDENT_ANCHOR: AnchorId = AnchorId(301);
+const INDEPENDENT_SURFACE: SurfaceId = SurfaceId(400);
+
+fn elevation(ticks: i32) -> Elevation {
+    Elevation::from_tenths(ticks).unwrap()
+}
+
+fn cell(x: i32, z: i32, ticks: i32) -> Cell {
+    Cell {
+        x,
+        z,
+        level: elevation(ticks),
+    }
+}
+
+fn boundary(id: u64, kind: BoundaryKind) -> Boundary {
+    Boundary {
+        id: BoundaryId(id),
+        kind,
+    }
+}
+
+fn at(x: i32, z: i32) -> (f32, f32) {
+    (x as f32 + 0.5, z as f32 + 0.5)
+}
+
+fn paint(editor: &mut Session, x: i32, z: i32, ticks: i32) -> Result<bool, MapEditError> {
+    editor.tool = Tool::Floor;
+    editor.elevation = elevation(ticks);
+    editor.begin_stroke(at(x, z));
+    editor.finish_stroke()
+}
+
+fn floors(map: &Dungeon) -> BTreeMap<NodeId, Cell> {
+    map.floors().iter().map(|(&id, &cell)| (id, cell)).collect()
+}
+
+fn boundaries(map: &Dungeon) -> BTreeMap<Edge, Boundary> {
+    map.boundaries()
+        .iter()
+        .map(|(&edge, &boundary)| (edge, boundary))
+        .collect()
+}
+
+/// All the initial floors have whole stored levels so the fresh v2 source is readable.
+/// A at 0.20 has three sole sides and one shared side; the other same-column floor
+/// at 1.10 is farther than 0.70 from the target 0.30.
+fn fixture(target_wall: bool) -> Dungeon {
+    let mut edits = vec![
+        Edit::Paint(A, cell(0, 0, 20)),
+        Edit::Paint(B, cell(1, 0, 20)),
+        Edit::Paint(D, cell(0, -1, 30)),
+        Edit::Paint(REMOTE, cell(8, -6, -30)),
+        Edit::Paint(STACKED, cell(0, 0, 110)),
+        Edit::SetBoundary(A, Side::West, boundary(100, BoundaryKind::Wall)),
+        Edit::SetBoundary(A, Side::North, boundary(101, BoundaryKind::Door)),
+        Edit::SetBoundary(A, Side::South, boundary(102, BoundaryKind::Wall)),
+        Edit::Open(A, Side::South),
+        Edit::SetBoundary(A, Side::East, boundary(103, BoundaryKind::Wall)),
+        Edit::SetBoundary(REMOTE, Side::East, boundary(105, BoundaryKind::Wall)),
+        Edit::SetExteriorWalls(true),
+        Edit::SetStart(Some(A)),
+        Edit::SetStartFacing(A, Side::East),
+        Edit::AddTransition(Transition {
+            id: PORTAL,
+            from: REMOTE,
+            to: A,
+            kind: TransitionKind::Portal,
+        }),
+        Edit::Layout(LayoutEdit::AddSurface(
+            INDEPENDENT_SURFACE,
+            Surface {
+                min: [40, -40],
+                max: [44, -36],
+                level: elevation(-50),
+            },
+        )),
+        Edit::Layout(LayoutEdit::AddAnchor(
+            FLOOR_ANCHOR,
+            Anchor {
+                owner: SurfaceRef::Floor(A),
+                offset: [1, 3],
+            },
+        )),
+        Edit::Layout(LayoutEdit::AddAnchor(
+            INDEPENDENT_ANCHOR,
+            Anchor {
+                owner: SurfaceRef::Custom(INDEPENDENT_SURFACE),
+                offset: [2, 3],
+            },
+        )),
+    ];
+    if target_wall {
+        edits.push(Edit::SetBoundary(
+            D,
+            Side::South,
+            boundary(104, BoundaryKind::Wall),
+        ));
+    }
+    Dungeon::default().edited(&edits).unwrap()
+}
+
+fn expected_transferred_sides(shared_moves: bool) -> BTreeMap<Edge, Boundary> {
+    let old = cell(0, 0, 20);
+    let new = cell(0, 0, 30);
+    BTreeMap::from([
+        (new.edge(Side::West), boundary(100, BoundaryKind::Wall)),
+        (new.edge(Side::North), boundary(101, BoundaryKind::Door)),
+        (new.edge(Side::South), boundary(102, BoundaryKind::Opening)),
+        (
+            (if shared_moves { new } else { old }).edge(Side::East),
+            boundary(103, BoundaryKind::Wall),
+        ),
+        (
+            cell(8, -6, -30).edge(Side::East),
+            boundary(105, BoundaryKind::Wall),
+        ),
+    ])
+}
+
+fn assert_stable_references(old: &Dungeon, new: &Dungeon) {
+    assert_eq!(new.start(), Some(A));
+    assert_eq!(new.start_facing(), Some(Side::East));
+    assert_eq!(old.transitions(), new.transitions());
+    assert_eq!(old.dimensions(), new.dimensions());
+    assert_eq!(old.exterior_walls(), new.exterior_walls());
+    assert_eq!(old.stair_runs(), new.stair_runs());
+    assert_eq!(old.layout(), new.layout());
+    assert_eq!(
+        new.layout()
+            .anchor(AnchorRef::Custom(FLOOR_ANCHOR), new.floors()),
+        Some(LocatedAnchor {
+            owner: SurfaceRef::Floor(A),
+            position: [1, 3],
+            level: elevation(30)
+        }),
+    );
+    assert_eq!(
+        new.layout()
+            .anchor(AnchorRef::Custom(INDEPENDENT_ANCHOR), new.floors()),
+        old.layout()
+            .anchor(AnchorRef::Custom(INDEPENDENT_ANCHOR), old.floors()),
+    );
+    assert_eq!(new.next_boundary_id(), old.next_boundary_id());
+    assert_eq!(new.next_transition_id(), old.next_transition_id());
+}
+
+#[test]
+fn single_floor_paint_carries_sole_wall_door_clear_and_retains_shared_side() {
+    let dir = TestDir::new();
+    let mut editor = dir.open(fixture(false));
+    assert!(editor.set_smooth_uphill(A, true).unwrap());
+    let before = editor.map().dungeon().clone();
+    let revision = editor.revision();
+    assert!(paint(&mut editor, 0, 0, 30).unwrap());
+    assert_eq!(editor.revision(), revision + 1);
+    let map = editor.map().dungeon();
+    let mut expected = floors(&before);
+    expected.insert(A, cell(0, 0, 30));
+    assert_eq!(floors(map), expected);
+    assert_eq!(boundaries(map), expected_transferred_sides(false));
+    assert_stable_references(&before, map);
+    assert!(map.smooth_uphill(A));
+    assert_eq!(map.next_node_id(), before.next_node_id());
+    let new_opening = cell(0, 0, 30).edge(Side::South);
+    assert!(!editor
+        .compiled()
+        .generated_walls()
+        .contains_key(&new_opening));
+    assert!(!editor
+        .compiled()
+        .generated_walls()
+        .contains_key(&cell(0, 0, 20).edge(Side::West)));
+    let after = map.clone();
+    assert!(editor.undo());
+    assert_eq!(editor.revision(), revision);
+    assert_eq!(editor.map().dungeon(), &before);
+    assert!(editor.redo());
+    assert_eq!(editor.map().dungeon(), &after);
+}
+
+#[test]
+fn paint_gestures_carry_shared_side_once_and_only_new_ids_get_ramp_default() {
+    for shape in [
+        BrushShape::Freehand,
+        BrushShape::Line,
+        BrushShape::Rectangle,
+    ] {
+        // Both drag directions must transfer the same original shared boundary.
+        for (start, end) in [(0, 2), (2, 0)] {
+            let dir = TestDir::new();
+            let mut editor = dir.open(fixture(false));
+            assert!(editor.set_smooth_uphill(B, true).unwrap());
+            let before = editor.map().dungeon().clone();
+            let revision = editor.revision();
+            editor.brush_shape = shape;
+            editor.elevation = elevation(30);
+            editor.set_smooth_paint_default(true);
+            editor.begin_stroke(at(start, 0));
+            editor.extend_stroke(at(end, 0));
+            assert!(editor.finish_stroke().unwrap());
+            let map = editor.map().dungeon();
+            assert_eq!(editor.revision(), revision + 1);
+            let fresh = before.next_node_id().unwrap();
+            let mut expected = floors(&before);
+            expected.extend([
+                (A, cell(0, 0, 30)),
+                (B, cell(1, 0, 30)),
+                (fresh, cell(2, 0, 30)),
+            ]);
+            assert_eq!(floors(map), expected);
+            assert_eq!(boundaries(map), expected_transferred_sides(true));
+            assert_stable_references(&before, map);
+            assert!(!map.smooth_uphill(A));
+            assert!(map.smooth_uphill(B));
+            assert!(map.smooth_uphill(fresh));
+            let after = map.clone();
+            assert!(editor.undo());
+            assert_eq!(editor.revision(), revision);
+            assert_eq!(floors(editor.map().dungeon()), floors(&before));
+            assert_eq!(boundaries(editor.map().dungeon()), boundaries(&before));
+            // Undo retires the genuinely allocated fresh ID, as before.
+            assert_eq!(editor.map().dungeon().next_node_id(), after.next_node_id());
+            assert!(editor.redo());
+            assert_eq!(editor.map().dungeon(), &after);
+        }
+    }
+}
+
+#[test]
+fn signed_inclusive_range_stacks_outside_and_exact_occupancy_wins() {
+    for (old, target, replaces) in [
+        (20, 30, true),
+        (0, -70, true),
+        (0, 70, true),
+        (0, 71, false),
+        (0, -71, false),
+        (-10, -80, true),
+        (130, 120, false),
+        (-130, -120, false),
+    ] {
+        let dir = TestDir::new();
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(A, cell(0, 0, old)),
+                Edit::Paint(B, cell(2, 0, old)),
+                Edit::SetExteriorWalls(true),
+            ])
+            .unwrap();
+        let mut editor = dir.open(map.clone());
+        let fresh = map.next_node_id().unwrap();
+        assert!(paint(&mut editor, 0, 0, target).unwrap());
+        let after = editor.map().dungeon();
+        assert_eq!(
+            after.at(cell(0, 0, target)),
+            Some(if replaces { A } else { fresh })
+        );
+        assert_eq!(
+            after.at(cell(0, 0, old)),
+            if replaces { None } else { Some(A) }
+        );
+        assert_eq!(after.floors()[&B], cell(2, 0, old));
+        assert!(editor
+            .compiled()
+            .generated_walls()
+            .contains_key(&cell(0, 0, target).edge(Side::North)));
+        assert_eq!(
+            editor
+                .compiled()
+                .generated_walls()
+                .contains_key(&cell(0, 0, old).edge(Side::North)),
+            !replaces
+        );
+        assert_eq!(after.floors().len(), if replaces { 2 } else { 3 });
+        assert!(
+            after.boundaries().is_empty(),
+            "generated sides never become authored records"
+        );
+        let exact = after.clone();
+        let revision = editor.revision();
+        assert!(!paint(&mut editor, 0, 0, target).unwrap());
+        assert_eq!(editor.map().dungeon(), &exact);
+        assert_eq!(editor.revision(), revision);
+    }
+}
+
+#[test]
+fn exact_height_occupancy_wins_even_with_other_eligible_floors() {
+    let dir = TestDir::new();
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::Paint(A, cell(0, 0, 20)),
+            Edit::Paint(B, cell(0, 0, 40)),
+        ])
+        .unwrap();
+    let mut editor = dir.open(map.clone());
+    assert!(!editor.would_change_at(at(0, 0), elevation(20)));
+    assert!(!paint(&mut editor, 0, 0, 20).unwrap());
+    assert_eq!(editor.map().dungeon(), &map);
+    assert_eq!(editor.revision(), 0);
+    assert!(!editor.can_undo());
+    assert!(!editor.would_change_at(at(0, 0), elevation(30)));
+    assert_eq!(
+        paint(&mut editor, 0, 0, 30),
+        Err(MapEditError::Edit(EditError::AmbiguousFloorReplacement(
+            cell(0, 0, 30)
+        )))
+    );
+    assert_eq!(editor.map().dungeon(), &map);
+}
+
+#[test]
+fn ambiguous_or_conflicting_stroke_refuses_before_history_and_allocation_change() {
+    for ambiguous in [true, false] {
+        let dir = TestDir::new();
+        let mut map = fixture(!ambiguous);
+        if ambiguous {
+            // Both nearby floors qualify, including the inclusive upper endpoint.
+            map = map
+                .edited(&[Edit::Paint(NodeId(15), cell(0, 0, 100))])
+                .unwrap();
+        }
+        let mut editor = dir.open(map);
+        assert!(paint(&mut editor, -4, 0, 30).unwrap());
+        assert!(editor.undo());
+        let before = editor.map().dungeon().clone();
+        let revision = editor.revision();
+        let was_unsaved = editor.unsaved();
+        assert!(editor.can_redo());
+
+        // Cells earlier in the same stroke would allocate and move other floors.
+        editor.elevation = elevation(30);
+        editor.begin_stroke(at(2, 0));
+        editor.extend_stroke(at(0, 0));
+        let target = cell(0, 0, 30);
+        let expected = if ambiguous {
+            EditError::AmbiguousFloorReplacement(target)
+        } else {
+            EditError::EdgeOccupied(target.edge(Side::North))
+        };
+        assert_eq!(editor.finish_stroke(), Err(MapEditError::Edit(expected)));
+        assert_eq!(
+            editor.rejection().unwrap().error,
+            MapEditError::Edit(expected)
+        );
+        if ambiguous {
+            assert_eq!(
+                editor.rejection().unwrap().target,
+                RejectionTarget::Cell(target)
+            );
+        }
+        assert_eq!(editor.revision(), revision);
+        assert_eq!(editor.unsaved(), was_unsaved);
+        assert_eq!(editor.map().dungeon(), &before);
+        assert!(editor.can_redo());
+        assert!(editor.redo());
+        assert!(editor.map().dungeon().at(cell(-4, 0, 30)).is_some());
+    }
+}
+
+#[test]
+fn different_source_levels_cannot_carry_two_boundary_ids_to_one_destination() {
+    let dir = TestDir::new();
+    let before = Dungeon::default()
+        .edited(&[
+            Edit::Paint(A, cell(0, 0, 10)),
+            Edit::Paint(B, cell(1, 0, 20)),
+            Edit::SetBoundary(A, Side::East, boundary(100, BoundaryKind::Door)),
+            Edit::SetBoundary(B, Side::West, boundary(101, BoundaryKind::Opening)),
+        ])
+        .unwrap();
+    let mut editor = dir.open(before.clone());
+    editor.elevation = elevation(30);
+    editor.begin_stroke(at(0, 0));
+    editor.extend_stroke(at(1, 0));
+    assert_eq!(
+        editor.finish_stroke(),
+        Err(MapEditError::Edit(EditError::EdgeOccupied(
+            cell(0, 0, 30).edge(Side::East)
+        )))
+    );
+    assert_eq!(editor.map().dungeon(), &before);
+    assert_eq!(editor.revision(), 0);
+    assert!(!editor.can_undo());
+}
+
+#[test]
+fn grouped_kernel_move_preserves_final_stair_validation_and_checks_its_own_destinations() {
+    let stair = TransitionId(1);
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::Paint(A, cell(0, 0, 0)),
+            Edit::Paint(B, cell(1, 0, 30)),
+            Edit::AddTransition(Transition {
+                id: stair,
+                from: A,
+                to: B,
+                kind: TransitionKind::Stair,
+            }),
+            Edit::SetStairRun(stair, true),
+            Edit::SetBoundary(A, Side::North, boundary(1, BoundaryKind::Wall)),
+        ])
+        .unwrap();
+    assert_eq!(
+        map.edited(&[Edit::MoveFloorElevations(vec![A], elevation(30))]),
+        Err(EditError::InvalidStair(stair))
+    );
+    assert_eq!(
+        map.edited(&[Edit::MoveFloorElevations(vec![A, A], elevation(20))]),
+        Err(EditError::DuplicateNode(A))
+    );
+    assert_eq!(
+        map.edited(&[Edit::MoveFloorElevations(vec![A], elevation(0))]),
+        Ok(map.clone())
+    );
+
+    // Ordinary explicit Move deliberately keeps its established semantics.
+    let old_move = map.edited(&[Edit::Move(A, cell(0, 0, 10))]).unwrap();
+    assert!(old_move.boundaries().is_empty());
+
+    let stacked = map.edited(&[Edit::Paint(STACKED, cell(0, 0, 10))]).unwrap();
+    assert_eq!(
+        stacked.edited(&[Edit::MoveFloorElevations(vec![A, STACKED], elevation(20))]),
+        Err(EditError::Occupied(cell(0, 0, 20)))
+    );
+    assert_eq!(
+        stacked.edited(&[Edit::MoveFloorElevations(vec![A], elevation(10))]),
+        Err(EditError::Occupied(cell(0, 0, 10)))
+    );
+    assert_eq!(map.at(cell(0, 0, 0)), Some(A));
+    assert_eq!(map.boundaries().len(), 1);
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn moved_ids_and_clear_gap_survive_copy_and_reopen() {
+    let dir = TestDir::new();
+    let mut editor = dir.open(fixture(false));
+    let old_file = std::fs::read(dir.0.join("project.json")).unwrap();
+    assert!(editor.set_smooth_uphill(A, true).unwrap());
+    assert!(paint(&mut editor, 0, 0, 30).unwrap());
+    let moved = editor.map().dungeon().clone();
+    let copy = dir.0.join("new-copy");
+    editor.create_copy(&copy).unwrap();
+    assert_eq!(std::fs::read(dir.0.join("project.json")).unwrap(), old_file);
+    let mut reopened = Session::open(&copy, None).unwrap();
+    assert_eq!(reopened.map().dungeon(), &moved);
+    assert_eq!(
+        boundaries(reopened.map().dungeon()),
+        expected_transferred_sides(false)
+    );
+    assert!(paint(&mut reopened, 0, 0, 35).unwrap());
+    let saved = reopened.map().dungeon().clone();
+    reopened.save_inside_copy().unwrap();
+    assert_eq!(Session::open(&copy, None).unwrap().map().dungeon(), &saved);
+    assert_eq!(std::fs::read(dir.0.join("project.json")).unwrap(), old_file);
+}

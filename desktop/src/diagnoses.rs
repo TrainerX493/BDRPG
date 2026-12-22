@@ -80,6 +80,12 @@ pub(super) fn edit_reason(error: MapEditError) -> String {
         MapEditError::Edit(EditError::Occupied(cell)) => {
             format!("the cell {} already has a Tile Space", location(cell))
         }
+        MapEditError::Edit(EditError::AmbiguousFloorReplacement(cell)) => {
+            format!(
+                "more than one nearby editable Tile Space matches the cell {}; choose an exact height instead",
+                location(cell)
+            )
+        }
         MapEditError::Edit(EditError::EdgeOccupied(edge)) => {
             format!("the side {} already has a boundary", edge_location(edge))
         }
