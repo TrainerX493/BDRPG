@@ -40,7 +40,6 @@ swaps += [
     ('*(["--depth=1"] if shallow else [])', '"--depth=1"'),
     # The R1b reviewer's, and the rule that answers R1b-1.
     ("repo.show_map(base)", "repo.show_map(sha)"),
-    ('repo.git("ls-tree", base, "--", MAP)', 'repo.git("ls-tree", sha, "--", MAP)'),
     ("need(len(jobs) == 1,", "need(len(jobs) >= 1,"),
     ("job, steps = max(jobs,", "job, steps = min(jobs,"),
     ("attempts[-1]\n", "attempts[0]\n"),

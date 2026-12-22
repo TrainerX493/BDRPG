@@ -1,28 +1,23 @@
-caught by test_a_missing_base_runs | line 77: need(self.has(commit), f"commit {commit[:12]} is unavailable")
-caught by test_the_baseline_must_be_this_branchs_own_push_run | line 137: need(runs, "the baseline has no Verify push run")
-caught by test_the_baseline_must_have_finished_and_passed | line 141: need(len(jobs) == 1, "the baseline's Verify job is unclear")
-caught by test_the_baseline_must_have_finished_and_passed | line 143: need(job["completed_at"] and parse_time(job["completed_at"]) <= cutoff,
-caught by test_one_bad_run_of_the_baseline_is_enough_to_run | line 145: need(job["conclusion"] == "success", "the baseline's Verify run did not pass")
-caught by test_the_baseline_must_have_run_the_browser_tests | line 147: need(tests == ["success"], "the baseline did not run the browser tests")
-caught by test_pushes_without_a_known_predecessor_run | line 162: need(ref.startswith("refs/heads/"), "not a branch push")
-caught by test_master_always_runs | line 164: need(branch != event["default_branch"], f"{branch} always runs")
-caught by test_pushes_without_a_known_predecessor_run | line 165: need(event["after"] == sha, "the push's commit is not the one tested")
-caught by test_pushes_without_a_known_predecessor_run | line 166: need(event["before"] and event["before"] != ZERO, "a new branch has no earlier run")
-caught by test_pushes_without_a_known_predecessor_run | line 167: need(event["forced"] is False, "a forced push")
-caught by test_a_pull_request_must_be_tested_as_its_own_merge_into_master | line 170: need(re.fullmatch(r"refs/pull/\d+/merge", ref), "not a pull request's merge commit")
-caught by test_a_pull_request_must_be_tested_as_its_own_merge_into_master | line 172: need(event["base_ref"] == branch, f"the pull request is not into {branch}")
-caught by test_a_pull_request_must_be_tested_as_its_own_merge_into_master | line 174: need(len(parents) == 2 and parents[1] == event["head"],
-caught by test_other_events_run | line 178: need(False, f"unsupported event {name}")
-caught by test_an_unchanged_tree_runs | line 184: need(changes, "no file changed since the baseline; reuse of identical trees is only measured")
-caught by test_a_missing_or_broken_map_runs | line 188: need(reviewed or replay, "the tested tree has no dependency map")
-caught by test_everything_that_reaches_the_browser_step_runs | line 191: need(path in allow, f"{path} is not on the allowlist")
-caught by test_a_changed_mode_runs | line 192: need(status == "M" and old_mode == new_mode == "100644", f"{path} was not simply edited")
-caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | line 195: need(not stale, f"the dependency map needs review ({len(stale)}): {'; '.join(stale[:3])}")
-caught by test_a_push_cannot_approve_its_own_map | line 199: need(default["sha"] == repo.git("rev-parse", f"{sha}:{MAP}").strip(),
-caught by test_the_checkout_must_be_the_events_clean_commit | line 235: need(repo.git("rev-parse", "HEAD").strip() == event["sha"], "the checkout is not the event's commit")
-caught by test_the_checkout_must_be_the_events_clean_commit | line 236: need(not repo.git("status", "--porcelain", "--untracked-files=all"), "the checkout has changes")
-caught by test_a_run_that_cannot_be_rebuilt_would_run | line 292: need(sha, "the log does not name the tested commit")
-caught by test_a_run_that_cannot_be_rebuilt_would_run | line 298: need(before or branch == "master", "no record of the push")
+caught by test_a_missing_base_runs | line 76: need(self.has(commit), f"commit {commit[:12]} is unavailable")
+caught by test_the_baseline_must_be_this_branchs_own_push_run | line 136: need(runs, "the baseline has no Verify push run")
+caught by test_the_baseline_must_have_finished_and_passed | line 140: need(len(jobs) == 1, "the baseline's Verify job is unclear")
+caught by test_the_baseline_must_have_finished_and_passed | line 142: need(job["completed_at"] and parse_time(job["completed_at"]) <= cutoff,
+caught by test_one_bad_run_of_the_baseline_is_enough_to_run | line 144: need(job["conclusion"] == "success", "the baseline's Verify run did not pass")
+caught by test_the_baseline_must_have_run_the_browser_tests | line 146: need(tests == ["success"], "the baseline did not run the browser tests")
+caught by test_every_push_runs | line 160: need(event["ref"] != f"refs/heads/{master}", f"{master} always runs")
+caught by test_every_push_runs | line 161: need(name != "push", "a branch push always runs")
+caught by test_other_events_run | line 162: need(name == "pull_request", f"unsupported event {name}")
+caught by test_a_pull_request_must_be_tested_as_its_own_merge_into_master | line 163: need(re.fullmatch(r"refs/pull/\d+/merge", event["ref"]), "not a pull request's merge commit")
+caught by test_a_pull_request_must_be_tested_as_its_own_merge_into_master | line 164: need(event["base_ref"] == master, f"the pull request is not into {master}")
+caught by test_a_pull_request_must_be_tested_as_its_own_merge_into_master | line 166: need(len(parents) == 2 and parents[1] == event["head"],
+caught by test_an_unchanged_tree_runs | line 174: need(changes, "no file changed since the baseline; reuse of identical trees is only measured")
+caught by test_a_missing_or_broken_map_runs | line 177: need(reviewed or replay, f"{master} has no dependency map")
+caught by test_everything_that_reaches_the_browser_step_runs | line 180: need(path in allow, f"{path} is not on the allowlist")
+caught by test_a_changed_mode_runs | line 181: need(status == "M" and old_mode == new_mode == "100644", f"{path} was not simply edited")
+caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | line 184: need(not stale, f"the dependency map needs review ({len(stale)}): {'; '.join(stale[:3])}")
+caught by test_the_checkout_must_be_the_events_clean_commit | line 216: need(repo.git("rev-parse", "HEAD").strip() == event["sha"], "the checkout is not the event's commit")
+caught by test_the_checkout_must_be_the_events_clean_commit | line 217: need(not repo.git("status", "--porcelain", "--untracked-files=all"), "the checkout has changes")
+caught by test_a_run_whose_log_names_no_commit_would_run | line 279: need(row["sha"], "the log does not name the tested commit")
 caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | '".cargo"' -> '"-none-"'
 caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | '".github/workflows/verify.yml"' -> '"-none-"'
 caught by test_every_watched_file_and_word_is_watched | '"Cargo.lock"' -> '"-none-"'
@@ -55,8 +50,17 @@ caught by test_every_watched_file_and_word_is_watched | 'repo.git("grep", "-a"' 
 caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | '[Path(path).stem for path in allow] + ' -> '[] + '
 caught by test_an_api_failure_runs | 'except Exception as error:  # Whatever' -> 'except ZeroDivisionError as error:  # Whatever'
 caught by test_a_full_clone_stays_full | '*(["--depth=1"] if shallow else [])' -> '"--depth=1"'
+caught by test_a_pull_request_cannot_change_its_own_rules | 'repo.show_map(base)' -> 'repo.show_map(sha)'
+caught by test_the_baseline_must_have_finished_and_passed | 'need(len(jobs) == 1,' -> 'need(len(jobs) >= 1,'
+caught by test_failures_that_a_retry_fixed_still_count | 'job, steps = max(jobs,' -> 'job, steps = min(jobs,'
+caught by test_failures_that_a_retry_fixed_still_count | 'attempts[-1]\n' -> 'attempts[0]\n'
+caught by test_failures_that_a_retry_fixed_still_count | 'sorted(jobs, key=lambda job: job["run_attempt"])' -> 'jobs'
+caught by test_failures_that_a_retry_fixed_still_count | 'SETUP = ("Run npm ci", INSTALL)' -> 'SETUP = (INSTALL,)'
+caught by test_a_live_prediction_without_a_commit_is_kept | 'same.get(row["sha"]) or same.get(None)' -> 'same.get(None) or same.get(row["sha"])'
+caught by test_a_long_line_is_cut_in_the_reason | 'item[:200]}" for item in new' -> 'item}" for item in new'
+caught by test_every_watched_file_and_word_is_watched | '":!docs/reviews/evidence", ' -> '":!docs/reviews/evidence", ":!verification", '
+caught by test_a_failure_behind_a_would_skip_is_a_missed_case | '    if not jobs:' -> '    if False:'
 caught by test_a_replay_uses_what_was_known_when_the_job_started | 'parse_time(row["started_at"]), replay' -> 'datetime.now(timezone.utc), replay'
-caught by test_the_activity_log_is_read_back_to_the_oldest_run | '"forced": entry["activity_type"] == "force_push"' -> '"forced": False'
 caught by test_failures_that_a_retry_fixed_still_count | '"failure" if "failure" in results else results[-1]' -> 'results[-1]'
 caught by test_failures_that_a_retry_fixed_still_count | 'for attempt in attempts for name in SETUP' -> 'for attempt in attempts[-1:] for name in SETUP'
 caught by test_a_live_prediction_without_a_commit_is_kept | ' or same.get(None)' -> ''
