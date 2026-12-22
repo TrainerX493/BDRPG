@@ -564,10 +564,7 @@ fn a_portal_copy_refuses_placement_without_a_fresh_transition_id() {
         })
     };
     let source = dungeon(&[cell(0, 0, 0), cell(1, 0, 0)], &[portal(1)]);
-    let destination = dungeon(
-        &[cell(20, 0, 0), cell(21, 0, 0)],
-        &[portal(u64::MAX)],
-    );
+    let destination = dungeon(&[cell(20, 0, 0), cell(21, 0, 0)], &[portal(u64::MAX)]);
     let copy = Clipboard::copy(&source, &everything((0, 0), (1, 0)), tenths(0)).unwrap();
     let placement = copy.place(&destination, (3, 0), tenths(0));
     assert!(!placement.valid());
