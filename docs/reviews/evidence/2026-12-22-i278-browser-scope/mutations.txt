@@ -1,0 +1,34 @@
+caught by test_a_missing_base_runs | line 77: need(self.has(commit), f"commit {commit[:12]} is unavailable")
+caught by test_the_baseline_must_be_this_branchs_own_push_run | line 137: need(runs, "the baseline has no Verify push run")
+caught by test_the_baseline_must_have_finished_and_passed | line 141: need(len(jobs) == 1, "the baseline's Verify job is unclear")
+caught by test_the_baseline_must_have_finished_and_passed | line 143: need(job["completed_at"] and parse_time(job["completed_at"]) <= cutoff,
+caught by test_one_bad_run_of_the_baseline_is_enough_to_run | line 145: need(job["conclusion"] == "success", "the baseline's Verify run did not pass")
+caught by test_the_baseline_must_have_run_the_browser_tests | line 147: need(tests == ["success"], "the baseline did not run the browser tests")
+caught by test_pushes_without_a_known_predecessor_run | line 162: need(ref.startswith("refs/heads/"), "not a branch push")
+caught by test_master_always_runs | line 164: need(branch != event["default_branch"], f"{branch} always runs")
+caught by test_pushes_without_a_known_predecessor_run | line 165: need(event["after"] == sha, "the push's commit is not the one tested")
+caught by test_pushes_without_a_known_predecessor_run | line 166: need(event["before"] and event["before"] != ZERO, "a new branch has no earlier run")
+caught by test_pushes_without_a_known_predecessor_run | line 167: need(event["forced"] is False, "a forced push")
+caught by test_a_pull_request_must_be_tested_as_its_own_merge_into_master | line 170: need(re.fullmatch(r"refs/pull/\d+/merge", ref), "not a pull request's merge commit")
+caught by test_a_pull_request_must_be_tested_as_its_own_merge_into_master | line 172: need(event["base_ref"] == branch, f"the pull request is not into {branch}")
+caught by test_a_pull_request_must_be_tested_as_its_own_merge_into_master | line 174: need(len(parents) == 2 and parents[1] == event["head"],
+caught by test_other_events_run | line 178: need(False, f"unsupported event {name}")
+caught by test_an_unchanged_tree_runs | line 184: need(changes, "no file changed since the baseline; reuse of identical trees is only measured")
+caught by test_a_missing_or_broken_map_runs | line 188: need(reviewed or replay, "the tested tree has no dependency map")
+caught by test_everything_that_reaches_the_browser_step_runs | line 191: need(path in allow, f"{path} is not on the allowlist")
+caught by test_a_changed_mode_runs | line 192: need(status == "M" and old_mode == new_mode == "100644", f"{path} was not simply edited")
+caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | line 195: need(not stale, f"the dependency map needs review ({len(stale)}): {'; '.join(stale[:3])}")
+caught by test_the_checkout_must_be_the_events_clean_commit | line 230: need(repo.git("rev-parse", "HEAD").strip() == event["sha"], "the checkout is not the event's commit")
+caught by test_the_checkout_must_be_the_events_clean_commit | line 231: need(not repo.git("status", "--porcelain", "--untracked-files=all"), "the checkout has changes")
+caught by test_a_run_that_cannot_be_rebuilt_would_run | line 282: need(sha, "the log does not name the tested commit")
+caught by test_a_run_that_cannot_be_rebuilt_would_run | line 288: need(before or branch == "master", "no record of the push")
+caught by test_an_api_failure_runs | base = parents[0] => base = parents[-1]
+caught by test_deleted_and_renamed_documents_run | "--no-renames" => "-M"
+caught by test_the_baseline_must_be_this_branchs_own_push_run | run["head_sha"] == commit and  => 
+caught by test_an_api_failure_runs | except Exception as error:  # Whatever => except ZeroDivisionError as error:  # Whatever
+caught by test_a_full_clone_stays_full | *(["--depth=1"] if shallow else []) => "--depth=1"
+caught by test_a_failure_behind_a_would_skip_is_a_missed_case | return row["prediction"] == SKIP and row["browser"] != "success" => return False
+caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | for key in ("pinned", "root", "links", "mentions") => for key in ("root", "links", "mentions")
+caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | for key in ("pinned", "root", "links", "mentions") => for key in ("pinned", "links", "mentions")
+caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | for key in ("pinned", "root", "links", "mentions") => for key in ("pinned", "root", "mentions")
+caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | for key in ("pinned", "root", "links", "mentions") => for key in ("pinned", "root", "links")

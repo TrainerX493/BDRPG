@@ -1,0 +1,31 @@
+build.strace: 26 tracked files opened
+  Cargo.lock
+  Cargo.toml
+  crates/editor-model/Cargo.toml
+  editor/app.js
+  editor/build.py
+  editor/index.html
+  editor/model-view.js
+  editor/painter.js
+  editor/style.css
+  rust-toolchain.toml
+  src/chunked.rs
+  src/dungeon.rs
+  src/layout.rs
+  src/lib.rs
+  src/metrics.rs
+  src/movement.rs
+  src/navigation.rs
+  src/navigation/collision.rs
+  src/navigation/exact.rs
+  src/navigation/grade.rs
+  src/navigation/profile.rs
+  src/navigation/seam.rs
+  src/passage.rs
+  src/records.rs
+  src/spatial.rs
+  src/workshop_abi.rs
+list.strace: 3 tracked files opened
+  package.json
+  playwright.config.mjs
+  tests/browser/workshop.spec.mjs
