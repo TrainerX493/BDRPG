@@ -11,3 +11,8 @@ terrace counts as roof | CAUGHT | a_ramp_wall_never_newly_pierces_a_floor_above
 foot test gone | CAUGHT | painted_ramp_walls_leave_no_gap_from_inside_outside_or_a_tilted_view
 tilted view uses the wrong axis | CAUGHT | painted_ramp_walls_leave_no_gap_from_inside_outside_or_a_tilted_view, sloped_walls_look_the_same_through_a_barely_tilted_camera
 reach ignores the margin | CAUGHT | only_walls_beyond_reach_lose_their_slope
+other-axis neighbor treated as sloped here | CAUGHT | a_wall_between_two_floors_reaches_the_lower_and_clears_the_higher
+doorway cut measured at the tile edge | CAUGHT | a_door_beside_a_ramp_keeps_its_doorway
+crossing ramp measured at its middle | CAUGHT | a_ramp_wall_never_newly_pierces_a_ramp_crossing_above
+wall thickness ignored under a crossing ramp | CAUGHT | a_ramp_wall_never_newly_pierces_a_ramp_crossing_above
+roof ignored at the middle of the wall | CAUGHT | a_steeper_ramp_above_keeps_the_wall_top_level
