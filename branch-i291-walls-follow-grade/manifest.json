@@ -1,0 +1,82 @@
+{
+  "title": "Walls follow ramps in Preview",
+  "base": "master 240d6ac",
+  "after": "i291-walls-follow-grade 38ac86f",
+  "createdAt": "2026-12-22T10:02:54.737063+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "outside",
+      "name": "outside",
+      "note": "A painted ramp seen from outside: the wall was a staircase of level boxes with dark notches; now its foot and top share the ramp's slope. Preview pane crop, same box both sides, 1366x768, scale 1, dark theme, scripted walk, private headless Sway, software Vulkan.",
+      "before": "before/outside.png",
+      "after": "after/outside.png",
+      "beforeSHA256": "4f2129d9e8182c0732a94efe12b1bcbaca1012de2c77e4ebdede3b27f5b33392",
+      "afterSHA256": "d5d1e8f4ce63b79397871c78aedc58e8667f4ff7a6f59e2e5a31d3063bc479b8",
+      "identical": false,
+      "changedPercent": 1.6,
+      "diff": "diff/outside.png"
+    },
+    {
+      "id": "wedge",
+      "name": "wedge",
+      "note": "Climbing past a landing at the same height: the dark wedge at the lower right is closed. Preview pane crop, same box both sides, 1366x768, scale 1, dark theme, scripted walk, private headless Sway, software Vulkan.",
+      "before": "before/wedge.png",
+      "after": "after/wedge.png",
+      "beforeSHA256": "f30dbdb5e534b9c2607b5ab87228ea2e7b09606f8df1af781b46f295d24f79bc",
+      "afterSHA256": "a163ee22729e974e12709d490dc2525f04c968af2dde8875a50633481671d7d7",
+      "identical": false,
+      "changedPercent": 0.74,
+      "diff": "diff/wedge.png"
+    },
+    {
+      "id": "looking-down",
+      "name": "looking-down",
+      "note": "Looking down a painted ramp: the wall tops slope with the floor. Preview pane crop, same box both sides, 1366x768, scale 1, dark theme, scripted walk, private headless Sway, software Vulkan.",
+      "before": "before/looking-down.png",
+      "after": "after/looking-down.png",
+      "beforeSHA256": "8088caee440e4db47c76c66ab8c8973c6572f223fc0c9e34c033fc4593096833",
+      "afterSHA256": "ac62f33e00af5d5fbdc45f9e51fa706db32bf9bf96d1d6000041c2cc126043d7",
+      "identical": false,
+      "changedPercent": 14.99,
+      "diff": "diff/looking-down.png"
+    },
+    {
+      "id": "shared-wall",
+      "name": "shared-wall",
+      "note": "The wall on the left also borders a landing. It keeps its full height above both floors, as the owner chose. Preview pane crop, same box both sides, 1366x768, scale 1, dark theme, scripted walk, private headless Sway, software Vulkan.",
+      "before": "before/shared-wall.png",
+      "after": "after/shared-wall.png",
+      "beforeSHA256": "8088caee440e4db47c76c66ab8c8973c6572f223fc0c9e34c033fc4593096833",
+      "afterSHA256": "bf36c733e4f69e58fed004e926a441910136c47dc6fda6bf5ad8504e2624ceab",
+      "identical": false,
+      "changedPercent": 13.95,
+      "diff": "diff/shared-wall.png"
+    },
+    {
+      "id": "doorway",
+      "name": "doorway",
+      "note": "Through a door beside the ramp: the doorway is unchanged and the far wall slopes. Preview pane crop, same box both sides, 1366x768, scale 1, dark theme, scripted walk, private headless Sway, software Vulkan.",
+      "before": "before/doorway.png",
+      "after": "after/doorway.png",
+      "beforeSHA256": "c10e992d9b7c92c23607ef5196b74deb23851daa99ed3425cbcc476334321b60",
+      "afterSHA256": "797b678c4acf5e4ad956d721870ef637c4ee858be0c0a33075322218ae876591",
+      "identical": false,
+      "changedPercent": 4.56,
+      "diff": "diff/doorway.png"
+    },
+    {
+      "id": "repainted",
+      "name": "repainted",
+      "note": "Real mouse and keyboard input, whole window: the middle floor erased, repainted at 0.7 as a Ramp with Auto Wall on, then Reload. The walls follow both new slopes.",
+      "before": "before/repainted.png",
+      "after": "after/repainted.png",
+      "beforeSHA256": "797b791f5f538e723f76a4b369af60074ce467550f9cbed37c6b184b6a0e07f7",
+      "afterSHA256": "0c54f9a7b9665840e985d7c9a5949beb0b53d09931f0f1cfe396b2db057303c3",
+      "identical": false,
+      "changedPercent": 0.35,
+      "diff": "diff/repainted.png"
+    }
+  ]
+}
