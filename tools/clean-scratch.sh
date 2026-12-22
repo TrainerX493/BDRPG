@@ -11,7 +11,11 @@ Lists BDRPG scratch with sizes. Nothing is removed without --apply.
   --apply       remove what is listed as "remove"
   --age HOURS   skip scratch modified in the last HOURS hours (default 24, at most 99999)
   --all         ignore the age rule, including for running sessions
-  --worktrees   with --apply, also remove finished linked worktrees (never branches or tags)
+  --worktrees   with --apply, also remove finished linked worktrees, each with the local branch it
+                had checked out (never other branches, master, z-stack-evidence or tags)
+
+A worktree is finished when its commits are all on master or in merged or closed pull requests. To
+check those, a run may fetch pull request heads from GitHub, which needs a signed-in gh.
 EOF
 }
 
@@ -150,45 +154,143 @@ done
 
 keep() { printf 'keep     %6s  %s  (%s)\n' - "$1" "$2"; }
 
-# A worktree is finished only when HEAD and every commit its reflog names are on master, so a commit
-# left behind by a later checkout keeps it. Any git error also keeps it.
+# Pull requests are squash-merged, so their commits never reach master, but GitHub keeps the head of
+# every pull request. This fetches the heads and fills pr_heads with "^COMMIT" for each merged or closed
+# one. Only GitHub knows which are closed, and a fetched head counts only if it is the head GitHub
+# recorded, so a stale ref or another repository's numbers can't vouch for a commit. On any failure
+# pr_heads stays empty and only master counts.
+pr_heads=() pr_heads_loaded=0
+load_pr_heads() {
+    pr_heads_loaded=1
+    local closed fetched
+    if closed=$(cd -- "$repo" && GH_PROMPT_DISABLED=1 timeout --foreground 60 gh api --paginate \
+        'repos/{owner}/{repo}/pulls?state=closed&per_page=100' --jq '.[] | "\(.number) \(.head.sha)"') &&
+        GIT_TERMINAL_PROMPT=0 timeout --foreground 300 git -C "$repo" fetch -q --no-tags --no-write-fetch-head \
+            --no-auto-maintenance origin '+refs/pull/*/head:refs/remotes/origin/pr/*' &&
+        fetched=$(git -C "$repo" for-each-ref --format='%(refname:lstrip=4) %(objectname)' refs/remotes/origin/pr); then
+        mapfile -t pr_heads < <(comm -12 <(sort <<<"$closed") <(sort <<<"$fetched") | sed -n 's/^[0-9]* /^/p')
+    else
+        echo "clean-scratch: can't read pull requests from GitHub; only commits on master count as merged" >&2
+    fi
+}
+
+# Lists the commits that neither master nor pr_heads reaches, out of REF's commit and both sides of every
+# entry in its reflog. git log -g shows only the new side, and gc can expire the entry that made a commit
+# while a later one still names it. Fails on any git error or a missing reflog.
+unpublished() { # DIR REF
+    local log
+    log=$(git -C "$1" rev-parse --path-format=absolute --git-path "logs/$2") || return 1
+    { git -C "$1" rev-parse --verify "$2" && awk '{ for (i = 1; i < 3; i++) if ($i ~ /[^0]/) print $i }' "$log" 2>/dev/null &&
+        printf '%s\n' "${pr_heads[@]}"; } | git -C "$1" rev-list --stdin --not refs/heads/master
+}
+
+# True when everything REF and its reflog name is on master or in a merged or closed pull request. The
+# commits are read again after asking GitHub, which can take long enough for a new one to appear.
+preserved() { # DIR REF
+    local missing
+    missing=$(unpublished "$1" "$2") || return 1
+    if [[ -n $missing ]] && ((!pr_heads_loaded)); then
+        load_pr_heads
+        missing=$(unpublished "$1" "$2") || return 1
+    fi
+    [[ -z $missing ]]
+}
+
+# git worktree remove deletes ignored files, and with them any worktree or clone inside an ignored
+# directory. The list also finds a worktree that has lost its .git file, and HEAD, objects and refs give
+# away a bare clone.
+holds_other_checkout() { # DIR
+    local dir wt
+    resolve dir "$1"
+    for wt in "${registered[@]}"; do [[ $wt == "$dir"/* && -e $wt ]] && return 0; done
+    [[ -n $(find "$1" -mindepth 2 \( -name .git -o -name HEAD -type f -execdir test -d objects -a -d refs \; \) \
+        -print -quit 2>/dev/null) ]]
+}
+
+# A rebase, merge or bisect in progress, or a ref only this worktree has, can hold work that no branch
+# or reflog names, such as a rebase's autostash.
+unfinished() { # DIR
+    local git_dir name refs
+    git_dir=$(git -C "$1" rev-parse --absolute-git-dir) && refs=$(git -C "$1" for-each-ref refs/worktree) || return 0
+    [[ -n $refs ]] && return 0
+    for name in rebase-merge rebase-apply sequencer MERGE_HEAD MERGE_AUTOSTASH CHERRY_PICK_HEAD REVERT_HEAD BISECT_LOG; do
+        [[ -e $git_dir/$name ]] && return 0
+    done
+    return 1
+}
+
+# The branch a finished worktree has checked out goes with it, unless it is long-lived or its own reflog
+# names a commit that is not preserved.
+spent_branch() { # REF
+    [[ $1 == refs/heads/* && $1 != refs/heads/master && $1 != refs/heads/z-stack-evidence ]] && preserved "$repo" "$1"
+}
+
+# Sets verdict to why WT must stay, to "unused", or to nothing when it is finished: HEAD is preserved and
+# no work in it would be lost.
+judge() { # WT
+    local changes flags evidence
+    verdict=
+    if [[ -n ${prunable[$1]-} || ! -d $1 || $(git -C "$1" rev-parse --show-toplevel 2>/dev/null) != "$1" ]]; then
+        verdict="broken worktree"
+    elif [[ -n ${locked[$1]-} ]]; then
+        verdict=locked
+    elif ! preserved "$1" HEAD; then
+        verdict="commits not on master or in a merged or closed PR"
+    elif ! grep -q '^commit' <<<"$(git -C "$1" reflog --format=%gs HEAD)"; then
+        verdict=unused
+    elif ! changes=$(GIT_OPTIONAL_LOCKS=0 git -C "$1" status --porcelain --untracked-files=normal) ||
+        ! flags=$(git -C "$1" ls-files -v); then
+        verdict="git status failed"
+    elif [[ -n $changes ]]; then
+        verdict="uncommitted changes"
+    elif grep -q '^[[:lower:]S] ' <<<"$flags"; then
+        # git status doesn't report edits to these files.
+        verdict="files marked assume-unchanged or skip-worktree"
+    elif [[ -e $1/.evidence || -L $1/.evidence ]] &&
+        { ! evidence=$(find "$1/.evidence" -mindepth 1 -print -quit 2>/dev/null) || [[ -n $evidence ]]; }; then
+        verdict=".evidence/ is not empty or unreadable"
+    elif unfinished "$1"; then
+        verdict="unfinished git operation or private refs"
+    elif recent "$(git -C "$1" rev-parse --absolute-git-dir)" "$scratch_root/$(encode "$1")"; then
+        verdict="used in the last ${age}h"
+    fi
+}
+
 echo "== linked worktrees"
 if ! git -C "$repo" rev-parse -q --verify refs/heads/master >/dev/null; then
     echo "no master branch; skipping worktrees"
     worktree_paths=("${worktree_paths[@]:0:1}")
 fi
 for wt in "${worktree_paths[@]:1}"; do
-    if [[ -n ${prunable[$wt]-} || ! -d $wt || $(git -C "$wt" rev-parse --show-toplevel 2>/dev/null) != "$wt" ]]; then
-        keep "$wt" "broken worktree"
-        continue
-    fi
-    [[ -n ${locked[$wt]-} ]] && { keep "$wt" locked; continue; }
-    if ! unmerged=$({ git -C "$wt" rev-parse HEAD && git -C "$wt" log -g --format=%H HEAD; } |
-        git -C "$wt" rev-list --stdin --not refs/heads/master) ||
-        [[ -n $unmerged ]]; then
-        keep "$wt" "commits not on master"
-        continue
-    fi
-    subjects=$(git -C "$wt" reflog --format=%gs HEAD)
-    if ! grep -q '^commit' <<<"$subjects"; then
+    judge "$wt"
+    if [[ $verdict == unused ]]; then
         printf 'unused   %6s  %s\n' - "$wt"
         continue
     fi
-    if ! changes=$(GIT_OPTIONAL_LOCKS=0 git -C "$wt" status --porcelain); then
-        keep "$wt" "git status failed"
-    elif [[ -n $changes ]]; then
-        keep "$wt" "uncommitted changes"
-    elif [[ -e $wt/.evidence || -L $wt/.evidence ]] &&
-        { ! evidence=$(find "$wt/.evidence" -mindepth 1 -print -quit 2>/dev/null) || [[ -n $evidence ]]; }; then
-        keep "$wt" ".evidence/ is not empty or unreadable"
-    elif recent "$(git -C "$wt" rev-parse --absolute-git-dir)" "$scratch_root/$(encode "$wt")"; then
-        keep "$wt" "used in the last ${age}h"
-    elif ((worktrees && apply)); then
+    if [[ -z $verdict ]]; then
         size=$(kib "$wt")
-        git -C "$repo" worktree remove -- "$wt" && printf 'removed  %6s  %s\n' "$(human "$size")" "$wt" &&
-            freed=$((freed + size))
-    else
-        printf 'finished %6s  %s  (remove with --worktrees --apply)\n' "$(human "$(kib "$wt")")" "$wt"
+        if holds_other_checkout "$wt"; then
+            verdict="holds another worktree or repository"
+        elif ((worktrees && apply)); then
+            # Measuring and searching a large worktree takes a while, so look again right before removing it.
+            judge "$wt"
+        fi
+    fi
+    [[ -n $verdict ]] && { keep "$wt" "$verdict"; continue; }
+    branch=$(git -C "$wt" symbolic-ref -q HEAD)
+    if ! ((worktrees && apply)); then
+        note=
+        spent_branch "$branch" && note=", with branch ${branch#refs/heads/}"
+        printf 'finished %6s  %s  (remove with --worktrees --apply%s)\n' "$(human "$size")" "$wt" "$note"
+    elif git -C "$repo" worktree remove -- "$wt"; then
+        printf 'removed  %6s  %s\n' "$(human "$size")" "$wt"
+        freed=$((freed + size))
+        # git refuses to delete a branch that another worktree has checked out.
+        if spent_branch "$branch" && git -C "$repo" branch -q -D -- "${branch#refs/heads/}"; then
+            printf 'deleted  %6s  branch %s\n' - "${branch#refs/heads/}"
+        elif [[ -n $branch ]]; then
+            keep "branch ${branch#refs/heads/}" "long-lived, in use or with commits not preserved elsewhere"
+        fi
     fi
 done
 

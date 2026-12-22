@@ -15,7 +15,8 @@ export HOME=$tmp/home CLAUDE_CODE_TMPDIR=$tmp GIT_CONFIG_GLOBAL=$tmp/gitconfig G
     GIT_COMMITTER_NAME=fixture GIT_COMMITTER_EMAIL=fixture@example.invalid
 [[ $HOME == "$tmp"/* && $GIT_CONFIG_GLOBAL == "$tmp"/* ]] ||
     { echo "clean-scratch test: HOME or GIT_CONFIG_GLOBAL is outside $tmp; stopping" >&2; exit 1; }
-touch "$GIT_CONFIG_GLOBAL"
+# A user setting that hides untracked files from git status, and from git worktree remove.
+git config --global status.showUntrackedFiles no
 
 # Log every git command the script runs, to check how it removes worktrees.
 mkdir -p "$tmp/bin"
@@ -25,6 +26,15 @@ chmod +x "$tmp/bin/git"
 mkdir -p "$tmp/failbin"
 printf '#!/bin/sh\ncase " $* " in *" worktree list "*) exit 128 ;; esac\nexec "%s" "$@"\n' "$tmp/bin/git" >"$tmp/failbin/git"
 chmod +x "$tmp/failbin/git"
+# GitHub's list of merged and closed pull requests, as "NUMBER HEAD" lines. Without the file, gh fails.
+cat >"$tmp/bin/gh" <<EOF
+#!/bin/sh
+printf '%s\\n' "\$*" >>"$tmp/gh.log"
+[ ! -x "$tmp/gh-hook" ] || "$tmp/gh-hook"
+case "\$*" in *"pulls?state=closed"*) exec cat "$tmp/closed-prs" ;; esac
+exit 2
+EOF
+chmod +x "$tmp/bin/gh"
 export PATH=$tmp/bin:$PATH
 
 scratch=$tmp/claude-$(id -u) cache=$tmp/home/.cache/bdrpg repo=$tmp/home/Projects/BDRPG t3=$tmp/home/.t3/worktrees/BDRPG
@@ -108,10 +118,72 @@ git -C "$repo" worktree add -q -b padmoved "$cache/worktrees/padmoved" &&
 # A locked one deeper inside a session whose name ends in a newline, which command substitution drops.
 odd=$main/$'odd\n'/scratchpad/sub/wt
 git -C "$repo" worktree add -q -b odd "$odd" && echo draft >"$odd/draft.md" && git -C "$repo" worktree lock "$odd"
+# Squash-merged pull requests (#233): their commits are on the pull request's head, not on master.
+origin=$tmp/home/origin.git
+git clone -q --bare "$repo" "$origin" && git -C "$repo" remote add origin "$origin"
+pr() { # NUMBER WORKTREE [closed]: publish the worktree's HEAD as the pull request's head
+    git -C "$2" push -q origin "HEAD:refs/pull/$1/head"
+    if [[ ${3-} == closed ]]; then echo "$1 $(git -C "$2" rev-parse HEAD)" >>"$tmp/closed-prs"; fi
+}
+for n in {20..29} {31..39} 41 42; do
+    git -C "$repo" worktree add -q -b "squashed-$n" "$(wt $n)" && add_commit "$(wt $n)" "squashed-$n.md"
+done
+# Finished: merged; closed after someone else pushed another commit to it; and detached at the head.
+pr 20 "$(wt 20)" closed
+git clone -q "$origin" "$tmp/home/other" && git -C "$(wt 21)" push -q origin HEAD:refs/heads/shared &&
+    git -C "$tmp/home/other" fetch -q origin shared && git -C "$tmp/home/other" checkout -q FETCH_HEAD &&
+    add_commit "$tmp/home/other" later.md && pr 21 "$tmp/home/other" closed && git -C "$origin" update-ref -d refs/heads/shared
+pr 22 "$(wt 22)" closed && git -C "$(wt 22)" checkout -q --detach
+# Finished, but the branch's own reflog names a commit made elsewhere that was never published.
+git -C "$(wt 23)" update-ref -m "commit: lost" refs/heads/squashed-23 \
+    "$(git -C "$(wt 23)" commit-tree -m lost -p HEAD 'HEAD^{tree}')"
+git -C "$(wt 23)" update-ref -m "reset: back" refs/heads/squashed-23 'squashed-23@{1}'
+sed -i '/lost$/d; /back$/d' "$(git -C "$(wt 23)" rev-parse --absolute-git-dir)/logs/HEAD"
+pr 23 "$(wt 23)" closed
+# Not finished: a commit after the head; ignored .evidence/; an amend and a reset that left unpublished
+# commits in the reflog; an open pull request; and a recorded head that is not the one origin holds.
+pr 24 "$(wt 24)" closed && add_commit "$(wt 24)" after.md
+pr 25 "$(wt 25)" closed && mkdir -p "$(wt 25)/.evidence" && echo png >"$(wt 25)/.evidence/capture.png"
+git -C "$(wt 26)" commit -q --amend -m amended && pr 26 "$(wt 26)" closed
+pr 27 "$(wt 27)" closed && add_commit "$(wt 27)" dropped.md && git -C "$(wt 27)" reset -q --hard HEAD^
+pr 28 "$(wt 28)"
+git -C "$(wt 29)" push -q origin HEAD^:refs/pull/29/head && echo "29 $(git -C "$(wt 29)" rev-parse HEAD)" >>"$tmp/closed-prs"
+# Not finished either: worktrees whose ignored directory holds a locked worktree that lost its .git file, a
+# worktree moved in by hand, a clone or a bare clone; a merge stopped before its commit; edits git status was told to
+# hide; a rebase stopped with the only copy of an edit in its autostash; a commit
+# named only by a private ref; and a reflog whose first entry gc expired, so only the old side of the
+# reset names the dropped commit.
+for n in {31..39} 41 42; do pr "$n" "$(wt $n)" closed; done
+inner_locked=$(wt 31)/.claude/worktrees/in inner_moved=$(wt 32)/.claude/worktrees/a/b/c/in inner_clone=$(wt 36)/.claude/worktrees/clone
+git -C "$repo" worktree add -q -b in-locked "$inner_locked" && echo draft >"$inner_locked/draft.md" &&
+    git -C "$repo" worktree lock "$inner_locked" && rm "$inner_locked/.git"
+git -C "$repo" worktree add -q -b in-moved "$cache/worktrees/in-moved" && echo draft >"$cache/worktrees/in-moved/draft.md" &&
+    mkdir -p "${inner_moved%/*}" && mv "$cache/worktrees/in-moved" "$inner_moved"
+git clone -q "$repo" "$inner_clone" && add_commit "$inner_clone" only-here.md
+inner_bare=$(wt 42)/.claude/worktrees/mirror.git
+git clone -q --bare "$repo" "$inner_bare" &&
+    git -C "$inner_bare" update-ref refs/heads/only-here "$(git -C "$inner_bare" commit-tree -m only-here 'HEAD^{tree}')"
+git -C "$(wt 37)" merge -q --no-commit -s ours "$(git -C "$(wt 37)" commit-tree -m theirs -p HEAD^ 'HEAD^{tree}')" 2>/dev/null
+[[ -e $(git -C "$(wt 37)" rev-parse --absolute-git-dir)/MERGE_HEAD ]] || fail "no stopped merge in the fixture"
+git -C "$(wt 38)" update-index --assume-unchanged squashed-38.md && echo edit >>"$(wt 38)/squashed-38.md"
+git -C "$(wt 39)" update-index --skip-worktree squashed-39.md && echo edit >>"$(wt 39)/squashed-39.md"
+echo edit >>"$(wt 33)/squashed-33.md"
+GIT_SEQUENCE_EDITOR='sed -i 1ibreak' git -C "$(wt 33)" rebase -q -i --autostash HEAD^ >/dev/null 2>&1
+[[ -s $(git -C "$(wt 33)" rev-parse --absolute-git-dir)/rebase-merge/autostash ]] || fail "no autostash in the fixture"
+git -C "$(wt 34)" update-ref refs/worktree/keep "$(git -C "$(wt 34)" commit-tree -m private 'HEAD^{tree}')"
+add_commit "$(wt 35)" expired.md && git -C "$(wt 35)" reset -q --hard HEAD^
+sed -i '/commit: add expired/d' "$repo/.git/logs/refs/heads/squashed-35" \
+    "$(git -C "$(wt 35)" rev-parse --absolute-git-dir)/logs/HEAD"
+# Finished, but the branch's reflog is missing, so its commits can't be judged.
+rm "$repo/.git/logs/refs/heads/squashed-41"
+# Finished, but on the evidence branch, which must stay.
+git -C "$repo" worktree add -q -b z-stack-evidence "$(wt 30)" && add_commit "$(wt 30)" shot.md && pr 30 "$(wt 30)" closed
 # HOME reached through a symlink, while git lists resolved paths.
 ln -s home "$tmp/home-link"
 merged=$(wt 1) unused=("$(wt 2)" "$(wt 12)" "$holder/src")
-unmerged=("$(wt 3)" "$(wt 4)" "$(wt 5)" "$(wt 6)" "$(wt 13)" "$(wt 14)" "$(wt 15)")
+unmerged=("$(wt 3)" "$(wt 4)" "$(wt 5)" "$(wt 6)" "$(wt 13)" "$(wt 14)" "$(wt 15)"
+    "$(wt 24)" "$(wt 26)" "$(wt 27)" "$(wt 28)" "$(wt 29)" "$(wt 35)")
+squashed=("$(wt 20)" "$(wt 21)" "$(wt 22)" "$(wt 23)" "$(wt 30)" "$(wt 41)")
 
 fill() { mkdir -p "$1" && head -c 100000 /dev/zero >"$1/out.txt"; }
 protected=("$cache"/{cargo,rustup,elan,bend-home,dl,scripts,skills-backup-2026-12-06,scratch})
@@ -129,7 +201,7 @@ fill "$cache/review-recent"
 touch "$(git -C "$(wt 9)" rev-parse --absolute-git-dir)/HEAD"
 
 clean() { "$repo/tools/clean-scratch.sh" "$@"; }
-tree() { find "$tmp" 2>/dev/null -path "$repo/.git" -prune -o -path "$tmp/git.log" -prune -o -print | sort; }
+tree() { find "$tmp" 2>/dev/null -path "$repo/.git" -prune -o -path "$tmp/git.log" -prune -o -path "$tmp/gh.log" -prune -o -print | sort; }
 expect_kept() { for path; do [[ -e $path ]] || fail "removed $path"; done; }
 expect_gone() { for path; do [[ ! -e $path ]] || fail "kept $path"; done; }
 expect_row() { grep -Eq "$1" <<<"$listing" || fail "${2:-listing has no row matching $1}"; }
@@ -143,14 +215,24 @@ done
 for path in "$main/$recent" "$cache"/{review-recent,review-deep,review-future,review,reviewx,cargo,scratch}; do
     expect_row "^skip +[0-9.]+[KMG]?  $path  \(" "dry run does not list $path as skipped"
 done
-expect_row "^finished +[0-9.]+[KMG]  $merged  \(" "dry run does not list the merged worktree as finished"
+expect_row "^finished +[0-9.]+[KMG]  $merged  \(.*, with branch merged-1\)" "dry run does not list the merged worktree as finished"
+for path in "${squashed[@]}"; do expect_row "^finished +[0-9.]+[KMG]  $path  \(" "dry run does not list $path as finished"; done
+expect_row "^finished .*  $(wt 20)  \(.*, with branch squashed-20\)"
+if grep -Eq "^finished .*(with branch (squashed-(23|41)|z-stack-evidence)|$(wt 22)  .*with branch)" <<<"$listing"; then
+    fail "dry run offers to delete a branch that must stay"
+fi
+[[ $(wc -l <"$tmp/gh.log") == 1 ]] || fail "asked GitHub $(wc -l <"$tmp/gh.log") times in one run"
 for path in "${unused[@]}"; do expect_row "^unused +-  $path\$" "dry run does not list $path as unused"; done
-for path in "${unmerged[@]}"; do expect_row "^keep +-  $path  \(commits not on master\)" "dry run does not keep $path"; done
+for path in "${unmerged[@]}"; do expect_row "^keep +-  $path  \(commits not on master or in a merged or closed PR\)" "dry run does not keep $path"; done
 expect_row "^keep +-  $(wt 7)  \(uncommitted changes\)"
 expect_row "^keep +-  $(wt 8)  \(uncommitted changes\)"
 expect_row "^keep +-  $(wt 9)  \(used in the last 24h\)"
 expect_row "^keep +-  $(wt 10)  \(locked\)"
 expect_row "^keep +-  $(wt 11)  \(\.evidence/ is not empty or unreadable\)"
+expect_row "^keep +-  $(wt 25)  \(\.evidence/ is not empty or unreadable\)"
+for n in 31 32 36 42; do expect_row "^keep +-  $(wt $n)  \(holds another worktree or repository\)"; done
+for n in 38 39; do expect_row "^keep +-  $(wt $n)  \(files marked assume-unchanged or skip-worktree\)"; done
+for n in 33 34 37; do expect_row "^keep +-  $(wt $n)  \(unfinished git operation or private refs\)"; done
 expect_row "^keep +-  $(wt 16)  \(\.evidence/ is not empty or unreadable\)"
 expect_row "^keep +-  $(wt 17)  \(git status failed\)"
 expect_row "^keep +-  $nested  \(broken worktree\)"
@@ -175,6 +257,17 @@ for path in "$tmp/home-link/.cache/bdrpg"/{review-ticket,probe-holder}; do
     expect_row "^skip +[0-9.]+[KMG]?  $path  \(a registered worktree is here" "symlinked HOME: $path is not left to the worktree pass"
 done
 PATH=$tmp/failbin:$PATH clean --apply >/dev/null 2>&1 && fail "kept going when git worktree list failed"
+# Without GitHub, or without its pull request heads, only commits on master count.
+offline() { # CASE
+    listing=$(clean 2>"$tmp/err")
+    grep -q "can't read pull requests" "$tmp/err" || fail "$1: no warning"
+    for path in "${squashed[@]}"; do expect_row "^keep +-  $path  \(commits not on master" "$1: does not keep $path"; done
+    expect_row "^finished .*  $merged  \(" "$1: the merged worktree is not finished"
+}
+mv "$tmp/closed-prs" "$tmp/closed-prs.off" && offline "gh fails"
+mv "$tmp/closed-prs.off" "$tmp/closed-prs"
+mv "$origin" "$origin.off" && offline "fetch fails"
+mv "$origin.off" "$origin" && rm "$tmp/err"
 [[ $(tree) == "$before" ]] || fail "a run changed the fixture before --apply"
 
 clean --apply >/dev/null
@@ -187,11 +280,21 @@ expect_kept "$main/$recent" "$suffixed/$old" "$other/$old" "$prefixed/$old" "$ne
 listing=$(clean --worktrees --apply)
 expect_row "^removed +[0-9.]+[KMG]?  $merged\$"
 expect_row "^removed [1-9][0-9.]*[KMG]\$" "the total leaves out the removed worktree"
-expect_gone "$merged"
+for n in 20 21 22 23 30 41; do expect_row "^removed +[0-9.]+[KMG]?  $(wt $n)\$"; done
+for name in merged-1 squashed-20 squashed-21; do expect_row "^deleted +-  branch $name\$"; done
+for name in squashed-23 squashed-41 z-stack-evidence; do expect_row "^keep +-  branch $name  \("; done
+expect_gone "$merged" "${squashed[@]}"
 expect_kept "${unused[@]}" "${unmerged[@]}" "$nested" "$(wt 7)" "$(wt 8)" "$(wt 9)" "$(wt 10)" \
-    "$(wt 11)/.evidence/capture.png" "$(wt 16)" "$(wt 17)" "$ticket/.evidence/capture.png" \
+    "$(wt 11)/.evidence/capture.png" "$(wt 25)/.evidence/capture.png" "$(wt 16)" "$(wt 17)" "$(wt 33)" "$(wt 34)" "$(wt 37)" "$(wt 38)" "$(wt 39)" \
+    "$inner_clone/only-here.md" "$inner_bare/HEAD" \
+    "$inner_locked/draft.md" "$inner_moved/draft.md" "$ticket/.evidence/capture.png" \
     "$moved/draft.md" "$boxed/boxed/draft.md" "$inpad/draft.md" "$padmoved/draft.md" "$odd/draft.md"
-git -C "$repo" rev-parse -q --verify refs/heads/merged-1 >/dev/null || fail "deleted the merged branch"
+branches=$(git -C "$repo" for-each-ref --format='%(refname:lstrip=2)' refs/heads)
+for name in merged-1 squashed-20 squashed-21; do grep -qx "$name" <<<"$branches" && fail "kept branch $name"; done
+for name in master merged-{7,8,9,10,11,14,16,17} unused-branch non-ascii quoted squashed-{22..29} \
+    squashed-{31..39} squashed-{41,42} z-stack-evidence; do
+    grep -qx "$name" <<<"$branches" || fail "deleted branch $name"
+done
 grep -E '(^| )worktree remove' "$tmp/git.log" | grep -Eq -- ' (--force|-f)( |$)' && fail "removed a worktree with --force"
 
 clean --age 100000 >/dev/null 2>&1 && fail "accepted --age 100000"
@@ -256,6 +359,40 @@ if err=$("$cache/worktrees/sep/tools/clean-scratch.sh" --apply 2>&1 >/dev/null);
 fi
 grep -q "can't find the main checkout" <<<"$err" || fail "stopped for another reason: $err"
 expect_kept "$sep/draft.md" "$cache/review-chaff"
+# A finished worktree with master checked out goes, and master stays.
+git -C "$dotfiles" checkout -q -b desk && mkdir "$dotfiles/tools" && cp tools/clean-scratch.sh "$dotfiles/tools/" &&
+    git -C "$dotfiles" worktree add -q "$cache/worktrees/dot" master && add_commit "$cache/worktrees/dot" dot.md &&
+    find "$dotfiles/.git/worktrees" -exec touch -h -d '2 days ago' {} +
+listing=$("$dotfiles/tools/clean-scratch.sh" --worktrees --apply)
+expect_row "^removed +[0-9.]+[KMG]?  $cache/worktrees/dot\$"
+expect_row "^keep +-  branch master  \("
+git -C "$dotfiles" rev-parse -q --verify refs/heads/master >/dev/null || fail "deleted master"
+# A commit made in a finished worktree while the script waits for GitHub keeps it, even with --all.
+late=$cache/worktrees/late
+git clone -q --bare "$dotfiles" "$tmp/home/dotfiles.git" && git -C "$dotfiles" remote add origin "$tmp/home/dotfiles.git" &&
+    git -C "$dotfiles" worktree add -q --detach "$late" && add_commit "$late" late.md && pr 40 "$late" closed
+listing=$("$dotfiles/tools/clean-scratch.sh" --all)
+expect_row "^finished +[0-9.]+[KMG]?  $late  \("
+printf '#!/bin/sh\ngit -C "%s" commit -q --allow-empty -m late\n' "$late" >"$tmp/gh-hook" && chmod +x "$tmp/gh-hook"
+listing=$("$dotfiles/tools/clean-scratch.sh" --all)
+expect_row "^keep +-  $late  \(commits not on master" "missed a commit made while waiting for GitHub"
+rm "$tmp/gh-hook"
+# So does one made while the script measures it, or a worktree added inside it then.
+busy=$cache/worktrees/busy host=$cache/worktrees/host
+git -C "$dotfiles" worktree add -q --detach "$host" && printf '/inner/\n' >"$host/.gitignore" && add_commit "$host" host.md &&
+    pr 51 "$host" closed
+git -C "$dotfiles" worktree add -q --detach "$busy" && add_commit "$busy" busy.md && pr 50 "$busy" closed
+mkdir "$tmp/dubin" && cat >"$tmp/dubin/du" <<EOF
+#!/bin/sh
+case "\$*" in *"$busy") git -C "$busy" commit -q --allow-empty -m late ;;
+    *"$host") git -C "$dotfiles" worktree add -q --lock --detach "$host/inner" && echo draft >"$host/inner/draft.md" ;; esac
+exec "$(command -v du)" "\$@"
+EOF
+chmod +x "$tmp/dubin/du"
+listing=$(PATH=$tmp/dubin:$PATH "$dotfiles/tools/clean-scratch.sh" --all --worktrees --apply)
+expect_row "^keep +-  $busy  \(commits not on master" "missed a commit made while measuring"
+expect_row "^keep +-  $host  \(holds another" "missed a worktree added while measuring"
+expect_kept "$busy" "$host/inner/draft.md"
 
 ((failures == 0)) || exit 1
 echo "clean-scratch: fixture test passed"
