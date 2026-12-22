@@ -1,0 +1,339 @@
+{
+  "scope": "Unsigned fixed two-live-Portal catalog regression, six independently started requests on two permutations. No arbitrary catalog, compiled-map, physical, Rust, or editor correspondence or new signed law.",
+  "record_status": "Author and independent exact stock frontend, mathematical verdict, emission/inventory, direct checker PASS; both isolated source controls rejected at intended first equality.",
+  "tested_base": "bc57981b43dbcb943b5b66cec41cb5f13e7da136",
+  "tested_proof_source_tree": "1bf84028b56eabec15af93f48ecf5257cc6d78be",
+  "tested_proof_source_patch_sha256": "14da22721f75e02769123922a506ecdcbfd3d76cac749ab212ba214d989305de",
+  "delivery_base": "240d6acc1c8a6854a6272ede66ca08d538974987",
+  "delivery_base_difference": "Only docs/FORMAL-VERIFICATION.md changed between bases. Both declaration and proof source closure manifests checked unchanged at delivery; receipt records tested source tree before documentation-only delivery.",
+  "entry": "verification/portal-catalog-162/proof.bend",
+  "declaration_source_manifest_sha256": "fcb5a8e42f84b22a4fd5ca647f27e98f38f089e77e603e720a6ef77d9efede22",
+  "proof_source_manifest_sha256": "550f66e7777b133152b56be3a57fac020001e32b45854733eef628b56a67e61d",
+  "signed_PW1_package_manifest_sha256": "2d56782604bcf50cf6fbfe27a0aecfd8fadbb7d09e09dfb3eae7887aa662e018",
+  "signed_PW1_H_lock_sha256": "98ed5ff01de5a8b4a77bf4f4cb0d9ec057ca60addbeb9d27b720aaaaeb0c3167",
+  "signed_PW1_M_lock_sha256": "53f23f5302ce4bce9b5037edad57b67054fbd41b4b8f173dc233c0dcccf6455b",
+  "toolchain_manifest_sha256": "2f56f0e954f0645e7c11c4998719db9262c5a92335688786ad7cb45f7be600a6",
+  "toolchain": {
+    "release": "2.0.41",
+    "upstream_commit": "4196f030447ad669a56a6fefa061203d8d0c1d5b",
+    "linux_x64_archive_sha256": "dd76436bd4f9fca944ca3a9afe5c4bfeb1d0049ec82186f174da470ffb73e25b",
+    "executable_sha256": "35aed5ddaea34dafe308a1d8a4e8afef00707719d8a5faff3a0fcc293507e028",
+    "base_sha256": "bf00428ba6320fc92de5db11d2c2efd59ebbea8716b0ff8406b19e6f0a97676a",
+    "kernel_source_sha256": "3e9b678d00a754fc6f4281584e470f7c677093b03eccfc244085afdee8e020a6",
+    "lean_version": "4.34.0",
+    "kernel_binary_sha256": "da51d56caf013a84caa49188b1f73027a176e1c5939b3176761c040fbf98e0fe"
+  },
+  "author": {
+    "scope_exit": 0,
+    "run_started_utc": "2026-12-22T08:56:03.833525129Z",
+    "run_ended_utc": "2026-12-22T08:56:31.781025518Z",
+    "guard_release_utc": "2026-12-22T08:56:31.783465449Z",
+    "both_exclusive_guards_released": true,
+    "memory_cap_bytes": 6442450944,
+    "memory_swap_max_bytes": 0,
+    "memory_peak_bytes": 1301032960,
+    "memory_oom_events": 0,
+    "memory_oom_kill_events": 0,
+    "terminal_manifest_sha256": "262e8435802398141e6f94839e6742de06fed8c879c68de44f6b4a975f7da9b8",
+    "checks": {
+      "bend-version": {
+        "started_utc": "2026-12-22T08:56:03.926882779Z",
+        "ended_utc": "2026-12-22T08:56:03.948152214Z",
+        "exit_status": 0,
+        "stdout_sha256": "bbf5ceed187d70cda14d01380764f583f761b0f3f094584c859f17abfba20eb4",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "10006a5118c635fea7b4f5ec039c7ea12a179f93607b901e8580494507a70826"
+      },
+      "lean-version": {
+        "started_utc": "2026-12-22T08:56:03.950126478Z",
+        "ended_utc": "2026-12-22T08:56:03.987930840Z",
+        "exit_status": 0,
+        "stdout_sha256": "cf6e65bfc214882b1c13717aae89d383a03f6bcf5c96dfbae13368cd3e07ff9d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "687d4300bc3f2c1db673f6b7ac0ac3e260c6bef259d4deeb158301c8677a051b"
+      },
+      "frontend": {
+        "started_utc": "2026-12-22T08:56:03.989842758Z",
+        "ended_utc": "2026-12-22T08:56:04.204944231Z",
+        "exit_status": 0,
+        "stdout_sha256": "931f1e664a679af1355a9ca547ac1daef9f7b14137bc7cc21b110b0cc504b5b1",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "b4da8b6d1ccfc0e1f39cff0d289bfdef6d10841b2b4d8f4ea90faddb60f3f1be"
+      },
+      "verdict": {
+        "started_utc": "2026-12-22T08:56:04.207412564Z",
+        "ended_utc": "2026-12-22T08:56:30.583968805Z",
+        "exit_status": 0,
+        "stdout_sha256": "61b73cda11b6b665b9f99f2defd3d3b57f985c865225e942a5bdaa594a503e47",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "d63974a85ec614c771a0cfb6592756f7719b83401882a0292d9983841fc92ce0"
+      },
+      "emit": {
+        "started_utc": "2026-12-22T08:56:30.598683506Z",
+        "ended_utc": "2026-12-22T08:56:30.880380833Z",
+        "exit_status": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "42dcf10dfa8656df364218e65af2b406af62a232c4a9034c3b3ee8103d10425c"
+      },
+      "inventory": {
+        "started_utc": "2026-12-22T08:56:30.881711935Z",
+        "ended_utc": "2026-12-22T08:56:30.915096775Z",
+        "exit_status": 0,
+        "stdout_sha256": "12296bd50990b2367c453e2bbfab1c201ea23c5604ddb57c9f6fa0f0a0338946",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "da943eae86192b459ff633cbf10da36e3fe4ef606936154e3c8a6a41355c47e8"
+      },
+      "direct": {
+        "started_utc": "2026-12-22T08:56:30.917026408Z",
+        "ended_utc": "2026-12-22T08:56:30.987549848Z",
+        "exit_status": 0,
+        "stdout_sha256": "61b73cda11b6b665b9f99f2defd3d3b57f985c865225e942a5bdaa594a503e47",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "0b019de4b89d1634adf28d30c6222466f0c51a4f8fe4b53f925ac8370109721e"
+      }
+    }
+  },
+  "independent": {
+    "scope_exit": 0,
+    "memory_cap_bytes": 6442450944,
+    "memory_swap_max_bytes": 0,
+    "stock_peak_bytes": 108236800,
+    "omit_second_peak_bytes": 74113024,
+    "ignore_bits_32_33_peak_bytes": 90247168,
+    "memory_oom_events": 0,
+    "memory_oom_kill_events": 0,
+    "stock_scope_log_sha256": "867ed4c0ba5a776893a65dab574ce44bc656d8bf9d8de989d26c4448e66bc0f1",
+    "checks": {
+      "bend-version": {
+        "started_utc": "2026-12-22T08:58:39.073819144Z",
+        "ended_utc": "2026-12-22T08:58:39.094468944Z",
+        "exit_status": 0,
+        "stdout_sha256": "bbf5ceed187d70cda14d01380764f583f761b0f3f094584c859f17abfba20eb4",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "b4657690e2cc61bdf5dccf968785cfa938f026764cc2349e6d8c840e5b70f8a6"
+      },
+      "lean-version": {
+        "started_utc": "2026-12-22T08:58:39.096302530Z",
+        "ended_utc": "2026-12-22T08:58:39.126713951Z",
+        "exit_status": 0,
+        "stdout_sha256": "cf6e65bfc214882b1c13717aae89d383a03f6bcf5c96dfbae13368cd3e07ff9d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "1f5e8acacf6f3bbbc3795500ffcb5e78a1963eb979e443cd5c1b98dda1e2262a"
+      },
+      "frontend": {
+        "started_utc": "2026-12-22T08:58:39.128567246Z",
+        "ended_utc": "2026-12-22T08:58:39.317682376Z",
+        "exit_status": 0,
+        "stdout_sha256": "931f1e664a679af1355a9ca547ac1daef9f7b14137bc7cc21b110b0cc504b5b1",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "e5842aaa6ce93c40766947b918bdf706b8051f638882d136853942a889f18c1b"
+      },
+      "verdict": {
+        "started_utc": "2026-12-22T08:58:39.319414757Z",
+        "ended_utc": "2026-12-22T08:58:39.635526726Z",
+        "exit_status": 0,
+        "stdout_sha256": "61b73cda11b6b665b9f99f2defd3d3b57f985c865225e942a5bdaa594a503e47",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "4e9cf26aa292fc53fc7669996d1d360596b92d39cd6045963a4c9393b9daab41"
+      },
+      "emit": {
+        "started_utc": "2026-12-22T08:58:39.637066630Z",
+        "ended_utc": "2026-12-22T08:58:39.881997029Z",
+        "exit_status": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "a858f10b4bb14db1f7f2bac594ede032c3497647514a31f25a30237561962e6b"
+      },
+      "inventory": {
+        "started_utc": "2026-12-22T08:58:39.883094076Z",
+        "ended_utc": "2026-12-22T08:58:39.903808033Z",
+        "exit_status": 0,
+        "stdout_sha256": "bd336bad93535df744c0e8f29dec78efc4d3550ae380b5e4369694e57eced148",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "ae14c82f04b9ba89a3553c9d3b967d5ff5c2f1837f96fd0a9cd59e5455984848"
+      },
+      "direct": {
+        "started_utc": "2026-12-22T08:58:39.910017482Z",
+        "ended_utc": "2026-12-22T08:58:39.968804586Z",
+        "exit_status": 0,
+        "stdout_sha256": "61b73cda11b6b665b9f99f2defd3d3b57f985c865225e942a5bdaa594a503e47",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "32bb33661408dc041476b008851ad1f681cae7436bbb931c2ed1cd98f5fcea1e"
+      }
+    }
+  },
+  "stock": {
+    "bytes": 103019,
+    "sha256": "4b46aa5369f8f043028dbd8de685a4a5e402209f14218be63b42f0bc345c6669",
+    "definitions": 177,
+    "roots": {
+      "low_first_ask_low": {
+        "emitted_name": "statements_3a_low__first__ask__low",
+        "type_sha256": "e15745db299e627ebdee4f56c27aa809f518cf90510c53d342eaf037a0560747",
+        "raw_body_sha256": "3fc92c22d7f35df94e9200cc1e99f464f95ee3a36e8b59dc3c648252d812f00e",
+        "root_sha256": "bf1e5a099328a149f723dd6d8beb8c00c47810125141e8b572fed19b76766391"
+      },
+      "low_first_ask_high": {
+        "emitted_name": "statements_3a_low__first__ask__high",
+        "type_sha256": "18b125a95e89d51d5dc463629f1772aa37332b2958ee8a9b91263c9608f5c693",
+        "raw_body_sha256": "3fc92c22d7f35df94e9200cc1e99f464f95ee3a36e8b59dc3c648252d812f00e",
+        "root_sha256": "6ae921668888dfa906784ca76129a19fcd9c7a12eb7f62c7f6d9839fd8f8f1dd"
+      },
+      "low_first_ask_missing": {
+        "emitted_name": "statements_3a_low__first__ask__missing",
+        "type_sha256": "1b456297ec27f7d7226a493444c5d93d966dd9d69a1f538686e8e0da1183b11a",
+        "raw_body_sha256": "3fc92c22d7f35df94e9200cc1e99f464f95ee3a36e8b59dc3c648252d812f00e",
+        "root_sha256": "a8e1f8b178b376dac7e66a4963bdbc9e3626a47ccc74eb6de76929f73f10db3e"
+      },
+      "high_first_ask_low": {
+        "emitted_name": "statements_3a_high__first__ask__low",
+        "type_sha256": "0004225f0b7c6755465236feca0ee81e6882bce16b8e9093305930644e9f85d6",
+        "raw_body_sha256": "3fc92c22d7f35df94e9200cc1e99f464f95ee3a36e8b59dc3c648252d812f00e",
+        "root_sha256": "02b4de5df184f3efd0552ba77cfaea99d55fa82749c98594f3363710bf3ad2ed"
+      },
+      "high_first_ask_high": {
+        "emitted_name": "statements_3a_high__first__ask__high",
+        "type_sha256": "c1518afd4a203416321dba1a47277df5020ecb2b5346b12f8d93a82548752354",
+        "raw_body_sha256": "3fc92c22d7f35df94e9200cc1e99f464f95ee3a36e8b59dc3c648252d812f00e",
+        "root_sha256": "8daeb67178fd3cd329bb7d0489ff336606d9127226a217414ab5f551ac8dad9d"
+      },
+      "high_first_ask_missing": {
+        "emitted_name": "statements_3a_high__first__ask__missing",
+        "type_sha256": "696ec45d6c4ae33767bea0e3cbe253f0c18c21ace1ba62497e4e63ad942bf769",
+        "raw_body_sha256": "3fc92c22d7f35df94e9200cc1e99f464f95ee3a36e8b59dc3c648252d812f00e",
+        "root_sha256": "72c99ce69d4dc2cbb6e373c7cf09b6b22ab5d85f53121ceb0c065d538eb88adb"
+      }
+    },
+    "author_inventory_sha256": "d9857429e7b10bebecd21e07a41b516ced346df1735eeb64759d194c81866775",
+    "independent_inventory_sha256": "518aa1927a2d160c3aeefe93a9b205475f26063e06752fc1f19f7a0ffe6abbe5",
+    "exact_emitted_bytes_and_all_six_root_types_bodies_match": true
+  },
+  "controls": [
+    {
+      "arm": "omit-second",
+      "fault": "Omit second-row lookup on first-row miss.",
+      "mutated_subject_sha256": "91fb678ac55d664a0407e4df4725ddae843b318be4af47bb9bb3387e73b514ce",
+      "disposable_delta_sha256": "5fae0c4da5e3fa2ce0bf2f7a3c126b1536233d990df48e5ccbc909e920b05322",
+      "disposable_source_manifest_sha256": "b2a93d10885267d3a20a146266c77d23a92986eee2ec10580f21e758e6da05ce",
+      "first_named_rejection": "L.low_first_ask_high (proof.bend:13:3)",
+      "modified_left_side": {
+        "tag": "MissingLink",
+        "request_transition_id": 4294967315,
+        "next_current_tile_id": 23,
+        "selected": null
+      },
+      "literal_right_side": {
+        "tag": "Landed",
+        "selected": {
+          "key_transition_id": 4294967315,
+          "source_tile_id": 23,
+          "destination_tile_id": 61,
+          "travel": "ViaPortal"
+        },
+        "next_current_tile_id": 61
+      },
+      "author": {
+        "scope_exit": 0,
+        "checks": {
+          "frontend": {
+            "started_utc": "2026-12-22T08:56:31.135018169Z",
+            "ended_utc": "2026-12-22T08:56:31.372548485Z",
+            "exit_status": 1,
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "b0c26fdc5dd2fb7528927ee7cc49cc31ec003d247791d10559344795d9d7a79b",
+            "raw_receipt_sha256": "1250eb2acf2c495884ed0bb7f831464a4d759b26d55aae60289958dffa77c242"
+          }
+        }
+      },
+      "independent": {
+        "scope_exit": 0,
+        "scope_log_sha256": "d6e71959773eac9999219a9ce34751f53964695981b8bcb9d701dd6a02432ec2",
+        "checks": {
+          "frontend": {
+            "started_utc": "2026-12-22T08:58:40.127438422Z",
+            "ended_utc": "2026-12-22T08:58:40.286095426Z",
+            "exit_status": 1,
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "b0c26fdc5dd2fb7528927ee7cc49cc31ec003d247791d10559344795d9d7a79b",
+            "raw_receipt_sha256": "24348d6753124fee37c195d0b2d99286301224b0c1717cc9bc6b99444262ccfe"
+          },
+          "decode": {
+            "started_utc": "2026-12-22T08:58:40.287282526Z",
+            "ended_utc": "2026-12-22T08:58:40.304962648Z",
+            "exit_status": 0,
+            "stdout_sha256": "5126b72ddf80fdf1a9cb16c547442b4365402bd54f4ec0cd3ca4035ff30a8cb7",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw_receipt_sha256": "81be409eccd4555a3f3bce1477acb7380fd6173a68045342e477d01bd1a25a00"
+          }
+        }
+      },
+      "diagnostic_equivalence": "Both first named semantic equality rejections; raw stderr byte-identical. No later mutant root is claimed rejected."
+    },
+    {
+      "arm": "ignore-bits-32-33",
+      "fault": "Ignore the two differentiating high bits only in comparison in disposable new adapter; retain original stored row and original settlement.",
+      "mutated_subject_sha256": "210ebad63a8bd407845910c2d83522157c4c2d91c8abec131cb80dc912a13b01",
+      "disposable_delta_sha256": "e62e8207f35e8b6e8ba8231c7a4bf73007bab7f2cddb005f3c1e85cc6e21e188",
+      "disposable_source_manifest_sha256": "2b0e984477500de705e6231b5f066a2191ff057ae832559948a96af4571dc024",
+      "first_named_rejection": "L.low_first_ask_high (proof.bend:13:3)",
+      "modified_left_side": {
+        "tag": "Landed",
+        "selected": {
+          "key_transition_id": 19,
+          "source_tile_id": 23,
+          "destination_tile_id": 7,
+          "travel": "ViaPortal"
+        },
+        "next_current_tile_id": 7
+      },
+      "literal_right_side": {
+        "tag": "Landed",
+        "selected": {
+          "key_transition_id": 4294967315,
+          "source_tile_id": 23,
+          "destination_tile_id": 61,
+          "travel": "ViaPortal"
+        },
+        "next_current_tile_id": 61
+      },
+      "author": {
+        "scope_exit": 0,
+        "checks": {
+          "frontend": {
+            "started_utc": "2026-12-22T08:56:31.534599474Z",
+            "ended_utc": "2026-12-22T08:56:31.770049678Z",
+            "exit_status": 1,
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "8f7f7a2b1c26db3223f3fda696a2ccf661e4e366c794b5322dda57b28be53da0",
+            "raw_receipt_sha256": "abb5c2b18c047f3615bfdf3fde0709af7e9f3ac07a048fb7c390b3197a5ee684"
+          }
+        }
+      },
+      "independent": {
+        "scope_exit": 0,
+        "scope_log_sha256": "240d96f4fc876ab3e4fff165332b009eda7d110842c905f055693166a3a5ef1b",
+        "checks": {
+          "frontend": {
+            "started_utc": "2026-12-22T08:58:40.458469268Z",
+            "ended_utc": "2026-12-22T08:58:40.678460574Z",
+            "exit_status": 1,
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "8f7f7a2b1c26db3223f3fda696a2ccf661e4e366c794b5322dda57b28be53da0",
+            "raw_receipt_sha256": "249f2651b2266de7f1eb9e65fe72c9a68ac5291382d3771ef61f316264ed5552"
+          },
+          "decode": {
+            "started_utc": "2026-12-22T08:58:40.679625605Z",
+            "ended_utc": "2026-12-22T08:58:40.697349216Z",
+            "exit_status": 0,
+            "stdout_sha256": "33aa4b53d078a7ee6fbcf18e15215c12018b7902bc54d23da5e6c3acc3e62f48",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw_receipt_sha256": "f5e121df16b210334d7b62bb902622dfa92c424b41f3752c6107ee746eace8a1"
+          }
+        }
+      },
+      "diagnostic_equivalence": "Both first named semantic equality rejections; raw stderr byte-identical. No later mutant root is claimed rejected."
+    }
+  ],
+  "limitations": "No direct invalid-proof-body control claimed. These two source controls reject actual closed equalities in the frontend; not a parser, setup or timeout result. No proof replay or new source gate is wired into ordinary CI. No signed law or issue closure."
+}
