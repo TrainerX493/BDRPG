@@ -9,4 +9,4 @@
     pinned: - crates/editor-model/Cargo.toml 3ae890d33ac3
 2026-12-18|Prove shared Wall Height history in both models (#216)
     mentions: + verification/typed-height-history-r2/approval/APPROVED-SCOPE-DEPS.tsv: context-only	b44fce3a4cd3af95401e6c9418e608e78fab1c18b58a8df67c50053372e7d9b2
-4 of 137 merges since 2026-12-15 changed the map; {'mentions': 3, 'pinned': 1}
+4 of 137 merges changed the map

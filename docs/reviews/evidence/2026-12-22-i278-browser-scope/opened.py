@@ -1,11 +1,19 @@
-import re,subprocess,sys
+"""List the tracked files that strace logs show being opened.
+
+Usage: python3 -IB opened.py REPOSITORY LOG...
+"""
 from pathlib import Path
-W=str(Path.home()/".cache/bdrpg/worktrees/i278"); t=set(subprocess.run(["git","-C",W,"ls-files"],capture_output=True,text=True).stdout.split("\n"))
-for f in sys.argv[1:]:
-    got=set()
-    for l in open(f,errors="replace"):
-        m=re.search(r'open(?:at)?\((?:AT_FDCWD[^,]*, |\d+[^,]*, )?"([^"]+)"',l)
-        if m and "ENOENT" not in l and "O_DIRECTORY" not in l:
-            p=m[1]; p=p[len(W)+1:] if p.startswith(W+"/") else p
-            if p in t: got.add(p)
-    print(f"{Path(f).name}: {len(got)} tracked files opened"); print("\n".join("  "+x for x in sorted(got)))
+import re
+import subprocess
+import sys
+
+root = str(Path(sys.argv[1]).resolve())
+tracked = set(subprocess.run(["git", "-C", root, "ls-files"], capture_output=True, text=True).stdout.splitlines())
+for log in map(Path, sys.argv[2:]):
+    opened = set()
+    for line in log.read_text(errors="replace").splitlines():
+        path = re.search(r'open(?:at)?\((?:\w+[^,]*, )?"([^"]+)"', line)
+        if path and "ENOENT" not in line:
+            opened.add(path[1].removeprefix(root + "/"))
+    opened &= tracked
+    print(f"{log.name}: {len(opened)} tracked files opened", *(f"  {path}" for path in sorted(opened)), sep="\n")

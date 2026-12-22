@@ -1,29 +1,71 @@
-"""Drop each guard of the classifier in turn; the tests must notice every one."""
-import re, subprocess, sys, shutil
+"""Break tools/browser-scope.py in one way at a time; its tests must notice every one.
+
+Usage: python3 -IB mutate.py REPOSITORY EMPTY_SCRATCH_DIRECTORY
+"""
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-W=Path.home()/".cache/bdrpg/worktrees/i278"; P=Path(__file__).parent/"mut"
-src=(W/"tools/browser-scope.py").read_text()
-muts=[]
-for m in re.finditer(r"^( *)need\(", src, re.M):
-    # replace the statement's condition with True, by a lazily evaluated shim name
-    line=src.count("\n",0,m.start())+1
-    muts.append((line, src[:m.start()]+m[1]+"(lambda *a: None)("+src[m.end():]))
-extra=[('base = parents[0]','base = parents[-1]'),('"--no-renames"','"-M"'),
- ('run["head_sha"] == commit and ',''),
- ('except Exception as error:  # Whatever','except ZeroDivisionError as error:  # Whatever'),
- ('*(["--depth=1"] if shallow else [])','"--depth=1"'),('return row["prediction"] == SKIP and row["browser"] != "success"','return False')]
-for key in ("pinned","root","links","mentions"):
-    extra.append((f'for key in ("pinned", "root", "links", "mentions")', 'for key in ('+", ".join(f'"{k}"' for k in ("pinned","root","links","mentions") if k!=key)+')'))
-for a,b in extra:
-    assert src.count(a)==1,a; muts.append((a+" => "+b, src.replace(a,b)))
-def go(i):
-    d=P/str(i); (d/"tools").mkdir(parents=True,exist_ok=True); (d/"tests").mkdir(exist_ok=True)
-    (d/"tools/browser-scope.py").write_text(muts[i][1]); shutil.copy(W/"tests/browser-scope.py",d/"tests"); shutil.copy(W/"tools/browser-scope.json",d/"tools")
-    r=subprocess.run([sys.executable,"-IB",str(d/"tests/browser-scope.py"),"-f"],capture_output=True,text=True)
-    f=re.findall(r"^(?:FAIL|ERROR): (\S+)",r.stderr,re.M)
-    name=muts[i][0]
-    if isinstance(name,int): name=f"line {name}: "+src.splitlines()[name-1].strip()
-    return f"{'caught by '+f[0] if r.returncode else 'SURVIVED'} | {name}"
-with ThreadPoolExecutor(4) as p:
-    for x in p.map(go,range(len(muts))): print(x,flush=True)
+import re
+import shutil
+import subprocess
+import sys
+
+root, scratch = map(Path, sys.argv[1:])
+source = (root / "tools/browser-scope.py").read_text()
+mutants = []
+# Drop each guard: its arguments are still evaluated, but its condition no longer matters.
+for guard in re.finditer(r"^( *)need\(", source, re.M):
+    line = source.count("\n", 0, guard.start())
+    mutants.append((f"line {line + 1}: {source.splitlines()[line].strip()}",
+                    source[:guard.start()] + guard[1] + "(lambda *a: None)(" + source[guard.end():]))
+
+# Drop each watched file and word, then break one other thing at a time. Most of these are the R1 reviewer's.
+watched = re.search(r"PINNED = \((.*?)\)\n.*?WORDS = \((.*?)\)", source, re.S)
+swaps = [(item, '"-none-"') for item in re.findall(r'"[^"]+"', watched[1] + watched[2])]
+swaps += [
+    ("base = parents[0]", "base = parents[-1]"),
+    ('"--no-renames"', '"-M"'),
+    ('run["head_sha"] == commit and ', ""),
+    (' and run["event"] == "push" and', " and"),
+    ('and run["head_repository"]["full_name"] == repository', ""),
+    ("for run in runs:\n        jobs", "for run in runs[:1]:\n        jobs"),
+    ("<= cutoff", "is not None"),
+    ('old_mode == new_mode == "100644"', "old_mode == new_mode"),
+    ("len(parents) == 2 and ", ""),
+    ('if step["name"] == TEST]\n        need', 'if "playwright" in step["name"]]\n        need'),
+    ('not in ("100644", "100755")', 'in ("120000",)'),
+    ('"-r", "-z", "--raw"', '"-z", "--raw"'),
+    ('repo.git("grep", "-a"', 'repo.git("grep", "-I"'),
+    ("[Path(path).stem for path in allow] + ", "[] + "),
+    ("except Exception as error:  # Whatever", "except ZeroDivisionError as error:  # Whatever"),
+    ('*(["--depth=1"] if shallow else [])', '"--depth=1"'),
+    ('parse_time(row["started_at"]), replay', "datetime.now(timezone.utc), replay"),
+    ('"forced": entry["activity_type"] == "force_push"', '"forced": False'),
+    ('"failure" if "failure" in results else results[-1]', "results[-1]"),
+    ("for attempt in attempts for name in SETUP", "for attempt in attempts[-1:] for name in SETUP"),
+    (" or same.get(None)", ""),
+    ('row["prediction"] == SKIP and row["browser"] == "failure"', "False"),
+]
+keys = ("pinned", "root", "links", "mentions")
+swaps += [(f"for key in {keys!r}:".replace("'", '"'),
+           f"for key in {tuple(k for k in keys if k != key)!r}:".replace("'", '"')) for key in keys]
+for old, new in swaps:
+    assert old in source, old
+    mutants.append((f"{old!r} -> {new!r}", source.replace(old, new, 1)))
+
+
+def run(i):
+    copy = scratch / str(i)
+    (copy / "tools").mkdir(parents=True)
+    (copy / "tests").mkdir()
+    (copy / "tools/browser-scope.py").write_text(mutants[i][1])
+    shutil.copy(root / "tools/browser-scope.json", copy / "tools")
+    shutil.copy(root / "tests/browser-scope.py", copy / "tests")
+    done = subprocess.run([sys.executable, "-IB", str(copy / "tests/browser-scope.py"), "-f"],
+                          capture_output=True, text=True)
+    failed = re.search(r"^(?:FAIL|ERROR): (\S+)", done.stderr, re.M)
+    return f"{f'caught by {failed[1]}' if failed else 'SURVIVED'} | {mutants[i][0]}"
+
+
+with ThreadPoolExecutor(4) as pool:
+    for result in pool.map(run, range(len(mutants))):
+        print(result, flush=True)

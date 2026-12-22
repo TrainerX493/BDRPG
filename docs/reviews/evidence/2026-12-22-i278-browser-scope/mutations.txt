@@ -18,17 +18,50 @@ caught by test_a_missing_or_broken_map_runs | line 188: need(reviewed or replay,
 caught by test_everything_that_reaches_the_browser_step_runs | line 191: need(path in allow, f"{path} is not on the allowlist")
 caught by test_a_changed_mode_runs | line 192: need(status == "M" and old_mode == new_mode == "100644", f"{path} was not simply edited")
 caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | line 195: need(not stale, f"the dependency map needs review ({len(stale)}): {'; '.join(stale[:3])}")
-caught by test_the_checkout_must_be_the_events_clean_commit | line 230: need(repo.git("rev-parse", "HEAD").strip() == event["sha"], "the checkout is not the event's commit")
-caught by test_the_checkout_must_be_the_events_clean_commit | line 231: need(not repo.git("status", "--porcelain", "--untracked-files=all"), "the checkout has changes")
-caught by test_a_run_that_cannot_be_rebuilt_would_run | line 282: need(sha, "the log does not name the tested commit")
-caught by test_a_run_that_cannot_be_rebuilt_would_run | line 288: need(before or branch == "master", "no record of the push")
-caught by test_an_api_failure_runs | base = parents[0] => base = parents[-1]
-caught by test_deleted_and_renamed_documents_run | "--no-renames" => "-M"
-caught by test_the_baseline_must_be_this_branchs_own_push_run | run["head_sha"] == commit and  => 
-caught by test_an_api_failure_runs | except Exception as error:  # Whatever => except ZeroDivisionError as error:  # Whatever
-caught by test_a_full_clone_stays_full | *(["--depth=1"] if shallow else []) => "--depth=1"
-caught by test_a_failure_behind_a_would_skip_is_a_missed_case | return row["prediction"] == SKIP and row["browser"] != "success" => return False
-caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | for key in ("pinned", "root", "links", "mentions") => for key in ("root", "links", "mentions")
-caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | for key in ("pinned", "root", "links", "mentions") => for key in ("pinned", "links", "mentions")
-caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | for key in ("pinned", "root", "links", "mentions") => for key in ("pinned", "root", "mentions")
-caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | for key in ("pinned", "root", "links", "mentions") => for key in ("pinned", "root", "links")
+caught by test_a_push_cannot_approve_its_own_map | line 199: need(default["sha"] == repo.git("rev-parse", f"{sha}:{MAP}").strip(),
+caught by test_the_checkout_must_be_the_events_clean_commit | line 235: need(repo.git("rev-parse", "HEAD").strip() == event["sha"], "the checkout is not the event's commit")
+caught by test_the_checkout_must_be_the_events_clean_commit | line 236: need(not repo.git("status", "--porcelain", "--untracked-files=all"), "the checkout has changes")
+caught by test_a_run_that_cannot_be_rebuilt_would_run | line 292: need(sha, "the log does not name the tested commit")
+caught by test_a_run_that_cannot_be_rebuilt_would_run | line 298: need(before or branch == "master", "no record of the push")
+caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | '".cargo"' -> '"-none-"'
+caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | '".github/workflows/verify.yml"' -> '"-none-"'
+caught by test_every_watched_file_and_word_is_watched | '"Cargo.lock"' -> '"-none-"'
+caught by test_every_watched_file_and_word_is_watched | '"Cargo.toml"' -> '"-none-"'
+caught by test_every_watched_file_and_word_is_watched | '"crates/editor-model/Cargo.toml"' -> '"-none-"'
+caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | '"editor/build.py"' -> '"-none-"'
+caught by test_every_watched_file_and_word_is_watched | '"package.json"' -> '"-none-"'
+caught by test_every_watched_file_and_word_is_watched | '"package-lock.json"' -> '"-none-"'
+caught by test_every_watched_file_and_word_is_watched | '"playwright.config.mjs"' -> '"-none-"'
+caught by test_every_watched_file_and_word_is_watched | '"rust-toolchain.toml"' -> '"-none-"'
+caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | '"tests/browser"' -> '"-none-"'
+caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | '"Passage Workshop"' -> '"-none-"'
+caught by test_every_watched_file_and_word_is_watched | '"editor/build"' -> '"-none-"'
+caught by test_every_watched_file_and_word_is_watched | '"playwright"' -> '"-none-"'
+caught by test_every_watched_file_and_word_is_watched | '"npm "' -> '"-none-"'
+caught by test_every_watched_file_and_word_is_watched | '"npx "' -> '"-none-"'
+caught by test_an_api_failure_runs | 'base = parents[0]' -> 'base = parents[-1]'
+caught by test_deleted_and_renamed_documents_run | '"--no-renames"' -> '"-M"'
+caught by test_the_baseline_must_be_this_branchs_own_push_run | 'run["head_sha"] == commit and ' -> ''
+caught by test_the_baseline_must_be_this_branchs_own_push_run | ' and run["event"] == "push" and' -> ' and'
+caught by test_the_baseline_must_be_this_branchs_own_push_run | 'and run["head_repository"]["full_name"] == repository' -> ''
+caught by test_one_bad_run_of_the_baseline_is_enough_to_run | 'for run in runs:\n        jobs' -> 'for run in runs[:1]:\n        jobs'
+caught by test_the_baseline_must_have_finished_and_passed | '<= cutoff' -> 'is not None'
+caught by test_a_changed_mode_runs | 'old_mode == new_mode == "100644"' -> 'old_mode == new_mode'
+caught by test_a_pull_request_must_be_tested_as_its_own_merge_into_master | 'len(parents) == 2 and ' -> ''
+caught by test_the_baseline_must_have_run_the_browser_tests | 'if step["name"] == TEST]\n        need' -> 'if "playwright" in step["name"]]\n        need'
+caught by test_a_submodule_needs_review | 'not in ("100644", "100755")' -> 'in ("120000",)'
+caught by test_an_api_failure_runs | '"-r", "-z", "--raw"' -> '"-z", "--raw"'
+caught by test_every_watched_file_and_word_is_watched | 'repo.git("grep", "-a"' -> 'repo.git("grep", "-I"'
+caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | '[Path(path).stem for path in allow] + ' -> '[] + '
+caught by test_an_api_failure_runs | 'except Exception as error:  # Whatever' -> 'except ZeroDivisionError as error:  # Whatever'
+caught by test_a_full_clone_stays_full | '*(["--depth=1"] if shallow else [])' -> '"--depth=1"'
+caught by test_a_replay_uses_what_was_known_when_the_job_started | 'parse_time(row["started_at"]), replay' -> 'datetime.now(timezone.utc), replay'
+caught by test_the_activity_log_is_read_back_to_the_oldest_run | '"forced": entry["activity_type"] == "force_push"' -> '"forced": False'
+caught by test_failures_that_a_retry_fixed_still_count | '"failure" if "failure" in results else results[-1]' -> 'results[-1]'
+caught by test_failures_that_a_retry_fixed_still_count | 'for attempt in attempts for name in SETUP' -> 'for attempt in attempts[-1:] for name in SETUP'
+caught by test_a_live_prediction_without_a_commit_is_kept | ' or same.get(None)' -> ''
+caught by test_a_failure_behind_a_would_skip_is_a_missed_case | 'row["prediction"] == SKIP and row["browser"] == "failure"' -> 'False'
+caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | 'for key in ("pinned", "root", "links", "mentions"):' -> 'for key in ("root", "links", "mentions"):'
+caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | 'for key in ("pinned", "root", "links", "mentions"):' -> 'for key in ("pinned", "links", "mentions"):'
+caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | 'for key in ("pinned", "root", "links", "mentions"):' -> 'for key in ("pinned", "root", "mentions"):'
+caught by test_a_merged_change_to_how_the_browser_step_works_needs_review | 'for key in ("pinned", "root", "links", "mentions"):' -> 'for key in ("pinned", "root", "links"):'

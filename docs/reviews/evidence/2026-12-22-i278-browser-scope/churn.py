@@ -1,17 +1,25 @@
-"""How often merges to master would have made the reviewed map stale, and why."""
-import importlib.util, subprocess, collections
+"""Which merges to master since 2026-12-15 would have needed a review of the dependency map.
+
+Usage: python3 -IB churn.py REPOSITORY
+"""
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
-W=Path.home()/".cache/bdrpg/worktrees/i278"
-s=importlib.util.spec_from_file_location("bs",W/"tools/browser-scope.py"); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)
+import importlib.util
 import json
-allow=json.loads((W/m.MAP).read_text())["allow"]; repo=m.Repo(Path("/home/claude/bdrpg"))
-cs=repo.git("log","--first-parent","--format=%H|%cs|%s","--since=2026-12-15","94bec43d36a820d0350b43664aea9155e2a96576").strip().split("\n")
-with ThreadPoolExecutor(4) as p: maps=list(p.map(lambda c:m.current_map(repo,c.split("|")[0],allow),cs))
-n=0; why=collections.Counter()
-for i in range(len(cs)-1):
-    d=m.map_changes(maps[i+1],maps[i])
-    if d:
-        n+=1; print(cs[i].split("|",1)[1][:90]); [print("   ",x[:160]) for x in d[:6]]
-        why.update({x.split(":")[0] for x in d})
-print(f"{n} of {len(cs)-1} merges since 2026-12-15 changed the map; {dict(why)}")
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1])
+spec = importlib.util.spec_from_file_location("browser_scope", root / "tools/browser-scope.py")
+scope = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(scope)
+repo, allow = scope.Repo(root), json.loads((root / scope.MAP).read_text())["allow"]
+commits = repo.git("log", "--first-parent", "--format=%H|%cs|%s", "--since=2026-12-15",
+                   "94bec43d36a820d0350b43664aea9155e2a96576").splitlines()
+with ThreadPoolExecutor(4) as pool:
+    maps = list(pool.map(lambda commit: scope.current_map(repo, commit.split("|")[0], allow), commits))
+stale = 0
+for commit, new, old in zip(commits, maps, maps[1:]):
+    if changes := scope.map_changes(old, new):
+        stale += 1
+        print(commit.split("|", 1)[1][:90], *(f"    {change[:160]}" for change in changes), sep="\n")
+print(f"{stale} of {len(commits) - 1} merges changed the map")
