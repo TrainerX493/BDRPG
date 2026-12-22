@@ -1,0 +1,341 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 1,
+  "last_map_id": 5,
+  "maps": [
+    {
+      "id": 1,
+      "name": "Steps 0-0.3-1.0",
+      "cardinal_version": 3,
+      "records": {
+        "floors": [
+          [
+            11,
+            {
+              "x": 0,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            37,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 30
+            }
+          ],
+          [
+            92,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 100
+            }
+          ]
+        ],
+        "boundaries": [],
+        "transitions": [],
+        "start": 11,
+        "spatial": {
+          "allocations": {
+            "nodes": 92,
+            "boundaries": null,
+            "transitions": null
+          },
+          "dimensions": {
+            "cell_mm": 2000,
+            "wall_height_mm": 3000,
+            "wall_thickness_mm": 200,
+            "elevation_mm": 250,
+            "door_width_mm": 1200,
+            "door_height_mm": 2200,
+            "step_mm": 250,
+            "eye_mm": 1650,
+            "body_height_mm": 1800,
+            "body_width_mm": 500,
+            "tread_min_mm": 150
+          },
+          "exterior_walls": true,
+          "stair_runs": [],
+          "layout": {
+            "subdivisions": 4,
+            "last_surface_id": 0,
+            "last_anchor_id": 0,
+            "surfaces": [],
+            "anchors": []
+          },
+          "smooth_uphill": []
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 2,
+      "name": "Ramps 0-0.3-1.0",
+      "cardinal_version": 3,
+      "records": {
+        "floors": [
+          [
+            111,
+            {
+              "x": 0,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            137,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 30
+            }
+          ],
+          [
+            192,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 100
+            }
+          ]
+        ],
+        "boundaries": [],
+        "transitions": [],
+        "start": 111,
+        "spatial": {
+          "allocations": {
+            "nodes": 192,
+            "boundaries": null,
+            "transitions": null
+          },
+          "dimensions": {
+            "cell_mm": 2000,
+            "wall_height_mm": 3000,
+            "wall_thickness_mm": 200,
+            "elevation_mm": 250,
+            "door_width_mm": 1200,
+            "door_height_mm": 2200,
+            "step_mm": 250,
+            "eye_mm": 1650,
+            "body_height_mm": 1800,
+            "body_width_mm": 500,
+            "tread_min_mm": 150
+          },
+          "exterior_walls": true,
+          "stair_runs": [],
+          "layout": {
+            "subdivisions": 4,
+            "last_surface_id": 0,
+            "last_anchor_id": 0,
+            "surfaces": [],
+            "anchors": []
+          },
+          "smooth_uphill": [
+            111,
+            137
+          ]
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 3,
+      "name": "Steps 0-0.7-1.0",
+      "cardinal_version": 3,
+      "records": {
+        "floors": [
+          [
+            211,
+            {
+              "x": 0,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            237,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 70
+            }
+          ],
+          [
+            292,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 100
+            }
+          ]
+        ],
+        "boundaries": [],
+        "transitions": [],
+        "start": 211,
+        "spatial": {
+          "allocations": {
+            "nodes": 292,
+            "boundaries": null,
+            "transitions": null
+          },
+          "dimensions": {
+            "cell_mm": 2000,
+            "wall_height_mm": 3000,
+            "wall_thickness_mm": 200,
+            "elevation_mm": 250,
+            "door_width_mm": 1200,
+            "door_height_mm": 2200,
+            "step_mm": 250,
+            "eye_mm": 1650,
+            "body_height_mm": 1800,
+            "body_width_mm": 500,
+            "tread_min_mm": 150
+          },
+          "exterior_walls": true,
+          "stair_runs": [],
+          "layout": {
+            "subdivisions": 4,
+            "last_surface_id": 0,
+            "last_anchor_id": 0,
+            "surfaces": [],
+            "anchors": []
+          },
+          "smooth_uphill": []
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 4,
+      "name": "Ramps 0-0.7-1.0",
+      "cardinal_version": 3,
+      "records": {
+        "floors": [
+          [
+            311,
+            {
+              "x": 0,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            337,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 70
+            }
+          ],
+          [
+            392,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 100
+            }
+          ]
+        ],
+        "boundaries": [],
+        "transitions": [],
+        "start": 311,
+        "spatial": {
+          "allocations": {
+            "nodes": 392,
+            "boundaries": null,
+            "transitions": null
+          },
+          "dimensions": {
+            "cell_mm": 2000,
+            "wall_height_mm": 3000,
+            "wall_thickness_mm": 200,
+            "elevation_mm": 250,
+            "door_width_mm": 1200,
+            "door_height_mm": 2200,
+            "step_mm": 250,
+            "eye_mm": 1650,
+            "body_height_mm": 1800,
+            "body_width_mm": 500,
+            "tread_min_mm": 150
+          },
+          "exterior_walls": true,
+          "stair_runs": [],
+          "layout": {
+            "subdivisions": 4,
+            "last_surface_id": 0,
+            "last_anchor_id": 0,
+            "surfaces": [],
+            "anchors": []
+          },
+          "smooth_uphill": [
+            311,
+            337
+          ]
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 5,
+      "name": "Direct 0-1.0 (no link)",
+      "cardinal_version": 3,
+      "records": {
+        "floors": [
+          [
+            411,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            492,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 100
+            }
+          ]
+        ],
+        "boundaries": [],
+        "transitions": [],
+        "start": 411,
+        "spatial": {
+          "allocations": {
+            "nodes": 492,
+            "boundaries": null,
+            "transitions": null
+          },
+          "dimensions": {
+            "cell_mm": 2000,
+            "wall_height_mm": 3000,
+            "wall_thickness_mm": 200,
+            "elevation_mm": 250,
+            "door_width_mm": 1200,
+            "door_height_mm": 2200,
+            "step_mm": 250,
+            "eye_mm": 1650,
+            "body_height_mm": 1800,
+            "body_width_mm": 500,
+            "tread_min_mm": 150
+          },
+          "exterior_walls": false,
+          "stair_runs": [],
+          "layout": {
+            "subdivisions": 4,
+            "last_surface_id": 0,
+            "last_anchor_id": 0,
+            "surfaces": [],
+            "anchors": []
+          },
+          "smooth_uphill": []
+        }
+      },
+      "metadata": null
+    }
+  ],
+  "metadata": null
+}

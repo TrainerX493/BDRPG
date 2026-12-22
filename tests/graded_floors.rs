@@ -110,7 +110,8 @@ fn odd_increment_uses_exact_reach_and_clearance_before_permission() {
             Edit::SetStart(Some(A)),
         ])
         .unwrap();
-    let compiled = map.compile();
+    // The physical 250 mm limit cuts between 9 and 10 ticks at this increment.
+    let compiled = map.compile_with_ordinary_step_mm(250);
     assert_eq!(
         compiled.traversal(LinkId::Neighbor(A, B)),
         Some(&Traversal::Walk)
@@ -118,7 +119,7 @@ fn odd_increment_uses_exact_reach_and_clearance_before_permission() {
     assert!(!compiled.links().contains_key(&LinkId::Neighbor(A, C)));
     let roof = NodeId(99);
     let sheltered = map.edited(&[Edit::Paint(roof, cell(0, 0, 41))]).unwrap();
-    let clear = sheltered.compile();
+    let clear = sheltered.compile_with_ordinary_step_mm(250);
     let mut player = clear.try_preview().unwrap();
     let cause = Obstruction::Surface(bdrpg::layout::SurfaceRef::Floor(roof));
     assert_eq!(
@@ -529,7 +530,7 @@ fn stepped_fronts_belong_only_to_clear_unambiguous_ordinary_rises() {
     let obstructed = base
         .edited(&[Edit::Paint(extra, cell(0, 2, 72))])
         .unwrap()
-        .compile();
+        .compile_with_ordinary_step_mm(250);
     assert!(matches!(
         obstructed.traversal(LinkId::Neighbor(A, B)),
         Some(Traversal::Blocked(_))

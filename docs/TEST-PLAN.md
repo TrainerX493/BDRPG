@@ -26,6 +26,8 @@ Run legacy brush, auto-step and bend-follow cases against the workshop. Before P
 
 ## Ordinary graded floors
 
+- For #126, paint adjacent Tiles at 0.0 → 0.3 → 1.0 and 0.0 → 0.7 → 1.0. In both Steps and Ramps, verify one ordinary move per neighboring Tile Space, the same route in reverse, and correct appearance. A direct 0.0 → 0.71 or 0.0 → 1.0 must not admit a neighbor. Preview explains the elevation limit in that direction, retains the wall-contact cue if Auto Wall fills the side, names the painted blocking wall if one is present, and leaves missing-space or clearance reasons unchanged. Check Auto Wall on the joining and refused sides, an explicit painted wall, and physically blocked headroom. Separately verify the documented lower physical allowance fixture for actual ramp-side transfers; it is not the native graph default. Preserve the existing marked Lantern Abbey stair route until #286 replacement is ready.
+
 Unless a case says otherwise, turn on **Exact height** in Brushes before typing or dragging a height between tenths, such as 0.04, −1.17, 0.56 or 0.06.
 
 - With Exact height off, type 0.45 and press Enter or click the map: expect the tenths hint, no edit and the old height. Turn Exact height on, retype 0.45 and paint. While the brush is at 0.45, the checkbox stays on and disabled until a tenth is chosen. Drag and Up or Down in tenths must stay on whole tenths. Shrink the left column to its minimum and check that the checkbox stays clear of the Brushes title. Open a saved copy with 0.45 floors, paint at 0.4 beside them and save: the 0.45 floors keep their exact stored height. Switching projects turns Exact height off.

@@ -304,11 +304,11 @@ fn an_overhead_flight_can_block_the_ramp_without_being_changed_or_suppressing_it
     for lift in [7, 8, 9] {
         for backwards in [false, true] {
             let base = with_flight(D, lift, backwards);
-            let original = base.compile();
+            let original = base.compile_with_ordinary_step_mm(250);
             let revised = base
                 .edited(&[Edit::SetSmoothUphill(A, true)])
                 .unwrap()
-                .compile();
+                .compile_with_ordinary_step_mm(250);
             assert_eq!(
                 revised.smooth_uphill_status(A),
                 Some(SmoothUphillStatus::Inferred)
@@ -318,6 +318,30 @@ fn an_overhead_flight_can_block_the_ramp_without_being_changed_or_suppressing_it
                 revised.traversal(LinkId::Transition(FLIGHT)),
                 Some(&Traversal::Stair)
             );
+            // Separately exercise the current default. At lift 7 or 8, the
+            // other painted rise is 0.6 or 0.7 on the toolbar. It makes the
+            // ramp ambiguous, without changing the authored flight. At lift 9
+            // that rise is outside the allowance and the ramp is inferred.
+            let ordinary = base
+                .edited(&[Edit::SetSmoothUphill(A, true)])
+                .unwrap()
+                .compile();
+            let stair = LinkId::Transition(FLIGHT);
+            assert_eq!(ordinary.stair_flight(FLIGHT), original.stair_flight(FLIGHT));
+            assert_eq!(ordinary.traversal(stair), original.traversal(stair));
+            if lift <= 8 {
+                assert!(ordinary.links().contains_key(&LinkId::Neighbor(A, C)));
+                assert_eq!(
+                    ordinary.smooth_uphill_status(A),
+                    Some(SmoothUphillStatus::MultipleRises)
+                );
+            } else {
+                assert!(!ordinary.links().contains_key(&LinkId::Neighbor(A, C)));
+                assert_eq!(
+                    ordinary.smooth_uphill_status(A),
+                    Some(SmoothUphillStatus::Inferred)
+                );
+            }
             for (a, b) in [(A, B), (B, A)] {
                 let expected = if lift == 7 {
                     Traversal::Blocked(Obstruction::StairTread(FLIGHT))

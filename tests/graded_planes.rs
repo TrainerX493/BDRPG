@@ -157,7 +157,8 @@ fn a_thin_profile_preserves_an_underpass_and_still_checks_actual_headroom() {
                 Edit::Paint(entrance, cell(1, -1, ticks)),
             ])
             .unwrap();
-        let map = dungeon.compile();
+        // The original underpass fixture isolates the old narrow graph policy.
+        let map = dungeon.compile_with_ordinary_step_mm(250);
         let link = LinkId::Neighbor(entrance, below);
         let y = map.dimensions().height(level(ticks));
         assert_eq!(map.standing_center(below).unwrap(), [3.0, y, 1.0]);
