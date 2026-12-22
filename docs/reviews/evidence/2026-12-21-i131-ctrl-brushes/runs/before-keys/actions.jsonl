@@ -1,0 +1,24 @@
+{"ns": 2209375907655, "event": "start", "pid": 7721, "argv": ["/usr/bin/sway", "-c", "/root/.cache/bdrpg/probe-i131/sway.conf"]}
+{"ns": 2209431808032, "event": "start", "pid": 7725, "argv": ["/root/.cache/bdrpg/probe-i131/editor-before", "/root/.cache/bdrpg/probe-i131/runs/before-keys/project", "--map", "7", "--scale", "1"]}
+{"ns": 2211484312351, "event": "capture", "name": "0-start", "sha256": "fc39abea50cf69598eb0885b2ea1efb67cb90d3220fa7333cb8170ff760ecc0a"}
+{"ns": 2211492838129, "event": "key", "key": "W", "ctrl": false, "shift": false}
+{"ns": 2212072984254, "event": "capture", "name": "1-plain-W", "sha256": "12e0a85b3372741ccbd2f51763efff3497d69a4b3cf0ce550c4f63e2ffc9a1d4"}
+{"ns": 2212084134802, "event": "key", "key": "W", "ctrl": true, "shift": false}
+{"ns": 2212601175503, "event": "capture", "name": "2-ctrl-W", "sha256": "12e0a85b3372741ccbd2f51763efff3497d69a4b3cf0ce550c4f63e2ffc9a1d4"}
+{"ns": 2212610206001, "event": "key", "key": "D", "ctrl": true, "shift": true}
+{"ns": 2213124937911, "event": "capture", "name": "3-ctrl-shift-D", "sha256": "12e0a85b3372741ccbd2f51763efff3497d69a4b3cf0ce550c4f63e2ffc9a1d4"}
+{"ns": 2213133629691, "event": "key", "key": "D", "ctrl": true, "shift": false}
+{"ns": 2213644368911, "event": "capture", "name": "4-ctrl-D", "sha256": "12e0a85b3372741ccbd2f51763efff3497d69a4b3cf0ce550c4f63e2ffc9a1d4"}
+{"ns": 2213652776451, "event": "click", "at": [383, 34]}
+{"ns": 2214752430289, "event": "capture", "name": "5-elevation-focused", "sha256": "0a254c5e8fc6de1b6e6cfd4cc9613aeaaf5cb3c04590e5e7b60819212d8d85b3"}
+{"ns": 2214763628813, "event": "key", "key": "B", "ctrl": true, "shift": false}
+{"ns": 2215322865544, "event": "capture", "name": "6-ctrl-B-in-field", "sha256": "0a254c5e8fc6de1b6e6cfd4cc9613aeaaf5cb3c04590e5e7b60819212d8d85b3"}
+{"ns": 2215332185292, "event": "key", "key": "Escape", "ctrl": false, "shift": false}
+{"ns": 2216034711363, "event": "key", "key": "B", "ctrl": true, "shift": false}
+{"ns": 2216566406139, "event": "capture", "name": "7-ctrl-B-after-escape", "sha256": "5cf89e1893a9b6988bd9011cd148bc9e5d2f600fd572e41d4376407d76ea4885"}
+{"ns": 2216575637089, "event": "click", "at": [53, 11]}
+{"ns": 2217613703688, "event": "capture", "name": "8-edit-menu", "sha256": "d0786e5114c55d553a3239e1bb67843330a057cd123622f6e4088aebf6ffffad"}
+{"ns": 2217627770833, "event": "click", "at": [82, 252]}
+{"ns": 2218645431202, "event": "capture", "name": "9-shortcuts-dialog", "sha256": "85725fd4e11d7479e405fb56913fa905324ab1ec8213c6be0b82e0c6e2eed0b2"}
+{"ns": 2218688527941, "event": "reaped", "pid": 7725, "status": -15}
+{"ns": 2218692043297, "event": "reaped", "pid": 7721, "status": 0}

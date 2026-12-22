@@ -1429,6 +1429,7 @@ mod tests {
                 (Key::Num1, "1", true, false),
             ] {
                 let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+                h.state_mut().keymap.plain_brush_letters();
                 if rebind {
                     h.state_mut().keymap = Keymap::from_path(Ok(bindings.clone()), root.path());
                     assert_eq!(
@@ -1643,6 +1644,7 @@ mod tests {
         let root = find_fixture();
         for scale in [1., 1.5] {
             let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+            h.state_mut().keymap.plain_brush_letters();
             let field = h.get_by_role(Role::TextInput).rect();
             let caption = h.get_by_label("Open map 1 · Archive").rect().center();
             click_at(&mut h, field.center());
@@ -1675,6 +1677,7 @@ mod tests {
         for scale in [1., 1.5] {
             for menu in [false, true] {
                 let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+                h.state_mut().keymap.plain_brush_letters();
                 if menu {
                     h.get_by_label("Tile Space #2   (1, 0)").click_secondary();
                     h.run();
@@ -1701,6 +1704,7 @@ mod tests {
         for scale in [1., 1.5] {
             for tab in [false, true] {
                 let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+                h.state_mut().keymap.plain_brush_letters();
                 h.state_mut().open_from_list(MapId(2));
                 h.state_mut().open_from_list(MapId(1));
                 h.run();
@@ -1766,6 +1770,7 @@ mod tests {
                 "collapsed",
             ] {
                 let mut h = workspace(Session::open(root.path(), None).unwrap(), scale);
+                h.state_mut().keymap.plain_brush_letters();
                 let field = h.get_by_role(Role::TextInput).rect().center();
                 let caption = h.get_by_label("Open map 1 · Archive").rect().center();
                 let mut events = match case {
@@ -2193,7 +2198,7 @@ mod tests {
             h.get_by_label("Outliner").click();
             h.run();
             assert_details_visible(&h, door, panel);
-            h.key_press(egui::Key::F);
+            h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::F);
             h.run();
             assert!(!h.state().canvas.inspection.picking);
             let (frame, view) = h.state().canvas.drawn.unwrap();

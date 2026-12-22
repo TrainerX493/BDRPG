@@ -256,3 +256,37 @@ fn a_click_elsewhere_in_a_slow_frame_never_presses_a_shortcuts_button() {
     pointer(&mut h, cancel, false);
     assert!(h.state().dialog.is_none());
 }
+
+#[test]
+fn save_shortcuts_is_offered_after_a_load_change_and_clears_its_notice() {
+    use egui_kittest::kittest::NodeT;
+    use std::fs;
+    for old in [true, false] {
+        let root = tempfile::tempdir().unwrap();
+        let dir = root.path().join("config/bdrpg");
+        fs::create_dir_all(&dir).unwrap();
+        if old {
+            fs::write(dir.join("shortcuts.conf"), "Floor=F\nWall=W\n").unwrap();
+        }
+        let (mut h, _) = harness(root.path());
+        assert_eq!(h.state().message.is_some(), old);
+        let draft = h.state().keymap.edit();
+        h.state_mut().ask(Dialog::Shortcuts(draft));
+        h.run();
+        let disabled = h
+            .get_by_role_and_label(Role::Button, "Save shortcuts")
+            .accesskit_node()
+            .is_disabled();
+        assert_eq!(disabled, !old, "old file: {old}");
+        if old {
+            let save = button(&h, "Save shortcuts").center();
+            pointer(&mut h, save, true);
+            pointer(&mut h, save, false);
+            assert!(h.state().dialog.is_none());
+            assert!(h.state().message.is_none());
+            let saved = fs::read_to_string(dir.join("shortcuts.conf")).unwrap();
+            assert!(saved.contains("Floor=Ctrl+F\n") && saved.contains("Wall=Ctrl+W\n"));
+            assert!(dir.join("shortcuts.format").is_file());
+        }
+    }
+}

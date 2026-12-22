@@ -1,0 +1,13 @@
+{"ns": 1874532553384, "event": "start", "pid": 3992, "argv": ["/usr/bin/sway", "-c", "/root/.cache/bdrpg/probe-i131/sway.conf"]}
+{"ns": 1874596396181, "event": "start", "pid": 3996, "argv": ["/root/.cache/bdrpg/probe-i131/editor-after", "/root/.cache/bdrpg/probe-i131/runs/after-old-file/project", "--map", "7", "--scale", "1"]}
+{"ns": 1877249955023, "event": "capture", "name": "0-start-notice", "sha256": "f97c94166a197ef2e2159f2eb2d2d62c4dd2ef865cf95f1d2a9b38b065ead4c8"}
+{"ns": 1877259626527, "event": "key", "key": "W", "ctrl": true, "shift": false}
+{"ns": 1878083161394, "event": "capture", "name": "1-ctrl-W", "sha256": "cdda76c372c40b6df0721b59009176fc97a2a315b3e64d0f6d47d0b255ef58e8"}
+{"ns": 1878093311019, "event": "key", "key": "F", "ctrl": false, "shift": false}
+{"ns": 1878903950390, "event": "capture", "name": "2-plain-F", "sha256": "f97c94166a197ef2e2159f2eb2d2d62c4dd2ef865cf95f1d2a9b38b065ead4c8"}
+{"ns": 1878916841877, "event": "key", "key": "F", "ctrl": true, "shift": false}
+{"ns": 1879800487021, "event": "capture", "name": "3-ctrl-F-palette", "sha256": "8781a4d9b0698cffd3471a15e9b168d2590c36901d6db382052e1e8ba44eb2a1"}
+{"ns": 1879814359919, "event": "hover", "at": [667, 349]}
+{"ns": 1881544533860, "event": "capture", "name": "4-palette-wall-tooltip", "sha256": "e7bf7965be85f0721523099e6018b3736e5970cb4e5134095e21ed896feb2c00"}
+{"ns": 1881632119661, "event": "reaped", "pid": 3996, "status": -15}
+{"ns": 1881635475944, "event": "reaped", "pid": 3992, "status": 0}

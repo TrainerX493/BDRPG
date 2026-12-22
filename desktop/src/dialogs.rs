@@ -535,6 +535,12 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
             ) {
                 editor.dialog = Some(Dialog::Shortcuts(draft));
             }
+            // A save answers the notice from loading the file.
+            if let Some(stale) = editor.keymap.saved_over.take() {
+                if editor.message.as_ref() == Some(&stale) {
+                    editor.message = None;
+                }
+            }
         }
         Dialog::ChooseFolder(purpose) => {
             let task = start_picker(parent.cloned(), editor, purpose);
