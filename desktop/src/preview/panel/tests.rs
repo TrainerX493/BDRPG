@@ -1110,7 +1110,7 @@ fn teleport_snaps_a_frozen_run_or_turn_to_the_committed_heading() {
             assert_eq!(walk.player.node, NodeId(3));
             assert_eq!(walk.pose, expected);
             assert_eq!(walk.view.image.as_ref().unwrap().0, expected);
-            assert!(walk.motion.is_none() && !walk.run_held);
+            assert!(walk.motion.is_none() && walk.held.is_none());
         }
     }
 }
@@ -1341,6 +1341,7 @@ fn wall_contact_nudges_only_the_camera_then_returns_exactly() {
         let returning = walk.camera(0.12);
         assert!((returning.eye[2] - anchor.eye[2] - sign * 0.045).abs() < 1e-9);
         assert_eq!(walk.camera(0.18), anchor);
+        assert_eq!(walk.camera(0.48), anchor);
         assert!(walk.bump.is_none());
         assert_eq!(walk.blocked.as_deref(), Some(reason));
         assert_eq!(walk.player, player);
@@ -1397,21 +1398,39 @@ fn assert_refusal_cue(
     assert_eq!(walk.blocked.as_deref(), Some(reason));
     assert_eq!(walk.player, player);
     assert_eq!(walk.pose, anchor);
-    assert!(!walk.run_held && walk.motion.is_none());
+    let holds = (control != Control::Back).then_some(control);
+    assert!(walk.held == holds && walk.motion.is_none());
     assert_eq!(walk.camera(0.), anchor);
-    let peak = walk.camera(0.06);
+    // Running shortens the nudge to fit its step.
+    let peak = walk.camera(if control == Control::Run { 0.04 } else { 0.06 });
     assert_eq!(peak.yaw, anchor.yaw);
     for (axis, sign) in direction.into_iter().enumerate() {
         assert!((peak.eye[axis] - anchor.eye[axis] - sign * old_reach * 1.5).abs() < 1e-9);
     }
-    assert_eq!(walk.camera(0.19), anchor);
+    // Holding on mid-nudge doesn't restart it.
+    play.hold(session, holds);
+    assert_ne!(play.walk.as_mut().unwrap().camera(0.1), anchor);
+    let walk = play.walk.as_mut().unwrap();
+    assert_eq!(walk.camera(0.24), anchor);
+    assert!(walk.bump.is_none());
     assert_eq!(walk.pose, anchor);
     assert_eq!(walk.blocked.as_deref(), Some(reason));
+    play.hold(session, holds);
+    let walk = play.walk.as_mut().unwrap();
+    assert_eq!(
+        walk.bump.is_some(),
+        holds.is_some(),
+        "only a held key repeats"
+    );
+    assert_eq!((walk.player, walk.camera(1.)), (player, anchor));
+    play.hold(session, None);
+    let walk = play.walk.as_mut().unwrap();
+    assert_eq!(walk.camera(1.24), anchor);
     for _ in 0..4 {
-        play.hold_run(session, true);
+        play.hold(session, None);
+        play.hold(session, holds);
     }
     assert!(play.walk.as_ref().unwrap().bump.is_none());
-    play.hold_run(session, false);
     play.command(session, control);
     let walk = play.walk.as_ref().unwrap();
     assert!(
@@ -1436,7 +1455,7 @@ fn open_cue_corridor(root: &Path, start: NodeId) -> Editor {
 }
 
 #[test]
-fn successful_run_stops_and_pulses_once_at_a_missing_route() {
+fn a_held_run_nudges_at_a_missing_route_until_released() {
     let root = tempfile::tempdir().unwrap();
     let e = open_cue_corridor(root.path(), NodeId(8));
     let session = &e.session;
@@ -1445,22 +1464,25 @@ fn successful_run_stops_and_pulses_once_at_a_missing_route() {
     play.command(session, Control::Run);
     let walk = play.walk.as_mut().unwrap();
     assert_eq!(walk.player.node, NodeId(10));
-    assert!(walk.run_held);
+    assert!(walk.held == Some(Control::Run));
     walk.advance(0.);
     walk.advance(1.);
     let arrived = walk.pose;
 
-    play.hold_run(session, true);
+    play.hold(session, Some(Control::Run));
     let walk = play.walk.as_mut().unwrap();
     assert_eq!(walk.blocked.as_deref(), Some("North: no path this way"));
-    assert!(!walk.run_held);
-    assert!(walk.bump.is_some());
-    assert_eq!(walk.camera(1.), arrived);
-    assert!(walk.camera(1.06).eye[2] < arrived.eye[2]);
-    assert_eq!(walk.camera(1.19), arrived);
-    for _ in 0..4 {
-        play.hold_run(session, true);
+    assert!(walk.held == Some(Control::Run));
+    for start in [1., 2., 3.] {
+        play.hold(session, Some(Control::Run));
+        let walk = play.walk.as_mut().unwrap();
+        assert_eq!(walk.camera(start), arrived);
+        assert!(walk.camera(start + 0.04).eye[2] < arrived.eye[2]);
+        assert_eq!(walk.camera(start + 0.13), arrived);
+        assert!(walk.bump.is_none());
     }
+    play.hold(session, None);
+    play.hold(session, Some(Control::Run));
     let walk = play.walk.as_ref().unwrap();
     assert!(walk.bump.is_none() && walk.motion.is_none());
     assert_eq!(walk.player.node, NodeId(10));

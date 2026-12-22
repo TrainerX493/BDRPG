@@ -202,7 +202,8 @@ enum Modifier {
 pub(crate) struct HeldKeys {
     modifiers: Vec<(KeyCode, Modifier)>,
     pressed: HashMap<KeyCode, egui::Key>,
-    uninterrupted: Option<egui::Key>,
+    // The last key pressed, while it stays down, and every modifier state since, current last.
+    uninterrupted: Option<(egui::Key, Vec<Modifiers>)>,
 }
 
 impl HeldKeys {
@@ -224,9 +225,7 @@ impl HeldKeys {
             let logical = self.pressed.remove(&key.key_code)?;
             // Up and keypad Up share one egui key. Neither may repeat after it goes up.
             self.pressed.retain(|_, other| *other != logical);
-            if self.uninterrupted == Some(logical) {
-                self.uninterrupted = None;
-            }
+            self.uninterrupted.take_if(|(key, _)| *key == logical);
             return Some(logical);
         }
         if key.repeat {
@@ -234,7 +233,7 @@ impl HeldKeys {
         }
         let logical = bevy_to_egui_key(&key.logical_key).or(physical)?;
         if !self.pressed.values().any(|&held| held == logical) {
-            self.uninterrupted = Some(logical);
+            self.uninterrupted = Some((logical, vec![self.modifiers()]));
         }
         self.pressed.insert(key.key_code, logical);
         Some(logical)
@@ -283,14 +282,22 @@ impl HeldKeys {
             (_, None, None) => return false,
             _ => {}
         }
-        if before != (self.modifiers(), self.system_owns_keyboard()) {
+        let (modifiers, system) = (self.modifiers(), self.system_owns_keyboard());
+        if before.1 != system {
             self.uninterrupted = None;
+        } else if let Some((_, seen)) = &mut self.uninterrupted {
+            // Each state once, so a long hold can't grow this without bound.
+            seen.retain(|state| *state != modifiers);
+            seen.push(modifiers);
         }
         true
     }
 
-    pub(crate) fn uninterrupted_modifiers(&self, key: egui::Key) -> Option<Modifiers> {
-        (self.uninterrupted == Some(key)).then(|| self.modifiers())
+    /// The modifier states a key has been held through since its press, current last. None once
+    /// it is up or another key, a system shortcut or a focus change interrupted it.
+    pub(crate) fn held_through(&self, key: egui::Key) -> Option<&[Modifiers]> {
+        let (held, seen) = self.uninterrupted.as_ref()?;
+        (*held == key).then_some(seen)
     }
 
     fn system_owns_keyboard(&self) -> bool {
