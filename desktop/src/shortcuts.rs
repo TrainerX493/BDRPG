@@ -455,7 +455,7 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
         crate::workspace::resume_elevation_tab(ctx, editor.session.map_id());
     }
     if !input_allowed || elevation_click || ctx.egui_wants_keyboard_input() {
-        editor.play.hold_run(&editor.session, false);
+        editor.play.hold(&editor.session, None);
         if ctx.text_edit_focused() && !matches!(editor.dialog, Some(dialogs::Dialog::Shortcuts(_)))
         {
             ctx.input_mut(|input| normalize_text_keys(&mut input.events));
@@ -480,7 +480,9 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
         && editor.canvas.blocked_map_press_pass != Some(pass)
         && !egui::Popup::is_any_open(ctx)
         && ctx.input(preview_input);
-    let mut run_held = preview && keys.is_some_and(|keys| editor.keymap.run_held(keys));
+    let mut held = keys
+        .filter(|_| preview)
+        .and_then(|keys| editor.keymap.held(keys));
     let mut index = 0;
     ctx.input_mut(|input| {
         input.events.retain(|event| {
@@ -532,7 +534,7 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
     });
     // A shortcut opening a dialog or changing the map takes priority over movement.
     if actions.iter().any(|a| !matches!(a, Action::Preview(_))) {
-        run_held = false;
+        held = None;
         actions.retain(|a| !matches!(a, Action::Preview(_)));
     }
     for action in actions {
@@ -571,7 +573,7 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
             break;
         }
     }
-    editor.play.hold_run(&editor.session, run_held);
+    editor.play.hold(&editor.session, held);
 }
 
 fn validate(
@@ -879,11 +881,22 @@ impl Keymap {
         display(self.binding(action))
     }
 
-    fn run_held(&self, keys: &HeldKeys) -> bool {
-        let run = self.binding(Action::Preview(Control::Run));
-        keys.uninterrupted_modifiers(run.logical_key)
-            .and_then(|mods| shortcut(run.logical_key, mods))
-            == Some(run)
+    // Forward or Run while its key stays down. Modifiers may switch between the two when they
+    // share a key, but passing through any other shortcut ends the hold.
+    fn held(&self, keys: &HeldKeys) -> Option<Control> {
+        let pace = |key, modifiers| {
+            let pressed = shortcut(key, modifiers)?;
+            [Control::Forward, Control::Run]
+                .into_iter()
+                .find(|&control| self.binding(Action::Preview(control)) == pressed)
+        };
+        [Control::Forward, Control::Run]
+            .into_iter()
+            .find_map(|control| {
+                let key = self.binding(Action::Preview(control)).logical_key;
+                let seen = keys.held_through(key)?;
+                seen.iter().try_fold(control, |_, &mods| pace(key, mods))
+            })
     }
 
     pub fn edit(&self) -> ShortcutDialog {
