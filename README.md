@@ -21,7 +21,7 @@ The first command creates a directory containing `project.json`. The second sele
 
 ## Explore Lantern Abbey in the native editor
 
-From the repository root, run these lines together. The [native editor](docs/UI.md#native-editor) opens only if the sample was created successfully. If `target/lantern-abbey` already exists, choose a new folder name in both Cargo commands.
+From the repository root on Linux, run these lines together. The generator creates a fresh editable graded-format project, and the [native editor](docs/UI.md#native-editor) opens only if creation succeeds. An existing `target/lantern-abbey` is left untouched; choose a new folder name in both Cargo commands.
 
 ```sh
 mkdir -p target &&
@@ -34,11 +34,11 @@ Take a look around without editing the map:
 1. Choose **View → Frame map**. At elevation **0**, look for the passage at the bottom centre. It leads through a door to the square gap in the middle of the abbey.
 2. Right-click in **Map View** to open the **Quick Tool Palette** (default shortcut: **P**). Choose **Door**, then hover over a floor edge without a door. A yellow outline shows where the door would go. Don’t left-click the map.
 3. Above the map, set **Elevation** to **0.4** (1 m). The raised 3×3 chamber sits over the gap. Set **Elevation** back to **0** to see the two wings again.
-4. In **Preview**, choose **Play**. Press **Up** five times, one step at a time. Watch the gold marker pass through the door and climb the stairs to Tile Space #173. Turn **Left**, **Pause**, then **Resume**. Choose **Stop** to clear the marker.
+4. In **Preview**, choose **Play**. Press **Up** five times, one step at a time. Watch the gold marker pass through the door and walk up the painted ramp to Tile Space #173. Turn **Left**, **Pause**, then **Resume**. Choose **Stop** to clear the marker.
 
 ## Record a first-person walk
 
-From a clean checkout, use Python 3.9+, FFmpeg with libx264 and a graphical session. From the repository root:
+On Linux, use a clean checkout, Python 3.9+, FFmpeg with libx264 and a graphical session. From the repository root:
 
 ```sh
 mkdir -p .evidence &&
@@ -47,7 +47,7 @@ cargo build --release --locked --manifest-path desktop/Cargo.toml &&
 python3 tools/record-tour.py .evidence/abbey fixtures/abbey-tour.json .evidence/take-a
 ```
 
-Open `.evidence/take-a/tour.mp4`. Watch the gold marker pause at a locked door, pass through on the second attempt, climb the stairs and stop where there is no link. The editor records the actual compiled map and its first-person dock without changing the project. This is a scripted run, not interactive Play. The [capture guide](docs/agents/z-stack.md#scripted-motion) explains the script, per-frame trace and repeatability check. Use fresh output and sample directories, not an existing map.
+Open `.evidence/take-a/tour.mp4`. Watch the gold marker pause at a locked door, pass through on the second attempt, walk up the ramp and stop where there is no link. The editor records the actual compiled map and its first-person dock without changing the project. This is a scripted run, not interactive Play. The [capture guide](docs/agents/z-stack.md#scripted-motion) explains the script, per-frame trace and repeatability check. Use fresh output and sample directories, not an existing map.
 
 ## Walk under a bridge and back over it
 
