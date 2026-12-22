@@ -1,0 +1,90 @@
+   Compiling bdrpg-editor v0.1.0 (/root/.cache/bdrpg/worktrees/review-i228-r1b/desktop)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.57s
+     Running unittests src/main.rs (/root/.cache/bdrpg/review-i228-r1b-target/debug/build/bdrpg-editor/13c924a82ed50604/out/bdrpg_editor-13c924a82ed50604)
+
+running 2 tests
+R1B2 1280x720@1 range=false Fl=75.00/3.0 Er=75.00/21.0 Wa=75.00/21.0 Do=75.00/21.0 Op=75.00/21.0 Cl=75.00/21.0 Fi=75.00/0.0 Se=75.00/0.0 IN=75.00/21.0 PA=75.00/21.0
+R1B2 1280x720@1 range=true Fl=75.00/3.0 Er=75.00/21.0 Wa=75.00/21.0 Do=75.00/21.0 Op=75.00/21.0 Cl=75.00/21.0 Fi=75.00/0.0 Se=75.00/0.0 IN=75.00/21.0 PA=75.00/21.0
+R1B2 1280x800@1 range=false Fl=75.00/3.0 Er=75.00/21.0 Wa=75.00/21.0 Do=75.00/21.0 Op=75.00/21.0 Cl=75.00/21.0 Fi=75.00/0.0 Se=75.00/0.0 IN=75.00/21.0 PA=75.00/21.0
+R1B2 1280x800@1 range=true Fl=75.00/3.0 Er=75.00/21.0 Wa=75.00/21.0 Do=75.00/21.0 Op=75.00/21.0 Cl=75.00/21.0 Fi=75.00/0.0 Se=75.00/0.0 IN=75.00/21.0 PA=75.00/21.0
+R1B2 1366x768@1 range=false Fl=75.00/21.0 Er=75.00/21.0 Wa=75.00/21.0 Do=75.00/21.0 Op=75.00/21.0 Cl=75.00/21.0 Fi=75.00/21.0 Se=75.00/0.0 IN=75.00/21.0 PA=75.00/21.0
+R1B2 1366x768@1 range=true Fl=75.00/21.0 Er=75.00/21.0 Wa=75.00/21.0 Do=75.00/21.0 Op=75.00/21.0 Cl=75.00/21.0 Fi=75.00/21.0 Se=75.00/0.0 IN=75.00/21.0 PA=75.00/21.0
+R1B2 1440x900@1 range=false Fl=54.00/0.0 Er=54.00/0.0 Wa=54.00/0.0 Do=54.00/0.0 Op=54.00/0.0 Cl=54.00/0.0 Fi=54.00/0.0 Se=54.00/0.0 IN=54.00/0.0 PA=54.00/0.0
+R1B2 1440x900@1 range=true Fl=72.00/18.0 Er=72.00/18.0 Wa=72.00/18.0 Do=72.00/18.0 Op=72.00/18.0 Cl=72.00/18.0 Fi=72.00/18.0 Se=72.00/0.0 IN=72.00/18.0 PA=72.00/18.0
+R1B2 1536x864@1 range=false Fl=54.00/0.0 Er=54.00/0.0 Wa=54.00/0.0 Do=54.00/0.0 Op=54.00/0.0 Cl=54.00/0.0 Fi=54.00/0.0 Se=54.00/0.0 IN=54.00/0.0 PA=54.00/0.0
+R1B2 1536x864@1 range=true Fl=54.00/0.0 Er=54.00/0.0 Wa=54.00/0.0 Do=54.00/0.0 Op=54.00/0.0 Cl=54.00/0.0 Fi=54.00/0.0 Se=54.00/0.0 IN=54.00/0.0 PA=54.00/0.0
+R1B2 1600x900@1 range=false Fl=54.00/0.0 Er=54.00/0.0 Wa=54.00/0.0 Do=54.00/0.0 Op=54.00/0.0 Cl=54.00/0.0 Fi=54.00/0.0 Se=54.00/0.0 IN=54.00/0.0 PA=54.00/0.0
+R1B2 1600x900@1 range=true Fl=54.00/0.0 Er=54.00/0.0 Wa=54.00/0.0 Do=54.00/0.0 Op=54.00/0.0 Cl=54.00/0.0 Fi=54.00/0.0 Se=54.00/0.0 IN=54.00/0.0 PA=54.00/0.0
+R1B2 1680x1050@1 range=false Fl=54.00/0.0 Er=54.00/0.0 Wa=54.00/0.0 Do=54.00/0.0 Op=54.00/0.0 Cl=54.00/0.0 Fi=54.00/0.0 Se=54.00/0.0 IN=54.00/0.0 PA=54.00/0.0
+R1B2 1680x1050@1 range=true Fl=54.00/0.0 Er=54.00/0.0 Wa=54.00/0.0 Do=54.00/0.0 Op=54.00/0.0 Cl=54.00/0.0 Fi=54.00/0.0 Se=54.00/0.0 IN=54.00/0.0 PA=54.00/0.0
+R1B2 1920x1080@1 range=false Fl=54.00/0.0 Er=54.00/0.0 Wa=54.00/0.0 Do=54.00/0.0 Op=54.00/0.0 Cl=54.00/0.0 Fi=54.00/0.0 Se=54.00/0.0 IN=54.00/0.0 PA=54.00/0.0
+R1B2 1920x1080@1 range=true Fl=54.00/0.0 Er=54.00/0.0 Wa=54.00/0.0 Do=54.00/0.0 Op=54.00/0.0 Cl=54.00/0.0 Fi=54.00/0.0 Se=54.00/0.0 IN=54.00/0.0 PA=54.00/0.0
+R1B2 1850x1080@1.25 range=false Fl=54.41/0.0 Er=54.41/0.0 Wa=54.41/0.0 Do=54.41/0.0 Op=54.41/0.0 Cl=54.41/0.0 Fi=54.41/0.0 Se=54.41/0.0 IN=54.41/0.0 PA=54.41/0.0
+R1B2 1850x1080@1.25 range=true Fl=75.81/21.4 Er=75.81/21.4 Wa=75.81/21.4 Do=75.81/21.4 Op=75.81/21.4 Cl=75.81/21.4 Fi=75.81/21.4 Se=75.81/0.0 IN=75.81/21.4 PA=75.81/21.4
+R1B2 1820x1080@1.25 range=false Fl=54.41/0.0 Er=54.41/0.0 Wa=54.41/0.0 Do=54.41/0.0 Op=54.41/0.0 Cl=54.41/0.0 Fi=54.41/0.0 Se=54.41/0.0 IN=54.41/0.0 PA=54.41/0.0
+R1B2 1820x1080@1.25 range=true Fl=75.81/21.4 Er=75.81/21.4 Wa=75.81/21.4 Do=75.81/21.4 Op=75.81/21.4 Cl=75.81/21.4 Fi=75.81/21.4 Se=75.81/0.0 IN=75.81/21.4 PA=75.81/21.4
+R1B2 1920x1080@1.25 range=false Fl=54.41/0.0 Er=54.41/0.0 Wa=54.41/0.0 Do=54.41/0.0 Op=54.41/0.0 Cl=54.41/0.0 Fi=54.41/0.0 Se=54.41/0.0 IN=54.41/0.0 PA=54.41/0.0
+R1B2 1920x1080@1.25 range=true Fl=54.41/0.0 Er=54.41/0.0 Wa=54.41/0.0 Do=54.41/0.0 Op=54.41/0.0 Cl=54.41/0.0 Fi=54.41/0.0 Se=54.41/0.0 IN=54.41/0.0 PA=54.41/0.0
+R1B2 1920x1080@1.5 range=false Fl=75.00/3.0 Er=75.00/21.0 Wa=75.00/21.0 Do=75.00/21.0 Op=75.00/21.0 Cl=75.00/21.0 Fi=75.00/0.0 Se=75.00/0.0 IN=75.00/21.0 PA=75.00/21.0
+R1B2 1920x1080@1.5 range=true Fl=75.00/3.0 Er=75.00/21.0 Wa=75.00/21.0 Do=75.00/21.0 Op=75.00/21.0 Cl=75.00/21.0 Fi=75.00/0.0 Se=75.00/0.0 IN=75.00/21.0 PA=75.00/21.0
+R1B2 1366x768@1.5 range=false Fl=96.00/3.0 Er=96.00/21.0 Wa=96.00/21.0 Do=96.00/21.0 Op=96.00/21.0 Cl=96.00/21.0 Fi=96.00/0.0 Se=96.00/0.0 IN=96.00/27.3 PA=96.00/21.0
+R1B2 1366x768@1.5 range=true Fl=96.00/3.0 Er=96.00/21.0 Wa=96.00/21.0 Do=96.00/21.0 Op=96.00/21.0 Cl=96.00/21.0 Fi=96.00/0.0 Se=96.00/0.0 IN=96.00/27.3 PA=96.00/21.0
+R1B2 1920x1200@1.5 range=false Fl=75.00/3.0 Er=75.00/21.0 Wa=75.00/21.0 Do=75.00/21.0 Op=75.00/21.0 Cl=75.00/21.0 Fi=75.00/0.0 Se=75.00/0.0 IN=75.00/21.0 PA=75.00/21.0
+R1B2 1920x1200@1.5 range=true Fl=75.00/3.0 Er=75.00/21.0 Wa=75.00/21.0 Do=75.00/21.0 Op=75.00/21.0 Cl=75.00/21.0 Fi=75.00/0.0 Se=75.00/0.0 IN=75.00/21.0 PA=75.00/21.0
+R1B2 2560x1440@1.5 range=false Fl=54.00/0.0 Er=54.00/0.0 Wa=54.00/0.0 Do=54.00/0.0 Op=54.00/0.0 Cl=54.00/0.0 Fi=54.00/0.0 Se=54.00/0.0 IN=54.00/0.0 PA=54.00/0.0
+R1B2 2560x1440@1.5 range=true Fl=54.00/0.0 Er=54.00/0.0 Wa=54.00/0.0 Do=54.00/0.0 Op=54.00/0.0 Cl=54.00/0.0 Fi=54.00/0.0 Se=54.00/0.0 IN=54.00/0.0 PA=54.00/0.0
+R1B2 2560x1600@2 range=false Fl=75.00/3.0 Er=75.00/21.0 Wa=75.00/21.0 Do=75.00/21.0 Op=75.00/21.0 Cl=75.00/21.0 Fi=75.00/0.0 Se=75.00/0.0 IN=75.00/21.0 PA=75.00/21.0
+R1B2 2560x1600@2 range=true Fl=75.00/3.0 Er=75.00/21.0 Wa=75.00/21.0 Do=75.00/21.0 Op=75.00/21.0 Cl=75.00/21.0 Fi=75.00/0.0 Se=75.00/0.0 IN=75.00/21.0 PA=75.00/21.0
+R1B2 2880x1800@2 range=false Fl=54.00/0.0 Er=54.00/0.0 Wa=54.00/0.0 Do=54.00/0.0 Op=54.00/0.0 Cl=54.00/0.0 Fi=54.00/0.0 Se=54.00/0.0 IN=54.00/0.0 PA=54.00/0.0
+R1B2 2880x1800@2 range=true Fl=72.00/18.0 Er=72.00/18.0 Wa=72.00/18.0 Do=72.00/18.0 Op=72.00/18.0 Cl=72.00/18.0 Fi=72.00/18.0 Se=72.00/0.0 IN=72.00/18.0 PA=72.00/18.0
+R1B2 3840x2160@2 range=false Fl=54.00/0.0 Er=54.00/0.0 Wa=54.00/0.0 Do=54.00/0.0 Op=54.00/0.0 Cl=54.00/0.0 Fi=54.00/0.0 Se=54.00/0.0 IN=54.00/0.0 PA=54.00/0.0
+R1B2 3840x2160@2 range=true Fl=54.00/0.0 Er=54.00/0.0 Wa=54.00/0.0 Do=54.00/0.0 Op=54.00/0.0 Cl=54.00/0.0 Fi=54.00/0.0 Se=54.00/0.0 IN=54.00/0.0 PA=54.00/0.0
+R1B2 2560x1440@1 range=false Fl=54.00/0.0 Er=54.00/0.0 Wa=54.00/0.0 Do=54.00/0.0 Op=54.00/0.0 Cl=54.00/0.0 Fi=54.00/0.0 Se=54.00/0.0 IN=54.00/0.0 PA=54.00/0.0
+R1B2 2560x1440@1 range=true Fl=54.00/0.0 Er=54.00/0.0 Wa=54.00/0.0 Do=54.00/0.0 Op=54.00/0.0 Cl=54.00/0.0 Fi=54.00/0.0 Se=54.00/0.0 IN=54.00/0.0 PA=54.00/0.0
+test workspace::tests::map_view::review_r1b_common_sizes ... ok
+test workspace::tests::map_view::review_r1b_sweep has been running for over 60 seconds
+R1B groups=2370 fails=0 nonbrush_taller=0 extra=86 max_extra=1.25
+R1B EXTRA phys 1000 @1.25 combo 0: least 1.000
+R1B EXTRA phys 1000 @1.25 combo 1: least 0.594
+R1B EXTRA phys 1000 @1.25 combo 2: least 1.000
+R1B EXTRA phys 1000 @1.25 combo 3: least 0.594
+R1B EXTRA phys 1000 @1.25 combo 4: least 1.000
+R1B EXTRA phys 1000 @1.25 combo 5: least 0.594
+R1B EXTRA phys 1023 @1.25 combo 0: least 0.188
+R1B EXTRA phys 1023 @1.25 combo 1: least 0.594
+R1B EXTRA phys 1023 @1.25 combo 2: least 0.188
+R1B EXTRA phys 1023 @1.25 combo 3: least 0.594
+R1B EXTRA phys 1023 @1.25 combo 4: least 0.188
+R1B EXTRA phys 1023 @1.25 combo 5: least 0.594
+R1B EXTRA phys 1046 @1.25 combo 0: least 1.000
+R1B EXTRA phys 1046 @1.25 combo 1: least 0.594
+R1B EXTRA phys 1046 @1.25 combo 2: least 1.000
+R1B EXTRA phys 1046 @1.25 combo 3: least 0.594
+R1B EXTRA phys 1046 @1.25 combo 4: least 1.000
+R1B EXTRA phys 1046 @1.25 combo 5: least 0.594
+R1B EXTRA phys 1069 @1.25 combo 0: least 1.000
+R1B EXTRA phys 1069 @1.25 combo 1: least 0.594
+R1B EXTRA phys 1069 @1.25 combo 2: least 1.000
+R1B EXTRA phys 1069 @1.25 combo 3: least 0.594
+R1B EXTRA phys 1069 @1.25 combo 4: least 1.000
+R1B EXTRA phys 1069 @1.25 combo 5: least 0.594
+R1B EXTRA phys 1000 @1.75 combo 0: least 0.969
+R1B EXTRA phys 1000 @1.75 combo 1: least 0.969
+R1B EXTRA phys 1000 @1.75 combo 2: least 0.969
+R1B EXTRA phys 1000 @1.75 combo 3: least 0.969
+R1B EXTRA phys 1000 @1.75 combo 4: least 0.969
+R1B EXTRA phys 1000 @1.75 combo 5: least 0.969
+R1B EXTRA phys 1023 @1.75 combo 0: least 0.969
+R1B EXTRA phys 1023 @1.75 combo 1: least 0.969
+R1B EXTRA phys 1023 @1.75 combo 2: least 0.969
+R1B EXTRA phys 1023 @1.75 combo 3: least 0.969
+R1B EXTRA phys 1023 @1.75 combo 4: least 0.969
+R1B EXTRA phys 1023 @1.75 combo 5: least 0.969
+R1B EXTRA phys 1046 @1.75 combo 0: least 0.969
+R1B EXTRA phys 1046 @1.75 combo 1: least 0.969
+R1B EXTRA phys 1046 @1.75 combo 2: least 0.969
+R1B EXTRA phys 1046 @1.75 combo 3: least 0.969
+test workspace::tests::map_view::review_r1b_sweep ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 403 filtered out; finished in 197.73s
+

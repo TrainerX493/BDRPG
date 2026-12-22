@@ -302,6 +302,8 @@ struct Editor {
     inventory: Option<workspace::Inventory>,
     renaming: Option<Rename>,
     number_fields: Vec<egui::Id>,
+    /// Keeps the Map View options bar at its tallest brush's height.
+    options_bar: workspace::OptionsBar,
     opening_keys: Option<shortcuts::OpeningKeys>,
     pressed_keys: Option<(egui::Id, Vec<egui::Event>)>,
     lost_press: Option<f64>,
@@ -344,6 +346,7 @@ impl Editor {
             prompt_press: None,
             renaming: None,
             number_fields: Vec::new(),
+            options_bar: workspace::OptionsBar::default(),
             opening_keys: None,
             pressed_keys: None,
             lost_press: None,
