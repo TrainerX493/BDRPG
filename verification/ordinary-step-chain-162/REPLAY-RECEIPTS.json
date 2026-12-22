@@ -1,0 +1,363 @@
+{
+  "scope": "Unsigned fixed examples: two authored ordinary graph chains and typed two-step consumption in both directions; no physical, Rust or editor correspondence or new signed law.",
+  "record_status": "Author and independent exact stock PASS; both model controls and the direct unchanged-Type proof-body control rejected as intended.",
+  "tested_base": "f559bf6139a4161a3290274eb8ab98694f8ec2ba",
+  "tested_source_tree": "8e08efa362848cb75d1ed1477786c3c759e059b8",
+  "tested_source_patch_sha256": "9ffc11b0a5ae45efb6d8634a7931c2fbd0842dcbc9864ccad51d0347431fb3ca",
+  "entry": "verification/ordinary-step-chain-162/proof.bend",
+  "declaration_identity_manifest_sha256": "8d3722ea072ff64bf5254fd06ac7631065573090914d5c6f5bf6d44996521468",
+  "source_identity_manifest_sha256": "84781abbfa5ff3a372f35ff47a02ac30a2d54ebe60d287ff536e6aa8b6b2b757",
+  "toolchain_manifest_sha256": "2f56f0e954f0645e7c11c4998719db9262c5a92335688786ad7cb45f7be600a6",
+  "toolchain": {
+    "release": "2.0.41",
+    "upstream_commit": "4196f030447ad669a56a6fefa061203d8d0c1d5b",
+    "linux_x64_archive_sha256": "dd76436bd4f9fca944ca3a9afe5c4bfeb1d0049ec82186f174da470ffb73e25b",
+    "executable_sha256": "35aed5ddaea34dafe308a1d8a4e8afef00707719d8a5faff3a0fcc293507e028",
+    "base_sha256": "bf00428ba6320fc92de5db11d2c2efd59ebbea8716b0ff8406b19e6f0a97676a",
+    "kernel_source_sha256": "3e9b678d00a754fc6f4281584e470f7c677093b03eccfc244085afdee8e020a6",
+    "lean_version": "4.34.0",
+    "kernel_binary_sha256": "da51d56caf013a84caa49188b1f73027a176e1c5939b3176761c040fbf98e0fe"
+  },
+  "author": {
+    "scope_exit": 0,
+    "run_started_utc": "2026-12-22T07:41:51Z",
+    "run_ended_utc": "2026-12-22T07:42:18Z",
+    "memory_cap_bytes": 6442450944,
+    "memory_swap_max_bytes": 0,
+    "memory_peak_bytes": 774598656,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0,
+    "both_exclusive_guards_released": true,
+    "checks": {
+      "bend-version": {
+        "started_utc": "2026-12-22T07:41:51.305851649Z",
+        "ended_utc": "2026-12-22T07:41:51.326900436Z",
+        "elapsed_seconds": 0.021049,
+        "exit_status": 0,
+        "stdout_sha256": "bbf5ceed187d70cda14d01380764f583f761b0f3f094584c859f17abfba20eb4",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "f962ec0ce45e1ca49a5f5d81715e0564ca094d9bb2e4006d59b2d2dd79cfd285"
+      },
+      "lean-version": {
+        "started_utc": "2026-12-22T07:41:51.329014493Z",
+        "ended_utc": "2026-12-22T07:41:51.359427758Z",
+        "elapsed_seconds": 0.030413,
+        "exit_status": 0,
+        "stdout_sha256": "cf6e65bfc214882b1c13717aae89d383a03f6bcf5c96dfbae13368cd3e07ff9d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "b90f676969cf9f90d60925291c9191a0585ab83e93f2d138d62dc29c9b37a8d1"
+      },
+      "frontend": {
+        "started_utc": "2026-12-22T07:41:51.361477502Z",
+        "ended_utc": "2026-12-22T07:41:51.690512903Z",
+        "elapsed_seconds": 0.329035,
+        "exit_status": 0,
+        "stdout_sha256": "931f1e664a679af1355a9ca547ac1daef9f7b14137bc7cc21b110b0cc504b5b1",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "496ac9115ab543eb860962d43445cce0f5268bea26e5ec4175ff9db4e371365d"
+      },
+      "verdict": {
+        "started_utc": "2026-12-22T07:41:51.692943303Z",
+        "ended_utc": "2026-12-22T07:42:17.589200928Z",
+        "elapsed_seconds": 25.896257,
+        "exit_status": 0,
+        "stdout_sha256": "61b73cda11b6b665b9f99f2defd3d3b57f985c865225e942a5bdaa594a503e47",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "35498731e63d9bc4d24ea7af180c3521e3157db35c3da67f2ecdde3e2a3a75a9"
+      },
+      "emit": {
+        "started_utc": "2026-12-22T07:42:17.596093895Z",
+        "ended_utc": "2026-12-22T07:42:18.003914008Z",
+        "elapsed_seconds": 0.407821,
+        "exit_status": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "c6914d1dbdf33ad6b28a549bffa0e06983c10090a779fdcf0bbb7083383a9c46"
+      },
+      "inventory": {
+        "started_utc": "2026-12-22T07:42:18.005199468Z",
+        "ended_utc": "2026-12-22T07:42:18.029567310Z",
+        "elapsed_seconds": 0.024368,
+        "exit_status": 0,
+        "stdout_sha256": "c2037f06786b83f3f954923317dc4b3d978cf4f65f2f1de726ba3f6853f14d32",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "23c485bb60f7401369f4078d54482693e850951d11cf4a658e486d3a6eb724ec"
+      },
+      "direct": {
+        "started_utc": "2026-12-22T07:42:18.031487074Z",
+        "ended_utc": "2026-12-22T07:42:18.306541997Z",
+        "elapsed_seconds": 0.275054,
+        "exit_status": 0,
+        "stdout_sha256": "61b73cda11b6b665b9f99f2defd3d3b57f985c865225e942a5bdaa594a503e47",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "a771da2318b9b395619f2cf12ebf79dca8676606cc4db6d9cf06bbd9f13ce948"
+      }
+    },
+    "stock": {
+      "bytes": 569285,
+      "sha256": "67205aa9b9893f422e7af2e9d816f71fcf4de4680643f2625118169fc287ed8f",
+      "definitions": 254,
+      "roots": {
+        "chain03_progress": {
+          "emitted_name": "statements_3a_chain03__progress",
+          "type_sha256": "79af5b63b131be9355e28f3ba5d8a80f50b0ca840735f8166544a75c8436b6ea",
+          "raw_body_sha256": "1511d2c8a1c0e899f070d63952623bb9871456fbf62a76f410a50f7c3ebfcb91",
+          "root_sha256": "32426221230c5deeda76e9abf0a257fe7a6024a33bef6db00fd2df667e11837b",
+          "type_bytes": 10762,
+          "raw_body_bytes": 10480
+        },
+        "chain07_progress": {
+          "emitted_name": "statements_3a_chain07__progress",
+          "type_sha256": "5f4e9a6ad15cdf0f7deb39607bbba4b2ddf2252565a5766ca4494f828749564b",
+          "raw_body_sha256": "da6bc1e187f70b0f7da1d13f9c89b865789011dbb313a69e549dc31f8a6b5e21",
+          "root_sha256": "ac62d432ae857600c52877067136047fbce043ea560145abe97a8edf8b533f95",
+          "type_bytes": 52762,
+          "raw_body_bytes": 52480
+        },
+        "chain03_skip_then_step": {
+          "emitted_name": "statements_3a_chain03__skip__then__step",
+          "type_sha256": "01d627877af8a8e8c5a4fb6029723309ceec36a11d3658316db1300cdeb97f48",
+          "raw_body_sha256": "ccf2eade9d9bb2dc86125e04a2181f7e0d2668e0811fc55c97858f958606ddd7",
+          "root_sha256": "c167819bfa82333f325c28b8d44f825bca4502168656c3f2df2e461ef48feea8",
+          "type_bytes": 14769,
+          "raw_body_bytes": 14487
+        },
+        "chain07_skip_then_step": {
+          "emitted_name": "statements_3a_chain07__skip__then__step",
+          "type_sha256": "cc92657aba84a2e5fe797f54b7f7312b338d36220b7a3c3ae4c282323dc11dca",
+          "raw_body_sha256": "09147169bfdeedf990c6fd1581cfee385561053cd99fa51e72dc1a4a569a0b9e",
+          "root_sha256": "e8df2438ebc0e1075808c45980ee065ae01a878f4efa873d247fb2f4ab7ae5a6",
+          "type_bytes": 68769,
+          "raw_body_bytes": 68487
+        }
+      },
+      "full_private_stock_inventory_sha256": "547b8b65f7eef355d3a79243405d2f1c89b4fa674d32a0a84ac28d7793c457ef"
+    }
+  },
+  "independent": {
+    "status": "PASS scoped proof and controls",
+    "checked_inputs_sha256": "84781abbfa5ff3a372f35ff47a02ac30a2d54ebe60d287ff536e6aa8b6b2b757",
+    "stock_scope": {
+      "scope_exit": 0,
+      "memory_cap_bytes": 6442450944,
+      "memory_swap_max_bytes": 0,
+      "memory_peak_bytes": 214306816,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0,
+      "scope_log_sha256": "629b4ca200384d42d5846ee0155731963ff94a297faddcfc043a43738ea5be0d"
+    },
+    "checks": {
+      "bend-version": {
+        "started_utc": "2026-12-22T07:44:30.656454174Z",
+        "ended_utc": "2026-12-22T07:44:30.677981478Z",
+        "elapsed_seconds": 0.021527,
+        "exit_status": 0,
+        "stdout_sha256": "bbf5ceed187d70cda14d01380764f583f761b0f3f094584c859f17abfba20eb4",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "dffcfbbcdb548acd8e78b83d43d8196eb5e230bd8d1b964c1df1b30a3250be7a"
+      },
+      "lean-version": {
+        "started_utc": "2026-12-22T07:44:30.679870498Z",
+        "ended_utc": "2026-12-22T07:44:30.711161484Z",
+        "elapsed_seconds": 0.031291,
+        "exit_status": 0,
+        "stdout_sha256": "cf6e65bfc214882b1c13717aae89d383a03f6bcf5c96dfbae13368cd3e07ff9d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "cc25b6366eda9a12e8d00e727c61115ef47500767744f47c26c586eea8eb739a"
+      },
+      "frontend": {
+        "started_utc": "2026-12-22T07:44:30.713178569Z",
+        "ended_utc": "2026-12-22T07:44:31.122594837Z",
+        "elapsed_seconds": 0.409416,
+        "exit_status": 0,
+        "stdout_sha256": "931f1e664a679af1355a9ca547ac1daef9f7b14137bc7cc21b110b0cc504b5b1",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "e9c4780207141188f5b9b539cf6a8f16111bf87ba054b8a39b0dbee6aaac8ea6"
+      },
+      "verdict": {
+        "started_utc": "2026-12-22T07:44:31.124632941Z",
+        "ended_utc": "2026-12-22T07:44:31.956228525Z",
+        "elapsed_seconds": 0.831596,
+        "exit_status": 0,
+        "stdout_sha256": "61b73cda11b6b665b9f99f2defd3d3b57f985c865225e942a5bdaa594a503e47",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "fdbb70c3bc73e4f620aa997570268f45f7d5767006334c203f8be3bc96b8a7d2"
+      },
+      "emit": {
+        "started_utc": "2026-12-22T07:44:31.958218319Z",
+        "ended_utc": "2026-12-22T07:44:32.332711710Z",
+        "elapsed_seconds": 0.374493,
+        "exit_status": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "ec10782fe649d09f9a29f8d81908e2e20411f03629f2882dec2cddb4463bfb64"
+      },
+      "inventory": {
+        "started_utc": "2026-12-22T07:44:32.334108564Z",
+        "ended_utc": "2026-12-22T07:44:32.357453150Z",
+        "elapsed_seconds": 0.023345,
+        "exit_status": 0,
+        "stdout_sha256": "5bc5a1d765b4aa8d74d29321b56a796ec07a310f227fceb5e4d645dc8d3be82a",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "4efcebec52f5401df08d975e5a475b2a0565800781b9751807814afd6ca43dbd"
+      },
+      "direct": {
+        "started_utc": "2026-12-22T07:44:32.359477936Z",
+        "ended_utc": "2026-12-22T07:44:32.637143253Z",
+        "elapsed_seconds": 0.277666,
+        "exit_status": 0,
+        "stdout_sha256": "61b73cda11b6b665b9f99f2defd3d3b57f985c865225e942a5bdaa594a503e47",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "ebf5875626c96f79847d83644b60a2d312ca92e4d20429c10774669730c778b3"
+      }
+    },
+    "stock": {
+      "bytes": 569285,
+      "definitions": 254,
+      "sha256": "67205aa9b9893f422e7af2e9d816f71fcf4de4680643f2625118169fc287ed8f",
+      "byte_identical_to_author": true,
+      "all_four_type_and_body_bytes_match_author": true,
+      "roots": {
+        "chain03_progress": {
+          "emitted_name": "statements_3a_chain03__progress",
+          "type_sha256": "79af5b63b131be9355e28f3ba5d8a80f50b0ca840735f8166544a75c8436b6ea",
+          "raw_body_sha256": "1511d2c8a1c0e899f070d63952623bb9871456fbf62a76f410a50f7c3ebfcb91",
+          "root_sha256": "32426221230c5deeda76e9abf0a257fe7a6024a33bef6db00fd2df667e11837b"
+        },
+        "chain07_progress": {
+          "emitted_name": "statements_3a_chain07__progress",
+          "type_sha256": "5f4e9a6ad15cdf0f7deb39607bbba4b2ddf2252565a5766ca4494f828749564b",
+          "raw_body_sha256": "da6bc1e187f70b0f7da1d13f9c89b865789011dbb313a69e549dc31f8a6b5e21",
+          "root_sha256": "ac62d432ae857600c52877067136047fbce043ea560145abe97a8edf8b533f95"
+        },
+        "chain03_skip_then_step": {
+          "emitted_name": "statements_3a_chain03__skip__then__step",
+          "type_sha256": "01d627877af8a8e8c5a4fb6029723309ceec36a11d3658316db1300cdeb97f48",
+          "raw_body_sha256": "ccf2eade9d9bb2dc86125e04a2181f7e0d2668e0811fc55c97858f958606ddd7",
+          "root_sha256": "c167819bfa82333f325c28b8d44f825bca4502168656c3f2df2e461ef48feea8"
+        },
+        "chain07_skip_then_step": {
+          "emitted_name": "statements_3a_chain07__skip__then__step",
+          "type_sha256": "cc92657aba84a2e5fe797f54b7f7312b338d36220b7a3c3ae4c282323dc11dca",
+          "raw_body_sha256": "09147169bfdeedf990c6fd1581cfee385561053cd99fa51e72dc1a4a569a0b9e",
+          "root_sha256": "e8df2438ebc0e1075808c45980ee065ae01a878f4efa873d247fb2f4ab7ae5a6"
+        }
+      },
+      "inventory_sha256": "3f67d59c2f4dab2a470260c62b1b70e99dff97ddd3e8bb3c43abf4b4c0372f71"
+    },
+    "all_scopes_exit": 0,
+    "all_scopes_ended_utc": "2026-12-22T07:44:33.853712187Z",
+    "both_exclusive_guards_released": true
+  },
+  "intended_failure_controls": {
+    "status": "All three intended failures verified",
+    "source_controls": {
+      "stale": {
+        "sole_changed_project_file": "verification/ordinary-step-chain-162/subject.bend",
+        "behavioral_mutation": "After a successful first step, reuse the original current for the second lookup instead of the actual first returned current.",
+        "delta_sha256": "893ec2a75716a56150797076fbbb2d6711c04254a5797f958906bda25489d514",
+        "mutated_subject_sha256": "8774d45709293b999e2248f95772669156eb4c75619df1f1a54080b9fcda4e19",
+        "mutated_source_manifest_sha256": "8d4b806582dfa3528fda0ee792105701877dec730c5b2871ffd5ba3e746f9278",
+        "intended_root": "chain03_progress",
+        "literal_required_trace": [
+          "Landed(37)",
+          "Landed(92)"
+        ],
+        "actual_faulty_trace": [
+          "Landed(37)",
+          "WrongOrigin(11)"
+        ],
+        "frontend": {
+          "started_utc": "2026-12-22T07:44:32.871743333Z",
+          "ended_utc": "2026-12-22T07:44:33.088426485Z",
+          "elapsed_seconds": 0.216683,
+          "exit_status": 1,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "5a00c106354b6fdd7b604e3ff17585d0ef332e9dfb2137326cdd08cd8c417bad",
+          "raw_receipt_sha256": "b95fc6359e7da9e33df7208b6baa49bab158285191a85df48afbeada7bbcdfb2"
+        },
+        "scope": {
+          "scope_exit": 0,
+          "memory_cap_bytes": 6442450944,
+          "memory_swap_max_bytes": 0,
+          "memory_peak_bytes": 83439616,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "scope_log_sha256": "5d56a89bd15906f993b675001c8419021c2644396a06e5cdc4e0fd4fdbeab23e"
+        },
+        "diagnostic_summary": "Rejected the intended trace equality (not a setup, parsing or resource failure)."
+      },
+      "refusal": {
+        "sole_changed_project_file": "verification/ordinary-step-chain-162/subject.bend",
+        "behavioral_mutation": "Preserve the complete first refusal result but use the requested skipped destination as the next current instead of the retained original.",
+        "delta_sha256": "f322234ad4a804315e4200f5cb5c5e2d00ab0c8a686c5277f8d26742b21d65e2",
+        "mutated_subject_sha256": "3b9c0d3cb43bff6cb1f0be9cc44425a08438904f34506b59fc2d8f989b0b83df",
+        "mutated_source_manifest_sha256": "6c1fb70665a50d50a055b46e2605496a01d10aba0b838b7ab8c4697be6248ae1",
+        "intended_root": "chain03_skip_then_step",
+        "literal_required_trace": [
+          "MissingLink(Neighbor(11,92),11)",
+          "Landed(37)"
+        ],
+        "actual_faulty_trace": [
+          "MissingLink(Neighbor(11,92),11)",
+          "WrongOrigin(92)"
+        ],
+        "frontend": {
+          "started_utc": "2026-12-22T07:44:33.332859490Z",
+          "ended_utc": "2026-12-22T07:44:33.604840414Z",
+          "elapsed_seconds": 0.271981,
+          "exit_status": 1,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "9c3651229063eb0edafba61baaffe93b6211d178dfc95bbfcf2e68420e868178",
+          "raw_receipt_sha256": "80a6fdd57a0fb7bb32ba2fde29150b1a2ab5077025912349fc4122f1417c03ae"
+        },
+        "scope": {
+          "scope_exit": 0,
+          "memory_cap_bytes": 6442450944,
+          "memory_swap_max_bytes": 0,
+          "memory_peak_bytes": 85028864,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "scope_log_sha256": "3f15271fff50ada54b6ac60086e0ab5830b8157cb3341a08159431fad292f1cc"
+        },
+        "diagnostic_summary": "Rejected the intended trace equality (not a setup, parsing or resource failure)."
+      }
+    },
+    "direct_invalid_control": {
+      "root": "statements_3a_chain03__progress",
+      "same_type": "79af5b63b131be9355e28f3ba5d8a80f50b0ca840735f8166544a75c8436b6ea",
+      "original_body": "1511d2c8a1c0e899f070d63952623bb9871456fbf62a76f410a50f7c3ebfcb91",
+      "replacement_body_from": "statements_3a_chain07__progress",
+      "replacement_body": "da6bc1e187f70b0f7da1d13f9c89b865789011dbb313a69e549dc31f8a6b5e21",
+      "stock": "67205aa9b9893f422e7af2e9d816f71fcf4de4680643f2625118169fc287ed8f",
+      "mutated": "cd5812e2e2a38cb416efc6de997c3d7287e5d712ab0bad08b3d064641f2d82d4",
+      "other_definition_blocks_unchanged": 253,
+      "only_changed_block_index": 230,
+      "mutation_manifest_sha256": "d4a4b3cdd07e5402b23fb96b1522d96281e6a01502af60959a1ffde0a62464ac",
+      "direct_checker": {
+        "started_utc": "2026-12-22T07:44:33.676142201Z",
+        "ended_utc": "2026-12-22T07:44:33.853712187Z",
+        "elapsed_seconds": 0.17757,
+        "exit_status": 1,
+        "stdout_sha256": "95db2353d2d4da4a6098349d9c9ed36b7d5a66caea10e8ad32747e6bde4943e2",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw_receipt_sha256": "99a876cdcbfb74e8d45eec8cffd5ee5a82a725d927d3f283ee68d2b6aefa1beb"
+      },
+      "scope": {
+        "scope_exit": 0,
+        "memory_cap_bytes": 6442450944,
+        "memory_swap_max_bytes": 0,
+        "memory_peak_bytes": 17440768,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "scope_log_sha256": "ab98952be75deaac0a6de154e84abd7bc6e561820e0c8da7fe713c42318bbc37"
+      },
+      "diagnostic_summary": "The pinned checker rejected the unchanged .3 progress Type when given the accepted but incompatible .7 progress body; every other definition block was byte-identical."
+    }
+  }
+}
