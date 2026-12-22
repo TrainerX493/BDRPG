@@ -1,0 +1,255 @@
+{
+  "scope": "Unsigned fixed authored ordinary graph regression; author and independent actual results, no Rust or runtime correspondence claim.",
+  "tested_base": "8870d2c7933d7187ced5eba05ba4f9655ab3b229",
+  "tested_source_tree": "f0f66ed0ddc2a56290dd77c5d48fbff0c183fe14",
+  "tested_source_patch_sha256": "6c29c61acd62d63da29278b22945cd4fd4bc984dddb01c5de2164e0377a2922b",
+  "entry": "verification/ordinary-default-162/checks.bend",
+  "source_identity_manifest_sha256": "e18d311152f53eeb162610964db7bbfa48c2a03433109dd753e6a0605f3bbbd9",
+  "toolchain_manifest_sha256": "2f56f0e954f0645e7c11c4998719db9262c5a92335688786ad7cb45f7be600a6",
+  "toolchain": {
+    "release": "2.0.41",
+    "upstream_commit": "4196f030447ad669a56a6fefa061203d8d0c1d5b",
+    "linux_x64_archive_sha256": "dd76436bd4f9fca944ca3a9afe5c4bfeb1d0049ec82186f174da470ffb73e25b",
+    "executable_sha256": "35aed5ddaea34dafe308a1d8a4e8afef00707719d8a5faff3a0fcc293507e028",
+    "base_sha256": "bf00428ba6320fc92de5db11d2c2efd59ebbea8716b0ff8406b19e6f0a97676a",
+    "kernel_source_sha256": "3e9b678d00a754fc6f4281584e470f7c677093b03eccfc244085afdee8e020a6",
+    "lean_version": "4.34.0",
+    "kernel_binary_sha256": "da51d56caf013a84caa49188b1f73027a176e1c5939b3176761c040fbf98e0fe"
+  },
+  "author": {
+    "run_started_utc": "2026-12-22T06:34:45Z",
+    "run_ended_utc": "2026-12-22T06:35:13Z",
+    "memory_cap_bytes": 6442450944,
+    "memory_swap_max_bytes": 0,
+    "memory_peak_bytes": 1308798976,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0,
+    "frontend_exit": 0,
+    "frontend_stdout_sha256": "931f1e664a679af1355a9ca547ac1daef9f7b14137bc7cc21b110b0cc504b5b1",
+    "frontend_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "verdict_exit": 0,
+    "verdict_stdout_sha256": "61b73cda11b6b665b9f99f2defd3d3b57f985c865225e942a5bdaa594a503e47",
+    "verdict_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stock": {
+      "bytes": 164917,
+      "sha256": "345bab7d2648c05d01d8929672d05e344ef7d69b2d71cc61f94bf14d40f67e07",
+      "definitions": 143,
+      "roots": {
+        "ord_chain03": {
+          "emitted_name": "ord__chain03",
+          "type_sha256": "f90bb864a2b9e95c9e89317eaafcbaf6fb17e1b064b00b440ef11f505ceff9c6",
+          "raw_body_sha256": "3fc92c22d7f35df94e9200cc1e99f464f95ee3a36e8b59dc3c648252d812f00e",
+          "root_sha256": "c8b4fbf7e2159b4175efc7a40c854cd2e2f22c7b08c67f139403d0d26a35a3c7"
+        },
+        "ord_chain07": {
+          "emitted_name": "ord__chain07",
+          "type_sha256": "9652abca2c5668c6b2f627e98e12cfb1e833d54b4ea59679283d7e6dcb8cb7a3",
+          "raw_body_sha256": "3fc92c22d7f35df94e9200cc1e99f464f95ee3a36e8b59dc3c648252d812f00e",
+          "root_sha256": "4aeffac187cb9b7c9000c67b91a3c9f384cf05e7fcc69e998f6ce0e3984c442d"
+        },
+        "ord_direct10_refused": {
+          "emitted_name": "ord__direct10__refused",
+          "type_sha256": "a715a4c477b5f1994ecabcbeb67536f2ba008ac42cabed3cac36a84b66101d49",
+          "raw_body_sha256": "3fc92c22d7f35df94e9200cc1e99f464f95ee3a36e8b59dc3c648252d812f00e",
+          "root_sha256": "d9100d080ff06cb162a5930528ed296a43aa42f4e3f935e98d3423f9c2117053"
+        },
+        "ord_above_cap_refused": {
+          "emitted_name": "ord__above__cap__refused",
+          "type_sha256": "4b9e4f8feddea15a43f378f49f5fc9b9d8576030733b045edd22f6d1ce5a694c",
+          "raw_body_sha256": "3fc92c22d7f35df94e9200cc1e99f464f95ee3a36e8b59dc3c648252d812f00e",
+          "root_sha256": "f10d8b0b95de1f5868dc1a1e5b075c63115bb938e36c0072ca9eeac52850711d"
+        },
+        "ord_lower_wall": {
+          "emitted_name": "ord__lower__wall",
+          "type_sha256": "e2c6401593f77238d488cf560871e775cf4458e75cce7ecb05c98c32fa405b69",
+          "raw_body_sha256": "3fc92c22d7f35df94e9200cc1e99f464f95ee3a36e8b59dc3c648252d812f00e",
+          "root_sha256": "4404b55474e2a904206cc91a30cf3cccd0e02977b3bf8b0dedde81216f1a9f5b"
+        },
+        "ord_upper_wall": {
+          "emitted_name": "ord__upper__wall",
+          "type_sha256": "738a1606e7710c9ba25bf1db838fcaaae94b7c6031b823bb73d3b7b4cbe670cf",
+          "raw_body_sha256": "3fc92c22d7f35df94e9200cc1e99f464f95ee3a36e8b59dc3c648252d812f00e",
+          "root_sha256": "23e23caa12e965ec623b9a8f349d544fa8e4755fc54079069c6cfc805d4b0e41"
+        },
+        "ord_explicit_lower": {
+          "emitted_name": "ord__explicit__lower",
+          "type_sha256": "bc8fd27142c07f648f233ffb4f0a57a9713a97affe5f4ad0b7d9ba57a4b3f43d",
+          "raw_body_sha256": "3fc92c22d7f35df94e9200cc1e99f464f95ee3a36e8b59dc3c648252d812f00e",
+          "root_sha256": "885f60039f799c77a708334ee34f53f10f7b5fa68b8e805bf617ebaa4089ff11"
+        }
+      }
+    },
+    "direct_exit": 0,
+    "direct_stdout_sha256": "61b73cda11b6b665b9f99f2defd3d3b57f985c865225e942a5bdaa594a503e47",
+    "direct_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "batch_receipt_sha256": "706f0dfdcf5c8ddf32636e0ada6054632ffdbc7b08774a369e124656a456de24"
+  },
+  "source_controls": {
+    "69": {
+      "sole_source_change": "ordinary_default_reach() 70n to 69n",
+      "source_manifest_sha256": "1f01b8c62ab00d7996e682caccf8fd4b79f32457bd9a60131f09752a141d1ce6",
+      "modified_policy_sha256": "01feff3184e8c0807ebb43cec22d1b14ef1d5cb25adb68499e24b70e5a6ef53a",
+      "exit_status": 1,
+      "intended_root": "ord_chain03",
+      "diagnostic_summary": "reciprocal 37 to 92 links disappear at would-be inclusive 70-tick boundary",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "50d0c8a8b12732a4c466db1c5adf6d661a35a2dca8325ef4183b57e79ed1bc03"
+    },
+    "71": {
+      "sole_source_change": "ordinary_default_reach() 70n to 71n",
+      "source_manifest_sha256": "3fb657f5ba897be2b6a113fa9b54581183317b184ed12e7ec91dc756485f08d0",
+      "modified_policy_sha256": "cf81478721fac3e6c91a567bfb21e3685a30de51f9a06d3af5bbc0c8001eabef",
+      "exit_status": 1,
+      "intended_root": "ord_above_cap_refused",
+      "diagnostic_summary": "reciprocal 211 to 237 links appear for 71-tick input",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "17b70ca0d60fae07fef3091d5884ae89483206a71cb874a20eb2fd13bff73694"
+    }
+  },
+  "direct_invalid_control": {
+    "root": "ord__chain07",
+    "new_reference": "ord__direct10__refused",
+    "unchanged_type_sha256": "9652abca2c5668c6b2f627e98e12cfb1e833d54b4ea59679283d7e6dcb8cb7a3",
+    "source_body_sha256": "3fc92c22d7f35df94e9200cc1e99f464f95ee3a36e8b59dc3c648252d812f00e",
+    "replacement_body_sha256": "e3aea3528e1e6d4b2a1359229cb9e2ad716ee62c86b03a077b1eef6b24881522",
+    "stock_sha256": "345bab7d2648c05d01d8929672d05e344ef7d69b2d71cc61f94bf14d40f67e07",
+    "invalid_sha256": "8597d11f4e351575da7c505b1c80037e3f4604cb6749aeedd075cf6528cbf023",
+    "only_changed_block_index": 124,
+    "all_other_blocks_byte_identical": true,
+    "exit_status": 1,
+    "replacement_body": "  ord__direct10__refused",
+    "stdout_sha256": "85b6d25dd8b3709bd4073b000f658e911ac5e9e9a5bcf218d4cea4d2991e924b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "diagnostic_summary": "Rejected the one unchanged chain07 equality type when supplied the proof of a direct empty graph instead. All other definition blocks byte identical."
+  },
+  "independent": {
+    "verdict": "PASS scoped proof and controls",
+    "run_started_utc": "2026-12-22T06:37:58Z",
+    "run_ended_utc": "2026-12-22T06:38:24Z",
+    "memory_cap_bytes": 6442450944,
+    "memory_swap_max_bytes": 0,
+    "memory_peak_bytes": 740036608,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0,
+    "scope_ended_and_both_guards_released": true,
+    "frontend_exit": 0,
+    "frontend_stdout_sha256": "931f1e664a679af1355a9ca547ac1daef9f7b14137bc7cc21b110b0cc504b5b1",
+    "frontend_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "verdict_exit": 0,
+    "verdict_stdout_sha256": "61b73cda11b6b665b9f99f2defd3d3b57f985c865225e942a5bdaa594a503e47",
+    "verdict_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stock": {
+      "bytes": 164917,
+      "definitions": 143,
+      "sha256": "345bab7d2648c05d01d8929672d05e344ef7d69b2d71cc61f94bf14d40f67e07",
+      "byte_identical_to_author": true,
+      "all_seven_type_and_body_bytes_match_author": true,
+      "roots": {
+        "ord_chain03": {
+          "emitted_name": "ord__chain03",
+          "type_bytes": 5973,
+          "type_sha256": "f90bb864a2b9e95c9e89317eaafcbaf6fb17e1b064b00b440ef11f505ceff9c6",
+          "body_sha256": "3fc92c22d7f35df94e9200cc1e99f464f95ee3a36e8b59dc3c648252d812f00e",
+          "root_sha256": "c8b4fbf7e2159b4175efc7a40c854cd2e2f22c7b08c67f139403d0d26a35a3c7",
+          "independent_construction_matches": true
+        },
+        "ord_chain07": {
+          "emitted_name": "ord__chain07",
+          "type_bytes": 29973,
+          "type_sha256": "9652abca2c5668c6b2f627e98e12cfb1e833d54b4ea59679283d7e6dcb8cb7a3",
+          "body_sha256": "3fc92c22d7f35df94e9200cc1e99f464f95ee3a36e8b59dc3c648252d812f00e",
+          "root_sha256": "4aeffac187cb9b7c9000c67b91a3c9f384cf05e7fcc69e998f6ce0e3984c442d",
+          "independent_construction_matches": true
+        },
+        "ord_direct10_refused": {
+          "emitted_name": "ord__direct10__refused",
+          "type_bytes": 144,
+          "type_sha256": "a715a4c477b5f1994ecabcbeb67536f2ba008ac42cabed3cac36a84b66101d49",
+          "body_sha256": "3fc92c22d7f35df94e9200cc1e99f464f95ee3a36e8b59dc3c648252d812f00e",
+          "root_sha256": "d9100d080ff06cb162a5930528ed296a43aa42f4e3f935e98d3423f9c2117053",
+          "independent_construction_matches": true
+        },
+        "ord_above_cap_refused": {
+          "emitted_name": "ord__above__cap__refused",
+          "type_bytes": 8098,
+          "type_sha256": "4b9e4f8feddea15a43f378f49f5fc9b9d8576030733b045edd22f6d1ce5a694c",
+          "body_sha256": "3fc92c22d7f35df94e9200cc1e99f464f95ee3a36e8b59dc3c648252d812f00e",
+          "root_sha256": "f10d8b0b95de1f5868dc1a1e5b075c63115bb938e36c0072ca9eeac52850711d",
+          "independent_construction_matches": true
+        },
+        "ord_lower_wall": {
+          "emitted_name": "ord__lower__wall",
+          "type_bytes": 19589,
+          "type_sha256": "e2c6401593f77238d488cf560871e775cf4458e75cce7ecb05c98c32fa405b69",
+          "body_sha256": "3fc92c22d7f35df94e9200cc1e99f464f95ee3a36e8b59dc3c648252d812f00e",
+          "root_sha256": "4404b55474e2a904206cc91a30cf3cccd0e02977b3bf8b0dedde81216f1a9f5b",
+          "independent_construction_matches": true
+        },
+        "ord_upper_wall": {
+          "emitted_name": "ord__upper__wall",
+          "type_bytes": 19979,
+          "type_sha256": "738a1606e7710c9ba25bf1db838fcaaae94b7c6031b823bb73d3b7b4cbe670cf",
+          "body_sha256": "3fc92c22d7f35df94e9200cc1e99f464f95ee3a36e8b59dc3c648252d812f00e",
+          "root_sha256": "23e23caa12e965ec623b9a8f349d544fa8e4755fc54079069c6cfc805d4b0e41",
+          "independent_construction_matches": true
+        },
+        "ord_explicit_lower": {
+          "emitted_name": "ord__explicit__lower",
+          "type_bytes": 300,
+          "type_sha256": "bc8fd27142c07f648f233ffb4f0a57a9713a97affe5f4ad0b7d9ba57a4b3f43d",
+          "body_sha256": "3fc92c22d7f35df94e9200cc1e99f464f95ee3a36e8b59dc3c648252d812f00e",
+          "root_sha256": "885f60039f799c77a708334ee34f53f10f7b5fa68b8e805bf617ebaa4089ff11",
+          "independent_construction_matches": true
+        }
+      }
+    },
+    "direct_exit": 0,
+    "direct_stdout_sha256": "61b73cda11b6b665b9f99f2defd3d3b57f985c865225e942a5bdaa594a503e47",
+    "direct_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_controls": {
+      "69": {
+        "sole_source_change": "ordinary_default_reach() 70n to 69n",
+        "source_manifest_sha256": "1f01b8c62ab00d7996e682caccf8fd4b79f32457bd9a60131f09752a141d1ce6",
+        "modified_policy_sha256": "01feff3184e8c0807ebb43cec22d1b14ef1d5cb25adb68499e24b70e5a6ef53a",
+        "exit_status": 1,
+        "intended_root": "ord_chain03",
+        "diagnostic_summary": "reciprocal 37 to 92 links disappear at would-be inclusive 70-tick boundary",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "50d0c8a8b12732a4c466db1c5adf6d661a35a2dca8325ef4183b57e79ed1bc03",
+        "diagnostic_matches_author": true
+      },
+      "71": {
+        "sole_source_change": "ordinary_default_reach() 70n to 71n",
+        "source_manifest_sha256": "3fb657f5ba897be2b6a113fa9b54581183317b184ed12e7ec91dc756485f08d0",
+        "modified_policy_sha256": "cf81478721fac3e6c91a567bfb21e3685a30de51f9a06d3af5bbc0c8001eabef",
+        "exit_status": 1,
+        "intended_root": "ord_above_cap_refused",
+        "diagnostic_summary": "reciprocal 211 to 237 links appear for 71-tick input",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "17b70ca0d60fae07fef3091d5884ae89483206a71cb874a20eb2fd13bff73694",
+        "diagnostic_matches_author": true
+      }
+    },
+    "direct_invalid_control": {
+      "root": "ord__chain03",
+      "new_reference": "ord__direct10__refused",
+      "unchanged_type_sha256": "f90bb864a2b9e95c9e89317eaafcbaf6fb17e1b064b00b440ef11f505ceff9c6",
+      "reference_type_sha256": "a715a4c477b5f1994ecabcbeb67536f2ba008ac42cabed3cac36a84b66101d49",
+      "source_body_sha256": "3fc92c22d7f35df94e9200cc1e99f464f95ee3a36e8b59dc3c648252d812f00e",
+      "replacement_body_sha256": "e3aea3528e1e6d4b2a1359229cb9e2ad716ee62c86b03a077b1eef6b24881522",
+      "stock_sha256": "345bab7d2648c05d01d8929672d05e344ef7d69b2d71cc61f94bf14d40f67e07",
+      "invalid_sha256": "f4c9462cf1d92642365a61f02b9162bfcac6e1bfb7f3f28caf53b3471fee03ec",
+      "only_changed_block_index": 123,
+      "all_other_blocks_byte_identical": true,
+      "exit_status": 1,
+      "stdout_sha256": "5da32a5fc537e1d1147c78f6c16b1f108240185ebe9baded70aaea393b02359b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostic_summary": "Selected four-link chain03 equality rejects the proof of a direct empty graph at exactly its named root."
+    },
+    "batch_receipt_sha256": "4fffe052598e9feb92a11c16e0e1f87e34eae3b1bcd4652827ad27cf0658d660",
+    "receipt_seal_sha256": "d93bc9c3c9b249c07d0a7edc10ce867765e6a7aeaaa98aedfe979281062c8f1f",
+    "sealed_files_verified": 42
+  }
+}
