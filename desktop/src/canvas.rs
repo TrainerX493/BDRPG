@@ -1498,6 +1498,45 @@ fn adjacent_elevations_are_faint_and_do_not_extend_framing_or_erase() {
 }
 
 #[test]
+fn paint_hover_labels_exact_draft_replacement_but_keeps_other_tool_hints() {
+    let root = tempfile::tempdir().unwrap();
+    let height = |ticks| Elevation::from_tenths(ticks).unwrap();
+    let mut session = authored_row(
+        root.path(),
+        [(0, height(14)), (1, height(4)), (1, height(14))],
+    );
+    session.elevation = height(14);
+    let before = session.map().dungeon().records();
+    let revision = session.revision();
+    let mut plan = Plan::default();
+    let draft = height(5);
+    plan.rebuild(&session, draft, false, false);
+    assert_eq!(
+        plan.hover_label(&session, (0.5, 0.5), draft).as_deref(),
+        Some("Move Tile Space #1 from 0.14 to 0.05")
+    );
+    assert_eq!(
+        plan.hover_label(&session, (1.5, 0.5), draft).as_deref(),
+        Some("Multiple nearby Tile Spaces · Paint refused here")
+    );
+    assert_eq!(plan.hover_label(&session, (2.5, 0.5), draft), None);
+    for tool in [Tool::Fill, Tool::Erase] {
+        session.tool = tool;
+        assert_eq!(
+            plan.hover_label(&session, (0.5, 0.5), draft).as_deref(),
+            Some("Tile Space #1 at 0.14 · Empty at 0.05")
+        );
+    }
+    session.tool = Tool::Floor;
+    let committed = session.elevation;
+    plan.rebuild(&session, committed, false, false);
+    assert_eq!(plan.hover_label(&session, (0.5, 0.5), committed), None);
+    assert_eq!(session.elevation, height(14));
+    assert_eq!(session.revision(), revision);
+    assert_eq!(session.map().dungeon().records(), before);
+}
+
+#[test]
 fn view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors() {
     let root = tempfile::tempdir().unwrap();
     let cells = [(0, -5), (1, 5), (2, 5), (2, -5), (3, -4), (4, 10), (5, -11)];

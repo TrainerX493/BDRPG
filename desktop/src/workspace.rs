@@ -1969,7 +1969,18 @@ mod tests {
         h.state_mut().session.save().unwrap();
         let original = h.state().session.directory().join("project.json");
         let source = std::fs::read(&original).unwrap();
-        click_through_elevation(&mut h, "−0.01", egui::Vec2::ZERO, false);
+        // Fine authoring should use an unoccupied column; a nearby floor at
+        // the old column would now be intentionally relocated by Paint.
+        let offset = tile_center(&h, 1, 0) - tile_center(&h, 0, 0);
+        assert!(h
+            .state()
+            .session
+            .map()
+            .dungeon()
+            .floors()
+            .values()
+            .all(|cell| (cell.x, cell.z) != (1, 0)));
+        click_through_elevation(&mut h, "−0.01", offset, false);
         let s = &mut h.state_mut().session;
         assert!(s.needs_copy());
         assert!(s.undo());
@@ -1978,13 +1989,10 @@ mod tests {
         let copy = root.path().join("copy");
         s.create_copy(&copy).unwrap();
         let mut reopened = Session::open(&copy, None).unwrap();
-        for (id, ticks) in [(1, 120), (2, 40), (3, -1)] {
-            assert_eq!(
-                reopened.map().dungeon().floors()[&NodeId(id)]
-                    .level
-                    .tenths(),
-                ticks
-            );
+        for (id, ticks, x) in [(1, 120, 0), (2, 40, 0), (3, -1, 1)] {
+            let cell = reopened.map().dungeon().floors()[&NodeId(id)];
+            assert_eq!(cell.level.tenths(), ticks);
+            assert_eq!((cell.x, cell.z), (x, 0));
         }
         assert!(reopened.save_inside_copy().unwrap().is_none());
         assert_eq!(std::fs::read(original).unwrap(), source);
@@ -2134,7 +2142,18 @@ mod tests {
                     level: "1.4".parse().unwrap()
                 })
                 .is_some());
-            assert_eq!(dungeon.floors().len(), 3);
+            // Paint has moved the nearby floor in the clicked column, not
+            // allocated a third floor. Keep the same position/frame checks.
+            assert_eq!(dungeon.floors().len(), 2);
+            assert_eq!(
+                dungeon.at(Cell {
+                    x: 0,
+                    z: 0,
+                    level: upper
+                }),
+                Some(bdrpg::dungeon::NodeId(1))
+            );
+            assert!(dungeon.at(Cell::new(0, 0, 0)).is_none());
             h.get_by_label("View").click();
             h.run();
             h.get_by_label("Frame map").click();
@@ -2217,11 +2236,10 @@ mod tests {
             ..ordinary
         };
         let session = &mut h.state_mut().session;
-        for level in [old, upper] {
-            session.elevation = level;
-            session.begin_stroke((0.5, 0.5));
-            assert!(session.finish_stroke().unwrap());
-        }
+        session.elevation = old;
+        session.begin_stroke((0.5, 0.5));
+        assert!(session.finish_stroke().unwrap());
+        crate::authored_fixture::add_exact_stack_floor(session, ordinary, upper);
         session.elevation = old;
         session.tool = Tool::Wall;
         session.begin_stroke((0.9, 0.5));
