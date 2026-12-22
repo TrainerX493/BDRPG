@@ -384,15 +384,24 @@ fn comparison_settings_never_touch_revisions_history_or_saved_files() {
     h.run();
     assert!(settings(&h).unwrap().outline_only);
     unchanged(&h, "outline");
-    if h.query_by_label("Legend").is_none() {
-        h.get_by_label("Layers").click();
-        h.run();
-    }
+    // Layers edits in place rather than dismissing after each checkbox.
     h.get_by_label("Legend").click();
     h.run();
     assert!(!settings(&h).unwrap().legend);
     assert!(legend(&h).is_empty());
     unchanged(&h, "legend");
+    assert!(h.query_by_label("Legend").is_some());
+    h.key_press(egui::Key::Escape);
+    h.run();
+    assert!(h.query_by_label("Legend").is_none());
+    h.get_by_label("Layers").click();
+    h.run();
+    assert!(h.query_by_label("Legend").is_some());
+    // A normal click on the separate Show display control dismisses Layers.
+    h.get_by_label("Show").click();
+    h.run();
+    assert!(h.query_by_label("Legend").is_none());
+    unchanged(&h, "dismiss Layers outside");
 
     h.get_by_label("View").click();
     h.run();
@@ -889,6 +898,26 @@ fn comparison_number_keys_step_by_one_cell_tick_or_band() {
         .start(&editor.session, crate::compare::Settings::new(REFERENCE))
         .unwrap();
     let mut h = harness_for(editor);
+    let directory = h.state().session.directory().to_path_buf();
+    let saved = files(&directory);
+    let snapshot = |h: &Harness<'_, Editor>| {
+        let s = &h.state().session;
+        (
+            records(s, ACTIVE),
+            records(s, REFERENCE),
+            s.revision(),
+            s.map_revision(REFERENCE),
+            s.can_undo(),
+            s.can_redo(),
+            s.unsaved(),
+        )
+    };
+    assert!(!h.state().session.unsaved());
+    let project_before = snapshot(&h);
+    let unchanged = |h: &Harness<'_, Editor>, step: &str| {
+        assert_eq!(snapshot(h), project_before, "{step}");
+        assert_eq!(files(&directory), saved, "{step}");
+    };
     let settings = |h: &Harness<'_, Editor>| h.state().canvas.comparisons.get(ACTIVE).copied();
     let up = |h: &mut Harness<'_, Editor>, label| {
         h.get_by_label(label).focus();
@@ -907,20 +936,35 @@ fn comparison_number_keys_step_by_one_cell_tick_or_band() {
             height_tenths: 1,
         }
     );
+    unchanged(&h, "offset settings");
     h.get_by_label("Layers").click();
     h.run();
     h.get_by_label("Reference band").click();
     h.run();
-    if h.query_by_label("Band elevation").is_none() {
-        h.get_by_label("Layers").click();
-        h.run();
-    }
+    // The selected band value must be directly editable without reopening Layers.
+    assert!(h.query_by_label("Band elevation").is_some());
     let crate::compare::Band::Fixed(before) = settings(&h).unwrap().band else {
         panic!("the fixed band should be active");
     };
+    unchanged(&h, "select fixed band");
     up(&mut h, "Band elevation");
     assert_eq!(
         settings(&h).unwrap().band,
         crate::compare::Band::Fixed(before + 1)
     );
+    unchanged(&h, "step fixed band");
+
+    h.get_by_label("Band elevation").click();
+    h.run();
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+    h.get_by_label("Band elevation").type_text("0.3");
+    h.key_press(egui::Key::Enter);
+    h.run();
+    assert_eq!(settings(&h).unwrap().band, crate::compare::Band::Fixed(3));
+    assert!(h.query_by_label("Band elevation").is_some());
+    unchanged(&h, "type fixed band");
+    h.key_press(egui::Key::Escape);
+    h.run();
+    assert!(h.query_by_label("Band elevation").is_none());
+    unchanged(&h, "dismiss Layers");
 }

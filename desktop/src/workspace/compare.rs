@@ -207,7 +207,12 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) {
         {
             next.offset = Offset::default();
         }
-        ui.menu_button("Layers", |ui| {
+        // Layers has settings to edit in place, not one-shot menu commands.
+        let layers = egui::containers::menu::MenuButton::new("Layers").config(
+            egui::containers::menu::MenuConfig::new()
+                .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside),
+        );
+        let _ = layers.ui(ui, |ui| {
             ui.checkbox(&mut next.legend, "Legend")
                 .on_hover_text("Name both maps and the reference heights in the Map View's corner");
             if !supported {
