@@ -1,0 +1,266 @@
+format	OR-project-semantic-lock-v1
+id	OR-RC1
+readable-spec	verification/ordinary-reciprocity-162/laws/SPEC.md	96265fdb6a97ce2d86926fcb9b522952ef03b463dee78ee0e2125de5b698ad82
+external-base	Base	bendlang/bend	4196f030447ad669a56a6fefa061203d8d0c1d5b	bend2/base.bend	bf00428ba6320fc92de5db11d2c2efd59ebbea8716b0ff8406b19e6f0a97676a
+root	verification/ordinary-reciprocity-162/statements.bend	reciprocal_classification	4636bc80744e3354861406f994db87a1bd3216bd14fbe2ab207d5c2e7dc26a11
+emitted-type	statements_3a_reciprocal__classification	verification/ordinary-reciprocity-162/laws/OR-RC1.root-type.bendtt.txt	ea6ebe929480ac51f37c72b42a2cd74a3340aa0bf513076580a22cac7dac7126	c2dc3ce39850357390bddfab41faf4b2649e784d0a35f53a7a6510d0e6df2a28
+def	verification/connections.bend	Bool.same	0fceeb6a6b159a74c69acd4ffc703fe29012557c2d5d112941162d7ed258ca10
+def	verification/connections.bend	Boundary	1fd474ca51f20c5e3cd676b996284ac483d72e9ed24c03edf070841840895e97
+def	verification/connections.bend	Crossing	806013c96dce52996fc71e6153e7c57a5a25e032b4c0978fa9ca5258d0b8ecc4
+def	verification/connections.bend	Edge	6df231860adf02d3472f1d3d31173cc675972f2bcd5ae7bfeb8f29577ddc5738
+def	verification/connections.bend	Face	04e6b1e117bc7a5a4e28043e03455ab08c4310712d552dad045b0671c3dcca95
+def	verification/connections.bend	Floor	00716e55803d891ad5e91cba8d5ca06f4e924dc8ccdd76bdd72e261a9b842795
+def	verification/connections.bend	Floor.id	369d9f02217c3630c860e550ed593f1a92c2f6710cf6217dcce41ab1e1380a6c
+def	verification/connections.bend	Floor.level	adc32ebb0a7afb9d1b37e79daced45687162e5eb4daf22705cbdd5d390fb813b
+def	verification/connections.bend	Int	78362928776e8fd83a7dc2a359e52ed972d94e550f1a7c6d78302ca3d5c75774
+def	verification/connections.bend	Int.is_le	53438ea96d2c7abc395f66b3d5fcfd86ecbd0caf10d43e345e1cfcc13626876a
+def	verification/connections.bend	Int.pred	411af5ee403c26221718e0e172d4a09946f3df4b5bcffb0980bdd3896a6f8f8f
+def	verification/connections.bend	Int.same	5cf4a2acced282309dd9d45b0be56289f0e542f9d104033a7cef833f6034a2ed
+def	verification/connections.bend	Int.succ	4e5870acbc5a30f71cd10dd657367e958d869d126909013ceece00c1266bc58d
+def	verification/connections.bend	Jump	88421f9bf863bf0531e61107e29ee0c96785d876d7dc28a2741f8e90bb66158d
+def	verification/connections.bend	PlacedFace	e087b4b228bfd300b9dd7696c7e363da03b120b6925e96e5da1c8eb65021f213
+def	verification/connections.bend	Plan	c7bbb8427c6e681d9ee578b2343798cbef5cfc900e382053eaf8164ace82484c
+def	verification/connections.bend	Plan.boundaries	aeea48b2e429b1e99cc37b28f9af4407fa7940861e6f06012a8b4c2c1fdf36a1
+def	verification/connections.bend	Plan.floors	bc9e6e7ed6c23e84c07f067176f7c19ccf93e2a69012917a6ce75a6db7fc4b70
+def	verification/connections.bend	Plan.reach	37934ffdcb7c71393db30b0f4e7ed6c188abfb3d3b26e975729eb8623770d6e2
+def	verification/connections.bend	Side	997a17a82589eec18d216d42fe323a69e54263682e2f6e586b79f1f58152e1e9
+def	verification/connections.bend	boundaries_ok	d599e1b0ab014a6a8c814d55344ddf9f7620daa6b7d2c2f061e6bb85a9ad8775
+def	verification/connections.bend	boundaries_ok.one	5e065152c6e305be9fc175344962abc8186f180eca2ab2793139dbc1a881c38b
+def	verification/connections.bend	boundary_edge	5b0825dd637a9446ad8fc02bd897460fc11d80ed8bf0de13bede8fa46bbf02de
+def	verification/connections.bend	boundary_edge.at	458ae23231d9f17046386b1f6c7ede98b3f1fc6cc7623e7a0d73861b1b818371
+def	verification/connections.bend	clear_of	7dac05578425ad61998015ae24c4ea0f20452477661aad8b94c2a6238829a6ba
+def	verification/connections.bend	crossing	f6e91fb611e6409758131d982f69631900d4570ca8de592fb077ca0f69422b2d
+def	verification/connections.bend	crossing.faces	c73055b75b0c3e85826c37ada2bb9eac34aef1d1e80c03e66e949cb2d320f61b
+def	verification/connections.bend	crossing.ordered	aa5a4af4fe2fbcd6912623ad2fc04ab0132bd4a5c4283166df00d017cba5eff1
+def	verification/connections.bend	crossing.pick	490d3b0ba6555b6d79f9cc7558bbf93c972ed33077853417e74966e817de4c22
+def	verification/connections.bend	crossing.side	1ad682fb23cd2a33854085ad6c99f5c5bf94118b679d489dd377155a2794f927
+def	verification/connections.bend	dist	1e0c98c60ea793c5aa5faeaa8c095abcc4f6fd425da811da80b58d62c2620cc6
+def	verification/connections.bend	edge	f9534ea4e433d0eb9a82b5cd857cd0f97e5da5fa2b9b723ad49bf836f6b9ce4e
+def	verification/connections.bend	edge_free	964958220882329d3f5d43b422d5499a28a885ccb3980ab00b088d22f2ed9227
+def	verification/connections.bend	edge_free.one	f607a58d929c7dfc79b10f116c773429c300dc44763c18122cc7f13688ec0d66
+def	verification/connections.bend	edge_same	1aa43388ca6302dce419cabf39de0ca116695c253875fd0ac72f791c16656349
+def	verification/connections.bend	face_kind	ca28385ed3325aea163d548b319adf2db132a89a3c0dd3eed3c64ccd3fcce073
+def	verification/connections.bend	face_on.at	6db39f21b51d0b59cad714ecd2b6c5710b5f14c83b5636fd4df827e2483a1b30
+def	verification/connections.bend	face_on.hit	c1c99de75998b4d6bbec601802e32e243248b667e6656b751cb53562a7a53c3d
+def	verification/connections.bend	face_on.numbered	f3c8cec94a5aa13564cf0bc2acd9b1b013b9c888daa1ac26109005bd02dc6552
+def	verification/connections.bend	face_on.pick	8786f390ef2c2e14c9d8155a316b626bf87aa072aa5c5baa229949eb2a0f65c8
+def	verification/connections.bend	floor_at	52366587009a82327db721337dd30c96075ac5aedb8a611f24cb7e457bd443cd
+def	verification/connections.bend	floor_at.pick	7214fae0dd6619ddf9c84da6b5da7f47a15a3b1106d84de92521ca503a46a49d
+def	verification/connections.bend	floors_ok	92e82c770f6a81d6eda807eb67a196cc91254bf43bf7495f9467ab86cfbd2164
+def	verification/connections.bend	gap	b4a4108cace932ed41a365031b5bea6057968e24bc67eff5520533c9b4cf2a8f
+def	verification/connections.bend	has_id	b54d7bf3cf8062cf6b34f67437234f59d489759cf3509f0d81c97b7c04e46f9c
+def	verification/connections.bend	is_wall	8f2a9e50a2eff4dc030c6f4d57fe2fa47959b5d27a1309b49ae3692831cb9a50
+def	verification/connections.bend	jumps_ok	cca523a9167f552df3b11d41efbcd49611037942ba7e28fe132bfb9b32b7fe5b
+def	verification/connections.bend	matches	292636ad5eb6040636e99e9df82a8203b3821c72cd9ec6d3f380fd1357b9cad3
+def	verification/connections.bend	opposite	61aa3ee844c5ace05551027d687c274e03300569a7611f084c92ff8f25668449
+def	verification/connections.bend	same_cell	a969e4068121fdf31fce12260291f6c8abb41abdf2450892d5b126a7ff335fdf
+def	verification/connections.bend	side_to	beb78e73176ddd1ef1bb58e99f69a5430a00c5925815f644573e487db0eeb224
+def	verification/connections.bend	side_to.pick	0bf4b34609236376a0c6913c651f563098887a6266c618bfb311ff0afeb071ed
+def	verification/connections.bend	valid	f2ae51b574577b30a0340f49d845fb7feb79ef36ff501ef96d0aef1d20afc298
+def	verification/ordinary-default-162/policy.bend	ordinary_default_reach	8440bebaf96cc2a8ed2d40e9f93624723f27626b8021be7bfbce7994d0176c23
+def	verification/ordinary-reciprocity-162/statements.bend	CrossingDuty	52be38dd4d7d9c27b9265fbe0a1d6611bed106fbbe56006b19eb7c2f56f18221
+def	verification/ordinary-reciprocity-162/statements.bend	MarkCase	1879d4f585b052e5547a843db7a796e502bfd65c6b96bc71d42cc2dd17a9c184
+def	verification/ordinary-reciprocity-162/statements.bend	boundary	98d0404bb70724dd5724f6f91c95ada27d6b44638f4dceaf6d17e8f59a9512e2
+def	verification/ordinary-reciprocity-162/statements.bend	expected	2e154cbe81a009f63fd2afb7e809dc33fa558e36f6d1506a8b9768bc1d0af9e4
+def	verification/ordinary-reciprocity-162/statements.bend	high	6ad11824a65b35b498a7a69cf18ce36e6e9107cf3523ca33e65b9c3f7b77e1f0
+def	verification/ordinary-reciprocity-162/statements.bend	low	657eedc60ff7aebf6fd681717ecfc9e5cdd9b87b2917bbc470244a9e82e2abb5
+def	verification/ordinary-reciprocity-162/statements.bend	passage_expected	8bea96493b33a808891cad68423495319e241506a259b8aab6f2785ba076c2e4
+def	verification/ordinary-reciprocity-162/statements.bend	plan	b2a08feec2725ddb1619a123c9adb66795e296cf08042ea3262e008c265c0563
+import	verification/ordinary-reciprocity-162/statements.bend	C	verification/connections.bend
+import	verification/ordinary-reciprocity-162/statements.bend	P	verification/ordinary-default-162/policy.bend
+use	verification/connections.bend	Boundary	Face	verification/connections.bend	Face	Face
+use	verification/connections.bend	Boundary	Side	verification/connections.bend	Side	Side
+use	verification/connections.bend	Edge	Int	verification/connections.bend	Int	Int
+use	verification/connections.bend	Floor	Int	verification/connections.bend	Int	Int
+use	verification/connections.bend	Floor.id	Floor	verification/connections.bend	Floor	Floor
+use	verification/connections.bend	Floor.level	Floor	verification/connections.bend	Floor	Floor
+use	verification/connections.bend	Floor.level	Int	verification/connections.bend	Int	Int
+use	verification/connections.bend	Int.is_le	Int	verification/connections.bend	Int	Int
+use	verification/connections.bend	Int.is_le	Neg	verification/connections.bend	Neg	Int
+use	verification/connections.bend	Int.is_le	Pos	verification/connections.bend	Pos	Int
+use	verification/connections.bend	Int.pred	Int	verification/connections.bend	Int	Int
+use	verification/connections.bend	Int.pred	Neg	verification/connections.bend	Neg	Int
+use	verification/connections.bend	Int.pred	Pos	verification/connections.bend	Pos	Int
+use	verification/connections.bend	Int.same	Int	verification/connections.bend	Int	Int
+use	verification/connections.bend	Int.same	dist	verification/connections.bend	dist	dist
+use	verification/connections.bend	Int.succ	Int	verification/connections.bend	Int	Int
+use	verification/connections.bend	Int.succ	Neg	verification/connections.bend	Neg	Int
+use	verification/connections.bend	Int.succ	Pos	verification/connections.bend	Pos	Int
+use	verification/connections.bend	PlacedFace	Face	verification/connections.bend	Face	Face
+use	verification/connections.bend	Plan	Boundary	verification/connections.bend	Boundary	Boundary
+use	verification/connections.bend	Plan	Floor	verification/connections.bend	Floor	Floor
+use	verification/connections.bend	Plan	Jump	verification/connections.bend	Jump	Jump
+use	verification/connections.bend	Plan.boundaries	Boundary	verification/connections.bend	Boundary	Boundary
+use	verification/connections.bend	Plan.boundaries	Plan	verification/connections.bend	Plan	Plan
+use	verification/connections.bend	Plan.floors	Floor	verification/connections.bend	Floor	Floor
+use	verification/connections.bend	Plan.floors	Plan	verification/connections.bend	Plan	Plan
+use	verification/connections.bend	Plan.reach	Plan	verification/connections.bend	Plan	Plan
+use	verification/connections.bend	boundaries_ok	Boundary	verification/connections.bend	Boundary	Boundary
+use	verification/connections.bend	boundaries_ok	Floor	verification/connections.bend	Floor	Floor
+use	verification/connections.bend	boundaries_ok	boundaries_ok.one	verification/connections.bend	boundaries_ok.one	boundaries_ok.one
+use	verification/connections.bend	boundaries_ok	boundary_edge	verification/connections.bend	boundary_edge	boundary_edge
+use	verification/connections.bend	boundaries_ok.one	Boundary	verification/connections.bend	Boundary	Boundary
+use	verification/connections.bend	boundaries_ok.one	Edge	verification/connections.bend	Edge	Edge
+use	verification/connections.bend	boundaries_ok.one	Floor	verification/connections.bend	Floor	Floor
+use	verification/connections.bend	boundaries_ok.one	edge_free	verification/connections.bend	edge_free	edge_free
+use	verification/connections.bend	boundary_edge	Boundary	verification/connections.bend	Boundary	Boundary
+use	verification/connections.bend	boundary_edge	Edge	verification/connections.bend	Edge	Edge
+use	verification/connections.bend	boundary_edge	Floor	verification/connections.bend	Floor	Floor
+use	verification/connections.bend	boundary_edge	boundary_edge.at	verification/connections.bend	boundary_edge.at	boundary_edge.at
+use	verification/connections.bend	boundary_edge	floor_at	verification/connections.bend	floor_at	floor_at
+use	verification/connections.bend	boundary_edge.at	Edge	verification/connections.bend	Edge	Edge
+use	verification/connections.bend	boundary_edge.at	Floor	verification/connections.bend	Floor	Floor
+use	verification/connections.bend	boundary_edge.at	Side	verification/connections.bend	Side	Side
+use	verification/connections.bend	boundary_edge.at	edge	verification/connections.bend	edge	edge
+use	verification/connections.bend	clear_of	Floor	verification/connections.bend	Floor	Floor
+use	verification/connections.bend	clear_of	Floor.id	verification/connections.bend	Floor.id	Floor.id
+use	verification/connections.bend	clear_of	same_cell	verification/connections.bend	same_cell	same_cell
+use	verification/connections.bend	crossing	Crossing	verification/connections.bend	Crossing	Crossing
+use	verification/connections.bend	crossing	Floor	verification/connections.bend	Floor	Floor
+use	verification/connections.bend	crossing	Floor.level	verification/connections.bend	Floor.level	Floor.level
+use	verification/connections.bend	crossing	Plan	verification/connections.bend	Plan	Plan
+use	verification/connections.bend	crossing	Plan.reach	verification/connections.bend	Plan.reach	Plan.reach
+use	verification/connections.bend	crossing	crossing.side	verification/connections.bend	crossing.side	crossing.side
+use	verification/connections.bend	crossing	matches	verification/connections.bend	matches	matches
+use	verification/connections.bend	crossing	side_to	verification/connections.bend	side_to	side_to
+use	verification/connections.bend	crossing.faces	Crossing	verification/connections.bend	Crossing	Crossing
+use	verification/connections.bend	crossing.faces	PlacedFace	verification/connections.bend	PlacedFace	PlacedFace
+use	verification/connections.bend	crossing.faces	crossing.ordered	verification/connections.bend	crossing.ordered	crossing.ordered
+use	verification/connections.bend	crossing.ordered	Crossing	verification/connections.bend	Crossing	Crossing
+use	verification/connections.bend	crossing.ordered	PlacedFace	verification/connections.bend	PlacedFace	PlacedFace
+use	verification/connections.bend	crossing.ordered	crossing.pick	verification/connections.bend	crossing.pick	crossing.pick
+use	verification/connections.bend	crossing.ordered	face_kind	verification/connections.bend	face_kind	face_kind
+use	verification/connections.bend	crossing.ordered	is_wall	verification/connections.bend	is_wall	is_wall
+use	verification/connections.bend	crossing.pick	Crossing	verification/connections.bend	Crossing	Crossing
+use	verification/connections.bend	crossing.pick	Door	verification/connections.bend	Door	Face
+use	verification/connections.bend	crossing.pick	OnFoot	verification/connections.bend	OnFoot	Crossing
+use	verification/connections.bend	crossing.pick	PlacedFace	verification/connections.bend	PlacedFace	PlacedFace
+use	verification/connections.bend	crossing.pick	ViaDoor	verification/connections.bend	ViaDoor	Crossing
+use	verification/connections.bend	crossing.side	Crossing	verification/connections.bend	Crossing	Crossing
+use	verification/connections.bend	crossing.side	Floor	verification/connections.bend	Floor	Floor
+use	verification/connections.bend	crossing.side	Floor.level	verification/connections.bend	Floor.level	Floor.level
+use	verification/connections.bend	crossing.side	Int.is_le	verification/connections.bend	Int.is_le	Int.is_le
+use	verification/connections.bend	crossing.side	Plan	verification/connections.bend	Plan	Plan
+use	verification/connections.bend	crossing.side	Plan.boundaries	verification/connections.bend	Plan.boundaries	Plan.boundaries
+use	verification/connections.bend	crossing.side	Side	verification/connections.bend	Side	Side
+use	verification/connections.bend	crossing.side	crossing.faces	verification/connections.bend	crossing.faces	crossing.faces
+use	verification/connections.bend	crossing.side	edge	verification/connections.bend	edge	edge
+use	verification/connections.bend	crossing.side	face_on.numbered	verification/connections.bend	face_on.numbered	face_on.numbered
+use	verification/connections.bend	crossing.side	opposite	verification/connections.bend	opposite	opposite
+use	verification/connections.bend	dist	Int	verification/connections.bend	Int	Int
+use	verification/connections.bend	dist	Neg	verification/connections.bend	Neg	Int
+use	verification/connections.bend	dist	Pos	verification/connections.bend	Pos	Int
+use	verification/connections.bend	dist	gap	verification/connections.bend	gap	gap
+use	verification/connections.bend	edge	East	verification/connections.bend	East	Side
+use	verification/connections.bend	edge	Edge	verification/connections.bend	Edge	Edge
+use	verification/connections.bend	edge	Floor	verification/connections.bend	Floor	Floor
+use	verification/connections.bend	edge	Int.succ	verification/connections.bend	Int.succ	Int.succ
+use	verification/connections.bend	edge	North	verification/connections.bend	North	Side
+use	verification/connections.bend	edge	Side	verification/connections.bend	Side	Side
+use	verification/connections.bend	edge	South	verification/connections.bend	South	Side
+use	verification/connections.bend	edge	West	verification/connections.bend	West	Side
+use	verification/connections.bend	edge_free	Boundary	verification/connections.bend	Boundary	Boundary
+use	verification/connections.bend	edge_free	Edge	verification/connections.bend	Edge	Edge
+use	verification/connections.bend	edge_free	Floor	verification/connections.bend	Floor	Floor
+use	verification/connections.bend	edge_free	boundary_edge	verification/connections.bend	boundary_edge	boundary_edge
+use	verification/connections.bend	edge_free	edge_free.one	verification/connections.bend	edge_free.one	edge_free.one
+use	verification/connections.bend	edge_free.one	Edge	verification/connections.bend	Edge	Edge
+use	verification/connections.bend	edge_free.one	edge_same	verification/connections.bend	edge_same	edge_same
+use	verification/connections.bend	edge_same	Bool.same	verification/connections.bend	Bool.same	Bool.same
+use	verification/connections.bend	edge_same	Edge	verification/connections.bend	Edge	Edge
+use	verification/connections.bend	edge_same	Int.same	verification/connections.bend	Int.same	Int.same
+use	verification/connections.bend	face_kind	Face	verification/connections.bend	Face	Face
+use	verification/connections.bend	face_kind	PlacedFace	verification/connections.bend	PlacedFace	PlacedFace
+use	verification/connections.bend	face_on.at	Edge	verification/connections.bend	Edge	Edge
+use	verification/connections.bend	face_on.at	Floor	verification/connections.bend	Floor	Floor
+use	verification/connections.bend	face_on.at	Side	verification/connections.bend	Side	Side
+use	verification/connections.bend	face_on.at	edge	verification/connections.bend	edge	edge
+use	verification/connections.bend	face_on.at	edge_same	verification/connections.bend	edge_same	edge_same
+use	verification/connections.bend	face_on.hit	Edge	verification/connections.bend	Edge	Edge
+use	verification/connections.bend	face_on.hit	Plan	verification/connections.bend	Plan	Plan
+use	verification/connections.bend	face_on.hit	Plan.floors	verification/connections.bend	Plan.floors	Plan.floors
+use	verification/connections.bend	face_on.hit	Side	verification/connections.bend	Side	Side
+use	verification/connections.bend	face_on.hit	face_on.at	verification/connections.bend	face_on.at	face_on.at
+use	verification/connections.bend	face_on.hit	floor_at	verification/connections.bend	floor_at	floor_at
+use	verification/connections.bend	face_on.numbered	Boundary	verification/connections.bend	Boundary	Boundary
+use	verification/connections.bend	face_on.numbered	Edge	verification/connections.bend	Edge	Edge
+use	verification/connections.bend	face_on.numbered	PlacedFace	verification/connections.bend	PlacedFace	PlacedFace
+use	verification/connections.bend	face_on.numbered	Plan	verification/connections.bend	Plan	Plan
+use	verification/connections.bend	face_on.numbered	face_on.hit	verification/connections.bend	face_on.hit	face_on.hit
+use	verification/connections.bend	face_on.numbered	face_on.pick	verification/connections.bend	face_on.pick	face_on.pick
+use	verification/connections.bend	face_on.pick	PlacedFace	verification/connections.bend	PlacedFace	PlacedFace
+use	verification/connections.bend	floor_at	Floor	verification/connections.bend	Floor	Floor
+use	verification/connections.bend	floor_at	Floor.id	verification/connections.bend	Floor.id	Floor.id
+use	verification/connections.bend	floor_at	floor_at.pick	verification/connections.bend	floor_at.pick	floor_at.pick
+use	verification/connections.bend	floor_at.pick	Floor	verification/connections.bend	Floor	Floor
+use	verification/connections.bend	floors_ok	Floor	verification/connections.bend	Floor	Floor
+use	verification/connections.bend	floors_ok	clear_of	verification/connections.bend	clear_of	clear_of
+use	verification/connections.bend	has_id	Floor	verification/connections.bend	Floor	Floor
+use	verification/connections.bend	has_id	Floor.id	verification/connections.bend	Floor.id	Floor.id
+use	verification/connections.bend	is_wall	Face	verification/connections.bend	Face	Face
+use	verification/connections.bend	is_wall	Wall	verification/connections.bend	Wall	Face
+use	verification/connections.bend	jumps_ok	Floor	verification/connections.bend	Floor	Floor
+use	verification/connections.bend	jumps_ok	Jump	verification/connections.bend	Jump	Jump
+use	verification/connections.bend	jumps_ok	has_id	verification/connections.bend	has_id	has_id
+use	verification/connections.bend	matches	Int	verification/connections.bend	Int	Int
+use	verification/connections.bend	matches	dist	verification/connections.bend	dist	dist
+use	verification/connections.bend	opposite	East	verification/connections.bend	East	Side
+use	verification/connections.bend	opposite	North	verification/connections.bend	North	Side
+use	verification/connections.bend	opposite	Side	verification/connections.bend	Side	Side
+use	verification/connections.bend	opposite	South	verification/connections.bend	South	Side
+use	verification/connections.bend	opposite	West	verification/connections.bend	West	Side
+use	verification/connections.bend	same_cell	Floor	verification/connections.bend	Floor	Floor
+use	verification/connections.bend	same_cell	Int.same	verification/connections.bend	Int.same	Int.same
+use	verification/connections.bend	side_to	Floor	verification/connections.bend	Floor	Floor
+use	verification/connections.bend	side_to	Int.pred	verification/connections.bend	Int.pred	Int.pred
+use	verification/connections.bend	side_to	Int.same	verification/connections.bend	Int.same	Int.same
+use	verification/connections.bend	side_to	Int.succ	verification/connections.bend	Int.succ	Int.succ
+use	verification/connections.bend	side_to	Side	verification/connections.bend	Side	Side
+use	verification/connections.bend	side_to	side_to.pick	verification/connections.bend	side_to.pick	side_to.pick
+use	verification/connections.bend	side_to.pick	East	verification/connections.bend	East	Side
+use	verification/connections.bend	side_to.pick	North	verification/connections.bend	North	Side
+use	verification/connections.bend	side_to.pick	Side	verification/connections.bend	Side	Side
+use	verification/connections.bend	side_to.pick	South	verification/connections.bend	South	Side
+use	verification/connections.bend	side_to.pick	West	verification/connections.bend	West	Side
+use	verification/connections.bend	valid	Plan	verification/connections.bend	Plan	Plan
+use	verification/connections.bend	valid	boundaries_ok	verification/connections.bend	boundaries_ok	boundaries_ok
+use	verification/connections.bend	valid	floors_ok	verification/connections.bend	floors_ok	floors_ok
+use	verification/connections.bend	valid	jumps_ok	verification/connections.bend	jumps_ok	jumps_ok
+use	verification/ordinary-reciprocity-162/statements.bend	CrossingDuty	C.Crossing	verification/connections.bend	Crossing	Crossing
+use	verification/ordinary-reciprocity-162/statements.bend	CrossingDuty	C.crossing	verification/connections.bend	crossing	crossing
+use	verification/ordinary-reciprocity-162/statements.bend	CrossingDuty	C.valid	verification/connections.bend	valid	valid
+use	verification/ordinary-reciprocity-162/statements.bend	CrossingDuty	MarkCase	verification/ordinary-reciprocity-162/statements.bend	MarkCase	MarkCase
+use	verification/ordinary-reciprocity-162/statements.bend	CrossingDuty	high	verification/ordinary-reciprocity-162/statements.bend	high	high
+use	verification/ordinary-reciprocity-162/statements.bend	CrossingDuty	low	verification/ordinary-reciprocity-162/statements.bend	low	low
+use	verification/ordinary-reciprocity-162/statements.bend	CrossingDuty	plan	verification/ordinary-reciprocity-162/statements.bend	plan	plan
+use	verification/ordinary-reciprocity-162/statements.bend	boundary	C.Boundary	verification/connections.bend	Boundary	Boundary
+use	verification/ordinary-reciprocity-162/statements.bend	boundary	C.North	verification/connections.bend	North	Side
+use	verification/ordinary-reciprocity-162/statements.bend	boundary	C.South	verification/connections.bend	South	Side
+use	verification/ordinary-reciprocity-162/statements.bend	boundary	C.Wall	verification/connections.bend	Wall	Face
+use	verification/ordinary-reciprocity-162/statements.bend	boundary	Clear	verification/ordinary-reciprocity-162/statements.bend	Clear	MarkCase
+use	verification/ordinary-reciprocity-162/statements.bend	boundary	HighFace	verification/ordinary-reciprocity-162/statements.bend	HighFace	MarkCase
+use	verification/ordinary-reciprocity-162/statements.bend	boundary	HighFar	verification/ordinary-reciprocity-162/statements.bend	HighFar	MarkCase
+use	verification/ordinary-reciprocity-162/statements.bend	boundary	LowFace	verification/ordinary-reciprocity-162/statements.bend	LowFace	MarkCase
+use	verification/ordinary-reciprocity-162/statements.bend	boundary	LowFar	verification/ordinary-reciprocity-162/statements.bend	LowFar	MarkCase
+use	verification/ordinary-reciprocity-162/statements.bend	boundary	MarkCase	verification/ordinary-reciprocity-162/statements.bend	MarkCase	MarkCase
+use	verification/ordinary-reciprocity-162/statements.bend	expected	C.Crossing	verification/connections.bend	Crossing	Crossing
+use	verification/ordinary-reciprocity-162/statements.bend	expected	MarkCase	verification/ordinary-reciprocity-162/statements.bend	MarkCase	MarkCase
+use	verification/ordinary-reciprocity-162/statements.bend	expected	passage_expected	verification/ordinary-reciprocity-162/statements.bend	passage_expected	passage_expected
+use	verification/ordinary-reciprocity-162/statements.bend	high	C.Floor	verification/connections.bend	Floor	Floor
+use	verification/ordinary-reciprocity-162/statements.bend	high	C.Pos	verification/connections.bend	Pos	Int
+use	verification/ordinary-reciprocity-162/statements.bend	low	C.Floor	verification/connections.bend	Floor	Floor
+use	verification/ordinary-reciprocity-162/statements.bend	low	C.Pos	verification/connections.bend	Pos	Int
+use	verification/ordinary-reciprocity-162/statements.bend	passage_expected	C.Crossing	verification/connections.bend	Crossing	Crossing
+use	verification/ordinary-reciprocity-162/statements.bend	passage_expected	C.OnFoot	verification/connections.bend	OnFoot	Crossing
+use	verification/ordinary-reciprocity-162/statements.bend	passage_expected	HighFace	verification/ordinary-reciprocity-162/statements.bend	HighFace	MarkCase
+use	verification/ordinary-reciprocity-162/statements.bend	passage_expected	LowFace	verification/ordinary-reciprocity-162/statements.bend	LowFace	MarkCase
+use	verification/ordinary-reciprocity-162/statements.bend	passage_expected	MarkCase	verification/ordinary-reciprocity-162/statements.bend	MarkCase	MarkCase
+use	verification/ordinary-reciprocity-162/statements.bend	plan	C.Plan	verification/connections.bend	Plan	Plan
+use	verification/ordinary-reciprocity-162/statements.bend	plan	MarkCase	verification/ordinary-reciprocity-162/statements.bend	MarkCase	MarkCase
+use	verification/ordinary-reciprocity-162/statements.bend	plan	P.ordinary_default_reach	verification/ordinary-default-162/policy.bend	ordinary_default_reach	ordinary_default_reach
+use	verification/ordinary-reciprocity-162/statements.bend	plan	boundary	verification/ordinary-reciprocity-162/statements.bend	boundary	boundary
+use	verification/ordinary-reciprocity-162/statements.bend	plan	high	verification/ordinary-reciprocity-162/statements.bend	high	high
+use	verification/ordinary-reciprocity-162/statements.bend	plan	low	verification/ordinary-reciprocity-162/statements.bend	low	low
+use	verification/ordinary-reciprocity-162/statements.bend	reciprocal_classification	CrossingDuty	verification/ordinary-reciprocity-162/statements.bend	CrossingDuty	CrossingDuty
+use	verification/ordinary-reciprocity-162/statements.bend	reciprocal_classification	MarkCase	verification/ordinary-reciprocity-162/statements.bend	MarkCase	MarkCase
+use	verification/ordinary-reciprocity-162/statements.bend	reciprocal_classification	expected	verification/ordinary-reciprocity-162/statements.bend	expected	expected
