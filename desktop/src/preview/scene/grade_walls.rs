@@ -134,7 +134,7 @@ fn ramp_sides(map: &CompiledMap, flights: &[&StairFlight], eye: [f64; 3], reach:
     let mut columns = HashMap::<_, Vec<(NodeId, Cell)>>::new();
     for (&id, &(axis, _)) in &floors {
         let cell = map.floors()[&id];
-        for side in flanks(axis) {
+        for (flank, side) in flanks(axis).into_iter().enumerate() {
             let edge = cell.edge(side);
             let door = match boundary(map, edge) {
                 Some(BoundaryKind::Opening) => continue,
@@ -146,7 +146,7 @@ fn ramp_sides(map: &CompiledMap, flights: &[&StairFlight], eye: [f64; 3], reach:
             for key in [Some((cell.x, cell.z)), beside].into_iter().flatten() {
                 columns.entry(key).or_default();
             }
-            walls.push((id, edge, beside, door));
+            walls.push((id, edge, beside, flank, door));
         }
     }
     for (&id, &cell) in map.floors().iter() {
@@ -156,8 +156,10 @@ fn ramp_sides(map: &CompiledMap, flights: &[&StairFlight], eye: [f64; 3], reach:
     }
     let wall_height = f64::from(dims.wall_height_mm) / 1000.;
     let door_height = f64::from(dims.door_height_mm) / 1000.;
+    // Along a crossing ramp, the wall takes up this last share of the rise.
+    let thickness_share = f64::from(dims.wall_thickness_mm) / f64::from(dims.cell_mm);
     let door_share = f64::from(dims.door_width_mm) / f64::from(dims.cell_mm);
-    for (id, edge, beside, door) in walls {
+    for (id, edge, beside, flank, door) in walls {
         let cell = map.floors()[&id];
         let (axis, own) = floors[&id];
         let rises = |other: NodeId| match floors.get(&other) {
@@ -191,17 +193,42 @@ fn ramp_sides(map: &CompiledMap, flights: &[&StairFlight], eye: [f64; 3], reach:
         for (half, rise) in slope.crest.iter_mut().enumerate() {
             // Never push the top through a floor above that it doesn't reach now.
             let pierces = *rise > 0.
-                && [(own_column, true), (far_column, far.is_some())]
-                    .into_iter()
-                    .any(|(column, room)| {
-                        column.iter().any(|&(other, above)| {
-                            let above_level = dims.height(above.level) - base;
-                            let height = above_level + rises(other)[half];
-                            above_level > 0.
-                                && height < wall_height + *rise - 1e-9
-                                && (room || height >= wall_height - 1e-9)
-                        })
-                    });
+                && [
+                    (own_column, true, flank),
+                    (far_column, far.is_some(), 1 - flank),
+                ]
+                .into_iter()
+                .any(|(column, room, face)| {
+                    column.iter().any(|&(other, above)| {
+                        let height = dims.height(above.level) - base;
+                        let roof = match floors.get(&other) {
+                            Some(&(other_axis, rises)) if other_axis == axis => {
+                                let end = height + rises[half];
+                                Roof {
+                                    middle: height,
+                                    end,
+                                    highest: height.max(end),
+                                }
+                            }
+                            // A crossing ramp is as high all along this wall.
+                            Some(&(_, rises)) => {
+                                let edge = height + rises[face];
+                                let inside = edge - rises[face] * thickness_share;
+                                Roof {
+                                    middle: edge.min(inside),
+                                    end: edge.min(inside),
+                                    highest: edge.max(inside),
+                                }
+                            }
+                            None => Roof {
+                                middle: height,
+                                end: height,
+                                highest: height,
+                            },
+                        };
+                        height > 0. && roof.is_pierced(wall_height, *rise, room)
+                    })
+                });
             // Nor cut down into a doorway.
             let cuts = door && wall_height + *rise * door_share <= door_height;
             if pierces || cuts {
@@ -211,6 +238,25 @@ fn ramp_sides(map: &CompiledMap, flights: &[&StairFlight], eye: [f64; 3], reach:
         slopes.insert(edge, slope);
     }
     slopes
+}
+
+/// Heights of a floor above half of a wall, from the wall's base. A roof that
+/// crosses the wall counts at its lowest point over the wall's thickness.
+struct Roof {
+    middle: f64,
+    end: f64,
+    highest: f64,
+}
+
+impl Roof {
+    /// Would raising the end of a level wall top push it through this floor,
+    /// or farther through it? Unless the floor covers a room at the wall's own
+    /// elevation, one that stays part way up the wall is a terrace, not a roof.
+    fn is_pierced(&self, level: f64, rise: f64, room: bool) -> bool {
+        let below = |roof: f64, top: f64| roof < top - 1e-9;
+        (below(self.middle, level) || below(self.end, level + rise))
+            && (room || !below(self.highest, level))
+    }
 }
 
 /// The straight wall tops beside an isolated, evenly stepped fractional grade.

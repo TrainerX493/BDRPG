@@ -1251,6 +1251,24 @@ mod tests {
                 );
             }
         }
+        // A ramp leading away from the wall is level where the wall stands.
+        let away = landing
+            .edited(&[
+                Edit::Paint(NodeId(6), at(2, -1, 100)),
+                Edit::SetSmoothUphill(NodeId(5), true),
+            ])
+            .unwrap()
+            .compile();
+        assert_eq!(away.ramps().len(), 3);
+        let parts = drawn(&away, edge);
+        for station in stations(&away, NodeId(2), 2) {
+            let floor = floor_height(&away, NodeId(2), 2, station);
+            close(
+                foot_and_top(&parts, 2, station),
+                [floor.min(1.5), floor.max(1.5) + 3.],
+                "ramp leading away",
+            );
+        }
         // A floor beside it at another level doesn't own the wall. Its top still
         // follows the ramp, and its foot never rises off the old base.
         let lower = base
@@ -1309,6 +1327,57 @@ mod tests {
     }
 
     #[test]
+    fn a_ramp_wall_never_newly_pierces_a_ramp_crossing_above() {
+        // The lower ramp climbs north to 0.7. The level wall top is 3 m and its
+        // raised north end 3.875 m, beside the first tile.
+        let top = |upper: [(i32, i32); 2]| {
+            let low = if upper[0].1 < upper[1].1 { 11 } else { 12 };
+            let map = Dungeon::default()
+                .edited(&[
+                    Edit::Paint(NodeId(1), at(0, 0, 0)),
+                    Edit::Paint(NodeId(2), at(0, -1, 70)),
+                    Edit::SetSmoothUphill(NodeId(1), true),
+                    wall(NodeId(1), Side::East, 1),
+                    Edit::Paint(NodeId(11), at(upper[0].0, 0, upper[0].1)),
+                    Edit::Paint(NodeId(12), at(upper[1].0, 0, upper[1].1)),
+                    Edit::SetSmoothUphill(NodeId(low), true),
+                ])
+                .unwrap()
+                .compile();
+            assert_eq!(map.ramps().len(), 2);
+            let parts = drawn(&map, at(0, 0, 0).edge(Side::East));
+            foot_and_top(&parts, 2, 0.)[1]
+        };
+        // 3.125 m where it crosses the wall, though its own tile is at 4 m.
+        assert_eq!(top([(0, 160), (1, 90)]), 3., "falling away over the wall");
+        assert_eq!(top([(0, 141), (1, 161)]), 3., "climbing away over the wall");
+        // 3.9 m at the edge, but 3.8625 m over the near face of the wall.
+        assert_eq!(top([(0, 141), (1, 171)]), 3., "low side of the wall");
+        assert_eq!(top([(0, 200), (1, 130)]), 3.875, "clear crossing");
+    }
+
+    #[test]
+    fn a_steeper_ramp_above_keeps_the_wall_top_level() {
+        // The floor above is 5 cm under the level top at the middle of the wall,
+        // then climbs faster than the top would.
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), at(0, 0, 0)),
+                Edit::Paint(NodeId(2), at(0, -1, 20)),
+                Edit::Paint(NodeId(3), at(0, 0, 118)),
+                Edit::Paint(NodeId(4), at(0, -1, 178)),
+                Edit::SetSmoothUphill(NodeId(1), true),
+                Edit::SetSmoothUphill(NodeId(3), true),
+                wall(NodeId(1), Side::East, 1),
+            ])
+            .unwrap()
+            .compile();
+        assert_eq!(map.ramps().len(), 2);
+        let parts = drawn(&map, at(0, 0, 0).edge(Side::East));
+        assert_eq!(foot_and_top(&parts, 2, 0.)[1], 3.);
+    }
+
+    #[test]
     fn a_door_beside_a_ramp_keeps_its_doorway() {
         let door = Edit::SetBoundary(
             NodeId(2),
@@ -1318,7 +1387,8 @@ mod tests {
                 kind: BoundaryKind::Door,
             },
         );
-        for (door_height_mm, low_top) in [(2200, 3.75), (2900, 4.5)] {
+        // The top is 0.45 m lower at the jamb and 0.75 m lower at the tile's edge.
+        for (door_height_mm, low_top) in [(2200, 3.75), (2500, 3.75), (2560, 4.5), (2900, 4.5)] {
             let map = authored_ramp_flanks(true)
                 .edited(&[
                     door.clone(),
@@ -1338,7 +1408,7 @@ mod tests {
                 .blocks;
             let parts = drawn(&map, edge);
             let head = 1.5 + f64::from(door_height_mm) / 1000.;
-            assert_eq!(blocks[2].min[1], head);
+            assert!((blocks[2].min[1] - head).abs() < 1e-9);
             // Between the jambs nothing hangs below the level door head.
             for (block, _) in &parts {
                 if block.min[2] >= blocks[2].min[2] - 1e-9
