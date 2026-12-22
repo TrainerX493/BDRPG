@@ -87,23 +87,38 @@ fn flanks(axis: usize) -> [Side; 2] {
     }
 }
 
-/// Every wall and door with a shape other than its compiled box.
-pub(super) fn slopes(map: &CompiledMap, flights: &[&StairFlight]) -> Slopes {
-    let mut slopes = ramp_sides(map, flights);
+/// Every wall and door within reach of the eye, in meters, with a shape other
+/// than its compiled box. Walls farther away may be left out.
+pub(super) fn slopes(
+    map: &CompiledMap,
+    flights: &[&StairFlight],
+    eye: [f64; 3],
+    reach: f64,
+) -> Slopes {
+    let mut slopes = ramp_sides(map, flights, eye, reach);
     stepped_crests(map, flights, &mut slopes);
     slopes
 }
 
 /// Walls along a ramp stand on the drawn floor and keep their full height
 /// above it, so foot and top share its pitch.
-fn ramp_sides(map: &CompiledMap, flights: &[&StairFlight]) -> Slopes {
+fn ramp_sides(map: &CompiledMap, flights: &[&StairFlight], eye: [f64; 3], reach: f64) -> Slopes {
     let mut slopes = Slopes::new();
     if map.ramps().is_empty() || (map.boundaries().is_empty() && map.generated_walls().is_empty()) {
         return slopes;
     }
     let dims = map.dimensions();
+    // Two more cells keep both floors of every wall within reach.
+    let reach = reach + 2. * dims.cell_meters();
     let mut floors = BTreeMap::<NodeId, (usize, Rises)>::new();
     for ramp in map.ramps().values() {
+        let Block { min, max } = ramp.bounds;
+        if [0, 2]
+            .into_iter()
+            .any(|axis| min[axis] > eye[axis] + reach || max[axis] < eye[axis] - reach)
+        {
+            continue;
+        }
         let ends = [ramp.from, ramp.to].map(|id| dims.center(map.floors()[&id]));
         if overlaps_flight(ends[0], ends[1], dims.cell_meters(), flights) {
             continue;

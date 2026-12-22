@@ -77,7 +77,10 @@ pub(super) fn render_look(
             LinkId::Neighbor(..) => None,
         })
         .collect();
-    let slopes = grade_walls::slopes(map, &flights);
+    // The longest ray, at a corner of the image, sets how far a wall can be drawn.
+    let corner = size.map(|n| n as f64 / (2. * focal));
+    let reach = far * (1. + corner[0].powi(2) + corner[1].powi(2)).sqrt();
+    let slopes = grade_walls::slopes(map, &flights, eye, reach);
     for plan in map.boundaries() {
         let material = match plan.boundary.kind {
             BoundaryKind::Wall => Material::Wall(WALL),
@@ -229,24 +232,23 @@ impl WallCut {
     /// First hit on a ray inside the wall's plan outline from enter to exit.
     /// up and along are the ray's rise and its travel along the wall per unit.
     fn hit(self, enter: f64, exit: f64, up: f64, along: f64) -> Option<(f64, Face)> {
-        let (mut near, mut far, mut face) = (enter, exit, Face::Vertical);
-        // Stay above the foot and below the top: limit + rate * distance >= 0.
-        for (limit, rate, cap) in [
-            (-self.foot[0], up - along * self.foot[1], Face::Bottom),
-            (self.crest[0], along * self.crest[1] - up, Face::Top),
-        ] {
-            if limit + rate * near < 0. {
-                if rate <= 0. {
-                    return None;
-                }
-                near = -limit / rate;
-                face = cap;
-            }
-            if rate < 0. {
-                far = far.min(-limit / rate);
-            }
+        let foot = |at: f64| (up - along * self.foot[1]) * at - self.foot[0];
+        let crest = |at: f64| self.crest[0] - (up - along * self.crest[1]) * at;
+        let (mut near, mut face) = (enter, Face::Vertical);
+        if foot(near) < 0. {
+            near = self.foot[0] / (up - along * self.foot[1]);
+            face = Face::Bottom;
         }
-        (near <= far).then_some((near, face))
+        if crest(near) < 0. {
+            near = self.crest[0] / (up - along * self.crest[1]);
+            // A ray that enters through the top must still be above the foot.
+            if foot(near) < 0. {
+                return None;
+            }
+            face = Face::Top;
+        }
+        // A ray moving away from a plane would only have met it behind enter.
+        (enter..=exit).contains(&near).then_some((near, face))
     }
 }
 
@@ -1106,6 +1108,11 @@ mod tests {
         }
     }
 
+    /// Every sloped wall, however far away.
+    fn slopes(map: &CompiledMap, flights: &[&StairFlight]) -> grade_walls::Slopes {
+        grade_walls::slopes(map, flights, [0.; 3], f64::INFINITY)
+    }
+
     type DrawnPart = (Block, Option<Profile>);
 
     /// The parts Preview draws for one wall or door.
@@ -1113,7 +1120,7 @@ mod tests {
         let flights: Vec<_> = (0..9)
             .filter_map(|id| map.stair_flight(TransitionId(id)))
             .collect();
-        let slopes = grade_walls::slopes(map, &flights);
+        let slopes = slopes(map, &flights);
         let plan = map.boundaries().iter().find(|plan| plan.edge == edge);
         let blocks = plan.map_or_else(
             || std::slice::from_ref(&map.generated_walls()[&edge]),
@@ -1379,7 +1386,7 @@ mod tests {
     fn isolated_steps_keep_level_feet_under_a_straight_wall_top() {
         for smooth in [false, true] {
             let map = equal_rises(smooth, true).compile();
-            let slopes = grade_walls::slopes(&map, &[]);
+            let slopes = slopes(&map, &[]);
             assert_eq!(slopes.len(), 6);
             for (side, x_span) in [(Side::West, [-0.1, 0.1]), (Side::East, [1.9, 2.1])] {
                 for node in [NodeId(1), NodeId(2), NodeId(3)] {
@@ -1570,6 +1577,36 @@ mod tests {
     }
 
     #[test]
+    fn only_walls_beyond_reach_lose_their_slope() {
+        // Adjoining climbs away from the eye in both directions along each axis.
+        let mut edits = Vec::new();
+        let mut id = 0;
+        for lane in -8..8 {
+            for tile in -12..12_i32 {
+                id += 1;
+                let level = 20 * (tile + 12).rem_euclid(6).min(6 - (tile + 12).rem_euclid(6));
+                edits.push(Edit::Paint(NodeId(id), at(lane * 2, tile, level)));
+                edits.push(wall(NodeId(id), Side::East, id));
+                edits.push(Edit::SetSmoothUphill(NodeId(id), true));
+            }
+        }
+        let map = Dungeon::default().edited(&edits).unwrap().compile();
+        let all = slopes(&map, &[]);
+        let (eye, reach) = ([1., 1.65, 1.], 9.);
+        let kept = grade_walls::slopes(&map, &[], eye, reach);
+        assert!(!kept.is_empty() && kept.len() < all.len());
+        for (edge, slope) in &all {
+            let [low, high] = edge.endpoints().map(|end| end.map(|n| n as f64 * 2.));
+            let near = [(0, 0), (1, 2)]
+                .into_iter()
+                .all(|(i, axis)| low[i] <= eye[axis] + reach && high[i] >= eye[axis] - reach);
+            if near {
+                assert_eq!(kept.get(edge), Some(slope), "{edge:?}");
+            }
+        }
+    }
+
+    #[test]
     fn moving_a_floor_moves_the_ramp_wall_with_it() {
         let base = authored_ramp_flanks(true);
         for high in [80, 120, 130] {
@@ -1621,7 +1658,7 @@ mod tests {
             ])
             .unwrap()
             .compile();
-        let slopes = grade_walls::slopes(&stacked, &[]);
+        let slopes = slopes(&stacked, &[]);
         assert_eq!(slopes.len(), 4);
         for (id, tenths) in [(5, -120), (6, 240)] {
             let edge = at(0, -1, tenths).edge(Side::East);
@@ -1669,9 +1706,9 @@ mod tests {
                 .unwrap()
                 .compile();
             assert_eq!(map.smooth_runs().len(), 1);
-            assert_eq!(grade_walls::slopes(&map, &[]).len(), 4);
+            assert_eq!(slopes(&map, &[]).len(), 4);
             let flight = map.stair_flight(id).unwrap();
-            assert_eq!(grade_walls::slopes(&map, &[flight]).len(), expected);
+            assert_eq!(slopes(&map, &[flight]).len(), expected);
         }
     }
 
@@ -1683,8 +1720,8 @@ mod tests {
             .compile();
         let edge = opened.floors()[&NodeId(2)].edge(Side::East);
         assert!(drawn(&opened, edge).is_empty());
-        assert_eq!(grade_walls::slopes(&opened, &[]).len(), 3);
-        assert!(grade_walls::slopes(&authored_ramp_flanks(false).compile(), &[]).is_empty());
+        assert_eq!(slopes(&opened, &[]).len(), 3);
+        assert!(slopes(&authored_ramp_flanks(false).compile(), &[]).is_empty());
         // One smooth rise under a step: only the ramp's half of the middle wall slopes.
         let mixed = authored_ramp_flanks(true)
             .edited(&[Edit::SetSmoothUphill(NodeId(2), false)])
@@ -1700,7 +1737,7 @@ mod tests {
     #[test]
     fn authored_flanks_and_local_stacks_keep_the_original_blocks() {
         let base = equal_rises(false, true);
-        assert!(!grade_walls::slopes(&base.compile(), &[]).is_empty());
+        assert!(!slopes(&base.compile(), &[]).is_empty());
         for edit in [
             Edit::Open(NodeId(2), Side::East),
             Edit::SetBoundary(
@@ -1716,12 +1753,12 @@ mod tests {
             Edit::Paint(NodeId(6), Cell::new(1, -1, -12)),
         ] {
             let map = base.edited(&[edit]).unwrap().compile();
-            assert!(grade_walls::slopes(&map, &[]).is_empty());
+            assert!(slopes(&map, &[]).is_empty());
         }
         let far = base
             .edited(&[Edit::Paint(NodeId(6), Cell::new(10, 10, -12))])
             .unwrap();
-        assert_eq!(grade_walls::slopes(&far.compile(), &[]).len(), 6);
+        assert_eq!(slopes(&far.compile(), &[]).len(), 6);
     }
 
     #[test]
@@ -1743,10 +1780,7 @@ mod tests {
                 ])
                 .unwrap()
                 .compile();
-            assert_eq!(
-                grade_walls::slopes(&map, &[map.stair_flight(id).unwrap()]).len(),
-                trims
-            );
+            assert_eq!(slopes(&map, &[map.stair_flight(id).unwrap()]).len(), trims);
         }
         let whole = Dungeon::default()
             .edited(&[
@@ -1757,7 +1791,7 @@ mod tests {
             ])
             .unwrap()
             .compile();
-        assert!(grade_walls::slopes(&whole, &[]).is_empty());
+        assert!(slopes(&whole, &[]).is_empty());
     }
 
     #[test]
