@@ -1510,3 +1510,43 @@ fn setting_the_camera_height_leaves_the_walk_alone() {
     assert_ne!(p.node(), node);
     assert_eq!(p.editor().play.camera_height, CameraHeight::Custom(1.275));
 }
+
+#[test]
+fn the_click_that_closes_the_camera_menu_leaves_the_map_alone() {
+    let (_root, mut p) = launched();
+    p.app.world_mut().resource_mut::<Editor>().session.tool = editor_model::Tool::Floor;
+    let (frame, _) = p.editor().canvas.drawn.unwrap();
+    let empty = frame.left_bottom() + egui::vec2(60., -60.);
+    let click = [
+        egui::Event::PointerMoved(empty),
+        primary(empty, true),
+        primary(empty, false),
+    ];
+    // In one update, and with the release in a later one.
+    for split in [false, true] {
+        let revision = p.editor().session.revision();
+        p.click("Preview");
+        p.step([]);
+        assert!(egui::Popup::is_any_open(&preview_context(&mut p)));
+        if split {
+            p.pointer(click[..2].to_vec());
+            p.step([]);
+            p.pointer(click[2..].to_vec());
+        } else {
+            p.pointer(click.clone());
+        }
+        p.step([]);
+        p.step([]);
+        assert!(!egui::Popup::is_any_open(&preview_context(&mut p)));
+        assert_eq!(p.editor().session.revision(), revision);
+        assert!(p.editor().session.stroke().is_none());
+    }
+    let revision = p.editor().session.revision();
+    p.pointer(click);
+    p.step([]);
+    assert_ne!(
+        p.editor().session.revision(),
+        revision,
+        "the next click paints"
+    );
+}

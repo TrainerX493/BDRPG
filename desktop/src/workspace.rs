@@ -822,9 +822,11 @@ fn right_column(
                 if editor.tour.is_some() {
                     ui.strong("Preview");
                 } else {
-                    editor
-                        .play
-                        .camera_menu(ui, &editor.session, &mut editor.number_fields);
+                    let fields = &mut editor.number_fields;
+                    if editor.play.camera_menu(ui, &editor.session, fields) {
+                        // The menu lies over the map, so the click that closes it doesn't edit.
+                        editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
+                    }
                 }
             },
             |ui| {

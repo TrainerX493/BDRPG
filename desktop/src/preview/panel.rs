@@ -753,18 +753,19 @@ impl Playback {
         self.native_mouse_held = mouse_held;
     }
 
+    /// Returns whether the menu was open in this pass.
     pub(crate) fn camera_menu(
         &mut self,
         ui: &mut Ui,
         session: &Session,
         number_fields: &mut Vec<egui::Id>,
-    ) {
+    ) -> bool {
         // A walk stays on its own revision, so it can differ from the open map.
         let dimensions = self.walk.as_ref().map_or_else(
             || session.map().dungeon().dimensions(),
             |walk| walk.compiled.dimensions(),
         );
-        self.camera_height.menu(ui, dimensions, number_fields);
+        self.camera_height.menu(ui, dimensions, number_fields)
     }
 
     pub(crate) fn speed_menu(&mut self, ui: &mut Ui) {

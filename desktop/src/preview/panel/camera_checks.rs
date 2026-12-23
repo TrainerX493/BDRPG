@@ -317,3 +317,50 @@ fn a_typed_or_nudged_height_reads_back_in_elevation_and_meters() {
     assert_eq!((walk.player, walk.pose), (player, pose));
     assert!(!session.unsaved() && !session.can_undo());
 }
+
+#[test]
+fn escape_returns_to_the_height_before_typing() {
+    let fixture = tempfile::tempdir().unwrap();
+    let session = open(fixture.path(), facing_a_wall());
+    let mut h = harness(&session);
+    click(&mut h, "Play");
+    for (preset, height) in [(LOW, CameraHeight::Low), (HIGH, CameraHeight::High)] {
+        click(&mut h, "Preview");
+        click(&mut h, preset);
+        h.get_by_role_and_label(egui::accesskit::Role::SpinButton, "Height")
+            .click();
+        h.run();
+        for c in ["0", ".", "5"] {
+            h.input_mut().events.push(egui::Event::Text(c.into()));
+            h.run();
+        }
+        assert_ne!(h.state().camera_height, height);
+        h.key_press(egui::Key::Escape);
+        h.run();
+        assert_eq!(h.state().camera_height, height);
+        assert!(h.query_by_label(LOW).is_none(), "the menu closes too");
+    }
+}
+
+#[test]
+fn hints_give_both_units_and_leave_the_other_numbers_in_view() {
+    let fixture = tempfile::tempdir().unwrap();
+    let session = open(fixture.path(), facing_a_wall());
+    let mut h = harness(&session);
+    click(&mut h, "Play");
+    h.get_by_label("Eye 0.80").hover();
+    h.run_steps(8);
+    h.get_by_label_contains("at elevation 0.80 on the map, 0.30 (0.75 m) above");
+    click(&mut h, "Preview");
+    for (hovered, hint) in [
+        (LOW, "Show more floor directly ahead."),
+        (HIGH, "The map's own eye height."),
+    ] {
+        h.get_by_label(hovered).hover();
+        h.run_steps(8);
+        let hint = h.get_by_label(hint).rect();
+        for other in [LOW, HIGH] {
+            assert!(!hint.intersects(h.get_by_label(other).rect()), "{hovered}");
+        }
+    }
+}

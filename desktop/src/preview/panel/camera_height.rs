@@ -5,7 +5,7 @@ use crate::elevation::TICKS_PER_UNIT;
 use bdrpg::metrics::Dimensions;
 use bevy_egui::egui::{
     self, vec2, Align, Button, FontSelection, Id, Label, Layout, Popup, PopupCloseBehavior,
-    RectAlign, TextWrapMode, Ui, WidgetText,
+    RectAlign, Response, TextWrapMode, Ui, WidgetText,
 };
 use std::ops::RangeInclusive;
 
@@ -48,20 +48,22 @@ impl CameraHeight {
     }
 
     /// Both presets and the number, on the scale of the wall marks with meters beside it.
-    /// It opens beside the dock and stays open, so the picture shows each change.
+    /// It opens beside the dock and stays open, so the picture shows each change. Returns whether
+    /// it was open in this pass, when a press outside only closes it.
     pub(super) fn menu(
         &mut self,
         ui: &mut Ui,
         dimensions: Dimensions,
         number_fields: &mut Vec<Id>,
-    ) {
+    ) -> bool {
         let button = Button::new(egui::RichText::new("Preview").strong()).small();
         let response = ui.add(button).on_hover_text("Preview camera height");
         Popup::menu(&response)
             .align(RectAlign::LEFT_START)
             .gap(MENU_GAP)
             .close_behavior(PopupCloseBehavior::CloseOnClickOutside)
-            .show(|ui| self.controls(ui, dimensions, number_fields));
+            .show(|ui| self.controls(ui, dimensions, number_fields))
+            .is_some()
     }
 
     fn controls(&mut self, ui: &mut Ui, dimensions: Dimensions, number_fields: &mut Vec<Id>) {
@@ -76,9 +78,9 @@ impl CameraHeight {
             let meters = preset.meters(dimensions);
             let units = number(ui, elevation(meters, dimensions));
             let text = format!("{name} · {units} ({})", meters_text(meters));
-            let choice = ui
-                .radio((meters - shown).abs() < 1e-9, text)
-                .on_hover_text(hint);
+            let choice = ui.radio((meters - shown).abs() < 1e-9, text);
+            // Beside the menu, so it doesn't cover the other numbers.
+            show_hint(&choice, RectAlign::LEFT, hint);
             if choice.clicked() {
                 *self = preset;
                 choice.surrender_focus();
@@ -96,39 +98,47 @@ impl CameraHeight {
                 .weak_bg_fill;
             ui.visuals_mut().widgets.inactive.weak_bg_fill = field;
             number_fields.push(ui.next_auto_id());
-            if let Some(meters) = height_field(ui, self.meters(dimensions), dimensions, label) {
-                *self = Self::Custom(meters);
-            }
+            self.field(ui, dimensions, label);
             ui.label(meters_text(self.meters(dimensions)));
         });
     }
+
+    /// The number. The picture follows each edit; Escape goes back to the height before typing.
+    fn field(&mut self, ui: &mut Ui, dimensions: Dimensions, label: Id) {
+        let before = *self;
+        let range = allowed(dimensions);
+        // The field drops the text being typed if its value differs from the one it last set, so
+        // every value here is the nearest number to its hundredth.
+        let units = |meters| hundredths(elevation(meters, dimensions));
+        let mut value = units(self.meters(dimensions));
+        let response = ui
+            .add(
+                egui::DragValue::new(&mut value)
+                    .range(units(*range.start())..=units(*range.end()))
+                    .clamp_existing_to_range(false)
+                    .speed(1. / f64::from(TICKS_PER_UNIT))
+                    .fixed_decimals(2)
+                    .custom_parser(|text| parse(text).map(hundredths)),
+            )
+            .labelled_by(label);
+        // Below and to the left, so the hint doesn't cover the picture while the height changes.
+        let help = "Drag or type a height. Up and Down adjust it by 0.01.";
+        show_hint(&response, RectAlign::BOTTOM_END, help);
+        if response.changed() {
+            *self = Self::Custom(hundredths(value) * unit_meters(dimensions));
+        }
+        if response.gained_focus() {
+            ui.data_mut(|data| data.insert_temp(response.id, before));
+        } else if response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+            *self = ui.data(|data| data.get_temp(response.id)).unwrap_or(before);
+        }
+    }
 }
 
-/// Returns the new height in meters after an edit.
-fn height_field(ui: &mut Ui, meters: f64, dimensions: Dimensions, label: Id) -> Option<f64> {
-    let range = allowed(dimensions);
-    // The field drops the text being typed if its value differs from the one it last set, so
-    // every value here is the nearest number to its hundredth.
-    let field = |meters| hundredths(elevation(meters, dimensions));
-    let mut value = field(meters);
-    let limits = field(*range.start())..=field(*range.end());
-    let response = ui
-        .add(
-            egui::DragValue::new(&mut value)
-                .range(limits)
-                .clamp_existing_to_range(false)
-                .speed(1. / f64::from(TICKS_PER_UNIT))
-                .fixed_decimals(2)
-                .custom_parser(|text| parse(text).map(hundredths)),
-        )
-        .labelled_by(label);
-    // Below and to the left, so the hint doesn't cover the picture while the height changes.
-    let mut hint = egui::Tooltip::for_enabled(&response);
-    hint.popup = hint.popup.align(RectAlign::BOTTOM_END);
-    hint.show(|ui| ui.label("Drag or type a height. Up and Down adjust it by 0.01."));
-    response
-        .changed()
-        .then(|| hundredths(value) * unit_meters(dimensions))
+fn show_hint(response: &Response, align: RectAlign, text: &str) {
+    let mut hint = egui::Tooltip::for_enabled(response);
+    hint.popup = hint.popup.align(align);
+    hint.show(|ui| ui.label(text));
 }
 
 /// The walk's status, with the eye's elevation on the map at its right to compare with the marks
