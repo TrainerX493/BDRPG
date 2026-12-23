@@ -24,6 +24,14 @@ subprocess.Popen = Popen
 sys.argv = sys.argv[1:]
 runpy.run_path(sys.argv[0], run_name="__main__")
 '''
+# Runs the check, but kills it as it starts to clean up.
+KILLED_AT_CLEANUP = '''
+import os, runpy, signal, sys
+sys.argv = sys.argv[1:]
+check = runpy.run_path(sys.argv[0])
+check["Check"].close = lambda self: os.kill(os.getpid(), signal.SIGKILL)
+check["main"]()
+'''
 BLANK = '''#!{python}
 import sys
 sys.stdout.buffer.write(b"P6\\n1280 720\\n255\\n" + bytes(1280 * 720 * 3))
@@ -66,6 +74,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     bystander = subprocess.Popen(["sleep", "60"])
     launch = start("launch", "blank", python=("-c", KILLED_AT_LAUNCH), stdout=subprocess.PIPE)
+    cleanup = start("cleanup", "crash", python=("-c", KILLED_AT_CLEANUP))
     missing, crash = start("missing", "blank", "none"), start("crashed", "crash")
     sized = start("sized", "blank", "bin", "--size", "abc")
     limited = start("limited", "blank", "bin", "--limit", "9000000000000")
@@ -81,6 +90,7 @@ with tempfile.TemporaryDirectory() as tmp:
     expect("stopped", stopped, 3, "interrupted", opening, "SIGTERM")
     expect("killed", killed, -signal.SIGKILL, "interrupted", opening, "no reason recorded")
     expect("launch", launch, -signal.SIGKILL, "interrupted", "start Sway", "no reason recorded")
+    expect("cleanup", cleanup, -signal.SIGKILL, "interrupted", opening, "no reason recorded")
     expect("sized", sized, 2, "not run", "start", "--size abc")
     expect("limited", limited, 2, "not run", "start", "--limit 9000000000000")
     for name in ("launch", "late", "stopped", "killed"):
