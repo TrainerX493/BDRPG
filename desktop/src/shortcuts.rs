@@ -1479,6 +1479,12 @@ pub(crate) mod tests {
                  Preview resume Ctrl+Space, Preview reload Shift+R (Edit > Shortcuts)"
             )
         );
+        // V faces Preview forward since #133.
+        fs::write(&path, "Wall=V\n").unwrap();
+        let v = Keymap::from_path(Ok(path.clone()), &project);
+        assert_eq!(v.edit_error(), None);
+        assert_eq!(v.hint(Action::Brush(Tool::Wall)), "V");
+        assert_eq!(v.hint(Action::Playback(Command::FaceForward)), "Shift+V");
         // A file from before #327 that holds none of these keys changes nothing.
         let before: String = before_ctrl_brushes()
             .lines()

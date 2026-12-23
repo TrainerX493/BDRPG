@@ -3,12 +3,12 @@ folder's name: same, look, menu, limits, wall or key (README.md says what each o
 import time
 from pathlib import Path
 
-# Logical points, read off the captured frames. The menu shifts up where the window is short.
+# Logical points, read off the captured frames.
 PLAY = {("1366x768", 1): (1030, 61), ("1366x768", 1.5): (573, 61), ("1280x720", 1): (943, 61), ("1280x720", 1.5): (517, 61)}
 PICTURE = {("1366x768", 1): (1014, 73, 344, 194), ("1366x768", 1.5): (607.4, 73.4, 245, 138),
            ("1280x720", 1): (928, 73, 344, 194), ("1280x720", 1.5): (564.7, 73.4, 216.6, 122)}
-# After only: before, this menu is short enough to fit.
-SHORT = {("1280x720", 1.5): -9}
+# After only: there the longer menu opens upward.
+SHORT = {("1280x720", 1.5): -183}
 ROWS = {"off": 282, "limited": 303, "full": 324, "up": 354, "down": 375, "release": 423, "walk": 444, "key": 465}
 
 
