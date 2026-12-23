@@ -10,7 +10,7 @@ for stamp in "before $4" "after $5"; do
 done
 mkdir -p "$out"
 for window in 1280x720@1 1366x768@1.5; do
-    for case in settings paint erase select; do
+    for case in settings paint erase select drag; do
         for side in before after; do echo "$window $case $side"; done
     done
 done | xargs -P 3 -L 1 bash -c '

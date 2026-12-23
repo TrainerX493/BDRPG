@@ -49,6 +49,24 @@ def run(check):
             check.key("Escape")
             capture("escape")
             result["the menu is open after Esc"] = part("legend") == legend
+    elif case == "drag":
+        def stroke():
+            check.drag(*at["empty"], round(80 * check.options.scale), 0)
+
+        check.key("Ctrl+F")
+        before = look("before", "map")
+        check.step("drag on the map with the menu open")
+        check.click(*at["layers"])
+        capture("open")
+        legend = part("legend")
+        stroke()
+        capture("dragged")
+        result["the menu is open after a drag on the map"] = part("legend") == legend
+        check.step("press Esc and drag again")
+        check.key("Escape")
+        result["the drag changed the map view"] = look("closed", "map") != before
+        stroke()
+        result["a drag after Esc changed the map view"] = look("next", "map") != before
     else:
         key, spot = {"paint": ("Ctrl+F", "empty"), "erase": ("Ctrl+E", "floor"), "select": ("Ctrl+M", "floor")}[case]
         check.key(key)
