@@ -971,6 +971,7 @@ fn comparison_number_keys_step_by_one_cell_tick_or_band() {
 
 #[test]
 fn the_click_that_closes_layers_leaves_the_map_alone() {
+    use egui::PointerButton::{Primary, Secondary};
     let root = tempfile::tempdir().unwrap();
     let mut editor = editor(root.path());
     let settings = crate::compare::Settings::new(REFERENCE);
@@ -980,42 +981,76 @@ fn the_click_that_closes_layers_leaves_the_map_alone() {
         .start(&editor.session, settings)
         .unwrap();
     let mut h = harness_for(editor);
-    let empty = world(&h, -2.5, 5.5);
-    let primary = |pressed| egui::Event::PointerButton {
-        pos: empty,
-        button: egui::PointerButton::Primary,
+    let button = |pos, button, pressed| egui::Event::PointerButton {
+        pos,
+        button,
         pressed,
         modifiers: egui::Modifiers::NONE,
     };
-    let click = [
-        egui::Event::PointerMoved(empty),
-        primary(true),
-        primary(false),
-    ];
-    // In one update, and with the release in a later one.
-    for split in [false, true] {
-        let revision = h.state().session.revision();
-        h.get_by_label("Layers").click();
+    let state = |h: &Harness<'_, Editor>| {
+        let e = h.state();
+        let selection = e.canvas.selecting.selection(ACTIVE);
+        let palette = e.canvas.palette_open();
+        (e.session.revision(), selection, palette)
+    };
+    // An empty cell for Floor, the hole in the ring for Fill, and a floor to select.
+    for (tool, at) in [
+        (Tool::Floor, (-2.5, 5.5)),
+        (Tool::Fill, (6.5, 1.5)),
+        (Tool::Select, (5.5, 0.5)),
+    ] {
+        h.state_mut().session.tool = tool;
         h.run();
-        assert!(h.query_by_label("Legend").is_some());
-        if split {
-            h.input_mut().events.extend(click[..2].to_vec());
+        let at = world(&h, at.0, at.1);
+        // In one update, and with the release in a later one.
+        for (with, split) in [(Primary, false), (Primary, true), (Secondary, false)] {
+            let click = [
+                egui::Event::PointerMoved(at),
+                button(at, with, true),
+                button(at, with, false),
+            ];
+            let before = state(&h);
+            h.get_by_label("Layers").click();
             h.run();
-            h.input_mut().events.extend(click[2..].to_vec());
-        } else {
-            h.input_mut().events.extend(click.to_vec());
+            assert!(h.query_by_label("Legend").is_some());
+            if split {
+                h.input_mut().events.extend(click[..2].to_vec());
+                h.run();
+                h.input_mut().events.extend(click[2..].to_vec());
+            } else {
+                h.input_mut().events.extend(click.to_vec());
+            }
+            h.run();
+            assert!(h.query_by_label("Legend").is_none());
+            assert_eq!(state(&h), before, "{tool:?} {with:?} split: {split}");
+            assert!(h.state().session.stroke().is_none());
         }
-        h.run();
-        assert!(h.query_by_label("Legend").is_none());
-        assert_eq!(h.state().session.revision(), revision, "split: {split}");
-        assert!(h.state().session.stroke().is_none());
+        let before = state(&h);
+        press(&mut h, at, at);
+        assert_ne!(state(&h), before, "{tool:?}: the next click works");
     }
+}
+
+#[test]
+fn a_drag_on_the_map_waits_until_layers_is_closed() {
+    let root = tempfile::tempdir().unwrap();
+    let mut editor = editor(root.path());
+    let settings = crate::compare::Settings::new(REFERENCE);
+    editor
+        .canvas
+        .comparisons
+        .start(&editor.session, settings)
+        .unwrap();
+    let mut h = harness_for(editor);
+    let (from, to) = (world(&h, -2.5, 5.5), world(&h, 1.5, 5.5));
     let revision = h.state().session.revision();
-    h.input_mut().events.extend(click);
+    h.get_by_label("Layers").click();
     h.run();
-    assert_ne!(
-        h.state().session.revision(),
-        revision,
-        "the next click paints"
-    );
+    press(&mut h, from, to);
+    assert_eq!(h.state().session.revision(), revision);
+    assert!(h.query_by_label("Legend").is_some());
+    h.key_press(egui::Key::Escape);
+    h.run();
+    press(&mut h, from, to);
+    assert_ne!(h.state().session.revision(), revision);
 }
