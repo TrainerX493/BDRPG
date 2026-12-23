@@ -34,4 +34,5 @@ How far apart the colors are, before -> after (contrast ratio of luminance; CIE7
      tread / riser: 1.91, 22 -> 1.44, 12
      tread / wall: 1.41, 14 -> 1.03, 31
      floor 0 / void: 3.19, 38 -> 2.86, 32
+     floor 1 / void: 4.01, 45 -> 3.70, 39
      exterior / void: 5.78, 54 -> 5.97, 52

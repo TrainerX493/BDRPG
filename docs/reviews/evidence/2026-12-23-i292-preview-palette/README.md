@@ -15,9 +15,15 @@ Before is `master 7d35ab7`, after is `f44d3d3` on `codex/292-preview-palette`, w
 | `tour-abbey`, `tour-bridge` | `fixtures/abbey-tour.json` (82 frames) and `bridge-tour.json` (190 frames): doors, ramps, a stair, turns, and passing under and over the deck | `trace.jsonl` is byte-identical. Only the 3D picture changes. |
 | `tour-abbey-light` | The Abbey tour with the light theme at scale 1.5 | The same. |
 
-**Can you still tell things apart?** `comparison.txt` ends with the contrast ratio and color difference of each neighboring pair of materials, before and after. The floor checker, walls against floors, doors against both kinds of wall and Step fronts against walls and floors are all at least as distinct as before. Three pairs are closer: painted against automatic walls (color difference 13 to 8, with the same brightness ratio), and stair treads against their own fronts (22 to 12) and, in brightness only, against painted walls (1.41 to 1.03, now teal against blue-gray). In the pictures each stays readable, because faces are also shaded by direction.
+**Can you still tell things apart?** `comparison.txt` ends with the contrast ratio and color difference of neighboring materials, before and after. The floor checker, walls against floors, doors against both kinds of wall and Step fronts against walls and floors are all at least as distinct as before. These are closer:
 
-**Other desktop checks at `f44d3d3`:** `cargo fmt --check` in both workspaces; Clippy with `-D warnings`, default and `--features remote`; 487 tests, 493 with `remote`; `tools/verify-desktop.sh` exits 0.
+- **Painted and automatic walls:** color difference 13 to 8, with the same brightness ratio. Direction shading can bring them closer still: where a painted east wall meets an automatic north wall, it goes from 5.8 to 2.7, with a contrast ratio of 1.10 before and 1.09 after (measured in review R1 on `corner-fixture/`; the pictures are with the PR's evidence). The corner still shows, because the height marks bend there, but you can hardly tell which of the two walls is the painted one.
+- **Stair treads:** against their own fronts, 22 to 12, and against painted walls in brightness only, 1.41 to 1.03, now teal against blue-gray. Both are easy to tell apart in the pictures.
+- **Floors against the void:** contrast 3.19 to 2.86 for the darker floor and 4.01 to 3.70 for the lighter one, still ample.
+
+In a simulation of red-green color blindness (deuteranopia, review R1) the teal turns nearly gray beside the walls. Steps and stairs can still be recognized by their shape and because they have no height marks.
+
+**Other desktop checks at `f44d3d3`:** `cargo fmt --check` in both workspaces; Clippy with `-D warnings`, default and `--features remote`; 487 tests, 493 with `remote`; `tools/verify-desktop.sh` exits 0. Later, `tools/native-check.py` (#342) ran on the build merged with `master 1795284`, which changes no editor code: NATIVE
 
 **Earlier captures:** the owner approved these exact seven colors from [matched captures](https://github.com/TrainerX493/BDRPG/tree/943d809b3b81610033ba3dc1efd6ac62b43684b4/branch-codex-292-preview-palette) of `adc376a`, made on Intel Iris Xe before #312 (ramp walls) and #340 (camera height). The colors haven't changed since.
 

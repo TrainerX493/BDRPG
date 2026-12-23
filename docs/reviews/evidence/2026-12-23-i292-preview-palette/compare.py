@@ -73,7 +73,7 @@ check("input: painting floors and a wall, panning and zooming each change the Ma
 
 print("\nHow far apart the colors are, before -> after (contrast ratio of luminance; CIE76 color difference):")
 for one, two in (("floor 0", "floor 1"), ("wall", "floor 1"), ("exterior", "floor 1"), ("wall", "exterior"), ("door", "wall"), ("door", "exterior"),
-                 ("riser", "floor 0"), ("riser", "floor 1"), ("riser", "exterior"), ("riser", "wall"), ("tread", "riser"), ("tread", "wall"), ("floor 0", None), ("exterior", None)):
+                 ("riser", "floor 0"), ("riser", "floor 1"), ("riser", "exterior"), ("riser", "wall"), ("tread", "riser"), ("tread", "wall"), ("floor 0", None), ("floor 1", None), ("exterior", None)):
     row = []
     for side in (0, 1):
         a, b = PALETTE[one][side], PALETTE[two][side] if two else VOID
