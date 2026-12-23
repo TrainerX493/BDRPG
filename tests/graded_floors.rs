@@ -507,11 +507,9 @@ fn stepped_fronts_belong_only_to_unambiguous_ordinary_rises() {
             assert_eq!(map.step_risers(), &[first, second], "{kind:?} {side:?}");
             let wall = kind == BoundaryKind::Wall;
             for pair in [(A, B), (B, A)] {
-                assert_eq!(map.walled_steps().contains(&pair), wall);
                 let link = LinkId::Neighbor(pair.0, pair.1);
                 assert_eq!(map.links().contains_key(&link), !wall);
             }
-            assert_eq!(map.walled_steps().len(), if wall { 2 } else { 0 });
         }
     }
     // Below a wall, as below nothing: up to 0.7, and with one floor on each side.
@@ -530,23 +528,49 @@ fn stepped_fronts_belong_only_to_unambiguous_ordinary_rises() {
     assert_eq!(walled(&[b(70)]), [front(4., 0., 1.75)]);
     assert_eq!(walled(&[b(71)]), []);
     assert_eq!(walled(&[b(0)]), []);
-    // A second floor on either side leaves none, linked or with a wall of its own.
-    let low = Edit::Paint(other, cell(0, 1, -40));
-    assert_eq!(walled(&[b(60), low]), []);
-    let low = [
-        Edit::Paint(other, cell(0, 1, -40)),
-        Edit::SetBoundary(
-            other,
-            Side::South,
-            Boundary {
-                id: BoundaryId(8),
-                kind: BoundaryKind::Wall,
-            },
-        ),
-    ];
-    assert_eq!(walled(&[b(60), low[0].clone(), low[1].clone()]), []);
-    let near = Edit::Paint(other, cell(0, 2, 65));
-    assert_eq!(walled(&[b(60), near]), []);
+    // A nearer floor behind the wall, linked or with a wall of its own, leaves
+    // open space below the higher one. The nearer one gets the front.
+    let more = |z, tenths, wall| {
+        let paint = Edit::Paint(other, cell(0, z, tenths));
+        let id = BoundaryId(8);
+        let kind = BoundaryKind::Wall;
+        let edit = Edit::SetBoundary(other, Side::South, Boundary { id, kind });
+        if wall {
+            vec![b(60), paint, edit]
+        } else {
+            vec![b(60), paint]
+        }
+    };
+    for wall in [false, true] {
+        for (tenths, fronts) in [
+            (-40, vec![front(4., -1., 0.)]),
+            (0, vec![]),
+            (40, vec![front(4., 0., 1.)]),
+        ] {
+            assert_eq!(walled(&more(1, tenths, wall)), fronts, "{tenths} {wall}");
+        }
+    }
+    assert_eq!(walled(&more(2, 50, false)), []);
+    // One above both, like a balcony, changes nothing, and neither does one too
+    // far below to step to.
+    let whole = [front(4., 0., 1.5)];
+    for (z, tenths) in [(2, 60), (2, 100), (1, 100), (1, -71), (2, -20)] {
+        assert_eq!(walled(&more(z, tenths, false)), whole, "{z} {tenths}");
+    }
+    // Walls on two steps at the corner of a platform.
+    let id = BoundaryId(8);
+    let kind = BoundaryKind::Wall;
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::Paint(A, cell(0, 2, 0)),
+            Edit::Paint(B, cell(0, 1, 40)),
+            Edit::Paint(C, cell(1, 1, 0)),
+            Edit::SetBoundary(B, Side::South, boundary(kind)),
+            Edit::SetBoundary(B, Side::East, Boundary { id, kind }),
+        ])
+        .unwrap()
+        .compile();
+    assert_eq!(map.step_risers().len(), 2);
     // A door on either floor keeps the front (#313), and so does one whose head
     // is too low to climb through.
     let ordinary = Traversal::Walk;
@@ -585,7 +609,10 @@ fn stepped_fronts_belong_only_to_unambiguous_ordinary_rises() {
             vec![first, second],
         ),
         // A second floor above the upper one.
-        (Some(Edit::Paint(NodeId(14), cell(0, 1, 60))), vec![]),
+        (
+            Some(Edit::Paint(NodeId(14), cell(0, 1, 60))),
+            vec![first, second],
+        ),
     ] {
         let edits: Vec<_> = std::iter::once(door.clone()).chain(edit).collect();
         let map = base.edited(&edits).unwrap().compile();
@@ -593,9 +620,9 @@ fn stepped_fronts_belong_only_to_unambiguous_ordinary_rises() {
     }
     let extra = NodeId(14);
     let stack = base.edited(&[Edit::Paint(extra, cell(0, 1, 8))]).unwrap();
-    assert!(stack.compile().step_risers().is_empty());
-    // A step before or after a ramp keeps its front, too, even where it is too
-    // high for the body to climb. The ramp itself has none.
+    assert_eq!(stack.compile().step_risers(), &[first]);
+    // So does a step before or after a ramp that is too high for the body to
+    // climb. The ramp itself has none.
     for (heights, ramp, front) in [
         ([0, 20, 50], B, front(4., 0., 0.5)),
         ([0, 30, 50], A, front(2., 0.75, 1.25)),
@@ -618,7 +645,7 @@ fn stepped_fronts_belong_only_to_unambiguous_ordinary_rises() {
         assert_eq!(map.step_risers(), &[front], "{heights:?}");
     }
     let id = TransitionId(11);
-    let legacy = base
+    let legacy_floors = base
         .edited(&[
             Edit::AddTransition(Transition {
                 id,
@@ -628,9 +655,12 @@ fn stepped_fronts_belong_only_to_unambiguous_ordinary_rises() {
             }),
             Edit::SetStairRun(id, true),
         ])
-        .unwrap()
-        .compile();
-    assert_eq!(legacy.step_risers(), &[second]);
+        .unwrap();
+    let wall = Edit::SetBoundary(B, Side::South, boundary(BoundaryKind::Wall));
+    let walled = legacy_floors.edited(&[wall]).unwrap();
+    for legacy in [legacy_floors, walled] {
+        assert_eq!(legacy.compile().step_risers(), &[second]);
+    }
     let obstructed = base
         .edited(&[Edit::Paint(extra, cell(0, 2, 72))])
         .unwrap()
@@ -639,5 +669,5 @@ fn stepped_fronts_belong_only_to_unambiguous_ordinary_rises() {
         obstructed.traversal(LinkId::Neighbor(A, B)),
         Some(Traversal::Blocked(_))
     ));
-    assert_eq!(obstructed.step_risers(), &[second]);
+    assert_eq!(obstructed.step_risers(), &[first, second]);
 }

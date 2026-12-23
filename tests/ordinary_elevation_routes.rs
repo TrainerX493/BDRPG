@@ -217,7 +217,11 @@ fn authored_wall_on_either_face_is_preserved_and_removes_the_ordinary_link() {
             assert!(!map.boundaries()[0].blocks.is_empty());
             assert!(map.links().is_empty());
             assert!(map.ramps().is_empty());
-            assert!(map.step_risers().is_empty());
+            // The step's front still fills the gap below the wall (#313).
+            let [front] = map.step_risers() else {
+                panic!("one front");
+            };
+            assert_eq!((front.min, front.max), ([2., 0., 0.], [2., 1.75, 2.]));
             // One authored wall suppresses a duplicate Auto Wall on either face.
             for edge in [cell(0, 0).edge(Side::East), cell(1, 70).edge(Side::West)] {
                 assert!(!map.generated_walls().contains_key(&edge));

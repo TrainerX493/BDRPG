@@ -272,6 +272,22 @@ impl Dungeon {
             .map(|(&cell, &id)| (cell, id))
     }
 
+    /// Whether an upright face can close the gap between two neighboring floors:
+    /// neither has another floor in its own column that is close enough to step
+    /// to from the other one and lower than the higher of the two. Such a floor
+    /// would be the nearer one, or leave open space below the higher one.
+    pub(crate) fn closes_gap(&self, a: Cell, b: Cell, ordinary_step_mm: u32) -> bool {
+        let top = a.level.max(b.level);
+        [(a, b), (b, a)].into_iter().all(|(own, other)| {
+            let around = Cell {
+                level: other.level,
+                ..own
+            };
+            self.within_step(around, ordinary_step_mm)
+                .all(|(cell, _)| cell == own || cell.level >= top)
+        })
+    }
+
     fn cell(&self, id: NodeId) -> Result<Cell, EditError> {
         self.floors
             .get(&id)

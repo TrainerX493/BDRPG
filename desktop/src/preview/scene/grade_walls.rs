@@ -401,7 +401,7 @@ fn fractional(cell: &Cell) -> bool {
     cell.level.tenths() % 10 != 0
 }
 
-pub(super) fn neighbor(cell: Cell, side: Side) -> Option<(i32, i32)> {
+fn neighbor(cell: Cell, side: Side) -> Option<(i32, i32)> {
     cell.neighbor(side).map(|other| (other.x, other.z))
 }
 

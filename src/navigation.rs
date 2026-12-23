@@ -148,7 +148,7 @@ pub struct CompiledMap {
     dimensions: Dimensions,
     ordinary_step_mm: u32,
     over_limit_steps: BTreeSet<(NodeId, u8)>,
-    walled_steps: BTreeSet<(NodeId, NodeId)>,
+    beside_ramps: BTreeMap<(NodeId, u8), NodeId>,
     subdivisions: u16,
     ramps: BTreeMap<NodeId, Ramp>,
     profiles: profile::Profiles,
@@ -357,7 +357,6 @@ impl Dungeon {
             .collect();
         let mut links = BTreeMap::new();
         let mut over_limit_steps = BTreeSet::new();
-        let mut walled_steps = BTreeSet::new();
         let mut boundaries = Vec::new();
         let mut generated_walls = BTreeMap::new();
         let mut stepped_faces = Vec::new();
@@ -415,6 +414,9 @@ impl Dungeon {
                     {
                         continue;
                     }
+                    if next.level > cell.level && self.closes_gap(cell, next, ordinary_step_mm) {
+                        stepped_faces.push((from, to, side));
+                    }
                     // Each face of a step keeps its own record; a level edge has one.
                     let other = self.boundaries().get(&next.edge(side.opposite()));
                     authored |= other.is_some();
@@ -425,12 +427,6 @@ impl Dungeon {
                     };
                     let mut faces = faces.into_iter().flatten();
                     if faces.clone().any(|b| b.kind == BoundaryKind::Wall) {
-                        if next.level != cell.level {
-                            walled_steps.insert((from, to));
-                        }
-                        if next.level > cell.level {
-                            stepped_faces.push((from, to, side));
-                        }
                         continue;
                     }
                     let travel = faces
@@ -438,9 +434,6 @@ impl Dungeon {
                         .map_or(Travel::Walk, |door| Travel::Door(door.id));
                     links.insert(LinkId::Neighbor(from, to), Link { from, to, travel });
                     joined = true;
-                    if next.level > cell.level {
-                        stepped_faces.push((from, to, side));
-                    }
                 }
                 if self.exterior_walls() && !joined && !authored {
                     let block = boundary_blocks(edge, BoundaryKind::Wall, dimensions)[0];
@@ -700,18 +693,15 @@ impl Dungeon {
                 (id, result)
             })
             .collect();
-        let step_risers = grade::step_risers(
-            self,
-            &links,
-            &traversal,
-            &grades.ramps,
-            &legacy,
-            &profiles,
-            grade::Steps {
-                faces: stepped_faces,
-                walled: &walled_steps,
-            },
-        );
+        let step_risers =
+            grade::step_risers(self, &grades.ramps, &legacy, &profiles, stepped_faces);
+        let beside_ramps =
+            grade::beside_ramps(self, &grades.ramps, ordinary_step_mm, |from, to| {
+                let (near, far) = (self.floors()[&from], self.floors()[&to]);
+                (!marked_pairs.contains(&(from, to))
+                    || dimensions.allows_step(near.level, far.level))
+                    && self.closes_gap(near, far, ordinary_step_mm)
+            });
         for flight in stair_flights.values_mut() {
             for point in &mut flight.route {
                 *point = point.map(|n| n / 1000.0);
@@ -725,7 +715,7 @@ impl Dungeon {
             dimensions,
             ordinary_step_mm,
             over_limit_steps,
-            walled_steps,
+            beside_ramps,
             subdivisions: layout.subdivisions(),
             ramps: grades.ramps,
             profiles,
@@ -808,14 +798,16 @@ impl CompiledMap {
         )
     }
 
-    /// Pairs of floors that an authored wall on either face keeps from being an
-    /// ordinary step, in both directions. For display: they have no link.
-    pub fn walled_steps(&self) -> &BTreeSet<(NodeId, NodeId)> {
-        &self.walled_steps
+    /// The floor that an upright face joins to the open side of a ramp's tile, if
+    /// any. For display: there may be a wall between them, and no link.
+    pub fn floor_beside_ramp(&self, id: NodeId, side: Side) -> Option<NodeId> {
+        self.beside_ramps
+            .get(&(id, side.heading().index()))
+            .copied()
     }
 
-    /// Faces for displaying clear ordinary steps, and any step with a door or a
-    /// wall on it or at the end of a ramp, in meters. Not extra collision solids.
+    /// Faces for displaying steps between two floors, in meters, whatever stands
+    /// on them or blocks the climb. Not extra collision solids.
     pub fn step_risers(&self) -> &[Block] {
         &self.step_risers
     }

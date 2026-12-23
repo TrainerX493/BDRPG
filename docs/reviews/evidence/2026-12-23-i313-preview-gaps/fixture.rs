@@ -6,6 +6,7 @@
 //! the door. In map 9 a ramp climbs between a higher floor with painted walls
 //! and a lower one with openings. The player starts on the lower floor, facing north. Auto Wall is
 //! on. Map 10 is map 9 with the start on the lower floor beside the ramp.
+//! Map 11 has a wall, a door and an opening side by side on a step under a balcony.
 use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
 use bdrpg::project::Project;
 use bdrpg::spatial::{Cell, Side};
@@ -80,6 +81,36 @@ fn corridor(start: u64) -> Result<Dungeon, String> {
         .map_err(|e| format!("{e:?}"))
 }
 
+/// A step of 0.4 with a wall, a door and an opening on it, and a balcony at 1.0 over the lower floor.
+fn balcony() -> Result<Dungeon, String> {
+    let mut edits = vec![Edit::SetExteriorWalls(true)];
+    let mut id = 0;
+    for (z, level) in [4, 4, 0, 0, 0, 0].into_iter().enumerate() {
+        for x in 0..3 {
+            id += 1;
+            edits.push(Edit::Paint(NodeId(id), Cell::new(x, z as i32, level)));
+        }
+    }
+    for x in 0..3 {
+        edits.push(Edit::Paint(NodeId(19 + x), Cell::new(x as i32, 2, 10)));
+        let id = BoundaryId(x + 1);
+        let kind = [
+            BoundaryKind::Wall,
+            BoundaryKind::Door,
+            BoundaryKind::Opening,
+        ][x as usize];
+        edits.push(Edit::SetBoundary(
+            NodeId(4 + x),
+            Side::South,
+            Boundary { id, kind },
+        ));
+    }
+    edits.push(Edit::SetStart(Some(NodeId(14))));
+    Dungeon::default()
+        .edited(&edits)
+        .map_err(|e| format!("{e:?}"))
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut project = Project::default();
     use BoundaryKind::{Door, Opening, Wall};
@@ -103,6 +134,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     project.add_map("Ramp with walls and openings".into(), corridor(22)?)?;
     project.add_map("The same, from below".into(), corridor(23)?)?;
+    project.add_map("Step under a balcony".into(), balcony()?)?;
     let out = std::env::args_os().nth(1).ok_or("Usage: fixture NEW_DIR")?;
     if let Some(warning) = project.create_graded_copy(std::path::Path::new(&out))?.1 {
         return Err(warning.into());

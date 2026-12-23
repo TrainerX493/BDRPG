@@ -1,14 +1,13 @@
 //! Presentation only: the upright faces along the open sides of a ramp, where it
 //! is higher or lower than the floor beside it.
-use super::grade_walls::{flanks, neighbor, sloped_floors, Rises};
+use super::grade_walls::{flanks, sloped_floors, Rises};
 use super::{Plane, Profile};
-use bdrpg::dungeon::NodeId;
-use bdrpg::navigation::{Block, CompiledMap, LinkId};
+use bdrpg::navigation::{Block, CompiledMap};
 use bdrpg::spatial::{Cell, Side};
 
 /// Draw the faces within reach of the eye, in meters. Like the front of a step,
 /// each joins two floors close enough to step between, even if a wall stands
-/// there or the walk is blocked. Neither side has a second floor like that.
+/// there or the walk is blocked.
 pub(super) fn draw(
     map: &CompiledMap,
     eye: [f64; 3],
@@ -19,7 +18,7 @@ pub(super) fn draw(
     for (&id, &(axis, own)) in &sloped {
         let cell = map.floors()[&id];
         for side in flanks(axis) {
-            let Some(other) = only_neighbor(map, id, side) else {
+            let Some(other) = map.floor_beside_ramp(id, side) else {
                 continue;
             };
             let far = match sloped.get(&other) {
@@ -32,9 +31,6 @@ pub(super) fn draw(
                 _ => [0.; 2],
             };
             let beside = map.floors()[&other];
-            if only_neighbor(map, other, side.opposite()) != Some(id) {
-                continue;
-            }
             faces(
                 map,
                 cell,
@@ -45,33 +41,6 @@ pub(super) fn draw(
             );
         }
     }
-}
-
-/// The floor linked across this side, or else the one that only a wall keeps
-/// apart, if there is exactly one.
-fn only_neighbor(map: &CompiledMap, id: NodeId, side: Side) -> Option<NodeId> {
-    let column = neighbor(map.floors()[&id], side)?;
-    let there = |to: &NodeId| {
-        let cell = map.floors()[to];
-        (cell.x, cell.z) == column
-    };
-    let ends = [NodeId(0), NodeId(u64::MAX)];
-    let [first, last] = ends.map(|to| LinkId::Neighbor(id, to));
-    let mut linked = map
-        .links()
-        .range(first..=last)
-        .map(|(_, link)| link.to)
-        .filter(there);
-    if let Some(found) = linked.next() {
-        return linked.next().is_none().then_some(found);
-    }
-    let [first, last] = ends.map(|to| (id, to));
-    let mut walled = map
-        .walled_steps()
-        .range(first..=last)
-        .map(|&(_, to)| to)
-        .filter(there);
-    walled.next().filter(|_| walled.next().is_none())
 }
 
 fn faces(
@@ -134,6 +103,7 @@ mod tests {
     use super::super::*;
     use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
     use bdrpg::metrics::Dimensions;
+    use bdrpg::navigation::LinkId;
     use bdrpg::spatial::{Cell, Elevation, Side};
 
     /// The ramp's tiles, then the floors beside them.
@@ -309,11 +279,11 @@ mod tests {
             assert_eq!(count(&[Edit::Move(BESIDE[1], cell)]), 2, "{tenths}");
         }
         assert_eq!(count(&[Edit::Erase(BESIDE[1])]), 2);
-        // Two floors to step to on one side: neither owns the gap.
+        // A floor above both changes nothing.
         let mut above = base.floors()[&BESIDE[2]];
         above.level = Elevation::from_tenths(120).unwrap();
-        assert_eq!(count(&[Edit::Paint(NodeId(7), above)]), 4);
-        // The same from the other side, with a floor below the ramp's top.
+        assert_eq!(count(&[Edit::Paint(NodeId(7), above)]), 5);
+        // With a floor below the ramp's top, that side is open.
         let mut low = base.floors()[&BESIDE[2]];
         low.level = Elevation::from_tenths(10).unwrap();
         assert_eq!(count(&[Edit::Move(BESIDE[2], low)]), 6);
@@ -331,16 +301,19 @@ mod tests {
             .contains_key(&LinkId::Neighbor(RAMP[1], BESIDE[1])));
         assert_eq!(map.ramps().len(), 2);
         assert_closed(&map, 2, 10., &[[RAMP[1], BESIDE[1]]]);
-        // A second floor behind the wall leaves the gap to neither.
-        let mut above = base.floors()[&BESIDE[1]];
-        above.level = Elevation::from_tenths(95).unwrap();
+        // Of two floors behind walls, the lower one is joined to the ramp if the
+        // other is no lower than the ramp's tile.
+        let mut near = base.floors()[&BESIDE[1]];
+        near.level = Elevation::from_tenths(30).unwrap();
         let id = NodeId(7);
         let more = [
             walls[1].clone(),
-            Edit::Paint(id, above),
+            Edit::Paint(id, near),
             side(id, Side::East, BoundaryKind::Wall),
         ];
-        assert_eq!(count(&more), 2);
+        let map = base.edited(&more).unwrap().compile();
+        assert_eq!(map.floor_beside_ramp(RAMP[1], Side::West), Some(BESIDE[1]));
+        assert_closed(&map, 2, 10., &[[RAMP[1], BESIDE[1]]]);
     }
 
     #[test]
