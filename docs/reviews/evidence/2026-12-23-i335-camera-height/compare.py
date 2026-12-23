@@ -70,6 +70,11 @@ for config in POINTS:
         print(f"     {config} {label}: the 1.00 mark is {abs(off):.1f} px {'below' if off > 0 else 'above'} the middle of the {box[3] - box[1]} px picture")
         if height == 0.50:
             check(f"{config}: at 0.50 the 1.00 mark crosses the middle, within 1 px", abs(off) <= 1)
+    # The menu's rows for Low, High and the number, 21 points apart. The pointer is on the title above.
+    scale, (x, y) = float(config.split("@")[1]), POINTS[config]["low"]
+    rows = (round(x - 10 * scale), round(y - 7 * scale), box[0] - round(24 * scale), round(y + 52 * scale))
+    plain, hint = (load(config, "after", "title_hint", n) for n in ("0-no-hint", "1-hint"))
+    check(f"{config}: the title's hint shows and covers none of the numbers", plain.tobytes() != hint.tobytes() and plain.crop(rows).tobytes() == hint.crop(rows).tobytes())
 config = "1366x768@1"
 box, eye = (tuple(POINTS[config][k]) for k in ("picture", "eye"))
 for case in ("walk", "abbey", "input"):

@@ -17,7 +17,11 @@ MUTATIONS = {
     "M14 the Eye hint measures from the eye": (P, "let feet = self.pose.eye[1] - CameraHeight::High.meters(dimensions);", "let feet = self.pose.eye[1];"),
     "M15 a preset's hint covers the next one": (H, "show_hint(&choice, RectAlign::LEFT, hint);", "show_hint(&choice, RectAlign::BOTTOM_START, hint);"),
     "M16 the title's hint covers the presets": (H, "show_hint(&title, RectAlign::LEFT, scale);", "show_hint(&title, RectAlign::BOTTOM_START, scale);"),
-    "M17 the closing click is lost on tabs": (W, "                *camera_menu = editor.play.camera_menu(ui, &editor.session, fields);\n", "                *camera_menu = editor.play.camera_menu(ui, &editor.session, fields);\n                    if *camera_menu { editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr()); }\n"),
+    "M17 the closing click is lost on tabs": (W, "                            .camera_menu(ui, &editor.session, &editor.keymap, fields);\n", "                            .camera_menu(ui, &editor.session, &editor.keymap, fields);\n                    if *camera_menu { editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr()); }\n"),
+    "M18 a long hint has no room beside the menu at 1.5": (H, "        ui.set_max_width(240.);\n", ""),
+    "M19 the closing click resumes a paused walk": (W, "            && !*camera_menu // The click that closes it is spent on it.\n", ""),
+    "M20 the camera key keeps a typed height": (H, "Self::High | Self::Custom(_) => Self::Low,", "Self::High => Self::Low,\n            custom => custom,"),
+    "M21 Preview keys act while the menu is open": ("src/shortcuts.rs", "        && !egui::Popup::is_any_open(ctx)\n        && ctx.input(preview_input);", "        && ctx.input(preview_input);"),
     "M11 the walk itself moves": (P, "        let mut camera = options.height.view(self.camera(now), dimensions);", "        self.pose = options.height.view(self.pose, dimensions);\n        let mut camera = self.pose;"),
 }
 for name, (path, old, new) in MUTATIONS.items():

@@ -1,0 +1,9 @@
+{"ms": 11285044, "event": "start", "program": "sway"}
+{"ms": 11285106, "event": "start", "program": "editor-after"}
+{"ms": 11288096, "event": "click", "point": "play", "at": [860, 91]}
+{"ms": 11289596, "event": "click", "point": "preview", "at": [887, 55]}
+{"ms": 11290875, "event": "hover", "at": [640, 175]}
+{"ms": 11292603, "event": "capture", "name": "0-no-hint", "sha256": "25bc8354323a83cfdb134f6df93d27ce1d8b4fe2787bdeda60d83f168cef49c7"}
+{"ms": 11292667, "event": "hover", "at": [640, 62]}
+{"ms": 11294736, "event": "capture", "name": "1-hint", "sha256": "7b5cd504f88f301ddfb0d803bcccbb87e0d9af6ea15644beb68e59e593dd1e6a"}
+{"ms": 11294756, "event": "saved project", "unchanged": true}

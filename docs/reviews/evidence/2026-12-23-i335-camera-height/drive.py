@@ -2,7 +2,8 @@
 
 Usage: python3 drive.py EDITOR PROJECT OUT SIDE WxH SCALE CASE
 SIDE is before (a "Lower camera" checkbox) or after (Low, High and a number).
-Cases: heights (both presets, and by hand after), dismiss (hint, Escape and closing the menu), walk:KEYS (one capture per key, with U for Up,
+Cases: heights (both presets, and by hand after), dismiss (hint, Escape and closing the menu),
+title_hint (the longest hint), walk:KEYS (one capture per key, with U for Up,
 L for Left and R for Right), input (paint, pan and zoom the Map View), start (one frame).
 The input trace, with each capture's hash, is actions.jsonl in OUT.
 """
@@ -201,6 +202,21 @@ def dismiss(run):
     run.frame("5-painted-by-next-click")
 
 
+def title_hint(run, scale):
+    """After only: rest on the menu's title, one row above Low, for its hint."""
+    run.click("play")
+    run.click("preview")
+    x, y = run.points["low"]
+    # Below the number, inside the menu's edge, there is no hint.
+    for name, rows in (("0-no-hint", 2.6), ("1-hint", -1)):
+        at = [x, round(y + rows * 21 * scale)]
+        run.record("hover", at=at)
+        run.seat.pointer_events(("move", at))
+        time.sleep(1)
+        run.settle()
+        run.frame(name)
+
+
 def walk(run, keys):
     """The first picture of Play in a fresh editor, then one picture per key."""
     run.click("play")
@@ -240,6 +256,8 @@ def main():
             heights(run, side)
         elif case == "dismiss":
             dismiss(run)
+        elif case == "title_hint":
+            title_hint(run, float(scale))
         elif case == "input":
             input_check(run)
         else:

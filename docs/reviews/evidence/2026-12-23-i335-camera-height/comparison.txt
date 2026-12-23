@@ -8,6 +8,7 @@ ok   1366x768@1: a nudge and a drag each move the picture
      1366x768@1 High 0.66: the 1.00 mark is 28.5 px below the middle of the 194 px picture
      1366x768@1 0.50: the 1.00 mark is 0.0 px above the middle of the 194 px picture
 ok   1366x768@1: at 0.50 the 1.00 mark crosses the middle, within 1 px
+ok   1366x768@1: the title's hint shows and covers none of the numbers
 ok   1366x768@1.5: Low and High show the same picture as before
 ok   1366x768@1.5: the rest of the window is the same, apart from the Eye readout
 ok   1366x768@1.5: Low comes back exactly
@@ -18,6 +19,7 @@ ok   1366x768@1.5: a nudge and a drag each move the picture
      1366x768@1.5 High 0.66: the 1.00 mark is 30.0 px below the middle of the 207 px picture
      1366x768@1.5 0.50: the 1.00 mark is 0.0 px above the middle of the 207 px picture
 ok   1366x768@1.5: at 0.50 the 1.00 mark crosses the middle, within 1 px
+ok   1366x768@1.5: the title's hint shows and covers none of the numbers
 ok   1280x720@1: Low and High show the same picture as before
 ok   1280x720@1: the rest of the window is the same, apart from the Eye readout
 ok   1280x720@1: Low comes back exactly
@@ -28,6 +30,7 @@ ok   1280x720@1: a nudge and a drag each move the picture
      1280x720@1 High 0.66: the 1.00 mark is 28.5 px below the middle of the 194 px picture
      1280x720@1 0.50: the 1.00 mark is 0.0 px above the middle of the 194 px picture
 ok   1280x720@1: at 0.50 the 1.00 mark crosses the middle, within 1 px
+ok   1280x720@1: the title's hint shows and covers none of the numbers
 ok   1280x720@1.5: Low and High show the same picture as before
 ok   1280x720@1.5: the rest of the window is the same, apart from the Eye readout
 ok   1280x720@1.5: Low comes back exactly
@@ -38,6 +41,7 @@ ok   1280x720@1.5: a nudge and a drag each move the picture
      1280x720@1.5 High 0.66: the 1.00 mark is 27.0 px below the middle of the 183 px picture
      1280x720@1.5 0.50: the 1.00 mark is 0.0 px above the middle of the 183 px picture
 ok   1280x720@1.5: at 0.50 the 1.00 mark crosses the middle, within 1 px
+ok   1280x720@1.5: the title's hint shows and covers none of the numbers
 ok   walk 00-play: the whole window matches, apart from the Eye readout
 ok   walk 01-R: the whole window matches, apart from the Eye readout
 ok   walk 02-U: the whole window matches, apart from the Eye readout

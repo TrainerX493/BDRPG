@@ -16,7 +16,9 @@
 
 **Fixed after R2 (`db903e4`):** at UI scale 1.5 the menu title's hint had no room beside the menu and still covered Low and High (R2-1). It now wraps. A test covers it in the whole workspace, and the evidence in all four windows.
 
-**Update:** `55bf942` merged master with #341 (Preview playback), with one conflict in the header of `panel.rs`. There a click in the paused view resumes the walk, and so did the click that closes the camera menu when press and release arrived in one update. `e4d83ac` fixes that, with a test. Checks, captures and breakages were rerun at `e4d83ac` against `master c6ebcca`.
+**Update:** `55bf942` merged master with #341 (Preview playback), with one conflict in the header of `panel.rs`. There a click in the paused view resumes the walk, and so did the click that closes the camera menu when press and release arrived in one update. `e4d83ac` fixes that, with a test.
+
+**Update:** `7e554b5` merged master with #339 (Preview keys). It replaced the menu that #339 had put a key hint in, so the **Preview lower camera** key now switches **Low** and **High**, and goes to **Low** from a typed height. Typing a height runs no Preview key, which a test covers. Checks, captures and breakages were rerun at `7e554b5` against `master 5562a31`.
 
 **Open, for the owner:** try the control and approve a numerical height in both units. #335 stays open for that, and #336 (scaling) waits for it.
 

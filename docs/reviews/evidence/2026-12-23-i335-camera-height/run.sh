@@ -9,7 +9,7 @@ for stamp in "before $5" "after $6"; do
 done
 {
     for size in 1280x720 1366x768; do
-        for scale in 1 1.5; do echo "$size $scale heights $fixture heights"; done
+        for scale in 1 1.5; do echo "$size $scale heights $fixture heights"; echo "$size $scale title_hint $fixture title_hint"; done
     done
     echo "1366x768 1 walk $fixture walk:RUUUUULLUUUUUR"
     echo "1366x768 1 abbey $abbey walk:UUUUUUU"
@@ -17,7 +17,7 @@ done
     echo "1366x768 1 dismiss $fixture dismiss"
 } | while read -r size scale name project case; do
     for side in before after; do
-        [[ $side$case == beforedismiss ]] && continue
+        [[ $side$case == before@(dismiss|title_hint) ]] && continue
         echo "$here/drive.py $bin/editor-$side $project $out/$size@$scale/$side/$name $side $size $scale $case"
     done
 done | xargs -P 4 -L 1 python3
