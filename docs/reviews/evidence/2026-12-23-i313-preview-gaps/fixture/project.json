@@ -1,7 +1,7 @@
 {
   "format": "bendy-dungeon-project",
   "project_version": 1,
-  "last_map_id": 9,
+  "last_map_id": 10,
   "maps": [
     {
       "id": 1,
@@ -1777,6 +1777,253 @@
         ],
         "transitions": [],
         "start": 22,
+        "spatial": {
+          "allocations": {
+            "nodes": 23,
+            "boundaries": 23,
+            "transitions": null
+          },
+          "dimensions": {
+            "cell_mm": 2000,
+            "wall_height_mm": 3000,
+            "wall_thickness_mm": 200,
+            "elevation_mm": 250,
+            "door_width_mm": 1200,
+            "door_height_mm": 2200,
+            "step_mm": 250,
+            "eye_mm": 1650,
+            "body_height_mm": 1800,
+            "body_width_mm": 500,
+            "tread_min_mm": 150
+          },
+          "exterior_walls": true,
+          "stair_runs": [],
+          "layout": {
+            "subdivisions": 4,
+            "last_surface_id": 0,
+            "last_anchor_id": 0,
+            "surfaces": [],
+            "anchors": []
+          },
+          "smooth_uphill": [
+            12,
+            17
+          ]
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 10,
+      "name": "The same, from below",
+      "cardinal_version": 3,
+      "records": {
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 60
+            }
+          ],
+          [
+            2,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            3,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            6,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 60
+            }
+          ],
+          [
+            7,
+            {
+              "x": 1,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            8,
+            {
+              "x": 2,
+              "z": 1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            11,
+            {
+              "x": 0,
+              "z": 2,
+              "level_tenths": 60
+            }
+          ],
+          [
+            12,
+            {
+              "x": 1,
+              "z": 2,
+              "level_tenths": 20
+            }
+          ],
+          [
+            13,
+            {
+              "x": 2,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            16,
+            {
+              "x": 0,
+              "z": 3,
+              "level_tenths": 60
+            }
+          ],
+          [
+            17,
+            {
+              "x": 1,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            18,
+            {
+              "x": 2,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            21,
+            {
+              "x": 0,
+              "z": 4,
+              "level_tenths": 60
+            }
+          ],
+          [
+            22,
+            {
+              "x": 1,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            23,
+            {
+              "x": 2,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "boundaries": [
+          {
+            "floor": 1,
+            "side": "east",
+            "boundary": {
+              "id": 1,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 3,
+            "side": "west",
+            "boundary": {
+              "id": 3,
+              "kind": "opening"
+            }
+          },
+          {
+            "floor": 6,
+            "side": "east",
+            "boundary": {
+              "id": 6,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 8,
+            "side": "west",
+            "boundary": {
+              "id": 8,
+              "kind": "opening"
+            }
+          },
+          {
+            "floor": 11,
+            "side": "east",
+            "boundary": {
+              "id": 11,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 13,
+            "side": "west",
+            "boundary": {
+              "id": 13,
+              "kind": "opening"
+            }
+          },
+          {
+            "floor": 16,
+            "side": "east",
+            "boundary": {
+              "id": 16,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 17,
+            "side": "east",
+            "boundary": {
+              "id": 18,
+              "kind": "opening"
+            }
+          },
+          {
+            "floor": 21,
+            "side": "east",
+            "boundary": {
+              "id": 21,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 22,
+            "side": "east",
+            "boundary": {
+              "id": 23,
+              "kind": "opening"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": 23,
         "spatial": {
           "allocations": {
             "nodes": 23,

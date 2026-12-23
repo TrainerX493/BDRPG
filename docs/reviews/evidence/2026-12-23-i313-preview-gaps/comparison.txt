@@ -1,3 +1,15 @@
+ok   beside-map10 0-start: the whole window is the same
+ok   beside-map10 1-start: 4824 pixels differ, 4691 are a front now, 4220 were plain background; 0 elsewhere
+ok   beside-map10 2-beside-the-ramp: 5287 pixels differ, 5149 are a front now, 4744 were plain background; 0 elsewhere
+ok   beside-map10 3-west: 32078 pixels differ, 31734 are a front now, 29333 were plain background; 0 elsewhere
+ok   beside-map10 4-after-up: 46784 pixels differ, 46440 are a front now, 37496 were plain background; 0 elsewhere
+ok   corridor-map9 0-start: the whole window is the same
+ok   corridor-map9 1-foot: 14988 pixels differ, 14872 are a front now, 12492 were plain background; 0 elsewhere
+ok   corridor-map9 2-on-the-ramp: 12343 pixels differ, 12213 are a front now, 10430 were plain background; 0 elsewhere
+ok   corridor-map9 3-halfway: 5475 pixels differ, 5424 are a front now, 5304 were plain background; 0 elsewhere
+ok   corridor-map9 4-east: the whole window is the same
+ok   corridor-map9 5-west: 8944 pixels differ, 8944 are a front now, 8600 were plain background; 0 elsewhere
+ok   corridor-map9 6-top: 869 pixels differ, 835 are a front now, 795 were plain background; 0 elsewhere
 ok   culvert-1 0-start: the whole window is the same
 ok   culvert-1 1-east-from-35: 270 pixels differ, 260 are a front now, 247 were plain background; 0 elsewhere
 ok   culvert-1 2-east-from-36: 549 pixels differ, 504 are a front now, 459 were plain background; 0 elsewhere
@@ -34,6 +46,18 @@ ok   door-map5 0-start: the whole window is the same
 ok   door-map5 1-two-cells-away: 4998 pixels differ, 4998 are a front now, 4760 were plain background; 0 elsewhere
 ok   door-map5 2-in-front: 12040 pixels differ, 12040 are a front now, 11696 were plain background; 0 elsewhere
 ok   door-map5 3-after-up: the whole window is the same
+ok   door-map6 0-start: the whole window is the same
+ok   door-map6 1-two-cells-away: 3444 pixels differ, 3444 are a front now, 3280 were plain background; 0 elsewhere
+ok   door-map6 2-in-front: 9248 pixels differ, 9248 are a front now, 9248 were plain background; 0 elsewhere
+ok   door-map6 3-after-up: 13760 pixels differ, 13760 are a front now, 13416 were plain background; 0 elsewhere
+ok   door-map7 0-start: the whole window is the same
+ok   door-map7 1-two-cells-away: the whole window is the same
+ok   door-map7 2-in-front: the whole window is the same
+ok   door-map7 3-after-up: the whole window is the same
+ok   door-map8 0-start: the whole window is the same
+ok   door-map8 1-two-cells-away: 3444 pixels differ, 3444 are a front now, 3280 were plain background; 0 elsewhere
+ok   door-map8 2-in-front: 9384 pixels differ, 9384 are a front now, 9248 were plain background; 0 elsewhere
+ok   door-map8 3-after-up: 15824 pixels differ, 15824 are a front now, 15480 were plain background; 0 elsewhere
 ok   strata-1 0-start: the whole window is the same
 ok   strata-1 1-south-from-174: 384 pixels differ, 350 are a front now, 0 were plain background; 0 elsewhere
 ok   strata-1 2-south-from-236: 7449 pixels differ, 7334 are a front now, 6452 were plain background; 0 elsewhere

@@ -22,6 +22,7 @@ for side in before after; do
         echo "$side $doors door@$side-map$map $steps -- --map $map"
     done
     echo "$side $doors corridor@$side-map9 $steps -- --map 9"
+    echo "$side $doors beside@$side-map10 $steps -- --map 10"
 done > "$out/cases"
 echo "after $strata standard@after-1 --size 1366x768" >> "$out/cases"
 echo "after $strata standard@after-1.5 --size 1366x768 --scale 1.5" >> "$out/cases"

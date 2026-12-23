@@ -1,6 +1,6 @@
 # Gaps beside ramps and below doorframes (#313)
 
-[PR #344](https://github.com/TrainerX493/BDRPG/pull/344) closes three places where the 3D Preview showed its dark background: beside a ramp that is higher than the floor next to it (Culvert Crossing), beside one that is lower (Strata), and below a door on a step. They get the teal face that the front of a step has. This is drawing only: links, walk verdicts, collision, the Map View and saved files don't change.
+[PR #344](https://github.com/TrainerX493/BDRPG/pull/344) closes the places where the 3D Preview showed its dark background between two floors close enough to step between: beside a ramp that is higher than the floor next to it (Culvert Crossing) or lower (Strata), and below a door, a painted wall or an opening on a step. They get the teal face that the front of a step has. This is drawing only: links, walk verdicts, collision, the Map View and saved files don't change.
 
 | Round | Reviewed commit | Verdict |
 |---|---|---|
@@ -8,9 +8,8 @@
 
 **Fixed after R1:** a step at either end of a ramp had no front where the climb is too high for the body, and now it has one (R1-1). The tests now notice each of the seven changes that R1 found they missed (R1-3). The guide and the architecture page say exactly which gaps are closed (R1-4).
 
-**Questions for the owner:**
+**Owner decision, after R1:** close the gaps below painted walls and at openings too (R1-2). Until then an opening on a step deliberately drew nothing.
 
-- The faces are teal, like step fronts. Wall gray would blend in, but look like a wall.
-- Nothing is drawn below a painted Wall on the higher floor, or at an Opening, so the background still shows there (R1-2). Closing those too would be a separate, small change.
+**Question for the owner:** the faces are teal, like step fronts. Wall gray would blend in, but look like a wall.
 
 Method, results and scripts: [evidence](evidence/2026-12-23-i313-preview-gaps/README.md). Not covered: a real GPU, macOS and the owner's desktop.

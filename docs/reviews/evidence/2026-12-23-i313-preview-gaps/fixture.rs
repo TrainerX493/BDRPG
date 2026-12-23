@@ -5,7 +5,7 @@
 //! foot of a ramp as wide as the room. Maps 6 to 8 have a painted wall or an opening in place of
 //! the door. In map 9 a ramp climbs between a higher floor with painted walls
 //! and a lower one with openings. The player starts on the lower floor, facing north. Auto Wall is
-//! on.
+//! on. Map 10 is map 9 with the start on the lower floor beside the ramp.
 use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
 use bdrpg::project::Project;
 use bdrpg::spatial::{Cell, Side};
@@ -55,7 +55,7 @@ fn step_before_ramp() -> Result<Dungeon, String> {
 
 /// A ramp from 0 to 0.4 in the middle column. The west column is at 0.6 with a wall on each tile
 /// facing the ramp, and the east one at 0 with openings.
-fn corridor() -> Result<Dungeon, String> {
+fn corridor(start: u64) -> Result<Dungeon, String> {
     let mut edits = vec![Edit::SetExteriorWalls(true)];
     for (z, level) in [4, 4, 2, 0, 0].into_iter().enumerate() {
         for (x, level) in [6, level, 0].into_iter().enumerate() {
@@ -74,7 +74,7 @@ fn corridor() -> Result<Dungeon, String> {
             edits.push(Edit::SetBoundary(id.0, side, Boundary { id: id.1, kind }));
         }
     }
-    edits.push(Edit::SetStart(Some(NodeId(22))));
+    edits.push(Edit::SetStart(Some(NodeId(start))));
     Dungeon::default()
         .edited(&edits)
         .map_err(|e| format!("{e:?}"))
@@ -101,7 +101,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for (name, rise, on_upper, kind) in more {
         project.add_map(name.into(), map(rise, on_upper, kind)?)?;
     }
-    project.add_map("Ramp with walls and openings".into(), corridor()?)?;
+    project.add_map("Ramp with walls and openings".into(), corridor(22)?)?;
+    project.add_map("The same, from below".into(), corridor(23)?)?;
     let out = std::env::args_os().nth(1).ok_or("Usage: fixture NEW_DIR")?;
     if let Some(warning) = project.create_graded_copy(std::path::Path::new(&out))?.1 {
         return Err(warning.into());

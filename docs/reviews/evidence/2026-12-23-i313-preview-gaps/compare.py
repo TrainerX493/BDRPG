@@ -1,7 +1,8 @@
 """Check the captures of run.sh, and of tours.sh if TOURS is given: python3 compare.py OUT [TOURS] > comparison.txt
 
 Needs Pillow. Every pixel that differs between the two builds must be in the 3D picture and be a
-teal front now, or lie within four pixels of one: edges and thin tips are blended. Counts are pixels."""
+teal front now, or lie within four pixels of one: edges and thin tips are blended.
+A front whose edge covers only part of a pixel may also shift it by at most 4 of 255. Counts are pixels."""
 import json, sys
 from pathlib import Path
 from PIL import Image, ImageChops
@@ -32,12 +33,13 @@ def compare(a, b, box):
     pa, pb = a.load(), b.load()
     changed = [(x, y) for y in range(bounds[1], bounds[3]) for x in range(bounds[0], bounds[2]) if pa[x, y] != pb[x, y]]
     near = lambda x, y: any(teal(pb[u, v]) for u in range(x - 4, x + 5) for v in range(y - 4, y + 5))
+    faint = lambda x, y: all(abs(p - q) <= 4 for p, q in zip(pa[x, y], pb[x, y]))
     inside = lambda x, y: box[0] <= x < box[2] and box[1] <= y < box[3]
     return (
         len(changed),
         sum(pa[at] == VOID for at in changed),
         sum(teal(pb[at]) for at in changed),
-        sum(not (inside(*at) and near(*at)) for at in changed),
+        sum(not (inside(*at) and (faint(*at) or near(*at))) for at in changed),
     )
 
 
