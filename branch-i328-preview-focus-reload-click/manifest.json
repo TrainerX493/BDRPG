@@ -1,0 +1,70 @@
+{
+  "title": "Preview keeps playing on focus loss, plays on Reload and resumes on a click",
+  "base": "13e4bbc",
+  "after": "3ba09f7",
+  "createdAt": "2026-12-23T01:33:37.511609+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "switched-away",
+      "name": "switched-away",
+      "note": "Up held, then another window takes focus mid-step. Before: paused partway. After: still playing, the step finished (whole window, 1280x720 at scale 1).",
+      "before": "before/switched-away.png",
+      "after": "after/switched-away.png",
+      "beforeSHA256": "7c3aaf8d97113770d57c0f89f67e54ad5e21cc6fb084d443914f42aff2022aa6",
+      "afterSHA256": "2153a3a1f96bb97684bf2f44e96a32a05cecbee080a7a96eba633eea4a3acb83",
+      "identical": false,
+      "changedPercent": 1.38,
+      "diff": "diff/switched-away.png"
+    },
+    {
+      "id": "back-and-pressed-again",
+      "name": "back-and-pressed-again",
+      "note": "Back in the editor, Up let go and pressed once. Before: still paused at #20. After: one step on, to #30 (whole window, 1366x768 at scale 1.5).",
+      "before": "before/back-and-pressed-again.png",
+      "after": "after/back-and-pressed-again.png",
+      "beforeSHA256": "2796d3d8672ff551d43b8beaea6e2676caf88696f38ebb94bc14dfbedb369d29",
+      "afterSHA256": "19e81d79c57ce45e8039834729a617ec7d476d48595cc227ec2eaabe2985792b",
+      "identical": false,
+      "changedPercent": 6.41,
+      "diff": "diff/back-and-pressed-again.png"
+    },
+    {
+      "id": "click-in-the-view",
+      "name": "click-in-the-view",
+      "note": "Paused mid-step, then one click inside the view. Before: nothing. After: playing, and the step finished (whole window, 1280x720 at scale 1.5).",
+      "before": "before/click-in-the-view.png",
+      "after": "after/click-in-the-view.png",
+      "beforeSHA256": "63ea3edbdeda517a4c4fd73519698198792212af95fb2bde00fc5b99d2680057",
+      "afterSHA256": "3aff2aab475120a261a3c78d48839c60a719330efaf67bfbcefe18b907934952",
+      "identical": false,
+      "changedPercent": 1.78,
+      "diff": "diff/click-in-the-view.png"
+    },
+    {
+      "id": "reload-from-pause",
+      "name": "reload-from-pause",
+      "note": "A floor painted, Pause, then Reload. Before: paused on r1. After: playing on r1 (whole window, 1366x768 at scale 1).",
+      "before": "before/reload-from-pause.png",
+      "after": "after/reload-from-pause.png",
+      "beforeSHA256": "dd185b8f1fca18eb0654e9d531ff5b2d52e3c0750e83217f10d8bfc219a2d258",
+      "afterSHA256": "f9bc4151c009797d12fadbc2912bd13a2f80e6b95d68ce39c27e374f5b5c9b58",
+      "identical": false,
+      "changedPercent": 0.19,
+      "diff": "diff/reload-from-pause.png"
+    },
+    {
+      "id": "refused-reload",
+      "name": "refused-reload",
+      "note": "The player's own tile erased, then Reload while playing. Both say why at the bottom. Before: paused. After: still playing (whole window, 1280x720 at scale 1).",
+      "before": "before/refused-reload.png",
+      "after": "after/refused-reload.png",
+      "beforeSHA256": "bfadda333732bcc3412bd882d72246791a3a0f71ec6679d21a192da2613aab7b",
+      "afterSHA256": "fd804e13994e0080e01c197e0d844e477a0ec4270f83aaf521616ba0682aa0ad",
+      "identical": false,
+      "changedPercent": 0.21,
+      "diff": "diff/refused-reload.png"
+    }
+  ]
+}
