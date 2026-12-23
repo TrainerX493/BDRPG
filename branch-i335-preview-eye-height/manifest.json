@@ -1,0 +1,58 @@
+{
+  "title": "Set the Preview camera height by number (#335)",
+  "base": "master 13e4bbc",
+  "after": "i335-preview-eye-height cface0e",
+  "createdAt": "2026-12-23T01:21:09.564612+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "menu",
+      "name": "menu",
+      "note": "The Preview menu, just opened: one checkbox before; both presets with their heights and a number after. It opens beside the picture (crop, 1366x768 at scale 1).",
+      "before": "before/menu.png",
+      "after": "after/menu.png",
+      "beforeSHA256": "92e32d317e85d6b566efa907d884156bb1ee9ab5359d636b13bdb47619c34844",
+      "afterSHA256": "0d63cf35d01ad825597ce592ff038596760a50a19fa938627cd6d8d21c950e2c",
+      "identical": false,
+      "changedPercent": 3.74,
+      "diff": "diff/menu.png"
+    },
+    {
+      "id": "height-0-50",
+      "name": "height-0-50",
+      "note": "Standing on 0.50, 2.9 m from a wall: Low, the starting view, before; a typed height of 0.50 after, where the 1.00 line crosses the middle and Eye reads 1.00 (crop, 1366x768 at scale 1).",
+      "before": "before/height-0-50.png",
+      "after": "after/height-0-50.png",
+      "beforeSHA256": "d117d1d8196e10f36dd3bf2fe938b2802a98f0b8a3d44a988929c518f7241fe9",
+      "afterSHA256": "f0120c9334e54b66a14e14351c17e6393689625a2fe6130a969d5cd2f97d8e8a",
+      "identical": false,
+      "changedPercent": 6.39,
+      "diff": "diff/height-0-50.png"
+    },
+    {
+      "id": "high",
+      "name": "high",
+      "note": "The higher view is the same picture. Only the Eye readout is new (crop, 1366x768 at scale 1).",
+      "before": "before/high.png",
+      "after": "after/high.png",
+      "beforeSHA256": "fa4fda5c8770508e4c8f7515f279db5400b30bc6450a71567cbd60bb9dea1478",
+      "afterSHA256": "88ff6fc3ca80fb57cb8b492234d6fe45e4ef99c7031bf7719f35be0c053e92e1",
+      "identical": false,
+      "changedPercent": 0.09,
+      "diff": "diff/high.png"
+    },
+    {
+      "id": "window-at-1-5x",
+      "name": "window-at-1-5x",
+      "note": "Whole window, 1280x720 at scale 1.5: Low before, 0.50 with the menu open after.",
+      "before": "before/window-at-1-5x.png",
+      "after": "after/window-at-1-5x.png",
+      "beforeSHA256": "8cc58655e409e90eb6a5225c10dcf27a477aac1365d3fd28e66ac29bd70b8f88",
+      "afterSHA256": "d43bdb8b387685c26dd0c1ee2df8527fad37ff54a0dea565f12af762bc5aa140",
+      "identical": false,
+      "changedPercent": 4.86,
+      "diff": "diff/window-at-1-5x.png"
+    }
+  ]
+}
