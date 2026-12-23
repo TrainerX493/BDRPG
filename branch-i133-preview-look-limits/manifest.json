@@ -1,8 +1,8 @@
 {
   "title": "Preview look limits and when the view faces forward (#133)",
   "base": "4dca61d",
-  "after": "1af5455",
-  "createdAt": "2026-12-23T12:17:30.683467+00:00",
+  "after": "7b63350",
+  "createdAt": "2026-12-23T13:18:37.442320+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
