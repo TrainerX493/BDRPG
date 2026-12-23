@@ -447,7 +447,7 @@ fn boundary(kind: BoundaryKind) -> Boundary {
 }
 
 #[test]
-fn stepped_fronts_belong_only_to_clear_unambiguous_ordinary_rises() {
+fn stepped_fronts_belong_only_to_unambiguous_ordinary_rises() {
     let front = |z, low, high| bdrpg::navigation::Block {
         min: [0., low, z],
         max: [2., high, z],
@@ -456,24 +456,155 @@ fn stepped_fronts_belong_only_to_clear_unambiguous_ordinary_rises() {
     let second = front(2., 0.15, 0.3);
     let base = three_floors();
     assert_eq!(base.compile().step_risers(), &[first, second]);
-    for edit in [
-        Edit::SetBoundary(A, Side::North, boundary(BoundaryKind::Opening)),
-        Edit::SetBoundary(B, Side::South, boundary(BoundaryKind::Opening)),
-        Edit::SetBoundary(B, Side::South, boundary(BoundaryKind::Door)),
-        Edit::SetSmoothUphill(A, true),
+    // The ramp itself has none.
+    let ramp = base.edited(&[Edit::SetSmoothUphill(A, true)]).unwrap();
+    assert_eq!(ramp.compile().step_risers(), &[second]);
+    // An opening or a wall on either floor keeps the front, and a wall still
+    // keeps the floors apart.
+    for kind in [BoundaryKind::Opening, BoundaryKind::Wall] {
+        for (floor, side) in [(A, Side::North), (B, Side::South)] {
+            let edit = Edit::SetBoundary(floor, side, boundary(kind));
+            let map = base.edited(&[edit]).unwrap().compile();
+            assert_eq!(map.step_risers(), &[first, second], "{kind:?} {side:?}");
+            let wall = kind == BoundaryKind::Wall;
+            for pair in [(A, B), (B, A)] {
+                let link = LinkId::Neighbor(pair.0, pair.1);
+                assert_eq!(map.links().contains_key(&link), !wall);
+            }
+        }
+    }
+    // Below a wall, as below nothing: up to 0.7, and with one floor on each side.
+    let walled = |edits: &[Edit]| {
+        let wall = Edit::SetBoundary(B, Side::South, boundary(BoundaryKind::Wall));
+        let map = Dungeon::default()
+            .edited(&[Edit::Paint(A, cell(0, 2, 0)), edits[0].clone(), wall])
+            .unwrap()
+            .edited(&edits[1..])
+            .unwrap()
+            .compile();
+        map.step_risers().to_vec()
+    };
+    let b = |tenths| Edit::Paint(B, cell(0, 1, tenths));
+    let other = NodeId(14);
+    assert_eq!(walled(&[b(70)]), [front(4., 0., 1.75)]);
+    assert_eq!(walled(&[b(71)]), []);
+    assert_eq!(walled(&[b(0)]), []);
+    // A nearer floor behind the wall, linked or with a wall of its own, leaves
+    // open space below the higher one. The nearer one gets the front.
+    let more = |z, tenths, wall| {
+        let paint = Edit::Paint(other, cell(0, z, tenths));
+        let id = BoundaryId(8);
+        let kind = BoundaryKind::Wall;
+        let edit = Edit::SetBoundary(other, Side::South, Boundary { id, kind });
+        if wall {
+            vec![b(60), paint, edit]
+        } else {
+            vec![b(60), paint]
+        }
+    };
+    for wall in [false, true] {
+        for (tenths, fronts) in [
+            (-40, vec![front(4., -1., 0.)]),
+            (0, vec![]),
+            (40, vec![front(4., 0., 1.)]),
+        ] {
+            assert_eq!(walled(&more(1, tenths, wall)), fronts, "{tenths} {wall}");
+        }
+    }
+    assert_eq!(walled(&more(2, 50, false)), []);
+    // One above both, like a balcony, changes nothing, and neither does one too
+    // far below to step to.
+    let whole = [front(4., 0., 1.5)];
+    for (z, tenths) in [(2, 60), (2, 100), (1, 100), (1, -71), (2, -20)] {
+        assert_eq!(walled(&more(z, tenths, false)), whole, "{z} {tenths}");
+    }
+    // Walls on two steps at the corner of a platform.
+    let id = BoundaryId(8);
+    let kind = BoundaryKind::Wall;
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::Paint(A, cell(0, 2, 0)),
+            Edit::Paint(B, cell(0, 1, 40)),
+            Edit::Paint(C, cell(1, 1, 0)),
+            Edit::SetBoundary(B, Side::South, boundary(kind)),
+            Edit::SetBoundary(B, Side::East, Boundary { id, kind }),
+        ])
+        .unwrap()
+        .compile();
+    assert_eq!(map.step_risers().len(), 2);
+    // A door on either floor keeps the front (#313), and so does one whose head
+    // is too low to climb through.
+    let ordinary = Traversal::Walk;
+    for (rise, floor, side, clear) in [
+        (15, A, Side::North, true),
+        (15, B, Side::South, true),
+        (40, B, Side::South, true),
+        (40, A, Side::North, false),
     ] {
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(A, cell(0, 2, 0)),
+                Edit::Paint(B, cell(0, 1, rise)),
+                Edit::SetBoundary(floor, side, boundary(BoundaryKind::Door)),
+            ])
+            .unwrap()
+            .compile();
+        let verdict = map.traversal(LinkId::Neighbor(A, B)).unwrap();
+        assert_eq!(*verdict == ordinary, clear, "{rise} {side:?}: {verdict:?}");
         assert_eq!(
-            base.edited(std::slice::from_ref(&edit))
-                .unwrap()
-                .compile()
-                .step_risers(),
-            &[second],
-            "{edit:?}"
+            map.step_risers(),
+            &[front(4., 0., f64::from(rise) * 0.025)],
+            "{rise} {side:?}"
         );
+    }
+    let door = Edit::SetBoundary(A, Side::North, boundary(BoundaryKind::Door));
+    let facing = Boundary {
+        id: BoundaryId(8),
+        kind: BoundaryKind::Opening,
+    };
+    for (edit, fronts) in [
+        (None, vec![first, second]),
+        // An opening on the other floor's face.
+        (
+            Some(Edit::SetBoundary(B, Side::South, facing)),
+            vec![first, second],
+        ),
+        // A second floor above the upper one.
+        (
+            Some(Edit::Paint(NodeId(14), cell(0, 1, 60))),
+            vec![first, second],
+        ),
+    ] {
+        let edits: Vec<_> = std::iter::once(door.clone()).chain(edit).collect();
+        let map = base.edited(&edits).unwrap().compile();
+        assert_eq!(map.step_risers(), fronts, "{edits:?}");
     }
     let extra = NodeId(14);
     let stack = base.edited(&[Edit::Paint(extra, cell(0, 1, 8))]).unwrap();
-    assert!(stack.compile().step_risers().is_empty());
+    assert_eq!(stack.compile().step_risers(), &[first]);
+    // So does a step before or after a ramp that is too high for the body to
+    // climb. The ramp itself has none.
+    for (heights, ramp, front) in [
+        ([0, 20, 50], B, front(4., 0., 0.5)),
+        ([0, 30, 50], A, front(2., 0.75, 1.25)),
+    ] {
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(A, cell(0, 2, heights[0])),
+                Edit::Paint(B, cell(0, 1, heights[1])),
+                Edit::Paint(C, cell(0, 0, heights[2])),
+                Edit::SetSmoothUphill(ramp, true),
+            ])
+            .unwrap()
+            .compile();
+        let step = if ramp == B { (A, B) } else { (B, C) };
+        assert_eq!(map.ramps().len(), 1);
+        assert!(matches!(
+            map.traversal(LinkId::Neighbor(step.0, step.1)),
+            Some(Traversal::Blocked(_))
+        ));
+        assert_eq!(map.step_risers(), &[front], "{heights:?}");
+    }
     let obstructed = base
         .edited(&[Edit::Paint(extra, cell(0, 2, 72))])
         .unwrap()
@@ -482,5 +613,5 @@ fn stepped_fronts_belong_only_to_clear_unambiguous_ordinary_rises() {
         obstructed.traversal(LinkId::Neighbor(A, B)),
         Some(Traversal::Blocked(_))
     ));
-    assert_eq!(obstructed.step_risers(), &[second]);
+    assert_eq!(obstructed.step_risers(), &[first, second]);
 }

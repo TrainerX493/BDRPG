@@ -10,11 +10,11 @@ type Columns = HashMap<(i32, i32), Option<NodeId>>;
 pub(super) type Slopes = BTreeMap<Edge, Slope>;
 
 /// Each floor's ramp axis and rises, for floors with a ramp on either side.
-type SlopedFloors = BTreeMap<NodeId, (usize, Rises)>;
+pub(super) type SlopedFloors = BTreeMap<NodeId, (usize, Rises)>;
 
 /// Meters gained from the middle of a wall to its low-coordinate and
 /// high-coordinate ends. Zero keeps that half level.
-type Rises = [f64; 2];
+pub(super) type Rises = [f64; 2];
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub(super) struct Slope {
@@ -82,7 +82,7 @@ pub(super) fn draw(
     }
 }
 
-fn flanks(axis: usize) -> [Side; 2] {
+pub(super) fn flanks(axis: usize) -> [Side; 2] {
     if axis == 0 {
         [Side::North, Side::South]
     } else {
@@ -98,15 +98,11 @@ pub(super) fn slopes(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
     slopes
 }
 
-/// Walls along a ramp stand on the drawn floor and keep their full height
-/// above it, so foot and top share its pitch.
-fn ramp_sides(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
-    let mut slopes = Slopes::new();
-    if map.ramps().is_empty() || (map.boundaries().is_empty() && map.generated_walls().is_empty()) {
-        return slopes;
-    }
+/// Every floor that a ramp slopes, close enough for the eye to see a wall or a
+/// floor beside it.
+pub(super) fn sloped_floors(map: &CompiledMap, eye: [f64; 3], reach: f64) -> SlopedFloors {
     let dims = map.dimensions();
-    // Two more cells keep both floors of every wall within reach.
+    // Two more cells keep both floors of every edge within reach.
     let reach = reach + 2. * dims.cell_meters();
     let mut floors = SlopedFloors::new();
     for ramp in map.ramps().values() {
@@ -124,6 +120,18 @@ fn ramp_sides(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
         floors.entry(ramp.from).or_insert((axis, [0.; 2])).1[usize::from(positive)] = half;
         floors.entry(ramp.to).or_insert((axis, [0.; 2])).1[usize::from(!positive)] = -half;
     }
+    floors
+}
+
+/// Walls along a ramp stand on the drawn floor and keep their full height
+/// above it, so foot and top share its pitch.
+fn ramp_sides(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
+    let mut slopes = Slopes::new();
+    if map.ramps().is_empty() || (map.boundaries().is_empty() && map.generated_walls().is_empty()) {
+        return slopes;
+    }
+    let dims = map.dimensions();
+    let floors = sloped_floors(map, eye, reach);
     // Look up only the columns beside these walls, in one pass over the floors.
     let mut walls = Vec::new();
     let mut columns = HashMap::<_, Vec<(NodeId, Cell)>>::new();

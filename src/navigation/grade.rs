@@ -1,5 +1,5 @@
 //! Physical finishes for ordinary neighbors. A ramp never adds a link.
-use super::{Block, Link, LinkId, Point, Traversal};
+use super::{Block, Link, LinkId, Point};
 use crate::dungeon::{Dungeon, NodeId};
 use crate::metrics::Dimensions;
 use crate::spatial::{Cell, Side};
@@ -226,30 +226,53 @@ pub(super) fn infer(dungeon: &Dungeon, links: &BTreeMap<LinkId, Link>) -> FloorG
     result
 }
 
+/// The floor beside each open side of the tiles with a ramp, where a face
+/// closes the gap to it. There is one at most.
+pub(super) fn beside_ramps(
+    dungeon: &Dungeon,
+    ramps: &BTreeMap<NodeId, Ramp>,
+    ordinary_step_mm: u32,
+) -> BTreeMap<(NodeId, u8), NodeId> {
+    let mut found = BTreeMap::new();
+    for ramp in ramps.values() {
+        let (axis, _) = axis_and_sign(ramp.ascent);
+        for id in [ramp.from, ramp.to] {
+            for side in Side::ALL {
+                let cell = dungeon.floors()[&id];
+                let Some(column) = cell
+                    .neighbor(side)
+                    .filter(|_| axis_and_sign(side).0 != axis)
+                else {
+                    continue;
+                };
+                for (beside, other) in dungeon.within_step(column, ordinary_step_mm) {
+                    if dungeon.closes_gap(cell, beside, ordinary_step_mm) {
+                        found.insert((id, side.heading().index()), other);
+                    }
+                }
+            }
+        }
+    }
+    found
+}
+
+/// The fronts of the given steps, from the lower floor to the higher one.
 pub(super) fn step_risers(
     dungeon: &Dungeon,
-    links: &BTreeMap<LinkId, Link>,
-    traversal: &BTreeMap<LinkId, Traversal>,
     ramps: &BTreeMap<NodeId, Ramp>,
     profiles: &super::profile::Profiles,
-    candidates: Vec<(NodeId, NodeId, Side)>,
+    steps: Vec<(NodeId, NodeId, Side)>,
 ) -> Vec<Block> {
     let dimensions = dungeon.dimensions();
     let subdivisions = dungeon.layout().subdivisions();
     let floors = dungeon.floors();
-    candidates
+    steps
         .into_iter()
         .filter_map(|(from, to, ascent)| {
-            let key = LinkId::Neighbor(from, to);
-            let back = ascent.opposite();
             let (axis, sign) = axis_and_sign(ascent);
-            if traversal[&key] != Traversal::Walk
-                || traversal[&LinkId::Neighbor(to, from)] != Traversal::Walk
-                || smooth(ramps, links[&key])
+            if ramps.get(&from).is_some_and(|ramp| ramp.to == to)
                 || profiles.varies_on_face(from, axis)
                 || profiles.varies_on_face(to, axis)
-                || !unique_on_face(dungeon, links, from, ascent)
-                || !unique_on_face(dungeon, links, to, back)
             {
                 return None;
             }
@@ -269,9 +292,4 @@ pub(super) fn step_risers(
             Some(Block { min, max })
         })
         .collect()
-}
-
-pub(super) fn smooth(ramps: &BTreeMap<NodeId, Ramp>, link: Link) -> bool {
-    ramps.get(&link.from).is_some_and(|r| r.to == link.to)
-        || ramps.get(&link.to).is_some_and(|r| r.to == link.from)
 }

@@ -1,0 +1,2279 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 2,
+  "last_map_id": 11,
+  "maps": [
+    {
+      "id": 1,
+      "name": "Door on the upper floor, 0.4",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 28,
+          "boundaries": 1,
+          "transitions": null
+        },
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            2,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            3,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            6,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            7,
+            {
+              "x": 1,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            8,
+            {
+              "x": 2,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            11,
+            {
+              "x": 0,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            12,
+            {
+              "x": 1,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            13,
+            {
+              "x": 2,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            16,
+            {
+              "x": 0,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            17,
+            {
+              "x": 1,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            18,
+            {
+              "x": 2,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            21,
+            {
+              "x": 0,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            22,
+            {
+              "x": 1,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            23,
+            {
+              "x": 2,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            26,
+            {
+              "x": 0,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            27,
+            {
+              "x": 1,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            28,
+            {
+              "x": 2,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [
+          {
+            "floor": 7,
+            "side": "south",
+            "boundary": {
+              "id": 1,
+              "kind": "door"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": {
+          "floor": 22,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 2,
+      "name": "Door on the lower floor, 0.4",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 28,
+          "boundaries": 1,
+          "transitions": null
+        },
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            2,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            3,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            6,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            7,
+            {
+              "x": 1,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            8,
+            {
+              "x": 2,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            11,
+            {
+              "x": 0,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            12,
+            {
+              "x": 1,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            13,
+            {
+              "x": 2,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            16,
+            {
+              "x": 0,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            17,
+            {
+              "x": 1,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            18,
+            {
+              "x": 2,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            21,
+            {
+              "x": 0,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            22,
+            {
+              "x": 1,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            23,
+            {
+              "x": 2,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            26,
+            {
+              "x": 0,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            27,
+            {
+              "x": 1,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            28,
+            {
+              "x": 2,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [
+          {
+            "floor": 12,
+            "side": "north",
+            "boundary": {
+              "id": 1,
+              "kind": "door"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": {
+          "floor": 22,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 3,
+      "name": "Door on the upper floor, 0.2",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 28,
+          "boundaries": 1,
+          "transitions": null
+        },
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 20
+            }
+          ],
+          [
+            2,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 20
+            }
+          ],
+          [
+            3,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": 20
+            }
+          ],
+          [
+            6,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 20
+            }
+          ],
+          [
+            7,
+            {
+              "x": 1,
+              "z": 1,
+              "level_tenths": 20
+            }
+          ],
+          [
+            8,
+            {
+              "x": 2,
+              "z": 1,
+              "level_tenths": 20
+            }
+          ],
+          [
+            11,
+            {
+              "x": 0,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            12,
+            {
+              "x": 1,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            13,
+            {
+              "x": 2,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            16,
+            {
+              "x": 0,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            17,
+            {
+              "x": 1,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            18,
+            {
+              "x": 2,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            21,
+            {
+              "x": 0,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            22,
+            {
+              "x": 1,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            23,
+            {
+              "x": 2,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            26,
+            {
+              "x": 0,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            27,
+            {
+              "x": 1,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            28,
+            {
+              "x": 2,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [
+          {
+            "floor": 7,
+            "side": "south",
+            "boundary": {
+              "id": 1,
+              "kind": "door"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": {
+          "floor": 22,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 4,
+      "name": "Door on the upper floor, 1.0",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 28,
+          "boundaries": 1,
+          "transitions": null
+        },
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 100
+            }
+          ],
+          [
+            2,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 100
+            }
+          ],
+          [
+            3,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": 100
+            }
+          ],
+          [
+            6,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 100
+            }
+          ],
+          [
+            7,
+            {
+              "x": 1,
+              "z": 1,
+              "level_tenths": 100
+            }
+          ],
+          [
+            8,
+            {
+              "x": 2,
+              "z": 1,
+              "level_tenths": 100
+            }
+          ],
+          [
+            11,
+            {
+              "x": 0,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            12,
+            {
+              "x": 1,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            13,
+            {
+              "x": 2,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            16,
+            {
+              "x": 0,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            17,
+            {
+              "x": 1,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            18,
+            {
+              "x": 2,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            21,
+            {
+              "x": 0,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            22,
+            {
+              "x": 1,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            23,
+            {
+              "x": 2,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            26,
+            {
+              "x": 0,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            27,
+            {
+              "x": 1,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            28,
+            {
+              "x": 2,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [
+          {
+            "floor": 7,
+            "side": "south",
+            "boundary": {
+              "id": 1,
+              "kind": "door"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": {
+          "floor": 22,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 5,
+      "name": "Step before a ramp",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 28,
+          "boundaries": null,
+          "transitions": null
+        },
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 50
+            }
+          ],
+          [
+            2,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 50
+            }
+          ],
+          [
+            3,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": 50
+            }
+          ],
+          [
+            6,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 50
+            }
+          ],
+          [
+            7,
+            {
+              "x": 1,
+              "z": 1,
+              "level_tenths": 50
+            }
+          ],
+          [
+            8,
+            {
+              "x": 2,
+              "z": 1,
+              "level_tenths": 50
+            }
+          ],
+          [
+            11,
+            {
+              "x": 0,
+              "z": 2,
+              "level_tenths": 20
+            }
+          ],
+          [
+            12,
+            {
+              "x": 1,
+              "z": 2,
+              "level_tenths": 20
+            }
+          ],
+          [
+            13,
+            {
+              "x": 2,
+              "z": 2,
+              "level_tenths": 20
+            }
+          ],
+          [
+            16,
+            {
+              "x": 0,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            17,
+            {
+              "x": 1,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            18,
+            {
+              "x": 2,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            21,
+            {
+              "x": 0,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            22,
+            {
+              "x": 1,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            23,
+            {
+              "x": 2,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            26,
+            {
+              "x": 0,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            27,
+            {
+              "x": 1,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            28,
+            {
+              "x": 2,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "smooth_uphill": [
+          11,
+          12,
+          13
+        ],
+        "boundaries": [],
+        "transitions": [],
+        "start": {
+          "floor": 27,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 6,
+      "name": "Wall on the upper floor, 0.4",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 28,
+          "boundaries": 1,
+          "transitions": null
+        },
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            2,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            3,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            6,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            7,
+            {
+              "x": 1,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            8,
+            {
+              "x": 2,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            11,
+            {
+              "x": 0,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            12,
+            {
+              "x": 1,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            13,
+            {
+              "x": 2,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            16,
+            {
+              "x": 0,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            17,
+            {
+              "x": 1,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            18,
+            {
+              "x": 2,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            21,
+            {
+              "x": 0,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            22,
+            {
+              "x": 1,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            23,
+            {
+              "x": 2,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            26,
+            {
+              "x": 0,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            27,
+            {
+              "x": 1,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            28,
+            {
+              "x": 2,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [
+          {
+            "floor": 7,
+            "side": "south",
+            "boundary": {
+              "id": 1,
+              "kind": "wall"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": {
+          "floor": 22,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 7,
+      "name": "Wall on the lower floor, 0.4",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 28,
+          "boundaries": 1,
+          "transitions": null
+        },
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            2,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            3,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            6,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            7,
+            {
+              "x": 1,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            8,
+            {
+              "x": 2,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            11,
+            {
+              "x": 0,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            12,
+            {
+              "x": 1,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            13,
+            {
+              "x": 2,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            16,
+            {
+              "x": 0,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            17,
+            {
+              "x": 1,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            18,
+            {
+              "x": 2,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            21,
+            {
+              "x": 0,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            22,
+            {
+              "x": 1,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            23,
+            {
+              "x": 2,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            26,
+            {
+              "x": 0,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            27,
+            {
+              "x": 1,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            28,
+            {
+              "x": 2,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [
+          {
+            "floor": 12,
+            "side": "north",
+            "boundary": {
+              "id": 1,
+              "kind": "wall"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": {
+          "floor": 22,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 8,
+      "name": "Opening on the upper floor, 0.4",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 28,
+          "boundaries": 1,
+          "transitions": null
+        },
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            2,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            3,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            6,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            7,
+            {
+              "x": 1,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            8,
+            {
+              "x": 2,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            11,
+            {
+              "x": 0,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            12,
+            {
+              "x": 1,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            13,
+            {
+              "x": 2,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            16,
+            {
+              "x": 0,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            17,
+            {
+              "x": 1,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            18,
+            {
+              "x": 2,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            21,
+            {
+              "x": 0,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            22,
+            {
+              "x": 1,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            23,
+            {
+              "x": 2,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            26,
+            {
+              "x": 0,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            27,
+            {
+              "x": 1,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            28,
+            {
+              "x": 2,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [
+          {
+            "floor": 7,
+            "side": "south",
+            "boundary": {
+              "id": 1,
+              "kind": "opening"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": {
+          "floor": 22,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 9,
+      "name": "Ramp with walls and openings",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 23,
+          "boundaries": 23,
+          "transitions": null
+        },
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 60
+            }
+          ],
+          [
+            2,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            3,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            6,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 60
+            }
+          ],
+          [
+            7,
+            {
+              "x": 1,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            8,
+            {
+              "x": 2,
+              "z": 1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            11,
+            {
+              "x": 0,
+              "z": 2,
+              "level_tenths": 60
+            }
+          ],
+          [
+            12,
+            {
+              "x": 1,
+              "z": 2,
+              "level_tenths": 20
+            }
+          ],
+          [
+            13,
+            {
+              "x": 2,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            16,
+            {
+              "x": 0,
+              "z": 3,
+              "level_tenths": 60
+            }
+          ],
+          [
+            17,
+            {
+              "x": 1,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            18,
+            {
+              "x": 2,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            21,
+            {
+              "x": 0,
+              "z": 4,
+              "level_tenths": 60
+            }
+          ],
+          [
+            22,
+            {
+              "x": 1,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            23,
+            {
+              "x": 2,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "smooth_uphill": [
+          12,
+          17
+        ],
+        "boundaries": [
+          {
+            "floor": 1,
+            "side": "east",
+            "boundary": {
+              "id": 1,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 3,
+            "side": "west",
+            "boundary": {
+              "id": 3,
+              "kind": "opening"
+            }
+          },
+          {
+            "floor": 6,
+            "side": "east",
+            "boundary": {
+              "id": 6,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 8,
+            "side": "west",
+            "boundary": {
+              "id": 8,
+              "kind": "opening"
+            }
+          },
+          {
+            "floor": 11,
+            "side": "east",
+            "boundary": {
+              "id": 11,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 13,
+            "side": "west",
+            "boundary": {
+              "id": 13,
+              "kind": "opening"
+            }
+          },
+          {
+            "floor": 16,
+            "side": "east",
+            "boundary": {
+              "id": 16,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 17,
+            "side": "east",
+            "boundary": {
+              "id": 18,
+              "kind": "opening"
+            }
+          },
+          {
+            "floor": 21,
+            "side": "east",
+            "boundary": {
+              "id": 21,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 22,
+            "side": "east",
+            "boundary": {
+              "id": 23,
+              "kind": "opening"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": {
+          "floor": 22,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 10,
+      "name": "The same, from below",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 23,
+          "boundaries": 23,
+          "transitions": null
+        },
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 60
+            }
+          ],
+          [
+            2,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            3,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            6,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 60
+            }
+          ],
+          [
+            7,
+            {
+              "x": 1,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            8,
+            {
+              "x": 2,
+              "z": 1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            11,
+            {
+              "x": 0,
+              "z": 2,
+              "level_tenths": 60
+            }
+          ],
+          [
+            12,
+            {
+              "x": 1,
+              "z": 2,
+              "level_tenths": 20
+            }
+          ],
+          [
+            13,
+            {
+              "x": 2,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            16,
+            {
+              "x": 0,
+              "z": 3,
+              "level_tenths": 60
+            }
+          ],
+          [
+            17,
+            {
+              "x": 1,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            18,
+            {
+              "x": 2,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            21,
+            {
+              "x": 0,
+              "z": 4,
+              "level_tenths": 60
+            }
+          ],
+          [
+            22,
+            {
+              "x": 1,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            23,
+            {
+              "x": 2,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "smooth_uphill": [
+          12,
+          17
+        ],
+        "boundaries": [
+          {
+            "floor": 1,
+            "side": "east",
+            "boundary": {
+              "id": 1,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 3,
+            "side": "west",
+            "boundary": {
+              "id": 3,
+              "kind": "opening"
+            }
+          },
+          {
+            "floor": 6,
+            "side": "east",
+            "boundary": {
+              "id": 6,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 8,
+            "side": "west",
+            "boundary": {
+              "id": 8,
+              "kind": "opening"
+            }
+          },
+          {
+            "floor": 11,
+            "side": "east",
+            "boundary": {
+              "id": 11,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 13,
+            "side": "west",
+            "boundary": {
+              "id": 13,
+              "kind": "opening"
+            }
+          },
+          {
+            "floor": 16,
+            "side": "east",
+            "boundary": {
+              "id": 16,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 17,
+            "side": "east",
+            "boundary": {
+              "id": 18,
+              "kind": "opening"
+            }
+          },
+          {
+            "floor": 21,
+            "side": "east",
+            "boundary": {
+              "id": 21,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 22,
+            "side": "east",
+            "boundary": {
+              "id": 23,
+              "kind": "opening"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": {
+          "floor": 23,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 11,
+      "name": "Step under a balcony",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 21,
+          "boundaries": 3,
+          "transitions": null
+        },
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            2,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            3,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            4,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            5,
+            {
+              "x": 1,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            6,
+            {
+              "x": 2,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            7,
+            {
+              "x": 0,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            8,
+            {
+              "x": 1,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            9,
+            {
+              "x": 2,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            10,
+            {
+              "x": 0,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            11,
+            {
+              "x": 1,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            12,
+            {
+              "x": 2,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            13,
+            {
+              "x": 0,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            14,
+            {
+              "x": 1,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            15,
+            {
+              "x": 2,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            16,
+            {
+              "x": 0,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            17,
+            {
+              "x": 1,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            18,
+            {
+              "x": 2,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            19,
+            {
+              "x": 0,
+              "z": 2,
+              "level_tenths": 100
+            }
+          ],
+          [
+            20,
+            {
+              "x": 1,
+              "z": 2,
+              "level_tenths": 100
+            }
+          ],
+          [
+            21,
+            {
+              "x": 2,
+              "z": 2,
+              "level_tenths": 100
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [
+          {
+            "floor": 4,
+            "side": "south",
+            "boundary": {
+              "id": 1,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 5,
+            "side": "south",
+            "boundary": {
+              "id": 2,
+              "kind": "door"
+            }
+          },
+          {
+            "floor": 6,
+            "side": "south",
+            "boundary": {
+              "id": 3,
+              "kind": "opening"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": {
+          "floor": 14,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        }
+      },
+      "metadata": null
+    }
+  ],
+  "metadata": null
+}

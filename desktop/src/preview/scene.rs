@@ -4,6 +4,7 @@ use bdrpg::navigation::{Block, CompiledMap, Ramp};
 
 mod grade_walls;
 mod pitch;
+mod ramp_fronts;
 use bdrpg::spatial::Side;
 use bevy_egui::egui::{Color32, ColorImage};
 use pitch::Pitch;
@@ -115,6 +116,9 @@ pub(super) fn render_look(
     for &front in map.step_risers() {
         frame.draw(front, RISER);
     }
+    ramp_fronts::draw(map, eye, reach, |block, profile| {
+        frame.project(block, Material::Other(RISER), Some(profile));
+    });
     for run in map.smooth_runs() {
         let plane = Plane::ramp(run);
         let cell = map.floors()[&run.from];
@@ -1863,9 +1867,11 @@ mod tests {
             };
             let open = floors.edited(&[Edit::Open(NodeId(1), side)]).unwrap();
             for reverse in [false, true] {
-                assert_ne!(view(&floors, 0.075, reverse), VOID);
-                assert_eq!(view(&floors, -0.01, reverse), VOID);
-                assert_eq!(view(&open, 0.075, reverse), VOID);
+                // An opening there changes nothing (#313).
+                for map in [&floors, &open] {
+                    assert_ne!(view(map, 0.075, reverse), VOID);
+                    assert_eq!(view(map, -0.01, reverse), VOID);
+                }
             }
         }
     }

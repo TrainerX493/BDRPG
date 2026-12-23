@@ -134,6 +134,7 @@ pub struct CompiledMap {
     dimensions: Dimensions,
     ordinary_step_mm: u32,
     over_limit_steps: BTreeSet<(NodeId, u8)>,
+    beside_ramps: BTreeMap<(NodeId, u8), NodeId>,
     subdivisions: u16,
     ramps: BTreeMap<NodeId, Ramp>,
     profiles: profile::Profiles,
@@ -218,6 +219,9 @@ impl Dungeon {
                 let mut joined = false;
                 let mut authored = boundary.is_some();
                 for (next, to) in candidates {
+                    if next.level > cell.level && self.closes_gap(cell, next, ordinary_step_mm) {
+                        stepped_faces.push((from, to, side));
+                    }
                     // Each face of a step keeps its own record; a level edge has one.
                     let other = self.boundaries().get(&next.edge(side.opposite()));
                     authored |= other.is_some();
@@ -235,15 +239,6 @@ impl Dungeon {
                         .map_or(Travel::Walk, |door| Travel::Door(door.id));
                     links.insert(LinkId::Neighbor(from, to), Link { from, to, travel });
                     joined = true;
-                    if next.level > cell.level
-                        && travel == Travel::Walk
-                        && [boundary, other]
-                            .into_iter()
-                            .flatten()
-                            .all(|b| b.kind != BoundaryKind::Opening)
-                    {
-                        stepped_faces.push((from, to, side));
-                    }
                 }
                 if self.exterior_walls() && !joined && !authored {
                     let block = boundary_blocks(edge, BoundaryKind::Wall, dimensions)[0];
@@ -408,19 +403,14 @@ impl Dungeon {
                 (id, result)
             })
             .collect();
-        let step_risers = grade::step_risers(
-            self,
-            &links,
-            &traversal,
-            &grades.ramps,
-            &profiles,
-            stepped_faces,
-        );
+        let step_risers = grade::step_risers(self, &grades.ramps, &profiles, stepped_faces);
+        let beside_ramps = grade::beside_ramps(self, &grades.ramps, ordinary_step_mm);
         CompiledMap {
             floors: self.floors().clone(),
             dimensions,
             ordinary_step_mm,
             over_limit_steps,
+            beside_ramps,
             subdivisions: layout.subdivisions(),
             ramps: grades.ramps,
             profiles,
@@ -502,7 +492,16 @@ impl CompiledMap {
         )
     }
 
-    /// Faces for displaying clear ordinary steps, in meters. Not extra collision solids.
+    /// The floor that an upright face joins to the open side of a ramp's tile, if
+    /// any. For display: there may be a wall between them, and no link.
+    pub fn floor_beside_ramp(&self, id: NodeId, side: Side) -> Option<NodeId> {
+        self.beside_ramps
+            .get(&(id, side.heading().index()))
+            .copied()
+    }
+
+    /// Faces for displaying steps between two floors, in meters, whatever stands
+    /// on them or blocks the climb. Not extra collision solids.
     pub fn step_risers(&self) -> &[Block] {
         &self.step_risers
     }
