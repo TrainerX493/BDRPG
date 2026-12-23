@@ -6,18 +6,19 @@
 Opens a copy of PROJECT, waits for the first picture, then paints a floor, saves, pans and zooms.
 Your windows and PROJECT are never touched. With --steps, FILE's `run(check)` replaces that
 input; `standard` below is an example, and Check's public methods are what it can use.
+Commands it starts see the private display, not yours.
 --scale is the display scale.
 
 OUT must not exist. It gets the captures, the input trace (actions.jsonl), the logs and
 result.json, whose status is one of:
     passed       exit 0
     failed       exit 1: the editor or a check failed
-    not run      exit 2: a tool or an input is missing
+    not run      exit 2: a tool or an input is missing or unusable
     interrupted  exit 3: stopped from outside. Also what a killed run leaves behind.
 
 Needs sway and grim. EDITOR is a built binary, and its --theme only works with --capture or --tour.
 """
-import argparse, ctypes, glob, hashlib, json, os, re, runpy, shutil, signal, socket, struct
+import argparse, glob, hashlib, json, os, re, runpy, shutil, signal, socket, struct
 import subprocess, sys, tempfile, time
 from pathlib import Path
 
@@ -35,6 +36,11 @@ xkb_types { include "complete" };
 xkb_compat { include "complete" };
 xkb_symbols { include "pc+us+inet(evdev)" };
 };\0'''
+
+
+# Kills Sway and the editor if this script is killed: reading ends when its end of the pipe closes.
+# PR_SET_PDEATHSIG can't do it, because Linux clears that for a sway with file capabilities.
+GUARD = 'trap "" TERM INT HUP; while read -r pid; do pids="$pids $pid"; done; kill -9 $pids; rm -rf "$0"'
 
 
 class NotRun(Exception):
@@ -143,12 +149,11 @@ class Check:
 
     def __init__(self, options):
         self.options, self.out = options, options.out
-        self.size = tuple(map(int, options.size.split("x")))
         self.result = {
             "status": "interrupted", "step": "start",
             "reason": "no reason recorded: still running, or killed before it could finish",
         }
-        self.processes, self.seat, self.runtime, self.held = [], None, None, []
+        self.processes, self.seat, self.guard, self.runtime, self.held = [], None, None, None, []
         self.out.mkdir(parents=True)
         self.save_result()
 
@@ -227,13 +232,12 @@ class Check:
         self.grim(str(path))
         self.record("capture", name=name, sha256=sha256(path))
 
-    def pixels(self, x=0, y=0, width=None, height=None):
-        """The RGB bytes of the picture, or of a part of it."""
-        _, size, _, data = self.grim("-s", str(self.options.scale), "-t", "ppm", "-").split(b"\n", 3)
-        if width is None:
-            return data
-        stride = int(size.split()[0]) * 3
-        return b"".join(data[row * stride + x * 3:row * stride + (x + width) * 3] for row in range(y, y + height))
+    def pixels(self):
+        """The picture's RGB bytes, row by row."""
+        _, size, _, data = self.grim("-t", "ppm", "-").split(b"\n", 3)
+        if tuple(map(int, size.split())) != self.size:
+            raise RuntimeError(f"the picture is {size.decode()}, not {self.options.size}")
+        return data
 
     def settle(self, seconds=8):
         """Wait for three equal pictures in a row."""
@@ -261,7 +265,7 @@ class Check:
     # The run itself.
 
     def grim(self, *args):
-        done = subprocess.run([self.tools["grim"], *args], env=self.env, capture_output=True, timeout=20)
+        done = subprocess.run([self.tools["grim"], *args], capture_output=True, timeout=20)
         if done.returncode:
             raise RuntimeError(f"grim: {done.stderr.decode(errors='replace').strip()}")
         return done.stdout
@@ -285,16 +289,22 @@ class Check:
         return re.sub(r"\x1b\[[0-9;]*m", "", text)
 
     def start(self, name, *argv):
-        def end_with_parent():
-            ctypes.CDLL(None).prctl(1, signal.SIGTERM)  # PR_SET_PDEATHSIG
-
         with (self.out / f"{name}.log").open("wb") as log:
-            process = subprocess.Popen(argv, env=self.env, cwd=self.out, stdin=subprocess.DEVNULL, stdout=log,
-                                       stderr=log, start_new_session=True, preexec_fn=end_with_parent)
+            process = subprocess.Popen(argv, cwd=self.out, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
+                                       start_new_session=True)
+        self.guard.stdin.write(b"%d\n" % process.pid)
         self.processes.append((name, process))
 
     def open(self):
         options = self.options
+        if not re.fullmatch(r"[1-9]\d{0,4}x[1-9]\d{0,4}", options.size):
+            raise NotRun(f"--size {options.size} is not WIDTHxHEIGHT")
+        if not 0 < options.scale <= 10:
+            raise NotRun(f"--scale {options.scale} is not between 0 and 10")
+        if not 0 < options.limit <= 86400:
+            raise NotRun(f"--limit {options.limit} is not between 1 and 86400 seconds")
+        signal.alarm(options.limit)
+        self.size = tuple(map(int, options.size.split("x")))
         self.tools = {name: shutil.which(name) for name in ("sway", "grim")}
         missing = [name for name, path in self.tools.items() if not path]
         if missing:
@@ -316,24 +326,28 @@ class Check:
         )
         # Linux caps a socket path at 107 bytes, so this can't live under OUT.
         self.runtime = Path(tempfile.mkdtemp(prefix="nc.", dir="/tmp"))
+        self.guard = subprocess.Popen(["/bin/sh", "-c", GUARD, str(self.runtime)], stdin=subprocess.PIPE,
+                                      stderr=subprocess.DEVNULL, start_new_session=True, bufsize=0)
         home = self.out / "home"
         home.mkdir()
         config = self.out / "sway.conf"
         config.write_text(f"xwayland disable\noutput HEADLESS-1 mode {options.size} scale {options.scale:g}\n"
                           "default_border none\n")
-        self.env = {
+        env = {
             "PATH": os.environ["PATH"], "LANG": "C.UTF-8", "HOME": str(home), "XDG_RUNTIME_DIR": str(self.runtime),
             "XDG_SESSION_TYPE": "wayland", "WLR_BACKENDS": "headless", "WLR_HEADLESS_OUTPUTS": "1",
             "WLR_LIBINPUT_NO_DEVICES": "1", "WLR_RENDERER": renderer,
             "RUST_LOG": "warn,bevy_render::renderer=info",
             "DBUS_SESSION_BUS_ADDRESS": f"unix:path={self.runtime}/none", "PULSE_SERVER": f"unix:{self.runtime}/none",
         }
+        os.environ.clear()
+        os.environ.update(env)
         self.step("start Sway")
         self.start("sway", self.tools["sway"], "-c", str(config))
         display = self.until(lambda: next((p for p in self.runtime.glob("wayland-*") if p.is_socket()), None), 15, "display")
-        self.env["WAYLAND_DISPLAY"] = display.name
+        os.environ["WAYLAND_DISPLAY"] = display.name
         self.step("open the editor")
-        view = [] if options.steps else ["--view", "{},{},{}".format(*EMPTY)]
+        view = [] if options.steps else ["--view", f"{empty_column(self.project)},0,28"]
         self.start("editor", str(options.editor), str(self.project), *view, *options.editor_args)
         self.until(self.drawn, 60, "editor picture")
         self.settle()
@@ -358,42 +372,79 @@ class Check:
             self.seat.sock.close()
         if self.runtime:
             shutil.rmtree(self.runtime)
+        if self.guard:
+            self.guard.kill()
+            self.guard.wait()
 
 
-# Far from any fixture's floors, at 28 points per cell.
-EMPTY = (200, 200, 28)
+def floors(project):
+    maps = json.loads((project / "project.json").read_text())["maps"]
+    return [floor for m in maps for _, floor in m["records"]["floors"]]
+
+
+def empty_column(project):
+    """An x with no floor of any map near it."""
+    return max((floor["x"] for floor in floors(project)), default=0) + 60
 
 
 def standard(check):
-    """Paint, save, pan and zoom the Map View, checking that each one took effect."""
-    x, y = check.size[0] * 2 // 5, check.size[1] * 3 // 5
-    around = (x - 60, y - 60, 120, 120)
+    """Paint, save, pan and zoom the Map View, checking that each one did its own job."""
+    width, height = check.size
+    x, y = width * 2 // 5, height * 3 // 5
+    reach = round(60 * check.options.scale)
+    dx, dy = round(45 * check.options.scale), round(30 * check.options.scale)
 
-    def floors():
-        maps = json.loads((check.project / "project.json").read_text())["maps"]
-        return sum(len(m["records"]["floors"]) for m in maps)
-
-    def changes(name, action):
-        # The pointer rests on the same spot each time, so its highlight can't pass for a change.
-        check.step(name)
-        check.move(x, y)
-        before = check.pixels(*around)
-        action()
-        check.move(x, y)
+    def look(name):
+        # With the pointer on the status bar, no hover highlight is in the picture.
+        check.move(x, height - 3)
         check.capture(name)
-        if check.pixels(*around) == before:
-            raise AssertionError(f"{name}: the Map View didn't change")
+        return check.pixels()
 
-    before = floors()
+    def color(picture, x, y):
+        at = (y * width + x) * 3
+        return picture[at:at + 3]
+
+    def tile_width(picture, x, y):
+        """How far the painted tile's color runs left and right of a point. 0 if it isn't there."""
+        left = right = x
+        while color(picture, left - 1, y) == tile:
+            left -= 1
+        while color(picture, right, y) == tile:
+            right += 1
+        return right - left
+
+    check.step("1-paint")
     check.key("Ctrl+F")
-    changes("1-paint", lambda: check.click(x, y))
+    before = look("1-empty")
+    check.click(x, y)
+    painted = look("1-paint")
+    changed = [(i, j) for j in range(y - reach, y + reach) for i in range(x - reach, x + reach)
+               if color(before, i, j) != color(painted, i, j)]
+    if not changed:
+        raise AssertionError("the click painted nothing")
+    x, y = ((min(axis) + max(axis)) // 2 for axis in zip(*changed))
+    tile = color(painted, x, y)
+    first = tile_width(painted, x, y)
+
     check.step("2-save")
+    count = len(floors(check.project))
     check.key("Ctrl+S")
-    check.until(lambda: floors() != before, 5, "saved floor")
-    if floors() != before + 1:
-        raise AssertionError(f"2-save: {before} floors became {floors()}, expected one more")
-    changes("3-pan", lambda: check.drag(x, y, 45, 30, "middle"))
-    changes("4-zoom", lambda: check.wheel(x, y, -40, "Ctrl"))
+    check.until(lambda: len(floors(check.project)) != count, 5, "saved floor")
+    if len(floors(check.project)) != count + 1:
+        raise AssertionError(f"{count} floors became {len(floors(check.project))}, expected one more")
+
+    check.step("3-pan")
+    check.drag(x, y, dx, dy, "middle")
+    x, y = x + dx, y + dy
+    panned = tile_width(look("3-pan"), x, y)
+    if abs(panned - first) > 2:
+        raise AssertionError(f"the tile didn't follow the drag: {first} px wide before, {panned} px at the new place")
+
+    check.step("4-zoom")
+    check.wheel(x, y, -40, "Ctrl")
+    zoomed = tile_width(look("4-zoom"), x, y)
+    if zoomed < first + 3:
+        raise AssertionError(f"the tile didn't grow under the pointer: {first} px wide before, {zoomed} px after")
 
 
 def sha256(path):
@@ -415,8 +466,6 @@ def main():
     parser.add_argument("--limit", type=int, default=300, help="seconds before the run fails (default 300)")
     options = parser.parse_args(argv)
     options.editor_args = editor_args
-    if not re.fullmatch(r"[1-9]\d*x[1-9]\d*", options.size) or options.scale <= 0:
-        parser.error("--size is WIDTHxHEIGHT and --scale is above 0")
     if options.out.exists():
         parser.error(f"{options.out} already exists")
     if options.project in options.out.parents:
@@ -434,7 +483,6 @@ def main():
 
     for s in (*signals, signal.SIGALRM):
         signal.signal(s, stop)
-    signal.alarm(options.limit)
     status, reason = "passed", None
     try:
         check.open()

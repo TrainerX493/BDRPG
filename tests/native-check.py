@@ -1,18 +1,18 @@
 """How tools/native-check.py reports a run that doesn't finish. Fakes stand in for Sway, grim and the editor."""
-import json, os, shutil, signal, subprocess, sys, tempfile, time
+import json, os, signal, subprocess, sys, tempfile, time
 from pathlib import Path
 
 TOOL = Path(__file__).resolve().parent.parent / "tools/native-check.py"
 SWAY = '''#!{python}
 import os, socket, time
-print(os.environ["XDG_RUNTIME_DIR"], flush=True)
+print(os.getpid(), os.environ["XDG_RUNTIME_DIR"], flush=True)
 s = socket.socket(socket.AF_UNIX)
 s.bind(os.environ["XDG_RUNTIME_DIR"] + "/wayland-1")
 time.sleep(60)
 '''
 BLANK = '''#!{python}
 import sys
-sys.stdout.buffer.write(b"P6\\n64 64\\n255\\n" + bytes(64 * 64 * 3))
+sys.stdout.buffer.write(b"P6\\n1280 720\\n255\\n" + bytes(1280 * 720 * 3))
 '''
 
 
@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory() as tmp:
     script(tmp / "bin/sway", SWAY)
     script(tmp / "bin/grim", BLANK)
     script(tmp / "crash", "#!/bin/sh\necho 'ERROR no display' >&2\nexit 7\n")
-    script(tmp / "blank", "#!/bin/sh\nexec sleep 60\n")
+    script(tmp / "blank", "#!/bin/sh\necho $$\nexec sleep 60\n")
 
     def start(name, editor, path="bin", *options):
         argv = [sys.executable, "-B", str(TOOL), str(tmp / editor), str(tmp / "project"), str(tmp / name), *options]
@@ -45,11 +45,13 @@ with tempfile.TemporaryDirectory() as tmp:
 
     def at_editor(name, process):
         end = time.monotonic() + 15
-        while not (tmp / name / "editor.log").exists():
+        while not ((tmp / name / "editor.log").exists() and (tmp / name / "editor.log").read_text()):
             assert process.poll() is None and time.monotonic() < end, name
             time.sleep(0.02)
 
     missing, crash = start("missing", "blank", "none"), start("crashed", "crash")
+    sized = start("sized", "blank", "bin", "--size", "abc")
+    limited = start("limited", "blank", "bin", "--limit", "9000000000000")
     late = start("late", "blank", "bin", "--limit", "2")
     stopped, killed = start("stopped", "blank"), start("killed", "blank")
     for name, process, number in (("stopped", stopped, signal.SIGTERM), ("killed", killed, signal.SIGKILL)):
@@ -61,6 +63,14 @@ with tempfile.TemporaryDirectory() as tmp:
     expect("late", late, 1, "failed", opening, "took over 2 s")
     expect("stopped", stopped, 3, "interrupted", opening, "SIGTERM")
     expect("killed", killed, -signal.SIGKILL, "interrupted", opening, "no reason recorded")
-    shutil.rmtree((tmp / "killed/sway.log").read_text().strip())
+    expect("sized", sized, 2, "not run", "start", "--size abc")
+    expect("limited", limited, 2, "not run", "start", "--limit 9000000000000")
+    for name in ("late", "stopped", "killed"):
+        sway, runtime = (tmp / name / "sway.log").read_text().split()
+        left = [Path("/proc", sway), Path("/proc", (tmp / name / "editor.log").read_text().strip()), Path(runtime)]
+        end = time.monotonic() + 5
+        while any(path.exists() for path in left):
+            assert time.monotonic() < end, (name, "left behind", [p for p in left if p.exists()])
+            time.sleep(0.02)
 
 print("native-check reports: ok")
