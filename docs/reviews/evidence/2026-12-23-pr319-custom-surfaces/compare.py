@@ -60,6 +60,16 @@ for config, p in POINTS.items():
     names = [q.stem for q in (out / config / "after" / "surface").glob("*.png")]
     check(f"{config}: the status bar stays at Revision 0 and Saved throughout", len({f(n).crop(status).tobytes() for n in names}) == 1)
 config = "1366x768@1"
+# Right of the "Selected elevation" note, the whole height of the Map View.
+area = (420, 46, 1004, 744)
+menu, inspected = (load(config, "after", "long", n) for n in ("1-menu", "2-inspected"))
+start = load(config, "after", "long", "0-start")
+badges = (211, 300, 470, 744)  # Floor west of the surface, without its markers.
+check("long: the right-click leaves the view alone", start.crop(badges).tobytes() == menu.crop(badges).tobytes())
+box = outline(inspected, area)
+print(f"     long: highlight {box} after Inspect, the Map View ends at {area[3]}")
+check("long: Inspect brings both ends into view", box and area[1] < box[1] and box[3] < area[3])
+check("long: at the surface's proportions, 79.5 to 1", box and abs((box[3] - box[1]) / (box[2] - box[0]) - 79.5) < 20)
 names = sorted(q.stem for q in (out / config / "after" / "input").glob("*.png"))
 frames = [load(config, "after", "input", n) for n in names]
 check("input: five frames", len(names) == 5)

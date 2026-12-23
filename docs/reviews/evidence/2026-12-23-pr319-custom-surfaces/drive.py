@@ -2,7 +2,8 @@
 
 Usage: python3 drive.py EDITOR PROJECT OUT SIDE WxH SCALE CASE
 Cases: surface (the row's menu, both choices, Find and an offscreen surface; the before build has
-only the old menu), input (paint, pan and zoom the Map View).
+only the old menu), long (after only: Inspect a surface that runs out of view while the blocked path
+doesn't; needs fixture-long), input (paint, pan and zoom the Map View).
 It drives a private headless Sway with the Run class of the #335 evidence. The input trace, with
 each capture's hash, is actions.jsonl in OUT.
 """
@@ -81,6 +82,17 @@ def surface(run, side):
     run.frame("7-frame-problem")
 
 
+def long(run):
+    park(run)
+    run.frame("0-start")
+    menu(run)
+    run.frame("1-menu")
+    run.key("Escape")
+    menu(run, 3)
+    park(run)
+    run.frame("2-inspected")
+
+
 def input_check(run):
     park(run)
     run.frame("0-start")
@@ -106,6 +118,8 @@ def main():
     try:
         if case == "surface":
             surface(run, side)
+        elif case == "long":
+            long(run)
         elif case == "input":
             input_check(run)
         else:

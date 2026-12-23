@@ -299,3 +299,45 @@ fn the_row_menu_outlines_and_frames_the_surface_it_names() {
         assert!(!h.state().session.unsaved());
     }
 }
+
+#[test]
+fn inspect_brings_a_surface_into_view_even_when_the_blocked_path_already_is() {
+    let row = "Blocked #1 to #2";
+    let custom = "Inspect Custom surface #2";
+    let floors = (0..3).map(|x| Edit::Paint(NodeId(x as u64 + 1), Cell::new(x, 0, 0)));
+    // One long surface has only its far corner out of view, the other only its near corner.
+    for (min, max) in [([3, 1], [400, 3]), ([-400, 1], [5, 3])] {
+        let slab = Surface {
+            min,
+            max,
+            level: Elevation::from_level(7),
+        };
+        let slab = Edit::Layout(LayoutEdit::AddSurface(SurfaceId(2), slab));
+        let map = Dungeon::default()
+            .edited(&floors.clone().chain([slab]).collect::<Vec<_>>())
+            .unwrap();
+        let [min, max] = [min, max].map(|[x, z]| pos2(x as f32 / 4., z as f32 / 4.));
+        let root = tempfile::tempdir().unwrap();
+        let mut h = app(&root, map, vec2(1280., 720.), 1.);
+        let view = |h: &App| h.state().canvas.drawn.unwrap();
+        let seen = |h: &App| {
+            let (frame, view) = view(h);
+            [min, max].map(|corner| frame.contains(view.to_screen(frame, corner)))
+        };
+        let same = |a: View, b: View| a.center == b.center && a.zoom == b.zoom;
+
+        // The path is in view, so the right-click that opens the menu moves nothing.
+        let opening = view(&h).1;
+        h.get_by_label(row).click_secondary();
+        h.run();
+        assert!(same(view(&h).1, opening));
+        assert_ne!(seen(&h)[0], seen(&h)[1], "one corner starts out of view");
+
+        h.get_by_label(custom).click();
+        h.run();
+        assert_eq!(seen(&h), [true, true]);
+        let framed = view(&h).1;
+        choose(&mut h, row, custom);
+        assert!(same(view(&h).1, framed), "all of it is already in view");
+    }
+}

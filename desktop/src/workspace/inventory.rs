@@ -699,7 +699,7 @@ fn show_find_field(ui: &mut Ui, inventory: &mut Inventory, width: f32) {
     let response = field
         .response
         .response
-        .on_hover_text("Show the objects with this ID. The selection stays as it is.");
+        .on_hover_text("Show the Outliner rows with this ID. The selection stays as it is.");
     let edited = inventory.edited_while_held && !ui.input(|i| i.pointer.primary_pressed());
     inventory.edited_while_held =
         matches!(inventory.find_hold, FindHold::Caret) && (edited || response.changed());

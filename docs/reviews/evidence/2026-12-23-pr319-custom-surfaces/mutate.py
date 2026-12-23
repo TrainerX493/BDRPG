@@ -16,6 +16,9 @@ MUTATIONS = {
     "M11 Find says the surface is a hidden row": (N, "let status = if matches!(target, Target::CustomSurface(_)) {", "let status = if false {"),
     "M12 the Inspector swaps x and z in the subgrid bounds": (N, '"Subgrid ({x}, {z}) to ({u}, {v}) · {} per cell\\n{}"', '"Subgrid ({z}, {x}) to ({u}, {v}) · {} per cell\\n{}"'),
     "M13 the map shows no outline": (C, "            if let Some(bounds) = target.bounds(map) {\n                painter.rect_stroke(", "            if let Some(bounds) = target.bounds(map).filter(|_| false) {\n                painter.rect_stroke("),
+    "M14 the blocked path decides whether to move the view": (D, "    let offscreen = drawn.is_some_and(|(frame, view)| {\n", "    let offscreen = drawn.is_some_and(|(frame, view)| {\n        let bounds = self::bounds(row, map).unwrap_or(bounds);\n"),
+    "M15 only the near corner counts as in view": (D, "\n            || !frame.contains(view.to_screen(frame, bounds.max))", ""),
+    "M16 only the far corner counts as in view": (D, "!frame.contains(view.to_screen(frame, bounds.min))\n            || ", ""),
 }
 missed = False
 for name, (path, old, new) in MUTATIONS.items():
