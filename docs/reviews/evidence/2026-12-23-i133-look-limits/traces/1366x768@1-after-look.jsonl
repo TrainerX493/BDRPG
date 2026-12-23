@@ -1,14 +1,14 @@
-{"ms": 2118398, "event": "capture", "name": "0-start", "sha256": "0215466ef8e3de0b0df0839e4fb43de90e030cbe04d10adb4a0fa1e89ba74f1e"}
-{"ms": 2118405, "event": "click", "at": [1030, 61], "button": "left"}
-{"ms": 2119083, "event": "move", "at": [1186, 764]}
-{"ms": 2119585, "event": "click", "at": [91, 12], "button": "left"}
-{"ms": 2120344, "event": "move", "at": [150, 282]}
-{"ms": 2120855, "event": "click", "at": [325, 444], "button": "left"}
-{"ms": 2121538, "event": "move", "at": [1186, 764]}
-{"ms": 2122092, "event": "capture", "name": "00-ahead", "sha256": "b26d2f34c54569a5250d6292d54795567e434d221fd362eead6f118df800e0d6"}
-{"ms": 2122092, "event": "look", "by": [0.5, 0.1]}
-{"ms": 2123282, "event": "capture", "name": "01-looking-right", "sha256": "2566012f3b922839dd32b85ca09f9937f0c075c70719bb4a417fb11dca5ae839"}
-{"ms": 2123822, "event": "move", "at": [1186, 764]}
-{"ms": 2124380, "event": "capture", "name": "02-let-go", "sha256": "f66750f3dd897dc3f8290015e9918af54d52c38e43c270ee6afaba6201affe94"}
-{"ms": 2124380, "event": "key", "key": "Up"}
-{"ms": 2125052, "event": "capture", "name": "03-after-Up", "sha256": "5e566e866cd2cbe2fad9f377e3c4379a907cc80ebc41e896340b56e65c1c6e80"}
+{"ms": 9685284, "event": "capture", "name": "0-start", "sha256": "0215466ef8e3de0b0df0839e4fb43de90e030cbe04d10adb4a0fa1e89ba74f1e"}
+{"ms": 9685290, "event": "click", "at": [1030, 61], "button": "left"}
+{"ms": 9685958, "event": "move", "at": [1186, 764]}
+{"ms": 9686451, "event": "click", "at": [91, 12], "button": "left"}
+{"ms": 9687189, "event": "move", "at": [150, 282]}
+{"ms": 9687762, "event": "click", "at": [325, 444], "button": "left"}
+{"ms": 9688440, "event": "move", "at": [1186, 764]}
+{"ms": 9688978, "event": "capture", "name": "00-ahead", "sha256": "b26d2f34c54569a5250d6292d54795567e434d221fd362eead6f118df800e0d6"}
+{"ms": 9688978, "event": "look", "by": [0.5, 0.1]}
+{"ms": 9690123, "event": "capture", "name": "01-looking-right", "sha256": "2566012f3b922839dd32b85ca09f9937f0c075c70719bb4a417fb11dca5ae839"}
+{"ms": 9690640, "event": "move", "at": [1186, 764]}
+{"ms": 9691183, "event": "capture", "name": "02-let-go", "sha256": "f66750f3dd897dc3f8290015e9918af54d52c38e43c270ee6afaba6201affe94"}
+{"ms": 9691183, "event": "key", "key": "Up"}
+{"ms": 9691766, "event": "capture", "name": "03-after-Up", "sha256": "5e566e866cd2cbe2fad9f377e3c4379a907cc80ebc41e896340b56e65c1c6e80"}

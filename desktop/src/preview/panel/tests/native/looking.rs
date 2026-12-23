@@ -692,22 +692,31 @@ fn the_click_that_closes_the_look_menu_leaves_the_map_and_the_paused_picture_alo
         p.step([]);
         assert!(p.shows("When you walk or turn"));
     };
-    let revision = p.editor().session.revision();
-    open(&mut p);
-    p.pointer(click(empty));
-    p.step([]);
-    p.step([]);
-    assert!(!p.shows("When you walk or turn"));
-    assert_eq!(p.editor().session.revision(), revision);
-    p.tap_key(KeyCode::Space, Key::Space);
-    assert!(p.walk().paused);
     let picture = p.image().center();
-    open(&mut p);
-    p.pointer(click(picture));
-    p.step([]);
-    p.step([]);
-    assert!(!p.shows("When you walk or turn"));
-    assert!(p.walk().paused);
+    let revision = p.editor().session.revision();
+    // In one update, and with the release in a later one.
+    for split in [false, true] {
+        for at in [empty, picture] {
+            if at == picture && !p.walk().paused {
+                p.tap_key(KeyCode::Space, Key::Space);
+            }
+            let paused = p.walk().paused;
+            assert!(paused || at == empty);
+            open(&mut p);
+            if split {
+                p.pointer(click(at)[..2].to_vec());
+                p.step([]);
+                p.pointer(click(at)[2..].to_vec());
+            } else {
+                p.pointer(click(at));
+            }
+            p.step([]);
+            p.step([]);
+            assert!(!p.shows("When you walk or turn"));
+            assert_eq!(p.editor().session.revision(), revision);
+            assert_eq!(p.walk().paused, paused);
+        }
+    }
     p.pointer(click(picture));
     p.step([]);
     assert!(!p.walk().paused, "the next click resumes");

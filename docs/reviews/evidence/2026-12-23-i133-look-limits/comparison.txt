@@ -35,6 +35,7 @@
   ok     a pause leaves the view turned
   ok     a second drag goes on from there
   ok     V faces forward
+  ok     two quick taps: all 14 frames look straight along the passage, 0.1% lopsided at most
   ok     mode and return choice are saved
   ok     the default mode is saved with its return choice
 1366x768@1.5
