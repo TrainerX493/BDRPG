@@ -386,3 +386,32 @@ fn hints_give_both_units_and_leave_the_other_numbers_in_view() {
         }
     }
 }
+
+#[test]
+fn the_hint_for_high_says_when_a_map_keeps_it_lower() {
+    let low_eye = Dimensions {
+        eye_mm: 1000,
+        ..Dimensions::default()
+    };
+    for (dimensions, high, hint) in [
+        (
+            Dimensions::default(),
+            HIGH,
+            "Level with the 1.00 mark from a floor at 0.50.",
+        ),
+        (low_eye, "High · 0.40 (1.00 m)", "The map's own eye height."),
+    ] {
+        let keymap = Keymap::for_capture();
+        let mut h = Harness::builder().build_ui_state(
+            |ui, height: &mut CameraHeight| {
+                height.menu(ui, dimensions, &keymap, &mut Vec::new());
+            },
+            CameraHeight::default(),
+        );
+        h.get_by_label("Preview").click();
+        h.run();
+        h.get_by_label(high).hover();
+        h.run_steps(8);
+        h.get_by_label(hint);
+    }
+}

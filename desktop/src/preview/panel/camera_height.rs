@@ -97,13 +97,15 @@ impl CameraHeight {
         let scale = "On the same scale as wall marks and elevations. Only the view changes.";
         show_hint(&title, RectAlign::LEFT, scale);
         let shown = *self;
+        let high = elevation(Self::High.meters(dimensions), dimensions);
+        let high_hint = if (high - HIGH).abs() < 1e-9 {
+            "Level with the 1.00 mark from a floor at 0.50."
+        } else {
+            "The map's own eye height."
+        };
         for (preset, name, hint) in [
             (Self::Low, "Low", "Show more floor directly ahead."),
-            (
-                Self::High,
-                "High",
-                "Level with the 1.00 mark from a floor at 0.50.",
-            ),
+            (Self::High, "High", high_hint),
         ] {
             let meters = preset.meters(dimensions);
             let units = number(ui, elevation(meters, dimensions));
