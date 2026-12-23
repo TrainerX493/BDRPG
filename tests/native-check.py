@@ -10,6 +10,12 @@ s = socket.socket(socket.AF_UNIX)
 s.bind(os.environ["XDG_RUNTIME_DIR"] + "/wayland-1")
 time.sleep(60)
 '''
+# Kills the check as soon as it is launched.
+FATAL = '''#!/bin/sh
+echo $$ "$XDG_RUNTIME_DIR"
+kill -9 $PPID
+exec sleep 60
+'''
 BLANK = '''#!{python}
 import sys
 sys.stdout.buffer.write(b"P6\\n1280 720\\n255\\n" + bytes(1280 * 720 * 3))
@@ -29,12 +35,16 @@ with tempfile.TemporaryDirectory() as tmp:
     (tmp / "bin").mkdir()
     script(tmp / "bin/sway", SWAY)
     script(tmp / "bin/grim", BLANK)
+    (tmp / "fatal").mkdir()
+    script(tmp / "fatal/sway", FATAL)
+    script(tmp / "fatal/grim", BLANK)
     script(tmp / "crash", "#!/bin/sh\necho 'ERROR no display' >&2\nexit 7\n")
     script(tmp / "blank", "#!/bin/sh\necho $$\nexec sleep 60\n")
 
     def start(name, editor, path="bin", *options):
         argv = [sys.executable, "-B", str(TOOL), str(tmp / editor), str(tmp / "project"), str(tmp / name), *options]
-        env = {**os.environ, "PATH": f"{tmp / path}:/usr/bin:/bin" if path == "bin" else str(tmp / path)}
+        env = {**os.environ, "PATH": str(tmp / path) + (":/usr/bin:/bin" if path != "none" else ""),
+               "pids": str(bystander.pid)}
         return subprocess.Popen(argv, env=env, stdout=subprocess.DEVNULL)
 
     def expect(name, process, code, status, step, reason):
@@ -49,6 +59,8 @@ with tempfile.TemporaryDirectory() as tmp:
             assert process.poll() is None and time.monotonic() < end, name
             time.sleep(0.02)
 
+    bystander = subprocess.Popen(["sleep", "60"])
+    launch = start("launch", "blank", "fatal")
     missing, crash = start("missing", "blank", "none"), start("crashed", "crash")
     sized = start("sized", "blank", "bin", "--size", "abc")
     limited = start("limited", "blank", "bin", "--limit", "9000000000000")
@@ -63,14 +75,19 @@ with tempfile.TemporaryDirectory() as tmp:
     expect("late", late, 1, "failed", opening, "took over 2 s")
     expect("stopped", stopped, 3, "interrupted", opening, "SIGTERM")
     expect("killed", killed, -signal.SIGKILL, "interrupted", opening, "no reason recorded")
+    expect("launch", launch, -signal.SIGKILL, "interrupted", "start Sway", "no reason recorded")
     expect("sized", sized, 2, "not run", "start", "--size abc")
     expect("limited", limited, 2, "not run", "start", "--limit 9000000000000")
-    for name in ("late", "stopped", "killed"):
+    for name in ("launch", "late", "stopped", "killed"):
         sway, runtime = (tmp / name / "sway.log").read_text().split()
-        left = [Path("/proc", sway), Path("/proc", (tmp / name / "editor.log").read_text().strip()), Path(runtime)]
+        left = [Path("/proc", sway), Path(runtime)]
+        if name != "launch":
+            left.append(Path("/proc", (tmp / name / "editor.log").read_text().strip()))
         end = time.monotonic() + 5
         while any(path.exists() for path in left):
             assert time.monotonic() < end, (name, "left behind", [p for p in left if p.exists()])
             time.sleep(0.02)
+    assert bystander.poll() is None, "killed a process it didn't start"
+    bystander.kill()
 
 print("native-check reports: ok")

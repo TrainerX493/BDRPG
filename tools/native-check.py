@@ -38,9 +38,16 @@ xkb_symbols { include "pc+us+inet(evdev)" };
 };\0'''
 
 
-# Kills Sway and the editor if this script is killed: reading ends when its end of the pipe closes.
-# PR_SET_PDEATHSIG can't do it, because Linux clears that for a sway with file capabilities.
-GUARD = 'trap "" TERM INT HUP; while read -r pid; do pids="$pids $pid"; done; kill -9 $pids; rm -rf "$0"'
+# Owns the socket folder, Sway and the editor. It cleans up when nothing holds its input open any
+# more, so killing this script is enough. PR_SET_PDEATHSIG can't do it: Linux clears that for a sway
+# with file capabilities.
+GUARD = '''trap "" TERM INT HUP PIPE
+dir=$(mktemp -d /tmp/nc.XXXXXX); echo "$dir"
+while read -r pid; do pids="$pids $pid"; done
+[ -z "$pids" ] || kill -9 $pids
+rm -rf "$dir"'''
+# Gives the guard its process ID before it becomes the program, so the guard can't miss one.
+LAUNCH = 'echo $$; exec "$@" >"$0" 2>&1'
 
 
 class NotRun(Exception):
@@ -289,10 +296,8 @@ class Check:
         return re.sub(r"\x1b\[[0-9;]*m", "", text)
 
     def start(self, name, *argv):
-        with (self.out / f"{name}.log").open("wb") as log:
-            process = subprocess.Popen(argv, cwd=self.out, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
-                                       start_new_session=True)
-        self.guard.stdin.write(b"%d\n" % process.pid)
+        process = subprocess.Popen(["/bin/sh", "-c", LAUNCH, str(self.out / f"{name}.log"), *argv], cwd=self.out,
+                                   stdin=subprocess.DEVNULL, stdout=self.guard.stdin, start_new_session=True)
         self.processes.append((name, process))
 
     def open(self):
@@ -325,9 +330,11 @@ class Check:
             steps_sha256=sha256(options.steps) if options.steps else None,
         )
         # Linux caps a socket path at 107 bytes, so this can't live under OUT.
-        self.runtime = Path(tempfile.mkdtemp(prefix="nc.", dir="/tmp"))
-        self.guard = subprocess.Popen(["/bin/sh", "-c", GUARD, str(self.runtime)], stdin=subprocess.PIPE,
-                                      stderr=subprocess.DEVNULL, start_new_session=True, bufsize=0)
+        self.guard = subprocess.Popen(["/bin/sh", "-c", GUARD], env={"PATH": os.defpath}, stdin=subprocess.PIPE,
+                                      stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, start_new_session=True)
+        self.runtime = Path(self.guard.stdout.readline().decode().strip())
+        if not self.runtime.is_absolute():
+            raise RuntimeError("can't make a folder in /tmp")
         home = self.out / "home"
         home.mkdir()
         config = self.out / "sway.conf"
@@ -361,20 +368,15 @@ class Check:
         return len({picture[i:i + 3] for i in range(0, len(picture), 3 * 97)}) > 16
 
     def close(self):
-        for _, process in reversed(self.processes):
-            process.terminate()
-            try:
-                process.wait(5)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait()
+        if not self.guard:
+            return
         if self.seat:
             self.seat.sock.close()
-        if self.runtime:
-            shutil.rmtree(self.runtime)
-        if self.guard:
-            self.guard.kill()
-            self.guard.wait()
+        self.guard.stdin.close()
+        for _, process in self.processes:
+            process.wait(10)
+        if self.guard.wait(10):
+            raise RuntimeError(f"can't remove {self.runtime}")
 
 
 def floors(project):
@@ -497,9 +499,12 @@ def main():
     signal.alarm(0)
     for s in signals:
         signal.signal(s, signal.SIG_IGN)
+    try:
+        check.close()
+    except Exception as error:
+        status, reason = "failed", f"{reason or 'the checks passed'}, but cleanup failed: {error}"
     check.result.update(status=status, reason=reason)
     check.save_result()
-    check.close()
     at = f" at {check.result['step']}: {reason}" if reason else ""
     print(f"{status}{at}\n{check.out / 'result.json'}", flush=True)
     return EXIT[status]
