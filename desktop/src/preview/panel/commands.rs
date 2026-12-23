@@ -65,6 +65,7 @@ impl Playback {
         if !self.available(session, selection, command) {
             return None;
         }
+        let dimensions = self.dimensions(session);
         match (command, &mut self.walk) {
             (Command::Play, walk) => {
                 *walk = from_start(session).ok().map(|p| Walk::start(session, p));
@@ -82,7 +83,9 @@ impl Playback {
                     walk.teleport(session, player);
                 }
             }
-            (Command::LowerCamera, _) => self.camera_height = self.camera_height.switched(),
+            (Command::LowerCamera, _) => {
+                self.camera_height = self.camera_height.switched(dimensions)
+            }
             (Command::Speed, _) => self.speed = after(&SPEEDS, self.speed),
             (Command::FreeLook, _) => {
                 let next = after(&LookMode::ALL, self.look_preferences.mode);

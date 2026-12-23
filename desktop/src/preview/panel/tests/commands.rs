@@ -695,10 +695,12 @@ fn view_keys_step_through_the_camera_and_menu_choices() {
         tap(&mut h, Key::L);
         assert_eq!(h.state().play.camera_height, height);
     }
-    // From a typed height it goes to Low.
-    h.state_mut().play.camera_height = CameraHeight::Custom(1.25);
-    tap(&mut h, Key::L);
-    assert_eq!(h.state().play.camera_height, CameraHeight::Low);
+    // From a typed height it goes to Low, unless that is Low's own number.
+    for (typed, height) in [(1.25, CameraHeight::Low), (0.75, CameraHeight::High)] {
+        h.state_mut().play.camera_height = CameraHeight::Custom(typed);
+        tap(&mut h, Key::L);
+        assert_eq!(h.state().play.camera_height, height, "{typed}");
+    }
     for speed in [1.5, 0.5, 1.] {
         tap(&mut h, Key::G);
         assert_eq!(h.state().play.speed, speed);

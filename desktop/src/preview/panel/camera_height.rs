@@ -42,12 +42,18 @@ impl CameraHeight {
         }
     }
 
-    /// What its key does: Low, or High when it's already Low.
-    pub(super) fn switched(self) -> Self {
-        match self {
-            Self::Low => Self::High,
-            Self::High | Self::Custom(_) => Self::Low,
+    /// What its key does: Low, or High when it's already as low as Low.
+    pub(super) fn switched(self, dimensions: Dimensions) -> Self {
+        if self.is(Self::Low, dimensions) {
+            Self::High
+        } else {
+            Self::Low
         }
+    }
+
+    /// Whether a preset has this height, also when it was typed.
+    fn is(self, preset: Self, dimensions: Dimensions) -> bool {
+        (self.meters(dimensions) - preset.meters(dimensions)).abs() < 1e-9
     }
 
     /// The walk's pose, seen from this height. A walk's pose already holds the standard eye height.
@@ -86,7 +92,7 @@ impl CameraHeight {
         // Every hint opens beside the menu, so it covers none of the numbers.
         let scale = "On the same scale as wall marks and elevations. Only the view changes.";
         show_hint(&title, RectAlign::LEFT, scale);
-        let shown = self.meters(dimensions);
+        let shown = *self;
         for (preset, name, hint) in [
             (Self::Low, "Low", "Show more floor directly ahead."),
             (Self::High, "High", "The map's own eye height."),
@@ -94,7 +100,7 @@ impl CameraHeight {
             let meters = preset.meters(dimensions);
             let units = number(ui, elevation(meters, dimensions));
             let text = format!("{name} · {units} ({})", meters_text(meters));
-            let choice = ui.radio((meters - shown).abs() < 1e-9, text);
+            let choice = ui.radio(shown.is(preset, dimensions), text);
             show_hint(&choice, RectAlign::LEFT, hint);
             if choice.clicked() {
                 *self = preset;

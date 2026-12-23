@@ -13,6 +13,7 @@ use super::{Pose, View};
 use crate::inspect::Target;
 use crate::shortcuts::{Action, Keymap};
 use bdrpg::dungeon::{Dungeon, NodeId};
+use bdrpg::metrics::Dimensions;
 use bdrpg::navigation::{CompiledMap, LinkId};
 use bdrpg::project::MapId;
 use bdrpg::spatial::Side;
@@ -796,6 +797,14 @@ impl Playback {
         self.native_mouse_held = mouse_held;
     }
 
+    // A walk stays on its own revision, so it can differ from the open map.
+    fn dimensions(&self, session: &Session) -> Dimensions {
+        self.walk.as_ref().map_or_else(
+            || session.map().dungeon().dimensions(),
+            |walk| walk.compiled.dimensions(),
+        )
+    }
+
     /// Returns whether the menu was open in this pass.
     pub(crate) fn camera_menu(
         &mut self,
@@ -804,11 +813,7 @@ impl Playback {
         keys: &Keymap,
         number_fields: &mut Vec<egui::Id>,
     ) -> bool {
-        // A walk stays on its own revision, so it can differ from the open map.
-        let dimensions = self.walk.as_ref().map_or_else(
-            || session.map().dungeon().dimensions(),
-            |walk| walk.compiled.dimensions(),
-        );
+        let dimensions = self.dimensions(session);
         self.camera_height.menu(ui, dimensions, keys, number_fields)
     }
 
