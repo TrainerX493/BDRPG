@@ -4,17 +4,25 @@ from pathlib import Path
 
 TOOL = Path(__file__).resolve().parent.parent / "tools/native-check.py"
 SWAY = '''#!{python}
-import os, socket, time
+import contextlib, os, socket, time
 print(os.getpid(), os.environ["XDG_RUNTIME_DIR"], flush=True)
 s = socket.socket(socket.AF_UNIX)
-s.bind(os.environ["XDG_RUNTIME_DIR"] + "/wayland-1")
+with contextlib.suppress(OSError):
+    s.bind(os.environ["XDG_RUNTIME_DIR"] + "/wayland-1")
 time.sleep(60)
 '''
-# Kills the check as soon as it is launched.
-FATAL = '''#!/bin/sh
-echo $$ "$XDG_RUNTIME_DIR"
-kill -9 $PPID
-exec sleep 60
+# Runs the check, but kills it the moment it has launched Sway.
+KILLED_AT_LAUNCH = '''
+import os, runpy, signal, subprocess, sys
+class Popen(subprocess.Popen):
+    def __init__(self, argv, **options):
+        super().__init__(argv, **options)
+        if any(arg.endswith("/sway") for arg in argv):
+            print(self.pid, os.environ["XDG_RUNTIME_DIR"], flush=True)
+            os.kill(os.getpid(), signal.SIGKILL)
+subprocess.Popen = Popen
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name="__main__")
 '''
 BLANK = '''#!{python}
 import sys
@@ -35,17 +43,14 @@ with tempfile.TemporaryDirectory() as tmp:
     (tmp / "bin").mkdir()
     script(tmp / "bin/sway", SWAY)
     script(tmp / "bin/grim", BLANK)
-    (tmp / "fatal").mkdir()
-    script(tmp / "fatal/sway", FATAL)
-    script(tmp / "fatal/grim", BLANK)
     script(tmp / "crash", "#!/bin/sh\necho 'ERROR no display' >&2\nexit 7\n")
     script(tmp / "blank", "#!/bin/sh\necho $$\nexec sleep 60\n")
 
-    def start(name, editor, path="bin", *options):
-        argv = [sys.executable, "-B", str(TOOL), str(tmp / editor), str(tmp / "project"), str(tmp / name), *options]
+    def start(name, editor, path="bin", *options, python=(), stdout=subprocess.DEVNULL):
+        argv = [sys.executable, "-B", *python, TOOL, tmp / editor, tmp / "project", tmp / name, *options]
         env = {**os.environ, "PATH": str(tmp / path) + (":/usr/bin:/bin" if path != "none" else ""),
                "pids": str(bystander.pid)}
-        return subprocess.Popen(argv, env=env, stdout=subprocess.DEVNULL)
+        return subprocess.Popen(argv, env=env, stdout=stdout)
 
     def expect(name, process, code, status, step, reason):
         assert process.wait(20) == code, (name, process.returncode)
@@ -60,7 +65,7 @@ with tempfile.TemporaryDirectory() as tmp:
             time.sleep(0.02)
 
     bystander = subprocess.Popen(["sleep", "60"])
-    launch = start("launch", "blank", "fatal")
+    launch = start("launch", "blank", python=("-c", KILLED_AT_LAUNCH), stdout=subprocess.PIPE)
     missing, crash = start("missing", "blank", "none"), start("crashed", "crash")
     sized = start("sized", "blank", "bin", "--size", "abc")
     limited = start("limited", "blank", "bin", "--limit", "9000000000000")
@@ -79,8 +84,9 @@ with tempfile.TemporaryDirectory() as tmp:
     expect("sized", sized, 2, "not run", "start", "--size abc")
     expect("limited", limited, 2, "not run", "start", "--limit 9000000000000")
     for name in ("launch", "late", "stopped", "killed"):
-        sway, runtime = (tmp / name / "sway.log").read_text().split()
-        left = [Path("/proc", sway), Path(runtime)]
+        log = launch.stdout.read() if name == "launch" else (tmp / name / "sway.log").read_bytes()
+        sway, runtime = log.splitlines()[-1].split()
+        left = [Path("/proc", sway.decode()), Path(runtime.decode())]
         if name != "launch":
             left.append(Path("/proc", (tmp / name / "editor.log").read_text().strip()))
         end = time.monotonic() + 5
