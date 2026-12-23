@@ -12,6 +12,7 @@ MUTATIONS = {
     "M6 Back may take over from Forward": (PANEL, "back(from) == back(to)", "back(from) == back(to) || true"),
     "M7 letting go doesn't end the hold": (PANEL, "walk.held = held.filter(", "walk.held = held.or(walk.held).filter("),
     "M8 the Back key isn't tracked": (KEYS, ".or_else(|| through(&[Control::Back]))", ""),
+    "M9 Shift may pass through Back's chord": (KEYS, "through(&[Control::Forward, Control::Run]).or_else(|| through(&[Control::Back]))", "through(&[Control::Forward, Control::Run, Control::Back])"),
 }
 only = sys.argv[2:]  # For example M6; all of them by default.
 for name, (path, old, new) in MUTATIONS.items():

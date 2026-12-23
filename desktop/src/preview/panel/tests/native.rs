@@ -1080,6 +1080,50 @@ fn shift_ends_a_hold_unless_it_leads_straight_to_forward_or_run() {
 }
 
 #[test]
+fn passing_through_back_on_a_shared_key_ends_a_hold() {
+    for control in ["forward", "run"] {
+        for shifted in [false, true] {
+            let (own, back) = if shifted {
+                ("Shift+J", "J")
+            } else {
+                ("J", "Shift+J")
+            };
+            let bindings = format!("Preview {control}={own}\nPreview back={back}\n");
+            let root = tempfile::tempdir().unwrap();
+            let config = tempfile::tempdir().unwrap();
+            let mut e = run_hall(root.path());
+            let path = config.path().join("shortcuts.conf");
+            std::fs::write(&path, &bindings).unwrap();
+            e.keymap = crate::shortcuts::Keymap::from_path(Ok(path), e.session.directory());
+            let mut p = Preview::new(e);
+            p.click("Play");
+            let j = || Key::Character("j".into());
+            let (away, home) = if shifted {
+                p.step([p.shift(Pressed)]);
+                (Released, Pressed)
+            } else {
+                (Pressed, Released)
+            };
+            p.step([p.key(KeyCode::KeyJ, j(), Pressed)]);
+            assert_eq!(p.node(), 2, "{bindings}");
+            assert!(p.walk().held.is_some(), "{bindings}");
+            // Both changes land in one update, so only the history shows Back's chord.
+            p.step([p.shift(away), p.shift(home)]);
+            for _ in 0..6 {
+                p.step([p.repeat(KeyCode::KeyJ, j())]);
+            }
+            assert!(p.walk().held.is_none(), "{bindings}");
+            assert_eq!(p.node(), 2, "{bindings}");
+            p.step([
+                p.key(KeyCode::KeyJ, j(), Released),
+                p.key(KeyCode::KeyJ, j(), Pressed),
+            ]);
+            assert_eq!(p.node(), 3, "{bindings}");
+        }
+    }
+}
+
+#[test]
 fn releasing_forward_finishes_the_step_without_queueing_another() {
     let (_root, mut p) = launched();
     // A tap that ends before the next update, then one released mid-step.

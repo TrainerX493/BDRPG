@@ -4,7 +4,7 @@ Before is `master 13e4bbcd`, after is `a412daf9`, both clean release builds (`ca
 
 **Setup:** private headless Sway (1366×768, scale 1, gles2 renderer), Intel GPU through its Vulkan driver, dark theme, 1× speed, default shortcuts. The project is Lantern Abbey from `examples/demo_project.rs` with `door_height_mm` changed from 2200 to 1799, so Door #1 is 1 mm too low. `seat.py`, `sway.conf` and `points.json` are the unchanged [#118 files](../2026-12-22-i118-hold-forward/). `python3 drive.py CASE before|after` needs them, `low/`, `editor-before` and `editor-after` beside it.
 
-Each run holds one real key for 3 s and samples the Preview about every 12 ms. `timeline.jsonl` lists when the picture left its resting frame.
+Each run holds one real key for 3 s and samples the Preview about every 16 ms. `timeline.jsonl` lists when the picture left its resting frame.
 
 | Held key | Before | After |
 |---|---|---|
@@ -14,6 +14,6 @@ Each run holds one real key for 3 s and samples the Preview about every 12 ms. `
 
 A step takes 240 ms, plus the update that ends it and the one that starts the next.
 
-**Mutations** (`mutate.py WORKTREE`, output in `mutations.txt`): each of eight changes to the new behaviour fails at least one named test. M1 is the wall-only rule from #305.
+**Mutations** (`mutate.py WORKTREE`, output in `mutations.txt`): each of nine changes to the new behaviour fails at least one named test. M1 is the wall-only rule from #305.
 
 **Not shown:** 0.5× and 1.5× speed in the running editor (tests cover the timing), scale 1.5, the light theme and macOS.
