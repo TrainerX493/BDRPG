@@ -164,9 +164,10 @@ impl Session {
         }
         let mut project = Project::default();
         project.add_map("Map 1".into(), empty_editor_map())?;
-        let (binding, report) = project
-            .save_as(directory, false)
-            .map_err(|err| named(io::Error::other(err)))?;
+        let (binding, report) = project.save_as(directory, false).map_err(|err| match err {
+            SaveError::BeforeReplace(err) => named(err),
+            err => named(io::Error::other(err)),
+        })?;
         if let Some(err) = report.unsynced {
             return Err(named(io::Error::other(format!(
                 "the project is there, but the system could not confirm it reached the disk: {err}"
