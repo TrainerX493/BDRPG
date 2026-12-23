@@ -76,6 +76,8 @@ pub const BRUSHES: [(Tool, Key, &str, &str); 7] = [
 
 pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     editor.sync_tabs();
+    // Every number field drawn below adds itself again.
+    editor.number_fields.clear();
     // Before any panel draws, so no control or legend shows a deleted reference.
     let (project, active) = (editor.session.project(), editor.session.map_id());
     if let Some(lost) = editor.canvas.comparisons.prune(project, active) {
@@ -135,6 +137,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
         default_width.min((remaining - crate::palette::SIZE.x - 4.0).max(right_min));
     let mut open = editor.right_open;
     let mut toggle = false;
+    let mut camera_menu = false;
     let tile_edit = egui::Panel::show_switched(
         root,
         &mut open,
@@ -147,7 +150,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             .size_range(right_min..=right_max),
         |ui, expanded| {
             if expanded {
-                right_column(ui, editor, &mut toggle)
+                right_column(ui, editor, &mut toggle, &mut camera_menu)
             } else {
                 toggle = collapsed_strip(ui, "\u{25c0}", "Show Preview, Inspector and Diagnostics");
                 None
@@ -176,6 +179,11 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             edit.apply(ui.ctx(), editor);
         }
         egui::CentralPanel::no_frame().show(ui, |ui| {
+            if camera_menu {
+                // The menu lies over the map, so the click that closes it doesn't edit. Set only now,
+                // because the tabs, Inspector and Diagnostics still take that click.
+                editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
+            }
             if before != editor.session.elevation && editor.canvas.has_map_press(ui.ctx()) {
                 editor
                     .canvas
@@ -318,8 +326,9 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
             ui.checkbox(&mut editor.left_open, "Project and Brushes");
             ui.checkbox(&mut editor.right_open, "Preview, Inspector and Diagnostics");
             ui.separator();
-            editor.play.speed_menu(ui);
-            if let Some(message) = editor.play.look_menu(ui, editor.session.directory()) {
+            editor.play.speed_menu(ui, &editor.keymap);
+            let project = editor.session.directory();
+            if let Some(message) = editor.play.look_menu(ui, &editor.keymap, project) {
                 editor.message = Some(message);
             }
         });
@@ -783,6 +792,7 @@ fn right_column(
     ui: &mut egui::Ui,
     editor: &mut Editor,
     collapse: &mut bool,
+    camera_menu: &mut bool,
 ) -> Option<inventory::TileEdit> {
     editor.play.sync(&editor.session);
     let live = editor.play.active();
@@ -820,7 +830,11 @@ fn right_column(
                 if editor.tour.is_some() {
                     ui.strong("Preview");
                 } else {
-                    editor.play.camera_menu(ui);
+                    let fields = &mut editor.number_fields;
+                    *camera_menu =
+                        editor
+                            .play
+                            .camera_menu(ui, &editor.session, &editor.keymap, fields);
                 }
             },
             |ui| {
@@ -834,11 +848,9 @@ fn right_column(
             tour.show(ui, editor.session.compiled());
             return;
         }
-        let selection = editor
-            .inventory
-            .as_ref()
-            .and_then(|_| editor.canvas.inspection.current(&editor.session));
+        let selection = editor.inspected();
         let allow_look = inventory::allowed(ui.ctx(), editor)
+            && !*camera_menu // The click that closes it is spent on it.
             && editor.session.stroke().is_none()
             && !egui::Popup::is_any_open(ui.ctx());
         editor
@@ -1018,7 +1030,6 @@ fn tool_options(
                         .layout(egui::Layout::left_to_right(egui::Align::Center)),
                 );
                 spinner.spacing_mut().interact_size.x = field;
-                editor.number_fields.clear();
                 let id = spinner.next_auto_id();
                 editor.number_fields.push(id);
                 let precision =

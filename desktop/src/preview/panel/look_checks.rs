@@ -178,7 +178,8 @@ fn isolated_free_look_menu_selects_one_mode_and_reset_keeps_the_preference() {
     let current_project = project.clone();
     let mut h = Harness::builder().build_ui_state(
         move |ui, p: &mut Playback| {
-            assert!(p.look_menu(ui, &current_project).is_none());
+            let keys = crate::shortcuts::Keymap::for_capture();
+            assert!(p.look_menu(ui, &keys, &current_project).is_none());
         },
         playback,
     );

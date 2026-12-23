@@ -21,6 +21,8 @@ editor-model = { path = "../crates/editor-model" }
 image = { version = "0.25", default-features = false, features = ["png"] }
 serde_json = "1"
 tempfile = "3"
+# Bevy's own window library, named here only to read its raw events (src/focus_keys.rs).
+winit = { version = "0.30", default-features = false }
 
 [features]
 # Lets an agent drive the running editor over the Bevy Remote Protocol on localhost

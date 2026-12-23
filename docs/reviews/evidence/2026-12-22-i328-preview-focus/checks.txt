@@ -1,0 +1,20 @@
+ok   1280x720@1: dragging looks around, focus loss faces forward again, and the old press can't look on
+ok   1280x720@1: Pause froze the step partway and the click in the view finished it
+ok   1280x720@1: Ctrl+click, right click, drag and clicks outside leave the frozen picture alone
+ok   1280x720@1: painting, panning and zooming give the same window on both builds
+ok   1280x720@1: and each of them changed the window
+ok   1280x720@1.5: dragging looks around, focus loss faces forward again, and the old press can't look on
+ok   1280x720@1.5: Pause froze the step partway and the click in the view finished it
+ok   1280x720@1.5: Ctrl+click, right click, drag and clicks outside leave the frozen picture alone
+ok   1280x720@1.5: painting, panning and zooming give the same window on both builds
+ok   1280x720@1.5: and each of them changed the window
+ok   1366x768@1: dragging looks around, focus loss faces forward again, and the old press can't look on
+ok   1366x768@1: Pause froze the step partway and the click in the view finished it
+ok   1366x768@1: Ctrl+click, right click, drag and clicks outside leave the frozen picture alone
+ok   1366x768@1: painting, panning and zooming give the same window on both builds
+ok   1366x768@1: and each of them changed the window
+ok   1366x768@1.5: dragging looks around, focus loss faces forward again, and the old press can't look on
+ok   1366x768@1.5: Pause froze the step partway and the click in the view finished it
+ok   1366x768@1.5: Ctrl+click, right click, drag and clicks outside leave the frozen picture alone
+ok   1366x768@1.5: painting, panning and zooming give the same window on both builds
+ok   1366x768@1.5: and each of them changed the window
