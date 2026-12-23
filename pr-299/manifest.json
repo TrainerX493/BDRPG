@@ -2,7 +2,7 @@
   "title": "The Strata sample with ramps",
   "base": "sample from master 06ef585",
   "after": "sample from 281c8ac",
-  "createdAt": "2026-12-23T10:57:22.147268+00:00",
+  "createdAt": "2026-12-23T11:09:16.217284+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
