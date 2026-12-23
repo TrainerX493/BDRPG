@@ -1,0 +1,82 @@
+{
+  "title": "A key for every Preview control (#327)",
+  "base": "master 13e4bbc",
+  "after": "i327-preview-shortcuts 94e0265",
+  "createdAt": "2026-12-23T01:25:58.121553+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "stopped",
+      "name": "stopped",
+      "note": "Stopped with a second Tile Space selected (crop of the Preview dock, 1366x768 at scale 1).",
+      "before": "before/stopped.png",
+      "after": "after/stopped.png",
+      "beforeSHA256": "25835de5081c40101e378617c48ea2cd7aef21d3063472e1294f40425b35d24e",
+      "afterSHA256": "b71f13252d311341e28fa1cd216c6b8334b6f38ba3f4534a9c64c36a9a87ea88",
+      "identical": false,
+      "changedPercent": 3.47,
+      "diff": "diff/stopped.png"
+    },
+    {
+      "id": "playing-edited",
+      "name": "playing-edited",
+      "note": "Playing after a map edit, with Reload on offer (crop of the Preview dock, 1366x768 at scale 1).",
+      "before": "before/playing-edited.png",
+      "after": "after/playing-edited.png",
+      "beforeSHA256": "ed849f3a4f1803ef700bbdf1b1296e3bbdb698620c8c49f19be55912a077ec1f",
+      "afterSHA256": "09ce78bd8e837dba8ae5d48933399c9d15e7fecdb32cb646325dab083b0e6ea4",
+      "identical": false,
+      "changedPercent": 3.4,
+      "diff": "diff/playing-edited.png"
+    },
+    {
+      "id": "paused",
+      "name": "paused",
+      "note": "Paused: Stop and Teleport have no key until you set one (crop of the Preview dock, 1366x768 at scale 1).",
+      "before": "before/paused.png",
+      "after": "after/paused.png",
+      "beforeSHA256": "5d4fa15464544f142173436290e85bcf2c3ea4da207e2795a4b799fc239c1860",
+      "afterSHA256": "c9cb5af2c1912dd69c95dc51f010cb5093b5d965271298b441238dcb8e825ccb",
+      "identical": false,
+      "changedPercent": 1.93,
+      "diff": "diff/paused.png"
+    },
+    {
+      "id": "dialog",
+      "name": "dialog",
+      "note": "Edit > Shortcuts at scale 1: a Preview column with the new controls (1366x768).",
+      "before": "before/dialog.png",
+      "after": "after/dialog.png",
+      "beforeSHA256": "b0134e36b6843f8d5e020c554e113884a7555693e7037ea827fdbca38be65501",
+      "afterSHA256": "0f0112d96d5dbe02bbc748e6e8340999ccedbf4dc14d88bef9ac0d8e2c0ac7a8",
+      "identical": false,
+      "changedPercent": 17.97,
+      "diff": "diff/dialog.png"
+    },
+    {
+      "id": "dialog-1-5x",
+      "name": "dialog-1.5x",
+      "note": "The same dialog at 1280x720 and scale 1.5: it is taller and shows its scroll bar.",
+      "before": "before/dialog-1-5x.png",
+      "after": "after/dialog-1-5x.png",
+      "beforeSHA256": "aa2e5d4bacb0801633f45a40c7323594e21cdedcf50ab2c89fef516188c151d6",
+      "afterSHA256": "36dd0a50d401fbd9a26e472ae60d37779df82cc6ee1bdb017382fbcd786881a4",
+      "identical": false,
+      "changedPercent": 35.23,
+      "diff": "diff/dialog-1-5x.png"
+    },
+    {
+      "id": "window-1-5x",
+      "name": "window-1.5x",
+      "note": "Whole window at 1366x768 and scale 1.5, after a map edit.",
+      "before": "before/window-1-5x.png",
+      "after": "after/window-1-5x.png",
+      "beforeSHA256": "2bcc78267a7471a645905f014613a2e18dcd089e749e798b1ae137bbd4cbd5e9",
+      "afterSHA256": "af6c85cdcea168ea47850406681140d94fd36cb517cb97b4dfbe9b58381b24e9",
+      "identical": false,
+      "changedPercent": 0.59,
+      "diff": "diff/window-1-5x.png"
+    }
+  ]
+}
