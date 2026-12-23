@@ -78,21 +78,46 @@ impl Preview {
         self.tap_key(KeyCode::KeyV, Key::Character("v".into()));
     }
 
-    /// Update until the step, turn and nudge are over. Returns every yaw drawn.
-    fn settle(&mut self) -> Vec<f64> {
-        let mut yaws = vec![self.rendered().yaw.to_degrees()];
+    /// The drawn yaw and pitch in degrees.
+    fn view(&self) -> [f64; 2] {
+        [self.rendered().yaw.to_degrees(), self.pitch()]
+    }
+
+    /// Update until the step, turn and nudge are over. Returns every view drawn.
+    fn settle(&mut self) -> Vec<[f64; 2]> {
+        let mut views = vec![self.view()];
         for _ in 0..60 {
             self.step([]);
-            yaws.push(self.rendered().yaw.to_degrees());
+            views.push(self.view());
         }
         assert!(self.walk().motion.is_none() && self.walk().bump.is_none());
-        yaws
+        views
     }
 
     fn set(&mut self, settings: LookSettings) {
         let mut e = self.app.world_mut().resource_mut::<Editor>();
         e.play.set_look(settings);
     }
+}
+
+/// Straight from the first view to this level heading: no jump, and no doubling back.
+fn assert_eases(views: &[[f64; 2]], heading: f64) {
+    for pair in views.windows(2) {
+        for (axis, end) in [(0, heading), (1, 0.)] {
+            let (from, a, b) = (views[0][axis], pair[0][axis], pair[1][axis]);
+            let way = (b - from).abs() + (end - b).abs() - (end - from).abs();
+            assert!(way.abs() < 1e-3, "axis {axis}: {pair:?}");
+            assert!(
+                (b - a).abs() < 25. && (b - end).abs() <= (a - end).abs() + 1e-9,
+                "axis {axis}: {pair:?}"
+            );
+        }
+    }
+    let last = views[views.len() - 1];
+    assert!(
+        (last[0] - heading).abs() < 1e-9 && last[1] == 0.,
+        "{last:?}"
+    );
 }
 
 const ALL: [Side; 4] = [Side::North, Side::East, Side::South, Side::West];
@@ -110,8 +135,8 @@ fn walking_turns_to_the_side_in_view_and_the_view_faces_forward_again() {
     ] {
         let (_root, mut p) = crossing(&ALL, returning(Return::Move));
         p.drag(x, -0.25);
-        let from = p.rendered().yaw.to_degrees();
-        assert!((from - f64::from(x) * 360.).abs() < 1e-3);
+        let from = p.view();
+        assert!((from[0] - f64::from(x) * 360.).abs() < 1e-3);
         assert_eq!(p.look().1, 33.);
         assert_eq!(
             p.walk().player.facing,
@@ -121,21 +146,11 @@ fn walking_turns_to_the_side_in_view_and_the_view_faces_forward_again() {
         p.forward();
         assert_eq!((p.node(), p.walk().player.facing), (node, side), "{x}");
         assert!(p.walk().blocked.is_none());
-        // Straight from the look to the new heading, without a jump or doubling back.
-        let mut yaws = vec![from];
-        yaws.extend(p.settle());
-        for pair in yaws.windows(2) {
-            let (gone, more) = ((pair[1] - from).abs(), (heading - pair[1]).abs());
-            assert!(
-                (gone + more - (heading - from).abs()).abs() < 1e-3,
-                "{x}: {pair:?}"
-            );
-            assert!((pair[1] - pair[0]).abs() < 25., "{x}: {pair:?}");
-        }
+        let mut views = vec![from];
+        views.extend(p.settle());
+        assert_eases(&views, heading);
         assert_eq!(p.look(), (0., 0.));
         assert_eq!(p.rendered(), p.unturned());
-        // The next step goes on that way.
-        assert!((yaws[yaws.len() - 1] - heading).abs() < 1e-9);
     }
 }
 
@@ -160,6 +175,7 @@ fn a_wall_in_view_gets_the_turn_then_the_nudge_until_the_key_is_let_go() {
     for (x, side, sign) in [(0.25, Side::East, 1.), (-0.25, Side::West, -1.)] {
         let (_root, mut p) = crossing(&[Side::North], returning(Return::Move));
         p.drag(x, 0.25);
+        let mut views = vec![p.view()];
         p.step([p.up(Pressed)]);
         assert_eq!((p.node(), p.walk().player.facing), (1, side));
         let reason = format!("{side:?}: exterior wall");
@@ -174,10 +190,12 @@ fn a_wall_in_view_gets_the_turn_then_the_nudge_until_the_key_is_let_go() {
             if p.walk().motion.is_some() {
                 assert_eq!(lean, 0., "turn first");
             }
+            views.push(p.view());
             nudges += usize::from(lean > 0. && !leaning);
             leaning = lean > 0.;
         }
         assert!(nudges >= 3, "{nudges}");
+        assert_eases(&views, 90. * sign);
         assert_eq!(p.look(), (0., 0.));
         p.step([p.up(Released)]);
         p.settle();
