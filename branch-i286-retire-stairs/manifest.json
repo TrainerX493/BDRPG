@@ -1,0 +1,46 @@
+{
+  "title": "Stair flights retired, one project format (#286)",
+  "base": "master b719690",
+  "after": "51a67ec",
+  "createdAt": "2026-12-23T19:16:34.982091+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "save-at-0-07",
+      "name": "save-at-0.07",
+      "note": "Ctrl+S after painting a floor at 0.07 (crop, 1366x768 at scale 1). It asked for a new folder; now it saves in place.",
+      "before": "before/save-at-0-07.png",
+      "after": "after/save-at-0-07.png",
+      "beforeSHA256": "8b542aa1f560d261573c1a04bdc9111e57fcaad6901f4596b9330d83d6a7ae61",
+      "afterSHA256": "1f946fa004d2356244aca170d78569d752fa9e485f4008a17f1e9511f9435d81",
+      "identical": false,
+      "changedPercent": 2.22,
+      "diff": "diff/save-at-0-07.png"
+    },
+    {
+      "id": "open-older-project",
+      "name": "open-older-project",
+      "note": "File > Open on a Lantern Abbey that an earlier version saved (crop, 1366x768 at scale 1).",
+      "before": "before/open-older-project.png",
+      "after": "after/open-older-project.png",
+      "beforeSHA256": "e01553d209c1d86c720a8e59e2bd0cf522e543790af26f372b9142556e1dec1d",
+      "afterSHA256": "80ed6db6d89122bcba9c428640c4a6d5c868b5736a7f42ca9af2fb634b00a62b",
+      "identical": false,
+      "changedPercent": 8.43,
+      "diff": "diff/open-older-project.png"
+    },
+    {
+      "id": "outliner",
+      "name": "outliner",
+      "note": "The Outliner's list of links (crop, 1366x768 at scale 1).",
+      "before": "before/outliner.png",
+      "after": "after/outliner.png",
+      "beforeSHA256": "847dddd5d5117d5f3370d58df38c19552732e54094f30b7762957cd121a2df69",
+      "afterSHA256": "b1ac263ea008a6d110292006e7d7fe7526085c8654c34b0a6c13b697d8e31e4d",
+      "identical": false,
+      "changedPercent": 0.62,
+      "diff": "diff/outliner.png"
+    }
+  ]
+}
