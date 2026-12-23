@@ -52,7 +52,9 @@ impl Playback {
             Command::Teleport => {
                 walk.is_some_and(|walk| walk.paused) && inspected(session, selection).is_ok()
             }
-            Command::FaceForward => walk.is_some_and(|walk| walk.look.turned()),
+            Command::FaceForward => {
+                walk.is_some_and(|walk| walk.look.turned(self.look_preferences.settings))
+            }
             Command::LowerCamera | Command::FreeLook | Command::Speed => true,
         }
     }

@@ -28,11 +28,13 @@ impl Drag {
         }
     }
 
-    /// This drag, then another, as far as the mode lets the view turn.
-    fn then(self, more: Self, mode: LookMode) -> Self {
+    /// This drag, then another, as far as the settings let the view turn.
+    fn then(self, more: Self, settings: LookSettings) -> Self {
+        // A limit of 0 leaves nothing to drag, so nothing to undo either.
+        let end = |limit| if limit == 0 { 0. } else { 0.5 };
         let x = self.x + more.x;
         Self {
-            x: match mode {
+            x: match settings.mode {
                 LookMode::Off => return Self::default(),
                 // Half a picture reaches the limit.
                 LookMode::Limited => x.clamp(-0.5, 0.5),
@@ -46,7 +48,7 @@ impl Drag {
                     }
                 }
             },
-            y: (self.y + more.y).clamp(-0.5, 0.5),
+            y: (self.y + more.y).clamp(-end(settings.up), end(settings.down)),
         }
     }
 
@@ -88,8 +90,8 @@ impl Look {
     }
 
     /// Whether the view is turned and stays so without a drag.
-    pub(super) fn turned(&self) -> bool {
-        self.held.is_none() && self.at != Drag::default()
+    pub(super) fn turned(&self, settings: LookSettings) -> bool {
+        self.held.is_none() && self.angles(settings) != (0., 0.)
     }
 
     /// Let go of a drag. Another needs a fresh press on a picture the user has seen.
@@ -155,7 +157,7 @@ impl Look {
         if let (Some(held), Some(end)) = (self.held.filter(|held| held.mode == mode), ended) {
             let delta = end - held.origin;
             if self.at != held.from || delta.length() > click {
-                self.at = held.from.then(Drag::new(delta, image.size()), mode);
+                self.at = held.from.then(Drag::new(delta, image.size()), settings);
             }
         }
         let Some((pressed, Some(origin), Some(delta))) = drag else {
@@ -176,7 +178,7 @@ impl Look {
         }
         self.held = self.held.filter(|held| held.mode == mode);
         if let Some(held) = self.held {
-            self.at = held.from.then(Drag::new(delta, image.size()), mode);
+            self.at = held.from.then(Drag::new(delta, image.size()), settings);
         }
     }
 
@@ -199,6 +201,13 @@ impl Look {
 }
 
 const NO_KEY: &str = "Give Preview face forward a key in Edit → Shortcuts.";
+
+/// The look to ease away while the heading turns by these quarters, so that the view sweeps the
+/// short way round.
+pub(super) fn shortest(yaw: f64, quarters: i32) -> f64 {
+    let sweep = yaw - f64::from(quarters) * FRAC_PI_2;
+    yaw - (sweep / TAU).round() * TAU
+}
 
 /// The quarter turns, right positive, to the side nearest the view.
 pub(super) fn quarters(yaw: f64) -> i32 {
@@ -270,20 +279,28 @@ fn limit(ui: &mut Ui, name: &str, degrees: &mut u8, number_fields: &mut Vec<egui
     let label = ui.label(name).id;
     camera_height::field_background(ui);
     number_fields.push(ui.next_auto_id());
-    ui.add(
-        egui::DragValue::new(degrees)
-            .range(0..=LookSettings::STEEPEST)
-            .suffix("°"),
-    )
-    .labelled_by(label)
-    .on_hover_text("How far the view tilts from level, up to 90°. Drag or type.");
+    let before = *degrees;
+    let field = ui
+        .add(
+            egui::DragValue::new(degrees)
+                .range(0..=LookSettings::STEEPEST)
+                .suffix("°"),
+        )
+        .labelled_by(label)
+        .on_hover_text("How far the view tilts from level, up to 90°. Drag or type.");
+    // As in the camera menu, Escape goes back to the number before typing.
+    if field.gained_focus() {
+        ui.data_mut(|data| data.insert_temp(field.id, before));
+    } else if field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+        *degrees = ui.data(|data| data.get_temp(field.id)).unwrap_or(before);
+    }
 }
 
 /// Yaw and pitch after these drags on a picture, one after the other.
 #[cfg(test)]
 pub(super) fn offsets(settings: LookSettings, picture: Vec2, drags: &[Vec2]) -> (f64, f64) {
     let at = drags.iter().fold(Drag::default(), |at, &delta| {
-        at.then(Drag::new(delta, picture), settings.mode)
+        at.then(Drag::new(delta, picture), settings)
     });
     at.angles(settings)
 }

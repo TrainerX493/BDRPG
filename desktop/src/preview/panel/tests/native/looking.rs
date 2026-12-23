@@ -94,6 +94,17 @@ impl Preview {
         views
     }
 
+    fn shows(&self, text: &str) -> bool {
+        self.shapes
+            .iter()
+            .any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.text().starts_with(text)))
+    }
+
+    fn look_limits(&self) -> (u8, u8) {
+        let settings = self.editor().play.look_preferences.settings;
+        (settings.up, settings.down)
+    }
+
     fn set(&mut self, settings: LookSettings) {
         let mut e = self.app.world_mut().resource_mut::<Editor>();
         e.play.set_look(settings);
@@ -235,12 +246,7 @@ fn with_a_key_the_view_stays_turned_until_v_and_steps_keep_the_heading() {
     let (_root, mut p) = crossing(&ALL, returning(Return::Key));
     p.drag(0.25, -0.25);
     assert_eq!(p.look(), (90., 33.));
-    let hint = |p: &Preview, text: &str| {
-        p.shapes
-            .iter()
-            .any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.text().starts_with(text)))
-    };
-    assert!(hint(&p, "V faces forward"));
+    assert!(p.shows("V faces forward"));
     p.forward();
     p.settle();
     assert_eq!((p.node(), p.walk().player.facing), (2, Side::North));
@@ -254,7 +260,7 @@ fn with_a_key_the_view_stays_turned_until_v_and_steps_keep_the_heading() {
     assert_eq!(p.look(), (108., 16.));
     p.face_forward();
     assert_eq!(p.look(), (0., 0.));
-    assert!(!hint(&p, "V faces"));
+    assert!(!p.shows("V faces"));
     assert_eq!((p.node(), p.walk().player.facing), (2, Side::West));
     p.face_forward();
     assert_eq!((p.node(), p.walk().player.facing), (2, Side::West));
@@ -386,9 +392,36 @@ fn the_menu_sets_limits_with_the_picture_in_view_and_keeps_them_when_the_drag_en
     for key in ["1", "0"] {
         p.pointer([egui::Event::Text(key.into())]);
     }
+    assert_eq!(p.look_limits(), (live as u8, 10));
+    assert_eq!(
+        read(),
+        format!("full\nup {live}\nreturn key\n"),
+        "not while typing"
+    );
     p.tap_key(KeyCode::Enter, Key::Enter);
     p.step([]);
     assert_eq!(read(), format!("full\nup {live}\ndown 10\nreturn key\n"));
+    // Keys that come with the opening click are typed too, and Escape goes back.
+    let field = p.position("10");
+    let opening = [
+        PointerMoved(field),
+        primary(field, true),
+        primary(field, false),
+        egui::Event::Text("3".into()),
+    ];
+    p.pointer(opening);
+    p.step([]);
+    assert_eq!(p.look_limits().1, 3);
+    p.tap_key(KeyCode::Escape, Key::Escape);
+    p.step([]);
+    assert_eq!(p.look_limits().1, 10);
+    assert_eq!(read(), format!("full\nup {live}\ndown 10\nreturn key\n"));
+    if !p.shows("When you walk or turn") {
+        p.click("View");
+        let title = p.position("Preview free-look · Full 360°");
+        p.pointer([PointerMoved(title)]);
+        p.step([]);
+    }
     p.click("When you walk or turn");
     p.step([]);
     assert_eq!(read(), format!("full\nup {live}\ndown 10\nreturn move\n"));
@@ -433,4 +466,154 @@ fn a_step_toward_the_view_climbs_stairs_and_smooth_rises() {
         assert!(high[0] > low[0] && high[1] > low[1] && high[2] == low[2]);
         assert_eq!(p.look(), (0., 0.));
     }
+}
+
+#[test]
+fn a_limit_of_zero_leaves_nothing_to_undo() {
+    let settings = LookSettings {
+        up: 0,
+        ..returning(Return::Key)
+    };
+    let (_root, mut p) = crossing(&ALL, settings);
+    p.drag(0., -0.4);
+    assert_eq!(p.look(), (0., 0.));
+    assert!(!p.shows("V faces forward"));
+    // Nothing was kept for a later limit to show.
+    p.set(returning(Return::Key));
+    p.step([]);
+    assert_eq!(p.look(), (0., 0.));
+    // Lowering a limit to 0 under a tilted view levels it, so the hint goes too.
+    p.drag(0., -0.4);
+    assert!(p.shows("V faces forward"));
+    p.set(settings);
+    p.step([]);
+    assert_eq!(p.look(), (0., 0.));
+    p.step([]);
+    assert!(!p.shows("V faces forward"));
+}
+
+#[test]
+fn another_mode_faces_forward() {
+    let (_root, mut p) = crossing(&ALL, returning(Return::Key));
+    p.drag(0.125, -0.25);
+    assert_eq!(p.look(), (45., 33.));
+    p.set(LookSettings {
+        mode: LookMode::Limited,
+        ..returning(Return::Key)
+    });
+    p.step([]);
+    assert_eq!(p.look(), (0., 0.));
+}
+
+#[test]
+fn a_new_press_in_the_batch_that_ends_a_drag_starts_straight_ahead() {
+    for (returns, look) in [(Return::Release, 45.), (Return::Key, 135.)] {
+        let (_root, mut p) = crossing(&ALL, returning(returns));
+        let at = p.image().center();
+        let side = at + p.image().size() * vec2(0.25, 0.);
+        p.pointer([PointerMoved(at), primary(at, true)]);
+        p.pointer([PointerMoved(side)]);
+        assert_eq!(p.look().0, 90.);
+        p.pointer([primary(side, false), PointerMoved(at), primary(at, true)]);
+        p.pointer([PointerMoved(at + p.image().size() * vec2(0.125, 0.))]);
+        assert_eq!(p.look().0, look, "{returns:?}");
+    }
+}
+
+#[test]
+fn a_quick_second_press_never_makes_the_view_jump() {
+    let back = (KeyCode::ArrowDown, Key::ArrowDown);
+    let left = (KeyCode::ArrowLeft, Key::ArrowLeft);
+    let up = (KeyCode::ArrowUp, Key::ArrowUp);
+    for (name, sides, x, first, second, heading) in [
+        // The second step back is blocked, or open.
+        (
+            "back at a wall",
+            &[Side::North, Side::South][..],
+            0.17,
+            &back,
+            &back,
+            0.,
+        ),
+        // Nothing turns on the way: the step under way goes on, then the wall is nudged.
+        ("on to a wall", &ALL[..], 0.1, &up, &up, 0.),
+        ("left the short way", &ALL[..], 0.47, &left, &left, -180.),
+    ] {
+        let (_root, mut p) = crossing(sides, returning(Return::Move));
+        p.drag(x, 0.2);
+        let mut views = vec![p.view()];
+        p.step([p.key(first.0, first.1.clone(), Pressed)]);
+        for _ in 0..3 {
+            p.step([]);
+            views.push(p.view());
+        }
+        p.step([p.key(first.0, first.1.clone(), Released)]);
+        views.push(p.view());
+        let (yaw, pitch) = (views[views.len() - 1][0], p.pitch());
+        assert!(
+            yaw.abs() > 5. && pitch < -1.,
+            "{name}: still returning, {yaw} {pitch}"
+        );
+        let before = p.walk().pose;
+        p.step([p.key(second.0, second.1.clone(), Pressed)]);
+        // A second turn starts from its own heading, as it does without a look.
+        let turned = (p.walk().pose.yaw - before.yaw).to_degrees();
+        let step = p.view()[0] - yaw - turned;
+        assert!(
+            ((step + 180.).rem_euclid(360.) - 180.).abs() < 25.,
+            "{name}: {step}"
+        );
+        assert!((p.pitch() - pitch).abs() < 25.);
+        p.step([p.key(second.0, second.1.clone(), Released)]);
+        let last = p.settle();
+        for pair in last.windows(2) {
+            assert!((pair[1][0] - pair[0][0]).abs() < 30., "{name}: {pair:?}");
+        }
+        assert_eq!(p.look(), (0., 0.), "{name}");
+        let end = (last[last.len() - 1][0] - heading) / 360.;
+        assert!((end - end.round()).abs() < 1e-9, "{name}: {last:?}");
+    }
+}
+
+#[test]
+fn a_wall_in_view_during_a_step_waits_for_the_step_and_turns_smoothly() {
+    // From #1 to #2, which is closed on every other side.
+    let (_root, mut p) = crossing(&[Side::North], returning(Return::Move));
+    p.step([p.up(Pressed)]);
+    p.step([p.up(Released)]);
+    let at = p.image().center();
+    let side = at + p.image().size() * vec2(0.25, 0.1);
+    p.pointer([PointerMoved(at), primary(at, true)]);
+    p.pointer([PointerMoved(side)]);
+    p.pointer([primary(side, false)]);
+    assert!(p.walk().motion.is_some());
+    let (eye, mut views) = (p.unturned().eye, vec![p.view()]);
+    p.step([p.up(Pressed)]);
+    views.push(p.view());
+    assert_eq!((p.node(), p.walk().player.facing), (2, Side::East));
+    assert_eq!(p.walk().blocked.as_deref(), Some("East: exterior wall"));
+    assert!(
+        (p.unturned().eye[2] - eye[2]).abs() < 0.5,
+        "the step goes on"
+    );
+    p.step([p.up(Released)]);
+    views.push(p.view());
+    views.extend(p.settle());
+    assert_eases(&views, 90.);
+    assert_eq!(p.walk().pose.yaw.to_degrees().round(), 90.);
+}
+
+#[test]
+fn a_turn_sweeps_the_short_way_round() {
+    let (_root, mut p) = crossing(&ALL, returning(Return::Move));
+    p.drag(0.47, 0.);
+    let mut views = vec![p.view()];
+    p.step([p.key(KeyCode::ArrowLeft, Key::ArrowLeft, Pressed)]);
+    views.extend(p.settle());
+    let gone: f64 = views[1..]
+        .windows(2)
+        .map(|w| (w[1][0] - w[0][0]).abs())
+        .sum();
+    assert!(gone < 105., "{gone}");
+    assert_eq!(p.walk().player.facing, Side::West);
 }

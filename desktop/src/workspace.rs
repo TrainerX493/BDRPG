@@ -331,8 +331,11 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
             editor.play.look_menu(ui, &editor.keymap, fields);
         });
     });
-    // Once a drag ends, also after the menu closed.
-    if !ui.input(|i| i.pointer.any_down()) {
+    // Once a drag or typing ends, also when that closed the menu, whose limits are the only
+    // number fields drawn so far.
+    let editing = ui.input(|i| i.pointer.any_down())
+        || (editor.number_fields.iter()).any(|&id| ui.memory(|memory| memory.has_focus(id)));
+    if !editing {
         if let Some(message) = editor.play.save_look(editor.session.directory()) {
             editor.message = Some(message);
         }

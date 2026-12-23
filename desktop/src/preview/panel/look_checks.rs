@@ -197,7 +197,9 @@ fn each_limit_bounds_its_own_direction_and_drags_add_up_to_it() {
             near(pitch(&[half]), down, -1.);
             near(pitch(&[-half * 3.]), up, 1.);
             // The second drag starts where the first stopped, at the limit and not past it.
-            near(pitch(&[-half * 3., half]), 0, 1.);
+            // A direction without room keeps nothing to undo.
+            let back = if up == 0 { down } else { 0 };
+            near(pitch(&[-half * 3., half]), back, -1.);
             near(pitch(&[-half * 3., half * 2.]), down, -1.);
             near(pitch(&[-half * 0.5, -half * 0.5]), up, 1.);
         }

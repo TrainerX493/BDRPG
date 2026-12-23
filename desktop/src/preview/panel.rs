@@ -21,6 +21,7 @@ use bdrpg::project::MapId;
 use bdrpg::spatial::Side;
 use bevy_egui::egui::{self, Button, Label, Ui};
 use editor_model::Session;
+use std::f64::consts::FRAC_PI_2;
 use std::path::Path;
 
 pub(crate) struct Playback {
@@ -311,6 +312,24 @@ struct Motion {
     last_time: Option<f64>,
 }
 
+impl Motion {
+    // The part still to come, from 1 to 0, eased as the pose is, so the view never doubles back.
+    fn left(&self) -> f64 {
+        let t = (self.elapsed / self.duration).min(1.);
+        1. - t * t * (3. - 2. * t)
+    }
+
+    // Turn further by quarters and ease this look away too, in the time that is left. The view
+    // goes on from where it is, although the pose has already made part of the longer turn.
+    fn also(&mut self, turn: i32, look: (f64, f64)) {
+        let left = self.left();
+        let turned = f64::from(turn) * FRAC_PI_2 * (1. - left);
+        self.turn += turn;
+        self.look.0 += (look.0 - turned) / left;
+        self.look.1 += look.1 / left;
+    }
+}
+
 impl Walk {
     fn start(session: &Session, player: Player) -> Self {
         let compiled = session.compiled().clone();
@@ -436,8 +455,7 @@ impl Walk {
     // What is left, partway through a move, of the look it is returning from.
     fn returning(&self) -> (f64, f64) {
         self.motion.as_ref().map_or((0., 0.), |motion| {
-            let t = (motion.elapsed / motion.duration).min(1.);
-            let left = 1. - t * t * (3. - 2. * t); // As the pose turns, so the view never doubles back.
+            let left = motion.left();
             (motion.look.0 * left, motion.look.1 * left)
         })
     }
@@ -702,11 +720,11 @@ impl Walk {
         if self.paused {
             ui.add(Label::new(paused_hint.unwrap_or("Paused")).truncate());
         } else {
-            self.controls_hint(ui, keys);
+            self.controls_hint(ui, keys, self.look.turned(options.look));
         }
     }
 
-    fn controls_hint(&self, ui: &mut Ui, keys: &Keymap) {
+    fn controls_hint(&self, ui: &mut Ui, keys: &Keymap, turned: bool) {
         let hint = |c| keys.hint(Action::Preview(c));
         let controls = format!(
             "{}/{} move · {}/{} turn",
@@ -716,7 +734,7 @@ impl Walk {
             hint(Control::Right)
         );
         let controls = match keys.control_hint(Command::FaceForward) {
-            Some(key) if self.look.turned() => format!("{key} faces forward · {controls}"),
+            Some(key) if turned => format!("{key} faces forward · {controls}"),
             _ => controls,
         };
         if let Some(reason) = &self.blocked {
@@ -892,7 +910,11 @@ impl Playback {
         // nudge (owner, #133).
         let settings = self.look_preferences.settings;
         let mut look = (0., 0.);
-        let mut turn = 0;
+        let mut turn = match control {
+            Control::Left => -1,
+            Control::Right => 1,
+            _ => 0,
+        };
         if settings.returns == Return::Move {
             look = walk.look.angles(settings);
             walk.look.face_forward();
@@ -901,39 +923,47 @@ impl Playback {
                 walk.player.turn(turn);
             }
         }
-        let turned = Motion {
-            from,
-            link: None,
-            turn,
-            look,
-            duration: TURN * f64::from(turn.abs().max(1)),
-            elapsed: 0.,
-            last_time: None,
-        };
         // A new press starts at the last committed anchor; no pending action survives Pause.
         match walk.player.act(&walk.compiled, control, |_| true) {
             Ok(link) => {
+                // A quick press can come while the view is still on its way back from the last.
+                let returning = walk.returning();
                 walk.held = matches!(control, Control::Forward | Control::Run).then_some(control);
                 walk.blocked = None;
                 walk.bump = None;
                 walk.motion = Some(Motion {
+                    from,
                     link,
-                    turn: match control {
-                        Control::Left => -1,
-                        Control::Right => 1,
-                        _ => turn,
-                    },
+                    turn,
+                    look: (
+                        look::shortest(look.0 + returning.0, turn),
+                        look.1 + returning.1,
+                    ),
                     duration: match link {
                         None => TURN,
                         Some(LinkId::Neighbor(..)) => STEP / speed,
                         Some(LinkId::Transition(_)) => 0.44 / speed,
                     },
-                    ..turned
+                    elapsed: 0.,
+                    last_time: None,
                 });
             }
             Err(refusal) => {
-                if look != (0., 0.) {
-                    walk.motion = Some(turned);
+                // A step under way finishes first, as it does without a look.
+                match walk.motion.as_mut().filter(|motion| motion.left() > 0.) {
+                    Some(motion) => motion.also(turn, look),
+                    None if look != (0., 0.) => {
+                        walk.motion = Some(Motion {
+                            from,
+                            link: None,
+                            turn,
+                            look,
+                            duration: TURN * f64::from(turn.abs().max(1)),
+                            elapsed: 0.,
+                            last_time: None,
+                        });
+                    }
+                    None => {}
                 }
                 walk.blocked = Some(refusal.reason);
                 walk.bump = refusal.toward.map(|toward| Bump {

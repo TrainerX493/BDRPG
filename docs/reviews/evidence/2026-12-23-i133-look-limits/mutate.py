@@ -3,7 +3,7 @@ import subprocess, sys
 L, F, P, C = (f"src/preview/panel{p}.rs" for p in ("/look", "/look_preferences", "", "/commands"))
 MUTATIONS = {
     "M1 up and down share a limit": (L, "        let limit = if self.y < 0. {\n            settings.up", "        let limit = if self.y < 0. {\n            settings.down"),
-    "M2 a drag past the limit is remembered": (L, "(self.y + more.y).clamp(-0.5, 0.5)", "(self.y + more.y)"),
+    "M2 a drag past the limit is remembered": (L, "(self.y + more.y).clamp(-end(settings.up), end(settings.down))", "(self.y + more.y)"),
     "M3 the next drag starts over": (L, "                from: self.at,", "                from: Drag::default(),"),
     "M4 letting go never faces forward": (L, "if self.held.is_none() && settings.returns == Return::Release {", "if false {"),
     "M5 letting go always faces forward": (L, "if self.held.is_none() && settings.returns == Return::Release {", "if self.held.is_none() {"),
@@ -13,8 +13,8 @@ MUTATIONS = {
     "M9 walking ignores the side in view": (P, "                walk.player.turn(turn);\n", ""),
     "M10 Back turns to the view too": (P, "if matches!(control, Control::Forward | Control::Run) {\n                turn", "if !matches!(control, Control::Left | Control::Right) {\n                turn"),
     "M11 the key's choice turns steps as well": (P, "if settings.returns == Return::Move {", "if settings.returns != Return::Release {"),
-    "M12 a wall in view leaves you facing ahead": (P, "            Err(refusal) => {\n                if look", "            Err(refusal) => {\n                walk.player = from;\n                if look"),
-    "M13 the turn at a wall is instant": (P, "if look != (0., 0.) {", "if false {"),
+    "M12 a wall in view leaves you facing ahead": (P, "            Err(refusal) => {\n", "            Err(refusal) => {\n                walk.player = from;\n"),
+    "M13 the turn at a wall is instant": (P, "None if look != (0., 0.) => {", "None if false => {"),
     "M14 the view jumps instead of easing back": (P, "(motion.look.0 * left, motion.look.1 * left)", "(0. * left, motion.look.1 * left)"),
     "M15 the tilt jumps back": (P, "(motion.look.0 * left, motion.look.1 * left)", "(motion.look.0 * left, 0. * left)"),
     "M16 Reload faces forward": (P, "                    look,\n                    ..Self::start(session, player)", "                    ..Self::start(session, player)"),
@@ -22,14 +22,26 @@ MUTATIONS = {
     "M18 the window's edge faces forward": (P, "            walk.look.release();\n", "            walk.look.face_forward();\n"),
     "M19 a new choice keeps the old view": (P, "if (settings.mode, settings.returns) != (before.mode, before.returns) {", "if settings.mode != before.mode {"),
     "M20 the key does nothing": (C, "(Command::FaceForward, Some(walk)) => walk.look.face_forward(),", "(Command::FaceForward, Some(_)) => {}"),
-    "M21 no hint while turned": (P, "Some(key) if self.look.turned() =>", "Some(key) if false =>"),
+    "M21 no hint while turned": (P, "Some(key) if turned =>", "Some(key) if false =>"),
     "M22 limits aren't saved": (F, "            if degrees != usual {", "            if false {"),
     "M23 any number is a limit": (F, "filter(|&d| d <= Self::STEEPEST)", "filter(|_| true)"),
-    "M24 saves during a drag": ("src/workspace.rs", "if !ui.input(|i| i.pointer.any_down()) {", "if true {"),
+    "M24 saves during a drag": ("src/workspace.rs", "let editing = ui.input(|i| i.pointer.any_down())", "let editing = false"),
     "M25 the menu closes on a click in a number": (L, "PopupCloseBehavior::CloseOnClickOutside", "PopupCloseBehavior::CloseOnClick"),
     "M26 the Shortcuts list opens short": ("src/shortcuts.rs", "                .min_scrolled_height(height)\n", ""),
     "M27 Teleport keeps the view": (P, "            paused: true,\n            view,", "            paused: true,\n            look: std::mem::take(&mut self.look),\n            view,"),
     "M28 an old file moves no key": ("src/shortcuts.rs", '    "Preview face forward",\n    "Select",', '    "Preview alternate reload",\n    "Select",'),
+    # Added after R1.
+    "M29 a new mode keeps the old view": (P, "if (settings.mode, settings.returns) != (before.mode, before.returns) {", "if settings.returns != before.returns {"),
+    "M30 keys sent with the opening click are lost": (L, "    number_fields.push(ui.next_auto_id());\n", ""),
+    "M31 a new press adds to the drag that ended with it": (L, "                self.at = Drag::default(); // The last", "                // The last"),
+    "M32 a quick second press drops what is left of the look": (P, "let returning = walk.returning();", "let returning = (0., 0.);"),
+    "M33 a blocked press cuts a step short": (P, "Some(motion) => motion.also(turn, look),", "Some(motion) => { motion.also(turn, look); motion.elapsed = motion.duration; }"),
+    "M34 a wall in view during a step makes the view jump": (P, "(look.0 - turned) / left", "look.0"),
+    "M35 a turn sweeps the long way": (L, "yaw - (sweep / TAU).round() * TAU", "yaw + 0. * sweep"),
+    "M36 Escape keeps a half-typed limit": (L, "i.key_pressed(egui::Key::Escape)) {\n        *degrees", "i.key_pressed(egui::Key::F35)) {\n        *degrees"),
+    "M37 saves while typing": ("src/workspace.rs", "ui.memory(|memory| memory.has_focus(id))", "ui.memory(|memory| memory.has_focus(id) && false)"),
+    "M38 a drag against a limit of 0 is kept": (L, "if limit == 0 { 0. } else { 0.5 }", "if limit == 91 { 0. } else { 0.5 }"),
+    "M39 the hint stays when a limit levels the view": (L, "self.held.is_none() && self.angles(settings) != (0., 0.)", "self.held.is_none() && (self.at != Drag::default() || settings.up == 91)"),
 }
 missed = False
 for name, (path, old, new) in MUTATIONS.items():
