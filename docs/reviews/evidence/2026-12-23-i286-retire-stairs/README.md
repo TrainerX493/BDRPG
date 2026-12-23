@@ -8,7 +8,7 @@ Before is `master b719690`. After is this change. Everything ran on one Linux ma
 | What happens to earlier projects? | `formats.py` opens seven of them with the new build, three of them with stairs, and the new samples with the old build. | Every one is refused and no file changes (`formats.txt`). |
 | Did the samples lose anything? | `formats.py` compares each sample's records across the two formats. | The same content. Culvert Crossing and B2F Cistern no longer count the IDs of two stairs they once held. |
 | Does the editor work? | `run.sh` sends real keys and clicks on a private headless Sway through [`tools/native-check.py`](../../../../tools/native-check.py), 1366×768 at scale 1. | See below. |
-| Would the tests notice a broken save? | `mutate.py` breaks the format check and the saves in thirteen ways, one at a time. | A named test fails each time (`mutations.txt`). |
+| Would the tests notice a broken save? | `mutate.py` breaks the format check and the saves in fifteen ways, one at a time. | A named test fails each time (`mutations.txt`). |
 
 The standard check of `native-check.py` (paint, save, pan, zoom) passes on the new Lantern Abbey at scale 1 and 1.5. `inputs.sha256` hashes both editors and every project, and `traces/` holds the input and the hash of each capture.
 
