@@ -1,0 +1,8 @@
+unchanged: passes
+the middle tile isn't smooth: caught by strata_demo_generates_a_marked_copy_with_the_reviewed_route_and_all_three_maps
+the foot isn't smooth: caught by strata_demo_generates_a_marked_copy_with_the_reviewed_route_and_all_three_maps
+the middle tile is one level too high: caught by strata_demo_generates_a_marked_copy_with_the_reviewed_route_and_all_three_maps
+one old stair record stays: caught by strata_demo_generates_a_marked_copy_with_the_reviewed_route_and_all_three_maps
+the Annex is left out: caught by strata_demo_generates_a_marked_copy_with_the_reviewed_route_and_all_three_maps
+the Gallery is a copy of the old Cistern: caught by strata_demo_generates_a_marked_copy_with_the_reviewed_route_and_all_three_maps
+an existing folder is accepted: caught by strata_demo_leaves_an_occupied_destination_unchanged, strata_demo_generates_a_marked_copy_with_the_reviewed_route_and_all_three_maps

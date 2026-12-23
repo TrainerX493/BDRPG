@@ -58,6 +58,17 @@ Unless a case says otherwise, turn on **Exact height** in Brushes before typing 
 - For the original Culvert Crossing comparison above, use the [pinned pre-replacement whole-level generator](https://github.com/TrainerX493/BDRPG/blob/161eb942008304df0c11c6f75928e3dd3b191586/examples/bridge_project.rs) and the historical stair tour. The [current Culvert example](../examples/bridge_project.rs) instead creates a fresh marked graded copy with an ordinary ramp through #157; its [current tour](../fixtures/bridge-current-tour.json) and [generator regression](../tests/bridge_current_route.rs) are separate acceptance evidence, not the historical whole-level source.
 - Save twice inside the marked v3 copy without opening a folder form, then reopen and Save again. Undo all graded edits and confirm in-place Save still writes v3. Check selection, IDs, undo/redo, dirtiness and the unchanged original bytes. Open a second session on the copy and Save a newer edit; the stale session must refuse without overwriting the newer bytes or dropping its own edits. A deliberate fresh open establishes a new baseline. Distinguish a visible publication with a sync warning from a refusal.
 
+## Strata comparison sample · #286
+
+Keep the [historical Strata fixture](../fixtures/strata.rs) and the desktop comparison test that uses it unchanged. On Linux, generate the current example into a new folder. B2F Cistern keeps the fixture's 99 Tile Spaces and seven authored boundaries, adds only #236 halfway up, and climbs by ordinary ramps through #174 → #236 → #214.
+
+- Save, reopen and check that all three maps are unchanged. In the reopened project, walk from Start #84 through both doors to #234 and back by the same route. Look at the slope and its side walls in both directions.
+- Compare B2F Cistern with B1F Gallery and set **Height** to 0.4. At elevation 0.4 the Gallery meets the Cistern's landing. Choose **Layers → Reference band** there, which starts at 0, and go to elevation −0.8: the Gallery's east room sits one cell east of the Cistern's hall. With **Heights that land on this band**, nothing of the Gallery shows at −0.8.
+- Compare with Survey Annex, which has 3 m cells: nothing is drawn, the legend says why and the controls are greyed out.
+- The saved project stays unchanged throughout.
+
+[tests/strata_project_route.rs](../tests/strata_project_route.rs) checks the saved maps and the route. How the walk and the comparison look needs the editor.
+
 ## Live preview · #86
 
 On a disposable Lantern Abbey, compare the same editor size, scale, map and overlays before and after. Play from Start #288. Back up into a refusal. Five forward steps pass through the door to #219 and climb to #173. Turn left, pause, try a step, resume and stop. Check the first-person view, gold marker, heading, revision and unchanged Inspector. Repeat from an inspected Tile Space with Play here. Confirm that neither the authored Start, project bytes nor undo history changed. Keep a short native recording and trace separate from the scripted tour below.
