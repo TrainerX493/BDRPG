@@ -268,13 +268,10 @@ fn preserve_unreadable(directory: &Path, original: &[u8]) -> io::Result<PathBuf>
 impl Project {
     /// Save to a new folder. Its parent must exist, and nothing may use its name.
     pub fn create_new(&self, directory: &Path) -> Result<SaveReport, SaveError> {
-        if fs::symlink_metadata(directory).is_ok() {
-            return Err(SaveError::BeforeReplace(io::Error::new(
-                io::ErrorKind::AlreadyExists,
-                "something already uses this name",
-            )));
-        }
-        self.save_as(directory, false).map(|(_, report)| report)
+        in_folder(directory, true, sync_folder, || {
+            self.publish(directory, false)
+        })
+        .map(|(_, report)| report)
     }
 
     fn encode(&self) -> io::Result<Vec<u8>> {
@@ -451,7 +448,7 @@ impl Project {
         directory: &Path,
         keep_unreadable: bool,
     ) -> Result<(Binding, SaveReport), SaveError> {
-        in_folder(directory, sync_folder, || {
+        in_folder(directory, false, sync_folder, || {
             self.publish(directory, keep_unreadable)
         })
     }

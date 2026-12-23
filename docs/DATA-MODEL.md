@@ -9,7 +9,7 @@ Proposed logical records. Field names and serialization are provisional.
 | Surface | Stable ID, outline or module placement, heading and discrete elevation index |
 | Boundary | Stable ID, associated surface edges, open/wall/door kind |
 | Anchor | Stable ID, owning map and surface, local position, optional facing |
-| Transition | Source and destination anchors, walk/stair/ramp/ladder/portal type, directionality and optional gate |
+| Transition | Source and destination anchors, walk/ramp/ladder/portal type, directionality and optional gate |
 | Entity | Stable ID, surface or anchor reference, components such as displayable text |
 | Derived graph | Nodes tied to surfaces or anchors, typed directed edges with provenance |
 | Play state | Current anchor and heading, future state overrides and player discovery |

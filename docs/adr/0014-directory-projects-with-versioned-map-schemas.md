@@ -4,7 +4,7 @@ A **Project** is a directory whose `project.json` holds a format marker, one pro
 
 ## Consequences
 
-One number covers the whole file, so an unsupported project is recognized before anything else in it is read. Saving over the open project detects a change made outside the editor and refuses it; saving into another folder is last-writer-wins. Autosave and recovery snapshots are separate, later work.
+One number covers the whole file, so an unsupported project is recognized before its maps are read. Saving over the open project detects a change made outside the editor and refuses it; saving into another folder is last-writer-wins. Autosave and recovery snapshots are separate, later work.
 
 ## Amendment, 2026-12-23 (#286)
 

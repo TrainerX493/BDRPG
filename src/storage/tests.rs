@@ -160,13 +160,13 @@ fn a_folder_made_for_a_save_is_synced_into_its_parent() {
     let dir = TestDir::new();
     let project = dir.0.join("project");
     let refuse = |path: &Path| Err(io::Error::other(path.display().to_string()));
-    let ((), report) = in_folder(&project, refuse, || published(&project)).unwrap();
+    let ((), report) = in_folder(&project, false, refuse, || published(&project)).unwrap();
     let unsynced = report.unsynced.expect("the parent did not sync");
     assert_eq!(unsynced.to_string(), dir.0.display().to_string());
     assert_eq!(fs::read(project.join("project.json")).unwrap(), b"project");
 
     // The folder is there now, so its parent has nothing new to sync.
-    let ((), report) = in_folder(&project, refuse, || published(&project)).unwrap();
+    let ((), report) = in_folder(&project, false, refuse, || published(&project)).unwrap();
     assert!(report.unsynced.is_none());
 }
 
@@ -179,12 +179,12 @@ fn a_failed_save_removes_only_the_folder_it_made() {
         if made {
             fs::create_dir(&project).unwrap();
         }
-        in_folder(&project, sync_folder, fail).unwrap_err();
+        in_folder(&project, false, sync_folder, fail).unwrap_err();
         assert_eq!(project.exists(), made);
     }
     // A sidecar was kept before the save failed.
     fs::remove_dir(&project).unwrap();
-    let late = in_folder(&project, sync_folder, || {
+    let late = in_folder(&project, false, sync_folder, || {
         published(&project)?;
         fail()
     });

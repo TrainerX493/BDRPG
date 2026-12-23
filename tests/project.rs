@@ -689,6 +689,35 @@ fn a_new_project_never_uses_an_existing_folder() {
     assert_eq!(fs::read_dir(&root.0).unwrap().count(), 0);
 }
 
+#[test]
+fn only_one_of_two_new_projects_gets_the_folder() {
+    let root = TestDir::new();
+    for round in 0..50 {
+        let folder = root.0.join(round.to_string());
+        let start = std::sync::Barrier::new(2);
+        let create = |name: &str| {
+            let mut project = Project::default();
+            project.add_map(name.into(), cardinal::map()).unwrap();
+            start.wait();
+            project.create_new(&folder)
+        };
+        let [a, b] = std::thread::scope(|s| {
+            let a = s.spawn(|| create("a"));
+            let b = s.spawn(|| create("b"));
+            [a.join().unwrap(), b.join().unwrap()]
+        });
+        let (winner, lost) = match (a, b) {
+            (Ok(_), Err(lost)) => ("a", lost),
+            (Err(lost), Ok(_)) => ("b", lost),
+            both => panic!("{both:?}"),
+        };
+        assert!(matches!(lost, SaveError::BeforeReplace(err)
+            if err.kind() == ErrorKind::AlreadyExists));
+        let saved = Project::open(&folder).unwrap();
+        assert_eq!(saved.maps()[&MapId(1)].name, winner);
+    }
+}
+
 #[cfg(target_os = "linux")]
 #[test]
 fn a_path_that_fits_the_folder_but_not_its_file_leaves_no_folder() {

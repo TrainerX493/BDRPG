@@ -12,7 +12,7 @@ MUTATIONS = [
     ("any project version opens", PROJECT, "if header.project_version != PROJECT_VERSION {", "if header.project_version > PROJECT_VERSION {", 0),
     ("Save As offers to replace an earlier project", PROJECT, "if version < PROJECT_VERSION => {\n            Err(", "if version < 1 => {\n            Err(", 0),
     ("Save As replaces an unreadable file", PROJECT, "Err(problem) => Ok(Some((bytes, problem))),", "Err(_) => Ok(None),", 0),
-    ("a new project may use an existing folder", PROJECT, "if fs::symlink_metadata(directory).is_ok() {", "if false {", 0),
+    ("a new project may use an existing folder", PROJECT, "in_folder(directory, true,", "in_folder(directory, false,", 0),
     ("a new folder isn't synced into its parent", STORAGE, "sync(parent(directory)).err()", "None", 0),
     ("a failed save leaves its new folder", STORAGE, "let _ = fs::remove_dir(directory);", "", 0),
     ("another project's binding is accepted", BINDING, "if !Arc::ptr_eq(&self.owner, owner) {", "if false && !Arc::ptr_eq(&self.owner, owner) {", 0),

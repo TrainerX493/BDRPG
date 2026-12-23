@@ -124,16 +124,18 @@ pub(crate) fn create_snapshot(
     published.unsynced.map_or(Ok(()), Err)
 }
 
-/// Run `save` on `directory`, first making the folder if only its parent exists. A folder made
-/// here goes again if the save fails, and is synced into its parent if the save succeeds.
+/// Run `save` on `directory`, first making the folder if only its parent exists. `fresh` refuses
+/// a folder that exists. A folder made here goes again if the save fails, and is synced into its
+/// parent if the save succeeds.
 pub(crate) fn in_folder<T>(
     directory: &Path,
+    fresh: bool,
     sync: fn(&Path) -> io::Result<()>,
     save: impl FnOnce() -> Result<(T, SaveReport), SaveError>,
 ) -> Result<(T, SaveReport), SaveError> {
     match fs::create_dir(directory) {
         Ok(()) => {}
-        Err(err) if err.kind() == io::ErrorKind::AlreadyExists && directory.is_dir() => {
+        Err(err) if !fresh && err.kind() == io::ErrorKind::AlreadyExists && directory.is_dir() => {
             return save()
         }
         Err(err) => return Err(SaveError::BeforeReplace(err)),
