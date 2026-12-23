@@ -1,0 +1,46 @@
+{
+  "title": "Compare Layers stays open",
+  "base": "master 06ef585",
+  "after": "codex/286-compare-layers-editing f803d5b",
+  "createdAt": "2026-12-23T11:04:04.419982+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "band",
+      "name": "band",
+      "note": "Right after choosing Reference band. The menu used to close; now its band can be typed at once (1280x720, scale 1; Strata, map 1 with map 2 raised by 0.40, dark theme, private Sway with software Vulkan).",
+      "before": "before/band.png",
+      "after": "after/band.png",
+      "beforeSHA256": "9ec6b9ced50b3b887603cc0efc602c8e233648017ac1859b61ada7154ffef5f2",
+      "afterSHA256": "1f06fef91808b46a1eeefad0f83562ff6ad0806dacf455625424a96571656350",
+      "identical": false,
+      "changedPercent": 0.65,
+      "diff": "diff/band.png"
+    },
+    {
+      "id": "band-at-1-5x",
+      "name": "band-at-1-5x",
+      "note": "The same at 1366x768 and scale 1.5.",
+      "before": "before/band-at-1-5x.png",
+      "after": "after/band-at-1-5x.png",
+      "beforeSHA256": "1e6732dd05831dfd7893cc50489e01449c8403ce0bf2b489ca2d5ff5f7d66ebb",
+      "afterSHA256": "6c6da862ab6039910b3820b55982f075937264dc6ecbba8295b7d020bf9b3e89",
+      "identical": false,
+      "changedPercent": 1.84,
+      "diff": "diff/band-at-1-5x.png"
+    },
+    {
+      "id": "closing-click",
+      "name": "closing-click",
+      "note": "Layers was open and the Floor brush active, then one click on the empty cell below the rooms. It used to paint a floor too (Revision 1, Unsaved); now it only closes the menu (1280x720, scale 1).",
+      "before": "before/closing-click.png",
+      "after": "after/closing-click.png",
+      "beforeSHA256": "1c9da74f7b8a3f4e9e9aa4ab319ed02dcd67a6cc465fb869d3990402343dc82b",
+      "afterSHA256": "034b33ae61c9501979aa8e1cae562403b00d18435c4d03f61fd03a76d8ae4819",
+      "identical": false,
+      "changedPercent": 0.2,
+      "diff": "diff/closing-click.png"
+    }
+  ]
+}
