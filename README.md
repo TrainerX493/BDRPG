@@ -21,7 +21,7 @@ The first command creates a directory containing `project.json`. The second sele
 
 ## Explore Lantern Abbey in the native editor
 
-From the repository root on Linux, run these lines together. The generator creates a fresh editable graded-format project, and the [native editor](docs/UI.md#native-editor) opens only if creation succeeds. An existing `target/lantern-abbey` is left untouched; choose a new folder name in both Cargo commands.
+From the repository root on Linux, run these lines together. The generator creates a new project, and the [native editor](docs/UI.md#native-editor) opens only if creation succeeds. An existing `target/lantern-abbey` is left untouched; choose a new folder name in both Cargo commands.
 
 ```sh
 mkdir -p target &&
@@ -58,17 +58,17 @@ mkdir -p target && cargo run --example bridge_project -- target/culvert-crossing
 cargo run --example walk -- project target/culvert-crossing 1 32 33 34 35 36 37 38 39 157 119 118 117 116 115 125 135 145 155
 ```
 
-The walk passes under the bridge at #35, climbs an ordinary ramp from #39 through #157 to #119 (two 0.6 Elevation rises), and crosses back over the same cell at #135. The generator creates a marked editable copy in a fresh folder; it will not replace an existing directory. If it reports that the project was created but parent-folder sync failed, the new copy already exists.
+The walk passes under the bridge at #35, climbs a ramp from #39 through #157 to #119 (two 0.6 Elevation rises), and crosses back over the same cell at #135. The generator needs an unused folder name; it will not replace an existing directory.
 
 To [record the walk](#record-a-first-person-walk), use the **Culvert Crossing project** you just made, not Lantern Abbey:
 
 ```sh
 mkdir -p .evidence &&
 cargo build --release --locked --manifest-path desktop/Cargo.toml &&
-python3 tools/record-tour.py target/culvert-crossing fixtures/bridge-current-tour.json .evidence/bridge-take
+python3 tools/record-tour.py target/culvert-crossing fixtures/bridge-tour.json .evidence/bridge-take
 ```
 
-Open `.evidence/bridge-take/tour.mp4`. The walk starts at #31 and ends at #155. `tests/bridge_current_route.rs` checks the generated map, bidirectional route, side transfer, headroom and marked copy round trip. The previous `fixtures/bridge-tour.json` and `tests/bridge_route.rs` still cover the historical stair fixture, not the current demo.
+Open `.evidence/bridge-take/tour.mp4`. The walk starts at #31 and ends at #155. `tests/bridge_route.rs` checks the generated map, the route both ways, side transfer, headroom and a save round trip.
 
 ## Play the browser workshop
 

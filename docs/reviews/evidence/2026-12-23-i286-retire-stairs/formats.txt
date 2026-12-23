@@ -1,0 +1,18 @@
+before build, after-abbey: exit 1, files unchanged: after-abbey: missing field `cardinal_version` at line 2881 column 5
+before build, after-culvert: exit 1, files unchanged: after-culvert: missing field `cardinal_version` at line 666 column 5
+before build, after-strata: exit 1, files unchanged: after-strata: missing field `cardinal_version` at line 906 column 5
+before build, after-walk-create: exit 1, files unchanged: after-walk-create: missing field `cardinal_version` at line 87 column 5
+after build, before-abbey: exit 1, files unchanged: before-abbey: an earlier version of BDRPG saved this project (version 1); this build opens only version 2
+after build, before-culvert: exit 1, files unchanged: before-culvert: an earlier version of BDRPG saved this project (version 1); this build opens only version 2
+after build, before-strata: exit 1, files unchanged: before-strata: an earlier version of BDRPG saved this project (version 1); this build opens only version 2
+after build, before-walk-create: exit 1, files unchanged: before-walk-create: an earlier version of BDRPG saved this project (version 1); this build opens only version 2
+after build, stairs-abbey: exit 1, files unchanged: stairs-abbey: an earlier version of BDRPG saved this project (version 1); this build opens only version 2
+after build, stairs-culvert: exit 1, files unchanged: stairs-culvert: an earlier version of BDRPG saved this project (version 1); this build opens only version 2
+after build, stairs-strata: exit 1, files unchanged: stairs-strata: an earlier version of BDRPG saved this project (version 1); this build opens only version 2
+Lantern Abbey: same content in both formats
+Culvert Crossing: allocations {'nodes': 157, 'boundaries': 50, 'transitions': 2} -> {'nodes': 157, 'boundaries': 50, 'transitions': None}
+B2F Cistern: allocations {'nodes': 236, 'boundaries': 7, 'transitions': 2} -> {'nodes': 236, 'boundaries': 7, 'transitions': None}
+B1F Gallery: same content in both formats
+Survey Annex: same content in both formats
+Cardinal: same content in both formats
+Archive: same content in both formats

@@ -170,7 +170,7 @@ impl Diagnostics {
         super::header(ui, "Diagnostics", |ui| {
             ui.menu_button("Overlays", |ui| {
                 ui.checkbox(&mut self.show_links, "Links")
-                    .on_hover_text("Links touching this elevation. Cyan lines connect neighbours. Violet arrows show stairs and portals. A link need not be passable.");
+                    .on_hover_text("Links touching this elevation. Cyan lines connect neighbours. Violet arrows show portals. A link need not be passable.");
                 ui.separator();
                 ui.checkbox(&mut self.show_markers, "Markers")
                     .on_hover_text("Show problems from the filtered list on the map.");

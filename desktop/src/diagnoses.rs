@@ -1,6 +1,6 @@
 use crate::elevation::display_elevation;
 use crate::inspect::{representative, Target};
-use bdrpg::dungeon::{Dungeon, EditError, NodeId, TransitionKind};
+use bdrpg::dungeon::{Dungeon, EditError, NodeId};
 use bdrpg::layout::SurfaceRef;
 use bdrpg::navigation::{LinkId, Obstruction};
 use bdrpg::project::MapEditError;
@@ -14,18 +14,14 @@ use std::fmt::Write;
 pub(crate) enum Kind {
     Rejected,
     BlockedLink,
-    InvalidStairRun,
-    AbstractStair,
     ObstructedFloor,
     Start,
 }
 
 impl Kind {
-    pub(crate) const ALL: [Self; 6] = [
+    pub(crate) const ALL: [Self; 4] = [
         Self::Rejected,
         Self::BlockedLink,
-        Self::InvalidStairRun,
-        Self::AbstractStair,
         Self::ObstructedFloor,
         Self::Start,
     ];
@@ -34,8 +30,6 @@ impl Kind {
         match self {
             Self::Rejected => "Rejected edit",
             Self::BlockedLink => "Blocked link",
-            Self::InvalidStairRun => "Invalid stair",
-            Self::AbstractStair => "Abstract stair",
             Self::ObstructedFloor => "No room to stand",
             Self::Start => "Start",
         }
@@ -96,8 +90,6 @@ pub(crate) fn obstacle(map: &Dungeon, cause: Obstruction) -> String {
         Obstruction::GeneratedWall(_) => "Generated wall".into(),
         Obstruction::Surface(SurfaceRef::Floor(id)) => format!("Tile Space #{}", id.0),
         Obstruction::Surface(SurfaceRef::Custom(id)) => format!("Custom surface #{}", id.0),
-        Obstruction::StairTread(id) => format!("Tread of stair #{}", id.0),
-        Obstruction::InvalidStairRun => "an invalid stair".into(),
     }
 }
 
@@ -149,16 +141,6 @@ impl Row {
                     display_elevation(surface.level)
                 )
             }
-            Obstruction::StairTread(id) => {
-                self.relate(Target::Link(id));
-                let stair = map.transitions()[&id];
-                format!("#{} to #{}", stair.from.0, stair.to.0)
-            }
-            Obstruction::InvalidStairRun => {
-                self.detail =
-                    "A straight flight won't fit. Check alignment, length and rise.".into();
-                return;
-            }
         };
         self.detail = format!("Blocked by {what} · {where_at}");
     }
@@ -206,28 +188,18 @@ fn rejected(session: &Session, rejection: Rejection) -> Row {
 
 pub(crate) fn rows(session: &Session) -> Vec<Row> {
     let map = session.map().dungeon();
-    let link_row = |id: LinkId, kind, status: &str, cause| {
+    let blocked_link = |id: LinkId, cause| {
         let link = session.compiled().links()[&id];
         let (name, target) = match id {
             LinkId::Neighbor(from, to) => (format!("#{} to #{}", from.0, to.0), Target::Tile(from)),
-            LinkId::Transition(id) => {
-                let name = match map.transitions()[&id].kind {
-                    TransitionKind::Stair => "stair",
-                    TransitionKind::Portal => "portal",
-                };
-                (format!("{name} #{}", id.0), Target::Link(id))
-            }
+            LinkId::Transition(id) => (format!("portal #{}", id.0), Target::Link(id)),
         };
-        let mut row = Row::new(kind, format!("{status} {name}"), Some(target));
+        let mut row = Row::new(Kind::BlockedLink, format!("Blocked {name}"), Some(target));
         row.link = Some(id);
         row.context = format!("From {}\nTo {}", tile(map, link.from), tile(map, link.to));
         row.relate(Target::Tile(link.from));
         row.relate(Target::Tile(link.to));
-        if let Some(cause) = cause {
-            row.blocked_by(map, cause);
-        } else {
-            row.detail = "No physical flight is enabled. Preview cannot use this stair.".into();
-        }
+        row.blocked_by(map, cause);
         row
     };
 
@@ -257,7 +229,7 @@ pub(crate) fn rows(session: &Session) -> Vec<Row> {
                 row
             }
             Diagnostic::BlockedLink { id, cause, via } => {
-                let mut row = link_row(id, Kind::BlockedLink, "Blocked", Some(cause));
+                let mut row = blocked_link(id, cause);
                 if let Some((edge, gate)) = via {
                     row.relate(Target::Boundary(edge, gate));
                     write!(
@@ -270,13 +242,6 @@ pub(crate) fn rows(session: &Session) -> Vec<Row> {
                 }
                 row
             }
-            Diagnostic::AbstractStair(id) => link_row(id, Kind::AbstractStair, "Abstract", None),
-            Diagnostic::InvalidStairRun(id) => link_row(
-                id,
-                Kind::InvalidStairRun,
-                "Invalid",
-                Some(Obstruction::InvalidStairRun),
-            ),
             Diagnostic::ObstructedFloor(id, cause) => {
                 let mut row = Row::new(
                     Kind::ObstructedFloor,
@@ -293,15 +258,18 @@ pub(crate) fn rows(session: &Session) -> Vec<Row> {
 
 #[cfg(test)]
 pub(crate) fn fixture() -> Dungeon {
-    use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Edit, Transition, TransitionId};
+    use bdrpg::dungeon::{
+        Boundary, BoundaryId, BoundaryKind, Edit, Transition, TransitionId, TransitionKind,
+    };
     use bdrpg::metrics::Dimensions;
 
-    let stair = |id, to| {
+    // Both lead to the start, which has no headroom.
+    let portal = |id| {
         Edit::AddTransition(Transition {
             id: TransitionId(id),
             from: NodeId(31),
-            to: NodeId(to),
-            kind: TransitionKind::Stair,
+            to: NodeId(11),
+            kind: TransitionKind::Portal,
         })
     };
     Dungeon::default()
@@ -324,11 +292,8 @@ pub(crate) fn fixture() -> Dungeon {
                 },
             ),
             Edit::Paint(NodeId(31), Cell::new(3, 1, 0)),
-            Edit::Paint(NodeId(32), Cell::new(4, 2, 4)),
-            Edit::Paint(NodeId(33), Cell::new(5, 1, 4)),
-            stair(61, 32),
-            Edit::SetStairRun(TransitionId(61), true),
-            stair(62, 33),
+            portal(61),
+            portal(62),
         ])
         .unwrap()
 }
@@ -336,7 +301,9 @@ pub(crate) fn fixture() -> Dungeon {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Edit, Transition, TransitionId};
+    use bdrpg::dungeon::{
+        Boundary, BoundaryId, BoundaryKind, Edit, Transition, TransitionId, TransitionKind,
+    };
     use bdrpg::layout::{LayoutEdit, Surface, SurfaceId};
     use bdrpg::metrics::Dimensions;
     use bdrpg::navigation::FollowError;
@@ -383,11 +350,11 @@ mod tests {
         let clear = fixture()
             .edited(&[Edit::Move(NodeId(44), Cell::new(-3, 1, 8))])
             .unwrap();
-        assert_eq!(rows(&open(&dir, clear)), original[1..5]);
+        assert_eq!(rows(&open(&dir, clear)), original[1..3]);
     }
 
     #[test]
-    fn a_narrow_door_and_two_different_stair_problems_clear_without_removing_links() {
+    fn a_narrow_door_and_two_portals_to_a_blocked_floor_clear_without_removing_links() {
         let dir = tempfile::tempdir().unwrap();
         let problems = rows(&open(&dir, fixture()));
         let door = Face(Cell::new(0, 1, 0).edge(Side::East), BoundaryId(57));
@@ -403,27 +370,29 @@ mod tests {
                 .detail
                 .contains("Blocked by Door #57 · (1, 1) to (1, 2), elev. 0"));
         }
-        for (row, kind, id, to) in [
-            (&problems[3], Kind::InvalidStairRun, 61, 32),
-            (&problems[4], Kind::AbstractStair, 62, 33),
-        ] {
-            assert_eq!((row.kind, row.target), (kind, Some(Link(TransitionId(id)))));
-            assert_eq!(row.label, format!("{} #{id}", kind.label()));
-            assert_eq!(row.related, [Tile(NodeId(31)), Tile(NodeId(to))]);
+        for (row, id) in [(&problems[3], 61), (&problems[4], 62)] {
+            assert_eq!(
+                (row.kind, row.target),
+                (Kind::BlockedLink, Some(Link(TransitionId(id))))
+            );
+            assert_eq!(row.label, format!("Blocked portal #{id}"));
+            assert_eq!(row.related, [31, 11, 44].map(|id| Tile(NodeId(id))));
             assert!(row.context.contains("From Tile Space #31"));
-            assert!(row.context.contains(&format!("To Tile Space #{to}")));
+            assert!(row.context.contains("To Tile Space #11"));
         }
-        let fixed = fixture()
-            .edited(&[
-                Edit::SetDimensions(Dimensions::default()),
-                Edit::Move(NodeId(32), Cell::new(3, 3, 4)),
-                Edit::Move(NodeId(33), Cell::new(3, -1, 4)),
-                Edit::SetStairRun(TransitionId(62), true),
-            ])
+        let widened = fixture()
+            .edited(&[Edit::SetDimensions(Dimensions::default())])
             .unwrap();
-        let session = open(&dir, fixed);
+        assert_eq!(
+            rows(&open(&dir, widened.clone())),
+            [&problems[..1], &problems[3..]].concat()
+        );
+        let raised = widened
+            .edited(&[Edit::Move(NodeId(44), Cell::new(-3, 1, 8))])
+            .unwrap();
+        let session = open(&dir, raised);
         assert_eq!(session.compiled().links().len(), 4);
-        assert_eq!(rows(&session), [problems[0].clone(), problems[5].clone()]);
+        assert!(rows(&session).is_empty());
     }
 
     #[test]
@@ -544,7 +513,7 @@ mod tests {
     }
 
     #[test]
-    fn surfaces_treads_and_parallel_portals_never_alias_matching_floor_ids() {
+    fn surfaces_and_parallel_portals_never_alias_matching_floor_ids() {
         let dir = tempfile::tempdir().unwrap();
         let base = Dungeon::default()
             .edited(&[
@@ -596,20 +565,5 @@ mod tests {
             );
             assert!(row.detail.contains("Blocked by Tile Space #9"));
         }
-        let step = base
-            .edited(&[
-                Edit::Move(NodeId(8), Cell::new(1, 0, 1)),
-                Edit::AddTransition(Transition {
-                    id: TransitionId(7),
-                    from: NodeId(7),
-                    to: NodeId(8),
-                    kind: TransitionKind::Stair,
-                }),
-                Edit::SetStairRun(TransitionId(7), true),
-            ])
-            .unwrap();
-        let treads = rows(&open(&dir, step));
-        assert_eq!(treads[0].related, [Tile(NodeId(8)), Link(TransitionId(7))]);
-        assert!(treads[0].detail.contains("Tread of stair #7"));
     }
 }

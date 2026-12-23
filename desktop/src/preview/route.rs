@@ -75,7 +75,6 @@ fn attempt(
         Ok(()) => "moved",
         Err(FollowError::Denied) => "denied",
         Err(FollowError::Blocked(_)) => "blocked",
-        Err(FollowError::AbstractStair) => "abstract_stair",
         Err(e) => return Err(format!("cannot follow the selected link: {e:?}")),
     };
     Ok(Outcome {
@@ -110,8 +109,6 @@ fn obstruction(cause: Obstruction) -> Value {
             "kind": "generated_wall", "endpoints": edge.endpoints(), "level": crate::capture::elevation(edge.level())
         }),
         Obstruction::Surface(owner) => json!({"kind": "surface", "owner": owner}),
-        Obstruction::StairTread(id) => json!({"kind": "stair_tread", "transition_id": id}),
-        Obstruction::InvalidStairRun => json!({"kind": "invalid_stair_run"}),
     }
 }
 
@@ -154,9 +151,7 @@ pub(super) fn run(map: &CompiledMap, script: &str) -> Result<Vec<Step>, String> 
         let (collision, cause) = match traversal {
             None => (None, None),
             Some(Traversal::Walk) => (Some("walk"), None),
-            Some(Traversal::Stair) => (Some("stair"), None),
             Some(Traversal::Portal) => (Some("portal_endpoints"), None),
-            Some(Traversal::AbstractStair) => (Some("abstract_stair"), None),
             Some(Traversal::Blocked(cause)) => (Some("blocked"), Some(obstruction(cause))),
         };
 
@@ -481,7 +476,7 @@ mod tests {
             .all(|f| f.pose.eye == frames[9].pose.eye));
     }
 
-    fn legacy_trace_hash(rows: &[Value]) -> blake3::Hash {
+    fn trace_hash(rows: &[Value]) -> blake3::Hash {
         let mut trace = Vec::new();
         for row in rows {
             let mut row = row.clone();
@@ -495,11 +490,10 @@ mod tests {
     }
 
     #[test]
-    fn plane_camera_leaves_ordinary_step_door_and_stair_tape_bytes_unchanged() {
+    fn ordinary_step_door_and_portal_tape_bytes_stay_unchanged() {
         use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind};
         use bdrpg::spatial::Side;
         let (start, step, door, landing) = (NodeId(1), NodeId(2), NodeId(3), NodeId(4));
-        let flight = TransitionId(1);
         let map = Dungeon::default()
             .edited(&[
                 Edit::Paint(start, Cell::new(0, 1, 0)),
@@ -516,12 +510,11 @@ mod tests {
                     },
                 ),
                 Edit::AddTransition(Transition {
-                    id: flight,
+                    id: TransitionId(1),
                     from: door,
                     to: landing,
-                    kind: TransitionKind::Stair,
+                    kind: TransitionKind::Portal,
                 }),
-                Edit::SetStairRun(flight, true),
                 Edit::AddTransition(Transition {
                     id: TransitionId(2),
                     from: landing,
@@ -540,30 +533,30 @@ mod tests {
         assert_eq!(frames[9].data["verdict"], "moved");
         assert_eq!(frames[18].data["verdict"], "denied");
         assert_eq!(frames[27].data["edge"]["kind"], "door");
-        assert_eq!(frames[54].data["collision"], "stair");
+        assert_eq!(frames[54].data["edge"]["transition_id"], 1);
         assert_eq!(frames[63].data["collision"], "portal_endpoints");
         let mut rows: Vec<_> = frames.into_iter().map(|frame| frame.data).collect();
-        let baseline = legacy_trace_hash(&rows);
+        let baseline = trace_hash(&rows);
         assert_eq!(
             baseline.to_hex().as_str(),
-            "8b5496b09c90c2335dd3ded26dd4116b9e1c2a89871a719f747fd7adc157ce85"
+            "197d74f586d9cf940c0f65119189f3f090a99701fdfab92c3ed69006110740cd"
         );
 
         rows.swap(1, 2);
-        assert_ne!(legacy_trace_hash(&rows), baseline, "sample order");
+        assert_ne!(trace_hash(&rows), baseline, "sample order");
         rows.swap(1, 2);
         let eye = rows[4]["camera"]["eye_m"].as_array_mut().unwrap();
         eye.swap(1, 2);
-        assert_ne!(legacy_trace_hash(&rows), baseline, "coordinate order");
+        assert_ne!(trace_hash(&rows), baseline, "coordinate order");
         let eye = rows[4]["camera"]["eye_m"].as_array_mut().unwrap();
         eye.swap(1, 2);
         let y = eye[1].as_f64().unwrap();
         eye[1] = json!(y + 0.001);
-        assert_ne!(legacy_trace_hash(&rows), baseline, "motion number");
+        assert_ne!(trace_hash(&rows), baseline, "motion number");
     }
 
     #[test]
-    fn plane_camera_preserves_a_step_before_a_marked_run() {
+    fn plane_camera_preserves_a_step_before_a_smooth_run() {
         let middle = Cell {
             x: 0,
             z: -1,
@@ -618,59 +611,6 @@ mod tests {
                 .all(|(a, b)| (a - b).abs() < 1e-12));
         }
         assert_eq!(frames[54].pose.eye, frames[0].pose.eye);
-    }
-
-    #[test]
-    fn stair_needs_a_flight_and_uses_the_maps_dimensions() {
-        let stair = TransitionId(7);
-        let map = archive::map()
-            .edited(&[
-                Edit::SetDimensions(Dimensions {
-                    cell_mm: 3000,
-                    elevation_mm: 125,
-                    eye_mm: 1500,
-                    ..Dimensions::default()
-                }),
-                Edit::Paint(NodeId(6), Cell::new(-1, 1, 4)),
-                Edit::AddTransition(Transition {
-                    id: stair,
-                    from: NodeId(1),
-                    to: NodeId(6),
-                    kind: TransitionKind::Stair,
-                }),
-            ])
-            .unwrap();
-        let script = r#"{"seed":7,"steps":[6]}"#;
-        let both_routes = run(&map.compile(), script).unwrap();
-        assert_eq!(both_routes[9].data["verdict"], "ambiguous");
-        assert_eq!(both_routes[9].data["actor"]["node"], 1);
-        // This replay intentionally isolates the historical transition
-        // from the extra ordinary link present under the new default.
-        let refused = run(&map.compile_with_ordinary_step_mm(250), script).unwrap();
-        assert_eq!(refused[9].data["verdict"], "abstract_stair");
-        assert_eq!(refused[9].data["actor"]["node"], 1);
-        let authored = map.edited(&[Edit::SetStairRun(stair, true)]).unwrap();
-        let built = authored.compile_with_ordinary_step_mm(250);
-        let ordinary = authored.compile();
-        assert_eq!(ordinary.stair_flight(stair), built.stair_flight(stair));
-        let current_frames = run(&ordinary, script).unwrap();
-        assert_eq!(current_frames[1].data["edge"]["transition_id"], 7);
-        assert_eq!(current_frames[9].data["actor"]["node"], 6);
-        let frames = run(&built, script).unwrap();
-        assert_eq!(frames[0].pose.eye, [1.5, 1.5, 4.5]);
-        assert_eq!(frames[1].data["edge"]["transition_id"], 7);
-        assert_eq!(frames[1].data["collision"], "stair");
-        assert!(frames
-            .windows(2)
-            .all(|pair| pair[0].pose.eye[1] <= pair[1].pose.eye[1]));
-        assert!(frames[1].pose.eye[1] > 1.5 && frames[1].pose.eye[1] < 1.75);
-        assert_eq!(frames[1].pose.eye[0], 1.5);
-        assert_eq!(frames[8].pose.eye[1], 2.);
-        let denied = run(&built, r#"{"seed":7,"steps":[{"deny":6}]}"#).unwrap();
-        assert!(denied
-            .iter()
-            .all(|sample| sample.pose.eye == frames[0].pose.eye));
-        assert_eq!(frames[9].pose.eye, [-1.5, 2.0, 4.5]);
     }
 
     #[test]

@@ -461,7 +461,7 @@ impl Walk {
     }
 
     // The marker follows the walk, never the nudge. Finish a step or turn before
-    // nudging at its destination: its path may be a narrow stair.
+    // nudging at its destination: its path may be narrow.
     fn camera(&mut self, now: f64) -> Pose {
         let Some(bump) = self.bump.as_mut().filter(|_| self.motion.is_none()) else {
             return self.pose;
@@ -946,8 +946,7 @@ impl Playback {
                     look: (look::shortest(look.0, turn), look.1),
                     duration: match link {
                         None => TURN,
-                        Some(LinkId::Neighbor(..)) => STEP / speed,
-                        Some(LinkId::Transition(_)) => 0.44 / speed,
+                        Some(_) => STEP / speed,
                     },
                     elapsed: 0.,
                     last_time: None,
@@ -1286,13 +1285,9 @@ fn ordinary_launch_reopens_saved_start_facing() {
     assert!(session.redo());
 
     session.save().unwrap();
-    let saved = read_manifest();
-    assert_eq!(saved["project_version"], original["project_version"]);
-    assert_eq!(
-        saved["maps"][0]["cardinal_version"],
-        original["maps"][0]["cardinal_version"]
-    );
-    assert_eq!(saved["maps"][0]["records"], original["maps"][0]["records"]);
+    let mut expected = original;
+    expected["maps"][0]["records"]["start"]["facing"] = "west".into();
+    assert_eq!(read_manifest(), expected);
 
     let mut reopened = Session::open(directory.path(), Some(map_id)).unwrap();
     assert!(!reopened.can_undo());

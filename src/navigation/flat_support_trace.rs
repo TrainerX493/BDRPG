@@ -447,7 +447,6 @@ fn w600_compiled_outbound_contact_matches_the_locked_case() {
     );
     assert!(!authored.exterior_walls());
     assert!(authored.transitions().is_empty());
-    assert!(authored.stair_runs().is_empty());
     assert!(authored.smooth_uphill_tiles().next().is_none());
     assert_eq!(authored.layout(), &Layout::default());
     let dims = authored.dimensions();
@@ -875,7 +874,6 @@ fn ordinary_step_headroom_matches_fixed_bend_observations() {
         assert!(!authored.exterior_walls());
         assert!(authored.boundaries().is_empty());
         assert!(authored.transitions().is_empty());
-        assert!(authored.stair_runs().is_empty());
         assert!(authored.smooth_uphill_tiles().next().is_none());
 
         let (compiled, trace) = observe(Some(IndexTrace::default()), || authored.compile());
@@ -1096,7 +1094,7 @@ fn ordinary_same_kind_tie_keeps_first_slot_in_both_record_orders() {
         .expect("two ordinary floors and two distinct authored roofs");
     let records = authored.records();
     let mut reversed_records = records.clone();
-    let surfaces = &mut reversed_records.spatial.as_mut().unwrap().layout.surfaces;
+    let surfaces = &mut reversed_records.layout.surfaces;
     assert_eq!(surfaces.as_slice(), &[(NARROW, narrow), (WIDE, wide)]);
     surfaces.reverse();
     assert_eq!(surfaces.as_slice(), &[(WIDE, wide), (NARROW, narrow)]);
@@ -1111,7 +1109,7 @@ fn ordinary_same_kind_tie_keeps_first_slot_in_both_record_orders() {
     // subgrid unit later, the earlier-slot roof now loses the outbound contact
     // comparison; its unchanged far X face still ties for the reverse Walk.
     let mut shifted_records = records.clone();
-    let surfaces = &mut shifted_records.spatial.as_mut().unwrap().layout.surfaces;
+    let surfaces = &mut shifted_records.layout.surfaces;
     assert_eq!(surfaces[0], (NARROW, narrow));
     surfaces[0].1.min[0] = 7;
     let shifted = Dungeon::from_records(&shifted_records).expect("valid shifted roof");

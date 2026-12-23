@@ -33,12 +33,16 @@ fn run() -> Result<(), String> {
                     .add_map(name.into(), map)
                     .map_err(|e| e.to_string())?;
             }
-            std::fs::create_dir(&directory).map_err(|e| format!("{}: {e}", directory.display()))?;
-            project.save(&directory).map_err(|e| e.to_string())?;
+            let report = project
+                .create_new(&directory)
+                .map_err(|e| format!("{}: {e}", directory.display()))?;
             println!(
                 "Created {} with maps 1 (Cardinal) and 2 (Archive)",
                 directory.display()
             );
+            if let Some(err) = report.unsynced {
+                eprintln!("warning: the disk may not hold it yet: {err}");
+            }
             return Ok(());
         }
         #[cfg(not(target_family = "wasm"))]

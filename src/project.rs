@@ -1,28 +1,20 @@
-//! V1 directory projects publish their cardinal maps together in project.json.
-mod graded;
-mod start_facing;
-
+//! Directory projects publish their cardinal maps together in project.json.
 use crate::dungeon::{Dungeon, Edit, EditError, EditOutcome, UndoLog};
 use crate::records::MapRecords;
-use crate::spatial::Side;
-pub use crate::storage::copy::{CopySaveError, SavedCopy};
-use crate::storage::{create_project, create_snapshot, save_atomic, CreateError, SaveError};
-use serde::de::IgnoredAny;
+pub use crate::storage::binding::Binding;
+use crate::storage::{create_snapshot, in_folder, save_atomic, sync_folder, SaveError, SaveReport};
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
 use std::collections::{btree_map::Entry, BTreeMap};
 use std::fmt;
 use std::fs::{self, File, OpenOptions};
-use std::io::{self, BufWriter, Read, Write};
+use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 const MANIFEST: &str = "project.json";
 const FORMAT: &str = "bendy-dungeon-project";
-const PROJECT_VERSION: u32 = 1;
-const CARDINAL_VERSION: u32 = 2;
-const GRADED_VERSION: u32 = 3;
-const COPY_MARKER_V1: &str = "1";
+const PROJECT_VERSION: u32 = 2;
 
 // An optional payload is opaque to the editor. Preserve even numbers outside Rust's numeric range.
 type Metadata = Box<RawValue>;
@@ -44,7 +36,7 @@ pub struct ProjectMap {
     pub name: String,
     dungeon: Dungeon,
     history: UndoLog,
-    metadata: start_facing::MapMetadata,
+    metadata: Metadata,
 }
 
 impl ProjectMap {
@@ -76,15 +68,6 @@ impl ProjectMap {
     ) {
         self.history.retained_snapshots_for_test()
     }
-
-    pub fn start_facing_editable(&self) -> bool {
-        self.metadata.start_facing_editable()
-    }
-
-    fn metadata_for_save(&self) -> serde_json::Result<Metadata> {
-        self.metadata
-            .encoded(self.dungeon.start().zip(self.dungeon.start_facing()))
-    }
 }
 
 #[derive(Default, Debug)]
@@ -92,73 +75,28 @@ pub struct Project {
     maps: BTreeMap<MapId, ProjectMap>,
     last_map_id: u64,
     metadata: Metadata,
-    copy_owner: Arc<()>,
+    owner: Arc<()>,
 }
 
-#[derive(Serialize)]
-struct Manifest<R> {
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Manifest {
     format: String,
     project_version: u32,
     last_map_id: u64,
-    maps: Vec<CardinalMap<R>>,
+    maps: Vec<MapEntry>,
+    #[serde(default)]
     metadata: Metadata,
 }
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct CardinalMap<R> {
+struct MapEntry {
     id: MapId,
     name: String,
-    cardinal_version: u32,
-    records: R,
+    records: MapRecords,
     #[serde(default)]
     metadata: Metadata,
-}
-
-#[derive(Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct CopyManifest<R> {
-    format: String,
-    project_version: u32,
-    last_map_id: u64,
-    maps: Vec<CardinalMap<R>>,
-    #[serde(default)]
-    metadata: Metadata,
-    #[serde(default, deserialize_with = "present_marker")]
-    created_copy: Option<Metadata>,
-}
-
-fn present_marker<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<Metadata>, D::Error> {
-    Metadata::deserialize(d).map(Some)
-}
-
-#[derive(Serialize)]
-#[serde(untagged)]
-enum Canonical {
-    Whole(MapRecords),
-    Graded(graded::Records),
-}
-
-impl Canonical {
-    fn new(dungeon: &Dungeon) -> Self {
-        if dungeon.requires_v3() {
-            Self::Graded(graded::Records(dungeon.records()))
-        } else {
-            Self::Whole(dungeon.records())
-        }
-    }
-
-    fn version(&self) -> u32 {
-        match self {
-            Self::Whole(_) => CARDINAL_VERSION,
-            Self::Graded(_) => GRADED_VERSION,
-        }
-    }
-}
-
-/// Canonical authored records for stable fingerprints, independent of the project envelope.
-pub fn canonical_records(dungeon: &Dungeon) -> impl Serialize {
-    Canonical::new(dungeon)
 }
 
 fn invalid(message: impl Into<String>) -> io::Error {
@@ -184,11 +122,17 @@ fn open_manifest(path: &Path) -> io::Result<File> {
     Ok(file)
 }
 
+fn read_manifest(path: &Path) -> io::Result<(File, Vec<u8>)> {
+    let mut file = open_manifest(path)?;
+    let mut bytes = Vec::new();
+    file.read_to_end(&mut bytes)?;
+    Ok((file, bytes))
+}
+
 /// Why [`Project::edit_map`] made no revision.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum MapEditError {
     UnknownMap(MapId),
-    StartFacingUnavailable,
     Edit(EditError),
 }
 
@@ -196,9 +140,6 @@ impl fmt::Display for MapEditError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::UnknownMap(id) => write!(f, "the project has no map {}", id.0),
-            Self::StartFacingUnavailable => {
-                f.write_str("this map's existing metadata cannot store Start facing")
-            }
             Self::Edit(EditError::IdExhausted) => {
                 f.write_str("the map has no free IDs left (IdExhausted)")
             }
@@ -223,7 +164,7 @@ impl fmt::Display for MapEditError {
 
 impl std::error::Error for MapEditError {}
 
-/// Why a save refuses to replace an existing manifest whose bytes [`Project::open`] rejects.
+/// Why [`Project::open`] rejects a manifest, and why a save refuses to replace one.
 #[derive(Debug)]
 pub enum ManifestProblem {
     /// The file ends before its JSON value does.
@@ -232,8 +173,7 @@ pub enum ManifestProblem {
     InvalidJson(serde_json::Error),
     UnsupportedFormat(String),
     UnsupportedProjectVersion(u32),
-    UnsupportedCardinalVersion(u32),
-    /// Supported versions that [`Project::open`] still rejects, such as a broken record.
+    /// A supported version that breaks a rule of the format, such as a broken record.
     InvalidProject(io::Error),
 }
 
@@ -243,20 +183,37 @@ impl fmt::Display for ManifestProblem {
             Self::Truncated => f.write_str("the file is truncated"),
             Self::InvalidJson(err) => write!(f, "invalid JSON: {err}"),
             Self::UnsupportedFormat(format) => write!(f, "unsupported format {format:?}"),
+            Self::UnsupportedProjectVersion(version) if *version < PROJECT_VERSION => write!(
+                f,
+                "an earlier version of BDRPG saved this project (version {version}); this build opens only version {PROJECT_VERSION}"
+            ),
             Self::UnsupportedProjectVersion(version) => write!(
                 f,
                 "project version {version} is not supported by this build, which reads version {PROJECT_VERSION}"
             ),
-            Self::UnsupportedCardinalVersion(version) => {
-                write!(f, "cardinal map version {version} is not supported by this build")
-            }
             Self::InvalidProject(err) => write!(f, "invalid project: {err}"),
         }
     }
 }
 
-/// A manifest that a save refused to replace. [`Project::save_preserving_unreadable`]
-/// keeps its bytes in a sidecar and then saves.
+impl std::error::Error for ManifestProblem {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::InvalidJson(err) => Some(err),
+            Self::InvalidProject(err) => Some(err),
+            _ => None,
+        }
+    }
+}
+
+impl From<ManifestProblem> for io::Error {
+    fn from(problem: ManifestProblem) -> Self {
+        Self::new(io::ErrorKind::InvalidData, problem)
+    }
+}
+
+/// A manifest that a save refused to replace. [`Project::save_as`] can keep its bytes in a
+/// sidecar and then save.
 #[derive(Debug)]
 pub struct UnreadableManifest {
     pub path: PathBuf,
@@ -271,130 +228,26 @@ impl fmt::Display for UnreadableManifest {
 
 impl std::error::Error for UnreadableManifest {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
-        match &self.problem {
-            ManifestProblem::InvalidJson(err) => Some(err),
-            ManifestProblem::InvalidProject(err) => Some(err),
-            _ => None,
-        }
+        self.problem.source()
     }
 }
 
-enum Destination {
-    Absent,
-    Current,
-    V1(Vec<u8>),
-    Unreadable(Vec<u8>, ManifestProblem),
-}
-
-fn unsupported_cardinal_destination(
-    versions: impl IntoIterator<Item = u32>,
-) -> io::Result<Option<u32>> {
-    let mut unsupported = None;
-    for version in versions {
-        match version {
-            1 | CARDINAL_VERSION => {}
-            GRADED_VERSION => {
-                return Err(io::Error::other(
-                    "this project uses the graded format; choose a separate new folder",
-                ))
-            }
-            _ => {
-                unsupported.get_or_insert(version);
-            }
-        }
-    }
-    Ok(unsupported)
-}
-
-/// Inspect the destination on save so Save As also protects an existing project.
-fn inspect_destination(path: &Path) -> io::Result<Destination> {
-    // Mirror the field order of Manifest and CardinalMap so named and positional
-    // manifests are both understood. Fields not needed here are skipped unparsed.
-    #[derive(Deserialize)]
-    #[allow(dead_code)]
-    struct Versions {
-        format: String,
-        project_version: u32,
-        last_map_id: IgnoredAny,
-        maps: Vec<MapVersion>,
-        #[serde(default)]
-        metadata: Option<IgnoredAny>,
-    }
-    #[derive(Deserialize)]
-    #[allow(dead_code)]
-    struct MapVersion {
-        id: IgnoredAny,
-        name: IgnoredAny,
-        cardinal_version: u32,
-        records: IgnoredAny,
-        #[serde(default)]
-        metadata: Option<IgnoredAny>,
-    }
-    // A later named manifest may change every other field.
-    #[derive(Deserialize)]
-    struct Header {
-        format: String,
-        project_version: u32,
-    }
-    let mut bytes = Vec::new();
-    match open_manifest(path) {
-        Ok(mut file) => file.read_to_end(&mut bytes)?,
-        Err(err) if err.kind() == io::ErrorKind::NotFound => return Ok(Destination::Absent),
+/// Look before replacing, so Save As also protects an existing project. Returns the bytes of a
+/// manifest this build cannot read. One from an earlier version is never replaced.
+fn unreadable_destination(path: &Path) -> io::Result<Option<(Vec<u8>, ManifestProblem)>> {
+    let bytes = match read_manifest(path) {
+        Ok((_, bytes)) => bytes,
+        Err(err) if err.kind() == io::ErrorKind::NotFound => return Ok(None),
         Err(err) => return Err(err),
     };
-    let (format, project_version, maps) = match serde_json::from_slice::<Versions>(&bytes) {
-        Ok(v) => (v.format, v.project_version, v.maps),
-        Err(err) if err.is_eof() => {
-            return Ok(Destination::Unreadable(bytes, ManifestProblem::Truncated))
+    match Project::decode(&bytes) {
+        Ok(_) => Ok(None),
+        Err(ManifestProblem::UnsupportedProjectVersion(version)) if version < PROJECT_VERSION => {
+            Err(io::Error::other(
+                "this folder holds a project saved by an earlier version of BDRPG; choose another folder",
+            ))
         }
-        Err(err) => match serde_json::from_slice::<Header>(&bytes) {
-            Ok(h) if h.format != FORMAT || h.project_version != PROJECT_VERSION => {
-                (h.format, h.project_version, Vec::new())
-            }
-            _ => {
-                return Ok(Destination::Unreadable(
-                    bytes,
-                    ManifestProblem::InvalidJson(err),
-                ))
-            }
-        },
-    };
-    let problem = if format != FORMAT {
-        ManifestProblem::UnsupportedFormat(format)
-    } else if project_version != PROJECT_VERSION {
-        ManifestProblem::UnsupportedProjectVersion(project_version)
-    } else if let Some(version) =
-        unsupported_cardinal_destination(maps.iter().map(|map| map.cardinal_version))?
-    {
-        ManifestProblem::UnsupportedCardinalVersion(version)
-    } else if let Err(err) = Project::decode(&bytes) {
-        ManifestProblem::InvalidProject(err)
-    } else if maps.iter().all(|m| m.cardinal_version == CARDINAL_VERSION) {
-        return Ok(Destination::Current);
-    } else {
-        return Ok(Destination::V1(bytes));
-    };
-    Ok(Destination::Unreadable(bytes, problem))
-}
-
-fn backup_before_migration(directory: &Path, original: &[u8]) -> io::Result<()> {
-    let backup = directory.join("project.pre-v2.json");
-    match create_snapshot(&backup, |out| out.write_all(original)) {
-        Ok(()) => Ok(()),
-        Err(err) if err.kind() == io::ErrorKind::AlreadyExists => {
-            let mut previous = Vec::new();
-            open_manifest(&backup)?.read_to_end(&mut previous)?;
-            if previous != original {
-                return Err(invalid(
-                    "existing migration backup differs from project.json",
-                ));
-            }
-            // A previous backup publication might have failed during directory sync.
-            #[cfg(unix)]
-            File::open(directory)?.sync_all()?;
-            Ok(())
-        }
-        result => result,
+        Err(problem) => Ok(Some((bytes, problem))),
     }
 }
 
@@ -413,80 +266,30 @@ fn preserve_unreadable(directory: &Path, original: &[u8]) -> io::Result<PathBuf>
 }
 
 impl Project {
-    /// Describes the current maps, not the version of a file on disk.
-    pub fn requires_v3(&self) -> bool {
-        self.maps.values().any(|map| map.dungeon.requires_v3())
-    }
-
-    /// Publish a complete project in a new directory without touching any existing project.
-    pub fn create_new(&self, directory: &Path) -> Result<(), CreateError> {
-        create_project(directory, |out| {
-            let file = Manifest {
-                format: FORMAT.into(),
-                project_version: PROJECT_VERSION,
-                last_map_id: self.last_map_id,
-                metadata: self.metadata.clone(),
-                maps: self
-                    .maps
-                    .iter()
-                    .map(|(&id, map)| {
-                        let records = Canonical::new(&map.dungeon);
-                        Ok(CardinalMap {
-                            id,
-                            name: map.name.clone(),
-                            cardinal_version: records.version(),
-                            records,
-                            metadata: map.metadata_for_save()?,
-                        })
-                    })
-                    .collect::<serde_json::Result<_>>()?,
-            };
-            let mut writer = BufWriter::new(out);
-            serde_json::to_writer_pretty(&mut writer, &file)?;
-            writer.write_all(b"\n")?;
-            writer.flush()
+    /// Save to a new folder. Its parent must exist, and nothing may use its name.
+    pub fn create_new(&self, directory: &Path) -> Result<SaveReport, SaveError> {
+        in_folder(directory, true, sync_folder, || {
+            self.publish(directory, false)
         })
+        .map(|(_, report)| report)
     }
 
-    /// Publish an editable v3 copy only at a fresh directory. A warning means it exists.
-    pub fn create_graded_copy(
-        &self,
-        directory: &Path,
-    ) -> io::Result<(SavedCopy, Option<io::Error>)> {
-        SavedCopy::create(directory, self.marked_bytes()?, &self.copy_owner)
-    }
-
-    /// Save only to the marked copy the caller opened or created. A warning means it was saved.
-    pub fn save_inside_copy(
-        &self,
-        copy: &mut SavedCopy,
-    ) -> Result<Option<io::Error>, CopySaveError> {
-        copy.save(&self.copy_owner, || self.marked_bytes())
-    }
-
-    fn marked_bytes(&self) -> io::Result<Vec<u8>> {
-        if self.maps.is_empty() {
-            return Err(invalid("a graded copy must contain at least one map"));
-        }
-        let manifest = CopyManifest {
+    fn encode(&self) -> io::Result<Vec<u8>> {
+        let manifest = Manifest {
             format: FORMAT.into(),
             project_version: PROJECT_VERSION,
             last_map_id: self.last_map_id,
             maps: self
                 .maps
                 .iter()
-                .map(|(&id, map)| {
-                    Ok(CardinalMap {
-                        id,
-                        name: map.name.clone(),
-                        cardinal_version: GRADED_VERSION,
-                        records: graded::Records(map.dungeon.records()),
-                        metadata: map.metadata_for_save()?,
-                    })
+                .map(|(&id, map)| MapEntry {
+                    id,
+                    name: map.name.clone(),
+                    records: map.dungeon.records(),
+                    metadata: map.metadata.clone(),
                 })
-                .collect::<serde_json::Result<_>>()?,
+                .collect(),
             metadata: self.metadata.clone(),
-            created_copy: Some(RawValue::from_string(COPY_MARKER_V1.into())?),
         };
         let mut bytes = serde_json::to_vec_pretty(&manifest)?;
         bytes.push(b'\n');
@@ -507,7 +310,7 @@ impl Project {
             id,
             ProjectMap {
                 name,
-                metadata: start_facing::MapMetadata::new(Metadata::default(), dungeon.start()),
+                metadata: Metadata::default(),
                 dungeon,
                 history: UndoLog::default(),
             },
@@ -537,13 +340,6 @@ impl Project {
         edits: &[Edit],
     ) -> Result<EditOutcome, MapEditError> {
         let map = self.maps.get_mut(&id).ok_or(MapEditError::UnknownMap(id))?;
-        if edits
-            .iter()
-            .any(|edit| matches!(edit, Edit::SetStartFacing(_, _)))
-            && !map.start_facing_editable()
-        {
-            return Err(MapEditError::StartFacingUnavailable);
-        }
         map.history
             .commit(&mut map.dungeon, edits)
             .map_err(MapEditError::Edit)
@@ -563,92 +359,57 @@ impl Project {
 
     /// Validate all maps before publishing a project to the caller.
     pub fn open(directory: &Path) -> io::Result<Self> {
-        Self::open_with_source(directory).map(|(project, _)| project)
+        let (_, bytes) = read_manifest(&directory.join(MANIFEST))?;
+        Ok(Self::decode(&bytes)?)
     }
 
-    /// Also report whether this manifest contained a cardinal v3 map.
-    pub fn open_with_source(directory: &Path) -> io::Result<(Self, bool)> {
-        let mut bytes = Vec::new();
-        open_manifest(&directory.join(MANIFEST))?.read_to_end(&mut bytes)?;
-        Self::decode(&bytes)
+    /// Open a project to edit, with what [`Project::save_bound`] needs to save over it.
+    pub fn open_bound(directory: &Path) -> io::Result<(Self, Binding)> {
+        let owner = Arc::new(());
+        let binding = Binding::open(directory, &owner, || {
+            read_manifest(&directory.join(MANIFEST))
+        })?;
+        let mut project = Self::decode(binding.bytes())?;
+        project.owner = owner;
+        Ok((project, binding))
     }
 
-    /// Open a validated project and bind saving only if its manifest is a marked v3 copy.
-    pub fn open_with_copy(directory: &Path) -> io::Result<(Self, bool, Option<SavedCopy>)> {
-        let directory_fd = SavedCopy::read_directory(directory);
-        let mut file = open_manifest(&directory.join(MANIFEST))?;
-        let mut bytes = Vec::new();
-        file.read_to_end(&mut bytes)?;
-        let (project, has_v3, marked) = Self::decode_with_marker(&bytes)?;
-        let copy = if marked {
-            directory_fd
-                .and_then(|d| SavedCopy::bind(directory, d, file, bytes, &project.copy_owner))
-        } else {
-            None
-        };
-        Ok((project, has_v3, copy))
-    }
-
-    fn decode(bytes: &[u8]) -> io::Result<(Self, bool)> {
-        Self::decode_with_marker(bytes).map(|(project, has_v3, _)| (project, has_v3))
-    }
-
-    fn decode_with_marker(bytes: &[u8]) -> io::Result<(Self, bool, bool)> {
-        let file: CopyManifest<&RawValue> = serde_json::from_slice(bytes)?;
-        if file.format != FORMAT || file.project_version != PROJECT_VERSION {
-            return Err(invalid(format!(
-                "unsupported project format {:?} version {}",
-                file.format, file.project_version
-            )));
+    fn decode(bytes: &[u8]) -> Result<Self, ManifestProblem> {
+        // Another version may change every other field.
+        #[derive(Deserialize)]
+        struct Header {
+            format: String,
+            project_version: u32,
         }
-        let source_has_v3 = file
-            .maps
-            .iter()
-            .any(|m| m.cardinal_version == GRADED_VERSION);
-        if file.created_copy.is_some() {
-            if !source_has_v3 {
-                return Err(invalid("created_copy requires cardinal v3 maps"));
+        let header: Header = serde_json::from_slice(bytes).map_err(|err| {
+            if err.is_eof() {
+                ManifestProblem::Truncated
+            } else {
+                ManifestProblem::InvalidJson(err)
             }
-            if bytes.iter().find(|byte| !byte.is_ascii_whitespace()) != Some(&b'{') {
-                return Err(invalid("created_copy must be a named project field"));
-            }
+        })?;
+        if header.format != FORMAT {
+            return Err(ManifestProblem::UnsupportedFormat(header.format));
         }
-        let marked = source_has_v3
-            && file
-                .maps
-                .iter()
-                .all(|m| m.cardinal_version == GRADED_VERSION)
-            && file
-                .created_copy
-                .as_ref()
-                .is_some_and(|m| m.get() == COPY_MARKER_V1);
+        if header.project_version != PROJECT_VERSION {
+            return Err(ManifestProblem::UnsupportedProjectVersion(
+                header.project_version,
+            ));
+        }
+        serde_json::from_slice(bytes)
+            .map_err(io::Error::from)
+            .and_then(Self::from_manifest)
+            .map_err(ManifestProblem::InvalidProject)
+    }
+
+    fn from_manifest(file: Manifest) -> io::Result<Self> {
         let mut project = Self {
             maps: BTreeMap::new(),
             last_map_id: file.last_map_id,
             metadata: file.metadata,
-            copy_owner: Arc::new(()),
+            owner: Arc::new(()),
         };
         for map in file.maps {
-            let records = match map.cardinal_version {
-                GRADED_VERSION => serde_json::from_str::<graded::Records>(map.records.get())?.0,
-                1 | CARDINAL_VERSION => serde_json::from_str::<MapRecords>(map.records.get())?,
-                version => {
-                    return Err(invalid(format!(
-                        "map {}: unsupported cardinal version {version}",
-                        map.id.0
-                    )))
-                }
-            };
-            let problem = match (map.cardinal_version, records.spatial.is_some()) {
-                (CARDINAL_VERSION, false) => Some(format!(
-                    "cardinal version {CARDINAL_VERSION} is missing its `spatial` records"
-                )),
-                (1, true) => Some("cardinal version 1 does not allow `spatial` records".into()),
-                _ => None,
-            };
-            if let Some(problem) = problem {
-                return Err(invalid(format!("map {}: {problem}", map.id.0)));
-            }
             if map.id.0 == 0 || map.id.0 > project.last_map_id {
                 return Err(invalid(format!(
                     "map ID {} outside allocated range",
@@ -658,112 +419,69 @@ impl Project {
             let Entry::Vacant(slot) = project.maps.entry(map.id) else {
                 return Err(invalid(format!("duplicate map ID {}", map.id.0)));
             };
-            let mut dungeon = Dungeon::from_records(&records)
+            let dungeon = Dungeon::from_records(&map.records)
                 .map_err(|err| invalid(format!("map {}: {err:?}", map.id.0)))?;
-            let metadata = start_facing::MapMetadata::new(map.metadata, dungeon.start());
-            if let Some(start) = dungeon.start() {
-                let facing = metadata.facing(start);
-                if facing != Side::North {
-                    dungeon = dungeon
-                        .edited(&[Edit::SetStartFacing(start, facing)])
-                        .map_err(|err| invalid(format!("map {}: {err:?}", map.id.0)))?;
-                }
-            }
             slot.insert(ProjectMap {
                 name: map.name,
                 dungeon,
                 history: UndoLog::default(),
-                metadata,
+                metadata: map.metadata,
             });
         }
-        Ok((project, source_has_v3, marked))
+        Ok(project)
     }
 
     /// Atomically replace the manifest inside an existing project directory.
     /// A manifest this build cannot read is left in place and reported as
     /// [`SaveError::Unreadable`].
-    pub fn save(&self, directory: &Path) -> Result<(), SaveError> {
-        self.save_to(directory, false).map(drop)
+    pub fn save(&self, directory: &Path) -> Result<SaveReport, SaveError> {
+        self.publish(directory, false).map(|(_, report)| report)
     }
 
-    /// Save, first publishing an unreadable manifest's bytes unchanged to the first
-    /// free `project.unreadable-N.json` and returning that path. If the sidecar
-    /// cannot be published and synced, nothing is replaced. The sidecar stays if the
-    /// save that follows fails, so a retry adds another. A readable manifest is saved
-    /// over normally and returns `None`.
-    pub fn save_preserving_unreadable(
+    /// Save as [`Project::save`] does, and bind to the new file. The folder is made if its
+    /// parent exists. `keep_unreadable` first
+    /// publishes an unreadable manifest's bytes unchanged to the first free
+    /// `project.unreadable-N.json`. If the sidecar cannot be published and synced, nothing is
+    /// replaced. The sidecar stays if the save that follows fails, so a retry adds another.
+    pub fn save_as(
         &self,
         directory: &Path,
-    ) -> Result<Option<PathBuf>, SaveError> {
-        self.save_to(directory, true)
+        keep_unreadable: bool,
+    ) -> Result<(Binding, SaveReport), SaveError> {
+        in_folder(directory, false, sync_folder, || {
+            self.publish(directory, keep_unreadable)
+        })
     }
 
-    fn save_to(&self, directory: &Path, preserve: bool) -> Result<Option<PathBuf>, SaveError> {
+    fn publish(
+        &self,
+        directory: &Path,
+        keep_unreadable: bool,
+    ) -> Result<(Binding, SaveReport), SaveError> {
         let path = directory.join(MANIFEST);
-        let sidecar = match inspect_destination(&path).map_err(SaveError::BeforeReplace)? {
-            Destination::Absent | Destination::Current => None,
-            Destination::V1(original) => {
-                backup_before_migration(directory, &original).map_err(SaveError::BeforeReplace)?;
-                None
-            }
-            Destination::Unreadable(original, _) if preserve => {
+        let kept = match unreadable_destination(&path).map_err(SaveError::BeforeReplace)? {
+            None => None,
+            Some((original, _)) if keep_unreadable => {
                 Some(preserve_unreadable(directory, &original).map_err(SaveError::BeforeReplace)?)
             }
-            Destination::Unreadable(_, problem) => {
+            Some((_, problem)) => {
                 return Err(SaveError::Unreadable(UnreadableManifest { path, problem }))
             }
         };
-        save_atomic(&path, |out| {
-            let file = Manifest {
-                format: FORMAT.into(),
-                project_version: PROJECT_VERSION,
-                last_map_id: self.last_map_id,
-                metadata: self.metadata.clone(),
-                maps: self
-                    .maps
-                    .iter()
-                    .map(|(&id, map)| {
-                        Ok(CardinalMap {
-                            id,
-                            name: map.name.clone(),
-                            cardinal_version: CARDINAL_VERSION,
-                            records: map.dungeon.records(),
-                            metadata: map.metadata_for_save()?,
-                        })
-                    })
-                    .collect::<serde_json::Result<_>>()?,
-            };
-            let mut writer = BufWriter::new(out);
-            serde_json::to_writer_pretty(&mut writer, &file)?;
-            writer.write_all(b"\n")?;
-            writer.flush()
-        })?;
-        Ok(sidecar)
-    }
-}
-
-#[cfg(test)]
-mod destination_version_tests {
-    use super::unsupported_cardinal_destination;
-
-    #[test]
-    fn graded_versions_require_a_separate_new_folder() {
-        for versions in [&[3][..], &[2, 3], &[3, 2], &[1, 3], &[4, 3]] {
-            let error = unsupported_cardinal_destination(versions.iter().copied()).unwrap_err();
-            assert_eq!(error.kind(), std::io::ErrorKind::Other);
-            assert!(
-                error.to_string().contains("choose a separate new folder"),
-                "{versions:?}: {error}"
-            );
-        }
+        let bytes = self.encode().map_err(SaveError::BeforeReplace)?;
+        let mut published =
+            save_atomic(&path, |out| out.write_all(&bytes)).map_err(SaveError::BeforeReplace)?;
+        let report = SaveReport {
+            kept,
+            unsynced: published.unsynced.take(),
+        };
+        let binding = Binding::published(directory, &self.owner, published, bytes);
+        Ok((binding, report))
     }
 
-    #[test]
-    fn known_older_and_unknown_versions_keep_their_classification() {
-        assert_eq!(unsupported_cardinal_destination([1, 2]).unwrap(), None);
-        assert_eq!(
-            unsupported_cardinal_destination([2, 4, 5]).unwrap(),
-            Some(4)
-        );
+    /// Save over the file this project was opened from or last saved as. If anything else
+    /// changed that file or its folder, nothing is written ([`SaveError::Changed`]).
+    pub fn save_bound(&self, binding: &mut Binding) -> Result<SaveReport, SaveError> {
+        binding.save(&self.owner, || self.encode())
     }
 }

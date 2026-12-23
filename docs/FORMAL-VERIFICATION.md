@@ -179,7 +179,7 @@ The comparison tests the model against the kernel only as far as the two describ
 - **IDs.** A `NodeId(u64)` becomes its integer as a `Nat`. `NodeId`s are equal exactly when their integers are, and `same_eq` proves `same` is `Nat` equality.
 - **Nodes.** A map keys floors by `NodeId`, so its nodes are distinct. The model allows repeated nodes but receives none.
 - **Links.** Each transition becomes the link `(from, to)`; its ID and kind are dropped. Two transitions with the same ends become two equal links, so the comparison counts them.
-- **Erase.** `Erase(x)` removes floor `x` and keeps the transitions whose `from` and `to` both differ from `x`, as `erase` does. It also vacates the cell's boundaries, removes layout anchors, stair runs and the start; the model has none of these and the harness does not compare them.
+- **Erase.** `Erase(x)` removes floor `x` and keeps the transitions whose `from` and `to` both differ from `x`, as `erase` does. It also vacates the cell's boundaries, removes layout anchors, Smooth uphill and the start; the model has none of these and the harness does not compare them.
 - **Absent IDs.** Rust rejects erasing an absent node with `MissingNode` and keeps the map. For a well-formed graph and an absent ID, `erase` changes nothing, so the harness compares the unchanged map.
 - **Derived links.** A compiled map also links adjacent floors and doors. The model does not cover them. The generator keeps floors apart, and the harness checks that the compiled revision holds no other links.
 
@@ -188,7 +188,7 @@ The comparison tests the model against the kernel only as far as the two describ
 - **Formal proof.** A and B hold for the model for every graph and every ID, and the meaning laws hold for the helpers. B fixes membership, not multiplicity; the random comparison and the kernel test check repeated links as multisets. None of this says anything about Rust.
 - **Tested.** On 10,000 random graphs from two seeds, Rust's `Erase` and the model's `erase` leave the same nodes and links. The Rust test checks the first 1,000 graphs of seed 26 against `erase` restated in Rust as an exact multiset. This is empirical evidence about those inputs. Bend's answers come from its JavaScript runtime evaluating the model, a path the kernel verdict does not cover.
 - **Trusted.** Bend's front end and runtime, the kernel, Lean and the C compiler above, the generator, the harness's parsing and comparison, and the correspondence argued under [Model and kernel](#model-and-kernel).
-- **Not established.** That Rust's `Erase` satisfies A and B outside the generated shape: adjacent floors with their neighbor and door links, stair transitions, edit histories, maps above 6 floors or IDs above 4,999. That Rust's other edits preserve reference integrity. Nothing is checked exhaustively.
+- **Not established.** That Rust's `Erase` satisfies A and B outside the generated shape: adjacent floors with their neighbor and door links, edit histories, maps above 6 floors or IDs above 4,999. That Rust's other edits preserve reference integrity. Nothing is checked exhaustively.
 
 ### Gate step 5 decision
 
@@ -269,7 +269,7 @@ Choosing “Blocked #21 to #22” and inspecting Tile Space #22 must not silentl
 
 The [proof](../verification/diagnostic-identity/proof.bend) relates filtered indexing to counting visible predecessors, and typed identities to codes that preserve both endpoints. Three ordered searches (exact, subject, related) give the earliest positive maximum in the specification. Reconstructing the per-map choices from earlier facts gives the same recall even after a filter hides a choice, a revision changes and changes back, or a refusal leaves the display untouched. Induction on the remaining entries gives the whole list of observations, including empty histories and duplicate keys. A key need not distinguish identical occurrences.
 
-[Replay and controls](reviews/evidence/2026-12-14-i96-diagnostic-proof/) checked the exact declaration with Bend 2.0.40 and a fresh BendTT kernel. A [finite control](reviews/evidence/2026-12-14-i96-journal/CHECK.md) also shows why both definitions matter: if both forget the destination, they agree on the wrong row at entry 8. The proof equates two Bend definitions. It assumes the supplied catalogues and choices; it does not certify their production, Rust's filter-only shortcut, desktop input, edits or the separate transaction study. The [checker trust limits](#trust) still apply.
+[Replay and controls](reviews/evidence/2026-12-14-i96-diagnostic-proof/) checked the exact declaration with Bend 2.0.40 and a fresh BendTT kernel. A [finite control](reviews/evidence/2026-12-14-i96-journal/CHECK.md) also shows why both definitions matter: if both forget the destination, they agree on the wrong row at entry 8. The proof equates two Bend definitions. It assumes the supplied catalogues and choices; it does not certify their production, Rust's filter-only shortcut, desktop input, edits or the separate transaction study. Its `InvalidStairRun` and `AbstractStair` labels are historical: Rust no longer reports either finding ([#286](https://github.com/TrainerX493/BDRPG/issues/286)). The [checker trust limits](#trust) still apply.
 
 ## First contact
 

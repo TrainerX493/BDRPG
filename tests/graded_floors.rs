@@ -2,8 +2,7 @@
 #![cfg(not(target_family = "wasm"))]
 
 use bdrpg::dungeon::{
-    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, History, NodeId, Transition,
-    TransitionId, TransitionKind,
+    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, History, NodeId,
 };
 use bdrpg::layout::{LayoutEdit, Surface, SurfaceId, SurfaceRef};
 use bdrpg::metrics::Dimensions;
@@ -61,7 +60,7 @@ fn one_move_per_real_tile_space_with_exact_tenths() {
 }
 
 #[test]
-fn entered_tenths_do_not_round_to_the_canvas_band_or_change_old_wire_values() {
+fn entered_tenths_do_not_round_to_the_canvas_band() {
     for (entry, ticks, band) in [
         ("-12.0", -120, -12),
         ("-1.5", -15, -2),
@@ -81,17 +80,10 @@ fn entered_tenths_do_not_round_to_the_canvas_band_or_change_old_wire_values() {
         let e = Elevation::from_level(level);
         assert_eq!(e.tenths(), i32::from(level) * 10);
         assert_eq!(e.whole_level(), Some(level));
-        assert_eq!(serde_json::to_string(&e).unwrap(), level.to_string());
-        assert_eq!(
-            serde_json::from_str::<Elevation>(&level.to_string()).unwrap(),
-            e
-        );
     }
     for text in ["-32768.1", "32767.1", "1.25", "1e1", "nan"] {
         assert!(text.parse::<Elevation>().is_err(), "{text}");
     }
-    assert!(serde_json::from_str::<Elevation>("0.1").is_err());
-    assert!(serde_json::to_string(&cell(0, 0, 1)).is_err());
 }
 
 #[test]
@@ -313,7 +305,7 @@ fn the_upper_lintel_grazes_a_ramp_at_full_height_and_blocks_one_mm_short() {
 }
 
 #[test]
-fn a_steep_request_and_an_existing_flight_keep_their_old_behavior() {
+fn a_rise_steeper_than_the_ramp_limit_stays_a_step() {
     let base = three_floors()
         .edited(&[Edit::SetSmoothUphill(A, true)])
         .unwrap();
@@ -352,30 +344,6 @@ fn a_steep_request_and_an_existing_flight_keep_their_old_behavior() {
         Some(&Traversal::Walk)
     );
     assert!(steep.ramps().is_empty());
-
-    let id = TransitionId(1);
-    let legacy = base
-        .edited(&[
-            Edit::AddTransition(Transition {
-                id,
-                from: B,
-                to: A,
-                kind: TransitionKind::Stair,
-            }),
-            Edit::SetStairRun(id, true),
-        ])
-        .unwrap()
-        .compile();
-    assert_eq!(
-        legacy.smooth_uphill_status(A),
-        Some(SmoothUphillStatus::LegacyFlight)
-    );
-    assert_eq!(
-        legacy.traversal(LinkId::Transition(id)),
-        Some(&Traversal::Stair)
-    );
-    assert!(legacy.ramps().is_empty());
-    assert!(legacy.walk_route(LinkId::Transition(id)).is_none());
 }
 
 #[test]
@@ -447,23 +415,17 @@ fn smooth_is_an_undoable_floor_preference_not_a_second_identity() {
             ])
             .unwrap(),
     );
-    assert!(!history.map().requires_v3());
     history.commit(&[Edit::SetSmoothUphill(A, true)]).unwrap();
-    assert!(history.map().requires_v3());
     let record = history.map().records();
-    assert_eq!(record.spatial.as_ref().unwrap().smooth_uphill, [A]);
+    assert_eq!(record.smooth_uphill, [A]);
     assert_eq!(Dungeon::from_records(&record).unwrap(), *history.map());
-    assert!(
-        serde_json::to_vec(&record).is_err(),
-        "legacy serialization cannot discard the checkbox"
-    );
     let mut bad = record;
-    bad.spatial.as_mut().unwrap().smooth_uphill.push(A);
+    bad.smooth_uphill.push(A);
     assert_eq!(
         Dungeon::from_records(&bad),
         Err(EditError::DuplicateSmoothUphill(A))
     );
-    bad.spatial.as_mut().unwrap().smooth_uphill = vec![C];
+    bad.smooth_uphill = vec![C];
     assert_eq!(Dungeon::from_records(&bad), Err(EditError::MissingNode(C)));
     history
         .commit(&[Edit::Move(A, Cell::new(1, 0, 0))])
@@ -471,7 +433,6 @@ fn smooth_is_an_undoable_floor_preference_not_a_second_identity() {
     assert!(history.map().smooth_uphill(A));
     history.commit(&[Edit::Erase(A)]).unwrap();
     assert!(!history.map().smooth_uphill(A));
-    assert!(!history.map().requires_v3());
     assert!(history.undo());
     assert!(history.map().smooth_uphill(A));
     assert!(history.redo());
@@ -643,23 +604,6 @@ fn stepped_fronts_belong_only_to_unambiguous_ordinary_rises() {
             Some(Traversal::Blocked(_))
         ));
         assert_eq!(map.step_risers(), &[front], "{heights:?}");
-    }
-    let id = TransitionId(11);
-    let legacy_floors = base
-        .edited(&[
-            Edit::AddTransition(Transition {
-                id,
-                from: B,
-                to: A,
-                kind: TransitionKind::Stair,
-            }),
-            Edit::SetStairRun(id, true),
-        ])
-        .unwrap();
-    let wall = Edit::SetBoundary(B, Side::South, boundary(BoundaryKind::Wall));
-    let walled = legacy_floors.edited(&[wall]).unwrap();
-    for legacy in [legacy_floors, walled] {
-        assert_eq!(legacy.compile().step_risers(), &[second]);
     }
     let obstructed = base
         .edited(&[Edit::Paint(extra, cell(0, 2, 72))])

@@ -2,7 +2,7 @@
 //! that collision, clearance and saved maps use never change.
 use super::{ascent_axis, Plane, Profile};
 use bdrpg::dungeon::{BoundaryKind, NodeId};
-use bdrpg::navigation::{Block, CompiledMap, LinkId, Ramp, StairFlight, Travel, Traversal};
+use bdrpg::navigation::{Block, CompiledMap, LinkId, Travel, Traversal};
 use bdrpg::spatial::{Cell, Edge, Side};
 use std::collections::{BTreeMap, HashMap};
 
@@ -92,67 +92,46 @@ pub(super) fn flanks(axis: usize) -> [Side; 2] {
 
 /// Every wall and door within reach of the eye, in meters, with a shape other
 /// than its compiled box. Walls farther away may be left out.
-pub(super) fn slopes(
-    map: &CompiledMap,
-    flights: &[&StairFlight],
-    eye: [f64; 3],
-    reach: f64,
-) -> Slopes {
-    let mut slopes = ramp_sides(map, flights, eye, reach);
-    stepped_crests(map, flights, &mut slopes);
+pub(super) fn slopes(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
+    let mut slopes = ramp_sides(map, eye, reach);
+    stepped_crests(map, &mut slopes);
     slopes
 }
 
-/// The ramps close enough for the eye to see a wall or a floor beside them.
-fn ramps_within(map: &CompiledMap, eye: [f64; 3], reach: f64) -> impl Iterator<Item = &Ramp> {
-    // Two more cells keep both floors of every edge within reach.
-    let reach = reach + 2. * map.dimensions().cell_meters();
-    map.ramps().values().filter(move |ramp| {
-        let Block { min, max } = ramp.bounds;
-        [0, 2]
-            .into_iter()
-            .all(|axis| min[axis] <= eye[axis] + reach && max[axis] >= eye[axis] - reach)
-    })
-}
-
-/// Note a ramp's rise between its tiles' centers, in meters, on both tiles.
-fn add_rises(floors: &mut SlopedFloors, ramp: &Ramp, ends: [[f64; 3]; 2]) {
-    let (axis, positive) = ascent_axis(ramp.ascent);
-    let half = (ends[1][1] - ends[0][1]) * 0.5;
-    // A tile has ramps on one axis at most; crossing ones aren't inferred.
-    floors.entry(ramp.from).or_insert((axis, [0.; 2])).1[usize::from(positive)] = half;
-    floors.entry(ramp.to).or_insert((axis, [0.; 2])).1[usize::from(!positive)] = -half;
-}
-
-/// Every floor within reach that a ramp slopes.
+/// Every floor that a ramp slopes, close enough for the eye to see a wall or a
+/// floor beside it.
 pub(super) fn sloped_floors(map: &CompiledMap, eye: [f64; 3], reach: f64) -> SlopedFloors {
+    let dims = map.dimensions();
+    // Two more cells keep both floors of every edge within reach.
+    let reach = reach + 2. * dims.cell_meters();
     let mut floors = SlopedFloors::new();
-    for ramp in ramps_within(map, eye, reach) {
-        let ends = [ramp.from, ramp.to].map(|id| map.dimensions().center(map.floors()[&id]));
-        add_rises(&mut floors, ramp, ends);
+    for ramp in map.ramps().values() {
+        let Block { min, max } = ramp.bounds;
+        if [0, 2]
+            .into_iter()
+            .any(|axis| min[axis] > eye[axis] + reach || max[axis] < eye[axis] - reach)
+        {
+            continue;
+        }
+        let ends = [ramp.from, ramp.to].map(|id| dims.center(map.floors()[&id]));
+        let (axis, positive) = ascent_axis(ramp.ascent);
+        let half = (ends[1][1] - ends[0][1]) * 0.5;
+        // A tile has ramps on one axis at most; crossing ones aren't inferred.
+        floors.entry(ramp.from).or_insert((axis, [0.; 2])).1[usize::from(positive)] = half;
+        floors.entry(ramp.to).or_insert((axis, [0.; 2])).1[usize::from(!positive)] = -half;
     }
     floors
 }
 
 /// Walls along a ramp stand on the drawn floor and keep their full height
 /// above it, so foot and top share its pitch.
-fn ramp_sides(map: &CompiledMap, flights: &[&StairFlight], eye: [f64; 3], reach: f64) -> Slopes {
+fn ramp_sides(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
     let mut slopes = Slopes::new();
     if map.ramps().is_empty() || (map.boundaries().is_empty() && map.generated_walls().is_empty()) {
         return slopes;
     }
     let dims = map.dimensions();
-    let mut floors = SlopedFloors::new();
-    // Walls beside a legacy flight keep their boxes, but the ramps there are
-    // still drawn, so they still count as roofs.
-    let mut roofs = SlopedFloors::new();
-    for ramp in ramps_within(map, eye, reach) {
-        let ends = [ramp.from, ramp.to].map(|id| dims.center(map.floors()[&id]));
-        add_rises(&mut roofs, ramp, ends);
-        if !overlaps_flight(ends[0], ends[1], dims.cell_meters(), flights) {
-            add_rises(&mut floors, ramp, ends);
-        }
-    }
+    let floors = sloped_floors(map, eye, reach);
     // Look up only the columns beside these walls, in one pass over the floors.
     let mut walls = Vec::new();
     let mut columns = HashMap::<_, Vec<(NodeId, Cell)>>::new();
@@ -225,7 +204,7 @@ fn ramp_sides(map: &CompiledMap, flights: &[&StairFlight], eye: [f64; 3], reach:
                 .any(|(column, room, face)| {
                     column.iter().any(|&(other, above)| {
                         let height = dims.height(above.level) - base;
-                        let roof = match roofs.get(&other) {
+                        let roof = match floors.get(&other) {
                             Some(&(other_axis, rises)) if other_axis == axis => {
                                 let end = height + rises[half];
                                 Roof {
@@ -284,7 +263,7 @@ impl Roof {
 
 /// The straight wall tops beside an isolated, evenly stepped fractional grade.
 /// The feet stay on the level treads.
-fn stepped_crests(map: &CompiledMap, flights: &[&StairFlight], slopes: &mut Slopes) {
+fn stepped_crests(map: &CompiledMap, slopes: &mut Slopes) {
     if map.generated_walls().is_empty()
         || (map.smooth_runs().is_empty()
             && (map.step_risers().is_empty() || !map.floors().values().any(fractional)))
@@ -365,22 +344,19 @@ fn stepped_crests(map: &CompiledMap, flights: &[&StairFlight], slopes: &mut Slop
                 }
                 Some(None) => false,
             };
-            let dims = map.dimensions();
-            let (low, high) = (dims.center(cell), dims.center(end_cell));
-            if !apron_clear(cell, back)
-                || !apron_clear(end_cell, side)
-                || overlaps_flight(low, high, dims.cell_meters(), flights)
-            {
+            if !apron_clear(cell, back) || !apron_clear(end_cell, side) {
                 continue;
             }
+            let dims = map.dimensions();
+            let foot = dims.height(cell.level);
             // Keep even the physical *bottoms* at their original height. If the
             // desired crest would come below one, it isn't a safe visual trim.
-            if dims.height(map.floors()[&next].level) - low[1]
+            if dims.height(map.floors()[&next].level) - foot
                 >= 2.0 * f64::from(dims.wall_height_mm) / 1000.0
             {
                 continue;
             }
-            let half = (dims.height(map.floors()[&next].level) - low[1]) * 0.5;
+            let half = (dims.height(map.floors()[&next].level) - foot) * 0.5;
             for flank in flanks {
                 for &node in &nodes {
                     let edge = map.floors()[&node].edge(flank);
@@ -426,17 +402,4 @@ fn rise(map: &CompiledMap, columns: &Columns, from: NodeId, side: Side) -> Optio
                     && map.traversal(link) == Some(&Traversal::Walk)
             }))
     .then_some((to, pitch))
-}
-
-fn overlaps_flight(low: [f64; 3], high: [f64; 3], cell: f64, flights: &[&StairFlight]) -> bool {
-    flights.iter().any(|flight| {
-        let start = flight.route[0];
-        let end = flight.route[flight.route.len() - 1];
-        // Include the width of the full treads plus the cells at the ends and
-        // on each side of the grade. A distant flight is irrelevant.
-        [0, 2].into_iter().all(|axis| {
-            start[axis].min(end[axis]) - cell * 0.5 <= low[axis].max(high[axis]) + cell * 1.5
-                && start[axis].max(end[axis]) + cell * 0.5 >= low[axis].min(high[axis]) - cell * 1.5
-        })
-    })
 }

@@ -439,42 +439,26 @@ fn the_menu_sets_limits_with_the_picture_in_view_and_keeps_them_when_the_drag_en
 }
 
 #[test]
-fn a_step_toward_the_view_climbs_stairs_and_smooth_rises() {
-    use bdrpg::dungeon::{Transition, TransitionId, TransitionKind};
-    for stairs in [false, true] {
-        let root = tempfile::tempdir().unwrap();
-        let start = NodeId(1);
-        let mut edits = vec![Edit::Paint(start, Cell::new(0, 0, 0))];
-        if stairs {
-            let flight = TransitionId(7);
-            edits.extend([
-                Edit::Paint(NodeId(2), Cell::new(2, 0, 4)),
-                Edit::AddTransition(Transition {
-                    id: flight,
-                    from: start,
-                    to: NodeId(2),
-                    kind: TransitionKind::Stair,
-                }),
-                Edit::SetStairRun(flight, true),
-            ]);
-        } else {
-            edits.push(Edit::Paint(NodeId(2), Cell::new(1, 0, 1)));
-        }
-        edits.push(Edit::SetStart(Some(start)));
-        let mut e = editor(root.path(), Dungeon::default().edited(&edits).unwrap());
-        if !stairs {
-            e.session.set_smooth_uphill(start, true).unwrap();
-        }
-        let mut p = with(e, returning(Return::Move));
-        let low = p.rendered().eye;
-        p.drag(0.25, -0.25);
-        p.forward();
-        assert_eq!((p.node(), p.walk().player.facing), (2, Side::East));
-        p.settle();
-        let high = p.rendered().eye;
-        assert!(high[0] > low[0] && high[1] > low[1] && high[2] == low[2]);
-        assert_eq!(p.look(), (0., 0.));
-    }
+fn a_step_toward_the_view_climbs_smooth_rises() {
+    let root = tempfile::tempdir().unwrap();
+    let start = NodeId(1);
+    let dungeon = Dungeon::default()
+        .edited(&[
+            Edit::Paint(start, Cell::new(0, 0, 0)),
+            Edit::Paint(NodeId(2), Cell::new(1, 0, 1)),
+            Edit::SetSmoothUphill(start, true),
+            Edit::SetStart(Some(start)),
+        ])
+        .unwrap();
+    let mut p = with(editor(root.path(), dungeon), returning(Return::Move));
+    let low = p.rendered().eye;
+    p.drag(0.25, -0.25);
+    p.forward();
+    assert_eq!((p.node(), p.walk().player.facing), (2, Side::East));
+    p.settle();
+    let high = p.rendered().eye;
+    assert!(high[0] > low[0] && high[1] > low[1] && high[2] == low[2]);
+    assert_eq!(p.look(), (0., 0.));
 }
 
 #[test]

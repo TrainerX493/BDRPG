@@ -1,13 +1,30 @@
 {
   "format": "bendy-dungeon-project",
-  "project_version": 1,
+  "project_version": 2,
   "last_map_id": 11,
   "maps": [
     {
       "id": 1,
       "name": "Door on the upper floor, 0.4",
-      "cardinal_version": 3,
       "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 28,
+          "boundaries": 1,
+          "transitions": null
+        },
         "floors": [
           [
             1,
@@ -154,6 +171,7 @@
             }
           ]
         ],
+        "smooth_uphill": [],
         "boundaries": [
           {
             "floor": 7,
@@ -165,36 +183,16 @@
           }
         ],
         "transitions": [],
-        "start": 22,
-        "spatial": {
-          "allocations": {
-            "nodes": 28,
-            "boundaries": 1,
-            "transitions": null
-          },
-          "dimensions": {
-            "cell_mm": 2000,
-            "wall_height_mm": 3000,
-            "wall_thickness_mm": 200,
-            "elevation_mm": 250,
-            "door_width_mm": 1200,
-            "door_height_mm": 2200,
-            "step_mm": 250,
-            "eye_mm": 1650,
-            "body_height_mm": 1800,
-            "body_width_mm": 500,
-            "tread_min_mm": 150
-          },
-          "exterior_walls": true,
-          "stair_runs": [],
-          "layout": {
-            "subdivisions": 4,
-            "last_surface_id": 0,
-            "last_anchor_id": 0,
-            "surfaces": [],
-            "anchors": []
-          },
-          "smooth_uphill": []
+        "start": {
+          "floor": 22,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
         }
       },
       "metadata": null
@@ -202,8 +200,25 @@
     {
       "id": 2,
       "name": "Door on the lower floor, 0.4",
-      "cardinal_version": 3,
       "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 28,
+          "boundaries": 1,
+          "transitions": null
+        },
         "floors": [
           [
             1,
@@ -350,6 +365,7 @@
             }
           ]
         ],
+        "smooth_uphill": [],
         "boundaries": [
           {
             "floor": 12,
@@ -361,36 +377,16 @@
           }
         ],
         "transitions": [],
-        "start": 22,
-        "spatial": {
-          "allocations": {
-            "nodes": 28,
-            "boundaries": 1,
-            "transitions": null
-          },
-          "dimensions": {
-            "cell_mm": 2000,
-            "wall_height_mm": 3000,
-            "wall_thickness_mm": 200,
-            "elevation_mm": 250,
-            "door_width_mm": 1200,
-            "door_height_mm": 2200,
-            "step_mm": 250,
-            "eye_mm": 1650,
-            "body_height_mm": 1800,
-            "body_width_mm": 500,
-            "tread_min_mm": 150
-          },
-          "exterior_walls": true,
-          "stair_runs": [],
-          "layout": {
-            "subdivisions": 4,
-            "last_surface_id": 0,
-            "last_anchor_id": 0,
-            "surfaces": [],
-            "anchors": []
-          },
-          "smooth_uphill": []
+        "start": {
+          "floor": 22,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
         }
       },
       "metadata": null
@@ -398,8 +394,25 @@
     {
       "id": 3,
       "name": "Door on the upper floor, 0.2",
-      "cardinal_version": 3,
       "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 28,
+          "boundaries": 1,
+          "transitions": null
+        },
         "floors": [
           [
             1,
@@ -546,6 +559,7 @@
             }
           ]
         ],
+        "smooth_uphill": [],
         "boundaries": [
           {
             "floor": 7,
@@ -557,36 +571,16 @@
           }
         ],
         "transitions": [],
-        "start": 22,
-        "spatial": {
-          "allocations": {
-            "nodes": 28,
-            "boundaries": 1,
-            "transitions": null
-          },
-          "dimensions": {
-            "cell_mm": 2000,
-            "wall_height_mm": 3000,
-            "wall_thickness_mm": 200,
-            "elevation_mm": 250,
-            "door_width_mm": 1200,
-            "door_height_mm": 2200,
-            "step_mm": 250,
-            "eye_mm": 1650,
-            "body_height_mm": 1800,
-            "body_width_mm": 500,
-            "tread_min_mm": 150
-          },
-          "exterior_walls": true,
-          "stair_runs": [],
-          "layout": {
-            "subdivisions": 4,
-            "last_surface_id": 0,
-            "last_anchor_id": 0,
-            "surfaces": [],
-            "anchors": []
-          },
-          "smooth_uphill": []
+        "start": {
+          "floor": 22,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
         }
       },
       "metadata": null
@@ -594,8 +588,25 @@
     {
       "id": 4,
       "name": "Door on the upper floor, 1.0",
-      "cardinal_version": 3,
       "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 28,
+          "boundaries": 1,
+          "transitions": null
+        },
         "floors": [
           [
             1,
@@ -742,6 +753,7 @@
             }
           ]
         ],
+        "smooth_uphill": [],
         "boundaries": [
           {
             "floor": 7,
@@ -753,36 +765,16 @@
           }
         ],
         "transitions": [],
-        "start": 22,
-        "spatial": {
-          "allocations": {
-            "nodes": 28,
-            "boundaries": 1,
-            "transitions": null
-          },
-          "dimensions": {
-            "cell_mm": 2000,
-            "wall_height_mm": 3000,
-            "wall_thickness_mm": 200,
-            "elevation_mm": 250,
-            "door_width_mm": 1200,
-            "door_height_mm": 2200,
-            "step_mm": 250,
-            "eye_mm": 1650,
-            "body_height_mm": 1800,
-            "body_width_mm": 500,
-            "tread_min_mm": 150
-          },
-          "exterior_walls": true,
-          "stair_runs": [],
-          "layout": {
-            "subdivisions": 4,
-            "last_surface_id": 0,
-            "last_anchor_id": 0,
-            "surfaces": [],
-            "anchors": []
-          },
-          "smooth_uphill": []
+        "start": {
+          "floor": 22,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
         }
       },
       "metadata": null
@@ -790,8 +782,25 @@
     {
       "id": 5,
       "name": "Step before a ramp",
-      "cardinal_version": 3,
       "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 28,
+          "boundaries": null,
+          "transitions": null
+        },
         "floors": [
           [
             1,
@@ -938,42 +947,23 @@
             }
           ]
         ],
+        "smooth_uphill": [
+          11,
+          12,
+          13
+        ],
         "boundaries": [],
         "transitions": [],
-        "start": 27,
-        "spatial": {
-          "allocations": {
-            "nodes": 28,
-            "boundaries": null,
-            "transitions": null
-          },
-          "dimensions": {
-            "cell_mm": 2000,
-            "wall_height_mm": 3000,
-            "wall_thickness_mm": 200,
-            "elevation_mm": 250,
-            "door_width_mm": 1200,
-            "door_height_mm": 2200,
-            "step_mm": 250,
-            "eye_mm": 1650,
-            "body_height_mm": 1800,
-            "body_width_mm": 500,
-            "tread_min_mm": 150
-          },
-          "exterior_walls": true,
-          "stair_runs": [],
-          "layout": {
-            "subdivisions": 4,
-            "last_surface_id": 0,
-            "last_anchor_id": 0,
-            "surfaces": [],
-            "anchors": []
-          },
-          "smooth_uphill": [
-            11,
-            12,
-            13
-          ]
+        "start": {
+          "floor": 27,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
         }
       },
       "metadata": null
@@ -981,8 +971,25 @@
     {
       "id": 6,
       "name": "Wall on the upper floor, 0.4",
-      "cardinal_version": 3,
       "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 28,
+          "boundaries": 1,
+          "transitions": null
+        },
         "floors": [
           [
             1,
@@ -1129,6 +1136,7 @@
             }
           ]
         ],
+        "smooth_uphill": [],
         "boundaries": [
           {
             "floor": 7,
@@ -1140,36 +1148,16 @@
           }
         ],
         "transitions": [],
-        "start": 22,
-        "spatial": {
-          "allocations": {
-            "nodes": 28,
-            "boundaries": 1,
-            "transitions": null
-          },
-          "dimensions": {
-            "cell_mm": 2000,
-            "wall_height_mm": 3000,
-            "wall_thickness_mm": 200,
-            "elevation_mm": 250,
-            "door_width_mm": 1200,
-            "door_height_mm": 2200,
-            "step_mm": 250,
-            "eye_mm": 1650,
-            "body_height_mm": 1800,
-            "body_width_mm": 500,
-            "tread_min_mm": 150
-          },
-          "exterior_walls": true,
-          "stair_runs": [],
-          "layout": {
-            "subdivisions": 4,
-            "last_surface_id": 0,
-            "last_anchor_id": 0,
-            "surfaces": [],
-            "anchors": []
-          },
-          "smooth_uphill": []
+        "start": {
+          "floor": 22,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
         }
       },
       "metadata": null
@@ -1177,8 +1165,25 @@
     {
       "id": 7,
       "name": "Wall on the lower floor, 0.4",
-      "cardinal_version": 3,
       "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 28,
+          "boundaries": 1,
+          "transitions": null
+        },
         "floors": [
           [
             1,
@@ -1325,6 +1330,7 @@
             }
           ]
         ],
+        "smooth_uphill": [],
         "boundaries": [
           {
             "floor": 12,
@@ -1336,36 +1342,16 @@
           }
         ],
         "transitions": [],
-        "start": 22,
-        "spatial": {
-          "allocations": {
-            "nodes": 28,
-            "boundaries": 1,
-            "transitions": null
-          },
-          "dimensions": {
-            "cell_mm": 2000,
-            "wall_height_mm": 3000,
-            "wall_thickness_mm": 200,
-            "elevation_mm": 250,
-            "door_width_mm": 1200,
-            "door_height_mm": 2200,
-            "step_mm": 250,
-            "eye_mm": 1650,
-            "body_height_mm": 1800,
-            "body_width_mm": 500,
-            "tread_min_mm": 150
-          },
-          "exterior_walls": true,
-          "stair_runs": [],
-          "layout": {
-            "subdivisions": 4,
-            "last_surface_id": 0,
-            "last_anchor_id": 0,
-            "surfaces": [],
-            "anchors": []
-          },
-          "smooth_uphill": []
+        "start": {
+          "floor": 22,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
         }
       },
       "metadata": null
@@ -1373,8 +1359,25 @@
     {
       "id": 8,
       "name": "Opening on the upper floor, 0.4",
-      "cardinal_version": 3,
       "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 28,
+          "boundaries": 1,
+          "transitions": null
+        },
         "floors": [
           [
             1,
@@ -1521,6 +1524,7 @@
             }
           ]
         ],
+        "smooth_uphill": [],
         "boundaries": [
           {
             "floor": 7,
@@ -1532,36 +1536,16 @@
           }
         ],
         "transitions": [],
-        "start": 22,
-        "spatial": {
-          "allocations": {
-            "nodes": 28,
-            "boundaries": 1,
-            "transitions": null
-          },
-          "dimensions": {
-            "cell_mm": 2000,
-            "wall_height_mm": 3000,
-            "wall_thickness_mm": 200,
-            "elevation_mm": 250,
-            "door_width_mm": 1200,
-            "door_height_mm": 2200,
-            "step_mm": 250,
-            "eye_mm": 1650,
-            "body_height_mm": 1800,
-            "body_width_mm": 500,
-            "tread_min_mm": 150
-          },
-          "exterior_walls": true,
-          "stair_runs": [],
-          "layout": {
-            "subdivisions": 4,
-            "last_surface_id": 0,
-            "last_anchor_id": 0,
-            "surfaces": [],
-            "anchors": []
-          },
-          "smooth_uphill": []
+        "start": {
+          "floor": 22,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
         }
       },
       "metadata": null
@@ -1569,8 +1553,25 @@
     {
       "id": 9,
       "name": "Ramp with walls and openings",
-      "cardinal_version": 3,
       "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 23,
+          "boundaries": 23,
+          "transitions": null
+        },
         "floors": [
           [
             1,
@@ -1693,6 +1694,10 @@
             }
           ]
         ],
+        "smooth_uphill": [
+          12,
+          17
+        ],
         "boundaries": [
           {
             "floor": 1,
@@ -1776,39 +1781,16 @@
           }
         ],
         "transitions": [],
-        "start": 22,
-        "spatial": {
-          "allocations": {
-            "nodes": 23,
-            "boundaries": 23,
-            "transitions": null
-          },
-          "dimensions": {
-            "cell_mm": 2000,
-            "wall_height_mm": 3000,
-            "wall_thickness_mm": 200,
-            "elevation_mm": 250,
-            "door_width_mm": 1200,
-            "door_height_mm": 2200,
-            "step_mm": 250,
-            "eye_mm": 1650,
-            "body_height_mm": 1800,
-            "body_width_mm": 500,
-            "tread_min_mm": 150
-          },
-          "exterior_walls": true,
-          "stair_runs": [],
-          "layout": {
-            "subdivisions": 4,
-            "last_surface_id": 0,
-            "last_anchor_id": 0,
-            "surfaces": [],
-            "anchors": []
-          },
-          "smooth_uphill": [
-            12,
-            17
-          ]
+        "start": {
+          "floor": 22,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
         }
       },
       "metadata": null
@@ -1816,8 +1798,25 @@
     {
       "id": 10,
       "name": "The same, from below",
-      "cardinal_version": 3,
       "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 23,
+          "boundaries": 23,
+          "transitions": null
+        },
         "floors": [
           [
             1,
@@ -1940,6 +1939,10 @@
             }
           ]
         ],
+        "smooth_uphill": [
+          12,
+          17
+        ],
         "boundaries": [
           {
             "floor": 1,
@@ -2023,39 +2026,16 @@
           }
         ],
         "transitions": [],
-        "start": 23,
-        "spatial": {
-          "allocations": {
-            "nodes": 23,
-            "boundaries": 23,
-            "transitions": null
-          },
-          "dimensions": {
-            "cell_mm": 2000,
-            "wall_height_mm": 3000,
-            "wall_thickness_mm": 200,
-            "elevation_mm": 250,
-            "door_width_mm": 1200,
-            "door_height_mm": 2200,
-            "step_mm": 250,
-            "eye_mm": 1650,
-            "body_height_mm": 1800,
-            "body_width_mm": 500,
-            "tread_min_mm": 150
-          },
-          "exterior_walls": true,
-          "stair_runs": [],
-          "layout": {
-            "subdivisions": 4,
-            "last_surface_id": 0,
-            "last_anchor_id": 0,
-            "surfaces": [],
-            "anchors": []
-          },
-          "smooth_uphill": [
-            12,
-            17
-          ]
+        "start": {
+          "floor": 23,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
         }
       },
       "metadata": null
@@ -2063,8 +2043,25 @@
     {
       "id": 11,
       "name": "Step under a balcony",
-      "cardinal_version": 3,
       "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 21,
+          "boundaries": 3,
+          "transitions": null
+        },
         "floors": [
           [
             1,
@@ -2235,6 +2232,7 @@
             }
           ]
         ],
+        "smooth_uphill": [],
         "boundaries": [
           {
             "floor": 4,
@@ -2262,41 +2260,20 @@
           }
         ],
         "transitions": [],
-        "start": 14,
-        "spatial": {
-          "allocations": {
-            "nodes": 21,
-            "boundaries": 3,
-            "transitions": null
-          },
-          "dimensions": {
-            "cell_mm": 2000,
-            "wall_height_mm": 3000,
-            "wall_thickness_mm": 200,
-            "elevation_mm": 250,
-            "door_width_mm": 1200,
-            "door_height_mm": 2200,
-            "step_mm": 250,
-            "eye_mm": 1650,
-            "body_height_mm": 1800,
-            "body_width_mm": 500,
-            "tread_min_mm": 150
-          },
-          "exterior_walls": true,
-          "stair_runs": [],
-          "layout": {
-            "subdivisions": 4,
-            "last_surface_id": 0,
-            "last_anchor_id": 0,
-            "surfaces": [],
-            "anchors": []
-          },
-          "smooth_uphill": []
+        "start": {
+          "floor": 14,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
         }
       },
       "metadata": null
     }
   ],
-  "metadata": null,
-  "created_copy": 1
+  "metadata": null
 }

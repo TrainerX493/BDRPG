@@ -154,11 +154,9 @@ impl Tour {
             Some("turned") => "Turn",
             Some("missing") => "No connection",
             Some("ambiguous") => "Multiple links",
-            Some("abstract_stair") => "No physical stairs",
             Some("blocked") => "Obstructed",
             Some("denied") => "Access denied",
             _ => match step.data["edge"]["kind"].as_str() {
-                Some("stair") => "Stairs",
                 Some("door") => "Door",
                 Some("portal") => "Portal",
                 _ => "Walk",

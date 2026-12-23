@@ -5,7 +5,7 @@ use bdrpg::dungeon::{Allocations, Boundary, BoundaryId, BoundaryKind, Dungeon, E
 use bdrpg::layout::LayoutRecords;
 use bdrpg::metrics::Dimensions;
 use bdrpg::project::{MapId, Project};
-use bdrpg::records::{BoundaryRecord, MapRecords, SpatialRecords};
+use bdrpg::records::{BoundaryRecord, MapRecords, StartRecord};
 use bdrpg::spatial::{Cell, Side};
 use editor_model::Session;
 use std::collections::BTreeMap;
@@ -79,29 +79,29 @@ fn seed(start: NodeId, other: NodeId, x: i32, wall: BoundaryId) -> MapRecords {
             },
         }],
         transitions: vec![],
-        start: Some(start),
-        spatial: Some(SpatialRecords {
-            allocations: Allocations {
-                nodes: Some(other.0),
-                boundaries: Some(wall.0),
-                transitions: None,
-            },
-            dimensions: Dimensions {
-                wall_height_mm: INITIAL_HEIGHT,
-                door_height_mm: 2_200,
-                ..Dimensions::default()
-            },
-            exterior_walls: false,
-            stair_runs: vec![],
-            layout: LayoutRecords {
-                subdivisions: 4,
-                last_surface_id: 0,
-                last_anchor_id: 0,
-                surfaces: vec![],
-                anchors: vec![],
-            },
-            smooth_uphill: vec![],
+        start: Some(StartRecord {
+            floor: start,
+            facing: Side::North,
         }),
+        allocations: Allocations {
+            nodes: Some(other.0),
+            boundaries: Some(wall.0),
+            transitions: None,
+        },
+        dimensions: Dimensions {
+            wall_height_mm: INITIAL_HEIGHT,
+            door_height_mm: 2_200,
+            ..Dimensions::default()
+        },
+        exterior_walls: false,
+        layout: LayoutRecords {
+            subdivisions: 4,
+            last_surface_id: 0,
+            last_anchor_id: 0,
+            surfaces: vec![],
+            anchors: vec![],
+        },
+        smooth_uphill: vec![],
     }
 }
 
@@ -175,8 +175,11 @@ fn check(
     for (slot, frame) in expected.into_iter().enumerate() {
         let map = &actual[&maps[slot]];
         let mut records = seeds[slot].clone();
-        records.start = Some(frame.start);
-        records.spatial.as_mut().unwrap().dimensions.wall_height_mm = frame.height;
+        records.start = Some(StartRecord {
+            floor: frame.start,
+            facing: frame.facing,
+        });
+        records.dimensions.wall_height_mm = frame.height;
         assert_eq!(
             map.dungeon().records(),
             records,

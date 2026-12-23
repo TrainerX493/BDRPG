@@ -136,8 +136,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     project.add_map("The same, from below".into(), corridor(23)?)?;
     project.add_map("Step under a balcony".into(), balcony()?)?;
     let out = std::env::args_os().nth(1).ok_or("Usage: fixture NEW_DIR")?;
-    if let Some(warning) = project.create_graded_copy(std::path::Path::new(&out))?.1 {
-        return Err(warning.into());
-    }
+    project.create_new(std::path::Path::new(&out))?;
     Ok(())
 }

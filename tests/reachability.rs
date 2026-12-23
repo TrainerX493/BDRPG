@@ -297,40 +297,6 @@ fn a_usable_portal_beside_a_blocked_walk_to_the_same_space_is_followed() {
 }
 
 #[test]
-fn a_stair_without_a_run_is_abstract_and_not_followed() {
-    let stair = |run| {
-        let mut edits = vec![
-            Edit::Paint(A, Cell::new(0, 0, 0)),
-            Edit::Paint(B, Cell::new(0, -4, 4)),
-            Edit::AddTransition(Transition {
-                id: TransitionId(1),
-                from: A,
-                to: B,
-                kind: TransitionKind::Stair,
-            }),
-            Edit::SetStart(Some(A)),
-        ];
-        if run {
-            edits.push(Edit::SetStairRun(TransitionId(1), true));
-        }
-        Dungeon::default().edited(&edits).unwrap().compile()
-    };
-    let link = LinkId::Transition(TransitionId(1));
-    let abstract_map = stair(false);
-    assert_eq!(
-        abstract_map.traversal(link),
-        Some(&Traversal::AbstractStair)
-    );
-    assert_eq!(analyze(&abstract_map).unwrap().unreachable, ids(&[B]));
-    // With a physical run the same stair climbs, but only one way.
-    let built = stair(true);
-    assert_eq!(built.traversal(link), Some(&Traversal::Stair));
-    let found = analyze(&built).unwrap();
-    assert_eq!(found.reachable, ids(&[A, B]));
-    assert_eq!(found.no_way_back, ids(&[B]));
-}
-
-#[test]
 fn every_reported_route_replays_in_a_preview() {
     // The report's verdicts must agree with walking: each reachable space is reached by
     // following some sequence of links, and each no-way-back space has no link sequence

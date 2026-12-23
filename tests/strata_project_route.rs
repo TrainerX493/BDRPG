@@ -1,16 +1,16 @@
-//! Actual Strata demo entry, ordinary ramp route and the authored inputs to Compare.
+//! Strata: the saved sample, its ramp route and the maps Compare draws over each other.
 #![cfg(target_os = "linux")]
 
 mod common;
 #[path = "../examples/strata_project.rs"]
 mod generator;
-use generator::strata as legacy;
+use generator::strata;
 
-use bdrpg::dungeon::{BoundaryId, Dungeon, Edit, NodeId, TransitionId};
+use bdrpg::dungeon::{BoundaryId, NodeId};
 use bdrpg::navigation::{CompiledMap, FollowError, LinkId, Travel, Traversal};
 use bdrpg::project::{MapId, Project};
 use bdrpg::spatial::{Cell, Side};
-use bdrpg::storage::CreateError;
+use bdrpg::storage::SaveError;
 use common::TestDir;
 use std::fs;
 
@@ -21,22 +21,6 @@ const OUTWARD: [u64; 18] = [
     84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 114, 134, 154, 174, 236, 214, 234,
 ];
 
-fn expected_cistern() -> Dungeon {
-    // Test independently against the complete original fixture and fixed
-    // reviewed IDs, rather than taking expected data from the generator.
-    let old = legacy::b2f();
-    assert_eq!(old.floors().len(), 99);
-    assert_eq!(old.next_node_id(), Some(MIDDLE));
-    old.edited(&[
-        Edit::RemoveTransition(TransitionId(1)),
-        Edit::RemoveTransition(TransitionId(2)),
-        Edit::Paint(MIDDLE, Cell::new(13, 9, -2)),
-        Edit::SetSmoothUphill(FOOT, true),
-        Edit::SetSmoothUphill(MIDDLE, true),
-    ])
-    .unwrap()
-}
-
 fn assert_roundtrip(compiled: &CompiledMap) {
     assert_eq!(compiled.links().len(), 316);
     assert_eq!(compiled.generated_walls().len(), 80);
@@ -46,12 +30,6 @@ fn assert_roundtrip(compiled: &CompiledMap) {
     assert_eq!((run.from, run.to, run.ascent), (FOOT, HEAD, Side::South));
     assert!(!compiled.links().contains_key(&LinkId::Neighbor(FOOT, HEAD)));
     assert!(!compiled.links().contains_key(&LinkId::Neighbor(HEAD, FOOT)));
-    assert!(!compiled
-        .links()
-        .contains_key(&LinkId::Transition(TransitionId(1))));
-    assert!(!compiled
-        .links()
-        .contains_key(&LinkId::Transition(TransitionId(2))));
     assert_eq!(compiled.standing_center(FOOT), Some([27., -1.8125, 17.]));
     assert_eq!(compiled.standing_center(MIDDLE), Some([27., -0.3125, 19.]));
     assert_eq!(compiled.standing_center(HEAD), Some([27., 1., 21.]));
@@ -96,37 +74,34 @@ fn assert_roundtrip(compiled: &CompiledMap) {
 }
 
 fn assert_project(project: &Project) {
-    let expected = [
-        (MapId(1), "B2F Cistern", expected_cistern()),
-        (MapId(2), "B1F Gallery", legacy::b1f()),
-        (MapId(3), "Survey Annex", legacy::annex()),
-    ];
-    assert_eq!(project.maps().len(), 3);
-    for (id, name, dungeon) in &expected {
-        let actual = &project.maps()[id];
-        assert_eq!(actual.name, *name);
-        assert_eq!(actual.dungeon(), dungeon);
-        assert_eq!(actual.dungeon().records(), dungeon.records());
-    }
+    let names: Vec<_> = project
+        .maps()
+        .iter()
+        .map(|(id, map)| (id.0, map.name.as_str()))
+        .collect();
+    assert_eq!(
+        names,
+        [(1, "B2F Cistern"), (2, "B1F Gallery"), (3, "Survey Annex")]
+    );
     let cistern = project.maps()[&MapId(1)].dungeon();
     let gallery = project.maps()[&MapId(2)].dungeon();
     let annex = project.maps()[&MapId(3)].dungeon();
     assert_eq!(cistern.floors().len(), 100);
     assert_eq!(cistern.boundaries().len(), 7);
     assert_eq!(cistern.next_node_id(), Some(NodeId(237)));
-    assert_eq!(cistern.next_transition_id(), Some(TransitionId(3)));
+    assert_eq!(cistern.floors()[&MIDDLE], Cell::new(13, 9, -2));
     assert_eq!(
         cistern.smooth_uphill_tiles().collect::<Vec<_>>(),
         [FOOT, MIDDLE]
     );
-    assert!(cistern.transitions().is_empty() && cistern.stair_runs().is_empty());
+    assert!(cistern.transitions().is_empty());
     assert_eq!(cistern.dimensions().step_mm, 250);
     assert!(cistern.exterior_walls());
 
     // Compare's authored inputs remain: reference 0 at the shared origin and
     // displayed +0.4 elevation (1 m) reaches the Cistern landing. The east
     // room still extends one column past B2F; the Annex uses distinct units.
-    let landing = Cell::new(13, 10, legacy::B2F_LANDING);
+    let landing = Cell::new(13, 10, strata::B2F_LANDING);
     let reference = Cell::new(13, 10, 0);
     assert_eq!(cistern.at(landing), Some(HEAD));
     assert_eq!(gallery.at(reference), Some(NodeId(1214)));
@@ -136,11 +111,11 @@ fn assert_project(project: &Project) {
         gallery.dimensions().height(reference.level) + 1.
     );
     assert_eq!(gallery.at(Cell::new(17, 4, 0)), Some(NodeId(1098)));
-    assert_eq!(cistern.at(Cell::new(17, 4, legacy::B2F_BASE)), None);
-    assert_eq!(cistern.at(Cell::new(17, 4, legacy::B2F_LANDING)), None);
+    assert_eq!(cistern.at(Cell::new(17, 4, strata::B2F_BASE)), None);
+    assert_eq!(cistern.at(Cell::new(17, 4, strata::B2F_LANDING)), None);
     assert_eq!(gallery.at(Cell::new(10, 4, 0)), Some(NodeId(1091)));
     assert_eq!(
-        cistern.at(Cell::new(10, 4, legacy::B2F_BASE)),
+        cistern.at(Cell::new(10, 4, strata::B2F_BASE)),
         Some(NodeId(91))
     );
     assert_eq!(cistern.dimensions().cell_mm, 2000);
@@ -150,41 +125,24 @@ fn assert_project(project: &Project) {
 }
 
 #[test]
-fn strata_demo_generates_a_marked_copy_with_the_reviewed_route_and_all_three_maps() {
+fn the_sample_has_all_three_maps_and_walks_its_ramp_both_ways() {
     let scratch = TestDir::new();
     let folder = scratch.0.join("strata");
     // This is the actual entry's writer, not a separate test-created project.
     generator::create_strata(&folder).unwrap();
     let manifest = folder.join("project.json");
     let created = fs::read(&manifest).unwrap();
-    let raw: serde_json::Value = serde_json::from_slice(&created).unwrap();
-    assert_eq!(raw["created_copy"].as_u64(), Some(1));
-    let rows = raw["maps"].as_array().unwrap();
-    assert_eq!(rows.len(), 3);
-    for (row, (id, name)) in
-        rows.iter()
-            .zip([(1, "B2F Cistern"), (2, "B1F Gallery"), (3, "Survey Annex")])
-    {
-        assert_eq!(row["id"].as_u64(), Some(id));
-        assert_eq!(row["name"].as_str(), Some(name));
-        assert_eq!(row["cardinal_version"].as_u64(), Some(3));
-    }
-
-    let (project, v3, bound) = Project::open_with_copy(&folder).unwrap();
-    assert!(v3);
-    let mut bound = bound.expect("generated marked copy binds for ordinary Save");
+    let (project, mut binding) = Project::open_bound(&folder).unwrap();
     assert_project(&project);
-    assert!(project.save_inside_copy(&mut bound).unwrap().is_none());
+    let report = project.save_bound(&mut binding).unwrap();
+    assert!(report.unsynced.is_none());
     assert_eq!(fs::read(&manifest).unwrap(), created);
-    drop(bound);
-    let (reopened, v3, bound) = Project::open_with_copy(&folder).unwrap();
-    assert!(v3 && bound.is_some());
-    assert_project(&reopened);
+    assert_project(&Project::open(&folder).unwrap());
 
     // Re-running the actual generator must preserve its existing output.
     assert!(matches!(
         generator::create_strata(&folder),
-        Err(CreateError::NotCreated(_))
+        Err(SaveError::BeforeReplace(_))
     ));
     assert_eq!(fs::read(manifest).unwrap(), created);
 }
@@ -198,7 +156,7 @@ fn strata_demo_leaves_an_occupied_destination_unchanged() {
     fs::write(&old, b"existing disposable example").unwrap();
     assert!(matches!(
         generator::create_strata(&folder),
-        Err(CreateError::NotCreated(_))
+        Err(SaveError::BeforeReplace(_))
     ));
     assert_eq!(fs::read(old).unwrap(), b"existing disposable example");
     assert_eq!(fs::read_dir(folder).unwrap().count(), 1);
