@@ -4,7 +4,7 @@ use crate::dungeon::{Dungeon, NodeId};
 use crate::metrics::Dimensions;
 use crate::spatial::{Cell, Side};
 use std::cmp::Ordering::{Equal, Greater, Less};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum SmoothUphillStatus {
@@ -12,7 +12,6 @@ pub enum SmoothUphillStatus {
     NoRise,
     MultipleRises,
     Ambiguous,
-    LegacyFlight,
     Junction,
     TooSteep,
     /// A shape exists, independently of its physical traversal verdict.
@@ -169,30 +168,7 @@ fn unique_on_face(
         == 1
 }
 
-type LegacyFaces = BTreeSet<(NodeId, u8)>;
-
-pub(super) fn legacy_faces(dungeon: &Dungeon) -> LegacyFaces {
-    let floors = dungeon.floors();
-    dungeon
-        .stair_runs()
-        .iter()
-        .filter_map(|id| {
-            let link = dungeon.transitions()[id];
-            let side = direction(floors[&link.from], floors[&link.to])?;
-            Some([
-                (link.from, side.heading().index()),
-                (link.to, side.opposite().heading().index()),
-            ])
-        })
-        .flatten()
-        .collect()
-}
-
-pub(super) fn infer(
-    dungeon: &Dungeon,
-    links: &BTreeMap<LinkId, Link>,
-    legacy_faces: &LegacyFaces,
-) -> FloorGrades {
+pub(super) fn infer(dungeon: &Dungeon, links: &BTreeMap<LinkId, Link>) -> FloorGrades {
     use SmoothUphillStatus::*;
     let mut result = FloorGrades::default();
     let mut enabled = dungeon.smooth_uphill_tiles().peekable();
@@ -201,14 +177,6 @@ pub(super) fn infer(
     }
     let dimensions = dungeon.dimensions();
     let floors = dungeon.floors();
-    let legacy_landings: BTreeSet<_> = dungeon
-        .stair_runs()
-        .iter()
-        .flat_map(|id| {
-            let t = dungeon.transitions()[id];
-            [t.from, t.to]
-        })
-        .collect();
 
     for from in enabled {
         let lower = floors[&from];
@@ -228,12 +196,6 @@ pub(super) fn infer(
             || !unique_on_face(dungeon, links, to, back)
         {
             Ambiguous
-        } else if legacy_faces.contains(&(from, ascent.heading().index()))
-            || legacy_faces.contains(&(to, back.heading().index()))
-            || legacy_landings.contains(&from)
-            || legacy_landings.contains(&to)
-        {
-            LegacyFlight
         } else if upper10 - lower10 > i64::from(dimensions.cell_mm) * 10 {
             TooSteep
         } else {
@@ -269,7 +231,6 @@ pub(super) fn step_risers(
     links: &BTreeMap<LinkId, Link>,
     traversal: &BTreeMap<LinkId, Traversal>,
     ramps: &BTreeMap<NodeId, Ramp>,
-    legacy_faces: &LegacyFaces,
     profiles: &super::profile::Profiles,
     candidates: Vec<(NodeId, NodeId, Side)>,
 ) -> Vec<Block> {
@@ -289,8 +250,6 @@ pub(super) fn step_risers(
                 || profiles.varies_on_face(to, axis)
                 || !unique_on_face(dungeon, links, from, ascent)
                 || !unique_on_face(dungeon, links, to, back)
-                || legacy_faces.contains(&(from, ascent.heading().index()))
-                || legacy_faces.contains(&(to, back.heading().index()))
             {
                 return None;
             }

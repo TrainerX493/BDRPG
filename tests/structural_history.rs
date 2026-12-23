@@ -377,24 +377,13 @@ fn explicit_opening_overrides_regeneration_and_survives_undo_and_reopen() {
 }
 
 #[test]
-fn migrating_cardinal_v1_keeps_existing_ids_and_creates_implicit_layout() {
-    let dir = TestDir::new();
-    fs::write(
-        dir.0.join("project.json"),
-        include_bytes!("../fixtures/cardinal-project-v1.json"),
-    )
-    .unwrap();
-    let id = MapId(9);
-    let project = Project::open(&dir.0).unwrap();
-    let map = project.maps()[&id].dungeon();
-    assert_eq!(
-        map.floors().keys().copied().collect::<Vec<_>>(),
-        [NodeId(21), NodeId(22), NodeId(23)]
-    );
-    assert_eq!(map.start(), Some(NodeId(21)));
-    assert_eq!(map.next_node_id(), Some(NodeId(24)));
-    assert_eq!(map.next_boundary_id(), Some(BoundaryId(33)));
-    assert_eq!(map.next_transition_id(), Some(TransitionId(43)));
+fn every_floor_has_an_anchor_at_its_middle() {
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::Paint(NodeId(22), Cell::new(1, -1, 0)),
+            Edit::Paint(NodeId(23), Cell::new(1, -1, 4)),
+        ])
+        .unwrap();
     assert_eq!(map.layout().subgrid_meters(map.dimensions()), 0.5);
     for (node, level) in [(NodeId(22), 0), (NodeId(23), 4)] {
         let anchor = map
@@ -405,9 +394,6 @@ fn migrating_cardinal_v1_keeps_existing_ids_and_creates_implicit_layout() {
         assert_eq!(anchor.position, [6, -2]);
         assert_eq!(anchor.level, Elevation::from_level(level));
     }
-    project.save(&dir.0).unwrap();
-    let reopened = Project::open(&dir.0).unwrap();
-    assert_eq!(reopened.maps()[&id].dungeon(), map);
 }
 
 #[test]
@@ -514,7 +500,7 @@ fn unset_allocation_admits_node_zero_and_zero_allocation_retires_it() {
     project.save(&dir.0).unwrap();
     let path = dir.0.join("project.json");
     let saved: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
-    let nodes = |map: usize| format!("/maps/{map}/records/spatial/allocations/nodes");
+    let nodes = |map: usize| format!("/maps/{map}/records/allocations/nodes");
     assert_eq!(saved.pointer(&nodes(0)), Some(&Value::Null));
     assert_eq!(saved.pointer(&nodes(1)), Some(&json!(0)));
 

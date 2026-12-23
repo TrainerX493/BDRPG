@@ -1,4 +1,4 @@
-//! Fresh Lantern Abbey: one ordinary ramp, the existing doorway, and a marked copy round trip.
+//! Fresh Lantern Abbey: one ordinary ramp, the existing doorway, and a save round trip.
 #![cfg(target_os = "linux")]
 
 mod common;
@@ -10,7 +10,7 @@ use bdrpg::metrics::Dimensions;
 use bdrpg::navigation::{CompiledMap, LinkId, SmoothUphillStatus, Travel, Traversal};
 use bdrpg::project::{MapId, Project};
 use bdrpg::spatial::{Cell, Side};
-use bdrpg::storage::CreateError;
+use bdrpg::storage::SaveError;
 use common::TestDir;
 use std::{collections::BTreeSet, fs, io};
 
@@ -42,28 +42,22 @@ fn freshly_generated_abbey_keeps_its_walls_and_walks_the_ramp_both_ways() {
     demo_project::create_abbey(&dir).unwrap();
     let path = dir.join("project.json");
     let bytes = fs::read(&path).unwrap();
-    let (project, graded, binding) = Project::open_with_copy(&dir).unwrap();
-    assert!(graded, "Smooth should use cardinal v3");
-    let mut binding = binding.expect("the generated project should already be an editable copy");
+    let (project, mut binding) = Project::open_bound(&dir).unwrap();
     assert_eq!(project.maps().len(), 1);
     let abbey = &project.maps()[&MapId(1)];
     assert_eq!(abbey.name, "Lantern Abbey");
     let map = abbey.dungeon();
     let records = map.records();
-    let spatial = records
-        .spatial
-        .as_ref()
-        .expect("the generated map has spatial records");
     assert_eq!(
-        spatial.allocations,
+        records.allocations,
         Allocations {
             nodes: Some(290),
             boundaries: Some(196),
             transitions: None,
         }
     );
-    assert_eq!(spatial.layout.last_surface_id, 0);
-    assert_eq!(spatial.layout.last_anchor_id, 0);
+    assert_eq!(records.layout.last_surface_id, 0);
+    assert_eq!(records.layout.last_anchor_id, 0);
     assert_eq!(map.floors().len(), 158);
     assert_eq!(map.boundaries().len(), 196);
     assert_eq!(
@@ -88,7 +82,6 @@ fn freshly_generated_abbey_keeps_its_walls_and_walks_the_ramp_both_ways() {
     assert_eq!(map.start(), Some(NodeId(288)));
     assert_eq!(map.start_facing(), Some(Side::North));
     assert!(map.transitions().is_empty());
-    assert!(map.stair_runs().is_empty());
     assert_eq!(map.smooth_uphill_tiles().collect::<Vec<_>>(), [NodeId(196)]);
     assert_eq!(map.floors()[&NodeId(196)], Cell::new(11, 8, 0));
     assert_eq!(map.floors()[&NodeId(173)], Cell::new(11, 7, 4));
@@ -144,19 +137,17 @@ fn freshly_generated_abbey_keeps_its_walls_and_walks_the_ramp_both_ways() {
 
     walk_both_ways(&graph);
 
-    // The generator's fresh marked copy can be opened, saved and reopened normally.
     // A refused second generation into that occupied directory must change nothing.
-    assert!(project.save_inside_copy(&mut binding).unwrap().is_none());
+    assert!(project.save_bound(&mut binding).unwrap().unsynced.is_none());
     let saved = fs::read(&path).unwrap();
     assert_eq!(saved, bytes);
-    let (reopened, graded, binding) = Project::open_with_copy(&dir).unwrap();
-    assert!(graded && binding.is_some());
+    let reopened = Project::open(&dir).unwrap();
     let reopened_map = reopened.maps()[&MapId(1)].dungeon();
     assert_eq!(reopened_map.records(), records);
     walk_both_ways(&reopened_map.compile());
     assert!(matches!(
         demo_project::create_abbey(&dir),
-        Err(CreateError::NotCreated(err)) if err.kind() == io::ErrorKind::AlreadyExists
+        Err(SaveError::BeforeReplace(err)) if err.kind() == io::ErrorKind::AlreadyExists
     ));
     assert_eq!(fs::read(&path).unwrap(), saved);
 }

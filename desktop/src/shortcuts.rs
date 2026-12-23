@@ -59,7 +59,7 @@ impl Action {
         match self {
             Self::New => dialogs::ask_folder(editor, Purpose::New),
             Self::Open => dialogs::ask_folder(editor, Purpose::Open),
-            Self::Save => dialogs::save_current(editor),
+            Self::Save => dialogs::save_current(editor, None),
             Self::SaveAs => dialogs::ask_folder(editor, Purpose::SaveAs),
             Self::Quit => dialogs::request(editor, After::Quit),
             Self::Undo => {

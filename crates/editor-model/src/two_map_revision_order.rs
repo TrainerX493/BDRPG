@@ -4,7 +4,6 @@ use bdrpg::metrics::Dimensions;
 use bdrpg::project::{MapId, Project};
 use bdrpg::spatial::Cell;
 use std::collections::BTreeMap;
-use std::path::PathBuf;
 
 const A: usize = 0;
 const B: usize = 1;
@@ -75,7 +74,7 @@ fn subcap_private_revision_order_on_both_maps() {
     let fixture = blank.edited(&[Edit::SetDimensions(dimensions)]).unwrap();
     let mut project = Project::default();
     let maps = ["A", "B"].map(|name| project.add_map(name.into(), fixture.clone()).unwrap());
-    let mut session = Session::new(project, PathBuf::new(), Some(maps[A]), false, None).unwrap();
+    let mut session = Session::in_memory(project, maps[A]);
     let mut labels: Labels = [BTreeMap::from([(0, 0)]), BTreeMap::from([(0, 0)])];
 
     // Hand-derived from the D2 chronological reference before Rust execution.
@@ -320,7 +319,7 @@ fn compare_map_history(
 fn retained_revision_labels_match_snapshots_before_replay() {
     let mut project = Project::default();
     let map = FixtureMap::primary(&mut project);
-    let mut session = Session::new(project, PathBuf::new(), Some(map.id), false, None).unwrap();
+    let mut session = Session::in_memory(project, map.id);
 
     let seed = map.capture(&session, 3_000);
     let first = map.change(&mut session, 3_375);
@@ -343,7 +342,7 @@ fn retained_revision_labels_match_snapshots_at_first_eviction_and_fork() {
     let height = |ordinal: u32| 3_000 + 25 * ordinal;
     let mut project = Project::default();
     let map = FixtureMap::primary(&mut project);
-    let mut session = Session::new(project, PathBuf::new(), Some(map.id), false, None).unwrap();
+    let mut session = Session::in_memory(project, map.id);
 
     let change = |session: &mut Session, issued: &mut Vec<IssuedFrame>, ordinal| {
         let frame = map.change(session, height(ordinal));
@@ -409,7 +408,7 @@ fn inactive_peer_retained_pairs_survive_the_other_maps_fork() {
         (NodeId(19), Cell::new(-3, 2, 0)),
     );
     assert_ne!(a.id, b.id);
-    let mut session = Session::new(project, PathBuf::new(), Some(b.id), false, None).unwrap();
+    let mut session = Session::in_memory(project, b.id);
 
     let b0 = b.capture(&session, 3_600);
     let b1 = b.change(&mut session, 3_750);
@@ -484,7 +483,7 @@ fn inactive_peer_keeps_both_redos_across_other_maps_first_eviction_and_fork() {
     let b0 = expected(&b, 0, 3_600);
     let b1 = expected(&b, 1, 3_750);
     let b2 = expected(&b, 2, 3_925);
-    let mut session = Session::new(project, PathBuf::new(), Some(b.id), false, None).unwrap();
+    let mut session = Session::in_memory(project, b.id);
     assert!(!session.unsaved());
     assert_eq!(session.set_wall_height(b.id, 3_750), Ok(true));
     compare_active_history(&session, "B first edit", &b1, &[&b0], &[]);
@@ -589,8 +588,7 @@ fn all_twenty_legal_two_map_history_shuffles_match_authored_frames() {
         );
         let maps = [a, b];
         let changed_heights = [3_375, 3_925];
-        let mut session =
-            Session::new(project, PathBuf::new(), Some(maps[0].id), false, None).unwrap();
+        let mut session = Session::in_memory(project, maps[0].id);
         let expected = |map: &FixtureMap, label, wall_height_mm| {
             let (id, cell) = map.floor;
             IssuedFrame {
@@ -716,7 +714,7 @@ fn typed_feedback_follows_the_map_at_equal_revision_labels() {
     let mut project = Project::default();
     assert_eq!(project.add_map("A".into(), a0.dungeon.clone()).unwrap(), a);
     assert_eq!(project.add_map("B".into(), b0.dungeon.clone()).unwrap(), b);
-    let mut session = Session::new(project, PathBuf::new(), Some(a), false, None).unwrap();
+    let mut session = Session::in_memory(project, a);
 
     let cause = Obstruction::Surface(SurfaceRef::Floor(roof));
     let obstruction = Diagnostic::ObstructedFloor(a_start, cause);

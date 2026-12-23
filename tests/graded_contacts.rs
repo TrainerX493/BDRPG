@@ -1,15 +1,14 @@
-//! Regression controls for exact graded clearance and existing flights.
-use bdrpg::dungeon::{Dungeon, Edit, NodeId, Transition, TransitionId, TransitionKind};
+//! Regression controls for exact graded clearance.
+use bdrpg::dungeon::{Dungeon, Edit, NodeId};
 use bdrpg::layout::{LayoutEdit, Surface, SurfaceId, SurfaceRef};
 use bdrpg::metrics::Dimensions;
-use bdrpg::navigation::{FollowError, LinkId, Obstruction, SmoothUphillStatus, Traversal};
+use bdrpg::navigation::{FollowError, LinkId, Obstruction, SmoothUphillStatus, Travel, Traversal};
 use bdrpg::spatial::{Cell, Elevation, Side};
 
 const A: NodeId = NodeId(1);
 const B: NodeId = NodeId(2);
 const C: NodeId = NodeId(3);
 const D: NodeId = NodeId(4);
-const FLIGHT: TransitionId = TransitionId(1);
 
 fn level(ticks: i32) -> Elevation {
     Elevation::from_tenths(ticks).unwrap()
@@ -211,147 +210,39 @@ fn blocker_first_contact_does_not_round_distinct_early_entries_into_a_tie() {
     }
 }
 
-fn with_flight(end: NodeId, lift: i16, backwards: bool) -> Dungeon {
-    let (from, to) = if backwards { (end, C) } else { (C, end) };
-    Dungeon::default()
-        .edited(&[
-            Edit::Paint(C, Cell::new(-1, 0, -1 + lift)),
-            Edit::Paint(A, Cell::new(0, 0, 0)),
-            Edit::Paint(B, Cell::new(1, 0, 1)),
-            Edit::Paint(D, Cell::new(2, 0, 2 + lift)),
-            Edit::AddTransition(Transition {
-                id: FLIGHT,
-                from,
-                to,
-                kind: TransitionKind::Stair,
-            }),
-            Edit::SetStairRun(FLIGHT, true),
-        ])
-        .unwrap()
-}
-
+/// The retired stair flights kept a ramp off these floors, or stood in its way.
 #[test]
-fn a_ramp_does_not_intrude_into_an_old_flights_arrival_or_interior() {
-    for end in [B, D] {
-        for backwards in [false, true] {
-            let base = with_flight(end, 0, backwards);
-            let original = base.compile();
-            let attempted = base.edited(&[Edit::SetSmoothUphill(A, true)]).unwrap();
-            let revised = attempted.compile();
-            assert!(attempted.smooth_uphill(A));
-            assert!(
-                revised.ramps().is_empty(),
-                "end={end:?}, backwards={backwards}"
-            );
-            assert_eq!(
-                revised.smooth_uphill_status(A),
-                Some(SmoothUphillStatus::LegacyFlight)
-            );
-            assert_eq!(revised.links(), original.links());
-            assert_eq!(revised.stair_flight(FLIGHT), original.stair_flight(FLIGHT));
-            assert_eq!(
-                revised.traversal(LinkId::Transition(FLIGHT)),
-                Some(&Traversal::Stair)
-            );
+fn floors_that_once_held_a_flight_carry_an_ordinary_ramp() {
+    let row = |heights: [(i32, i32); 4]| {
+        let edits = [C, A, B, D]
+            .into_iter()
+            .zip(heights)
+            .map(|(id, (x, ticks))| Edit::Paint(id, cell(x, 0, ticks)))
+            .chain([Edit::SetSmoothUphill(A, true)])
+            .collect::<Vec<_>>();
+        Dungeon::default().edited(&edits).unwrap().compile()
+    };
+    // Lifted 7 or 8 levels, #3 is a second rise that #1 could climb. Lifted 9, it is out of reach.
+    for (lift, status) in [
+        (0, SmoothUphillStatus::Inferred),
+        (7, SmoothUphillStatus::MultipleRises),
+        (8, SmoothUphillStatus::MultipleRises),
+        (9, SmoothUphillStatus::Inferred),
+    ] {
+        let map =
+            row([(-1, lift - 1), (0, 0), (1, 1), (2, lift + 2)].map(|(x, level)| (x, level * 10)));
+        assert_eq!(map.smooth_uphill_status(A), Some(status), "lift {lift}");
+        for link in [LinkId::Neighbor(A, B), LinkId::Neighbor(B, A)] {
+            assert_eq!(map.traversal(link), Some(&Traversal::Walk), "lift {lift}");
         }
     }
-}
-
-#[test]
-fn removing_a_flat_half_does_not_change_a_preexisting_flight_verdict() {
-    for (from, to) in [(C, D), (D, C)] {
-        let dungeon = Dungeon::default()
-            .edited(&[
-                Edit::Paint(C, cell(-1, 0, -4)),
-                Edit::Paint(A, cell(0, 0, 0)),
-                Edit::Paint(B, cell(1, 0, 6)),
-                Edit::Paint(D, cell(3, 0, 23)),
-                Edit::AddTransition(Transition {
-                    id: FLIGHT,
-                    from,
-                    to,
-                    kind: TransitionKind::Stair,
-                }),
-                Edit::SetStairRun(FLIGHT, true),
-            ])
-            .unwrap();
-        let original = dungeon.compile();
-        let attempted = dungeon
-            .edited(&[Edit::SetSmoothUphill(A, true)])
-            .unwrap()
-            .compile();
-        let link = LinkId::Transition(FLIGHT);
-        // The flight's first tread is at 125 mm. It traverses above the new plane
-        // until its second lift, but intersects the 150 mm slab that plane would replace.
-        let refusal = Traversal::Blocked(Obstruction::Surface(SurfaceRef::Floor(B)));
-        assert_eq!(original.traversal(link), Some(&refusal));
-        assert_eq!(
-            attempted.smooth_uphill_status(A),
-            Some(SmoothUphillStatus::LegacyFlight)
-        );
-        assert_eq!(attempted.traversal(link), Some(&refusal));
-        assert_eq!(
-            attempted.stair_flight(FLIGHT),
-            original.stair_flight(FLIGHT)
-        );
-    }
-}
-
-#[test]
-fn an_overhead_flight_can_block_the_ramp_without_being_changed_or_suppressing_its_shape() {
-    // This center-to-center plane meets the first tread at +7, not at +8:
-    // before the second stair lift the body base is at most 62.5 mm.
-    for lift in [7, 8, 9] {
-        for backwards in [false, true] {
-            let base = with_flight(D, lift, backwards);
-            let original = base.compile_with_ordinary_step_mm(250);
-            let revised = base
-                .edited(&[Edit::SetSmoothUphill(A, true)])
-                .unwrap()
-                .compile_with_ordinary_step_mm(250);
-            assert_eq!(
-                revised.smooth_uphill_status(A),
-                Some(SmoothUphillStatus::Inferred)
-            );
-            assert_eq!(revised.stair_flight(FLIGHT), original.stair_flight(FLIGHT));
-            assert_eq!(
-                revised.traversal(LinkId::Transition(FLIGHT)),
-                Some(&Traversal::Stair)
-            );
-            // Separately exercise the current default. At lift 7 or 8, the
-            // other painted rise is 0.6 or 0.7 on the toolbar. It makes the
-            // ramp ambiguous, without changing the authored flight. At lift 9
-            // that rise is outside the allowance and the ramp is inferred.
-            let ordinary = base
-                .edited(&[Edit::SetSmoothUphill(A, true)])
-                .unwrap()
-                .compile();
-            let stair = LinkId::Transition(FLIGHT);
-            assert_eq!(ordinary.stair_flight(FLIGHT), original.stair_flight(FLIGHT));
-            assert_eq!(ordinary.traversal(stair), original.traversal(stair));
-            if lift <= 8 {
-                assert!(ordinary.links().contains_key(&LinkId::Neighbor(A, C)));
-                assert_eq!(
-                    ordinary.smooth_uphill_status(A),
-                    Some(SmoothUphillStatus::MultipleRises)
-                );
-            } else {
-                assert!(!ordinary.links().contains_key(&LinkId::Neighbor(A, C)));
-                assert_eq!(
-                    ordinary.smooth_uphill_status(A),
-                    Some(SmoothUphillStatus::Inferred)
-                );
-            }
-            for (a, b) in [(A, B), (B, A)] {
-                let expected = if lift == 7 {
-                    Traversal::Blocked(Obstruction::StairTread(FLIGHT))
-                } else {
-                    Traversal::Walk
-                };
-                assert_eq!(revised.traversal(LinkId::Neighbor(a, b)), Some(&expected));
-            }
-        }
-    }
+    let map = row([(-1, -4), (0, 0), (1, 6), (3, 23)]);
+    assert_eq!(
+        map.smooth_uphill_status(A),
+        Some(SmoothUphillStatus::Inferred)
+    );
+    assert!(map.links().values().all(|link| link.travel == Travel::Walk));
+    assert!(map.traversals().values().all(|v| *v == Traversal::Walk));
 }
 
 #[test]

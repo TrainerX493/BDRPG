@@ -32,12 +32,6 @@ impl Pose {
             _ if from == to => to,
             // Portals clear only their endpoints; do not interpolate them.
             (_, Some(Traversal::Portal)) => to,
-            // Keep the explicit flight's existing exact landing.
-            (_, Some(Traversal::Stair)) if t == 1.0 => to,
-            (Some(LinkId::Transition(id)), Some(Traversal::Stair)) => {
-                let flight = map.stair_flight(id).ok_or("missing compiled stair")?;
-                along(&flight.route, smooth)
-            }
             (Some(id), Some(Traversal::Walk)) => {
                 let path = map.walk_route(id).ok_or("missing compiled walk")?;
                 along(path.points(), smooth)

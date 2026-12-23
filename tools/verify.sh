@@ -53,8 +53,8 @@ archive_route='Start at 1
 5 -> 1 via Transition(Portal)
 Exits from 1: [2]'
 
-# Current Culvert: under the bridge at 35, up the ramp via 157, then over at 135.
-# The current tour is fixtures/bridge-current-tour.json; the old tour stays historical.
+# Culvert Crossing: under the bridge at 35, up the ramp via 157, then over at 135.
+# fixtures/bridge-tour.json walks the same way.
 bridge_steps=(32 33 34 35 36 37 38 39 157 119 118 117 116 115 125 135 145 155)
 
 walk_routes() {
@@ -150,19 +150,19 @@ maps = {entry["name"]: entry["records"] for entry in project["maps"]}
 def add_floor(records, node, cell):
     if all(existing != node for existing, _ in records["floors"]):
         records["floors"].append([node, cell])
-        allocations = records["spatial"]["allocations"]
+        allocations = records["allocations"]
         allocations["nodes"] = max(allocations["nodes"], node)
 
 
 records = maps["Cardinal"]
-add_floor(records, 99, {"x": -1, "z": 0, "level": 7})
-records["start"] = None if start_one == "none" else 10
+add_floor(records, 99, {"x": -1, "z": 0, "level_tenths": 70})
+records["start"] = None if start_one == "none" else {"floor": 10, "facing": "north"}
 records = maps["Archive"]
 for entry in records["boundaries"]:
     if entry["boundary"]["kind"] == "door":
         entry["boundary"]["kind"] = "wall"
-add_floor(records, 6, {"x": 9, "z": 9, "level": 0})
-records["start"] = 5
+add_floor(records, 6, {"x": 9, "z": 9, "level_tenths": 0})
+records["start"] = {"floor": 5, "facing": "north"}
 with open(path, "w") as f:
     json.dump(project, f)
 PY

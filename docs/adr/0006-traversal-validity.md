@@ -15,4 +15,8 @@ The physical verdict is **Derived Data** of the compiled **Revision**. Permissio
 
 ## Consequences
 
-A **Stair** is not walkable until its physical flight is derived. A **Portal** checks only the standing space at each end.
+A **Portal** checks only the standing space at each end.
+
+## Amendment, 2026-12-23 (#286)
+
+This used to add that a stair was not walkable until its physical flight was derived. Stairs are [retired](../DESIGN-DECISIONS.md): every climb is a Walk between neighboring floors.

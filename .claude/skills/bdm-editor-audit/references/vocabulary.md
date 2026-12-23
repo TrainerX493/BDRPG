@@ -30,7 +30,7 @@ This is an audit vocabulary, not a replacement glossary or a new feature specifi
 - Generated Link / Authored Link — derived links regenerate from structure; authored links survive regeneration and report vanished endpoints (P1/P3).
 - Topological Validity / Physical Traversal Validity / Runtime Permission — distinct results with diagnostics.
 - Collision Profile / Clearance — applicable body shape, continuous route checks and contact policy; endpoint checks for portals rather than a fictitious swept route.
-- Automatic Step / Stair — supported paths, landing/headroom/obstruction, configured limits; abstract transitions distinguished.
+- Automatic Step / Inferred Ramp — supported paths, landing/headroom/obstruction, configured limits; abstract transitions distinguished.
 - Portal — explicit transfer and endpoint validity, no implied physical route.
 - Movement Mode (Discrete Movement / Guided Movement / Surface-Constrained Movement) / Traversal Profile / Capability / Logical Heading — the modes stay distinct; entity capabilities and heading.
 - Movement intent and ambiguity — no unintended branch or corner cutting; blocked movement stays blocked.

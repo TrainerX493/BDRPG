@@ -1,4 +1,4 @@
-use bdrpg::dungeon::{Boundary, BoundaryKind, NodeId, TransitionId};
+use bdrpg::dungeon::{Boundary, BoundaryKind, NodeId};
 use bdrpg::navigation::{CompiledMap, FollowError, Link, LinkId, Obstruction};
 use bdrpg::spatial::{Edge, Side};
 
@@ -131,26 +131,18 @@ impl Player {
             }
             FollowError::Blocked(Obstruction::GeneratedWall(_)) => Refusal::exterior(direction),
             FollowError::Blocked(Obstruction::Surface(_)) => refuse("no clearance"),
-            FollowError::Blocked(Obstruction::StairTread(_)) => refuse("stair tread in the way"),
             _ => refuse("no path this way"),
         })?;
         self.node = preview.current();
         Ok(Some(id))
     }
 
-    // Choose by direction alone. A blocked route never redirects a step to another floor.
+    // Choose by direction alone; portals have none. A blocked route never redirects a step to another floor.
     fn route(self, map: &CompiledMap, direction: Side) -> Result<LinkId, Refusal> {
         let from = map.floors()[&self.node];
         let neighbor = |to| LinkId::Neighbor(self.node, NodeId(to));
         let neighbors = map.links().range(neighbor(0)..=neighbor(u64::MAX));
-        let transitions = map.links().range(LinkId::Transition(TransitionId(0))..);
-        let mut choices = neighbors.chain(transitions).filter_map(|(&id, link)| {
-            if link.from != self.node {
-                return None;
-            }
-            if let LinkId::Transition(stair) = id {
-                map.stair_flight(stair)?;
-            }
+        let mut choices = neighbors.filter_map(|(&id, link)| {
             let to = map.floors()[&link.to];
             let straight = match direction {
                 Side::North => to.x == from.x && to.z < from.z,
@@ -174,7 +166,7 @@ impl Player {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bdrpg::dungeon::{BoundaryId, Dungeon, Edit, Transition, TransitionKind};
+    use bdrpg::dungeon::{BoundaryId, Dungeon, Edit, Transition, TransitionId, TransitionKind};
     use bdrpg::metrics::Dimensions;
     use bdrpg::navigation::Travel;
     use bdrpg::spatial::{Cell, Elevation};
@@ -452,54 +444,27 @@ mod tests {
     }
 
     #[test]
-    fn only_a_directed_physical_flight_crosses_the_gap_even_at_extreme_coordinates() {
-        let upper = NodeId(2);
-        let link = |id, kind| {
-            Edit::AddTransition(Transition {
-                id: TransitionId(id),
-                from: HOME,
-                to: upper,
-                kind,
-            })
-        };
-        let base = Dungeon::default()
+    fn a_step_never_takes_a_portal_even_one_that_points_the_same_way() {
+        let map = Dungeon::default()
             .edited(&[
                 Edit::Paint(HOME, Cell::new(0, i32::MAX, 0)),
-                Edit::Paint(upper, Cell::new(0, i32::MIN, 4)),
-                link(1, TransitionKind::Portal),
-                link(2, TransitionKind::Stair),
+                Edit::Paint(NodeId(2), Cell::new(0, i32::MIN, 4)),
+                Edit::AddTransition(Transition {
+                    id: TransitionId(1),
+                    from: HOME,
+                    to: NodeId(2),
+                    kind: TransitionKind::Portal,
+                }),
                 Edit::SetStart(Some(HOME)),
             ])
-            .unwrap();
-        let gap = base.compile();
-        let mut player = Player::launch(&gap, None).unwrap();
-        assert_eq!(
-            player.act(&gap, Forward, unexpected_permission),
-            refused(North, "no path this way")
-        );
-        assert_eq!(player.node, HOME);
-
-        let stair = TransitionId(2);
-        let map = base
-            .edited(&[Edit::SetStairRun(stair, true)])
             .unwrap()
             .compile();
         let mut player = Player::launch(&map, None).unwrap();
         assert_eq!(
-            player.act(&map, Forward, |_| true),
-            Ok(Some(LinkId::Transition(stair)))
+            player.act(&map, Forward, unexpected_permission),
+            refused(North, "no path this way")
         );
-        assert_eq!(
-            player.act(&map, Back, unexpected_permission),
-            refused(South, "no path this way")
-        );
-        assert_eq!(
-            player,
-            Player {
-                node: upper,
-                facing: North
-            }
-        );
+        assert_eq!(player.node, HOME);
     }
 
     #[test]

@@ -57,11 +57,7 @@ fn custom_cause_inspects_and_frames_its_own_map_local_surface_without_writes() {
         .add_map("Different surface".into(), other.clone())
         .unwrap();
     let absent_id = project.add_map("No surface".into(), base.clone()).unwrap();
-    // The fractional surface needs the canonical current encoding. Create the
-    // complete fixture in a fresh directory, then leave that manifest untouched.
     let path = dir.path().join("project");
-    assert!(project.requires_v3());
-    assert!(!path.exists());
     project.create_new(&path).unwrap();
     let manifest = path.join("project.json");
     let original_file = std::fs::read(&manifest).unwrap();

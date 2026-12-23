@@ -200,14 +200,6 @@ fn invalid_batches_preserve_map_and_redo_branch() {
             }),
             EditError::MissingNode(NodeId(74)),
         ),
-        (
-            Edit::AddTransition(Transition {
-                id: TransitionId(2),
-                kind: TransitionKind::Stair,
-                ..shortcut
-            }),
-            EditError::InvalidStair(TransitionId(2)),
-        ),
     ];
     for (edit, expected) in cases {
         assert_eq!(
@@ -257,11 +249,11 @@ fn moving_and_deleting_floors_preserves_unrelated_records() {
 fn stacked_floors_require_explicit_directed_transitions() {
     let lower = Cell::new(0, 0, 0);
     let upper = Cell::new(0, 0, 1);
-    let stair = Transition {
+    let portal = Transition {
         id: TransitionId(30),
         from: NodeId(3),
         to: NodeId(1),
-        kind: TransitionKind::Stair,
+        kind: TransitionKind::Portal,
     };
     let map = Dungeon::default()
         .edited(&[
@@ -271,17 +263,15 @@ fn stacked_floors_require_explicit_directed_transitions() {
         ])
         .unwrap();
     assert!(map.compile().links().is_empty());
-    let connected = map.edited(&[Edit::AddTransition(stair)]).unwrap();
+    let connected = map.edited(&[Edit::AddTransition(portal)]).unwrap();
     let revision = connected.compile();
     assert_eq!(revision.links().len(), 1);
-    assert!(revision.links().contains_key(&LinkId::Transition(stair.id)));
+    assert!(revision
+        .links()
+        .contains_key(&LinkId::Transition(portal.id)));
     assert!(
         revision.preview().is_none(),
         "upper surface obstructs the start"
-    );
-    assert_eq!(
-        connected.edited(&[Edit::Move(NodeId(1), Cell::new(1, 0, 0))]),
-        Err(EditError::InvalidStair(stair.id)),
     );
 }
 
@@ -378,7 +368,10 @@ fn authored_records_round_trip_without_generated_or_runtime_state() {
         Err(EditError::DuplicateBoundary(BoundaryId(1)))
     );
     records.boundaries.clear();
-    records.start = Some(NodeId(999));
+    records.start = Some(bdrpg::records::StartRecord {
+        floor: NodeId(999),
+        facing: Side::North,
+    });
     assert_eq!(
         Dungeon::from_records(&records),
         Err(EditError::MissingNode(NodeId(999)))

@@ -12,4 +12,4 @@
 
 ## Proposed prototype behavior
 
-Paint cardinal floors and boundaries, put an angled segment on the default snap, and connect two discrete elevations with an explicit stair. Derive graph and map from the same edit. Save and reload, inspect diagnostics and walk the valid routes. Use one map with overlapping surfaces and one text marker. The first slice exercises dungeon movement. Rich editing, village movement and camera obstruction modes are subsequent slices. See the [roadmap](ROADMAP.md).
+Paint cardinal floors and boundaries, put an angled segment on the default snap, and connect two discrete elevations with a ramp or steps. Derive graph and map from the same edit. Save and reload, inspect diagnostics and walk the valid routes. Use one map with overlapping surfaces and one text marker. The first slice exercises dungeon movement. Rich editing, village movement and camera obstruction modes are subsequent slices. See the [roadmap](ROADMAP.md).
