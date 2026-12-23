@@ -1005,6 +1005,24 @@ fn a_native_back_hold_nudges_at_walking_pace_until_released_or_shifted() {
     }
 }
 
+#[test]
+fn space_pauses_a_repeating_nudge_while_up_stays_down() {
+    for run in [false, true] {
+        let (_root, mut p) = launched();
+        if run {
+            p.step([p.shift(Pressed)]);
+        }
+        p.step([p.up(Pressed)]);
+        let begun = paces(&mut p, KeyCode::ArrowUp, &Key::ArrowUp, 120);
+        assert!(begun.iter().filter(|&&(_, step)| !step).count() > 1);
+
+        p.step([p.key(KeyCode::Space, Key::Space, Pressed)]);
+        assert!(p.walk().paused && p.walk().held.is_none(), "run: {run}");
+        p.step([p.key(KeyCode::Space, Key::Space, Released)]);
+        assert!(paces(&mut p, KeyCode::ArrowUp, &Key::ArrowUp, 60).is_empty());
+    }
+}
+
 // Keep Up down until the test sees what it waits for.
 fn hold_until(p: &mut Preview, mut seen: impl FnMut(&Preview) -> bool) {
     for _ in 0..40 {
@@ -1318,6 +1336,25 @@ fn a_key_down_since_before_focus_returned_waits_for_a_fresh_press() {
     assert_eq!(p.node(), 3);
     p.step([p.up(Released), right(&p, Pressed)]);
     assert_eq!(p.walk().player.facing, bdrpg::spatial::Side::East);
+}
+
+#[test]
+fn space_held_through_a_window_switch_pauses_once() {
+    let (_root, mut p) = launched();
+    let space = |p: &Preview, s| p.key(KeyCode::Space, Key::Space, s);
+    p.step([space(&p, Pressed)]);
+    assert_eq!(p.playback_state(), Some((1, true)));
+    p.step([p.focus(false)]);
+    p.step([p.focus(true)]);
+    // As on X11, the next repeat arrives as a first press.
+    let mut keys = p.app.world_mut().resource_mut::<crate::input::HeldKeys>();
+    keys.already_down(KeyCode::Space);
+    p.step([space(&p, Pressed)]);
+    p.step([p.repeat(KeyCode::Space, Key::Space)]);
+    p.step([space(&p, Released)]);
+    assert_eq!(p.playback_state(), Some((1, true)));
+    p.step([space(&p, Pressed)]);
+    assert_eq!(p.playback_state(), Some((1, false)));
 }
 
 #[test]

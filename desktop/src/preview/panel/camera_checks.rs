@@ -79,7 +79,7 @@ fn preview_starts_lower_and_its_menu_changes_only_the_view_until_a_new_project()
     let keymap = Keymap::for_capture();
     let mut h = Harness::builder().build_ui_state(
         |ui, preview: &mut Playback| {
-            preview.camera_menu(ui);
+            preview.camera_menu(ui, &keymap);
             preview.show(ui, &session, None, &keymap, true);
         },
         Playback::default(),

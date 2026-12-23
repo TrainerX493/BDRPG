@@ -1,7 +1,10 @@
 //! One transient player on its own copy of a compiled revision. Only the camera interpolates.
 //! Map edits never move the player: Reload carries the walk to the edited revision and plays it.
+mod commands;
 mod look_preferences;
 
+pub(crate) use self::commands::Command;
+use self::commands::{announce, key_text, Hints};
 use self::look_preferences::{LookMode, LookPreferences};
 use super::live::{Control, Player};
 use super::{Pose, View};
@@ -43,6 +46,9 @@ struct CameraOptions {
     look_mode: LookMode,
     lower: bool,
 }
+
+// The choices under View → Preview movement speed.
+const SPEEDS: [f64; 3] = [0.5, 1., 1.5];
 
 impl CameraOptions {
     fn render_pose(self, mut pose: Pose, dimensions: Dimensions) -> Pose {
@@ -357,6 +363,8 @@ fn look_offsets(mode: LookMode, size: egui::Vec2, delta: egui::Vec2) -> (f64, f6
 // What the dock knows about the pointer this frame, beyond egui's own state.
 #[derive(Clone, Copy)]
 struct PointerFacts {
+    /// Nothing else, such as a dialog, has the input.
+    allowed: bool,
     cancelled_primary: bool,
     native_mouse_held: Option<bool>,
 }
@@ -461,6 +469,21 @@ impl Walk {
                 self.reload_refused = Some((session.revision(), self.player.node, reason));
             }
         }
+    }
+
+    // Teleport lands on the open revision. Keep the image cache only on the same one.
+    fn teleport(&mut self, session: &Session, mut player: Player) {
+        player.facing = self.player.facing;
+        let view = if self.outdated(session) {
+            View::default()
+        } else {
+            std::mem::take(&mut self.view)
+        };
+        *self = Self {
+            paused: true,
+            view,
+            ..Self::start(session, player)
+        };
     }
 
     fn advance(&mut self, now: f64) {
@@ -637,7 +660,7 @@ impl Walk {
         ui: &mut Ui,
         session: &Session,
         selection: Option<Target>,
-        allowed: bool,
+        keys: &Keymap,
         pointer: PointerFacts,
         reload: Option<&egui::Response>,
     ) -> PausedCommand {
@@ -645,43 +668,39 @@ impl Walk {
             ui.spacing_mut().item_spacing.x = 4.;
             ui.spacing_mut().button_padding.x = 3.;
         }
-        let resume = ui.button("Resume");
-        let stop = ui.button("Stop");
+        let row = [
+            ("Resume", Command::Resume),
+            ("Stop", Command::Stop),
+            ("Teleport", Command::Teleport),
+        ];
+        let hints = Hints::new(ui, keys, &row);
+        let resume = hints.button(ui, "Resume", Command::Resume, true);
+        let stop = hints.button(ui, "Stop", Command::Stop, true);
         let target = inspected(session, selection);
         // A press for one destination must not follow a changing selection.
         let key = target.ok().map(|player| player.node.0);
         let button = ui
             .push_id(("teleport", key), |ui| {
-                ui.add_enabled(allowed && target.is_ok(), Button::new("Teleport"))
+                let enabled = pointer.allowed && target.is_ok();
+                hints.button(ui, "Teleport", Command::Teleport, enabled)
             })
             .inner;
         // The picture as the user last saw it: it is drawn below these buttons, later this frame.
         let view = ui.ctx().read_response(paused_view());
-        let view = view.filter(|_| allowed && !ui.input(ctrl_click));
+        let view = view.filter(|_| pointer.allowed && !ui.input(ctrl_click));
         let mut buttons = vec![&stop, &resume, &button];
         buttons.extend(reload);
         buttons.extend(&view);
         let command = self.paused_click(
             &buttons,
-            allowed && pointer.cancelled_primary,
+            pointer.allowed && pointer.cancelled_primary,
             pointer.native_mouse_held,
         );
         let hint = match target {
-            Ok(mut player) => {
+            Ok(player) => {
                 let id = player.node.0;
                 if command == Some(button.id) {
-                    player.facing = self.player.facing;
-                    // Teleport lands on the open revision. Keep the image cache only on the same one.
-                    let view = if self.outdated(session) {
-                        View::default()
-                    } else {
-                        std::mem::take(&mut self.view)
-                    };
-                    *self = Self {
-                        paused: true,
-                        view,
-                        ..Self::start(session, player)
-                    };
+                    self.teleport(session, player);
                 }
                 button.on_hover_text(format!("Jump to Tile Space #{id} without walking there."));
                 format!("Target #{id} · Paused")
@@ -787,12 +806,18 @@ impl Playback {
         self.native_mouse_held = mouse_held;
     }
 
-    pub(crate) fn camera_menu(&mut self, ui: &mut Ui) {
+    pub(crate) fn camera_menu(&mut self, ui: &mut Ui, keys: &Keymap) {
         let button = Button::new(egui::RichText::new("Preview").strong()).small();
         let (response, _) = egui::containers::menu::MenuButton::from_button(button).ui(ui, |ui| {
-            let choice = ui
-                .checkbox(&mut self.lower_camera, "Lower camera")
-                .on_hover_text("Show more floor directly ahead.");
+            let label = "Lower camera";
+            let hint = keys.control_hint(Command::LowerCamera);
+            let mut text = egui::Atoms::new(label);
+            if let Some(hint) = &hint {
+                text.push_right(key_text(ui, hint));
+            }
+            let choice = ui.checkbox(&mut self.lower_camera, text);
+            announce(&choice, label, hint.as_deref());
+            let choice = choice.on_hover_text("Show more floor directly ahead.");
             if choice.changed() {
                 choice.surrender_focus();
                 ui.close();
@@ -801,16 +826,17 @@ impl Playback {
         response.on_hover_text("Preview options");
     }
 
-    pub(crate) fn speed_menu(&mut self, ui: &mut Ui) {
+    pub(crate) fn speed_menu(&mut self, ui: &mut Ui, keys: &Keymap) {
         let title = format!("Preview movement speed · {}×", self.speed);
         ui.menu_button(title, |ui| {
-            for speed in [0.5, 1., 1.5] {
+            for speed in SPEEDS {
                 let choice = ui.radio_value(&mut self.speed, speed, format!("{speed}×"));
                 if choice.clicked() {
                     choice.surrender_focus();
                     ui.close();
                 }
             }
+            next_choice(ui, keys, Command::Speed);
         });
     }
 
@@ -827,7 +853,12 @@ impl Playback {
         };
     }
 
-    pub(crate) fn look_menu(&mut self, ui: &mut Ui, project: &Path) -> Option<String> {
+    pub(crate) fn look_menu(
+        &mut self,
+        ui: &mut Ui,
+        keys: &Keymap,
+        project: &Path,
+    ) -> Option<String> {
         let before = self.look_preferences.mode;
         let mut after = before;
         ui.menu_button(format!("Preview free-look · {}", before.label()), |ui| {
@@ -838,13 +869,18 @@ impl Playback {
                     ui.close();
                 }
             }
+            next_choice(ui, keys, Command::FreeLook);
         });
         if after == before {
             return None;
         }
+        self.set_look(after, project)
+    }
+
+    fn set_look(&mut self, mode: LookMode, project: &Path) -> Option<String> {
         self.recenter(); // Never restart a held gesture with a different mode or gain.
         self.look_preferences
-            .change(after, project)
+            .change(mode, project)
             .err()
             .map(|error| format!("Preview free-look changed for this session only: {error}"))
     }
@@ -972,7 +1008,7 @@ impl Playback {
         let native_mouse_held = self.native_mouse_held;
         let cancelled_primary = ui.input(|i| self.pointer.cancelled_primary(frame, i));
         let Some(walk) = &mut self.walk else {
-            if let Some(player) = launch(ui, session, selection) {
+            if let Some(player) = launch(ui, session, selection, keys) {
                 self.walk = Some(Walk::start(session, player));
                 ui.ctx().request_repaint();
             }
@@ -981,7 +1017,7 @@ impl Playback {
         let paused = walk.paused;
         let reload = walk
             .outdated(session)
-            .then(|| reload_row(ui, walk, session));
+            .then(|| reload_row(ui, walk, session, keys));
         let (toggle, stop, reloaded, paused_hint) = ui
             .horizontal(|ui| {
                 if paused {
@@ -989,8 +1025,9 @@ impl Playback {
                         ui,
                         session,
                         selection,
-                        allow_input,
+                        keys,
                         PointerFacts {
+                            allowed: allow_input,
                             cancelled_primary,
                             native_mouse_held,
                         },
@@ -1003,8 +1040,10 @@ impl Playback {
                         Some(command.hint),
                     );
                 }
-                let pause = press(ui, "Pause", true);
-                let stop = press(ui, "Stop", true);
+                let row = [("Pause", Command::Pause), ("Stop", Command::Stop)];
+                let hints = Hints::new(ui, keys, &row);
+                let pause = press(&hints.button(ui, "Pause", Command::Pause, true));
+                let stop = press(&hints.button(ui, "Stop", Command::Stop, true));
                 let key = keys.hint(Action::Preview(Control::Run));
                 let hint = format!("Hold {key} to run");
                 ui.add(Label::new(&hint).truncate()).on_hover_text(hint);
@@ -1043,11 +1082,13 @@ impl Playback {
 }
 
 // Offer Reload while the open map differs from the walk's revision.
-fn reload_row(ui: &mut Ui, walk: &Walk, session: &Session) -> egui::Response {
+fn reload_row(ui: &mut Ui, walk: &Walk, session: &Session, keys: &Keymap) -> egui::Response {
     let refusal = walk.refusal(session);
     let button = ui
         .horizontal(|ui| {
-            let button = ui.button("Reload").on_hover_text(format!(
+            let hints = Hints::new(ui, keys, &[("Reload", Command::Reload)]);
+            let button = hints.button(ui, "Reload", Command::Reload, true);
+            let button = button.on_hover_text(format!(
                 "Walk the edited map (r{}) from Tile Space #{}, facing {:?}.",
                 session.revision(),
                 walk.player.node.0,
@@ -1098,8 +1139,14 @@ fn standing_pose(map: &CompiledMap, player: Player) -> Result<Pose, &'static str
     Pose::between(map, at, at, None, heading, 0, 1.)
 }
 
-fn press(ui: &mut Ui, label: &str, enabled: bool) -> bool {
-    let response = ui.add_enabled(enabled, Button::new(label));
+// How a key steps through a menu of choices.
+fn next_choice(ui: &mut Ui, keys: &Keymap, command: Command) {
+    if let Some(hint) = keys.control_hint(command) {
+        ui.weak(format!("{hint} picks the next one"));
+    }
+}
+
+fn press(response: &egui::Response) -> bool {
     if response.clicked() {
         response.surrender_focus();
         true
@@ -1122,27 +1169,52 @@ fn face_initial_start(mut player: Player, map: &Dungeon) -> Player {
     player
 }
 
-fn launch(ui: &mut Ui, session: &Session, selection: Option<Target>) -> Option<Player> {
-    if !session
-        .map()
-        .dungeon()
-        .layout()
-        .custom_surfaces()
-        .is_empty()
-    {
-        ui.label("Preview needs a map without custom surfaces.");
+fn walkable(session: &Session) -> Result<(), &'static str> {
+    let layout = session.map().dungeon().layout();
+    if layout.custom_surfaces().is_empty() {
+        Ok(())
+    } else {
+        Err("Preview needs a map without custom surfaces.")
+    }
+}
+
+// Where Play begins, or why it can't.
+fn from_start(session: &Session) -> Result<Player, &'static str> {
+    walkable(session)?;
+    let player = Player::launch(session.compiled(), None)?;
+    Ok(face_initial_start(player, session.map().dungeon()))
+}
+
+// Where Play here begins, or why it can't.
+fn from_selection(session: &Session, selection: Option<Target>) -> Result<Player, &'static str> {
+    walkable(session)?;
+    let player = inspected(session, selection)?;
+    Ok(face_initial_start(player, session.map().dungeon()))
+}
+
+fn launch(
+    ui: &mut Ui,
+    session: &Session,
+    selection: Option<Target>,
+    keys: &Keymap,
+) -> Option<Player> {
+    if let Err(reason) = walkable(session) {
+        ui.label(reason);
         return None;
     }
-    let face_start = |player| face_initial_start(player, session.map().dungeon());
-    let start = Player::launch(session.compiled(), None).map(face_start);
-    let here = inspected(session, selection).map(face_start);
+    let start = from_start(session);
+    let here = from_selection(session, selection);
     let allowed = session.stroke().is_none();
     let choice = ui
         .horizontal(|ui| {
-            if press(ui, "Play", allowed && start.is_ok()) {
+            let row = [("Play", Command::Play), ("Play here", Command::PlayHere)];
+            let hints = Hints::new(ui, keys, &row);
+            let enabled = allowed && start.is_ok();
+            if press(&hints.button(ui, "Play", Command::Play, enabled)) {
                 return start.ok();
             }
-            if press(ui, "Play here", allowed && here.is_ok()) {
+            let enabled = allowed && here.is_ok();
+            if press(&hints.button(ui, "Play here", Command::PlayHere, enabled)) {
                 return here.ok();
             }
             None
@@ -1175,7 +1247,8 @@ fn ordinary_launch_reopens_saved_start_facing() {
         // Exercise only the stopped Preview launch controls, not the workspace or live inputs.
         let mut h = Harness::builder().build_ui_state(
             |ui, launched| {
-                if let Some(player) = launch(ui, session, tile.map(Target::Tile)) {
+                let keys = Keymap::for_capture();
+                if let Some(player) = launch(ui, session, tile.map(Target::Tile), &keys) {
                     *launched = Some(player);
                 }
             },

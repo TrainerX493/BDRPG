@@ -1804,4 +1804,5 @@ fn stale_preview_anchor_does_not_pulse() {
     }
 }
 
+mod commands;
 mod native;
