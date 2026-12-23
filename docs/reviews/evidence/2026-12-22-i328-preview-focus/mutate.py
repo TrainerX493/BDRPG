@@ -1,6 +1,6 @@
 """Each change to the new behaviour must fail a named test. Run from desktop/ in a disposable worktree."""
 import subprocess
-PANEL, MAIN, INPUT = "src/preview/panel.rs", "src/main.rs", "src/input.rs"
+PANEL, MAIN, INPUT, KEYS = "src/preview/panel.rs", "src/main.rs", "src/input.rs", "src/focus_keys.rs"
 MUTATIONS = {
     "M1 focus loss pauses again": (MAIN, "        editor.play.release_inputs();", "        editor.play.pause();"),
     "M2 focus loss lets go of nothing": (MAIN, "        editor.play.release_inputs();", ""),
@@ -17,8 +17,9 @@ MUTATIONS = {
     "M12 a key down since before focus counts as a press": (INPUT, "key.repeat || self.already_down.contains(&key.key_code)", "key.repeat"),
     "M13 that key never counts again": (INPUT, "            self.already_down.retain(|down| *down != key.key_code);", ""),
     "M14 leaving again keeps the old keys marked": (INPUT, "        self.already_down.clear();", ""),
+    "M15 winit's focus event is ignored": (KEYS, "keys.forget_already_down()", "()"),
 }
-SOURCES = {p: open(p).read() for p in (PANEL, MAIN, INPUT)}
+SOURCES = {p: open(p).read() for p in (PANEL, MAIN, INPUT, KEYS)}
 for name, (path, old, new) in MUTATIONS.items():
     assert SOURCES[path].count(old) == 1, name
 for name, (path, old, new) in MUTATIONS.items():
