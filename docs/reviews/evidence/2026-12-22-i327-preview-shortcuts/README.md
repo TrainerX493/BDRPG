@@ -1,6 +1,6 @@
 # #327: a key for every Preview control
 
-Before is `master 5132b26`, after is `a66942f` on `i327-preview-shortcuts`, which has that master merged in. Both are release builds (`cargo build --release --locked`) from clean checkouts, hashed in `binaries.sha256` with the fixture map.
+Before is `master c6ebcca`, after is `ec866d4` on `i327-preview-shortcuts`, which has that master merged in. Both are release builds (`cargo build --release --locked`) from clean checkouts, hashed in `binaries.sha256` with the fixture map.
 
 **Fixture:** `cargo run --release --example demo_project -- abbey` (Lantern Abbey): it has a Start, #288, and each run selects a second tile, #11, in Outliner.
 
@@ -10,7 +10,7 @@ Before is `master 5132b26`, after is `a66942f` on `i327-preview-shortcuts`, whic
 
 ## Same outcome by button and by key
 
-`by_button` and `by_key` run the same nine steps after selecting #11. At all four sizes, every step ends on the same window (`comparison.txt`), so one column of states covers both. All 40 pairs match pixel for pixel. In the run before this one (`a99d43d`), steps 1 and 2 at 1280×720, scale 1.5, had one pixel at the edge of the status text off by 1 of 255. Over 15 runs of each case at that commit, counting the R2 reviewer's, the odd value appears in 4 key runs and no button run. The same keys give both values, so text rendering is the likely cause, but the runs don't prove it. `compare.py` lists such pixels and fails on anything larger.
+`by_button` and `by_key` run the same nine steps after selecting #11. At all four sizes, every step ends on the same window (`comparison.txt`), so one column of states covers both. All 40 pairs match pixel for pixel. In an earlier run (`a99d43d`), steps 1 and 2 at 1280×720, scale 1.5, had one pixel at the edge of the status text off by 1 of 255. Over 15 runs of each case at that commit, counting the R2 reviewer's, the odd value appears in 4 key runs and no button run. The same keys give both values, so text rendering is the likely cause, but the runs don't prove it. `compare.py` lists such pixels and fails on anything larger.
 
 | Step | Button | Key | State shown |
 |---|---|---|---|
@@ -38,10 +38,10 @@ The old build, run by button, matches the new one outside the control rows in ev
 
 R also turned a copy before this change, so with nothing to reload it still does, and with no copy made the status line says "Copy or cut a selection first", as before.
 
-**Mutations** (`mutate.py`, output in `mutations.txt`): 29 deliberate breakages of the shortcut and Preview code each fail a named test. At `a66942f` one of them, "Shift is ignored while stopped too", got through. `d6834dd` adds the assertion that catches it, and the four Shift breakages were rerun there; the other lines are from `a66942f`. Two checks now keep the keys away from an open palette, so removing only the first one changes nothing and is not in the list.
+**Mutations** (`mutate.py`, output in `mutations.txt`): 29 deliberate breakages of the shortcut and Preview code each fail a named test. Two checks now keep the keys away from an open palette, so removing only the first one changes nothing and is not in the list.
 
-**Other desktop checks at `a66942f`:** `cargo fmt --check`; Clippy with `-D warnings`, default and `--features remote`; 464 tests, 470 with `remote`; `tools/verify-desktop.sh` exits 0. `d6834dd` changes only that test; formatting, both Clippy runs and both test runs pass there too.
+**Other desktop checks at `ec866d4`:** `cargo fmt --check`; Clippy with `-D warnings`, default and `--features remote`; 474 tests, 480 with `remote`; `tools/verify-desktop.sh` exits 0. `e69375d` then adds one test, for a control key held through a window switch; formatting, both Clippy runs and both test runs (475 and 481) pass there too.
 
-**Earlier runs:** `94e0265` and `21baf65` against `master 13e4bbc`, before #338 merged, and `a99d43d` against `5132b26`. The published pictures come from the first and are pixel-identical to this run's.
+**Earlier runs:** `94e0265` and `21baf65` against `master 13e4bbc`, before #338 merged, and `a99d43d` and `a66942f` against `5132b26`, before #341. The published pictures come from the first and are pixel-identical to this run's.
 
 **Not shown:** the light theme, macOS, a real keyboard layout where / needs Shift (a test covers its key event), a real GPU and the owner's desktop.
