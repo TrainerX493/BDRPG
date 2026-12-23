@@ -9,6 +9,7 @@ M1 focus loss pauses again
     preview::panel::tests::native::looking_needs_a_fresh_press_inside_preview_after_each_interruption
 M2 focus loss lets go of nothing
     ->
+    preview::panel::tests::native::focus_loss_ends_a_back_nudge_held_against_a_wall
     preview::panel::tests::native::focus_loss_keeps_playing_and_lets_go_of_the_held_key
 M3 the wall nudge outlives focus
     ->

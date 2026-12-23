@@ -1349,6 +1349,7 @@ fn focus_loss_ends_a_back_nudge_held_against_a_wall() {
     assert_eq!(p.walk().held, Some(Control::Back));
     assert!(p.walk().bump.is_some());
     p.step([p.focus(false)]);
+    assert!(p.walk().bump.is_none() && p.walk().held.is_none());
     p.step([p.focus(true)]);
     for _ in 0..6 {
         p.step([p.repeat(KeyCode::ArrowDown, Key::ArrowDown)]);
