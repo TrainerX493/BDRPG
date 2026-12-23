@@ -1,0 +1,26 @@
+{"ms": 9715587, "event": "capture", "name": "0-start", "sha256": "0215466ef8e3de0b0df0839e4fb43de90e030cbe04d10adb4a0fa1e89ba74f1e"}
+{"ms": 9715597, "event": "click", "at": [1030, 61], "button": "left"}
+{"ms": 9716263, "event": "move", "at": [1186, 764]}
+{"ms": 9716759, "event": "click", "at": [91, 12], "button": "left"}
+{"ms": 9717432, "event": "move", "at": [150, 282]}
+{"ms": 9718003, "event": "click", "at": [325, 324], "button": "left"}
+{"ms": 9718683, "event": "click", "at": [91, 12], "button": "left"}
+{"ms": 9719451, "event": "move", "at": [150, 282]}
+{"ms": 9719967, "event": "click", "at": [325, 465], "button": "left"}
+{"ms": 9720632, "event": "move", "at": [1186, 764]}
+{"ms": 9721133, "event": "look", "by": [0.25, 0.1]}
+{"ms": 9722257, "event": "move", "at": [1186, 764]}
+{"ms": 9722809, "event": "capture", "name": "00-turned-right", "sha256": "03c6d9ac06bd28b3dc920a11714636d6a8928c20028f082d7f87d3956900598f"}
+{"ms": 9722809, "event": "key", "key": "Up"}
+{"ms": 9723428, "event": "capture", "name": "01-stepped-north", "sha256": "8cf17ce79cb42088ce90b5d18a2db7cc01037c497c941c40a8e74216161424d3"}
+{"ms": 9723428, "event": "key", "key": "Left"}
+{"ms": 9724010, "event": "capture", "name": "02-turned-west", "sha256": "fd643884b5c68579e2c8f9aa5ad4c0dcccba752913d25f75a40f6db7a8d92b93"}
+{"ms": 9724010, "event": "key", "key": "Space"}
+{"ms": 9724586, "event": "capture", "name": "03-paused", "sha256": "3a9db9d691e59005ffc70c7b84168309bf3751e8c867560872b6f78fbca5f98d"}
+{"ms": 9724586, "event": "key", "key": "Space"}
+{"ms": 9725121, "event": "look", "by": [0.25, 0]}
+{"ms": 9726243, "event": "move", "at": [1186, 764]}
+{"ms": 9726785, "event": "capture", "name": "04-dragged-on", "sha256": "719b2fc231b9d6c82a89c78aa0adbfb1556624caa6e738487368dfa4408a32d9"}
+{"ms": 9726785, "event": "key", "key": "V"}
+{"ms": 9727357, "event": "capture", "name": "05-V", "sha256": "136be5b350714a5d29255a9cc564cca350f53ccbe2802ef0d271278528dcc182"}
+{"ms": 9727357, "event": "saved", "text": "full\nreturn key\n"}

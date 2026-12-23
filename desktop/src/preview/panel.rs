@@ -2,12 +2,14 @@
 //! Map edits never move the player: Reload carries the walk to the edited revision and plays it.
 mod camera_height;
 mod commands;
+mod look;
 mod look_preferences;
 
 use self::camera_height::CameraHeight;
 pub(crate) use self::commands::Command;
 use self::commands::Hints;
-use self::look_preferences::{LookMode, LookPreferences};
+use self::look::Look;
+use self::look_preferences::{LookMode, LookPreferences, LookSettings, Return};
 use super::live::{Control, Player};
 use super::{Pose, View};
 use crate::inspect::Target;
@@ -19,6 +21,7 @@ use bdrpg::project::MapId;
 use bdrpg::spatial::Side;
 use bevy_egui::egui::{self, Button, Label, Ui};
 use editor_model::Session;
+use std::f64::consts::FRAC_PI_2;
 use std::path::Path;
 
 pub(crate) struct Playback {
@@ -45,7 +48,7 @@ impl Default for Playback {
 
 #[derive(Clone, Copy)]
 struct CameraOptions {
-    look_mode: LookMode,
+    look: LookSettings,
     height: CameraHeight,
 }
 
@@ -249,68 +252,6 @@ fn paused_touch(
         .map(PausedTouch::Held)
 }
 
-#[derive(Default)]
-struct Look {
-    image: Option<egui::Rect>,
-    held: Option<LookMode>,
-}
-
-impl Look {
-    fn angles(&mut self, ui: &Ui, mode: LookMode) -> (f64, f64) {
-        // A batch may end far from the press. Start only on the image the user saw.
-        let Some(image) = self.image.filter(|rect| rect.is_positive()) else {
-            self.held = None;
-            return (0., 0.);
-        };
-        let drag = ui.input(|i| {
-            use egui::PointerButton::{Extra1, Extra2, Middle, Secondary};
-            let p = &i.pointer;
-            if !p.primary_down()
-                || !i.focused
-                || i.events.contains(&egui::Event::PointerGone)
-                || i.key_pressed(egui::Key::Escape)
-                || i.key_pressed(egui::Key::Tab)
-                || [Secondary, Middle, Extra1, Extra2]
-                    .into_iter()
-                    .any(|b| p.button_down(b))
-            {
-                return None;
-            }
-            let delta = if p.could_any_button_be_click() {
-                egui::Vec2::ZERO
-            } else {
-                p.total_drag_delta()?
-            };
-            Some((p.primary_pressed(), p.press_origin()?, delta))
-        });
-        let Some((pressed, start, delta)) = drag else {
-            self.held = None;
-            return (0., 0.);
-        };
-        if pressed {
-            self.held = (image.contains(start)
-                && ui.ctx().layer_id_at(start) == Some(ui.layer_id()))
-            .then_some(mode);
-        }
-        if self.held != Some(mode) {
-            self.held = None;
-            return (0., 0.);
-        }
-        look_offsets(mode, image.size(), delta)
-    }
-
-    fn show(&mut self, ui: &Ui, rect: egui::Rect) {
-        let response = ui.interact(rect, ui.make_persistent_id("look"), egui::Sense::hover());
-        self.image = Some(response.interact_rect);
-        if self.held.is_some() {
-            ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
-        } else {
-            let response = response.on_hover_cursor(egui::CursorIcon::Grab);
-            beside(&response, "Drag to look around.\nRelease to face forward.");
-        }
-    }
-}
-
 // A hint to the left of the picture, so it never covers the view.
 fn beside(picture: &egui::Response, text: &str) {
     let mut hint = egui::Tooltip::for_enabled(picture);
@@ -330,25 +271,6 @@ fn ctrl_click(input: &egui::InputState) -> bool {
     })
 }
 
-fn look_offsets(mode: LookMode, size: egui::Vec2, delta: egui::Vec2) -> (f64, f64) {
-    use std::f64::consts::{FRAC_PI_3, TAU};
-    if !size.is_finite() || !delta.is_finite() || size.x <= 0. || size.y <= 0. {
-        return (0., 0.);
-    }
-    let yaw = match mode {
-        LookMode::Off => return (0., 0.),
-        LookMode::Limited => f64::from((2. * delta.x / size.x).clamp(-1., 1.)) * FRAC_PI_3,
-        LookMode::Full => {
-            // One image width is a revolution, independent of scale, dock width or image position.
-            let turns = (f64::from(delta.x) / f64::from(size.x)).rem_euclid(1.);
-            (if turns >= 0.5 { turns - 1. } else { turns }) * TAU
-        }
-    };
-    let lift = f64::from((-2. * delta.y / size.y).clamp(-1., 1.));
-    let pitch = lift * if lift > 0. { 65. } else { 45. };
-    (yaw, pitch.to_radians())
-}
-
 // What the dock knows about the pointer this frame, beyond egui's own state.
 #[derive(Clone, Copy)]
 struct PointerFacts {
@@ -365,6 +287,8 @@ struct PausedCommand {
     hint: String,
 }
 
+// Seconds for a quarter turn.
+const TURN: f64 = 0.16;
 // Seconds for one level or ramp step at 1x.
 const STEP: f64 = 0.24;
 // Seconds for a nudge that has the time.
@@ -381,9 +305,29 @@ struct Motion {
     from: Player,
     link: Option<LinkId>,
     turn: i32,
+    // Where the view pointed from straight ahead when this began. It returns as the move goes on.
+    look: (f64, f64),
     duration: f64,
     elapsed: f64,
     last_time: Option<f64>,
+}
+
+impl Motion {
+    // The part still to come, from 1 to 0, eased as the pose is, so the view never doubles back.
+    fn left(&self) -> f64 {
+        let t = (self.elapsed / self.duration).min(1.);
+        1. - t * t * (3. - 2. * t)
+    }
+
+    // Turn further by quarters and ease this look away too, in the time that is left. The view
+    // goes on from where it is, although the pose has already made part of the longer turn.
+    fn also(&mut self, turn: i32, look: (f64, f64)) {
+        let left = self.left();
+        let turned = f64::from(turn) * FRAC_PI_2 * (1. - left);
+        self.turn += turn;
+        self.look.0 += (look.0 - turned) / left;
+        self.look.1 += look.1 / left;
+    }
 }
 
 impl Walk {
@@ -420,7 +364,7 @@ impl Walk {
     // Let go of every held input and its cue without pausing. A step or turn under way finishes.
     fn release_inputs(&mut self) {
         self.paused_press = None;
-        self.look = Look::default();
+        self.look.release();
         self.held = None;
         self.bump = None;
     }
@@ -453,7 +397,14 @@ impl Walk {
             return;
         }
         match reload_target(session, self.player) {
-            Ok(player) => *self = Self::start(session, player),
+            Ok(player) => {
+                self.look.release();
+                let look = std::mem::take(&mut self.look);
+                *self = Self {
+                    look,
+                    ..Self::start(session, player)
+                };
+            }
             Err(reason) => {
                 self.reload_refused = Some((session.revision(), self.player.node, reason));
             }
@@ -499,6 +450,14 @@ impl Walk {
         if t == 1. {
             self.motion = None;
         }
+    }
+
+    // What is left, partway through a move, of the look it is returning from.
+    fn returning(&self) -> (f64, f64) {
+        self.motion.as_ref().map_or((0., 0.), |motion| {
+            let left = motion.left();
+            (motion.look.0 * left, motion.look.1 * left)
+        })
     }
 
     // The marker follows the walk, never the nudge. Finish a step or turn before
@@ -723,30 +682,28 @@ impl Walk {
         let dimensions = self.compiled.dimensions();
         let feet = self.pose.eye[1] - camera_height::eye_meters(dimensions);
         let mut camera = options.height.view(self.camera(now), dimensions);
-        let look_mode = options.look_mode;
         if !self.paused && (self.motion.is_some() || self.bump.is_some() || self.held.is_some()) {
             ui.ctx().request_repaint();
         }
         let w = ui
             .available_width()
             .min((ui.available_height() - 44.) * 16. / 9.);
-        let allow_look =
-            allow_look && look_mode != LookMode::Off && !self.paused && ui.is_enabled() && w >= 1.;
-        if !allow_look {
-            self.look = Look::default();
-        }
+        let allow_look = allow_look
+            && options.look.mode != LookMode::Off
+            && !self.paused
+            && ui.is_enabled()
+            && w >= 1.;
+        self.look.update(ui, options.look, allow_look);
+        let (yaw, pitch) = self.look.angles(options.look);
+        let (returning_yaw, returning_pitch) = self.returning();
+        camera.yaw += yaw + returning_yaw;
+        let pitch = pitch + returning_pitch;
         if w >= 1. {
             ui.vertical_centered(|ui| {
-                let (yaw, pitch) = if allow_look {
-                    self.look.angles(ui, look_mode)
-                } else {
-                    (0., 0.)
-                };
-                camera.yaw += yaw;
                 let size = egui::vec2(w, w * 9. / 16.);
                 let rect = self.view.show(ui, &self.compiled, camera, pitch, size);
                 if allow_look {
-                    self.look.show(ui, rect);
+                    self.look.show(ui, rect, options.look, keys);
                 } else if self.paused {
                     let view = ui
                         .interact(rect, paused_view(), egui::Sense::CLICK)
@@ -763,11 +720,11 @@ impl Walk {
         if self.paused {
             ui.add(Label::new(paused_hint.unwrap_or("Paused")).truncate());
         } else {
-            self.controls_hint(ui, keys);
+            self.controls_hint(ui, keys, self.look.turned(options.look));
         }
     }
 
-    fn controls_hint(&self, ui: &mut Ui, keys: &Keymap) {
+    fn controls_hint(&self, ui: &mut Ui, keys: &Keymap, turned: bool) {
         let hint = |c| keys.hint(Action::Preview(c));
         let controls = format!(
             "{}/{} move · {}/{} turn",
@@ -776,6 +733,10 @@ impl Walk {
             hint(Control::Left),
             hint(Control::Right)
         );
+        let controls = match keys.control_hint(Command::FaceForward) {
+            Some(key) if turned => format!("{key} faces forward · {controls}"),
+            _ => controls,
+        };
         if let Some(reason) = &self.blocked {
             let warning = egui::RichText::new(reason).color(ui.visuals().warn_fg_color);
             ui.add(Label::new(warning).truncate())
@@ -844,36 +805,36 @@ impl Playback {
         };
     }
 
+    /// Returns whether the submenu was open in this pass, when a press outside only closes it.
     pub(crate) fn look_menu(
         &mut self,
         ui: &mut Ui,
         keys: &Keymap,
-        project: &Path,
-    ) -> Option<String> {
-        let before = self.look_preferences.mode;
-        let mut after = before;
-        ui.menu_button(format!("Preview free-look · {}", before.label()), |ui| {
-            for mode in LookMode::ALL {
-                let choice = ui.radio_value(&mut after, mode, mode.label());
-                if choice.clicked() {
-                    choice.surrender_focus();
-                    ui.close();
-                }
-            }
-            next_choice(ui, keys, Command::FreeLook);
-        });
-        if after == before {
-            return None;
-        }
-        self.set_look(after, project)
+        number_fields: &mut Vec<egui::Id>,
+    ) -> bool {
+        let mut settings = self.look_preferences.settings;
+        let open = look::menu(ui, &mut settings, keys, number_fields);
+        self.set_look(settings);
+        open
     }
 
-    fn set_look(&mut self, mode: LookMode, project: &Path) -> Option<String> {
-        self.recenter(); // Never restart a held gesture with a different mode or gain.
-        self.look_preferences
-            .change(mode, project)
-            .err()
-            .map(|error| format!("Preview free-look changed for this session only: {error}"))
+    fn set_look(&mut self, settings: LookSettings) {
+        let before = std::mem::replace(&mut self.look_preferences.settings, settings);
+        // A new limit moves a view that is turned. Anything else starts again from straight
+        // ahead, and never carries a held drag into another mode.
+        if (settings.mode, settings.returns) != (before.mode, before.returns) {
+            if let Some(walk) = &mut self.walk {
+                walk.look.face_forward();
+            }
+        }
+    }
+
+    /// Keep free-look changes on disk, once per change. Returns a message if that failed.
+    pub(crate) fn save_look(&mut self, project: &Path) -> Option<String> {
+        let error = self.look_preferences.save(project).err()?;
+        Some(format!(
+            "Preview free-look changed for this session only: {error}"
+        ))
     }
 
     // Switching maps ends the walk. Edits to its map keep it on its own revision.
@@ -899,9 +860,10 @@ impl Playback {
             .is_some_and(|walk| walk.on_map(session) && !walk.paused)
     }
 
-    pub(crate) fn recenter(&mut self) {
+    /// The pointer left the window: its drag is over, even if the button stays down.
+    pub(crate) fn release_look(&mut self) {
         if let Some(walk) = &mut self.walk {
-            walk.look = Look::default();
+            walk.look.release();
         }
     }
 
@@ -945,22 +907,45 @@ impl Playback {
             Control::Run => 2. * self.speed,
             _ => self.speed,
         };
+        // With this setting any movement key faces the view forward, and Forward and Run first
+        // turn to the side it shows (Master §10). A wall there still gets the turn, then the
+        // nudge (owner, #133).
+        let settings = self.look_preferences.settings;
+        let mut look = (0., 0.);
+        let mut turn = match control {
+            Control::Left => -1,
+            Control::Right => 1,
+            _ => 0,
+        };
+        if settings.returns == Return::Move {
+            look = walk.look.angles(settings);
+            walk.look.face_forward();
+            if matches!(control, Control::Forward | Control::Run) {
+                turn = look::quarters(look.0);
+                walk.player.turn(turn);
+            }
+        }
         // A new press starts at the last committed anchor; no pending action survives Pause.
         match walk.player.act(&walk.compiled, control, |_| true) {
             Ok(link) => {
+                // A quick press can come while the view is still on its way back. The new move
+                // starts at the last one's heading, so the view goes on from where it is drawn.
+                let bending = |motion: &&Motion| motion.look != (0., 0.) || look != (0., 0.);
+                if let Some(motion) = walk.motion.as_ref().filter(bending) {
+                    let left = motion.left();
+                    look.0 += (motion.look.0 - f64::from(motion.turn) * FRAC_PI_2) * left;
+                    look.1 += motion.look.1 * left;
+                }
                 walk.held = matches!(control, Control::Forward | Control::Run).then_some(control);
                 walk.blocked = None;
                 walk.bump = None;
                 walk.motion = Some(Motion {
                     from,
                     link,
-                    turn: match control {
-                        Control::Left => -1,
-                        Control::Right => 1,
-                        _ => 0,
-                    },
+                    turn,
+                    look: (look::shortest(look.0, turn), look.1),
                     duration: match link {
-                        None => 0.16,
+                        None => TURN,
                         Some(LinkId::Neighbor(..)) => STEP / speed,
                         Some(LinkId::Transition(_)) => 0.44 / speed,
                     },
@@ -969,6 +954,22 @@ impl Playback {
                 });
             }
             Err(refusal) => {
+                // A step under way finishes first, as it does without a look.
+                match walk.motion.as_mut().filter(|motion| motion.left() > 0.) {
+                    Some(motion) => motion.also(turn, look),
+                    None if look != (0., 0.) => {
+                        walk.motion = Some(Motion {
+                            from,
+                            link: None,
+                            turn,
+                            look,
+                            duration: TURN * f64::from(turn.abs().max(1)),
+                            elapsed: 0.,
+                            last_time: None,
+                        });
+                    }
+                    None => {}
+                }
                 walk.blocked = Some(refusal.reason);
                 walk.bump = refusal.toward.map(|toward| Bump {
                     toward,
@@ -1063,7 +1064,7 @@ impl Playback {
             ui,
             keys,
             CameraOptions {
-                look_mode: self.look_preferences.mode,
+                look: self.look_preferences.settings,
                 height: self.camera_height,
             },
             allow_input,

@@ -81,7 +81,7 @@ fn open_shortcuts(h: &mut Harness<'_, Editor>) {
 
 /// Keys for the controls that start without one.
 const BLANKS: &str = "Preview stop=F8\nPreview teleport=F10\nPreview lower camera=L\n\
-                      Preview next free-look=V\nPreview next speed=G\n";
+                      Preview next free-look=N\nPreview next speed=G\n";
 
 fn with_keys(e: &mut Editor, file: &str) -> tempfile::TempDir {
     let config = tempfile::tempdir().unwrap();
@@ -196,13 +196,13 @@ fn a_disabled_or_missing_control_ignores_its_key() {
     // A hidden dock has no controls.
     h.state_mut().right_open = false;
     h.run();
-    for key in [Key::Space, Key::F8, Key::L, Key::V, Key::G] {
+    for key in [Key::Space, Key::F8, Key::L, Key::N, Key::G] {
         tap(&mut h, key);
     }
     assert_eq!(state(&h), paused);
     let play = &h.state().play;
     assert!(play.camera_height == CameraHeight::High && play.speed == 1.);
-    assert_eq!(play.look_preferences.mode, LookMode::Limited);
+    assert_eq!(play.look_preferences.settings.mode, LookMode::Limited);
 }
 
 #[test]
@@ -706,8 +706,8 @@ fn view_keys_step_through_the_camera_and_menu_choices() {
         assert_eq!(h.state().play.speed, speed);
     }
     for mode in [LookMode::Full, LookMode::Off, LookMode::Limited] {
-        tap(&mut h, Key::V);
-        assert_eq!(h.state().play.look_preferences.mode, mode);
+        tap(&mut h, Key::N);
+        assert_eq!(h.state().play.look_preferences.settings.mode, mode);
         // This editor has no settings folder, so the choice can't be kept.
         let message = h.state().message.as_deref().unwrap();
         assert!(message.contains("for this session only"), "{message}");
@@ -720,7 +720,7 @@ fn view_keys_step_through_the_camera_and_menu_choices() {
     tap(&mut h, Key::Escape);
     for (menu, hint) in [
         ("Preview movement speed ·", "G picks the next one"),
-        ("Preview free-look ·", "V picks the next one"),
+        ("Preview free-look ·", "N picks the next one"),
     ] {
         h.get_by_label("View").click();
         h.run();

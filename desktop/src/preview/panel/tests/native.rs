@@ -21,6 +21,8 @@ use bevy_egui::{
     EguiPrimaryContextPass, EguiUserTextures, PrimaryEguiContext,
 };
 
+mod looking;
+
 struct Preview {
     app: App,
     window: Entity,

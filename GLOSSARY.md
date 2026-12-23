@@ -470,7 +470,7 @@ The part of **Runtime State** describing an entity's movement: its current locat
 _Avoid_: Player state, position (alone).
 
 **Camera State**:
-The independently managed part of **Runtime State** describing presentation: the active **Camera Rig**, **Camera Heading**, free-look offset and transition progress. It never determines movement or navigation.
+The independently managed part of **Runtime State** describing presentation: the active **Camera Rig**, **Camera Heading**, free-look offset and transition progress. It never determines movement or navigation, with one exception: under movement-triggered recentering, a forward step may first turn the **Logical Heading** toward the view.
 _Avoid_: Camera mode, view state.
 
 **Persistent Identity**:

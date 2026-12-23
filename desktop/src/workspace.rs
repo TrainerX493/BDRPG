@@ -93,7 +93,9 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     if editor.canvas.palette_open() {
         egui::Popup::close_all(root.ctx());
     }
-    egui::Panel::top("menu").show(root, |ui| menu_bar(ui, editor));
+    let look_menu = egui::Panel::top("menu")
+        .show(root, |ui| menu_bar(ui, editor))
+        .inner;
     egui::Panel::bottom("status").show(root, |ui| status(ui, editor));
 
     let mut open = editor.left_open;
@@ -137,7 +139,8 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
         default_width.min((remaining - crate::palette::SIZE.x - 4.0).max(right_min));
     let mut open = editor.right_open;
     let mut toggle = false;
-    let mut camera_menu = false;
+    // Whether a menu that stays open over the map or the picture was open in this pass.
+    let mut menu = look_menu;
     let tile_edit = egui::Panel::show_switched(
         root,
         &mut open,
@@ -150,7 +153,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             .size_range(right_min..=right_max),
         |ui, expanded| {
             if expanded {
-                right_column(ui, editor, &mut toggle, &mut camera_menu)
+                right_column(ui, editor, &mut toggle, &mut menu)
             } else {
                 toggle = collapsed_strip(ui, "\u{25c0}", "Show Preview, Inspector and Diagnostics");
                 None
@@ -179,7 +182,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             edit.apply(ui.ctx(), editor);
         }
         egui::CentralPanel::no_frame().show(ui, |ui| {
-            if camera_menu || layers_menu {
+            if menu || layers_menu {
                 // The menu lies over the map, so the click that closes it doesn't edit. Set only now,
                 // because the tabs, Inspector and Diagnostics still take that click.
                 editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
@@ -259,7 +262,9 @@ fn header_row(
         });
 }
 
-fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
+/// Returns whether the free-look submenu was open in this pass.
+fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) -> bool {
+    let mut look_menu = false;
     egui::MenuBar::new().ui(ui, |ui| {
         ui.menu_button("File", |ui| {
             menu_action(ui, editor, Action::New, "New project…", true);
@@ -327,12 +332,20 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
             ui.checkbox(&mut editor.right_open, "Preview, Inspector and Diagnostics");
             ui.separator();
             editor.play.speed_menu(ui, &editor.keymap);
-            let project = editor.session.directory();
-            if let Some(message) = editor.play.look_menu(ui, &editor.keymap, project) {
-                editor.message = Some(message);
-            }
+            let fields = &mut editor.number_fields;
+            look_menu = editor.play.look_menu(ui, &editor.keymap, fields);
         });
     });
+    // Once a drag or typing ends, also when that closed the menu, whose limits are the only
+    // number fields drawn so far.
+    let editing = ui.input(|i| i.pointer.any_down())
+        || (editor.number_fields.iter()).any(|&id| ui.memory(|memory| memory.has_focus(id)));
+    if !editing {
+        if let Some(message) = editor.play.save_look(editor.session.directory()) {
+            editor.message = Some(message);
+        }
+    }
+    look_menu
 }
 
 fn menu_action(ui: &mut egui::Ui, editor: &mut Editor, action: Action, label: &str, enabled: bool) {
@@ -792,7 +805,7 @@ fn right_column(
     ui: &mut egui::Ui,
     editor: &mut Editor,
     collapse: &mut bool,
-    camera_menu: &mut bool,
+    menu: &mut bool,
 ) -> Option<inventory::TileEdit> {
     editor.play.sync(&editor.session);
     let live = editor.play.active();
@@ -831,10 +844,9 @@ fn right_column(
                     ui.strong("Preview");
                 } else {
                     let fields = &mut editor.number_fields;
-                    *camera_menu =
-                        editor
-                            .play
-                            .camera_menu(ui, &editor.session, &editor.keymap, fields);
+                    *menu |= editor
+                        .play
+                        .camera_menu(ui, &editor.session, &editor.keymap, fields);
                 }
             },
             |ui| {
@@ -850,7 +862,7 @@ fn right_column(
         }
         let selection = editor.inspected();
         let allow_look = inventory::allowed(ui.ctx(), editor)
-            && !*camera_menu // The click that closes it is spent on it.
+            && !*menu // The click that closes it is spent on it.
             && editor.session.stroke().is_none()
             && !egui::Popup::is_any_open(ui.ctx());
         editor
