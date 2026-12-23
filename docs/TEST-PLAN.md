@@ -60,7 +60,14 @@ Unless a case says otherwise, turn on **Exact height** in Brushes before typing 
 
 ## Strata comparison sample · #286
 
-Keep the historical Strata fixture and its existing desktop comparison regression unchanged. On Linux, generate the current example into a fresh marked folder. B2F Cistern retains all 99 historical floor identities and seven authored boundaries, adds only middle Tile Space #236, and uses ordinary ramps through #174→236→214. Pass both doors and return by the same route; inspect the slope and side seams in both directions. Save/reopen with all three maps unchanged. In the reopened project, select B1F Gallery as the reference again (Compare settings are not saved), set Height to +0.4, and verify aligned landing, deliberately east-offset room, and ordinary follow/fixed-band visibility. Select the 3 m Survey Annex; the reference is not drawn and the controls are disabled for unlike units. Confirm comparison-only interactions leave the saved project unchanged. The generated demo tests check model data and traversal; native Compare appearance is separate evidence.
+Keep the [historical Strata fixture](../fixtures/strata.rs) and the desktop comparison test that uses it unchanged. On Linux, generate the current example into a new folder. B2F Cistern keeps the fixture's 99 Tile Spaces and seven authored boundaries, adds only #236 halfway up, and climbs by ordinary ramps through #174 → #236 → #214.
+
+- Save, reopen and check that all three maps are unchanged. In the reopened project, walk from Start #84 through both doors to #234 and back by the same route. Look at the slope and its side walls in both directions.
+- Compare B2F Cistern with B1F Gallery and set **Height** to 0.4. At elevation 0.4 the Gallery meets the Cistern's landing. Choose **Layers → Reference band** there, which starts at 0, and go to elevation −0.8: the Gallery's east room sits one cell east of the Cistern's hall. With **Heights that land on this band**, nothing of the Gallery shows at −0.8.
+- Compare with Survey Annex, which has 3 m cells: nothing is drawn, the legend says why and the controls are greyed out.
+- The saved project stays unchanged throughout.
+
+[tests/strata_project_route.rs](../tests/strata_project_route.rs) checks the saved maps and the route. How the walk and the comparison look needs the editor.
 
 ## Live preview · #86
 

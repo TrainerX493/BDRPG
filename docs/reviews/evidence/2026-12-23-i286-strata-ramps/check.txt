@@ -1,0 +1,15 @@
+ok   save: passed, project 290ee08f598f
+ok   save: the project that was generated and saved
+ok   there: passed, project 290ee08f598f
+ok   there: the project that was generated and saved
+ok   back: passed, project 290ee08f598f
+ok   back: the project that was generated and saved
+ok   compare: passed, project 290ee08f598f
+ok   compare: the project that was generated and saved
+ok   looks@stairs: passed, project 6cd2a9221c57
+ok   looks@ramps: passed, project 290ee08f598f
+ok   looks@ramps: the project that was generated and saved
+ok   there: 20 different poses
+ok   reverse: all 18 stops look exactly like the way there, whole window
+ok   back: the way there looks the same in a second run (19 stops)
+back stops: 234-W 234-N 214-N 236-N 174-N 154-N 134-N 114-N 94-N 94-W 93-W 92-W 91-W 90-W 89-W 88-W 87-W 86-W 85-W 84-W

@@ -1,0 +1,28 @@
+{"ms": 1110070, "event": "capture", "name": "0-start", "sha256": "740babce886a5f84770049b42bea96482e2d32c5ec0f1271f648b3777cdd0066"}
+{"ms": 1110144, "event": "key", "key": "Space"}
+{"ms": 1112425, "event": "move", "at": [1024, 764]}
+{"ms": 1112649, "event": "key", "key": "Right"}
+{"ms": 1114584, "event": "key", "key": "Up"}
+{"ms": 1116647, "event": "key", "key": "Up"}
+{"ms": 1118527, "event": "key", "key": "Up"}
+{"ms": 1120519, "event": "key", "key": "Up"}
+{"ms": 1122393, "event": "key", "key": "Up"}
+{"ms": 1124261, "event": "key", "key": "Up"}
+{"ms": 1126138, "event": "key", "key": "Up"}
+{"ms": 1128006, "event": "key", "key": "Up"}
+{"ms": 1129922, "event": "key", "key": "Up"}
+{"ms": 1131890, "event": "key", "key": "Up"}
+{"ms": 1133882, "event": "key", "key": "Right"}
+{"ms": 1135590, "event": "key", "key": "Up"}
+{"ms": 1137423, "event": "key", "key": "Up"}
+{"ms": 1139106, "event": "key", "key": "Up"}
+{"ms": 1141040, "event": "capture", "name": "1-up-from-154", "sha256": "8c824bf44c48b7607f43a71f5e8dd2e888964c9cd9f724c68cec317099319ecd"}
+{"ms": 1141056, "event": "key", "key": "Up"}
+{"ms": 1142947, "event": "capture", "name": "2-up-from-174", "sha256": "a0810e97657d6fba7e3aed154512d5bf082c92774c79dc00cdf8cb59cd17bd7b"}
+{"ms": 1142965, "event": "key", "key": "Up"}
+{"ms": 1144873, "event": "key", "key": "Right"}
+{"ms": 1146575, "event": "key", "key": "Right"}
+{"ms": 1148321, "event": "capture", "name": "3-down-from-214", "sha256": "d88ef78db4647061aa2dbc98e5d04769ee02e7c2beb7fc6f314a4ec63b5038cc"}
+{"ms": 1148338, "event": "key", "key": "Down"}
+{"ms": 1150144, "event": "capture", "name": "4-down-from-234", "sha256": "e6850bc6f264746b3c70fab0fe3fbf4c14185c106dc4cbc70146f2d0964e9783"}
+{"ms": 1150144, "event": "saved project", "unchanged": true, "sha256": "6cd2a9221c575cbf3da3ed41fe5844140cee1967c4d29cf8da5a3c7dea7f3c79"}

@@ -1,29 +1,16 @@
-# #286: Generate the Strata comparison sample with ordinary ramps
+# The Strata sample with ordinary ramps (#286)
 
-This is a bounded current-sample migration, not retirement of legacy native stairs. The historical [Strata fixture](../../fixtures/strata.rs) and its existing Desktop comparison regression remain unchanged. The [current generator](../../examples/strata_project.rs) creates a fresh marked graded project without replacing an occupied folder. It retains B2F Cistern's 99 previous Tile Space identities and seven authored boundaries, adds only #236, and replaces the two stored Stair records and marks in the new sample with ordinary ramps #174 ↔ #236 ↔ #214. The original transition allocation high-water remains. The earlier fixture is still a reproducible historical control.
+[PR #299](https://github.com/TrainerX493/BDRPG/pull/299) makes `cargo run --example strata_project` build B2F Cistern with two ordinary ramps, #174 → #236 → #214, in place of its old Stair pair. The other two maps are unchanged. Astra / Dots Codex wrote the change (`3dd2861`). Claude Code merged `master 06ef585` in (`60a4d73`), reworded the UI guide and the test plan, and ran the native Linux checks.
 
-## Source and review record
+| Round | Reviewed commit | Verdict |
+|---|---|---|
+| Codex's own review, on `722d04a` and `8870d2c` | `3dd2861` | PASS for the generator and tests; the native checks were left open |
+| R1 | pending | |
 
-| Checkpoint | Exact source tree | Evidence |
-| --- | --- | --- |
-| Original generator, base `722d04a1f0a6f64a89701e65a9ccf4107b9a8f77` | `5e69bf34ccf0ccc000f7a22daf547713de1c248d` | Author and independent focused tests and actual CLI generation/route PASS. Independent compiled missing-Smooth control rejected at the intended complete-map equality assertion. |
-| Current-base refresh, base `8870d2c7933d7187ced5eba05ba4f9655ab3b229` | `9214423bef181534b61e8b0d9fc5d1fe0ccce5a6` | Exact source review PASS; author current-base format, typecheck, host/wasm Clippy, and focused 2/2 integration tests PASS. No new independent execution is claimed for this base. |
+**What stays the same:** the [historical fixture](../../fixtures/strata.rs), the desktop comparison test that uses it, the kernel, the file format and the editor. B2F Cistern keeps its 99 Tile Space IDs and seven authored boundaries, and gains only #236.
 
-The generator and the two focused tests are byte-identical across those checkpoints: generator SHA256 `5933bf0ddb00e741eb8c8efe10093e578f02fb109028f95febfe45f3f0b84903`, test SHA256 `6f8ce23a18ec347ae3a8003bf1e735958ef5bba2db47068e1db2c6a9edfd7d08`. The historical fixture, kernel, storage, lockfiles and Compare inputs remain identical. The current-base refresh adds the exact original test-plan paragraph while preserving the merged Abbey and Culvert changes. The four-path current-base tested patch SHA256 is `aa66f9590cc2a46ff1a50d0e19f45ac3581d58caf14d13def5ae6834981584ca`; adding this review summary is a documentation-only delta. Actual review comment links and final hosted check receipts are to be recorded in the PR before integration. No final review or merge is claimed here.
+**The checks that were open** now have [evidence](evidence/2026-12-23-i286-strata-ramps/README.md) on current master: Save and reopen, the walk both ways, how the ramps look, and the comparison with B1F Gallery and Survey Annex.
 
-## Verified typed behavior
+**Left as it is:** halfway up, at #236, the background shows under the edge of the landing on both sides of the ramp. Preview draws nothing below a raised floor. #313 holds the same question for Culvert Crossing.
 
-Both named integration tests pass. The first actually generates a fresh marked project, checks complete decoded records for maps 1 B2F Cistern (100 floors), 2 B1F Gallery (68 floors), and 3 Survey Annex (12 floors), compiles the Cistern, and walks all 34 directed moves on the route to #234 and back to Start #84, with Doors #1 and #2 in both directions. It performs a bound Save, compares bytes, drops the bound session, opens the saved project anew and repeats the complete-map and actual compiled reciprocal movement checks. The second checks that an occupied folder and its unrelated sentinel remain intact. This is typed Cistern movement in a three-map project, not walking between maps and not native editor input.
-
-All seven Cistern boundary IDs, including openings #3/#6/#7, and all six elevated landing cells #213–215/#233–235 at 0.4 remain. B1F Gallery preserves all of its floor, door, wall and opening IDs. Reference offset +0.4 aligns the landing and retains the intentionally east-offset room. The Gallery and Cistern use 2 m cells, Survey Annex 3 m. The actual previous author and independent fresh CLI manifest SHA256 matches `290ee08f598f3609e6f595c8fa6c5512048df2fb8d2b6ca6f6b015fc0ce91511`; the previous actual CLI walk also completes 34 moves and leaves the manifest unchanged. The independent meaningful control removes only the new middle tile's Smooth flag, so exact map equality fails on that field; it is not a compiler error and it is not included in this change.
-
-Receipt SHA256 pins:
-- Previous author terminal: `54671509c56a224c39c0f2731aba5ac69c8358e4ac3cd7c7c0351e3674d70b9f`.
-- Previous independent positive: `30db985cfa2a040dbc4602e8f0677a3ee7dee42d01b967b9c29e5da6a046a801`; independent structured review: `4360f5150c4c0a7e8d43dd3ab65304128dfd9a0d6a2786d55c9f4243c30a60e0`; intended control: `73b8b278771372faed3223736161cf4f33a982ea6f6e507cc16e9a21d62e9bf3`.
-- Current-base author terminal: `fe33404d52d9034298a83429b8bcb66dd98969e4a9bfb17203d08c4a332b8856` (2/2; all checks rc0). The previously verified CLI was not repeated for this context-only refresh.
-
-## Open native acceptance
-
-The previous native observation (SHA256 `1a6d35835ea1bf1597d57788a9d1b4ae321bd61a7e1c0ba9cb916abe49fbf737`) is **INCOMPLETE**. It records 41 route observations and separate partial native Compare observations, with project bytes unchanged. No real post-reopen native reciprocal route or full fresh Compare/appearance result is established. The older native Annex observations are not proof of the current generated project. The elevated cells are retained authored floor records; no distinct authored underside/ceiling object or stacked Cistern plan column exists. Their visual underside and generated flank appearance, true head landing air, actual ordinary aligned/Follow/Fixed/east-offset and incompatible Annex disabled controls after reopening, and unchanged bytes need their own completed current native evidence. Culvert's authored-wall and underpass evidence and Compare's separate control work are not substitutes for that missing Strata evidence. No claim is made that an unexecuted native negative was rejected.
-
-This change leaves #162 and #286 open and untouched: no new law, physics change, format policy, legacy fixture retirement, or generalized production correspondence. The eventual removal of native Stair construction needs its own migration and archived-fixture handling. Normal Verify (including workspace tests) runs for example/test/docs changes; this diff does not select Desktop or the mutation workflow on push/PR. Native and independent review gates remain separate.
+Refs #162 and #286, which stay open. This removes no Stair support. Not covered: the light theme, a real GPU, macOS and the owner's desktop.
