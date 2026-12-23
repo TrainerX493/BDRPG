@@ -541,15 +541,18 @@ fn on_key(editor: &Editor, key: KeyboardShortcut, ready: bool) -> Option<Action>
     if !ready {
         return None;
     }
-    // A combination the user gave to a control never runs another one. Play and Play here are
-    // never on screen during a walk, so Shift+Space can still pause it.
-    let unused =
+    // A combination the user gave to a control never runs another one, except that Play and
+    // Play here, which are never on screen during a walk, still let Shift+Space pause it.
+    let starts =
         on(key).all(|action| matches!(action, Action::Playback(Command::Play | Command::PlayHere)));
+    let stands_in = |action: &Action| {
+        on(key).next().is_none() || starts && *action == Action::Playback(Command::Pause)
+    };
     on(key)
         .find(available)
         .or_else(|| {
-            let plain = without_shift(editor, key).filter(|_| unused)?;
-            on(plain).find(available)
+            let plain = without_shift(editor, key)?;
+            on(plain).find(|action| available(action) && stands_in(action))
         })
         .or_else(|| on(key).find(is_control))
 }

@@ -457,6 +457,15 @@ fn preview_keys_work_while_shift_is_down_to_run() {
     // Shift and 1 arrive as !.
     chord(&mut h, shift, Key::Exclamationmark);
     assert_eq!(state(&h).map(|s| s.0), Some(false));
+
+    // Play here on the Shift combination doesn't stop the walk either when pressed again.
+    let root = tempfile::tempdir().unwrap();
+    let mut e = selected(root.path());
+    let _config = with_keys(&mut e, "Preview stop=K\nPreview play here=Shift+K\n");
+    let mut h = harness(e);
+    chord(&mut h, shift, Key::K);
+    chord(&mut h, shift, Key::K);
+    assert_eq!(state(&h), Some((true, 10, Side::North, 0)));
 }
 
 /// A copy of the corridor's two floors, with the walk on and the map edited since.
