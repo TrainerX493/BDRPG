@@ -270,6 +270,7 @@ step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline
 step "tests (debug)" env RUSTFLAGS="-D warnings" cargo test --workspace --locked --offline
 step "tests (release)" env RUSTFLAGS="-D warnings" cargo test --workspace --locked --offline --release
 step "mutation report" python3 -IB tests/mutants-report.py
+step "native check reports" python3 -IB tests/native-check.py
 step "workshop build" python3 editor/build.py
 step "workshop tests" node tests/workshop.mjs
 step "workshop UI tests" node tests/workshop-ui.mjs
