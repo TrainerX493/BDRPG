@@ -1,0 +1,6 @@
+{"ms": 1057800, "event": "start", "program": "sway"}
+{"ms": 1057865, "event": "start", "program": "editor-before"}
+{"ms": 1062154, "event": "capture", "name": "0-start", "sha256": "2f147223d8a62d4abc48839046fb14d354cb35665d42e154934daabd00286983"}
+{"ms": 1062169, "event": "right-click", "at": [900, 499]}
+{"ms": 1063434, "event": "capture", "name": "1-menu", "sha256": "3481e46208c7d24c416362580290760e38cf2f3a84a9f04fc2daa302a6d1462e"}
+{"ms": 1063478, "event": "saved project", "unchanged": true}

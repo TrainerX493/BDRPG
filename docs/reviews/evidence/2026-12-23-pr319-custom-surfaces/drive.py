@@ -15,6 +15,7 @@ base = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)
 base.POINTS = json.loads((HERE / "points.json").read_text())
 BTN_RIGHT = 0x111
+# In points.json, "height" is the caret Run.settle leaves out: here the Find field's.
 
 
 def right_click(run, at):
@@ -52,6 +53,7 @@ def park(run):
 
 
 def surface(run, side):
+    park(run)
     run.frame("0-start")
     menu(run)
     run.frame("1-menu")

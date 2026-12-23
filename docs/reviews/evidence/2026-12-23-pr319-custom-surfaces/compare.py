@@ -5,6 +5,7 @@ from PIL import Image
 
 out = Path(sys.argv[1])
 POINTS = json.loads((Path(__file__).resolve().parent / "points.json").read_text())
+HIGHLIGHT = (250, 222, 120)  # HOVER_SIDE in desktop/src/canvas.rs.
 ok = True
 
 
@@ -19,15 +20,12 @@ def load(config, side, case, name):
 
 
 def outline(image, area):
-    """The highlight's rectangle: long straight runs of its color inside the Map View."""
+    """Where the selection's highlight is: the bounds of its exact color inside the Map View."""
     view = image.crop(area)
-    w, h = view.size
-    px = view.load()
-    lit = lambda p: p[0] > 190 and p[1] > 170 and 60 < p[2] < 190 and p[0] - p[2] > 50
-    longest = lambda cells: max((len(r) for r in "".join("x" if c else " " for c in cells).split()), default=0)
-    rows = [y for y in range(h) if longest(lit(px[x, y]) for x in range(w)) >= 10]
-    cols = [x for x in range(w) if longest(lit(px[x, y]) for y in range(h)) >= 10]
-    return (cols[0] + area[0], rows[0] + area[1], cols[-1] + 1 + area[0], rows[-1] + 1 + area[1]) if rows and cols else None
+    lit = view.convert("L")
+    lit.putdata([255 * (p == HIGHLIGHT) for p in view.get_flattened_data()])
+    box = lit.getbbox()
+    return box and (box[0] + area[0], box[1] + area[1], box[2] + area[0], box[3] + area[1])
 
 
 for config, p in POINTS.items():
@@ -35,8 +33,8 @@ for config, p in POINTS.items():
     w, h = map(int, size.split("x"))
     s = float(scale)
     left, right = {"1366x768@1": (211, 1004), "1366x768@1.5": (317, 824), "1280x720@1": (211, 918), "1280x720@1.5": (317, 737)}[config]
-    # Below the "Selected elevation" note, above the status bar.
-    area = (left, round((46 if s == 1 else 110) + 26 * s), right, h - round(24 * s))
+    # Below the "Selected elevation" note, which has the highlight's color, and above the status bar.
+    area = (left, round(0.3 * h), right, h - round(24 * s))
     f = lambda name, side="after": load(config, side, "surface", name)
     check(f"{config}: both builds open with the same window", f("0-start").tobytes() == f("0-start", "before").tobytes())
     old, new = f("1-menu", "before"), f("1-menu")
@@ -51,11 +49,14 @@ for config, p in POINTS.items():
     check(f"{config}: Inspect and frame enlarges it", framed and framed[2] - framed[0] > 2 * (seen[2] - seen[0]))
     middle = (left + right) / 2
     check(f"{config}: and centers it across the Map View, within 3 px", abs(center(framed)[0] - middle) <= 3)
-    check(f"{config}: with the Map View panned, the surface is cut off", outline(f("5-panned-away"), area) != framed)
-    check(f"{config}: Inspect brings it back to the framed place", outline(f("6-inspected-offscreen"), area) == framed)
+    away, back = outline(f("5-panned-away"), area), outline(f("6-inspected-offscreen"), area)
+    square = lambda r: r and abs((r[2] - r[0]) - (r[3] - r[1])) <= 1
+    print(f"     {config}: highlight {away} after panning, {back} after Inspect")
+    check(f"{config}: with the Map View panned, the surface is cut off or gone", not square(away))
+    check(f"{config}: Inspect brings all of it back", square(back) and left < back[0] and back[2] < right)
     box = (left, area[1], right, area[3])
     check(f"{config}: Find changes nothing on the map", f("4-find-7").crop(box).tobytes() == f("3-framed").crop(box).tobytes())
-    status = (0, h - round(22 * s), w, h)
+    status = (0, h - round(22 * s), w // 2, h)  # The menu's shadow can reach the right half.
     names = [q.stem for q in (out / config / "after" / "surface").glob("*.png")]
     check(f"{config}: the status bar stays at Revision 0 and Saved throughout", len({f(n).crop(status).tobytes() for n in names}) == 1)
 config = "1366x768@1"

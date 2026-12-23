@@ -1,0 +1,24 @@
+{"ms": 1065004, "event": "start", "program": "sway"}
+{"ms": 1065022, "event": "start", "program": "editor-after"}
+{"ms": 1068623, "event": "capture", "name": "0-start", "sha256": "bee897ac375a5abde07ec35fbae48b17e85c5620ad3b473b91a85d2f4f9253aa"}
+{"ms": 1068632, "event": "right-click", "at": [1100, 332]}
+{"ms": 1069855, "event": "capture", "name": "1-menu", "sha256": "f86a68b3a35c9a8903feb92b8abfc09af42845e94facbc2aee59c64d86590d6e"}
+{"ms": 1069869, "event": "key", "key": "Escape", "ctrl": false}
+{"ms": 1070729, "event": "right-click", "at": [1100, 332]}
+{"ms": 1072223, "event": "choose", "item": 3, "at": [1140, 407]}
+{"ms": 1074976, "event": "capture", "name": "2-inspected", "sha256": "3c928cdde78cc2e50e67898aa4ba120c3fb03234d578d7f1764971602702b254"}
+{"ms": 1074993, "event": "right-click", "at": [1100, 332]}
+{"ms": 1076356, "event": "choose", "item": 4, "at": [1140, 428]}
+{"ms": 1079404, "event": "capture", "name": "3-framed", "sha256": "d86fe98ac6dd00b5607beb935767f469bc35efe75b2305ba02b5997d81e9ac26"}
+{"ms": 1079414, "event": "click", "point": "find", "at": [80, 100]}
+{"ms": 1080497, "event": "key", "key": "7", "ctrl": false}
+{"ms": 1082847, "event": "capture", "name": "4-find-7", "sha256": "675c10eae532451a5ece18545651c236021dc653437a6959a794668259de2d98"}
+{"ms": 1082861, "event": "middle-", "drag_from": [600, 600], "by": [-380, 0]}
+{"ms": 1085274, "event": "capture", "name": "5-panned-away", "sha256": "5526c597d17049f06be1475b1169aa95154d113d8022dc1d12cb58c3879ddff2"}
+{"ms": 1085286, "event": "right-click", "at": [1100, 332]}
+{"ms": 1086544, "event": "choose", "item": 3, "at": [1140, 407]}
+{"ms": 1089289, "event": "capture", "name": "6-inspected-offscreen", "sha256": "ec28dbe2b11117adef9d63c2f7c74746368dbf85e179679aa1d9cc291d7087eb"}
+{"ms": 1089303, "event": "right-click", "at": [1100, 332]}
+{"ms": 1090571, "event": "choose", "item": 0, "at": [1140, 344]}
+{"ms": 1093169, "event": "capture", "name": "7-frame-problem", "sha256": "c91c76cb3d4f1899d8dd59acdb8aca132161737427c4663625f932bde116e741"}
+{"ms": 1093183, "event": "saved project", "unchanged": true}

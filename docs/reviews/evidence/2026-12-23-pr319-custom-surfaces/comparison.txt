@@ -1,0 +1,65 @@
+ok   1366x768@1: both builds open with the same window
+ok   1366x768@1: the menu's first three choices are the same
+ok   1366x768@1: the menu is longer than before
+     1366x768@1: highlight (480, 313, 499, 331) after Inspect, (565, 354, 649, 438) after Inspect and frame, the Map View is (211, 230, 1004, 744)
+ok   1366x768@1: Inspect highlights a square half a cell wide
+ok   1366x768@1: Inspect and frame enlarges it
+ok   1366x768@1: and centers it across the Map View, within 3 px
+     1366x768@1: highlight (211, 354, 269, 438) after panning, (565, 354, 649, 438) after Inspect
+ok   1366x768@1: with the Map View panned, the surface is cut off or gone
+ok   1366x768@1: Inspect brings all of it back
+ok   1366x768@1: Find changes nothing on the map
+ok   1366x768@1: the status bar stays at Revision 0 and Saved throughout
+ok   1366x768@1.5: both builds open with the same window
+ok   1366x768@1.5: the menu's first three choices are the same
+ok   1366x768@1.5: the menu is longer than before
+     1366x768@1.5: highlight (486, 379, 502, 394) after Inspect, (516, 381, 621, 485) after Inspect and frame, the Map View is (317, 230, 824, 732)
+ok   1366x768@1.5: Inspect highlights a square half a cell wide
+ok   1366x768@1.5: Inspect and frame enlarges it
+ok   1366x768@1.5: and centers it across the Map View, within 3 px
+     1366x768@1.5: highlight (317, 381, 362, 485) after panning, (535, 400, 603, 467) after Inspect
+ok   1366x768@1.5: with the Map View panned, the surface is cut off or gone
+ok   1366x768@1.5: Inspect brings all of it back
+ok   1366x768@1.5: Find changes nothing on the map
+ok   1366x768@1.5: the status bar stays at Revision 0 and Saved throughout
+ok   1280x720@1: both builds open with the same window
+ok   1280x720@1: the menu's first three choices are the same
+ok   1280x720@1: the menu is longer than before
+     1280x720@1: highlight (451, 308, 468, 325) after Inspect, (522, 340, 606, 424) after Inspect and frame, the Map View is (211, 216, 918, 696)
+ok   1280x720@1: Inspect highlights a square half a cell wide
+ok   1280x720@1: Inspect and frame enlarges it
+ok   1280x720@1: and centers it across the Map View, within 3 px
+     1280x720@1: highlight (211, 340, 256, 424) after panning, (522, 340, 606, 424) after Inspect
+ok   1280x720@1: with the Map View panned, the surface is cut off or gone
+ok   1280x720@1: Inspect brings all of it back
+ok   1280x720@1: Find changes nothing on the map
+ok   1280x720@1: the status bar stays at Revision 0 and Saved throughout
+ok   1280x720@1.5: both builds open with the same window
+ok   1280x720@1.5: the menu's first three choices are the same
+ok   1280x720@1.5: the menu is longer than before
+     1280x720@1.5: highlight (457, 379, 471, 392) after Inspect, (483, 381, 571, 469) after Inspect and frame, the Map View is (317, 216, 737, 684)
+ok   1280x720@1.5: Inspect highlights a square half a cell wide
+ok   1280x720@1.5: Inspect and frame enlarges it
+ok   1280x720@1.5: and centers it across the Map View, within 3 px
+     1280x720@1.5: highlight None after panning, (498, 397, 555, 453) after Inspect
+ok   1280x720@1.5: with the Map View panned, the surface is cut off or gone
+ok   1280x720@1.5: Inspect brings all of it back
+ok   1280x720@1.5: Find changes nothing on the map
+ok   1280x720@1.5: the status bar stays at Revision 0 and Saved throughout
+ok   input: five frames
+ok   input 0-start: the whole window matches the old build
+ok   input 1-erased: the whole window matches the old build
+ok   input 2-painted: the whole window matches the old build
+ok   input 3-panned: the whole window matches the old build
+ok   input 4-zoomed: the whole window matches the old build
+ok   input: erasing, painting, panning and zooming each change the Map View
+ok   1280x720@1/after/surface: saved project unchanged
+ok   1280x720@1/before/surface: saved project unchanged
+ok   1280x720@1.5/after/surface: saved project unchanged
+ok   1280x720@1.5/before/surface: saved project unchanged
+ok   1366x768@1/after/input: saved project unchanged
+ok   1366x768@1/after/surface: saved project unchanged
+ok   1366x768@1/before/input: saved project unchanged
+ok   1366x768@1/before/surface: saved project unchanged
+ok   1366x768@1.5/after/surface: saved project unchanged
+ok   1366x768@1.5/before/surface: saved project unchanged

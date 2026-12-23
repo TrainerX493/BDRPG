@@ -1,7 +1,7 @@
 """Each change must fail a named test. Run from desktop/ in a disposable worktree: mutate.py [M2 ...]"""
 import subprocess, sys
-D, I, N, O, G, C = ("src/workspace/diagnostics.rs", "src/inspect.rs", "src/workspace/inventory.rs",
-                    "src/workspace/diagnostics/overlays.rs", "src/diagnoses.rs", "src/canvas.rs")
+D, I, N, G, C = ("src/workspace/diagnostics.rs", "src/inspect.rs", "src/workspace/inventory.rs",
+                 "src/diagnoses.rs", "src/canvas.rs")
 MUTATIONS = {
     "M1 the surface is not a related object": (G, "                self.relate(Target::CustomSurface(id));\n", ""),
     "M2 a missing surface frames the diagnosed problem": (D, "        Some(target @ Target::CustomSurface(_)) => target.bounds(map),\n", ""),
@@ -14,7 +14,8 @@ MUTATIONS = {
     "M9 the surface shows another elevation": (I, "                    surface.level,\n                    Rect::from_min_max(point", "                    bdrpg::spatial::Elevation::from_level(0),\n                    Rect::from_min_max(point"),
     "M10 the Inspector names it a Tile Space": (N, 'format!("Custom surface #{}", id.0)', 'format!("Tile Space #{}", id.0)'),
     "M11 Find says the surface is a hidden row": (N, "let status = if matches!(target, Target::CustomSurface(_)) {", "let status = if false {"),
-    "M12 the Inspector drops the subgrid bounds": (N, '"Subgrid ({x}, {z}) to ({u}, {v}) · {} per cell\\n{}"', '"Subgrid ({z}, {x}) to ({u}, {v}) · {} per cell\\n{}"'),
+    "M12 the Inspector swaps x and z in the subgrid bounds": (N, '"Subgrid ({x}, {z}) to ({u}, {v}) · {} per cell\\n{}"', '"Subgrid ({z}, {x}) to ({u}, {v}) · {} per cell\\n{}"'),
+    "M13 the map shows no outline": (C, "            if let Some(bounds) = target.bounds(map) {\n                painter.rect_stroke(", "            if let Some(bounds) = target.bounds(map).filter(|_| false) {\n                painter.rect_stroke("),
 }
 missed = False
 for name, (path, old, new) in MUTATIONS.items():
