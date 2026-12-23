@@ -37,7 +37,14 @@ impl Drag {
                 // Half a picture reaches the limit.
                 LookMode::Limited => x.clamp(-0.5, 0.5),
                 // One picture width is a revolution, whatever its size or position.
-                LookMode::Full => (x + 0.5).rem_euclid(1.) - 0.5,
+                LookMode::Full => {
+                    let turns = x.rem_euclid(1.);
+                    if turns >= 0.5 {
+                        turns - 1.
+                    } else {
+                        turns
+                    }
+                }
             },
             y: (self.y + more.y).clamp(-0.5, 0.5),
         }
@@ -55,7 +62,7 @@ impl Drag {
         } else {
             settings.down
         };
-        (yaw, -2. * self.y * f64::from(limit).to_radians())
+        (yaw, (-2. * self.y * f64::from(limit)).to_radians())
     }
 }
 
