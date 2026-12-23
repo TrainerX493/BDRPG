@@ -1,0 +1,82 @@
+{
+  "title": "Gaps beside ramps and below doorframes",
+  "base": "master b719690",
+  "after": "ee6dec1",
+  "createdAt": "2026-12-23T15:58:42.691002+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "culvert-from-37",
+      "name": "culvert-from-37",
+      "note": "Culvert Crossing: the open side of a ramp that is higher than the floor beside it (crop of the Preview panel, 1366x768 at scale 1).",
+      "before": "before/culvert-from-37.png",
+      "after": "after/culvert-from-37.png",
+      "beforeSHA256": "7084931f56c7357d27a9aca2c7d8c404bc8b590ef90a8a9207adb28962ae47d8",
+      "afterSHA256": "e97864b7fc626bef02377d21258562bd1888af490f1e8ec97ab4f612f9afcf46",
+      "identical": false,
+      "changedPercent": 1.5,
+      "diff": "diff/culvert-from-37.png"
+    },
+    {
+      "id": "strata-from-236",
+      "name": "strata-from-236",
+      "note": "Strata, halfway up: the top of the ramp is lower than the floors on both sides (crop of the Preview panel, 1366x768 at scale 1).",
+      "before": "before/strata-from-236.png",
+      "after": "after/strata-from-236.png",
+      "beforeSHA256": "8b993b9cb1ca6f33de656da1500ac0826b1c74fc908ab165a9bdec865eeaa3de",
+      "afterSHA256": "c58b065b09453355266c2440415d262af33d2ce1f55d0be4ed19dfc44f89f5ec",
+      "identical": false,
+      "changedPercent": 7.4,
+      "diff": "diff/strata-from-236.png"
+    },
+    {
+      "id": "strata-from-213",
+      "name": "strata-from-213",
+      "note": "Strata, on the landing beside the sunken end of the ramp (crop of the Preview panel, 1366x768 at scale 1).",
+      "before": "before/strata-from-213.png",
+      "after": "after/strata-from-213.png",
+      "beforeSHA256": "d7e8a68e4b05092b714eb2d60e9680f5973ce4273f7fb70d965eec802b657aa6",
+      "afterSHA256": "ce0d248913066e7ec8ee5a21e7c302e116fa4bafcbbc4659030630e99277b0b2",
+      "identical": false,
+      "changedPercent": 0.68,
+      "diff": "diff/strata-from-213.png"
+    },
+    {
+      "id": "door-upper",
+      "name": "door-upper",
+      "note": "A door standing on the higher floor of a 0.4 step (crop of the Preview panel, 1366x768 at scale 1).",
+      "before": "before/door-upper.png",
+      "after": "after/door-upper.png",
+      "beforeSHA256": "f04300ec7c3c5a2a2f49069337debfffd8152c88e2a2974183d364d76709cecb",
+      "afterSHA256": "7a306fe1800bae631cb9419af2e4a6007bf7492a2574a97870da886846ab3a2a",
+      "identical": false,
+      "changedPercent": 9.5,
+      "diff": "diff/door-upper.png"
+    },
+    {
+      "id": "door-lower",
+      "name": "door-lower",
+      "note": "The same step with the door on the lower floor (crop of the Preview panel, 1366x768 at scale 1).",
+      "before": "before/door-lower.png",
+      "after": "after/door-lower.png",
+      "beforeSHA256": "49dbb6623a5138d82fdc3d563f48043470a1431956fdb745a540548e5f63933d",
+      "afterSHA256": "3ddd2e55f593ce47094d0b45c3a426bdf69087375f01f4efba07b5e393873417",
+      "identical": false,
+      "changedPercent": 5.76,
+      "diff": "diff/door-lower.png"
+    },
+    {
+      "id": "abbey-ramp",
+      "name": "abbey-ramp",
+      "note": "Lantern Abbey, from the scripted walk: the foot of its ramp (crop of the Preview panel, 1366x768 at scale 1).",
+      "before": "before/abbey-ramp.png",
+      "after": "after/abbey-ramp.png",
+      "beforeSHA256": "0720e30d91b74f828263ad6c14959a7515fd28d84b70ff310bfca5389cd4ac43",
+      "afterSHA256": "839ffe97c68d437c69c297547a5212c2c10a65eb091e312e720e4cfffe695d10",
+      "identical": false,
+      "changedPercent": 0.51,
+      "diff": "diff/abbey-ramp.png"
+    }
+  ]
+}
