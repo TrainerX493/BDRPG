@@ -1,5 +1,5 @@
 """#133: real pointer and key input for tools/native-check.py --steps. The case is the output
-folder's name: same, look, menu, limits, wall or key (README.md says what each one does)."""
+folder's name: same, look, menu, limits, wall, taps or key (README.md says what each one does)."""
 import time
 from pathlib import Path
 
@@ -167,6 +167,23 @@ def wall(look):
     look.saved()
 
 
+def taps(look):
+    """After only: look East along the passage and tap Up twice, the second time within the first step."""
+    look.play()
+    look.choose("full", "walk")
+    look.drag(0.25, 0)
+    look.shot("looking-east")
+    for tap in range(2):
+        look.check.record("tap", key="Up")
+        look.check.press("Up")
+        look.check.release()
+        look.shot(f"tap-{tap}")
+    for i in range(10):
+        look.shot(f"after-taps-{i}")
+    look.check.settle()
+    look.shot("two-steps-east")
+
+
 def key(look):
     """After only: the view stays turned through a step, a turn, Pause and a second drag, until V."""
     look.play()
@@ -189,4 +206,4 @@ def key(look):
 
 def run(check):
     case = check.out.name
-    {"same": same, "look": sideways, "menu": menu, "limits": limits, "wall": wall, "key": key}[case](Look(check))
+    {"same": same, "look": sideways, "menu": menu, "limits": limits, "wall": wall, "taps": taps, "key": key}[case](Look(check))

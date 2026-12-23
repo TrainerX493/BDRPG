@@ -12,9 +12,9 @@ for size in 1366x768 1280x720; do
     for scale in 1 1.5; do
         for side in before after; do
             mkdir -p "$out/$size@$scale/$side"
-            for case in same look menu limits wall key; do
-                [[ $side/$case == before/@(limits|wall|key) ]] && continue
-                [[ $case == @(wall|key) && $size@$scale != 1366x768@1 ]] && continue
+            for case in same look menu limits wall taps key; do
+                [[ $side/$case == before/@(limits|wall|taps|key) ]] && continue
+                [[ $case == @(wall|taps|key) && $size@$scale != 1366x768@1 ]] && continue
                 echo "$bin/editor-$side $fixture $out/$size@$scale/$side/$case --steps $here/steps.py --size $size --scale $scale"
             done
         done
