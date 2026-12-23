@@ -140,7 +140,7 @@ impl<'a> Hints<'a> {
     ) -> egui::Response {
         let hint = self.keys.control_hint(command);
         let button = match &hint {
-            Some(hint) if self.beside => Button::new((label, beside(ui, hint))),
+            Some(hint) if self.beside => Button::new((label, key_text(ui, hint))),
             _ => Button::new(label),
         };
         let response = ui.add_enabled(enabled, button);
@@ -153,7 +153,7 @@ impl<'a> Hints<'a> {
 }
 
 /// A key next to its control's name, a little dimmer but still easy to read on a button.
-pub(super) fn beside(ui: &Ui, hint: &str) -> egui::RichText {
+pub(super) fn key_text(ui: &Ui, hint: &str) -> egui::RichText {
     let color = ui.visuals().widgets.inactive.text_color();
     let color = color.gamma_multiply(0.9);
     egui::RichText::new(format!("({hint})")).color(color)

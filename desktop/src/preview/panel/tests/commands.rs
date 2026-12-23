@@ -107,6 +107,8 @@ fn each_key_leaves_the_same_walk_as_its_button() {
         ("Stop", none, Key::F8, None),
         ("Play here", shift, Key::Space, north(true, 10, 0)),
         ("Reload", none, Key::R, north(true, 10, 1)),
+        ("Pause", none, Key::Space, north(false, 10, 1)),
+        // Reload plays, even from Pause.
         ("Reload", none, Key::Slash, north(true, 10, 2)),
         ("Stop", none, Key::F8, None),
     ] {
@@ -142,15 +144,15 @@ fn a_refused_reload_by_key_explains_itself_like_the_button() {
     tap(&mut h, Key::Space);
     stroke(&mut h.state_mut().session, Tool::Erase, (3, 2));
     h.run();
-    tap(&mut h, Key::Slash);
-    let e = h.state();
-    assert_eq!(
-        e.play.refusal(&e.session),
-        Some("Tile Space #8 Removed."),
-        "{:?}",
-        state(&h)
-    );
-    h.get_by_label("Kept r0");
+    // The walk stays as it was, playing or paused.
+    for playing in [true, false] {
+        tap(&mut h, Key::Slash);
+        assert_eq!(state(&h), Some((playing, 8, Side::North, 0)));
+        let e = h.state();
+        assert_eq!(e.play.refusal(&e.session), Some("Tile Space #8 Removed."));
+        h.get_by_label("Kept r0");
+        tap(&mut h, Key::Space);
+    }
 }
 
 #[test]

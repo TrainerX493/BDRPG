@@ -105,6 +105,13 @@ impl Preview {
         WindowEvent::KeyboardInput(key)
     }
 
+    fn focus(&self, focused: bool) -> WindowEvent {
+        WindowEvent::WindowFocused(WindowFocused {
+            window: self.window,
+            focused,
+        })
+    }
+
     fn up(&self, state: ButtonState) -> WindowEvent {
         self.key(KeyCode::ArrowUp, Key::ArrowUp, state)
     }
@@ -1244,14 +1251,8 @@ fn a_remapped_hold_needs_a_fresh_press_after_an_interruption() {
                     p.click("Resume");
                 }
                 _ => {
-                    p.step([false, true].map(|focused| {
-                        WindowEvent::WindowFocused(WindowFocused {
-                            window: p.window,
-                            focused,
-                        })
-                    }));
-                    assert!(p.walk().paused);
-                    p.click("Resume");
+                    p.step([p.focus(false), p.focus(true)]);
+                    assert!(!p.walk().paused);
                 }
             }
             p.step([p.repeat(KeyCode::KeyJ, j())]);
@@ -1268,6 +1269,324 @@ fn a_remapped_hold_needs_a_fresh_press_after_an_interruption() {
             assert_eq!(p.walk().held, Some(control), "{name}: {interruption}");
         }
     }
+}
+
+#[test]
+fn focus_loss_keeps_playing_and_lets_go_of_the_held_key() {
+    for away in ["one update", "several updates"] {
+        let (_root, mut p) = launched();
+        p.tick = 0.05;
+        p.step([p.up(Pressed)]);
+        p.step([p.repeat(KeyCode::ArrowUp, Key::ArrowUp)]);
+        assert_eq!((p.node(), p.walk().held), (2, Some(Control::Forward)));
+        assert!(p.walk().motion.is_some(), "mid-step");
+        if away == "one update" {
+            p.step([p.focus(false), p.focus(true)]);
+        } else {
+            p.step([p.focus(false)]);
+            assert!(p.walk().motion.is_some(), "the step goes on unfocused");
+            for _ in 0..6 {
+                p.step([]);
+            }
+            assert!(p.walk().motion.is_none(), "and finishes there");
+            p.step([p.focus(true)]);
+        }
+        // Up is still physically down, so the keyboard keeps repeating it.
+        for _ in 0..12 {
+            p.step([p.repeat(KeyCode::ArrowUp, Key::ArrowUp)]);
+        }
+        assert!(!p.walk().paused, "{away}");
+        assert!(p.walk().motion.is_none() && p.walk().held.is_none());
+        assert_eq!(p.node(), 2, "{away}");
+        p.step([p.up(Released), p.up(Pressed)]);
+        assert_eq!(p.node(), 3, "{away}: a fresh press walks at once");
+
+        // Held against the wall, the nudge ends with the hold.
+        hold_until(&mut p, |p| p.walk().bump.is_some());
+        p.step([p.focus(false)]);
+        assert!(p.walk().bump.is_none() && p.walk().held.is_none());
+        p.step([p.focus(true)]);
+        assert!(
+            paces(&mut p, KeyCode::ArrowUp, &Key::ArrowUp, 30).is_empty(),
+            "{away}"
+        );
+        assert_eq!(p.playback_state(), Some((4, false)));
+    }
+}
+
+#[test]
+fn a_key_down_since_before_focus_returned_waits_for_a_fresh_press() {
+    let (_root, mut p) = launched();
+    p.step([p.up(Pressed)]);
+    p.step([p.focus(false)]);
+    p.step([p.focus(true)]);
+    // X11 sends the next repeat as a first press, then more as repeats.
+    let mut keys = p.app.world_mut().resource_mut::<crate::input::HeldKeys>();
+    keys.already_down(KeyCode::ArrowUp);
+    keys.already_down(KeyCode::ArrowRight);
+    let right = |p: &Preview, s| p.key(KeyCode::ArrowRight, Key::ArrowRight, s);
+    p.step([p.up(Pressed), right(&p, Pressed)]);
+    for _ in 0..4 {
+        p.step([p.repeat(KeyCode::ArrowUp, Key::ArrowUp)]);
+    }
+    assert_eq!(p.playback_state(), Some((2, false)));
+    assert_eq!(p.walk().player.facing, bdrpg::spatial::Side::North);
+    p.step([p.up(Released), right(&p, Released)]);
+    p.step([p.up(Pressed)]);
+    assert_eq!(p.node(), 3);
+    p.step([p.up(Released), right(&p, Pressed)]);
+    assert_eq!(p.walk().player.facing, bdrpg::spatial::Side::East);
+}
+
+#[test]
+fn leaving_again_forgets_keys_whose_release_went_to_another_window() {
+    use bevy::winit::RawWinitWindowEvent;
+    let (_root, mut p) = launched();
+    p.app
+        .add_message::<RawWinitWindowEvent>()
+        .add_plugins(crate::focus_keys::plugin);
+    let world = p.app.world_mut();
+    world
+        .resource_mut::<crate::input::HeldKeys>()
+        .already_down(KeyCode::ArrowUp);
+    world.write_message(RawWinitWindowEvent {
+        window_id: winit::window::WindowId::dummy(),
+        event: winit::event::WindowEvent::Focused(false),
+    });
+    p.step([p.focus(false)]);
+    p.step([p.focus(true)]);
+    p.step([p.up(Pressed)]);
+    assert_eq!(p.node(), 2);
+}
+
+#[test]
+fn focus_loss_ends_a_back_nudge_held_against_a_wall() {
+    let (_root, mut p) = launched();
+    let down = |p: &Preview, s| p.key(KeyCode::ArrowDown, Key::ArrowDown, s);
+    p.step([down(&p, Pressed)]);
+    assert_eq!(p.walk().held, Some(Control::Back));
+    assert!(p.walk().bump.is_some());
+    p.step([p.focus(false)]);
+    assert!(p.walk().bump.is_none() && p.walk().held.is_none());
+    p.step([p.focus(true)]);
+    for _ in 0..6 {
+        p.step([p.repeat(KeyCode::ArrowDown, Key::ArrowDown)]);
+        assert!(p.walk().bump.is_none() && p.walk().held.is_none());
+    }
+    assert_eq!(p.playback_state(), Some((1, false)));
+    p.step([down(&p, Released), down(&p, Pressed)]);
+    assert!(p.walk().bump.is_some());
+}
+
+#[test]
+fn focus_loss_ends_a_look_without_pausing_or_restarting_it() {
+    use egui::{vec2, Event::PointerMoved};
+    let (_root, mut p) = launched();
+    let front = p.unturned();
+    let at = p.image().center();
+    let side = at + vec2(40., 0.);
+    p.pointer([PointerMoved(at), primary(at, true)]);
+    p.pointer([PointerMoved(side)]);
+    assert!(p.rendered().yaw > front.yaw);
+    p.step([p.focus(false)]);
+    assert_eq!(p.rendered(), front);
+    p.step([p.focus(true)]);
+    p.pointer([PointerMoved(at + vec2(60., 0.))]);
+    assert_eq!(p.rendered(), front, "the old press can't look again");
+    assert!(!p.walk().paused);
+}
+
+fn paused_preview() -> (tempfile::TempDir, Preview) {
+    let (root, mut p) = launched();
+    p.app.world_mut().resource_mut::<Editor>().play.pause();
+    p.step([]);
+    p.step([]);
+    (root, p)
+}
+
+#[test]
+fn clicking_the_paused_view_resumes_a_step_where_it_froze() {
+    for split in [true, false] {
+        let (_root, mut p) = launched();
+        p.tick = 0.05;
+        p.step([p.up(Pressed)]);
+        p.step([p.up(Released)]);
+        p.app.world_mut().resource_mut::<Editor>().play.pause();
+        p.step([]);
+        let frozen = p.walk().pose;
+        for _ in 0..8 {
+            p.step([]);
+        }
+        assert_eq!(p.walk().pose, frozen);
+        let at = p.image().center();
+        let press = [egui::Event::PointerMoved(at), primary(at, true)];
+        if split {
+            p.pointer(press);
+            assert!(p.walk().paused, "the press alone does nothing");
+            p.pointer([primary(at, false)]);
+        } else {
+            p.pointer(press.into_iter().chain([primary(at, false)]));
+        }
+        assert!(!p.walk().paused, "split={split}");
+        for _ in 0..8 {
+            p.step([]);
+        }
+        assert!(p.walk().motion.is_none());
+        assert_eq!(p.node(), 2, "the click resumes the step and adds none");
+        assert_eq!(p.rendered(), p.unturned(), "and doesn't look around");
+        // A click on the playing view still does nothing.
+        p.pointer([primary(at, true)]);
+        p.pointer([primary(at, false)]);
+        assert_eq!(p.playback_state(), Some((2, false)));
+    }
+}
+
+#[test]
+fn only_a_plain_click_inside_the_paused_view_resumes() {
+    use egui::{vec2, Event::PointerMoved, Modifiers, PointerButton};
+    let button = |pos, button, pressed, modifiers| egui::Event::PointerButton {
+        pos,
+        button,
+        pressed,
+        modifiers,
+    };
+    let plain = Modifiers::NONE;
+    let ctrl = Modifiers {
+        ctrl: true,
+        command: true,
+        ..plain
+    };
+    let left = PointerButton::Primary;
+    for batched in [false, true] {
+        let (_root, mut p) = paused_preview();
+        let image = p.image();
+        let at = image.center();
+        let below = egui::pos2(at.x, image.bottom() + 8.);
+        let map = egui::pos2(500., 400.);
+        for (name, events) in [
+            (
+                "Ctrl+click",
+                [button(at, left, true, ctrl), button(at, left, false, ctrl)],
+            ),
+            (
+                "Ctrl let go before the button",
+                [button(at, left, true, ctrl), button(at, left, false, plain)],
+            ),
+            (
+                "Ctrl added before the release",
+                [button(at, left, true, plain), button(at, left, false, ctrl)],
+            ),
+            (
+                "right click",
+                [true, false].map(|down| button(at, PointerButton::Secondary, down, plain)),
+            ),
+            (
+                "middle click",
+                [true, false].map(|down| button(at, PointerButton::Middle, down, plain)),
+            ),
+            (
+                "below the view",
+                [true, false].map(|down| button(below, left, down, plain)),
+            ),
+            (
+                "on the map",
+                [true, false].map(|down| button(map, left, down, plain)),
+            ),
+            (
+                "pressed outside",
+                [
+                    button(below, left, true, plain),
+                    button(at, left, false, plain),
+                ],
+            ),
+            (
+                "released outside",
+                [
+                    button(at, left, true, plain),
+                    button(below, left, false, plain),
+                ],
+            ),
+        ] {
+            let steps = events.map(|event| {
+                let egui::Event::PointerButton { pos, .. } = event else {
+                    unreachable!()
+                };
+                [PointerMoved(pos), event]
+            });
+            if batched {
+                p.pointer(steps.into_iter().flatten());
+            } else {
+                for step in steps {
+                    p.pointer(step);
+                }
+            }
+            p.step([]);
+            assert_eq!(p.playback_state(), Some((1, true)), "{name}, {batched}");
+        }
+        // A drag inside the view is not a click.
+        let far = at + vec2(50., 0.);
+        p.pointer([PointerMoved(at), primary(at, true)]);
+        p.pointer([PointerMoved(far)]);
+        p.pointer([primary(far, false)]);
+        assert_eq!(p.playback_state(), Some((1, true)), "drag");
+        p.pointer([PointerMoved(at), primary(at, true)]);
+        p.pointer([primary(at, false)]);
+        assert_eq!(p.playback_state(), Some((1, false)), "plain click");
+    }
+}
+
+#[test]
+fn an_interrupted_press_on_the_paused_view_does_not_resume() {
+    for interruption in ["focus", "escape", "edit", "menu"] {
+        let (_root, mut p) = paused_preview();
+        let at = p.image().center();
+        if interruption == "menu" {
+            // The click that closes a menu is spent on the menu.
+            p.click("View");
+            p.position("Frame map");
+        }
+        p.pointer([egui::Event::PointerMoved(at), primary(at, true)]);
+        match interruption {
+            "focus" => p.step([p.focus(false), p.focus(true)]),
+            "escape" => p.step([p.key(KeyCode::Escape, Key::Escape, Pressed)]),
+            "edit" => edit_start(&mut p, 2),
+            _ => {}
+        }
+        p.pointer([primary(at, false)]);
+        assert_eq!(p.playback_state(), Some((1, true)), "{interruption}");
+        p.step([]);
+        let at = p.image().center();
+        p.pointer([egui::Event::PointerMoved(at), primary(at, true)]);
+        p.pointer([primary(at, false)]);
+        assert_eq!(p.playback_state(), Some((1, false)), "{interruption}");
+    }
+}
+
+#[test]
+fn a_tap_on_the_paused_view_resumes() {
+    use TouchPhase::{Canceled, Ended, Started};
+    let root = tempfile::tempdir().unwrap();
+    let mut p = touch_preview(root.path(), true);
+    let at = p.image().center();
+    p.step([p.touch(7, Started, at)]);
+    p.step([p.touch(7, Canceled, at)]);
+    assert_eq!(p.playback_state(), Some((1, true)));
+    p.step([]);
+    p.step([p.touch(8, Started, at)]);
+    p.step([p.touch(8, Ended, at)]);
+    assert_eq!(p.playback_state(), Some((1, false)));
+}
+
+#[test]
+fn the_paused_view_says_it_can_be_clicked() {
+    let (_root, mut p) = paused_preview();
+    let image = p.image();
+    p.pointer([egui::Event::PointerMoved(image.center())]);
+    for _ in 0..5 {
+        p.step([]);
+    }
+    let hint = p.position("Click to resume.");
+    assert!(hint.x < image.left(), "beside the picture: {hint:?}");
 }
 
 #[test]
@@ -1375,8 +1694,8 @@ fn looking_needs_a_fresh_press_inside_preview_after_each_interruption() {
         assert_eq!(p.rendered(), p.unturned(), "{interruption}");
         assert_eq!(p.pitch(), 0., "{interruption}");
         p.pointer([primary(side, false)]);
-        if matches!(interruption, "pause" | "focus") {
-            assert!(p.walk().paused);
+        assert_eq!(p.walk().paused, interruption == "pause", "{interruption}");
+        if p.walk().paused {
             p.click("Resume");
         }
     }
