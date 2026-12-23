@@ -268,15 +268,42 @@ fn save_as_over_a_damaged_project_keeps_the_old_file_and_warns() {
     let _fail = FailSync::on();
     click(&mut h, "Keep a copy and save");
     assert_warning(&h, &["OK"]);
-    assert!(h
-        .state()
-        .message
-        .as_deref()
-        .unwrap()
-        .contains("The old file is kept as project.unreadable-1.json"));
+    let warning = format!(
+        "Saved {}, but the system could not confirm the file reached the disk: injected sync \
+         failure. The old file is kept as project.unreadable-1.json",
+        target.display()
+    );
+    let Some(Dialog::Warning { note, .. }) = &h.state().dialog else {
+        unreachable!("assert_warning saw it")
+    };
+    assert_eq!(note, &warning);
+    assert_eq!(h.state().message.as_ref(), Some(&warning));
     assert_eq!(
         fs::read(target.join("project.unreadable-1.json")).unwrap(),
         b"not a project"
+    );
+    assert_saved(&h, &target);
+}
+
+#[test]
+fn a_synced_save_over_a_damaged_project_names_the_kept_file_in_the_status_bar() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(editor(root.path()));
+    let target = root.path().join("damaged");
+    fs::create_dir(&target).unwrap();
+    fs::write(target.join("project.json"), b"not a project").unwrap();
+    // The first free name, not a file that was already there.
+    fs::write(target.join("project.unreadable-1.json"), b"older").unwrap();
+    submit_folder(h.state_mut(), Purpose::SaveAs, target.clone());
+    h.run();
+    click(&mut h, "Keep a copy and save");
+    assert!(h.state().dialog.is_none());
+    assert_eq!(
+        h.state().message.as_deref(),
+        Some(&*format!(
+            "Saved {}. The old file is kept as project.unreadable-2.json",
+            target.display()
+        ))
     );
     assert_saved(&h, &target);
 }

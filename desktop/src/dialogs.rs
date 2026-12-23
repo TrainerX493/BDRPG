@@ -264,11 +264,15 @@ fn warn_changed(editor: &mut Editor) {
 
 fn saved(editor: &mut Editor, report: SaveReport, then: Option<After>) {
     let mut note = format!("Saved {}", editor.session.directory().display());
+    let unsynced = report.unsynced.or_else(sync_failure);
+    if let Some(err) = &unsynced {
+        note += &format!(", but the system could not confirm the file reached the disk: {err}");
+    }
+    // Last, so the doubt above can't read as being about this file: it was synced first.
     if let Some(name) = report.kept.as_deref().and_then(Path::file_name) {
         note += &format!(". The old file is kept as {}", name.to_string_lossy());
     }
-    if let Some(err) = report.unsynced.or_else(sync_failure) {
-        note += &format!(", but the system could not confirm the file reached the disk: {err}");
+    if unsynced.is_some() {
         return warn_unsynced(editor, note, then);
     }
     editor.message = Some(note);
