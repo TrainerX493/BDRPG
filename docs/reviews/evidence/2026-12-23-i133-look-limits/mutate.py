@@ -39,8 +39,8 @@ for name, (path, old, new) in MUTATIONS.items():
     assert source.count(old) == 1, (name, source.count(old))
     try:
         open(path, "w").write(source.replace(old, new))
-        r = subprocess.run(["cargo", "test", "--locked", "--offline", "--", "look", "preview::panel::tests::native",
-                            "preview::panel::tests::commands", "shortcuts", "dialogs"], capture_output=True, text=True)
+        r = subprocess.run(["cargo", "test", "--locked", "--offline", "--", "looking", "look_checks", "look_preferences",
+                            "vertical_look", "older_files", "save_shortcuts"], capture_output=True, text=True)
         failed = sorted({l.strip() for l in r.stdout.splitlines() if l.startswith("    ") and "::" in l and " " not in l.strip()})
         missed |= not failed
         print(name, "->", *(failed or ["NO FAILURE" if r.returncode == 0 else "BUILD ERROR " + r.stderr[-800:]]), sep="\n    ", flush=True)
