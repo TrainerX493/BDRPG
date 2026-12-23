@@ -12,6 +12,8 @@ SCENE = ["cargo", "test", "--manifest-path", "desktop/Cargo.toml", "--locked", "
 MUTATIONS = {
     "a door drops the step's front again": (NAV, MODEL, "            stepped_faces.push((from, to, side));", "            if travel == Travel::Walk { stepped_faces.push((from, to, side)); }"),
     "a blocked door drops it": (GRADE, MODEL, " || matches!(links[&key].travel, Travel::Door(_))", ""),
+    "a blocked step at a ramp's end drops it": (GRADE, MODEL, "                beside_ramp\n", "                beside_ramp && false\n"),
+    "a door step ignores a second floor": (GRADE, MODEL, "                || !unique_on_face(dungeon, links, to, back)\n", ""),
     "a flank next to a second ramp is drawn twice": (FRONTS, SCENE, "                    if other < id {", "                    if false && other < id {"),
     "openings are closed": (FRONTS, SCENE, "== Some(BoundaryKind::Opening);", "== Some(BoundaryKind::Opening) && false;"),
     "an opening on the far face is missed": (FRONTS, SCENE, "                || open(beside, side.opposite())\n", ""),
@@ -20,6 +22,11 @@ MUTATIONS = {
     "the second half slopes the wrong way": (FRONTS, SCENE, "if half == 0 { -2. } else { 2. }", "-2."),
     "the front lands on the opposite edge": (FRONTS, SCENE, "matches!(side, Side::East | Side::South)));", "matches!(side, Side::West | Side::North)));"),
     "only lower floors are closed": (FRONTS, SCENE, "from >= to || rise.abs() < 1e-9", "from >= to || rise > -1e-9"),
+    "the far side's second floor is ignored": (FRONTS, SCENE, "if only_neighbor(map, other, side.opposite()) != Some(id)", "if false"),
+    "a crossing ramp counts as parallel": (FRONTS, SCENE, "Some(&(other_axis, rises)) if other_axis == axis => {", "Some(&(_, rises)) => {"),
+    "the slope assumes 2 m cells": (FRONTS, SCENE, "{ 2. } / size", "{ 2. } / 2."),
+    "faces are boxes": ("desktop/src/preview/scene.rs", SCENE, "Material::Other(RISER), Some(profile)", "Material::Other(RISER), Some(profile).filter(|_| false)"),
+    "faces are wall gray": ("desktop/src/preview/scene.rs", SCENE, "frame.project(block, Material::Other(RISER)", "frame.project(block, Material::Other(EXTERIOR)"),
     "nothing is drawn": ("desktop/src/preview/scene.rs", SCENE, "    ramp_fronts::draw(", "    #[cfg(any())]\n    ramp_fronts::draw("),
 }
 

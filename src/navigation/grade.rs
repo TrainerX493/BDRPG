@@ -276,16 +276,24 @@ pub(super) fn step_risers(
     let dimensions = dungeon.dimensions();
     let subdivisions = dungeon.layout().subdivisions();
     let floors = dungeon.floors();
+    let ramped: BTreeSet<_> = ramps
+        .values()
+        .flat_map(|ramp| [ramp.from, ramp.to])
+        .collect();
     candidates
         .into_iter()
         .filter_map(|(from, to, ascent)| {
             let key = LinkId::Neighbor(from, to);
             let back = ascent.opposite();
             let (axis, sign) = axis_and_sign(ascent);
-            // A step with a door on it keeps its front even where the climb is
-            // blocked, often by the door's own head: the doorway shows the gap.
+            // Two kinds of step keep their front even where the climb is blocked:
+            // one with a door on it, often blocked by the door's own head, and one
+            // at the end of a ramp, where most climbs are too high for the body.
+            let beside_ramp = ramped.contains(&from) || ramped.contains(&to);
             let clear = |key| {
-                traversal[&key] == Traversal::Walk || matches!(links[&key].travel, Travel::Door(_))
+                beside_ramp
+                    || traversal[&key] == Traversal::Walk
+                    || matches!(links[&key].travel, Travel::Door(_))
             };
             if !clear(key)
                 || !clear(LinkId::Neighbor(to, from))

@@ -1,5 +1,5 @@
 //! Presentation only: the upright faces along the open sides of a ramp, where it
-//! is higher or lower than the floor you can step to beside it.
+//! is higher or lower than the linked floor beside it.
 use super::grade_walls::{boundary, flanks, neighbor, sloped_floors, Rises};
 use super::{Plane, Profile};
 use bdrpg::dungeon::{BoundaryKind, NodeId};
@@ -7,8 +7,8 @@ use bdrpg::navigation::{Block, CompiledMap, LinkId};
 use bdrpg::spatial::{Cell, Side};
 
 /// Draw the faces within reach of the eye, in meters. Like the front of a step,
-/// each joins two linked floors: no wall stands between them, and neither side
-/// has another floor to step to. An authored opening stays open.
+/// each joins two linked floors, even if the walk between them is blocked: no
+/// wall stands there, and neither side has a second linked floor. An authored opening stays open.
 pub(super) fn draw(
     map: &CompiledMap,
     eye: [f64; 3],
@@ -125,6 +125,7 @@ fn faces(
 mod tests {
     use super::super::*;
     use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
+    use bdrpg::metrics::Dimensions;
     use bdrpg::spatial::{Cell, Elevation, Side};
 
     /// The ramp's tiles, then the floors beside them.
@@ -164,7 +165,7 @@ mod tests {
     fn height(map: &CompiledMap, id: NodeId, axis: usize, station: f64) -> f64 {
         map.ramps()
             .values()
-            .filter(|ramp| [ramp.from, ramp.to].contains(&id))
+            .filter(|ramp| [ramp.from, ramp.to].contains(&id) && ascent_axis(ramp.ascent).0 == axis)
             .find(|ramp| (ramp.bounds.min[axis]..=ramp.bounds.max[axis]).contains(&station))
             .map_or(map.dimensions().height(map.floors()[&id].level), |ramp| {
                 Plane::ramp(ramp).height_at(station)
@@ -189,7 +190,7 @@ mod tests {
             let cell = map.floors()[&pair[0]];
             let start = f64::from(if axis == 0 { cell.x } else { cell.z });
             for i in 0..40 {
-                let station = (start + (f64::from(i) + 0.5) / 40.) * 2.;
+                let station = (start + (f64::from(i) + 0.5) / 40.) * map.dimensions().cell_meters();
                 let [a, b] = pair.map(|id| height(map, id, axis, station));
                 let here: Vec<_> = fronts
                     .iter()
@@ -225,6 +226,31 @@ mod tests {
                     assert_eq!(map.ramps().len(), 2, "{heights:?}");
                     assert_closed(&map, axis, across, &pairs);
                 }
+                // Other sizes of cell and elevation.
+                let dims = Dimensions {
+                    cell_mm: 3000,
+                    elevation_mm: 400,
+                    ..Dimensions::default()
+                };
+                let map = beside_a_ramp(ascent, flank, [-10, 20, 50])
+                    .edited(&[Edit::SetDimensions(dims)])
+                    .unwrap()
+                    .compile();
+                assert_eq!(map.ramps().len(), 2);
+                assert_closed(&map, axis, across * 1.5, &pairs);
+                // A ramp that starts beside this one and leads away from it.
+                let base = beside_a_ramp(ascent, flank, [0, 30, 30]);
+                let mut away = base.floors()[&BESIDE[1]].neighbor(flank).unwrap();
+                away.level = Elevation::from_tenths(60).unwrap();
+                let map = base
+                    .edited(&[
+                        Edit::Paint(NodeId(7), away),
+                        Edit::SetSmoothUphill(BESIDE[1], true),
+                    ])
+                    .unwrap()
+                    .compile();
+                assert_eq!(map.ramps().len(), 3);
+                assert_closed(&map, axis, across, &pairs);
                 // A steeper ramp beside it from the same floor, then an equal one.
                 let map = beside_a_ramp(ascent, flank, [0, 60, 90])
                     .edited(&[
@@ -275,6 +301,44 @@ mod tests {
         let mut above = base.floors()[&BESIDE[2]];
         above.level = Elevation::from_tenths(120).unwrap();
         assert_eq!(count(&[Edit::Paint(NodeId(7), above)]), 4);
+        // The same from the other side, with a floor below the ramp's top.
+        let mut low = base.floors()[&BESIDE[2]];
+        low.level = Elevation::from_tenths(10).unwrap();
+        assert_eq!(count(&[Edit::Move(BESIDE[2], low)]), 6);
+        let mut under = base.floors()[&RAMP[2]];
+        under.level = Elevation::from_tenths(-50).unwrap();
+        assert_eq!(
+            count(&[Edit::Move(BESIDE[2], low), Edit::Paint(NodeId(7), under)]),
+            4
+        );
+    }
+
+    #[test]
+    fn a_ramps_side_is_teal_up_to_its_slope_and_no_further() {
+        let map = beside_a_ramp(Side::East, Side::South, [0, 0, 0]).compile();
+        assert_eq!(map.ramps().len(), 2);
+        let (size, eye) = ([344, 194], [13., 1.25, 17.]);
+        let focal = 172. / 40_f64.to_radians().tan();
+        for pitch in [0_f64, -0.2] {
+            let image = render_look(&map, eye, 0., pitch, size, size);
+            let teal = |x: f64, y: f64| {
+                // Looking north at the ramp's side, five meters away.
+                let (up, sin, cos) = (y - eye[1], pitch.sin(), pitch.cos());
+                let depth = up * sin + 5. * cos;
+                let column = 172. + focal * (x - eye[0]) / depth;
+                let row = 97. - focal * (up * cos - 5. * sin) / depth;
+                let color = image.pixels[row as usize * size[0] + column as usize];
+                color.g() > color.r() + 50 && color.b() > color.r() + 50
+            };
+            for i in 0..=12 {
+                // It climbs from 0 to 1.5 m between x = 11 and x = 15.
+                let x = 11.8 + 0.25 * f64::from(i);
+                let slope = (x - 11.) * 0.375;
+                assert!(teal(x, slope - 0.08), "{pitch} {x}");
+                assert!(teal(x, 0.08), "{pitch} {x}");
+                assert!(!teal(x, slope + 0.08), "{pitch} {x}");
+            }
+        }
     }
 
     #[test]
@@ -318,6 +382,15 @@ mod tests {
             // The middle of the step as a ramp: lower than the floors at its top,
             // higher than those at its foot.
             wide(&[Edit::SetSmoothUphill(NodeId(8), true)]),
+            // A step up to the foot of a ramp as wide as the room, too high to climb.
+            wide(&[0, 1, 2, 3, 4, 5].map(|i| {
+                let id = NodeId(7 + i % 3);
+                if i < 3 {
+                    Edit::Move(id, Cell::new(i as i32, 2, 2))
+                } else {
+                    Edit::SetSmoothUphill(id, true)
+                }
+            })),
         ] {
             for pitch in [0., -0.2] {
                 for (eye, yaw) in [

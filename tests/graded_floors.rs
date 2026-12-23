@@ -535,9 +535,51 @@ fn stepped_fronts_belong_only_to_doors_and_clear_unambiguous_ordinary_rises() {
             "{rise} {side:?}"
         );
     }
+    let door = Edit::SetBoundary(A, Side::North, boundary(BoundaryKind::Door));
+    let facing = Boundary {
+        id: BoundaryId(8),
+        kind: BoundaryKind::Opening,
+    };
+    for (edit, fronts) in [
+        (None, vec![first, second]),
+        // An opening on the other floor's face.
+        (
+            Some(Edit::SetBoundary(B, Side::South, facing)),
+            vec![second],
+        ),
+        // A second floor above the upper one.
+        (Some(Edit::Paint(NodeId(14), cell(0, 1, 60))), vec![]),
+    ] {
+        let edits: Vec<_> = std::iter::once(door.clone()).chain(edit).collect();
+        let map = base.edited(&edits).unwrap().compile();
+        assert_eq!(map.step_risers(), fronts, "{edits:?}");
+    }
     let extra = NodeId(14);
     let stack = base.edited(&[Edit::Paint(extra, cell(0, 1, 8))]).unwrap();
     assert!(stack.compile().step_risers().is_empty());
+    // A step before or after a ramp keeps its front, too, even where it is too
+    // high for the body to climb. The ramp itself has none.
+    for (heights, ramp, front) in [
+        ([0, 20, 50], B, front(4., 0., 0.5)),
+        ([0, 30, 50], A, front(2., 0.75, 1.25)),
+    ] {
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(A, cell(0, 2, heights[0])),
+                Edit::Paint(B, cell(0, 1, heights[1])),
+                Edit::Paint(C, cell(0, 0, heights[2])),
+                Edit::SetSmoothUphill(ramp, true),
+            ])
+            .unwrap()
+            .compile();
+        let step = if ramp == B { (A, B) } else { (B, C) };
+        assert_eq!(map.ramps().len(), 1);
+        assert!(matches!(
+            map.traversal(LinkId::Neighbor(step.0, step.1)),
+            Some(Traversal::Blocked(_))
+        ));
+        assert_eq!(map.step_risers(), &[front], "{heights:?}");
+    }
     let id = TransitionId(11);
     let legacy = base
         .edited(&[

@@ -801,8 +801,8 @@ impl CompiledMap {
         )
     }
 
-    /// Faces for displaying clear ordinary steps, and any step with a door on it,
-    /// in meters. Not extra collision solids.
+    /// Faces for displaying clear ordinary steps, and any step with a door on it
+    /// or at the end of a ramp, in meters. Not extra collision solids.
     pub fn step_risers(&self) -> &[Block] {
         &self.step_risers
     }

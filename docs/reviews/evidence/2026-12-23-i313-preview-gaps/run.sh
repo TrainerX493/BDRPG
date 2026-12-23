@@ -18,7 +18,7 @@ for side in before after; do
         echo "$side $strata strata@$side-$scale $steps --scale $scale"
         echo "$side $culvert culvert@$side-$scale $steps --scale $scale"
     done
-    for map in 1 2 3 4; do
+    for map in 1 2 3 4 5; do
         echo "$side $doors door@$side-map$map $steps -- --map $map"
     done
 done > "$out/cases"
