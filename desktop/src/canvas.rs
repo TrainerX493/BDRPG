@@ -1209,6 +1209,16 @@ fn draw_target(
             painter.line_segment([from, to], (1.5, color));
             painter.circle_stroke(to, 4., (2., color));
         }
+        Target::CustomSurface(_) => {
+            if let Some(bounds) = target.bounds(map) {
+                painter.rect_stroke(
+                    view.rect_to_screen(frame, bounds),
+                    0.,
+                    (2., color),
+                    egui::StrokeKind::Outside,
+                );
+            }
+        }
         Target::Boundary(edge, _) => outline(edge, color),
     }
 }

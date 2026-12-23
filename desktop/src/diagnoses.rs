@@ -140,6 +140,7 @@ impl Row {
                 location(map.floors()[&id])
             }
             Obstruction::Surface(SurfaceRef::Custom(id)) => {
+                self.relate(Target::CustomSurface(id));
                 let surface = map.layout().custom_surfaces()[&id];
                 let [x, z] = surface.min;
                 let [u, v] = surface.max;
@@ -563,7 +564,10 @@ mod tests {
             ))])
             .unwrap();
         let surface = rows(&open(&dir, roof));
-        assert_eq!(surface[0].related, [Tile(NodeId(8))]);
+        assert_eq!(
+            surface[0].related,
+            [Tile(NodeId(8)), Target::CustomSurface(SurfaceId(7))]
+        );
         assert!(surface[0]
             .detail
             .contains("Custom surface #7 · subgrid (3, 1) to (5, 3), elev. 0.7"));

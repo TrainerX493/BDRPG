@@ -9,9 +9,9 @@ use egui::{Pos2, Vec2};
 use egui_kittest::kittest::{By, NodeT, Queryable};
 use egui_kittest::Harness;
 
-type App = Harness<'static, Editor>;
+pub(super) type App = Harness<'static, Editor>;
 
-fn app(root: &tempfile::TempDir, map: Dungeon, size: Vec2, scale: f32) -> App {
+pub(super) fn app(root: &tempfile::TempDir, map: Dungeon, size: Vec2, scale: f32) -> App {
     let mut project = Project::default();
     project.add_map("Abbey".into(), map).unwrap();
     project.add_map("Empty".into(), Dungeon::default()).unwrap();
