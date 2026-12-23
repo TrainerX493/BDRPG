@@ -1,0 +1,68 @@
+ok   1366x768@1: Low and High show the same picture as before
+ok   1366x768@1: the rest of the window is the same, apart from the Eye readout
+ok   1366x768@1: Low comes back exactly
+ok   1366x768@1: nudged up and back is the same picture
+ok   1366x768@1: the menu leaves the picture uncovered
+ok   1366x768@1: a nudge and a drag each move the picture
+     1366x768@1 Low 0.30: the 1.00 mark is 35.5 px above the middle of the 194 px picture
+     1366x768@1 High 0.66: the 1.00 mark is 28.5 px below the middle of the 194 px picture
+     1366x768@1 0.50: the 1.00 mark is 0.0 px above the middle of the 194 px picture
+ok   1366x768@1: at 0.50 the 1.00 mark crosses the middle, within 1 px
+ok   1366x768@1.5: Low and High show the same picture as before
+ok   1366x768@1.5: the rest of the window is the same, apart from the Eye readout
+ok   1366x768@1.5: Low comes back exactly
+ok   1366x768@1.5: nudged up and back is the same picture
+ok   1366x768@1.5: the menu leaves the picture uncovered
+ok   1366x768@1.5: a nudge and a drag each move the picture
+     1366x768@1.5 Low 0.30: the 1.00 mark is 38.0 px above the middle of the 207 px picture
+     1366x768@1.5 High 0.66: the 1.00 mark is 30.0 px below the middle of the 207 px picture
+     1366x768@1.5 0.50: the 1.00 mark is 0.0 px above the middle of the 207 px picture
+ok   1366x768@1.5: at 0.50 the 1.00 mark crosses the middle, within 1 px
+ok   1280x720@1: Low and High show the same picture as before
+ok   1280x720@1: the rest of the window is the same, apart from the Eye readout
+ok   1280x720@1: Low comes back exactly
+ok   1280x720@1: nudged up and back is the same picture
+ok   1280x720@1: the menu leaves the picture uncovered
+ok   1280x720@1: a nudge and a drag each move the picture
+     1280x720@1 Low 0.30: the 1.00 mark is 35.5 px above the middle of the 194 px picture
+     1280x720@1 High 0.66: the 1.00 mark is 28.5 px below the middle of the 194 px picture
+     1280x720@1 0.50: the 1.00 mark is 0.0 px above the middle of the 194 px picture
+ok   1280x720@1: at 0.50 the 1.00 mark crosses the middle, within 1 px
+ok   1280x720@1.5: Low and High show the same picture as before
+ok   1280x720@1.5: the rest of the window is the same, apart from the Eye readout
+ok   1280x720@1.5: Low comes back exactly
+ok   1280x720@1.5: nudged up and back is the same picture
+ok   1280x720@1.5: the menu leaves the picture uncovered
+ok   1280x720@1.5: a nudge and a drag each move the picture
+     1280x720@1.5 Low 0.30: the 1.00 mark is 33.0 px above the middle of the 183 px picture
+     1280x720@1.5 High 0.66: the 1.00 mark is 27.0 px below the middle of the 183 px picture
+     1280x720@1.5 0.50: the 1.00 mark is 0.0 px above the middle of the 183 px picture
+ok   1280x720@1.5: at 0.50 the 1.00 mark crosses the middle, within 1 px
+ok   walk 00-play: the whole window matches, apart from the Eye readout
+ok   walk 01-R: the whole window matches, apart from the Eye readout
+ok   walk 02-U: the whole window matches, apart from the Eye readout
+ok   walk 03-U: the whole window matches, apart from the Eye readout
+ok   walk 04-U: the whole window matches, apart from the Eye readout
+ok   walk 05-U: the whole window matches, apart from the Eye readout
+ok   walk 06-U: the whole window matches, apart from the Eye readout
+ok   walk 07-L: the whole window matches, apart from the Eye readout
+ok   walk 08-L: the whole window matches, apart from the Eye readout
+ok   walk 09-U: the whole window matches, apart from the Eye readout
+ok   walk 10-U: the whole window matches, apart from the Eye readout
+ok   walk 11-U: the whole window matches, apart from the Eye readout
+ok   walk 12-U: the whole window matches, apart from the Eye readout
+ok   walk 13-U: the whole window matches, apart from the Eye readout
+ok   walk 14-R: the whole window matches, apart from the Eye readout
+ok   abbey 00-play: the whole window matches, apart from the Eye readout
+ok   abbey 01-U: the whole window matches, apart from the Eye readout
+ok   abbey 02-U: the whole window matches, apart from the Eye readout
+ok   abbey 03-U: the whole window matches, apart from the Eye readout
+ok   abbey 04-U: the whole window matches, apart from the Eye readout
+ok   abbey 05-U: the whole window matches, apart from the Eye readout
+ok   abbey 06-U: the whole window matches, apart from the Eye readout
+ok   abbey 07-U: the whole window matches, apart from the Eye readout
+ok   input 0-play: the whole window matches, apart from the Eye readout
+ok   input 1-painted: the whole window matches, apart from the Eye readout
+ok   input 2-panned: the whole window matches, apart from the Eye readout
+ok   input 3-zoomed: the whole window matches, apart from the Eye readout
+ok   input: painting, panning and zooming each change the Map View

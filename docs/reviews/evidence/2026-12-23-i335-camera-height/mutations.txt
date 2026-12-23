@@ -1,0 +1,67 @@
+M1 starts High
+    ->
+    preview::panel::camera_checks::a_typed_or_nudged_height_reads_back_in_elevation_and_meters
+    preview::panel::camera_checks::preview_starts_low_and_its_menu_changes_only_the_view_until_a_new_project
+    preview::panel::tests::native::dragging_the_live_image_looks_either_way_without_turning_or_stepping
+    preview::panel::tests::native::looking_needs_a_fresh_press_inside_preview_after_each_interruption
+    preview::panel::tests::native::native_touch_can_use_the_preview_controls
+    preview::panel::tests::native::setting_the_camera_height_leaves_the_walk_alone
+    preview::panel::tests::native::teleport_checks_graded_headroom_and_draws_the_standing_pose_on_release
+    preview::panel::tests::native::vertical_look_follows_the_same_eye_path_on_stairs_and_smooth_rises
+    preview::panel::tests::native::vertical_look_limits_each_direction_and_releases_outside_without_stepping
+    preview::panel::tests::only_a_different_map_or_project_ends_play
+    preview::panel::tests::teleport_snaps_a_frozen_run_or_turn_to_the_committed_heading
+M2 another project keeps the height
+    ->
+    preview::panel::camera_checks::preview_starts_low_and_its_menu_changes_only_the_view_until_a_new_project
+    preview::panel::tests::only_a_different_map_or_project_ends_play
+M3 the picture ignores the height
+    ->
+    preview::panel::camera_checks::a_typed_or_nudged_height_reads_back_in_elevation_and_meters
+    preview::panel::camera_checks::preview_starts_low_and_its_menu_changes_only_the_view_until_a_new_project
+    preview::panel::tests::native::setting_the_camera_height_leaves_the_walk_alone
+M4 no upper limit
+    ->
+    preview::panel::camera_checks::a_height_is_kept_inside_the_body_on_any_map
+    preview::panel::camera_checks::a_typed_or_nudged_height_reads_back_in_elevation_and_meters
+M5 heights read in the wrong unit
+    ->
+    preview::panel::camera_checks::a_typed_or_nudged_height_reads_back_in_elevation_and_meters
+    preview::panel::camera_checks::preview_starts_low_and_its_menu_changes_only_the_view_until_a_new_project
+    preview::panel::tests::native::setting_the_camera_height_leaves_the_walk_alone
+M6 Eye shows the height above the feet
+    ->
+    preview::panel::camera_checks::a_typed_or_nudged_height_reads_back_in_elevation_and_meters
+M7 thousandths count
+    ->
+    preview::panel::camera_checks::a_typed_or_nudged_height_reads_back_in_elevation_and_meters
+M8 the menu closes on a choice
+    ->
+    preview::panel::camera_checks::a_typed_or_nudged_height_reads_back_in_elevation_and_meters
+    preview::panel::camera_checks::preview_starts_low_and_its_menu_changes_only_the_view_until_a_new_project
+    preview::panel::tests::native::setting_the_camera_height_leaves_the_walk_alone
+M9 keys sent with the opening click are lost
+    ->
+    preview::panel::tests::native::setting_the_camera_height_leaves_the_walk_alone
+M10 the toolbar forgets earlier fields
+    ->
+    preview::panel::tests::native::setting_the_camera_height_leaves_the_walk_alone
+M11 the walk itself moves
+    ->
+    preview::panel::camera_checks::a_typed_or_nudged_height_reads_back_in_elevation_and_meters
+    preview::panel::camera_checks::preview_starts_low_and_its_menu_changes_only_the_view_until_a_new_project
+    preview::panel::tests::a_long_wall_id_and_the_controls_are_readable_on_hover
+    preview::panel::tests::native::a_native_hold_steps_to_the_wall_then_nudges_at_the_same_pace
+    preview::panel::tests::native::captured_preview_look_ends_at_the_window_edge_not_the_image_edge
+    preview::panel::tests::native::dragging_the_live_image_looks_either_way_without_turning_or_stepping
+    preview::panel::tests::native::looking_needs_a_fresh_press_inside_preview_after_each_interruption
+    preview::panel::tests::native::native_touch_can_use_the_preview_controls
+    preview::panel::tests::native::setting_the_camera_height_leaves_the_walk_alone
+    preview::panel::tests::native::shift_changes_pace_only_after_the_step_or_nudge_finishes
+    preview::panel::tests::native::teleport_checks_graded_headroom_and_draws_the_standing_pose_on_release
+    preview::panel::tests::native::vertical_look_follows_the_same_eye_path_on_stairs_and_smooth_rises
+    preview::panel::tests::native::vertical_look_limits_each_direction_and_releases_outside_without_stepping
+    preview::panel::tests::play_walk_pause_resume_and_stop_leave_the_map_alone
+    preview::panel::tests::reload_carries_the_walk_to_the_edited_map_without_touching_the_project
+    preview::panel::tests::teleport_needs_a_clear_inspected_tile_and_never_moves_start
+    preview::panel::tests::teleport_snaps_a_frozen_run_or_turn_to_the_committed_heading

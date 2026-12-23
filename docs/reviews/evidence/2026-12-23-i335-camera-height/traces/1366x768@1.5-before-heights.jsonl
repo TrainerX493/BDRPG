@@ -1,0 +1,11 @@
+{"ms": 2426072, "event": "start", "program": "sway"}
+{"ms": 2426140, "event": "start", "program": "editor-before"}
+{"ms": 2428636, "event": "click", "point": "play", "at": [860, 91]}
+{"ms": 2430160, "event": "click", "point": "away", "at": [1100, 670]}
+{"ms": 2431693, "event": "capture", "name": "1-low", "sha256": "4ce28ddae9e0f45f7e76f951012e08da03fc8c9e54d216acd00f168c5717763f"}
+{"ms": 2431735, "event": "click", "point": "preview", "at": [887, 55]}
+{"ms": 2433508, "event": "capture", "name": "2-menu", "sha256": "f4a6dc1d821fdcbe325cfca910abf0247e990632dff21d37e1ceedeea18e4493"}
+{"ms": 2433543, "event": "click", "point": "lower_camera", "at": [945, 91]}
+{"ms": 2434967, "event": "click", "point": "away", "at": [1100, 670]}
+{"ms": 2436704, "event": "capture", "name": "3-high", "sha256": "836013c4178c41bf364502ebca907207e7a7e578e79f96913986c312864faafd"}
+{"ms": 2436727, "event": "saved project", "unchanged": true}
