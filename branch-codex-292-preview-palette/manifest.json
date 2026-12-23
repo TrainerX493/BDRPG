@@ -71,6 +71,17 @@
       "afterSHA256": "7a145886e38643879346e74aa8a634820ae3c62fc319a9dc36d505b78cb73be1",
       "identical": false,
       "changedPercent": 17.47
+    },
+    {
+      "id": "abbey-door",
+      "name": "corner",
+      "note": "The closest pair: a painted east wall (right) beside an automatic north wall, from review R1. You can hardly tell which one is painted any more, though the corner still shows.",
+      "before": "before/corner.png",
+      "after": "after/corner.png",
+      "beforeSHA256": "e4cf7fe5864166b6779d2641bacabc6b18af11153a8e1830181183e4d1feb705",
+      "afterSHA256": "b18004fd0140313fa3f5f426b62ba2e187dfe92fe54031c4cc1e6b9d470bca8b",
+      "identical": false,
+      "changedPercent": 5.75
     }
   ]
 }
