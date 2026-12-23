@@ -1,8 +1,8 @@
 {
   "title": "Gaps beside ramps and below doorframes",
   "base": "master b719690",
-  "after": "80f46cc",
-  "createdAt": "2026-12-23T18:47:33.497023+00:00",
+  "after": "32cf1c4",
+  "createdAt": "2026-12-23T20:02:00.286178+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
@@ -113,6 +113,18 @@
       "identical": false,
       "changedPercent": 5.19,
       "diff": "diff/ramp-between.png"
+    },
+    {
+      "id": "under-a-balcony",
+      "name": "under-a-balcony",
+      "note": "A wall, a door and an opening side by side on a step under a balcony (crop of the Preview panel, 1366x768 at scale 1).",
+      "before": "before/under-a-balcony.png",
+      "after": "after/under-a-balcony.png",
+      "beforeSHA256": "16058f628339b0705675262232dcaadd65561bfd3319a98c681e7543cddc1c7b",
+      "afterSHA256": "c99bea36efdd38e9c3b435e2ab47e9ce49dafbaad75b1465686321b99d943930",
+      "identical": false,
+      "changedPercent": 24.01,
+      "diff": "diff/under-a-balcony.png"
     },
     {
       "id": "abbey-ramp",
