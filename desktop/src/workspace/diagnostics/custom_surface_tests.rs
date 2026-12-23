@@ -1,4 +1,5 @@
 //! Finite typed observations of read-only custom-surface inspection.
+use super::tests::{app, App};
 use super::{
     bounds, frame_request, related_menu_items, selected_bounds, Action, Diagnostics, FrameRequest,
 };
@@ -9,8 +10,9 @@ use bdrpg::layout::{LayoutEdit, Surface, SurfaceId};
 use bdrpg::navigation::LinkId;
 use bdrpg::project::Project;
 use bdrpg::spatial::{Cell, Elevation};
-use bevy_egui::egui::{pos2, vec2, Rect};
+use bevy_egui::egui::{self, pos2, vec2, Rect};
 use editor_model::Session;
+use egui_kittest::kittest::{By, Queryable};
 
 #[test]
 fn custom_cause_inspects_and_frames_its_own_map_local_surface_without_writes() {
@@ -221,4 +223,79 @@ fn custom_cause_inspects_and_frames_its_own_map_local_surface_without_writes() {
         assert!(!map.can_redo());
     }
     assert_eq!(std::fs::read(manifest).unwrap(), original_file);
+}
+
+fn choose(h: &mut App, row: &str, item: &str) {
+    h.get_by_role_and_label(egui::accesskit::Role::Button, row)
+        .click_secondary();
+    h.run();
+    h.get_by_label(item).click();
+    h.run();
+}
+
+#[test]
+fn the_row_menu_outlines_and_frames_the_surface_it_names() {
+    let level = Elevation::from_level;
+    let slab = |x: i64, level| Surface {
+        min: [x, 1],
+        max: [x + 2, 3],
+        level,
+    };
+    let mut edits = (0..12)
+        .map(|x| Edit::Paint(NodeId(x as u64 + 1), Cell::new(x, 0, 0)))
+        .collect::<Vec<_>>();
+    // Surface #2 shares its number with the floor whose way it blocks.
+    edits.push(Edit::Layout(LayoutEdit::AddSurface(
+        SurfaceId(2),
+        slab(3, level(7)),
+    )));
+    let map = Dungeon::default().edited(&edits).unwrap();
+    let custom = Target::CustomSurface(SurfaceId(2));
+    let expected = Rect::from_min_max(pos2(0.75, 0.25), pos2(1.25, 0.75));
+    let row = "Blocked #1 to #2";
+    for scale in [1., 1.5] {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = app(&root, map.clone(), vec2(1280., 720.), scale);
+        let view = |h: &App| h.state().canvas.drawn.unwrap();
+        let outlined = |h: &App| {
+            let (frame, view) = view(h);
+            let [min, max] = [expected.min, expected.max].map(|p| view.to_screen(frame, p));
+            h.output().shapes.iter().any(|s| {
+                matches!(&s.shape, egui::Shape::Rect(r) if r.stroke.width == 2.
+                    && r.rect.min.distance(min) < 0.01
+                    && r.rect.max.distance(max) < 0.01)
+            })
+        };
+        assert!(!outlined(&h));
+        let opening = view(&h).1;
+
+        choose(&mut h, row, "Inspect Custom surface #2");
+        let editor = h.state();
+        assert_eq!(
+            editor.canvas.inspection.current(&editor.session),
+            Some(custom)
+        );
+        assert_eq!(editor.canvas.diagnostics.selected().unwrap().label, row);
+        assert_eq!(view(&h).1.center, opening.center);
+        assert_eq!(view(&h).1.zoom, opening.zoom);
+        assert!(outlined(&h), "the highlight is the surface's own rectangle");
+        h.get(By::new().value("Subgrid (3, 1) to (5, 3) · 4 per cell\nElevation 0.7 · 1.75 m"));
+
+        choose(&mut h, row, "Inspect and frame Custom surface #2");
+        let center = view(&h).1.center;
+        assert!((center - expected.center().to_vec2()).length() < 0.001);
+        assert!(view(&h).1.zoom > opening.zoom);
+        assert!(outlined(&h));
+
+        // The floor with the same number keeps its own entry, details and highlight.
+        choose(&mut h, row, "Inspect Tile Space #2");
+        let editor = h.state();
+        assert_eq!(
+            editor.canvas.inspection.current(&editor.session),
+            Some(Target::Tile(NodeId(2)))
+        );
+        assert!(!outlined(&h));
+        assert_eq!(h.state().session.revision(), 0);
+        assert!(!h.state().session.unsaved());
+    }
 }
