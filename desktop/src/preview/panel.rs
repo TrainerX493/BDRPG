@@ -69,7 +69,8 @@ struct Walk {
     seen: u64,
     player: Player,
     paused: bool,
-    // The control whose key is still down since it stepped or nudged. Forward or Run only.
+    // The control that repeats while its key stays down: Forward and Run after a step or a
+    // nudge, Back only after a nudge.
     held: Option<Control>,
     paused_press: Option<PausedPress>,
     blocked: Option<String>,
@@ -355,7 +356,7 @@ const STEP: f64 = 0.24;
 // Seconds for a nudge that has the time.
 const NUDGE: f64 = 0.18;
 
-// Forward and Run nudges follow the step timing; only confirmed wall bumps repeat.
+// A nudge takes the time of a step, so a held one repeats at walking or running pace.
 struct Bump {
     toward: Side,
     interval: f64,
@@ -860,11 +861,13 @@ impl Playback {
         }
     }
 
-    // Only a fresh Forward or Run press arms a repeat. Draw each arrival, or finish each wall nudge,
-    // before the next try, so a hold never queues one and changes pace between steps.
+    // Only a fresh press arms a repeat. Draw each arrival, or finish each nudge, before the next
+    // try, so a hold never queues one and changes pace between steps. Shift may swap Forward and
+    // Run, but Back never takes over from either.
     pub(crate) fn hold(&mut self, session: &Session, held: Option<Control>) {
         if let Some(walk) = &mut self.walk {
-            walk.held = walk.held.and(held);
+            let back = |control| control == Control::Back;
+            walk.held = held.filter(|&to| walk.held.is_some_and(|from| back(from) == back(to)));
             let ready = walk.motion.is_none() && walk.bump.is_none();
             if let Some(control) = walk.held.filter(|_| ready) {
                 self.command(session, control);
@@ -881,7 +884,6 @@ impl Playback {
             return;
         };
         let from = walk.player;
-        walk.held = matches!(control, Control::Forward | Control::Run).then_some(control);
         let speed = match control {
             Control::Run => 2. * self.speed,
             _ => self.speed,
@@ -889,6 +891,7 @@ impl Playback {
         // A new press starts at the last committed anchor; no pending action survives Pause.
         match walk.player.act(&walk.compiled, control, |_| true) {
             Ok(link) => {
+                walk.held = matches!(control, Control::Forward | Control::Run).then_some(control);
                 walk.blocked = None;
                 walk.bump = None;
                 walk.motion = Some(Motion {
@@ -910,32 +913,13 @@ impl Playback {
             }
             Err(refusal) => {
                 walk.blocked = Some(refusal.reason);
-                let toward = refusal.wall.or_else(|| {
-                    if !refusal.attempted_step {
-                        return None;
-                    }
-                    match control {
-                        Control::Forward | Control::Run => Some(from.facing),
-                        Control::Back => Some(from.facing.opposite()),
-                        Control::Left | Control::Right => None,
-                    }
-                });
-                walk.bump = toward.map(|toward| Bump {
+                walk.bump = refusal.toward.map(|toward| Bump {
                     toward,
-                    // Forward and Run keep their step timing even for a single cue.
-                    // Back keeps the plain nudge.
-                    interval: if walk.held.is_some() {
-                        STEP / speed
-                    } else {
-                        NUDGE
-                    },
+                    interval: STEP / speed,
                     started: None,
                 });
-                // Only a positively identified wall may keep the hold armed.
-                // Other refusals get their ordinary initial feedback without repeating.
-                if refusal.wall.is_none() {
-                    walk.held = None;
-                }
+                // Without a nudge there is nothing to repeat.
+                walk.held = walk.bump.is_some().then_some(control);
             }
         }
     }

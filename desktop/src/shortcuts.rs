@@ -881,22 +881,23 @@ impl Keymap {
         display(self.binding(action))
     }
 
-    // Forward or Run while its key stays down. Modifiers may switch between the two when they
-    // share a key, but passing through any other shortcut ends the hold.
+    // Forward, Run or Back while its key stays down. Modifiers may switch between Forward and Run
+    // when they share a key, but passing through any other shortcut ends the hold.
     fn held(&self, keys: &HeldKeys) -> Option<Control> {
-        let pace = |key, modifiers| {
-            let pressed = shortcut(key, modifiers)?;
-            [Control::Forward, Control::Run]
-                .into_iter()
-                .find(|&control| self.binding(Action::Preview(control)) == pressed)
-        };
-        [Control::Forward, Control::Run]
-            .into_iter()
-            .find_map(|control| {
+        let through = |controls: &[Control]| {
+            controls.iter().find_map(|&control| {
                 let key = self.binding(Action::Preview(control)).logical_key;
                 let seen = keys.held_through(key)?;
-                seen.iter().try_fold(control, |_, &mods| pace(key, mods))
+                seen.iter().try_fold(control, |_, &modifiers| {
+                    let pressed = shortcut(key, modifiers)?;
+                    controls
+                        .iter()
+                        .copied()
+                        .find(|&to| self.binding(Action::Preview(to)) == pressed)
+                })
             })
+        };
+        through(&[Control::Forward, Control::Run]).or_else(|| through(&[Control::Back]))
     }
 
     pub fn edit(&self) -> ShortcutDialog {
