@@ -54,3 +54,6 @@ M12 a key down since before focus counts as a press
 M13 that key never counts again
     ->
     preview::panel::tests::native::a_key_down_since_before_focus_returned_waits_for_a_fresh_press
+M14 leaving again keeps the old keys marked
+    ->
+    preview::panel::tests::native::leaving_again_forgets_keys_whose_release_went_to_another_window

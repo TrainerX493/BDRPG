@@ -1238,6 +1238,18 @@ fn a_key_down_since_before_focus_returned_waits_for_a_fresh_press() {
 }
 
 #[test]
+fn leaving_again_forgets_keys_whose_release_went_to_another_window() {
+    let (_root, mut p) = launched();
+    let mut keys = p.app.world_mut().resource_mut::<crate::input::HeldKeys>();
+    keys.already_down(KeyCode::ArrowUp);
+    keys.forget_already_down();
+    p.step([p.focus(false)]);
+    p.step([p.focus(true)]);
+    p.step([p.up(Pressed)]);
+    assert_eq!(p.node(), 2);
+}
+
+#[test]
 fn focus_loss_ends_a_look_without_pausing_or_restarting_it() {
     use egui::{vec2, Event::PointerMoved};
     let (_root, mut p) = launched();

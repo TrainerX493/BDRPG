@@ -16,6 +16,7 @@ MUTATIONS = {
     "M11 no hint on the paused view": (PANEL, '                    beside(&view, "Click to resume.");', "                    let _ = &view;"),
     "M12 a key down since before focus counts as a press": (INPUT, "key.repeat || self.already_down.contains(&key.key_code)", "key.repeat"),
     "M13 that key never counts again": (INPUT, "            self.already_down.retain(|down| *down != key.key_code);", ""),
+    "M14 leaving again keeps the old keys marked": (INPUT, "        self.already_down.clear();", ""),
 }
 SOURCES = {p: open(p).read() for p in (PANEL, MAIN, INPUT)}
 for name, (path, old, new) in MUTATIONS.items():

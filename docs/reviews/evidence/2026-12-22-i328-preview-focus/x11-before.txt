@@ -4,3 +4,5 @@
 3-fresh-press                    paused #20 East
 4-back-down-let-go-while-away    paused #20 East
 5-fresh-press                    paused #20 East
+6-passed-through-with-up         paused #20 East
+7-fresh-press                    paused #20 East

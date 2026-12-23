@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # x11.sh EDITOR PROJECT OUT: on a private Xvfb, hold Up, switch to another X11 window and come back with
-# Up still down, then let a key go while away. Focus is set directly: there is no window manager.
+# Up still down, then let a key go while away, then press Up away, pass through and let it go away.
+# Focus is set directly: there is no window manager.
 set -eu
 editor=$1 out=$3; rm -rf "$out"; mkdir -p "$out/home"; cp -r "$2" "$out/project"
 n=$((90 + RANDOM % 400))
@@ -33,6 +34,11 @@ xdotool keyup Up; sleep 0.3; xdotool key Up; sleep 1; shot 3-fresh-press
 xdotool keydown Down; sleep 0.1; xdotool windowfocus --sync "$other"; sleep 0.8; xdotool keyup Down
 xdotool windowfocus --sync "$w"; sleep 1; shot 4-back-down-let-go-while-away
 xdotool key Down; sleep 1; shot 5-fresh-press
+# A was pressed last, so X11 repeats A and Up stays marked as already down until focus leaves again.
+xdotool windowfocus --sync "$other"; xdotool keydown Up keydown a; sleep 0.1
+xdotool windowfocus --sync "$w"; sleep 0.6; xdotool windowfocus --sync "$other"; sleep 0.3
+xdotool keyup Up keyup a; sleep 0.2; xdotool windowfocus --sync "$w"; sleep 0.6; shot 6-passed-through-with-up
+xdotool key Up; sleep 1; shot 7-fresh-press
 python3 - "$out" "$(cd "$(dirname "$0")" && pwd)" <<'P'
 import sys
 from pathlib import Path

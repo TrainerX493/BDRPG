@@ -6,7 +6,7 @@ Before is `master 13e4bbc`, after is `09cff3d` on `i328-preview-focus-reload-cli
 
 **Display:** private headless Sway, no Xwayland, pixman, software Vulkan (`host.txt`), dark theme. Each case runs at 1280×720 and 1366×768, each at `--scale 1` and `1.5`. The other window is a small terminal floating over the Map View. `seat.py` sends real compositor pointer and key events, and a key stays physically down until the script lets it go.
 
-**Run it:** `bash run.sh BIN_DIR CARDINAL OUT BEFORE_SHA AFTER_SHA`, with `editor-before` and `editor-after` in `BIN_DIR`, then `python3 summary.py OUT`, `python3 checks.py OUT` and `python3 motion.py OUT DEST`. They need Pillow and tesseract, which reads the buttons, status line and status bar out of each frame. `trace.jsonl` in the published runs lists every key, click and window switch with its time, and at each stop the playback state, Tile Space, facing and revision in the dock and the window that Sway says has focus. `screenshots.sha256` hashes every frame kept.
+**Run it:** `bash run.sh BIN_DIR CARDINAL OUT BEFORE_SHA AFTER_SHA`, with `editor-before` and `editor-after` in `BIN_DIR`, then `python3 summary.py OUT`, `python3 checks.py OUT` and `python3 motion.py OUT DEST`. They need Pillow and tesseract, which reads the buttons, status line and status bar out of each frame. `trace.json` in the [published runs](https://github.com/TrainerX493/BDRPG/tree/6ac09f7fe759eb7d22ae0aedf2943cd1b1beebfc/branch-i328-preview-focus-reload-click/runs) lists every key, click and window switch with its time, and at each stop the playback state, Tile Space, facing and revision in the dock and the window that Sway says has focus. `screenshots.sha256` hashes every frame kept.
 
 `summary.txt` has every stop on both builds. All four sizes agree at every one.
 
@@ -27,10 +27,12 @@ Before is `master 13e4bbc`, after is `09cff3d` on `i328-preview-focus-reload-cli
 
 `checks.py` compares the pictures behind the look, mid-step, refused-gesture and Map View rows (`checks.txt`).
 
-**X11:** `x11.sh` repeats the held key on a private Xvfb with an X11 window (`x11-before.txt`, `x11-after.txt`). X11 goes on repeating a key that was down before the window had focus, and winit passes the first repeat on as a fresh press. Without `focus_keys.rs` the walk went on to #30 and bumped its wall as soon as focus returned. With it the player stays at #20, and a key let go while away works on its next press.
+**X11:** `x11.sh` repeats the held key on a private Xvfb with an X11 window (`x11-before.txt`, `x11-after.txt`). X11 goes on repeating a key that was down before the window had focus, and winit passes the first repeat on as a fresh press. Without `focus_keys.rs` the walk went on to #30 and bumped its wall as soon as focus returned. With it the player stays at #20, and a key let go while away works on its next press, also when the editor had focus for a moment in between.
 
-**Mutations** (`mutate.py`, output in `mutations.txt`): each of thirteen changes to the new behaviour fails at least one named test. Two parts have no test that can fail alone. Focus loss also ends a look through `inventory::allowed`, so the reset in `release_inputs` is a second guard. And no test drives winit's own event, because its key event can't be built outside winit, so `x11.sh` covers that link.
+**Mutations** (`mutate.py`, output in `mutations.txt`): each of fourteen changes to the new behaviour fails at least one named test. Two parts have no test that can fail alone. Focus loss also ends a look through `inventory::allowed`, so the reset in `release_inputs` is a second guard. And no test drives winit's own event, because its key event can't be built outside winit, so `x11.sh` covers that link.
 
 **Other desktop checks:** `tools/verify-desktop.sh` exits 0 with 450 tests at `3ba09f7`. The only code change after that reads Ctrl from the click event alone.
+
+**Known gap:** Ctrl or Shift pressed in another window and still down on return isn't seen, on X11 and Sway alike, so such a Ctrl+click resumes. Bevy doesn't report it, and every shortcut is affected the same way, before this change too.
 
 **Not shown:** the light theme, macOS, Windows, a real GPU, keyboard or window manager, and the owner's desktop.
