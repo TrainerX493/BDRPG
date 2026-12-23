@@ -5,7 +5,7 @@
 | Round | Reviewed commit | Verdict |
 |---|---|---|
 | Codex's own reviews: tests run on `722d04a`, source read on `8870d2c` | `3dd2861` | PASS for the generator and tests; the native checks were left open |
-| [R1](R1LINK) | `5219f9d` | PASS WITH FOLLOW-UPS: two Low, three suggestions |
+| [R1](https://github.com/TrainerX493/BDRPG/pull/299#issuecomment-7990241933) | `5219f9d` | PASS WITH FOLLOW-UPS: two Low, three suggestions |
 
 **What stays the same:** the [historical fixture](../../fixtures/strata.rs), the desktop comparison test that uses it, the kernel, the file format and the editor. B2F Cistern keeps its 99 Tile Space IDs and seven authored boundaries, and gains only #236.
 
