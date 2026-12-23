@@ -444,6 +444,19 @@ fn preview_keys_work_while_shift_is_down_to_run() {
     chord(&mut h, shift, Key::R);
     assert_eq!(state(&h).unwrap().3, 0);
     assert!(!h.state().play.lower_camera);
+
+    // So does one whose control is off screen now: Shift+K never stops the walk.
+    let root = tempfile::tempdir().unwrap();
+    let mut e = corridor(root.path(), Some(NodeId(8)));
+    let keys = "Preview stop=K\nPreview teleport=Shift+K\nPreview resume=1\nPreview pause=1\n";
+    let _config = with_keys(&mut e, keys);
+    let mut h = harness(e);
+    tap(&mut h, Key::Space);
+    chord(&mut h, shift, Key::K);
+    assert_eq!(state(&h).map(|s| s.0), Some(true));
+    // Shift and 1 arrive as !.
+    chord(&mut h, shift, Key::Exclamationmark);
+    assert_eq!(state(&h).map(|s| s.0), Some(false));
 }
 
 /// A copy of the corridor's two floors, with the walk on and the map edited since.

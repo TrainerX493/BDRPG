@@ -541,13 +541,20 @@ fn on_key(editor: &Editor, key: KeyboardShortcut, ready: bool) -> Option<Action>
     if !ready {
         return None;
     }
+    // A combination the user gave to a control never runs another one. Play and Play here are
+    // never on screen during a walk, so Shift+Space can still pause it.
+    let unused =
+        on(key).all(|action| matches!(action, Action::Playback(Command::Play | Command::PlayHere)));
     on(key)
         .find(available)
-        .or_else(|| on(without_shift(editor, key)?).find(available))
+        .or_else(|| {
+            let plain = without_shift(editor, key).filter(|_| unused)?;
+            on(plain).find(available)
+        })
         .or_else(|| on(key).find(is_control))
 }
 
-/// Running holds Shift, which turns Space into Shift+Space and / into ?. Some keyboards also
+/// Running holds Shift, which turns Space into Shift+Space, / into ? and 1 into !. Some keyboards also
 /// need Shift to type /. A Preview control then takes the press as if Shift were up, unless
 /// the press has a meaning of its own.
 fn without_shift(editor: &Editor, key: KeyboardShortcut) -> Option<KeyboardShortcut> {
@@ -557,6 +564,7 @@ fn without_shift(editor: &Editor, key: KeyboardShortcut) -> Option<KeyboardShort
     }
     let logical_key = match key.logical_key {
         Key::Questionmark => Key::Slash,
+        Key::Exclamationmark => Key::Num1,
         other => other,
     };
     let modifiers = Modifiers {
@@ -785,6 +793,8 @@ struct Changes {
     kept: Vec<String>,
     /// Newer actions moved off a key the file already uses.
     moved: Vec<String>,
+    /// Newer Preview controls left without a key, because the file uses every free one.
+    left_blank: Vec<&'static str>,
     /// Brushes the file doesn't name, moved off a key it gives to another action.
     brushes_moved: Vec<String>,
 }
@@ -807,6 +817,10 @@ impl Changes {
         }
         if !self.moved.is_empty() {
             parts.push(format!("New shortcuts moved: {}", self.moved.join(", ")));
+        }
+        if !self.left_blank.is_empty() {
+            let names = self.left_blank.join(", ");
+            parts.push(format!("New shortcuts without a free key: {names}"));
         }
         (!parts.is_empty()).then(|| format!("{} (Edit > Shortcuts)", parts.join("; ")))
     }
@@ -947,7 +961,7 @@ fn read_as(
         bindings[index].shortcut = free;
         let Some(free) = free else {
             if action.may_be_blank() {
-                changes.moved.push(format!("{name} not set"));
+                changes.left_blank.push(name);
                 continue;
             }
             return Err(format!("No free {} shortcut for {name}", display(shortcut)));
@@ -1516,7 +1530,10 @@ pub(crate) mod tests {
         ] {
             assert_eq!(keys.control_hint(command), None, "{command:?}");
         }
-        assert!(keys.notice.unwrap().contains("Preview play not set"));
+        assert!(keys.notice.unwrap().contains(
+            "New shortcuts without a free key: Preview play, Preview pause, Preview resume, \
+             Preview play here"
+        ));
     }
 
     #[test]
