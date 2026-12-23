@@ -7,6 +7,7 @@
 | [R1](https://github.com/TrainerX493/BDRPG/pull/340#issuecomment-7975492604) | `848ac79` | PASS WITH FOLLOW-UPS: one Medium, four Low |
 | [R1b](https://github.com/TrainerX493/BDRPG/pull/340#issuecomment-7976364846) (new reviewer) | `69abbef` | PASS WITH FOLLOW-UPS: three Low |
 | [R2](https://github.com/TrainerX493/BDRPG/pull/340#issuecomment-7977036806) (new reviewer, last changes only) | `b2394f6` | PASS WITH FOLLOW-UPS: one Low |
+| [R3](https://github.com/TrainerX493/BDRPG/pull/340#issuecomment-7979396402) (new reviewer, last changes only) | `0093859` | PASS WITH FOLLOW-UPS: two Low |
 
 **Fixed after R1 (`7922079`):** the click that closed the menu also painted the map (R1-1, Medium). Esc now goes back to the height before typing (R1-2), the presets' hints no longer cover the other numbers (R1-3), a test reads the Eye hint (R1-4), and UI.md says that walking waits until the menu is closed (R1-5).
 
@@ -18,7 +19,9 @@
 
 **Update:** `55bf942` merged master with #341 (Preview playback), with one conflict in the header of `panel.rs`. There a click in the paused view resumes the walk, and so did the click that closes the camera menu when press and release arrived in one update. `e4d83ac` fixes that, with a test.
 
-**Update:** `7e554b5` merged master with #339 (Preview keys). It replaced the menu that #339 had put a key hint in, so the **Preview lower camera** key now switches **Low** and **High**, and goes to **Low** from a typed height. Typing a height runs no Preview key, which a test covers. Checks, captures and breakages were rerun at `7e554b5` against `master 5562a31`.
+**Update:** `7e554b5` merged master with #339 (Preview keys). It replaced the menu that #339 had put a key hint in, so the **Preview lower camera** key now switches **Low** and **High**, and goes to **Low** from a typed height. Typing a height runs no Preview key, which a test covers.
+
+**Fixed after R3 (`f31aed9`):** the camera key ignored its first press after a typed 0.30, because it didn't count that as Low (R3-1). The published screenshots were relabeled with their real base commit (R3-2). Checks, captures and breakages were rerun at `f31aed9` against `master 5562a31`.
 
 **Open, for the owner:** try the control and approve a numerical height in both units. #335 stays open for that, and #336 (scaling) waits for it.
 

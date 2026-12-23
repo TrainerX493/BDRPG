@@ -95,6 +95,9 @@ M19 the closing click resumes a paused walk
 M20 the camera key keeps a typed height
     ->
     preview::panel::tests::commands::view_keys_step_through_the_camera_and_menu_choices
+M22 the camera key misses a typed Low
+    ->
+    preview::panel::tests::commands::view_keys_step_through_the_camera_and_menu_choices
 M21 Preview keys act while the menu is open
     ->
     preview::panel::tests::commands::preview_keys_wait_for_text_fields_dialogs_menus_strokes_and_the_palette

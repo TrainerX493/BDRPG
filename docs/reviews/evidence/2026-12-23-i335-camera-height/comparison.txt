@@ -68,6 +68,7 @@ ok   abbey 07-U: the whole window matches, apart from the Eye readout
 ok   input 0-play: the whole window matches, apart from the Eye readout
 ok   input 1-painted: the whole window matches, apart from the Eye readout
 ok   input 2-panned: the whole window matches, apart from the Eye readout
+     one pixel differs, at (712, 423)
 ok   input 3-zoomed: the whole window matches, apart from the Eye readout
 ok   input: painting, panning and zooming each change the Map View
 ok   dismiss: Escape goes back to the height before typing

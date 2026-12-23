@@ -20,7 +20,8 @@ MUTATIONS = {
     "M17 the closing click is lost on tabs": (W, "                            .camera_menu(ui, &editor.session, &editor.keymap, fields);\n", "                            .camera_menu(ui, &editor.session, &editor.keymap, fields);\n                    if *camera_menu { editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr()); }\n"),
     "M18 a long hint has no room beside the menu at 1.5": (H, "        ui.set_max_width(240.);\n", ""),
     "M19 the closing click resumes a paused walk": (W, "            && !*camera_menu // The click that closes it is spent on it.\n", ""),
-    "M20 the camera key keeps a typed height": (H, "Self::High | Self::Custom(_) => Self::Low,", "Self::High => Self::Low,\n            custom => custom,"),
+    "M20 the camera key keeps a typed height": (H, "        } else {\n            Self::Low\n        }", "        } else if let Self::Custom(_) = self {\n            self\n        } else {\n            Self::Low\n        }"),
+    "M22 the camera key misses a typed Low": (H, "if self.is(Self::Low, dimensions) {", "if matches!(self, Self::Low) {"),
     "M21 Preview keys act while the menu is open": ("src/shortcuts.rs", "        && !egui::Popup::is_any_open(ctx)\n        && ctx.input(preview_input);", "        && ctx.input(preview_input);"),
     "M11 the walk itself moves": (P, "        let mut camera = options.height.view(self.camera(now), dimensions);", "        self.pose = options.height.view(self.pose, dimensions);\n        let mut camera = self.pose;"),
 }
