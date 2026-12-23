@@ -1357,16 +1357,18 @@ fn wall_contact_nudges_only_the_camera_then_returns_exactly() {
         let walk = play.walk.as_mut().unwrap();
         let anchor = walk.pose;
         assert_eq!(walk.camera(0.), anchor);
-        let peak = walk.camera(0.06);
+        // Leans for 0.18 s, or for the whole step when that is shorter.
+        let length = (0.24 / speed).min(0.18);
+        let peak = walk.camera(length / 3.);
         assert_eq!(
             (peak.yaw, peak.eye[0], peak.eye[1]),
             (anchor.yaw, anchor.eye[0], anchor.eye[1])
         );
         assert!((peak.eye[2] - anchor.eye[2] - sign * 0.09).abs() < 1e-9);
         assert_eq!(walk.pose, anchor);
-        let returning = walk.camera(0.12);
+        let returning = walk.camera(length * 2. / 3.);
         assert!((returning.eye[2] - anchor.eye[2] - sign * 0.045).abs() < 1e-9);
-        assert_eq!(walk.camera(0.18), anchor);
+        assert_eq!(walk.camera(length), anchor);
         assert_eq!(walk.camera(0.48), anchor);
         assert!(walk.bump.is_none());
         assert_eq!(walk.blocked.as_deref(), Some(reason));
@@ -1424,8 +1426,7 @@ fn assert_refusal_cue(
     assert_eq!(walk.blocked.as_deref(), Some(reason));
     assert_eq!(walk.player, player);
     assert_eq!(walk.pose, anchor);
-    let holds = (control != Control::Back).then_some(control);
-    assert!(walk.held.is_none() && walk.motion.is_none());
+    assert!(walk.held == Some(control) && walk.motion.is_none());
     assert_eq!(walk.camera(0.), anchor);
     // Running shortens the nudge to fit its step.
     let peak = walk.camera(if control == Control::Run { 0.04 } else { 0.06 });
@@ -1434,28 +1435,41 @@ fn assert_refusal_cue(
         assert!((peak.eye[axis] - anchor.eye[axis] - sign * old_reach * 1.5).abs() < 1e-9);
     }
     // Holding on mid-nudge doesn't restart it.
-    play.hold(session, holds);
+    play.hold(session, Some(control));
     assert_ne!(play.walk.as_mut().unwrap().camera(0.1), anchor);
     let walk = play.walk.as_mut().unwrap();
     assert_eq!(walk.camera(0.24), anchor);
     assert!(walk.bump.is_none());
     assert_eq!(walk.pose, anchor);
     assert_eq!(walk.blocked.as_deref(), Some(reason));
-    play.hold(session, holds);
-    let walk = play.walk.as_mut().unwrap();
-    assert!(
-        walk.bump.is_none(),
-        "an unidentified or non-wall refusal does not repeat"
-    );
-    assert_eq!((walk.player, walk.camera(1.)), (player, anchor));
-    play.hold(session, None);
-    let walk = play.walk.as_mut().unwrap();
-    assert_eq!(walk.camera(1.24), anchor);
-    for _ in 0..4 {
-        play.hold(session, None);
-        play.hold(session, holds);
+    // Keep holding: the same nudge again, once per step's time.
+    let interval = if control == Control::Run { 0.12 } else { 0.24 };
+    for now in [1., 2.] {
+        play.hold(session, Some(control));
+        let walk = play.walk.as_mut().unwrap();
+        assert_eq!(walk.held, Some(control));
+        assert_eq!(walk.blocked.as_deref(), Some(reason));
+        assert_eq!((walk.player, walk.pose), (player, anchor));
+        assert!(walk.motion.is_none());
+        assert_eq!(walk.bump.as_ref().unwrap().interval, interval);
+        assert_eq!(walk.camera(now), anchor);
+        let lean = walk.camera(now + 0.04).eye;
+        for (axis, sign) in direction.into_iter().enumerate() {
+            assert_eq!(
+                (lean[axis] - anchor.eye[axis]) * sign > 0.01,
+                sign != 0.,
+                "{control:?} leans {direction:?}"
+            );
+        }
+        assert_eq!(walk.camera(now + interval + 0.01), anchor);
+        assert!(walk.bump.is_none());
     }
-    assert!(play.walk.as_ref().unwrap().bump.is_none());
+    play.hold(session, None);
+    for _ in 0..4 {
+        play.hold(session, Some(control));
+    }
+    let walk = play.walk.as_ref().unwrap();
+    assert!(walk.held.is_none() && walk.bump.is_none());
     play.command(session, control);
     let walk = play.walk.as_ref().unwrap();
     assert!(
@@ -1480,7 +1494,7 @@ fn open_cue_corridor(root: &Path, start: NodeId) -> Editor {
 }
 
 #[test]
-fn a_held_run_stops_after_one_missing_route_nudge() {
+fn a_held_run_nudges_again_and_again_at_a_missing_route() {
     let root = tempfile::tempdir().unwrap();
     let e = open_cue_corridor(root.path(), NodeId(8));
     let session = &e.session;
@@ -1489,23 +1503,19 @@ fn a_held_run_stops_after_one_missing_route_nudge() {
     play.command(session, Control::Run);
     let walk = play.walk.as_mut().unwrap();
     assert_eq!(walk.player.node, NodeId(10));
-    assert!(walk.held == Some(Control::Run));
+    assert_eq!(walk.held, Some(Control::Run));
     walk.advance(0.);
     walk.advance(1.);
     let arrived = walk.pose;
 
-    play.hold(session, Some(Control::Run));
-    let walk = play.walk.as_mut().unwrap();
-    assert_eq!(walk.blocked.as_deref(), Some("North: no path this way"));
-    assert!(walk.held.is_none());
-    assert_eq!(walk.camera(1.), arrived);
-    assert!(walk.camera(1.04).eye[2] < arrived.eye[2]);
-    assert_eq!(walk.camera(1.13), arrived);
-    assert!(walk.bump.is_none());
-    for now in [2., 3.] {
+    for now in [1., 2., 3.] {
         play.hold(session, Some(Control::Run));
         let walk = play.walk.as_mut().unwrap();
+        assert_eq!(walk.blocked.as_deref(), Some("North: no path this way"));
+        assert_eq!(walk.held, Some(Control::Run));
         assert_eq!(walk.camera(now), arrived);
+        assert!(walk.camera(now + 0.04).eye[2] < arrived.eye[2]);
+        assert_eq!(walk.camera(now + 0.13), arrived);
         assert!(walk.bump.is_none());
     }
     play.hold(session, None);
@@ -1514,6 +1524,81 @@ fn a_held_run_stops_after_one_missing_route_nudge() {
     assert!(walk.bump.is_none() && walk.motion.is_none());
     assert_eq!(walk.player.node, NodeId(10));
     assert_eq!(walk.pose, arrived);
+}
+
+#[test]
+fn back_never_takes_over_a_held_forward_or_the_other_way_round() {
+    let root = tempfile::tempdir().unwrap();
+    let e = open_cue_corridor(root.path(), NodeId(10));
+    let session = &e.session;
+    let player = Player::launch(session.compiled(), None).unwrap();
+    for (control, facing, other) in [
+        (Control::Forward, Side::North, Control::Back),
+        (Control::Back, Side::South, Control::Forward),
+    ] {
+        let player = Player { facing, ..player };
+        let mut play = playing(session, player);
+        play.command(session, control);
+        let walk = play.walk.as_mut().unwrap();
+        assert_eq!(walk.held, Some(control));
+        walk.bump = None;
+        // The other control's step is clear, so taking over would move the player.
+        play.hold(session, Some(other));
+        let walk = play.walk.as_ref().unwrap();
+        assert!(walk.held.is_none() && walk.motion.is_none());
+        assert_eq!(walk.player, player);
+    }
+}
+
+#[test]
+fn ambiguous_out_of_range_and_stair_blocked_steps_repeat_their_nudge() {
+    use bdrpg::dungeon::{Transition, TransitionId, TransitionKind};
+    let root = tempfile::tempdir().unwrap();
+    let north = |id, level| Edit::Paint(NodeId(id), Cell::new(0, -1, level));
+    let stair = TransitionId(1);
+    for (edits, reason) in [
+        (vec![north(2, 0), north(3, 1)], "multiple routes this way"),
+        (vec![north(2, 8)], "elevation difference exceeds step limit"),
+        (
+            // A flight from west to east passes low over the next floor.
+            vec![
+                north(2, 0),
+                Edit::Paint(NodeId(3), Cell::new(-1, -1, 3)),
+                Edit::Paint(NodeId(4), Cell::new(1, -1, 6)),
+                Edit::AddTransition(Transition {
+                    id: stair,
+                    from: NodeId(3),
+                    to: NodeId(4),
+                    kind: TransitionKind::Stair,
+                }),
+                Edit::SetStairRun(stair, true),
+            ],
+            "stair tread in the way",
+        ),
+    ] {
+        let mut all = vec![
+            Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+            Edit::SetStart(Some(NodeId(1))),
+            Edit::SetExteriorWalls(false),
+        ];
+        all.extend(edits);
+        let dir = tempfile::tempdir_in(root.path()).unwrap();
+        let e = editor(dir.path(), Dungeon::default().edited(&all).unwrap());
+        for (control, facing) in [
+            (Control::Forward, Side::North),
+            (Control::Run, Side::North),
+            (Control::Back, Side::South),
+        ] {
+            assert_refusal_cue(
+                &e.session,
+                control,
+                facing,
+                &format!("North: {reason}"),
+                [0., 0., -1.],
+                0.06,
+            );
+        }
+    }
 }
 
 #[test]
@@ -1576,7 +1661,7 @@ fn holding_into_a_confirmed_wall_repeats_at_walk_or_run_cadence() {
 }
 
 #[test]
-fn blocked_steps_pulse_once_toward_the_attempt_in_each_cardinal_direction() {
+fn blocked_steps_pulse_toward_the_attempt_in_each_cardinal_direction() {
     use bdrpg::metrics::Dimensions;
     let root = tempfile::tempdir().unwrap();
     let defaults = Dimensions::default();
@@ -1709,15 +1794,20 @@ fn stale_preview_anchor_does_not_pulse() {
     let root = tempfile::tempdir().unwrap();
     let e = open_cue_corridor(root.path(), NodeId(10));
     let session = &e.session;
-    let mut play = playing(session, Player::launch(session.compiled(), None).unwrap());
-    let walk = play.walk.as_mut().unwrap();
-    let anchor = walk.pose;
-    walk.player.node = NodeId(999);
-    play.command(session, Control::Forward);
-    let walk = play.walk.as_ref().unwrap();
-    assert_eq!(walk.blocked.as_deref(), Some("Restart Preview"));
-    assert!(walk.bump.is_none() && walk.held.is_none());
-    assert_eq!(walk.pose, anchor);
+    for control in [Control::Forward, Control::Run, Control::Back] {
+        let mut play = playing(session, Player::launch(session.compiled(), None).unwrap());
+        let walk = play.walk.as_mut().unwrap();
+        let anchor = walk.pose;
+        walk.player.node = NodeId(999);
+        walk.held = Some(control);
+        for _ in 0..3 {
+            play.hold(session, Some(control));
+            let walk = play.walk.as_ref().unwrap();
+            assert_eq!(walk.blocked.as_deref(), Some("Restart Preview"));
+            assert!(walk.bump.is_none() && walk.held.is_none());
+            assert_eq!(walk.pose, anchor);
+        }
+    }
 }
 
 mod native;
