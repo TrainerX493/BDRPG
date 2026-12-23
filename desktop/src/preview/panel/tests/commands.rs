@@ -457,6 +457,9 @@ fn preview_keys_work_while_shift_is_down_to_run() {
     // Shift and 1 arrive as !.
     chord(&mut h, shift, Key::Exclamationmark);
     assert_eq!(state(&h).map(|s| s.0), Some(false));
+    // Paused, there is no run to hold Shift for, so it doesn't resume.
+    chord(&mut h, shift, Key::Exclamationmark);
+    assert_eq!(state(&h).map(|s| s.0), Some(false));
 
     // Play here on the Shift combination doesn't stop the walk either when pressed again.
     let root = tempfile::tempdir().unwrap();
