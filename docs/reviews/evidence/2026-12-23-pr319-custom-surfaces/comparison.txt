@@ -46,6 +46,10 @@ ok   1280x720@1.5: with the Map View panned, the surface is cut off or gone
 ok   1280x720@1.5: Inspect brings all of it back
 ok   1280x720@1.5: Find changes nothing on the map
 ok   1280x720@1.5: the status bar stays at Revision 0 and Saved throughout
+ok   long: the right-click leaves the view alone
+     long: highlight (601, 65, 614, 726) after Inspect, the Map View ends at 744
+ok   long: Inspect brings both ends into view
+ok   long: at the surface's proportions, 79.5 to 1, within a pixel
 ok   input: five frames
 ok   input 0-start: the whole window matches the old build
 ok   input 1-erased: the whole window matches the old build
@@ -58,6 +62,7 @@ ok   1280x720@1/before/surface: saved project unchanged
 ok   1280x720@1.5/after/surface: saved project unchanged
 ok   1280x720@1.5/before/surface: saved project unchanged
 ok   1366x768@1/after/input: saved project unchanged
+ok   1366x768@1/after/long: saved project unchanged
 ok   1366x768@1/after/surface: saved project unchanged
 ok   1366x768@1/before/input: saved project unchanged
 ok   1366x768@1/before/surface: saved project unchanged

@@ -1,6 +1,6 @@
-{"ms": 1057801, "event": "start", "program": "sway"}
-{"ms": 1057857, "event": "start", "program": "editor-before"}
-{"ms": 1063520, "event": "capture", "name": "0-start", "sha256": "4a3ad19ba9f3c8d07e04d20467e5ecaeae4fa8b81961395f7ef3f4b06b86c0fe"}
-{"ms": 1063530, "event": "right-click", "at": [1010, 332]}
-{"ms": 1064816, "event": "capture", "name": "1-menu", "sha256": "5ae549404ee0e80df63cfa2c8996e006dcbaec9342fe2fa040aadb357a76bb47"}
-{"ms": 1064830, "event": "saved project", "unchanged": true}
+{"ms": 3156316, "event": "start", "program": "sway"}
+{"ms": 3156375, "event": "start", "program": "editor-before"}
+{"ms": 3162191, "event": "capture", "name": "0-start", "sha256": "4a3ad19ba9f3c8d07e04d20467e5ecaeae4fa8b81961395f7ef3f4b06b86c0fe"}
+{"ms": 3162199, "event": "right-click", "at": [1010, 332]}
+{"ms": 3163463, "event": "capture", "name": "1-menu", "sha256": "5ae549404ee0e80df63cfa2c8996e006dcbaec9342fe2fa040aadb357a76bb47"}
+{"ms": 3163475, "event": "saved project", "unchanged": true}

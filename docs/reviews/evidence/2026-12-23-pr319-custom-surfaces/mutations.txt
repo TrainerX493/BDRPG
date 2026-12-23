@@ -50,3 +50,12 @@ M12 the Inspector swaps x and z in the subgrid bounds
 M13 the map shows no outline
     ->
     workspace::diagnostics::custom_surface_tests::the_row_menu_outlines_and_frames_the_surface_it_names
+M14 the blocked path decides whether to move the view
+    ->
+    workspace::diagnostics::custom_surface_tests::inspect_brings_a_surface_into_view_even_when_the_blocked_path_already_is
+M15 only the near corner counts as in view
+    ->
+    workspace::diagnostics::custom_surface_tests::inspect_brings_a_surface_into_view_even_when_the_blocked_path_already_is
+M16 only the far corner counts as in view
+    ->
+    workspace::diagnostics::custom_surface_tests::inspect_brings_a_surface_into_view_even_when_the_blocked_path_already_is

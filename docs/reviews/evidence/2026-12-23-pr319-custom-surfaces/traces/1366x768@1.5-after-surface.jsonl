@@ -1,24 +1,24 @@
-{"ms": 1075801, "event": "start", "program": "sway"}
-{"ms": 1075908, "event": "start", "program": "editor-after"}
-{"ms": 1080702, "event": "capture", "name": "0-start", "sha256": "6a7c2a29defd13730952f74b9263030bbfb539f48b323d9136d1ce4b89475507"}
-{"ms": 1080728, "event": "right-click", "at": [1000, 500]}
-{"ms": 1082622, "event": "capture", "name": "1-menu", "sha256": "a1d1d8f253be8a7cad07e21bfcf75a3770f26962d7f3511d481b247d1015f7e1"}
-{"ms": 1082660, "event": "key", "key": "Escape", "ctrl": false}
-{"ms": 1083784, "event": "right-click", "at": [1000, 500]}
-{"ms": 1085330, "event": "choose", "item": 3, "at": [1060, 613]}
-{"ms": 1088184, "event": "capture", "name": "2-inspected", "sha256": "a11fd6ffb95bfec4e2bbadfb377366eec9cf9c96597135feb2aeed4ae8323f0b"}
-{"ms": 1088210, "event": "right-click", "at": [1000, 500]}
-{"ms": 1089803, "event": "choose", "item": 4, "at": [1060, 644]}
-{"ms": 1092954, "event": "capture", "name": "3-framed", "sha256": "fed88d623b9689fb66304aa84ea4d65417034fd4749923683a22149de831d222"}
-{"ms": 1092999, "event": "click", "point": "find", "at": [120, 149]}
-{"ms": 1094155, "event": "key", "key": "7", "ctrl": false}
-{"ms": 1096743, "event": "capture", "name": "4-find-7", "sha256": "faf3a82046a796dbd68cc8ec8b5f4f5b40af7e64ec59408c67e16faa4648826c"}
-{"ms": 1096782, "event": "middle-", "drag_from": [600, 600], "by": [-260, 0]}
-{"ms": 1099348, "event": "capture", "name": "5-panned-away", "sha256": "03de41d86e2cd1a5f35299f289040d2a3309ac5d13e0b2afe62df4efe594e37a"}
-{"ms": 1099365, "event": "right-click", "at": [1000, 500]}
-{"ms": 1100564, "event": "choose", "item": 3, "at": [1060, 613]}
-{"ms": 1103206, "event": "capture", "name": "6-inspected-offscreen", "sha256": "db7536c0312743a89277b9a5218c67b2882a2710067b7cbd4d0e4e1b04611083"}
-{"ms": 1103225, "event": "right-click", "at": [1000, 500]}
-{"ms": 1104442, "event": "choose", "item": 0, "at": [1060, 518]}
-{"ms": 1106917, "event": "capture", "name": "7-frame-problem", "sha256": "b80aa181403e5e1c97a5b08ca7ca69bfdf43285cce8c291732c6db7379edaac5"}
-{"ms": 1106930, "event": "saved project", "unchanged": true}
+{"ms": 3174176, "event": "start", "program": "sway"}
+{"ms": 3174239, "event": "start", "program": "editor-after"}
+{"ms": 3178496, "event": "capture", "name": "0-start", "sha256": "6a7c2a29defd13730952f74b9263030bbfb539f48b323d9136d1ce4b89475507"}
+{"ms": 3178516, "event": "right-click", "at": [1000, 500]}
+{"ms": 3179898, "event": "capture", "name": "1-menu", "sha256": "a1d1d8f253be8a7cad07e21bfcf75a3770f26962d7f3511d481b247d1015f7e1"}
+{"ms": 3179928, "event": "key", "key": "Escape", "ctrl": false}
+{"ms": 3180816, "event": "right-click", "at": [1000, 500]}
+{"ms": 3182037, "event": "choose", "item": 3, "at": [1060, 613]}
+{"ms": 3184614, "event": "capture", "name": "2-inspected", "sha256": "a11fd6ffb95bfec4e2bbadfb377366eec9cf9c96597135feb2aeed4ae8323f0b"}
+{"ms": 3184634, "event": "right-click", "at": [1000, 500]}
+{"ms": 3185941, "event": "choose", "item": 4, "at": [1060, 644]}
+{"ms": 3188452, "event": "capture", "name": "3-framed", "sha256": "fed88d623b9689fb66304aa84ea4d65417034fd4749923683a22149de831d222"}
+{"ms": 3188467, "event": "click", "point": "find", "at": [120, 149]}
+{"ms": 3189804, "event": "key", "key": "7", "ctrl": false}
+{"ms": 3192456, "event": "capture", "name": "4-find-7", "sha256": "777b43200db24af5ad8c9686149808d5928fe8224d688047e847da1e1145db72"}
+{"ms": 3192489, "event": "middle-", "drag_from": [600, 600], "by": [-260, 0]}
+{"ms": 3194618, "event": "capture", "name": "5-panned-away", "sha256": "03de41d86e2cd1a5f35299f289040d2a3309ac5d13e0b2afe62df4efe594e37a"}
+{"ms": 3194634, "event": "right-click", "at": [1000, 500]}
+{"ms": 3195837, "event": "choose", "item": 3, "at": [1060, 613]}
+{"ms": 3198110, "event": "capture", "name": "6-inspected-offscreen", "sha256": "db7536c0312743a89277b9a5218c67b2882a2710067b7cbd4d0e4e1b04611083"}
+{"ms": 3198131, "event": "right-click", "at": [1000, 500]}
+{"ms": 3199310, "event": "choose", "item": 0, "at": [1060, 518]}
+{"ms": 3201800, "event": "capture", "name": "7-frame-problem", "sha256": "b80aa181403e5e1c97a5b08ca7ca69bfdf43285cce8c291732c6db7379edaac5"}
+{"ms": 3201813, "event": "saved project", "unchanged": true}
