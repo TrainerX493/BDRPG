@@ -649,7 +649,7 @@ fn a_look_during_a_turn_goes_on_from_the_view_drawn() {
 fn a_wall_in_view_during_a_step_waits_for_the_step_and_turns_smoothly() {
     // From #1 to #2, which is closed on every other side. Looking a little past the East also
     // tells the turn apart from the look.
-    for (x, wait) in [(0.25, 0), (0.36, 0), (0.36, 2), (0.36, 3)] {
+    for (x, wait) in [(0.25, 0), (0.36, 0), (0.36, 2), (0.36, 4)] {
         let (_root, mut p) = crossing(&[Side::North], returning(Return::Move));
         p.step([p.up(Pressed)]);
         p.step([p.up(Released)]);
