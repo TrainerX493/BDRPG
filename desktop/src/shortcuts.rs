@@ -514,24 +514,56 @@ fn deliver_opening_keys(ctx: &egui::Context, editor: &mut Editor) {
     }
 }
 
-/// What a press means now. `dock` says whether the Preview controls can take one.
-fn on_key(editor: &Editor, key: KeyboardShortcut, dock: bool) -> Option<Action> {
-    let bindings = editor.keymap.bindings.iter();
-    let on_key = bindings.filter(|b| b.shortcut == Some(key));
-    let (controls, others): (Vec<_>, Vec<_>) = on_key
-        .map(|b| b.action)
-        .partition(|action| matches!(action, Action::Playback(_)));
-    let control = controls.first().copied().filter(|_| dock);
-    let Some(&other) = others.first() else {
-        return control;
-    };
-    // The other action keeps the key unless the control on screen can use it.
-    let ready = |action: &Action| {
+/// What a press means now. `ready` says whether the Preview controls can take one.
+fn on_key(editor: &Editor, key: KeyboardShortcut, ready: bool) -> Option<Action> {
+    let selection = editor.inspected();
+    let available = |action: &Action| {
         matches!(*action, Action::Playback(command)
-            if !editor.canvas.selecting.pasting()
-                && editor.play.available(&editor.session, editor.inspected(), command))
+            if editor.play.available(&editor.session, selection, command))
     };
-    Some(control.filter(ready).unwrap_or(other))
+    let on = |key| {
+        let bindings = editor.keymap.bindings.iter();
+        bindings
+            .filter(move |b| b.shortcut == Some(key))
+            .map(|b| b.action)
+    };
+    let is_control = |action: &Action| matches!(action, Action::Playback(_));
+    if let Some(other) = on(key).find(|action| !is_control(action)) {
+        // R turns the copy being placed. Otherwise it belongs to Reload while that is on
+        // offer, even if Reload has to wait.
+        let offered =
+            editor.right_open && editor.tour.is_none() && !editor.canvas.selecting.pasting();
+        return match on(key).find(available).filter(|_| offered) {
+            Some(control) => ready.then_some(control),
+            None => Some(other),
+        };
+    }
+    if !ready {
+        return None;
+    }
+    on(key)
+        .find(available)
+        .or_else(|| on(without_shift(editor, key)?).find(available))
+        .or_else(|| on(key).find(is_control))
+}
+
+/// Running holds Shift, which turns Space into Shift+Space and / into ?. Some keyboards also
+/// need Shift to type /. A Preview control then takes the press as if Shift were up, unless
+/// the press has a meaning of its own.
+fn without_shift(editor: &Editor, key: KeyboardShortcut) -> Option<KeyboardShortcut> {
+    let running = editor.play.running(&editor.session);
+    if !key.modifiers.shift || !(running || key.logical_key == Key::Slash) {
+        return None;
+    }
+    let logical_key = match key.logical_key {
+        Key::Questionmark => Key::Slash,
+        other => other,
+    };
+    let modifiers = Modifiers {
+        shift: false,
+        ..key.modifiers
+    };
+    Some(KeyboardShortcut::new(modifiers, logical_key))
 }
 
 pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&HeldKeys>) {
@@ -627,7 +659,7 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
             let Some(key) = press(event) else { return true };
             match on_key(editor, key, dock) {
                 Some(action) if preview || !matches!(action, Action::Preview(_)) => {
-                    actions.push(action);
+                    actions.push((key, action));
                     false
                 }
                 _ => true,
@@ -635,22 +667,21 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
         });
     });
     // A shortcut opening a dialog or changing the map takes priority over movement.
-    if actions.iter().any(|a| !a.in_preview()) {
+    if actions.iter().any(|(_, a)| !a.in_preview()) {
         held = None;
-        actions.retain(|a| !a.in_preview());
+        actions.retain(|(_, a)| !matches!(a, Action::Preview(_)));
     }
-    for action in actions {
-        // An earlier key in this batch may have changed which control is on screen.
-        let action = match action {
-            Action::Playback(command) => {
-                let selection = editor.inspected();
-                let ready = |c| editor.play.available(&editor.session, selection, c);
-                match editor.keymap.sharing(command).find(|&c| ready(c)) {
-                    Some(command) => Action::Playback(command),
-                    None => continue,
-                }
+    for (key, action) in actions {
+        // An earlier key in this batch may have changed which control is on screen, started
+        // placing a copy or opened the palette.
+        let shares = matches!(action, Action::Playback(_) | Action::Rotate);
+        let action = if shares {
+            match on_key(editor, key, dock && !editor.canvas.palette_open()) {
+                Some(action) => action,
+                None => continue,
             }
-            action => action,
+        } else {
+            action
         };
         let history = matches!(action, Action::Undo | Action::Redo | Action::AlternateRedo);
         // A press batched with a selection command belongs to the state before it.
@@ -912,9 +943,15 @@ fn read_as(
         let free = candidates
             .into_iter()
             .map(|mods| KeyboardShortcut::new(mods, shortcut.logical_key))
-            .find(|&key| validate(&bindings, action, key).is_ok())
-            .ok_or_else(|| format!("No free {} shortcut for {name}", display(shortcut)))?;
-        bindings[index].shortcut = Some(free);
+            .find(|&key| validate(&bindings, action, key).is_ok());
+        bindings[index].shortcut = free;
+        let Some(free) = free else {
+            if action.may_be_blank() {
+                changes.moved.push(format!("{name} not set"));
+                continue;
+            }
+            return Err(format!("No free {} shortcut for {name}", display(shortcut)));
+        };
         // The newer Preview run binding moved quietly before; keep it that way.
         if brush {
             changes
@@ -997,15 +1034,6 @@ impl Keymap {
             .find(|b| b.action == action)
             .expect("action has a binding")
             .shortcut
-    }
-
-    /// The Preview commands on this command's key, itself included.
-    fn sharing(&self, command: Command) -> impl Iterator<Item = Command> + '_ {
-        let key = self.binding(Action::Playback(command));
-        self.bindings.iter().filter_map(move |b| match b.action {
-            Action::Playback(command) if key.is_some() && b.shortcut == key => Some(command),
-            _ => None,
-        })
     }
 
     /// The action's key, or an empty string for a Preview control without one.
@@ -1443,6 +1471,52 @@ pub(crate) mod tests {
             keys.control_hint(Command::Reload).as_deref(),
             Some("R or /")
         );
+    }
+
+    #[test]
+    fn a_preview_control_with_no_free_key_is_left_blank_instead_of_refusing_the_file() {
+        let root = tempfile::tempdir().unwrap();
+        let project = root.path().join("project");
+        fs::create_dir(&project).unwrap();
+        let path = root.path().join("shortcuts.conf");
+        let names = [
+            "New project",
+            "Open",
+            "Save",
+            "Save As",
+            "Quit",
+            "Undo",
+            "Redo",
+            "Copy",
+        ];
+        let mods = [
+            "",
+            "Shift+",
+            "Ctrl+",
+            "Alt+",
+            "Ctrl+Shift+",
+            "Alt+Shift+",
+            "Ctrl+Alt+",
+            "Ctrl+Alt+Shift+",
+        ];
+        let file: String = names
+            .iter()
+            .zip(mods)
+            .map(|(name, mods)| format!("{name}={mods}Space\n"))
+            .collect();
+        fs::write(&path, file).unwrap();
+        let keys = Keymap::from_path(Ok(path), &project);
+        assert_eq!(keys.edit_error(), None);
+        assert_eq!(keys.hint(Action::New), "Space");
+        for command in [
+            Command::Play,
+            Command::Pause,
+            Command::Resume,
+            Command::PlayHere,
+        ] {
+            assert_eq!(keys.control_hint(command), None, "{command:?}");
+        }
+        assert!(keys.notice.unwrap().contains("Preview play not set"));
     }
 
     #[test]

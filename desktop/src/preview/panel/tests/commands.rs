@@ -355,27 +355,28 @@ fn stop_and_teleport_start_blank_and_take_a_key_from_the_dialog() {
     assert_eq!(state(&h), None);
 }
 
+fn copy_corridor(e: &mut Editor) {
+    let selection = editor_model::Selection {
+        area: editor_model::CellRect::spanning((3, 1), (3, 2)),
+        levels: editor_model::Levels::Active,
+        filter: Default::default(),
+    };
+    assert!(e.canvas.selecting.choose(&e.session, selection));
+    crate::shortcuts::Action::Copy.run(e);
+}
+
 #[test]
 fn r_turns_a_copy_being_placed_and_otherwise_reloads_an_edited_map() {
     use crate::shortcuts::Action;
     let root = tempfile::tempdir().unwrap();
     let mut h = harness(corridor(root.path(), Some(NodeId(8))));
-    let e = h.state_mut();
-    let area = editor_model::CellRect::spanning((3, 1), (3, 2));
-    let selection = editor_model::Selection {
-        area,
-        levels: editor_model::Levels::Active,
-        filter: Default::default(),
-    };
-    assert!(e.canvas.selecting.choose(&e.session, selection));
-    Action::Copy.run(e);
-    let turned = |h: &Harness<'_, Editor>| h.state().session.orientation().degrees() / 90;
+    copy_corridor(h.state_mut());
     // Nothing to reload: R turns the copy, as it did before.
     tap(&mut h, Key::R);
-    assert_eq!(turned(&h), 1);
+    assert_eq!(turns(&h), 1);
     tap(&mut h, Key::Space);
     tap(&mut h, Key::R);
-    assert_eq!(turned(&h), 2);
+    assert_eq!(turns(&h), 2);
     stroke(&mut h.state_mut().session, Tool::Floor, (5, 0));
     h.run();
     // Placing the copy keeps R, and / still reloads.
@@ -383,15 +384,150 @@ fn r_turns_a_copy_being_placed_and_otherwise_reloads_an_edited_map() {
     h.run();
     assert!(h.state().canvas.selecting.pasting());
     tap(&mut h, Key::R);
-    assert_eq!((turned(&h), state(&h).unwrap().3), (3, 0));
+    assert_eq!((turns(&h), state(&h).unwrap().3), (3, 0));
     tap(&mut h, Key::Slash);
-    assert_eq!((turned(&h), state(&h).unwrap().3), (3, 1));
+    assert_eq!((turns(&h), state(&h).unwrap().3), (3, 1));
     tap(&mut h, Key::Escape);
     assert!(!h.state().canvas.selecting.pasting());
     stroke(&mut h.state_mut().session, Tool::Floor, (6, 0));
     h.run();
     tap(&mut h, Key::R);
-    assert_eq!((turned(&h), state(&h).unwrap().3), (3, 2));
+    assert_eq!((turns(&h), state(&h).unwrap().3), (3, 2));
+}
+
+#[test]
+fn preview_keys_work_while_shift_is_down_to_run() {
+    let shift = Modifiers::SHIFT;
+    let root = tempfile::tempdir().unwrap();
+    let mut e = selected(root.path());
+    crate::shortcuts::Action::Brush(Tool::Floor).run(&mut e);
+    let mut h = harness(e);
+    // Stopped, Shift+Space is Play here, and without a selection it doesn't turn into Play.
+    chord(&mut h, shift, Key::Space);
+    assert_eq!(state(&h), Some((true, 10, Side::North, 0)));
+    // Playing, it pauses. Paused, there is no run to hold Shift for.
+    chord(&mut h, shift, Key::Space);
+    assert_eq!(state(&h).map(|s| s.0), Some(false));
+    chord(&mut h, shift, Key::Space);
+    assert_eq!(state(&h).map(|s| s.0), Some(false));
+    tap(&mut h, Key::Space);
+    // A US keyboard sends ? for Shift and /, and others send / with Shift.
+    for (revision, key) in [(1, Key::R), (2, Key::Questionmark), (3, Key::Slash)] {
+        let x = 3 + i64::try_from(revision).unwrap();
+        stroke(&mut h.state_mut().session, Tool::Floor, (x, 0));
+        h.run();
+        chord(&mut h, shift, key);
+        assert_eq!(
+            state(&h),
+            Some((true, 10, Side::North, revision)),
+            "{key:?}"
+        );
+    }
+    // Nothing to reload: Shift+R never turns a copy, and says nothing.
+    h.state_mut().message = None;
+    chord(&mut h, shift, Key::R);
+    assert_eq!(h.state().message, None);
+
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(corridor(root.path(), Some(NodeId(8))));
+    chord(&mut h, shift, Key::Space);
+    assert_eq!(state(&h), None);
+
+    // A key of the user's own with Shift keeps its meaning.
+    let root = tempfile::tempdir().unwrap();
+    let mut e = corridor(root.path(), Some(NodeId(8)));
+    let _config = with_keys(&mut e, "Preview lower camera=Shift+R\n");
+    let mut h = harness(e);
+    tap(&mut h, Key::Space);
+    stroke(&mut h.state_mut().session, Tool::Floor, (5, 0));
+    h.run();
+    chord(&mut h, shift, Key::R);
+    assert_eq!(state(&h).unwrap().3, 0);
+    assert!(!h.state().play.lower_camera);
+}
+
+/// A copy of the corridor's two floors, with the walk on and the map edited since.
+fn copied_and_edited(root: &Path) -> Harness<'static, Editor> {
+    let mut h = harness(corridor(root, Some(NodeId(8))));
+    copy_corridor(h.state_mut());
+    tap(&mut h, Key::Space);
+    stroke(&mut h.state_mut().session, Tool::Floor, (5, 0));
+    h.run();
+    h
+}
+
+fn turns(h: &Harness<'_, Editor>) -> u32 {
+    u32::from(h.state().session.orientation().degrees()) / 90
+}
+
+#[test]
+fn a_control_key_batched_with_another_shortcut_acts_in_order() {
+    let keys = |h: &mut Harness<'_, Editor>, presses: &[(Modifiers, Key)]| {
+        for &(modifiers, key) in presses {
+            for pressed in [true, false] {
+                h.input_mut().events.push(Event::Key {
+                    key,
+                    physical_key: None,
+                    pressed,
+                    repeat: false,
+                    modifiers,
+                });
+            }
+        }
+        h.run();
+    };
+    let (none, ctrl) = (Modifiers::NONE, Modifiers::COMMAND | Modifiers::CTRL);
+    let root = tempfile::tempdir().unwrap();
+    let mut h = copied_and_edited(root.path());
+    // Paste starts first, so R turns the copy.
+    keys(&mut h, &[(ctrl, Key::V), (none, Key::R)]);
+    assert!(h.state().canvas.selecting.pasting());
+    assert_eq!((turns(&h), state(&h).unwrap().3), (1, 0));
+    // A brush ends it first, so R reloads.
+    keys(&mut h, &[(ctrl, Key::F), (none, Key::R)]);
+    assert_eq!((turns(&h), state(&h).unwrap().3), (1, 1));
+    // The palette opens first, so Space waits.
+    keys(&mut h, &[(none, Key::P), (none, Key::Space)]);
+    assert!(h.state().canvas.palette_open());
+    assert_eq!(state(&h).map(|s| s.0), Some(true));
+    tap(&mut h, Key::Escape);
+    keys(&mut h, &[(ctrl, Key::E), (none, Key::Space)]);
+    assert_eq!(h.state().session.tool, Tool::Erase);
+    assert_eq!(state(&h).map(|s| s.0), Some(false));
+}
+
+#[test]
+fn r_does_nothing_while_reload_is_on_offer_but_has_to_wait() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = copied_and_edited(root.path());
+    let unchanged = |h: &Harness<'_, Editor>, when: &str| {
+        assert_eq!((turns(h), state(h).unwrap().3), (0, 0), "{when}");
+    };
+    let at = h.ctx.content_rect().center();
+    let middle = |pressed| Event::PointerButton {
+        pos: at,
+        button: egui::PointerButton::Middle,
+        pressed,
+        modifiers: Modifiers::NONE,
+    };
+    h.input_mut()
+        .events
+        .extend([Event::PointerMoved(at), middle(true)]);
+    h.run();
+    tap(&mut h, Key::R);
+    unchanged(&h, "panning");
+    h.input_mut().events.push(middle(false));
+    h.run();
+    h.get_by_label("View").click();
+    h.run();
+    tap(&mut h, Key::R);
+    unchanged(&h, "a menu is open");
+    tap(&mut h, Key::Escape);
+    // With the column hidden there is no Reload to wait for.
+    h.state_mut().right_open = false;
+    h.run();
+    tap(&mut h, Key::R);
+    assert_eq!((turns(&h), state(&h).unwrap().3), (1, 0));
 }
 
 #[test]
