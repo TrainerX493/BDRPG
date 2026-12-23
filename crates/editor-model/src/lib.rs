@@ -156,12 +156,6 @@ impl Session {
     pub fn create(directory: &Path) -> io::Result<Self> {
         let named =
             |err: io::Error| io::Error::new(err.kind(), format!("{}: {err}", directory.display()));
-        match fs::create_dir(directory) {
-            Err(err) if !(err.kind() == io::ErrorKind::AlreadyExists && directory.is_dir()) => {
-                return Err(named(err))
-            }
-            _ => {}
-        }
         if fs::symlink_metadata(directory.join("project.json")).is_ok() {
             return Err(named(io::Error::new(
                 io::ErrorKind::AlreadyExists,
@@ -174,7 +168,9 @@ impl Session {
             .save_as(directory, false)
             .map_err(|err| named(io::Error::other(err)))?;
         if let Some(err) = report.unsynced {
-            return Err(named(err));
+            return Err(named(io::Error::other(format!(
+                "the project is there, but the system could not confirm it reached the disk: {err}"
+            ))));
         }
         Self::new(project, binding, directory.into(), None)
     }
@@ -785,15 +781,6 @@ impl Session {
     ) -> Result<SaveReport, SaveError> {
         if self.is_open_directory(directory) {
             return self.save();
-        }
-        if let Err(err) = fs::create_dir(directory) {
-            if err.kind() != io::ErrorKind::AlreadyExists {
-                let message = format!("{}: {err}", directory.display());
-                return Err(SaveError::BeforeReplace(io::Error::new(
-                    err.kind(),
-                    message,
-                )));
-            }
         }
         let (binding, report) = self.project.save_as(directory, keep_unreadable)?;
         self.binding = binding;

@@ -71,7 +71,8 @@ mod platform {
     use std::fs::{self, File};
     use std::path::PathBuf;
 
-    /// Compares only the bytes. Nothing stops another program between that and the rename.
+    /// Compares only the bytes, once the new file is staged. Nothing stops another program
+    /// between that and the rename.
     pub(super) struct Binding {
         manifest: PathBuf,
         bytes: Vec<u8>,
@@ -104,12 +105,20 @@ mod platform {
             &mut self,
             encode: impl FnOnce() -> io::Result<Vec<u8>>,
         ) -> Result<Option<io::Error>, SaveError> {
-            if fs::read(&self.manifest).ok().as_ref() != Some(&self.bytes) {
-                return Err(SaveError::Changed);
-            }
             let bytes = encode().map_err(SaveError::BeforeReplace)?;
-            let published = save_atomic(&self.manifest, |out| out.write_all(&bytes))
-                .map_err(SaveError::BeforeReplace)?;
+            let mut changed = false;
+            let published = save_atomic(&self.manifest, |out| {
+                out.write_all(&bytes)?;
+                changed = fs::read(&self.manifest).ok().as_ref() != Some(&self.bytes);
+                if changed {
+                    return Err(io::Error::other("changed outside"));
+                }
+                Ok(())
+            })
+            .map_err(|err| match changed {
+                true => SaveError::Changed,
+                false => SaveError::BeforeReplace(err),
+            })?;
             self.bytes = bytes;
             Ok(published.unsynced)
         }

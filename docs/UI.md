@@ -16,7 +16,7 @@ These steps describe the planned workflow. For a tour of the current native edit
 1. Open a map and select an elevation.
 2. Paint floors, walls, doors and erasures with cardinal defaults. In the existing workshop, Smart Draw previews a rectangular area in the active brush orientation and places floors and exposed walls together on release.
 3. Shift-drag a directional corridor along a permitted subgrid vector. Preview endpoints, physical slope and the nominal heading. Show residual offsets and offer alignment pieces before commit.
-4. Set lower and upper stair anchors. Overlay derived navigation to inspect legal direction and diagnose disconnected endpoints.
+4. Join floors at different elevations with ramps or steps. Overlay derived navigation to inspect legal direction and diagnose disconnected endpoints.
 5. Place a text marker and open playtest from an anchor. Keep the editor selection and map when returning.
 
 Proposed map layers include footprints, boundaries, elevation coloring, connectors, entities, annotations and an optional graph overlay. Use the inspector to distinguish overlapping surfaces by elevation and ID. A text component may hold literal or localized content, an anchor, display mode and trigger. Start with interaction-triggered text. Proximity, facing, styling and timed dismissal are proposals.
@@ -186,7 +186,7 @@ The reference is only drawn. Painting, erasing, fills, walls, inspection, Previe
 
 If the two maps have different cell widths or elevation steps, the legend names the difference and draws nothing, rather than show the reference at the wrong size. The bar's display controls are greyed out until you choose another reference.
 
-To try it, make the Strata project on Linux with `cargo run --example strata_project -- NEW_DIR`, where `NEW_DIR` doesn't exist yet. Its B2F Cistern starts at elevation −0.8, and two ramps climb through −0.2 to a landing at 0.4. B1F Gallery starts at 0, so raising it by 0.4 puts its floor on that landing. Its east room is drawn one cell east of the hall it should sit over. Survey Annex uses 3 m cells, so it can't be drawn over either. For a still, add `--compare ID`, and optionally `--compare-offset X,Z,HEIGHT`, `--compare-opacity PERCENT`, `--compare-band follow|N` and `--compare-outline on|off`. Capture flags and comparison sidecars use legacy elevation units, like `--elevation`: enter `--compare-offset 0,0,4` for a displayed offset of 0.4.
+To try it, make the Strata project with `cargo run --example strata_project -- NEW_DIR`, where `NEW_DIR` doesn't exist yet. Its B2F Cistern starts at elevation −0.8, and two ramps climb through −0.2 to a landing at 0.4. B1F Gallery starts at 0, so raising it by 0.4 puts its floor on that landing. Its east room is drawn one cell east of the hall it should sit over. Survey Annex uses 3 m cells, so it can't be drawn over either. For a still, add `--compare ID`, and optionally `--compare-offset X,Z,HEIGHT`, `--compare-opacity PERCENT`, `--compare-band follow|N` and `--compare-outline on|off`. Capture flags and comparison sidecars use legacy elevation units, like `--elevation`: enter `--compare-offset 0,0,4` for a displayed offset of 0.4.
 
 ## Camera
 

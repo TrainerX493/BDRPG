@@ -131,7 +131,6 @@ mod without_hard_links {
     }
 }
 
-#[cfg(target_os = "linux")]
 #[test]
 fn a_change_during_a_save_leaves_the_outside_file_alone() {
     let dir = TestDir::new();
@@ -149,4 +148,46 @@ fn a_change_during_a_save_leaves_the_outside_file_alone() {
     assert!(matches!(refused, Err(SaveError::Changed)));
     assert_eq!(fs::read(path).unwrap(), b"outside");
     assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
+}
+
+fn published(directory: &Path) -> Result<((), SaveReport), SaveError> {
+    fs::write(directory.join("project.json"), b"project").unwrap();
+    Ok(((), SaveReport::default()))
+}
+
+#[test]
+fn a_folder_made_for_a_save_is_synced_into_its_parent() {
+    let dir = TestDir::new();
+    let project = dir.0.join("project");
+    let refuse = |path: &Path| Err(io::Error::other(path.display().to_string()));
+    let ((), report) = in_folder(&project, refuse, || published(&project)).unwrap();
+    let unsynced = report.unsynced.expect("the parent did not sync");
+    assert_eq!(unsynced.to_string(), dir.0.display().to_string());
+    assert_eq!(fs::read(project.join("project.json")).unwrap(), b"project");
+
+    // The folder is there now, so its parent has nothing new to sync.
+    let ((), report) = in_folder(&project, refuse, || published(&project)).unwrap();
+    assert!(report.unsynced.is_none());
+}
+
+#[test]
+fn a_failed_save_removes_only_the_folder_it_made() {
+    let dir = TestDir::new();
+    let project = dir.0.join("project");
+    let fail = || Err::<((), _), _>(SaveError::BeforeReplace(io::Error::other("disk full")));
+    for made in [false, true] {
+        if made {
+            fs::create_dir(&project).unwrap();
+        }
+        in_folder(&project, sync_folder, fail).unwrap_err();
+        assert_eq!(project.exists(), made);
+    }
+    // A sidecar was kept before the save failed.
+    fs::remove_dir(&project).unwrap();
+    let late = in_folder(&project, sync_folder, || {
+        published(&project)?;
+        fail()
+    });
+    late.unwrap_err();
+    assert!(project.join("project.json").exists());
 }

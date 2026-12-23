@@ -26,6 +26,8 @@ The fixture is a filled square with north walls on every eighth row. With `dense
 9. Erase two floors.
 10. Move the start.
 
+Before #286, step 7 added a stair instead of a portal, and step 8 marked it as a stair run. The results below were measured with those.
+
 The first 50 transactions fill the log (`fill50_us`). The next 50 also evict the oldest revision (`evict50_us`, with nearest-rank p95 per transaction). The program then times 50 undos and 50 redos as groups, and checks that the 51st undo fails. The branching phase runs ten cycles: undo four, redo one, then commit a new transaction, which abandons the other three redo revisions, and check that redo now fails (`branch10_us`). Finally the same 100 transactions run with no history (`plain100_us`): each clones the map into a candidate, applies the edits and drops the replaced map. This baseline runs after the history is dropped.
 
 Those rounds edit east of the square, in buckets the map does not fill yet. After the timed phases, four more histories, each on a fresh copy of the fixture, commit 50 transactions inside the map. Each transaction switches a set of existing walls between door and wall:

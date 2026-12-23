@@ -2,7 +2,7 @@
 use crate::dungeon::{Dungeon, Edit, EditError, EditOutcome, UndoLog};
 use crate::records::MapRecords;
 pub use crate::storage::binding::Binding;
-use crate::storage::{create_snapshot, save_atomic, SaveError, SaveReport};
+use crate::storage::{create_snapshot, in_folder, save_atomic, sync_folder, SaveError, SaveReport};
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
 use std::collections::{btree_map::Entry, BTreeMap};
@@ -268,8 +268,13 @@ fn preserve_unreadable(directory: &Path, original: &[u8]) -> io::Result<PathBuf>
 impl Project {
     /// Save to a new folder. Its parent must exist, and nothing may use its name.
     pub fn create_new(&self, directory: &Path) -> Result<SaveReport, SaveError> {
-        fs::create_dir(directory).map_err(SaveError::BeforeReplace)?;
-        self.save(directory)
+        if fs::symlink_metadata(directory).is_ok() {
+            return Err(SaveError::BeforeReplace(io::Error::new(
+                io::ErrorKind::AlreadyExists,
+                "something already uses this name",
+            )));
+        }
+        self.save_as(directory, false).map(|(_, report)| report)
     }
 
     fn encode(&self) -> io::Result<Vec<u8>> {
@@ -433,14 +438,25 @@ impl Project {
     /// A manifest this build cannot read is left in place and reported as
     /// [`SaveError::Unreadable`].
     pub fn save(&self, directory: &Path) -> Result<SaveReport, SaveError> {
-        self.save_as(directory, false).map(|(_, report)| report)
+        self.publish(directory, false).map(|(_, report)| report)
     }
 
-    /// Save as [`Project::save`] does, and bind to the new file. `keep_unreadable` first
+    /// Save as [`Project::save`] does, and bind to the new file. The folder is made if its
+    /// parent exists. `keep_unreadable` first
     /// publishes an unreadable manifest's bytes unchanged to the first free
     /// `project.unreadable-N.json`. If the sidecar cannot be published and synced, nothing is
     /// replaced. The sidecar stays if the save that follows fails, so a retry adds another.
     pub fn save_as(
+        &self,
+        directory: &Path,
+        keep_unreadable: bool,
+    ) -> Result<(Binding, SaveReport), SaveError> {
+        in_folder(directory, sync_folder, || {
+            self.publish(directory, keep_unreadable)
+        })
+    }
+
+    fn publish(
         &self,
         directory: &Path,
         keep_unreadable: bool,

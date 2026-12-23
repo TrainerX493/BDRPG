@@ -21,7 +21,7 @@ The first command creates a directory containing `project.json`. The second sele
 
 ## Explore Lantern Abbey in the native editor
 
-From the repository root on Linux, run these lines together. The generator creates a fresh editable graded-format project, and the [native editor](docs/UI.md#native-editor) opens only if creation succeeds. An existing `target/lantern-abbey` is left untouched; choose a new folder name in both Cargo commands.
+From the repository root on Linux, run these lines together. The generator creates a new project, and the [native editor](docs/UI.md#native-editor) opens only if creation succeeds. An existing `target/lantern-abbey` is left untouched; choose a new folder name in both Cargo commands.
 
 ```sh
 mkdir -p target &&

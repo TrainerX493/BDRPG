@@ -124,6 +124,44 @@ pub(crate) fn create_snapshot(
     published.unsynced.map_or(Ok(()), Err)
 }
 
+/// Run `save` on `directory`, first making the folder if only its parent exists. A folder made
+/// here goes again if the save fails, and is synced into its parent if the save succeeds.
+pub(crate) fn in_folder<T>(
+    directory: &Path,
+    sync: fn(&Path) -> io::Result<()>,
+    save: impl FnOnce() -> Result<(T, SaveReport), SaveError>,
+) -> Result<(T, SaveReport), SaveError> {
+    match fs::create_dir(directory) {
+        Ok(()) => {}
+        Err(err) if err.kind() == io::ErrorKind::AlreadyExists && directory.is_dir() => {
+            return save()
+        }
+        Err(err) => return Err(SaveError::BeforeReplace(err)),
+    }
+    let (saved, mut report) = save().inspect_err(|_| {
+        // Only an empty folder is removed.
+        let _ = fs::remove_dir(directory);
+    })?;
+    if report.unsynced.is_none() {
+        report.unsynced = sync(parent(directory)).err();
+    }
+    Ok((saved, report))
+}
+
+pub(crate) fn sync_folder(directory: &Path) -> io::Result<()> {
+    #[cfg(unix)]
+    File::open(directory)?.sync_all()?;
+    #[cfg(not(unix))]
+    let _ = directory;
+    Ok(())
+}
+
+fn parent(path: &Path) -> &Path {
+    path.parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."))
+}
+
 /// On Linux, filesystems without hard links, such as FAT, get the staged file
 /// renamed onto the name instead. Local filesystems refuse that rename if the name
 /// exists; SMB may not check against another client's concurrent create.
@@ -177,10 +215,7 @@ fn publish(
     let name = path
         .file_name()
         .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "missing filename"))?;
-    let parent = path
-        .parent()
-        .filter(|p| !p.as_os_str().is_empty())
-        .unwrap_or(Path::new("."));
+    let parent = parent(path);
     #[cfg(unix)]
     let directory = File::open(parent)?;
 

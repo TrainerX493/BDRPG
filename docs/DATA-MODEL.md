@@ -54,22 +54,24 @@ A project is a directory. Its human-readable `project.json` holds the format mar
 | `start` | The Tile Space and the direction it faces, or null |
 | `layout` | Subdivisions, custom surfaces and anchors with their highest IDs |
 
+The editor always writes field names. The reader also takes a record as an array of its fields in this order, but other tools should write names.
+
 `level_tenths` is a signed integer, never a float: −6 means −0.6 times the configured elevation increment and displays as −0.06. At the default dimensions 120 is 3 m and displays as 1.2. JSON IDs are exact unsigned 64-bit integers; readers must preserve their full precision. Neighbor links, walls, ramps and everything else derived is never saved.
 
 Loading validates every map before returning a project. Every field but `metadata` is required. Unknown structural fields, duplicate IDs, missing owners and lengths or heights out of range fail the load. Unknown optional JSON belongs in the opaque `metadata` of the project or a map. Saving retains that payload, including out-of-range numeric literals.
 
 Map IDs start at 1 and increase monotonically. Deleting a map retains the high-water mark in `last_map_id`. Exhaustion reports an error.
 
-Projects from before #286 have `project_version` 1, which covered three map schemas, stair flights and editable copies. This build refuses them by that number, before reading anything else, and changes nothing in their folder. There is no migration (owner decision 2026-12-23, [#286](https://github.com/TrainerX493/BDRPG/issues/286)); builds up to `b719690` still open them. Those builds refuse version 2 in turn. The browser workshop's own files are a separate format.
+Projects from before #286 have `project_version` 1, which covered three map schemas, stair flights and editable copies. This build refuses them by that number, whatever their records hold, and changes nothing in their folder. A file whose JSON is damaged can't show its number, so it counts as unreadable, below. There is no migration (owner decision 2026-12-23, [#286](https://github.com/TrainerX493/BDRPG/issues/286)); builds up to `b719690` still open them. Those builds refuse version 2 in turn. The browser workshop's own files are a separate format.
 
 ## Saving
 
-Save writes to the file the session opened or last saved. The session keeps that folder's and file's identities and the exact bytes. On Linux, Save takes an advisory lock on the folder and compares all three before staging the new file and again before publishing it. If anything differs, or the file is missing, nothing is written and Save reports [`SaveError::Changed`](../src/storage.rs). The new file keeps the old one's permissions. Only the project that opened or saved the file can use its [`Binding`](../src/storage/binding.rs). Other systems compare the bytes alone. This is conflict detection on a trusted local filesystem, not a lock against programs that ignore it: an outside writer could still act between the final comparison and the rename.
+Save writes to the file the session opened or last saved. The session keeps that folder's and file's identities and the exact bytes. On Linux, Save takes an advisory lock on the folder and compares all three before staging the new file and again before publishing it. If anything differs, or the file is missing, nothing is written and Save reports [`SaveError::Changed`](../src/storage.rs). The new file keeps the old one's permissions. Only the project that opened or saved the file can use its [`Binding`](../src/storage/binding.rs). Other systems compare the bytes alone, once, after staging. This is conflict detection on a trusted local filesystem, not a lock against programs that ignore it: an outside writer could still act between the final comparison and the rename.
 
-Save As, `Project::save` and `Project::create_new` write to a folder with no such baseline. They never replace a manifest this build cannot read:
+Save As, `Project::save` and `Project::create_new` write to a folder with no such baseline. Save As and `create_new` make the folder if its parent exists, sync it into that parent, and remove it again if the save fails. They never replace a manifest this build cannot read:
 
 - One from an earlier version is refused outright.
 - Any other, such as a truncated file or one with a broken record, is refused with `SaveError::Unreadable`, which names the file and the problem. The user can then choose to keep it: `Project::save_as` first publishes its bytes unchanged as `project.unreadable-N.json`, with the lowest free N starting at 1, and then saves. A taken name fails and the next number is tried, so recovery never replaces an earlier sidecar and concurrent recoveries never claim the same one. If the sidecar cannot be published and synced, the manifest is not replaced. A directory or symlink holding a sidecar name also stops the recovery.
 - A manifest that is a symlink or another special file, or that cannot be opened, has no recovery.
 
-A failed final directory sync is a warning about a file that is already visible, not a failed save.
+A failed sync of a folder is a warning about a file that is already visible, not a failed save.

@@ -688,3 +688,38 @@ fn a_new_project_never_uses_an_existing_folder() {
     }
     assert_eq!(fs::read_dir(&root.0).unwrap().count(), 0);
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+fn a_path_that_fits_the_folder_but_not_its_file_leaves_no_folder() {
+    let root = TestDir::new();
+    let mut long = root.0.clone();
+    while long.as_os_str().len() < 4090 {
+        let room = 4090 - long.as_os_str().len() - 1;
+        long.push("d".repeat(room.min(200)));
+        if long.as_os_str().len() < 4090 {
+            fs::create_dir(&long).unwrap();
+        }
+    }
+    for _ in 0..2 {
+        let err = sample().create_new(&long).unwrap_err().to_string();
+        assert!(err.contains("File name too long"), "{err}");
+        assert_eq!(fs::read_dir(long.parent().unwrap()).unwrap().count(), 0);
+    }
+}
+
+#[test]
+fn an_earlier_project_with_broken_json_is_unreadable_and_kept() {
+    let root = TestDir::new();
+    let path = root.0.join("project.json");
+    let earlier = include_bytes!("../fixtures/earlier-project.json");
+    let damaged = &earlier[..earlier.len() / 2];
+    fs::write(&path, damaged).unwrap();
+    assert!(matches!(
+        sample().save(&root.0),
+        Err(SaveError::Unreadable(_))
+    ));
+    assert_eq!(fs::read(&path).unwrap(), damaged);
+    let kept = recover(&sample(), &root.0).unwrap().expect("a sidecar");
+    assert_eq!(fs::read(kept).unwrap(), damaged);
+}
