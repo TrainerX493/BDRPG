@@ -1911,6 +1911,52 @@ fn setting_the_camera_height_leaves_the_walk_alone() {
 }
 
 #[test]
+fn setting_the_camera_height_while_paused_does_not_resume() {
+    let (_root, mut p) = paused_preview();
+    let (node, pose) = (p.node(), p.walk().pose);
+    // The closing click in one update, and with the release in a later one.
+    for (split, typed, meters) in [(false, "0.5", 1.25), (true, "0.4", 1.)] {
+        p.click("Preview");
+        p.step([]);
+        let field = p.position("High · 0.66 (1.65 m)") + egui::vec2(0., 21.);
+        p.pointer([
+            egui::Event::PointerMoved(field),
+            primary(field, true),
+            primary(field, false),
+            egui::Event::Text(typed.into()),
+        ]);
+        p.step([]);
+        p.step([p.key(KeyCode::Enter, Key::Enter, Pressed)]);
+        p.step([p.key(KeyCode::Enter, Key::Enter, Released)]);
+        let height = CameraHeight::Custom(meters);
+        assert_eq!(p.editor().play.camera_height, height);
+        assert_eq!(p.playback_state(), Some((1, true)), "typing {typed}");
+
+        let at = p.image().center();
+        let click = [
+            egui::Event::PointerMoved(at),
+            primary(at, true),
+            primary(at, false),
+        ];
+        if split {
+            p.pointer(click[..2].to_vec());
+            p.pointer(click[2..].to_vec());
+        } else {
+            p.pointer(click.clone());
+        }
+        p.step([]);
+        assert!(!egui::Popup::is_any_open(&preview_context(&mut p)));
+        assert_eq!(p.playback_state(), Some((1, true)), "split {split}");
+        assert_eq!((p.node(), p.walk().pose), (node, pose));
+        assert_eq!(p.editor().play.camera_height, height);
+    }
+    let at = p.image().center();
+    p.pointer([egui::Event::PointerMoved(at), primary(at, true)]);
+    p.pointer([primary(at, false)]);
+    assert_eq!(p.playback_state(), Some((1, false)), "the next click");
+}
+
+#[test]
 fn the_click_that_closes_the_camera_menu_leaves_the_map_alone() {
     let (_root, mut p) = launched();
     p.app.world_mut().resource_mut::<Editor>().session.tool = editor_model::Tool::Floor;

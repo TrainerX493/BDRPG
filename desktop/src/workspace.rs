@@ -849,6 +849,7 @@ fn right_column(
             .as_ref()
             .and_then(|_| editor.canvas.inspection.current(&editor.session));
         let allow_look = inventory::allowed(ui.ctx(), editor)
+            && !*camera_menu // The click that closes it is spent on it.
             && editor.session.stroke().is_none()
             && !egui::Popup::is_any_open(ui.ctx());
         editor
