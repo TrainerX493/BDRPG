@@ -1,7 +1,8 @@
 //! How far the Preview camera sits above the player's feet. Only the picture uses it: the walk,
 //! its collision and the map keep the eye height in the map's dimensions.
-use super::Pose;
+use super::{Command, Pose};
 use crate::elevation::TICKS_PER_UNIT;
+use crate::shortcuts::Keymap;
 use bdrpg::metrics::Dimensions;
 use bevy_egui::egui::{
     self, vec2, Align, Button, FontSelection, Id, Label, Layout, Popup, PopupCloseBehavior,
@@ -41,6 +42,14 @@ impl CameraHeight {
         }
     }
 
+    /// What its key does: Low, or High when it's already Low.
+    pub(super) fn switched(self) -> Self {
+        match self {
+            Self::Low => Self::High,
+            Self::High | Self::Custom(_) => Self::Low,
+        }
+    }
+
     /// The walk's pose, seen from this height. A walk's pose already holds the standard eye height.
     pub(super) fn view(self, mut pose: Pose, dimensions: Dimensions) -> Pose {
         pose.eye[1] += self.meters(dimensions) - Self::High.meters(dimensions);
@@ -54,6 +63,7 @@ impl CameraHeight {
         &mut self,
         ui: &mut Ui,
         dimensions: Dimensions,
+        keys: &Keymap,
         number_fields: &mut Vec<Id>,
     ) -> bool {
         let button = Button::new(egui::RichText::new("Preview").strong()).small();
@@ -62,7 +72,12 @@ impl CameraHeight {
             .align(RectAlign::LEFT_START)
             .gap(MENU_GAP)
             .close_behavior(PopupCloseBehavior::CloseOnClickOutside)
-            .show(|ui| self.controls(ui, dimensions, number_fields))
+            .show(|ui| {
+                self.controls(ui, dimensions, number_fields);
+                if let Some(hint) = keys.control_hint(Command::LowerCamera) {
+                    ui.weak(format!("{hint} switches Low and High"));
+                }
+            })
             .is_some()
     }
 

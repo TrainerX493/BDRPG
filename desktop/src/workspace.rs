@@ -326,8 +326,9 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
             ui.checkbox(&mut editor.left_open, "Project and Brushes");
             ui.checkbox(&mut editor.right_open, "Preview, Inspector and Diagnostics");
             ui.separator();
-            editor.play.speed_menu(ui);
-            if let Some(message) = editor.play.look_menu(ui, editor.session.directory()) {
+            editor.play.speed_menu(ui, &editor.keymap);
+            let project = editor.session.directory();
+            if let Some(message) = editor.play.look_menu(ui, &editor.keymap, project) {
                 editor.message = Some(message);
             }
         });
@@ -830,7 +831,10 @@ fn right_column(
                     ui.strong("Preview");
                 } else {
                     let fields = &mut editor.number_fields;
-                    *camera_menu = editor.play.camera_menu(ui, &editor.session, fields);
+                    *camera_menu =
+                        editor
+                            .play
+                            .camera_menu(ui, &editor.session, &editor.keymap, fields);
                 }
             },
             |ui| {
@@ -844,10 +848,7 @@ fn right_column(
             tour.show(ui, editor.session.compiled());
             return;
         }
-        let selection = editor
-            .inventory
-            .as_ref()
-            .and_then(|_| editor.canvas.inspection.current(&editor.session));
+        let selection = editor.inspected();
         let allow_look = inventory::allowed(ui.ctx(), editor)
             && !*camera_menu // The click that closes it is spent on it.
             && editor.session.stroke().is_none()
