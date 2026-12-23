@@ -352,14 +352,17 @@ fn hints_give_both_units_and_leave_the_other_numbers_in_view() {
     h.run_steps(8);
     h.get_by_label_contains("at elevation 0.80 on the map, 0.30 (0.75 m) above");
     click(&mut h, "Preview");
+    let title = "Camera height above the floor";
+    let scale = "On the same scale as wall marks and elevations. Only the view changes.";
     for (hovered, hint) in [
+        (title, scale),
         (LOW, "Show more floor directly ahead."),
         (HIGH, "The map's own eye height."),
     ] {
         h.get_by_label(hovered).hover();
         h.run_steps(8);
         let hint = h.get_by_label(hint).rect();
-        for other in [LOW, HIGH] {
+        for other in [title, LOW, HIGH, "0.75 m"] {
             assert!(!hint.intersects(h.get_by_label(other).rect()), "{hovered}");
         }
     }

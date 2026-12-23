@@ -67,9 +67,10 @@ impl CameraHeight {
     }
 
     fn controls(&mut self, ui: &mut Ui, dimensions: Dimensions, number_fields: &mut Vec<Id>) {
-        ui.label("Camera height above the floor").on_hover_text(
-            "On the same scale as wall marks and elevations. Only the view changes.",
-        );
+        let title = ui.label("Camera height above the floor");
+        // Every hint opens beside the menu, so it covers none of the numbers.
+        let scale = "On the same scale as wall marks and elevations. Only the view changes.";
+        show_hint(&title, RectAlign::LEFT, scale);
         let shown = self.meters(dimensions);
         for (preset, name, hint) in [
             (Self::Low, "Low", "Show more floor directly ahead."),
@@ -79,7 +80,6 @@ impl CameraHeight {
             let units = number(ui, elevation(meters, dimensions));
             let text = format!("{name} · {units} ({})", meters_text(meters));
             let choice = ui.radio((meters - shown).abs() < 1e-9, text);
-            // Beside the menu, so it doesn't cover the other numbers.
             show_hint(&choice, RectAlign::LEFT, hint);
             if choice.clicked() {
                 *self = preset;

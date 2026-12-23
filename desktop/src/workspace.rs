@@ -137,6 +137,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
         default_width.min((remaining - crate::palette::SIZE.x - 4.0).max(right_min));
     let mut open = editor.right_open;
     let mut toggle = false;
+    let mut camera_menu = false;
     let tile_edit = egui::Panel::show_switched(
         root,
         &mut open,
@@ -149,7 +150,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             .size_range(right_min..=right_max),
         |ui, expanded| {
             if expanded {
-                right_column(ui, editor, &mut toggle)
+                right_column(ui, editor, &mut toggle, &mut camera_menu)
             } else {
                 toggle = collapsed_strip(ui, "\u{25c0}", "Show Preview, Inspector and Diagnostics");
                 None
@@ -178,6 +179,11 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             edit.apply(ui.ctx(), editor);
         }
         egui::CentralPanel::no_frame().show(ui, |ui| {
+            if camera_menu {
+                // The menu lies over the map, so the click that closes it doesn't edit. Set only now,
+                // because the tabs, Inspector and Diagnostics still take that click.
+                editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
+            }
             if before != editor.session.elevation && editor.canvas.has_map_press(ui.ctx()) {
                 editor
                     .canvas
@@ -785,6 +791,7 @@ fn right_column(
     ui: &mut egui::Ui,
     editor: &mut Editor,
     collapse: &mut bool,
+    camera_menu: &mut bool,
 ) -> Option<inventory::TileEdit> {
     editor.play.sync(&editor.session);
     let live = editor.play.active();
@@ -823,10 +830,7 @@ fn right_column(
                     ui.strong("Preview");
                 } else {
                     let fields = &mut editor.number_fields;
-                    if editor.play.camera_menu(ui, &editor.session, fields) {
-                        // The menu lies over the map, so the click that closes it doesn't edit.
-                        editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
-                    }
+                    *camera_menu = editor.play.camera_menu(ui, &editor.session, fields);
                 }
             },
             |ui| {

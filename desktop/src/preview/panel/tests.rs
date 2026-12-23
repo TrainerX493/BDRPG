@@ -266,6 +266,25 @@ fn only_a_different_map_or_project_ends_play() {
     assert_eq!(height, super::CameraHeight::Low, "back to the default view");
 }
 
+#[test]
+fn the_click_that_closes_the_camera_menu_still_switches_tabs() {
+    let root = tempfile::tempdir().unwrap();
+    let mut e = corridor(root.path(), Some(NodeId(8)));
+    let [first, second] = [1, 2].map(bdrpg::project::MapId);
+    e.open_from_list(second);
+    e.open_from_list(first);
+    let mut h = harness(e);
+    h.get_by_label("Play").click();
+    h.run();
+    h.get_by_label("Preview").click();
+    h.run();
+    h.get_by_label("Camera height above the floor");
+    h.get_by_label("2 · Annex").click();
+    h.run();
+    assert!(h.query_by_label("Camera height above the floor").is_none());
+    assert_eq!(h.state().session.map_id(), second);
+}
+
 fn stroke(session: &mut Session, tool: editor_model::Tool, cell: (i64, i64)) {
     session.tool = tool;
     session.begin_stroke((cell.0 as f32 + 0.5, cell.1 as f32 + 0.5));
