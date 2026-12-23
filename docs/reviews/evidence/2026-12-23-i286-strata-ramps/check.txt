@@ -9,6 +9,9 @@ ok   compare: the project that was generated and saved
 ok   looks@stairs: passed, project 6cd2a9221c57
 ok   looks@ramps: passed, project 290ee08f598f
 ok   looks@ramps: the project that was generated and saved
+ok   landing@stairs: passed, project 6cd2a9221c57
+ok   landing@ramps: passed, project 290ee08f598f
+ok   landing@ramps: the project that was generated and saved
 ok   there: 20 different poses
 ok   reverse: all 18 stops look exactly like the way there, whole window
 ok   back: the way there looks the same in a second run (19 stops)

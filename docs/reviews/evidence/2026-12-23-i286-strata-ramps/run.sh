@@ -8,7 +8,8 @@ export -f check; export here editor out
 steps="--steps $here/steps.py --size 1366x768"
 mkdir -p "$out"
 check "$ramps" save $steps
-printf '%s\n' "there $steps" "back $steps" "looks@ramps $steps" "compare $steps" "standard@1" "standard@1.5 --scale 1.5" |
+printf '%s\n' "there $steps" "back $steps" "looks@ramps $steps" "landing@ramps $steps" "compare $steps" "standard@1" "standard@1.5 --scale 1.5" |
     xargs -P 4 -I{} bash -c "check '$out/save/project' {}"
 check "$stairs" looks@stairs $steps
+check "$stairs" landing@stairs $steps
 python3 "$here/check.py" "$out"

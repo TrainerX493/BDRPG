@@ -5,6 +5,7 @@ save     Ctrl+S on the freshly generated project. The run's own copy is the reop
 there    Start #84 to #234 facing each step, then all the way back in reverse (Down) without turning around.
 back     The same way there, then turn around and walk back forwards.
 looks    The same poses on the old stairs and on the ramps.
+landing  The landing from its west cell #213, facing east over the head of the climb at #214.
 compare  B1F Gallery under B2F Cistern, raised 0.4; then the Survey Annex.
 """
 import hashlib, json, time
@@ -92,6 +93,16 @@ def looks(check):
     check.capture("4-down-from-234")
 
 
+def landing(check):
+    ramps = len(json.loads((check.project / "project.json").read_text())["maps"][0]["records"]["floors"]) == 100
+    play(check)
+    for key in OUT[:-1] if ramps else OUT[:-2]:
+        act(check, check.key, key)
+    for key in ("Right", "Up", "Right", "Right"):
+        act(check, check.key, key)
+    check.capture("1-east-from-213")
+
+
 def compare(check):
     height, elevation, layers, reference = (871, 64), (384, 34), (962, 64), (371, 64)
 
@@ -158,4 +169,4 @@ def run(check):
     check.record("saved project", unchanged=True, sha256=hashlib.sha256(before).hexdigest())
 
 
-CASES = {"save": save, "there": there, "back": back, "looks": looks, "compare": compare}
+CASES = {"save": save, "there": there, "back": back, "looks": looks, "landing": landing, "compare": compare}

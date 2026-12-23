@@ -1,6 +1,7 @@
 """Compare the captures of steps.py's runs. Usage: python3 check.py OUT   (needs Pillow)
 
-OUT holds the folders save, there, back, compare, looks@stairs and looks@ramps.
+OUT holds the folders save, there, back, compare, looks@stairs, looks@ramps, landing@stairs and
+landing@ramps.
 """
 import json, sys
 from pathlib import Path
@@ -20,11 +21,11 @@ def check(what, good):
     print("ok  " if good else "FAIL", what)
 
 
-for case in ("save", "there", "back", "compare", "looks@stairs", "looks@ramps"):
+for case in ("save", "there", "back", "compare", "looks@stairs", "looks@ramps", "landing@stairs", "landing@ramps"):
     result = json.loads((out / case / "result.json").read_text())
     check(f"{case}: {result['status']}, project {result['project_sha256'][:12]}", result["status"] == "passed")
     start = result["project_sha256"]
-    if case != "looks@stairs":
+    if not case.endswith("@stairs"):
         saved = json.loads((out / "save/result.json").read_text())["project_sha256"]
         check(f"{case}: the project that was generated and saved", start == saved)
 
