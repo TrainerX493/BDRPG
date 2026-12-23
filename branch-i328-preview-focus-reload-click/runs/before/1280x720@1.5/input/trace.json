@@ -1,0 +1,12 @@
+[
+{"ms": 1033460, "event": "click", "at": [777, 93], "on": "Play"},
+{"ms": 1035082, "event": "look", "name": "0-play", "sha256": "b4211e676da1c116a5945bc1407371889dda796ec9453f209a3d4faf3bce0c64", "playback": "playing", "tile": 10, "facing": "North", "revision": 0, "text": "Preview Pause Stop Hold Shift+Up to run Tile Space #10 - North - r0 Up/Down move - Left/Right turn", "status_bar": "Map 1: Cardinal Revision 0 Saved Playable from the start", "focused": "editor"},
+{"ms": 1035119, "event": "key", "key": "F", "ctrl": true},
+{"ms": 1035530, "event": "click", "at": [419, 532], "on": "an empty cell"},
+{"ms": 1037222, "event": "look", "name": "1-painted", "sha256": "c3352ab30f244940aabb72f2c768b496d1f9826d3e65597e09a38c7f20ef2fd7", "playback": "playing", "tile": 10, "facing": "North", "revision": 0, "text": "Preview Reload Map edited - showing r0 Pause Stop Hold Shift+Up to run Tile Space #10 - North - r0 Up/Down move - Left/Right turn", "status_bar": "Map 1: Cardinal Revision 1 \u00ab Unsaved Playable from the start", "focused": "editor"},
+{"ms": 1037223, "event": "middle drag", "at": [419, 532], "by": [90, 60]},
+{"ms": 1039583, "event": "look", "name": "2-panned", "sha256": "b73e92e4f92b7c1802c4332e4bcb81e1b5a2709a2225d5b906bb8341d396a36c", "playback": "playing", "tile": 10, "facing": "North", "revision": 0, "text": "Preview Reload Map edited - showing r0 Pause Stop Hold Shift+Up to run Tile Space #10 - North - r0 Up/Down move - Left/Right turn", "status_bar": "Map 1: Cardinal Revision 1 \u00ab Unsaved Playable from the start", "focused": "editor"},
+{"ms": 1039583, "event": "ctrl+wheel", "steps": -40},
+{"ms": 1040436, "event": "look", "name": "3-zoomed", "sha256": "99efad67b8fba96a88717ce692259e778bf3da21d781c6e689b8f00f5573d475", "playback": "playing", "tile": 10, "facing": "North", "revision": 0, "text": "Preview Reload Map edited - showing r0 Pause Stop Hold Shift+Up to run Tile Space #10 - North - r0 Up/Down move - Left/Right turn", "status_bar": "Map 1: Cardinal Revision 1 \u00ab Unsaved Playable from the start", "focused": "editor"},
+{"ms": 1040437, "event": "saved project", "unchanged": true}
+]

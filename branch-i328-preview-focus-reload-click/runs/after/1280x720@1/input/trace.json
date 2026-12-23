@@ -1,0 +1,12 @@
+[
+{"ms": 966760, "event": "click", "at": [944, 62], "on": "Play"},
+{"ms": 968312, "event": "look", "name": "0-play", "sha256": "c1a1395058c4fc75f502f25fb98bf4abaf1311de4c768a086e171c6f682036bd", "playback": "playing", "tile": 10, "facing": "North", "revision": 0, "text": "Preview Pause Stop Hold Shift+Up to run Tile Space #10 - North - r0 Up/Down move - Left/Right turn", "status_bar": "Map 1: Cardinal Revision 0 Saved Playable from the start", "focused": "editor"},
+{"ms": 968355, "event": "key", "key": "F", "ctrl": true},
+{"ms": 968767, "event": "click", "at": [493, 454], "on": "an empty cell"},
+{"ms": 970357, "event": "look", "name": "1-painted", "sha256": "2a0af2a1c4a50afa16fb03989ed47ea2e6ec0cadc7c9335edc354b255bb53125", "playback": "playing", "tile": 10, "facing": "North", "revision": 0, "text": "Preview Reload Map edited - showing r0 Pause Stop Hold Shift+Up to run Tile Space #10 - North - r0 Up/Down move - Left/Right turn", "status_bar": "Map 1: Cardinal Revision 1 \u00bb Unsaved Playable from the start", "focused": "editor"},
+{"ms": 970358, "event": "middle drag", "at": [493, 454], "by": [90, 60]},
+{"ms": 972636, "event": "look", "name": "2-panned", "sha256": "f57f3a1f2b2110088711afec07c870ab6767c36bb93cb90b528f7436591e647f", "playback": "playing", "tile": 10, "facing": "North", "revision": 0, "text": "Preview Reload Map edited - showing r0 Pause Stop Hold Shift+Up to run Tile Space #10 - North - r0 Up/Down move - Left/Right turn", "status_bar": "Map 1: Cardinal Revision 1 \u00bb Unsaved Playable from the start", "focused": "editor"},
+{"ms": 972637, "event": "ctrl+wheel", "steps": -40},
+{"ms": 973449, "event": "look", "name": "3-zoomed", "sha256": "aee5fd04e9729123ff7a693cb96e9ebcb697caa3efa43724d80a90e1740ba93a", "playback": "playing", "tile": 10, "facing": "North", "revision": 0, "text": "Preview Reload Map edited - showing r0 Pause Stop Hold Shift+Up to run Tile Space #10 - North - r0 Up/Down move - Left/Right turn", "status_bar": "Map 1: Cardinal Revision 1 \u00bb Unsaved Playable from the start", "focused": "editor"},
+{"ms": 973449, "event": "saved project", "unchanged": true}
+]

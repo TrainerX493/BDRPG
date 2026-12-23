@@ -2,7 +2,7 @@
   "title": "Preview keeps playing on focus loss, plays on Reload and resumes on a click",
   "base": "13e4bbc",
   "after": "09cff3d",
-  "createdAt": "2026-12-23T01:45:50.905438+00:00",
+  "createdAt": "2026-12-23T02:08:52.401366+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
@@ -19,16 +19,16 @@
       "diff": "diff/switched-away.png"
     },
     {
-      "id": "back-and-pressed-again",
-      "name": "back-and-pressed-again",
+      "id": "fresh-press",
+      "name": "fresh-press",
       "note": "Back in the editor, Up let go and pressed once. Before: still paused at #20. After: one step on, to #30 (whole window, 1366x768 at scale 1.5).",
-      "before": "before/back-and-pressed-again.png",
-      "after": "after/back-and-pressed-again.png",
+      "before": "before/fresh-press.png",
+      "after": "after/fresh-press.png",
       "beforeSHA256": "208d832ec5135c8306de3a7f3f2315d079cc5dcce8388d40ee7445e59c660685",
       "afterSHA256": "19e81d79c57ce45e8039834729a617ec7d476d48595cc227ec2eaabe2985792b",
       "identical": false,
       "changedPercent": 6.57,
-      "diff": "diff/back-and-pressed-again.png"
+      "diff": "diff/fresh-press.png"
     },
     {
       "id": "click-in-the-view",
