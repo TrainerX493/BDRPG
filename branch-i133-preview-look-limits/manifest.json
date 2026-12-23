@@ -1,0 +1,46 @@
+{
+  "title": "Preview look limits and when the view faces forward (#133)",
+  "base": "06ef585",
+  "after": "479916a",
+  "createdAt": "2026-12-23T11:12:26.226748+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "menu",
+      "name": "menu",
+      "note": "View, Preview free-look: the three modes before; after also the two limits and when to face forward again. Real pointer and key input on private headless Sway, 1366x768 at scale 1, dark theme, software Vulkan (llvmpipe, Mesa 25.2.8), the 3x3 room of #335, grid and generated walls on, crop.",
+      "before": "before/menu.png",
+      "after": "after/menu.png",
+      "beforeSHA256": "b00e0f3a6b40ba0447c764040488f4c84b29e1c204cc7d6a4543ee993c1987b2",
+      "afterSHA256": "9a0c4f4105d0fef7a39f65efe43ecb72e6b9211cabfef1688f2605e227c1d8a9",
+      "identical": false,
+      "changedPercent": 1.25,
+      "diff": "diff/menu.png"
+    },
+    {
+      "id": "let-go",
+      "name": "let-go",
+      "note": "Just after dragging right and letting go. Before faces forward at once. After, with When you walk or turn chosen, stays turned. Real pointer and key input on private headless Sway, 1366x768 at scale 1, dark theme, software Vulkan (llvmpipe, Mesa 25.2.8), the 3x3 room of #335, grid and generated walls on, crop.",
+      "before": "before/let-go.png",
+      "after": "after/let-go.png",
+      "beforeSHA256": "d9acea44f976e0cd7d21ae4e0f94927d67727ae426df9acf081536ddf39860ed",
+      "afterSHA256": "f801fc3e6458f178b5d67c7d80fbd40d149db19c1cff230398f29881b7c5c808",
+      "identical": false,
+      "changedPercent": 33.56,
+      "diff": "diff/let-go.png"
+    },
+    {
+      "id": "after-up",
+      "name": "after-Up",
+      "note": "Then Up is pressed once. Before steps North to #2. After turns East, where the view was, and steps to #6. Real pointer and key input on private headless Sway, 1366x768 at scale 1, dark theme, software Vulkan (llvmpipe, Mesa 25.2.8), the 3x3 room of #335, grid and generated walls on, crop.",
+      "before": "before/after-up.png",
+      "after": "after/after-up.png",
+      "beforeSHA256": "6211eae2e72b8618cd6e7ef9c17b4b2569cb8238d8c48bf5bbc25ce0dd0d8153",
+      "afterSHA256": "7abd0619d171e42baa33049c893a911b1048f715715c25a0b5967a6b769a2f95",
+      "identical": false,
+      "changedPercent": 19.14,
+      "diff": "diff/after-up.png"
+    }
+  ]
+}
