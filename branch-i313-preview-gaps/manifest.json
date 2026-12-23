@@ -1,8 +1,8 @@
 {
   "title": "Gaps beside ramps and below doorframes",
-  "base": "master b719690",
-  "after": "32cf1c4",
-  "createdAt": "2026-12-23T20:02:00.286178+00:00",
+  "base": "master 47bf3fd",
+  "after": "1722a50",
+  "createdAt": "2026-12-23T21:53:27.293956+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
