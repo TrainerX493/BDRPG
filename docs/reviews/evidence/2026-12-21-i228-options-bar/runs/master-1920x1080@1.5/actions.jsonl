@@ -1,0 +1,20 @@
+{"ns": 870245598222, "event": "start", "pid": 6554, "argv": ["/usr/bin/sway", "-c", "/root/.cache/bdrpg/probe-i228/runs/master-1920x1080@1.5/sway.conf"]}
+{"ns": 870301979716, "event": "start", "pid": 6558, "argv": ["/root/.cache/bdrpg/bin/editor-master", "/tmp/i228p.ZepsKD"]}
+{"ns": 872196227426, "event": "key", "brush": "Floor", "key": "Ctrl+F"}
+{"ns": 872848962138, "event": "capture", "name": "0-floor", "sha256": "c1618a1855442f7a17e0e666eabfea2b2186f11185a77e7692dedf16492bd21d"}
+{"ns": 872865347370, "event": "key", "brush": "Erase", "key": "Ctrl+E"}
+{"ns": 873718558723, "event": "capture", "name": "1-erase", "sha256": "4f2da834661e0c6c44b84d591262626811a66d0c7796ccebf92eb90292e38f2b"}
+{"ns": 873742018805, "event": "key", "brush": "Wall", "key": "Ctrl+W"}
+{"ns": 874430895066, "event": "capture", "name": "2-wall", "sha256": "680ca50f350a585f7dbc2dd82968080f437e131a0a2105ef1fdfa5f77356ead7"}
+{"ns": 874446643940, "event": "key", "brush": "Door", "key": "Ctrl+Shift+D"}
+{"ns": 875141377797, "event": "capture", "name": "3-door", "sha256": "6af3bc1afef1c21cfc72fbda5957f407a8f33dd95a2b696b5a71dd3d84d28275"}
+{"ns": 875164168402, "event": "key", "brush": "Clear", "key": "Ctrl+Shift+C"}
+{"ns": 875909784621, "event": "capture", "name": "4-clear", "sha256": "53137cfde15548de3cbe891f506bfb612a4a767bc74423755917750f38baa4ff"}
+{"ns": 875924922885, "event": "key", "brush": "Fill", "key": "Ctrl+B"}
+{"ns": 876757029963, "event": "capture", "name": "5-fill", "sha256": "aa851d3c53d6de1e6a5e0a659aa3014ba7ce61ff491c8b967cb8d11c32784d87"}
+{"ns": 876777682365, "event": "key", "brush": "Select", "key": "Ctrl+M"}
+{"ns": 877600615198, "event": "capture", "name": "6-select", "sha256": "412281991fba6066eca2088d4d702d96dbe949444a44c98d4760d297ade2ebc8"}
+{"ns": 877623342845, "event": "key", "brush": "Floor again", "key": "Ctrl+F"}
+{"ns": 878459244096, "event": "capture", "name": "7-floor-again", "sha256": "c1618a1855442f7a17e0e666eabfea2b2186f11185a77e7692dedf16492bd21d"}
+{"ns": 879876326017, "event": "reaped", "pid": 6558, "status": -15}
+{"ns": 879879752117, "event": "reaped", "pid": 6554, "status": 0}

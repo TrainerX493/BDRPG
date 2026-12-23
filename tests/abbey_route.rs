@@ -7,12 +7,33 @@ mod demo_project;
 
 use bdrpg::dungeon::{Allocations, Boundary, BoundaryId, BoundaryKind, NodeId};
 use bdrpg::metrics::Dimensions;
-use bdrpg::navigation::{LinkId, SmoothUphillStatus, Travel, Traversal};
+use bdrpg::navigation::{CompiledMap, LinkId, SmoothUphillStatus, Travel, Traversal};
 use bdrpg::project::{MapId, Project};
 use bdrpg::spatial::{Cell, Side};
 use bdrpg::storage::CreateError;
 use common::TestDir;
 use std::{collections::BTreeSet, fs, io};
+
+fn walk_both_ways(graph: &CompiledMap) {
+    let route = [
+        288, 265, 242, 219, 196, 173, 150, 127, 150, 173, 196, 219, 242, 265, 288,
+    ];
+    let mut walker = graph.try_preview().unwrap();
+    assert_eq!(walker.current(), NodeId(route[0]));
+    for pair in route.windows(2) {
+        let [from, to] = [NodeId(pair[0]), NodeId(pair[1])];
+        let id = LinkId::Neighbor(from, to);
+        let travel = if matches!((from.0, to.0), (242, 219) | (219, 242)) {
+            Travel::Door(BoundaryId(1))
+        } else {
+            Travel::Walk
+        };
+        assert_eq!(graph.links()[&id].travel, travel);
+        assert_eq!(graph.traversal(id), Some(&Traversal::Walk));
+        assert!(walker.follow(id), "{} -> {}", from.0, to.0);
+        assert_eq!(walker.current(), to);
+    }
+}
 
 #[test]
 fn freshly_generated_abbey_keeps_its_walls_and_walks_the_ramp_both_ways() {
@@ -121,24 +142,7 @@ fn freshly_generated_abbey_keeps_its_walls_and_walks_the_ramp_both_ways() {
         .links()
         .contains_key(&LinkId::Neighbor(NodeId(127), NodeId(104))));
 
-    let route = [
-        288, 265, 242, 219, 196, 173, 150, 127, 150, 173, 196, 219, 242, 265, 288,
-    ];
-    let mut walker = graph.try_preview().unwrap();
-    assert_eq!(walker.current(), NodeId(route[0]));
-    for pair in route.windows(2) {
-        let [from, to] = [NodeId(pair[0]), NodeId(pair[1])];
-        let id = LinkId::Neighbor(from, to);
-        let travel = if matches!((from.0, to.0), (242, 219) | (219, 242)) {
-            Travel::Door(BoundaryId(1))
-        } else {
-            Travel::Walk
-        };
-        assert_eq!(graph.links()[&id].travel, travel);
-        assert_eq!(graph.traversal(id), Some(&Traversal::Walk));
-        assert!(walker.follow(id), "{} -> {}", from.0, to.0);
-        assert_eq!(walker.current(), to);
-    }
+    walk_both_ways(&graph);
 
     // The generator's fresh marked copy can be opened, saved and reopened normally.
     // A refused second generation into that occupied directory must change nothing.
@@ -147,7 +151,9 @@ fn freshly_generated_abbey_keeps_its_walls_and_walks_the_ramp_both_ways() {
     assert_eq!(saved, bytes);
     let (reopened, graded, binding) = Project::open_with_copy(&dir).unwrap();
     assert!(graded && binding.is_some());
-    assert_eq!(reopened.maps()[&MapId(1)].dungeon().records(), records);
+    let reopened_map = reopened.maps()[&MapId(1)].dungeon();
+    assert_eq!(reopened_map.records(), records);
+    walk_both_ways(&reopened_map.compile());
     assert!(matches!(
         demo_project::create_abbey(&dir),
         Err(CreateError::NotCreated(err)) if err.kind() == io::ErrorKind::AlreadyExists

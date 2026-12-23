@@ -1,0 +1,171 @@
+{
+  "format": "OR-RC1-reviewed-stock-and-controls-v1",
+  "candidate_source": {
+    "base": "c9edfcd923474f1cc2114d8d51300b7d76632e29",
+    "proof_tree": "1c97abf2e7e6c51aca92caee00a0e8bb915da55d",
+    "canonical_patch_sha256": "2726bc4b17d2bfeaf822ef0cfd6fa8fca299695e16c3f617014727f87c4b1a75",
+    "proof_sources_manifest_sha256": "1f28910f6d3d5879661875efb8a40606c16a0f4cdb17af8ede77b4f4b2f1c7ce"
+  },
+  "toolchain": {
+    "repository_evidence_sha256": "2f56f0e954f0645e7c11c4998719db9262c5a92335688786ad7cb45f7be600a6",
+    "Bend": "2.0.41",
+    "archive_sha256": "dd76436bd4f9fca944ca3a9afe5c4bfeb1d0049ec82186f174da470ffb73e25b",
+    "binary_sha256": "35aed5ddaea34dafe308a1d8a4e8afef00707719d8a5faff3a0fcc293507e028",
+    "base_sha256": "bf00428ba6320fc92de5db11d2c2efd59ebbea8716b0ff8406b19e6f0a97676a",
+    "kernel_source_sha256": "3e9b678d00a754fc6f4281584e470f7c677093b03eccfc244085afdee8e020a6",
+    "kernel_binary_sha256": "da51d56caf013a84caa49188b1f73027a176e1c5939b3176761c040fbf98e0fe",
+    "Lean": "4.34.0",
+    "Lean_commit": "293d5d0c0c3f3dded4688b3ccd6a33939ac5102b"
+  },
+  "stock": {
+    "sha256": "ef03c496ac6fd926006905d2d8cd1d387e2f2253b43517ec35e1136fcb0220fc",
+    "definitions": 167,
+    "roots": {
+      "facing_marks": {
+        "emitted_name": "statements_3a_facing__marks",
+        "type_sha256": "15c28687a575fa7d1a2ccfc5bebdaee1b89bf56eca40a708b2edceab2c6fe802",
+        "raw_body_sha256": "603639ab91203ae45f07fb8d94b23476e20369adc396ebd65e784400e7aeb04f",
+        "root_sha256": "56c63fb6a148b383b1f3490e690aa1d2796c443a0f500d104990cf7489dc03a7"
+      },
+      "reciprocal_classification": {
+        "emitted_name": "statements_3a_reciprocal__classification",
+        "type_sha256": "ea6ebe929480ac51f37c72b42a2cd74a3340aa0bf513076580a22cac7dac7126",
+        "raw_body_sha256": "4e45a5e71e8e82e5223c39297554a4b9d2389436df20f3db1bc4ff23a22fdb9d",
+        "root_sha256": "6dca31b22cb5c9f63d47b8ad300031840801a468015dea59590c4db977dc3dc9"
+      },
+      "boundary_witnesses": {
+        "emitted_name": "statements_3a_boundary__witnesses",
+        "type_sha256": "db730e7f5e0bc265aeb3541843883b2346b98f98241574c4a041420968e32136",
+        "raw_body_sha256": "200d60b7957accea5fbee3728daa5df10ad10fb969738fbcd42fd5774b9e0e6e",
+        "root_sha256": "6b5f66045ebc493866341ff0f167c71a3155711b30d5fc195fb3a2f699b5b25d"
+      }
+    },
+    "author_and_independent_identical_bytes": true
+  },
+  "author": {
+    "started_utc": "2026-12-22T07:23:45Z",
+    "finished_utc": "2026-12-22T07:24:10Z",
+    "frontend_rc": 0,
+    "verdict_rc": 0,
+    "direct_rc": 0,
+    "batch_rc": 0,
+    "actual_scope_peak_bytes": 736047104,
+    "no_oom": true,
+    "both_guards_reacquired_released": true,
+    "receipts_sha256": {
+      "batch.log": "9fd2af9a4c28c97f608cc05555557946eebf64881da7084862d3d616ceb627cd",
+      "frontend.receipt": "05cc36f7d764f44f1748a85468e9938839d5b248306a456cdc8502cf3b9fce42",
+      "verdict.receipt": "1ec3a0feb8412c981f4d9bc22be47c70ad9b09da01918aaace75db2dbd1ee37f",
+      "emit.receipt": "8aef749a2f9838d6720cb7d2106bf11a08104e4cae377b23bc5c4f6bea13ae0f",
+      "direct.receipt": "0635e19595280e35184527fd78e243443aec15dd578e91b251d176cc3eb79771",
+      "outer.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "stock-inventory.json": "fb7bd00042ff69337c3bbb5b4f297ec9e9ac9006438d9f299a7e71e233cabdb0"
+    }
+  },
+  "independent_stock_and_reach69": {
+    "started_utc": "2026-12-22T07:26:25Z",
+    "finished_utc": "2026-12-22T07:26:51Z",
+    "frontend_rc": 0,
+    "verdict_rc": 0,
+    "direct_rc": 0,
+    "reach69_frontend_rc": 1,
+    "batch_rc": 2,
+    "batch_note": "Stock passed and intended 69-tick expected/observed mismatch was recorded; receipt classification shell appended the filename suffix twice and stopped remaining controls. No stock or 69 replay in later arm. Both locks released.",
+    "terminal_seal_sha256": "a44dc443fa386ba7055694a6463b01d617e3f81a2b2b54975308f5ed496644b2",
+    "actual_scope_peak_bytes": 736526336,
+    "no_oom": true,
+    "receipts_sha256": {
+      "batch.log": "e1037c64af526fea05d95e048f957ac4c16000364a5c27d2167f3d780d0786df",
+      "frontend.receipt": "d245a9f300ed7ef805d98508a8fa23e560979eed3b6e9653c8b2fc4e3540ae03",
+      "verdict.receipt": "258d3f03f0ee8950830cc8790f7b7f95dac8e1b187f49cb1416c65fff4bacf9f",
+      "emit.receipt": "9a0ca8db253f40b89d9c8a330d9d2838baa8a935f067c3a429edc583fbbd506b",
+      "direct.receipt": "e4292e9a32956a9e1a84783d1a7f1d3d6ca581005792b7629b6e86ebdec2c283",
+      "outer.status": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+      "stock-inventory.json": "fb7bd00042ff69337c3bbb5b4f297ec9e9ac9006438d9f299a7e71e233cabdb0",
+      "reach69-frontend.receipt": "a90b17d2de71926334bed9e8fb54fc7fc9f561bf8b6937e0db3176610ecfc37c",
+      "reach69-frontend.stderr": "ecc6637de525eff6a5be75069d62bd5ae392a5c6cdf133f6ad5b3a555b1dd069",
+      "guard-release.json": "4f53c75557a420ad4a46d45ddebc9a66354c52a1c44bcaa018c1ef1ed79b8c51",
+      "scope-final.json": "02e1fa8aba0bb6b8becb3aae6ad187fa20ece34d64116d12943602372cd3ef21"
+    }
+  },
+  "remaining_independent_controls": {
+    "started_utc": "2026-12-22T07:33:59Z",
+    "finished_utc": "2026-12-22T07:34:00Z",
+    "batch_rc": 0,
+    "reach71_frontend_rc": 1,
+    "lowface_far_frontend_rc": 1,
+    "direct_negative_rc": 1,
+    "terminal_seal_sha256": "f270f2459a3c50499cdc4182b984b802a092307b7dda48f63d7b4a138257d837",
+    "actual_scope_peak_bytes": 61075456,
+    "no_oom": true,
+    "both_guards_reacquired_released": true,
+    "receipts_sha256": {
+      "batch.log": "ecd1d9804d328cc31bf3bab7f7d642819560e2a697677855bb39527eb1fc4090",
+      "outer.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "reach71-frontend.receipt": "644126b113823b8d04eb475c3eee2e1af2a227827cb40952c10b4b8e1a1da677",
+      "reach71-frontend.stderr": "1577cb6215ba9b3bf0033844912f5892d0d30f28c2c0b23006d69c83a6542a04",
+      "lowface-far-frontend.receipt": "21106a511bc5c8dec0f2e6795826287d0070559459cdf3be81eddfa4a6306f72",
+      "lowface-far-frontend.stderr": "41edb5e79145e2bf38df2a94c7dc07945a3bb8656522b7cf5e7eba5e0e6ba3c1",
+      "direct-negative.receipt": "273cfaf6e584602ca1e492b1e5e194a6b888cb82515636bd268acdb3f45f7afa",
+      "direct-negative.stdout": "b60432e59eab2b4089ae3197eaf12ec6e8db8c74ffb576b542130cdef4ed6118",
+      "guard-release.json": "74eaa4cf4d36edd49efe476314ce9f280155262c9525183361d8cf0c4a7070de",
+      "scope-final.json": "f9648e1d6ed433c38d58e5c11f1933438454dc56f4ed95e3f6e56ae170c94cdf"
+    }
+  },
+  "controls": {
+    "source_deltas": {
+      "lowface-far": {
+        "changed_only": "verification/ordinary-reciprocity-162/statements.bend",
+        "new_sha256": "6d501dfbbf50dbf22a7dcd51bc3d11900efa72be7636c01897cc6ec29c746e08",
+        "old_sha256": "82cee849988191282d8195f56d8b4e57a62ef4d0e2ad8756a62a13946dd98349",
+        "source_manifest": {
+          "verification/connections.bend": "088c6fdd0ad48ec7668f50a202bddf888d1dfe1c96181a1efdf596f396cb80eb",
+          "verification/ordinary-default-162/policy.bend": "1fcf55e5a1de72d54c505159c3d69a2aa4e8bd817b40b85ad7ec78333d283060",
+          "verification/ordinary-reciprocity-162/proof.bend": "fb268ad5d71d148c0ce269ae3f17f3b1ea5cb3333a8b34a8c8af03fb7997d312",
+          "verification/ordinary-reciprocity-162/statements.bend": "6d501dfbbf50dbf22a7dcd51bc3d11900efa72be7636c01897cc6ec29c746e08"
+        }
+      },
+      "reach69": {
+        "changed_only": "verification/ordinary-default-162/policy.bend",
+        "new_sha256": "01feff3184e8c0807ebb43cec22d1b14ef1d5cb25adb68499e24b70e5a6ef53a",
+        "old_sha256": "1fcf55e5a1de72d54c505159c3d69a2aa4e8bd817b40b85ad7ec78333d283060",
+        "source_manifest": {
+          "verification/connections.bend": "088c6fdd0ad48ec7668f50a202bddf888d1dfe1c96181a1efdf596f396cb80eb",
+          "verification/ordinary-default-162/policy.bend": "01feff3184e8c0807ebb43cec22d1b14ef1d5cb25adb68499e24b70e5a6ef53a",
+          "verification/ordinary-reciprocity-162/proof.bend": "fb268ad5d71d148c0ce269ae3f17f3b1ea5cb3333a8b34a8c8af03fb7997d312",
+          "verification/ordinary-reciprocity-162/statements.bend": "82cee849988191282d8195f56d8b4e57a62ef4d0e2ad8756a62a13946dd98349"
+        }
+      },
+      "reach71": {
+        "changed_only": "verification/ordinary-default-162/policy.bend",
+        "new_sha256": "cf81478721fac3e6c91a567bfb21e3685a30de51f9a06d3af5bbc0c8001eabef",
+        "old_sha256": "1fcf55e5a1de72d54c505159c3d69a2aa4e8bd817b40b85ad7ec78333d283060",
+        "source_manifest": {
+          "verification/connections.bend": "088c6fdd0ad48ec7668f50a202bddf888d1dfe1c96181a1efdf596f396cb80eb",
+          "verification/ordinary-default-162/policy.bend": "cf81478721fac3e6c91a567bfb21e3685a30de51f9a06d3af5bbc0c8001eabef",
+          "verification/ordinary-reciprocity-162/proof.bend": "fb268ad5d71d148c0ce269ae3f17f3b1ea5cb3333a8b34a8c8af03fb7997d312",
+          "verification/ordinary-reciprocity-162/statements.bend": "82cee849988191282d8195f56d8b4e57a62ef4d0e2ad8756a62a13946dd98349"
+        }
+      }
+    },
+    "expected_rejections": {
+      "reach69": "actual gate compares extra <=68 with expected <=69 at uphill (proof.bend:130:3)",
+      "reach71": "actual gate compares extra <=70 with expected <=69 at uphill (proof.bend:130:3)",
+      "lowface-far": "actual mark lookup no longer matches the facing mark expectation at marks (proof.bend:42:8)",
+      "direct_negative": "exact boundary_witnesses root Type unchanged, 166 other definitions unchanged; alternate existing refused-field witness body rejected at that root"
+    },
+    "direct_delta": {
+      "changed_root": "statements_3a_boundary__witnesses",
+      "only_changed_block": 156,
+      "unchanged_definition_count": 166,
+      "unchanged_type_sha256": "db730e7f5e0bc265aeb3541843883b2346b98f98241574c4a041420968e32136",
+      "original_body_sha256": "200d60b7957accea5fbee3728daa5df10ad10fb969738fbcd42fd5774b9e0e6e",
+      "control_body_sha256": "109b192b22950985561bf75b833d5e6f1c1ea3644fb07737a53651504a5c2fff",
+      "stock_sha256": "ef03c496ac6fd926006905d2d8cd1d387e2f2253b43517ec35e1136fcb0220fc",
+      "control_sha256": "f006093ed4044e8f8b8c1f4c9e192dfa1b98b53c63a1ebe0d800066bb0928f5b",
+      "removed_witness_sha256": "a10a836f684943d60c9f0688b5bab0b1342842a18685ccf19e10ee874664eaa4",
+      "inserted_existing_refused_witness_sha256": "38fd28505156ca314a46a08220c4741e6dd8826d187038108fe6586c524e1d15"
+    }
+  },
+  "limitations": "Source controls are expected/observed judgment errors before mathematical verdict, not parser or setup failures. Direct invalid-body control genuinely reached the pinned checker. These receipts prove the exact finite input shape with unbounded positive rise; not physical movement or production correspondence. No law signature, reference gate, public CI, or merge is asserted."
+}

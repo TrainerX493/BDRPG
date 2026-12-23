@@ -202,7 +202,10 @@ enum Modifier {
 pub(crate) struct HeldKeys {
     modifiers: Vec<(KeyCode, Modifier)>,
     pressed: HashMap<KeyCode, egui::Key>,
-    uninterrupted: Option<egui::Key>,
+    // The last key pressed, while it stays down, and every modifier state since, current last.
+    uninterrupted: Option<(egui::Key, Vec<Modifiers>)>,
+    // Keys that were down before the window had focus. They count as repeats until they go up.
+    already_down: Vec<KeyCode>,
 }
 
 impl HeldKeys {
@@ -211,6 +214,14 @@ impl HeldKeys {
         self.pressed.clear();
         self.uninterrupted = None;
         events.push(Event::WindowFocused(false));
+    }
+
+    pub(crate) fn already_down(&mut self, key: KeyCode) {
+        self.already_down.push(key);
+    }
+
+    pub(crate) fn forget_already_down(&mut self) {
+        self.already_down.clear();
     }
 
     // Shift or Num Lock can change the character mid-press. egui infers repeats by
@@ -224,17 +235,15 @@ impl HeldKeys {
             let logical = self.pressed.remove(&key.key_code)?;
             // Up and keypad Up share one egui key. Neither may repeat after it goes up.
             self.pressed.retain(|_, other| *other != logical);
-            if self.uninterrupted == Some(logical) {
-                self.uninterrupted = None;
-            }
+            self.uninterrupted.take_if(|(key, _)| *key == logical);
             return Some(logical);
         }
-        if key.repeat {
+        if key.repeat || self.already_down.contains(&key.key_code) {
             return self.pressed.get(&key.key_code).copied();
         }
         let logical = bevy_to_egui_key(&key.logical_key).or(physical)?;
         if !self.pressed.values().any(|&held| held == logical) {
-            self.uninterrupted = Some(logical);
+            self.uninterrupted = Some((logical, vec![self.modifiers()]));
         }
         self.pressed.insert(key.key_code, logical);
         Some(logical)
@@ -242,6 +251,9 @@ impl HeldKeys {
 
     /// Returns whether a modifier or a system shortcut owns the event.
     fn update(&mut self, key: &KeyboardInput) -> bool {
+        if !key.state.is_pressed() {
+            self.already_down.retain(|down| *down != key.key_code);
+        }
         let system = self.system_owns_keyboard();
         if system && key.repeat && key.state.is_pressed() {
             return true;
@@ -283,14 +295,22 @@ impl HeldKeys {
             (_, None, None) => return false,
             _ => {}
         }
-        if before != (self.modifiers(), self.system_owns_keyboard()) {
+        let (modifiers, system) = (self.modifiers(), self.system_owns_keyboard());
+        if before.1 != system {
             self.uninterrupted = None;
+        } else if let Some((_, seen)) = &mut self.uninterrupted {
+            // Each state once, so a long hold can't grow this without bound.
+            seen.retain(|state| *state != modifiers);
+            seen.push(modifiers);
         }
         true
     }
 
-    pub(crate) fn uninterrupted_modifiers(&self, key: egui::Key) -> Option<Modifiers> {
-        (self.uninterrupted == Some(key)).then(|| self.modifiers())
+    /// The modifier states a key has been held through since its press, current last. None once
+    /// it is up or another key, a system shortcut or a focus change interrupted it.
+    pub(crate) fn held_through(&self, key: egui::Key) -> Option<&[Modifiers]> {
+        let (held, seen) = self.uninterrupted.as_ref()?;
+        (*held == key).then_some(seen)
     }
 
     fn system_owns_keyboard(&self) -> bool {
@@ -662,4 +682,35 @@ fn digit_repeats_and_releases_follow_the_original_press() {
             });
         })
         .drop_without_applying_deltas();
+}
+
+#[test]
+fn a_long_hold_keeps_each_modifier_state_once_with_the_current_one_last() {
+    use ButtonState::{Pressed, Released};
+
+    let mut keys = HeldKeys::default();
+    let press = |keys: &mut HeldKeys, key_code, logical_key, state| {
+        let key = KeyboardInput {
+            key_code,
+            logical_key,
+            state,
+            window: Entity::PLACEHOLDER,
+            repeat: false,
+            text: None,
+        };
+        if !keys.update(&key) {
+            keyboard_events(&key, keys, || None, &mut Vec::new());
+        }
+    };
+    press(&mut keys, KeyCode::ArrowUp, Key::ArrowUp, Pressed);
+    for _ in 0..20 {
+        press(&mut keys, KeyCode::ShiftLeft, Key::Shift, Pressed);
+        let seen = [Modifiers::NONE, Modifiers::SHIFT];
+        assert_eq!(keys.held_through(egui::Key::ArrowUp), Some(&seen[..]));
+        press(&mut keys, KeyCode::ShiftLeft, Key::Shift, Released);
+        let seen = [Modifiers::SHIFT, Modifiers::NONE];
+        assert_eq!(keys.held_through(egui::Key::ArrowUp), Some(&seen[..]));
+    }
+    press(&mut keys, KeyCode::ArrowUp, Key::ArrowUp, Released);
+    assert_eq!(keys.held_through(egui::Key::ArrowUp), None);
 }

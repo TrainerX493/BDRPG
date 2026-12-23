@@ -6,13 +6,12 @@ This file opts BDRPG into Z-Stack's proof-first skills and into the Z-Stack hook
 
 | Skill | Runs when | How it starts | Approval |
 |---|---|---|---|
-| `z-stack:ui-demo` | A significant layout or interaction choice is still open before a spec or ticket depends on it | From `to-spec`, `to-tickets` or `prototype`, or on request | None. Build the recommended option and post the demo and the pick on the issue; the owner's feedback becomes a change. Work doesn't wait. |
+| `z-stack:ui-demo` | A significant layout or interaction choice is still open before a spec or ticket depends on it | From `to-spec`, `to-tickets` or `prototype`, or on request | None. Build the recommended option and post the demo and the pick on the issue; the owner's feedback becomes a change. Work doesn't wait, unless the ticket asks for the owner's pick. |
 | `z-stack:evidence` | Any implemented change a person can see | Automatically, from `implement` or on request | None. The reviewer re-examines it. |
 | `z-stack:pr-evidence` | A PR is written | From `pr` and `implement-spec` | Publishing to this repository's `z-stack-evidence` branch is covered by a request for PR evidence. Publishing anywhere else needs the owner. |
 | `bdm-editor-audit` (project skill) | A focused complaint about the editor or spatial runtime, or a milestone readiness review | Focused runs on request or from a reported symptom. **Full audits only when the owner or lead asks.** | File the findings as `needs-triage` issues. |
 | `z-stack:game-audit` | Not for BDRPG | Only on explicit request | |
-| `z-stack:ambitious`, `z-stack:game-cinematic`, `z-stack:tpose-turnaround` | Not for BDRPG yet | Only on explicit request | |
-| `z-stack:bird` | Not for BDRPG | Only on explicit request. No external provider (ElevenLabs, fal.ai) is configured, and none is set up without the owner. | Owner, for any provider account or key |
+| `z-stack:ambitious` | Not for BDRPG yet | Only on explicit request | |
 
 A demo isn't needed for a settled requirement, minor maintenance or a nonvisual kernel change. When a visual question is already settled (Master, [UI.md](../UI.md), an ADR or an earlier pick), capture the implemented behavior instead of reopening it.
 
@@ -53,7 +52,7 @@ Record for every capture: the before and after commit SHAs and whether the tree 
   cmp a.png b.png && cmp a.json b.json
   ```
 
-  The editor prints every flag when given a bad one. Omit `--view` for the opening camera. Defaults: 1280×720 physical pixels, scale 1, dark theme, grid and generated walls on, elevation colors off. Also check scale 1.5 and `--theme light`. The window must be at least 800×450 logical points (physical pixels divided by scale), at most 8192 pixels per side and 16,777,216 pixels in all; a forced resize is an error. The sidecar's `elevation` keeps the `--elevation` units, and `display_elevation` uses the editor's scale. A still has no 3D view, simulation, clearance or collision overlay, and null sidecar values mean unavailable, not simulated.
+  The editor prints every flag when given a bad one. `--theme` works only with `--capture` or `--tour`. Omit `--view` for the opening camera. Defaults: 1280×720 physical pixels, scale 1, dark theme, grid and generated walls on, elevation colors off. Also check scale 1.5 and `--theme light`. The window must be at least 800×450 logical points (physical pixels divided by scale), at most 8192 pixels per side and 16,777,216 pixels in all; a forced resize is an error. The sidecar's `elevation` keeps the `--elevation` units, and `display_elevation` uses the editor's scale. A still has no 3D view, simulation, clearance or collision overlay, and null sidecar values mean unavailable, not simulated.
 
   Capture needs a real window on a working display, such as [private headless Sway](#choosing-a-native-editor-check). Keep the socket folder short (`mktemp -d /tmp/cap.XXXXXX` for `XDG_RUNTIME_DIR` in Sway or `TMPDIR` in Chromium): Linux limits socket paths to 107 bytes, and longer ones crash Sway or abort Chromium at startup.
 
@@ -68,7 +67,13 @@ Keep bulky captures in `.evidence/` (ignored by git) until reviewed. Durable evi
 
 Keep the [required checks](../development/WORKFLOW.md#full-verification-suite). Use disposable windows and synthetic files, and keep the owner's windows, focus and input untouched.
 
-- **Private headless Sway (default):** run the native checks your task needs in a disposable editor window on a private headless Sway display, with a fresh fixture, a fixed window size and UI scale, and the display's virtual pointer and keyboard. The [Wall height Apply harness](../reviews/evidence/2026-12-18-i160-publication-order/) is a working template: `drive.py` starts Sway with `sway.conf` and takes frames with `grim`, and `seat.py` sends pointer and key input. This is the real-input check: Sway delivers the virtual pointer and keyboard to the editor as it does a mouse and keyboard. For a display-scale check, set the headless output to `scale 1.5` in `sway.conf` and drop the editor's `--scale` flag, which overrides it; confirm the captured UI is drawn at 1.5. `seat.py` sends only the left button and a few keys: extend it for right-click, middle-drag, scrolling or other shortcuts.
+- **Private headless Sway (default):** run the native checks your task needs in a disposable editor window on a private headless Sway display, with a fresh fixture, a fixed window size and UI scale, and the display's virtual pointer and keyboard. This is the real-input check: Sway delivers the virtual pointer and keyboard to the editor as it does a mouse and keyboard. Use [`tools/native-check.py`](../../tools/native-check.py) rather than copying a harness from an old evidence folder:
+
+  ```sh
+  tools/native-check.py desktop/target/release/bdrpg-editor PROJECT_DIR NEW_DIR
+  ```
+
+  It paints, saves, pans and zooms on a copy of the project. To check something else, put `def run(check):` in a file and pass it with `--steps FILE`. `--scale 1.5` sets the display scale; leave the editor's own `--scale` out, because it overrides that. Report the `status` and `reason` from `result.json`. The script picks Sway's renderer: `gles2` with a GPU, because the editor can't open on `pixman` there, and `pixman` without one.
 - **Omarchy workspace 6 (the owner's desktop):** only when the owner asks. It shows what Sway can't: Hyprland workspace behavior, the owner's monitor and GPU, and pinch gestures from a real touchpad (in-memory tests cover the editor's pinch handling). These never block a ticket. Flag each one to the owner at the top of your report and in the PR, for example "Needs you: try pinch zoom on your touchpad", then carry on.
 - **In-memory egui:** check state, gestures and draw commands quickly. This gives no native screenshots, OS input or hardware coverage.
 

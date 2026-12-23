@@ -33,7 +33,8 @@ impl Markers {
                 Some(Target::Tile(id) | Target::Start(id)) => Some(map.floors()[&id]),
                 Some(Target::Link(id)) => Some(map.floors()[&map.transitions()[&id].from]),
                 Some(Target::Boundary(edge, _)) => representative(map, edge).map(|(cell, _)| cell),
-                None => row.cell,
+                // Custom surfaces are related obstructions, not floor markers.
+                Some(Target::CustomSurface(_)) | None => row.cell,
             };
             if let Some(cell) = cell {
                 result.tiles.entry((cell.z, cell.x)).or_default().push(i);

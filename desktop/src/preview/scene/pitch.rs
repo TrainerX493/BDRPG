@@ -74,11 +74,16 @@ impl Frame {
             Material::Other(color) => (color, false),
         };
         let side_color = color.lerp_to_gamma(VOID, 0.2);
-        let incline = profile.map(|kind| {
-            let (Profile::Crest(plane) | Profile::Contact(plane) | Profile::Surface(plane, _)) =
-                kind;
-            (kind, plane, plane.height_at(self.eye[plane.axis]) - y)
-        });
+        let cut = match profile {
+            Some(Profile::Wall { foot, crest }) => Some(WallCut::new(foot, crest, self.eye)),
+            _ => None,
+        };
+        let incline = match profile {
+            Some(Profile::Surface(plane, checker)) => {
+                Some((plane, checker, plane.height_at(self.eye[plane.axis]) - y))
+            }
+            _ => None,
+        };
         for row in rows {
             let s = (height as f64 * 0.5 - row as f64 - 0.5) / self.focal;
             let f = pitch.cos - s * pitch.sin;
@@ -141,32 +146,28 @@ impl Frame {
                     Face::Top
                 };
                 let mut base = color;
-                if let Some((kind, plane, offset)) = incline {
+                if let Some(cut) = cut {
+                    let along = if cut.axis == 0 { dx } else { dz };
+                    match cut.hit(nx.max(nz).max(0.), fx.min(fz), dy, along) {
+                        Some(hit) => (distance, face) = hit,
+                        None => continue,
+                    }
+                } else if let Some((plane, checker, offset)) = incline {
                     let along = if plane.axis == 0 { dx } else { dz };
                     let relative = dy - along * plane.grade;
-                    let above = relative * entry > offset;
-                    match kind {
-                        Profile::Contact(_) if relative * entry < offset => continue,
-                        Profile::Contact(_) => face = Face::Vertical,
-                        Profile::Crest(_) if !above => (),
-                        Profile::Crest(_) | Profile::Surface(..) => {
-                            if relative == 0. {
-                                continue;
-                            }
-                            distance = offset / relative;
-                            if !(entry..=exit).contains(&distance) {
-                                continue;
-                            }
-                            face = if relative < 0. {
-                                Face::Top
-                            } else {
-                                Face::Bottom
-                            };
-                            if let Profile::Surface(_, checker) = kind {
-                                base = checker.at(self.eye[plane.axis] + along * distance);
-                            }
-                        }
+                    if relative == 0. {
+                        continue;
                     }
+                    distance = offset / relative;
+                    if !(entry..=exit).contains(&distance) {
+                        continue;
+                    }
+                    face = if relative < 0. {
+                        Face::Top
+                    } else {
+                        Face::Bottom
+                    };
+                    base = checker.at(self.eye[plane.axis] + along * distance);
                 }
                 if distance <= 0. || distance >= self.depth[i] {
                     continue;

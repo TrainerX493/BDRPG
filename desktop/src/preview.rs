@@ -9,7 +9,7 @@ use bdrpg::navigation::CompiledMap;
 use bevy_egui::egui::{self, pos2, vec2, Color32, Rect, Stroke, TextureHandle};
 use editor_model::Session;
 pub(crate) use live::Control;
-pub(crate) use panel::{Playback, RECOVERY};
+pub(crate) use panel::{Command, Playback, RECOVERY};
 use pose::Pose;
 use serde_json::{json, Value};
 use std::io::{Read, Write};

@@ -1,0 +1,30 @@
+CAUGHT - Play ignores whether a walk is on - a_control_key_batched_with_another_shortcut_acts_in_order, a_row_too_narrow_for_its_keys_shows_them_on_hover, each_key_leaves_the_same_walk_as_its_button, one_key_can_play_pause_and_resume_but_nothing_else_is_shared, preview_keys_work_while_shift_is_down_to_run, space_after_a_click_elsewhere_still_plays, stop_and_teleport_start_blank_and_take_a_key_from_the_dialog
+CAUGHT - Pause works while paused - a_row_too_narrow_for_its_keys_shows_them_on_hover, each_key_leaves_the_same_walk_as_its_button, one_key_can_play_pause_and_resume_but_nothing_else_is_shared, preview_keys_work_while_shift_is_down_to_run, space_after_a_click_elsewhere_still_plays
+CAUGHT - Reload works on an unchanged map - r_turns_a_copy_being_placed_and_otherwise_reloads_an_edited_map
+CAUGHT - Teleport works while playing - a_disabled_or_missing_control_ignores_its_key
+CAUGHT - a hidden dock still takes keys - a_disabled_or_missing_control_ignores_its_key
+CAUGHT - an open menu still lets keys through - preview_keys_wait_for_text_fields_dialogs_menus_strokes_and_the_palette, r_does_nothing_while_reload_is_on_offer_but_has_to_wait
+CAUGHT - a stroke still lets keys through - preview_keys_wait_for_text_fields_dialogs_menus_strokes_and_the_palette
+CAUGHT - a batch keeps the first meaning of a shared key - a_control_key_batched_with_another_shortcut_acts_in_order, one_key_can_play_pause_and_resume_but_nothing_else_is_shared
+CAUGHT - only the first control on a shared key can act - a_control_key_batched_with_another_shortcut_acts_in_order, a_refused_reload_by_key_explains_itself_like_the_button, a_row_too_narrow_for_its_keys_shows_them_on_hover, each_key_leaves_the_same_walk_as_its_button, one_key_can_play_pause_and_resume_but_nothing_else_is_shared, preview_keys_work_while_shift_is_down_to_run, space_after_a_click_elsewhere_still_plays, stop_and_teleport_start_blank_and_take_a_key_from_the_dialog
+CAUGHT - Shift held to run blocks the keys - preview_keys_work_while_shift_is_down_to_run
+CAUGHT - a rebound Shift key can run another control - preview_keys_work_while_shift_is_down_to_run
+CAUGHT - Play here again runs the plain key's control - preview_keys_work_while_shift_is_down_to_run
+CAUGHT - ! is not 1 while running - preview_keys_work_while_shift_is_down_to_run
+CAUGHT - Shift is ignored while stopped too - preview_keys_work_while_shift_is_down_to_run
+CAUGHT - ? is not / on a US keyboard - preview_keys_work_while_shift_is_down_to_run
+CAUGHT - another shortcut in the batch drops the controls - a_control_key_batched_with_another_shortcut_acts_in_order
+CAUGHT - a palette opened in the batch doesn't stop the controls - a_control_key_batched_with_another_shortcut_acts_in_order
+CAUGHT - R turns the copy while Reload has to wait - r_does_nothing_while_reload_is_on_offer_but_has_to_wait
+CAUGHT - a control with no free key refuses the file - a_preview_control_with_no_free_key_is_left_blank_instead_of_refusing_the_file
+CAUGHT - R reloads while placing a copy - a_control_key_batched_with_another_shortcut_acts_in_order, r_turns_a_copy_being_placed_and_otherwise_reloads_an_edited_map
+CAUGHT - R never reloads - a_control_key_batched_with_another_shortcut_acts_in_order, each_key_leaves_the_same_walk_as_its_button, r_does_nothing_while_reload_is_on_offer_but_has_to_wait, r_turns_a_copy_being_placed_and_otherwise_reloads_an_edited_map
+CAUGHT - any two Preview controls may share a key - one_key_can_play_pause_and_resume_but_nothing_else_is_shared, older_files_keep_keys_that_preview_controls_now_use_by_default
+CAUGHT - any action may be blank - one_key_can_play_pause_and_resume_but_nothing_else_is_shared
+CAUGHT - Backspace does nothing - rebinding_reload_moves_its_key_and_its_hint
+CAUGHT - the hint ignores the alternate key - rebinding_reload_moves_its_key_and_its_hint, older_files_keep_keys_that_preview_controls_now_use_by_default
+CAUGHT - keys always sit beside the buttons - a_row_too_narrow_for_its_keys_shows_them_on_hover
+CAUGHT - no hover hint in a narrow row - a_row_too_narrow_for_its_keys_shows_them_on_hover
+CAUGHT - Play here's default key is Space - a_row_too_narrow_for_its_keys_shows_them_on_hover, each_key_leaves_the_same_walk_as_its_button, preview_keys_work_while_shift_is_down_to_run, older_files_keep_keys_that_preview_controls_now_use_by_default, preview_controls_start_with_the_owners_keys_and_leave_movement_its_own
+CAUGHT - a new default rejects an older file - older_files_keep_keys_that_preview_controls_now_use_by_default
+missed: 0

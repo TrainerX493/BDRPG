@@ -1,0 +1,61 @@
+M1 the surface is not a related object
+    ->
+    diagnoses::tests::surfaces_treads_and_parallel_portals_never_alias_matching_floor_ids
+    workspace::diagnostics::custom_surface_tests::custom_cause_inspects_and_frames_its_own_map_local_surface_without_writes
+    workspace::diagnostics::custom_surface_tests::the_row_menu_outlines_and_frames_the_surface_it_names
+M2 a missing surface frames the diagnosed problem
+    ->
+    workspace::diagnostics::custom_surface_tests::custom_cause_inspects_and_frames_its_own_map_local_surface_without_writes
+M3 plain Inspect always frames
+    ->
+    workspace::diagnostics::custom_surface_tests::custom_cause_inspects_and_frames_its_own_map_local_surface_without_writes
+    workspace::diagnostics::custom_surface_tests::the_row_menu_outlines_and_frames_the_surface_it_names
+    workspace::diagnostics::tests::rows_reveal_the_inspector_and_shared_markers_cycle_without_stealing_brush_strokes
+M4 Inspect and frame leaves a visible view alone
+    ->
+    workspace::diagnostics::custom_surface_tests::custom_cause_inspects_and_frames_its_own_map_local_surface_without_writes
+    workspace::diagnostics::custom_surface_tests::the_row_menu_outlines_and_frames_the_surface_it_names
+M5 floors get the framing choice too
+    ->
+    workspace::diagnostics::custom_surface_tests::custom_cause_inspects_and_frames_its_own_map_local_surface_without_writes
+M6 offscreen surfaces are not brought into view
+    ->
+    workspace::diagnostics::custom_surface_tests::custom_cause_inspects_and_frames_its_own_map_local_surface_without_writes
+M7 bounds ignore the map's subdivisions
+    ->
+    inspect::tests::custom_surfaces_have_their_own_fractional_bounds_and_identity
+    workspace::diagnostics::custom_surface_tests::custom_cause_inspects_and_frames_its_own_map_local_surface_without_writes
+M8 bounds snap to whole cells
+    ->
+    inspect::tests::custom_surfaces_have_their_own_fractional_bounds_and_identity
+    workspace::diagnostics::custom_surface_tests::custom_cause_inspects_and_frames_its_own_map_local_surface_without_writes
+    workspace::diagnostics::custom_surface_tests::the_row_menu_outlines_and_frames_the_surface_it_names
+M9 the surface shows another elevation
+    ->
+    inspect::tests::custom_surfaces_have_their_own_fractional_bounds_and_identity
+    workspace::diagnostics::custom_surface_tests::custom_cause_inspects_and_frames_its_own_map_local_surface_without_writes
+M10 the Inspector names it a Tile Space
+    ->
+    workspace::diagnostics::custom_surface_tests::custom_cause_inspects_and_frames_its_own_map_local_surface_without_writes
+    workspace::diagnostics::custom_surface_tests::the_row_menu_outlines_and_frames_the_surface_it_names
+    workspace::inventory::custom_surface_inspection_does_not_imply_an_outliner_row
+    workspace::inventory::custom_surface_inspector_uses_authored_bounds_and_its_own_id
+M11 Find says the surface is a hidden row
+    ->
+    workspace::inventory::custom_surface_inspection_does_not_imply_an_outliner_row
+M12 the Inspector swaps x and z in the subgrid bounds
+    ->
+    workspace::diagnostics::custom_surface_tests::the_row_menu_outlines_and_frames_the_surface_it_names
+    workspace::inventory::custom_surface_inspector_uses_authored_bounds_and_its_own_id
+M13 the map shows no outline
+    ->
+    workspace::diagnostics::custom_surface_tests::the_row_menu_outlines_and_frames_the_surface_it_names
+M14 the blocked path decides whether to move the view
+    ->
+    workspace::diagnostics::custom_surface_tests::inspect_brings_a_surface_into_view_even_when_the_blocked_path_already_is
+M15 only the near corner counts as in view
+    ->
+    workspace::diagnostics::custom_surface_tests::inspect_brings_a_surface_into_view_even_when_the_blocked_path_already_is
+M16 only the far corner counts as in view
+    ->
+    workspace::diagnostics::custom_surface_tests::inspect_brings_a_surface_into_view_even_when_the_blocked_path_already_is

@@ -1,10 +1,12 @@
 //! Only the active map owns projected rows, badges and an optional graph.
+#[cfg(test)]
+mod custom_surface_tests;
 mod overlays;
 #[cfg(test)]
 mod tests;
 
 use super::inventory::{allowed, clicked};
-use crate::canvas::Inspection;
+use crate::canvas::{Inspection, View};
 use crate::diagnoses::{self, Kind, Row};
 use crate::inspect::Target;
 use crate::Editor;
@@ -152,6 +154,18 @@ impl Diagnostics {
         self.reveal = true;
     }
 
+    fn select_and_frame(
+        &mut self,
+        index: usize,
+        action: Action,
+        session: &Session,
+        inspection: &mut Inspection,
+        drawn: Option<(Rect, View)>,
+    ) -> Option<FrameRequest> {
+        self.select(index, action.related(), session, inspection);
+        frame_request(&self.rows[index], action, session.map().dungeon(), drawn)
+    }
+
     fn controls(&mut self, ui: &mut Ui, map: &Dungeon, picking: bool) -> bool {
         super::header(ui, "Diagnostics", |ui| {
             ui.menu_button("Overlays", |ui| {
@@ -215,10 +229,67 @@ pub(super) fn describe(ui: &mut Ui, row: &Row) {
     }
 }
 
+#[derive(Clone, Copy)]
 enum Action {
     Inspect,
-    Related(Target),
+    Related { target: Target, frame: bool },
     Frame,
+}
+
+impl Action {
+    fn related(self) -> Option<Target> {
+        match self {
+            Self::Related { target, .. } => Some(target),
+            _ => None,
+        }
+    }
+}
+
+// The shown label and the action it hands to Diagnostics are one value. Keep
+// the ordinary Inspect behavior and add an explicit framing choice only for a
+// related custom surface.
+fn related_menu_items(target: Target, map: &Dungeon) -> impl Iterator<Item = (String, Action)> {
+    let name = target.name(map);
+    let inspect = (
+        format!("Inspect {name}"),
+        Action::Related {
+            target,
+            frame: false,
+        },
+    );
+    let frame = matches!(target, Target::CustomSurface(_)).then(|| {
+        (
+            format!("Inspect and frame {name}"),
+            Action::Related {
+                target,
+                frame: true,
+            },
+        )
+    });
+    std::iter::once(inspect).chain(frame)
+}
+
+#[derive(Debug, PartialEq)]
+enum FrameRequest {
+    Selection(Rect),
+    Map,
+}
+
+fn frame_request(
+    row: &Row,
+    action: Action,
+    map: &Dungeon,
+    drawn: Option<(Rect, View)>,
+) -> Option<FrameRequest> {
+    let Some(bounds) = selected_bounds(row, action.related(), map) else {
+        return matches!(action, Action::Frame).then_some(FrameRequest::Map);
+    };
+    let offscreen = drawn.is_some_and(|(frame, view)| {
+        !frame.contains(view.to_screen(frame, bounds.min))
+            || !frame.contains(view.to_screen(frame, bounds.max))
+    });
+    (offscreen || matches!(action, Action::Frame | Action::Related { frame: true, .. }))
+        .then_some(FrameRequest::Selection(bounds))
 }
 
 pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
@@ -281,9 +352,11 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
                             ui.close();
                         }
                         for &target in row.target.iter().chain(&row.related) {
-                            if clicked(&ui.button(format!("Inspect {}", target.name(map)))) {
-                                action = Some((i, Action::Related(target)));
-                                ui.close();
+                            for (label, related_action) in related_menu_items(target, map) {
+                                if clicked(&ui.button(label)) {
+                                    action = Some((i, related_action));
+                                    ui.close();
+                                }
                             }
                         }
                     });
@@ -297,34 +370,32 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
         editor.inventory.get_or_insert_default();
         let canvas = &mut editor.canvas;
         if let Some((index, action)) = action {
-            let related = if let Action::Related(target) = action {
-                Some(target)
-            } else {
-                None
-            };
-            let d = &mut canvas.diagnostics;
-            d.select(index, related, &editor.session, &mut canvas.inspection);
-            let row = &d.rows[index];
-            let map = editor.session.map().dungeon();
-            let bounds = related
-                .and_then(|t| t.bounds(map))
-                .or_else(|| bounds(row, map));
-            if let Some(bounds) = bounds {
-                let offscreen = canvas.drawn.is_some_and(|(frame, view)| {
-                    !frame.contains(view.to_screen(frame, bounds.min))
-                        || !frame.contains(view.to_screen(frame, bounds.max))
-                });
-                if offscreen || matches!(action, Action::Frame) {
-                    canvas.frame_selection(bounds);
-                }
-            } else if matches!(action, Action::Frame) {
-                canvas.frame_map();
+            match canvas.diagnostics.select_and_frame(
+                index,
+                action,
+                &editor.session,
+                &mut canvas.inspection,
+                canvas.drawn,
+            ) {
+                Some(FrameRequest::Selection(bounds)) => canvas.frame_selection(bounds),
+                Some(FrameRequest::Map) => canvas.frame_map(),
+                None => {}
             }
         } else {
             canvas.inspection.set_picking(true);
             canvas.inspection.reveal = true;
         }
         ui.ctx().request_repaint();
+    }
+}
+
+fn selected_bounds(row: &Row, related: Option<Target>, map: &Dungeon) -> Option<Rect> {
+    // A missing custom surface must not frame the diagnosed floor or route instead.
+    match related {
+        Some(target @ Target::CustomSurface(_)) => target.bounds(map),
+        _ => related
+            .and_then(|target| target.bounds(map))
+            .or_else(|| bounds(row, map)),
     }
 }
 

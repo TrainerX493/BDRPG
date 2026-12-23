@@ -1,0 +1,43 @@
+   Compiling bdrpg v0.1.0 (/root/.cache/bdrpg/worktrees/review-i228-r1-master)
+   Compiling bdrpg-editor v0.1.0 (/root/.cache/bdrpg/worktrees/review-i228-r1-master/desktop)
+   Compiling editor-model v0.1.0 (/root/.cache/bdrpg/worktrees/review-i228-r1-master/crates/editor-model)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 26.40s
+     Running unittests src/main.rs (/root/.cache/bdrpg/review-i228-target/debug/build/bdrpg-editor/4bb9b81730c665fe/out/bdrpg_editor-4bb9b81730c665fe)
+
+running 1 test
+PROBE2 1280x720@1 range=false mapw=695.0 Fl=72 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=75 Se=75 INSPECT=54
+PROBE2 1280x720@1 range=true mapw=695.0 Fl=72 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=75 Se=75 INSPECT=54
+PROBE2 1280x800@1 range=false mapw=695.0 Fl=72 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=75 Se=75 INSPECT=54
+PROBE2 1280x800@1 range=true mapw=695.0 Fl=72 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=75 Se=75 INSPECT=54
+PROBE2 1366x768@1 range=false mapw=767.8 Fl=54 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=54 Se=75 INSPECT=54
+PROBE2 1366x768@1 range=true mapw=767.8 Fl=54 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=54 Se=75 INSPECT=54
+PROBE2 1440x900@1 range=false mapw=830.0 Fl=54 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=54 Se=54 INSPECT=54
+PROBE2 1440x900@1 range=true mapw=830.0 Fl=54 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=54 Se=72 INSPECT=54
+PROBE2 1536x864@1 range=false mapw=911.0 Fl=54 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=54 Se=54 INSPECT=54
+PROBE2 1536x864@1 range=true mapw=911.0 Fl=54 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=54 Se=54 INSPECT=54
+PROBE2 1600x900@1 range=false mapw=965.0 Fl=54 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=54 Se=54 INSPECT=54
+PROBE2 1600x900@1 range=true mapw=965.0 Fl=54 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=54 Se=54 INSPECT=54
+PROBE2 1680x1050@1 range=false mapw=1032.8 Fl=54 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=54 Se=54 INSPECT=54
+PROBE2 1680x1050@1 range=true mapw=1032.8 Fl=54 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=54 Se=54 INSPECT=54
+PROBE2 1920x1080@1 range=false mapw=1235.0 Fl=54 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=54 Se=54 INSPECT=54
+PROBE2 1920x1080@1 range=true mapw=1235.0 Fl=54 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=54 Se=54 INSPECT=54
+PROBE2 1920x1080@1.25 range=false mapw=911.2 Fl=54.40625 Er=54.40625 Wa=54.40625 Do=54.40625 Op=54.40625 Cl=54.40625 Fi=54.40625 Se=54.40625 INSPECT=54.40625
+PROBE2 1920x1080@1.25 range=true mapw=911.2 Fl=54.40625 Er=54.40625 Wa=54.40625 Do=54.40625 Op=54.40625 Cl=54.40625 Fi=54.40625 Se=54.40625 INSPECT=54.40625
+PROBE2 1920x1080@1.5 range=false mapw=694.7 Fl=72 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=75 Se=75 INSPECT=54
+PROBE2 1920x1080@1.5 range=true mapw=694.7 Fl=72 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=75 Se=75 INSPECT=54
+PROBE2 1366x768@1.5 range=false mapw=383.3 Fl=93 Er=75 Wa=75 Do=75 Op=75 Cl=75 Fi=96 Se=96 INSPECT=68.65625
+PROBE2 1366x768@1.5 range=true mapw=383.3 Fl=93 Er=75 Wa=75 Do=75 Op=75 Cl=75 Fi=96 Se=96 INSPECT=68.65625
+PROBE2 1920x1200@1.5 range=false mapw=694.7 Fl=72 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=75 Se=75 INSPECT=54
+PROBE2 1920x1200@1.5 range=true mapw=694.7 Fl=72 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=75 Se=75 INSPECT=54
+PROBE2 2560x1440@1.5 range=false mapw=1054.7 Fl=54 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=54 Se=54 INSPECT=54
+PROBE2 2560x1440@1.5 range=true mapw=1054.7 Fl=54 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=54 Se=54 INSPECT=54
+PROBE2 2560x1600@2 range=false mapw=695.2 Fl=72 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=75 Se=75 INSPECT=54
+PROBE2 2560x1600@2 range=true mapw=695.2 Fl=72 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=75 Se=75 INSPECT=54
+PROBE2 2880x1800@2 range=false mapw=830.2 Fl=54 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=54 Se=54 INSPECT=54
+PROBE2 2880x1800@2 range=true mapw=830.2 Fl=54 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=54 Se=72 INSPECT=54
+PROBE2 3840x2160@2 range=false mapw=1235.2 Fl=54 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=54 Se=54 INSPECT=54
+PROBE2 3840x2160@2 range=true mapw=1235.2 Fl=54 Er=54 Wa=54 Do=54 Op=54 Cl=54 Fi=54 Se=54 INSPECT=54
+test workspace::tests::map_view::review_probe_common_sizes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 402 filtered out; finished in 2.05s
+
