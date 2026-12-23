@@ -1,10 +1,10 @@
-{"ms": 5181627, "event": "capture", "name": "0-start", "sha256": "c85dd9a4c7fa77f3e32c5859c7c534bed7ec24c496ece1909b9afb1b75d05d93"}
-{"ms": 5181635, "event": "move", "at": [1024, 764]}
-{"ms": 5182825, "event": "key", "key": "Space"}
-{"ms": 5184356, "event": "capture", "name": "1-start", "sha256": "22f57ee81de3d9cd26e2100b984d9d54dc55ac9075bac457265390d5935d8cf4"}
-{"ms": 5184388, "event": "key", "key": "Up"}
-{"ms": 5186362, "event": "capture", "name": "2-beside-the-ramp", "sha256": "6773d27c8c46deb5d77ef57b61d3e0296ef25e1f61202094173971b1578ee662"}
-{"ms": 5186390, "event": "key", "key": "Left"}
-{"ms": 5188225, "event": "capture", "name": "3-west", "sha256": "f7c1b656c312b6286feae5be5a2f4b24291caa2b01028ec236794dbd4ff14e1d"}
-{"ms": 5188249, "event": "key", "key": "Up"}
-{"ms": 5190212, "event": "capture", "name": "4-after-up", "sha256": "2fe19bb92852ea73586aa477301accb1d83a22421c7e93372cde44b929778d9a"}
+{"ms": 4721019, "event": "capture", "name": "0-start", "sha256": "c85dd9a4c7fa77f3e32c5859c7c534bed7ec24c496ece1909b9afb1b75d05d93"}
+{"ms": 4721031, "event": "move", "at": [1024, 764]}
+{"ms": 4722550, "event": "key", "key": "Space"}
+{"ms": 4724088, "event": "capture", "name": "1-start", "sha256": "22f57ee81de3d9cd26e2100b984d9d54dc55ac9075bac457265390d5935d8cf4"}
+{"ms": 4724109, "event": "key", "key": "Up"}
+{"ms": 4726018, "event": "capture", "name": "2-beside-the-ramp", "sha256": "6773d27c8c46deb5d77ef57b61d3e0296ef25e1f61202094173971b1578ee662"}
+{"ms": 4726038, "event": "key", "key": "Left"}
+{"ms": 4728026, "event": "capture", "name": "3-west", "sha256": "f7c1b656c312b6286feae5be5a2f4b24291caa2b01028ec236794dbd4ff14e1d"}
+{"ms": 4728042, "event": "key", "key": "Up"}
+{"ms": 4729858, "event": "capture", "name": "4-after-up", "sha256": "2fe19bb92852ea73586aa477301accb1d83a22421c7e93372cde44b929778d9a"}

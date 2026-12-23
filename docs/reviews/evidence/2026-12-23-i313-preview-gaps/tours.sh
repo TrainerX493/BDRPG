@@ -8,6 +8,6 @@ mkdir -p "$out"
 for side in before after; do
     for theme in dark light; do
         echo "$bin/editor-$side $abbey $fixtures/abbey-tour.json $out/abbey-$side-$theme $theme 1"
-        echo "$bin/editor-$side $culvert $fixtures/bridge-current-tour.json $out/culvert-$side-$theme $theme 1"
+        echo "$bin/editor-$side $culvert $fixtures/bridge-tour.json $out/culvert-$side-$theme $theme 1"
     done
 done | xargs -P 4 -L 1 bash "$tour"

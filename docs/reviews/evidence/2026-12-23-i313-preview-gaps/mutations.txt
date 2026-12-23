@@ -9,7 +9,6 @@ a floor level with the higher one counts: caught by stepped_fronts_belong_only_t
 only the lower floor's column counts: caught by stepped_fronts_belong_only_to_unambiguous_ordinary_rises
 only the higher floor's column counts: caught by stepped_fronts_belong_only_to_unambiguous_ordinary_rises
 nearer floors don't count beside ramps: caught by preview::scene::ramp_fronts::tests::only_one_floor_within_a_step_closes_a_ramps_side
-a marked stair's face gets a front: caught by stepped_fronts_belong_only_to_unambiguous_ordinary_rises
 a ramp gets a step's front: caught by stepped_fronts_belong_only_to_unambiguous_ordinary_rises
 a flank next to a second ramp is drawn twice: caught by preview::scene::ramp_fronts::tests::a_ramp_is_closed_down_or_up_to_the_floors_beside_it
 crossing floors aren't split: caught by preview::scene::ramp_fronts::tests::a_ramp_is_closed_down_or_up_to_the_floors_beside_it, preview::scene::ramp_fronts::tests::only_one_floor_within_a_step_closes_a_ramps_side
