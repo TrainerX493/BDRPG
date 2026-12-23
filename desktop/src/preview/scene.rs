@@ -10,14 +10,14 @@ use pitch::Pitch;
 use std::ops::Range;
 
 const VOID: Color32 = Color32::from_rgb(28, 33, 43);
-const WALL: Color32 = Color32::from_rgb(197, 170, 139);
-const EXTERIOR: Color32 = Color32::from_rgb(165, 153, 139);
-const DOOR: Color32 = Color32::from_rgb(239, 162, 72);
-const TREAD: Color32 = Color32::from_rgb(228, 204, 158);
-const RISER: Color32 = Color32::from_rgb(172, 145, 108);
+const WALL: Color32 = Color32::from_rgb(166, 180, 200);
+const EXTERIOR: Color32 = Color32::from_rgb(143, 159, 178);
+const DOOR: Color32 = Color32::from_rgb(236, 185, 91);
+const TREAD: Color32 = Color32::from_rgb(100, 197, 189);
+const RISER: Color32 = Color32::from_rgb(76, 164, 161);
 const FLOOR: [Color32; 2] = [
-    Color32::from_rgb(120, 109, 94),
-    Color32::from_rgb(138, 125, 106),
+    Color32::from_rgb(86, 105, 126),
+    Color32::from_rgb(103, 123, 145),
 ];
 
 #[cfg(test)]
