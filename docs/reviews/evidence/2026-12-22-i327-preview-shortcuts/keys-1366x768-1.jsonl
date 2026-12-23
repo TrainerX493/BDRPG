@@ -1,25 +1,25 @@
-{"ms": 5993390, "event": "start", "program": "sway"}
-{"ms": 5993445, "event": "start", "program": "editor-after"}
-{"ms": 5995163, "event": "click", "point": "outliner", "at": [100, 61]}
-{"ms": 5996008, "event": "click", "point": "tile", "at": [75, 143]}
-{"ms": 5997787, "event": "capture", "name": "0-stopped", "sha256": "d94b734e78d2f5535cf4402a28ff97dfc1c376ab84b85510c029e356f906e842"}
-{"ms": 5997795, "event": "key", "key": "Space", "ctrl": false, "shift": false}
-{"ms": 5999108, "event": "capture", "name": "1-play", "sha256": "0c117ebe06a03ba6e036ff340d02f7cc1ad11a86696fd8b36865508167536b32"}
-{"ms": 5999117, "event": "key", "key": "Space", "ctrl": false, "shift": false}
-{"ms": 6000225, "event": "capture", "name": "2-pause", "sha256": "69957827378cd9461f8a2b645d4b6c877775e06cc5bb57ae9888d102e24c4ae7"}
-{"ms": 6000238, "event": "key", "key": "T", "ctrl": false, "shift": false}
-{"ms": 6001326, "event": "capture", "name": "3-teleport", "sha256": "0af83092cbd5fd60b4b5dc2fa6c5d98829fab5478cbcaac3a0ff215d22d184d7"}
-{"ms": 6001334, "event": "key", "key": "Space", "ctrl": false, "shift": false}
-{"ms": 6002420, "event": "capture", "name": "4-resume", "sha256": "526130f23f5897f897935e681e1dc3af4abdd108323d3c8250e343b382943106"}
-{"ms": 6002429, "event": "key", "key": "F", "ctrl": true, "shift": false}
-{"ms": 6002985, "event": "click", "point": "hole", "at": [608, 395]}
-{"ms": 6004703, "event": "capture", "name": "5-edited", "sha256": "9d51060473d11e48ac03918a9eda97e5ff446d5335b09f9b55bb0ec984483931"}
-{"ms": 6004711, "event": "key", "key": "R", "ctrl": false, "shift": false}
-{"ms": 6005935, "event": "capture", "name": "6-reload", "sha256": "6006ca7d414d40067c1287ca70ec3591645d7e6d0d3c72f96cc18689bebfcd7c"}
-{"ms": 6005943, "event": "key", "key": "K", "ctrl": false, "shift": false}
-{"ms": 6007022, "event": "capture", "name": "7-stop", "sha256": "f2c1acb1540d26b8466fb8a0232890d43fd2e498c3d6d6052695269e712de985"}
-{"ms": 6007031, "event": "key", "key": "Space", "ctrl": false, "shift": true}
-{"ms": 6008298, "event": "capture", "name": "8-play-here", "sha256": "6006ca7d414d40067c1287ca70ec3591645d7e6d0d3c72f96cc18689bebfcd7c"}
-{"ms": 6008308, "event": "key", "key": "K", "ctrl": false, "shift": false}
-{"ms": 6009439, "event": "capture", "name": "9-stop", "sha256": "f2c1acb1540d26b8466fb8a0232890d43fd2e498c3d6d6052695269e712de985"}
-{"ms": 6009449, "event": "saved project", "unchanged": true}
+{"ms": 8032174, "event": "start", "program": "sway"}
+{"ms": 8032230, "event": "start", "program": "editor-after"}
+{"ms": 8034096, "event": "click", "point": "outliner", "at": [100, 61]}
+{"ms": 8034983, "event": "click", "point": "tile", "at": [75, 143]}
+{"ms": 8036515, "event": "capture", "name": "0-stopped", "sha256": "d94b734e78d2f5535cf4402a28ff97dfc1c376ab84b85510c029e356f906e842"}
+{"ms": 8036523, "event": "key", "key": "Space", "ctrl": false, "shift": false}
+{"ms": 8037712, "event": "capture", "name": "1-play", "sha256": "0c117ebe06a03ba6e036ff340d02f7cc1ad11a86696fd8b36865508167536b32"}
+{"ms": 8037733, "event": "key", "key": "Space", "ctrl": false, "shift": false}
+{"ms": 8039009, "event": "capture", "name": "2-pause", "sha256": "69957827378cd9461f8a2b645d4b6c877775e06cc5bb57ae9888d102e24c4ae7"}
+{"ms": 8039018, "event": "key", "key": "T", "ctrl": false, "shift": false}
+{"ms": 8040084, "event": "capture", "name": "3-teleport", "sha256": "0af83092cbd5fd60b4b5dc2fa6c5d98829fab5478cbcaac3a0ff215d22d184d7"}
+{"ms": 8040093, "event": "key", "key": "Space", "ctrl": false, "shift": false}
+{"ms": 8041234, "event": "capture", "name": "4-resume", "sha256": "526130f23f5897f897935e681e1dc3af4abdd108323d3c8250e343b382943106"}
+{"ms": 8041242, "event": "key", "key": "F", "ctrl": true, "shift": false}
+{"ms": 8041783, "event": "click", "point": "hole", "at": [608, 395]}
+{"ms": 8043492, "event": "capture", "name": "5-edited", "sha256": "9d51060473d11e48ac03918a9eda97e5ff446d5335b09f9b55bb0ec984483931"}
+{"ms": 8043501, "event": "key", "key": "R", "ctrl": false, "shift": false}
+{"ms": 8044579, "event": "capture", "name": "6-reload", "sha256": "6006ca7d414d40067c1287ca70ec3591645d7e6d0d3c72f96cc18689bebfcd7c"}
+{"ms": 8044587, "event": "key", "key": "K", "ctrl": false, "shift": false}
+{"ms": 8045707, "event": "capture", "name": "7-stop", "sha256": "f2c1acb1540d26b8466fb8a0232890d43fd2e498c3d6d6052695269e712de985"}
+{"ms": 8045716, "event": "key", "key": "Space", "ctrl": false, "shift": true}
+{"ms": 8046853, "event": "capture", "name": "8-play-here", "sha256": "6006ca7d414d40067c1287ca70ec3591645d7e6d0d3c72f96cc18689bebfcd7c"}
+{"ms": 8046862, "event": "key", "key": "K", "ctrl": false, "shift": false}
+{"ms": 8047988, "event": "capture", "name": "9-stop", "sha256": "f2c1acb1540d26b8466fb8a0232890d43fd2e498c3d6d6052695269e712de985"}
+{"ms": 8047997, "event": "saved project", "unchanged": true}
