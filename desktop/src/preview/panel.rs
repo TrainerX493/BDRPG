@@ -328,11 +328,10 @@ fn paused_view() -> egui::Id {
 }
 
 fn ctrl_click(input: &egui::InputState) -> bool {
-    let ctrl = |m: egui::Modifiers| m.ctrl || m.command;
-    ctrl(input.modifiers)
-        || input.events.iter().any(|event| {
-            matches!(event, egui::Event::PointerButton { modifiers, .. } if ctrl(*modifiers))
-        })
+    input.events.iter().any(|event| {
+        matches!(event, egui::Event::PointerButton { modifiers, .. }
+            if modifiers.ctrl || modifiers.command)
+    })
 }
 
 fn look_offsets(mode: LookMode, size: egui::Vec2, delta: egui::Vec2) -> (f64, f64) {
