@@ -1,8 +1,8 @@
 {
   "title": "Preview keeps playing on focus loss, plays on Reload and resumes on a click",
   "base": "13e4bbc",
-  "after": "3ba09f7",
-  "createdAt": "2026-12-23T01:33:37.511609+00:00",
+  "after": "09cff3d",
+  "createdAt": "2026-12-23T01:45:50.905438+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
@@ -12,10 +12,10 @@
       "note": "Up held, then another window takes focus mid-step. Before: paused partway. After: still playing, the step finished (whole window, 1280x720 at scale 1).",
       "before": "before/switched-away.png",
       "after": "after/switched-away.png",
-      "beforeSHA256": "7c3aaf8d97113770d57c0f89f67e54ad5e21cc6fb084d443914f42aff2022aa6",
+      "beforeSHA256": "41de1fc376ba67e4abf67b019deca5cd9bef88b3623e9a202c74df9119c7ee13",
       "afterSHA256": "2153a3a1f96bb97684bf2f44e96a32a05cecbee080a7a96eba633eea4a3acb83",
       "identical": false,
-      "changedPercent": 1.38,
+      "changedPercent": 1.2,
       "diff": "diff/switched-away.png"
     },
     {
@@ -24,10 +24,10 @@
       "note": "Back in the editor, Up let go and pressed once. Before: still paused at #20. After: one step on, to #30 (whole window, 1366x768 at scale 1.5).",
       "before": "before/back-and-pressed-again.png",
       "after": "after/back-and-pressed-again.png",
-      "beforeSHA256": "2796d3d8672ff551d43b8beaea6e2676caf88696f38ebb94bc14dfbedb369d29",
+      "beforeSHA256": "208d832ec5135c8306de3a7f3f2315d079cc5dcce8388d40ee7445e59c660685",
       "afterSHA256": "19e81d79c57ce45e8039834729a617ec7d476d48595cc227ec2eaabe2985792b",
       "identical": false,
-      "changedPercent": 6.41,
+      "changedPercent": 6.57,
       "diff": "diff/back-and-pressed-again.png"
     },
     {
@@ -36,10 +36,10 @@
       "note": "Paused mid-step, then one click inside the view. Before: nothing. After: playing, and the step finished (whole window, 1280x720 at scale 1.5).",
       "before": "before/click-in-the-view.png",
       "after": "after/click-in-the-view.png",
-      "beforeSHA256": "63ea3edbdeda517a4c4fd73519698198792212af95fb2bde00fc5b99d2680057",
+      "beforeSHA256": "887da35ad3694a8663aef0ba768d50d8b5c97c1f2893857b310edaccd443ac57",
       "afterSHA256": "3aff2aab475120a261a3c78d48839c60a719330efaf67bfbcefe18b907934952",
       "identical": false,
-      "changedPercent": 1.78,
+      "changedPercent": 1.67,
       "diff": "diff/click-in-the-view.png"
     },
     {
