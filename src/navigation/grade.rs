@@ -1,5 +1,5 @@
 //! Physical finishes for ordinary neighbors. A ramp never adds a link.
-use super::{Block, Link, LinkId, Point, Traversal};
+use super::{Block, Link, LinkId, Point, Travel, Traversal};
 use crate::dungeon::{Dungeon, NodeId};
 use crate::metrics::Dimensions;
 use crate::spatial::{Cell, Side};
@@ -282,8 +282,13 @@ pub(super) fn step_risers(
             let key = LinkId::Neighbor(from, to);
             let back = ascent.opposite();
             let (axis, sign) = axis_and_sign(ascent);
-            if traversal[&key] != Traversal::Walk
-                || traversal[&LinkId::Neighbor(to, from)] != Traversal::Walk
+            // A step with a door on it keeps its front even where the climb is
+            // blocked, often by the door's own head: the doorway shows the gap.
+            let clear = |key| {
+                traversal[&key] == Traversal::Walk || matches!(links[&key].travel, Travel::Door(_))
+            };
+            if !clear(key)
+                || !clear(LinkId::Neighbor(to, from))
                 || smooth(ramps, links[&key])
                 || profiles.varies_on_face(from, axis)
                 || profiles.varies_on_face(to, axis)

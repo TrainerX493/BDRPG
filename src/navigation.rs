@@ -431,7 +431,6 @@ impl Dungeon {
                     links.insert(LinkId::Neighbor(from, to), Link { from, to, travel });
                     joined = true;
                     if next.level > cell.level
-                        && travel == Travel::Walk
                         && [boundary, other]
                             .into_iter()
                             .flatten()
@@ -802,7 +801,8 @@ impl CompiledMap {
         )
     }
 
-    /// Faces for displaying clear ordinary steps, in meters. Not extra collision solids.
+    /// Faces for displaying clear ordinary steps, and any step with a door on it,
+    /// in meters. Not extra collision solids.
     pub fn step_risers(&self) -> &[Block] {
         &self.step_risers
     }

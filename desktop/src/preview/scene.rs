@@ -4,6 +4,7 @@ use bdrpg::navigation::{Block, CompiledMap, LinkId, Ramp, StairFlight};
 
 mod grade_walls;
 mod pitch;
+mod ramp_fronts;
 use bdrpg::spatial::Side;
 use bevy_egui::egui::{Color32, ColorImage};
 use pitch::Pitch;
@@ -127,6 +128,9 @@ pub(super) fn render_look(
     for &front in map.step_risers() {
         frame.draw(front, RISER);
     }
+    ramp_fronts::draw(map, eye, reach, |block, profile| {
+        frame.project(block, Material::Other(RISER), Some(profile));
+    });
     for run in map.smooth_runs() {
         let plane = Plane::ramp(run);
         let cell = map.floors()[&run.from];

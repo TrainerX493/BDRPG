@@ -486,7 +486,7 @@ fn boundary(kind: BoundaryKind) -> Boundary {
 }
 
 #[test]
-fn stepped_fronts_belong_only_to_clear_unambiguous_ordinary_rises() {
+fn stepped_fronts_belong_only_to_doors_and_clear_unambiguous_ordinary_rises() {
     let front = |z, low, high| bdrpg::navigation::Block {
         min: [0., low, z],
         max: [2., high, z],
@@ -498,7 +498,7 @@ fn stepped_fronts_belong_only_to_clear_unambiguous_ordinary_rises() {
     for edit in [
         Edit::SetBoundary(A, Side::North, boundary(BoundaryKind::Opening)),
         Edit::SetBoundary(B, Side::South, boundary(BoundaryKind::Opening)),
-        Edit::SetBoundary(B, Side::South, boundary(BoundaryKind::Door)),
+        Edit::SetBoundary(A, Side::North, boundary(BoundaryKind::Wall)),
         Edit::SetSmoothUphill(A, true),
     ] {
         assert_eq!(
@@ -508,6 +508,31 @@ fn stepped_fronts_belong_only_to_clear_unambiguous_ordinary_rises() {
                 .step_risers(),
             &[second],
             "{edit:?}"
+        );
+    }
+    // A door on either floor keeps the front (#313), and so does one whose head
+    // is too low to climb through.
+    let ordinary = Traversal::Walk;
+    for (rise, floor, side, clear) in [
+        (15, A, Side::North, true),
+        (15, B, Side::South, true),
+        (40, B, Side::South, true),
+        (40, A, Side::North, false),
+    ] {
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(A, cell(0, 2, 0)),
+                Edit::Paint(B, cell(0, 1, rise)),
+                Edit::SetBoundary(floor, side, boundary(BoundaryKind::Door)),
+            ])
+            .unwrap()
+            .compile();
+        let verdict = map.traversal(LinkId::Neighbor(A, B)).unwrap();
+        assert_eq!(*verdict == ordinary, clear, "{rise} {side:?}: {verdict:?}");
+        assert_eq!(
+            map.step_risers(),
+            &[front(4., 0., f64::from(rise) * 0.025)],
+            "{rise} {side:?}"
         );
     }
     let extra = NodeId(14);
