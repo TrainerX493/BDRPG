@@ -138,7 +138,11 @@ impl CameraHeight {
 fn show_hint(response: &Response, align: RectAlign, text: &str) {
     let mut hint = egui::Tooltip::for_enabled(response);
     hint.popup = hint.popup.align(align);
-    hint.show(|ui| ui.label(text));
+    hint.show(|ui| {
+        // At UI scale 1.5 a longer line has no room there, and egui would put it over the menu.
+        ui.set_max_width(240.);
+        ui.label(text)
+    });
 }
 
 /// The walk's status, with the eye's elevation on the map at its right to compare with the marks

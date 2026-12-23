@@ -285,6 +285,30 @@ fn the_click_that_closes_the_camera_menu_still_switches_tabs() {
     assert_eq!(h.state().session.map_id(), second);
 }
 
+#[test]
+fn camera_menu_hints_leave_its_numbers_in_view_at_a_large_ui_scale() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness_at(corridor(root.path(), Some(NodeId(8))), 1.5);
+    h.get_by_label("Play").click();
+    h.run();
+    h.get_by_label("Preview").click();
+    h.run();
+    let title = "Camera height above the floor";
+    let (low, high) = ("Low · 0.30 (0.75 m)", "High · 0.66 (1.65 m)");
+    for (hovered, hint) in [
+        (title, "On the same scale as wall marks"),
+        (low, "Show more floor directly ahead."),
+        (high, "The map's own eye height."),
+    ] {
+        h.get_by_label(hovered).hover();
+        h.run_steps(20);
+        let hint = h.get_by_label_contains(hint).rect();
+        for other in [title, low, high, "0.75 m"] {
+            assert!(!hint.intersects(h.get_by_label(other).rect()), "{hovered}");
+        }
+    }
+}
+
 fn stroke(session: &mut Session, tool: editor_model::Tool, cell: (i64, i64)) {
     session.tool = tool;
     session.begin_stroke((cell.0 as f32 + 0.5, cell.1 as f32 + 0.5));
