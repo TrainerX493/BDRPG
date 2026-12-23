@@ -165,12 +165,12 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
 
     egui::CentralPanel::no_frame().show(root, |ui| {
         let before = editor.session.elevation;
-        let controls = egui::Panel::top("tool_options")
+        let (controls, layers_menu) = egui::Panel::top("tool_options")
             .show(ui, |ui| {
                 tabs::show(ui, editor);
                 let controls = tool_options(ui, editor, requested_exact);
-                compare::bar(ui, editor, controls.elevation);
-                controls
+                let layers_menu = compare::bar(ui, editor, controls.elevation);
+                (controls, layers_menu)
             })
             .inner;
         // The Inspector is drawn earlier, but these two edits depend on the
@@ -179,7 +179,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             edit.apply(ui.ctx(), editor);
         }
         egui::CentralPanel::no_frame().show(ui, |ui| {
-            if camera_menu {
+            if camera_menu || layers_menu {
                 // The menu lies over the map, so the click that closes it doesn't edit. Set only now,
                 // because the tabs, Inspector and Diagnostics still take that click.
                 editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());

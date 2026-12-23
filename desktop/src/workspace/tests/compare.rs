@@ -968,3 +968,54 @@ fn comparison_number_keys_step_by_one_cell_tick_or_band() {
     assert!(h.query_by_label("Band elevation").is_none());
     unchanged(&h, "dismiss Layers");
 }
+
+#[test]
+fn the_click_that_closes_layers_leaves_the_map_alone() {
+    let root = tempfile::tempdir().unwrap();
+    let mut editor = editor(root.path());
+    let settings = crate::compare::Settings::new(REFERENCE);
+    editor
+        .canvas
+        .comparisons
+        .start(&editor.session, settings)
+        .unwrap();
+    let mut h = harness_for(editor);
+    let empty = world(&h, -2.5, 5.5);
+    let primary = |pressed| egui::Event::PointerButton {
+        pos: empty,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    };
+    let click = [
+        egui::Event::PointerMoved(empty),
+        primary(true),
+        primary(false),
+    ];
+    // In one update, and with the release in a later one.
+    for split in [false, true] {
+        let revision = h.state().session.revision();
+        h.get_by_label("Layers").click();
+        h.run();
+        assert!(h.query_by_label("Legend").is_some());
+        if split {
+            h.input_mut().events.extend(click[..2].to_vec());
+            h.run();
+            h.input_mut().events.extend(click[2..].to_vec());
+        } else {
+            h.input_mut().events.extend(click.to_vec());
+        }
+        h.run();
+        assert!(h.query_by_label("Legend").is_none());
+        assert_eq!(h.state().session.revision(), revision, "split: {split}");
+        assert!(h.state().session.stroke().is_none());
+    }
+    let revision = h.state().session.revision();
+    h.input_mut().events.extend(click);
+    h.run();
+    assert_ne!(
+        h.state().session.revision(),
+        revision,
+        "the next click paints"
+    );
+}
