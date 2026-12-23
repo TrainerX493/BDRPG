@@ -18,9 +18,10 @@ for side in before after; do
         echo "$side $strata strata@$side-$scale $steps --scale $scale"
         echo "$side $culvert culvert@$side-$scale $steps --scale $scale"
     done
-    for map in 1 2 3 4 5; do
+    for map in 1 2 3 4 5 6 7 8; do
         echo "$side $doors door@$side-map$map $steps -- --map $map"
     done
+    echo "$side $doors corridor@$side-map9 $steps -- --map 9"
 done > "$out/cases"
 echo "after $strata standard@after-1 --size 1366x768" >> "$out/cases"
 echo "after $strata standard@after-1.5 --size 1366x768 --scale 1.5" >> "$out/cases"

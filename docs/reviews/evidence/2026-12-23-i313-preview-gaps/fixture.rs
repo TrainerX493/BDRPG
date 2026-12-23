@@ -1,14 +1,16 @@
 //! Writes the project in fixture/: copy this file to examples/, then
 //! cargo run --example fixture -- NEW_DIR
 //!
-//! Four maps with a door in the middle of a step, three tiles wide, and one with a step up to the
-//! foot of a ramp as wide as the room. The player starts on the lower floor, facing the door or the
-//! ramp. Auto Wall is on.
+//! Maps 1 to 4 have a door in the middle of a step, three tiles wide. Map 5 has a step up to the
+//! foot of a ramp as wide as the room. Maps 6 to 8 have a painted wall or an opening in place of
+//! the door. In map 9 a ramp climbs between a higher floor with painted walls
+//! and a lower one with openings. The player starts on the lower floor, facing north. Auto Wall is
+//! on.
 use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
 use bdrpg::project::Project;
 use bdrpg::spatial::{Cell, Side};
 
-fn map(rise: i16, on_upper: bool) -> Result<Dungeon, String> {
+fn map(rise: i16, on_upper: bool, kind: BoundaryKind) -> Result<Dungeon, String> {
     let mut edits = vec![Edit::SetExteriorWalls(true)];
     for z in 0..6 {
         for x in 0..3 {
@@ -17,16 +19,16 @@ fn map(rise: i16, on_upper: bool) -> Result<Dungeon, String> {
             edits.push(Edit::Paint(id, Cell::new(x, z, level)));
         }
     }
-    let door = Boundary {
+    let boundary = Boundary {
         id: BoundaryId(1),
-        kind: BoundaryKind::Door,
+        kind,
     };
     let (floor, side) = if on_upper {
         (7, Side::South)
     } else {
         (12, Side::North)
     };
-    edits.push(Edit::SetBoundary(NodeId(floor), side, door));
+    edits.push(Edit::SetBoundary(NodeId(floor), side, boundary));
     edits.push(Edit::SetStart(Some(NodeId(22))));
     Dungeon::default()
         .edited(&edits)
@@ -51,17 +53,55 @@ fn step_before_ramp() -> Result<Dungeon, String> {
         .map_err(|e| format!("{e:?}"))
 }
 
+/// A ramp from 0 to 0.4 in the middle column. The west column is at 0.6 with a wall on each tile
+/// facing the ramp, and the east one at 0 with openings.
+fn corridor() -> Result<Dungeon, String> {
+    let mut edits = vec![Edit::SetExteriorWalls(true)];
+    for (z, level) in [4, 4, 2, 0, 0].into_iter().enumerate() {
+        for (x, level) in [6, level, 0].into_iter().enumerate() {
+            let id = NodeId((z * 5 + x + 1) as u64);
+            edits.push(Edit::Paint(id, Cell::new(x as i32, z as i32, level)));
+            if x == 1 {
+                edits.push(Edit::SetSmoothUphill(id, z == 2 || z == 3));
+                continue;
+            }
+            let (side, kind) = if x == 0 {
+                (Side::East, BoundaryKind::Wall)
+            } else {
+                (Side::West, BoundaryKind::Opening)
+            };
+            let id = (id, BoundaryId(id.0));
+            edits.push(Edit::SetBoundary(id.0, side, Boundary { id: id.1, kind }));
+        }
+    }
+    edits.push(Edit::SetStart(Some(NodeId(22))));
+    Dungeon::default()
+        .edited(&edits)
+        .map_err(|e| format!("{e:?}"))
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut project = Project::default();
-    for (name, rise, on_upper) in [
-        ("Door on the upper floor, 0.4", 4, true),
-        ("Door on the lower floor, 0.4", 4, false),
-        ("Door on the upper floor, 0.2", 2, true),
-        ("Door on the upper floor, 1.0", 10, true),
-    ] {
-        project.add_map(name.into(), map(rise, on_upper)?)?;
+    use BoundaryKind::{Door, Opening, Wall};
+    let four = [
+        ("Door on the upper floor, 0.4", 4, true, Door),
+        ("Door on the lower floor, 0.4", 4, false, Door),
+        ("Door on the upper floor, 0.2", 2, true, Door),
+        ("Door on the upper floor, 1.0", 10, true, Door),
+    ];
+    let more = [
+        ("Wall on the upper floor, 0.4", 4, true, Wall),
+        ("Wall on the lower floor, 0.4", 4, false, Wall),
+        ("Opening on the upper floor, 0.4", 4, true, Opening),
+    ];
+    for (name, rise, on_upper, kind) in four {
+        project.add_map(name.into(), map(rise, on_upper, kind)?)?;
     }
     project.add_map("Step before a ramp".into(), step_before_ramp()?)?;
+    for (name, rise, on_upper, kind) in more {
+        project.add_map(name.into(), map(rise, on_upper, kind)?)?;
+    }
+    project.add_map("Ramp with walls and openings".into(), corridor()?)?;
     let out = std::env::args_os().nth(1).ok_or("Usage: fixture NEW_DIR")?;
     if let Some(warning) = project.create_graded_copy(std::path::Path::new(&out))?.1 {
         return Err(warning.into());

@@ -17,6 +17,8 @@ CASES = {
                 "4-east-from-38", *UP(1), "Left", *UP(1), "5-north-from-157", TURN, TURN, "6-south-from-157", *UP(1),
                 TURN, "7-west-from-39"],
     # Test maps: start two cells in front of a door in the middle of a step.
+    "corridor": ["1-foot", *UP(1), "2-on-the-ramp", *UP(1), "3-halfway", TURN, "4-east", "Left", "Left", "5-west",
+                 TURN, *UP(1), "6-top"],
     "door": ["1-two-cells-away", *UP(1), "2-in-front", *UP(1), "3-after-up"],
 }
 

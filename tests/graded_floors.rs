@@ -486,7 +486,7 @@ fn boundary(kind: BoundaryKind) -> Boundary {
 }
 
 #[test]
-fn stepped_fronts_belong_only_to_doors_and_clear_unambiguous_ordinary_rises() {
+fn stepped_fronts_belong_only_to_unambiguous_ordinary_rises() {
     let front = |z, low, high| bdrpg::navigation::Block {
         min: [0., low, z],
         max: [2., high, z],
@@ -495,21 +495,58 @@ fn stepped_fronts_belong_only_to_doors_and_clear_unambiguous_ordinary_rises() {
     let second = front(2., 0.15, 0.3);
     let base = three_floors();
     assert_eq!(base.compile().step_risers(), &[first, second]);
-    for edit in [
-        Edit::SetBoundary(A, Side::North, boundary(BoundaryKind::Opening)),
-        Edit::SetBoundary(B, Side::South, boundary(BoundaryKind::Opening)),
-        Edit::SetBoundary(A, Side::North, boundary(BoundaryKind::Wall)),
-        Edit::SetSmoothUphill(A, true),
-    ] {
-        assert_eq!(
-            base.edited(std::slice::from_ref(&edit))
-                .unwrap()
-                .compile()
-                .step_risers(),
-            &[second],
-            "{edit:?}"
-        );
+    // The ramp itself has none.
+    let ramp = base.edited(&[Edit::SetSmoothUphill(A, true)]).unwrap();
+    assert_eq!(ramp.compile().step_risers(), &[second]);
+    // An opening or a wall on either floor keeps the front, and a wall still
+    // keeps the floors apart.
+    for kind in [BoundaryKind::Opening, BoundaryKind::Wall] {
+        for (floor, side) in [(A, Side::North), (B, Side::South)] {
+            let edit = Edit::SetBoundary(floor, side, boundary(kind));
+            let map = base.edited(&[edit]).unwrap().compile();
+            assert_eq!(map.step_risers(), &[first, second], "{kind:?} {side:?}");
+            let wall = kind == BoundaryKind::Wall;
+            for pair in [(A, B), (B, A)] {
+                assert_eq!(map.walled_steps().contains(&pair), wall);
+                let link = LinkId::Neighbor(pair.0, pair.1);
+                assert_eq!(map.links().contains_key(&link), !wall);
+            }
+            assert_eq!(map.walled_steps().len(), if wall { 2 } else { 0 });
+        }
     }
+    // Below a wall, as below nothing: up to 0.7, and with one floor on each side.
+    let walled = |edits: &[Edit]| {
+        let wall = Edit::SetBoundary(B, Side::South, boundary(BoundaryKind::Wall));
+        let map = Dungeon::default()
+            .edited(&[Edit::Paint(A, cell(0, 2, 0)), edits[0].clone(), wall])
+            .unwrap()
+            .edited(&edits[1..])
+            .unwrap()
+            .compile();
+        map.step_risers().to_vec()
+    };
+    let b = |tenths| Edit::Paint(B, cell(0, 1, tenths));
+    let other = NodeId(14);
+    assert_eq!(walled(&[b(70)]), [front(4., 0., 1.75)]);
+    assert_eq!(walled(&[b(71)]), []);
+    assert_eq!(walled(&[b(0)]), []);
+    // A second floor on either side leaves none, linked or with a wall of its own.
+    let low = Edit::Paint(other, cell(0, 1, -40));
+    assert_eq!(walled(&[b(60), low]), []);
+    let low = [
+        Edit::Paint(other, cell(0, 1, -40)),
+        Edit::SetBoundary(
+            other,
+            Side::South,
+            Boundary {
+                id: BoundaryId(8),
+                kind: BoundaryKind::Wall,
+            },
+        ),
+    ];
+    assert_eq!(walled(&[b(60), low[0].clone(), low[1].clone()]), []);
+    let near = Edit::Paint(other, cell(0, 2, 65));
+    assert_eq!(walled(&[b(60), near]), []);
     // A door on either floor keeps the front (#313), and so does one whose head
     // is too low to climb through.
     let ordinary = Traversal::Walk;
@@ -545,7 +582,7 @@ fn stepped_fronts_belong_only_to_doors_and_clear_unambiguous_ordinary_rises() {
         // An opening on the other floor's face.
         (
             Some(Edit::SetBoundary(B, Side::South, facing)),
-            vec![second],
+            vec![first, second],
         ),
         // A second floor above the upper one.
         (Some(Edit::Paint(NodeId(14), cell(0, 1, 60))), vec![]),

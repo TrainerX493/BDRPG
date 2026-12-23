@@ -1,15 +1,14 @@
 //! Presentation only: the upright faces along the open sides of a ramp, where it
-//! is higher or lower than the linked floor beside it.
-use super::grade_walls::{boundary, flanks, neighbor, sloped_floors, Rises};
+//! is higher or lower than the floor beside it.
+use super::grade_walls::{flanks, neighbor, sloped_floors, Rises};
 use super::{Plane, Profile};
-use bdrpg::dungeon::{BoundaryKind, NodeId};
+use bdrpg::dungeon::NodeId;
 use bdrpg::navigation::{Block, CompiledMap, LinkId};
 use bdrpg::spatial::{Cell, Side};
 
 /// Draw the faces within reach of the eye, in meters. Like the front of a step,
-/// each joins two linked floors, even if the walk between them is blocked: no
-/// wall stands there, and neither side has a second linked floor. An authored
-/// opening stays open.
+/// each joins two floors close enough to step between, even if a wall stands
+/// there or the walk is blocked. Neither side has a second floor like that.
 pub(super) fn draw(
     map: &CompiledMap,
     eye: [f64; 3],
@@ -33,12 +32,7 @@ pub(super) fn draw(
                 _ => [0.; 2],
             };
             let beside = map.floors()[&other];
-            let open =
-                |cell: Cell, side| boundary(map, cell.edge(side)) == Some(BoundaryKind::Opening);
-            if only_neighbor(map, other, side.opposite()) != Some(id)
-                || open(cell, side)
-                || open(beside, side.opposite())
-            {
+            if only_neighbor(map, other, side.opposite()) != Some(id) {
                 continue;
             }
             faces(
@@ -53,18 +47,31 @@ pub(super) fn draw(
     }
 }
 
-/// The floor linked across this side, if there is exactly one.
+/// The floor linked across this side, or else the one that only a wall keeps
+/// apart, if there is exactly one.
 fn only_neighbor(map: &CompiledMap, id: NodeId, side: Side) -> Option<NodeId> {
     let column = neighbor(map.floors()[&id], side)?;
-    let mut found = map
+    let there = |to: &NodeId| {
+        let cell = map.floors()[to];
+        (cell.x, cell.z) == column
+    };
+    let ends = [NodeId(0), NodeId(u64::MAX)];
+    let [first, last] = ends.map(|to| LinkId::Neighbor(id, to));
+    let mut linked = map
         .links()
-        .range(LinkId::Neighbor(id, NodeId(0))..=LinkId::Neighbor(id, NodeId(u64::MAX)))
+        .range(first..=last)
         .map(|(_, link)| link.to)
-        .filter(|to| {
-            let cell = map.floors()[to];
-            (cell.x, cell.z) == column
-        });
-    found.next().filter(|_| found.next().is_none())
+        .filter(there);
+    if let Some(found) = linked.next() {
+        return linked.next().is_none().then_some(found);
+    }
+    let [first, last] = ends.map(|to| (id, to));
+    let mut walled = map
+        .walled_steps()
+        .range(first..=last)
+        .map(|&(_, to)| to)
+        .filter(there);
+    walled.next().filter(|_| walled.next().is_none())
 }
 
 fn faces(
@@ -276,7 +283,7 @@ mod tests {
     }
 
     #[test]
-    fn only_a_floor_you_can_step_to_closes_a_ramps_side() {
+    fn only_one_floor_within_a_step_closes_a_ramps_side() {
         let base = beside_a_ramp(Side::North, Side::West, [0, 20, 60]);
         let side = |id: NodeId, side, kind| {
             let id = (id, BoundaryId(id.0));
@@ -287,9 +294,13 @@ mod tests {
         // cross, and half of the last. Each face has its own elevation.
         assert_eq!(count(&[]), 5);
         for (id, face) in [(RAMP[1], Side::West), (BESIDE[1], Side::East)] {
-            assert_eq!(count(&[side(id, face, BoundaryKind::Door)]), 5);
-            assert_eq!(count(&[side(id, face, BoundaryKind::Wall)]), 2);
-            assert_eq!(count(&[side(id, face, BoundaryKind::Opening)]), 2);
+            for kind in [
+                BoundaryKind::Door,
+                BoundaryKind::Wall,
+                BoundaryKind::Opening,
+            ] {
+                assert_eq!(count(&[side(id, face, kind)]), 5, "{kind:?} {face:?}");
+            }
         }
         // Out of reach above or below, as under a bridge, or nothing there.
         for tenths in [-80, 110] {
@@ -312,6 +323,24 @@ mod tests {
             count(&[Edit::Move(BESIDE[2], low), Edit::Paint(NodeId(7), under)]),
             4
         );
+        // With walls all along the side, the same places are closed.
+        let walls = BESIDE.map(|id| side(id, Side::East, BoundaryKind::Wall));
+        let map = base.edited(&walls).unwrap().compile();
+        assert!(!map
+            .links()
+            .contains_key(&LinkId::Neighbor(RAMP[1], BESIDE[1])));
+        assert_eq!(map.ramps().len(), 2);
+        assert_closed(&map, 2, 10., &[[RAMP[1], BESIDE[1]]]);
+        // A second floor behind the wall leaves the gap to neither.
+        let mut above = base.floors()[&BESIDE[1]];
+        above.level = Elevation::from_tenths(95).unwrap();
+        let id = NodeId(7);
+        let more = [
+            walls[1].clone(),
+            Edit::Paint(id, above),
+            side(id, Side::East, BoundaryKind::Wall),
+        ];
+        assert_eq!(count(&more), 2);
     }
 
     #[test]
@@ -343,7 +372,7 @@ mod tests {
     }
 
     #[test]
-    fn no_background_shows_beside_a_ramp_or_below_a_door_on_a_step() {
+    fn no_background_shows_beside_a_ramp_or_on_a_step() {
         let size = [344, 194];
         let look = |map: &CompiledMap, eye, yaw, pitch| {
             let image = render_look(map, eye, yaw, pitch, size, size);
@@ -366,20 +395,16 @@ mod tests {
             edits.extend_from_slice(extra);
             Dungeon::default().edited(&edits).unwrap().compile()
         };
-        let door = |id, side| {
-            let kind = BoundaryKind::Door;
-            Edit::SetBoundary(
-                NodeId(id),
-                side,
-                Boundary {
-                    id: BoundaryId(1),
-                    kind,
-                },
-            )
+        let side = |id, side, kind| {
+            let id = (NodeId(id), BoundaryId(1));
+            Edit::SetBoundary(id.0, side, Boundary { id: id.1, kind })
         };
+        let door = |id, face| side(id, face, BoundaryKind::Door);
         for map in [
             wide(&[door(5, Side::South)]),
             wide(&[door(8, Side::North)]),
+            wide(&[side(5, Side::South, BoundaryKind::Wall)]),
+            wide(&[side(5, Side::South, BoundaryKind::Opening)]),
             // The middle of the step as a ramp: lower than the floors at its top,
             // higher than those at its foot.
             wide(&[Edit::SetSmoothUphill(NodeId(8), true)]),

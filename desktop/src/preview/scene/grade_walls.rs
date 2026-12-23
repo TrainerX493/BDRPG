@@ -405,7 +405,7 @@ pub(super) fn neighbor(cell: Cell, side: Side) -> Option<(i32, i32)> {
     cell.neighbor(side).map(|other| (other.x, other.z))
 }
 
-pub(super) fn boundary(map: &CompiledMap, edge: Edge) -> Option<BoundaryKind> {
+fn boundary(map: &CompiledMap, edge: Edge) -> Option<BoundaryKind> {
     let plans = map.boundaries();
     let index = plans.binary_search_by_key(&edge, |plan| plan.edge).ok()?;
     Some(plans[index].boundary.kind)

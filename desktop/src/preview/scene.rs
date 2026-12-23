@@ -2000,9 +2000,11 @@ mod tests {
             };
             let open = floors.edited(&[Edit::Open(NodeId(1), side)]).unwrap();
             for reverse in [false, true] {
-                assert_ne!(view(&floors, 0.075, reverse), VOID);
-                assert_eq!(view(&floors, -0.01, reverse), VOID);
-                assert_eq!(view(&open, 0.075, reverse), VOID);
+                // An opening there changes nothing (#313).
+                for map in [&floors, &open] {
+                    assert_ne!(view(map, 0.075, reverse), VOID);
+                    assert_eq!(view(map, -0.01, reverse), VOID);
+                }
             }
         }
     }

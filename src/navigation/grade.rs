@@ -1,5 +1,6 @@
 //! Physical finishes for ordinary neighbors. A ramp never adds a link.
 use super::{Block, Link, LinkId, Point, Travel, Traversal};
+use crate::chunked::Chunked;
 use crate::dungeon::{Dungeon, NodeId};
 use crate::metrics::Dimensions;
 use crate::spatial::{Cell, Side};
@@ -169,6 +170,32 @@ fn unique_on_face(
         == 1
 }
 
+/// Whether one floor stands behind a wall on this side, and no other floor
+/// joins it there.
+fn only_walled(
+    floors: &Chunked<NodeId, Cell>,
+    links: &BTreeMap<LinkId, Link>,
+    walled: &BTreeSet<(NodeId, NodeId)>,
+    from: NodeId,
+    side: Side,
+) -> bool {
+    let there = |to: &NodeId| direction(floors[&from], floors[to]) == Some(side);
+    !outgoing(links, from).any(|to| there(&to))
+        && walled
+            .range((from, NodeId(0))..=(from, NodeId(u64::MAX)))
+            .filter(|(_, to)| there(to))
+            .count()
+            == 1
+}
+
+/// Neighbors at different heights that are close enough for an ordinary step.
+pub(super) struct Steps<'a> {
+    /// From the lower floor to the higher one, linked or walled.
+    pub faces: Vec<(NodeId, NodeId, Side)>,
+    /// Those that a wall keeps from being linked, in both directions.
+    pub walled: &'a BTreeSet<(NodeId, NodeId)>,
+}
+
 type LegacyFaces = BTreeSet<(NodeId, u8)>;
 
 pub(super) fn legacy_faces(dungeon: &Dungeon) -> LegacyFaces {
@@ -271,7 +298,7 @@ pub(super) fn step_risers(
     ramps: &BTreeMap<NodeId, Ramp>,
     legacy_faces: &LegacyFaces,
     profiles: &super::profile::Profiles,
-    candidates: Vec<(NodeId, NodeId, Side)>,
+    steps: Steps<'_>,
 ) -> Vec<Block> {
     let dimensions = dungeon.dimensions();
     let subdivisions = dungeon.layout().subdivisions();
@@ -280,7 +307,9 @@ pub(super) fn step_risers(
         .values()
         .flat_map(|ramp| [ramp.from, ramp.to])
         .collect();
-    candidates
+    let walled = steps.walled;
+    steps
+        .faces
         .into_iter()
         .filter_map(|(from, to, ascent)| {
             let key = LinkId::Neighbor(from, to);
@@ -290,18 +319,27 @@ pub(super) fn step_risers(
             // one with a door on it, often blocked by the door's own head, and one
             // at the end of a ramp, where most climbs are too high for the body.
             let beside_ramp = ramped.contains(&from) || ramped.contains(&to);
+            // A wall leaves no link at all, but stands on its own floor and may
+            // show the gap below it.
+            let wall = walled.contains(&(from, to));
             let clear = |key| {
                 beside_ramp
                     || traversal[&key] == Traversal::Walk
                     || matches!(links[&key].travel, Travel::Door(_))
             };
-            if !clear(key)
-                || !clear(LinkId::Neighbor(to, from))
-                || smooth(ramps, links[&key])
+            let shown = if wall {
+                only_walled(floors, links, walled, from, ascent)
+                    && only_walled(floors, links, walled, to, back)
+            } else {
+                clear(key)
+                    && clear(LinkId::Neighbor(to, from))
+                    && !smooth(ramps, links[&key])
+                    && unique_on_face(dungeon, links, from, ascent)
+                    && unique_on_face(dungeon, links, to, back)
+            };
+            if !shown
                 || profiles.varies_on_face(from, axis)
                 || profiles.varies_on_face(to, axis)
-                || !unique_on_face(dungeon, links, from, ascent)
-                || !unique_on_face(dungeon, links, to, back)
                 || legacy_faces.contains(&(from, ascent.heading().index()))
                 || legacy_faces.contains(&(to, back.heading().index()))
             {
