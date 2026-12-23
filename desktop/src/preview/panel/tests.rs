@@ -259,10 +259,58 @@ fn only_a_different_map_or_project_ends_play() {
     let mut fresh = corridor(second.path(), Some(NodeId(10))).session;
     assert!(fresh.open_map(h.state().session.map_id()));
     assert_eq!(fresh.revision(), h.state().session.revision());
-    h.state_mut().play.lower_camera = false;
+    h.state_mut().play.camera_height = super::CameraHeight::Custom(1.);
     h.state_mut().replace_session(fresh);
     assert!(!h.state().play.active());
-    assert!(h.state().play.lower_camera, "back to the default view");
+    let height = h.state().play.camera_height;
+    assert_eq!(
+        height,
+        super::CameraHeight::High,
+        "back to the default view"
+    );
+}
+
+#[test]
+fn the_click_that_closes_the_camera_menu_still_switches_tabs() {
+    let root = tempfile::tempdir().unwrap();
+    let mut e = corridor(root.path(), Some(NodeId(8)));
+    let [first, second] = [1, 2].map(bdrpg::project::MapId);
+    e.open_from_list(second);
+    e.open_from_list(first);
+    let mut h = harness_at(e, 1.); // Wide enough that the menu leaves the tab in view.
+    h.get_by_label("Play").click();
+    h.run();
+    h.get_by_label("Preview").click();
+    h.run();
+    h.get_by_label("Camera height above the floor");
+    h.get_by_label("2 · Annex").click();
+    h.run();
+    assert!(h.query_by_label("Camera height above the floor").is_none());
+    assert_eq!(h.state().session.map_id(), second);
+}
+
+#[test]
+fn camera_menu_hints_leave_its_numbers_in_view_at_a_large_ui_scale() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness_at(corridor(root.path(), Some(NodeId(8))), 1.5);
+    h.get_by_label("Play").click();
+    h.run();
+    h.get_by_label("Preview").click();
+    h.run();
+    let title = "Camera height above the floor";
+    let (low, high) = ("Low · 0.30 (0.75 m)", "High · 0.50 (1.25 m)");
+    for (hovered, hint) in [
+        (title, "On the same scale as wall marks"),
+        (low, "Show more floor directly ahead."),
+        (high, "Level with the 1.00 mark"),
+    ] {
+        h.get_by_label(hovered).hover();
+        h.run_steps(20);
+        let hint = h.get_by_label_contains(hint).rect();
+        for other in [title, low, high, "1.25 m"] {
+            assert!(!hint.intersects(h.get_by_label(other).rect()), "{hovered}");
+        }
+    }
 }
 
 fn stroke(session: &mut Session, tool: editor_model::Tool, cell: (i64, i64)) {
@@ -1119,7 +1167,7 @@ fn teleport_snaps_a_frozen_run_or_turn_to_the_committed_heading() {
             yaw,
         };
         let shown = super::Pose {
-            eye: [1., 0.75, 3.], // The default lower camera.
+            eye: [1., 1.25, 3.], // The default High camera.
             ..expected
         };
         for button in ["Teleport", "Resume"] {

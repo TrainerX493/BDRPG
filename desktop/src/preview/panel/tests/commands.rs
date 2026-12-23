@@ -1,5 +1,6 @@
 //! Keys for the Preview controls (#327).
 use super::*;
+use crate::preview::panel::camera_height::CameraHeight;
 use crate::preview::panel::look_preferences::LookMode;
 use crate::shortcuts::Keymap;
 use bevy_egui::egui::{Event, Modifiers};
@@ -200,7 +201,7 @@ fn a_disabled_or_missing_control_ignores_its_key() {
     }
     assert_eq!(state(&h), paused);
     let play = &h.state().play;
-    assert!(play.lower_camera && play.speed == 1.);
+    assert!(play.camera_height == CameraHeight::High && play.speed == 1.);
     assert_eq!(play.look_preferences.mode, LookMode::Limited);
 }
 
@@ -219,7 +220,7 @@ fn preview_keys_wait_for_text_fields_dialogs_menus_strokes_and_the_palette() {
         tap(&mut h, key);
     }
     assert_eq!(state(&h), None);
-    assert!(h.state().play.lower_camera);
+    assert_eq!(h.state().play.camera_height, CameraHeight::High);
     tap(&mut h, Key::Escape);
     assert!(!h.ctx.egui_wants_keyboard_input());
 
@@ -445,7 +446,7 @@ fn preview_keys_work_while_shift_is_down_to_run() {
     h.run();
     chord(&mut h, shift, Key::R);
     assert_eq!(state(&h).unwrap().3, 0);
-    assert!(!h.state().play.lower_camera);
+    assert_eq!(h.state().play.camera_height, CameraHeight::Low);
 
     // So does one whose control is off screen now: Shift+K never stops the walk.
     let root = tempfile::tempdir().unwrap();
@@ -624,6 +625,65 @@ fn one_key_can_play_pause_and_resume_but_nothing_else_is_shared() {
 }
 
 #[test]
+fn preview_keys_wait_while_a_height_is_typed() {
+    for paused in [false, true] {
+        let root = tempfile::tempdir().unwrap();
+        let mut e = corridor(root.path(), Some(NodeId(8)));
+        let _config = with_keys(&mut e, "Preview lower camera=4\nPreview stop=0\n");
+        let mut h = harness(e);
+        tap(&mut h, Key::Space);
+        if paused {
+            tap(&mut h, Key::Space);
+        }
+        // Reload is on screen, so R and / have something to do too.
+        stroke(&mut h.state_mut().session, Tool::Floor, (5, 0));
+        h.run();
+        let walk = state(&h);
+        assert_eq!(walk.unwrap().0, !paused);
+
+        h.get_by_label("Preview").click();
+        h.run();
+        h.get_by_label("1.25 m"); // Beside the number, which starts at High.
+        let number = h
+            .get_all_by_role(egui::accesskit::Role::SpinButton)
+            .find(|n| n.value().as_deref() == Some("0.50"))
+            .unwrap();
+        number.click();
+        h.run();
+        for (key, text) in [
+            (Key::Num0, "0"),
+            (Key::Period, "."),
+            (Key::Num4, "4"),
+            (Key::Space, " "),
+            (Key::R, "r"),
+            (Key::Slash, "/"),
+        ] {
+            h.event(Event::Text(text.into()));
+            tap(&mut h, key);
+            assert_eq!(state(&h), walk, "{text}");
+        }
+        for _ in 0..3 {
+            tap(&mut h, Key::Backspace);
+        }
+        tap(&mut h, Key::Enter);
+        let typed = CameraHeight::Custom(1.);
+        assert_eq!(h.state().play.camera_height, typed);
+        // The menu is still open, so the keys still wait.
+        for key in [Key::Space, Key::R, Key::Slash, Key::Num0, Key::Num4] {
+            tap(&mut h, key);
+        }
+        assert_eq!((state(&h), h.state().play.camera_height), (walk, typed));
+        tap(&mut h, Key::Escape);
+        tap(&mut h, Key::Space);
+        assert_eq!(
+            state(&h).unwrap().0,
+            paused,
+            "the closed menu gives them back"
+        );
+    }
+}
+
+#[test]
 fn view_keys_step_through_the_camera_and_menu_choices() {
     let root = tempfile::tempdir().unwrap();
     let mut e = corridor(root.path(), Some(NodeId(8)));
@@ -631,9 +691,15 @@ fn view_keys_step_through_the_camera_and_menu_choices() {
     let mut h = harness(e);
     tap(&mut h, Key::Space);
     let walk = state(&h);
-    for lower in [false, true] {
+    for height in [CameraHeight::Low, CameraHeight::High] {
         tap(&mut h, Key::L);
-        assert_eq!(h.state().play.lower_camera, lower);
+        assert_eq!(h.state().play.camera_height, height);
+    }
+    // From a typed height it goes to Low, unless that is Low's own number.
+    for (typed, height) in [(1., CameraHeight::Low), (0.75, CameraHeight::High)] {
+        h.state_mut().play.camera_height = CameraHeight::Custom(typed);
+        tap(&mut h, Key::L);
+        assert_eq!(h.state().play.camera_height, height, "{typed}");
     }
     for speed in [1.5, 0.5, 1.] {
         tap(&mut h, Key::G);
@@ -650,7 +716,7 @@ fn view_keys_step_through_the_camera_and_menu_choices() {
 
     h.get_by_label("Preview").click();
     h.run();
-    assert!(visible(&h, "Lower camera") && visible(&h, "(L)"));
+    assert!(visible(&h, "L switches Low and High"));
     tap(&mut h, Key::Escape);
     for (menu, hint) in [
         ("Preview movement speed ·", "G picks the next one"),

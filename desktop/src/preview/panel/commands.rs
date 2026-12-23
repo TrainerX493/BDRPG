@@ -65,6 +65,7 @@ impl Playback {
         if !self.available(session, selection, command) {
             return None;
         }
+        let dimensions = self.dimensions(session);
         match (command, &mut self.walk) {
             (Command::Play, walk) => {
                 *walk = from_start(session).ok().map(|p| Walk::start(session, p));
@@ -82,7 +83,9 @@ impl Playback {
                     walk.teleport(session, player);
                 }
             }
-            (Command::LowerCamera, _) => self.lower_camera = !self.lower_camera,
+            (Command::LowerCamera, _) => {
+                self.camera_height = self.camera_height.switched(dimensions)
+            }
             (Command::Speed, _) => self.speed = after(&SPEEDS, self.speed),
             (Command::FreeLook, _) => {
                 let next = after(&LookMode::ALL, self.look_preferences.mode);
@@ -153,14 +156,14 @@ impl<'a> Hints<'a> {
 }
 
 /// A key next to its control's name, a little dimmer but still easy to read on a button.
-pub(super) fn key_text(ui: &Ui, hint: &str) -> egui::RichText {
+fn key_text(ui: &Ui, hint: &str) -> egui::RichText {
     let color = ui.visuals().widgets.inactive.text_color();
     let color = color.gamma_multiply(0.9);
     egui::RichText::new(format!("({hint})")).color(color)
 }
 
 /// Screen readers get the key as the control's shortcut instead of part of its name.
-pub(super) fn announce(response: &egui::Response, label: &str, hint: Option<&str>) {
+fn announce(response: &egui::Response, label: &str, hint: Option<&str>) {
     response.ctx.accesskit_node_builder(response.id, |node| {
         node.set_label(label);
         if let Some(hint) = hint {

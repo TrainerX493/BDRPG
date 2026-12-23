@@ -1,0 +1,13 @@
+{"ms": 2860936, "event": "start", "program": "sway"}
+{"ms": 2861001, "event": "start", "program": "editor-before"}
+{"ms": 2864674, "event": "click", "point": "play", "at": [1030, 61]}
+{"ms": 2865933, "event": "click", "point": "away", "at": [1150, 640]}
+{"ms": 2866736, "event": "capture", "name": "0-play", "sha256": "bf66e4a280a1cefe0c85d4012c1519578e75fc384d0df44db7fe763d2ff5def3"}
+{"ms": 2866753, "event": "key", "key": "F", "ctrl": true}
+{"ms": 2867371, "event": "click", "point": "empty_cell", "at": [700, 250]}
+{"ms": 2868429, "event": "capture", "name": "1-painted", "sha256": "0ecdbd38d59ddb4cf6a24525a80f20469c09842f13067f208fd881b425378f3e"}
+{"ms": 2868451, "event": "middle-", "drag_from": [600, 600], "by": [90, 60]}
+{"ms": 2870829, "event": "capture", "name": "2-panned", "sha256": "38f2f5d448edf764ce12dcd51e32db86e6256d35103a164854668a5b4a42038f"}
+{"ms": 2870840, "event": "ctrl+wheel", "steps": -40}
+{"ms": 2871760, "event": "capture", "name": "3-zoomed", "sha256": "ca6c471bd367f50e83314c9cf6a37f527adf639a135823a755760c45cbe39425"}
+{"ms": 2871773, "event": "saved project", "unchanged": true}

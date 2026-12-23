@@ -1,10 +1,12 @@
 //! One transient player on its own copy of a compiled revision. Only the camera interpolates.
 //! Map edits never move the player: Reload carries the walk to the edited revision and plays it.
+mod camera_height;
 mod commands;
 mod look_preferences;
 
+use self::camera_height::CameraHeight;
 pub(crate) use self::commands::Command;
-use self::commands::{announce, key_text, Hints};
+use self::commands::Hints;
 use self::look_preferences::{LookMode, LookPreferences};
 use super::live::{Control, Player};
 use super::{Pose, View};
@@ -23,7 +25,7 @@ pub(crate) struct Playback {
     walk: Option<Walk>,
     speed: f64,
     look_preferences: LookPreferences,
-    lower_camera: bool,
+    camera_height: CameraHeight,
     pointer: PreviewPointer,
     native_mouse_held: Option<bool>,
 }
@@ -34,7 +36,7 @@ impl Default for Playback {
             walk: None,
             speed: 1.,
             look_preferences: LookPreferences::default(),
-            lower_camera: true,
+            camera_height: CameraHeight::default(),
             pointer: PreviewPointer::default(),
             native_mouse_held: None,
         }
@@ -44,24 +46,11 @@ impl Default for Playback {
 #[derive(Clone, Copy)]
 struct CameraOptions {
     look_mode: LookMode,
-    lower: bool,
+    height: CameraHeight,
 }
 
 // The choices under View → Preview movement speed.
 const SPEEDS: [f64; 3] = [0.5, 1., 1.5];
-
-impl CameraOptions {
-    fn render_pose(self, mut pose: Pose, dimensions: Dimensions) -> Pose {
-        if self.lower {
-            let eye_above_floor = f64::from(dimensions.eye_mm) / 1000.;
-            // Keep the next flat tile's centre in a level 16:9 view, without
-            // raising an eye that is already lower or changing the walk pose.
-            let low_eye = 0.375 * dimensions.cell_meters();
-            pose.eye[1] -= (eye_above_floor - low_eye).max(0.);
-        }
-        pose
-    }
-}
 
 struct Walk {
     map: MapId,
@@ -731,7 +720,9 @@ impl Walk {
     ) {
         let now = ui.input(|i| i.time);
         self.advance(now);
-        let mut camera = options.render_pose(self.camera(now), self.compiled.dimensions());
+        let dimensions = self.compiled.dimensions();
+        let feet = self.pose.eye[1] - camera_height::eye_meters(dimensions);
+        let mut camera = options.height.view(self.camera(now), dimensions);
         let look_mode = options.look_mode;
         if !self.paused && (self.motion.is_some() || self.bump.is_some() || self.held.is_some()) {
             ui.ctx().request_repaint();
@@ -768,7 +759,7 @@ impl Walk {
             "Tile Space #{} · {:?} · r{}",
             self.player.node.0, self.player.facing, self.revision
         );
-        ui.add(Label::new(&status).truncate()).on_hover_text(status);
+        camera_height::status_line(ui, &status, camera.eye[1], feet, dimensions);
         if self.paused {
             ui.add(Label::new(paused_hint.unwrap_or("Paused")).truncate());
         } else {
@@ -806,24 +797,24 @@ impl Playback {
         self.native_mouse_held = mouse_held;
     }
 
-    pub(crate) fn camera_menu(&mut self, ui: &mut Ui, keys: &Keymap) {
-        let button = Button::new(egui::RichText::new("Preview").strong()).small();
-        let (response, _) = egui::containers::menu::MenuButton::from_button(button).ui(ui, |ui| {
-            let label = "Lower camera";
-            let hint = keys.control_hint(Command::LowerCamera);
-            let mut text = egui::Atoms::new(label);
-            if let Some(hint) = &hint {
-                text.push_right(key_text(ui, hint));
-            }
-            let choice = ui.checkbox(&mut self.lower_camera, text);
-            announce(&choice, label, hint.as_deref());
-            let choice = choice.on_hover_text("Show more floor directly ahead.");
-            if choice.changed() {
-                choice.surrender_focus();
-                ui.close();
-            }
-        });
-        response.on_hover_text("Preview options");
+    // A walk stays on its own revision, so it can differ from the open map.
+    fn dimensions(&self, session: &Session) -> Dimensions {
+        self.walk.as_ref().map_or_else(
+            || session.map().dungeon().dimensions(),
+            |walk| walk.compiled.dimensions(),
+        )
+    }
+
+    /// Returns whether the menu was open in this pass.
+    pub(crate) fn camera_menu(
+        &mut self,
+        ui: &mut Ui,
+        session: &Session,
+        keys: &Keymap,
+        number_fields: &mut Vec<egui::Id>,
+    ) -> bool {
+        let dimensions = self.dimensions(session);
+        self.camera_height.menu(ui, dimensions, keys, number_fields)
     }
 
     pub(crate) fn speed_menu(&mut self, ui: &mut Ui, keys: &Keymap) {
@@ -1073,7 +1064,7 @@ impl Playback {
             keys,
             CameraOptions {
                 look_mode: self.look_preferences.mode,
-                lower: self.lower_camera,
+                height: self.camera_height,
             },
             allow_input,
             paused_hint.as_deref(),

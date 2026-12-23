@@ -1,4 +1,4 @@
-use super::super::{CameraOptions, LookMode};
+use super::super::CameraHeight;
 use super::{playing, run_hall, Control, Editor, Player, Walk};
 use bevy::input::{
     keyboard::{Key, KeyCode, KeyboardFocusLost, KeyboardInput, NativeKey},
@@ -196,15 +196,12 @@ impl Preview {
         self.walk().view.image.as_ref().unwrap().0
     }
 
-    /// The picture without free-look: the walk's own pose, seen from the default lower camera.
+    /// The picture without free-look: the walk's own pose, seen from the default High camera.
     fn unturned(&self) -> crate::preview::Pose {
         let walk = self.walk();
-        assert!(self.editor().play.lower_camera);
-        let shown = CameraOptions {
-            look_mode: LookMode::Off,
-            lower: true,
-        }
-        .render_pose(walk.pose, walk.compiled.dimensions());
+        let height = self.editor().play.camera_height;
+        assert_eq!(height, CameraHeight::High);
+        let shown = height.view(walk.pose, walk.compiled.dimensions());
         assert!(shown.eye[1] < walk.pose.eye[1]);
         shown
     }
@@ -1908,4 +1905,130 @@ fn vertical_look_follows_the_same_eye_path_on_stairs_and_smooth_rises() {
         assert_eq!(p.node(), 2);
         assert!(p.walk().motion.is_none());
     }
+}
+
+#[test]
+fn setting_the_camera_height_leaves_the_walk_alone() {
+    let (_root, mut p) = launched();
+    let (node, pose) = (p.node(), p.walk().pose);
+    p.click("Preview");
+    p.step([]);
+    // The digits arrive with the click that opens the field, as on a slow frame.
+    let field = p.position("0.50");
+    p.pointer([
+        egui::Event::PointerMoved(field),
+        primary(field, true),
+        primary(field, false),
+        egui::Event::Text("0.4".into()),
+    ]);
+    p.step([]);
+    assert_eq!(p.editor().play.camera_height, CameraHeight::Custom(1.));
+    // Up adjusts the number instead of stepping.
+    let events = [p.up(Pressed), p.up(Released)];
+    p.step(events);
+    p.step([]);
+    assert_eq!(p.editor().play.camera_height, CameraHeight::Custom(1.025));
+    assert_eq!((p.node(), p.walk().pose), (node, pose));
+    assert!((p.rendered().eye[1] - pose.eye[1] - (1.025 - 1.65)).abs() < 1e-9);
+
+    // A click outside closes the menu, and Up walks again with the height kept.
+    let outside = p.position("Pause") + egui::vec2(0., 60.);
+    p.pointer([
+        egui::Event::PointerMoved(outside),
+        primary(outside, true),
+        primary(outside, false),
+    ]);
+    p.step([]);
+    assert!(!egui::Popup::is_any_open(&preview_context(&mut p)));
+    let events = [p.up(Pressed), p.up(Released)];
+    p.step(events);
+    p.step([]);
+    assert_ne!(p.node(), node);
+    assert_eq!(p.editor().play.camera_height, CameraHeight::Custom(1.025));
+}
+
+#[test]
+fn setting_the_camera_height_while_paused_does_not_resume() {
+    let (_root, mut p) = paused_preview();
+    let (node, pose) = (p.node(), p.walk().pose);
+    // The closing click in one update, and with the release in a later one.
+    for (split, typed, meters) in [(false, "0.6", 1.5), (true, "0.4", 1.)] {
+        p.click("Preview");
+        p.step([]);
+        let field = p.position("High · 0.50 (1.25 m)") + egui::vec2(0., 21.);
+        p.pointer([
+            egui::Event::PointerMoved(field),
+            primary(field, true),
+            primary(field, false),
+            egui::Event::Text(typed.into()),
+        ]);
+        p.step([]);
+        p.step([p.key(KeyCode::Enter, Key::Enter, Pressed)]);
+        p.step([p.key(KeyCode::Enter, Key::Enter, Released)]);
+        let height = CameraHeight::Custom(meters);
+        assert_eq!(p.editor().play.camera_height, height);
+        assert_eq!(p.playback_state(), Some((1, true)), "typing {typed}");
+
+        let at = p.image().center();
+        let click = [
+            egui::Event::PointerMoved(at),
+            primary(at, true),
+            primary(at, false),
+        ];
+        if split {
+            p.pointer(click[..2].to_vec());
+            p.pointer(click[2..].to_vec());
+        } else {
+            p.pointer(click.clone());
+        }
+        p.step([]);
+        assert!(!egui::Popup::is_any_open(&preview_context(&mut p)));
+        assert_eq!(p.playback_state(), Some((1, true)), "split {split}");
+        assert_eq!((p.node(), p.walk().pose), (node, pose));
+        assert_eq!(p.editor().play.camera_height, height);
+    }
+    let at = p.image().center();
+    p.pointer([egui::Event::PointerMoved(at), primary(at, true)]);
+    p.pointer([primary(at, false)]);
+    assert_eq!(p.playback_state(), Some((1, false)), "the next click");
+}
+
+#[test]
+fn the_click_that_closes_the_camera_menu_leaves_the_map_alone() {
+    let (_root, mut p) = launched();
+    p.app.world_mut().resource_mut::<Editor>().session.tool = editor_model::Tool::Floor;
+    let (frame, _) = p.editor().canvas.drawn.unwrap();
+    let empty = frame.left_bottom() + egui::vec2(60., -60.);
+    let click = [
+        egui::Event::PointerMoved(empty),
+        primary(empty, true),
+        primary(empty, false),
+    ];
+    // In one update, and with the release in a later one.
+    for split in [false, true] {
+        let revision = p.editor().session.revision();
+        p.click("Preview");
+        p.step([]);
+        assert!(egui::Popup::is_any_open(&preview_context(&mut p)));
+        if split {
+            p.pointer(click[..2].to_vec());
+            p.step([]);
+            p.pointer(click[2..].to_vec());
+        } else {
+            p.pointer(click.clone());
+        }
+        p.step([]);
+        p.step([]);
+        assert!(!egui::Popup::is_any_open(&preview_context(&mut p)));
+        assert_eq!(p.editor().session.revision(), revision);
+        assert!(p.editor().session.stroke().is_none());
+    }
+    let revision = p.editor().session.revision();
+    p.pointer(click);
+    p.step([]);
+    assert_ne!(
+        p.editor().session.revision(),
+        revision,
+        "the next click paints"
+    );
 }
