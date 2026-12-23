@@ -1,5 +1,5 @@
-"""Each change must fail a named test. Run from desktop/ in a disposable worktree."""
-import subprocess
+"""Each change must fail a named test. Run from desktop/ in a disposable worktree: mutate.py [M12 ...]"""
+import subprocess, sys
 H, P, W = "src/preview/panel/camera_height.rs", "src/preview/panel.rs", "src/workspace.rs"
 MUTATIONS = {
     "M1 starts High": (H, "    #[default]\n    Low,", "    Low,\n    #[default]"),
@@ -12,13 +12,17 @@ MUTATIONS = {
     "M8 the menu closes on a choice": (H, "PopupCloseBehavior::CloseOnClickOutside", "PopupCloseBehavior::CloseOnClick"),
     "M9 keys sent with the opening click are lost": (H, "            number_fields.push(ui.next_auto_id());\n", ""),
     "M10 the toolbar forgets earlier fields": (W, "                let id = spinner.next_auto_id();\n", "                editor.number_fields.clear();\n                let id = spinner.next_auto_id();\n"),
-    "M12 the closing click paints": (W, "if editor.play.camera_menu(ui, &editor.session, fields) {", "if editor.play.camera_menu(ui, &editor.session, fields) && false {"),
+    "M12 the closing click paints": (W, "            if camera_menu {", "            if camera_menu && false {"),
     "M13 Escape keeps a half-typed height": (H, "i.key_pressed(egui::Key::Escape)", "i.key_pressed(egui::Key::F35)"),
     "M14 the Eye hint measures from the eye": (P, "let feet = self.pose.eye[1] - CameraHeight::High.meters(dimensions);", "let feet = self.pose.eye[1];"),
     "M15 a preset's hint covers the next one": (H, "show_hint(&choice, RectAlign::LEFT, hint);", "show_hint(&choice, RectAlign::BOTTOM_START, hint);"),
+    "M16 the title's hint covers the presets": (H, "show_hint(&title, RectAlign::LEFT, scale);", "show_hint(&title, RectAlign::BOTTOM_START, scale);"),
+    "M17 the closing click is lost on tabs": (W, "                *camera_menu = editor.play.camera_menu(ui, &editor.session, fields);\n", "                *camera_menu = editor.play.camera_menu(ui, &editor.session, fields);\n                    if *camera_menu { editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr()); }\n"),
     "M11 the walk itself moves": (P, "        let mut camera = options.height.view(self.camera(now), dimensions);", "        self.pose = options.height.view(self.pose, dimensions);\n        let mut camera = self.pose;"),
 }
 for name, (path, old, new) in MUTATIONS.items():
+    if sys.argv[1:] and name.split()[0] not in sys.argv[1:]:
+        continue
     source = open(path).read()
     assert source.count(old) == 1, name
     try:

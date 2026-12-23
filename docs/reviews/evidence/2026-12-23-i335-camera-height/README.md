@@ -1,6 +1,6 @@
 # #335: set and read the Preview camera height
 
-Before is `master 13e4bbc`, after is `7922079` on `i335-preview-eye-height`. Both are release builds (`cargo build --release --locked`) from clean checkouts, each carrying its own commit stamp with `dirty: false`. `binaries.sha256` hashes them.
+Before is `master 5132b26`, after is `a00ff97` on `i335-preview-eye-height`. Both are release builds (`cargo build --release --locked`) from clean checkouts, each carrying its own commit stamp with `dirty: false`. `binaries.sha256` hashes them.
 
 **Fixture:** `fixture/`, written by `fixture.rs`, is a 3×3 room at elevation 0.50 with automatic walls, and a step to 0.60 and a smooth rise to 0.80 to its east. The player starts in the middle of the room facing the north wall, 2.9 m from its face. The strong line at 1.00 on that wall is the mark being measured. `abbey` is `cargo run --release --example demo_project -- abbey` (Lantern Abbey).
 
@@ -33,12 +33,10 @@ The number moves in hundredths, so 0.01 is 2.5 cm here. Limits are 0.02 (5 cm) a
 
 **Scripted tours:** `tour.sh` from the #314 evidence recorded `fixtures/abbey-tour.json` on both builds. `trace.jsonl` and all 82 frames are byte-identical, so tours keep the High view.
 
-**Mutations** (`mutate.py`, output in `mutations.txt`): 15 deliberate breakages, such as a wrong default, a wrong unit, a height past its limits, a closing click that paints and a walk that moves with the camera. Each fails a named test.
+**Mutations** (`mutate.py`, output in `mutations.txt`): 17 deliberate breakages, such as a wrong default, a wrong unit, a height past its limits, a closing click that paints and a walk that moves with the camera. Each fails a named test.
 
-**Other desktop checks at `7922079`:** `cargo fmt --check`; Clippy with `-D warnings`, default and `--features remote`; 449 tests, 455 with `remote`; `tools/verify-desktop.sh` exits 0.
+**Other desktop checks at `a00ff97`:** `cargo fmt --check`; Clippy with `-D warnings`, default and `--features remote`; 454 tests, 460 with `remote`; `tools/verify-desktop.sh` exits 0.
 
-**One rerun:** the first `input` run of the old build shared the machine with a test run, and its middle drag moved the map by a different amount. Both builds were captured again on their own and match.
-
-**Earlier run:** review R1 inspected captures of `cface0e`. The pictures at each height are the same.
+**Earlier runs:** review R1 inspected captures of `cface0e` and R1b of `7922079`, both against `master 13e4bbc`, before #338 was merged in. The pictures at each height are the same in all three.
 
 **Not shown:** the light theme, macOS, a real GPU, a narrower dock and the owner's desktop.
