@@ -30,6 +30,10 @@ ok   door-map1 0-start: the whole window is the same
 ok   door-map1 1-two-cells-away: 3444 pixels differ, 3444 are a front now, 3280 were plain background; 0 elsewhere
 ok   door-map1 2-in-front: 9332 pixels differ, 9332 are a front now, 9248 were plain background; 0 elsewhere
 ok   door-map1 3-after-up: 15316 pixels differ, 15310 are a front now, 14980 were plain background; 0 elsewhere
+ok   door-map11 0-start: the whole window is the same
+ok   door-map11 1-two-cells-away: 9996 pixels differ, 9996 are a front now, 9520 were plain background; 0 elsewhere
+ok   door-map11 2-in-front: 23578 pixels differ, 23577 are a front now, 23392 were plain background; 0 elsewhere
+ok   door-map11 3-after-up: 15316 pixels differ, 15310 are a front now, 14980 were plain background; 0 elsewhere
 ok   door-map2 0-start: the whole window is the same
 ok   door-map2 1-two-cells-away: 2100 pixels differ, 2098 are a front now, 1920 were plain background; 0 elsewhere
 ok   door-map2 2-in-front: 5658 pixels differ, 5658 are a front now, 5308 were plain background; 0 elsewhere

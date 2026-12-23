@@ -58,6 +58,10 @@ c6110e89a7155634c0a1fdfcee2a14cf4116850218132d71f0802cf36e63e44f  ./door@after-m
 9eda903d98b4266bcf89fd7cba26e507632d2be25772441c445f8198741c2e01  ./door@after-map1/1-two-cells-away.png
 092b43559d8188bfe1be374f7ed98f08537e18ed194771f6cf5749b38d5a0870  ./door@after-map1/2-in-front.png
 af74761b3f4dde03fa304b1ccc1dd269b80a2bf81d3a6bfa2f3c6427610fa719  ./door@after-map1/3-after-up.png
+a9493764854e72755bb99ec181924249d39eb0dd548abdf9e54297fd7696f2ab  ./door@after-map11/0-start.png
+9e28b1d579ef249f7d615a1fc4f3976150c99beaac48f52d3d4e285354ec4324  ./door@after-map11/1-two-cells-away.png
+2ffd98f07b93be91d289ebc00d4495f6459a2197b838513ba16249f9cc01044d  ./door@after-map11/2-in-front.png
+fdfeb201ebae83ed944b035bbed09d664f3bce9e545cb4b2b877fe648bb1eb95  ./door@after-map11/3-after-up.png
 a9faaf8d9f62eab1ce4d7e1ba49b8a80c3ac25c5600ced9765680bcdd365103e  ./door@after-map2/0-start.png
 b51a9d64b601a4280f08f6ac67dbd889c913dfa1ca6f81a0071fc85b1819f5fd  ./door@after-map2/1-two-cells-away.png
 bc1a4b0f42d6744b19f0226724c5f4fed1b7cd3cdc7c601296226e740695dc99  ./door@after-map2/2-in-front.png
@@ -90,6 +94,10 @@ c6110e89a7155634c0a1fdfcee2a14cf4116850218132d71f0802cf36e63e44f  ./door@before-
 c2621dc39ec1ebb1ce78c5f9c0562faca753ec8bfabdf4ad4e05397c7765c7ed  ./door@before-map1/1-two-cells-away.png
 3495b50d2fb7d4b6e53c6bf8735a999f912f8bc53df8aec4837e326000596669  ./door@before-map1/2-in-front.png
 be895bf0335b845c7d34a91b908b6f14921e256c1f37302375322eab0f6d1e57  ./door@before-map1/3-after-up.png
+a9493764854e72755bb99ec181924249d39eb0dd548abdf9e54297fd7696f2ab  ./door@before-map11/0-start.png
+653c9072e87cb7d7785437625824493acf5128165169d5f8179a1926944af433  ./door@before-map11/1-two-cells-away.png
+7461ad76da1a1c01a811c2fc1a4ca96377c51b1ffe33846c487fc93e4e0000d0  ./door@before-map11/2-in-front.png
+8708e8c468ec4853a5c5a9d56436d77da570fa80bc051a658972c0e77315a18a  ./door@before-map11/3-after-up.png
 a9faaf8d9f62eab1ce4d7e1ba49b8a80c3ac25c5600ced9765680bcdd365103e  ./door@before-map2/0-start.png
 547906497cc2182d310cf4d4fd1865fc3ac8cb4873e9e5ca21e3cdfe9d048e5e  ./door@before-map2/1-two-cells-away.png
 ca6316b57d9ada4500e7379cbbb545effdc488f28402ece68da9fe854baa3cce  ./door@before-map2/2-in-front.png

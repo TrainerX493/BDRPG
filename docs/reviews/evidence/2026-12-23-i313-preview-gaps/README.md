@@ -1,6 +1,6 @@
 # #313: gaps beside ramps and below doorframes, in the real editor
 
-Before is `master b719690`, after is `80f46cc` on `i313-preview-gaps`. Both are release builds (`cargo build --release --locked`) from clean checkouts, each carrying its own commit stamp. Later commits change only comments, tests and documents. `binaries.sha256` hashes the builds and the projects.
+Before is `master b719690`, after is `32cf1c4` on `i313-preview-gaps`. Both are release builds (`cargo build --release --locked`) from clean checkouts, each carrying its own commit stamp. Later commits change only comments, tests and documents. `binaries.sha256` hashes the builds and the projects.
 
 **Projects:** `strata` and `culvert` are fresh folders from `cargo run --example strata_project` and `--example bridge_project`, and `abbey` is from `--example demo_project`. `fixture/`, written by `fixture.rs`, has eleven small maps. Four have a door in the middle of a step: on the upper floor at rises of 0.4, 0.2 and 1.0 (maps 1, 3 and 4) and on the lower floor at 0.4 (map 2). Map 5 has a step of 0.2 up to the foot of a ramp. Maps 6 to 8 are maps 1 and 2 with a painted wall and map 1 with an opening in place of the door. In maps 9 and 10 a ramp climbs between a floor at 0.6 with painted walls and a floor at 0 with openings, seen from the ramp and from the lower floor. Map 11 has a wall, a door and an opening side by side on a step under a balcony.
 
@@ -19,7 +19,7 @@ Before is `master b719690`, after is `80f46cc` on `i313-preview-gaps`. Both are 
 
 In every pair, all pixels that differ lie in the 3D picture on or at the edge of a teal front (`compare.py` gives the exact rule). The Map View, the panels and the rest of the picture are the same.
 
-**Do the tests notice?** `mutate.py` breaks the change in twenty-three ways, one at a time, and a named test fails each time (`mutations.txt`).
+**Do the tests notice?** `mutate.py` breaks the change in twenty-one ways, one at a time, and a named test fails each time (`mutations.txt`).
 
 **Still open, on purpose:** the edge of a floor more than 0.7 above the next one when no wall stands on the lower floor, and the space under a bridge.
 
