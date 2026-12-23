@@ -1,0 +1,14 @@
+{"ms": 1477120, "event": "start", "program": "sway"}
+{"ms": 1477224, "event": "start", "program": "editor-before"}
+{"ms": 1480596, "event": "click", "point": "play", "at": [943, 61]}
+{"ms": 1482075, "event": "rest", "at": [960, 712]}
+{"ms": 1482892, "event": "capture", "name": "00-play", "sha256": "a6c60982c98129237ca6b54a901ffa4a56d6c53d8cb1c5a0a14f9feef4a0b0dc"}
+{"ms": 1482902, "event": "key", "key": "Right", "ctrl": false}
+{"ms": 1483731, "event": "capture", "name": "01-R", "sha256": "2e928f94e1b6915fc041bd05c71285b0fb471869e8060b22a8ae3fbcdc9d3963"}
+{"ms": 1483744, "event": "key", "key": "Right", "ctrl": false}
+{"ms": 1484732, "event": "capture", "name": "02-R", "sha256": "03d409ee0d6fb288657428d1f9ed8bc9d8f783e78c9622a86fb2ec385dcc90de"}
+{"ms": 1484744, "event": "key", "key": "Right", "ctrl": false}
+{"ms": 1485846, "event": "capture", "name": "03-R", "sha256": "8d84badfe3824e9014c89c68505649e6439a1bebb642fa53b08f5fe552d378e0"}
+{"ms": 1485858, "event": "key", "key": "Right", "ctrl": false}
+{"ms": 1486940, "event": "capture", "name": "04-R", "sha256": "b60361dd0dcd4df77b2d57610fc1daefa08d18c08ed5e07676c11c4b1d94c8cd"}
+{"ms": 1486952, "event": "saved project", "unchanged": true}
