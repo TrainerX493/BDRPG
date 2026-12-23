@@ -93,7 +93,9 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     if editor.canvas.palette_open() {
         egui::Popup::close_all(root.ctx());
     }
-    egui::Panel::top("menu").show(root, |ui| menu_bar(ui, editor));
+    let look_menu = egui::Panel::top("menu")
+        .show(root, |ui| menu_bar(ui, editor))
+        .inner;
     egui::Panel::bottom("status").show(root, |ui| status(ui, editor));
 
     let mut open = editor.left_open;
@@ -179,7 +181,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             edit.apply(ui.ctx(), editor);
         }
         egui::CentralPanel::no_frame().show(ui, |ui| {
-            if camera_menu || layers_menu {
+            if camera_menu || layers_menu || look_menu {
                 // The menu lies over the map, so the click that closes it doesn't edit. Set only now,
                 // because the tabs, Inspector and Diagnostics still take that click.
                 editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
@@ -259,7 +261,9 @@ fn header_row(
         });
 }
 
-fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
+/// Returns whether the free-look submenu was open in this pass.
+fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) -> bool {
+    let mut look_menu = false;
     egui::MenuBar::new().ui(ui, |ui| {
         ui.menu_button("File", |ui| {
             menu_action(ui, editor, Action::New, "New project…", true);
@@ -328,7 +332,7 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
             ui.separator();
             editor.play.speed_menu(ui, &editor.keymap);
             let fields = &mut editor.number_fields;
-            editor.play.look_menu(ui, &editor.keymap, fields);
+            look_menu = editor.play.look_menu(ui, &editor.keymap, fields);
         });
     });
     // Once a drag or typing ends, also when that closed the menu, whose limits are the only
@@ -340,6 +344,7 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
             editor.message = Some(message);
         }
     }
+    look_menu
 }
 
 fn menu_action(ui: &mut egui::Ui, editor: &mut Editor, action: Action, label: &str, enabled: bool) {

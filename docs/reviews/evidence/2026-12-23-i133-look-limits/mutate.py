@@ -34,7 +34,7 @@ MUTATIONS = {
     "M29 a new mode keeps the old view": (P, "if (settings.mode, settings.returns) != (before.mode, before.returns) {", "if settings.returns != before.returns {"),
     "M30 keys sent with the opening click are lost": (L, "    number_fields.push(ui.next_auto_id());\n", ""),
     "M31 a new press adds to the drag that ended with it": (L, "                self.at = Drag::default(); // The last", "                // The last"),
-    "M32 a quick second press drops what is left of the look": (P, "let returning = walk.returning();", "let returning = (0., 0.);"),
+    "M32 a quick second press drops what is left of the look": (P, "look.0 += (motion.look.0 - f64::from(motion.turn) * FRAC_PI_2) * left;", "look.0 -= f64::from(motion.turn) * FRAC_PI_2 * left;"),
     "M33 a blocked press cuts a step short": (P, "Some(motion) => motion.also(turn, look),", "Some(motion) => { motion.also(turn, look); motion.elapsed = motion.duration; }"),
     "M34 a wall in view during a step makes the view jump": (P, "(look.0 - turned) / left", "look.0"),
     "M35 a turn sweeps the long way": (L, "yaw - (sweep / TAU).round() * TAU", "yaw + 0. * sweep"),
@@ -42,6 +42,10 @@ MUTATIONS = {
     "M37 saves while typing": ("src/workspace.rs", "ui.memory(|memory| memory.has_focus(id))", "ui.memory(|memory| memory.has_focus(id) && false)"),
     "M38 a drag against a limit of 0 is kept": (L, "if limit == 0 { 0. } else { 0.5 }", "if limit == 91 { 0. } else { 0.5 }"),
     "M39 the hint stays when a limit levels the view": (L, "self.held.is_none() && self.angles(settings) != (0., 0.)", "self.held.is_none() && (self.at != Drag::default() || settings.up == 91)"),
+    # Added after R2.
+    "M40 a quick second press counts the turn twice": (P, "(motion.look.0 - f64::from(motion.turn) * FRAC_PI_2) * left;", "motion.look.0 * left;"),
+    "M41 a look during a turn jumps when the next press comes": (P, "motion.look != (0., 0.) || look != (0., 0.)", "motion.look != (0., 0.)"),
+    "M42 the click that closes the menu paints": ("src/workspace.rs", "camera_menu || layers_menu || look_menu", "camera_menu || layers_menu"),
 }
 missed = False
 for name, (path, old, new) in MUTATIONS.items():

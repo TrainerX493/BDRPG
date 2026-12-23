@@ -65,6 +65,15 @@ impl Preview {
         (yaw.round(), self.pitch().round())
     }
 
+    /// Back to the start, facing North.
+    fn play_again(&mut self) {
+        let mut e = self.app.world_mut().resource_mut::<Editor>();
+        let e = &mut *e;
+        let start = Player::launch(e.session.compiled(), None).unwrap();
+        e.play.walk = playing(&e.session, start).walk;
+        self.step([]);
+    }
+
     fn tap_key(&mut self, code: KeyCode, key: Key) {
         self.step([self.key(code, key.clone(), Pressed)]);
         self.step([self.key(code, key, Released)]);
@@ -520,87 +529,184 @@ fn a_new_press_in_the_batch_that_ends_a_drag_starts_straight_ahead() {
     }
 }
 
+/// Degrees between two drawn headings, the short way.
+fn apart(a: f64, b: f64) -> f64 {
+    ((a - b + 180.).rem_euclid(360.) - 180.).abs()
+}
+
 #[test]
 fn a_quick_second_press_never_makes_the_view_jump() {
+    let up = (KeyCode::ArrowUp, Key::ArrowUp);
     let back = (KeyCode::ArrowDown, Key::ArrowDown);
     let left = (KeyCode::ArrowLeft, Key::ArrowLeft);
-    let up = (KeyCode::ArrowUp, Key::ArrowUp);
-    for (name, sides, x, first, second, heading) in [
-        // The second step back is blocked, or open.
+    let right = (KeyCode::ArrowRight, Key::ArrowRight);
+    let closed = [Side::North, Side::South];
+    for (sides, cases) in [
         (
-            "back at a wall",
-            &[Side::North, Side::South][..],
-            0.17,
-            &back,
-            &back,
-            0.,
+            &ALL[..],
+            &[
+                (&up, &up, 0.25, 0),
+                (&up, &back, 0.47, 4),
+                (&up, &left, 0.36, 2),
+                (&right, &up, 0.36, 4),
+                (&back, &back, 0.17, 2),
+                (&left, &left, 0.47, 4),
+            ][..],
         ),
-        // Nothing turns on the way: the step under way goes on, then the wall is nudged.
-        ("on to a wall", &ALL[..], 0.1, &up, &up, 0.),
-        ("left the short way", &ALL[..], 0.47, &left, &left, -180.),
+        // Up to the East or West only nudges here.
+        (
+            &closed,
+            &[
+                (&up, &up, 0.36, 2),
+                (&up, &right, 0.25, 2),
+                (&back, &back, 0.17, 2),
+            ],
+        ),
     ] {
         let (_root, mut p) = crossing(sides, returning(Return::Move));
-        p.drag(x, 0.2);
-        let mut views = vec![p.view()];
-        p.step([p.key(first.0, first.1.clone(), Pressed)]);
-        for _ in 0..3 {
-            p.step([]);
-            views.push(p.view());
+        for &(first, second, x, wait) in cases {
+            p.play_again();
+            p.drag(x, 0.2);
+            let mut views = vec![p.view()];
+            for (code, key) in [first, second] {
+                p.step([p.key(*code, key.clone(), Pressed)]);
+                views.push(p.view());
+                p.step([p.key(*code, key.clone(), Released)]);
+                views.push(p.view());
+                for _ in 0..wait {
+                    p.step([]);
+                    views.push(p.view());
+                }
+            }
+            while p.walk().motion.is_some() {
+                p.step([]);
+                views.push(p.view());
+            }
+            let case = format!("{sides:?} {first:?} {second:?} {x} {wait}");
+            for pair in views.windows(2) {
+                // At most a half turn, eased over the 0.16 s of a turn in 0.02 s updates.
+                assert!(apart(pair[1][0], pair[0][0]) < 35., "{case}: {pair:?}");
+                assert!((pair[1][1] - pair[0][1]).abs() < 12., "{case}: {pair:?}");
+            }
+            assert_eq!(p.look(), (0., 0.), "{case}");
         }
-        p.step([p.key(first.0, first.1.clone(), Released)]);
-        views.push(p.view());
-        let (yaw, pitch) = (views[views.len() - 1][0], p.pitch());
-        assert!(
-            yaw.abs() > 5. && pitch < -1.,
-            "{name}: still returning, {yaw} {pitch}"
-        );
-        let before = p.walk().pose;
-        p.step([p.key(second.0, second.1.clone(), Pressed)]);
-        // A second turn starts from its own heading, as it does without a look.
-        let turned = (p.walk().pose.yaw - before.yaw).to_degrees();
-        let step = p.view()[0] - yaw - turned;
-        assert!(
-            ((step + 180.).rem_euclid(360.) - 180.).abs() < 25.,
-            "{name}: {step}"
-        );
-        assert!((p.pitch() - pitch).abs() < 25.);
-        p.step([p.key(second.0, second.1.clone(), Released)]);
-        let last = p.settle();
-        for pair in last.windows(2) {
-            assert!((pair[1][0] - pair[0][0]).abs() < 30., "{name}: {pair:?}");
-        }
-        assert_eq!(p.look(), (0., 0.), "{name}");
-        let end = (last[last.len() - 1][0] - heading) / 360.;
-        assert!((end - end.round()).abs() < 1e-9, "{name}: {last:?}");
     }
 }
 
 #[test]
-fn a_wall_in_view_during_a_step_waits_for_the_step_and_turns_smoothly() {
-    // From #1 to #2, which is closed on every other side.
-    let (_root, mut p) = crossing(&[Side::North], returning(Return::Move));
-    p.step([p.up(Pressed)]);
-    p.step([p.up(Released)]);
+fn tapping_forward_down_a_passage_in_view_keeps_the_view_along_it() {
+    for wait in [0, 3, 5, 7] {
+        let root = tempfile::tempdir().unwrap();
+        let mut edits: Vec<_> = (1..5)
+            .map(|x| Edit::Paint(NodeId(x), Cell::new(x as i32, 1, 0)))
+            .collect();
+        edits.extend([
+            Edit::SetExteriorWalls(true),
+            Edit::SetStart(Some(NodeId(1))),
+        ]);
+        let e = editor(root.path(), Dungeon::default().edited(&edits).unwrap());
+        let mut p = with(e, returning(Return::Move));
+        p.drag(0.25, 0.);
+        assert_eq!(p.look(), (90., 0.));
+        for node in [2, 3, 4] {
+            p.step([p.up(Pressed)]);
+            assert_eq!((p.node(), p.walk().player.facing), (node, Side::East));
+            let mut views = vec![p.view()];
+            p.step([p.up(Released)]);
+            views.push(p.view());
+            for _ in 0..wait {
+                p.step([]);
+                views.push(p.view());
+            }
+            assert!(views.iter().all(|v| (v[0] - 90.).abs() < 1e-6), "{views:?}");
+        }
+    }
+}
+
+#[test]
+fn a_look_during_a_turn_goes_on_from_the_view_drawn() {
+    let (_root, mut p) = crossing(&ALL, returning(Return::Move));
     let at = p.image().center();
-    let side = at + p.image().size() * vec2(0.25, 0.1);
+    let side = at + p.image().size() * vec2(0.125, 0.);
+    p.step([p.key(KeyCode::ArrowRight, Key::ArrowRight, Pressed)]);
+    p.step([p.key(KeyCode::ArrowRight, Key::ArrowRight, Released)]);
     p.pointer([PointerMoved(at), primary(at, true)]);
-    p.pointer([PointerMoved(side)]);
-    p.pointer([primary(side, false)]);
+    p.pointer([PointerMoved(side), primary(side, false)]);
     assert!(p.walk().motion.is_some());
-    let (eye, mut views) = (p.unturned().eye, vec![p.view()]);
+    let before = p.view();
     p.step([p.up(Pressed)]);
-    views.push(p.view());
-    assert_eq!((p.node(), p.walk().player.facing), (2, Side::East));
-    assert_eq!(p.walk().blocked.as_deref(), Some("East: exterior wall"));
     assert!(
-        (p.unturned().eye[2] - eye[2]).abs() < 0.5,
-        "the step goes on"
+        apart(p.view()[0], before[0]) < 15.,
+        "{before:?} {:?}",
+        p.view()
     );
     p.step([p.up(Released)]);
-    views.push(p.view());
-    views.extend(p.settle());
-    assert_eases(&views, 90.);
-    assert_eq!(p.walk().pose.yaw.to_degrees().round(), 90.);
+    p.settle();
+    assert_eq!(p.look(), (0., 0.));
+}
+
+#[test]
+fn a_wall_in_view_during_a_step_waits_for_the_step_and_turns_smoothly() {
+    // From #1 to #2, which is closed on every other side. Looking a little past the East also
+    // tells the turn apart from the look.
+    for (x, wait) in [(0.25, 0), (0.36, 0), (0.36, 2), (0.36, 3)] {
+        let (_root, mut p) = crossing(&[Side::North], returning(Return::Move));
+        p.step([p.up(Pressed)]);
+        p.step([p.up(Released)]);
+        let at = p.image().center();
+        let side = at + p.image().size() * vec2(x, 0.1);
+        p.pointer([PointerMoved(at), primary(at, true)]);
+        p.pointer([PointerMoved(side), primary(side, false)]);
+        for _ in 0..wait {
+            p.step([]);
+        }
+        assert!(p.walk().motion.is_some());
+        let (eye, mut views) = (p.unturned().eye, vec![p.view()]);
+        p.step([p.up(Pressed)]);
+        views.push(p.view());
+        assert_eq!((p.node(), p.walk().player.facing), (2, Side::East));
+        assert_eq!(p.walk().blocked.as_deref(), Some("East: exterior wall"));
+        assert!(
+            (p.unturned().eye[2] - eye[2]).abs() < 0.5,
+            "the step goes on"
+        );
+        p.step([p.up(Released)]);
+        views.push(p.view());
+        views.extend(p.settle());
+        assert_eases(&views, 90.);
+        assert_eq!(p.walk().pose.yaw.to_degrees().round(), 90.);
+    }
+}
+
+#[test]
+fn the_click_that_closes_the_look_menu_leaves_the_map_alone() {
+    let (_root, mut p) = crossing(&ALL, returning(Return::Key));
+    p.app.world_mut().resource_mut::<Editor>().session.tool = editor_model::Tool::Floor;
+    let (frame, _) = p.editor().canvas.drawn.unwrap();
+    let empty = frame.right_bottom() - vec2(60., 60.);
+    let click = [
+        PointerMoved(empty),
+        primary(empty, true),
+        primary(empty, false),
+    ];
+    let revision = p.editor().session.revision();
+    p.click("View");
+    let title = p.position("Preview free-look · Full 360°");
+    p.pointer([PointerMoved(title)]);
+    p.step([]);
+    assert!(p.shows("When you walk or turn"));
+    p.pointer(click.clone());
+    p.step([]);
+    p.step([]);
+    assert!(!p.shows("When you walk or turn"));
+    assert_eq!(p.editor().session.revision(), revision);
+    p.pointer(click);
+    p.step([]);
+    assert_ne!(
+        p.editor().session.revision(),
+        revision,
+        "the next click paints"
+    );
 }
 
 #[test]

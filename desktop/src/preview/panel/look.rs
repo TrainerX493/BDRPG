@@ -31,7 +31,7 @@ impl Drag {
     /// This drag, then another, as far as the settings let the view turn.
     fn then(self, more: Self, settings: LookSettings) -> Self {
         // A limit of 0 leaves nothing to drag, so nothing to undo either.
-        let end = |limit| if limit == 0 { 0. } else { 0.5 };
+        let end = |limit: u8| if limit == 0 { 0. } else { 0.5 };
         let x = self.x + more.x;
         Self {
             x: match settings.mode {
@@ -215,15 +215,16 @@ pub(super) fn quarters(yaw: f64) -> i32 {
 }
 
 /// Everything about looking around. It stays open while a limit changes, with the picture in view.
+/// Returns whether it was open in this pass.
 pub(super) fn menu(
     ui: &mut Ui,
     settings: &mut LookSettings,
     keys: &Keymap,
     number_fields: &mut Vec<egui::Id>,
-) {
+) -> bool {
     let title = format!("Preview free-look · {}", settings.mode.label());
     let stay = MenuConfig::new().close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside);
-    SubMenuButton::new(title).config(stay).ui(ui, |ui| {
+    let (_, open) = SubMenuButton::new(title).config(stay).ui(ui, |ui| {
         let choose = |ui: &mut Ui, choice: egui::Response| {
             if choice.clicked() {
                 choice.surrender_focus();
@@ -273,6 +274,7 @@ pub(super) fn menu(
             }
         });
     });
+    open.is_some()
 }
 
 fn limit(ui: &mut Ui, name: &str, degrees: &mut u8, number_fields: &mut Vec<egui::Id>) {

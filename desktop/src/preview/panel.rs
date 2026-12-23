@@ -805,15 +805,17 @@ impl Playback {
         };
     }
 
+    /// Returns whether the submenu was open in this pass, when a press outside only closes it.
     pub(crate) fn look_menu(
         &mut self,
         ui: &mut Ui,
         keys: &Keymap,
         number_fields: &mut Vec<egui::Id>,
-    ) {
+    ) -> bool {
         let mut settings = self.look_preferences.settings;
-        look::menu(ui, &mut settings, keys, number_fields);
+        let open = look::menu(ui, &mut settings, keys, number_fields);
         self.set_look(settings);
+        open
     }
 
     fn set_look(&mut self, settings: LookSettings) {
@@ -926,8 +928,14 @@ impl Playback {
         // A new press starts at the last committed anchor; no pending action survives Pause.
         match walk.player.act(&walk.compiled, control, |_| true) {
             Ok(link) => {
-                // A quick press can come while the view is still on its way back from the last.
-                let returning = walk.returning();
+                // A quick press can come while the view is still on its way back. The new move
+                // starts at the last one's heading, so the view goes on from where it is drawn.
+                let bending = |motion: &&Motion| motion.look != (0., 0.) || look != (0., 0.);
+                if let Some(motion) = walk.motion.as_ref().filter(bending) {
+                    let left = motion.left();
+                    look.0 += (motion.look.0 - f64::from(motion.turn) * FRAC_PI_2) * left;
+                    look.1 += motion.look.1 * left;
+                }
                 walk.held = matches!(control, Control::Forward | Control::Run).then_some(control);
                 walk.blocked = None;
                 walk.bump = None;
@@ -935,10 +943,7 @@ impl Playback {
                     from,
                     link,
                     turn,
-                    look: (
-                        look::shortest(look.0 + returning.0, turn),
-                        look.1 + returning.1,
-                    ),
+                    look: (look::shortest(look.0, turn), look.1),
                     duration: match link {
                         None => TURN,
                         Some(LinkId::Neighbor(..)) => STEP / speed,
