@@ -109,7 +109,7 @@ const RUN: &str = "Preview run";
 
 /// Actions added after shortcut files were first saved. A file from before then may have given
 /// their default keys to something else, so they step aside instead of rejecting the file.
-const NEWER: [&str; 15] = [
+const NEWER: [&str; 16] = [
     RUN,
     "Preview play",
     "Preview pause",
@@ -117,6 +117,7 @@ const NEWER: [&str; 15] = [
     "Preview play here",
     "Preview reload",
     "Preview alternate reload",
+    "Preview face forward",
     "Select",
     "Copy",
     "Cut",
@@ -210,6 +211,11 @@ fn defaults() -> Vec<Binding> {
         (Command::Teleport, None, "Preview teleport"),
         (Command::LowerCamera, None, "Preview lower camera"),
         (Command::FreeLook, None, "Preview next free-look"),
+        (
+            Command::FaceForward,
+            Some((Modifiers::NONE, Key::V)),
+            "Preview face forward",
+        ),
         (Command::Speed, None, "Preview next speed"),
     ] {
         bindings.push(Binding {
@@ -1239,8 +1245,12 @@ impl ShortcutDialog {
             // The default bar hides until hovered, and at 1280×720 with scale 1.5 the list can end
             // exactly between two rows.
             ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
+            let height = (ctx.content_rect().height() - 140.0).max(100.0);
             egui::ScrollArea::vertical()
-                .max_height((ctx.content_rect().height() - 140.0).max(100.0))
+                .max_height(height)
+                // Open at full height. Otherwise a list this long grows a little each frame, and
+                // the buttons under it move away from the pointer.
+                .min_scrolled_height(height)
                 .show(ui, |ui| {
                     ui.columns(3, |columns| {
                         columns[0].strong("Project and editing");
@@ -1554,6 +1564,7 @@ pub(crate) mod tests {
             (Command::Teleport, ""),
             (Command::LowerCamera, ""),
             (Command::FreeLook, ""),
+            (Command::FaceForward, "V"),
             (Command::Speed, ""),
         ] {
             assert_eq!(keys.hint(Action::Playback(command)), hint, "{command:?}");

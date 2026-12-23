@@ -668,6 +668,59 @@ mod tests {
     }
 
     #[test]
+    fn looking_straight_up_or_down_puts_that_surface_square_across_the_picture() {
+        let size = [320, 180];
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+                Edit::Paint(NodeId(2), Cell::new(0, 0, 6)),
+            ])
+            .unwrap()
+            .compile();
+        let dims = map.dimensions();
+        let eye = [1., 0.75, 1.];
+        let focal = 160. / 40_f64.to_radians().tan();
+        for (pitch, gap) in [
+            (-90_f64, eye[1]),
+            (90., dims.height(Elevation::from_level(6)) - eye[1]),
+        ] {
+            for yaw in [0_f64, 90.] {
+                let image =
+                    render_look(&map, eye, yaw.to_radians(), pitch.to_radians(), size, size);
+                // A 2 m tile, seen from under or over its center, is a square in the middle.
+                let half = focal / gap;
+                for (x, y) in [
+                    (159.5 - half, 90.),
+                    (160.5 + half, 90.),
+                    (160., 89.5 - half),
+                    (160., 90.5 + half),
+                ] {
+                    if (0. ..320.).contains(&x) && (0. ..180.).contains(&y) {
+                        assert_eq!(
+                            image[(x as usize, y as usize)],
+                            VOID,
+                            "{pitch} {yaw} past {x},{y}"
+                        );
+                    }
+                }
+                let half = half.min(89.) - 2.;
+                for (x, y) in [
+                    (160. - half, 90.),
+                    (160. + half, 90.),
+                    (160., 90. - half),
+                    (160., 90. + half),
+                ] {
+                    assert_ne!(
+                        image[(x as usize, y as usize)],
+                        VOID,
+                        "{pitch} {yaw} at {x},{y}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
     fn looking_up_converges_vertical_edges_and_keeps_guides_at_world_heights() {
         let map = Dungeon::default()
             .edited(&[

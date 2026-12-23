@@ -78,6 +78,13 @@ fn explain_missing_route(map: &CompiledMap, node: NodeId, side: Side) -> Option<
 }
 
 impl Player {
+    /// Turn in place by quarters, right positive.
+    pub(super) fn turn(&mut self, quarters: i32) {
+        const SIDES: [Side; 4] = [Side::North, Side::East, Side::South, Side::West];
+        let at = i32::from(self.facing.heading().index()) / 8 + quarters;
+        self.facing = SIDES[at.rem_euclid(4) as usize];
+    }
+
     pub(crate) fn launch(map: &CompiledMap, at: Option<NodeId>) -> Result<Self, &'static str> {
         let preview = match at {
             Some(node) => map.try_preview_at(node),
@@ -108,17 +115,7 @@ impl Player {
             Control::Forward | Control::Run => self.facing,
             Control::Back => self.facing.opposite(),
             Control::Left | Control::Right => {
-                let right = match self.facing {
-                    Side::North => Side::East,
-                    Side::East => Side::South,
-                    Side::South => Side::West,
-                    Side::West => Side::North,
-                };
-                self.facing = if control == Control::Right {
-                    right
-                } else {
-                    right.opposite()
-                };
+                self.turn(if control == Control::Right { 1 } else { -1 });
                 return Ok(None);
             }
         };

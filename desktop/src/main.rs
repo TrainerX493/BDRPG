@@ -615,7 +615,7 @@ fn ui(
             _ => false,
         };
         if outside {
-            editor.play.recenter();
+            editor.play.release_look();
         }
     }
 

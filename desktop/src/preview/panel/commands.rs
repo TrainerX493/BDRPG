@@ -14,6 +14,7 @@ pub(crate) enum Command {
     Teleport,
     LowerCamera,
     FreeLook,
+    FaceForward,
     Speed,
 }
 
@@ -51,6 +52,7 @@ impl Playback {
             Command::Teleport => {
                 walk.is_some_and(|walk| walk.paused) && inspected(session, selection).is_ok()
             }
+            Command::FaceForward => walk.is_some_and(|walk| walk.look.turned()),
             Command::LowerCamera | Command::FreeLook | Command::Speed => true,
         }
     }
@@ -83,13 +85,16 @@ impl Playback {
                     walk.teleport(session, player);
                 }
             }
+            (Command::FaceForward, Some(walk)) => walk.look.face_forward(),
             (Command::LowerCamera, _) => {
                 self.camera_height = self.camera_height.switched(dimensions)
             }
             (Command::Speed, _) => self.speed = after(&SPEEDS, self.speed),
             (Command::FreeLook, _) => {
-                let next = after(&LookMode::ALL, self.look_preferences.mode);
-                return self.set_look(next, session.directory());
+                let mut next = self.look_preferences.settings;
+                next.mode = after(&LookMode::ALL, next.mode);
+                self.set_look(next);
+                return self.save_look(session.directory());
             }
             (_, None) => {}
         }

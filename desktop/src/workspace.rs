@@ -327,12 +327,16 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
             ui.checkbox(&mut editor.right_open, "Preview, Inspector and Diagnostics");
             ui.separator();
             editor.play.speed_menu(ui, &editor.keymap);
-            let project = editor.session.directory();
-            if let Some(message) = editor.play.look_menu(ui, &editor.keymap, project) {
-                editor.message = Some(message);
-            }
+            let fields = &mut editor.number_fields;
+            editor.play.look_menu(ui, &editor.keymap, fields);
         });
     });
+    // Once a drag ends, also after the menu closed.
+    if !ui.input(|i| i.pointer.any_down()) {
+        if let Some(message) = editor.play.save_look(editor.session.directory()) {
+            editor.message = Some(message);
+        }
+    }
 }
 
 fn menu_action(ui: &mut egui::Ui, editor: &mut Editor, action: Action, label: &str, enabled: bool) {

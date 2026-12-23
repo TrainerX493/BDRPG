@@ -119,15 +119,7 @@ impl CameraHeight {
         }
         ui.horizontal(|ui| {
             let label = ui.label("Height").id;
-            // Menus draw buttons without a background; keep the field's, as on the toolbar.
-            let field = ui
-                .ctx()
-                .global_style()
-                .visuals
-                .widgets
-                .inactive
-                .weak_bg_fill;
-            ui.visuals_mut().widgets.inactive.weak_bg_fill = field;
+            field_background(ui);
             number_fields.push(ui.next_auto_id());
             self.field(ui, dimensions, label);
             ui.label(meters_text(self.meters(dimensions)));
@@ -164,6 +156,13 @@ impl CameraHeight {
             *self = ui.data(|data| data.get_temp(response.id)).unwrap_or(before);
         }
     }
+}
+
+/// Menus draw buttons without a background; keep a number field's, as on the toolbar.
+pub(super) fn field_background(ui: &mut Ui) {
+    let style = ui.ctx().global_style();
+    let field = style.visuals.widgets.inactive.weak_bg_fill;
+    ui.visuals_mut().widgets.inactive.weak_bg_fill = field;
 }
 
 fn show_hint(response: &Response, align: RectAlign, text: &str) {
