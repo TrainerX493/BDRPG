@@ -54,22 +54,22 @@ def mark(image, box, height):
 for config in POINTS:
     box, eye = (tuple(POINTS[config][k]) for k in ("picture", "eye"))
     f = lambda side, name: load(config, side, "heights", name)
-    check(f"{config}: Low and High show the same picture as before", all(
-        f("before", b).crop(box).tobytes() == f("after", a).crop(box).tobytes()
-        for b, a in (("1-low", "1-low"), ("3-high", "9-high"))))
+    same = (("1-low", "4-low"), ("3-high", "8-typed"))  # The old High was 0.66, now typed.
+    check(f"{config}: Low and a typed 0.66 show the pictures Low and High had before", all(
+        f("before", b).crop(box).tobytes() == f("after", a).crop(box).tobytes() for b, a in same))
     check(f"{config}: the rest of the window is the same, apart from the Eye readout", all(
-        picture_differs_only(f("before", b), f("after", a), box, eye)
-        for b, a in (("1-low", "1-low"), ("3-high", "9-high"))))
-    check(f"{config}: Low comes back exactly", f("after", "1-low").tobytes() == f("after", "8-low-again").tobytes())
-    half = f("after", "10-half").crop(box).tobytes()
-    check(f"{config}: nudged up and back is the same picture", f("after", "4-half-menu").crop(box).tobytes() == f("after", "6-nudged-back-menu").crop(box).tobytes() == half)
-    check(f"{config}: the menu leaves the picture uncovered", f("after", "3-high-menu").crop(box).tobytes() == f("after", "9-high").crop(box).tobytes())
-    check(f"{config}: a nudge and a drag each move the picture", len({half, *(f("after", n).crop(box).tobytes() for n in ("5-nudged-menu", "7-dragged-menu"))}) == 3)
-    for label, name, height in (("Low 0.30", "1-low", 0.30), ("High 0.66", "9-high", 0.66), ("0.50", "10-half", 0.50)):
+        picture_differs_only(f("before", b), f("after", a), box, eye) for b, a in same))
+    check(f"{config}: the starting view is High, which comes back exactly", f("after", "1-high").tobytes() == f("after", "10-high-again").tobytes())
+    check(f"{config}: High is a new picture", f("after", "1-high").crop(box).tobytes() not in [f("before", n).crop(box).tobytes() for n in ("1-low", "3-high")])
+    typed = f("after", "8-typed").crop(box).tobytes()
+    check(f"{config}: nudged up and back is the same picture", f("after", "5-typed-menu").crop(box).tobytes() == f("after", "7-nudged-back-menu").crop(box).tobytes() == typed)
+    check(f"{config}: the menu leaves the picture uncovered", f("after", "3-low-menu").crop(box).tobytes() == f("after", "4-low").crop(box).tobytes())
+    check(f"{config}: a nudge and a drag each move the picture", len({typed, *(f("after", n).crop(box).tobytes() for n in ("6-nudged-menu", "9-dragged-menu"))}) == 3)
+    for label, name, height in (("Low 0.30", "4-low", 0.30), ("High 0.50", "1-high", 0.50), ("typed 0.66", "8-typed", 0.66)):
         off = mark(f("after", name), box, height)
         print(f"     {config} {label}: the 1.00 mark is {abs(off):.1f} px {'below' if off > 0 else 'above'} the middle of the {box[3] - box[1]} px picture")
         if height == 0.50:
-            check(f"{config}: at 0.50 the 1.00 mark crosses the middle, within 1 px", abs(off) <= 1)
+            check(f"{config}: with High the 1.00 mark crosses the middle, within 1 px", abs(off) <= 1)
     # The menu's rows for Low, High and the number, 21 points apart. The pointer is on the title above.
     scale, (x, y) = float(config.split("@")[1]), POINTS[config]["low"]
     rows = (round(x - 10 * scale), round(y - 7 * scale), box[0] - round(24 * scale), round(y + 52 * scale))

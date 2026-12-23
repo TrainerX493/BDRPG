@@ -2,7 +2,7 @@
 import subprocess, sys
 H, P, W = "src/preview/panel/camera_height.rs", "src/preview/panel.rs", "src/workspace.rs"
 MUTATIONS = {
-    "M1 starts High": (H, "    #[default]\n    Low,", "    Low,\n    #[default]"),
+    "M1 starts Low": (H, "    #[default]\n    High,", "    High,\n    #[default]"),
     "M2 another project keeps the height": (P, "            look_preferences: std::mem::take(&mut self.look_preferences),\n", "            look_preferences: std::mem::take(&mut self.look_preferences),\n            camera_height: self.camera_height,\n"),
     "M3 the picture ignores the height": (P, "height: self.camera_height,", "height: CameraHeight::Low,"),
     "M4 no upper limit": (H, "LOWEST_METERS.min(body)..=body", "LOWEST_METERS.min(body)..=100."),
@@ -14,7 +14,7 @@ MUTATIONS = {
     "M10 the toolbar forgets earlier fields": (W, "                let id = spinner.next_auto_id();\n", "                editor.number_fields.clear();\n                let id = spinner.next_auto_id();\n"),
     "M12 the closing click paints": (W, "            if camera_menu {", "            if camera_menu && false {"),
     "M13 Escape keeps a half-typed height": (H, "i.key_pressed(egui::Key::Escape)", "i.key_pressed(egui::Key::F35)"),
-    "M14 the Eye hint measures from the eye": (P, "let feet = self.pose.eye[1] - CameraHeight::High.meters(dimensions);", "let feet = self.pose.eye[1];"),
+    "M14 the Eye hint measures from the eye": (P, "let feet = self.pose.eye[1] - camera_height::eye_meters(dimensions);", "let feet = self.pose.eye[1];"),
     "M15 a preset's hint covers the next one": (H, "show_hint(&choice, RectAlign::LEFT, hint);", "show_hint(&choice, RectAlign::BOTTOM_START, hint);"),
     "M16 the title's hint covers the presets": (H, "show_hint(&title, RectAlign::LEFT, scale);", "show_hint(&title, RectAlign::BOTTOM_START, scale);"),
     "M17 the closing click is lost on tabs": (W, "                            .camera_menu(ui, &editor.session, &editor.keymap, fields);\n", "                            .camera_menu(ui, &editor.session, &editor.keymap, fields);\n                    if *camera_menu { editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr()); }\n"),
@@ -23,6 +23,9 @@ MUTATIONS = {
     "M20 the camera key keeps a typed height": (H, "        } else {\n            Self::Low\n        }", "        } else if let Self::Custom(_) = self {\n            self\n        } else {\n            Self::Low\n        }"),
     "M22 the camera key misses a typed Low": (H, "if self.is(Self::Low, dimensions) {", "if matches!(self, Self::Low) {"),
     "M21 Preview keys act while the menu is open": ("src/shortcuts.rs", "        && !egui::Popup::is_any_open(ctx)\n        && ctx.input(preview_input);", "        && ctx.input(preview_input);"),
+    "M23 High is the map's eye height again": (H, "let high = (HIGH * unit_meters(dimensions)).min(eye_meters(dimensions));", "let high = eye_meters(dimensions);"),
+    "M24 High raises an eye that is already lower": (H, "(HIGH * unit_meters(dimensions)).min(eye_meters(dimensions))", "(HIGH * unit_meters(dimensions))"),
+    "M25 Low can end up above High": (H, "(0.375 * dimensions.cell_meters()).min(high)", "(0.375 * dimensions.cell_meters()).min(eye_meters(dimensions))"),
     "M11 the walk itself moves": (P, "        let mut camera = options.height.view(self.camera(now), dimensions);", "        self.pose = options.height.view(self.pose, dimensions);\n        let mut camera = self.pose;"),
 }
 for name, (path, old, new) in MUTATIONS.items():

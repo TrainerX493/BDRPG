@@ -13,7 +13,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "2026-12-22-i314-lower-camera"))
 from PIL import Image
-from seat import Seat
+from seat import KEYS, Seat
+
+KEYS["6"] = 7  # As in linux/input-event-codes.h.
 
 # Physical pixels per window size and scale, read off the captured frames.
 POINTS = json.loads((HERE / "points.json").read_text())
@@ -136,10 +138,10 @@ class Run:
 
 
 def heights(run, side):
-    """Low, High and, after, the number: typed, nudged and dragged from one pose."""
+    """Both presets and, after, the number: typed, nudged and dragged from one pose."""
     run.click("play")
     run.click("away")
-    run.frame("1-low")
+    run.frame("1-low" if side == "before" else "1-high")  # The view each build starts with.
     run.click("preview")
     run.frame("2-menu")
     if side == "before":
@@ -147,35 +149,39 @@ def heights(run, side):
         run.click("away")
         run.frame("3-high")
         return
-    run.click("high")
-    run.frame("3-high-menu")
+    run.click("low")
+    run.frame("3-low-menu")
+    run.click("away")
+    run.frame("4-low")
+    run.click("preview")
     run.click("height")
-    for key in ("0", ".", "5"):
+    for key in ("0", ".", "6", "6"):  # Where High was before.
         run.key(key)
     run.key("Enter")
-    run.frame("4-half-menu")
+    run.frame("5-typed-menu")
     run.click("height")
     run.key("Up")
-    run.frame("5-nudged-menu")
+    run.frame("6-nudged-menu")
     run.key("Down")
     run.key("Enter")
-    run.frame("6-nudged-back-menu")
-    run.drag("", run.points["height"], [15, 0])
-    run.frame("7-dragged-menu")
-    run.click("low")
+    run.frame("7-nudged-back-menu")
     run.click("away")
-    run.frame("8-low-again")
+    run.frame("8-typed")
     run.click("preview")
+    run.drag("", run.points["height"], [-15, 0])
+    run.frame("9-dragged-menu")
     run.click("high")
     run.click("away")
-    run.frame("9-high")
-    run.click("preview")
-    run.click("height")
-    for key in ("0", ".", "5"):
-        run.key(key)
-    run.key("Enter")
+    run.frame("10-high-again")
+
+
+def play_low(run, side):
+    """Both builds with the Low view: before starts with it."""
+    run.click("play")
+    if side == "after":
+        run.click("preview")
+        run.click("low")
     run.click("away")
-    run.frame("10-half")
 
 
 def dismiss(run):
@@ -217,19 +223,18 @@ def title_hint(run, scale):
         run.frame(name)
 
 
-def walk(run, keys):
+def walk(run, side, keys):
     """The first picture of Play in a fresh editor, then one picture per key."""
-    run.click("play")
-    run.click("away")
+    play_low(run, side)
     run.frame("00-play")
     for i, key in enumerate(keys, 1):
         run.key({"U": "Up", "L": "Left", "R": "Right"}[key])
         run.frame(f"{i:02}-{key}")
 
 
-def input_check(run):
+def input_check(run, side):
     """Paint a floor, then pan and zoom the Map View with the walk running."""
-    run.click("play")
+    play_low(run, side)
     run.frame("0-play")
     run.key("F", ctrl=True)
     run.click("empty_cell")
@@ -251,7 +256,7 @@ def main():
     run = Run(editor, project, out, size, scale)
     try:
         if case == "walk":
-            walk(run, keys)
+            walk(run, side, keys)
         elif case == "heights":
             heights(run, side)
         elif case == "dismiss":
@@ -259,7 +264,7 @@ def main():
         elif case == "title_hint":
             title_hint(run, float(scale))
         elif case == "input":
-            input_check(run)
+            input_check(run, side)
         else:
             run.frame("0-start")
             for point in filter(None, keys.split(",")):

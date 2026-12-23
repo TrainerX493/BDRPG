@@ -1,6 +1,8 @@
 # Preview camera height in elevation units (#335, Stage A)
 
-[PR #340](https://github.com/TrainerX493/BDRPG/pull/340) replaces the **Lower camera** checkbox with **Low**, **High** and a height typed on the elevation scale, and adds the **Eye** readout under the picture. Only the drawn picture uses the height. Preview still starts with Low, and the height isn't saved.
+[PR #340](https://github.com/TrainerX493/BDRPG/pull/340) replaces the **Lower camera** checkbox with **Low**, **High** and a height typed on the elevation scale, and adds the **Eye** readout under the picture. Only the drawn picture uses the height, and it isn't saved. Preview starts with **High**.
+
+**Approved height (owner, 2026-12-22):** High is 0.50, which is 1.25 m at the default scale of 2.50 m per 1.00, and Preview starts with it. #336 (scaling) starts from this height.
 
 | Round | Reviewed commit | Verdict |
 |---|---|---|
@@ -23,6 +25,6 @@
 
 **Fixed after R3 (`f31aed9`):** the camera key ignored its first press after a typed 0.30, because it didn't count that as Low (R3-1). The published screenshots were relabeled with their real base commit (R3-2). Checks, captures and breakages were rerun at `f31aed9` against `master 5562a31`.
 
-**Open, for the owner:** try the control and approve a numerical height in both units. #335 stays open for that, and #336 (scaling) waits for it.
+**The owner's choice (`97cd12a`):** until then High was the map's eye height, 0.66 (1.65 m), and Preview started with Low. Low is unchanged. A typed 0.66 still gives the old view. Scripted tours keep the map's eye height. Checks, captures and breakages were rerun at `97cd12a`.
 
 Method, results and scripts: [evidence](evidence/2026-12-23-i335-camera-height/README.md). Not covered: the light theme, a real GPU, macOS and the owner's desktop.

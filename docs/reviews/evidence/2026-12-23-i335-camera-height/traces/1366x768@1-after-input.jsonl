@@ -1,12 +1,15 @@
-{"ms": 14051832, "event": "start", "program": "sway"}
-{"ms": 14051912, "event": "start", "program": "editor-after"}
-{"ms": 14054611, "event": "click", "point": "play", "at": [1030, 61]}
-{"ms": 14056008, "event": "capture", "name": "0-play", "sha256": "a09a05856eb4ce6220a95ca751bab2177a429f238524ae6052c5b89aae19deb3"}
-{"ms": 14056019, "event": "key", "key": "F", "ctrl": true}
-{"ms": 14056702, "event": "click", "point": "empty_cell", "at": [700, 250]}
-{"ms": 14057867, "event": "capture", "name": "1-painted", "sha256": "c91ba1250a200f541f230ea09733b3df4541742b51b4343bad34b25d0cd572c1"}
-{"ms": 14057877, "event": "middle-", "drag_from": [600, 600], "by": [90, 60]}
-{"ms": 14060136, "event": "capture", "name": "2-panned", "sha256": "aa50c9d083e811ad033f09761d4a57c66f4342f1e709173346baf228bf083528"}
-{"ms": 14060152, "event": "ctrl+wheel", "steps": -40}
-{"ms": 14061023, "event": "capture", "name": "3-zoomed", "sha256": "13c78d970ec2ba5ad90acc192fcb89c66190b76899d1b0567e8056b15938e91b"}
-{"ms": 14061035, "event": "saved project", "unchanged": true}
+{"ms": 598042, "event": "start", "program": "sway"}
+{"ms": 598105, "event": "start", "program": "editor-after"}
+{"ms": 601377, "event": "click", "point": "play", "at": [1030, 61]}
+{"ms": 602742, "event": "click", "point": "preview", "at": [1046, 37]}
+{"ms": 603996, "event": "click", "point": "low", "at": [882, 63]}
+{"ms": 605067, "event": "click", "point": "away", "at": [1150, 640]}
+{"ms": 606233, "event": "capture", "name": "0-play", "sha256": "e37c6d19f2803e5210ce356a9f2f2d660e20336bf51af476ee5bce84e2019126"}
+{"ms": 606266, "event": "key", "key": "F", "ctrl": true}
+{"ms": 606999, "event": "click", "point": "empty_cell", "at": [700, 250]}
+{"ms": 608286, "event": "capture", "name": "1-painted", "sha256": "c91ba1250a200f541f230ea09733b3df4541742b51b4343bad34b25d0cd572c1"}
+{"ms": 608300, "event": "middle-", "drag_from": [600, 600], "by": [90, 60]}
+{"ms": 610579, "event": "capture", "name": "2-panned", "sha256": "aa50c9d083e811ad033f09761d4a57c66f4342f1e709173346baf228bf083528"}
+{"ms": 610594, "event": "ctrl+wheel", "steps": -40}
+{"ms": 611519, "event": "capture", "name": "3-zoomed", "sha256": "2c48e92f8772d2345da4cbb4c15bb40cc77c81bccf28b76218e1b952deadc120"}
+{"ms": 611531, "event": "saved project", "unchanged": true}
