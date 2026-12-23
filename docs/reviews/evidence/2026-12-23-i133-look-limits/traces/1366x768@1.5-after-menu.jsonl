@@ -1,0 +1,6 @@
+{"ms": 2194764, "event": "capture", "name": "0-start", "sha256": "0cba3cee84d7fa2cbe59981c1659f9d775418f130606ffd8f3feeb42e244fd71"}
+{"ms": 2194780, "event": "click", "at": [860, 92], "button": "left"}
+{"ms": 2195502, "event": "move", "at": [1095, 762]}
+{"ms": 2196051, "event": "click", "at": [136, 18], "button": "left"}
+{"ms": 2196836, "event": "move", "at": [225, 423]}
+{"ms": 2197441, "event": "capture", "name": "00-menu", "sha256": "82d042960cc8cc0527d642dea09a9f3259294197817299856a19b4adf4c1535e"}

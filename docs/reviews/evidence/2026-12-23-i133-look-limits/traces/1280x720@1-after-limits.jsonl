@@ -1,0 +1,40 @@
+{"ms": 2243723, "event": "capture", "name": "0-start", "sha256": "b06fd61971dad6308fd2b3eda6bd2569f28decf948ebaebc65c0cbffaebd36a1"}
+{"ms": 2243730, "event": "click", "at": [943, 61], "button": "left"}
+{"ms": 2244394, "event": "move", "at": [1100, 716]}
+{"ms": 2244886, "event": "click", "at": [91, 12], "button": "left"}
+{"ms": 2245561, "event": "move", "at": [150, 282]}
+{"ms": 2246058, "event": "click", "at": [325, 465], "button": "left"}
+{"ms": 2246726, "event": "move", "at": [1100, 716]}
+{"ms": 2247218, "event": "click", "at": [91, 12], "button": "left"}
+{"ms": 2247900, "event": "move", "at": [150, 282]}
+{"ms": 2248405, "event": "click", "at": [408, 354], "button": "left"}
+{"ms": 2249077, "event": "key", "key": "9"}
+{"ms": 2249601, "event": "key", "key": "0"}
+{"ms": 2250143, "event": "key", "key": "Enter"}
+{"ms": 2250666, "event": "click", "at": [408, 375], "button": "left"}
+{"ms": 2251335, "event": "key", "key": "9"}
+{"ms": 2251860, "event": "key", "key": "0"}
+{"ms": 2252386, "event": "key", "key": "Enter"}
+{"ms": 2252953, "event": "capture", "name": "00-menu-90", "sha256": "a33bcb98561c10c27c46d133a91262c9a7f4766df6017c49dd37605a02c94519"}
+{"ms": 2252953, "event": "key", "key": "Escape"}
+{"ms": 2253488, "event": "key", "key": "Escape"}
+{"ms": 2254013, "event": "move", "at": [1100, 716]}
+{"ms": 2254505, "event": "look", "by": [0, -0.7]}
+{"ms": 2255605, "event": "move", "at": [1100, 716]}
+{"ms": 2256142, "event": "capture", "name": "01-straight-up", "sha256": "a4197a815a0d762a30433e02d495f967b582fe3999f47749c5cf60fc9b4dc44f"}
+{"ms": 2256142, "event": "key", "key": "V"}
+{"ms": 2256664, "event": "look", "by": [0, 0.7]}
+{"ms": 2257794, "event": "move", "at": [1100, 716]}
+{"ms": 2258347, "event": "capture", "name": "02-straight-down", "sha256": "b73931f900a08be7d34d78bbb3ce1d4d8c6fe53dd73de1d5ff7380e39f3e500b"}
+{"ms": 2258347, "event": "click", "at": [91, 12], "button": "left"}
+{"ms": 2259091, "event": "move", "at": [150, 282]}
+{"ms": 2259595, "event": "click", "at": [408, 375], "button": "left"}
+{"ms": 2260278, "event": "key", "key": "2"}
+{"ms": 2260809, "event": "key", "key": "0"}
+{"ms": 2261353, "event": "key", "key": "Enter"}
+{"ms": 2261937, "event": "capture", "name": "03-menu-20", "sha256": "fdd6a82d3f54175a733dd42e8190805065e937b4f9089a564ff509b1acd9f020"}
+{"ms": 2261937, "event": "key", "key": "Escape"}
+{"ms": 2262474, "event": "key", "key": "Escape"}
+{"ms": 2262998, "event": "move", "at": [1100, 716]}
+{"ms": 2263551, "event": "capture", "name": "04-smaller-limit", "sha256": "ec698f2f9e2e5fc44543d4bdbefc2f1f9174d978a4ec313577dee13e8b89b5ae"}
+{"ms": 2263551, "event": "saved", "text": "limited\nup 90\ndown 20\nreturn key\n"}
