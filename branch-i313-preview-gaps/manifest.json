@@ -1,8 +1,8 @@
 {
   "title": "Gaps beside ramps and below doorframes",
   "base": "master b719690",
-  "after": "ee6dec1",
-  "createdAt": "2026-12-23T15:58:42.691002+00:00",
+  "after": "25bd354",
+  "createdAt": "2026-12-23T16:36:45.468475+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
@@ -65,6 +65,18 @@
       "identical": false,
       "changedPercent": 5.76,
       "diff": "diff/door-lower.png"
+    },
+    {
+      "id": "step-before-ramp",
+      "name": "step-before-ramp",
+      "note": "A step of 0.2 up to the foot of a ramp, found by the review (crop of the Preview panel, 1366x768 at scale 1).",
+      "before": "before/step-before-ramp.png",
+      "after": "after/step-before-ramp.png",
+      "beforeSHA256": "a1478c26fc925f043e45a51bdab5801ca742b68b9b035b427ec6ff45a94b8160",
+      "afterSHA256": "b49af5e29a1de1da9f134c2adc07b39261d5e1fa0311e4b48903e1810337df77",
+      "identical": false,
+      "changedPercent": 12.26,
+      "diff": "diff/step-before-ramp.png"
     },
     {
       "id": "abbey-ramp",
