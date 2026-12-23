@@ -89,7 +89,7 @@ impl Editor {
         self.sync_tabs();
     }
 
-    pub(super) fn open_from_list(&mut self, id: MapId) {
+    pub(crate) fn open_from_list(&mut self, id: MapId) {
         self.switch_tab(id);
         self.selected = self.session.map_id();
         self.tabs.revealed = None;

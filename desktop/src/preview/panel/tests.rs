@@ -273,7 +273,7 @@ fn the_click_that_closes_the_camera_menu_still_switches_tabs() {
     let [first, second] = [1, 2].map(bdrpg::project::MapId);
     e.open_from_list(second);
     e.open_from_list(first);
-    let mut h = harness(e);
+    let mut h = harness_at(e, 1.); // Wide enough that the menu leaves the tab in view.
     h.get_by_label("Play").click();
     h.run();
     h.get_by_label("Preview").click();
