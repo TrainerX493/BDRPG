@@ -13,6 +13,7 @@ MUTATIONS = {
     "a door drops the step's front again": (NAV, MODEL, "            stepped_faces.push((from, to, side));", "            if travel == Travel::Walk { stepped_faces.push((from, to, side)); }"),
     "a blocked door drops it": (GRADE, MODEL, " || matches!(links[&key].travel, Travel::Door(_))", ""),
     "a blocked step at a ramp's end drops it": (GRADE, MODEL, "                beside_ramp\n", "                beside_ramp && false\n"),
+    "a door facing an opening gets a front": (NAV, MODEL, ".all(|b| b.kind != BoundaryKind::Opening)", ".all(|b| b.kind != BoundaryKind::Opening || travel != Travel::Walk)"),
     "a door step ignores a second floor": (GRADE, MODEL, "                || !unique_on_face(dungeon, links, to, back)\n", ""),
     "a flank next to a second ramp is drawn twice": (FRONTS, SCENE, "                    if other < id {", "                    if false && other < id {"),
     "openings are closed": (FRONTS, SCENE, "== Some(BoundaryKind::Opening);", "== Some(BoundaryKind::Opening) && false;"),

@@ -8,7 +8,8 @@ use bdrpg::spatial::{Cell, Side};
 
 /// Draw the faces within reach of the eye, in meters. Like the front of a step,
 /// each joins two linked floors, even if the walk between them is blocked: no
-/// wall stands there, and neither side has a second linked floor. An authored opening stays open.
+/// wall stands there, and neither side has a second linked floor. An authored
+/// opening stays open.
 pub(super) fn draw(
     map: &CompiledMap,
     eye: [f64; 3],

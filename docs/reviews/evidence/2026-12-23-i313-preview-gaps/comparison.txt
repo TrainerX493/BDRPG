@@ -30,6 +30,10 @@ ok   door-map4 0-start: the whole window is the same
 ok   door-map4 1-two-cells-away: the whole window is the same
 ok   door-map4 2-in-front: the whole window is the same
 ok   door-map4 3-after-up: the whole window is the same
+ok   door-map5 0-start: the whole window is the same
+ok   door-map5 1-two-cells-away: 4998 pixels differ, 4998 are a front now, 4760 were plain background; 0 elsewhere
+ok   door-map5 2-in-front: 12040 pixels differ, 12040 are a front now, 11696 were plain background; 0 elsewhere
+ok   door-map5 3-after-up: the whole window is the same
 ok   strata-1 0-start: the whole window is the same
 ok   strata-1 1-south-from-174: 384 pixels differ, 350 are a front now, 0 were plain background; 0 elsewhere
 ok   strata-1 2-south-from-236: 7449 pixels differ, 7334 are a front now, 6452 were plain background; 0 elsewhere
