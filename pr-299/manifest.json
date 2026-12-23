@@ -1,0 +1,46 @@
+{
+  "title": "The Strata sample with ramps",
+  "base": "sample from master 06ef585",
+  "after": "sample from 281c8ac",
+  "createdAt": "2026-12-23T10:57:22.147268+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "up-from-154",
+      "name": "up-from-154",
+      "note": "The climb, seen from one cell before it (crop of the Preview panel, 1366x768 at scale 1).",
+      "before": "before/up-from-154.png",
+      "after": "after/up-from-154.png",
+      "beforeSHA256": "68f1e3ed0eb3b62d6df29df12214abdeb655186b618eca37bbb98060d425b2fb",
+      "afterSHA256": "f1640f82d24240f2a971567c8fee32619016fe999fd43c34c76af23eee7ec449",
+      "identical": false,
+      "changedPercent": 20.46,
+      "diff": "diff/up-from-154.png"
+    },
+    {
+      "id": "up-from-174",
+      "name": "up-from-174",
+      "note": "The foot of the climb (crop of the Preview panel, 1366x768 at scale 1).",
+      "before": "before/up-from-174.png",
+      "after": "after/up-from-174.png",
+      "beforeSHA256": "bf78ee29fed26e8e49212282abf425e664c12d4372c7868f7f68bc2b2db72712",
+      "afterSHA256": "cda4bedae6f7fa6865f24449b955133324fdda5482661ff300cb26ab52f4402e",
+      "identical": false,
+      "changedPercent": 60.05,
+      "diff": "diff/up-from-174.png"
+    },
+    {
+      "id": "down-from-214",
+      "name": "down-from-214",
+      "note": "Looking back down from the landing (crop of the Preview panel, 1366x768 at scale 1).",
+      "before": "before/down-from-214.png",
+      "after": "after/down-from-214.png",
+      "beforeSHA256": "300c2fd2283dc1cda56b091516a53dd8ac5cf97b90000a4f742516115106ad38",
+      "afterSHA256": "4140cbde3751ef44c154d6b97c5b1c69ac1e00b6a38c3bd3e5dd5724aa95aaa9",
+      "identical": false,
+      "changedPercent": 21.74,
+      "diff": "diff/down-from-214.png"
+    }
+  ]
+}
