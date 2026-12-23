@@ -23,7 +23,7 @@ Before is `master 7d35ab7`, after is `f44d3d3` on `codex/292-preview-palette`, w
 
 In a simulation of red-green color blindness (deuteranopia, review R1) the teal turns nearly gray beside the walls. Steps and stairs can still be recognized by their shape and because they have no height marks.
 
-**Other desktop checks at `f44d3d3`:** `cargo fmt --check` in both workspaces; Clippy with `-D warnings`, default and `--features remote`; 487 tests, 493 with `remote`; `tools/verify-desktop.sh` exits 0. Later, `tools/native-check.py` (#342) ran on the build merged with `master 1795284`, which changes no editor code: NATIVE
+**Other desktop checks at `f44d3d3`:** `cargo fmt --check` in both workspaces; Clippy with `-D warnings`, default and `--features remote`; 487 tests, 493 with `remote`; `tools/verify-desktop.sh` exits 0. Later, `tools/native-check.py` (#342) ran on the build merged with `master 1795284`, which changes no editor code: `passed` on this fixture at 1280×720 and on Lantern Abbey at display scale 1.5.
 
 **Earlier captures:** the owner approved these exact seven colors from [matched captures](https://github.com/TrainerX493/BDRPG/tree/943d809b3b81610033ba3dc1efd6ac62b43684b4/branch-codex-292-preview-palette) of `adc376a`, made on Intel Iris Xe before #312 (ramp walls) and #340 (camera height). The colors haven't changed since.
 
