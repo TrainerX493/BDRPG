@@ -1339,6 +1339,25 @@ fn a_key_down_since_before_focus_returned_waits_for_a_fresh_press() {
 }
 
 #[test]
+fn space_held_through_a_window_switch_pauses_once() {
+    let (_root, mut p) = launched();
+    let space = |p: &Preview, s| p.key(KeyCode::Space, Key::Space, s);
+    p.step([space(&p, Pressed)]);
+    assert_eq!(p.playback_state(), Some((1, true)));
+    p.step([p.focus(false)]);
+    p.step([p.focus(true)]);
+    // As on X11, the next repeat arrives as a first press.
+    let mut keys = p.app.world_mut().resource_mut::<crate::input::HeldKeys>();
+    keys.already_down(KeyCode::Space);
+    p.step([space(&p, Pressed)]);
+    p.step([p.repeat(KeyCode::Space, Key::Space)]);
+    p.step([space(&p, Released)]);
+    assert_eq!(p.playback_state(), Some((1, true)));
+    p.step([space(&p, Pressed)]);
+    assert_eq!(p.playback_state(), Some((1, false)));
+}
+
+#[test]
 fn leaving_again_forgets_keys_whose_release_went_to_another_window() {
     use bevy::winit::RawWinitWindowEvent;
     let (_root, mut p) = launched();
