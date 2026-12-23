@@ -1,4 +1,4 @@
-//! Unify ordinary clearance where an exact walk reaches the legacy solver.
+//! Unify ordinary clearance where an exact walk reaches the floating-point solver.
 use super::{exact, grade, profile, Link, LinkId, Obstruction};
 use crate::dungeon::{Dungeon, NodeId, TransitionId};
 use std::collections::{BTreeMap, BTreeSet};
@@ -6,7 +6,6 @@ use std::collections::{BTreeMap, BTreeSet};
 #[derive(Default)]
 pub(super) struct Seam {
     walks: BTreeSet<LinkId>,
-    blocked_landings: BTreeMap<NodeId, Obstruction>,
 }
 
 fn pair(a: NodeId, b: NodeId) -> LinkId {
@@ -58,9 +57,6 @@ impl Seam {
             }
             if let Some(cause) = exact {
                 occupancy.insert(at, cause);
-                if old.is_none() {
-                    seam.blocked_landings.insert(at, cause);
-                }
             } else {
                 occupancy.remove(&at);
             }
@@ -75,9 +71,5 @@ impl Seam {
 
     pub(super) fn walk(&self, from: NodeId, to: NodeId) -> bool {
         self.walks.contains(&pair(from, to))
-    }
-
-    pub(super) fn blocked_landing(&self, id: NodeId) -> Option<Obstruction> {
-        self.blocked_landings.get(&id).copied()
     }
 }

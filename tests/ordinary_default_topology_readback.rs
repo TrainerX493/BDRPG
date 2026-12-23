@@ -5,15 +5,10 @@ mod common;
 
 use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
 use bdrpg::navigation::{CompiledMap, Link, LinkId, Travel};
-use bdrpg::project::{MapId, Project};
+use bdrpg::project::Project;
 use bdrpg::spatial::{Cell, Elevation, Side};
 use common::TestDir;
 use std::collections::BTreeMap;
-use std::fs;
-
-// The native #288 saved fixture, not a new translation of the compiled graph.
-const FIXTURE: &[u8] =
-    include_bytes!("../docs/reviews/evidence/2026-12-22-i126-ordinary-elevation/fixture.json");
 
 // Authored projections and independent checked expected records from
 // verification/ordinary-default-162/checks.bend. Coordinates are x=0;
@@ -40,6 +35,22 @@ fn site(z: i32, ticks: i32) -> Cell {
     }
 }
 
+/// A map of these floors with automatic walls, saved and opened again.
+fn saved(rows: &[(u64, i32, i32)]) -> Dungeon {
+    let mut edits = vec![Edit::SetExteriorWalls(true)];
+    edits.extend(
+        rows.iter()
+            .map(|&(id, z, ticks)| Edit::Paint(NodeId(id), site(z, ticks))),
+    );
+    let mut project = Project::default();
+    let id = project
+        .add_map("Steps".into(), Dungeon::default().edited(&edits).unwrap())
+        .unwrap();
+    let dir = TestDir::new();
+    project.save(&dir.0).unwrap();
+    Project::open(&dir.0).unwrap().maps()[&id].dungeon().clone()
+}
+
 fn authored(label: &str, dungeon: &Dungeon, rows: &[(u64, i32, i32)], wall: Option<(u64, Side)>) {
     let floors = dungeon
         .floors()
@@ -54,7 +65,6 @@ fn authored(label: &str, dungeon: &Dungeon, rows: &[(u64, i32, i32)], wall: Opti
     assert_eq!(dungeon.dimensions().elevation_mm, 250, "{label}");
     assert_eq!(dungeon.dimensions().step_mm, 250, "{label}");
     assert!(dungeon.transitions().is_empty(), "{label}");
-    assert!(dungeon.stair_runs().is_empty(), "{label}");
     assert!(dungeon.smooth_uphill_tiles().next().is_none(), "{label}");
 
     let expected_wall = wall.map(|(node, face)| (expected[&NodeId(node)].edge(face), WALL));
@@ -97,20 +107,15 @@ fn graph(label: &str, compiled: &CompiledMap, predicted: &[(u64, u64)]) {
 
 #[test]
 fn exact_ordinary_default_topology_matches_checked_bend_cases() {
-    let dir = TestDir::new();
-    let manifest = dir.0.join("project.json");
-    fs::write(&manifest, FIXTURE).unwrap();
-    let project = Project::open(&dir.0).unwrap();
-
-    let steps03 = project.maps()[&MapId(1)].dungeon();
+    let steps03 = &saved(STEPS_03);
     authored("ord_chain03", steps03, STEPS_03, None);
     graph("ord_chain03", &steps03.compile(), CHAIN_03);
 
-    let steps07 = project.maps()[&MapId(3)].dungeon();
+    let steps07 = &saved(STEPS_07);
     authored("ord_chain07", steps07, STEPS_07, None);
     graph("ord_chain07", &steps07.compile(), CHAIN_07);
 
-    let direct10 = project.maps()[&MapId(5)].dungeon();
+    let direct10 = &saved(DIRECT_10);
     authored("ord_direct10_refused", direct10, DIRECT_10, None);
     graph("ord_direct10_refused", &direct10.compile(), &[]);
 
@@ -146,7 +151,4 @@ fn exact_ordinary_default_topology_matches_checked_bend_cases() {
         &steps03.compile_with_ordinary_step_mm(250),
         &[],
     );
-
-    authored("original map 3", steps07, STEPS_07, None);
-    assert_eq!(fs::read(&manifest).unwrap().as_slice(), FIXTURE);
 }

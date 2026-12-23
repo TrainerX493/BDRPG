@@ -790,7 +790,7 @@ fn teleport_checks_graded_headroom_and_draws_the_standing_pose_on_release() {
             .unwrap();
         let mut project = Project::default();
         project.add_map("Grade".into(), dungeon.clone()).unwrap();
-        project.create_graded_copy(&copy).unwrap();
+        project.create_new(&copy).unwrap();
         let path = copy.join("project.json");
         let before = std::fs::read(&path).unwrap();
         let session = Session::open(&copy, None).unwrap();
@@ -1844,69 +1844,47 @@ fn vertical_look_limits_each_direction_and_releases_outside_without_stepping() {
 }
 
 #[test]
-fn vertical_look_follows_the_same_eye_path_on_stairs_and_smooth_rises() {
-    use bdrpg::dungeon::{Dungeon, Edit, NodeId, Transition, TransitionId, TransitionKind};
-    use bdrpg::spatial::{Cell, Elevation, Side};
+fn vertical_look_follows_the_same_eye_path_on_smooth_rises() {
+    use bdrpg::dungeon::NodeId;
+    use bdrpg::spatial::{Elevation, Side};
     use egui::{vec2, Event::PointerMoved};
 
-    for stairs in [false, true] {
-        let root = tempfile::tempdir().unwrap();
-        let start = NodeId(1);
-        let mut e = if stairs {
-            let flight = TransitionId(7);
-            let dungeon = Dungeon::default()
-                .edited(&[
-                    Edit::Paint(start, Cell::new(0, 0, 0)),
-                    Edit::Paint(NodeId(2), Cell::new(0, -2, 4)),
-                    Edit::AddTransition(Transition {
-                        id: flight,
-                        from: start,
-                        to: NodeId(2),
-                        kind: TransitionKind::Stair,
-                    }),
-                    Edit::SetStairRun(flight, true),
-                    Edit::SetStart(Some(start)),
-                ])
-                .unwrap();
-            super::editor(root.path(), dungeon)
-        } else {
-            let mut e = crate::shortcuts::tests::editor(root.path());
-            for (z, ticks) in [(0.5, 0), (-0.5, 6), (-1.5, 12)] {
-                e.session.elevation = Elevation::from_tenths(ticks).unwrap();
-                e.session.begin_stroke((0.5, z));
-                assert!(e.session.finish_stroke().unwrap());
-            }
-            e.session.set_smooth_uphill(start, true).unwrap();
-            e.session.set_smooth_uphill(NodeId(2), true).unwrap();
-            e.session.set_start(start).unwrap();
-            e
-        };
-        e.play = playing(
-            &e.session,
-            Player::launch(e.session.compiled(), None).unwrap(),
-        );
-        let mut p = Preview::new(e);
-        let before = p.rendered().eye;
-        let at = p.image().center();
-        p.step([p.up(Pressed)]);
-        let down = at + vec2(0., 35.);
-        p.pointer([primary(at, true), PointerMoved(down)]);
-        assert!(p.pitch() < 0.);
-        assert_eq!(p.rendered(), p.unturned());
-        assert_eq!(p.node(), 2);
-        assert_eq!(p.walk().player.facing, Side::North);
-        let midway = p.rendered().eye;
-        assert!(midway[1] > before[1] && midway[2] < before[2]);
-        assert!(p.walk().motion.is_some());
-        p.pointer([primary(down, false)]);
-        p.step([]);
-        let end = p.rendered().eye;
-        assert!(end[1] > midway[1] && end[2] < midway[2]);
-        assert_eq!(p.pitch(), 0.);
-        assert_eq!(p.rendered(), p.unturned());
-        assert_eq!(p.node(), 2);
-        assert!(p.walk().motion.is_none());
+    let root = tempfile::tempdir().unwrap();
+    let start = NodeId(1);
+    let mut e = crate::shortcuts::tests::editor(root.path());
+    for (z, ticks) in [(0.5, 0), (-0.5, 6), (-1.5, 12)] {
+        e.session.elevation = Elevation::from_tenths(ticks).unwrap();
+        e.session.begin_stroke((0.5, z));
+        assert!(e.session.finish_stroke().unwrap());
     }
+    e.session.set_smooth_uphill(start, true).unwrap();
+    e.session.set_smooth_uphill(NodeId(2), true).unwrap();
+    e.session.set_start(start).unwrap();
+    e.play = playing(
+        &e.session,
+        Player::launch(e.session.compiled(), None).unwrap(),
+    );
+    let mut p = Preview::new(e);
+    let before = p.rendered().eye;
+    let at = p.image().center();
+    p.step([p.up(Pressed)]);
+    let down = at + vec2(0., 35.);
+    p.pointer([primary(at, true), PointerMoved(down)]);
+    assert!(p.pitch() < 0.);
+    assert_eq!(p.rendered(), p.unturned());
+    assert_eq!(p.node(), 2);
+    assert_eq!(p.walk().player.facing, Side::North);
+    let midway = p.rendered().eye;
+    assert!(midway[1] > before[1] && midway[2] < before[2]);
+    assert!(p.walk().motion.is_some());
+    p.pointer([primary(down, false)]);
+    p.step([]);
+    let end = p.rendered().eye;
+    assert!(end[1] > midway[1] && end[2] < midway[2]);
+    assert_eq!(p.pitch(), 0.);
+    assert_eq!(p.rendered(), p.unturned());
+    assert_eq!(p.node(), 2);
+    assert!(p.walk().motion.is_none());
 }
 
 #[test]

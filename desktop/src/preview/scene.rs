@@ -1,6 +1,6 @@
 //! A level camera shares one plan ray per column. Tilted views clip by row.
-use bdrpg::dungeon::{BoundaryKind, TransitionId};
-use bdrpg::navigation::{Block, CompiledMap, LinkId, Ramp, StairFlight};
+use bdrpg::dungeon::BoundaryKind;
+use bdrpg::navigation::{Block, CompiledMap, Ramp};
 
 mod grade_walls;
 mod pitch;
@@ -13,7 +13,6 @@ const VOID: Color32 = Color32::from_rgb(28, 33, 43);
 const WALL: Color32 = Color32::from_rgb(166, 180, 200);
 const EXTERIOR: Color32 = Color32::from_rgb(143, 159, 178);
 const DOOR: Color32 = Color32::from_rgb(236, 185, 91);
-const TREAD: Color32 = Color32::from_rgb(100, 197, 189);
 const RISER: Color32 = Color32::from_rgb(76, 164, 161);
 const FLOOR: [Color32; 2] = [
     Color32::from_rgb(86, 105, 126),
@@ -69,18 +68,10 @@ pub(super) fn render_look(
         }),
     };
 
-    let flights: Vec<_> = map
-        .links()
-        .range(LinkId::Transition(TransitionId(0))..)
-        .filter_map(|(&link, _)| match link {
-            LinkId::Transition(id) => map.stair_flight(id),
-            LinkId::Neighbor(..) => None,
-        })
-        .collect();
     // The longest ray, at a corner of the image, sets how far a wall can be drawn.
     let corner = size.map(|n| n as f64 / (2. * focal));
     let reach = far * (1. + corner[0].powi(2) + corner[1].powi(2)).sqrt();
-    let slopes = grade_walls::slopes(map, &flights, eye, reach);
+    let slopes = grade_walls::slopes(map, eye, reach);
     for plan in map.boundaries() {
         let material = match plan.boundary.kind {
             BoundaryKind::Wall => Material::Wall(WALL),
@@ -99,9 +90,6 @@ pub(super) fn render_look(
             std::slice::from_ref(block),
             |block, profile| frame.project(block, Material::Wall(EXTERIOR), profile),
         );
-    }
-    for flight in flights {
-        frame.flight(flight);
     }
     // Divide after multiplying, as for walls, so adjacent blocks share exact edges.
     let edge = |n: f64| n * f64::from(dims.cell_mm) / 1000.0;
@@ -280,28 +268,6 @@ struct Frame {
 }
 
 impl Frame {
-    fn flight(&mut self, flight: &StairFlight) {
-        // Compiled treads follow the link. Draw from the lower landing either way.
-        let start = flight.route[0];
-        let end = *flight.route.last().unwrap();
-        let uphill = start[1] < end[1];
-        let (low, high) = if uphill { (start, end) } else { (end, start) };
-        let axis = if low[0] == high[0] { 2 } else { 0 };
-        let mut bottom = low[1];
-        let count = flight.treads.len();
-        for i in 0..count {
-            let tread = flight.treads[if uphill { i } else { count - 1 - i }];
-            self.draw(tread, TREAD);
-            let mut riser = tread;
-            let front = low[axis].clamp(tread.min[axis], tread.max[axis]);
-            riser.min[axis] = front;
-            riser.max[axis] = front;
-            riser.min[1] = bottom;
-            self.draw(riser, RISER);
-            bottom = tread.min[1];
-        }
-    }
-
     fn draw(&mut self, block: Block, color: Color32) {
         self.project(block, Material::Other(color), None);
     }
@@ -592,7 +558,7 @@ fn courses(face: Color32, level: f64, levels_per_pixel: f64) -> Color32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bdrpg::dungeon::{Boundary, BoundaryId, Dungeon, Edit, NodeId, Transition, TransitionKind};
+    use bdrpg::dungeon::{Boundary, BoundaryId, Dungeon, Edit, NodeId};
     use bdrpg::metrics::Dimensions;
     use bdrpg::spatial::{Cell, Edge, Elevation, Side};
     use std::f64::consts::{FRAC_PI_2, FRAC_PI_4};
@@ -1018,25 +984,7 @@ mod tests {
             ])
             .unwrap()
             .compile();
-        let flight = Dungeon::default()
-            .edited(&[
-                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
-                Edit::Paint(NodeId(2), Cell::new(0, -2, 4)),
-                Edit::AddTransition(Transition {
-                    id: TransitionId(1),
-                    from: NodeId(1),
-                    to: NodeId(2),
-                    kind: TransitionKind::Stair,
-                }),
-                Edit::SetStairRun(TransitionId(1), true),
-            ])
-            .unwrap()
-            .compile();
-        for (map, x, z, mark) in [
-            (&door, 0.2, 1., 1.625),
-            (&stepped, 1., 1., 0.125),
-            (&flight, 1., 1.5, 0.125),
-        ] {
+        for (map, x, z, mark) in [(&door, 0.2, 1., 1.625), (&stepped, 1., 1., 0.125)] {
             let line = horizon(map, [x, mark, z], 0.);
             let between = horizon(map, [x, mark + 0.0125, z], 0.);
             assert_ne!(line, VOID);
@@ -1162,18 +1110,15 @@ mod tests {
     }
 
     /// Every sloped wall, however far away.
-    fn slopes(map: &CompiledMap, flights: &[&StairFlight]) -> grade_walls::Slopes {
-        grade_walls::slopes(map, flights, [0.; 3], f64::INFINITY)
+    fn slopes(map: &CompiledMap) -> grade_walls::Slopes {
+        grade_walls::slopes(map, [0.; 3], f64::INFINITY)
     }
 
     type DrawnPart = (Block, Option<Profile>);
 
     /// The parts Preview draws for one wall or door.
     fn drawn(map: &CompiledMap, edge: Edge) -> Vec<DrawnPart> {
-        let flights: Vec<_> = (0..9)
-            .filter_map(|id| map.stair_flight(TransitionId(id)))
-            .collect();
-        let slopes = slopes(map, &flights);
+        let slopes = slopes(map);
         let plan = map.boundaries().iter().find(|plan| plan.edge == edge);
         let blocks = plan.map_or_else(
             || std::slice::from_ref(&map.generated_walls()[&edge]),
@@ -1410,37 +1355,6 @@ mod tests {
     }
 
     #[test]
-    fn a_crossing_ramp_beside_a_legacy_flight_is_still_a_roof() {
-        let id = TransitionId(1);
-        let map = Dungeon::default()
-            .edited(&[
-                Edit::Paint(NodeId(1), at(0, 0, 0)),
-                Edit::Paint(NodeId(2), at(0, -1, 70)),
-                Edit::SetSmoothUphill(NodeId(1), true),
-                wall(NodeId(1), Side::East, 1),
-                Edit::Paint(NodeId(3), at(0, 0, 160)),
-                Edit::Paint(NodeId(4), at(1, 0, 90)),
-                Edit::SetSmoothUphill(NodeId(4), true),
-                // Near the crossing ramp, but not the lower one.
-                Edit::Paint(NodeId(5), at(3, 0, 90)),
-                Edit::Paint(NodeId(6), at(3, -4, 210)),
-                Edit::AddTransition(Transition {
-                    id,
-                    from: NodeId(5),
-                    to: NodeId(6),
-                    kind: TransitionKind::Stair,
-                }),
-                Edit::SetStairRun(id, true),
-            ])
-            .unwrap()
-            .compile();
-        assert_eq!(map.ramps().len(), 2);
-        assert!(map.stair_flight(id).is_some());
-        let parts = drawn(&map, at(0, 0, 0).edge(Side::East));
-        assert_eq!(foot_and_top(&parts, 2, 0.)[1], 3.);
-    }
-
-    #[test]
     fn a_roof_counts_on_the_side_that_covers_the_wall() {
         let top = |high: i32, upper: [Cell; 2]| {
             let low = if upper[0].level < upper[1].level {
@@ -1570,7 +1484,7 @@ mod tests {
     fn isolated_steps_keep_level_feet_under_a_straight_wall_top() {
         for smooth in [false, true] {
             let map = equal_rises(smooth, true).compile();
-            let slopes = slopes(&map, &[]);
+            let slopes = slopes(&map);
             assert_eq!(slopes.len(), 6);
             for (side, x_span) in [(Side::West, [-0.1, 0.1]), (Side::East, [1.9, 2.1])] {
                 for node in [NodeId(1), NodeId(2), NodeId(3)] {
@@ -1775,9 +1689,9 @@ mod tests {
             }
         }
         let map = Dungeon::default().edited(&edits).unwrap().compile();
-        let all = slopes(&map, &[]);
+        let all = slopes(&map);
         let (eye, reach) = ([1., 1.65, 1.], 9.);
-        let kept = grade_walls::slopes(&map, &[], eye, reach);
+        let kept = grade_walls::slopes(&map, eye, reach);
         assert!(!kept.is_empty() && kept.len() < all.len());
         for (edge, slope) in &all {
             let [low, high] = edge.endpoints().map(|end| end.map(|n| n as f64 * 2.));
@@ -1842,7 +1756,7 @@ mod tests {
             ])
             .unwrap()
             .compile();
-        let slopes = slopes(&stacked, &[]);
+        let slopes = slopes(&stacked);
         assert_eq!(slopes.len(), 4);
         for (id, tenths) in [(5, -120), (6, 240)] {
             let edge = at(0, -1, tenths).edge(Side::East);
@@ -1869,34 +1783,6 @@ mod tests {
     }
 
     #[test]
-    fn ramp_walls_keep_their_boxes_beside_a_legacy_flight() {
-        let base = authored_ramp_flanks(true);
-        let id = TransitionId(1);
-        for (offset, expected) in [(0, 0), (20, 4)] {
-            let map = base
-                .edited(&[
-                    // At a separate high stratum: the ordinary ramp itself
-                    // still exists. Only the local legacy-footprint guard decides.
-                    Edit::Paint(NodeId(5), Cell::new(-2 + offset, -1, 48)),
-                    Edit::Paint(NodeId(6), Cell::new(2 + offset, -1, 60)),
-                    Edit::AddTransition(Transition {
-                        id,
-                        from: NodeId(5),
-                        to: NodeId(6),
-                        kind: TransitionKind::Stair,
-                    }),
-                    Edit::SetStairRun(id, true),
-                ])
-                .unwrap()
-                .compile();
-            assert_eq!(map.smooth_runs().len(), 1);
-            assert_eq!(slopes(&map, &[]).len(), 4);
-            let flight = map.stair_flight(id).unwrap();
-            assert_eq!(slopes(&map, &[flight]).len(), expected);
-        }
-    }
-
-    #[test]
     fn openings_and_steps_stay_as_they_are() {
         let opened = authored_ramp_flanks(true)
             .edited(&[Edit::Open(NodeId(2), Side::East)])
@@ -1904,8 +1790,8 @@ mod tests {
             .compile();
         let edge = opened.floors()[&NodeId(2)].edge(Side::East);
         assert!(drawn(&opened, edge).is_empty());
-        assert_eq!(slopes(&opened, &[]).len(), 3);
-        assert!(slopes(&authored_ramp_flanks(false).compile(), &[]).is_empty());
+        assert_eq!(slopes(&opened).len(), 3);
+        assert!(slopes(&authored_ramp_flanks(false).compile()).is_empty());
         // One smooth rise under a step: only the ramp's half of the middle wall slopes.
         let mixed = authored_ramp_flanks(true)
             .edited(&[Edit::SetSmoothUphill(NodeId(2), false)])
@@ -1921,7 +1807,7 @@ mod tests {
     #[test]
     fn authored_flanks_and_local_stacks_keep_the_original_blocks() {
         let base = equal_rises(false, true);
-        assert!(!slopes(&base.compile(), &[]).is_empty());
+        assert!(!slopes(&base.compile()).is_empty());
         for edit in [
             Edit::Open(NodeId(2), Side::East),
             Edit::SetBoundary(
@@ -1937,35 +1823,16 @@ mod tests {
             Edit::Paint(NodeId(6), Cell::new(1, -1, -12)),
         ] {
             let map = base.edited(&[edit]).unwrap().compile();
-            assert!(slopes(&map, &[]).is_empty());
+            assert!(slopes(&map).is_empty());
         }
         let far = base
             .edited(&[Edit::Paint(NodeId(6), Cell::new(10, 10, -12))])
             .unwrap();
-        assert_eq!(slopes(&far.compile(), &[]).len(), 6);
+        assert_eq!(slopes(&far.compile()).len(), 6);
     }
 
     #[test]
-    fn a_local_legacy_flight_protects_the_grade_but_a_distant_one_does_not() {
-        let base = equal_rises(false, true);
-        let id = TransitionId(1);
-        for (offset, trims) in [(0, 0), (20, 6)] {
-            let map = base
-                .edited(&[
-                    Edit::Paint(NodeId(6), Cell::new(-2 + offset, -1, 12)),
-                    Edit::Paint(NodeId(7), Cell::new(2 + offset, -1, 24)),
-                    Edit::AddTransition(Transition {
-                        id,
-                        from: NodeId(6),
-                        to: NodeId(7),
-                        kind: TransitionKind::Stair,
-                    }),
-                    Edit::SetStairRun(id, true),
-                ])
-                .unwrap()
-                .compile();
-            assert_eq!(slopes(&map, &[map.stair_flight(id).unwrap()]).len(), trims);
-        }
+    fn whole_level_steps_keep_the_original_blocks() {
         let whole = Dungeon::default()
             .edited(&[
                 Edit::SetExteriorWalls(true),
@@ -1975,7 +1842,7 @@ mod tests {
             ])
             .unwrap()
             .compile();
-        assert!(slopes(&whole, &[]).is_empty());
+        assert!(slopes(&whole).is_empty());
     }
 
     #[test]
@@ -2079,75 +1946,5 @@ mod tests {
         }
         eye[2] = f64::from(cell.z) * 2.0 + 0.1001;
         assert_ne!(render(&map, eye, 0.0, [1, 1])[(0, 0)], VOID);
-    }
-
-    #[test]
-    fn the_flight_adds_treads_below_two_overlapping_floors() {
-        let base = Dungeon::default()
-            .edited(&[
-                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
-                Edit::Paint(NodeId(2), Cell::new(0, -2, 4)),
-                Edit::Paint(NodeId(3), Cell::new(0, -2, 12)),
-            ])
-            .unwrap();
-        let id = TransitionId(1);
-        let stairs = base
-            .edited(&[
-                Edit::AddTransition(Transition {
-                    id,
-                    from: NodeId(1),
-                    to: NodeId(2),
-                    kind: TransitionKind::Stair,
-                }),
-                Edit::SetStairRun(id, true),
-            ])
-            .unwrap();
-        let view = |d: &Dungeon| render(&d.compile(), [1.0, 1.65, 1.0], 0.0, [101, 101]);
-        let image = view(&stairs);
-        assert_ne!(image[(50, 30)], VOID);
-        assert_ne!(image[(50, 60)], VOID);
-        assert_eq!(view(&base)[(50, 75)], VOID);
-        assert_ne!(image[(50, 75)], VOID);
-    }
-
-    #[test]
-    fn stair_fronts_join_the_treads_without_closing_the_sides() {
-        let eye = [1.0, 1.65, 1.0];
-        for (x, z, yaw) in [
-            (0, -2, 0.0),
-            (2, 0, FRAC_PI_2),
-            (0, 2, std::f64::consts::PI),
-            (-2, 0, -FRAC_PI_2),
-        ] {
-            for (from, to) in [(1, 2), (2, 1)] {
-                let id = TransitionId(1);
-                let base = Dungeon::default()
-                    .edited(&[
-                        Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
-                        Edit::Paint(NodeId(2), Cell::new(x, z, 12)),
-                        Edit::AddTransition(Transition {
-                            id,
-                            from: NodeId(from),
-                            to: NodeId(to),
-                            kind: TransitionKind::Stair,
-                        }),
-                    ])
-                    .unwrap();
-                let view = |map: &CompiledMap| render(map, eye, yaw, [161, 91]);
-                assert_eq!(view(&base.compile())[(80, 45)], VOID);
-                let map = base
-                    .edited(&[Edit::SetStairRun(id, true)])
-                    .unwrap()
-                    .compile();
-                let image = view(&map);
-                assert!((0..91).all(|y| image[(80, y)] != VOID));
-                assert!(image[(80, 54)].r() > image[(80, 50)].r());
-                assert_eq!(image[(0, 0)], VOID);
-                if z == -2 {
-                    let side = render(&map, [-1., 0.125, 0.65], FRAC_PI_2, [101, 81]);
-                    assert_eq!(side[(50, 40)], VOID);
-                }
-            }
-        }
     }
 }

@@ -5,9 +5,8 @@ mod mixed_history;
 use super::Session;
 use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
 use bdrpg::project::{MapId, Project};
-use bdrpg::records::MapRecords;
+use bdrpg::records::{MapRecords, StartRecord};
 use bdrpg::spatial::{Cell, Side};
-use std::path::PathBuf;
 
 const TARGET: usize = 0;
 const PEER: usize = 1;
@@ -71,7 +70,7 @@ fn rebuild(branched: bool) -> Run {
     let mut project = Project::default();
     let a = project.add_map("Target".into(), a).unwrap();
     let b = project.add_map("Peer".into(), b).unwrap();
-    let mut session = Session::new(project, PathBuf::new(), Some(a), false, None).unwrap();
+    let mut session = Session::in_memory(project, a);
 
     let mut a_labels = vec![session.revision()];
     for slot in 1..=CAP {
@@ -178,8 +177,7 @@ fn compare_view(run: &Run, view: &Readback, open: usize, expected: [At; 2], phas
     );
     for (map, expected) in expected.into_iter().enumerate() {
         let mut records = run.seed_records[map].clone();
-        records.spatial.as_mut().unwrap().dimensions.wall_height_mm =
-            expected_height(map, expected.slot);
+        records.dimensions.wall_height_mm = expected_height(map, expected.slot);
         assert_eq!(
             view.maps[map].records, records,
             "{phase}: map {map} records"
@@ -228,15 +226,9 @@ fn probe(
     let compact = |view: &Readback| {
         (
             view.revision,
-            view.maps.each_ref().map(|m| {
-                (
-                    m.records
-                        .spatial
-                        .as_ref()
-                        .map(|r| r.dimensions.wall_height_mm),
-                    m.availability,
-                )
-            }),
+            view.maps
+                .each_ref()
+                .map(|m| (m.records.dimensions.wall_height_mm, m.availability)),
         )
     };
     let steps: Vec<_> = actual
@@ -330,7 +322,7 @@ fn wall_height_undo_redo_preserves_equal_height_revisions() {
         .unwrap();
     let mut project = Project::default();
     let map = project.add_map("Repeated Height".into(), dungeon).unwrap();
-    let mut session = Session::new(project, PathBuf::new(), Some(map), false, None).unwrap();
+    let mut session = Session::in_memory(project, map);
 
     let check = |session: &Session, height, revision, availability, phase| {
         assert_eq!(
@@ -392,7 +384,7 @@ fn wall_height_rejection_preserves_both_maps_redo() {
     let target = project.add_map("Target".into(), target_seed).unwrap();
     let peer = project.add_map("Peer".into(), peer_seed).unwrap();
     let maps = [target, peer];
-    let mut session = Session::new(project, PathBuf::new(), Some(peer), false, None).unwrap();
+    let mut session = Session::in_memory(project, peer);
 
     // Both futures are real changes at independently retained revision labels.
     let arm_redo = |session: &mut Session, id, mm| {
@@ -463,7 +455,7 @@ fn wall_height_rejection_preserves_both_maps_redo() {
         expected.active_availability = (true, false);
         let frame = &mut expected.maps[slot];
         frame.availability = (true, false);
-        let dimensions = &mut frame.records.spatial.as_mut().unwrap().dimensions;
+        let dimensions = &mut frame.records.dimensions;
         dimensions.wall_height_mm = mm;
         assert_eq!(observe(&session, maps), expected, "Redo on {id:?}");
         assert!(session.unsaved());
@@ -485,14 +477,15 @@ fn wall_height_and_start_facing_keep_ordered_history() {
     let mut project = Project::default();
     let peer = project.add_map("Peer".into(), peer_seed).unwrap();
     let target = project.add_map("Target".into(), target_seed).unwrap();
-    let mut session = Session::new(project, PathBuf::new(), Some(target), false, None).unwrap();
+    let mut session = Session::in_memory(project, target);
 
-    // Only wall height changes in these records, so their equality also checks
+    // Only wall height and Start facing change in these records, so their equality also checks
     // that the authored Start tile ID and the unrelated records are preserved.
     let check = |session: &Session, (height, facing), revision, availability, phase| {
         let actual = observe(session, [target, peer]);
         let mut records = target_records.clone();
-        records.spatial.as_mut().unwrap().dimensions.wall_height_mm = height;
+        records.dimensions.wall_height_mm = height;
+        records.start.as_mut().unwrap().facing = facing;
         assert_eq!(
             (actual.open, actual.revision, actual.active_availability),
             (target, revision, availability),
@@ -581,7 +574,7 @@ fn wall_height_fork_replaces_only_its_maps_start_facing_future() {
     let target = project.add_map("Target".into(), target_seed).unwrap();
     let peer = project.add_map("Peer".into(), peer_seed).unwrap();
     let ids = [target, peer];
-    let mut session = Session::new(project, PathBuf::new(), Some(target), false, None).unwrap();
+    let mut session = Session::in_memory(project, target);
     let mut rows = Vec::new();
     let mut read = |session: &Session, phase| rows.push((phase, observe(session, ids)));
 
@@ -655,8 +648,11 @@ fn wall_height_fork_replaces_only_its_maps_start_facing_future() {
     type Frame = ((u32, NodeId, Side), (bool, bool));
     let frame = |slot: usize, ((height, start, facing), availability): Frame| {
         let mut records = seeds[slot].clone();
-        records.start = Some(start);
-        records.spatial.as_mut().unwrap().dimensions.wall_height_mm = height;
+        records.start = Some(StartRecord {
+            floor: start,
+            facing,
+        });
+        records.dimensions.wall_height_mm = height;
         MapReadback {
             records,
             facing: Some(facing),

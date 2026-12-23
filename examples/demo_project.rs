@@ -69,20 +69,14 @@ fn lantern_abbey() -> bdrpg::dungeon::Dungeon {
 }
 
 #[cfg(not(target_family = "wasm"))]
-pub fn create_abbey(directory: &std::path::Path) -> Result<(), bdrpg::storage::CreateError> {
-    use bdrpg::project::Project;
-    use bdrpg::storage::CreateError;
-
-    let mut project = Project::default();
+pub fn create_abbey(
+    directory: &std::path::Path,
+) -> Result<bdrpg::storage::SaveReport, bdrpg::storage::SaveError> {
+    let mut project = bdrpg::project::Project::default();
     project
         .add_map("Lantern Abbey".into(), lantern_abbey())
-        .map_err(CreateError::NotCreated)?;
-    // Smooth needs cardinal v3. Publish a complete editable copy into a new directory,
-    // rather than pre-creating it or using the earlier, unmarked format.
-    let (_, warning) = project
-        .create_graded_copy(directory)
-        .map_err(CreateError::NotCreated)?;
-    warning.map_or(Ok(()), |err| Err(CreateError::CreatedButUnsynced(err)))
+        .expect("a free map ID");
+    project.create_new(directory)
 }
 
 #[cfg(all(not(target_family = "wasm"), not(test)))]
@@ -94,8 +88,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err("Usage: demo_project NEW_DIR".into());
     };
     let directory = PathBuf::from(path);
-    create_abbey(&directory).map_err(|err| format!("{}: {err}", directory.display()))?;
+    let report =
+        create_abbey(&directory).map_err(|err| format!("{}: {err}", directory.display()))?;
     println!("Created {} with map 1 (Lantern Abbey)", directory.display());
+    if let Some(err) = report.unsynced {
+        eprintln!("warning: the disk may not hold it yet: {err}");
+    }
     Ok(())
 }
 

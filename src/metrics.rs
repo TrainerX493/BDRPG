@@ -14,12 +14,11 @@ pub struct Dimensions {
     pub elevation_mm: u32,
     pub door_width_mm: u32,
     pub door_height_mm: u32,
-    /// Physical profile-transfer and legacy flight riser allowance, in mm.
+    /// Physical profile-transfer allowance, in mm.
     pub step_mm: u32,
     pub eye_mm: u32,
     pub body_height_mm: u32,
     pub body_width_mm: u32,
-    pub tread_min_mm: u32,
 }
 
 /// Upper bound for every authored length (100 m).
@@ -38,7 +37,6 @@ impl Default for Dimensions {
             eye_mm: 1650,
             body_height_mm: 1800,
             body_width_mm: 500,
-            tread_min_mm: 150,
         }
     }
 }
@@ -60,7 +58,6 @@ impl Dimensions {
             self.eye_mm,
             self.body_height_mm,
             self.body_width_mm,
-            self.tread_min_mm,
         ];
         if lengths.iter().any(|&mm| mm > MAX_DIMENSION_MM) {
             return Err("every dimension must be at most 100000 mm");
@@ -83,8 +80,8 @@ impl Dimensions {
         {
             return Err("doorway must leave positive jambs and a lintel");
         }
-        if self.elevation_mm == 0 || self.tread_min_mm == 0 {
-            return Err("elevation increment and minimum tread depth must be positive");
+        if self.elevation_mm == 0 {
+            return Err("elevation increment must be positive");
         }
         if self.body_width_mm == 0
             || self.body_width_mm >= self.cell_mm
@@ -109,7 +106,7 @@ impl Dimensions {
         i64::from(self.step_mm) * 10
     }
 
-    /// The physical step/riser allowance, not the ordinary neighbor graph limit.
+    /// The physical step allowance, not the ordinary neighbor graph limit.
     pub fn allows_step(self, a: Elevation, b: Elevation) -> bool {
         self.height_mm10(a).abs_diff(self.height_mm10(b)) <= self.step_mm10() as u64
     }

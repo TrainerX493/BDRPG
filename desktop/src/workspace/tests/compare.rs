@@ -164,7 +164,7 @@ fn legend(h: &Harness<'_, Editor>) -> Vec<String> {
 
 fn records(s: &Session, id: MapId) -> String {
     let map = &s.project().maps()[&id];
-    serde_json::to_string(&bdrpg::project::canonical_records(map.dungeon())).unwrap()
+    serde_json::to_string(&map.dungeon().records()).unwrap()
 }
 
 fn files(dir: &Path) -> BTreeMap<String, Vec<u8>> {

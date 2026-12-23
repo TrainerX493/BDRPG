@@ -88,6 +88,15 @@ has independent replacement-map and format gates; it does not require
 closing unrelated #162 work. Legacy Stair is not retired here, and the
 existing historical receipts and locked laws are unchanged.
 
+## Addendum: stair flights retired (2026-12-23)
+
+[#286](https://github.com/TrainerX493/BDRPG/issues/286) removes the stored Stair, its derived flight and `StairTread` from the kernel, so
+the "Fractional stair crossing" entry above and other observations of
+flights describe their linked revisions only. The seven `ordinary-default`
+cases are now built from literal heights and saved and reopened, because the
+current reader refuses the saved #288 fixture. No Bend model, law, lock or
+historical receipt changed, and no signed scope grew.
+
 ## 1. Topology and committed steps
 
 [The compiler][compile] takes authored Tile Space IDs and cells and publishes

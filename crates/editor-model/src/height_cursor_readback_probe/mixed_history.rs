@@ -3,9 +3,9 @@
 use super::{observe, seed, MapReadback, Readback, Session};
 use bdrpg::dungeon::{Edit, EditError, NodeId};
 use bdrpg::project::{MapEditError, MapId, Project};
-use bdrpg::records::MapRecords;
+use bdrpg::records::{MapRecords, StartRecord};
 use bdrpg::spatial::{Cell, Side};
-use std::{collections::BTreeMap, path::PathBuf};
+use std::collections::BTreeMap;
 
 const INITIAL_HEIGHT: u32 = 3000;
 const REPLACEMENT_HEIGHT: u32 = 3375;
@@ -192,8 +192,11 @@ impl Reference {
                 let tape = &self.maps[slot];
                 let data = tape.current().data;
                 let mut records = seeds[slot].clone();
-                records.start = Some(data.start);
-                records.spatial.as_mut().unwrap().dimensions.wall_height_mm = data.height;
+                records.start = Some(StartRecord {
+                    floor: data.start,
+                    facing: data.facing,
+                });
+                records.dimensions.wall_height_mm = data.height;
                 MapReadback {
                     records,
                     facing: Some(data.facing),
@@ -279,8 +282,7 @@ fn compare_episode(case: Case) {
         project.add_map("A".into(), a).unwrap(),
         project.add_map("B".into(), b).unwrap(),
     ];
-    let mut session =
-        Session::new(project, PathBuf::new(), Some(ids[case.active]), false, None).unwrap();
+    let mut session = Session::in_memory(project, ids[case.active]);
     let mut reference = Reference {
         active: case.active,
         maps: FIXTURES.map(Tape::new),

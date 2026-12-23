@@ -818,41 +818,38 @@ fn view_selects_one_preview_speed_without_stealing_movement_keys() {
 }
 
 #[test]
-fn preview_speed_scales_steps_and_stairs_but_not_turns_or_motion_in_progress() {
+fn preview_speed_scales_steps_but_not_turns_or_motion_in_progress() {
     use super::{LinkId, Pose};
-    use bdrpg::dungeon::{Transition, TransitionId, TransitionKind};
     let root = tempfile::tempdir().unwrap();
     let (start, foot, landing) = (NodeId(1), NodeId(2), NodeId(3));
-    let stair = TransitionId(7);
     let dungeon = Dungeon::default()
         .edited(&[
             Edit::Paint(start, Cell::new(0, 1, 0)),
             Edit::Paint(foot, Cell::new(0, 0, 0)),
-            Edit::Paint(landing, Cell::new(0, -2, 4)),
-            Edit::AddTransition(Transition {
-                id: stair,
-                from: foot,
-                to: landing,
-                kind: TransitionKind::Stair,
-            }),
-            Edit::SetStairRun(stair, true),
+            Edit::Paint(landing, Cell::new(0, -1, 1)),
             Edit::SetStart(Some(start)),
         ])
         .unwrap();
     let s = editor(root.path(), dungeon).session;
     let map = s.compiled();
-    for (move_key, speed, step, climb) in [
-        (Control::Forward, 0.5, 0.48, 0.88),
-        (Control::Forward, 1., 0.24, 0.44),
-        (Control::Forward, 1.5, 0.16, 0.44 / 1.5),
-        (Control::Run, 0.5, 0.24, 0.44),
-        (Control::Run, 1., 0.12, 0.22),
-        (Control::Run, 1.5, 0.08, 0.22 / 1.5),
+    for (move_key, speed, step) in [
+        (Control::Forward, 0.5, 0.48),
+        (Control::Forward, 1., 0.24),
+        (Control::Forward, 1.5, 0.16),
+        (Control::Run, 0.5, 0.24),
+        (Control::Run, 1., 0.12),
+        (Control::Run, 1.5, 0.08),
     ] {
         let mut play = playing(&s, Player::launch(map, None).unwrap());
         for (control, to, link, turn, seconds) in [
             (move_key, foot, Some(LinkId::Neighbor(start, foot)), 0, step),
-            (move_key, landing, Some(LinkId::Transition(stair)), 0, climb),
+            (
+                move_key,
+                landing,
+                Some(LinkId::Neighbor(foot, landing)),
+                0,
+                step,
+            ),
             (Control::Right, landing, None, 1, 0.16),
         ] {
             let from = play.walk.as_ref().unwrap().player.node;
@@ -952,8 +949,7 @@ fn plane_camera_cannot_launch_or_follow_at_old_center_headroom() {
         let dir = root.path().join("graded-cue");
         let mut project = Project::default();
         project.add_map("Landing".into(), map).unwrap();
-        let (_, warning) = project.create_graded_copy(&dir).unwrap();
-        assert!(warning.is_none());
+        project.create_new(&dir).unwrap();
         let session = Session::open(&dir, None).unwrap();
         assert_refusal_cue(
             &session,
@@ -1593,30 +1589,12 @@ fn back_never_takes_over_a_held_forward_or_the_other_way_round() {
 }
 
 #[test]
-fn ambiguous_out_of_range_and_stair_blocked_steps_repeat_their_nudge() {
-    use bdrpg::dungeon::{Transition, TransitionId, TransitionKind};
+fn ambiguous_and_out_of_range_steps_repeat_their_nudge() {
     let root = tempfile::tempdir().unwrap();
     let north = |id, level| Edit::Paint(NodeId(id), Cell::new(0, -1, level));
-    let stair = TransitionId(1);
     for (edits, reason) in [
         (vec![north(2, 0), north(3, 1)], "multiple routes this way"),
         (vec![north(2, 8)], "elevation difference exceeds step limit"),
-        (
-            // A flight from west to east passes low over the next floor.
-            vec![
-                north(2, 0),
-                Edit::Paint(NodeId(3), Cell::new(-1, -1, 3)),
-                Edit::Paint(NodeId(4), Cell::new(1, -1, 6)),
-                Edit::AddTransition(Transition {
-                    id: stair,
-                    from: NodeId(3),
-                    to: NodeId(4),
-                    kind: TransitionKind::Stair,
-                }),
-                Edit::SetStairRun(stair, true),
-            ],
-            "stair tread in the way",
-        ),
     ] {
         let mut all = vec![
             Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),

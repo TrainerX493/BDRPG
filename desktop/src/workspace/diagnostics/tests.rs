@@ -96,9 +96,9 @@ fn rows_reveal_the_inspector_and_shared_markers_cycle_without_stealing_brush_str
             assert_selected(&h, blocked, Some(Target::Boundary(edge, BoundaryId(57))));
             let badge = point(&h, 3.73, 1.27);
             for (id, label) in [
-                (61, "Invalid stair #61"),
-                (62, "Abstract stair #62"),
-                (61, "Invalid stair #61"),
+                (61, "Blocked portal #61"),
+                (62, "Blocked portal #62"),
+                (61, "Blocked portal #61"),
             ] {
                 click(&mut h, badge);
                 assert_selected(&h, label, Some(Target::Link(TransitionId(id))));
@@ -118,7 +118,7 @@ fn rows_reveal_the_inspector_and_shared_markers_cycle_without_stealing_brush_str
                 .diagnostics
                 .rows
                 .iter()
-                .all(|r| !r.label.contains("stair")));
+                .all(|r| !r.label.contains("portal")));
             assert!(h.state_mut().session.undo());
             h.run();
             assert_eq!(h.state().canvas.diagnostics.rows.len(), 6);
@@ -259,7 +259,7 @@ fn map_tabs_keep_the_directed_problem_when_inspecting_its_destination() {
             .diagnostics
             .rows
             .iter()
-            .all(|r| r.kind != Kind::BlockedLink));
+            .all(|r| !matches!(r.link, Some(LinkId::Neighbor(..)))));
     }
 }
 
@@ -308,11 +308,11 @@ fn filters_and_independent_overlay_switches_change_the_drawing_not_the_map() {
     h.run();
     h.get_by_label("Blocked link").click();
     h.run();
-    assert_eq!(h.state().canvas.diagnostics.visible.len(), 2);
+    assert_eq!(h.state().canvas.diagnostics.visible.len(), 4);
     assert!(h.state().canvas.diagnostics.selected().is_none());
-    assert_eq!(drawn(&h), (2, false, false));
+    assert_eq!(drawn(&h), (3, false, false));
     toggle(&mut h, "Links");
-    assert_eq!(drawn(&h), (2, true, true));
+    assert_eq!(drawn(&h), (3, true, true));
     toggle(&mut h, "Blocked link");
     assert_eq!(drawn(&h), (0, true, true));
     let (frame, view) = h.state().canvas.drawn.unwrap();
@@ -324,7 +324,7 @@ fn filters_and_independent_overlay_switches_change_the_drawing_not_the_map() {
         None
     );
     toggle(&mut h, "Blocked link");
-    assert_eq!(drawn(&h), (2, true, true));
+    assert_eq!(drawn(&h), (3, true, true));
     toggle(&mut h, "Markers");
     assert_eq!(drawn(&h), (0, true, true));
     h.get_by_label("Blocked #22 to #21").click_secondary();

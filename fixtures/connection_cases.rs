@@ -461,7 +461,7 @@ pub fn kernel(query: &Query) -> Result<Answer, String> {
                 ) => return Ok(Answer::Invalid),
                 Err(e) => return Err(format!("the kernel refused {query:?}: {e:?}")),
             };
-            let mut links = map
+            let mut links: Vec<_> = map
                 .compile_with_ordinary_step_mm(step_mm)
                 .links()
                 .values()
@@ -470,13 +470,10 @@ pub fn kernel(query: &Query) -> Result<Answer, String> {
                         Travel::Walk => Via::Walk,
                         Travel::Door(id) => Via::Door(id.0),
                         Travel::Transition(TransitionKind::Portal) => Via::Portal,
-                        Travel::Transition(TransitionKind::Stair) => {
-                            return Err(format!("unexpected stair in {query:?}"))
-                        }
                     };
-                    Ok((l.from.0, l.to.0, via))
+                    (l.from.0, l.to.0, via)
                 })
-                .collect::<Result<Vec<_>, String>>()?;
+                .collect();
             links.sort_unstable();
             Ok(Answer::Links(links))
         }

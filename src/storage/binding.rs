@@ -1,108 +1,47 @@
+use super::{SaveError, SaveReport};
 use std::fmt;
-use std::fs::File;
 use std::io;
 use std::path::Path;
 use std::sync::Arc;
 
-/// Authority for the document that opened or published this marked copy.
-pub struct SavedCopy {
+/// Lets one open project save over exactly the file it was read from or last saved as.
+pub struct Binding {
     owner: Arc<()>,
-    #[cfg(target_os = "linux")]
-    inner: linux::Binding,
-    #[cfg(not(target_os = "linux"))]
-    _unavailable: std::convert::Infallible,
+    inner: platform::Binding,
 }
 
-impl fmt::Debug for SavedCopy {
+impl fmt::Debug for Binding {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("SavedCopy").finish_non_exhaustive()
+        f.debug_struct("Binding").finish_non_exhaustive()
     }
 }
 
-#[derive(Debug)]
-pub enum CopySaveError {
-    Changed,
-    NotSaved(io::Error),
-}
-
-impl fmt::Display for CopySaveError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Changed => f.write_str(
-                "the project folder or file changed outside the editor; reopen it or save a new copy",
-            ),
-            Self::NotSaved(err) => write!(f, "could not save the copy: {err}"),
-        }
-    }
-}
-
-impl std::error::Error for CopySaveError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
-        match self {
-            Self::Changed => None,
-            Self::NotSaved(err) => Some(err),
-        }
-    }
-}
-
-impl SavedCopy {
-    pub(crate) fn create(
-        path: &Path,
-        bytes: Vec<u8>,
+impl Binding {
+    /// Read `directory`'s manifest with `read` and bind to the bytes it returns.
+    pub(crate) fn open(
+        directory: &Path,
         owner: &Arc<()>,
-    ) -> io::Result<(Self, Option<io::Error>)> {
-        #[cfg(target_os = "linux")]
-        {
-            use super::create::linux::publish;
-            let new = publish(path, |out| out.write_all(&bytes))?;
-            let warning = new.parent.sync_all().err();
-            Ok((
-                Self {
-                    owner: owner.clone(),
-                    inner: linux::Binding::new(path, new.directory, new.manifest, bytes),
-                },
-                warning,
-            ))
-        }
-        #[cfg(not(target_os = "linux"))]
-        {
-            let _ = (path, bytes, owner);
-            Err(unsupported())
-        }
+        read: impl FnOnce() -> io::Result<(std::fs::File, Vec<u8>)>,
+    ) -> io::Result<Self> {
+        Ok(Self {
+            owner: owner.clone(),
+            inner: platform::Binding::open(directory, read)?,
+        })
     }
 
-    pub(crate) fn read_directory(path: &Path) -> Option<File> {
-        #[cfg(target_os = "linux")]
-        {
-            linux::open_directory(path).ok()
-        }
-        #[cfg(not(target_os = "linux"))]
-        {
-            let _ = path;
-            None
-        }
+    pub(crate) fn bytes(&self) -> &[u8] {
+        self.inner.bytes()
     }
 
-    pub(crate) fn bind(
-        path: &Path,
-        directory: File,
-        manifest: File,
-        bytes: Vec<u8>,
+    pub(crate) fn published(
+        directory: &Path,
         owner: &Arc<()>,
-    ) -> Option<Self> {
-        #[cfg(target_os = "linux")]
-        {
-            let inner = linux::Binding::new(path, directory, manifest, bytes);
-            inner.check_open_identity().ok()?;
-            Some(Self {
-                owner: owner.clone(),
-                inner,
-            })
-        }
-        #[cfg(not(target_os = "linux"))]
-        {
-            let _ = (path, directory, manifest, bytes, owner);
-            None
+        published: super::Published,
+        bytes: Vec<u8>,
+    ) -> Self {
+        Self {
+            owner: owner.clone(),
+            inner: platform::Binding::published(directory, published, bytes),
         }
     }
 
@@ -110,42 +49,83 @@ impl SavedCopy {
         &mut self,
         owner: &Arc<()>,
         encode: impl FnOnce() -> io::Result<Vec<u8>>,
-    ) -> Result<Option<io::Error>, CopySaveError> {
+    ) -> Result<SaveReport, SaveError> {
         if !Arc::ptr_eq(&self.owner, owner) {
-            return Err(CopySaveError::NotSaved(io::Error::new(
+            return Err(SaveError::BeforeReplace(io::Error::new(
                 io::ErrorKind::InvalidInput,
-                "this copy belongs to a different open project",
+                "this file belongs to a different open project",
             )));
         }
-        #[cfg(target_os = "linux")]
-        {
-            self.inner.save(encode)
-        }
-        #[cfg(not(target_os = "linux"))]
-        {
-            let _ = encode;
-            Err(CopySaveError::NotSaved(unsupported()))
-        }
+        let unsynced = self.inner.save(encode)?;
+        Ok(SaveReport {
+            kept: None,
+            unsynced,
+        })
     }
 }
 
 #[cfg(not(target_os = "linux"))]
-fn unsupported() -> io::Error {
-    io::Error::new(
-        io::ErrorKind::Unsupported,
-        "this system cannot safely save this project copy",
-    )
+mod platform {
+    use super::{io, Path, SaveError};
+    use crate::storage::{save_atomic, Published};
+    use std::fs::{self, File};
+    use std::path::PathBuf;
+
+    /// Compares only the bytes. Nothing stops another program between that and the rename.
+    pub(super) struct Binding {
+        manifest: PathBuf,
+        bytes: Vec<u8>,
+    }
+
+    impl Binding {
+        pub(super) fn open(
+            directory: &Path,
+            read: impl FnOnce() -> io::Result<(File, Vec<u8>)>,
+        ) -> io::Result<Self> {
+            Ok(Self::new(directory, read()?.1))
+        }
+
+        pub(super) fn published(directory: &Path, _: Published, bytes: Vec<u8>) -> Self {
+            Self::new(directory, bytes)
+        }
+
+        fn new(directory: &Path, bytes: Vec<u8>) -> Self {
+            Self {
+                manifest: directory.join("project.json"),
+                bytes,
+            }
+        }
+
+        pub(super) fn bytes(&self) -> &[u8] {
+            &self.bytes
+        }
+
+        pub(super) fn save(
+            &mut self,
+            encode: impl FnOnce() -> io::Result<Vec<u8>>,
+        ) -> Result<Option<io::Error>, SaveError> {
+            if fs::read(&self.manifest).ok().as_ref() != Some(&self.bytes) {
+                return Err(SaveError::Changed);
+            }
+            let bytes = encode().map_err(SaveError::BeforeReplace)?;
+            let published = save_atomic(&self.manifest, |out| out.write_all(&bytes))
+                .map_err(SaveError::BeforeReplace)?;
+            self.bytes = bytes;
+            Ok(published.unsynced)
+        }
+    }
 }
 
 #[cfg(target_os = "linux")]
-mod linux {
-    use super::{CopySaveError, File};
-    use crate::storage::NEXT_TEMP;
+mod platform {
+    use super::{Path, SaveError};
+    use crate::storage::{Published, NEXT_TEMP};
     use std::ffi::{CStr, CString};
+    use std::fs::File;
     use std::io::{self, Read, Write};
     use std::os::fd::{AsRawFd, FromRawFd};
     use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
-    use std::path::{Path, PathBuf};
+    use std::path::PathBuf;
     use std::sync::atomic::Ordering;
 
     const MANIFEST: &CStr = c"project.json";
@@ -158,29 +138,45 @@ mod linux {
     }
 
     impl Binding {
-        pub(super) fn new(path: &Path, directory: File, manifest: File, bytes: Vec<u8>) -> Self {
-            Self {
+        /// Fails if the folder or file was replaced while it was being read.
+        pub(super) fn open(
+            path: &Path,
+            read: impl FnOnce() -> io::Result<(File, Vec<u8>)>,
+        ) -> io::Result<Self> {
+            let directory = open_directory(path)?;
+            let (manifest, bytes) = read()?;
+            if !same_file(&manifest, &open_manifest(&directory)?)? {
+                return Err(io::Error::other(
+                    "the project file was replaced while it was being opened; open it again",
+                ));
+            }
+            Ok(Self {
                 path: path.into(),
                 directory,
                 manifest,
                 bytes,
+            })
+        }
+
+        pub(super) fn published(path: &Path, published: Published, bytes: Vec<u8>) -> Self {
+            Self {
+                path: path.into(),
+                directory: published.directory,
+                manifest: published.file,
+                bytes,
             }
         }
 
-        fn visible_directory(&self) -> Result<File, CopySaveError> {
-            let dir = open_directory(&self.path).map_err(|_| CopySaveError::Changed)?;
-            if same_file(&dir, &self.directory).map_err(|_| CopySaveError::Changed)? {
+        pub(super) fn bytes(&self) -> &[u8] {
+            &self.bytes
+        }
+
+        fn visible_directory(&self) -> Result<File, SaveError> {
+            let dir = open_directory(&self.path).map_err(|_| SaveError::Changed)?;
+            if same_file(&dir, &self.directory).map_err(|_| SaveError::Changed)? {
                 Ok(dir)
             } else {
-                Err(CopySaveError::Changed)
-            }
-        }
-
-        pub(super) fn check_open_identity(&self) -> io::Result<()> {
-            if same_file(&self.manifest, &open_manifest(&self.directory)?)? {
-                Ok(())
-            } else {
-                Err(io::Error::other("the opened manifest is no longer current"))
+                Err(SaveError::Changed)
             }
         }
 
@@ -204,25 +200,29 @@ mod linux {
         pub(super) fn save(
             &mut self,
             encode: impl FnOnce() -> io::Result<Vec<u8>>,
-        ) -> Result<Option<io::Error>, CopySaveError> {
+        ) -> Result<Option<io::Error>, SaveError> {
             let dir = self.visible_directory()?;
             // SAFETY: dir remains open and keeps its advisory lock until this call returns.
             if unsafe { libc::flock(dir.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } != 0 {
-                return Err(CopySaveError::NotSaved(io::Error::last_os_error()));
+                return Err(SaveError::BeforeReplace(io::Error::last_os_error()));
             }
-            if !self.current(&dir).map_err(|_| CopySaveError::Changed)? {
-                return Err(CopySaveError::Changed);
+            if !self.current(&dir).map_err(|_| SaveError::Changed)? {
+                return Err(SaveError::Changed);
             }
 
-            let bytes = encode().map_err(CopySaveError::NotSaved)?;
-            let (staging, mut file) = Pending::create(&dir).map_err(CopySaveError::NotSaved)?;
-            file.write_all(&bytes).map_err(CopySaveError::NotSaved)?;
-            file.sync_all().map_err(CopySaveError::NotSaved)?;
-            if !self.current(&dir).map_err(|_| CopySaveError::Changed)? {
-                return Err(CopySaveError::Changed);
+            let bytes = encode().map_err(SaveError::BeforeReplace)?;
+            let (staging, mut file) = Pending::create(&dir).map_err(SaveError::BeforeReplace)?;
+            file.write_all(&bytes).map_err(SaveError::BeforeReplace)?;
+            self.manifest
+                .metadata()
+                .and_then(|meta| file.set_permissions(meta.permissions()))
+                .map_err(SaveError::BeforeReplace)?;
+            file.sync_all().map_err(SaveError::BeforeReplace)?;
+            if !self.current(&dir).map_err(|_| SaveError::Changed)? {
+                return Err(SaveError::Changed);
             }
             self.visible_directory()?;
-            staging.publish().map_err(CopySaveError::NotSaved)?;
+            staging.publish().map_err(SaveError::BeforeReplace)?;
             self.manifest = file;
             self.bytes = bytes;
             Ok(dir.sync_all().err())
@@ -232,7 +232,7 @@ mod linux {
     pub(super) fn open_directory(path: &Path) -> io::Result<File> {
         File::options()
             .read(true)
-            .custom_flags(libc::O_DIRECTORY | libc::O_NOFOLLOW)
+            .custom_flags(libc::O_DIRECTORY)
             .open(path)
     }
 
@@ -284,7 +284,7 @@ mod linux {
         fn create(dir: &'a File) -> io::Result<(Self, File)> {
             loop {
                 let nonce = NEXT_TEMP.fetch_add(1, Ordering::Relaxed);
-                let name = CString::new(format!(".bdrpg-copy-{}-{nonce}.tmp", std::process::id()))?;
+                let name = CString::new(format!(".bdrpg-save-{}-{nonce}.tmp", std::process::id()))?;
                 match open_at(
                     dir,
                     &name,

@@ -1,6 +1,6 @@
 //! Exact contact for graded routes and wedges. X/Z use millimeters times the even
-//! subgrid density. Y is in tenths of a millimeter, divided by the riser count
-//! where needed. Profile legs can also use twice the cell width to divide Y.
+//! subgrid density. Y is in tenths of a millimeter, divided by a common denominator
+//! where needed: 2 for half floors, twice the cell width for profile legs.
 
 use super::{Block, Obstruction};
 use crate::layout::Surface;
@@ -54,13 +54,13 @@ impl Grid {
     }
 
     fn half_mm(self, value: f64) -> i128 {
-        // Walls, jambs and the legacy stair's horizontal construction use exact halves.
+        // Walls and jambs use exact halves.
         let doubled = value * 2.0;
         debug_assert_eq!(doubled, doubled as i64 as f64);
         i128::from(doubled as i64) * (self.density / 2)
     }
 
-    pub(super) fn legacy_vertex(self, point: [f64; 3], y: i64) -> Point {
+    fn vertex(self, point: [f64; 3], y: i64) -> Point {
         [
             self.half_mm(point[0]),
             i128::from(y),
@@ -68,11 +68,11 @@ impl Grid {
         ]
     }
 
-    pub(super) fn block(self, block: Block, bottom: i64, top: i64, den: usize) -> Shape {
+    pub(super) fn block(self, block: Block, bottom: i64, top: i64) -> Shape {
         self.expand(
-            self.legacy_vertex(block.min, bottom),
-            self.legacy_vertex(block.max, top),
-            den,
+            self.vertex(block.min, bottom),
+            self.vertex(block.max, top),
+            1,
             None,
         )
     }
@@ -222,7 +222,7 @@ struct Plane {
 impl Plane {
     fn margin(self, p: Point, den: i128) -> i128 {
         // Signed world deltas < 2^65, rise < 2^20, route denominator <= 200,000.
-        // The widest product stays below 2^103, including remote legacy sweeps.
+        // The widest product stays below 2^103, including remote sweeps.
         (p[self.axis] - self.start) * self.sign * self.rise * den
             - self.length * (p[1] - self.low_y * den)
     }
@@ -438,26 +438,6 @@ impl Scene {
 
     pub(super) fn sweep(&self, route: &[Point], den: i128) -> Option<Obstruction> {
         route.windows(2).find_map(|p| self.segment(p[0], p[1], den))
-    }
-
-    pub(super) fn all_contacts(
-        &self,
-        route: &[Point],
-        den: usize,
-        mut visit: impl FnMut(Obstruction),
-    ) {
-        let den = den as i128;
-        for leg in route.windows(2) {
-            self.for_each_near(leg[0], leg[1], den, |i| {
-                let (source, shape) = self.solids[i];
-                if shape
-                    .contact(leg[0], leg[1], den, [Fraction::ZERO, Fraction::ONE])
-                    .is_some()
-                {
-                    visit(source);
-                }
-            });
-        }
     }
 }
 

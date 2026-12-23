@@ -1968,8 +1968,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_os = "linux")]
-    fn paint_elevation_keeps_legacy_levels_and_reopens_exact_hundredths_in_the_copy() {
+    fn paint_elevation_reopens_whole_levels_and_exact_hundredths() {
         use bdrpg::dungeon::NodeId;
         use bdrpg::spatial::Cell;
         let root = tempfile::tempdir().unwrap();
@@ -1980,20 +1979,11 @@ mod tests {
             let dungeon = s.map().dungeon();
             assert!(dungeon.at(Cell::new(0, 0, level)).is_some());
             assert_eq!(dungeon.dimensions().height(s.elevation), meters);
-            assert!(!s.needs_copy());
         }
-        h.state_mut().session.save().unwrap();
-        let original = h.state().session.directory().join("project.json");
-        let source = std::fs::read(&original).unwrap();
         click_through_elevation(&mut h, "−0.01", egui::Vec2::ZERO, false);
         let s = &mut h.state_mut().session;
-        assert!(s.needs_copy());
-        assert!(s.undo());
-        assert!(!s.needs_copy());
-        assert!(s.redo());
-        let copy = root.path().join("copy");
-        s.create_copy(&copy).unwrap();
-        let mut reopened = Session::open(&copy, None).unwrap();
+        s.save().unwrap();
+        let reopened = Session::open(s.directory(), None).unwrap();
         for (id, ticks) in [(1, 120), (2, 40), (3, -1)] {
             assert_eq!(
                 reopened.map().dungeon().floors()[&NodeId(id)]
@@ -2002,8 +1992,6 @@ mod tests {
                 ticks
             );
         }
-        assert!(reopened.save_inside_copy().unwrap().is_none());
-        assert_eq!(std::fs::read(original).unwrap(), source);
     }
 
     #[test]
@@ -3420,7 +3408,7 @@ mod tests {
             assert_eq!(h.state().session.elevation.tenths(), 14);
             assert!(!checked(&h));
             let s = &h.state().session;
-            assert!(!s.unsaved() && !s.can_undo() && !s.needs_copy());
+            assert!(!s.unsaved() && !s.can_undo());
             assert_eq!(s.revision(), 0);
         }
     }
@@ -3481,20 +3469,16 @@ mod tests {
                 assert!(s.redo());
                 assert_eq!(s.map().dungeon().at(cell), Some(id));
                 assert!(s.map().dungeon().smooth_uphill(id));
-                #[cfg(target_os = "linux")]
-                {
-                    let copy = root.path().join("copy");
-                    s.create_copy(&copy).unwrap();
-                    assert!(s.smooth_paint_default());
-                    h.state_mut()
-                        .replace_session(Session::open(&copy, None).unwrap());
-                    h.run();
-                    assert_eq!(
-                        h.get_by_label(new_floors(&h)).accesskit_node().toggled(),
-                        Some(Toggled::False)
-                    );
-                    assert!(h.state().session.map().dungeon().smooth_uphill(id));
-                }
+                s.save().unwrap();
+                assert!(s.smooth_paint_default());
+                let reopened = Session::open(s.directory(), None).unwrap();
+                h.state_mut().replace_session(reopened);
+                h.run();
+                assert_eq!(
+                    h.get_by_label(new_floors(&h)).accesskit_node().toggled(),
+                    Some(Toggled::False)
+                );
+                assert!(h.state().session.map().dungeon().smooth_uphill(id));
             }
         }
     }

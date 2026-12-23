@@ -306,7 +306,7 @@ mod tests {
                 id: TransitionId(id),
                 from,
                 to,
-                kind: TransitionKind::Stair,
+                kind: TransitionKind::Portal,
             })
         };
         let map = Dungeon::default()

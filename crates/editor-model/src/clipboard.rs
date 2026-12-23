@@ -1,6 +1,6 @@
 //! Rectangle selection and the structural clipboard (S6, #46).
 //!
-//! A [`Clipboard`] holds floors and authored boundaries, never generated walls, stairs,
+//! A [`Clipboard`] holds floors and authored boundaries, never generated walls,
 //! portals, custom layout surfaces, anchors or the map's Start. Its coordinates are relative
 //! to the copied frame's north-west corner, and heights are relative to the elevation that
 //! was active when it was copied, so the same value can be placed on any map at any height.
@@ -133,7 +133,6 @@ impl Selection {
 /// Records a copy cannot carry in P2. The editor names them (P4 copies them).
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct LeftOut {
-    pub stairs: usize,
     pub portals: usize,
     pub surfaces: usize,
     pub anchors: usize,
@@ -145,7 +144,7 @@ impl LeftOut {
         *self != Self::default()
     }
 
-    /// "1 stair, 2 portals and the Start", or None when nothing was left out.
+    /// "2 portals and the Start", or None when nothing was left out.
     pub fn describe(&self) -> Option<String> {
         let mut parts = Vec::new();
         let mut count = |n: usize, one: &str, many: &str| {
@@ -153,7 +152,6 @@ impl LeftOut {
                 parts.push(format!("{n} {}", if n == 1 { one } else { many }));
             }
         };
-        count(self.stairs, "stair", "stairs");
         count(self.portals, "portal", "portals");
         count(self.surfaces, "custom surface", "custom surfaces");
         count(self.anchors, "anchor", "anchors");
@@ -589,7 +587,6 @@ fn left_out(map: &Dungeon, selection: &Selection, active: Elevation, floors: &[N
     for t in map.transitions().values() {
         if floors.contains(&t.from) || floors.contains(&t.to) {
             match t.kind {
-                TransitionKind::Stair => out.stairs += 1,
                 TransitionKind::Portal => out.portals += 1,
             }
         }
@@ -636,7 +633,6 @@ pub struct Dependents {
     /// Selected walls, doors and openings beside a floor that stays, when floors were selected
     /// too: they belong to a floor the person didn't pick.
     pub kept_floor_sides: usize,
-    pub stairs: usize,
     pub portals: usize,
     pub anchors: usize,
     pub start: bool,
@@ -664,7 +660,6 @@ impl Dependents {
             "wall, door or opening of a floor you keep",
             "walls, doors or openings of floors you keep",
         );
-        count(self.stairs, "stair", "stairs");
         count(self.portals, "portal", "portals");
         count(self.anchors, "anchor", "anchors");
         if self.start {
@@ -758,7 +753,6 @@ impl Removal {
         for (id, t) in map.transitions() {
             if !after.transitions().contains_key(id) {
                 match t.kind {
-                    TransitionKind::Stair => dependents.stairs += 1,
                     TransitionKind::Portal => dependents.portals += 1,
                 }
             }

@@ -3,9 +3,7 @@ use bdrpg::spatial::Side;
 use std::collections::BTreeSet;
 
 pub fn with_authored_perimeter(map: &Dungeon) -> Dungeon {
-    // These historical flight plans outline each level separately and author
-    // their stair openings. This assertion checks their original physical riser
-    // spacing; the current ordinary neighbor admission limit is independent.
+    // Each level is outlined separately, so levels a walker can step between are refused.
     let levels: BTreeSet<_> = map.floors().values().map(|cell| cell.level).collect();
     let dimensions = map.dimensions();
     assert!(
