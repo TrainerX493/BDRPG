@@ -12,6 +12,10 @@ MUTATIONS = {
     "M8 the menu closes on a choice": (H, "PopupCloseBehavior::CloseOnClickOutside", "PopupCloseBehavior::CloseOnClick"),
     "M9 keys sent with the opening click are lost": (H, "            number_fields.push(ui.next_auto_id());\n", ""),
     "M10 the toolbar forgets earlier fields": (W, "                let id = spinner.next_auto_id();\n", "                editor.number_fields.clear();\n                let id = spinner.next_auto_id();\n"),
+    "M12 the closing click paints": (W, "if editor.play.camera_menu(ui, &editor.session, fields) {", "if editor.play.camera_menu(ui, &editor.session, fields) && false {"),
+    "M13 Escape keeps a half-typed height": (H, "i.key_pressed(egui::Key::Escape)", "i.key_pressed(egui::Key::F35)"),
+    "M14 the Eye hint measures from the eye": (P, "let feet = self.pose.eye[1] - CameraHeight::High.meters(dimensions);", "let feet = self.pose.eye[1];"),
+    "M15 a preset's hint covers the next one": (H, "show_hint(&choice, RectAlign::LEFT, hint);", "show_hint(&choice, RectAlign::BOTTOM_START, hint);"),
     "M11 the walk itself moves": (P, "        let mut camera = options.height.view(self.camera(now), dimensions);", "        self.pose = options.height.view(self.pose, dimensions);\n        let mut camera = self.pose;"),
 }
 for name, (path, old, new) in MUTATIONS.items():

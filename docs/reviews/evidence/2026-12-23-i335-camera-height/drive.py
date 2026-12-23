@@ -2,7 +2,7 @@
 
 Usage: python3 drive.py EDITOR PROJECT OUT SIDE WxH SCALE CASE
 SIDE is before (a "Lower camera" checkbox) or after (Low, High and a number).
-Cases: heights (both presets, and by hand after), walk:KEYS (one capture per key, with U for Up,
+Cases: heights (both presets, and by hand after), dismiss (hint, Escape and closing the menu), walk:KEYS (one capture per key, with U for Up,
 L for Left and R for Right), input (paint, pan and zoom the Map View), start (one frame).
 The input trace, with each capture's hash, is actions.jsonl in OUT.
 """
@@ -177,6 +177,30 @@ def heights(run, side):
     run.frame("10-half")
 
 
+def dismiss(run):
+    """After only: a hint, Escape while typing, and the map click that closes the menu."""
+    run.click("play")
+    run.click("empty_cell")  # Paints, so the map keeps its Reload row from here on.
+    run.frame("0-painted")
+    run.click("preview")
+    run.record("hover", point="low")
+    run.seat.pointer_events(("move", run.points["low"]))
+    time.sleep(1)
+    run.settle()
+    run.frame("1-low-hint")
+    run.click("height")
+    run.key("0")
+    run.frame("2-typed-0")
+    run.key("Escape")
+    run.click("empty_cell")  # Floor on floor: nothing to change.
+    run.frame("3-escaped")
+    run.click("preview")
+    run.click("second_cell")
+    run.frame("4-closed-by-map-click")
+    run.click("second_cell")
+    run.frame("5-painted-by-next-click")
+
+
 def walk(run, keys):
     """The first picture of Play in a fresh editor, then one picture per key."""
     run.click("play")
@@ -214,6 +238,8 @@ def main():
             walk(run, keys)
         elif case == "heights":
             heights(run, side)
+        elif case == "dismiss":
+            dismiss(run)
         elif case == "input":
             input_check(run)
         else:

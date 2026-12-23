@@ -14,8 +14,10 @@ done
     echo "1366x768 1 walk $fixture walk:RUUUUULLUUUUUR"
     echo "1366x768 1 abbey $abbey walk:UUUUUUU"
     echo "1366x768 1 input $fixture input"
+    echo "1366x768 1 dismiss $fixture dismiss"
 } | while read -r size scale name project case; do
     for side in before after; do
+        [[ $side$case == beforedismiss ]] && continue
         echo "$here/drive.py $bin/editor-$side $project $out/$size@$scale/$side/$name $side $size $scale $case"
     done
 done | xargs -P 4 -L 1 python3

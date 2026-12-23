@@ -84,4 +84,11 @@ for case in ("walk", "abbey", "input"):
         check(f"{case} {name}: the whole window matches, apart from the Eye readout", picture_differs_only(a, b, None, eye_at))
 frames = [load(config, "after", "input", n).crop((210, 46, 1005, 745)).tobytes() for n in names]
 check("input: painting, panning and zooming each change the Map View", all(a != b for a, b in zip(frames, frames[1:])))
+g = lambda name: load(config, "after", "dismiss", name)
+moved = tuple(v + (shift if i % 2 else 0) for i, v in enumerate(box))
+check("dismiss: Escape goes back to the height before typing", g("2-typed-0").crop(moved).tobytes() != g("0-painted").crop(moved).tobytes() == g("3-escaped").crop(moved).tobytes())
+# The status bar names the revision, which every edit raises.
+status = (0, 746, 1366, 768)
+check("dismiss: the map click that closes the menu paints nothing", g("4-closed-by-map-click").crop(status).tobytes() == g("0-painted").crop(status).tobytes())
+check("dismiss: the next click paints", g("5-painted-by-next-click").crop(status).tobytes() != g("4-closed-by-map-click").crop(status).tobytes())
 sys.exit(not ok)

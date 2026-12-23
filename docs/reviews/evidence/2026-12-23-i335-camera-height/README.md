@@ -1,6 +1,6 @@
 # #335: set and read the Preview camera height
 
-Before is `master 13e4bbc`, after is `cface0e` on `i335-preview-eye-height`. Both are release builds (`cargo build --release --locked`) from clean checkouts, each carrying its own commit stamp with `dirty: false`. `binaries.sha256` hashes them.
+Before is `master 13e4bbc`, after is `7922079` on `i335-preview-eye-height`. Both are release builds (`cargo build --release --locked`) from clean checkouts, each carrying its own commit stamp with `dirty: false`. `binaries.sha256` hashes them.
 
 **Fixture:** `fixture/`, written by `fixture.rs`, is a 3×3 room at elevation 0.50 with automatic walls, and a step to 0.60 and a smooth rise to 0.80 to its east. The player starts in the middle of the room facing the north wall, 2.9 m from its face. The strong line at 1.00 on that wall is the mark being measured. `abbey` is `cargo run --release --example demo_project -- abbey` (Lantern Abbey).
 
@@ -13,6 +13,7 @@ Before is `master 13e4bbc`, after is `cface0e` on `i335-preview-eye-height`. Bot
 | Case | What it does | Result (`comparison.txt`) |
 |---|---|---|
 | `heights`, 4 windows | Play, then Low and High. After only: type 0.5, nudge it up and down, drag it, go back to Low, then High, then 0.50 with the menu closed | Low and High show exactly the pictures the checkbox gave, and the rest of the window matches too, apart from the new Eye readout. The menu never covers the picture. Going back to a height gives the same picture again. |
+| `dismiss`, after only | Paint a floor, rest on Low for its hint, type 0 and press Esc, open the menu again and click an empty cell, then click it once more | The hint leaves the other numbers in view. Esc goes back to the height before typing. The click that closes the menu paints nothing, and the next one paints. |
 | `walk` | In the room, then over the step and the smooth rise and into the end wall: 14 keys at the default height | After every key, both builds show the same whole window apart from Eye: Tile Space, facing, revision, gold marker and picture. |
 | `abbey` | Lantern Abbey, seven steps from Start | The same. |
 | `input` | With the walk running, Ctrl+F and a click paint a floor, a middle drag pans, Ctrl+wheel zooms | Each changes the Map View, and both builds match. One edge pixel of the gold marker can differ after a zoom, also between two runs of the old build; `comparison.txt` names it when it does. |
@@ -32,8 +33,12 @@ The number moves in hundredths, so 0.01 is 2.5 cm here. Limits are 0.02 (5 cm) a
 
 **Scripted tours:** `tour.sh` from the #314 evidence recorded `fixtures/abbey-tour.json` on both builds. `trace.jsonl` and all 82 frames are byte-identical, so tours keep the High view.
 
-**Mutations** (`mutate.py`, output in `mutations.txt`): a wrong default, a height that ignores its number or its limits, a wrong unit, a menu that closes too soon, keys lost with the opening click and a walk that moves with the camera are among the 11 changes. Each fails a named test.
+**Mutations** (`mutate.py`, output in `mutations.txt`): 15 deliberate breakages, such as a wrong default, a wrong unit, a height past its limits, a closing click that paints and a walk that moves with the camera. Each fails a named test.
 
-**Other desktop checks at `cface0e`:** `cargo fmt --check`; Clippy with `-D warnings`, default and `--features remote`; 446 tests, 452 with `remote`; `tools/verify-desktop.sh` exits 0.
+**Other desktop checks at `7922079`:** `cargo fmt --check`; Clippy with `-D warnings`, default and `--features remote`; 449 tests, 455 with `remote`; `tools/verify-desktop.sh` exits 0.
+
+**One rerun:** the first `input` run of the old build shared the machine with a test run, and its middle drag moved the map by a different amount. Both builds were captured again on their own and match.
+
+**Earlier run:** review R1 inspected captures of `cface0e`. The pictures at each height are the same.
 
 **Not shown:** the light theme, macOS, a real GPU, a narrower dock and the owner's desktop.

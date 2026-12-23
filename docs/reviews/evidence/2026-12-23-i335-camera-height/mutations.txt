@@ -1,6 +1,7 @@
 M1 starts High
     ->
     preview::panel::camera_checks::a_typed_or_nudged_height_reads_back_in_elevation_and_meters
+    preview::panel::camera_checks::hints_give_both_units_and_leave_the_other_numbers_in_view
     preview::panel::camera_checks::preview_starts_low_and_its_menu_changes_only_the_view_until_a_new_project
     preview::panel::tests::native::dragging_the_live_image_looks_either_way_without_turning_or_stepping
     preview::panel::tests::native::looking_needs_a_fresh_press_inside_preview_after_each_interruption
@@ -27,17 +28,21 @@ M4 no upper limit
 M5 heights read in the wrong unit
     ->
     preview::panel::camera_checks::a_typed_or_nudged_height_reads_back_in_elevation_and_meters
+    preview::panel::camera_checks::escape_returns_to_the_height_before_typing
+    preview::panel::camera_checks::hints_give_both_units_and_leave_the_other_numbers_in_view
     preview::panel::camera_checks::preview_starts_low_and_its_menu_changes_only_the_view_until_a_new_project
     preview::panel::tests::native::setting_the_camera_height_leaves_the_walk_alone
 M6 Eye shows the height above the feet
     ->
     preview::panel::camera_checks::a_typed_or_nudged_height_reads_back_in_elevation_and_meters
+    preview::panel::camera_checks::hints_give_both_units_and_leave_the_other_numbers_in_view
 M7 thousandths count
     ->
     preview::panel::camera_checks::a_typed_or_nudged_height_reads_back_in_elevation_and_meters
 M8 the menu closes on a choice
     ->
     preview::panel::camera_checks::a_typed_or_nudged_height_reads_back_in_elevation_and_meters
+    preview::panel::camera_checks::escape_returns_to_the_height_before_typing
     preview::panel::camera_checks::preview_starts_low_and_its_menu_changes_only_the_view_until_a_new_project
     preview::panel::tests::native::setting_the_camera_height_leaves_the_walk_alone
 M9 keys sent with the opening click are lost
@@ -46,9 +51,22 @@ M9 keys sent with the opening click are lost
 M10 the toolbar forgets earlier fields
     ->
     preview::panel::tests::native::setting_the_camera_height_leaves_the_walk_alone
+M12 the closing click paints
+    ->
+    preview::panel::tests::native::the_click_that_closes_the_camera_menu_leaves_the_map_alone
+M13 Escape keeps a half-typed height
+    ->
+    preview::panel::camera_checks::escape_returns_to_the_height_before_typing
+M14 the Eye hint measures from the eye
+    ->
+    preview::panel::camera_checks::hints_give_both_units_and_leave_the_other_numbers_in_view
+M15 a preset's hint covers the next one
+    ->
+    preview::panel::camera_checks::hints_give_both_units_and_leave_the_other_numbers_in_view
 M11 the walk itself moves
     ->
     preview::panel::camera_checks::a_typed_or_nudged_height_reads_back_in_elevation_and_meters
+    preview::panel::camera_checks::hints_give_both_units_and_leave_the_other_numbers_in_view
     preview::panel::camera_checks::preview_starts_low_and_its_menu_changes_only_the_view_until_a_new_project
     preview::panel::tests::a_long_wall_id_and_the_controls_are_readable_on_hover
     preview::panel::tests::native::a_native_hold_steps_to_the_wall_then_nudges_at_the_same_pace

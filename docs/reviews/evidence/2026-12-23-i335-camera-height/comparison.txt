@@ -66,3 +66,6 @@ ok   input 1-painted: the whole window matches, apart from the Eye readout
 ok   input 2-panned: the whole window matches, apart from the Eye readout
 ok   input 3-zoomed: the whole window matches, apart from the Eye readout
 ok   input: painting, panning and zooming each change the Map View
+ok   dismiss: Escape goes back to the height before typing
+ok   dismiss: the map click that closes the menu paints nothing
+ok   dismiss: the next click paints
