@@ -1,12 +1,12 @@
 [
-{"ms": 1099409, "event": "click", "at": [1030, 62], "on": "Play"},
-{"ms": 1100969, "event": "look", "name": "0-play", "sha256": "f053aa9118f6a16de8b513eb012ffd6be0bf95e03c47876b9c2140151627cc22", "playback": "playing", "tile": 10, "facing": "North", "revision": 0, "text": "Preview Pause Stop Hold Shift+Up to run Tile Space #10 - North - r0 Up/Down move - Left/Right turn", "status_bar": "Map 1: Cardinal Revision 0 Saved Playable from the start", "focused": "editor"},
-{"ms": 1101017, "event": "key", "key": "F", "ctrl": true},
-{"ms": 1101442, "event": "click", "at": [536, 467], "on": "an empty cell"},
-{"ms": 1103189, "event": "look", "name": "1-painted", "sha256": "58c98ae51d948317ea0d5e998d127082b823977cb30dc99b8dff97fff63d5a27", "playback": "playing", "tile": 10, "facing": "North", "revision": 0, "text": "Preview Reload Map edited - showing r0 Pause Stop Hold Shift+Up to run Tile Space #10 - North - r0 Up/Down move - Left/Right turn", "status_bar": "Map 1: Cardinal Revision 1 * Unsaved Playable from the start", "focused": "editor"},
-{"ms": 1103190, "event": "middle drag", "at": [536, 467], "by": [90, 60]},
-{"ms": 1105610, "event": "look", "name": "2-panned", "sha256": "3f4d56fafc8d0cbe68e953966108af5c56b17be94dd9652e047e48a53f4e635b", "playback": "playing", "tile": 10, "facing": "North", "revision": 0, "text": "Preview Reload Map edited - showing r0 Pause Stop Hold Shift+Up to run Tile Space #10 - North - r0 Up/Down move - Left/Right turn", "status_bar": "Map 1: Cardinal Revision 1 * Unsaved Playable from the start", "focused": "editor"},
-{"ms": 1105611, "event": "ctrl+wheel", "steps": -40},
-{"ms": 1106434, "event": "look", "name": "3-zoomed", "sha256": "9ff7e7fe3df5110bd2eeadd86dbe99bfc095ac455588eab4d4c52567d23f7828", "playback": "playing", "tile": 10, "facing": "North", "revision": 0, "text": "Preview Reload Map edited - showing r0 Pause Stop Hold Shift+Up to run Tile Space #10 - North - r0 Up/Down move - Left/Right turn", "status_bar": "Map 1: Cardinal Revision 1 * Unsaved Playable from the start", "focused": "editor"},
-{"ms": 1106434, "event": "saved project", "unchanged": true}
+{"ms": 3718737, "event": "click", "at": [1030, 62], "on": "Play"},
+{"ms": 3720596, "event": "look", "name": "0-play", "sha256": "f053aa9118f6a16de8b513eb012ffd6be0bf95e03c47876b9c2140151627cc22", "playback": "playing", "tile": 10, "facing": "North", "revision": 0, "text": "Preview Pause Stop Hold Shift+Up to run Tile Space #10 - North - r0 Up/Down move - Left/Right turn", "status_bar": "Map 1: Cardinal Revision 0 Saved Playable from the start", "focused": "editor"},
+{"ms": 3720655, "event": "key", "key": "F", "ctrl": true},
+{"ms": 3721085, "event": "click", "at": [536, 467], "on": "an empty cell"},
+{"ms": 3722987, "event": "look", "name": "1-painted", "sha256": "58c98ae51d948317ea0d5e998d127082b823977cb30dc99b8dff97fff63d5a27", "playback": "playing", "tile": 10, "facing": "North", "revision": 0, "text": "Preview Reload Map edited - showing r0 Pause Stop Hold Shift+Up to run Tile Space #10 - North - r0 Up/Down move - Left/Right turn", "status_bar": "Map 1: Cardinal Revision 1 * Unsaved Playable from the start", "focused": "editor"},
+{"ms": 3722988, "event": "middle drag", "at": [536, 467], "by": [90, 60]},
+{"ms": 3725506, "event": "look", "name": "2-panned", "sha256": "3f4d56fafc8d0cbe68e953966108af5c56b17be94dd9652e047e48a53f4e635b", "playback": "playing", "tile": 10, "facing": "North", "revision": 0, "text": "Preview Reload Map edited - showing r0 Pause Stop Hold Shift+Up to run Tile Space #10 - North - r0 Up/Down move - Left/Right turn", "status_bar": "Map 1: Cardinal Revision 1 * Unsaved Playable from the start", "focused": "editor"},
+{"ms": 3725507, "event": "ctrl+wheel", "steps": -40},
+{"ms": 3726390, "event": "look", "name": "3-zoomed", "sha256": "9ff7e7fe3df5110bd2eeadd86dbe99bfc095ac455588eab4d4c52567d23f7828", "playback": "playing", "tile": 10, "facing": "North", "revision": 0, "text": "Preview Reload Map edited - showing r0 Pause Stop Hold Shift+Up to run Tile Space #10 - North - r0 Up/Down move - Left/Right turn", "status_bar": "Map 1: Cardinal Revision 1 * Unsaved Playable from the start", "focused": "editor"},
+{"ms": 3726391, "event": "saved project", "unchanged": true}
 ]
