@@ -1,8 +1,8 @@
 {
   "title": "Set the Preview camera height by number (#335)",
   "base": "master 5562a31",
-  "after": "i335-preview-eye-height f31aed9",
-  "createdAt": "2026-12-23T04:33:55.835773+00:00",
+  "after": "i335-preview-eye-height 97cd12a",
+  "createdAt": "2026-12-23T06:27:18.462706+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
@@ -13,45 +13,57 @@
       "before": "before/menu.png",
       "after": "after/menu.png",
       "beforeSHA256": "3b944a4198a407b1f1b077ffd66df32a9bc9f9e5b8179fbb479ca1c13fc9fb2f",
-      "afterSHA256": "90e9dfc344be72d1ff6ed0875e5187ca22f941909061a61a1755445de0a1de80",
+      "afterSHA256": "601dcb99519602e8837f0315baf605008af0c495a3c5f08664716b727752b0cf",
       "identical": false,
-      "changedPercent": 3.99,
+      "changedPercent": 8.13,
       "diff": "diff/menu.png"
     },
     {
-      "id": "height-0-50",
-      "name": "height-0-50",
-      "note": "Standing on 0.50, 2.9 m from a wall: Low, the starting view, before; a typed height of 0.50 after, where the 1.00 line crosses the middle and Eye reads 1.00 (crop, 1366x768 at scale 1).",
-      "before": "before/height-0-50.png",
-      "after": "after/height-0-50.png",
+      "id": "start",
+      "name": "start",
+      "note": "The view Preview starts with, on 0.50, 2.9 m from a wall: Low before; High at 0.50 after, where the 1.00 line crosses the middle and Eye reads 1.00 (crop, 1366x768 at scale 1).",
+      "before": "before/start.png",
+      "after": "after/start.png",
       "beforeSHA256": "7a69e30c4eadb4b2276b9bab879878574e3eddb91f559dc93284c9d992c5c231",
-      "afterSHA256": "f7a2470ea43128387e7561579b45a18ffa5021371d7a539e73b5f3dae396f2fb",
+      "afterSHA256": "cc88917a4d1abfc86af4bad9ff7eb20a5aa09e16ac2675b9d6de3f93b26ac032",
       "identical": false,
-      "changedPercent": 6.39,
-      "diff": "diff/height-0-50.png"
+      "changedPercent": 4.24,
+      "diff": "diff/start.png"
     },
     {
-      "id": "high",
-      "name": "high",
-      "note": "The higher view is the same picture. Only the Eye readout is new (crop, 1366x768 at scale 1).",
-      "before": "before/high.png",
-      "after": "after/high.png",
+      "id": "low",
+      "name": "low",
+      "note": "Low is the same picture. Only the Eye readout is new (crop, 1366x768 at scale 1).",
+      "before": "before/low.png",
+      "after": "after/low.png",
+      "beforeSHA256": "7a69e30c4eadb4b2276b9bab879878574e3eddb91f559dc93284c9d992c5c231",
+      "afterSHA256": "1bd6113092b349d99ac913ced06bc884f59067b167d39747065cae61976875f3",
+      "identical": false,
+      "changedPercent": 0.11,
+      "diff": "diff/low.png"
+    },
+    {
+      "id": "typed-0-66",
+      "name": "typed-0-66",
+      "note": "A typed 0.66 gives the picture the higher view had before (crop, 1366x768 at scale 1).",
+      "before": "before/typed-0-66.png",
+      "after": "after/typed-0-66.png",
       "beforeSHA256": "ae5c55236d6497a59f07f552a4837f98585bf175a6528606f2442d9fceb9ad6d",
       "afterSHA256": "6bb85fa87f9aecf23d22d0239e0cb0c25258307c5c7f78b4542e37b3d5c1eab2",
       "identical": false,
       "changedPercent": 0.09,
-      "diff": "diff/high.png"
+      "diff": "diff/typed-0-66.png"
     },
     {
       "id": "window-at-1-5x",
       "name": "window-at-1-5x",
-      "note": "Whole window, 1280x720 at scale 1.5: Low before, 0.50 with the menu open after.",
+      "note": "Whole window, 1280x720 at scale 1.5: Low before, High with the menu open after.",
       "before": "before/window-at-1-5x.png",
       "after": "after/window-at-1-5x.png",
       "beforeSHA256": "d100eacda82b9196e39e75192025449c9dc812e6d40a24a5ad153c13025f85af",
-      "afterSHA256": "9737a7037313e296a5863b6f862537bd664f299c8f90ca8abc4fa263df561c30",
+      "afterSHA256": "70a4069c484e1a3001a8aca6b93b8c198121195c1ccfc4a84799b83642445ae5",
       "identical": false,
-      "changedPercent": 4.86,
+      "changedPercent": 4.91,
       "diff": "diff/window-at-1-5x.png"
     }
   ]
