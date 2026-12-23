@@ -1,0 +1,76 @@
+{
+  "title": "Cooler Preview colors",
+  "base": "master 7d35ab7",
+  "after": "codex/292-preview-palette f44d3d3",
+  "createdAt": "2026-12-23T08:06:25.918599+00:00",
+  "diffThreshold": 1,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "abbey-door",
+      "name": "abbey-door",
+      "note": "Lantern Abbey, Tile Space #242, facing the door: cool walls and checker floor, gold door frame. Tour frame 18, 1366x768 at scale 1.",
+      "before": "before/abbey-door.png",
+      "after": "after/abbey-door.png",
+      "beforeSHA256": "7787898415e933f7b423774ad88ba45c1aab03ee4fae22c3c249d762c6d422be",
+      "afterSHA256": "9415cd75b62efac4a599573b9b9dcc91dd4922e8c5f02bf3b40efa6a39d6fb6b",
+      "identical": false,
+      "changedPercent": 7.75
+    },
+    {
+      "id": "door",
+      "name": "door",
+      "note": "A test room facing north: painted wall, door, automatic wall. 1366x768 at scale 1.",
+      "before": "before/door.png",
+      "after": "after/door.png",
+      "beforeSHA256": "d6ecd71c55f26b9289482830cf6d3b4a8d410ea93c43fda171310ea4566bbde9",
+      "afterSHA256": "9780207fe6c1082b37ffe8fd8c311e152b6e533138615ad1e8562f6cbad8415c",
+      "identical": false,
+      "changedPercent": 5.58
+    },
+    {
+      "id": "step",
+      "name": "step",
+      "note": "The same room facing east: an ordinary Step, now with a teal front.",
+      "before": "before/step.png",
+      "after": "after/step.png",
+      "beforeSHA256": "293a17a5496c2d0748fa0641d9272a8dadac98ab34134a1631eef79f277e36fc",
+      "afterSHA256": "15eb05e2b17746da3f1072129d1d4265f7f6900d57e1c05c1187a892f33e221e",
+      "identical": false,
+      "changedPercent": 6.12
+    },
+    {
+      "id": "stair",
+      "name": "stair",
+      "note": "The same room facing west: a stair flight, now teal.",
+      "before": "before/stair.png",
+      "after": "after/stair.png",
+      "beforeSHA256": "948b56d416479081348d0dbbe9ed1969831f47c0ec53da23f4ca8051624cc9db",
+      "afterSHA256": "62c8a9563ff62b3df1a64ac2537af71a897721ec0f823a37fd3a545113f33b27",
+      "identical": false,
+      "changedPercent": 5.74
+    },
+    {
+      "id": "painting",
+      "name": "painting",
+      "note": "Floors and a wall painted with the walk running: only the 3D picture differs between the builds.",
+      "before": "before/painting.png",
+      "after": "after/painting.png",
+      "beforeSHA256": "6ae3f7f3dddf7334bf1ab15178d5813cb5f006afb10c82f4bbe17c3962b5d7bd",
+      "afterSHA256": "c30e82d5b1e0e1bed240fbdb99cda9886ea6a22a83412fb5ec6c4c34be6d5a5e",
+      "identical": false,
+      "changedPercent": 5.58
+    },
+    {
+      "id": "light-theme",
+      "name": "light-theme",
+      "note": "Lantern Abbey again, light theme at scale 1.5.",
+      "before": "before/light-theme.png",
+      "after": "after/light-theme.png",
+      "beforeSHA256": "c0f28de492fb4a10654b2538e4e09d40b883b0a13af7a0dbb4a5877c227698a2",
+      "afterSHA256": "7a145886e38643879346e74aa8a634820ae3c62fc319a9dc36d505b78cb73be1",
+      "identical": false,
+      "changedPercent": 17.47
+    }
+  ]
+}

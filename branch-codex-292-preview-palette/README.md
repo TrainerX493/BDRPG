@@ -1,15 +1,3 @@
-# #292 — matched native Preview colors
+# #292: the cooler Preview colors
 
-The proposal replaces brown Preview material constants with muted cool blue-gray wall and checker-floor shades, teal step accents, and gold door frames. It changes seven RGB values in one file; the dark void, guide and fog logic, geometry, materials assignment, Map View, Compare and controls remain unchanged. This is a visual proposal approved by the owner against real matched captures, not a claim to reproduce exact historical RGB. The private reference is not included.
-
-**Lantern Abbey, Tile Space #242, facing the door:** [Before](abbey-door-242-before.png) · [After](abbey-door-242-after.png). Observe the same gold door jamb, cool wall courses and darker blue-gray floor. Both real stock/native positive tours have 46 frames and byte-identical route/camera traces. Changed pixels are confined to the 3D Preview rectangle.
-
-**Ordinary Steps, Tile Space #11, Start:** [Before](ordinary-step-11-before.png) · [After](ordinary-step-11-after.png). Observe the teal vertical Step front, slate generated walls and cool lower floor. Both real tours have 19 frames and byte-identical route/camera traces. Changed pixels are confined to the same Preview rectangle. This is an ordinary Step RISER, not legacy Stair TREAD evidence.
-
-All four images are original, uncropped 1366×768 dark-theme scale-1 application screenshots from isolated Sway on Intel Iris Xe/Vulkan (Mesa 26.3.1), with synthetic map copies. Neither the generated specimens nor their sources changed. All frames were checked against their original sidecar CRC and actual route/settings; selected image and sidecar hashes, byte-identical trace hashes, source/binary pins and exact limits are in [receipt.json](receipt.json). Raw machine-path-bearing sidecars and terminal logs are not published.
-
-Author checks: both canonical formatting checks, 25 pure renderer scene tests, each of the two exact painted-size guide tests, and normal release build passed. The before executable is verified product-equivalent to the original approval base, rather than built at that revision. The after executable was built from the exact staged palette source. The approved patch was reapplied identically over #293, which adds only a test and review documentation; the product source and demonstrated fixture inputs remain byte-equivalent.
-
-The optional archived static TREAD view could not be obtained due to a local capture prompt transport issue; the owned session ended without legacy travel, saving, or retry. No scale-1.5/light-theme visual claim. This bounded capture record is not the normal Linux post-release or positive native paint/pan/zoom integration smoke, and does not replace independent review or hosted CI.
-
-Source commit for the approved byte-identical colors: `adc376aa5003a7632df2bb63e591ed00fa2103f1` (tree `be71bb488d765c5af85e92f853721be3b13a4065`). An independent reviewer inspected the four original screenshots and all 65 matched frame pairs, verified the same pose and route, and confirmed that pixel changes are inside Preview only. The owner approved the actual matched colors.
+Before and after pairs of `master 7d35ab7` and `f44d3d3` (the PR), for the PR body. Conditions, scripts, input traces and results are in `docs/reviews/evidence/2026-12-23-i292-preview-palette/` on the PR's branch. The captures the owner approved the colors from are in this folder at commit `943d809b3b81610033ba3dc1efd6ac62b43684b4`.
