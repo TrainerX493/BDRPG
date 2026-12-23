@@ -201,7 +201,7 @@ fn a_disabled_or_missing_control_ignores_its_key() {
     }
     assert_eq!(state(&h), paused);
     let play = &h.state().play;
-    assert!(play.camera_height == CameraHeight::Low && play.speed == 1.);
+    assert!(play.camera_height == CameraHeight::High && play.speed == 1.);
     assert_eq!(play.look_preferences.mode, LookMode::Limited);
 }
 
@@ -220,7 +220,7 @@ fn preview_keys_wait_for_text_fields_dialogs_menus_strokes_and_the_palette() {
         tap(&mut h, key);
     }
     assert_eq!(state(&h), None);
-    assert_eq!(h.state().play.camera_height, CameraHeight::Low);
+    assert_eq!(h.state().play.camera_height, CameraHeight::High);
     tap(&mut h, Key::Escape);
     assert!(!h.ctx.egui_wants_keyboard_input());
 
@@ -446,7 +446,7 @@ fn preview_keys_work_while_shift_is_down_to_run() {
     h.run();
     chord(&mut h, shift, Key::R);
     assert_eq!(state(&h).unwrap().3, 0);
-    assert_eq!(h.state().play.camera_height, CameraHeight::High);
+    assert_eq!(h.state().play.camera_height, CameraHeight::Low);
 
     // So does one whose control is off screen now: Shift+K never stops the walk.
     let root = tempfile::tempdir().unwrap();
@@ -629,7 +629,7 @@ fn preview_keys_wait_while_a_height_is_typed() {
     for paused in [false, true] {
         let root = tempfile::tempdir().unwrap();
         let mut e = corridor(root.path(), Some(NodeId(8)));
-        let _config = with_keys(&mut e, "Preview lower camera=5\nPreview stop=0\n");
+        let _config = with_keys(&mut e, "Preview lower camera=4\nPreview stop=0\n");
         let mut h = harness(e);
         tap(&mut h, Key::Space);
         if paused {
@@ -643,17 +643,17 @@ fn preview_keys_wait_while_a_height_is_typed() {
 
         h.get_by_label("Preview").click();
         h.run();
-        h.get_by_label("0.75 m"); // Beside the number, which starts at Low.
+        h.get_by_label("1.25 m"); // Beside the number, which starts at High.
         let number = h
             .get_all_by_role(egui::accesskit::Role::SpinButton)
-            .find(|n| n.value().as_deref() == Some("0.30"))
+            .find(|n| n.value().as_deref() == Some("0.50"))
             .unwrap();
         number.click();
         h.run();
         for (key, text) in [
             (Key::Num0, "0"),
             (Key::Period, "."),
-            (Key::Num5, "5"),
+            (Key::Num4, "4"),
             (Key::Space, " "),
             (Key::R, "r"),
             (Key::Slash, "/"),
@@ -666,13 +666,13 @@ fn preview_keys_wait_while_a_height_is_typed() {
             tap(&mut h, Key::Backspace);
         }
         tap(&mut h, Key::Enter);
-        let half = CameraHeight::Custom(1.25);
-        assert_eq!(h.state().play.camera_height, half);
+        let typed = CameraHeight::Custom(1.);
+        assert_eq!(h.state().play.camera_height, typed);
         // The menu is still open, so the keys still wait.
-        for key in [Key::Space, Key::R, Key::Slash, Key::Num0, Key::Num5] {
+        for key in [Key::Space, Key::R, Key::Slash, Key::Num0, Key::Num4] {
             tap(&mut h, key);
         }
-        assert_eq!((state(&h), h.state().play.camera_height), (walk, half));
+        assert_eq!((state(&h), h.state().play.camera_height), (walk, typed));
         tap(&mut h, Key::Escape);
         tap(&mut h, Key::Space);
         assert_eq!(
@@ -691,12 +691,12 @@ fn view_keys_step_through_the_camera_and_menu_choices() {
     let mut h = harness(e);
     tap(&mut h, Key::Space);
     let walk = state(&h);
-    for height in [CameraHeight::High, CameraHeight::Low] {
+    for height in [CameraHeight::Low, CameraHeight::High] {
         tap(&mut h, Key::L);
         assert_eq!(h.state().play.camera_height, height);
     }
     // From a typed height it goes to Low, unless that is Low's own number.
-    for (typed, height) in [(1.25, CameraHeight::Low), (0.75, CameraHeight::High)] {
+    for (typed, height) in [(1., CameraHeight::Low), (0.75, CameraHeight::High)] {
         h.state_mut().play.camera_height = CameraHeight::Custom(typed);
         tap(&mut h, Key::L);
         assert_eq!(h.state().play.camera_height, height, "{typed}");

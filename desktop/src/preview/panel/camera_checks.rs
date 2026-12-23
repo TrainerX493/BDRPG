@@ -52,7 +52,9 @@ fn low_camera_shows_the_next_flat_tile_at_two_preview_widths() {
     let without_next = floor(false).compile();
     let standing = standing(&with_next);
     let dimensions = with_next.dimensions();
-    assert_eq!(CameraHeight::High.view(standing, dimensions), standing);
+    let high = CameraHeight::High.view(standing, dimensions);
+    assert!((standing.eye[1] - 1.65).abs() < 1e-9);
+    assert!((high.eye[1] - 1.25).abs() < 1e-9);
     let low = CameraHeight::Low.view(standing, dimensions);
     assert_eq!(low.eye[0], standing.eye[0]);
     assert_eq!(low.eye[2], standing.eye[2]);
@@ -67,16 +69,18 @@ fn low_camera_shows_the_next_flat_tile_at_two_preview_widths() {
         eye_mm: 600,
         ..dimensions
     };
-    assert_eq!(
-        CameraHeight::Low.view(already_low, already_low_dimensions),
-        already_low
-    );
+    for preset in [CameraHeight::Low, CameraHeight::High] {
+        assert_eq!(
+            preset.view(already_low, already_low_dimensions),
+            already_low
+        );
+    }
 
     for size in [[160, 90], [400, 225]] {
         let sample = (size[0] / 2, size[1] * 9 / 10);
         let pixel =
             |map, pose: Pose| scene::render_look(map, pose.eye, pose.yaw, 0., size, size)[sample];
-        assert_eq!(pixel(&with_next, standing), pixel(&without_next, standing));
+        assert_eq!(pixel(&with_next, high), pixel(&without_next, high));
         assert_ne!(pixel(&with_next, low), pixel(&without_next, low));
     }
 }
@@ -87,6 +91,13 @@ fn a_height_is_kept_inside_the_body_on_any_map() {
     assert_eq!(CameraHeight::Custom(1.25).meters(usual), 1.25);
     assert_eq!(CameraHeight::Custom(-3.).meters(usual), 0.05);
     assert_eq!(CameraHeight::Custom(9.).meters(usual), 1.8);
+    // High follows the elevation scale, and Low never ends up above it.
+    let finer = Dimensions {
+        elevation_mm: 100,
+        ..usual
+    };
+    assert_eq!(CameraHeight::High.meters(finer), 0.5);
+    assert_eq!(CameraHeight::Low.meters(finer), 0.5);
     // A height chosen on one map fits the next map's smaller body, even a tiny one.
     let small = Dimensions {
         body_height_mm: 30,
@@ -132,12 +143,12 @@ fn the_mark_at_eye_elevation_crosses_the_middle_of_a_level_picture() {
     let middle = size[1] as f64 / 2.;
     let at = |height: CameraHeight| mark_row(&map, height.view(standing, dimensions), size);
 
-    // 0.50 above a floor at 0.50 looks straight at 1.00.
-    let level = at(CameraHeight::Custom(0.5 * 2.5));
+    // High, 0.50 above a floor at 0.50, looks straight at 1.00.
+    let level = at(CameraHeight::High);
     assert!((level - middle).abs() <= 1., "{level}");
-    // Low looks up at the same mark and High looks down at it.
+    // Low looks up at the same mark and the map's own eye height looks down at it.
     assert!(at(CameraHeight::Low) < middle - 40.);
-    assert!(at(CameraHeight::High) > middle + 40.);
+    assert!(at(CameraHeight::Custom(1.65)) > middle + 40.);
     assert_eq!(dimensions.height(Elevation::from_level(10)), 2.5);
 }
 
@@ -173,7 +184,7 @@ fn click(h: &mut Harness<'_, Playback>, label: &str) {
 }
 
 fn selected(h: &Harness<'_, Playback>) -> Vec<bool> {
-    ["Low · 0.30 (0.75 m)", "High · 0.66 (1.65 m)"]
+    ["Low · 0.30 (0.75 m)", "High · 0.50 (1.25 m)"]
         .map(|label| {
             h.get_by_label(label).accesskit_node().toggled() == Some(egui::accesskit::Toggled::True)
         })
@@ -181,10 +192,10 @@ fn selected(h: &Harness<'_, Playback>) -> Vec<bool> {
 }
 
 const LOW: &str = "Low · 0.30 (0.75 m)";
-const HIGH: &str = "High · 0.66 (1.65 m)";
+const HIGH: &str = "High · 0.50 (1.25 m)";
 
 #[test]
-fn preview_starts_low_and_its_menu_changes_only_the_view_until_a_new_project() {
+fn preview_starts_high_and_its_menu_changes_only_the_view_until_a_new_project() {
     let fixture = tempfile::tempdir().unwrap();
     let session = open(fixture.path(), floor(true));
     let manifest = fixture.path().join("project.json");
@@ -200,23 +211,23 @@ fn preview_starts_low_and_its_menu_changes_only_the_view_until_a_new_project() {
             walk.revision,
         )
     };
-    let (player, standing, low, revision) = readback(h.state());
+    let (player, standing, high, revision) = readback(h.state());
     assert_eq!(player.node, START);
     assert_eq!(player.facing, Side::North);
-    // A new editor starts Low: 0.75 m above the floor instead of the walk's own 1.65 m.
-    assert_eq!(h.state().camera_height, CameraHeight::Low);
+    // A new editor starts High: 1.25 m above the floor instead of the walk's own 1.65 m.
+    assert_eq!(h.state().camera_height, CameraHeight::High);
     assert!((standing.eye[1] - 1.65).abs() < 1e-9);
-    assert!((low.eye[1] - 0.75).abs() < 1e-9);
+    assert!((high.eye[1] - 1.25).abs() < 1e-9);
     assert_eq!(revision, session.revision());
-    h.get_by_label("Eye 0.30");
+    h.get_by_label("Eye 0.50");
 
     // The menu stays open, so both presets can be compared from one pose.
     click(&mut h, "Preview");
-    assert_eq!(selected(&h), [true, false]);
+    assert_eq!(selected(&h), [false, true]);
     for (label, height, eye) in [
-        (HIGH, CameraHeight::High, "Eye 0.66"),
         (LOW, CameraHeight::Low, "Eye 0.30"),
-        (HIGH, CameraHeight::High, "Eye 0.66"),
+        (HIGH, CameraHeight::High, "Eye 0.50"),
+        (LOW, CameraHeight::Low, "Eye 0.30"),
     ] {
         click(&mut h, label);
         let (active, logical_pose, shown, rev) = readback(h.state());
@@ -226,8 +237,13 @@ fn preview_starts_low_and_its_menu_changes_only_the_view_until_a_new_project() {
             [height == CameraHeight::Low, height == CameraHeight::High]
         );
         assert_eq!((active, logical_pose, rev), (player, standing, revision));
-        let expected = if label == LOW { low } else { standing };
-        assert_eq!(shown, expected);
+        let mut expected = high;
+        if label == LOW {
+            expected.eye[1] = 0.75;
+        }
+        assert!((shown.eye[1] - expected.eye[1]).abs() < 1e-9);
+        assert_eq!((shown.eye[0], shown.eye[2]), (high.eye[0], high.eye[2]));
+        assert_eq!(shown.yaw, high.yaw);
         h.get_by_label(eye);
     }
     click(&mut h, "Preview"); // Close it.
@@ -235,13 +251,13 @@ fn preview_starts_low_and_its_menu_changes_only_the_view_until_a_new_project() {
     click(&mut h, "Stop");
     assert!(!h.state().active());
     click(&mut h, "Play");
-    assert_eq!(h.state().camera_height, CameraHeight::High);
-    assert_eq!(readback(h.state()).2, standing);
+    assert_eq!(h.state().camera_height, CameraHeight::Low);
+    assert!((readback(h.state()).2.eye[1] - 0.75).abs() < 1e-9);
     h.state_mut().reset_for_project();
     h.run();
     click(&mut h, "Play");
-    assert_eq!(h.state().camera_height, CameraHeight::Low);
-    assert_eq!(readback(h.state()).2, low);
+    assert_eq!(h.state().camera_height, CameraHeight::High);
+    assert_eq!(readback(h.state()).2, high);
     assert!(!session.unsaved() && !session.can_undo() && !session.can_redo());
     assert_eq!(std::fs::read(manifest).unwrap(), before);
 }
@@ -254,11 +270,11 @@ fn a_typed_or_nudged_height_reads_back_in_elevation_and_meters() {
     click(&mut h, "Play");
     let player = h.state().walk.as_ref().unwrap().player;
     let pose = h.state().walk.as_ref().unwrap().pose;
-    // The floor is at 0.50, so the presets land on 0.80 and 1.16.
-    h.get_by_label("Eye 0.80");
+    // The floor is at 0.50, so the presets land on 1.00 and 0.80.
+    h.get_by_label("Eye 1.00");
     click(&mut h, "Preview");
-    click(&mut h, HIGH);
-    h.get_by_label("Eye 1.16");
+    click(&mut h, LOW);
+    h.get_by_label("Eye 0.80");
 
     fn field<'a>(h: &'a Harness<'_, Playback>) -> egui_kittest::Node<'a> {
         h.get_by_role_and_label(egui::accesskit::Role::SpinButton, "Height")
@@ -276,15 +292,15 @@ fn a_typed_or_nudged_height_reads_back_in_elevation_and_meters() {
             h.run();
         }
     };
-    retype(&mut h, "0.5");
-    assert_eq!(h.state().camera_height, CameraHeight::Custom(1.25));
-    h.get_by_label("Eye 1.00");
-    h.get_by_label("1.25 m");
+    retype(&mut h, "0.4");
+    assert_eq!(h.state().camera_height, CameraHeight::Custom(1.));
+    h.get_by_label("Eye 0.90");
+    h.get_by_label("1.00 m");
     assert_eq!(selected(&h), [false, false]);
     for (key, eye, meters) in [
-        (egui::Key::ArrowUp, "Eye 1.01", "1.275 m"),
-        (egui::Key::ArrowDown, "Eye 1.00", "1.25 m"),
-        (egui::Key::ArrowDown, "Eye 0.99", "1.225 m"),
+        (egui::Key::ArrowUp, "Eye 0.91", "1.025 m"),
+        (egui::Key::ArrowDown, "Eye 0.90", "1.00 m"),
+        (egui::Key::ArrowDown, "Eye 0.89", "0.975 m"),
     ] {
         h.key_press(key);
         h.run();
@@ -293,7 +309,7 @@ fn a_typed_or_nudged_height_reads_back_in_elevation_and_meters() {
     }
     // Only hundredths count, and the camera stays inside the body.
     for (text, eye, meters) in [
-        ("0.504", "Eye 1.00", "1.25 m"),
+        ("0.404", "Eye 0.90", "1.00 m"),
         ("7", "Eye 1.22", "1.80 m"),
         ("-1", "Eye 0.52", "0.05 m"),
         ("nan", "Eye 0.52", "0.05 m"),
@@ -306,8 +322,11 @@ fn a_typed_or_nudged_height_reads_back_in_elevation_and_meters() {
     }
     // A number that matches a preset shows it as chosen.
     assert_eq!(selected(&h), [true, false]);
-    retype(&mut h, "0.66");
+    retype(&mut h, "0.66"); // The map's own eye height, where High was before #335.
     h.get_by_label("Eye 1.16");
+    assert_eq!(selected(&h), [false, false]);
+    retype(&mut h, "0.5");
+    h.get_by_label("Eye 1.00");
     assert_eq!(selected(&h), [false, true]);
     for ticks in (2..=72).step_by(7) {
         retype(&mut h, &format!("0.{ticks:02}"));
@@ -330,7 +349,7 @@ fn escape_returns_to_the_height_before_typing() {
         h.get_by_role_and_label(egui::accesskit::Role::SpinButton, "Height")
             .click();
         h.run();
-        for c in ["0", ".", "5"] {
+        for c in ["0", ".", "4"] {
             h.input_mut().events.push(egui::Event::Text(c.into()));
             h.run();
         }
@@ -348,21 +367,21 @@ fn hints_give_both_units_and_leave_the_other_numbers_in_view() {
     let session = open(fixture.path(), facing_a_wall());
     let mut h = harness(&session);
     click(&mut h, "Play");
-    h.get_by_label("Eye 0.80").hover();
+    h.get_by_label("Eye 1.00").hover();
     h.run_steps(8);
-    h.get_by_label_contains("at elevation 0.80 on the map, 0.30 (0.75 m) above");
+    h.get_by_label_contains("at elevation 1.00 on the map, 0.50 (1.25 m) above");
     click(&mut h, "Preview");
     let title = "Camera height above the floor";
     let scale = "On the same scale as wall marks and elevations. Only the view changes.";
     for (hovered, hint) in [
         (title, scale),
         (LOW, "Show more floor directly ahead."),
-        (HIGH, "The map's own eye height."),
+        (HIGH, "Level with the 1.00 mark from a floor at 0.50."),
     ] {
         h.get_by_label(hovered).hover();
         h.run_steps(8);
         let hint = h.get_by_label(hint).rect();
-        for other in [title, LOW, HIGH, "0.75 m"] {
+        for other in [title, LOW, HIGH, "1.25 m"] {
             assert!(!hint.intersects(h.get_by_label(other).rect()), "{hovered}");
         }
     }

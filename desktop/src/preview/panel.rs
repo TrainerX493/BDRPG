@@ -721,7 +721,7 @@ impl Walk {
         let now = ui.input(|i| i.time);
         self.advance(now);
         let dimensions = self.compiled.dimensions();
-        let feet = self.pose.eye[1] - CameraHeight::High.meters(dimensions);
+        let feet = self.pose.eye[1] - camera_height::eye_meters(dimensions);
         let mut camera = options.height.view(self.camera(now), dimensions);
         let look_mode = options.look_mode;
         if !self.paused && (self.motion.is_some() || self.bump.is_some() || self.held.is_some()) {

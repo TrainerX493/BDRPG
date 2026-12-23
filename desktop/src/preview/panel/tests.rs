@@ -259,11 +259,15 @@ fn only_a_different_map_or_project_ends_play() {
     let mut fresh = corridor(second.path(), Some(NodeId(10))).session;
     assert!(fresh.open_map(h.state().session.map_id()));
     assert_eq!(fresh.revision(), h.state().session.revision());
-    h.state_mut().play.camera_height = super::CameraHeight::Custom(1.25);
+    h.state_mut().play.camera_height = super::CameraHeight::Custom(1.);
     h.state_mut().replace_session(fresh);
     assert!(!h.state().play.active());
     let height = h.state().play.camera_height;
-    assert_eq!(height, super::CameraHeight::Low, "back to the default view");
+    assert_eq!(
+        height,
+        super::CameraHeight::High,
+        "back to the default view"
+    );
 }
 
 #[test]
@@ -294,16 +298,16 @@ fn camera_menu_hints_leave_its_numbers_in_view_at_a_large_ui_scale() {
     h.get_by_label("Preview").click();
     h.run();
     let title = "Camera height above the floor";
-    let (low, high) = ("Low · 0.30 (0.75 m)", "High · 0.66 (1.65 m)");
+    let (low, high) = ("Low · 0.30 (0.75 m)", "High · 0.50 (1.25 m)");
     for (hovered, hint) in [
         (title, "On the same scale as wall marks"),
         (low, "Show more floor directly ahead."),
-        (high, "The map's own eye height."),
+        (high, "Level with the 1.00 mark"),
     ] {
         h.get_by_label(hovered).hover();
         h.run_steps(20);
         let hint = h.get_by_label_contains(hint).rect();
-        for other in [title, low, high, "0.75 m"] {
+        for other in [title, low, high, "1.25 m"] {
             assert!(!hint.intersects(h.get_by_label(other).rect()), "{hovered}");
         }
     }
@@ -1163,7 +1167,7 @@ fn teleport_snaps_a_frozen_run_or_turn_to_the_committed_heading() {
             yaw,
         };
         let shown = super::Pose {
-            eye: [1., 0.75, 3.], // The default Low camera.
+            eye: [1., 1.25, 3.], // The default High camera.
             ..expected
         };
         for button in ["Teleport", "Resume"] {

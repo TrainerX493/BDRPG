@@ -196,11 +196,11 @@ impl Preview {
         self.walk().view.image.as_ref().unwrap().0
     }
 
-    /// The picture without free-look: the walk's own pose, seen from the default Low camera.
+    /// The picture without free-look: the walk's own pose, seen from the default High camera.
     fn unturned(&self) -> crate::preview::Pose {
         let walk = self.walk();
         let height = self.editor().play.camera_height;
-        assert_eq!(height, CameraHeight::Low);
+        assert_eq!(height, CameraHeight::High);
         let shown = height.view(walk.pose, walk.compiled.dimensions());
         assert!(shown.eye[1] < walk.pose.eye[1]);
         shown
@@ -1914,22 +1914,22 @@ fn setting_the_camera_height_leaves_the_walk_alone() {
     p.click("Preview");
     p.step([]);
     // The digits arrive with the click that opens the field, as on a slow frame.
-    let field = p.position("0.30");
+    let field = p.position("0.50");
     p.pointer([
         egui::Event::PointerMoved(field),
         primary(field, true),
         primary(field, false),
-        egui::Event::Text("0.5".into()),
+        egui::Event::Text("0.4".into()),
     ]);
     p.step([]);
-    assert_eq!(p.editor().play.camera_height, CameraHeight::Custom(1.25));
+    assert_eq!(p.editor().play.camera_height, CameraHeight::Custom(1.));
     // Up adjusts the number instead of stepping.
     let events = [p.up(Pressed), p.up(Released)];
     p.step(events);
     p.step([]);
-    assert_eq!(p.editor().play.camera_height, CameraHeight::Custom(1.275));
+    assert_eq!(p.editor().play.camera_height, CameraHeight::Custom(1.025));
     assert_eq!((p.node(), p.walk().pose), (node, pose));
-    assert!((p.rendered().eye[1] - pose.eye[1] - (1.275 - 1.65)).abs() < 1e-9);
+    assert!((p.rendered().eye[1] - pose.eye[1] - (1.025 - 1.65)).abs() < 1e-9);
 
     // A click outside closes the menu, and Up walks again with the height kept.
     let outside = p.position("Pause") + egui::vec2(0., 60.);
@@ -1944,7 +1944,7 @@ fn setting_the_camera_height_leaves_the_walk_alone() {
     p.step(events);
     p.step([]);
     assert_ne!(p.node(), node);
-    assert_eq!(p.editor().play.camera_height, CameraHeight::Custom(1.275));
+    assert_eq!(p.editor().play.camera_height, CameraHeight::Custom(1.025));
 }
 
 #[test]
@@ -1952,10 +1952,10 @@ fn setting_the_camera_height_while_paused_does_not_resume() {
     let (_root, mut p) = paused_preview();
     let (node, pose) = (p.node(), p.walk().pose);
     // The closing click in one update, and with the release in a later one.
-    for (split, typed, meters) in [(false, "0.5", 1.25), (true, "0.4", 1.)] {
+    for (split, typed, meters) in [(false, "0.6", 1.5), (true, "0.4", 1.)] {
         p.click("Preview");
         p.step([]);
-        let field = p.position("High · 0.66 (1.65 m)") + egui::vec2(0., 21.);
+        let field = p.position("High · 0.50 (1.25 m)") + egui::vec2(0., 21.);
         p.pointer([
             egui::Event::PointerMoved(field),
             primary(field, true),

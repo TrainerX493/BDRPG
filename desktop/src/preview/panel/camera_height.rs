@@ -16,12 +16,16 @@ const MENU_GAP: f32 = 24.;
 /// The lowest height the number field takes, so the camera stays clear of the floor.
 const LOWEST_METERS: f64 = 0.05;
 
+/// High on the editor's elevation scale (owner, #335): from a floor at 0.50 it looks straight at
+/// the wall mark at 1.00.
+const HIGH: f64 = 0.5;
+
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub(super) enum CameraHeight {
     /// Shows the next flat tile's centre in a level 16:9 view.
-    #[default]
     Low,
-    /// The map's own eye height.
+    /// Half a unit of elevation up.
+    #[default]
     High,
     /// Meters above the feet, chosen by hand.
     Custom(f64),
@@ -30,11 +34,11 @@ pub(super) enum CameraHeight {
 impl CameraHeight {
     /// Meters above the feet on a map with these dimensions.
     pub(super) fn meters(self, dimensions: Dimensions) -> f64 {
-        let standard = f64::from(dimensions.eye_mm) / 1000.;
+        // Neither preset raises an eye that is already lower.
+        let high = (HIGH * unit_meters(dimensions)).min(eye_meters(dimensions));
         match self {
-            // Never raises an eye that is already lower.
-            Self::Low => (0.375 * dimensions.cell_meters()).min(standard),
-            Self::High => standard,
+            Self::Low => (0.375 * dimensions.cell_meters()).min(high),
+            Self::High => high,
             Self::Custom(meters) => {
                 let range = allowed(dimensions);
                 meters.clamp(*range.start(), *range.end())
@@ -56,9 +60,9 @@ impl CameraHeight {
         (self.meters(dimensions) - preset.meters(dimensions)).abs() < 1e-9
     }
 
-    /// The walk's pose, seen from this height. A walk's pose already holds the standard eye height.
+    /// The walk's pose, seen from this height. A walk's pose holds the map's own eye height.
     pub(super) fn view(self, mut pose: Pose, dimensions: Dimensions) -> Pose {
-        pose.eye[1] += self.meters(dimensions) - Self::High.meters(dimensions);
+        pose.eye[1] += self.meters(dimensions) - eye_meters(dimensions);
         pose
     }
 
@@ -95,7 +99,11 @@ impl CameraHeight {
         let shown = *self;
         for (preset, name, hint) in [
             (Self::Low, "Low", "Show more floor directly ahead."),
-            (Self::High, "High", "The map's own eye height."),
+            (
+                Self::High,
+                "High",
+                "Level with the 1.00 mark from a floor at 0.50.",
+            ),
         ] {
             let meters = preset.meters(dimensions);
             let units = number(ui, elevation(meters, dimensions));
@@ -189,6 +197,11 @@ pub(super) fn status_line(ui: &mut Ui, status: &str, eye: f64, feet: f64, dimens
             ui.add(Label::new(status).truncate()).on_hover_text(status);
         });
     });
+}
+
+/// The map's own eye height above the feet, which the walk's poses use.
+pub(super) fn eye_meters(dimensions: Dimensions) -> f64 {
+    f64::from(dimensions.eye_mm) / 1000.
 }
 
 /// The camera stays inside the body, whose clearance the walk already checks.
