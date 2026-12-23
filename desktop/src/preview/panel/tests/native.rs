@@ -915,14 +915,14 @@ fn native_tap_and_alias_release_take_only_one_step() {
     assert!(p.walk().held.is_none());
 }
 
-// Hold the keys for some 60 Hz updates. Returns each new step (true) or nudge (false) and
+// Hold a key for some 60 Hz updates. Returns each new step (true) or nudge (false) and
 // the update it began on.
-fn paces(p: &mut Preview, updates: usize) -> Vec<(usize, bool)> {
+fn paces(p: &mut Preview, code: KeyCode, key: &Key, updates: usize) -> Vec<(usize, bool)> {
     p.tick = 1. / 60.;
     let mut begun = Vec::new();
     for at in 0..updates {
         let (node, nudging) = (p.node(), p.walk().bump.is_some());
-        p.step([p.repeat(KeyCode::ArrowUp, Key::ArrowUp)]);
+        p.step([p.repeat(code, key.clone())]);
         if p.node() != node {
             begun.push((at, true));
         } else if !nudging && p.walk().bump.is_some() {
@@ -941,7 +941,7 @@ fn a_native_hold_steps_to_the_wall_then_nudges_at_the_same_pace() {
         }
         p.step([p.up(Pressed)]);
         assert_eq!(p.node(), 2, "the press takes one step at once");
-        let begun = paces(&mut p, 120);
+        let begun = paces(&mut p, KeyCode::ArrowUp, &Key::ArrowUp, 120);
         assert_eq!(p.node(), 4);
         let kinds: Vec<_> = begun.iter().map(|&(_, step)| step).collect();
         assert!(kinds.starts_with(&[true, true, false, false, false]));
@@ -959,8 +959,40 @@ fn a_native_hold_steps_to_the_wall_then_nudges_at_the_same_pace() {
         assert_eq!(p.walk().blocked.as_deref(), Some("North: exterior wall"));
 
         p.step([p.up(Released)]);
-        assert!(paces(&mut p, 60).is_empty());
+        assert!(paces(&mut p, KeyCode::ArrowUp, &Key::ArrowUp, 60).is_empty());
         assert!(p.walk().bump.is_none() && p.walk().held.is_none());
+        let s = &p.editor().session;
+        assert!(!s.unsaved() && !s.can_undo() && !s.can_redo());
+    }
+}
+
+#[test]
+fn a_native_back_hold_nudges_at_walking_pace_until_released_or_shifted() {
+    for end in ["release", "shift"] {
+        let (_root, mut p) = launched();
+        let down = |p: &Preview, state| p.key(KeyCode::ArrowDown, Key::ArrowDown, state);
+        let still = p.walk().player;
+        p.step([down(&p, Pressed)]);
+        assert!(p.walk().bump.is_some(), "the press nudges at once");
+        let begun = paces(&mut p, KeyCode::ArrowDown, &Key::ArrowDown, 90);
+        assert!(begun.len() >= 4 && begun.iter().all(|&(_, step)| !step));
+        // One step's time, plus the update that ends it and the one that starts the next.
+        for pair in begun.windows(2) {
+            assert!((pair[1].0 - pair[0].0).abs_diff(16) <= 1, "{begun:?}");
+        }
+        assert_eq!(p.walk().held, Some(Control::Back));
+        assert_eq!(p.walk().blocked.as_deref(), Some("South: exterior wall"));
+
+        // Shift swaps Forward and Run only.
+        p.step([if end == "release" {
+            down(&p, Released)
+        } else {
+            p.shift(Pressed)
+        }]);
+        assert!(p.walk().held.is_none(), "{end}");
+        assert!(paces(&mut p, KeyCode::ArrowDown, &Key::ArrowDown, 60).is_empty());
+        assert!(p.walk().bump.is_none(), "{end}");
+        assert_eq!(p.walk().player, still);
         let s = &p.editor().session;
         assert!(!s.unsaved() && !s.can_undo() && !s.can_redo());
     }
@@ -1069,7 +1101,7 @@ fn releasing_forward_finishes_the_step_without_queueing_another() {
 }
 
 #[test]
-fn holding_back_or_a_turn_still_acts_once() {
+fn holding_a_clear_back_step_or_a_turn_still_acts_once() {
     let (_root, mut p) = launched();
     p.step([p.up(Pressed)]);
     hold_until(&mut p, |p| p.node() == 4);
@@ -1091,9 +1123,11 @@ fn holding_back_or_a_turn_still_acts_once() {
 
 #[test]
 fn a_remapped_hold_needs_a_fresh_press_after_an_interruption() {
-    for (control, name) in [
-        (Control::Forward, "Preview forward"),
-        (Control::Run, "Preview run"),
+    // Forward and Run step into the hall. Back nudges the wall behind Start.
+    for (control, name, steps) in [
+        (Control::Forward, "Preview forward", 1),
+        (Control::Run, "Preview run", 1),
+        (Control::Back, "Preview back", 0),
     ] {
         for interruption in [
             "release", "pause", "stop", "menu", "dialog", "turn", "focus", "dock",
@@ -1108,7 +1142,7 @@ fn a_remapped_hold_needs_a_fresh_press_after_an_interruption() {
             p.click("Play");
             let j = || Key::Character("j".into());
             p.step([p.key(KeyCode::KeyJ, j(), Pressed)]);
-            assert_eq!(p.node(), 2);
+            assert_eq!(p.node(), 1 + steps);
             assert_eq!(p.walk().held, Some(control));
             match interruption {
                 "release" => p.step([p.key(KeyCode::KeyJ, j(), Released)]),
@@ -1161,13 +1195,15 @@ fn a_remapped_hold_needs_a_fresh_press_after_an_interruption() {
             p.step([p.repeat(KeyCode::KeyJ, j())]);
             p.step([]);
             assert!(p.walk().held.is_none(), "{name}: {interruption}");
-            let expected = if interruption == "stop" { 1 } else { 2 };
+            assert!(p.walk().bump.is_none(), "{name}: {interruption}");
+            let expected = if interruption == "stop" { 1 } else { 1 + steps };
             assert_eq!(p.node(), expected, "{name}: {interruption}");
             p.step([
                 p.key(KeyCode::KeyJ, j(), Released),
                 p.key(KeyCode::KeyJ, j(), Pressed),
             ]);
-            assert_eq!(p.node(), expected + 1, "{name}: {interruption}");
+            assert_eq!(p.node(), expected + steps, "{name}: {interruption}");
+            assert_eq!(p.walk().held, Some(control), "{name}: {interruption}");
         }
     }
 }
