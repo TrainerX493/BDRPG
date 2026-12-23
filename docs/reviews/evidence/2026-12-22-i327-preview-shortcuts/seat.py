@@ -10,7 +10,7 @@ KEYS = {"Enter": 28, "Up": 103, "Down": 108, "Left": 105, "Right": 106,
         # Brush shortcuts (#228): Floor, Erase, Wall, Door, Opening, Clear, Fill, Select.
         "F": 33, "E": 18, "W": 17, "D": 32, "O": 24, "C": 46, "B": 48, "M": 50,
         # Preview controls (#327).
-        "Space": 57, "/": 53, "R": 19, "J": 36, "K": 37, "T": 20, "F8": 66, "F9": 67, "Tab": 15}
+        "Space": 57, "/": 53, "R": 19, "J": 36, "K": 37, "T": 20, "F8": 66, "F9": 67, "Tab": 15, "Z": 44}
 KEYMAP = b'''xkb_keymap {
 xkb_keycodes { include "evdev+aliases(qwerty)" };
 xkb_types { include "complete" };
@@ -122,6 +122,9 @@ class Seat:
 
     def raw_key(self, name, state):
         self.send(self.msg(self.keyboard, 1, struct.pack("<3I", self.now(), KEYS[name], state)))
+
+    def modifiers(self, mask):
+        self.send(self.msg(self.keyboard, 2, struct.pack("<4I", mask, 0, 0, 0)))
 
     def ctrl_wheel(self, steps):
         """Turn the wheel with Ctrl held, which zooms the Map View."""

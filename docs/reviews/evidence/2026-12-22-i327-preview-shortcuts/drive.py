@@ -244,6 +244,46 @@ def rebind(run):
     run.record("shortcuts.conf", lines=[l for l in (run.out / "home/.config/bdrpg/shortcuts.conf").read_text().splitlines() if l.startswith("Preview")])
 
 
+def running(run):
+    """Keep Shift+Up down to run, and use the keys meanwhile."""
+    def hold(down):
+        run.record("hold" if down else "release", keys="Shift+Up")
+        if down:
+            run.seat.raw_key("Shift", 1)
+        else:
+            run.seat.raw_key("Up", 0)
+            run.seat.raw_key("Shift", 0)
+        run.seat.modifiers(1 if down else 0)
+        if down:
+            run.seat.raw_key("Up", 1)
+        run.seat.roundtrip()
+        time.sleep(0.35)
+
+    def tap(name):
+        run.record("key while Shift+Up is down", key=name)
+        run.seat.raw_key(name, 1)
+        run.seat.roundtrip()
+        time.sleep(0.05)
+        run.seat.raw_key(name, 0)
+        run.seat.roundtrip()
+        run.settle()
+
+    select(run)
+    run.key("Space")
+    hold(True)
+    tap("Space")
+    shot(run, "1-space-while-running")
+    hold(False)
+    run.key("Space")
+    for i, name in ((2, "/"), (3, "R")):
+        edit(run) if i == 2 else run.key("Z", ctrl=True)
+        shot(run, f"{i}-edited")
+        hold(True)
+        tap(name)
+        hold(False)
+        shot(run, f"{i}-{name.replace('/', 'slash')}-while-running")
+
+
 def typing(run):
     """The same keys go to a focused text field, and to a dialog, not to Preview."""
     select(run)

@@ -1,6 +1,6 @@
 # #327: a key for every Preview control
 
-Before is `master 13e4bbc`, after is `94e0265` on `i327-preview-shortcuts`. Both are release builds (`cargo build --release --locked`) from clean checkouts, hashed in `binaries.sha256` with the fixture map.
+Before is `master 13e4bbc`, after is `21baf65` on `i327-preview-shortcuts`. Both are release builds (`cargo build --release --locked`) from clean checkouts, hashed in `binaries.sha256` with the fixture map.
 
 **Fixture:** `cargo run --release --example demo_project -- abbey` (Lantern Abbey): it has a Start, #288, and each run selects a second tile, #11, in Outliner.
 
@@ -10,7 +10,7 @@ Before is `master 13e4bbc`, after is `94e0265` on `i327-preview-shortcuts`. Both
 
 ## Same outcome by button and by key
 
-`by_button` and `by_key` run the same nine steps after selecting #11. At all four sizes, every step ends on the same window pixel for pixel (`comparison.txt`), so one column of states covers both. `keys-1366x768-1.jsonl` is one run's input trace.
+`by_button` and `by_key` run the same nine steps after selecting #11. At all four sizes, every step ends on the same window pixel for pixel (`comparison.txt`), so one column of states covers both. `keys-1366x768-1.jsonl` is one run's input trace, and `keys-while-running.jsonl` the trace of the `running` case below.
 
 | Step | Button | Key | State shown |
 |---|---|---|---|
@@ -32,13 +32,16 @@ The old build, run by button, matches the new one outside the control rows in ev
 |---|---|---|
 | `rebind`, all four sizes | Play, edit the map, give Reload the key J in **Edit → Shortcuts**, save, press R, then J | The button changes from **(R or /)** to **(J or /)**. R leaves the walk on r0 and J takes it to r1. The saved file says `Preview reload=J`. |
 | `one_by_one`, both builds | Press Space, Shift+Space, / and R while stopped and while playing an unedited map | The old build ignores all four. The new one acts only on Space: the other three have no enabled control then. |
+| `running` | Play, hold Shift+Up to run and press Space, then edit the map and press / and later R the same way | Space pauses. / takes the walk to r1, and after another edit R takes it to r2. The first build ignored all three (R1-1). |
 | `typing` | Click **Find by ID**, type r, /, Space and k, press Esc, press Space | The field gets the text and Preview stays stopped. After Esc, Space plays. |
 | `input_check`, both builds | With the walk running, paint a floor, drag with the middle button, Ctrl+wheel | Each changes the Map View, and both builds match outside the control rows. |
 
 R also turned a copy before this change, so with nothing to reload it still does, and with no copy made the status line says "Copy or cut a selection first", as before.
 
-**Mutations** (`mutate.py`, output in `mutations.txt`): 19 deliberate breakages, such as a hidden dock that still takes keys, R reloading while a copy is being placed and a shared key that keeps its first meaning, each fail a named test.
+**Mutations** (`mutate.py`, output in `mutations.txt`): 26 deliberate breakages, such as a hidden dock that still takes keys, Shift blocking the keys during a run, and R reloading while a copy is being placed, each fail a named test. Two checks now keep the keys away from an open palette, so removing only the first one changes nothing and is not in the list.
 
-**Other desktop checks at `94e0265`:** `cargo fmt --check`; Clippy with `-D warnings`, default and `--features remote`; 455 tests, 461 with `remote`; `tools/verify-desktop.sh` exits 0.
+**Other desktop checks at `21baf65`:** `cargo fmt --check`; Clippy with `-D warnings`, default and `--features remote`; 459 tests, 465 with `remote`; `tools/verify-desktop.sh` exits 0.
 
-**Not shown:** the light theme, macOS, a keyboard layout where / needs Shift, a real GPU and the owner's desktop.
+**Earlier run:** the first captures, at `94e0265`, are in the PR's evidence commit `44f0d1e`. The fixes after R1 change no picture there.
+
+**Not shown:** the light theme, macOS, a real keyboard layout where / needs Shift (a test covers its key event), a real GPU and the owner's desktop.

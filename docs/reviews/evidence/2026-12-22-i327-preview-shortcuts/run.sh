@@ -13,6 +13,7 @@ done
         done
     done; done
     echo "after typing 1366x768 1"
+    echo "after running 1366x768 1"
     echo "before input_check 1366x768 1"
     echo "after input_check 1366x768 1"
 } | xargs -P3 -L1 bash -c 'python3 "$0/drive.py" "$1/editor-$4" "$2" "$3/$4/$6-$7/$5" "$5" "$6" "$7"' "$here" "$bin" "$abbey" "$out"
