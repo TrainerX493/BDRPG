@@ -305,8 +305,8 @@ fn inspect_brings_a_surface_into_view_even_when_the_blocked_path_already_is() {
     let row = "Blocked #1 to #2";
     let custom = "Inspect Custom surface #2";
     let floors = (0..3).map(|x| Edit::Paint(NodeId(x as u64 + 1), Cell::new(x, 0, 0)));
-    // One long surface has only its far corner out of view, the other only its near corner.
-    for (min, max) in [([3, 1], [400, 3]), ([-400, 1], [5, 3])] {
+    // One runs out of view to the east, the other to the north. Their centers stay in view.
+    for (min, max) in [([3, 1], [80, 3]), ([3, -64], [5, 3])] {
         let slab = Surface {
             min,
             max,
