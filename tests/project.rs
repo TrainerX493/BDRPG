@@ -675,3 +675,16 @@ fn a_sidecar_that_cannot_be_written_leaves_the_manifest_untouched() {
     assert!(occupied.is_dir());
     assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 2);
 }
+
+#[test]
+fn a_new_project_never_uses_an_existing_folder() {
+    let root = TestDir::new();
+    let project = Project::default();
+    for taken in [root.0.clone(), root.0.join("missing").join("project")] {
+        assert!(matches!(
+            project.create_new(&taken),
+            Err(SaveError::BeforeReplace(_))
+        ));
+    }
+    assert_eq!(fs::read_dir(&root.0).unwrap().count(), 0);
+}

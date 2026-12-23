@@ -130,3 +130,23 @@ mod without_hard_links {
         }
     }
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+fn a_change_during_a_save_leaves_the_outside_file_alone() {
+    let dir = TestDir::new();
+    let path = dir.0.join("project.json");
+    fs::write(&path, b"opened").unwrap();
+    let owner = std::sync::Arc::new(());
+    let mut binding = binding::Binding::open(&dir.0, &owner, || {
+        Ok((File::open(&path)?, fs::read(&path)?))
+    })
+    .unwrap();
+    let refused = binding.save(&owner, || {
+        fs::write(&path, b"outside")?;
+        Ok(b"edited".into())
+    });
+    assert!(matches!(refused, Err(SaveError::Changed)));
+    assert_eq!(fs::read(path).unwrap(), b"outside");
+    assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
+}

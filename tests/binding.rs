@@ -223,6 +223,21 @@ fn different_bytes_on_the_same_inode_and_timestamp_are_refused() {
 }
 
 #[test]
+fn text_added_after_the_project_is_refused() {
+    let root = TestDir::new();
+    let (project, directory, mut binding) = saved(&root.0, "Garden");
+    let path = directory.join("project.json");
+    let mut outside = File::options().append(true).open(&path).unwrap();
+    outside.write_all(b"\n").unwrap();
+    let longer = fs::read(&path).unwrap();
+    assert!(matches!(
+        project.save_bound(&mut binding),
+        Err(SaveError::Changed)
+    ));
+    assert_eq!(fs::read(path).unwrap(), longer);
+}
+
+#[test]
 fn moving_the_identical_manifest_into_a_different_directory_does_not_preserve_binding() {
     let root = TestDir::new();
     let (project, directory, mut binding) = saved(&root.0, "Garden");
