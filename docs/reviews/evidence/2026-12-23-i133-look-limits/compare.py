@@ -25,6 +25,12 @@ def differ(a, b, levels=0):
     return ImageChops.difference(a, b).point(lambda level: level if level > levels else 0).getbbox()
 
 
+def lopsided(image):
+    """The share of pixels unlike their mirror image, near 0 when looking straight along a passage."""
+    levels = ImageChops.difference(image, image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)).convert("L").histogram()
+    return sum(levels[24:]) / sum(levels)
+
+
 def main(out):
     windows = sorted(p for p in out.iterdir() if p.is_dir())
     check("all four windows are here", [w.name for w in windows] == sorted(PICTURE))
@@ -67,6 +73,9 @@ def main(out):
             check("a pause leaves the view turned", not differ(key["turned-west"], key["paused"]))
             check("a second drag goes on from there", bool(differ(key["paused"], key["dragged-on"])))
             check("V faces forward", bool(differ(key["dragged-on"], key["V"])))
+            taps = [load(path, PICTURE[window.name]) for path in sorted((window / "after/taps").glob("[0-9][0-9]-*.png"))]
+            most = max(map(lopsided, taps))
+            check(f"two quick taps: all 14 frames look straight along the passage, {most:.1%} lopsided at most", len(taps) == 14 and most < 0.02)
             check("mode and return choice are saved", saved("key") == "full\nreturn key\n")
             check("the default mode is saved with its return choice", saved("wall") == "limited\nreturn move\n")
     return failed

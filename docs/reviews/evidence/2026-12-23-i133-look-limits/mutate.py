@@ -45,7 +45,8 @@ MUTATIONS = {
     # Added after R2.
     "M40 a quick second press counts the turn twice": (P, "(motion.look.0 - f64::from(motion.turn) * FRAC_PI_2) * left;", "motion.look.0 * left;"),
     "M41 a look during a turn jumps when the next press comes": (P, "motion.look != (0., 0.) || look != (0., 0.)", "motion.look != (0., 0.)"),
-    "M42 the click that closes the menu paints": ("src/workspace.rs", "camera_menu || layers_menu || look_menu", "camera_menu || layers_menu"),
+    "M42 the click that closes the menu paints": ("src/workspace.rs", "let mut menu = look_menu;", "let mut menu = false;"),
+    "M43 the click that closes the menu resumes the walk": ("src/workspace.rs", "&& !*menu // The click", "// The click"),
 }
 missed = False
 for name, (path, old, new) in MUTATIONS.items():

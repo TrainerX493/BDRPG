@@ -679,28 +679,39 @@ fn a_wall_in_view_during_a_step_waits_for_the_step_and_turns_smoothly() {
 }
 
 #[test]
-fn the_click_that_closes_the_look_menu_leaves_the_map_alone() {
+fn the_click_that_closes_the_look_menu_leaves_the_map_and_the_paused_picture_alone() {
     let (_root, mut p) = crossing(&ALL, returning(Return::Key));
     p.app.world_mut().resource_mut::<Editor>().session.tool = editor_model::Tool::Floor;
     let (frame, _) = p.editor().canvas.drawn.unwrap();
     let empty = frame.right_bottom() - vec2(60., 60.);
-    let click = [
-        PointerMoved(empty),
-        primary(empty, true),
-        primary(empty, false),
-    ];
+    let click = |at| [PointerMoved(at), primary(at, true), primary(at, false)];
+    let open = |p: &mut Preview| {
+        p.click("View");
+        let title = p.position("Preview free-look · Full 360°");
+        p.pointer([PointerMoved(title)]);
+        p.step([]);
+        assert!(p.shows("When you walk or turn"));
+    };
     let revision = p.editor().session.revision();
-    p.click("View");
-    let title = p.position("Preview free-look · Full 360°");
-    p.pointer([PointerMoved(title)]);
-    p.step([]);
-    assert!(p.shows("When you walk or turn"));
-    p.pointer(click.clone());
+    open(&mut p);
+    p.pointer(click(empty));
     p.step([]);
     p.step([]);
     assert!(!p.shows("When you walk or turn"));
     assert_eq!(p.editor().session.revision(), revision);
-    p.pointer(click);
+    p.tap_key(KeyCode::Space, Key::Space);
+    assert!(p.walk().paused);
+    let picture = p.image().center();
+    open(&mut p);
+    p.pointer(click(picture));
+    p.step([]);
+    p.step([]);
+    assert!(!p.shows("When you walk or turn"));
+    assert!(p.walk().paused);
+    p.pointer(click(picture));
+    p.step([]);
+    assert!(!p.walk().paused, "the next click resumes");
+    p.pointer(click(empty));
     p.step([]);
     assert_ne!(
         p.editor().session.revision(),
