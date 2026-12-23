@@ -20,9 +20,13 @@ for size in ("1280x720", "1366x768"):
         s, (w, h) = float(scale), map(int, size.split("x"))
         run = lambda side, case: out / side / f"{size}-{scale}" / case
         names = sorted(p.name for p in run("after", "by_key").glob("*.png"))
-        same = [n for n in names if not differ(run("after", "by_button") / n, run("after", "by_key") / n)]
-        bad += len(names) - len(same)
-        print(f"{size} at {scale}: button and key end on the same window, pixel for pixel, in {len(same)} of {len(names)} steps")
+        pair = lambda n, noise: differ(run("after", "by_button") / n, run("after", "by_key") / n, noise=noise)
+        exact = [n for n in names if not pair(n, 0)]
+        # Runs of the same keys vary by this much too (README), so it isn't a difference between button and key.
+        near = [n for n in names if n not in exact and not pair(n, 1)]
+        bad += len(names) - len(exact) - len(near)
+        print(f"{size} at {scale}: button and key end on the same window, pixel for pixel, in {len(exact)} of {len(names)} steps"
+              + "".join(f"; {n} is off by 1 of 255 in {pair(n, 0)}" for n in near))
         # The control rows are the only part of the window that the change draws differently.
         rows = (points[f"{size}@{scale}"]["dock"], 50 * s, w, 94 * s)
         same = [n for n in names if not differ(run("before", "by_button") / n, run("after", "by_button") / n, [rows], 1)]

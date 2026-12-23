@@ -4,7 +4,7 @@
   after, stopped: Space acts, shift-Space acts, slash does nothing, R does nothing
   before, playing: Space does nothing, shift-Space does nothing, slash does nothing, R does nothing
   after, playing: Space acts, shift-Space does nothing, slash does nothing, R does nothing
-1280x720 at 1.5: button and key end on the same window, pixel for pixel, in 10 of 10 steps
+1280x720 at 1.5: button and key end on the same window, pixel for pixel, in 8 of 10 steps; 1-play.png is off by 1 of 255 in (882, 302, 883, 303); 2-pause.png is off by 1 of 255 in (882, 302, 883, 303)
 1280x720 at 1.5: before and after match outside the control rows in 10 of 10 steps
   before, stopped: Space does nothing, shift-Space does nothing, slash does nothing, R does nothing
   after, stopped: Space acts, shift-Space acts, slash does nothing, R does nothing

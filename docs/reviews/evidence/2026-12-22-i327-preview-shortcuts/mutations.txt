@@ -8,6 +8,8 @@ CAUGHT - a stroke still lets keys through - preview_keys_wait_for_text_fields_di
 CAUGHT - a batch keeps the first meaning of a shared key - a_control_key_batched_with_another_shortcut_acts_in_order, one_key_can_play_pause_and_resume_but_nothing_else_is_shared
 CAUGHT - only the first control on a shared key can act - a_control_key_batched_with_another_shortcut_acts_in_order, a_row_too_narrow_for_its_keys_shows_them_on_hover, each_key_leaves_the_same_walk_as_its_button, one_key_can_play_pause_and_resume_but_nothing_else_is_shared, preview_keys_work_while_shift_is_down_to_run, space_after_a_click_elsewhere_still_plays, stop_and_teleport_start_blank_and_take_a_key_from_the_dialog
 CAUGHT - Shift held to run blocks the keys - preview_keys_work_while_shift_is_down_to_run
+CAUGHT - a rebound Shift key can run another control - preview_keys_work_while_shift_is_down_to_run
+CAUGHT - ! is not 1 while running - preview_keys_work_while_shift_is_down_to_run
 CAUGHT - Shift is ignored while stopped too - preview_keys_work_while_shift_is_down_to_run
 CAUGHT - ? is not / on a US keyboard - preview_keys_work_while_shift_is_down_to_run
 CAUGHT - another shortcut in the batch drops the controls - a_control_key_batched_with_another_shortcut_acts_in_order
