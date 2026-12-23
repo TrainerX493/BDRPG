@@ -1,12 +1,12 @@
 # #328: Preview keeps playing on focus loss, plays on Reload and resumes on a click
 
-Before is `master 13e4bbc`, after is `09cff3d` on `i328-preview-focus-reload-click`. Both are release builds (`cargo build --release --locked --offline`) from clean checkouts and carry their own commit stamp. They are hashed in `binaries.sha256` with the fixture.
+Before is `master 5132b26`, after is `48b2630` on `i328-preview-focus-reload-click`: that master, with #338 (repeating nudges), merged into this change. Both are release builds (`cargo build --release --locked --offline`) from clean checkouts and carry their own commit stamp. They are hashed in `binaries.sha256` with the fixture.
 
 **Fixture:** the Cardinal corridor from `cargo run --example walk -- create DIR`: #10, #20 and #30 from west to east, a wall at the east end, start #10. Every case plays from Start and turns Right first.
 
 **Display:** private headless Sway, no Xwayland, pixman, software Vulkan (`host.txt`), dark theme. Each case runs at 1280×720 and 1366×768, each at `--scale 1` and `1.5`. The other window is a small terminal floating over the Map View. `seat.py` sends real compositor pointer and key events, and a key stays physically down until the script lets it go.
 
-**Run it:** `bash run.sh BIN_DIR CARDINAL OUT BEFORE_SHA AFTER_SHA`, with `editor-before` and `editor-after` in `BIN_DIR`, then `python3 summary.py OUT`, `python3 checks.py OUT` and `python3 motion.py OUT DEST`. They need Pillow and tesseract, which reads the buttons, status line and status bar out of each frame. `trace.json` in the [published runs](https://github.com/TrainerX493/BDRPG/tree/6ac09f7fe759eb7d22ae0aedf2943cd1b1beebfc/branch-i328-preview-focus-reload-click/runs) lists every key, click and window switch with its time, and at each stop the playback state, Tile Space, facing and revision in the dock and the window that Sway says has focus. `screenshots.sha256` hashes every frame kept.
+**Run it:** `bash run.sh BIN_DIR CARDINAL OUT BEFORE_SHA AFTER_SHA`, with `editor-before` and `editor-after` in `BIN_DIR`, then `python3 summary.py OUT`, `python3 checks.py OUT` and `python3 motion.py OUT DEST`. They need Pillow and tesseract, which reads the buttons, status line and status bar out of each frame. `trace.json` in the [published runs](https://github.com/TrainerX493/BDRPG/tree/1ff2036f7c1c109c02c9949fe179c17d7b919091/branch-i328-preview-focus-reload-click/runs) lists every key, click and window switch with its time, and at each stop the playback state, Tile Space, facing and revision in the dock and the window that Sway says has focus. `screenshots.sha256` hashes every frame kept.
 
 `summary.txt` has every stop on both builds. All four sizes agree at every one.
 
@@ -29,9 +29,11 @@ Before is `master 13e4bbc`, after is `09cff3d` on `i328-preview-focus-reload-cli
 
 **X11:** `x11.sh` repeats the held key on a private Xvfb with an X11 window (`x11-before.txt`, `x11-after.txt`). X11 goes on repeating a key that was down before the window had focus, and winit passes the first repeat on as a fresh press. Without `focus_keys.rs` the walk went on to #30 and bumped its wall as soon as focus returned. With it the player stays at #20, and a key let go while away works on its next press, also when the editor had focus for a moment in between.
 
-**Mutations** (`mutate.py`, output in `mutations.txt`): each of fourteen changes to the new behaviour fails at least one named test. Two parts have no test that can fail alone. Focus loss also ends a look through `inventory::allowed`, so the reset in `release_inputs` is a second guard. And no test drives winit's own event, because its key event can't be built outside winit, so `x11.sh` covers that link.
+**Mutations** (`mutate.py`, output in `mutations.txt`): each of fifteen changes to the new behaviour fails at least one named test. Two parts have no test that can fail alone. Focus loss also ends a look through `inventory::allowed`, so the reset in `release_inputs` is a second guard. And no test sends winit's synthetic key press, because it can't be built outside winit, so `x11.sh` covers that link.
 
-**Other desktop checks:** `tools/verify-desktop.sh` exits 0 with 450 tests at `3ba09f7`. The only code change after that reads Ctrl from the click event alone.
+**Other desktop checks at `48b2630`:** `tools/verify-desktop.sh` exits 0 with 456 tests.
+
+**Earlier runs** compared `master 13e4bbc` with `09cff3d`, before #338 merged. Every stop read the same then, and reviewer R1 repeated them with the same result.
 
 **Known gap:** Ctrl or Shift pressed in another window and still down on return isn't seen, on X11 and Sway alike, so such a Ctrl+click resumes. Bevy doesn't report it, and every shortcut is affected the same way, before this change too.
 

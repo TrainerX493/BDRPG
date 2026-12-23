@@ -2,8 +2,10 @@ M1 focus loss pauses again
     ->
     preview::panel::tests::native::a_key_down_since_before_focus_returned_waits_for_a_fresh_press
     preview::panel::tests::native::a_remapped_hold_needs_a_fresh_press_after_an_interruption
+    preview::panel::tests::native::focus_loss_ends_a_back_nudge_held_against_a_wall
     preview::panel::tests::native::focus_loss_ends_a_look_without_pausing_or_restarting_it
     preview::panel::tests::native::focus_loss_keeps_playing_and_lets_go_of_the_held_key
+    preview::panel::tests::native::leaving_again_forgets_keys_whose_release_went_to_another_window
     preview::panel::tests::native::looking_needs_a_fresh_press_inside_preview_after_each_interruption
 M2 focus loss lets go of nothing
     ->
@@ -55,5 +57,8 @@ M13 that key never counts again
     ->
     preview::panel::tests::native::a_key_down_since_before_focus_returned_waits_for_a_fresh_press
 M14 leaving again keeps the old keys marked
+    ->
+    preview::panel::tests::native::leaving_again_forgets_keys_whose_release_went_to_another_window
+M15 winit's focus event is ignored
     ->
     preview::panel::tests::native::leaving_again_forgets_keys_whose_release_went_to_another_window
