@@ -22,7 +22,7 @@ f2bf0cd10264cad8ed9618beb7771d8c84a29dfae0c908049f7a20b8d875b1e1  ./1280x720@1/a
 0ed89d65fad3cbffe5a294cc0f86b6c9b68fcb715f013b002708fad434845f09  ./1280x720@1/after/heights/6-nudged-menu.png
 f2bf0cd10264cad8ed9618beb7771d8c84a29dfae0c908049f7a20b8d875b1e1  ./1280x720@1/after/heights/7-nudged-back-menu.png
 a000b9a39bb9c093cc9735b874a837ae4dfc03562fd3d3de1b8c73e5fb6fcd05  ./1280x720@1/after/heights/8-typed.png
-d21e1df2595270c2b6b92b96961c3177983e63440f05f5dc62747ad4b0ae45f2  ./1280x720@1/after/heights/9-dragged-menu.png
+17edf3b629ed9c624a75a6dceeacc6da94983fe300ab09d285b51bcda3f4e8b4  ./1280x720@1/after/heights/9-dragged-menu.png
 06f3f9e8b794d5323992ddeb752e64ce4b7b21126a4489f8c546b792bf4e34d1  ./1280x720@1/after/title_hint/0-no-hint.png
 f3d6e26a56429eb765db9e6a46f54d1be87e18f1823cbcae8d71f4194d17c7d8  ./1280x720@1/after/title_hint/1-hint.png
 e07e57331a53f469a17c0ca2c84c1b27c3dc25a90a8a83a06fd35fe282f97f18  ./1280x720@1/before/heights/1-low.png
@@ -34,7 +34,7 @@ e07e57331a53f469a17c0ca2c84c1b27c3dc25a90a8a83a06fd35fe282f97f18  ./1280x720@1/b
 781b239d67b7fa24e826be2cda557f8fa2ed2af29abbb7a53de667d645e70c8d  ./1366x768@1.5/after/heights/3-low-menu.png
 7f1ca4844a69e41e72ef3416cb5f84dfc1aee7d9c7c90790841e864ad82d94ad  ./1366x768@1.5/after/heights/4-low.png
 506c3464c7bdac1bfb3f2077ee6dd1bbd514a9cac5ed43e10e925b551ba82c5f  ./1366x768@1.5/after/heights/5-typed-menu.png
-27643df64cb9c85e9a4a9adbca687f51487008a776f04f275d46a7ed04e139ec  ./1366x768@1.5/after/heights/6-nudged-menu.png
+8babc16f10de70a0b699ac6cf48a8a44301356c01f3b5bdcfa08b3dee612b27c  ./1366x768@1.5/after/heights/6-nudged-menu.png
 506c3464c7bdac1bfb3f2077ee6dd1bbd514a9cac5ed43e10e925b551ba82c5f  ./1366x768@1.5/after/heights/7-nudged-back-menu.png
 871750be617ee5c9d8a9c79c17891de93f8e6ef463d76c3991794bdbc0165c65  ./1366x768@1.5/after/heights/8-typed.png
 d0e6fe1773c6001dc9e2ed63b115f5fb0f4d1d8253866e9b8de9c3b273e86473  ./1366x768@1.5/after/heights/9-dragged-menu.png
@@ -66,7 +66,7 @@ bbcee3850b9b98bc19eb89a150be5c91a13f9b8bd5ef3d28ffac3495a5f2c715  ./1366x768@1/a
 de4ddfd28c9c084eabb25c8093bb8a5d21e6222d7cabb9c6e68cd6910b18b095  ./1366x768@1/after/heights/6-nudged-menu.png
 bbcee3850b9b98bc19eb89a150be5c91a13f9b8bd5ef3d28ffac3495a5f2c715  ./1366x768@1/after/heights/7-nudged-back-menu.png
 e711948e7363f3d09563c73e12bf4ef9b9d712ad24ecd1a2ecc581c835e0b82a  ./1366x768@1/after/heights/8-typed.png
-6d84d98dc8684b55ede6a2c4f0b9ed2c008e4cabf56a3fdb5f18c94c074c4373  ./1366x768@1/after/heights/9-dragged-menu.png
+a91d797a4d28ff9bc747c079260277a86f1696198cb1fed8a0dfa967573df1c9  ./1366x768@1/after/heights/9-dragged-menu.png
 e37c6d19f2803e5210ce356a9f2f2d660e20336bf51af476ee5bce84e2019126  ./1366x768@1/after/input/0-play.png
 c91ba1250a200f541f230ea09733b3df4541742b51b4343bad34b25d0cd572c1  ./1366x768@1/after/input/1-painted.png
 aa50c9d083e811ad033f09761d4a57c66f4342f1e709173346baf228bf083528  ./1366x768@1/after/input/2-panned.png

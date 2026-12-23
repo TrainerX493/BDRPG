@@ -2,7 +2,7 @@
 import subprocess, sys
 H, P, W = "src/preview/panel/camera_height.rs", "src/preview/panel.rs", "src/workspace.rs"
 MUTATIONS = {
-    "M1 starts Low": (H, "    #[default]\n    High,", "    High,\n    #[default]"),
+    "M1 starts Low": (H, "    Low,\n    /// Half a unit of elevation up.\n    #[default]\n    High,", "    #[default]\n    Low,\n    /// Half a unit of elevation up.\n    High,"),
     "M2 another project keeps the height": (P, "            look_preferences: std::mem::take(&mut self.look_preferences),\n", "            look_preferences: std::mem::take(&mut self.look_preferences),\n            camera_height: self.camera_height,\n"),
     "M3 the picture ignores the height": (P, "height: self.camera_height,", "height: CameraHeight::Low,"),
     "M4 no upper limit": (H, "LOWEST_METERS.min(body)..=body", "LOWEST_METERS.min(body)..=100."),
@@ -26,8 +26,10 @@ MUTATIONS = {
     "M23 High is the map's eye height again": (H, "let high = (HIGH * unit_meters(dimensions)).min(eye_meters(dimensions));", "let high = eye_meters(dimensions);"),
     "M24 High raises an eye that is already lower": (H, "(HIGH * unit_meters(dimensions)).min(eye_meters(dimensions))", "(HIGH * unit_meters(dimensions))"),
     "M25 Low can end up above High": (H, "(0.375 * dimensions.cell_meters()).min(high)", "(0.375 * dimensions.cell_meters()).min(eye_meters(dimensions))"),
+    "M26 the hint for High ignores the map's eye height": (H, "if (high - HIGH).abs() < 1e-9 {", "if (high - HIGH).abs() < 9. {"),
     "M11 the walk itself moves": (P, "        let mut camera = options.height.view(self.camera(now), dimensions);", "        self.pose = options.height.view(self.pose, dimensions);\n        let mut camera = self.pose;"),
 }
+missed = False
 for name, (path, old, new) in MUTATIONS.items():
     if sys.argv[1:] and name.split()[0] not in sys.argv[1:]:
         continue
@@ -37,6 +39,8 @@ for name, (path, old, new) in MUTATIONS.items():
         open(path, "w").write(source.replace(old, new))
         r = subprocess.run(["cargo", "test", "--locked", "--offline", "preview::panel"], capture_output=True, text=True)
         failed = sorted({l.strip() for l in r.stdout.splitlines() if l.startswith("    preview::")})
+        missed |= not failed
         print(name, "->", *(failed or ["NO FAILURE" if r.returncode == 0 else "BUILD ERROR " + r.stderr[-800:]]), sep="\n    ", flush=True)
     finally:
         open(path, "w").write(source)
+sys.exit(missed)  # Also when a breakage didn't build.

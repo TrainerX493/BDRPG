@@ -1,9 +1,9 @@
-{"ms": 572011, "event": "start", "program": "sway"}
-{"ms": 572087, "event": "start", "program": "editor-after"}
-{"ms": 575508, "event": "click", "point": "play", "at": [860, 91]}
-{"ms": 576993, "event": "click", "point": "preview", "at": [887, 55]}
-{"ms": 578557, "event": "hover", "at": [640, 175]}
-{"ms": 580336, "event": "capture", "name": "0-no-hint", "sha256": "18ab68b2bb65ddd8c43e57c5324107a9874a19f44bb73c53be4229dd8edde810"}
-{"ms": 580367, "event": "hover", "at": [640, 62]}
-{"ms": 582243, "event": "capture", "name": "1-hint", "sha256": "908f9796ef4bb819d78db4ecc6263b707840731c06af44cee171f3eb6721b02b"}
-{"ms": 582278, "event": "saved project", "unchanged": true}
+{"ms": 2833588, "event": "start", "program": "sway"}
+{"ms": 2833648, "event": "start", "program": "editor-after"}
+{"ms": 2836463, "event": "click", "point": "play", "at": [860, 91]}
+{"ms": 2837869, "event": "click", "point": "preview", "at": [887, 55]}
+{"ms": 2839452, "event": "hover", "at": [640, 175]}
+{"ms": 2841163, "event": "capture", "name": "0-no-hint", "sha256": "18ab68b2bb65ddd8c43e57c5324107a9874a19f44bb73c53be4229dd8edde810"}
+{"ms": 2841186, "event": "hover", "at": [640, 62]}
+{"ms": 2843090, "event": "capture", "name": "1-hint", "sha256": "908f9796ef4bb819d78db4ecc6263b707840731c06af44cee171f3eb6721b02b"}
+{"ms": 2843120, "event": "saved project", "unchanged": true}

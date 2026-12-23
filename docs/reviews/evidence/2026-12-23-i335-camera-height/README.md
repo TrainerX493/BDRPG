@@ -1,6 +1,6 @@
 # #335: set and read the Preview camera height
 
-Before is `master 5562a31`, after is `97cd12a` on `i335-preview-eye-height`. Both are release builds (`cargo build --release --locked`) from clean checkouts, each carrying its own commit stamp with `dirty: false`. `binaries.sha256` hashes them.
+Before is `master 5562a31`, after is `a40d113` on `i335-preview-eye-height`. Both are release builds (`cargo build --release --locked`) from clean checkouts, each carrying its own commit stamp with `dirty: false`. `binaries.sha256` hashes them.
 
 **Fixture:** `fixture/`, written by `fixture.rs`, is a 3×3 room at elevation 0.50 with automatic walls, and a step to 0.60 and a smooth rise to 0.80 to its east. The player starts in the middle of the room facing the north wall, 2.9 m from its face. The strong line at 1.00 on that wall is the mark being measured. `abbey` is `cargo run --release --example demo_project -- abbey` (Lantern Abbey).
 
@@ -34,10 +34,10 @@ The number moves in hundredths, so 0.01 is 2.5 cm here. Limits are 0.02 (5 cm) a
 
 **Scripted tours:** `tour.sh` from the #314 evidence recorded `fixtures/abbey-tour.json` on both builds. `trace.jsonl` and all 82 frames are byte-identical, so tours keep the map's eye height (0.66, 1.65 m).
 
-**Mutations** (`mutate.py`, output in `mutations.txt`): 25 deliberate breakages, such as a wrong default, a wrong unit, a height past its limits, a closing click that paints or resumes a paused walk, a hint that covers a number, Preview keys that act while a height is typed and a walk that moves with the camera. Each fails a named test.
+**Mutations** (`mutate.py`, output in `mutations.txt`): 26 deliberate breakages, such as a wrong default, a wrong unit, a height past its limits, a closing click that paints or resumes a paused walk, a hint that covers a number, Preview keys that act while a height is typed and a walk that moves with the camera. Each fails a named test. M1 and M26 ran at `a40d113` and the others at `97cd12a`, which differs only in High's hint and its test.
 
-**Other desktop checks at `97cd12a`:** `cargo fmt --check`; Clippy with `-D warnings`, default and `--features remote`; 486 tests, 492 with `remote`; `tools/verify-desktop.sh` exits 0.
+**Other desktop checks at `a40d113`:** `cargo fmt --check`; Clippy with `-D warnings`, default and `--features remote`; 487 tests, 493 with `remote`; `tools/verify-desktop.sh` exits 0.
 
-**Earlier runs:** review R1 inspected captures of `cface0e` and R1b of `7922079`, both against `master 13e4bbc`, before #338 was merged in. R2 inspected `a00ff97` against `5132b26`. R3 inspected `7e554b5` against `5562a31`, with #341 and #339 merged in. This run follows the owner's choice of height.
+**Earlier runs:** review R1 inspected captures of `cface0e` and R1b of `7922079`, both against `master 13e4bbc`, before #338 was merged in. R2 inspected `a00ff97` against `5132b26`. R3 inspected `7e554b5` against `5562a31`, with #341 and #339 merged in. R4 inspected `97cd12a`, with the owner's choice of height. This run follows the fixes after R4.
 
 **Not shown:** the light theme, macOS, a real GPU, a narrower dock and the owner's desktop.
