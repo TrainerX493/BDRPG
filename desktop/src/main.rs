@@ -319,6 +319,13 @@ struct Rename {
 }
 
 impl Editor {
+    /// The object selected in Outliner, which Play here and Teleport use.
+    fn inspected(&self) -> Option<inspect::Target> {
+        self.inventory
+            .as_ref()
+            .and_then(|_| self.canvas.inspection.current(&self.session))
+    }
+
     fn new(
         session: Session,
         keymap: Keymap,

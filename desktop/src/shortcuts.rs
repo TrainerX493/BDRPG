@@ -1,6 +1,6 @@
 use crate::dialogs::{self, After, Purpose};
 use crate::input::HeldKeys;
-use crate::preview::Control;
+use crate::preview::{Command, Control};
 use crate::settings;
 use crate::{workspace::BRUSHES, Editor};
 use bevy_egui::egui::{self, Event, Key, KeyboardShortcut, ModifierNames, Modifiers};
@@ -30,11 +30,30 @@ pub enum Action {
     Mirror,
     ClearSelection,
     Preview(Control),
+    Playback(Command),
 }
 
 impl Action {
+    fn may_be_blank(self) -> bool {
+        matches!(self, Self::Playback(_))
+    }
+
+    fn in_preview(self) -> bool {
+        matches!(self, Self::Preview(_) | Self::Playback(_))
+    }
+
+    /// Whether two actions can have the same key because it is clear which one a press means.
+    fn may_share_key(self, other: Self) -> bool {
+        match (self, other) {
+            (Self::Playback(a), Self::Playback(b)) => a.may_share_key(b),
+            // The owner chose R for Reload (#327), and R already turned a copy. `on_key` decides.
+            (Self::Rotate, Self::Playback(c)) | (Self::Playback(c), Self::Rotate) => c.reloads(),
+            _ => false,
+        }
+    }
+
     pub fn run(self, editor: &mut Editor) {
-        if !matches!(self, Self::Preview(_)) {
+        if !self.in_preview() {
             editor.canvas.close_palette();
         }
         match self {
@@ -68,6 +87,12 @@ impl Action {
             Self::Mirror => crate::selection::mirror(editor),
             Self::ClearSelection => crate::selection::clear(editor),
             Self::Preview(control) => editor.play.command(&editor.session, control),
+            Self::Playback(command) => {
+                let selection = editor.inspected();
+                if let Some(message) = editor.play.run(&editor.session, selection, command) {
+                    editor.message = Some(message);
+                }
+            }
         }
     }
 }
@@ -76,15 +101,22 @@ impl Action {
 struct Binding {
     action: Action,
     name: &'static str,
-    shortcut: KeyboardShortcut,
+    /// Only a Preview control can go without a key.
+    shortcut: Option<KeyboardShortcut>,
 }
 
 const RUN: &str = "Preview run";
 
 /// Actions added after shortcut files were first saved. A file from before then may have given
 /// their default keys to something else, so they step aside instead of rejecting the file.
-const NEWER: [&str; 9] = [
+const NEWER: [&str; 15] = [
     RUN,
+    "Preview play",
+    "Preview pause",
+    "Preview resume",
+    "Preview play here",
+    "Preview reload",
+    "Preview alternate reload",
     "Select",
     "Copy",
     "Cut",
@@ -102,7 +134,7 @@ fn defaults() -> Vec<Binding> {
     let bind = |action, name, modifiers, key| Binding {
         action,
         name,
-        shortcut: KeyboardShortcut::new(modifiers, key),
+        shortcut: Some(KeyboardShortcut::new(modifiers, key)),
     };
     let mut bindings = vec![
         bind(New, "New project", command, Key::N),
@@ -141,6 +173,51 @@ fn defaults() -> Vec<Binding> {
         Modifiers::SHIFT,
         Key::ArrowUp,
     ));
+    // The owner's keys (#327, 2026-12-22). The rest start blank, and WASD, Q and E are left for
+    // movement (#130).
+    for (command, key, name) in [
+        (
+            Command::Play,
+            Some((Modifiers::NONE, Key::Space)),
+            "Preview play",
+        ),
+        (
+            Command::Pause,
+            Some((Modifiers::NONE, Key::Space)),
+            "Preview pause",
+        ),
+        (
+            Command::Resume,
+            Some((Modifiers::NONE, Key::Space)),
+            "Preview resume",
+        ),
+        (
+            Command::PlayHere,
+            Some((Modifiers::SHIFT, Key::Space)),
+            "Preview play here",
+        ),
+        (
+            Command::Reload,
+            Some((Modifiers::NONE, Key::R)),
+            "Preview reload",
+        ),
+        (
+            Command::AlternateReload,
+            Some((Modifiers::NONE, Key::Slash)),
+            "Preview alternate reload",
+        ),
+        (Command::Stop, None, "Preview stop"),
+        (Command::Teleport, None, "Preview teleport"),
+        (Command::LowerCamera, None, "Preview lower camera"),
+        (Command::FreeLook, None, "Preview next free-look"),
+        (Command::Speed, None, "Preview next speed"),
+    ] {
+        bindings.push(Binding {
+            action: Playback(command),
+            name,
+            shortcut: key.map(|(modifiers, key)| KeyboardShortcut::new(modifiers, key)),
+        });
+    }
     bindings
 }
 
@@ -155,7 +232,11 @@ fn brush_modifiers(key: Key) -> Modifiers {
 }
 
 fn display(shortcut: KeyboardShortcut) -> String {
-    shortcut.format(&ModifierNames::NAMES, cfg!(target_os = "macos"))
+    let text = shortcut.format(&ModifierNames::NAMES, cfg!(target_os = "macos"));
+    match text.strip_suffix("Slash") {
+        Some(modifiers) => format!("{modifiers}/"),
+        None => text,
+    }
 }
 
 fn press(event: &Event) -> Option<KeyboardShortcut> {
@@ -433,6 +514,26 @@ fn deliver_opening_keys(ctx: &egui::Context, editor: &mut Editor) {
     }
 }
 
+/// What a press means now. `dock` says whether the Preview controls can take one.
+fn on_key(editor: &Editor, key: KeyboardShortcut, dock: bool) -> Option<Action> {
+    let bindings = editor.keymap.bindings.iter();
+    let on_key = bindings.filter(|b| b.shortcut == Some(key));
+    let (controls, others): (Vec<_>, Vec<_>) = on_key
+        .map(|b| b.action)
+        .partition(|action| matches!(action, Action::Playback(_)));
+    let control = controls.first().copied().filter(|_| dock);
+    let Some(&other) = others.first() else {
+        return control;
+    };
+    // The other action keeps the key unless the control on screen can use it.
+    let ready = |action: &Action| {
+        matches!(*action, Action::Playback(command)
+            if !editor.canvas.selecting.pasting()
+                && editor.play.available(&editor.session, editor.inspected(), command))
+    };
+    Some(control.filter(ready).unwrap_or(other))
+}
+
 pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&HeldKeys>) {
     deliver_opening_keys(ctx, editor);
     editor.focus_pressed_find(ctx);
@@ -473,13 +574,15 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
         || editor.canvas.selecting.marquee_active()
         || editor.canvas.selecting.paste_pressed();
     let was_open = editor.canvas.palette_open();
-    let preview = editor.right_open
-        && editor.play.running(&editor.session)
+    // The Preview controls are in view and nothing else has the input.
+    let dock = editor.right_open
+        && editor.tour.is_none()
         && !was_drawing
         && !was_open
         && editor.canvas.blocked_map_press_pass != Some(pass)
         && !egui::Popup::is_any_open(ctx)
         && ctx.input(preview_input);
+    let preview = dock && editor.play.running(&editor.session);
     let mut held = keys
         .filter(|_| preview)
         .and_then(|keys| editor.keymap.held(keys));
@@ -522,22 +625,33 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
                 return true;
             }
             let Some(key) = press(event) else { return true };
-            if let Some(binding) = editor.keymap.bindings.iter().find(|b| b.shortcut == key) {
-                if !preview && matches!(binding.action, Action::Preview(_)) {
-                    return true;
+            match on_key(editor, key, dock) {
+                Some(action) if preview || !matches!(action, Action::Preview(_)) => {
+                    actions.push(action);
+                    false
                 }
-                actions.push(binding.action);
-                return false;
+                _ => true,
             }
-            true
         });
     });
     // A shortcut opening a dialog or changing the map takes priority over movement.
-    if actions.iter().any(|a| !matches!(a, Action::Preview(_))) {
+    if actions.iter().any(|a| !a.in_preview()) {
         held = None;
-        actions.retain(|a| !matches!(a, Action::Preview(_)));
+        actions.retain(|a| !a.in_preview());
     }
     for action in actions {
+        // An earlier key in this batch may have changed which control is on screen.
+        let action = match action {
+            Action::Playback(command) => {
+                let selection = editor.inspected();
+                let ready = |c| editor.play.available(&editor.session, selection, c);
+                match editor.keymap.sharing(command).find(|&c| ready(c)) {
+                    Some(command) => Action::Playback(command),
+                    None => continue,
+                }
+            }
+            action => action,
+        };
         let history = matches!(action, Action::Undo | Action::Redo | Action::AlternateRedo);
         // A press batched with a selection command belongs to the state before it.
         let selecting = matches!(
@@ -585,25 +699,24 @@ fn validate(
     if !(Key::Num0..=Key::Num9).contains(&key)
         && !(Key::A..=Key::Z).contains(&key)
         && !(Key::F1..=Key::F20).contains(&key)
-        && !matches!(key, Key::Space | Key::Delete)
+        && !matches!(key, Key::Space | Key::Slash | Key::Delete)
     {
         if !matches!(action, Action::Preview(_)) {
-            return Err("Use a letter, number, function key, Space or Delete.".into());
+            return Err("Use a letter, number, function key, Space, / or Delete.".into());
         }
         if !matches!(
             key,
             Key::ArrowUp | Key::ArrowDown | Key::ArrowLeft | Key::ArrowRight
         ) {
-            return Err("Use an arrow, letter, number, function key or Space.".into());
+            return Err("Use an arrow, letter, number, function key, Space or /.".into());
         }
     }
     if shortcut.modifiers.command && key == Key::Num0 {
         return Err("The editor uses that shortcut to reset the zoom.".into());
     }
-    if let Some(other) = bindings
-        .iter()
-        .find(|b| b.action != action && b.shortcut == shortcut)
-    {
+    if let Some(other) = bindings.iter().find(|b| {
+        b.action != action && b.shortcut == Some(shortcut) && !action.may_share_key(b.action)
+    }) {
         return Err(format!(
             "{} already uses {}. Choose another shortcut.",
             other.name,
@@ -722,8 +835,11 @@ fn read_as(
             return Err(format!("Duplicate entry for {name}"));
         }
         seen.push(name);
-        binding.shortcut =
-            parse_shortcut(value).ok_or_else(|| format!("Invalid shortcut for {name}"))?;
+        binding.shortcut = match parse_shortcut(value) {
+            None if value.is_empty() && binding.action.may_be_blank() => None,
+            None => return Err(format!("Invalid shortcut for {name}")),
+            shortcut => shortcut,
+        };
     }
     let mut changes = Changes::default();
     // Files saved before #131 give each brush its plain letter. A brush still on that letter
@@ -733,13 +849,16 @@ fn read_as(
         if saved_with_ctrl_brushes {
             break;
         }
+        let Some(preset) = default.shortcut else {
+            continue;
+        };
         let Binding {
             action,
             name,
             shortcut,
         } = bindings[index];
-        let old = KeyboardShortcut::new(Modifiers::NONE, default.shortcut.logical_key);
-        if !matches!(action, Action::Brush(_)) || !seen.contains(&name) || shortcut != old {
+        let old = KeyboardShortcut::new(Modifiers::NONE, preset.logical_key);
+        if !matches!(action, Action::Brush(_)) || !seen.contains(&name) || shortcut != Some(old) {
             continue;
         }
         match bindings
@@ -754,7 +873,7 @@ fn read_as(
                 "{name} kept {}: {} uses {}",
                 display(old),
                 other.name,
-                display(default.shortcut)
+                display(preset)
             )),
         }
     }
@@ -767,6 +886,7 @@ fn read_as(
             name,
             shortcut,
         } = bindings[index];
+        let Some(shortcut) = shortcut else { continue };
         if !(NEWER.contains(&name) || matches!(action, Action::Brush(_)))
             || seen.contains(&name)
             || validate(&bindings, action, shortcut).is_ok()
@@ -794,7 +914,7 @@ fn read_as(
             .map(|mods| KeyboardShortcut::new(mods, shortcut.logical_key))
             .find(|&key| validate(&bindings, action, key).is_ok())
             .ok_or_else(|| format!("No free {} shortcut for {name}", display(shortcut)))?;
-        bindings[index].shortcut = free;
+        bindings[index].shortcut = Some(free);
         // The newer Preview run binding moved quietly before; keep it that way.
         if brush {
             changes
@@ -805,7 +925,9 @@ fn read_as(
         }
     }
     for binding in &bindings {
-        validate(&bindings, binding.action, binding.shortcut)?;
+        if let Some(shortcut) = binding.shortcut {
+            validate(&bindings, binding.action, shortcut)?;
+        }
     }
     Ok((bindings, changes))
 }
@@ -869,7 +991,7 @@ impl Keymap {
         }
     }
 
-    fn binding(&self, action: Action) -> KeyboardShortcut {
+    fn binding(&self, action: Action) -> Option<KeyboardShortcut> {
         self.bindings
             .iter()
             .find(|b| b.action == action)
@@ -877,8 +999,29 @@ impl Keymap {
             .shortcut
     }
 
+    /// The Preview commands on this command's key, itself included.
+    fn sharing(&self, command: Command) -> impl Iterator<Item = Command> + '_ {
+        let key = self.binding(Action::Playback(command));
+        self.bindings.iter().filter_map(move |b| match b.action {
+            Action::Playback(command) if key.is_some() && b.shortcut == key => Some(command),
+            _ => None,
+        })
+    }
+
+    /// The action's key, or an empty string for a Preview control without one.
     pub fn hint(&self, action: Action) -> String {
-        display(self.binding(action))
+        self.binding(action).map(display).unwrap_or_default()
+    }
+
+    /// The keys that run a Preview control, if it has any.
+    pub(crate) fn control_hint(&self, command: Command) -> Option<String> {
+        let mut keys = vec![command];
+        if command == Command::Reload {
+            keys.push(Command::AlternateReload);
+        }
+        let keys = keys.into_iter().map(|c| self.hint(Action::Playback(c)));
+        let keys: Vec<_> = keys.filter(|hint| !hint.is_empty()).collect();
+        (!keys.is_empty()).then(|| keys.join(" or "))
     }
 
     // Forward or Run while its key stays down. Modifiers may switch between the two when they
@@ -888,12 +1031,12 @@ impl Keymap {
             let pressed = shortcut(key, modifiers)?;
             [Control::Forward, Control::Run]
                 .into_iter()
-                .find(|&control| self.binding(Action::Preview(control)) == pressed)
+                .find(|&control| self.binding(Action::Preview(control)) == Some(pressed))
         };
         [Control::Forward, Control::Run]
             .into_iter()
             .find_map(|control| {
-                let key = self.binding(Action::Preview(control)).logical_key;
+                let key = self.binding(Action::Preview(control))?.logical_key;
                 let seen = keys.held_through(key)?;
                 seen.iter().try_fold(control, |_, &mods| pace(key, mods))
             })
@@ -919,12 +1062,10 @@ impl Keymap {
             settings::check_directory(directory, project)?;
             let mut file = tempfile::NamedTempFile::new_in(directory)?;
             for binding in bindings {
-                writeln!(
-                    file,
-                    "{}={}",
-                    binding.name,
-                    binding.shortcut.format(&ModifierNames::NAMES, false)
-                )?;
+                let key = binding
+                    .shortcut
+                    .map(|s| s.format(&ModifierNames::NAMES, false));
+                writeln!(file, "{}={}", binding.name, key.unwrap_or_default())?;
             }
             file.as_file().sync_all()?;
             file.persist(path)?;
@@ -961,22 +1102,39 @@ impl Keymap {
 
 #[cfg(test)]
 impl Keymap {
+    /// Why the shortcut file was refused and the defaults are in use.
+    pub(crate) fn edit_error(&self) -> Option<&str> {
+        self.path.as_ref().err().map(String::as_str)
+    }
+
     /// Moves brushes still on their Ctrl default back to their plain letter, as before #131. Typing
     /// tests use it: a plain letter is the riskiest brush key a user can still choose.
     pub(crate) fn plain_brush_letters(&mut self) {
         for (binding, default) in self.bindings.iter_mut().zip(defaults()) {
             if matches!(binding.action, Action::Brush(_)) && binding.shortcut == default.shortcut {
-                binding.shortcut =
-                    KeyboardShortcut::new(Modifiers::NONE, default.shortcut.logical_key);
+                binding.shortcut = default
+                    .shortcut
+                    .map(|key| KeyboardShortcut::new(Modifiers::NONE, key.logical_key));
             }
         }
     }
 }
 
+/// While recording, leaves a Preview control without a key.
+const CLEAR: KeyboardShortcut = KeyboardShortcut::new(Modifiers::NONE, Key::Backspace);
+
 pub struct ShortcutDialog {
     bindings: Vec<Binding>,
     recording: Option<usize>,
     error: Option<String>,
+}
+
+/// "Preview turn left" under the Preview heading is "Turn left".
+fn in_preview_column(binding: &Binding) -> String {
+    let name = binding.name.strip_prefix("Preview ");
+    let mut letters = name.unwrap_or(binding.name).chars();
+    let first = letters.next().map(|c| c.to_ascii_uppercase());
+    first.into_iter().chain(letters).collect()
 }
 
 impl ShortcutDialog {
@@ -995,12 +1153,15 @@ impl ShortcutDialog {
             return;
         };
         self.error = None;
-        if key.logical_key != Key::Escape {
-            if let Err(reason) = validate(&self.bindings, self.bindings[index].action, key) {
+        let action = self.bindings[index].action;
+        if key == CLEAR && action.may_be_blank() {
+            self.bindings[index].shortcut = None;
+        } else if key.logical_key != Key::Escape {
+            if let Err(reason) = validate(&self.bindings, action, key) {
                 self.error = Some(reason);
                 return;
             }
-            self.bindings[index].shortcut = key;
+            self.bindings[index].shortcut = Some(key);
         }
         self.recording = None;
     }
@@ -1015,7 +1176,7 @@ impl ShortcutDialog {
     ) -> bool {
         self.capture(ctx);
         let response = modal.show(ctx, |ui| {
-            ui.set_width((ctx.content_rect().width() - 64.0).clamp(300.0, 540.0));
+            ui.set_width((ctx.content_rect().width() - 64.0).clamp(300.0, 760.0));
             ui.heading("Shortcuts");
             if let Err(reason) = &keymap.path {
                 ui.colored_label(
@@ -1025,26 +1186,34 @@ impl ShortcutDialog {
                 ui.label("Fix the config and restart to edit shortcuts.");
                 return guard.button(ui, "Close");
             }
-            ui.label("Choose an action, then press its new shortcut. Esc cancels recording.");
+            ui.label(
+                "Choose an action, then press its new shortcut. Esc cancels recording. \
+                 Backspace leaves a Preview control without one.",
+            );
+            // The default bar hides until hovered, and at 1280×720 with scale 1.5 the list can end
+            // exactly between two rows.
+            ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
             egui::ScrollArea::vertical()
-                .max_height((ctx.content_rect().height() - 200.0).max(100.0))
+                .max_height((ctx.content_rect().height() - 140.0).max(100.0))
                 .show(ui, |ui| {
-                    ui.columns(2, |columns| {
+                    ui.columns(3, |columns| {
                         columns[0].strong("Project and editing");
-                        columns[1].strong("Tools and Preview");
+                        columns[1].strong("Tools");
+                        columns[2].strong("Preview");
                         for (index, binding) in self.bindings.iter().enumerate() {
-                            let tool = matches!(
-                                binding.action,
-                                Action::Brush(_) | Action::Palette | Action::Preview(_)
-                            );
-                            let ui = &mut columns[usize::from(tool)];
+                            let (column, name) = match binding.action {
+                                Action::Brush(_) | Action::Palette => (1, binding.name.to_owned()),
+                                action if action.in_preview() => (2, in_preview_column(binding)),
+                                _ => (0, binding.name.to_owned()),
+                            };
+                            let ui = &mut columns[column];
                             let recording = self.recording == Some(index);
                             let hint = if recording {
                                 "Press a key…".to_owned()
                             } else {
-                                display(binding.shortcut)
+                                binding.shortcut.map_or("Not set".to_owned(), display)
                             };
-                            let button = egui::Button::new(binding.name)
+                            let button = egui::Button::new(name)
                                 .selected(recording)
                                 .right_text(hint)
                                 .min_size(egui::vec2(ui.available_width(), 24.0));
@@ -1135,7 +1304,7 @@ pub(crate) mod tests {
             let binding = map.bindings.iter().find(|b| b.action == action).unwrap();
             assert_eq!(
                 binding.shortcut,
-                KeyboardShortcut::new(Modifiers::NONE, key)
+                Some(KeyboardShortcut::new(Modifiers::NONE, key))
             );
         }
         let mut draft = map.edit();
@@ -1213,18 +1382,98 @@ pub(crate) mod tests {
         assert_eq!(renamed.hint(Action::Delete), "Shift+K");
         assert_eq!(
             renamed.binding(Action::ClearSelection),
-            parse_shortcut("Ctrl+Shift+D").unwrap()
+            parse_shortcut("Ctrl+Shift+D")
         );
         // A Ctrl shortcut keeps its Ctrl and gains Shift.
         fs::write(&path, "Floor=Ctrl+X\n").unwrap();
         let cut = Keymap::from_path(Ok(path.clone()), &project);
-        assert_eq!(
-            cut.binding(Action::Cut),
-            parse_shortcut("Ctrl+Shift+X").unwrap()
-        );
+        assert_eq!(cut.binding(Action::Cut), parse_shortcut("Ctrl+Shift+X"));
         // A file whose keys clash with nothing new moves nothing and says nothing.
         fs::write(&path, "Wall=J\n").unwrap();
         assert!(Keymap::from_path(Ok(path), &project).notice.is_none());
+    }
+
+    #[test]
+    fn older_files_keep_keys_that_preview_controls_now_use_by_default() {
+        let root = tempfile::tempdir().unwrap();
+        let project = root.path().join("project");
+        fs::create_dir(&project).unwrap();
+        let path = root.path().join("shortcuts.conf");
+        fs::write(
+            &path,
+            "Quick Tool Palette=Space\nWall=R\nTurn copy right=T\n",
+        )
+        .unwrap();
+        let keys = Keymap::from_path(Ok(path.clone()), &project);
+        assert_eq!(keys.edit_error(), None);
+        assert_eq!(keys.hint(Action::Palette), "Space");
+        assert_eq!(keys.hint(Action::Brush(Tool::Wall)), "R");
+        let hint = |command| keys.hint(Action::Playback(command));
+        // The three stay on one key, and Play here keeps its own.
+        for command in [Command::Play, Command::Pause, Command::Resume] {
+            assert_eq!(hint(command), "Ctrl+Space", "{command:?}");
+        }
+        assert_eq!(hint(Command::PlayHere), "Shift+Space");
+        assert_eq!(hint(Command::Reload), "Shift+R");
+        assert_eq!(hint(Command::AlternateReload), "/");
+        assert_eq!(
+            keys.notice.as_deref(),
+            Some(
+                "New shortcuts moved: Preview play Ctrl+Space, Preview pause Ctrl+Space, \
+                 Preview resume Ctrl+Space, Preview reload Shift+R (Edit > Shortcuts)"
+            )
+        );
+        // A file from before #327 that holds none of these keys changes nothing.
+        let before: String = before_ctrl_brushes()
+            .lines()
+            .filter(|line| {
+                defaults().iter().any(|b| {
+                    !matches!(b.action, Action::Playback(_))
+                        && line.starts_with(&format!("{}=", b.name))
+                })
+            })
+            .map(|line| format!("{line}\n"))
+            .collect();
+        assert!(before.contains("Turn copy right=R\n") && !before.contains("Preview play"));
+        fs::write(&path, before).unwrap();
+        fs::write(format_marker(&path), FORMAT).unwrap();
+        let keys = Keymap::from_path(Ok(path), &project);
+        assert_eq!((keys.edit_error(), keys.notice.as_deref()), (None, None));
+        assert_eq!(
+            keys.control_hint(Command::Reload).as_deref(),
+            Some("R or /")
+        );
+    }
+
+    #[test]
+    fn preview_controls_start_with_the_owners_keys_and_leave_movement_its_own() {
+        let keys = Keymap::for_capture();
+        for (command, hint) in [
+            (Command::Play, "Space"),
+            (Command::Pause, "Space"),
+            (Command::Resume, "Space"),
+            (Command::PlayHere, "Shift+Space"),
+            (Command::Reload, "R"),
+            (Command::AlternateReload, "/"),
+            (Command::Stop, ""),
+            (Command::Teleport, ""),
+            (Command::LowerCamera, ""),
+            (Command::FreeLook, ""),
+            (Command::Speed, ""),
+        ] {
+            assert_eq!(keys.hint(Action::Playback(command)), hint, "{command:?}");
+        }
+        for (control, hint) in [
+            (Control::Forward, "Up"),
+            (Control::Back, "Down"),
+            (Control::Left, "Left"),
+            (Control::Right, "Right"),
+        ] {
+            assert_eq!(keys.hint(Action::Preview(control)), hint);
+        }
+        // Only movement can take an arrow, so an arrow never runs a control.
+        let up = KeyboardShortcut::new(Modifiers::ALT, Key::ArrowUp);
+        assert!(validate(&keys.bindings, Action::Playback(Command::Play), up).is_err());
     }
 
     #[test]
@@ -1252,7 +1501,9 @@ pub(crate) mod tests {
             assert_eq!(keys.hint(action), hint);
         }
         for binding in &keys.bindings {
-            validate(&keys.bindings, binding.action, binding.shortcut).unwrap();
+            if let Some(shortcut) = binding.shortcut {
+                validate(&keys.bindings, binding.action, shortcut).unwrap();
+            }
         }
         assert!(!keys.bindings.iter().any(|b| b.name == "Opening"));
         assert!(!keys
@@ -1283,14 +1534,19 @@ pub(crate) mod tests {
     fn before_ctrl_brushes() -> String {
         let mut file: String = defaults()
             .iter()
-            .map(|b| {
+            .filter_map(|b| {
+                let shortcut = b.shortcut?;
                 let key = match b.action {
                     Action::Brush(_) => {
-                        KeyboardShortcut::new(Modifiers::NONE, b.shortcut.logical_key)
+                        KeyboardShortcut::new(Modifiers::NONE, shortcut.logical_key)
                     }
-                    _ => b.shortcut,
+                    _ => shortcut,
                 };
-                format!("{}={}\n", b.name, key.format(&ModifierNames::NAMES, false))
+                Some(format!(
+                    "{}={}\n",
+                    b.name,
+                    key.format(&ModifierNames::NAMES, false)
+                ))
             })
             .collect();
         // The old file had both brushes, before either retirement or Ctrl migration.
@@ -1332,7 +1588,7 @@ pub(crate) mod tests {
             .iter()
             .position(|b| b.action == Action::Brush(Tool::Floor))
             .unwrap();
-        chosen[floor].shortcut = KeyboardShortcut::new(Modifiers::NONE, Key::F);
+        chosen[floor].shortcut = Some(KeyboardShortcut::new(Modifiers::NONE, Key::F));
         keys.save(&chosen, &project).unwrap();
         let restarted = Keymap::from_path(Ok(path.clone()), &project);
         assert_eq!(restarted.hint(Action::Brush(Tool::Floor)), "F");
@@ -1413,7 +1669,7 @@ pub(crate) mod tests {
             .iter()
             .position(|b| b.action == Action::Brush(Tool::Floor))
             .unwrap();
-        chosen[floor].shortcut = KeyboardShortcut::new(Modifiers::NONE, Key::F);
+        chosen[floor].shortcut = Some(KeyboardShortcut::new(Modifiers::NONE, Key::F));
         let error = keys.save(&chosen, &project).unwrap_err();
         assert!(error.contains("shortcuts.format"), "{error}");
         // The file holds the new keys, and so does the session; Save stays offered.
@@ -1447,10 +1703,7 @@ pub(crate) mod tests {
             (Tool::Opening, "Alt+Shift+M"),
             (Tool::Select, "Ctrl+Alt+M"),
         ] {
-            assert_eq!(
-                keys.binding(Action::Brush(tool)),
-                parse_shortcut(binding).unwrap()
-            );
+            assert_eq!(keys.binding(Action::Brush(tool)), parse_shortcut(binding));
         }
     }
 
@@ -1472,7 +1725,7 @@ pub(crate) mod tests {
         fs::write(&path, previous).unwrap();
         let mut keys = Keymap::from_path(Ok(path.clone()), &project);
         assert!(keys.path.is_ok());
-        assert_eq!(keys.binding(clear), parse_shortcut("Alt+C").unwrap());
+        assert_eq!(keys.binding(clear), parse_shortcut("Alt+C"));
         assert_eq!(keys.hint(Action::Brush(Tool::Wall)), "K");
         assert!(!keys.bindings.iter().any(|b| b.name == "Opening"));
         assert_eq!(fs::read_to_string(&path).unwrap(), previous);
@@ -1520,7 +1773,7 @@ pub(crate) mod tests {
         let mut keys = Keymap::from_path(Ok(path.clone()), &project);
         assert_eq!(keys.hint(Action::Brush(Tool::Wall)), "J");
         let run = Action::Preview(Control::Run);
-        assert_eq!(keys.binding(run), parse_shortcut("Alt+Shift+Up").unwrap());
+        assert_eq!(keys.binding(run), parse_shortcut("Alt+Shift+Up"));
         assert_eq!(fs::read_to_string(&path).unwrap(), previous);
         let mut draft = keys.edit();
         let index = draft.bindings.iter().position(|b| b.action == run).unwrap();
@@ -1574,7 +1827,7 @@ pub(crate) mod tests {
         ctx.run_ui(input(command, Key::Y), |ui| draft.capture(ui.ctx()))
             .drop_without_applying_deltas();
         assert!(draft.error.as_deref().unwrap().contains("Alternate redo"));
-        assert_eq!(draft.bindings[wall].shortcut.logical_key, Key::W);
+        assert_eq!(draft.bindings[wall].shortcut.unwrap().logical_key, Key::W);
         let shifted = command | Modifiers::SHIFT;
         ctx.run_ui(input(shifted, Key::Y), |ui| draft.capture(ui.ctx()))
             .drop_without_applying_deltas();

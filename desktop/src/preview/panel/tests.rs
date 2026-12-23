@@ -1700,4 +1700,5 @@ fn stale_preview_anchor_does_not_pulse() {
     assert_eq!(walk.pose, anchor);
 }
 
+mod commands;
 mod native;
