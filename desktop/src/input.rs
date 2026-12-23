@@ -204,6 +204,8 @@ pub(crate) struct HeldKeys {
     pressed: HashMap<KeyCode, egui::Key>,
     // The last key pressed, while it stays down, and every modifier state since, current last.
     uninterrupted: Option<(egui::Key, Vec<Modifiers>)>,
+    // Keys that were down before the window had focus. They count as repeats until they go up.
+    already_down: Vec<KeyCode>,
 }
 
 impl HeldKeys {
@@ -212,6 +214,14 @@ impl HeldKeys {
         self.pressed.clear();
         self.uninterrupted = None;
         events.push(Event::WindowFocused(false));
+    }
+
+    pub(crate) fn already_down(&mut self, key: KeyCode) {
+        self.already_down.push(key);
+    }
+
+    pub(crate) fn forget_already_down(&mut self) {
+        self.already_down.clear();
     }
 
     // Shift or Num Lock can change the character mid-press. egui infers repeats by
@@ -228,7 +238,7 @@ impl HeldKeys {
             self.uninterrupted.take_if(|(key, _)| *key == logical);
             return Some(logical);
         }
-        if key.repeat {
+        if key.repeat || self.already_down.contains(&key.key_code) {
             return self.pressed.get(&key.key_code).copied();
         }
         let logical = bevy_to_egui_key(&key.logical_key).or(physical)?;
@@ -241,6 +251,9 @@ impl HeldKeys {
 
     /// Returns whether a modifier or a system shortcut owns the event.
     fn update(&mut self, key: &KeyboardInput) -> bool {
+        if !key.state.is_pressed() {
+            self.already_down.retain(|down| *down != key.key_code);
+        }
         let system = self.system_owns_keyboard();
         if system && key.repeat && key.state.is_pressed() {
             return true;
