@@ -20,6 +20,8 @@ In `surface`, the right-click after the pan already brings the blocked path back
 
 **Other desktop checks at `523d200`:** `cargo fmt --check`; Clippy with `-D warnings`, default and `--features remote`; 493 tests in debug and release, 499 with `remote`; `tools/verify-desktop.sh` exits 0. Later commits change only docs and this folder.
 
+**After `master 1795284` was merged in (`db22aec`):** nothing the editor is built from changed. `tools/native-check.py`, new in that merge, reports `passed` on a release build of the merge with `fixture/`, at 1366×768 and scales 1 and 1.5: paint, save, pan and zoom.
+
 **Not shown:** the light theme, macOS, a real GPU, a surface removed while it is selected (tests cover it; the editor can't edit surfaces yet), coordinates large enough to lose precision on the map, and the owner's desktop.
 
 **Earlier run:** review R1 inspected captures of `bfdddb8`, before the `long` case, the test for it and M14 to M16.

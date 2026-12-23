@@ -9,4 +9,6 @@
 
 **Fixed after R1 (`523d200`):** nothing tested the case where the blocked path is in view and only the surface isn't, though the evidence said so (R1-1, Medium). A test now covers it from both ends, with three more breakages and a native capture of a 40-cell surface. Find's hint said "objects" and now says "Outliner rows" (R1-2).
 
+**Update:** `db22aec` merged `master 1795284`, which changes only tools and docs. Its new `tools/native-check.py` passes on this branch.
+
 Method, results and scripts: [evidence](evidence/2026-12-23-pr319-custom-surfaces/README.md). Not covered: the light theme, a real GPU, macOS and the owner's desktop.
