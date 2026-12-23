@@ -21,6 +21,6 @@ In every pair, all pixels that differ lie in the 3D picture on or at the edge of
 
 **Do the tests notice?** `mutate.py` breaks the change in twenty-one ways, one at a time, and a named test fails each time (`mutations.txt`).
 
-**Still open, on purpose:** the edge of a floor more than 0.7 above the next one when no wall stands on the lower floor, and the space under a bridge.
+**Still open, on purpose:** the edge of a floor more than 0.7 above the next one with no wall on the lower floor, the space under a bridge, and the space below the higher floor when a third floor lies there within 0.7 of the lower one, even behind a wall. With walls much lower than usual, `master` drew a front in that last case ([R3-2](https://github.com/TrainerX493/BDRPG/pull/344#issuecomment-8008715421)). A room further down is covered, as an ordinary step already covers it on `master`.
 
 **Not shown:** a real GPU, macOS and the owner's desktop.

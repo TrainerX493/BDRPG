@@ -301,6 +301,10 @@ mod tests {
             .contains_key(&LinkId::Neighbor(RAMP[1], BESIDE[1])));
         assert_eq!(map.ramps().len(), 2);
         assert_closed(&map, 2, 10., &[[RAMP[1], BESIDE[1]]]);
+        // A room further down is covered, as an ordinary step covers a cellar.
+        let mut room = base.floors()[&BESIDE[2]];
+        room.level = Elevation::from_tenths(-40).unwrap();
+        assert_eq!(count(&[Edit::Paint(NodeId(7), room)]), 5);
         // Of two floors behind walls, the lower one is joined to the ramp if the
         // other is no lower than the ramp's tile.
         let mut near = base.floors()[&BESIDE[1]];

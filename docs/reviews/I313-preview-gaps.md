@@ -6,6 +6,7 @@
 |---|---|---|
 | [R1](https://github.com/TrainerX493/BDRPG/pull/344#issuecomment-8000367763) | `4049240` | PASS WITH FOLLOW-UPS: four Low |
 | [R2](https://github.com/TrainerX493/BDRPG/pull/344#issuecomment-8006558030) | `f2ec2ef` | CHANGES REQUIRED: one High (a failing test), three Low |
+| [R3](https://github.com/TrainerX493/BDRPG/pull/344#issuecomment-8008715421) | `3057c71` | PASS WITH FOLLOW-UPS: two Low, one suggestion |
 
 **Fixed after R1:** a step at either end of a ramp had no front where the climb is too high for the body, and now it has one (R1-1). The tests now notice each of the seven changes that R1 found they missed (R1-3). The guide and the architecture page say exactly which gaps are closed (R1-4).
 
@@ -13,6 +14,8 @@
 
 **Fixed after R2:** an older test still expected no front behind a wall, so the test suite failed (R2-1). Steps under a balcony or with a blocked climb kept their gap (R2-2), and the rule for stacked floors missed one at the same elevation (R2-3). One rule from the floors alone, `Dungeon::closes_gap`, now decides for steps and ramps, which also removed the list of walled pairs. The missing tests are added (R2-4).
 
-**Question for the owner:** the faces are teal, like step fronts. Wall gray would blend in, but look like a wall.
+**After R3:** the guide, the architecture page and the evidence now say where a front covers a room further down and where the space stays open (R3-1, R3-2), and a test fixes the first. A step above a low-walled room loses the front it had on `master`; that needs walls below the default door height. The check for marked stairs is only a safeguard and says so (R3-3).
+
+**For the owner:** beside a ramp's top, a face can cover the view into a room more than 0.7 below, as a step's front already did. The floors alone don't tell such a room from a cellar. The faces are teal, like step fronts. Wall gray would blend in, but look like a wall.
 
 Method, results and scripts: [evidence](evidence/2026-12-23-i313-preview-gaps/README.md). Not covered: a real GPU, macOS and the owner's desktop.

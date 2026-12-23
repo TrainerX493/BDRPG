@@ -698,6 +698,7 @@ impl Dungeon {
         let beside_ramps =
             grade::beside_ramps(self, &grades.ramps, ordinary_step_mm, |from, to| {
                 let (near, far) = (self.floors()[&from], self.floors()[&to]);
+                // Only a safeguard: a marked stair's landings never get a ramp.
                 (!marked_pairs.contains(&(from, to))
                     || dimensions.allows_step(near.level, far.level))
                     && self.closes_gap(near, far, ordinary_step_mm)
