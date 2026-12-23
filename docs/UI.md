@@ -178,7 +178,7 @@ The **Reference** bar under the tool options controls it:
 - **Reference:** swap in another map. The offset resets and the display choices stay.
 - **Show** and **Opacity:** hide the reference or fade it, without losing its alignment.
 - **X**, **Z** and **Height:** move the reference in whole cells and in elevations to 0.01. **Reset** returns it to the maps' shared origin. Your brush keeps its own elevation.
-- **Layers:** turn reference floors or walls, doors and openings off, show floors as outlines only, or hide the legend. Generated walls follow **View → Generated walls**.
+- **Layers:** turn reference floors or walls, doors and openings off, show floors as outlines only, or hide the legend. Generated walls follow **View → Generated walls**. The menu stays open while you change its settings. To close it, click outside it, click **Layers** again or press Esc. A click on the Map View then only closes the menu: it doesn’t paint, erase or select. Dragging on the Map View does nothing until the menu is closed.
 - **Heights that land on this band** shows the reference heights that the height offset moves into the band you're viewing. **Reference band** shows one of the reference's own bands instead.
 - **×** or **View → Stop comparing** ends the comparison.
 

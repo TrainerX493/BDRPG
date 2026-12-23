@@ -384,15 +384,24 @@ fn comparison_settings_never_touch_revisions_history_or_saved_files() {
     h.run();
     assert!(settings(&h).unwrap().outline_only);
     unchanged(&h, "outline");
-    if h.query_by_label("Legend").is_none() {
-        h.get_by_label("Layers").click();
-        h.run();
-    }
+    // Layers edits in place rather than dismissing after each checkbox.
     h.get_by_label("Legend").click();
     h.run();
     assert!(!settings(&h).unwrap().legend);
     assert!(legend(&h).is_empty());
     unchanged(&h, "legend");
+    assert!(h.query_by_label("Legend").is_some());
+    h.key_press(egui::Key::Escape);
+    h.run();
+    assert!(h.query_by_label("Legend").is_none());
+    h.get_by_label("Layers").click();
+    h.run();
+    assert!(h.query_by_label("Legend").is_some());
+    // A normal click on the separate Show display control dismisses Layers.
+    h.get_by_label("Show").click();
+    h.run();
+    assert!(h.query_by_label("Legend").is_none());
+    unchanged(&h, "dismiss Layers outside");
 
     h.get_by_label("View").click();
     h.run();
@@ -889,6 +898,26 @@ fn comparison_number_keys_step_by_one_cell_tick_or_band() {
         .start(&editor.session, crate::compare::Settings::new(REFERENCE))
         .unwrap();
     let mut h = harness_for(editor);
+    let directory = h.state().session.directory().to_path_buf();
+    let saved = files(&directory);
+    let snapshot = |h: &Harness<'_, Editor>| {
+        let s = &h.state().session;
+        (
+            records(s, ACTIVE),
+            records(s, REFERENCE),
+            s.revision(),
+            s.map_revision(REFERENCE),
+            s.can_undo(),
+            s.can_redo(),
+            s.unsaved(),
+        )
+    };
+    assert!(!h.state().session.unsaved());
+    let project_before = snapshot(&h);
+    let unchanged = |h: &Harness<'_, Editor>, step: &str| {
+        assert_eq!(snapshot(h), project_before, "{step}");
+        assert_eq!(files(&directory), saved, "{step}");
+    };
     let settings = |h: &Harness<'_, Editor>| h.state().canvas.comparisons.get(ACTIVE).copied();
     let up = |h: &mut Harness<'_, Editor>, label| {
         h.get_by_label(label).focus();
@@ -907,20 +936,121 @@ fn comparison_number_keys_step_by_one_cell_tick_or_band() {
             height_tenths: 1,
         }
     );
+    unchanged(&h, "offset settings");
     h.get_by_label("Layers").click();
     h.run();
     h.get_by_label("Reference band").click();
     h.run();
-    if h.query_by_label("Band elevation").is_none() {
-        h.get_by_label("Layers").click();
-        h.run();
-    }
+    // The selected band value must be directly editable without reopening Layers.
+    assert!(h.query_by_label("Band elevation").is_some());
     let crate::compare::Band::Fixed(before) = settings(&h).unwrap().band else {
         panic!("the fixed band should be active");
     };
+    unchanged(&h, "select fixed band");
     up(&mut h, "Band elevation");
     assert_eq!(
         settings(&h).unwrap().band,
         crate::compare::Band::Fixed(before + 1)
     );
+    unchanged(&h, "step fixed band");
+
+    h.get_by_label("Band elevation").click();
+    h.run();
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+    h.get_by_label("Band elevation").type_text("0.3");
+    h.key_press(egui::Key::Enter);
+    h.run();
+    assert_eq!(settings(&h).unwrap().band, crate::compare::Band::Fixed(3));
+    assert!(h.query_by_label("Band elevation").is_some());
+    unchanged(&h, "type fixed band");
+    h.key_press(egui::Key::Escape);
+    h.run();
+    assert!(h.query_by_label("Band elevation").is_none());
+    unchanged(&h, "dismiss Layers");
+}
+
+#[test]
+fn the_click_that_closes_layers_leaves_the_map_alone() {
+    use egui::PointerButton::{Primary, Secondary};
+    let root = tempfile::tempdir().unwrap();
+    let mut editor = editor(root.path());
+    let settings = crate::compare::Settings::new(REFERENCE);
+    editor
+        .canvas
+        .comparisons
+        .start(&editor.session, settings)
+        .unwrap();
+    let mut h = harness_for(editor);
+    let button = |pos, button, pressed| egui::Event::PointerButton {
+        pos,
+        button,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    };
+    let state = |h: &Harness<'_, Editor>| {
+        let e = h.state();
+        let selection = e.canvas.selecting.selection(ACTIVE);
+        let palette = e.canvas.palette_open();
+        (e.session.revision(), selection, palette)
+    };
+    // An empty cell for Floor, the hole in the ring for Fill, and a floor to select.
+    for (tool, at) in [
+        (Tool::Floor, (-2.5, 5.5)),
+        (Tool::Fill, (6.5, 1.5)),
+        (Tool::Select, (5.5, 0.5)),
+    ] {
+        h.state_mut().session.tool = tool;
+        h.run();
+        let at = world(&h, at.0, at.1);
+        // In one update, and with the release in a later one.
+        for (with, split) in [(Primary, false), (Primary, true), (Secondary, false)] {
+            let click = [
+                egui::Event::PointerMoved(at),
+                button(at, with, true),
+                button(at, with, false),
+            ];
+            let before = state(&h);
+            h.get_by_label("Layers").click();
+            h.run();
+            assert!(h.query_by_label("Legend").is_some());
+            if split {
+                h.input_mut().events.extend(click[..2].to_vec());
+                h.run();
+                h.input_mut().events.extend(click[2..].to_vec());
+            } else {
+                h.input_mut().events.extend(click.to_vec());
+            }
+            h.run();
+            assert!(h.query_by_label("Legend").is_none());
+            assert_eq!(state(&h), before, "{tool:?} {with:?} split: {split}");
+            assert!(h.state().session.stroke().is_none());
+        }
+        let before = state(&h);
+        press(&mut h, at, at);
+        assert_ne!(state(&h), before, "{tool:?}: the next click works");
+    }
+}
+
+#[test]
+fn a_drag_on_the_map_waits_until_layers_is_closed() {
+    let root = tempfile::tempdir().unwrap();
+    let mut editor = editor(root.path());
+    let settings = crate::compare::Settings::new(REFERENCE);
+    editor
+        .canvas
+        .comparisons
+        .start(&editor.session, settings)
+        .unwrap();
+    let mut h = harness_for(editor);
+    let (from, to) = (world(&h, -2.5, 5.5), world(&h, 1.5, 5.5));
+    let revision = h.state().session.revision();
+    h.get_by_label("Layers").click();
+    h.run();
+    press(&mut h, from, to);
+    assert_eq!(h.state().session.revision(), revision);
+    assert!(h.query_by_label("Legend").is_some());
+    h.key_press(egui::Key::Escape);
+    h.run();
+    press(&mut h, from, to);
+    assert_ne!(h.state().session.revision(), revision);
 }

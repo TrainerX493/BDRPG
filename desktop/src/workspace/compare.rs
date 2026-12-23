@@ -79,11 +79,12 @@ pub(super) fn view_menu(ui: &mut Ui, editor: &mut Editor) {
     }
 }
 
-/// The reference bar under the tool options, shown while the open map has a reference.
-pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) {
+/// The reference bar under the tool options, shown while the open map has a reference. Returns
+/// whether **Layers** was open in this pass, when a press outside only closes it.
+pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) -> bool {
     let active = editor.session.map_id();
     let Some(settings) = editor.canvas.comparisons.get(active).copied() else {
-        return;
+        return false;
     };
     let band = level.unwrap_or(editor.session.elevation).rounded_level();
     // Settings for a reference in other units would change nothing drawn, so they wait.
@@ -106,6 +107,7 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) {
     let mut next = settings;
     let mut replace = None;
     let mut close = false;
+    let mut layers_open = false;
     ui.separator();
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing.x = 4.;
@@ -207,7 +209,12 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) {
         {
             next.offset = Offset::default();
         }
-        ui.menu_button("Layers", |ui| {
+        // Layers has settings to edit in place, not one-shot menu commands.
+        let layers = egui::containers::menu::MenuButton::new("Layers").config(
+            egui::containers::menu::MenuConfig::new()
+                .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside),
+        );
+        let (_, menu) = layers.ui(ui, |ui| {
             ui.checkbox(&mut next.legend, "Legend")
                 .on_hover_text("Name both maps and the reference heights in the Map View's corner");
             if !supported {
@@ -272,6 +279,7 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) {
                 });
             });
         });
+        layers_open = menu.is_some();
         if ui
             .add(Button::new("×").frame(false))
             .on_hover_text("Stop comparing. The reference map is unchanged.")
@@ -291,6 +299,7 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) {
             *stored = next;
         }
     }
+    layers_open
 }
 
 /// The reference height a following filter centres on, for a fixed band's first value.
