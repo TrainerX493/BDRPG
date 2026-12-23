@@ -1,0 +1,508 @@
+   Compiling bdrpg-editor v0.1.0 (REPO/desktop)
+    Finished `release` profile [optimized] target(s) in 35.92s
+     Running unittests src/main.rs (/root/.cache/bdrpg/desktop-target/release/build/bdrpg-editor/3e3326b764f36b01/out/bdrpg_editor-3e3326b764f36b01)
+
+running 429 tests
+test bench::benchmark_strokes_stay_visible_at_the_smallest_supported_size ... ok
+test canvas::framing_sparse_maps_includes_both_extremes_and_zooms_in_gradually ... ok
+test canvas::inspect_wheel::click_and_scroll_in_one_pass_are_safe_even_at_overview_zoom ... ok
+test canvas::adjacent_elevations_are_faint_and_do_not_extend_framing_or_erase ... ok
+test canvas::elevation_colors_use_absolute_heights_without_changing_framing ... ok
+test canvas::opening_scale_depends_only_on_the_viewport_and_zoom_keeps_the_cursor_anchored ... ok
+test canvas::view_band_extreme_neighbors_do_not_wrap_or_round_into_editability ... ok
+test canvas::inspect_wheel::inspect_release_is_not_retargeted_by_same_pass_scroll ... ok
+test canvas::inspect_wheel::held_inspect_press_owns_view_until_release ... ok
+test canvas::view_band_walls_project_one_side_and_hiding_generated_reveals_painted_sides ... ok
+test canvas::view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors ... ok
+test canvas::view_band_frames_whole_groups_but_erase_only_previews_the_exact_height ... ok
+test canvas::zoom_in_the_same_frame_cannot_enable_or_retarget_a_press ... ok
+test capture::capture_elevation_accepts_whole_levels_and_exact_tenths ... ok
+test capture::capture_has_explicit_defaults_and_never_runs_the_benchmark ... ok
+test capture::a_staged_capture_shows_the_selection_and_the_turned_preview ... ok
+test capture::a_comparison_capture_fingerprints_the_reference_and_records_its_settings ... ok
+test capture::comparison_metadata_preserves_the_legacy_overlays_shape ... ok
+test capture::output::tests::checks_the_destination_before_rendering ... ok
+test capture::graded_capture_keeps_script_units_and_records_the_display_separately ... ok
+test capture::output::tests::completed_trace_is_never_replaced ... ok
+test capture::comparison_flags_need_a_reference_and_keep_exact_heights ... ok
+test compare::tests::a_fixed_band_ignores_the_active_band_and_the_height_offset ... ok
+test compare::tests::a_fixed_band_is_kept_to_the_editable_levels ... ok
+test capture::output::tests::writes_png_and_json_beside_each_other ... ok
+test compare::tests::choosing_a_new_reference_resets_alignment_but_keeps_display_choices ... ok
+test compare::tests::different_cell_widths_or_elevation_steps_are_reported_not_drawn ... ok
+test compare::tests::floors_merge_into_row_runs_with_one_outline_around_the_footprint ... ok
+test compare::tests::following_draws_the_exact_heights_that_land_on_the_active_band ... ok
+test compare::tests::generated_walls_match_compile_and_give_way_to_authored_boundaries ... ok
+test compare::tests::heights_and_numbers_print_the_way_the_controls_show_them ... ok
+test compare::tests::offsets_clamp_to_the_drawable_range ... ok
+test compare::tests::offsets_parse_whole_cells_and_heights_with_one_decimal_place ... ok
+test compare::tests::only_floors_and_boundaries_at_the_filtered_heights_are_drawn ... ok
+test compare::tests::outlines_keep_canonical_endpoints_and_hatch_parity_at_map_extent ... ok
+test compare::tests::pruning_forgets_comparisons_with_a_deleted_map_and_names_the_active_ones ... ok
+test compare::tests::replacement_and_pruning_release_only_the_unreferenced_cache ... ok
+test compare::tests::stopping_the_last_comparison_releases_the_cache_but_a_hidden_sharer_keeps_it ... ok
+test compare::tests::the_plan_rebuilds_only_when_its_key_changes ... ok
+test compare::tests::translated_reference_uses_active_projection_without_changing_hatch_phase ... ok
+test compare::tests::visible_outline_dashes_keep_their_phase_when_clipped ... ok
+test compare::tests::bands_round_half_away_from_zero_like_elevations_even_out_of_range ... ok
+test capture::output::tests::refuses_names_taken_while_rendering ... ok
+test diagnoses::tests::missing_start_and_failed_edits_never_point_to_nonexistent_objects ... ok
+test diagnoses::tests::a_narrow_door_and_two_different_stair_problems_clear_without_removing_links ... ok
+test diagnoses::tests::isolated_standing_floor_and_start_have_separate_diagnostics ... ok
+test diagnoses::tests::surfaces_treads_and_parallel_portals_never_alias_matching_floor_ids ... ok
+test diagnoses::tests::the_gate_is_not_the_lower_wall_and_permission_is_not_an_obstruction ... ok
+test dialogs::copy::tests::marked_graded_copy_keeps_pending_edits_while_the_copy_is_busy ... ok
+test canvas::elevation_colors_keep_paint_and_erase_previews_legible ... ok
+test dialogs::copy::tests::file_save_warns_and_keeps_edits_when_bound_copy_changed_outside ... ok
+test dialogs::copy::tests::unmarked_graded_source_keeps_save_and_save_as_create_only ... ok
+test dialogs::copy::tests::unsaved_prompt_saves_a_marked_graded_copy_in_place_before_opening_another ... ok
+test dialogs::copy::tests::graded_copy_requires_an_explicit_click_and_preserves_the_source_and_selection ... ok
+test dialogs::copy::tests::unsaved_prompt_saves_a_marked_graded_copy_in_place_before_quitting ... ok
+test dialogs::copy::tests::marked_graded_copy_uses_normal_save_repeatedly_and_after_reopen ... ok
+test dialogs::copy::tests::unsaved_prompt_warns_without_running_pending_new_when_bound_copy_changed ... ok
+test dialogs::tests::a_click_elsewhere_in_a_slow_frame_never_presses_a_shortcuts_button ... ok
+test dialogs::tests::a_press_outside_held_while_the_prompt_changes_never_closes_the_next_prompt ... ok
+test dialogs::tests::a_close_request_while_cancel_is_held_never_acts_on_the_next_prompt ... ok
+test dialogs::tests::delete_map_needs_the_press_and_the_release_on_delete ... ok
+test dialogs::unsynced_tests::a_synced_save_still_carries_on_without_a_warning ... ok
+test dialogs::tests::keyboard_still_presses_a_guarded_dialog_button ... ok
+test dialogs::tests::save_shortcuts_is_offered_after_a_load_change_and_clears_its_notice ... ok
+test dialogs::unsynced_tests::escape_or_a_click_outside_the_warning_stays_in_the_editor ... ok
+test dialogs::unsynced_tests::create_copy_without_a_pending_action_shows_the_warning_alone ... ok
+test dialogs::unsynced_tests::create_copy_before_quitting_asks_whether_to_quit ... ok
+test dialogs::unsynced_tests::save_as_without_a_pending_action_shows_the_warning_alone ... ok
+test dialogs::unsynced_tests::keep_a_copy_and_save_before_quitting_asks_whether_to_quit ... ok
+test dialogs::unsynced_tests::save_without_a_pending_action_shows_the_warning_alone ... ok
+test dialogs::unsynced_tests::save_before_quitting_asks_whether_to_quit ... ok
+test dialogs::wall_height::a_wall_between_hundredths_waits_for_a_new_height ... ok
+test dialogs::unsynced_tests::save_before_opening_or_creating_offers_to_carry_on_or_stay ... ok
+test dialogs::wall_height::accessibility_steps_use_a_tenth_and_refuse_finer_values ... ok
+test dialogs::unsynced_tests::save_inside_a_bound_copy_warns_with_and_without_a_pending_action ... ok
+test dialogs::wall_height::exact_height_in_the_dialog_matches_the_brush ... ok
+test dialogs::wall_height::dragging_the_height_snaps_to_tenths_until_apply ... ok
+test dialogs::wall_height::exact_height_resets_when_another_project_opens ... ok
+test dialogs::wall_height::explicit_wall_height_apply_survives_an_unrelated_pointer_press ... ok
+test dialogs::wall_height::a_click_and_keys_in_one_batch_reach_the_field_in_the_full_workspace ... ok
+test dialogs::wall_height::nudges_and_drags_follow_the_floor_field ... ok
+test dialogs::wall_height::only_explicit_apply_changes_the_named_map ... ok
+test dialogs::wall_height::inspector_button_opens_named_wall_height_dialog_and_applies_one_revision ... ok
+test dialogs::wall_height::shift_tab_back_into_the_field_selects_the_number ... ok
+test dialogs::wall_height::canceling_wall_height_preserves_pending_redo ... ok
+test dialogs::wall_height::the_dialog_locks_on_the_wall_not_on_a_fine_brush ... ok
+test dialogs::wall_height::tab_or_a_click_then_typing_in_one_batch_types_into_the_field ... ok
+test dialogs::wall_height::keys_after_tab_or_enter_in_one_batch_leave_the_field_alone ... ok
+test dialogs::wall_height::the_arrows_step_the_height_and_stop_at_the_range ... ok
+test dialogs::wall_height::undo_steps_back_through_a_nudge ... ok
+test dialogs::wall_height::wall_heights_use_the_floor_scale_in_tenths_unless_exact ... ok
+test input::batched_shortcuts_keep_their_modifiers_and_do_not_type_over_a_selection ... ok
+test input::digit_repeats_and_releases_follow_the_original_press ... ok
+test input::motion_after_a_release_waits_for_the_next_frame ... ok
+test input::system_shortcuts_do_not_steal_releases_or_turn_repeats_into_presses ... ok
+test inspect::tests::a_link_hits_at_either_endpoint_but_only_once_on_stacked_floors ... ok
+test inspect::tests::only_nearby_authored_sides_precede_the_floor ... ok
+test inspect::tests::outer_faces_keep_their_support_at_the_grid_limits ... ok
+test inspect::tests::stacked_floors_put_the_active_elevation_first_then_the_nearest_lower_on_a_tie ... ok
+test inspect::tests::view_band_prefers_its_own_floors_then_neighbours_with_exact_lower_ties ... ok
+test palette::first_right_click_stays_open_at_both_ui_scales ... ok
+test palette::palette_fits_at_each_corner_and_selects_the_same_brush ... ok
+test preview::live::tests::a_door_needs_clearance_before_permission_and_neither_refusal_moves_the_player ... ok
+test preview::live::tests::a_lower_wall_can_obstruct_an_existing_link ... ok
+test preview::live::tests::a_missing_link_needs_a_wall_on_the_attempted_face ... ok
+test preview::live::tests::an_opposite_wall_needs_a_floor_across_the_step ... ok
+test preview::live::tests::an_out_of_range_stack_does_not_hide_an_eligible_authored_wall ... ok
+test preview::live::tests::only_a_directed_physical_flight_crosses_the_gap_even_at_extreme_coordinates ... ok
+test preview::live::tests::ordinary_rise_refusal_preserves_generated_wall_cue_and_accepts_equality ... ok
+test preview::live::tests::stacked_opposite_walls_do_not_name_a_guess ... ok
+test preview::live::tests::stacked_routes_are_ambiguous_even_if_only_the_upper_one_is_clear ... ok
+test preview::live::tests::turn_and_step_from_an_inspected_tile_space_without_a_start ... ok
+test preview::panel::camera_checks::lower_camera_shows_the_next_flat_tile_at_two_preview_widths ... ok
+test dialogs::wall_height::typing_tab_and_nudges_in_one_batch_apply_in_order ... ok
+test dialogs::wall_height::up_and_down_adjust_the_typed_height_by_a_tenth ... ok
+test preview::panel::look_checks::default_limited_is_exact_and_full_covers_the_rear_continuously ... ok
+test preview::panel::camera_checks::preview_menu_toggles_only_the_view_and_resets_for_a_new_project ... ok
+test preview::panel::look_checks::isolated_look_releases_outside_and_motion_needs_a_fresh_press_after_mode_change ... ok
+test preview::panel::look_preferences::tests::preview_look_preference_is_per_user_and_does_not_touch_projects ... ok
+test preview::panel::look_preferences::tests::preview_look_preference_refuses_bad_values_and_a_current_project_destination ... ok
+test preview::panel::look_checks::isolated_free_look_menu_selects_one_mode_and_reset_keeps_the_preference ... ok
+test preview::panel::ordinary_launch_reopens_saved_start_facing ... ok
+test dialogs::wall_height::wall_height_apply_and_keyboard_history_follow_the_open_map ... ok
+test preview::panel::tests::a_refused_reload_leaves_a_step_in_flight_paused_on_its_revision ... ok
+test preview::panel::tests::a_further_edit_replaces_a_refusal_with_the_plain_offer ... ok
+test preview::panel::tests::a_turn_clears_blocked_feedback_and_paused_input_does_not_cue ... ok
+test preview::panel::tests::blocked_steps_pulse_once_toward_the_attempt_in_each_cardinal_direction ... ok
+test preview::panel::tests::collapsing_the_dock_pauses_instead_of_moving_offscreen ... ok
+test preview::panel::tests::forward_door_refusal_keeps_its_identity_and_pulses ... ok
+test preview::panel::tests::a_refused_reload_gives_way_in_a_crowded_status_bar ... ok
+test preview::panel::tests::inspector_starts_halfway_down_while_walking ... ok
+test preview::panel::tests::a_refused_reload_leaves_the_message_and_verdict_their_room ... ok
+test preview::panel::tests::live_dock_does_not_shrink_each_time_the_camera_moves ... ok
+test preview::panel::tests::native::dragging_the_live_image_looks_either_way_without_turning_or_stepping ... ok
+test preview::panel::tests::a_long_wall_id_and_the_controls_are_readable_on_hover ... ok
+test preview::panel::tests::native::looking_needs_a_fresh_press_inside_preview_after_each_interruption ... ok
+test preview::panel::tests::native::native_hold_reaches_each_tile_then_stops_at_the_wall ... ok
+test preview::panel::tests::native::native_mouse_up_unblocks_preview_after_touch_cancel ... ok
+test preview::panel::tests::native::captured_preview_look_ends_at_the_window_edge_not_the_image_edge ... ok
+test preview::panel::tests::native::native_split_mouse_click_still_runs_the_bound_paused_command ... ok
+test preview::panel::tests::native::native_cancelled_touch_allows_only_a_fresh_explicit_preview_click ... ok
+test preview::panel::tests::native::native_run_distinguishes_shift_overlap_from_a_gap ... ok
+test preview::panel::tests::native::native_pause_blocks_explicit_clicks_during_real_pointer_holds ... ok
+test preview::panel::tests::native::native_tap_and_alias_release_take_only_one_step ... ok
+test preview::panel::tests::native::native_super_interrupts_run_without_a_focus_change ... ok
+test preview::panel::tests::native::native_touch_does_not_complete_a_mouse_press ... ok
+test preview::panel::tests::native::native_touch_can_use_the_preview_controls ... ok
+test preview::panel::tests::native::vertical_look_follows_the_same_eye_path_on_stairs_and_smooth_rises ... ok
+test preview::panel::tests::native::teleport_checks_graded_headroom_and_draws_the_standing_pose_on_release ... ok
+test preview::panel::tests::native::remapped_native_run_needs_a_fresh_press_after_an_interruption ... ok
+test preview::panel::tests::native::vertical_look_limits_each_direction_and_releases_outside_without_stepping ... ok
+test preview::panel::tests::pause_freezes_the_in_flight_camera_without_queueing_a_step ... ok
+test preview::panel::tests::only_a_different_map_or_project_ends_play ... ok
+test preview::panel::tests::plane_camera_cannot_launch_or_follow_at_old_center_headroom ... ok
+test preview::panel::tests::only_the_inspected_tile_can_launch_without_a_start ... ok
+test preview::panel::tests::plane_camera_launches_stops_turns_and_resumes_on_the_shared_profile ... ok
+test preview::panel::tests::preview_speed_scales_steps_and_stairs_but_not_turns_or_motion_in_progress ... ok
+test preview::panel::tests::play_here_uses_the_clear_upper_tile_when_start_is_blocked ... ok
+test preview::panel::tests::reload_finishes_a_step_whose_route_was_erased ... ok
+test preview::panel::tests::native::native_touch_cancels_a_paused_command_instead_of_retargeting ... ok
+test preview::panel::tests::reload_refuses_a_tile_with_no_room_to_stand ... ok
+test preview::panel::tests::reload_carries_the_walk_to_the_edited_map_without_touching_the_project ... ok
+test preview::panel::tests::stale_preview_anchor_does_not_pulse ... ok
+test preview::panel::tests::successful_run_stops_and_pulses_once_at_a_missing_route ... ok
+test preview::panel::tests::play_walk_pause_resume_and_stop_leave_the_map_alone ... ok
+test preview::panel::tests::reload_pauses_on_a_removed_tile_and_teleport_recovers ... ok
+test preview::panel::tests::remapped_movement_uses_only_fresh_keys_during_play ... ok
+test preview::panel::tests::the_recovery_advice_fits_a_tile_space_removed_by_undo ... ok
+test preview::panel::tests::teleport_snaps_a_frozen_run_or_turn_to_the_committed_heading ... ok
+test preview::panel::tests::wall_contact_nudges_only_the_camera_then_returns_exactly ... ok
+test preview::panel::tests::wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step ... ok
+test preview::pure_pitch_refreshes_the_same_dock_texture_and_release_restores_the_frame ... ok
+test preview::panel::tests::teleport_rejects_interrupted_and_misdirected_clicks_in_a_narrow_dock ... ok
+test preview::route::tests::a_low_eye_rises_before_the_upper_floor_and_descends_in_reverse ... ok
+test preview::route::tests::archive_replays_the_committed_actor_and_the_presented_camera ... ok
+test preview::route::tests::obstruction_precedes_permission_and_parallel_links_have_no_winner ... ok
+test preview::route::tests::plane_camera_leaves_ordinary_step_door_and_stair_tape_bytes_unchanged ... ok
+test preview::route::tests::plane_camera_matches_the_supported_position_even_when_stopped_or_turning ... ok
+test preview::route::tests::plane_camera_preserves_a_step_before_a_marked_run ... ok
+test preview::route::tests::plane_camera_reaches_a_raised_side_anchor_without_a_snap ... ok
+test preview::route::tests::plane_camera_reports_the_upper_lintel_before_permission_and_stays_put ... ok
+test preview::route::tests::rejects_unbounded_or_invalid_scripts_and_missing_start ... ok
+test preview::route::tests::stair_needs_a_flight_and_uses_the_maps_dimensions ... ok
+test preview::scene::tests::a_local_legacy_flight_protects_the_grade_but_a_distant_one_does_not ... ok
+test preview::panel::tests::view_selects_one_preview_speed_without_stealing_movement_keys ... ok
+test preview::scene::tests::authored_contact_is_one_sided_and_stable_from_distant_culvert_approaches ... ok
+test preview::scene::tests::authored_contacts_exclude_a_local_real_legacy_flight_not_a_distant_one ... ok
+test preview::scene::tests::authored_contacts_follow_unequal_runs_without_view_region_switching ... ok
+test preview::scene::tests::authored_contacts_leave_other_stacked_wall_boxes_and_real_air_unchanged ... ok
+test preview::scene::tests::authored_contacts_never_replace_door_opening_steps_or_generated_wall_behavior ... ok
+test preview::scene::tests::authored_contacts_only_follow_the_two_actual_flanks_in_each_direction ... ok
+test preview::scene::tests::authored_flanks_and_local_stacks_keep_the_original_blocks ... ok
+test preview::scene::tests::authored_ramp_contacts_fill_only_the_inside_gap_to_the_real_plane ... ok
+test preview::scene::tests::adjacent_authored_and_generated_walls_share_signed_guide_phase ... ok
+test preview::scene::tests::both_inside_walls_cover_the_join_with_the_smooth_finish ... ok
+test preview::scene::tests::clockwise_turn_reveals_the_east_door_in_front_of_the_far_wall ... ok
+test preview::scene::tests::contact_visibility_is_geometric_and_stable_while_walking_the_lane ... ok
+test preview::scene::tests::courses_follow_world_elevation_across_a_corner_at_the_grid_limit ... ok
+test preview::scene::tests::crest_trim_keeps_both_original_wall_widths_bases_and_flat_ends ... ok
+test preview::scene::tests::both_flank_silhouettes_follow_the_same_line_in_both_finishes ... ok
+test preview::scene::tests::inside_faces_meet_the_true_plane_without_closing_exterior_or_underpass_air ... ok
+test preview::scene::tests::looking_up_converges_vertical_edges_and_keeps_guides_at_world_heights ... ok
+test preview::readback_waits_for_the_pose_that_will_be_published ... ok
+test preview::scene::tests::generated_wall_contact_and_wall_above_use_the_same_guides ... ok
+test preview::scene::tests::oblique_wall_guides_resolve_on_the_near_region_without_false_far_lines ... ok
+test preview::scene::tests::one_planar_floor_replaces_both_wedges_and_the_middle_landing ... ok
+test preview::scene::tests::no_daylight_at_the_wall_base_from_either_normal_eye_approach ... ok
+test preview::scene::tests::smooth_uphill_projects_a_thin_plane_with_real_open_space_below ... ok
+test preview::scene::tests::pitching_down_hits_the_smooth_plane_or_the_stepped_front ... ok
+test preview::scene::tests::step_fronts_join_only_the_two_levels_in_all_four_directions ... ok
+test preview::scene::tests::the_flight_adds_treads_below_two_overlapping_floors ... ok
+test preview::scene::tests::vertical_look_projects_the_floor_ceiling_and_rays_beyond_the_zenith ... ok
+test preview::scene::tests::stair_fronts_join_the_treads_without_closing_the_sides ... ok
+test preview::scene::tests::wall_guide_fade_loses_minors_before_majors_without_adding_lines ... ok
+test preview::scene::tests::oblique_wall_guides_use_both_screen_axes_on_both_mirrors ... ok
+test preview::scene::tests::wall_guides_do_not_shade_door_jambs_or_either_kind_of_riser ... ok
+test preview::the_dock_also_fades_unresolved_whole_guides_at_the_painted_size ... ok
+test preview::scene::tests::wall_guides_count_ten_intervals_in_one_displayed_unit ... ok
+test preview::the_capped_dock_refreshes_for_physical_pixels_not_just_texture_size_or_pose ... ok
+test preview::the_dock_fades_unresolved_minors_at_the_painted_size ... ok
+test preview::the_dock_updates_one_texture_only_when_the_pose_or_pixel_width_changes ... ok
+test remote::tests::only_a_non_empty_value_other_than_zero_turns_it_on ... ok
+test selection::tests::a_label_below_the_map_view_moves_up_into_it_and_clear_of_others ... ok
+test selection::tests::a_label_with_no_room_under_the_copy_goes_over_it ... ok
+test redraw_tests::the_editor_redraws_only_while_pipelines_compile ... ok
+test shortcuts::tests::a_failed_marker_write_keeps_the_saved_keys_and_can_be_retried ... ok
+test shortcuts::tests::a_brush_button_cannot_retarget_an_earlier_map_click ... ok
+test shortcuts::tests::a_menu_cannot_act_behind_the_palette ... ok
+test shortcuts::tests::a_map_click_cannot_use_a_stale_brush_after_a_panel_press ... ok
+test shortcuts::tests::a_shortcut_dismissing_the_palette_cannot_paint_through_it ... ok
+test shortcuts::tests::an_older_file_keeps_its_keys_and_new_actions_move_aside_with_a_notice ... ok
+test shortcuts::tests::brush_shortcuts_need_a_fresh_map_press ... ok
+test shortcuts::tests::brushes_default_to_ctrl_and_two_add_shift_beside_open_copy_and_clear ... ok
+test shortcuts::tests::cancelling_a_batched_stroke_preserves_both_history_branches ... ok
+test shortcuts::tests::capture_rejects_conflicts_and_the_rebound_brush_survives_restart ... ok
+test shortcuts::tests::a_palette_drag_or_hold_cannot_steal_a_later_click ... ok
+test shortcuts::tests::fields_pending_rename_and_modals_keep_their_keys ... ok
+test shortcuts::tests::history_save_and_folder_shortcuts_use_exact_modifiers ... ok
+test shortcuts::tests::inactive_preview_leaves_arrow_keys_for_widgets ... ok
+test shortcuts::tests::old_preview_bindings_keep_their_keys_when_shift_up_is_taken ... ok
+test shortcuts::tests::old_shortcuts_gain_preview_arrows_without_stealing_existing_keys ... ok
+test shortcuts::tests::palette_dismissals_cannot_pick_another_tool_or_edit_the_map ... ok
+test shortcuts::tests::rejects_project_paths_and_preserves_invalid_preferences ... ok
+test shortcuts::tests::losing_and_regaining_focus_in_one_batch_cancels_map_gestures ... ok
+test shortcuts::tests::retired_opening_shortcut_does_not_replace_clear_or_reset_other_bindings ... ok
+test shortcuts::tests::select_uses_ctrl_alt_when_six_older_bindings_use_m ... ok
+test workspace::clear_checks::clear_brush_keeps_a_generated_gap_through_history_and_reopen ... ok
+test workspace::clear_checks::clear_brush_opens_shared_wall_without_changing_another_door ... ok
+test shortcuts::tests::saved_plain_brush_letters_move_to_ctrl_unless_taken_and_a_clash_is_reported ... ok
+test workspace::diagnostics::tests::a_rejection_refreshes_without_a_revision_and_a_missing_start_inspects_the_open_map ... ok
+test workspace::diagnostics::tests::filtering_keeps_the_diagnosis_and_a_map_switch_never_reuses_its_row_number ... ok
+test workspace::diagnostics::tests::filters_and_independent_overlay_switches_change_the_drawing_not_the_map ... ok
+test preview::panel::tests::teleport_needs_a_clear_inspected_tile_and_never_moves_start ... ok
+test workspace::diagnostics::tests::map_tabs_replace_the_graph_even_with_both_sidebars_closed ... ok
+test preview::the_dock_stays_stable_between_frame_readbacks ... ok
+test workspace::elevation::tests::brush_precision_uses_tenths_without_rounding_fine_heights ... ok
+test workspace::elevation::tests::denied_elevation_accessibility_actions_never_change_or_advertise_a_height ... ok
+test workspace::elevation::tests::opening_tab_suffix_reaches_its_native_neighbor_and_never_a_later_click ... ok
+test workspace::elevation::tests::paint_elevation_accessibility_actions_use_the_same_display_units ... ok
+test workspace::elevation::tests::paint_elevation_display_round_trips_every_editable_tick_but_not_script_units ... ok
+test workspace::elevation::tests::paint_elevation_nudge_preserves_selection_edges_for_every_tick ... ok
+test workspace::elevation::tests::paint_elevation_tab_keeps_native_focus_and_passes_the_suffix_on ... ok
+test workspace::diagnostics::tests::map_tabs_keep_the_directed_problem_when_inspecting_its_destination ... ok
+test workspace::inventory::start_facing_controls_keep_read_only_elevations_and_metadata_intact ... ok
+test workspace::inventory::start_facing_group_is_accessible_without_painting_a_heading ... ok
+test workspace::inventory::tests::a_negative_inspected_height_keeps_its_exact_custom_dimensions ... ok
+test workspace::inventory::tests::a_tile_menu_targets_its_own_row_and_refuses_a_read_only_or_missing_tile ... ok
+test workspace::diagnostics::tests::map_tabs_restore_the_explicit_diagnostic_when_widening_a_filter ... ok
+test workspace::inventory::tests::browsing_the_open_map_preserves_the_map_list_brush_and_project ... ok
+test workspace::inventory::tests::find_by_id_matches_whole_ids_and_keeps_shared_numbers_apart ... ok
+test workspace::inventory::tests::dense_map_reveals_the_last_row_and_choosing_the_same_palette_tool_resumes_painting ... ok
+test workspace::inventory::tests::clearing_the_search_brings_a_selection_far_down_the_list_back_into_view ... ok
+test workspace::diagnostics::tests::rows_reveal_the_inspector_and_shared_markers_cycle_without_stealing_brush_strokes ... ok
+test workspace::inventory::tests::find_finishes_typing_before_the_next_click ... ok
+test workspace::inventory::tests::find_does_not_steal_shortcuts_from_other_targets_or_before_its_press ... ok
+test workspace::inventory::tests::find_compact_reaches_heading_and_result_without_expanding_project ... ok
+test workspace::inventory::tests::find_never_replays_into_another_control_or_map ... ok
+test workspace::inventory::tests::find_keeps_both_digits_when_a_double_click_spans_input_batches ... ok
+test workspace::inventory::tests::find_owns_quick_clicks_and_exposed_clicks_that_close_a_context_menu ... ok
+test workspace::inventory::tests::find_refocus_places_the_caret_before_replaying_ordered_text ... ok
+test workspace::inventory::tests::find_refuses_a_paste_that_would_search_a_different_id_after_truncation ... ok
+test workspace::inventory::tests::find_press_owns_typing_in_the_same_pass ... ok
+test workspace::inventory::tests::groups_by_elevation_and_shows_each_authored_side_and_directed_link_once ... ok
+test workspace::inventory::tests::find_undo_restores_a_cleared_query_but_not_one_from_another_outliner ... ok
+test workspace::inventory::tests::find_existing_word_is_replaced_once_across_redraws ... ok
+test workspace::inventory::tests::map_tabs_restore_local_targets_restart_picking_and_drop_the_hidden_index ... ok
+test workspace::inventory::tests::moving_the_start_clears_its_selection_even_after_undo ... ok
+test workspace::inventory::tests::plane_camera_shows_the_full_reason_for_a_crossing_flight ... ok
+test workspace::inventory::tests::refreshes_on_edits_undo_redo_and_same_numbered_maps_in_a_new_project ... ok
+test workspace::inventory::tests::smooth_uphill_belongs_to_the_inspected_tile_and_undo_keeps_the_selection ... ok
+test workspace::inventory::tests::the_outliner_frames_a_tile_and_only_an_explicit_edit_moves_the_start ... ok
+test workspace::tests::a_new_map_starts_renaming_and_enter_keeps_the_typed_name ... ok
+test workspace::tests::brush_precision_drag_and_arrows_keep_one_displayed_decimal ... ok
+test workspace::tests::brush_precision_fill_at_a_tenth_preserves_a_fine_floor_in_its_band ... ok
+test workspace::inventory::tests::map_picks_walk_the_stack_reveal_the_row_and_never_change_the_paint_level ... ok
+test workspace::tests::brush_precision_keeps_fine_layer_editable_without_erasing_the_other_layer ... ok
+test workspace::inventory::tests::typing_an_id_filters_the_rows_and_never_moves_the_selection_or_runs_a_shortcut ... ok
+test workspace::tests::brush_precision_rejects_fine_text_before_placing_at_a_tenth ... ok
+test workspace::tests::clicking_a_brush_selects_its_tool ... ok
+test workspace::tests::compare::a_fixed_band_stays_within_the_editable_levels ... ok
+test workspace::tests::compare::closing_the_reference_tab_keeps_the_comparison_and_deleting_the_map_ends_it ... ok
+test workspace::tests::brush_precision_switch_commits_only_valid_drafts_in_the_old_mode ... ok
+test workspace::tests::compare::comparison_number_keys_step_by_one_cell_tick_or_band ... ok
+test workspace::tests::compare::opening_another_project_clears_every_comparison ... ok
+test workspace::inventory::tests::find_single_click_drag_and_cancel_keep_native_editing ... ok
+test workspace::tests::compare::each_map_keeps_its_own_comparison_across_tab_switches ... ok
+test workspace::tests::compare::strata_lines_up_on_the_landing_and_refuses_the_annex_units ... ok
+test workspace::tests::compare::comparison_settings_never_touch_revisions_history_or_saved_files ... ok
+test workspace::tests::compare::show_and_opacity_set_how_strongly_the_reference_draws ... ok
+test workspace::tests::compare::the_layers_choose_fill_outline_and_walls ... ok
+test workspace::tests::compare::the_reference_never_tints_the_open_maps_floors ... ok
+test workspace::tests::compare::unsaved_edits_undo_and_renames_on_the_reference_show_at_once ... ok
+test workspace::tests::delete_is_enabled_when_another_map_remains ... ok
+test workspace::tests::compare::the_reference_draws_where_its_offset_puts_it ... ok
+test workspace::tests::compare::the_reference_takes_no_part_in_painting_erasing_filling_walls_or_picking ... ok
+test workspace::tests::draw_size_is_one_button_that_cycles_one_two_three ... ok
+test workspace::tests::elevation_field_fits_minus_twelve_hundredths_and_grows_only_for_a_wider_height ... ok
+test workspace::tests::elevation_stepper_accesskit_return_to_base_updates_the_focused_draft_before_paint ... ok
+test workspace::tests::elevation_spinner_wraps_without_hiding_either_arrow_at_wide_preview_widths ... ok
+test workspace::tests::exact_height_keeps_clear_of_the_brushes_title_in_the_narrowest_column ... ok
+test workspace::tests::elevation_stepper_uses_valid_draft_and_never_steps_from_invalid_text ... ok
+test workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_adds_a_map ... ok
+test workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_acts_on_the_map_menu ... ok
+test workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_picks_a_brush ... ok
+test workspace::tests::elevation_stepper_buttons_use_exact_tenths_and_clamp_at_limits ... ok
+test workspace::tests::guards::adding_a_map_while_naming_one_keeps_the_typed_name ... ok
+test workspace::tests::guards::renaming_another_map_from_its_menu_keeps_the_typed_name ... ok
+test workspace::tests::inspector_keeps_counts_visible_and_shows_long_names_on_hover ... ok
+test workspace::tests::long_map_names_leave_status_and_warnings_visible ... ok
+test workspace::tests::map_name_undo_stays_in_the_current_edit ... ok
+test workspace::tests::map_tabs_count_the_click_that_finishes_a_name ... ok
+test workspace::tests::map_tabs_do_not_pair_a_release_with_the_next_click ... ok
+test workspace::tests::map_tabs_double_click_keeps_the_outgoing_inspection ... ok
+test workspace::tests::map_tabs_ignore_the_old_row_bounds_when_a_name_wraps ... ok
+test workspace::tests::map_tabs_rejecting_a_blank_name_does_not_count_as_a_row_click ... ok
+test workspace::tests::map_tabs_open_only_on_a_pair_of_clicks_on_the_same_row ... ok
+test workspace::tests::map_tabs_restore_the_view_elevation_and_inspected_row_without_editing ... ok
+test workspace::tests::map_tabs_time_the_two_clicks_on_that_row ... ok
+test workspace::tests::map_tabs_reveal_the_active_map_and_reset_with_the_project ... ok
+test workspace::tests::compare::the_comparison_bar_keeps_each_control_on_one_line_when_narrow ... ok
+test workspace::tests::map_view::ctrl_scroll_anchors_at_cursor_without_panning ... ok
+test workspace::tests::map_tabs_and_rows_release_keyboard_focus_for_save_and_undo ... ok
+test workspace::tests::map_view::map_tabs_and_popup_keep_their_input_separate_from_map_navigation ... ok
+test workspace::tests::map_view::two_axis_scroll_pans_without_zoom_on_touchpad_and_mouse ... ok
+test workspace::tests::map_view::zoom_buttons_are_accessible_centered_and_do_not_edit_at_both_scales ... ok
+test workspace::tests::paint_elevation_blur_commits_to_the_same_press_without_enter ... ok
+test workspace::tests::paint_elevation_blur_keeps_exact_boundary_and_erase_targets ... ok
+test workspace::tests::paint_elevation_blur_preserves_the_visible_canvas_cell_when_auto_framed ... ok
+test workspace::tests::paint_elevation_blur_fills_only_at_the_new_height ... ok
+test workspace::tests::paint_elevation_escape_discards_draft_without_forwarding_a_batched_press ... ok
+test workspace::tests::paint_elevation_keeps_legacy_levels_and_reopens_exact_hundredths_in_the_copy ... ok
+test workspace::tests::paint_elevation_blur_rejects_invalid_paint_instead_of_using_old_height ... ok
+test workspace::tests::paint_elevation_blur_validates_an_inspector_edit_before_applying_it ... ok
+test workspace::tests::paint_elevation_nudge_keeps_directed_selection_for_first_fill ... ok
+test workspace::tests::paint_elevation_nudge_preserves_initial_selection_when_sign_appears ... ok
+test workspace::tests::paint_elevation_nudge_keeps_end_caret_through_carry_and_sign_changes ... ok
+test workspace::tests::paint_elevation_nudges_leave_map_wheel_and_other_focus_alone ... ok
+test workspace::tests::paint_elevation_nudges_never_fall_back_to_an_old_height_for_invalid_text ... ok
+test workspace::tests::paint_elevation_nudge_preserves_start_and_place_value_carets ... ok
+test workspace::tests::paint_elevation_ordered_edit_preserves_horizontal_drag_and_click_to_type ... ok
+test workspace::tests::paint_elevation_nudges_the_typed_number_before_the_first_stroke ... ok
+test workspace::tests::paint_elevation_ordered_partial_edit_observes_the_nudged_digits ... ok
+test workspace::tests::paint_elevation_ordered_selection_and_key_repeat_stay_with_the_field ... ok
+test workspace::tests::paint_elevation_ordered_replacement_uses_the_following_text_for_floor_and_fill ... ok
+test workspace::tests::paint_elevation_tab_activates_exterior_walls_only_after_navigation ... ok
+test workspace::tests::paint_elevation_tab_refuses_an_invalid_draft_without_authoring_at_the_previous_level ... ok
+test workspace::tests::map_view::switching_brushes_leaves_the_map_view_top_where_it_was ... ok
+test workspace::tests::paint_elevation_tab_repeats_preserve_the_edit_before_the_first_tab ... ok
+test workspace::tests::paint_elevation_takes_exact_hundredths_and_one_tenth_per_arrow ... ok
+test workspace::tests::pending::a_resized_toolbar_uses_the_spinner_that_was_visible_when_clicked ... ok
+test workspace::tests::paint_elevation_nudge_resizes_whole_selection_in_both_directions ... ok
+test workspace::tests::pending::a_spinner_drag_without_a_click_leaves_external_shortcuts_alone ... ok
+test workspace::tests::paint_elevation_tab_commits_only_the_preceding_edits ... ok
+test workspace::tests::pending::escape_does_not_release_the_spinner_digit_to_a_rebound_shortcut ... ok
+test workspace::tests::pending::escape_releases_only_the_post_cancel_shortcut_on_spinner_opening ... ok
+test workspace::tests::paint_elevation_tab_uses_the_submitted_edits_for_floor_and_fill ... ok
+test workspace::tests::pending::escape_cancels_owned_elevation_text_without_arming_fill ... ok
+test workspace::tests::pending::first_elevation_text_undoes_locally_and_an_interruption_discards_the_draft ... ok
+test workspace::tests::pending::first_elevation_click_keeps_the_sign_through_key_release_and_paint ... ok
+test workspace::tests::pending::invalid_drafts_cannot_advertise_or_apply_an_old_fill ... ok
+test workspace::tests::pending::first_stack_pick_uses_the_visible_draft_and_tabs_only_restore_committed_heights ... ok
+test workspace::tests::pending::native_fill_uses_the_tab_prefix_on_press_and_commits_only_once ... ok
+test workspace::tests::pending::pending_band_colors_the_grid_but_only_committed_floors_frame_it ... ok
+test workspace::tests::pending::fill_previews_the_same_occupied_or_empty_seed_as_enter ... ok
+test workspace::tests::pending::side_preview_and_links_use_the_draft_and_revert_on_escape ... ok
+test workspace::tests::pending::same_band_hover_uses_the_exact_draft_without_an_edit ... ok
+test workspace::tests::pending::spinner_release_keeps_activation_on_the_correct_side_of_tab ... ok
+test workspace::tests::pending::spinner_release_submits_text_before_native_enter_or_tab_navigation ... ok
+test workspace::tests::pending::the_spinner_owns_a_rebound_digit_from_its_press ... ok
+test workspace::tests::pending::native_map_press_uses_the_owned_tab_prefix_or_refuses_the_edit ... ok
+test workspace::tests::pending::spinner_release_transfers_from_exterior_or_find_before_editing_the_sign ... ok
+test workspace::tests::preview_column_keeps_the_launch_reserve_but_separator_grabs_stay_separate ... ok
+test workspace::tests::selection::a_paste_that_adds_nothing_says_so_and_changes_nothing ... ok
+test workspace::tests::selection::a_click_elsewhere_in_a_slow_frame_never_cuts_or_deletes_from_the_edit_menu ... ok
+test workspace::tests::selection::a_right_click_while_a_paste_is_held_does_not_turn_it ... ok
+test workspace::tests::preview_column_uses_sixty_percent_of_the_full_window_when_dragged ... ok
+test workspace::tests::selection::deleting_a_kept_floors_wall_on_the_selections_edge_asks_first ... ok
+test workspace::tests::selection::a_selection_drag_never_paints_and_escape_drops_only_the_drag ... ok
+test workspace::tests::selection::deleting_a_wall_that_a_kept_floor_shares_asks_first ... ok
+test workspace::tests::selection::deleting_floors_without_their_wall_asks_first_and_cancel_changes_nothing ... ok
+test workspace::tests::selection::focus_loss_a_dialog_a_brush_or_a_map_switch_cannot_place_a_held_paste ... ok
+test workspace::tests::selection::find_owns_the_keys_from_a_press_that_follows_another_click ... ok
+test workspace::tests::selection::a_press_on_a_menu_over_a_field_leaves_the_key_to_the_map ... ok
+test workspace::tests::pending::opening_tab_and_next_update_tab_take_both_native_focus_steps ... ok
+test workspace::tests::selection::focus_loss_ends_a_number_fields_hold_whose_release_never_arrives ... ok
+test workspace::tests::selection::number_fields_keep_a_key_or_paste_sent_with_their_opening_click ... ok
+test workspace::tests::selection::paste_again_stops_placing_and_right_click_opens_the_palette_again ... ok
+test workspace::tests::selection::paste_previews_the_draft_elevation_before_the_first_click ... ok
+test workspace::tests::selection::range_endpoints_use_the_same_hundredths_as_elevation ... ok
+test workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step ... ok
+test workspace::tests::selection::selection_and_clash_readouts_fit_the_narrow_map_view ... ok
+test workspace::tests::selection::number_fields_keep_delete_and_cut_from_the_first_click ... ok
+test workspace::tests::selection::text_fields_keep_copy_and_paste_and_a_dismissed_palette_selects_nothing ... ok
+test workspace::tests::selection::the_palette_and_inspection_stop_placing_but_keep_the_copy ... ok
+test workspace::tests::selection::undo_and_redo_cancel_a_marquee_or_held_paste_without_moving_history ... ok
+test workspace::tests::smooth_brush_is_shared_by_floor_fill_bands_and_tabs_without_editing ... ok
+test workspace::tests::smooth_brush_tab_and_first_typed_press_create_one_undoable_floor_or_fill ... ok
+test workspace::tests::the_last_map_cannot_be_deleted_from_its_menu ... ok
+test workspace::tests::the_open_map_can_be_deleted_when_another_remains ... ok
+test workspace::tests::selection::tab_or_a_focus_request_keeps_the_rest_of_its_update_from_the_map ... ok
+test workspace::tests::toolbar_alignment_keeps_a_long_draft_from_extending_a_stroke_after_pan_and_zoom ... ok
+test workspace::tests::toolbar_alignment_keeps_erase_and_side_ties_on_the_displayed_grid ... ok
+test workspace::tests::toolbar_alignment_keeps_the_clicked_cell_when_the_band_changes_width ... ok
+test workspace::tests::view_band_picks_and_cycles_the_drawn_stack_without_moving_the_brush ... ok
+test workspace::tests::view_toggles_elevation_colors_without_editing_the_map ... ok
+test workspace::tests::toolbar_alignment_after_a_sidebar_resize_never_turns_a_fill_into_an_erase ... ok
+test workspace::tests::zoom_buttons_match_add_map_and_the_label_reads_zoom ... ok
+test workspace::tests::selection::keys_before_escape_stay_in_a_field_and_keys_after_it_reach_the_map ... ok
+test workspace::tests::selection::number_fields_type_keys_sent_while_held_and_a_drag_drops_them ... ok
+
+test result: ok. 429 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.72s
+
+input: multiple always
+[PointerMoved([400.0 300.0]), PointerButton { pos: [400.0 300.0], button: Primary, pressed: true, modifiers: Modifiers { ctrl: true, command: true } }, PointerButton { pos: [400.0 300.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }, PointerButton { pos: [400.0 300.0], button: Primary, pressed: true, modifiers: Modifiers { shift: true } }, PointerButton { pos: [400.0 300.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }, PointerMoved([400.0 300.0]), PointerButton { pos: [500.0 350.0], button: Primary, pressed: true, modifiers: Modifiers::NONE }, PointerButton { pos: [500.0 350.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }]
+input: multiple waiting
+[PointerMoved([400.0 300.0]), PointerButton { pos: [400.0 300.0], button: Primary, pressed: true, modifiers: Modifiers { ctrl: true, command: true } }, PointerButton { pos: [400.0 300.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }, PointerButton { pos: [400.0 300.0], button: Primary, pressed: true, modifiers: Modifiers { shift: true } }, PointerButton { pos: [400.0 300.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }, PointerMoved([400.0 300.0]), PointerButton { pos: [500.0 350.0], button: Primary, pressed: true, modifiers: Modifiers::NONE }, PointerButton { pos: [500.0 350.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }]
+input: focus always
+[PointerMoved([400.0 300.0])]
+[WindowFocused(false)]
+[PointerButton { pos: [400.0 300.0], button: Primary, pressed: true, modifiers: Modifiers::NONE }, PointerButton { pos: [400.0 300.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }, WindowFocused(false)]
+[PointerButton { pos: [400.0 300.0], button: Primary, pressed: true, modifiers: Modifiers { ctrl: true, command: true } }, PointerButton { pos: [400.0 300.0], button: Primary, pressed: false, modifiers: Modifiers { ctrl: true, command: true } }]
+input: focus waiting
+[PointerMoved([400.0 300.0])]
+[WindowFocused(false)]
+[PointerButton { pos: [400.0 300.0], button: Primary, pressed: true, modifiers: Modifiers::NONE }, PointerButton { pos: [400.0 300.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }, WindowFocused(false)]
+[PointerButton { pos: [400.0 300.0], button: Primary, pressed: true, modifiers: Modifiers { ctrl: true, command: true } }, PointerButton { pos: [400.0 300.0], button: Primary, pressed: false, modifiers: Modifiers { ctrl: true, command: true } }]
+input: mixed always
+[PointerMoved([400.0 300.0])]
+[Touch { device_id: TouchDeviceId(4294967278), id: TouchId(1), phase: Start, pos: [600.0 400.0], force: None }, PointerMoved([600.0 400.0]), PointerButton { pos: [600.0 400.0], button: Primary, pressed: true, modifiers: Modifiers::NONE }, Touch { device_id: TouchDeviceId(4294967278), id: TouchId(1), phase: End, pos: [600.0 400.0], force: None }, PointerButton { pos: [600.0 400.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }, PointerGone]
+[PointerButton { pos: [600.0 400.0], button: Primary, pressed: true, modifiers: Modifiers::NONE }, PointerButton { pos: [600.0 400.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }, PointerMoved([600.0 400.0]), PointerButton { pos: [500.0 350.0], button: Primary, pressed: true, modifiers: Modifiers { ctrl: true, command: true } }, PointerButton { pos: [500.0 350.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }]
+input: mixed waiting
+[PointerMoved([400.0 300.0])]
+[Touch { device_id: TouchDeviceId(4294967278), id: TouchId(1), phase: Start, pos: [600.0 400.0], force: None }, PointerMoved([600.0 400.0]), PointerButton { pos: [600.0 400.0], button: Primary, pressed: true, modifiers: Modifiers::NONE }, Touch { device_id: TouchDeviceId(4294967278), id: TouchId(1), phase: End, pos: [600.0 400.0], force: None }, PointerButton { pos: [600.0 400.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }, PointerGone]
+[PointerButton { pos: [600.0 400.0], button: Primary, pressed: true, modifiers: Modifiers::NONE }, PointerButton { pos: [600.0 400.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }, PointerMoved([600.0 400.0]), PointerButton { pos: [500.0 350.0], button: Primary, pressed: true, modifiers: Modifiers { ctrl: true, command: true } }, PointerButton { pos: [500.0 350.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }]
+input: interleaved always
+[PointerMoved([400.0 300.0]), PointerButton { pos: [400.0 300.0], button: Primary, pressed: true, modifiers: Modifiers { ctrl: true, command: true } }, PointerButton { pos: [400.0 300.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }, Touch { device_id: TouchDeviceId(4294967278), id: TouchId(1), phase: Start, pos: [600.0 400.0], force: None }, PointerMoved([600.0 400.0]), PointerButton { pos: [600.0 400.0], button: Primary, pressed: true, modifiers: Modifiers::NONE }, Touch { device_id: TouchDeviceId(4294967278), id: TouchId(1), phase: End, pos: [600.0 400.0], force: None }, PointerButton { pos: [600.0 400.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }, PointerGone]
+input: interleaved waiting
+[PointerMoved([400.0 300.0]), PointerButton { pos: [400.0 300.0], button: Primary, pressed: true, modifiers: Modifiers { ctrl: true, command: true } }, PointerButton { pos: [400.0 300.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }, Touch { device_id: TouchDeviceId(4294967278), id: TouchId(1), phase: Start, pos: [600.0 400.0], force: None }, PointerMoved([600.0 400.0]), PointerButton { pos: [600.0 400.0], button: Primary, pressed: true, modifiers: Modifiers::NONE }, Touch { device_id: TouchDeviceId(4294967278), id: TouchId(1), phase: End, pos: [600.0 400.0], force: None }, PointerButton { pos: [600.0 400.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }, PointerGone]
+input: frames always
+[PointerMoved([400.0 300.0])]
+[PointerButton { pos: [400.0 300.0], button: Primary, pressed: true, modifiers: Modifiers { ctrl: true, command: true } }, PointerButton { pos: [400.0 300.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }]
+[PointerMoved([500.0 350.0]), PointerButton { pos: [500.0 350.0], button: Primary, pressed: true, modifiers: Modifiers { shift: true } }, PointerButton { pos: [500.0 350.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }, PointerButton { pos: [500.0 350.0], button: Primary, pressed: true, modifiers: Modifiers { ctrl: true, command: true } }, PointerButton { pos: [500.0 350.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }]
+second [([500.0 350.0], Modifiers { shift: true }), ([500.0 350.0], Modifiers { ctrl: true, command: true })]
+input: frames waiting
+[PointerMoved([400.0 300.0])]
+[PointerButton { pos: [400.0 300.0], button: Primary, pressed: true, modifiers: Modifiers { ctrl: true, command: true } }, PointerButton { pos: [400.0 300.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }]
+[PointerMoved([500.0 350.0]), PointerButton { pos: [500.0 350.0], button: Primary, pressed: true, modifiers: Modifiers { shift: true } }, PointerButton { pos: [500.0 350.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }, PointerButton { pos: [500.0 350.0], button: Primary, pressed: true, modifiers: Modifiers { ctrl: true, command: true } }, PointerButton { pos: [500.0 350.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }]
+second [([500.0 350.0], Modifiers { shift: true }), ([500.0 350.0], Modifiers { ctrl: true, command: true })]
+input: frames-touch always
+[PointerMoved([400.0 300.0])]
+[PointerButton { pos: [400.0 300.0], button: Primary, pressed: true, modifiers: Modifiers { ctrl: true, command: true } }, PointerButton { pos: [400.0 300.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }, Touch { device_id: TouchDeviceId(4294967278), id: TouchId(1), phase: Start, pos: [600.0 400.0], force: None }, PointerMoved([600.0 400.0]), PointerButton { pos: [600.0 400.0], button: Primary, pressed: true, modifiers: Modifiers::NONE }, Touch { device_id: TouchDeviceId(4294967278), id: TouchId(1), phase: End, pos: [600.0 400.0], force: None }, PointerButton { pos: [600.0 400.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }, PointerGone]
+[PointerMoved([500.0 350.0]), PointerButton { pos: [500.0 350.0], button: Primary, pressed: true, modifiers: Modifiers { shift: true } }, PointerButton { pos: [500.0 350.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }, PointerButton { pos: [500.0 350.0], button: Primary, pressed: true, modifiers: Modifiers { ctrl: true, command: true } }, PointerButton { pos: [500.0 350.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }]
+second [([500.0 350.0], Modifiers { shift: true }), ([500.0 350.0], Modifiers { ctrl: true, command: true })]
+input: frames-touch waiting
+[PointerMoved([400.0 300.0])]
+[PointerButton { pos: [400.0 300.0], button: Primary, pressed: true, modifiers: Modifiers { ctrl: true, command: true } }, PointerButton { pos: [400.0 300.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }, Touch { device_id: TouchDeviceId(4294967278), id: TouchId(1), phase: Start, pos: [600.0 400.0], force: None }, PointerMoved([600.0 400.0]), PointerButton { pos: [600.0 400.0], button: Primary, pressed: true, modifiers: Modifiers::NONE }, Touch { device_id: TouchDeviceId(4294967278), id: TouchId(1), phase: End, pos: [600.0 400.0], force: None }, PointerButton { pos: [600.0 400.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }, PointerGone]
+[PointerMoved([500.0 350.0]), PointerButton { pos: [500.0 350.0], button: Primary, pressed: true, modifiers: Modifiers { shift: true } }, PointerButton { pos: [500.0 350.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }, PointerButton { pos: [500.0 350.0], button: Primary, pressed: true, modifiers: Modifiers { ctrl: true, command: true } }, PointerButton { pos: [500.0 350.0], button: Primary, pressed: false, modifiers: Modifiers::NONE }]
+second [([500.0 350.0], Modifiers { shift: true }), ([500.0 350.0], Modifiers { ctrl: true, command: true })]
+dbus-daemon[4515]: [session uid=0 pid=4515] org.freedesktop.DBus.Error.AccessDenied: Failed to set fd limit to 65536: Operation not permitted
+selected: Ok(Some("/tmp/s58 chosen"))
+dbus-daemon[4526]: [session uid=0 pid=4526] org.freedesktop.DBus.Error.AccessDenied: Failed to set fd limit to 65536: Operation not permitted
+non-utf8: Ok(Some("/tmp/s58-\xFF"))
+dbus-daemon[4537]: [session uid=0 pid=4537] org.freedesktop.DBus.Error.AccessDenied: Failed to set fd limit to 65536: Operation not permitted
+cancel: Ok(None)
+dbus-daemon[4548]: [session uid=0 pid=4548] org.freedesktop.DBus.Error.AccessDenied: Failed to set fd limit to 65536: Operation not permitted
+method-cancel: Ok(None)
+dbus-daemon[4559]: [session uid=0 pid=4559] org.freedesktop.DBus.Error.AccessDenied: Failed to set fd limit to 65536: Operation not permitted
+failed: Err("The folder picker didn't work (Portal request didn't succeed with no information).")
+dbus-daemon[4570]: [session uid=0 pid=4570] org.freedesktop.DBus.Error.AccessDenied: Failed to set fd limit to 65536: Operation not permitted
+method-error: Err("The folder picker didn't work (Portal request failed: org.freedesktop.portal.Error.Failed: Injected error).")
+dbus-daemon[4581]: [session uid=0 pid=4581] org.freedesktop.DBus.Error.AccessDenied: Failed to set fd limit to 65536: Operation not permitted
+no-interface: Err("The folder picker didn't work (Portal request failed: org.freedesktop.zbus.Error: Object does not exist at path “/org/freedesktop/portal/desktop”).")
+dbus-daemon[4592]: [session uid=0 pid=4592] org.freedesktop.DBus.Error.AccessDenied: Failed to set fd limit to 65536: Operation not permitted
+no-reply: Err("The folder picker didn't work (Portal request failed: org.freedesktop.zbus.Error: i/o error).")
+dbus-daemon[4603]: [session uid=0 pid=4603] org.freedesktop.DBus.Error.AccessDenied: Failed to set fd limit to 65536: Operation not permitted
+nonlocal: Err("Choose a folder on this computer.")
+dbus-daemon[4614]: [session uid=0 pid=4614] org.freedesktop.DBus.Error.AccessDenied: Failed to set fd limit to 65536: Operation not permitted
+empty: Err("Choose a folder on this computer.")
+dbus-daemon[4625]: [session uid=0 pid=4625] org.freedesktop.DBus.Error.AccessDenied: Failed to set fd limit to 65536: Operation not permitted
+abandon: Picker task dropped
+missing session bus: Err("The folder picker didn't work (Failed to connect to address `unix:path=TMP/nonexistent-bus`: No such file or directory (os error 2)).")
+mutation failure (exit 1): AssertionError: ('Ok(None)', 'Err(')
+mutation cancel (exit 1): AssertionError: ('Err("Injected cancellation error")', 'Ok(None)')

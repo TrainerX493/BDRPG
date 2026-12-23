@@ -1,10 +1,12 @@
 use bdrpg::dungeon::{BoundaryId, Dungeon, NodeId, TransitionId};
+use bdrpg::layout::SurfaceId;
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use bevy_egui::egui::{pos2, Pos2, Rect, Vec2};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum Target {
     Tile(NodeId),
+    CustomSurface(SurfaceId),
     Boundary(Edge, BoundaryId),
     Link(TransitionId),
     Start(NodeId),
@@ -27,6 +29,23 @@ impl Target {
             Self::Tile(id) | Self::Start(id) => {
                 let cell = map.floors().get(&id)?;
                 Some((cell.level, square(cell)))
+            }
+            Self::CustomSurface(id) => {
+                let layout = map.layout();
+                let surface = layout.custom_surfaces().get(&id)?;
+                // The Map View uses construction cells; the authored rectangle uses
+                // exact subgrid coordinates. Convert only at the view boundary.
+                let subdivisions = f64::from(layout.subdivisions());
+                let point = |[x, z]: [i64; 2]| {
+                    pos2(
+                        (x as f64 / subdivisions) as f32,
+                        (z as f64 / subdivisions) as f32,
+                    )
+                };
+                Some((
+                    surface.level,
+                    Rect::from_min_max(point(surface.min), point(surface.max)),
+                ))
             }
             Self::Boundary(edge, id) => {
                 if map.boundaries().get(&edge)?.id != id {
@@ -131,6 +150,53 @@ mod tests {
     use super::*;
     use bdrpg::dungeon::{Edit, Transition, TransitionKind};
     use Target::{Boundary, Link, Start, Tile};
+
+    #[test]
+    fn custom_surfaces_have_their_own_fractional_bounds_and_identity() {
+        use bdrpg::layout::{LayoutEdit, Surface};
+        let lower = Elevation::from_tenths(13).unwrap();
+        let upper = Elevation::from_tenths(57).unwrap();
+        let surface = Surface {
+            min: [-7, -3],
+            max: [-1, 5],
+            level: lower,
+        };
+        let first = Target::CustomSurface(SurfaceId(7));
+        let second = Target::CustomSurface(SurfaceId(8));
+        let floor = Tile(NodeId(7));
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Layout(LayoutEdit::SetSubdivisions(8)),
+                Edit::Paint(NodeId(7), Cell::new(-1, 0, 0)),
+                Edit::Layout(LayoutEdit::AddSurface(SurfaceId(7), surface)),
+                Edit::Layout(LayoutEdit::AddSurface(
+                    SurfaceId(8),
+                    Surface {
+                        level: upper,
+                        ..surface
+                    },
+                )),
+            ])
+            .unwrap();
+        let expected = Rect::from_min_max(pos2(-0.875, -0.375), pos2(-0.125, 0.625));
+        assert_ne!(first, floor);
+        assert_ne!(first, second);
+        assert_eq!(first.bounds(&map), Some(expected));
+        assert_eq!(second.bounds(&map), Some(expected));
+        assert_eq!(first.level(&map), Some(lower));
+        assert_eq!(second.level(&map), Some(upper));
+        let floor_bounds = Rect::from_min_max(pos2(-1.0, 0.0), pos2(0.0, 1.0));
+        assert_eq!(floor.bounds(&map), Some(floor_bounds));
+
+        let removed = map
+            .edited(&[Edit::Layout(LayoutEdit::RemoveSurface(SurfaceId(7)))])
+            .unwrap();
+        assert_eq!(first.bounds(&removed), None);
+        assert_eq!(first.level(&removed), None);
+        assert_eq!(second.bounds(&removed), Some(expected));
+        assert_eq!(second.level(&removed), Some(upper));
+        assert_eq!(floor.bounds(&removed), Some(floor_bounds));
+    }
 
     #[test]
     fn stacked_floors_put_the_active_elevation_first_then_the_nearest_lower_on_a_tie() {

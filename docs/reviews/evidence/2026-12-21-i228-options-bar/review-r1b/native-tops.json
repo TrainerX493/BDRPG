@@ -1,0 +1,4 @@
+{"binaries": {"editor-before (master 32e5083, implementer's)": "57f5a102b388109e54371b91d69e0abafa0b0aefbc4aba232f9c5d13cfeac9f2", "editor-after (reviewer's own release build of 8c3f1cf)": "8d72078d8f5577c4b2e82c3e1c1c93dddc0d5b4cbc13dace0739311c60476fce"},
+ "inspect 1850x1080@1.25": {"before": {"0-select": 58, "1-select-range": 58, "2-erase-range": 58, "3-inspect": 58}, "after": {"0-select": 58, "1-select-range": 58, "2-erase-range": 58, "3-inspect": 58}},
+ "inspect 1366x768@1.5": {"before": {"0-select": 134, "1-select-range": 134, "2-erase-range": 134, "3-inspect": 123}, "after": {"0-select": 134, "1-select-range": 134, "2-erase-range": 134, "3-inspect": 134}},
+ "paste 1366x768@1.5": {"before": {"0-select": 134, "1-selected": 134, "2-paste": 98, "3-erase": 134}, "after": {"0-select": 134, "1-selected": 134, "2-paste": 134, "3-erase": 134}}}

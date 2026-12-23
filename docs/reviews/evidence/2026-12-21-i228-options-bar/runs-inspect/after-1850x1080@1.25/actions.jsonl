@@ -1,0 +1,10 @@
+{"ns": 969850043094, "event": "start", "pid": 7372, "argv": ["/usr/bin/sway", "-c", "/root/.cache/bdrpg/probe-i228/runs-inspect/after-1850x1080@1.25/sway.conf"]}
+{"ns": 969908120092, "event": "start", "pid": 7376, "argv": ["/root/.cache/bdrpg/bin/editor-after", "/tmp/i228q.u3RAHT"]}
+{"ns": 972825540742, "event": "capture", "name": "0-select", "sha256": "79e5adb02868d4739a3799bc1c50558aba3ac34ce6b614cd910d1ef45a6b2e43"}
+{"ns": 972843813200, "event": "click", "at": [1196, 42]}
+{"ns": 973881906784, "event": "capture", "name": "1-select-range", "sha256": "7a2226709edd1445346b0328f2b0d4e68eb45c3bdebbacfae1132b7a1a3e8a28"}
+{"ns": 974765855618, "event": "capture", "name": "2-erase-range", "sha256": "f746e564484d83526c91114edb550674ef935f1181e146d7435eaff5414f96ad"}
+{"ns": 974789546945, "event": "click", "at": [126, 76]}
+{"ns": 975803319920, "event": "capture", "name": "3-inspect", "sha256": "48185c1f07b3361344a50b2af5ec9464769abb34be4ed8c310838d3d4fae6632"}
+{"ns": 975853166759, "event": "reaped", "pid": 7376, "status": -15}
+{"ns": 975860952694, "event": "reaped", "pid": 7372, "status": 0}
