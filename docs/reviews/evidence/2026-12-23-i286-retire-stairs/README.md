@@ -1,6 +1,6 @@
 # #286: stair flights retired, one project format
 
-Before is `master b719690`. After is this change. Everything ran on one Linux machine with software Vulkan and synthetic projects.
+Before is `master b719690`. After is `7ba8632`; later commits only change docs. Everything ran on one Linux machine with software Vulkan and synthetic projects.
 
 | Question | Check | Result |
 |---|---|---|
