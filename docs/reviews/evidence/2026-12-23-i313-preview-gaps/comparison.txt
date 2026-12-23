@@ -1,0 +1,50 @@
+ok   culvert-1 0-start: the whole window is the same
+ok   culvert-1 1-east-from-35: 270 pixels differ, 260 are a front now, 247 were plain background; 0 elsewhere
+ok   culvert-1 2-east-from-36: 549 pixels differ, 504 are a front now, 459 were plain background; 0 elsewhere
+ok   culvert-1 3-east-from-37: 1486 pixels differ, 1473 are a front now, 1395 were plain background; 0 elsewhere
+ok   culvert-1 4-east-from-38: the whole window is the same
+ok   culvert-1 5-north-from-157: 3723 pixels differ, 3667 are a front now, 3293 were plain background; 0 elsewhere
+ok   culvert-1 6-south-from-157: the whole window is the same
+ok   culvert-1 7-west-from-39: the whole window is the same
+ok   culvert-1.5 0-start: the whole window is the same
+ok   culvert-1.5 1-east-from-35: 343 pixels differ, 307 are a front now, 241 were plain background; 0 elsewhere
+ok   culvert-1.5 2-east-from-36: 679 pixels differ, 627 are a front now, 504 were plain background; 0 elsewhere
+ok   culvert-1.5 3-east-from-37: 1733 pixels differ, 1731 are a front now, 1552 were plain background; 0 elsewhere
+ok   culvert-1.5 4-east-from-38: the whole window is the same
+ok   culvert-1.5 5-north-from-157: 4285 pixels differ, 4189 are a front now, 3685 were plain background; 0 elsewhere
+ok   culvert-1.5 6-south-from-157: the whole window is the same
+ok   culvert-1.5 7-west-from-39: the whole window is the same
+ok   door-map1 0-start: the whole window is the same
+ok   door-map1 1-two-cells-away: 3444 pixels differ, 3444 are a front now, 3280 were plain background; 0 elsewhere
+ok   door-map1 2-in-front: 9332 pixels differ, 9332 are a front now, 9248 were plain background; 0 elsewhere
+ok   door-map1 3-after-up: 15316 pixels differ, 15310 are a front now, 14980 were plain background; 0 elsewhere
+ok   door-map2 0-start: the whole window is the same
+ok   door-map2 1-two-cells-away: 2100 pixels differ, 2098 are a front now, 1920 were plain background; 0 elsewhere
+ok   door-map2 2-in-front: 5658 pixels differ, 5658 are a front now, 5308 were plain background; 0 elsewhere
+ok   door-map2 3-after-up: 11316 pixels differ, 11316 are a front now, 9990 were plain background; 0 elsewhere
+ok   door-map3 0-start: the whole window is the same
+ok   door-map3 1-two-cells-away: 1722 pixels differ, 1722 are a front now, 1606 were plain background; 0 elsewhere
+ok   door-map3 2-in-front: 4654 pixels differ, 4654 are a front now, 4518 were plain background; 0 elsewhere
+ok   door-map3 3-after-up: the whole window is the same
+ok   door-map4 0-start: the whole window is the same
+ok   door-map4 1-two-cells-away: the whole window is the same
+ok   door-map4 2-in-front: the whole window is the same
+ok   door-map4 3-after-up: the whole window is the same
+ok   strata-1 0-start: the whole window is the same
+ok   strata-1 1-south-from-174: 384 pixels differ, 350 are a front now, 0 were plain background; 0 elsewhere
+ok   strata-1 2-south-from-236: 7449 pixels differ, 7334 are a front now, 6452 were plain background; 0 elsewhere
+ok   strata-1 3-east-from-213: 670 pixels differ, 667 are a front now, 638 were plain background; 0 elsewhere
+ok   strata-1 4-south-from-214: the whole window is the same
+ok   strata-1 5-west-from-235: 295 pixels differ, 294 are a front now, 117 were plain background; 0 elsewhere
+ok   strata-1 6-west-from-215: 671 pixels differ, 667 are a front now, 638 were plain background; 0 elsewhere
+ok   strata-1.5 0-start: the whole window is the same
+ok   strata-1.5 1-south-from-174: 422 pixels differ, 388 are a front now, 0 were plain background; 0 elsewhere
+ok   strata-1.5 2-south-from-236: 8570 pixels differ, 8408 are a front now, 7132 were plain background; 0 elsewhere
+ok   strata-1.5 3-east-from-213: 857 pixels differ, 791 are a front now, 667 were plain background; 0 elsewhere
+ok   strata-1.5 4-south-from-214: the whole window is the same
+ok   strata-1.5 5-west-from-235: 380 pixels differ, 351 are a front now, 117 were plain background; 0 elsewhere
+ok   strata-1.5 6-west-from-215: 857 pixels differ, 791 are a front now, 667 were plain background; 0 elsewhere
+ok   tour abbey-dark: the 82 trace lines are the same; 47 of 82 frames differ, 0 pixels elsewhere
+ok   tour abbey-light: the 82 trace lines are the same; 47 of 82 frames differ, 0 pixels elsewhere
+ok   tour culvert-dark: the 199 trace lines are the same; 78 of 199 frames differ, 0 pixels elsewhere
+ok   tour culvert-light: the 199 trace lines are the same; 78 of 199 frames differ, 0 pixels elsewhere

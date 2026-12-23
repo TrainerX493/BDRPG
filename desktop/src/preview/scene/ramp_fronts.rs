@@ -250,16 +250,17 @@ mod tests {
 
     #[test]
     fn only_a_floor_you_can_step_to_closes_a_ramps_side() {
-        let base = beside_a_ramp(Side::North, Side::West, [0, 30, 60]);
+        let base = beside_a_ramp(Side::North, Side::West, [0, 20, 60]);
         let side = |id: NodeId, side, kind| {
             let id = (id, BoundaryId(id.0));
             Edit::SetBoundary(id.0, side, Boundary { id: id.1, kind })
         };
         let count = |edits: &[Edit]| collect(&base.edited(edits).unwrap().compile()).len();
-        // Half of the first tile, both halves of the middle and half of the last.
-        assert_eq!(count(&[]), 4);
+        // Half of the first tile, three pieces of the middle, where the floors
+        // cross, and half of the last. Each face has its own elevation.
+        assert_eq!(count(&[]), 5);
         for (id, face) in [(RAMP[1], Side::West), (BESIDE[1], Side::East)] {
-            assert_eq!(count(&[side(id, face, BoundaryKind::Door)]), 4);
+            assert_eq!(count(&[side(id, face, BoundaryKind::Door)]), 5);
             assert_eq!(count(&[side(id, face, BoundaryKind::Wall)]), 2);
             assert_eq!(count(&[side(id, face, BoundaryKind::Opening)]), 2);
         }
@@ -273,7 +274,7 @@ mod tests {
         // Two floors to step to on one side: neither owns the gap.
         let mut above = base.floors()[&BESIDE[2]];
         above.level = Elevation::from_tenths(120).unwrap();
-        assert_eq!(count(&[Edit::Paint(NodeId(7), above)]), 3);
+        assert_eq!(count(&[Edit::Paint(NodeId(7), above)]), 4);
     }
 
     #[test]

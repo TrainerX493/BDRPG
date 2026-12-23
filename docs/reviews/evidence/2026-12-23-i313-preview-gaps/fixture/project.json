@@ -1,0 +1,793 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 1,
+  "last_map_id": 4,
+  "maps": [
+    {
+      "id": 1,
+      "name": "Door on the upper floor, 0.4",
+      "cardinal_version": 3,
+      "records": {
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            2,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            3,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            6,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            7,
+            {
+              "x": 1,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            8,
+            {
+              "x": 2,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            11,
+            {
+              "x": 0,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            12,
+            {
+              "x": 1,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            13,
+            {
+              "x": 2,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            16,
+            {
+              "x": 0,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            17,
+            {
+              "x": 1,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            18,
+            {
+              "x": 2,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            21,
+            {
+              "x": 0,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            22,
+            {
+              "x": 1,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            23,
+            {
+              "x": 2,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            26,
+            {
+              "x": 0,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            27,
+            {
+              "x": 1,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            28,
+            {
+              "x": 2,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "boundaries": [
+          {
+            "floor": 7,
+            "side": "south",
+            "boundary": {
+              "id": 1,
+              "kind": "door"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": 22,
+        "spatial": {
+          "allocations": {
+            "nodes": 28,
+            "boundaries": 1,
+            "transitions": null
+          },
+          "dimensions": {
+            "cell_mm": 2000,
+            "wall_height_mm": 3000,
+            "wall_thickness_mm": 200,
+            "elevation_mm": 250,
+            "door_width_mm": 1200,
+            "door_height_mm": 2200,
+            "step_mm": 250,
+            "eye_mm": 1650,
+            "body_height_mm": 1800,
+            "body_width_mm": 500,
+            "tread_min_mm": 150
+          },
+          "exterior_walls": true,
+          "stair_runs": [],
+          "layout": {
+            "subdivisions": 4,
+            "last_surface_id": 0,
+            "last_anchor_id": 0,
+            "surfaces": [],
+            "anchors": []
+          },
+          "smooth_uphill": []
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 2,
+      "name": "Door on the lower floor, 0.4",
+      "cardinal_version": 3,
+      "records": {
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            2,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            3,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            6,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            7,
+            {
+              "x": 1,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            8,
+            {
+              "x": 2,
+              "z": 1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            11,
+            {
+              "x": 0,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            12,
+            {
+              "x": 1,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            13,
+            {
+              "x": 2,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            16,
+            {
+              "x": 0,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            17,
+            {
+              "x": 1,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            18,
+            {
+              "x": 2,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            21,
+            {
+              "x": 0,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            22,
+            {
+              "x": 1,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            23,
+            {
+              "x": 2,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            26,
+            {
+              "x": 0,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            27,
+            {
+              "x": 1,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            28,
+            {
+              "x": 2,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "boundaries": [
+          {
+            "floor": 12,
+            "side": "north",
+            "boundary": {
+              "id": 1,
+              "kind": "door"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": 22,
+        "spatial": {
+          "allocations": {
+            "nodes": 28,
+            "boundaries": 1,
+            "transitions": null
+          },
+          "dimensions": {
+            "cell_mm": 2000,
+            "wall_height_mm": 3000,
+            "wall_thickness_mm": 200,
+            "elevation_mm": 250,
+            "door_width_mm": 1200,
+            "door_height_mm": 2200,
+            "step_mm": 250,
+            "eye_mm": 1650,
+            "body_height_mm": 1800,
+            "body_width_mm": 500,
+            "tread_min_mm": 150
+          },
+          "exterior_walls": true,
+          "stair_runs": [],
+          "layout": {
+            "subdivisions": 4,
+            "last_surface_id": 0,
+            "last_anchor_id": 0,
+            "surfaces": [],
+            "anchors": []
+          },
+          "smooth_uphill": []
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 3,
+      "name": "Door on the upper floor, 0.2",
+      "cardinal_version": 3,
+      "records": {
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 20
+            }
+          ],
+          [
+            2,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 20
+            }
+          ],
+          [
+            3,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": 20
+            }
+          ],
+          [
+            6,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 20
+            }
+          ],
+          [
+            7,
+            {
+              "x": 1,
+              "z": 1,
+              "level_tenths": 20
+            }
+          ],
+          [
+            8,
+            {
+              "x": 2,
+              "z": 1,
+              "level_tenths": 20
+            }
+          ],
+          [
+            11,
+            {
+              "x": 0,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            12,
+            {
+              "x": 1,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            13,
+            {
+              "x": 2,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            16,
+            {
+              "x": 0,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            17,
+            {
+              "x": 1,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            18,
+            {
+              "x": 2,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            21,
+            {
+              "x": 0,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            22,
+            {
+              "x": 1,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            23,
+            {
+              "x": 2,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            26,
+            {
+              "x": 0,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            27,
+            {
+              "x": 1,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            28,
+            {
+              "x": 2,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "boundaries": [
+          {
+            "floor": 7,
+            "side": "south",
+            "boundary": {
+              "id": 1,
+              "kind": "door"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": 22,
+        "spatial": {
+          "allocations": {
+            "nodes": 28,
+            "boundaries": 1,
+            "transitions": null
+          },
+          "dimensions": {
+            "cell_mm": 2000,
+            "wall_height_mm": 3000,
+            "wall_thickness_mm": 200,
+            "elevation_mm": 250,
+            "door_width_mm": 1200,
+            "door_height_mm": 2200,
+            "step_mm": 250,
+            "eye_mm": 1650,
+            "body_height_mm": 1800,
+            "body_width_mm": 500,
+            "tread_min_mm": 150
+          },
+          "exterior_walls": true,
+          "stair_runs": [],
+          "layout": {
+            "subdivisions": 4,
+            "last_surface_id": 0,
+            "last_anchor_id": 0,
+            "surfaces": [],
+            "anchors": []
+          },
+          "smooth_uphill": []
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 4,
+      "name": "Door on the upper floor, 1.0",
+      "cardinal_version": 3,
+      "records": {
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 100
+            }
+          ],
+          [
+            2,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 100
+            }
+          ],
+          [
+            3,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": 100
+            }
+          ],
+          [
+            6,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 100
+            }
+          ],
+          [
+            7,
+            {
+              "x": 1,
+              "z": 1,
+              "level_tenths": 100
+            }
+          ],
+          [
+            8,
+            {
+              "x": 2,
+              "z": 1,
+              "level_tenths": 100
+            }
+          ],
+          [
+            11,
+            {
+              "x": 0,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            12,
+            {
+              "x": 1,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            13,
+            {
+              "x": 2,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            16,
+            {
+              "x": 0,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            17,
+            {
+              "x": 1,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            18,
+            {
+              "x": 2,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            21,
+            {
+              "x": 0,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            22,
+            {
+              "x": 1,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            23,
+            {
+              "x": 2,
+              "z": 4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            26,
+            {
+              "x": 0,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            27,
+            {
+              "x": 1,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            28,
+            {
+              "x": 2,
+              "z": 5,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "boundaries": [
+          {
+            "floor": 7,
+            "side": "south",
+            "boundary": {
+              "id": 1,
+              "kind": "door"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": 22,
+        "spatial": {
+          "allocations": {
+            "nodes": 28,
+            "boundaries": 1,
+            "transitions": null
+          },
+          "dimensions": {
+            "cell_mm": 2000,
+            "wall_height_mm": 3000,
+            "wall_thickness_mm": 200,
+            "elevation_mm": 250,
+            "door_width_mm": 1200,
+            "door_height_mm": 2200,
+            "step_mm": 250,
+            "eye_mm": 1650,
+            "body_height_mm": 1800,
+            "body_width_mm": 500,
+            "tread_min_mm": 150
+          },
+          "exterior_walls": true,
+          "stair_runs": [],
+          "layout": {
+            "subdivisions": 4,
+            "last_surface_id": 0,
+            "last_anchor_id": 0,
+            "surfaces": [],
+            "anchors": []
+          },
+          "smooth_uphill": []
+        }
+      },
+      "metadata": null
+    }
+  ],
+  "metadata": null,
+  "created_copy": 1
+}

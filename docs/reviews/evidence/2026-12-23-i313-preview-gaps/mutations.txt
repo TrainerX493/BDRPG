@@ -1,0 +1,13 @@
+unchanged: passes
+unchanged: passes
+a door drops the step's front again: caught by stepped_fronts_belong_only_to_doors_and_clear_unambiguous_ordinary_rises
+a blocked door drops it: caught by stepped_fronts_belong_only_to_doors_and_clear_unambiguous_ordinary_rises
+a flank next to a second ramp is drawn twice: caught by preview::scene::ramp_fronts::tests::a_ramp_is_closed_down_or_up_to_the_floors_beside_it
+openings are closed: caught by preview::scene::ramp_fronts::tests::only_a_floor_you_can_step_to_closes_a_ramps_side
+an opening on the far face is missed: caught by preview::scene::ramp_fronts::tests::only_a_floor_you_can_step_to_closes_a_ramps_side
+a second floor on one side is ignored: caught by preview::scene::ramp_fronts::tests::only_a_floor_you_can_step_to_closes_a_ramps_side
+crossing floors aren't split: caught by preview::scene::ramp_fronts::tests::a_ramp_is_closed_down_or_up_to_the_floors_beside_it, preview::scene::ramp_fronts::tests::only_a_floor_you_can_step_to_closes_a_ramps_side
+the second half slopes the wrong way: caught by preview::scene::ramp_fronts::tests::a_ramp_is_closed_down_or_up_to_the_floors_beside_it, preview::scene::ramp_fronts::tests::no_background_shows_beside_a_ramp_or_below_a_door_on_a_step, preview::scene::ramp_fronts::tests::only_a_floor_you_can_step_to_closes_a_ramps_side
+the front lands on the opposite edge: caught by preview::scene::ramp_fronts::tests::a_ramp_is_closed_down_or_up_to_the_floors_beside_it
+only lower floors are closed: caught by preview::scene::ramp_fronts::tests::a_ramp_is_closed_down_or_up_to_the_floors_beside_it, preview::scene::ramp_fronts::tests::no_background_shows_beside_a_ramp_or_below_a_door_on_a_step, preview::scene::ramp_fronts::tests::only_a_floor_you_can_step_to_closes_a_ramps_side
+nothing is drawn: caught by preview::scene::ramp_fronts::tests::no_background_shows_beside_a_ramp_or_below_a_door_on_a_step

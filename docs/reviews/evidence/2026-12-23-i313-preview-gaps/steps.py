@@ -39,8 +39,9 @@ def act(check, key):
 
 
 def run(check):
+    check.move(check.size[0] * 3 // 4, check.size[1] - 4)  # Away from anything with a hint.
+    time.sleep(1)
     act(check, "Space")
-    check.move(check.size[0] * 3 // 4, check.size[1] - 4)
     for item in CASES[check.out.name.partition("@")[0]]:
         if item in ("Up", "Down", "Left", "Right"):
             act(check, item)
