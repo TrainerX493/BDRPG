@@ -76,6 +76,8 @@ pub const BRUSHES: [(Tool, Key, &str, &str); 7] = [
 
 pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     editor.sync_tabs();
+    // Every number field drawn below adds itself again.
+    editor.number_fields.clear();
     // Before any panel draws, so no control or legend shows a deleted reference.
     let (project, active) = (editor.session.project(), editor.session.map_id());
     if let Some(lost) = editor.canvas.comparisons.prune(project, active) {
@@ -820,7 +822,9 @@ fn right_column(
                 if editor.tour.is_some() {
                     ui.strong("Preview");
                 } else {
-                    editor.play.camera_menu(ui);
+                    editor
+                        .play
+                        .camera_menu(ui, &editor.session, &mut editor.number_fields);
                 }
             },
             |ui| {
@@ -1018,7 +1022,6 @@ fn tool_options(
                         .layout(egui::Layout::left_to_right(egui::Align::Center)),
                 );
                 spinner.spacing_mut().interact_size.x = field;
-                editor.number_fields.clear();
                 let id = spinner.next_auto_id();
                 editor.number_fields.push(id);
                 let precision =

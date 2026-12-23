@@ -1,4 +1,4 @@
-use super::super::{CameraOptions, LookMode};
+use super::super::CameraHeight;
 use super::{playing, run_hall, Control, Editor, Player, Walk};
 use bevy::input::{
     keyboard::{Key, KeyCode, KeyboardFocusLost, KeyboardInput, NativeKey},
@@ -189,15 +189,12 @@ impl Preview {
         self.walk().view.image.as_ref().unwrap().0
     }
 
-    /// The picture without free-look: the walk's own pose, seen from the default lower camera.
+    /// The picture without free-look: the walk's own pose, seen from the default Low camera.
     fn unturned(&self) -> crate::preview::Pose {
         let walk = self.walk();
-        assert!(self.editor().play.lower_camera);
-        let shown = CameraOptions {
-            look_mode: LookMode::Off,
-            lower: true,
-        }
-        .render_pose(walk.pose, walk.compiled.dimensions());
+        let height = self.editor().play.camera_height;
+        assert_eq!(height, CameraHeight::Low);
+        let shown = height.view(walk.pose, walk.compiled.dimensions());
         assert!(shown.eye[1] < walk.pose.eye[1]);
         shown
     }
@@ -1472,4 +1469,44 @@ fn vertical_look_follows_the_same_eye_path_on_stairs_and_smooth_rises() {
         assert_eq!(p.node(), 2);
         assert!(p.walk().motion.is_none());
     }
+}
+
+#[test]
+fn setting_the_camera_height_leaves_the_walk_alone() {
+    let (_root, mut p) = launched();
+    let (node, pose) = (p.node(), p.walk().pose);
+    p.click("Preview");
+    p.step([]);
+    // The digits arrive with the click that opens the field, as on a slow frame.
+    let field = p.position("0.30");
+    p.pointer([
+        egui::Event::PointerMoved(field),
+        primary(field, true),
+        primary(field, false),
+        egui::Event::Text("0.5".into()),
+    ]);
+    p.step([]);
+    assert_eq!(p.editor().play.camera_height, CameraHeight::Custom(1.25));
+    // Up adjusts the number instead of stepping.
+    let events = [p.up(Pressed), p.up(Released)];
+    p.step(events);
+    p.step([]);
+    assert_eq!(p.editor().play.camera_height, CameraHeight::Custom(1.275));
+    assert_eq!((p.node(), p.walk().pose), (node, pose));
+    assert!((p.rendered().eye[1] - pose.eye[1] - (1.275 - 1.65)).abs() < 1e-9);
+
+    // A click outside closes the menu, and Up walks again with the height kept.
+    let outside = p.position("Pause") + egui::vec2(0., 60.);
+    p.pointer([
+        egui::Event::PointerMoved(outside),
+        primary(outside, true),
+        primary(outside, false),
+    ]);
+    p.step([]);
+    assert!(!egui::Popup::is_any_open(&preview_context(&mut p)));
+    let events = [p.up(Pressed), p.up(Released)];
+    p.step(events);
+    p.step([]);
+    assert_ne!(p.node(), node);
+    assert_eq!(p.editor().play.camera_height, CameraHeight::Custom(1.275));
 }
