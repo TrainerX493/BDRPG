@@ -1,0 +1,56 @@
+M1 focus loss pauses again
+    ->
+    preview::panel::tests::native::a_key_down_since_before_focus_returned_waits_for_a_fresh_press
+    preview::panel::tests::native::a_remapped_hold_needs_a_fresh_press_after_an_interruption
+    preview::panel::tests::native::focus_loss_ends_a_look_without_pausing_or_restarting_it
+    preview::panel::tests::native::focus_loss_keeps_playing_and_lets_go_of_the_held_key
+    preview::panel::tests::native::looking_needs_a_fresh_press_inside_preview_after_each_interruption
+M2 focus loss lets go of nothing
+    ->
+    preview::panel::tests::native::focus_loss_keeps_playing_and_lets_go_of_the_held_key
+M3 the wall nudge outlives focus
+    ->
+    preview::panel::tests::native::focus_loss_keeps_playing_and_lets_go_of_the_held_key
+    preview::panel::tests::wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step
+M4 Reload keeps the pause
+    ->
+    preview::panel::tests::reload_carries_the_walk_to_the_edited_map_without_touching_the_project
+M5 a refused Reload pauses
+    ->
+    preview::panel::tests::a_refused_reload_keeps_the_walk_playing_and_teleport_recovers
+    preview::panel::tests::a_refused_reload_leaves_a_step_in_flight_playing_or_paused
+    preview::panel::tests::reload_refuses_a_tile_with_no_room_to_stand
+M6 a refused Reload plays a paused walk
+    ->
+    preview::panel::tests::a_refused_reload_keeps_the_walk_playing_and_teleport_recovers
+    preview::panel::tests::a_refused_reload_leaves_a_step_in_flight_playing_or_paused
+M7 a refused Reload drops its reason
+    ->
+    preview::panel::tests::a_further_edit_replaces_a_refusal_with_the_plain_offer
+    preview::panel::tests::a_refused_reload_gives_way_in_a_crowded_status_bar
+    preview::panel::tests::a_refused_reload_keeps_the_walk_playing_and_teleport_recovers
+    preview::panel::tests::a_refused_reload_leaves_a_step_in_flight_playing_or_paused
+    preview::panel::tests::a_refused_reload_leaves_the_message_and_verdict_their_room
+    preview::panel::tests::reload_refuses_a_tile_with_no_room_to_stand
+    preview::panel::tests::the_recovery_advice_fits_a_tile_space_removed_by_undo
+M8 a click in the view does nothing
+    ->
+    preview::panel::tests::native::a_tap_on_the_paused_view_resumes
+    preview::panel::tests::native::an_interrupted_press_on_the_paused_view_does_not_resume
+    preview::panel::tests::native::clicking_the_paused_view_resumes_a_step_where_it_froze
+    preview::panel::tests::native::only_a_plain_click_inside_the_paused_view_resumes
+M9 Ctrl+click resumes
+    ->
+    preview::panel::tests::native::only_a_plain_click_inside_the_paused_view_resumes
+M10 the click that closes a menu resumes
+    ->
+    preview::panel::tests::native::an_interrupted_press_on_the_paused_view_does_not_resume
+M11 no hint on the paused view
+    ->
+    preview::panel::tests::native::the_paused_view_says_it_can_be_clicked
+M12 a key down since before focus counts as a press
+    ->
+    preview::panel::tests::native::a_key_down_since_before_focus_returned_waits_for_a_fresh_press
+M13 that key never counts again
+    ->
+    preview::panel::tests::native::a_key_down_since_before_focus_returned_waits_for_a_fresh_press

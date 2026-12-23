@@ -1,0 +1,6 @@
+0-ready                          playing #10 East
+1-away                           playing #20 East
+2-back-up-still-held             playing #20 East
+3-fresh-press                    playing #30 East
+4-back-down-let-go-while-away    playing #20 East
+5-fresh-press                    playing #10 East
