@@ -1,5 +1,5 @@
 //! One transient player on its own copy of a compiled revision. Only the camera interpolates.
-//! Map edits never move the player: Reload carries the walk to the edited revision.
+//! Map edits never move the player: Reload carries the walk to the edited revision and plays it.
 mod camera_height;
 mod look_preferences;
 
@@ -299,11 +299,28 @@ impl Look {
             ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
         } else {
             let response = response.on_hover_cursor(egui::CursorIcon::Grab);
-            let mut hint = egui::Tooltip::for_enabled(&response);
-            hint.popup = hint.popup.align(egui::RectAlign::LEFT);
-            hint.show(|ui| ui.label("Drag to look around.\nRelease to face forward."));
+            beside(&response, "Drag to look around.\nRelease to face forward.");
         }
     }
+}
+
+// A hint to the left of the picture, so it never covers the view.
+fn beside(picture: &egui::Response, text: &str) {
+    let mut hint = egui::Tooltip::for_enabled(picture);
+    hint.popup = hint.popup.align(egui::RectAlign::LEFT);
+    hint.show(|ui| ui.label(text));
+}
+
+// The paused picture resumes the walk on a click. It takes no keyboard focus: Resume does.
+fn paused_view() -> egui::Id {
+    egui::Id::new("preview_paused_view")
+}
+
+fn ctrl_click(input: &egui::InputState) -> bool {
+    input.events.iter().any(|event| {
+        matches!(event, egui::Event::PointerButton { modifiers, .. }
+            if modifiers.ctrl || modifiers.command)
+    })
 }
 
 fn look_offsets(mode: LookMode, size: egui::Vec2, delta: egui::Vec2) -> (f64, f64) {
@@ -385,13 +402,18 @@ impl Walk {
 
     fn set_paused(&mut self, paused: bool) {
         self.paused = paused;
+        self.release_inputs();
+        if let Some(motion) = &mut self.motion {
+            motion.last_time = None;
+        }
+    }
+
+    // Let go of every held input and its cue without pausing. A step or turn under way finishes.
+    fn release_inputs(&mut self) {
         self.paused_press = None;
         self.look = Look::default();
         self.held = None;
         self.bump = None;
-        if let Some(motion) = &mut self.motion {
-            motion.last_time = None;
-        }
     }
 
     // A walk lives on one map. Edits to it leave the walk on its own revision.
@@ -414,24 +436,16 @@ impl Walk {
             .map(|(_, _, reason)| reason.as_str())
     }
 
-    // Carry the player, facing and pause state to the open revision, landing a step or
-    // turn at its committed destination because its route may be gone. Otherwise pause
-    // on the walk's own revision, where the step can still finish, and explain why.
+    // Carry the player and facing to the open revision and play, landing a step or turn at
+    // its committed destination because its route may be gone. Otherwise leave the walk as
+    // it is on its own revision, playing or paused, and explain why.
     fn reload(&mut self, session: &Session) {
         if !self.outdated(session) {
             return;
         }
         match reload_target(session, self.player) {
-            Ok(player) => {
-                let paused = self.paused;
-                *self = Self {
-                    paused,
-                    ..Self::start(session, player)
-                };
-            }
+            Ok(player) => *self = Self::start(session, player),
             Err(reason) => {
-                self.set_paused(true);
-                self.blocked = None;
                 self.reload_refused = Some((session.revision(), self.player.node, reason));
             }
         }
@@ -629,8 +643,12 @@ impl Walk {
                 ui.add_enabled(allowed && target.is_ok(), Button::new("Teleport"))
             })
             .inner;
+        // The picture as the user last saw it: it is drawn below these buttons, later this frame.
+        let view = ui.ctx().read_response(paused_view());
+        let view = view.filter(|_| allowed && !ui.input(ctrl_click));
         let mut buttons = vec![&stop, &resume, &button];
         buttons.extend(reload);
+        buttons.extend(&view);
         let command = self.paused_click(
             &buttons,
             allowed && pointer.cancelled_primary,
@@ -665,7 +683,7 @@ impl Walk {
             }
         };
         PausedCommand {
-            resume: command == Some(resume.id),
+            resume: command.is_some_and(|id| id == resume.id || id == paused_view()),
             stop: command == Some(stop.id),
             reload: command.is_some() && command == reload.map(|r| r.id),
             hint,
@@ -709,6 +727,11 @@ impl Walk {
                 let rect = self.view.show(ui, &self.compiled, camera, pitch, size);
                 if allow_look {
                     self.look.show(ui, rect);
+                } else if self.paused {
+                    let view = ui
+                        .interact(rect, paused_view(), egui::Sense::CLICK)
+                        .on_hover_cursor(egui::CursorIcon::PointingHand);
+                    beside(&view, "Click to resume.");
                 }
             });
         }
@@ -849,6 +872,13 @@ impl Playback {
     pub(crate) fn pause(&mut self) {
         if let Some(walk) = &mut self.walk {
             walk.set_paused(true);
+        }
+    }
+
+    /// The window lost focus: the walk plays on, but no key or button still counts as held.
+    pub(crate) fn release_inputs(&mut self) {
+        if let Some(walk) = &mut self.walk {
+            walk.release_inputs();
         }
     }
 
@@ -1027,7 +1057,7 @@ fn reload_row(ui: &mut Ui, walk: &Walk, session: &Session) -> egui::Response {
 
 // How to get out of a refused Reload, shown when hovering its reason in the status bar.
 pub(crate) const RECOVERY: &str = "Undo or Redo back to the map you're walking, \
-                        Teleport to another Tile Space or Stop.";
+                        Pause and Teleport to another Tile Space, or Stop.";
 
 fn reload_target(session: &Session, mut player: Player) -> Result<Player, String> {
     // Defensive: Play refuses such maps and no editor edit adds a custom surface today.
