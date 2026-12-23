@@ -913,17 +913,7 @@ impl Playback {
             }
             Err(refusal) => {
                 walk.blocked = Some(refusal.reason);
-                let toward = refusal.wall.or_else(|| {
-                    if !refusal.attempted_step {
-                        return None;
-                    }
-                    match control {
-                        Control::Forward | Control::Run => Some(from.facing),
-                        Control::Back => Some(from.facing.opposite()),
-                        Control::Left | Control::Right => None,
-                    }
-                });
-                walk.bump = toward.map(|toward| Bump {
+                walk.bump = refusal.toward.map(|toward| Bump {
                     toward,
                     interval: STEP / speed,
                     started: None,
