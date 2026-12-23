@@ -14,7 +14,9 @@
 
 **Update:** `4077362` merged master with #338 (repeated bumps). The one conflict was two neighboring rows of the decision register.
 
-**Fixed after R2 (`db903e4`):** at UI scale 1.5 the menu title's hint had no room beside the menu and still covered Low and High (R2-1). It now wraps. A test covers it in the whole workspace, and the evidence in all four windows. A Low fix needs no further review.
+**Fixed after R2 (`db903e4`):** at UI scale 1.5 the menu title's hint had no room beside the menu and still covered Low and High (R2-1). It now wraps. A test covers it in the whole workspace, and the evidence in all four windows.
+
+**Update:** `55bf942` merged master with #341 (Preview playback), with one conflict in the header of `panel.rs`. There a click in the paused view resumes the walk, and so did the click that closes the camera menu when press and release arrived in one update. `e4d83ac` fixes that, with a test. Checks, captures and breakages were rerun at `e4d83ac` against `master c6ebcca`.
 
 **Open, for the owner:** try the control and approve a numerical height in both units. #335 stays open for that, and #336 (scaling) waits for it.
 
