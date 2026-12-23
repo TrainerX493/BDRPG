@@ -1,0 +1,25 @@
+{"ms": 2665861, "event": "start", "program": "sway"}
+{"ms": 2665921, "event": "start", "program": "editor-after"}
+{"ms": 2667799, "event": "click", "point": "outliner", "at": [100, 61]}
+{"ms": 2668808, "event": "click", "point": "tile", "at": [75, 143]}
+{"ms": 2670558, "event": "capture", "name": "0-stopped", "sha256": "d94b734e78d2f5535cf4402a28ff97dfc1c376ab84b85510c029e356f906e842"}
+{"ms": 2670566, "event": "key", "key": "Space", "ctrl": false, "shift": false}
+{"ms": 2671864, "event": "capture", "name": "1-play", "sha256": "0c117ebe06a03ba6e036ff340d02f7cc1ad11a86696fd8b36865508167536b32"}
+{"ms": 2671873, "event": "key", "key": "Space", "ctrl": false, "shift": false}
+{"ms": 2672972, "event": "capture", "name": "2-pause", "sha256": "69957827378cd9461f8a2b645d4b6c877775e06cc5bb57ae9888d102e24c4ae7"}
+{"ms": 2672981, "event": "key", "key": "T", "ctrl": false, "shift": false}
+{"ms": 2674214, "event": "capture", "name": "3-teleport", "sha256": "0af83092cbd5fd60b4b5dc2fa6c5d98829fab5478cbcaac3a0ff215d22d184d7"}
+{"ms": 2674222, "event": "key", "key": "Space", "ctrl": false, "shift": false}
+{"ms": 2675319, "event": "capture", "name": "4-resume", "sha256": "526130f23f5897f897935e681e1dc3af4abdd108323d3c8250e343b382943106"}
+{"ms": 2675327, "event": "key", "key": "F", "ctrl": true, "shift": false}
+{"ms": 2675902, "event": "click", "point": "hole", "at": [608, 395]}
+{"ms": 2677698, "event": "capture", "name": "5-edited", "sha256": "9d51060473d11e48ac03918a9eda97e5ff446d5335b09f9b55bb0ec984483931"}
+{"ms": 2677707, "event": "key", "key": "R", "ctrl": false, "shift": false}
+{"ms": 2678790, "event": "capture", "name": "6-reload", "sha256": "6006ca7d414d40067c1287ca70ec3591645d7e6d0d3c72f96cc18689bebfcd7c"}
+{"ms": 2678798, "event": "key", "key": "K", "ctrl": false, "shift": false}
+{"ms": 2679899, "event": "capture", "name": "7-stop", "sha256": "f2c1acb1540d26b8466fb8a0232890d43fd2e498c3d6d6052695269e712de985"}
+{"ms": 2679908, "event": "key", "key": "Space", "ctrl": false, "shift": true}
+{"ms": 2681003, "event": "capture", "name": "8-play-here", "sha256": "6006ca7d414d40067c1287ca70ec3591645d7e6d0d3c72f96cc18689bebfcd7c"}
+{"ms": 2681011, "event": "key", "key": "K", "ctrl": false, "shift": false}
+{"ms": 2682119, "event": "capture", "name": "9-stop", "sha256": "f2c1acb1540d26b8466fb8a0232890d43fd2e498c3d6d6052695269e712de985"}
+{"ms": 2682128, "event": "saved project", "unchanged": true}

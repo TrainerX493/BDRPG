@@ -1,0 +1,20 @@
+CAUGHT - Play ignores whether a walk is on - a_row_too_narrow_for_its_keys_shows_them_on_hover, each_key_leaves_the_same_walk_as_its_button, one_key_can_play_pause_and_resume_but_nothing_else_is_shared, space_after_a_click_elsewhere_still_plays, stop_and_teleport_start_blank_and_take_a_key_from_the_dialog
+CAUGHT - Pause works while paused - a_row_too_narrow_for_its_keys_shows_them_on_hover, each_key_leaves_the_same_walk_as_its_button, one_key_can_play_pause_and_resume_but_nothing_else_is_shared, space_after_a_click_elsewhere_still_plays
+CAUGHT - Reload works on an unchanged map - r_turns_a_copy_being_placed_and_otherwise_reloads_an_edited_map
+CAUGHT - Teleport works while playing - a_disabled_or_missing_control_ignores_its_key
+CAUGHT - a hidden dock still takes keys - a_disabled_or_missing_control_ignores_its_key
+CAUGHT - an open menu still lets keys through - preview_keys_wait_for_text_fields_dialogs_menus_strokes_and_the_palette
+CAUGHT - a stroke still lets keys through - preview_keys_wait_for_text_fields_dialogs_menus_strokes_and_the_palette
+CAUGHT - the palette still lets keys through - preview_keys_wait_for_text_fields_dialogs_menus_strokes_and_the_palette
+CAUGHT - a batch keeps the first meaning of a shared key - a_row_too_narrow_for_its_keys_shows_them_on_hover, each_key_leaves_the_same_walk_as_its_button, one_key_can_play_pause_and_resume_but_nothing_else_is_shared, space_after_a_click_elsewhere_still_plays, stop_and_teleport_start_blank_and_take_a_key_from_the_dialog
+CAUGHT - R reloads while placing a copy - r_turns_a_copy_being_placed_and_otherwise_reloads_an_edited_map
+CAUGHT - R never reloads - each_key_leaves_the_same_walk_as_its_button, r_turns_a_copy_being_placed_and_otherwise_reloads_an_edited_map
+CAUGHT - any two Preview controls may share a key - one_key_can_play_pause_and_resume_but_nothing_else_is_shared, older_files_keep_keys_that_preview_controls_now_use_by_default
+CAUGHT - any action may be blank - one_key_can_play_pause_and_resume_but_nothing_else_is_shared
+CAUGHT - Backspace does nothing - rebinding_reload_moves_its_key_and_its_hint
+CAUGHT - the hint ignores the alternate key - rebinding_reload_moves_its_key_and_its_hint, older_files_keep_keys_that_preview_controls_now_use_by_default
+CAUGHT - keys always sit beside the buttons - a_row_too_narrow_for_its_keys_shows_them_on_hover
+CAUGHT - no hover hint in a narrow row - a_row_too_narrow_for_its_keys_shows_them_on_hover
+CAUGHT - Play here's default key is Space - a_row_too_narrow_for_its_keys_shows_them_on_hover, each_key_leaves_the_same_walk_as_its_button, older_files_keep_keys_that_preview_controls_now_use_by_default, preview_controls_start_with_the_owners_keys_and_leave_movement_its_own
+CAUGHT - a new default rejects an older file - older_files_keep_keys_that_preview_controls_now_use_by_default
+missed: 0
