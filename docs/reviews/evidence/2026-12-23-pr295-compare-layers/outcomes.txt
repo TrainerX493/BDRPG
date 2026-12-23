@@ -1,0 +1,84 @@
+1280x720@1-erase-after: passed
+    "the closing click changed the map view": false,
+    "the closing click changed the status bar": false,
+    "the next click changed the map view": true,
+    "project.json is unchanged": true
+1280x720@1-erase-before: passed
+    "the closing click changed the map view": true,
+    "the closing click changed the status bar": true,
+    "the next click changed the map view": true,
+    "project.json is unchanged": true
+1280x720@1-paint-after: passed
+    "the closing click changed the map view": false,
+    "the closing click changed the status bar": false,
+    "the next click changed the map view": true,
+    "project.json is unchanged": true
+1280x720@1-paint-before: passed
+    "the closing click changed the map view": true,
+    "the closing click changed the status bar": true,
+    "the next click changed the map view": true,
+    "project.json is unchanged": true
+1280x720@1-select-after: passed
+    "the closing click changed the map view": false,
+    "the closing click changed the status bar": false,
+    "the next click changed the map view": true,
+    "the status bar still says Revision 0 and Saved": true,
+    "project.json is unchanged": true
+1280x720@1-select-before: passed
+    "the closing click changed the map view": true,
+    "the closing click changed the status bar": false,
+    "the next click changed the map view": true,
+    "the status bar still says Revision 0 and Saved": true,
+    "project.json is unchanged": true
+1280x720@1-settings-after: passed
+    "the menu is open after choosing Reference band": true,
+    "the menu is open after two more changes": true,
+    "the menu is open after Esc": false,
+    "the status bar still says Revision 0 and Saved": true,
+    "project.json is unchanged": true
+1280x720@1-settings-before: passed
+    "the menu is open after choosing Reference band": false,
+    "the status bar still says Revision 0 and Saved": true,
+    "project.json is unchanged": true
+1366x768@1.5-erase-after: passed
+    "the closing click changed the map view": false,
+    "the closing click changed the status bar": false,
+    "the next click changed the map view": true,
+    "project.json is unchanged": true
+1366x768@1.5-erase-before: passed
+    "the closing click changed the map view": true,
+    "the closing click changed the status bar": true,
+    "the next click changed the map view": true,
+    "project.json is unchanged": true
+1366x768@1.5-paint-after: passed
+    "the closing click changed the map view": false,
+    "the closing click changed the status bar": false,
+    "the next click changed the map view": true,
+    "project.json is unchanged": true
+1366x768@1.5-paint-before: passed
+    "the closing click changed the map view": true,
+    "the closing click changed the status bar": true,
+    "the next click changed the map view": true,
+    "project.json is unchanged": true
+1366x768@1.5-select-after: passed
+    "the closing click changed the map view": false,
+    "the closing click changed the status bar": false,
+    "the next click changed the map view": true,
+    "the status bar still says Revision 0 and Saved": true,
+    "project.json is unchanged": true
+1366x768@1.5-select-before: passed
+    "the closing click changed the map view": true,
+    "the closing click changed the status bar": false,
+    "the next click changed the map view": true,
+    "the status bar still says Revision 0 and Saved": true,
+    "project.json is unchanged": true
+1366x768@1.5-settings-after: passed
+    "the menu is open after choosing Reference band": true,
+    "the menu is open after two more changes": true,
+    "the menu is open after Esc": false,
+    "the status bar still says Revision 0 and Saved": true,
+    "project.json is unchanged": true
+1366x768@1.5-settings-before: passed
+    "the menu is open after choosing Reference band": false,
+    "the status bar still says Revision 0 and Saved": true,
+    "project.json is unchanged": true

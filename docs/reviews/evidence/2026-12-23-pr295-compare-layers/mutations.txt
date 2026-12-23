@@ -1,0 +1,18 @@
+M1 every click inside closes the menu, as before
+    ->
+    workspace::tests::compare::comparison_number_keys_step_by_one_cell_tick_or_band
+    workspace::tests::compare::comparison_settings_never_touch_revisions_history_or_saved_files
+M2 no click closes the menu
+    ->
+    workspace::tests::compare::comparison_settings_never_touch_revisions_history_or_saved_files
+    workspace::tests::compare::the_click_that_closes_layers_leaves_the_map_alone
+M3 the closing click still reaches the map
+    ->
+    workspace::tests::compare::the_click_that_closes_layers_leaves_the_map_alone
+M4 the bar says the menu is never open
+    ->
+    workspace::tests::compare::the_click_that_closes_layers_leaves_the_map_alone
+M5 the map takes no clicks while comparing
+    ->
+    workspace::tests::compare::the_click_that_closes_layers_leaves_the_map_alone
+    workspace::tests::compare::the_reference_takes_no_part_in_painting_erasing_filling_walls_or_picking
