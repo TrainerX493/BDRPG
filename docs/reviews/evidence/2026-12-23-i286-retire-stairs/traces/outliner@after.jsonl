@@ -1,0 +1,4 @@
+{"ms": 3018660, "event": "capture", "name": "0-start", "sha256": "e95476f95d90fd9d85b176271d008a6456e293a53a324ae9dccf89bfe14e77b9"}
+{"ms": 3018667, "event": "click", "at": [101, 61], "button": "left"}
+{"ms": 3019204, "event": "wheel", "at": [100, 190], "steps": 300, "modifier": null}
+{"ms": 3019740, "event": "capture", "name": "1-outliner", "sha256": "15e1e1a39b2b332d551d87fb15b54992e74d13fa0e738711c74bfa1a3e78f63b"}

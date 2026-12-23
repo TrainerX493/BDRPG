@@ -1,0 +1,3 @@
+{"ms": 3048628, "event": "capture", "name": "0-start", "sha256": "24dafcc6d91fb2898eee0f5453ad5a93ccc41576a7fd87cd49998f8e2e0bbd15"}
+{"ms": 3048646, "event": "key", "key": "Ctrl+Shift+S"}
+{"ms": 3050303, "event": "capture", "name": "1-answer", "sha256": "5088581fd398a7f5a80443ae02eb29634101ad5a6f19db3ad7323a7f44517cd1"}
