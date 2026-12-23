@@ -1,0 +1,4 @@
+Linux 6.18.44-fc-v4990 x86_64
+sway version 1.9
+Python 3.13.18
+rustc 1.100.1 (20ddd0171 2026-11-25)

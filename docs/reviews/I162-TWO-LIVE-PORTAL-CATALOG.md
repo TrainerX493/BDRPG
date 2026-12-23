@@ -1,0 +1,13 @@
+# #162 — two simultaneously present full-width Portal IDs
+
+Unsigned finite pure-model regression. The [scope and source package](../../verification/portal-catalog-162/README.md) specifies six independent requests on the same supplied two-row catalog contents in each order. Both stored IDs share low 32 bits (19); exact lookup routes 19 from Tile 23 to 7 and 2^32+19 from Tile 23 to 61. The similarly shaped third requested ID 2^33+19 is absent from the two rows; its full typed MissingLink retains Tile 23. Neither row order changes the expected complete selected payload or returned state.
+
+The existing [signed PW1-H and PW1-M](https://github.com/TrainerX493/BDRPG/blob/f52f1244e48232d0cbdcd8c55d87e90cebb65475/verification/portal-walk-162/laws/SPEC.md) cover a single authored Portal in their snapshot; their declarations, definitions and lock hashes remain unchanged. The [Rust two-live-link test](../../tests/portal_link_identity.rs) names the same two live IDs and destinations on a real compiled synthetic map; its separate missing-ID test has one stored link. Those are separate observations, not established Rust/model correspondence.
+
+## Reviewed evidence
+
+The exact declaration source/scope received independent review, followed by mathematical proof-source/control review and independent execution. Both stock frontend, verdict, emission/inventory and direct checker paths passed. Both emitted books match at 103,019 bytes, SHA-256 `4b46aa5369f8f043028dbd8de685a4a5e402209f14218be63b42f0bc345c6669`, 177 unique definitions and all six exact full Type/body roots. The [receipt record](../../verification/portal-catalog-162/REPLAY-RECEIPTS.json) binds the actual checked tree, both source manifests, pinned checker and all six roots plus actual author and independent result hashes.
+
+Two independently repeated source controls rejected the first named closed equality, not at parsing or resource limits: omitting the second row's lookup produced the exact high-key MissingLink retaining Tile 23; comparing without the fixture's two distinguishing high bits produced the complete wrong low-key row, Landed Tile 7. Both differed from the required full high-key Portal row, Landed Tile 61 at `low_first_ask_high`. Later mutant roots were not separately reached; no direct invalid proof-body control is asserted. No existing signed source or lock changed.
+
+The delivered proof closure remains the tested source closure; the delivery base changed from `bc57981` to `240d6ac` only in the unrelated formal evidence index. No new Verify gate or proof replay is installed. This does not establish arbitrary catalogs, compilation, physical support/clearance, persistence, Rust or editor behavior or close #162.

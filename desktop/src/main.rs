@@ -5,6 +5,7 @@ mod compare;
 mod diagnoses;
 mod dialogs;
 mod elevation;
+mod focus_keys;
 mod folder_picker;
 mod input;
 mod inspect;
@@ -302,6 +303,8 @@ struct Editor {
     inventory: Option<workspace::Inventory>,
     renaming: Option<Rename>,
     number_fields: Vec<egui::Id>,
+    /// Keeps the Map View options bar at its tallest brush's height.
+    options_bar: workspace::OptionsBar,
     opening_keys: Option<shortcuts::OpeningKeys>,
     pressed_keys: Option<(egui::Id, Vec<egui::Event>)>,
     lost_press: Option<f64>,
@@ -317,6 +320,13 @@ struct Rename {
 }
 
 impl Editor {
+    /// The object selected in Outliner, which Play here and Teleport use.
+    fn inspected(&self) -> Option<inspect::Target> {
+        self.inventory
+            .as_ref()
+            .and_then(|_| self.canvas.inspection.current(&self.session))
+    }
+
     fn new(
         session: Session,
         keymap: Keymap,
@@ -344,6 +354,7 @@ impl Editor {
             prompt_press: None,
             renaming: None,
             number_fields: Vec::new(),
+            options_bar: workspace::OptionsBar::default(),
             opening_keys: None,
             pressed_keys: None,
             lost_press: None,
@@ -493,7 +504,7 @@ fn main() -> ExitCode {
     if let Some(job) = capture {
         capture::install(&mut app, job);
     } else {
-        app.add_plugins(input::plugin)
+        app.add_plugins((input::plugin, focus_keys::plugin))
             .add_systems(Update, (redraw_after_resize, guard_close));
     }
     if app.run().is_success() {
@@ -659,7 +670,7 @@ fn settle(ctx: &egui::Context, editor: &mut Editor, interrupted: bool) {
         editor.canvas.blocked_map_press_pass = Some(ctx.cumulative_pass_nr());
     }
     if interrupted {
-        editor.play.pause();
+        editor.play.release_inputs();
     }
     if interrupted || editor.dialog.is_some() {
         editor.canvas.close_palette();

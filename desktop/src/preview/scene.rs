@@ -69,16 +69,6 @@ pub(super) fn render_look(
         }),
     };
 
-    for plan in map.boundaries() {
-        let material = match plan.boundary.kind {
-            BoundaryKind::Wall => Material::Wall(WALL),
-            BoundaryKind::Door => Material::Other(DOOR),
-            BoundaryKind::Opening => continue,
-        };
-        for &block in &plan.blocks {
-            frame.project(block, material, None);
-        }
-    }
     let flights: Vec<_> = map
         .links()
         .range(LinkId::Transition(TransitionId(0))..)
@@ -87,32 +77,28 @@ pub(super) fn render_look(
             LinkId::Neighbor(..) => None,
         })
         .collect();
-    for contact in grade_walls::authored_contacts(map, &flights)
-        .into_iter()
-        .filter(|contact| contact.visible_from(eye))
-    {
-        frame.project(
-            contact.face.bounds,
-            Material::Wall(WALL),
-            Some(Profile::Contact(contact.face.floor)),
-        );
+    // The longest ray, at a corner of the image, sets how far a wall can be drawn.
+    let corner = size.map(|n| n as f64 / (2. * focal));
+    let reach = far * (1. + corner[0].powi(2) + corner[1].powi(2)).sqrt();
+    let slopes = grade_walls::slopes(map, &flights, eye, reach);
+    for plan in map.boundaries() {
+        let material = match plan.boundary.kind {
+            BoundaryKind::Wall => Material::Wall(WALL),
+            BoundaryKind::Door => Material::Other(DOOR),
+            BoundaryKind::Opening => continue,
+        };
+        grade_walls::draw(map, &slopes, plan.edge, &plan.blocks, |block, profile| {
+            frame.project(block, material, profile);
+        });
     }
-    let trims = grade_walls::trims(map, &flights);
-    for (edge, &block) in map.generated_walls() {
-        if let Some(trim) = trims.get(edge) {
-            for &(block, plane) in &trim.parts {
-                frame.project(block, Material::Wall(EXTERIOR), plane.map(Profile::Crest));
-            }
-            if let Some(contact) = trim.contact.filter(|face| face.visible_from(eye)) {
-                frame.project(
-                    contact.bounds,
-                    Material::Wall(EXTERIOR),
-                    Some(Profile::Contact(contact.floor)),
-                );
-            }
-        } else {
-            frame.project(block, Material::Wall(EXTERIOR), None);
-        }
+    for (&edge, block) in map.generated_walls() {
+        grade_walls::draw(
+            map,
+            &slopes,
+            edge,
+            std::slice::from_ref(block),
+            |block, profile| frame.project(block, Material::Wall(EXTERIOR), profile),
+        );
     }
     for flight in flights {
         frame.flight(flight);
@@ -221,10 +207,49 @@ impl Plane {
 enum Profile {
     /// A real, two-sided floor with no vertical faces.
     Surface(Plane, FloorColors),
-    /// Render-only cap on a generated rectangular wall.
-    Crest(Plane),
-    /// Zero-thickness inside finish, clipped at the actual floor.
-    Contact(Plane),
+    /// A wall or door part between a sloped foot and a sloped top.
+    Wall { foot: Plane, crest: Plane },
+}
+
+/// The planes of a sloped wall part relative to one eye.
+#[derive(Clone, Copy)]
+struct WallCut {
+    axis: usize,
+    foot: [f64; 2],
+    crest: [f64; 2],
+}
+
+impl WallCut {
+    fn new(foot: Plane, crest: Plane, eye: [f64; 3]) -> Self {
+        let at_eye = |plane: Plane| [plane.height_at(eye[plane.axis]) - eye[1], plane.grade];
+        Self {
+            axis: foot.axis,
+            foot: at_eye(foot),
+            crest: at_eye(crest),
+        }
+    }
+
+    /// First hit on a ray inside the wall's plan outline from enter to exit.
+    /// up and along are the ray's rise and its travel along the wall per unit.
+    fn hit(self, enter: f64, exit: f64, up: f64, along: f64) -> Option<(f64, Face)> {
+        let foot = |at: f64| (up - along * self.foot[1]) * at - self.foot[0];
+        let crest = |at: f64| self.crest[0] - (up - along * self.crest[1]) * at;
+        let (mut near, mut face) = (enter, Face::Vertical);
+        if foot(near) < 0. {
+            near = self.foot[0] / (up - along * self.foot[1]);
+            face = Face::Bottom;
+        }
+        if crest(near) < 0. {
+            near = self.crest[0] / (up - along * self.crest[1]);
+            // A ray that enters through the top must still be above the foot.
+            if foot(near) < 0. {
+                return None;
+            }
+            face = Face::Top;
+        }
+        // A ray moving away from a plane would only have met it behind enter.
+        (enter..=exit).contains(&near).then_some((near, face))
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -308,6 +333,10 @@ impl Frame {
         let side = self.cos * cx + self.sin * cz;
         let radius = self.cos.abs() * rx + self.sin.abs() * rz;
         let underside = color.lerp_to_gamma(VOID, 0.55);
+        let cut = match profile {
+            Some(Profile::Wall { foot, crest }) => Some(WallCut::new(foot, crest, self.eye)),
+            _ => None,
+        };
         let (plane, cap) = if low >= 0.0 {
             (low, Face::Bottom)
         } else {
@@ -328,23 +357,17 @@ impl Frame {
             if !visible {
                 continue;
             }
-            let incline = profile.map(|profile| {
-                let plane = match profile {
-                    Profile::Surface(plane, _)
-                    | Profile::Crest(plane)
-                    | Profile::Contact(plane) => plane,
-                };
-                let direction = if plane.axis == 0 { dx } else { dz };
-                (
-                    profile,
-                    plane.height_at(self.eye[plane.axis]) - y,
-                    direction * plane.grade,
-                )
-            });
-            let x_face = match profile {
-                Some(Profile::Contact(floor)) => floor.axis == 2,
-                _ => nx > nz,
+            let incline = match profile {
+                Some(Profile::Surface(plane, _)) => {
+                    let direction = if plane.axis == 0 { dx } else { dz };
+                    Some((
+                        plane.height_at(self.eye[plane.axis]) - y,
+                        direction * plane.grade,
+                    ))
+                }
+                _ => None,
             };
+            let x_face = nx > nz;
             let face = if x_face {
                 color.lerp_to_gamma(VOID, 0.2)
             } else {
@@ -372,39 +395,30 @@ impl Frame {
                 }
                 let slope = (height as f64 * 0.5 - row as f64 - 0.5) / self.focal;
                 let hit = slope * enter;
-                let (distance, surface) = if let Some((profile, at_eye, grade)) = incline {
-                    let crest = matches!(profile, Profile::Crest(_));
-                    let top = at_eye + grade * enter;
-                    let (d, surface) = if matches!(profile, Profile::Contact(_)) {
-                        // At one depth, span already clips the shared upper edge.
-                        // Rechecking it in world space can drop the boundary row.
-                        if hit < top {
-                            continue;
-                        }
-                        (enter, Face::Vertical)
-                    } else if crest && hit < low && slope > 0.0 {
-                        (low / slope, Face::Bottom)
-                    } else if crest && enter > 0.0 && low < hit && hit < top {
-                        (enter, Face::Vertical)
-                    } else if slope != grade && (!crest || hit >= top) {
-                        // Solve against the same world plane along the entire run.
-                        // A coplanar ray doesn't hit an identifiable surface.
-                        let d = at_eye / (slope - grade);
-                        (
-                            d,
-                            if slope < grade {
-                                Face::Top
-                            } else {
-                                Face::Bottom
-                            },
-                        )
-                    } else {
+                let (distance, surface) = if let Some(cut) = cut {
+                    let along = if cut.axis == 0 { dx } else { dz };
+                    match cut.hit(enter, exit, slope, along) {
+                        Some(hit) => hit,
+                        None => continue,
+                    }
+                } else if let Some((at_eye, grade)) = incline {
+                    // Solve against the same world plane along the entire run.
+                    // A coplanar ray doesn't hit an identifiable surface.
+                    if slope == grade {
                         continue;
-                    };
+                    }
+                    let d = at_eye / (slope - grade);
                     if d <= 0.0 || !(enter..=exit).contains(&d) {
                         continue;
                     }
-                    (d, surface)
+                    (
+                        d,
+                        if slope < grade {
+                            Face::Top
+                        } else {
+                            Face::Bottom
+                        },
+                    )
                 } else if riser || (low < hit && hit < high) {
                     (enter, Face::Vertical)
                 } else {
@@ -580,7 +594,7 @@ mod tests {
     use super::*;
     use bdrpg::dungeon::{Boundary, BoundaryId, Dungeon, Edit, NodeId, Transition, TransitionKind};
     use bdrpg::metrics::Dimensions;
-    use bdrpg::spatial::{Cell, Elevation, Side};
+    use bdrpg::spatial::{Cell, Edge, Elevation, Side};
     use std::f64::consts::{FRAC_PI_2, FRAC_PI_4};
 
     fn at(x: i32, z: i32, tenths: i32) -> Cell {
@@ -1094,40 +1108,435 @@ mod tests {
         }
     }
 
+    /// Every sloped wall, however far away.
+    fn slopes(map: &CompiledMap, flights: &[&StairFlight]) -> grade_walls::Slopes {
+        grade_walls::slopes(map, flights, [0.; 3], f64::INFINITY)
+    }
+
+    type DrawnPart = (Block, Option<Profile>);
+
+    /// The parts Preview draws for one wall or door.
+    fn drawn(map: &CompiledMap, edge: Edge) -> Vec<DrawnPart> {
+        let flights: Vec<_> = (0..9)
+            .filter_map(|id| map.stair_flight(TransitionId(id)))
+            .collect();
+        let slopes = slopes(map, &flights);
+        let plan = map.boundaries().iter().find(|plan| plan.edge == edge);
+        let blocks = plan.map_or_else(
+            || std::slice::from_ref(&map.generated_walls()[&edge]),
+            |plan| &plan.blocks,
+        );
+        let mut parts = Vec::new();
+        grade_walls::draw(map, &slopes, edge, blocks, |block, profile| {
+            parts.push((block, profile));
+        });
+        parts
+    }
+
+    /// The drawn foot and top at a place along the wall.
+    fn foot_and_top(parts: &[DrawnPart], axis: usize, station: f64) -> [f64; 2] {
+        let (block, profile) = parts
+            .iter()
+            .find(|(block, _)| (block.min[axis]..=block.max[axis]).contains(&station))
+            .expect("the wall is unbroken");
+        match profile {
+            Some(Profile::Wall { foot, crest }) => {
+                let heights = [foot, crest].map(|plane| plane.height_at(station));
+                assert!(block.min[1] <= heights[0] + 1e-9 && heights[1] <= block.max[1] + 1e-9);
+                heights
+            }
+            _ => [block.min[1], block.max[1]],
+        }
+    }
+
+    /// The actual floor height on a tile's centerline, from the compiled ramps.
+    fn floor_height(map: &CompiledMap, id: NodeId, axis: usize, station: f64) -> f64 {
+        let level = map.dimensions().height(map.floors()[&id].level);
+        map.ramps()
+            .values()
+            .filter(|ramp| [ramp.from, ramp.to].contains(&id))
+            .filter(|ramp| (ramp.bounds.min[axis]..=ramp.bounds.max[axis]).contains(&station))
+            .map(|ramp| Plane::ramp(ramp).height_at(station))
+            .next()
+            .unwrap_or(level)
+    }
+
+    /// Nine places along a tile, from edge to edge.
+    fn stations(map: &CompiledMap, id: NodeId, axis: usize) -> [f64; 9] {
+        let cell = map.floors()[&id];
+        let start = f64::from(if axis == 0 { cell.x } else { cell.z });
+        std::array::from_fn(|i| (start + i as f64 / 8.) * map.dimensions().cell_meters())
+    }
+
+    fn close(a: [f64; 2], b: [f64; 2], what: &str) {
+        assert!(
+            (a[0] - b[0]).abs() < 1e-9 && (a[1] - b[1]).abs() < 1e-9,
+            "{what}: drawn {a:?}, expected {b:?}"
+        );
+    }
+
     #[test]
-    fn crest_trim_keeps_both_original_wall_widths_bases_and_flat_ends() {
+    fn ramp_walls_stand_on_the_floor_at_full_height_in_every_direction() {
+        for ascent in Side::ALL {
+            let (axis, _) = ascent_axis(ascent);
+            let flanks = if axis == 0 {
+                [Side::North, Side::South]
+            } else {
+                [Side::West, Side::East]
+            };
+            for authored in [false, true] {
+                // An equal climb, a steeper second rise, and a descent below zero.
+                for levels in [[0, 60, 120, 120], [0, 30, 100, 100], [-70, 0, 10, 10]] {
+                    let mut cell = at(0, 0, 0);
+                    let mut edits = vec![Edit::SetExteriorWalls(!authored)];
+                    for (i, tenths) in levels.into_iter().enumerate() {
+                        let id = NodeId(i as u64 + 1);
+                        cell.level = Elevation::from_tenths(tenths).unwrap();
+                        edits.push(Edit::Paint(id, cell));
+                        if authored {
+                            for (j, side) in flanks.into_iter().enumerate() {
+                                edits.push(wall(id, side, (2 * i + j + 1) as u64));
+                            }
+                        }
+                        if i < 2 {
+                            edits.push(Edit::SetSmoothUphill(id, true));
+                        }
+                        cell = cell.neighbor(ascent).unwrap();
+                    }
+                    let map = Dungeon::default().edited(&edits).unwrap().compile();
+                    assert_eq!(map.ramps().len(), 2);
+                    for id in (1..=4).map(NodeId) {
+                        for side in flanks {
+                            let parts = drawn(&map, map.floors()[&id].edge(side));
+                            for station in stations(&map, id, axis) {
+                                let floor = floor_height(&map, id, axis, station);
+                                close(
+                                    foot_and_top(&parts, axis, station),
+                                    [floor, floor + 3.],
+                                    &format!("{ascent:?} {levels:?} {id:?} {side:?} {station}"),
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_wall_between_two_floors_reaches_the_lower_and_clears_the_higher() {
+        // The middle of a climb, beside a landing at its height or a ramp going down.
+        let base = authored_ramp_flanks(true);
+        let edge = base.floors()[&NodeId(2)].edge(Side::East);
+        let landing = base
+            .edited(&[Edit::Paint(NodeId(5), at(1, -1, 60))])
+            .unwrap();
+        let opposite = landing
+            .edited(&[
+                Edit::Paint(NodeId(6), at(1, 0, 120)),
+                Edit::Paint(NodeId(7), at(1, -2, 0)),
+                Edit::SetSmoothUphill(NodeId(5), true),
+                Edit::SetSmoothUphill(NodeId(7), true),
+            ])
+            .unwrap();
+        for (map, ramps) in [(landing.compile(), 2), (opposite.compile(), 4)] {
+            assert_eq!(map.ramps().len(), ramps);
+            let parts = drawn(&map, edge);
+            for station in stations(&map, NodeId(2), 2) {
+                let [a, b] = [2, 5].map(|id| floor_height(&map, NodeId(id), 2, station));
+                close(
+                    foot_and_top(&parts, 2, station),
+                    [a.min(b), a.max(b) + 3.],
+                    &format!("{ramps} ramps at {station}"),
+                );
+            }
+        }
+        // A ramp leading away from the wall is level where the wall stands.
+        let away = landing
+            .edited(&[
+                Edit::Paint(NodeId(6), at(2, -1, 100)),
+                Edit::SetSmoothUphill(NodeId(5), true),
+            ])
+            .unwrap()
+            .compile();
+        assert_eq!(away.ramps().len(), 3);
+        let parts = drawn(&away, edge);
+        for station in stations(&away, NodeId(2), 2) {
+            let floor = floor_height(&away, NodeId(2), 2, station);
+            close(
+                foot_and_top(&parts, 2, station),
+                [floor.min(1.5), floor.max(1.5) + 3.],
+                "ramp leading away",
+            );
+        }
+        // A floor beside it at another level doesn't own the wall. Its top still
+        // follows the ramp, and its foot never rises off the old base.
+        let lower = base
+            .edited(&[Edit::Paint(NodeId(5), at(1, -1, -60))])
+            .unwrap()
+            .compile();
+        let parts = drawn(&lower, edge);
+        for station in stations(&lower, NodeId(2), 2) {
+            let floor = floor_height(&lower, NodeId(2), 2, station);
+            close(
+                foot_and_top(&parts, 2, station),
+                [floor.min(1.5), floor + 3.],
+                "lower floor beside",
+            );
+        }
+    }
+
+    #[test]
+    fn a_ramp_wall_never_newly_pierces_a_floor_above() {
+        // A gentler climb, so ramps can stack without joining each other.
+        let climb = |first: u64, tenths: i32| {
+            let mut edits = Vec::new();
+            for i in 0..3 {
+                let id = NodeId(first + i);
+                edits.push(Edit::Paint(id, at(0, -(i as i32), tenths + 30 * i as i32)));
+                if i < 2 {
+                    edits.push(Edit::SetSmoothUphill(id, true));
+                }
+            }
+            edits
+        };
+        let edge = at(0, -1, 30).edge(Side::East);
+        let top = |above: &[Edit], ramps| {
+            let mut edits = climb(1, 0);
+            edits.push(wall(NodeId(2), Side::East, 1));
+            edits.extend_from_slice(above);
+            let map = Dungeon::default().edited(&edits).unwrap().compile();
+            assert_eq!(map.ramps().len(), ramps);
+            let parts = drawn(&map, edge);
+            // The downhill and uphill ends. The level top is 3.75 m.
+            [0., -2.].map(|station| foot_and_top(&parts, 2, station)[1])
+        };
+        let (sloped, level) = ([3.375, 4.125], [3.375, 3.75]);
+        let floor = |x, tenths| [Edit::Paint(NodeId(9), at(x, -1, tenths))];
+        assert_eq!(top(&[], 2), sloped);
+        // A roof exactly on the level top, under the raised end, and inside the wall.
+        for tenths in [150, 160, 135] {
+            assert_eq!(top(&floor(0, tenths), 2), level, "roof at {tenths}");
+        }
+        assert_eq!(top(&floor(0, 170), 2), sloped, "clear roof");
+        assert_eq!(top(&floor(1, 150), 2), level, "roof beside");
+        // A terrace part way up the wall is no roof.
+        assert_eq!(top(&floor(1, 90), 2), sloped, "terrace beside");
+        // A parallel ramp exactly one wall height above leaves room for the slope.
+        assert_eq!(top(&climb(11, 120), 4), sloped, "parallel ramp above");
+    }
+
+    #[test]
+    fn a_ramp_wall_never_newly_pierces_a_ramp_crossing_above() {
+        // The lower ramp climbs north to 0.7. The level wall top is 3 m and its
+        // raised north end 3.875 m, beside the first tile.
+        let top = |upper: [(i32, i32); 2]| {
+            let low = if upper[0].1 < upper[1].1 { 11 } else { 12 };
+            let map = Dungeon::default()
+                .edited(&[
+                    Edit::Paint(NodeId(1), at(0, 0, 0)),
+                    Edit::Paint(NodeId(2), at(0, -1, 70)),
+                    Edit::SetSmoothUphill(NodeId(1), true),
+                    wall(NodeId(1), Side::East, 1),
+                    Edit::Paint(NodeId(11), at(upper[0].0, 0, upper[0].1)),
+                    Edit::Paint(NodeId(12), at(upper[1].0, 0, upper[1].1)),
+                    Edit::SetSmoothUphill(NodeId(low), true),
+                ])
+                .unwrap()
+                .compile();
+            assert_eq!(map.ramps().len(), 2);
+            let parts = drawn(&map, at(0, 0, 0).edge(Side::East));
+            foot_and_top(&parts, 2, 0.)[1]
+        };
+        // 3.125 m where it crosses the wall, though its own tile is at 4 m.
+        assert_eq!(top([(0, 160), (1, 90)]), 3., "falling away over the wall");
+        assert_eq!(top([(0, 141), (1, 161)]), 3., "climbing away over the wall");
+        // 3.9 m at the edge, but 3.8625 m over the near face of the wall.
+        assert_eq!(top([(0, 141), (1, 171)]), 3., "low side of the wall");
+        assert_eq!(top([(0, 200), (1, 130)]), 3.875, "clear crossing");
+    }
+
+    #[test]
+    fn a_crossing_ramp_beside_a_legacy_flight_is_still_a_roof() {
+        let id = TransitionId(1);
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), at(0, 0, 0)),
+                Edit::Paint(NodeId(2), at(0, -1, 70)),
+                Edit::SetSmoothUphill(NodeId(1), true),
+                wall(NodeId(1), Side::East, 1),
+                Edit::Paint(NodeId(3), at(0, 0, 160)),
+                Edit::Paint(NodeId(4), at(1, 0, 90)),
+                Edit::SetSmoothUphill(NodeId(4), true),
+                // Near the crossing ramp, but not the lower one.
+                Edit::Paint(NodeId(5), at(3, 0, 90)),
+                Edit::Paint(NodeId(6), at(3, -4, 210)),
+                Edit::AddTransition(Transition {
+                    id,
+                    from: NodeId(5),
+                    to: NodeId(6),
+                    kind: TransitionKind::Stair,
+                }),
+                Edit::SetStairRun(id, true),
+            ])
+            .unwrap()
+            .compile();
+        assert_eq!(map.ramps().len(), 2);
+        assert!(map.stair_flight(id).is_some());
+        let parts = drawn(&map, at(0, 0, 0).edge(Side::East));
+        assert_eq!(foot_and_top(&parts, 2, 0.)[1], 3.);
+    }
+
+    #[test]
+    fn a_roof_counts_on_the_side_that_covers_the_wall() {
+        let top = |high: i32, upper: [Cell; 2]| {
+            let low = if upper[0].level < upper[1].level {
+                11
+            } else {
+                12
+            };
+            let map = Dungeon::default()
+                .edited(&[
+                    Edit::Paint(NodeId(1), at(0, 0, 0)),
+                    Edit::Paint(NodeId(2), at(0, -1, high)),
+                    Edit::SetSmoothUphill(NodeId(1), true),
+                    wall(NodeId(1), Side::East, 1),
+                    Edit::Paint(NodeId(11), upper[0]),
+                    Edit::Paint(NodeId(12), upper[1]),
+                    Edit::SetSmoothUphill(NodeId(low), true),
+                ])
+                .unwrap()
+                .compile();
+            assert_eq!(map.ramps().len(), 2);
+            let parts = drawn(&map, at(0, 0, 0).edge(Side::East));
+            foot_and_top(&parts, 2, 0.)[1]
+        };
+        // A ramp falling across the wall, already just under its level top there.
+        assert_eq!(top(30, [at(0, 0, 140), at(1, 0, 90)]), 3.);
+        // A ramp beside the wall that starts under its top and climbs past it.
+        assert_eq!(top(70, [at(1, 0, 118), at(1, -1, 148)]), 3.);
+    }
+
+    #[test]
+    fn a_steeper_ramp_above_keeps_the_wall_top_level() {
+        // The floor above is 5 cm under the level top at the middle of the wall,
+        // then climbs faster than the top would.
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), at(0, 0, 0)),
+                Edit::Paint(NodeId(2), at(0, -1, 20)),
+                Edit::Paint(NodeId(3), at(0, 0, 118)),
+                Edit::Paint(NodeId(4), at(0, -1, 178)),
+                Edit::SetSmoothUphill(NodeId(1), true),
+                Edit::SetSmoothUphill(NodeId(3), true),
+                wall(NodeId(1), Side::East, 1),
+            ])
+            .unwrap()
+            .compile();
+        assert_eq!(map.ramps().len(), 2);
+        let parts = drawn(&map, at(0, 0, 0).edge(Side::East));
+        assert_eq!(foot_and_top(&parts, 2, 0.)[1], 3.);
+    }
+
+    #[test]
+    fn a_door_beside_a_ramp_keeps_its_doorway() {
+        let door = Edit::SetBoundary(
+            NodeId(2),
+            Side::East,
+            Boundary {
+                id: BoundaryId(2),
+                kind: BoundaryKind::Door,
+            },
+        );
+        // The top is 0.45 m lower at the jamb and 0.75 m lower at the tile's edge.
+        for (door_height_mm, low_top) in [(2200, 3.75), (2500, 3.75), (2560, 4.5), (2900, 4.5)] {
+            let map = authored_ramp_flanks(true)
+                .edited(&[
+                    door.clone(),
+                    Edit::SetDimensions(Dimensions {
+                        door_height_mm,
+                        ..Dimensions::default()
+                    }),
+                ])
+                .unwrap()
+                .compile();
+            let edge = map.floors()[&NodeId(2)].edge(Side::East);
+            let blocks = &map
+                .boundaries()
+                .iter()
+                .find(|plan| plan.edge == edge)
+                .unwrap()
+                .blocks;
+            let parts = drawn(&map, edge);
+            let head = 1.5 + f64::from(door_height_mm) / 1000.;
+            assert!((blocks[2].min[1] - head).abs() < 1e-9);
+            // Between the jambs nothing hangs below the level door head.
+            for (block, _) in &parts {
+                if block.min[2] >= blocks[2].min[2] - 1e-9
+                    && block.max[2] <= blocks[2].max[2] + 1e-9
+                {
+                    assert!((block.min[1] - head).abs() < 1e-9);
+                }
+            }
+            for station in [blocks[0].min[2], blocks[0].max[2] - 1e-6] {
+                let [foot, _] = foot_and_top(&parts, 2, station);
+                assert!((foot - floor_height(&map, NodeId(2), 2, station)).abs() < 1e-9);
+            }
+            // The slope would cut into a taller doorway, so that half stays level.
+            assert_eq!(foot_and_top(&parts, 2, 0.)[1], low_top);
+            assert_eq!(foot_and_top(&parts, 2, -2.)[1], 5.25);
+        }
+    }
+
+    #[test]
+    fn sloped_walls_look_the_same_through_a_barely_tilted_camera() {
+        // Level and tilted views use separate ray setups.
+        let map = authored_ramp_flanks(true).compile();
+        let size = [161, 121];
+        for (eye, yaw) in [
+            ([1., 1.65, 1.], 0.3),
+            ([1., 4.8, -3.], 2.8),
+            ([-3., 1.65, 1.], 1.9),
+            ([4., 6., -1.], -1.4),
+        ] {
+            let level = render_look(&map, eye, yaw, 0., size, size);
+            let tilted = render_look(&map, eye, yaw, 1e-9, size, size);
+            let differ = level
+                .pixels
+                .iter()
+                .zip(&tilted.pixels)
+                .filter(|(a, b)| (a.r()).abs_diff(b.r()) > 2)
+                .count();
+            // Rays through an exact edge may land on either side of it.
+            assert!(differ < 40, "{differ} pixels differ from {eye:?}");
+            assert!(level.pixels.iter().any(|&color| color != VOID));
+        }
+    }
+
+    #[test]
+    fn isolated_steps_keep_level_feet_under_a_straight_wall_top() {
         for smooth in [false, true] {
             let map = equal_rises(smooth, true).compile();
-            let trim = grade_walls::trims(&map, &[]);
-            assert_eq!(trim.len(), 6);
+            let slopes = slopes(&map, &[]);
+            assert_eq!(slopes.len(), 6);
             for (side, x_span) in [(Side::West, [-0.1, 0.1]), (Side::East, [1.9, 2.1])] {
                 for node in [NodeId(1), NodeId(2), NodeId(3)] {
                     let edge = map.floors()[&node].edge(side);
                     let physical = map.generated_walls()[&edge];
-                    let parts = &trim[&edge].parts;
-                    let (part, plane) = parts.last().unwrap();
-                    let plane = plane.unwrap();
-                    assert_eq!([part.min[0], part.max[0]], x_span);
-                    assert_eq!(part.min[1], physical.min[1]);
-                    assert_eq!(plane.axis, 2);
-                    assert!((plane.grade + 0.075).abs() < 1e-12);
-                    for station in [part.min[2], part.max[2]] {
-                        let top = plane.height_at(station);
-                        assert!((top - (3.075 - 0.075 * station)).abs() < 1e-12);
-                        assert!((top - physical.max[1]).abs() < 0.075 + 1e-12);
+                    let parts = drawn(&map, edge);
+                    assert_eq!(parts.len(), if node == NodeId(2) { 1 } else { 2 });
+                    for (part, _) in &parts {
+                        assert_eq!([part.min[0], part.max[0]], x_span);
                     }
-                    if node == NodeId(2) {
-                        assert_eq!(parts.len(), 1);
-                    } else {
-                        let (flat, cap) = parts[0];
-                        assert!(cap.is_none());
-                        assert_eq!(flat.max[1], physical.max[1]);
-                        let bounds = if node == NodeId(1) {
-                            [1.0, 2.0]
-                        } else {
-                            [-4.0, -3.0]
-                        };
-                        assert_eq!([flat.min[2], flat.max[2]], bounds);
+                    for station in stations(&map, node, 2) {
+                        // Level to the first center, 0.15 m per tile, then level again.
+                        let climb = 0.075 - 0.075 * station.clamp(-3., 1.);
+                        let foot = if smooth { climb } else { physical.min[1] };
+                        close(
+                            foot_and_top(&parts, 2, station),
+                            [foot, climb + 3.],
+                            &format!("smooth={smooth} {node:?} {station}"),
+                        );
                     }
                 }
             }
@@ -1196,7 +1605,7 @@ mod tests {
     }
 
     #[test]
-    fn inside_faces_meet_the_true_plane_without_closing_exterior_or_underpass_air() {
+    fn both_wall_faces_meet_the_ramp_and_leave_the_air_below_it_open() {
         let base = equal_rises(true, true);
         let map = base.compile();
         let prefix =
@@ -1209,63 +1618,39 @@ mod tests {
                 assert_ne!(prefix(&map, 1., gap, station, yaw), VOID);
                 assert_eq!(prefix(&map, 1., floor - 0.01, station, yaw), VOID);
             }
-            // Even the far interior face must not hide the original air from outside.
-            assert_eq!(prefix(&map, -1., gap, station, FRAC_PI_2), VOID);
-            assert_eq!(prefix(&map, 3., gap, station, -FRAC_PI_2), VOID);
+            // The same wall is solid down to the ramp from outside, too.
+            for (x, yaw) in [(-1., FRAC_PI_2), (3., -FRAC_PI_2)] {
+                assert_ne!(prefix(&map, x, gap, station, yaw), VOID);
+                assert_eq!(prefix(&map, x, floor - 0.01, station, yaw), VOID);
+            }
         }
-        for unchanged in [
-            equal_rises(false, true),
-            base.edited(&[Edit::SetSmoothUphill(NodeId(2), false)])
-                .unwrap(),
-            base.edited(&[Edit::Open(NodeId(2), Side::East)]).unwrap(),
-            base.edited(&[Edit::Paint(NodeId(6), Cell::new(0, 1, -12))])
-                .unwrap(),
+        // At 0.12 m, halfway up the old gap, looking west and then east.
+        for (changed, solid) in [
+            (equal_rises(false, true), [false, false]),
+            (
+                base.edited(&[Edit::SetSmoothUphill(NodeId(1), false)])
+                    .unwrap(),
+                [false, false],
+            ),
+            (
+                base.edited(&[Edit::SetSmoothUphill(NodeId(2), false)])
+                    .unwrap(),
+                [true, true],
+            ),
+            (
+                base.edited(&[Edit::Open(NodeId(2), Side::East)]).unwrap(),
+                [true, false],
+            ),
+            (
+                base.edited(&[Edit::Paint(NodeId(6), Cell::new(0, 1, -12))])
+                    .unwrap(),
+                [true, true],
+            ),
         ] {
-            let map = unchanged.compile();
-            for yaw in [-FRAC_PI_2, FRAC_PI_2] {
-                assert_eq!(prefix(&map, 1., 0.12, -0.05, yaw), VOID);
-            }
-        }
-    }
-
-    #[test]
-    fn contact_visibility_is_geometric_and_stable_while_walking_the_lane() {
-        let map = equal_rises(true, true).compile();
-        let trims = grade_walls::trims(&map, &[]);
-        let contacts: Vec<_> = trims.values().filter_map(|trim| trim.contact).collect();
-        assert_eq!(contacts.len(), 4);
-        let path = [5, 4, 1, 2, 3, 2, 1, 4, 5].map(NodeId);
-        for pair in path.windows(2) {
-            let route = map.walk_route(LinkId::Neighbor(pair[0], pair[1])).unwrap();
-            for segment in route.points().windows(2) {
-                for i in 0..=16 {
-                    let t = f64::from(i) / 16.0;
-                    let eye: [f64; 3] = std::array::from_fn(|axis| {
-                        segment[0][axis] + t * (segment[1][axis] - segment[0][axis])
-                    });
-                    // An eye 1 mm above support (and the ordinary eye) sees
-                    // matching faces throughout the approach and both joins.
-                    for height in [0.001, 1.65] {
-                        let mut raised = eye;
-                        raised[1] += height;
-                        // Turning has no effect on this position-only test.
-                        assert!(contacts.iter().all(|face| face.visible_from(raised)));
-                    }
-                }
-            }
-        }
-        for face in contacts {
-            let station = (face.bounds.min[2] + face.bounds.max[2]) / 2.0;
-            let ground = face.floor.height_at(station);
-            for (x, expected) in [
-                (0.09999, false),
-                (0.10001, true),
-                (1.89999, true),
-                (1.90001, false),
-            ] {
-                assert_eq!(face.visible_from([x, ground + 0.00001, station]), expected);
-            }
-            assert!(!face.visible_from([1., ground - 0.00001, station]));
+            let map = changed.compile();
+            let seen =
+                [-FRAC_PI_2, FRAC_PI_2].map(|yaw| prefix(&map, 1., 0.12, -0.05, yaw) != VOID);
+            assert_eq!(seen, solid);
         }
     }
 
@@ -1295,98 +1680,85 @@ mod tests {
     }
 
     #[test]
-    fn authored_ramp_contacts_fill_only_the_inside_gap_to_the_real_plane() {
+    fn painted_ramp_walls_leave_no_gap_from_inside_outside_or_a_tilted_view() {
         let map = authored_ramp_flanks(true).compile();
-        let contact = grade_walls::authored_contacts(&map, &[]);
-        assert_eq!(map.smooth_runs().len(), 1);
-        assert_eq!(contact.len(), 4);
-        assert!(grade_walls::trims(&map, &[]).is_empty());
         let pixel = |eye, yaw| render(&map, eye, yaw, [81, 61])[(40, 30)];
         for (station, floor, base) in [(-0.05, 0.7875, 1.5), (-2.05, 2.2875, 3.)] {
             let gap = (floor + base) / 2.;
-            for yaw in [-FRAC_PI_2, FRAC_PI_2] {
-                assert_ne!(pixel([1., gap, station], yaw), VOID);
-                assert_eq!(pixel([1., floor - 0.01, station], yaw), VOID);
-                // The original wall is also still visible above its unchanged base.
-                assert_ne!(pixel([1., base + 0.01, station], yaw), VOID);
+            for (x, yaw) in [
+                (1., -FRAC_PI_2),
+                (1., FRAC_PI_2),
+                (-1., FRAC_PI_2),
+                (3., -FRAC_PI_2),
+            ] {
+                assert_ne!(pixel([x, gap, station], yaw), VOID);
+                assert_ne!(pixel([x, base + 0.01, station], yaw), VOID);
+                assert_eq!(pixel([x, floor - 0.01, station], yaw), VOID);
             }
         }
-        // Pitched centre ray aimed between the actual floor and physical wall base.
-        let eye = [1., 1.65, -0.05];
-        let pitch = (1.1_f64 - eye[1]).atan2(0.9);
-        let size = [81, 61];
         assert_ne!(
-            render_look(&map, eye, FRAC_PI_2, pitch, size, size)[(40, 30)],
+            look_at_pixel(&map, [1., 1.65, -0.05], [1.9, 1.1, -0.05]),
             VOID
         );
-        for c in &contact {
-            let base = if c.face.bounds.min[2] < -2. { 3. } else { 1.5 };
-            assert_eq!(c.face.bounds.min[0], c.face.bounds.max[0]);
-            assert!([0.1, 1.9].contains(&c.face.bounds.min[0]));
-            assert_eq!(c.face.bounds.max[1], base);
-            assert!(
-                (c.face.bounds.min[1] - (base - 0.75)).abs() < 1e-12,
-                "contact starts exactly at the boundary/plane intersection"
-            );
+        // From the approach, through the open side of the toe.
+        for x in [-7., -5., -3., -1., 1.] {
+            let eye = [x, 1.65, 1.];
+            assert_ne!(look_at_pixel(&map, eye, [1.9, 1.1, -0.05]), VOID, "{x}");
         }
-        // The geometry consumed by collision and ordinary wall rendering is unchanged.
-        for (node, base) in [(NodeId(2), 1.5), (NodeId(3), 3.)] {
-            for (side, width) in [(Side::West, [-0.1, 0.1]), (Side::East, [1.9, 2.1])] {
-                let edge = map.floors()[&node].edge(side);
-                let plan = map
-                    .boundaries()
-                    .iter()
-                    .find(|plan| plan.edge == edge)
-                    .unwrap();
-                let [box_] = plan.blocks.as_slice() else {
-                    panic!("expected one original solid box");
-                };
-                assert_eq!([box_.min[0], box_.max[0]], width);
-                assert_eq!([box_.min[1], box_.max[1]], [base, base + 3.]);
+    }
+
+    #[test]
+    fn only_walls_beyond_reach_lose_their_slope() {
+        // Adjoining climbs away from the eye in both directions along each axis.
+        let mut edits = Vec::new();
+        let mut id = 0;
+        for lane in -8..8 {
+            for tile in -12..12_i32 {
+                id += 1;
+                let level = 20 * (tile + 12).rem_euclid(6).min(6 - (tile + 12).rem_euclid(6));
+                edits.push(Edit::Paint(NodeId(id), at(lane * 2, tile, level)));
+                edits.push(wall(NodeId(id), Side::East, id));
+                edits.push(Edit::SetSmoothUphill(NodeId(id), true));
+            }
+        }
+        let map = Dungeon::default().edited(&edits).unwrap().compile();
+        let all = slopes(&map, &[]);
+        let (eye, reach) = ([1., 1.65, 1.], 9.);
+        let kept = grade_walls::slopes(&map, &[], eye, reach);
+        assert!(!kept.is_empty() && kept.len() < all.len());
+        for (edge, slope) in &all {
+            let [low, high] = edge.endpoints().map(|end| end.map(|n| n as f64 * 2.));
+            let near = [(0, 0), (1, 2)]
+                .into_iter()
+                .all(|(i, axis)| low[i] <= eye[axis] + reach && high[i] >= eye[axis] - reach);
+            if near {
+                assert_eq!(kept.get(edge), Some(slope), "{edge:?}");
             }
         }
     }
 
     #[test]
-    fn authored_contacts_only_follow_the_two_actual_flanks_in_each_direction() {
-        for ascent in Side::ALL {
-            let start = at(0, 0, 0);
-            let mut upper = start.neighbor(ascent).unwrap();
-            upper.level = Elevation::from_tenths(60).unwrap();
-            let (axis, positive) = ascent_axis(ascent);
-            let cross = 2 - axis;
-            let flanks = if axis == 0 {
-                [Side::North, Side::South]
-            } else {
-                [Side::West, Side::East]
-            };
-            let map = Dungeon::default()
-                .edited(&[
-                    Edit::Paint(NodeId(1), start),
-                    Edit::Paint(NodeId(2), upper),
-                    Edit::SetSmoothUphill(NodeId(1), true),
-                    wall(NodeId(2), flanks[0], 1),
-                    wall(NodeId(2), flanks[1], 2),
-                    // A perpendicular cap is an authored wall, but not a flank.
-                    wall(NodeId(2), ascent, 3),
-                ])
+    fn moving_a_floor_moves_the_ramp_wall_with_it() {
+        let base = authored_ramp_flanks(true);
+        for high in [80, 120, 130] {
+            let map = base
+                .edited(&[Edit::Move(NodeId(3), at(0, -2, high))])
                 .unwrap()
                 .compile();
-            let contacts = grade_walls::authored_contacts(&map, &[]);
-            assert_eq!(contacts.len(), 2, "{ascent:?}");
-            for (i, c) in contacts.iter().enumerate() {
-                let bounds = c.face.bounds;
-                assert_eq!(c.face.floor.axis, axis);
-                assert!([0.1, 1.9].contains(&bounds.min[cross]));
-                assert_eq!(bounds.min[cross], bounds.max[cross]);
-                assert_eq!(
-                    [bounds.min[axis], bounds.max[axis]],
-                    if positive { [2., 3.] } else { [-1., 0.] }
+            assert_eq!(map.ramps().len(), 2);
+            let edge = map.floors()[&NodeId(2)].edge(Side::East);
+            let parts = drawn(&map, edge);
+            for station in stations(&map, NodeId(2), 2) {
+                let floor = floor_height(&map, NodeId(2), 2, station);
+                close(
+                    foot_and_top(&parts, 2, station),
+                    [floor, floor + 3.],
+                    &format!("upper floor at {high}"),
                 );
-                assert_eq!(bounds.max[1], 1.5);
-                assert!((bounds.min[1] - 0.75).abs() < 1e-12);
-                assert_eq!(bounds.min[cross], if i == 0 { 0.1 } else { 1.9 });
             }
+            // The uphill end rises with half of the edited difference.
+            let end = 1.5 + f64::from(high - 60) * 0.025 / 2.;
+            assert!((floor_height(&map, NodeId(2), 2, -2.) - end).abs() < 1e-9);
         }
     }
 
@@ -1400,101 +1772,7 @@ mod tests {
     }
 
     #[test]
-    fn authored_contact_is_one_sided_and_stable_from_distant_culvert_approaches() {
-        let base = authored_ramp_flanks(true)
-            .edited(&[
-                Edit::Paint(NodeId(5), at(-2, 0, 0)),
-                Edit::Paint(NodeId(6), at(-3, 0, 0)),
-                Edit::Paint(NodeId(7), at(-4, 0, 0)),
-            ])
-            .unwrap();
-        let map = base.compile();
-        let no_far = base
-            .edited(&[
-                Edit::Open(NodeId(2), Side::East),
-                Edit::Open(NodeId(3), Side::East),
-            ])
-            .unwrap()
-            .compile();
-        let contacts = grade_walls::authored_contacts(&map, &[]);
-        // Culvert #35..39 relative to the toe share these X distances
-        // and the low approach's eye height and Z. No tile-based view cull.
-        let target = [1.9, 1.1, -0.05];
-        for x in [-7., -5., -3., -1., 1.] {
-            let eye = [x, 1.65, 1.];
-            let visible: Vec<_> = contacts
-                .iter()
-                .filter(|c| c.visible_from(eye))
-                .map(|c| c.face.bounds.min[0])
-                .collect();
-            if x < 0. {
-                assert_eq!(visible, vec![1.9, 1.9]);
-            } else {
-                assert_eq!(visible.len(), 4);
-            }
-            assert_ne!(look_at_pixel(&map, eye, target), VOID, "view from x={x}");
-            assert_eq!(
-                look_at_pixel(&no_far, eye, target),
-                VOID,
-                "actual missing far face from x={x}"
-            );
-        }
-        // A genuine hole in the near wall remains open from outside. Looking
-        // through it may see the far interior finish, not the near back face.
-        let east = |map, x| render(map, [x, 1.1, -0.05], FRAC_PI_2, [81, 61])[(40, 30)];
-        assert_ne!(east(&map, -1.), VOID);
-        assert_eq!(east(&no_far, -1.), VOID);
-        // Complementary outside on the other flank.
-        let no_west = base
-            .edited(&[
-                Edit::Open(NodeId(2), Side::West),
-                Edit::Open(NodeId(3), Side::West),
-            ])
-            .unwrap()
-            .compile();
-        let west = |map| render(map, [3., 1.1, -0.05], -FRAC_PI_2, [81, 61])[(40, 30)];
-        assert_ne!(west(&map), VOID);
-        assert_eq!(west(&no_west), VOID);
-
-        // From below the real floor, that floor's existing underside occludes
-        // the finish. With or without the far wall this ray sees the same floor.
-        let eye = [1., 0.5, -0.05];
-        let occluded = look_at_pixel(&map, eye, target);
-        assert_ne!(occluded, VOID);
-        assert_eq!(occluded, look_at_pixel(&no_far, eye, target));
-    }
-
-    #[test]
-    fn authored_contacts_follow_unequal_runs_without_view_region_switching() {
-        let map = authored_ramp_flanks_at(true, 100).compile();
-        assert_eq!(map.smooth_runs().len(), 2);
-        let contacts = grade_walls::authored_contacts(&map, &[]);
-        assert_eq!(contacts.len(), 4);
-        for c in &contacts {
-            let bounds = c.face.bounds;
-            let (floor, base, grade): (f64, f64, f64) = if bounds.min[2] < -2. {
-                (2.0, 2.5, -0.5)
-            } else {
-                (0.75, 1.5, -0.75)
-            };
-            assert!((bounds.min[1] - floor).abs() < 1e-12);
-            assert!((bounds.max[1] - base).abs() < 1e-12);
-            assert!((c.face.floor.grade - grade).abs() < 1e-12);
-            for eye in [[1., 1.65, 1.], [1., 3.15, -1.], [1., 4.15, -3.]] {
-                assert!(c.visible_from(eye));
-            }
-        }
-        // Both neighboring planes still close their own wall-base gap.
-        for (station, height) in [(-0.05, 1.1), (-2.05, 2.3)] {
-            for yaw in [-FRAC_PI_2, FRAC_PI_2] {
-                let p = render(&map, [1., height, station], yaw, [81, 61])[(40, 30)];
-                assert_ne!(p, VOID);
-            }
-        }
-    }
-
-    #[test]
-    fn authored_contacts_leave_other_stacked_wall_boxes_and_real_air_unchanged() {
+    fn ramp_walls_leave_walls_and_air_at_other_levels_unchanged() {
         let base = authored_ramp_flanks(true)
             .edited(&[
                 Edit::Paint(NodeId(5), at(0, -1, -120)),
@@ -1511,10 +1789,12 @@ mod tests {
             ])
             .unwrap()
             .compile();
-        // Exact grade owner still qualifies. The lower/upper walls are
-        // neither contacts nor changed boxes; the grade finish is not visible
-        // in their ordinary level rays, which stay outside the strip.
-        assert_eq!(grade_walls::authored_contacts(&stacked, &[]).len(), 4);
+        let slopes = slopes(&stacked, &[]);
+        assert_eq!(slopes.len(), 4);
+        for (id, tenths) in [(5, -120), (6, 240)] {
+            let edge = at(0, -1, tenths).edge(Side::East);
+            assert!(!slopes.contains_key(&edge), "wall {id} stays a level box");
+        }
         for y in [-1.35, 7.65] {
             let px = |map| render(map, [1., y, -0.05], FRAC_PI_2, [81, 61])[(40, 30)];
             assert_ne!(px(&stacked), VOID);
@@ -1536,7 +1816,7 @@ mod tests {
     }
 
     #[test]
-    fn authored_contacts_exclude_a_local_real_legacy_flight_not_a_distant_one() {
+    fn ramp_walls_keep_their_boxes_beside_a_legacy_flight() {
         let base = authored_ramp_flanks(true);
         let id = TransitionId(1);
         for (offset, expected) in [(0, 0), (20, 4)] {
@@ -1557,54 +1837,38 @@ mod tests {
                 .unwrap()
                 .compile();
             assert_eq!(map.smooth_runs().len(), 1);
-            assert_eq!(grade_walls::authored_contacts(&map, &[]).len(), 4);
+            assert_eq!(slopes(&map, &[]).len(), 4);
             let flight = map.stair_flight(id).unwrap();
-            assert_eq!(
-                grade_walls::authored_contacts(&map, &[flight]).len(),
-                expected
-            );
+            assert_eq!(slopes(&map, &[flight]).len(), expected);
         }
     }
 
     #[test]
-    fn authored_contacts_never_replace_door_opening_steps_or_generated_wall_behavior() {
-        let base = authored_ramp_flanks(true);
-        let east = |map: &CompiledMap| {
-            grade_walls::authored_contacts(map, &[])
-                .into_iter()
-                .filter(|c| c.face.bounds.min[0] > 1.)
-                .count()
-        };
-        assert_eq!(east(&base.compile()), 2);
-        for edit in [
-            Edit::Open(NodeId(2), Side::East),
-            Edit::SetBoundary(
-                NodeId(2),
-                Side::East,
-                Boundary {
-                    id: BoundaryId(2),
-                    kind: BoundaryKind::Door,
-                },
-            ),
-            // A real neighboring floor beside this flank is not empty air.
-            Edit::Paint(NodeId(5), at(1, -1, -120)),
-        ] {
-            let changed = base.edited(&[edit]).unwrap().compile();
-            assert_eq!(east(&changed), 1);
-            assert_eq!(grade_walls::authored_contacts(&changed, &[]).len(), 3);
+    fn openings_and_steps_stay_as_they_are() {
+        let opened = authored_ramp_flanks(true)
+            .edited(&[Edit::Open(NodeId(2), Side::East)])
+            .unwrap()
+            .compile();
+        let edge = opened.floors()[&NodeId(2)].edge(Side::East);
+        assert!(drawn(&opened, edge).is_empty());
+        assert_eq!(slopes(&opened, &[]).len(), 3);
+        assert!(slopes(&authored_ramp_flanks(false).compile(), &[]).is_empty());
+        // One smooth rise under a step: only the ramp's half of the middle wall slopes.
+        let mixed = authored_ramp_flanks(true)
+            .edited(&[Edit::SetSmoothUphill(NodeId(2), false)])
+            .unwrap()
+            .compile();
+        let parts = drawn(&mixed, edge);
+        close(foot_and_top(&parts, 2, 0.), [0.75, 3.75], "ramp end");
+        for station in [-1., -1.5, -2.] {
+            close(foot_and_top(&parts, 2, station), [1.5, 4.5], "step end");
         }
-        assert!(
-            grade_walls::authored_contacts(&authored_ramp_flanks(false).compile(), &[]).is_empty()
-        );
-        let generated = equal_rises(true, true).compile();
-        assert!(grade_walls::authored_contacts(&generated, &[]).is_empty());
-        assert_eq!(grade_walls::trims(&generated, &[]).len(), 6);
     }
 
     #[test]
     fn authored_flanks_and_local_stacks_keep_the_original_blocks() {
         let base = equal_rises(false, true);
-        assert!(!grade_walls::trims(&base.compile(), &[]).is_empty());
+        assert!(!slopes(&base.compile(), &[]).is_empty());
         for edit in [
             Edit::Open(NodeId(2), Side::East),
             Edit::SetBoundary(
@@ -1620,12 +1884,12 @@ mod tests {
             Edit::Paint(NodeId(6), Cell::new(1, -1, -12)),
         ] {
             let map = base.edited(&[edit]).unwrap().compile();
-            assert!(grade_walls::trims(&map, &[]).is_empty());
+            assert!(slopes(&map, &[]).is_empty());
         }
         let far = base
             .edited(&[Edit::Paint(NodeId(6), Cell::new(10, 10, -12))])
             .unwrap();
-        assert_eq!(grade_walls::trims(&far.compile(), &[]).len(), 6);
+        assert_eq!(slopes(&far.compile(), &[]).len(), 6);
     }
 
     #[test]
@@ -1647,10 +1911,7 @@ mod tests {
                 ])
                 .unwrap()
                 .compile();
-            assert_eq!(
-                grade_walls::trims(&map, &[map.stair_flight(id).unwrap()]).len(),
-                trims
-            );
+            assert_eq!(slopes(&map, &[map.stair_flight(id).unwrap()]).len(), trims);
         }
         let whole = Dungeon::default()
             .edited(&[
@@ -1661,7 +1922,7 @@ mod tests {
             ])
             .unwrap()
             .compile();
-        assert!(grade_walls::trims(&whole, &[]).is_empty());
+        assert!(slopes(&whole, &[]).is_empty());
     }
 
     #[test]

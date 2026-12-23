@@ -1,0 +1,1 @@
+∀x0 : (List -.Q2 -subject_3a_Observation) -> (statements_3a_Minimum -x0 -(subject_3a_select x0))

@@ -1,0 +1,14 @@
+{
+ "master-1850x1080@1.25": {
+  "0-select": 58,
+  "1-select-range": 58,
+  "2-erase-range": 58,
+  "3-inspect": 58
+ },
+ "after-1850x1080@1.25": {
+  "0-select": 58,
+  "1-select-range": 58,
+  "2-erase-range": 58,
+  "3-inspect": 58
+ }
+}
