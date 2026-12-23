@@ -1,0 +1,6 @@
+{"case": "back", "side": "after", "key": "Down", "held_ms": 3017, "samples": 249, "left_rest_at_ms": [34, 308, 568, 827, 1087, 1346, 1605, 1865, 2125, 2384, 2643, 2903], "gaps_ms": [274, 260, 259, 260, 259, 259, 260, 260, 259, 259, 260], "back_at_rest": true}
+{"case": "back", "side": "before", "key": "Down", "held_ms": 3014, "samples": 249, "left_rest_at_ms": [33], "gaps_ms": [], "back_at_rest": true}
+{"case": "door", "side": "before", "key": "Up", "held_ms": 3014, "samples": 249, "left_rest_at_ms": [16], "gaps_ms": [], "back_at_rest": true}
+{"case": "door", "side": "after", "key": "Up", "held_ms": 3001, "samples": 248, "left_rest_at_ms": [16, 311, 572, 832, 1090, 1349, 1606, 1866, 2126, 2385, 2644, 2904], "gaps_ms": [295, 261, 260, 258, 259, 257, 260, 260, 259, 259, 260], "back_at_rest": true}
+{"case": "clear", "side": "before", "key": "Down", "held_ms": 3015, "samples": 249, "left_rest_at_ms": [17], "gaps_ms": [], "back_at_rest": false}
+{"case": "clear", "side": "after", "key": "Down", "held_ms": 3002, "samples": 248, "left_rest_at_ms": [18], "gaps_ms": [], "back_at_rest": false}
