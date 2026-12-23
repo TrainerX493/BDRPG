@@ -1,8 +1,8 @@
 {
   "title": "Gaps beside ramps and below doorframes",
   "base": "master b719690",
-  "after": "25bd354",
-  "createdAt": "2026-12-23T16:36:45.468475+00:00",
+  "after": "80f46cc",
+  "createdAt": "2026-12-23T18:47:33.497023+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
@@ -77,6 +77,42 @@
       "identical": false,
       "changedPercent": 12.26,
       "diff": "diff/step-before-ramp.png"
+    },
+    {
+      "id": "wall-on-step",
+      "name": "wall-on-step",
+      "note": "A painted wall on the higher floor of a 0.4 step (crop of the Preview panel, 1366x768 at scale 1).",
+      "before": "before/wall-on-step.png",
+      "after": "after/wall-on-step.png",
+      "beforeSHA256": "f0417078c2d1172e50cb06fe527b60bd6d7cf495005d6b54f064751d2cf8bc46",
+      "afterSHA256": "849723f64e042afb89acbd97c5a97823e02f89911b87aec254d0ba29f7af77fc",
+      "identical": false,
+      "changedPercent": 9.42,
+      "diff": "diff/wall-on-step.png"
+    },
+    {
+      "id": "opening-on-step",
+      "name": "opening-on-step",
+      "note": "A painted opening on the same step (crop of the Preview panel, 1366x768 at scale 1).",
+      "before": "before/opening-on-step.png",
+      "after": "after/opening-on-step.png",
+      "beforeSHA256": "455fc0cce7e8888929d11a60dbbe3e909e048df187e27609fabc51d62551553a",
+      "afterSHA256": "b3dba243516af52f6e2076eefea9a29f5df75fe74e6640a9d60aa2406e7f8a5e",
+      "identical": false,
+      "changedPercent": 9.56,
+      "diff": "diff/opening-on-step.png"
+    },
+    {
+      "id": "ramp-between",
+      "name": "ramp-between",
+      "note": "A ramp between openings on this side and painted walls on the higher floor behind it (crop of the Preview panel, 1366x768 at scale 1).",
+      "before": "before/ramp-between.png",
+      "after": "after/ramp-between.png",
+      "beforeSHA256": "6c9215179b3b599415674fe5625c03486bbefaa8eed00ebd35f1e20c4bce91f6",
+      "afterSHA256": "5a0d860e05b9a6e1e1bb8ed93cb48454bcf78a7a85636796ee4c061a157d6879",
+      "identical": false,
+      "changedPercent": 5.19,
+      "diff": "diff/ramp-between.png"
     },
     {
       "id": "abbey-ramp",
