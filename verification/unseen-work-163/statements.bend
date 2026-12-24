@@ -290,7 +290,8 @@ def saving(screen: M.Screen) -> Bool:
 def Quiet(-history: List<&2, M.Step>) -> Type:
   @x: Nat -> {saving(screen(history, x)) == False{} : Bool}
 
-# The one goal that a button has now. Save As into the open project's own folder is a Save.
+# The one goal that a button has now, if it has one. Save As into the open project's own folder
+# is a Save. A question on the screen takes only a Yes.
 def aim.at(own: Bool, project: M.Held, path: Nat, found: Maybe<&2, M.Version>) -> Maybe<&2, Goal>:
   match own project:
     case True{} M.Held{home, version, _}:
@@ -298,18 +299,31 @@ def aim.at(own: Bool, project: M.Held, path: Nat, found: Maybe<&2, M.Version>) -
     case False{} _:
       Some{Goal{path, found}}
 
-def aim(+w: M.World, button: M.Button, project: Maybe<&2, M.Held>, screen: M.Screen) -> Maybe<&2, Goal>:
-  match button project screen:
-    case M.Save{} Some{M.Held{path, version, _}} _:
+def aim.choice(+w: M.World, button: M.Button, project: Maybe<&2, M.Held>) -> Maybe<&2, Goal>:
+  match button project:
+    case M.Save{} Some{M.Held{path, version, _}}:
       Some{Goal{path, Some{version}}}
-    case M.SaveAs{+path} Some{+project} _:
+    case M.SaveAs{+path} Some{+project}:
       aim.at(M.own(w, project, path), project, path, None{})
-    case M.Yes{} Some{+project} M.Asks{+path, found}:
-      aim.at(M.own(w, project, path), project, path, found)
-    case M.New{path} _ _:
+    case M.New{path} _:
       Some{Goal{path, None{}}}
-    case _ _ _:
+    case _ _:
       None{}
+
+def aim.answer(+w: M.World, button: M.Button, project: Maybe<&2, M.Held>, +path: Nat,
+    found: Maybe<&2, M.Version>) -> Maybe<&2, Goal>:
+  match button project:
+    case M.Yes{} Some{+project}:
+      aim.at(M.own(w, project, path), project, path, found)
+    case _ _:
+      None{}
+
+def aim(+w: M.World, screen: M.Screen, button: M.Button, project: Maybe<&2, M.Held>) -> Maybe<&2, Goal>:
+  match screen:
+    case M.Asks{+path, found}:
+      aim.answer(w, button, project, path, found)
+    case _:
+      aim.choice(w, button, project)
 
 # The save of editor `e` takes this many steps in a row.
 def goes_on(steps: Nat, +e: Nat, +id: Nat, history: List<&2, M.Step>) -> List<&2, M.Step>:
@@ -335,7 +349,7 @@ law a_healthy_save_goes_through:
   for path: Nat
   for version: Maybe<&2, M.Version>
   for quiet: Quiet(history)
-  for wanted: {aim(M.run(history), button, project(history, e), screen(history, e)) == Some{Goal{path, version}} : Maybe<&2, Goal>}
+  for wanted: {aim(M.run(history), screen(history, e), button, project(history, e)) == Some{Goal{path, version}} : Maybe<&2, Goal>}
   for there: {M.look(M.run(history), path) == version : Maybe<&2, M.Version>}
   exs steps: Nat
   Went(goes_on(steps, e, id, M.Choose{e, button} <> history), e, path,

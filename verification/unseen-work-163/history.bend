@@ -4,7 +4,7 @@ import ./statements.bend as L
 import ./facts.bend as F
 import ./phases.bend as P
 import ./steps.bend as S
-import ./hands.bend as H
+import ./locks.bend as H
 
 # P.Fits holds for every editor after every history.
 
