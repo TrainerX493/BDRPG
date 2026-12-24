@@ -92,13 +92,25 @@ def project(history: List<&2, M.Step>, +e: Nat) -> Maybe<&2, M.Held>:
 type Press is Data:
   Pressed{button: M.Button, before: List<&2, M.Step>}
 
+# Only Save, Save As, New and Yes begin one.
+def begun(button: M.Button, before: List<&2, M.Step>) -> Maybe<&2, Press>:
+  match button:
+    case M.Edit{_}:
+      None{}
+    case M.Open{_}:
+      None{}
+    case M.No{}:
+      None{}
+    case button:
+      Some{Pressed{button, before}}
+
 def press.newer(acted: Bool, new: M.Screen, step: M.Step, before: List<&2, M.Step>, earlier: Maybe<&2, Press>) ->
     Maybe<&2, Press>:
   match acted new step:
     case False{} _ _:
       earlier
     case True{} M.Saving{} M.Choose{_, button}:
-      Some{Pressed{button, before}}
+      begun(button, before)
     case True{} M.Saving{} _:
       earlier
     case True{} _ _:
@@ -336,7 +348,7 @@ def Keeps(-before: List<&2, M.Content>, -now: List<&2, M.Content>) -> Type:
 def its_save(step: M.Step, +before: List<&2, M.Step>, +e: Nat) -> Maybe<&2, Press>:
   match step:
     case M.Choose{_, button}:
-      Some{Pressed{button, before}}
+      begun(button, before)
     case _:
       press(before, e)
 

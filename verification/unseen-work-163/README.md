@@ -15,7 +15,7 @@
 | [proof.bend](proof.bend) | Both laws, to check |
 | [supporting.bend](supporting.bend), [ends.bend](ends.bend) | [Eight results](#supporting-results) that go with the laws and aren't to be signed |
 | [examples.bend](examples.bend) | Twelve hand-worked stories, such as two editors saving at once, a crash, and a file repaired while the question was open. Then the second law, applied to each of its buttons |
-| [controls/](controls/controls.py) | 37 wrong ways of saving, each with a history that makes a law or a supporting result false, and weakened definitions that are refused |
+| [controls/](controls/controls.py) | 38 wrong ways of saving, each with a history that makes a law or a supporting result false, and weakened definitions that are refused |
 | [replay.py](replay.py) | Runs the kernel directly on the pinned books, and on two wrong proofs |
 | [answers.bend](answers.bend), [histories.txt](histories.txt) | A program that runs the model on histories, and its answers |
 
@@ -76,9 +76,9 @@ With the pinned [Bend 2.0.41 and Lean 4.34.0](../toolchains/bend-2.0.41/README.m
 
 | Entry | `--verdict` | Emitted book | Definitions | Kernel run on the book |
 | --- | --- | --- | --- | --- |
-| `proof.bend` | ALL PROOFS CHECK | `c3893808e6a5cf6a76e0059271609438baf007d7127d9cbce0dc3b8a6ba99c7f` | 616 | ALL PROOFS CHECK |
-| `supporting.bend` | ALL PROOFS CHECK | `9d862d5af98c63096369d0423a001e6f5ea6a009a430ee4bd27a8bb49a6ede60` | 752 | ALL PROOFS CHECK |
-| `examples.bend` | ALL PROOFS CHECK | `b12a6b69cadd499c858dd56349a803455f9aacd1da8a80c6e6fca509fa720da6` | 672 | ALL PROOFS CHECK |
+| `proof.bend` | ALL PROOFS CHECK | `44926476853b898ea98f0c6165836bbe77d7a65d6511f161451014c7c342b801` | 617 | ALL PROOFS CHECK |
+| `supporting.bend` | ALL PROOFS CHECK | `a2de9ae71db764f0fe60e77a424030ebb3649e8adb0ef8d9bba0924eb41997b5` | 753 | ALL PROOFS CHECK |
+| `examples.bend` | ALL PROOFS CHECK | `b489ac975095e11c0cbe9a0bd0be1e1288073ba6b23ccba273ad457e001e7b45` | 673 | ALL PROOFS CHECK |
 
 `subject.bend`, `facts.bend` and `answers.bend` also pass on their own. The other files hold parts of the proof and import the statements without their proof, so alone each says `2 TODOs found`: the two laws.
 
@@ -139,6 +139,7 @@ For each of these, `controls/` changes the model and proves the law, or the supp
 | Save always stops | 2 | A saves |
 | A crash keeps the lock | 2 | A crashes during a save. B can never save again |
 | An editor says by itself that it is saving, and takes no button from then on | 2 | A saves |
+| An editor answers a change by saying that it is saving, and takes no button from then on | 2 | A changes the project and saves |
 | Save As over another project stops without a question | R4 | A picks a folder with another project |
 | A Save whose file changed tries again for ever | R6 | A saves. B, who still has the version before, presses Save |
 | No leaves the question open | R7 | A is asked and says No |
@@ -147,7 +148,7 @@ Leaving out only the first look isn't here. The second look finds all that it wo
 
 ### Weakened definitions
 
-A law can also be hollowed out by weakening a definition it uses. `controls.py BEND definitions` makes 60 such changes to `statements.bend` and 10 to `subject.bend`, one at a time, such as "any copy will do", "one outside change excuses every later save" and "crashes keep the lock". Each clause of the two laws has at least one. The unchanged proof refuses most of them, and the supporting results or the examples the rest. It prints what each would say and where it is refused. This can't catch every such change, so the files are pinned too.
+A law can also be hollowed out by weakening a definition it uses. `controls.py BEND definitions` makes 61 such changes to `statements.bend` and 10 to `subject.bend`, one at a time, such as "any copy will do", "one outside change excuses every later save" and "crashes keep the lock". Each clause of the two laws has at least one. The unchanged proof refuses most of them, and the supporting results or the examples the rest. It prints what each would say and where it is refused. This can't catch every such change, so the files are pinned too.
 
 ### What the laws allow, and what they rule out
 

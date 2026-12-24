@@ -362,7 +362,7 @@ def respects(+history: List<&2, M.Step>, +step: M.Step, +f: Nat, +path: Nat) -> 
       +ed = {M.editor(w, e) : M.Editor}
       (quiet_step(M.press(w, ed, button), history, e, H.phase_of(ed), f, Y.press_tame(w, e, button, ed),
           press_mum(w, button, ed)),
-        rest(M.press(w, ed, button), w, e, L.place(Some{L.Pressed{button, history}}, e), M.Choose{e, button}, f, path, K.press_leaves(w, button, ed), B.press_obeys(w, e, button, ed, history)))
+        rest(M.press(w, ed, button), w, e, L.place(L.begun(button, history), e), M.Choose{e, button}, f, path, K.press_leaves(w, button, ed), B.press_obeys(w, e, button, ed, history)))
     case M.Go{+e, +id}:
       +w = {M.run(history) : M.World}
       +ed = {M.editor(w, e) : M.Editor}

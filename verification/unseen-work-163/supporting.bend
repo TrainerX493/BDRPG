@@ -180,8 +180,20 @@ def press_step(acted: Bool, new: M.Screen, step: M.Step, -before: List<&2, M.Ste
   match acted new step:
     case False{} _ _:
       Inr{(pressed, shown)}
-    case True{} M.Saving{} M.Choose{_, +pushed}:
-      Inl{%since_of(pushed, button, before, since, pressed) : WasShown(_, e, version); shown}
+    case True{} M.Saving{} M.Choose{_, M.Save{}}:
+      Inl{%since_of(M.Save{}, button, before, since, pressed) : WasShown(_, e, version); shown}
+    case True{} M.Saving{} M.Choose{_, M.SaveAs{+to}}:
+      Inl{%since_of(M.SaveAs{to}, button, before, since, pressed) : WasShown(_, e, version); shown}
+    case True{} M.Saving{} M.Choose{_, M.New{+to}}:
+      Inl{%since_of(M.New{to}, button, before, since, pressed) : WasShown(_, e, version); shown}
+    case True{} M.Saving{} M.Choose{_, M.Yes{}}:
+      Inl{%since_of(M.Yes{}, button, before, since, pressed) : WasShown(_, e, version); shown}
+    case True{} M.Saving{} M.Choose{_, M.Edit{_}}:
+      none_pressed(button, since, Sooner(before, since, e, version, button, earlier), pressed)
+    case True{} M.Saving{} M.Choose{_, M.Open{_}}:
+      none_pressed(button, since, Sooner(before, since, e, version, button, earlier), pressed)
+    case True{} M.Saving{} M.Choose{_, M.No{}}:
+      none_pressed(button, since, Sooner(before, since, e, version, button, earlier), pressed)
     case True{} M.Saving{} M.Go{_, _}:
       Inr{(pressed, shown)}
     case True{} M.Saving{} M.Break{_}:

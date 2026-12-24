@@ -151,7 +151,7 @@ def open_obeys(found: Maybe<&2, M.Version>, -path: Nat, -open: Maybe<&2, M.Held>
       Unit{}
 
 def choose_obeys(+w: M.World, +e: Nat, button: M.Button, open: Maybe<&2, M.Held>, -before: List<&2, M.Step>) ->
-    Obeys(M.choose(w, button, open), M.Choose{e, button}, L.place(Some{L.Pressed{button, before}}, e)):
+    Obeys(M.choose(w, button, open), M.Choose{e, button}, L.place(L.begun(button, before), e)):
   match button open:
     case M.Edit{+work} +open:
       edit_obeys(open, work, e, None{})
@@ -193,12 +193,12 @@ def answer_plain(button: M.Button, open: Maybe<&2, M.Held>, -path: Nat, -found: 
       {==}
 
 def press_obeys(+w: M.World, +e: Nat, +button: M.Button, ed: M.Editor, -before: List<&2, M.Step>) ->
-    Obeys(M.press(w, ed, button), M.Choose{e, button}, L.place(Some{L.Pressed{button, before}}, e)):
+    Obeys(M.press(w, ed, button), M.Choose{e, button}, L.place(L.begun(button, before), e)):
   match ed:
     case M.Editor{+open, M.Idle{}}:
       choose_obeys(w, e, button, open, before)
     case M.Editor{+open, M.Asking{+path, +found}}:
-      plain_obeys(M.answer(button, open, path, found), M.Choose{e, button}, L.place(Some{L.Pressed{button, before}}, e), answer_plain(button, open, path, found))
+      plain_obeys(M.answer(button, open, path, found), M.Choose{e, button}, L.place(L.begun(button, before), e), answer_plain(button, open, path, found))
     case M.Editor{_, M.Looking{_}}:
       Unit{}
     case M.Editor{_, M.Placing{_}}:
