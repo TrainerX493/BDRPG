@@ -1,0 +1,7 @@
+caught: the old order, kept file before the doubt: save_as_over_a_damaged_project_keeps_the_old_file_and_warns
+caught: no kept file named when the sync is unconfirmed (the reported bug): save_as_over_a_damaged_project_keeps_the_old_file_and_warns
+caught: no kept file named when the sync is confirmed: a_synced_save_over_a_damaged_project_names_the_kept_file_in_the_status_bar
+caught: pop-up without the kept file, status bar with it: save_as_over_a_damaged_project_keeps_the_old_file_and_warns
+caught: status bar without the kept file, pop-up with it: save_as_over_a_damaged_project_keeps_the_old_file_and_warns
+caught: the full path in place of the name: a_synced_save_over_a_damaged_project_names_the_kept_file_in_the_status_bar, save_as_over_a_damaged_project_keeps_the_old_file_and_warns
+caught: always the first kept name: a_synced_save_over_a_damaged_project_names_the_kept_file_in_the_status_bar
