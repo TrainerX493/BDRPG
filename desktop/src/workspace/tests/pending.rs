@@ -1036,6 +1036,49 @@ fn fill_previews_the_same_occupied_or_empty_seed_as_enter() {
 }
 
 #[test]
+fn a_stroke_that_could_move_two_floors_is_refused_from_hover_to_release() {
+    use bdrpg::dungeon::{Dungeon, Edit};
+
+    let root = tempfile::tempdir().unwrap();
+    let stack = Dungeon::default()
+        .edited(&[
+            Edit::Paint(NodeId(1), Cell::new(0, 0, 2)),
+            Edit::Paint(NodeId(2), Cell::new(0, 0, 9)),
+        ])
+        .unwrap();
+    let path = root.path().join("stack");
+    std::fs::create_dir(&path).unwrap();
+    let mut editor = crate::shortcuts::tests::editor(root.path());
+    editor.session = crate::authored_fixture::open(&path, &stack);
+    editor.session.elevation = Elevation::from_level(5);
+    let mut h = paint_height_harness_for_editor(editor, 1.0, false);
+    let (start, stacked) = (tile_center(&h, 1, 0), tile_center(&h, 0, 0));
+    h.hover_at(stacked);
+    h.run();
+    assert!(caption(
+        &h,
+        "Tile Spaces at 0.2 and 0.9 could move · Paint refused here"
+    ));
+    let warning = "Paint refused · several nearby Tile Spaces could move; erase one in (0, 0)";
+    elevation_button(&mut h, start, true);
+    h.run();
+    assert!(!caption(&h, warning));
+    for at in [stacked, start] {
+        h.input_mut().events.push(egui::Event::PointerMoved(at));
+        h.run();
+        assert!(caption(&h, warning), "the drag stays refused");
+    }
+    elevation_button(&mut h, start, false);
+    h.run();
+    assert_eq!(
+        h.state().message.as_deref(),
+        Some("Stroke rejected: several nearby Tile Spaces could move; erase one in (0, 0)")
+    );
+    assert_eq!(h.state().session.revision(), 0);
+    assert_eq!(h.state().session.map().dungeon(), &stack);
+}
+
+#[test]
 fn same_band_hover_uses_the_exact_draft_without_an_edit() {
     for scale in [1., 1.5] {
         for tool in [Tool::Floor, Tool::Fill, Tool::Erase] {

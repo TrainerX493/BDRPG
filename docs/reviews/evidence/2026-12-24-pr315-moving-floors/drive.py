@@ -78,6 +78,7 @@ def run(check):
         capture("two-could-move")
         saved("after the stack")
         check.step("paint 0.50 where the neighbor already has a wall")
+        capture("hover-taken-side", spot(3, 1))
         paint((3, 1))
         capture("side-taken")
         saved("after the walls")

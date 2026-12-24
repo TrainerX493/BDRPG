@@ -11,9 +11,9 @@ MUTATIONS = {
     "M6 paint stacks as it did before": (S, "(Some((_, id)), None) => FloorPaintTarget::Replace(id)", "(Some(_), None) => FloorPaintTarget::New"),
     "M8 a redrawn line keeps its old moves": (S, "        self.floor_moves.clear();\n", ""),
     "M9 a redrawn line keeps its old refusal": (S, "        self.ambiguous_replacement = None;\n", ""),
-    "M10 an ambiguous cell is skipped": (L, "if let Some(cell) = stroke.ambiguous_replacement {", "if let Some(cell) = stroke.ambiguous_replacement.filter(|_| false) {"),
-    "M11 the click test ignores ambiguity": (L, "stroke.ambiguous_replacement.is_none()\n                && ", ""),
-    "M12 the click test ignores a taken side": (L, "&& self.map().dungeon().edited(edits).is_ok()", ""),
+    "M10 an ambiguous cell is skipped": (L, "if let Some(cell) = stroke.ambiguous_replacement {\n            let error", "if let Some(cell) = stroke.ambiguous_replacement.filter(|_| false) {\n            let error"),
+    "M11 the click test ignores ambiguity": (L, "if let Some(cell) = stroke.ambiguous_replacement {\n            return", "if let Some(cell) = stroke.ambiguous_replacement.filter(|_| false) {\n            return"),
+    "M12 the click test ignores a taken side": (L, "self.map().dungeon().edited(edits).err()", "self.map().dungeon().edited(edits).err().filter(|_| false)"),
     "M13 moved floors take the brush's finish": (L, "if let Edit::Paint(id, _) = edits[index] {\n                    edits.push(Edit::SetSmoothUphill(id, true));\n                }", "match edits[index].clone() {\n                    Edit::Paint(id, _) => edits.push(Edit::SetSmoothUphill(id, true)),\n                    Edit::MoveFloorElevations(ids, _) => {\n                        for id in ids {\n                            edits.push(Edit::SetSmoothUphill(id, true));\n                        }\n                    }\n                    _ => {}\n                }"),
     "M14 a shared side leaves with either floor": (D, ".is_some_and(|neighbor| !moves.contains_key(&neighbor))", ".is_some_and(|_| false)"),
     "M15 sides stay behind": (D, "            self.boundaries.insert(target, boundary);\n        }\n        Ok(())", "            let _ = (target, boundary);\n        }\n        Ok(())"),
@@ -23,14 +23,18 @@ MUTATIONS = {
     "M19 a floor moves onto another": (D, "if self.at(to).is_some() || !destinations.insert(to) {", "if !destinations.insert(to) {"),
     "M20 two stacked floors move to one place": (D, "if self.at(to).is_some() || !destinations.insert(to) {", "if self.at(to).is_some() || (!destinations.insert(to) && false) {"),
     "M21 the old place stays taken": (D, "        for (&id, &(old, to)) in &moves {\n            self.occupants.remove(&old);", "        for (&id, &(_, to)) in &moves {"),
-    "M22 the hint ignores the typed height": (C, "level: brush,\n            };\n            match floor_paint_target", "level: session.elevation,\n            };\n            match floor_paint_target"),
-    "M23 no hint for two floors": (C, "return Some(\"Multiple nearby Tile Spaces · Paint refused here\".into());", ""),
-    "M24 every tool gets the hint": (C, "if session.tool == Tool::Floor {\n            // Classify", "if true {\n            // Classify"),
+    "M22 the hint ignores the typed height": (C, "level: brush,\n            };\n            let target = floor_paint_target", "level: session.elevation,\n            };\n            let target = floor_paint_target"),
+    "M23 no heights in the hint": (C, "if target == Some(FloorPaintTarget::Ambiguous) {", "if false {"),
+    "M24 every tool gets the hint": (C, "if session.tool == Tool::Floor {\n            // Same", "if true {\n            // Same"),
     "M25 a selected side is lost when it moves": (I, ".find_map(|(&edge, side)| (side.id == id).then_some(Self::Boundary(edge, id)))", ".find_map(|(&edge, side)| (side.id == id && false).then_some(Self::Boundary(edge, id)))"),
     "M27 the refusal gives no advice": (G, "; erase one in ({}, {})\"", " ({}, {})\""),
+    "M28 the hint promises a refused click": (C, "if let Some(error) = session.refusal_at(point, brush) {", "if let Some(error) = session.refusal_at(point, brush).filter(|_| false) {"),
+    "M29 a drag gives no warning": (C, "Some(_) => session.stroke_refusal().map(refused),", "Some(_) => None,"),
+    "M30 a rectangle gives no warning": (S, "self.cell_rectangle().filter(|_| self.tool == Tool::Floor)?", "self.cell_rectangle().filter(|_| false)?"),
+    "M31 a refused move names no floor": (L, "if ids.len() == 1 && map", "if ids.len() == 9 && map"),
 }
 # The desktop tests of this change; the whole suite takes two minutes for each mutation.
-DESKTOP_TESTS = ["paint_hover", "same_band_hover", "could_move_two_floors", "inspect", "remembered_boundary"]
+DESKTOP_TESTS = ["paint_hover", "same_band_hover", "could_move_two_floors", "remembered_boundary"]
 missed = False
 for name, (path, old, new) in MUTATIONS.items():
     if sys.argv[1:] and name.split()[0] not in sys.argv[1:]:

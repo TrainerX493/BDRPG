@@ -419,6 +419,17 @@ fn ambiguous_or_conflicting_stroke_refuses_before_history_and_allocation_change(
         }
         assert_eq!(editor.revision(), revision);
         assert_eq!(editor.unsaved(), was_unsaved);
+        // One floor alone is named, so the map can mark it.
+        editor.begin_stroke(at(0, 0));
+        assert_eq!(editor.finish_stroke(), Err(MapEditError::Edit(expected)));
+        assert_eq!(
+            editor.rejection().unwrap().target,
+            if ambiguous {
+                RejectionTarget::Cell(target)
+            } else {
+                RejectionTarget::Floor(A)
+            }
+        );
         assert_eq!(editor.map().dungeon(), &before);
         assert!(editor.can_redo());
         assert!(editor.redo());
@@ -438,10 +449,18 @@ fn a_line_pulled_back_off_an_ambiguous_column_paints() {
         .unwrap();
     let mut editor = dir.open(map);
     editor.elevation = elevation(30);
-    editor.brush_shape = BrushShape::Line;
-    editor.begin_stroke(at(0, 0));
-    editor.extend_stroke(at(2, 0));
-    editor.extend_stroke(at(1, 0));
+    let refused = Some(EditError::AmbiguousFloorReplacement(cell(2, 0, 30)));
+    assert_eq!(editor.refusal_at(at(2, 0), elevation(30)), refused);
+    assert_eq!(editor.refusal_at(at(1, 0), elevation(30)), None);
+    for shape in [BrushShape::Rectangle, BrushShape::Line] {
+        editor.brush_shape = shape;
+        editor.begin_stroke(at(0, 0));
+        assert_eq!(editor.stroke_refusal(), None);
+        editor.extend_stroke(at(2, 0));
+        assert_eq!(editor.stroke_refusal(), refused);
+        editor.extend_stroke(at(1, 0));
+        assert_eq!(editor.stroke_refusal(), None);
+    }
     assert_eq!(editor.finish_stroke(), Ok(true));
     let map = editor.map().dungeon();
     assert_eq!(map.at(cell(0, 0, 30)), Some(A));

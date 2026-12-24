@@ -23,14 +23,21 @@ pub fn floor_paint_target(map: &Dungeon, cell: Cell) -> Option<FloorPaintTarget>
     }
     // Exact-height occupancy wins before replacement. All choices examine the
     // original map, never the order of the cells visited; read-only floors stay.
-    let mut candidates = map
-        .floors_within_ticks(cell, DEFAULT_ORDINARY_STEP_TICKS)
-        .filter(|(other, _)| editable_elevation(other.level));
+    let mut candidates = floors_paint_could_move(map, cell);
     Some(match (candidates.next(), candidates.next()) {
         (Some((_, id)), None) => FloorPaintTarget::Replace(id),
         (Some(_), Some(_)) => FloorPaintTarget::Ambiguous,
         _ => FloorPaintTarget::New,
     })
+}
+
+/// The editable floors near enough for Floor Paint at `cell` to move, lowest first.
+pub fn floors_paint_could_move(
+    map: &Dungeon,
+    cell: Cell,
+) -> impl Iterator<Item = (Cell, NodeId)> + '_ {
+    map.floors_within_ticks(cell, DEFAULT_ORDINARY_STEP_TICKS)
+        .filter(|(other, _)| editable_elevation(other.level))
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -237,6 +244,24 @@ impl Stroke {
         let (x, z) = cell(self.origin);
         let (end_x, end_z) = (self.last.0 as i32, self.last.1 as i32);
         Some([(x.min(end_x), z.min(end_z)), (x.max(end_x), z.max(end_z))])
+    }
+
+    /// A column with several floors that could move, so the whole stroke will be refused.
+    pub(crate) fn ambiguous_cell(&self, map: &Dungeon) -> Option<Cell> {
+        let ambiguous = |&cell: &Cell| {
+            matches!(
+                floor_paint_target(map, cell),
+                Some(FloorPaintTarget::Ambiguous)
+            )
+        };
+        self.ambiguous_replacement.or_else(|| {
+            let [(left, top), (right, bottom)] =
+                self.cell_rectangle().filter(|_| self.tool == Tool::Floor)?;
+            let level = self.level;
+            (top..=bottom)
+                .flat_map(|z| (left..=right).map(move |x| Cell { x, z, level }))
+                .find(ambiguous)
+        })
     }
 
     pub(crate) fn prepare_commit(&mut self, map: &Dungeon) {

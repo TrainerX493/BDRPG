@@ -3074,32 +3074,6 @@ mod tests {
     }
 
     #[test]
-    fn a_click_that_could_move_two_floors_is_refused_with_a_way_out() {
-        use bdrpg::dungeon::{Dungeon, Edit, NodeId};
-        use bdrpg::spatial::Cell;
-
-        let root = tempfile::tempdir().unwrap();
-        let stack = Dungeon::default()
-            .edited(&[
-                Edit::Paint(NodeId(1), Cell::new(0, 0, 2)),
-                Edit::Paint(NodeId(2), Cell::new(0, 0, 9)),
-            ])
-            .unwrap();
-        let path = root.path().join("stack");
-        std::fs::create_dir(&path).unwrap();
-        let mut editor = crate::shortcuts::tests::editor(root.path());
-        editor.session = crate::authored_fixture::open(&path, &stack);
-        let mut h = paint_height_harness_for_editor(editor, 1.0, false);
-        click_through_elevation(&mut h, "0.5", egui::Vec2::ZERO, true);
-        assert_eq!(
-            h.state().message.as_deref(),
-            Some("Stroke rejected: several nearby Tile Spaces could move; erase one in (0, 0)")
-        );
-        assert_eq!(h.state().session.revision(), 0);
-        assert_eq!(h.state().session.map().dungeon(), &stack);
-    }
-
-    #[test]
     fn brush_precision_keeps_fine_layer_editable_without_erasing_the_other_layer() {
         use bdrpg::dungeon::{Dungeon, Edit, NodeId};
         use bdrpg::spatial::Cell;
