@@ -159,7 +159,7 @@ Both laws also hold for two ways of saving that BDRPG doesn't use. The second re
 
 The other way round, the laws rule out some that would be safe, and a change to one of those would need new laws:
 
-- **Look and replace in one step.** The laws are written for a save that looks first and then replaces. They ask where the path led at the step before.
+- **Look and replace in one step.** The laws are written for a save that looks first and then replaces. They ask where the path led at the step before. A save in the background while its user goes on working, and an Open that takes several steps, are ruled out in the same way, though they could be safe.
 - **Saving, opening or reloading by itself,** such as autosave, or opening the project again after a crash.
 
 ### Pinned files
@@ -207,4 +207,5 @@ Then [pin it](#pinned-files).
 ## Reviews
 
 - **R1, of `f649f81`: changes required.** The first law allowed ways of saving that UW1's plain words rule out, and UW1 promised more than the laws in a few places. The law was tightened, and each wrong way of saving that the review named got a row in the table above.
-- **R1b, of `32fe9b2`: changes required.** Both laws still allowed a refused Save to open the changed file by itself and then replace it, and a Save As to use the open project's own folder. Both are tightened since, and more of the same kind was found and closed. **These changes haven't been reviewed.**
+- **R1b, of `32fe9b2`: changes required.** Both laws still allowed a refused Save to open the changed file by itself and then replace it, and a Save As to use the open project's own folder. Both are tightened since, and more of the same kind was found and closed.
+- **[R1c](https://github.com/TrainerX493/BDRPG/pull/355), of `6464728`: pass with follow-ups.** The laws and their definitions can stay as they are. Two sentences of UW1 were wrong in an edge case. They are corrected, and UW1 is shorter and has a summary.
