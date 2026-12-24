@@ -551,6 +551,57 @@ fn copy_directed_internal_portals_with_fresh_ids_and_atomic_history() {
 }
 
 #[test]
+fn every_copied_portal_keeps_its_own_ends_and_gets_its_own_id() {
+    let portal = |id, from, to| {
+        Edit::AddTransition(Transition {
+            id: TransitionId(id),
+            from: NodeId(from),
+            to: NodeId(to),
+            kind: TransitionKind::Portal,
+        })
+    };
+    // Both ways between two heights of one cell, twice along the floor, and to itself.
+    let source = dungeon(
+        &[cell(0, 0, 0), cell(0, 0, 10), cell(1, 0, 0)],
+        &[
+            portal(1, 1, 2),
+            portal(2, 2, 1),
+            portal(3, 1, 3),
+            portal(4, 1, 3),
+            portal(5, 3, 3),
+        ],
+    );
+    let copy = copy_all(&source);
+    assert_eq!(copy.portal_count(), 5);
+    let pasted = source
+        .edited(copy.place(&source, (5, 5), tenths(0)).edits())
+        .unwrap();
+    // Each portal as its two cells, moved to where a paste at (5, 5) puts them.
+    let ends = |ids: std::ops::RangeInclusive<u64>, by: (i32, i32)| {
+        let end = |id| {
+            let c = pasted.floors()[&id];
+            (c.x + by.0, c.z + by.1, c.level)
+        };
+        let mut ends: Vec<_> = ids
+            .map(|id| pasted.transitions()[&TransitionId(id)])
+            .map(|t| (end(t.from), end(t.to)))
+            .collect();
+        ends.sort_unstable();
+        ends
+    };
+    assert_eq!(pasted.transitions().len(), 10);
+    assert_eq!(ends(1..=5, (5, 5)), ends(6..=10, (0, 0)));
+
+    // With one ID left, five portals don't fit.
+    let nearly_full = dungeon(
+        &[cell(20, 0, 0), cell(21, 0, 0)],
+        &[portal(u64::MAX - 1, 1, 2)],
+    );
+    let placement = copy.place(&nearly_full, (5, 5), tenths(0));
+    assert_eq!(placement.problems, [Problem::IdExhausted]);
+}
+
+#[test]
 fn a_portal_copy_refuses_placement_without_a_fresh_transition_id() {
     let portal = |id| {
         Edit::AddTransition(Transition {
