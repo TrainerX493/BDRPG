@@ -529,7 +529,11 @@ fn copy_directed_internal_portals_with_fresh_ids_and_atomic_history() {
     let revision = editor.revision();
     let history = (editor.can_undo(), editor.can_redo(), editor.unsaved());
     let blocked = editor.placement((10, 10)).unwrap();
-    assert!(!blocked.valid());
+    // Only the taken cells are named, not the portals that can't land because of them.
+    assert_eq!(
+        blocked.problems,
+        [cell(10, 10, 0), cell(11, 12, 10)].map(Problem::Occupied)
+    );
     assert!(!blocked
         .edits()
         .iter()

@@ -189,8 +189,18 @@ fn copying_and_cutting_say_which_portals_came_along() {
     // Cutting asks about the portals first, then says that both stayed behind.
     select_hall(&mut h);
     key(&mut h, Modifiers::COMMAND, egui::Key::X);
-    h.get_by_role_and_label(Role::Button, "Cut").click();
-    h.run();
+    // The Inspector has its own Cut button, so press the one under the dialog's heading.
+    let heading = h
+        .get_by_label("Cut more than the selection?")
+        .rect()
+        .center();
+    let accept = h
+        .get_all_by_role_and_label(Role::Button, "Cut")
+        .min_by_key(|b| (b.rect().center() - heading).length() as i64)
+        .unwrap()
+        .rect()
+        .center();
+    click(&mut h, accept, PointerButton::Primary);
     assert_eq!(
         h.state().message.as_deref(),
         Some("Cut 6 floors and 1 side. The copy left out 2 portals")
