@@ -8,6 +8,7 @@ K1 no save takes the lock (the second gap)
     save_as_refuses_a_busy_folder_and_leaves_it_alone
 K2 the lock is never released
     ->
+    a_disk_with_no_room_at_all_changes_nothing
     a_full_disk_changes_nothing
     a_lock_that_the_system_cannot_give_changes_nothing
     a_new_file_that_does_not_sync_changes_nothing
@@ -101,7 +102,6 @@ K15 Save As takes whatever is there at the time (the first gap)
     a_corrupt_destination_is_refused_with_its_problem_and_recovery_keeps_it_then_saves
     a_new_project_has_one_saved_empty_map_and_refuses_a_folder_holding_a_project
     every_history_ends_as_the_bend_model_says
-    only_one_of_two_new_projects_gets_an_empty_folder
     save_as_compares_the_file_and_not_only_its_bytes_or_its_name
     save_as_replaces_only_what_was_found
 K16 a folder is removed while another program saves in it
@@ -141,6 +141,7 @@ K23 the new file isn't synced
 K24 the folder isn't synced
     ->
     a_save_syncs_the_file_before_the_rename_and_the_folder_after
+    a_save_whose_folder_does_not_sync_worked_and_says_so
 K25 the new file is synced only after the rename
     ->
     a_change_while_the_new_file_is_synced_is_noticed
@@ -169,6 +170,7 @@ K31 a folder swapped away and back hides a file
     a_folder_swapped_away_and_back_hides_no_file
 K32 an error while the new file is written is ignored
     ->
+    a_disk_with_no_room_at_all_changes_nothing
     a_full_disk_changes_nothing
 K33 the start of the new file is good enough
     ->
@@ -191,12 +193,29 @@ K38 the last look comes before the new file is synced
 K39 the old file is deleted right before the rename
     ->
     a_rename_that_fails_changes_nothing
+    the_old_file_stays_in_place_until_the_rename
+K40 a folder that can't be synced counts as a failed save
+    ->
+    a_save_whose_folder_does_not_sync_worked_and_says_so
+K41 a folder that can't be synced isn't mentioned
+    ->
+    a_save_whose_folder_does_not_sync_worked_and_says_so
+K42 the old file is moved aside right before the rename
+    ->
+    the_old_file_stays_in_place_until_the_rename
+K43 only a disk with no room at all is ignored
+    ->
+    a_disk_with_no_room_at_all_changes_nothing
+K44 only a file system without locks is ignored
+    ->
+    a_lock_that_the_system_cannot_give_changes_nothing
 M1 New takes whatever is there
     ->
     a_new_project_has_one_saved_empty_map_and_refuses_a_folder_holding_a_project
     every_history_ends_as_the_bend_model_says
 M2 a failed Save counts as saved
     ->
+    a_disk_with_no_room_at_all_changes_nothing
     a_full_disk_changes_nothing
     a_lock_that_the_system_cannot_give_changes_nothing
     a_new_file_that_does_not_sync_changes_nothing
@@ -205,6 +224,7 @@ M2 a failed Save counts as saved
 M3 a failed Save As moves the editor to the other folder
     ->
     a_corrupt_destination_is_refused_with_its_problem_and_recovery_keeps_it_then_saves
+    a_disk_with_no_room_at_all_changes_nothing
     a_full_disk_changes_nothing
     a_lock_that_the_system_cannot_give_changes_nothing
     a_new_file_that_does_not_sync_changes_nothing
