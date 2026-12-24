@@ -49,6 +49,24 @@ def gap_heights() ->
       {S.body_base(step(), 17n, 2n) == None{} : Maybe<&2, Nat>}):
   ({==}, {==})
 
+# Steep pieces that start away from 0 and off the ground: 22 at the high end, 7 at the low.
+def steep_heights() ->
+    Pair({S.body_base([S.Rising{2n, 5n, 7n, 3n}], 3n, 2n) == Some{16n} : Maybe<&2, Nat>},
+      Pair({S.body_base([S.Rising{2n, 5n, 7n, 3n}], 6n, 2n) == Some{22n} : Maybe<&2, Nat>},
+        Pair({S.body_base([S.Falling{2n, 5n, 7n, 3n}], 1n, 2n) == Some{22n} : Maybe<&2, Nat>},
+          {S.body_base([S.Falling{2n, 5n, 7n, 3n}], 4n, 2n) == Some{16n} : Maybe<&2, Nat>}))):
+  ({==}, ({==}, ({==}, {==})))
+
+# The meaning gives those heights too, and is a claim about places, not about the model.
+def steep_surface() ->
+    Pair({L.surface(S.Rising{2n, 5n, 7n, 3n}, 5n) == 16n : Nat},
+      {L.surface(S.Falling{2n, 5n, 7n, 3n}, 4n) == 16n : Nat}):
+  ({==}, {==})
+
+def claims_places(claim: L.Highest(run(), 11n, 2n, Some{9n})) ->
+    Pair(L.Reached(run(), 11n, 2n, 9n), L.NothingAbove(run(), 11n, 2n, 9n)):
+  claim
+
 def is_nine(m: Maybe<&2, Nat>) -> Bool:
   match m:
     case None{}:

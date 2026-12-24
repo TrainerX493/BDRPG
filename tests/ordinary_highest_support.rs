@@ -9,7 +9,7 @@
 use bdrpg::dungeon::{Dungeon, Edit, NodeId};
 use bdrpg::layout::SurfaceRef;
 use bdrpg::metrics::Dimensions;
-use bdrpg::navigation::{FollowError, LinkId, Obstruction, Traversal};
+use bdrpg::navigation::{CompiledMap, FollowError, LinkId, Obstruction, Traversal, WalkRoute};
 use bdrpg::spatial::{Cell, Elevation, Side};
 use std::collections::BTreeMap;
 
@@ -28,6 +28,10 @@ const SITES: [[i32; 2]; 8] = [
     [1, 1],
 ];
 const IDS: [u64; 8] = [11, 37, 92, 5, 115, 7, 61, 43];
+
+/// Walks and the heights that the Bend model behind HS1 computed for them. How to
+/// make this file again: verification/highest-support-162/README.md.
+const MODEL: &str = include_str!("../verification/highest-support-162/walks.txt");
 
 #[derive(Clone, Copy, Debug)]
 struct Case {
@@ -73,7 +77,7 @@ impl Case {
         i128::from(self.ticks[site]) * i128::from(self.dims.elevation_mm)
     }
 
-    fn compile(&self) -> bdrpg::navigation::CompiledMap {
+    fn compile(&self) -> CompiledMap {
         let mut edits = vec![
             Edit::SetDimensions(self.dims),
             Edit::SetExteriorWalls(false),
@@ -81,6 +85,29 @@ impl Case {
         edits.extend((0..8).map(|i| Edit::Paint(NodeId(IDS[i]), self.cell(i))));
         edits.extend((0..8).map(|i| Edit::SetSmoothUphill(NodeId(IDS[i]), self.smooth[i])));
         Dungeon::default().edited(&edits).unwrap().compile()
+    }
+
+    /// A route as height over distance from A's center.
+    fn line(&self, map: &CompiledMap, route: &WalkRoute) -> Vec<[f64; 2]> {
+        let start = map.dimensions().center(self.cell(0));
+        let axis = if matches!(self.ahead, Side::East | Side::West) {
+            0
+        } else {
+            2
+        };
+        let sign = if matches!(self.ahead, Side::East | Side::South) {
+            1.0
+        } else {
+            -1.0
+        };
+        route
+            .points()
+            .iter()
+            .map(|p| {
+                assert_eq!(p[2 - axis], start[2 - axis], "{self:?}");
+                [(p[axis] - start[axis]) * sign, p[1]]
+            })
+            .collect()
     }
 
     /// The authored rule for Smooth uphill, for maps without stacked floors:
@@ -239,26 +266,7 @@ fn check(case: &Case, seen: &mut Seen) {
     let returned = map.walk_route(back).unwrap();
     assert!(returned.points().iter().eq(route.points().iter().rev()));
 
-    // Read the route as height over distance from A's center.
-    let start = map.dimensions().center(case.cell(0));
-    let axis = if matches!(case.ahead, Side::East | Side::West) {
-        0
-    } else {
-        2
-    };
-    let sign = if matches!(case.ahead, Side::East | Side::South) {
-        1.0
-    } else {
-        -1.0
-    };
-    let line: Vec<[f64; 2]> = route
-        .points()
-        .iter()
-        .map(|p| {
-            assert_eq!(p[2 - axis], start[2 - axis], "{case:?}");
-            [(p[axis] - start[axis]) * sign, p[1]]
-        })
-        .collect();
+    let line = case.line(&map, &route);
     let to_meters = |at: i128| at as f64 / FINE as f64 / 2000.0;
     let length = to_meters(terrain.cell * FINE);
     assert!(near(line[0][0], 0.0) && near(line[line.len() - 1][0], length));
@@ -360,50 +368,223 @@ impl Random {
     }
 }
 
+fn generate(random: &mut Random, round: usize) -> Case {
+    // Every fourth case puts a wide body on a ramp across the walk, beside a
+    // ramp along it. Only then can one floor overtake the other while the
+    // body is still on both: a lower floor cannot ramp up away from a higher one.
+    let wide = round.is_multiple_of(4);
+    let dims = Dimensions {
+        cell_mm: random.pick(&[2000, 2000, 1999, 1601]),
+        body_width_mm: random.pick(if wide {
+            &[1200, 1598]
+        } else {
+            &[500, 500, 1, 333]
+        }),
+        elevation_mm: random.pick(&[250, 250, 251, 100, 400]),
+        step_mm: random.pick(&[250, 250, 1, 60, 1750]),
+        ..Dimensions::default()
+    };
+    let base = random.pick(&[0, 0, -400, 327_000, -327_600]);
+    let mut ticks = std::array::from_fn(|_| {
+        base + random.pick(&[0, 0, 1, 3, 4, 6, 7, 10, 12, 18, 30, 50, 60, 70, 71, 100])
+    });
+    let mut smooth = std::array::from_fn(|_| random.below(2) == 0);
+    if wide {
+        let [beside, ahead] = [0; 2].map(|_| base + random.pick(&[1, 6, 12, 30, 60]));
+        ticks = [base, base, base, ahead, beside, base, base, base];
+        if random.below(2) == 0 {
+            ticks = [base, base, ahead, base, base, base, base, beside];
+        }
+        smooth[0] = true;
+        smooth[1] = true;
+        if random.below(2) == 0 {
+            ticks = [0, 1, 2, 3, 5, 4, 7, 6].map(|site| ticks[site]);
+        }
+    }
+    Case {
+        dims,
+        ticks,
+        smooth,
+        ahead: random.pick(&Side::ALL),
+        origin: [0; 2].map(|_| random.pick(&[0, -7, 1000])),
+    }
+}
+
+/// One walk as the Bend model reads it, in whole units.
+struct Walk {
+    query: String,
+    /// Body centers, from A's center.
+    places: Vec<i64>,
+    /// Units from A's center to B's.
+    length: i64,
+    lowest: i32,
+}
+
+fn generate_walks() -> Vec<(Case, Walk)> {
+    let mut random = Random(349);
+    (0..1_000)
+        .map(|round| {
+            let mut case = generate(&mut random, round);
+            // Also the widest bodies, in larger Tile Spaces.
+            if let Some(cell) = match round % 10 {
+                3 => Some(3_000),
+                7 => Some(100_000),
+                _ => None,
+            } {
+                case.dims.cell_mm = cell;
+                case.dims.body_width_mm = cell - random.pick(&[1, 2, 500]);
+            }
+            let walk = case.walk(&mut random);
+            (case, walk)
+        })
+        .collect()
+}
+
+impl Case {
+    fn walk(&self, random: &mut Random) -> Walk {
+        let gcd = |mut a: u32, mut b: u32| {
+            while b != 0 {
+                (a, b) = (b, a % b);
+            }
+            a
+        };
+        // Half a Tile Space and half a body, in units that leave places between them.
+        let [cell, body] = [self.dims.cell_mm, self.dims.body_width_mm];
+        let [half, reach] = [cell, body].map(|mm| i64::from(mm / gcd(cell, body)) * 4);
+        let length = 2 * half;
+        let ramps = self.ramps();
+        let lowest = *self.ticks.iter().min().unwrap();
+
+        // Each half Tile Space is one straight piece. A ramp across the walk raises
+        // the whole tile under the body's higher side.
+        let mut pieces = Vec::new();
+        for site in [0, 1] {
+            let [x, z] = SITES[site];
+            // Ticks up to the neighbor over one Tile Space, so height units per unit.
+            let [behind, ahead, left, right] = [[x - 1, z], [x + 1, z], [x, z - 1], [x, z + 1]]
+                .map(|next| {
+                    let next = SITES.iter().position(|&s| s == next).unwrap();
+                    let joined = ramps.get(&site) == Some(&next) || ramps.get(&next) == Some(&site);
+                    i64::from(joined) * i64::from(self.ticks[next] - self.ticks[site])
+                });
+            let center =
+                i64::from(self.ticks[site] - lowest) * length + left.max(right).max(0) * reach;
+            let start = site as i64 * length;
+            for (low, far, near, slope) in [
+                (start, center + behind * half, center, -behind),
+                (start + half, center, center + ahead * half, ahead),
+            ] {
+                let kind = if slope < 0 { 'F' } else { 'R' };
+                pieces.push(format!(
+                    "{kind}:{low}:{half}:{}:{}",
+                    far.min(near),
+                    slope.abs()
+                ));
+            }
+        }
+
+        // Every place where a floor edge, a center or a face passes the body, and two more.
+        let mut places = vec![0, length];
+        if (self.height(0) - self.height(1)).abs() <= i128::from(self.dims.elevation_mm) * 70 {
+            places.extend([half - reach, half, half + reach, reach, length - reach]);
+            places.extend([0; 2].map(|_| random.below(length as u64) as i64));
+        }
+        places.retain(|at| (0..=length).contains(at));
+        places.sort_unstable();
+        places.dedup();
+        let backs: Vec<_> = places
+            .iter()
+            .map(|at| (half + at - reach).to_string())
+            .collect();
+        Walk {
+            query: format!("{} {} {}", 2 * reach, backs.join(","), pieces.join(",")),
+            places,
+            length,
+            lowest,
+        }
+    }
+}
+
+/// The height of a route at `x`. Where it goes straight up or down, both the lower and
+/// the upper floor touch the body, so the upper end counts.
+fn height_at(line: &[[f64; 2]], x: f64) -> f64 {
+    line.windows(2)
+        .filter(|p| p[0][0] - 1e-9 <= x && x <= p[1][0] + 1e-9)
+        .map(|p| {
+            let [[from, y0], [to, y1]] = [p[0], p[1]];
+            if to - from < 1e-9 {
+                return y0.max(y1);
+            }
+            y0 + (y1 - y0) * ((x - from) / (to - from)).clamp(0.0, 1.0)
+        })
+        .fold(f64::NEG_INFINITY, f64::max)
+}
+
+#[test]
+fn generated_walks_match_the_bend_model() {
+    let walks = generate_walks();
+    let mut answers = MODEL.lines();
+    let (mut joined, mut heights, mut ramped) = (0, 0, 0);
+    for (case, walk) in &walks {
+        let (query, model) = answers.next().unwrap().split_once(" = ").unwrap();
+        assert_eq!(query, walk.query, "{case:?}: walks.txt is out of date");
+        let model: Vec<i64> = model.split(',').map(|y| y.parse().unwrap()).collect();
+        assert_eq!(model.len(), walk.places.len());
+
+        let map = case.compile();
+        let [a, b] = [NodeId(IDS[0]), NodeId(IDS[1])];
+        let line = map
+            .walk_route(LinkId::Neighbor(a, b))
+            .map(|route| case.line(&map, &route));
+        assert_eq!(line.is_some(), walk.places.len() > 2, "{case:?}");
+        for (&at, y) in walk.places.iter().zip(model) {
+            let ticks = y as f64 / walk.length as f64 + f64::from(walk.lowest);
+            let expected = ticks * f64::from(case.dims.elevation_mm) / 10_000.0;
+            let near = |y: f64| assert!((y - expected).abs() < 1e-8, "{case:?} at {at}: {y}");
+            if at == 0 {
+                near(map.standing_center(a).unwrap()[1]);
+            }
+            if at == walk.length {
+                near(map.standing_center(b).unwrap()[1]);
+            }
+            if let Some(line) = &line {
+                let along = at as f64 / walk.length as f64;
+                near(height_at(
+                    line,
+                    along * f64::from(case.dims.cell_mm) / 1000.0,
+                ));
+            }
+            heights += 1;
+        }
+        let on_ramp = case.ramps().iter().any(|(&low, &high)| low < 2 || high < 2);
+        joined += usize::from(line.is_some());
+        ramped += usize::from(line.is_some() && on_ramp);
+    }
+    assert_eq!(answers.next(), None);
+    let seen = format!("{joined} walks, {ramped} on a ramp, {heights} heights");
+    println!("{seen}");
+    assert!(joined > 800 && ramped > 400 && heights > 5_000, "{seen}");
+}
+
+/// Writes the questions for the Bend model; its answers are walks.txt.
+#[test]
+#[ignore = "only for making walks.txt again"]
+fn write_walks_for_the_bend_model() {
+    let path = concat!(env!("CARGO_TARGET_TMPDIR"), "/highest-support-walks.txt");
+    let queries: Vec<_> = generate_walks()
+        .into_iter()
+        .map(|w| w.1.query + "\n")
+        .collect();
+    std::fs::write(path, queries.concat()).unwrap();
+    println!("{path}");
+}
+
 #[test]
 fn generated_flat_step_and_ramp_walks_rest_on_the_highest_support_under_the_body() {
     let mut random = Random(162);
     let mut seen = Seen::default();
     for round in 0..8_000 {
-        // Every fourth case puts a wide body on a ramp across the walk, beside a
-        // ramp along it. Only then can one floor overtake the other while the
-        // body is still on both: a lower floor cannot ramp up away from a higher one.
-        let wide = round % 4 == 0;
-        let dims = Dimensions {
-            cell_mm: random.pick(&[2000, 2000, 1999, 1601]),
-            body_width_mm: random.pick(if wide {
-                &[1200, 1598]
-            } else {
-                &[500, 500, 1, 333]
-            }),
-            elevation_mm: random.pick(&[250, 250, 251, 100, 400]),
-            step_mm: random.pick(&[250, 250, 1, 60, 1750]),
-            ..Dimensions::default()
-        };
-        let base = random.pick(&[0, 0, -400, 327_000, -327_600]);
-        let mut ticks = std::array::from_fn(|_| {
-            base + random.pick(&[0, 0, 1, 3, 4, 6, 7, 10, 12, 18, 30, 50, 60, 70, 71, 100])
-        });
-        let mut smooth = std::array::from_fn(|_| random.below(2) == 0);
-        if wide {
-            let [beside, ahead] = [0; 2].map(|_| base + random.pick(&[1, 6, 12, 30, 60]));
-            ticks = [base, base, base, ahead, beside, base, base, base];
-            if random.below(2) == 0 {
-                ticks = [base, base, ahead, base, base, base, base, beside];
-            }
-            smooth[0] = true;
-            smooth[1] = true;
-            if random.below(2) == 0 {
-                ticks = [0, 1, 2, 3, 5, 4, 7, 6].map(|site| ticks[site]);
-            }
-        }
-        let case = Case {
-            dims,
-            ticks,
-            smooth,
-            ahead: random.pick(&Side::ALL),
-            origin: [0; 2].map(|_| random.pick(&[0, -7, 1000])),
-        };
+        let case = generate(&mut random, round);
         check(&case, &mut seen);
     }
     // Fixed seed, so these only fail if the generator stops reaching a kind of walk.

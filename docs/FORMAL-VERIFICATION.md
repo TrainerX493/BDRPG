@@ -325,7 +325,7 @@ Two later merged checks extend different parts of this picture:
 
 ## Highest floor under the body (HS1, proposed)
 
-[HS1](../verification/highest-support-162/laws/HS1.md) is **unsigned**. In a Bend model of one straight walk over any list of flat, rising and falling floor pieces, the height given to the body is always the highest floor under it, or none when there is no floor there, and that answer is the only one that fits. The [package](../verification/highest-support-162/README.md) lists its checks. It says nothing about the Rust code, which floors or ramps a map has, or whether a walk is allowed.
+[HS1](../verification/highest-support-162/laws/HS1.md) is **unsigned**. In a Bend model of one straight walk over any list of flat, rising and falling floor pieces, the height given to the body is always the highest floor under it, or none when there is no floor there, and that answer is the only one that fits. The [package](../verification/highest-support-162/README.md) lists its checks. The normal suite pins its files and compares the game with the model's answers on 1,000 generated walks. The proof itself says nothing about the Rust code, which floors or ramps a map has, or whether a walk is allowed.
 
 ## Ordinary Wall Height history
 

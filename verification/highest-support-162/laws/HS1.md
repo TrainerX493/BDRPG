@@ -47,6 +47,8 @@ A signature covers exactly these files:
 | `subject.bend` | `ac5f12737b9bccb926316371473c5e73a73e3f3dcf99b69478c7e6f5d78ce353` |
 | Bend 2.0.41 `base.bend` | `bf00428ba6320fc92de5db11d2c2efd59ebbea8716b0ff8406b19e6f0a97676a` |
 
+The checker itself, `bend` and `bendtt.lean`, is pinned in the [toolchain lock](../../toolchains/bend-2.0.41/README.md).
+
 ## What the words mean
 
 - **Whole units.** Positions and heights are natural numbers in one shared length unit and one shared height unit. The laws speak about whole-unit places. Any one layout fits, with negative positions, negative heights or fractions, by measuring from a low enough corner and choosing small enough units. Every end of a piece and both edges of the body are then whole-unit places, and a piece is straight between its ends. So nothing in between is higher than the highest whole-unit place, and if no whole-unit place is under the body, no place is. These are arguments, not part of the proof.
@@ -55,7 +57,8 @@ A signature covers exactly these files:
 
 ## What it leaves out
 
-- **The Rust code.** This is about the Bend model. The [generated comparison](https://github.com/TrainerX493/BDRPG/pull/347) tests the Rust kernel against the same rule, and is not a proof.
+- **The Rust code.** This is about the Bend model. The normal test suite compares the game with the model's answers on [1,000 generated walks](../README.md#the-model-and-the-game), which is not a proof.
+- **How much of it the game uses.** The game walks between two Tile Spaces that touch, so there it is at most four pieces and always some floor. Longer runs, gaps and "no floor" go beyond the game. Standing still uses a formula of its own, compared at the same time.
 - **The walk itself.** It gives the height at each position. It doesn't describe the route between positions, such as where the vertical lifts go.
 - **Which pieces there are.** It takes the pieces as given. It doesn't cover how Smooth uphill choices turn into ramps, or which stacked floor counts.
 - **Ramps across the walk.** One of those raises the whole piece by a constant, which has to be put into its height first.

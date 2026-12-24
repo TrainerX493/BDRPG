@@ -1,6 +1,6 @@
 # Highest floor under the body (#162)
 
-**Unsigned.** A Bend proof that a model of how BDRPG sets the body's height on flat floors, steps and ramps always gives the highest floor under the body. It proves nothing about the Rust code. [HS1](laws/HS1.md) has the exact statements, what they mean and what they leave out. They need the owner's signature before anyone calls them approved laws.
+**Unsigned.** A Bend proof that a model of how BDRPG sets the body's height on flat floors, steps and ramps always gives the highest floor under the body. It proves nothing about the Rust code, which is [compared with the model](#the-model-and-the-game) on generated walks instead. [HS1](laws/HS1.md) has the exact statements, what they mean and what they leave out. They need the owner's signature before anyone calls them approved laws.
 
 This extends the ideas of the signed coplanar support proof ([R7](../coplanar-162/README.md)) to sloped and stepped floors, in one direction of travel. It changes no signed law, and it isn't built on one.
 
@@ -11,7 +11,8 @@ This extends the ideas of the signed coplanar support proof ([R7](../coplanar-16
 | [order.bend](order.bend) | Facts about whole numbers |
 | [pieces.bend](pieces.bend), [cases.bend](cases.bend) | One piece of floor |
 | [proof.bend](proof.bend) | Lists of pieces, and the proofs of both laws |
-| [examples.bend](examples.bend) | Hand-worked cases: a ramp run both ways, a 750 mm step, a gap. Also three wrong answers the meaning rejects: the authored center height, a floating body and no support |
+| [examples.bend](examples.bend) | Hand-worked cases: a ramp run both ways, a 750 mm step, a gap, steep pieces. Also three wrong answers the meaning rejects: the authored center height, a floating body and no support |
+| [answers.bend](answers.bend), [walks.txt](walks.txt) | A program that runs the model on 1,000 generated walks, and its answers |
 
 ## Checks
 
@@ -20,7 +21,7 @@ With the pinned [Bend 2.0.41 and Lean 4.34.0](../toolchains/bend-2.0.41/README.m
 | Entry | `--verdict` | Emitted book | Kernel run on the book |
 | --- | --- | --- | --- |
 | `proof.bend` | ALL PROOFS CHECK | `3db603d10a6a69de66d69af7b6a938f595b99e0b3c8c2f321093ab8f4830a9ee` | ALL PROOFS CHECK |
-| `examples.bend` | ALL PROOFS CHECK | `24dc0d92474b63ec8b3b06e51c2fb157ab1ce45ef209596090d2e01231348ccf` | ALL PROOFS CHECK |
+| `examples.bend` | ALL PROOFS CHECK | `4324cbab5112f3a5ef93326d20a2731f631d15a462717fb79b1ef9b2d6affdcf` | ALL PROOFS CHECK |
 
 There is no `@unsafe` definition, foreign code or `?` placeholder.
 
@@ -38,7 +39,46 @@ An example that expects the authored center height is refused at `run_centers`.
 
 Swapping the position and the width inside the first law's proof, in a copy of the emitted book, makes the kernel refuse it.
 
-`SOURCES.sha256` pins the sources. The normal suite neither checks these hashes nor replays Bend.
+### Weakened definitions
+
+A law can also be hollowed out by weakening a definition it uses. Each of these changes to `statements.bend`, made alone, is refused at the place named, with the proof unchanged. [Review R2](#reviews) also searched for inputs and found that each makes one of the two laws false, so no other proof could rescue it.
+
+| Definition | Weakened to | Refused at |
+| --- | --- | --- |
+| `AtMost` | always holds | `zero_le` |
+| `surface` | ignores the slope | `rising_front_bound` |
+| `On` | always holds | `rising_end_bound` |
+| `UnderBody` | drops the back edge | `falling_back_bound` |
+| `UnderBody` | never holds | `rising_front_bound` |
+| `NoFloor` | always holds | `nothing_above_none` |
+| `NothingAbove` | always holds | `nothing_above_none` |
+| `Reached` | always holds | `reach_max` |
+| `Highest` | drops `NothingAbove` | `add_piece` |
+| `Highest` | always holds | `add_piece` |
+
+Changing the meaning and the model together can keep both laws provable. The examples refuse the ones R2 tried: slope ignored, capped at 1 or reversed in both, and `Highest` rewritten to only repeat the model. They can't refuse every such change, so the files are pinned too.
+
+### Pinned files
+
+`tools/verify.sh`, and so every GitHub run, checks the exact hashes of `statements.bend` and `subject.bend` that a signature covers, and through `SOURCES.sha256` every other file here but this page. No file can be added or left out. It doesn't replay Bend.
+
+## The model and the game
+
+[`generated_walks_match_the_bend_model`](../../tests/ordinary_highest_support.rs) runs in the normal suite. It generates 1,000 layouts, turns each into floor pieces, and compares the game's heights with the ones this model gave, at 8,412 places. In 929 of them the two floors join, and 565 of those walks touch a ramp: there it compares both centers, every place where a floor edge or center passes under the body, and up to two more. In the rest it compares standing at both centers. Bodies go up to 1 mm narrower than the widest Tile Space allowed. The model's answers are in `walks.txt`.
+
+- **The Rust changes:** the test fails. Nine faults, each made alone, all fail it: a rising or falling floor measured under the body's center, a floor lost when the center leaves it, a missed overtake, no raise or a one-sided raise beside a ramp across the walk, a standing height without the ramp, a plain step not turned around going down, and wide bodies treated as 1,598 mm.
+- **The model changes:** the pinned hashes fail, and `walks.txt` has to be made again. The first four wrong models above change the answers for 150, 346, 879 and 1,000 of the walks, and a slope capped at 1 for 113.
+
+This is agreement on those walks, not a proof about the Rust code. The game only ever walks between two Tile Spaces that touch, so longer runs of pieces, gaps and "no floor" are covered by the proof alone. Which tiles get a ramp is worked out from the authored rule in the test.
+
+To make `walks.txt` again, with the pinned Bend, from the repository root (`split` because Bend runs out of stack on one large file):
+
+```sh
+cargo test --locked --test ordinary_highest_support -- --ignored
+mkdir target/tmp/walks && split -C 10000 -a 3 target/tmp/highest-support-walks.txt target/tmp/walks/
+bend verification/highest-support-162/answers.bend target/tmp/walks/* > target/tmp/answers.txt
+mv target/tmp/answers.txt verification/highest-support-162/walks.txt
+```
 
 ## Reviews
 
