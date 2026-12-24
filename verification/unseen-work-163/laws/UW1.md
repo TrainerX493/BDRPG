@@ -10,10 +10,10 @@ Any number of editors open, change and save projects, in any order and all at on
    - It holds exactly the work that was on that editor's screen when its user pressed the button, or an empty project after New.
    - It is in the folder that the button was for. That is the open project's folder for Save, and the chosen one for New, Save As and Yes.
    - It took the place of nothing, or of the one version that this save may replace. For Save, that is the version this editor last opened or saved. For Yes, it is the version the question was about. New, and a Save As without a question, may replace nothing at all.
-   - If this build can't read the file it replaced, a copy of exactly those bytes is beside it.
-2. **A healthy save goes through.** When no editor is in the middle of a save, and the place still holds exactly what the button is to replace, pressing it ends in "Saved", with the user's work in the file. Crashed editors and everything before that don't matter. A missing folder is made.
+   - If this build can't read the version that it may replace, a copy of exactly those bytes is beside the new file.
+2. **A healthy save goes through.** When no editor is in the middle of a save, and the place still holds exactly what the button is to replace, pressing it ends in "Saved", with the user's work in the file, as long as nothing else happens until then. Crashed editors and everything before that don't matter. A missing folder is made.
 
-**The one exception** is the last instant. A save looks at the file one last time and then replaces it. If a program that ignores BDRPG's lock rewrites the file between those two, the save replaces that without noticing. The first law allows only this: the last look still found the right version, and another program rewrote the file after it. It never applies to a save that may replace nothing. If another program moves the folder in that instant, the save goes into the moved folder, by the same rules.
+**The one exception** is the last instant. A save looks at the file one last time and then replaces it. If a program that ignores BDRPG's lock rewrites the file between those two, the save replaces that without noticing, and keeps no copy of it. The first law allows only this: the last look still found the right version, and another program rewrote the file after it. It never applies to a save that may replace nothing. If another program moves the folder in that instant, the save goes into the moved folder, by the same rules.
 
 The second law is there because a program that never saves would fit the first one.
 
@@ -43,7 +43,7 @@ law a_healthy_save_goes_through:
     written(Some{Pressed{button, history}}, e))
 ```
 
-The signature covers exactly these files:
+A signature would cover exactly these files:
 
 | File | SHA-256 |
 | --- | --- |
@@ -62,11 +62,19 @@ The checker itself, `bend` and `bendtt.lean`, is pinned in the [toolchain lock](
 - **The place.** Save As or Yes for the open project's own folder is a Save.
 - **The work on the screen.** After opening or saving it is that version. Each change to the project replaces it.
 
+## What it assumes
+
+- **The lock works.** While one save holds a folder, no other save of BDRPG gets in. The system lets go of the folder when that BDRPG ends, also in a crash.
+- **A file keeps its identity.** While an editor holds on to a file, the system never passes off another one as the same. That is how BDRPG tells a file that was saved again from the one it knew, even if both hold the same.
+- **Putting the new file in place happens in one go.** Others see the old file or the new one, never a half of each. Where nothing was, the system refuses if a file is there by then.
+- **A look takes no time.** In BDRPG it takes a moment: first the file, then the folder. What another program changes during the last look belongs to the last instant.
+- **Nothing fails in silence.** Any step may fail, on a full disk for example, and then the save stops there. But what the system reports as done is done.
+
 ## What it leaves out
 
 - **The Rust code.** This is about the Bend model. The normal test suite compares the real save code with the model on [13,297 histories](../README.md#the-model-and-the-real-code), which is not a proof.
 - **Disk faults and power loss.** A file that was written is there. Whether it survives a power cut isn't covered.
-- **macOS, Windows and some network file systems.** There BDRPG takes no lock, or can't rely on it, or can't have the rename refuse to replace a file.
+- **macOS, Windows and some network file systems.** There BDRPG takes no lock, or can't rely on it. On some, the system can't refuse when a file has appeared where nothing was, and then the last instant can cost that file too.
 - **Whether a save that stops had to.** The second law speaks of saves that nothing gets in the way of. It doesn't say that a save waits for another one, or which message appears.
 - **A project that was deleted.** If the open project's file is gone, nothing can be lost, so the laws don't say whether Save may make it again. In the model and in BDRPG it stops.
 - **Unsaved changes on the screen.** Closing, New and Open can drop those, after a question of their own.

@@ -1,0 +1,125 @@
+no lock: 235 of 13297 end differently, such as
+    1 a.S.21/l/b.S.22
+      model: [x]s p21 0 _
+      code:  [s]x p22 0 _
+the lock is let go after the first look: 175 of 13297 end differently, such as
+    1 a.S.21/c/b.S.22
+      model: [x]s p21 0 _
+      code:  [s]x p22 0 _
+no second look: 543 of 13297 end differently, such as
+    1 a.S.21/c/R.1.p.22
+      model: [-]x p22 0 _
+      code:  [-]s p21 0 _
+any file will do: 1698 of 13297 end differently, such as
+    1 a.S.21 b.S.22
+      model: s,x p21 0 _
+      code:  s,s p22 0 _
+the same bytes will do: 6 of 13297 end differently, such as
+    1 R.1.p.10 a.S.21
+      model: -,x p10 0 _
+      code:  -,s p21 0 _
+the same file will do, whatever it holds: 357 of 13297 end differently, such as
+    1 I.1.p.21 a.S.22
+      model: -,x p21 0 _
+      code:  -,s p22 0 _
+Yes counts for whatever is there by then: 56 of 13297 end differently, such as
+    2 a.A.2.21 b.S.22 a.Y
+      model: ?p20,s,?p22 p10 p22 _
+      code:  ?p20,s,s p10 p21 _
+New replaces a project: 2392 of 13297 end differently, such as
+    1 a.W.1
+      model: x p10 0 _
+      code:  s p0 0 _
+a plain rename where nothing was: 81 of 13297 end differently, such as
+    1 a.A.2.21/r/R.2.p.22
+      model: [-]?p22 p10 p22 _
+      code:  [-]s p10 p21 _
+no copy: 322 of 13297 end differently, such as
+    1 R.2.d.21 a.A.2.22 a.Y
+      model: -,?d21,s p10 p22+d21 _
+      code:  -,?d21,s p10 p22 _
+the copy is of what is there by then: 35 of 13297 end differently, such as
+    3 a.A.2.21 a.Y/c/R.2.p.22
+      model: ?d20,[-]?p22 p10 p22+d20 _
+      code:  ?d20,[-]?p22 p10 p22+p22 _
+saved, and nothing written: 5149 of 13297 end differently, such as
+    1 a.S.21
+      model: s p21 0 _
+      code:  s p10 and .bdrpg-save-25230-7.tmp 0 _
+a refusal whenever there is a file to replace: 5583 of 13297 end differently, such as
+    1 a.S.21
+      model: s p21 0 _
+      code:  x p10 0 _
+the lock is let go after the second look: 58 of 13297 end differently, such as
+    1 a.S.21/r/b.S.22
+      model: [x]s p21 0 _
+      code:  [s]s p21 0 _
+the lock is never let go: 1557 of 13297 end differently, such as
+    1 a.S.21 a.S.22
+      model: s,s p22 0 _
+      code:  s,x p21 0 _
+no first look: 282 of 13297 end differently, such as
+    3 a.A.2.21 R.2.d.22 a.Y
+      model: ?d20,-,?d22 p10 d22 _
+      code:  ?d20,-,?d22 p10 d22+d20 _
+a refusal whenever it made the folder: 3872 of 13297 end differently, such as
+    1 a.A.3.21
+      model: s p10 0 p21
+      code:  ?0 p10 0 _
+the file may be in another folder: 29 of 13297 end differently, such as
+    1 V.1 a.S.21
+      model: -,x p10 0 _
+      code:  -,s p21 0 _
+the path may lead elsewhere: 276 of 13297 end differently, such as
+    1 a.S.21/l/U.1
+      model: [-]x _ 0 _
+      code:  [-]s _ 0 _
+a new project doesn't look for one, and only its rename refuses: 143 of 13297 end differently, such as
+    1 a.A.2.21/l/I.2.p.22/c/D.2
+      model: [-][]?p22 p10 p22 _
+      code:  [-][-]s p10 p21 _
+the copy follows the folder's path: 21 of 13297 end differently, such as
+    3 a.A.2.21 a.Y/c/U.2
+      model: ?d20,[-]?0 p10 _ _
+      code:  ?d20,[-]x p10 _ _
+the copy lacks a byte: 322 of 13297 end differently, such as
+    1 R.2.d.21 a.A.2.22 a.Y
+      model: -,?d21,s p10 p22+d21 _
+      code:  -,?d21,s p10 p22+not a file of this history: "cut short": 21 _
+the saved version isn't remembered: 840 of 13297 end differently, such as
+    1 a.S.21 a.S.22
+      model: s,s p22 0 _
+      code:  s,x p21 0 _
+the new file is left behind: 638 of 13297 end differently, such as
+    1 a.S.21/c/R.1.p.22
+      model: [-]x p22 0 _
+      code:  [-]x p22 and .bdrpg-save-6091-8414.tmp 0 _
+Save writes the first name: 4151 of 13297 end differently, such as
+    1 a.S.21
+      model: s p21 0 _
+      code:  s p0 0 _
+an older project is taken for an unreadable one: 19 of 13297 end differently, such as
+    1 R.2.o.21 a.A.2.22
+      model: -,x p10 o21 _
+      code:  -,?d for o21 p10 o21 _
+an unreadable file is taken for a project: 1442 of 13297 end differently, such as
+    1 R.2.d.21 a.A.2.22
+      model: -,?d21 p10 d21 _
+      code:  -,?p for d21 p10 d21 _
+a busy folder is taken for a changed one: 115 of 13297 end differently, such as
+    1 a.A.2.21/l/b.A.2.22
+      model: [x]s p10 p21 _
+      code:  [?0]s p10 p21 _
+Save As stays with the old project: 485 of 13297 end differently, such as
+    1 a.A.2.21 a.S.22
+      model: s,s p10 p22 _
+      code:  s,s p22 p21 _
+Save As doesn't know its own folder: 3169 of 13297 end differently, such as
+    1 a.A.1.21
+      model: s p21 0 _
+      code:  ?p10 p10 0 _
+Save As knows its own folder only by name: 181 of 13297 end differently, such as
+    1 U.1 a.A.1.21
+      model: -,s p21 0 _
+      code:  -,x _ 0 _
+all 31 caught

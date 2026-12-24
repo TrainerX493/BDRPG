@@ -29,23 +29,32 @@
 | `Entering` | `in_folder`: `create_dir` where the save is to make something new. Then `open_directory` in `replace` |
 | `Locking` | `directory.try_lock()` in `replace` |
 | `Checking` | the first `check(path, directory, expected)` in `replace_locked` |
-| `Staging` | `prepare()`, which is `preserve_unreadable` and `encode`, in the locked folder itself, then `Pending::create`, `write_all`, `set_permissions` and `sync(&file)` |
+| `Staging` | `prepare()`, which is `preserve_unreadable` and `encode`. The copy goes into the locked folder itself, by its `/proc/self/fd` name. Then `Pending::create`, `write_all`, `set_permissions` and `sync(&file)` |
 | `Rechecking` | the second `check(path, directory, expected)` |
 | `Renaming` | `staging.publish(expected.is_none())`, `sync(directory)`, `directory.unlock()`, the new `Baseline`, and the message |
-| `Break` | any error on the way, a full disk or a busy folder for example |
+| `Break` | an error on the way, see below |
 | `Crash` | the process ends. The system drops its lock, and a new file that wasn't renamed stays beside the project |
 | `Rewrite`, `Repoint` | what other programs do to a `project.json`, and to the folders that lead to it |
+
+How a save ends early in the code, and what the model has for that:
+
+| In the code | In the model |
+| --- | --- |
+| `SaveError::Changed`: the folder that held the old version can't be opened, either `check` finds something else, or the rename finds a file where there was none | `refuse`. Save and New stop. Save As and Yes unlock, go back to `Looking` and ask again |
+| The folder is busy (`WouldBlock`) | `Locking` stops |
+| Any other `SaveError::BeforeReplace`: the folder can't be made, opened or locked, there is no `/proc` for the copy, the copy or the new file can't be written or synced, or the rename fails | `Break` before that step. A copy that was already made stays, which is `Break` right after `Staging` |
+| Open, or the look right after a press, fails | Like not pressing it. For a project from an earlier version, a link or a special file, the model stops too |
 
 A file is its identity (device and inode) and its bytes. A version is a folder and the file in it. Editors, folders, paths, identities and contents are plain numbers, without limit.
 
 What the model leaves out:
 
-- **Within a step.** Looking at a file is one step, so a look that catches another program halfway through a write counts as that program writing before or after it. The rename, the folder sync, the unlock and the message are one step too. A crash between them is a crash right after. Another save that finds the folder still locked is told so, which the model has as `Break`.
+- **Within a step.** Each look is one step. The code looks at the file and at where the path leads one after the other. What another program changes in between, the model has as changed right before or right after the look. The rename, the folder sync, the unlock and the message are one step too. A crash between them is a crash right after. Another save that finds the folder still locked is told so, which the model has as `Break`.
 - **The disk.** Faults, power loss and unconfirmed syncs. `Session::create` reports an unconfirmed sync as an error although the project is there.
 - **An empty folder that a failed save made.** The code removes it again. For the model that is an outside program moving folders.
 - **Leftover files.** The new file of a crashed save, and an outside program that changes a new file before its rename. The copies in a folder are all that were ever put there, even if someone deletes one later.
 - **Other ways to write.** `Project::save` replaces without asking, and `Project::create_new` makes a new folder. The editor uses neither.
-- **The screen.** What the messages say, the half second in which a question takes no click, and the question about unsaved changes before New and Open.
+- **The screen.** What the messages say, the half second in which a Save As question takes no click, that a held key doesn't answer it, and the question about unsaved changes before New and Open.
 - **Projects with no maps**, which the editor can't open.
 
 What it assumes about the system, on Linux:
@@ -66,6 +75,8 @@ With the pinned [Bend 2.0.41 and Lean 4.34.0](../toolchains/bend-2.0.41/README.m
 | `proof.bend` | ALL PROOFS CHECK | `83766163278093a8172361d4e21e43409510fbcc23ddac728885c870949887d4` | 464 | ALL PROOFS CHECK |
 | `supporting.bend` | ALL PROOFS CHECK | `e87939f7f336df860b720f86a5239b11713394f37081fd32a82b5d5d2c23fffd` | 536 | ALL PROOFS CHECK |
 | `examples.bend` | ALL PROOFS CHECK | `7ce2c8432ae268f2940e07468ca913e8b8751fa59fc777cdd547d85d199b89ac` | 505 | ALL PROOFS CHECK |
+
+`subject.bend`, `facts.bend` and `answers.bend` also pass on their own. The other files hold parts of the proof and import the statements without their proof, so alone each says `2 TODOs found`: the two laws.
 
 There is no `@unsafe` definition, foreign code or `?` placeholder. In a copy of the emitted `proof.bend` book, a proof of the first law taken for the next folder, and one of the second with two numbers swapped, are refused by the kernel at that law. `python3 -I replay.py BEND KERNEL` runs all of this but the first column.
 
@@ -113,10 +124,12 @@ A law can also be hollowed out by weakening a definition it uses. `controls.py B
 
 One in 20 runs in the system's temporary folder, and the rest in memory (`/dev/shm`) where there is one, because thousands of saves sync slowly on some disks.
 
-- **The code changes:** the test fails if one of those outcomes does. 30 faults in the real code, each made alone, all fail it. Twelve are the first six in the table above, Yes for whatever is there by then, New over a project, a plain rename, both faults of the copy, and nothing written. Others are: no first look, a refusal every time, a lock that is never let go, a path that leads elsewhere by now, a saved version that isn't remembered, a new file left behind, an older project taken for an unreadable one, and a busy folder taken for a changed one.
+- **The code changes:** the test fails if one of those outcomes does. [31 faults in the real code](../../docs/reviews/evidence/2026-12-24-i163-unseen-work-law/README.md), each made alone, all fail it. Thirteen are the first six in the table above, Yes for whatever is there by then, New over a project, a plain rename, both faults of the copy, nothing written, and a Save that always stops. Others are: no first look, a copy that goes to the folder's path, a lock that is never let go, a path that leads elsewhere by now, a saved version that isn't remembered, a new file left behind, an older project taken for an unreadable one, and a busy folder taken for a changed one.
 - **The model changes:** the pinned hashes fail, and `histories.txt` has to be made again.
 
-This is agreement on those histories, not a proof about the Rust code. The dialogs aren't part of it: the test has its own few lines for `offer_save_as` and `save_as` in `desktop/src/dialogs.rs`, which can't be built without the desktop. It steps into a save through hooks that exist only in test builds (`save-step-test-hooks`). In the test one move ends before the next begins, except at those five points. While the code still holds the lock after its rename, other saves into that folder aren't tried, because there the model is one step ahead.
+**What it found.** At first, 21 histories ended differently. The copy of an unreadable file went to whatever folder was at the project's path by then, and not into the folder that the save had locked. That is fixed in [#352](https://github.com/TrainerX493/BDRPG/pull/352) (`d4f3d18`), and now every history agrees.
+
+This is agreement on those histories, not a proof about the Rust code. The dialogs aren't part of it: the test has its own few lines for `offer_save_as` and `save_as` in `desktop/src/dialogs.rs`, which can't be built without the desktop. It steps into a save through hooks that exist only in test builds (the feature `save-step-test-hooks`, which only the tests of `editor-model` turn on). In the test one move ends before the next begins, except at those five points. While the code still holds the lock after its rename, other saves into that folder aren't tried, because there the model is one step ahead.
 
 To make `histories.txt` again, with the pinned Bend, from the repository root (`split` because Bend runs out of stack on one large file):
 
