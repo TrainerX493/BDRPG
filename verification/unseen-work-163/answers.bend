@@ -13,6 +13,7 @@ import ./proof.bend as P
 #               be read (d), or one from an earlier version (o)
 #   I.1.p.30    the same, but rewrites the file in place
 #   D.1  U.1    deletes the file at place 1, or takes its folder away
+#   V.1         puts the file at place 1, if any, in a new folder that takes the old one's place
 #   T           swaps the folders at places 1 and 2
 #
 # `a.S.21/r/b.S.22+D.1` runs the later moves inside the save, before the step that the letter
@@ -33,6 +34,7 @@ type Move is Data:
   Puts{place: Nat, content: M.Content, in_place: Bool}
   Deletes{place: Nat}
   Takes{place: Nat}
+  Rehouses{place: Nat}
   Swaps{}
 
 type Now is Data:
@@ -137,6 +139,20 @@ def delete(+w: M.World, place: Maybe<&2, Nat>) -> M.World:
     case Some{+f}:
       M.after(w, M.Rewrite{f, None{}})
 
+def rehouse.at(+w: M.World, +path: Nat, +f: Nat, +new: Nat, file: Maybe<&2, M.Manifest>) -> M.World:
+  match file:
+    case None{}:
+      w
+    case Some{file}:
+      M.after(M.after(M.after(w, M.Repoint{path, Some{new}}), M.Rewrite{new, Some{file}}), M.Rewrite{f, None{}})
+
+def rehouse(+w: M.World, +path: Nat, place: Maybe<&2, Nat>) -> M.World:
+  match place:
+    case None{}:
+      w
+    case Some{+f}:
+      rehouse.at(w, path, f, M.unused(w), M.file_of(M.folder(w, f)))
+
 def swap(+w: M.World) -> M.World:
   M.after(M.after(w, M.Repoint{1n, M.at(w, 2n)}), M.Repoint{2n, M.at(w, 1n)})
 
@@ -168,6 +184,8 @@ def move(+w: M.World, +id: Nat, it: Move) -> Now:
       Now{delete(w, M.at(w, place)), "-"}
     case Takes{place}:
       Now{M.after(w, M.Repoint{place, None{}}), "-"}
+    case Rehouses{+place}:
+      Now{rehouse(w, place, M.at(w, place)), "-"}
     case Swaps{}:
       Now{swap(w), "-"}
 
@@ -359,6 +377,10 @@ def read_move(words: List<&2, String>) -> Maybe<&2, Move>:
       do Maybe<&2, Move>:
         p : Nat <- Nat.read(place)
         return Takes{p}
+    case ["V", place]:
+      do Maybe<&2, Move>:
+        p : Nat <- Nat.read(place)
+        return Rehouses{p}
     case ["R", place, kind, n]:
       read_file(place, kind, n, False{})
     case ["I", place, kind, n]:

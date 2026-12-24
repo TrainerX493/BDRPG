@@ -61,6 +61,8 @@ enum Move {
     Delete(usize),
     /// Moves the folder away.
     Take(usize),
+    /// Puts the file there, if any, in a new folder that takes the place of the old one.
+    Rehouse(usize),
     /// Swaps the folders at places 1 and 2.
     Swap,
 }
@@ -105,6 +107,7 @@ impl fmt::Display for Move {
             }
             Self::Delete(place) => write!(f, "D.{place}"),
             Self::Take(place) => write!(f, "U.{place}"),
+            Self::Rehouse(place) => write!(f, "V.{place}"),
             Self::Swap => f.write_str("T"),
         }
     }
@@ -262,9 +265,12 @@ impl Editor {
                     Found::Project(_) => 'p',
                     Found::Unreadable(..) => 'd',
                 };
-                assert!(shown.starts_with(kind), "{found:?}: {shown}");
                 self.question = Some((to, found));
-                format!("?{shown}")
+                if shown.starts_with(kind) {
+                    format!("?{shown}")
+                } else {
+                    format!("?{kind} for {shown}")
+                }
             }
             Err(_) => "x".into(),
         }
@@ -395,6 +401,15 @@ impl World {
             }
             Move::Take(place) => {
                 let _ = fs::rename(folder(place), gone);
+            }
+            Move::Rehouse(place) => {
+                let (old, new) = (folder(place), gone.with_extension("new"));
+                if old.join("project.json").exists() {
+                    fs::create_dir(&new).unwrap();
+                    fs::rename(old.join("project.json"), new.join("project.json")).unwrap();
+                    fs::rename(&old, gone).unwrap();
+                    fs::rename(new, old).unwrap();
+                }
             }
             Move::Swap => {
                 let _ = fs::rename(folder(1), &gone);
@@ -667,6 +682,8 @@ fn short_histories() -> Vec<History> {
         rewrite(2, Damaged),
         Move::Delete(2),
         Move::Take(2),
+        Move::Rehouse(1),
+        Move::Rehouse(2),
     ];
     let mut histories = every(2, &buttons, &outside);
     let three = every(3, &buttons[..8], &outside[..6]);
@@ -772,6 +789,7 @@ fn interrupted_histories() -> Vec<History> {
             vec![Move::Delete(at), b(SaveAs(at, NEW))],
             vec![Move::Take(at)],
             vec![Move::Take(at), b(SaveAs(at, NEW))],
+            vec![Move::Rehouse(at)],
             vec![Move::Swap],
             vec![Move::Swap, b(Save(NEW))],
             vec![Move::Press(0, Crash)],
@@ -838,7 +856,7 @@ fn long_histories(count: usize) -> Vec<History> {
             ),
             3..=4 => rewrite(at, random.pick(&[Project, Damaged])),
             5..=6 => Move::Delete(at),
-            7 => Move::Take(at),
+            7 => random.pick(&[Move::Take(at), Move::Rehouse(at)]),
             _ => Move::Swap,
         }
     };
@@ -893,7 +911,7 @@ fn long_histories(count: usize) -> Vec<History> {
                         // See `locked_out` and `copy_goes_astray`.
                         let left_out = match step {
                             SaveStep::Finish => saves(it),
-                            SaveStep::Stage => matches!(it, Move::Take(_) | Move::Swap),
+                            SaveStep::Stage => moves_folder(&it),
                             _ => false,
                         };
                         if !left_out {
@@ -919,12 +937,15 @@ fn histories() -> Vec<History> {
     all
 }
 
+fn moves_folder(it: &Move) -> bool {
+    matches!(it, Move::Take(_) | Move::Rehouse(_) | Move::Swap)
+}
+
 /// The one place where the code doesn't do what the model does. The code finds the folder for
 /// the copy of an unreadable file by its path, not through the folder that it locked. So when an
 /// outside program moves the folder right before that, the copy goes to whatever is there
 /// instead, or the save stops. See the package's README.
 fn copy_goes_astray(history: &History) -> bool {
-    let moves_folder = |it: &Move| matches!(it, Move::Take(_) | Move::Swap);
     history.setup == 3
         && history.turns.iter().any(|Turn { it, inside }| {
             *it == Move::Press(0, Button::Yes)
@@ -984,7 +1005,6 @@ fn every_history_ends_as_the_bend_model_says() {
     // Once the code is as the model says, `copy_goes_astray` has to go.
     let known = (0..histories.len()).filter(|&i| copy_goes_astray(&histories[i]));
     let fixed: Vec<_> = known.filter(|i| different.remove(i).is_none()).collect();
-    assert!(fixed.is_empty(), "no longer different: {fixed:?}");
     let first: Vec<_> = different.into_values().collect();
     assert!(
         first.is_empty(),
@@ -993,6 +1013,7 @@ fn every_history_ends_as_the_bend_model_says() {
         histories.len(),
         first[..first.len().min(3)].join("\n")
     );
+    assert!(fixed.is_empty(), "no longer different: {fixed:?}");
 }
 
 /// Writes the questions for the Bend model; its answers are histories.txt.
