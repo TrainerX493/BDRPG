@@ -30,16 +30,35 @@ pub enum Action {
     Mirror,
     ClearSelection,
     Preview(Control),
+    AlternateMove(Control),
     Playback(Command),
 }
 
 impl Action {
     fn may_be_blank(self) -> bool {
-        matches!(self, Self::Playback(_))
+        matches!(
+            self,
+            Self::Playback(_)
+                | Self::AlternateMove(_)
+                | Self::Preview(
+                    Control::StrafeLeft
+                        | Control::StrafeRight
+                        | Control::RunBack
+                        | Control::RunLeft
+                        | Control::RunRight
+                )
+        )
     }
 
     fn in_preview(self) -> bool {
-        matches!(self, Self::Preview(_) | Self::Playback(_))
+        self.movement().is_some() || matches!(self, Self::Playback(_))
+    }
+
+    fn movement(self) -> Option<Control> {
+        match self {
+            Self::Preview(control) | Self::AlternateMove(control) => Some(control),
+            _ => None,
+        }
     }
 
     /// Whether two actions can have the same key because it is clear which one a press means.
@@ -86,7 +105,9 @@ impl Action {
             Self::Rotate => crate::selection::rotate(editor),
             Self::Mirror => crate::selection::mirror(editor),
             Self::ClearSelection => crate::selection::clear(editor),
-            Self::Preview(control) => editor.play.command(&editor.session, control),
+            Self::Preview(control) | Self::AlternateMove(control) => {
+                editor.play.command(&editor.session, control)
+            }
             Self::Playback(command) => {
                 let selection = editor.inspected();
                 if let Some(message) = editor.play.run(&editor.session, selection, command) {
@@ -109,15 +130,8 @@ const RUN: &str = "Preview run";
 
 /// Actions added after shortcut files were first saved. A file from before then may have given
 /// their default keys to something else, so they step aside instead of rejecting the file.
-const NEWER: [&str; 16] = [
+const NEWER: [&str; 9] = [
     RUN,
-    "Preview play",
-    "Preview pause",
-    "Preview resume",
-    "Preview play here",
-    "Preview reload",
-    "Preview alternate reload",
-    "Preview face forward",
     "Select",
     "Copy",
     "Cut",
@@ -160,22 +174,33 @@ fn defaults() -> Vec<Binding> {
         bind(Mirror, "Mirror copy", Modifiers::NONE, Key::H),
         bind(ClearSelection, "Clear Select area", command, Key::D),
     ]);
-    for (control, key, name) in [
-        (Control::Forward, Key::ArrowUp, "Preview forward"),
-        (Control::Back, Key::ArrowDown, "Preview back"),
-        (Control::Left, Key::ArrowLeft, "Preview turn left"),
-        (Control::Right, Key::ArrowRight, "Preview turn right"),
+    use Control::*;
+    for (action, key, name) in [
+        (Preview(Forward), Key::ArrowUp, "Preview forward"),
+        (AlternateMove(Forward), Key::W, "Preview alternate forward"),
+        (Preview(Back), Key::ArrowDown, "Preview back"),
+        (AlternateMove(Back), Key::S, "Preview alternate back"),
+        (Preview(StrafeLeft), Key::Q, "Preview strafe left"),
+        (Preview(StrafeRight), Key::E, "Preview strafe right"),
+        (Preview(Left), Key::ArrowLeft, "Preview turn left"),
+        (AlternateMove(Left), Key::A, "Preview alternate turn left"),
+        (Preview(Right), Key::ArrowRight, "Preview turn right"),
+        (AlternateMove(Right), Key::D, "Preview alternate turn right"),
+        (Preview(Run), Key::ArrowUp, RUN),
+        (AlternateMove(Run), Key::W, "Preview alternate run forward"),
+        (Preview(RunBack), Key::ArrowDown, "Preview run back"),
+        (AlternateMove(RunBack), Key::S, "Preview alternate run back"),
+        (Preview(RunLeft), Key::Q, "Preview run left"),
+        (Preview(RunRight), Key::E, "Preview run right"),
     ] {
-        bindings.push(bind(Preview(control), name, Modifiers::NONE, key));
+        let control = action.movement().unwrap();
+        let modifiers = if control.walking() == control {
+            Modifiers::NONE
+        } else {
+            Modifiers::SHIFT
+        };
+        bindings.push(bind(action, name, modifiers, key));
     }
-    bindings.push(bind(
-        Preview(Control::Run),
-        RUN,
-        Modifiers::SHIFT,
-        Key::ArrowUp,
-    ));
-    // The owner's keys (#327, 2026-12-22). The rest start blank, and WASD, Q and E are left for
-    // movement (#130).
     for (command, key, name) in [
         (
             Command::Play,
@@ -675,7 +700,7 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
             }
             let Some(key) = press(event) else { return true };
             match on_key(editor, key, dock) {
-                Some(action) if preview || !matches!(action, Action::Preview(_)) => {
+                Some(action) if preview || action.movement().is_none() => {
                     actions.push((key, action));
                     false
                 }
@@ -686,7 +711,7 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
     // A shortcut opening a dialog or changing the map takes priority over movement.
     if actions.iter().any(|(_, a)| !a.in_preview()) {
         held = None;
-        actions.retain(|(_, a)| !matches!(a, Action::Preview(_)));
+        actions.retain(|(_, a)| a.movement().is_none());
     }
     for (key, action) in actions {
         // An earlier key in this batch may have changed which control is on screen, started
@@ -749,7 +774,7 @@ fn validate(
         && !(Key::F1..=Key::F20).contains(&key)
         && !matches!(key, Key::Space | Key::Slash | Key::Delete)
     {
-        if !matches!(action, Action::Preview(_)) {
+        if action.movement().is_none() {
             return Err("Use a letter, number, function key, Space, / or Delete.".into());
         }
         if !matches!(
@@ -941,7 +966,7 @@ fn read_as(
             shortcut,
         } = bindings[index];
         let Some(shortcut) = shortcut else { continue };
-        if !(NEWER.contains(&name) || matches!(action, Action::Brush(_)))
+        if !(NEWER.contains(&name) || action.may_be_blank() || matches!(action, Action::Brush(_)))
             || seen.contains(&name)
             || validate(&bindings, action, shortcut).is_ok()
         {
@@ -1075,23 +1100,94 @@ impl Keymap {
         (!keys.is_empty()).then(|| keys.join(" or "))
     }
 
-    // Forward, Run or Back while its key stays down. Modifiers may switch between Forward and Run
-    // when they share a key, but passing through any other shortcut ends the hold.
-    fn held(&self, keys: &HeldKeys) -> Option<Control> {
-        let through = |controls: &[Control]| {
-            controls.iter().find_map(|&control| {
-                let key = self.binding(Action::Preview(control))?.logical_key;
-                let seen = keys.held_through(key)?;
-                seen.iter().try_fold(control, |_, &modifiers| {
-                    let pressed = shortcut(key, modifiers)?;
-                    controls
-                        .iter()
-                        .copied()
-                        .find(|&to| self.binding(Action::Preview(to)) == Some(pressed))
-                })
-            })
+    fn movement_keys(&self, control: Control) -> impl Iterator<Item = String> + '_ {
+        self.bindings
+            .iter()
+            .rev()
+            .filter(move |b| b.action.movement() == Some(control))
+            .filter_map(|b| b.shortcut.map(display))
+    }
+
+    fn all_keys(&self, control: Control) -> String {
+        let keys = self.movement_keys(control).collect::<Vec<_>>().join(" or ");
+        if keys.is_empty() {
+            "Not set".into()
+        } else {
+            keys
+        }
+    }
+
+    pub(crate) fn movement_hint(&self) -> String {
+        use Control::*;
+        let key = |c| self.movement_keys(c).next().unwrap_or_else(|| "–".into());
+        let pair = |a, b| format!("{}/{}", key(a), key(b));
+        format!(
+            "{} move · {} strafe · {} turn",
+            pair(Forward, Back),
+            pair(StrafeLeft, StrafeRight),
+            pair(Left, Right)
+        )
+    }
+
+    pub(crate) fn movement_help(&self) -> String {
+        use Control::*;
+        format!(
+            "Forward  {}\nBack  {}\nStrafe left  {}\nStrafe right  {}\nTurn left  {}\nTurn right  {}",
+            self.all_keys(Forward),
+            self.all_keys(Back),
+            self.all_keys(StrafeLeft),
+            self.all_keys(StrafeRight),
+            self.all_keys(Left),
+            self.all_keys(Right),
+        )
+    }
+
+    pub(crate) fn run_hint(&self) -> (String, String) {
+        use Control::*;
+        let details = format!(
+            "Forward  {}\nBack  {}\nStrafe left  {}\nStrafe right  {}",
+            self.all_keys(Run),
+            self.all_keys(RunBack),
+            self.all_keys(RunLeft),
+            self.all_keys(RunRight)
+        );
+        let shifted = self.bindings.iter().all(|b| {
+            let Some(run) = b.action.movement().filter(|c| c.walking() != *c) else {
+                return true;
+            };
+            let walk = match b.action {
+                Action::AlternateMove(_) => Action::AlternateMove(run.walking()),
+                _ => Action::Preview(run.walking()),
+            };
+            let expected = self
+                .binding(walk)
+                .map(|k| KeyboardShortcut::new(k.modifiers | Modifiers::SHIFT, k.logical_key));
+            b.shortcut == expected
+        });
+        let hint = if shifted {
+            "Hold Shift to run".into()
+        } else {
+            format!("Run: {}", self.all_keys(Run))
         };
-        through(&[Control::Forward, Control::Run]).or_else(|| through(&[Control::Back]))
+        (hint, details)
+    }
+
+    // Every chord seen during the hold must move in the same direction.
+    fn held(&self, keys: &HeldKeys) -> Option<Control> {
+        self.bindings.iter().find_map(|b| {
+            let control = b.action.movement()?;
+            let key = b.shortcut?.logical_key;
+            let seen = keys.held_through(key)?;
+            seen.iter().try_fold(control, |_, &modifiers| {
+                let pressed = shortcut(key, modifiers)?;
+                self.bindings
+                    .iter()
+                    .find(|b| b.shortcut == Some(pressed))?
+                    .action
+                    .movement()
+                    .filter(|to| to.walking() == control.walking())
+            })
+        })
     }
 
     pub fn edit(&self) -> ShortcutDialog {
@@ -1183,6 +1279,9 @@ pub struct ShortcutDialog {
 
 /// "Preview turn left" under the Preview heading is "Turn left".
 fn in_preview_column(binding: &Binding) -> String {
+    if binding.name == RUN {
+        return "Run forward".into();
+    }
     let name = binding.name.strip_prefix("Preview ");
     let mut letters = name.unwrap_or(binding.name).chars();
     let first = letters.next().map(|c| c.to_ascii_uppercase());
@@ -1485,7 +1584,7 @@ pub(crate) mod tests {
         assert_eq!(v.edit_error(), None);
         assert_eq!(v.hint(Action::Brush(Tool::Wall)), "V");
         assert_eq!(v.hint(Action::Playback(Command::FaceForward)), "Shift+V");
-        // A file from before #327 that holds none of these keys changes nothing.
+        // This file already uses W for Wall, but leaves the playback controls free.
         let before: String = before_ctrl_brushes()
             .lines()
             .filter(|line| {
@@ -1500,7 +1599,9 @@ pub(crate) mod tests {
         fs::write(&path, before).unwrap();
         fs::write(format_marker(&path), FORMAT).unwrap();
         let keys = Keymap::from_path(Ok(path), &project);
-        assert_eq!((keys.edit_error(), keys.notice.as_deref()), (None, None));
+        assert_eq!(keys.edit_error(), None);
+        assert_eq!(keys.hint(Action::Brush(Tool::Wall)), "W");
+        assert_ne!(keys.hint(Action::AlternateMove(Control::Forward)), "W");
         assert_eq!(
             keys.control_hint(Command::Reload).as_deref(),
             Some("R or /")
@@ -1646,6 +1747,7 @@ pub(crate) mod tests {
     fn before_ctrl_brushes() -> String {
         let mut file: String = defaults()
             .iter()
+            .filter(|b| !(b.action.movement().is_some() && b.action.may_be_blank()))
             .filter_map(|b| {
                 let shortcut = b.shortcut?;
                 let key = match b.action {
@@ -1763,7 +1865,11 @@ pub(crate) mod tests {
         fs::write(format_marker(&path), FORMAT).unwrap();
         let keys = Keymap::from_path(Ok(path), &project);
         assert_eq!(keys.hint(Action::Brush(Tool::Wall)), "W");
-        assert!(keys.notice.is_none());
+        assert!(keys
+            .notice
+            .as_deref()
+            .unwrap()
+            .contains("Preview alternate forward"));
     }
 
     #[test]

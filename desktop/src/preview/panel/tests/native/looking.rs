@@ -143,6 +143,62 @@ fn assert_eases(views: &[[f64; 2]], heading: f64) {
 const ALL: [Side; 4] = [Side::North, Side::East, Side::South, Side::West];
 
 #[test]
+fn movement_letters_walk_and_run_one_link_without_turning_or_queueing() {
+    let (_root, mut p) = crossing(&ALL, returning(Return::Move));
+    for (code, key, node) in [
+        (KeyCode::KeyW, "w", 2),
+        (KeyCode::KeyE, "e", 3),
+        (KeyCode::KeyS, "s", 4),
+        (KeyCode::KeyQ, "q", 5),
+    ] {
+        for (running, duration) in [(false, 0.24), (true, 0.12)] {
+            p.play_again();
+            if running {
+                p.step([p.shift(Pressed)]);
+            }
+            p.step([p.key(code, Key::Character(key.into()), Pressed)]);
+            assert_eq!(
+                (p.node(), p.walk().player.facing),
+                (node, Side::North),
+                "{key}"
+            );
+            assert_eq!(p.walk().motion.as_ref().unwrap().duration, duration);
+            p.step([p.shift(if running { Released } else { Pressed })]);
+            assert_eq!(p.walk().motion.as_ref().unwrap().duration, duration);
+            let next = (0..20).find_map(|_| {
+                p.step([]);
+                p.walk().bump.as_ref().map(|b| b.interval)
+            });
+            assert_eq!(next, Some(if running { 0.24 } else { 0.12 }));
+            assert_eq!((p.node(), p.walk().player.facing), (node, Side::North));
+            p.step([
+                p.key(code, Key::Character(key.into()), Released),
+                p.shift(Released),
+            ]);
+        }
+    }
+    p.play_again();
+    p.forward();
+    p.step([p.key(KeyCode::KeyS, Key::Character("s".into()), Pressed)]);
+    p.settle();
+    assert_eq!(
+        p.node(),
+        2,
+        "a mid-step press must not take over after arrival"
+    );
+    p.step([p.key(KeyCode::KeyS, Key::Character("s".into()), Released)]);
+    for (code, key, side) in [
+        (KeyCode::KeyA, "a", Side::West),
+        (KeyCode::KeyD, "d", Side::East),
+    ] {
+        p.play_again();
+        p.tap_key(code, Key::Character(key.into()));
+        p.settle();
+        assert_eq!((p.node(), p.walk().player.facing), (1, side));
+    }
+}
+
+#[test]
 fn walking_turns_to_the_side_in_view_and_the_view_faces_forward_again() {
     for (x, side, node, heading) in [
         (0., Side::North, 2, 0.),
@@ -602,6 +658,7 @@ fn tapping_forward_down_a_passage_in_view_keeps_the_view_along_it() {
                 p.step([]);
                 views.push(p.view());
             }
+            views.extend(p.settle());
             assert!(views.iter().all(|v| (v[0] - 90.).abs() < 1e-6), "{views:?}");
         }
     }
@@ -630,7 +687,7 @@ fn a_look_during_a_turn_goes_on_from_the_view_drawn() {
 }
 
 #[test]
-fn a_wall_in_view_during_a_step_waits_for_the_step_and_turns_smoothly() {
+fn a_wall_in_view_needs_a_fresh_press_after_arrival_to_turn_and_nudge() {
     // From #1 to #2, which is closed on every other side. Looking a little past the East also
     // tells the turn apart from the look.
     for (x, wait) in [(0.25, 0), (0.36, 0), (0.36, 2), (0.36, 4)] {
@@ -645,15 +702,15 @@ fn a_wall_in_view_during_a_step_waits_for_the_step_and_turns_smoothly() {
             p.step([]);
         }
         assert!(p.walk().motion.is_some());
-        let (eye, mut views) = (p.unturned().eye, vec![p.view()]);
+        p.forward();
+        p.settle();
+        assert_eq!((p.node(), p.walk().player.facing), (2, Side::North));
+        assert!(p.walk().blocked.is_none());
+        let mut views = vec![p.view()];
         p.step([p.up(Pressed)]);
         views.push(p.view());
         assert_eq!((p.node(), p.walk().player.facing), (2, Side::East));
         assert_eq!(p.walk().blocked.as_deref(), Some("East: exterior wall"));
-        assert!(
-            (p.unturned().eye[2] - eye[2]).abs() < 0.5,
-            "the step goes on"
-        );
         p.step([p.up(Released)]);
         views.push(p.view());
         views.extend(p.settle());
