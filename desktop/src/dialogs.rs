@@ -689,8 +689,21 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
             let shown = shown.unwrap_or(now);
             let unread = held.map_or(now, |press| press.time) < shown + UNREAD;
             let ignored = unread && response.backdrop_response.clicked();
+            // A key that is held down can't answer either, whenever its press began.
+            let held_key = ctx.input(|i| {
+                i.events.iter().any(|event| {
+                    matches!(
+                        event,
+                        egui::Event::Key {
+                            key: Key::Enter | Key::Space,
+                            repeat: true,
+                            ..
+                        }
+                    )
+                })
+            });
             match choice {
-                Some(Choice::Accept) if !unread => save_as(editor, directory, found),
+                Some(Choice::Accept) if !unread && !held_key => save_as(editor, directory, found),
                 Some(Choice::Accept) | None if ignored || !response.should_close() => {
                     editor.dialog = Some(Dialog::SaveOver {
                         directory,

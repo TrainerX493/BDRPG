@@ -880,8 +880,12 @@ fn a_held_or_early_key_does_not_answer_a_save_as_question() {
     let target = root.path().join("theirs");
     let bytes = other_project(&target);
     let mut h = folder_question(root.path(), &target);
-    // The keyboard repeats Enter for as long as it is held.
-    for _ in 0..30 {
+    // The keyboard repeats Enter for as long as it is held, even once Tab has chosen the button and
+    // the question would take a new press.
+    for press in 0..60 {
+        if press == 20 {
+            h.key_press(Key::Tab);
+        }
         h.input_mut().events.push(egui::Event::Key {
             key: Key::Enter,
             physical_key: None,
@@ -892,6 +896,8 @@ fn a_held_or_early_key_does_not_answer_a_save_as_question() {
         h.run_steps(2);
     }
     assert_asks(&h, REPLACE, false, &target, &[("project.json", &bytes)]);
+    let button = h.get_by_role_and_label(Role::Button, "Replace");
+    assert!(button.is_focused());
 
     ask_folder_path(&mut h, &target);
     for key in [Key::Enter, Key::Tab, Key::Enter] {
