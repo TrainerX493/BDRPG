@@ -94,14 +94,15 @@ pub(crate) mod hooks {
         }
     }
 
-    /// Fail the next rename that refuses an existing file, as file systems that can't do it do.
-    pub(crate) fn fail_create(errno: i32) {
-        CREATE_ERROR.set(Some(errno));
+    /// Fail every rename that refuses an existing file, as file systems that can't do it do.
+    /// `None` ends that.
+    pub(crate) fn fail_create(errno: Option<i32>) {
+        CREATE_ERROR.set(errno);
     }
 
     pub(super) fn create_error() -> io::Result<()> {
         CREATE_ERROR
-            .take()
+            .get()
             .map_or(Ok(()), |errno| Err(io::Error::from_raw_os_error(errno)))
     }
 

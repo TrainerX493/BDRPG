@@ -192,16 +192,15 @@ fn a_file_that_appears_after_the_last_check_is_left_alone() {
 fn a_file_is_created_without_help_from_the_file_system() {
     use binding::hooks::fail_create;
     for errno in [libc::EINVAL, libc::ENOSYS, libc::EOPNOTSUPP] {
+        fail_create(Some(errno));
         let dir = TestDir::new();
         let path = dir.0.join("project.json");
         std::os::unix::fs::symlink("nowhere", &path).unwrap();
-        fail_create(errno);
         let refused = replace(&dir.0, None, |_| Ok(b"new".into()));
         assert!(matches!(refused, Err(SaveError::Changed)), "a dead link");
         assert_eq!(fs::read_link(&path).unwrap(), Path::new("nowhere"));
         fs::remove_file(&path).unwrap();
 
-        fail_create(errno);
         let refused = replace(&dir.0, None, |_| {
             fs::write(&path, b"outside")?;
             Ok(b"new".into())
@@ -210,7 +209,6 @@ fn a_file_is_created_without_help_from_the_file_system() {
         assert_eq!(fs::read(&path).unwrap(), b"outside");
         fs::remove_file(&path).unwrap();
 
-        fail_create(errno);
         replace(&dir.0, None, |_| Ok(b"new".into())).unwrap();
         assert_eq!(fs::read(&path).unwrap(), b"new");
         assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
@@ -218,8 +216,9 @@ fn a_file_is_created_without_help_from_the_file_system() {
 
     // Any other error is the save's own, and nothing is written.
     let dir = TestDir::new();
-    fail_create(libc::EIO);
+    fail_create(Some(libc::EIO));
     let failed = replace(&dir.0, None, |_| Ok(b"new".into()));
+    fail_create(None);
     assert!(
         matches!(failed, Err(SaveError::BeforeReplace(err)) if err.raw_os_error() == Some(libc::EIO))
     );
