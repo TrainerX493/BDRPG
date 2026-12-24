@@ -12,6 +12,6 @@
 
 **Not part of this:** which finish, Steps or Ramps, each connection between neighbors gets ([#326](https://github.com/TrainerX493/BDRPG/issues/326)). A moved floor keeps its own.
 
-**Waiting for the owner:** #124 asks for the owner's explicit approval before this merges.
+**Owner:** #124 asks for the owner's explicit approval before this merges. The owner gave it to Claude in chat on 2026-12-24, after trying the prototype.
 
 Method, results and scripts: [evidence](evidence/2026-12-24-pr315-moving-floors/README.md). Not covered: the light theme, a real GPU, macOS and the owner's desktop.
