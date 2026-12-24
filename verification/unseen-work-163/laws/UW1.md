@@ -1,6 +1,6 @@
 # UW1: a save never replaces work its user hasn't seen
 
-**Not signed.** For the Bend model.
+**Signed by the owner on 2026-12-24** ([comment](https://github.com/TrainerX493/BDRPG/pull/355#issuecomment-8048800245)), for the Bend model.
 
 ## In short
 
@@ -63,7 +63,7 @@ law a_healthy_save_goes_through:
     written(Some{Pressed{button, history}}, e))
 ```
 
-A signature would cover exactly these files:
+The signature covers exactly these files:
 
 | File | SHA-256 |
 | --- | --- |

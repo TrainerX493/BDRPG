@@ -1,6 +1,6 @@
 # Never replace unseen work (#163)
 
-**Not signed.** A Bend proof that, in a model of how BDRPG saves, no editor ever replaces a project it hasn't shown its user, takes a path away from its folder, drops a kept copy, or opens, changes or saves a project by itself, whatever other editors, outside programs and crashes do, and that a save which nothing gets in the way of goes through. It proves nothing about the Rust code, which is [compared with the model](#the-model-and-the-real-code) on 13,942 histories instead. [UW1](laws/UW1.md) has the exact statements, what they mean and what they leave out. They need the owner's signature, and so does any change to them or to a definition they use.
+**Signed by the owner on 2026-12-24** ([comment](https://github.com/TrainerX493/BDRPG/pull/355#issuecomment-8048800245)). A Bend proof that, in a model of how BDRPG saves, no editor ever replaces a project it hasn't shown its user, takes a path away from its folder, drops a kept copy, or opens, changes or saves a project by itself, whatever other editors, outside programs and crashes do, and that a save which nothing gets in the way of goes through. It proves nothing about the Rust code, which is [compared with the model](#the-model-and-the-real-code) on 13,942 histories instead. [UW1](laws/UW1.md) has the exact statements, what they mean and what they leave out. Changing them, or a definition they use, needs a new signature.
 
 | File | Holds |
 | --- | --- |
@@ -13,7 +13,7 @@
 | [replaced.bend](replaced.bend) | The first law |
 | [free.bend](free.bend), [alone.bend](alone.bend), [healthy.bend](healthy.bend) | The second law |
 | [proof.bend](proof.bend) | Both laws, to check |
-| [supporting.bend](supporting.bend), [ends.bend](ends.bend) | [Eight results](#supporting-results) that go with the laws and aren't to be signed |
+| [supporting.bend](supporting.bend), [ends.bend](ends.bend) | [Eight results](#supporting-results) that go with the laws and aren't signed |
 | [examples.bend](examples.bend) | Twelve hand-worked stories, such as two editors saving at once, a crash, and a file repaired while the question was open. Then the second law, applied to each of its buttons |
 | [controls/](controls/controls.py) | 38 wrong ways of saving, each with a history that makes a law or a supporting result false, and weakened definitions that are refused |
 | [replay.py](replay.py) | Runs the kernel directly on the pinned books, and on two wrong proofs |
@@ -232,7 +232,4 @@ Each time the save has to say so, and every file and folder is as before, but fo
 
 ## Reviews
 
-- **R1, of `f649f81`: changes required.** The first law allowed ways of saving that UW1's plain words rule out, and UW1 promised more than the laws in a few places. The law was tightened, and each wrong way of saving that the review named got a row in the table above.
-- **R1b, of `32fe9b2`: changes required.** Both laws still allowed a refused Save to open the changed file by itself and then replace it, and a Save As to use the open project's own folder. Both are tightened since, and more of the same kind was found and closed.
-- **[R1c](https://github.com/TrainerX493/BDRPG/pull/355), of `6464728`: pass with follow-ups.** The laws and their definitions can stay as they are. Two sentences of UW1 were wrong in an edge case. They are corrected, and UW1 is shorter and has a summary.
-- **R1d, of `0cf0823`: pass with follow-ups.** No test had the sync of the folder fail, or noticed a save that first moves the old file aside. Now two do. UW1's table left out that a failed save changes no project file and that New replaces nothing, and three of its sentences were hard to read. Both are corrected. The laws are unchanged.
+[The summary](../../docs/reviews/I163-never-replace-unseen-work.md) has every round, what it found and what changed.
