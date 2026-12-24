@@ -2,7 +2,7 @@ pub(crate) mod wall_height;
 
 use crate::shortcuts::ShortcutDialog;
 use crate::Editor;
-use bdrpg::project::MapId;
+use bdrpg::project::{Found, MapId};
 use bdrpg::storage::{SaveError, SaveReport};
 use bevy::tasks::{IoTaskPool, Task};
 use bevy::window::RawHandleWrapper;
@@ -37,10 +37,12 @@ pub enum Dialog {
         focus: bool,
     },
     Unsaved(After),
-    Replace(PathBuf),
-    Recover {
+    /// Save As would replace what was `found` in `directory`, and replaces nothing else.
+    SaveOver {
         directory: PathBuf,
-        problem: String,
+        found: Found,
+        /// The folder changed since the last look, so that save wrote nothing.
+        changed: bool,
     },
     Delete(MapId),
     WallHeight(wall_height::Draft),
@@ -222,27 +224,48 @@ pub fn save_current(editor: &mut Editor, then: Option<After>) {
     }
 }
 
-fn save_as(editor: &mut Editor, directory: PathBuf, keep_unreadable: bool) {
-    match editor.session.save_as(&directory, keep_unreadable) {
-        Ok(report) => saved(editor, report, None),
-        // The open project's own folder.
-        Err(SaveError::Changed) => warn_changed(editor),
-        Err(SaveError::Unreadable(unreadable)) => editor.ask(Dialog::Recover {
-            directory,
-            problem: unreadable.to_string(),
-        }),
-        Err(err) => editor.ask(Dialog::Path {
-            purpose: Purpose::SaveAs,
-            text: directory.display().to_string(),
-            error: Some(refusal(err)),
-            focus: true,
-        }),
+/// Save As to `directory`: ask before replacing anything there, and ask again if that `changed`
+/// before it was replaced.
+fn offer_save_as(editor: &mut Editor, directory: PathBuf, changed: bool) {
+    if editor.session.is_open_directory(&directory) {
+        return match editor.session.save() {
+            Ok(report) => saved(editor, report, None),
+            Err(SaveError::Changed) => warn_changed(editor),
+            Err(err) => refuse_save_as(editor, directory, err),
+        };
     }
+    match Found::look(&directory) {
+        Ok(Found::Nothing) if !changed => save_as(editor, directory, Found::Nothing),
+        Ok(found) => editor.ask(Dialog::SaveOver {
+            directory,
+            found,
+            changed,
+        }),
+        Err(err) => refuse_save_as(editor, directory, err),
+    }
+}
+
+/// Replace exactly what was `found` in `directory`, as the user agreed.
+fn save_as(editor: &mut Editor, directory: PathBuf, found: Found) {
+    match editor.session.save_as(&directory, found) {
+        Ok(report) => saved(editor, report, None),
+        Err(SaveError::Changed) => offer_save_as(editor, directory, true),
+        Err(err) => refuse_save_as(editor, directory, err),
+    }
+}
+
+fn refuse_save_as(editor: &mut Editor, directory: PathBuf, err: SaveError) {
+    editor.ask(Dialog::Path {
+        purpose: Purpose::SaveAs,
+        text: directory.display().to_string(),
+        error: Some(refusal(err)),
+        focus: true,
+    });
 }
 
 fn refusal(err: SaveError) -> String {
     match err {
-        SaveError::BeforeReplace(err) if err.kind() == std::io::ErrorKind::WouldBlock => {
+        err if err.busy() => {
             "Another program is saving this project. Nothing changed, and your edits are still open"
                 .into()
         }
@@ -326,10 +349,7 @@ fn submit_folder(editor: &mut Editor, purpose: Purpose, path: PathBuf) {
     match purpose {
         Purpose::New => request(editor, After::New(path)),
         Purpose::Open => request(editor, After::Open(path)),
-        Purpose::SaveAs if editor.session.holds_other_project(&path) => {
-            editor.ask(Dialog::Replace(path))
-        }
-        Purpose::SaveAs => save_as(editor, path, false),
+        Purpose::SaveAs => offer_save_as(editor, path, false),
     }
 }
 
@@ -602,42 +622,62 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                 _ => {}
             }
         }
-        Dialog::Replace(directory) => {
+        Dialog::SaveOver {
+            directory,
+            found,
+            changed,
+        } => {
+            let folder = directory.display();
+            let (heading, text, accept) = match &found {
+                Found::Nothing => (
+                    "Save here?",
+                    format!("{folder} holds no project now."),
+                    "Save",
+                ),
+                Found::Project(_) => (
+                    "Replace project?",
+                    format!(
+                        "{folder} already holds a project. Saving here replaces its maps with \
+                         this project's."
+                    ),
+                    "Replace",
+                ),
+                Found::Unreadable(_, manifest) => (
+                    "The project file can't be read",
+                    format!(
+                        "{manifest}\nSaving would replace it. Keep a copy and save first copies \
+                         it to project.unreadable-N.json beside it."
+                    ),
+                    "Keep a copy and save",
+                ),
+            };
             let mut choice = None;
             let response = modal.show(ctx, |ui| {
                 ui.set_width(width);
-                ui.heading("Replace project?");
-                ui.label(format!(
-                    "{} already holds a project. Saving here replaces its maps with this \
-                     project's.",
-                    directory.display()
-                ));
-                choice = buttons(ui, guard, "Replace", None);
-            });
-            match choice {
-                Some(Choice::Accept) => save_as(editor, directory, false),
-                None if !response.should_close() => {
-                    editor.dialog = Some(Dialog::Replace(directory))
+                ui.heading(heading);
+                if changed {
+                    ui.label("Nothing was saved: this folder changed in the meantime.");
                 }
-                _ => {}
-            }
-        }
-        Dialog::Recover { directory, problem } => {
-            let mut choice = None;
-            let response = modal.show(ctx, |ui| {
-                ui.set_width(width);
-                ui.heading("The project file can't be read");
-                ui.label(&problem);
-                ui.label(
-                    "Saving would replace it. Keep a copy and save first copies it to \
-                     project.unreadable-N.json beside it.",
-                );
-                choice = buttons(ui, guard, "Keep a copy and save", None);
+                for line in text.lines() {
+                    ui.label(line);
+                }
+                choice = buttons(ui, guard, accept, None);
             });
+            // The second click of a double click on the last question doesn't answer this one.
+            let repeated = changed
+                && ctx.input(|i| {
+                    let pointer = &i.pointer;
+                    pointer.button_double_clicked(egui::PointerButton::Primary)
+                        || pointer.button_triple_clicked(egui::PointerButton::Primary)
+                });
             match choice {
-                Some(Choice::Accept) => save_as(editor, directory, true),
-                None if !response.should_close() => {
-                    editor.dialog = Some(Dialog::Recover { directory, problem })
+                Some(Choice::Accept) if !repeated => save_as(editor, directory, found),
+                Some(Choice::Accept) | None if !response.should_close() => {
+                    editor.dialog = Some(Dialog::SaveOver {
+                        directory,
+                        found,
+                        changed,
+                    })
                 }
                 _ => {}
             }

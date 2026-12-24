@@ -2,7 +2,7 @@
 
 use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, NodeId};
 use bdrpg::navigation::FollowError;
-use bdrpg::project::{ManifestProblem, MapEditError, MapId, Project};
+use bdrpg::project::{Found, ManifestProblem, MapEditError, MapId, Project};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use bdrpg::storage::SaveError;
 use editor_model::{
@@ -105,7 +105,7 @@ fn smooth_paint_default_is_shared_without_persisting_or_changing_dirty_state() {
     }
 
     let copy = root.0.join("copy");
-    editor.save_as(&copy, false).unwrap();
+    editor.save_as(&copy, Found::Nothing).unwrap();
     assert!(editor.smooth_paint_default());
     editor.set_smooth_paint_default(false);
     editor.set_smooth_paint_default(true);
@@ -1000,7 +1000,7 @@ fn save_as_creates_the_folder_and_keeps_editing_there() {
     let dir = TestDir::new();
     let mut session = session(&dir, &[Cell::new(0, 0, 0)]);
     let copy = dir.0.join("copy");
-    assert_eq!(session.save_as(&copy, false).unwrap().kept, None);
+    assert_eq!(session.save_as(&copy, Found::Nothing).unwrap().kept, None);
     assert_eq!(session.directory(), copy);
     session.begin_stroke(at(1, 0));
     session.finish_stroke().unwrap();
@@ -1020,11 +1020,14 @@ fn a_corrupt_destination_is_refused_with_its_problem_and_recovery_keeps_it_then_
     let corrupt = br#"{"format": "bendy-dungeon-project", "project_ver"#;
     fs::write(&manifest, corrupt).unwrap();
 
-    let Err(SaveError::Unreadable(refused)) = session.save_as(&destination.0, false) else {
-        panic!("the corrupt manifest was not refused");
+    let found = Found::look(&destination.0).unwrap();
+    let Found::Unreadable(_, refused) = &found else {
+        panic!("the corrupt manifest was not noticed: {found:?}");
     };
     assert_eq!(refused.path, manifest);
     assert!(matches!(refused.problem, ManifestProblem::Truncated));
+    let unasked = session.save_as(&destination.0, Found::Nothing);
+    assert!(matches!(unasked, Err(SaveError::Changed)));
     assert_eq!(fs::read(&manifest).unwrap(), corrupt);
     assert_eq!(session.directory(), dir.0);
     assert!(
@@ -1032,7 +1035,7 @@ fn a_corrupt_destination_is_refused_with_its_problem_and_recovery_keeps_it_then_
         "a refused save keeps the unsaved-changes prompt"
     );
 
-    let kept = session.save_as(&destination.0, true).unwrap().kept;
+    let kept = session.save_as(&destination.0, found).unwrap().kept;
     let sidecar = destination.0.join("project.unreadable-1.json");
     assert_eq!(kept.as_ref(), Some(&sidecar));
     assert_eq!(fs::read(&sidecar).unwrap(), corrupt);
@@ -1057,8 +1060,9 @@ fn a_save_refuses_a_file_that_something_else_changed_and_save_as_still_works() {
 
     // Save As to the open folder is a save, so it is refused the same way.
     assert!(matches!(session.save(), Err(SaveError::Changed)));
+    let found = Found::look(&dir.0).unwrap();
     assert!(matches!(
-        session.save_as(&dir.0, true),
+        session.save_as(&dir.0, found),
         Err(SaveError::Changed)
     ));
     assert!(session.unsaved());
@@ -1067,7 +1071,7 @@ fn a_save_refuses_a_file_that_something_else_changed_and_save_as_still_works() {
 
     let parent = TestDir::new();
     let mine = parent.0.join("mine");
-    session.save_as(&mine, false).unwrap();
+    session.save_as(&mine, Found::Nothing).unwrap();
     assert!(!session.unsaved());
     assert_eq!(row(&Session::open(&mine, None).unwrap(), 0), [0, 1]);
 }
@@ -1090,10 +1094,12 @@ fn a_project_from_an_earlier_version_neither_opens_nor_gives_up_its_folder() {
 
     let dir = TestDir::new();
     let mut session = session(&dir, &[Cell::new(0, 0, 0)]);
-    for keep_unreadable in [false, true] {
-        let refused = session.save_as(&old.0, keep_unreadable);
-        assert!(matches!(refused, Err(SaveError::BeforeReplace(_))));
-    }
+    assert!(matches!(
+        Found::look(&old.0),
+        Err(SaveError::BeforeReplace(_))
+    ));
+    let refused = session.save_as(&old.0, Found::Nothing);
+    assert!(matches!(refused, Err(SaveError::Changed)));
     assert_eq!(session.directory(), dir.0);
     assert_eq!(fs::read(&manifest).unwrap(), earlier);
     assert_eq!(fs::read_dir(&old.0).unwrap().count(), 1);
@@ -1116,6 +1122,49 @@ fn a_new_project_has_one_saved_empty_map_and_refuses_a_folder_holding_a_project(
     let empty = parent.0.join("empty");
     fs::create_dir(&empty).unwrap();
     assert!(Session::create(&empty).is_ok());
+
+    let damaged = parent.0.join("damaged");
+    fs::create_dir(&damaged).unwrap();
+    fs::write(damaged.join("project.json"), b"{").unwrap();
+    let refused = Session::create(&damaged).err().expect("a damaged project");
+    assert_eq!(refused.kind(), std::io::ErrorKind::AlreadyExists);
+    assert!(refused
+        .to_string()
+        .ends_with("damaged: the folder already holds a project"));
+    assert_eq!(fs::read(damaged.join("project.json")).unwrap(), b"{");
+    assert_eq!(fs::read_dir(&damaged).unwrap().count(), 1);
+}
+
+/// Both find the folder empty, so only the save itself can stop the second. Only Linux takes a
+/// lock.
+#[cfg(target_os = "linux")]
+#[test]
+fn only_one_of_two_new_projects_gets_an_empty_folder() {
+    let root = TestDir::new();
+    for round in 0..50 {
+        let folder = root.0.join(round.to_string());
+        fs::create_dir(&folder).unwrap();
+        let start = std::sync::Barrier::new(2);
+        let create = || {
+            start.wait();
+            Session::create(&folder)
+        };
+        let results = std::thread::scope(|s| {
+            let (a, b) = (s.spawn(create), s.spawn(create));
+            [a.join().unwrap(), b.join().unwrap()]
+        });
+        let made = results.iter().filter(|made| made.is_ok()).count();
+        assert_eq!(made, 1, "round {round}");
+        for lost in results.into_iter().filter_map(Result::err) {
+            assert!(
+                matches!(
+                    lost.kind(),
+                    std::io::ErrorKind::AlreadyExists | std::io::ErrorKind::WouldBlock
+                ),
+                "{lost}"
+            );
+        }
+    }
 }
 
 #[test]
@@ -1149,13 +1198,13 @@ fn strokes_stay_within_the_editable_elevations_and_other_levels_still_open() {
 }
 
 #[test]
-fn save_as_asks_before_replacing_only_another_readable_project() {
+fn save_as_knows_its_own_folder_and_what_another_one_holds() {
     let dir = TestDir::new();
     let session = session(&dir, &[Cell::new(0, 0, 0)]);
-    assert!(!session.holds_other_project(&dir.0), "the same folder");
+    assert!(session.is_open_directory(&dir.0), "the same folder");
     fs::create_dir(dir.0.join("sub")).unwrap();
     assert!(
-        !session.holds_other_project(&dir.0.join("sub").join("..")),
+        session.is_open_directory(&dir.0.join("sub").join("..")),
         "the same folder, spelled differently"
     );
     #[cfg(unix)]
@@ -1163,29 +1212,37 @@ fn save_as_asks_before_replacing_only_another_readable_project() {
         let link = TestDir::new();
         std::os::unix::fs::symlink(&dir.0, link.0.join("own")).unwrap();
         assert!(
-            !session.holds_other_project(&link.0.join("own")),
+            session.is_open_directory(&link.0.join("own")),
             "the same folder, through a symlink"
         );
     }
 
     let other = TestDir::new();
     Project::default().save(&other.0).unwrap();
+    assert!(!session.is_open_directory(&other.0));
     assert!(
-        session.holds_other_project(&other.0),
+        matches!(Found::look(&other.0), Ok(Found::Project(_))),
         "another readable project"
     );
 
     let unreadable = TestDir::new();
     fs::write(unreadable.0.join("project.json"), b"{").unwrap();
+    assert!(!session.is_open_directory(&unreadable.0));
     assert!(
-        !session.holds_other_project(&unreadable.0),
+        matches!(Found::look(&unreadable.0), Ok(Found::Unreadable(..))),
         "recovery handles it"
     );
 
-    assert!(
-        !session.holds_other_project(&dir.0.join("missing")),
-        "a missing folder"
-    );
+    for (nothing, case) in [
+        (dir.0.join("missing"), "a missing folder"),
+        (dir.0.join("sub"), "an empty folder"),
+    ] {
+        assert!(!session.is_open_directory(&nothing), "{case}");
+        assert!(
+            matches!(Found::look(&nothing), Ok(Found::Nothing)),
+            "{case}"
+        );
+    }
 }
 
 #[test]

@@ -3,7 +3,7 @@
 mod common;
 
 use bdrpg::dungeon::{Dungeon, Edit, NodeId};
-use bdrpg::project::{Binding, MapId, Project};
+use bdrpg::project::{Binding, Found, MapId, Project};
 use bdrpg::spatial::{Cell, Elevation};
 use bdrpg::storage::{SaveError, SaveReport};
 use common::TestDir;
@@ -33,7 +33,7 @@ fn saved(root: &Path, name: &str) -> (Project, PathBuf, Binding) {
     let project = demo();
     let directory = root.join(name);
     fs::create_dir(&directory).unwrap();
-    let (binding, report) = project.save_as(&directory, false).unwrap();
+    let (binding, report) = project.save_as(&directory, Found::Nothing).unwrap();
     assert!(report.unsynced.is_none());
     (project, directory, binding)
 }
@@ -137,7 +137,7 @@ fn one_document_saved_in_two_folders_keeps_a_valid_binding_to_each() {
     let (mut project, first, mut first_bound) = saved(&root.0, "First");
     let second = root.0.join("Second");
     fs::create_dir(&second).unwrap();
-    let (mut second_bound, _) = project.save_as(&second, false).unwrap();
+    let (mut second_bound, _) = project.save_as(&second, Found::Nothing).unwrap();
     assert!(project.rename_map(MapId(1), "First edit".into()));
     assert!(project
         .save_bound(&mut first_bound)
@@ -325,4 +325,179 @@ fn a_save_keeps_the_file_permissions_and_a_linked_folder() {
         project.save_bound(&mut binding),
         Err(SaveError::Changed)
     ));
+}
+
+/// Every state a folder can be in between the look and the save, whatever was agreed to.
+#[test]
+fn save_as_replaces_only_what_was_found() {
+    use std::os::unix::fs::symlink;
+    let root = TestDir::new();
+    let other = |name: &str| {
+        let mut project = demo();
+        assert!(project.rename_map(MapId(1), name.into()));
+        let folder = root.0.join(name);
+        project.create_new(&folder).unwrap();
+        fs::read(folder.join("project.json")).unwrap()
+    };
+    let (theirs, newer) = (other("Theirs"), other("Newer"));
+    let damaged = &theirs[..theirs.len() / 2];
+    let elsewhere = root.0.join("elsewhere.json");
+    fs::write(&elsewhere, &theirs).unwrap();
+    let put = |folder: &Path, state: &str| {
+        let file = folder.join("project.json");
+        if state == "no folder" {
+            return;
+        }
+        fs::create_dir(folder).unwrap();
+        match state {
+            "no project" => {}
+            "theirs" => fs::write(file, &theirs).unwrap(),
+            "newer" => fs::write(file, &newer).unwrap(),
+            "damaged" => fs::write(file, damaged).unwrap(),
+            "damaged again" => fs::write(file, b"{").unwrap(),
+            "earlier" => {
+                fs::write(file, include_bytes!("../fixtures/earlier-project.json")).unwrap()
+            }
+            "link" => symlink(&elsewhere, file).unwrap(),
+            "folder" => fs::create_dir(file).unwrap(),
+            _ => unreachable!(),
+        }
+    };
+    let states = [
+        "no folder",
+        "no project",
+        "theirs",
+        "newer",
+        "damaged",
+        "damaged again",
+        "earlier",
+        "link",
+        "folder",
+    ];
+    let mut tried = 0;
+    for before in ["no folder", "no project", "theirs", "damaged"] {
+        for after in states {
+            let case = format!("{before}, then {after}");
+            let folder = root.0.join(&case);
+            put(&folder, before);
+            let found = Found::look(&folder).unwrap();
+            // Change it the way an editor or a file manager would: a new file, or a new folder.
+            let _ = fs::remove_dir_all(&folder);
+            put(&folder, after);
+            let there = || {
+                let meta = fs::symlink_metadata(folder.join("project.json")).ok()?;
+                Some((
+                    meta.ino(),
+                    meta.file_type(),
+                    fs::read(folder.join("project.json")).ok(),
+                ))
+            };
+            let untouched = there();
+            let result = demo().save_as(&folder, found);
+            tried += 1;
+            if matches!(before, "no folder" | "no project")
+                && matches!(after, "no folder" | "no project")
+            {
+                result.unwrap_or_else(|err| panic!("{case}: {err}"));
+                assert_eq!(
+                    Project::open(&folder).unwrap().maps()[&MapId(1)].name,
+                    "Walk"
+                );
+                continue;
+            }
+            assert!(matches!(result, Err(SaveError::Changed)), "{case}");
+            assert_eq!(there(), untouched, "{case}");
+            assert_eq!(folder.exists(), after != "no folder", "{case}");
+            let files = fs::read_dir(&folder).map_or(0, Iterator::count);
+            assert_eq!(files, usize::from(untouched.is_some()), "{case}");
+        }
+    }
+    assert_eq!(tried, 36);
+    assert_eq!(fs::read(elsewhere).unwrap(), theirs);
+}
+
+/// The same folder and the same bytes, but the file is another one or was written to in place.
+#[test]
+fn save_as_compares_the_file_and_not_only_its_bytes_or_its_name() {
+    for damaged in [false, true] {
+        let root = TestDir::new();
+        let (_, directory, _) = saved(&root.0, "Garden");
+        let path = directory.join("project.json");
+        if damaged {
+            fs::write(&path, b"{\"x\":").unwrap();
+        }
+        let bytes = fs::read(&path).unwrap();
+
+        let found = Found::look(&directory).unwrap();
+        fs::rename(&path, root.0.join("moved.json")).unwrap();
+        fs::write(&path, &bytes).unwrap();
+        let replaced = demo().save_as(&directory, found);
+        assert!(matches!(replaced, Err(SaveError::Changed)));
+
+        let found = Found::look(&directory).unwrap();
+        let mut outside = File::options().append(true).open(&path).unwrap();
+        outside.write_all(b" ").unwrap();
+        let rewritten = demo().save_as(&directory, found);
+        assert!(matches!(rewritten, Err(SaveError::Changed)));
+        assert_eq!(fs::read(&path).unwrap(), [&bytes[..], b" "].concat());
+        assert_eq!(fs::read_dir(&directory).unwrap().count(), 1);
+
+        // Asked again about what is there now, it saves.
+        let found = Found::look(&directory).unwrap();
+        let (_, report) = demo().save_as(&directory, found).unwrap();
+        assert_eq!(report.kept.is_some(), damaged);
+        if let Some(kept) = report.kept {
+            assert_eq!(fs::read(kept).unwrap(), [&bytes[..], b" "].concat());
+        }
+        Project::open(&directory).unwrap();
+    }
+}
+
+#[test]
+fn save_as_refuses_a_busy_folder_and_leaves_it_alone() {
+    let root = TestDir::new();
+    let (_, taken, _) = saved(&root.0, "Taken");
+    let damaged = root.0.join("Damaged");
+    fs::create_dir(&damaged).unwrap();
+    fs::write(damaged.join("project.json"), b"{").unwrap();
+    let empty = root.0.join("Empty");
+    fs::create_dir(&empty).unwrap();
+    for folder in [taken, damaged, empty] {
+        let files = || {
+            fs::read_dir(&folder)
+                .unwrap()
+                .map(|entry| entry.unwrap().path())
+                .map(|path| (path.clone(), fs::read(path).unwrap()))
+                .collect::<Vec<_>>()
+        };
+        let before = files();
+        let held = File::open(&folder).unwrap();
+        held.try_lock().unwrap();
+        let busy = demo().save_as(&folder, Found::look(&folder).unwrap());
+        assert!(busy.unwrap_err().busy(), "{folder:?}");
+        assert_eq!(files(), before);
+        drop(held);
+        demo()
+            .save_as(&folder, Found::look(&folder).unwrap())
+            .unwrap();
+    }
+}
+
+#[test]
+fn save_as_keeps_the_permissions_of_the_file_it_replaces() {
+    use std::os::unix::fs::PermissionsExt;
+    let root = TestDir::new();
+    for (name, bytes) in [("Garden", None), ("Damaged", Some(b"{"))] {
+        let (_, directory, _) = saved(&root.0, name);
+        let manifest = directory.join("project.json");
+        let mode = || fs::metadata(&manifest).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode(), 0o600, "a new file is the user's own");
+        if let Some(bytes) = bytes {
+            fs::write(&manifest, bytes).unwrap();
+        }
+        fs::set_permissions(&manifest, fs::Permissions::from_mode(0o640)).unwrap();
+        let found = Found::look(&directory).unwrap();
+        demo().save_as(&directory, found).unwrap();
+        assert_eq!(mode(), 0o640, "{name}");
+    }
 }

@@ -1,3 +1,4 @@
+use super::binding::{replace, Baseline, Binding};
 use super::common::TestDir;
 use super::*;
 use std::sync::Barrier;
@@ -137,13 +138,24 @@ fn a_change_during_a_save_leaves_the_outside_file_alone() {
     let path = dir.0.join("project.json");
     fs::write(&path, b"opened").unwrap();
     let owner = std::sync::Arc::new(());
-    let mut binding = binding::Binding::open(&dir.0, &owner, || {
-        Ok((File::open(&path)?, fs::read(&path)?))
-    })
-    .unwrap();
+    let baseline = Baseline::read(&dir.0, || Ok((File::open(&path)?, fs::read(&path)?))).unwrap();
+    let mut binding = Binding::new(&dir.0, &owner, baseline);
     let refused = binding.save(&owner, || {
         fs::write(&path, b"outside")?;
         Ok(b"edited".into())
+    });
+    assert!(matches!(refused, Err(SaveError::Changed)));
+    assert_eq!(fs::read(path).unwrap(), b"outside");
+    assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
+}
+
+#[test]
+fn a_file_that_appears_during_a_save_is_left_alone() {
+    let dir = TestDir::new();
+    let path = dir.0.join("project.json");
+    let refused = replace(&dir.0, None, || {
+        fs::write(&path, b"outside")?;
+        Ok(b"new".into())
     });
     assert!(matches!(refused, Err(SaveError::Changed)));
     assert_eq!(fs::read(path).unwrap(), b"outside");
@@ -190,4 +202,163 @@ fn a_failed_save_removes_only_the_folder_it_made() {
     });
     late.unwrap_err();
     assert!(project.join("project.json").exists());
+}
+
+#[test]
+fn a_folder_that_another_program_is_saving_in_stays() {
+    let dir = TestDir::new();
+    let project = dir.0.join("project");
+    let busy = in_folder(&project, false, sync_folder, || {
+        let err = io::ErrorKind::WouldBlock.into();
+        Err::<((), _), _>(SaveError::BeforeReplace(err))
+    });
+    assert!(busy.unwrap_err().busy());
+    assert!(project.is_dir());
+}
+
+/// Two editors and one folder. The first is stopped at the worst moment, right before its rename.
+#[cfg(target_os = "linux")]
+mod two_editors {
+    use super::*;
+    use crate::dungeon::Dungeon;
+    use crate::project::{Found, MapId, Project};
+    use std::cell::RefCell;
+    use std::rc::Rc;
+
+    type Outcome = Result<(), SaveError>;
+
+    fn project(name: &str) -> Project {
+        let mut project = Project::default();
+        project.add_map(name.into(), Dungeon::default()).unwrap();
+        project
+    }
+
+    fn name(folder: &Path) -> String {
+        Project::open(folder).unwrap().maps()[&MapId(1)]
+            .name
+            .clone()
+    }
+
+    /// Open the project, rename its map and save it in place.
+    fn save(folder: &Path, name: &str) -> Outcome {
+        let (mut project, mut binding) = Project::open_bound(folder).unwrap();
+        assert!(project.rename_map(MapId(1), name.into()));
+        project.save_bound(&mut binding).map(drop)
+    }
+
+    /// Agree to replace whatever is there.
+    fn save_as(folder: &Path, name: &str) -> Outcome {
+        let found = Found::look(folder).unwrap();
+        project(name).save_as(folder, found).map(drop)
+    }
+
+    fn save_as_new(folder: &Path, name: &str) -> Outcome {
+        project(name).save_as(folder, Found::Nothing).map(drop)
+    }
+
+    fn save_without_asking(folder: &Path, name: &str) -> Outcome {
+        project(name).save(folder).map(drop)
+    }
+
+    fn create_new(folder: &Path, name: &str) -> Outcome {
+        project(name).create_new(folder).map(drop)
+    }
+
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Holds {
+        NoFolder,
+        NoFile,
+        Whole,
+        Damaged,
+    }
+
+    #[test]
+    fn no_save_lands_between_another_ones_last_check_and_its_rename() {
+        use Holds::*;
+        type Save = fn(&Path, &str) -> Outcome;
+        let firsts: [(&str, Save, &[Holds]); 5] = [
+            ("Save", save, &[Whole]),
+            ("Save As", save_as, &[NoFolder, NoFile, Whole, Damaged]),
+            ("New", save_as_new, &[NoFolder, NoFile]),
+            ("save", save_without_asking, &[NoFile, Whole]),
+            ("create_new", create_new, &[NoFolder]),
+        ];
+        let seconds: [(&str, Save, &[Holds]); 4] = [
+            ("Save", save, &[Whole]),
+            ("Save As", save_as, &[NoFolder, NoFile, Whole, Damaged]),
+            ("New", save_as_new, &[NoFolder, NoFile, Whole, Damaged]),
+            ("save", save_without_asking, &[NoFolder, NoFile, Whole]),
+        ];
+        let mut tried = 0;
+        for (first, save_first, states) in firsts {
+            for &state in states {
+                for (second, save_second, allowed) in seconds {
+                    if !allowed.contains(&state) {
+                        continue;
+                    }
+                    let case = format!("{second} during {first}, {state:?}");
+                    let dir = TestDir::new();
+                    let folder = dir.0.join("shared");
+                    let file = folder.join("project.json");
+                    if state != NoFolder {
+                        fs::create_dir(&folder).unwrap();
+                    }
+                    match state {
+                        Whole => project("Old").save(&folder).map(drop).unwrap(),
+                        Damaged => fs::write(&file, b"{").unwrap(),
+                        NoFolder | NoFile => {}
+                    }
+                    let outcome = Rc::new(RefCell::new(None));
+                    binding::pause::set({
+                        let (outcome, folder) = (outcome.clone(), folder.clone());
+                        move || *outcome.borrow_mut() = Some(save_second(&folder, "Second"))
+                    });
+                    save_first(&folder, "First").unwrap_or_else(|err| panic!("{case}: {err}"));
+                    let refused = outcome.take().expect("the save never reached its rename");
+                    assert!(
+                        matches!(&refused, Err(err) if err.busy()),
+                        "{case}: {refused:?}"
+                    );
+                    assert_eq!(name(&folder), "First", "{case}");
+                    let files = fs::read_dir(&folder).unwrap().count();
+                    assert_eq!(files, 1 + usize::from(state == Damaged), "{case}");
+
+                    // The folder is free again, and the second editor can now see the first's work.
+                    save(&folder, "Second").unwrap_or_else(|err| panic!("{case}: {err}"));
+                    assert_eq!(name(&folder), "Second", "{case}");
+                    tried += 1;
+                }
+            }
+        }
+        assert_eq!(tried, 32);
+    }
+
+    /// The new file and any staged one stay out of a folder that was moved away during the save.
+    #[test]
+    fn a_folder_moved_during_a_save_gets_nothing() {
+        for state in [Holds::NoFile, Holds::Whole] {
+            let dir = TestDir::new();
+            let (folder, moved) = (dir.0.join("project"), dir.0.join("moved"));
+            fs::create_dir(&folder).unwrap();
+            let path = folder.join("project.json");
+            let mut files = 0;
+            if state == Holds::Whole {
+                fs::write(&path, b"old").unwrap();
+                files = 1;
+            }
+            let old = (files == 1).then(|| {
+                Baseline::read(&folder, || Ok((File::open(&path)?, fs::read(&path)?))).unwrap()
+            });
+            let refused = replace(&folder, old.as_ref(), || {
+                fs::rename(&folder, &moved)?;
+                Ok(b"new".into())
+            });
+            assert!(matches!(refused, Err(SaveError::Changed)), "{state:?}");
+            assert!(!folder.exists(), "{state:?}");
+            assert_eq!(fs::read_dir(&moved).unwrap().count(), files, "{state:?}");
+            if state == Holds::Whole {
+                assert_eq!(fs::read(moved.join("project.json")).unwrap(), b"old");
+            }
+        }
+    }
 }

@@ -10,7 +10,7 @@ use bdrpg::dungeon::{
     TransitionKind,
 };
 use bdrpg::layout::{Anchor, AnchorId, LayoutEdit, Surface, SurfaceId, SurfaceRef};
-use bdrpg::project::{ManifestProblem, MapId, Project};
+use bdrpg::project::{Found, ManifestProblem, MapId, Project};
 use bdrpg::spatial::{Cell, Elevation, Side};
 use bdrpg::storage::SaveError;
 use common::TestDir;
@@ -419,13 +419,19 @@ fn projects_from_earlier_versions_are_refused_and_left_alone() {
             );
         }
         // Save As can keep a damaged file and take its place. It never takes this one's.
-        for keep_unreadable in [false, true] {
-            let Err(SaveError::BeforeReplace(err)) = full_sample().save_as(&dir.0, keep_unreadable)
-            else {
-                panic!("{case}: saved over an earlier project");
+        for refused in [
+            Found::look(&dir.0).map(drop),
+            full_sample().save(&dir.0).map(drop),
+        ] {
+            let Err(SaveError::BeforeReplace(err)) = refused else {
+                panic!("{case}: an earlier project can be replaced");
             };
             assert!(err.to_string().contains("choose another folder"), "{err}");
         }
+        assert!(matches!(
+            full_sample().save_as(&dir.0, Found::Nothing),
+            Err(SaveError::Changed)
+        ));
         assert_eq!(fs::read(&manifest).unwrap(), bytes);
         assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
     }
@@ -510,7 +516,7 @@ fn the_lowest_and_highest_floors_reopen() {
 /// Save over `directory`, keeping an unreadable manifest's bytes. Returns their new path.
 fn recover(project: &Project, directory: &Path) -> Result<Option<PathBuf>, SaveError> {
     project
-        .save_as(directory, true)
+        .save_as(directory, Found::look(directory)?)
         .map(|(_, report)| report.kept)
 }
 
@@ -718,6 +724,48 @@ fn only_one_of_two_new_projects_gets_the_folder() {
     }
 }
 
+/// Both looked before either saved, as when two people answer the same question. Only Linux
+/// takes a lock.
+#[cfg(target_os = "linux")]
+#[test]
+fn only_one_of_two_save_as_runs_gets_the_folder() {
+    let root = TestDir::new();
+    for round in 0..60 {
+        let folder = root.0.join(round.to_string());
+        if round % 3 > 0 {
+            fs::create_dir(&folder).unwrap();
+        }
+        if round % 3 > 1 {
+            sample().save(&folder).unwrap();
+        }
+        let start = std::sync::Barrier::new(2);
+        let save_as = |name: &str| {
+            let mut project = Project::default();
+            project.add_map(name.into(), cardinal::map()).unwrap();
+            let found = Found::look(&folder).unwrap();
+            start.wait();
+            project.save_as(&folder, found)
+        };
+        let [a, b] = std::thread::scope(|s| {
+            let a = s.spawn(|| save_as("a"));
+            let b = s.spawn(|| save_as("b"));
+            [a.join().unwrap(), b.join().unwrap()]
+        });
+        let (winner, lost) = match (a, b) {
+            (Ok(_), Err(lost)) => ("a", lost),
+            (Err(lost), Ok(_)) => ("b", lost),
+            both => panic!("round {round}: {both:?}"),
+        };
+        assert!(
+            lost.busy() || matches!(lost, SaveError::Changed),
+            "round {round}: {lost}"
+        );
+        let saved = Project::open(&folder).unwrap();
+        assert_eq!(saved.maps()[&MapId(1)].name, winner);
+        assert_eq!(fs::read_dir(&folder).unwrap().count(), 1);
+    }
+}
+
 #[cfg(target_os = "linux")]
 #[test]
 fn a_path_that_fits_the_folder_but_not_its_file_leaves_no_folder() {
@@ -730,8 +778,14 @@ fn a_path_that_fits_the_folder_but_not_its_file_leaves_no_folder() {
             fs::create_dir(&long).unwrap();
         }
     }
-    for _ in 0..2 {
-        let err = sample().create_new(&long).unwrap_err().to_string();
+    let create = || sample().create_new(&long).map(drop);
+    let save_as = || sample().save_as(&long, Found::look(&long)?).map(drop);
+    for save in [
+        &create as &dyn Fn() -> Result<(), SaveError>,
+        &create,
+        &save_as,
+    ] {
+        let err = save().unwrap_err().to_string();
         assert!(err.contains("File name too long"), "{err}");
         assert_eq!(fs::read_dir(long.parent().unwrap()).unwrap().count(), 0);
     }
