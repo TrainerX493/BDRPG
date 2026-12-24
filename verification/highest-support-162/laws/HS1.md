@@ -7,9 +7,15 @@
 Look at one straight walk from the side. The floor is a list of straight pieces, each flat, rising or falling. The body is a flat-bottomed box that covers everything from its back edge to its front edge, both included.
 
 1. **Highest floor.** For every list of pieces, every position and every body width, the height the model computes is the height of some place under the body, and no place under the body is higher. When there is no floor under the body, it says so instead of giving a height.
-2. **Only one answer.** That description fits exactly one height, so no other answer can satisfy it.
+2. **Only one answer.** For any one position and width, that description fits exactly one answer, a height or "no floor".
 
-On the run in [ARCHITECTURE](../../../docs/ARCHITECTURE.md), with centers at 0, 150 and 300 mm, this gives 168.75 mm at the middle center for the default 500 mm body.
+On the run in [ARCHITECTURE](../../../docs/ARCHITECTURE.md), with the default 500 mm body:
+
+| At the center of | Floor there | Highest floor under the body, and so the body's height |
+| --- | --- | --- |
+| the first Tile Space | 0 mm | 18.75 mm, under its front edge |
+| the second | 150 mm | 168.75 mm, under its front edge |
+| the third | 300 mm | 300 mm, flat from there on |
 
 ## Exact statements
 
@@ -43,13 +49,14 @@ A signature covers exactly these files:
 
 ## What the words mean
 
-- **Whole units.** Positions and heights are natural numbers in one shared length unit and one shared height unit. Any one layout with fractions fits by choosing small enough units. That scaling is an argument, not part of the proof.
-- **Edges count.** A body that only touches the edge of a floor is still held up by it. So at the exact spot where it meets a step, the answer is already the upper floor. The game's vertical lift there runs between the heights just before and at that spot.
-- **`body_base`** follows how the game builds its route (`support_piece` and `upper_envelope` in `src/navigation/profile.rs`): the front edge sets the height on a rising piece, the back edge on a falling one, a piece's high end counts until the body has left it, and the highest candidate wins. `Highest` is written separately and mentions none of that.
+- **Whole units.** Positions and heights are natural numbers in one shared length unit and one shared height unit. The laws speak about whole-unit places. Any one layout fits, with negative positions, negative heights or fractions, by measuring from a low enough corner and choosing small enough units. Between two whole-unit places a piece is straight, so it can't be higher there than at both. These are arguments, not part of the proof.
+- **Edges count.** A body that only touches the edge of a floor is still held up by it. So at the exact spot where it meets a step, the answer is already the upper floor. Going up, the game's vertical lift there runs between the heights just before and at that spot. Going down, it runs between the heights at and just after it.
+- **`body_base`** follows how the game builds a walk that touches a ramp (`support_piece` and `upper_envelope` in `src/navigation/profile.rs`): the front edge sets the height on a rising piece, the back edge on a falling one, a piece's high end counts until the body has left it, and the highest candidate wins. `Highest` is written separately and mentions none of that. Where no ramp is involved, the game uses a simpler route (`walk_route` in `src/navigation/grade.rs`).
 
 ## What it leaves out
 
 - **The Rust code.** This is about the Bend model. The [generated comparison](https://github.com/TrainerX493/BDRPG/pull/347) tests the Rust kernel against the same rule, and is not a proof.
+- **The walk itself.** It gives the height at each position. It doesn't describe the route between positions, such as where the vertical lifts go.
 - **Which pieces there are.** It takes the pieces as given. It doesn't cover how Smooth uphill choices turn into ramps, or which stacked floor counts.
 - **Ramps across the walk.** One of those raises the whole piece by a constant, which has to be put into its height first.
 - **Whether the walk is allowed.** Walls, roofs, headroom, the step allowance, doors and runtime permission are separate.
