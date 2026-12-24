@@ -48,14 +48,14 @@ How a save ends early in the code, and what the model has for that:
 | Any other `SaveError::BeforeReplace`: the folder can't be made, opened or locked, there is no `/proc` for the copy, the copy or the new file can't be written or synced, or the rename fails | `Break` before that step. A copy that was already made stays, which is `Break` right after `Staging` |
 | Open, or the look right after a press, fails | Like not pressing it. For a project from an earlier version, a link or a special file, the model stops too |
 
-[Tests](#steps-that-fail) make the lock, the write, the sync and the rename fail.
+[Tests](#steps-that-fail) make the lock, the write, each sync and the rename fail.
 
 A file is its identity (device and inode) and its bytes. A version is a folder and the file in it. Editors, folders, paths, identities and contents are plain numbers, without limit.
 
 What the model leaves out:
 
 - **Within a step.** Each look is one step. The code reads a large file in pieces, so a program that changes it in place twice during the last look can make it match, although it never held those bytes at one moment. That counts as the last instant too. The code looks at the file in the locked folder, and then at where the path leads. In between, another program's change to the file counts as right after the look, and one to the path as right before it. Where nothing should be, the code first looks at the path too, which can only make it stop. The rename, the folder sync, the unlock and the message are one step too. A crash between them is a crash right after. Another save that finds the folder still locked is told so, which the model has as `Break`. `offer_save_as` first asks whether the path leads to the open project's own folder, and then looks at what is there. If it comes to lead there in between, the question is about the open project's own file, which the model doesn't have. Nothing is written then, and Yes checks the folder again.
-- **The disk.** Faults, power loss and unconfirmed syncs. `Session::create` reports an unconfirmed sync as an error although the project is there.
+- **The disk.** Faults, power loss and unconfirmed syncs. If the folder sync after the rename fails, the save has worked, and says that the disk may not have it yet. `Session::create` reports that as an error and doesn't open the project, although it is there.
 - **An empty folder that a failed save made.** The code removes it again if it is still empty. For the model that is an outside program moving folders, so the first law's words about paths don't cover it.
 - **Leftover files.** The new file of a crashed save, and an outside program that changes a new file before its rename. The copies in a folder are all that were ever put there, even if someone deletes one later.
 - **Other files in a project's folder.** The model has the `project.json` and the kept copies, and nothing else.
@@ -166,7 +166,7 @@ The other way round, the laws rule out some that would be safe, and a change to 
 
 ### Pinned files
 
-`tools/verify.sh`, and so every GitHub run, checks the exact hashes of `statements.bend` and `subject.bend`, and through `SOURCES.sha256` every other file here but this page. No file can be added or left out. It also compares the hashes of the two files on UW1's page, and those of `answers.bend` and `subject.bend` at the top of `histories.txt`, which gave its answers.
+`tools/verify.sh`, and so every GitHub run, checks the exact hashes of `statements.bend` and `subject.bend`, and through `SOURCES.sha256` every other file here but this page. No file can be added or left out. It also compares the hashes on UW1's page with the two files and the [toolchain lock](../toolchains/bend-2.0.41/evidence.json), and those at the top of `histories.txt` with `answers.bend` and `subject.bend`, which gave its answers.
 
 None of this runs Bend. So it doesn't catch someone who changes a definition and every pin with it: only checking the proofs again shows whether they still hold, and only reading the change shows whether the laws still say the same.
 
@@ -195,8 +195,8 @@ This is agreement on those histories, not a proof about the Rust code. The dialo
 
 What the test can't see:
 
-- **Anything between those five points.** Other moves happen before a step of a save, never in the middle of one. A save that deleted the old file right before its rename would pass, although a crash there loses the project. So would a last look that comes too early, or a new one that isn't at one of the points. [Other tests](#steps-that-fail) catch the first two.
-- **A step that fails.** The same tests do that.
+- **Anything between those five points.** Other moves happen before a step of a save, never in the middle of one. A save that deleted the old file right before its rename, or moved it aside, would pass, although a crash there loses the project. So would a last look that comes too early, or a new one that isn't at one of the points. [Other tests](#steps-that-fail) catch the first two.
+- **A step that fails.** The same tests make the lock, the write, each sync and the rename fail.
 - **What is in a project.** Each has one empty map, whose name stands for the work.
 - **Another save while the code still holds the lock after its rename.** There the model is one step ahead, so the test doesn't try it.
 - **What the messages say,** and in what order the disk is synced. Other tests cover both.
@@ -218,16 +218,21 @@ Then [pin it](#pinned-files).
 [failed_saves.rs](../../crates/editor-model/tests/failed_saves.rs) has a step fail in a Save, a Save As over a project, over a damaged file and into a new folder, and a New. The system itself refuses the step, so the code needs no hook for it, and the tests no special rights:
 
 - **The write:** a limit on the size of files. The first 64 bytes of the new file fit and the rest doesn't, as on a full disk.
-- **The sync, the rename and the lock:** a filter for system calls (seccomp) on the thread that saves.
+- **The sync of the new file, the rename and the lock:** a filter for system calls (seccomp) on the thread that saves. One test has it refuse every write too, as a disk without any room does.
 
 Each time the save has to say so, and every file and folder is as before, but for the copy of the damaged file where that was made first. The editor still has its unsaved work and its own folder, and the same save then works.
 
-The last look comes after the new file is written and synced. In [storage/tests.rs](../../src/storage/tests.rs), `a_change_while_the_new_file_is_synced_is_noticed` changes the project between the two, and the save must stop.
+[storage/tests.rs](../../src/storage/tests.rs) has the rest, on `replace`, which every save goes through:
 
-[Mutations K32 to K39](../../docs/reviews/evidence/2026-12-24-i163-save-as-asks-again/README.md#mutations) break each of these, and only these tests notice.
+- **The sync of the folder** comes after the rename, when the file has already changed. If it fails, the save must still say that it worked, and that the disk may not have it yet: `a_save_whose_folder_does_not_sync_worked_and_says_so`. Older tests make the syncs of a copy, its folder and a new folder's parent fail.
+- **The last look** comes after the new file is written and synced. `a_change_while_the_new_file_is_synced_is_noticed` changes the project between the two, and the save must stop.
+- **The old file** stays in its place until the rename. The filter refuses every rename of a save, so that test wouldn't notice one that first moves the old file aside. In `the_old_file_stays_in_place_until_the_rename`, the system tells which files were moved away, deleted or written during a save (inotify).
+
+[Mutations K32 to K44](../../docs/reviews/evidence/2026-12-24-i163-save-as-asks-again/README.md#mutations) break each of these, and only these tests notice.
 
 ## Reviews
 
 - **R1, of `f649f81`: changes required.** The first law allowed ways of saving that UW1's plain words rule out, and UW1 promised more than the laws in a few places. The law was tightened, and each wrong way of saving that the review named got a row in the table above.
 - **R1b, of `32fe9b2`: changes required.** Both laws still allowed a refused Save to open the changed file by itself and then replace it, and a Save As to use the open project's own folder. Both are tightened since, and more of the same kind was found and closed.
 - **[R1c](https://github.com/TrainerX493/BDRPG/pull/355), of `6464728`: pass with follow-ups.** The laws and their definitions can stay as they are. Two sentences of UW1 were wrong in an edge case. They are corrected, and UW1 is shorter and has a summary.
+- **R1d, of `0cf0823`: pass with follow-ups.** No test had the sync of the folder fail, or noticed a save that first moves the old file aside. Now two do. UW1's table left out that a failed save changes no project file and that New replaces nothing, and three of its sentences were hard to read. Both are corrected. The laws are unchanged.
