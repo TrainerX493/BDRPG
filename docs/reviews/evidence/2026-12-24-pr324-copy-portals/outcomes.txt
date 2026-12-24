@@ -1,0 +1,32 @@
+1280x720@1-cut-after: passed 
+    after the paste: {"floors": 5, "portals": {}}
+1280x720@1-cut-before: passed 
+    after the paste: {"floors": 5, "portals": {}}
+1280x720@1-part-after: passed 
+    after the paste: {"floors": 9, "portals": {"1": [[2, 0], [0, 1]]}}
+1280x720@1-part-before: passed 
+    after the paste: {"floors": 9, "portals": {"1": [[2, 0], [0, 1]]}}
+1280x720@1-whole-after: passed 
+    after the paste: {"floors": 10, "portals": {"1": [[2, 0], [0, 1]], "2": [[7, 2], [6, 0]]}}
+    after Undo: {"floors": 5, "portals": {"1": [[2, 0], [0, 1]]}}
+    after Redo: {"floors": 10, "portals": {"1": [[2, 0], [0, 1]], "2": [[7, 2], [6, 0]]}}
+1280x720@1-whole-before: passed 
+    after the paste: {"floors": 10, "portals": {"1": [[2, 0], [0, 1]]}}
+    after Undo: {"floors": 5, "portals": {"1": [[2, 0], [0, 1]]}}
+    after Redo: {"floors": 10, "portals": {"1": [[2, 0], [0, 1]]}}
+1366x768@1.5-cut-after: passed 
+    after the paste: {"floors": 5, "portals": {}}
+1366x768@1.5-cut-before: passed 
+    after the paste: {"floors": 5, "portals": {}}
+1366x768@1.5-part-after: passed 
+    after the paste: {"floors": 9, "portals": {"1": [[2, 0], [0, 1]]}}
+1366x768@1.5-part-before: passed 
+    after the paste: {"floors": 9, "portals": {"1": [[2, 0], [0, 1]]}}
+1366x768@1.5-whole-after: passed 
+    after the paste: {"floors": 10, "portals": {"1": [[2, 0], [0, 1]], "2": [[7, 2], [6, 0]]}}
+    after Undo: {"floors": 5, "portals": {"1": [[2, 0], [0, 1]]}}
+    after Redo: {"floors": 10, "portals": {"1": [[2, 0], [0, 1]], "2": [[7, 2], [6, 0]]}}
+1366x768@1.5-whole-before: passed 
+    after the paste: {"floors": 10, "portals": {"1": [[2, 0], [0, 1]]}}
+    after Undo: {"floors": 5, "portals": {"1": [[2, 0], [0, 1]]}}
+    after Redo: {"floors": 10, "portals": {"1": [[2, 0], [0, 1]]}}

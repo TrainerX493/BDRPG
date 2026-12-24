@@ -49,6 +49,15 @@ fn dungeon(cells: &[Cell], more: &[Edit]) -> Dungeon {
     Dungeon::default().edited(&edits).unwrap()
 }
 
+fn portal(id: u64, from: u64, to: u64) -> Edit {
+    Edit::AddTransition(Transition {
+        id: TransitionId(id),
+        from: NodeId(from),
+        to: NodeId(to),
+        kind: TransitionKind::Portal,
+    })
+}
+
 /// A saved one-map project with floors at the given cells, IDs from 1.
 fn session(dir: &TestDir, cells: &[Cell], more: &[Edit]) -> Session {
     let mut project = Project::default();
@@ -435,6 +444,204 @@ fn a_copy_leaves_out_portals_surfaces_anchors_and_the_start() {
 }
 
 #[test]
+fn copy_directed_internal_portals_with_fresh_ids_and_atomic_history() {
+    let dir = TestDir::new();
+    let path = dir.0.join("project");
+    let source = dungeon(
+        &[cell(0, 0, 0), cell(2, 1, 10), cell(9, 9, 0)],
+        &[portal(7, 2, 1), portal(8, 1, 3)],
+    );
+    // The destination deliberately reuses the source's numeric floor and portal IDs.
+    let destination = dungeon(&[cell(20, 20, 0), cell(21, 20, 0)], &[portal(7, 1, 2)]);
+    let mut project = Project::default();
+    let source_id = project.add_map("Source".into(), source.clone()).unwrap();
+    let destination_id = project
+        .add_map("Destination".into(), destination.clone())
+        .unwrap();
+    project.create_new(&path).unwrap();
+    let mut editor = Session::open(&path, Some(source_id)).unwrap();
+    let selection = everything((0, 0), (2, 1));
+    assert!(editor.copy(&selection));
+    assert_eq!(editor.clipboard().unwrap().portal_count(), 1);
+    assert_eq!(
+        editor.clipboard().unwrap().left_out(),
+        LeftOut {
+            portals: 1,
+            ..LeftOut::default()
+        }
+    );
+    assert!(!editor.unsaved());
+    assert!(editor.rotate_clipboard());
+    assert!(editor.mirror_clipboard());
+    assert!(editor.open_map(destination_id));
+    editor.elevation = tenths(0);
+
+    // Rotating a 3x2 copy then mirroring its 2x3 frame maps the original endpoints
+    // (2,1) and (0,0) to (1,2) and (0,0) respectively. Their direction is unchanged.
+    let check_portal = |editor: &Session, id: TransitionId, origin: (i32, i32)| {
+        let map = editor.map().dungeon();
+        let from = map.at(cell(origin.0 + 1, origin.1 + 2, 10)).unwrap();
+        let to = map.at(cell(origin.0, origin.1, 0)).unwrap();
+        assert!(from.0 > 2 && to.0 > 2);
+        assert_eq!(
+            map.transitions()[&id],
+            Transition {
+                id,
+                from,
+                to,
+                kind: TransitionKind::Portal,
+            }
+        );
+        assert_eq!(
+            map.transitions()[&TransitionId(7)],
+            destination.transitions()[&TransitionId(7)]
+        );
+        (from, to)
+    };
+    let original_revision = editor.revision();
+    assert_eq!(editor.paste((10, 10)), Ok(true));
+    let first = check_portal(&editor, TransitionId(8), (10, 10));
+    assert_eq!(editor.map().dungeon().transitions().len(), 2);
+    assert_eq!(editor.map().dungeon().floors().len(), 4);
+    assert!(editor.undo());
+    assert_eq!(editor.revision(), original_revision);
+    assert_eq!(editor.map().dungeon().floors(), destination.floors());
+    assert_eq!(
+        editor.map().dungeon().transitions(),
+        destination.transitions()
+    );
+    assert!(editor.redo());
+    assert_eq!(check_portal(&editor, TransitionId(8), (10, 10)), first);
+
+    assert_eq!(editor.paste((30, 10)), Ok(true));
+    let undone = check_portal(&editor, TransitionId(9), (30, 10));
+    assert!(editor.undo());
+    assert_eq!(editor.map().dungeon().transitions().len(), 2);
+    assert_eq!(editor.map().dungeon().floors().len(), 4);
+    assert_eq!(check_portal(&editor, TransitionId(8), (10, 10)), first);
+    assert_eq!(editor.paste((30, 10)), Ok(true));
+    let fresh = check_portal(&editor, TransitionId(10), (30, 10));
+    assert!(fresh.0 > undone.0 && fresh.1 > undone.1);
+    assert_eq!(editor.map().dungeon().transitions().len(), 3);
+    assert_eq!(editor.map().dungeon().floors().len(), 6);
+    assert_eq!(editor.project().maps()[&source_id].dungeon(), &source);
+
+    let before = editor.map().dungeon().clone();
+    let revision = editor.revision();
+    let history = (editor.can_undo(), editor.can_redo(), editor.unsaved());
+    let blocked = editor.placement((10, 10)).unwrap();
+    // Only the taken cells are named, not the portals that can't land because of them.
+    assert_eq!(
+        blocked.problems,
+        [cell(10, 10, 0), cell(11, 12, 10)].map(Problem::Occupied)
+    );
+    assert!(!blocked
+        .edits()
+        .iter()
+        .any(|edit| matches!(edit, Edit::AddTransition(_))));
+    assert_eq!(
+        editor.paste((10, 10)),
+        Err(PasteError::Blocked(Problem::Occupied(cell(10, 10, 0))))
+    );
+    assert_eq!(editor.map().dungeon(), &before);
+    assert_eq!(editor.revision(), revision);
+    assert_eq!(
+        (editor.can_undo(), editor.can_redo(), editor.unsaved()),
+        history
+    );
+}
+
+#[test]
+fn one_turn_or_one_mirror_moves_a_portal_without_reversing_it() {
+    // From the east floor to the west one, which is also one row down and one level up.
+    let copy = copy_all(&dungeon(
+        &[cell(2, 0, 0), cell(0, 1, 10)],
+        &[portal(1, 1, 2)],
+    ));
+    for (moved, from, to) in [
+        (copy.rotated_clockwise(), cell(1, 2, 0), cell(0, 0, 10)),
+        (copy.mirrored(), cell(0, 0, 0), cell(2, 1, 10)),
+    ] {
+        let map = Dungeon::default()
+            .edited(moved.place(&Dungeon::default(), (0, 0), tenths(0)).edits())
+            .unwrap();
+        let landed = map.transitions()[&TransitionId(1)];
+        assert_eq!(
+            (map.at(from), map.at(to)),
+            (Some(landed.from), Some(landed.to))
+        );
+    }
+}
+
+#[test]
+fn copies_of_the_same_portals_are_equal_whatever_their_ids() {
+    let copy = |first, second| {
+        copy_all(&dungeon(
+            &[cell(0, 0, 0), cell(1, 0, 0)],
+            &[portal(first, 1, 2), portal(second, 2, 1)],
+        ))
+    };
+    assert_eq!(copy(1, 2), copy(2, 1));
+}
+
+#[test]
+fn every_copied_portal_keeps_its_own_ends_and_gets_its_own_id() {
+    // Both ways between two heights of one cell, twice along the floor, and to itself.
+    let source = dungeon(
+        &[cell(0, 0, 0), cell(0, 0, 10), cell(1, 0, 0)],
+        &[
+            portal(1, 1, 2),
+            portal(2, 2, 1),
+            portal(3, 1, 3),
+            portal(4, 1, 3),
+            portal(5, 3, 3),
+        ],
+    );
+    let copy = copy_all(&source);
+    assert_eq!(copy.portal_count(), 5);
+    let pasted = source
+        .edited(copy.place(&source, (5, 5), tenths(0)).edits())
+        .unwrap();
+    // Each portal as its two cells, moved to where a paste at (5, 5) puts them.
+    let ends = |ids: std::ops::RangeInclusive<u64>, by: (i32, i32)| {
+        let end = |id| {
+            let c = pasted.floors()[&id];
+            (c.x + by.0, c.z + by.1, c.level)
+        };
+        let mut ends: Vec<_> = ids
+            .map(|id| pasted.transitions()[&TransitionId(id)])
+            .map(|t| (end(t.from), end(t.to)))
+            .collect();
+        ends.sort_unstable();
+        ends
+    };
+    assert_eq!(pasted.transitions().len(), 10);
+    assert_eq!(ends(1..=5, (5, 5)), ends(6..=10, (0, 0)));
+
+    // With one ID left, five portals don't fit.
+    let nearly_full = dungeon(
+        &[cell(20, 0, 0), cell(21, 0, 0)],
+        &[portal(u64::MAX - 1, 1, 2)],
+    );
+    let placement = copy.place(&nearly_full, (5, 5), tenths(0));
+    assert_eq!(placement.problems, [Problem::IdExhausted]);
+}
+
+#[test]
+fn a_portal_copy_refuses_placement_without_a_fresh_transition_id() {
+    let source = dungeon(&[cell(0, 0, 0), cell(1, 0, 0)], &[portal(1, 1, 2)]);
+    let destination = dungeon(&[cell(20, 0, 0), cell(21, 0, 0)], &[portal(u64::MAX, 1, 2)]);
+    let copy = Clipboard::copy(&source, &everything((0, 0), (1, 0)), tenths(0)).unwrap();
+    let placement = copy.place(&destination, (3, 0), tenths(0));
+    assert!(!placement.valid());
+    assert_eq!(placement.problems, [Problem::IdExhausted]);
+    assert!(!placement
+        .edits()
+        .iter()
+        .any(|edit| matches!(edit, Edit::AddTransition(_))));
+}
+
+#[test]
 fn each_paste_is_one_undo_step_with_fresh_ids_even_after_undo() {
     let dir = TestDir::new();
     let mut editor = session(&dir, &[cell(0, 0, 0), cell(1, 0, 0)], &[]);
@@ -723,6 +930,36 @@ fn cutting_copies_then_removes_and_a_refused_cut_keeps_the_old_clipboard() {
     assert!(editor.undo());
     assert!(editor.undo());
     assert_eq!(editor.revision(), revision);
+}
+
+#[test]
+fn cutting_carries_no_portal_and_undo_gives_it_back() {
+    let dir = TestDir::new();
+    let portal = Transition {
+        id: TransitionId(1),
+        from: NodeId(2),
+        to: NodeId(1),
+        kind: TransitionKind::Portal,
+    };
+    let mut editor = session(
+        &dir,
+        &[cell(0, 0, 0), cell(1, 0, 0)],
+        &[Edit::AddTransition(portal)],
+    );
+    let room = active((0, 0), (1, 0));
+    assert!(editor.copy(&room));
+    assert_eq!(editor.clipboard().unwrap().portal_count(), 1);
+    let plan = editor.removal(&room).unwrap();
+    assert_eq!(editor.cut(&room, &plan), Ok(true));
+    assert!(editor.map().dungeon().transitions().is_empty());
+    let cut = editor.clipboard().unwrap();
+    assert_eq!((cut.floors().len(), cut.portal_count()), (2, 0));
+    assert_eq!(cut.left_out().portals, 1);
+    assert_eq!(editor.paste((3, 0)), Ok(true));
+    assert!(editor.map().dungeon().transitions().is_empty());
+    assert!(editor.undo());
+    assert!(editor.undo());
+    assert_eq!(editor.map().dungeon().transitions()[&portal.id], portal);
 }
 
 #[test]

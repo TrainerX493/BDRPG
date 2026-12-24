@@ -1,12 +1,17 @@
 //! Rectangle selection and the structural clipboard (S6, #46).
 //!
-//! A [`Clipboard`] holds floors and authored boundaries, never generated walls,
-//! portals, custom layout surfaces, anchors or the map's Start. Its coordinates are relative
-//! to the copied frame's north-west corner, and heights are relative to the elevation that
-//! was active when it was copied, so the same value can be placed on any map at any height.
+//! A [`Clipboard`] holds floors and authored boundaries. Copy also carries the directed portals
+//! whose two endpoint floors are both copied; Cut doesn't carry portals. Generated walls, portals
+//! with an endpoint outside the copy, custom layout surfaces, anchors and the map's Start are left
+//! out. Its coordinates are relative to the copied frame's north-west corner, and heights are
+//! relative to the lowest copied floor or side, so the same value can be placed on any map at any
+//! height.
 
 use crate::editable_elevation;
-use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId, TransitionKind};
+use bdrpg::dungeon::{
+    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId, Transition, TransitionId,
+    TransitionKind,
+};
 use bdrpg::layout::SurfaceRef;
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use std::collections::{BTreeMap, BTreeSet};
@@ -130,7 +135,7 @@ impl Selection {
     }
 }
 
-/// Records a copy cannot carry in P2. The editor names them (P4 copies them).
+/// Records a copy did not take with it. The editor names them.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct LeftOut {
     pub portals: usize,
@@ -176,9 +181,33 @@ fn join(mut parts: Vec<String>) -> Option<String> {
 pub struct ClipFloor {
     pub x: i64,
     pub z: i64,
-    /// Tenths of a level above the elevation the copy was made from.
+    /// Tenths of a level above the lowest copied floor or side.
     pub rise: i32,
     pub smooth_uphill: bool,
+}
+
+impl ClipFloor {
+    fn endpoint(self) -> ClipEndpoint {
+        ClipEndpoint {
+            x: self.x,
+            z: self.z,
+            rise: self.rise,
+        }
+    }
+}
+
+// A clipboard-local floor key, never an identity from the source map.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
+struct ClipEndpoint {
+    x: i64,
+    z: i64,
+    rise: i32,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
+struct ClipPortal {
+    from: ClipEndpoint,
+    to: ClipEndpoint,
 }
 
 /// One painted side between two grid corners, ordered west to east or north to south.
@@ -205,6 +234,7 @@ pub struct Clipboard {
     depth: i64,
     floors: Vec<ClipFloor>,
     boundaries: Vec<ClipBoundary>,
+    portals: Vec<ClipPortal>,
     left_out: LeftOut,
 }
 
@@ -213,6 +243,24 @@ impl Clipboard {
     /// side, which is the height a paste places at. None when it covers no floor or painted
     /// side.
     pub fn copy(map: &Dungeon, selection: &Selection, active: Elevation) -> Option<Self> {
+        Self::copy_architecture(map, selection, active, true)
+    }
+
+    /// What [`Session::cut`](crate::Session::cut) copies: no portals, all reported as left out.
+    pub(crate) fn copy_for_cut(
+        map: &Dungeon,
+        selection: &Selection,
+        active: Elevation,
+    ) -> Option<Self> {
+        Self::copy_architecture(map, selection, active, false)
+    }
+
+    fn copy_architecture(
+        map: &Dungeon,
+        selection: &Selection,
+        active: Elevation,
+        include_portals: bool,
+    ) -> Option<Self> {
         let contents = selection.contents(map, active);
         if contents.is_empty() {
             return None;
@@ -242,7 +290,7 @@ impl Clipboard {
             .min()
             .expect("the copy is not empty");
         let rise = |level: Elevation| level.tenths() - reference.tenths();
-        let floors = contents
+        let floors: Vec<_> = contents
             .floors
             .iter()
             .zip(&cells)
@@ -266,12 +314,36 @@ impl Clipboard {
                 }
             })
             .collect();
+        let portals: Vec<_> = if include_portals && !map.transitions().is_empty() {
+            let endpoints: BTreeMap<_, _> = contents
+                .floors
+                .iter()
+                .copied()
+                .zip(floors.iter().map(|floor| floor.endpoint()))
+                .collect();
+            map.transitions()
+                .values()
+                .filter(|t| t.kind == TransitionKind::Portal)
+                .filter_map(|t| {
+                    Some(ClipPortal {
+                        from: *endpoints.get(&t.from)?,
+                        to: *endpoints.get(&t.to)?,
+                    })
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let mut omitted = left_out(map, selection, active, &contents.floors);
+        // Every copied portal was among the incident portals counted by left_out.
+        omitted.portals -= portals.len();
         let mut copy = Self {
             width: max.0 - min.0,
             depth: max.1 - min.1,
             floors,
             boundaries,
-            left_out: left_out(map, selection, active, &contents.floors),
+            portals,
+            left_out: omitted,
         };
         copy.normalize();
         Some(copy)
@@ -280,6 +352,7 @@ impl Clipboard {
     fn normalize(&mut self) {
         self.floors.sort_unstable();
         self.boundaries.sort_unstable_by_key(ClipBoundary::key);
+        self.portals.sort_unstable();
     }
 
     pub fn width(&self) -> i64 {
@@ -298,7 +371,12 @@ impl Clipboard {
         &self.boundaries
     }
 
-    /// What the copy could not carry.
+    /// Number of internal directed portals this clipboard carries.
+    pub fn portal_count(&self) -> usize {
+        self.portals.len()
+    }
+
+    /// What the copy did not take with it.
     pub fn left_out(&self) -> LeftOut {
         self.left_out
     }
@@ -352,11 +430,24 @@ impl Clipboard {
                 }
             })
             .collect();
+        let endpoint = |point: ClipEndpoint| {
+            let (x, z) = cell(point.x, point.z);
+            ClipEndpoint { x, z, ..point }
+        };
+        let portals = self
+            .portals
+            .iter()
+            .map(|portal| ClipPortal {
+                from: endpoint(portal.from),
+                to: endpoint(portal.to),
+            })
+            .collect();
         let mut copy = Self {
             width,
             depth,
             floors,
             boundaries,
+            portals,
             left_out: self.left_out,
         };
         copy.normalize();
@@ -468,6 +559,28 @@ impl Clipboard {
                     kind: boundary.kind,
                 },
             ));
+        }
+        // Without a problem every copied floor was placed, and a portal's ends are copied floors.
+        if problems.is_empty() {
+            let resolve = |end: ClipEndpoint| {
+                cell_at(origin, (end.x, end.z), level, end.rise)
+                    .and_then(|cell| placed.get(&cell).copied())
+                    .expect("a copied portal joins copied floors")
+            };
+            let mut next_transition = map.next_transition_id().map(|id| id.0);
+            for portal in &self.portals {
+                let Some(id) = next_transition else {
+                    problems.push(Problem::IdExhausted);
+                    break;
+                };
+                next_transition = id.checked_add(1);
+                edits.push(Edit::AddTransition(Transition {
+                    id: TransitionId(id),
+                    from: resolve(portal.from),
+                    to: resolve(portal.to),
+                    kind: TransitionKind::Portal,
+                }));
+            }
         }
         Placement {
             origin,
