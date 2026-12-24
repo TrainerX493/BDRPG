@@ -1,8 +1,8 @@
 {
   "title": "Save As asks again when the project there changed",
-  "base": "master 533f1ee",
-  "after": "7243374bd64371f72b10d0a2e4520317672a651e",
-  "createdAt": "2026-12-24T06:46:24.444432+00:00",
+  "base": "master 493b285",
+  "after": "2a0f5026d448efba409eabdd1905c41b57566737",
+  "createdAt": "2026-12-24T11:45:19.346386+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
@@ -41,6 +41,18 @@
       "identical": false,
       "changedPercent": 4.05,
       "diff": "diff/after-replace-at-scale-1-5.png"
+    },
+    {
+      "id": "save-clicked-twice",
+      "name": "Save clicked twice",
+      "note": "The clicks were 0.4 s apart at the same spot, and the second landed on the next question. Before: it replaced the project there. After: the question stays open and nothing is written.",
+      "before": "before/save-clicked-twice.png",
+      "after": "after/save-clicked-twice.png",
+      "beforeSHA256": "b11319ec7a54744e548584b906abd1c0def4b91a1943d13a0aa4feb310388b4b",
+      "afterSHA256": "61a76db596b1aa7c2b107df31c6a551d70f96abd6db7295a7e0c52b8f11212b2",
+      "identical": false,
+      "changedPercent": 2.04,
+      "diff": "diff/save-clicked-twice.png"
     }
   ]
 }
