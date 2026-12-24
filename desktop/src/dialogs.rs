@@ -268,7 +268,8 @@ fn saved(editor: &mut Editor, report: SaveReport, then: Option<After>) {
         note += &format!(". The old file is kept as {}", name.to_string_lossy());
     }
     if let Some(err) = report.unsynced.or_else(sync_failure) {
-        note += &format!(", but the system could not confirm the file reached the disk: {err}");
+        // "New", because a kept old file was synced before this one was written.
+        note += &format!(", but the system could not confirm the new file reached the disk: {err}");
         return warn_unsynced(editor, note, then);
     }
     editor.message = Some(note);
