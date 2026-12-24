@@ -40,11 +40,11 @@ struct Case {
 }
 
 /// Heights are tenths of a millimeter times the cell width in half millimeters
-/// times FINE, so every face, center and sample below is a whole number.
+/// times FINE, so the height at every position is a whole number.
 struct Terrain {
     cell: i128,
     body: i128,
-    /// Height at the center, and the change from there to each face:
+    /// Height at the center, and the change per position from there to each face:
     /// [behind, ahead] along the walk and [left, right] across it.
     tiles: [(i128, [i128; 4]); 2],
 }
@@ -120,16 +120,15 @@ impl Case {
 
     fn terrain(&self, ramps: &BTreeMap<usize, usize>) -> Terrain {
         let cell = 2 * i128::from(self.dims.cell_mm);
-        let scale = cell * FINE;
         let tiles = [0, 1].map(|site| {
             let [x, z] = SITES[site];
             let to_face = [[x - 1, z], [x + 1, z], [x, z - 1], [x, z + 1]].map(|next| {
                 let next = SITES.iter().position(|&s| s == next).unwrap();
                 let joined = ramps.get(&site) == Some(&next) || ramps.get(&next) == Some(&site);
-                // The plane joins the two centers, so the shared face is halfway.
-                i128::from(joined) * (self.height(next) - self.height(site)) * scale / 2
+                // The plane joins the two centers, one cell apart.
+                i128::from(joined) * (self.height(next) - self.height(site))
             });
-            (self.height(site) * scale, to_face)
+            (self.height(site) * cell * FINE, to_face)
         });
         Terrain {
             cell,
@@ -155,11 +154,7 @@ impl Terrain {
         // Each axis is straight from the center to a face, so the highest point
         // of the rectangle is at an end or at the center.
         let top = |ends: [i128; 2], [low, high]: [i128; 2]| {
-            let rise = |p: i128| {
-                let end = ends[usize::from(p > 0)] * p.abs();
-                assert_eq!(end % half, 0, "sample is off the exact lattice");
-                end / half
-            };
+            let rise = |p: i128| ends[usize::from(p > 0)] * p.abs();
             let center = (low <= 0 && 0 <= high).then_some(0);
             [Some(rise(low)), Some(rise(high)), center]
                 .into_iter()
@@ -205,6 +200,7 @@ impl Terrain {
 
 #[derive(Debug, Default)]
 struct Seen {
+    walks: usize,
     ramps: usize,
     plain: usize,
     overtakes: usize,
@@ -226,7 +222,7 @@ fn check(case: &Case, seen: &mut Seen) {
     let terrain = case.terrain(&ramps);
     let [a, b] = [NodeId(IDS[0]), NodeId(IDS[1])];
     let (out, back) = (LinkId::Neighbor(a, b), LinkId::Neighbor(b, a));
-    let near = |x: f64, y: f64| (x - y).abs() <= 1e-9 * x.abs().max(1.0);
+    let near = |x: f64, y: f64| (x - y).abs() < 1e-8;
 
     // Standing uses the same rule as the route.
     let centers = [0, terrain.cell * FINE].map(|at| terrain.meters(terrain.top(at)));
@@ -269,9 +265,9 @@ fn check(case: &Case, seen: &mut Seen) {
     assert!(near(line[0][1], centers[0]) && near(line[line.len() - 1][1], centers[1]));
     assert!(line.windows(2).all(|p| p[0][0] <= p[1][0]), "{case:?}");
 
-    // The highest support is convex between these places, and the route is
-    // straight between them and its own corners. So agreement at three points
-    // inside each piece is agreement on the whole piece.
+    // Between these places the highest support is convex and the route is straight.
+    // A convex curve that meets a line near both ends and in the middle follows it
+    // everywhere between those two ends.
     let half = terrain.cell / 2;
     let mut marks: Vec<f64> = [0, half - terrain.body, half, half + terrain.body]
         .into_iter()
@@ -282,16 +278,12 @@ fn check(case: &Case, seen: &mut Seen) {
         .collect();
     marks.sort_by(f64::total_cmp);
     marks.dedup_by(|a, b| (*a - *b).abs() < 1e-7);
-    let step = half * FINE / gcd(half * FINE, 1 << 20);
     for piece in marks.windows(2) {
-        for part in [0.25, 0.5, 0.75] {
+        for part in [0.001, 0.5, 0.999] {
             let wanted = piece[0] + (piece[1] - piece[0]) * part;
-            // Whole multiples of the half cell's odd part keep heights exact.
-            let at = (wanted * 2000.0 * FINE as f64 / step as f64).round() as i128 * step;
+            let at = (wanted * 2000.0 * FINE as f64).round() as i128;
             let x = to_meters(at);
-            if x <= piece[0] || x >= piece[1] {
-                continue;
-            }
+            assert!(piece[0] < x && x < piece[1], "{case:?} {piece:?}");
             let leg = line
                 .windows(2)
                 .find(|p| p[0][0] < x && x < p[1][0])
@@ -299,10 +291,7 @@ fn check(case: &Case, seen: &mut Seen) {
             let t = (x - leg[0][0]) / (leg[1][0] - leg[0][0]);
             let y = leg[0][1] + (leg[1][1] - leg[0][1]) * t;
             let expected = terrain.meters(terrain.top(at));
-            assert!(
-                (y - expected).abs() < 1e-6,
-                "{case:?} at {x}: {y} not {expected}"
-            );
+            assert!(near(y, expected), "{case:?} at {x}: {y} not {expected}");
         }
     }
 
@@ -334,6 +323,7 @@ fn check(case: &Case, seen: &mut Seen) {
         );
         assert_eq!(player.current(), if refused { from } else { to });
     }
+    seen.walks += 1;
     seen.ramps += usize::from(profiled);
     seen.refused += usize::from(refused);
     seen.plain += usize::from(!profiled);
@@ -351,14 +341,6 @@ fn check(case: &Case, seen: &mut Seen) {
         .chain(&[terrain.body, terrain.cell - terrain.body])
         .all(|&at| (to_meters(at * FINE) - p[0]).abs() > 1e-6)
     }));
-}
-
-fn gcd(a: i128, b: i128) -> i128 {
-    if b == 0 {
-        a
-    } else {
-        gcd(b, a % b)
-    }
 }
 
 /// SplitMix64.
@@ -394,18 +376,21 @@ fn generated_flat_step_and_ramp_walks_rest_on_the_highest_support_under_the_body
             } else {
                 &[500, 500, 1, 333]
             }),
-            elevation_mm: random.pick(&[250, 250, 251, 100]),
+            elevation_mm: random.pick(&[250, 250, 251, 100, 400]),
             step_mm: random.pick(&[250, 250, 1, 60, 1750]),
             ..Dimensions::default()
         };
         let base = random.pick(&[0, 0, -400, 327_000, -327_600]);
         let mut ticks = std::array::from_fn(|_| {
-            base + random.pick(&[0, 0, 1, 3, 4, 6, 7, 10, 12, 18, 30, 60, 70, 71, 100])
+            base + random.pick(&[0, 0, 1, 3, 4, 6, 7, 10, 12, 18, 30, 50, 60, 70, 71, 100])
         });
         let mut smooth = std::array::from_fn(|_| random.below(2) == 0);
         if wide {
             let [beside, ahead] = [0; 2].map(|_| base + random.pick(&[1, 6, 12, 30, 60]));
             ticks = [base, base, base, ahead, beside, base, base, base];
+            if random.below(2) == 0 {
+                ticks = [base, base, ahead, base, base, base, base, beside];
+            }
             smooth[0] = true;
             smooth[1] = true;
         }
@@ -419,6 +404,7 @@ fn generated_flat_step_and_ramp_walks_rest_on_the_highest_support_under_the_body
         check(&case, &mut seen);
     }
     // Fixed seed, so these only fail if the generator stops reaching a kind of walk.
+    println!("{seen:?}");
     assert!(seen.ramps > 3_000, "{seen:?}");
     assert!(seen.plain > 500, "{seen:?}");
     assert!(seen.overtakes > 100, "{seen:?}");
