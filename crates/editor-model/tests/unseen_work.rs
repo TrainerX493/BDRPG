@@ -1,5 +1,6 @@
 //! Runs histories of several editors and outside programs on real folders, and compares every
-//! outcome and what is left on disk with the Bend model behind the laws on saving (#163).
+//! outcome, what the three places for a project hold at the end and the work on the screens with
+//! the Bend model behind the laws on saving (#163).
 //!
 //! verification/unseen-work-163/README.md says how the moves are written, what this does and
 //! doesn't show, and how to make histories.txt again. Checked histories, not a proof.

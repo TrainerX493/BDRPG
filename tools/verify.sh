@@ -249,13 +249,13 @@ ROOTS
     sha256sum --strict --check SOURCES.sha256
 )
 
-# The unsigned laws on saving. Same rules: a changed model needs new answers in histories.txt.
+# UW1 (#163), signed too. The same rules, with the answers in histories.txt.
 check_unseen_work() (
     cd verification/unseen-work-163 || exit 1
     sha256sum --strict --check - <<'ROOTS' || exit 1
 45581966652544b4a06439f2ede8d6311f23e3f86236440c4daa8b23b00f7dcd  statements.bend
 7ae93c7da94f1e31fb6ad16375c74e76a499cf3b95d3a55e6a798b680078a751  subject.bend
-0afea591dca9e7399fe00704c7f1ad6d546343f79f9998325a83106c22f19d28  SOURCES.sha256
+da5907bf3c351619ce2258e934781044c54ef50f46cb93e9dca3fb79d58daeb9  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \

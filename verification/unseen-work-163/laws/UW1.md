@@ -76,26 +76,26 @@ The checker itself, `bend` and `bendtt.lean`, is pinned in the [toolchain lock](
 ## What the words mean
 
 - **History.** A list of steps, of any length. A step is a button in some editor, the next thing that a save does, a failure or a crash of an editor, or another program changing one file or one path.
-- **Seen.** A version is seen once its user opened it in this editor, this editor saved it, or its user was asked about it. "Screen" in the laws is what the editor says: "Opened", "Replace this?", "Saved", and which version that was about. The real question names the folder, but doesn't show what is in the project. For the model, a [supporting result](../supporting.bend) says that the screen tells the truth about the disk.
-- **Version.** The folder, the file and its bytes. Saving the same bytes again makes a new version.
+- **Seen.** A version is seen once its user opened it in this editor, this editor saved it, or its user was asked about it. "Screen" in the laws is what the editor says: "Opened", "Replace this?", "Saved", and which version that was about. The real question names the folder, but doesn't show what is in the project. A [supporting result](../supporting.bend) says that the model's screens tell the truth about the disk.
+- **Version.** The folder, the file and its bytes. The same bytes in another file are another version.
 - **The open project's own folder.** A chosen path counts as leading there if, at some moment since the button was pressed, it led to the same folder as the open project's.
 - **The copy.** Every copy that an editor ever put in the folder counts. Another program can still delete one, and the laws don't notice. They follow nothing else in the folder.
-- **The last instant.** The laws count steps, not time, so they can't say how short it is. BDRPG writes the new file first, so only the rename comes after the last look. If another program moves the folder in that instant, the save goes into the moved folder, by the same rules.
+- **The last instant.** The laws count steps, not time, so they can't say how short it is. BDRPG writes the new file first, so only the rename comes after the last look. If another program moves the folder in that instant, the save follows it, by the same rules.
 - **The work on the screen.** After opening or saving it is that version. Each change replaces it.
 
 ## What it assumes
 
 - **The lock works.** While one save holds a folder, no other save of BDRPG gets in. The system lets go of the folder when that BDRPG ends, also in a crash.
-- **A file keeps its identity.** While an editor holds on to a file, the system never passes off another one as the same. That is how BDRPG notices a file that was saved again.
+- **A file keeps its identity.** While an editor holds on to a file, the system never passes off another one as the same. That is how BDRPG notices a file that was saved again. The laws take this as given.
 - **Putting the new file in place happens in one go.** Others see the old file or the new one, never half of each. Where nothing was, the system refuses if a file is there by then.
 - **A look takes no time.** In BDRPG it takes a moment: first the file, then the folder. What another program changes during the last look belongs to the last instant.
 - **Nothing fails in silence.** Any step may fail, and then the save stops there. But what the system reports as done is done.
 
 ## What it leaves out
 
-- **The Rust code.** This is about the Bend model. The normal checks don't run Bend. They compare fingerprints of the proof files, and the real save code with the model on [13,942 histories](../README.md#the-model-and-the-real-code). That is not a proof. The comparison has its own copy of the few lines that decide when to ask, uses projects with one empty map, and never makes a step fail. Other tests cover the first two, and make the lock, the write, each sync and the rename fail. The [README](../README.md#the-model-and-what-it-stands-for) lists the known differences. For example, BDRPG removes the empty folder that a failed save made, and New reports an error if the disk can't confirm the new project, which is there.
+- **The Rust code.** This is about the Bend model. The normal checks don't run Bend. They compare fingerprints of the proof files, and the real save code with the model on [13,942 histories](../README.md#the-model-and-the-real-code), which is not a proof. The comparison has its own copy of the few lines that decide when to ask, uses projects with one empty map, and never makes a step fail. Other tests cover the first two, and make the lock, the write, each sync and the rename fail. The [README](../README.md#the-model-and-what-it-stands-for) lists the known differences. For example, BDRPG removes the empty folder that a failed save made, and New reports an error if the disk can't confirm the new project, which is there.
 - **Disk faults and power loss,** such as whether a written file survives a power cut.
 - **macOS, Windows and some network file systems.** There BDRPG takes no lock, or can't rely on it. On some, the system can't refuse when a file has appeared where nothing was, and then the last instant can cost that file too.
-- **A save that something got in the way of.** The laws don't promise that it ends, that it asks, or which message appears. Nor do they say whether it had to stop, for example because the file was deleted. While a question is open, the second law speaks only of Yes. Neither law promises that Open works, that a change is taken, or that No closes a question. For the model, [supporting results](../supporting.bend) prove these three. They also prove that Save As over another project asks, and that every save ends once its editor carries on alone.
+- **A save that something got in the way of.** The laws don't promise that it ends, that it asks, or which message appears. Nor do they say whether it had to stop, for example because the file was deleted. While a question is open, the second law speaks only of Yes. Neither law promises that Open works, that a change is taken, or that No closes a question. For the model, [supporting results](../supporting.bend) prove these three, and also that Save As over another project asks and that every save ends once its editor carries on alone.
 - **Unsaved changes.** A crash loses them. Closing, New and Open can drop them, after a question of their own.
 - **Earlier versions of BDRPG.** One that doesn't look before it saves counts as another program.

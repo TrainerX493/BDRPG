@@ -1,6 +1,6 @@
 # Never replace unseen work (#163)
 
-**Signed by the owner on 2026-12-24** ([comment](https://github.com/TrainerX493/BDRPG/pull/355#issuecomment-8048800245)). A Bend proof that, in a model of how BDRPG saves, no editor ever replaces a project it hasn't shown its user, takes a path away from its folder, drops a kept copy, or opens, changes or saves a project by itself, whatever other editors, outside programs and crashes do, and that a save which nothing gets in the way of goes through. It proves nothing about the Rust code, which is [compared with the model](#the-model-and-the-real-code) on 13,942 histories instead. [UW1](laws/UW1.md) has the exact statements, what they mean and what they leave out. Changing them, or a definition they use, needs a new signature.
+**Signed by the owner on 2026-12-24** ([comment](https://github.com/TrainerX493/BDRPG/pull/355#issuecomment-8048800245)). A Bend proof about a model of how BDRPG saves. Whatever other editors, outside programs and crashes do, no editor ever replaces a project it hasn't shown its user, except one that another program writes in the instant after the last look. Nor does it take a path away from its folder, drop a kept copy, or open, change or save a project by itself. And if no save is under way and the place still holds what the button is to replace, a save that nothing gets in the way of goes through. It proves nothing about the Rust code, which is [compared with the model](#the-model-and-the-real-code) on 13,942 histories instead. [UW1](laws/UW1.md) has the exact statements, what they mean and what they leave out. Changing them, or a definition they use, needs a new signature.
 
 | File | Holds |
 | --- | --- |
@@ -66,7 +66,7 @@ What the model leaves out:
 What it assumes about the system, on Linux:
 
 - A lock belongs to one save at a time and goes when its process ends. This isn't so on every network file system.
-- An open file or folder keeps its identity to itself, so nobody else gets the same number. `Baseline` keeps both open.
+- An open file or folder keeps its identity to itself, so nobody else gets the same number. `Baseline` keeps both open. The model is told the number of each new file (`id` in `Go`), and the laws don't say that it is a new one.
 - A rename replaces a file in one go. With `RENAME_NOREPLACE` it refuses where a file is. File systems without that, NFS for one, get a plain rename, and there the exception for the last instant covers new files too.
 - `canonicalize` gives one name to one folder. Two mounts of the same folder break this only for `is_open_directory`, so Save As asks about the open project's own file.
 
@@ -178,10 +178,10 @@ git ls-files -- . ':!README.md' ':!SOURCES.sha256' | LC_ALL=C sort | xargs sha25
 
 ## The model and the real code
 
-[`every_history_ends_as_the_bend_model_says`](../../crates/editor-model/tests/unseen_work.rs) runs in the normal suite on Linux. It plays 13,942 histories with real `Session`s on real folders, and compares three things with what this model says: what every button did, what every folder holds at the end, to the last byte, and the work on every editor's screen, at the end and after each save that stopped or asked. The top of [answers.bend](answers.bend) explains how they are written.
+[`every_history_ends_as_the_bend_model_says`](../../crates/editor-model/tests/unseen_work.rs) runs in the normal suite on Linux. It plays 13,942 histories with real `Session`s on real folders, and compares three things with what this model says: what every button did, what the three places for a project hold at the end, to the last byte, and the work on every editor's screen, at the end and after each save that stopped or asked. The top of [answers.bend](answers.bend) explains how they are written.
 
 - **9,882 short ones:** every history of up to two moves out of 39, and every one of three moves out of 22 that ends with a button. The moves are the buttons of two editors, and what other programs do. Each starts from three arrangements. Left out are histories in which editor b goes first, as both editors start alike in two of the three, and answers to questions that can't be there.
-- **3,060 with moves inside a save:** eight kinds of save, stopped before each look, the copy, the rename and the message. There another editor saves, another program changes the file or the folder, or the process is killed. 480 of them do something at two of those points, such as changing a file and changing it back.
+- **3,060 with moves inside a save:** eight kinds of save, stopped before each look, the copy, the rename and the message. There another editor saves, another program changes the file or the folder, or the editor crashes: it runs in a process of its own, which the test kills. 480 of them do something at two of those points, such as changing a file and changing it back.
 - **1,000 longer ones:** 8 to 14 moves of three editors, picked at random from a fixed seed. 881 have moves inside saves.
 
 One in 20 runs in the system's temporary folder, and the rest in memory (`/dev/shm`) where there is one, because thousands of saves sync slowly on some disks.
@@ -191,12 +191,13 @@ One in 20 runs in the system's temporary folder, and the rest in memory (`/dev/s
 
 **What it found.** At first, 21 histories ended differently. The copy of an unreadable file went to whatever folder was at the project's path by then, and not into the folder that the save had locked. That is fixed in [#352](https://github.com/TrainerX493/BDRPG/pull/352) (`d4f3d18`), and now every history agrees.
 
-This is agreement on those histories, not a proof about the Rust code. The dialogs aren't part of it: the test has its own few lines for `offer_save_as` and `save_as` in `desktop/src/dialogs.rs`, which can't be built without the desktop. It steps into a save through hooks that exist only in test builds (the feature `save-step-test-hooks`, which only the tests of `editor-model` turn on).
+This is agreement on those histories, not a proof about the Rust code. The dialogs aren't part of it: the test has its own few lines for `offer_save_as` and `save_as` in `desktop/src/dialogs.rs`, which can't be built without the desktop. It steps into a save through hooks that are off in normal builds. The feature `save-step-test-hooks` turns them on, as the tests of `editor-model` do.
 
 What the test can't see:
 
 - **Anything between those five points.** Other moves happen before a step of a save, never in the middle of one. A save that deleted the old file right before its rename, or moved it aside, would pass, although a crash there loses the project. So would a last look that comes too early, or a new one that isn't at one of the points. [Other tests](#steps-that-fail) catch the first two.
 - **A step that fails.** The same tests make the lock, the write, each sync and the rename fail.
+- **Folders that were moved away,** and the new file that a crash in a save leaves behind. The test looks at neither.
 - **What is in a project.** Each has one empty map, whose name stands for the work.
 - **Another save while the code still holds the lock after its rename.** There the model is one step ahead, so the test doesn't try it.
 - **What the messages say,** and in what order the disk is synced. Other tests cover both.
@@ -220,7 +221,7 @@ Then [pin it](#pinned-files).
 - **The write:** a limit on the size of files. The first 64 bytes of the new file fit and the rest doesn't, as on a full disk.
 - **The sync of the new file, the rename and the lock:** a filter for system calls (seccomp) on the thread that saves. One test has it refuse every write too, as a disk without any room does.
 
-Each time the save has to say so, and every file and folder is as before, but for the copy of the damaged file where that was made first. The editor still has its unsaved work and its own folder, and the same save then works.
+Each time the save has to say so, and every file and folder has the same path and content as before, but for the copy of the damaged file where that was made first. The editor still has its unsaved work and its own folder, and the same save then works.
 
 [storage/tests.rs](../../src/storage/tests.rs) has the rest, on `replace`, which every save goes through:
 
