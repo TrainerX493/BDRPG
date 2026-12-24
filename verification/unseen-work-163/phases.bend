@@ -53,10 +53,11 @@ def chosen(press: Maybe<&2, L.Press>, +e: Nat) -> Maybe<&2, Choice>:
       None{}
 
 # `path` is that place, so a Save of the open project is allowed too once it leads to its folder.
+# An editor without a project never gets there.
 def HomeOk(project: Maybe<&2, M.Held>, -press: Maybe<&2, L.Press>, -e: Nat, -path: Nat) -> Data:
   match project:
     case None{}:
-      Unit
+      Empty
     case Some{held}:
       {chosen(press, e) == Some{Choice{Some{held}, path}} : Maybe<&2, Choice>}
 
@@ -113,6 +114,13 @@ def Holding(-w: M.World, -f: Nat, -e: Nat) -> Data:
 
 def Shows(-screen: M.Screen, -now: M.Screen) -> Type:
   {screen == now : M.Screen}
+
+def saving(screen: M.Screen) -> Bool:
+  match screen:
+    case M.Saving{}:
+      True{}
+    case _:
+      False{}
 
 # Neither saving nor asking.
 def calm(screen: M.Screen) -> Bool:
@@ -173,10 +181,10 @@ def shows(now: Now) -> M.Screen:
       screen
 
 # What the history says after the step, which showed `new` and led to `w`.
-def pressed(new: M.Screen, now: Now) -> Maybe<&2, L.Press>:
+def pressed(+new: M.Screen, now: Now) -> Maybe<&2, L.Press>:
   match now:
     case Now{_, _, step, before, _, press, _, _, _}:
-      L.press.newer(L.is_new(new), step, before, press)
+      L.press.newer(L.is_new(new), new, step, before, press)
 
 # The moments before the step that still count after it.
 def earlier(new: M.Screen, now: Now) -> List<&2, M.World>:

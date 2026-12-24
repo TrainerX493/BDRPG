@@ -425,9 +425,11 @@ def calm_aim(screen: M.Screen, -w: M.World, -button: M.Button, -project: Maybe<&
 def Writes_now(+history: List<&2, M.Step>, +e: Nat, -id: Nat, +button: M.Button, project: Maybe<&2, M.Held>) -> Type:
   Writes(button, history, e, id, L.aim(M.run(history), L.screen(history, e), button, project))
 
-def not_quiet(+history: List<&2, M.Step>, +e: Nat, -claim: Type, quiet: L.Quiet(history),
-    shows: {L.screen(history, e) == M.Saving{} : M.Screen}) -> claim:
-  Empty.absurd(claim, F.clash(L.saving(L.screen(history, e)), quiet(e), N.saving_true(L.screen(history, e), shows)))
+def at_rest(+history: List<&2, M.Step>, +e: Nat, open: Maybe<&2, M.Held>, phase: M.Phase, quiet: L.Quiet(history),
+    ok: P.PhaseOk(phase, open, L.screen(history, e), L.press(history, e), L.since(history, e), M.run(history), e,
+      L.last(history, e), x => L.slipped(history, e, x))) -> N.Rests(phase):
+  N.rests(phase, open, L.screen(history, e), L.press(history, e), L.since(history, e), M.run(history), e,
+    L.last(history, e), x => L.slipped(history, e, x), ok, quiet(e))
 
 def in_phase(+history: List<&2, M.Step>, +e: Nat, +id: Nat, +button: M.Button, +open: Maybe<&2, M.Held>, phase: M.Phase,
     is_ed: EdIs(history, e, open, phase), knows: Knows(open, history, e), quiet: L.Quiet(history),
@@ -443,30 +445,22 @@ def in_phase(+history: List<&2, M.Step>, +e: Nat, +id: Nat, +button: M.Button, +
       %Equal.sym(M.Screen, L.screen(history, e), M.Asks{path, found}, ok) :
         Writes(button, history, e, id, L.aim(M.run(history), _, button, open))
       answer_writes(history, e, id, button, open, path, found, is_ed, knows, f => N.free(history, f, quiet))
-    case M.Looking{_}:
-      (shows, _) = ok
-      not_quiet(history, e, Writes_now(history, e, id, button, open), quiet, shows)
-    case M.Placing{_}:
-      (shows, _) = ok
-      not_quiet(history, e, Writes_now(history, e, id, button, open), quiet, shows)
-    case M.Entering{_}:
-      (shows, _) = ok
-      not_quiet(history, e, Writes_now(history, e, id, button, open), quiet, shows)
-    case M.Locking{_, _}:
-      (shows, _) = ok
-      not_quiet(history, e, Writes_now(history, e, id, button, open), quiet, shows)
-    case M.Checking{_, _}:
-      (shows, _) = ok
-      not_quiet(history, e, Writes_now(history, e, id, button, open), quiet, shows)
-    case M.Staging{_, _}:
-      (shows, _) = ok
-      not_quiet(history, e, Writes_now(history, e, id, button, open), quiet, shows)
-    case M.Rechecking{_, _}:
-      (shows, _) = ok
-      not_quiet(history, e, Writes_now(history, e, id, button, open), quiet, shows)
-    case M.Renaming{_, _}:
-      (shows, _) = ok
-      not_quiet(history, e, Writes_now(history, e, id, button, open), quiet, shows)
+    case M.Looking{+a}:
+      Empty.absurd(Writes_now(history, e, id, button, open), at_rest(history, e, open, M.Looking{a}, quiet, ok))
+    case M.Placing{+a}:
+      Empty.absurd(Writes_now(history, e, id, button, open), at_rest(history, e, open, M.Placing{a}, quiet, ok))
+    case M.Entering{+a}:
+      Empty.absurd(Writes_now(history, e, id, button, open), at_rest(history, e, open, M.Entering{a}, quiet, ok))
+    case M.Locking{+a, +b}:
+      Empty.absurd(Writes_now(history, e, id, button, open), at_rest(history, e, open, M.Locking{a, b}, quiet, ok))
+    case M.Checking{+a, +b}:
+      Empty.absurd(Writes_now(history, e, id, button, open), at_rest(history, e, open, M.Checking{a, b}, quiet, ok))
+    case M.Staging{+a, +b}:
+      Empty.absurd(Writes_now(history, e, id, button, open), at_rest(history, e, open, M.Staging{a, b}, quiet, ok))
+    case M.Rechecking{+a, +b}:
+      Empty.absurd(Writes_now(history, e, id, button, open), at_rest(history, e, open, M.Rechecking{a, b}, quiet, ok))
+    case M.Renaming{+a, +b}:
+      Empty.absurd(Writes_now(history, e, id, button, open), at_rest(history, e, open, M.Renaming{a, b}, quiet, ok))
 
 def with_editor(+history: List<&2, M.Step>, +e: Nat, +id: Nat, +button: M.Button, ed: M.Editor,
     is_ed: Is(M.run(history), e, ed), quiet: L.Quiet(history),

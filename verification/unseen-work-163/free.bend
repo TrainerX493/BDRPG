@@ -140,26 +140,26 @@ def holder(history: List<&2, M.Step>, +f: Nat, +x: Nat, lock: At(M.run(history),
       holder(before, f, x, lock)
 
 # An editor that has a lock shows that it is saving.
-def saving_true(-screen: M.Screen, same: {screen == M.Saving{} : M.Screen}) -> F.True_(L.saving(screen)):
-  %Equal.sym(M.Screen, screen, M.Saving{}, same) : F.True_(L.saving(_))
+def saving_true(-screen: M.Screen, same: {screen == M.Saving{} : M.Screen}) -> F.True_(P.saving(screen)):
+  %Equal.sym(M.Screen, screen, M.Saving{}, same) : F.True_(P.saving(_))
   {==}
 
 def busy_saves(ed: M.Editor, -project: Maybe<&2, M.Held>, -screen: M.Screen, -press: Maybe<&2, L.Press>,
     -moments: List<&2, M.World>, -w: M.World, -e: Nat, -last: M.World, -slipped: @x: M.Version -> Bool, -f: Nat,
-    busy: Busy(ed, f), ok: P.Fits(ed, project, screen, press, moments, w, e, last, slipped)) -> F.True_(L.saving(screen)):
+    busy: Busy(ed, f), ok: P.Fits(ed, project, screen, press, moments, w, e, last, slipped)) -> F.True_(P.saving(screen)):
   match ed:
     case M.Editor{_, M.Idle{}}:
-      Empty.absurd(F.True_(L.saving(screen)), Y.not_some(f, busy))
+      Empty.absurd(F.True_(P.saving(screen)), Y.not_some(f, busy))
     case M.Editor{_, M.Asking{_, _}}:
-      Empty.absurd(F.True_(L.saving(screen)), Y.not_some(f, busy))
+      Empty.absurd(F.True_(P.saving(screen)), Y.not_some(f, busy))
     case M.Editor{_, M.Looking{_}}:
-      Empty.absurd(F.True_(L.saving(screen)), Y.not_some(f, busy))
+      Empty.absurd(F.True_(P.saving(screen)), Y.not_some(f, busy))
     case M.Editor{_, M.Placing{_}}:
-      Empty.absurd(F.True_(L.saving(screen)), Y.not_some(f, busy))
+      Empty.absurd(F.True_(P.saving(screen)), Y.not_some(f, busy))
     case M.Editor{_, M.Entering{_}}:
-      Empty.absurd(F.True_(L.saving(screen)), Y.not_some(f, busy))
+      Empty.absurd(F.True_(P.saving(screen)), Y.not_some(f, busy))
     case M.Editor{_, M.Locking{_, _}}:
-      Empty.absurd(F.True_(L.saving(screen)), Y.not_some(f, busy))
+      Empty.absurd(F.True_(P.saving(screen)), Y.not_some(f, busy))
     case M.Editor{_, M.Checking{_, _}}:
       (_, rest) = ok
       (shows, _) = rest
@@ -177,6 +177,103 @@ def busy_saves(ed: M.Editor, -project: Maybe<&2, M.Held>, -screen: M.Screen, -pr
       (shows, _) = rest
       saving_true(screen, shows)
 
+# An editor that no button has begun a save in is idle, or shows a question.
+def Rests(phase: M.Phase) -> Type:
+  match phase:
+    case M.Idle{}:
+      Unit
+    case M.Asking{_, _}:
+      Unit
+    case _:
+      Empty
+
+def No_press(-press: Maybe<&2, L.Press>) -> Data:
+  {press == None{} : Maybe<&2, L.Press>}
+
+def no_job(job: M.Job, -project: Maybe<&2, M.Held>, -press: Maybe<&2, L.Press>, -moments: List<&2, M.World>, -e: Nat,
+    ok: P.JobOk(job, project, press, moments, e), none: No_press(press)) -> Empty:
+  match job:
+    case M.Job{_, +path, +version, _}:
+      (among, _) = ok
+      %none : P.Among(L.Goal{path, version}, L.goals(_, moments, e))
+      among
+
+def no_home(project: Maybe<&2, M.Held>, -press: Maybe<&2, L.Press>, -e: Nat, -path: Nat,
+    ok: P.HomeOk(project, press, e, path), none: No_press(press)) -> Empty:
+  match project:
+    case None{}:
+      ok
+    case Some{+held}:
+      P.not_chosen(Empty, P.Choice{Some{held}, path},
+        %none : {P.chosen(_, e) == Some{P.Choice{Some{held}, path}} : Maybe<&2, P.Choice>};
+        ok)
+
+def rests(phase: M.Phase, project: Maybe<&2, M.Held>, -screen: M.Screen, -press: Maybe<&2, L.Press>,
+    -moments: List<&2, M.World>, -w: M.World, -e: Nat, -last: M.World, -slipped: @x: M.Version -> Bool,
+    ok: P.PhaseOk(phase, project, screen, press, moments, w, e, last, slipped), none: No_press(press)) -> Rests(phase):
+  match phase:
+    case M.Idle{}:
+      Unit{}
+    case M.Asking{_, _}:
+      Unit{}
+    case M.Looking{+path}:
+      (_, chose) = ok
+      no_home(project, press, e, path, chose, none)
+    case M.Placing{+job}:
+      (_, (allowed, _)) = ok
+      no_job(job, project, press, moments, e, allowed, none)
+    case M.Entering{+job}:
+      (_, allowed) = ok
+      no_job(job, project, press, moments, e, allowed, none)
+    case M.Locking{+job, _}:
+      (_, allowed) = ok
+      no_job(job, project, press, moments, e, allowed, none)
+    case M.Checking{+job, _}:
+      (_, (allowed, _)) = ok
+      no_job(job, project, press, moments, e, allowed, none)
+    case M.Staging{+job, _}:
+      (_, (allowed, _)) = ok
+      no_job(job, project, press, moments, e, allowed, none)
+    case M.Rechecking{+job, _}:
+      (_, (allowed, _)) = ok
+      no_job(job, project, press, moments, e, allowed, none)
+    case M.Renaming{+job, _}:
+      (_, (allowed, _)) = ok
+      no_job(job, project, press, moments, e, allowed, none)
+
+# So one that has a lock is in a save that a button began.
+def busy_rests(-f: Nat, phase: M.Phase, busy: H.Works(phase, Some{f}), rests: Rests(phase)) -> Empty:
+  match phase:
+    case M.Idle{}:
+      Y.not_some(f, busy)
+    case M.Asking{_, _}:
+      Y.not_some(f, busy)
+    case M.Looking{_}:
+      rests
+    case M.Placing{_}:
+      rests
+    case M.Entering{_}:
+      rests
+    case M.Locking{_, _}:
+      rests
+    case M.Checking{_, _}:
+      rests
+    case M.Staging{_, _}:
+      rests
+    case M.Rechecking{_, _}:
+      rests
+    case M.Renaming{_, _}:
+      rests
+
+def busy_pressed(ed: M.Editor, -project: Maybe<&2, M.Held>, -screen: M.Screen, -press: Maybe<&2, L.Press>,
+    -moments: List<&2, M.World>, -w: M.World, -e: Nat, -last: M.World, -slipped: @x: M.Version -> Bool, -f: Nat,
+    busy: Busy(ed, f), ok: P.Fits(ed, project, screen, press, moments, w, e, last, slipped), none: No_press(press)) -> Empty:
+  match ed:
+    case M.Editor{+open, +phase}:
+      (_, rest) = ok
+      busy_rests(f, phase, busy,
+        rests(phase, open, screen, press, moments, w, e, last, slipped, rest, none))
+
 # So when nobody is saving, every folder is unlocked.
 def free_at(lock: Maybe<&2, Nat>, +history: List<&2, M.Step>, +f: Nat,
     is_lock: {M.lock_of(M.folder(M.run(history), f)) == lock : Maybe<&2, Nat>}, quiet: L.Quiet(history)) ->
@@ -186,10 +283,9 @@ def free_at(lock: Maybe<&2, Nat>, +history: List<&2, M.Step>, +f: Nat,
       is_lock
     case Some{+x}:
       Empty.absurd({M.lock_of(M.folder(M.run(history), f)) == None{} : Maybe<&2, Nat>},
-        F.clash(L.saving(L.screen(history, x)), quiet(x),
-          busy_saves(M.editor(M.run(history), x), L.project(history, x), L.screen(history, x), L.press(history, x),
-            L.since(history, x), M.run(history), x, L.last(history, x), z => L.slipped(history, x, z), f,
-            holder(history, f, x, is_lock), Y.good(history, x))))
+        busy_pressed(M.editor(M.run(history), x), L.project(history, x), L.screen(history, x), L.press(history, x),
+          L.since(history, x), M.run(history), x, L.last(history, x), z => L.slipped(history, x, z), f,
+          holder(history, f, x, is_lock), Y.good(history, x), quiet(x)))
 
 def free(+history: List<&2, M.Step>, +f: Nat, quiet: L.Quiet(history)) ->
     {M.lock_of(M.folder(M.run(history), f)) == None{} : Maybe<&2, Nat>}:

@@ -5,13 +5,13 @@ import ./facts.bend as F
 
 # What a step of an editor leaves alone: a path that leads to a folder, and the copies in it.
 
-# Only `enter` names a folder, where the path led nowhere. Only `stage` adds a copy.
+# Only `enter` names a folder: a new one, where the path led nowhere. Only `stage` adds a copy.
 def Leaves(disk: M.Disk, w: M.World) -> Type:
   match disk:
     case M.Untouched{}:
       Unit
-    case M.Named{+path, _}:
-      {M.at(w, path) == None{} : Maybe<&2, Nat>}
+    case M.Named{+path, +new}:
+      Pair({M.at(w, path) == None{} : Maybe<&2, Nat>}, {new == M.unused(w) : Nat})
     case M.Changed{+f, now}:
       L.Keeps(M.kept_of(M.folder(w, f)), M.kept_of(now))
 
@@ -161,7 +161,7 @@ def enter_leaves(-w: M.World, place: Maybe<&2, Nat>, job: M.Job, -open: Maybe<&2
     case Some{_} M.Job{_, _, _, _}:
       Unit{}
     case None{} M.Job{_, _, None{}, _}:
-      at
+      (at, {==})
     case None{} M.Job{again, _, Some{_}, _}:
       refuse_leaves(again, open, M.Untouched{}, w, Unit{})
 
@@ -289,7 +289,7 @@ def crash_leaves(-w: M.World, ed: M.Editor) -> Leaves_all(M.crash(w, ed), w):
       let_go_leaves(w, phase)
 
 # So for every path and every folder, not only the one that the step touches.
-def stays(m: Maybe<&2, Nat>) -> L.Stays(m, m):
+def stays(m: Maybe<&2, Nat>, -w: M.World) -> L.Stays(m, m, w):
   match m:
     case None{}:
       Unit{}
@@ -297,15 +297,15 @@ def stays(m: Maybe<&2, Nat>) -> L.Stays(m, m):
       {==}
 
 def named(same: Bool, +w: M.World, +p: Nat, +path: Nat, -f: Nat, is_same: {Nat.is_eq(p, path) == same : Bool},
-    free: {M.at(w, p) == None{} : Maybe<&2, Nat>}) ->
-    L.Stays(M.at(w, path), Bool.pick(Maybe<&2, Nat>, same, Some{f}, M.at(w, path))):
+    free: {M.at(w, p) == None{} : Maybe<&2, Nat>}, new: {f == M.unused(w) : Nat}) ->
+    L.Stays(M.at(w, path), Bool.pick(Maybe<&2, Nat>, same, Some{f}, M.at(w, path)), w):
   match same:
     case True{}:
-      %F.eq_true(p, path, is_same) : L.Stays(M.at(w, _), Some{f})
-      %Equal.sym(Maybe<&2, Nat>, M.at(w, p), None{}, free) : L.Stays(_, Some{f})
-      Unit{}
+      %F.eq_true(p, path, is_same) : L.Stays(M.at(w, _), Some{f}, w)
+      %Equal.sym(Maybe<&2, Nat>, M.at(w, p), None{}, free) : L.Stays(_, Some{f}, w)
+      new
     case False{}:
-      stays(M.at(w, path))
+      stays(M.at(w, path), w)
 
 def changed(same: Bool, -w: M.World, +g: Nat, +f: Nat, -now: M.Folder, is_same: {Nat.is_eq(g, f) == same : Bool},
     keeps: L.Keeps(M.kept_of(M.folder(w, g)), M.kept_of(now))) ->
@@ -318,14 +318,15 @@ def changed(same: Bool, -w: M.World, +g: Nat, +f: Nat, -now: M.Folder, is_same: 
       same_copies(M.kept_of(M.folder(w, f)))
 
 def Left(-w: M.World, -then: M.World, -f: Nat, -path: Nat) -> Type:
-  Pair(L.Stays(M.at(w, path), M.at(then, path)), L.Keeps(M.kept_of(M.folder(w, f)), M.kept_of(M.folder(then, f))))
+  Pair(L.Stays(M.at(w, path), M.at(then, path), w), L.Keeps(M.kept_of(M.folder(w, f)), M.kept_of(M.folder(then, f))))
 
 def left(effect: M.Effect, +w: M.World, -e: Nat, +f: Nat, +path: Nat, ok: Leaves_all(effect, w)) ->
     Left(w, M.changed(w, e, effect), f, path):
   match effect:
     case M.Effect{_, M.Untouched{}, _}:
-      (stays(M.at(w, path)), same_copies(M.kept_of(M.folder(w, f))))
+      (stays(M.at(w, path), w), same_copies(M.kept_of(M.folder(w, f))))
     case M.Effect{_, M.Named{+p, +new}, _}:
-      (named(Nat.is_eq(p, path), w, p, path, new, {==}, ok), same_copies(M.kept_of(M.folder(w, f))))
+      (free, is_new) = ok
+      (named(Nat.is_eq(p, path), w, p, path, new, {==}, free, is_new), same_copies(M.kept_of(M.folder(w, f))))
     case M.Effect{_, M.Changed{+g, +now}, _}:
-      (stays(M.at(w, path)), changed(Nat.is_eq(g, f), w, g, f, now, {==}, ok))
+      (stays(M.at(w, path), w), changed(Nat.is_eq(g, f), w, g, f, now, {==}, ok))

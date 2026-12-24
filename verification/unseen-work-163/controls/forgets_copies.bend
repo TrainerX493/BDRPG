@@ -36,6 +36,6 @@ def gone(-stays: Type, -old: List<&2, M.Content>, -new: List<&2, M.Content>, bef
     same)
 
 def refuted(claim: R.Law1()) -> Empty:
-  gone(L.Stays(M.at(M.run(history()), 3n), M.at(M.run(M.Go{1n, 102n} <> history()), 3n)), M.kept_of(M.folder(M.run(history()), 3n)),
+  gone(L.Stays(M.at(M.run(history()), 3n), M.at(M.run(M.Go{1n, 102n} <> history()), 3n), M.run(history())), M.kept_of(M.folder(M.run(history()), 3n)),
     M.kept_of(M.folder(M.run(M.Go{1n, 102n} <> history()), 3n)), before(), after(),
     R.leaves(history(), 1n, 102n, 3n, 3n, claim(history())(M.Go{1n, 102n})(3n)(3n)))

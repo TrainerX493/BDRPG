@@ -12,10 +12,10 @@ def crashed() -> List<&2, M.Step>:
 def refused() -> List<&2, M.Step>:
   R.saves(crashed(), 2n, M.Save{}, 2n, 102n)
 
-def held() -> M.Held:
-  M.Held{1n, R.opened(), M.Project{12n}}
+def ed() -> M.Editor:
+  M.Editor{Some{M.Held{1n, R.opened(), M.Project{12n}}}, M.Idle{}}
 
-def idle() -> R.Idle(refused(), 2n, held()):
+def idle() -> R.Is(refused(), 2n, ed()):
   {==}
 
 def stopped() -> R.Stopped(refused(), 2n):
@@ -29,10 +29,10 @@ def none(+steps: Nat, went: L.Went(L.goes_on(steps, 2n, 102n, M.Choose{2n, M.Sav
     case 1n:
       R.not_saved(M.Saving{}, 1n, {==}, R.says(R.saves(crashed(), 2n, M.Save{}, 1n, 102n), 2n, 1n, Some{M.Project{12n}}, went))
     case 2n+more:
-      R.never_saves_after(more, refused(), held(), 2n, 102n, 1n, Some{M.Project{12n}}, idle(), stopped(),
+      R.never_saves_after(more, refused(), ed(), 2n, 102n, 1n, Some{M.Project{12n}}, {==}, idle(), stopped(),
         R.twice_later(more, 2n, 102n, M.Choose{2n, M.Save{}} <> crashed(), 1n, Some{M.Project{12n}}, went))
 
-def quiet(+x: Nat) -> {L.saving(L.screen(crashed(), x)) == False{} : Bool}:
+def quiet(+x: Nat) -> R.Rests(crashed(), x):
   R.quiet_after(R.saves(R.start(), 1n, M.Save{}, 3n, 101n), 1n, x, {==})
 
 def exhausted(steps: Exists(Nat, n =>

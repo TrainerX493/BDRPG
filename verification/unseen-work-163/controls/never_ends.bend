@@ -85,13 +85,13 @@ def checks(-history: List<&2, M.Step>, on: On(history, M.Checking{job(), 1n}, So
     ({==}, ({==}, (at, {==}))))
 
 def saving(-history: List<&2, M.Step>, -phase: M.Phase, -lock: Maybe<&2, Nat>, on: On(history, phase, lock)) ->
-    F.True_(L.saving(L.screen(history, 2n))):
+    F.True_(P.saving(L.screen(history, 2n))):
   (says, _) = on
-  %Equal.sym(M.Screen, L.screen(history, 2n), M.Saving{}, says) : F.True_(L.saving(_))
+  %Equal.sym(M.Screen, L.screen(history, 2n), M.Saving{}, says) : F.True_(P.saving(_))
   {==}
 
 def still_saving(+steps: Nat, -history: List<&2, M.Step>, +on: On(history, M.Entering{job()}, None{})) ->
-    F.True_(L.saving(L.screen(L.goes_on(steps, 2n, 102n, history), 2n))):
+    F.True_(P.saving(L.screen(L.goes_on(steps, 2n, 102n, history), 2n))):
   match steps:
     case 0n:
       saving(history, M.Entering{job()}, None{}, on)
@@ -101,7 +101,7 @@ def still_saving(+steps: Nat, -history: List<&2, M.Step>, +on: On(history, M.Ent
       saving(L.goes_on(2n, 2n, 102n, history), M.Checking{job(), 1n}, Some{2n},
         locks(M.Go{2n, 102n} <> history, enters(history, on)))
     case 3n+more:
-      %R.three_later(more, 2n, 102n, history) : F.True_(L.saving(L.screen(_, 2n)))
+      %R.three_later(more, 2n, 102n, history) : F.True_(P.saving(L.screen(_, 2n)))
       still_saving(more, L.goes_on(3n, 2n, 102n, history),
         checks(L.goes_on(2n, 2n, 102n, history), locks(M.Go{2n, 102n} <> history, enters(history, on))))
 
@@ -111,9 +111,9 @@ def pressed() -> List<&2, M.Step>:
 def on() -> On(pressed(), M.Entering{job()}, None{}):
   ({==}, ({==}, ({==}, {==})))
 
-def never(ends: Exists(Nat, steps => {L.saving(L.screen(L.goes_on(steps, 2n, 102n, pressed()), 2n)) == False{} : Bool})) -> Empty:
+def never(ends: Exists(Nat, steps => {P.saving(L.screen(L.goes_on(steps, 2n, 102n, pressed()), 2n)) == False{} : Bool})) -> Empty:
   (+steps, done) = ends
-  F.clash(L.saving(L.screen(L.goes_on(steps, 2n, 102n, pressed()), 2n)), done, still_saving(steps, pressed(), on()))
+  F.clash(P.saving(L.screen(L.goes_on(steps, 2n, 102n, pressed()), 2n)), done, still_saving(steps, pressed(), on()))
 
 def refuted(claim: R.Ends()) -> Empty:
   never(claim(pressed())(2n)(102n))

@@ -6,7 +6,7 @@ import ./phases.bend as P
 
 # What the refutations share. controls.py puts this beside a broken subject.bend.
 
-# The two laws as plain claims, and then four of the supporting results. law_is.bend checks that
+# The two laws as plain claims, and then three of the supporting results. law_is.bend checks that
 # these are what they say.
 def Law1() -> Type:
   @history: List<&2, M.Step> -> @step: M.Step -> @folder: Nat -> @path: Nat -> L.Respects(history, step, folder, path)
@@ -26,13 +26,9 @@ def Asks() -> Type:
     {M.look(M.run(history), path) == Some{version} : Maybe<&2, M.Version>} -> {P.is_barred(version) == False{} : Bool} ->
     {L.showed(M.Choose{e, M.SaveAs{path}}, history) == M.Asks{path, Some{version}} : M.Screen}
 
-def KeepsEdits() -> Type:
-  @history: List<&2, M.Step> -> @step: M.Step -> @e: Nat -> {P.may_change(step) == False{} : Bool} ->
-    P.UnlessSaved(L.showed(step, history), L.project(history, e), L.project(step <> history, e))
-
 def Ends() -> Type:
   @history: List<&2, M.Step> -> @e: Nat -> @id: Nat ->
-    Exists(Nat, steps => {L.saving(L.screen(L.goes_on(steps, e, id, history), e)) == False{} : Bool})
+    Exists(Nat, steps => {P.saving(L.screen(L.goes_on(steps, e, id, history), e)) == False{} : Bool})
 
 def NoCloses() -> Type:
   @history: List<&2, M.Step> -> @e: Nat -> @path: Nat -> @found: Maybe<&2, M.Version> ->
@@ -227,17 +223,32 @@ def uncopied(claim: Law1(), +history: List<&2, M.Step>, -file: M.Manifest, -aske
     met(history, 1n, 3n, 3n, file, M.folder(M.run(M.Go{1n, 101n} <> history), 3n),
       saved(claim, history, 1n, 101n, 3n, 3n, file, shown)))
 
-# A step that took a path or a copy away.
+# A step that shows what only its user may do.
+def obeyed(-history: List<&2, M.Step>, -e: Nat, -id: Nat, claim: L.Respects(history, M.Go{e, id}, 0n, 0n)) ->
+    L.Obeys(L.showed(M.Go{e, id}, history), M.Go{e, id}):
+  (_, (_, (_, obeys))) = claim
+  obeys
+
+def disobeys(claim: Law1(), +history: List<&2, M.Step>, +e: Nat, +id: Nat, -screen: M.Screen,
+    shown: {L.showed(M.Go{e, id}, history) == screen : M.Screen}, no: L.Obeys(screen, M.Go{e, id}) -> Empty) -> Empty:
+  no(%shown : L.Obeys(_, M.Go{e, id});
+    obeyed(history, e, id, claim(history)(M.Go{e, id})(0n)(0n)))
+
+# A step that took a path or a copy away, or made a path lead to an old folder.
 def leaves(-history: List<&2, M.Step>, -e: Nat, -id: Nat, -f: Nat, -path: Nat, claim: L.Respects(history, M.Go{e, id}, f, path)) ->
-    Pair(L.Stays(M.at(M.run(history), path), M.at(M.run(M.Go{e, id} <> history), path)),
+    Pair(L.Stays(M.at(M.run(history), path), M.at(M.run(M.Go{e, id} <> history), path), M.run(history)),
       L.Keeps(M.kept_of(M.folder(M.run(history), f)), M.kept_of(M.folder(M.run(M.Go{e, id} <> history), f)))):
-  (_, rest) = claim
-  rest
+  (_, (stays, (keeps, _))) = claim
+  (stays, keeps)
 
 def folders_differ(+a: Nat, +b: Nat, no: {Nat.is_eq(a, b) == False{} : Bool}, same: {Some{a} == Some{b} : Maybe<&2, Nat>}) -> Empty:
   F.clash(Nat.is_eq(a, b), no,
     %Equal.cong(Maybe<&2, Nat>, Nat, m => Maybe.default(&2, Nat, m, a), Some{a}, Some{b}, same) : F.True_(Nat.is_eq(a, _));
     F.eq_refl(a))
+
+def old_folder(+f: Nat, +new: Nat, -keeps: Type, no: {Nat.is_eq(f, new) == False{} : Bool}, left: Pair({f == new : Nat}, keeps)) -> Empty:
+  (same, _) = left
+  folders_differ(f, new, no, Equal.cong(Nat, Maybe<&2, Nat>, x => Some{x}, f, new, same))
 
 # LAW 2. An editor that isn't saving and is left alone never says Saved.
 
@@ -259,58 +270,68 @@ def says(-history: List<&2, M.Step>, -e: Nat, -path: Nat, -work: Maybe<&2, M.Con
   (says, _) = rest
   (version, says)
 
-# An idle editor stays idle, and its screen stays as it is.
-def Idle(-history: List<&2, M.Step>, -e: Nat, -held: M.Held) -> Data:
-  {M.editor(M.run(history), e) == M.Editor{Some{held}, M.Idle{}} : M.Editor}
+# An editor for which nothing comes next stays as it is, and so does its screen.
+def Is(-history: List<&2, M.Step>, -e: Nat, -ed: M.Editor) -> Data:
+  {M.editor(M.run(history), e) == ed : M.Editor}
+
+def Still(-e: Nat, -id: Nat, -ed: M.Editor) -> Data:
+  {(+w => M.go(w, e, id, ed)) == (+w => M.nothing(ed)) : @+w: M.World -> M.Effect}
+
+def still_at(-w: M.World, -e: Nat, -id: Nat, -ed: M.Editor, still: Still(e, id, ed)) -> {M.go(w, e, id, ed) == M.nothing(ed) : M.Effect}:
+  Equal.cong(@+w: M.World -> M.Effect, M.Effect, f => f(w), +w => M.go(w, e, id, ed), +w => M.nothing(ed), still)
 
 def Stopped(-history: List<&2, M.Step>, -e: Nat) -> Data:
   {is_saved(L.screen(history, e)) == False{} : Bool}
 
-def idle_step(-history: List<&2, M.Step>, +e: Nat, -id: Nat, -held: M.Held, idle: Idle(history, e, held)) ->
-    Idle(M.Go{e, id} <> history, e, held):
-  %Equal.sym(M.Editor, M.editor(M.run(history), e), M.Editor{Some{held}, M.Idle{}}, idle) :
-    {M.editor(M.changed(M.run(history), e, M.go(M.run(history), e, id, _)), e) == M.Editor{Some{held}, M.Idle{}} : M.Editor}
+def still_step(+history: List<&2, M.Step>, +e: Nat, -id: Nat, -ed: M.Editor, still: Still(e, id, ed), is_ed: Is(history, e, ed)) ->
+    Is(M.Go{e, id} <> history, e, ed):
+  %Equal.sym(M.Editor, M.editor(M.run(history), e), ed, is_ed) :
+    {M.editor(M.changed(M.run(history), e, M.go(M.run(history), e, id, _)), e) == ed : M.Editor}
+  %Equal.sym(M.Effect, M.go(M.run(history), e, id, ed), M.nothing(ed), still_at(M.run(history), e, id, ed, still)) :
+    {M.editor(M.changed(M.run(history), e, _), e) == ed : M.Editor}
   %Equal.sym(Bool, Nat.is_eq(e, e), True{}, F.eq_refl(e)) :
-    {Bool.pick(M.Editor, _, M.Editor{Some{held}, M.Idle{}}, M.editor(M.run(history), e)) == M.Editor{Some{held}, M.Idle{}} : M.Editor}
+    {Bool.pick(M.Editor, _, ed, M.editor(M.run(history), e)) == ed : M.Editor}
   {==}
 
-def stopped_step(-history: List<&2, M.Step>, +e: Nat, -id: Nat, -held: M.Held, idle: Idle(history, e, held),
+def stopped_step(+history: List<&2, M.Step>, +e: Nat, -id: Nat, -ed: M.Editor, still: Still(e, id, ed), is_ed: Is(history, e, ed),
     stopped: Stopped(history, e)) -> Stopped(M.Go{e, id} <> history, e):
-  %Equal.sym(M.Editor, M.editor(M.run(history), e), M.Editor{Some{held}, M.Idle{}}, idle) :
+  %Equal.sym(M.Editor, M.editor(M.run(history), e), ed, is_ed) :
     {is_saved(Bool.pick(M.Screen, Bool.and(Nat.is_eq(e, e), L.is_new(M.screen_of(M.go(M.run(history), e, id, _)))),
       M.screen_of(M.go(M.run(history), e, id, _)), L.screen(history, e))) == False{} : Bool}
+  %Equal.sym(M.Effect, M.go(M.run(history), e, id, ed), M.nothing(ed), still_at(M.run(history), e, id, ed, still)) :
+    {is_saved(Bool.pick(M.Screen, Bool.and(Nat.is_eq(e, e), L.is_new(M.screen_of(_))), M.screen_of(_), L.screen(history, e))) == False{} : Bool}
   %Equal.sym(Bool, Nat.is_eq(e, e), True{}, F.eq_refl(e)) :
     {is_saved(Bool.pick(M.Screen, Bool.and(_, False{}), M.Same{}, L.screen(history, e))) == False{} : Bool}
   stopped
 
-def idle_on(n: Nat, -history: List<&2, M.Step>, +e: Nat, -id: Nat, -held: M.Held, idle: Idle(history, e, held)) ->
-    Idle(L.goes_on(n, e, id, history), e, held):
+def still_on(+n: Nat, +history: List<&2, M.Step>, +e: Nat, +id: Nat, -ed: M.Editor, +still: Still(e, id, ed), is_ed: Is(history, e, ed)) ->
+    Is(L.goes_on(n, e, id, history), e, ed):
   match n:
     case 0n:
-      idle
+      is_ed
     case 1n+p:
-      idle_step(L.goes_on(p, e, id, history), e, id, held, idle_on(p, history, e, id, held, idle))
+      still_step(L.goes_on(p, e, id, history), e, id, ed, still, still_on(p, history, e, id, ed, still, is_ed))
 
-def stopped_on(+n: Nat, -history: List<&2, M.Step>, +e: Nat, -id: Nat, -held: M.Held, +idle: Idle(history, e, held),
+def stopped_on(+n: Nat, +history: List<&2, M.Step>, +e: Nat, +id: Nat, -ed: M.Editor, +still: Still(e, id, ed), +is_ed: Is(history, e, ed),
     stopped: Stopped(history, e)) -> Stopped(L.goes_on(n, e, id, history), e):
   match n:
     case 0n:
       stopped
     case 1n+p:
-      stopped_step(L.goes_on(p, e, id, history), e, id, held, idle_on(p, history, e, id, held, idle),
-        stopped_on(p, history, e, id, held, idle, stopped))
+      stopped_step(L.goes_on(p, e, id, history), e, id, ed, still, still_on(p, history, e, id, ed, still, is_ed),
+        stopped_on(p, history, e, id, ed, still, is_ed, stopped))
 
-def never_saves_after(+n: Nat, +history: List<&2, M.Step>, -held: M.Held, +e: Nat, +id: Nat, -path: Nat,
-    -work: Maybe<&2, M.Content>, idle: Idle(history, e, held), stopped: Stopped(history, e),
+def never_saves_after(+n: Nat, +history: List<&2, M.Step>, -ed: M.Editor, +e: Nat, +id: Nat, -path: Nat,
+    -work: Maybe<&2, M.Content>, still: Still(e, id, ed), is_ed: Is(history, e, ed), stopped: Stopped(history, e),
     went: L.Went(L.goes_on(n, e, id, history), e, path, work)) -> Empty:
-  not_saved(L.screen(L.goes_on(n, e, id, history), e), path, stopped_on(n, history, e, id, held, idle, stopped),
+  not_saved(L.screen(L.goes_on(n, e, id, history), e), path, stopped_on(n, history, e, id, ed, still, is_ed, stopped),
     says(L.goes_on(n, e, id, history), e, path, work, went))
 
-def never_saves(+history: List<&2, M.Step>, -held: M.Held, -path: Nat, +id: Nat, -work: Maybe<&2, M.Content>,
-    idle: Idle(history, 1n, held), stopped: Stopped(history, 1n),
+def never_saves(+history: List<&2, M.Step>, -ed: M.Editor, -path: Nat, +id: Nat, -work: Maybe<&2, M.Content>,
+    still: Still(1n, id, ed), is_ed: Is(history, 1n, ed), stopped: Stopped(history, 1n),
     claim: Exists(Nat, n => L.Went(L.goes_on(n, 1n, id, history), 1n, path, work))) -> Empty:
   (+n, went) = claim
-  never_saves_after(n, history, held, 1n, id, path, work, idle, stopped, went)
+  never_saves_after(n, history, ed, 1n, id, path, work, still, is_ed, stopped, went)
 
 def goes_later(n: Nat, -e: Nat, -id: Nat, -history: List<&2, M.Step>) ->
     {L.goes_on(n, e, id, M.Go{e, id} <> history) == L.goes_on(1n+n, e, id, history) : List<&2, M.Step>}:
@@ -341,31 +362,49 @@ def three_later(+n: Nat, -e: Nat, -id: Nat, -history: List<&2, M.Step>) ->
       L.goes_on(2n+n, e, id, L.goes_on(1n, e, id, history)), L.goes_on(3n+n, e, id, history),
       goes_later(1n+n, e, id, L.goes_on(1n, e, id, history)), goes_later(2n+n, e, id, history)))
 
-# Nobody is saving where no step showed that it was.
+# No save goes on where no step showed that one did.
+def Rests(-history: List<&2, M.Step>, -x: Nat) -> Data:
+  {L.press(history, x) == None{} : Maybe<&2, L.Press>}
+
 def no_saving(history: List<&2, M.Step>) -> Bool:
   match history:
     case Nil{}:
       True{}
     case Con{+step, +before}:
-      Bool.and(Bool.not(L.saving(L.showed(step, before))), no_saving(before))
+      Bool.and(Bool.not(P.saving(L.showed(step, before))), no_saving(before))
 
-def pick_quiet(acted: Bool, -new: M.Screen, -earlier: M.Screen, a: {L.saving(new) == False{} : Bool},
-    b: {L.saving(earlier) == False{} : Bool}) -> {L.saving(Bool.pick(M.Screen, acted, new, earlier)) == False{} : Bool}:
-  match acted:
-    case True{}:
-      a
-    case False{}:
+def step_rests(acted: Bool, new: M.Screen, -step: M.Step, -before: List<&2, M.Step>, -earlier: Maybe<&2, L.Press>,
+    a: {P.saving(new) == False{} : Bool}, b: {earlier == None{} : Maybe<&2, L.Press>}) ->
+    {L.press.newer(acted, new, step, before, earlier) == None{} : Maybe<&2, L.Press>}:
+  match acted new:
+    case False{} _:
       b
+    case True{} M.Saving{}:
+      Empty.absurd({L.press.newer(True{}, M.Saving{}, step, before, earlier) == None{} : Maybe<&2, L.Press>}, F.clash(True{}, a, {==}))
+    case True{} M.Same{}:
+      {==}
+    case True{} M.Editing{_}:
+      {==}
+    case True{} M.Opened{_, _}:
+      {==}
+    case True{} M.Asks{_, _}:
+      {==}
+    case True{} M.Saved{_, _}:
+      {==}
+    case True{} M.Stopped{}:
+      {==}
+    case True{} M.Gone{}:
+      {==}
 
-def quiet(history: List<&2, M.Step>, +x: Nat, +ok: F.True_(no_saving(history))) -> {L.saving(L.screen(history, x)) == False{} : Bool}:
+def quiet(history: List<&2, M.Step>, +x: Nat, +ok: F.True_(no_saving(history))) -> Rests(history, x):
   match history:
     case Nil{}:
       {==}
     case Con{+step, +before}:
-      pick_quiet(L.acted(step, before, x), L.showed(step, before), L.screen(before, x),
-        not_true(L.saving(L.showed(step, before)),
-          F.first(Bool.not(L.saving(L.showed(step, before))), no_saving(before), ok)),
-        quiet(before, x, F.second(Bool.not(L.saving(L.showed(step, before))), no_saving(before), ok)))
+      step_rests(L.acted(step, before, x), L.showed(step, before), step, before, L.press(before, x),
+        not_true(P.saving(L.showed(step, before)),
+          F.first(Bool.not(P.saving(L.showed(step, before))), no_saving(before), ok)),
+        quiet(before, x, F.second(Bool.not(P.saving(L.showed(step, before))), no_saving(before), ok)))
 
 # Nor after a crash of editor `y`, where no other editor's step showed that it was saving.
 def others_quiet(history: List<&2, M.Step>, +y: Nat) -> Bool:
@@ -373,7 +412,7 @@ def others_quiet(history: List<&2, M.Step>, +y: Nat) -> Bool:
     case Nil{}:
       True{}
     case Con{+step, +before}:
-      Bool.and(Bool.or(L.is_them(L.who(step), y), Bool.not(L.saving(L.showed(step, before)))), others_quiet(before, y))
+      Bool.and(Bool.or(L.is_them(L.who(step), y), Bool.not(P.saving(L.showed(step, before)))), others_quiet(before, y))
 
 def not_them(who: Maybe<&2, Nat>, +y: Nat, -x: Nat, yes: F.True_(L.is_them(who, y)), differ: {Nat.is_eq(y, x) == False{} : Bool}) ->
     {L.is_them(who, x) == False{} : Bool}:
@@ -386,28 +425,28 @@ def not_them(who: Maybe<&2, Nat>, +y: Nat, -x: Nat, yes: F.True_(L.is_them(who, 
 
 def step_quiet(theirs: Bool, +step: M.Step, +before: List<&2, M.Step>, +y: Nat, +x: Nat,
     is_theirs: {L.is_them(L.who(step), y) == theirs : Bool}, differ: {Nat.is_eq(y, x) == False{} : Bool},
-    ok: F.True_(Bool.or(theirs, Bool.not(L.saving(L.showed(step, before))))),
-    earlier: {L.saving(L.screen(before, x)) == False{} : Bool}) ->
-    {L.saving(Bool.pick(M.Screen, L.acted(step, before, x), L.showed(step, before), L.screen(before, x))) == False{} : Bool}:
+    ok: F.True_(Bool.or(theirs, Bool.not(P.saving(L.showed(step, before))))), earlier: Rests(before, x)) ->
+    Rests(step <> before, x):
   match theirs:
     case True{}:
       %Equal.sym(Bool, L.is_them(L.who(step), x), False{}, not_them(L.who(step), y, x, is_theirs, differ)) :
-        {L.saving(Bool.pick(M.Screen, Bool.and(_, L.is_new(L.showed(step, before))), L.showed(step, before), L.screen(before, x))) == False{} : Bool}
+        {L.press.newer(Bool.and(_, L.is_new(L.showed(step, before))), L.showed(step, before), step, before, L.press(before, x)) == None{} :
+          Maybe<&2, L.Press>}
       earlier
     case False{}:
-      pick_quiet(L.acted(step, before, x), L.showed(step, before), L.screen(before, x),
-        not_true(L.saving(L.showed(step, before)), ok), earlier)
+      step_rests(L.acted(step, before, x), L.showed(step, before), step, before, L.press(before, x),
+        not_true(P.saving(L.showed(step, before)), ok), earlier)
 
 def quiet_else(history: List<&2, M.Step>, +y: Nat, +x: Nat, +differ: {Nat.is_eq(y, x) == False{} : Bool},
-    +ok: F.True_(others_quiet(history, y))) -> {L.saving(L.screen(history, x)) == False{} : Bool}:
+    +ok: F.True_(others_quiet(history, y))) -> Rests(history, x):
   match history:
     case Nil{}:
       {==}
     case Con{+step, +before}:
       step_quiet(L.is_them(L.who(step), y), step, before, y, x, {==}, differ,
-        F.first(Bool.or(L.is_them(L.who(step), y), Bool.not(L.saving(L.showed(step, before)))), others_quiet(before, y), ok),
+        F.first(Bool.or(L.is_them(L.who(step), y), Bool.not(P.saving(L.showed(step, before)))), others_quiet(before, y), ok),
         quiet_else(before, y, x, differ,
-          F.second(Bool.or(L.is_them(L.who(step), y), Bool.not(L.saving(L.showed(step, before)))), others_quiet(before, y), ok)))
+          F.second(Bool.or(L.is_them(L.who(step), y), Bool.not(P.saving(L.showed(step, before)))), others_quiet(before, y), ok)))
 
 def crash_shows(-w: M.World, ed: M.Editor) -> {M.screen_of(M.crash(w, ed)) == M.Gone{} : M.Screen}:
   match ed:
@@ -416,25 +455,16 @@ def crash_shows(-w: M.World, ed: M.Editor) -> {M.screen_of(M.crash(w, ed)) == M.
 
 def quiet_at(same: Bool, +before: List<&2, M.Step>, +y: Nat, +x: Nat, +is_same: {Nat.is_eq(y, x) == same : Bool},
     ok: F.True_(others_quiet(before, y))) ->
-    {L.saving(Bool.pick(M.Screen, same, M.Gone{}, L.screen(before, x))) == False{} : Bool}:
+    {L.press.newer(Bool.and(same, True{}), M.Gone{}, M.Crash{y}, before, L.press(before, x)) == None{} : Maybe<&2, L.Press>}:
   match same:
     case True{}:
       {==}
     case False{}:
       quiet_else(before, y, x, is_same, ok)
 
-def and_quiet(same: Bool, -earlier: M.Screen,
-    ok: {L.saving(Bool.pick(M.Screen, same, M.Gone{}, earlier)) == False{} : Bool}) ->
-    {L.saving(Bool.pick(M.Screen, Bool.and(same, True{}), M.Gone{}, earlier)) == False{} : Bool}:
-  match same:
-    case True{}:
-      ok
-    case False{}:
-      ok
-
 def quiet_after(+before: List<&2, M.Step>, +y: Nat, +x: Nat, ok: F.True_(others_quiet(before, y))) ->
-    {L.saving(L.screen(M.Crash{y} <> before, x)) == False{} : Bool}:
+    Rests(M.Crash{y} <> before, x):
   %Equal.sym(M.Screen, M.screen_of(M.crash(M.run(before), M.editor(M.run(before), y))), M.Gone{},
       crash_shows(M.run(before), M.editor(M.run(before), y))) :
-    {L.saving(Bool.pick(M.Screen, Bool.and(Nat.is_eq(y, x), L.is_new(_)), _, L.screen(before, x))) == False{} : Bool}
-  and_quiet(Nat.is_eq(y, x), L.screen(before, x), quiet_at(Nat.is_eq(y, x), before, y, x, {==}, ok))
+    {L.press.newer(Bool.and(Nat.is_eq(y, x), L.is_new(_)), _, M.Crash{y}, before, L.press(before, x)) == None{} : Maybe<&2, L.Press>}
+  quiet_at(Nat.is_eq(y, x), before, y, x, {==}, ok)

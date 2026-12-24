@@ -87,24 +87,29 @@ def project(history: List<&2, M.Step>, +e: Nat) -> Maybe<&2, M.Held>:
     case Con{+step, +before}:
       project.newer(acted(step, before, e), showed(step, before), project(before, e))
 
-# The button that began the save that editor `e` is in, and everything before it.
+# The save that editor `e` is in: the button that began it, and everything before that. It goes
+# on while the editor says Saving. Any other screen ends it, a question too.
 type Press is Data:
   Pressed{button: M.Button, before: List<&2, M.Step>}
 
-def press.newer(acted: Bool, step: M.Step, before: List<&2, M.Step>, earlier: Maybe<&2, Press>) ->
+def press.newer(acted: Bool, new: M.Screen, step: M.Step, before: List<&2, M.Step>, earlier: Maybe<&2, Press>) ->
     Maybe<&2, Press>:
-  match acted step:
-    case True{} M.Choose{_, button}:
-      Some{Pressed{button, before}}
-    case _ _:
+  match acted new step:
+    case False{} _ _:
       earlier
+    case True{} M.Saving{} M.Choose{_, button}:
+      Some{Pressed{button, before}}
+    case True{} M.Saving{} _:
+      earlier
+    case True{} _ _:
+      None{}
 
 def press(history: List<&2, M.Step>, +e: Nat) -> Maybe<&2, Press>:
   match history:
     case Nil{}:
       None{}
     case Con{+step, +before}:
-      press.newer(acted(step, before, e), step, before, press(before, e))
+      press.newer(acted(step, before, e), showed(step, before), step, before, press(before, e))
 
 # What a save writes: the work that was on the screen, or an empty project after New.
 def work_of(project: Maybe<&2, M.Held>) -> Maybe<&2, M.Content>:
@@ -310,21 +315,42 @@ def Rule(shown: M.Screen, -history: List<&2, M.Step>, -e: Nat, +folder: Nat, -no
     case _:
       Untouched(history, folder, now)
 
-# A path that led to a folder still leads there. One that led nowhere may get a folder.
-def Stays(before: Maybe<&2, Nat>, -now: Maybe<&2, Nat>) -> Type:
-  match before:
-    case None{}:
-      Unit
-    case Some{f}:
+# A path that led to a folder still leads there. One that led nowhere may get a new folder, one
+# that nothing has ever used.
+def Stays(before: Maybe<&2, Nat>, now: Maybe<&2, Nat>, -w: M.World) -> Type:
+  match before now:
+    case Some{f} now:
       {now == Some{f} : Maybe<&2, Nat>}
+    case None{} Some{f}:
+      {f == M.unused(w) : Nat}
+    case None{} None{}:
+      Unit
 
 # The folder has the copies that it had, and maybe more.
 def Keeps(-before: List<&2, M.Content>, -now: List<&2, M.Content>) -> Type:
   Exists(List<&2, M.Content>, more =>
     {now == List.append(&2, M.Content, more, before) : List<&2, M.Content>})
 
-# Outside programs may do what they like. Editors follow the rule, and take away no folder and no
-# copy.
+# An editor opens or changes a project only when its user does, and is gone only after a crash.
+def Obeys(shown: M.Screen, step: M.Step) -> Type:
+  match shown step:
+    case M.Opened{path, _} M.Choose{_, M.Open{wanted}}:
+      {path == wanted : Nat}
+    case M.Opened{_, _} _:
+      Empty
+    case M.Editing{work} M.Choose{_, M.Edit{new}}:
+      {work == new : Nat}
+    case M.Editing{_} _:
+      Empty
+    case M.Gone{} M.Crash{_}:
+      Unit
+    case M.Gone{} _:
+      Empty
+    case _ _:
+      Unit
+
+# Outside programs may do what they like. Editors follow the rule, take away no folder and no
+# copy, and obey their users.
 def Respects.by(who: Maybe<&2, Nat>, +history: List<&2, M.Step>, +step: M.Step, +folder: Nat,
     +path: Nat) -> Type:
   match who:
@@ -332,9 +358,9 @@ def Respects.by(who: Maybe<&2, Nat>, +history: List<&2, M.Step>, +step: M.Step, 
       Unit
     case Some{e}:
       Pair(Rule(showed(step, history), history, e, folder, M.folder(M.run(step <> history), folder)),
-        Pair(Stays(M.at(M.run(history), path), M.at(M.run(step <> history), path)),
-          Keeps(M.kept_of(M.folder(M.run(history), folder)),
-            M.kept_of(M.folder(M.run(step <> history), folder)))))
+        Pair(Stays(M.at(M.run(history), path), M.at(M.run(step <> history), path), M.run(history)),
+          Pair(Keeps(M.kept_of(M.folder(M.run(history), folder)), M.kept_of(M.folder(M.run(step <> history), folder))),
+            Obeys(showed(step, history), step))))
 
 def Respects(+history: List<&2, M.Step>, +step: M.Step, +folder: Nat, +path: Nat) -> Type:
   Respects.by(who(step), history, step, folder, path)
@@ -349,16 +375,9 @@ law no_unseen_work_is_replaced:
 
 # LAW 2.
 
-def saving(screen: M.Screen) -> Bool:
-  match screen:
-    case M.Saving{}:
-      True{}
-    case _:
-      False{}
-
 # No editor is in the middle of a save. One that crashed in the middle isn't.
 def Quiet(-history: List<&2, M.Step>) -> Type:
-  @x: Nat -> {saving(screen(history, x)) == False{} : Bool}
+  @x: Nat -> {press(history, x) == None{} : Maybe<&2, Press>}
 
 # The one goal that a button has now, if it has one. Save As into the open project's own folder
 # is a Save. A question on the screen takes only a Yes.

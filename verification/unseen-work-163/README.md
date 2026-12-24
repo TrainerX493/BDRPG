@@ -75,9 +75,9 @@ With the pinned [Bend 2.0.41 and Lean 4.34.0](../toolchains/bend-2.0.41/README.m
 
 | Entry | `--verdict` | Emitted book | Definitions | Kernel run on the book |
 | --- | --- | --- | --- | --- |
-| `proof.bend` | ALL PROOFS CHECK | `b638f804ad6bf113735b8955db246615c94c2001e0dc86e66cfb69c5b8a8f090` | 572 | ALL PROOFS CHECK |
-| `supporting.bend` | ALL PROOFS CHECK | `ce2370e390f0917b586d3d43861148e62bb20a3c3099c89a79d1e8fe6da8166e` | 715 | ALL PROOFS CHECK |
-| `examples.bend` | ALL PROOFS CHECK | `34875b718882f68b2fd5b5c344f66089a6b7ffcf9d04de92fe9d0c3e94d02873` | 626 | ALL PROOFS CHECK |
+| `proof.bend` | ALL PROOFS CHECK | `f6edf2d419465302eed42c286d36fa31db1cd3cca7fbb9722b9ca2b2ce9aa7b0` | 609 | ALL PROOFS CHECK |
+| `supporting.bend` | ALL PROOFS CHECK | `cad1b0f3a426612c2c4e80d6bfaad4092b13049ddeadaabc221ae02bbcf7fff0` | 745 | ALL PROOFS CHECK |
+| `examples.bend` | ALL PROOFS CHECK | `2bae32263c456eed343c3680d350796392ef95ab3914056068505f73eb34c57c` | 664 | ALL PROOFS CHECK |
 
 `subject.bend`, `facts.bend` and `answers.bend` also pass on their own. The other files hold parts of the proof and import the statements without their proof, so alone each says `2 TODOs found`: the two laws.
 

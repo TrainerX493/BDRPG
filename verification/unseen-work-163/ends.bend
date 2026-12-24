@@ -12,14 +12,14 @@ import ./healthy.bend as W
 # goes to its rename, finds the place taken, looks again, and does it all once more as a Save.
 
 def Ends(-history: List<&2, M.Step>, -e: Nat, -id: Nat) -> Type:
-  Exists(Nat, n => {L.saving(L.screen(L.goes_on(n, e, id, history), e)) == False{} : Bool})
+  Exists(Nat, n => {P.saving(L.screen(L.goes_on(n, e, id, history), e)) == False{} : Bool})
 
 def Is(-history: List<&2, M.Step>, -e: Nat, -ed: M.Editor) -> Data:
   {M.editor(M.run(history), e) == ed : M.Editor}
 
 def later(-history: List<&2, M.Step>, -e: Nat, -id: Nat, ends: Ends(M.Go{e, id} <> history, e, id)) -> Ends(history, e, id):
   (+n, done) = ends
-  (1n+n, %W.goes_later(n, e, id, history) : {L.saving(L.screen(_, e)) == False{} : Bool}; done)
+  (1n+n, %W.goes_later(n, e, id, history) : {P.saving(L.screen(_, e)) == False{} : Bool}; done)
 
 # The editor after its next step.
 def me(effect: M.Effect, -w: M.World, +e: Nat) -> {M.editor(M.changed(w, e, effect), e) == O.editor_of(effect) : M.Editor}:
@@ -34,7 +34,7 @@ def next(+history: List<&2, M.Step>, +e: Nat, +id: Nat, -ed: M.Editor, is_ed: Is
   me(M.go(M.run(history), e, id, M.editor(M.run(history), e)), M.run(history), e)
 
 # An editor that isn't saving says so.
-def calm_ends(screen: M.Screen, calm: F.True_(P.calm(screen))) -> {L.saving(screen) == False{} : Bool}:
+def calm_ends(screen: M.Screen, calm: F.True_(P.calm(screen))) -> {P.saving(screen) == False{} : Bool}:
   match screen:
     case M.Saving{}:
       Empty.absurd({True{} == False{} : Bool}, F.never(calm))
@@ -73,7 +73,7 @@ def idle_ends(+history: List<&2, M.Step>, +e: Nat, -id: Nat, -open: Maybe<&2, M.
 def asking_done(-history: List<&2, M.Step>, -e: Nat, -id: Nat, -open: Maybe<&2, M.Held>, -path: Nat, -found: Maybe<&2, M.Version>,
     fits: Known(history, e, M.Editor{open, M.Asking{path, found}})) -> Ends(history, e, id):
   (_, shows) = fits
-  (0n, %Equal.sym(M.Screen, L.screen(history, e), M.Asks{path, found}, shows) : {L.saving(_) == False{} : Bool}; {==})
+  (0n, %Equal.sym(M.Screen, L.screen(history, e), M.Asks{path, found}, shows) : {P.saving(_) == False{} : Bool}; {==})
 
 def asking_ends(+history: List<&2, M.Step>, +e: Nat, -id: Nat, -open: Maybe<&2, M.Held>, -path: Nat, -found: Maybe<&2, M.Version>,
     is_ed: Is(history, e, M.Editor{open, M.Asking{path, found}})) -> Ends(history, e, id):

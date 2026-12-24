@@ -191,10 +191,11 @@ def at_home() -> Pair({may_replace(M.Choose{1n, M.SaveAs{2n}} <> start(), 1n) ==
 
 # THE SECOND LAW, applied to each of its buttons. So what it asks for can be there.
 
-def quiet(-history: List<&2, M.Step>, x: Nat, none: {L.saving(L.screen(history, 0n)) == False{} : Bool},
-    one: {L.saving(L.screen(history, 1n)) == False{} : Bool}, two: {L.saving(L.screen(history, 2n)) == False{} : Bool},
-    three: {L.saving(L.screen(history, 3n)) == False{} : Bool},
-    others: @+y: Nat -> {L.saving(L.screen(history, 4n+y)) == False{} : Bool}) -> {L.saving(L.screen(history, x)) == False{} : Bool}:
+def Rests(-history: List<&2, M.Step>, -x: Nat) -> Data:
+  {L.press(history, x) == None{} : Maybe<&2, L.Press>}
+
+def quiet(-history: List<&2, M.Step>, x: Nat, none: Rests(history, 0n), one: Rests(history, 1n), two: Rests(history, 2n),
+    three: Rests(history, 3n), others: @+y: Nat -> Rests(history, 4n+y)) -> Rests(history, x):
   match x:
     case 0n:
       none

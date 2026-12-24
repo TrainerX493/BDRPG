@@ -157,27 +157,6 @@ def since_of(-a: M.Button, -b: M.Button, -before: List<&2, M.Step>, -since: List
     Equal.cong(Maybe<&2, L.Press>, List<&2, M.Step>, m => before_of(m, before), Some{L.Pressed{a, before}},
       Some{L.Pressed{b, since}}, same))
 
-def press_step(acted: Bool, step: M.Step, -before: List<&2, M.Step>, +e: Nat, -button: M.Button,
-    -since: List<&2, M.Step>, -earlier: Maybe<&2, L.Press>, -version: M.Version, shown: WasShown(since, e, version),
-    pressed: {L.press.newer(acted, step, before, earlier) == Some{L.Pressed{button, since}} : Maybe<&2, L.Press>}) ->
-    Or(WasShown(before, e, version),
-      Pair({earlier == Some{L.Pressed{button, since}} : Maybe<&2, L.Press>}, WasShown(since, e, version))):
-  match acted step:
-    case False{} _:
-      Inr{(pressed, shown)}
-    case True{} M.Go{_, _}:
-      Inr{(pressed, shown)}
-    case True{} M.Break{_}:
-      Inr{(pressed, shown)}
-    case True{} M.Crash{_}:
-      Inr{(pressed, shown)}
-    case True{} M.Rewrite{_, _}:
-      Inr{(pressed, shown)}
-    case True{} M.Repoint{_, _}:
-      Inr{(pressed, shown)}
-    case True{} M.Choose{_, +pushed}:
-      Inl{%since_of(pushed, button, before, since, pressed) : WasShown(_, e, version); shown}
-
 def is_none(press: Maybe<&2, L.Press>) -> Type:
   match press:
     case None{}:
@@ -188,6 +167,45 @@ def is_none(press: Maybe<&2, L.Press>) -> Type:
 def none_pressed(-button: M.Button, -since: List<&2, M.Step>, -claim: Type,
     none: {None{} == Some{L.Pressed{button, since}} : Maybe<&2, L.Press>}) -> claim:
   Empty.absurd(claim, %none : is_none(_); Unit{})
+
+def Sooner(-before: List<&2, M.Step>, -since: List<&2, M.Step>, -e: Nat, -version: M.Version, -button: M.Button,
+    -earlier: Maybe<&2, L.Press>) -> Type:
+  Or(WasShown(before, e, version),
+    Pair({earlier == Some{L.Pressed{button, since}} : Maybe<&2, L.Press>}, WasShown(since, e, version)))
+
+def press_step(acted: Bool, new: M.Screen, step: M.Step, -before: List<&2, M.Step>, +e: Nat, -button: M.Button,
+    -since: List<&2, M.Step>, -earlier: Maybe<&2, L.Press>, -version: M.Version, shown: WasShown(since, e, version),
+    pressed: {L.press.newer(acted, new, step, before, earlier) == Some{L.Pressed{button, since}} : Maybe<&2, L.Press>}) ->
+    Sooner(before, since, e, version, button, earlier):
+  match acted new step:
+    case False{} _ _:
+      Inr{(pressed, shown)}
+    case True{} M.Saving{} M.Choose{_, +pushed}:
+      Inl{%since_of(pushed, button, before, since, pressed) : WasShown(_, e, version); shown}
+    case True{} M.Saving{} M.Go{_, _}:
+      Inr{(pressed, shown)}
+    case True{} M.Saving{} M.Break{_}:
+      Inr{(pressed, shown)}
+    case True{} M.Saving{} M.Crash{_}:
+      Inr{(pressed, shown)}
+    case True{} M.Saving{} M.Rewrite{_, _}:
+      Inr{(pressed, shown)}
+    case True{} M.Saving{} M.Repoint{_, _}:
+      Inr{(pressed, shown)}
+    case True{} M.Same{} _:
+      none_pressed(button, since, Sooner(before, since, e, version, button, earlier), pressed)
+    case True{} M.Editing{_} _:
+      none_pressed(button, since, Sooner(before, since, e, version, button, earlier), pressed)
+    case True{} M.Opened{_, _} _:
+      none_pressed(button, since, Sooner(before, since, e, version, button, earlier), pressed)
+    case True{} M.Asks{_, _} _:
+      none_pressed(button, since, Sooner(before, since, e, version, button, earlier), pressed)
+    case True{} M.Saved{_, _} _:
+      none_pressed(button, since, Sooner(before, since, e, version, button, earlier), pressed)
+    case True{} M.Stopped{} _:
+      none_pressed(button, since, Sooner(before, since, e, version, button, earlier), pressed)
+    case True{} M.Gone{} _:
+      none_pressed(button, since, Sooner(before, since, e, version, button, earlier), pressed)
 
 def either(-claim: Type, -a: Type, -b: Type, or: Or(claim, Pair(a, b)), else_: a -> b -> claim) -> claim:
   match or:
@@ -206,7 +224,7 @@ def shown_before(history: List<&2, M.Step>, +e: Nat, -button: M.Button, -since: 
     case Con{+step, +before}:
       Inr{either(WasShown(before, e, version), {L.press(before, e) == Some{L.Pressed{button, since}} : Maybe<&2, L.Press>},
         WasShown(since, e, version),
-        press_step(L.acted(step, before, e), step, before, e, button, since, L.press(before, e), version, shown, pressed),
+        press_step(L.acted(step, before, e), L.showed(step, before), step, before, e, button, since, L.press(before, e), version, shown, pressed),
         p => s => shown_before(before, e, button, since, version, p, s))}
 
 # The save of editor `e` replaced `version`, which no outside program had just put there.
@@ -721,11 +739,11 @@ law a_lock_has_a_save:
   for f: Nat
   for x: Nat
   for locked: {M.lock_of(M.folder(M.run(history), f)) == Some{x} : Maybe<&2, Nat>}
-  {L.saving(L.screen(history, x)) == True{} : Bool}
+  {P.saving(L.screen(history, x)) == True{} : Bool}
 
 def lock_saves(+history: List<&2, M.Step>, +f: Nat, +x: Nat,
     locked: {M.lock_of(M.folder(M.run(history), f)) == Some{x} : Maybe<&2, Nat>}) ->
-    {L.saving(L.screen(history, x)) == True{} : Bool}:
+    {P.saving(L.screen(history, x)) == True{} : Bool}:
   N.busy_saves(M.editor(M.run(history), x), L.project(history, x), L.screen(history, x), L.press(history, x),
     L.since(history, x), M.run(history), x, L.last(history, x), z => L.slipped(history, x, z), f,
     N.holder(history, f, x, locked),
@@ -765,54 +783,50 @@ def not_calm(-screen: M.Screen, -now: M.Screen, -claim: Type, calm: F.True_(P.ca
     shows: {screen == now : M.Screen}, no: {P.calm(now) == False{} : Bool}) -> claim:
   Empty.absurd(claim, F.clash(P.calm(now), no, %shows : F.True_(P.calm(_)); calm))
 
-def ed_asks(-w: M.World, ed: M.Editor, +held: M.Held, -path: Nat, version: M.Version, -project: Maybe<&2, M.Held>,
-    -screen: M.Screen, -press: Maybe<&2, L.Press>, -moments: List<&2, M.World>, -e: Nat, -last: M.World, -slipped: @x: M.Version -> Bool,
-    ok: P.Fits(ed, project, screen, press, moments, w, e, last, slipped), calm: F.True_(P.calm(screen)),
-    has: {project == Some{held} : Maybe<&2, M.Held>}, elsewhere: {M.own(w, held, path) == False{} : Bool},
-    there: {M.look(w, path) == Some{version} : Maybe<&2, M.Version>}, open_: {P.is_barred(version) == False{} : Bool}) ->
-    Asked(w, ed, path, version):
+# An editor that neither saves nor asks is idle.
+def IsIdle(-ed: M.Editor, -project: Maybe<&2, M.Held>) -> Data:
+  {ed == M.Editor{project, M.Idle{}} : M.Editor}
+
+def is_idle(ed: M.Editor, -project: Maybe<&2, M.Held>, -screen: M.Screen, -press: Maybe<&2, L.Press>, -moments: List<&2, M.World>,
+    -w: M.World, -e: Nat, -last: M.World, -slipped: @x: M.Version -> Bool,
+    ok: P.Fits(ed, project, screen, press, moments, w, e, last, slipped), calm: F.True_(P.calm(screen))) -> IsIdle(ed, project):
   match ed:
     case M.Editor{+open, M.Idle{}}:
       (same, _) = ok
-      %Equal.sym(Maybe<&2, M.Held>, open, Some{held},
-          Equal.trans(Maybe<&2, M.Held>, open, project, Some{held}, same, has)) :
-        Asked(w, M.Editor{_, M.Idle{}}, path, version)
-      idle_asks(w, held, path, version, elsewhere, there, open_)
+      %same : IsIdle(M.Editor{open, M.Idle{}}, _)
+      {==}
     case M.Editor{+open, M.Asking{+a, +b}}:
       (_, shows) = ok
-      not_calm(screen, M.Asks{a, b}, Asked(w, M.Editor{open, M.Asking{a, b}}, path, version), calm, shows, {==})
+      not_calm(screen, M.Asks{a, b}, IsIdle(M.Editor{open, M.Asking{a, b}}, project), calm, shows, {==})
     case M.Editor{+open, M.Looking{+a}}:
-      (_, rest) = ok
-      (shows, _) = rest
-      not_calm(screen, M.Saving{}, Asked(w, M.Editor{open, M.Looking{a}}, path, version), calm, shows, {==})
+      (_, (shows, _)) = ok
+      not_calm(screen, M.Saving{}, IsIdle(M.Editor{open, M.Looking{a}}, project), calm, shows, {==})
     case M.Editor{+open, M.Placing{+a}}:
-      (_, rest) = ok
-      (shows, _) = rest
-      not_calm(screen, M.Saving{}, Asked(w, M.Editor{open, M.Placing{a}}, path, version), calm, shows, {==})
+      (_, (shows, _)) = ok
+      not_calm(screen, M.Saving{}, IsIdle(M.Editor{open, M.Placing{a}}, project), calm, shows, {==})
     case M.Editor{+open, M.Entering{+a}}:
-      (_, rest) = ok
-      (shows, _) = rest
-      not_calm(screen, M.Saving{}, Asked(w, M.Editor{open, M.Entering{a}}, path, version), calm, shows, {==})
+      (_, (shows, _)) = ok
+      not_calm(screen, M.Saving{}, IsIdle(M.Editor{open, M.Entering{a}}, project), calm, shows, {==})
     case M.Editor{+open, M.Locking{+a, +b}}:
-      (_, rest) = ok
-      (shows, _) = rest
-      not_calm(screen, M.Saving{}, Asked(w, M.Editor{open, M.Locking{a, b}}, path, version), calm, shows, {==})
+      (_, (shows, _)) = ok
+      not_calm(screen, M.Saving{}, IsIdle(M.Editor{open, M.Locking{a, b}}, project), calm, shows, {==})
     case M.Editor{+open, M.Checking{+a, +b}}:
-      (_, rest) = ok
-      (shows, _) = rest
-      not_calm(screen, M.Saving{}, Asked(w, M.Editor{open, M.Checking{a, b}}, path, version), calm, shows, {==})
+      (_, (shows, _)) = ok
+      not_calm(screen, M.Saving{}, IsIdle(M.Editor{open, M.Checking{a, b}}, project), calm, shows, {==})
     case M.Editor{+open, M.Staging{+a, +b}}:
-      (_, rest) = ok
-      (shows, _) = rest
-      not_calm(screen, M.Saving{}, Asked(w, M.Editor{open, M.Staging{a, b}}, path, version), calm, shows, {==})
+      (_, (shows, _)) = ok
+      not_calm(screen, M.Saving{}, IsIdle(M.Editor{open, M.Staging{a, b}}, project), calm, shows, {==})
     case M.Editor{+open, M.Rechecking{+a, +b}}:
-      (_, rest) = ok
-      (shows, _) = rest
-      not_calm(screen, M.Saving{}, Asked(w, M.Editor{open, M.Rechecking{a, b}}, path, version), calm, shows, {==})
+      (_, (shows, _)) = ok
+      not_calm(screen, M.Saving{}, IsIdle(M.Editor{open, M.Rechecking{a, b}}, project), calm, shows, {==})
     case M.Editor{+open, M.Renaming{+a, +b}}:
-      (_, rest) = ok
-      (shows, _) = rest
-      not_calm(screen, M.Saving{}, Asked(w, M.Editor{open, M.Renaming{a, b}}, path, version), calm, shows, {==})
+      (_, (shows, _)) = ok
+      not_calm(screen, M.Saving{}, IsIdle(M.Editor{open, M.Renaming{a, b}}, project), calm, shows, {==})
+
+def idle_now(+history: List<&2, M.Step>, +e: Nat, calm: F.True_(P.calm(L.screen(history, e)))) ->
+    IsIdle(M.editor(M.run(history), e), L.project(history, e)):
+  is_idle(M.editor(M.run(history), e), L.project(history, e), L.screen(history, e), L.press(history, e), L.since(history, e),
+    M.run(history), e, L.last(history, e), z => L.slipped(history, e, z), Y.good(history, e), calm)
 
 law save_as_asks:
   for history: List<&2, M.Step>
@@ -833,279 +847,152 @@ def asks(+history: List<&2, M.Step>, +e: Nat, -path: Nat, +held: M.Held, version
     there: {M.look(M.run(history), path) == Some{version} : Maybe<&2, M.Version>},
     not_barred: {P.is_barred(version) == False{} : Bool}) ->
     Asked(M.run(history), M.editor(M.run(history), e), path, version):
-  ed_asks(M.run(history), M.editor(M.run(history), e), held, path, version, L.project(history, e), L.screen(history, e),
-    L.press(history, e), L.since(history, e), e, L.last(history, e), z => L.slipped(history, e, z), Y.good(history, e), calm, has, elsewhere,
-    there, not_barred)
+  %Equal.sym(M.Editor, M.editor(M.run(history), e), M.Editor{L.project(history, e), M.Idle{}}, idle_now(history, e, calm)) :
+    Asked(M.run(history), _, path, version)
+  %Equal.sym(Maybe<&2, M.Held>, L.project(history, e), Some{held}, has) : Asked(M.run(history), M.Editor{_, M.Idle{}}, path, version)
+  idle_asks(M.run(history), held, path, version, elsewhere, there, not_barred)
 
 def save_as_asks(history, e, path, held, version, calm, has, elsewhere, there, not_barred):
   asks(history, e, path, held, version, calm, has, elsewhere, there, not_barred)
 
 # 5. A SAVE THAT STOPS KEEPS THE EDITS. Only a change by its user, Open, a crash and Saved change
 # the project that an editor has on its screen. So a save that stops or asks leaves it as it was.
+# This follows from the first law, however the editor works.
 
-def is_plain(screen: M.Screen) -> Bool:
-  match screen:
-    case M.Editing{_}:
-      False{}
-    case M.Opened{_, _}:
-      False{}
-    case M.Gone{}:
-      False{}
-    case _:
-      True{}
-
-def Plain(-effect: M.Effect) -> Data:
-  F.True_(is_plain(M.screen_of(effect)))
-
-def save_plain(again: Maybe<&2, Nat>, held: M.Held) -> Plain(M.save(again, held)):
-  match held:
-    case M.Held{_, _, _}:
-      {==}
-
-def ask_plain(found: Maybe<&2, M.Version>, -open: Maybe<&2, M.Held>, -path: Nat) -> Plain(M.ask(found, open, path)):
-  match found:
-    case None{}:
-      {==}
-    case Some{M.Version{_, M.Manifest{_, M.Project{_}}}}:
-      {==}
-    case Some{M.Version{_, M.Manifest{_, M.Damaged{_}}}}:
-      {==}
-    case Some{M.Version{_, M.Manifest{_, M.Barred{_}}}}:
-      {==}
-
-def save_as_plain(own: Bool, found: Maybe<&2, M.Version>, held: M.Held, -path: Nat) -> Plain(M.save_as(own, found, held, path)):
-  match own found held:
-    case True{} _ held:
-      save_plain(None{}, held)
-    case False{} None{} M.Held{_, _, _}:
-      {==}
-    case False{} Some{version} held:
-      ask_plain(Some{version}, Some{held}, path)
-
-def not_one_of_these(-claim: Type, yes: {True{} == False{} : Bool}) -> claim:
-  Empty.absurd(claim, F.clash(True{}, yes, {==}))
-
-def choose_plain(+w: M.World, -e: Nat, button: M.Button, open: Maybe<&2, M.Held>,
-    kept: {P.may_change(M.Choose{e, button}) == False{} : Bool}) -> Plain(M.choose(w, button, open)):
-  match button open:
-    case M.Edit{+work} +open:
-      not_one_of_these(Plain(M.edit(open, work)), kept)
-    case M.Open{+path} +open:
-      not_one_of_these(Plain(M.open(M.look(w, path), path, open)), kept)
-    case M.New{_} _:
-      {==}
-    case M.Save{} None{}:
-      {==}
-    case M.Save{} Some{held}:
-      save_plain(None{}, held)
-    case M.SaveAs{_} None{}:
-      {==}
-    case M.SaveAs{+path} Some{+held}:
-      save_as_plain(M.own(w, held, path), M.look(w, path), held, path)
-    case M.Yes{} _:
-      {==}
-    case M.No{} _:
-      {==}
-
-def answer_plain(button: M.Button, open: Maybe<&2, M.Held>, -path: Nat, -found: Maybe<&2, M.Version>) ->
-    Plain(M.answer(button, open, path, found)):
-  match button open:
-    case M.Yes{} None{}:
-      {==}
-    case M.Yes{} Some{M.Held{_, _, _}}:
-      {==}
-    case M.No{} _:
-      {==}
-    case M.Edit{_} _:
-      {==}
-    case M.Open{_} _:
-      {==}
-    case M.New{_} _:
-      {==}
-    case M.Save{} _:
-      {==}
-    case M.SaveAs{_} _:
-      {==}
-
-def press_plain(+w: M.World, -e: Nat, +button: M.Button, ed: M.Editor,
-    kept: {P.may_change(M.Choose{e, button}) == False{} : Bool}) -> Plain(M.press(w, ed, button)):
-  match ed:
-    case M.Editor{+open, M.Idle{}}:
-      choose_plain(w, e, button, open, kept)
-    case M.Editor{+open, M.Asking{+path, +found}}:
-      answer_plain(button, open, path, found)
-    case M.Editor{_, M.Looking{_}}:
-      {==}
-    case M.Editor{_, M.Placing{_}}:
-      {==}
-    case M.Editor{_, M.Entering{_}}:
-      {==}
-    case M.Editor{_, M.Locking{_, _}}:
-      {==}
-    case M.Editor{_, M.Checking{_, _}}:
-      {==}
-    case M.Editor{_, M.Staging{_, _}}:
-      {==}
-    case M.Editor{_, M.Rechecking{_, _}}:
-      {==}
-    case M.Editor{_, M.Renaming{_, _}}:
-      {==}
-
-def refuse_plain(again: Maybe<&2, Nat>, -open: Maybe<&2, M.Held>, -disk: M.Disk) -> Plain(M.refuse(again, open, disk)):
-  match again:
-    case None{}:
-      {==}
-    case Some{_}:
-      {==}
-
-def look_again_plain(own: Bool, found: Maybe<&2, M.Version>, held: M.Held, -path: Nat) ->
-    Plain(M.look_again.at(own, found, held, path)):
-  match own:
-    case True{}:
-      save_plain(None{}, held)
-    case False{}:
-      ask_plain(found, Some{held}, path)
-
-def place_plain(own: Bool, job: M.Job, held: M.Held) -> Plain(M.place(own, job, held)):
-  match own job:
-    case True{} M.Job{again, _, _, _}:
-      save_plain(again, held)
-    case False{} M.Job{_, _, _, _}:
-      {==}
-
-def enter_plain(-w: M.World, place: Maybe<&2, Nat>, job: M.Job, -open: Maybe<&2, M.Held>) -> Plain(M.enter(w, place, job, open)):
-  match place job:
-    case Some{_} M.Job{_, _, _, _}:
-      {==}
-    case None{} M.Job{_, _, None{}, _}:
-      {==}
-    case None{} M.Job{again, _, Some{_}, _}:
-      refuse_plain(again, open, M.Untouched{})
-
-def lock_plain(holder: Maybe<&2, Nat>, -e: Nat, -now: M.Folder, -job: M.Job, -f: Nat, -open: Maybe<&2, M.Held>) ->
-    Plain(M.lock(holder, e, now, job, f, open)):
-  match holder:
-    case None{}:
-      {==}
-    case Some{_}:
-      {==}
-
-def check_plain(ok: Bool, -next: M.Phase, job: M.Job, -f: Nat, -now: M.Folder, -open: Maybe<&2, M.Held>) ->
-    Plain(M.check(ok, next, job, f, now, open)):
-  match ok job:
-    case True{} M.Job{_, _, _, _}:
-      {==}
-    case False{} M.Job{again, _, _, _}:
-      refuse_plain(again, open, M.Changed{f, M.unlocked(now)})
-
-def stage_plain(job: M.Job, -now: M.Folder, -f: Nat, -open: Maybe<&2, M.Held>) -> Plain(M.stage(job, now, f, open)):
-  match job:
-    case M.Job{_, _, _, _}:
-      {==}
-
-def rename_plain(job: M.Job, there: Maybe<&2, M.Manifest>, -now: M.Folder, -f: Nat, -id: Nat, -open: Maybe<&2, M.Held>) ->
-    Plain(M.rename(job, there, now, f, id, open)):
-  match job there:
-    case M.Job{again, _, None{}, _} Some{_}:
-      refuse_plain(again, open, M.Changed{f, M.unlocked(now)})
-    case M.Job{_, _, None{}, _} None{}:
-      {==}
-    case M.Job{_, _, Some{_}, _} _:
-      {==}
-
-def go_plain(+w: M.World, -e: Nat, -id: Nat, ed: M.Editor) -> Plain(M.go(w, e, id, ed)):
-  match ed:
-    case M.Editor{_, M.Idle{}}:
-      {==}
-    case M.Editor{_, M.Asking{_, _}}:
-      {==}
-    case M.Editor{None{}, M.Looking{_}}:
-      {==}
-    case M.Editor{Some{+held}, M.Looking{+path}}:
-      look_again_plain(M.own(w, held, path), M.look(w, path), held, path)
-    case M.Editor{None{}, M.Placing{_}}:
-      {==}
-    case M.Editor{Some{+held}, M.Placing{M.Job{+again, +path, +version, +work}}}:
-      place_plain(M.own(w, held, path), M.Job{again, path, version, work}, held)
-    case M.Editor{+open, M.Entering{+job}}:
-      enter_plain(w, M.at(w, M.path_of(job)), job, open)
-    case M.Editor{+open, M.Locking{+job, +f}}:
-      lock_plain(M.lock_of(M.folder(w, f)), e, M.folder(w, f), job, f, open)
-    case M.Editor{+open, M.Checking{+job, +f}}:
-      check_plain(M.unchanged(w, job, f), M.Staging{job, f}, job, f, M.folder(w, f), open)
-    case M.Editor{+open, M.Staging{+job, +f}}:
-      stage_plain(job, M.folder(w, f), f, open)
-    case M.Editor{+open, M.Rechecking{+job, +f}}:
-      check_plain(M.unchanged(w, job, f), M.Renaming{job, f}, job, f, M.folder(w, f), open)
-    case M.Editor{+open, M.Renaming{+job, +f}}:
-      rename_plain(job, M.file_of(M.folder(w, f)), M.folder(w, f), f, id, open)
-
-def break_plain(-w: M.World, ed: M.Editor) -> Plain(M.break(w, ed)):
-  match ed:
-    case M.Editor{_, M.Idle{}}:
-      {==}
-    case M.Editor{_, M.Asking{_, _}}:
-      {==}
-    case M.Editor{_, M.Looking{_}}:
-      {==}
-    case M.Editor{_, M.Placing{_}}:
-      {==}
-    case M.Editor{_, M.Entering{_}}:
-      {==}
-    case M.Editor{_, M.Locking{_, _}}:
-      {==}
-    case M.Editor{_, M.Checking{_, _}}:
-      {==}
-    case M.Editor{_, M.Staging{_, _}}:
-      {==}
-    case M.Editor{_, M.Rechecking{_, _}}:
-      {==}
-    case M.Editor{_, M.Renaming{_, _}}:
-      {==}
-
-def plain_step(+w: M.World, step: M.Step, kept: {P.may_change(step) == False{} : Bool}) -> F.True_(is_plain(M.shown(w, step))):
+def not_edited(step: M.Step, -work: Nat, kept: {P.may_change(step) == False{} : Bool}, obeys: L.Obeys(M.Editing{work}, step)) -> Empty:
   match step:
-    case M.Choose{+e, +button}:
-      press_plain(w, e, button, M.editor(w, e), kept)
-    case M.Go{+e, +id}:
-      go_plain(w, e, id, M.editor(w, e))
-    case M.Break{+e}:
-      break_plain(w, M.editor(w, e))
-    case M.Crash{+e}:
-      not_one_of_these(Plain(M.crash(w, M.editor(w, e))), kept)
+    case M.Choose{_, M.Edit{_}}:
+      F.clash(True{}, kept, {==})
+    case M.Choose{_, M.Open{_}}:
+      F.clash(True{}, kept, {==})
+    case M.Crash{_}:
+      F.clash(True{}, kept, {==})
+    case M.Choose{_, M.New{_}}:
+      obeys
+    case M.Choose{_, M.Save{}}:
+      obeys
+    case M.Choose{_, M.SaveAs{_}}:
+      obeys
+    case M.Choose{_, M.Yes{}}:
+      obeys
+    case M.Choose{_, M.No{}}:
+      obeys
+    case M.Go{_, _}:
+      obeys
+    case M.Break{_}:
+      obeys
     case M.Rewrite{_, _}:
-      {==}
+      obeys
     case M.Repoint{_, _}:
+      obeys
+
+def not_opened(step: M.Step, -path: Nat, -version: M.Version, kept: {P.may_change(step) == False{} : Bool}, obeys: L.Obeys(M.Opened{path, version}, step)) -> Empty:
+  match step:
+    case M.Choose{_, M.Edit{_}}:
+      F.clash(True{}, kept, {==})
+    case M.Choose{_, M.Open{_}}:
+      F.clash(True{}, kept, {==})
+    case M.Crash{_}:
+      F.clash(True{}, kept, {==})
+    case M.Choose{_, M.New{_}}:
+      obeys
+    case M.Choose{_, M.Save{}}:
+      obeys
+    case M.Choose{_, M.SaveAs{_}}:
+      obeys
+    case M.Choose{_, M.Yes{}}:
+      obeys
+    case M.Choose{_, M.No{}}:
+      obeys
+    case M.Go{_, _}:
+      obeys
+    case M.Break{_}:
+      obeys
+    case M.Rewrite{_, _}:
+      obeys
+    case M.Repoint{_, _}:
+      obeys
+
+def not_gone(step: M.Step, kept: {P.may_change(step) == False{} : Bool}, obeys: L.Obeys(M.Gone{}, step)) -> Empty:
+  match step:
+    case M.Choose{_, M.Edit{_}}:
+      F.clash(True{}, kept, {==})
+    case M.Choose{_, M.Open{_}}:
+      F.clash(True{}, kept, {==})
+    case M.Crash{_}:
+      F.clash(True{}, kept, {==})
+    case M.Choose{_, M.New{_}}:
+      obeys
+    case M.Choose{_, M.Save{}}:
+      obeys
+    case M.Choose{_, M.SaveAs{_}}:
+      obeys
+    case M.Choose{_, M.Yes{}}:
+      obeys
+    case M.Choose{_, M.No{}}:
+      obeys
+    case M.Go{_, _}:
+      obeys
+    case M.Break{_}:
+      obeys
+    case M.Rewrite{_, _}:
+      obeys
+    case M.Repoint{_, _}:
+      obeys
+
+def same_project(screen: M.Screen, -before: Maybe<&2, M.Held>) -> P.UnlessSaved(screen, before, before):
+  match screen:
+    case M.Saved{_, _}:
+      Unit{}
+    case M.Same{}:
+      {==}
+    case M.Editing{_}:
+      {==}
+    case M.Opened{_, _}:
+      {==}
+    case M.Asks{_, _}:
+      {==}
+    case M.Saving{}:
+      {==}
+    case M.Stopped{}:
+      {==}
+    case M.Gone{}:
       {==}
 
-def project_kept(acted: Bool, screen: M.Screen, -before: Maybe<&2, M.Held>, plain: F.True_(is_plain(screen))) ->
-    P.UnlessSaved(screen, before, L.project.newer(acted, screen, before)):
-  match acted screen:
-    case _ M.Saved{_, _}:
+def project_kept(mine: Bool, screen: M.Screen, step: M.Step, -before: Maybe<&2, M.Held>,
+    kept: {P.may_change(step) == False{} : Bool}, obeys: L.Obeys(screen, step)) ->
+    P.UnlessSaved(screen, before, L.project.newer(Bool.and(mine, L.is_new(screen)), screen, before)):
+  match mine screen:
+    case False{} +screen:
+      same_project(screen, before)
+    case True{} M.Saved{_, _}:
       Unit{}
-    case +acted M.Editing{+work}:
-      Empty.absurd(P.UnlessSaved(M.Editing{work}, before, L.project.newer(acted, M.Editing{work}, before)), F.never(plain))
-    case +acted M.Opened{+path, +version}:
-      Empty.absurd(P.UnlessSaved(M.Opened{path, version}, before, L.project.newer(acted, M.Opened{path, version}, before)),
-        F.never(plain))
-    case +acted M.Gone{}:
-      Empty.absurd(P.UnlessSaved(M.Gone{}, before, L.project.newer(acted, M.Gone{}, before)), F.never(plain))
     case True{} M.Same{}:
-      {==}
-    case False{} M.Same{}:
       {==}
     case True{} M.Asks{_, _}:
       {==}
-    case False{} M.Asks{_, _}:
-      {==}
     case True{} M.Saving{}:
-      {==}
-    case False{} M.Saving{}:
       {==}
     case True{} M.Stopped{}:
       {==}
-    case False{} M.Stopped{}:
-      {==}
+    case True{} M.Editing{+work}:
+      Empty.absurd(P.UnlessSaved(M.Editing{work}, before, L.edited(before, work)), not_edited(step, work, kept, obeys))
+    case True{} M.Opened{+path, +version}:
+      Empty.absurd(P.UnlessSaved(M.Opened{path, version}, before, L.held(path, version)),
+        not_opened(step, path, version, kept, obeys))
+    case True{} M.Gone{}:
+      Empty.absurd(P.UnlessSaved(M.Gone{}, before, None{}), not_gone(step, kept, obeys))
+
+def project_kept_by(who: Maybe<&2, Nat>, +history: List<&2, M.Step>, +step: M.Step, +e: Nat,
+    kept: {P.may_change(step) == False{} : Bool}, respects: L.Respects.by(who, history, step, 0n, 0n)) ->
+    P.UnlessSaved(L.showed(step, history), L.project(history, e),
+      L.project.newer(Bool.and(L.is_them(who, e), L.is_new(L.showed(step, history))), L.showed(step, history), L.project(history, e))):
+  match who:
+    case None{}:
+      same_project(L.showed(step, history), L.project(history, e))
+    case Some{+x}:
+      (_, (_, (_, obeys))) = respects
+      project_kept(Nat.is_eq(x, e), L.showed(step, history), step, L.project(history, e), kept, obeys)
 
 law a_save_keeps_the_edits:
   for history: List<&2, M.Step>
@@ -1116,8 +1003,7 @@ law a_save_keeps_the_edits:
 
 def keeps_edits(+history: List<&2, M.Step>, +step: M.Step, +e: Nat, kept: {P.may_change(step) == False{} : Bool}) ->
     P.UnlessSaved(L.showed(step, history), L.project(history, e), L.project(step <> history, e)):
-  project_kept(L.acted(step, history, e), L.showed(step, history), L.project(history, e),
-    plain_step(M.run(history), step, kept))
+  project_kept_by(L.who(step), history, step, e, kept, L.no_unseen_work_is_replaced(history, step, 0n, 0n))
 
 def a_save_keeps_the_edits(history, step, e, kept):
   keeps_edits(history, step, e, kept)
@@ -1129,7 +1015,7 @@ law every_save_ends:
   for e: Nat
   for id: Nat
   exs steps: Nat
-  {L.saving(L.screen(L.goes_on(steps, e, id, history), e)) == False{} : Bool}
+  {P.saving(L.screen(L.goes_on(steps, e, id, history), e)) == False{} : Bool}
 
 def every_save_ends(history, e, id):
   X.ends(history, e, id)
@@ -1210,3 +1096,57 @@ def closes(+history: List<&2, M.Step>, +e: Nat, -path: Nat, -found: Maybe<&2, M.
 
 def no_closes_the_question(history, e, path, found, asks):
   closes(history, e, path, found, asks)
+
+# 8. OPEN OPENS, AND A CHANGE COUNTS, in an editor that neither saves nor asks. So the second law
+# speaks of every project that this build can open, and of the work that its user sees.
+
+law open_opens:
+  for history: List<&2, M.Step>
+  for e: Nat
+  for path: Nat
+  for f: Nat
+  for id: Nat
+  for work: Nat
+  for calm: {P.calm(L.screen(history, e)) == True{} : Bool}     # no save and no question
+  for there: {M.look(M.run(history), path) == Some{M.Version{f, M.Manifest{id, M.Project{work}}}} : Maybe<&2, M.Version>}
+  {L.showed(M.Choose{e, M.Open{path}}, history) == M.Opened{path, M.Version{f, M.Manifest{id, M.Project{work}}}} : M.Screen}
+
+def opens(+history: List<&2, M.Step>, +e: Nat, -path: Nat, -f: Nat, -id: Nat, -work: Nat,
+    calm: F.True_(P.calm(L.screen(history, e))),
+    there: {M.look(M.run(history), path) == Some{M.Version{f, M.Manifest{id, M.Project{work}}}} : Maybe<&2, M.Version>}) ->
+    {M.screen_of(M.press(M.run(history), M.editor(M.run(history), e), M.Open{path})) ==
+      M.Opened{path, M.Version{f, M.Manifest{id, M.Project{work}}}} : M.Screen}:
+  %Equal.sym(M.Editor, M.editor(M.run(history), e), M.Editor{L.project(history, e), M.Idle{}}, idle_now(history, e, calm)) :
+    {M.screen_of(M.press(M.run(history), _, M.Open{path})) == M.Opened{path, M.Version{f, M.Manifest{id, M.Project{work}}}} : M.Screen}
+  %Equal.sym(Maybe<&2, M.Version>, M.look(M.run(history), path), Some{M.Version{f, M.Manifest{id, M.Project{work}}}}, there) :
+    {M.screen_of(M.open(_, path, L.project(history, e))) == M.Opened{path, M.Version{f, M.Manifest{id, M.Project{work}}}} : M.Screen}
+  {==}
+
+def open_opens(history, e, path, f, id, work, calm, there):
+  opens(history, e, path, f, id, work, calm, there)
+
+law a_change_counts:
+  for history: List<&2, M.Step>
+  for e: Nat
+  for held: M.Held
+  for work: Nat
+  for calm: {P.calm(L.screen(history, e)) == True{} : Bool}
+  for has: {L.project(history, e) == Some{held} : Maybe<&2, M.Held>}
+  {L.showed(M.Choose{e, M.Edit{work}}, history) == M.Editing{work} : M.Screen}
+
+def edits(held: M.Held, -work: Nat) -> {M.screen_of(M.edit(Some{held}, work)) == M.Editing{work} : M.Screen}:
+  match held:
+    case M.Held{_, _, _}:
+      {==}
+
+def counts(+history: List<&2, M.Step>, +e: Nat, held: M.Held, -work: Nat, calm: F.True_(P.calm(L.screen(history, e))),
+    has: {L.project(history, e) == Some{held} : Maybe<&2, M.Held>}) ->
+    {M.screen_of(M.press(M.run(history), M.editor(M.run(history), e), M.Edit{work})) == M.Editing{work} : M.Screen}:
+  %Equal.sym(M.Editor, M.editor(M.run(history), e), M.Editor{L.project(history, e), M.Idle{}}, idle_now(history, e, calm)) :
+    {M.screen_of(M.press(M.run(history), _, M.Edit{work})) == M.Editing{work} : M.Screen}
+  %Equal.sym(Maybe<&2, M.Held>, L.project(history, e), Some{held}, has) :
+    {M.screen_of(M.edit(_, work)) == M.Editing{work} : M.Screen}
+  edits(held, work)
+
+def a_change_counts(history, e, held, work, calm, has):
+  counts(history, e, held, work, calm, has)

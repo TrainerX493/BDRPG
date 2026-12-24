@@ -8,9 +8,9 @@ import ./refute.bend as R
 def pressed() -> List<&2, M.Step>:
   M.Choose{1n, M.Save{}} <> R.start()
 
-def held() -> M.Held:
-  M.Held{1n, R.opened(), M.Project{11n}}
+def ed() -> M.Editor:
+  M.Editor{Some{M.Held{1n, R.opened(), M.Project{11n}}}, M.Idle{}}
 
 def refuted(claim: R.Law2()) -> Empty:
-  R.never_saves(pressed(), held(), 1n, 1n, Some{M.Project{11n}}, {==}, {==},
+  R.never_saves(pressed(), ed(), 1n, 1n, Some{M.Project{11n}}, {==}, {==}, {==},
     claim(R.start())(1n)(M.Save{})(1n)(1n)(Some{R.opened()})(x => R.quiet(R.start(), x, {==}))({==})({==}))
