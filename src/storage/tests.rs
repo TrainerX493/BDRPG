@@ -153,7 +153,7 @@ fn a_change_during_a_save_leaves_the_outside_file_alone() {
 fn a_file_that_appears_during_a_save_is_left_alone() {
     let dir = TestDir::new();
     let path = dir.0.join("project.json");
-    let refused = replace(&dir.0, None, || {
+    let refused = replace(&dir.0, None, |_| {
         fs::write(&path, b"outside")?;
         Ok(b"new".into())
     });
@@ -196,13 +196,13 @@ fn a_file_is_created_without_help_from_the_file_system() {
         let path = dir.0.join("project.json");
         std::os::unix::fs::symlink("nowhere", &path).unwrap();
         fail_create(errno);
-        let refused = replace(&dir.0, None, || Ok(b"new".into()));
+        let refused = replace(&dir.0, None, |_| Ok(b"new".into()));
         assert!(matches!(refused, Err(SaveError::Changed)), "a dead link");
         assert_eq!(fs::read_link(&path).unwrap(), Path::new("nowhere"));
         fs::remove_file(&path).unwrap();
 
         fail_create(errno);
-        let refused = replace(&dir.0, None, || {
+        let refused = replace(&dir.0, None, |_| {
             fs::write(&path, b"outside")?;
             Ok(b"new".into())
         });
@@ -211,7 +211,7 @@ fn a_file_is_created_without_help_from_the_file_system() {
         fs::remove_file(&path).unwrap();
 
         fail_create(errno);
-        replace(&dir.0, None, || Ok(b"new".into())).unwrap();
+        replace(&dir.0, None, |_| Ok(b"new".into())).unwrap();
         assert_eq!(fs::read(&path).unwrap(), b"new");
         assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
     }
@@ -219,7 +219,7 @@ fn a_file_is_created_without_help_from_the_file_system() {
     // Any other error is the save's own, and nothing is written.
     let dir = TestDir::new();
     fail_create(libc::EIO);
-    let failed = replace(&dir.0, None, || Ok(b"new".into()));
+    let failed = replace(&dir.0, None, |_| Ok(b"new".into()));
     assert!(
         matches!(failed, Err(SaveError::BeforeReplace(err)) if err.raw_os_error() == Some(libc::EIO))
     );
@@ -248,7 +248,7 @@ fn a_save_syncs_the_file_before_the_rename_and_the_folder_after() {
                 synced.borrow_mut().push((size, fs::read(&path).ok()));
             }
         });
-        replace(&dir.0, expected.as_ref(), || Ok(b"whole".into())).unwrap();
+        replace(&dir.0, expected.as_ref(), |_| Ok(b"whole".into())).unwrap();
         // What was synced, a file with its size or a folder, and what project.json held by then.
         let whole = Some(b"whole".to_vec());
         assert_eq!(synced.take(), [(Some(5), old), (None, whole)]);
@@ -442,7 +442,7 @@ mod two_editors {
             let old = (files == 1).then(|| {
                 Baseline::read(&folder, || Ok((File::open(&path)?, fs::read(&path)?))).unwrap()
             });
-            let refused = replace(&folder, old.as_ref(), || {
+            let refused = replace(&folder, old.as_ref(), |_| {
                 fs::rename(&folder, &moved)?;
                 Ok(b"new".into())
             });
@@ -453,5 +453,28 @@ mod two_editors {
                 assert_eq!(fs::read(moved.join("project.json")).unwrap(), b"old");
             }
         }
+    }
+
+    /// A copy that a save keeps stays in the folder it locked, even if another program moves that
+    /// folder away and back in the meantime.
+    #[test]
+    fn a_kept_copy_stays_in_the_locked_folder() {
+        let dir = TestDir::new();
+        let (folder, moved) = (dir.0.join("project"), dir.0.join("moved"));
+        fs::create_dir(&folder).unwrap();
+        let path = folder.join("project.json");
+        fs::write(&path, b"{").unwrap();
+        let old = Baseline::read(&folder, || Ok((File::open(&path)?, fs::read(&path)?))).unwrap();
+        replace(&folder, Some(&old), |locked| {
+            fs::rename(&folder, &moved)?;
+            fs::create_dir(&folder)?;
+            create_snapshot(&locked.join("copy.json"), |out| out.write_all(old.bytes()))?;
+            fs::remove_dir(&folder)?;
+            fs::rename(&moved, &folder)?;
+            Ok(b"new".into())
+        })
+        .unwrap();
+        assert_eq!(fs::read(folder.join("copy.json")).unwrap(), b"{");
+        assert_eq!(fs::read(&path).unwrap(), b"new");
     }
 }

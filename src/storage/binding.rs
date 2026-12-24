@@ -46,7 +46,7 @@ impl Binding {
                 "this file belongs to a different open project",
             )));
         }
-        let (baseline, unsynced) = replace(&self.directory, Some(&self.baseline), encode)?;
+        let (baseline, unsynced) = replace(&self.directory, Some(&self.baseline), |_| encode())?;
         self.baseline = baseline;
         Ok(SaveReport {
             kept: None,
@@ -135,7 +135,7 @@ mod platform {
     pub(crate) fn replace(
         directory: &Path,
         expected: Option<&Baseline>,
-        prepare: impl FnOnce() -> io::Result<Vec<u8>>,
+        prepare: impl FnOnce(&Path) -> io::Result<Vec<u8>>,
     ) -> Result<(Baseline, Option<io::Error>), SaveError> {
         let manifest = directory.join("project.json");
         let check = || match (fs::read(&manifest), expected) {
@@ -145,7 +145,7 @@ mod platform {
             _ => Err(SaveError::Changed),
         };
         check()?;
-        let bytes = prepare().map_err(SaveError::BeforeReplace)?;
+        let bytes = prepare(directory).map_err(SaveError::BeforeReplace)?;
         let mut refused = None;
         let unsynced = save_atomic(&manifest, |out| {
             out.write_all(&bytes)?;
@@ -162,7 +162,7 @@ mod platform {
 
 #[cfg(target_os = "linux")]
 mod platform {
-    use super::{Path, SaveError};
+    use super::{Path, PathBuf, SaveError};
     use crate::storage::NEXT_TEMP;
     use std::ffi::{CStr, CString};
     use std::fs::{self, File, TryLockError};
@@ -233,7 +233,8 @@ mod platform {
     ///
     /// 1. Open the folder and lock it. A busy folder is refused.
     /// 2. Compare it with `expected`.
-    /// 3. Run `prepare`, and stage the bytes it returns in a new, synced file beside the manifest.
+    /// 3. Run `prepare`, which can add files to the folder it is given, and stage the bytes it
+    ///    returns in a new, synced file beside the manifest.
     /// 4. Compare again.
     /// 5. Rename the new file into place, sync the folder and unlock it.
     ///
@@ -244,7 +245,7 @@ mod platform {
     pub(crate) fn replace(
         path: &Path,
         expected: Option<&Baseline>,
-        prepare: impl FnOnce() -> io::Result<Vec<u8>>,
+        prepare: impl FnOnce(&Path) -> io::Result<Vec<u8>>,
     ) -> Result<(Baseline, Option<io::Error>), SaveError> {
         let directory = open_directory(path).map_err(|err| match expected {
             Some(_) => SaveError::Changed,
@@ -276,10 +277,12 @@ mod platform {
         path: &Path,
         directory: &File,
         expected: Option<&Baseline>,
-        prepare: impl FnOnce() -> io::Result<Vec<u8>>,
+        prepare: impl FnOnce(&Path) -> io::Result<Vec<u8>>,
     ) -> Result<(File, Vec<u8>, Option<io::Error>), SaveError> {
         check(path, directory, expected)?;
-        let bytes = prepare().map_err(SaveError::BeforeReplace)?;
+        // By its handle, so that a copy stays with the file even if the folder is moved now.
+        let folder = PathBuf::from(format!("/proc/self/fd/{}", directory.as_raw_fd()));
+        let bytes = prepare(&folder).map_err(SaveError::BeforeReplace)?;
         let (staging, mut file) = Pending::create(directory).map_err(SaveError::BeforeReplace)?;
         file.write_all(&bytes).map_err(SaveError::BeforeReplace)?;
         if let Some(old) = expected {
