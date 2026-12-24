@@ -251,6 +251,7 @@ RIGHT = "    Pair({Some{M.content_of(file)} == written(press(history, e), e) : M
 EXCUSED = """        Pair({M.inside(last(history, e), folder) == Some{version} : Maybe<&2, M.Version>},
           {slipped(history, e, old) == True{} : Bool}))"""
 QUIET = "  @x: Nat -> {press(history, x) == None{} : Maybe<&2, Press>}"
+ASKED_THERE = "    case M.Asks{path, _} _:\n      {place == Some{path} : Maybe<&2, Nat>}\n"
 PUT = "M.same_version(M.Version{f, file}, version)"
 NO_EDIT = """    case Some{M.Held{path, version, _}}:
       Some{M.Held{path, version, M.Project{work}}}"""
@@ -263,7 +264,7 @@ WEAKER = {
         [("    case Some{+e}:\n      Pair(Rule(showed(step, history), history, e, folder, M.folder(M.run(step <> history), folder)),\n"
           "        Pair(Stays(M.at(M.run(history), path), M.at(M.run(step <> history), path), M.run(history)),\n"
           "          Pair(Keeps(M.kept_of(M.folder(M.run(history), folder)), M.kept_of(M.folder(M.run(step <> history), folder))),\n"
-          "            Obeys(showed(step, history), step, press(history, e), e))))", "    case Some{_}:\n      Unit")]),
+          "            Obeys(showed(step, history), step, place(its_save(step, history, e), e)))))", "    case Some{_}:\n      Unit")]),
     "Stays": ("as if an editor may take a path away from its folder",
         [("    case Some{f} now:\n      {now == Some{f} : Maybe<&2, Nat>}", "    case Some{_} _:\n      Unit")]),
     "Stays, somewhere": ("as if the path may lead to any other folder",
@@ -275,9 +276,9 @@ WEAKER = {
         [("    case None{} Some{f}:\n      {f == M.unused(w) : Nat}",
           "    case None{} Some{+f}:\n      {M.folder(w, f) == M.Folder{None{}, None{}, Nil{}} : M.Folder}")]),
     "Obeys, asks": ("as if an editor may ask by itself, about any place",
-        [("      {picked(press, e) == Some{path} : Maybe<&2, Nat>}", "      Unit")]),
-    "Obeys, asks about another": ("as if a Save As may ask about another place than its user picked",
-        [("      {path == place : Nat}", "      Unit")]),
+        [(ASKED_THERE, ASKED_THERE.replace(" _:", " M.Choose{_, _}:") + "    case M.Asks{_, _} _:\n      Unit\n")]),
+    "Obeys, asks about another": ("as if a button may lead to a question about another place",
+        [(ASKED_THERE, "    case M.Asks{_, _} M.Choose{_, _}:\n      Unit\n" + ASKED_THERE)]),
     "Obeys, opens": ("as if an editor may open a project by itself",
         [("    case M.Opened{_, _} _:\n      Empty", "    case M.Opened{_, _} _:\n      Unit")]),
     "Obeys, opens another": ("as if it may open another one than its user chose",

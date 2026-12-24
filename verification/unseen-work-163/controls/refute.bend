@@ -225,14 +225,14 @@ def uncopied(claim: Law1(), +history: List<&2, M.Step>, -file: M.Manifest, -aske
 
 # A step that shows what only its user may do.
 def obeyed(-history: List<&2, M.Step>, -e: Nat, -id: Nat, claim: L.Respects(history, M.Go{e, id}, 0n, 0n)) ->
-    L.Obeys(L.showed(M.Go{e, id}, history), M.Go{e, id}, L.press(history, e), e):
+    L.Obeys(L.showed(M.Go{e, id}, history), M.Go{e, id}, L.place(L.press(history, e), e)):
   (_, (_, (_, obeys))) = claim
   obeys
 
 def disobeys(claim: Law1(), +history: List<&2, M.Step>, +e: Nat, +id: Nat, -screen: M.Screen,
     shown: {L.showed(M.Go{e, id}, history) == screen : M.Screen},
-    no: L.Obeys(screen, M.Go{e, id}, L.press(history, e), e) -> Empty) -> Empty:
-  no(%shown : L.Obeys(_, M.Go{e, id}, L.press(history, e), e);
+    no: L.Obeys(screen, M.Go{e, id}, L.place(L.press(history, e), e)) -> Empty) -> Empty:
+  no(%shown : L.Obeys(_, M.Go{e, id}, L.place(L.press(history, e), e));
     obeyed(history, e, id, claim(history)(M.Go{e, id})(0n)(0n)))
 
 # A step that took a path or a copy away, or made a path lead to an old folder.
@@ -247,7 +247,7 @@ def folders_differ(+a: Nat, +b: Nat, no: {Nat.is_eq(a, b) == False{} : Bool}, sa
     %Equal.cong(Maybe<&2, Nat>, Nat, m => Maybe.default(&2, Nat, m, a), Some{a}, Some{b}, same) : F.True_(Nat.is_eq(a, _));
     F.eq_refl(a))
 
-def none_picked(-path: Nat, same: {None{} == Some{path} : Maybe<&2, Nat>}) -> Empty:
+def no_place(-path: Nat, same: {None{} == Some{path} : Maybe<&2, Nat>}) -> Empty:
   F.clash(True{}, Equal.cong(Maybe<&2, Nat>, Bool, m => Maybe.is_none(&2, Nat, m), None{}, Some{path}, same), {==})
 
 def old_folder(+f: Nat, +new: Nat, -keeps: Type, no: {Nat.is_eq(f, new) == False{} : Bool}, left: Pair({f == new : Nat}, keeps)) -> Empty:

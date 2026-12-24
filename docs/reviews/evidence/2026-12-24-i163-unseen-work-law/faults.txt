@@ -45,7 +45,7 @@ the copy is of what is there by then: 42 of 13942 end differently, such as
 saved, and nothing written: 5366 of 13942 end differently, such as
     1 a.S.21
       model: s p21 0 _ | 21 10 -
-      code:  s p10 and .bdrpg-save-6903-7.tmp 0 _ | 21 10 -
+      code:  s p10 and .bdrpg-save-16480-6.tmp 0 _ | 21 10 -
 a refusal whenever there is a file to replace: 5892 of 13942 end differently, such as
     1 a.S.21
       model: s p21 0 _ | 21 10 -
@@ -54,7 +54,7 @@ the lock is let go after the second look: 75 of 13942 end differently, such as
     1 a.S.21/r/b.S.22
       model: [x22]s p21 0 _ | 21 22 -
       code:  [s]s p21 0 _ | 21 22 -
-the lock is never let go: 1637 of 13942 end differently, such as
+the lock is never let go: 1638 of 13942 end differently, such as
     1 a.S.21 a.S.22
       model: s,s p22 0 _ | 22 10 -
       code:  s,x22 p21 0 _ | 22 10 -
@@ -93,7 +93,7 @@ the saved version isn't remembered: 907 of 13942 end differently, such as
 the new file is left behind: 758 of 13942 end differently, such as
     1 a.S.21/c/R.1.p.22
       model: [-]x21 p22 0 _ | 21 10 -
-      code:  [-]x21 p22 and .bdrpg-save-21233-8443.tmp 0 _ | 21 10 -
+      code:  [-]x21 p22 and .bdrpg-save-30733-8443.tmp 0 _ | 21 10 -
 Save writes the first name: 4260 of 13942 end differently, such as
     1 a.S.21
       model: s p21 0 _ | 21 10 -
@@ -110,6 +110,10 @@ a busy folder is taken for a changed one: 151 of 13942 end differently, such as
     1 a.A.2.21/l/b.A.2.22
       model: [x22]s p10 p21 _ | 21 22 -
       code:  [?0:22]s p10 p21 _ | 21 22 -
+a refused Save takes what is there now for its own, so the next Save replaces it: 190 of 13942 end differently, such as
+    1 a.S.21 b.S.22 b.S.23
+      model: s,x22,x23 p21 0 _ | 21 23 -
+      code:  s,x22,s p23 0 _ | 21 23 -
 a Save that stops loses the changes: 2489 of 13942 end differently, such as
     1 a.S.21 b.S.22
       model: s,x22 p21 0 _ | 21 22 -
@@ -130,4 +134,4 @@ Save As knows its own folder only by name: 196 of 13942 end differently, such as
     1 U.1 a.A.1.21
       model: -,s p21 0 _ | 21 10 -
       code:  -,x21 _ 0 _ | 21 10 -
-all 33 caught
+all 34 caught

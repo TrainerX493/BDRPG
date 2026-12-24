@@ -22,4 +22,4 @@ def lost() -> {M.inside(M.run(R.saves(M.Go{1n, 101n} <> asked(), 1n, M.Yes{}, 7n
   {==}
 
 def refuted(claim: R.Law1()) -> Empty:
-  R.disobeys(claim, asked(), 1n, 101n, theirs(), shown(), same => R.none_picked(4n, same))
+  R.disobeys(claim, asked(), 1n, 101n, theirs(), shown(), same => R.no_place(4n, same))

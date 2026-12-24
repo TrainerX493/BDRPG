@@ -1,6 +1,6 @@
 # Never replace unseen work (#163)
 
-**Not signed.** A Bend proof that, in a model of how BDRPG saves, no editor ever replaces a project it hasn't shown its user, takes a path away from its folder or drops a kept copy, whatever other editors, outside programs and crashes do, and that a save which nothing gets in the way of goes through. It proves nothing about the Rust code, which is [compared with the model](#the-model-and-the-real-code) on 13,942 histories instead. [UW1](laws/UW1.md) has the exact statements, what they mean and what they leave out. They need the owner's signature, and so does any change to them or to a definition they use.
+**Not signed.** A Bend proof that, in a model of how BDRPG saves, no editor ever replaces a project it hasn't shown its user, takes a path away from its folder, drops a kept copy, or opens, changes or saves a project by itself, whatever other editors, outside programs and crashes do, and that a save which nothing gets in the way of goes through. It proves nothing about the Rust code, which is [compared with the model](#the-model-and-the-real-code) on 13,942 histories instead. [UW1](laws/UW1.md) has the exact statements, what they mean and what they leave out. They need the owner's signature, and so does any change to them or to a definition they use.
 
 | File | Holds |
 | --- | --- |
@@ -8,13 +8,14 @@
 | [statements.bend](statements.bend) | What "unseen", "agreed" and "goes through" mean, and the two laws. It uses only buttons, screens and what is on disk, never a lock, a comparison or a stage of a save |
 | [facts.bend](facts.bend), [phases.bend](phases.bend), [steps.bend](steps.bend), [locks.bend](locks.bend), [history.bend](history.bend) | What stays true along every history |
 | [opens.bend](opens.bend) | No save may replace a project from an earlier version |
-| [left.bend](left.bend) | No editor moves a path or drops a copy |
+| [left.bend](left.bend) | No editor moves a path, uses an old folder for a new place, or drops a copy |
+| [obeys.bend](obeys.bend) | No editor opens or changes a project by itself, or asks about another place than its save is for |
 | [replaced.bend](replaced.bend) | The first law |
 | [free.bend](free.bend), [alone.bend](alone.bend), [healthy.bend](healthy.bend) | The second law |
 | [proof.bend](proof.bend) | Both laws, to check |
-| [supporting.bend](supporting.bend), [ends.bend](ends.bend) | [Seven results](#supporting-results) that go with the laws and aren't to be signed |
+| [supporting.bend](supporting.bend), [ends.bend](ends.bend) | [Eight results](#supporting-results) that go with the laws and aren't to be signed |
 | [examples.bend](examples.bend) | Twelve hand-worked stories, such as two editors saving at once, a crash, and a file repaired while the question was open. Then the second law, applied to each of its buttons |
-| [controls/](controls/controls.py) | 28 wrong ways of saving, each with a history that makes a law or a supporting result false, and weakened definitions that are refused |
+| [controls/](controls/controls.py) | 37 wrong ways of saving, each with a history that makes a law or a supporting result false, and weakened definitions that are refused |
 | [replay.py](replay.py) | Runs the kernel directly on the pinned books, and on two wrong proofs |
 | [answers.bend](answers.bend), [histories.txt](histories.txt) | A program that runs the model on histories, and its answers |
 
@@ -51,7 +52,7 @@ A file is its identity (device and inode) and its bytes. A version is a folder a
 
 What the model leaves out:
 
-- **Within a step.** Each look is one step. The code looks at the file in the locked folder, and then at where the path leads. In between, another program's change to the file counts as right after the look, and one to the path as right before it. Where nothing should be, the code first looks at the path too, which can only make it stop. The rename, the folder sync, the unlock and the message are one step too. A crash between them is a crash right after. Another save that finds the folder still locked is told so, which the model has as `Break`. `offer_save_as` first asks whether the path leads to the open project's own folder, and then looks at what is there. If it comes to lead there in between, the question is about the open project's own file, which the model doesn't have. Nothing is written then, and Yes checks the folder again.
+- **Within a step.** Each look is one step. The code reads a large file in pieces, so a program that changes it in place twice during the last look can make it match, although it never held those bytes at one moment. That counts as the last instant too. The code looks at the file in the locked folder, and then at where the path leads. In between, another program's change to the file counts as right after the look, and one to the path as right before it. Where nothing should be, the code first looks at the path too, which can only make it stop. The rename, the folder sync, the unlock and the message are one step too. A crash between them is a crash right after. Another save that finds the folder still locked is told so, which the model has as `Break`. `offer_save_as` first asks whether the path leads to the open project's own folder, and then looks at what is there. If it comes to lead there in between, the question is about the open project's own file, which the model doesn't have. Nothing is written then, and Yes checks the folder again.
 - **The disk.** Faults, power loss and unconfirmed syncs. `Session::create` reports an unconfirmed sync as an error although the project is there.
 - **An empty folder that a failed save made.** The code removes it again if it is still empty. For the model that is an outside program moving folders, so the first law's words about paths don't cover it.
 - **Leftover files.** The new file of a crashed save, and an outside program that changes a new file before its rename. The copies in a folder are all that were ever put there, even if someone deletes one later.
@@ -75,9 +76,9 @@ With the pinned [Bend 2.0.41 and Lean 4.34.0](../toolchains/bend-2.0.41/README.m
 
 | Entry | `--verdict` | Emitted book | Definitions | Kernel run on the book |
 | --- | --- | --- | --- | --- |
-| `proof.bend` | ALL PROOFS CHECK | `3e44173c519759644331f47860931862fce3f0d3e8b9e56388e878a310fa68b2` | 616 | ALL PROOFS CHECK |
-| `supporting.bend` | ALL PROOFS CHECK | `158154c1da43c5248ec1b5edd7dd99f859396f3dafa01a6608ecfa969c6fa2d0` | 752 | ALL PROOFS CHECK |
-| `examples.bend` | ALL PROOFS CHECK | `a1857ec73d6e74b02454ad4a27fe5d2f87d8ba3ec3f88909786c5cc88ee60442` | 671 | ALL PROOFS CHECK |
+| `proof.bend` | ALL PROOFS CHECK | `c3893808e6a5cf6a76e0059271609438baf007d7127d9cbce0dc3b8a6ba99c7f` | 616 | ALL PROOFS CHECK |
+| `supporting.bend` | ALL PROOFS CHECK | `9d862d5af98c63096369d0423a001e6f5ea6a009a430ee4bd27a8bb49a6ede60` | 752 | ALL PROOFS CHECK |
+| `examples.bend` | ALL PROOFS CHECK | `b12a6b69cadd499c858dd56349a803455f9aacd1da8a80c6e6fca509fa720da6` | 672 | ALL PROOFS CHECK |
 
 `subject.bend`, `facts.bend` and `answers.bend` also pass on their own. The other files hold parts of the proof and import the statements without their proof, so alone each says `2 TODOs found`: the two laws.
 
@@ -91,11 +92,12 @@ For every history of the model, without a signature:
 2. Screens tell the truth about the disk.
 3. A locked folder always has a running save.
 4. Save As over a project in another folder, or a file that can't be read, asks first.
-5. Only a change by its user, Open, a crash and "Saved" change the project on an editor's screen. A save that stops or asks leaves it as it was.
+5. Only a change by its user, Open, a crash and "Saved" change the project on an editor's screen. A save that stops or asks leaves it as it was. This follows from the first law, for any way of saving.
 6. Every save ends once its editor carries on alone, from whatever step it is at.
 7. No closes the question.
+8. In an editor that neither saves nor asks, Open opens a project that is there, and a change to it counts.
 
-Results 4 to 7 are about what the laws don't promise. [UW1](laws/UW1.md#what-it-leaves-out) says so.
+Results 4, 6, 7 and 8 are about what the laws don't promise. [UW1](laws/UW1.md#what-it-leaves-out) says so.
 
 ### Wrong ways of saving
 
@@ -123,12 +125,21 @@ For each of these, `controls/` changes the model and proves the law, or the supp
 | A save throws away the copies in the folder | 1 | A says Yes to replacing an unreadable file, and then saves again. The copy is gone |
 | The copy is made in the last step, if the file is still there | 1 | A says Yes to replacing an unreadable file, and another program deletes it in the last instant. No copy is left |
 | Yes may replace a project from an earlier version, without a copy | 1 | A says Yes to replacing one. Its bytes are gone |
+| A Save whose file changed opens that instead | 1 | A saves. B, who still has the version before, presses Save, and B's changes are gone |
+| It opens that, and then puts the changes back on top | 1 | The same, and B presses Save once more. A's work is gone, without a question |
+| It closes its editor | 1 | The same. B's changes are gone |
+| A change shows only a step after it was made, and a Save leaves it out | 1 | A changes the project, sees the change and saves. The file doesn't have it |
+| A Save that failed, and said so, goes on later by itself | 1 | A's Save fails, and later it saves without a button |
+| A Save As that asked goes on without an answer once nothing is there | 1 | A is asked about a project, which another program then deletes. A's work is saved there before any answer |
+| A question about one folder turns into one about another | 1 | A is asked about one project. By itself the question changes to B's, and A's Yes replaces that |
+| A Save As whose folder went away uses the open project's own folder | 1 | A says Yes for another folder, which another program then takes away. A's own project is replaced, which A meant to keep |
+| A new place gets the open project's own folder while that is empty | 1 | A picks a new place. Just then another program puts A's own file in place again. That project is replaced, which A meant to keep |
 | No second look, but a step that shows nothing | 1 | Another program rewrites the file before that step. A replaces that |
 | No lock, and another program was there too | 1 | A is about to rename. Another program writes the same version again, and then B saves. A replaces B's work |
 | Save always stops | 2 | A saves |
 | A crash keeps the lock | 2 | A crashes during a save. B can never save again |
+| An editor says by itself that it is saving, and takes no button from then on | 2 | A saves |
 | Save As over another project stops without a question | R4 | A picks a folder with another project |
-| A Save whose file changed opens that instead | R5 | A saves. B, who still has the version before, presses Save, and B's changes are gone |
 | A Save whose file changed tries again for ever | R6 | A saves. B, who still has the version before, presses Save |
 | No leaves the question open | R7 | A is asked and says No |
 
@@ -136,7 +147,19 @@ Leaving out only the first look isn't here. The second look finds all that it wo
 
 ### Weakened definitions
 
-A law can also be hollowed out by weakening a definition it uses. `controls.py BEND definitions` makes 46 such changes to `statements.bend` and 9 to `subject.bend`, one at a time, such as "any copy will do", "one outside change excuses every later save" and "crashes keep the lock". Each clause of the two laws has at least one. The unchanged proof refuses most of them, and the supporting results or the examples the rest. It prints what each would say and where it is refused. This can't catch every such change, so the files are pinned too.
+A law can also be hollowed out by weakening a definition it uses. `controls.py BEND definitions` makes 60 such changes to `statements.bend` and 10 to `subject.bend`, one at a time, such as "any copy will do", "one outside change excuses every later save" and "crashes keep the lock". Each clause of the two laws has at least one. The unchanged proof refuses most of them, and the supporting results or the examples the rest. It prints what each would say and where it is refused. This can't catch every such change, so the files are pinned too.
+
+### What the laws allow, and what they rule out
+
+Both laws also hold for two ways of saving that BDRPG doesn't use. The second review proved that, and it was proven again for the present laws. That is fine, because neither loses anything:
+
+- **`copies_once`:** no second copy of an unreadable file where the same bytes were ever kept before. The first copy has them. If another program deleted that one, the laws don't notice, as UW1 says.
+- **`earlier_with_copy`:** a Yes may replace a project from an earlier version, after keeping a copy. BDRPG refuses instead.
+
+The other way round, the laws rule out some that would be safe, and a change to one of those would need new laws:
+
+- **Look and replace in one step.** The laws are written for a save that looks first and then replaces. They ask where the path led at the step before.
+- **Saving, opening or reloading by itself,** such as autosave, or opening the project again after a crash.
 
 ### Pinned files
 
@@ -156,7 +179,7 @@ git ls-files -- . ':!README.md' ':!SOURCES.sha256' | LC_ALL=C sort | xargs sha25
 
 One in 20 runs in the system's temporary folder, and the rest in memory (`/dev/shm`) where there is one, because thousands of saves sync slowly on some disks.
 
-- **The code changes:** the test fails if one of those outcomes does. [33 faults in the real code](../../docs/reviews/evidence/2026-12-24-i163-unseen-work-law/README.md), each made alone, all fail it. Thirteen are the first six in the table above, Yes for whatever is there by then, New over a project, a plain rename, both faults of the copy, nothing written, and a Save that always stops. Others are: no first look, a copy that goes to the folder's path, a lock that is never let go, a path that leads elsewhere by now, a saved version that isn't remembered, a new file left behind, an older project taken for an unreadable one, a busy folder taken for a changed one, and a save that stops and loses the changes.
+- **The code changes:** the test fails if one of those outcomes does. [34 faults in the real code](../../docs/reviews/evidence/2026-12-24-i163-unseen-work-law/README.md), each made alone, all fail it. Thirteen are the first six in the table above, Yes for whatever is there by then, New over a project, a plain rename, both faults of the copy, nothing written, and a Save that always stops. Others are: no first look, a copy that goes to the folder's path, a lock that is never let go, a path that leads elsewhere by now, a saved version that isn't remembered, a new file left behind, an older project taken for an unreadable one, a busy folder taken for a changed one, a save that stops and loses the changes, and a refused save that takes the changed file for its own, so that the next one replaces it.
 - **The model changes:** the pinned hashes fail, and `histories.txt` has to be made again.
 
 **What it found.** At first, 21 histories ended differently. The copy of an unreadable file went to whatever folder was at the project's path by then, and not into the folder that the save had locked. That is fixed in [#352](https://github.com/TrainerX493/BDRPG/pull/352) (`d4f3d18`), and now every history agrees.
@@ -182,4 +205,5 @@ Then [pin it](#pinned-files).
 
 ## Reviews
 
-- **R1, of `f649f81`: changes required.** The first law allowed ways of saving that UW1's plain words rule out, and UW1 promised more than the laws in a few places. Since then, the law has been tightened, each wrong way of saving that the review named has a row in the table above, and UW1 says what isn't promised. This hasn't been reviewed again.
+- **R1, of `f649f81`: changes required.** The first law allowed ways of saving that UW1's plain words rule out, and UW1 promised more than the laws in a few places. The law was tightened, and each wrong way of saving that the review named got a row in the table above.
+- **R1b, of `32fe9b2`: changes required.** Both laws still allowed a refused Save to open the changed file by itself and then replace it, and a Save As to use the open project's own folder. Both are tightened since, and more of the same kind was found and closed. **These changes haven't been reviewed.**

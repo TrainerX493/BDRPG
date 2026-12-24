@@ -182,7 +182,8 @@ def agreed(screen: M.Screen, moments: List<&2, M.World>, project: Maybe<&2, M.He
     case _:
       Nil{}
 
-# What the button allows. `moments` are those since it was pressed.
+# What the button allows, at first in the place that it is for. `moments` are those since it was
+# pressed.
 def goals(press: Maybe<&2, Press>, moments: List<&2, M.World>, +e: Nat) -> List<&2, Goal>:
   match press:
     case Some{Pressed{M.Save{}, before}}:
@@ -331,32 +332,31 @@ def Keeps(-before: List<&2, M.Content>, -now: List<&2, M.Content>) -> Type:
   Exists(List<&2, M.Content>, more =>
     {now == List.append(&2, M.Content, more, before) : List<&2, M.Content>})
 
-# The place that the user picked with Save As for this save. After a Yes, it is the one that the
-# question was about.
-def asked(screen: M.Screen) -> Maybe<&2, Nat>:
-  match screen:
-    case M.Asks{path, _}:
-      Some{path}
+# The save that a step of editor `e` belongs to. A button begins its own.
+def its_save(step: M.Step, +before: List<&2, M.Step>, +e: Nat) -> Maybe<&2, Press>:
+  match step:
+    case M.Choose{_, button}:
+      Some{Pressed{button, before}}
     case _:
-      None{}
+      press(before, e)
 
-def picked(press: Maybe<&2, Press>, +e: Nat) -> Maybe<&2, Nat>:
-  match press:
-    case Some{Pressed{M.SaveAs{path}, _}}:
+# The place that a save is for.
+def place.first(goals: List<&2, Goal>) -> Maybe<&2, Nat>:
+  match goals:
+    case Nil{}:
+      None{}
+    case Con{Goal{path, _}, _}:
       Some{path}
-    case Some{Pressed{M.Yes{}, before}}:
-      asked(screen(before, e))
-    case _:
-      None{}
 
-# An editor asks only about the place that its user picked for the save that it is in. It opens or
-# changes a project only when its user does, and is gone only after a crash.
-def Obeys(shown: M.Screen, step: M.Step, press: Maybe<&2, Press>, +e: Nat) -> Type:
+def place(press: Maybe<&2, Press>, +e: Nat) -> Maybe<&2, Nat>:
+  place.first(goals(press, Nil{}, e))
+
+# An editor asks only about the place that its save is for. It opens or changes a project only
+# when its user does, and is gone only after a crash.
+def Obeys(shown: M.Screen, step: M.Step, place: Maybe<&2, Nat>) -> Type:
   match shown step:
-    case M.Asks{path, _} M.Choose{_, M.SaveAs{place}}:
-      {path == place : Nat}
     case M.Asks{path, _} _:
-      {picked(press, e) == Some{path} : Maybe<&2, Nat>}
+      {place == Some{path} : Maybe<&2, Nat>}
     case M.Opened{path, _} M.Choose{_, M.Open{wanted}}:
       {path == wanted : Nat}
     case M.Opened{_, _} _:
@@ -383,7 +383,7 @@ def Respects.by(who: Maybe<&2, Nat>, +history: List<&2, M.Step>, +step: M.Step, 
       Pair(Rule(showed(step, history), history, e, folder, M.folder(M.run(step <> history), folder)),
         Pair(Stays(M.at(M.run(history), path), M.at(M.run(step <> history), path), M.run(history)),
           Pair(Keeps(M.kept_of(M.folder(M.run(history), folder)), M.kept_of(M.folder(M.run(step <> history), folder))),
-            Obeys(showed(step, history), step, press(history, e), e))))
+            Obeys(showed(step, history), step, place(its_save(step, history, e), e)))))
 
 def Respects(+history: List<&2, M.Step>, +step: M.Step, +folder: Nat, +path: Nat) -> Type:
   Respects.by(who(step), history, step, folder, path)

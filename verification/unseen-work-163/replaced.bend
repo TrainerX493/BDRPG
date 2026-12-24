@@ -338,18 +338,18 @@ def go_rule_at(+history: List<&2, M.Step>, +e: Nat, +id: Nat, ed: M.Editor, +f: 
       go_rule(history, e, id, open, phase, f, rest, may, tame)
 
 # With the paths and the copies that it leaves alone, and the buttons that it obeys.
-def Rest(+effect: M.Effect, +w: M.World, +e: Nat, press: Maybe<&2, L.Press>, step: M.Step, +f: Nat, +path: Nat) -> Type:
+def Rest(+effect: M.Effect, +w: M.World, -e: Nat, place: Maybe<&2, Nat>, step: M.Step, +f: Nat, +path: Nat) -> Type:
   Pair(L.Stays(M.at(w, path), M.at(M.changed(w, e, effect), path), w),
-    Pair(L.Keeps(M.kept_of(M.folder(w, f)), M.kept_of(M.folder(M.changed(w, e, effect), f))), B.Obeys(effect, step, press, e)))
+    Pair(L.Keeps(M.kept_of(M.folder(w, f)), M.kept_of(M.folder(M.changed(w, e, effect), f))), B.Obeys(effect, step, place)))
 
-def both(-effect: M.Effect, -w: M.World, -e: Nat, -press: Maybe<&2, L.Press>, -step: M.Step, -f: Nat, -path: Nat,
-    left: K.Left(w, M.changed(w, e, effect), f, path), obeys: B.Obeys(effect, step, press, e)) -> Rest(effect, w, e, press, step, f, path):
+def both(-effect: M.Effect, -w: M.World, -e: Nat, -place: Maybe<&2, Nat>, -step: M.Step, -f: Nat, -path: Nat,
+    left: K.Left(w, M.changed(w, e, effect), f, path), obeys: B.Obeys(effect, step, place)) -> Rest(effect, w, e, place, step, f, path):
   (stays, keeps) = left
   (stays, (keeps, obeys))
 
-def rest(+effect: M.Effect, +w: M.World, -e: Nat, -press: Maybe<&2, L.Press>, -step: M.Step, +f: Nat, +path: Nat, leaves: K.Leaves_all(effect, w),
-    obeys: B.Obeys(effect, step, press, e)) -> Rest(effect, w, e, press, step, f, path):
-  both(effect, w, e, press, step, f, path, K.left(effect, w, e, f, path, leaves), obeys)
+def rest(+effect: M.Effect, +w: M.World, -e: Nat, -place: Maybe<&2, Nat>, -step: M.Step, +f: Nat, +path: Nat, leaves: K.Leaves_all(effect, w),
+    obeys: B.Obeys(effect, step, place)) -> Rest(effect, w, e, place, step, f, path):
+  both(effect, w, e, place, step, f, path, K.left(effect, w, e, f, path, leaves), obeys)
 
 def respects(+history: List<&2, M.Step>, +step: M.Step, +f: Nat, +path: Nat) -> L.Respects(history, step, f, path):
   match step:
@@ -362,14 +362,14 @@ def respects(+history: List<&2, M.Step>, +step: M.Step, +f: Nat, +path: Nat) -> 
       +ed = {M.editor(w, e) : M.Editor}
       (quiet_step(M.press(w, ed, button), history, e, H.phase_of(ed), f, Y.press_tame(w, e, button, ed),
           press_mum(w, button, ed)),
-        rest(M.press(w, ed, button), w, e, L.press(history, e), M.Choose{e, button}, f, path, K.press_leaves(w, button, ed), B.press_obeys(w, L.press(history, e), e, button, ed)))
+        rest(M.press(w, ed, button), w, e, L.place(Some{L.Pressed{button, history}}, e), M.Choose{e, button}, f, path, K.press_leaves(w, button, ed), B.press_obeys(w, e, button, ed, history)))
     case M.Go{+e, +id}:
       +w = {M.run(history) : M.World}
       +ed = {M.editor(w, e) : M.Editor}
       (go_rule_at(history, e, id, ed, f, L.project(history, e), Y.good(history, e), O.opens(history, e),
           Y.go_tame(w, e, id, ed, L.project(history, e), L.screen(history, e), L.press(history, e), L.since(history, e),
             L.last(history, e), y => L.slipped(history, e, y), Y.good(history, e))),
-        rest(M.go(w, e, id, ed), w, e, L.press(history, e), M.Go{e, id}, f, path, K.go_ed_leaves(w, e, id, ed),
+        rest(M.go(w, e, id, ed), w, e, L.place(L.press(history, e), e), M.Go{e, id}, f, path, K.go_ed_leaves(w, e, id, ed),
           B.go_obeys(w, e, id, ed, L.project(history, e), L.screen(history, e), L.press(history, e), L.since(history, e),
             L.last(history, e), y => L.slipped(history, e, y), Y.good(history, e))))
     case M.Break{+e}:
@@ -378,11 +378,11 @@ def respects(+history: List<&2, M.Step>, +step: M.Step, +f: Nat, +path: Nat) -> 
       (quiet_step(M.break(w, ed), history, e, H.phase_of(ed), f,
           Y.break_tame(w, e, ed, L.project(history, e), L.screen(history, e), L.press(history, e), L.since(history, e),
             L.last(history, e), y => L.slipped(history, e, y), Y.good(history, e)), break_mum(w, ed)),
-        rest(M.break(w, ed), w, e, L.press(history, e), M.Break{e}, f, path, K.break_leaves(w, ed), B.break_obeys(w, L.press(history, e), e, ed)))
+        rest(M.break(w, ed), w, e, L.place(L.press(history, e), e), M.Break{e}, f, path, K.break_leaves(w, ed), B.break_obeys(w, e, ed, L.place(L.press(history, e), e))))
     case M.Crash{+e}:
       +w = {M.run(history) : M.World}
       +ed = {M.editor(w, e) : M.Editor}
       (quiet_step(M.crash(w, ed), history, e, H.phase_of(ed), f,
           Y.crash_tame(w, e, ed, L.project(history, e), L.screen(history, e), L.press(history, e), L.since(history, e),
             L.last(history, e), y => L.slipped(history, e, y), Y.good(history, e)), crash_mum(w, ed)),
-        rest(M.crash(w, ed), w, e, L.press(history, e), M.Crash{e}, f, path, K.crash_leaves(w, ed), B.crash_obeys(w, L.press(history, e), e, ed)))
+        rest(M.crash(w, ed), w, e, L.place(L.press(history, e), e), M.Crash{e}, f, path, K.crash_leaves(w, ed), B.crash_obeys(w, e, ed, L.place(L.press(history, e), e))))

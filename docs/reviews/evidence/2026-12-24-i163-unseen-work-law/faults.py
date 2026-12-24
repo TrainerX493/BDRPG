@@ -68,6 +68,16 @@ FAULTS = {
     "an older project is taken for an unreadable one": (P, "if version < PROJECT_VERSION =>\n            {", "if version < PROJECT_VERSION && false =>\n            {"),
     "an unreadable file is taken for a project": (P, "Err(problem) => Ok(Self::Unreadable(\n                baseline,\n                UnreadableManifest { path, problem },\n            )),", "Err(problem) => {\n                let _ = (path, problem);\n                Ok(Self::Project(baseline))\n            }"),
     "a busy folder is taken for a changed one": (B, BUSY, "            match err {\n                TryLockError::Error(err) => SaveError::BeforeReplace(err),\n                TryLockError::WouldBlock => SaveError::Changed,\n            }\n"),
+    "a refused Save takes what is there now for its own, so the next Save replaces it": (B, "let (baseline, unsynced) = replace(&self.directory, Some(&self.baseline), |_| encode())?;", """let (baseline, unsynced) = match replace(&self.directory, Some(&self.baseline), |_| encode()) {
+            Err(SaveError::Changed) => {
+                let path = self.directory.join("project.json");
+                if let Ok(now) = Baseline::read(&self.directory, || Ok((std::fs::File::open(&path)?, std::fs::read(&path)?))) {
+                    self.baseline = now;
+                }
+                return Err(SaveError::Changed);
+            }
+            done => done?,
+        };"""),
     "a Save that stops loses the changes": (L, "self.project.save_bound(&mut self.binding)?;", """self.project.save_bound(&mut self.binding).inspect_err(|_| {
             self.project.rename_map(self.map, "Map 1".into());
         })?;"""),

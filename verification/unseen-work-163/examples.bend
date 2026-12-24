@@ -90,6 +90,11 @@ def third() -> List<&2, M.Step>:
 def it_asks() -> Pair(Shows(third(), 3n, M.Asks{1n, Some{project(1n, 100n, 10n)}}), Holds(third(), 1n, project(1n, 100n, 10n))):
   ({==}, {==})
 
+# While it asks, no save goes on. Yes begins one, for the place that the question is about.
+def it_waits() -> Pair({L.press(third(), 3n) == None{} : Maybe<&2, L.Press>},
+    {L.place(L.press(M.Choose{3n, M.Yes{}} <> third(), 3n), 3n) == Some{1n} : Maybe<&2, Nat>}):
+  ({==}, {==})
+
 # Yes replaces it, in seven steps: Save As first checks whether this is its own folder.
 def agreed() -> List<&2, M.Step>:
   saves(third(), 3n, M.Yes{}, 7n, 104n)
