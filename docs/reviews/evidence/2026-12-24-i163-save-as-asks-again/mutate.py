@@ -9,7 +9,7 @@ L, D = "crates/editor-model/src/lib.rs", "desktop/src/dialogs.rs"
 MUTATIONS = {
     "K1 no save takes the lock (the second gap)": (B, "directory.try_lock().map_err(", "Ok::<(), TryLockError>(()).map_err("),
     "K2 the lock is never released": (B, "let _ = directory.unlock();", ""),
-    "K3 a changed folder is noticed only after the copy is kept": (B, "check(path, directory, expected)?;\n        let bytes = prepare()", "let bytes = prepare()"),
+    "K3 a changed folder is noticed only after the copy is kept": (B, "check(path, directory, expected)?;\n        // By its handle", "// By its handle"),
     "K4 no second comparison": (B, "sync(&file).map_err(SaveError::BeforeReplace)?;\n        check(path, directory, expected)?;", "sync(&file).map_err(SaveError::BeforeReplace)?;"),
     "K5 a file that appeared is replaced": (B, "Ok(_) => false,\n                Err(err) if", "Ok(_) => true,\n                Err(err) if"),
     "K6 another file with the same bytes is replaced": (B, [
@@ -38,6 +38,7 @@ MUTATIONS = {
         ("        sync(&file).map_err(SaveError::BeforeReplace)?;\n", ""),
         ("Ok((file, bytes, sync(directory).err()))", "sync(&file).map_err(SaveError::BeforeReplace)?;\n        Ok((file, bytes, sync(directory).err()))"),
     ]),
+    "K26 the kept copy follows the folder's path": (B, 'PathBuf::from(format!("/proc/self/fd/{}", directory.as_raw_fd()))', "PathBuf::from(path)"),
     "M1 New takes whatever is there": (L, "project.save_as(directory, Found::Nothing);", "project.save_as(directory, Found::look(directory).unwrap_or(Found::Nothing));"),
     "D1 the press agrees to whatever is there by then": (D, "Some(Choice::Accept) if !unread => save_as(editor, directory, found),", "Some(Choice::Accept) if !unread => {\n                    let found = Found::look(&directory).unwrap_or(found);\n                    save_as(editor, directory, found)\n                }"),
     "D2 a change ends in the open project's own warning": (D, "Err(SaveError::Changed) => offer_save_as(editor, directory, true),", "Err(SaveError::Changed) => warn_changed(editor),"),
