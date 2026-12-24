@@ -4388,7 +4388,7 @@ mod tests {
     fn long_map_names_leave_status_and_warnings_visible() {
         let name = "Gallery".repeat(40);
         let message = format!(
-            "Could not save, so nothing changed: {}",
+            "Could not save: {}. No project was replaced, and your edits are still open",
             "folder/".repeat(40)
         );
         let warning = "Elevation -3276.8 is read-only (edit -1.2 to 1.2)";

@@ -745,6 +745,39 @@ fn save_as_to_a_busy_folder_says_so_and_can_be_tried_again() {
     }
 }
 
+/// A copy of an unreadable file can stay behind, so such a refusal doesn't say that nothing changed.
+#[test]
+fn a_refused_save_as_says_that_a_copy_may_be_left() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(editor(root.path()));
+    let own = h.state().session.directory().to_path_buf();
+    choose_save_as(&mut h, &root.path().join("missing/new"));
+    assert!(h.query_by_label("Save project as").is_some());
+    h.get_by_label(
+        "Could not save: No such file or directory (os error 2). No project was replaced, and your \
+         edits are still open",
+    );
+    click(&mut h, "Cancel");
+
+    let target = root.path().join("damaged");
+    // A folder has the copy's name, so there can be no copy.
+    fs::create_dir_all(target.join("project.unreadable-1.json")).unwrap();
+    fs::write(target.join("project.json"), b"not a project").unwrap();
+    choose_save_as(&mut h, &target);
+    click(&mut h, "Keep a copy and save");
+    assert!(h.query_by_label("Save project as").is_some());
+    h.get_by_label(
+        "Could not save: select a regular project file as the save destination. No project was \
+         replaced, and your edits are still open. A copy of the old file may be left in the folder",
+    );
+    assert_eq!(
+        fs::read(target.join("project.json")).unwrap(),
+        b"not a project"
+    );
+    assert_eq!(h.state().session.directory(), own);
+    assert!(h.state().session.unsaved());
+}
+
 /// The typed folder question, at 60 frames a second.
 fn folder_question(root: &Path, target: &Path) -> Harness<'static, Editor> {
     let mut h = Harness::builder()
@@ -838,7 +871,7 @@ fn a_double_click_does_not_close_the_question_that_it_brings_up() {
     // Click Save, and return where that was.
     let save = |h: &mut Harness<'_, Editor>| {
         let busy = SaveError::BeforeReplace(std::io::ErrorKind::WouldBlock.into());
-        refuse_save_as(h.state_mut(), target.clone(), busy);
+        refuse_save_as(h.state_mut(), target.clone(), busy, false);
         h.run();
         let pos = button_rect(h, "Save").center();
         click_at(h, pos, 1);

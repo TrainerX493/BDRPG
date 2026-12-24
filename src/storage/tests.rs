@@ -262,7 +262,8 @@ fn a_copy_that_does_not_sync_stops_the_save() {
     use crate::project::{Found, Project};
     use std::cell::Cell;
     use std::rc::Rc;
-    for failing in [1, 2] {
+    // A copy that isn't on the disk goes again. One whose folder isn't stays, whole.
+    for (failing, left) in [(1, None), (2, Some(b"{".to_vec()))] {
         let dir = TestDir::new();
         let path = dir.0.join("project.json");
         fs::write(&path, b"{").unwrap();
@@ -285,6 +286,10 @@ fn a_copy_that_does_not_sync_stops_the_save() {
         );
         assert_eq!(syncs.get(), failing, "nothing follows");
         assert_eq!(fs::read(&path).unwrap(), b"{");
+        let files = 1 + usize::from(left.is_some());
+        assert_eq!(fs::read_dir(&dir.0).unwrap().count(), files);
+        let copy = dir.0.join("project.unreadable-1.json");
+        assert_eq!(fs::read(copy).ok(), left);
     }
 }
 

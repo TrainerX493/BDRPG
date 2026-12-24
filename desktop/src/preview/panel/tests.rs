@@ -584,7 +584,8 @@ fn a_refused_reload_gives_way_in_a_crowded_status_bar() {
     assert_eq!(painted(&h, refusal), (refusal.to_owned(), warn));
 
     // With a read-only elevation and an editor message as well, the reason gives way first.
-    let message = "Could not save, so nothing changed: the folder is read-only";
+    let message = "Could not save: the folder is read-only. No project was replaced, and your \
+                   edits are still open";
     let warning = "Elevation -3276.8 is read-only (edit -1.2 to 1.2)";
     h.state_mut().session.elevation = Elevation::from_level(i16::MIN);
     h.state_mut().message = Some(message.into());
