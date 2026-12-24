@@ -97,6 +97,15 @@ cases are now built from literal heights and saved and reopened, because the
 current reader refuses the saved #288 fixture. No Bend model, law, lock or
 historical receipt changed, and no signed scope grew.
 
+## Addendum: height on ramps and steps (2026-12-23)
+
+The "Smooth ramps and side landings" and "Mixed ramp / Step" rows above list single fixtures for where the body rests.
+[The generated comparison](I162-HIGHEST-SUPPORT.md) adds the approved rule itself: the body base is the highest point of
+the two floors under its footprint. On 8,000 generated layouts the compiled ramps, standing heights, every straight piece
+of both routes (apart from a millionth at each end) and the verdicts match that rule, worked out from the authored heights and Smooth uphill choices. It
+covers unstacked floors in open space. Obstacles over a ramp keep their own fixtures above, and none of this is a proof
+or a Rust/Bend correspondence.
+
 ## 1. Topology and committed steps
 
 [The compiler][compile] takes authored Tile Space IDs and cells and publishes
