@@ -6,7 +6,7 @@ import ./phases.bend as P
 
 # What the refutations share. controls.py puts this beside a broken subject.bend.
 
-# The two laws as plain claims, and then three of the supporting results. law_is.bend checks that
+# The two laws as plain claims, and then four of the supporting results. law_is.bend checks that
 # these are what they say.
 def Law1() -> Type:
   @history: List<&2, M.Step> -> @step: M.Step -> @folder: Nat -> @path: Nat -> L.Respects(history, step, folder, path)
@@ -33,6 +33,11 @@ def KeepsEdits() -> Type:
 def Ends() -> Type:
   @history: List<&2, M.Step> -> @e: Nat -> @id: Nat ->
     Exists(Nat, steps => {L.saving(L.screen(L.goes_on(steps, e, id, history), e)) == False{} : Bool})
+
+def NoCloses() -> Type:
+  @history: List<&2, M.Step> -> @e: Nat -> @path: Nat -> @found: Maybe<&2, M.Version> ->
+    {L.screen(history, e) == M.Asks{path, found} : M.Screen} ->
+    {L.showed(M.Choose{e, M.No{}}, history) == M.Stopped{} : M.Screen}
 
 def tell(steps: List<&2, M.Step>, history: List<&2, M.Step>) -> List<&2, M.Step>:
   match steps:

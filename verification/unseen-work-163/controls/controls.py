@@ -143,6 +143,9 @@ def check(ok: Bool, next: Phase, job: Job, +f: Nat, +now: Folder,"""),
         [(CHECKED, "    case False{} Job{None{}, +path, expect, work}:\n"
           "      Effect{Editor{project, Entering{Job{None{}, path, expect, work}}}, Changed{f, unlocked(now)}, Saving{}}\n"
           + CHECKED)]),
+    "no_does_nothing": ("result 7", "No leaves the question open",
+        [("    case No{} project:\n      stop(project, Untouched{})\n",
+          "    case No{} project:\n      nothing(Editor{project, Asking{path, found}})\n")]),
 }
 
 
@@ -351,7 +354,7 @@ def main():
     with tempfile.TemporaryDirectory() as scratch:
         if part != "definitions":
             good, out = check(bend, fill(scratch, [*package, HERE / "refute.bend", HERE / "law_is.bend"], {}), "law_is")
-            report("law_is", good, "the refuted claims are the two laws and three of the results (law_is)", out)
+            report("law_is", good, "the refuted claims are the two laws and four of the results (law_is)", out)
             flags = ["--verdict"] if part == "verdict" else []
             for name, (law, what, edits) in CASES.items():
                 broken, out = refutes(bend, scratch, name, edited(subject, edits), statements, *flags)

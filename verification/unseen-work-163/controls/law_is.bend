@@ -5,7 +5,7 @@ import ./proof.bend as P
 import ./supporting.bend as S
 import ./refute.bend as R
 
-# The claims that the refutations refute are the two laws and three of the supporting results: each
+# The claims that the refutations refute are the two laws and four of the supporting results: each
 # of those gives its claim.
 
 def law_1() -> R.Law1():
@@ -24,3 +24,6 @@ def result_5() -> R.KeepsEdits():
 
 def result_6() -> R.Ends():
   history => e => id => S.every_save_ends(history, e, id)
+
+def result_7() -> R.NoCloses():
+  history => e => path => found => asks => S.no_closes_the_question(history, e, path, found, asks)

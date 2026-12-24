@@ -20,15 +20,15 @@ BEND = "35aed5ddaea34dafe308a1d8a4e8afef00707719d8a5faff3a0fcc293507e028"
 BASE = "bf00428ba6320fc92de5db11d2c2efd59ebbea8716b0ff8406b19e6f0a97676a"
 # entry: (SHA-256 of its emitted book, number of definitions in it)
 BOOKS = {
-    "proof": ("83766163278093a8172361d4e21e43409510fbcc23ddac728885c870949887d4", 464),
-    "supporting": ("e87939f7f336df860b720f86a5239b11713394f37081fd32a82b5d5d2c23fffd", 536),
-    "examples": ("7ce2c8432ae268f2940e07468ca913e8b8751fa59fc777cdd547d85d199b89ac", 505),
+    "proof": ("b638f804ad6bf113735b8955db246615c94c2001e0dc86e66cfb69c5b8a8f090", 572),
+    "supporting": ("ce2370e390f0917b586d3d43861148e62bb20a3c3099c89a79d1e8fe6da8166e", 715),
+    "examples": ("34875b718882f68b2fd5b5c344f66089a6b7ffcf9d04de92fe9d0c3e94d02873", 626),
 }
 # Wrong proofs with the right kinds of arguments. law: (its own proof, what replaces it)
 WRONG = {
     # The first law, from its proof for the next folder.
     "statements_3a_no__unseen__work__is__replaced": (
-        "(replaced_3a_respects +x0 +x1 +x2)", "(replaced_3a_respects +x0 +x1 +(.Succ, (x2, ())))"),
+        "(replaced_3a_respects +x0 +x1 +x2 +x3)", "(replaced_3a_respects +x0 +x1 +(.Succ, (x2, ())) +x3)"),
     # The second law, with the editor and the new file's number swapped.
     "statements_3a_a__healthy__save__goes__through": (
         "(healthy_3a_through +x0 +x1 +x2 +x3 -x4", "(healthy_3a_through +x0 +x3 +x2 +x1 -x4"),

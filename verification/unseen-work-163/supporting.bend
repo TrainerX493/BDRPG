@@ -1133,3 +1133,80 @@ law every_save_ends:
 
 def every_save_ends(history, e, id):
   X.ends(history, e, id)
+
+# 7. NO CLOSES THE QUESTION. It says that nothing was saved, and by result 5 the work stays.
+
+def asking(screen: M.Screen) -> Bool:
+  match screen:
+    case M.Asks{_, _}:
+      True{}
+    case _:
+      False{}
+
+def not_asking(-claim: Type, -screen: M.Screen, -now: M.Screen, -path: Nat, -found: Maybe<&2, M.Version>,
+    asks: {screen == M.Asks{path, found} : M.Screen}, shows: {screen == now : M.Screen}, no: {asking(now) == False{} : Bool}) -> claim:
+  Empty.absurd(claim, F.clash(asking(now), no, %shows : F.True_(asking(_));
+    %Equal.sym(M.Screen, screen, M.Asks{path, found}, asks) : F.True_(asking(_));
+    {==}))
+
+def Closes(-w: M.World, -ed: M.Editor) -> Data:
+  {M.screen_of(M.press(w, ed, M.No{})) == M.Stopped{} : M.Screen}
+
+def ed_closes(-w: M.World, ed: M.Editor, -project: Maybe<&2, M.Held>, -screen: M.Screen, -press: Maybe<&2, L.Press>,
+    -moments: List<&2, M.World>, -e: Nat, -last: M.World, -slipped: @x: M.Version -> Bool, -path: Nat,
+    -found: Maybe<&2, M.Version>, ok: P.Fits(ed, project, screen, press, moments, w, e, last, slipped),
+    asks: {screen == M.Asks{path, found} : M.Screen}) -> Closes(w, ed):
+  match ed:
+    case M.Editor{+open, M.Idle{}}:
+      (_, calm) = ok
+      Empty.absurd(Closes(w, M.Editor{open, M.Idle{}}), F.never(%asks : F.True_(P.calm(_)); calm))
+    case M.Editor{_, M.Asking{_, _}}:
+      {==}
+    case M.Editor{+open, M.Looking{+a}}:
+      (_, rest) = ok
+      (shows, _) = rest
+      not_asking(Closes(w, M.Editor{open, M.Looking{a}}), screen, M.Saving{}, path, found, asks, shows, {==})
+    case M.Editor{+open, M.Placing{+a}}:
+      (_, rest) = ok
+      (shows, _) = rest
+      not_asking(Closes(w, M.Editor{open, M.Placing{a}}), screen, M.Saving{}, path, found, asks, shows, {==})
+    case M.Editor{+open, M.Entering{+a}}:
+      (_, rest) = ok
+      (shows, _) = rest
+      not_asking(Closes(w, M.Editor{open, M.Entering{a}}), screen, M.Saving{}, path, found, asks, shows, {==})
+    case M.Editor{+open, M.Locking{+a, +b}}:
+      (_, rest) = ok
+      (shows, _) = rest
+      not_asking(Closes(w, M.Editor{open, M.Locking{a, b}}), screen, M.Saving{}, path, found, asks, shows, {==})
+    case M.Editor{+open, M.Checking{+a, +b}}:
+      (_, rest) = ok
+      (shows, _) = rest
+      not_asking(Closes(w, M.Editor{open, M.Checking{a, b}}), screen, M.Saving{}, path, found, asks, shows, {==})
+    case M.Editor{+open, M.Staging{+a, +b}}:
+      (_, rest) = ok
+      (shows, _) = rest
+      not_asking(Closes(w, M.Editor{open, M.Staging{a, b}}), screen, M.Saving{}, path, found, asks, shows, {==})
+    case M.Editor{+open, M.Rechecking{+a, +b}}:
+      (_, rest) = ok
+      (shows, _) = rest
+      not_asking(Closes(w, M.Editor{open, M.Rechecking{a, b}}), screen, M.Saving{}, path, found, asks, shows, {==})
+    case M.Editor{+open, M.Renaming{+a, +b}}:
+      (_, rest) = ok
+      (shows, _) = rest
+      not_asking(Closes(w, M.Editor{open, M.Renaming{a, b}}), screen, M.Saving{}, path, found, asks, shows, {==})
+
+law no_closes_the_question:
+  for history: List<&2, M.Step>
+  for e: Nat
+  for path: Nat
+  for found: Maybe<&2, M.Version>
+  for asks: {L.screen(history, e) == M.Asks{path, found} : M.Screen}
+  {L.showed(M.Choose{e, M.No{}}, history) == M.Stopped{} : M.Screen}
+
+def closes(+history: List<&2, M.Step>, +e: Nat, -path: Nat, -found: Maybe<&2, M.Version>,
+    asks: {L.screen(history, e) == M.Asks{path, found} : M.Screen}) -> Closes(M.run(history), M.editor(M.run(history), e)):
+  ed_closes(M.run(history), M.editor(M.run(history), e), L.project(history, e), L.screen(history, e), L.press(history, e),
+    L.since(history, e), e, L.last(history, e), z => L.slipped(history, e, z), path, found, Y.good(history, e), asks)
+
+def no_closes_the_question(history, e, path, found, asks):
+  closes(history, e, path, found, asks)

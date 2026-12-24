@@ -2,8 +2,9 @@ import Base
 import ./subject.bend as M
 
 # What the laws mean. Nothing here mentions a lock or a stage of a save. It only uses which
-# buttons were pressed, what each editor showed on its screen, and what the disk holds. A history is a list of steps, latest first, by any number of editors and outside
-# programs in any order. `step <> before` is one more step after `before`.
+# buttons were pressed, what each editor showed on its screen, and what the disk holds. A history
+# is a list of steps, latest first, by any number of editors and outside programs in any order.
+# `step <> before` is one more step after `before`.
 
 # The editor that takes a step. An outside program's step has none.
 def who(step: M.Step) -> Maybe<&2, Nat>:
@@ -122,7 +123,7 @@ def written(press: Maybe<&2, Press>, +e: Nat) -> Maybe<&2, M.Content>:
     case Some{Pressed{_, before}}:
       work_of(project(before, e))
 
-# The world at every moment since editor `e` pressed its button, latest first.
+# Whether the step is a button that did something.
 def presses(acted: Bool, step: M.Step) -> Bool:
   match acted step:
     case True{} M.Choose{_, _}:
@@ -130,6 +131,7 @@ def presses(acted: Bool, step: M.Step) -> Bool:
     case _ _:
       False{}
 
+# The world at every moment since editor `e` pressed its button, latest first.
 def since(history: List<&2, M.Step>, +e: Nat) -> List<&2, M.World>:
   match history:
     case Nil{}:
@@ -189,8 +191,8 @@ def goals(press: Maybe<&2, Press>, moments: List<&2, M.World>, +e: Nat) -> List<
     case _:
       Nil{}
 
-# Whether this is a step of editor `e`, even one that shows nothing new. Only a button that it
-# doesn't take is none.
+# Every step of an editor counts, also one that shows nothing new. Only a button that it doesn't
+# take is none.
 def counts(step: M.Step, screen: M.Screen) -> Bool:
   match step:
     case M.Choose{_, _}:
@@ -209,7 +211,7 @@ def last(history: List<&2, M.Step>, +e: Nat) -> M.World:
     case Con{+step, +before}:
       Bool.pick(M.World, stepped(step, before, e), M.run(step <> before), last(before, e))
 
-# Whether an outside program put exactly this version in its folder after that step.
+# Whether the step is an outside program that puts exactly this version in its folder.
 def puts(step: M.Step, version: M.Version) -> Bool:
   match step:
     case M.Rewrite{f, Some{file}}:
@@ -217,6 +219,7 @@ def puts(step: M.Step, version: M.Version) -> Bool:
     case _:
       False{}
 
+# Whether one did so after the latest step of editor `e`.
 def slipped(history: List<&2, M.Step>, +e: Nat, +version: M.Version) -> Bool:
   match history:
     case Nil{}:
