@@ -181,7 +181,7 @@ fn join(mut parts: Vec<String>) -> Option<String> {
 pub struct ClipFloor {
     pub x: i64,
     pub z: i64,
-    /// Tenths of a level above the elevation the copy was made from.
+    /// Tenths of a level above the lowest copied floor or side.
     pub rise: i32,
     pub smooth_uphill: bool,
 }
@@ -376,7 +376,7 @@ impl Clipboard {
         self.portals.len()
     }
 
-    /// What the copy could not carry.
+    /// What the copy did not take with it.
     pub fn left_out(&self) -> LeftOut {
         self.left_out
     }
@@ -560,19 +560,15 @@ impl Clipboard {
                 },
             ));
         }
-        // Never bind a portal to a pre-existing destination floor. The new-floor map
-        // contains only the exact floors this placement will create.
+        // Without a problem every copied floor was placed, and a portal's ends are copied floors.
         if problems.is_empty() {
-            let resolve = |endpoint: ClipEndpoint| {
-                cell_at(origin, (endpoint.x, endpoint.z), level, endpoint.rise)
+            let resolve = |end: ClipEndpoint| {
+                cell_at(origin, (end.x, end.z), level, end.rise)
                     .and_then(|cell| placed.get(&cell).copied())
+                    .expect("a copied portal joins copied floors")
             };
             let mut next_transition = map.next_transition_id().map(|id| id.0);
             for portal in &self.portals {
-                let (Some(from), Some(to)) = (resolve(portal.from), resolve(portal.to)) else {
-                    problems.push(Problem::MissingPortalEndpoint);
-                    break;
-                };
                 let Some(id) = next_transition else {
                     problems.push(Problem::IdExhausted);
                     break;
@@ -580,8 +576,8 @@ impl Clipboard {
                 next_transition = id.checked_add(1);
                 edits.push(Edit::AddTransition(Transition {
                     id: TransitionId(id),
-                    from,
-                    to,
+                    from: resolve(portal.from),
+                    to: resolve(portal.to),
                     kind: TransitionKind::Portal,
                 }));
             }
@@ -644,8 +640,6 @@ pub enum Problem {
     EdgeOccupied(Edge),
     /// A copied side with no floor on either side at its height.
     NoFloor(Edge),
-    /// A copied portal cannot resolve both endpoints to newly placed floors.
-    MissingPortalEndpoint,
     NotEditable(Cell),
     OutOfRange,
     IdExhausted,
@@ -661,9 +655,6 @@ impl std::fmt::Display for Problem {
             ),
             Self::EdgeOccupied(_) => f.write_str("a different wall, door or opening is in the way"),
             Self::NoFloor(_) => f.write_str("a copied side would have no floor next to it"),
-            Self::MissingPortalEndpoint => {
-                f.write_str("a copied portal would have no newly placed floor at one end")
-            }
             Self::NotEditable(cell) => write!(
                 f,
                 "elevation {} is outside the editable elevations",

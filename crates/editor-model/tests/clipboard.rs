@@ -49,6 +49,15 @@ fn dungeon(cells: &[Cell], more: &[Edit]) -> Dungeon {
     Dungeon::default().edited(&edits).unwrap()
 }
 
+fn portal(id: u64, from: u64, to: u64) -> Edit {
+    Edit::AddTransition(Transition {
+        id: TransitionId(id),
+        from: NodeId(from),
+        to: NodeId(to),
+        kind: TransitionKind::Portal,
+    })
+}
+
 /// A saved one-map project with floors at the given cells, IDs from 1.
 fn session(dir: &TestDir, cells: &[Cell], more: &[Edit]) -> Session {
     let mut project = Project::default();
@@ -438,14 +447,6 @@ fn a_copy_leaves_out_portals_surfaces_anchors_and_the_start() {
 fn copy_directed_internal_portals_with_fresh_ids_and_atomic_history() {
     let dir = TestDir::new();
     let path = dir.0.join("project");
-    let portal = |id, from, to| {
-        Edit::AddTransition(Transition {
-            id: TransitionId(id),
-            from: NodeId(from),
-            to: NodeId(to),
-            kind: TransitionKind::Portal,
-        })
-    };
     let source = dungeon(
         &[cell(0, 0, 0), cell(2, 1, 10), cell(9, 9, 0)],
         &[portal(7, 2, 1), portal(8, 1, 3)],
@@ -551,15 +552,40 @@ fn copy_directed_internal_portals_with_fresh_ids_and_atomic_history() {
 }
 
 #[test]
-fn every_copied_portal_keeps_its_own_ends_and_gets_its_own_id() {
-    let portal = |id, from, to| {
-        Edit::AddTransition(Transition {
-            id: TransitionId(id),
-            from: NodeId(from),
-            to: NodeId(to),
-            kind: TransitionKind::Portal,
-        })
+fn one_turn_or_one_mirror_moves_a_portal_without_reversing_it() {
+    // From the east floor to the west one, which is also one row down and one level up.
+    let copy = copy_all(&dungeon(
+        &[cell(2, 0, 0), cell(0, 1, 10)],
+        &[portal(1, 1, 2)],
+    ));
+    for (moved, from, to) in [
+        (copy.rotated_clockwise(), cell(1, 2, 0), cell(0, 0, 10)),
+        (copy.mirrored(), cell(0, 0, 0), cell(2, 1, 10)),
+    ] {
+        let map = Dungeon::default()
+            .edited(moved.place(&Dungeon::default(), (0, 0), tenths(0)).edits())
+            .unwrap();
+        let landed = map.transitions()[&TransitionId(1)];
+        assert_eq!(
+            (map.at(from), map.at(to)),
+            (Some(landed.from), Some(landed.to))
+        );
+    }
+}
+
+#[test]
+fn copies_of_the_same_portals_are_equal_whatever_their_ids() {
+    let copy = |first, second| {
+        copy_all(&dungeon(
+            &[cell(0, 0, 0), cell(1, 0, 0)],
+            &[portal(first, 1, 2), portal(second, 2, 1)],
+        ))
     };
+    assert_eq!(copy(1, 2), copy(2, 1));
+}
+
+#[test]
+fn every_copied_portal_keeps_its_own_ends_and_gets_its_own_id() {
     // Both ways between two heights of one cell, twice along the floor, and to itself.
     let source = dungeon(
         &[cell(0, 0, 0), cell(0, 0, 10), cell(1, 0, 0)],
@@ -603,16 +629,8 @@ fn every_copied_portal_keeps_its_own_ends_and_gets_its_own_id() {
 
 #[test]
 fn a_portal_copy_refuses_placement_without_a_fresh_transition_id() {
-    let portal = |id| {
-        Edit::AddTransition(Transition {
-            id: TransitionId(id),
-            from: NodeId(1),
-            to: NodeId(2),
-            kind: TransitionKind::Portal,
-        })
-    };
-    let source = dungeon(&[cell(0, 0, 0), cell(1, 0, 0)], &[portal(1)]);
-    let destination = dungeon(&[cell(20, 0, 0), cell(21, 0, 0)], &[portal(u64::MAX)]);
+    let source = dungeon(&[cell(0, 0, 0), cell(1, 0, 0)], &[portal(1, 1, 2)]);
+    let destination = dungeon(&[cell(20, 0, 0), cell(21, 0, 0)], &[portal(u64::MAX, 1, 2)]);
     let copy = Clipboard::copy(&source, &everything((0, 0), (1, 0)), tenths(0)).unwrap();
     let placement = copy.place(&destination, (3, 0), tenths(0));
     assert!(!placement.valid());
