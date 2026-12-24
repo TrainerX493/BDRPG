@@ -298,6 +298,33 @@ fn a_save_syncs_the_file_before_the_rename_and_the_folder_after() {
     }
 }
 
+/// Another program writes the file while the new one is being synced. The last check comes after
+/// that, so it finds this, even where the rename can't refuse an existing file.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_change_while_the_new_file_is_synced_is_noticed() {
+    use binding::hooks::{fail_create, on_sync};
+    for old in [None, Some("old")] {
+        let dir = TestDir::new();
+        let path = dir.0.join("project.json");
+        let expected = old.map(|bytes| {
+            fs::write(&path, bytes).unwrap();
+            Baseline::read(&dir.0, || Ok((File::open(&path)?, bytes.into()))).unwrap()
+        });
+        on_sync({
+            let path = path.clone();
+            move |_| fs::write(&path, "outside")
+        });
+        fail_create(Some(libc::EINVAL));
+        let refused = replace(&dir.0, expected.as_ref(), |_| Ok(b"new".into()));
+        fail_create(None);
+        on_sync(|_| Ok(()));
+        assert!(matches!(refused, Err(SaveError::Changed)), "{old:?}");
+        assert_eq!(fs::read(&path).unwrap(), b"outside");
+        assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
+    }
+}
+
 /// The copy of an unreadable file must be on the disk before that file is replaced.
 #[cfg(target_os = "linux")]
 #[test]

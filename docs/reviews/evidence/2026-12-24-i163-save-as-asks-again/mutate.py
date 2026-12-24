@@ -6,6 +6,11 @@ import subprocess, sys
 
 B, S, P = "src/storage/binding.rs", "src/storage.rs", "src/project.rs"
 L, D = "crates/editor-model/src/lib.rs", "desktop/src/dialogs.rs"
+LAST_LOOK = """        #[cfg(any(test, feature = "save-step-test-hooks"))]
+        super::steps::before(super::steps::SaveStep::CompareAgain);
+        check(path, directory, expected)?;
+"""
+CREATE, SYNC = "        let (staging, mut file) = Pending::create(directory)", "        sync(&file).map_err(SaveError::BeforeReplace)?;\n"
 MUTATIONS = {
     "K1 no save takes the lock (the second gap)": (B, "directory.try_lock().map_err(", "Ok::<(), TryLockError>(()).map_err("),
     "K2 the lock is never released": (B, "let _ = directory.unlock();", ""),
@@ -47,7 +52,17 @@ MUTATIONS = {
     "K29 a copy that isn't on the disk is good enough": (S, "    sync(&file)?;\n    drop(file);", "    let _ = sync(&file);\n    drop(file);"),
     "K30 a copy whose folder isn't synced is good enough": (S, "Some(|from, to| fs::hard_link(from, to)))?.map_or(Ok(()), Err)", "Some(|from, to| fs::hard_link(from, to))).map(drop)"),
     "K31 a folder swapped away and back hides a file": (B, "is_missing(open_at(directory, MANIFEST, libc::O_PATH | libc::O_NOFOLLOW).map(drop))", "Ok(true)"),
+    "K32 an error while the new file is written is ignored": (B, "file.write_all(&bytes).map_err(SaveError::BeforeReplace)?;", "let _ = file.write_all(&bytes);"),
+    "K33 the start of the new file is good enough": (B, "file.write_all(&bytes)", "file.write(&bytes)"),
+    "K34 a new file that can't be synced is good enough": (B, SYNC, "        let _ = sync(&file);\n"),
+    "K35 a failed rename over the old file counts as saved": (B, "MANIFEST.as_ptr(), flags) } != 0 {", "MANIFEST.as_ptr(), flags) } != 0 && create {"),
+    "K36 an error while taking the lock is ignored": (B, "directory.try_lock().map_err(", "directory.try_lock().or_else(|err| match err {\n            TryLockError::Error(_) => Ok(()),\n            busy => Err(busy),\n        }).map_err("),
+    "K37 the last look comes before the new file is written": (B, [(LAST_LOOK, ""), (CREATE, LAST_LOOK + CREATE)]),
+    "K38 the last look comes before the new file is synced": (B, [(LAST_LOOK, ""), (SYNC, LAST_LOOK + SYNC)]),
+    "K39 the old file is deleted right before the rename": (B, "            let (fd, from) = (self.dir.as_raw_fd(), self.name.as_ptr());\n", "            let (fd, from) = (self.dir.as_raw_fd(), self.name.as_ptr());\n            if !create {\n                unsafe { libc::unlinkat(fd, MANIFEST.as_ptr(), 0) };\n            }\n"),
     "M1 New takes whatever is there": (L, "project.save_as(directory, Found::Nothing);", "project.save_as(directory, Found::look(directory).unwrap_or(Found::Nothing));"),
+    "M2 a failed Save counts as saved": (L, "save_bound(&mut self.binding)?;\n        self.mark_saved();", "save_bound(&mut self.binding);\n        self.mark_saved();\n        let report = report?;"),
+    "M3 a failed Save As moves the editor to the other folder": (L, "        let (binding, report) = self.project.save_as(directory, found)?;", "        self.directory = directory.into();\n        let (binding, report) = self.project.save_as(directory, found)?;"),
     "D1 the press agrees to whatever is there by then": (D, "Some(Choice::Accept) if !unread && !held_key => save_as(editor, directory, found),", "Some(Choice::Accept) if !unread && !held_key => {\n                    let found = Found::look(&directory).unwrap_or(found);\n                    save_as(editor, directory, found)\n                }"),
     "D2 a change ends in the open project's own warning": (D, "Err(SaveError::Changed) => offer_save_as(editor, directory, true),", "Err(SaveError::Changed) => warn_changed(editor),"),
     "D3 the question comes back without saying why": (D, "                if changed {\n", "                if false {\n"),
