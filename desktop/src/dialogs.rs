@@ -380,8 +380,8 @@ enum Choice {
     Cancel,
 }
 
-/// How many seconds a Save As question ignores its button, so that the second click of a double
-/// click on the last dialog can't replace a project before anyone has read about it.
+/// How many seconds a Save As question ignores its button and clicks outside it, so that the second
+/// click of a double click on the last dialog can't answer it before anyone has read it.
 const UNREAD: f64 = 0.5;
 
 /// Where and when the primary button went down.
@@ -688,9 +688,23 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
             let now = ctx.input(|i| i.time);
             let shown = shown.unwrap_or(now);
             let unread = held.map_or(now, |press| press.time) < shown + UNREAD;
+            let ignored = unread && response.backdrop_response.clicked();
+            // A key that is held down can't answer either, whenever its press began.
+            let held_key = ctx.input(|i| {
+                i.events.iter().any(|event| {
+                    matches!(
+                        event,
+                        egui::Event::Key {
+                            key: Key::Enter | Key::Space,
+                            repeat: true,
+                            ..
+                        }
+                    )
+                })
+            });
             match choice {
-                Some(Choice::Accept) if !unread => save_as(editor, directory, found),
-                Some(Choice::Accept) | None if !response.should_close() => {
+                Some(Choice::Accept) if !unread && !held_key => save_as(editor, directory, found),
+                Some(Choice::Accept) | None if ignored || !response.should_close() => {
                     editor.dialog = Some(Dialog::SaveOver {
                         directory,
                         found,

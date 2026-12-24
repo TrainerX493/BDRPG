@@ -153,7 +153,7 @@ fn a_change_during_a_save_leaves_the_outside_file_alone() {
 fn a_file_that_appears_during_a_save_is_left_alone() {
     let dir = TestDir::new();
     let path = dir.0.join("project.json");
-    let refused = replace(&dir.0, None, || {
+    let refused = replace(&dir.0, None, |_| {
         fs::write(&path, b"outside")?;
         Ok(b"new".into())
     });
@@ -192,17 +192,16 @@ fn a_file_that_appears_after_the_last_check_is_left_alone() {
 fn a_file_is_created_without_help_from_the_file_system() {
     use binding::hooks::fail_create;
     for errno in [libc::EINVAL, libc::ENOSYS, libc::EOPNOTSUPP] {
+        fail_create(Some(errno));
         let dir = TestDir::new();
         let path = dir.0.join("project.json");
         std::os::unix::fs::symlink("nowhere", &path).unwrap();
-        fail_create(errno);
-        let refused = replace(&dir.0, None, || Ok(b"new".into()));
+        let refused = replace(&dir.0, None, |_| Ok(b"new".into()));
         assert!(matches!(refused, Err(SaveError::Changed)), "a dead link");
         assert_eq!(fs::read_link(&path).unwrap(), Path::new("nowhere"));
         fs::remove_file(&path).unwrap();
 
-        fail_create(errno);
-        let refused = replace(&dir.0, None, || {
+        let refused = replace(&dir.0, None, |_| {
             fs::write(&path, b"outside")?;
             Ok(b"new".into())
         });
@@ -210,16 +209,16 @@ fn a_file_is_created_without_help_from_the_file_system() {
         assert_eq!(fs::read(&path).unwrap(), b"outside");
         fs::remove_file(&path).unwrap();
 
-        fail_create(errno);
-        replace(&dir.0, None, || Ok(b"new".into())).unwrap();
+        replace(&dir.0, None, |_| Ok(b"new".into())).unwrap();
         assert_eq!(fs::read(&path).unwrap(), b"new");
         assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
     }
 
     // Any other error is the save's own, and nothing is written.
     let dir = TestDir::new();
-    fail_create(libc::EIO);
-    let failed = replace(&dir.0, None, || Ok(b"new".into()));
+    fail_create(Some(libc::EIO));
+    let failed = replace(&dir.0, None, |_| Ok(b"new".into()));
+    fail_create(None);
     assert!(
         matches!(failed, Err(SaveError::BeforeReplace(err)) if err.raw_os_error() == Some(libc::EIO))
     );
@@ -246,12 +245,46 @@ fn a_save_syncs_the_file_before_the_rename_and_the_folder_after() {
                 let meta = file.metadata().unwrap();
                 let size = meta.is_file().then_some(meta.len());
                 synced.borrow_mut().push((size, fs::read(&path).ok()));
+                Ok(())
             }
         });
-        replace(&dir.0, expected.as_ref(), || Ok(b"whole".into())).unwrap();
+        replace(&dir.0, expected.as_ref(), |_| Ok(b"whole".into())).unwrap();
         // What was synced, a file with its size or a folder, and what project.json held by then.
         let whole = Some(b"whole".to_vec());
         assert_eq!(synced.take(), [(Some(5), old), (None, whole)]);
+    }
+}
+
+/// The copy of an unreadable file must be on the disk before that file is replaced.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_copy_that_does_not_sync_stops_the_save() {
+    use crate::project::{Found, Project};
+    use std::cell::Cell;
+    use std::rc::Rc;
+    for failing in [1, 2] {
+        let dir = TestDir::new();
+        let path = dir.0.join("project.json");
+        fs::write(&path, b"{").unwrap();
+        let found = Found::look(&dir.0).unwrap();
+        // First the copy itself is synced, and then its folder.
+        let syncs = Rc::new(Cell::new(0));
+        binding::hooks::on_sync({
+            let syncs = syncs.clone();
+            move |_| {
+                syncs.set(syncs.get() + 1);
+                match syncs.get() == failing {
+                    true => Err(io::Error::from_raw_os_error(libc::EIO)),
+                    false => Ok(()),
+                }
+            }
+        });
+        let refused = Project::default().save_as(&dir.0, found);
+        assert!(
+            matches!(refused, Err(SaveError::BeforeReplace(err)) if err.raw_os_error() == Some(libc::EIO))
+        );
+        assert_eq!(syncs.get(), failing, "nothing follows");
+        assert_eq!(fs::read(&path).unwrap(), b"{");
     }
 }
 
@@ -442,7 +475,7 @@ mod two_editors {
             let old = (files == 1).then(|| {
                 Baseline::read(&folder, || Ok((File::open(&path)?, fs::read(&path)?))).unwrap()
             });
-            let refused = replace(&folder, old.as_ref(), || {
+            let refused = replace(&folder, old.as_ref(), |_| {
                 fs::rename(&folder, &moved)?;
                 Ok(b"new".into())
             });
@@ -453,5 +486,38 @@ mod two_editors {
                 assert_eq!(fs::read(moved.join("project.json")).unwrap(), b"old");
             }
         }
+    }
+
+    /// A copy that a save keeps stays in the folder it locked, even if another program moves that
+    /// folder away and back in the meantime.
+    #[test]
+    fn a_kept_copy_stays_in_the_locked_folder() {
+        let dir = TestDir::new();
+        let [folder, moved, other] = ["project", "moved", "other"].map(|name| dir.0.join(name));
+        fs::create_dir(&folder).unwrap();
+        fs::write(folder.join("project.json"), b"{").unwrap();
+        let found = Found::look(&folder).unwrap();
+        binding::hooks::before_prepare({
+            let (folder, moved) = (folder.clone(), moved.clone());
+            move || {
+                fs::rename(&folder, &moved).unwrap();
+                fs::create_dir(&folder).unwrap();
+            }
+        });
+        // The first folder to be synced is the copy's, once the copy is in it.
+        binding::hooks::on_sync({
+            let (folder, other) = (folder.clone(), other.clone());
+            move |file| {
+                if file.metadata()?.is_dir() && moved.exists() {
+                    fs::rename(&folder, &other)?;
+                    fs::rename(&moved, &folder)?;
+                }
+                Ok(())
+            }
+        });
+        let (_, report) = project("New").save_as(&folder, found).unwrap();
+        assert_eq!(fs::read_dir(&other).unwrap().count(), 0);
+        assert_eq!(fs::read(report.kept.unwrap()).unwrap(), b"{");
+        assert_eq!(name(&folder), "New");
     }
 }

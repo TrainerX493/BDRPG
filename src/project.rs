@@ -277,12 +277,12 @@ impl Found {
     }
 }
 
-/// Claim the first free `project.unreadable-N.json`. The create-only publish
+/// Claim the first free `project.unreadable-N.json`, and return that name. The create-only publish
 /// fails on an existing name, so concurrent recoveries never share a sidecar.
-fn preserve_unreadable(directory: &Path, original: &[u8]) -> io::Result<PathBuf> {
+fn preserve_unreadable(directory: &Path, original: &[u8]) -> io::Result<String> {
     for n in 1u64.. {
-        let sidecar = directory.join(format!("project.unreadable-{n}.json"));
-        match create_snapshot(&sidecar, |out| out.write_all(original)) {
+        let sidecar = format!("project.unreadable-{n}.json");
+        match create_snapshot(&directory.join(&sidecar), |out| out.write_all(original)) {
             Ok(()) => return Ok(sidecar),
             Err(err) if err.kind() == io::ErrorKind::AlreadyExists => {}
             Err(err) => return Err(err),
@@ -491,9 +491,9 @@ impl Project {
             Found::Project(baseline) | Found::Unreadable(baseline, _) => Some(baseline),
         };
         let mut kept = None;
-        let (baseline, unsynced) = replace(directory, expected, || {
+        let (baseline, unsynced) = replace(directory, expected, |folder| {
             if let Found::Unreadable(old, _) = found {
-                kept = Some(preserve_unreadable(directory, old.bytes())?);
+                kept = Some(directory.join(preserve_unreadable(folder, old.bytes())?));
             }
             self.encode()
         })?;

@@ -5,9 +5,9 @@
 | Round | Reviewed commit | Verdict |
 |---|---|---|
 | [R1](https://github.com/TrainerX493/BDRPG/pull/352#issuecomment-8024961000) | `33d79f5` (code `7243374`) | PASS WITH FOLLOW-UPS: one Medium, four Low, two suggestions |
-| R1b | pending | pending |
+| [R1b](https://github.com/TrainerX493/BDRPG/pull/352#issuecomment-8032888047) | `7957efa` (code `2a0f502`) | PASS WITH FOLLOW-UPS: three Low, three suggestions. All R1 findings are closed |
 
-**Fixed after R1, to be reinspected in R1b:**
+**Fixed after R1, and confirmed by R1b:**
 
 - **F1 (Medium), `4dd4dd7`:** a save that found no `project.json` now renames with `RENAME_NOREPLACE`, so a file that another program creates after the last check stays, and Save As asks about it. File systems without that flag get the plain rename as before.
 - **F2 (Low), `73ebe06`:** the button that answers a Save As question ignores clicks and keys until the question has been there for half a second. Before, only a double click within egui's 0.3 s was ignored.
@@ -18,6 +18,17 @@
 
 **F5 (Low)** is about the PR description: two pictures there were links, not images.
 
-All checks and captures were rerun at `ca1263f`, which also merges master `493b285` (#353). Nothing is deferred. Known limits, stated in [DATA-MODEL](../DATA-MODEL.md#saving): a program that ignores the lock can still change an existing `project.json` or move the folder between the last check and the rename, and macOS, Windows and file systems without `RENAME_NOREPLACE` don't have the protection of F1.
+**Found after R1, not by it, `d4f3d18`:** the copy that **Keep a copy and save** keeps was written by the folder's path. If another program moved the folder away and back during the save, the damaged file was replaced and its only copy ended up in the other folder. The copy now goes into the folder that the save locked. This came up while modelling the save for the law in #163, and R1b reviewed it as new code.
+
+**Fixed after R1b, all Low or suggestions, so without another reinspection:**
+
+- **N1 (Low), `8245c72`:** the second click of a double click on **Save** could land just outside the question and close it without a word. For the first half second, a click outside is ignored too. **Cancel** and Esc work at once.
+- **N2 (Low), `752e7b1`:** the test for `d4f3d18` now goes through `Project::save_as`, so it fails if either half of that fix is undone.
+- **N3 (Low), `02b91a9`:** the fallback test now fails if the plain rename still asks for the flag.
+- **S-a, `6086540`:** the test hook sees every sync of a save, and a test shows that a copy that can't be synced stops the save.
+- **S-b, `246aaf3`:** DATA-MODEL says that **Keep a copy and save** needs a mounted `/proc`.
+- **S-c, `b97840a`:** Enter or Space held down doesn't answer a Save As question. The button still looks active during the half second: dimming it so briefly would only flicker.
+
+All checks and captures were rerun at `b81e30d`, which also merges master `493b285` (#353). Nothing is deferred. Known limits, stated in [DATA-MODEL](../DATA-MODEL.md#saving): a program that ignores the lock can still change an existing `project.json` or move the folder between the last check and the rename, and macOS, Windows and file systems without `RENAME_NOREPLACE` don't have the protection of F1.
 
 Method, results and scripts: [evidence](evidence/2026-12-24-i163-save-as-asks-again/README.md). Not covered: a real macOS or Windows, network file systems, a real GPU, the light theme, Save As through the system's folder picker, and the owner's desktop.

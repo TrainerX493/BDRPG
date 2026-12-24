@@ -9,7 +9,7 @@
 mod common;
 
 use bdrpg::project::Found;
-use bdrpg::storage::save_hooks::{before_steps, clear_steps, SaveStep};
+use bdrpg::storage::save_steps::{before_steps, SaveStep};
 use bdrpg::storage::SaveError;
 use common::TestDir;
 use editor_model::Session;
@@ -494,7 +494,7 @@ fn run_around(world: &Shared, it: Move, cuts: &[Cut]) -> String {
         }
     });
     let last = run(world, it);
-    clear_steps();
+    before_steps(|_| {});
     let inside: String = shown.borrow().iter().map(|s| format!("[{s}]")).collect();
     inside + &last
 }

@@ -46,7 +46,7 @@ impl Binding {
                 "this file belongs to a different open project",
             )));
         }
-        let (baseline, unsynced) = replace(&self.directory, Some(&self.baseline), encode)?;
+        let (baseline, unsynced) = replace(&self.directory, Some(&self.baseline), |_| encode())?;
         self.baseline = baseline;
         Ok(SaveReport {
             kept: None,
@@ -55,14 +55,10 @@ impl Binding {
     }
 }
 
-/// Where tests step into a save on their own thread.
+/// Where tests, also those of other crates, step into a save on their own thread.
 #[cfg(all(any(test, feature = "save-step-test-hooks"), target_os = "linux"))]
-pub mod hooks {
-    use std::cell::{Cell, RefCell};
-    use std::fs::File;
-    use std::io;
-
-    type Watch = Box<dyn FnMut(&File)>;
+pub mod steps {
+    use std::cell::RefCell;
 
     /// A save is about to take this step.
     #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -82,62 +78,77 @@ pub mod hooks {
 
     thread_local! {
         static BEFORE_STEP: RefCell<Option<Visit>> = const { RefCell::new(None) };
-        static BEFORE_RENAME: RefCell<Option<Box<dyn FnOnce()>>> = const { RefCell::new(None) };
-        static CREATE_ERROR: Cell<Option<i32>> = const { Cell::new(None) };
-        static ON_SYNC: RefCell<Option<Watch>> = const { RefCell::new(None) };
     }
 
-    /// Run `visit` before each step of the saves on this thread until [`clear_steps`]. Saves
-    /// that `visit` makes itself run without it.
+    /// Run `visit` before each step of every later save on this thread, in place of any `visit`
+    /// set before. Saves that `visit` makes itself run without it.
     pub fn before_steps(visit: impl FnMut(SaveStep) + 'static) {
         BEFORE_STEP.set(Some(Box::new(visit)));
     }
 
-    pub fn clear_steps() {
-        BEFORE_STEP.set(None);
-    }
-
-    pub(super) fn step(step: SaveStep) {
+    pub(super) fn before(step: SaveStep) {
         if let Some(mut visit) = BEFORE_STEP.take() {
             visit(step);
             BEFORE_STEP.set(Some(visit));
         }
     }
+}
+
+/// What the unit tests also do to the saves on their own thread.
+#[cfg(all(test, target_os = "linux"))]
+pub(crate) mod hooks {
+    use super::steps::{before_steps, SaveStep};
+    use std::cell::{Cell, RefCell};
+    use std::fs::File;
+    use std::io;
+
+    type Watch = Box<dyn FnMut(&File) -> io::Result<()>>;
+
+    thread_local! {
+        static CREATE_ERROR: Cell<Option<i32>> = const { Cell::new(None) };
+        static ON_SYNC: RefCell<Option<Watch>> = const { RefCell::new(None) };
+    }
+
+    fn once(step: SaveStep, act: impl FnOnce() + 'static) {
+        let mut act = Some(act);
+        before_steps(move |now| {
+            if now == step {
+                if let Some(act) = act.take() {
+                    act();
+                }
+            }
+        });
+    }
+
+    /// Run `act` once in the next save, after its first check and before it writes anything.
+    pub(crate) fn before_prepare(act: impl FnOnce() + 'static) {
+        once(SaveStep::Stage, act);
+    }
 
     /// Run `act` once in the next save, after its last check and before its rename.
-    pub fn before_rename(act: impl FnOnce() + 'static) {
-        BEFORE_RENAME.set(Some(Box::new(act)));
+    pub(crate) fn before_rename(act: impl FnOnce() + 'static) {
+        once(SaveStep::Rename, act);
     }
 
-    pub(super) fn run_before_rename() {
-        step(SaveStep::Rename);
-        if let Some(act) = BEFORE_RENAME.take() {
-            act();
-        }
-    }
-
-    /// Fail the next rename that refuses an existing file, as file systems that can't do it do.
-    pub fn fail_create(errno: i32) {
-        CREATE_ERROR.set(Some(errno));
+    /// Fail every rename that refuses an existing file, as file systems that can't do it do.
+    /// `None` ends that.
+    pub(crate) fn fail_create(errno: Option<i32>) {
+        CREATE_ERROR.set(errno);
     }
 
     pub(super) fn create_error() -> io::Result<()> {
         CREATE_ERROR
-            .take()
+            .get()
             .map_or(Ok(()), |errno| Err(io::Error::from_raw_os_error(errno)))
     }
 
-    /// Run `watch` right before every file or folder sync of a save.
-    pub fn on_sync(watch: impl FnMut(&File) + 'static) {
+    /// Run `watch` right before every file or folder sync of a save. Its error fails that sync.
+    pub(crate) fn on_sync(watch: impl FnMut(&File) -> io::Result<()> + 'static) {
         ON_SYNC.set(Some(Box::new(watch)));
     }
 
-    pub(super) fn syncing(file: &File) {
-        ON_SYNC.with_borrow_mut(|watch| {
-            if let Some(watch) = watch {
-                watch(file);
-            }
-        });
+    pub(crate) fn syncing(file: &File) -> io::Result<()> {
+        ON_SYNC.with_borrow_mut(|watch| watch.as_mut().map_or(Ok(()), |watch| watch(file)))
     }
 }
 
@@ -170,7 +181,7 @@ mod platform {
     pub(crate) fn replace(
         directory: &Path,
         expected: Option<&Baseline>,
-        prepare: impl FnOnce() -> io::Result<Vec<u8>>,
+        prepare: impl FnOnce(&Path) -> io::Result<Vec<u8>>,
     ) -> Result<(Baseline, Option<io::Error>), SaveError> {
         let manifest = directory.join("project.json");
         let check = || match (fs::read(&manifest), expected) {
@@ -180,7 +191,7 @@ mod platform {
             _ => Err(SaveError::Changed),
         };
         check()?;
-        let bytes = prepare().map_err(SaveError::BeforeReplace)?;
+        let bytes = prepare(directory).map_err(SaveError::BeforeReplace)?;
         let mut refused = None;
         let unsynced = save_atomic(&manifest, |out| {
             out.write_all(&bytes)?;
@@ -197,8 +208,8 @@ mod platform {
 
 #[cfg(target_os = "linux")]
 mod platform {
-    use super::{Path, SaveError};
-    use crate::storage::NEXT_TEMP;
+    use super::{Path, PathBuf, SaveError};
+    use crate::storage::{sync, NEXT_TEMP};
     use std::ffi::{CStr, CString};
     use std::fs::{self, File, TryLockError};
     use std::io::{self, Read, Write};
@@ -268,7 +279,8 @@ mod platform {
     ///
     /// 1. Open the folder and lock it. A busy folder is refused.
     /// 2. Compare it with `expected`.
-    /// 3. Run `prepare`, and stage the bytes it returns in a new, synced file beside the manifest.
+    /// 3. Run `prepare`, which can add files to the folder it is given, and stage the bytes it
+    ///    returns in a new, synced file beside the manifest.
     /// 4. Compare again.
     /// 5. Rename the new file into place, sync the folder and unlock it.
     ///
@@ -279,7 +291,7 @@ mod platform {
     pub(crate) fn replace(
         path: &Path,
         expected: Option<&Baseline>,
-        prepare: impl FnOnce() -> io::Result<Vec<u8>>,
+        prepare: impl FnOnce(&Path) -> io::Result<Vec<u8>>,
     ) -> Result<(Baseline, Option<io::Error>), SaveError> {
         let directory = open_directory(path).map_err(|err| match expected {
             Some(_) => SaveError::Changed,
@@ -311,14 +323,16 @@ mod platform {
         path: &Path,
         directory: &File,
         expected: Option<&Baseline>,
-        prepare: impl FnOnce() -> io::Result<Vec<u8>>,
+        prepare: impl FnOnce(&Path) -> io::Result<Vec<u8>>,
     ) -> Result<(File, Vec<u8>, Option<io::Error>), SaveError> {
         #[cfg(any(test, feature = "save-step-test-hooks"))]
-        super::hooks::step(super::hooks::SaveStep::Compare);
+        super::steps::before(super::steps::SaveStep::Compare);
         check(path, directory, expected)?;
+        // By its handle, so that a copy stays with the file even if the folder is moved now.
+        let folder = PathBuf::from(format!("/proc/self/fd/{}", directory.as_raw_fd()));
         #[cfg(any(test, feature = "save-step-test-hooks"))]
-        super::hooks::step(super::hooks::SaveStep::Stage);
-        let bytes = prepare().map_err(SaveError::BeforeReplace)?;
+        super::steps::before(super::steps::SaveStep::Stage);
+        let bytes = prepare(&folder).map_err(SaveError::BeforeReplace)?;
         let (staging, mut file) = Pending::create(directory).map_err(SaveError::BeforeReplace)?;
         file.write_all(&bytes).map_err(SaveError::BeforeReplace)?;
         if let Some(old) = expected {
@@ -329,10 +343,10 @@ mod platform {
         }
         sync(&file).map_err(SaveError::BeforeReplace)?;
         #[cfg(any(test, feature = "save-step-test-hooks"))]
-        super::hooks::step(super::hooks::SaveStep::CompareAgain);
+        super::steps::before(super::steps::SaveStep::CompareAgain);
         check(path, directory, expected)?;
         #[cfg(any(test, feature = "save-step-test-hooks"))]
-        super::hooks::run_before_rename();
+        super::steps::before(super::steps::SaveStep::Rename);
         staging
             .publish(expected.is_none())
             .map_err(|err| match err.kind() {
@@ -340,14 +354,8 @@ mod platform {
                 _ => SaveError::BeforeReplace(err),
             })?;
         #[cfg(any(test, feature = "save-step-test-hooks"))]
-        super::hooks::step(super::hooks::SaveStep::Finish);
+        super::steps::before(super::steps::SaveStep::Finish);
         Ok((file, bytes, sync(directory).err()))
-    }
-
-    fn sync(file: &File) -> io::Result<()> {
-        #[cfg(any(test, feature = "save-step-test-hooks"))]
-        super::hooks::syncing(file);
-        file.sync_all()
     }
 
     /// Refuses unless the locked `directory` holds exactly `expected` and is still at `path`.
@@ -463,7 +471,7 @@ mod platform {
 
         fn rename(&self, create: bool) -> io::Result<()> {
             let flags = if create {
-                #[cfg(any(test, feature = "save-step-test-hooks"))]
+                #[cfg(test)]
                 super::hooks::create_error()?;
                 libc::RENAME_NOREPLACE
             } else {

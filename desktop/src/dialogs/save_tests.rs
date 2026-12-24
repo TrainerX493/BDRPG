@@ -765,6 +765,26 @@ fn ask_folder_path(h: &mut Harness<'_, Editor>, target: &Path) {
     h.run();
 }
 
+fn button_rect(h: &Harness<'_, Editor>, label: &str) -> egui::Rect {
+    h.get_by_role_and_label(Role::Button, label).rect()
+}
+
+/// Press at `pos`, and release `hold` frames later.
+fn click_at(h: &mut Harness<'_, Editor>, pos: egui::Pos2, hold: usize) {
+    for (pressed, frames) in [(true, hold), (false, 1)] {
+        h.input_mut().events.extend([
+            egui::Event::PointerMoved(pos),
+            egui::Event::PointerButton {
+                pos,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            },
+        ]);
+        h.run_steps(frames);
+    }
+}
+
 /// Clicks in quick succession answer one dialog, not also the question that takes its place.
 /// 0.4 s is how slow a double click may be on many desktops.
 #[test]
@@ -773,28 +793,15 @@ fn a_double_click_answers_only_one_question() {
     let target = root.path().join("theirs");
     let first = other_project(&target);
     let mut h = folder_question(root.path(), &target);
-    let button =
-        |h: &Harness<'_, Editor>, label| h.get_by_role_and_label(Role::Button, label).rect();
     // Press after `wait` frames, and release `hold` frames later.
     let press = |h: &mut Harness<'_, Editor>, label, pos, wait, hold| {
         h.run_steps(wait);
-        assert!(button(h, label).contains(pos), "{label}");
-        for (pressed, frames) in [(true, hold), (false, 1)] {
-            h.input_mut().events.extend([
-                egui::Event::PointerMoved(pos),
-                egui::Event::PointerButton {
-                    pos,
-                    button: egui::PointerButton::Primary,
-                    pressed,
-                    modifiers: egui::Modifiers::NONE,
-                },
-            ]);
-            h.run_steps(frames);
-        }
+        assert!(button_rect(h, label).contains(pos), "{label}");
+        click_at(h, pos, hold);
     };
     // The next question is laid out before it shows, which takes two frames.
     for (wait, hold) in [(2, 1), (12, 1), (24, 1), (24, 12)] {
-        let pos = button(&h, "Save").center();
+        let pos = button_rect(&h, "Save").center();
         press(&mut h, "Save", pos, 0, 1);
         press(&mut h, "Replace", pos, wait, hold);
         h.run_steps(2);
@@ -802,12 +809,12 @@ fn a_double_click_answers_only_one_question() {
         ask_folder_path(&mut h, &target);
     }
 
-    let pos = button(&h, "Save").center();
+    let pos = button_rect(&h, "Save").center();
     press(&mut h, "Save", pos, 0, 1);
     h.run_steps(60);
     let newer = change_outside(&target);
     // The question asked again has one more line, which moves its button down by half of that.
-    let pos = button(&h, "Replace").center_bottom() - egui::vec2(0., 3.);
+    let pos = button_rect(&h, "Replace").center_bottom() - egui::vec2(0., 3.);
     for wait in [0, 2, 20] {
         press(&mut h, "Replace", pos, wait, 1);
         h.run_steps(2);
@@ -819,14 +826,66 @@ fn a_double_click_answers_only_one_question() {
     assert_saved(&h, &target);
 }
 
+/// An error makes the folder dialog taller than the question that takes its place. The second click
+/// of a double click on its button then lands outside the question.
+#[test]
+fn a_double_click_does_not_close_the_question_that_it_brings_up() {
+    let root = tempfile::tempdir().unwrap();
+    let target = root.path().join("theirs");
+    let bytes = other_project(&target);
+    let files: [(&str, &[u8]); 1] = [("project.json", &bytes)];
+    let mut h = folder_question(root.path(), &target);
+    // Click Save, and return where that was.
+    let save = |h: &mut Harness<'_, Editor>| {
+        let busy = SaveError::BeforeReplace(std::io::ErrorKind::WouldBlock.into());
+        refuse_save_as(h.state_mut(), target.clone(), busy);
+        h.run();
+        let pos = button_rect(h, "Save").center();
+        click_at(h, pos, 1);
+        pos
+    };
+    for (wait, hold) in [(2, 1), (24, 1), (24, 12)] {
+        let pos = save(&mut h);
+        h.run_steps(wait);
+        assert!(button_rect(&h, "Replace").bottom() < pos.y);
+        click_at(&mut h, pos, hold);
+        h.run_steps(2);
+        assert_asks(&h, REPLACE, false, &target, &files);
+    }
+    // Once there was time to read it, the same click closes it.
+    let pos = save(&mut h);
+    h.run_steps(32);
+    click_at(&mut h, pos, 1);
+    assert!(h.state().dialog.is_none());
+    assert_untouched(&h, &target, &files);
+
+    // Escape and Cancel need no wait.
+    save(&mut h);
+    h.run_steps(2);
+    assert_asks(&h, REPLACE, false, &target, &files);
+    h.key_press(Key::Escape);
+    h.run_steps(1);
+    assert!(h.state().dialog.is_none());
+    save(&mut h);
+    h.run_steps(2);
+    let cancel = button_rect(&h, "Cancel").center();
+    click_at(&mut h, cancel, 1);
+    assert!(h.state().dialog.is_none());
+    assert_untouched(&h, &target, &files);
+}
+
 #[test]
 fn a_held_or_early_key_does_not_answer_a_save_as_question() {
     let root = tempfile::tempdir().unwrap();
     let target = root.path().join("theirs");
     let bytes = other_project(&target);
     let mut h = folder_question(root.path(), &target);
-    // The keyboard repeats Enter for as long as it is held.
-    for _ in 0..30 {
+    // The keyboard repeats Enter for as long as it is held, even once Tab has chosen the button and
+    // the question would take a new press.
+    for press in 0..60 {
+        if press == 20 {
+            h.key_press(Key::Tab);
+        }
         h.input_mut().events.push(egui::Event::Key {
             key: Key::Enter,
             physical_key: None,
@@ -837,6 +896,8 @@ fn a_held_or_early_key_does_not_answer_a_save_as_question() {
         h.run_steps(2);
     }
     assert_asks(&h, REPLACE, false, &target, &[("project.json", &bytes)]);
+    let button = h.get_by_role_and_label(Role::Button, "Replace");
+    assert!(button.is_focused());
 
     ask_folder_path(&mut h, &target);
     for key in [Key::Enter, Key::Tab, Key::Enter] {

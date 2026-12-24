@@ -1,6 +1,6 @@
 # #163: Save As asks again when what it asked about has changed
 
-Before is `master 493b285`, which this branch has merged. After is `ca1263f`: the answer to [review R1](../../I163-save-as-asks-again.md) (up to `7a5c6d1`) with that master. Later commits change only this folder and the review summary. Both are release builds (`cargo build --release --locked`) from clean trees, each carrying its own commit stamp. `binaries.sha256` hashes them.
+Before is `master 493b285`, which this branch has merged. After is `b81e30d`: the answers to [reviews R1 and R1b](../../I163-save-as-asks-again.md) with that master, and one more fix, `d4f3d18`. Later commits change only this folder and the review summary. Both are release builds (`cargo build --release --locked`) from clean trees, each carrying its own commit stamp. `binaries.sha256` hashes them.
 
 ## In the real editor
 
@@ -12,7 +12,7 @@ Before is `master 493b285`, which this branch has merged. After is `ca1263f`: th
 | `repaired` | The damaged file there is a whole project again. Press **Keep a copy and save** | The repaired project is replaced, with no copy | Nothing is written. **Replace project?** asks about the project that is there now. **Replace** then saves |
 | `doubled` | The two clicks are 0.4 s apart | The second click replaces the project there | Nothing is written, and **Replace project?** stays open. A later press on **Replace** saves |
 
-Both scales give the same results. At `7243374`, before R1, the `doubled` case still replaced the project at both scales: egui counts only 0.3 s as a double click. `steps.py` holds the steps, `outcomes.txt` what the folder held at each point, and `screenshots.sha256` hashes the captures. The pictures show the path, so another output folder gives other hashes.
+Both scales give the same results. At `7243374`, before R1, the `doubled` case still replaced the project at both scales: egui counts only 0.3 s as a double click. `steps.py` holds the steps, `outcomes.txt` what the folder held at each point, and `screenshots.sha256` hashes the captures. The pictures show the path, so another output folder gives other hashes. So can the blinking cursor in the folder question. The pictures in the PR were taken at `2a0f502` and are the same at `b81e30d`.
 
 ## Two saves at the same moment
 
@@ -34,13 +34,17 @@ The suite holds the same moment open without `strace`: `no_save_lands_between_an
 |---|---|---|---|
 | `493b285` (`race-before.txt`) | 18 | 8,503 | 11,479 |
 | `7243374` (`race-r1.txt`) | 7,124 | 11,026 | 1,850 |
-| `ca1263f` (`race-after.txt`) | 11,897 | 8,103 | 0 |
+| `b81e30d` (`race-after.txt`) | 13,993 | 6,007 | 0 |
 
 The split depends on timing and differs from run to run. File systems that can't refuse an existing file in the rename, such as NFS, can still lose it. None was available here. In their place, `strace -e inject=renameat2:error=EINVAL`, and the same with `ENOSYS`, made every such rename fail in the workspace's save tests. Saving still works, and only three tests fail, as they should: the one for this last instant, and the two for sidecars that rely on that rename where there are no hard links either.
 
 ## Mutations
 
-`mutate.py`, run from a disposable clone, breaks the rules in 38 ways, one at a time. A named test fails each time (`mutations.txt`). K23 to K25 cover the order of the file sync, the rename and the folder sync. The test sees each sync through a hook in the save, so it proves that they are called at the right moment, not what the disk does with them.
+`mutate.py`, run from a disposable clone, breaks the rules in 46 ways, one at a time. A named test fails each time (`mutations.txt`). K23 to K25 cover the order of the file sync, the rename and the folder sync. The test sees each sync through a hook in the save, so it proves that they are called at the right moment, not what the disk does with them.
+
+## Where the copy of a damaged file goes
+
+`a_kept_copy_stays_in_the_locked_folder` moves the folder away during the save, puts another one in its place while the copy is written, and moves the first one back. Before `d4f3d18` the save replaced the damaged file and its only copy was left in the other folder. The copy now goes through the open folder, by its `/proc/self/fd` name. Mutations K26 and K27 put the old way back, each in its own place, and the test fails. Without a mounted `/proc`, saving over a damaged file is refused before anything is written.
 
 ## The branch for other systems
 
