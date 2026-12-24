@@ -89,6 +89,8 @@ fn assert_warning(h: &Harness<'_, Editor>, buttons: &[&str]) {
 }
 
 fn click(h: &mut Harness<'_, Editor>, label: &str) {
+    // Read the prompt first: a Save As question ignores its button for half a second.
+    h.run_steps(3);
     h.get_by_role_and_label(Role::Button, label).click();
     h.run();
 }
@@ -690,7 +692,7 @@ fn a_question_whose_folder_can_no_longer_be_saved_in_says_why() {
     let mut h = harness(editor(root.path()));
     for (case, reason) in [
         ("earlier", "choose another folder"),
-        ("busy", "Another program is saving this project"),
+        ("busy", "Another program is saving in that folder"),
     ] {
         let target = root.path().join(case);
         let mut bytes = other_project(&target);
@@ -711,24 +713,73 @@ fn a_question_whose_folder_can_no_longer_be_saved_in_says_why() {
     }
 }
 
-/// Clicks in quick succession answer one dialog, not also the question that takes its place.
+/// The open project's own folder and an empty one, where Save As asks nothing first.
 #[test]
-fn a_double_click_answers_only_one_question() {
+fn save_as_to_a_busy_folder_says_so_and_can_be_tried_again() {
     let root = tempfile::tempdir().unwrap();
+    let mut h = harness(editor(root.path()));
+    let own = h.state().session.directory().to_path_buf();
+    let before = fs::read(own.join("project.json")).unwrap();
+    let empty = root.path().join("empty");
+    fs::create_dir(&empty).unwrap();
+    for folder in [own.clone(), empty] {
+        paint(&mut h.state_mut().session, 1 + u8::from(folder != own));
+        let held = fs::File::open(&folder).unwrap();
+        held.try_lock().unwrap();
+        choose_save_as(&mut h, &folder);
+        assert!(h.query_by_label("Save project as").is_some());
+        assert!(h
+            .query_by_label_contains("Another program is saving in that folder.")
+            .is_some());
+        assert!(h.state().session.unsaved());
+        assert_eq!(h.state().session.directory(), own);
+        if folder == own {
+            assert_eq!(fs::read(own.join("project.json")).unwrap(), before);
+        } else {
+            assert_eq!(fs::read_dir(&folder).unwrap().count(), 0);
+        }
+        drop(held);
+        click(&mut h, "Save");
+        assert!(h.state().dialog.is_none());
+        assert_saved(&h, &folder);
+    }
+}
+
+/// The typed folder question, at 60 frames a second.
+fn folder_question(root: &Path, target: &Path) -> Harness<'static, Editor> {
     let mut h = Harness::builder()
         .with_size(egui::vec2(1366., 768.))
         .with_step_dt(1. / 60.)
-        .build_ui_state(
-            |ui, editor| show(ui.ctx(), editor, None),
-            editor(root.path()),
-        );
+        .build_ui_state(|ui, editor| show(ui.ctx(), editor, None), editor(root));
+    ask_folder_path(&mut h, target);
+    h
+}
+
+fn ask_folder_path(h: &mut Harness<'_, Editor>, target: &Path) {
+    h.state_mut().ask(Dialog::Path {
+        purpose: Purpose::SaveAs,
+        text: target.display().to_string(),
+        error: None,
+        focus: true,
+    });
+    h.run();
+}
+
+/// Clicks in quick succession answer one dialog, not also the question that takes its place.
+/// 0.4 s is how slow a double click may be on many desktops.
+#[test]
+fn a_double_click_answers_only_one_question() {
+    let root = tempfile::tempdir().unwrap();
     let target = root.path().join("theirs");
     let first = other_project(&target);
+    let mut h = folder_question(root.path(), &target);
     let button =
         |h: &Harness<'_, Editor>, label| h.get_by_role_and_label(Role::Button, label).rect();
-    let press = |h: &mut Harness<'_, Editor>, label, pos| {
+    // Press after `wait` frames, and release `hold` frames later.
+    let press = |h: &mut Harness<'_, Editor>, label, pos, wait, hold| {
+        h.run_steps(wait);
         assert!(button(h, label).contains(pos), "{label}");
-        for pressed in [true, false] {
+        for (pressed, frames) in [(true, hold), (false, 1)] {
             h.input_mut().events.extend([
                 egui::Event::PointerMoved(pos),
                 egui::Event::PointerButton {
@@ -738,34 +789,64 @@ fn a_double_click_answers_only_one_question() {
                     modifiers: egui::Modifiers::NONE,
                 },
             ]);
-            h.step();
+            h.run_steps(frames);
         }
-        // The next question is laid out before it shows.
-        h.run_steps(2);
     };
-    h.state_mut().ask(Dialog::Path {
-        purpose: Purpose::SaveAs,
-        text: target.display().to_string(),
-        error: None,
-        focus: true,
-    });
-    h.run();
-    let pos = button(&h, "Save").center();
-    for label in ["Save", "Replace"] {
-        press(&mut h, label, pos);
+    // The next question is laid out before it shows, which takes two frames.
+    for (wait, hold) in [(2, 1), (12, 1), (24, 1), (24, 12)] {
+        let pos = button(&h, "Save").center();
+        press(&mut h, "Save", pos, 0, 1);
+        press(&mut h, "Replace", pos, wait, hold);
+        h.run_steps(2);
         assert_asks(&h, REPLACE, false, &target, &[("project.json", &first)]);
+        ask_folder_path(&mut h, &target);
     }
 
+    let pos = button(&h, "Save").center();
+    press(&mut h, "Save", pos, 0, 1);
     h.run_steps(60);
     let newer = change_outside(&target);
     // The question asked again has one more line, which moves its button down by half of that.
     let pos = button(&h, "Replace").center_bottom() - egui::vec2(0., 3.);
-    for _ in 0..3 {
-        press(&mut h, "Replace", pos);
+    for wait in [0, 2, 20] {
+        press(&mut h, "Replace", pos, wait, 1);
+        h.run_steps(2);
         assert_asks(&h, REPLACE, true, &target, &[("project.json", &newer)]);
     }
-    h.run_steps(60);
-    press(&mut h, "Replace", pos);
+    // The last press came 28 frames after the question appeared. At 32 the button works.
+    press(&mut h, "Replace", pos, 0, 1);
+    assert!(h.state().dialog.is_none());
+    assert_saved(&h, &target);
+}
+
+#[test]
+fn a_held_or_early_key_does_not_answer_a_save_as_question() {
+    let root = tempfile::tempdir().unwrap();
+    let target = root.path().join("theirs");
+    let bytes = other_project(&target);
+    let mut h = folder_question(root.path(), &target);
+    // The keyboard repeats Enter for as long as it is held.
+    for _ in 0..30 {
+        h.input_mut().events.push(egui::Event::Key {
+            key: Key::Enter,
+            physical_key: None,
+            pressed: true,
+            repeat: true,
+            modifiers: egui::Modifiers::NONE,
+        });
+        h.run_steps(2);
+    }
+    assert_asks(&h, REPLACE, false, &target, &[("project.json", &bytes)]);
+
+    ask_folder_path(&mut h, &target);
+    for key in [Key::Enter, Key::Tab, Key::Enter] {
+        h.key_press(key);
+        h.run_steps(2);
+    }
+    assert_asks(&h, REPLACE, false, &target, &[("project.json", &bytes)]);
+    h.run_steps(24);
+    h.key_press(Key::Enter);
+    h.run_steps(2);
     assert!(h.state().dialog.is_none());
     assert_saved(&h, &target);
 }

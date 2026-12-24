@@ -43,6 +43,8 @@ pub enum Dialog {
         found: Found,
         /// The folder changed since the last look, so that save wrote nothing.
         changed: bool,
+        /// When the question was first drawn.
+        shown: Option<f64>,
     },
     Delete(MapId),
     WallHeight(wall_height::Draft),
@@ -220,7 +222,7 @@ pub fn save_current(editor: &mut Editor, then: Option<After>) {
     match editor.session.save() {
         Ok(report) => saved(editor, report, then),
         Err(SaveError::Changed) => warn_changed(editor),
-        Err(err) => editor.message = Some(refusal(err)),
+        Err(err) => editor.message = Some(refusal(err, "this project")),
     }
 }
 
@@ -240,6 +242,7 @@ fn offer_save_as(editor: &mut Editor, directory: PathBuf, changed: bool) {
             directory,
             found,
             changed,
+            shown: None,
         }),
         Err(err) => refuse_save_as(editor, directory, err),
     }
@@ -258,17 +261,16 @@ fn refuse_save_as(editor: &mut Editor, directory: PathBuf, err: SaveError) {
     editor.ask(Dialog::Path {
         purpose: Purpose::SaveAs,
         text: directory.display().to_string(),
-        error: Some(refusal(err)),
+        error: Some(refusal(err, "in that folder")),
         focus: true,
     });
 }
 
-fn refusal(err: SaveError) -> String {
+fn refusal(err: SaveError, busy: &str) -> String {
     match err {
-        err if err.busy() => {
-            "Another program is saving this project. Nothing changed, and your edits are still open"
-                .into()
-        }
+        err if err.busy() => format!(
+            "Another program is saving {busy}. Nothing changed, and your edits are still open"
+        ),
         SaveError::BeforeReplace(err) => format!("Could not save, so nothing changed: {err}"),
         err => err.to_string(),
     }
@@ -378,13 +380,26 @@ enum Choice {
     Cancel,
 }
 
+/// How many seconds a Save As question ignores its button, so that the second click of a double
+/// click on the last dialog can't replace a project before anyone has read about it.
+const UNREAD: f64 = 0.5;
+
+/// Where and when the primary button went down.
+#[derive(Clone, Copy)]
+pub(crate) struct Press {
+    /// The prompt on screen then.
+    prompt: Option<u64>,
+    pos: egui::Pos2,
+    time: f64,
+}
+
 /// Tells a dialog button's own click from one that began elsewhere or on another prompt.
 #[derive(Clone, Copy)]
 pub(crate) struct Guard {
     /// The prompt being drawn.
     prompt: u64,
-    /// A press held from an earlier frame, and the prompt drawn when it began.
-    held: Option<(Option<u64>, egui::Pos2)>,
+    /// A press held from an earlier frame.
+    held: Option<Press>,
 }
 
 impl Guard {
@@ -406,8 +421,8 @@ impl Guard {
             // needs that press to have begun here. A full click on the button later in
             // the same frame is dropped too; losing a click is the safe failure.
             first != Some(false)
-                || self.held.is_some_and(|(prompt, pos)| {
-                    prompt == Some(self.prompt) && response.interact_rect.contains(pos)
+                || self.held.is_some_and(|press| {
+                    press.prompt == Some(self.prompt) && response.interact_rect.contains(press.pos)
                 })
         })
     }
@@ -417,7 +432,7 @@ impl Guard {
     }
 }
 
-/// Remember where the primary press began, for its release in a later frame.
+/// Remember where and when the primary press began, for its release in a later frame.
 fn track_press(ctx: &egui::Context, editor: &mut Editor, drawn: Option<u64>) {
     ctx.input(|input| {
         for event in &input.events {
@@ -427,7 +442,13 @@ fn track_press(ctx: &egui::Context, editor: &mut Editor, drawn: Option<u64>) {
                     button: egui::PointerButton::Primary,
                     pressed,
                     ..
-                } => editor.prompt_press = pressed.then_some((drawn, pos)),
+                } => {
+                    editor.prompt_press = pressed.then_some(Press {
+                        prompt: drawn,
+                        pos,
+                        time: input.time,
+                    })
+                }
                 egui::Event::WindowFocused(false) => editor.prompt_press = None,
                 _ => {}
             }
@@ -626,6 +647,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
             directory,
             found,
             changed,
+            shown,
         } => {
             let folder = directory.display();
             let (heading, text, accept) = match &found {
@@ -663,19 +685,17 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                 }
                 choice = buttons(ui, guard, accept, None);
             });
-            // The second click of a double click on the last dialog doesn't answer this one.
-            let repeated = ctx.input(|i| {
-                let pointer = &i.pointer;
-                pointer.button_double_clicked(egui::PointerButton::Primary)
-                    || pointer.button_triple_clicked(egui::PointerButton::Primary)
-            });
+            let now = ctx.input(|i| i.time);
+            let shown = shown.unwrap_or(now);
+            let unread = held.map_or(now, |press| press.time) < shown + UNREAD;
             match choice {
-                Some(Choice::Accept) if !repeated => save_as(editor, directory, found),
+                Some(Choice::Accept) if !unread => save_as(editor, directory, found),
                 Some(Choice::Accept) | None if !response.should_close() => {
                     editor.dialog = Some(Dialog::SaveOver {
                         directory,
                         found,
                         changed,
+                        shown: Some(shown),
                     })
                 }
                 _ => {}
