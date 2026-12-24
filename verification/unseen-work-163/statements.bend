@@ -6,21 +6,28 @@ import ./subject.bend as M
 # holds. A history is a list of steps, latest first, by any number of editors and outside
 # programs in any order. `step <> before` is one more step after `before`.
 
-# Whether editor `e` took this step.
-def is_by(step: M.Step, +e: Nat) -> Bool:
+# The editor that takes a step. An outside program's step has none.
+def who(step: M.Step) -> Maybe<&2, Nat>:
   match step:
-    case M.Choose{x, _}:
-      Nat.is_eq(x, e)
-    case M.Go{x, _}:
-      Nat.is_eq(x, e)
-    case M.Break{x}:
-      Nat.is_eq(x, e)
-    case M.Crash{x}:
-      Nat.is_eq(x, e)
+    case M.Choose{e, _}:
+      Some{e}
+    case M.Go{e, _}:
+      Some{e}
+    case M.Break{e}:
+      Some{e}
+    case M.Crash{e}:
+      Some{e}
     case M.Rewrite{_, _}:
-      False{}
+      None{}
     case M.Repoint{_, _}:
+      None{}
+
+def is_them(who: Maybe<&2, Nat>, e: Nat) -> Bool:
+  match who:
+    case None{}:
       False{}
+    case Some{x}:
+      Nat.is_eq(x, e)
 
 # What a step put on its editor's screen, after everything before it.
 def showed(+step: M.Step, +before: List<&2, M.Step>) -> M.Screen:
@@ -33,10 +40,10 @@ def is_new(screen: M.Screen) -> Bool:
     case _:
       True{}
 
-# Whether editor `e` took this step and it did something. A button that an editor doesn't take
-# in the middle of a save, for example, does nothing.
+# Whether editor `e` took this step and it did something. A button that it doesn't take, such as
+# any button in the middle of a save, does nothing.
 def acted(+step: M.Step, before: List<&2, M.Step>, +e: Nat) -> Bool:
-  Bool.and(is_by(step, e), is_new(showed(step, before)))
+  Bool.and(is_them(who(step), e), is_new(showed(step, before)))
 
 # What editor `e` shows now.
 def screen(history: List<&2, M.Step>, +e: Nat) -> M.Screen:
@@ -255,20 +262,15 @@ def Rule(shown: M.Screen, -history: List<&2, M.Step>, -e: Nat, +folder: Nat, -no
       Untouched(history, folder, now)
 
 # Outside programs may do what they like. Editors follow the rule.
+def Respects.by(who: Maybe<&2, Nat>, +history: List<&2, M.Step>, +step: M.Step, +folder: Nat) -> Type:
+  match who:
+    case None{}:
+      Unit
+    case Some{e}:
+      Rule(showed(step, history), history, e, folder, M.folder(M.run(step <> history), folder))
+
 def Respects(+history: List<&2, M.Step>, +step: M.Step, +folder: Nat) -> Type:
-  match step:
-    case M.Choose{e, _}:
-      Rule(showed(step, history), history, e, folder, M.folder(M.run(step <> history), folder))
-    case M.Go{e, _}:
-      Rule(showed(step, history), history, e, folder, M.folder(M.run(step <> history), folder))
-    case M.Break{e}:
-      Rule(showed(step, history), history, e, folder, M.folder(M.run(step <> history), folder))
-    case M.Crash{e}:
-      Rule(showed(step, history), history, e, folder, M.folder(M.run(step <> history), folder))
-    case M.Rewrite{_, _}:
-      Unit
-    case M.Repoint{_, _}:
-      Unit
+  Respects.by(who(step), history, step, folder)
 
 # After any history, whatever step comes next, in every folder.
 law no_unseen_work_is_replaced:
