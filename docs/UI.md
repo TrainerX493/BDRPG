@@ -145,7 +145,7 @@ If you click a brush and the map in quick succession, a click may be skipped. An
 
 Use New project (Ctrl+N), Open (Ctrl+O) or Save As (Ctrl+Shift+S) in the File menu to choose a project folder. If the system picker is unavailable, type the folder path instead. In the path dialog, `~` means your home folder. If the picker gets stuck, choose **Type a folder path** in the editor.
 
-A new project starts with one empty map in a folder that doesn't already hold a `project.json`. In the path dialog, you can enter a folder that doesn't exist yet if its parent exists. Save As moves the editor to the chosen folder and asks before replacing another project there. Creating, opening or quitting (Ctrl+Q, or closing the window) with unsaved changes asks whether to save them first.
+A new project starts with one empty map in a folder that doesn't already hold a `project.json`. In the path dialog, you can enter a folder that doesn't exist yet if its parent exists. Save As moves the editor to the chosen folder and asks before replacing another project there. If what is in the folder changes before you answer, nothing is saved, and the editor says so and asks again about what is there now. Creating, opening or quitting (Ctrl+Q, or closing the window) with unsaved changes asks whether to save them first.
 
 **Save:** **File → Save** (Ctrl+S) updates the open project in place. If its folder or file changed outside the editor since you opened or last saved it, Save shows a pop-up. Nothing is written, your edits stay open, and closing the warning doesn't quit or switch projects. Use **File → Save As** (Ctrl+Shift+S) to keep those edits in another folder before reopening the changed project.
 
@@ -153,7 +153,7 @@ A new project starts with one empty map in a folder that doesn't already hold a 
 
 If Save or Save As writes the project but the system can't confirm that it reached the disk, a pop-up says so and the status bar keeps the warning. When the save was for quitting, creating or opening a project, the pop-up offers to carry on (**Quit**, **Create project** or **Open project**) or to stay. Staying, Esc or a click outside keeps the current project open.
 
-If Save As would replace a project file that can't be read, the editor names the problem and replaces nothing. Keep a copy and save copies the unreadable file to `project.unreadable-1.json` (or the next free number) and then saves. The status bar names the copy, and so does the pop-up if the system can't confirm the save.
+If Save As would replace a project file that can't be read, the editor names the problem and replaces nothing. Keep a copy and save copies the unreadable file to `project.unreadable-1.json` (or the next free number) and then saves. The status bar names the copy, and so does the pop-up if the system can't confirm the save. If the file changes before you answer, the editor asks again here too, and the copy always holds the file that was replaced.
 
 The Map List shows each map's ID and name, with the active map in amber. Click a map once to see its details without leaving your current map. Double-click it or press Enter on its row to open it.
 

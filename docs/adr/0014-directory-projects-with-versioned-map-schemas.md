@@ -9,3 +9,7 @@ One number covers the whole file, so an unsupported project is recognized before
 ## Amendment, 2026-12-23 (#286)
 
 Maps used to declare their own schema version (cardinal v1 to v3) inside project version 1. Each supported older version was migrated on open, with a create-only backup before the first save over a v1 map. The owner chose one clean format instead: version 2 replaces all of these, projects in the earlier ones no longer open, and there is no migration. See [DATA-MODEL](../DATA-MODEL.md#native-project-format).
+
+## Amendment, 2026-12-24 (#163)
+
+Saving into another folder is no longer last-writer-wins. Save As replaces only what the user agreed to replace: if that changed since the question, or something appeared where there was nothing, it writes nothing and asks again about what is there now. New project and Save As take the same folder lock as Save, so two saves can't overwrite each other unnoticed. Programs that ignore the lock, such as Save As in an older editor, can still act in the instant after the last check. See [DATA-MODEL](../DATA-MODEL.md#saving).

@@ -66,12 +66,26 @@ Projects from before #286 have `project_version` 1, which covered three map sche
 
 ## Saving
 
-Save writes to the file the session opened or last saved. The session keeps that folder's and file's identities and the exact bytes. On Linux, Save takes an advisory lock on the folder and compares all three before staging the new file and again before publishing it. If anything differs, or the file is missing, nothing is written and Save reports [`SaveError::Changed`](../src/storage.rs). The new file keeps the old one's permissions. Only the project that opened or saved the file can use its [`Binding`](../src/storage/binding.rs). Other systems compare the bytes alone, once, after staging. This is conflict detection on a trusted local filesystem, not a lock against programs that ignore it: an outside writer could still act between the final comparison and the rename.
+Every save replaces one exact version of `project.json`, or creates the file where there was none. All of them go through [`replace`](../src/storage/binding.rs):
 
-Save As, `Project::save` and `Project::create_new` write to a folder with no such baseline. Save As and `create_new` make the folder if its parent exists, sync it into that parent, and remove it again if the save fails. They never replace a manifest this build cannot read:
+1. Open the folder and take an advisory lock on it. If another save holds the lock, this one is refused.
+2. Compare the folder, the file and its exact bytes with the version this save may replace. If anything differs, nothing is written and the save reports [`SaveError::Changed`](../src/storage.rs).
+3. Write the new file under a temporary name beside the old one, with the old one's permissions, and sync it.
+4. Compare again. If nothing changed, rename the new file into place, sync the folder and release the lock.
+
+That is Linux. Other systems take no lock and compare the bytes alone, before writing the new file and again after. This is conflict detection on a trusted local filesystem, not a lock against programs that ignore it: an outside writer could still act between the final comparison and the rename.
+
+Each kind of save may replace something else:
+
+- **Save:** the version the session opened or last saved. Only the project that opened or saved the file can use its [`Binding`](../src/storage/binding.rs).
+- **Save As:** exactly what [`Found::look`](../src/project.rs) found in the folder: nothing, a project that opens, or a file this build cannot read. The editor asks before it replaces a project or an unreadable file. If the folder holds anything else by the time of the save, nothing is written, and the editor looks again and asks about what is there now. In the open project's own folder, Save As is a Save.
+- **New project and `Project::create_new`:** nothing. A folder that already holds a `project.json` is refused, and `create_new` refuses any existing folder.
+- **`Project::save`:** whatever project it finds, without asking. The editor doesn't use it.
+
+Save As, New and `create_new` make the folder if its parent exists, sync it into that parent, and remove it again if the save fails, unless another program is saving there. No save replaces a manifest this build cannot read without a copy:
 
 - One from an earlier version is refused outright.
-- Any other, such as a truncated file or one with a broken record, is refused with `SaveError::Unreadable`, which names the file and the problem. The user can then choose to keep it: `Project::save_as` first publishes its bytes unchanged as `project.unreadable-N.json`, with the lowest free N starting at 1, and then saves. A taken name fails and the next number is tried, so recovery never replaces an earlier sidecar and concurrent recoveries never claim the same one. If the sidecar cannot be published and synced, the manifest is not replaced. A directory or symlink holding a sidecar name also stops the recovery.
+- Any other, such as a truncated file or one with a broken record, is refused by every save but Save As, which names the file and the problem. The user can then choose to keep it: `Project::save_as` first publishes the exact bytes it is about to replace as `project.unreadable-N.json`, with the lowest free N starting at 1, and then saves. A taken name fails and the next number is tried, so recovery never replaces an earlier sidecar and concurrent recoveries never claim the same one. If the sidecar cannot be published and synced, the manifest is not replaced. A directory or symlink holding a sidecar name also stops the recovery.
 - A manifest that is a symlink or another special file, or that cannot be opened, has no recovery.
 
 A failed sync of a folder is a warning about a file that is already visible, not a failed save.
