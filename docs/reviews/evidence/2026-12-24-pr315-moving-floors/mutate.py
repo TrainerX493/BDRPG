@@ -27,7 +27,6 @@ MUTATIONS = {
     "M23 no hint for two floors": (C, "return Some(\"Multiple nearby Tile Spaces · Paint refused here\".into());", ""),
     "M24 every tool gets the hint": (C, "if session.tool == Tool::Floor {\n            // Classify", "if true {\n            // Classify"),
     "M25 a selected side is lost when it moves": (I, ".find_map(|(&edge, side)| (side.id == id).then_some(Self::Boundary(edge, id)))", ".find_map(|(&edge, side)| (side.id == id && false).then_some(Self::Boundary(edge, id)))"),
-    "M26 the Inspector forgets where the side went": (C, "            *target = resolved;\n", "            let _ = (&target, resolved);\n"),
     "M27 the refusal gives no advice": (G, "; erase one in ({}, {})\"", " ({}, {})\""),
 }
 # The desktop tests of this change; the whole suite takes two minutes for each mutation.

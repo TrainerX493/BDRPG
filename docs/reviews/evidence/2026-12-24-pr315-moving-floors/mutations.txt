@@ -1,0 +1,93 @@
+M1 an exact floor no longer wins
+    ->
+    exact_height_occupancy_wins_even_with_other_eligible_floors
+    single_floor_paint_carries_sole_wall_door_clear_and_retains_shared_side
+M2 the range ends at 0.69
+    ->
+    ambiguous_or_conflicting_stroke_refuses_before_history_and_allocation_change
+    signed_inclusive_range_stacks_outside_and_exact_occupancy_wins
+M3 the range ends at 0.71
+    ->
+    signed_inclusive_range_stacks_outside_and_exact_occupancy_wins
+    single_floor_paint_carries_sole_wall_door_clear_and_retains_shared_side
+M4 the first of two floors moves
+    ->
+    ambiguous_or_conflicting_stroke_refuses_before_history_and_allocation_change
+    exact_height_occupancy_wins_even_with_other_eligible_floors
+    single_floor_paint_carries_sole_wall_door_clear_and_retains_shared_side
+M5 floors outside the editable range move
+    ->
+    signed_inclusive_range_stacks_outside_and_exact_occupancy_wins
+M6 paint stacks as it did before
+    ->
+    a_line_pulled_back_off_an_ambiguous_column_paints
+    ambiguous_or_conflicting_stroke_refuses_before_history_and_allocation_change
+    different_source_levels_cannot_carry_two_boundary_ids_to_one_destination
+    moved_ids_and_clear_gap_survive_save_and_reopen
+    paint_gestures_carry_shared_side_once_and_only_new_ids_get_ramp_default
+    signed_inclusive_range_stacks_outside_and_exact_occupancy_wins
+    single_floor_paint_carries_sole_wall_door_clear_and_retains_shared_side
+M8 a redrawn line keeps its old moves
+    ->
+    a_line_pulled_back_off_an_ambiguous_column_paints
+    paint_gestures_carry_shared_side_once_and_only_new_ids_get_ramp_default
+M9 a redrawn line keeps its old refusal
+    ->
+    a_line_pulled_back_off_an_ambiguous_column_paints
+M10 an ambiguous cell is skipped
+    ->
+    ambiguous_or_conflicting_stroke_refuses_before_history_and_allocation_change
+    exact_height_occupancy_wins_even_with_other_eligible_floors
+M11 the click test ignores ambiguity
+    ->
+    ambiguous_or_conflicting_stroke_refuses_before_history_and_allocation_change
+M12 the click test ignores a taken side
+    ->
+    ambiguous_or_conflicting_stroke_refuses_before_history_and_allocation_change
+M13 moved floors take the brush's finish
+    ->
+    paint_gestures_carry_shared_side_once_and_only_new_ids_get_ramp_default
+M14 a shared side leaves with either floor
+    ->
+    moved_ids_and_clear_gap_survive_save_and_reopen
+    single_floor_paint_carries_sole_wall_door_clear_and_retains_shared_side
+M15 sides stay behind
+    ->
+    moved_ids_and_clear_gap_survive_save_and_reopen
+    paint_gestures_carry_shared_side_once_and_only_new_ids_get_ramp_default
+    single_floor_paint_carries_sole_wall_door_clear_and_retains_shared_side
+M16 a moved side replaces another
+    ->
+    ambiguous_or_conflicting_stroke_refuses_before_history_and_allocation_change
+M17 two moved sides share a place
+    ->
+    different_source_levels_cannot_carry_two_boundary_ids_to_one_destination
+M18 a floor may be listed twice
+    ->
+    grouped_kernel_move_checks_its_own_destinations
+M19 a floor moves onto another
+    ->
+    grouped_kernel_move_checks_its_own_destinations
+M20 two stacked floors move to one place
+    ->
+    grouped_kernel_move_checks_its_own_destinations
+M21 the old place stays taken
+    ->
+    moved_ids_and_clear_gap_survive_save_and_reopen
+    signed_inclusive_range_stacks_outside_and_exact_occupancy_wins
+M22 the hint ignores the typed height
+    ->
+    canvas::paint_hover_labels_exact_draft_replacement_but_keeps_other_tool_hints
+M23 no hint for two floors
+    ->
+    canvas::paint_hover_labels_exact_draft_replacement_but_keeps_other_tool_hints
+M24 every tool gets the hint
+    ->
+    canvas::paint_hover_labels_exact_draft_replacement_but_keeps_other_tool_hints
+    workspace::tests::pending::same_band_hover_uses_the_exact_draft_without_an_edit
+M25 a selected side is lost when it moves
+    ->
+    inspect::tests::remembered_boundary_follows_its_live_identity_after_floor_replacement
+M27 the refusal gives no advice
+    ->
+    workspace::tests::a_click_that_could_move_two_floors_is_refused_with_a_way_out

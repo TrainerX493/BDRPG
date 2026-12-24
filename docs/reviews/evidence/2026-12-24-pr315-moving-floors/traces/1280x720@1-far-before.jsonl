@@ -1,5 +1,5 @@
-{"ms": 1689796, "event": "capture", "name": "0-start", "sha256": "bf216f88f645776baaea3878575c4ac5f5bb8c21d6326eb9c2e2c9cc4b3f3f8e"}
-{"ms": 1689804, "event": "click", "at": [520, 382], "button": "left"}
-{"ms": 1690116, "event": "move", "at": [640, 10]}
-{"ms": 1691639, "event": "capture", "name": "stacked", "sha256": "25e992a13a1a21bf3d1fa411e02cb76af8677d34d41fd43ef2ccabf6c4802cc5"}
-{"ms": 1691639, "event": "key", "key": "Ctrl+S"}
+{"ms": 1962770, "event": "capture", "name": "0-start", "sha256": "bf216f88f645776baaea3878575c4ac5f5bb8c21d6326eb9c2e2c9cc4b3f3f8e"}
+{"ms": 1962777, "event": "click", "at": [520, 382], "button": "left"}
+{"ms": 1963369, "event": "move", "at": [640, 10]}
+{"ms": 1964643, "event": "capture", "name": "stacked", "sha256": "25e992a13a1a21bf3d1fa411e02cb76af8677d34d41fd43ef2ccabf6c4802cc5"}
+{"ms": 1964643, "event": "key", "key": "Ctrl+S"}
