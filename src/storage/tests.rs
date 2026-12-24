@@ -246,12 +246,46 @@ fn a_save_syncs_the_file_before_the_rename_and_the_folder_after() {
                 let meta = file.metadata().unwrap();
                 let size = meta.is_file().then_some(meta.len());
                 synced.borrow_mut().push((size, fs::read(&path).ok()));
+                Ok(())
             }
         });
         replace(&dir.0, expected.as_ref(), |_| Ok(b"whole".into())).unwrap();
         // What was synced, a file with its size or a folder, and what project.json held by then.
         let whole = Some(b"whole".to_vec());
         assert_eq!(synced.take(), [(Some(5), old), (None, whole)]);
+    }
+}
+
+/// The copy of an unreadable file must be on the disk before that file is replaced.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_copy_that_does_not_sync_stops_the_save() {
+    use crate::project::{Found, Project};
+    use std::cell::Cell;
+    use std::rc::Rc;
+    for failing in [1, 2] {
+        let dir = TestDir::new();
+        let path = dir.0.join("project.json");
+        fs::write(&path, b"{").unwrap();
+        let found = Found::look(&dir.0).unwrap();
+        // First the copy itself is synced, and then its folder.
+        let syncs = Rc::new(Cell::new(0));
+        binding::hooks::on_sync({
+            let syncs = syncs.clone();
+            move |_| {
+                syncs.set(syncs.get() + 1);
+                match syncs.get() == failing {
+                    true => Err(io::Error::from_raw_os_error(libc::EIO)),
+                    false => Ok(()),
+                }
+            }
+        });
+        let refused = Project::default().save_as(&dir.0, found);
+        assert!(
+            matches!(refused, Err(SaveError::BeforeReplace(err)) if err.raw_os_error() == Some(libc::EIO))
+        );
+        assert_eq!(syncs.get(), failing, "nothing follows");
+        assert_eq!(fs::read(&path).unwrap(), b"{");
     }
 }
 

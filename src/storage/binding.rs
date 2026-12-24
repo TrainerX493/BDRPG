@@ -62,7 +62,7 @@ pub(crate) mod hooks {
     use std::fs::File;
     use std::io;
 
-    type Watch = Box<dyn FnMut(&File)>;
+    type Watch = Box<dyn FnMut(&File) -> io::Result<()>>;
 
     thread_local! {
         static BEFORE_RENAME: RefCell<Option<Box<dyn FnOnce()>>> = const { RefCell::new(None) };
@@ -92,17 +92,13 @@ pub(crate) mod hooks {
             .map_or(Ok(()), |errno| Err(io::Error::from_raw_os_error(errno)))
     }
 
-    /// Run `watch` right before every file or folder sync of a save.
-    pub(crate) fn on_sync(watch: impl FnMut(&File) + 'static) {
+    /// Run `watch` right before every file or folder sync of a save. Its error fails that sync.
+    pub(crate) fn on_sync(watch: impl FnMut(&File) -> io::Result<()> + 'static) {
         ON_SYNC.set(Some(Box::new(watch)));
     }
 
-    pub(super) fn syncing(file: &File) {
-        ON_SYNC.with_borrow_mut(|watch| {
-            if let Some(watch) = watch {
-                watch(file);
-            }
-        });
+    pub(crate) fn syncing(file: &File) -> io::Result<()> {
+        ON_SYNC.with_borrow_mut(|watch| watch.as_mut().map_or(Ok(()), |watch| watch(file)))
     }
 }
 
@@ -163,7 +159,7 @@ mod platform {
 #[cfg(target_os = "linux")]
 mod platform {
     use super::{Path, PathBuf, SaveError};
-    use crate::storage::NEXT_TEMP;
+    use crate::storage::{sync, NEXT_TEMP};
     use std::ffi::{CStr, CString};
     use std::fs::{self, File, TryLockError};
     use std::io::{self, Read, Write};
@@ -302,12 +298,6 @@ mod platform {
                 _ => SaveError::BeforeReplace(err),
             })?;
         Ok((file, bytes, sync(directory).err()))
-    }
-
-    fn sync(file: &File) -> io::Result<()> {
-        #[cfg(test)]
-        super::hooks::syncing(file);
-        file.sync_all()
     }
 
     /// Refuses unless the locked `directory` holds exactly `expected` and is still at `path`.

@@ -148,9 +148,15 @@ pub(crate) fn in_folder<T>(
     Ok((saved, report))
 }
 
+fn sync(file: &File) -> io::Result<()> {
+    #[cfg(all(test, target_os = "linux"))]
+    binding::hooks::syncing(file)?;
+    file.sync_all()
+}
+
 pub(crate) fn sync_folder(directory: &Path) -> io::Result<()> {
     #[cfg(unix)]
-    File::open(directory)?.sync_all()?;
+    sync(&File::open(directory)?)?;
     #[cfg(not(unix))]
     let _ = directory;
     Ok(())
@@ -236,7 +242,7 @@ fn publish(
         Err(err) if err.kind() == io::ErrorKind::NotFound => {}
         Err(err) => return Err(err),
     }
-    file.sync_all()?;
+    sync(&file)?;
     drop(file);
     if let Some(link) = create_only {
         publish_new(&mut pending, path, link)?;
@@ -246,7 +252,7 @@ fn publish(
         pending.published = true;
     }
     #[cfg(unix)]
-    let unsynced = directory.sync_all().err();
+    let unsynced = sync(&directory).err();
     #[cfg(not(unix))]
     let unsynced = None;
     Ok(unsynced)
