@@ -64,7 +64,7 @@ The checker itself, `bend` and `bendtt.lean`, is pinned in the [toolchain lock](
 
 ## What it leaves out
 
-- **The Rust code.** This is about the Bend model. The normal test suite compares the real save code with the model on [13,297 histories](../README.md#the-model-and-the-real-code), which is not a proof. It found [one difference](../README.md#one-known-difference): if another program moves the folder away and back during a save, the copy of an unreadable file can end up in another folder.
+- **The Rust code.** This is about the Bend model. The normal test suite compares the real save code with the model on [13,297 histories](../README.md#the-model-and-the-real-code), which is not a proof.
 - **Disk faults and power loss.** A file that was written is there. Whether it survives a power cut isn't covered.
 - **macOS, Windows and some network file systems.** There BDRPG takes no lock, or can't rely on it, or can't have the rename refuse to replace a file.
 - **Whether a save that stops had to.** The second law speaks of saves that nothing gets in the way of. It doesn't say that a save waits for another one, or which message appears.

@@ -908,13 +908,8 @@ fn long_histories(count: usize) -> Vec<History> {
                             0 => outside(&mut random),
                             _ => Move::Press(other, press(&mut random, other, &asked)),
                         };
-                        // See `locked_out` and `copy_goes_astray`.
-                        let left_out = match step {
-                            SaveStep::Finish => saves(it),
-                            SaveStep::Stage => moves_folder(&it),
-                            _ => false,
-                        };
-                        if !left_out {
+                        // See `locked_out`.
+                        if step != SaveStep::Finish || !saves(it) {
                             note(&mut asked, it);
                             moves.push(it);
                         }
@@ -935,22 +930,6 @@ fn histories() -> Vec<History> {
     all.extend(interrupted_histories());
     all.extend(long_histories(1_000));
     all
-}
-
-fn moves_folder(it: &Move) -> bool {
-    matches!(it, Move::Take(_) | Move::Rehouse(_) | Move::Swap)
-}
-
-/// The one place where the code doesn't do what the model does. The code finds the folder for
-/// the copy of an unreadable file by its path, not through the folder that it locked. So when an
-/// outside program moves the folder right before that, the copy goes to whatever is there
-/// instead, or the save stops. See the package's README.
-fn copy_goes_astray(history: &History) -> bool {
-    history.setup == 3
-        && history.turns.iter().any(|Turn { it, inside }| {
-            *it == Move::Press(0, Button::Yes)
-                && matches!(&inside[..], [(SaveStep::Stage, moves), ..] if moves.iter().any(moves_folder))
-        })
 }
 
 /// A new folder in memory where there is one, as thousands of saves sync slowly on some disks.
@@ -1001,11 +980,7 @@ fn every_history_ends_as_the_bend_model_says() {
             });
         }
     });
-    let mut different = different.into_inner().unwrap();
-    // Once the code is as the model says, `copy_goes_astray` has to go.
-    let known = (0..histories.len()).filter(|&i| copy_goes_astray(&histories[i]));
-    let fixed: Vec<_> = known.filter(|i| different.remove(i).is_none()).collect();
-    let first: Vec<_> = different.into_values().collect();
+    let first: Vec<_> = different.into_inner().unwrap().into_values().collect();
     assert!(
         first.is_empty(),
         "{} of {} histories end differently, such as\n{}",
@@ -1013,7 +988,6 @@ fn every_history_ends_as_the_bend_model_says() {
         histories.len(),
         first[..first.len().min(3)].join("\n")
     );
-    assert!(fixed.is_empty(), "no longer different: {fixed:?}");
 }
 
 /// Writes the questions for the Bend model; its answers are histories.txt.

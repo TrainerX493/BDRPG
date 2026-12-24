@@ -1,6 +1,6 @@
 # Never replace unseen work (#163)
 
-**Not signed.** A Bend proof that, in a model of how BDRPG saves, no editor ever replaces a project it hasn't shown its user, whatever other editors, outside programs and crashes do, and that a save which nothing gets in the way of goes through. It proves nothing about the Rust code, which is [compared with the model](#the-model-and-the-real-code) on 13,297 histories instead, with [one known difference](#one-known-difference). [UW1](laws/UW1.md) has the exact statements, what they mean and what they leave out. They need the owner's signature, and so does any change to them or to a definition they use.
+**Not signed.** A Bend proof that, in a model of how BDRPG saves, no editor ever replaces a project it hasn't shown its user, whatever other editors, outside programs and crashes do, and that a save which nothing gets in the way of goes through. It proves nothing about the Rust code, which is [compared with the model](#the-model-and-the-real-code) on 13,297 histories instead. [UW1](laws/UW1.md) has the exact statements, what they mean and what they leave out. They need the owner's signature, and so does any change to them or to a definition they use.
 
 | File | Holds |
 | --- | --- |
@@ -29,7 +29,7 @@
 | `Entering` | `in_folder`: `create_dir` where the save is to make something new. Then `open_directory` in `replace` |
 | `Locking` | `directory.try_lock()` in `replace` |
 | `Checking` | the first `check(path, directory, expected)` in `replace_locked` |
-| `Staging` | `prepare()`, which is `preserve_unreadable` and `encode`, then `Pending::create`, `write_all`, `set_permissions` and `sync(&file)` |
+| `Staging` | `prepare()`, which is `preserve_unreadable` and `encode`, in the locked folder itself, then `Pending::create`, `write_all`, `set_permissions` and `sync(&file)` |
 | `Rechecking` | the second `check(path, directory, expected)` |
 | `Renaming` | `staging.publish(expected.is_none())`, `sync(directory)`, `directory.unlock()`, the new `Baseline`, and the message |
 | `Break` | any error on the way, a full disk or a busy folder for example |
@@ -109,7 +109,7 @@ A law can also be hollowed out by weakening a definition it uses. `controls.py B
 
 - **9,882 short ones:** every history of up to two moves out of 39, and every one of three moves out of 22 that ends with a button. The moves are the buttons of two editors, and what other programs do. Each starts from three arrangements. Left out are histories in which editor b goes first, as both editors start alike in two of the three, and answers to questions that can't be there.
 - **2,415 with moves inside a save:** eight kinds of save, stopped before each look, the copy, the rename and the message. There another editor saves, another program changes the file or the folder, or the process is killed. 480 of them do something at two of those points, such as changing a file and changing it back.
-- **1,000 longer ones:** 8 to 14 moves of three editors, picked at random from a fixed seed. 879 have moves inside saves.
+- **1,000 longer ones:** 8 to 14 moves of three editors, picked at random from a fixed seed. 881 have moves inside saves.
 
 One in 20 runs in the system's temporary folder, and the rest in memory (`/dev/shm`) where there is one, because thousands of saves sync slowly on some disks.
 
@@ -128,12 +128,6 @@ mv target/tmp/answers.txt verification/unseen-work-163/histories.txt
 ```
 
 Then update its line in `SOURCES.sha256`, and the hash of that file in `tools/verify.sh`.
-
-### One known difference
-
-The law says that an unreadable file is replaced only with a copy of it beside the project. The code finds the folder for that copy by its path (`preserve_unreadable` in `src/project.rs`), and not through the folder that it locked and checked. If another program moves the folder between the first look and the copy, the copy goes to whatever folder is at that path then, or the save stops with an error. If it also moves the folder back before the second look, the save goes through, and the only copy is in the other folder. The old bytes still exist, but not where the message says.
-
-It takes another program moving folders twice within one save. 21 of the histories show it. The test names them (`copy_goes_astray`), expects them to differ, and fails once they don't.
 
 ## Reviews
 
