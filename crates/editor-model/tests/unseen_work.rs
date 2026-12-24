@@ -15,16 +15,19 @@ use common::TestDir;
 use editor_model::Session;
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
+use std::env;
 use std::fmt::{self, Write as _};
 use std::fs;
-use std::io;
-use std::panic::AssertUnwindSafe;
+use std::io::{self, BufRead, BufReader, Write as _};
+use std::os::fd::{AsFd, OwnedFd};
+use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Child, Command, Stdio};
 use std::rc::Rc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 use std::thread;
+use std::time::Duration;
 
 /// Histories, and what happens in them according to the model.
 const MODEL: &str = include_str!("../../../verification/unseen-work-163/histories.txt");
@@ -98,21 +101,45 @@ struct History {
     turns: Vec<Turn>,
 }
 
+impl fmt::Display for Button {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Open(place) => write!(f, "O.{place}"),
+            Self::Save(work) => write!(f, "S.{work}"),
+            Self::SaveAs(place, work) => write!(f, "A.{place}.{work}"),
+            Self::SaveAsIs(place) => write!(f, "A.{place}"),
+            Self::New(place) => write!(f, "W.{place}"),
+            Self::Yes => f.write_str("Y"),
+            Self::No => f.write_str("N"),
+            Self::Crash => f.write_str("X"),
+        }
+    }
+}
+
+impl Button {
+    /// The button that `Display` writes like this.
+    fn read(text: &str) -> Self {
+        let mut parts = text.split('.');
+        let name = parts.next().unwrap();
+        let numbers: Vec<u32> = parts.map(|n| n.parse().unwrap()).collect();
+        match (name, &numbers[..]) {
+            ("O", &[place]) => Self::Open(place as usize),
+            ("S", &[work]) => Self::Save(work),
+            ("A", &[place, work]) => Self::SaveAs(place as usize, work),
+            ("A", &[place]) => Self::SaveAsIs(place as usize),
+            ("W", &[place]) => Self::New(place as usize),
+            ("Y", []) => Self::Yes,
+            ("N", []) => Self::No,
+            _ => panic!("not a button: {text}"),
+        }
+    }
+}
+
 impl fmt::Display for Move {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match *self {
             Self::Press(editor, button) => {
-                let name = ["a", "b", "c"][editor];
-                match button {
-                    Button::Open(place) => write!(f, "{name}.O.{place}"),
-                    Button::Save(work) => write!(f, "{name}.S.{work}"),
-                    Button::SaveAs(place, work) => write!(f, "{name}.A.{place}.{work}"),
-                    Button::SaveAsIs(place) => write!(f, "{name}.A.{place}"),
-                    Button::New(place) => write!(f, "{name}.W.{place}"),
-                    Button::Yes => write!(f, "{name}.Y"),
-                    Button::No => write!(f, "{name}.N"),
-                    Button::Crash => write!(f, "{name}.X"),
-                }
+                write!(f, "{}.{button}", ["a", "b", "c"][editor])
             }
             Self::Put {
                 place,
@@ -131,21 +158,24 @@ impl fmt::Display for Move {
     }
 }
 
+fn letter(step: SaveStep) -> &'static str {
+    match step {
+        SaveStep::Compare => "l",
+        SaveStep::Stage => "c",
+        SaveStep::CompareAgain => "s",
+        SaveStep::Rename => "r",
+        SaveStep::Finish => "w",
+    }
+}
+
 impl fmt::Display for History {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{}", self.setup)?;
         for Turn { it, inside } in &self.turns {
             write!(f, " {it}")?;
             for (step, moves) in inside {
-                let letter = match step {
-                    SaveStep::Compare => "l",
-                    SaveStep::Stage => "c",
-                    SaveStep::CompareAgain => "s",
-                    SaveStep::Rename => "r",
-                    SaveStep::Finish => "w",
-                };
                 let moves: Vec<_> = moves.iter().map(Move::to_string).collect();
-                write!(f, "/{letter}/{}", moves.join("+"))?;
+                write!(f, "/{}/{}", letter(*step), moves.join("+"))?;
             }
         }
         Ok(())
@@ -170,7 +200,7 @@ struct Files {
 
 impl Files {
     fn new() -> Self {
-        let dir = TestDir::new();
+        let dir = folder(true);
         Session::create(&dir.0).unwrap();
         let new = fs::read_to_string(dir.0.join("project.json")).unwrap();
         assert_eq!(new.matches("\"Map 1\"").count(), 1);
@@ -235,9 +265,15 @@ struct Editor {
 }
 
 struct World {
+    /// The whole history, as `Display` writes it.
+    history: String,
     root: PathBuf,
     files: Rc<Files>,
     editors: [Option<Editor>; 3],
+    /// How often each editor is still to crash in the middle of a save. Until then it runs in a
+    /// process of its own.
+    crashes: [usize; 3],
+    processes: [Option<Process>; 3],
     /// Folders and files that outside programs moved so far.
     moved: u32,
     /// A crash inside a save leaves its new file behind, under a name of its own.
@@ -248,6 +284,11 @@ type Shared = Rc<RefCell<World>>;
 
 fn place(root: &Path, number: usize) -> PathBuf {
     root.join(number.to_string())
+}
+
+/// The work on an editor's screen.
+fn work(editor: &Option<Editor>) -> String {
+    editor.as_ref().map_or("-".into(), Editor::work)
 }
 
 impl Editor {
@@ -377,13 +418,129 @@ fn outcome(
     }
 }
 
+/// Has the root folder of a history in the process of one of its editors.
+const APART: &str = "BDRPG_UNSEEN_WORK_EDITOR";
+
+/// How long the test waits for an editor's process each time. An answer takes milliseconds.
+const PATIENCE: Duration = Duration::from_secs(60);
+
+/// One end of a socket between the test and an editor's process.
+struct Lines(BufReader<UnixStream>);
+
+impl Lines {
+    fn say(&mut self, line: &str) -> io::Result<()> {
+        self.0.get_mut().write_all(format!("{line}\n").as_bytes())
+    }
+
+    fn hear(&mut self) -> io::Result<String> {
+        let mut line = String::new();
+        self.0.read_line(&mut line)?;
+        match line.pop() {
+            Some('\n') => Ok(line),
+            _ => Err(io::ErrorKind::UnexpectedEof.into()),
+        }
+    }
+}
+
+/// An editor in a process of its own. It waits before every step of a save, so killing it then is
+/// a crash right there, with the folder locked. The process is this test program, started once more
+/// like any other. A fork of this one wouldn't do: it has other threads, and a library's lock that
+/// one of them holds just then would stay locked in the copy.
+struct Process {
+    child: Child,
+    lines: Lines,
+    /// On its screen after the last button.
+    work: String,
+}
+
+impl Process {
+    fn start(root: &Path) -> Self {
+        let (ours, its) = UnixStream::pair().unwrap();
+        ours.set_read_timeout(Some(PATIENCE)).unwrap();
+        let child = Command::new(env::current_exe().unwrap())
+            .args(["--exact", "every_history_ends_as_the_bend_model_says"])
+            .arg("--nocapture")
+            .env(APART, root)
+            .stdin(OwnedFd::from(its))
+            .stdout(Stdio::null())
+            .spawn()
+            .unwrap();
+        Self {
+            child,
+            lines: Lines(BufReader::new(ours)),
+            work: "-".into(),
+        }
+    }
+
+    /// What that process does: every button that it is told, until the test ends.
+    fn play(root: &Path) {
+        let socket = io::stdin().as_fd().try_clone_to_owned().unwrap();
+        let test = Lines(BufReader::new(UnixStream::from(socket)));
+        let test = Rc::new(RefCell::new(test));
+        let files = Files::new();
+        before_steps({
+            let test = test.clone();
+            move |step| {
+                test.borrow_mut().say(letter(step)).unwrap();
+                test.borrow_mut().hear().unwrap();
+            }
+        });
+        let mut editor = None;
+        loop {
+            let Ok(button) = test.borrow_mut().hear() else {
+                return;
+            };
+            let (shown, now) = press(&files, root, editor, Button::read(&button));
+            editor = now;
+            let said = format!("{} {shown}", work(&editor)).replace('\n', " ");
+            test.borrow_mut().say(&said).unwrap();
+        }
+    }
+
+    fn say(&mut self, line: &str) {
+        // If it is gone, `hear` says so.
+        let _ = self.lines.say(line);
+    }
+
+    /// A step that it is about to take, or its work and what it shows after a button.
+    fn hear(&mut self, history: &str) -> String {
+        self.lines.hear().unwrap_or_else(|err| {
+            let _ = self.child.kill();
+            let status = self.child.wait().unwrap();
+            if err.kind() == io::ErrorKind::WouldBlock {
+                panic!("{history}: an editor's process did nothing for {PATIENCE:?}");
+            }
+            panic!("{history}: an editor's process ended by itself, {status}");
+        })
+    }
+}
+
+impl Drop for Process {
+    fn drop(&mut self) {
+        // Once it is waited for, the system has let go of its lock too.
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
 impl World {
     /// The folders and open projects that a history starts from, as in answers.bend.
-    fn new(root: &Path, files: &Rc<Files>, setup: usize) -> Self {
+    fn start(root: &Path, files: &Rc<Files>, history: &History) -> Shared {
+        let crashes = [0, 1, 2].map(|editor| {
+            let crash = Move::Press(editor, Button::Crash);
+            let crashes = |turn: &&Turn| {
+                matches!(turn.it, Move::Press(saving, _) if saving == editor)
+                    && turn.inside.iter().any(|(_, moves)| moves.contains(&crash))
+            };
+            history.turns.iter().filter(crashes).count()
+        });
         let mut world = Self {
+            history: history.to_string(),
             root: root.into(),
             files: files.clone(),
             editors: [None, None, None],
+            crashes,
+            processes: [None, None, None],
             moved: 0,
             crashed_inside: false,
         };
@@ -397,7 +554,7 @@ impl World {
             same_file: false,
         };
         world.outside(put(1, Kind::Project, 10));
-        let second = match setup {
+        let second = match history.setup {
             1 => 1,
             2 => {
                 world.outside(put(2, Kind::Project, 20));
@@ -409,8 +566,10 @@ impl World {
             }
             _ => unreachable!(),
         };
-        world.editors =
-            [Some(1), Some(second), None].map(|at| press(files, root, None, Button::Open(at?)).1);
+        let world = Rc::new(RefCell::new(world));
+        for (editor, at) in [(0, 1), (1, second)] {
+            run(&world, Move::Press(editor, Button::Open(at)));
+        }
         world
     }
 
@@ -492,47 +651,23 @@ impl World {
 
     /// The work on every editor's screen.
     fn screens(&self) -> String {
-        let work = |editor: &Option<Editor>| editor.as_ref().map_or("-".into(), Editor::work);
-        self.editors.each_ref().map(work).join(" ")
+        let work = |editor: usize| match &self.processes[editor] {
+            Some(process) => process.work.clone(),
+            None => work(&self.editors[editor]),
+        };
+        [0, 1, 2].map(work).join(" ")
     }
 }
 
 /// One move with nothing inside, and what its editor shows.
 fn run(world: &Shared, it: Move) -> String {
-    let Move::Press(number, button) = it else {
-        world.borrow_mut().outside(it);
-        return "-".into();
-    };
-    // Other editors may move during this, so the world isn't borrowed then.
-    let (root, files, editor) = {
-        let mut world = world.borrow_mut();
-        let editor = world.editors[number].take();
-        (world.root.clone(), world.files.clone(), editor)
-    };
-    let (shown, editor) = press(&files, &root, editor, button);
-    world.borrow_mut().editors[number] = editor;
-    shown
+    run_with(world, it, |_| {})
 }
 
 /// `it`, with other moves in the middle of its save. Shows `[INSIDE]OUTSIDE`.
 fn run_around(world: &Shared, it: Move, cuts: &[Cut]) -> String {
-    let Move::Press(editor, _) = it else {
-        unreachable!()
-    };
-    let crash = Move::Press(editor, Button::Crash);
-    if let [(step, moves)] = cuts {
-        if moves[0] == crash {
-            if crash_in(world, it, *step) {
-                world.borrow_mut().crashed_inside = true;
-                let shown: Vec<_> = moves.iter().map(|&it| run(world, it)).collect();
-                return format!("[{}]g", shown.join(","));
-            }
-            // It ended before that step, having changed nothing, so this does the same again.
-            return format!("[]{}", run(world, it));
-        }
-    }
     let shown = Rc::new(RefCell::new(vec![String::new(); cuts.len()]));
-    before_steps({
+    let last = run_with(world, it, {
         let (world, shown, cuts) = (world.clone(), shown.clone(), cuts.to_vec());
         move |now| {
             if let Some(cut) = cuts.iter().position(|(step, _)| *step == now) {
@@ -541,44 +676,75 @@ fn run_around(world: &Shared, it: Move, cuts: &[Cut]) -> String {
             }
         }
     });
-    let last = run(world, it);
-    before_steps(|_| {});
     let inside: String = shown.borrow().iter().map(|s| format!("[{s}]")).collect();
     inside + &last
 }
 
-/// Starts the save of `it` in a process that dies right before `step`, as a crash would end it.
-/// False if the save ended before that.
-fn crash_in(world: &Shared, it: Move, step: SaveStep) -> bool {
-    // SAFETY: the child runs only this thread's save, and ends without running anything else
-    // of this process. glibc keeps its allocator usable in a forked child.
-    let child = unsafe { libc::fork() };
-    assert!(child >= 0, "{}", io::Error::last_os_error());
-    if child == 0 {
-        before_steps(move |now| {
-            if now == step {
-                // SAFETY: ends the process at once.
-                unsafe { libc::_exit(1) };
-            }
-        });
-        let ended = std::panic::catch_unwind(AssertUnwindSafe(|| run(world, it)));
-        // SAFETY: as above.
-        unsafe { libc::_exit(if ended.is_ok() { 2 } else { 3 }) };
+/// One move, and what its editor shows. `visit` runs before each step of its save.
+fn run_with(world: &Shared, it: Move, visit: impl FnMut(SaveStep) + 'static) -> String {
+    let Move::Press(number, button) = it else {
+        world.borrow_mut().outside(it);
+        return "-".into();
+    };
+    if world.borrow().crashes[number] > 0 {
+        return run_apart(world, number, button, visit);
     }
-    let mut status = 0;
-    // SAFETY: waits for the child made above.
-    assert_eq!(unsafe { libc::waitpid(child, &mut status, 0) }, child);
-    assert!(libc::WIFEXITED(status), "{status}");
-    match libc::WEXITSTATUS(status) {
-        1 => true,
-        2 => false,
-        status => panic!("the save to crash ended with {status}"),
+    // Other editors may move during this, so the world isn't borrowed then.
+    let (root, files, editor) = {
+        let mut world = world.borrow_mut();
+        let editor = world.editors[number].take();
+        (world.root.clone(), world.files.clone(), editor)
+    };
+    before_steps(visit);
+    let (shown, editor) = press(&files, &root, editor, button);
+    before_steps(|_| {});
+    world.borrow_mut().editors[number] = editor;
+    shown
+}
+
+/// The same for an editor in a process of its own. Any `visit` may crash it.
+fn run_apart(
+    world: &Shared,
+    number: usize,
+    button: Button,
+    mut visit: impl FnMut(SaveStep),
+) -> String {
+    if button == Button::Crash {
+        world.borrow_mut().processes[number] = None;
+        return "g".into();
+    }
+    {
+        let world = &mut *world.borrow_mut();
+        world.processes[number]
+            .get_or_insert_with(|| Process::start(&world.root))
+            .say(&button.to_string());
+    }
+    loop {
+        let said = {
+            let world = &mut *world.borrow_mut();
+            let Some(process) = &mut world.processes[number] else {
+                world.crashes[number] -= 1;
+                world.crashed_inside = true;
+                return "g".into();
+            };
+            let said = process.hear(&world.history);
+            if let Some((work, shown)) = said.split_once(' ') {
+                process.work = work.into();
+                return shown.into();
+            }
+            said
+        };
+        let step = STEPS.into_iter().find(|&step| letter(step) == said);
+        visit(step.unwrap());
+        if let Some(process) = &mut world.borrow_mut().processes[number] {
+            process.say("go on");
+        }
     }
 }
 
 /// What each move shows, and what is on disk and on the screens at the end.
 fn answer(root: &Path, files: &Rc<Files>, history: &History) -> String {
-    let world = Rc::new(RefCell::new(World::new(root, files, history.setup)));
+    let world = World::start(root, files, history);
     let shown: Vec<_> = history
         .turns
         .iter()
@@ -1003,6 +1169,9 @@ fn folder(in_memory: bool) -> TestDir {
 
 #[test]
 fn every_history_ends_as_the_bend_model_says() {
+    if let Some(root) = env::var_os(APART) {
+        return Process::play(Path::new(&root));
+    }
     let histories = histories();
     let model = model();
     assert_eq!(histories.len(), model.len(), "histories.txt is out of date");
