@@ -1,21 +1,21 @@
 {
   "title": "Unconfirmed save says which file is in doubt",
   "base": "ab3e5d8",
-  "after": "78fdfb0",
-  "createdAt": "2026-12-24T00:15:37.192282+00:00",
+  "after": "7e0b292",
+  "createdAt": "2026-12-24T00:32:04.051687+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
     {
       "id": "unconfirmed-save",
       "name": "unconfirmed-save",
-      "note": "Keep a copy and save, with the final disk sync failing (crop, 1366x768 at scale 1). The doubt now follows the save it is about, and the kept file comes last.",
+      "note": "Keep a copy and save, with the final disk sync failing (crop, 1366x768 at scale 1). It said 'the file', right after naming the backup. Now it says 'the new file'.",
       "before": "before/unconfirmed-save.png",
       "after": "after/unconfirmed-save.png",
       "beforeSHA256": "cbc197c1de3124628f3313cc72928a6ea8827c356ee8cb9b99c0732f7daa1af0",
-      "afterSHA256": "f1d69ecf5c162978161efea6ff8d75672bc0d43398b5e3203e775995b1f56137",
+      "afterSHA256": "c55b431a1d20264c56aaf1e567872e709a1a3adb5fff419b65afceb6fad4560b",
       "identical": false,
-      "changedPercent": 1.3,
+      "changedPercent": 0.5,
       "diff": "diff/unconfirmed-save.png"
     },
     {
