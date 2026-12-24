@@ -8,4 +8,6 @@ The smallest counts are for the faults that need the most to go wrong: the same 
 
 The hook that stops a save at its steps is only in test builds. A release build of the desktop editor at `e82dffb` has the saving code's names in it, but none of the hook's (`steps`, `SaveStep`, `BEFORE_STEP`). A release build of this test has both.
 
+`allowed/` has the two ways of saving that the laws allow and BDRPG doesn't use, each as a change to the model and a story. To check one, copy the package, apply `protocol.patch` with `patch -p1`, add `story.bend`, and run `bend proof.bend --verdict` and `bend story.bend --verdict`: ALL PROOFS CHECK for both.
+
 **Not shown:** that the test would catch every fault. It does nothing in the middle of a step, so it wouldn't notice a save that deletes the old file right before the rename, nor the fault that `607f9b9` fixes. That one has a unit test, which also puts a dead link there, and mutation K31 in [the evidence of #352](../2026-12-24-i163-save-as-asks-again/README.md). The test also doesn't see disk syncs or file permissions, which that evidence covers, nor the dialogs.

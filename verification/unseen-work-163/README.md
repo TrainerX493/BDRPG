@@ -152,7 +152,7 @@ A law can also be hollowed out by weakening a definition it uses. `controls.py B
 
 ### What the laws allow, and what they rule out
 
-Both laws also hold for two ways of saving that BDRPG doesn't use. The second review proved that, and it was proven again for the present laws. That is fine, because neither loses anything:
+Both laws also hold for two ways of saving that BDRPG doesn't use. The second review proved that, and it was [proven again](../../docs/reviews/evidence/2026-12-24-i163-unseen-work-law/README.md) for the present laws. That is fine, because neither loses anything:
 
 - **`copies_once`:** no second copy of an unreadable file where the same bytes were ever kept before. The first copy has them. If another program deleted that one, the laws don't notice, as UW1 says.
 - **`earlier_with_copy`:** a Yes may replace a project from an earlier version, after keeping a copy. BDRPG refuses instead.
