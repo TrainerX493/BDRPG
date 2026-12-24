@@ -76,6 +76,8 @@ K15 Save As takes whatever is there at the time (the first gap)
     ->
     a_corrupt_destination_is_refused_with_its_problem_and_recovery_keeps_it_then_saves
     a_new_project_has_one_saved_empty_map_and_refuses_a_folder_holding_a_project
+    only_one_of_two_new_projects_gets_an_empty_folder
+    only_one_of_two_save_as_runs_gets_the_folder
     save_as_compares_the_file_and_not_only_its_bytes_or_its_name
     save_as_replaces_only_what_was_found
 K16 a folder is removed while another program saves in it
@@ -111,6 +113,9 @@ K24 the folder isn't synced
 K25 the new file is synced only after the rename
     ->
     a_save_syncs_the_file_before_the_rename_and_the_folder_after
+K26 the kept copy follows the folder's path
+    ->
+    a_kept_copy_stays_in_the_locked_folder
 M1 New takes whatever is there
     ->
     a_new_project_has_one_saved_empty_map_and_refuses_a_folder_holding_a_project

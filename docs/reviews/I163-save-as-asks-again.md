@@ -18,6 +18,8 @@
 
 **F5 (Low)** is about the PR description: two pictures there were links, not images.
 
-All checks and captures were rerun at `ca1263f`, which also merges master `493b285` (#353). Nothing is deferred. Known limits, stated in [DATA-MODEL](../DATA-MODEL.md#saving): a program that ignores the lock can still change an existing `project.json` or move the folder between the last check and the rename, and macOS, Windows and file systems without `RENAME_NOREPLACE` don't have the protection of F1.
+**Found after R1, not by it, `d4f3d18`:** the copy that **Keep a copy and save** keeps was written by the folder's path. If another program moved the folder away and back during the save, the damaged file was replaced and its only copy ended up in the other folder. The copy now goes into the folder that the save locked. This came up while modelling the save for the law in #163, and R1b reviews it as new code.
+
+All checks and captures were rerun at `2a0f502`, which also merges master `493b285` (#353). Nothing is deferred. Known limits, stated in [DATA-MODEL](../DATA-MODEL.md#saving): a program that ignores the lock can still change an existing `project.json` or move the folder between the last check and the rename, and macOS, Windows and file systems without `RENAME_NOREPLACE` don't have the protection of F1.
 
 Method, results and scripts: [evidence](evidence/2026-12-24-i163-save-as-asks-again/README.md). Not covered: a real macOS or Windows, network file systems, a real GPU, the light theme, Save As through the system's folder picker, and the owner's desktop.
