@@ -1,0 +1,65 @@
+diff --git a/desktop/src/preview/panel/tests.rs b/desktop/src/preview/panel/tests.rs
+index 54b383d..411b2bc 100644
+--- a/desktop/src/preview/panel/tests.rs
++++ b/desktop/src/preview/panel/tests.rs
+@@ -1854,3 +1854,60 @@ fn stale_preview_anchor_does_not_pulse() {
+ 
+ mod commands;
+ mod native;
++
++// R1 review probe: Floor Paint moves the Tile Space under a playing walk.
++#[test]
++fn r1_paint_moves_the_floor_under_a_playing_walk() {
++    use bdrpg::spatial::{Elevation, Side};
++    use editor_model::Tool;
++    let root = tempfile::tempdir().unwrap();
++    let mut h = harness(corridor(root.path(), Some(NodeId(8))));
++    h.get_by_label("Play").click();
++    h.run();
++    let label = |h: &Harness<'static, Editor>, text: &str| {
++        assert!(h.query_by_label_contains(text).is_some(), "no {text}")
++    };
++    label(&h, "Tile Space #8 · North · r0");
++    let old = h.state().play.walk.as_ref().unwrap().pose;
++    let s = &mut h.state_mut().session;
++    let map = s.map_id();
++    s.elevation = Elevation::from_level(0);
++    s.tool = Tool::Wall;
++    s.begin_stroke((3.95, 2.5));
++    assert!(s.finish_stroke().unwrap());
++    let wall = s.map().dungeon().boundaries().iter().map(|(&e, &b)| (e, b)).next().unwrap();
++    s.elevation = Elevation::from_level(3);
++    s.brush_size = editor_model::BrushSize::One;
++    h.state_mut().canvas.inspection.select(map, Target::Boundary(wall.0, wall.1.id));
++    h.run();
++    stroke(&mut h.state_mut().session, Tool::Floor, (3, 2));
++    h.run();
++    // The walk stays on its own revision, and the remembered side follows.
++    label(&h, "Tile Space #8 · North · r0");
++    assert_eq!(h.state().play.walk.as_ref().unwrap().pose, old);
++    let d = h.state().session.map().dungeon().clone();
++    assert_eq!(d.at(Cell::new(3, 2, 3)), Some(NodeId(8)));
++    let now = d.boundaries().iter().map(|(&e, &b)| (e, b)).next().unwrap();
++    println!("wall {wall:?} -> {now:?}");
++    let picked = h.state().canvas.inspection.current(&h.state().session);
++    assert_eq!(picked, Some(Target::Boundary(now.0, wall.1.id)));
++    h.get_by_label("Reload").click();
++    h.run();
++    label(&h, "Tile Space #8 · North · r2");
++    let new = h.state().play.walk.as_ref().unwrap().pose;
++    println!("{old:?}\n{new:?}");
++    assert_ne!(new, old);
++    assert_ne!(now.0, wall.0);
++    let _ = Side::North;
++    // Undo of both edits: the walk is on r2, the side is gone with its own Undo.
++    assert!(h.state_mut().session.undo());
++    h.run();
++    assert_eq!(h.state().canvas.inspection.current(&h.state().session), Some(Target::Boundary(wall.0, wall.1.id)));
++    label(&h, "Tile Space #8 · North · r2");
++    h.get_by_label("Reload").click();
++    h.run();
++    assert_eq!(h.state().play.walk.as_ref().unwrap().pose, old);
++    assert!(h.state_mut().session.redo());
++    h.run();
++    assert_eq!(h.state().canvas.inspection.current(&h.state().session), Some(Target::Boundary(now.0, wall.1.id)));
++}

@@ -1,0 +1,152 @@
+1280x720@1-far-after: passed 
+    after painting:
+        (1, 1): #7 at 0.20, #16 at 1.00
+        sides: wall #1 north of floor #2 at 0.20; door #2 north of floor #3 at 0.20; opening #3 north of floor #4 at 0.20; wall #4 south of floor #9 at 0.20
+1280x720@1-far-before: passed 
+    after painting:
+        (1, 1): #7 at 0.20, #16 at 1.00
+        sides: wall #1 north of floor #2 at 0.20; door #2 north of floor #3 at 0.20; opening #3 north of floor #4 at 0.20; wall #4 south of floor #9 at 0.20
+1280x720@1-raise-after: passed 
+    after painting:
+        (1, 0): #2 at 0.30
+        (2, 0): #3 at 0.30
+        (3, 0): #4 at 0.30
+        sides: wall #1 north of floor #2 at 0.30; door #2 north of floor #3 at 0.30; opening #3 north of floor #4 at 0.30; wall #4 south of floor #9 at 0.20
+    after Undo:
+        (1, 0): #2 at 0.20
+        (2, 0): #3 at 0.20
+        (3, 0): #4 at 0.20
+        sides: wall #1 north of floor #2 at 0.20; door #2 north of floor #3 at 0.20; opening #3 north of floor #4 at 0.20; wall #4 south of floor #9 at 0.20
+    after Redo:
+        (1, 0): #2 at 0.30
+        (2, 0): #3 at 0.30
+        (3, 0): #4 at 0.30
+        sides: wall #1 north of floor #2 at 0.30; door #2 north of floor #3 at 0.30; opening #3 north of floor #4 at 0.30; wall #4 south of floor #9 at 0.20
+1280x720@1-raise-before: passed 
+    after painting:
+        (1, 0): #2 at 0.20, #16 at 0.30
+        (2, 0): #3 at 0.20, #17 at 0.30
+        (3, 0): #4 at 0.20, #18 at 0.30
+        sides: wall #1 north of floor #2 at 0.20; door #2 north of floor #3 at 0.20; opening #3 north of floor #4 at 0.20; wall #4 south of floor #9 at 0.20
+    after Undo:
+        (1, 0): #2 at 0.20
+        (2, 0): #3 at 0.20
+        (3, 0): #4 at 0.20
+        sides: wall #1 north of floor #2 at 0.20; door #2 north of floor #3 at 0.20; opening #3 north of floor #4 at 0.20; wall #4 south of floor #9 at 0.20
+    after Redo:
+        (1, 0): #2 at 0.20, #16 at 0.30
+        (2, 0): #3 at 0.20, #17 at 0.30
+        (3, 0): #4 at 0.20, #18 at 0.30
+        sides: wall #1 north of floor #2 at 0.20; door #2 north of floor #3 at 0.20; opening #3 north of floor #4 at 0.20; wall #4 south of floor #9 at 0.20
+1280x720@1-refused-after: passed 
+    after the stack:
+        (1, 1): #2 at 0.20, #3 at 0.90
+        (3, 1): #4 at 0.20
+        sides: wall #1 north of floor #4 at 0.20; wall #2 south of floor #5 at 0.50
+    after the walls:
+        (1, 1): #2 at 0.20, #3 at 0.90
+        (3, 1): #4 at 0.20
+        sides: wall #1 north of floor #4 at 0.20; wall #2 south of floor #5 at 0.50
+1280x720@1-refused-before: passed 
+    after the stack:
+        (1, 1): #2 at 0.20, #3 at 0.90, #6 at 0.50
+        (3, 1): #4 at 0.20
+        sides: wall #1 north of floor #4 at 0.20; wall #2 south of floor #5 at 0.50
+    after the walls:
+        (1, 1): #2 at 0.20, #3 at 0.90, #6 at 0.50
+        (3, 1): #4 at 0.20, #7 at 0.50
+        sides: wall #1 north of floor #4 at 0.20; wall #2 south of floor #5 at 0.50
+1280x720@1-shared-after: passed 
+    after one side:
+        (3, 1): #9 at 0.30
+        (3, 2): #14 at 0.20
+        sides: wall #1 north of floor #2 at 0.20; door #2 north of floor #3 at 0.20; opening #3 north of floor #4 at 0.20; wall #4 north of floor #14 at 0.20
+    after both sides:
+        (3, 1): #9 at 0.30
+        (3, 2): #14 at 0.30
+        sides: wall #1 north of floor #2 at 0.20; door #2 north of floor #3 at 0.20; opening #3 north of floor #4 at 0.20; wall #4 south of floor #9 at 0.30
+1280x720@1-shared-before: passed 
+    after one side:
+        (3, 1): #9 at 0.20, #16 at 0.30
+        (3, 2): #14 at 0.20
+        sides: wall #1 north of floor #2 at 0.20; door #2 north of floor #3 at 0.20; opening #3 north of floor #4 at 0.20; wall #4 south of floor #9 at 0.20
+    after both sides:
+        (3, 1): #9 at 0.20, #16 at 0.30
+        (3, 2): #14 at 0.20, #17 at 0.30
+        sides: wall #1 north of floor #2 at 0.20; door #2 north of floor #3 at 0.20; opening #3 north of floor #4 at 0.20; wall #4 south of floor #9 at 0.20
+1366x768@1.5-far-after: passed 
+    after painting:
+        (1, 1): #7 at 0.20, #16 at 1.00
+        sides: wall #1 north of floor #2 at 0.20; door #2 north of floor #3 at 0.20; opening #3 north of floor #4 at 0.20; wall #4 south of floor #9 at 0.20
+1366x768@1.5-far-before: passed 
+    after painting:
+        (1, 1): #7 at 0.20, #16 at 1.00
+        sides: wall #1 north of floor #2 at 0.20; door #2 north of floor #3 at 0.20; opening #3 north of floor #4 at 0.20; wall #4 south of floor #9 at 0.20
+1366x768@1.5-raise-after: passed 
+    after painting:
+        (1, 0): #2 at 0.30
+        (2, 0): #3 at 0.30
+        (3, 0): #4 at 0.30
+        sides: wall #1 north of floor #2 at 0.30; door #2 north of floor #3 at 0.30; opening #3 north of floor #4 at 0.30; wall #4 south of floor #9 at 0.20
+    after Undo:
+        (1, 0): #2 at 0.20
+        (2, 0): #3 at 0.20
+        (3, 0): #4 at 0.20
+        sides: wall #1 north of floor #2 at 0.20; door #2 north of floor #3 at 0.20; opening #3 north of floor #4 at 0.20; wall #4 south of floor #9 at 0.20
+    after Redo:
+        (1, 0): #2 at 0.30
+        (2, 0): #3 at 0.30
+        (3, 0): #4 at 0.30
+        sides: wall #1 north of floor #2 at 0.30; door #2 north of floor #3 at 0.30; opening #3 north of floor #4 at 0.30; wall #4 south of floor #9 at 0.20
+1366x768@1.5-raise-before: passed 
+    after painting:
+        (1, 0): #2 at 0.20, #16 at 0.30
+        (2, 0): #3 at 0.20, #17 at 0.30
+        (3, 0): #4 at 0.20, #18 at 0.30
+        sides: wall #1 north of floor #2 at 0.20; door #2 north of floor #3 at 0.20; opening #3 north of floor #4 at 0.20; wall #4 south of floor #9 at 0.20
+    after Undo:
+        (1, 0): #2 at 0.20
+        (2, 0): #3 at 0.20
+        (3, 0): #4 at 0.20
+        sides: wall #1 north of floor #2 at 0.20; door #2 north of floor #3 at 0.20; opening #3 north of floor #4 at 0.20; wall #4 south of floor #9 at 0.20
+    after Redo:
+        (1, 0): #2 at 0.20, #16 at 0.30
+        (2, 0): #3 at 0.20, #17 at 0.30
+        (3, 0): #4 at 0.20, #18 at 0.30
+        sides: wall #1 north of floor #2 at 0.20; door #2 north of floor #3 at 0.20; opening #3 north of floor #4 at 0.20; wall #4 south of floor #9 at 0.20
+1366x768@1.5-refused-after: passed 
+    after the stack:
+        (1, 1): #2 at 0.20, #3 at 0.90
+        (3, 1): #4 at 0.20
+        sides: wall #1 north of floor #4 at 0.20; wall #2 south of floor #5 at 0.50
+    after the walls:
+        (1, 1): #2 at 0.20, #3 at 0.90
+        (3, 1): #4 at 0.20
+        sides: wall #1 north of floor #4 at 0.20; wall #2 south of floor #5 at 0.50
+1366x768@1.5-refused-before: passed 
+    after the stack:
+        (1, 1): #2 at 0.20, #3 at 0.90, #6 at 0.50
+        (3, 1): #4 at 0.20
+        sides: wall #1 north of floor #4 at 0.20; wall #2 south of floor #5 at 0.50
+    after the walls:
+        (1, 1): #2 at 0.20, #3 at 0.90, #6 at 0.50
+        (3, 1): #4 at 0.20, #7 at 0.50
+        sides: wall #1 north of floor #4 at 0.20; wall #2 south of floor #5 at 0.50
+1366x768@1.5-shared-after: passed 
+    after one side:
+        (3, 1): #9 at 0.30
+        (3, 2): #14 at 0.20
+        sides: wall #1 north of floor #2 at 0.20; door #2 north of floor #3 at 0.20; opening #3 north of floor #4 at 0.20; wall #4 north of floor #14 at 0.20
+    after both sides:
+        (3, 1): #9 at 0.30
+        (3, 2): #14 at 0.30
+        sides: wall #1 north of floor #2 at 0.20; door #2 north of floor #3 at 0.20; opening #3 north of floor #4 at 0.20; wall #4 south of floor #9 at 0.30
+1366x768@1.5-shared-before: passed 
+    after one side:
+        (3, 1): #9 at 0.20, #16 at 0.30
+        (3, 2): #14 at 0.20
+        sides: wall #1 north of floor #2 at 0.20; door #2 north of floor #3 at 0.20; opening #3 north of floor #4 at 0.20; wall #4 south of floor #9 at 0.20
+    after both sides:
+        (3, 1): #9 at 0.20, #16 at 0.30
+        (3, 2): #14 at 0.20, #17 at 0.30
+        sides: wall #1 north of floor #2 at 0.20; door #2 north of floor #3 at 0.20; opening #3 north of floor #4 at 0.20; wall #4 south of floor #9 at 0.20

@@ -1470,7 +1470,14 @@ mod tests {
         scale: f32,
         exact: bool,
     ) -> Harness<'static, Editor> {
-        let mut editor = crate::shortcuts::tests::editor(root);
+        paint_height_harness_for_editor(crate::shortcuts::tests::editor(root), scale, exact)
+    }
+
+    fn paint_height_harness_for_editor(
+        mut editor: Editor,
+        scale: f32,
+        exact: bool,
+    ) -> Harness<'static, Editor> {
         editor.exact_paint_height = exact;
         editor
             .canvas
@@ -1980,11 +1987,12 @@ mod tests {
             assert!(dungeon.at(Cell::new(0, 0, level)).is_some());
             assert_eq!(dungeon.dimensions().height(s.elevation), meters);
         }
-        click_through_elevation(&mut h, "−0.01", egui::Vec2::ZERO, false);
+        // 0.71 under 0.4, so Paint adds a floor instead of moving that one (#124).
+        click_through_elevation(&mut h, "−0.31", egui::Vec2::ZERO, false);
         let s = &mut h.state_mut().session;
         s.save().unwrap();
         let reopened = Session::open(s.directory(), None).unwrap();
-        for (id, ticks) in [(1, 120), (2, 40), (3, -1)] {
+        for (id, ticks) in [(1, 120), (2, 40), (3, -31)] {
             assert_eq!(
                 reopened.map().dungeon().floors()[&NodeId(id)]
                     .level
@@ -2138,7 +2146,18 @@ mod tests {
                     level: "1.4".parse().unwrap()
                 })
                 .is_some());
-            assert_eq!(dungeon.floors().len(), 3);
+            // Paint has moved the nearby floor in the clicked column, not
+            // allocated a third floor. Keep the same position/frame checks.
+            assert_eq!(dungeon.floors().len(), 2);
+            assert_eq!(
+                dungeon.at(Cell {
+                    x: 0,
+                    z: 0,
+                    level: upper
+                }),
+                Some(bdrpg::dungeon::NodeId(1))
+            );
+            assert!(dungeon.at(Cell::new(0, 0, 0)).is_none());
             h.get_by_label("View").click();
             h.run();
             h.get_by_label("Frame map").click();
@@ -2221,11 +2240,10 @@ mod tests {
             ..ordinary
         };
         let session = &mut h.state_mut().session;
-        for level in [old, upper] {
-            session.elevation = level;
-            session.begin_stroke((0.5, 0.5));
-            assert!(session.finish_stroke().unwrap());
-        }
+        session.elevation = old;
+        session.begin_stroke((0.5, 0.5));
+        assert!(session.finish_stroke().unwrap());
+        crate::authored_fixture::add_exact_stack_floor(session, ordinary, upper);
         session.elevation = old;
         session.tool = Tool::Wall;
         session.begin_stroke((0.9, 0.5));
@@ -3057,21 +3075,33 @@ mod tests {
 
     #[test]
     fn brush_precision_keeps_fine_layer_editable_without_erasing_the_other_layer() {
+        use bdrpg::dungeon::{Dungeon, Edit, NodeId};
         use bdrpg::spatial::Cell;
 
         let root = tempfile::tempdir().unwrap();
-        let mut h = paint_height_harness(root.path(), 1.0, false);
         let ordinary = Cell::new(0, 0, 1);
         let fine = Cell {
             level: Elevation::from_tenths(5).unwrap(),
             ..ordinary
         };
-        click_through_elevation(&mut h, "0.1", egui::Vec2::ZERO, true);
-        h.get_by_label("Exact height").click();
-        h.run();
-        assert!(h.state().exact_paint_height);
-        click_through_elevation(&mut h, "0.05", egui::Vec2::ZERO, true);
+        // Ordinary Paint now replaces close floors. Prepare an already-authored
+        // stack so the exact-band Erase and restored-height assertions below
+        // still exercise the same two layers, not a replacement gesture.
+        let stack = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), ordinary),
+                Edit::Paint(NodeId(2), fine),
+            ])
+            .unwrap();
+        let path = root.path().join("stack");
+        std::fs::create_dir(&path).unwrap();
+        let mut editor = crate::shortcuts::tests::editor(root.path());
+        editor.session = crate::authored_fixture::open(&path, &stack);
+        editor.session.elevation = fine.level;
+        let mut h = paint_height_harness_for_editor(editor, 1.0, false);
+        assert!(h.state().session.map().dungeon().at(ordinary).is_some());
         assert!(h.state().session.map().dungeon().at(fine).is_some());
+        let baseline = h.state().session.revision();
 
         // A map or tab can restore the fine brush even when Exact height was not chosen.
         h.state_mut().exact_paint_height = false;
@@ -3088,13 +3118,13 @@ mod tests {
         assert!(dungeon.at(ordinary).is_some());
         assert!(dungeon.at(fine).is_none());
         assert_eq!(h.state().session.elevation, fine.level);
-        assert_eq!(h.state().session.revision(), 3);
+        assert_eq!(h.state().session.revision(), baseline + 1);
 
         begin_elevation_input(&mut h, "0.1");
         h.key_press(Key::Enter);
         h.run();
         assert_eq!(h.state().session.elevation, ordinary.level);
-        assert_eq!(h.state().session.revision(), 3);
+        assert_eq!(h.state().session.revision(), baseline + 1);
         let option = h.get_by_label("Exact height");
         assert_eq!(option.accesskit_node().toggled(), Some(Toggled::False));
         assert!(!option.accesskit_node().is_disabled());
@@ -3486,22 +3516,41 @@ mod tests {
     #[test]
     fn view_band_picks_and_cycles_the_drawn_stack_without_moving_the_brush() {
         use crate::inspect::Target::{Boundary, Tile};
-        use bdrpg::dungeon::{BoundaryId, NodeId};
-        use bdrpg::spatial::Side;
+        use bdrpg::dungeon::{Boundary as Record, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
+        use bdrpg::spatial::{Cell, Side};
 
         for scale in [1., 1.5] {
             let root = tempfile::tempdir().unwrap();
-            let mut h = elevation_harness(root.path(), scale);
-            let session = &mut h.state_mut().session;
-            for (ticks, tool) in [(4, Tool::Door), (14, Tool::Wall)] {
-                session.elevation = Elevation::from_tenths(ticks).unwrap();
-                session.tool = Tool::Floor;
-                session.begin_stroke((0.5, 0.5));
-                assert!(session.finish_stroke().unwrap());
-                session.tool = tool;
-                session.begin_stroke((0.5, 0.01));
-                assert!(session.finish_stroke().unwrap());
+            let mut edits = vec![Edit::SetExteriorWalls(true)];
+            for (i, (ticks, kind)) in [(4, BoundaryKind::Door), (14, BoundaryKind::Wall)]
+                .into_iter()
+                .enumerate()
+            {
+                let id = NodeId(i as u64 + 1);
+                edits.push(Edit::Paint(
+                    id,
+                    Cell {
+                        x: 0,
+                        z: 0,
+                        level: Elevation::from_tenths(ticks).unwrap(),
+                    },
+                ));
+                edits.push(Edit::SetBoundary(
+                    id,
+                    Side::North,
+                    Record {
+                        id: BoundaryId(id.0),
+                        kind,
+                    },
+                ));
             }
+            let dungeon = Dungeon::default().edited(&edits).unwrap();
+            let path = root.path().join("authored-stack");
+            std::fs::create_dir(&path).unwrap();
+            let mut editor = crate::shortcuts::tests::editor(root.path());
+            editor.session = crate::authored_fixture::open(&path, &dungeon);
+            let mut h = paint_height_harness_for_editor(editor, scale, true);
+            let session = &mut h.state_mut().session;
             let side = |id| {
                 Boundary(
                     session.map().dungeon().floors()[&NodeId(id)].edge(Side::North),

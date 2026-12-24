@@ -1036,6 +1036,49 @@ fn fill_previews_the_same_occupied_or_empty_seed_as_enter() {
 }
 
 #[test]
+fn a_stroke_that_could_move_two_floors_is_refused_from_hover_to_release() {
+    use bdrpg::dungeon::{Dungeon, Edit};
+
+    let root = tempfile::tempdir().unwrap();
+    let stack = Dungeon::default()
+        .edited(&[
+            Edit::Paint(NodeId(1), Cell::new(0, 0, 2)),
+            Edit::Paint(NodeId(2), Cell::new(0, 0, 9)),
+        ])
+        .unwrap();
+    let path = root.path().join("stack");
+    std::fs::create_dir(&path).unwrap();
+    let mut editor = crate::shortcuts::tests::editor(root.path());
+    editor.session = crate::authored_fixture::open(&path, &stack);
+    editor.session.elevation = Elevation::from_level(5);
+    let mut h = paint_height_harness_for_editor(editor, 1.0, false);
+    let (start, stacked) = (tile_center(&h, 1, 0), tile_center(&h, 0, 0));
+    h.hover_at(stacked);
+    h.run();
+    assert!(caption(
+        &h,
+        "Tile Spaces at 0.2 and 0.9 could move · Paint refused here"
+    ));
+    let warning = "Paint refused · several nearby Tile Spaces could move; erase one in (0, 0)";
+    elevation_button(&mut h, start, true);
+    h.run();
+    assert!(!caption(&h, warning));
+    for at in [stacked, start] {
+        h.input_mut().events.push(egui::Event::PointerMoved(at));
+        h.run();
+        assert!(caption(&h, warning), "the drag stays refused");
+    }
+    elevation_button(&mut h, start, false);
+    h.run();
+    assert_eq!(
+        h.state().message.as_deref(),
+        Some("Stroke rejected: several nearby Tile Spaces could move; erase one in (0, 0)")
+    );
+    assert_eq!(h.state().session.revision(), 0);
+    assert_eq!(h.state().session.map().dungeon(), &stack);
+}
+
+#[test]
 fn same_band_hover_uses_the_exact_draft_without_an_edit() {
     for scale in [1., 1.5] {
         for tool in [Tool::Floor, Tool::Fill, Tool::Erase] {
@@ -1051,14 +1094,19 @@ fn same_band_hover_uses_the_exact_draft_without_an_edit() {
             let at = tile_center(&h, 0, 0);
             h.hover_at(at);
             h.run();
-            assert!(caption(&h, "Empty at 0.05"));
+            let draft_caption = if tool == Tool::Floor {
+                "Move Tile Space #1 from 0.14 to 0.05"
+            } else {
+                "Empty at 0.05"
+            };
+            assert!(caption(&h, draft_caption));
             begin_elevation_input(&mut h, "0.14");
             h.run();
             h.hover_at(at);
             h.run();
             assert_eq!(h.state().session.elevation.tenths(), 5);
             assert_eq!(h.state().session.revision(), 1);
-            assert!(!caption(&h, "Empty at 0.05"));
+            assert!(!caption(&h, draft_caption));
             if tool == Tool::Fill {
                 assert!(caption(&h, "Tile Space #1 at 0.14 · Fill erases"));
             }
@@ -1121,8 +1169,12 @@ fn pending_band_colors_the_grid_but_only_committed_floors_frame_it() {
                         z: 0,
                         level: "0.6".parse().unwrap()
                     }),
-                    Some(NodeId(4))
+                    Some(NodeId(1))
                 );
+                // The committed paint moves the nearby floor at the original
+                // column; the viewport/position checks below remain unchanged.
+                assert!(s.map().dungeon().at(Cell::new(0, 0, 0)).is_none());
+                assert_eq!(s.map().dungeon().floors().len(), 3);
                 let (new_frame, new_view) = h.state().canvas.drawn.unwrap();
                 // A fractional-scale resize can round a pane edge on the next
                 // pass. The world under the press must stay exactly fixed.
@@ -1235,11 +1287,19 @@ fn first_stack_pick_uses_the_visible_draft_and_tabs_only_restore_committed_heigh
         let mut h = elevation_harness(root.path(), scale);
         let s = &mut h.state_mut().session;
         let second = s.add_map("Loft").unwrap();
-        for ticks in [5, 14] {
-            s.elevation = Elevation::from_tenths(ticks).unwrap();
-            s.begin_stroke((0.5, 0.5));
-            assert!(s.finish_stroke().unwrap());
-        }
+        let lower = Elevation::from_tenths(5).unwrap();
+        s.elevation = lower;
+        s.begin_stroke((0.5, 0.5));
+        assert!(s.finish_stroke().unwrap());
+        crate::authored_fixture::add_exact_stack_floor(
+            s,
+            Cell {
+                x: 0,
+                z: 0,
+                level: lower,
+            },
+            Elevation::from_tenths(14).unwrap(),
+        );
         s.elevation = "0.5".parse().unwrap();
         h.run();
         h.get_by_role_and_label(Role::Button, "2  Loft").focus();

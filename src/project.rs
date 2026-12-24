@@ -148,6 +148,11 @@ impl fmt::Display for MapEditError {
                 "cell ({}, {}) at elevation {} already has a floor (Occupied)",
                 cell.x, cell.z, cell.level
             ),
+            Self::Edit(EditError::AmbiguousFloorReplacement(cell)) => write!(
+                f,
+                "more than one floor in cell ({}, {}) could move to elevation {} (AmbiguousFloorReplacement)",
+                cell.x, cell.z, cell.level
+            ),
             Self::Edit(EditError::EdgeOccupied(edge)) => {
                 let [[ax, az], [bx, bz]] = edge.endpoints();
                 write!(

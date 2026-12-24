@@ -75,6 +75,9 @@ pub enum Edit {
     Paint(NodeId, Cell),
     Erase(NodeId),
     Move(NodeId, Cell),
+    /// Move selected floors vertically as one group, carrying authored sides
+    /// only when all of their original supporters move with the group (#124).
+    MoveFloorElevations(Vec<NodeId>, Elevation),
     SetBoundary(NodeId, Side, Boundary),
     Open(NodeId, Side),
     ClearBoundary(NodeId, Side),
@@ -92,6 +95,7 @@ pub enum Edit {
 pub enum EditError {
     DuplicateNode(NodeId),
     Occupied(Cell),
+    AmbiguousFloorReplacement(Cell),
     MissingNode(NodeId),
     NotStart(NodeId),
     DuplicateBoundary(BoundaryId),
@@ -250,7 +254,17 @@ impl Dungeon {
         // Clamp before converting and adding to the existing elevation.
         let reach = (i64::from(ordinary_step_mm) * 10 / i64::from(self.dimensions.elevation_mm))
             .min(i64::from(Elevation::MAX_TENTHS - Elevation::MIN_TENTHS))
-            as i32;
+            as u32;
+        self.floors_within_ticks(around, reach)
+    }
+
+    /// All floors in this exact horizontal column within an inclusive elevation difference.
+    pub fn floors_within_ticks(
+        &self,
+        around: Cell,
+        reach: u32,
+    ) -> impl Iterator<Item = (Cell, NodeId)> + '_ {
+        let reach = reach.min((Elevation::MAX_TENTHS - Elevation::MIN_TENTHS) as u32) as i32;
         let bound = |offset: i32| Cell {
             level: Elevation::from_tenths(
                 (around.level.tenths() + offset)
@@ -302,6 +316,75 @@ impl Dungeon {
         }
     }
 
+    /// Preflight a simultaneous vertical move against the original supporters.
+    /// No boundary is retired/recreated: transfer the existing record, keeping
+    /// its live ID, only if every original supporter moves to the same new level.
+    fn move_floor_elevations(
+        &mut self,
+        ids: &[NodeId],
+        elevation: Elevation,
+    ) -> Result<(), EditError> {
+        let mut seen = BTreeSet::new();
+        let mut moves = BTreeMap::new();
+        let mut destinations = BTreeSet::new();
+        for &id in ids {
+            if !seen.insert(id) {
+                return Err(EditError::DuplicateNode(id));
+            }
+            let old = self.cell(id)?;
+            if old.level == elevation {
+                continue;
+            }
+            let to = Cell {
+                level: elevation,
+                ..old
+            };
+            if self.at(to).is_some() || !destinations.insert(to) {
+                return Err(EditError::Occupied(to));
+            }
+            moves.insert(id, (old, to));
+        }
+
+        let mut carried = BTreeSet::new();
+        let mut new_edges = BTreeSet::new();
+        let mut transfers = Vec::new();
+        for &(old, to) in moves.values() {
+            for side in Side::ALL {
+                let from = old.edge(side);
+                let Some(&boundary) = self.boundaries.get(&from) else {
+                    continue;
+                };
+                if old
+                    .neighbor(side)
+                    .and_then(|c| self.at(c))
+                    .is_some_and(|neighbor| !moves.contains_key(&neighbor))
+                    || !carried.insert(from)
+                {
+                    continue;
+                }
+                let target = to.edge(side);
+                if self.boundaries.contains_key(&target) || !new_edges.insert(target) {
+                    return Err(EditError::EdgeOccupied(target));
+                }
+                transfers.push((from, target, boundary));
+            }
+        }
+
+        // The preflight is complete. Unlike vacate(), which implements ordinary
+        // Move's former behavior, this group retains or transfers every affected
+        // boundary. The boundary ID index and all allocation marks stay intact.
+        for (&id, &(old, to)) in &moves {
+            self.occupants.remove(&old);
+            self.occupants.insert(to, id);
+            self.floors.insert(id, to);
+        }
+        for (from, target, boundary) in transfers {
+            self.boundaries.remove(&from);
+            self.boundaries.insert(target, boundary);
+        }
+        Ok(())
+    }
+
     fn apply(
         &mut self,
         edit: &Edit,
@@ -346,6 +429,9 @@ impl Dungeon {
                 self.occupants.insert(to, id);
                 self.floors.insert(id, to);
                 self.vacate(old);
+            }
+            Edit::MoveFloorElevations(ref ids, elevation) => {
+                self.move_floor_elevations(ids, elevation)?;
             }
             Edit::SetBoundary(id, side, boundary) => {
                 let edge = self.cell(id)?.edge(side);

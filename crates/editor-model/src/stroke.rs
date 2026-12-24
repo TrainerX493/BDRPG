@@ -1,7 +1,44 @@
-use crate::RejectionTarget;
+use crate::{editable_elevation, RejectionTarget};
 use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, NodeId};
+use bdrpg::navigation::DEFAULT_ORDINARY_STEP_TICKS;
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use std::collections::{BTreeSet, HashSet};
+
+/// Read-only ordinary Floor Paint classification for one cell. This is not a
+/// verdict on the eventual whole stroke (authored side conflicts remain atomic).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum FloorPaintTarget {
+    Exact,
+    New,
+    Replace(NodeId),
+    Ambiguous,
+}
+
+pub fn floor_paint_target(map: &Dungeon, cell: Cell) -> Option<FloorPaintTarget> {
+    if !editable_elevation(cell.level) {
+        return None;
+    }
+    if map.at(cell).is_some() {
+        return Some(FloorPaintTarget::Exact);
+    }
+    // Exact-height occupancy wins before replacement. All choices examine the
+    // original map, never the order of the cells visited; read-only floors stay.
+    let mut candidates = floors_paint_could_move(map, cell);
+    Some(match (candidates.next(), candidates.next()) {
+        (Some((_, id)), None) => FloorPaintTarget::Replace(id),
+        (Some(_), Some(_)) => FloorPaintTarget::Ambiguous,
+        _ => FloorPaintTarget::New,
+    })
+}
+
+/// The editable floors near enough for Floor Paint at `cell` to move, lowest first.
+pub fn floors_paint_could_move(
+    map: &Dungeon,
+    cell: Cell,
+) -> impl Iterator<Item = (Cell, NodeId)> + '_ {
+    map.floors_within_ticks(cell, DEFAULT_ORDINARY_STEP_TICKS)
+        .filter(|(other, _)| editable_elevation(other.level))
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Tool {
@@ -118,6 +155,8 @@ pub struct Stroke {
     cells: Vec<(i32, i32)>,
     edges: Vec<Edge>,
     edits: Vec<Edit>,
+    floor_moves: Vec<NodeId>,
+    pub(crate) ambiguous_replacement: Option<Cell>,
     next_node: Option<u64>,
     next_boundary: Option<u64>,
     pub(crate) exhausted_at: Option<RejectionTarget>,
@@ -156,6 +195,8 @@ impl Stroke {
             cells: Vec::new(),
             edges: Vec::new(),
             edits: Vec::new(),
+            floor_moves: Vec::new(),
+            ambiguous_replacement: None,
             next_node: map.next_node_id().map(|id| id.0),
             next_boundary: map.next_boundary_id().map(|id| id.0),
             exhausted_at: None,
@@ -205,6 +246,26 @@ impl Stroke {
         Some([(x.min(end_x), z.min(end_z)), (x.max(end_x), z.max(end_z))])
     }
 
+    /// The first cell with several floors that could move, so the whole stroke will be refused.
+    /// A rectangle can span far more cells than the map has floors, so this looks at the floors.
+    pub(crate) fn ambiguous_cell(&self, map: &Dungeon) -> Option<Cell> {
+        self.ambiguous_replacement.or_else(|| {
+            let [(left, top), (right, bottom)] =
+                self.cell_rectangle().filter(|_| self.tool == Tool::Floor)?;
+            map.floors()
+                .values()
+                .filter(|floor| {
+                    (left..=right).contains(&floor.x) && (top..=bottom).contains(&floor.z)
+                })
+                .map(|&floor| Cell {
+                    level: self.level,
+                    ..floor
+                })
+                .filter(|&cell| floor_paint_target(map, cell) == Some(FloorPaintTarget::Ambiguous))
+                .min_by_key(|cell| (cell.z, cell.x))
+        })
+    }
+
     pub(crate) fn prepare_commit(&mut self, map: &Dungeon) {
         if let Some([(left, top), (right, bottom)]) = self.cell_rectangle() {
             for z in top..=bottom {
@@ -212,6 +273,12 @@ impl Stroke {
                     self.edit_cell(map, (x, z));
                 }
             }
+        }
+        if !self.floor_moves.is_empty() {
+            self.edits.push(Edit::MoveFloorElevations(
+                std::mem::take(&mut self.floor_moves),
+                self.level,
+            ));
         }
     }
 
@@ -367,6 +434,8 @@ impl Stroke {
         self.cells.clear();
         self.edges.clear();
         self.edits.clear();
+        self.floor_moves.clear();
+        self.ambiguous_replacement = None;
         self.next_node = map.next_node_id().map(|id| id.0);
         self.next_boundary = map.next_boundary_id().map(|id| id.0);
         self.exhausted_at = None;
@@ -415,15 +484,30 @@ impl Stroke {
             z,
             level: self.level,
         };
-        let edit = match (self.tool, map.at(cell)) {
-            (Tool::Floor, None) => match paint(&mut self.next_node, cell) {
-                Ok(edit) => edit,
-                Err(_) => {
-                    self.exhausted_at.get_or_insert(RejectionTarget::Cell(cell));
+        let edit = match self.tool {
+            Tool::Floor => match floor_paint_target(map, cell) {
+                Some(FloorPaintTarget::Replace(id)) => {
+                    self.floor_moves.push(id);
+                    self.cells.push((x, z));
                     return;
                 }
+                Some(FloorPaintTarget::Ambiguous) => {
+                    self.ambiguous_replacement.get_or_insert(cell);
+                    return;
+                }
+                Some(FloorPaintTarget::New) => match paint(&mut self.next_node, cell) {
+                    Ok(edit) => edit,
+                    Err(_) => {
+                        self.exhausted_at.get_or_insert(RejectionTarget::Cell(cell));
+                        return;
+                    }
+                },
+                Some(FloorPaintTarget::Exact) | None => return,
             },
-            (Tool::Erase, Some(id)) => Edit::Erase(id),
+            Tool::Erase => match map.at(cell) {
+                Some(id) => Edit::Erase(id),
+                None => return,
+            },
             _ => return,
         };
         self.edits.push(edit);
