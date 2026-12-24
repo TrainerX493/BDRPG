@@ -674,7 +674,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                 ),
             };
             let mut choice = None;
-            let response = modal.show(ctx, |ui| {
+            let mut response = modal.show(ctx, |ui| {
                 ui.set_width(width);
                 ui.heading(heading);
                 if changed {
@@ -688,7 +688,11 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
             let now = ctx.input(|i| i.time);
             let shown = shown.unwrap_or(now);
             let unread = held.map_or(now, |press| press.time) < shown + UNREAD;
-            let ignored = unread && response.backdrop_response.clicked();
+            if unread {
+                // Forget a click outside, but let `should_close` still see an Escape beside it.
+                let backdrop = &mut response.backdrop_response;
+                backdrop.flags.remove(egui::response::Flags::CLICKED);
+            }
             // A key that is held down can't answer either, whenever its press began.
             let held_key = ctx.input(|i| {
                 i.events.iter().any(|event| {
@@ -704,7 +708,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
             });
             match choice {
                 Some(Choice::Accept) if !unread && !held_key => save_as(editor, directory, found),
-                Some(Choice::Accept) | None if ignored || !response.should_close() => {
+                Some(Choice::Accept) | None if !response.should_close() => {
                     editor.dialog = Some(Dialog::SaveOver {
                         directory,
                         found,

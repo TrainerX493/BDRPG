@@ -866,6 +866,13 @@ fn a_double_click_does_not_close_the_question_that_it_brings_up() {
     h.key_press(Key::Escape);
     h.run_steps(1);
     assert!(h.state().dialog.is_none());
+    // Not even in the frame of a click outside that is still too early.
+    let pos = save(&mut h);
+    h.run_steps(2);
+    assert_asks(&h, REPLACE, false, &target, &files);
+    h.key_down(Key::Escape);
+    click_at(&mut h, pos, 0);
+    assert!(h.state().dialog.is_none());
     save(&mut h);
     h.run_steps(2);
     let cancel = button_rect(&h, "Cancel").center();
