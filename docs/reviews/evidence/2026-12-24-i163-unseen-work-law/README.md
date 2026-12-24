@@ -6,4 +6,6 @@
 
 The smallest counts are for the faults that need the most to go wrong: the same bytes saved again in a new file (6), an older project taken for an unreadable one (19), and a copy that follows the folder's path (21). The last one was in the real code until `d4f3d18`.
 
+The hook that stops a save at its steps is only in test builds. A release build of the desktop editor at `e82dffb` has the saving code's names in it, but none of the hook's (`steps`, `SaveStep`, `BEFORE_STEP`). A release build of this test has both.
+
 **Not shown:** that the test would catch every fault. It doesn't see disk syncs or file permissions, which [the evidence of #352](../2026-12-24-i163-save-as-asks-again/README.md) covers, nor the dialogs.
