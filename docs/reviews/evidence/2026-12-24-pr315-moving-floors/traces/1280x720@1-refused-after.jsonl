@@ -1,0 +1,11 @@
+{"ms": 1695520, "event": "capture", "name": "0-start", "sha256": "179d80d5ee512f916df3b13b20eaeacbff784d6ce84b547fe5f850f6df201394"}
+{"ms": 1695532, "event": "move", "at": [520, 382]}
+{"ms": 1696943, "event": "capture", "name": "hover", "sha256": "a6cb725303ca65deb2cfec258ee06967bf7acdd2ed01ec438d9b6715c135451c"}
+{"ms": 1696943, "event": "click", "at": [520, 382], "button": "left"}
+{"ms": 1697537, "event": "move", "at": [640, 10]}
+{"ms": 1698799, "event": "capture", "name": "two-could-move", "sha256": "70274b7d9c227d918b9c2e0fa105464c62178570da497863541f8ee73b02dab3"}
+{"ms": 1698799, "event": "key", "key": "Ctrl+S"}
+{"ms": 1700044, "event": "click", "at": [608, 382], "button": "left"}
+{"ms": 1700561, "event": "move", "at": [640, 10]}
+{"ms": 1701828, "event": "capture", "name": "side-taken", "sha256": "5d4751aa4a3a20ee344ace13b37108878df8b3addd0e07c29fcf015e56ee98ae"}
+{"ms": 1701829, "event": "key", "key": "Ctrl+S"}

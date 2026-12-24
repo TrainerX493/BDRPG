@@ -11,7 +11,7 @@ use bdrpg::layout::{
 use bdrpg::project::{MapEditError, Project};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use editor_model::{
-    floor_paint_target, BrushShape, FloorPaintTarget, RejectionTarget, Session, Tool,
+    floor_paint_target, BrushShape, BrushSize, FloorPaintTarget, RejectionTarget, Session, Tool,
 };
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -390,6 +390,12 @@ fn ambiguous_or_conflicting_stroke_refuses_before_history_and_allocation_change(
         let was_unsaved = editor.unsaved();
         assert!(editor.can_redo());
 
+        // The rest of a two-wide click could be painted, but the click as a whole is refused.
+        editor.brush_size = BrushSize::Two;
+        assert!(!editor.would_change_at(at(0, 0), elevation(30)));
+        assert!(editor.would_change_at(at(4, 0), elevation(30)));
+        editor.brush_size = BrushSize::One;
+
         // Cells earlier in the same stroke would allocate and move other floors.
         editor.elevation = elevation(30);
         editor.begin_stroke(at(2, 0));
@@ -418,6 +424,30 @@ fn ambiguous_or_conflicting_stroke_refuses_before_history_and_allocation_change(
         assert!(editor.redo());
         assert!(editor.map().dungeon().at(cell(-4, 0, 30)).is_some());
     }
+}
+
+#[test]
+fn a_line_pulled_back_off_an_ambiguous_column_paints() {
+    let dir = TestDir::new();
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::Paint(A, cell(0, 0, 20)),
+            Edit::Paint(B, cell(2, 0, 20)),
+            Edit::Paint(D, cell(2, 0, 40)),
+        ])
+        .unwrap();
+    let mut editor = dir.open(map);
+    editor.elevation = elevation(30);
+    editor.brush_shape = BrushShape::Line;
+    editor.begin_stroke(at(0, 0));
+    editor.extend_stroke(at(2, 0));
+    editor.extend_stroke(at(1, 0));
+    assert_eq!(editor.finish_stroke(), Ok(true));
+    let map = editor.map().dungeon();
+    assert_eq!(map.at(cell(0, 0, 30)), Some(A));
+    assert!(map.at(cell(1, 0, 30)).is_some());
+    assert_eq!(map.floors()[&B], cell(2, 0, 20));
+    assert_eq!(map.floors()[&D], cell(2, 0, 40));
 }
 
 #[test]

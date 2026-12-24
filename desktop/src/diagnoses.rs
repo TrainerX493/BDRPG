@@ -76,8 +76,8 @@ pub(super) fn edit_reason(error: MapEditError) -> String {
         }
         MapEditError::Edit(EditError::AmbiguousFloorReplacement(cell)) => {
             format!(
-                "more than one Tile Space could move to the cell {}; erase one first",
-                location(cell)
+                "several nearby Tile Spaces could move; erase one in ({}, {})",
+                cell.x, cell.z
             )
         }
         MapEditError::Edit(EditError::EdgeOccupied(edge)) => {

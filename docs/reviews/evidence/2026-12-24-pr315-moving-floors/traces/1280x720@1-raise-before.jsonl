@@ -1,0 +1,18 @@
+{"ms": 1674548, "event": "capture", "name": "0-start", "sha256": "9ae6fa7f4bc08e914b3898f5fb9f89a8ff8e03d5564309e889983f57535d4b3b"}
+{"ms": 1674563, "event": "move", "at": [520, 338]}
+{"ms": 1675773, "event": "capture", "name": "hover", "sha256": "6893ffa219cb4532ffe6a4d3b03d46aa91c63b95cdb01bbf0c1e49809712e6a0"}
+{"ms": 1675773, "event": "drag", "at": [520, 338], "by": [88, 0], "button": "left"}
+{"ms": 1677111, "event": "move", "at": [640, 10]}
+{"ms": 1678455, "event": "capture", "name": "raised", "sha256": "08586385a9b205323b01237398511fe241123f17ecf1ba162cfb42ecfb19f263"}
+{"ms": 1678455, "event": "key", "key": "Ctrl+S"}
+{"ms": 1679776, "event": "key", "key": "Ctrl+Z"}
+{"ms": 1679998, "event": "key", "key": "Ctrl+S"}
+{"ms": 1681427, "event": "key", "key": "Ctrl+Shift+Z"}
+{"ms": 1681627, "event": "key", "key": "Ctrl+S"}
+{"ms": 1682810, "event": "click", "at": [966, 61], "button": "left"}
+{"ms": 1684403, "event": "key", "key": "Up"}
+{"ms": 1686018, "event": "move", "at": [640, 10]}
+{"ms": 1687273, "event": "capture", "name": "facing-the-painted-row", "sha256": "0b6fcadec3c3f65403afdc30f7825f576ca2ced0e87ed9d941901999958705a7"}
+{"ms": 1687273, "event": "key", "key": "Up"}
+{"ms": 1688879, "event": "move", "at": [640, 10]}
+{"ms": 1690079, "event": "capture", "name": "walked-onto-it", "sha256": "d01388f88eb810c4871a48bf705bbbb19bce4a94248ec0c3eafd06251415adca"}

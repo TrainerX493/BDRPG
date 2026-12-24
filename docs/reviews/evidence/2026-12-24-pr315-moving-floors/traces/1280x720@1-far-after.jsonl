@@ -1,0 +1,5 @@
+{"ms": 1690465, "event": "capture", "name": "0-start", "sha256": "bf216f88f645776baaea3878575c4ac5f5bb8c21d6326eb9c2e2c9cc4b3f3f8e"}
+{"ms": 1690477, "event": "click", "at": [520, 382], "button": "left"}
+{"ms": 1691002, "event": "move", "at": [640, 10]}
+{"ms": 1692278, "event": "capture", "name": "stacked", "sha256": "25e992a13a1a21bf3d1fa411e02cb76af8677d34d41fd43ef2ccabf6c4802cc5"}
+{"ms": 1692278, "event": "key", "key": "Ctrl+S"}
