@@ -155,7 +155,7 @@ A new project starts with one empty map in a folder that doesn't already hold a 
 
 If Save or Save As writes the project but the system can't confirm that it reached the disk, a pop-up says so and the status bar keeps the warning. When the save was for quitting, creating or opening a project, the pop-up offers to carry on (**Quit**, **Create project** or **Open project**) or to stay. Staying, Esc or a click outside keeps the current project open.
 
-If Save As would replace a project file that can't be read, the editor names the problem and replaces nothing. Keep a copy and save copies the unreadable file to `project.unreadable-1.json` (or the next free number) and then saves. The status bar names the copy, and so does the pop-up if the system can't confirm the save. If the file changes before you answer, the editor asks again here too, and the copy always holds the file that was replaced.
+If Save As would replace a project file that can't be read, the editor names the problem and replaces nothing. Keep a copy and save copies the unreadable file to `project.unreadable-1.json` (or the next free number) and then saves. The status bar names the copy, and so does the pop-up if the system can't confirm the save. If the file changes before you answer, the editor asks again here too, and then copies the changed file.
 
 The Map List shows each map's ID and name, with the active map in amber. Click a map once to see its details without leaving your current map. Double-click it or press Enter on its row to open it.
 

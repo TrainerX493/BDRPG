@@ -71,9 +71,9 @@ Every save replaces one exact version of `project.json`, or creates the file whe
 1. Open the folder and take an advisory lock on it. If another save holds the lock, this one is refused.
 2. Compare the folder, the file and its exact bytes with the version this save may replace. If anything differs, nothing is written and the save reports [`SaveError::Changed`](../src/storage.rs).
 3. Write the new file under a temporary name beside the old one, with the old one's permissions, and sync it.
-4. Compare again. If nothing changed, rename the new file into place, sync the folder and release the lock.
+4. Compare again. If nothing changed, rename the new file into place, sync the folder and release the lock. Where there was no file, the rename itself refuses one that has appeared since, and the save reports `Changed` as well.
 
-That is Linux. Other systems take no lock and compare the bytes alone, before writing the new file and again after. This is conflict detection on a trusted local filesystem, not a lock against programs that ignore it: an outside writer could still act between the final comparison and the rename.
+That is Linux. Other systems take no lock, compare only the bytes (before writing the new file and again after) and always use a plain rename. This is conflict detection on a trusted local filesystem, not a lock against programs that ignore it. Between the final comparison and the rename, one can still change the file being replaced or move the folder. A file it creates in that instant is lost only where the rename can't refuse it: on other systems, and on Linux file systems without `RENAME_NOREPLACE`, such as NFS.
 
 Each kind of save may replace something else:
 
