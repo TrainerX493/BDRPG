@@ -1,0 +1,17 @@
+import Base
+import ./subject.bend as M
+import ./statements.bend as L
+import ./refute.bend as R
+
+# An outside program rewrites the file after the only look, while the new file is still being
+# written. Nothing notices.
+
+def history() -> List<&2, M.Step>:
+  M.Go{1n, 101n} <> M.Rewrite{1n, Some{M.Manifest{108n, M.Project{99n}}}} <>
+    R.saves(R.start(), 1n, M.Save{}, 3n, 101n)
+
+def refuted(claim: R.Law1()) -> Empty:
+  step = {M.Go{1n, 101n} : M.Step}
+  R.unseen(history(), 1n, 1n, 1n, M.Manifest{101n, M.Project{11n}},
+    M.folder(M.run(M.Go{1n, 101n} <> history()), 1n), M.Version{1n, M.Manifest{108n, M.Project{99n}}}, {==}, {==}, {==},
+    claim(history())(step)(1n))
