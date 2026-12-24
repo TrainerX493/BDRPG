@@ -1,0 +1,58 @@
+{
+  "title": "Copying floors carries the portals between them",
+  "base": "master ab3e5d8",
+  "after": "724a003ada698379b16b9fc97208251b228f019f",
+  "createdAt": "2026-12-24T00:42:16.017112+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "pasted-room",
+      "name": "Pasted room",
+      "note": "Five floors with a portal, copied, turned right once and pasted. Links is on: the violet arrow is a portal. After: the pasted room has its own.",
+      "before": "before/pasted-room.png",
+      "after": "after/pasted-room.png",
+      "beforeSHA256": "61f08b57ba57a24cdc655db8fab30521df4298b29d4f87040b96f0e98ec968a7",
+      "afterSHA256": "fa67a490ee1a6f914a26817b496d6200b0ecee5511f3616ea45ef87c0aaee1b2",
+      "identical": false,
+      "changedPercent": 0.07,
+      "diff": "diff/pasted-room.png"
+    },
+    {
+      "id": "copy-message",
+      "name": "Copy message",
+      "note": "The status line after copying all five floors.",
+      "before": "before/copy-message.png",
+      "after": "after/copy-message.png",
+      "beforeSHA256": "098e7525bad2b611f2d45537e0e707027d84f8d8b5232bbfeb09e287070f7aa6",
+      "afterSHA256": "4686bc303ca075bb77075a5dec8c7a9a01e00603850c79f4bb8b62797e33159e",
+      "identical": false,
+      "changedPercent": 0.14,
+      "diff": "diff/copy-message.png"
+    },
+    {
+      "id": "portal-leading-out",
+      "name": "Portal leading out",
+      "note": "The portal ends on a floor outside the selection, so it stays behind.",
+      "before": "before/portal-leading-out.png",
+      "after": "after/portal-leading-out.png",
+      "beforeSHA256": "d6c7b3f69ca7891ac5d88237dbe23df85a8e2f1d0f0e10618fee8baa726d706f",
+      "afterSHA256": "4f5979f681b71aca60a188c6c33f63a88fd653fca748f67167b6a474315eb400",
+      "identical": false,
+      "changedPercent": 0.06,
+      "diff": "diff/portal-leading-out.png"
+    },
+    {
+      "id": "pasted-room-at-scale-1-5",
+      "name": "Pasted room at scale 1.5",
+      "note": "The same in a 1366x768 window at display scale 1.5.",
+      "before": "before/pasted-room-at-scale-1-5.png",
+      "after": "after/pasted-room-at-scale-1-5.png",
+      "beforeSHA256": "5d4300328a353fe9c6b3e7695ab40f8bc527c075592fa62ce6c000deffc82742",
+      "afterSHA256": "3357b3324b26a64a3e91e096941ac1e7a63d218317cb16a9b016a35c9a7de6b1",
+      "identical": false,
+      "changedPercent": 0.12,
+      "diff": "diff/pasted-room-at-scale-1-5.png"
+    }
+  ]
+}
