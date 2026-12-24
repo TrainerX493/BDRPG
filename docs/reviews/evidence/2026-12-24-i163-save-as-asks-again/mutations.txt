@@ -1,5 +1,6 @@
 K1 no save takes the lock (the second gap)
     ->
+    a_lock_that_the_system_cannot_give_changes_nothing
     an_overlapping_cooperative_save_never_enters_the_write_phase
     every_history_ends_as_the_bend_model_says
     no_save_lands_between_another_ones_last_check_and_its_rename
@@ -7,7 +8,11 @@ K1 no save takes the lock (the second gap)
     save_as_refuses_a_busy_folder_and_leaves_it_alone
 K2 the lock is never released
     ->
+    a_full_disk_changes_nothing
+    a_lock_that_the_system_cannot_give_changes_nothing
+    a_new_file_that_does_not_sync_changes_nothing
     a_new_project_has_one_saved_empty_map_and_refuses_a_folder_holding_a_project
+    a_rename_that_fails_changes_nothing
     a_save_keeps_the_file_permissions_and_a_linked_folder
     a_save_refuses_a_file_that_something_else_changed_and_save_as_still_works
     a_stale_cooperative_editor_cannot_save_over_a_newer_revision
@@ -33,12 +38,14 @@ K3 a changed folder is noticed only after the copy is kept
 K4 no second comparison
     ->
     a_change_during_a_save_leaves_the_outside_file_alone
+    a_change_while_the_new_file_is_synced_is_noticed
     a_file_is_created_without_help_from_the_file_system
     a_folder_moved_during_a_save_gets_nothing
     a_folder_swapped_away_and_back_hides_no_file
     every_history_ends_as_the_bend_model_says
 K5 a file that appeared is replaced
     ->
+    a_change_while_the_new_file_is_synced_is_noticed
     a_file_is_created_without_help_from_the_file_system
     a_folder_swapped_away_and_back_hides_no_file
     every_history_ends_as_the_bend_model_says
@@ -79,7 +86,9 @@ K14 no copy of an unreadable file is kept
     a_broken_record_in_a_supported_version_is_refused_and_recoverable
     a_copy_that_does_not_sync_stops_the_save
     a_corrupt_destination_is_refused_with_its_problem_and_recovery_keeps_it_then_saves
+    a_full_disk_changes_nothing
     a_kept_copy_stays_in_the_locked_folder
+    a_rename_that_fails_changes_nothing
     a_second_recovery_never_overwrites_the_first_sidecar
     a_sidecar_that_cannot_be_written_leaves_the_manifest_untouched
     an_earlier_project_with_broken_json_is_unreadable_and_kept
@@ -92,11 +101,13 @@ K15 Save As takes whatever is there at the time (the first gap)
     a_corrupt_destination_is_refused_with_its_problem_and_recovery_keeps_it_then_saves
     a_new_project_has_one_saved_empty_map_and_refuses_a_folder_holding_a_project
     every_history_ends_as_the_bend_model_says
+    only_one_of_two_new_projects_gets_an_empty_folder
     save_as_compares_the_file_and_not_only_its_bytes_or_its_name
     save_as_replaces_only_what_was_found
 K16 a folder is removed while another program saves in it
     ->
     a_folder_that_another_program_is_saving_in_stays
+    only_one_of_two_save_as_runs_gets_the_folder
 K17 the lock is released before the rename
     ->
     every_history_ends_as_the_bend_model_says
@@ -121,14 +132,19 @@ K21 any failed rename is tried again as a plain one
 K22 a dead link counts as free
     ->
     a_file_is_created_without_help_from_the_file_system
+    a_folder_swapped_away_and_back_hides_no_file
 K23 the new file isn't synced
     ->
+    a_change_while_the_new_file_is_synced_is_noticed
+    a_new_file_that_does_not_sync_changes_nothing
     a_save_syncs_the_file_before_the_rename_and_the_folder_after
 K24 the folder isn't synced
     ->
     a_save_syncs_the_file_before_the_rename_and_the_folder_after
 K25 the new file is synced only after the rename
     ->
+    a_change_while_the_new_file_is_synced_is_noticed
+    a_new_file_that_does_not_sync_changes_nothing
     a_save_syncs_the_file_before_the_rename_and_the_folder_after
 K26 the kept copy follows the folder's path
     ->
@@ -144,15 +160,56 @@ K28 the plain rename still asks the file system to refuse an existing file
 K29 a copy that isn't on the disk is good enough
     ->
     a_copy_that_does_not_sync_stops_the_save
+    a_new_file_that_does_not_sync_changes_nothing
 K30 a copy whose folder isn't synced is good enough
     ->
     a_copy_that_does_not_sync_stops_the_save
 K31 a folder swapped away and back hides a file
     ->
     a_folder_swapped_away_and_back_hides_no_file
+K32 an error while the new file is written is ignored
+    ->
+    a_full_disk_changes_nothing
+K33 the start of the new file is good enough
+    ->
+    a_full_disk_changes_nothing
+K34 a new file that can't be synced is good enough
+    ->
+    a_new_file_that_does_not_sync_changes_nothing
+K35 a failed rename over the old file counts as saved
+    ->
+    a_rename_that_fails_changes_nothing
+K36 an error while taking the lock is ignored
+    ->
+    a_lock_that_the_system_cannot_give_changes_nothing
+K37 the last look comes before the new file is written
+    ->
+    a_change_while_the_new_file_is_synced_is_noticed
+K38 the last look comes before the new file is synced
+    ->
+    a_change_while_the_new_file_is_synced_is_noticed
+K39 the old file is deleted right before the rename
+    ->
+    a_rename_that_fails_changes_nothing
 M1 New takes whatever is there
     ->
     a_new_project_has_one_saved_empty_map_and_refuses_a_folder_holding_a_project
+    every_history_ends_as_the_bend_model_says
+M2 a failed Save counts as saved
+    ->
+    a_full_disk_changes_nothing
+    a_lock_that_the_system_cannot_give_changes_nothing
+    a_new_file_that_does_not_sync_changes_nothing
+    a_rename_that_fails_changes_nothing
+    a_save_refuses_a_file_that_something_else_changed_and_save_as_still_works
+M3 a failed Save As moves the editor to the other folder
+    ->
+    a_corrupt_destination_is_refused_with_its_problem_and_recovery_keeps_it_then_saves
+    a_full_disk_changes_nothing
+    a_lock_that_the_system_cannot_give_changes_nothing
+    a_new_file_that_does_not_sync_changes_nothing
+    a_project_from_an_earlier_version_neither_opens_nor_gives_up_its_folder
+    a_rename_that_fails_changes_nothing
     every_history_ends_as_the_bend_model_says
 D1 the press agrees to whatever is there by then
     ->

@@ -40,7 +40,9 @@ The split depends on timing and differs from run to run. File systems that can't
 
 ## Mutations
 
-`mutate.py`, run from a disposable clone, breaks the rules in 49 ways, one at a time. A named test fails each time (`mutations.txt`). The K and M ones were run again at `607f9b9`. The D ones change only the desktop editor, which is the same as at `4bb8285`. K23 to K25 cover the order of the file sync, the rename and the folder sync. The test sees each sync through a hook in the save, so it proves that they are called at the right moment, not what the disk does with them.
+`mutate.py`, run from a disposable clone, breaks the rules in 59 ways, one at a time. A named test fails each time (`mutations.txt`). The K and M ones were run again at `6b17da4`. The D ones change only the desktop editor, which is the same as at `4bb8285`. K23 to K25 cover the order of the file sync, the rename and the folder sync. The test sees each sync through a hook in the save, so it proves that they are called at the right moment, not what the disk does with them.
+
+K32 to K39 go on after a step that failed or stopped halfway, look for the last time too early, or delete the old file before the rename. Only the tests of `0e18581` notice them. In [failed_saves.rs](../../../../crates/editor-model/tests/failed_saves.rs) the system really refuses to write, sync, rename or lock, and M2 and M3 also fail there: they have the editor take a failed save for a good one. `a_change_while_the_new_file_is_synced_is_noticed` is about the last look.
 
 ## Where the copy of a damaged file goes
 
@@ -52,6 +54,6 @@ A save where nothing was found looked for a new file only by its path. Another p
 
 ## The branch for other systems
 
-macOS and Windows take no lock and compare only bytes. `elsewhere.sh NEW_DIR` checks that code in a scratch copy with the `target_os = "linux"` conditions in `src/storage*` reversed. Clippy passes there, and so do the unit tests, `tests/project.rs`, `session.rs` and `clipboard.rs`, without the tests that need the lock. It was run again with the change of `607f9b9`, after the script had learned to leave out the hooks and the test of #355. `tools/verify.sh` also runs Clippy on the real branch for wasm32.
+macOS and Windows take no lock and compare only bytes. `elsewhere.sh NEW_DIR` checks that code in a scratch copy with the `target_os = "linux"` conditions in `src/storage*` reversed. Clippy passes there, and so do the unit tests, `tests/project.rs`, `session.rs` and `clipboard.rs`, without the tests that need the lock. It was run again with the change of `607f9b9`, after the script had learned to leave out the hooks and the test of #355, and at `0e18581`, now also with a full disk and a failed sync. `tools/verify.sh` also runs Clippy on the real branch for wasm32.
 
 **Not shown:** a real macOS or Windows, a real GPU, network folders and other file systems than ext4, the light theme, Save As through the system's folder picker, and the owner's desktop.

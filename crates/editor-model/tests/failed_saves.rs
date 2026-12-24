@@ -1,5 +1,5 @@
-//! Saves in which the system refuses one step: the disk is full, the new file can't be synced or
-//! renamed, or the lock can't be had (#163). Each really fails, in the code that the editor runs.
+//! Saves in which one step fails: the disk is full, the new file can't be synced or renamed, or the
+//! lock can't be had (#163). The system itself refuses each step, so the code needs no hook for it.
 #![cfg(target_os = "linux")]
 
 #[path = "../../../tests/common/mod.rs"]
