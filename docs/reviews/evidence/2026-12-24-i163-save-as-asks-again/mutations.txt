@@ -2,7 +2,6 @@ K1 no save takes the lock (the second gap)
     ->
     an_overlapping_cooperative_save_never_enters_the_write_phase
     no_save_lands_between_another_ones_last_check_and_its_rename
-    only_one_of_two_new_projects_gets_an_empty_folder
     only_one_of_two_save_as_runs_gets_the_folder
     save_as_refuses_a_busy_folder_and_leaves_it_alone
 K2 the lock is never released
@@ -31,16 +30,11 @@ K3 a changed folder is noticed only after the copy is kept
 K4 no second comparison
     ->
     a_change_during_a_save_leaves_the_outside_file_alone
-    a_file_that_appears_during_a_save_is_left_alone
+    a_file_is_created_without_help_from_the_file_system
     a_folder_moved_during_a_save_gets_nothing
 K5 a file that appeared is replaced
     ->
-    a_corrupt_destination_is_refused_with_its_problem_and_recovery_keeps_it_then_saves
-    a_file_that_appears_during_a_save_is_left_alone
-    a_new_project_has_one_saved_empty_map_and_refuses_a_folder_holding_a_project
-    a_project_from_an_earlier_version_neither_opens_nor_gives_up_its_folder
-    projects_from_earlier_versions_are_refused_and_left_alone
-    save_as_replaces_only_what_was_found
+    a_file_is_created_without_help_from_the_file_system
 K6 another file with the same bytes is replaced
     ->
     removed_replaced_or_unreadable_manifests_are_never_recreated
@@ -87,13 +81,39 @@ K15 Save As takes whatever is there at the time (the first gap)
 K16 a folder is removed while another program saves in it
     ->
     a_folder_that_another_program_is_saving_in_stays
-    only_one_of_two_save_as_runs_gets_the_folder
 K17 the lock is released before the rename
     ->
     no_save_lands_between_another_ones_last_check_and_its_rename
+K18 a file that appears in the last instant is replaced
+    ->
+    a_file_is_created_without_help_from_the_file_system
+    a_file_that_appears_after_the_last_check_is_left_alone
+K19 that file is reported as a disk error
+    ->
+    a_file_that_appears_after_the_last_check_is_left_alone
+K20 a file system without that rename can't get a new project
+    ->
+    a_file_is_created_without_help_from_the_file_system
+K21 any failed rename is tried again as a plain one
+    ->
+    a_file_is_created_without_help_from_the_file_system
+    a_file_that_appears_after_the_last_check_is_left_alone
+K22 a dead link counts as free
+    ->
+    a_file_is_created_without_help_from_the_file_system
+K23 the new file isn't synced
+    ->
+    a_save_syncs_the_file_before_the_rename_and_the_folder_after
+K24 the folder isn't synced
+    ->
+    a_save_syncs_the_file_before_the_rename_and_the_folder_after
+K25 the new file is synced only after the rename
+    ->
+    a_save_syncs_the_file_before_the_rename_and_the_folder_after
 M1 New takes whatever is there
     ->
     a_new_project_has_one_saved_empty_map_and_refuses_a_folder_holding_a_project
+    only_one_of_two_new_projects_gets_an_empty_folder
 D1 the press agrees to whatever is there by then
     ->
     a_damaged_file_that_changed_is_asked_about_and_kept_as_it_is_now
@@ -121,16 +141,32 @@ D3 the question comes back without saying why
 D4 a project that is gone is saved over without asking
     ->
     a_question_about_a_file_that_is_gone_asks_before_saving_there
-D5 a double click answers the next question too
+D5 a double click slower than egui's 0.3 s answers the next question too
     ->
     a_double_click_answers_only_one_question
-D8 only the question asked again ignores a double click
+D8 only the question asked again waits
     ->
     a_double_click_answers_only_one_question
+    a_held_or_early_key_does_not_answer_a_save_as_question
+D9 a press that came too early counts when it is released later
+    ->
+    a_double_click_answers_only_one_question
+D10 the button waits too long
+    ->
+    a_double_click_answers_only_one_question
+    a_held_or_early_key_does_not_answer_a_save_as_question
+D11 Save As to the open project's busy folder fails silently
+    ->
+    save_as_to_a_busy_folder_says_so_and_can_be_tried_again
+D12 Save As calls another folder's project this project
+    ->
+    a_question_whose_folder_can_no_longer_be_saved_in_says_why
+    save_as_to_a_busy_folder_says_so_and_can_be_tried_again
 D6 Save As replaces a project without asking
     ->
     a_damaged_file_that_changed_is_asked_about_and_kept_as_it_is_now
     a_double_click_answers_only_one_question
+    a_held_or_early_key_does_not_answer_a_save_as_question
     a_question_about_a_file_that_is_gone_asks_before_saving_there
     a_question_whose_folder_can_no_longer_be_saved_in_says_why
     replace_asks_again_when_the_project_there_was_saved_meanwhile
@@ -138,4 +174,5 @@ D7 a busy folder isn't explained
     ->
     a_busy_project_keeps_the_edits_and_does_not_quit
     a_question_whose_folder_can_no_longer_be_saved_in_says_why
+    save_as_to_a_busy_folder_says_so_and_can_be_tried_again
 all caught

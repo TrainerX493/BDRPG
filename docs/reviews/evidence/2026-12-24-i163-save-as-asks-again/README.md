@@ -1,17 +1,18 @@
 # #163: Save As asks again when what it asked about has changed
 
-Before is `master 533f1ee`, which this branch has merged. After is `7243374`; later commits add only this folder. Both are release builds (`cargo build --release --locked`) from clean trees, each carrying its own commit stamp. `binaries.sha256` hashes them.
+Before is `master 533f1ee`, which this branch has merged. After is `7a5c6d1`, which answers [review R1](../../I163-save-as-asks-again.md); later commits change only this folder and the review summary. Both are release builds (`cargo build --release --locked`) from clean trees, each carrying its own commit stamp. `binaries.sha256` hashes them.
 
 ## In the real editor
 
-`run.sh BEFORE_EDITOR AFTER_EDITOR /tmp/k` drives both builds through [`tools/native-check.py`](../../../../tools/native-check.py): private headless Sway, real pointer and key input, software Vulkan, dark theme, 1366×768 at display scale 1 and 1.5 (`host.txt`), on `fixtures/project-v2.json`. It chooses **File → Save As** for a folder that holds another project. While the question is open, it changes that project the way a second editor saves: a new file renamed over the old one. Then it presses the button.
+`run.sh BEFORE_EDITOR AFTER_EDITOR /tmp/k` drives both builds through [`tools/native-check.py`](../../../../tools/native-check.py): private headless Sway, real pointer and key input, software Vulkan, dark theme, 1366×768 at display scale 1 and 1.5 (`host.txt`), on `fixtures/project-v2.json`. It chooses **File → Save As** for a folder that holds another project. In the first two cases, it changes that project while the question is open, the way a second editor saves: a new file renamed over the old one. Then it presses the button. In the third, nothing changes, but **Save** in the folder question is clicked twice at the same spot, which is also on **Replace** in the question that follows.
 
-| Case | What changes while the question is open | Before | After |
+| Case | What happens | Before | After |
 |---|---|---|---|
 | `replaced` | The project there is saved again. Press **Replace** | The newer version is replaced, and the status bar says "Saved" | Nothing is written. **Replace project?** comes back with "Nothing was saved: this folder changed in the meantime." **Replace** then saves |
 | `repaired` | The damaged file there is a whole project again. Press **Keep a copy and save** | The repaired project is replaced, with no copy | Nothing is written. **Replace project?** asks about the project that is there now. **Replace** then saves |
+| `doubled` | The two clicks are 0.4 s apart | The second click replaces the project there | Nothing is written, and **Replace project?** stays open. A later press on **Replace** saves |
 
-Both scales give the same results. `steps.py` holds the steps, `outcomes.txt` what the folder held at each point, and `screenshots.sha256` hashes the captures. The pictures show the path, so another output folder gives other hashes.
+Both scales give the same results. At `7243374`, before R1, the `doubled` case still replaced the project at both scales: egui counts only 0.3 s as a double click. `steps.py` holds the steps, `outcomes.txt` what the folder held at each point, and `screenshots.sha256` hashes the captures. The pictures show the path, so another output folder gives other hashes.
 
 ## Two saves at the same moment
 
@@ -25,14 +26,24 @@ Both scales give the same results. `steps.py` holds the steps, `outcomes.txt` wh
 
 The suite holds the same moment open without `strace`: `no_save_lands_between_another_ones_last_check_and_its_rename` tries 32 combinations of a first save, a second save and what the folder holds.
 
+## A file that appears at the last instant
+
+`race.sh` then has another program, which ignores the lock, create `project.json` at varying moments of a Save As into an empty folder, 20,000 times. This is finding F1 of R1. "Lost" means that both were told that it worked, and the other program's file is gone.
+
+| Build | Save As refused | Save As was first, and the other program was told | Lost |
+|---|---|---|---|
+| `533f1ee` (`race-before.txt`) | 14 | 12,604 | 7,382 |
+| `7243374` (`race-r1.txt`) | 7,124 | 11,026 | 1,850 |
+| `7a5c6d1` (`race-after.txt`) | 10,804 | 9,196 | 0 |
+
+The split depends on timing and differs from run to run. File systems that can't refuse an existing file in the rename, such as NFS, can still lose it. None was available here. In their place, `strace -e inject=renameat2:error=EINVAL`, and the same with `ENOSYS`, made every such rename fail in the workspace's save tests. Saving still works, and only three tests fail, as they should: the one for this last instant, and the two for sidecars that rely on that rename where there are no hard links either.
+
 ## Mutations
 
-`mutate.py`, run from a disposable clone, breaks the rules in 26 ways, one at a time. A named test fails each time (`mutations.txt`).
-
-D5 and D8 cover double clicks. In the folder dialog **Save** sits where **Replace** then appears, so on `533f1ee` a double click on it replaces the project there before anyone can read the question (tried with the steps of `a_double_click_answers_only_one_question`).
+`mutate.py`, run from a disposable clone, breaks the rules in 38 ways, one at a time. A named test fails each time (`mutations.txt`). K23 to K25 cover the order of the file sync, the rename and the folder sync. The test sees each sync through a hook in the save, so it proves that they are called at the right moment, not what the disk does with them.
 
 ## The branch for other systems
 
 macOS and Windows take no lock and compare only bytes. `elsewhere.sh NEW_DIR` checks that code in a scratch copy with the `target_os = "linux"` conditions in `src/storage*` reversed. Clippy passes there, and so do the unit tests, `tests/project.rs`, `session.rs` and `clipboard.rs`, without the tests that need the lock. `tools/verify.sh` also runs Clippy on the real branch for wasm32.
 
-**Not shown:** a real macOS or Windows, a real GPU, network folders, the light theme, Save As through the system's folder picker, and the owner's desktop.
+**Not shown:** a real macOS or Windows, a real GPU, network folders and other file systems than ext4, the light theme, Save As through the system's folder picker, and the owner's desktop.

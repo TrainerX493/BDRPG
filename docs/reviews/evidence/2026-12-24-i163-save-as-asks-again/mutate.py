@@ -50,7 +50,7 @@ MUTATIONS = {
     "D11 Save As to the open project's busy folder fails silently": (D, "Err(err) => refuse_save_as(editor, directory, err),\n        };", "Err(_) => {}\n        };"),
     "D12 Save As calls another folder's project this project": (D, 'refusal(err, "in that folder")', 'refusal(err, "this project")'),
     "D6 Save As replaces a project without asking": (D, "Ok(Found::Nothing) if !changed => save_as(editor, directory, Found::Nothing),", "Ok(found @ (Found::Nothing | Found::Project(_))) if !changed => save_as(editor, directory, found),"),
-    "D7 a busy folder isn't explained": (D, "err if err.busy() => {", "err if err.busy() && false => {"),
+    "D7 a busy folder isn't explained": (D, "err if err.busy() => format!(", "err if err.busy() && false => format!("),
 }
 
 
