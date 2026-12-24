@@ -359,6 +359,7 @@ fn save_as_replaces_only_what_was_found() {
                 fs::write(file, include_bytes!("../fixtures/earlier-project.json")).unwrap()
             }
             "link" => symlink(&elsewhere, file).unwrap(),
+            "dead link" => symlink("nowhere", file).unwrap(),
             "folder" => fs::create_dir(file).unwrap(),
             _ => unreachable!(),
         }
@@ -372,6 +373,7 @@ fn save_as_replaces_only_what_was_found() {
         "damaged again",
         "earlier",
         "link",
+        "dead link",
         "folder",
     ];
     let mut tried = 0;
@@ -412,7 +414,7 @@ fn save_as_replaces_only_what_was_found() {
             assert_eq!(files, usize::from(untouched.is_some()), "{case}");
         }
     }
-    assert_eq!(tried, 36);
+    assert_eq!(tried, 40);
     assert_eq!(fs::read(elsewhere).unwrap(), theirs);
 }
 

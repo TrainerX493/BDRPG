@@ -1,0 +1,12 @@
+{"ms": 81586215, "event": "capture", "name": "0-start", "sha256": "d07dd01a6e9c204545bcd3bffcf025f35135a6478438213ca76850203239a765"}
+{"ms": 81586228, "event": "move", "at": [22, 438]}
+{"ms": 81587645, "event": "key", "key": "Space"}
+{"ms": 81588500, "event": "capture", "name": "play", "sha256": "eb50d7af2f3e9d2cc4a8db91ed1a02067b8c7b3439b75627226436ef4c80e761"}
+{"ms": 81588500, "event": "key", "key": "E"}
+{"ms": 81589888, "event": "capture", "name": "strafe", "sha256": "ab50f33531b3ad5521e191201d6f2b344a910a1b57a3e272e2636d9985d260f9"}
+{"ms": 81589888, "event": "key", "key": "Shift+Q"}
+{"ms": 81591144, "event": "capture", "name": "return", "sha256": "eb50d7af2f3e9d2cc4a8db91ed1a02067b8c7b3439b75627226436ef4c80e761"}
+{"ms": 81591144, "event": "click", "at": [78, 18], "button": "left"}
+{"ms": 81592208, "event": "click", "at": [128, 378], "button": "left"}
+{"ms": 81593224, "event": "move", "at": [22, 438]}
+{"ms": 81594041, "event": "capture", "name": "shortcuts", "sha256": "70f533ea072508421ac4a1c72b9224d89c2b1a3a5486ba1ebdd57aa88a402dc5"}

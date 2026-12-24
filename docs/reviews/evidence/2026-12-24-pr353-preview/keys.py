@@ -1,0 +1,12 @@
+def run(c):
+    c.move(22,438)
+    c.key("Space")
+    c.capture("play")
+    c.key("E")
+    c.capture("strafe")
+    c.key("Shift+Q")
+    c.capture("return")
+    c.click(round(52*c.options.scale),round(12*c.options.scale))
+    c.click(round(85*c.options.scale),round(252*c.options.scale))
+    c.move(22,438)
+    c.capture("shortcuts")

@@ -297,8 +297,8 @@ struct Editor {
     /// The prompt current in the last frame's dialog pass, the one a press can have
     /// aimed at. Set even for a prompt that draws nothing, such as the folder picker.
     prompt_drawn: Option<u64>,
-    /// Where the held primary press began, and the prompt on screen then.
-    prompt_press: Option<(Option<u64>, egui::Pos2)>,
+    /// The primary press that is still held.
+    prompt_press: Option<dialogs::Press>,
     keymap: Keymap,
     /// Highlighted in Map List, independently of the open map or its inspected object.
     selected: MapId,
