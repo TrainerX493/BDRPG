@@ -1,3 +1,5 @@
+#[cfg(test)]
+mod authored_fixture;
 mod bench;
 mod canvas;
 mod capture;

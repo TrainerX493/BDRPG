@@ -1,12 +1,15 @@
 use crate::elevation::display_elevation;
 use crate::inspect::{self, Target};
 use crate::palette::Outcome;
-use bdrpg::dungeon::{BoundaryKind, Dungeon};
-use bdrpg::project::MapId;
+use bdrpg::dungeon::{BoundaryKind, Dungeon, EditError};
+use bdrpg::project::{MapEditError, MapId};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use bevy::color::Color as BevyColor;
 use bevy_egui::egui::{self, pos2, vec2, Color32, Mesh, Pos2, Rect, Sense, Vec2};
-use editor_model::{nearest_edge, BrushShape, BrushSize, FillError, Session, Tool};
+use editor_model::{
+    floor_paint_target, floors_paint_could_move, nearest_edge, BrushShape, BrushSize, FillError,
+    FloorPaintTarget, Session, Tool,
+};
 use std::collections::BTreeMap;
 
 pub const BACKGROUND_BEVY: BevyColor = BevyColor::srgb_u8(24, 26, 31);
@@ -323,6 +326,35 @@ impl Plan {
                 display_elevation(edge.level())
             ));
         }
+        if session.tool == Tool::Floor {
+            // Same rules as Paint: the whole click is refused, not one cell of it.
+            let cell = Cell {
+                x: point.0.floor() as i32,
+                z: point.1.floor() as i32,
+                level: brush,
+            };
+            let target = floor_paint_target(map, cell);
+            if target == Some(FloorPaintTarget::Ambiguous) {
+                let heights: Vec<_> = floors_paint_could_move(map, cell)
+                    .map(|(floor, _)| display_elevation(floor.level).to_string())
+                    .collect();
+                return Some(format!(
+                    "Tile Spaces at {} could move · Paint refused here",
+                    heights.join(" and ")
+                ));
+            }
+            if let Some(error) = session.refusal_at(point, brush) {
+                return Some(refused(error));
+            }
+            // New, exact and read-only columns keep the captions below.
+            if let Some(FloorPaintTarget::Replace(id)) = target {
+                return Some(format!(
+                    "Move Tile Space #{} from {} to {brush_height}",
+                    id.0,
+                    display_elevation(map.floors()[&id].level)
+                ));
+            }
+        }
         let fill = session.tool == Tool::Fill && editor_model::editable_elevation(brush);
         let column = (point.1.floor() as i32, point.0.floor() as i32);
         let cell = self
@@ -397,8 +429,7 @@ pub struct Inspection {
 impl Inspection {
     pub fn current(&self, session: &Session) -> Option<Target> {
         let target = *self.targets.get(&session.map_id())?;
-        target.level(session.map().dungeon())?;
-        Some(target)
+        target.resolve(session.map().dungeon())
     }
 
     pub fn refresh(&mut self, session: &Session) {
@@ -408,11 +439,16 @@ impl Inspection {
             self.previous = None;
         }
         self.targets.retain(|id, target| {
-            session
+            let Some(resolved) = session
                 .project()
                 .maps()
                 .get(id)
-                .is_some_and(|map| target.level(map.dungeon()).is_some())
+                .and_then(|map| target.resolve(map.dungeon()))
+            else {
+                return false;
+            };
+            *target = resolved;
+            true
         });
     }
 
@@ -1100,8 +1136,12 @@ impl Canvas {
             }
             return;
         }
-        if let Some(point) = hover.filter(|_| session.stroke().is_none()) {
-            if let Some(hint) = self.plan.hover_label(session, point, brush) {
+        if let Some(point) = hover {
+            let hint = match session.stroke() {
+                None => self.plan.hover_label(session, point, brush),
+                Some(_) => session.stroke_refusal().map(refused),
+            };
+            if let Some(hint) = hint {
                 let text = painter.layout(
                     hint,
                     egui::FontId::proportional(13.),
@@ -1151,6 +1191,9 @@ impl Canvas {
                     || (session.tool == Tool::Erase
                         && session.stroke().is_none()
                         && !session.would_change_at((x, z), brush))
+                    || (session.tool == Tool::Floor
+                        && session.stroke().is_none()
+                        && session.refusal_at((x, z), brush).is_some())
                 {
                     HOVER.gamma_multiply(0.3)
                 } else {
@@ -1166,6 +1209,13 @@ impl Canvas {
             _ => {}
         }
     }
+}
+
+fn refused(error: EditError) -> String {
+    format!(
+        "Paint refused · {}",
+        crate::diagnoses::edit_reason(MapEditError::Edit(error))
+    )
 }
 
 fn draw_target(
@@ -1372,16 +1422,33 @@ fn framing_sparse_maps_includes_both_extremes_and_zooms_in_gradually() {
 }
 
 #[cfg(test)]
+fn authored_row(
+    path: &std::path::Path,
+    cells: impl IntoIterator<Item = (i32, Elevation)>,
+) -> Session {
+    use bdrpg::dungeon::{Edit, NodeId};
+    let mut edits = vec![Edit::SetExteriorWalls(true)];
+    edits.extend(
+        cells
+            .into_iter()
+            .enumerate()
+            .map(|(i, (x, level))| Edit::Paint(NodeId(i as u64 + 1), Cell { x, z: 0, level })),
+    );
+    let dungeon = Dungeon::default().edited(&edits).unwrap();
+    crate::authored_fixture::open(path, &dungeon)
+}
+
+#[cfg(test)]
 fn stacked_row(path: &std::path::Path) -> Session {
-    let mut session = Session::create(path).unwrap();
     let columns: [&[i16]; 6] = [&[-1], &[1], &[1, -1], &[1, 0], &[-2, 0], &[3, -2]];
-    for (x, levels) in columns.into_iter().enumerate() {
-        for &level in levels {
-            session.elevation = Elevation::from_level(level);
-            session.begin_stroke((x as f32 + 0.5, 0.5));
-            assert!(session.finish_stroke().unwrap());
-        }
-    }
+    let mut session = authored_row(
+        path,
+        columns.into_iter().enumerate().flat_map(|(x, levels)| {
+            levels
+                .iter()
+                .map(move |&level| (x as i32, Elevation::from_level(level)))
+        }),
+    );
     session.elevation = Elevation::from_level(0);
     session
 }
@@ -1460,15 +1527,88 @@ fn adjacent_elevations_are_faint_and_do_not_extend_framing_or_erase() {
 }
 
 #[test]
+fn paint_hover_labels_exact_draft_replacement_but_keeps_other_tool_hints() {
+    let root = tempfile::tempdir().unwrap();
+    let height = |ticks| Elevation::from_tenths(ticks).unwrap();
+    let mut session = authored_row(
+        root.path(),
+        [(0, height(14)), (1, height(4)), (1, height(14))],
+    );
+    session.elevation = height(14);
+    let before = session.map().dungeon().records();
+    let revision = session.revision();
+    let mut plan = Plan::default();
+    let draft = height(5);
+    plan.rebuild(&session, draft, false, false);
+    assert_eq!(
+        plan.hover_label(&session, (0.5, 0.5), draft).as_deref(),
+        Some("Move Tile Space #1 from 0.14 to 0.05")
+    );
+    assert_eq!(
+        plan.hover_label(&session, (1.5, 0.5), draft).as_deref(),
+        Some("Tile Spaces at 0.04 and 0.14 could move · Paint refused here")
+    );
+    assert_eq!(plan.hover_label(&session, (2.5, 0.5), draft), None);
+    for tool in [Tool::Fill, Tool::Erase] {
+        session.tool = tool;
+        assert_eq!(
+            plan.hover_label(&session, (0.5, 0.5), draft).as_deref(),
+            Some("Tile Space #1 at 0.14 · Empty at 0.05")
+        );
+    }
+    session.tool = Tool::Floor;
+    let committed = session.elevation;
+    plan.rebuild(&session, committed, false, false);
+    assert_eq!(plan.hover_label(&session, (0.5, 0.5), committed), None);
+    assert_eq!(session.elevation, height(14));
+    assert_eq!(session.revision(), revision);
+    assert_eq!(session.map().dungeon().records(), before);
+}
+
+#[test]
+fn paint_hover_says_when_the_whole_click_is_refused() {
+    use bdrpg::dungeon::{Boundary, BoundaryId, Edit, NodeId};
+    let root = tempfile::tempdir().unwrap();
+    let wall = |id| Boundary {
+        id: BoundaryId(id),
+        kind: BoundaryKind::Wall,
+    };
+    let dungeon = Dungeon::default()
+        .edited(&[
+            Edit::Paint(NodeId(1), Cell::new(0, 0, 2)),
+            Edit::Paint(NodeId(2), Cell::new(0, -1, 3)),
+            Edit::Paint(NodeId(3), Cell::new(3, 0, 2)),
+            Edit::Paint(NodeId(4), Cell::new(3, 0, 4)),
+            Edit::SetBoundary(NodeId(1), Side::North, wall(1)),
+            Edit::SetBoundary(NodeId(2), Side::South, wall(2)),
+        ])
+        .unwrap();
+    let mut session = crate::authored_fixture::open(root.path(), &dungeon);
+    let brush = Elevation::from_level(3);
+    session.elevation = brush;
+    let mut plan = Plan::default();
+    plan.rebuild(&session, brush, false, false);
+    assert_eq!(
+        plan.hover_label(&session, (0.5, 0.5), brush).as_deref(),
+        Some("Paint refused · the side (0, 0) to (1, 0), elev. 0.3 already has a boundary")
+    );
+    assert_eq!(plan.hover_label(&session, (2.5, 0.5), brush), None);
+    session.brush_size = BrushSize::Two;
+    assert_eq!(
+        plan.hover_label(&session, (2.5, 0.5), brush).as_deref(),
+        Some("Paint refused · several nearby Tile Spaces could move; erase one in (3, 0)")
+    );
+}
+
+#[test]
 fn view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors() {
     let root = tempfile::tempdir().unwrap();
-    let mut session = Session::create(root.path()).unwrap();
+    let cells = [(0, -5), (1, 5), (2, 5), (2, -5), (3, -4), (4, 10), (5, -11)];
+    let mut session = authored_row(
+        root.path(),
+        cells.map(|(x, ticks)| (x, Elevation::from_tenths(ticks).unwrap())),
+    );
     let mut canvas = Canvas::new(None);
-    for (x, ticks) in [(0, -5), (1, 5), (2, 5), (2, -5), (3, -4), (4, 10), (5, -11)] {
-        session.elevation = Elevation::from_tenths(ticks).unwrap();
-        session.begin_stroke((x as f32 + 0.5, 0.5));
-        assert!(session.finish_stroke().unwrap());
-    }
     session.elevation = Elevation::from_level(0);
     assert_eq!(
         floor_row(&mut canvas, &mut session),
@@ -1487,14 +1627,10 @@ fn view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors() {
 fn view_band_frames_whole_groups_but_erase_only_previews_the_exact_height() {
     for sign in [-1, 1] {
         let root = tempfile::tempdir().unwrap();
-        let mut session = Session::create(root.path()).unwrap();
-        let mut canvas = Canvas::new(None);
         let height = |n: i32| Elevation::from_tenths(sign * n).unwrap();
-        for (x, n) in [(0, 4), (1, 5), (2, 14), (2, 4), (3, 15), (4, 24), (5, 25)] {
-            session.elevation = height(n);
-            session.begin_stroke((x as f32 + 0.5, 0.5));
-            assert!(session.finish_stroke().unwrap());
-        }
+        let cells = [(0, 4), (1, 5), (2, 14), (2, 4), (3, 15), (4, 24), (5, 25)];
+        let mut session = authored_row(root.path(), cells.map(|(x, n)| (x, height(n))));
+        let mut canvas = Canvas::new(None);
         let (low, high) = if sign == 1 {
             (BELOW, ABOVE)
         } else {
@@ -1538,26 +1674,39 @@ fn view_band_frames_whole_groups_but_erase_only_previews_the_exact_height() {
 #[test]
 fn view_band_walls_project_one_side_and_hiding_generated_reveals_painted_sides() {
     let root = tempfile::tempdir().unwrap();
-    let mut session = Session::create(root.path()).unwrap();
-    let mut canvas = Canvas::new(None);
-    canvas.show_grid = false;
-    session.set_exterior_walls(true).unwrap();
-    for (ticks, tool) in [
-        (4, Tool::Door),
-        (5, Tool::Opening),
-        (14, Tool::Wall),
-        (10, Tool::Floor),
-    ] {
-        session.elevation = Elevation::from_tenths(ticks).unwrap();
-        session.tool = Tool::Floor;
-        session.begin_stroke((0.5, 0.5));
-        assert!(session.finish_stroke().unwrap());
-        if tool != Tool::Floor {
-            session.tool = tool;
-            session.begin_stroke((0.5, 0.01));
-            assert!(session.finish_stroke().unwrap());
+    use bdrpg::dungeon::{Boundary, BoundaryId, Edit, NodeId};
+    let mut edits = vec![Edit::SetExteriorWalls(true)];
+    for (i, (ticks, kind)) in [
+        (4, Some(BoundaryKind::Door)),
+        (5, Some(BoundaryKind::Opening)),
+        (14, Some(BoundaryKind::Wall)),
+        (10, None),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let id = NodeId(i as u64 + 1);
+        let cell = Cell {
+            x: 0,
+            z: 0,
+            level: Elevation::from_tenths(ticks).unwrap(),
+        };
+        edits.push(Edit::Paint(id, cell));
+        if let Some(kind) = kind {
+            edits.push(Edit::SetBoundary(
+                id,
+                Side::North,
+                Boundary {
+                    id: BoundaryId(id.0),
+                    kind,
+                },
+            ));
         }
     }
+    let dungeon = Dungeon::default().edited(&edits).unwrap();
+    let mut session = crate::authored_fixture::open(root.path(), &dungeon);
+    let mut canvas = Canvas::new(None);
+    canvas.show_grid = false;
     let revision = session.revision();
     for (ticks, show_generated, expected) in [
         (6, true, OPENING),

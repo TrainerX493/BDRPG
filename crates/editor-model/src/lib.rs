@@ -19,7 +19,10 @@ pub use clipboard::{
     Orientation, Placement, Problem, Removal, Selection, SideState,
 };
 pub use fill::{FillError, FillMode};
-pub use stroke::{nearest_edge, BrushShape, BrushSize, Point, Stroke, Tool};
+pub use stroke::{
+    floor_paint_target, floors_paint_could_move, nearest_edge, BrushShape, BrushSize,
+    FloorPaintTarget, Point, Stroke, Tool,
+};
 
 use bdrpg::dungeon::{BoundaryId, Dungeon, Edit, EditError, EditOutcome, NodeId};
 use bdrpg::navigation::{CompiledMap, FollowError, LinkId, Obstruction, Travel, Traversal};
@@ -68,6 +71,11 @@ impl RejectionTarget {
                 if map.floors().contains_key(id) =>
             {
                 Self::Floor(*id)
+            }
+            [Edit::MoveFloorElevations(ids, _)]
+                if ids.len() == 1 && map.floors().contains_key(&ids[0]) =>
+            {
+                Self::Floor(ids[0])
             }
             [Edit::SetBoundary(id, side, _)
             | Edit::Open(id, side)
@@ -408,7 +416,37 @@ impl Session {
     /// Test the stroke at a proposed height without changing the active brush.
     pub fn would_change_at(&self, at: Point, level: Elevation) -> bool {
         self.preview_stroke_at(at, level)
-            .is_some_and(|stroke| !stroke.edits().is_empty())
+            .is_some_and(|stroke| !stroke.edits().is_empty() && self.refusal(&stroke).is_none())
+    }
+
+    /// Why a click at `at` would be refused as a whole. None if it would paint or do nothing.
+    pub fn refusal_at(&self, at: Point, level: Elevation) -> Option<EditError> {
+        self.refusal(&self.preview_stroke_at(at, level)?)
+    }
+
+    /// Why the stroke being drawn can't be painted, as far as it shows before release:
+    /// a side that is already taken is found only then.
+    pub fn stroke_refusal(&self) -> Option<EditError> {
+        self.stroke
+            .as_ref()?
+            .ambiguous_cell(self.map().dungeon())
+            .map(EditError::AmbiguousFloorReplacement)
+    }
+
+    fn refusal(&self, stroke: &Stroke) -> Option<EditError> {
+        if let Some(cell) = stroke.ambiguous_replacement {
+            return Some(EditError::AmbiguousFloorReplacement(cell));
+        }
+        if stroke.exhausted_at.is_some() {
+            return Some(EditError::IdExhausted);
+        }
+        // Only a move can still be refused, by the side it would land on.
+        let edits = stroke.edits();
+        let moves = |edit: &Edit| matches!(edit, Edit::MoveFloorElevations(..));
+        if !edits.iter().any(moves) {
+            return None;
+        }
+        self.map().dungeon().edited(edits).err()
     }
 
     pub fn preview_stroke(&self, at: Point) -> Option<Stroke> {
@@ -490,6 +528,14 @@ impl Session {
             return Ok(false);
         };
         stroke.prepare_commit(self.map().dungeon());
+        if let Some(cell) = stroke.ambiguous_replacement {
+            let error = MapEditError::Edit(EditError::AmbiguousFloorReplacement(cell));
+            self.rejection = Some(Rejection {
+                error,
+                target: RejectionTarget::Cell(cell),
+            });
+            return Err(error);
+        }
         if let Some(target) = stroke.exhausted_at {
             let error = MapEditError::Edit(EditError::IdExhausted);
             self.rejection = Some(Rejection { error, target });
