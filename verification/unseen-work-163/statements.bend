@@ -26,22 +26,25 @@ def is_by(step: M.Step, +e: Nat) -> Bool:
 def showed(+step: M.Step, +before: List<&2, M.Step>) -> M.Screen:
   M.shown(M.run(before), step)
 
-# What editor `e` shows now: the latest thing that one of its own steps put on its screen.
-def screen.newer(mine: Bool, new: M.Screen, earlier: M.Screen) -> M.Screen:
-  match mine new:
-    case False{} _:
-      earlier
-    case True{} M.Same{}:
-      earlier
-    case True{} new:
-      new
+def is_new(screen: M.Screen) -> Bool:
+  match screen:
+    case M.Same{}:
+      False{}
+    case _:
+      True{}
 
+# Whether editor `e` took this step and it did something. A button that an editor doesn't take
+# in the middle of a save, for example, does nothing.
+def acted(+step: M.Step, before: List<&2, M.Step>, +e: Nat) -> Bool:
+  Bool.and(is_by(step, e), is_new(showed(step, before)))
+
+# What editor `e` shows now.
 def screen(history: List<&2, M.Step>, +e: Nat) -> M.Screen:
   match history:
     case Nil{}:
       M.Gone{}
     case Con{+step, +before}:
-      screen.newer(is_by(step, e), showed(step, before), screen(before, e))
+      Bool.pick(M.Screen, acted(step, before, e), showed(step, before), screen(before, e))
 
 # The project that editor `e` has open, as its user knows it: where it was last opened or
 # saved, the exact version that was, and the work on the screen now.
@@ -57,8 +60,8 @@ def edited(project: Maybe<&2, M.Held>, work: Nat) -> Maybe<&2, M.Held>:
     case Some{M.Held{path, version, _}}:
       Some{M.Held{path, version, M.Project{work}}}
 
-def project.newer(mine: Bool, new: M.Screen, earlier: Maybe<&2, M.Held>) -> Maybe<&2, M.Held>:
-  match mine new:
+def project.newer(acted: Bool, new: M.Screen, earlier: Maybe<&2, M.Held>) -> Maybe<&2, M.Held>:
+  match acted new:
     case True{} M.Opened{path, version}:
       held(path, version)
     case True{} M.Saved{path, version}:
@@ -75,21 +78,18 @@ def project(history: List<&2, M.Step>, +e: Nat) -> Maybe<&2, M.Held>:
     case Nil{}:
       None{}
     case Con{+step, +before}:
-      project.newer(is_by(step, e), showed(step, before), project(before, e))
+      project.newer(acted(step, before, e), showed(step, before), project(before, e))
 
-# The button that began the save that editor `e` is in, and everything before it. A button
-# that did nothing doesn't count.
+# The button that began the save that editor `e` is in, and everything before it.
 type Press is Data:
   Pressed{button: M.Button, before: List<&2, M.Step>}
 
-def press.newer(mine: Bool, new: M.Screen, step: M.Step, before: List<&2, M.Step>,
-    earlier: Maybe<&2, Press>) -> Maybe<&2, Press>:
-  match mine new step:
-    case True{} M.Same{} _:
-      earlier
-    case True{} _ M.Choose{_, button}:
+def press.newer(acted: Bool, step: M.Step, before: List<&2, M.Step>, earlier: Maybe<&2, Press>) ->
+    Maybe<&2, Press>:
+  match acted step:
+    case True{} M.Choose{_, button}:
       Some{Pressed{button, before}}
-    case _ _ _:
+    case _ _:
       earlier
 
 def press(history: List<&2, M.Step>, +e: Nat) -> Maybe<&2, Press>:
@@ -97,7 +97,7 @@ def press(history: List<&2, M.Step>, +e: Nat) -> Maybe<&2, Press>:
     case Nil{}:
       None{}
     case Con{+step, +before}:
-      press.newer(is_by(step, e), showed(step, before), step, before, press(before, e))
+      press.newer(acted(step, before, e), step, before, press(before, e))
 
 # What a save writes: the work that was on the screen, or an empty project after New.
 def work_of(project: Maybe<&2, M.Held>) -> Maybe<&2, M.Content>:
@@ -151,21 +151,14 @@ def goals(press: Maybe<&2, Press>, +e: Nat) -> List<&2, Goal>:
     case _:
       Nil{}
 
-# The history up to the latest step of editor `e`, and whether an outside program has
+# The world right after the latest step of editor `e`, and whether an outside program has
 # rewritten the file in `folder` since then.
-def since.newer(mine: Bool, now: List<&2, M.Step>, earlier: List<&2, M.Step>) -> List<&2, M.Step>:
-  match mine:
-    case True{}:
-      now
-    case False{}:
-      earlier
-
-def since(history: List<&2, M.Step>, +e: Nat) -> List<&2, M.Step>:
+def last(history: List<&2, M.Step>, +e: Nat) -> M.World:
   match history:
     case Nil{}:
-      Nil{}
+      M.run(Nil{})
     case Con{+step, +before}:
-      since.newer(is_by(step, e), step <> before, since(before, e))
+      Bool.pick(M.World, acted(step, before, e), M.run(step <> before), last(before, e))
 
 def rewrites(step: M.Step, folder: Nat) -> Bool:
   match step:
@@ -174,19 +167,13 @@ def rewrites(step: M.Step, folder: Nat) -> Bool:
     case _:
       False{}
 
-def meddled.newer(mine: Bool, now: Bool, earlier: Bool) -> Bool:
-  match mine:
-    case True{}:
-      False{}
-    case False{}:
-      Bool.or(now, earlier)
-
 def meddled(history: List<&2, M.Step>, +e: Nat, +folder: Nat) -> Bool:
   match history:
     case Nil{}:
       False{}
-    case Con{+step, before}:
-      meddled.newer(is_by(step, e), rewrites(step, folder), meddled(before, e, folder))
+    case Con{+step, +before}:
+      Bool.pick(Bool, acted(step, before, e), False{},
+        Bool.or(rewrites(step, folder), meddled(before, e, folder)))
 
 # LAW 1.
 
@@ -226,8 +213,8 @@ def Met(goal: Goal, -history: List<&2, M.Step>, -e: Nat, -path: Nat, -folder: Na
   match goal:
     case Goal{place, version}:
       Pair({place == path : Nat},
-        Pair({M.at(M.run(since(history, e)), path) == Some{folder} : Maybe<&2, Nat>},
-          Replaced(M.inside(M.run(history), folder), version, M.inside(M.run(since(history, e)), folder),
+        Pair({M.at(last(history, e), path) == Some{folder} : Maybe<&2, Nat>},
+          Replaced(M.inside(M.run(history), folder), version, M.inside(last(history, e), folder),
             meddled(history, e, folder), M.kept_of(now))))
 
 def MetOne(goals: List<&2, Goal>, -history: List<&2, M.Step>, -e: Nat, -path: Nat, -folder: Nat,
