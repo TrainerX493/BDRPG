@@ -1,6 +1,6 @@
 # #163: Save As asks again when what it asked about has changed
 
-Before is `master 533f1ee`, which this branch has merged. After is `7a5c6d1`, which answers [review R1](../../I163-save-as-asks-again.md); later commits change only this folder and the review summary. Both are release builds (`cargo build --release --locked`) from clean trees, each carrying its own commit stamp. `binaries.sha256` hashes them.
+Before is `master 493b285`, which this branch has merged. After is `ca1263f`: the answer to [review R1](../../I163-save-as-asks-again.md) (up to `7a5c6d1`) with that master. Later commits change only this folder and the review summary. Both are release builds (`cargo build --release --locked`) from clean trees, each carrying its own commit stamp. `binaries.sha256` hashes them.
 
 ## In the real editor
 
@@ -32,9 +32,9 @@ The suite holds the same moment open without `strace`: `no_save_lands_between_an
 
 | Build | Save As refused | Save As was first, and the other program was told | Lost |
 |---|---|---|---|
-| `533f1ee` (`race-before.txt`) | 14 | 12,604 | 7,382 |
+| `493b285` (`race-before.txt`) | 18 | 8,503 | 11,479 |
 | `7243374` (`race-r1.txt`) | 7,124 | 11,026 | 1,850 |
-| `7a5c6d1` (`race-after.txt`) | 10,804 | 9,196 | 0 |
+| `ca1263f` (`race-after.txt`) | 11,897 | 8,103 | 0 |
 
 The split depends on timing and differs from run to run. File systems that can't refuse an existing file in the rename, such as NFS, can still lose it. None was available here. In their place, `strace -e inject=renameat2:error=EINVAL`, and the same with `ENOSYS`, made every such rename fail in the workspace's save tests. Saving still works, and only three tests fail, as they should: the one for this last instant, and the two for sidecars that rely on that rename where there are no hard links either.
 

@@ -81,6 +81,7 @@ K15 Save As takes whatever is there at the time (the first gap)
 K16 a folder is removed while another program saves in it
     ->
     a_folder_that_another_program_is_saving_in_stays
+    only_one_of_two_save_as_runs_gets_the_folder
 K17 the lock is released before the rename
     ->
     no_save_lands_between_another_ones_last_check_and_its_rename
@@ -113,7 +114,6 @@ K25 the new file is synced only after the rename
 M1 New takes whatever is there
     ->
     a_new_project_has_one_saved_empty_map_and_refuses_a_folder_holding_a_project
-    only_one_of_two_new_projects_gets_an_empty_folder
 D1 the press agrees to whatever is there by then
     ->
     a_damaged_file_that_changed_is_asked_about_and_kept_as_it_is_now
