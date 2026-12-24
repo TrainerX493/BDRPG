@@ -123,17 +123,17 @@ def holder(history: List<&2, M.Step>, +f: Nat, +x: Nat, lock: At(M.run(history),
       +w = {M.run(before) : M.World}
       holder_step(M.go(w, y, id, M.editor(w, y)), w, y, x, f,
         Y.go_tame(w, y, id, M.editor(w, y), L.project(before, y), L.screen(before, y), L.press(before, y),
-          L.last(before, y), z => L.meddled(before, y, z), Y.good(before, y)), lock, h => holder(before, f, x, h))
+          L.since(before, y), L.last(before, y), z => L.slipped(before, y, z), Y.good(before, y)), lock, h => holder(before, f, x, h))
     case Con{M.Break{+y}, +before}:
       +w = {M.run(before) : M.World}
       holder_step(M.break(w, M.editor(w, y)), w, y, x, f,
         Y.break_tame(w, y, M.editor(w, y), L.project(before, y), L.screen(before, y), L.press(before, y),
-          L.last(before, y), z => L.meddled(before, y, z), Y.good(before, y)), lock, h => holder(before, f, x, h))
+          L.since(before, y), L.last(before, y), z => L.slipped(before, y, z), Y.good(before, y)), lock, h => holder(before, f, x, h))
     case Con{M.Crash{+y}, +before}:
       +w = {M.run(before) : M.World}
       holder_step(M.crash(w, M.editor(w, y)), w, y, x, f,
         Y.crash_tame(w, y, M.editor(w, y), L.project(before, y), L.screen(before, y), L.press(before, y),
-          L.last(before, y), z => L.meddled(before, y, z), Y.good(before, y)), lock, h => holder(before, f, x, h))
+          L.since(before, y), L.last(before, y), z => L.slipped(before, y, z), Y.good(before, y)), lock, h => holder(before, f, x, h))
     case Con{M.Rewrite{+g, +file}, +before}:
       holder(before, f, x, rewritten_lock(Nat.is_eq(g, f), g, f, file, M.run(before), x, {==}, lock))
     case Con{M.Repoint{_, _}, +before}:
@@ -145,8 +145,8 @@ def saving_true(-screen: M.Screen, same: {screen == M.Saving{} : M.Screen}) -> F
   {==}
 
 def busy_saves(ed: M.Editor, -project: Maybe<&2, M.Held>, -screen: M.Screen, -press: Maybe<&2, L.Press>,
-    -w: M.World, -e: Nat, -last: M.World, -meddled: @x: Nat -> Bool, -f: Nat, busy: Busy(ed, f),
-    ok: P.Fits(ed, project, screen, press, w, e, last, meddled)) -> F.True_(L.saving(screen)):
+    -moments: List<&2, M.World>, -w: M.World, -e: Nat, -last: M.World, -slipped: @x: M.Version -> Bool, -f: Nat,
+    busy: Busy(ed, f), ok: P.Fits(ed, project, screen, press, moments, w, e, last, slipped)) -> F.True_(L.saving(screen)):
   match ed:
     case M.Editor{_, M.Idle{}}:
       Empty.absurd(F.True_(L.saving(screen)), Y.not_some(f, busy))
@@ -188,7 +188,7 @@ def free_at(lock: Maybe<&2, Nat>, +history: List<&2, M.Step>, +f: Nat,
       Empty.absurd({M.lock_of(M.folder(M.run(history), f)) == None{} : Maybe<&2, Nat>},
         F.clash(L.saving(L.screen(history, x)), quiet(x),
           busy_saves(M.editor(M.run(history), x), L.project(history, x), L.screen(history, x), L.press(history, x),
-            M.run(history), x, L.last(history, x), z => L.meddled(history, x, z), f,
+            L.since(history, x), M.run(history), x, L.last(history, x), z => L.slipped(history, x, z), f,
             holder(history, f, x, is_lock), Y.good(history, x))))
 
 def free(+history: List<&2, M.Step>, +f: Nat, quiet: L.Quiet(history)) ->

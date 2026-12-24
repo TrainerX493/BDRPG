@@ -270,8 +270,8 @@ def rename_tame(job: M.Job, there: Maybe<&2, M.Manifest>, -f: Nat, -id: Nat, -op
       (Inr{({==}, mine)}, (Inl{{==}}, Unit{}))
 
 def go_tame(+w: M.World, +e: Nat, -id: Nat, open: Maybe<&2, M.Held>, phase: M.Phase, -screen: M.Screen,
-    -press: Maybe<&2, L.Press>, -last: M.World, -meddled: @x: Nat -> Bool,
-    ok: P.PhaseOk(phase, open, screen, press, w, e, last, meddled)) ->
+    -press: Maybe<&2, L.Press>, -moments: List<&2, M.World>, -last: M.World, -slipped: @x: M.Version -> Bool,
+    ok: P.PhaseOk(phase, open, screen, press, moments, w, e, last, slipped)) ->
     Tame(M.go(w, e, id, M.Editor{open, phase}), w, e, phase):
   match open phase:
     case _ M.Idle{}:
@@ -359,9 +359,9 @@ def unsaved(screen: M.Screen, -file: Maybe<&2, M.Manifest>) -> Unsaved(screen, {
 
 # Letting go of a folder, when a step fails or the editor crashes. Neither says Saved.
 def let_go_tame(-w: M.World, -e: Nat, -open: Maybe<&2, M.Held>, phase: M.Phase, -shown: M.Screen,
-    -press: Maybe<&2, L.Press>, -last: M.World, -meddled: @x: Nat -> Bool, -open2: Maybe<&2, M.Held>,
+    -press: Maybe<&2, L.Press>, -moments: List<&2, M.World>, -last: M.World, -slipped: @x: M.Version -> Bool, -open2: Maybe<&2, M.Held>,
     screen: M.Screen, quiet: {is_saved(screen) == False{} : Bool},
-    ok: P.PhaseOk(phase, open, shown, press, w, e, last, meddled)) ->
+    ok: P.PhaseOk(phase, open, shown, press, moments, w, e, last, slipped)) ->
     Tame(M.Effect{M.Editor{open2, M.Idle{}}, M.let_go(w, phase), screen}, w, e, phase):
   match phase:
     case M.Idle{}:
@@ -396,8 +396,8 @@ def let_go_tame(-w: M.World, -e: Nat, -open: Maybe<&2, M.Held>, phase: M.Phase, 
       (Inr{({==}, hold)}, (Inl{{==}}, unsaved(screen, M.file_of(M.folder(w, f)))))
 
 def break_tame(-w: M.World, -e: Nat, -open: Maybe<&2, M.Held>, phase: M.Phase, -shown: M.Screen,
-    -press: Maybe<&2, L.Press>, -last: M.World, -meddled: @x: Nat -> Bool,
-    ok: P.PhaseOk(phase, open, shown, press, w, e, last, meddled)) ->
+    -press: Maybe<&2, L.Press>, -moments: List<&2, M.World>, -last: M.World, -slipped: @x: M.Version -> Bool,
+    ok: P.PhaseOk(phase, open, shown, press, moments, w, e, last, slipped)) ->
     Tame(M.break(w, M.Editor{open, phase}), w, e, phase):
   match phase:
     case M.Idle{}:
@@ -405,18 +405,18 @@ def break_tame(-w: M.World, -e: Nat, -open: Maybe<&2, M.Held>, phase: M.Phase, -
     case M.Asking{_, _}:
       ({==}, {==})
     case M.Looking{+a}:
-      let_go_tame(w, e, open, M.Looking{a}, shown, press, last, meddled, open, M.Stopped{}, {==}, ok)
+      let_go_tame(w, e, open, M.Looking{a}, shown, press, moments, last, slipped, open, M.Stopped{}, {==}, ok)
     case M.Placing{+a}:
-      let_go_tame(w, e, open, M.Placing{a}, shown, press, last, meddled, open, M.Stopped{}, {==}, ok)
+      let_go_tame(w, e, open, M.Placing{a}, shown, press, moments, last, slipped, open, M.Stopped{}, {==}, ok)
     case M.Entering{+a}:
-      let_go_tame(w, e, open, M.Entering{a}, shown, press, last, meddled, open, M.Stopped{}, {==}, ok)
+      let_go_tame(w, e, open, M.Entering{a}, shown, press, moments, last, slipped, open, M.Stopped{}, {==}, ok)
     case M.Locking{+a, +b}:
-      let_go_tame(w, e, open, M.Locking{a, b}, shown, press, last, meddled, open, M.Stopped{}, {==}, ok)
+      let_go_tame(w, e, open, M.Locking{a, b}, shown, press, moments, last, slipped, open, M.Stopped{}, {==}, ok)
     case M.Checking{+a, +b}:
-      let_go_tame(w, e, open, M.Checking{a, b}, shown, press, last, meddled, open, M.Stopped{}, {==}, ok)
+      let_go_tame(w, e, open, M.Checking{a, b}, shown, press, moments, last, slipped, open, M.Stopped{}, {==}, ok)
     case M.Staging{+a, +b}:
-      let_go_tame(w, e, open, M.Staging{a, b}, shown, press, last, meddled, open, M.Stopped{}, {==}, ok)
+      let_go_tame(w, e, open, M.Staging{a, b}, shown, press, moments, last, slipped, open, M.Stopped{}, {==}, ok)
     case M.Rechecking{+a, +b}:
-      let_go_tame(w, e, open, M.Rechecking{a, b}, shown, press, last, meddled, open, M.Stopped{}, {==}, ok)
+      let_go_tame(w, e, open, M.Rechecking{a, b}, shown, press, moments, last, slipped, open, M.Stopped{}, {==}, ok)
     case M.Renaming{+a, +b}:
-      let_go_tame(w, e, open, M.Renaming{a, b}, shown, press, last, meddled, open, M.Stopped{}, {==}, ok)
+      let_go_tame(w, e, open, M.Renaming{a, b}, shown, press, moments, last, slipped, open, M.Stopped{}, {==}, ok)

@@ -20,7 +20,7 @@ def replaced() -> {M.inside(M.run(history()), 3n) == Some{M.Version{3n, M.Manife
 def never_agreed() -> R.Never_agreed(history(), 1n, M.Version{3n, M.Manifest{103n, M.Project{30n}}}):
   {==}
 
-def no_outsider() -> {L.meddled(history(), 1n, 3n) == False{} : Bool}:
+def no_outsider() -> R.Unhelped(history(), 1n, M.Version{3n, M.Manifest{103n, M.Project{30n}}}):
   {==}
 
 def refuted(claim: R.Law1()) -> Empty:

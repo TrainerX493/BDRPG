@@ -14,18 +14,12 @@ def history() -> List<&2, M.Step>:
 def shown() -> {L.showed(M.Go{1n, 101n}, history()) == M.Saved{3n, M.Version{3n, M.Manifest{101n, M.Project{11n}}}} : M.Screen}:
   {==}
 
-def replaced() -> {M.inside(M.run(history()), 3n) == Some{R.damaged()} : Maybe<&2, M.Version>}:
+def goals() -> {L.goals(L.press(history(), 1n), L.since(history(), 1n), 1n) == [L.Goal{3n, Some{R.damaged()}}] : List<&2, L.Goal>}:
   {==}
 
-def no_outsider() -> {L.meddled(history(), 1n, 3n) == False{} : Bool}:
-  {==}
-
-def no_copy() -> {R.holds(M.Damaged{7n}, M.kept_of(M.folder(M.run(M.Go{1n, 101n} <> history()), 3n))) == False{} : Bool}:
-  {==}
-
-def goals() -> {L.goals(L.press(history(), 1n), 1n) ==
-    [L.Goal{3n, Some{R.damaged()}}, L.Goal{1n, Some{R.opened()}}] : List<&2, L.Goal>}:
-  {==}
+def copies() -> List<&2, M.Content>:
+  M.kept_of(M.folder(M.run(M.Go{1n, 101n} <> history()), 3n))
 
 def refuted(claim: R.Law1()) -> Empty:
-  R.uncopied(claim, history(), M.Manifest{101n, M.Project{11n}}, shown(), replaced(), no_outsider(), no_copy(), goals())
+  R.uncopied(claim, history(), M.Manifest{101n, M.Project{11n}}, R.damaged(), shown(), goals(),
+    held => R.not_held(M.Damaged{7n}, copies(), {==}, held))

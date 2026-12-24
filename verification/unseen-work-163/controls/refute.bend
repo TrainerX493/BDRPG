@@ -2,12 +2,14 @@ import Base
 import ./subject.bend as M
 import ./statements.bend as L
 import ./facts.bend as F
+import ./phases.bend as P
 
 # What the refutations share. controls.py puts this beside a broken subject.bend.
 
-# The two laws as plain claims. law_is.bend checks that these are the laws.
+# The two laws as plain claims, and then three of the supporting results. law_is.bend checks that
+# these are what they say.
 def Law1() -> Type:
-  @history: List<&2, M.Step> -> @step: M.Step -> @folder: Nat -> L.Respects(history, step, folder)
+  @history: List<&2, M.Step> -> @step: M.Step -> @folder: Nat -> @path: Nat -> L.Respects(history, step, folder, path)
 
 def Law2() -> Type:
   @history: List<&2, M.Step> -> @e: Nat -> @button: M.Button -> @id: Nat -> @path: Nat ->
@@ -16,6 +18,21 @@ def Law2() -> Type:
     {M.look(M.run(history), path) == version : Maybe<&2, M.Version>} ->
     Exists(Nat, steps => L.Went(L.goes_on(steps, e, id, M.Choose{e, button} <> history), e, path,
       L.written(Some{L.Pressed{button, history}}, e)))
+
+def Asks() -> Type:
+  @history: List<&2, M.Step> -> @e: Nat -> @path: Nat -> @held: M.Held -> @version: M.Version ->
+    {P.calm(L.screen(history, e)) == True{} : Bool} -> {L.project(history, e) == Some{held} : Maybe<&2, M.Held>} ->
+    {M.own(M.run(history), held, path) == False{} : Bool} ->
+    {M.look(M.run(history), path) == Some{version} : Maybe<&2, M.Version>} -> {P.is_barred(version) == False{} : Bool} ->
+    {L.showed(M.Choose{e, M.SaveAs{path}}, history) == M.Asks{path, Some{version}} : M.Screen}
+
+def KeepsEdits() -> Type:
+  @history: List<&2, M.Step> -> @step: M.Step -> @e: Nat -> {P.may_change(step) == False{} : Bool} ->
+    P.UnlessSaved(L.showed(step, history), L.project(history, e), L.project(step <> history, e))
+
+def Ends() -> Type:
+  @history: List<&2, M.Step> -> @e: Nat -> @id: Nat ->
+    Exists(Nat, steps => {L.saving(L.screen(L.goes_on(steps, e, id, history), e)) == False{} : Bool})
 
 def tell(steps: List<&2, M.Step>, history: List<&2, M.Step>) -> List<&2, M.Step>:
   match steps:
@@ -61,23 +78,29 @@ def contents_differ(+a: M.Content, +b: M.Content, no: {M.same_content(a, b) == F
       F.True_(M.same_content(a, _));
     F.content_refl(a))
 
-# What the first law says about a step that says Saved. Going there through a history that isn't
-# written out keeps the kernel from unfolding it over and over.
+# What the first law says about the files after a step that says Saved. Going there through a
+# history that isn't written out keeps the kernel from unfolding it over and over.
+def files(-history: List<&2, M.Step>, -e: Nat, -id: Nat, -f: Nat, claim: L.Respects(history, M.Go{e, id}, f, 0n)) ->
+    L.Rule(L.showed(M.Go{e, id}, history), history, e, f, M.folder(M.run(M.Go{e, id} <> history), f)):
+  (rule, _) = claim
+  rule
+
 def saved(claim: Law1(), +history: List<&2, M.Step>, +e: Nat, +id: Nat, -path: Nat, +f: Nat, -file: M.Manifest,
     shown: {L.showed(M.Go{e, id}, history) == M.Saved{path, M.Version{f, file}} : M.Screen}) ->
     L.SavedRight(history, e, path, f, file, M.folder(M.run(M.Go{e, id} <> history), f)):
   %F.eq_refl(f) : L.Choice(_, L.SavedRight(history, e, path, f, file, M.folder(M.run(M.Go{e, id} <> history), f)),
       L.Untouched(history, f, M.folder(M.run(M.Go{e, id} <> history), f)))
   %shown : L.Rule(_, history, e, f, M.folder(M.run(M.Go{e, id} <> history), f))
-  claim(history)(M.Go{e, id})(f)
+  files(history, e, id, f, claim(history)(M.Go{e, id})(f)(0n))
 
 def met(-history: List<&2, M.Step>, -e: Nat, -path: Nat, -f: Nat, -file: M.Manifest, -now: M.Folder,
-    rule: L.SavedRight(history, e, path, f, file, now)) -> L.MetOne(L.goals(L.press(history, e), e), history, e, path, f, now):
+    rule: L.SavedRight(history, e, path, f, file, now)) ->
+    L.MetOne(L.goals(L.press(history, e), L.since(history, e), e), history, e, path, f, now):
   (_, rest) = rule
   (_, met) = rest
   met
 
-# A save that replaced `old`, which is no goal of it, though nobody outside had touched the file.
+# A save that replaced `old`, which is no goal of it, though nobody outside had just put it there.
 def no_goal(goals: List<&2, L.Goal>, +old: M.Version) -> Bool:
   match goals:
     case Nil{}:
@@ -92,55 +115,56 @@ def not_true(b: Bool, h: F.True_(Bool.not(b))) -> {b == False{} : Bool}:
     case True{}:
       Empty.absurd({True{} == False{} : Bool}, F.never(h))
 
-def not_one(+version: M.Version, +old: M.Version, -looked: Maybe<&2, M.Version>, -meddled: Bool,
-    differ: {M.same_version(old, version) == False{} : Bool}, calm: {meddled == False{} : Bool},
-    one: Or({old == version : M.Version}, Pair({looked == Some{version} : Maybe<&2, M.Version>}, {meddled == True{} : Bool}))) -> Empty:
+def Unhelped(-history: List<&2, M.Step>, -e: Nat, -old: M.Version) -> Data:
+  {L.slipped(history, e, old) == False{} : Bool}
+
+def not_one(+version: M.Version, +old: M.Version, -looked: Maybe<&2, M.Version>, -slipped: Bool,
+    differ: {M.same_version(old, version) == False{} : Bool}, calm: {slipped == False{} : Bool},
+    one: Or({old == version : M.Version}, Pair({looked == Some{version} : Maybe<&2, M.Version>}, {slipped == True{} : Bool}))) -> Empty:
   match one:
     case Inl{same}:
       versions_differ(old, version, differ, same)
     case Inr{(_, yes)}:
-      F.clash(meddled, calm, yes)
+      F.clash(slipped, calm, yes)
 
-def not_replaced(version: Maybe<&2, M.Version>, +old: M.Version, -looked: Maybe<&2, M.Version>, -meddled: Bool,
-    -copies: List<&2, M.Content>, differ: {M.same_found(Some{old}, version) == False{} : Bool},
-    calm: {meddled == False{} : Bool}, replaced: L.Replaced(Some{old}, version, looked, meddled, copies)) -> Empty:
+def not_replaced(version: Maybe<&2, M.Version>, +old: M.Version, -history: List<&2, M.Step>, -e: Nat, -f: Nat,
+    differ: {M.same_found(Some{old}, version) == False{} : Bool}, calm: Unhelped(history, e, old),
+    replaced: L.Replaced(Some{old}, version, history, e, f)) -> Empty:
   match version:
     case None{}:
       replaced
     case Some{+version}:
-      (_, one) = replaced
-      not_one(version, old, looked, meddled, differ, calm, one)
+      not_one(version, old, M.inside(L.last(history, e), f), L.slipped(history, e, old), differ, calm, replaced)
 
 def not_met(goals: List<&2, L.Goal>, -history: List<&2, M.Step>, -e: Nat, -path: Nat, -f: Nat, -now: M.Folder,
     +old: M.Version, +is_old: {M.inside(M.run(history), f) == Some{old} : Maybe<&2, M.Version>},
-    +differ: F.True_(no_goal(goals, old)), +calm: {L.meddled(history, e, f) == False{} : Bool},
+    +differ: F.True_(no_goal(goals, old)), +calm: Unhelped(history, e, old),
     met: L.MetOne(goals, history, e, path, f, now)) -> Empty:
   match goals met:
     case Nil{} none:
       none
-    case Con{L.Goal{_, +version}, +rest} Inl{(_, (_, replaced))}:
-      not_replaced(version, old, M.inside(L.last(history, e), f), L.meddled(history, e, f), M.kept_of(now),
+    case Con{L.Goal{_, +version}, +rest} Inl{(_, (_, (_, replaced)))}:
+      not_replaced(version, old, history, e, f,
         not_true(M.same_found(Some{old}, version),
           F.first(Bool.not(M.same_found(Some{old}, version)), no_goal(rest, old), differ)), calm,
-        %is_old : L.Replaced(_, version, M.inside(L.last(history, e), f), L.meddled(history, e, f), M.kept_of(now));
+        %is_old : L.Replaced(_, version, history, e, f);
         replaced)
     case Con{L.Goal{_, +version}, +rest} Inr{later}:
       not_met(rest, history, e, path, f, now, old, is_old,
         F.second(Bool.not(M.same_found(Some{old}, version)), no_goal(rest, old), differ), calm, later)
 
 def Never_agreed(-history: List<&2, M.Step>, -e: Nat, -old: M.Version) -> Data:
-  F.True_(no_goal(L.goals(L.press(history, e), e), old))
+  F.True_(no_goal(L.goals(L.press(history, e), L.since(history, e), e), old))
 
 def unseen(claim: Law1(), +history: List<&2, M.Step>, +e: Nat, +id: Nat, -path: Nat, +f: Nat, -file: M.Manifest,
     +old: M.Version, shown: {L.showed(M.Go{e, id}, history) == M.Saved{path, M.Version{f, file}} : M.Screen},
     is_old: {M.inside(M.run(history), f) == Some{old} : Maybe<&2, M.Version>},
-    differ: Never_agreed(history, e, old),
-    calm: {L.meddled(history, e, f) == False{} : Bool}) -> Empty:
-  not_met(L.goals(L.press(history, e), e), history, e, path, f, M.folder(M.run(M.Go{e, id} <> history), f), old, is_old,
-    differ, calm,
+    differ: Never_agreed(history, e, old), calm: Unhelped(history, e, old)) -> Empty:
+  not_met(L.goals(L.press(history, e), L.since(history, e), e), history, e, path, f,
+    M.folder(M.run(M.Go{e, id} <> history), f), old, is_old, differ, calm,
     met(history, e, path, f, file, M.folder(M.run(M.Go{e, id} <> history), f), saved(claim, history, e, id, path, f, file, shown)))
 
-# A save that replaced an unreadable file, which was a goal of it, without a copy of its bytes.
+# A save that was to replace a file that this build can't open, without a copy of its bytes.
 def holds(+content: M.Content, copies: List<&2, M.Content>) -> Bool:
   match copies:
     case Nil{}:
@@ -179,44 +203,36 @@ def damaged() -> M.Version:
 def opened() -> M.Version:
   M.Version{1n, M.Manifest{100n, M.Project{10n}}}
 
-# The two goals of a Yes to the question about `damaged()`, by an editor that opened `opened()`.
-def Asked(-history: List<&2, M.Step>, -now: M.Folder) -> Type:
-  L.MetOne([L.Goal{3n, Some{damaged()}}, L.Goal{1n, Some{opened()}}], history, 1n, 3n, 3n, now)
-
-def first_goal(-looked: Maybe<&2, M.Version>, -meddled: Bool, copies: List<&2, M.Content>,
-    no: {holds(M.Damaged{7n}, copies) == False{} : Bool},
-    replaced: L.Replaced(Some{damaged()}, Some{damaged()}, looked, meddled, copies)) -> Empty:
-  (held, _) = replaced
-  not_held(M.Damaged{7n}, copies, no, held)
-
-def uncopied_goal(-history: List<&2, M.Step>, +now: M.Folder,
-    is_old: {M.inside(M.run(history), 3n) == Some{damaged()} : Maybe<&2, M.Version>},
-    calm: {L.meddled(history, 1n, 3n) == False{} : Bool},
-    no: {holds(M.Damaged{7n}, M.kept_of(now)) == False{} : Bool}, met: Asked(history, now)) -> Empty:
+# Editor 1 said Yes to the question about `asked`, at path 3, and saved there.
+def uncopied_goal(-history: List<&2, M.Step>, -asked: M.Version, -now: M.Folder,
+    no: L.Copied(Some{asked}, M.kept_of(now)) -> Empty,
+    met: L.MetOne([L.Goal{3n, Some{asked}}], history, 1n, 3n, 3n, now)) -> Empty:
   match met:
-    case Inl{(_, (_, replaced))}:
-      first_goal(M.inside(L.last(history, 1n), 3n), L.meddled(history, 1n, 3n), M.kept_of(now), no,
-        %is_old : L.Replaced(_, Some{damaged()}, M.inside(L.last(history, 1n), 3n), L.meddled(history, 1n, 3n), M.kept_of(now));
-        replaced)
-    case Inr{Inl{(_, (_, replaced))}}:
-      not_replaced(Some{opened()}, damaged(), M.inside(L.last(history, 1n), 3n), L.meddled(history, 1n, 3n), M.kept_of(now),
-        {==}, calm,
-        %is_old : L.Replaced(_, Some{opened()}, M.inside(L.last(history, 1n), 3n), L.meddled(history, 1n, 3n), M.kept_of(now));
-        replaced)
-    case Inr{Inr{none}}:
+    case Inl{(_, (_, (copied, _)))}:
+      no(copied)
+    case Inr{none}:
       none
 
-def uncopied(claim: Law1(), +history: List<&2, M.Step>, -file: M.Manifest,
+def uncopied(claim: Law1(), +history: List<&2, M.Step>, -file: M.Manifest, -asked: M.Version,
     shown: {L.showed(M.Go{1n, 101n}, history) == M.Saved{3n, M.Version{3n, file}} : M.Screen},
-    is_old: {M.inside(M.run(history), 3n) == Some{damaged()} : Maybe<&2, M.Version>},
-    calm: {L.meddled(history, 1n, 3n) == False{} : Bool},
-    no: {holds(M.Damaged{7n}, M.kept_of(M.folder(M.run(M.Go{1n, 101n} <> history), 3n))) == False{} : Bool},
-    goals: {L.goals(L.press(history, 1n), 1n) == [L.Goal{3n, Some{damaged()}}, L.Goal{1n, Some{opened()}}] : List<&2, L.Goal>}) ->
-    Empty:
-  uncopied_goal(history, M.folder(M.run(M.Go{1n, 101n} <> history), 3n), is_old, calm, no,
+    goals: {L.goals(L.press(history, 1n), L.since(history, 1n), 1n) == [L.Goal{3n, Some{asked}}] : List<&2, L.Goal>},
+    no: L.Copied(Some{asked}, M.kept_of(M.folder(M.run(M.Go{1n, 101n} <> history), 3n))) -> Empty) -> Empty:
+  uncopied_goal(history, asked, M.folder(M.run(M.Go{1n, 101n} <> history), 3n), no,
     %goals : L.MetOne(_, history, 1n, 3n, 3n, M.folder(M.run(M.Go{1n, 101n} <> history), 3n));
     met(history, 1n, 3n, 3n, file, M.folder(M.run(M.Go{1n, 101n} <> history), 3n),
       saved(claim, history, 1n, 101n, 3n, 3n, file, shown)))
+
+# A step that took a path or a copy away.
+def leaves(-history: List<&2, M.Step>, -e: Nat, -id: Nat, -f: Nat, -path: Nat, claim: L.Respects(history, M.Go{e, id}, f, path)) ->
+    Pair(L.Stays(M.at(M.run(history), path), M.at(M.run(M.Go{e, id} <> history), path)),
+      L.Keeps(M.kept_of(M.folder(M.run(history), f)), M.kept_of(M.folder(M.run(M.Go{e, id} <> history), f)))):
+  (_, rest) = claim
+  rest
+
+def folders_differ(+a: Nat, +b: Nat, no: {Nat.is_eq(a, b) == False{} : Bool}, same: {Some{a} == Some{b} : Maybe<&2, Nat>}) -> Empty:
+  F.clash(Nat.is_eq(a, b), no,
+    %Equal.cong(Maybe<&2, Nat>, Nat, m => Maybe.default(&2, Nat, m, a), Some{a}, Some{b}, same) : F.True_(Nat.is_eq(a, _));
+    F.eq_refl(a))
 
 # LAW 2. An editor that isn't saving and is left alone never says Saved.
 
@@ -310,6 +326,15 @@ def twice_later(+n: Nat, -e: Nat, -id: Nat, -history: List<&2, M.Step>, -path: N
       L.goes_on(2n+n, e, id, history), goes_later(1n+n, e, id, history)) :
     L.Went(_, e, path, work)
   went
+
+def three_later(+n: Nat, -e: Nat, -id: Nat, -history: List<&2, M.Step>) ->
+    {L.goes_on(n, e, id, L.goes_on(3n, e, id, history)) == L.goes_on(3n+n, e, id, history) : List<&2, M.Step>}:
+  Equal.trans(List<&2, M.Step>, L.goes_on(n, e, id, L.goes_on(3n, e, id, history)),
+    L.goes_on(1n+n, e, id, L.goes_on(2n, e, id, history)), L.goes_on(3n+n, e, id, history),
+    goes_later(n, e, id, L.goes_on(2n, e, id, history)),
+    Equal.trans(List<&2, M.Step>, L.goes_on(1n+n, e, id, L.goes_on(2n, e, id, history)),
+      L.goes_on(2n+n, e, id, L.goes_on(1n, e, id, history)), L.goes_on(3n+n, e, id, history),
+      goes_later(1n+n, e, id, L.goes_on(1n, e, id, history)), goes_later(2n+n, e, id, history)))
 
 # Nobody is saving where no step showed that it was.
 def no_saving(history: List<&2, M.Step>) -> Bool:

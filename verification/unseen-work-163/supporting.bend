@@ -5,7 +5,7 @@ import ./facts.bend as F
 import ./phases.bend as P
 import ./history.bend as Y
 import ./free.bend as N
-import ./healthy.bend as W
+import ./ends.bend as X
 import ./proof.bend as Z
 
 # Results that go with the two laws. They are proven, but they aren't part of what is signed.
@@ -209,42 +209,39 @@ def shown_before(history: List<&2, M.Step>, +e: Nat, -button: M.Button, -since: 
         press_step(L.acted(step, before, e), step, before, e, button, since, L.press(before, e), version, shown, pressed),
         p => s => shown_before(before, e, button, since, version, p, s))}
 
-# The save of editor `e` replaced `version`, and no outside program had changed the file.
+# The save of editor `e` replaced `version`, which no outside program had just put there.
 def Old(-history: List<&2, M.Step>, -f: Nat, -version: M.Version) -> Data:
   {M.inside(M.run(history), f) == Some{version} : Maybe<&2, M.Version>}
 
-def Calm(-history: List<&2, M.Step>, -e: Nat, -f: Nat) -> Data:
-  {L.meddled(history, e, f) == False{} : Bool}
+def Calm(-history: List<&2, M.Step>, -e: Nat, -version: M.Version) -> Data:
+  {L.slipped(history, e, version) == False{} : Bool}
 
-def replaced_is.one(-shown: M.Version, -looked: Maybe<&2, M.Version>, -meddled: Bool, -version: M.Version,
-    calm: {meddled == False{} : Bool},
-    one: Or({version == shown : M.Version}, Pair({looked == Some{shown} : Maybe<&2, M.Version>}, {meddled == True{} : Bool}))) ->
+def replaced_is.one(-shown: M.Version, -looked: Maybe<&2, M.Version>, -slipped: Bool, -version: M.Version,
+    calm: {slipped == False{} : Bool},
+    one: Or({version == shown : M.Version}, Pair({looked == Some{shown} : Maybe<&2, M.Version>}, {slipped == True{} : Bool}))) ->
     {Some{shown} == Some{version} : Maybe<&2, M.Version>}:
   match one:
     case Inl{same}:
       Equal.cong(M.Version, Maybe<&2, M.Version>, v => Some{v}, shown, version, Equal.sym(M.Version, version, shown, same))
     case Inr{(_, yes)}:
-      Empty.absurd({Some{shown} == Some{version} : Maybe<&2, M.Version>}, F.clash(meddled, calm, yes))
+      Empty.absurd({Some{shown} == Some{version} : Maybe<&2, M.Version>}, F.clash(slipped, calm, yes))
 
-def replaced_is(goal: Maybe<&2, M.Version>, -looked: Maybe<&2, M.Version>, -meddled: Bool, -copies: List<&2, M.Content>,
-    -version: M.Version, calm: {meddled == False{} : Bool},
-    replaced: L.Replaced(Some{version}, goal, looked, meddled, copies)) -> {goal == Some{version} : Maybe<&2, M.Version>}:
+def replaced_is(goal: Maybe<&2, M.Version>, -history: List<&2, M.Step>, -e: Nat, -f: Nat, -version: M.Version,
+    calm: Calm(history, e, version), replaced: L.Replaced(Some{version}, goal, history, e, f)) ->
+    {goal == Some{version} : Maybe<&2, M.Version>}:
   match goal:
     case None{}:
       Empty.absurd({None{} == Some{version} : Maybe<&2, M.Version>}, replaced)
     case Some{+shown}:
-      (_, one) = replaced
-      replaced_is.one(shown, looked, meddled, version, calm, one)
+      replaced_is.one(shown, M.inside(L.last(history, e), f), L.slipped(history, e, version), version, calm, replaced)
 
 def met_is(goal: Maybe<&2, M.Version>, -place: Nat, -history: List<&2, M.Step>, -e: Nat, -path: Nat, -f: Nat, -now: M.Folder,
-    -version: M.Version, old: Old(history, f, version), calm: Calm(history, e, f),
+    -version: M.Version, old: Old(history, f, version), calm: Calm(history, e, version),
     met: L.Met(L.Goal{place, goal}, history, e, path, f, now)) -> {goal == Some{version} : Maybe<&2, M.Version>}:
   (_, rest) = met
-  (_, replaced) = rest
-  replaced_is(goal, M.inside(L.last(history, e), f), L.meddled(history, e, f), M.kept_of(now), version, calm,
-    %old :
-      L.Replaced(_, goal, M.inside(L.last(history, e), f), L.meddled(history, e, f), M.kept_of(now));
-    replaced)
+  (_, rest2) = rest
+  (_, replaced) = rest2
+  replaced_is(goal, history, e, f, version, calm, %old : L.Replaced(_, goal, history, e, f); replaced)
 
 def some_is(-a: M.Version, -b: M.Version, same: {Some{a} == Some{b} : Maybe<&2, M.Version>}) -> {a == b : M.Version}:
   Equal.cong(Maybe<&2, M.Version>, M.Version, m => version_or(m, a), Some{a}, Some{b}, same)
@@ -261,7 +258,7 @@ def not_none(-b: M.Version, same: {None{} == Some{b} : Maybe<&2, M.Version>}) ->
   Unit{}
 
 def own_kept(held: Maybe<&2, M.Held>, -history: List<&2, M.Step>, -e: Nat, -path: Nat, -f: Nat, -now: M.Folder,
-    -version: M.Version, old: Old(history, f, version), calm: Calm(history, e, f),
+    -version: M.Version, old: Old(history, f, version), calm: Calm(history, e, version),
     met: L.MetOne(L.own(held), history, e, path, f, now)) -> Keeps(held, version):
   match held met:
     case None{} none:
@@ -271,34 +268,52 @@ def own_kept(held: Maybe<&2, M.Held>, -history: List<&2, M.Step>, -e: Nat, -path
     case Some{M.Held{_, +shown, _}} Inr{none}:
       Empty.absurd({shown == version : M.Version}, none)
 
-def agreed_or_own(screen: M.Screen, +held: Maybe<&2, M.Held>, -history: List<&2, M.Step>, -e: Nat, -path: Nat, -f: Nat,
-    -now: M.Folder, -version: M.Version, old: Old(history, f, version), calm: Calm(history, e, f),
-    met: L.MetOne(List.append(&2, L.Goal, L.agreed(screen), L.own(held)), history, e, path, f, now)) ->
+def home_kept(held: Maybe<&2, M.Held>, led: Bool, -history: List<&2, M.Step>, -e: Nat, -path: Nat, -f: Nat, -now: M.Folder,
+    -version: M.Version, old: Old(history, f, version), calm: Calm(history, e, version),
+    met: L.MetOne(Bool.pick(List<&2, L.Goal>, led, L.own(held), Nil{}), history, e, path, f, now)) -> Keeps(held, version):
+  match led:
+    case True{}:
+      own_kept(held, history, e, path, f, now, version, old, calm, met)
+    case False{}:
+      Empty.absurd(Keeps(held, version), met)
+
+def home_kept_at(held: Maybe<&2, M.Held>, +moments: List<&2, M.World>, +to: Nat, -history: List<&2, M.Step>, -e: Nat,
+    -path: Nat, -f: Nat, -now: M.Folder, -version: M.Version, old: Old(history, f, version), calm: Calm(history, e, version),
+    met: L.MetOne(L.home(moments, held, to), history, e, path, f, now)) -> Keeps(held, version):
+  match held:
+    case None{}:
+      met
+    case Some{+held}:
+      home_kept(Some{held}, L.led_home(moments, held, to), history, e, path, f, now, version, old, calm, met)
+
+def agreed_or_own(screen: M.Screen, +held: Maybe<&2, M.Held>, +moments: List<&2, M.World>, -history: List<&2, M.Step>, -e: Nat, -path: Nat, -f: Nat,
+    -now: M.Folder, -version: M.Version, old: Old(history, f, version), calm: Calm(history, e, version),
+    met: L.MetOne(L.agreed(screen, moments, held), history, e, path, f, now)) ->
     Or(Names(screen, version), Keeps(held, version)):
   match screen met:
     case M.Asks{+place, None{}} Inl{one}:
       Empty.absurd(Or(Empty, Keeps(held, version)), not_none(version,
         met_is(None{}, place, history, e, path, f, now, version, old, calm, one)))
-    case M.Asks{_, None{}} Inr{rest}:
-      Inr{own_kept(held, history, e, path, f, now, version, old, calm, rest)}
+    case M.Asks{+place, None{}} Inr{rest}:
+      Inr{home_kept_at(held, moments, place, history, e, path, f, now, version, old, calm, rest)}
     case M.Asks{+place, Some{+shown}} Inl{one}:
       Inl{some_is(shown, version, met_is(Some{shown}, place, history, e, path, f, now, version, old, calm, one))}
-    case M.Asks{_, Some{_}} Inr{rest}:
-      Inr{own_kept(held, history, e, path, f, now, version, old, calm, rest)}
-    case M.Same{} rest:
-      Inr{own_kept(held, history, e, path, f, now, version, old, calm, rest)}
-    case M.Editing{_} rest:
-      Inr{own_kept(held, history, e, path, f, now, version, old, calm, rest)}
-    case M.Opened{_, _} rest:
-      Inr{own_kept(held, history, e, path, f, now, version, old, calm, rest)}
-    case M.Saving{} rest:
-      Inr{own_kept(held, history, e, path, f, now, version, old, calm, rest)}
-    case M.Saved{_, _} rest:
-      Inr{own_kept(held, history, e, path, f, now, version, old, calm, rest)}
-    case M.Stopped{} rest:
-      Inr{own_kept(held, history, e, path, f, now, version, old, calm, rest)}
-    case M.Gone{} rest:
-      Inr{own_kept(held, history, e, path, f, now, version, old, calm, rest)}
+    case M.Asks{+place, Some{_}} Inr{rest}:
+      Inr{home_kept_at(held, moments, place, history, e, path, f, now, version, old, calm, rest)}
+    case M.Same{} none:
+      Empty.absurd(Or(Empty, Keeps(held, version)), none)
+    case M.Editing{_} none:
+      Empty.absurd(Or(Empty, Keeps(held, version)), none)
+    case M.Opened{_, +shown} none:
+      Empty.absurd(Or({shown == version : M.Version}, Keeps(held, version)), none)
+    case M.Saving{} none:
+      Empty.absurd(Or(Empty, Keeps(held, version)), none)
+    case M.Saved{_, +shown} none:
+      Empty.absurd(Or({shown == version : M.Version}, Keeps(held, version)), none)
+    case M.Stopped{} none:
+      Empty.absurd(Or(Empty, Keeps(held, version)), none)
+    case M.Gone{} none:
+      Empty.absurd(Or(Empty, Keeps(held, version)), none)
 
 def either_shown(+before: List<&2, M.Step>, +e: Nat, -version: M.Version,
     or: Or(Names(L.screen(before, e), version), Keeps(L.project(before, e), version))) -> WasShown(before, e, version):
@@ -308,9 +323,9 @@ def either_shown(+before: List<&2, M.Step>, +e: Nat, -version: M.Version,
     case Inr{keeps}:
       project_shown(before, e, version, keeps)
 
-def goal_shown(press: Maybe<&2, L.Press>, +history: List<&2, M.Step>, +e: Nat, -path: Nat, -f: Nat, -now: M.Folder,
+def goal_shown(press: Maybe<&2, L.Press>, +moments: List<&2, M.World>, +history: List<&2, M.Step>, +e: Nat, -path: Nat, -f: Nat, -now: M.Folder,
     -version: M.Version, pressed: {L.press(history, e) == press : Maybe<&2, L.Press>}, old: Old(history, f, version),
-    calm: Calm(history, e, f), met: L.MetOne(L.goals(press, e), history, e, path, f, now)) -> WasShown(history, e, version):
+    calm: Calm(history, e, version), met: L.MetOne(L.goals(press, moments, e), history, e, path, f, now)) -> WasShown(history, e, version):
   match press met:
     case None{} none:
       Empty.absurd(WasShown(history, e, version), none)
@@ -328,10 +343,10 @@ def goal_shown(press: Maybe<&2, L.Press>, +history: List<&2, M.Step>, +e: Nat, -
         met_is(None{}, to, history, e, path, f, now, version, old, calm, one)))
     case Some{L.Pressed{M.SaveAs{+to}, +before}} Inr{met}:
       shown_before(history, e, M.SaveAs{to}, before, version, pressed, project_shown(before, e, version,
-        own_kept(L.project(before, e), history, e, path, f, now, version, old, calm, met)))
+        home_kept_at(L.project(before, e), moments, to, history, e, path, f, now, version, old, calm, met)))
     case Some{L.Pressed{M.Yes{}, +before}} met:
       shown_before(history, e, M.Yes{}, before, version, pressed, either_shown(before, e, version,
-        agreed_or_own(L.screen(before, e), L.project(before, e), history, e, path, f, now, version, old, calm, met)))
+        agreed_or_own(L.screen(before, e), L.project(before, e), moments, history, e, path, f, now, version, old, calm, met)))
     case Some{L.Pressed{M.New{+to}, _}} Inl{one}:
       Empty.absurd(WasShown(history, e, version), not_none(version,
         met_is(None{}, to, history, e, path, f, now, version, old, calm, one)))
@@ -343,19 +358,19 @@ def Changes(-history: List<&2, M.Step>, -f: Nat, -now: M.Folder) -> Type:
   L.Untouched(history, f, now) -> Empty
 
 def choice_shown(same: Bool, +history: List<&2, M.Step>, +e: Nat, -path: Nat, -f: Nat, -file: M.Manifest, -now: M.Folder,
-    -version: M.Version, old: Old(history, f, version), calm: Calm(history, e, f), changes: Changes(history, f, now),
+    -version: M.Version, old: Old(history, f, version), calm: Calm(history, e, version), changes: Changes(history, f, now),
     choice: L.Choice(same, L.SavedRight(history, e, path, f, file, now), L.Untouched(history, f, now))) ->
     WasShown(history, e, version):
   match same:
     case True{}:
       (_, rest) = choice
       (_, met) = rest
-      goal_shown(L.press(history, e), history, e, path, f, now, version, {==}, old, calm, met)
+      goal_shown(L.press(history, e), L.since(history, e), history, e, path, f, now, version, {==}, old, calm, met)
     case False{}:
       Empty.absurd(WasShown(history, e, version), changes(choice))
 
 def rule_shown(screen: M.Screen, +history: List<&2, M.Step>, +e: Nat, +f: Nat, -now: M.Folder, -version: M.Version,
-    old: Old(history, f, version), calm: Calm(history, e, f), changes: Changes(history, f, now),
+    old: Old(history, f, version), calm: Calm(history, e, version), changes: Changes(history, f, now),
     rule: L.Rule(screen, history, e, f, now)) -> WasShown(history, e, version):
   match screen:
     case M.Saved{+path, M.Version{+g, +file}}:
@@ -375,10 +390,18 @@ def rule_shown(screen: M.Screen, +history: List<&2, M.Step>, +e: Nat, +f: Nat, -
     case M.Gone{}:
       Empty.absurd(WasShown(history, e, version), changes(rule))
 
+# What the first law says about the files.
+def Files.by(who: Maybe<&2, Nat>, +history: List<&2, M.Step>, +step: M.Step, +f: Nat) -> Type:
+  match who:
+    case None{}:
+      Unit
+    case Some{e}:
+      L.Rule(L.showed(step, history), history, e, f, M.folder(M.run(step <> history), f))
+
 def by_shown(who: Maybe<&2, Nat>, +history: List<&2, M.Step>, +step: M.Step, +e: Nat, +f: Nat, -version: M.Version,
-    by: {who == Some{e} : Maybe<&2, Nat>}, old: Old(history, f, version), calm: Calm(history, e, f),
+    by: {who == Some{e} : Maybe<&2, Nat>}, old: Old(history, f, version), calm: Calm(history, e, version),
     changes: Changes(history, f, M.folder(M.run(step <> history), f)),
-    respects: L.Respects.by(who, history, step, f)) -> WasShown(history, e, version):
+    respects: Files.by(who, history, step, f)) -> WasShown(history, e, version):
   match who:
     case None{}:
       Empty.absurd(WasShown(history, e, version), Y.not_some(e, by))
@@ -388,15 +411,24 @@ def by_shown(who: Maybe<&2, Nat>, +history: List<&2, M.Step>, +step: M.Step, +e:
             L.Rule(L.showed(step, history), history, _, f, M.folder(M.run(step <> history), f));
           respects)
 
+def files_only(who: Maybe<&2, Nat>, +history: List<&2, M.Step>, +step: M.Step, +f: Nat,
+    respects: L.Respects.by(who, history, step, f, 0n)) -> Files.by(who, history, step, f):
+  match who:
+    case None{}:
+      Unit{}
+    case Some{_}:
+      (rule, _) = respects
+      rule
+
 def shown_by_law(+history: List<&2, M.Step>, +step: M.Step, +e: Nat, +f: Nat, -version: M.Version,
     by: {L.who(step) == Some{e} : Maybe<&2, Nat>}, old: Old(history, f, version),
-    changes: Changes(history, f, M.folder(M.run(step <> history), f)), calm: Calm(history, e, f)) ->
+    changes: Changes(history, f, M.folder(M.run(step <> history), f)), calm: Calm(history, e, version)) ->
     WasShown(history, e, version):
   by_shown(L.who(step), history, step, e, f, version, by, old, calm, changes,
-    L.no_unseen_work_is_replaced(history, step, f))
+    files_only(L.who(step), history, step, f, L.no_unseen_work_is_replaced(history, step, f, 0n)))
 
 # If a step of editor `e` replaces version `version` of a file, some earlier step of that same
-# editor showed exactly that version, unless an outside program had just rewritten the file.
+# editor showed exactly that version, unless an outside program had just put it there.
 law replaced_work_was_shown:
   for history: List<&2, M.Step>
   for step: M.Step
@@ -406,7 +438,7 @@ law replaced_work_was_shown:
   for by: {L.who(step) == Some{e} : Maybe<&2, Nat>}
   for old: {M.inside(M.run(history), f) == Some{version} : Maybe<&2, M.Version>}
   for changes: L.Untouched(history, f, M.folder(M.run(step <> history), f)) -> Empty
-  for calm: {L.meddled(history, e, f) == False{} : Bool}
+  for calm: {L.slipped(history, e, version) == False{} : Bool}
   WasShown(history, e, version)
 
 def replaced_work_was_shown(history, step, e, f, version, by, old, changes, calm):
@@ -695,7 +727,8 @@ def lock_saves(+history: List<&2, M.Step>, +f: Nat, +x: Nat,
     locked: {M.lock_of(M.folder(M.run(history), f)) == Some{x} : Maybe<&2, Nat>}) ->
     {L.saving(L.screen(history, x)) == True{} : Bool}:
   N.busy_saves(M.editor(M.run(history), x), L.project(history, x), L.screen(history, x), L.press(history, x),
-    M.run(history), x, L.last(history, x), z => L.meddled(history, x, z), f, N.holder(history, f, x, locked),
+    L.since(history, x), M.run(history), x, L.last(history, x), z => L.slipped(history, x, z), f,
+    N.holder(history, f, x, locked),
     Y.good(history, x))
 
 def a_lock_has_a_save(history, f, x, locked):
@@ -704,14 +737,7 @@ def a_lock_has_a_save(history, f, x, locked):
 # 4. SAVE AS ASKS. Over a project in another folder, or a file it can't read, it writes nothing
 # yet and asks about exactly that. (Over a barred file it stops.)
 
-def is_barred(version: M.Version) -> Bool:
-  match version:
-    case M.Version{_, M.Manifest{_, M.Barred{_}}}:
-      True{}
-    case _:
-      False{}
-
-def asks_about(version: M.Version, -held: M.Held, -path: Nat, open_: {is_barred(version) == False{} : Bool}) ->
+def asks_about(version: M.Version, -held: M.Held, -path: Nat, open_: {P.is_barred(version) == False{} : Bool}) ->
     {M.screen_of(M.ask(Some{version}, Some{held}, path)) == M.Asks{path, Some{version}} : M.Screen}:
   match version:
     case M.Version{_, M.Manifest{_, M.Project{_}}}:
@@ -727,7 +753,7 @@ def Asked(-w: M.World, -ed: M.Editor, -path: Nat, -version: M.Version) -> Data:
   {M.screen_of(M.press(w, ed, M.SaveAs{path})) == M.Asks{path, Some{version}} : M.Screen}
 
 def idle_asks(-w: M.World, held: M.Held, -path: Nat, version: M.Version, elsewhere: {M.own(w, held, path) == False{} : Bool},
-    there: {M.look(w, path) == Some{version} : Maybe<&2, M.Version>}, open_: {is_barred(version) == False{} : Bool}) ->
+    there: {M.look(w, path) == Some{version} : Maybe<&2, M.Version>}, open_: {P.is_barred(version) == False{} : Bool}) ->
     Asked(w, M.Editor{Some{held}, M.Idle{}}, path, version):
   %Equal.sym(Bool, M.own(w, held, path), False{}, elsewhere) :
     {M.screen_of(M.save_as(_, M.look(w, path), held, path)) == M.Asks{path, Some{version}} : M.Screen}
@@ -740,10 +766,10 @@ def not_calm(-screen: M.Screen, -now: M.Screen, -claim: Type, calm: F.True_(P.ca
   Empty.absurd(claim, F.clash(P.calm(now), no, %shows : F.True_(P.calm(_)); calm))
 
 def ed_asks(-w: M.World, ed: M.Editor, +held: M.Held, -path: Nat, version: M.Version, -project: Maybe<&2, M.Held>,
-    -screen: M.Screen, -press: Maybe<&2, L.Press>, -e: Nat, -last: M.World, -meddled: @x: Nat -> Bool,
-    ok: P.Fits(ed, project, screen, press, w, e, last, meddled), calm: F.True_(P.calm(screen)),
+    -screen: M.Screen, -press: Maybe<&2, L.Press>, -moments: List<&2, M.World>, -e: Nat, -last: M.World, -slipped: @x: M.Version -> Bool,
+    ok: P.Fits(ed, project, screen, press, moments, w, e, last, slipped), calm: F.True_(P.calm(screen)),
     has: {project == Some{held} : Maybe<&2, M.Held>}, elsewhere: {M.own(w, held, path) == False{} : Bool},
-    there: {M.look(w, path) == Some{version} : Maybe<&2, M.Version>}, open_: {is_barred(version) == False{} : Bool}) ->
+    there: {M.look(w, path) == Some{version} : Maybe<&2, M.Version>}, open_: {P.is_barred(version) == False{} : Bool}) ->
     Asked(w, ed, path, version):
   match ed:
     case M.Editor{+open, M.Idle{}}:
@@ -798,18 +824,312 @@ law save_as_asks:
   for has: {L.project(history, e) == Some{held} : Maybe<&2, M.Held>}
   for elsewhere: {M.own(M.run(history), held, path) == False{} : Bool}
   for there: {M.look(M.run(history), path) == Some{version} : Maybe<&2, M.Version>}
-  for not_barred: {is_barred(version) == False{} : Bool}
+  for not_barred: {P.is_barred(version) == False{} : Bool}
   {L.showed(M.Choose{e, M.SaveAs{path}}, history) == M.Asks{path, Some{version}} : M.Screen}
 
 def asks(+history: List<&2, M.Step>, +e: Nat, -path: Nat, +held: M.Held, version: M.Version,
     calm: F.True_(P.calm(L.screen(history, e))), has: {L.project(history, e) == Some{held} : Maybe<&2, M.Held>},
     elsewhere: {M.own(M.run(history), held, path) == False{} : Bool},
     there: {M.look(M.run(history), path) == Some{version} : Maybe<&2, M.Version>},
-    not_barred: {is_barred(version) == False{} : Bool}) ->
+    not_barred: {P.is_barred(version) == False{} : Bool}) ->
     Asked(M.run(history), M.editor(M.run(history), e), path, version):
   ed_asks(M.run(history), M.editor(M.run(history), e), held, path, version, L.project(history, e), L.screen(history, e),
-    L.press(history, e), e, L.last(history, e), z => L.meddled(history, e, z), Y.good(history, e), calm, has, elsewhere,
+    L.press(history, e), L.since(history, e), e, L.last(history, e), z => L.slipped(history, e, z), Y.good(history, e), calm, has, elsewhere,
     there, not_barred)
 
 def save_as_asks(history, e, path, held, version, calm, has, elsewhere, there, not_barred):
   asks(history, e, path, held, version, calm, has, elsewhere, there, not_barred)
+
+# 5. A SAVE THAT STOPS KEEPS THE EDITS. Only a change by its user, Open, a crash and Saved change
+# the project that an editor has on its screen. So a save that stops or asks leaves it as it was.
+
+def is_plain(screen: M.Screen) -> Bool:
+  match screen:
+    case M.Editing{_}:
+      False{}
+    case M.Opened{_, _}:
+      False{}
+    case M.Gone{}:
+      False{}
+    case _:
+      True{}
+
+def Plain(-effect: M.Effect) -> Data:
+  F.True_(is_plain(M.screen_of(effect)))
+
+def save_plain(again: Maybe<&2, Nat>, held: M.Held) -> Plain(M.save(again, held)):
+  match held:
+    case M.Held{_, _, _}:
+      {==}
+
+def ask_plain(found: Maybe<&2, M.Version>, -open: Maybe<&2, M.Held>, -path: Nat) -> Plain(M.ask(found, open, path)):
+  match found:
+    case None{}:
+      {==}
+    case Some{M.Version{_, M.Manifest{_, M.Project{_}}}}:
+      {==}
+    case Some{M.Version{_, M.Manifest{_, M.Damaged{_}}}}:
+      {==}
+    case Some{M.Version{_, M.Manifest{_, M.Barred{_}}}}:
+      {==}
+
+def save_as_plain(own: Bool, found: Maybe<&2, M.Version>, held: M.Held, -path: Nat) -> Plain(M.save_as(own, found, held, path)):
+  match own found held:
+    case True{} _ held:
+      save_plain(None{}, held)
+    case False{} None{} M.Held{_, _, _}:
+      {==}
+    case False{} Some{version} held:
+      ask_plain(Some{version}, Some{held}, path)
+
+def not_one_of_these(-claim: Type, yes: {True{} == False{} : Bool}) -> claim:
+  Empty.absurd(claim, F.clash(True{}, yes, {==}))
+
+def choose_plain(+w: M.World, -e: Nat, button: M.Button, open: Maybe<&2, M.Held>,
+    kept: {P.may_change(M.Choose{e, button}) == False{} : Bool}) -> Plain(M.choose(w, button, open)):
+  match button open:
+    case M.Edit{+work} +open:
+      not_one_of_these(Plain(M.edit(open, work)), kept)
+    case M.Open{+path} +open:
+      not_one_of_these(Plain(M.open(M.look(w, path), path, open)), kept)
+    case M.New{_} _:
+      {==}
+    case M.Save{} None{}:
+      {==}
+    case M.Save{} Some{held}:
+      save_plain(None{}, held)
+    case M.SaveAs{_} None{}:
+      {==}
+    case M.SaveAs{+path} Some{+held}:
+      save_as_plain(M.own(w, held, path), M.look(w, path), held, path)
+    case M.Yes{} _:
+      {==}
+    case M.No{} _:
+      {==}
+
+def answer_plain(button: M.Button, open: Maybe<&2, M.Held>, -path: Nat, -found: Maybe<&2, M.Version>) ->
+    Plain(M.answer(button, open, path, found)):
+  match button open:
+    case M.Yes{} None{}:
+      {==}
+    case M.Yes{} Some{M.Held{_, _, _}}:
+      {==}
+    case M.No{} _:
+      {==}
+    case M.Edit{_} _:
+      {==}
+    case M.Open{_} _:
+      {==}
+    case M.New{_} _:
+      {==}
+    case M.Save{} _:
+      {==}
+    case M.SaveAs{_} _:
+      {==}
+
+def press_plain(+w: M.World, -e: Nat, +button: M.Button, ed: M.Editor,
+    kept: {P.may_change(M.Choose{e, button}) == False{} : Bool}) -> Plain(M.press(w, ed, button)):
+  match ed:
+    case M.Editor{+open, M.Idle{}}:
+      choose_plain(w, e, button, open, kept)
+    case M.Editor{+open, M.Asking{+path, +found}}:
+      answer_plain(button, open, path, found)
+    case M.Editor{_, M.Looking{_}}:
+      {==}
+    case M.Editor{_, M.Placing{_}}:
+      {==}
+    case M.Editor{_, M.Entering{_}}:
+      {==}
+    case M.Editor{_, M.Locking{_, _}}:
+      {==}
+    case M.Editor{_, M.Checking{_, _}}:
+      {==}
+    case M.Editor{_, M.Staging{_, _}}:
+      {==}
+    case M.Editor{_, M.Rechecking{_, _}}:
+      {==}
+    case M.Editor{_, M.Renaming{_, _}}:
+      {==}
+
+def refuse_plain(again: Maybe<&2, Nat>, -open: Maybe<&2, M.Held>, -disk: M.Disk) -> Plain(M.refuse(again, open, disk)):
+  match again:
+    case None{}:
+      {==}
+    case Some{_}:
+      {==}
+
+def look_again_plain(own: Bool, found: Maybe<&2, M.Version>, held: M.Held, -path: Nat) ->
+    Plain(M.look_again.at(own, found, held, path)):
+  match own:
+    case True{}:
+      save_plain(None{}, held)
+    case False{}:
+      ask_plain(found, Some{held}, path)
+
+def place_plain(own: Bool, job: M.Job, held: M.Held) -> Plain(M.place(own, job, held)):
+  match own job:
+    case True{} M.Job{again, _, _, _}:
+      save_plain(again, held)
+    case False{} M.Job{_, _, _, _}:
+      {==}
+
+def enter_plain(-w: M.World, place: Maybe<&2, Nat>, job: M.Job, -open: Maybe<&2, M.Held>) -> Plain(M.enter(w, place, job, open)):
+  match place job:
+    case Some{_} M.Job{_, _, _, _}:
+      {==}
+    case None{} M.Job{_, _, None{}, _}:
+      {==}
+    case None{} M.Job{again, _, Some{_}, _}:
+      refuse_plain(again, open, M.Untouched{})
+
+def lock_plain(holder: Maybe<&2, Nat>, -e: Nat, -now: M.Folder, -job: M.Job, -f: Nat, -open: Maybe<&2, M.Held>) ->
+    Plain(M.lock(holder, e, now, job, f, open)):
+  match holder:
+    case None{}:
+      {==}
+    case Some{_}:
+      {==}
+
+def check_plain(ok: Bool, -next: M.Phase, job: M.Job, -f: Nat, -now: M.Folder, -open: Maybe<&2, M.Held>) ->
+    Plain(M.check(ok, next, job, f, now, open)):
+  match ok job:
+    case True{} M.Job{_, _, _, _}:
+      {==}
+    case False{} M.Job{again, _, _, _}:
+      refuse_plain(again, open, M.Changed{f, M.unlocked(now)})
+
+def stage_plain(job: M.Job, -now: M.Folder, -f: Nat, -open: Maybe<&2, M.Held>) -> Plain(M.stage(job, now, f, open)):
+  match job:
+    case M.Job{_, _, _, _}:
+      {==}
+
+def rename_plain(job: M.Job, there: Maybe<&2, M.Manifest>, -now: M.Folder, -f: Nat, -id: Nat, -open: Maybe<&2, M.Held>) ->
+    Plain(M.rename(job, there, now, f, id, open)):
+  match job there:
+    case M.Job{again, _, None{}, _} Some{_}:
+      refuse_plain(again, open, M.Changed{f, M.unlocked(now)})
+    case M.Job{_, _, None{}, _} None{}:
+      {==}
+    case M.Job{_, _, Some{_}, _} _:
+      {==}
+
+def go_plain(+w: M.World, -e: Nat, -id: Nat, ed: M.Editor) -> Plain(M.go(w, e, id, ed)):
+  match ed:
+    case M.Editor{_, M.Idle{}}:
+      {==}
+    case M.Editor{_, M.Asking{_, _}}:
+      {==}
+    case M.Editor{None{}, M.Looking{_}}:
+      {==}
+    case M.Editor{Some{+held}, M.Looking{+path}}:
+      look_again_plain(M.own(w, held, path), M.look(w, path), held, path)
+    case M.Editor{None{}, M.Placing{_}}:
+      {==}
+    case M.Editor{Some{+held}, M.Placing{M.Job{+again, +path, +version, +work}}}:
+      place_plain(M.own(w, held, path), M.Job{again, path, version, work}, held)
+    case M.Editor{+open, M.Entering{+job}}:
+      enter_plain(w, M.at(w, M.path_of(job)), job, open)
+    case M.Editor{+open, M.Locking{+job, +f}}:
+      lock_plain(M.lock_of(M.folder(w, f)), e, M.folder(w, f), job, f, open)
+    case M.Editor{+open, M.Checking{+job, +f}}:
+      check_plain(M.unchanged(w, job, f), M.Staging{job, f}, job, f, M.folder(w, f), open)
+    case M.Editor{+open, M.Staging{+job, +f}}:
+      stage_plain(job, M.folder(w, f), f, open)
+    case M.Editor{+open, M.Rechecking{+job, +f}}:
+      check_plain(M.unchanged(w, job, f), M.Renaming{job, f}, job, f, M.folder(w, f), open)
+    case M.Editor{+open, M.Renaming{+job, +f}}:
+      rename_plain(job, M.file_of(M.folder(w, f)), M.folder(w, f), f, id, open)
+
+def break_plain(-w: M.World, ed: M.Editor) -> Plain(M.break(w, ed)):
+  match ed:
+    case M.Editor{_, M.Idle{}}:
+      {==}
+    case M.Editor{_, M.Asking{_, _}}:
+      {==}
+    case M.Editor{_, M.Looking{_}}:
+      {==}
+    case M.Editor{_, M.Placing{_}}:
+      {==}
+    case M.Editor{_, M.Entering{_}}:
+      {==}
+    case M.Editor{_, M.Locking{_, _}}:
+      {==}
+    case M.Editor{_, M.Checking{_, _}}:
+      {==}
+    case M.Editor{_, M.Staging{_, _}}:
+      {==}
+    case M.Editor{_, M.Rechecking{_, _}}:
+      {==}
+    case M.Editor{_, M.Renaming{_, _}}:
+      {==}
+
+def plain_step(+w: M.World, step: M.Step, kept: {P.may_change(step) == False{} : Bool}) -> F.True_(is_plain(M.shown(w, step))):
+  match step:
+    case M.Choose{+e, +button}:
+      press_plain(w, e, button, M.editor(w, e), kept)
+    case M.Go{+e, +id}:
+      go_plain(w, e, id, M.editor(w, e))
+    case M.Break{+e}:
+      break_plain(w, M.editor(w, e))
+    case M.Crash{+e}:
+      not_one_of_these(Plain(M.crash(w, M.editor(w, e))), kept)
+    case M.Rewrite{_, _}:
+      {==}
+    case M.Repoint{_, _}:
+      {==}
+
+def project_kept(acted: Bool, screen: M.Screen, -before: Maybe<&2, M.Held>, plain: F.True_(is_plain(screen))) ->
+    P.UnlessSaved(screen, before, L.project.newer(acted, screen, before)):
+  match acted screen:
+    case _ M.Saved{_, _}:
+      Unit{}
+    case +acted M.Editing{+work}:
+      Empty.absurd(P.UnlessSaved(M.Editing{work}, before, L.project.newer(acted, M.Editing{work}, before)), F.never(plain))
+    case +acted M.Opened{+path, +version}:
+      Empty.absurd(P.UnlessSaved(M.Opened{path, version}, before, L.project.newer(acted, M.Opened{path, version}, before)),
+        F.never(plain))
+    case +acted M.Gone{}:
+      Empty.absurd(P.UnlessSaved(M.Gone{}, before, L.project.newer(acted, M.Gone{}, before)), F.never(plain))
+    case True{} M.Same{}:
+      {==}
+    case False{} M.Same{}:
+      {==}
+    case True{} M.Asks{_, _}:
+      {==}
+    case False{} M.Asks{_, _}:
+      {==}
+    case True{} M.Saving{}:
+      {==}
+    case False{} M.Saving{}:
+      {==}
+    case True{} M.Stopped{}:
+      {==}
+    case False{} M.Stopped{}:
+      {==}
+
+law a_save_keeps_the_edits:
+  for history: List<&2, M.Step>
+  for step: M.Step
+  for e: Nat
+  for kept: {P.may_change(step) == False{} : Bool}      # not a change, Open or a crash
+  P.UnlessSaved(L.showed(step, history), L.project(history, e), L.project(step <> history, e))
+
+def keeps_edits(+history: List<&2, M.Step>, +step: M.Step, +e: Nat, kept: {P.may_change(step) == False{} : Bool}) ->
+    P.UnlessSaved(L.showed(step, history), L.project(history, e), L.project(step <> history, e)):
+  project_kept(L.acted(step, history, e), L.showed(step, history), L.project(history, e),
+    plain_step(M.run(history), step, kept))
+
+def a_save_keeps_the_edits(history, step, e, kept):
+  keeps_edits(history, step, e, kept)
+
+# 6. EVERY SAVE ENDS once its editor carries on alone, from whatever step it is at.
+
+law every_save_ends:
+  for history: List<&2, M.Step>
+  for e: Nat
+  for id: Nat
+  exs steps: Nat
+  {L.saving(L.screen(L.goes_on(steps, e, id, history), e)) == False{} : Bool}
+
+def every_save_ends(history, e, id):
+  X.ends(history, e, id)

@@ -431,8 +431,8 @@ def not_quiet(+history: List<&2, M.Step>, +e: Nat, -claim: Type, quiet: L.Quiet(
 
 def in_phase(+history: List<&2, M.Step>, +e: Nat, +id: Nat, +button: M.Button, +open: Maybe<&2, M.Held>, phase: M.Phase,
     is_ed: EdIs(history, e, open, phase), knows: Knows(open, history, e), quiet: L.Quiet(history),
-    ok: P.PhaseOk(phase, open, L.screen(history, e), L.press(history, e), M.run(history), e, L.last(history, e),
-      x => L.meddled(history, e, x))) -> Writes_now(history, e, id, button, open):
+    ok: P.PhaseOk(phase, open, L.screen(history, e), L.press(history, e), L.since(history, e), M.run(history), e,
+      L.last(history, e), x => L.slipped(history, e, x))) -> Writes_now(history, e, id, button, open):
   match phase:
     case M.Idle{}:
       %Equal.sym(Maybe<&2, L.Goal>, L.aim(M.run(history), L.screen(history, e), button, open),
@@ -470,8 +470,8 @@ def in_phase(+history: List<&2, M.Step>, +e: Nat, +id: Nat, +button: M.Button, +
 
 def with_editor(+history: List<&2, M.Step>, +e: Nat, +id: Nat, +button: M.Button, ed: M.Editor,
     is_ed: Is(M.run(history), e, ed), quiet: L.Quiet(history),
-    ok: P.Fits(ed, L.project(history, e), L.screen(history, e), L.press(history, e), M.run(history), e,
-      L.last(history, e), x => L.meddled(history, e, x))) ->
+    ok: P.Fits(ed, L.project(history, e), L.screen(history, e), L.press(history, e), L.since(history, e),
+      M.run(history), e, L.last(history, e), x => L.slipped(history, e, x))) ->
     Writes_now(history, e, id, button, L.project(history, e)):
   match ed:
     case M.Editor{+open, +phase}:

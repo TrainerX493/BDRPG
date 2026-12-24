@@ -153,7 +153,7 @@ def gap() -> List<&2, M.Step>:
   M.Rewrite{1n, Some{M.Manifest{108n, M.Project{99n}}}} <> saves(start(), 1n, M.Save{}, 5n, 101n)
 
 def the_gap() -> Pair(Holds(gap(), 1n, project(1n, 108n, 99n)), Pair(Holds(M.Go{1n, 101n} <> gap(), 1n, project(1n, 101n, 11n)),
-    {L.meddled(gap(), 1n, 1n) == True{} : Bool})):
+    {L.slipped(gap(), 1n, project(1n, 108n, 99n)) == True{} : Bool})):
   ({==}, ({==}, {==}))
 
 # One step earlier it is noticed.
@@ -162,3 +162,73 @@ def earlier() -> List<&2, M.Step>:
 
 def not_earlier() -> Pair(Shows(earlier(), 1n, M.Stopped{}), Holds(earlier(), 1n, project(1n, 108n, 99n))):
   ({==}, {==})
+
+# The instant is over with that editor's next step, also with one that shows nothing new.
+def and_a_step() -> Pair({L.showed(M.Go{1n, 101n}, M.Rewrite{1n, Some{M.Manifest{108n, M.Project{99n}}}} <> start()) == M.Same{} : M.Screen},
+    {L.slipped(M.Go{1n, 101n} <> M.Rewrite{1n, Some{M.Manifest{108n, M.Project{99n}}}} <> start(), 1n, project(1n, 108n, 99n)) == False{} : Bool}):
+  ({==}, {==})
+
+# 11. The same instant, over an unreadable file: another program deletes it. The copy stays.
+def deleted() -> List<&2, M.Step>:
+  L.goes_on(1n, 3n, 106n, M.Rewrite{1n, None{}} <> saves(broken(), 3n, M.Yes{}, 6n, 106n))
+
+def still_a_copy() -> Pair(Holds(deleted(), 1n, project(1n, 106n, 30n)), {copies(deleted(), 1n) == [M.Damaged{7n}] : List<&2, M.Content>}):
+  ({==}, {==})
+
+# 12. Editor 1 picks path 2 for a Save As, which may replace nothing there. Another program makes
+# that path lead to the open project's own folder, so this turns out to be a Save. That it leads
+# elsewhere again before the end changes nothing.
+def moved() -> List<&2, M.Step>:
+  M.Repoint{2n, Some{2n}} <> M.Go{1n, 101n} <> M.Repoint{2n, Some{1n}} <> M.Choose{1n, M.SaveAs{2n}} <> start()
+
+def may_replace(+history: List<&2, M.Step>, +e: Nat) -> List<&2, L.Goal>:
+  L.goals(L.press(history, e), L.since(history, e), e)
+
+def at_home() -> Pair({may_replace(M.Choose{1n, M.SaveAs{2n}} <> start(), 1n) == [L.Goal{2n, None{}}] : List<&2, L.Goal>},
+    Pair({may_replace(moved(), 1n) == [L.Goal{2n, None{}}, L.Goal{1n, Some{project(1n, 100n, 10n)}}] : List<&2, L.Goal>},
+      Shows(L.goes_on(6n, 1n, 101n, moved()), 1n, M.Saved{1n, project(1n, 101n, 11n)}))):
+  ({==}, ({==}, {==}))
+
+# THE SECOND LAW, applied to each of its buttons. So what it asks for can be there.
+
+def quiet(-history: List<&2, M.Step>, x: Nat, none: {L.saving(L.screen(history, 0n)) == False{} : Bool},
+    one: {L.saving(L.screen(history, 1n)) == False{} : Bool}, two: {L.saving(L.screen(history, 2n)) == False{} : Bool},
+    three: {L.saving(L.screen(history, 3n)) == False{} : Bool},
+    others: @+y: Nat -> {L.saving(L.screen(history, 4n+y)) == False{} : Bool}) -> {L.saving(L.screen(history, x)) == False{} : Bool}:
+  match x:
+    case 0n:
+      none
+    case 1n:
+      one
+    case 2n:
+      two
+    case 3n:
+      three
+    case 4n+y:
+      others(y)
+
+def Goes(-history: List<&2, M.Step>, -e: Nat, -button: M.Button, -id: Nat, -path: Nat, -work: Nat) -> Type:
+  Exists(Nat, steps => L.Went(L.goes_on(steps, e, id, M.Choose{e, button} <> history), e, path, Some{M.Project{work}}))
+
+def a_save_goes() -> Goes(start(), 1n, M.Save{}, 101n, 1n, 11n):
+  L.a_healthy_save_goes_through(start(), 1n, M.Save{}, 101n, 1n, Some{project(1n, 100n, 10n)},
+    x => quiet(start(), x, {==}, {==}, {==}, {==}, +y => {==}), {==}, {==})
+
+def a_save_as_goes() -> Goes(start(), 1n, M.SaveAs{2n}, 101n, 2n, 11n):
+  L.a_healthy_save_goes_through(start(), 1n, M.SaveAs{2n}, 101n, 2n, None{},
+    x => quiet(start(), x, {==}, {==}, {==}, {==}, +y => {==}), {==}, {==})
+
+# Into the open project's own folder.
+def a_save_as_home_goes() -> Goes(start(), 1n, M.SaveAs{1n}, 101n, 1n, 11n):
+  L.a_healthy_save_goes_through(start(), 1n, M.SaveAs{1n}, 101n, 1n, Some{project(1n, 100n, 10n)},
+    x => quiet(start(), x, {==}, {==}, {==}, {==}, +y => {==}), {==}, {==})
+
+# Editor 3 has been asked about the project at path 1.
+def a_yes_goes() -> Goes(third(), 3n, M.Yes{}, 104n, 1n, 30n):
+  L.a_healthy_save_goes_through(third(), 3n, M.Yes{}, 104n, 1n, Some{project(1n, 100n, 10n)},
+    x => quiet(third(), x, {==}, {==}, {==}, {==}, +y => {==}), {==}, {==})
+
+# Path 9 leads nowhere yet.
+def a_new_goes() -> Goes(start(), 1n, M.New{9n}, 101n, 9n, 0n):
+  L.a_healthy_save_goes_through(start(), 1n, M.New{9n}, 101n, 9n, None{},
+    x => quiet(start(), x, {==}, {==}, {==}, {==}, +y => {==}), {==}, {==})

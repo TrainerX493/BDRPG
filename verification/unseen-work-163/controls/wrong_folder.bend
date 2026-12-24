@@ -10,4 +10,4 @@ def history() -> List<&2, M.Step>:
 
 def refuted(claim: R.Law1()) -> Empty:
   step = {M.Go{1n, 101n} : M.Step}
-  R.files_differ(Some{M.Manifest{101n, M.Project{11n}}}, None{}, {==}, claim(history())(step)(2n))
+  R.files_differ(Some{M.Manifest{101n, M.Project{11n}}}, None{}, {==}, R.files(history(), 1n, 101n, 2n, claim(history())(step)(2n)(0n)))

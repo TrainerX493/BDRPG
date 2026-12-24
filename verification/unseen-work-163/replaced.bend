@@ -5,6 +5,8 @@ import ./facts.bend as F
 import ./phases.bend as P
 import ./locks.bend as H
 import ./history.bend as Y
+import ./opens.bend as O
+import ./left.bend as K
 
 # LAW 1, from what holds after every history.
 
@@ -196,35 +198,31 @@ def some_version(m: Maybe<&2, M.Version>, d: M.Version) -> M.Version:
     case Some{v}:
       v
 
-def replaced_known(old: Maybe<&2, M.Version>, version: M.Version, -looked: Maybe<&2, M.Version>, -meddled: Bool,
-    -copies: List<&2, M.Content>, found: {looked == Some{version} : Maybe<&2, M.Version>},
-    kept: L.Copied(version, copies),
-    now: Or({old == Some{version} : Maybe<&2, M.Version>}, {meddled == True{} : Bool})) ->
-    L.Replaced(old, Some{version}, looked, meddled, copies):
+def replaced_known(old: Maybe<&2, M.Version>, version: M.Version, -history: List<&2, M.Step>, -e: Nat, -f: Nat,
+    found: {M.inside(L.last(history, e), f) == Some{version} : Maybe<&2, M.Version>},
+    now: Or({old == Some{version} : Maybe<&2, M.Version>}, P.Slipped(old, x => L.slipped(history, e, x)))) ->
+    L.Replaced(old, Some{version}, history, e, f):
   match old now:
     case None{} _:
       Unit{}
     case Some{o} Inl{same}:
-      (kept, Inl{Equal.cong(Maybe<&2, M.Version>, M.Version, m => some_version(m, o), Some{o}, Some{version}, same)})
-    case Some{_} Inr{yes}:
-      (kept, Inr{(found, yes)})
+      Inl{Equal.cong(Maybe<&2, M.Version>, M.Version, m => some_version(m, o), Some{o}, Some{version}, same)}
+    case Some{_} Inr{put}:
+      Inr{(found, put)}
 
-def replaced_nothing(-f: Nat, -old: Maybe<&2, M.Manifest>, -version: Maybe<&2, M.Version>,
-    -looked: Maybe<&2, M.Version>, -meddled: Bool, -copies: List<&2, M.Content>,
-    free: {old == None{} : Maybe<&2, M.Manifest>}) ->
-    L.Replaced(M.version_in(f, old), version, looked, meddled, copies):
-  %Equal.sym(Maybe<&2, M.Manifest>, old, None{}, free) :
-    L.Replaced(M.version_in(f, _), version, looked, meddled, copies)
+def replaced_nothing(-g: Nat, -old: Maybe<&2, M.Manifest>, -version: Maybe<&2, M.Version>, -history: List<&2, M.Step>,
+    -e: Nat, -f: Nat, free: {old == None{} : Maybe<&2, M.Manifest>}) -> L.Replaced(M.version_in(g, old), version, history, e, f):
+  %Equal.sym(Maybe<&2, M.Manifest>, old, None{}, free) : L.Replaced(M.version_in(g, _), version, history, e, f)
   Unit{}
 
 # All of it, in the folder itself and in every other one.
 def saved_there(same: Bool, +g: Nat, +f: Nat, +history: List<&2, M.Step>, +e: Nat, -path: Nat, -id: Nat,
     -work: M.Content, -version: Maybe<&2, M.Version>, is_same: {Nat.is_eq(g, f) == same : Bool},
     wrote: {L.written(L.press(history, e), e) == Some{work} : Maybe<&2, M.Content>},
-    among: P.Among(L.Goal{path, version}, L.goals(L.press(history, e), e)),
+    among: P.Among(L.Goal{path, version}, L.goals(L.press(history, e), L.since(history, e), e)),
     led: {M.at(L.last(history, e), path) == Some{g} : Maybe<&2, Nat>},
-    replaced: L.Replaced(M.inside(M.run(history), g), version, M.inside(L.last(history, e), g),
-      L.meddled(history, e, g), M.kept_of(M.folder(M.run(history), g)))) ->
+    copied: L.Copied(version, M.kept_of(M.folder(M.run(history), g))),
+    replaced: L.Replaced(M.inside(M.run(history), g), version, history, e, g)) ->
     L.Choice(same, L.SavedRight(history, e, path, f, M.Manifest{id, work},
         Bool.pick(M.Folder, same, M.Folder{Some{M.Manifest{id, work}}, None{}, M.kept_of(M.folder(M.run(history), g))},
           M.folder(M.run(history), f))),
@@ -238,15 +236,16 @@ def saved_there(same: Bool, +g: Nat, +f: Nat, +history: List<&2, M.Step>, +e: Na
       -now = {M.Folder{Some{M.Manifest{id, work}}, None{}, M.kept_of(M.folder(M.run(history), g))} : M.Folder}
       %F.eq_true(g, f, is_same) : L.SavedRight(history, e, path, _, M.Manifest{id, work}, now)
       ({==}, (Equal.sym(Maybe<&2, M.Content>, L.written(L.press(history, e), e), Some{work}, wrote),
-        met(L.goals(L.press(history, e), e), L.Goal{path, version}, history, e, path, g, now, among,
-          ({==}, (led, replaced)))))
+        met(L.goals(L.press(history, e), L.since(history, e), e), L.Goal{path, version}, history, e, path, g, now, among,
+          ({==}, (led, (copied, replaced))))))
 
 def rename_rule(job: M.Job, there: Maybe<&2, M.Manifest>, +g: Nat, -id: Nat, +open: Maybe<&2, M.Held>,
     +history: List<&2, M.Step>, +e: Nat, +f: Nat,
     seen: {M.file_of(M.folder(M.run(history), g)) == there : Maybe<&2, M.Manifest>},
-    hold: P.Holding(M.run(history), g, e), allowed: P.JobOk(job, open, L.press(history, e), e),
+    hold: P.Holding(M.run(history), g, e), allowed: P.JobOk(job, open, L.press(history, e), L.since(history, e), e),
+    may: O.OpenJob(job),
     kept: P.Kept(P.version_of(job), M.kept_of(M.folder(M.run(history), g))),
-    looked: P.Looked(job, g, M.run(history), L.last(history, e), y => L.meddled(history, e, y))) ->
+    looked: P.Looked(job, g, M.run(history), L.last(history, e), y => L.slipped(history, e, y))) ->
     L.Rule(M.screen_of(M.rename(job, there, M.folder(M.run(history), g), g, id, open)), history, e, f,
       M.folder(M.changed(M.run(history), e, M.rename(job, there, M.folder(M.run(history), g), g, id, open)), f)):
   match job there:
@@ -259,22 +258,22 @@ def rename_rule(job: M.Job, there: Maybe<&2, M.Manifest>, +g: Nat, -id: Nat, +op
       (among, rest) = allowed
       (wrote, _) = rest
       (led, _) = looked
-      saved_there(Nat.is_eq(g, f), g, f, history, e, path, id, work, None{}, {==}, wrote, among, led,
-        replaced_nothing(g, M.file_of(M.folder(M.run(history), g)), None{}, M.inside(L.last(history, e), g),
-          L.meddled(history, e, g), M.kept_of(M.folder(M.run(history), g)), seen))
+      saved_there(Nat.is_eq(g, f), g, f, history, e, path, id, work, None{}, {==}, wrote, among, led, Unit{},
+        replaced_nothing(g, M.file_of(M.folder(M.run(history), g)), None{}, history, e, g, seen))
     case M.Job{_, +path, Some{+version}, +work} _:
       (among, rest) = allowed
       (wrote, _) = rest
+      (may_go, _) = may
       (led, rest2) = looked
       (found, now) = rest2
       saved_there(Nat.is_eq(g, f), g, f, history, e, path, id, work, Some{version}, {==}, wrote, among, led,
-        replaced_known(M.inside(M.run(history), g), version, M.inside(L.last(history, e), g),
-          L.meddled(history, e, g), M.kept_of(M.folder(M.run(history), g)), found, kept, now))
+        O.copied(Some{version}, M.kept_of(M.folder(M.run(history), g)), may_go, kept),
+        replaced_known(M.inside(M.run(history), g), version, history, e, g, found, now))
 
 def go_rule(+history: List<&2, M.Step>, +e: Nat, +id: Nat, open: Maybe<&2, M.Held>, phase: M.Phase, +f: Nat,
-    ok: P.PhaseOk(phase, open, L.screen(history, e), L.press(history, e), M.run(history), e, L.last(history, e),
-      y => L.meddled(history, e, y)),
-    tame: H.Tame(M.go(M.run(history), e, id, M.Editor{open, phase}), M.run(history), e, phase)) ->
+    ok: P.PhaseOk(phase, open, L.screen(history, e), L.press(history, e), L.since(history, e), M.run(history), e, L.last(history, e),
+      y => L.slipped(history, e, y)),
+    may: O.OpenPhase(phase), tame: H.Tame(M.go(M.run(history), e, id, M.Editor{open, phase}), M.run(history), e, phase)) ->
     L.Rule(M.screen_of(M.go(M.run(history), e, id, M.Editor{open, phase})), history, e, f,
       M.folder(M.changed(M.run(history), e, M.go(M.run(history), e, id, M.Editor{open, phase})), f)):
   match open phase:
@@ -322,21 +321,23 @@ def go_rule(+history: List<&2, M.Step>, +e: Nat, +id: Nat, open: Maybe<&2, M.Hel
       (allowed, rest2) = rest
       (hold, rest3) = rest2
       (kept, looked) = rest3
-      rename_rule(job, M.file_of(M.folder(M.run(history), g)), g, id, open, history, e, f, {==}, hold, allowed,
+      rename_rule(job, M.file_of(M.folder(M.run(history), g)), g, id, open, history, e, f, {==}, hold, allowed, may,
         kept, looked)
 
 def go_rule_at(+history: List<&2, M.Step>, +e: Nat, +id: Nat, ed: M.Editor, +f: Nat, project: Maybe<&2, M.Held>,
-    ok: P.Fits(ed, project, L.screen(history, e), L.press(history, e), M.run(history), e, L.last(history, e),
-      y => L.meddled(history, e, y)),
-    tame: H.Tame(M.go(M.run(history), e, id, ed), M.run(history), e, H.phase_of(ed))) ->
+    ok: P.Fits(ed, project, L.screen(history, e), L.press(history, e), L.since(history, e), M.run(history), e, L.last(history, e),
+      y => L.slipped(history, e, y)),
+    opens: O.OpenEd(ed), tame: H.Tame(M.go(M.run(history), e, id, ed), M.run(history), e, H.phase_of(ed))) ->
     L.Rule(M.screen_of(M.go(M.run(history), e, id, ed)), history, e, f,
       M.folder(M.changed(M.run(history), e, M.go(M.run(history), e, id, ed)), f)):
   match ed:
     case M.Editor{+open, +phase}:
       (_, rest) = ok
-      go_rule(history, e, id, open, phase, f, rest, tame)
+      (_, may) = opens
+      go_rule(history, e, id, open, phase, f, rest, may, tame)
 
-def respects(+history: List<&2, M.Step>, +step: M.Step, +f: Nat) -> L.Respects(history, step, f):
+# With the paths and the copies that it leaves alone.
+def respects(+history: List<&2, M.Step>, +step: M.Step, +f: Nat, +path: Nat) -> L.Respects(history, step, f, path):
   match step:
     case M.Rewrite{_, _}:
       Unit{}
@@ -345,23 +346,27 @@ def respects(+history: List<&2, M.Step>, +step: M.Step, +f: Nat) -> L.Respects(h
     case M.Choose{+e, +button}:
       +w = {M.run(history) : M.World}
       +ed = {M.editor(w, e) : M.Editor}
-      quiet_step(M.press(w, ed, button), history, e, H.phase_of(ed), f, Y.press_tame(w, e, button, ed),
-        press_mum(w, button, ed))
+      (quiet_step(M.press(w, ed, button), history, e, H.phase_of(ed), f, Y.press_tame(w, e, button, ed),
+          press_mum(w, button, ed)),
+        K.left(M.press(w, ed, button), w, e, f, path, K.press_leaves(w, button, ed)))
     case M.Go{+e, +id}:
       +w = {M.run(history) : M.World}
       +ed = {M.editor(w, e) : M.Editor}
-      go_rule_at(history, e, id, ed, f, L.project(history, e), Y.good(history, e),
-        Y.go_tame(w, e, id, ed, L.project(history, e), L.screen(history, e), L.press(history, e), L.last(history, e),
-          y => L.meddled(history, e, y), Y.good(history, e)))
+      (go_rule_at(history, e, id, ed, f, L.project(history, e), Y.good(history, e), O.opens(history, e),
+          Y.go_tame(w, e, id, ed, L.project(history, e), L.screen(history, e), L.press(history, e), L.since(history, e),
+            L.last(history, e), y => L.slipped(history, e, y), Y.good(history, e))),
+        K.left(M.go(w, e, id, ed), w, e, f, path, K.go_ed_leaves(w, e, id, ed)))
     case M.Break{+e}:
       +w = {M.run(history) : M.World}
       +ed = {M.editor(w, e) : M.Editor}
-      quiet_step(M.break(w, ed), history, e, H.phase_of(ed), f,
-        Y.break_tame(w, e, ed, L.project(history, e), L.screen(history, e), L.press(history, e), L.last(history, e),
-          y => L.meddled(history, e, y), Y.good(history, e)), break_mum(w, ed))
+      (quiet_step(M.break(w, ed), history, e, H.phase_of(ed), f,
+          Y.break_tame(w, e, ed, L.project(history, e), L.screen(history, e), L.press(history, e), L.since(history, e),
+            L.last(history, e), y => L.slipped(history, e, y), Y.good(history, e)), break_mum(w, ed)),
+        K.left(M.break(w, ed), w, e, f, path, K.break_leaves(w, ed)))
     case M.Crash{+e}:
       +w = {M.run(history) : M.World}
       +ed = {M.editor(w, e) : M.Editor}
-      quiet_step(M.crash(w, ed), history, e, H.phase_of(ed), f,
-        Y.crash_tame(w, e, ed, L.project(history, e), L.screen(history, e), L.press(history, e), L.last(history, e),
-          y => L.meddled(history, e, y), Y.good(history, e)), crash_mum(w, ed))
+      (quiet_step(M.crash(w, ed), history, e, H.phase_of(ed), f,
+          Y.crash_tame(w, e, ed, L.project(history, e), L.screen(history, e), L.press(history, e), L.since(history, e),
+            L.last(history, e), y => L.slipped(history, e, y), Y.good(history, e)), crash_mum(w, ed)),
+        K.left(M.crash(w, ed), w, e, f, path, K.crash_leaves(w, ed)))
