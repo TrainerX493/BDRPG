@@ -11,7 +11,7 @@ MUTATIONS = {
     "K2 the lock is never released": (B, "let _ = directory.unlock();", ""),
     "K3 a changed folder is noticed only after the copy is kept": (B, "check(path, directory, expected)?;\n        // By its handle", "// By its handle"),
     "K4 no second comparison": (B, "SaveStep::CompareAgain);\n        check(path, directory, expected)?;", "SaveStep::CompareAgain);"),
-    "K5 a file that appeared is replaced": (B, "Ok(_) => false,\n                Err(err) if", "Ok(_) => true,\n                Err(err) if"),
+    "K5 a file that appeared is replaced": (B, "Ok(()) => Ok(false),", "Ok(()) => Ok(true),"),
     "K6 another file with the same bytes is replaced": (B, [
         ("if !same_file(&file, &self.manifest)? {", "if false {"),
         ("&& same_file(&self.manifest, &open_manifest(directory)?)?)", ")"),
@@ -21,7 +21,7 @@ MUTATIONS = {
     "K9 a file that only grew is replaced": (B, "file.read(&mut buffer[..1])? == 0\n", "true\n"),
     "K10 a folder moved during the save isn't noticed": (B, "} && open_directory(path)\n            .and_then(|now| same_file(directory, &now))\n            .unwrap_or(false);", "};"),
     "K11 the replaced file's permissions are lost": (B, "file.set_permissions(meta.permissions())", "{ let _ = meta; Ok(()) }"),
-    "K12 a path too long to open counts as free": (B, "Err(err) => return Err(SaveError::BeforeReplace(err)),\n            },\n        } &&", "Err(_) => true,\n            },\n        } &&"),
+    "K12 a path too long to open counts as free": (B, "=> Ok(true),\n            Err(err) => Err(err),", "=> Ok(true),\n            Err(_) => Ok(true),"),
     "K13 a folder that is gone is reported as a disk error": (B, "Some(_) => SaveError::Changed,\n            None =>", "Some(_) => SaveError::BeforeReplace(err),\n            None =>"),
     "K14 no copy of an unreadable file is kept": (P, "kept = Some(directory.join(preserve_unreadable(folder, old.bytes())?));", "let _ = (old, folder, preserve_unreadable);"),
     "K15 Save As takes whatever is there at the time (the first gap)": (P, "        match found {\n            Found::Nothing => in_folder(", "        let found = Found::look(directory).unwrap_or(found);\n        match found {\n            Found::Nothing => in_folder("),
@@ -31,7 +31,10 @@ MUTATIONS = {
     "K19 that file is reported as a disk error": (B, "io::ErrorKind::AlreadyExists => SaveError::Changed,", ""),
     "K20 a file system without that rename can't get a new project": (B, "Err(err) if matches!(err.kind(), InvalidInput | Unsupported) =>", "Err(err) if false && matches!(err.kind(), InvalidInput | Unsupported) =>"),
     "K21 any failed rename is tried again as a plain one": (B, "Err(err) if matches!(err.kind(), InvalidInput | Unsupported) =>", "Err(err) if true || matches!(err.kind(), InvalidInput | Unsupported) =>"),
-    "K22 a dead link counts as free": (B, 'fs::symlink_metadata(path.join("project.json"))', 'fs::metadata(path.join("project.json"))'),
+    "K22 a dead link counts as free": (B, [
+        ('fs::symlink_metadata(path.join("project.json"))', 'fs::metadata(path.join("project.json"))'),
+        ("libc::O_PATH | libc::O_NOFOLLOW", "libc::O_PATH"),
+    ]),
     "K23 the new file isn't synced": (B, "        sync(&file).map_err(SaveError::BeforeReplace)?;\n", ""),
     "K24 the folder isn't synced": (B, "sync(directory).err()", "None"),
     "K25 the new file is synced only after the rename": (B, [
@@ -43,6 +46,7 @@ MUTATIONS = {
     "K28 the plain rename still asks the file system to refuse an existing file": (B, "self.rename(false)?", "self.rename(true)?"),
     "K29 a copy that isn't on the disk is good enough": (S, "    sync(&file)?;\n    drop(file);", "    let _ = sync(&file);\n    drop(file);"),
     "K30 a copy whose folder isn't synced is good enough": (S, "Some(|from, to| fs::hard_link(from, to)))?.map_or(Ok(()), Err)", "Some(|from, to| fs::hard_link(from, to))).map(drop)"),
+    "K31 a folder swapped away and back hides a file": (B, "is_missing(open_at(directory, MANIFEST, libc::O_PATH | libc::O_NOFOLLOW).map(drop))", "Ok(true)"),
     "M1 New takes whatever is there": (L, "project.save_as(directory, Found::Nothing);", "project.save_as(directory, Found::look(directory).unwrap_or(Found::Nothing));"),
     "D1 the press agrees to whatever is there by then": (D, "Some(Choice::Accept) if !unread && !held_key => save_as(editor, directory, found),", "Some(Choice::Accept) if !unread && !held_key => {\n                    let found = Found::look(&directory).unwrap_or(found);\n                    save_as(editor, directory, found)\n                }"),
     "D2 a change ends in the open project's own warning": (D, "Err(SaveError::Changed) => offer_save_as(editor, directory, true),", "Err(SaveError::Changed) => warn_changed(editor),"),

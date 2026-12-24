@@ -104,9 +104,12 @@ pub(crate) mod hooks {
 
     type Watch = Box<dyn FnMut(&File) -> io::Result<()>>;
 
+    type Act = Box<dyn FnOnce()>;
+
     thread_local! {
         static CREATE_ERROR: Cell<Option<i32>> = const { Cell::new(None) };
         static ON_SYNC: RefCell<Option<Watch>> = const { RefCell::new(None) };
+        static BETWEEN_LOOKS: RefCell<Option<Act>> = const { RefCell::new(None) };
     }
 
     fn once(step: SaveStep, act: impl FnOnce() + 'static) {
@@ -128,6 +131,18 @@ pub(crate) mod hooks {
     /// Run `act` once in the next save, after its last check and before its rename.
     pub(crate) fn before_rename(act: impl FnOnce() + 'static) {
         once(SaveStep::Rename, act);
+    }
+
+    /// Run `act` once in the next check that no file is there, after it looked at the path and
+    /// before it looks in the locked folder.
+    pub(crate) fn before_look_in_folder(act: impl FnOnce() + 'static) {
+        BETWEEN_LOOKS.set(Some(Box::new(act)));
+    }
+
+    pub(super) fn between_looks() {
+        if let Some(act) = BETWEEN_LOOKS.take() {
+            act();
+        }
     }
 
     /// Fail every rename that refuses an existing file, as file systems that can't do it do.
@@ -362,12 +377,7 @@ mod platform {
     fn check(path: &Path, directory: &File, expected: Option<&Baseline>) -> Result<(), SaveError> {
         let unchanged = match expected {
             Some(old) => old.is_in(directory).unwrap_or(false),
-            // By its full path, which can be too long to open even where the folder's isn't.
-            None => match fs::symlink_metadata(path.join("project.json")) {
-                Ok(_) => false,
-                Err(err) if err.kind() == io::ErrorKind::NotFound => true,
-                Err(err) => return Err(SaveError::BeforeReplace(err)),
-            },
+            None => is_free(path, directory).map_err(SaveError::BeforeReplace)?,
         } && open_directory(path)
             .and_then(|now| same_file(directory, &now))
             .unwrap_or(false);
@@ -376,6 +386,24 @@ mod platform {
         } else {
             Err(SaveError::Changed)
         }
+    }
+
+    /// Whether there is no `project.json`, not even a dead link, at `path` or in the locked
+    /// `directory`. Another folder can be at `path` during the first look, so only the second one
+    /// says what the save would replace. The first finds a full path that is too long to open,
+    /// though the folder's isn't.
+    fn is_free(path: &Path, directory: &File) -> io::Result<bool> {
+        let is_missing = |look: io::Result<()>| match look {
+            Ok(()) => Ok(false),
+            Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(true),
+            Err(err) => Err(err),
+        };
+        if !is_missing(fs::symlink_metadata(path.join("project.json")).map(drop))? {
+            return Ok(false);
+        }
+        #[cfg(test)]
+        super::hooks::between_looks();
+        is_missing(open_at(directory, MANIFEST, libc::O_PATH | libc::O_NOFOLLOW).map(drop))
     }
 
     fn open_directory(path: &Path) -> io::Result<File> {
