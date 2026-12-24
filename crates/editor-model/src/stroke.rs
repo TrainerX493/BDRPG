@@ -246,21 +246,23 @@ impl Stroke {
         Some([(x.min(end_x), z.min(end_z)), (x.max(end_x), z.max(end_z))])
     }
 
-    /// A column with several floors that could move, so the whole stroke will be refused.
+    /// The first cell with several floors that could move, so the whole stroke will be refused.
+    /// A rectangle can span far more cells than the map has floors, so this looks at the floors.
     pub(crate) fn ambiguous_cell(&self, map: &Dungeon) -> Option<Cell> {
-        let ambiguous = |&cell: &Cell| {
-            matches!(
-                floor_paint_target(map, cell),
-                Some(FloorPaintTarget::Ambiguous)
-            )
-        };
         self.ambiguous_replacement.or_else(|| {
             let [(left, top), (right, bottom)] =
                 self.cell_rectangle().filter(|_| self.tool == Tool::Floor)?;
-            let level = self.level;
-            (top..=bottom)
-                .flat_map(|z| (left..=right).map(move |x| Cell { x, z, level }))
-                .find(ambiguous)
+            map.floors()
+                .values()
+                .filter(|floor| {
+                    (left..=right).contains(&floor.x) && (top..=bottom).contains(&floor.z)
+                })
+                .map(|&floor| Cell {
+                    level: self.level,
+                    ..floor
+                })
+                .filter(|&cell| floor_paint_target(map, cell) == Some(FloorPaintTarget::Ambiguous))
+                .min_by_key(|cell| (cell.z, cell.x))
         })
     }
 
