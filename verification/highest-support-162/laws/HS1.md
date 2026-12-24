@@ -1,6 +1,6 @@
 # HS1: the body rests on the highest floor under it
 
-**Unsigned proposal.** Nothing here is approved until the owner signs it.
+**Signed by the owner on 2026-12-23** ([comment](https://github.com/TrainerX493/BDRPG/pull/349#issuecomment-8015357889)), for the Bend model.
 
 ## In plain words
 
@@ -39,7 +39,7 @@ law highest_floor_is_unique:
   {a == b : Maybe<&2, Nat>}
 ```
 
-A signature covers exactly these files:
+The signature covers exactly these files:
 
 | File | SHA-256 |
 | --- | --- |

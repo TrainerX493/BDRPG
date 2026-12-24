@@ -1,6 +1,6 @@
 # Highest floor under the body (#162)
 
-**Unsigned.** A Bend proof that a model of how BDRPG sets the body's height on flat floors, steps and ramps always gives the highest floor under the body. It proves nothing about the Rust code, which is [compared with the model](#the-model-and-the-game) on generated walks instead. [HS1](laws/HS1.md) has the exact statements, what they mean and what they leave out. They need the owner's signature before anyone calls them approved laws.
+**Signed by the owner on 2026-12-23** ([comment](https://github.com/TrainerX493/BDRPG/pull/349#issuecomment-8015357889)). A Bend proof that a model of how BDRPG sets the body's height on flat floors, steps and ramps always gives the highest floor under the body. It proves nothing about the Rust code, which is [compared with the model](#the-model-and-the-game) on generated walks instead. [HS1](laws/HS1.md) has the exact statements, what they mean and what they leave out. Changing them, or a definition they use, needs a new signature.
 
 This extends the ideas of the signed coplanar support proof ([R7](../coplanar-162/README.md)) to sloped and stepped floors, in one direction of travel. It changes no signed law, and it isn't built on one.
 
@@ -60,7 +60,7 @@ Changing the meaning and the model together can keep both laws provable. The exa
 
 ### Pinned files
 
-`tools/verify.sh`, and so every GitHub run, checks the exact hashes of `statements.bend` and `subject.bend` that a signature covers, and through `SOURCES.sha256` every other file here but this page. No file can be added or left out. It doesn't replay Bend.
+`tools/verify.sh`, and so every GitHub run, checks the exact hashes of `statements.bend` and `subject.bend` that the signature covers, and through `SOURCES.sha256` every other file here but this page. No file can be added or left out. It doesn't replay Bend.
 
 ## The model and the game
 

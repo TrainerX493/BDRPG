@@ -234,14 +234,14 @@ ROOTS
     sha256sum --strict --check connection-proofs.sha256
 )
 
-# HS1 (#162), unsigned. The first two are the exact files a signature would cover. A change
-# to the model also needs its answers in walks.txt made again (see the package README).
+# HS1 (#162). The first two are the exact files the owner signed. A change to them needs a
+# new signature, and a changed model needs new answers in walks.txt (see the package README).
 check_highest_support() (
     cd verification/highest-support-162 || exit 1
     sha256sum --strict --check - <<'ROOTS' || exit 1
 b41f26d06c0756e59116de5f313312d91a4cc3074bf7465f417a421c72da9a3e  statements.bend
 ac5f12737b9bccb926316371473c5e73a73e3f3dcf99b69478c7e6f5d78ce353  subject.bend
-a7b615ab1fe1cc7eea6a042925aa95e87e2f4d2f71781f3239fe46546de7d44a  SOURCES.sha256
+27accc5a6fd4edc3320670fb8202dd927a46d3e08dce7bbc478d9f6533695cff  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
