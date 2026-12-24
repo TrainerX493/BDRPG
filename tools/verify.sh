@@ -234,6 +234,21 @@ ROOTS
     sha256sum --strict --check connection-proofs.sha256
 )
 
+# HS1 (#162). The first two are the exact files the owner signed. A change to them needs a
+# new signature, and a changed model needs new answers in walks.txt (see the package README).
+check_highest_support() (
+    cd verification/highest-support-162 || exit 1
+    sha256sum --strict --check - <<'ROOTS' || exit 1
+b41f26d06c0756e59116de5f313312d91a4cc3074bf7465f417a421c72da9a3e  statements.bend
+ac5f12737b9bccb926316371473c5e73a73e3f3dcf99b69478c7e6f5d78ce353  subject.bend
+27accc5a6fd4edc3320670fb8202dd927a46d3e08dce7bbc478d9f6533695cff  SOURCES.sha256
+ROOTS
+    # Exactly these regular files, no links.
+    diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
+        <(find . ! -type d ! -path ./README.md ! -path ./SOURCES.sha256 -printf '%y %P\n' | sort) || exit 1
+    sha256sum --strict --check SOURCES.sha256
+)
+
 step "Bend connection definitions" check_connection_definitions
 step "Bend connection proof sources" check_connection_proofs
 step "Bend diagnostic identity proof sources" python3 -IB tools/check-bend-law.py \
@@ -264,6 +279,7 @@ step "Bend ordinary reciprocity proof sources" python3 -IB tools/check-ordinary-
     023458602f9e1eacc91771f4c951fadb61f545016b63a47ba104ae3d63dcc79c
 step "Bend abstract first-contact visit-order proof sources" python3 -IB tools/check-first-contact-visit-order-162-sources.py \
     56941676a9205d2bdb8a2b270b6da242a37c708e26fd2a71cb58a46f0009f064
+step "Bend highest support proof sources" check_highest_support
 step "rustfmt" cargo fmt --all -- --check
 step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings
