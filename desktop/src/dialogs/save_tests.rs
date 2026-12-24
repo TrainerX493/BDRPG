@@ -269,8 +269,8 @@ fn save_as_over_a_damaged_project_keeps_the_old_file_and_warns() {
     click(&mut h, "Keep a copy and save");
     assert_warning(&h, &["OK"]);
     let warning = format!(
-        "Saved {}, but the system could not confirm the file reached the disk: injected sync \
-         failure. The old file is kept as project.unreadable-1.json",
+        "Saved {}. The old file is kept as project.unreadable-1.json, but the system could not \
+         confirm the new file reached the disk: injected sync failure",
         target.display()
     );
     let Some(Dialog::Warning { note, .. }) = &h.state().dialog else {
@@ -306,6 +306,22 @@ fn a_synced_save_over_a_damaged_project_names_the_kept_file_in_the_status_bar() 
         ))
     );
     assert_saved(&h, &target);
+}
+
+/// The save's own report raises the warning, not only the failure that the other tests inject.
+#[test]
+fn an_unconfirmed_sync_that_the_save_reports_shows_the_warning() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(editor(root.path()));
+    let report = SaveReport {
+        kept: None,
+        unsynced: Some(std::io::Error::other("reported sync failure")),
+    };
+    saved(h.state_mut(), report, Some(After::Quit));
+    h.run();
+    assert_warning(&h, &["Quit", "Stay in the editor"]);
+    let message = h.state().message.as_deref().unwrap();
+    assert!(message.ends_with("the new file reached the disk: reported sync failure"));
 }
 
 /// The open project is `folder`, and its file holds every edit.
