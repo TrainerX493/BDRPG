@@ -1,0 +1,72 @@
+"""Break the save rules in one way at a time; a named test must fail each time.
+
+Run from the root of a disposable clone: mutate.py [K1 ...]
+"""
+import subprocess, sys
+
+B, S, P = "src/storage/binding.rs", "src/storage.rs", "src/project.rs"
+L, D = "crates/editor-model/src/lib.rs", "desktop/src/dialogs.rs"
+MUTATIONS = {
+    "K1 no save takes the lock (the second gap)": (B, "directory.try_lock().map_err(", "Ok::<(), TryLockError>(()).map_err("),
+    "K2 the lock is never released": (B, "let _ = directory.unlock();", ""),
+    "K3 a changed folder is noticed only after the copy is kept": (B, "check(path, directory, expected)?;\n        let bytes = prepare()", "let bytes = prepare()"),
+    "K4 no second comparison": (B, "file.sync_all().map_err(SaveError::BeforeReplace)?;\n        check(path, directory, expected)?;", "file.sync_all().map_err(SaveError::BeforeReplace)?;"),
+    "K5 a file that appeared is replaced": (B, "Ok(_) => false,\n                Err(err) if", "Ok(_) => true,\n                Err(err) if"),
+    "K6 another file with the same bytes is replaced": (B, [
+        ("if !same_file(&file, &self.manifest)? {", "if false {"),
+        ("&& same_file(&self.manifest, &open_manifest(directory)?)?)", ")"),
+    ]),
+    "K7 the same file in another folder is replaced": (B, "if !same_file(directory, &self.directory)? {", "if false {"),
+    "K8 a file rewritten in place is replaced": (B, "if read != expected {", "if false {"),
+    "K9 a file that only grew is replaced": (B, "file.read(&mut buffer[..1])? == 0\n", "true\n"),
+    "K10 a folder moved during the save isn't noticed": (B, "} && open_directory(path)\n            .and_then(|now| same_file(directory, &now))\n            .unwrap_or(false);", "};"),
+    "K11 the replaced file's permissions are lost": (B, "file.set_permissions(meta.permissions())", "{ let _ = meta; Ok(()) }"),
+    "K12 a path too long to open counts as free": (B, "Err(err) => return Err(SaveError::BeforeReplace(err)),\n            },\n        } &&", "Err(_) => true,\n            },\n        } &&"),
+    "K13 a folder that is gone is reported as a disk error": (B, "Some(_) => SaveError::Changed,\n            None =>", "Some(_) => SaveError::BeforeReplace(err),\n            None =>"),
+    "K14 no copy of an unreadable file is kept": (P, "kept = Some(preserve_unreadable(directory, old.bytes())?);", "let _ = (old, preserve_unreadable);"),
+    "K15 Save As takes whatever is there at the time (the first gap)": (P, "        match found {\n            Found::Nothing => in_folder(", "        let found = Found::look(directory).unwrap_or(found);\n        match found {\n            Found::Nothing => in_folder("),
+    "K16 a folder is removed while another program saves in it": (S, "if !err.busy() {", "if true {"),
+    "K17 the lock is released before the rename": (B, "        super::pause::before_rename();", "        { let _ = directory.unlock(); super::pause::before_rename() };"),
+    "M1 New takes whatever is there": (L, "project.save_as(directory, Found::Nothing);", "project.save_as(directory, Found::look(directory).unwrap_or(Found::Nothing));"),
+    "D1 the press agrees to whatever is there by then": (D, "Some(Choice::Accept) if !repeated => save_as(editor, directory, found),", "Some(Choice::Accept) if !repeated => {\n                    let found = Found::look(&directory).unwrap_or(found);\n                    save_as(editor, directory, found)\n                }"),
+    "D2 a change ends in the open project's own warning": (D, "Err(SaveError::Changed) => offer_save_as(editor, directory, true),", "Err(SaveError::Changed) => warn_changed(editor),"),
+    "D3 the question comes back without saying why": (D, "                if changed {\n", "                if false {\n"),
+    "D4 a project that is gone is saved over without asking": (D, "Ok(Found::Nothing) if !changed =>", "Ok(Found::Nothing) =>"),
+    "D5 a double click answers the next question too": (D, "let repeated = ctx.input(", "let repeated = false && ctx.input("),
+    "D8 only the question asked again ignores a double click": (D, "let repeated = ctx.input(", "let repeated = changed && ctx.input("),
+    "D6 Save As replaces a project without asking": (D, "Ok(Found::Nothing) if !changed => save_as(editor, directory, Found::Nothing),", "Ok(found @ (Found::Nothing | Found::Project(_))) if !changed => save_as(editor, directory, found),"),
+    "D7 a busy folder isn't explained": (D, "err if err.busy() => {", "err if err.busy() && false => {"),
+}
+
+
+def tests(desktop):
+    if desktop:
+        yield ["cargo", "test", "--locked", "--offline", "--manifest-path", "desktop/Cargo.toml", "save_tests"]
+    else:
+        for package in ("bdrpg", "editor-model"):
+            yield ["cargo", "test", "--locked", "--offline", "--no-fail-fast", "-p", package]
+
+
+missed = []
+for name, (path, *change) in MUTATIONS.items():
+    if sys.argv[1:] and name.split()[0] not in sys.argv[1:]:
+        continue
+    source = broken_source = open(path).read()
+    for old, new in change[0] if len(change) == 1 else [change]:
+        assert source.count(old) == 1, (name, source.count(old))
+        broken_source = broken_source.replace(old, new)
+    failed, broken = set(), ""
+    try:
+        open(path, "w").write(broken_source)
+        for command in tests(path == D):
+            r = subprocess.run(command, capture_output=True, text=True, timeout=900)
+            lines = [l.split() for l in r.stdout.splitlines() if l.startswith("test ") and l.endswith("FAILED")]
+            failed |= {l[1].split("::")[-1] for l in lines}
+            broken = broken or ("" if "test result:" in r.stdout else r.stderr[-800:])
+    finally:
+        open(path, "w").write(source)
+    if broken or not failed:
+        missed.append(name)
+    print(name, "->", *(["DID NOT BUILD " + broken] if broken else sorted(failed) or ["NOT CAUGHT"]), sep="\n    ", flush=True)
+print("all caught" if not missed else f"not caught: {missed}")
+sys.exit(bool(missed))

@@ -1,0 +1,18 @@
+== renameat,renameat2 held back
+Save As during a Save:
+  first saved, second refused (could not save project: another program is saving in this folder)
+  the file holds First's work
+  nothing lost: the other one knows
+== rename,renameat,renameat2 held back
+Save As during a Save:
+  first saved, second refused (could not save project: another program is saving in this folder)
+  the file holds First's work
+  nothing lost: the other one knows
+Save during a Save As:
+  first saved, second refused (could not save project: another program is saving in this folder)
+  the file holds First's work
+  nothing lost: the other one knows
+two Save As runs:
+  first saved, second refused (could not save project: another program is saving in this folder)
+  the file holds First's work
+  nothing lost: the other one knows

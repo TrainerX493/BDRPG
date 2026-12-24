@@ -1,0 +1,18 @@
+== renameat,renameat2 held back
+Save As during a Save:
+  first saved, second saved
+  the file holds First's work
+  LOST: both were told that their work is saved
+== rename,renameat,renameat2 held back
+Save As during a Save:
+  first saved, second saved
+  the file holds Second's work
+  LOST: both were told that their work is saved
+Save during a Save As:
+  first saved, second saved
+  the file holds Second's work
+  LOST: both were told that their work is saved
+two Save As runs:
+  first saved, second saved
+  the file holds Second's work
+  LOST: both were told that their work is saved

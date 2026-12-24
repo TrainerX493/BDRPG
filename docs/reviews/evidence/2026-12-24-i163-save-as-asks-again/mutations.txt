@@ -1,0 +1,141 @@
+K1 no save takes the lock (the second gap)
+    ->
+    an_overlapping_cooperative_save_never_enters_the_write_phase
+    no_save_lands_between_another_ones_last_check_and_its_rename
+    only_one_of_two_new_projects_gets_an_empty_folder
+    only_one_of_two_save_as_runs_gets_the_folder
+    save_as_refuses_a_busy_folder_and_leaves_it_alone
+K2 the lock is never released
+    ->
+    a_new_project_has_one_saved_empty_map_and_refuses_a_folder_holding_a_project
+    a_save_keeps_the_file_permissions_and_a_linked_folder
+    a_save_refuses_a_file_that_something_else_changed_and_save_as_still_works
+    a_stale_cooperative_editor_cannot_save_over_a_newer_revision
+    a_stale_model_cannot_borrow_a_fresh_binding_for_the_same_path
+    an_independently_reopened_binding_stays_with_its_own_document
+    an_opening_suppresses_the_generated_wall_and_clear_restores_it_across_undo_and_reopen
+    an_overlapping_cooperative_save_never_enters_the_write_phase
+    different_bytes_on_the_same_inode_and_timestamp_are_refused
+    independently_created_identical_documents_cannot_swap_bindings
+    map_changes_stay_outside_undo_and_leave_the_project_unsaved_until_saved
+    moved_ids_and_clear_gap_survive_save_and_reopen
+    one_document_saved_in_two_folders_keeps_a_valid_binding_to_each
+    removed_replaced_or_unreadable_manifests_are_never_recreated
+    save_as_creates_the_folder_and_keeps_editing_there
+    save_reopen_and_save_again_is_byte_identical_and_keeps_the_edit
+    text_added_after_the_project_is_refused
+K3 a changed folder is noticed only after the copy is kept
+    ->
+    save_as_compares_the_file_and_not_only_its_bytes_or_its_name
+    save_as_replaces_only_what_was_found
+K4 no second comparison
+    ->
+    a_change_during_a_save_leaves_the_outside_file_alone
+    a_file_that_appears_during_a_save_is_left_alone
+    a_folder_moved_during_a_save_gets_nothing
+K5 a file that appeared is replaced
+    ->
+    a_corrupt_destination_is_refused_with_its_problem_and_recovery_keeps_it_then_saves
+    a_file_that_appears_during_a_save_is_left_alone
+    a_new_project_has_one_saved_empty_map_and_refuses_a_folder_holding_a_project
+    a_project_from_an_earlier_version_neither_opens_nor_gives_up_its_folder
+    projects_from_earlier_versions_are_refused_and_left_alone
+    save_as_replaces_only_what_was_found
+K6 another file with the same bytes is replaced
+    ->
+    removed_replaced_or_unreadable_manifests_are_never_recreated
+    save_as_compares_the_file_and_not_only_its_bytes_or_its_name
+K7 the same file in another folder is replaced
+    ->
+    moving_the_identical_manifest_into_a_different_directory_does_not_preserve_binding
+K8 a file rewritten in place is replaced
+    ->
+    different_bytes_on_the_same_inode_and_timestamp_are_refused
+K9 a file that only grew is replaced
+    ->
+    save_as_compares_the_file_and_not_only_its_bytes_or_its_name
+    text_added_after_the_project_is_refused
+K10 a folder moved during the save isn't noticed
+    ->
+    a_folder_moved_during_a_save_gets_nothing
+K11 the replaced file's permissions are lost
+    ->
+    a_save_keeps_the_file_permissions_and_a_linked_folder
+    save_as_keeps_the_permissions_of_the_file_it_replaces
+K12 a path too long to open counts as free
+    ->
+    a_path_that_fits_the_folder_but_not_its_file_leaves_no_folder
+K13 a folder that is gone is reported as a disk error
+    ->
+    save_as_replaces_only_what_was_found
+K14 no copy of an unreadable file is kept
+    ->
+    a_broken_record_in_a_supported_version_is_refused_and_recoverable
+    a_corrupt_destination_is_refused_with_its_problem_and_recovery_keeps_it_then_saves
+    a_second_recovery_never_overwrites_the_first_sidecar
+    a_sidecar_that_cannot_be_written_leaves_the_manifest_untouched
+    an_earlier_project_with_broken_json_is_unreadable_and_kept
+    no_save_lands_between_another_ones_last_check_and_its_rename
+    recovery_keeps_the_exact_bytes_then_saves_a_project_that_reopens
+    save_as_compares_the_file_and_not_only_its_bytes_or_its_name
+K15 Save As takes whatever is there at the time (the first gap)
+    ->
+    a_corrupt_destination_is_refused_with_its_problem_and_recovery_keeps_it_then_saves
+    a_new_project_has_one_saved_empty_map_and_refuses_a_folder_holding_a_project
+    save_as_compares_the_file_and_not_only_its_bytes_or_its_name
+    save_as_replaces_only_what_was_found
+K16 a folder is removed while another program saves in it
+    ->
+    a_folder_that_another_program_is_saving_in_stays
+    only_one_of_two_save_as_runs_gets_the_folder
+K17 the lock is released before the rename
+    ->
+    no_save_lands_between_another_ones_last_check_and_its_rename
+M1 New takes whatever is there
+    ->
+    a_new_project_has_one_saved_empty_map_and_refuses_a_folder_holding_a_project
+D1 the press agrees to whatever is there by then
+    ->
+    a_damaged_file_that_changed_is_asked_about_and_kept_as_it_is_now
+    a_double_click_answers_only_one_question
+    a_question_about_a_file_that_is_gone_asks_before_saving_there
+    keep_a_copy_asks_again_when_the_damaged_file_became_a_project
+    replace_asks_again_when_the_project_there_was_saved_meanwhile
+D2 a change ends in the open project's own warning
+    ->
+    a_damaged_file_that_changed_is_asked_about_and_kept_as_it_is_now
+    a_double_click_answers_only_one_question
+    a_question_about_a_file_that_is_gone_asks_before_saving_there
+    a_question_whose_folder_can_no_longer_be_saved_in_says_why
+    keep_a_copy_asks_again_when_the_damaged_file_became_a_project
+    replace_asks_again_when_the_project_there_was_saved_meanwhile
+    save_as_asks_about_a_project_that_appeared_before_it_saved
+D3 the question comes back without saying why
+    ->
+    a_damaged_file_that_changed_is_asked_about_and_kept_as_it_is_now
+    a_double_click_answers_only_one_question
+    a_question_about_a_file_that_is_gone_asks_before_saving_there
+    keep_a_copy_asks_again_when_the_damaged_file_became_a_project
+    replace_asks_again_when_the_project_there_was_saved_meanwhile
+    save_as_asks_about_a_project_that_appeared_before_it_saved
+D4 a project that is gone is saved over without asking
+    ->
+    a_question_about_a_file_that_is_gone_asks_before_saving_there
+D5 a double click answers the next question too
+    ->
+    a_double_click_answers_only_one_question
+D8 only the question asked again ignores a double click
+    ->
+    a_double_click_answers_only_one_question
+D6 Save As replaces a project without asking
+    ->
+    a_damaged_file_that_changed_is_asked_about_and_kept_as_it_is_now
+    a_double_click_answers_only_one_question
+    a_question_about_a_file_that_is_gone_asks_before_saving_there
+    a_question_whose_folder_can_no_longer_be_saved_in_says_why
+    replace_asks_again_when_the_project_there_was_saved_meanwhile
+D7 a busy folder isn't explained
+    ->
+    a_busy_project_keeps_the_edits_and_does_not_quit
+    a_question_whose_folder_can_no_longer_be_saved_in_says_why
+all caught
