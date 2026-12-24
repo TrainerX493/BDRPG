@@ -55,23 +55,54 @@ impl Binding {
     }
 }
 
-/// Runs once in the next save on this thread, after its last check and before its rename.
+/// Where tests step into a save on their own thread.
 #[cfg(all(test, target_os = "linux"))]
-pub(crate) mod pause {
-    use std::cell::RefCell;
+pub(crate) mod hooks {
+    use std::cell::{Cell, RefCell};
+    use std::fs::File;
+    use std::io;
+
+    type Watch = Box<dyn FnMut(&File)>;
 
     thread_local! {
         static BEFORE_RENAME: RefCell<Option<Box<dyn FnOnce()>>> = const { RefCell::new(None) };
+        static CREATE_ERROR: Cell<Option<i32>> = const { Cell::new(None) };
+        static ON_SYNC: RefCell<Option<Watch>> = const { RefCell::new(None) };
     }
 
-    pub(crate) fn set(act: impl FnOnce() + 'static) {
+    /// Run `act` once in the next save, after its last check and before its rename.
+    pub(crate) fn before_rename(act: impl FnOnce() + 'static) {
         BEFORE_RENAME.set(Some(Box::new(act)));
     }
 
-    pub(super) fn before_rename() {
+    pub(super) fn run_before_rename() {
         if let Some(act) = BEFORE_RENAME.take() {
             act();
         }
+    }
+
+    /// Fail the next rename that refuses an existing file, as file systems that can't do it do.
+    pub(crate) fn fail_create(errno: i32) {
+        CREATE_ERROR.set(Some(errno));
+    }
+
+    pub(super) fn create_error() -> io::Result<()> {
+        CREATE_ERROR
+            .take()
+            .map_or(Ok(()), |errno| Err(io::Error::from_raw_os_error(errno)))
+    }
+
+    /// Run `watch` right before every file or folder sync of a save.
+    pub(crate) fn on_sync(watch: impl FnMut(&File) + 'static) {
+        ON_SYNC.set(Some(Box::new(watch)));
+    }
+
+    pub(super) fn syncing(file: &File) {
+        ON_SYNC.with_borrow_mut(|watch| {
+            if let Some(watch) = watch {
+                watch(file);
+            }
+        });
     }
 }
 
@@ -207,7 +238,9 @@ mod platform {
     /// 5. Rename the new file into place, sync the folder and unlock it.
     ///
     /// The lock is held from before the first comparison until after the rename, so another save
-    /// can't come between them. It is advisory: a program that ignores it still can.
+    /// can't come between them. It is advisory: what a program that ignores it does between the
+    /// second comparison and the rename goes unnoticed, except that a new manifest never replaces
+    /// one. The rename checks that itself where the file system can.
     pub(crate) fn replace(
         path: &Path,
         expected: Option<&Baseline>,
@@ -255,12 +288,23 @@ mod platform {
                 .and_then(|meta| file.set_permissions(meta.permissions()))
                 .map_err(SaveError::BeforeReplace)?;
         }
-        file.sync_all().map_err(SaveError::BeforeReplace)?;
+        sync(&file).map_err(SaveError::BeforeReplace)?;
         check(path, directory, expected)?;
         #[cfg(test)]
-        super::pause::before_rename();
-        staging.publish().map_err(SaveError::BeforeReplace)?;
-        Ok((file, bytes, directory.sync_all().err()))
+        super::hooks::run_before_rename();
+        staging
+            .publish(expected.is_none())
+            .map_err(|err| match err.kind() {
+                io::ErrorKind::AlreadyExists => SaveError::Changed,
+                _ => SaveError::BeforeReplace(err),
+            })?;
+        Ok((file, bytes, sync(directory).err()))
+    }
+
+    fn sync(file: &File) -> io::Result<()> {
+        #[cfg(test)]
+        super::hooks::syncing(file);
+        file.sync_all()
     }
 
     /// Refuses unless the locked `directory` holds exactly `expected` and is still at `path`.
@@ -360,13 +404,33 @@ mod platform {
             }
         }
 
-        fn publish(mut self) -> io::Result<()> {
-            let fd = self.dir.as_raw_fd();
-            // SAFETY: both names and the directory FD live through the call.
-            if unsafe { libc::renameat(fd, self.name.as_ptr(), fd, MANIFEST.as_ptr()) } != 0 {
-                return Err(io::Error::last_os_error());
+        /// Rename the staged file onto the manifest. `create` fails if there is one by now, but
+        /// file systems that can't check that in the rename, such as NFS, get a plain one.
+        fn publish(mut self, create: bool) -> io::Result<()> {
+            use io::ErrorKind::{InvalidInput, Unsupported};
+            match self.rename(create) {
+                Err(err) if matches!(err.kind(), InvalidInput | Unsupported) => {
+                    self.rename(false)?
+                }
+                renamed => renamed?,
             }
             self.published = true;
+            Ok(())
+        }
+
+        fn rename(&self, create: bool) -> io::Result<()> {
+            let flags = if create {
+                #[cfg(test)]
+                super::hooks::create_error()?;
+                libc::RENAME_NOREPLACE
+            } else {
+                0
+            };
+            let (fd, from) = (self.dir.as_raw_fd(), self.name.as_ptr());
+            // SAFETY: both names and the directory FD live through the call.
+            if unsafe { libc::renameat2(fd, from, fd, MANIFEST.as_ptr(), flags) } != 0 {
+                return Err(io::Error::last_os_error());
+            }
             Ok(())
         }
     }

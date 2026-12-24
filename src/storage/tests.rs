@@ -162,6 +162,99 @@ fn a_file_that_appears_during_a_save_is_left_alone() {
     assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
 }
 
+/// A program that ignores the lock creates the file in the last instant, right before the rename.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_file_that_appears_after_the_last_check_is_left_alone() {
+    use crate::project::{Found, Project};
+    for folder_exists in [true, false] {
+        let dir = TestDir::new();
+        let folder = dir.0.join("project");
+        let path = folder.join("project.json");
+        if folder_exists {
+            fs::create_dir(&folder).unwrap();
+        }
+        binding::hooks::before_rename({
+            let path = path.clone();
+            move || fs::write(path, b"outside").unwrap()
+        });
+        let refused = Project::default().save_as(&folder, Found::Nothing);
+        assert!(matches!(refused, Err(SaveError::Changed)));
+        assert_eq!(fs::read(path).unwrap(), b"outside");
+        assert_eq!(fs::read_dir(&folder).unwrap().count(), 1);
+    }
+}
+
+/// NFS and others can't refuse an existing file in the rename. A save still creates the file
+/// there, and its own checks refuse what they see.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_file_is_created_without_help_from_the_file_system() {
+    use binding::hooks::fail_create;
+    for errno in [libc::EINVAL, libc::ENOSYS, libc::EOPNOTSUPP] {
+        let dir = TestDir::new();
+        let path = dir.0.join("project.json");
+        std::os::unix::fs::symlink("nowhere", &path).unwrap();
+        fail_create(errno);
+        let refused = replace(&dir.0, None, || Ok(b"new".into()));
+        assert!(matches!(refused, Err(SaveError::Changed)), "a dead link");
+        assert_eq!(fs::read_link(&path).unwrap(), Path::new("nowhere"));
+        fs::remove_file(&path).unwrap();
+
+        fail_create(errno);
+        let refused = replace(&dir.0, None, || {
+            fs::write(&path, b"outside")?;
+            Ok(b"new".into())
+        });
+        assert!(matches!(refused, Err(SaveError::Changed)));
+        assert_eq!(fs::read(&path).unwrap(), b"outside");
+        fs::remove_file(&path).unwrap();
+
+        fail_create(errno);
+        replace(&dir.0, None, || Ok(b"new".into())).unwrap();
+        assert_eq!(fs::read(&path).unwrap(), b"new");
+        assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
+    }
+
+    // Any other error is the save's own, and nothing is written.
+    let dir = TestDir::new();
+    fail_create(libc::EIO);
+    let failed = replace(&dir.0, None, || Ok(b"new".into()));
+    assert!(
+        matches!(failed, Err(SaveError::BeforeReplace(err)) if err.raw_os_error() == Some(libc::EIO))
+    );
+    assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 0);
+}
+
+/// The new file is whole on the disk before it takes the name, and the name is synced after.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_save_syncs_the_file_before_the_rename_and_the_folder_after() {
+    use std::cell::RefCell;
+    use std::rc::Rc;
+    for old in [None, Some(b"old".to_vec())] {
+        let dir = TestDir::new();
+        let path = dir.0.join("project.json");
+        let expected = old.as_ref().map(|bytes| {
+            fs::write(&path, bytes).unwrap();
+            Baseline::read(&dir.0, || Ok((File::open(&path)?, bytes.clone()))).unwrap()
+        });
+        let synced = Rc::new(RefCell::new(Vec::new()));
+        binding::hooks::on_sync({
+            let (synced, path) = (synced.clone(), path.clone());
+            move |file| {
+                let meta = file.metadata().unwrap();
+                let size = meta.is_file().then_some(meta.len());
+                synced.borrow_mut().push((size, fs::read(&path).ok()));
+            }
+        });
+        replace(&dir.0, expected.as_ref(), || Ok(b"whole".into())).unwrap();
+        // What was synced, a file with its size or a folder, and what project.json held by then.
+        let whole = Some(b"whole".to_vec());
+        assert_eq!(synced.take(), [(Some(5), old), (None, whole)]);
+    }
+}
+
 fn published(directory: &Path) -> Result<((), SaveReport), SaveError> {
     fs::write(directory.join("project.json"), b"project").unwrap();
     Ok(((), SaveReport::default()))
@@ -309,7 +402,7 @@ mod two_editors {
                         NoFolder | NoFile => {}
                     }
                     let outcome = Rc::new(RefCell::new(None));
-                    binding::pause::set({
+                    binding::hooks::before_rename({
                         let (outcome, folder) = (outcome.clone(), folder.clone());
                         move || *outcome.borrow_mut() = Some(save_second(&folder, "Second"))
                     });
