@@ -23,7 +23,7 @@ MUTATIONS = {
     "K11 the replaced file's permissions are lost": (B, "file.set_permissions(meta.permissions())", "{ let _ = meta; Ok(()) }"),
     "K12 a path too long to open counts as free": (B, "Err(err) => return Err(SaveError::BeforeReplace(err)),\n            },\n        } &&", "Err(_) => true,\n            },\n        } &&"),
     "K13 a folder that is gone is reported as a disk error": (B, "Some(_) => SaveError::Changed,\n            None =>", "Some(_) => SaveError::BeforeReplace(err),\n            None =>"),
-    "K14 no copy of an unreadable file is kept": (P, "kept = Some(preserve_unreadable(directory, old.bytes())?);", "let _ = (old, preserve_unreadable);"),
+    "K14 no copy of an unreadable file is kept": (P, "kept = Some(directory.join(preserve_unreadable(folder, old.bytes())?));", "let _ = (old, folder, preserve_unreadable);"),
     "K15 Save As takes whatever is there at the time (the first gap)": (P, "        match found {\n            Found::Nothing => in_folder(", "        let found = Found::look(directory).unwrap_or(found);\n        match found {\n            Found::Nothing => in_folder("),
     "K16 a folder is removed while another program saves in it": (S, "if !err.busy() {", "if true {"),
     "K17 the lock is released before the rename": (B, "        super::hooks::run_before_rename();", "        { let _ = directory.unlock(); super::hooks::run_before_rename() };"),
