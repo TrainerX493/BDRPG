@@ -225,36 +225,47 @@ fn a_file_is_created_without_help_from_the_file_system() {
     assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 0);
 }
 
-/// Another program saves into the empty folder during a save and swaps that folder away. It is
-/// swapped back while the last check runs, after that has looked at the path. The file was in the
-/// locked folder all along, so the check finds it, even where the rename can't refuse it.
+/// Another program saves into the empty folder during a save, or puts a link to nothing there, and
+/// swaps that folder away. It is swapped back while the last check runs, after that has looked at
+/// the path. The file was in the locked folder all along, so the check finds it, even where the
+/// rename can't refuse it.
 #[cfg(target_os = "linux")]
 #[test]
 fn a_folder_swapped_away_and_back_hides_no_file() {
     use binding::hooks::{before_look_in_folder, before_prepare, fail_create};
-    let dir = TestDir::new();
-    let [folder, other, spare] = ["project", "other", "spare"].map(|name| dir.0.join(name));
-    fs::create_dir(&folder).unwrap();
-    fs::create_dir(&other).unwrap();
-    let path = folder.join("project.json");
-    let swap = move || {
-        fs::rename(&folder, &spare).unwrap();
-        fs::rename(&other, &folder).unwrap();
-        fs::rename(&spare, &other).unwrap();
-    };
-    before_prepare({
-        let path = path.clone();
-        move || {
-            fs::write(path, b"outside").unwrap();
-            swap();
-            before_look_in_folder(swap);
+    for link in [false, true] {
+        let dir = TestDir::new();
+        let [folder, other, spare] = ["project", "other", "spare"].map(|name| dir.0.join(name));
+        fs::create_dir(&folder).unwrap();
+        fs::create_dir(&other).unwrap();
+        let path = folder.join("project.json");
+        let swap = move || {
+            fs::rename(&folder, &spare).unwrap();
+            fs::rename(&other, &folder).unwrap();
+            fs::rename(&spare, &other).unwrap();
+        };
+        before_prepare({
+            let path = path.clone();
+            move || {
+                if link {
+                    std::os::unix::fs::symlink("nothing", path).unwrap();
+                } else {
+                    fs::write(path, b"outside").unwrap();
+                }
+                swap();
+                before_look_in_folder(swap);
+            }
+        });
+        fail_create(Some(libc::EINVAL));
+        let refused = replace(path.parent().unwrap(), None, |_| Ok(b"new".into()));
+        fail_create(None);
+        assert!(matches!(refused, Err(SaveError::Changed)), "link: {link}");
+        if link {
+            assert_eq!(fs::read_link(path).unwrap(), Path::new("nothing"));
+        } else {
+            assert_eq!(fs::read(path).unwrap(), b"outside");
         }
-    });
-    fail_create(Some(libc::EINVAL));
-    let refused = replace(path.parent().unwrap(), None, |_| Ok(b"new".into()));
-    fail_create(None);
-    assert!(matches!(refused, Err(SaveError::Changed)));
-    assert_eq!(fs::read(path).unwrap(), b"outside");
+    }
 }
 
 /// The new file is whole on the disk before it takes the name, and the name is synced after.
