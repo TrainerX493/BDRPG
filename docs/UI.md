@@ -165,7 +165,7 @@ Click **×** on an inactive tab to close the tab without deleting the map. Closi
 
 The + button adds a map. Right-click a map to open, rename or delete it, or to add one. Adding, renaming and deleting maps are not undo steps: they reach the project file when you save. A project keeps at least one map, and a deleted map's ID is never reused.
 
-The status bar shows the open map, its revision, whether the project has unsaved changes and whether a preview could start from the map's start floor and, after a refused Reload, why Preview kept the earlier map. When the bar is crowded, that reason shortens first. If there’s very little room, keeping part of the reason visible can also shorten the start verdict. Hover the reason to read it whole, with the way out. Undoing a paint made since the last save still shows unsaved changes, because the painted floor's ID stays used and saving would record that.
+The status bar shows the open map, its revision, whether the project has unsaved changes and whether a preview could start from the map's start floor and, after a refused Reload, why Preview kept the earlier map. A message about your last action, such as a save, comes last; hover it to read it whole when it's cut. When the bar is crowded, the Reload reason shortens first. If there’s very little room, keeping part of the reason visible can also shorten the start verdict. Hover the Reload reason to read it whole, with the way out. Undoing a paint made since the last save still shows unsaved changes, because the painted floor's ID stays used and saving would record that.
 
 ### Compare two maps
 
