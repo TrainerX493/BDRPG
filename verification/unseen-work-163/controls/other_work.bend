@@ -14,6 +14,8 @@ def wrong(rule: L.SavedRight(history(), 1n, 1n, 1n, M.Manifest{101n, M.Project{0
   (work, _) = rest
   R.contents_differ(M.Project{0n}, M.Project{11n}, {==}, work)
 
+def shown() -> {L.showed(M.Go{1n, 101n}, history()) == M.Saved{1n, M.Version{1n, M.Manifest{101n, M.Project{0n}}}} : M.Screen}:
+  {==}
+
 def refuted(claim: R.Law1()) -> Empty:
-  step = {M.Go{1n, 101n} : M.Step}
-  wrong(claim(history())(step)(1n))
+  wrong(R.saved(claim, history(), 1n, 101n, 1n, 1n, M.Manifest{101n, M.Project{0n}}, shown()))

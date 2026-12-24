@@ -15,6 +15,12 @@ def refused() -> List<&2, M.Step>:
 def held() -> M.Held:
   M.Held{1n, R.opened(), M.Project{12n}}
 
+def idle() -> R.Idle(refused(), 2n, held()):
+  {==}
+
+def stopped() -> R.Stopped(refused(), 2n):
+  {==}
+
 def none(+steps: Nat, went: L.Went(L.goes_on(steps, 2n, 102n, M.Choose{2n, M.Save{}} <> crashed()), 2n, 1n, Some{M.Project{12n}})) ->
     Empty:
   match steps:
@@ -23,7 +29,7 @@ def none(+steps: Nat, went: L.Went(L.goes_on(steps, 2n, 102n, M.Choose{2n, M.Sav
     case 1n:
       R.not_saved(M.Saving{}, 1n, {==}, R.says(R.saves(crashed(), 2n, M.Save{}, 1n, 102n), 2n, 1n, Some{M.Project{12n}}, went))
     case 2n+more:
-      R.never_saves_after(more, refused(), held(), 2n, 102n, 1n, Some{M.Project{12n}}, {==}, {==},
+      R.never_saves_after(more, refused(), held(), 2n, 102n, 1n, Some{M.Project{12n}}, idle(), stopped(),
         R.twice_later(more, 2n, 102n, M.Choose{2n, M.Save{}} <> crashed(), 1n, Some{M.Project{12n}}, went))
 
 def quiet(+x: Nat) -> {L.saving(L.screen(crashed(), x)) == False{} : Bool}:
@@ -34,5 +40,12 @@ def exhausted(steps: Exists(Nat, n =>
   (+n, went) = steps
   none(n, went)
 
+def wanted() -> {L.aim(M.run(crashed()), L.screen(crashed(), 2n), M.Save{}, L.project(crashed(), 2n)) ==
+    Some{L.Goal{1n, Some{R.opened()}}} : Maybe<&2, L.Goal>}:
+  {==}
+
+def there() -> {M.look(M.run(crashed()), 1n) == Some{R.opened()} : Maybe<&2, M.Version>}:
+  {==}
+
 def refuted(claim: R.Law2()) -> Empty:
-  exhausted(claim(crashed())(2n)(M.Save{})(102n)(1n)(Some{R.opened()})(x => quiet(x))({==})({==}))
+  exhausted(claim(crashed())(2n)(M.Save{})(102n)(1n)(Some{R.opened()})(x => quiet(x))(wanted())(there()))

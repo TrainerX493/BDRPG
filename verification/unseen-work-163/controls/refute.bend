@@ -61,6 +61,22 @@ def contents_differ(+a: M.Content, +b: M.Content, no: {M.same_content(a, b) == F
       F.True_(M.same_content(a, _));
     F.content_refl(a))
 
+# What the first law says about a step that says Saved. Going there through a history that isn't
+# written out keeps the kernel from unfolding it over and over.
+def saved(claim: Law1(), +history: List<&2, M.Step>, +e: Nat, +id: Nat, -path: Nat, +f: Nat, -file: M.Manifest,
+    shown: {L.showed(M.Go{e, id}, history) == M.Saved{path, M.Version{f, file}} : M.Screen}) ->
+    L.SavedRight(history, e, path, f, file, M.folder(M.run(M.Go{e, id} <> history), f)):
+  %F.eq_refl(f) : L.Choice(_, L.SavedRight(history, e, path, f, file, M.folder(M.run(M.Go{e, id} <> history), f)),
+      L.Untouched(history, f, M.folder(M.run(M.Go{e, id} <> history), f)))
+  %shown : L.Rule(_, history, e, f, M.folder(M.run(M.Go{e, id} <> history), f))
+  claim(history)(M.Go{e, id})(f)
+
+def met(-history: List<&2, M.Step>, -e: Nat, -path: Nat, -f: Nat, -file: M.Manifest, -now: M.Folder,
+    rule: L.SavedRight(history, e, path, f, file, now)) -> L.MetOne(L.goals(L.press(history, e), e), history, e, path, f, now):
+  (_, rest) = rule
+  (_, met) = rest
+  met
+
 # A save that replaced `old`, which is no goal of it, though nobody outside had touched the file.
 def no_goal(goals: List<&2, L.Goal>, +old: M.Version) -> Bool:
   match goals:
@@ -112,13 +128,17 @@ def not_met(goals: List<&2, L.Goal>, -history: List<&2, M.Step>, -e: Nat, -path:
       not_met(rest, history, e, path, f, now, old, is_old,
         F.second(Bool.not(M.same_found(Some{old}, version)), no_goal(rest, old), differ), calm, later)
 
-def unseen(+history: List<&2, M.Step>, +e: Nat, -path: Nat, -f: Nat, -file: M.Manifest, -now: M.Folder, +old: M.Version,
+def Never_agreed(-history: List<&2, M.Step>, -e: Nat, -old: M.Version) -> Data:
+  F.True_(no_goal(L.goals(L.press(history, e), e), old))
+
+def unseen(claim: Law1(), +history: List<&2, M.Step>, +e: Nat, +id: Nat, -path: Nat, +f: Nat, -file: M.Manifest,
+    +old: M.Version, shown: {L.showed(M.Go{e, id}, history) == M.Saved{path, M.Version{f, file}} : M.Screen},
     is_old: {M.inside(M.run(history), f) == Some{old} : Maybe<&2, M.Version>},
-    differ: F.True_(no_goal(L.goals(L.press(history, e), e), old)), calm: {L.meddled(history, e, f) == False{} : Bool},
-    rule: L.SavedRight(history, e, path, f, file, now)) -> Empty:
-  (_, rest) = rule
-  (_, met) = rest
-  not_met(L.goals(L.press(history, e), e), history, e, path, f, now, old, is_old, differ, calm, met)
+    differ: Never_agreed(history, e, old),
+    calm: {L.meddled(history, e, f) == False{} : Bool}) -> Empty:
+  not_met(L.goals(L.press(history, e), e), history, e, path, f, M.folder(M.run(M.Go{e, id} <> history), f), old, is_old,
+    differ, calm,
+    met(history, e, path, f, file, M.folder(M.run(M.Go{e, id} <> history), f), saved(claim, history, e, id, path, f, file, shown)))
 
 # A save that replaced an unreadable file, which was a goal of it, without a copy of its bytes.
 def holds(+content: M.Content, copies: List<&2, M.Content>) -> Bool:
@@ -186,17 +206,17 @@ def uncopied_goal(-history: List<&2, M.Step>, +now: M.Folder,
     case Inr{Inr{none}}:
       none
 
-def uncopied(-history: List<&2, M.Step>, -file: M.Manifest, +now: M.Folder,
+def uncopied(claim: Law1(), +history: List<&2, M.Step>, -file: M.Manifest,
+    shown: {L.showed(M.Go{1n, 101n}, history) == M.Saved{3n, M.Version{3n, file}} : M.Screen},
     is_old: {M.inside(M.run(history), 3n) == Some{damaged()} : Maybe<&2, M.Version>},
     calm: {L.meddled(history, 1n, 3n) == False{} : Bool},
-    no: {holds(M.Damaged{7n}, M.kept_of(now)) == False{} : Bool},
-    goals: {L.goals(L.press(history, 1n), 1n) == [L.Goal{3n, Some{damaged()}}, L.Goal{1n, Some{opened()}}] : List<&2, L.Goal>},
-    rule: L.SavedRight(history, 1n, 3n, 3n, file, now)) -> Empty:
-  (_, rest) = rule
-  (_, met) = rest
-  uncopied_goal(history, now, is_old, calm, no,
-    %goals : L.MetOne(_, history, 1n, 3n, 3n, now);
-    met)
+    no: {holds(M.Damaged{7n}, M.kept_of(M.folder(M.run(M.Go{1n, 101n} <> history), 3n))) == False{} : Bool},
+    goals: {L.goals(L.press(history, 1n), 1n) == [L.Goal{3n, Some{damaged()}}, L.Goal{1n, Some{opened()}}] : List<&2, L.Goal>}) ->
+    Empty:
+  uncopied_goal(history, M.folder(M.run(M.Go{1n, 101n} <> history), 3n), is_old, calm, no,
+    %goals : L.MetOne(_, history, 1n, 3n, 3n, M.folder(M.run(M.Go{1n, 101n} <> history), 3n));
+    met(history, 1n, 3n, 3n, file, M.folder(M.run(M.Go{1n, 101n} <> history), 3n),
+      saved(claim, history, 1n, 101n, 3n, 3n, file, shown)))
 
 # LAW 2. An editor that isn't saving and is left alone never says Saved.
 
