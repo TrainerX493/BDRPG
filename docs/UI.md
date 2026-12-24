@@ -153,7 +153,7 @@ A new project starts with one empty map in a folder that doesn't already hold a 
 
 If Save or Save As writes the project but the system can't confirm that it reached the disk, a pop-up says so and the status bar keeps the warning. When the save was for quitting, creating or opening a project, the pop-up offers to carry on (**Quit**, **Create project** or **Open project**) or to stay. Staying, Esc or a click outside keeps the current project open.
 
-If Save As would replace a project file that can't be read, the editor names the problem and replaces nothing. Keep a copy and save copies the unreadable file to `project.unreadable-1.json` (or the next free number) and then saves.
+If Save As would replace a project file that can't be read, the editor names the problem and replaces nothing. Keep a copy and save copies the unreadable file to `project.unreadable-1.json` (or the next free number) and then saves. The status bar names the copy, and so does the pop-up if the system can't confirm the save.
 
 The Map List shows each map's ID and name, with the active map in amber. Click a map once to see its details without leaving your current map. Double-click it or press Enter on its row to open it.
 
@@ -165,7 +165,7 @@ Click **×** on an inactive tab to close the tab without deleting the map. Closi
 
 The + button adds a map. Right-click a map to open, rename or delete it, or to add one. Adding, renaming and deleting maps are not undo steps: they reach the project file when you save. A project keeps at least one map, and a deleted map's ID is never reused.
 
-The status bar shows the open map, its revision, whether the project has unsaved changes and whether a preview could start from the map's start floor and, after a refused Reload, why Preview kept the earlier map. When the bar is crowded, that reason shortens first. If there’s very little room, keeping part of the reason visible can also shorten the start verdict. Hover the reason to read it whole, with the way out. Undoing a paint made since the last save still shows unsaved changes, because the painted floor's ID stays used and saving would record that.
+The status bar shows the open map, its revision, whether the project has unsaved changes and whether a preview could start from the map's start floor and, after a refused Reload, why Preview kept the earlier map. A message about your last action, such as a save, comes last; hover it to read it whole when it's cut. When the bar is crowded, the Reload reason shortens first. If there’s very little room, keeping part of the reason visible can also shorten the start verdict. Hover the Reload reason to read it whole, with the way out. Undoing a paint made since the last save still shows unsaved changes, because the painted floor's ID stays used and saving would record that.
 
 ### Compare two maps
 
