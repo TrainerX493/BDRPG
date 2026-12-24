@@ -1,11 +1,13 @@
-{"ms": 1993600, "event": "capture", "name": "0-start", "sha256": "0fde259681b8d908a4e16c9c7de8c81f49110f95fddb50bf76be4a11d6d1aaf0"}
-{"ms": 1993614, "event": "move", "at": [528, 434]}
-{"ms": 1994924, "event": "capture", "name": "hover", "sha256": "fcef0c4fc5ce50dc247015a55ce8ed034c956c8126082a483f1bf91c01278283"}
-{"ms": 1994924, "event": "click", "at": [528, 434], "button": "left"}
-{"ms": 1995594, "event": "move", "at": [683, 10]}
-{"ms": 1996980, "event": "capture", "name": "two-could-move", "sha256": "f2e4bc6c5610f680098dcfaeb2d7b9f62c4f6ed50e2a9e4e95dd80cbd31c49bb"}
-{"ms": 1996980, "event": "key", "key": "Ctrl+S"}
-{"ms": 1998359, "event": "click", "at": [612, 434], "button": "left"}
-{"ms": 1998863, "event": "move", "at": [683, 10]}
-{"ms": 2000196, "event": "capture", "name": "side-taken", "sha256": "0e76828fabc67e2c26135724da93f8a017fa1e28ccf8f78a3c8649bb7cfb137d"}
-{"ms": 2000196, "event": "key", "key": "Ctrl+S"}
+{"ms": 3199208, "event": "capture", "name": "0-start", "sha256": "0fde259681b8d908a4e16c9c7de8c81f49110f95fddb50bf76be4a11d6d1aaf0"}
+{"ms": 3199214, "event": "move", "at": [528, 434]}
+{"ms": 3200611, "event": "capture", "name": "hover", "sha256": "fcef0c4fc5ce50dc247015a55ce8ed034c956c8126082a483f1bf91c01278283"}
+{"ms": 3200611, "event": "click", "at": [528, 434], "button": "left"}
+{"ms": 3201239, "event": "move", "at": [683, 10]}
+{"ms": 3202631, "event": "capture", "name": "two-could-move", "sha256": "f2e4bc6c5610f680098dcfaeb2d7b9f62c4f6ed50e2a9e4e95dd80cbd31c49bb"}
+{"ms": 3202631, "event": "key", "key": "Ctrl+S"}
+{"ms": 3203851, "event": "move", "at": [612, 434]}
+{"ms": 3205188, "event": "capture", "name": "hover-taken-side", "sha256": "d67f09f5f72b091cab0178d352391cb132bff4c8c9ecad4f24ca2f2b5853aaf9"}
+{"ms": 3205188, "event": "click", "at": [612, 434], "button": "left"}
+{"ms": 3205791, "event": "move", "at": [683, 10]}
+{"ms": 3207102, "event": "capture", "name": "side-taken", "sha256": "0e76828fabc67e2c26135724da93f8a017fa1e28ccf8f78a3c8649bb7cfb137d"}
+{"ms": 3207102, "event": "key", "key": "Ctrl+S"}
