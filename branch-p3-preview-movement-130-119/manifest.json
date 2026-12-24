@@ -1,0 +1,46 @@
+{
+  "title": "Walk, strafe and run in Preview",
+  "base": "533f1ee102af6ef7c04439da8d497510886a0e62",
+  "after": "0d462920b5053db55ffbe7ddd11699aa0c338819",
+  "createdAt": "2026-12-24T07:37:29.509460+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "strafe-right",
+      "name": "Strafe right",
+      "note": "At 1280\u00d7720, scale 1, E moves from #288 to #289 without turning.",
+      "before": "before/strafe-right.png",
+      "after": "after/strafe-right.png",
+      "beforeSHA256": "7577a32f5b71b8e4e14fd5b8572aee59b1e57d7d97053186a7b6e162d7e84616",
+      "afterSHA256": "d715443ad3ec4afcfd8fc56e6d83fc85f7808efeab365b7fc5b2026177fa32ae",
+      "identical": false,
+      "changedPercent": 4.52,
+      "diff": "diff/strafe-right.png"
+    },
+    {
+      "id": "preview-at-scale-1-5",
+      "name": "Preview at scale 1.5",
+      "note": "At 1366\u00d7768, the dock shows movement, strafing, turning and Shift at Start #288.",
+      "before": "before/preview-at-scale-1-5.png",
+      "after": "after/preview-at-scale-1-5.png",
+      "beforeSHA256": "2c0b7a9b9e7e3172f12f07367c2c42b70730b3a11a3579f611a15b65b58976f7",
+      "afterSHA256": "eb50d7af2f3e9d2cc4a8db91ed1a02067b8c7b3439b75627226436ef4c80e761",
+      "identical": false,
+      "changedPercent": 0.23,
+      "diff": "diff/preview-at-scale-1-5.png"
+    },
+    {
+      "id": "shortcuts",
+      "name": "Shortcuts",
+      "note": "At 1280\u00d7720, scale 1, the movement keys and runs can be changed independently. Shift+Q returned to #288.",
+      "before": "before/shortcuts.png",
+      "after": "after/shortcuts.png",
+      "beforeSHA256": "2f1f626a1a70cb16de20145a9a323c8ec9ae6170a886807d462cf760308116bc",
+      "afterSHA256": "8e5e050635eb2ae3515296d4e718b4bad3c67cca0c2828b91d6f457d3490eec4",
+      "identical": false,
+      "changedPercent": 14.03,
+      "diff": "diff/shortcuts.png"
+    }
+  ]
+}
