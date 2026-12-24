@@ -325,6 +325,59 @@ fn a_change_while_the_new_file_is_synced_is_noticed() {
     }
 }
 
+/// The rename is done by then, so the save worked, and it says what the disk may not have yet.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_save_whose_folder_does_not_sync_worked_and_says_so() {
+    use binding::hooks::on_sync;
+    for old in [None, Some("old")] {
+        let dir = TestDir::new();
+        let path = dir.0.join("project.json");
+        let expected = old.map(|bytes| {
+            fs::write(&path, bytes).unwrap();
+            Baseline::read(&dir.0, || Ok((File::open(&path)?, bytes.into()))).unwrap()
+        });
+        on_sync(|file| match file.metadata()?.is_dir() {
+            true => Err(io::Error::from_raw_os_error(libc::EIO)),
+            false => Ok(()),
+        });
+        let saved = replace(&dir.0, expected.as_ref(), |_| Ok(b"new".into()));
+        on_sync(|_| Ok(()));
+        let (_, unsynced) = saved.unwrap();
+        assert_eq!(unsynced.unwrap().raw_os_error(), Some(libc::EIO));
+        assert_eq!(fs::read(&path).unwrap(), b"new");
+    }
+}
+
+/// A save that first moved the old file aside, or deleted it, would leave no project if it ended
+/// there. The system tells which files in the folder were moved away, deleted or written.
+#[cfg(target_os = "linux")]
+#[test]
+fn the_old_file_stays_in_place_until_the_rename() {
+    use std::io::Read;
+    use std::os::fd::FromRawFd;
+    let dir = TestDir::new();
+    let path = dir.0.join("project.json");
+    fs::write(&path, b"old").unwrap();
+    let old = Baseline::read(&dir.0, || Ok((File::open(&path)?, b"old".into()))).unwrap();
+    let folder = std::ffi::CString::new(dir.0.to_str().unwrap()).unwrap();
+    let away = libc::IN_MOVED_FROM | libc::IN_DELETE | libc::IN_MODIFY;
+    // SAFETY: the name lives through the call, and nothing else owns the new FD.
+    let mut events = unsafe {
+        let fd = libc::inotify_init1(libc::IN_CLOEXEC | libc::IN_NONBLOCK);
+        assert!(fd >= 0, "{}", io::Error::last_os_error());
+        let watched = libc::inotify_add_watch(fd, folder.as_ptr(), away);
+        assert!(watched >= 0, "{}", io::Error::last_os_error());
+        File::from_raw_fd(fd)
+    };
+    replace(&dir.0, Some(&old), |_| Ok(b"new".into())).unwrap();
+    let mut told = [0; 4096];
+    let len = events.read(&mut told).unwrap();
+    let names = String::from_utf8_lossy(&told[..len]);
+    assert!(names.contains(".bdrpg-save-"), "{names:?}");
+    assert!(!names.contains("project.json"), "{names:?}");
+}
+
 /// The copy of an unreadable file must be on the disk before that file is replaced.
 #[cfg(target_os = "linux")]
 #[test]

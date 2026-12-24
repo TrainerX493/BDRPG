@@ -128,9 +128,12 @@ fn refusing(calls: &[libc::c_long], error: i32, save: Save) {
                 len: filter.len() as u16,
                 filter: filter.as_mut_ptr(),
             };
+            // `prctl` reads every number after the first as this type.
+            let [no, yes, by_filter]: [libc::c_ulong; 3] = [0, 1, libc::SECCOMP_MODE_FILTER.into()];
             // Without this, only root may set a filter.
-            assert_eq!(libc::prctl(libc::PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0), 0);
-            let set = libc::prctl(libc::PR_SET_SECCOMP, libc::SECCOMP_MODE_FILTER, &filter);
+            let set = libc::prctl(libc::PR_SET_NO_NEW_PRIVS, yes, no, no, no);
+            assert_eq!(set, 0, "{}", io::Error::last_os_error());
+            let set = libc::prctl(libc::PR_SET_SECCOMP, by_filter, &filter);
             assert_eq!(set, 0, "{}", io::Error::last_os_error());
         }
         save();
@@ -176,6 +179,13 @@ fn a_full_disk_changes_nothing() {
 }
 
 #[test]
+fn a_disk_with_no_room_at_all_changes_nothing() {
+    a_failed_save_changes_nothing(libc::ENOSPC, false, |save| {
+        refusing(&[libc::SYS_write], libc::ENOSPC, save)
+    });
+}
+
+#[test]
 fn a_new_file_that_does_not_sync_changes_nothing() {
     a_failed_save_changes_nothing(libc::EIO, false, |save| {
         refusing(&[libc::SYS_fsync], libc::EIO, save)
@@ -192,7 +202,10 @@ fn a_rename_that_fails_changes_nothing() {
 
 #[test]
 fn a_lock_that_the_system_cannot_give_changes_nothing() {
-    a_failed_save_changes_nothing(libc::ENOLCK, false, |save| {
-        refusing(&[libc::SYS_flock], libc::ENOLCK, save)
-    });
+    // The second is what a file system without locks says.
+    for error in [libc::ENOLCK, libc::EOPNOTSUPP] {
+        a_failed_save_changes_nothing(error, false, |save| {
+            refusing(&[libc::SYS_flock], error, save)
+        });
+    }
 }
