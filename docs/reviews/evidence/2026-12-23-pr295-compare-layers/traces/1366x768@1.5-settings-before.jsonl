@@ -1,0 +1,9 @@
+{"ms": 3270858, "event": "capture", "name": "0-start", "sha256": "d9a0a6f48dce018b1d2d83d9deb8aa6e221d5d837aeda356c1631b1ec74dc240"}
+{"ms": 3270871, "event": "move", "at": [683, 10]}
+{"ms": 3272325, "event": "capture", "name": "start", "sha256": "bc189681595df76436d6b60c2cbda4c6cb1b9d71a4238898f138b24bbeeeed5b"}
+{"ms": 3272353, "event": "click", "at": [558, 218], "button": "left"}
+{"ms": 3274153, "event": "capture", "name": "open", "sha256": "8391c22cf9e6ee3f67a42e5ccdc12bbd54f82e89428bb78797ddc645f6129c65"}
+{"ms": 3274173, "event": "click", "at": [546, 440], "button": "left"}
+{"ms": 3275807, "event": "capture", "name": "band", "sha256": "e70bf3a28184173363a5b49d849ffabb69ba42e78eb08c1303444ad1971e630c"}
+{"ms": 3275829, "event": "move", "at": [683, 10]}
+{"ms": 3277236, "event": "capture", "name": "end", "sha256": "0a2f6c1ae759e9f7aec723889002e845148e3fac358204cad3dbd4cb3de214b5"}

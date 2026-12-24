@@ -96,7 +96,6 @@ fn boundaries(map: &Dungeon) -> BTreeMap<Edge, Boundary> {
         .collect()
 }
 
-/// All the initial floors have whole stored levels so the fresh v2 source is readable.
 /// A at 0.20 has three sole sides and one shared side; the other same-column floor
 /// at 1.10 is farther than 0.70 from the target 0.30.
 fn fixture(target_wall: bool) -> Dungeon {
@@ -178,7 +177,6 @@ fn assert_stable_references(old: &Dungeon, new: &Dungeon) {
     assert_eq!(old.transitions(), new.transitions());
     assert_eq!(old.dimensions(), new.dimensions());
     assert_eq!(old.exterior_walls(), new.exterior_walls());
-    assert_eq!(old.stair_runs(), new.stair_runs());
     assert_eq!(old.layout(), new.layout());
     assert_eq!(
         new.layout()
@@ -449,26 +447,14 @@ fn different_source_levels_cannot_carry_two_boundary_ids_to_one_destination() {
 }
 
 #[test]
-fn grouped_kernel_move_preserves_final_stair_validation_and_checks_its_own_destinations() {
-    let stair = TransitionId(1);
+fn grouped_kernel_move_checks_its_own_destinations() {
     let map = Dungeon::default()
         .edited(&[
             Edit::Paint(A, cell(0, 0, 0)),
             Edit::Paint(B, cell(1, 0, 30)),
-            Edit::AddTransition(Transition {
-                id: stair,
-                from: A,
-                to: B,
-                kind: TransitionKind::Stair,
-            }),
-            Edit::SetStairRun(stair, true),
             Edit::SetBoundary(A, Side::North, boundary(1, BoundaryKind::Wall)),
         ])
         .unwrap();
-    assert_eq!(
-        map.edited(&[Edit::MoveFloorElevations(vec![A], elevation(30))]),
-        Err(EditError::InvalidStair(stair))
-    );
     assert_eq!(
         map.edited(&[Edit::MoveFloorElevations(vec![A, A], elevation(20))]),
         Err(EditError::DuplicateNode(A))
@@ -495,27 +481,24 @@ fn grouped_kernel_move_preserves_final_stair_validation_and_checks_its_own_desti
     assert_eq!(map.boundaries().len(), 1);
 }
 
-#[cfg(target_os = "linux")]
 #[test]
-fn moved_ids_and_clear_gap_survive_copy_and_reopen() {
+fn moved_ids_and_clear_gap_survive_save_and_reopen() {
     let dir = TestDir::new();
     let mut editor = dir.open(fixture(false));
-    let old_file = std::fs::read(dir.0.join("project.json")).unwrap();
     assert!(editor.set_smooth_uphill(A, true).unwrap());
     assert!(paint(&mut editor, 0, 0, 30).unwrap());
     let moved = editor.map().dungeon().clone();
-    let copy = dir.0.join("new-copy");
-    editor.create_copy(&copy).unwrap();
-    assert_eq!(std::fs::read(dir.0.join("project.json")).unwrap(), old_file);
-    let mut reopened = Session::open(&copy, None).unwrap();
+    editor.save().unwrap();
+    let mut reopened = Session::open(&dir.0, None).unwrap();
     assert_eq!(reopened.map().dungeon(), &moved);
     assert_eq!(
         boundaries(reopened.map().dungeon()),
         expected_transferred_sides(false)
     );
+    // A second move of the reopened floor saves again under the same IDs.
     assert!(paint(&mut reopened, 0, 0, 35).unwrap());
     let saved = reopened.map().dungeon().clone();
-    reopened.save_inside_copy().unwrap();
-    assert_eq!(Session::open(&copy, None).unwrap().map().dungeon(), &saved);
-    assert_eq!(std::fs::read(dir.0.join("project.json")).unwrap(), old_file);
+    assert_eq!(saved.at(cell(0, 0, 35)), Some(A));
+    reopened.save().unwrap();
+    assert_eq!(Session::open(&dir.0, None).unwrap().map().dungeon(), &saved);
 }

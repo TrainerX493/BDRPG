@@ -53,8 +53,8 @@ archive_route='Start at 1
 5 -> 1 via Transition(Portal)
 Exits from 1: [2]'
 
-# Current Culvert: under the bridge at 35, up the ramp via 157, then over at 135.
-# The current tour is fixtures/bridge-current-tour.json; the old tour stays historical.
+# Culvert Crossing: under the bridge at 35, up the ramp via 157, then over at 135.
+# fixtures/bridge-tour.json walks the same way.
 bridge_steps=(32 33 34 35 36 37 38 39 157 119 118 117 116 115 125 135 145 155)
 
 walk_routes() {
@@ -150,19 +150,19 @@ maps = {entry["name"]: entry["records"] for entry in project["maps"]}
 def add_floor(records, node, cell):
     if all(existing != node for existing, _ in records["floors"]):
         records["floors"].append([node, cell])
-        allocations = records["spatial"]["allocations"]
+        allocations = records["allocations"]
         allocations["nodes"] = max(allocations["nodes"], node)
 
 
 records = maps["Cardinal"]
-add_floor(records, 99, {"x": -1, "z": 0, "level": 7})
-records["start"] = None if start_one == "none" else 10
+add_floor(records, 99, {"x": -1, "z": 0, "level_tenths": 70})
+records["start"] = None if start_one == "none" else {"floor": 10, "facing": "north"}
 records = maps["Archive"]
 for entry in records["boundaries"]:
     if entry["boundary"]["kind"] == "door":
         entry["boundary"]["kind"] = "wall"
-add_floor(records, 6, {"x": 9, "z": 9, "level": 0})
-records["start"] = 5
+add_floor(records, 6, {"x": 9, "z": 9, "level_tenths": 0})
+records["start"] = {"floor": 5, "facing": "north"}
 with open(path, "w") as f:
     json.dump(project, f)
 PY
@@ -234,6 +234,21 @@ ROOTS
     sha256sum --strict --check connection-proofs.sha256
 )
 
+# HS1 (#162). The first two are the exact files the owner signed. A change to them needs a
+# new signature, and a changed model needs new answers in walks.txt (see the package README).
+check_highest_support() (
+    cd verification/highest-support-162 || exit 1
+    sha256sum --strict --check - <<'ROOTS' || exit 1
+b41f26d06c0756e59116de5f313312d91a4cc3074bf7465f417a421c72da9a3e  statements.bend
+ac5f12737b9bccb926316371473c5e73a73e3f3dcf99b69478c7e6f5d78ce353  subject.bend
+27accc5a6fd4edc3320670fb8202dd927a46d3e08dce7bbc478d9f6533695cff  SOURCES.sha256
+ROOTS
+    # Exactly these regular files, no links.
+    diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
+        <(find . ! -type d ! -path ./README.md ! -path ./SOURCES.sha256 -printf '%y %P\n' | sort) || exit 1
+    sha256sum --strict --check SOURCES.sha256
+)
+
 step "Bend connection definitions" check_connection_definitions
 step "Bend connection proof sources" check_connection_proofs
 step "Bend diagnostic identity proof sources" python3 -IB tools/check-bend-law.py \
@@ -264,12 +279,14 @@ step "Bend ordinary reciprocity proof sources" python3 -IB tools/check-ordinary-
     023458602f9e1eacc91771f4c951fadb61f545016b63a47ba104ae3d63dcc79c
 step "Bend abstract first-contact visit-order proof sources" python3 -IB tools/check-first-contact-visit-order-162-sources.py \
     56941676a9205d2bdb8a2b270b6da242a37c708e26fd2a71cb58a46f0009f064
+step "Bend highest support proof sources" check_highest_support
 step "rustfmt" cargo fmt --all -- --check
 step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings
 step "tests (debug)" env RUSTFLAGS="-D warnings" cargo test --workspace --locked --offline
 step "tests (release)" env RUSTFLAGS="-D warnings" cargo test --workspace --locked --offline --release
 step "mutation report" python3 -IB tests/mutants-report.py
+step "native check reports" python3 -IB tests/native-check.py
 step "workshop build" python3 editor/build.py
 step "workshop tests" node tests/workshop.mjs
 step "workshop UI tests" node tests/workshop-ui.mjs

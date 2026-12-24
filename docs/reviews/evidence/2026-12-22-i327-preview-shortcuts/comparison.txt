@@ -1,0 +1,28 @@
+1280x720 at 1: button and key end on the same window, pixel for pixel, in 10 of 10 steps
+1280x720 at 1: before and after match outside the control rows in 10 of 10 steps
+  before, stopped: Space does nothing, shift-Space does nothing, slash does nothing, R does nothing
+  after, stopped: Space acts, shift-Space acts, slash does nothing, R does nothing
+  before, playing: Space does nothing, shift-Space does nothing, slash does nothing, R does nothing
+  after, playing: Space acts, shift-Space does nothing, slash does nothing, R does nothing
+1280x720 at 1.5: button and key end on the same window, pixel for pixel, in 10 of 10 steps
+1280x720 at 1.5: before and after match outside the control rows in 10 of 10 steps
+  before, stopped: Space does nothing, shift-Space does nothing, slash does nothing, R does nothing
+  after, stopped: Space acts, shift-Space acts, slash does nothing, R does nothing
+  before, playing: Space does nothing, shift-Space does nothing, slash does nothing, R does nothing
+  after, playing: Space acts, shift-Space does nothing, slash does nothing, R does nothing
+1366x768 at 1: button and key end on the same window, pixel for pixel, in 10 of 10 steps
+1366x768 at 1: before and after match outside the control rows in 10 of 10 steps
+  before, stopped: Space does nothing, shift-Space does nothing, slash does nothing, R does nothing
+  after, stopped: Space acts, shift-Space acts, slash does nothing, R does nothing
+  before, playing: Space does nothing, shift-Space does nothing, slash does nothing, R does nothing
+  after, playing: Space acts, shift-Space does nothing, slash does nothing, R does nothing
+1366x768 at 1.5: button and key end on the same window, pixel for pixel, in 10 of 10 steps
+1366x768 at 1.5: before and after match outside the control rows in 10 of 10 steps
+  before, stopped: Space does nothing, shift-Space does nothing, slash does nothing, R does nothing
+  after, stopped: Space acts, shift-Space acts, slash does nothing, R does nothing
+  before, playing: Space does nothing, shift-Space does nothing, slash does nothing, R does nothing
+  after, playing: Space acts, shift-Space does nothing, slash does nothing, R does nothing
+paint, pan and zoom, 1-painted.png matches outside the control rows
+paint, pan and zoom, 2-panned.png matches outside the control rows
+paint, pan and zoom, 3-zoomed.png matches outside the control rows
+mismatches: 0

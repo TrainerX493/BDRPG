@@ -3,8 +3,7 @@
 //!
 //! Every move is decided by `Preview::try_follow`, the rule `walk` uses, with runtime
 //! permission granted: a link counts only if it starts where the player stands and its
-//! traversal is neither blocked nor an abstract stair. Links are directed, so a portal or
-//! a one-way stair adds a way out without a way back.
+//! traversal is not blocked. Links are directed, so a portal adds a way out without a way back.
 //!
 //! The search keys on the Tile Space alone. That is exact only while a move's verdict depends
 //! on where the player stands and nothing else, as it does today. Once links depend on state

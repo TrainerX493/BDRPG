@@ -1,5 +1,5 @@
 //! Target regressions for #126's new ordinary adjacency policy (#162).
-//! These use the default map, not a changed legacy Stair riser dimension.
+//! These use the default map, not a changed step allowance.
 #![cfg(not(target_family = "wasm"))]
 
 use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
@@ -45,9 +45,8 @@ fn ordinary_painted_steps_and_ramps_walk_each_neighbor_both_ways() {
                 ])
                 .unwrap();
             assert!(dungeon.transitions().is_empty());
-            assert!(dungeon.stair_runs().is_empty());
             let map = dungeon.compile();
-            // Ordinary adjacency changed, not the actual supported-transfer or legacy riser limit.
+            // Ordinary adjacency changed, not the supported-transfer limit.
             assert_eq!(map.dimensions().step_mm, 250);
             let lower = dungeon.compile_with_ordinary_step_mm(250);
             assert_eq!(lower.dimensions(), map.dimensions());
@@ -217,7 +216,11 @@ fn authored_wall_on_either_face_is_preserved_and_removes_the_ordinary_link() {
             assert!(!map.boundaries()[0].blocks.is_empty());
             assert!(map.links().is_empty());
             assert!(map.ramps().is_empty());
-            assert!(map.step_risers().is_empty());
+            // The step's front still fills the gap below the wall (#313).
+            let [front] = map.step_risers() else {
+                panic!("one front");
+            };
+            assert_eq!((front.min, front.max), ([2., 0., 0.], [2., 1.75, 2.]));
             // One authored wall suppresses a duplicate Auto Wall on either face.
             for edge in [cell(0, 0).edge(Side::East), cell(1, 70).edge(Side::West)] {
                 assert!(!map.generated_walls().contains_key(&edge));

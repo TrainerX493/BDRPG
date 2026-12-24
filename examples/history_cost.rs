@@ -162,7 +162,7 @@ fn strokes(size: usize, map: &Dungeon) -> Vec<Vec<Edit>> {
         let wall = |column, kind| {
             Edit::SetBoundary(floor(column), Side::North, boundary(round, column, kind))
         };
-        let stair = TransitionId(transition0 + round as u64);
+        let portal = TransitionId(transition0 + round as u64);
         let surface = SurfaceId(surface0 + round as u64);
         let units = i64::from(map.layout().subdivisions());
         let row = (round * 2 + 1) as i64;
@@ -206,13 +206,13 @@ fn strokes(size: usize, map: &Dungeon) -> Vec<Vec<Edit>> {
             vec![
                 Edit::Paint(floor(WIDTH), cell(round, 0, 1)),
                 Edit::AddTransition(Transition {
-                    id: stair,
+                    id: portal,
                     from: floor(0),
                     to: floor(WIDTH),
-                    kind: TransitionKind::Stair,
+                    kind: TransitionKind::Portal,
                 }),
             ],
-            vec![Edit::SetStairRun(stair, true)],
+            vec![Edit::SetSmoothUphill(floor(0), true)],
             vec![Edit::Erase(floor(6)), Edit::Erase(floor(7))],
             vec![Edit::SetStart(Some(floor(0)))],
         ]);
@@ -256,7 +256,7 @@ impl Oracle {
         assert_eq!(map.floors(), expected.floors());
         assert_eq!(map.boundaries(), expected.boundaries());
         assert_eq!(map.transitions(), expected.transitions());
-        assert_eq!(map.stair_runs(), expected.stair_runs());
+        assert!(map.smooth_uphill_tiles().eq(expected.smooth_uphill_tiles()));
         assert_eq!(map.start(), expected.start());
         let (actual, expected) = (map.layout().records(), expected.layout().records());
         assert_eq!(actual.surfaces, expected.surfaces);

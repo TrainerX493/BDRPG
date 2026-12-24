@@ -1,10 +1,9 @@
-mod copy;
 pub(crate) mod wall_height;
 
 use crate::shortcuts::ShortcutDialog;
 use crate::Editor;
 use bdrpg::project::MapId;
-use bdrpg::storage::SaveError;
+use bdrpg::storage::{SaveError, SaveReport};
 use bevy::tasks::{IoTaskPool, Task};
 use bevy::window::RawHandleWrapper;
 use bevy_egui::egui::{self, Key, TextEdit};
@@ -18,7 +17,6 @@ use std::task::{Context, Poll, Wake, Waker};
 type FolderResult = Result<Option<PathBuf>, String>;
 
 pub enum Dialog {
-    CreateCopy(copy::NewCopy),
     /// A warning to read first. With a pending Quit, New or Open, it offers to carry on with it
     /// or stay in the editor.
     Warning {
@@ -43,8 +41,6 @@ pub enum Dialog {
     Recover {
         directory: PathBuf,
         problem: String,
-        then: Option<After>,
-        save_as: bool,
     },
     Delete(MapId),
     WallHeight(wall_height::Draft),
@@ -118,9 +114,6 @@ fn project_directory(editor: &Editor) -> PathBuf {
 
 pub fn ask_folder(editor: &mut Editor, purpose: Purpose) {
     editor.session.cancel_stroke();
-    if matches!(purpose, Purpose::SaveAs) && editor.session.needs_copy() {
-        return copy::ask(editor, None);
-    }
     editor.ask(Dialog::ChooseFolder(purpose));
 }
 
@@ -219,75 +212,65 @@ fn perform(editor: &mut Editor, after: After) {
     }
 }
 
-pub fn save_current(editor: &mut Editor) {
-    if editor.session.has_bound_copy() {
-        return copy::save_inside(editor, None);
+/// Save the open project where it is. `then` runs only once every edit is saved.
+pub fn save_current(editor: &mut Editor, then: Option<After>) {
+    editor.dialog = None;
+    match editor.session.save() {
+        Ok(report) => saved(editor, report, then),
+        Err(SaveError::Changed) => warn_changed(editor),
+        Err(err) => editor.message = Some(refusal(err)),
     }
-    let directory = editor.session.directory().to_owned();
-    save(editor, directory, false, None, false);
 }
 
-/// `save_as` reopens the Save As dialog with the error when the save changed nothing.
-pub fn save(
-    editor: &mut Editor,
-    directory: PathBuf,
-    preserve: bool,
-    then: Option<After>,
-    save_as: bool,
-) {
-    if editor.session.needs_copy() {
-        return copy::ask(editor, then);
+fn save_as(editor: &mut Editor, directory: PathBuf, keep_unreadable: bool) {
+    match editor.session.save_as(&directory, keep_unreadable) {
+        Ok(report) => saved(editor, report, None),
+        // The open project's own folder.
+        Err(SaveError::Changed) => warn_changed(editor),
+        Err(SaveError::Unreadable(unreadable)) => editor.ask(Dialog::Recover {
+            directory,
+            problem: unreadable.to_string(),
+        }),
+        Err(err) => editor.ask(Dialog::Path {
+            purpose: Purpose::SaveAs,
+            text: directory.display().to_string(),
+            error: Some(refusal(err)),
+            focus: true,
+        }),
     }
-    let result = if preserve {
-        editor.session.save_preserving_unreadable(&directory)
-    } else {
-        editor.session.save_as(&directory)
-    };
-    let result = match (result, sync_failure()) {
-        (Ok(_), Some(err)) => Err(SaveError::AfterReplace(err)),
-        (result, _) => result,
-    };
-    editor.dialog = None;
-    let (note, warning) = match result {
-        Ok(kept) => {
-            let mut note = format!("Saved {}", directory.display());
-            if let Some(name) = kept.as_deref().and_then(Path::file_name) {
-                note += &format!(". The old file is kept as {}", name.to_string_lossy());
-            }
-            (note, false)
+}
+
+fn refusal(err: SaveError) -> String {
+    match err {
+        SaveError::BeforeReplace(err) if err.kind() == std::io::ErrorKind::WouldBlock => {
+            "Another program is saving this project. Nothing changed, and your edits are still open"
+                .into()
         }
-        Err(SaveError::AfterReplace(err)) => (
-            format!("Saved, but the system could not confirm the file reached the disk: {err}"),
-            true,
-        ),
-        Err(SaveError::Unreadable(unreadable)) => {
-            editor.ask(Dialog::Recover {
-                directory,
-                problem: unreadable.to_string(),
-                then,
-                save_as,
-            });
-            return;
-        }
-        Err(SaveError::BeforeReplace(err)) => {
-            let error = format!("Could not save, so nothing changed: {err}");
-            if save_as {
-                editor.ask(Dialog::Path {
-                    purpose: Purpose::SaveAs,
-                    text: directory.display().to_string(),
-                    error: Some(error),
-                    focus: true,
-                });
-            } else {
-                editor.message = Some(error);
-            }
-            return;
-        }
-    };
-    // The session counts a replaced file as saved even when the disk sync is unconfirmed.
-    let then = then.filter(|_| !editor.session.unsaved());
-    if warning {
-        return warn_unsynced(editor, "Project saved", note, then);
+        SaveError::BeforeReplace(err) => format!("Could not save, so nothing changed: {err}"),
+        err => err.to_string(),
+    }
+}
+
+fn warn_changed(editor: &mut Editor) {
+    let note = "This project's folder or file changed outside BDRPG. Nothing was written. Your \
+                unsaved edits are still open. Use File > Save As to save them in a new folder.";
+    editor.message = Some("Not saved: the project changed outside BDRPG".into());
+    editor.ask(Dialog::Warning {
+        heading: "Project not saved",
+        note: note.into(),
+        then: None,
+    });
+}
+
+fn saved(editor: &mut Editor, report: SaveReport, then: Option<After>) {
+    let mut note = format!("Saved {}", editor.session.directory().display());
+    if let Some(name) = report.kept.as_deref().and_then(Path::file_name) {
+        note += &format!(". The old file is kept as {}", name.to_string_lossy());
+    }
+    if let Some(err) = report.unsynced.or_else(sync_failure) {
+        // "New", because a kept old file was synced before this one was written.
+        note += &format!(", but the system could not confirm the new file reached the disk: {err}");
+        return warn_unsynced(editor, note, then);
     }
     editor.message = Some(note);
     if let Some(then) = then {
@@ -297,10 +280,10 @@ pub fn save(
 
 /// After any save whose disk sync is unconfirmed: the warning in a dialog, which offers the
 /// pending Quit, New or Open, or the warning alone when nothing is pending.
-fn warn_unsynced(editor: &mut Editor, heading: &'static str, note: String, then: Option<After>) {
+fn warn_unsynced(editor: &mut Editor, note: String, then: Option<After>) {
     editor.message = Some(note.clone());
     editor.ask(Dialog::Warning {
-        heading,
+        heading: "Project saved",
         note,
         then,
     });
@@ -346,7 +329,7 @@ fn submit_folder(editor: &mut Editor, purpose: Purpose, path: PathBuf) {
         Purpose::SaveAs if editor.session.holds_other_project(&path) => {
             editor.ask(Dialog::Replace(path))
         }
-        Purpose::SaveAs => save(editor, path, false, None, true),
+        Purpose::SaveAs => save_as(editor, path, false),
     }
 }
 
@@ -474,7 +457,6 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
     let modal = egui::Modal::new(egui::Id::new(("dialog", prompt)));
     let width = (ctx.content_rect().width() - 64.0).clamp(240.0, 460.0);
     match dialog {
-        Dialog::CreateCopy(copy) => copy.show(ctx, modal, guard, editor, width),
         Dialog::Warning {
             heading,
             note,
@@ -614,14 +596,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                 choice = buttons(ui, guard, "Save", Some("Discard"));
             });
             match choice {
-                // A bound copy saves in place, as normal Save does, instead of asking for a new one.
-                Some(Choice::Accept) if editor.session.has_bound_copy() => {
-                    copy::save_inside(editor, Some(after));
-                }
-                Some(Choice::Accept) => {
-                    let directory = editor.session.directory().to_path_buf();
-                    save(editor, directory, false, Some(after), false);
-                }
+                Some(Choice::Accept) => save_current(editor, Some(after)),
                 Some(Choice::Discard) => perform(editor, after),
                 None if !response.should_close() => editor.dialog = Some(Dialog::Unsaved(after)),
                 _ => {}
@@ -640,19 +615,14 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                 choice = buttons(ui, guard, "Replace", None);
             });
             match choice {
-                Some(Choice::Accept) => save(editor, directory, false, None, true),
+                Some(Choice::Accept) => save_as(editor, directory, false),
                 None if !response.should_close() => {
                     editor.dialog = Some(Dialog::Replace(directory))
                 }
                 _ => {}
             }
         }
-        Dialog::Recover {
-            directory,
-            problem,
-            then,
-            save_as,
-        } => {
+        Dialog::Recover { directory, problem } => {
             let mut choice = None;
             let response = modal.show(ctx, |ui| {
                 ui.set_width(width);
@@ -665,14 +635,9 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                 choice = buttons(ui, guard, "Keep a copy and save", None);
             });
             match choice {
-                Some(Choice::Accept) => save(editor, directory, true, then, save_as),
+                Some(Choice::Accept) => save_as(editor, directory, true),
                 None if !response.should_close() => {
-                    editor.dialog = Some(Dialog::Recover {
-                        directory,
-                        problem,
-                        then,
-                        save_as,
-                    })
+                    editor.dialog = Some(Dialog::Recover { directory, problem })
                 }
                 _ => {}
             }
@@ -741,7 +706,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
     }
 }
 
+#[cfg(all(test, target_os = "linux"))]
+mod save_tests;
 #[cfg(test)]
 mod tests;
-#[cfg(all(test, target_os = "linux"))]
-mod unsynced_tests;

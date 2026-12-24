@@ -1,6 +1,5 @@
 use super::{describe, neighbour, Diagnostics};
 use crate::canvas::View;
-use crate::diagnoses::Kind;
 use crate::inspect::{representative, Target};
 use bdrpg::dungeon::Dungeon;
 use bdrpg::navigation::LinkId;
@@ -33,7 +32,8 @@ impl Markers {
                 Some(Target::Tile(id) | Target::Start(id)) => Some(map.floors()[&id]),
                 Some(Target::Link(id)) => Some(map.floors()[&map.transitions()[&id].from]),
                 Some(Target::Boundary(edge, _)) => representative(map, edge).map(|(cell, _)| cell),
-                None => row.cell,
+                // Custom surfaces are related obstructions, not floor markers.
+                Some(Target::CustomSurface(_)) | None => row.cell,
             };
             if let Some(cell) = cell {
                 result.tiles.entry((cell.z, cell.x)).or_default().push(i);
@@ -166,17 +166,12 @@ impl Diagnostics {
             let active = self
                 .selected
                 .is_some_and(|i| group.binary_search(&i).is_ok());
-            let fill = if self.rows[group[0]].kind == Kind::AbstractStair {
-                AUTHORED
-            } else {
-                AMBER
-            };
             let stroke = if active {
                 (2., Color32::WHITE)
             } else {
                 (1., INK)
             };
-            painter.circle(center, radius, fill, stroke);
+            painter.circle(center, radius, AMBER, stroke);
             if radius >= 4. || (radius >= 3. && group.len() > 1) {
                 let text = match group.len() {
                     1 => "!".to_string(),

@@ -74,66 +74,6 @@ fn row(session: &Session, level: i16) -> Vec<i32> {
 
 #[cfg(target_os = "linux")]
 #[test]
-fn graded_copy_switches_only_after_publication_and_keeps_the_map_and_history() {
-    use bdrpg::storage::CreateError;
-    let root = TestDir::new();
-    let source = root.0.join("source");
-    let mut session = Session::create(&source).unwrap();
-    let original = fs::read(source.join("project.json")).unwrap();
-    let active = session.map_id();
-    session.begin_stroke(at(0, 0));
-    session.finish_stroke().unwrap();
-    session.set_start(NodeId(1)).unwrap();
-    session.elevation = "0.6".parse().unwrap();
-    session.begin_stroke(at(0, -1));
-    session.finish_stroke().unwrap();
-    session.set_smooth_uphill(NodeId(1), true).unwrap();
-    let revision = session.revision();
-    let expected = session.map().dungeon().clone();
-    assert!(session.needs_copy());
-
-    let missing_parent = root.0.join("missing").join("copy");
-    assert!(matches!(
-        session.create_copy(&missing_parent),
-        Err(CreateError::NotCreated(_))
-    ));
-    assert!(!missing_parent.exists());
-    assert_eq!(session.directory(), source);
-    assert!(session.unsaved());
-    assert_eq!(session.revision(), revision);
-    assert_eq!(session.map_id(), active);
-    assert_eq!(session.map().dungeon(), &expected);
-
-    let copy = root.0.join("copy");
-    session.create_copy(&copy).unwrap();
-    assert_eq!(session.directory(), copy);
-    assert!(!session.unsaved());
-    assert_eq!(session.revision(), revision);
-    assert_eq!(session.map_id(), active);
-    let loaded = Session::open(&copy, Some(active)).unwrap();
-    assert_eq!(loaded.map().dungeon(), &expected);
-    assert_eq!(loaded.compiled().ramps()[&NodeId(1)].to, NodeId(2));
-    let (_, v3, binding) = Project::open_with_copy(&copy).unwrap();
-    assert!(
-        v3 && binding.is_some(),
-        "explicit creation binds the same on-disk copy for later saves"
-    );
-    assert!(session.undo());
-    assert!(session.undo());
-    assert!(!session.project().requires_v3());
-    assert!(
-        session.needs_copy(),
-        "the open source is still a graded project"
-    );
-    assert!(session.redo());
-    assert!(session.redo());
-    assert_eq!(session.map().dungeon(), &expected);
-    assert!(!session.unsaved());
-    assert_eq!(fs::read(source.join("project.json")).unwrap(), original);
-}
-
-#[cfg(target_os = "linux")]
-#[test]
 fn smooth_paint_default_is_shared_without_persisting_or_changing_dirty_state() {
     let root = TestDir::new();
     let source = root.0.join("base");
@@ -147,7 +87,6 @@ fn smooth_paint_default_is_shared_without_persisting_or_changing_dirty_state() {
     editor.set_smooth_paint_default(true);
     assert_eq!(editor.revision(), 0);
     assert!(!editor.unsaved() && !editor.can_undo());
-    assert!(!editor.project().requires_v3());
 
     let mut authored = Vec::new();
     for (map, ticks, x) in [(a, 6, 0), (b, 31, 1), (a, -6, 2)] {
@@ -166,7 +105,7 @@ fn smooth_paint_default_is_shared_without_persisting_or_changing_dirty_state() {
     }
 
     let copy = root.0.join("copy");
-    editor.create_copy(&copy).unwrap();
+    editor.save_as(&copy, false).unwrap();
     assert!(editor.smooth_paint_default());
     editor.set_smooth_paint_default(false);
     editor.set_smooth_paint_default(true);
@@ -325,35 +264,13 @@ fn fractional_strokes_and_fill_edit_only_the_exact_level_in_the_edit_band() {
         z: 0,
         level: tenth,
     };
-    // Load a pre-existing close stack: ordinary Paint now moves a unique
-    // nearby editable floor rather than creating such a stack. Use a graded
-    // fixture directly so this in-memory test is not Linux-copy dependent.
-    fs::write(
-        dir.0.join("project.json"),
-        r#"{
-          "format":"bendy-dungeon-project", "project_version":1, "last_map_id":1,
-          "maps":[{"id":1, "name":"Test", "cardinal_version":3, "records":{
-            "floors":[[1,{"x":0,"z":0,"level_tenths":-10}],
-                      [2,{"x":0,"z":0,"level_tenths":-6}]],
-            "boundaries":[], "transitions":[], "start":null,
-            "spatial":{
-              "allocations":{"nodes":2,"boundaries":null,"transitions":null},
-              "dimensions":{
-                "cell_mm":2000,"wall_height_mm":3000,"wall_thickness_mm":200,
-                "elevation_mm":250,"door_width_mm":1200,"door_height_mm":2200,
-                "step_mm":250,"eye_mm":1650,"body_height_mm":1800,
-                "body_width_mm":500,"tread_min_mm":150
-              },
-              "exterior_walls":false,"stair_runs":[],
-              "layout":{"subdivisions":4,"last_surface_id":0,"last_anchor_id":0,
-                        "surfaces":[],"anchors":[]},
-              "smooth_uphill":[]
-            }
-          }}]
-        }"#,
-    )
-    .unwrap();
-    let mut session = Session::open(&dir.0, None).unwrap();
+    // Load a pre-existing close stack: ordinary Paint moves a unique nearby
+    // floor instead of creating one.
+    let lower = Cell {
+        level: Elevation::from_level(-1),
+        ..start
+    };
+    let mut session = session(&dir, &[lower, start]);
     session.elevation = tenth;
     session.begin_stroke(at(0, 0));
     session.extend_stroke(at(1, 0));
@@ -691,7 +608,7 @@ fn adding_a_map_defaults_walls_on_but_keeps_a_saved_opt_out() {
     assert!(!generated(&session, floor, Side::East));
     assert_eq!(fs::read(&manifest).unwrap(), old_bytes);
 
-    assert!(session.save().unwrap().is_none());
+    assert!(session.save().unwrap().kept.is_none());
     let mut reopened = Session::open(&dir.0, None).unwrap();
     for (id, name, enabled) in [(old_id, "Test", false), (new_id, "New", true)] {
         assert!(reopened.open_map(id));
@@ -1089,7 +1006,7 @@ fn save_as_creates_the_folder_and_keeps_editing_there() {
     let dir = TestDir::new();
     let mut session = session(&dir, &[Cell::new(0, 0, 0)]);
     let copy = dir.0.join("copy");
-    assert_eq!(session.save_as(&copy).unwrap(), None);
+    assert_eq!(session.save_as(&copy, false).unwrap().kept, None);
     assert_eq!(session.directory(), copy);
     session.begin_stroke(at(1, 0));
     session.finish_stroke().unwrap();
@@ -1109,7 +1026,7 @@ fn a_corrupt_destination_is_refused_with_its_problem_and_recovery_keeps_it_then_
     let corrupt = br#"{"format": "bendy-dungeon-project", "project_ver"#;
     fs::write(&manifest, corrupt).unwrap();
 
-    let Err(SaveError::Unreadable(refused)) = session.save_as(&destination.0) else {
+    let Err(SaveError::Unreadable(refused)) = session.save_as(&destination.0, false) else {
         panic!("the corrupt manifest was not refused");
     };
     assert_eq!(refused.path, manifest);
@@ -1121,7 +1038,7 @@ fn a_corrupt_destination_is_refused_with_its_problem_and_recovery_keeps_it_then_
         "a refused save keeps the unsaved-changes prompt"
     );
 
-    let kept = session.save_preserving_unreadable(&destination.0).unwrap();
+    let kept = session.save_as(&destination.0, true).unwrap().kept;
     let sidecar = destination.0.join("project.unreadable-1.json");
     assert_eq!(kept.as_ref(), Some(&sidecar));
     assert_eq!(fs::read(&sidecar).unwrap(), corrupt);
@@ -1134,16 +1051,58 @@ fn a_corrupt_destination_is_refused_with_its_problem_and_recovery_keeps_it_then_
 }
 
 #[test]
-fn saving_a_v1_project_keeps_the_original_as_pre_v2_and_says_so_once() {
+fn a_save_refuses_a_file_that_something_else_changed_and_save_as_still_works() {
     let dir = TestDir::new();
-    let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../fixtures/cardinal-project-v1.json");
-    fs::copy(&fixture, dir.0.join("project.json")).unwrap();
-    let mut session = Session::open(&dir.0, None).unwrap();
-    let backup = dir.0.join("project.pre-v2.json");
-    assert_eq!(session.save().unwrap(), Some(backup.clone()));
-    assert_eq!(fs::read(&backup).unwrap(), fs::read(&fixture).unwrap());
-    assert_eq!(session.save().unwrap(), None);
+    let mut session = session(&dir, &[Cell::new(0, 0, 0)]);
+    session.begin_stroke(at(1, 0));
+    session.finish_stroke().unwrap();
+    let mut other = Session::open(&dir.0, None).unwrap();
+    assert!(other.rename_map(MapId(1), "Theirs"));
+    other.save().unwrap();
+    let theirs = fs::read(dir.0.join("project.json")).unwrap();
+
+    // Save As to the open folder is a save, so it is refused the same way.
+    assert!(matches!(session.save(), Err(SaveError::Changed)));
+    assert!(matches!(
+        session.save_as(&dir.0, true),
+        Err(SaveError::Changed)
+    ));
+    assert!(session.unsaved());
+    assert_eq!(fs::read(dir.0.join("project.json")).unwrap(), theirs);
+    assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
+
+    let parent = TestDir::new();
+    let mine = parent.0.join("mine");
+    session.save_as(&mine, false).unwrap();
+    assert!(!session.unsaved());
+    assert_eq!(row(&Session::open(&mine, None).unwrap(), 0), [0, 1]);
+}
+
+#[test]
+fn a_project_from_an_earlier_version_neither_opens_nor_gives_up_its_folder() {
+    let earlier = include_bytes!("../../../fixtures/earlier-project.json");
+    let old = TestDir::new();
+    let manifest = old.0.join("project.json");
+    fs::write(&manifest, earlier).unwrap();
+    let refused = Session::open(&old.0, None)
+        .err()
+        .expect("an earlier project");
+    let message = refused.to_string();
+    assert!(
+        message.starts_with(&old.0.display().to_string()),
+        "{message}"
+    );
+    assert!(message.contains("an earlier version of BDRPG"), "{message}");
+
+    let dir = TestDir::new();
+    let mut session = session(&dir, &[Cell::new(0, 0, 0)]);
+    for keep_unreadable in [false, true] {
+        let refused = session.save_as(&old.0, keep_unreadable);
+        assert!(matches!(refused, Err(SaveError::BeforeReplace(_))));
+    }
+    assert_eq!(session.directory(), dir.0);
+    assert_eq!(fs::read(&manifest).unwrap(), earlier);
+    assert_eq!(fs::read_dir(&old.0).unwrap().count(), 1);
 }
 
 #[test]
@@ -1709,20 +1668,11 @@ fn fill_refuses_elevations_outside_the_editor_range() {
 
 #[test]
 fn diagnostics_keep_link_order_and_report_a_blocked_floor_even_after_moving_the_start() {
-    use bdrpg::dungeon::{Transition, TransitionId, TransitionKind};
     use bdrpg::layout::SurfaceRef;
     use bdrpg::navigation::{LinkId, Obstruction};
     use editor_model::Diagnostic::*;
 
     let dir = TestDir::new();
-    let stair = |id, from| {
-        Edit::AddTransition(Transition {
-            id: TransitionId(id),
-            from: NodeId(from),
-            to: NodeId(3),
-            kind: TransitionKind::Stair,
-        })
-    };
     let gate = Boundary {
         id: BoundaryId(9),
         kind: BoundaryKind::Door,
@@ -1738,12 +1688,7 @@ fn diagnostics_keep_link_order_and_report_a_blocked_floor_even_after_moving_the_
             Cell::new(0, 0, 4),
             Cell::new(2, 0, 0),
         ],
-        &[
-            Edit::SetBoundary(NodeId(1), Side::East, gate),
-            stair(7, 2),
-            stair(8, 1),
-            Edit::SetStairRun(TransitionId(8), true),
-        ],
+        &[Edit::SetBoundary(NodeId(1), Side::East, gate)],
     );
     assert_eq!(editor.diagnostics().next(), Some(MissingStart));
     assert!(editor.set_start(NodeId(1)).unwrap());
@@ -1777,8 +1722,6 @@ fn diagnostics_keep_link_order_and_report_a_blocked_floor_even_after_moving_the_
             cause: blocked_by_gate,
             via: None,
         },
-        AbstractStair(LinkId::Transition(TransitionId(7))),
-        InvalidStairRun(LinkId::Transition(TransitionId(8))),
         ObstructedFloor(NodeId(1), ceiling),
     ];
     assert_eq!(editor.diagnostics().collect::<Vec<_>>(), expected);
@@ -1926,25 +1869,4 @@ fn wall_height_recompiles_painted_and_generated_walls_without_changing_door_aper
         assert_eq!(after.min, before.min);
         assert_eq!(after.max, [before.max[0], 3.5, before.max[2]]);
     }
-}
-
-#[cfg(target_os = "linux")]
-#[test]
-fn wall_height_saves_inside_existing_v3_copy_without_touching_source() {
-    let root = TestDir::new();
-    let source = root.0.join("source");
-    let mut session = Session::create(&source).unwrap();
-    let original = fs::read(source.join("project.json")).unwrap();
-    session.elevation = "0.6".parse().unwrap();
-    session.begin_stroke(at(0, 0));
-    session.finish_stroke().unwrap();
-    let copy = root.0.join("copy");
-    session.create_copy(&copy).unwrap();
-    let mut session = Session::open(&copy, None).unwrap();
-    assert!(session.set_wall_height(session.map_id(), 2751).unwrap());
-    assert!(session.save_inside_copy().unwrap().is_none());
-    assert_eq!(fs::read(source.join("project.json")).unwrap(), original);
-    let reopened = Session::open(&copy, None).unwrap();
-    assert_eq!(reopened.map().dungeon().dimensions().wall_height_mm, 2751);
-    assert!(reopened.project().requires_v3());
 }

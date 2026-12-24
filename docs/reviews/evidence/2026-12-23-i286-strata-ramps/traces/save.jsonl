@@ -1,0 +1,4 @@
+{"ms": 1397446, "event": "capture", "name": "0-start", "sha256": "3a167f3f3b44acf1e762250757e9b4fd11774036bfbff2be8ba15a16fd1fb581"}
+{"ms": 1397455, "event": "key", "key": "Ctrl+S"}
+{"ms": 1397861, "event": "capture", "name": "1-saved", "sha256": "b4eb7629568e7d8ad0cf18f23b47622432185ae8e40e8fba0f35362920d00a5e"}
+{"ms": 1397861, "event": "saved project", "unchanged": true, "sha256": "290ee08f598f3609e6f595c8fa6c5512048df2fb8d2b6ca6f6b015fc0ce91511"}

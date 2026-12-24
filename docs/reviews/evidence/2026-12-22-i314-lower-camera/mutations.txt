@@ -1,0 +1,15 @@
+M1 starts with the higher view
+    preview::panel::camera_checks::preview_starts_lower_and_its_menu_changes_only_the_view_until_a_new_project
+    preview::panel::tests::native::dragging_the_live_image_looks_either_way_without_turning_or_stepping
+    preview::panel::tests::native::looking_needs_a_fresh_press_inside_preview_after_each_interruption
+    preview::panel::tests::native::native_touch_can_use_the_preview_controls
+    preview::panel::tests::native::teleport_checks_graded_headroom_and_draws_the_standing_pose_on_release
+    preview::panel::tests::native::vertical_look_follows_the_same_eye_path_on_stairs_and_smooth_rises
+    preview::panel::tests::native::vertical_look_limits_each_direction_and_releases_outside_without_stepping
+    preview::panel::tests::teleport_snaps_a_frozen_run_or_turn_to_the_committed_heading
+M2 another project keeps the last choice
+    preview::panel::camera_checks::preview_starts_lower_and_its_menu_changes_only_the_view_until_a_new_project
+M3 the picture ignores the checkbox
+    preview::panel::camera_checks::preview_starts_lower_and_its_menu_changes_only_the_view_until_a_new_project
+M4 Stop goes back to the default
+    preview::panel::camera_checks::preview_starts_lower_and_its_menu_changes_only_the_view_until_a_new_project

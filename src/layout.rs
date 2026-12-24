@@ -48,6 +48,7 @@ pub enum AnchorRef {
 pub struct Surface {
     pub min: [i64; 2],
     pub max: [i64; 2],
+    #[cfg_attr(not(target_family = "wasm"), serde(rename = "level_tenths"))]
     pub level: Elevation,
 }
 
@@ -122,8 +123,7 @@ pub enum LayoutError {
     OutsideOwner(SurfaceRef),
 }
 
-/// V1 cardinal maps supply the default empty layout during migration. The new payload
-/// stores independent ID high-water marks even after every custom object is deleted.
+/// The ID high-water marks stay after every custom object is deleted.
 /// Arrays retain duplicate input rows until validation.
 #[derive(Clone, Debug, Eq, PartialEq)]
 #[cfg_attr(

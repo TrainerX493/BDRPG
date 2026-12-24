@@ -1,7 +1,10 @@
 //! Selection, copy, cut, delete and paste through the real workspace and shortcuts.
 
 use super::*;
-use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
+use bdrpg::dungeon::{
+    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId, Transition, TransitionId,
+    TransitionKind,
+};
 use bdrpg::project::Project;
 use bdrpg::spatial::{Cell, Side};
 use egui::{Event, Modifiers, PointerButton};
@@ -9,6 +12,14 @@ use egui::{Event, Modifiers, PointerButton};
 /// "Hall" has floors at x 0..3, z 0..2 with a wall on the east side of (2, 0).
 /// "Yard" is empty.
 fn workspace(root: &std::path::Path) -> (Harness<'static, Editor>, MapId, MapId) {
+    workspace_with(root, &[])
+}
+
+/// The same, with more edits in "Hall".
+fn workspace_with(
+    root: &std::path::Path,
+    more: &[Edit],
+) -> (Harness<'static, Editor>, MapId, MapId) {
     let cells: Vec<_> = (0..2)
         .flat_map(|z| (0..3).map(move |x| Cell::new(x, z, 0)))
         .collect();
@@ -21,6 +32,7 @@ fn workspace(root: &std::path::Path) -> (Harness<'static, Editor>, MapId, MapId)
         kind: BoundaryKind::Wall,
     };
     edits.push(Edit::SetBoundary(NodeId(3), Side::East, wall));
+    edits.extend_from_slice(more);
     let mut project = Project::default();
     let hall = project
         .add_map("Hall".into(), Dungeon::default().edited(&edits).unwrap())
@@ -141,6 +153,59 @@ fn a_selection_drag_never_paints_and_escape_drops_only_the_drag() {
     drag(&mut h, a, b);
     assert!(selected(&h).is_none());
     assert_eq!(h.state().session.revision(), revision);
+}
+
+#[test]
+fn copying_and_cutting_say_which_portals_came_along() {
+    let root = tempfile::tempdir().unwrap();
+    let portal = |id, from, to| {
+        Edit::AddTransition(Transition {
+            id: TransitionId(id),
+            from: NodeId(from),
+            to: NodeId(to),
+            kind: TransitionKind::Portal,
+        })
+    };
+    // One portal inside the hall, and one out to a floor beyond it.
+    let more = [
+        Edit::Paint(NodeId(7), Cell::new(7, 0, 0)),
+        portal(1, 6, 1),
+        portal(2, 1, 7),
+    ];
+    let (mut h, _, _) = workspace_with(root.path(), &more);
+    select_hall(&mut h);
+    key(&mut h, Modifiers::COMMAND, egui::Key::C);
+    assert_eq!(
+        h.state().message.as_deref(),
+        Some("Copied 6 floors and 1 side, plus 1 portal. Left out 1 portal")
+    );
+    key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    let spot = tile_center(&h, 4, 4);
+    click(&mut h, spot, PointerButton::Primary);
+    assert_eq!(floors(&h), 13);
+    assert_eq!(h.state().session.map().dungeon().transitions().len(), 3);
+    key(&mut h, Modifiers::NONE, egui::Key::Escape);
+
+    // Cutting asks about the portals first, then says that both stayed behind.
+    select_hall(&mut h);
+    key(&mut h, Modifiers::COMMAND, egui::Key::X);
+    // The Inspector has its own Cut button, so press the one under the dialog's heading.
+    let heading = h
+        .get_by_label("Cut more than the selection?")
+        .rect()
+        .center();
+    let accept = h
+        .get_all_by_role_and_label(Role::Button, "Cut")
+        .min_by_key(|b| (b.rect().center() - heading).length() as i64)
+        .unwrap()
+        .rect()
+        .center();
+    click(&mut h, accept, PointerButton::Primary);
+    assert_eq!(
+        h.state().message.as_deref(),
+        Some("Cut 6 floors and 1 side. The copy left out 2 portals")
+    );
+    assert_eq!(h.state().session.map().dungeon().transitions().len(), 1);
 }
 
 #[test]

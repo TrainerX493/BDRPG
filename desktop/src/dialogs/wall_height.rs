@@ -969,22 +969,17 @@ fn wall_height_history(after_undo: AfterUndo) {
     let control_before = records(16, 31, 4);
     let mut target_after = target_before.clone();
     // Expected authored delta, independent of the production setter and history.
-    target_after
-        .spatial
-        .as_mut()
-        .unwrap()
-        .dimensions
-        .wall_height_mm = 3750;
+    target_after.dimensions.wall_height_mm = 3750;
 
     let temp = tempfile::tempdir().unwrap();
     let manifest = temp.path().join("project.json");
     let seed = serde_json::to_vec(&serde_json::json!({
         "format": "bendy-dungeon-project",
-        "project_version": 1,
+        "project_version": 2,
         "last_map_id": control.0,
         "maps": [
-            { "id": target.0, "name": "Height Target", "cardinal_version": 2, "records": target_before },
-            { "id": control.0, "name": "Height Control", "cardinal_version": 2, "records": control_before }
+            { "id": target.0, "name": "Height Target", "records": target_before },
+            { "id": control.0, "name": "Height Control", "records": control_before }
         ]
     }))
     .unwrap();

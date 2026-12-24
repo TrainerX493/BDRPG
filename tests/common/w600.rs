@@ -20,7 +20,6 @@ pub(super) fn authored() -> Dungeon {
                 eye_mm: 1650,
                 body_height_mm: 1800,
                 body_width_mm: 1500,
-                tread_min_mm: 150,
             }),
             Edit::SetExteriorWalls(false),
             Edit::SetBoundary(

@@ -76,6 +76,8 @@ pub const BRUSHES: [(Tool, Key, &str, &str); 7] = [
 
 pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     editor.sync_tabs();
+    // Every number field drawn below adds itself again.
+    editor.number_fields.clear();
     // Before any panel draws, so no control or legend shows a deleted reference.
     let (project, active) = (editor.session.project(), editor.session.map_id());
     if let Some(lost) = editor.canvas.comparisons.prune(project, active) {
@@ -91,7 +93,9 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     if editor.canvas.palette_open() {
         egui::Popup::close_all(root.ctx());
     }
-    egui::Panel::top("menu").show(root, |ui| menu_bar(ui, editor));
+    let look_menu = egui::Panel::top("menu")
+        .show(root, |ui| menu_bar(ui, editor))
+        .inner;
     egui::Panel::bottom("status").show(root, |ui| status(ui, editor));
 
     let mut open = editor.left_open;
@@ -135,6 +139,8 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
         default_width.min((remaining - crate::palette::SIZE.x - 4.0).max(right_min));
     let mut open = editor.right_open;
     let mut toggle = false;
+    // Whether a menu that stays open over the map or the picture was open in this pass.
+    let mut menu = look_menu;
     let tile_edit = egui::Panel::show_switched(
         root,
         &mut open,
@@ -147,7 +153,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             .size_range(right_min..=right_max),
         |ui, expanded| {
             if expanded {
-                right_column(ui, editor, &mut toggle)
+                right_column(ui, editor, &mut toggle, &mut menu)
             } else {
                 toggle = collapsed_strip(ui, "\u{25c0}", "Show Preview, Inspector and Diagnostics");
                 None
@@ -162,12 +168,12 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
 
     egui::CentralPanel::no_frame().show(root, |ui| {
         let before = editor.session.elevation;
-        let controls = egui::Panel::top("tool_options")
+        let (controls, layers_menu) = egui::Panel::top("tool_options")
             .show(ui, |ui| {
                 tabs::show(ui, editor);
                 let controls = tool_options(ui, editor, requested_exact);
-                compare::bar(ui, editor, controls.elevation);
-                controls
+                let layers_menu = compare::bar(ui, editor, controls.elevation);
+                (controls, layers_menu)
             })
             .inner;
         // The Inspector is drawn earlier, but these two edits depend on the
@@ -176,6 +182,11 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             edit.apply(ui.ctx(), editor);
         }
         egui::CentralPanel::no_frame().show(ui, |ui| {
+            if menu || layers_menu {
+                // The menu lies over the map, so the click that closes it doesn't edit. Set only now,
+                // because the tabs, Inspector and Diagnostics still take that click.
+                editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
+            }
             if before != editor.session.elevation && editor.canvas.has_map_press(ui.ctx()) {
                 editor
                     .canvas
@@ -251,7 +262,9 @@ fn header_row(
         });
 }
 
-fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
+/// Returns whether the free-look submenu was open in this pass.
+fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) -> bool {
+    let mut look_menu = false;
     egui::MenuBar::new().ui(ui, |ui| {
         ui.menu_button("File", |ui| {
             menu_action(ui, editor, Action::New, "New project…", true);
@@ -318,12 +331,21 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) {
             ui.checkbox(&mut editor.left_open, "Project and Brushes");
             ui.checkbox(&mut editor.right_open, "Preview, Inspector and Diagnostics");
             ui.separator();
-            editor.play.speed_menu(ui);
-            if let Some(message) = editor.play.look_menu(ui, editor.session.directory()) {
-                editor.message = Some(message);
-            }
+            editor.play.speed_menu(ui, &editor.keymap);
+            let fields = &mut editor.number_fields;
+            look_menu = editor.play.look_menu(ui, &editor.keymap, fields);
         });
     });
+    // Once a drag or typing ends, also when that closed the menu, whose limits are the only
+    // number fields drawn so far.
+    let editing = ui.input(|i| i.pointer.any_down())
+        || (editor.number_fields.iter()).any(|&id| ui.memory(|memory| memory.has_focus(id)));
+    if !editing {
+        if let Some(message) = editor.play.save_look(editor.session.directory()) {
+            editor.message = Some(message);
+        }
+    }
+    look_menu
 }
 
 fn menu_action(ui: &mut egui::Ui, editor: &mut Editor, action: Action, label: &str, enabled: bool) {
@@ -783,6 +805,7 @@ fn right_column(
     ui: &mut egui::Ui,
     editor: &mut Editor,
     collapse: &mut bool,
+    menu: &mut bool,
 ) -> Option<inventory::TileEdit> {
     editor.play.sync(&editor.session);
     let live = editor.play.active();
@@ -820,7 +843,10 @@ fn right_column(
                 if editor.tour.is_some() {
                     ui.strong("Preview");
                 } else {
-                    editor.play.camera_menu(ui);
+                    let fields = &mut editor.number_fields;
+                    *menu |= editor
+                        .play
+                        .camera_menu(ui, &editor.session, &editor.keymap, fields);
                 }
             },
             |ui| {
@@ -834,11 +860,9 @@ fn right_column(
             tour.show(ui, editor.session.compiled());
             return;
         }
-        let selection = editor
-            .inventory
-            .as_ref()
-            .and_then(|_| editor.canvas.inspection.current(&editor.session));
+        let selection = editor.inspected();
         let allow_look = inventory::allowed(ui.ctx(), editor)
+            && !*menu // The click that closes it is spent on it.
             && editor.session.stroke().is_none()
             && !egui::Popup::is_any_open(ui.ctx());
         editor
@@ -1018,7 +1042,6 @@ fn tool_options(
                         .layout(egui::Layout::left_to_right(egui::Align::Center)),
                 );
                 spinner.spacing_mut().interact_size.x = field;
-                editor.number_fields.clear();
                 let id = spinner.next_auto_id();
                 editor.number_fields.push(id);
                 let precision =
@@ -1952,8 +1975,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_os = "linux")]
-    fn paint_elevation_keeps_legacy_levels_and_reopens_exact_hundredths_in_the_copy() {
+    fn paint_elevation_reopens_whole_levels_and_exact_hundredths() {
         use bdrpg::dungeon::NodeId;
         use bdrpg::spatial::Cell;
         let root = tempfile::tempdir().unwrap();
@@ -1964,38 +1986,20 @@ mod tests {
             let dungeon = s.map().dungeon();
             assert!(dungeon.at(Cell::new(0, 0, level)).is_some());
             assert_eq!(dungeon.dimensions().height(s.elevation), meters);
-            assert!(!s.needs_copy());
         }
-        h.state_mut().session.save().unwrap();
-        let original = h.state().session.directory().join("project.json");
-        let source = std::fs::read(&original).unwrap();
-        // Fine authoring should use an unoccupied column; a nearby floor at
-        // the old column would now be intentionally relocated by Paint.
-        let offset = tile_center(&h, 1, 0) - tile_center(&h, 0, 0);
-        assert!(h
-            .state()
-            .session
-            .map()
-            .dungeon()
-            .floors()
-            .values()
-            .all(|cell| (cell.x, cell.z) != (1, 0)));
-        click_through_elevation(&mut h, "−0.01", offset, false);
+        // 0.71 under 0.4, so Paint adds a floor instead of moving that one (#124).
+        click_through_elevation(&mut h, "−0.31", egui::Vec2::ZERO, false);
         let s = &mut h.state_mut().session;
-        assert!(s.needs_copy());
-        assert!(s.undo());
-        assert!(!s.needs_copy());
-        assert!(s.redo());
-        let copy = root.path().join("copy");
-        s.create_copy(&copy).unwrap();
-        let mut reopened = Session::open(&copy, None).unwrap();
-        for (id, ticks, x) in [(1, 120, 0), (2, 40, 0), (3, -1, 1)] {
-            let cell = reopened.map().dungeon().floors()[&NodeId(id)];
-            assert_eq!(cell.level.tenths(), ticks);
-            assert_eq!((cell.x, cell.z), (x, 0));
+        s.save().unwrap();
+        let reopened = Session::open(s.directory(), None).unwrap();
+        for (id, ticks) in [(1, 120), (2, 40), (3, -31)] {
+            assert_eq!(
+                reopened.map().dungeon().floors()[&NodeId(id)]
+                    .level
+                    .tenths(),
+                ticks
+            );
         }
-        assert!(reopened.save_inside_copy().unwrap().is_none());
-        assert_eq!(std::fs::read(original).unwrap(), source);
     }
 
     #[test]
@@ -3072,7 +3076,6 @@ mod tests {
     #[test]
     fn brush_precision_keeps_fine_layer_editable_without_erasing_the_other_layer() {
         use bdrpg::dungeon::{Dungeon, Edit, NodeId};
-        use bdrpg::project::canonical_records;
         use bdrpg::spatial::Cell;
 
         let root = tempfile::tempdir().unwrap();
@@ -3092,18 +3095,8 @@ mod tests {
             .unwrap();
         let path = root.path().join("stack");
         std::fs::create_dir(&path).unwrap();
-        let fixture = serde_json::json!({
-            "format":"bendy-dungeon-project", "project_version":1, "last_map_id":1,
-            "maps":[{"id":1,"name":"Test","cardinal_version":3,
-                     "records":canonical_records(&stack)}]
-        });
-        std::fs::write(
-            path.join("project.json"),
-            serde_json::to_vec(&fixture).unwrap(),
-        )
-        .unwrap();
         let mut editor = crate::shortcuts::tests::editor(root.path());
-        editor.session = Session::open(&path, None).unwrap();
+        editor.session = crate::authored_fixture::open(&path, &stack);
         editor.session.elevation = fine.level;
         let mut h = paint_height_harness_for_editor(editor, 1.0, false);
         assert!(h.state().session.map().dungeon().at(ordinary).is_some());
@@ -3445,7 +3438,7 @@ mod tests {
             assert_eq!(h.state().session.elevation.tenths(), 14);
             assert!(!checked(&h));
             let s = &h.state().session;
-            assert!(!s.unsaved() && !s.can_undo() && !s.needs_copy());
+            assert!(!s.unsaved() && !s.can_undo());
             assert_eq!(s.revision(), 0);
         }
     }
@@ -3506,20 +3499,16 @@ mod tests {
                 assert!(s.redo());
                 assert_eq!(s.map().dungeon().at(cell), Some(id));
                 assert!(s.map().dungeon().smooth_uphill(id));
-                #[cfg(target_os = "linux")]
-                {
-                    let copy = root.path().join("copy");
-                    s.create_copy(&copy).unwrap();
-                    assert!(s.smooth_paint_default());
-                    h.state_mut()
-                        .replace_session(Session::open(&copy, None).unwrap());
-                    h.run();
-                    assert_eq!(
-                        h.get_by_label(new_floors(&h)).accesskit_node().toggled(),
-                        Some(Toggled::False)
-                    );
-                    assert!(h.state().session.map().dungeon().smooth_uphill(id));
-                }
+                s.save().unwrap();
+                assert!(s.smooth_paint_default());
+                let reopened = Session::open(s.directory(), None).unwrap();
+                h.state_mut().replace_session(reopened);
+                h.run();
+                assert_eq!(
+                    h.get_by_label(new_floors(&h)).accesskit_node().toggled(),
+                    Some(Toggled::False)
+                );
+                assert!(h.state().session.map().dungeon().smooth_uphill(id));
             }
         }
     }

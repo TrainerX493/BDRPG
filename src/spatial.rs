@@ -1,4 +1,4 @@
-//! Logical coordinates for new maps. The workshop uses a separate legacy vector ABI.
+//! Logical coordinates for new maps. The workshop uses a separate vector ABI.
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub struct Heading(u8);
@@ -34,8 +34,8 @@ impl Heading {
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(
     not(target_family = "wasm"),
-    derive(serde::Deserialize),
-    serde(from = "i16")
+    derive(serde::Serialize, serde::Deserialize),
+    serde(try_from = "i32", into = "i32")
 )]
 pub struct Elevation(i32);
 
@@ -83,13 +83,17 @@ impl From<i16> for Elevation {
     }
 }
 
-#[cfg(not(target_family = "wasm"))]
-impl serde::Serialize for Elevation {
-    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let level = self
-            .whole_level()
-            .ok_or_else(|| serde::ser::Error::custom("fractional elevation needs cardinal v3"))?;
-        serializer.serialize_i16(level)
+impl TryFrom<i32> for Elevation {
+    type Error = &'static str;
+
+    fn try_from(tenths: i32) -> Result<Self, Self::Error> {
+        Self::from_tenths(tenths).ok_or("tenths outside the elevation range")
+    }
+}
+
+impl From<Elevation> for i32 {
+    fn from(elevation: Elevation) -> Self {
+        elevation.tenths()
     }
 }
 
@@ -142,6 +146,7 @@ impl std::str::FromStr for Elevation {
 pub struct Cell {
     pub x: i32,
     pub z: i32,
+    #[cfg_attr(not(target_family = "wasm"), serde(rename = "level_tenths"))]
     pub level: Elevation,
 }
 

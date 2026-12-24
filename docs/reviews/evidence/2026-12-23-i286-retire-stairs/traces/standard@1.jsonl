@@ -1,0 +1,14 @@
+{"ms": 2184940, "event": "capture", "name": "0-start", "sha256": "0b19b74a6d2e89849791e91a23b57b632255c30d7430bf68e9f079363f935dff"}
+{"ms": 2184944, "event": "key", "key": "Ctrl+F"}
+{"ms": 2185171, "event": "move", "at": [512, 717]}
+{"ms": 2185575, "event": "capture", "name": "1-empty", "sha256": "cd9e2201049b47911998e502e932ae1ef1a6e086eb287a8cbd42aa93df8008e0"}
+{"ms": 2185593, "event": "click", "at": [512, 432], "button": "left"}
+{"ms": 2186059, "event": "move", "at": [512, 717]}
+{"ms": 2186310, "event": "capture", "name": "1-paint", "sha256": "55158fc079c47b7de9e2d76ad43fec68266edf528e149e2817f607deb5fd2c16"}
+{"ms": 2186327, "event": "key", "key": "Ctrl+S"}
+{"ms": 2186576, "event": "drag", "at": [522, 424], "by": [45, 30], "button": "middle"}
+{"ms": 2187734, "event": "move", "at": [567, 717]}
+{"ms": 2188021, "event": "capture", "name": "3-pan", "sha256": "4e2005616ca6952aacc6cc6a2827bc8c67e9a29bd078ff27472655e17e55e1c4"}
+{"ms": 2188033, "event": "wheel", "at": [567, 454], "steps": -40, "modifier": "Ctrl"}
+{"ms": 2188508, "event": "move", "at": [567, 717]}
+{"ms": 2188889, "event": "capture", "name": "4-zoom", "sha256": "19017dd8eca9022c5df298cfa4c35c854dde75f7b144cfdbfddda469780ba261"}

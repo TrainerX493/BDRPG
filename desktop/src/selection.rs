@@ -490,8 +490,14 @@ fn copied_message(session: &Session, verb: &str) -> String {
         plural(copy.floors().len(), "floor", "floors"),
         plural(copy.boundaries().len(), "side", "sides")
     );
+    if copy.portal_count() > 0 {
+        text += &format!(
+            ", plus {}",
+            plural(copy.portal_count(), "portal", "portals")
+        );
+    }
     if let Some(left) = copy.left_out().describe() {
-        text += &format!(". Left out {left}, which copying can't carry yet");
+        text += &format!(". Left out {left}");
     }
     text
 }

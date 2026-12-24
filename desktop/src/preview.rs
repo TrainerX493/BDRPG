@@ -9,7 +9,7 @@ use bdrpg::navigation::CompiledMap;
 use bevy_egui::egui::{self, pos2, vec2, Color32, Rect, Stroke, TextureHandle};
 use editor_model::Session;
 pub(crate) use live::Control;
-pub(crate) use panel::{Playback, RECOVERY};
+pub(crate) use panel::{Command, Playback, RECOVERY};
 use pose::Pose;
 use serde_json::{json, Value};
 use std::io::{Read, Write};
@@ -154,11 +154,9 @@ impl Tour {
             Some("turned") => "Turn",
             Some("missing") => "No connection",
             Some("ambiguous") => "Multiple links",
-            Some("abstract_stair") => "No physical stairs",
             Some("blocked") => "Obstructed",
             Some("denied") => "Access denied",
             _ => match step.data["edge"]["kind"].as_str() {
-                Some("stair") => "Stairs",
                 Some("door") => "Door",
                 Some("portal") => "Portal",
                 _ => "Walk",

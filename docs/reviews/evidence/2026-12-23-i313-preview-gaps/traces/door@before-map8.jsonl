@@ -1,0 +1,8 @@
+{"ms": 4631448, "event": "capture", "name": "0-start", "sha256": "aefbbcab12baa71e8e9623b803908c2244d8ea90b603b2a6ec01dee8e150999a"}
+{"ms": 4631463, "event": "move", "at": [1024, 764]}
+{"ms": 4633099, "event": "key", "key": "Space"}
+{"ms": 4634594, "event": "capture", "name": "1-two-cells-away", "sha256": "c570dac5448e9bfcb4407e7811d8084b2cc93c5057cb2247d496ae358b2ee52d"}
+{"ms": 4634619, "event": "key", "key": "Up"}
+{"ms": 4636557, "event": "capture", "name": "2-in-front", "sha256": "d5b6ce4ac633b19671c8cc61c2c561fc84dc8ca5186838f1aa05aa5d69566cde"}
+{"ms": 4636572, "event": "key", "key": "Up"}
+{"ms": 4638365, "event": "capture", "name": "3-after-up", "sha256": "eaa13a842dec35b0f6f9217f0455cb4db95c9b3563eda148d7c8774f2e0daec0"}

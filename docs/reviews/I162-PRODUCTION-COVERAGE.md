@@ -55,6 +55,57 @@ These entries record merged evidence at the linked commits. They do not change t
 | Ramp side landing, #27 to #61 | [#274](https://github.com/TrainerX493/BDRPG/blob/e6ca25ce1ba1da9a54625e9d590c2d13bf71ee68/docs/reviews/I162-PROFILED-SIDE-SWEEP.md) observes a 12.5 mm drop in the compiler's profiled sweep and Preview arrival at #61. With one roof added, both endpoints still admit standing, but `CustomSurface #1` blocks the Walk and Preview remains at #27. Separately, [signed RS-S1 (#275)](https://github.com/TrainerX493/BDRPG/commit/3528a2e5b3d3644968c329327c6945e07683ce5d) proves that the fixed Bend run projects to `Forward`: a left-closed/right-open span, a transfer, a left-open/right-closed span, and arrival at the full Tile Space ID #61, in that order. | The Bend projection does not establish transfer or arrival coordinates, support, or clearance. The Rust fixture does not measure the roof contact fraction or establish correspondence with the model. |
 | Indexed first contact on one flat Walk | [#284](https://github.com/TrainerX493/BDRPG/blob/fab5b8be2d9dafeeb2734da19301905b4e2a1bc9/docs/reviews/I162-AUTHORED-FIRST-HIT-SCAN.md) compares the actual indexed Rust sweep with an independent scan of four authored solids. The typed hits, winner and stored traversal agree: roof at 250 mm before Wall at 1,950 mm; Wall only at 1,950 mm when the roof head-grazes; no hit when both merely graze. A distance-only control failed the hit comparison despite retaining the same roof winner and blocked result. | One fixture, not a new tie check, a general index or contact-order guarantee, or Rust/Bend correspondence. |
 
+## Evidence addendum at master `d615620` (2026-12-22)
+
+The entries below extend the earlier scope maps through [`d615620`](https://github.com/TrainerX493/BDRPG/commit/d615620c2a6c5969e5c464c0399b416e7076150f).
+Only the exact scopes authorized by the linked sign-offs are signed; other
+checked model roots and Rust/native observations are separate evidence.
+Nothing was replayed for this update. Standard Verify is not a Bend proof replay.
+
+| Boundary | Bend model or signed component | Rust / native observation | Still unestablished |
+| --- | --- | --- | --- |
+| **Ordinary elevation graph** | [#297](https://github.com/TrainerX493/BDRPG/blob/4cfba3f2488b61dfcb0a22aa3b735fa8525d0c37/docs/reviews/I162-ordinary-default-topology.md) checks seven fixed graphs: both reciprocal chains (0.0→0.3→1.0 and 0.0→0.7→1.0), direct 1.00 and 0.71 refusal, either facing Wall and an explicit lower allowance. [Signed OR-RC1 (#301)](https://github.com/TrainerX493/BDRPG/pull/301#issuecomment-7942987251) classifies the two actual crossings in [one fixed authored pair](https://github.com/TrainerX493/BDRPG/blob/83dccec94392fe7c4116626d94cd8913a98ebb94/verification/ordinary-reciprocity-162/laws/SPEC.md) at every positive natural rise and five single-Wall/no-Wall choices: both admit exactly through 70 ticks (0.70 Elevation inclusive) unless either facing side has a Wall. #297 is unsigned. | [#300](https://github.com/TrainerX493/BDRPG/blob/f559bf6139a4161a3290274eb8ab98694f8ec2ba/docs/reviews/I162-ORDINARY-DEFAULT-RUST-READBACK.md) compares the complete compiled key/payload maps of the seven fixed #297 cases using the saved #288 fixture; either facing Wall removes only its own pair. A wrong stale-Wall result loses the unrelated pair and fails the independent comparison. | Fixed complete-map agreement, not arbitrary compiler equivalence, physical support or clearance; OR-RC1 does not classify every edge of an arbitrary map. |
+| **One ordinary move at a time** | [#302](https://github.com/TrainerX493/BDRPG/blob/4eb212f7b3d6bf2497b5a99fcf510e51b7a6fa43/docs/reviews/I162-ORDINARY-STEP-CHAIN.md) checks both directions of both fixed chains, missing-link refusal of a direct skip and continuation from the actual returned or retained TileId. Unsigned; this consumer does not model physical support or clearance. | [#288](https://github.com/TrainerX493/BDRPG/blob/23060735aad757fb136c17b4d08cd876f3f38b72/docs/reviews/I126-ordinary-elevation-neighbors.md) completes #126: real private-Sway Preview walks both chains in both directions in Steps and Ramps, one neighboring Tile Space per move; a direct 1.00 rise is refused. | No general state/geometry correspondence, physical motion or permission/effect ordering follows from the fixed chain proof. |
+| **Portal selection and subsequent Walk** | [#307](https://github.com/TrainerX493/BDRPG/blob/f705c39b05bdc633cc0ed8fa23905d06a0729457/docs/reviews/I162-TWO-LIVE-PORTAL-CATALOG.md) checks two live Portal IDs sharing low 32 bits and an absent third ID, in both catalog orders. [#310](https://github.com/TrainerX493/BDRPG/blob/a272dc2f5d00f4aeb6829dc9497bb9482a127e09/docs/reviews/I162-PORTAL-BLOCKED-WALK-PROOF.md) checks two fixed Portal→Walk snapshots: after arriving at Tile 7, Wall 43 blocks the Walk and retains 7; a thinner, exact-graze Wall permits committing 61. Both are unsigned, not changes to the signed PW1 scope. | [#241/#247](https://github.com/TrainerX493/BDRPG/blob/74c4a2a2bfc4515952bf123f40ae761a79a4842f/docs/reviews/I162-PORTAL-LINK-IDENTITY.md) check live full-width selection and missing-ID retention in separate Rust fixtures; [#251](https://github.com/TrainerX493/BDRPG/blob/141e1be9f0939f1d5b359c8207a6a62c64bea36a/docs/reviews/I162-PORTAL-BLOCKED-WALK.md) observes the blocked Walk retaining the Portal landing. | The Rust observations and these new model fixtures do not establish a direct correspondence for arbitrary catalogs, physical queries, runtime history or permissions. |
+| **First-contact selector** | [Signed FC-MIN1](https://github.com/TrainerX493/BDRPG/blob/5fb4d0ecff04edc4a5e91c688b54bbbde329fd5a/verification/first-contact-visit-order-162/laws/FC-MIN1.md) selects an actual Hit of minimum exact entry distance, then minimum stable slot, or Miss if none; [signed FC-SET1](https://github.com/TrainerX493/BDRPG/blob/5fb4d0ecff04edc4a5e91c688b54bbbde329fd5a/verification/first-contact-visit-order-162/laws/FC-SET1.md) equates selections from finite lists with the same complete admitted Hit keys, independent of order, duplicates or Misses. [#309 sign-off](https://github.com/TrainerX493/BDRPG/pull/309#issuecomment-7961377239) binds only those abstract statements and their definitions. | The earlier #284 authored full-scan comparison and #270 tie case remain finite Rust observations. They are not a proof that candidate visits satisfy FC-SET1's premise. | Candidate-set completeness from production geometry/indexing, slot provenance, floating-point contact exactness and cross-leg composition are open. The historical tie discrepancy has not been remeasured here. |
+| **Ceiling and ordinary Step headroom** | [#308](https://github.com/TrainerX493/BDRPG/blob/cd11db6daa47371da385100a4f990fc962764474/docs/reviews/I162-CEILING-CONTACT.md) checks four supplied-box standing and horizontal-sweep outcomes (exact head touch vs one-unit overlap). [#311](https://github.com/TrainerX493/BDRPG/blob/c9c4ba785de05a5e30b9f4a4eef452e327628daa/docs/reviews/I162-ORDINARY-STEP-HEADROOM.md) checks two fixed three-leg Step routes with both endpoints clear; the lower roof blocks ascent leg 1 at distance 2 and descent leg 0 at distance 1. These are unsigned fixed model checks. | [#317](https://github.com/TrainerX493/BDRPG/blob/d615620c2a6c5969e5c464c0399b416e7076150f/docs/reviews/I162-ORDINARY-STEP-HEADROOM-RUST.md) compares #311's two-case expected results with a 500 mm/model-unit authored Rust fixture. Exact head touch clears both directions; the overlap reports Custom Surface 7 at 1,000 mm into the ascent lift and 500 mm into descent's first leg, retains each origin, and the clear round trip commits each destination. Wrong entry distance is detected even with unchanged obstruction identity. | Bounded shared-expectation comparison, not a proof of support or general clearance: the model roof slab and Rust plane differ, their ranks/slots are mapped only for this fixture, and the Rust trace admits its ordinary full-scan fallback. |
+| **Mixed ramp / Step collision and support transfer** | No new signed physical support guarantee follows from the ordinary graph or ceiling results. The earlier RS-S1 projection is still bounded. | [#293](https://github.com/TrainerX493/BDRPG/blob/3ef5e7324e11d49d605664f9a3a22e9f65ccaebe/tests/mixed_profiled_walk.rs) checks eight mixed profiled Walk cases: clear round trips and refusals retaining the correct origin with the Wall or roof, including a direction-dependent first obstruction. #288 also observes one 268.75 mm ramp-side support transfer, refused at 268 mm allowance and admitted at 269 mm with the same graph. | The #293 contact thresholds are analytic expectations, not measured internal distances; #288's transfer is one fixture, not continuous or general support. |
+
+The earlier #126 and #99 defects are separately closed: #288 verified the
+ordinary-neighbor default; [#273's exact-touch repair](https://github.com/TrainerX493/BDRPG/blob/45a9a33a15c428e281b34c2f10c79bdb41737b08/docs/reviews/I162-I99-EXACT-TOUCH.md)
+covers the specified off-cell CustomSurface cases. Neither is a general
+resolution of #162, and the earlier revision-pinned observations remain
+historical.
+
+[#162](https://github.com/TrainerX493/BDRPG/issues/162) remains open: general authored-to-compiled geometry,
+body and support semantics (especially graded/mixed routes), complete
+candidate and tie correspondence, and runtime permission/effect/snapshot
+coupling still need their own evidence or exact approved statements.
+For [#286](https://github.com/TrainerX493/BDRPG/issues/286), the new ordinary Step comparison advances
+the replacement checks but does not yet cover the required mixed collision
+and support behavior after legacy-flight exceptions disappear. #286 also
+has independent replacement-map and format gates; it does not require
+closing unrelated #162 work. Legacy Stair is not retired here, and the
+existing historical receipts and locked laws are unchanged.
+
+## Addendum: stair flights retired (2026-12-23)
+
+[#286](https://github.com/TrainerX493/BDRPG/issues/286) removes the stored Stair, its derived flight and `StairTread` from the kernel, so
+the "Fractional stair crossing" entry above and other observations of
+flights describe their linked revisions only. The seven `ordinary-default`
+cases are now built from literal heights and saved and reopened, because the
+current reader refuses the saved #288 fixture. No Bend model, law, lock or
+historical receipt changed, and no signed scope grew.
+
+## Addendum: height on ramps and steps (2026-12-23)
+
+The "Smooth ramps and side landings" and "Mixed ramp / Step" rows above list single fixtures for where the body rests.
+[The generated comparison](I162-HIGHEST-SUPPORT.md) adds the approved rule itself: the body base is the highest point of
+the two floors under its footprint. On 8,000 generated layouts the compiled ramps, standing heights, every straight piece
+of both routes (apart from a millionth at each end) and the verdicts match that rule, worked out from the authored heights and Smooth uphill choices. It
+covers unstacked floors in open space. Obstacles over a ramp keep their own fixtures above, and none of this is a proof
+or a Rust/Bend correspondence.
+
 ## 1. Topology and committed steps
 
 [The compiler][compile] takes authored Tile Space IDs and cells and publishes

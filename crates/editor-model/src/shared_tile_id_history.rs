@@ -4,7 +4,6 @@ use crate::Session;
 use bdrpg::dungeon::{Dungeon, Edit, NodeId};
 use bdrpg::project::Project;
 use bdrpg::spatial::{Cell, Side};
-use std::path::PathBuf;
 
 const A: usize = 0;
 const B: usize = 1;
@@ -55,7 +54,7 @@ fn shared_tile_id_follows_open_map_through_undo_and_redo() {
         project.add_map(name.into(), dungeon).unwrap()
     });
     let seeds = maps.map(|id| project.maps()[&id].dungeon().records());
-    let mut session = Session::new(project, PathBuf::new(), Some(maps[B]), false, None).unwrap();
+    let mut session = Session::in_memory(project, maps[B]);
     let mut revisions = [[None; 3]; 2];
     revisions[B][Frame::Seed as usize] = Some(session.revision());
 
@@ -90,7 +89,10 @@ fn shared_tile_id_follows_open_map_through_undo_and_redo() {
                 (original, Cell::new(x, 0, 0)),
                 (SHARED_TILE, Cell::new(x + 2, 0, 0)),
             ];
-            records.start = Some(start);
+            records.start = Some(bdrpg::records::StartRecord {
+                floor: start,
+                facing,
+            });
             let map = &authored[&maps[slot]];
             assert_eq!(
                 map.dungeon().records(),

@@ -1,8 +1,17 @@
 //! Only passive menu UI and synthetic egui Look input. No Editor, Session or movement routing.
-use super::{egui, look_offsets, Look, LookMode, LookPreferences, Playback};
+use super::look::{offsets, quarters};
+use super::{egui, Look, LookMode, LookPreferences, LookSettings, Playback, Return};
 use egui::{vec2, Event, Pos2, Rect, Sense, Vec2};
 use egui_kittest::kittest::{NodeT, Queryable};
 use egui_kittest::Harness;
+
+fn look_offsets(mode: LookMode, size: Vec2, delta: Vec2) -> (f64, f64) {
+    let settings = LookSettings {
+        mode,
+        ..LookSettings::default()
+    };
+    offsets(settings, size, &[delta])
+}
 
 #[test]
 fn default_limited_is_exact_and_full_covers_the_rear_continuously() {
@@ -92,13 +101,17 @@ fn isolated_look_releases_outside_and_motion_needs_a_fresh_press_after_mode_chan
             |ui, image| {
                 let (rect, _) = ui.allocate_exact_size(vec2(200., 112.5), Sense::hover());
                 image.rect = rect;
-                if image.mode == LookMode::Off {
-                    image.look = Look::default();
-                    image.offsets = (0., 0.);
-                    return;
+                let settings = LookSettings {
+                    mode: image.mode,
+                    ..LookSettings::default()
+                };
+                let looking = image.mode != LookMode::Off;
+                image.look.update(ui, settings, looking);
+                image.offsets = image.look.angles(settings);
+                if looking {
+                    let keys = crate::shortcuts::Keymap::for_capture();
+                    image.look.show(ui, rect, settings, &keys);
                 }
-                image.offsets = image.look.angles(ui, image.mode);
-                image.look.show(ui, rect);
             },
             image,
         );
@@ -158,7 +171,70 @@ fn isolated_look_releases_outside_and_motion_needs_a_fresh_press_after_mode_chan
     ]);
     h.run();
     assert_eq!(h.state().offsets, (0., 0.));
-    assert!(h.state().look.image.is_none());
+    // No press on the picture counts while looking is off.
+    h.state_mut().mode = LookMode::Full;
+    h.run();
+    h.event(Event::PointerMoved(outside));
+    h.run();
+    assert_eq!(h.state().offsets, (0., 0.));
+}
+
+#[test]
+fn each_limit_bounds_its_own_direction_and_drags_add_up_to_it() {
+    let size = vec2(480., 270.);
+    let half = vec2(0., size.y / 2.);
+    for mode in [LookMode::Limited, LookMode::Full] {
+        for (up, down) in [(20, 80), (90, 0), (0, 90), (0, 0)] {
+            let settings = LookSettings {
+                mode,
+                up,
+                down,
+                returns: Return::Key,
+            };
+            let pitch = |drags: &[Vec2]| offsets(settings, size, drags).1.to_degrees();
+            let near = |a: f64, b: u8, sign: f64| assert!((a - sign * f64::from(b)).abs() < 1e-9);
+            near(pitch(&[-half]), up, 1.);
+            near(pitch(&[half]), down, -1.);
+            near(pitch(&[-half * 3.]), up, 1.);
+            // The second drag starts where the first stopped, at the limit and not past it.
+            // A direction without room keeps nothing to undo.
+            let back = if up == 0 { down } else { 0 };
+            near(pitch(&[-half * 3., half]), back, -1.);
+            near(pitch(&[-half * 3., half * 2.]), down, -1.);
+            near(pitch(&[-half * 0.5, -half * 0.5]), up, 1.);
+        }
+    }
+    let settings = LookSettings {
+        returns: Return::Key,
+        ..LookSettings::default()
+    };
+    let yaw = |mode, drags: &[Vec2]| {
+        offsets(LookSettings { mode, ..settings }, size, drags)
+            .0
+            .to_degrees()
+            .round()
+    };
+    let quarter = vec2(size.x / 4., 0.);
+    assert_eq!(yaw(LookMode::Limited, &[quarter, quarter, quarter]), 60.);
+    assert_eq!(yaw(LookMode::Full, &[quarter, quarter, quarter]), -90.);
+    assert_eq!(yaw(LookMode::Full, &[quarter; 5]), 90.);
+}
+
+#[test]
+fn the_nearest_side_changes_halfway_between_two() {
+    for (degrees, expected) in [
+        (0., 0),
+        (44.9, 0),
+        (-44.9, 0),
+        (45.1, 1),
+        (-60., -1),
+        (134.9, 1),
+        (135.1, 2),
+        (-179., -2),
+        (-180., -2),
+    ] {
+        assert_eq!(quarters(f64::to_radians(degrees)), expected, "{degrees}");
+    }
 }
 
 #[test]
@@ -178,7 +254,9 @@ fn isolated_free_look_menu_selects_one_mode_and_reset_keeps_the_preference() {
     let current_project = project.clone();
     let mut h = Harness::builder().build_ui_state(
         move |ui, p: &mut Playback| {
-            assert!(p.look_menu(ui, &current_project).is_none());
+            let keys = crate::shortcuts::Keymap::for_capture();
+            ui.menu_button("View", |ui| p.look_menu(ui, &keys, &mut Vec::new()));
+            assert!(p.save_look(&current_project).is_none());
         },
         playback,
     );
@@ -188,8 +266,10 @@ fn isolated_free_look_menu_selects_one_mode_and_reset_keeps_the_preference() {
         (LookMode::Full, LookMode::Off),
         (LookMode::Off, LookMode::Limited),
     ] {
+        h.get_by_label("View").click();
+        h.run();
         h.get_by_label_contains(&format!("Preview free-look · {}", current.label()))
-            .click();
+            .hover();
         h.run();
         for mode in LookMode::ALL {
             let choice = h.get_by_role_and_label(Role::RadioButton, mode.label());
@@ -200,13 +280,14 @@ fn isolated_free_look_menu_selects_one_mode_and_reset_keeps_the_preference() {
         }
         h.get_by_label(next.label()).click();
         h.run();
-        assert_eq!(h.state().look_preferences.mode, next);
+        assert_eq!(h.state().look_preferences.settings.mode, next);
         assert_eq!(h.state().speed, 1.);
         h.state_mut().reset_for_project();
-        assert_eq!(h.state().look_preferences.mode, next);
+        assert_eq!(h.state().look_preferences.settings.mode, next);
         assert_eq!(
             LookPreferences::from_path(config.clone(), &project)
                 .unwrap()
+                .settings
                 .mode,
             next
         );
