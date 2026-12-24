@@ -78,6 +78,7 @@ K15 Save As takes whatever is there at the time (the first gap)
     ->
     a_corrupt_destination_is_refused_with_its_problem_and_recovery_keeps_it_then_saves
     a_new_project_has_one_saved_empty_map_and_refuses_a_folder_holding_a_project
+    only_one_of_two_new_projects_gets_an_empty_folder
     save_as_compares_the_file_and_not_only_its_bytes_or_its_name
     save_as_replaces_only_what_was_found
 K16 a folder is removed while another program saves in it
@@ -131,7 +132,6 @@ K30 a copy whose folder isn't synced is good enough
 M1 New takes whatever is there
     ->
     a_new_project_has_one_saved_empty_map_and_refuses_a_folder_holding_a_project
-    only_one_of_two_new_projects_gets_an_empty_folder
 D1 the press agrees to whatever is there by then
     ->
     a_damaged_file_that_changed_is_asked_about_and_kept_as_it_is_now
@@ -193,6 +193,12 @@ D14 a click outside never closes the question
 D15 a held Enter answers the question
     ->
     a_held_or_early_key_does_not_answer_a_save_as_question
+D16 an Escape beside an ignored click outside doesn't count
+    ->
+    a_double_click_does_not_close_the_question_that_it_brings_up
+D17 a refusal doesn't say that a copy may be left
+    ->
+    a_refused_save_as_says_that_a_copy_may_be_left
 D6 Save As replaces a project without asking
     ->
     a_damaged_file_that_changed_is_asked_about_and_kept_as_it_is_now
@@ -205,7 +211,6 @@ D6 Save As replaces a project without asking
 D7 a busy folder isn't explained
     ->
     a_busy_project_keeps_the_edits_and_does_not_quit
-    a_double_click_does_not_close_the_question_that_it_brings_up
     a_question_whose_folder_can_no_longer_be_saved_in_says_why
     save_as_to_a_busy_folder_says_so_and_can_be_tried_again
 all caught
