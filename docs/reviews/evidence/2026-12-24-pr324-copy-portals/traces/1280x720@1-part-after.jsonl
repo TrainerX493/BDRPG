@@ -1,0 +1,15 @@
+{"ms": 2149644, "event": "capture", "name": "0-start", "sha256": "67b1408701e6bdd5b87f6625fae1573ed1efa532c0e98cf57ced1a449ef0ac04"}
+{"ms": 2149648, "event": "click", "at": [1237, 287], "button": "left"}
+{"ms": 2150391, "event": "click", "at": [1145, 311], "button": "left"}
+{"ms": 2150991, "event": "key", "key": "Escape"}
+{"ms": 2151188, "event": "key", "key": "Ctrl+M"}
+{"ms": 2151547, "event": "drag", "at": [411, 316], "by": [44, 44], "button": "left"}
+{"ms": 2152606, "event": "key", "key": "Ctrl+C"}
+{"ms": 2153047, "event": "move", "at": [640, 10]}
+{"ms": 2154326, "event": "capture", "name": "copied", "sha256": "4f5979f681b71aca60a188c6c33f63a88fd653fca748f67167b6a474315eb400"}
+{"ms": 2154326, "event": "key", "key": "Ctrl+V"}
+{"ms": 2154725, "event": "click", "at": [631, 360], "button": "left"}
+{"ms": 2155331, "event": "key", "key": "Escape"}
+{"ms": 2155708, "event": "move", "at": [640, 10]}
+{"ms": 2156914, "event": "capture", "name": "pasted", "sha256": "502b52ea7661db057e17cf77876265902b4da742eb6ba924a14d2f0a37a5f5a7"}
+{"ms": 2156914, "event": "key", "key": "Ctrl+S"}
