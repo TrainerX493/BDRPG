@@ -4,7 +4,7 @@
 
 `faults.py`, run from the root of a disposable clone, breaks that code in 34 ways, one at a time, and runs the test. Every fault makes some history end differently, from 6 to 5,892 of them. `faults.txt` has the number for each and its first history, with what the model says and what the broken code did. The first thirteen, and the refused Save that takes the changed file for its own, are wrong ways of saving for which [`controls/`](../../../../verification/unseen-work-163/README.md#wrong-ways-of-saving) proves a law false. The temporary file names in `faults.txt` differ from run to run, and so can the number for the lock that is never let go (1,637 to 1,640 in three runs).
 
-The smallest counts are for the faults that need the most to go wrong: the same bytes saved again in a new file (6), an older project taken for an unreadable one (19), and a copy that follows the folder's path (26). The last one was in the real code until `d4f3d18`. The results are from `098df6d`.
+The smallest counts are for the faults that need the most to go wrong: the same bytes saved again in a new file (6), an older project taken for an unreadable one (19), and a copy that follows the folder's path (26). The last one was in the real code until `d4f3d18`. The results are from `098df6d`, and are the same at `e85de62`, where each editor that crashes in a save has a process of its own.
 
 The hook that stops a save at its steps is off in normal builds. The feature `save-step-test-hooks` turns it on, as for this test. A release build of the desktop editor at `e82dffb` has the saving code's names in it, but none of the hook's (`steps`, `SaveStep`, `BEFORE_STEP`). A release build of this test has both.
 

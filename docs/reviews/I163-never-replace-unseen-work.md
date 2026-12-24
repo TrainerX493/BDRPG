@@ -29,6 +29,6 @@
 
 R1d and SL1 found only Low, so their fixes had no reinspection. Two suggestions were left out: three more wrong ways of saving for the checks (R1c), which the laws already refuse, and a test for a new file whose permissions can't be set (R1d), which loses no project. Nothing else is deferred.
 
-At `90e3cf5`, from a clean checkout: all proofs check, `tools/verify.sh` and Clippy pass, the 38 wrong ways of saving and 71 weakened definitions are refused, and 34 faults and 47 mutations of the save code are caught. The commits after it record the signature and the reviews, and fix what SL1 found.
+At `e85de62`, which has the fixes for SL1, from a clean checkout: all proofs check, `tools/verify.sh` and Clippy pass, the 38 wrong ways of saving and 71 weakened definitions are refused, and 34 faults and 47 mutations of the save code are caught. The commit after it only records this.
 
 Methods and results: [the package](../../verification/unseen-work-163/README.md#checks), [faults in the save code](evidence/2026-12-24-i163-unseen-work-law/README.md) and [mutations](evidence/2026-12-24-i163-save-as-asks-again/README.md#mutations). Not covered: the Rust code by the proof itself, disk faults, power loss, a real macOS or Windows, and network file systems.
