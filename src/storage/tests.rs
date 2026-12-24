@@ -494,21 +494,31 @@ mod two_editors {
     #[test]
     fn a_kept_copy_stays_in_the_locked_folder() {
         let dir = TestDir::new();
-        let (folder, moved) = (dir.0.join("project"), dir.0.join("moved"));
+        let [folder, moved, other] = ["project", "moved", "other"].map(|name| dir.0.join(name));
         fs::create_dir(&folder).unwrap();
-        let path = folder.join("project.json");
-        fs::write(&path, b"{").unwrap();
-        let old = Baseline::read(&folder, || Ok((File::open(&path)?, fs::read(&path)?))).unwrap();
-        replace(&folder, Some(&old), |locked| {
-            fs::rename(&folder, &moved)?;
-            fs::create_dir(&folder)?;
-            create_snapshot(&locked.join("copy.json"), |out| out.write_all(old.bytes()))?;
-            fs::remove_dir(&folder)?;
-            fs::rename(&moved, &folder)?;
-            Ok(b"new".into())
-        })
-        .unwrap();
-        assert_eq!(fs::read(folder.join("copy.json")).unwrap(), b"{");
-        assert_eq!(fs::read(&path).unwrap(), b"new");
+        fs::write(folder.join("project.json"), b"{").unwrap();
+        let found = Found::look(&folder).unwrap();
+        binding::hooks::before_prepare({
+            let (folder, moved) = (folder.clone(), moved.clone());
+            move || {
+                fs::rename(&folder, &moved).unwrap();
+                fs::create_dir(&folder).unwrap();
+            }
+        });
+        // The first folder to be synced is the copy's, once the copy is in it.
+        binding::hooks::on_sync({
+            let (folder, other) = (folder.clone(), other.clone());
+            move |file| {
+                if file.metadata()?.is_dir() && moved.exists() {
+                    fs::rename(&folder, &other)?;
+                    fs::rename(&moved, &folder)?;
+                }
+                Ok(())
+            }
+        });
+        let (_, report) = project("New").save_as(&folder, found).unwrap();
+        assert_eq!(fs::read_dir(&other).unwrap().count(), 0);
+        assert_eq!(fs::read(report.kept.unwrap()).unwrap(), b"{");
+        assert_eq!(name(&folder), "New");
     }
 }

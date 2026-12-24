@@ -62,12 +62,25 @@ pub(crate) mod hooks {
     use std::fs::File;
     use std::io;
 
+    type Act = Box<dyn FnOnce()>;
     type Watch = Box<dyn FnMut(&File) -> io::Result<()>>;
 
     thread_local! {
-        static BEFORE_RENAME: RefCell<Option<Box<dyn FnOnce()>>> = const { RefCell::new(None) };
+        static BEFORE_PREPARE: RefCell<Option<Act>> = const { RefCell::new(None) };
+        static BEFORE_RENAME: RefCell<Option<Act>> = const { RefCell::new(None) };
         static CREATE_ERROR: Cell<Option<i32>> = const { Cell::new(None) };
         static ON_SYNC: RefCell<Option<Watch>> = const { RefCell::new(None) };
+    }
+
+    /// Run `act` once in the next save, after its first check and before it writes anything.
+    pub(crate) fn before_prepare(act: impl FnOnce() + 'static) {
+        BEFORE_PREPARE.set(Some(Box::new(act)));
+    }
+
+    pub(super) fn run_before_prepare() {
+        if let Some(act) = BEFORE_PREPARE.take() {
+            act();
+        }
     }
 
     /// Run `act` once in the next save, after its last check and before its rename.
@@ -278,6 +291,8 @@ mod platform {
         check(path, directory, expected)?;
         // By its handle, so that a copy stays with the file even if the folder is moved now.
         let folder = PathBuf::from(format!("/proc/self/fd/{}", directory.as_raw_fd()));
+        #[cfg(test)]
+        super::hooks::run_before_prepare();
         let bytes = prepare(&folder).map_err(SaveError::BeforeReplace)?;
         let (staging, mut file) = Pending::create(directory).map_err(SaveError::BeforeReplace)?;
         file.write_all(&bytes).map_err(SaveError::BeforeReplace)?;
