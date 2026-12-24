@@ -1,6 +1,6 @@
 # PR 324: copying floors carries the portals between them
 
-Before is `master ab3e5d8` (`2a615f8`, merged since, changes only WORKFLOW.md), after is `724a003` on `p4-copy-internal-portals`. Both are release builds (`cargo build --release --locked`) from clean checkouts, each carrying its own commit stamp. `binaries.sha256` hashes them.
+Before is `master ab3e5d8` (`84e13cb`, merged since, adds only a kernel test and docs), after is `1cc3e11` on `p4-copy-internal-portals`. Both are release builds (`cargo build --release --locked`) from clean checkouts, each carrying its own commit stamp. `binaries.sha256` hashes them.
 
 **Fixture:** the Archive map that `cargo run --release --example walk -- create DIR` writes: five floors, one door, the Start on (0, 1) and one portal from (2, 0) to (0, 1). It has no random input.
 
@@ -16,8 +16,12 @@ Before is `master ab3e5d8` (`2a615f8`, merged since, changes only WORKFLOW.md), 
 
 Both windows give the same results.
 
-**Mutations** (`mutate.py`, output in `mutations.txt`): 16 deliberate breakages, such as a portal that runs backwards, one that leads out but is carried anyway, a reused ID and a cut that carries portals. Each fails a named test. In earlier runs M12 (a refused paste also blames its portals) and M16 (two pasted portals share an ID) passed every test, so the history test now checks which problems a refused paste names, and a new test copies five portals at once.
+**Mutations** (`mutate.py`, output in `mutations.txt`): 18 deliberate breakages, such as a portal that runs backwards, one that leads out but is carried anyway, a reused ID and a cut that carries portals. Each fails a named test. In earlier runs M12 (a refused paste also blames its portals) and M16 (two pasted portals share an ID) passed every test, so the history test now checks which problems a refused paste names, and a new test copies five portals at once. Review R1 found two more gaps, now M17 and M18, each with its own test.
 
-**Other checks at `724a003`:** `cargo fmt --check` in both workspaces; `tools/verify-desktop.sh` exits 0, including 510 desktop tests in release; `tools/native-check.py` reports `passed` for paint, save, pan and zoom at both sizes. GitHub's Verify and Desktop jobs ran the full suite, Clippy and the debug desktop tests, with and without `remote`. Builds and tests ran under a 6 GiB memory cap without swap.
+**Other checks at `1cc3e11`:** `cargo fmt --check` in both workspaces; `tools/verify-desktop.sh` exits 0, including 510 desktop tests in release; `tools/native-check.py` reports `passed` for paint, save, pan and zoom at both sizes. GitHub's Verify and Desktop jobs ran the full suite, Clippy and the debug desktop tests, with and without `remote`. Builds and tests ran under a 6 GiB memory cap without swap.
 
 **Not shown:** pasting on another map, mirroring and other heights in the real window (`crates/editor-model/tests/clipboard.rs` covers them), the light theme, macOS, a real GPU and the owner's desktop. The green paste preview doesn't draw portals.
+
+**Earlier run:** review R1 inspected the captures of `724a003`. The run at `1cc3e11`, after its fixes, gave the same 48 pictures byte for byte. The pictures in the PR are those.
+
+**From review R1:** `probe_r1.rs` (copy it into `crates/editor-model/tests/`) compares random copies and pastes with a naive reference, and passes at `1cc3e11` too. `mutate_r1.py` holds the reviewer's own breakages for `44d8197`.

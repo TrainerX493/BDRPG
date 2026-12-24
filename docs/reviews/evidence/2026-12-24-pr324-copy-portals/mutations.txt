@@ -4,6 +4,7 @@ M1 a copy carries no portals
     copy_directed_internal_portals_with_fresh_ids_and_atomic_history
     cutting_carries_no_portal_and_undo_gives_it_back
     every_copied_portal_keeps_its_own_ends_and_gets_its_own_id
+    one_turn_or_one_mirror_moves_a_portal_without_reversing_it
 M2 a cut carries portals
     ->
     cutting_carries_no_portal_and_undo_gives_it_back
@@ -14,6 +15,7 @@ M4 a copied portal runs backwards
     ->
     copy_directed_internal_portals_with_fresh_ids_and_atomic_history
     every_copied_portal_keeps_its_own_ends_and_gets_its_own_id
+    one_turn_or_one_mirror_moves_a_portal_without_reversing_it
 M5 a portal leading out is carried, looped to its own start
     ->
     a_copy_leaves_out_portals_surfaces_anchors_and_the_start
@@ -24,10 +26,12 @@ M6 carried portals are also reported as left out
 M7 turning leaves the portal ends where they were
     ->
     copy_directed_internal_portals_with_fresh_ids_and_atomic_history
+    one_turn_or_one_mirror_moves_a_portal_without_reversing_it
 M8 a paste adds no portals
     ->
     copy_directed_internal_portals_with_fresh_ids_and_atomic_history
     every_copied_portal_keeps_its_own_ends_and_gets_its_own_id
+    one_turn_or_one_mirror_moves_a_portal_without_reversing_it
 M9 a paste reuses the clipboard's first ID
     ->
     a_portal_copy_refuses_placement_without_a_fresh_transition_id
@@ -41,6 +45,7 @@ M11 a paste ignores the height of the portal's ends
     ->
     copy_directed_internal_portals_with_fresh_ids_and_atomic_history
     every_copied_portal_keeps_its_own_ends_and_gets_its_own_id
+    one_turn_or_one_mirror_moves_a_portal_without_reversing_it
 M12 a blocked paste still lists portal edits
     ->
     copy_directed_internal_portals_with_fresh_ids_and_atomic_history
@@ -53,6 +58,12 @@ M14 the message never mentions what was left out
 M15 the message counts the wrong thing
     ->
     workspace::tests::selection::copying_and_cutting_say_which_portals_came_along
+M17 a turn or a mirror reverses every portal
+    ->
+    one_turn_or_one_mirror_moves_a_portal_without_reversing_it
+M18 a copy keeps its portals in ID order
+    ->
+    copies_of_the_same_portals_are_equal_whatever_their_ids
 M16 two portals get the same ID
     ->
     every_copied_portal_keeps_its_own_ends_and_gets_its_own_id
