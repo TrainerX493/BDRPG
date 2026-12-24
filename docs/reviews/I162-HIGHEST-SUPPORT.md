@@ -39,4 +39,4 @@ Generated evidence on finite inputs, not a proof. Stacked floors, custom surface
 
 | Round | Reviewed | Verdict |
 | --- | --- | --- |
-| R1 | `8cba037a` | [CHANGES REQUIRED](R1URL): one Medium. The three samples sat too far from the ends of each piece, so a late overtake could be wrong unseen. Two Low, one suggestion. The reviewer's own 1.28 million layouts found no disagreement with the kernel. |
+| R1 | `8cba037a` | [CHANGES REQUIRED](https://github.com/TrainerX493/BDRPG/pull/347#issuecomment-8014081565): one Medium. The three samples sat too far from the ends of each piece, so a late overtake could be wrong unseen. Two Low, one suggestion. The reviewer's own 1.28 million layouts found no disagreement with the kernel. |
