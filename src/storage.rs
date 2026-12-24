@@ -17,7 +17,7 @@ type Link = fn(&Path, &Path) -> io::Result<()>;
 #[derive(Debug)]
 pub enum SaveError {
     BeforeReplace(io::Error),
-    /// The open project's folder or file changed since it was opened or last saved.
+    /// The folder no longer holds what the save was to replace.
     Changed,
     Unreadable(UnreadableManifest),
 }
@@ -31,13 +31,18 @@ pub struct SaveReport {
     pub unsynced: Option<io::Error>,
 }
 
+impl SaveError {
+    /// Another program was saving in the folder, so this save didn't start.
+    pub fn busy(&self) -> bool {
+        matches!(self, Self::BeforeReplace(err) if err.kind() == io::ErrorKind::WouldBlock)
+    }
+}
+
 impl fmt::Display for SaveError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::BeforeReplace(err) => write!(f, "could not save project: {err}"),
-            Self::Changed => {
-                f.write_str("the project folder or file changed since it was opened or last saved")
-            }
+            Self::Changed => f.write_str("the project folder or file changed before the save"),
             Self::Unreadable(err) => write!(f, "could not save project over {err}"),
         }
     }
@@ -97,21 +102,13 @@ fn create_pending(parent: &Path, destination: &OsStr) -> io::Result<(PendingFile
     }
 }
 
-/// A visible new file, its directory, and the error if that directory did not sync.
-pub(crate) struct Published {
-    #[cfg(target_os = "linux")]
-    pub directory: File,
-    #[cfg(target_os = "linux")]
-    pub file: File,
-    pub unsynced: Option<io::Error>,
-}
-
-/// Encode a new file in the destination directory and publish it with one rename.
-/// Concurrent saves publish whole revisions in rename order.
+/// Encode a new file in the destination directory and publish it with one rename. Returns the
+/// error if the directory did not sync. Linux saves projects through [`binding::replace`] alone.
+#[cfg(any(test, not(target_os = "linux")))]
 pub(crate) fn save_atomic(
     path: &Path,
     encode: impl FnOnce(&mut dyn Write) -> io::Result<()>,
-) -> io::Result<Published> {
+) -> io::Result<Option<io::Error>> {
     publish(path, encode, None)
 }
 
@@ -120,13 +117,12 @@ pub(crate) fn create_snapshot(
     path: &Path,
     encode: impl FnOnce(&mut dyn Write) -> io::Result<()>,
 ) -> io::Result<()> {
-    let published = publish(path, encode, Some(|from, to| fs::hard_link(from, to)))?;
-    published.unsynced.map_or(Ok(()), Err)
+    publish(path, encode, Some(|from, to| fs::hard_link(from, to)))?.map_or(Ok(()), Err)
 }
 
 /// Run `save` on `directory`, first making the folder if only its parent exists. `fresh` refuses
-/// a folder that exists. A folder made here goes again if the save fails, and is synced into its
-/// parent if the save succeeds.
+/// a folder that exists. A folder made here goes again if the save fails, unless another program
+/// is already saving there, and is synced into its parent if the save succeeds.
 pub(crate) fn in_folder<T>(
     directory: &Path,
     fresh: bool,
@@ -140,9 +136,11 @@ pub(crate) fn in_folder<T>(
         }
         Err(err) => return Err(SaveError::BeforeReplace(err)),
     }
-    let (saved, mut report) = save().inspect_err(|_| {
-        // Only an empty folder is removed.
-        let _ = fs::remove_dir(directory);
+    let (saved, mut report) = save().inspect_err(|err| {
+        if !err.busy() {
+            // Only an empty folder is removed.
+            let _ = fs::remove_dir(directory);
+        }
     })?;
     if report.unsynced.is_none() {
         report.unsynced = sync(parent(directory)).err();
@@ -150,9 +148,15 @@ pub(crate) fn in_folder<T>(
     Ok((saved, report))
 }
 
+fn sync(file: &File) -> io::Result<()> {
+    #[cfg(all(test, target_os = "linux"))]
+    binding::hooks::syncing(file)?;
+    file.sync_all()
+}
+
 pub(crate) fn sync_folder(directory: &Path) -> io::Result<()> {
     #[cfg(unix)]
-    File::open(directory)?.sync_all()?;
+    sync(&File::open(directory)?)?;
     #[cfg(not(unix))]
     let _ = directory;
     Ok(())
@@ -213,7 +217,7 @@ fn publish(
     path: &Path,
     encode: impl FnOnce(&mut dyn Write) -> io::Result<()>,
     create_only: Option<Link>,
-) -> io::Result<Published> {
+) -> io::Result<Option<io::Error>> {
     let name = path
         .file_name()
         .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "missing filename"))?;
@@ -238,9 +242,7 @@ fn publish(
         Err(err) if err.kind() == io::ErrorKind::NotFound => {}
         Err(err) => return Err(err),
     }
-    file.sync_all()?;
-    // Linux keeps the handle, to recognize this file at the next save.
-    #[cfg(not(target_os = "linux"))]
+    sync(&file)?;
     drop(file);
     if let Some(link) = create_only {
         publish_new(&mut pending, path, link)?;
@@ -250,16 +252,10 @@ fn publish(
         pending.published = true;
     }
     #[cfg(unix)]
-    let unsynced = directory.sync_all().err();
+    let unsynced = sync(&directory).err();
     #[cfg(not(unix))]
     let unsynced = None;
-    Ok(Published {
-        #[cfg(target_os = "linux")]
-        directory,
-        #[cfg(target_os = "linux")]
-        file,
-        unsynced,
-    })
+    Ok(unsynced)
 }
 
 #[cfg(test)]
