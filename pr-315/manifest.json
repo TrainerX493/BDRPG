@@ -1,8 +1,8 @@
 {
   "title": "Paint moves a nearby floor",
   "base": "master 41033eb",
-  "after": "95eeb0e62e8ca4ef98a757e361d15773a2ea98f3",
-  "createdAt": "2026-12-24T02:02:18.282255+00:00",
+  "after": "fd10ee5f2bd3f45a2ed00a7c04528ff553c8e2dc",
+  "createdAt": "2026-12-24T02:22:20.842225+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
@@ -24,8 +24,8 @@
       "note": "Preview, after walking north twice from the Start. Before: the way is blocked, with multiple routes. After: the walker has stepped up onto Tile Space #3.",
       "before": "before/walking-there.png",
       "after": "after/walking-there.png",
-      "beforeSHA256": "e9cdb9cab426c3987da470e98bebdee1a0608234a14b89712667a557b3b562fd",
-      "afterSHA256": "f908f9c781be888e1b29eff71d4cc4185e7ae04bf66468b323dfcf6665509bd9",
+      "beforeSHA256": "4c1118187463e072cb79e1587b0206931418eb47c18c0c0fdcd9658e1810d5f9",
+      "afterSHA256": "174237b037457e87d74b7db7484170d6b3987a2f510b454cf3d25b4f21945c68",
       "identical": false,
       "changedPercent": 7.96,
       "diff": "diff/walking-there.png"
@@ -55,13 +55,25 @@
       "diff": "diff/two-floors-could-move.png"
     },
     {
+      "id": "hint-for-a-refusal",
+      "name": "Hint for a refusal",
+      "note": "Hovering a floor whose wall would land on another one, at scale 1.5. After: the hint says that Paint is refused and why.",
+      "before": "before/hint-for-a-refusal.png",
+      "after": "after/hint-for-a-refusal.png",
+      "beforeSHA256": "d67f09f5f72b091cab0178d352391cb132bff4c8c9ecad4f24ca2f2b5853aaf9",
+      "afterSHA256": "e21b34a0c6fade50ae014ba853e2bc55e33f03418eba7df08cfaae56bbea59b2",
+      "identical": false,
+      "changedPercent": 1.03,
+      "diff": "diff/hint-for-a-refusal.png"
+    },
+    {
       "id": "shared-wall",
       "name": "Shared wall",
       "note": "0.30 painted on one side of a wall, then the other, at scale 1.5. After: the wall between the two green floors came along with the second.",
       "before": "before/shared-wall.png",
       "after": "after/shared-wall.png",
-      "beforeSHA256": "e0e4ac9816d4906fa6380d68a3ae0de0d12edd96e0aa4595f01c96978157f7b3",
-      "afterSHA256": "ee5b68d30a761dfac25cd31d307b8f78e670d2ab11d6ef9f2b324532631c47b2",
+      "beforeSHA256": "e5359e44d1770bc9d866254a8f70c85429893b2ba9cac2579db20e6a736d3651",
+      "afterSHA256": "40b74647c9c56b686eb6055a01421ce25f18efe618f5e4d17c929a19ddae98cc",
       "identical": false,
       "changedPercent": 1.13,
       "diff": "diff/shared-wall.png"
