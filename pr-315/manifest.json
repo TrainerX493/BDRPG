@@ -1,0 +1,70 @@
+{
+  "title": "Paint moves a nearby floor",
+  "base": "master 41033eb",
+  "after": "95eeb0e62e8ca4ef98a757e361d15773a2ea98f3",
+  "createdAt": "2026-12-24T02:02:18.282255+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "painted-row",
+      "name": "Painted row",
+      "note": "0.30 dragged over three floors at 0.20. Before: three more floors 25 cm above the old ones, and 25 problems. After: the same three floors, now at 0.30 with their wall, door and gap, and no problems.",
+      "before": "before/painted-row.png",
+      "after": "after/painted-row.png",
+      "beforeSHA256": "08586385a9b205323b01237398511fe241123f17ecf1ba162cfb42ecfb19f263",
+      "afterSHA256": "ec5cbd69dce698cb2821096e4c3b69c7486cb04dcdf58e8302b3562d54ef85dd",
+      "identical": false,
+      "changedPercent": 0.99,
+      "diff": "diff/painted-row.png"
+    },
+    {
+      "id": "walking-there",
+      "name": "Walking there",
+      "note": "Preview, after walking north twice from the Start. Before: the way is blocked, with multiple routes. After: the walker has stepped up onto Tile Space #3.",
+      "before": "before/walking-there.png",
+      "after": "after/walking-there.png",
+      "beforeSHA256": "e9cdb9cab426c3987da470e98bebdee1a0608234a14b89712667a557b3b562fd",
+      "afterSHA256": "f908f9c781be888e1b29eff71d4cc4185e7ae04bf66468b323dfcf6665509bd9",
+      "identical": false,
+      "changedPercent": 7.96,
+      "diff": "diff/walking-there.png"
+    },
+    {
+      "id": "hint-before-painting",
+      "name": "Hint before painting",
+      "note": "Bottom left of the map: after, the hint says which floor will move.",
+      "before": "before/hint-before-painting.png",
+      "after": "after/hint-before-painting.png",
+      "beforeSHA256": "6893ffa219cb4532ffe6a4d3b03d46aa91c63b95cdb01bbf0c1e49809712e6a0",
+      "afterSHA256": "a27a54f0d79ce95b49ceabb9ee73a0a7c9693451c3b0e2acdd59942b3fb88c31",
+      "identical": false,
+      "changedPercent": 0.08,
+      "diff": "diff/hint-before-painting.png"
+    },
+    {
+      "id": "two-floors-could-move",
+      "name": "Two floors could move",
+      "note": "0.50 painted between floors at 0.20 and 0.90, at scale 1.5. Before: a third floor. After: refused, and the status bar says why.",
+      "before": "before/two-floors-could-move.png",
+      "after": "after/two-floors-could-move.png",
+      "beforeSHA256": "f2e4bc6c5610f680098dcfaeb2d7b9f62c4f6ed50e2a9e4e95dd80cbd31c49bb",
+      "afterSHA256": "06c19f8e2919c39cbb84ec1281ab1ce31823f2e13fe2115e222ce50ffef9d75d",
+      "identical": false,
+      "changedPercent": 1.11,
+      "diff": "diff/two-floors-could-move.png"
+    },
+    {
+      "id": "shared-wall",
+      "name": "Shared wall",
+      "note": "0.30 painted on one side of a wall, then the other, at scale 1.5. After: the wall between the two green floors came along with the second.",
+      "before": "before/shared-wall.png",
+      "after": "after/shared-wall.png",
+      "beforeSHA256": "e0e4ac9816d4906fa6380d68a3ae0de0d12edd96e0aa4595f01c96978157f7b3",
+      "afterSHA256": "ee5b68d30a761dfac25cd31d307b8f78e670d2ab11d6ef9f2b324532631c47b2",
+      "identical": false,
+      "changedPercent": 1.13,
+      "diff": "diff/shared-wall.png"
+    }
+  ]
+}
