@@ -272,6 +272,8 @@ fn check(case: &Case, seen: &mut Seen) {
     assert!(near(line[0][0], 0.0) && near(line[line.len() - 1][0], length));
     assert!(near(line[0][1], centers[0]) && near(line[line.len() - 1][1], centers[1]));
     assert!(line.windows(2).all(|p| p[0][0] <= p[1][0]), "{case:?}");
+    // A vertical lift is one straight leg, so it can't dip or overshoot.
+    assert!(line.windows(3).all(|p| p[0][0] < p[2][0]), "{case:?}");
 
     // Between these places the highest support is convex and the route is straight.
     // A convex curve that meets a line near both ends and in the middle follows it

@@ -66,8 +66,8 @@ Changing the meaning and the model together can keep both laws provable. The exa
 
 [`generated_walks_match_the_bend_model`](../../tests/ordinary_highest_support.rs) runs in the normal suite. It generates 1,000 layouts, turns each into floor pieces, and compares the game's heights with the ones this model gave, at 8,412 places. In 929 of them the two floors join, and 565 of those walks touch a ramp: there it compares both centers, every place where a floor edge or center passes under the body, and up to two more. In the rest it compares standing at both centers. Bodies go up to 1 mm narrower than the widest Tile Space allowed. The model's answers are in `walks.txt`.
 
-- **The Rust changes:** the test fails. Nine faults, each made alone, all fail it: a rising or falling floor measured under the body's center, a floor lost when the center leaves it, a missed overtake, no raise or a one-sided raise beside a ramp across the walk, a standing height without the ramp, a plain step not turned around going down, and wide bodies treated as 1,598 mm.
-- **The model changes:** the pinned hashes fail, and `walks.txt` has to be made again. The first four wrong models above change the answers for 150, 346, 879 and 1,000 of the walks, and a slope capped at 1 for 113.
+- **The Rust changes:** the test fails if a height changes at one of those places. Nine faults, each made alone, all fail it: a rising or falling floor measured under the body's center, a floor lost when the center leaves it, a missed overtake, no raise or a one-sided raise beside a ramp across the walk, a standing height without the ramp, a plain step not turned around going down, and wide bodies treated as 1,598 mm. It compares heights only. The older test beside it covers vertical lifts and whether the walk is allowed.
+- **The model changes:** the pinned hashes fail, and `walks.txt` has to be made again. The first four wrong models above change the answers for 150, 346, 879 and 1,000 of the walks, and a slope capped at 1 for 227.
 
 This is agreement on those walks, not a proof about the Rust code. The game only ever walks between two Tile Spaces that touch, so longer runs of pieces, gaps and "no floor" are covered by the proof alone. Which tiles get a ramp is worked out from the authored rule in the test.
 
@@ -75,10 +75,12 @@ To make `walks.txt` again, with the pinned Bend, from the repository root (`spli
 
 ```sh
 cargo test --locked --test ordinary_highest_support -- --ignored
-mkdir target/tmp/walks && split -C 10000 -a 3 target/tmp/highest-support-walks.txt target/tmp/walks/
+rm -rf target/tmp/walks && mkdir target/tmp/walks && split -C 10000 -a 3 target/tmp/highest-support-walks.txt target/tmp/walks/
 bend verification/highest-support-162/answers.bend target/tmp/walks/* > target/tmp/answers.txt
 mv target/tmp/answers.txt verification/highest-support-162/walks.txt
 ```
+
+Then update its line in `SOURCES.sha256`, and the hash of that file in `tools/verify.sh`.
 
 ## Reviews
 
@@ -86,3 +88,5 @@ mv target/tmp/answers.txt verification/highest-support-162/walks.txt
 | --- | --- | --- |
 | R1 | `ff3ec5a0` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/349#issuecomment-8014271571): one Medium, a README sentence that claimed the proof is about BDRPG and not a model of it. Six Low on wording and evidence. No change to the statements, the model or the proof. |
 | R1b | `61144969` | [PASS](https://github.com/TrainerX493/BDRPG/pull/349#issuecomment-8014361825): R1 corrected. Three wording suggestions, all taken. |
+| R2 | `cb853153` | [Worth signing as is](https://github.com/TrainerX493/BDRPG/pull/349#issuecomment-8015116159), from a fresh reviewer asked to refute HS1. Two Medium outside the law: nothing checked the hashes, and nothing linked the model to the game. Three Low. All fixed. |
+| R3 | `55e36276` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/349#issuecomment-8015238006) on those fixes: three Low and four suggestions, all taken. |
