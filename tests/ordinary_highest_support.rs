@@ -279,7 +279,7 @@ fn check(case: &Case, seen: &mut Seen) {
     marks.sort_by(f64::total_cmp);
     marks.dedup_by(|a, b| (*a - *b).abs() < 1e-7);
     for piece in marks.windows(2) {
-        for part in [0.001, 0.5, 0.999] {
+        for part in [1e-6, 0.5, 1.0 - 1e-6] {
             let wanted = piece[0] + (piece[1] - piece[0]) * part;
             let at = (wanted * 2000.0 * FINE as f64).round() as i128;
             let x = to_meters(at);
@@ -393,6 +393,9 @@ fn generated_flat_step_and_ramp_walks_rest_on_the_highest_support_under_the_body
             }
             smooth[0] = true;
             smooth[1] = true;
+            if random.below(2) == 0 {
+                ticks = [0, 1, 2, 3, 5, 4, 7, 6].map(|site| ticks[site]);
+            }
         }
         let case = Case {
             dims,

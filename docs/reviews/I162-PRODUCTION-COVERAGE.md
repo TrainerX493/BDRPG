@@ -102,7 +102,7 @@ historical receipt changed, and no signed scope grew.
 The "Smooth ramps and side landings" and "Mixed ramp / Step" rows above list single fixtures for where the body rests.
 [The generated comparison](I162-HIGHEST-SUPPORT.md) adds the approved rule itself: the body base is the highest point of
 the two floors under its footprint. On 8,000 generated layouts the compiled ramps, standing heights, every straight piece
-of both routes and the verdicts match that rule, worked out from the authored heights and Smooth uphill choices. It
+of both routes (apart from a millionth at each end) and the verdicts match that rule, worked out from the authored heights and Smooth uphill choices. It
 covers unstacked floors in open space. Obstacles over a ramp keep their own fixtures above, and none of this is a proof
 or a Rust/Bend correspondence.
 

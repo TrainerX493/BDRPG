@@ -1,6 +1,6 @@
 # #162 height of the body on ramps and steps
 
-[ARCHITECTURE](../ARCHITECTURE.md) says that a body standing on or crossing a ramp uses "the highest point on the supporting surfaces under the flat footprint", side entries and joins to flat ground included. Until now that was checked on hand-picked fixtures. [The test](../../tests/ordinary_highest_support.rs) checks it on 8,000 generated layouts (fixed seed). In 7,430 of them the two middle floors join, 4,439 of those walks touch a ramp and 1,816 are refused. The rest rise more than 0.7 and must have no link. This comes after #345 removed stairs and left ordinary steps and ramps as the only climbs.
+[ARCHITECTURE](../ARCHITECTURE.md) says that a body standing on or crossing a ramp uses "the highest point on the supporting surfaces under the flat footprint", side entries and joins to flat ground included. Until now that was checked on hand-picked fixtures. [The test](../../tests/ordinary_highest_support.rs) checks it on 8,000 generated layouts (fixed seed). In 7,442 of them the two middle floors join, 4,415 of those walks touch a ramp and 1,780 are refused. The rest rise more than 0.7 and must have no link. This comes after #345 removed stairs and left ordinary steps and ramps as the only climbs.
 
 ## What it compares
 
@@ -8,7 +8,7 @@ Each layout is a pair of neighboring Tile Spaces and the six around them, with g
 
 - which tiles get a ramp, from the authored rule
 - the resting height at both centers
-- the height along the walk, both ways. Between the places where a floor edge or center passes under the body, the highest support is convex and the route is straight. A convex curve that meets a line near both ends and in the middle follows it everywhere between, so three samples cover each piece except the outer 0.1% at either end.
+- the height along the walk, both ways. Split the walk at the route's own corners and wherever a floor edge or center passes under the body. In each piece the highest support is convex and the route is straight. A convex curve that meets a line near both ends and in the middle follows it everywhere between, so three samples cover each piece except the outer millionth at either end.
 - the verdict and the tile the player ends on. In open space the only refusal is a rise beside a ramp above `step_mm`. ARCHITECTURE sets that limit; blaming the higher floor is the kernel's present behavior, pinned here. Plain steps are limited only by the 0.7 link rule.
 
 The test also requires enough walks of each kind: ramps, plain steps, allowed and refused rises, and walks where one floor overtakes the other while the body is on both. The last kind needs a body wider than half a Tile Space.
@@ -40,3 +40,4 @@ Generated evidence on finite inputs, not a proof. Stacked floors, custom surface
 | Round | Reviewed | Verdict |
 | --- | --- | --- |
 | R1 | `8cba037a` | [CHANGES REQUIRED](https://github.com/TrainerX493/BDRPG/pull/347#issuecomment-8014081565): one Medium. The three samples sat too far from the ends of each piece, so a late overtake could be wrong unseen. Two Low, one suggestion. The reviewer's own 1.28 million layouts found no disagreement with the kernel. |
+| R1b | `db7981b3` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/347#issuecomment-8014244591): R1 corrected. One Low on wording and one suggestion, both taken: samples moved closer to the ends, and the wide layouts are reflected too. Low fixes need no further round. |
