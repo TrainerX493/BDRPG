@@ -1,6 +1,6 @@
 # Save As asks again (issue 163, PR 352)
 
-[PR #352](https://github.com/TrainerX493/BDRPG/pull/352) makes Save As replace only what the user agreed to replace, and puts every save of `project.json` behind the same lock and checks. It is the first step of [#163](https://github.com/TrainerX493/BDRPG/issues/163), which stays open for the law about never replacing unseen work. Claude Code wrote it (`bbf550d` to `7243374`, merged with master `533f1ee`).
+[PR #352](https://github.com/TrainerX493/BDRPG/pull/352) makes Save As replace only what the user agreed to replace, and puts every save of `project.json` behind the same lock and checks. It is the first step of [#163](https://github.com/TrainerX493/BDRPG/issues/163), which stays open for the law about never replacing unseen work. Claude Code wrote it (`bbf550d` to `7243374`).
 
 | Round | Reviewed commit | Verdict |
 |---|---|---|
@@ -18,6 +18,6 @@
 
 **F5 (Low)** is about the PR description: two pictures there were links, not images.
 
-All checks and captures were rerun at `7a5c6d1`. Nothing is deferred. Known limits, stated in [DATA-MODEL](../DATA-MODEL.md#saving): a program that ignores the lock can still change an existing `project.json` or move the folder between the last check and the rename, and macOS, Windows and file systems without `RENAME_NOREPLACE` don't have the protection of F1.
+All checks and captures were rerun at `ca1263f`, which also merges master `493b285` (#353). Nothing is deferred. Known limits, stated in [DATA-MODEL](../DATA-MODEL.md#saving): a program that ignores the lock can still change an existing `project.json` or move the folder between the last check and the rename, and macOS, Windows and file systems without `RENAME_NOREPLACE` don't have the protection of F1.
 
 Method, results and scripts: [evidence](evidence/2026-12-24-i163-save-as-asks-again/README.md). Not covered: a real macOS or Windows, network file systems, a real GPU, the light theme, Save As through the system's folder picker, and the owner's desktop.
