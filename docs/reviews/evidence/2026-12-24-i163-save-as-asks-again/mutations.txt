@@ -1,6 +1,7 @@
 K1 no save takes the lock (the second gap)
     ->
     an_overlapping_cooperative_save_never_enters_the_write_phase
+    every_history_ends_as_the_bend_model_says
     no_save_lands_between_another_ones_last_check_and_its_rename
     only_one_of_two_save_as_runs_gets_the_folder
     save_as_refuses_a_busy_folder_and_leaves_it_alone
@@ -15,6 +16,7 @@ K2 the lock is never released
     an_opening_suppresses_the_generated_wall_and_clear_restores_it_across_undo_and_reopen
     an_overlapping_cooperative_save_never_enters_the_write_phase
     different_bytes_on_the_same_inode_and_timestamp_are_refused
+    every_history_ends_as_the_bend_model_says
     independently_created_identical_documents_cannot_swap_bindings
     map_changes_stay_outside_undo_and_leave_the_project_unsaved_until_saved
     moved_ids_and_clear_gap_survive_save_and_reopen
@@ -25,6 +27,7 @@ K2 the lock is never released
     text_added_after_the_project_is_refused
 K3 a changed folder is noticed only after the copy is kept
     ->
+    every_history_ends_as_the_bend_model_says
     save_as_compares_the_file_and_not_only_its_bytes_or_its_name
     save_as_replaces_only_what_was_found
 K4 no second comparison
@@ -32,19 +35,26 @@ K4 no second comparison
     a_change_during_a_save_leaves_the_outside_file_alone
     a_file_is_created_without_help_from_the_file_system
     a_folder_moved_during_a_save_gets_nothing
+    a_folder_swapped_away_and_back_hides_no_file
+    every_history_ends_as_the_bend_model_says
 K5 a file that appeared is replaced
     ->
     a_file_is_created_without_help_from_the_file_system
+    a_folder_swapped_away_and_back_hides_no_file
+    every_history_ends_as_the_bend_model_says
 K6 another file with the same bytes is replaced
     ->
+    every_history_ends_as_the_bend_model_says
     removed_replaced_or_unreadable_manifests_are_never_recreated
     save_as_compares_the_file_and_not_only_its_bytes_or_its_name
 K7 the same file in another folder is replaced
     ->
+    every_history_ends_as_the_bend_model_says
     moving_the_identical_manifest_into_a_different_directory_does_not_preserve_binding
 K8 a file rewritten in place is replaced
     ->
     different_bytes_on_the_same_inode_and_timestamp_are_refused
+    every_history_ends_as_the_bend_model_says
 K9 a file that only grew is replaced
     ->
     save_as_compares_the_file_and_not_only_its_bytes_or_its_name
@@ -52,6 +62,7 @@ K9 a file that only grew is replaced
 K10 a folder moved during the save isn't noticed
     ->
     a_folder_moved_during_a_save_gets_nothing
+    every_history_ends_as_the_bend_model_says
 K11 the replaced file's permissions are lost
     ->
     a_save_keeps_the_file_permissions_and_a_linked_folder
@@ -61,6 +72,7 @@ K12 a path too long to open counts as free
     a_path_that_fits_the_folder_but_not_its_file_leaves_no_folder
 K13 a folder that is gone is reported as a disk error
     ->
+    every_history_ends_as_the_bend_model_says
     save_as_replaces_only_what_was_found
 K14 no copy of an unreadable file is kept
     ->
@@ -71,6 +83,7 @@ K14 no copy of an unreadable file is kept
     a_second_recovery_never_overwrites_the_first_sidecar
     a_sidecar_that_cannot_be_written_leaves_the_manifest_untouched
     an_earlier_project_with_broken_json_is_unreadable_and_kept
+    every_history_ends_as_the_bend_model_says
     no_save_lands_between_another_ones_last_check_and_its_rename
     recovery_keeps_the_exact_bytes_then_saves_a_project_that_reopens
     save_as_compares_the_file_and_not_only_its_bytes_or_its_name
@@ -78,23 +91,25 @@ K15 Save As takes whatever is there at the time (the first gap)
     ->
     a_corrupt_destination_is_refused_with_its_problem_and_recovery_keeps_it_then_saves
     a_new_project_has_one_saved_empty_map_and_refuses_a_folder_holding_a_project
-    only_one_of_two_new_projects_gets_an_empty_folder
+    every_history_ends_as_the_bend_model_says
     save_as_compares_the_file_and_not_only_its_bytes_or_its_name
     save_as_replaces_only_what_was_found
 K16 a folder is removed while another program saves in it
     ->
     a_folder_that_another_program_is_saving_in_stays
-    only_one_of_two_save_as_runs_gets_the_folder
 K17 the lock is released before the rename
     ->
+    every_history_ends_as_the_bend_model_says
     no_save_lands_between_another_ones_last_check_and_its_rename
 K18 a file that appears in the last instant is replaced
     ->
     a_file_is_created_without_help_from_the_file_system
     a_file_that_appears_after_the_last_check_is_left_alone
+    every_history_ends_as_the_bend_model_says
 K19 that file is reported as a disk error
     ->
     a_file_that_appears_after_the_last_check_is_left_alone
+    every_history_ends_as_the_bend_model_says
 K20 a file system without that rename can't get a new project
     ->
     a_file_is_created_without_help_from_the_file_system
@@ -102,6 +117,7 @@ K21 any failed rename is tried again as a plain one
     ->
     a_file_is_created_without_help_from_the_file_system
     a_file_that_appears_after_the_last_check_is_left_alone
+    every_history_ends_as_the_bend_model_says
 K22 a dead link counts as free
     ->
     a_file_is_created_without_help_from_the_file_system
@@ -117,9 +133,11 @@ K25 the new file is synced only after the rename
 K26 the kept copy follows the folder's path
     ->
     a_kept_copy_stays_in_the_locked_folder
+    every_history_ends_as_the_bend_model_says
 K27 the kept copy goes to the folder's path
     ->
     a_kept_copy_stays_in_the_locked_folder
+    every_history_ends_as_the_bend_model_says
 K28 the plain rename still asks the file system to refuse an existing file
     ->
     a_file_is_created_without_help_from_the_file_system
@@ -129,9 +147,13 @@ K29 a copy that isn't on the disk is good enough
 K30 a copy whose folder isn't synced is good enough
     ->
     a_copy_that_does_not_sync_stops_the_save
+K31 a folder swapped away and back hides a file
+    ->
+    a_folder_swapped_away_and_back_hides_no_file
 M1 New takes whatever is there
     ->
     a_new_project_has_one_saved_empty_map_and_refuses_a_folder_holding_a_project
+    every_history_ends_as_the_bend_model_says
 D1 the press agrees to whatever is there by then
     ->
     a_damaged_file_that_changed_is_asked_about_and_kept_as_it_is_now

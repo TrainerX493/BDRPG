@@ -7,7 +7,7 @@ mkdir "$1"
 git archive HEAD | tar -xf - -C "$1"
 cd "$1"
 sed -i 's/#\[cfg(not(target_os = "linux"))\]/#[cfg(all())]/; s/#\[cfg(target_os = "linux")\]/#[cfg(any())]/
-    s/not(target_os = "linux")/all()/; s/all(test, target_os = "linux")/any()/' src/storage.rs src/storage/{binding,tests}.rs
-sed -i 's/#\[cfg(target_os = "linux")\]/#[cfg(any())]/' tests/project.rs crates/editor-model/tests/session.rs
+    s/not(target_os = "linux")/all()/; s/all(\(.*\), target_os = "linux")/any()/' src/storage.rs src/storage/{binding,tests}.rs
+sed -i 's/cfg(target_os = "linux")/cfg(any())/' tests/project.rs crates/editor-model/tests/{session,unseen_work}.rs
 cargo clippy --workspace --all-targets --locked --offline -- -D warnings -A clippy::non_minimal_cfg
 cargo test --workspace --locked --offline --no-fail-fast --lib --test project --test session --test clipboard
