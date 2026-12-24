@@ -1,4 +1,4 @@
 {
-  "1280x720@1": {"map": {"raise": 0, "shared": 0, "far": 0, "refused": 1}, "origin": [345, 294], "cell": 44, "play": [0, 0]},
-  "1366x768@1.5": {"map": {"raise": 0, "shared": 0, "far": 0, "refused": 1}, "origin": [360, 349], "cell": 42, "play": [0, 0]}
+  "1280x720@1": {"map": {"raise": 0, "shared": 0, "far": 0, "refused": 1}, "origin": [454.5, 316.5], "cell": 44, "play": [966, 61]},
+  "1366x768@1.5": {"map": {"raise": 0, "shared": 0, "far": 0, "refused": 1}, "origin": [465, 371], "cell": 42, "play": [894, 92]}
 }
