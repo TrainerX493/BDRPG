@@ -55,7 +55,7 @@ FAULTS = {
     "a refusal whenever it made the folder": (S, "        Ok(()) => {}\n        Err(err) if !fresh", "        Ok(()) => {\n            let _ = fs::remove_dir(directory);\n            return Err(SaveError::Changed);\n        }\n        Err(err) if !fresh"),
     "the file may be in another folder": (B, "if !same_file(directory, &self.directory)? {", "if false {"),
     "the path may lead elsewhere": (B, "} && open_directory(path)\n            .and_then(|now| same_file(directory, &now))\n            .unwrap_or(false);", "};"),
-    "a new project doesn't look for one, and only its rename refuses": (B, "Ok(_) => false,\n                Err(err) if", "Ok(_) => true,\n                Err(err) if"),
+    "a new project doesn't look for one, and only its rename refuses": (B, "Ok(()) => Ok(false),", "Ok(()) => Ok(true),"),
     "the copy follows the folder's path": (P, "preserve_unreadable(folder,", "preserve_unreadable(directory,"),
     "the copy lacks a byte": (P, "old.bytes())?));", "&old.bytes()[1..])?));"),
     "the saved version isn't remembered": (B, "self.baseline = baseline;", "let _ = baseline;"),
@@ -68,6 +68,12 @@ FAULTS = {
     "an older project is taken for an unreadable one": (P, "if version < PROJECT_VERSION =>\n            {", "if version < PROJECT_VERSION && false =>\n            {"),
     "an unreadable file is taken for a project": (P, "Err(problem) => Ok(Self::Unreadable(\n                baseline,\n                UnreadableManifest { path, problem },\n            )),", "Err(problem) => {\n                let _ = (path, problem);\n                Ok(Self::Project(baseline))\n            }"),
     "a busy folder is taken for a changed one": (B, BUSY, "            match err {\n                TryLockError::Error(err) => SaveError::BeforeReplace(err),\n                TryLockError::WouldBlock => SaveError::Changed,\n            }\n"),
+    "a Save that stops loses the changes": (L, "self.project.save_bound(&mut self.binding)?;", """self.project.save_bound(&mut self.binding).inspect_err(|_| {
+            self.project.rename_map(self.map, "Map 1".into());
+        })?;"""),
+    "a Save As that stops or asks loses the changes": (L, "self.project.save_as(directory, found)?;", """self.project.save_as(directory, found).inspect_err(|_| {
+            self.project.rename_map(self.map, "Map 1".into());
+        })?;"""),
     "Save As stays with the old project": (L, "        self.binding = binding;\n", "        let _ = binding;\n"),
     "Save As doesn't know its own folder": (L, "(Ok(a), Ok(b)) => a == b,", "(Ok(a), Ok(b)) => a == b && false,"),
     "Save As knows its own folder only by name": (L, OWN, "        directory == self.directory"),

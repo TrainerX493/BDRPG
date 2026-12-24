@@ -8,6 +8,7 @@ import ./proof.bend as P
 #
 #   a.O.1       opens the project at place 1          a.S.21    changes it to work 21 and saves
 #   a.A.1.21    the same with Save As to place 1      a.W.1     makes a new project at place 1
+#   a.A.3       the same as a.A.3.21, but without a change
 #   a.Y  a.N    answers the question                  a.X       crashes
 #   R.1.p.30    an outside program puts a new file at place 1: a project (p), one that can't
 #               be read (d), or one from an earlier version (o)
@@ -20,14 +21,17 @@ import ./proof.bend as P
 # names: l the first look, c the copy and the new file, s the second look, r the rename, and
 # w the message after it. More of them can follow in that order: `a.S.21/c/T/s/T`.
 #
-# Outcomes: - nothing, o21 opened with work 21, s saved, x stopped, g gone, ?p30 or ?d30 asks
-# about that file, ?0 asks about an empty place. Those of the later moves come in brackets.
-# The disk lists places 1 to 3: _ no folder, 0 no file, or the file, then + and its copies.
+# Outcomes: - nothing, o21 opened with work 21, s saved, x21 stopped with work 21 on the screen (x
+# where no project is open), g gone, ?p30:21 or ?d30:21 asks about that file, ?0:21 asks about an
+# empty place. Those of the later moves come in brackets. The disk lists places 1 to 3: _ no
+# folder, 0 no file, or the file, then + and its copies. After | comes the work on the screens of
+# a, b and c, or - where no project is open.
 
 type Move is Data:
   Opens{e: Nat, place: Nat}
   Saves{e: Nat, work: Nat}
   SavesAs{e: Nat, place: Nat, work: Nat}
+  SavesSame{e: Nat, place: Nat}
   Makes{e: Nat, place: Nat}
   Says{e: Nat, yes: Bool}
   Dies{e: Nat}
@@ -84,7 +88,22 @@ def show_work(version: M.Version) -> String:
     case _:
       "?"
 
-def show_screen(screen: M.Screen) -> String:
+# The work on the screen of an editor.
+def works.held(open: Maybe<&2, M.Held>, none: String) -> String:
+  match open:
+    case Some{M.Held{_, _, M.Project{n}}}:
+      Nat.show(n)
+    case Some{_}:
+      "?"
+    case None{}:
+      none
+
+def works(ed: M.Editor, none: String) -> String:
+  match ed:
+    case M.Editor{open, _}:
+      works.held(open, none)
+
+def show_screen(screen: M.Screen, ed: M.Editor) -> String:
   match screen:
     case M.Same{}:
       "-"
@@ -93,13 +112,13 @@ def show_screen(screen: M.Screen) -> String:
     case M.Opened{_, version}:
       "o" ++ show_work(version)
     case M.Asks{_, found}:
-      "?" ++ show_version(found)
+      "?" ++ show_version(found) ++ ":" ++ works(ed, "")
     case M.Saving{}:
       "~"
     case M.Saved{_, _}:
       "s"
     case M.Stopped{}:
-      "x"
+      "x" ++ works(ed, "")
     case M.Gone{}:
       "g"
 
@@ -110,7 +129,8 @@ def finish(fuel: Nat, w: M.World, +e: Nat, +id: Nat, screen: M.Screen) -> Now:
       +w = w
       finish(more, M.after(w, M.Go{e, id}), e, id, M.shown(w, M.Go{e, id}))
     case _ +screen:
-      Now{w, show_screen(screen)}
+      +w = w
+      Now{w, show_screen(screen, M.editor(w, e))}
 
 def alone(+w: M.World, +e: Nat, +id: Nat, +step: M.Step) -> Now:
   finish(20n, M.after(w, step), e, id, M.shown(w, step))
@@ -172,6 +192,8 @@ def move(+w: M.World, +id: Nat, it: Move) -> Now:
       alone(edited(w, e, work), e, id, M.Choose{e, M.Save{}})
     case SavesAs{+e, place, work}:
       alone(edited(w, e, work), e, id, M.Choose{e, M.SaveAs{place}})
+    case SavesSame{+e, place}:
+      alone(w, e, id, M.Choose{e, M.SaveAs{place}})
     case Makes{+e, place}:
       alone(w, e, id, M.Choose{e, M.New{place}})
     case Says{+e, yes}:
@@ -213,6 +235,8 @@ def start(w: M.World, it: Move) -> Maybe<&2, Start>:
       Some{Start{edited(w, e, work), e, M.Save{}}}
     case SavesAs{+e, place, work}:
       Some{Start{edited(w, e, work), e, M.SaveAs{place}}}
+    case SavesSame{e, place}:
+      Some{Start{w, e, M.SaveAs{place}}}
     case Makes{e, place}:
       Some{Start{w, e, M.New{place}}}
     case Says{e, True{}}:
@@ -345,6 +369,11 @@ def read_button(name: String, rest: List<&2, String>) -> Maybe<&2, Move>:
         p : Nat <- Nat.read(place)
         n : Nat <- Nat.read(work)
         return SavesAs{e, p, n}
+    case ["A", place]:
+      do Maybe<&2, Move>:
+        e : Nat <- read_editor(name)
+        p : Nat <- Nat.read(place)
+        return SavesSame{e, p}
     case ["W", place]:
       do Maybe<&2, Move>:
         e : Nat <- read_editor(name)
@@ -514,10 +543,13 @@ def show_place(+w: M.World, place: Maybe<&2, Nat>) -> String:
 def show_disk(+w: M.World) -> String:
   show_place(w, M.at(w, 1n)) ++ " " ++ show_place(w, M.at(w, 2n)) ++ " " ++ show_place(w, M.at(w, 3n))
 
+def show_works(+w: M.World) -> String:
+  works(M.editor(w, 1n), "-") ++ " " ++ works(M.editor(w, 2n), "-") ++ " " ++ works(M.editor(w, 3n), "-")
+
 def show_now(now: Now) -> String:
   match now:
-    case Now{w, said}:
-      said ++ " " ++ show_disk(w)
+    case Now{+w, said}:
+      said ++ " " ++ show_disk(w) ++ " | " ++ show_works(w)
 
 def query(words: List<&2, String>) -> Maybe<&2, String>:
   match words:

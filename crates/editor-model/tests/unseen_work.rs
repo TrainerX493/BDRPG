@@ -41,6 +41,8 @@ enum Button {
     Open(usize),
     Save(u32),
     SaveAs(usize, u32),
+    /// A Save As that changes nothing first.
+    SaveAsIs(usize),
     New(usize),
     Yes,
     No,
@@ -49,7 +51,7 @@ enum Button {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum Move {
-    /// An editor, and what its user does there. A save first changes the project.
+    /// An editor, and what its user does there. A save first changes the project, but for one.
     Press(usize, Button),
     /// A new file in place of the one there, or the same file with other bytes.
     Put {
@@ -90,6 +92,7 @@ impl fmt::Display for Move {
                     Button::Open(place) => write!(f, "{name}.O.{place}"),
                     Button::Save(work) => write!(f, "{name}.S.{work}"),
                     Button::SaveAs(place, work) => write!(f, "{name}.A.{place}.{work}"),
+                    Button::SaveAsIs(place) => write!(f, "{name}.A.{place}"),
                     Button::New(place) => write!(f, "{name}.W.{place}"),
                     Button::Yes => write!(f, "{name}.Y"),
                     Button::No => write!(f, "{name}.N"),
@@ -286,8 +289,25 @@ impl Editor {
     }
 }
 
-/// What an editor shows after a button, and its open project. None after a crash.
+/// What an editor shows after a button, and its open project. None after a crash. A save that
+/// stopped or asks also shows the work that is still on the screen.
 fn press(
+    files: &Files,
+    root: &Path,
+    editor: Option<Editor>,
+    button: Button,
+) -> (String, Option<Editor>) {
+    let (mut shown, editor) = outcome(files, root, editor, button);
+    let work = editor.as_ref().map(Editor::work).unwrap_or_default();
+    match shown.chars().next() {
+        Some('x') => shown += &work,
+        Some('?') => shown = format!("{shown}:{work}"),
+        _ => {}
+    }
+    (shown, editor)
+}
+
+fn outcome(
     files: &Files,
     root: &Path,
     editor: Option<Editor>,
@@ -326,8 +346,15 @@ fn press(
             editor.change(work);
             (editor.save(), Some(editor))
         }
-        (Button::SaveAs(to, work), Some(mut editor)) => {
-            editor.change(work);
+        (Button::SaveAs(..) | Button::SaveAsIs(_), Some(mut editor)) => {
+            let to = match button {
+                Button::SaveAs(to, work) => {
+                    editor.change(work);
+                    to
+                }
+                Button::SaveAsIs(to) => to,
+                _ => unreachable!(),
+            };
             let shown = editor.offer_save_as(files, root, to, false);
             (shown, Some(editor))
         }
@@ -447,6 +474,12 @@ impl World {
         };
         [1, 2, 3].map(show).join(" ")
     }
+
+    /// The work on every editor's screen.
+    fn screens(&self) -> String {
+        let work = |editor: &Option<Editor>| editor.as_ref().map_or("-".into(), Editor::work);
+        self.editors.each_ref().map(work).join(" ")
+    }
 }
 
 /// One move with nothing inside, and what its editor shows.
@@ -528,7 +561,7 @@ fn crash_in(world: &Shared, it: Move, step: SaveStep) -> bool {
     }
 }
 
-/// What each move shows, and what is on disk at the end.
+/// What each move shows, and what is on disk and on the screens at the end.
 fn answer(root: &Path, files: &Rc<Files>, history: &History) -> String {
     let world = Rc::new(RefCell::new(World::new(root, files, history.setup)));
     let shown: Vec<_> = history
@@ -539,8 +572,8 @@ fn answer(root: &Path, files: &Rc<Files>, history: &History) -> String {
             cuts => run_around(&world, *it, cuts),
         })
         .collect();
-    let disk = world.borrow().disk();
-    format!("{} {disk}", shown.join(","))
+    let world = world.borrow();
+    format!("{} {} | {}", shown.join(","), world.disk(), world.screens())
 }
 
 /// SplitMix64.
@@ -808,7 +841,15 @@ fn interrupted_histories() -> Vec<History> {
                 if step == SaveStep::Finish && locked_out {
                     continue;
                 }
-                for after in [None, Some(b(Save(NEW))), Some(Move::Press(0, Yes))] {
+                // The last one shows what a save that stopped has left of the project.
+                let spare = if at == 3 { 2 } else { 3 };
+                let as_is = Move::Press(0, SaveAsIs(spare));
+                for after in [
+                    None,
+                    Some(b(Save(NEW))),
+                    Some(Move::Press(0, Yes)),
+                    Some(as_is),
+                ] {
                     histories.push(save.around(vec![(step, moves.clone())], after));
                 }
             }
