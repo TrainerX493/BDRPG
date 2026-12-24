@@ -80,6 +80,7 @@ The checker itself, `bend` and `bendtt.lean`, is pinned in the [toolchain lock](
 - **Disk faults and power loss.** A file that was written is there. Whether it survives a power cut isn't covered.
 - **macOS, Windows and some network file systems.** There BDRPG takes no lock, or can't rely on it. On some, the system can't refuse when a file has appeared where nothing was, and then the last instant can cost that file too.
 - **A save that something got in the way of.** The laws don't promise that it ends, that it asks, or that it keeps your changes on the screen. Nor do they say whether it had to stop, or which message appears. An open question takes only Yes and No, so then they promise nothing for other buttons. For the model, [supporting results](../supporting.bend) are proven beside the laws: every save ends once its editor carries on alone, Save As over another project asks, No closes the question, and a save that stops leaves your changes as they were.
+- **An empty folder that a failed save made.** BDRPG removes that again, so there a path does lose its folder. The model leaves the folder there. Only an empty folder is ever removed.
 - **Opening a project.** The laws don't promise that Open works.
 - **Other files in the folder.** The laws follow project files and the copies of those that this build can't open, and nothing else.
 - **A project that was deleted.** If the open project's file is gone, nothing can be lost, so the laws don't say whether Save may make it again. In the model and in BDRPG it stops.
