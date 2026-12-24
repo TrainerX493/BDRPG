@@ -6,6 +6,7 @@
 |---|---|---|
 | [R1](https://github.com/TrainerX493/BDRPG/pull/352#issuecomment-8024961000) | `33d79f5` (code `7243374`) | PASS WITH FOLLOW-UPS: one Medium, four Low, two suggestions |
 | [R1b](https://github.com/TrainerX493/BDRPG/pull/352#issuecomment-8032888047) | `7957efa` (code `2a0f502`) | PASS WITH FOLLOW-UPS: three Low, three suggestions. All R1 findings are closed |
+| [SL1](https://github.com/TrainerX493/BDRPG/pull/352#issuecomment-8033839295), Codex, source only | `8159d02` (code `b81e30d`) | PASS WITH FOLLOW-UPS: two Low |
 
 **Fixed after R1, and confirmed by R1b:**
 
@@ -29,6 +30,11 @@
 - **S-b, `246aaf3`:** DATA-MODEL says that **Keep a copy and save** needs a mounted `/proc`.
 - **S-c, `b97840a`:** Enter or Space held down doesn't answer a Save As question. The button still looks active during the half second: dimming it so briefly would only flicker.
 
-All checks and captures were rerun at `b81e30d`, which also merges master `493b285` (#353). Nothing is deferred. Known limits, stated in [DATA-MODEL](../DATA-MODEL.md#saving): a program that ignores the lock can still change an existing `project.json` or move the folder between the last check and the rename, and macOS, Windows and file systems without `RENAME_NOREPLACE` don't have the protection of F1.
+**Fixed after SL1, both Low, so without another reinspection:**
+
+- **SL1-L1, `ded94ed`:** Esc closes the question even in the same frame as a click outside that is still ignored.
+- **SL1-L2, `6f235c7`:** a refused save no longer says that nothing changed. It says that no project was replaced and that the edits are still open. After **Keep a copy and save** it adds that a copy of the old file may be left in the folder.
+
+All checks and captures were rerun at `4bb8285`, which also merges master `493b285` (#353). Nothing is deferred. Known limits, stated in [DATA-MODEL](../DATA-MODEL.md#saving): a program that ignores the lock can still change an existing `project.json` or move the folder between the last check and the rename, and macOS, Windows and file systems without `RENAME_NOREPLACE` don't have the protection of F1.
 
 Method, results and scripts: [evidence](evidence/2026-12-24-i163-save-as-asks-again/README.md). Not covered: a real macOS or Windows, network file systems, a real GPU, the light theme, Save As through the system's folder picker, and the owner's desktop.

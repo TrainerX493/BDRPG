@@ -1,6 +1,6 @@
 # #163: Save As asks again when what it asked about has changed
 
-Before is `master 493b285`, which this branch has merged. After is `b81e30d`: the answers to [reviews R1 and R1b](../../I163-save-as-asks-again.md) with that master, and one more fix, `d4f3d18`. Later commits change only this folder and the review summary. Both are release builds (`cargo build --release --locked`) from clean trees, each carrying its own commit stamp. `binaries.sha256` hashes them.
+Before is `master 493b285`, which this branch has merged. After is `4bb8285`: the answers to [reviews R1, R1b and SL1](../../I163-save-as-asks-again.md) with that master, and one more fix, `d4f3d18`. Later commits change only this folder and the review summary. `race.sh` and `elsewhere.sh` ran at `b81e30d`, which has the same `src/` but for one test. Both are release builds (`cargo build --release --locked`) from clean trees, each carrying its own commit stamp. `binaries.sha256` hashes them.
 
 ## In the real editor
 
@@ -12,7 +12,7 @@ Before is `master 493b285`, which this branch has merged. After is `b81e30d`: th
 | `repaired` | The damaged file there is a whole project again. Press **Keep a copy and save** | The repaired project is replaced, with no copy | Nothing is written. **Replace project?** asks about the project that is there now. **Replace** then saves |
 | `doubled` | The two clicks are 0.4 s apart | The second click replaces the project there | Nothing is written, and **Replace project?** stays open. A later press on **Replace** saves |
 
-Both scales give the same results. At `7243374`, before R1, the `doubled` case still replaced the project at both scales: egui counts only 0.3 s as a double click. `steps.py` holds the steps, `outcomes.txt` what the folder held at each point, and `screenshots.sha256` hashes the captures. The pictures show the path, so another output folder gives other hashes. So can the blinking cursor in the folder question. The pictures in the PR were taken at `2a0f502` and are the same at `b81e30d`.
+Both scales give the same results. At `7243374`, before R1, the `doubled` case still replaced the project at both scales: egui counts only 0.3 s as a double click. `steps.py` holds the steps, `outcomes.txt` what the folder held at each point, and `screenshots.sha256` hashes the captures. The pictures show the path, so another output folder gives other hashes. So can the blinking cursor in the folder question. The pictures in the PR were taken at `2a0f502`, and the same steps still show the same pixels at `4bb8285`.
 
 ## Two saves at the same moment
 
@@ -40,7 +40,7 @@ The split depends on timing and differs from run to run. File systems that can't
 
 ## Mutations
 
-`mutate.py`, run from a disposable clone, breaks the rules in 46 ways, one at a time. A named test fails each time (`mutations.txt`). K23 to K25 cover the order of the file sync, the rename and the folder sync. The test sees each sync through a hook in the save, so it proves that they are called at the right moment, not what the disk does with them.
+`mutate.py`, run from a disposable clone, breaks the rules in 48 ways, one at a time. A named test fails each time (`mutations.txt`). K23 to K25 cover the order of the file sync, the rename and the folder sync. The test sees each sync through a hook in the save, so it proves that they are called at the right moment, not what the disk does with them.
 
 ## Where the copy of a damaged file goes
 

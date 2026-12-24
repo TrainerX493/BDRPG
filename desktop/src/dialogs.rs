@@ -222,7 +222,7 @@ pub fn save_current(editor: &mut Editor, then: Option<After>) {
     match editor.session.save() {
         Ok(report) => saved(editor, report, then),
         Err(SaveError::Changed) => warn_changed(editor),
-        Err(err) => editor.message = Some(refusal(err, "this project")),
+        Err(err) => editor.message = Some(refusal(err, "this project", false)),
     }
 }
 
@@ -233,7 +233,7 @@ fn offer_save_as(editor: &mut Editor, directory: PathBuf, changed: bool) {
         return match editor.session.save() {
             Ok(report) => saved(editor, report, None),
             Err(SaveError::Changed) => warn_changed(editor),
-            Err(err) => refuse_save_as(editor, directory, err),
+            Err(err) => refuse_save_as(editor, directory, err, false),
         };
     }
     match Found::look(&directory) {
@@ -244,34 +244,45 @@ fn offer_save_as(editor: &mut Editor, directory: PathBuf, changed: bool) {
             changed,
             shown: None,
         }),
-        Err(err) => refuse_save_as(editor, directory, err),
+        Err(err) => refuse_save_as(editor, directory, err, false),
     }
 }
 
 /// Replace exactly what was `found` in `directory`, as the user agreed.
 fn save_as(editor: &mut Editor, directory: PathBuf, found: Found) {
+    let copies = matches!(found, Found::Unreadable(..));
     match editor.session.save_as(&directory, found) {
         Ok(report) => saved(editor, report, None),
         Err(SaveError::Changed) => offer_save_as(editor, directory, true),
-        Err(err) => refuse_save_as(editor, directory, err),
+        Err(err) => refuse_save_as(editor, directory, err, copies),
     }
 }
 
-fn refuse_save_as(editor: &mut Editor, directory: PathBuf, err: SaveError) {
+fn refuse_save_as(editor: &mut Editor, directory: PathBuf, err: SaveError, copies: bool) {
     editor.ask(Dialog::Path {
         purpose: Purpose::SaveAs,
         text: directory.display().to_string(),
-        error: Some(refusal(err, "in that folder")),
+        error: Some(refusal(err, "in that folder", copies)),
         focus: true,
     });
 }
 
-fn refusal(err: SaveError, busy: &str) -> String {
+/// Why a save replaced nothing. One that `copies` an unreadable file first may have left the copy.
+fn refusal(err: SaveError, busy: &str, copies: bool) -> String {
     match err {
         err if err.busy() => format!(
             "Another program is saving {busy}. Nothing changed, and your edits are still open"
         ),
-        SaveError::BeforeReplace(err) => format!("Could not save, so nothing changed: {err}"),
+        SaveError::BeforeReplace(err) => {
+            let copy = if copies {
+                ". A copy of the old file may be left in the folder"
+            } else {
+                ""
+            };
+            format!(
+                "Could not save: {err}. No project was replaced, and your edits are still open{copy}"
+            )
+        }
         err => err.to_string(),
     }
 }
@@ -674,7 +685,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                 ),
             };
             let mut choice = None;
-            let response = modal.show(ctx, |ui| {
+            let mut response = modal.show(ctx, |ui| {
                 ui.set_width(width);
                 ui.heading(heading);
                 if changed {
@@ -688,7 +699,11 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
             let now = ctx.input(|i| i.time);
             let shown = shown.unwrap_or(now);
             let unread = held.map_or(now, |press| press.time) < shown + UNREAD;
-            let ignored = unread && response.backdrop_response.clicked();
+            if unread {
+                // Forget a click outside, but let `should_close` still see an Escape beside it.
+                let backdrop = &mut response.backdrop_response;
+                backdrop.flags.remove(egui::response::Flags::CLICKED);
+            }
             // A key that is held down can't answer either, whenever its press began.
             let held_key = ctx.input(|i| {
                 i.events.iter().any(|event| {
@@ -704,7 +719,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
             });
             match choice {
                 Some(Choice::Accept) if !unread && !held_key => save_as(editor, directory, found),
-                Some(Choice::Accept) | None if ignored || !response.should_close() => {
+                Some(Choice::Accept) | None if !response.should_close() => {
                     editor.dialog = Some(Dialog::SaveOver {
                         directory,
                         found,

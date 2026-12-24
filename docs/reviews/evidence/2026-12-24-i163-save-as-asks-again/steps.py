@@ -101,14 +101,13 @@ def run(check):
 
 
 def double_click(check, scale, shot, note):
-    # A file can't be a project folder. That puts its error in place of the picker's longer one, and
-    # Save where Replace comes next.
-    (check.out / "projecty").touch()
-    check.key("Y")
-    check.key("Enter")
-    check.key("End")
+    # Without a path, the error is one line. That puts it in place of the picker's longer one, and Save
+    # where Replace comes next.
+    check.key("Ctrl+A")
     check.key("Backspace")
-    check.key("X")
+    check.key("Enter")
+    for letter in str(check.out / "projectx"):
+        check.key("Shift+" * letter.isupper() + letter.upper())
     shot("1-folder-question")
     check.step("click Save twice")
     at = BOTH[scale]
